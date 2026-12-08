@@ -89,6 +89,37 @@ html, body.se-page {
   border-bottom: 1px solid var(--fv-rule);
   cursor: pointer;
 }
+/* The picked faction and, beside it, the showcase (its 3D ships in formation, showcase.ts). */
+.se-crumb-row {
+  display: flex;
+  align-items: center;
+  margin: 4px 10px;
+  border-bottom: 1px solid var(--fv-rule);
+}
+.se-crumb-row .se-crumb {
+  flex: 1 1 auto;
+  margin: 0;
+  border-bottom: 0;
+}
+.se-crumb-row .se-showcase {
+  margin: 0;
+}
+.se-crumb-row .se-showcase:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.se-showcase-faction {
+  cursor: default;
+}
+.se-showcase-list {
+  padding: 4px 18px;
+  overflow-y: auto;
+  font-size: 12px;
+}
+.se-showcase-ship {
+  padding: 2px 0;
+  color: var(--fv-text-dim);
+}
 .se-check {
   margin: 4px 18px;
   font-size: 12px;

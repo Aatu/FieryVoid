@@ -33,6 +33,9 @@ sort($models);
 // saving writes into the public folder: a local server only (shipEditorSave.php)
 require_once dirname(__DIR__) . '/server/lib/ShipEditorSaving.php';
 $canSave = ShipEditorSaving::canSave();
+
+// ?showcase=<faction>: the faction's 3D ships in formation (client-ts/editor/showcase.ts), nothing to edit
+$showcase = isset($_GET['showcase']) && is_string($_GET['showcase']) && $_GET['showcase'] !== '' ? $_GET['showcase'] : null;
 ?>
 <!DOCTYPE HTML>
 <html lang="en">
@@ -57,12 +60,31 @@ $canSave = ShipEditorSaving::canSave();
     <script src="<?php echo AssetLoader::getAssetUrl('client/lobbyStubs.js'); ?>"></script>
     <script>window.editorMaps = <?php echo json_encode($maps, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;</script>
     <script>window.editorCanSave = <?php echo $canSave ? 'true' : 'false'; ?>;</script>
+    <script>window.editorShowcase = <?php echo json_encode($showcase, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;</script>
     <script>window.editorModels = <?php echo json_encode($models, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES); ?>;</script>
 </head>
 <body class="se-page">
     <div id="background" style="background-image:url(img/maps/<?php echo htmlspecialchars($maps[0] ?? '1.Default.jpg'); ?>)"></div>
     <div id="seView" class="se-view"></div>
 
+<?php if ($showcase !== null): ?>
+    <aside class="se-panel">
+        <header class="se-head">
+            <a href="shipEditor.php" class="se-back">&larr; Ship editor</a>
+            <h1>Showcase</h1>
+        </header>
+        <div class="se-step">
+            <div id="seShowcaseFaction" class="se-crumb se-showcase-faction"></div>
+            <div id="seShowcaseList" class="se-list se-showcase-list"></div>
+        </div>
+        <footer class="se-foot">
+            <label class="se-field">Background
+                <select id="seBackground"></select>
+            </label>
+            <p class="se-help">Left-drag: pan &middot; right-drag or arrows: turn and tilt &middot; wheel: zoom</p>
+        </footer>
+    </aside>
+<?php else: ?>
     <aside class="se-panel">
         <header class="se-head">
             <a href="games.php" class="se-back">&larr; Games</a>
@@ -77,7 +99,10 @@ $canSave = ShipEditorSaving::canSave();
         </div>
 
         <div id="seShipStep" class="se-step" hidden>
-            <button type="button" id="seFactionBack" class="se-crumb">&larr; <span id="seFactionName"></span></button>
+            <div class="se-crumb-row">
+                <button type="button" id="seFactionBack" class="se-crumb">&larr; <span id="seFactionName"></span></button>
+                <button type="button" id="seShowcase" class="se-small se-showcase" disabled>Showcase</button>
+            </div>
             <label class="se-check"><input type="checkbox" id="seModelOnly"> Only ships with a 3D model</label>
             <div id="seShipList" class="lb-picker-list se-list"></div>
         </div>
@@ -177,6 +202,7 @@ $canSave = ShipEditorSaving::canSave();
         <p class="se-help">Run: straight out of the hangar &middot; Approach: lined up before its place &middot; Curve: how wide it swings out after the run (0 tight, 1 wide) &middot; Lift: the curve after the run raised (negative: lowered) - game units, a hex is 86.6. Ease: 1 even speed, higher slows more into place. Start size: the fighter's size at the hangar (0.5: half), full size halfway through its flight. Settle: share of the flight. Highlighted: this ship's own. This ship's settings save with the Save button at the bottom. Save defaults: the values shown become every ship's defaults.</p>
     </aside>
 
+<?php endif; ?>
     <div id="shipWindowsReact" style="position:fixed; inset:0; pointer-events:none; z-index:10001;"></div>
     <div id="systemInfoReact" style="position:fixed; inset:0; pointer-events:none; z-index:20000;"></div>
 

@@ -198,6 +198,8 @@ export class ShipEditorView {
     private extras: ModelledIcon[] = [];
     /** Called each frame while it returns true (the test launch), before the models are synced. */
     private ticker: ((now: number) => boolean) | null = null;
+    /** The hex grid's rings at the next show() (the showcase's formation needs more). */
+    gridRings = GRID_RINGS;
 
     /** leftInset: screen pixels the menu covers on the left; the ship starts centred in the rest. */
     constructor(private readonly container: HTMLElement, leftInset = 0) {
@@ -219,7 +221,7 @@ export class ShipEditorView {
         this.models?.dispose();
         this.scene = new Scene();
         this.scene.scale.z = BOARD_Z_SCALE;
-        this.scene.add(hexGrid());
+        this.scene.add(hexGrid(this.gridRings));
         this.models = new ShipModels3D(() => this.requestRender(), this.renderer);
         // everything here shares the one hex, stacked as in the game: the ship lowest
         this.models.stackPlace = () => ({ x: 0, y: 0, hexes: [{ key: '0,0', x: 0, y: 0 }] });
@@ -264,6 +266,19 @@ export class ShipEditorView {
         this.requestRender();
     }
 
+    /**
+     * The camera over a board area (game units), the area fitted into the screen right of leftInset
+     * (pixels): the showcase's formation.
+     */
+    fit(area: { minX: number; maxX: number; minY: number; maxY: number }, leftInset = 0): void {
+        const width = Math.max(1, (this.container.clientWidth || 1) - leftInset), height = this.container.clientHeight || 1;
+        const zoom = Math.max((area.maxX - area.minX) / width, (area.maxY - area.minY) / height) * 1.35;
+        this.zoomTarget = zoom;
+        this.rig.setZoom(zoom);
+        this.rig.setTarget({ x: (area.minX + area.maxX) / 2 - leftInset / 2 * zoom, y: (area.minY + area.maxY) / 2 });
+        this.requestRender();
+    }
+
     /** The white sphere at a point of the model (its own frame), or none. */
     setMarker(position: Position | null): void {
         this.markerAt = position && { ...position };
@@ -299,7 +314,7 @@ export class ShipEditorView {
         this.dirty = false;
         const { clientWidth: width, clientHeight: height } = this.container;
         const focus = { ...this.rig.target, radius: shadowRadius(this.rig.zoom, width, height), yaw: this.rig.yaw };
-        this.models.sync(this.icon ? [this.icon, ...this.extras] : [], true, this.scene, BOARD_Z_SCALE, focus);
+        this.models.sync(this.icon ? [this.icon, ...this.extras] : this.extras, true, this.scene, BOARD_Z_SCALE, focus);
         const shown = this.icon ? this.models.modelOf(this.icon) : null;
         if ((shown?.model ?? null) !== this.reportedModel) {
             this.reportedModel = shown?.model ?? null;
@@ -371,16 +386,16 @@ export class ShipEditorView {
     }
 }
 
-function hexGrid(): LineSegments {
+function hexGrid(rings: number): LineSegments {
     const geometry = new BufferGeometry();
-    geometry.setAttribute('position', new Float32BufferAttribute(hexGridPositions(), 3));
+    geometry.setAttribute('position', new Float32BufferAttribute(hexGridPositions(rings), 3));
     const grid = new LineSegments(geometry, new LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: GRID_OPACITY }));
     grid.name = 'hexGrid';
     return grid;
 }
 
 /** The ship's image flat on the board, size game units square: what shows without a model, as in the game's 2D icon. */
-function flatImage(path: string | undefined, size: number, onLoad: () => void): Mesh {
+export function flatImage(path: string | undefined, size: number, onLoad: () => void): Mesh {
     const material = new MeshBasicMaterial({ transparent: true, depthWrite: false });
     if (path) {
         new TextureLoader().load(path, (texture) => {
@@ -516,13 +531,19 @@ export async function startShipEditor(): Promise<void> {
         $('seShipStep').hidden = false;
         $('seFactionName').textContent = faction;
         $('seShipList').textContent = 'Loading…';
+        showcase.disabled = true;
         const reply = await fetch('gamelobbyloader.php', {
             method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ faction })
         }).then((r) => r.json());
         ships = shipsFromReply(reply, faction);
         await catalogLoad; // the 3D tags
+        showcase.disabled = !ships.some((s) => shipModelCatalog.settingsFor(s.phpclass));
+        showcase.title = showcase.disabled ? 'No ship of this faction has a 3D model' : 'All of this faction\'s ships with a 3D model, in formation';
         listShips();
     };
+    // the showcase: the faction's 3D ships together, on a page of its own with nothing to edit (showcase.ts)
+    const showcase = $('seShowcase') as HTMLButtonElement;
+    showcase.addEventListener('click', () => { location.href = 'shipEditor.php?showcase=' + encodeURIComponent(faction); });
     $('seFactionBack').addEventListener('click', () => {
         $('seFactionStep').hidden = false;
         $('seShipStep').hidden = true;
