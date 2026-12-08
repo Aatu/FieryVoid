@@ -1197,7 +1197,9 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
             let position = window.coordinateConverter.fromHexToGame(new window.hexagon.Offset(move.position));
             if (!position || isNaN(position.x) || isNaN(position.y)) return;
 
-            this.animations.push(new window.CameraPositionAnimation(position, time));
+            const pan = new window.CameraPositionAnimation(position, time);
+            this.animations.push(pan);
+            time += pan.getDuration(); // the camera there first, then the vortex forms or collapses
 
             /* ⭐ PUSHED INTO this.animations, unlike every other use of this effect, and that is
                what gives it a SOUND (user report 2026-08-25: a jump point forming was silent).
