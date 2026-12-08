@@ -1,7 +1,7 @@
 // Jump vortices drawn as burning cones (gateCone3D.ts) in place of their flat art: an entrance
 // (SpawnJumpPoint, its art a yellow cone) as a yellow cone, an exit (SpawnJumpPointExit, a blue one) as
-// a blue one, its mouth along the icon's facing as the art's. A vortex never drawn (a phase-in point,
-// hidden by shipManager.shouldBeHidden) has its icon hidden, and so no cone. Both views.
+// a blue one, its mouth along the icon's facing as the art's. A vortex never drawn (a phase-in point, or
+// one forming next turn: hidden by shipManager.shouldBeHidden) has its icon hidden, and so no cone. Both views.
 //
 // webglScene.render: sync() before the board is drawn (hides the icons' art, keeps one cone per shown
 // vortex), render() after it.
@@ -16,6 +16,8 @@ import { BALL_LEAD_MS, BLUE_CONE, CONE_LENGTH, GATE_CLOSE_MS, GATE_HOLD_MS, GATE
 /** What a vortex icon offers here (ShipIcon). */
 interface VortexIcon {
     ship: Ship;
+    /** Hidden (ShipIcon.hide): its mesh taken off the scene, still `visible`. */
+    hidden?: boolean;
     mesh: { visible: boolean; position: { x: number; y: number } };
     shipSprite?: { mesh: { visible: boolean; rotation: { z: number } } } | null;
 }
@@ -55,7 +57,7 @@ export class JumpVortexCones {
                 if (!ship || !movement.isAnyJumpVortex(ship) || !icon.shipSprite) continue;
                 icon.shipSprite.mesh.visible = false; // the cone instead
                 const id = String(ship.id);
-                if (!icon.mesh.visible || this.lifecycles.has(id)) continue;
+                if (icon.hidden || !icon.mesh.visible || this.lifecycles.has(id)) continue;
                 const heading = icon.shipSprite.mesh.rotation.z;
                 const { x, y } = icon.mesh.position;
                 const exit = movement.isJumpVortexExit(ship);
