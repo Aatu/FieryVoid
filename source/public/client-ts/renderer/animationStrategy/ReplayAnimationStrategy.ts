@@ -122,6 +122,8 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
         movementAnimations: Record<string, ShipMovementAnimation | SyncedIconAnimation>;
         /** Craft that jumped out this turn ("shipId/craftId"): the time they fade out, or null if they flew into a vortex (animateJump). */
         jumpedCraft: Map<string, number | null>;
+        /** By vortex id: when the last ship or flight going into it this turn is gone (animateJumpItself); its closing waits for it. */
+        vortexEntryEnds: Map<string, number>;
         moveHexDuration: number;
         moveAnimationDuration: number;
         type: number;
@@ -243,6 +245,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
         const settle = (end: number) => { const settled = phaseEnd.call(this, from, end); from = this.animations.length; return settled; };
         this.movementPhaseStartTime = time;
         this.jumpedCraft = new Map();
+        this.vortexEntryEnds = new Map();
         time = settle(animateMovement.call(this, time, logAnimation));
         this.firingPhaseStartTime = time;
         const movementEnd = time;
@@ -277,8 +280,14 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
         } else {
             time = settle(animateShipDestruction.call(this, time, logAnimation));
         }
-        // after the ships' jumps: a vortex closes once those going through it are gone
-        time = settle(animateVortexLifecycle.call(this, time, logAnimation));
+        // after the ships' jumps: a vortex closes once those going through it are gone. PHASE: the vortices form,
+        // close or are held during the movement (VORTEX_SHARE of the way through it), each on its own, no camera pans
+        if (this.type === ReplayAnimationStrategy.type.PHASE) {
+            const at = this.movementPhaseStartTime + VORTEX_SHARE * (movementEnd - this.movementPhaseStartTime);
+            time = Math.max(time, settle(animateVortexLifecycle.call(this, at, logAnimation, true)));
+        } else {
+            time = settle(animateVortexLifecycle.call(this, time, logAnimation));
+        }
         time += 100;
 
         this.endTime = time;
@@ -1196,8 +1205,15 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
      * ShipJumpPoint is not an Animation - it has no render() - it just seeds Explosions into the
      * emitterContainer at absolute times, and the container IS in this.animations. So it is
      * constructed and left alone; only the camera pan is pushed. */
-    function animateVortexLifecycle(this: ReplayAnimationStrategy, time: number, logAnimation: LogAnimation) {
+    function animateVortexLifecycle(this: ReplayAnimationStrategy, time: number, logAnimation: LogAnimation, during = false) {
+        // during (the cinematic replay): each vortex from `start`, together, without pans; a closing one after those going in are gone
+        const start = time;
+        let end = time;
         this.gamedata.ships.forEach(function (this: ReplayAnimationStrategy, vortex: Ship) {
+            if (during) {
+                end = Math.max(end, time);
+                time = start;
+            }
             //EITHER KIND: an exit forms and collapses exactly like an entrance, off the same
             //spawned/removedTurn pair that restoreVortexState writes for both. A replay with no
             //forming animation for the exit would be the least readable moment of the
@@ -1209,7 +1225,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
             let closing = Boolean(vortex.removed) && vortex.removedTurn != null
                 && vortex.removedTurn === this.turn + 1;
             if (!forming && !closing) {
-                time = animateVortexHeld.call(this, vortex, time, logAnimation);
+                time = animateVortexHeld.call(this, vortex, time, logAnimation, during);
                 return;
             }
 
@@ -1223,9 +1239,13 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
             let position = window.coordinateConverter.fromHexToGame(new window.hexagon.Offset(move.position));
             if (!position || isNaN(position.x) || isNaN(position.y)) return;
 
-            const pan = new window.CameraPositionAnimation(position, time);
-            this.animations.push(pan);
-            time += pan.getDuration(); // the camera there first, then the vortex forms or collapses
+            if (during) {
+                if (closing) time = Math.max(time, this.vortexEntryEnds.get(String(vortex.id)) ?? time);
+            } else {
+                const pan = new window.CameraPositionAnimation(position, time);
+                this.animations.push(pan);
+                time += pan.getDuration(); // the camera there first, then the vortex forms or collapses
+            }
 
             /* ⭐ PUSHED INTO this.animations, unlike every other use of this effect, and that is
                what gives it a SOUND (user report 2026-08-25: a jump point forming was silent).
@@ -1245,8 +1265,11 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
             time += lifecycle.getDuration();
         }, this);
 
-        return time;
+        return Math.max(end, time);
     }
+
+    /** The cinematic replay: the jump points form, close or are held open this share of the way through the movement. */
+    const VORTEX_SHARE = 0.4;
 
     /** The Jump Engine's Maintain declaration (JumpEngine::MAINTAIN_MODE): a ballistic hex order in this mode. */
     const MAINTAIN_MODE = 7;
@@ -1255,7 +1278,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
 
     /* A vortex standing open this turn whose holder declared Maintain: the camera pans to it and the log says it is held
        open (the server writes no line for a Maintain). One not held closes instead (removedTurn: the closing above). */
-    function animateVortexHeld(this: ReplayAnimationStrategy, vortex: Ship, time: number, logAnimation: LogAnimation): number {
+    function animateVortexHeld(this: ReplayAnimationStrategy, vortex: Ship, time: number, logAnimation: LogAnimation, noPan = false): number {
         if (window.shipManager.shouldBeHidden(vortex)) return time;
         if (vortex.spawned !== undefined && vortex.spawned !== -1 && vortex.spawned > this.turn) return time;
         const holder = vortex.vortexHolderId != null ? this.gamedata.getShip(vortex.vortexHolderId) : null;
@@ -1268,9 +1291,11 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
         if (!move) return time;
         const position = window.coordinateConverter.fromHexToGame(new window.hexagon.Offset(move.position));
         if (!position || isNaN(position.x) || isNaN(position.y)) return time;
-        const pan = new window.CameraPositionAnimation(position, time);
-        this.animations.push(pan);
-        time += pan.getDuration();
+        if (!noPan) {
+            const pan = new window.CameraPositionAnimation(position, time);
+            this.animations.push(pan);
+            time += pan.getDuration();
+        }
         // a log line in a JumpVortex order's clothes (HYPERSPACE:, its sentence alone: weaponManager.doShortLogText)
         logAnimation.addLogEntryFire({
             ...maintain, id: 'maintain-' + maintain.id, type: 'normal', damageclass: 'JumpVortex', targetid: -1,
@@ -1280,7 +1305,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
     }
 
     /** The vortex a ship jumping out goes into: the one in its last hex, its cone's tip and the hex's centre; null if none. */
-    function vortexEntryOf(this: ReplayAnimationStrategy, ship: Ship): { target: ReturnType<typeof coneTip>; position: { x: number; y: number } } | null {
+    function vortexEntryOf(this: ReplayAnimationStrategy, ship: Ship): { target: ReturnType<typeof coneTip>; position: { x: number; y: number }; vortexId: string } | null {
         const movement = window.shipManager.movement;
         const end = movement.getLastCommitedMove(ship);
         if (!end) return null;
@@ -1293,7 +1318,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
         if (!at) return null;
         const position = window.coordinateConverter.fromHexToGame(new window.hexagon.Offset(at.position));
         const heading = -mathlib.degreeToRadian(mathlib.hexFacingToAngle(at.facing));
-        return { target: coneTip(position.x, position.y, heading), position };
+        return { target: coneTip(position.x, position.y, heading), position, vortexId: String(vortex!.id) };
     }
 
     /** The cinematic replay: a carrier's launches start at random between these shares of the way through the movement. */
@@ -1490,6 +1515,12 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
         return end;
     }
 
+    /** Notes when a ship going into a vortex is gone (vortexEntryEnds: its closing waits for the last); returns it. */
+    function enteredBy(this: ReplayAnimationStrategy, vortexId: string, end: number): number {
+        this.vortexEntryEnds.set(vortexId, Math.max(end, this.vortexEntryEnds.get(vortexId) ?? end));
+        return end;
+    }
+
     /** How far before its move ends a ship's jump into a vortex starts (ms; at most its whole move): part of its move, no stop. */
     const JUMP_OVERLAP_MS = 400;
 
@@ -1507,14 +1538,14 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
             const fade = { setOpacity: (opacity: number) => sprites.forEach((sprite) => sprite.setOpacity(opacity)) };
             const vortexEntry = new VortexEntry(into, fade, entry.target, entry.position, sprites, false);
             this.animations.push(vortexEntry as never);
-            return into + vortexEntry.getDuration();
+            return enteredBy.call(this, entry.vortexId, into + vortexEntry.getDuration());
         }
         const icon = this.shipIconContainer.getByShip(ship);
         if (entry) {
             // through a vortex: the ship goes into its cone (jumpVortex3D.ts), in place of the jump's swirl and fade
             const vortexEntry = new VortexEntry(into, icon, entry.target, entry.position, [icon], false);
             this.animations.push(vortexEntry as never);
-            return into + vortexEntry.getDuration();
+            return enteredBy.call(this, entry.vortexId, into + vortexEntry.getDuration());
         }
         /* A SHADOW HULL JUST FADES OUT - no cyan vortex (user ruling 2026-08-25). The flag
            is a blueprint property of the Phasing Drive itself (PhasingDrive in
