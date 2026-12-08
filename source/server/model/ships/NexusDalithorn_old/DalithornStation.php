@@ -4,7 +4,7 @@ class DalithornStation extends SmallStarBaseFourSections{
 	function __construct($id, $userid, $name,  $slot){
 		parent::__construct($id, $userid, $name,  $slot);
 
-		$this->pointCost = 700;
+		$this->pointCost = 800;
 		$this->base = true;
 		$this->smallBase = true;
 		$this->faction = "Nexus Dalithorn Commonwealth (early)";
@@ -28,7 +28,8 @@ class DalithornStation extends SmallStarBaseFourSections{
 
 		$this->addPrimarySystem(new Reactor(4, 25, 0, 0));
 		$this->addPrimarySystem(new CnC(4, 25, 0, 0));
-		$this->addPrimarySystem(new Scanner(4, 14, 5, 6));
+		$this->addPrimarySystem(new Scanner(4, 14, 5, 5));
+		$this->addPrimarySystem(new Scanner(4, 14, 5, 5));
 		$this->addPrimarySystem(new Hangar(4, 6, 6));
 		$this->addPrimarySystem(new Magazine(4, 24));
 		$this->addPrimarySystem(new NexusShatterGun(4, 2, 1, 0, 360));

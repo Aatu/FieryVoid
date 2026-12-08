@@ -455,11 +455,23 @@ var NexusDartInterceptor = function NexusDartInterceptor(json, ship) {
 NexusDartInterceptor.prototype = Object.create(Weapon.prototype);
 NexusDartInterceptor.prototype.constructor = NexusDartInterceptor;
 
+var NexusStableDart = function NexusStableDart(json, ship) {
+	Weapon.call(this, json, ship);
+};
+NexusStableDart.prototype = Object.create(Weapon.prototype);
+NexusStableDart.prototype.constructor = NexusStableDart;
+
 var NexusStreakInterceptor = function NexusStreakInterceptor(json, ship) {
 	Weapon.call(this, json, ship);
 };
 NexusStreakInterceptor.prototype = Object.create(Weapon.prototype);
 NexusStreakInterceptor.prototype.constructor = NexusStreakInterceptor;
+
+var NexusStableStreak = function NexusStableStreak(json, ship) {
+	Weapon.call(this, json, ship);
+};
+NexusStableStreak.prototype = Object.create(Weapon.prototype);
+NexusStableStreak.prototype.constructor = NexusStableStreak;
 
 var NexusGatlingParticleArray = function NexusGatlingParticleArray(json, ship) {
 	Weapon.call(this, json, ship);

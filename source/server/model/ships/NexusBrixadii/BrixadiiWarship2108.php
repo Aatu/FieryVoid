@@ -30,9 +30,9 @@ class BrixadiiWarship2108 extends BaseShipNoAft{
         $this->addPrimarySystem(new Scanner(4, 16, 5, 6));
         $this->addPrimarySystem(new Engine(4, 18, 0, 10, 4));
 		$this->addPrimarySystem(new Hangar(2, 4, 4));
-		$this->addPrimarySystem(new JumpEngine(4, 12, 5, 40));
-		$this->addPrimarySystem(new Thruster(4, 15, 0, 5, 2));
-		$this->addPrimarySystem(new Thruster(4, 15, 0, 5, 2));
+		$this->addAftSystem(new JumpEngine(4, 12, 5, 40));
+		$this->addAftSystem(new Thruster(4, 15, 0, 5, 2));
+		$this->addAftSystem(new Thruster(4, 15, 0, 5, 2));
 
         $this->addFrontSystem(new Thruster(3, 14, 0, 5, 1));
         $this->addFrontSystem(new Thruster(3, 14, 0, 5, 1));
@@ -66,8 +66,8 @@ class BrixadiiWarship2108 extends BaseShipNoAft{
         $this->hitChart = array(
             0=> array(
                     8 => "Structure",
-                    10 => "Jump Engine",
-                    12 => "Thruster",
+                    10 => "2:Jump Engine",
+                    12 => "2:Thruster",
 					14 => "Scanner",
                     16 => "Engine",
                     17 => "Hangar",
