@@ -334,6 +334,10 @@ export function createAllWeaponFireAgainstShipAnimation(Animation: AnimationCons
         return duration;
     }
 
+    /** The damage classes of a ship's own events (see buildAnimation), and the time each takes in the replay (ms). */
+    const SELF_EVENTS = new Set(['HyperspaceJump', 'JumpVortex', 'JumpVortexExit', 'JumpFailure', 'ContainmentBreach', 'SelfDestruct']);
+    const SELF_EVENT_MS = 500;
+
     function buildAnimation(this: AllWeaponFireAgainstShipAnimation, incomingFire: IncomingFire, hit: boolean, time: number, shotsFired: number, damage?: number, damagedNames?: DestroyedName[], critNames?: CritName[]) {
         const THREE = window.THREE;
         const gamedata = window.gamedata;
@@ -341,6 +345,16 @@ export function createAllWeaponFireAgainstShipAnimation(Animation: AnimationCons
 
         const startTime = this.time + this.duration + time;
         const weapon = incomingFire.weapon;
+
+        // a ship's own event recorded as a fire order of its RammingAttack system (a "trail": a missile):
+        // its jump, its vortex opening, a reactor breach, a self-destruct. No shot: only the names of
+        // what it destroyed float up (the jump, the vortex and the blast have their own animations)
+        if (SELF_EVENTS.has(String(incomingFire.fireOrder.damageclass))) {
+            if (hit && damagedNames && this.systemDestroyedEffect) {
+                this.systemDestroyedEffect.add(getShipPositionAtTime.call(this, this.shipIcon, startTime), damagedNames, startTime);
+            }
+            return { render: function () {}, getDuration: function () { return SELF_EVENT_MS; }, cleanUp: function () {} };
+        }
 
         //Some multi-mode weapons needs their current values adjusted, so borrowing some code from changeFiringMode()
         if (!mathlib.arrayIsEmpty(weapon.animationExplosionScaleArray)) weapon.animationExplosionScale = weapon.animationExplosionScaleArray[incomingFire.firingMode];

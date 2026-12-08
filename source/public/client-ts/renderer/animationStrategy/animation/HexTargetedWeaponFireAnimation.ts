@@ -103,6 +103,8 @@ export function createHexTargetedWeaponFireAnimation(Animation: AnimationConstru
         const weapon = fire.weapon;
         const shooter = fire.shooter;
         if (window.shipManager.shouldBeHidden(shooter)) return 0;
+        // no shot at all (a jump engine opening a vortex: the vortex forming is its own animation)
+        if (weapon.animation === 'none') return 0;
 
         const icon = this.shipIconContainer.getByShip(shooter);
         // the simultaneous replay launches a ballistic from its shooter as it is then, not from its launch hex

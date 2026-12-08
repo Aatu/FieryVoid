@@ -149,41 +149,46 @@ export function coneCentre(x: number, y: number, heading: number): Vector3 {
     return tip.add(mouth).multiplyScalar(0.5);
 }
 
-/** A ship going into a vortex shrinks to nothing over this last share of its move. */
-export const ENTRY_SHARE = 0.4;
+/** How long a ship takes going into a vortex (ms), after the camera pan to it. */
+export const ENTRY_MS = 1800;
 
 const pageShipModels = () => {
     const scene = (window as unknown as { webglScene?: { view3D?: boolean; shipModels?: ShipModels3D } }).webglScene;
     return scene?.view3D === true ? scene.shipModels ?? null : null;
 };
 
+/** What this reads of a ship's icon (ShipIcon). */
+interface EntryIcon { setOpacity(opacity: number): void }
+
 /**
- * The replay's ship jumping out through a vortex (3D): over the last ENTRY_SHARE of its move (moveWindow:
- * its movement animation's, read as it plays) its model goes from where the move puts it to the middle of
- * the vortex's cone, shrinking to nothing, and stays so (the ship's jump, ShipJumpAnimation, takes it off
- * the board later). By ShipModels3D.placements, keyed by the ship's icon. An animation of
- * ReplayAnimationStrategy's list.
+ * The replay's ship jumping out through a vortex, from `time` (replay ms), in the fire step's place of the
+ * ship's jump (ReplayAnimationStrategy.animateShipDestruction, with its combat log line): the camera pans
+ * to it, then over ENTRY_MS the ship goes into the middle of the vortex's cone, shrinking to nothing
+ * (3D: its model, by ShipModels3D.placements keyed by the icon; 2D: the icon fades out). Then it is gone.
+ * An animation of ReplayAnimationStrategy's list.
  */
 export class VortexEntry {
     active = false;
-    readonly time = 0;
+    private readonly pan: { render(...args: unknown[]): void; getDuration(): number; cleanUp?(): void };
+    private opacity = 1;
 
-    constructor(private readonly icon: object, private readonly centre: Vector3,
-        private readonly moveWindow: () => { time: number; duration: number } | undefined) {}
-
-    getDuration(): number {
-        return 0;
+    constructor(readonly time: number, private readonly icon: EntryIcon, private readonly centre: Vector3, position: { x: number; y: number }) {
+        this.pan = new (window as unknown as { CameraPositionAnimation: new (position: unknown, time: number) => VortexEntry['pan'] }).CameraPositionAnimation(position, time);
     }
 
-    render(_now?: number, total?: number): void {
-        const models = pageShipModels();
-        const move = this.moveWindow();
-        if (typeof total !== 'number' || !models || !move) return this.clear();
-        const end = move.time + move.duration;
-        const start = end - move.duration * ENTRY_SHARE;
-        if (total <= start) return this.clear();
-        const t = Math.min(1, (total - start) / (end - start));
+    getDuration(): number {
+        return this.pan.getDuration() + ENTRY_MS;
+    }
+
+    render(now?: number, total?: number, ...rest: unknown[]): void {
+        this.pan.render(now, total, ...rest);
+        if (typeof total !== 'number') return;
+        const start = this.time + this.pan.getDuration();
+        const t = Math.min(1, Math.max(0, (total - start) / ENTRY_MS));
         const e = t * t * (3 - 2 * t);
+        this.setOpacity(1 - e);
+        const models = pageShipModels();
+        if (t <= 0 || !models) return this.clear();
         const centre = this.centre;
         models.placements.set(this.icon, (normal) => {
             const position = new Vector3(), turn = new Quaternion(), scale = new Vector3();
@@ -192,12 +197,20 @@ export class VortexEntry {
         });
     }
 
+    private setOpacity(opacity: number): void {
+        if (opacity === this.opacity) return;
+        this.opacity = opacity;
+        this.icon.setOpacity(opacity);
+    }
+
     private clear(): void {
-        (pageShipModels() ?? (window as unknown as { webglScene?: { shipModels?: ShipModels3D } }).webglScene?.shipModels)?.placements.delete(this.icon);
+        (window as unknown as { webglScene?: { shipModels?: ShipModels3D } }).webglScene?.shipModels?.placements.delete(this.icon);
     }
 
     cleanUp(): void {
         this.clear();
+        this.setOpacity(1);
+        this.pan.cleanUp?.();
     }
 
     start(): void { this.active = true; }
