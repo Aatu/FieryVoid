@@ -141,6 +141,7 @@ return {
 
     logDestroyedShip: function logDestroyedShip(ship: Ship, jumped?: boolean) {
 
+        // a jump heads HYPERSPACE:, in the leaving yellow, as the other hyperspace lines (logFireOrders)
         let html = '<div class="logentry"><span class="destroyed">';
 
         // When the name is only a number, it might not be interpreted as a string.
@@ -148,13 +149,13 @@ return {
         // Make certain the name is a string.
         if (typeof ship.name == 'string' || (ship.name as Any) instanceof String) {
             if (jumped) {
-                html += '<span class="shiplink" data-id="' + ship.id + '" >' + (ship.name as Any).toUpperCase() + '</span> <span style="color: #cc8500; font-weight: bold;">HAS JUMPED TO HYPERSPACE</span></span>';
+                html += '<span class="logheader hyperspace leaving">HYPERSPACE: </span>' + '<span class="shiplink" data-id="' + ship.id + '" >' + (ship.name as Any).toUpperCase() + '</span> <span style="color: #cc8500; font-weight: bold;">HAS JUMPED TO HYPERSPACE</span></span>';
             } else {
                 html += '<span class="shiplink" data-id="' + ship.id + '" >' + ship.name.toUpperCase() + '</span> IS DESTROYED</span>';
             }
         } else {
             if (jumped) { // ts-client-fixes: String() - a numeric name has no toUpperCase (legacy threw here, in the branch meant for it)
-                html += '<span class="shiplink" data-id="' + ship.id + '" >' + String(ship.name).toUpperCase() + '</span> <span style="color: #cc8500; font-weight: bold;">HAS JUMPED TO HYPERSPACE</span></span>';
+                html += '<span class="logheader hyperspace leaving">HYPERSPACE: </span>' + '<span class="shiplink" data-id="' + ship.id + '" >' + String(ship.name).toUpperCase() + '</span> <span style="color: #cc8500; font-weight: bold;">HAS JUMPED TO HYPERSPACE</span></span>';
             } else {
                 html += '<span class="shiplink" data-id="' + ship.id + '" >' + ship.name + '</span> IS DESTROYED</span>';
             }
