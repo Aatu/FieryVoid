@@ -117,8 +117,7 @@ class PlasmaStream extends Plasma{
 		}else{
 			$this->data["Special"] .= '<br>';
 		}
-	    $this->data["Special"] .= "Reduces armor of systems hit.";	
-	    $this->data["Special"] .= "<br>Does not ignore already pierced armor (eg. every rake needs to pierce armor anew, even to the same location).";
+	    $this->data["Special"] .= "Reduces armor of systems hit. Every rake must pierce armor anew, even at the same location.";
 	}
 	
 	protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){
@@ -683,11 +682,9 @@ class MediumBurstBeam extends BurstBeam{
 		      $this->data["Special"] .= "<br> - Structure: Reactor output reduced by 2."; 
 		      $this->data["Special"] .= "<br> - Powered system: forced shutdown for 2 turns."; 
 		      $this->data["Special"] .= "<br> - Other system: critical roll forced (at +6)."; 
-		      $this->data["Special"] .= "<br> - Superheavy fighter: 1/6 chance of immediate dropout."; 
-		      $this->data["Special"] .= "<br> - Other fighter: immediate dropout."; 
-		      $this->data["Special"] .= "<br> - Any fighter: 1d6 to 3d6 damage (ignoring armor)."; 
+		      $this->data["Special"] .= "<br> - Fighter: 1d6 to 3d6 damage (ignoring armor), and immediate dropout (superheavy: 1/6 chance).";
 		      $this->data["Special"] .= "<br>Automatically hits EM shield if interposed.";
-		      $this->data["Special"] .= "<br>Does not affect units protected by Advanced Armor (other than fighter damage).";  	
+		      $this->data["Special"] .= "<br>Does not affect units protected by Advanced Armor (other than fighter damage).";
 	} //a lot of the above is handled by methods inherited from BurstBeam class
 
 
@@ -775,9 +772,7 @@ class HeavyBurstBeam extends BurstBeam{
 		      $this->data["Special"] .= "<br> - Structure: Reactor output reduced by 4."; 
 		      $this->data["Special"] .= "<br> - Powered system: forced shutdown for 3 turns."; 
 		      $this->data["Special"] .= "<br> - Other system: critical roll forced (at +8)."; //no mention of it but it's a logical scale-up - I consider lack of appropriate fragment to be an omission 
-		      $this->data["Special"] .= "<br> - Superheavy fighter: 1/3 chance of immediate dropout."; 
-		      $this->data["Special"] .= "<br> - Other fighter: immediate dropout."; 
-		      $this->data["Special"] .= "<br> - Any fighter: 5d6 damage (ignoring armor).";
+		      $this->data["Special"] .= "<br> - Fighter: 5d6 damage (ignoring armor), and immediate dropout (superheavy: 1/3 chance).";
 		      $this->data["Special"] .= "<br>Automatically hits EM shield if interposed.";
 		      $this->data["Special"] .= "<br>Effects other than direct damage do not affect units protected by Advanced Armor.";  	
 	}//a lot of the above handled by methods inherited from BurstBeam	    
@@ -965,15 +960,14 @@ class StunBeam extends Weapon{
 	
 	public function setSystemDataWindow($turn){
 		parent::setSystemDataWindow($turn);  
-		$this->data["Special"] = "Doesn't deal damage. Effect depends on system hit:.";      
-		$this->data["Special"] .= "<br> - Weapon, Jammer or Jump Engine: System deactivated for one turn.";
-		$this->data["Special"] .= "<br> - Thruster: Thruster cannot be used for one turn."; 		 
-		$this->data["Special"] .= "<br> - C&C: -20 Initiative for one turn."; 
-		$this->data["Special"] .= "<br> - Scanner: Output halved for one turn."; 
-		$this->data["Special"] .= "<br> - Engine: Output halved for one turn.";
-		$this->data["Special"] .= "<br> - No effect on Structure or any other type of system.";		
-		$this->data["Special"] .= "<br>Forces dropout on fighters (except superheavy)."; 
-		$this->data["Special"] .= "<br>Does not affect ships with advanced armor.";  		    
+		$this->data["Special"] = "Deals no damage. Effect depends on system hit, for one turn:";
+		$this->data["Special"] .= "<br> - Weapon, Jammer or Jump Engine: deactivated.";
+		$this->data["Special"] .= "<br> - Thruster: cannot be used.";
+		$this->data["Special"] .= "<br> - C&C: -20 Initiative.";
+		$this->data["Special"] .= "<br> - Scanner or Engine: output halved.";
+		$this->data["Special"] .= "<br>No effect on Structure or any other system.";
+		$this->data["Special"] .= "<br>Forces dropout on fighters (except superheavy).";
+		$this->data["Special"] .= "<br>Does not affect ships with advanced armor.";
 	}		
 		
 	protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){
@@ -1604,19 +1598,16 @@ class SparkField extends Weapon implements DefensiveSystem{
 		      //$this->data["AoE"] = $this->getAoE($turn);
 			  $ship = $this->getUnit();
 			  if($ship instanceof Mine){
-				$this->data["Special"] = "This weapons automatically affects all units (friend or foe) in area of effect.";  
-				$this->data["Special"] .= "<br>It cannot be fired manually."; 
-				$this->data["Special"] .= "<br>Ignores armor, but cannot damage ship structure.";  
-				$this->data["Special"] .= "<br>Deals 1-6 damage with a range of 4 hexes.";  
-				$this->data["Special"] .= "<br>If multiple Spark Fields overlap, only strongest will attack."; 			
+				$this->data["Special"] = "Automatically affects all units (friend or foe) in its area of effect; cannot be fired manually.";
+				$this->data["Special"] .= "<br>Ignores armor, but cannot damage ship structure.";
+				$this->data["Special"] .= "<br>Deals 1-6 damage, range 4 hexes.";
+				$this->data["Special"] .= "<br>Where Spark Fields overlap, only the strongest attacks.";
 			  }else{
-				$this->data["Special"] = "This weapons automatically affects all units (friend or foe) in area of effect.";  
-				$this->data["Special"] .= "<br>It cannot be fired manually."; 
-				$this->data["Special"] .= "<br>Ignores armor, but cannot damage ship structure.";  
-				$this->data["Special"] .= "<br>Base damage is 1d6+1, range 2 hexes.";  
-				$this->data["Special"] .= "<br>Can be boosted, for +2 AoE and -1 damage per level."; 
-				$this->data["Special"] .= "<br>If multiple Spark Fields overlap, only strongest will attack."; 		
-				$this->data["Special"] .= "<br>With CUSTOM Spark Curtain enhancement acts as anti-Ballistic shield (reducing hit chance only, by 2+boost)."; 
+				$this->data["Special"] = "Automatically affects all units (friend or foe) in its area of effect; cannot be fired manually.";
+				$this->data["Special"] .= "<br>Ignores armor, but cannot damage ship structure.";
+				$this->data["Special"] .= "<br>Base damage 1d6+1, range 2 hexes. Boost: +2 AoE and -1 damage per level.";
+				$this->data["Special"] .= "<br>Where Spark Fields overlap, only the strongest attacks.";
+				$this->data["Special"] .= "<br>Spark Curtain (CUSTOM enhancement): also an anti-Ballistic shield, lowering hit chance only, by 2+boost.";
 			  }
 		}	//endof function setSystemDataWindow
 	
@@ -1847,14 +1838,13 @@ class SurgeCannon extends Raking{
 	
 	    public function setSystemDataWindow($turn){
 		      parent::setSystemDataWindow($turn);  
-		      $this->data["Special"] = "Can combine multiple Surge Cannons into a single shot with increased range and damage (and cooldown):";  
-		      $this->data["Special"] .= "<br> - 2 SC: 5-23 dmg, -5/hex"; 
-		      $this->data["Special"] .= "<br> - 3 SC: 9-36 dmg, -2.5/hex"; 
-		      $this->data["Special"] .= "<br> - 4 SC: 14-50 dmg, -1.65/hex"; 
-		      $this->data["Special"] .= "<br> - 5 SC: 20-65 dmg, -1.25/hex"; 
-		      $this->data["Special"] .= "<br>If you allocate multiple Surge Cannons in higher mode of fire at the same target, they will be combined."; 
-		      $this->data["Special"] .= "<br>If not enough weapons are allocated to be combined, weapons will be fired in single mode instead.";  
-		      $this->data["Special"] .= "<br>Cooldown period: 1 less than number of weapons combining.";  
+		      $this->data["Special"] = "Several Surge Cannons can combine into one shot with more range and damage (and cooldown):";
+		      $this->data["Special"] .= "<br> - 2 SC: 5-23 dmg, -5/hex";
+		      $this->data["Special"] .= "<br> - 3 SC: 9-36 dmg, -2.5/hex";
+		      $this->data["Special"] .= "<br> - 4 SC: 14-50 dmg, -1.65/hex";
+		      $this->data["Special"] .= "<br> - 5 SC: 20-65 dmg, -1.25/hex";
+		      $this->data["Special"] .= "<br>To combine, allocate them in a higher mode at the same target; too few allocated fire in single mode instead.";
+		      $this->data["Special"] .= "<br>Cooldown: 1 less than the number of weapons combined.";
 		      $this->data["Special"] .= "<br>+2 per rake to critical/dropout rolls on system(s) hit this turn.";  //original rule is more fancy
 	    }	
 	
@@ -2546,19 +2536,17 @@ class RammingAttack extends Weapon{
 		$this->setMinDamage(); //just in case it's not set correctly in the beginning!
 			$this->setMaxDamage();
 		  parent::setSystemDataWindow($turn);  
-		  $this->data["Special"] = "Ramming attack - if succcessful, ramming unit itself will take damage too (determined by targets' ramming factor).";  
+		  $this->data["Special"] = "Ramming attack: if successful, the rammer also takes damage (from the target's ramming factor).";
 		  if($this->designedToRam) {
-			  $this->data["Special"] .= "<br>This unit is specifically designed for ramming and may do so in any scenario.";
+			  $this->data["Special"] .= "<br>Designed for ramming - may ram in any scenario.";
 		  }else{
 			  $this->data["Special"] .= "<br>ONLY ALLOWED WHEN DESPERATE RULES APPLY, OR WITH OTHER PLAYER'S CONSENT";
 		  }
-		  $this->data["Special"] .= "<br>Profiles and EW do not matter for hit chance - but unit size and target speed does.";  
-		  $this->data["Special"] .= "<br>	(it's generally easier to ram slow targets and targets larger than ramming units itself)";  
-		  $this->data["Special"] .= "<br>	Hunter-Killers have speed penalty as well.";  
-		  $this->data["Special"] .= "<br>Ramming damage is also influenced by conditions - moving head on with initiative slightly increases chance of high damage.";
-		  $this->data["Special"] .= "<br>Ramming attacks will be done in ship firing phase (even attacks by fighters) and cannot be intercepted.";
-		  $this->data["Special"] .= "<br>Ships (not fighters) on the same hex as Enormous unit will automatically declare ramming attack against it!";
-		  $this->data["Special"] .= "<br>Immobile objects do have ramming attack for technical purposes, but won't use it offensively.";
+		  $this->data["Special"] .= "<br>Hit chance ignores profiles and EW, but depends on unit size and target speed: slow targets and targets larger than the rammer are easier. Hunter-Killers also have a speed penalty.";
+		  $this->data["Special"] .= "<br>Damage also depends on conditions: moving head on with initiative slightly raises the chance of high damage.";
+		  $this->data["Special"] .= "<br>Resolved in the ship firing phase (even by fighters); cannot be intercepted.";
+		  $this->data["Special"] .= "<br>Ships (not fighters) in the same hex as an Enormous unit automatically declare a ramming attack against it!";
+		  $this->data["Special"] .= "<br>Immobile objects have a ramming attack for technical purposes only, and never use it offensively.";
 		  if ($this->hasRamProwCraft()) {
 			  $this->data["Special"] .= "<br>Ramming Prow: ramming factor " . $this->getRammingFactor() . " when this craft rams or is rammed through its front, "
 				  . $this->getRammingFactor(false) . " otherwise.";
@@ -3895,18 +3883,17 @@ class RadCannon extends Weapon{
 	
 	public function setSystemDataWindow($turn){
 		parent::setSystemDataWindow($turn);  
-		$this->data["Special"] = "Doesn't actually deal damage except as noted below. Automatically hits shields if interposed.";      
-		$this->data["Special"] .= "<br>Effect depends on system hit:";    
-		$this->data["Special"] .= "<br> - Structure: 10 boxes marked destroyed (regardless of armor)."; 
-		$this->data["Special"] .= "<br> - Shield: system destroyed."; 
-		$this->data["Special"] .= "<br> - Gravitic Shield reduces generator output by 1, too."; 
-		$this->data["Special"] .= "<br> - Weapon, Thruster or Jump Engine: system destroyed."; 
-		$this->data["Special"] .= "<br> - C&C: critical roll forced (at +2)."; 
-		$this->data["Special"] .= "<br> - Scanner: output reduced by 1."; 
-		$this->data["Special"] .= "<br> - Engine: output reduced by 2."; 
+		$this->data["Special"] = "Deals no damage except as below. Automatically hits shields if interposed.";
+		$this->data["Special"] .= "<br>Effect depends on system hit:";
+		$this->data["Special"] .= "<br> - Structure: 10 boxes marked destroyed (regardless of armor).";
+		$this->data["Special"] .= "<br> - Shield: system destroyed (a Gravitic Shield also reduces generator output by 1).";
+		$this->data["Special"] .= "<br> - Weapon, Thruster or Jump Engine: system destroyed.";
+		$this->data["Special"] .= "<br> - C&C: critical roll forced (at +2).";
+		$this->data["Special"] .= "<br> - Scanner: output reduced by 1.";
+		$this->data["Special"] .= "<br> - Engine: output reduced by 2.";
 		//and disable a tendril on diffuser, but there's no diffuser in game to disable at the moment
-		$this->data["Special"] .= "<br>No effect on any other system. Note that armor and shields do not affect above effects.";
-		$this->data["Special"] .= "<br>Does not affect ships of advanced species (eg. Ancient-born or older).";  		    
+		$this->data["Special"] .= "<br>No effect on other systems. Armor and shields do not reduce these effects.";
+		$this->data["Special"] .= "<br>Does not affect ships of advanced species (Ancient-born or older).";
 	}	
 	
 	//don't care about armor whatsover - due to "marking damage boxes destroyed" rather than dealing true damage
@@ -4063,13 +4050,12 @@ class IonFieldGenerator extends Weapon{
 		parent::setSystemDataWindow($turn);  
 		//some effects should originally work for current turn, but it won't work with FV handling of ballistics. Moving everything to next turn.
 		//it's Ion (not EM) weapon with no special remarks regarding advanced races and system - so works normally on AdvArmor/Ancients etc
-		$this->data["Special"] = "Targets a hex and affects all units within 2 hexes of that location.";      
-		$this->data["Special"] .= "<br> Every unit in affected area is subject to following effects:"; 		
-		$this->data["Special"] .= "<br> - Roll one location, as per regular attack. If weapon is hit, it's forced to shut down."; //originally just charging cycle resets - but I opted for simpler (if stronger) effect. 
-		$this->data["Special"] .= "<br> - -2 Sensor rating (ships) or -1 OB (fighters) for a turn.";    
-		$this->data["Special"] .= "<br> - -15 Initiative for a turn."; 
-		$this->data["Special"] .= "<br> - Lose 1 (MCVs/LCVs) or 2 (larger ships) points of power for a turn."; 
-		$this->data["Special"] .= "<br>Does not affect bases, mines and OSATs. Overlapping Fields are not cumulative.";
+		$this->data["Special"] = "Targets a hex and affects every unit within 2 hexes of it:";
+		$this->data["Special"] .= "<br> - Rolls one location as a normal attack; a weapon hit is forced to shut down."; //originally just charging cycle resets - but I opted for simpler (if stronger) effect.
+		$this->data["Special"] .= "<br> - -2 Sensor rating (ships) or -1 OB (fighters) for a turn.";
+		$this->data["Special"] .= "<br> - -15 Initiative for a turn.";
+		$this->data["Special"] .= "<br> - -1 power (MCVs/LCVs) or -2 (larger ships) for a turn.";
+		$this->data["Special"] .= "<br>Does not affect bases, mines or OSATs. Overlapping fields are not cumulative.";
 	}	
 	
 	function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc)
@@ -4312,11 +4298,11 @@ class VortexDisruptor extends Weapon{
 
 	public function setSystemDataWindow($turn){
 		parent::setSystemDataWindow($turn);
-		$this->data["Special"] = "Fired into a jump point - either an open ENTRANCE (yellow, units leaving) or an EXIT (blue, reinforcements arriving), including one that is still forming.";
-		$this->data["Special"] .= "<br>On a hit collapses the jump point at end of turn, destroying anything transitting the jump point at the time.";
-		$this->data["Special"] .= "<br>Ancient jump drives are unaffected: a jump point one holds cannot be collapsed, and Ancient units (Shadows, Kirishiac, Mindriders, Torvalus, Triad, Thirdspace, Walkers) inside any jump point are spared.";
-		$this->data["Special"] .= "<br>Vorlon and System hulls may escape: roll 1d100 against the shot's to-hit margin plus the distance*5 ship travelled this turn, escaping on equal or higher.";
-		$this->data["Special"] .= "<br>A miss has no effect at all and cannot fired while half-phased.";
+		$this->data["Special"] = "Fired into a jump point: an open ENTRANCE (yellow, units leaving) or EXIT (blue, reinforcements arriving), even one still forming.";
+		$this->data["Special"] .= "<br>A hit collapses the jump point at end of turn, destroying anything in transit.";
+		$this->data["Special"] .= "<br>Ancient jump drives are immune: their jump points cannot be collapsed, and Ancient units (Shadows, Kirishiac, Mindriders, Torvalus, Triad, Thirdspace, Walkers) in any jump point are spared.";
+		$this->data["Special"] .= "<br>Vorlon and System hulls may escape: 1d100 equal to or above the shot's to-hit margin + 5x the hexes the ship travelled this turn.";
+		$this->data["Special"] .= "<br>A miss has no effect. Cannot be fired while half-phased.";
 	}
 
 	function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc)
@@ -5001,11 +4987,11 @@ class ParticleConcentrator extends Raking{
 	
 	    public function setSystemDataWindow($turn){
 		      parent::setSystemDataWindow($turn);
-		      $this->data["Special"] = "Concentrators allocated in the same combined modes, at same section of the same target automatically merge into one shot.";
-		      $this->data["Special"] .= "<br>Combining ships must all be within 1 hex of each other; multiple Concentrators on the same ship can combine.";
-		      $this->data["Special"] .= "<br>Each additional weapon adds +2 Fire Control and +1d10 damage (max +10 / +5d10).";
-		      $this->data["Special"] .= "<br>Combined shot fires from the closest ship's range; doubled range penalty if any ship lacks lock-on.";
-		      $this->data["Special"] .= "<br>If too few partners are eligible, the shot fires in the highest mode actually achievable.";
+		      $this->data["Special"] = "Concentrators in the same combined mode, at the same section of the same target, merge into one shot automatically.";
+		      $this->data["Special"] .= "<br>Combining ships must be within 1 hex of each other; Concentrators on the same ship can also combine.";
+		      $this->data["Special"] .= "<br>Each extra weapon: +2 Fire Control and +1d10 damage (max +10 / +5d10).";
+		      $this->data["Special"] .= "<br>Range counts from the closest ship; the range penalty doubles if any ship lacks a lock-on.";
+		      $this->data["Special"] .= "<br>Too few eligible partners: fires in the highest mode achievable.";
 	    }
 	
 		
@@ -5330,13 +5316,12 @@ class VorlonDischargeGun extends Weapon{
 		}else{
 			$this->data["Special"] .= '<br>';
 		}	    		 
-		$this->data["Special"] .= "Firing mode affects damage output (and power used):";  
-		$this->data["Special"] .= "<br> - 2 power: 2d10+2"; 
-		$this->data["Special"] .= "<br> - 4 power: 3d10+3"; 
-		$this->data["Special"] .= "<br> - 6 power: 4d10+4"; 
-		$this->data["Special"] .= "<br>Fires up to 4 times (costing power per shot), at same or different targets.";
-		$this->data["Special"] .= "<br>You must explicitly order this weapon to intercept.";
-		$this->data["Special"] .= "<br>Interceping shots consume 2 power per shot (refunded if not used).";   	
+		$this->data["Special"] .= "Firing mode sets damage (and power used):";
+		$this->data["Special"] .= "<br> - 2 power: 2d10+2";
+		$this->data["Special"] .= "<br> - 4 power: 3d10+3";
+		$this->data["Special"] .= "<br> - 6 power: 4d10+4";
+		$this->data["Special"] .= "<br>Fires up to 4 times (power per shot), at the same or different targets.";
+		$this->data["Special"] .= "<br>Intercept: must be ordered explicitly; 2 power per shot (refunded if unused).";
 	}
 		
 		
@@ -5727,16 +5712,16 @@ class VorlonLightningCannon extends Weapon{
 		}else{
 			$this->data["Special"] .= '<br>';
 		}	    		
-		$this->data["Special"] .= "Uninterceptable. Capable of multiple modes of fire. Higher modes require combining multiple prongs on the same target.";   
-		$this->data["Special"] .= "<br>Firing modes available (Number of prongs/power used per SHOT/damage output (and mode)/range penalty):";  
-		$this->data["Special"] .= "<br> - 1 Prong: 1 Power, 1d10+8 Standard, -5/hex"; 
+		$this->data["Special"] .= "Uninterceptable. Higher modes combine several prongs on the same target.";
+		$this->data["Special"] .= "<br>Firing modes (power per SHOT, damage, range penalty):";
+		$this->data["Special"] .= "<br> - 1 Prong: 1 Power, 1d10+8 Standard, -5/hex";
 		$this->data["Special"] .= "<br> - 2 Prongs: 4 Power, 2d10+16 Raking(10), -2.5/hex";
-		$this->data["Special"] .= "<br> - 3 Prongs: 12 Power, 4d10+32 Raking(15), -1.65/hex"; 
-		$this->data["Special"] .= "<br> - 4 Prongs: 24 Power, 8d10+64 Raking(20), -1.25/hex"; 
-		$this->data["Special"] .= "<br> - 3 Prongs Piercing: 12 Power, 4d10+32 Piercing, -1.65/hex"; 
+		$this->data["Special"] .= "<br> - 3 Prongs: 12 Power, 4d10+32 Raking(15), -1.65/hex";
+		$this->data["Special"] .= "<br> - 4 Prongs: 24 Power, 8d10+64 Raking(20), -1.25/hex";
+		$this->data["Special"] .= "<br> - 3 Prongs Piercing: 12 Power, 4d10+32 Piercing, -1.65/hex";
 		$this->data["Special"] .= "<br> - 4 Prongs Piercing: 24 Power, 8d10+64 Piercing, -1.25/hex";
-		$this->data["Special"] .= "<br>If weapon is mis-declared (shot is declared but not enough prongs are allocated in appropriate mode) the shot fires as 1 Prong instead, and draws that mode's 1 Power.";
-		$this->data["Special"] .= "<br>You must explicitly order this weapon to intercept.";
+		$this->data["Special"] .= "<br>Mis-declared: a shot without enough prongs allocated in its mode fires as 1 Prong instead, drawing 1 Power.";
+		$this->data["Special"] .= "<br>Must be ordered to intercept explicitly.";
 	}
 		
 		
@@ -6017,16 +6002,16 @@ class VorlonLightningGun extends Weapon{
 		}else{
 			$this->data["Special"] .= '<br>';
 		}	    		
-		$this->data["Special"] .= "Uninterceptable. Capable of multiple modes of fire. Higher modes require combining multiple prongs on the same target."; 
-		$this->data["Special"] .= "<br>Firing modes available (Number of prongs/power used per SHOT/damage output (and mode)/range penalty):";  
-		$this->data["Special"] .= "<br> - 1 Prong: 1 Power, 1d5+8 Standard, -5/hex"; 
+		$this->data["Special"] .= "Uninterceptable. Higher modes combine several prongs on the same target.";
+		$this->data["Special"] .= "<br>Firing modes (power per SHOT, damage, range penalty):";
+		$this->data["Special"] .= "<br> - 1 Prong: 1 Power, 1d5+8 Standard, -5/hex";
 		$this->data["Special"] .= "<br> - 2 Prongs: 3 Power, 1d10+16 Raking(10), -2.5/hex";
-		$this->data["Special"] .= "<br> - 3 Prongs: 9 Power, 2d10+32 Raking(15), -1.65/hex"; 
-		$this->data["Special"] .= "<br> - 4 Prongs: 18 Power, 4d10+64 Raking(20), -1.65/hex"; 
-		$this->data["Special"] .= "<br> - 3 Prongs Piercing: 9 Power, 2d10+32 Piercing, -1.65/hex"; 
-		$this->data["Special"] .= "<br> - 4 Prongs Piercing: 18 Power, 4d10+64 Piercing, -1.65/hex"; 
-		$this->data["Special"] .= "<br>If weapon is mis-declared (shot is declared but not enough prongs are allocated in appropriate mode) shot will automatically miss and Power will NOT be drained."; 
-		$this->data["Special"] .= "<br>You must explicitly order this weapon to intercept.";		
+		$this->data["Special"] .= "<br> - 3 Prongs: 9 Power, 2d10+32 Raking(15), -1.65/hex";
+		$this->data["Special"] .= "<br> - 4 Prongs: 18 Power, 4d10+64 Raking(20), -1.65/hex";
+		$this->data["Special"] .= "<br> - 3 Prongs Piercing: 9 Power, 2d10+32 Piercing, -1.65/hex";
+		$this->data["Special"] .= "<br> - 4 Prongs Piercing: 18 Power, 4d10+64 Piercing, -1.65/hex";
+		$this->data["Special"] .= "<br>Mis-declared: a shot without enough prongs allocated in its mode automatically misses, and Power is NOT drained.";
+		$this->data["Special"] .= "<br>Must be ordered to intercept explicitly.";
 	}
 
 	public function getDamage($fireOrder){
@@ -6354,18 +6339,17 @@ class VorlonLightningGun2 extends Weapon{
 		}else{
 			$this->data["Special"] .= '<br>';
 		}	    		
-		$this->data["Special"] .= "The mirror gun represents the Lightning Gun's ability to fire twice per turn.";
-		$this->data["Special"] .= "<br>May combine with other mirror guns or regular Lightning Guns for heavier shots.";
-		$this->data["Special"] .= "<br>Uninterceptable. Capable of multiple modes of fire. Higher modes require combining multiple prongs on the same target.";   
-		$this->data["Special"] .= "<br>Firing modes available (Number of prongs/power used per SHOT/damage output (and mode)/range penalty):";  
-		$this->data["Special"] .= "<br> - 1 Prong: 1 Power, 1d5+8 Standard, -5/hex"; 
+		$this->data["Special"] .= "Mirror gun: the Lightning Gun's second shot each turn. May combine with other mirror guns or Lightning Guns for heavier shots.";
+		$this->data["Special"] .= "<br>Uninterceptable. Higher modes combine several prongs on the same target.";
+		$this->data["Special"] .= "<br>Firing modes (power per SHOT, damage, range penalty):";
+		$this->data["Special"] .= "<br> - 1 Prong: 1 Power, 1d5+8 Standard, -5/hex";
 		$this->data["Special"] .= "<br> - 2 Prongs: 3 Power, 1d10+16 Raking(10), -2.5/hex";
-		$this->data["Special"] .= "<br> - 3 Prongs: 9 Power, 2d10+32 Raking(15), -1.65/hex"; 
-		$this->data["Special"] .= "<br> - 4 Prongs: 18 Power, 4d10+64 Raking(20), -1.65/hex"; 
-		$this->data["Special"] .= "<br> - 3 Prongs Piercing: 9 Power, 2d10+32 Piercing, -1.65/hex"; 
-		$this->data["Special"] .= "<br> - 4 Prongs Piercing: 18 Power, 4d10+64 Piercing, -1.65/hex"; 
-		$this->data["Special"] .= "<br>If weapon is mis-declared (shot is declared but not enough prongs are allocated in appropriate mode) shot will automatically miss and Power will NOT be drained."; 
-		$this->data["Special"] .= "<br>You must explicitly order this weapon to intercept.";		
+		$this->data["Special"] .= "<br> - 3 Prongs: 9 Power, 2d10+32 Raking(15), -1.65/hex";
+		$this->data["Special"] .= "<br> - 4 Prongs: 18 Power, 4d10+64 Raking(20), -1.65/hex";
+		$this->data["Special"] .= "<br> - 3 Prongs Piercing: 9 Power, 2d10+32 Piercing, -1.65/hex";
+		$this->data["Special"] .= "<br> - 4 Prongs Piercing: 18 Power, 4d10+64 Piercing, -1.65/hex";
+		$this->data["Special"] .= "<br>Mis-declared: a shot without enough prongs allocated in its mode automatically misses, and Power is NOT drained.";
+		$this->data["Special"] .= "<br>Must be ordered to intercept explicitly.";
 	}
 
 	public function getDamage($fireOrder){
@@ -6652,7 +6636,7 @@ class VorlonLightningGunSplit extends Weapon{
 		}
 		$this->data["Special"] .= "Uninterceptable. Fires up to twice per turn, at the same or different targets - each shot may use a different firing mode.";
 		$this->data["Special"] .= "<br>Heavier modes combine a shot from several DIFFERENT Lightning Guns. A gun cannot combine its own two shots.";
-		$this->data["Special"] .= "<br>Firing modes available:";
+		$this->data["Special"] .= "<br>Firing modes (power per SHOT, damage, range penalty):";
 		$this->data["Special"] .= "<br> - 1 Prong: 1 Power, 1d5+8 Standard, -5/hex";
 		$this->data["Special"] .= "<br> - 2 Prongs: 3 Power, 1d10+16 Raking(10), -2.5/hex";
 		$this->data["Special"] .= "<br> - 3 Prongs: 9 Power, 2d10+32 Raking(15), -1.65/hex";
@@ -6660,7 +6644,7 @@ class VorlonLightningGunSplit extends Weapon{
 		$this->data["Special"] .= "<br> - 3 Prongs Piercing: 9 Power, 2d10+32 Piercing, -1.65/hex";
 		$this->data["Special"] .= "<br> - 4 Prongs Piercing: 18 Power, 4d10+64 Piercing, -1.65/hex";
 		//$this->data["Special"] .= "<br>A shot declared without enough Lightning Guns combined fires as 1 Prong instead (and draws 1 Power).";
-		$this->data["Special"] .= "<br>You must explicitly order this weapon to intercept costing 1 Power each.";
+		$this->data["Special"] .= "<br>Must be ordered to intercept explicitly, costing 1 Power each.";
 	}
 
 	public function getDamage($fireOrder){
@@ -7097,13 +7081,12 @@ class VorlonDischargeCannon extends Weapon{
 		}else{
 			$this->data["Special"] .= '<br>';
 		}	    		
-		$this->data["Special"] .= "<br>Firing mode affects damage output (and power used), and also fire control (e.g. higher modes are better against ships):";  
-		$this->data["Special"] .= "<br> - 5 power: 4d10+5, Raking(10)"; 
-		$this->data["Special"] .= "<br> - 10 power: 6d10+10, Raking(15)"; 
-		$this->data["Special"] .= "<br> - 15 power: 8d10+15, Raking(15)"; 
-		$this->data["Special"] .= "<br>Fires up to 4 times (costing power per shot), at same or different targets.";
-		$this->data["Special"] .= "<br>You must explicitly order this weapon to intercept.";	
-		$this->data["Special"] .= "<br>Interceping shots consume 5 power per shot (refunded if not used).";   	
+		$this->data["Special"] .= "Firing mode sets damage, power used and fire control (higher modes are better against ships):";
+		$this->data["Special"] .= "<br> - 5 power: 4d10+5, Raking(10)";
+		$this->data["Special"] .= "<br> - 10 power: 6d10+10, Raking(15)";
+		$this->data["Special"] .= "<br> - 15 power: 8d10+15, Raking(15)";
+		$this->data["Special"] .= "<br>Fires up to 4 times (power per shot), at the same or different targets.";
+		$this->data["Special"] .= "<br>Intercept: must be ordered explicitly; 5 power per shot (refunded if unused).";
 	}
 		
 		
@@ -7293,13 +7276,12 @@ class PsychicField extends Weapon{ //Thirdspace weapons that operates similar to
 		    $this->animationExplosionScale = $this->getAoE($turn);
 		    $this->range = $this->range + $boostlevel;
 		      parent::setSystemDataWindow($turn);  
-		      $this->data["Special"] = "Automatically affects all enemy units in Range."; 
-		      $this->data["Special"] .= "<br>Reduces Fighters' Initiative (by 5-15), and Hit Chances (5-10%) next turn.";  
-		      $this->data["Special"] .= "<br>Reduces Ships' Hit Chances (5-10%) next turn if hits Structure, and critical rolls on other systems.";  		      
-		      $this->data["Special"] .= "<br>Can be boosted 3 times using EW, adding +1 Range, +1 Damage and +5 to Initiative / Hit Chance penalties per boost."; 
-		      $this->data["Special"] .= "<br>Multiple overlapping Psychic Fields will only cause the strongest to effect a particular target.";
-		      $this->data["Special"] .= "<br>Does not affect friendly units.";
-		      $this->data["Special"] .= "<br>Only 50% effective against Advanced Armor."; 		        		       
+		      $this->data["Special"] = "Automatically affects all enemy units in range; friendly units are unaffected.";
+		      $this->data["Special"] .= "<br>Fighters: -5 to -15 Initiative and -5 to -10% hit chance next turn.";
+		      $this->data["Special"] .= "<br>Ships: -5 to -10% hit chance next turn if it hits Structure, and critical rolls on other systems.";
+		      $this->data["Special"] .= "<br>Boost: up to 3 times using EW, each +1 range, +1 damage and +5 to the Initiative / hit chance penalties.";
+		      $this->data["Special"] .= "<br>Overlapping Psychic Fields: only the strongest affects a target.";
+		      $this->data["Special"] .= "<br>Only 50% effective against Advanced Armor.";
 	    }	//endof function setSystemDataWindow
 	
 	
@@ -8065,11 +8047,10 @@ class PsionicConcentratorLight extends Weapon{
 	
 	public function setSystemDataWindow($turn){
 		      parent::setSystemDataWindow($turn);  
-		      $this->data["Special"] = "Can be fired individually, or two Concentrators can be combined for a more powerful attack with shorter range.";
-		      $this->data["Special"] .= "<br>Allocate 1+ Concentrators in 'Double' Firing Mode at same target to combine them."; 
-		      $this->data["Special"] .= "<br>If not enough Concentrators are allocated in 'Double' mode, the extra shot is fired in Single mode instead.";  		  
-		      $this->data["Special"] .= "<br>Each hit causes -1 Power on non-Ancient ships with Reactors for one turn.";
-		      $this->data["Special"] .= "<br>Has +1 modifier to critical hit rolls, and +2 to fighter dropout rolls.";
+		      $this->data["Special"] = "Fires alone, or two Concentrators combine for a stronger, shorter-range attack: allocate them in 'Double' mode at the same target.";
+		      $this->data["Special"] .= "<br>If too few are allocated in 'Double' mode, the extra shot fires in Single mode.";
+		      $this->data["Special"] .= "<br>Each hit: -1 Power for one turn on non-Ancient ships with Reactors.";
+		      $this->data["Special"] .= "<br>+1 to critical rolls, +2 to fighter dropout rolls.";
 	    }	
 	
 		
@@ -8336,11 +8317,10 @@ class ProximityLaserLauncher extends Weapon{
 
 		public function setSystemDataWindow($turn){
 			parent::setSystemDataWindow($turn);  
-			$this->data["Special"] = "Paired with Proximity Launcher ". $this->pairing ."."; 
-			$this->data["Special"] .= "<br>Use Proximity Launcher ". $this->pairing ." to target a hex, laser will fire from this location.";
-			$this->data["Special"] .= "<br>Range Penalty is calculated from Launcher target, not from this ship.";
-			$this->data["Special"] .= "<br>Does not need an EW lock, and does not benefit from OEW.";				
-			$this->data["Special"] .= "<br>IMPORTANT - Automatically misses if Proximity Launcher ". $this->pairing ." not fired as well.";					
+			$this->data["Special"] = "Paired with Proximity Launcher ". $this->pairing .": target a hex with the Launcher and the laser fires from there.";
+			$this->data["Special"] .= "<br>Range penalty counts from the Launcher's target hex, not this ship.";
+			$this->data["Special"] .= "<br>Needs no EW lock, and gains no OEW.";
+			$this->data["Special"] .= "<br>IMPORTANT - Automatically misses if Proximity Launcher ". $this->pairing ." is not fired as well.";
 	        $this->data["Ammunition"] = $this->ammunition;		
 		}	
 
@@ -8503,11 +8483,10 @@ class ProximityLaserLauncher extends Weapon{
 
 		public function setSystemDataWindow($turn){
 			parent::setSystemDataWindow($turn);  
-			$this->data["Special"] = "First use Proximity Launcher to target the hex from where the laser will fire at an enemy target.";
-			$this->data["Special"] .= "<br>Then target an enemy ship to lock the laser shot onto it.";			
-			$this->data["Special"] .= "<br>Range Penalty is calculated from hex you targeted, not from this ship.";
-			$this->data["Special"] .= "<br>Does not need an EW lock, and does not benefit from OEW.";				
-			$this->data["Special"] .= "<br>NOTE - You still need line of sight between laser and target when it fires, otherwise it will automatically miss.";					
+			$this->data["Special"] = "Target a hex with the Proximity Launcher - the laser fires from there - then target an enemy ship to lock the shot onto it.";
+			$this->data["Special"] .= "<br>Range penalty counts from the targeted hex, not this ship.";
+			$this->data["Special"] .= "<br>Needs no EW lock, and gains no OEW.";
+			$this->data["Special"] .= "<br>NOTE - Automatically misses without line of sight from that hex to the target when it fires.";
 	        $this->data["Ammunition"] = $this->ammunition;		
 		}	
 
@@ -8692,12 +8671,12 @@ class GromeTargetingArray extends Weapon{
 		    		
 		public function setSystemDataWindow($turn){
 			parent::setSystemDataWindow($turn);      
-			$this->data["Special"] = "Automatically hits, but scores no damage."; 
-			$this->data["Special"] .= "<br>Adds a bonus to hit for all other weapons against selected target based on rating of Targeting Array e.g. A rating of 2 would equal +10% to hit chance.";
-			$this->data["Special"] .= "<br>Multiple Targeting Arrays can combine, but the effect will degrade by 5% per subsequent array.";
-			$this->data["Special"] .= "<br>Cannot target fighters.";			
+			$this->data["Special"] = "Automatically hits, but scores no damage.";
+			$this->data["Special"] .= "<br>All other weapons gain a to-hit bonus against the target from the Array's rating (e.g. rating 2 = +10%).";
+			$this->data["Special"] .= "<br>Multiple Arrays combine, but each one after the first is 5% weaker.";
+			$this->data["Special"] .= "<br>Cannot target fighters.";
 			if ($this->escortArray){
-				$this->data["Special"] .= "<br>Escort Array - Also provides targeting assistance to friendly ships within 5 hexes.";			
+				$this->data["Special"] .= "<br>Escort Array: also assists friendly ships within 5 hexes.";
 			}	
 		}	
 
@@ -8753,11 +8732,16 @@ class GromeTargetingArray extends Weapon{
 		public function setMaxDamage(){     $this->maxDamage = 0 ;      }
 
         public function stripForJson() {
-            $strippedSystem = parent::stripForJson();    
-            $strippedSystem->autoHit = $this->autoHit;                         
+            $strippedSystem = parent::stripForJson();
+            $strippedSystem->autoHit = $this->autoHit;
+            /* For the client's hit chance preview (weaponManager.getTargetingArrayBonus, the mirror of
+               TargetingArrayHandler::getHitBonus): an escort array also helps friendly ships within 5 hexes.
+               ShipCompactor drops escortArray from every static blueprint (a dead key there), so the live
+               payload is the only way it reaches the page - sent only when true; absent reads as false. */
+            if ($this->escortArray) $strippedSystem->escortArray = true;
             return $strippedSystem;
 		}
-		
+
 }//endof class GromeTargetingArray
 
 
@@ -9264,12 +9248,12 @@ class Marines extends Weapon implements SpecialAbility{
 	public function setSystemDataWindow($turn){
 		parent::setSystemDataWindow($turn);  
 		$this->data["Marine Units"] = $this->ammunition;    
-		$this->data["Special"] = "<br>If on same hex as an enemy ship, can attempt to attach to target and board vessel.";	
-		$this->data["Special"] .= "<br>Select from Firing Modes to attempt three 'Missions':";  		
-		$this->data["Special"] .= "<br> - Capture Ship: Marines attempt to overcome defenders on enemy ship and disable it."; 
-		$this->data["Special"] .= "<br> - Sabotage: Can target a specific system (via called shot)."; 
-		$this->data["Special"] .= "<br> - Rescue: Scenarios only, Marines will board enemy ship and attempt to rescue a target."; 						 
-		$this->data["Special"] .= "<br>See 'Common Systems & Enhancements' file for full information on Boarding Actions.";  		                     
+		$this->data["Special"] = "Can attach to and board an enemy ship in the same hex.";
+		$this->data["Special"] .= "<br>Missions (select by Firing Mode):";
+		$this->data["Special"] .= "<br> - Capture Ship: overcome the defenders and disable the ship.";
+		$this->data["Special"] .= "<br> - Sabotage: target a specific system (called shot).";
+		$this->data["Special"] .= "<br> - Rescue: scenarios only - board and rescue a target.";
+		$this->data["Special"] .= "<br>Boarding Actions: see 'Common Systems & Enhancements'.";
 		if($this->eliteMarines){
 			$this->data["Elite"] = "Yes";
 		}else{
@@ -10170,13 +10154,13 @@ class GrapplingClaw extends Weapon implements SpecialAbility{
 	public function setSystemDataWindow($turn){
 		parent::setSystemDataWindow($turn);   
 		$this->data["Marine Units"] = $this->ammunition;    		   
-		$this->data["Special"] = "<br>If on same hex as an enemy ship, and in arc, this weapon attempt to attach to a target in arc and deliver Marines.";	
-		$this->data["Special"] .= "<br>Select from Firing Modes to attempt three 'Missions':";  		
-		$this->data["Special"] .= "<br> - Capture Ship: Marines attempt to overcome defenders on enemy ship and disable it."; 
-		$this->data["Special"] .= "<br> - Sabotage: Can target a specific system (via called shot)."; 
-		$this->data["Special"] .= "<br> - Rescue: Scenarios only, Marines will board enemy ship and attempt to rescue a target."; 
-		$this->data["Special"] .= "<br>NOTE - You cannot attach to ships which rolled higher initiative than you this turn, even if you are in the same Initiative bracket using Simultaneous Movement rules."; 
-		$this->data["Special"] .= "<br>See 'Common Systems & Enhancements' file for full information on Boarding Actions.";  		                     
+		$this->data["Special"] = "Can attach to an enemy ship in the same hex and in arc, and deliver Marines.";
+		$this->data["Special"] .= "<br>Missions (select by Firing Mode):";
+		$this->data["Special"] .= "<br> - Capture Ship: overcome the defenders and disable the ship.";
+		$this->data["Special"] .= "<br> - Sabotage: target a specific system (called shot).";
+		$this->data["Special"] .= "<br> - Rescue: scenarios only - board and rescue a target.";
+		$this->data["Special"] .= "<br>NOTE - Cannot attach to ships that rolled higher Initiative this turn, even in the same bracket under Simultaneous Movement.";
+		$this->data["Special"] .= "<br>Boarding Actions: see 'Common Systems & Enhancements'.";
 		if($this->eliteMarines){
 			$this->data["Elite"] = "Yes";
 		}else{
@@ -10925,14 +10909,12 @@ class ThoughtWave extends Plasma{
 	public function setSystemDataWindow($turn){
 		parent::setSystemDataWindow($turn);
 		$this->data["Damage"] = 'Special';	
-		$this->data["Special"] = 'Fire this weapon by clicking Select during  the Initial Orders phase.';
-		$this->data["Special"] .= '<br><br>The Thought Wave will always originate from the starting location of the firing ship (as per usual with ballistic weapons).';
-		$this->data["Special"] .= '<br>The Thought Wave will attempt to hit ALL non-Mindrider ships in the game in Firing Phase (even friendlies), using the following formula:';
+		$this->data["Special"] = 'Fire by clicking Select in Initial Orders. The wave starts from the firing ship\'s starting location (as with ballistic weapons).';
+		$this->data["Special"] .= '<br>In the Firing Phase it attacks ALL non-Mindrider ships (even friendly), hitting automatically if this is above 0:';
 		$this->data["Special"] .= '<br> - (15 + OEW + d20) - (Range Penalty + DEW - Target Initiative/3)';
-		$this->data["Special"] .= '<br>If this formula returns a result above 0, the Thought Wave automatically hits, and deals (3D6/3) * (Profile/5) Flash damage (-' . $this->rangeDamagePenalty . ' per hex as per usual Plasma rules).';
-		$this->data["Special"] .= '<br>Advanced Armor changes this formula to (3d6/5) * (Profile/5), and Shields etc affect profile as normal for this calculation.';			
-		$this->data["Special"] .= '<br>Will only strike 1 fighter in a flight, but Flash damage may still affect other fighters.';
-		$this->data["Special"] .= '<br>Note - Only successful attacks will appear in the Combat Log.';								
+		$this->data["Special"] .= '<br>Damage: (3D6/3) x (Profile/5) Flash, -' . $this->rangeDamagePenalty . ' per hex (as Plasma). Against Advanced Armor (3d6/5) x (Profile/5). Shields etc. affect profile as normal.';
+		$this->data["Special"] .= '<br>Strikes only 1 fighter in a flight, though Flash damage may still hit the others.';
+		$this->data["Special"] .= '<br>Only successful attacks appear in the Combat Log.';
 	}	
 
     public function getDamage($fireOrder){ return 0;   }//Initial shot doesn't actually do any damage.
@@ -11201,15 +11183,14 @@ class NeutronBurst extends Weapon {
 
     public function setSystemDataWindow($turn) {
         parent::setSystemDataWindow($turn);
-        $this->data["Special"]  = "Electromagnetic class, Raking mode. Primordial technology — unaffected by advanced armor or EM resistance.";
-        $this->data["Special"] .= "<br>Structure hits: -2 power output for one turn (once per firing).";
-        $this->data["Special"] .= "<br>Capacitor hits: drains 2 stored power (no critical roll).";
-        $this->data["Special"] .= "<br>Weapon hits: system deactivated for one turn, requires manual reactivation. Power from deactivated system is lost for one turn.";
-        $this->data["Special"] .= "<br>Capacitor-using vessels: hitting a weapon also drains the capacitor by that weapon's minimum firing cost.";
-        $this->data["Special"] .= "<br>Non-weapon, non-powered system hits: +5 to critical roll (forced).";
-        $this->data["Special"] .= "<br>Fighter hits: forced dropout. Superheavy fighters: standard dropout roll.";
-        $this->data["Special"] .= "<br>All effects require at least 1 point of damage to trigger.";
-        $this->data["Special"] .= "<br>Shadow Association vessels: all effects apply even if damage is fully absorbed.";
+        $this->data["Special"]  = "Electromagnetic, Raking. Primordial - unaffected by advanced armor or EM resistance.";
+        $this->data["Special"] .= "<br>Effect by system hit (needs at least 1 point of damage):";
+        $this->data["Special"] .= "<br> - Structure: -2 power output for one turn (once per firing).";
+        $this->data["Special"] .= "<br> - Capacitor: drains 2 stored power (no critical roll).";
+        $this->data["Special"] .= "<br> - Weapon: deactivated for one turn and must be reactivated manually; its power is lost for that turn. On capacitor ships it also drains the capacitor by the weapon's minimum firing cost.";
+        $this->data["Special"] .= "<br> - Other unpowered system: forced critical roll at +5.";
+        $this->data["Special"] .= "<br> - Fighter: forced dropout (superheavy: standard dropout roll).";
+        $this->data["Special"] .= "<br>Shadow Association vessels: all effects apply even if the damage is fully absorbed.";
     }
 
     public function getDamage($fireOrder)  { return Dice::d(10, 4) + 8; }
@@ -12494,10 +12475,10 @@ class AsteroidSalvo extends AoE {
 
     public function setSystemDataWindow($turn) {
         parent::setSystemDataWindow($turn);
-        if (!isset($this->data["Special"])) $this->data["Special"] = '';
-        else $this->data["Special"] .= '<br>';
-        $this->data["Special"] .= "Ballistic hex-targeted weapon. Matter damage: 50 at target hex, 20 at range 1, 10 at range 2.";
-        $this->data["Special"] .= "<br>25% chance to scatter up to d6 hexes. 40% chance of that scatter to dissipate.";
+        //replaces the inherited AoE text: its single "nearby hexes" figure does not fit this weapon's 50/20/10
+        $this->data["Special"]  = "Ballistic weapon targeted on a hex, not a unit.";
+        $this->data["Special"] .= "<br>Matter damage: 50 in the target hex, 20 at range 1, 10 at range 2. Enormous units and OSATs take half; each craft in a flight is damaged separately.";
+        $this->data["Special"] .= "<br>Hit chance: 75% on the target hex, 15% to scatter d6 hexes (no further than the distance travelled), 10% to dissipate.";
         $this->data["Special"] .= "<br>On clean hit: spawns an asteroid at target hex, meteoroid fields at range 1, dust fields at range 2 (from next turn onwards).";
         $this->data["Special"] .= "<br>Terrain stacking: asteroid > meteoroid > dust. Existing asteroid/meteoroid is not replaced.";
         $this->data["Special"] .= "<br>No dust is laid where the scenario's Dust already covers the map.";
@@ -13604,10 +13585,8 @@ class LightningArray extends Weapon {
         }
         $this->data["Special"] .= "Fires up to " . $this->getDischargePool()
                                . " separate shots per turn, at the same or different targets.";
-        $this->data["Special"] .= "<br>Combined Fire mode: Every shot on the same target adds"
-                               . " fuses together into one heavier hit.";
-        $this->data["Special"] .= "<br>Single Shots mode: Every shot is a separate one-discharge"
-                               . " shot.";
+        $this->data["Special"] .= "<br>Combined Fire mode: every shot on the same target fuses into one heavier hit.";
+                               $this->data["Special"] .= "<br>Single Shots mode: every shot is a separate one-discharge shot.";
         $this->data["Special"] .= $this->getWideBeamTooltip();
         $this->data["Special"] .= $this->getCombinedFireTooltip();
         $this->data["Special"] .= "<br>Each shot not fired will instead intercept one incoming shot.";

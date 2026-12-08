@@ -1,23 +1,26 @@
 /* Where the system card (system/SystemCard.js) goes, once it has been drawn and measured.
  *
- * The same rule the lobby's click menu follows (besideWindow.js): BESIDE the ship window the icon sits in, flush
- * against its frame, on the side with more room - so the card never covers the window's own icons - and level
- * with the icon: its top on the icon's top in the upper half of the screen, its bottom on the icon's bottom in
- * the lower half. Then the step the old getPosition never took: the measured card is kept inside the screen.
+ * NEXT TO THE ICON it describes (user request 2026-12-06: now that the card is smaller and has a size option, it
+ * should sit by its system rather than beside the whole ship window, where it hid too much of the map). The card
+ * is pointer-events: none, so lying over the window's other icons costs nothing but the view of them.
  *
- * No room on either side (a narrow screen, a card opened wide, a window spanning the screen): ABOVE or BELOW the
- * window, the roomier first, in line with the icon - its left on the icon's left in the left half of the screen, its
- * right on the icon's right in the right half (user request 2026-11-12: on narrow screens the card covered the window
- * with room to spare above or below it). No room on any side: of those four places, the one that covers least of
- * the window without covering the icon itself.
+ * In order, the first place that does not cover the icon itself (after being clamped to the screen) wins:
+ *   1. BESIDE the icon, on the side facing the middle of the ship window - so the card stays over the window rather
+ *      than the map - level with the icon: its top on the icon's top when the icon is in the window's upper half,
+ *      its bottom on the icon's bottom in the lower half (it grows towards the window's middle).
+ *   2. Beside the icon on the other side.
+ *   3. BELOW or ABOVE the icon, towards the window's middle first, in line with it: its left on the icon's left in
+ *      the window's left half, its right on the icon's right in the right half.
+ * Nothing fits (a card opened wide on a small screen): of those places, the one that covers least of the icon.
  *
- * No window at all (an icon outside one): the same four places around the icon. Either way the card is clamped to
- * the screen.
+ * No window (an icon outside one): the same rule with the screen in its place. `windowBox` only says which way
+ * is "towards the middle"; it is never avoided any more.
  *
  * All boxes are viewport rectangles (getBoundingClientRect). Returns { left, top } in px.
  */
 
 export const EDGE = 8; //never nearer the screen's edge than this
+export const GAP = 4;  //between the icon and the card, so the icon's own edge stays in view
 
 const overlap = (a, b) => Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left))
     * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
@@ -27,33 +30,33 @@ export default function placeTooltip(iconBox, windowBox, size, view) {
     const height = size.height;
     const clampLeft = left => Math.max(EDGE, Math.min(left, view.width - EDGE - width));
     const clampTop = top => Math.max(EDGE, Math.min(top, view.height - EDGE - height));
-    const around = windowBox || iconBox;
+    const frame = windowBox || { left: 0, top: 0, right: view.width, bottom: view.height };
 
-    const level = iconBox.top > view.height / 2 ? iconBox.bottom - height : iconBox.top;
-    const inLine = iconBox.left > view.width / 2 ? iconBox.right - width : iconBox.left;
-    const roomier = (a, b) => b.room - a.room;
+    const iconMiddleX = (iconBox.left + iconBox.right) / 2;
+    const iconMiddleY = (iconBox.top + iconBox.bottom) / 2;
+    const rightward = iconMiddleX <= (frame.left + frame.right) / 2;  //the window's middle is to the icon's right
+    const downward = iconMiddleY <= (frame.top + frame.bottom) / 2;   //...and below it
 
-    const beside = [
-        { room: view.width - EDGE - around.right, left: around.right, top: level },
-        { room: around.left - EDGE, left: around.left - width, top: level },
-    ].sort(roomier);
-    const stacked = [
-        { room: view.height - EDGE - around.bottom, left: inLine, top: around.bottom },
-        { room: around.top - EDGE, left: inLine, top: around.top - height },
-    ].sort(roomier);
+    const level = downward ? iconBox.top : iconBox.bottom - height;
+    const inLine = rightward ? iconBox.left : iconBox.right - width;
+    const right = { left: iconBox.right + GAP, top: level };
+    const left = { left: iconBox.left - GAP - width, top: level };
+    const below = { left: inLine, top: iconBox.bottom + GAP };
+    const above = { left: inLine, top: iconBox.top - GAP - height };
 
-    //a place that fits covers nothing, so the first that fits wins; past that, the least covered (ties keep the order)
+    const places = rightward ? [right, left] : [left, right];
+    if (downward) places.push(below, above);
+    else places.push(above, below);
+
+    //the first that keeps clear of the icon wins; past that, the least covered (ties keep the order)
     let best = null;
-    beside.concat(stacked).forEach(place => {
-        const left = clampLeft(place.left);
-        const top = clampTop(place.top);
-        const card = { left: left, top: top, right: left + width, bottom: top + height };
-        const coversIcon = overlap(card, iconBox) > 0 ? 1 : 0;
-        const coversWindow = windowBox ? overlap(card, windowBox) : 0;
-        if (!best || coversIcon < best.coversIcon || (coversIcon === best.coversIcon && coversWindow < best.coversWindow)) {
-            best = { left: left, top: top, coversIcon: coversIcon, coversWindow: coversWindow };
-        }
-    });
+    for (let i = 0; i < places.length; i++) {
+        const cardLeft = clampLeft(places[i].left);
+        const cardTop = clampTop(places[i].top);
+        const covered = overlap({ left: cardLeft, top: cardTop, right: cardLeft + width, bottom: cardTop + height }, iconBox);
+        if (!best || covered < best.covered) best = { left: cardLeft, top: cardTop, covered: covered };
+        if (covered === 0) break;
+    }
 
     return { left: best.left, top: best.top };
 }

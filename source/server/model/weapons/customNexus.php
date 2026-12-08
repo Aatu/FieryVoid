@@ -8155,11 +8155,11 @@ public function getDefensiveDamageMod($target, $shooter, $pos, $turn, $weapon){
 			}else{
 				$this->data["Special"] .= '<br>';
 			}
-			$this->data["Special"] .= 'Defensive mode automatically hits target hex and applies -10 intercept rating against all incoming enemy fire, and 2 damage reduction against Antimatter, Laser, Particle, Plasma, Matter, Electromagnetic, and Projectile weapons attacks from that hex.';
-			$this->data["Special"] .= '<br>To reduce the hit chance of ballistic weapons with Defensive Mode, target the hex from where the shot was launched.';			
+			$this->data["Special"] .= 'Defensive mode: automatically hits the target hex. Enemy fire from that hex suffers -10 intercept rating, and its Antimatter, Laser, Particle, Plasma, Matter, Electromagnetic and Projectile attacks lose 2 damage.';
+			$this->data["Special"] .= '<br>Against ballistics, target the hex they were launched from.';
 ///			$this->data["Special"] .= '<br>Offensive Mode targets a hex within 3 hexes of firing unit and deals D6+2 damage to all fighters in that hex.';
 ///			$this->data["Special"] .= '<br>Offensive Mode requires 1 additional power either from boosting in Initial Orders phase or from power currently stored in plasma batteries during Firing Phase.';
-			$this->data["Special"] .= '<br>Water Casters are not cumulative. If several are targeted at the same hex, only one will apply its effects'; 
+			$this->data["Special"] .= '<br>Not cumulative: several Water Casters on one hex apply only once.';
 	 }
                
 		public function getDamage($fireOrder){
@@ -8239,18 +8239,17 @@ class NexusLightRadCannon extends Weapon{
 	
 	public function setSystemDataWindow($turn){
 		parent::setSystemDataWindow($turn);  
-		$this->data["Special"] = "Doesn't actually deal damage except as noted below. Automatically hits shields if interposed.";      
-		$this->data["Special"] .= "<br>Effect depends on system hit:";    
-		$this->data["Special"] .= "<br> - Structure: 6 boxes marked destroyed (regardless of armor)."; 
-		$this->data["Special"] .= "<br> - Shield: system destroyed."; 
-		$this->data["Special"] .= "<br> - Gravitic Shield reduces generator output by 1, too."; 
-		$this->data["Special"] .= "<br> - Weapon, Thruster or Jump Engine: system destroyed."; 
-		$this->data["Special"] .= "<br> - C&C: critical roll forced (at +1)."; 
-		$this->data["Special"] .= "<br> - Scanner: output reduced by 1."; 
-		$this->data["Special"] .= "<br> - Engine: output reduced by 1."; 
+		$this->data["Special"] = "Deals no damage except as below. Automatically hits shields if interposed.";
+		$this->data["Special"] .= "<br>Effect depends on system hit:";
+		$this->data["Special"] .= "<br> - Structure: 6 boxes marked destroyed (regardless of armor).";
+		$this->data["Special"] .= "<br> - Shield: system destroyed (a Gravitic Shield also reduces generator output by 1).";
+		$this->data["Special"] .= "<br> - Weapon, Thruster or Jump Engine: system destroyed.";
+		$this->data["Special"] .= "<br> - C&C: critical roll forced (at +1).";
+		$this->data["Special"] .= "<br> - Scanner: output reduced by 1.";
+		$this->data["Special"] .= "<br> - Engine: output reduced by 1.";
 		//and disable a tendril on diffuser, but there's no diffuser in game to disable at the moment
-		$this->data["Special"] .= "<br>No effect on any other system. Note that armor and shields do not affect above effects.";
-		$this->data["Special"] .= "<br>Does not affect ships of advanced species (eg. Ancient-born or older).";  		    
+		$this->data["Special"] .= "<br>No effect on other systems. Armor and shields do not reduce these effects.";
+		$this->data["Special"] .= "<br>Does not affect ships of advanced species (Ancient-born or older).";
 	}	
 	
 	//don't care about armor whatsover - due to "marking damage boxes destroyed" rather than dealing true damage

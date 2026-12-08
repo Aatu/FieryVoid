@@ -22,9 +22,9 @@ class AoE extends Weapon
 		}	    
 		$dmgDirect = $this->maxDamage;
 		$dmgNear = $this->minDamage;
-		$this->data["Special"] .= "Ballistic weapon targeted on hex, not unit.";  
-		$this->data["Special"] .= "<br>All units on hex hit suffer $dmgDirect damage, all units on nearby hexes $dmgNear. Enormous units suffer half of indicated damage, while in case of flight level units every craft is damaged separately.";  
-		$this->data["Special"] .= "<br>Hit chance (of target hex): 75%. Missing mine may scatter d6 hexes (but no further than actual distance traveled) or dissipate completely (40%).";  
+		$this->data["Special"] .= "Ballistic weapon targeted on a hex, not a unit.";
+		$this->data["Special"] .= "<br>Damage: $dmgDirect to all units in the target hex, $dmgNear to those in adjacent hexes. Enormous units & OSATs take half; each craft in a flight is damaged separately.";
+		$this->data["Special"] .= "<br>Hit chance (target hex): 75%. A missed mine may scatter d6 hexes (no further than the distance travelled) or dissipate completely (40%).";
         }
 	
 	

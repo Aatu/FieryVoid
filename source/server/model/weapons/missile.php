@@ -876,15 +876,14 @@ class MultiMissileLauncher extends Weapon{
     
 	public function setSystemDataWindow($turn){
 		$this->data["Range"] = $this->range . '/' . $this->distanceRange;
-		$this->data["Special"] = 'Multiple munitions available! No ammo limits. This weapon may explode when damaged.';
-		$this->data["Special"] .= '<br>Available munitions (besides Basic):';
-		$this->data["Special"] .= '<br> - Long Range: +10 range, dmg 15';
-		$this->data["Special"] .= '<br> - Heavy: -10 range, -3 FC vs fighters, dmg 30';
-		$this->data["Special"] .= '<br> - Flash: does damage in Flash mode';
-		$this->data["Special"] .= '<br> - Piercing: Piercing mode, -3 FC vs fighters, dmg 30';
-		$this->data["Special"] .= '<br> - Anti-Fighter: rng 15, +3 FC vs fighters, dmg 15';
-		$this->data["Special"] .= '<br>Note that in a regular game You do not have unlimited access to all these munitions. Use them at Your (and Your opponents) discretion';
-		$this->data["Special"] .= ' - although I tried to make the ship pricy enough that special missile spam is justified ;)';
+		$this->data["Special"] = 'Multiple munitions, no ammo limits. May explode when damaged.';
+		$this->data["Special"] .= '<br>Munitions besides Basic:';
+		$this->data["Special"] .= '<br> - Long Range: +10 range, 15 damage';
+		$this->data["Special"] .= '<br> - Heavy: -10 range, -3 FC vs fighters, 30 damage';
+		$this->data["Special"] .= '<br> - Flash: damage in Flash mode';
+		$this->data["Special"] .= '<br> - Piercing: Piercing mode, -3 FC vs fighters, 30 damage';
+		$this->data["Special"] .= '<br> - Anti-Fighter: range 15, +3 FC vs fighters, 15 damage';
+		$this->data["Special"] .= '<br>In a regular game these munitions are not unlimited - use them at your and your opponent\'s discretion.';
 		parent::setSystemDataWindow($turn);
         }
     
@@ -1062,11 +1061,9 @@ class MultiBombRack extends Weapon{
     
 	public function setSystemDataWindow($turn){
 		$this->data["Range"] = $this->range . '/' . $this->distanceRange;
-		$this->data["Special"] = 'Multiple munitions available! No ammo limits. This weapon may explode when damaged.';
-		$this->data["Special"] .= '<br>Available munitions (besides Basic):';
-		$this->data["Special"] .= '<br> - Flash: does damage in Flash mode';
-		$this->data["Special"] .= '<br>Note that in a regular game You do not have unlimited access to all these munitions. Use them at Your (and Your opponents) discretion';
-		$this->data["Special"] .= ' - although I tried to make the ship pricy enough that special missile spam is justified ;)';
+		$this->data["Special"] = 'Multiple munitions, no ammo limits. May explode when damaged.';
+		$this->data["Special"] .= '<br>Munitions besides Basic: Flash (damage in Flash mode).';
+		$this->data["Special"] .= '<br>In a regular game these munitions are not unlimited - use them at your and your opponent\'s discretion.';
 		parent::setSystemDataWindow($turn);
         }
     
@@ -2690,9 +2687,9 @@ class AmmoMissileRackF extends AmmoMissileRackS {
         public function setSystemDataWindow($turn){	
 		$this->recalculateFireControl(); //necessary for correct  data outside of firing.	
 		parent::setSystemDataWindow($turn);	
-			$this->data["Special"] .= '<br>When fully loaded, can fire Normal mode (with 20 hex range before modifiers), or Long Range (with +15 hexes to normal range, but reduced Fire Control).';
-			$this->data["Special"] .= '<br>NOTE - Weapon will select mode automatically based on the range of your selected target.';			
-			$this->data["Special"] .= '<br>After one turn loading, can fire in Rapid mode (with reduced range and Fire Control) - but NOT after using Long Range mode in previous turn (icon will show as greyed out).';
+			$this->data["Special"] .= '<br>Fully loaded: Normal mode (20 hex range before modifiers), or Long Range (+15 hexes, reduced Fire Control).';
+			$this->data["Special"] .= '<br>NOTE - the mode is picked automatically from the range of your selected target.';
+			$this->data["Special"] .= '<br>After one turn loading: Rapid mode (reduced range and Fire Control) - but NOT the turn after Long Range (icon greyed out).';
 		}
 
 		
@@ -3243,14 +3240,14 @@ class BallisticMineLauncher extends AmmoMissileRackS{
 	public function setSystemDataWindow($turn){
 		parent::setSystemDataWindow($turn);
 		$this->data["Range"] = $this->range; //Don't need to display distanceRange like Missile Racks do :)
-		$this->data["Special"] = 'Available firing modes depend on ammo, tracked in Ammo Magazine system.';
-		$this->data["Special"] .= '<br>Hex-targeted weapon with a 25% chance to scatter.';
-		$this->data["Special"] .= '<br>Will try to attack the closest ship from the hex where it lands, up to its maximum radius (halved against units with Jammer) and can be intercepted.';	
-		$this->data["Special"] .= '<br>Damage, Fire Control and Range from target hex depends on ammo type:';	
-		$this->data["Special"] .= '<br>  - Basic: 1d10 + 16 damage, +40 to hit and 3 hex radius.';	
-		$this->data["Special"] .= '<br>  - Wide-Range: 1d10 + 12 damage, +30 to hit and 5 hex radius.';	
-		$this->data["Special"] .= '<br>  - Heavy: 1d10 + 24 damage, +25 to hit and 2 hex radius.';	
-		$this->data["Special"] .= '<br>If no targets are available the mine will remain in place until destroyed or finds a target. See FV FAQ for details about Mines.';																				
+		$this->data["Special"] = 'Available firing modes depend on ammo, tracked in the Ammo Magazine.';
+		$this->data["Special"] .= '<br>Hex-targeted weapon, 25% chance to scatter.';
+		$this->data["Special"] .= '<br>Attacks the closest ship within its radius of the hex where it lands (radius halved against units with Jammer); can be intercepted.';
+		$this->data["Special"] .= '<br>Ammo type sets damage, to-hit and radius:';
+		$this->data["Special"] .= '<br> - Basic: 1d10+16 damage, +40 to hit, 3 hex radius.';
+		$this->data["Special"] .= '<br> - Wide-Range: 1d10+12 damage, +30 to hit, 5 hex radius.';
+		$this->data["Special"] .= '<br> - Heavy: 1d10+24 damage, +25 to hit, 2 hex radius.';
+		$this->data["Special"] .= '<br>With no target, the mine stays in place until destroyed or a target appears. Mines: see Fiery Void FAQ.';
 	}	
 
         public function stripForJson() {
@@ -3303,14 +3300,13 @@ class AbbaiMineLauncher extends BallisticMineLauncher{
 		parent::setSystemDataWindow($turn);
 		$this->data["Range"] = $this->range; //Don't need to display distanceRange like Missile Racks do :)
 		$this->data["Special"] = 'Available firing modes depend on ammo, tracked in Ammo Magazine system.';
-		$this->data["Special"] = 'Hex-targeted weapon with a 25% chance to scatter.';
-		$this->data["Special"] .= '<br>Will try to attack the closest ship from the hex where it detonates, up to its maximum radius and can be intercepted.';
-		$this->data["Special"] .= '<br>If several ships are of equal distance to the mines, it will choose a target randomly.';		
-		$this->data["Special"] .= '<br>Damage, Fire Control and Range from target hex depends on ammo type:';	
-		$this->data["Special"] .= '<br>  - Basic: 12 damage, +10 to hit and 4 hex radius.';	
-		$this->data["Special"] .= '<br>  - Wide-Range: 12 damage, +10 to hit and 7 hex radius.';	
-		$this->data["Special"] .= '<br>If no targets are available the mine will remain in place until destroyed or it finds a target.';															
-		$this->data["Special"] .= '<br>See Fiery Void FAQ for more details about Mines.';		
+		$this->data["Special"] = 'Hex-targeted weapon, 25% chance to scatter.';
+		$this->data["Special"] .= '<br>Attacks the closest ship within its radius of the hex where it detonates (random if tied); can be intercepted.';
+		$this->data["Special"] .= '<br>Ammo type sets damage, to-hit and radius:';
+		$this->data["Special"] .= '<br> - Basic: 12 damage, +10 to hit, 4 hex radius.';
+		$this->data["Special"] .= '<br> - Wide-Range: 12 damage, +10 to hit, 7 hex radius.';
+		$this->data["Special"] .= '<br>With no target, the mine stays in place until destroyed or a target appears.';
+		$this->data["Special"] .= '<br>Mines: see Fiery Void FAQ.';
 	}	
 	
     public function createLoiteringMine($gamedata, $fireOrder, $shooter, $mineRange, $IFFSystem){

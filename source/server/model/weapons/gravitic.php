@@ -928,12 +928,11 @@ class GraviticShifter extends Weapon implements SpecialAbility{
 	}
 
      public function setSystemDataWindow($turn){
-        $this->data["Special"] = "Used to change the facing of a target ship during Pre-Firing orders."; 
-        $this->data["Special"] .= "<br>Select firing mode based on direction you wish to move ship and target a unit.";
-        $this->data["Special"] .= "<br>Only ONE Gravitic Shifter can be used on a ship per turn, any other attempts will automatically miss.";           
-        $this->data["Special"] .= "<br>Has -15% chance to hit Ancient enemy units, or those with Gravitic drives.";        
-        $this->data["Special"] .= "<br>Can target allies without suffering double range penalty for no EW Lock.";
-        $this->data["Special"] .= "<br>No effect on Enormous units or Mines.";	        	        		
+        $this->data["Special"] = "Turns a target ship's facing in Pre-Firing orders: pick the firing mode for the direction, then target a unit.";
+        $this->data["Special"] .= "<br>Only ONE Gravitic Shifter can affect a ship per turn; any others automatically miss.";
+        $this->data["Special"] .= "<br>-15% to hit Ancient enemies and units with Gravitic drives.";
+        $this->data["Special"] .= "<br>Can target allies without the double range penalty for no EW lock.";
+        $this->data["Special"] .= "<br>No effect on Enormous units or Mines.";
 		parent::setSystemDataWindow($turn);     
     }
 
@@ -1067,14 +1066,12 @@ class GravityNet extends Weapon implements SpecialAbility{
 	}
 
      public function setSystemDataWindow($turn){
-        $this->data["Special"] = "<br>Each Gravity Net has a max movement range (Move Distance) determined by a D6 roll made for each weapon at start of pre-fire phase.";
-        $this->data["Special"] .= "<br>Move Distance is reported on mouse over and can be visualized when targeting with overlay.";
-        $this->data["Special"] .= "<br>Only ONE Gravity Net may affect a ship per turn, more may be fired at target.";           
-        $this->data["Special"] .= "<br>Standard (S) mode: Gravity Net hitting target with the largest Move Distance will take priority";
-        $this->data["Special"] .= "<br>Priorty (P) mode: Gravity Net hitting target will take priority over all other Gravity Nets.";
-        $this->data["Special"] .= "<br>Has -15% chance to hit Ancient enemy units, or those with Gravitic drives (Does NOT include allies).";        
-        $this->data["Special"] .= "<br>Can target allies.";
-        $this->data["Special"] .= "<br>No effect on units bigger then firing ship, or Mines.";	        	        		
+        $this->data["Special"] = "Move Distance: each Gravity Net rolls D6 at the start of Pre-Firing for its max movement range - shown on mouse over and in the targeting overlay.";
+        $this->data["Special"] .= "<br>Only ONE Gravity Net may affect a ship per turn, though more may be fired at it.";
+        $this->data["Special"] .= "<br>Standard (S) mode: the net with the largest Move Distance takes priority.";
+        $this->data["Special"] .= "<br>Priority (P) mode: takes priority over all other Gravity Nets.";
+        $this->data["Special"] .= "<br>-15% to hit Ancient enemies and units with Gravitic drives (not allies). Can target allies.";
+        $this->data["Special"] .= "<br>No effect on units bigger than the firing ship, or Mines.";
 		parent::setSystemDataWindow($turn);  
     }   
 
@@ -1341,17 +1338,16 @@ class HypergravitonBlaster extends Weapon {
 
         public function setSystemDataWindow($turn){
             parent::setSystemDataWindow($turn);
-			$this->data["Special"] = "20-point rakes.";
-			$this->data["Special"] .= "<br>May apply " . $this->thrustPerBoost . " thrust to boost damage by 10 during Intitial Orders.";
-			$this->data["Special"] .= "<br>Can fire accelerated for less damage.";
+			$this->data["Special"] = "20-point rakes. In Initial Orders, may apply " . $this->thrustPerBoost . " thrust to boost damage by 10.";
+			$this->data["Special"] .= "<br>Can fire accelerated for less damage:";
 			$this->data["Special"] .= "<br> - 1 turn: 5d10 + 40";
 			$this->data["Special"] .= "<br> - 2 turns: 10d10 + 80";
-			$this->data["Special"] .= "<br>Can target multiple enemy units on a single turn, use Target Transfer List menu to build a chain of potential targets.";
-			$this->data["Special"] .= "<br>On a miss or transfer, weapon subtracts 20 damage and re-rolls to hit until it hits or runs out of damage.";
+			$this->data["Special"] .= "<br>Multiple targets: build a chain of targets in the Target Transfer List menu.";
+			$this->data["Special"] .= "<br>On a miss or transfer, the shot loses 20 damage and re-rolls to hit, until it hits or runs out of damage.";
 			if ($this->linkedOrbital !== null){
-				$this->data["Special"] .= "<br>Mounted on " . $this->linkedOrbital->displayName . ": cannot be targeted by called shots; overkill passes to the Orbital.";
+				$this->data["Special"] .= "<br>Mounted on " . $this->linkedOrbital->displayName . ": cannot be called shot; overkill passes to the Orbital.";
 				if ($this->stowedArcStart !== null){
-					$this->data["Special"] .= "<br>Remains operational while the Orbital is docked, with a reduced arc (" . $this->stowedArcStart . ".." . $this->stowedArcEnd . " - the Arc line above always shows the arc currently in effect). May be powered down only while docked.";
+					$this->data["Special"] .= "<br>Docked: still fires, with a reduced arc (" . $this->stowedArcStart . ".." . $this->stowedArcEnd . "; the Arc row shows the current arc). May be powered down only while docked.";
 				}
 			}
 
@@ -2011,12 +2007,11 @@ class HypergravitonBeam extends Weapon {
         public function setSystemDataWindow($turn){
             parent::setSystemDataWindow($turn);
 			$this->data["Special"] = "15-point rakes.";
-			$this->data["Special"] .= "<br>May apply thrust to boost damage output.";
-			$this->data["Special"] .= "<br>Every 4 thrust applied adds 5 damage.";
+			$this->data["Special"] .= "<br>Thrust boost: every 4 thrust applied adds 5 damage.";
 			if ($this->linkedOrbital !== null){
-				$this->data["Special"] .= "<br>Mounted on " . $this->linkedOrbital->displayName . ": cannot be targeted by called shots; overkill passes to the Orbital.";
+				$this->data["Special"] .= "<br>Mounted on " . $this->linkedOrbital->displayName . ": cannot be called shot; overkill passes to the Orbital.";
 				if ($this->stowedArcStart !== null){
-					$this->data["Special"] .= "<br>Remains operational while the Orbital is docked, with a reduced arc (" . $this->stowedArcStart . ".." . $this->stowedArcEnd . " - the Arc line above always shows the arc currently in effect). May be powered down only while docked.";
+					$this->data["Special"] .= "<br>Docked: still fires, with a reduced arc (" . $this->stowedArcStart . ".." . $this->stowedArcEnd . "; the Arc row shows the current arc). May be powered down only while docked.";
 				}
 			}
 

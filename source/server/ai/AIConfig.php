@@ -219,6 +219,23 @@ class AIConfig
     const FLIGHT_INTERCEPT_RANGE = 12;      //an enemy flight this close to one of the bot's ships is what the flight goes after first
     const FLIGHT_ESCORT_RANGE = 6;          //with nothing in reach, a flight keeps within this many hexes of the fleet...
     const FLIGHT_TETHER_PER_HEX = 1.0;      //...at this much a hex beyond it
+    /* COMBAT PIVOTS (plan 10.10 G4a - the user, 2026-12-06: a flight with thrust saved "can react in the firing phase with a combat
+       pivot(s) and pivot to face the attacking enemy flight from any direction so they can shoot back"). In the Fire phase a flight with
+       the thrust for one (movement.js getCombatPivotCost: 1.5 x its pivot cost, rounded up - 2 for most fighters) is priced at every
+       facing its thrust can turn it to, its fire at the pivot's -1 (CombatPivotDecider); it turns only when the fleet's whole fire plan
+       is then worth more than this share over the plan without the pivot - a near tie is not worth the -5% on every shot. */
+    const COMBAT_PIVOT_MARGIN = 0.03;
+    /* JUMPING A MOVED ENEMY FLIGHT (plan 10.10 G4c - the user, 2026-12-06: "if an enemy fighter flight is jinking, you can move onto the
+       same hex from a direction they are not facing and as long as your own flight is not jinking it will ignore the jinking to-hit
+       penalty"). The plainest-first search reaches an enemy flight's hex, if at all, the plainest way - mostly head on. So a flight with
+       the skill 'jumpFlights' asks ShipMover::enumerateToward for up to FLIGHT_JUMP_PLANS plans into the hex of each of the
+       FLIGHT_JUMP_TARGETS nearest MOVED enemy flights in its reach, on each of three headings - the enemy's facing (in from astern) and a
+       hex side either way (a rear quarter): its forward guns need two or three pivots to bear there. */
+    const FLIGHT_JUMP_PLANS = 2;
+    const FLIGHT_JUMP_TARGETS = 3;
+    /* THE THRUST RESERVE (plan 10.10 G4d, the skill 'thrustReserve'): no constant of its own. The return fire a kept pivot buys is counted
+       as any fire at an enemy yet to move (MOVE_UNMOVED_OFFENCE - it may not come at all), at the -1 a combat pivot costs, the enemy flight
+       stood in the flight's hex - or as near it as its reach allows, when only its guns' range brings it in reach. */
 
     /* Firing, stage T2 (FireDecider). Chances are percentages, as Weapon::calculateHitBase gives
        them, before interception. */
@@ -389,7 +406,12 @@ class AIConfig
        hidden until W2 (CPU_MISSING_SYSTEMS). W2 (sustained fire, the same day) brought both Drazi back and unhid the Lance hulls.
        The Gaim Intelligence joined 2026-11-28 after W3 (the Particle Concentrator's combined shots) and W4 (the Packet Torpedo's
        range rule - AIView::PORTED_SPECIAL) - the user: "activate the Gaim faction for AI players". The Ipsha Baronies joined 2026-11-28
-       after W11 (the Mag-Grav reactor's fixed power - their hulls carry more Surge Cannons than it powers - and the Spark Field). */
+       after W11 (the Mag-Grav reactor's fixed power - their hulls carry more Surge Cannons than it powers - and the Spark Field). The
+       Vree Conglomerate joined 2026-12-05 after W8 (the turret links' angular spread, the Antimatter Shredder) - the user: "Release after
+       gates". The Kor-Lyan Kingdoms joined 2026-12-06 after W7 (the Proximity Laser) and W9 (the Limpet Bore Torpedo's called shots) - the
+       user: "At the end of W9 if KL is now playable please update AI config"; their mine launchers idle by D4, Grappling Claws by M14.
+       The Grome Autocracy joined 2026-12-06 after W6 (the rail guns' shells drawn from the magazine - FireDecider's shell ledger; the
+       Targeting Arrays aimed at the guns' target - TargetingArrayDecider) - the user: "enabled the Grome faction when it's built". */
     const READY_FACTIONS = array('Earth Alliance', 'Raiders', 'Dilgar Imperium', 'Minbari Federation', 'Narn Regime', 'Centauri Republic',
         'Centauri Republic (WotCR)', 'Earth Alliance (Early)', 'Orieni Imperium',
         //League of Non-Aligned Worlds
@@ -400,6 +422,9 @@ class AIConfig
         'Gaim Intelligence', //2026-11-28 with W3 + W4 (the Particle Concentrator, the Packet Torpedo)
         "Pak'ma'ra Confederacy", //2026-11-28 with W7 (the Plasma Web, the Plasma Batteries' charge) - the user: "Release after gates"
         'Ipsha Baronies', //2026-11-28 with W3 + W11 (the Surge Cannon's combined shots; the Mag-Grav reactor, the Spark Field) - the user: "Release after gates"
+        'Vree Conglomerate', //2026-12-05 with W8 (turret links, the Antimatter Shredder) - the user: "Release after gates"
+        'Kor-Lyan Kingdoms', //2026-12-06 with W7 + W9 (the Proximity Laser; the Limpet Bore Torpedo) - the user: "if KL is now playable please update AI config"
+        'Grome Autocracy', //2026-12-06 with W6 (magazine-fed rail guns, the Targeting Arrays) - the user: "enabled the Grome faction when it's built"
         //Minor Factions
         'Alacan Republic', 'Balosian Underdwellers', 'Belt Alliance', 'Corillani Theocracy', 'Deneth Tribes', 'Descari Committees', 'Llort',
         'Markab Theocracy', 'Minbari Protectorate', 'Rogolon Dynasty', 'Small Races', 'Usuuth Coalition', 'Yolu Confederation',
@@ -608,28 +633,45 @@ class AIConfig
                         (Easy, Normal): a unit's own mounts combine. 'near' (Hard): a class whose engine combines across units (the
                         Concentrator - units within 1 hex of each other) also combines across the bot's units (the user, 2026-11-28: "Easy and
                         Normal can be same ship only, Hard can look for cross-ship"; "Every level" combines). A combined shot is weighed "per
-                        cannon-turn" against single shots (AIView::combineCost - FireDecider, and movement through AIView::estimate) */
+                        cannon-turn" against single shots (AIView::combineCost - FireDecider, and movement through AIView::estimate)
+         combatPivots   a flight's COMBAT PIVOTS in the Fire phase (plan 10.10 G4a - CombatPivotDecider): with the thrust left for them it turns
+                        to the facing whose fire pays most, the pivot's -5% counted. Every level (the user, 2026-12-06: "Easy pivots; Normal +
+                        Hard all" - Easy pivots, the rest of G4 is Normal and Hard); legacy off
+         enemyPivots    a MOVED enemy flight's thrust left counted as COMBAT PIVOTS in the danger it is priced at (plan 10.10 G4b -
+                        CombatPivotDecider::danger, from FlightDecider::judge and ShipDecider::incoming): its guns bear from the best for it
+                        of its facing and each facing its pivots reach, the -5% counted. Normal and Hard (the user, 2026-12-06: "Yes, at Normal
+                        and Hard"); Easy judges by its arcs as it stands; legacy off
+         jumpFlights    a flight looks for the places that JUMP a moved enemy flight from outside its arc (plan 10.10 G4c - FlightDecider::
+                        jumpSearch): its hex entered on the enemy's own facing or a hex side either way - from astern or a rear quarter - judged
+                        as any place (unjinked the engine ignores the target's jinking there; the enemy's pivots by enemyPivots). Normal and Hard
+                        (the user, 2026-12-06: "Easy pivots; Normal + Hard all" - Easy never sets up a jump from behind); legacy off
+         thrustReserve  THE THRUST RESERVE (plan 10.10 G4d - FlightDecider::reserve): while enemy flights YET TO MOVE could jump a flight where
+                        it ends, each place is worth the return fire the combat pivots its thrust left keeps would buy - its fire at them
+                        x the share of approach directions those pivots let its guns face, beyond the share with none - so jinking and
+                        manoeuvres compete with keeping thrust on one scale (the user's ruling 2, "Priced": 6 kept when they are close and
+                        threatening, less or none when not). Normal and Hard; Hard prices every jinking level against it ('jink' 'any');
+                        Easy spends its thrust freely (ruling 1); legacy off */
     const SKILLS = array(
         'easy' => array('sectionHealth' => false, 'ccewDeterrent' => true, 'closeLocks' => false, 'mediumLocks' => false, 'noFlightOEW' => true, 'simpleEW' => true, 'focus' => 0.0, 'heavyFocus' => false,
             'pulsePremium' => false, 'shortening' => false, 'unmovedDanger' => 0.5, 'overspeed' => 0.5, 'engageSpeed' => true, 'ballisticFloor' => false,
             'flightDanger' => 0.75, 'jink' => 'max', 'manoeuvres' => 'none', 'noise' => 10.0, 'coverageGoals' => 0,
             'pileOn' => 0.0, 'support' => 0.0, 'fleetFocus' => 0.0, 'bestReply' => false, 'shipDanger' => 0.75, 'powerBoost' => false, 'extendedTurns' => false, 'forecast' => 'none',
-            'interceptorBoost' => false, 'ram' => false, 'splitShots' => false, 'aoeSpread' => false, 'torpedoTargets' => 1, 'torpedoFlightVolley' => 3, 'gravityNets' => true, 'pulsarCharge' => true, 'netAllies' => false, 'graviticShifters' => true, 'shiftAllies' => false, 'powerReach' => false, 'missileTurtle' => false, 'committed' => true, 'chargeTiming' => 'none', 'elint' => true, 'elintDisrupt' => false, 'elintJam' => false, 'elintStealth' => false, 'combine' => 'ship'),
+            'interceptorBoost' => false, 'ram' => false, 'splitShots' => false, 'aoeSpread' => false, 'torpedoTargets' => 1, 'torpedoFlightVolley' => 3, 'gravityNets' => true, 'pulsarCharge' => true, 'netAllies' => false, 'graviticShifters' => true, 'shiftAllies' => false, 'powerReach' => false, 'missileTurtle' => false, 'committed' => true, 'chargeTiming' => 'none', 'elint' => true, 'elintDisrupt' => false, 'elintJam' => false, 'elintStealth' => false, 'combine' => 'ship', 'combatPivots' => true, 'enemyPivots' => false, 'jumpFlights' => false, 'thrustReserve' => false),
         'normal' => array('sectionHealth' => true, 'ccewDeterrent' => true, 'closeLocks' => true, 'mediumLocks' => true, 'noFlightOEW' => true, 'simpleEW' => false, 'focus' => 1.0, 'heavyFocus' => true,
             'pulsePremium' => true, 'shortening' => true, 'unmovedDanger' => 1.0, 'overspeed' => 1.0, 'engageSpeed' => true, 'ballisticFloor' => true,
             'flightDanger' => 1.5, 'jink' => 'max', 'manoeuvres' => 'swap', 'noise' => 0.0, 'coverageGoals' => 4,
             'pileOn' => 0.0, 'support' => 0.0, 'fleetFocus' => 0.0, 'bestReply' => false, 'shipDanger' => 0.75, 'powerBoost' => false, 'extendedTurns' => false, 'forecast' => 'turn',
-            'interceptorBoost' => false, 'ram' => true, 'splitShots' => false, 'aoeSpread' => true, 'torpedoTargets' => 1, 'torpedoFlightVolley' => 3, 'gravityNets' => true, 'pulsarCharge' => true, 'netAllies' => false, 'graviticShifters' => true, 'shiftAllies' => false, 'powerReach' => true, 'missileTurtle' => true, 'committed' => true, 'chargeTiming' => 'step', 'elint' => true, 'elintDisrupt' => false, 'elintJam' => false, 'elintStealth' => false, 'combine' => 'ship'),
+            'interceptorBoost' => false, 'ram' => true, 'splitShots' => false, 'aoeSpread' => true, 'torpedoTargets' => 1, 'torpedoFlightVolley' => 3, 'gravityNets' => true, 'pulsarCharge' => true, 'netAllies' => false, 'graviticShifters' => true, 'shiftAllies' => false, 'powerReach' => true, 'missileTurtle' => true, 'committed' => true, 'chargeTiming' => 'step', 'elint' => true, 'elintDisrupt' => false, 'elintJam' => false, 'elintStealth' => false, 'combine' => 'ship', 'combatPivots' => true, 'enemyPivots' => true, 'jumpFlights' => true, 'thrustReserve' => true),
         'hard' => array('sectionHealth' => true, 'ccewDeterrent' => true, 'closeLocks' => true, 'mediumLocks' => true, 'noFlightOEW' => true, 'simpleEW' => false, 'focus' => 1.0, 'heavyFocus' => true,
             'pulsePremium' => true, 'shortening' => true, 'unmovedDanger' => 1.0, 'overspeed' => 1.0, 'engageSpeed' => true, 'ballisticFloor' => true,
             'flightDanger' => 3.0, 'jink' => 'any', 'manoeuvres' => 'all', 'noise' => 0.0, 'coverageGoals' => 12,
             'pileOn' => 1.0, 'support' => 2.0, 'fleetFocus' => 0.5, 'bestReply' => false, 'shipDanger' => 0.75, 'powerBoost' => true, 'extendedTurns' => true, 'forecast' => 'full',
-            'interceptorBoost' => true, 'ram' => true, 'splitShots' => true, 'aoeSpread' => true, 'torpedoTargets' => 2, 'torpedoFlightVolley' => 6, 'gravityNets' => true, 'pulsarCharge' => true, 'netAllies' => true, 'graviticShifters' => true, 'shiftAllies' => true, 'powerReach' => true, 'missileTurtle' => true, 'committed' => true, 'chargeTiming' => 'full', 'elint' => true, 'elintDisrupt' => true, 'elintJam' => true, 'elintStealth' => true, 'combine' => 'near'),
+            'interceptorBoost' => true, 'ram' => true, 'splitShots' => true, 'aoeSpread' => true, 'torpedoTargets' => 2, 'torpedoFlightVolley' => 6, 'gravityNets' => true, 'pulsarCharge' => true, 'netAllies' => true, 'graviticShifters' => true, 'shiftAllies' => true, 'powerReach' => true, 'missileTurtle' => true, 'committed' => true, 'chargeTiming' => 'full', 'elint' => true, 'elintDisrupt' => true, 'elintJam' => true, 'elintStealth' => true, 'combine' => 'near', 'combatPivots' => true, 'enemyPivots' => true, 'jumpFlights' => true, 'thrustReserve' => true),
         'legacy' => array('sectionHealth' => false, 'ccewDeterrent' => true, 'closeLocks' => false, 'mediumLocks' => false, 'noFlightOEW' => false, 'simpleEW' => false, 'focus' => 1.0, 'heavyFocus' => true,
             'pulsePremium' => true, 'shortening' => true, 'unmovedDanger' => 1.0, 'overspeed' => 1.0, 'engageSpeed' => false, 'ballisticFloor' => true,
             'flightDanger' => 0.75, 'jink' => 'max', 'manoeuvres' => 'swap', 'noise' => 0.0, 'coverageGoals' => 0,
             'pileOn' => 0.0, 'support' => 0.0, 'fleetFocus' => 0.0, 'bestReply' => false, 'shipDanger' => 0.75, 'powerBoost' => false, 'extendedTurns' => false, 'forecast' => 'none',
-            'interceptorBoost' => false, 'ram' => false, 'splitShots' => false, 'aoeSpread' => false, 'torpedoTargets' => 1, 'torpedoFlightVolley' => 3, 'gravityNets' => false, 'pulsarCharge' => false, 'netAllies' => false, 'graviticShifters' => false, 'shiftAllies' => false, 'powerReach' => false, 'missileTurtle' => false, 'committed' => false, 'chargeTiming' => 'none', 'elint' => false, 'elintDisrupt' => false, 'elintJam' => false, 'elintStealth' => false, 'combine' => 'none')
+            'interceptorBoost' => false, 'ram' => false, 'splitShots' => false, 'aoeSpread' => false, 'torpedoTargets' => 1, 'torpedoFlightVolley' => 3, 'gravityNets' => false, 'pulsarCharge' => false, 'netAllies' => false, 'graviticShifters' => false, 'shiftAllies' => false, 'powerReach' => false, 'missileTurtle' => false, 'committed' => false, 'chargeTiming' => 'none', 'elint' => false, 'elintDisrupt' => false, 'elintJam' => false, 'elintStealth' => false, 'combine' => 'none', 'combatPivots' => false, 'enemyPivots' => false, 'jumpFlights' => false, 'thrustReserve' => false)
     );
 
     /* POWER MANAGEMENT (skill 'powerBoost', stage T5f-4). A gun "reaches" an enemy when, with the units as close as both could
@@ -709,6 +751,16 @@ class AIConfig
        point, so the guess's hex wins unless it cannot be had (out of the laser's arc or its 30 hexes, a rock in the line). The figure is
        the implementer's. (The Plasma Web - PlasmaWebDecider - needs no figure: every option it takes is worth something.) */
     const PROXIMITY_HEX_RINGS = 2;
+
+    /* W8 - the ANTIMATTER SHREDDER (Vree; FireDecider "W8", AIView "W8: the Antimatter Shredder"). Its mode-1 hex attacks EVERY unit within
+       1 hex of the hex but the firing ship - the bot's own and its allies' too. The user, 2026-12-05: "Allow if worth it" - the expected
+       damage to a friendly unit counts as a cost, SHREDDER_FRIENDLY_WEIGHT times what the same damage to an enemy of its worth would be worth.
+       The figure is the implementer's. */
+    const SHREDDER_FRIENDLY_WEIGHT = 2.0;
+    /* W8 - TURRET LINKS (weaponManager.getLinkedFiringBlock): the page refuses a turret weapon whose aim is MORE than the link's spread (60)
+       from its mate's, both measured from the firing unit. The bot keeps this much inside it, so a bearing the page could round to either
+       side of the line is never risked (the two compute it from the same coordinates in different languages). */
+    const LINK_SPREAD_MARGIN = 0.000001;
 
     /* W11 - POWER MODELS (PowerDecider, BoostDecider; TACTICAL_AI_PLAN.md 10.10 "W11 as built"). The figures are the implementer's.
        BOOST_WEAPONS: the weapons HARD boosts for its shot (the user, 2026-11-28 - "All of them"), by exact class: 'damage' a bigger hit or
