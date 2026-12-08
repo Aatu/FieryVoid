@@ -1398,6 +1398,11 @@ export function createShipManager() {
             ship.removedTurn != null && ship.spawned >= ship.removedTurn &&
             window.gamedata.turn >= ship.removedTurn) return true;
         if (window.gamedata.replay) {
+            //A jump vortex closed at the end of the turn before removedTurn (its replay plays the closing,
+            //ReplayAnimationStrategy.animateVortexLifecycle): from removedTurn's replay on it is gone. (Replay
+            //shows removed units on purpose, for the turns they were still there; the isDestroyed line above is live-only.)
+            if (ship.removed && ship.removedTurn != null && window.gamedata.turn >= ship.removedTurn
+                && window.shipManager.movement.isAnyJumpVortex(ship)) return true;
             //Hangar Ops: a launch (or escape) resolves at the END of its turn, so in the replay of
             //that turn the unit was still aboard its carrier - but the replay loads the hangar as it
             //stood at turn end and would draw it at its launch hex from the start of Movement (game
