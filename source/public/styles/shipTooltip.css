@@ -528,7 +528,8 @@
     transform: translateY(-1px) rotate(45deg);
 }
 
-.fv-shipcard .fv-shipcard__sec--folded .fv-shipcard__fold .fv-shipcard__chev {
+.fv-shipcard .fv-shipcard__sec--folded .fv-shipcard__fold .fv-shipcard__chev,
+.fv-shipcard .tt-head--folded .fv-shipcard__fold .fv-shipcard__chev {
     transform: rotate(-45deg);
 }
 
@@ -839,6 +840,17 @@
 .fv-shipcard .fire.targeting,
 .fv-shipcard .ballistics.incoming {
     padding: 2px 9px 6px;
+}
+
+/* The INCOMING heading folds its list away (user 2026-12-08, ShipTooltip.js folds().incoming).
+   !important because ShipTooltipBallisticsMenu shows the pair with jQuery .show(), which writes an
+   inline display. The folded heading keeps a little padding below so it does not touch the rule. */
+.fv-shipcard .ballistics.tt-head.tt-head--folded {
+    padding-bottom: 5px;
+}
+
+.fv-shipcard .ballistics.tt-head.tt-head--folded + .ballistics.incoming {
+    display: none !important;
 }
 
 /* Targeting rows (Stage 4): weapon | mode | hit chance, in a column the eye can run down.

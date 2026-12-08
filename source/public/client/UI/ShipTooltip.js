@@ -43,7 +43,9 @@ window.ShipTooltip = function () {
         + '<div class="fire tt-head"><span>TARGETING</span></div>'
         + '<div class="fire targeting"></div>'
         + '<div class="fv-shipcard__primary"></div>'
-        + '<div class="ballistics tt-head"><span>INCOMING</span></div>'
+        //The INCOMING heading folds its list away like Movement does (user 2026-12-08) - folds().incoming.
+        + '<div class="ballistics tt-head" data-fold="incoming"><button type="button" class="fv-shipcard__fold">'
+        + '<span class="fv-shipcard__chev"></span><span class="fv-shipcard__foldt">Incoming</span></button></div>'
         + '<div class="ballistics incoming"></div>'
         + '<div class="buttons"></div>'
         + '<div class="fv-shipcard__foot"></div>'
@@ -153,7 +155,7 @@ window.ShipTooltip = function () {
 
     /* Round 12 (user, 2026-11-16): what is folded away - the ORDERS panel beside the card (`side`),
        the Movement section (`move`), your own unit's EW section (`ew`) and - round 13 - its Fire
-       orders (`fire`). Every phase STARTS from its defaults: the panel IN (round 13, user 2026-11-16:
+       orders (`fire`), and the INCOMING list (`incoming`, user 2026-12-08). Every phase STARTS from its defaults: the panel IN (round 13, user 2026-11-16:
        folded to its tab in every phase; it was out), Movement, EW and Fire orders open (user
        2026-12-07: Movement no longer starts folded in the Firing phase - players resize the card
        themselves now). What the player then opens or closes
@@ -166,7 +168,7 @@ window.ShipTooltip = function () {
         var phase = window.gamedata ? gamedata.gamephase : null;
         var key = (window.gamedata ? gamedata.turn : '') + ':' + phase;
         if (!foldState || foldState.key !== key) {
-            foldState = { key: key, side: true, move: false, ew: false, fire: false };
+            foldState = { key: key, side: true, move: false, ew: false, fire: false, incoming: false };
         }
         return foldState;
     }
@@ -652,6 +654,8 @@ window.ShipTooltip = function () {
         this.refreshTargeting();
 
         this.ballisticsMenu.renderTo(ship, this.element);
+        //The INCOMING heading is in the static HTML, not re-rendered, so it re-reads the phase's fold here.
+        applyFold(this.element.find('.ballistics.tt-head'), !!folds().incoming);
 
         if (this.menu) {
             renderActions.call(this);
@@ -1646,10 +1650,17 @@ window.ShipTooltip = function () {
         return section;
     }
 
+    /* `section` is a body section (its button inside `.fv-shipcard__mh`) or the INCOMING heading
+       (`.tt-head`, its button a direct child). The heading takes its own class, tt-head--folded:
+       `fv-shipcard__sec--folded` hides every child but `.fv-shipcard__mh`, which would hide the
+       button itself; shipTooltip.css hides the `.incoming` list beside a folded heading instead. */
     function applyFold(section, folded) {
-        var button = section.children('.fv-shipcard__mh').children('.fv-shipcard__fold');
+        var isHead = section.hasClass('tt-head');
+        var button = isHead
+            ? section.children('.fv-shipcard__fold')
+            : section.children('.fv-shipcard__mh').children('.fv-shipcard__fold');
         var title = button.children('.fv-shipcard__foldt').text();
-        section.toggleClass('fv-shipcard__sec--folded', folded);
+        section.toggleClass(isHead ? 'tt-head--folded' : 'fv-shipcard__sec--folded', folded);
         button.attr('aria-expanded', folded ? 'false' : 'true')
             .attr('title', (folded ? 'Show ' : 'Hide ') + title.toLowerCase());
     }
@@ -1659,7 +1670,7 @@ window.ShipTooltip = function () {
         this.cardElement.on('click', '.fv-shipcard__fold', function (e) {
             e.preventDefault();
             e.stopPropagation();
-            var section = jQuery(this).closest('.fv-shipcard__sec');
+            var section = jQuery(this).closest('.fv-shipcard__sec, .tt-head');
             var key = section.attr('data-fold');
             if (!key) return;
             var state = folds();
