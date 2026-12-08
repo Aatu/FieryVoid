@@ -265,7 +265,6 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
         }
         time = fireEnd;
         if (this.type !== ReplayAnimationStrategy.type.PHASE) time = settle(animateHangarLaunches.call(this, time, logAnimation));
-        time = settle(animateVortexLifecycle.call(this, time));
         // PHASE: each ship blows up at its own moment, DESTRUCTION_FROM..DESTRUCTION_TO of the way through
         // the movement (seeded by the ship, so a rebuilt replay keeps it): gone before it stops moving
         if (this.type === ReplayAnimationStrategy.type.PHASE) {
@@ -275,6 +274,8 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
         } else {
             time = settle(animateShipDestruction.call(this, time, logAnimation));
         }
+        // after the ships' jumps: a vortex closes once those going through it are gone
+        time = settle(animateVortexLifecycle.call(this, time));
         time += 100;
 
         this.endTime = time;

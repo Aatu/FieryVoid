@@ -163,7 +163,7 @@ interface EntryIcon { setOpacity(opacity: number): void }
 /**
  * The replay's ship jumping out through a vortex, from `time` (replay ms), in the fire step's place of the
  * ship's jump (ReplayAnimationStrategy.animateShipDestruction, with its combat log line): the camera pans
- * to it, then over ENTRY_MS the ship goes into the middle of the vortex's cone, shrinking to nothing
+ * to it, then over ENTRY_MS the ship goes into the middle of the vortex's cone and is gone there
  * (3D: its model, by ShipModels3D.placements keyed by the icon; 2D: the icon fades out). Then it is gone.
  * An animation of ReplayAnimationStrategy's list.
  */
@@ -193,7 +193,8 @@ export class VortexEntry {
         models.placements.set(this.icon, (normal) => {
             const position = new Vector3(), turn = new Quaternion(), scale = new Vector3();
             normal.decompose(position, turn, scale);
-            return new Matrix4().compose(position.lerp(centre, e), turn, scale.multiplyScalar(Math.max(1e-4, 1 - e)));
+            // full size all the way (shrinking as it went read as going away), gone once there
+            return new Matrix4().compose(position.lerp(centre, e), turn, t >= 1 ? scale.multiplyScalar(1e-4) : scale);
         });
     }
 
