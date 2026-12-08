@@ -1829,6 +1829,8 @@ window.ShipTooltip = function () {
            other is drawn DISABLED so the row keeps its shape.
          - `kind: 'primary'` (Target weapons): the full-width button under TARGETING - only while
            a row there says a selected weapon can be aimed at this unit (targetableCount).
+         - `kind: 'hex'` (Target hex): the same full-width button, under the Target button(s),
+           whenever its own conditions pass.
          - `kind: 'clear'` (Remove All EW): "Clear all EW", at the foot of the EW section.
          - `kind: 'footer'` (Ship details): the footer button.
          - everything else: a captioned tile in the ORDERS panel beside the card (round 12) - or,
@@ -1852,11 +1854,14 @@ window.ShipTooltip = function () {
         var tiles = menuElement.find('.action-buttons');
         var steppers = {};
         var tileCount = 0;
+        var hexButtons = [];
 
         visible.forEach(function (buttonData) {
             if (buttonData.group && buttonData.role) {
                 steppers[buttonData.group] = steppers[buttonData.group] || {};
                 steppers[buttonData.group][buttonData.role] = buttonData;
+            } else if (buttonData.kind === 'hex') {
+                hexButtons.push(buttonData); //placed after the loop, under every Target button
             } else if (buttonData.kind === 'primary') {
                 //User, 2026-11-16: no Target button while none of the selected weapons can be aimed at
                 //this unit - every TARGETING row says why not (Not in arc, Not in range, …) instead.
@@ -1870,6 +1875,14 @@ window.ShipTooltip = function () {
                 tiles.append(tileButton.call(self, buttonData, menuElement));
                 tileCount++;
             }
+        });
+
+        //User, 2026-12-08: Target Hex sits full-width under the Target button(s), not in the ORDERS
+        //panel - hex targeting was two clicks more than it had been. Shown whenever its own conditions
+        //pass (a hex-targeted weapon is selected); targetableCount does not apply, a hex is never out
+        //of arc the way a unit is.
+        hexButtons.forEach(function (buttonData) {
+            primarySlot.append(primaryButton.call(self, buttonData, 0).addClass('fv-shipcard__fire--hex'));
         });
 
         Object.keys(steppers).forEach(function (group) {

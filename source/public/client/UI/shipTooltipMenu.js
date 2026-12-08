@@ -27,6 +27,7 @@ window.ShipTooltipMenu = function () {
          label             the caption under a tile / on a button (a string, or a function of the menu)
          kind: 'footer'    the "Ship details" button in the card's footer
          kind: 'primary'   the full-width Target button under TARGETING
+         kind: 'hex'       the full-width Target Hex button, under the Target button(s)
          kind: 'clear'     "Clear all EW", at the foot of the EW section
          group + role      one half ('add' / 'remove') of an EW −/+ stepper; group = the EW type
        Anything without them is drawn as a captioned tile. */

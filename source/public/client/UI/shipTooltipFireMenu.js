@@ -12,7 +12,7 @@ window.ShipTooltipFireMenu = function () {
 
     ShipTooltipFireMenu.buttons = [
 		{ className: "targetWeapons", kind: "primary", condition: [isTargetable, isEnemy, hasWeaponsSelected], action: targetWeapons, info: "Target Weapons" },
-        { className: "targetWeaponsHex", label: hexButtonLabel, condition: [hasOrderSource, hasHexWeaponsSelected], action: targetHexagon, info: hexButtonLabel },
+        { className: "targetWeaponsHex", kind: "hex", label: hexButtonLabel, condition: [hasOrderSource, hasHexWeaponsSelected], action: targetHexagon, info: hexButtonLabel },
         { className: "targetSuppWeapons", kind: "primary", label: "Target support weapons", condition: [isTargetable, hasOrderSource, isFriendly, hasWeaponsSelected, FFWeaponSelected, notSelf], action: targetWeapons, info: "Target Support Weapons" },//30 June 2024 - DK - Added for Ally targeting.
         { className: "removeMultiOrder", label: "Remove order", condition: [isEnemy, hasWeaponsSelected, hasSplitWeaponFiringOrder], action: removeFiringOrderMulti, info: "Remove a Firing Order" },
         { className: "launchFighters", label: "Launch", condition: [isMine, isFiringPhase, hasLaunchableHangar, isLaunchEnabledGame, carrierNotPivotingOrRolling], action: openHangarLaunch, info: "Launch" },
