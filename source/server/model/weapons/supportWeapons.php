@@ -120,11 +120,9 @@ class AbbaiShieldProjector extends Weapon implements DefensiveSystem{
         parent::setSystemDataWindow($turn);
 		$damageReduction = $this->output;
 		$profileReduction = $this->output *5;
-		$this->data["Special"] = "Can be fired at allied units in range to boost their Gravitic Shields by $damageReduction."; 
-		$this->data["Special"] .= "<br>Allied unit MUST be within 5 hexes by Firing Phase, for Shield Projector to assist it.";
-		$this->data["Special"] .= "<br>Allied units hit by multiple Shield Projectors will only gain the shield boost once.";		
-		$this->data["Special"] .= "<br>When not fired, acts as Gravitic Shield, reducing damage by $damageReduction and hit chance by $profileReduction.";
-		$this->data["Special"] .= "<br>When acting as Gravitic Shield, is ignored by fighter direct fire at range 0 (fighters flying under shields)."; 
+		$this->data["Special"] = "Fire at allied units within 5 hexes (by the Firing Phase) to boost their Gravitic Shields by $damageReduction. Several Projectors boost a unit only once.";
+		$this->data["Special"] .= "<br>When not fired, acts as a Gravitic Shield: -$damageReduction damage and -$profileReduction hit chance.";
+		$this->data["Special"] .= "<br>As a Gravitic Shield it is ignored by fighter direct fire at range 0 (fighters flying under shields).";
 	}	
 
 
@@ -297,11 +295,10 @@ class ShieldReinforcement extends Weapon{
         parent::setSystemDataWindow($turn);
 		$damageReduction = $this->output;
 		$profileReduction = $this->output *5;
-		$this->data["Special"] = "Can be fired at allied units during Initial Orders to reinforce their Thought Shields by adding EM Shield properties (e.g. hit chance and damage reductions)."; 
-		$this->data["Special"] .= "<br>Select the amount you wish to reinforce an ally's shields by boosting this system, then target ally ship.";
-		$this->data["Special"] .= "<br>Allied ship must remain within 20 hexes by end of Movement Phase to receive reinforcement.";		
-		$this->data["Special"] .= "<br>Each level of shield reinforcement costs 1 point of this system's capacity per shield. All shields must be boosted equally on a ship.";
-		$this->data["Special"] .= "<br>Any remaining capacity will be used to reinforce this ship's shields.";		 
+		$this->data["Special"] = "Fire at allied ships in Initial Orders to reinforce their Thought Shields with EM Shield properties (hit chance and damage reduction).";
+		$this->data["Special"] .= "<br>Boost this system to set the amount, then target the ally. It must be within 20 hexes at the end of Movement.";
+		$this->data["Special"] .= "<br>Each level costs 1 capacity per shield; all of a ship's shields are boosted equally.";
+		$this->data["Special"] .= "<br>Unused capacity reinforces this ship's own shields.";
 	}	
 
 
@@ -576,13 +573,12 @@ class ShadeModulator extends Weapon{
 		    		
     public function setSystemDataWindow($turn){
         parent::setSystemDataWindow($turn);
-		$this->data["Special"] = "Has four different firing modes used to enhance Shading Fields of Tovalus allies during Firing Phase.";
-		$this->data["Special"] .= "<br>Firing modes, effect and capacity cost are summarised below:";		 
-		$this->data["Special"] .= "<br> 1. Blanket Shield: Increases EM shield effect by 1 to allies within 3 hexes (4).";
-		$this->data["Special"] .= "<br> 2. Individual Shield: Increases EM shield effect by 1 to specific ally (2).";	
-		$this->data["Special"] .= "<br> 3. Blanket Shade: Lowers defence profiles by 5% to Shaded allies within 5 hexes (2).";	
-		$this->data["Special"] .= "<br> 4. Individual Shade: Lowers defence profiles by 5% to Shaded allies (1).";	
-		$this->data["Special"] .= "<br>Different firing modes can be used on same turn, with the only limit being system's capacity.";											 
+		$this->data["Special"] = "Four firing modes enhance the Shading Fields of Torvalus allies in the Firing Phase (capacity cost in brackets):";
+		$this->data["Special"] .= "<br> - Blanket Shield: +1 EM shield to allies within 3 hexes (4).";
+		$this->data["Special"] .= "<br> - Individual Shield: +1 EM shield to one ally (2).";
+		$this->data["Special"] .= "<br> - Blanket Shade: -5% defence profiles for Shaded allies within 5 hexes (2).";
+		$this->data["Special"] .= "<br> - Individual Shade: -5% defence profiles for one Shaded ally (1).";
+		$this->data["Special"] .= "<br>Modes can be mixed in one turn, up to the system's capacity.";
 	}	
 
 
@@ -1246,11 +1242,11 @@ class TransverseDrive extends Weapon implements SpecialAbility, DefensiveSystem{
 
 
      public function setSystemDataWindow($turn){
-        $this->data["Special"] = "Used to teleport up to 3 hexes in straight line during Pre-Firing Phase."; 
-        $this->data["Special"] .= "<br>Select weapon and choose hex you wish to move this ship, there is a 10% chance of deviating by +/- 60 degrees, and another 10% that jump will not be successful at all (potentially causing a critical hit too).";	
-        $this->data["Special"] .= "<br>Can cause catastrophic failure if Jump Drive has taken damage, in the same way as making a jump to hyperspace.";
-        $this->data["Special"] .= "<br>Ballistic weapons targeting this ship suffer a cumulative -20% to hit for each hex jumped.";	
-        $this->data["Special"] .= "<br>The light produced by a Transverse Jump makes Shaded ships easier to detect, they will be revealed to enemies within 20 hexes, instead of the usual 15 at start of Firing phase.";		
+        $this->data["Special"] = "Teleports up to 3 hexes in a straight line in Pre-Firing: select it and choose the destination hex.";
+        $this->data["Special"] .= "<br>10% chance to deviate by +/- 60 degrees, and 10% that the jump fails (possibly causing a critical).";
+        $this->data["Special"] .= "<br>A damaged Jump Drive can fail catastrophically, as when jumping to hyperspace.";
+        $this->data["Special"] .= "<br>Ballistic weapons targeting this ship: cumulative -20% to hit per hex jumped.";
+        $this->data["Special"] .= "<br>The jump's light reveals Shaded ships to enemies within 20 hexes (not the usual 15) at the start of the Firing Phase.";
 		parent::setSystemDataWindow($turn);     
     }
 
@@ -1435,12 +1431,12 @@ class GraviticAugmenter extends Weapon  implements SpecialAbility{
 		    		
     public function setSystemDataWindow($turn){
         parent::setSystemDataWindow($turn);
-		$this->data["Special"] = "May use one of the three Firing modes listed below per turn:";
-		$this->data["Special"] .= "<br> - Matter Weapon Enhancement (Initial Orders): Boosts fire control of friendly matter weapons in arc/range by +15%, and of ALL friendly ballistic weapons by +30%; degrades enemy matter/ballistic weapons by the same amount. Cumulative.";
-		$this->data["Special"] .= "<br> - Warrior Enhancement (Initial Orders): Grants a Warrior flight +3 free thrust, +15 offensive bonus, -4 dropout, and 3 free jink levels. Not cumulative.";
-		$this->data["Special"] .= "<br> - Gravity Shifting (Pre-Firing): Rotates a target ship's facing up to 120 degrees (60 degrees max against Gravtiic targets). Only ONE Augmenter may shift a given ship per turn. No effect on Enormous units or Mines.";
+		$this->data["Special"] = "One firing mode per turn:";
+		$this->data["Special"] .= "<br> - Matter Weapon Enhancement (Initial Orders): friendly matter weapons in arc/range +15% fire control, ALL friendly ballistic weapons +30%; enemy matter/ballistic weapons degraded by the same. Cumulative.";
+		$this->data["Special"] .= "<br> - Warrior Enhancement (Initial Orders): a Warrior flight gains +3 free thrust, +15 offensive bonus, -4 dropout and 3 free jink levels. Not cumulative.";
+		$this->data["Special"] .= "<br> - Gravity Shifting (Pre-Firing): turns a target ship up to 120 degrees (60 against Gravitic targets). Only ONE Augmenter may shift a ship per turn. No effect on Enormous units or Mines.";
 		if ($this->linkedOrbital !== null){
-			$this->data["Special"] .= "<br>Mounted on " . $this->linkedOrbital->displayName . ": cannot be targeted by called shots; overkill passes to the Orbital.";
+			$this->data["Special"] .= "<br>Mounted on " . $this->linkedOrbital->displayName . ": cannot be called shot; overkill passes to the Orbital.";
 			//$this->data["Special"] .= "<br>While the Orbital is docked this Augmenter is stowed: cannot fire, but may be powered down and serviced by Self Repair.";
 		}
 	}
@@ -1869,7 +1865,8 @@ class FlareGenerator extends Weapon implements DefensiveSystem {
         }
         $this->data["Special"] .= "Passive: While powered, generates a 360° EM shield at strength 4.";
         $this->data["Special"] .= "<br>Mode 1 (Offensive): 6d10+50 Raking(20) EM, -0.25/hex, FC 4/6/7. Intercept 6.";
-        $this->data["Special"] .= "<br>Mode 2 (Flare): Ballistic. Targets own ship. Flash damage: range 0 = 60, range 1 = 20, range 2 = 10. Triad:Order faction immune. Overrides passive shield with range brackets: range 0 = no shield, range 1 = 4, range 2 = 6, range 3+ = 7.";
+        $this->data["Special"] .= "<br>Mode 2 (Flare): Ballistic, targets own ship. Flash damage 60 / 20 / 10 at range 0 / 1 / 2. Triad:Order faction immune.";
+        $this->data["Special"] .= "<br>While flaring the passive shield becomes: none at range 0, 4 at range 1, 6 at range 2, 7 at range 3+.";
         $this->data["Special"] .= "<br>Both modes share the 2-turn loading cycle.";
     }
 
