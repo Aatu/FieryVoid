@@ -98,7 +98,7 @@ const pageCones = () => (window as unknown as { webglScene?: { jumpCones?: JumpV
 
 /** How long the replay gives a vortex forming (ms): the ion balls' lead, the opening, the flash dying. */
 export const FORMING_MS = BALL_LEAD_MS + GATE_OPEN_MS + 300;
-/** ... and collapsing: the closing, the flash and the balls dying after it. */
+/** ... and collapsing: the closing and its flash (held there after: short of the next cycle's balls, which come BALL_LEAD_MS before it). */
 export const COLLAPSING_MS = GATE_CLOSE_MS + BALL_LEAD_MS + 200;
 
 /**
@@ -125,7 +125,7 @@ export class VortexLifecycle {
             return;
         }
         const cycleTime = this.closing
-            ? Math.min(GATE_OPEN_MS + GATE_HOLD_MS + elapsed, GATE_OPEN_MS + GATE_HOLD_MS + GATE_CLOSE_MS + GATE_REST_MS - 1)
+            ? Math.min(GATE_OPEN_MS + GATE_HOLD_MS + elapsed, GATE_OPEN_MS + GATE_HOLD_MS + GATE_CLOSE_MS + GATE_REST_MS - BALL_LEAD_MS - 1)
             : Math.min(elapsed - BALL_LEAD_MS, GATE_OPEN_MS + GATE_HOLD_MS / 2);
         cones.setLifecycle(this.id, this.at, cycleTime);
     }
@@ -140,13 +140,10 @@ export class VortexLifecycle {
     update(): void {}
 }
 
-/** The middle of a vortex's cone (world point), its icon at (x, y) facing `heading` (radians, as the icon's sprite). */
-export function coneCentre(x: number, y: number, heading: number): Vector3 {
+/** The tip of a vortex's cone (world point), its icon at (x, y) facing `heading` (radians, as the icon's sprite): its mouth faces the way the vortex faces. */
+export function coneTip(x: number, y: number, heading: number): Vector3 {
     const back = CONE_LENGTH * VORTEX_TIP_BACK;
-    const tip = new Vector3(x - Math.cos(heading) * back, y - Math.sin(heading) * back, CONE_HEIGHT);
-    const reach = CONE_LENGTH * Math.cos(CONE_TILT);
-    const mouth = new Vector3(tip.x + reach * Math.cos(heading), tip.y + reach * Math.sin(heading), CONE_HEIGHT + CONE_LENGTH * Math.sin(CONE_TILT));
-    return tip.add(mouth).multiplyScalar(0.5);
+    return new Vector3(x - Math.cos(heading) * back, y - Math.sin(heading) * back, CONE_HEIGHT);
 }
 
 /** How long a ship takes going into a vortex (ms), after the camera pan to it. */
@@ -163,7 +160,7 @@ interface EntryIcon { setOpacity(opacity: number): void }
 /**
  * The replay's ship jumping out through a vortex, from `time` (replay ms), in the fire step's place of the
  * ship's jump (ReplayAnimationStrategy.animateShipDestruction, with its combat log line): the camera pans
- * to it, then over ENTRY_MS the ship goes into the middle of the vortex's cone and is gone there
+ * to it, then over ENTRY_MS the ship flies on into the vortex's cone, in at its mouth, and is gone at its tip
  * (3D: its model, by ShipModels3D.placements keyed by the icon; 2D: the icon fades out). Then it is gone.
  * An animation of ReplayAnimationStrategy's list.
  */
@@ -172,7 +169,7 @@ export class VortexEntry {
     private readonly pan: { render(...args: unknown[]): void; getDuration(): number; cleanUp?(): void };
     private opacity = 1;
 
-    constructor(readonly time: number, private readonly icon: EntryIcon, private readonly centre: Vector3, position: { x: number; y: number }) {
+    constructor(readonly time: number, private readonly icon: EntryIcon, private readonly target: Vector3, position: { x: number; y: number }) {
         this.pan = new (window as unknown as { CameraPositionAnimation: new (position: unknown, time: number) => VortexEntry['pan'] }).CameraPositionAnimation(position, time);
     }
 
@@ -189,12 +186,12 @@ export class VortexEntry {
         this.setOpacity(1 - e);
         const models = pageShipModels();
         if (t <= 0 || !models) return this.clear();
-        const centre = this.centre;
+        const target = this.target;
         models.placements.set(this.icon, (normal) => {
             const position = new Vector3(), turn = new Quaternion(), scale = new Vector3();
             normal.decompose(position, turn, scale);
-            // full size all the way (shrinking as it went read as going away), gone once there
-            return new Matrix4().compose(position.lerp(centre, e), turn, t >= 1 ? scale.multiplyScalar(1e-4) : scale);
+            // full size all the way (shrinking as it went read as going away), gone once at the tip
+            return new Matrix4().compose(position.lerp(target, e), turn, t >= 1 ? scale.multiplyScalar(1e-4) : scale);
         });
     }
 

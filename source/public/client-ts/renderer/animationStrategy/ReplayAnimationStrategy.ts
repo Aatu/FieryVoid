@@ -34,7 +34,7 @@ import type { ShipIconContainer } from '../icon/ShipIconContainer';
 import type { BallisticIconContainer } from '../icon/BallisticIconContainer';
 import type { Offset } from '../../model/hexagon/Offset';
 import type { Point } from '../../types/geometry';
-import { VortexEntry, VortexLifecycle, coneCentre } from '../jumpVortex3D';
+import { VortexEntry, VortexLifecycle, coneTip } from '../jumpVortex3D';
 import { HangarLaunch, type LaunchPlan } from '../hangarLaunch3D';
 import { shipModelCatalog } from '../shipModelCatalog';
 
@@ -1223,8 +1223,8 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
         return time;
     }
 
-    /** The vortex a ship jumping out goes into: the one in its last hex, its cone's middle and the hex's centre; null if none. */
-    function vortexEntryOf(this: ReplayAnimationStrategy, ship: Ship): { centre: ReturnType<typeof coneCentre>; position: { x: number; y: number } } | null {
+    /** The vortex a ship jumping out goes into: the one in its last hex, its cone's tip and the hex's centre; null if none. */
+    function vortexEntryOf(this: ReplayAnimationStrategy, ship: Ship): { target: ReturnType<typeof coneTip>; position: { x: number; y: number } } | null {
         const movement = window.shipManager.movement;
         const end = movement.getLastCommitedMove(ship);
         if (!end) return null;
@@ -1237,7 +1237,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
         if (!at) return null;
         const position = window.coordinateConverter.fromHexToGame(new window.hexagon.Offset(at.position));
         const heading = -mathlib.degreeToRadian(mathlib.hexFacingToAngle(at.facing));
-        return { centre: coneCentre(position.x, position.y, heading), position };
+        return { target: coneTip(position.x, position.y, heading), position };
     }
 
     /** The cinematic replay: a carrier's launches start at random between these shares of the way through the movement. */
@@ -1335,7 +1335,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
             if (entry) {
                 // through a vortex: the ship goes into its cone (jumpVortex3D.ts), in place of the jump's swirl and fade
                 const icon = this.shipIconContainer.getByShip(ship);
-                const vortexEntry = new VortexEntry(time, icon, entry.centre, entry.position);
+                const vortexEntry = new VortexEntry(time, icon, entry.target, entry.position);
                 logAnimation.addLogEntryDestroyed(ship, time, true);
                 time += vortexEntry.getDuration();
                 if (destroyAt) time = Math.max(queued, time);
