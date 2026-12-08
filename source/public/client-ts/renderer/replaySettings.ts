@@ -61,7 +61,7 @@ export function cinematicReplay(): boolean {
 
 /**
  * What the cinematic replay leaves out, by the setting and whether the replay shows (cinematicReplay): the jump
- * points' facing arrows (ShipIcon.facingArrowSprite) and the Energy Mines' areas (BallisticIconContainer). Call
+ * points' facing arrows (ShipIcon.facingArrowSprite) and the area weapons' areas (BallisticIconContainer). Call
  * with showBallisticMarkers, and when the replay ends.
  */
 export function showCinematicHidden(ships: { getArray?(): readonly unknown[] } | null | undefined,

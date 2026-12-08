@@ -111,7 +111,7 @@ export function createReplayPhaseStrategy(BasePhaseStrategy: PhaseStrategyConstr
         // updateBallisticIcon and so never re-shows them — re-show them explicitly here.
         this.ballisticIconContainer.show();
         showBallisticMarkers(this.ballisticIconContainer); // not in the simultaneous replay
-        showCinematicHidden(this.shipIconContainer, this.ballisticIconContainer); // the jump points' arrows, the Energy Mines' areas
+        showCinematicHidden(this.shipIconContainer, this.ballisticIconContainer); // the jump points' arrows, the area weapons' areas
 
         activatePause.call(this);
 
@@ -405,7 +405,7 @@ export function createReplayPhaseStrategy(BasePhaseStrategy: PhaseStrategyConstr
             this.allBallistics = window.weaponManager.getAllFireOrdersForAllShipsForTurn(this.gamedata.turn, 'ballistic');
             this.ballisticIconContainer.consumeGamedata(this.gamedata, this.shipIconContainer, this.allBallistics);
             showBallisticMarkers(this.ballisticIconContainer);
-            showCinematicHidden(this.shipIconContainer, this.ballisticIconContainer); // the jump points' arrows, the Energy Mines' areas
+            showCinematicHidden(this.shipIconContainer, this.ballisticIconContainer); // the jump points' arrows, the area weapons' areas
             this.changeAnimationStrategy(new window.ReplayAnimationStrategy(this.gamedata, this.shipIconContainer, window.webglScene.scene,
                 replaySettings.simultaneous ? window.ReplayAnimationStrategy.type.PHASE : window.ReplayAnimationStrategy.type.INFORMATIVE,
                 this.ballisticIconContainer)); //the container: drifting terrain's hexes follow it
@@ -625,7 +625,7 @@ export function createReplayPhaseStrategy(BasePhaseStrategy: PhaseStrategyConstr
                 this.allBallistics = weaponManager.getAllFireOrdersForAllShipsForTurn(gamedata.turn, 'ballistic');		
                 this.ballisticIconContainer.consumeGamedata(this.gamedata, this.shipIconContainer, this.allBallistics);
                 showBallisticMarkers(this.ballisticIconContainer);
-                showCinematicHidden(this.shipIconContainer, this.ballisticIconContainer); // the jump points' arrows, the Energy Mines' areas
+                showCinematicHidden(this.shipIconContainer, this.ballisticIconContainer); // the jump points' arrows, the area weapons' areas
                 stopLoading.call(this);
             }.bind(this),
             error: ajaxInterface.errorAjax
@@ -686,7 +686,7 @@ export function createReplayPhaseStrategy(BasePhaseStrategy: PhaseStrategyConstr
                     this.allBallistics
                 );
                 showBallisticMarkers(this.ballisticIconContainer);
-                showCinematicHidden(this.shipIconContainer, this.ballisticIconContainer); // the jump points' arrows, the Energy Mines' areas
+                showCinematicHidden(this.shipIconContainer, this.ballisticIconContainer); // the jump points' arrows, the area weapons' areas
             }.bind(this),
             error: window.ajaxInterface.errorAjax,
             complete: function (this: ReplayPhaseStrategy) {

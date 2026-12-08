@@ -330,7 +330,7 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 
 	function isSceneObjectVisible(this: BallisticIconContainer, object: ThreeObject) {
 		return this.iconsVisible && !(object.userData.fullBoard && isMapBackgroundOff())
-			&& !(object.userData.cinematicHidden && cinematicReplay()); //an Energy Mine's area: not in the cinematic replay
+			&& !(object.userData.cinematicHidden && cinematicReplay()); //an area weapon's area: not in the cinematic replay
 	}
 
 	//The regions' visibility again (the cinematic replay switched on or off: replaySettings.showBallisticMarkers).
@@ -1705,13 +1705,13 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 
 	   The centre hex keeps its own target sprite, with the weapon's name on it, drawn on top at
 	   z = -100. */
-	function generateSplashHexes(this: BallisticIconContainer, id: number | string, position: Point, shooterid: number, targetid: number, size: number, type: string, cinematicHidden = false) {
+	function generateSplashHexes(this: BallisticIconContainer, id: number | string, position: Point, shooterid: number, targetid: number, size: number, type: string) {
 		const centreHex = this.coordinateConverter.fromGameToHex(position);
 		const hexes = [{ q: centreHex.q, r: centreHex.r }].concat(mathlib.getNeighbouringHexes(centreHex, size));
 
 		syncSceneObject.call(this, 'splash:' + id, `${centreHex.q},${centreHex.r}|${size}|${type}`, () => {
 			const overlay = buildHexRegionOverlay.call(this, centreHex, hexes, type, SPLASH_REGION_DIM);
-			if (overlay && cinematicHidden) {
+			if (overlay) { //every area (mines, Ion Storm, Jammer, Flare...) is left out of the cinematic replay
 				overlay.userData.cinematicHidden = true;
 				overlay.visible = isSceneObjectVisible.call(this, overlay);
 			}
@@ -1988,8 +1988,7 @@ if (ballistic.damageclass === 'Sweeping' || ballistic.damageclass === 'HPC-subor
 							ballistic.shooterid,
 							ballistic.targetid,
 							size,
-							match.type,
-							modeName === 'Energy Mine' //its area is left out of the cinematic replay
+							match.type
 						);
 
 						splash = true;
