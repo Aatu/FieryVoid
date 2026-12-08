@@ -34,7 +34,7 @@ import type { ShipIconContainer } from '../icon/ShipIconContainer';
 import type { BallisticIconContainer } from '../icon/BallisticIconContainer';
 import type { Offset } from '../../model/hexagon/Offset';
 import type { Point } from '../../types/geometry';
-import { VortexLifecycle } from '../jumpVortex3D';
+import { VortexEntry, VortexLifecycle, coneCentre } from '../jumpVortex3D';
 import { HangarLaunch, type LaunchPlan } from '../hangarLaunch3D';
 import { shipModelCatalog } from '../shipModelCatalog';
 
@@ -243,6 +243,9 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
         time = settle(animateMovement.call(this, time));
         this.firingPhaseStartTime = time;
         const movementEnd = time;
+        // ships going into a vortex shrink into its cone as their move ends (3D): no time of their own
+        animateVortexEntries.call(this);
+        from = this.animations.length;
         // PHASE: the hangar launches come during the movement, each flight riding along with its carrier
         // until the movement ends; left out of the steps' ends (they do not hold the fire back)
         if (this.type === ReplayAnimationStrategy.type.PHASE) {
@@ -1219,6 +1222,28 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
         }, this);
 
         return time;
+    }
+
+    /** Each ship jumping out through a vortex this turn (a flight aside): it goes into the vortex's cone as its move ends (VortexEntry). */
+    function animateVortexEntries(this: ReplayAnimationStrategy) {
+        const movement = window.shipManager.movement;
+        for (const ship of this.gamedata.ships) {
+            if (ship.flight || window.shipManager.getTurnDestroyed(ship) !== this.turn || !window.shipManager.hasJumpedNotDestroyed(ship)) continue;
+            const end = movement.getLastCommitedMove(ship);
+            if (!end) continue;
+            const vortex = this.gamedata.ships.find((other: Ship) => {
+                if (!movement.isAnyJumpVortex(other)) return false;
+                const at = movement.getLastCommitedMove(other);
+                return Boolean(at) && at!.position.q === end.position.q && at!.position.r === end.position.r;
+            });
+            const at = vortex ? movement.getLastCommitedMove(vortex) : null;
+            const icon = this.shipIconContainer.getByShip(ship);
+            if (!at || !icon) continue;
+            const position = window.coordinateConverter.fromHexToGame(new window.hexagon.Offset(at.position));
+            const heading = -mathlib.degreeToRadian(mathlib.hexFacingToAngle(at.facing));
+            const moves = this.movementAnimations;
+            this.animations.push(new VortexEntry(icon, coneCentre(position.x, position.y, heading), () => moves[ship.id]) as never);
+        }
     }
 
     /** The cinematic replay: a carrier's launches start at random between these shares of the way through the movement. */

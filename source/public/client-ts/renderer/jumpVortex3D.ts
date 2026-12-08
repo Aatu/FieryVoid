@@ -9,9 +9,10 @@
 // The replay's vortex forming or collapsing (ReplayAnimationStrategy.animateVortexLifecycle) plays the
 // cone's opening or closing instead (VortexLifecycle below): while one runs, its vortex's own cone is
 // left out, and the lifecycle's cone is drawn at the replay's time.
-import type { OrthographicCamera, PerspectiveCamera, WebGLRenderer } from 'three';
+import { Matrix4, Quaternion, Vector3, type OrthographicCamera, type PerspectiveCamera, type WebGLRenderer } from 'three';
+import type { ShipModels3D } from './shipModels3D';
 import type { Ship } from '../model/ship';
-import { BALL_LEAD_MS, BLUE_CONE, CONE_LENGTH, GATE_CLOSE_MS, GATE_HOLD_MS, GATE_OPEN_MS, GATE_REST_MS, GateCone3D, YELLOW_CONE } from './gateCone3D';
+import { BALL_LEAD_MS, BLUE_CONE, CONE_HEIGHT, CONE_LENGTH, CONE_TILT, GATE_CLOSE_MS, GATE_HOLD_MS, GATE_OPEN_MS, GATE_REST_MS, GateCone3D, YELLOW_CONE } from './gateCone3D';
 
 /** What a vortex icon offers here (ShipIcon). */
 interface VortexIcon {
@@ -131,6 +132,72 @@ export class VortexLifecycle {
 
     cleanUp(): void {
         pageCones()?.endLifecycle(this.id);
+    }
+
+    start(): void { this.active = true; }
+    stop(): void { this.active = false; }
+    reset(): void {}
+    update(): void {}
+}
+
+/** The middle of a vortex's cone (world point), its icon at (x, y) facing `heading` (radians, as the icon's sprite). */
+export function coneCentre(x: number, y: number, heading: number): Vector3 {
+    const back = CONE_LENGTH * VORTEX_TIP_BACK;
+    const tip = new Vector3(x - Math.cos(heading) * back, y - Math.sin(heading) * back, CONE_HEIGHT);
+    const reach = CONE_LENGTH * Math.cos(CONE_TILT);
+    const mouth = new Vector3(tip.x + reach * Math.cos(heading), tip.y + reach * Math.sin(heading), CONE_HEIGHT + CONE_LENGTH * Math.sin(CONE_TILT));
+    return tip.add(mouth).multiplyScalar(0.5);
+}
+
+/** A ship going into a vortex shrinks to nothing over this last share of its move. */
+export const ENTRY_SHARE = 0.4;
+
+const pageShipModels = () => {
+    const scene = (window as unknown as { webglScene?: { view3D?: boolean; shipModels?: ShipModels3D } }).webglScene;
+    return scene?.view3D === true ? scene.shipModels ?? null : null;
+};
+
+/**
+ * The replay's ship jumping out through a vortex (3D): over the last ENTRY_SHARE of its move (moveWindow:
+ * its movement animation's, read as it plays) its model goes from where the move puts it to the middle of
+ * the vortex's cone, shrinking to nothing, and stays so (the ship's jump, ShipJumpAnimation, takes it off
+ * the board later). By ShipModels3D.placements, keyed by the ship's icon. An animation of
+ * ReplayAnimationStrategy's list.
+ */
+export class VortexEntry {
+    active = false;
+    readonly time = 0;
+
+    constructor(private readonly icon: object, private readonly centre: Vector3,
+        private readonly moveWindow: () => { time: number; duration: number } | undefined) {}
+
+    getDuration(): number {
+        return 0;
+    }
+
+    render(_now?: number, total?: number): void {
+        const models = pageShipModels();
+        const move = this.moveWindow();
+        if (typeof total !== 'number' || !models || !move) return this.clear();
+        const end = move.time + move.duration;
+        const start = end - move.duration * ENTRY_SHARE;
+        if (total <= start) return this.clear();
+        const t = Math.min(1, (total - start) / (end - start));
+        const e = t * t * (3 - 2 * t);
+        const centre = this.centre;
+        models.placements.set(this.icon, (normal) => {
+            const position = new Vector3(), turn = new Quaternion(), scale = new Vector3();
+            normal.decompose(position, turn, scale);
+            return new Matrix4().compose(position.lerp(centre, e), turn, scale.multiplyScalar(Math.max(1e-4, 1 - e)));
+        });
+    }
+
+    private clear(): void {
+        (pageShipModels() ?? (window as unknown as { webglScene?: { shipModels?: ShipModels3D } }).webglScene?.shipModels)?.placements.delete(this.icon);
+    }
+
+    cleanUp(): void {
+        this.clear();
     }
 
     start(): void { this.active = true; }
