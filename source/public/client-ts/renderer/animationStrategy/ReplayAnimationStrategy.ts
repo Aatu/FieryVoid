@@ -1215,7 +1215,8 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
             this.animations.push(effect);
             const heading = -mathlib.degreeToRadian(mathlib.hexFacingToAngle(move.facing));
             const lifecycle = new VortexLifecycle(time, String(vortex.id),
-                { x: position.x, y: position.y, heading, exit: window.shipManager.movement.isJumpVortexExit(vortex) }, closing);
+                { x: position.x, y: position.y, heading, exit: window.shipManager.movement.isJumpVortexExit(vortex) }, closing,
+                this.shipIconContainer.getByShip(vortex) ?? null);
             this.animations.push(lifecycle as never);
             time += lifecycle.getDuration();
         }, this);

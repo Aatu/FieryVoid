@@ -98,8 +98,13 @@ const pageCones = () => (window as unknown as { webglScene?: { jumpCones?: JumpV
 
 /** How long the replay gives a vortex forming (ms): the ion balls' lead, the opening, the flash dying. */
 export const FORMING_MS = BALL_LEAD_MS + GATE_OPEN_MS + 300;
-/** ... and collapsing: the closing and its flash (held there after: short of the next cycle's balls, which come BALL_LEAD_MS before it). */
-export const COLLAPSING_MS = GATE_CLOSE_MS + BALL_LEAD_MS + 200;
+/** The closing flash has died away (gateCycle's exponential fade, under 1%) this long after the gate is shut. */
+const FLASH_GONE_MS = 850;
+/** ... and collapsing: the closing and its flash dying away; then nothing is left (no cone, no icon, no facing arrow). */
+export const COLLAPSING_MS = GATE_CLOSE_MS + FLASH_GONE_MS;
+
+/** What a lifecycle reads of its vortex's icon (ShipIcon): a collapsed vortex's icon (its facing arrow) is hidden. */
+interface LifecycleIcon { hide(): void; show(): void }
 
 /**
  * The replay's vortex forming (opening) or collapsing (closing), from `time` (replay ms): drives the
@@ -108,9 +113,11 @@ export const COLLAPSING_MS = GATE_CLOSE_MS + BALL_LEAD_MS + 200;
  */
 export class VortexLifecycle {
     active = false;
+    /** Whether this hid the vortex's icon (collapsed): shown again if the replay goes back before that. */
+    private hidIcon = false;
 
     constructor(readonly time: number, private readonly id: string, private readonly at: { x: number; y: number; heading: number; exit: boolean },
-        private readonly closing: boolean) {}
+        private readonly closing: boolean, private readonly icon: LifecycleIcon | null = null) {}
 
     getDuration(): number {
         return this.closing ? COLLAPSING_MS : FORMING_MS;
@@ -121,13 +128,27 @@ export class VortexLifecycle {
         if (!cones || typeof total !== 'number') return;
         const elapsed = total - this.time;
         if (elapsed < 0) {
+            this.showIcon();
             cones.endLifecycle(this.id); // not yet: the vortex as it was
             return;
+        }
+        if (this.closing && elapsed >= GATE_CLOSE_MS) {
+            // shut: its icon (the facing arrow) goes; once the flash has died, the cone too (its icon hidden, no cone of its own)
+            if (this.icon && !this.hidIcon) { this.icon.hide(); this.hidIcon = true; }
+            if (elapsed >= COLLAPSING_MS) { cones.endLifecycle(this.id); return; }
+        } else {
+            this.showIcon();
         }
         const cycleTime = this.closing
             ? Math.min(GATE_OPEN_MS + GATE_HOLD_MS + elapsed, GATE_OPEN_MS + GATE_HOLD_MS + GATE_CLOSE_MS + GATE_REST_MS - BALL_LEAD_MS - 1)
             : Math.min(elapsed - BALL_LEAD_MS, GATE_OPEN_MS + GATE_HOLD_MS / 2);
         cones.setLifecycle(this.id, this.at, cycleTime);
+    }
+
+    private showIcon(): void {
+        if (!this.hidIcon) return;
+        this.icon?.show();
+        this.hidIcon = false;
     }
 
     cleanUp(): void {
