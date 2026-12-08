@@ -327,7 +327,8 @@ function makeCollaborators(fx: Fixture, spec: Spec) {
             }),
             getSystemByName: logged('systems.getSystemByName', (ship: Any, n: string) => ship.systems.find((s: Any) => s && s.name === n) ?? null),
             getFighterBySystem: logged('systems.getFighterBySystem', (ship: Any, id: Any) => ship.systems.find((f: Any) => f && f.systems && f.systems[id]) ?? null),
-            isDestroyed: logged('systems.isDestroyed', (_s: Any, sys: Any) => !!sys.fxDestroyed)
+            isDestroyed: logged('systems.isDestroyed', (_s: Any, sys: Any) => !!sys.fxDestroyed),
+            getOutput: logged('systems.getOutput', (_s: Any, sys: Any) => (sys.fxDestroyed || sys.fxOffline ? 0 : sys.output))
         },
         criticals: { hasCritical: logged('criticals.hasCritical', crit) },
         power: {
@@ -432,7 +433,46 @@ function makeCollaborators(fx: Fixture, spec: Spec) {
         calculateRamChance: logged('wm.calculateRamChance', (_s: Any, t: Any) => ({ ram: t.id })),
         calculateBoardingAction: logged('wm.calculateBoardingAction', (_s: Any, t: Any) => ({ boarding: t.id }))
     };
-    const globals: Record<string, unknown> = { shipManager, gamedata, ew, mathlib, confirm, webglScene, hexagon, AmmoMissileRackS };
+    /* Aegis Sensor Pods and Grome Targeting Arrays (DouglasChanges sync 2026-12-08): some ships' weapons become one (hashed
+       from the seed, so the fixture's random stream is unchanged), most with an order already on them - 'normal' this turn
+       at a unit (a flight, for a pod) or an older / other order the bonus must skip. Each class's inGame gate is per seed. */
+    class AegisSensorPod { static inGame = false; }
+    class GromeTargetingArray { static inGame = false; }
+    AegisSensorPod.inGame = hpick([true, true, false], seed, 'podGate');
+    GromeTargetingArray.inGame = hpick([true, true, false], seed, 'arrayGate');
+    const flights = units.filter((t: Any) => t.flight);
+    for (const u of units) {
+        if (u.flight) continue;
+        for (const w of fx.weaponsOf(u)) {
+            if (w instanceof AmmoMissileRackS) continue;
+            const kind = hpick([null, null, 'pod', 'array', 'array', 'array'], seed, 'special', u.id, w.id);
+            if (!kind) continue;
+            Object.setPrototypeOf(w, kind === 'pod' ? AegisSensorPod.prototype : GromeTargetingArray.prototype);
+            w.output = hpick<Any>([0, 1, 2, 3, 4, '2', undefined], seed, 'out', u.id, w.id);
+            if (kind === 'array') w.escortArray = hpick<Any>([true, true, false, undefined], seed, 'esc', u.id, w.id);
+            //arrays mostly share one of two targets, so several count together (the best in full, each next 1 less)
+            const target = hpick<Any>(kind === 'pod' && flights.length ? flights : kind === 'array' ? units.slice(0, 2) : units, seed, 'tgt', u.id, kind === 'array' ? '' : w.id);
+            const n = hpick([0, 1, 1, 1, 2], seed, 'orders', u.id, w.id);
+            for (let k = 0; k < n; k++) {
+                w.fireOrders.push({ id: `pre_${u.id}_${w.id}_${k}`, type: hpick(['normal', 'normal', 'normal', 'normal', 'normal', 'intercept'], seed, 'otype', u.id, w.id, k),
+                    turn: hpick([fx.T, fx.T, fx.T, fx.T, fx.T, fx.T - 1], seed, 'oturn', u.id, w.id, k), targetid: k ? hpick<Any>(units, seed, 'o2', u.id, w.id).id : target.id,
+                    weaponid: w.id, firingMode: 1 });
+            }
+        }
+    }
+    /* A craft whose only other order this turn is its ramming attack: a missile's OB counts it as firing
+       (craftFiresOtherWeapon's countRamming), the tail gun does not. Hashed, as above. */
+    for (const f of flights) {
+        for (const craft of f.systems) {
+            const guns = craft ? Object.values(craft.systems).filter((x: Any) => x && x.fireOrders) as Any[] : [];
+            if (guns.length < 2 || !hpick([true, false, false], seed, 'ram', f.id, craft.id)) continue;
+            const ram = guns[0], missile = guns[1];
+            Object.assign(ram, { isRammingAttack: true, ballistic: false, weapon: true });
+            ram.fireOrders.push({ id: `ram_${f.id}_${ram.id}`, type: 'normal', turn: fx.T, targetid: hpick<Any>(units, seed, 'ramt', f.id).id, weaponid: ram.id, firingMode: 1 });
+            Object.assign(missile, { ballistic: true, weapon: true });
+        }
+    }
+    const globals: Record<string, unknown> = { shipManager, gamedata, ew, mathlib, confirm, webglScene, hexagon, AmmoMissileRackS, AegisSensorPod, GromeTargetingArray };
     if (spec.officers) globals.officers = officers;
     if (spec.nebula !== 'absent') globals.nebula = nebula;
     if (spec.missions) globals.fighterMissions = fighterMissions;
@@ -440,7 +480,7 @@ function makeCollaborators(fx: Fixture, spec: Spec) {
     return { globals, stubs, consoleStub };
 }
 
-const GLOBAL_KEYS = ['shipManager', 'gamedata', 'ew', 'mathlib', 'officers', 'nebula', 'fighterMissions', 'emStorm', 'confirm', 'webglScene', 'hexagon', 'AmmoMissileRackS', 'weaponManager'];
+const GLOBAL_KEYS = ['shipManager', 'gamedata', 'ew', 'mathlib', 'officers', 'nebula', 'fighterMissions', 'emStorm', 'confirm', 'webglScene', 'hexagon', 'AmmoMissileRackS', 'AegisSensorPod', 'GromeTargetingArray', 'weaponManager'];
 
 /** The members of this part, in legacy order. */
 const AREA = ['getFiringHex', 'computeBaseDefenceBreakdown', 'computeOEW', 'computeJammerNoLock', 'computeFireControl', 'getEdfPenaltyHexes', 'getEdfPenalty',

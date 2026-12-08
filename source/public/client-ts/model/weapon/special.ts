@@ -1287,8 +1287,11 @@ export function createSpecialClasses(target: Window) {
 
     class GromeTargetingArray extends target.Weapon {
         declare outputDisplay: string | number;
+        declare escortArray?: boolean; // server JSON: an escort array also helps teammates within 5 hexes (weaponManager.getTargetingArrayBonus)
+        declare static inGame: boolean;
         constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
+            GromeTargetingArray.inGame = true; //gate for weaponManager.getTargetingArrayBonus - see there
         }
 
         override initializationUpdate() {
@@ -1298,6 +1301,10 @@ export function createSpecialClasses(target: Window) {
         }
     }
     legacyPrototype(GromeTargetingArray, ['constructor', 'initializationUpdate']);
+    /* True once any Targeting Array has been built on this page, and never reset (gamedata rebuilds every Ship on
+       each poll, so a registry of instances would go stale; a flag does not). It only GATES the search for one:
+       every hit chance asks it, so a game with no array pays one property read per preview and nothing more. */
+    GromeTargetingArray.inGame = false;
 
     class PulsarMine extends target.Weapon {
         constructor(json: WeaponData, ship: Ship) {
@@ -1308,8 +1315,10 @@ export function createSpecialClasses(target: Window) {
 
     class AegisSensorPod extends target.Weapon {
         declare outputDisplay: string | number;
+        declare static inGame: boolean;
         constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
+            AegisSensorPod.inGame = true; //gate for weaponManager.getAegisPodOEW - see there
         }
 
         override initializationUpdate() {
@@ -1319,6 +1328,8 @@ export function createSpecialClasses(target: Window) {
         }
     }
     legacyPrototype(AegisSensorPod, ['constructor', 'initializationUpdate']);
+    //As GromeTargetingArray.inGame: one property read per preview in a game with no pod.
+    AegisSensorPod.inGame = false;
 
     class Marines extends target.Weapon {
         constructor(json: WeaponData, ship: Ship) {

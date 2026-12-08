@@ -578,7 +578,7 @@ return {
         return amount;
     },
 
-    getEWByType: function getEWByType(type: string | undefined, ship: Ship, target?: Ship): number {
+    getEWByType: function getEWByType(type: string | undefined, ship: Ship, target?: Ship | null): number {
         for (const entry of ship.EW || []) {
             if (entry.turn != window.gamedata.turn) continue;
             if (target && entry.targetid != target.id) continue;

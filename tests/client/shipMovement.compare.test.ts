@@ -44,7 +44,7 @@ const ICON_IDS = [...SHIP_MOVEMENT_MARKUP.matchAll(/<div id="([A-Za-z]+)"/g)].ma
 
 const BOOL_QUERIES = ['canMove', 'canChangeSpeed', 'canCompleteExtendedTurn', 'isChargeSnap', 'canTurn', 'canSlip', 'canTurnIntoPivot',
     'canGraviticTurn', 'isRedlinePivotNext', 'canPivot', 'isEndingPivot', 'canRotate', 'canRoll', 'isRollingForIcon', 'canEmergencyRoll',
-    'canDetach', 'canEvade', 'canHalfPhase', 'canContract', 'canBeginExtendedTurn'];
+    'canDetach', 'canEvade', 'canHalfPhase', 'canContract', 'canBeginExtendedTurn', 'canGravRotate'];
 const LOOP_QUERIES = ['canJink', 'canCancelMove'];
 const ORDERS = ['doDetach', 'doJink', 'doEvade', 'doHalfPhase', 'toggleCharge', 'doGravRotate', 'toggleRedline', 'doContraction', 'changeSpeed',
     'doRoll', 'doEmergencyRoll', 'doPivot', 'pickRotation', 'doSlip', 'doTurn', 'doBeginExtendedTurn', 'doCompleteExtendedTurn', 'doGraviticTurn',
@@ -119,6 +119,13 @@ function makeCollaborators(fx: Fixture, spec: Spec, env: Env) {
     for (const o of ORDERS) answers[`shipManager.movement.${o}()`] = () => { bump(`order:${o}`); return undefined; };
     answers['mineSweep.toggleMode()'] = () => { bump('order:toggleMode'); };
     answers['officers.toggleWarLeaderPick()'] = () => { bump('order:toggleWarLeaderPick'); };
+    //The Graviton rotate asks first (DouglasChanges sync 2026-12-08): Confirm, Cancel, or the dialog left open (a second click is then ignored).
+    answers['confirm.confirm()'] = (_msg: Any, yes: Any, no: Any) => {
+        const k = A.pick(['yes', 'no', 'yes', 'no', 'yes', 'no', 'open']); //'open' rare: it blocks the rotate for the rest of the run
+        bump(`gravConfirm:${k}`);
+        if (k === 'yes') yes(); else if (k === 'no') no();
+    };
+    answers['moveLock.escape()'] = (t: Any) => String(t).replace(/</g, '&lt;');
     const make = createRecorder(env.log, answers);
 
     const ctxs = new Map<string, Any>();
@@ -155,6 +162,8 @@ function makeCollaborators(fx: Fixture, spec: Spec, env: Env) {
     if (spec.mineSweep) globals.mineSweep = make('mineSweep');
     if (spec.officers) globals.officers = make('officers');
     if (spec.cancelEvent) globals.cancelEvent = logFn('cancelEvent');
+    globals.confirm = make('confirm');
+    if (spec.seed % 3 !== 0) globals.moveLock = make('moveLock'); //absent on some seeds: the confirm text then names no ship
     return { globals, make, answers };
 }
 
@@ -358,7 +367,7 @@ function runSteps(world: World, fx: Fixture, spec: Spec, C: ReturnType<typeof ma
     env.log.push(['events', events()]);
 }
 
-const GLOBAL_KEYS = ['UI', 'ShipMovementCallbacks', 'shipManager', 'gamedata', 'weaponManager', 'mathlib', 'graphics', 'Image', 'matchMedia', 'event', 'mineSweep', 'officers', 'cancelEvent'];
+const GLOBAL_KEYS = ['UI', 'ShipMovementCallbacks', 'shipManager', 'gamedata', 'weaponManager', 'mathlib', 'graphics', 'Image', 'matchMedia', 'event', 'mineSweep', 'officers', 'cancelEvent', 'confirm', 'moveLock'];
 
 interface Result { log: unknown[]; stats: Record<string, number>; shape: unknown }
 
@@ -456,6 +465,7 @@ describe('client/UI/shipMovement.js and client/ShipMovementCallbacks.js', () => 
         for (const k of (legacy.shape as Any).smcKeys) for (const w of [1, 3]) soft(`smc:${k}:${w}`, total[`smc:${k}:${w}`] ?? 0, 18);
         for (const q of [...BOOL_QUERIES, ...LOOP_QUERIES, 'canCombatTurn']) { soft(`${q}:true`, total[`${q}:true`] ?? 0, 20); soft(`${q}:false`, total[`${q}:false`] ?? 0, 20); }
         for (const o of ORDERS) soft(`order:${o}`, total[`order:${o}`] ?? 0, 3);
+        for (const k of ['yes', 'no', 'open']) soft(`gravConfirm:${k}`, total[`gravConfirm:${k}`] ?? 0, 3);
         for (const s of ['off', 'picking', 'on', 'locked']) soft(`chargeState:${s}`, total[`chargeState:${s}`] ?? 0, 10);
         for (const s of ['off', 'on', 'locked', 'unavailable']) soft(`mineState:${s}`, total[`mineState:${s}`] ?? 0, 10);
         for (const s of ['off', 'picking', 'wrath', 'glory', 'wrathDone', 'gloryDone']) soft(`warState:${s}`, total[`warState:${s}`] ?? 0, 5);

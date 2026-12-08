@@ -155,7 +155,7 @@ export function makeFixture(seed: number) {
             forecast: R.pick<Any>([null, null, true, false]), detected: R.chance(0.4), jumping: R.chance(0.15), deployTurn: R.pick([1, turn]), placedTurn: R.pick([1, turn]),
             hangarMan: R.pick<Any>([null, null, { text: 'Docking', riding: true }, { text: 'Launching', riding: false }]), rider: R.chance(0.3),
             arrivalIni: R.pick([0, 0, -10, 5]), order: R.pick([0, 1, 3]), canJump: R.chance(0.5), jumpOk: R.chance(0.6), gate: kind === 'terrain' && R.chance(0.5),
-            untargetable: R.chance(0.1), allyTarget: R.chance(0.3), ewSuspended: R.chance(0.1), ewPool: R.pick([0, 2, 5]), dew: R.pick([0, 2, 3.5, 7]),
+            untargetable: R.chance(0.1), allyTarget: R.chance(0.3), ewSuspended: R.chance(0.1), ewPool: R.pick([2, 10, 20]) /* was [0, 2, 5]: the − / + now fade with nothing to move (2026-12-08), so an empty pool left most + unclicked; 2 is under a Disruption's cost of 3 */, dew: R.pick([0, 2, 3.5, 7]),
             mission: R.pick<Any>([null, { text: 'Patrol', color: '#abc' }]), cncLine: R.pick(['', '', 'Command node +10']),
             mv: {
                 jink: R.pick([0, 0, 1, 2]), pivot: R.pick(['no', 'no', 'left']), hasRolled: R.chance(0.3), rolling: R.chance(0.3), rolled: R.chance(0.3), half: R.chance(0.2),
@@ -265,7 +265,9 @@ export function makeCollaborators(fx: Fixture, spec: Spec, env: Env) {
         'shipManager.systems.getSystem()': (s: Any, id: Any) => (Array.isArray(s.systems) ? s.systems[id - 1] ?? null : null),
         'shipManager.systems.getFlightArmour()': (s: Any) => { if (s.armour === 'throw') throw new Error('armour'); return s.armour; },
         'shipManager.systems.isDestroyed()': () => false,
-        'shipManager.criticals.hasCritical()': (sys: Any, name: Any) => (sys.criticals || []).filter((c: Any) => c.phpclass === name).length,
+        // RestrictedEW is not in CRITS (adding it would shift the fixture's draws): a C&C with an odd number of criticals has it.
+        'shipManager.criticals.hasCritical()': (sys: Any, name: Any) => (sys.criticals || []).filter((c: Any) => c.phpclass === name).length
+            || (name === 'RestrictedEW' && sys.name === 'cnC' && (sys.criticals || []).length % 2 === 1 ? 1 : 0),
         'shipManager.criticals.getAllCriticals()': (sys: Any) => sys.criticals || [],
         'shipManager.criticals.getSampleCraft()': (s: Any) => (s.systems || []).find(Boolean) ?? null,
         'shipManager.criticals.hasCriticalInAnySystem()': (s: Any, name: Any) => (s.systems || []).some((x: Any) => x && (x.criticals || []).some((c: Any) => c.phpclass === name)),
@@ -322,6 +324,10 @@ export function makeCollaborators(fx: Fixture, spec: Spec, env: Env) {
         'ew.checkInELINTDistance()': (a: Any, b: Any) => (Number(a.id) + Number(b.id)) % 3 !== 0,
         'ew.getEntryByTargetAndType()': (s: Any, t: Any, type: Any) => (ewOf(s, t, type) > 0 ? { key: key(s, t, type), type } : null),
         'ew.getEwLeftFor()': (s: Any) => Math.max(0, s.ewPool - used(s)),
+        // The stepper's "can this click act now" checks (DouglasChanges sync 2026-12-08): the late EW window refuses some.
+        'ew.canAllocateEwNow()': (s: Any, cost: Any) => !(s && s.late) || (Number(s.id) + Number(cost)) % 3 !== 0,
+        'ew.canDeallocateEwNow()': (s: Any) => !(s && s.late) || Number(s.id) % 2 === 0,
+        'ew.getScannerOutput()': (s: Any) => s.ewPool + (Number(s.id) % 4),
         'ew.assignEW()': (s: Any, e: Any) => { if (s.ewPool - used(s) <= 0) return; const k = typeof e === 'string' ? key(s, null, e) : e.key; state.ew.set(k, (state.ew.get(k) ?? 0) + 1); },
         'ew.AssignOEW()': (s: Any, t: Any, type: Any) => { if (s.ewPool - used(s) <= 0) return; const k = key(s, t, type); state.ew.set(k, (state.ew.get(k) ?? ewOf(s, t, type)) + 1); },
         // From the amount the card shows (ewOf's default for a target never written yet), not from 1: the max-click loops then

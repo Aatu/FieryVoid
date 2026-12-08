@@ -378,6 +378,8 @@ declare global {
         JumpEngine: ReturnType<typeof createBaseSystemsClasses>['JumpEngine'];
         ThirdspaceShieldGenerator: ReturnType<typeof createBaseSystemsClasses>['ThirdspaceShieldGenerator'];
         MissileLauncher: ReturnType<typeof createMissileClasses>['MissileLauncher'];
+        GromeTargetingArray: ReturnType<typeof createSpecialClasses>['GromeTargetingArray'];
+        AegisSensorPod: ReturnType<typeof createSpecialClasses>['AegisSensorPod'];
         SLICER_SET_DAMAGE_BLOCK: number;
         slicerSelfInterceptQueue: { ship: Ship; weapon: InstanceType<ReturnType<typeof createMolecularClasses>['MolecularSlicerBeamL']> }[];
         slicerSelfInterceptTimer: number | null;
