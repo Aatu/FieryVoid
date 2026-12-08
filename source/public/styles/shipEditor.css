@@ -112,13 +112,11 @@ html, body.se-page {
   cursor: default;
 }
 .se-showcase-list {
-  padding: 4px 18px;
   overflow-y: auto;
-  font-size: 12px;
 }
-.se-showcase-ship {
-  padding: 2px 0;
-  color: var(--fv-text-dim);
+a.se-showcase-ship {
+  box-sizing: border-box;
+  text-decoration: none;
 }
 .se-check {
   margin: 4px 18px;

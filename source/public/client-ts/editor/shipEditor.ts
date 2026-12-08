@@ -198,6 +198,9 @@ export class ShipEditorView {
     private extras: ModelledIcon[] = [];
     /** Called each frame while it returns true (the test launch), before the models are synced. */
     private ticker: ((now: number) => boolean) | null = null;
+    /** A click (not a drag) on a ship's model: the showcase opens its ship in the editor. Set, the cursor shows a hand over a model. */
+    onPick: ((icon: ModelledIcon) => void) | null = null;
+    private pressedAt: { x: number; y: number } | null = null;
     /** The hex grid's rings at the next show() (the showcase's formation needs more). */
     gridRings = GRID_RINGS;
 
@@ -350,11 +353,23 @@ export class ShipEditorView {
         canvas.addEventListener('mousedown', (e) => {
             e.preventDefault();
             this.drag = { button: e.button, x: e.clientX, y: e.clientY, grab: e.button === 2 ? null : boardPointAt(this.rig.camera, this.ndc(e)) };
+            this.pressedAt = e.button === 0 ? { x: e.clientX, y: e.clientY } : null;
         });
-        window.addEventListener('mouseup', () => { this.drag = null; });
+        window.addEventListener('mouseup', (e) => {
+            this.drag = null;
+            const pressed = this.pressedAt;
+            this.pressedAt = null;
+            // a click: pressed and let go in about the same place
+            if (!pressed || !this.onPick || e.button !== 0 || Math.hypot(e.clientX - pressed.x, e.clientY - pressed.y) > 4) return;
+            const icon = this.models?.pick(this.rig.camera, this.ndc(e));
+            if (icon) this.onPick(icon);
+        });
         window.addEventListener('mousemove', (e) => {
             const drag = this.drag;
-            if (!drag) return;
+            if (!drag) {
+                if (this.onPick && e.target === canvas) canvas.style.cursor = this.models?.pick(this.rig.camera, this.ndc(e)) ? 'pointer' : '';
+                return;
+            }
             if (drag.button === 2) {
                 // the game's right-drag: sideways turns, up/down tilts
                 dragTurn(this.rig, e.clientX - drag.x, e.clientY - drag.y);
@@ -566,6 +581,19 @@ export async function startShipEditor(): Promise<void> {
             g.entries.forEach((e) => add(body, e));
         }
         list.append(root);
+    }
+    // shipEditor.php?faction=<faction>&ship=<phpclass> (the showcase's links): that ship shown
+    const params = new URLSearchParams(location.search);
+    const askedFaction = params.get('faction');
+    if (askedFaction && factions.includes(askedFaction)) {
+        await pickFaction(askedFaction);
+        const asked = ships.find((s) => s.phpclass === params.get('ship'));
+        if (asked) {
+            if (!shipModelCatalog.settingsFor(asked.phpclass)) modelOnly.checked = false;
+            showShip(asked);
+            listShips();
+            $('seShipList').querySelector('.is-current')?.scrollIntoView({ block: 'center' });
+        }
     }
     const search = $('seFactionSearch') as HTMLInputElement;
     search.addEventListener('input', () => {

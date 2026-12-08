@@ -96,12 +96,19 @@ export async function startShowcase(faction: string): Promise<void> {
 
     info.textContent = '';
     if (!modelled.length) info.append(Object.assign(document.createElement('p'), { className: 'lb-picker-empty', textContent: 'No ship of this faction has a 3D model.' }));
+    // each ship opens in the editor: its row here, or its model on the board (onPick)
+    const editorUrl = (phpclass: string) => `shipEditor.php?faction=${encodeURIComponent(faction)}&ship=${encodeURIComponent(phpclass)}`;
     for (const s of [...ships, ...fighters]) {
-        const line = document.createElement('div');
-        line.className = 'se-showcase-ship';
-        line.textContent = s.shipClass;
-        info.append(line);
+        const link = document.createElement('a');
+        link.className = 'lb-faction se-showcase-ship';
+        link.href = editorUrl(s.phpclass);
+        link.append(Object.assign(document.createElement('span'), { className: 'lb-faction-name', textContent: s.shipClass }),
+            Object.assign(document.createElement('span'), { className: 'lb-faction-tag', textContent: s.flight ? 'Fighters' : '' }));
+        info.append(link);
     }
+    view.onPick = (icon) => {
+        if (icon.ship.phpclass) location.href = editorUrl(icon.ship.phpclass);
+    };
 
     let lengths = ships.map((s) => size(s) / 2); // the image's ship, roughly, until the models are in
     let laidOut = false;

@@ -75,7 +75,7 @@ $showcase = isset($_GET['showcase']) && is_string($_GET['showcase']) && $_GET['s
         </header>
         <div class="se-step">
             <div id="seShowcaseFaction" class="se-crumb se-showcase-faction"></div>
-            <div id="seShowcaseList" class="se-list se-showcase-list"></div>
+            <div id="seShowcaseList" class="lb-picker-list se-list se-showcase-list"></div>
         </div>
         <footer class="se-foot">
             <label class="se-field">Background
