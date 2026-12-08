@@ -906,6 +906,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
         time = volleys.time;
 
         // Pass 2b: Incoming Direct Fire (Standard Exchanges), minus anything a volley drew.
+        const strategy = this;
         shipList.forEach(function (this: ReplayAnimationStrategy, ship) {
             let perShipAnimation = new window.AllWeaponFireAgainstShipAnimation(
                 ship,
@@ -923,8 +924,10 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
                     simultaneousSpread: this.fireSpread ?? undefined,
                     ballisticSpread: this.ballisticSpread ?? undefined,
                     fireOrderFilter: function (fire: IncomingFire) {
-                        // a self-destruct is the ship's destruction (animateShipDestruction), not a shot
-                        return !volleys.handledIds.has(String(fire.id)) && fire.fireOrder?.damageclass !== 'SelfDestruct';
+                        // a self-destruct is the ship's destruction (animateShipDestruction), not a shot; a ship's jump out and
+                        // the loss of the vortex it held are logged there too, as it goes in (no fire-step line or pan of their own)
+                        return !volleys.handledIds.has(String(fire.id)) && fire.fireOrder?.damageclass !== 'SelfDestruct'
+                            && !(jumpedNow.call(strategy, ship) && (fire.fireOrder?.damageclass === 'HyperspaceJump' || fire.fireOrder?.damageclass === 'JumpVortex'));
                     }
                 }
             );
@@ -937,6 +940,11 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
         }, this);
 
         return time;
+    }
+
+    /** Whether the ship jumped out this replay's turn (its jump is played and logged by animateShipDestruction). */
+    function jumpedNow(this: ReplayAnimationStrategy, ship: Ship): boolean {
+        return window.shipManager.getTurnDestroyed(ship) === this.turn && window.shipManager.hasJumpedNotDestroyed(ship);
     }
 
     // Gap between successive victims within one volley.
@@ -1309,14 +1317,23 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
         return time;
     }
 
-    /** The ship's self-destruct order of `turn`, if it blew itself up then. */
-    function selfDestructOf(ship: Ship, turn: number): FireOrder | null {
+    /** The ship's orders of `damageclass` of `turn` (its own events: self-destruct, the loss of the vortex it held). */
+    function ordersOf(ship: Ship, turn: number, damageclass: string): FireOrder[] {
+        const found: FireOrder[] = [];
         for (const system of Object.values(ship.systems ?? {})) {
             for (const order of (system as { fireOrders?: FireOrder[] }).fireOrders ?? []) {
-                if (order.damageclass === 'SelfDestruct' && Number(order.turn) === Number(turn)) return order;
+                if (order.damageclass === damageclass && Number(order.turn) === Number(turn)) found.push(order);
             }
         }
-        return null;
+        return found;
+    }
+    /** The ship's self-destruct order of `turn`, if it blew itself up then. */
+    const selfDestructOf = (ship: Ship, turn: number): FireOrder | null => ordersOf(ship, turn, 'SelfDestruct')[0] ?? null;
+    /** A jumping ship's log: its jump, then the vortex it held closing behind it (left out of the fire step). */
+    function logJump(ship: Ship, turn: number, time: number, logAnimation: LogAnimation): void {
+        logAnimation.addLogEntryDestroyed(ship, time, true);
+        const lost = ordersOf(ship, turn, 'JumpVortex');
+        if (lost.length > 0) logAnimation.addLogEntryFire(lost, time);
     }
 
     /** destroyAt (the simultaneous replay): each ship's own start, instead of one after another from `time`. */
@@ -1337,7 +1354,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
                 // through a vortex: the ship goes into its cone (jumpVortex3D.ts), in place of the jump's swirl and fade
                 const icon = this.shipIconContainer.getByShip(ship);
                 const vortexEntry = new VortexEntry(time, icon, entry.target, entry.position);
-                logAnimation.addLogEntryDestroyed(ship, time, true);
+                logJump(ship, this.turn, time, logAnimation);
                 time += vortexEntry.getDuration();
                 if (destroyAt) time = Math.max(queued, time);
                 this.animations.push(vortexEntry as never);
@@ -1353,7 +1370,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
                 let noJumpPoint = Boolean(drive && drive.noJumpPointAnimation);
 
                 animation = new window.ShipJumpAnimation(time, this.shipIconContainer.getByShip(ship), this.emitterContainer, this.movementAnimations, noJumpPoint);
-                logAnimation.addLogEntryDestroyed(ship, time, true);
+                logJump(ship, this.turn, time, logAnimation);
             } else {
                 // a self-destruct: its log line and a SELF DESTRUCT text as the blast goes off (no shot in the fire step)
                 const selfDestruct = selfDestructOf(ship, this.turn);
