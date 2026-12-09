@@ -77,9 +77,7 @@ class SatyraShield extends Shield implements DefensiveSystem{
 		parent::setSystemDataWindow($turn);
 		//$this->output = $this->baseOutput + $this->getBoostLevel($turn); //handled in front end
 		$this->data["Basic Strength"] = $this->baseOutput;    
-		$this->data["Special"] = "Satyra armor is resistent to lasers and electromagnetic weapons."; 
-		$this->data["Special"] .= "<br>This represents the extra two points of armor the Satyra"; 
-		$this->data["Special"] .= "<br>have available aginst these weapon classes."; 
+		$this->data["Special"] = "Satyra armor resists lasers and electromagnetic weapons: +2 armor against these weapon classes.";
 	}
 	
 } //endof class SatyraShield
@@ -1268,15 +1266,15 @@ class NeutronBlaster extends Weapon{
 		}else{
 			$this->data["Special"] .= '<br>';
 		}	    		
-		$this->data["Special"] .= "Uninterceptable. Capable of multiple modes of fire. Higher modes require combining multiple blasters on the same target.";   
-		$this->data["Special"] .= "<br>Firing modes available (Number of blasters per shot/damage output (and mode)/range penalty):";  
-		$this->data["Special"] .= "<br> - 1 Blaster: 1d10+10 Raking (10) - 2 shots, -2.5/hex"; 
-		$this->data["Special"] .= "<br> - 2 Blasters: 3d110+30 Raking(15), -1.65/hex";
-		$this->data["Special"] .= "<br> - 3 Blasters: 7d10+70 Raking(20), -1.25/hex"; 
-		$this->data["Special"] .= "<br>Mode 1 fires every turn. Mode 2 requires the 2 combining blasters be held unfired for 1 turn first (fires every other turn). Mode 3 requires the 3 combining blasters be held unfired for 2 turns first (fires every third turn).";
-		$this->data["Special"] .= "<br>If weapon is mis-declared (shot is declared but not enough blasters are allocated in appropriate mode) shot will automatically miss."; 
-		$this->data["Special"] .= "<br>If weapon is insufficient number of charged blasters for the selected mode, the blaster will not committ to firing."; 
-		$this->data["Special"] .= "<br>You must explicitly order this weapon to intercept.";		
+		$this->data["Special"] .= "Uninterceptable. Higher modes combine several blasters on the same target.";
+		$this->data["Special"] .= "<br>Firing modes (damage, range penalty):";
+		$this->data["Special"] .= "<br> - 1 Blaster: 1d10+10 Raking(10), 2 shots, -2.5/hex";
+		$this->data["Special"] .= "<br> - 2 Blasters: 3d10+30 Raking(15), -1.65/hex";
+		$this->data["Special"] .= "<br> - 3 Blasters: 7d10+70 Raking(20), -1.25/hex";
+		$this->data["Special"] .= "<br>Recharge: Mode 1 fires every turn. Mode 2 needs its 2 blasters held unfired for 1 turn (every other turn); Mode 3 its 3 blasters held for 2 turns (every third turn).";
+		$this->data["Special"] .= "<br>Mis-declared: a shot without enough blasters allocated in its mode automatically misses.";
+		$this->data["Special"] .= "<br>A blaster without enough charged blasters for its mode will not fire.";
+		$this->data["Special"] .= "<br>Must be ordered to intercept explicitly.";
 	}
  
 	public function getDamage($fireOrder){
