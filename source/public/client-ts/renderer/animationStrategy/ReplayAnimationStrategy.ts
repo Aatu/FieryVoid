@@ -460,6 +460,11 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
                 let detachMove = isDetachingPodAfterHost ? getDetachMove(member) : null;
                 let animation = new window.ShipMovementAnimation(icon, this.turn, this.shipIconContainer, detachMove);
                 setMovementAnimationDuration.call(this, animation);
+                // PHASE: a unit jumping out makes its move in the first JUMP_MOVE_SHARE of the movement and goes into the
+                // vortex then (it is out of the fight from its move on: it neither fires nor is fired at), so its vortex can close sooner
+                if (this.type === ReplayAnimationStrategy.type.PHASE && jumpedNow.call(this, member)) {
+                    animation.setDuration(this.moveAnimationDuration * JUMP_MOVE_SHARE);
+                }
 
                 animation.cameraFollow = false;
 
@@ -977,6 +982,8 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
     const BALLISTIC_LAUNCH_SHARE = 0.1;
     /** The simultaneous (PHASE) replay: each destroyed ship starts blowing up at random between these shares of the way through the movement. */
     const DESTRUCTION_FROM = 0.7;
+    /** The simultaneous (PHASE) replay: a unit jumping out makes its whole move in this share of the movement, then jumps. */
+    const JUMP_MOVE_SHARE = 0.35;
     const DESTRUCTION_TO = 0.8;
     /** A share 0..1 from a number, the same every time. */
     const seededShare = (seed: number): number => {
