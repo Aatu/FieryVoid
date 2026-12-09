@@ -1190,13 +1190,11 @@ public $canOffLine = true;
 		$this->data["Special"] .= "<br>This is NOT a shield as far as any shield-related interactions go.";
 		*/
 		$absorb = $this->output - $this->armour;
-		$this->data["Special"] = "Defensive system which absorbs damage from incoming shots before they damage ship hull.";
-		$this->data["Special"] .= "<br>Can absorb up to " . $absorb . " damage points per hit after projection armour is applied, ";
-		$this->data["Special"] .= "<br>Protects from every separate impact (e.g. every rake!) separately.";
+		$this->data["Special"] = "Absorbs damage from incoming shots before they reach the hull.";
+		$this->data["Special"] .= "<br>Absorbs up to " . $absorb . " damage per hit after projection armour, against each impact (e.g. every rake) separately.";
 		$this->data["Special"] .= "<br>Projection armour cannot absorb more than half of any impact.";
-		$this->data["Special"] .= "<br>System's structure represents damage capacity. If it is reduced to zero system will cease to function.";
-		$this->data["Special"] .= "<br>Can't be destroyed unless associated structure block is also destroyed.";
-		$this->data["Special"] .= "<br>This is NOT a shield as far as any shield-related interactions go.";
+		$this->data["Special"] .= "<br>Its structure is its damage capacity: at zero it stops working. Cannot be destroyed unless its structure block is.";
+		$this->data["Special"] .= "<br>NOT a shield for any shield-related interactions.";
 		
 		$this->outputDisplay = $this->armour . '/' . $absorb . '/' . $this->getRemainingCapacity();//override on-icon display default
 	}	
@@ -1423,12 +1421,12 @@ class TrekShieldFtr extends ShipSystem{
 		*/
 		
 		$absorb = $this->output - $this->armour;
-		$this->data["Special"] = "Defensive system which absorbs damage from incoming shots before they damage ship hull.";
-		$this->data["Special"] .= "<br>Can absorb up to " . $absorb . " damage points per hit after projection armour is applied, ";
+		$this->data["Special"] = "Absorbs damage from incoming shots before they reach the hull.";
+		$this->data["Special"] .= "<br>Absorbs up to " . $absorb . " damage per hit after projection armour.";
 		$this->data["Special"] .= "<br>Projection armour cannot absorb more than half of any impact.";
-		$this->data["Special"] .= "<br>If damage capacity it is reduced to zero system will cease to function.";
-		$this->data["Special"] .= "<br>Recharges at end of turn, after firing. Recharge rate is doubled if fighter doesn't use its direct fire weapons.";
-		$this->data["Special"] .= "<br>This is NOT a shield as far as any shield-related interactions go.";
+		$this->data["Special"] .= "<br>Stops working when its capacity reaches zero.";
+		$this->data["Special"] .= "<br>Recharges at end of turn, after firing - at double rate if the fighter does not use its direct-fire weapons.";
+		$this->data["Special"] .= "<br>NOT a shield for any shield-related interactions.";
 		
 		$this->outputDisplay = $this->armour . '/' . $absorb . '/' . $this->getRemainingCapacity();//override on-icon display default
 	}	
@@ -2124,10 +2122,9 @@ class CloakingDevice extends ShipSystem implements SpecialAbility{
 
 /*
 	public function setSystemDataWindow($turn){							
-		$this->data["Special"] = "Detection is tested at the start of the turn and before the firing phase.";
-		$this->data["Special"] .= "<br>No weapons are functionl while the cloak is engaged.";
-		$this->data["Special"] .= "<br>Bases and ELINT units detect cloaked units at 1.5 their EW rating.";
-		$this->data["Special"] .= "<br>All other units use their sensor rating. Fighters get half their offensive bonus.";
+		$this->data["Special"] = "Detection is tested at the start of the turn and before the Firing Phase.";
+		$this->data["Special"] .= "<br>No weapons work while the cloak is engaged.";
+		$this->data["Special"] .= "<br>Detection: bases and ELINT units use 1.5x their EW rating, others their sensor rating. Fighters get half their offensive bonus.";
 		parent::setSystemDataWindow($turn);     
 	}	
 */
@@ -3042,14 +3039,14 @@ class CombatTransporter extends Weapon{
 	
 	public function setSystemDataWindow($turn){
 		parent::setSystemDataWindow($turn);      
-		$this->data["Special"] = "<br>Transporters can send Marines up to 10 hexes with a lock on, or 5 without.";	
-		$this->data["Special"] .= "<br>If either or origin unit or target unit has an active shield along the line of fire, the transport fails.";  		
-		$this->data["Special"] .= "<br>Marines may attempt three 'Missions' by selecting the appropriate Firing Mode.";  		
-		$this->data["Special"] .= "<br> - Capture Ship: Marines can attempt to overcome defenders on enemy ship and disable it."; 
-		$this->data["Special"] .= "<br> - Sabotage: Can be directed at a specific system (i.e. called shot) or for general sabotage operations on enemy ship."; 
-		$this->data["Special"] .= "<br> - Rescue: Scenarios only, Marines will board enemy ship and attempt to rescue target."; 
-		$this->data["Special"] .= "<br>Cannot be used against targets with Advance Armor."; 
-		$this->data["Special"] .= "<br>See 'Common Systems & Enhancements' file for full information on Boarding Actions.";  		                     
+		$this->data["Special"] = "Transports Marines up to 10 hexes with a lock-on, or 5 without.";
+		$this->data["Special"] .= "<br>Fails if the origin or target unit has an active shield along the line of fire.";
+		$this->data["Special"] .= "<br>Missions (select by Firing Mode):";
+		$this->data["Special"] .= "<br> - Capture Ship: overcome the defenders and disable the ship.";
+		$this->data["Special"] .= "<br> - Sabotage: a chosen system (called shot), or general.";
+		$this->data["Special"] .= "<br> - Rescue: scenarios only - board and rescue a target.";
+		$this->data["Special"] .= "<br>Cannot be used against targets with Advanced Armor.";
+		$this->data["Special"] .= "<br>Boarding Actions: see 'Common Systems & Enhancements'.";
 		if($this->eliteMarines){
 			$this->data["Elite"] = "Yes";
 		}else{
@@ -3749,10 +3746,9 @@ class MicroJumpSystem extends Weapon implements SpecialAbility{
 
 /*
 	public function setSystemDataWindow($turn){							
-		$this->data["Special"] = "The warp jump is activated before the firing phase to";
-		$this->data["Special"] .= "<br>jump the ship forward in a straight line.";
+		$this->data["Special"] = "Warp jump: activated before the Firing Phase, jumps the ship forward in a straight line.";
 		$this->data["Special"] .= "<br>Cannot jump through enormous units. 20% chance of failure.";
-		$this->data["Special"] .= "<br>There is a 3 turn cooldown before another jump can be initiated.";
+		$this->data["Special"] .= "<br>3 turn cooldown between jumps.";
 		parent::setSystemDataWindow($turn);     
 
 	}	
@@ -3822,13 +3818,11 @@ public $name = "TrekShieldProjection";
 		parent::setSystemDataWindow($turn);  
 
 		$absorb = $this->output - $this->armour;
-		$this->data["Special"] = "Defensive system which absorbs damage from incoming shots before they damage ship hull.";
-		$this->data["Special"] .= "<br>Can absorb up to " . $absorb . " damage points per hit after projection armour is applied, ";
-		$this->data["Special"] .= "<br>Protects from every separate impact (e.g. every rake!) separately.";
+		$this->data["Special"] = "Absorbs damage from incoming shots before they reach the hull.";
+		$this->data["Special"] .= "<br>Absorbs up to " . $absorb . " damage per hit after projection armour, against each impact (e.g. every rake) separately.";
 		//$this->data["Special"] .= "<br>Projection armour cannot absorb more than half of any impact.";
-		$this->data["Special"] .= "<br>System's structure represents damage capacity. If it is reduced to zero system will cease to function.";
-		$this->data["Special"] .= "<br>Can't be destroyed unless associated structure block is also destroyed.";
-		$this->data["Special"] .= "<br>This is NOT a shield as far as any shield-related interactions go.";
+		$this->data["Special"] .= "<br>Its structure is its damage capacity: at zero it stops working. Cannot be destroyed unless its structure block is.";
+		$this->data["Special"] .= "<br>NOT a shield for any shield-related interactions.";
 		
 		$this->outputDisplay = $this->armour . '/' . $absorb . '/' . $this->getRemainingCapacity();//override on-icon display default
 	}	
@@ -4752,9 +4746,9 @@ class TrekPhotonTorpMultiKelly extends Torpedo{
 				$this->data["Special"] .= '<br>';
 			}
 
-			$this->data["Special"] .= "Can fire at multiple targets, providing it has enough shots available.";
-			$this->data["Special"] .= "<br>Multiple torpedoes from the same launcher against the same ship are combined into a single volley with ONE to-hit roll (Saturation Mode): the shot lands one torpedo, plus one more for every 3 points it beats the needed number by (up to the number fired). Interception is rolled once for the whole volley.";
-			$this->data["Special"] .= "<br>Against enemy fighters flights, torpedoes always attack a different fighter. If there are more torpedoes than fighters, excess munitions are lost.";
+			$this->data["Special"] .= "Can fire at multiple targets if it has enough shots.";
+			$this->data["Special"] .= "<br>Saturation Mode: torpedoes from one launcher at the same ship form ONE volley with ONE to-hit roll. It lands one torpedo, plus one per 3 points it beats the needed number by (up to the number fired). Interception is rolled once per volley.";
+			$this->data["Special"] .= "<br>Against fighter flights each torpedo attacks a different fighter; excess torpedoes are lost.";
 		}
 	
 	        
@@ -5236,10 +5230,9 @@ class MicroJumpSystemKelly extends Weapon implements SpecialAbility{
 
 /*
 	public function setSystemDataWindow($turn){							
-		$this->data["Special"] = "The warp jump is activated before the firing phase to";
-		$this->data["Special"] .= "<br>jump the ship forward in a straight line.";
+		$this->data["Special"] = "Warp jump: activated before the Firing Phase, jumps the ship forward in a straight line.";
 		$this->data["Special"] .= "<br>Cannot jump through enormous units. 20% chance of failure.";
-		$this->data["Special"] .= "<br>There is a 3 turn cooldown before another jump can be initiated.";
+		$this->data["Special"] .= "<br>3 turn cooldown between jumps.";
 		parent::setSystemDataWindow($turn);     
 
 	}	
