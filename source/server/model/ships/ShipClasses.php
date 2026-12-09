@@ -3453,8 +3453,9 @@ class BaseShip {
 			            // Check if $podFireOrder is not null and the target id matches				            
 			            if ($podFireOrder->targetid == $target->id) {
 			                // Update podEW if system output is greater
-			                if ($system->output > $podEW) {
-			                    $podEW = $system->output;
+			                //getOutput(), not the raw $output: the pod's OutputReduced3 critical must switch it off (2026-12-06)
+			                if ($system->getOutput() > $podEW) {
+			                    $podEW = $system->getOutput();
 			                }
 			            }
 			        }
@@ -5348,10 +5349,10 @@ public function getPiercingLocations($shooter, $pos, $turn, $weapon){
         $locs = array();
 
         $locs[] = array("loc" => 1, "min" => 270, "max" => 90, "profile" => $this->forwardDefense);
-        $locs[] = array("loc" => 41, "min" => 330, "max" => 150, "profile" => $this->forwardDefense);
-        $locs[] = array("loc" => 42, "min" => 30, "max" => 210, "profile" => $this->forwardDefense);
-        $locs[] = array("loc" => 32, "min" => 90, "max" => 270, "profile" => $this->forwardDefense);
-        $locs[] = array("loc" => 31, "min" => 150, "max" => 330, "profile" => $this->forwardDefense);
+        $locs[] = array("loc" => 41, "min" => 330, "max" => 120, "profile" => $this->forwardDefense);
+        $locs[] = array("loc" => 42, "min" => 60, "max" => 240, "profile" => $this->forwardDefense);
+        $locs[] = array("loc" => 32, "min" => 120, "max" => 300, "profile" => $this->forwardDefense);
+        $locs[] = array("loc" => 31, "min" => 240, "max" => 30, "profile" => $this->forwardDefense);
 
         return $locs;
     }

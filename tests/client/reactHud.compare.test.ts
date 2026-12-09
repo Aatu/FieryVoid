@@ -1,0 +1,353 @@
+/**
+ * React UI, the top-bar widgets (Phase 4, React batch 3): backToLobby/, fullScreen/, surrender/ and
+ * ewButtons/, legacy .js vs .tsx, through the component harness (support/reactHarness.ts). Compared on
+ * the rendered DOM (styled classes as their CSS rules), the calls that leave the component
+ * (gamedata.onSurrenderClicked, the Fullscreen API, webglScene.customEvent, window events), the state of
+ * the page's #background element, and the errors React reports. The 500 ms polls (Surrender's
+ * availability, EwButtons' replay mode) run on fake intervals, stepped across the boundary.
+ */
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import LegacyBackToLobby from 'legacyReact/backToLobby/BackToLobby';
+import LegacyFullScreen from 'legacyReact/fullScreen/FullScreen';
+import LegacySurrender from 'legacyReact/surrender/Surrender';
+import LegacyEwButtons from 'legacyReact/ewButtons/EwButtons';
+import TsBackToLobby from '../../source/public/client-ts/UI/reactJs/backToLobby/BackToLobby';
+import TsFullScreen from '../../source/public/client-ts/UI/reactJs/fullScreen/FullScreen';
+import TsSurrender from '../../source/public/client-ts/UI/reactJs/surrender/Surrender';
+import TsEwButtons from '../../source/public/client-ts/UI/reactJs/ewButtons/EwButtons';
+import { createRandom } from './support/random';
+import * as React from 'react';
+import {
+    click, runComponent, snapshotText,
+    type ComponentRun, type ComponentScenario, type Step, type WorldTools
+} from './support/reactHarness';
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Any = any;
+
+beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+});
+afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+    document.getElementById('background')?.remove();
+});
+
+/** The world being run: steps (built once, shared by both worlds) reach its tools and globals through this. */
+let current: WorldTools | undefined;
+const world = (): WorldTools => {
+    if (!current) throw new Error('no world');
+    return current;
+};
+const g = (): Any => (globalThis as Any).gamedata;
+
+const fire = (element: Element | null | undefined, type: string) => {
+    if (!element) return; // a button that is not rendered (the sound button outside replay) in both worlds
+    const init = { bubbles: true, cancelable: true };
+    element.dispatchEvent(type.startsWith('touch') ? new Event(type, init) : new MouseEvent(type, init));
+};
+const tick = (ms: number): Step => ({ label: `tick ${ms}`, run: () => vi.advanceTimersByTime(ms) });
+
+/**
+ * expectSameComponent with one difference allowed: the TS port reads the page globals as `window.X`
+ * (legacy: bare `X`), so a TypeError's text names `window.webglScene.customEvent` where legacy's says
+ * `webglScene.customEvent` (the same failure; in the browser the minified names differ anyway).
+ */
+function expectSameComponent(legacy: React.ComponentType<Any>, ts: React.ComponentType<Any>, scenario: ComponentScenario): ComponentRun {
+    const expected = runComponent(legacy, scenario);
+    const actual = runComponent(ts, scenario);
+    expect(actual.errors.map((e) => e.replace(/\bwindow\./g, '')), `${scenario.label}: errors`).toEqual(expected.errors);
+    expect(actual.calls, `${scenario.label}: outgoing calls`).toEqual(expected.calls);
+    expect(actual.snapshots.map((s) => s.label)).toEqual(expected.snapshots.map((s) => s.label));
+    expected.snapshots.forEach((snapshot, i) => {
+        expect(actual.snapshots[i]?.dom, `${scenario.label}: DOM after ${snapshot.label}`).toEqual(snapshot.dom);
+    });
+    return expected;
+}
+
+/** Both worlds' intervals are cleared on unmount (the harness unmounts each world after its steps). */
+const expectNoTimers = () => expect(vi.getTimerCount()).toBe(0);
+
+describe('backToLobby/', () => {
+    it('BackToLobby renders the same link', () => {
+        const run = expectSameComponent(LegacyBackToLobby, TsBackToLobby, {
+            label: 'BackToLobby', setup: () => ({ props: { ignored: 1 } })
+        });
+        expect(JSON.stringify(run.snapshots[0]?.dom)).toContain('games.php');
+    });
+});
+
+// ── FullScreen ─────────────────────────────────────────────────────────────────────────────────
+
+const ELEMENT_KEYS = ['fullscreenElement', 'mozFullScreenElement', 'webkitFullscreenElement', 'msFullscreenElement'];
+const REQUEST_KEYS = ['requestFullscreen', 'mozRequestFullScreen', 'webkitRequestFullScreen', 'msRequestFullscreen'];
+const CANCEL_KEYS = ['exitFullscreen', 'mozCancelFullScreen', 'webkitExitFullscreen', 'msExitFullscreen'];
+
+function clearFullscreenApi() {
+    const docEl = document.documentElement as Any;
+    for (const key of REQUEST_KEYS) delete docEl[key];
+    for (const key of [...CANCEL_KEYS, ...ELEMENT_KEYS]) delete (document as Any)[key];
+}
+
+describe('fullScreen/', () => {
+    afterEach(clearFullscreenApi);
+
+    it('requests or cancels through whichever (prefixed) API the browser has', () => {
+        const random = createRandom(301);
+        let requests = 0;
+        let cancels = 0;
+        let throws = 0;
+        for (let run = 0; run < 120; run++) {
+            // Which API members exist, and which "current fullscreen element" is set, per click.
+            const requestsPresent = REQUEST_KEYS.map(() => random.chance(0.5));
+            const cancelsPresent = CANCEL_KEYS.map(() => random.chance(0.5));
+            const clicks = Array.from({ length: 3 }, () => ELEMENT_KEYS.map(() => random.chance(0.2) ? random.pick([{}, 1, 'x']) : random.pick([null, undefined, 0, ''])));
+            const result = expectSameComponent(LegacyFullScreen, TsFullScreen, {
+                label: `FullScreen ${run}`,
+                setup: (tools) => {
+                    clearFullscreenApi();
+                    const docEl = document.documentElement as Any;
+                    REQUEST_KEYS.forEach((key, i) => {
+                        if (requestsPresent[i]) docEl[key] = tools.spy(`documentElement.${key}`, function (this: unknown) { tools.log.push(['this', this === document.documentElement]); });
+                    });
+                    CANCEL_KEYS.forEach((key, i) => {
+                        if (cancelsPresent[i]) (document as Any)[key] = tools.spy(`document.${key}`, function (this: unknown) { tools.log.push(['this', this === document]); });
+                    });
+                    return { props: {} };
+                },
+                steps: clicks.map((elements, i) => ({
+                    label: `click ${i}`,
+                    run: (container) => {
+                        ELEMENT_KEYS.forEach((key, k) => { Object.defineProperty(document, key, { value: elements[k], configurable: true, writable: true }); });
+                        click(container.firstElementChild as Element);
+                    }
+                }))
+            });
+            requests += result.calls.filter((c) => String(c[1]).startsWith('documentElement.')).length;
+            cancels += result.calls.filter((c) => String(c[1]).startsWith('document.')).length;
+            throws += result.errors.length;
+        }
+        expect(requests).toBeGreaterThan(40);
+        expect(cancels).toBeGreaterThan(20);
+        expect(throws).toBeGreaterThan(10);
+    });
+});
+
+// ── Surrender ──────────────────────────────────────────────────────────────────────────────────
+
+const STATUSES = ['ACTIVE', 'ACTIVE', 'ACTIVE', 'ACTIVE', 'SURRENDERED', 'FINISHED', 'LOBBY', 'active'];
+const SURRENDERED = [null, undefined, null, undefined, null, undefined, 0, 3, '2'];
+
+interface SurrenderState {
+    replay: unknown;
+    inGame: unknown;
+    status: string;
+    thisplayer: number;
+    slots: Record<string, { playerid: unknown; surrendered: unknown }>;
+}
+
+function surrenderState(random: ReturnType<typeof createRandom>): SurrenderState {
+    const thisplayer = random.int(1, 4);
+    const slots: SurrenderState['slots'] = {};
+    for (let i = 1, n = random.int(0, 4); i <= n; i++) {
+        slots[String(i)] = {
+            playerid: random.pick([thisplayer, String(thisplayer), random.int(1, 4), random.int(1, 4)]),
+            surrendered: random.pick(SURRENDERED)
+        };
+    }
+    return {
+        replay: random.pick([false, false, false, true, 0, undefined, 1]),
+        inGame: random.pick([true, true, true, true, false, 1]),
+        status: random.pick(STATUSES),
+        thisplayer,
+        slots
+    };
+}
+
+function applySurrenderState(gamedata: Any, state: SurrenderState) {
+    gamedata.replay = state.replay;
+    gamedata.status = state.status;
+    gamedata.thisplayer = state.thisplayer;
+    gamedata.slots = JSON.parse(JSON.stringify(state.slots, (_k, v) => (v === undefined ? '__undef' : v)), (_k, v) => (v === '__undef' ? undefined : v));
+    gamedata._inGame = state.inGame;
+}
+
+describe('surrender/', () => {
+    it('shows, hides (polled) and clicks the same', () => {
+        const random = createRandom(302);
+        let shown = 0;
+        let hidden = 0;
+        let clicks = 0;
+        for (let run = 0; run < 150; run++) {
+            const states = Array.from({ length: 4 }, () => surrenderState(random));
+            const withAssets = random.chance(0.6);
+            const steps: Step[] = [];
+            for (const state of states.slice(1)) {
+                steps.push({ label: 'click', run: (container) => { if (container.firstElementChild) click(container.firstElementChild); } });
+                steps.push({ label: 'change', run: () => applySurrenderState(g(), state) });
+                steps.push(tick(499), tick(1));
+            }
+            const result: ComponentRun = expectSameComponent(LegacySurrender, TsSurrender, {
+                label: `Surrender ${run}`,
+                setup: (tools) => {
+                    current = tools;
+                    const gamedata: Any = {
+                        isPlayerInGame() { return this._inGame; },
+                        onSurrenderClicked: tools.spy('gamedata.onSurrenderClicked')
+                    };
+                    applySurrenderState(gamedata, states[0] as SurrenderState);
+                    const globals: Record<string, unknown> = { gamedata };
+                    globals.AssetManager = withAssets ? { getSmartImagePath: (path: string) => path.replace('.png', '.webp?v=7') } : undefined;
+                    return { props: {}, globals };
+                },
+                steps
+            });
+            expectNoTimers();
+            for (const snapshot of result.snapshots) {
+                if (JSON.stringify(snapshot.dom) === '[]') hidden++;
+                else shown++;
+            }
+            clicks += result.calls.length;
+        }
+        expect(shown).toBeGreaterThan(150);
+        expect(hidden).toBeGreaterThan(150);
+        expect(clicks).toBeGreaterThan(40);
+    });
+
+    it('renders nothing without gamedata, and the plain icon path without AssetManager', () => {
+        expectSameComponent(LegacySurrender, TsSurrender, {
+            label: 'no gamedata', setup: () => ({ props: {}, globals: { gamedata: undefined, AssetManager: undefined } }), steps: [tick(500)]
+        });
+        const run = expectSameComponent(LegacySurrender, TsSurrender, {
+            label: 'no AssetManager',
+            setup: () => ({ props: {}, globals: { gamedata: { replay: false, status: 'ACTIVE', slots: [], thisplayer: 1, isPlayerInGame: () => true }, AssetManager: undefined } })
+        });
+        expect(JSON.stringify(run.snapshots[0]?.dom)).toContain('./img/surrender_icon1.png');
+        expectNoTimers();
+    });
+});
+
+// ── EwButtons ──────────────────────────────────────────────────────────────────────────────────
+
+/** #background's inline style, logged after every step (setBackground's outcome outside the component). */
+const logBackground = () => {
+    const bg = document.getElementById('background');
+    world().log.push(['#background', bg ? [bg.style.backgroundImage, bg.style.backgroundColor] : null]);
+};
+const BUTTON_COUNT = 8;
+const BUTTON_EVENTS = ['mousedown', 'mouseup', 'touchstart', 'touchend', 'mousedown', 'mousedown'];
+const WINDOW_EVENTS = ['LoSToggled', 'HexNumbersToggled', 'BackgroundToggled', 'BackgroundPreferenceChanged', 'soundToggled'];
+
+function ewStep(random: ReturnType<typeof createRandom>): Step {
+    const kind = random.int(0, 9);
+    if (kind <= 4) {
+        const index = random.int(0, BUTTON_COUNT - 1);
+        const type = random.pick(BUTTON_EVENTS);
+        return { label: `${type} button ${index}`, run: (container) => fire(container.firstElementChild?.children[index], type) };
+    }
+    if (kind <= 7) {
+        const name = random.pick(WINDOW_EVENTS);
+        const detail = random.pick([undefined, null, { off: true }, { off: false }, { off: 1 }, {}]);
+        const showLoS = random.pick([true, false, undefined]);
+        const playAudio = random.pick([true, false, undefined]);
+        return {
+            label: `window ${name}`,
+            run: () => {
+                g().showLoS = showLoS;
+                g().playAudio = playAudio;
+                window.dispatchEvent(detail === undefined ? new CustomEvent(name) : new CustomEvent(name, { detail }));
+            }
+        };
+    }
+    if (kind === 8 && random.chance(0.5)) {
+        // Something else repaints the page background (setBackground keeps the image it saw first).
+        const image = random.pick(['url("./img/maps/b.jpg")', '', 'url("./img/maps/c.png")']);
+        return { label: `#background image ${image}`, run: () => { const bg = document.getElementById('background'); if (bg) bg.style.backgroundImage = image; } };
+    }
+    const replay = random.pick([true, false, 0]);
+    const inGame = random.pick([true, false]);
+    const ms = random.pick([499, 500, 1000]);
+    return { label: `replay ${String(replay)}/${String(inGame)} +${ms}`, run: () => { g().replay = replay; g()._inGame = inGame; vi.advanceTimersByTime(ms); } };
+}
+
+describe('ewButtons/', () => {
+    it('toggles, follows window events and replay mode, and switches #background the same', () => {
+        const random = createRandom(303);
+        const counts: Record<string, number> = {};
+        let errors = 0;
+        for (let run = 0; run < 120; run++) {
+            const playAudio = random.pick([true, false, undefined]);
+            const replay = random.pick([true, false, false]);
+            const inGame = random.pick([true, true, false]);
+            const options = random.pick(['none', 'hide', 'show']);
+            const background = random.pick(['url("./img/maps/a.jpg")', '', 'none', 'absent']);
+            const sceneShape = random.pick(['full', 'full', 'full', 'no customEvent']);
+            const steps: Step[] = [];
+            for (let i = 0; i < 25; i++) {
+                const step = ewStep(random);
+                steps.push({ label: step.label, run: (container) => { step.run(container); logBackground(); } });
+            }
+            const result = expectSameComponent(LegacyEwButtons, TsEwButtons, {
+                label: `EwButtons ${run}`,
+                setup: (tools) => {
+                    current = tools;
+                    document.getElementById('background')?.remove();
+                    if (background !== 'absent') {
+                        const bg = document.createElement('div');
+                        bg.id = 'background';
+                        bg.style.backgroundImage = background;
+                        document.body.appendChild(bg);
+                    }
+                    const customEvent = tools.spy('webglScene.customEvent');
+                    const gamedata: Any = { playAudio, replay, showLoS: false, _inGame: inGame, isPlayerInGame() { return this._inGame; } };
+                    const globals: Record<string, unknown> = {
+                        gamedata,
+                        webglScene: sceneShape === 'full' ? { customEvent } : {},
+                        gameOptions: options === 'none' ? undefined : { get: (key: string) => key === 'hideMapBackground' && options === 'hide' }
+                    };
+                    return { props: {}, globals };
+                },
+                steps
+            });
+            expectNoTimers();
+            for (const call of result.calls) {
+                const key = call[0] === 'call' ? String((call[2] as Any[])[0]) : String(call[0]);
+                counts[key] = (counts[key] ?? 0) + 1;
+            }
+            errors += result.errors.length;
+        }
+        for (const name of ['ShowFriendlyEW', 'ShowEnemyEW', 'ToggleFriendlyBallisticLines', 'ToggleEnemyBallisticLines', 'ToggleLoS', 'ToggleHexNumbers', 'ToggleSound', 'MapBackgroundSet']) {
+            expect(counts[name] ?? 0, name).toBeGreaterThan(10);
+        }
+        expect(counts['#background']).toBeGreaterThan(1000);
+        expect(errors).toBeGreaterThan(0); // webglScene without customEvent: the toggles throw (both worlds)
+        expect(errors).toBeLessThan(800);
+    });
+
+    it('window listeners are removed on unmount', () => {
+        const run = expectSameComponent(LegacyEwButtons, TsEwButtons, {
+            label: 'unmount',
+            setup: (tools) => {
+                current = tools;
+                return { props: {}, globals: { gamedata: { playAudio: true, replay: true, isPlayerInGame: () => true }, webglScene: { customEvent: tools.spy('webglScene.customEvent') } } };
+            }
+        });
+        expect(snapshotText(run.snapshots[0]?.dom)).toBe('');
+        const add = vi.spyOn(window, 'addEventListener');
+        const remove = vi.spyOn(window, 'removeEventListener');
+        for (const Component of [LegacyEwButtons, TsEwButtons]) {
+            add.mockClear();
+            remove.mockClear();
+            expectSameComponent(Component, Component, {
+                label: 'listeners',
+                setup: () => ({ props: {}, globals: { gamedata: { playAudio: true, replay: false, isPlayerInGame: () => true }, webglScene: {} } })
+            });
+            const added = add.mock.calls.filter((c) => WINDOW_EVENTS.includes(String(c[0]))).map((c) => [c[0], c[1]]);
+            const removed = remove.mock.calls.filter((c) => WINDOW_EVENTS.includes(String(c[0]))).map((c) => [c[0], c[1]]);
+            expect(added.length).toBe(10); // 5 per run, two runs
+            expect(removed).toEqual(added);
+        }
+        expectNoTimers();
+    });
+});

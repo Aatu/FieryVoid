@@ -597,12 +597,10 @@ mode and can still intercept for friendly units.*/
 
 		public function setSystemDataWindow($turn){
 			parent::setSystemDataWindow($turn);
-			$this->data["Special"] = "Can intercept lasers.";
-			$this->data["Special"] .= "<br>Fires twice.";
-			$this->data["Special"] .= "<br>May intercept for friendly units. Must have friendly and enemy unit in arc and have friendly unit within 5 hexes. Friendly intercept only engages individual shots.";
-			$this->data["Special"] .= "<br>If manually targeted in Intercept (I) mode, will intercept all fire from targeted ship (except ballistics), with usual intercept degredation, at the Flak Array-firing ship.";
-			$this->data["Special"] .= "<br>Offensiver-mode (O) can engage any unit as a matter weapon doing damage in flash mode.";
-			$this->data["Special"] .= "<br>Offensiver mode fire control is +25/+20/+15. Damage is 1d10+2 as Matter (Flash).";
+			$this->data["Special"] = "Can intercept lasers. Fires twice.";
+			$this->data["Special"] .= "<br>Friendly intercept: friendly and enemy unit both in arc, friendly unit within 5 hexes. Engages individual shots only.";
+			$this->data["Special"] .= "<br>Intercept (I) mode, targeted manually: intercepts all fire from the targeted ship (except ballistics) at the Flak Array's ship, with the usual intercept degradation.";
+			$this->data["Special"] .= "<br>Offensive (O) mode: engages any unit as a Matter weapon, 1d10+2 damage (Flash), fire control +25/+20/+15.";
 		}
 
 		//hit chance always 100 - so it always hits and is correctly animated
@@ -1393,14 +1391,13 @@ class BSGHypergunVA extends Pulse{
 
 		public function setSystemDataWindow($turn){
 			parent::setSystemDataWindow($turn);
-			$this->data["Special"] = "Three firing modes.";
-			$this->data["Special"] .= "<br>Standard: 10 damage, no other effect.";
-			$this->data["Special"] .= "<br>Disruption:  -1d3 initiative to target.";
-			$this->data["Special"] .= "<br>Electromagnetic: Effect depends on what is hit.";
-			$this->data["Special"] .= "<br>Powered system: shut down.";
-			$this->data["Special"] .= "<br>Non-powered system: +1 critical roll.";
-			$this->data["Special"] .= "<br>Fighter: dropout (excluding super-heavy fighters).";
-			$this->data["Special"] .= "<br>Does not affect units protected by Advanced Armor.";  	
+			$this->data["Special"] = "Standard: 10 damage, no other effect.";
+			$this->data["Special"] .= "<br>Disruption: -1d3 initiative to target.";
+			$this->data["Special"] .= "<br>Electromagnetic: effect depends on what is hit:";
+			$this->data["Special"] .= "<br> - Powered system: shut down.";
+			$this->data["Special"] .= "<br> - Non-powered system: +1 critical roll.";
+			$this->data["Special"] .= "<br> - Fighter: dropout (not superheavy).";
+			$this->data["Special"] .= "<br>Does not affect units protected by Advanced Armor.";
 		}
         
         function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
@@ -1545,14 +1542,14 @@ class BSGHypergunVA extends Pulse{
 
 		public function setSystemDataWindow($turn){
 			parent::setSystemDataWindow($turn);
-			$this->data["Special"] = "Three firing modes.";
-			$this->data["Special"] .= "<br>Standard: 15 damage, no other effect.";
-			$this->data["Special"] .= "<br>Disruption:  -1d3 initiative and -1d3 sensors to target.";
-			$this->data["Special"] .= "<br>Electromagnetic: Effect depends on what is hit.";
-			$this->data["Special"] .= "<br>Structure: -1 power; Powered system: shut down.";
-			$this->data["Special"] .= "<br>Non-powered system: +4 critical roll.";
-			$this->data["Special"] .= "<br>Fighter: dropout (excluding super-heavy fighters).";
-			$this->data["Special"] .= "<br>Does not affect units protected by Advanced Armor.";  	
+			$this->data["Special"] = "Standard: 15 damage, no other effect.";
+			$this->data["Special"] .= "<br>Disruption: -1d3 initiative and -1d3 sensors to target.";
+			$this->data["Special"] .= "<br>Electromagnetic: effect depends on what is hit:";
+			$this->data["Special"] .= "<br> - Structure: -1 power.";
+			$this->data["Special"] .= "<br> - Powered system: shut down.";
+			$this->data["Special"] .= "<br> - Non-powered system: +4 critical roll.";
+			$this->data["Special"] .= "<br> - Fighter: dropout (not superheavy).";
+			$this->data["Special"] .= "<br>Does not affect units protected by Advanced Armor.";
 		}
         
         function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
@@ -1708,15 +1705,14 @@ class BSGHypergunVA extends Pulse{
 
 		public function setSystemDataWindow($turn){
 			parent::setSystemDataWindow($turn);
-			$this->data["Special"] = "Three firing modes.";
-			$this->data["Special"] .= "<br>Standard: 20 damage, no other effect.";
-			$this->data["Special"] .= "<br>Disruption:  -1d6 initiative and -1d6 sensors to target.";
-			$this->data["Special"] .= "<br>Electromagnetic: Effect depends on what is hit.";
-			$this->data["Special"] .= "<br>Structure: -2 power; Powered system: shut down 2 turns.";
-			$this->data["Special"] .= "<br>Non-powered system: +6 critical roll.";
-			$this->data["Special"] .= "<br>Fighter: dropout.";
-			$this->data["Special"] .= "<br>Super-heavy: 33% chance of dropout.";
-			$this->data["Special"] .= "<br>Does not affect units protected by Advanced Armor.";  	
+			$this->data["Special"] = "Standard: 20 damage, no other effect.";
+			$this->data["Special"] .= "<br>Disruption: -1d6 initiative and -1d6 sensors to target.";
+			$this->data["Special"] .= "<br>Electromagnetic: effect depends on what is hit:";
+			$this->data["Special"] .= "<br> - Structure: -2 power.";
+			$this->data["Special"] .= "<br> - Powered system: shut down 2 turns.";
+			$this->data["Special"] .= "<br> - Non-powered system: +6 critical roll.";
+			$this->data["Special"] .= "<br> - Fighter: dropout (superheavy 33%).";
+			$this->data["Special"] .= "<br>Does not affect units protected by Advanced Armor.";
 		}
         
         function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){

@@ -1,0 +1,13 @@
+{
+  "test": "tests/client/classParents.test.ts",
+  "note": "Classes batch 13: the guard that the parents of the calls-other-parent weapons only call their own parent.",
+  "mutations": [
+    {
+      "label": "Plasma's constructor sets a field after super (the 4 calls-Plasma classes would skip it)",
+      "kind": "bug",
+      "file": "source/public/client-ts/model/weapon/plasma.ts",
+      "old": "    class Plasma extends target.Weapon {\n        constructor(json: Any, ship: Ship) {\n            super(json, ship);",
+      "new": "    class Plasma extends target.Weapon {\n        constructor(json: Any, ship: Ship) {\n            super(json, ship); this.rangePenalty = 1;"
+    }
+  ]
+}

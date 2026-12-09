@@ -1,0 +1,21 @@
+{
+  "test": "tests/client/movement.orders.compare.test.ts",
+  "mutations": [
+    {
+      "label": "hasCommittedJumpOut counts an uncommitted jumpout row (id 0)",
+      "kind": "bug",
+      "file": "source/public/client-ts/movement.ts",
+      "old": "movement.type == \"jumpout\" && movement.id > 0) return true;",
+      "new": "movement.type == \"jumpout\" && movement.id >= 0) return true;",
+      "note": "test gap (log, movement batch): needed a this-turn jumpout row with id exactly 0"
+    },
+    {
+      "label": "getVortexHeldBy skips the board's first unit",
+      "kind": "bug",
+      "file": "source/public/client-ts/movement.ts",
+      "old": "if (!ship) return null;\n\n        for (const unit of Object.values(window.gamedata.ships || [])) {\n            if (!window.shipManager.movement.isJumpVortex(unit)) continue;\n            if (unit.vortexHolderId != ship.id) continue;",
+      "new": "if (!ship) return null;\n\n        for (const unit of Object.values(window.gamedata.ships || []).slice(1)) {\n            if (!window.shipManager.movement.isJumpVortex(unit)) continue;\n            if (unit.vortexHolderId != ship.id) continue;",
+      "note": "test gap (log, loop rewrite spot-check): the board listed ships before vortices, so the first unit was never one"
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "test": "tests/client/model.compare.test.ts",
+  "note": "Classes batch 14: the bridge removed, the base globals are the ES classes. Aimed at the prototype links, the method order and the construction steps.",
+  "mutations": [
+    {
+      "label": "Fighter.prototype not linked to ShipSystem.prototype",
+      "kind": "bug",
+      "file": "source/public/client-ts/model/shipSystem.ts",
+      "old": "    Object.setPrototypeOf(Fighter.prototype, ShipSystem.prototype);\n",
+      "new": "\n"
+    },
+    {
+      "label": "ShipSystem methods in another order (hasMaxBoost before initializationUpdate)",
+      "kind": "bug",
+      "file": "source/public/client-ts/model/shipSystem.ts",
+      "old": "'initBoostableInfo', 'initializationUpdate', 'hasMaxBoost',",
+      "new": "'initBoostableInfo', 'hasMaxBoost', 'initializationUpdate',"
+    },
+    {
+      "label": "the Weapon constructor skips Weapon's own construction steps",
+      "kind": "bug",
+      "file": "source/public/client-ts/model/shipSystem.ts",
+      "old": "            super(json, ship);\n            initWeapon.call(this);",
+      "new": "            super(json, ship);"
+    },
+    {
+      "label": "Ballistic extends ShipSystem instead of Weapon",
+      "kind": "bug",
+      "file": "source/public/client-ts/model/shipSystem.ts",
+      "old": "class Ballistic extends Weapon {",
+      "new": "class Ballistic extends (ShipSystem as Any) {"
+    }
+  ]
+}

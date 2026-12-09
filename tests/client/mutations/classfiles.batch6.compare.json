@@ -1,0 +1,42 @@
+{
+  "test": "tests/client/classfiles.compare.test.ts",
+  "note": "Classes batch 6: customTrek, molecular as ES classes (classify.py). Aimed at what the conversion could get wrong: molecular's file-level globals moved above the classes, FtrPolarityCannon (whose tail the globals used to interrupt), a same-file subclass of a left function, a method passed as a callback. A fifth (getDetectionRating's flight branch) was missed until the test-gaps session gave the scenario's flight an offensivebonus (the harness already passes it as otherShip).",
+  "mutations": [
+    {
+      "label": "SLICER_SET_DAMAGE_BLOCK (moved file-level global) set to 5",
+      "kind": "bug",
+      "file": "source/public/client-ts/model/weapon/molecular.ts",
+      "old": "target.SLICER_SET_DAMAGE_BLOCK = 6;",
+      "new": "target.SLICER_SET_DAMAGE_BLOCK = 5;"
+    },
+    {
+      "label": "FtrPolarityCannon extends Molecular instead of Weapon",
+      "kind": "bug",
+      "file": "source/public/client-ts/model/weapon/molecular.ts",
+      "old": "class FtrPolarityCannon extends target.Weapon {",
+      "new": "class FtrPolarityCannon extends Molecular {"
+    },
+    {
+      "label": "MolecularSlicerBeamM extends Weapon instead of the function MolecularSlicerBeamL",
+      "kind": "bug",
+      "file": "source/public/client-ts/model/weapon/molecular.ts",
+      "old": "class MolecularSlicerBeamM extends MolecularSlicerBeamL {",
+      "new": "class MolecularSlicerBeamM extends target.Weapon {"
+    },
+    {
+      "label": "CloakingDevice's legacyPrototype list drops getDetectionRating",
+      "kind": "bug",
+      "file": "source/public/client-ts/model/weapon/customTrek.ts",
+      "old": "'forecastDetectionTrek', 'getDetectionRating', 'isDetectedTrek'",
+      "new": "'forecastDetectionTrek', 'isDetectedTrek'"
+    },
+    {
+      "label": "CloakingDevice.getDetectionRating: a flight's half bonus rounded down",
+      "kind": "bug",
+      "file": "source/public/client-ts/model/weapon/customTrek.ts",
+      "old": "if (otherShip.flight) return Math.ceil((otherShip.offensivebonus || 0) / 2);",
+      "new": "if (otherShip.flight) return Math.floor((otherShip.offensivebonus || 0) / 2);",
+      "note": "Was a scenario gap (batch 6): the flight had no offensivebonus. Caught since the test-gaps session."
+    }
+  ]
+}

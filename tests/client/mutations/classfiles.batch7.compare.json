@@ -1,0 +1,42 @@
+{
+  "test": "tests/client/classfiles.compare.test.ts",
+  "note": "Classes batch 7: gravitic, plasma as ES classes (classify.py). Aimed at what the conversion could get wrong: the multi-line static method (new in classify.py), the anonymous-header GraviticLance, plasma's file-level global moved above the classes, a same-file subclass of the function base Plasma. A fifth (isTransferOrder's body: an empty hop counts as a transfer) was missed until the test-gaps session gave a `fire` argument HBT notes with and without (empty) hops.",
+  "mutations": [
+    {
+      "label": "HypergravitonBlaster.isTransferOrder (multi-line static) dropped",
+      "kind": "bug",
+      "file": "source/public/client-ts/model/weapon/gravitic.ts",
+      "old": "    HypergravitonBlaster.isTransferOrder = function (fire: FireOrder) {",
+      "new": "    (HypergravitonBlaster as Any).isTransferOrderX = function (fire: FireOrder) {"
+    },
+    {
+      "label": "GraviticLance's legacyPrototype list drops checkFinished",
+      "kind": "bug",
+      "file": "source/public/client-ts/model/weapon/gravitic.ts",
+      "old": "legacyPrototype(GraviticLance, ['constructor', 'initializationUpdate', 'doMultipleFireOrders', 'checkFinished']);",
+      "new": "legacyPrototype(GraviticLance, ['constructor', 'initializationUpdate', 'doMultipleFireOrders']);"
+    },
+    {
+      "label": "hpcSelfInterceptQueue (moved file-level global) starts as null",
+      "kind": "bug",
+      "file": "source/public/client-ts/model/weapon/plasma.ts",
+      "old": "target.hpcSelfInterceptQueue  = [];",
+      "new": "target.hpcSelfInterceptQueue  = null;"
+    },
+    {
+      "label": "HyperplasmaStream extends Weapon instead of the function Plasma",
+      "kind": "bug",
+      "file": "source/public/client-ts/model/weapon/plasma.ts",
+      "old": "class HyperplasmaStream extends Plasma {",
+      "new": "class HyperplasmaStream extends target.Weapon {"
+    },
+    {
+      "label": "HypergravitonBlaster.isTransferOrder: an empty hop counts as a transfer",
+      "kind": "bug",
+      "file": "source/public/client-ts/model/weapon/gravitic.ts",
+      "old": "if (segs[i] !== '') return true;",
+      "new": "if (segs[i] !== undefined) return true;",
+      "note": "Was a scenario gap (batch 7): no `fire` argument carried an HBT note. Caught since the test-gaps session."
+    }
+  ]
+}

@@ -69,7 +69,7 @@ class BrixadiiLightEscortFrigate extends MediumShip{
 				5 => "Thruster",
 				7 => "Aegis Sensor Pod",
 				9 => "Energy Pulsar",
-				11 => "Scatter Pulsar",
+				12 => "Scatter Pulsar",
 				17 => "Structure",
 				20 => "Primary",
             ),

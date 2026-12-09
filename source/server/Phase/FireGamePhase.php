@@ -174,8 +174,21 @@ class FireGamePhase implements Phase
                 continue;
 
             if (Movement::validateMovement($gameData, $ship)){
-                if (count($ship->movement)>0)
+                if (count($ship->movement)>0) {
                     $dbManager->submitMovement($gameData->id, $ship->id, $gameData->turn, $ship->movement);
+                    /* ...and onto the LOADED copy too: the fire orders below are judged on it (ORDER_VALIDATION_PLAN.md
+                       Stage 6 - Firing::fireArcRangeNotes reads the shooter's facing from its last row), and a combat
+                       pivot or an Expert Anticipator's turn made this phase is in this POST, not in that load - so a
+                       shot into the arc it opened was refused as off its arc (found 2026-12-06, TACTICAL_AI_PLAN G4a).
+                       Only what submitMovement writes: validateMovement has left this turn's new rows alone, and a
+                       preturn row is skipped there. */
+                    $loaded = $gameData->getShipById($ship->id);
+                    if ($loaded && $loaded !== $ship) {
+                        foreach ($ship->movement as $move) {
+                            if (!$move->preturn) $loaded->setMovement($move);
+                        }
+                    }
+                }
             }
 
             if (Firing::validateFireOrders($ship->getAllFireOrders(), $gameData)){

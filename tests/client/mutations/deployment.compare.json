@@ -1,0 +1,141 @@
+{
+  "test": "tests/client/deployment.compare.test.ts",
+  "mutations": [
+    {
+      "label": "onShipClicked looks the placement turn up once, before the ownership check",
+      "kind": "refactor",
+      "file": "source/public/client-ts/renderer/phaseStrategy/DeploymentPhaseStrategy.ts",
+      "old": "if (this.gamedata.isMyShip(ship) && ((window.shipManager.getTurnPlaced(ship) == window.gamedata.turn)\n            || (window.shipManager.getTurnPlaced(ship) < window.gamedata.turn) && ship.canPreOrder)) {",
+      "new": "const placedOn = window.shipManager.getTurnPlaced(ship);\n        if (this.gamedata.isMyShip(ship) && ((placedOn == window.gamedata.turn)\n            || (placedOn < window.gamedata.turn) && ship.canPreOrder)) {",
+      "note": "one lookup fewer (or one more for others' ships); same answers"
+    },
+    {
+      "label": "autoplacement checks destruction before arrival",
+      "kind": "refactor",
+      "file": "source/public/client-ts/renderer/phaseStrategy/DeploymentPhaseStrategy.ts",
+      "old": "if (!window.shipManager.isArrivingReinforcement(ship)) continue;\n            if (window.shipManager.isDestroyed(ship)) continue;",
+      "new": "if (window.shipManager.isDestroyed(ship)) continue;\n            if (!window.shipManager.isArrivingReinforcement(ship)) continue;",
+      "note": "two pure lookups that both skip, in the other order"
+    },
+    {
+      "label": "onlyOptionalPlacementsRemain checks arrival before the placement turn",
+      "kind": "refactor",
+      "file": "source/public/client-ts/renderer/phaseStrategy/DeploymentPhaseStrategy.ts",
+      "old": "if (window.shipManager.getTurnPlaced(ship) != gamedata.turn) continue;\n            if (ship.deploymove) continue;                                   //already placed this phase\n            if (ship.pendingDeployDock || ship.pendingLcvDeployDock) continue;\n            if (window.shipManager.isArrivingReinforcement(ship)) continue;",
+      "new": "if (window.shipManager.isArrivingReinforcement(ship)) continue;\n            if (window.shipManager.getTurnPlaced(ship) != gamedata.turn) continue;\n            if (ship.deploymove) continue;                                   //already placed this phase\n            if (ship.pendingDeployDock || ship.pendingLcvDeployDock) continue;"
+    },
+    {
+      "label": "setSelectedShip reads the placement turn before the base class selects",
+      "kind": "refactor",
+      "file": "source/public/client-ts/renderer/phaseStrategy/DeploymentPhaseStrategy.ts",
+      "old": "window.PhaseStrategy.prototype.setSelectedShip.call(this, ship);\n        let placeTurn = window.shipManager.getTurnPlaced(ship);",
+      "new": "let placeTurn = window.shipManager.getTurnPlaced(ship);\n        window.PhaseStrategy.prototype.setSelectedShip.call(this, ship);",
+      "note": "the lookup moves before the base class's icon / EW calls; strict mode sees the new order"
+    },
+    {
+      "label": "pre-order clause: < becomes <= (the == clause before it already covers equality)",
+      "kind": "equivalent",
+      "file": "source/public/client-ts/renderer/phaseStrategy/DeploymentPhaseStrategy.ts",
+      "old": "|| (window.shipManager.getTurnPlaced(ship) < window.gamedata.turn) && ship.canPreOrder)) {",
+      "new": "|| (window.shipManager.getTurnPlaced(ship) <= window.gamedata.turn) && ship.canPreOrder)) {"
+    },
+    {
+      "label": "a mine no longer lights its own slot's box",
+      "kind": "bug",
+      "file": "source/public/client-ts/renderer/phaseStrategy/DeploymentPhaseStrategy.ts",
+      "old": "icon.mineSprite.show();\n            icon.ownSprite.show();",
+      "new": "icon.mineSprite.show();"
+    },
+    {
+      "label": "autoplacement puts the arrival on its own position instead of the vortex's (a query argument only)",
+      "kind": "bug",
+      "file": "source/public/client-ts/renderer/phaseStrategy/DeploymentPhaseStrategy.ts",
+      "old": "window.shipManager.movement.deploy(ship, new window.hexagon.Offset(window.shipManager.getShipPosition(vortex)));",
+      "new": "window.shipManager.movement.deploy(ship, new window.hexagon.Offset(window.shipManager.getShipPosition(ship)));"
+    },
+    {
+      "label": "enemy boxes shown only from the turn after they open",
+      "kind": "bug",
+      "file": "source/public/client-ts/renderer/phaseStrategy/DeploymentPhaseStrategy.ts",
+      "old": "if (icon.team != team && icon.available >= gamedata.turn) {",
+      "new": "if (icon.team != team && icon.available > gamedata.turn) {",
+      "note": "the allied line's twin is its own entry below (test gap closed by slot 4)"
+    },
+    {
+      "label": "a legacy-drive rider docked aboard is not flagged forcedDeployDock",
+      "kind": "bug",
+      "file": "source/public/client-ts/renderer/phaseStrategy/DeploymentPhaseStrategy.ts",
+      "old": "ship.forcedDeployDock = true;\n",
+      "new": ""
+    },
+    {
+      "label": "an unselectable ship's click opens the tooltip only while the LoS ruler is up",
+      "kind": "bug",
+      "file": "source/public/client-ts/renderer/phaseStrategy/DeploymentPhaseStrategy.ts",
+      "old": "if (!window.gamedata.showLoS) this.targetShip(ship, payload);",
+      "new": "if (window.gamedata.showLoS) this.targetShip(ship, payload);"
+    },
+    {
+      "label": "a unit already placed this phase counts as outstanding",
+      "kind": "bug",
+      "file": "source/public/client-ts/renderer/phaseStrategy/DeploymentPhaseStrategy.ts",
+      "old": "if (ship.deploymove) continue;                                   //already placed this phase\n",
+      "new": ""
+    },
+    {
+      "label": "rename (typo-fix style) the module-private onlyOptionalPlacementsRemain -> onlyOptionalPlacementsRemaining",
+      "kind": "refactor",
+      "note": "internal: a function inside the module, not published",
+      "edits": [
+        {
+          "file": "source/public/client-ts/renderer/phaseStrategy/DeploymentPhaseStrategy.ts",
+          "old": "onlyOptionalPlacementsRemain(",
+          "new": "onlyOptionalPlacementsRemaining(",
+          "all": true
+        }
+      ]
+    },
+    {
+      "label": "inline the module-private showEnemyDeploymentAreas at its one call site",
+      "kind": "refactor",
+      "edits": [
+        {
+          "file": "source/public/client-ts/renderer/phaseStrategy/DeploymentPhaseStrategy.ts",
+          "old": "        showEnemyDeploymentAreas(this.deploymentSprites, gamedata);\n",
+          "new": "        {\n            let team = gamedata.getPlayerTeam();\n            gamedata.getPlayerSlot();\n            this.deploymentSprites.forEach(function (icon: Any) {\n                if (icon.team != team && icon.available >= gamedata.turn) icon.enemySprite.show();\n            });\n        }\n"
+        },
+        {
+          "file": "source/public/client-ts/renderer/phaseStrategy/DeploymentPhaseStrategy.ts",
+          "old": "    function showEnemyDeploymentAreas(deploymentSprites: Any, gamedata: Any) {\n        let team = gamedata.getPlayerTeam();\n        let slot = gamedata.getPlayerSlot();\n        deploymentSprites.forEach(function (icon: Any) {\n            if (icon.team != team && icon.available >= gamedata.turn) {\n                icon.enemySprite.show();\n            }\n        });\n    }\n",
+          "new": ""
+        }
+      ]
+    },
+    {
+      "label": "rename (typo-fix style) the override setSelectedShip -> setSelectedUnit, with this file's call sites",
+      "kind": "bug",
+      "note": "a real boundary change: PhaseStrategy (base class, and the page through it) calls this.setSelectedShip by name, so the override is no longer used",
+      "edits": [
+        {
+          "file": "source/public/client-ts/renderer/phaseStrategy/DeploymentPhaseStrategy.ts",
+          "old": "DeploymentPhaseStrategy.prototype.setSelectedShip = function",
+          "new": "DeploymentPhaseStrategy.prototype.setSelectedUnit = function"
+        },
+        {
+          "file": "source/public/client-ts/renderer/phaseStrategy/DeploymentPhaseStrategy.ts",
+          "old": "this.setSelectedShip(ship);",
+          "new": "this.setSelectedUnit(ship);",
+          "all": true
+        }
+      ]
+    },
+    {
+      "label": "allied boxes shown only from the turn after they open",
+      "kind": "bug",
+      "file": "source/public/client-ts/renderer/phaseStrategy/DeploymentPhaseStrategy.ts",
+      "old": "icon.playerid != gamedata.thisplayer && icon.available >= gamedata.turn) {",
+      "new": "icon.playerid != gamedata.thisplayer && icon.available > gamedata.turn) {",
+      "note": "test gap 2: caught once slot 4 (another ally, opening this turn) was added; getPlayerSlot answers slot 3 itself"
+    }
+  ]
+}

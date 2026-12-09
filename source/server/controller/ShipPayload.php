@@ -127,12 +127,16 @@ class ShipPayload
         $ship->setMovements($movements);
         $ship->EW = $EW;
         
+        /* ⛔ ORDER_VALIDATION_PLAN.md Stage 8 - both CAST here, at the door. bulkBuy is how many copies BuyingGamePhase mints (FleetPrice
+           refuses it on a unit that is not bulk-bought, or below 1). flightSize is how many craft populate() builds, so it is held to
+           1..12 - the most any flight has (the lobby's largest; a hangar split only shrinks one) - before anything else reads it;
+           FleetPrice then refuses a size the buy dialog cannot reach. */
         if (isset($value["bulkBuy"])) {
-            $ship->bulkBuy = $value["bulkBuy"];
+            $ship->bulkBuy = (int)$value["bulkBuy"];
         }
 
         if ($ship instanceof FighterFlight) {
-            $ship->flightSize = $value["flightSize"] ?? 1;
+            $ship->flightSize = max(1, min(12, (int)($value["flightSize"] ?? 1)));
             $ship->populate();
         }
 

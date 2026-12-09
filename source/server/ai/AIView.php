@@ -253,7 +253,12 @@ class AIView
            NEVER_FIRED - a Proximity Laser is a gun the side can fight with, Posture::usableGuns). The Plasma Web stays 'hex-targeted' there:
            it damages fighters only, at 3 hexes. */
         if ($weapon instanceof ProximityLaserNew) return 'proximity laser';
-        if ($weapon->hextarget || !empty($weapon->hextargetArray)) return 'hex-targeted';
+        /* W9: the Limpet Bore Torpedo - a called shot only (canOnlyCalledShot), aimed by LimpetBoreDecider at the target's heaviest gun
+           (limpetShot); never a plain launch. Not in NEVER_FIRED: it is a weapon the bot fires. */
+        if ($weapon instanceof LimpetBoreTorpedo) return 'limpet bore';
+        /* W8: the Antimatter Shredder - its hex mode (1) aimed by FireDecider's own hex options (shredderHex), its Antimatter Cannon modes
+           (2, 3) offered as a gun's (modes() leaves the hex mode out) */
+        if (($weapon->hextarget || !empty($weapon->hextargetArray)) && !($weapon instanceof AntimatterShredder)) return 'hex-targeted';
         if ($weapon->autoFireOnly || !empty($weapon->autoFireOnlyArray)) return 'fires by itself';
         //stage T9 (E1): only a weapon that splits in EVERY mode - see splitsIn(); the Ballistic Torpedo's split is ported (M8 - torpedoShot)
         if (!self::isTorpedo($weapon) && !$this->plainMode($weapon)) return 'split shots';
@@ -263,7 +268,10 @@ class AIView
         //(stage T9, M10: a split-arc mount is a plain gun - onArc asks every one of its arcs, as the page does)
         if ($this->flag($weapon, 'specialArcs')) return 'special arcs';
         if ($this->flag($weapon, 'hasSpecialTargeting') || $this->flag($weapon, 'canOnlyCalledShot') || $this->flag($weapon, 'reinforceAmount')) return 'special targeting';
-        if ($weapon->linkedFiringGroup !== null || $this->flag($weapon, 'flightExclusiveGroup')) return 'linked firing';
+        /* W8: an ANGULAR-SPREAD link (the Vree turrets - linkedFiringSpread 60) is offered as any gun is: FireDecider keeps a turret's
+           weapons within its spread of each other (linkAllows - weaponManager.getLinkedFiringBlock). A same-target link on a direct-fire
+           weapon (none today - the Thunderbolt's are racks: rackBlock) and a flight-exclusive group stay left alone. */
+        if (($weapon->linkedFiringGroup !== null && $weapon->linkedFiringSpread === null) || $this->flag($weapon, 'flightExclusiveGroup')) return 'linked firing';
         /* Stage T9 (E9): a DIRECT-FIRE exclusive weapon (the Sitara's Ion Bolt, the Phalan's Plasma Gun) is offered like any gun -
            FireDecider::conflicts keeps a craft to it or to its other guns, as the page does (the test at the end of this function, and
            weaponManager.checkConflictingFireOrder). A ballistic one stays left alone: BallisticDecider has no such rule. */
@@ -276,18 +284,30 @@ class AIView
         /* Stage T9 (E2 - the user, 2026-11-23: limited-ammo weapons "Just fire freely until empty for now"), as the page's
            checkOutOfAmmo asks: a weapon with an `ammunition` count (the gatlings) fires while it is above 0; an old missile rack
            (MissileLauncher, its rounds in `missileArray`) fires in a mode with a round left (modes() offers only those) on a flight,
-           and freely on a ship - the page counts no ship rack's rounds, and the server's ship racks keep none. A weapon fed from a
-           magazine (AmmoDirectWeapon) is still left alone. */
+           and freely on a ship - the page counts no ship rack's rounds, and the server's ship racks keep none.
+           W6: a gun fed from its ship's Ammunition Magazine (AmmoDirectWeapon - the Grome rail guns) fires as any gun: its modes are the
+           shells the magazine holds (modes() offers those with a shell left - the same E2 ruling: fired freely until empty), and it is out
+           of ammunition as the page's checkOutOfAmmo finds it - no fireable shell of any of its modes left. */
         $ammunition = $this->flag($weapon, 'ammunition');
         if ($ammunition !== null && (int)$ammunition <= 0) return 'out of ammunition';
-        if ($weapon->checkAmmoMagazine) return 'limited ammunition';
+        if (self::shellFed($weapon)) {
+            if ($this->shellsLeft($weapon) === 0) return 'out of ammunition';
+        } else if ($weapon->checkAmmoMagazine) return 'limited ammunition';
         if ($this->flag($weapon, 'missileArray')) {
             if (!($weapon instanceof MissileLauncher)) return 'limited ammunition';
             if (count($this->modes($weapon)) == 0) return 'out of ammunition';
         }
         if (!$this->portedSpecial($weapon)) return 'special hit calculation'; //stage T9 (M3-M5): unless it is one PORTED_SPECIAL names
-        if (count($weapon->getFixedFireControlModes()) > 0) return 'fixed fire control';
+        //(W8: the Shredder's fixed fire control is its hex mode's alone - FireDecider prices that by the engine's own attacks)
+        if (count($weapon->getFixedFireControlModes()) > 0 && !($weapon instanceof AntimatterShredder)) return 'fixed fire control';
 
+        return $this->stateBlock($unit, $weapon, $fighter);
+    }
+
+    /* weaponBlock's last tests - this turn's state of the weapon, not its kind: lost, off, stowed, already ordered, reloading, an
+       exclusive weapon of the same craft firing. Null when none applies. (W9: limpetShot asks them of a Limpet Bore too.) */
+    private function stateBlock($unit, Weapon $weapon, $fighter = null)
+    {
         if ($weapon->isDestroyed()) return 'destroyed';
         if ($fighter !== null && $fighter->isDestroyed()) return 'fighter destroyed';
         if ($weapon->isOfflineOnTurn($this->turn)) return 'offline';
@@ -530,6 +550,71 @@ class AIView
         return (int)$magazine->ammoCountArray[$name];
     }
 
+    // ------------------------------------------------------------------ W6: magazine-fed direct fire
+
+    /* Is $weapon a DIRECT-FIRE gun fed from its unit's Ammunition Magazine (AmmoDirectWeapon - the Grome Heavy, Medium and Light
+       Railguns, and the Galakar DEW mine's)? Its firing modes are the SHELLS the magazine holds (recompileFiringModes: one mode per
+       kind the magazine has an entry for, a count of 0 included), each with its own fire control, damage, damage type and range
+       penalty; a shot draws one shell of its mode (AmmoDirectWeapon::fire -> AmmoMagazine::doDrawAmmo, an 'AmmoUsed' note at firing).
+       The page refuses the Fire-phase commit when the orders would draw more than the magazine holds - of a kind, or in all
+       (AmmoMagazine.doVerifyAmmoUsage, which counts every direct-fire order of a magazine-fed weapon of the ship) - and the server
+       fires whatever it is sent: keeping inside the magazine is the bot's own duty (FireDecider's shell ledger). */
+    public static function shellFed(Weapon $weapon)
+    {
+        return $weapon instanceof AmmoDirectWeapon;
+    }
+
+    /* The magazine a shell-fed gun draws from AS THE PAGE FINDS IT - the first system of its unit named 'ammoMagazine'
+       (weaponManager.getMagazineFireableAmmo; doVerifyAmmoUsage counts each of a ship's magazines against all its guns, and a hull
+       carries one). Null for any other weapon, or a unit with none. */
+    public function shellMagazine(Weapon $weapon)
+    {
+        if (!self::shellFed($weapon)) return null;
+        $unit = $weapon->getUnit();
+        if ($unit === null) return null;
+        foreach ($unit->systems as $system) {
+            if ($system instanceof AmmoMagazine) return $system;
+        }
+        return null;
+    }
+
+    //The name of the shell a shell-fed gun fires in $mode (its mode name: the magazine counts by it), or null.
+    public static function shellName(Weapon $weapon, $mode)
+    {
+        return isset($weapon->firingModes[(int)$mode]) ? (string)$weapon->firingModes[(int)$mode] : null;
+    }
+
+    //The shells of $mode's kind the gun's magazine still holds (AmmoMagazine.ammoCountArray), 0 for none or no magazine.
+    public function shells(Weapon $weapon, $mode)
+    {
+        $magazine = $this->shellMagazine($weapon);
+        $name = self::shellName($weapon, $mode);
+        if ($magazine === null || $name === null || !isset($magazine->ammoCountArray[$name])) return 0;
+        return max(0, (int)$magazine->ammoCountArray[$name]);
+    }
+
+    /* The page's own count (weaponManager.getMagazineFireableAmmo): the shells of every FIREABLE mode of the gun (isFireableMode - a mode
+       whose fire control is null against every size never fires), summed; null when its unit has no magazine (the page then calls it
+       never out). checkOutOfAmmo refuses to select the gun at 0. */
+    public function shellsLeft(Weapon $weapon)
+    {
+        if ($this->shellMagazine($weapon) === null) return null;
+        $total = 0;
+        foreach (array_keys($weapon->firingModes) as $mode) {
+            if (!self::fireableMode($weapon, (int)$mode)) continue;
+            $total += $this->shells($weapon, (int)$mode);
+        }
+        return $total;
+    }
+
+    //weaponManager.isFireableMode: a mode whose fire control is null against all three sizes of unit can never fire (no entry: fireable).
+    private static function fireableMode(Weapon $weapon, $mode)
+    {
+        $fc = isset($weapon->fireControlArray[$mode]) ? $weapon->fireControlArray[$mode] : null;
+        if (!is_array($fc)) return true;
+        return !(($fc[0] ?? null) === null && ($fc[1] ?? null) === null && ($fc[2] ?? null) === null);
+    }
+
     /* A weapon flag AS THE PAGE HAS IT, or null. Many of the flags that steer the page's targeting
        are protected on the server and reach the page only where a class sends them from its own
        stripForJson - and some have a default here that means nothing (Weapon::$specialArcs is
@@ -616,6 +701,9 @@ class AIView
             $mode = (int)$mode;
             //stage T9 (E1): never a splitting mode - see splitsIn(); a Ballistic Torpedo splits in every mode, and that split is ported (M8)
             if ($this->splitsIn($weapon, $mode) && !self::isTorpedo($weapon)) continue;
+            if ($weapon instanceof AntimatterShredder && !empty($weapon->hextargetArray[$mode])) continue; //W8: the hex mode is aimed at a hex (shredderHex)
+            //W6: a shell-fed gun's mode is a shell - offered while the magazine holds one of its kind, and the mode can fire at all
+            if (self::shellFed($weapon) && ($this->shells($weapon, $mode) <= 0 || !self::fireableMode($weapon, $mode))) continue;
             $type = isset($weapon->damageTypeArray[$mode]) ? $weapon->damageTypeArray[$mode] : $weapon->damageType;
             //⚠️ see the header: with officers aboard, pricing a Piercing shot may spend an Expert Gunner's bonus
             if (TacGamedata::$officersPresent && $type === 'Piercing') continue;
@@ -637,7 +725,7 @@ class AIView
        The weapon is LEFT IN $mode. Answers are remembered for the life of the view. */
     public function shot($unit, Weapon $weapon, $target, $mode)
     {
-        $key = $unit->id . ':' . $weapon->id . ':' . $mode . ':' . $target->id . $this->jinkKey($target);
+        $key = $unit->id . ':' . $weapon->id . ':' . $mode . ':' . $target->id . $this->jinkKey($target) . $this->pivotKey($unit);
         if (!array_key_exists($key, $this->shots)) {
             $this->refusal = null;
             if (self::isTorpedo($weapon)) {
@@ -659,8 +747,21 @@ class AIView
        there is a shot, or it was never asked. */
     public function why($unit, Weapon $weapon, $target, $mode)
     {
-        $key = $unit->id . ':' . $weapon->id . ':' . $mode . ':' . $target->id . $this->jinkKey($target);
+        $key = $unit->id . ':' . $weapon->id . ':' . $mode . ':' . $target->id . $this->jinkKey($target) . $this->pivotKey($unit);
         return isset($this->why[$key]) ? $this->why[$key] : null;
+    }
+
+    /* (plan 10.10 G4a) A flight's Fire-phase combat pivots this turn, as a cache-key suffix ('' for none): CombatPivotDecider prices the
+       flight's guns at each facing its thrust can turn it to - its arcs turned, its fire at the pivot's -1 - and shot() must not answer
+       from the unturned flight. Its pivots all go one way, so their count and the facing they end on say all the engine reads (the -1,
+       an Expert Coordinator's "full 180"). */
+    private function pivotKey($unit)
+    {
+        if (!($unit instanceof FighterFlight)) return '';
+        $pivots = Movement::getCombatPivots($unit, $this->turn);
+        if ($pivots == 0) return '';
+        $last = $unit->getLastMovement();
+        return ':p' . $pivots . ':' . ($last ? (int)$last->facing : 0);
     }
 
     /* (2026-11-26) A flight's jinking this turn, as a cache-key suffix ('' for anything else): BallisticDecider asks the same pairing
@@ -850,6 +951,60 @@ class AIView
         return fmod((float)$target->getBearingOnPos(Mathlib::hexCoToPixel($hex)), 30) == 0;
     }
 
+    /* W9 (TACTICAL_AI_PLAN.md 10.10, "W9 as built") - the LIMPET BORE TORPEDO (Kor-Lyan: the Fenja, the Leklant, the Lekra; the Taloki
+       base's LimpetBoreTorpedoBase is never a CPU unit). A ballistic that makes CALLED SHOTS ONLY (canOnlyCalledShot). A player selects it
+       in Initial Orders and clicks a SYSTEM in an enemy ship's window (InitialPhaseStrategy.onSystemTargeted - the icon refuses a destroyed
+       system), which the page takes when weaponManager.canCalledshot lets it - limpetCallable() - and then makes the order in targetShip's
+       plain loop: one 'ballistic' order, calledid the system, the weapon's mode and shots, damage class 'matter', at the chance
+       calculateHitChange gives the called shot (no called-shot penalty: calledShotMod 0). Every other test is any launch's (work()): fire
+       control for the size (none for fighters), a clear line, the arc at launch (any in the same hex), its range (30) - and the weapon's
+       state (stateBlock) with rounds left (checkOutOfAmmo: 5 a weapon, `ammunition`).
+       Null when the page would make no such order (why: limpetWhy()); else shot()'s array, priced with the call (price(): 'damage' 0 - the
+       engine's on a hit - and 'calledSystem'). The weapon is left in its mode. Remembered for the view. */
+    public function limpetShot($unit, Weapon $weapon, $target, $system)
+    {
+        $key = 'limpet:' . $unit->id . ':' . $weapon->id . ':' . $target->id . ':' . $system->id;
+        if (!array_key_exists($key, $this->shots)) {
+            $this->refusal = null;
+            $shot = null;
+            if (($block = $this->limpetBlock($unit, $weapon)) !== null) $this->refuse($block);
+            else if (!self::limpetCallable($target, $system)) $this->refuse('call');
+            else $shot = $this->work($unit, $weapon, $target, (int)$weapon->firingMode, false, null, (int)$system->id);
+            $this->shots[$key] = $shot;
+            $this->why[$key] = $this->refusal;
+        }
+        return $this->shots[$key];
+    }
+
+    //Why a Limpet Bore launcher cannot launch at all this turn ('mode' outside Initial Orders, stateBlock's reasons, 'out of ammunition'), or null.
+    public function limpetBlock($unit, Weapon $weapon)
+    {
+        if (!$this->ballistics || !($weapon instanceof LimpetBoreTorpedo)) return 'mode';
+        $state = $this->stateBlock($unit, $weapon);
+        if ($state !== null) return $state;
+        $ammunition = $this->flag($weapon, 'ammunition');
+        return ($ammunition !== null && (int)$ammunition <= 0) ? 'out of ammunition' : null;
+    }
+
+    //Why limpetShot() answered null: limpetBlock's reasons, 'call' (the page takes no call at that system), or work()'s.
+    public function limpetWhy($unit, Weapon $weapon, $target, $system)
+    {
+        $key = 'limpet:' . $unit->id . ':' . $weapon->id . ':' . $target->id . ':' . $system->id;
+        return isset($this->why[$key]) ? $this->why[$key] : null;
+    }
+
+    /* weaponManager.canCalledshot for a weapon that may call any outer system (canTargetAllExtSections - the Limpet Bore's flag): the system
+       targetable at all (isTargetable), on an OUTER section or a primary-targetable one, whatever side of the ship faces the shooter; and
+       what the click needs - a system still standing (SystemIcon), on a ship. A subsystem (a dual / duo weapon's - parentId) the page
+       would call through its parent: the bot never names one. */
+    public static function limpetCallable($target, $system)
+    {
+        if ($target instanceof FighterFlight || !($system instanceof ShipSystem) || $system->isDestroyed()) return false;
+        if (isset($system->parentId) && (int)$system->parentId > 0) return false;
+        if ($system->isTargetable != true) return false; //(the page's loose test)
+        return (int)$system->location !== 0 || (bool)$system->isPrimaryTargetable;
+    }
+
     /* Stage T9, M6 - the GRAVITY NET (Pre-Firing). A player fires one in TWO clicks, both ported here and judged by fireOracle.js
        (replayNets):
          1. the unit (weaponManager.targetShip -> GravityNet.doMultipleFireOrders): one 'prefiring' order at it, damage class
@@ -1023,7 +1178,8 @@ class AIView
     const SPLIT_FAMILIES = array('TwinArray', 'HeavyArray', 'QuadArray', 'QuadParticleBeam');
 
     //$pulses: price() it at that many pulses at most on one roll (stage T9, M8 - a torpedo volley); null for the weapon's own figure
-    private function work($unit, Weapon $weapon, $target, $mode, $split = false, $pulses = null)
+    //$called (W9): the system a called shot names (price()), -1 for none - only limpetShot calls
+    private function work($unit, Weapon $weapon, $target, $mode, $split = false, $pulses = null, $called = -1)
     {
         if (!isset($weapon->firingModes[$mode])) return $this->refuse('mode');
         if ((int)$weapon->firingMode !== $mode) $weapon->changeFiringMode($mode);
@@ -1062,7 +1218,7 @@ class AIView
         //W2: a sustained weapon in the middle of its sequence - the page prices any other unit, and any mode but its first, at 0
         if ($this->sustainRefuses($weapon, $target, $mode)) return $this->refuse('chance');
 
-        $shot = $this->price($unit, $weapon, $target, $mode, $distance, $this->ballistics, $pulses);
+        $shot = $this->price($unit, $weapon, $target, $mode, $distance, $this->ballistics, $pulses, $called);
         if ($shot === null) return $this->refuse('edge'); //a launch the engine would price on a die (hitBase)
         //the page makes no order for a direct shot that cannot hit; it would launch such a ballistic, the bot never does
         if ($shot['chance'] < 1) return $this->refuse('chance');
@@ -1071,10 +1227,15 @@ class AIView
 
     /* The real formula, on an order that exists only here - the shot shot() describes, legality
        aside. Null when it cannot be priced without a die (hitBase). 'perHit' is what one hit of the
-       likeliest section does, for re-pricing the shot at a lower chance (damageAfter). */
-    private function price($unit, Weapon $weapon, $target, $mode, $distance, $ballistic, $pulses = null)
+       likeliest section does, for re-pricing the shot at a lower chance (damageAfter).
+       $called (W9 - a Limpet Bore's call): the order names that system, as the page's does - the formula then takes the called
+       system's own modifiers (a called-shot bonus; the Limpet's call costs nothing - calledShotMod 0). ⚠️ With officers in the game the
+       order stays uncalled (the header: pricing a called shot may SPEND an Expert Gunner's bonus) - only the call's officer bonuses
+       are missed. 'calledSystem' on the shot then gives InterceptModel's throwaway order the call too (getBestInterception's x1.1). */
+    private function price($unit, Weapon $weapon, $target, $mode, $distance, $ballistic, $pulses = null, $called = -1)
     {
-        $order = new FireOrder(-1, $ballistic ? 'ballistic' : 'normal', $unit->id, $target->id, $weapon->id, -1, $this->turn, $mode, 0, 0, $weapon->defaultShots, 0, 0, null, null, null);
+        $calledId = TacGamedata::$officersPresent ? -1 : (int)$called;
+        $order = new FireOrder(-1, $ballistic ? 'ballistic' : 'normal', $unit->id, $target->id, $weapon->id, $calledId, $this->turn, $mode, 0, 0, $weapon->defaultShots, 0, 0, null, null, null);
         $answers = $this->hitBase($weapon, $unit, $target, $order);
         if (count($answers) == 0) return null;
         $chain = self::chainShots($weapon, $unit, $target, $this->turn); //W11: a Repeater's boosted shots
@@ -1109,6 +1270,14 @@ class AIView
             'distance' => $distance,
             'edge' => $this->onEdge($unit, $target)
         );
+        /* W9: a Limpet Bore does no damage when it hits (LimpetBoreTorpedo::getDamage is 0 - it attaches, and its blast comes in a later
+           Critical phase: LimpetBoreDecider values it), so a volley it is in gains nothing by it and an interceptor that stops it saves
+           nothing (damageAfter). Its min / max damage are for the server's interception estimate alone. */
+        if ($weapon instanceof LimpetBoreTorpedo) {
+            $shot['damage'] = 0;
+            $shot['perHit'] = 0;
+        }
+        if ((int)$called !== -1) $shot['calledSystem'] = (int)$called;
         if ($pulses !== null) $shot['pulses'] = (int)$pulses;
         if ($chain !== null) $shot['chain'] = $chain; //W11: re-priced as a chain after interception too (damageAfter)
         //W2: a sustained sequence's second shot ('sustaining' - FireDecider::holdSlow), or a first shot and the follow-up it should bring
@@ -1119,12 +1288,13 @@ class AIView
 
     /* A missile of the bot's own already on its way this turn (a ballistic order of Initial Orders,
        read in the Fire phase): what it should do where its target now stands, priced as shot()
-       prices a launch - from its launch hex. Null when it cannot be priced without a die. */
-    public function launched($unit, Weapon $weapon, $target, $mode, $count = 1)
+       prices a launch - from its launch hex. Null when it cannot be priced without a die. $called (W9): the system the order calls
+       (a Limpet Bore's), -1 for none. */
+    public function launched($unit, Weapon $weapon, $target, $mode, $count = 1, $called = -1)
     {
         if ((int)$weapon->firingMode !== (int)$mode) $weapon->changeFiringMode((int)$mode);
         $distance = $unit->getHexPos()->distanceTo($target->getHexPos());
-        if (!self::isTorpedo($weapon)) return $this->price($unit, $weapon, $target, (int)$mode, $distance, true);
+        if (!self::isTorpedo($weapon)) return $this->price($unit, $weapon, $target, (int)$mode, $distance, true, null, $called);
         //stage T9 (M8): $count torpedoes of one launcher at $target - one volley at a ship, a roll each at a flight (isTorpedo)
         $flight = ($target instanceof FighterFlight);
         $shot = $this->price($unit, $weapon, $target, (int)$mode, $distance, true, $flight ? 1 : max(1, (int)$count));
@@ -1146,6 +1316,16 @@ class AIView
             $perHit = max(0.5, $perHit + $this->rollDamage($weapon, $shot['needed'] - $intercept) - $this->rollDamage($weapon, $shot['needed']));
         }
         return $this->atChance($weapon, $perHit, $chance, isset($shot['pulses']) ? $shot['pulses'] : null, null, isset($shot['chain']) ? $shot['chain'] : null) / max(1, (int)$weapon->guns);
+    }
+
+    /* (2026-12-06 - the Aegis Sensor Pod, TargetingArrayDecider::pods) A PLANNED pairing priced again NOW: shot()'s formula (price -
+       Weapon::calculateHitBase) without its cache and without its legality tests, for a decider that has put a throwaway order on the
+       board (a pod's - the shooter's getOEW reads it) and must see what that order changes. Null when it cannot be priced without a
+       die. The weapon is left in $mode, as shot() leaves it. */
+    public function reprice($unit, Weapon $weapon, $target, $mode)
+    {
+        if ((int)$weapon->firingMode !== (int)$mode) $weapon->changeFiringMode((int)$mode);
+        return $this->price($unit, $weapon, $target, (int)$mode, $unit->getHexPos()->distanceTo($target->getHexPos()), $this->ballistics);
     }
 
     /* Does the shooter sit exactly on a line between two of the target's sections or profiles
@@ -1243,6 +1423,19 @@ class AIView
        as any shot of the weapon finds them, then the need the class gives it: 100. */
     private function engineHitBase(Weapon $weapon, FireOrder $order, $auto)
     {
+        /* W8: AntimatterShredder::calculateHitBase, for an attack of its hex mode at a unit, sets the weapon's range to 11 and its
+           hextarget to false and leaves them so (the engine needs it for interception - the attack must not look hex-targeted to
+           automateIntercept). On the bot's view that would turn the hex mode into a gun aimed at units (work() would then build an order
+           the page refuses). So they are put back exactly as they were: the engine's formula, nothing left behind. */
+        if ($weapon instanceof AntimatterShredder && !$auto) {
+            $kept = array($weapon->range, $weapon->rangeArray, $weapon->hextarget, $weapon->hextargetArray);
+            try {
+                $weapon->calculateHitBase($this->gamedata, $order);
+            } finally {
+                list($weapon->range, $weapon->rangeArray, $weapon->hextarget, $weapon->hextargetArray) = $kept;
+            }
+            return;
+        }
         /* W10: GraviticShifter::calculateHitBase MARKS the unit it is asked about (its static $alreadyShifted: only the first Shifter
            tried at a unit in a turn may turn it - any later one is a sure miss), and the server resolves Pre-Firing in the same request
            right after the bot submits (AIDriver::advance). A price left marked would make the real shot at that unit - the bot's own, or
@@ -1396,6 +1589,13 @@ class AIView
         return $this->inArcAt($unit, $weapon, round(Mathlib::getCompassHeadingOfShip($unit, $target)));
     }
 
+    /* onArc without a view - ORDER_VALIDATION_PLAN.md Stage 6 (Firing::fireArcRangeNotes) asks the same oracle-proven geometry
+       of a player's order. inArcAt / wedgeHolds read no state of the view, hence static. */
+    public static function bearsOn($unit, Weapon $weapon, $target)
+    {
+        return self::inArcAt($unit, $weapon, round(Mathlib::getCompassHeadingOfShip($unit, $target)));
+    }
+
     /* Stage T9 (area-effect weapons): weaponManager.isPosOnWeaponArc - the same arc, at the compass heading of a HEX's centre from
        the unit (mathlib.getCompassHeadingOfPoint; the page rounds it in isInArc as onArc does). */
     public function onArcHex($unit, Weapon $weapon, OffsetCoordinate $hex)
@@ -1407,10 +1607,10 @@ class AIView
        Stage T9, M10: a SPLIT-ARC mount (the Centauri Primus's forward Twin Arrays, 240-300 and 60-120 at once) bears in EVERY one of its
        arcs - weaponManager.isOnWeaponArcMultiple / isPosOnWeaponArc over shipManager.systems.getMultipleArcs (each arc mirrored on its own
        by a roll); the live startArc/endArc is only the first of them. */
-    private function inArcAt($unit, Weapon $weapon, $heading)
+    private static function inArcAt($unit, Weapon $weapon, $heading)
     {
         foreach (self::arcsOf($weapon) as $arc) {
-            if ($this->wedgeHolds($unit, $arc[0], $arc[1], $heading)) return true;
+            if (self::wedgeHolds($unit, $arc[0], $arc[1], $heading)) return true;
         }
         return false;
     }
@@ -1439,7 +1639,7 @@ class AIView
     }
 
     //One wedge, $start..$end of the unit's own frame, at compass $heading - getArcs (a roll mirrors it) + isInArc.
-    private function wedgeHolds($unit, $start, $end, $heading)
+    private static function wedgeHolds($unit, $start, $end, $heading)
     {
         $length = ($start > $end) ? 360 - $start + $end : $end - $start;
         $fullCircle = ($start === $end || $start == $end || $length >= 360);
@@ -2002,7 +2202,8 @@ class AIView
     public function plainGun(Weapon $weapon, $fighter = null)
     {
         if ($weapon->isDestroyed() || ($fighter !== null && $fighter->isDestroyed())) return false;
-        if ($weapon->ballistic || $weapon->hextarget || $weapon->isRammingAttack || $weapon instanceof JumpEngine) return false;
+        //(W8: an Antimatter Shredder is one in its hex mode too - estimate() prices the attacks it makes on a unit within its reach)
+        if ($weapon->ballistic || ($weapon->hextarget && !($weapon instanceof AntimatterShredder)) || $weapon->isRammingAttack || $weapon instanceof JumpEngine) return false;
         if ($weapon->maxDamage <= 0 || $weapon->weaponClass === 'Support') return false;
         return true;
     }
@@ -2035,7 +2236,8 @@ class AIView
             $chance = max(0, min(100, $answer['needed']));
             if ($chance > 0) $total += $answer['weight'] * $this->expected($weapon, $shooter, $target, $chance, $answer['loc'], $distance, $answer['needed']);
         }
-        return $total;
+        //W8: a Shredder's hex mode makes several attacks on the unit, each priced as above (shredderAttacks)
+        return self::shredding($weapon) ? $total * self::shredderAttacks($target) : $total;
     }
 
     /* The chance to hit $target with $weapon from where $shooter stands now - the hit table's entries weighed as estimate() weighs
@@ -2065,12 +2267,13 @@ class AIView
         list($answers, $distance) = $found;
 
         $byLocation = array();
+        $attacks = self::shredding($weapon) ? self::shredderAttacks($target) : 1; //W8: a Shredder's attacks on the unit
         foreach ($answers as $answer) {
             $chance = max(0, min(100, $answer['needed']));
             if ($chance <= 0) continue;
             $loc = (int)$answer['loc'];
             $byLocation[$loc] = (isset($byLocation[$loc]) ? $byLocation[$loc] : 0)
-                + $answer['weight'] * $this->expected($weapon, $shooter, $target, $chance, $answer['loc'], $distance, $answer['needed']);
+                + $attacks * $answer['weight'] * $this->expected($weapon, $shooter, $target, $chance, $answer['loc'], $distance, $answer['needed']);
         }
         return $byLocation;
     }
@@ -2672,7 +2875,9 @@ class AIView
         if (!isset($fc[$index])) return null;
 
         $distance = $shooter->getHexPos()->distanceTo($target->getHexPos());
-        if ($weapon->range != 0 && $distance > $weapon->range) return null;
+        //(W8: a Shredder's hex mode reaches a unit within 1 hex of a hex within its range - shredderReach)
+        $range = self::shredding($weapon) ? self::shredderReach($weapon) : $weapon->range;
+        if ($range != 0 && $distance > $range) return null;
         if ($needArc && !$this->onArc($shooter, $weapon, $target)) return null;
         //W2: a sustained weapon held to last turn's target (anybody's - the page shows it) does nothing to any other unit, nor in another mode
         if ($this->sustainRefuses($weapon, $target, $weapon->firingMode)) return null;
@@ -2683,6 +2888,167 @@ class AIView
         } catch (Throwable $e) {
             return null;
         }
+    }
+
+    // ------------------------------------------------------------------ W8: the Antimatter Shredder and turret links
+
+    /* W8 (TACTICAL_AI_PLAN.md 10.10, "W8 as built") - the ANTIMATTER SHREDDER (Vree). Mode 1, 'Shredder', is aimed at a HEX
+       (weaponManager.targetHex - shredderHex) within its range (10); modes 2 and 3 are an Antimatter Cannon's, aimed at units as any
+       gun's (shot()). The server turns the hex order into ATTACKS (AntimatterShredder::beforeFiringOrderResolution, in
+       Firing::prepareFiring): on every unit within 1 hex of the hex - the firing ship excepted, the bot's own and its allies' NOT - with
+       a clear line and inside the weapon's arc from the shooter (any bearing in its own hex), each unit once a turn whichever Shredder
+       reaches it first (shredderEngages): an attack a live craft of a flight (called at that craft), d3 on a ship under capital size,
+       d6+3 on an Enormous unit, d6 on any other (shredderDie). Each attack is an ordinary order at the unit, priced by the engine (fire
+       control 0, no EW, no jinking, no range penalty up to 11 - its calculateHitBase; 2X+6 damage) and intercepted as any shot is (that
+       calculateHitBase leaves the weapon un-hex-targeted for automateIntercept). Is $weapon in its hex mode now? */
+    public static function shredding(Weapon $weapon)
+    {
+        return $weapon instanceof AntimatterShredder && !empty($weapon->hextargetArray[(int)$weapon->firingMode]);
+    }
+
+    //The farthest unit a Shredder's hex mode reaches: one hex beyond a hex at its range (the engine prices such an attack at range 11).
+    public static function shredderReach(Weapon $weapon)
+    {
+        $range = isset($weapon->rangeArray[1]) ? (int)$weapon->rangeArray[1] : (int)$weapon->range;
+        return $range + 1;
+    }
+
+    /* How many attacks the engine makes on $unit (AntimatterShredder::prepareShredderOrders): count => probability. A flight: one for each
+       live craft, certain; a ship under capital size (shipSizeClass < 3): d3; an Enormous unit: d6+3; any other: d6 - in the engine's order
+       of tests. */
+    public static function shredderDie($unit)
+    {
+        if ($unit instanceof FighterFlight) {
+            $craft = 0;
+            foreach ($unit->systems as $fighter) {
+                if ($fighter instanceof Fighter && !$fighter->isDestroyed()) $craft++;
+            }
+            return array($craft => 1.0);
+        }
+        if ($unit->shipSizeClass < 3) $faces = range(1, 3);
+        else if ($unit->Enormous) $faces = range(4, 9);
+        else $faces = range(1, 6);
+        $die = array();
+        foreach ($faces as $count) $die[$count] = 1 / count($faces);
+        return $die;
+    }
+
+    //The attacks on $unit on average (shredderDie).
+    public static function shredderAttacks($unit)
+    {
+        $mean = 0;
+        foreach (self::shredderDie($unit) as $count => $chance) $mean += $count * $chance;
+        return $mean;
+    }
+
+    /* Can $weapon of $unit be fired at $hex in its hex mode now, as weaponManager.targetHex takes it? The page's tests: the Fire phase, the
+       unit able to fire (unitBlock - stricter than the page, as everywhere), the weapon whole, switched on, loaded, no order on it this turn
+       (weaponBlock), the hex inside its arc (isPosOnWeaponArc - onArcHex), a clear line from the ship (a blocked one ENDS the page's
+       click), within the mode's range. The turret link (getLinkedFiringBlock) is FireDecider's (linkAllows), against what it has planned.
+       Null when the page would make no order; else array('mode' => 1, 'orders', 'shots', 'damageclass') - the page's plain loop: an order
+       a gun, 'normal', at no unit, the hex in x / y. The weapon is left in the mode it was in. */
+    public function shredderHex($unit, Weapon $weapon, OffsetCoordinate $hex)
+    {
+        if ($this->ballistics || !($weapon instanceof AntimatterShredder) || empty($weapon->hextargetArray[1])) return null;
+        if ($this->unitBlock($unit) !== null || $this->weaponBlock($unit, $weapon, null) !== null) return null;
+        $was = (int)$weapon->firingMode;
+        if ($was !== 1) $weapon->changeFiringMode(1);
+        try {
+            if ($weapon->splitArcs || $this->flag($weapon, 'specialArcs')) return null; //the page asks such a weapon itself (isPosOnSpecialArc)
+            if (!$this->onArcHex($unit, $weapon, $hex)) return null;
+            $from = $unit->getHexPos();
+            if (!$weapon->ignoresLoS && count($this->blocked) > 0 && Mathlib::isLoSBlocked($from, $hex, $this->blocked)) return null;
+            if ($weapon->range != 0 && $from->distanceTo($hex) > $weapon->range) return null;
+            $type = isset($weapon->data['Weapon type']) ? (string)$weapon->data['Weapon type'] : (string)$weapon->weaponClass;
+            return array('mode' => 1, 'orders' => max(1, (int)$weapon->guns), 'shots' => (int)$weapon->defaultShots, 'damageclass' => strtolower($type));
+        } finally {
+            if ((int)$weapon->firingMode !== $was) $weapon->changeFiringMode($was);
+        }
+    }
+
+    /* The units the engine attacks for a hex order of $weapon of $unit at $hex (beforeFiringOrderResolution's own tests, the engine's own
+       geometry): every unit the bot can see on the board within 1 hex of it but the shooter, with a clear line from the shooter (the
+       game's blocked hexes - the engine does not ask ignoresLoS here) and inside the weapon's live arc from it (relative bearing,
+       Mathlib::isInArc) unless it shares the shooter's hex. Friend and foe alike; terrain left out (nothing of value is lost on a rock).
+       Which of them another Shredder reaches first is the caller's (FireDecider: each unit once). A list of units. */
+    public function shredderEngages($unit, Weapon $weapon, OffsetCoordinate $hex)
+    {
+        $out = array();
+        $from = $unit->getHexPos();
+        foreach ($this->gamedata->ships as $other) {
+            if ($other === $unit || (int)$other->id === (int)$unit->id || !$this->onBoard($other)) continue;
+            $at = $other->getHexPos();
+            if ($at->distanceTo($hex) > 1) continue;
+            if (count($this->blocked) > 0 && Mathlib::isLoSBlocked($from, $at, $this->blocked)) continue;
+            if (Mathlib::getDistance($unit->getCoPos(), $other->getCoPos()) > 0 && !Mathlib::isInArc($unit->getBearingOnUnit($other), $weapon->startArc, $weapon->endArc)) continue;
+            $out[] = $other;
+        }
+        return $out;
+    }
+
+    /* ONE attack of $weapon's hex mode on $target, as the engine prices it where both stand (price() in mode 1 - its calculateHitBase,
+       put back as it was by engineHitBase): a shot() of one order and one shot, its 'damage' one attack's, 'perHit' / 'needed' for
+       interception (InterceptModel, damageAfter). Uncalled at a flight (the engine calls each at a craft of its own - the Shredder's called
+       shot costs nothing, calledShotMod 0, and an uncalled price spends no officer's bonus). Null for no chance. Remembered for the view's
+       life (shot()'s cache - by unit, weapon and target, not by place: never ask it of a moved board - estimate() prices one there). The
+       weapon is left in the mode it was in. */
+    public function shredderShot($unit, Weapon $weapon, $target)
+    {
+        $key = 'shred:' . $unit->id . ':' . $weapon->id . ':' . $target->id . $this->jinkKey($target);
+        if (!array_key_exists($key, $this->shots)) {
+            $shot = null;
+            $was = (int)$weapon->firingMode;
+            if ($was !== 1) $weapon->changeFiringMode(1);
+            try {
+                if ($weapon instanceof AntimatterShredder && self::shredding($weapon)) {
+                    $shot = $this->price($unit, $weapon, $target, 1, $unit->getHexPos()->distanceTo($target->getHexPos()), false);
+                    if ($shot !== null && $shot['chance'] < 1) $shot = null;
+                    if ($shot !== null) {
+                        $shot['orders'] = 1;
+                        $shot['shots'] = 1;
+                    }
+                }
+            } catch (Throwable $e) {
+                $shot = null;
+            } finally {
+                if ((int)$weapon->firingMode !== $was) $weapon->changeFiringMode($was);
+            }
+            $this->shots[$key] = $shot;
+        }
+        return $this->shots[$key];
+    }
+
+    /* W8 - TURRET LINKS. The Vree turrets carry two weapons in one LINK (linkedFiringGroup, linkedFiringSpread 60): once one of them has
+       an order, the page lets the other aim only within the spread of it (weaponManager.getLinkedFiringBlock - measured from the firing
+       unit, a hex order's aim counting as a unit's). The compass bearing an order aims at, from $unit: a unit's
+       (mathlib.getCompassHeadingOfShip - Mathlib's is its mirror, the same-hex cases included), or a hex centre's
+       (getCompassHeadingOfPoint from the unit's own hex). */
+    public static function aimBearing($unit, $target = null, ?OffsetCoordinate $hex = null)
+    {
+        if ($hex !== null) return Mathlib::getCompassHeadingOfPoint(Mathlib::hexCoToPixel($unit->getHexPos()), Mathlib::hexCoToPixel($hex));
+        return Mathlib::getCompassHeadingOfShip($unit, $target);
+    }
+
+    //weaponManager.getHeadingSeparation: the angle between two compass bearings, 0..180.
+    public static function headingSeparation($a, $b)
+    {
+        $diff = fmod(abs((float)$a - (float)$b), 360);
+        return ($diff > 180) ? 360 - $diff : $diff;
+    }
+
+    /* May $weapon aim at $bearing - at unit $targetId, or at a hex ($targetId null) - with its link-mates' aims standing ($aims: a list of
+       array('bearing', 'target' => unit id or null for a hex)), as weaponManager.getLinkedFiringBlock lets a player? A weapon of no
+       angular-spread link always may. A unit a mate aims at is always allowed (a hex never is - the page compares its bearing); any other
+       aim must lie within the spread of every mate's, LINK_SPREAD_MARGIN inside it. */
+    public static function linkAllows(Weapon $weapon, $bearing, $targetId, array $aims)
+    {
+        if ($weapon->linkedFiringGroup === null || $weapon->linkedFiringSpread === null) return true;
+        $spread = (float)$weapon->linkedFiringSpread;
+        foreach ($aims as $aim) {
+            if ($targetId !== null && $aim['target'] !== null && (int)$aim['target'] === (int)$targetId) continue;
+            if (self::headingSeparation($bearing, $aim['bearing']) > $spread - AIConfig::LINK_SPREAD_MARGIN) return false;
+        }
+        return true;
     }
 
     // ------------------------------------------------------------------ next turn

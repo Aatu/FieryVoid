@@ -4066,8 +4066,10 @@ window.gamedata = {
 					if (gamedata.selectedSlot == null) gamedata.selectedSlot = slot.slot;
 					$(".leaveslot, .leaveslot-label", slotElement).show();
 				} else $(".leaveslot, .leaveslot-label", slotElement).hide();
+				slotElement.toggleClass("lb-slot--own", player.id == gamedata.thisplayer); //room for the corner Leave mark
 			} else {
 				$(".leaveslot, .leaveslot-label", slotElement).hide();
+				slotElement.removeClass("lb-slot--own");
 
 				slotElement.attr("data-playerid", "");
 				slotElement.removeClass("taken lb-slot--cpu");
@@ -5468,53 +5470,36 @@ window.gamedata = {
 		}
 	},
 
-	checkFleetCost: function checkFleetCost(listId) {
-		var pointsAvailable = 0;
-
-		const slot = playerManager.getSlotById(gamedata.selectedSlot);
-		const fleet = cachedFleets.find(f => f.id === listId);
-
-		if (slot) { //sometimes slot hasn't been selected yet.
-			//getMaxPoints, not slot.points: a Fleet Builder slot is always unlimited, and
-			//the typed cap is what the rest of the panel is already enforcing.
-			var slotPoints = gamedata.getMaxPoints();
-
-			if (slotPoints === -1) return true; // Unlimited points
-
-			pointsAvailable = slotPoints - gamedata.fleetCost();
-		}
-		if (!fleet) return false;
-		if (fleet.points > pointsAvailable) {
-			return false;
-		} else {
-			return true;
-		}
+	/* Can the selected slot take this saved fleet? `list.points` is the fleet at TODAY's prices - Manager::loadSavedFleet re-prices a
+	   saved fleet as it loads (ORDER_VALIDATION_PLAN.md Stage 8 follow-up, the user 2026-12-04) - never the figure stored when it was
+	   saved (what the dropdown shows), which Ready would not honour. Same cap and same fleet-cost sum as the buy panel (getMaxPoints:
+	   a Fleet Builder's typed cap too; fleetCost). Says why when it cannot. */
+	savedFleetFits: function savedFleetFits(list) {
+		var maxPoints = gamedata.getMaxPoints();
+		if (maxPoints === -1 || !list) return true; // Unlimited points
+		if (maxPoints - gamedata.fleetCost() >= list.points) return true;
+		confirm.fleetNotice("Not enough points available for this fleet (" + list.points + "pts needed).");
+		return false;
 	},
 
 
 	//`choices` (optional) = {includeDamage, includeCriticals} from the load confirm (D3).
 	loadSavedFleet: function loadSavedFleet(listId, choices) {
+		ajaxInterface.loadSavedFleet(listId, choices || {}, function (response) {
+			//console.log("AJAX response:", ships); // debug raw response
 
-		var canAfford = gamedata.checkFleetCost(listId);
+			//judged on the points the load returns (today's prices), not the dropdown's stored figure
+			if (!gamedata.savedFleetFits(response.list)) return;
 
-		if (canAfford) {
-
-			ajaxInterface.loadSavedFleet(listId, choices || {}, function (response) {
-				//console.log("AJAX response:", ships); // debug raw response
-
-				if (response.ships && Array.isArray(response.ships) && response.ships.length > 0) {
-					gamedata.doLoadFleet(response.ships, response.critDesc, response.critTransient, response.systemEnhancementNotice);
-					fleetDropdownButton.textContent = 'LOAD A FLEET';
-					//confirm.warning("Fleet loaded!");
-				} else {
-					console.error("Load failed:", response.ships);
-					confirm.fleetNotice("That fleet could not be loaded.");
-				}
-			});
-		} else {
-			confirm.fleetNotice("You cannot afford this fleet.");
-			return;
-		}
+			if (response.ships && Array.isArray(response.ships) && response.ships.length > 0) {
+				gamedata.doLoadFleet(response.ships, response.critDesc, response.critTransient, response.systemEnhancementNotice);
+				fleetDropdownButton.textContent = 'LOAD A FLEET';
+				//confirm.warning("Fleet loaded!");
+			} else {
+				console.error("Load failed:", response.ships);
+				confirm.fleetNotice("That fleet could not be loaded.");
+			}
+		});
 	},
 
 	loadSavedFleetById: function loadSavedFleetById(listId) {
@@ -5537,17 +5522,8 @@ window.gamedata = {
 				return;
 			}
 
-			//Need to add a check here of points here as it's not checked via Saved Fleet List, and return error if it's over what's allowed.
-			//Same cap and same fleet-cost sum as the buy panel (getMaxPoints/fleetCost), so
-			//a Fleet Builder limit applies to a fleet loaded by #ID too.
-			const maxPoints = gamedata.getMaxPoints();
-			const pointsAvailable = maxPoints - gamedata.fleetCost();
-			if (response.list && pointsAvailable < response.list.points) {
-				if (maxPoints !== -1) { // Unlimited points
-					confirm.fleetNotice("Not enough points available for this fleet (" + response.list.points + "pts needed).");
-					return;
-				}
-			}
+			//the same check as the dropdown's: today's points, the buy panel's cap (a Fleet Builder limit too)
+			if (!gamedata.savedFleetFits(response.list)) return;
 
 			if (response.ships && Array.isArray(response.ships) && response.ships.length > 0) {
 				gamedata.doLoadFleet(response.ships, response.critDesc, response.critTransient, response.systemEnhancementNotice);

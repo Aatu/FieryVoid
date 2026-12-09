@@ -5,7 +5,21 @@ class Firing
 {
     public $gamedata;
 
-    public static function validateFireOrders($fireOrders, $gamedata)
+    /* ORDER_VALIDATION_PLAN.md Stage 5 switch. true (the default, D4) = a player's illegal fire order is marked
+       ->rejected and detached, and the rest of the submission carries on (D2). false = LOG-ONLY. */
+    public static $enforceFireLegality = true;
+
+    /* ORDER_VALIDATION_PLAN.md Stage 6 switch (arc and range - fireArcRangeNotes). true (the default, D4) = an order at a
+       unit off the weapon's arc or past its raw range is rejected and detached like a Stage 5 failure (D2). false = LOG-ONLY. */
+    public static $enforceFireArcRange = true;
+
+    //The order type each phase DECLARES (weaponManager.targetShip): only those are judged - anything else in a POST is
+    //an earlier phase's order carried along (the page re-posts every order of the turn it holds).
+    const DECLARED_TYPE = array(1 => 'ballistic', 5 => 'prefiring', 3 => 'normal');
+
+    /* $playerOrders = false for orders the SERVER made (InitialOrdersGamePhase's mine attacks - judged for every mine
+       on the board, whoever owns it): Stage 5's fireProblems are a player's rules and are not asked of them. */
+    public static function validateFireOrders($fireOrders, $gamedata, $playerOrders = true)
     {
         //Submit-time corruption guard. A stale client blueprint (out-of-date
         //staticShips for a phpclass) posts fire orders whose weaponid belongs to
@@ -125,8 +139,11 @@ class Firing
                 continue;
             }
 
-            if ($weapon instanceof Weapon)
-                continue; //valid — leave it attached
+            if ($weapon instanceof Weapon) {
+                //a weapon the order really names - ORDER_VALIDATION_PLAN.md Stage 5 asks whether the page could have given it
+                if ($playerOrders) self::judgeFireLegality($gamedata, $fire, $shooter, $weapon, $fireOrders);
+                continue; //valid — leave it attached (unless judgeFireLegality rejected it)
+            }
 
             //Invalid: shooter gone, weaponid missing, or it resolved to a
             //non-weapon system. Mark the order rejected AND detach it from its
@@ -823,6 +840,200 @@ class Firing
         $sample = $shooter->getSampleFighter();
         if (!$sample) return false;
         return $sample->hasCritical("Uncontrolled", $gamedata->turn) > 0;
+    }
+
+    /* ORDER_VALIDATION_PLAN.md STAGE 5 - log every problem with a player's order; when enforcing, mark it rejected and
+       detach it (D2) - submitFireorders skips a rejected order, and the rest of the submission carries on. */
+    private static function judgeFireLegality($gamedata, $fire, $shooter, Weapon $weapon, $fireOrders)
+    {
+        $problems = self::fireProblems($gamedata, $fire, $shooter, $weapon, is_array($fireOrders) ? $fireOrders : array());
+        //STAGE 6 - arc and range (fireArcRangeNotes): enforced by default, like Stage 5 (D4); its own switch
+        if (empty($problems)) {
+            $notes = self::fireArcRangeNotes($gamedata, $fire, $shooter, $weapon);
+            foreach ($notes as $note) {
+                OrderGuard::log('firearc', self::$enforceFireArcRange, $gamedata, (int)$gamedata->forPlayer, $fire->shooterid, $note);
+            }
+            if (!empty($notes) && self::$enforceFireArcRange) {
+                $fire->rejected = true;
+                self::detachFireOrder($shooter, $fire);
+            }
+            return;
+        }
+        foreach ($problems as $problem) {
+            OrderGuard::log('fire', self::$enforceFireLegality, $gamedata, (int)$gamedata->forPlayer, $fire->shooterid, $problem);
+        }
+        if (!self::$enforceFireLegality) return;
+        $fire->rejected = true;
+        self::detachFireOrder($shooter, $fire);
+    }
+
+    /* ORDER_VALIDATION_PLAN.md STAGE 5 - FIRE LEGALITY: could the page have given this order? The server used to check
+       only that the weapon id names a Weapon; it then fired whatever came - an order on an unloaded, offline or destroyed
+       gun, in a mode the gun does not have, as many orders as the POST held, and (Weapon::fire loops ->shots times for any
+       but a Pulse weapon) as many shots as the order claimed.
+
+       Judged: only an order of the type THIS phase declares (DECLARED_TYPE), dated this turn - the page re-posts the
+       turn's earlier orders. Not judged here: manual intercepts (validateManualIntercept, at resolution), and everything
+       validateFireOrders settles before this point (meteor defence, jump engines, homing re-attacks, ...).
+         - the shooter is the submitting player's (the gate path never reaches here - a JumpEngine returns earlier);
+         - the weapon, and on a flight its craft, is not destroyed; it is not offline this turn, not stowed (unless it
+           has a stowed arc - weaponManager.selectWeapon);
+       NOT judged: autoFireOnly. The page orders several such weapons through their own activation buttons (Shade
+       Modulator, Psychic Field, Thought Wave, Second Sight, Captor Mine, Gravitic Augmenter, Flare Generator - live data).
+         - the order's firing mode exists, and in THAT mode the gun is loaded (weaponManager.isLoaded);
+         - a PLAIN order - the page's own loop in weaponManager.targetShip: not a splitting mode (the weapon's
+           doMultipleFireOrders writes those), not hex-targeted, not a ram, not a compound weapon, not the Hypergraviton
+           Blaster's special targeting - comes one per gun, each with the mode's defaultShots: at most `guns` orders,
+           and no order above defaultShots unless the weapon has the page's More-shots button (canChangeShots) or is a
+           Pulse weapon (the server fires it once whatever ->shots says). Neither cap on a weapon BOOSTED this turn.
+       $sameWeaponOrders: the list being validated; the count uses this order's place among the judged orders on the
+       same weapon. */
+    public static function fireProblems(TacGamedata $gd, $fire, BaseShip $shooter, Weapon $weapon, array $sameWeaponOrders): array
+    {
+        $turn = (int)$gd->turn;
+        $declared = self::DECLARED_TYPE[(int)$gd->phase] ?? null;
+        if ($declared === null || $fire->type !== $declared || (int)$fire->turn !== $turn) return array();
+
+        $label = preg_replace('/[^A-Za-z0-9 _-]/', '', substr((string)$weapon->displayName, 0, 40)) . ' (#' . (int)$weapon->id . ')';
+        if ((int)$shooter->userid !== (int)$gd->forPlayer) return array('fires a unit the submitting player does not own');
+
+        $problems = array();
+        //a destroyed system's menu is unreachable on the page (SystemIcon), and weaponManager.targetShip refuses one
+        if ($weapon->isDestroyed()) $problems[] = $label . ' is destroyed';
+        else if (($craft = self::craftOf($shooter, $weapon)) !== null && $craft->isDestroyed()) $problems[] = $label . ': its craft is destroyed';
+
+        $mode = (int)$fire->firingMode;
+        if (!isset($weapon->firingModes[$mode])) {
+            $problems[] = $label . ' has no firing mode ' . $mode;
+            return $problems;
+        }
+
+        //the weapon as the page saw it in the order's mode (changeFiringMode switches every per-mode figure), then back
+        $original = $weapon->firingMode;
+        if ($original != $mode) $weapon->changeFiringMode($mode);
+        try {
+            $activated = !empty($weapon->autoFireOnly);
+            $loaded = $weapon->loadingtime <= $weapon->turnsloaded || $weapon->loadingtime <= $weapon->overloadturns;
+            $loading = (int)$weapon->turnsloaded . '/' . (int)$weapon->loadingtime;
+            $guns = max(1, (int)$weapon->guns);
+            $shots = (int)$weapon->defaultShots;
+            $plain = !$weapon->canSplitShots && !$weapon->hextarget && !$weapon->isRammingAttack
+                && !($weapon instanceof DualWeapon) && !($weapon instanceof DuoWeapon) && !($weapon instanceof HypergravitonBlaster);
+            $shotsFree = !empty($weapon->canChangeShots) || $weapon->damageType === 'Pulse';
+        } finally {
+            if ($original != $mode) $weapon->changeFiringMode($original);
+        }
+
+        /* autoFireOnly in this mode: selectWeapon refuses it, so a player's order on one comes from its own ACTIVATION
+           button (SystemInfoButtons canActivate -> system.canActivate()), which asks only its own conditions - the Planet
+           Cracker Beam loads in 1000 turns and is never asked isLoaded, Second Sight never asks offline. Only the owner,
+           the mode and destroyed are this check's; the rest is the activation's. */
+        if ($activated) return $problems;
+
+        //weaponManager.selectWeapon / targetShip: offline, and stowed unless it has a stowed arc (a docked Kirishiac Heavy
+        //Orbital's weapon stays operational), are refused; isLoaded is asked again when the order is written, in its mode
+        if ($weapon->isOfflineOnTurn($turn)) $problems[] = $label . ' is offline';
+        if (!empty($weapon->stowed) && $weapon->stowedArcStart === null) $problems[] = $label . ' is stowed';
+        if (!$loaded) $problems[] = $label . ' is not loaded (' . $loading . ')';
+
+        //boosted this turn: boost-driven shots / guns are each class's own arithmetic on the page (the Particle Repeater's
+        //1 + boost shots, the EM Wave Disruptor's 2 + boost guns) - the caps below are not asked of it (Stage 4 bounds a boost)
+        $boosted = false;
+        foreach ($weapon->power as $row) {
+            if (is_object($row) && (int)$row->type === 2 && (int)$row->turn === $turn) { $boosted = true; break; }
+        }
+
+        if ($plain && !$boosted) {
+            if (!$shotsFree && (int)$fire->shots > $shots) $problems[] = $label . ' fires ' . (int)$fire->shots . ' shots, ' . $shots . ' at most';
+            $place = 0;
+            foreach ($sameWeaponOrders as $other) {
+                if ($other === $fire) break;
+                if ((int)$other->shooterid === (int)$fire->shooterid && (int)$other->weaponid === (int)$fire->weaponid
+                    && $other->type === $declared && (int)$other->turn === $turn) $place++;
+            }
+            if ($place >= $guns) $problems[] = $label . ' has a ' . ($place + 1) . 'th order, ' . $guns . ' gun' . ($guns > 1 ? 's' : '');
+        }
+
+        return $problems;
+    }
+
+    /* ORDER_VALIDATION_PLAN.md STAGE 6 - ARC AND RANGE. The server never asked whether a shot's target was on the
+       weapon's arc or within its range (the to-hit maths prices range, it does not refuse it). Each note is an order the
+       page would not have written - weaponManager.targetShip asks isOnWeaponArc and checkIsInRange first - and
+       judgeFireLegality rejects and detaches it while $enforceFireArcRange is on (the default, D4; false = LOG-ONLY).
+         - arc: AIView::bearsOn, the bot's port of isOnWeaponArc (compass heading turned by the facing, a roll's mirror,
+           every split arc) - proven against the real page by fireOracle.js; a ballistic launch at range 0 bears anywhere;
+         - range: the RAW range of the order's mode (0 = unlimited). The page DIVIDES it for a jammer or stealth, so a note
+           here is a shot the page refuses whatever the target's electronics.
+       Asked only of the orders Stage 5 judges (this phase's declared type, this turn), at a UNIT, and not of a hex-
+       targeted, splitting, activated (autoFireOnly) or specialArcs mode, a ram or a jump engine - their own flows aim
+       them. */
+    public static function fireArcRangeNotes(TacGamedata $gd, $fire, BaseShip $shooter, Weapon $weapon): array
+    {
+        $turn = (int)$gd->turn;
+        $declared = self::DECLARED_TYPE[(int)$gd->phase] ?? null;
+        if ($declared === null || $fire->type !== $declared || (int)$fire->turn !== $turn) return array();
+        if ($weapon->isRammingAttack || $weapon instanceof JumpEngine) return array();
+        $target = $gd->getShipById((int)$fire->targetid);
+        $mode = (int)$fire->firingMode;
+        if ($target === null || !isset($weapon->firingModes[$mode])) return array();
+        if (!empty($weapon->stripForJson()->specialArcs)) return array();
+
+        $original = $weapon->firingMode;
+        $loadedRange = (float)$weapon->range;
+        if ($original != $mode) $weapon->changeFiringMode($mode);
+        try {
+            if (!empty($weapon->autoFireOnly) || $weapon->hextarget || $weapon->canSplitShots) return array();
+            $distance = $shooter->getHexPos()->distanceTo($target->getHexPos());
+            $onArc = ($weapon->ballistic && $distance == 0) || AIView::bearsOn($shooter, $weapon, $target);
+            $range = self::pageRange($weapon, $mode, $original != $mode, $loadedRange, $shooter);
+        } catch (Throwable $e) {
+            return array(); //a unit with no position (not on the board): nothing to judge - allowed (legal play is never refused)
+        } finally {
+            if ($original != $mode) $weapon->changeFiringMode($original);
+        }
+
+        $label = preg_replace('/[^A-Za-z0-9 _-]/', '', substr((string)$weapon->displayName, 0, 40)) . ' (#' . (int)$weapon->id . ')';
+        $notes = array();
+        if (!$onArc) $notes[] = $label . ': target unit ' . (int)$target->id . ' is off its arc';
+        if ($range > 0 && $distance > $range) $notes[] = $label . ': target unit ' . (int)$target->id . ' at ' . round($distance, 2) . ' hexes, range ' . $range;
+        return $notes;
+    }
+
+    /* The LONGEST range the page can hold for $weapon in $mode (0 = unlimited) - never shorter than the page's, so a note
+       is a shot the page refuses. The server can hold less than the page (a live-export sweep, 2026-12-03):
+         - the range as loaded (the payload's), and rangeArray[mode] - what shipSystem.js changeFiringMode takes on a mode
+           switch - though the server holds a lower one (a crit-reduced range the array does not carry);
+         - a missileArray launcher: systems.js computes missileArray[mode].range + rangeMod (a base-mounted B-rack: the
+           server's tripled 60, the page's 20 + 50 = 70);
+         - a mine's weapons: the page ranges them by the mine controller (its rangeSetting ceiling, which the server clamps
+           per weapon for Flexible Targeting; a Proximity Mine's pre-fire potentialTargets, with no range test at all) -
+           not asked (0). */
+    private static function pageRange(Weapon $weapon, int $mode, bool $switched, float $loadedRange, BaseShip $shooter): float
+    {
+        if (!empty($shooter->mine)) return 0.0;
+        $candidates = array((float)$weapon->range); //the server's own, in the order's mode
+        if (!empty($weapon->rangeArray)) { //the page: rangeArray[mode] after a switch (away and back, too)
+            if (isset($weapon->rangeArray[$mode])) $candidates[] = (float)$weapon->rangeArray[$mode];
+            if (!$switched) $candidates[] = $loadedRange; //...or the payload's, never switched
+        } else {
+            $candidates[] = $loadedRange; //no array: a switch leaves the payload's range
+        }
+        if (!empty($weapon->missileArray) && is_array($weapon->missileArray) && isset($weapon->missileArray[$mode]) && is_object($weapon->missileArray[$mode])) {
+            $candidates[] = (float)$weapon->missileArray[$mode]->range + (float)($weapon->rangeMod ?? 0);
+        }
+        foreach ($candidates as $c) if ($c <= 0) return 0.0; //any unlimited reading: the page may hold it
+        return max($candidates);
+    }
+
+    //On a flight, the craft carrying $weapon (null on a ship)
+    private static function craftOf(BaseShip $shooter, $weapon)
+    {
+        if (!($shooter instanceof FighterFlight)) return null;
+        foreach ($shooter->systems as $craft) {
+            if (!empty($craft->systems) && is_array($craft->systems) && in_array($weapon, $craft->systems, true)) return $craft;
+        }
+        return null;
     }
 
     /* Remove a specific FireOrder object from any system (or fighter subsystem)

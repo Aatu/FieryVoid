@@ -1,0 +1,41 @@
+{
+  "test": "tests/client/classfiles.compare.test.ts",
+  "note": "Classes batch 10: baseSystems lines 1-3349 as ES classes (classify.py --from/--to). Aimed at a static data field, legacy key order, the hand-edited header (KirishiacOrbital) and method close (AdaptiveArmorController.canIncreaseAnything), and a subclass override.",
+  "mutations": [
+    {
+      "label": "ElintScanner.ELINT_EW_TYPES loses JAM",
+      "kind": "bug",
+      "file": "source/public/client-ts/model/system/baseSystems.ts",
+      "old": "\"DIST\", \"JAM\", \"Detect Stealth\"];",
+      "new": "\"DIST\", \"Detect Stealth\"];"
+    },
+    {
+      "label": "Hangar key order: draftStatePhases before draftStateKeys",
+      "kind": "bug",
+      "file": "source/public/client-ts/model/system/baseSystems.ts",
+      "old": "legacyPrototype(Hangar, ['constructor', 'doIndividualNotesTransfer', 'draftStateKeys', 'draftStatePhases'",
+      "new": "legacyPrototype(Hangar, ['constructor', 'doIndividualNotesTransfer', 'draftStatePhases', 'draftStateKeys'"
+    },
+    {
+      "label": "KirishiacOrbital.hasPendingDockingOrder !== -> ===",
+      "kind": "bug",
+      "file": "source/public/client-ts/model/system/baseSystems.ts",
+      "old": "return Boolean(this.active) !== Boolean(this.activeEffective);",
+      "new": "return Boolean(this.active) === Boolean(this.activeEffective);"
+    },
+    {
+      "label": "AdaptiveArmorController.canIncreaseAnything forgets the displayed class",
+      "kind": "bug",
+      "file": "source/public/client-ts/model/system/baseSystems.ts",
+      "old": "let savedCurrClass = this.currClass; //don't disturb",
+      "new": "let savedCurrClass = null; //don't disturb"
+    },
+    {
+      "label": "MagGravReactor.hasMaxBoost false",
+      "kind": "bug",
+      "file": "source/public/client-ts/model/system/baseSystems.ts",
+      "old": "    class MagGravReactor extends Reactor {\n        constructor(json: Any, ship: Ship) {\n            super(json, ship);\n        }\n\n        override hasMaxBoost() {\n        \treturn true;",
+      "new": "    class MagGravReactor extends Reactor {\n        constructor(json: Any, ship: Ship) {\n            super(json, ship);\n        }\n\n        override hasMaxBoost() {\n        \treturn false;"
+    }
+  ]
+}

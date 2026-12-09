@@ -736,10 +736,10 @@
         public function setSystemDataWindow($turn){
             parent::setSystemDataWindow($turn);
             $this->data["Special"] = "Standard power: 1 shot, intercept -5.";
-            $this->data["Special"] .= "<br>Each additional +1 Power adds -5 intercept or 1 shot in offensive mode providing you have a OEW lock.";
+            $this->data["Special"] .= "<br>Each extra +1 power: -5 more intercept, or 1 more offensive shot (needs an OEW lock).";
             $this->data["Special"] .= "<br>Each pair of shots above 2 forces a turn of cooldown (rounded up).";
-            $this->data["Special"] .= "<br>Shots can target different units with a cumulative to hit penalty. However, once a shot misses, all further ones miss automatically.";
-            $this->data["Special"] .= "<br>If equipped with gunsights, this weapon may split it's shots to different tagets in a 1 hex radius.";
+            $this->data["Special"] .= "<br>Shots may target different units, with a cumulative to-hit penalty; once one misses, the rest miss automatically.";
+            $this->data["Special"] .= "<br>With gunsights, shots may be split between targets within 1 hex of each other.";
             parent::setSystemDataWindow($turn);
         } 
                    
@@ -1639,11 +1639,9 @@
         
         public function setSystemDataWindow($turn){
             parent::setSystemDataWindow($turn);
-            $this->data["Special"] = "Can use 'Split' Firing Mode to target different enemy units."; 
-            $this->data["Special"] .= '<br>If three or four shots are fired, gains May Overheat critical(s) next turn.';    
-            $this->data["Special"] .= "<br>When weapon May Overheat, firing offensively causes a critical roll."; 
-            $this->data["Special"] .= "<br>This roll has +2 modifier for evey shot fired in current turn, and single -2 if only one 'May Overheat' critical effect.";  
-            $this->data["Special"] .= "<br>Dual or Single shots do not cause overheating the following turn, nor will defensive fire unless 'Split' firing mode was used.";
+            $this->data["Special"] = "'Split' firing mode can target different enemy units.";
+            $this->data["Special"] .= "<br>Overheating: firing 3 or 4 shots gives May Overheat critical(s) next turn. Dual or single shots do not, nor does defensive fire unless 'Split' mode was used.";
+            $this->data["Special"] .= "<br>While May Overheat, offensive fire forces a critical roll: +2 per shot fired this turn, and -2 if there is only one May Overheat critical.";
         }
 
         //Each GunLost critical destroys one of the four guns, capping how many shots ANY firing
@@ -2828,12 +2826,11 @@ class MinorThoughtPulsar extends LinkedWeapon{
         
     public function setSystemDataWindow($turn){
             parent::setSystemDataWindow($turn);
-			$this->data["Special"] = "Can be improved by spending remaining Thrust after Movement (3 Thrust per step).";
-			$this->data["Special"] .= "<br>Freely allocate spare Thrust in the firing menu:";
-			$this->data["Special"] .= "<br> - Hit Chance - +2 OB (~+10% to hit) per 3 Thrust.";            
-			$this->data["Special"] .= "<br> - Shots - +1 shot per 3 Thrust.";     
-			$this->data["Special"] .= "<br> - Damage - +5 damage to one shot for 3 Thrust (limited by shots fired).";                   
-			$this->data["Special"] .= "<br>Use 'Propagate to flight' to copy the allocation to every Minor Thought Pulsar in the flight.";
+			$this->data["Special"] = "Spend Thrust left after Movement to improve it, 3 Thrust per step - allocate freely in the firing menu:";
+			$this->data["Special"] .= "<br> - Hit Chance: +2 OB (~+10% to hit) per 3 Thrust.";
+			$this->data["Special"] .= "<br> - Shots: +1 shot per 3 Thrust.";
+			$this->data["Special"] .= "<br> - Damage: +5 per 3 Thrust, max one per shot fired.";
+			$this->data["Special"] .= "<br>Propagate to flight: copies the allocation to every Minor Thought Pulsar in the flight.";
     }
 
     public function getDamage($fireOrder){

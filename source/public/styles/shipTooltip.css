@@ -8,9 +8,9 @@
  * and the system card's three type sizes ONLY: 10 micro / 12 body / 13 name.
  *
  * ⚠️ NO ELEMENT OPACITY anywhere on this surface (alpha compounding, project_visual_unification):
- * a dim state is a dimmer COLOUR. The ONE exception is the whole card at 90% (user, 2026-11-16,
+ * a dim state is a dimmer COLOUR. The exceptions: the whole card at 90% (user, 2026-11-16,
  * `.fv-shipcard--translucent` below): opacity on the root composites the card as one layer, so
- * nothing inside it compounds. ⚠️ No Orbitron on game.php: caps + letter-spacing.
+ * nothing inside it compounds; and the --tt-chip-opacity knob on the chips (user, 2026-12-06). ⚠️ No Orbitron on game.php: caps + letter-spacing.
  * NO :root block - tokens.css is the only one; component values are scoped to .fv-shipcard.
  *
  * Every block after the head band carries a 1px rule on its TOP, so whichever blocks a card
@@ -56,6 +56,17 @@
        pair (bottom of this file). */
     --tt-chroma: 80%;
     --tt-grey: #8f969d;
+    /* THE OPACITY KNOBS (user, 2026-12-06), 0..1, 1 = solid. Separate from the whole-card
+       `.fv-shipcard--translucent` switch (bottom of this file), and they multiply with it.
+       --tt-bg-opacity: the black fill of the card box and the ORDERS panel ONLY - text, borders, the
+       head band and the footer wash stay solid, so the map shows through behind the text.
+       --tt-chip-opacity: each status chip (jinking, rolled, detected...) as a whole - text, outline
+       and its soft fill.
+       --tt-chip-fill: the strength of that fill, a mix of the chip's own colour (.fv-shipcard__chip). */
+    --tt-bg-opacity: 0.9;
+    --tt-chip-opacity: 0.95;
+    --tt-chip-fill: 18%;
+    --tt-bg: rgba(0, 0, 0, var(--tt-bg-opacity));
 
     /* Round 12 (user, 2026-11-16): the root is a bare flex ROW - the card box (.fv-shipcard__card,
        below: border, rail, scroll) and the ORDERS panel beside it (.fv-shipcard__side). Inside the
@@ -103,7 +114,7 @@
     overflow-x: hidden;
     overflow-y: auto;
     padding: 0;
-    background: var(--fv-overlay);
+    background: var(--tt-bg);
     border: 2px solid var(--tt-rail);
     border-left-width: 2px;
     border-radius: 6px;
@@ -123,7 +134,9 @@
 
 .shipNameContainer .fv-shipcard__card::-webkit-scrollbar-track,
 .shipNameContainer .fv-shipcard__side .buttons::-webkit-scrollbar-track {
-    background: var(--fv-overlay);
+    /* the box's own fill shows through (it was the same black, painted twice) - so the track follows
+       --tt-bg-opacity instead of staying a solid strip */
+    background: transparent;
 }
 
 .shipNameContainer .fv-shipcard__card::-webkit-scrollbar-thumb,
@@ -141,7 +154,7 @@
     .shipNameContainer .fv-shipcard__card,
     .shipNameContainer .fv-shipcard__side .buttons {
         scrollbar-width: thin;
-        scrollbar-color: var(--tt-rail) var(--fv-overlay);
+        scrollbar-color: var(--tt-rail) transparent;
     }
 }
 
@@ -287,7 +300,8 @@
     display: block;
     min-height: 0;
     padding: 6px;
-    background: var(--fv-overlay);
+    /* the card's own fill, not a second layer of black over it (--tt-bg-opacity) */
+    background: transparent;
     border-bottom: 0;
     cursor: default;
 }
@@ -316,6 +330,18 @@
     text-overflow: ellipsis;
     color: var(--tt-dim);
     border-radius: 2px;
+    opacity: var(--tt-chip-opacity);    /* the knob at the top of this file */
+}
+
+/* A soft fill in the chip's own colour (user, 2026-12-06), so each chip reads as a tag rather than an
+   outline on black. currentColor is the family colour below, so one rule serves every family, the
+   inline --mission colour too. Mixed toward TRANSPARENT, not black: the card's fill (and
+   --tt-bg-opacity) still shows underneath. --tt-chip-fill is the strength - keep it low (~10-22%) or
+   the coloured text stops standing out. No color-mix(): no fill, the old look. */
+@supports (color: color-mix(in srgb, currentColor 50%, transparent)) {
+    .fv-shipcard .fv-shipcard__chip {
+        background: color-mix(in srgb, currentColor var(--tt-chip-fill), transparent);
+    }
 }
 
 .fv-shipcard .fv-shipcard__chip--caution { color: #f39c3d; }      /* was orange: rolled, pivoting, firing modifier */
@@ -502,7 +528,8 @@
     transform: translateY(-1px) rotate(45deg);
 }
 
-.fv-shipcard .fv-shipcard__sec--folded .fv-shipcard__fold .fv-shipcard__chev {
+.fv-shipcard .fv-shipcard__sec--folded .fv-shipcard__fold .fv-shipcard__chev,
+.fv-shipcard .tt-head--folded .fv-shipcard__fold .fv-shipcard__chev {
     transform: rotate(-45deg);
 }
 
@@ -815,6 +842,17 @@
     padding: 2px 9px 6px;
 }
 
+/* The INCOMING heading folds its list away (user 2026-12-08, ShipTooltip.js folds().incoming).
+   !important because ShipTooltipBallisticsMenu shows the pair with jQuery .show(), which writes an
+   inline display. The folded heading keeps a little padding below so it does not touch the rule. */
+.fv-shipcard .ballistics.tt-head.tt-head--folded {
+    padding-bottom: 5px;
+}
+
+.fv-shipcard .ballistics.tt-head.tt-head--folded + .ballistics.incoming {
+    display: none !important;
+}
+
 /* Targeting rows (Stage 4): weapon | mode | hit chance, in a column the eye can run down.
    A status word (Not in arc, Line of sight blocked, …) takes the last two columns. */
 .fv-shipcard .targeting .tt-row {
@@ -1012,9 +1050,9 @@
 /* ── The ORDERS panel (round 12, user 2026-11-16) ─────────────────────────────
    The pinned card's tiles, moved out of the card into a column beside it so a long card does not
    grow longer: an extension of the card on its right, with a head band of its own (the card's wash,
-   32px, a rail rule under it). Its own full border, laid OVER the card's right border by a 2px
-   negative margin - where the panel is shorter the join is one line, where it is longer its left
-   edge still has a border. Round 13 (user, 2026-11-16): it hangs from the rule under the card's head
+   32px, a rail rule under it). A border on its three outer sides only (user 2026-12-07; it was a
+   full border laid over the card's right border by a 2px negative margin): it sits flush against
+   the card, and the card's right border is the line between them. Round 13 (user, 2026-11-16): it hangs from the rule under the card's head
    band - its top border starts on that rule's row (the card's 2px border + the head's 32px less its
    1px rule = 33px down) - so the card's head band, ✕ and corners stand clear of it. The toggle in
    its head band folds the column away to a tab of that band alone. Drawn only while the menu offers
@@ -1027,13 +1065,17 @@
     flex-direction: column;
     width: 78px;
     /* the card's 65vh less the drop, so the row is never taller than the card can be. Zoomed with
-       the card (same --tt-zoom), so the 33px drop still meets the card's head rule. */
-    max-height: calc(65vh / var(--tt-zoom) - 33px);
+       the card (same --tt-zoom). The drop is MEASURED (ShipTooltip.js alignSide, user 2026-12-07):
+       33px x the zoom missed the head rule by a pixel once the browser snapped the card's zoomed
+       borders to whole pixels. 33px is the full-size value, until the measurement lands. */
+    max-height: calc(65vh / var(--tt-zoom) - var(--tt-side-drop, 33px));
     zoom: var(--tt-zoom);
-    margin-top: 33px;
-    margin-left: -2px;
-    background: var(--fv-overlay);
+    margin-top: var(--tt-side-drop, 33px);
+    background: var(--tt-bg);
+    /* No border on the card's side (user 2026-12-07): the panel sits flush against the card, whose
+       own right border is its edge - it used to draw its own, laid over the card's by a -2px margin. */
     border: 2px solid var(--tt-rail);
+    border-left: 0;
     border-radius: 0 6px 6px 0;
     box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
     overflow: hidden;
@@ -1170,8 +1212,8 @@
 }
 
 .shipNameContainer.fv-shipcard--side-left .fv-shipcard__side {
-    margin-left: 0;
-    margin-right: -2px;
+    border-left: 2px solid var(--tt-rail);
+    border-right: 0;
     border-radius: 6px 0 0 6px;
 }
 
@@ -1352,7 +1394,7 @@
     }
 
     .shipNameContainer .fv-shipcard__side {
-        max-height: calc(50vh / var(--tt-zoom) - 33px);
+        max-height: calc(50vh / var(--tt-zoom) - var(--tt-side-drop, 33px));
     }
 }
 
@@ -2179,7 +2221,7 @@
    puts the class on). Not the card inside the picker's sheet: there is no map under it. */
 .shipNameContainer.fv-shipcard.fv-shipcard--translucent:not(.fv-shipcard--insheet),
 .fv-shipcard-caret.fv-shipcard--translucent {
-    opacity: 0.85;
+    opacity: 0.9;
 }
 
 .fv-shipcard--insheet .tt-close {

@@ -1,0 +1,10 @@
+{
+    // Type checking for the client tests. Same rules as the client code, plus Node's types for
+    // the test helpers (fs, vm...). Kept separate so client-ts code can't use Node APIs by accident.
+    "extends": "../../tsconfig.json",
+    "compilerOptions": {
+        "types": ["node"]
+    },
+    "include": ["./**/*.ts", "./**/*.tsx", "../../source/public/client-ts/**/*.ts", "../../source/public/client-ts/**/*.tsx"],
+    "exclude": ["../../source/public/client-ts/dist"]
+}

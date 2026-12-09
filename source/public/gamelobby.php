@@ -8,6 +8,10 @@ if (!isset($_SESSION["user"]) || $_SESSION["user"] == false){
     exit;
 }
 
+// Legacy or TypeScript client (.claude/skills/ts-port/SKILL.md). Decided before any output: it may set a cookie.
+require_once dirname(__DIR__) . '/server/lib/ClientSelector.php';
+$useTsClient = ClientSelector::useTsClient($_SESSION["user"]);
+
 // A private game's password, posted by the form this page shows in place of the lobby (below).
 // Handled while the session is still open: a right one unlocks the game for the rest of the
 // session (Manager::markGameUnlocked), then the lobby loads by GET, so a reload never re-posts.
@@ -186,9 +190,11 @@ if (isset($_GET["leave"]) && isset($_GET["gameid"])){
 		<!-- Preload critical bundle to parallelize download with large inline JSON payloads below -->
 		<?php $debug = (isset($_GET['debug']) || isset($_GET['DEBUG'])); ?>
 		<?php if (!$debug): ?>
-		<link rel="preload" href="<?php echo AssetLoader::getAssetUrl('client/gamelobby.legacy.bundle.js'); ?>" as="script">
+		<link rel="preload" href="<?php echo AssetLoader::getAssetUrl(ClientSelector::legacyBundle('lobby', $useTsClient)); ?>" as="script">
 		<?php endif; ?>
+		<?php if (!$useTsClient): // the TS client builds the React UI into its own entry (.claude/skills/ts-port/SKILL.md, Phase 4) ?>
 		<link rel="preload" href="<?php echo AssetLoader::getAssetUrl('client/UI/reactJs/UI.bundle.js'); ?>" as="script">
+		<?php endif; ?>
 
 		<!-- Shared fv design tokens (roadmap item 6): MUST load before every other stylesheet. -->
 		<link href="<?php echo AssetLoader::getAssetUrl('styles/tokens.css'); ?>" rel="stylesheet" type="text/css">
@@ -215,7 +221,9 @@ if (isset($_GET["leave"]) && isset($_GET["gameid"])){
         <script src="<?php echo AssetLoader::getAssetUrl('client/lib/jquery-ui-1.14.2.min.js'); ?>"></script>
         <!-- React UI bundle (ship window + system info) — ship-window redesign Stage 3.
              AssetLoader tag, so bundle-legacy.js skips it (same as game.php). -->
+        <?php if (!$useTsClient): // the TS client builds the React UI into its own entry (.claude/skills/ts-port/SKILL.md, Phase 4) ?>
         <script defer src="<?php echo AssetLoader::getAssetUrl('client/UI/reactJs/UI.bundle.js'); ?>"></script>
+        <?php endif; ?>
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 		
 		<!-- replaced by php include below
@@ -228,7 +236,14 @@ if (isset($_GET["leave"]) && isset($_GET["gameid"])){
 		
 <!--		<script src="client/helper.js"></script>-->
     <!--		<script src="client/helper.js"></script>-->
+    <?php if ($useTsClient): ?>
+    <!-- TypeScript client (.claude/skills/ts-port/SKILL.md). A module script runs in document order with
+         the deferred legacy bundle, so it runs first. In ?debug mode the lobby's legacy scripts are
+         plain synchronous scripts, which run before any module script. -->
+    <script type="module" src="<?php echo AssetLoader::getAssetUrl('client-ts/dist/lobby.js'); ?>"></script>
+    <?php endif; ?>
     <?php if ($debug): ?>
+    <?php if ($useTsClient) ob_start(); // ported files are dropped from this list below (ClientSelector::filterDebugScripts) ?>
     <script src="client/gamelobby.js"></script>
 		<script src="client/ajaxInterface.js"></script>
 		<script src="client/lobbyEnhancements.js"></script>
@@ -284,8 +299,10 @@ if (isset($_GET["leave"]) && isset($_GET["gameid"])){
         <script src="client/model/weapon/customBSG.js"></script>		
         <script src="client/model/weapon/customTrek.js"></script>		
         <script src="client/model/weapon/customCW.js"></script>
+    <?php if ($useTsClient) echo ClientSelector::filterDebugScripts(ob_get_clean(), 'lobby'); ?>
     <?php else: ?>
-    <script defer src="<?php echo AssetLoader::getAssetUrl('client/gamelobby.legacy.bundle.js'); ?>"></script>
+    <!-- With the TS client on: the ts-mode bundle, which leaves out the files client-ts/ported.json lists. -->
+    <script defer src="<?php echo AssetLoader::getAssetUrl(ClientSelector::legacyBundle('lobby', $useTsClient)); ?>"></script>
     <?php endif; ?>		
 		<script>
 			
@@ -1079,8 +1096,10 @@ if (isset($_GET["leave"]) && isset($_GET["gameid"])){
             <div class="lb-slot-actions">
                 <button type="button" class="takeslot lb-pill lb-pill--take">Take Slot</button>
                 <button type="button" class="selectslot lb-pill">Select</button>
-                <button type="button" class="leaveslot lb-pill lb-pill--leave">Leave Slot</button>
             </div>
+            <!-- Leave Slot: a small close mark in the card's top-right corner, away from Select, so it is
+                 not hit by accident (user, 2026-12-07). Shown on the viewer's own slots only. -->
+            <button type="button" class="leaveslot lb-slot-leave" title="Leave slot" aria-label="Leave slot">&times;</button>
         </div>
     </div>
 

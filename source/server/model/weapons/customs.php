@@ -2195,12 +2195,12 @@ class GromeMedRailgun extends Weapon{
 	
         public function setSystemDataWindow($turn){
 			parent::setSystemDataWindow($turn);
-			$this->data["Special"] = 'The Medium Railgun has five different shell options.';
-			$this->data["Special"] .= '<br>Standard (S): 3d10+3 dmg, -1/2 hexes, -15/+10/+10, 1 per 3 turns.';
-			$this->data["Special"] .= '<br>Flash (F): 3d10+3 dmg, Plasma (Flash) - ignores half armor, -1/2 hexes, -15/+10/+10, 1 per 3 turns. ';
-			$this->data["Special"] .= '<br>Heavy (H): 3d10+13 dmg, -1/2 hexes, -15/+10/+10, 1 per 3 turns.';
-			$this->data["Special"] .= '<br>Pulse (P): 1d10+3 dmg, +1/5, max 4 shots, -1/2 hexes, -25/+0/+0, 1 per 3 turns.';
-			$this->data["Special"] .= '<br>Long-range (L): 1d10+5 dmg, -1/3 hexes, -15/+10/+10, 1 per 3 turns.';
+			$this->data["Special"] = 'Five shell types, each firing once per 3 turns (damage, range penalty, fire control):';
+			$this->data["Special"] .= '<br> - Standard (S): 3d10+3, -1/2 hexes, -15/+10/+10.';
+			$this->data["Special"] .= '<br> - Flash (F): 3d10+3 Plasma (Flash, ignores half armor), -1/2 hexes, -15/+10/+10.';
+			$this->data["Special"] .= '<br> - Heavy (H): 3d10+13, -1/2 hexes, -15/+10/+10.';
+			$this->data["Special"] .= '<br> - Pulse (P): 1d10+3, +1/5, max 4 shots, -1/2 hexes, -25/+0/+0.';
+			$this->data["Special"] .= '<br> - Long-range (L): 1d10+5, -1/3 hexes, -15/+10/+10.';
         } 
 	
         public function getDamage($fireOrder){ 
@@ -2339,13 +2339,13 @@ class GromeHvyRailgun extends Weapon{
 	
         public function setSystemDataWindow($turn){
 			parent::setSystemDataWindow($turn);
-			$this->data["Special"] = 'The Heavy Railgun has six different shell options.';
-			$this->data["Special"] .= '<br>Standard (S): 5d10+7 dmg, -1/3 hexes, -15/+10/+10, 1 per 4 turns.';
-			$this->data["Special"] .= '<br>Flash (F): 5d10+7 dmg, Plasma (Flash) - ignores half armor, -1/3 hexes, -15/+10/+10, 1 per 4 turns. ';
-			$this->data["Special"] .= '<br>Heavy (H): 5d10+22 dmg, -1/3 hexes, -15/+10/+10, 1 per 4 turns.';
-			$this->data["Special"] .= '<br>Pulse (P): 1d10+4 dmg, +1/5, max 6 shots, -1/3 hexes, -25/+0/+0, 1 per 4 turns.';
-			$this->data["Special"] .= '<br>Long-range (L): 3d10+3 dmg, -1/4 hexes, -15/+10/+10, 1 per 4 turns.';
-			$this->data["Special"] .= '<br>Ultra long-range (U): 1d10+5 dmg, -1/5 hexes, -15/+10/+10, 1 per 4 turns.';
+			$this->data["Special"] = 'Six shell types, each firing once per 4 turns (damage, range penalty, fire control):';
+			$this->data["Special"] .= '<br> - Standard (S): 5d10+7, -1/3 hexes, -15/+10/+10.';
+			$this->data["Special"] .= '<br> - Flash (F): 5d10+7 Plasma (Flash, ignores half armor), -1/3 hexes, -15/+10/+10.';
+			$this->data["Special"] .= '<br> - Heavy (H): 5d10+22, -1/3 hexes, -15/+10/+10.';
+			$this->data["Special"] .= '<br> - Pulse (P): 1d10+4, +1/5, max 6 shots, -1/3 hexes, -25/+0/+0.';
+			$this->data["Special"] .= '<br> - Long-range (L): 3d10+3, -1/4 hexes, -15/+10/+10.';
+			$this->data["Special"] .= '<br> - Ultra long-range (U): 1d10+5, -1/5 hexes, -15/+10/+10.';
         } 
 	
         public function getDamage($fireOrder){ 
@@ -3812,16 +3812,13 @@ class HvyGraviticBolt extends Gravitic
 	    
 		public function setSystemDataWindow($turn){			
 			parent::setSystemDataWindow($turn);                 
-			$this->data["Special"] = "Uninterceptable. Ignores armor.";
-			$this->data["Special"] .= "<br>Always fired in Piercing (standard) mode, with ability to overkill.";           
-			$this->data["Special"] .= "<br>May choose to split shots between multiple targets, allocating both d10 damage dice and set damage freely to each one.";
-			$this->data["Special"] .= "<br>Each shot after the first attracts a cumulative -5% to hit modifier.";
+			$this->data["Special"] = "Uninterceptable. Ignores armor. Always fires in Piercing (standard) mode, with overkill.";
+			$this->data["Special"] .= "<br>Split fire: may divide d10 dice and set damage freely between several targets; each shot after the first is -5% to hit, cumulative.";
 			$this->data["Special"] .= "<br>Can fire accelerated for less damage:";
 			$this->data["Special"] .= "<br> - 1 turn: 8d10+12";
 			$this->data["Special"] .= "<br> - 2 turns: 12d10+24";
 			$this->data["Special"] .= "<br> - 3 turns: 16d10+36";
-			$this->data["Special"] .= "<br>May spend 1d10 dice, or " . $this->setDamageBlock . " set damage, to gain -10 intercept; this is cumulative and suffers no degradation.";
-			$this->data["Special"] .= "<br>Each self-intercept committed increases the number of shots Slicer may intercept, as well as the total interception amount.";
+			$this->data["Special"] .= "<br>Self-intercept: spend 1d10 dice, or " . $this->setDamageBlock . " set damage, for -10 intercept (cumulative, no degradation). Each one also adds a shot the Slicer may intercept and raises the total intercepted.";
         }
 
         /* Mode 2 is capped at two turns' output (as on the Heavy Slicer this was derived

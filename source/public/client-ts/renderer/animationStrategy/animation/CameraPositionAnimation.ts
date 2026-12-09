@@ -1,0 +1,85 @@
+// Port of client/renderer/animationStrategy/animation/CameraPositionAnimation.js (published as
+// window.CameraPositionAnimation). Eases the camera to a position during a replay.
+//
+// Faithful oddities (see TYPESCRIPT_CLIENT_REFACTOR.md): a passed `endTime` is never stored (only
+// "not passed" sets 300), and render() never hands `paused` on, so the paused check is always
+// false. The legacy file's unused `instantMove` helper is not ported.
+import { inheritLegacyConstructor, legacyPrototype } from '../../../legacyCompat';
+import { mathlib } from '../../../mathlib';
+import type { Point } from '../../../types/geometry';
+import type { ThreeObject } from '../../../types/three';
+import type { AnimationConstructor } from './Animation';
+
+export function createCameraPositionAnimation(Animation: AnimationConstructor) {
+
+    class CameraPositionAnimation extends Animation {
+        declare time: number;
+        declare position: Point;
+        declare lastTime: number | null;
+        declare endTime: number;
+        declare duration: number;
+        declare startPosition: Point | null;
+        declare curve: ThreeObject;
+
+        constructor(position: Point, time: number, endTime?: number) {
+            super();
+            const THREE = window.THREE;
+            this.time = time;
+            this.position = position;
+            this.lastTime = null;
+            this.endTime = 0;
+
+            this.duration = 1000;
+
+            if (endTime === undefined) {
+                this.endTime = 300;
+            }
+
+            this.startPosition = null;
+
+            this.curve = new THREE.CubicBezierCurve(new THREE.Vector2(0, 0), new THREE.Vector2(0.5, 0.0), new THREE.Vector2(0.5, 1), new THREE.Vector2(1, 1));
+        }
+
+        override render(now: number, total: number, last: number, delta: number, zoom: unknown, back: unknown): void {
+            // `paused` is deliberately NOT passed on, exactly as in the legacy code.
+            smoothMove.call(this, now, total, last, delta, zoom, back);
+        }
+
+        getDuration(): number {
+            return this.duration + this.endTime;
+        }
+    }
+
+    inheritLegacyConstructor(CameraPositionAnimation);
+    legacyPrototype(CameraPositionAnimation, ['render', 'getDuration']);
+
+    function smoothMove(this: CameraPositionAnimation, now: number, total: number, last: number, delta: number, zoom: unknown, back?: unknown, paused?: unknown): void {
+        if (back) {
+            return;
+        }
+
+        const t = total as number;
+        if (t > this.time && t < this.time + this.duration && !paused) {
+            if (this.startPosition === null) {
+                this.startPosition = {
+                    x: window.webglScene.camera.position.x,
+                    y: window.webglScene.camera.position.y
+                };
+            }
+            const done = 1 - (this.time + this.duration - t) / this.duration;
+            const point = this.curve.getPoint(done).y;
+
+            const position = mathlib.getPointBetween(this.startPosition, this.position, point, true);
+
+            doMove(position);
+        } else {
+            this.startPosition = null;
+        }
+    }
+
+    function doMove(position: Point): void {
+        window.webglScene.moveCameraTo(position);
+    }
+
+    return CameraPositionAnimation;
+}

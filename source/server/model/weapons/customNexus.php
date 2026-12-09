@@ -888,7 +888,7 @@ class NexusDartInterceptor extends Weapon{
         public $ballistic = true; //missile
         public $range = 8;
         public $distanceRange = 24;
-        public $ammunition = 40; //limited number of shots
+        public $ammunition = 20; //limited number of shots
         
         public $loadingtime = 1; // 1 turn
         public $rangePenalty = 0;
@@ -939,6 +939,73 @@ class NexusDartInterceptor extends Weapon{
 }//endof NexusDartInterceptor
 
 
+class NexusStableDart extends Weapon{
+        public $name = "NexusStableDart";
+        public $displayName = "Dart Interceptor";
+		    public $iconPath = "NexusDartInterceptor.png";
+        public $animation = "trail";
+        public $trailColor = array(11, 224, 255);
+        public $animationColor = array(50, 50, 50);
+        public $animationExplosionScale = 0.2;
+        public $projectilespeed = 12;
+        public $animationWidth = 4;
+        public $trailLength = 100;    
+//		public $guns = 2;
+
+        public $useOEW = true; //torpedo
+        public $ballistic = true; //missile
+        public $range = 24;
+        public $distanceRange = 24;
+        public $ammunition = 20; //limited number of shots
+        
+        public $loadingtime = 1; // 1 turn
+        public $rangePenalty = 0;
+        public $fireControl = array(3, null, null); // fighters, <mediums, <capitals; INCLUDES BOTH LAUNCHER AND MISSILE DATA!
+	    
+	public $priority = 4; //Standard weapon
+	    
+	public $firingMode = 'Ballistic'; //firing mode - just a name essentially
+	public $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
+    	public $weaponClass = "Ballistic"; //should be Ballistic and Matter, but FV does not allow that. Instead decrease advanced armor encountered by 2 points (if any) (usually system does that, but it will account for Ballistic and not Matter)
+	 
+
+        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+		        //maxhealth and power reqirement are fixed; left option to override with hand-written values
+            if ( $maxhealth == 0 ) $maxhealth = 4;
+            if ( $powerReq == 0 ) $powerReq = 1;
+            parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
+        }
+        
+        public function stripForJson() {
+            $strippedSystem = parent::stripForJson();    
+            $strippedSystem->ammunition = $this->ammunition;           
+            return $strippedSystem;
+        }
+	    
+        public function setSystemDataWindow($turn){
+            parent::setSystemDataWindow($turn);
+            $this->data["Ammunition"] = $this->ammunition;
+			$this->data["Special"] = '<br>Benefits from offensive EW.';			
+        }
+
+        public function getDamage($fireOrder){ 
+			return 8;   
+		}
+
+        public function setAmmo($firingMode, $amount){
+            $this->ammunition = $amount;
+        }
+       public function fire($gamedata, $fireOrder){ //note ammo usage
+            parent::fire($gamedata, $fireOrder);
+            $this->ammunition--;
+            Manager::updateAmmoInfo($fireOrder->shooterid, $this->id, $gamedata->id, $this->firingMode, $this->ammunition, $gamedata->turn);
+        }
+    
+        public function setMinDamage(){     $this->minDamage = 8;      }
+        public function setMaxDamage(){     $this->maxDamage = 8;      }
+		
+}//endof NexusDartInterceptor
+
 class NexusStreakInterceptor extends Weapon{
         public $name = "NexusStreakInterceptor";
         public $displayName = "Streak Interceptor";
@@ -956,7 +1023,75 @@ class NexusStreakInterceptor extends Weapon{
         public $ballistic = true; //missile
         public $range = 10;
         public $distanceRange = 30;
-        public $ammunition = 40; //limited number of shots
+        public $ammunition = 20; //limited number of shots
+        
+        public $loadingtime = 1; // 1 turn
+        public $rangePenalty = 0;
+        public $fireControl = array(4, null, null); // fighters, <mediums, <capitals; INCLUDES BOTH LAUNCHER AND MISSILE DATA!
+	    
+	public $priority = 4; //Standard weapon
+	    
+	public $firingMode = 'Ballistic'; //firing mode - just a name essentially
+	public $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
+    	public $weaponClass = "Ballistic"; //should be Ballistic and Matter, but FV does not allow that. Instead decrease advanced armor encountered by 2 points (if any) (usually system does that, but it will account for Ballistic and not Matter)
+	 
+
+        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+		        //maxhealth and power reqirement are fixed; left option to override with hand-written values
+            if ( $maxhealth == 0 ) $maxhealth = 4;
+            if ( $powerReq == 0 ) $powerReq = 1;
+            parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
+        }
+        
+        public function stripForJson() {
+            $strippedSystem = parent::stripForJson();    
+            $strippedSystem->ammunition = $this->ammunition;           
+            return $strippedSystem;
+        }
+	    
+        public function setSystemDataWindow($turn){
+            parent::setSystemDataWindow($turn);
+            $this->data["Ammunition"] = $this->ammunition;
+			$this->data["Special"] = '<br>Benefits from offensive EW.';			
+        }
+
+        public function getDamage($fireOrder){ 
+			return 10;   
+		}
+
+        public function setAmmo($firingMode, $amount){
+            $this->ammunition = $amount;
+        }
+        public function fire($gamedata, $fireOrder){ //note ammo usage
+            parent::fire($gamedata, $fireOrder);
+            $this->ammunition--;
+            Manager::updateAmmoInfo($fireOrder->shooterid, $this->id, $gamedata->id, $this->firingMode, $this->ammunition, $gamedata->turn);
+        }
+    
+        public function setMinDamage(){     $this->minDamage = 10;      }
+        public function setMaxDamage(){     $this->maxDamage = 10;      }
+		
+}//endof NexusStreakInterceptor
+
+
+class NexusStableStreak extends Weapon{
+        public $name = "NexusStableStreak";
+        public $displayName = "Streak Interceptor";
+		    public $iconPath = "NexusStreakInterceptor.png";
+        public $animation = "trail";
+        public $trailColor = array(11, 224, 255);
+        public $animationColor = array(50, 50, 50);
+        public $animationExplosionScale = 0.2;
+        public $projectilespeed = 12;
+        public $animationWidth = 4;
+        public $trailLength = 100;    
+//		public $guns = 2;
+
+        public $useOEW = true; //torpedo
+        public $ballistic = true; //missile
+        public $range = 30;
+        public $distanceRange = 30;
+        public $ammunition = 20; //limited number of shots
         
         public $loadingtime = 1; // 1 turn
         public $rangePenalty = 0;
@@ -8155,11 +8290,11 @@ public function getDefensiveDamageMod($target, $shooter, $pos, $turn, $weapon){
 			}else{
 				$this->data["Special"] .= '<br>';
 			}
-			$this->data["Special"] .= 'Defensive mode automatically hits target hex and applies -10 intercept rating against all incoming enemy fire, and 2 damage reduction against Antimatter, Laser, Particle, Plasma, Matter, Electromagnetic, and Projectile weapons attacks from that hex.';
-			$this->data["Special"] .= '<br>To reduce the hit chance of ballistic weapons with Defensive Mode, target the hex from where the shot was launched.';			
+			$this->data["Special"] .= 'Defensive mode: automatically hits the target hex. Enemy fire from that hex suffers -10 intercept rating, and its Antimatter, Laser, Particle, Plasma, Matter, Electromagnetic and Projectile attacks lose 2 damage.';
+			$this->data["Special"] .= '<br>Against ballistics, target the hex they were launched from.';
 ///			$this->data["Special"] .= '<br>Offensive Mode targets a hex within 3 hexes of firing unit and deals D6+2 damage to all fighters in that hex.';
 ///			$this->data["Special"] .= '<br>Offensive Mode requires 1 additional power either from boosting in Initial Orders phase or from power currently stored in plasma batteries during Firing Phase.';
-			$this->data["Special"] .= '<br>Water Casters are not cumulative. If several are targeted at the same hex, only one will apply its effects'; 
+			$this->data["Special"] .= '<br>Not cumulative: several Water Casters on one hex apply only once.';
 	 }
                
 		public function getDamage($fireOrder){
@@ -8239,18 +8374,17 @@ class NexusLightRadCannon extends Weapon{
 	
 	public function setSystemDataWindow($turn){
 		parent::setSystemDataWindow($turn);  
-		$this->data["Special"] = "Doesn't actually deal damage except as noted below. Automatically hits shields if interposed.";      
-		$this->data["Special"] .= "<br>Effect depends on system hit:";    
-		$this->data["Special"] .= "<br> - Structure: 6 boxes marked destroyed (regardless of armor)."; 
-		$this->data["Special"] .= "<br> - Shield: system destroyed."; 
-		$this->data["Special"] .= "<br> - Gravitic Shield reduces generator output by 1, too."; 
-		$this->data["Special"] .= "<br> - Weapon, Thruster or Jump Engine: system destroyed."; 
-		$this->data["Special"] .= "<br> - C&C: critical roll forced (at +1)."; 
-		$this->data["Special"] .= "<br> - Scanner: output reduced by 1."; 
-		$this->data["Special"] .= "<br> - Engine: output reduced by 1."; 
+		$this->data["Special"] = "Deals no damage except as below. Automatically hits shields if interposed.";
+		$this->data["Special"] .= "<br>Effect depends on system hit:";
+		$this->data["Special"] .= "<br> - Structure: 6 boxes marked destroyed (regardless of armor).";
+		$this->data["Special"] .= "<br> - Shield: system destroyed (a Gravitic Shield also reduces generator output by 1).";
+		$this->data["Special"] .= "<br> - Weapon, Thruster or Jump Engine: system destroyed.";
+		$this->data["Special"] .= "<br> - C&C: critical roll forced (at +1).";
+		$this->data["Special"] .= "<br> - Scanner: output reduced by 1.";
+		$this->data["Special"] .= "<br> - Engine: output reduced by 1.";
 		//and disable a tendril on diffuser, but there's no diffuser in game to disable at the moment
-		$this->data["Special"] .= "<br>No effect on any other system. Note that armor and shields do not affect above effects.";
-		$this->data["Special"] .= "<br>Does not affect ships of advanced species (eg. Ancient-born or older).";  		    
+		$this->data["Special"] .= "<br>No effect on other systems. Armor and shields do not reduce these effects.";
+		$this->data["Special"] .= "<br>Does not affect ships of advanced species (Ancient-born or older).";
 	}	
 	
 	//don't care about armor whatsover - due to "marking damage boxes destroyed" rather than dealing true damage

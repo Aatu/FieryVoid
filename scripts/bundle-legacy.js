@@ -73,6 +73,22 @@ const bundles = [
     }
 ];
 
+// TypeScript client, incremental swapping (.claude/skills/ts-port/SKILL.md). For each page, also build
+// a "ts-mode" bundle that leaves out the legacy files listed in client-ts/ported.json, because the
+// TS entry provides those globals instead. Pages load it only when the tsClient switch is on
+// (ClientSelector.php). The normal bundles above are built exactly as before.
+const ported = JSON.parse(fs.readFileSync(path.join(rootDir, 'source/public/client-ts/ported.json'), 'utf8'));
+const tsModePage = { 'game.php': 'game', 'gamelobby.php': 'lobby' };
+bundles.slice().forEach(config => {
+    const page = tsModePage[config.name];
+    bundles.push({
+        name: `${config.name} (ts-mode)`,
+        sourceFile: config.sourceFile,
+        outputFile: config.outputFile.replace('.legacy.bundle.js', '.ts-mode.legacy.bundle.js'),
+        excluded: config.excluded.concat(Object.keys(ported[page] || {}))
+    });
+});
+
 function createBundle(config) {
     const sourcePath = path.join(rootDir, config.sourceFile);
     const outputPath = path.join(rootDir, config.outputFile);

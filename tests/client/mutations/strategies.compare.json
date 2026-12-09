@@ -1,0 +1,13 @@
+{
+  "test": "tests/client/strategies.compare.test.ts",
+  "mutations": [
+    {
+      "label": "getVolleyCameraPosition points at the first pre-fire move instead of the last",
+      "kind": "bug",
+      "file": "source/public/client-ts/renderer/animationStrategy/ReplayAnimationStrategy.ts",
+      "old": "let lastMove = lastOf(icon.preFireMovements);\n            return window.coordinateConverter.fromHexToGame(lastMove.position);",
+      "new": "let lastMove = icon.preFireMovements[0];\n            return window.coordinateConverter.fromHexToGame(lastMove.position);",
+      "note": "test gap (log, classes/replay spot-check): needed a volley whose first victim has two or more pre-fire moves (orders 411/412)"
+    }
+  ]
+}

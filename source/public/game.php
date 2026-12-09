@@ -24,7 +24,11 @@ header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
 	if (isset($_SESSION["user"])){
 		$thisplayer = $_SESSION["user"];
 	}
-	
+
+	// Legacy or TypeScript client (.claude/skills/ts-port/SKILL.md). Decided before any output: it may set a cookie.
+	require_once dirname(__DIR__) . '/server/lib/ClientSelector.php';
+	$useTsClient = ClientSelector::useTsClient($thisplayer);
+
 	$t1 = microtime(true);
 	$serverdataJSON = Manager::getTacGamedataJSON($gameid, $thisplayer, null, 0, -1, true);
     $time_getTacGamedataJSON = microtime(true) - $t1;
@@ -93,10 +97,12 @@ header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
     <!-- jQuery stays a synchronous <script> (the inline bootstrap needs $ at parse time);
          preload it here so the browser fetches it in parallel rather than discovering it mid-head. -->
     <link rel="preload" href="<?php echo AssetLoader::getAssetUrl('client/lib/jquery-4.0.0.min.js'); ?>" as="script">
+    <?php if (!$useTsClient): // the TS client builds the React UI into its own entry (.claude/skills/ts-port/SKILL.md, Phase 4) ?>
     <link rel="preload" href="<?php echo AssetLoader::getAssetUrl('client/UI/reactJs/UI.bundle.js'); ?>" as="script">
+    <?php endif; ?>
     <?php $debug = (isset($_GET['debug']) || isset($_GET['DEBUG'])); ?>
     <?php if (!$debug): ?>
-    <link rel="preload" href="<?php echo AssetLoader::getAssetUrl('client/game.legacy.bundle.js'); ?>" as="script">
+    <link rel="preload" href="<?php echo AssetLoader::getAssetUrl(ClientSelector::legacyBundle('game', $useTsClient)); ?>" as="script">
     <?php endif; ?>
     
     <!-- ?v=mtime: .htaccess serves CSS with "access plus 1 month", so without a
@@ -139,7 +145,9 @@ header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
          the legacy bundle (it reads window.THREE); document order + defer
          preserve that. -->
     <script defer src="<?php echo AssetLoader::getAssetUrl('client/lib/three.shim.bundle.js'); ?>"></script>
+    <?php if (!$useTsClient): // the TS client builds the React UI into its own entry (.claude/skills/ts-port/SKILL.md, Phase 4) ?>
     <script defer src="<?php echo AssetLoader::getAssetUrl('client/UI/reactJs/UI.bundle.js'); ?>"></script>
+    <?php endif; ?>
 	<!-- replaced by php include below
     <script src="static/ships.js"></script>
 	-->
@@ -278,7 +286,14 @@ header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
 
     </script>
 <!--	<script src="client/helper.js"></script>-->
+    <?php if ($useTsClient): ?>
+    <!-- TypeScript client (.claude/skills/ts-port/SKILL.md). A module script runs in document order with
+         the deferred scripts, so it runs before the legacy code below. It also carries the React UI
+         (UIManager), which UI.bundle.js provides on the legacy page. -->
+    <script type="module" src="<?php echo AssetLoader::getAssetUrl('client-ts/dist/game.js'); ?>"></script>
+    <?php endif; ?>
     <?php if ($debug): ?>
+    <?php if ($useTsClient) ob_start(); // ported files are dropped from this list below (ClientSelector::filterDebugScripts) ?>
     <script defer src="client/lib/graphics.js"></script>
     <script defer src="client/lib/HexagonMath.js"></script>
     <script defer src="client/lib/AbstractCanvas.js"></script>
@@ -495,8 +510,10 @@ header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
 	<script defer src="client/model/weapon/customBSG.js"></script>
 	<script defer src="client/model/weapon/customTrek.js"></script>
     <script defer src="client/model/weapon/customCW.js"></script>
+    <?php if ($useTsClient) echo ClientSelector::filterDebugScripts(ob_get_clean(), 'game'); ?>
     <?php else: ?>
-    <script defer src="<?php echo AssetLoader::getAssetUrl('client/game.legacy.bundle.js'); ?>"></script>
+    <!-- With the TS client on: the ts-mode bundle, which leaves out the files client-ts/ported.json lists. -->
+    <script defer src="<?php echo AssetLoader::getAssetUrl(ClientSelector::legacyBundle('game', $useTsClient)); ?>"></script>
     <?php endif; ?>
 </head>
 

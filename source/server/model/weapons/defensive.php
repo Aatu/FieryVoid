@@ -936,12 +936,11 @@ class ThirdspaceShield extends Shield implements DefensiveSystem { //defensive v
 
 		public function setSystemDataWindow($turn){
 			parent::setSystemDataWindow($turn);  
-			$this->data["Special"] = "Defensive system which absorbs damage from incoming shots within its arc.";
-			$this->data["Special"] .= "<br>Absorbs up to its maximum capacity before allowing damage to ship.";		
-			$this->data["Special"] .= "<br>Cannot be flown under, and does not reduce the damage dealt or hit chance of enemy weapons.";
-	        $this->data["Special"] .= "<br>Shield Generator will regenerate Shields up to their Base Rating at the end of each turn, any excess will be allocate to another shield where possible.";			
-			$this->data["Special"] .= "<br>Has a +3 Armor against attacks by Fighters.";	
-			$this->data["Special"] .= "<br>Cannot be destroyed.";			
+			$this->data["Special"] = "Absorbs damage from incoming shots in its arc, up to its capacity, before the ship is damaged.";
+			$this->data["Special"] .= "<br>Cannot be flown under, and does not reduce enemy damage or hit chance.";
+			$this->data["Special"] .= "<br>The Shield Generator regenerates shields to their Base Rating at end of turn; excess goes to another shield where possible.";
+	        $this->data["Special"] .= "<br>+3 Armor against fighter attacks.";
+			$this->data["Special"] .= "<br>Cannot be destroyed.";
  			$this->data["Base Rating"] = $this->baseRating; 									
 			$this->currentHealth = $this->getRemainingCapacity();//override on-icon display default
 			$this->outputDisplay = $this->currentHealth;//override on-icon display default					

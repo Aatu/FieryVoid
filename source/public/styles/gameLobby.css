@@ -469,8 +469,8 @@
 
 /* The slot's buttons: one family at one size. Take Slot, the way into the game, is the only FILLED
    one - the teal of Your Fleet's Save and Check (games.php's Fleet button) under an accent edge.
-   Select and Leave Slot, on the viewer's own slots, are a pair of outlines in the page blue and
-   steel (--fv-gunmetal). Leave Slot is not Leave Game's red: it only ever sits on the own slot's
+   Select, on the viewer's own slots, is an outline in the page blue; Leave Slot is the steel
+   (--fv-gunmetal) corner mark below. Leave Slot is not Leave Game's red: it only ever sits on the own slot's
    green tint or a plain slot, and red fought the green (user, §12.20). None is green: that is
    Ready's colour, and the team rails and tints are green, red or a team colour already.
    82px = Leave Slot's own width, so Take Slot and Leave Slot line up down the right edge; Select,
@@ -512,15 +512,74 @@
   background: rgba(0, 110, 145, 0.85);
 }
 
-.lb-pill--leave {
-  color: #c3ccd6;
-  border-color: var(--fv-gunmetal);
+/* Leave Slot (user, 2026-12-07): no longer a pill beside Select - two same-sized outlines side by
+   side made it too easy to hit by accident - but a small close mark pinned to the card's top-right
+   corner. Steel, not red, for the reason above. Only the viewer's own slots show it (createSlots),
+   and those (.lb-slot--own) keep the corner clear of the buttons with extra right padding. */
+.lb-slot {
+  position: relative;
 }
 
-.lb-pill--leave:hover {
+.lb-slot.lb-slot--own {
+  padding-right: 30px;
+}
+
+.lb-slot-leave {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  padding: 0;
+  font: 700 16px/1 Arial, sans-serif;
+  color: #8e9aa6;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  cursor: pointer;
+}
+
+.lb-slot-leave:hover {
   color: var(--fv-text-bright);
   background: rgba(142, 154, 166, 0.25);
   border-color: #b5c0cb;
+}
+
+.lb-slot-leave:focus-visible {
+  outline: 2px solid var(--fv-accent);
+  outline-offset: 1px;
+}
+
+@media (pointer: coarse) {
+  .lb-slot.lb-slot--own {
+    padding-right: 36px;
+  }
+
+  .lb-slot-leave {
+    width: 28px;
+    height: 28px;
+    top: 2px;
+    right: 2px;
+  }
+}
+
+/* Every slot but the selected one fades once the viewer has one selected, so it is plain whose
+   fleet the Purchase panel is buying for (user, 2026-12-07). The card's CONTENTS fade, not the
+   card, so Select stays at full strength; hovering a card brings it back to read. */
+#lobbyTeamsContainer:has(.lb-slot.selected) .lb-slot:not(.selected) > .lb-slot-main,
+#lobbyTeamsContainer:has(.lb-slot.selected) .lb-slot:not(.selected) > .lb-slot-leave,
+#lobbyTeamsContainer:has(.lb-slot.selected) .lb-slot:not(.selected) .lb-slot-actions > :not(.selectslot) {
+  opacity: 0.45;
+  transition: opacity 0.15s;
+}
+
+#lobbyTeamsContainer:has(.lb-slot.selected) .lb-slot:not(.selected):hover > *,
+#lobbyTeamsContainer:has(.lb-slot.selected) .lb-slot:not(.selected):hover .lb-slot-actions > * {
+  opacity: 1;
 }
 
 /* Which buttons a slot shows. Take Slot: only while it is open. Select: on the viewer's OTHER

@@ -1,0 +1,42 @@
+{
+  "test": "tests/client/classfiles.compare.test.ts",
+  "note": "Classes batch 5: supportWeapons, system/defensive as ES classes (classify.py). Aimed at what the conversion could get wrong: the first ShipSystem-based classes, the factory-return fix (GraviticAugmenter), the anonymous-header classes (FtrShield, FtrGravShield).",
+  "mutations": [
+    {
+      "label": "Shield extends Weapon instead of ShipSystem (the first system/ base class)",
+      "kind": "bug",
+      "file": "source/public/client-ts/model/system/defensive.ts",
+      "old": "class Shield extends target.ShipSystem {",
+      "new": "class Shield extends target.Weapon {"
+    },
+    {
+      "label": "GraviticAugmenter's legacyPrototype list drops getDeclaredArea (the method whose tab-indented `return {` ended the class early)",
+      "kind": "bug",
+      "file": "source/public/client-ts/model/weapon/supportWeapons.ts",
+      "old": "'doDeactivate', 'getDeclaredArea', 'getRotationNotes'",
+      "new": "'doDeactivate', 'getRotationNotes'"
+    },
+    {
+      "label": "FtrShield (anonymous function header in legacy) drops its defensiveType in the constructor",
+      "kind": "bug",
+      "file": "source/public/client-ts/model/system/defensive.ts",
+      "old": "    class FtrShield extends target.ShipSystem {\n        constructor(json: Any, ship: Ship) {\n            super(json, ship);\n        \tthis.defensiveType = \"Shield\";",
+      "new": "    class FtrShield extends target.ShipSystem {\n        constructor(json: Any, ship: Ship) {\n            super(json, ship);\n        \tthis.defensiveType = \"Shields\";"
+    },
+    {
+      "label": "FtrGravShield (anonymous header) extends FtrShield instead of ShipSystem",
+      "kind": "bug",
+      "file": "source/public/client-ts/model/system/defensive.ts",
+      "old": "class FtrGravShield extends target.ShipSystem {",
+      "new": "class FtrGravShield extends FtrShield {"
+    },
+    {
+      "label": "FlareGenerator.getOrderThisTurn ignores the rolled flag",
+      "kind": "bug",
+      "file": "source/public/client-ts/model/weapon/supportWeapons.ts",
+      "old": "fo.turn == window.gamedata.turn && !fo.rolled) return fo;",
+      "new": "fo.turn == window.gamedata.turn) return fo;",
+      "occurrence": 1
+    }
+  ]
+}

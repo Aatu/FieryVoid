@@ -1,0 +1,24 @@
+{
+    // Type checking only: Vite compiles client-ts (vite.client-ts.config.mjs) and Vitest runs the
+    // tests. `yarn typecheck` runs tsc on this and on tests/client/tsconfig.json, and never writes
+    // files. See .claude/skills/ts-port/SKILL.md.
+    "compilerOptions": {
+        "target": "ES2022",
+        "lib": ["ES2023", "DOM", "DOM.Iterable"],
+        "module": "ESNext",
+        "moduleResolution": "bundler",
+        "noEmit": true,
+        "strict": true,
+        "noUncheckedIndexedAccess": true,
+        "noImplicitOverride": true,
+        "noFallthroughCasesInSwitch": true,
+        "isolatedModules": true,
+        "resolveJsonModule": true,
+        "verbatimModuleSyntax": true,
+        "skipLibCheck": true,
+        "types": [],
+        "jsx": "react-jsx"
+    },
+    "include": ["source/public/client-ts/**/*.ts", "source/public/client-ts/**/*.tsx"],
+    "exclude": ["source/public/client-ts/dist"]
+}
