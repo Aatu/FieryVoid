@@ -3,6 +3,7 @@
 type Any = any;
 
 import { legacyBareGlobal } from './legacyCompat';
+import { shipModelCatalog } from './renderer/shipModelCatalog';
 import type { Ship, ShipBlueprint } from './model/ship';
 import type { Fighter, ShipSystem } from './model/shipSystem';
 import type { UiEventHandler } from './uiEventRelay';
@@ -3625,10 +3626,10 @@ return {
 		//the full-flight price shown in the row, not the per-craft one). data-cpu: a CPU player could fly
 		//it (stage T7, cpuHullBlock; stage T9, the missing systems - cpuBlueprintBlock) - the filter hides the rest while a CPU
 		//player's slot is selected.
-		let h = window.$('<div oncontextmenu="return false;" class="ship lb-ship ' + rowClass + '" data-custom="' + isCustomShip
+		let h = window.$('<div oncontextmenu="return false;" class="ship lb-ship ' + rowClass + '" data-shipclass="' + ship.phpclass + '" data-custom="' + isCustomShip
 			+ '" data-isd="' + ship.isd + '" data-cost="' + ship.pointCost + '" data-cpu="' + (window.gamedata.cpuBlueprintBlock(ship) === null) + '">'
 			+ '<span class="lb-ship-name"><span class="shiptype' + customShipHighlight + '">' + this.prepareClassName(ship) + '</span>'
-			+ (sizeTag ? ' <span class="fightersize">' + sizeTag + '</span>' : '') + '</span>'
+			+ (sizeTag ? ' <span class="fightersize">' + sizeTag + '</span>' : '') + (shipModelCatalog.settingsFor(ship.phpclass) ? MODEL_TAG : '') + '</span>'
 			+ '<span class="lb-ship-cost">' + pointCostFull + '</span>'
 			+ '<span class="lb-ship-links"><button type="button" class="lb-linkbtn addship">Add to fleet</button>'
 			+ '<span class="lb-ship-sep" aria-hidden="true">·</span>'
@@ -3636,6 +3637,8 @@ return {
 
 		let buyHandler = window.gamedata.isBulkRow(ship) ? this.buyBulk.bind(this, ship.phpclass) : this.buyShip.bind(this, ship.phpclass);
 		window.$(".addship", h).on("click", buyHandler);
+		// rows built before img/3d/ships.json is in get their tag when it comes (markModelRows)
+		if (!shipModelCatalog.loaded) shipModelCatalog.load().then(markModelRows);
 		window.$(".showship", h).on("click", window.gamedata.onShipContextMenu.bind(this, ship.phpclass, faction, detailsId, false));
 		return h;
 	},
@@ -7323,4 +7326,16 @@ export function registerGamelobbyBootstrap(): void {
 		window.officers.cancelPick();
 	});
     });
+}
+
+/** The Store's "3D" tag on a class with a 3D model in img/3d/ships.json (the ship editor's list tag, lb-faction-tag). */
+const MODEL_TAG = ' <span class="lb-faction-tag lb-ship-3d" title="Has a 3D model">3D</span>';
+
+/** Tags the Store rows of classes with a model that have no tag yet (rows built before the catalog was in). */
+function markModelRows(): void {
+	document.querySelectorAll<HTMLElement>('.lb-ship[data-shipclass]').forEach((row) => {
+		const name = row.querySelector('.lb-ship-name');
+		if (!name || name.querySelector('.lb-ship-3d') || !shipModelCatalog.settingsFor(row.dataset.shipclass)) return;
+		name.insertAdjacentHTML('beforeend', MODEL_TAG);
+	});
 }

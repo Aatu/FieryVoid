@@ -1475,6 +1475,13 @@
   color: #578bec;
 }
 
+/* the "3D" tag of a class with a 3D model (gamelobby.ts MODEL_TAG; the ship editor's list tag) */
+.lb-ship-name > .lb-ship-3d {
+  display: inline-block;
+  margin-left: 6px;
+  vertical-align: 1px;
+}
+
 .lb-ship .fightersize {
   font-weight: 700;
 }
