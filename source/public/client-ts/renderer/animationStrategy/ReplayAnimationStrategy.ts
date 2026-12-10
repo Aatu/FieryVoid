@@ -261,12 +261,15 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
             dockEnd = animateHangarDocks.call(this, movementEnd, true, { start: this.movementPhaseStartTime, end: movementEnd });
             from = this.animations.length;
         }
+        // PHASE: the ships fire while they move - every shot starts at random from the start of the
+        // movement to FIRE_DURING_MOVE_SHARE of the way through it (shots take the ships where they are then);
+        // set before the pre-fire, whose plain shots (no forced move after them: a Pulsar Mine) go with the rest
+        if (this.type === ReplayAnimationStrategy.type.PHASE) {
+            this.fireSpread = Math.max(SIMULTANEOUS_FIRE_SPREAD, FIRE_DURING_MOVE_SHARE * (movementEnd - this.movementPhaseStartTime));
+        }
         time = settle(animateWeaponPreFire.call(this, time, logAnimation));
         let fireEnd: number;
         if (this.type === ReplayAnimationStrategy.type.PHASE) {
-            // PHASE: the ships fire while they move - every shot starts at random from the start of the
-            // movement to FIRE_DURING_MOVE_SHARE of the way through it (shots take the ships where they are then)
-            this.fireSpread = Math.max(SIMULTANEOUS_FIRE_SPREAD, FIRE_DURING_MOVE_SHARE * (movementEnd - this.movementPhaseStartTime));
             // the ballistics are launched early, in the first BALLISTIC_LAUNCH_SHARE of the movement
             this.ballisticSpread = BALLISTIC_LAUNCH_SHARE * (movementEnd - this.movementPhaseStartTime);
             fireEnd = Math.max(time, settle(animateWeaponFire.call(this, this.movementPhaseStartTime, logAnimation)));
@@ -791,12 +794,17 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
         // Pass 2: Incoming Direct PreFire (Standard Exchanges)
         shipList.forEach(function (this: ReplayAnimationStrategy, ship) {
             let handledMovements = handledMovementsByShip[ship.id] || [];
+            /* PHASE (the cinematic replay): pre-fire at a ship that is not moved by it (no forced move, no pull) - a
+               Pulsar Mine's shots - plays with the rest of the fire, spread over the movement, not after it. */
+            const targetIcon = this.shipIconContainer.getByShip(ship);
+            const withFire = this.type === ReplayAnimationStrategy.type.PHASE && this.fireSpread != null && !pulledTo[ship.id]
+                && !(targetIcon?.preFireMovements?.length);
             let perShipAnimation = new window.AllWeaponFireAgainstShipAnimation(
                 ship,
                 this.shipIconContainer,
                 this.emitterContainer,
                 this.gamedata,
-                time,
+                withFire ? this.movementPhaseStartTime! : time,
                 this.scene,
                 this.movementAnimations,
                 logAnimation,
@@ -807,7 +815,8 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
                         return !(pulledTo[ship.id] && isGravityPull(fire));
                     },
                     shiftedTo: pulledTo,
-                    simultaneous: this.type === ReplayAnimationStrategy.type.PHASE
+                    simultaneous: this.type === ReplayAnimationStrategy.type.PHASE,
+                    simultaneousSpread: withFire ? this.fireSpread! : undefined
                 }
             );
 
