@@ -25,15 +25,17 @@ class AssetLoader {
     /**
      * A short token identifying the currently-deployed code version.
      *
-     * Derived from the mtime of the game JS bundle, which is rebuilt on every
-     * patch/deploy. Use it to scope server-side caches (e.g. APCu gamedata JSON)
-     * so a deploy automatically orphans entries produced by the previous code —
-     * otherwise stale, old-shape JSON can survive a patch and be served to
-     * clients running the new bundle (mismatched system ids/counts, etc.).
+     * Derived from the newest mtime of the TS client's entry files (client-ts/dist), which
+     * change whenever any client code changes: they import the hashed chunk names. (Until the
+     * legacy client was retired, 2026-12, this was the mtime of client/game.legacy.bundle.js.)
+     * Use it to scope server-side caches (e.g. APCu gamedata JSON, the image cache) so a deploy
+     * automatically orphans entries produced by the previous code — otherwise stale, old-shape
+     * JSON can survive a patch and be served to clients running the new client (mismatched
+     * system ids/counts, etc.), and players would need a hard reload after each patch.
      *
      * Cached in a static so repeated calls within a request don't re-stat.
      *
-     * @return string e.g. "v1718900000" (or "v0" if the bundle isn't found)
+     * @return string e.g. "v1718900000" (or "v0" if no entry file is found)
      */
     public static function getDeployVersion() {
         static $deployVersion = null;
@@ -42,18 +44,17 @@ class AssetLoader {
         }
 
         $publicDir = dirname(__DIR__, 2) . '/public/';
-        // Prefer the game bundle; fall back to the lobby bundle if absent.
         $candidates = [
-            'client/game.legacy.bundle.js',
-            'client/gamelobby.legacy.bundle.js',
+            'client-ts/dist/game.js',
+            'client-ts/dist/lobby.js',
+            'client-ts/dist/shipEditor.js',
         ];
 
         $mtime = 0;
         foreach ($candidates as $rel) {
             $full = $publicDir . $rel;
             if (file_exists($full)) {
-                $mtime = filemtime($full);
-                break;
+                $mtime = max($mtime, filemtime($full));
             }
         }
 
