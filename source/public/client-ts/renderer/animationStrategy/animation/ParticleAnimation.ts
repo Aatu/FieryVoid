@@ -3,7 +3,7 @@
 //
 // ⚠️ A CONSTRUCTOR FUNCTION, NOT A CLASS: five legacy effects call `ParticleAnimation.call(this, ...)`
 // (see Animation.ts). Note it never runs Animation's constructor itself, exactly as the legacy one.
-// Math.seedrandom comes from the vendored client/lib/seedRandom.js, which stays legacy.
+// Math.seedrandom comes from client-ts/lib/seedRandom.ts (installed by publish.ts as client/lib/seedRandom.js).
 import type { ThreeObject } from '../../../types/three';
 import type { Animation, AnimationConstructor } from './Animation';
 

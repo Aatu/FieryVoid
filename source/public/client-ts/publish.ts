@@ -15,6 +15,7 @@ import { coordinateConverter } from './lib/coordinateConverter';
 import { graphics } from './lib/graphics';
 import { HexagonMath } from './lib/HexagonMath';
 import { mathlib } from './mathlib';
+import { installSeedRandom } from './lib/seedRandom';
 import { Cube } from './model/hexagon/Cube';
 import { Offset } from './model/hexagon/Offset';
 import { createBallisticLineSprite } from './renderer/sprite/BallisticLineSprite';
@@ -561,6 +562,8 @@ const fileLoaders: Record<string, (target: Window) => void> = {
     'client/gamedata.js': (target) => { target.gamedata = createGamedata() as unknown as SharedGameData; }, // server fields arrive in parseServerData
     'client/mathlib.js': (target) => { target.mathlib = mathlib; },
     'client/model/EdfNetLinks.js': (target) => { target.EdfNetLinks = createEdfNetLinks(); },
+    // Defines Math.seedrandom (no window global); the replay effects re-seed Math.random with it.
+    'client/lib/seedRandom.js': (target) => { installSeedRandom((target as unknown as { Math?: Math }).Math ?? Math); },
     // Game page only (batch 29). Plain object literals in legacy; nothing they touch runs while loading.
     // Both pages (batch 37). The legacy file also added a visibilitychange listener while loading.
     // Lobby only (batch 47): gamelobby.js defined the lobby's window.gamedata and a stub window.animation, then registered

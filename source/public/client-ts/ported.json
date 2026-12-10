@@ -276,6 +276,7 @@
         "client/model/EdfNetLinks.js": [
             "EdfNetLinks"
         ],
+        "client/lib/seedRandom.js": [],
         "client/ajaxInterface.js": ["ajaxInterface"],
         "client/nebula.js": [
             "nebula"
