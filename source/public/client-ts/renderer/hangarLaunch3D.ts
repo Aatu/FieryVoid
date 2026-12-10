@@ -80,10 +80,12 @@ const UP = new Vector3(0, 0, 1);
  * along the path, turning to its place's facing from `settle` on; `startSize` of its size at the hangar, growing to
  * full size by GROW_UNTIL of its flight time.
  */
-export function launchMatrix(hangar: Vector3, normal: Matrix4, u: number, settings: LaunchSettings = DEFAULT_LAUNCH, dock = false): Matrix4 {
+export function launchMatrix(hangar: Vector3, normal: Matrix4, u: number, settings: LaunchSettings = DEFAULT_LAUNCH, dock = false, headingTurn = 0): Matrix4 {
     const end = new Vector3(), endTurn = new Quaternion(), endScale = new Vector3();
     normal.decompose(end, endTurn, endScale);
-    const heading = new Vector3(1, 0, 0).applyQuaternion(endTurn).setZ(0);
+    // the path's direction: the fighter's facing at its place, turned by headingTurn (radians, round the board's up: a
+    // docking flight's path follows the hangar's launch direction, whatever way the flight faces)
+    const heading = new Vector3(1, 0, 0).applyQuaternion(endTurn).setZ(0).applyAxisAngle(UP, headingTurn);
     if (heading.lengthSq() < 1e-9) heading.set(1, 0, 0);
     heading.normalize();
     // two pieces: the straight run, level with the hangar, then a curve on to the place. It leaves the run
@@ -237,6 +239,8 @@ export interface DockPlan {
     sprites: readonly { hide(): void; show(): void }[];
     /** The whole flight docks: its icon is hidden once the last is in. */
     whole: boolean;
+    /** The hangar's launch direction against the flight's facing (radians, as the icons' rotation): the path follows it. */
+    headingTurn?: number;
     settings: () => LaunchSettings;
     canFly: () => boolean;
     animated: boolean;
@@ -291,7 +295,7 @@ export class HangarDock {
             models.placements.set(sprite, (normal) => {
                 if (u >= 1) return null;
                 const hangar = models.systemPoint(carrierIcon, hangarId, WORLD);
-                return hangar ? launchMatrix(hangar, normal, u, settings, true) : null;
+                return hangar ? launchMatrix(hangar, normal, u, settings, true, this.plan.headingTurn ?? 0) : null;
             });
         });
     }

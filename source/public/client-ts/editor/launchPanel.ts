@@ -118,8 +118,6 @@ export function editLaunch(options: {
     const hangarSelect = $('seLaunchHangar') as HTMLSelectElement;
     const countInput = $('seLaunchCount') as HTMLInputElement;
     const directionSelect = $('seLaunchDirection') as HTMLSelectElement;
-    // a docking test flight faces the ship's way: no direction to pick
-    if (path === 'dock') $('seLaunchDirectionRow').hidden = true;
     const inputs = Object.fromEntries(LAUNCH_KEYS.map((key) => [key, $('seLaunch_' + key) as HTMLInputElement])) as Record<keyof LaunchSettings, HTMLInputElement>;
     const status = $('seLaunchStatus');
     const saveDefaultsButton = $('seLaunchSaveDefaults') as HTMLButtonElement;
@@ -271,11 +269,12 @@ export function editLaunch(options: {
             ? new HangarDock(0, {
                 flightIcon: icon, carrierIcon: carrierIcon as never, hangarId, whole: true,
                 sprites: icon.fighterSprites as unknown as { hide(): void; show(): void }[],
+                headingTurn: plan.facing * Math.PI / 180, // in along the hangar's direction, the flight facing the ship's way
                 settings: plan.settings, canFly: () => true, animated: true
             }, () => view.shipModels)
             : new HangarLaunch(0, plan, null, () => view.shipModels);
         if (path === 'dock') {
-            // the docking flight faces the way the ship does, whatever way the hangar opens (its path follows its facing)
+            // the docking flight faces the way the ship does; its path comes in along the hangar's direction (headingTurn)
             icon.setPosition(plan.at);
             icon.setFacing(0);
             icon.show();

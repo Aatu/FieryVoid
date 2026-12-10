@@ -1452,8 +1452,25 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
                 };
                 const canFly = () => Boolean(shipModelCatalog.settingsFor(flight.phpclass))
                     && Boolean(shipModelCatalog.settingsFor(carrier.phpclass)) && shipModelCatalog.systemPosition(carrier.phpclass, hangarId) !== null;
+                // the path comes in along the hangar's launch direction (hex sides from the carrier's facing), whatever way the flight faces
+                const flightMove = window.shipManager.movement.getLastCommitedMove(flight);
+                const hangarSystem = (carrier.systems as Record<string, { direction?: number; directions?: number[] } | undefined>)?.[hangarId];
+                // a bay opening to several sides: the side facing the flight (world degrees, as the icons' facing)
+                const sides = hangarSystem?.directions?.length ? hangarSystem.directions : [hangarSystem?.direction ?? 0];
+                const sideAngle = (d: number) => -mathlib.hexFacingToAngle(((Number(carrierMove.facing) + Number(d)) % 6 + 6) % 6);
+                let hangarAngle = sideAngle(sides[0]!);
+                if (flightMove && sides.length > 1) {
+                    const carrierAt = window.coordinateConverter.fromHexToGame(new window.hexagon.Offset(carrierMove.position));
+                    const flightAt = window.coordinateConverter.fromHexToGame(new window.hexagon.Offset(flightMove.position));
+                    if (flightAt.x !== carrierAt.x || flightAt.y !== carrierAt.y) {
+                        const bearing = Math.atan2(flightAt.y - carrierAt.y, flightAt.x - carrierAt.x) * 180 / Math.PI;
+                        const off = (a: number) => Math.abs(((a - bearing) % 360 + 540) % 360 - 180);
+                        hangarAngle = sides.map(sideAngle).reduce((best, a) => (off(a) < off(best) ? a : best));
+                    }
+                }
+                const headingTurn = flightMove ? (hangarAngle + mathlib.hexFacingToAngle(Number(flightMove.facing))) * Math.PI / 180 : 0;
                 const dock = new HangarDock(at, {
-                    flightIcon: flightIcon as never, carrierIcon: carrierIcon as never, hangarId, sprites,
+                    flightIcon: flightIcon as never, carrierIcon: carrierIcon as never, hangarId, sprites, headingTurn,
                     whole: !marked.length || marked.length >= fighters.filter((f) => window.damageManager.getTurnDestroyed(flight, f) === null || marked.includes(f)).length,
                     settings, canFly, animated: view3D && canFly()
                 });
