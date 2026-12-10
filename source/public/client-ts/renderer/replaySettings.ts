@@ -51,29 +51,6 @@ export function addCinematicButton(onChange: (on: boolean) => void): HTMLElement
     return button;
 }
 
-/**
- * Adds the "All turns" button beside Cinematic (addCinematicButton): the replay chained through the whole game,
- * turn 1 to the last, each turn played on from the one before without stopping. Lit (.active) while on; a click
- * switches it, then onChange runs with the new value. Not kept: off on each new replay.
- */
-export function addAllTurnsButton(onChange: (on: boolean) => void): { set(on: boolean): void } | null {
-    const row = document.querySelector('#replayUI #toFiring')?.parentElement;
-    if (!row) return null;
-    row.querySelector('#allTurns')?.remove();
-    const button = document.createElement('button');
-    button.id = 'allTurns';
-    button.textContent = 'All turns';
-    button.title = 'Play the whole game: every turn from the first, one after another.';
-    let on = false;
-    const set = (value: boolean) => { on = value; button.classList.toggle('active', on); };
-    button.addEventListener('click', () => {
-        set(!on);
-        onChange(on);
-    });
-    row.append(button);
-    return { set };
-}
-
 interface MarkerSprite { show(): void; hide(): void }
 
 /** Whether a cinematic replay is showing now (gamedata.replay, the setting on). */

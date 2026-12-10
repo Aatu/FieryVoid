@@ -4,7 +4,7 @@
 // its prototype from PhaseStrategy's while loading, so the loader passes that in; everywhere else the
 // legacy code named PhaseStrategy at call time, so those uses read window.PhaseStrategy. Ported by the
 // checked mechanical conversion (TYPESCRIPT_CLIENT_LOG.md, batch 13).
-import { addAllTurnsButton, addCinematicButton, replaySettings, showBallisticMarkers, showCinematicHidden } from '../replaySettings';
+import { addCinematicButton, replaySettings, showBallisticMarkers, showCinematicHidden } from '../replaySettings';
 import type { EWIconContainer, PhaseStrategy, PhaseStrategyConstructor } from './PhaseStrategy';
 import type { GameData } from '../../types/gamedata';
 import type { Ship } from '../../model/ship';
@@ -38,11 +38,9 @@ export interface ReplayPhaseStrategy extends PhaseStrategy {
     setSelectShip(ship: Ship | null, payload?: BoardPayload): void; // TYPE-ODDITY: empty body; activate calls it with null
     onTogglePlayPause(payload: KeyPayload): void;
     onToggleSound(payload: KeyPayload): void;
-    /** The "All turns" replay is on: each finished turn goes straight on to the next (chainNext), playing. */
+    /** The cinematic replay went on from a finished turn (chainNext): the next turn plays as soon as it is built. */
     chaining: boolean;
-    /** The "All turns" button (addAllTurnsButton): switched off here when the chain ends. */
-    allTurnsButton: { set(on: boolean): void } | null;
-    /** The next turn's replay data, asked for while the turn before it plays (chaining). */
+    /** The next turn's replay data, asked for while a cinematic turn plays. */
     prefetched: { turn: number; data: Promise<unknown> } | null;
 }
 
@@ -76,7 +74,6 @@ export function createReplayPhaseStrategy(BasePhaseStrategy: PhaseStrategyConstr
         this.lastDirectionForward = true;
 
         this.chaining = false;
-        this.allTurnsButton = null;
         this.prefetched = null;
     } as unknown as ReplayPhaseStrategyConstructor;
 
@@ -243,17 +240,14 @@ export function createReplayPhaseStrategy(BasePhaseStrategy: PhaseStrategyConstr
         this.replayUI.setSpeed(this.replaySpeed);
         // the "Simultaneous" box beside the controls (replaySettings.ts): switching it replays the turn in the new mode
         addCinematicButton(() => replayTurnAgain.call(this));
-        // "All turns": the whole game from turn 1, each turn going on to the next
-        this.chaining = false;
-        this.allTurnsButton = addAllTurnsButton((on) => setChaining.call(this, on));
     };
 
     ReplayPhaseStrategy.prototype.render = function (this: ReplayPhaseStrategy, coordinateConverter: CoordinateConverter, scene: Scene, zoom: number) {
         window.PhaseStrategy.prototype.render.call(this, coordinateConverter, scene, zoom);
 
         if (this.animationStrategy && this.animationStrategy.isDone && this.animationStrategy.isDone()) {
-            // "All turns": a turn played to its end goes on to the next (not one paused there, or rewound)
-            if (this.chaining && !this.loading && !this.animationStrategy.isPaused() && !this.animationStrategy.goingBack) {
+            // the cinematic replay: a turn played to its end goes on to the next (not one paused there, or rewound)
+            if (replaySettings.simultaneous && !this.loading && !this.animationStrategy.isPaused() && !this.animationStrategy.goingBack) {
                 chainNext.call(this);
                 return;
             }
@@ -428,7 +422,12 @@ export function createReplayPhaseStrategy(BasePhaseStrategy: PhaseStrategyConstr
                 replaySettings.simultaneous ? window.ReplayAnimationStrategy.type.PHASE : window.ReplayAnimationStrategy.type.INFORMATIVE,
                 this.ballisticIconContainer)); //the container: drifting terrain's hexes follow it
             this.replayUI.setTurn(this.replayTurn);
-            if (this.chaining) startChainedTurn.call(this);
+            // the cinematic replay: the next turn asked for while this one plays; went on to from the last, it plays
+            if (replaySettings.simultaneous) {
+                if (this.chaining) startChainedTurn.call(this);
+                prefetchNext.call(this);
+            }
+            this.chaining = false;
         } else {
             if (!this.animationStrategy) {
                 this.changeAnimationStrategy(new window.IdleAnimationStrategy(this.shipIconContainer, this.gamedata.turn));
@@ -735,34 +734,16 @@ export function createReplayPhaseStrategy(BasePhaseStrategy: PhaseStrategyConstr
         showCinematicHidden(this.shipIconContainer, this.ballisticIconContainer); // the jump points' arrows, the area weapons' areas
     }
 
-    /* "ALL TURNS": the replay chained through the whole game. Switched on, it goes to turn 1 and plays;
-       each turn played to its end goes on to the next (render -> chainNext) without pausing, the combat
-       log adding on rather than clearing, and the next turn's data is asked for as soon as a turn starts
-       playing (prefetchNext), so it is there when the turn ends. At the last turn it stops, as a turn does. */
-    function setChaining(this: ReplayPhaseStrategy, on: boolean) {
-        this.chaining = on;
-        this.prefetched = null;
-        if (!on || this.loading) {
-            if (on) this.allTurnsButton?.set(this.chaining = false); // busy loading: try again
-            return;
-        }
-        clearCombatLogs();
-        this.replayTurn = Math.min(1, getInitialReplayTurn.call(this));
-        if (this.replayTurn < 1) {
-            this.allTurnsButton?.set(this.chaining = false); // nothing played yet
-            return;
-        }
-        this.lastDirectionForward = true;
-        activatePause.call(this);
-        requestReplayGamedata.call(this);
-    }
+    /* THE CINEMATIC REPLAY GOES ON THROUGH THE TURNS: each turn played to its end goes on to the next (render ->
+       chainNext) and plays without pausing, the combat log adding on rather than clearing; the next turn's data is
+       asked for as soon as a turn is built (prefetchNext), so it is there when the turn ends. After the last turn it
+       stops, as a turn does. The step-by-step replay stops at each turn's end, as before. */
 
     /** A chained turn is built: it plays, and the next one is asked for. */
     function startChainedTurn(this: ReplayPhaseStrategy) {
         this.lastDirectionForward = true;
         this.animationStrategy.fastSeek(this.replaySpeed, true);
         syncPlayPause.call(this);
-        prefetchNext.call(this);
     }
 
     function prefetchNext(this: ReplayPhaseStrategy) {
@@ -777,15 +758,14 @@ export function createReplayPhaseStrategy(BasePhaseStrategy: PhaseStrategyConstr
         this.prefetched = { turn, data };
     }
 
-    /** A chained turn has ended: on to the next, or, after the last, the chain is over. */
+    /** A cinematic turn has ended: on to the next, playing, or, after the last, paused there. */
     function chainNext(this: ReplayPhaseStrategy) {
         if (this.replayTurn >= getInitialReplayTurn.call(this)) {
-            this.chaining = false;
-            this.allTurnsButton?.set(false);
             activatePause.call(this);
             return;
         }
         this.replayTurn++;
+        this.chaining = true;
         activatePause.call(this);
         requestReplayGamedata.call(this);
     }
