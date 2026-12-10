@@ -960,7 +960,7 @@ export function installWebglSceneUiEventHandler(target: Window): void {
  * The cinematic replay's stacking (ShipModels3D StackPlace progress/start/end): how far through its move the ship is
  * (its own movement animation, else the movement step's), the hex it starts the turn in - none if it came onto the
  * board this turn (deployed, launched, jumped in) - and the one it ends it in - none if it is gone by then (destroyed,
- * jumped out, docked). Nothing outside the cinematic replay (the step-by-step replay and the game stack as they did).
+ * jumped out; a flight docking keeps its place, its dock plays in the movement). Nothing outside the cinematic replay (the step-by-step replay and the game stack as they did).
  */
 function cinematicStack(icon: ShipIcon, startHex: string, endHex: string): { progress?: number; start?: string | null; end?: string | null } {
     const gamedata = window.gamedata as unknown as { replay?: boolean; turn: number } | undefined;
@@ -981,6 +981,8 @@ function cinematicStack(icon: ShipIcon, startHex: string, endHex: string): { pro
     const turn = gamedata.turn;
     const sm = window.shipManager;
     const arrived = Number(sm.getTurnDeployed(ship)) === turn || Number(ship.hangarLaunchTurn) === turn;
-    const gone = sm.getTurnDestroyed(ship) === turn || (Boolean(ship.removed) && Number(ship.removedTurn) === turn);
+    // a flight docking this turn keeps its place in the stack all turn (its dock plays during the movement)
+    const docking = Number(ship.hangarDockInto?.turn) === turn;
+    const gone = !docking && (sm.getTurnDestroyed(ship) === turn || (Boolean(ship.removed) && Number(ship.removedTurn) === turn));
     return { progress, start: arrived ? null : startHex, end: gone ? null : endHex };
 }

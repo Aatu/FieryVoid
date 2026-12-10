@@ -255,10 +255,10 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
             animateHangarLaunches.call(this, time, logAnimation, { start: this.movementPhaseStartTime, end: movementEnd });
             from = this.animations.length;
         }
-        // PHASE: the flights docking go into their carriers once the movement is over (the replay waits for them)
+        // PHASE: the flights docking go into their carriers during the movement, as the launches come out
         let dockEnd = time;
         if (this.type === ReplayAnimationStrategy.type.PHASE) {
-            dockEnd = animateHangarDocks.call(this, movementEnd, true);
+            dockEnd = animateHangarDocks.call(this, movementEnd, true, { start: this.movementPhaseStartTime, end: movementEnd });
             from = this.animations.length;
         }
         time = settle(animateWeaponPreFire.call(this, time, logAnimation));
@@ -1434,7 +1434,12 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
      * flight's docking craft flying back into the bay - all of them at `time` (cinematic), or carrier by carrier with a
      * camera pan (step by step). The docking craft do not fade as lost (jumpedCraft: null). Returns when they are in.
      */
-    function animateHangarDocks(this: ReplayAnimationStrategy, time: number, cinematic: boolean): number {
+    /** The cinematic replay: a carrier's flights start docking DOCK_FROM..DOCK_TO of the way through the movement (seeded). */
+    const DOCK_FROM = 0.45;
+    const DOCK_TO = 0.7;
+
+    /** during: the cinematic replay's movement - the docks come in it, each done by its end where it fits. */
+    function animateHangarDocks(this: ReplayAnimationStrategy, time: number, cinematic: boolean, during?: { start: number; end: number }): number {
         const byCarrier = new Map<number, Ship[]>();
         for (const flight of this.gamedata.ships) {
             const into = flight.hangarDockInto;
@@ -1451,6 +1456,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
             const carrierMove = carrier ? window.shipManager.movement.getLastCommitedMove(carrier) : null;
             if (!carrier || !carrierIcon || !carrierMove) continue;
             let at = cinematic ? time : end;
+            if (during) at = during.start + (during.end - during.start) * (DOCK_FROM + (DOCK_TO - DOCK_FROM) * seededShare(carrierId * 7919 + this.turn + 1));
             if (!cinematic) {
                 const pan = new window.CameraPositionAnimation(window.coordinateConverter.fromHexToGame(new window.hexagon.Offset(carrierMove.position)), at);
                 this.animations.push(pan);
@@ -1493,13 +1499,16 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
                     }
                 }
                 const headingTurn = flightMove ? (hangarAngle + mathlib.hexFacingToAngle(Number(flightMove.facing))) * Math.PI / 180 : 0;
-                const dock = new HangarDock(at, {
+                const plan = {
                     flightIcon: flightIcon as never, carrierIcon: carrierIcon as never, hangarId, sprites, headingTurn,
                     whole: !marked.length || marked.length >= fighters.filter((f) => window.damageManager.getTurnDestroyed(flight, f) === null || marked.includes(f)).length,
                     settings, canFly, animated: view3D && canFly()
-                });
+                };
+                let dock = new HangarDock(at, plan);
+                // in the movement: in by the time it ends, if it fits (not before the movement starts)
+                if (during && at + dock.getDuration() > during.end) dock = new HangarDock(Math.max(during.start, during.end - dock.getDuration()), plan);
                 this.animations.push(dock as never);
-                const done = at + dock.getDuration();
+                const done = dock.time + dock.getDuration();
                 end = Math.max(end, done);
                 if (!cinematic) at = done;
             }
