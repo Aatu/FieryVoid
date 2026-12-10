@@ -118,6 +118,8 @@ export function editLaunch(options: {
     const hangarSelect = $('seLaunchHangar') as HTMLSelectElement;
     const countInput = $('seLaunchCount') as HTMLInputElement;
     const directionSelect = $('seLaunchDirection') as HTMLSelectElement;
+    // a docking test flight faces the ship's way: no direction to pick
+    if (path === 'dock') $('seLaunchDirectionRow').hidden = true;
     const inputs = Object.fromEntries(LAUNCH_KEYS.map((key) => [key, $('seLaunch_' + key) as HTMLInputElement])) as Record<keyof LaunchSettings, HTMLInputElement>;
     const status = $('seLaunchStatus');
     const saveDefaultsButton = $('seLaunchSaveDefaults') as HTMLButtonElement;
@@ -273,8 +275,9 @@ export function editLaunch(options: {
             }, () => view.shipModels)
             : new HangarLaunch(0, plan, null, () => view.shipModels);
         if (path === 'dock') {
+            // the docking flight faces the way the ship does, whatever way the hangar opens (its path follows its facing)
             icon.setPosition(plan.at);
-            icon.setFacing(plan.facing);
+            icon.setFacing(0);
             icon.show();
         }
         test = { icon, launch };
