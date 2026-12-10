@@ -8,11 +8,16 @@ import { fadeModel } from '../../source/public/client-ts/renderer/modelFade';
 import { ShipModels3D, type ModelledIcon } from '../../source/public/client-ts/renderer/shipModels3D';
 import { shipModelCatalog } from '../../source/public/client-ts/renderer/shipModelCatalog';
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Any = any;
+
 beforeEach(() => shipModelCatalog.setAll({}));
+
+const compiled: Material[] = []; // the materials the shader patch ran for
 
 function patched(opacity = 1): MeshStandardMaterial {
     const m = new MeshStandardMaterial({ opacity, transparent: true });
-    m.onBeforeCompile = () => { };
+    m.onBeforeCompile = function (this: Material) { compiled.push(this); };
     m.customProgramCacheKey = () => 'patched';
     return m;
 }
@@ -32,7 +37,13 @@ describe('fadeModel', () => {
         const [h, g] = a.material as MeshStandardMaterial[];
         expect(h).not.toBe(hull);
         expect([h!.opacity, g!.opacity]).toEqual([0.4, 0.2]);
-        expect([h!.onBeforeCompile, h!.customProgramCacheKey, h!.transparent]).toEqual([hull.onBeforeCompile, hull.customProgramCacheKey, true]);
+        expect([h!.customProgramCacheKey, h!.transparent]).toEqual([hull.customProgramCacheKey, true]);
+        // the copy's onBeforeCompile wraps the original patch (and hooks the copy's own overlay strength in)
+        compiled.length = 0;
+        const shader = { uniforms: { modelOverlayAlpha: { value: 0 } } } as Any;
+        h!.onBeforeCompile(shader, null as Any);
+        expect(compiled).toEqual([h]);
+        expect(shader.uniforms.modelOverlayAlpha).toBe(holder.userData.overlay);
         expect([hull.opacity, glass.opacity, shared.material]).toEqual([1, 0.5, hull]); // other ships untouched
 
         fadeModel(holder, 0.1);

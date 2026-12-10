@@ -382,14 +382,14 @@ describe('postShip', () => {
         expect(await postShip('Gquan', entry)).toEqual({ ok: true, message: 'Saved to img/3d/ships.json' });
         expect(sent[0]![0]).toBe('shipEditorSave.php');
         expect(sent[0]![1].method).toBe('POST');
-        expect(JSON.parse(sent[0]![1].body as string)).toEqual({ phpclass: 'Gquan', ...entry, spin: null, systems: {} });
+        expect(JSON.parse(sent[0]![1].body as string)).toEqual({ phpclass: 'Gquan', ...entry, spin: null, systems: {}, launch: null, dock: null });
         // a spin goes with it
         const spinning = { ...entry, spin: { node: 'Ring', axis: 'z' as const, rpm: -2 }, systems: { '12': [1, 2, 3] as [number, number, number] } };
         await postShip('Gquan', spinning);
-        expect(JSON.parse(sent.pop()![1].body as string)).toEqual({ phpclass: 'Gquan', ...spinning });
+        expect(JSON.parse(sent.pop()![1].body as string)).toEqual({ phpclass: 'Gquan', ...spinning, launch: null, dock: null });
         // no model: the model goes, with its colours
         await postShip('Gquan', null);
-        expect(JSON.parse(sent[1]![1].body as string)).toEqual({ phpclass: 'Gquan', model: null, materials: {}, spin: null, systems: {} });
+        expect(JSON.parse(sent[1]![1].body as string)).toEqual({ phpclass: 'Gquan', model: null, materials: {}, spin: null, systems: {}, launch: null, dock: null });
         reply(403, { error: 'Saving works on a local server only.' });
         expect(await postShip('Gquan', entry)).toEqual({ ok: false, message: 'Saving works on a local server only.' });
         vi.stubGlobal('fetch', async () => { throw new Error('offline'); });

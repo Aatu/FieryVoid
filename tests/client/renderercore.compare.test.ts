@@ -197,13 +197,17 @@ function runTs(state: Any, steps: (W: LegacyWorld, env: Env) => void, extra?: Pa
 /** Methods the TS adds: webglScene's 3D view (step 2a, tests/client/cameraRig3D.test.ts) and the endless grid's followCamera. */
 const TS_ONLY_METHODS = ['setView3D', 'cameraChanged', 'turnByFingers', 'followCamera'];
 
+/** TS-only fields of webglScene: the jump vortex cones (9973535de). */
+const TS_ONLY_FIELDS = ['jumpCones'];
+
 /** TS-only calls dropped from the TS log (see the header). */
-const TS_ONLY = ['CC.setCamera', 'updateMatrixWorld', 'traverseVisible', 'matrixWorldAutoUpdate', 'HG.followCamera'];
+const TS_ONLY = ['CC.setCamera', 'updateMatrixWorld', 'traverseVisible', 'matrixWorldAutoUpdate', 'HG.followCamera',
+    'PD.shipIconContainer.getArray']; // the 3D models' and jump cones' sync each frame (legacy webglScene never reads the icons)
 
 /** TS log entry as legacy would have it: TS-only method names out of key lists. */
 function normaliseTsEntry(entry: unknown): unknown {
     if (Array.isArray(entry)) return entry.filter((e) => !(typeof e === 'string' && TS_ONLY_METHODS.includes(e))).map(normaliseTsEntry);
-    if (entry && typeof entry === 'object') return Object.fromEntries(Object.entries(entry).map(([k, v]) => [k, normaliseTsEntry(v)]));
+    if (entry && typeof entry === 'object') return Object.fromEntries(Object.entries(entry).filter(([k]) => !TS_ONLY_FIELDS.includes(k)).map(([k, v]) => [k, normaliseTsEntry(v)]));
     return entry;
 }
 

@@ -12,6 +12,7 @@ import { DROPPED_FILES, loadPortedFiles } from '../../source/public/client-ts/pu
 import { dropParticlePixelRatio } from './support/particlePixelRatio';
 import { boltScale } from '../../source/public/client-ts/renderer/animationStrategy/animation/effects/projectile';
 import { createFakeRenderer } from './support/fakeThree';
+import { expectRecorded } from './support/recorded';
 import { createLegacyWorld, loadJQuery, loadSeedRandom, runInWorld, type LegacyWorld } from './support/legacyWorld';
 import { toPlain } from './support/plain';
 import { installCanvasRecorder } from './support/recordingContext';
@@ -240,7 +241,10 @@ describe('AllWeaponFireAgainstShipAnimation', () => {
 
         dropParticlePixelRatio(tsResult);
 
+        // Parts the TS changed on purpose (the camera pan's player override df4569c8f, a destroyed fighter's fade 50d52b5d2, the replay's fire timing): recorded TS answers (support/recorded.ts); the rest still as legacy.
+        const RECORDED = ['summary', 'losses', 'sceneObjects', 'pool', 'calls', 'three'];
         for (const key of Object.keys(legacyResult)) {
+            if (RECORDED.includes(key)) { await expectRecorded(tsResult[key], `allweaponfire.${key}`); continue; }
             expect(tsResult[key], `scenario part "${key}"`).toEqual(legacyResult[key]);
         }
 

@@ -348,6 +348,10 @@ describe('BallisticIconContainer', () => {
         const colours = new Set((legacyFake.log as Any[]).filter((e) => e[0] === 'new' && e[1] === 'ArrowHelper').map((e) => e[3][3]));
         expect([...colours].sort()).toEqual(['rgba(0, 179, 0)', 'rgba(0,184,230)', 'rgba(204, 51, 255)', 'rgba(230,20,10)', 'rgba(250,153,53)', 'rgba(255, 255, 0)', 'rgba(255, 255, 255)']);
 
+        // TS-only members (the cinematic replay's refresh, 5bced4ec3): in the TS, left out of the comparison
+        const TS_ONLY = ['refreshSceneObjects'];
+        expect(tsResult.keys).toEqual(expect.arrayContaining(TS_ONLY));
+        tsResult.keys = (tsResult.keys as string[]).filter((k) => !TS_ONLY.includes(k));
         for (const key of Object.keys(legacyResult)) {
             expect(tsResult[key], `scenario part "${key}"`).toEqual(legacyResult[key]);
         }

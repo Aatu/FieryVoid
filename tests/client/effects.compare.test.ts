@@ -212,6 +212,10 @@ describe('effects', () => {
         // TS-only uniform (effect particles scaled by the pixel ratio): see support/particlePixelRatio.ts.
 
         dropParticlePixelRatio(tsResult);
+        // TS-only field (a destroyed fighter's fade after the killing shot, 50d52b5d2): SystemDestroyedEffect.craftLosses
+        const sde = tsResult.sde as Record<string, unknown>;
+        expect(sde.craftLosses).toEqual([]);
+        delete sde.craftLosses;
 
         for (const key of Object.keys(legacyResult)) {
             expect(tsResult[key], `scenario part "${key}"`).toEqual(legacyResult[key]);

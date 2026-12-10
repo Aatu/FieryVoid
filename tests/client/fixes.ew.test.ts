@@ -22,7 +22,7 @@ import { outcome, toPlain } from './support/plain';
 type Any = any;
 
 const w = window as Any;
-const KEYS = ['shipManager', 'gamedata', 'weaponManager', 'mathlib', 'ew', 'officers'];
+const KEYS = ['shipManager', 'gamedata', 'weaponManager', 'mathlib', 'ew', 'officers', 'AegisSensorPod', 'GromeTargetingArray'];
 const saved = Object.fromEntries(KEYS.map((k) => [k, w[k]]));
 afterEach(() => { for (const k of KEYS) { if (saved[k] === undefined) delete w[k]; else w[k] = saved[k]; } });
 
@@ -32,6 +32,9 @@ describe('weaponManager.computeShotModifiers at a Mine: minesweeperbonus once', 
         gamedata: { turn: 3, gamephase: 3 },
         // the real getDetectMEW: amount + minesweeperbonus
         ew: { getDetectMEW: (ship: Any) => MDEW + ship.minesweeperbonus },
+        // gated bonuses from the DouglasChanges sync: off (no such system in this game)
+        AegisSensorPod: { inGame: false },
+        GromeTargetingArray: { inGame: false },
         shipManager: {
             movement: { isRolling: () => false, hasRolled: () => false, hasPivotedForShooting: () => false, hasTurned: () => false, hasGravRotated: () => false },
             criticals: { hasCritical: () => 0 },

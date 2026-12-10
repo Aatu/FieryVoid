@@ -105,7 +105,10 @@ describe('botPanel.applyStoredHeight: the same top as the drag clamp', () => {
     };
     const savedInner = Object.getOwnPropertyDescriptor(window, 'innerHeight');
     const savedStorage = Object.getOwnPropertyDescriptor(window, 'localStorage');
-    afterEach(() => {
+    afterEach(async () => {
+        // botPanel.ts binds its #logUI handler in a jQuery ready callback, which jQuery runs on a timer: let it run
+        // while window.botPanel is still there (else it throws after the test, an unhandled error).
+        await new Promise((resolve) => setTimeout(resolve, 0));
         for (const [k, d] of [['innerHeight', savedInner], ['localStorage', savedStorage]] as const) {
             delete w[k];
             if (d) Object.defineProperty(window, k, d);

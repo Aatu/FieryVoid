@@ -1,0 +1,8 @@
+[
+{"n":"ShipMovementAnimation","keys":["update","stop","cleanUp","render","getPositionAndFacingAtTime","getStartPosition","getLength","setDuration","getDuration","setTime"],"statics":[],"own":false},
+{"n":"LogAnimation","keys":["render","addLogEntryFire","addLogEntryDestroyed","addLogEntryLaunch","addLogEntryMove","cleanUp"],"statics":[],"own":false},
+{"n":"CameraPositionAnimation","keys":["render","getDuration"],"statics":[],"own":false},
+{"n":"ShipDestroyedAnimation","keys":["render","getDuration","cleanUp"],"statics":["cachedAudio","playExplosionSound"],"own":false},
+{"n":"ShipJumpAnimation","keys":["render","getDuration","cleanUp"],"statics":[],"own":false},
+{"n":"HexTargetedWeaponFireAnimation","keys":["render","getDuration","cleanUp"],"statics":[],"own":false}
+]

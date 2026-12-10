@@ -481,7 +481,7 @@ describe('FighterIcon: rendered craft card and what its hovers, touches and heal
         expect(parentClick, 'clicks reaching the parent').toBeGreaterThan(20);
         expect(prevented, 'clicks prevented').toBeGreaterThan(20);
         expect(errors, 'runs with errors').toBeLessThan(seeds / 10);
-    });
+    }, 60_000); // heavy: ~10 s alone, slower under the full suite's load
 });
 
 describe('FighterList: one card per craft', () => {
@@ -491,5 +491,5 @@ describe('FighterList: one card per craft', () => {
         expect(cards.filter((n) => n >= 3).length, 'lists of three or more cards').toBeGreaterThan(50);
         expect(cards.filter((n) => n === 0).length, 'empty lists').toBeGreaterThan(5);
         expect(runs.flatMap((r) => r.calls).filter((e) => e[1] === 'uiEvents.relay').length, 'relays from list cards').toBeGreaterThan(30);
-    });
+    }, 60_000); // heavy: ~10 s alone, slower under the full suite's load
 });

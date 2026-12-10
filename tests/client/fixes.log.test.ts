@@ -48,7 +48,10 @@ describe('combatLog.logDestroyedShip', () => {
                     expect(got.html).toContain('>42</span>');
                     expect(run(raw, name, jumped).result).toHaveProperty('threw');
                 } else {
-                    expect(run(raw, name, jumped), label).toEqual(got);
+                    // the HYPERSPACE: header on a jump is a TS feature (support/legacyFixes/tsFeatures.ts): raw legacy has none
+                    const header = '<span class="logheader hyperspace leaving">HYPERSPACE: </span>';
+                    expect(got.html.includes(header), label).toBe(jumped);
+                    expect(run(raw, name, jumped), label).toEqual({ ...got, html: got.html.replace(header, '') });
                 }
             }
         }

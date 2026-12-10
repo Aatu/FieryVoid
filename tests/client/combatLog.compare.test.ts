@@ -500,7 +500,11 @@ describe('client/combatLog.js (window.combatLog and its ready handlers)', () => 
     it('publishes the same members, in the same order, with the same names', async () => {
         const legacy = await runLegacy(SPECS[0]!);
         const ts = await runTs(SPECS[0]!);
-        expect(ts.shape).toEqual(legacy.shape);
+        // TS-only members (features added after the legacy client was frozen): present in the TS, left out of the comparison
+        const TS_ONLY = ['logHangarLaunch'];
+        const { keys, plain } = ts.shape as { keys: string[]; plain: Record<string, unknown> };
+        for (const key of TS_ONLY) expect(keys).toContain(key);
+        expect({ keys: keys.filter((k) => !TS_ONLY.includes(k)), plain: Object.fromEntries(Object.entries(plain).filter(([k]) => !TS_ONLY.includes(k))) }).toEqual(legacy.shape);
         expect((legacy.shape as Any).keys.length).toBeGreaterThanOrEqual(40);
     });
 

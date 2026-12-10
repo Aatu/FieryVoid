@@ -499,7 +499,7 @@ describe('SystemIcon: rendered icon and what its clicks, hovers, touches and rig
         const errors = runs.filter((r) => r.errors.length > 0).length;
         expect(errors, 'runs with errors').toBeLessThan(seeds / 10);
         (globalThis as Any).__iconGuardCounts = { counts, relays: relays.length, actions: actions.length, longPress, errors, noBar };
-    });
+    }, 60_000); // heavy: ~10 s alone, slower under the full suite's load
 });
 
 // ── Exports ─────────────────────────────────────────────────────────────────────────────────────

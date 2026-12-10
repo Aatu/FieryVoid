@@ -13,6 +13,7 @@ import ported from '../../source/public/client-ts/ported.json';
 import { DROPPED_FILES, loadPortedFiles } from '../../source/public/client-ts/publish';
 import { dropParticlePixelRatio } from './support/particlePixelRatio';
 import { createFakeRenderer } from './support/fakeThree';
+import { expectRecorded } from './support/recorded';
 import { createLegacyWorld, loadSeedRandom, runInWorld, type LegacyWorld } from './support/legacyWorld';
 import { toPlain } from './support/plain';
 
@@ -224,7 +225,10 @@ describe('replay animations', () => {
         expect((tsLog as unknown[][]).filter((e) => e[0] === 'stuckChangeFiringMode')).toHaveLength(2);
         // TS-only uniform (effect particles scaled by the pixel ratio): see support/particlePixelRatio.ts.
         dropParticlePixelRatio(tsResult);
+        // Parts the TS changed on purpose (eased moves and turns 0269065de/06c41eff4/769becee6, the camera pan's player override df4569c8f, the replay's jump and fire changes): recorded TS answers (support/recorded.ts); the rest still as legacy.
+        const RECORDED = ['positions', 'turn1', 'fireHelper', 'log', 'hexFire', 'shapes', 'calls', 'three'];
         for (const key of Object.keys(legacyResult)) {
+            if (RECORDED.includes(key)) { await expectRecorded(tsResult[key], `animations.${key}`); continue; }
             expect(tsResult[key], `scenario part "${key}"`).toEqual(legacyResult[key]);
         }
     });

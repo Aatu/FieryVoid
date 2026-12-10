@@ -36,6 +36,7 @@ import { gamelobbyFixes } from './legacyFixes/gamelobby';
 import { reactSystemFixes } from './legacyFixes/reactSystem';
 import { reactWindowFixes } from './legacyFixes/reactWindow';
 import { typesHolesFixes } from './legacyFixes/typesHoles';
+import { tsFeaturesFixes } from './legacyFixes/tsFeatures';
 
 const PUBLIC_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../legacy'); // the frozen legacy client
 
@@ -585,7 +586,8 @@ export const LEGACY_FIXES: LegacyFix[] = [
     ...rendererFixes, ...deploymentFixes, ...weaponModelFixes, ...miscFixes, ...ballisticFixes,
     ...ajaxFixes, ...shipMovementUiFixes, ...fleetPickersFixes, ...tooltipsFixes,
     ...panelsFixes, ...docsFixes, ...lobbyEnhFixes,
-    ...gamelobbyFixes, ...reactSystemFixes, ...reactWindowFixes, ...typesHolesFixes
+    ...gamelobbyFixes, ...reactSystemFixes, ...reactWindowFixes, ...typesHolesFixes,
+    ...tsFeaturesFixes
 ];
 
 function normalise(file: string): string {

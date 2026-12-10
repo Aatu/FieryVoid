@@ -246,7 +246,9 @@ function makeCollaborators(fx: Fixture) {
             hasCommittedJumpOut: logged('movement.hasCommittedJumpOut', (ship: Any) => ship.fxCommittedJump),
             getJumpingOutEngine: logged('movement.getJumpingOutEngine', (ship: Any) => ship.fxJumpEngine),
             isLegacyJumpEngine: logged('movement.isLegacyJumpEngine', (e: Any) => e.fxLegacy),
-            isPhaseInVortex: logged('movement.isPhaseInVortex', (ship: Any) => ship.fxPhase)
+            isPhaseInVortex: logged('movement.isPhaseInVortex', (ship: Any) => ship.fxPhase),
+            // a jump vortex (TS feature, support/legacyFixes/tsFeatures.ts): by id, so the seeded fixtures stay as they were
+            isAnyJumpVortex: logged('movement.isAnyJumpVortex', (ship: Any) => Number(ship.id) % 4 === 1)
         },
         power: {
             isOffline: logged('power.isOffline', (_ship: Any, sys: Any) => !!(sys && sys.fxOffline))

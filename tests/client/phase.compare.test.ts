@@ -47,6 +47,15 @@ describe('phase strategies', () => {
             expect(threw, `${name}: ${threw} of ${results.length} calls threw`).toBeLessThan(results.length / 3);
         }
 
+        // TS-only members (the replay going on through the turns, 4ba952b58 / 3fd3a8248): in the TS, left out of the comparison
+        const TS_ONLY = ['chaining', 'prefetched'];
+        expect(tsResult['ReplayPhaseStrategy:keys']).toEqual(expect.arrayContaining(TS_ONLY));
+        tsResult['ReplayPhaseStrategy:keys'] = (tsResult['ReplayPhaseStrategy:keys'] as string[]).filter((k) => !TS_ONLY.includes(k));
+        // ...and the cinematic replay's show/hide pass (replaySettings.showCinematicHidden: the facing arrows, the ballistics' areas)
+        const cinematicPass = (e: Any) => (e[0] === 'set' && /^icon\d+\.facingArrowSprite\.mesh\.visible$/.test(e[1])) || (e[0] === 'call' && e[1] === 'ballistic.refreshSceneObjects');
+        const tsLog = tsResult.log as Any[];
+        expect(tsLog.some(cinematicPass)).toBe(true);
+        tsResult.log = tsLog.filter((e) => !cinematicPass(e));
         for (const key of Object.keys(legacyResult)) {
             expect(tsResult[key], `scenario part "${key}"`).toEqual(legacyResult[key]);
         }

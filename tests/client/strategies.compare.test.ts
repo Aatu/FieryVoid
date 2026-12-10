@@ -12,6 +12,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import ported from '../../source/public/client-ts/ported.json';
 import { DROPPED_FILES, loadPortedFiles } from '../../source/public/client-ts/publish';
+import { expectRecorded } from './support/recorded';
 import { createLegacyWorld, type LegacyWorld } from './support/legacyWorld';
 import { forInKeys, outcome, toPlain } from './support/plain';
 
@@ -117,6 +118,7 @@ function stubs(log: unknown[]) {
             isDetected: (s: Any) => !!s.detected,
             movement: {
                 isAnyJumpVortex: (s: Any) => !!s.vortex,
+                isJumpVortexExit: (s: Any) => !!s.vortexExit,
                 getLastCommitedMove: (s: Any) => (s.movement ?? []).filter((m: Any) => m.commit !== false).pop() ?? null
             },
             systems: {
@@ -315,7 +317,7 @@ afterEach(() => {
 });
 
 describe('animation strategies', () => {
-    it('build and play the same timelines as the legacy ones', () => {
+    it('build and play the same timelines as the legacy ones', async () => {
         vi.useFakeTimers();
         Object.defineProperty(document, 'hidden', { value: false, configurable: true });
 
@@ -353,8 +355,16 @@ describe('animation strategies', () => {
             }
             return out;
         };
+        // Parts the TS changed on purpose (the replay's timeline: eased moves and turns, jumps and vortices in the
+        // movement, hangar launches, fighter fades): recorded TS answers (support/recorded.ts); the rest still as legacy.
+        const RECORDED = ['informativeTimes', 'informativeAnimations', 'informativeFiring', 'informativeEnd',
+            'defaultTimes', 'defaultAnimations', 'defaultFiring', 'defaultEnd', 'log'];
         for (const key of Object.keys(legacyResult)) {
             if (isPhasePart(key)) continue;
+            if (RECORDED.includes(key)) {
+                await expectRecorded(key === 'log' ? withoutPhaseRun(tsResult.log) : tsResult[key], `strategies.${key}`);
+                continue;
+            }
             if (key === 'log') {
                 expect(withoutPhaseRun(tsResult.log), 'scenario log, the phase replay left out').toEqual(withoutPhaseRun(legacyResult.log));
                 continue;
@@ -363,8 +373,9 @@ describe('animation strategies', () => {
         }
         expect(Object.keys(tsResult).filter(isPhasePart).sort()).toEqual(Object.keys(legacyResult).filter(isPhasePart).sort());
 
-        // The simultaneous (PHASE) replay: every move starts together; the firing waits for the last move to end;
-        // every shot starts once the firing does; the replay ends after the last animation.
+        // The simultaneous (PHASE) replay: every move starts together; the firing phase starts when the last move ends,
+        // but ships fire while they move (2f4e1d2f9): a shot starts from the movement's start to 75% of the way through it
+        // (FIRE_DURING_MOVE_SHARE), or at the firing phase; the replay ends after the last animation.
         const [moveStart, fireStart, endTime] = tsResult.phaseTimes as [number, number, number];
         const timed = (tsResult.phaseAnimations as Any[]).filter((a) => a.kind && typeof a.time === 'number');
         const moves = timed.filter((a) => a.kind === 'ShipMovementAnimation');
@@ -377,7 +388,8 @@ describe('animation strategies', () => {
         expect(fireStart).toBeGreaterThan((legacyResult.phaseTimes as number[])[1]!); // legacy's PHASE fired before the moves ended
         const fires = timed.filter((a) => a.kind === 'AllWeaponFire');
         expect(fires.length).toBeGreaterThan(0);
-        expect(fires.every((a) => a.time >= fireStart)).toBe(true);
+        expect(fires.every((a) => a.time >= moveStart && (a.time >= fireStart || a.time <= moveStart + 0.75 * (moveEnd - moveStart)))).toBe(true);
+        expect(fires.some((a) => a.time < moveEnd)).toBe(true);
         // ... each target's shots all at about the same time (AllWeaponFireAgainstShipAnimation's simultaneous)
         expect(fires.filter((a) => a.simultaneous !== true).map((a) => [a.rec[0], a.rec[8], a.time])).toEqual([]);
         const informative = (tsResult.informativeAnimations as Any[] | undefined) ?? [];

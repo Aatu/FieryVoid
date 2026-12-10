@@ -1,0 +1,6 @@
+{
+"duration": 7163.440903065454,
+"kinds": ["Animation","Animation","Animation","Animation","Animation","Animation","Animation","Animation","Animation","Animation","Animation","Animation","Animation"],
+"globalDuration": 0,
+"keys": ["duration","time","animations","shipIconContainer","movementAnimations","particleEmitterContainer","turn","logAnimation","allFire"]
+}

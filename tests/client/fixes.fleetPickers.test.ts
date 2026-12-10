@@ -18,7 +18,9 @@ const w = window as Any;
 const jq = w.jQuery;
 const KEYS = ['UI', '$', 'jQuery', 'gamedata', 'shipManager', 'fleetListManager'];
 const saved = Object.fromEntries(KEYS.map((k) => [k, w[k]]));
-afterEach(() => { vi.useRealTimers(); document.body.innerHTML = ''; for (const k of KEYS) { if (saved[k] === undefined) delete w[k]; else w[k] = saved[k]; } });
+// fleetList.ts sets up in a jQuery ready callback, which jQuery runs on a timer: let it run while
+// window.fleetListManager is still there (else it throws after the test, an unhandled error).
+afterEach(async () => { vi.useRealTimers(); await new Promise((resolve) => setTimeout(resolve, 0)); document.body.innerHTML = ''; for (const k of KEYS) { if (saved[k] === undefined) delete w[k]; else w[k] = saved[k]; } });
 
 const FILE = 'client/UI/vortexFacing.js';
 const START = 1_700_000_000_000;
