@@ -707,6 +707,7 @@ spl_autoload_register(
                 'civiliantanker' => '/server/model/ships/civilians/civilianTanker.php',
                 'civiliantolona' => '/server/model/ships/EscalationCivilian/CivilianTolona.php',
                 'claweagle' => '/server/model/ships/drazi/claweagle.php',
+                'clientselector' => '/server/lib/ClientSelector.php',
                 'cloakingdevice' => '/server/model/weapons/customTrek.php',
                 'cnc' => '/server/model/systems/baseSystems.php',
                 'cobra' => '/server/model/ships/raiders/cobra.php',
