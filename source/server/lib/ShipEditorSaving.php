@@ -59,9 +59,11 @@ class ShipEditorSaving
         }
         // the fighters' launch path (img/3d/ships.json "launch", renderer/shipModelCatalog.ts LaunchSettings);
         // "_default" is no class: its entry holds only the defaults' launch
-        $launchSent = array_key_exists('launch', $input);
-        if ($launchSent) {
-            list($error, $launch) = self::launch($input['launch']);
+        // ...and their docking path ("dock": the same settings, kept apart)
+        $paths = array(); //'launch' / 'dock' => the settings sent (null: none), for those sent
+        foreach (array('launch', 'dock') as $pathKey) {
+            if (!array_key_exists($pathKey, $input)) continue;
+            list($error, $paths[$pathKey]) = self::launch($input[$pathKey]);
             if ($error) return array(400, array('error' => $error));
         }
         $model = isset($input['model']) ? $input['model'] : null;
@@ -98,16 +100,16 @@ class ShipEditorSaving
         }
         $entry = isset($catalog[$phpclass]) && is_array($catalog[$phpclass]) ? $catalog[$phpclass] : array();
         if ($phpclass === self::DEFAULT_ENTRY) {
-            if ($launchSent) {
-                if ($launch) $entry['launch'] = $launch;
-                else unset($entry['launch']);
+            foreach ($paths as $pathKey => $settings) {
+                if ($settings) $entry[$pathKey] = $settings;
+                else unset($entry[$pathKey]);
             }
         } else if ($model === null) {
-            unset($entry['model'], $entry['scale'], $entry['height'], $entry['materials'], $entry['spin'], $entry['systems'], $entry['launch']);
+            unset($entry['model'], $entry['scale'], $entry['height'], $entry['materials'], $entry['spin'], $entry['systems'], $entry['launch'], $entry['dock']);
         } else {
-            if ($launchSent) {
-                if ($launch) $entry['launch'] = $launch;
-                else unset($entry['launch']);
+            foreach ($paths as $pathKey => $settings) {
+                if ($settings) $entry[$pathKey] = $settings;
+                else unset($entry[$pathKey]);
             }
             $entry['model'] = $model;
             $entry['scale'] = $scale;

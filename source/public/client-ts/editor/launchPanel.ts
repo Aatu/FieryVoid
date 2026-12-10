@@ -1,5 +1,7 @@
-// Ship editor: the hangar launch panel (#seLaunch). How the shown carrier's fighters fly out of its
-// hangar in the replay (renderer/hangarLaunch3D.ts), and a test of it.
+// Ship editor: the hangar launch panel (#seLaunch) and the hangar docking panel (#seDock), one each from
+// editLaunch (path 'launch' / 'dock'). How the shown carrier's fighters fly out of its hangar, or back into it
+// (the launch played backwards, with settings of its own: "dock"), in the replay (renderer/hangarLaunch3D.ts),
+// and a test of it. Everything below goes for both (the docking's ids seDock..., its entry key "dock").
 //
 // - The path's settings (shipModelCatalog.ts LaunchSettings) shown are the ship's: its own (the class's
 //   entry, "launch": only what differs from the defaults) over the defaults, saved with the rest of its
@@ -10,9 +12,9 @@
 //   direction (from the ship's nose) by the replay's own HangarLaunch. It ends in its place over the
 //   ship (stacked over it, as a flight in the carrier's hex is in the game) until the next test.
 import { Object3D } from 'three';
-import { HangarLaunch, type LaunchFlightIcon, type LaunchPlan } from '../renderer/hangarLaunch3D';
+import { HangarDock, HangarLaunch, type LaunchFlightIcon, type LaunchPlan } from '../renderer/hangarLaunch3D';
 import type { ModelledIcon } from '../renderer/shipModels3D';
-import { DEFAULT_ENTRY, DEFAULT_LAUNCH, LAUNCH_KEYS, LAUNCH_LIMITS, type LaunchSettings, type ShipModelCatalog } from '../renderer/shipModelCatalog';
+import { DEFAULT_ENTRY, DEFAULT_PATH, LAUNCH_KEYS, LAUNCH_LIMITS, type HangarPath, type LaunchSettings, type ShipModelCatalog } from '../renderer/shipModelCatalog';
 import type { EditorShip, EditorSystem, ShipEditorView } from './shipEditor';
 
 /** The game's flight formation: each fighter's place by its location, [direction (degrees), distance]
@@ -67,7 +69,7 @@ function testFlight(fighter: EditorShip, count: number): ModelledIcon & LaunchFl
         const at = formationPoint(location);
         sprite.position.set(at.x, at.y, 0);
         formation.add(sprite);
-        return { mesh: sprite };
+        return { mesh: sprite, hide: () => { sprite.visible = false; }, show: () => { sprite.visible = true; } };
     });
     return {
         ship: { id: -1, phpclass: fighter.phpclass, canvasSize: fighter.canvasSize },
@@ -81,12 +83,12 @@ function testFlight(fighter: EditorShip, count: number): ModelledIcon & LaunchFl
     };
 }
 
-/** Saves the launch defaults (the file's "_default" entry) through shipEditorSave.php. */
-async function postDefaults(launch: Partial<LaunchSettings>): Promise<{ ok: boolean; message: string }> {
+/** Saves the launch or docking defaults (the file's "_default" entry) through shipEditorSave.php. */
+async function postDefaults(path: HangarPath, launch: Partial<LaunchSettings>): Promise<{ ok: boolean; message: string }> {
     try {
         const response = await fetch('shipEditorSave.php', {
             method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ phpclass: DEFAULT_ENTRY, model: null, launch: Object.keys(launch).length ? launch : null })
+            body: JSON.stringify({ phpclass: DEFAULT_ENTRY, model: null, [path]: Object.keys(launch).length ? launch : null })
         });
         const body = await response.json().catch(() => ({})) as { error?: string };
         return response.ok ? { ok: true, message: 'Defaults saved' } : { ok: false, message: body.error ?? `Not saved (${response.status})` };
@@ -103,9 +105,13 @@ export function editLaunch(options: {
     factionShips: () => readonly EditorShip[];
     /** The ship's entry changed (the model panel's Save has something to write). */
     onChange: () => void;
+    /** The launch (default) or the docking. */
+    path?: HangarPath;
 }) {
     const { view, catalog } = options;
-    const $ = (id: string) => document.getElementById(id)!;
+    const path: HangarPath = options.path ?? 'launch';
+    const prefix = path === 'dock' ? 'seDock' : 'seLaunch';
+    const $ = (id: string) => document.getElementById(id.replace(/^seLaunch/, prefix))!;
     const panel = $('seLaunch');
     const hangarSelect = $('seLaunchHangar') as HTMLSelectElement;
     const countInput = $('seLaunchCount') as HTMLInputElement;
@@ -117,14 +123,14 @@ export function editLaunch(options: {
     countInput.value = String(DEFAULT_TEST_FIGHTERS);
 
     let ship: EditorShip | null = null;
-    let test: { icon: ModelledIcon & LaunchFlightIcon; launch: HangarLaunch } | null = null;
+    let test: { icon: ModelledIcon & LaunchFlightIcon; launch: HangarLaunch | HangarDock } | null = null;
 
     const setStatus = (text: string, error = false) => {
         status.textContent = text;
         status.classList.toggle('is-error', error);
     };
     /** The settings shown: the ship's own over the defaults. */
-    const shown = (): LaunchSettings => (ship ? catalog.launchSettings(ship.phpclass) : catalog.defaultLaunch());
+    const shown = (): LaunchSettings => (ship ? catalog.pathSettings(path, ship.phpclass) : catalog.defaultPath(path));
 
     const fill = () => {
         const settings = shown();
@@ -134,7 +140,7 @@ export function editLaunch(options: {
             if (document.activeElement !== inputs[key]) inputs[key].value = String(settings[key]);
             // a ship's own settings need its entry (a model)
             inputs[key].disabled = !ownEntry;
-            inputs[key].classList.toggle('is-own', ownEntry?.launch?.[key] !== undefined);
+            inputs[key].classList.toggle('is-own', ownEntry?.[path]?.[key] !== undefined);
         }
     };
 
@@ -176,9 +182,9 @@ export function editLaunch(options: {
         }
         const entry = ship ? catalog.entry(ship.phpclass) : null;
         if (!ship || !entry) return;
-        const own = launchDiff(settings, catalog.defaultLaunch());
-        if (Object.keys(own).length) entry.launch = own;
-        else delete entry.launch;
+        const own = launchDiff(settings, catalog.defaultPath(path));
+        if (Object.keys(own).length) entry[path] = own;
+        else delete entry[path];
         catalog.set(ship.phpclass, entry);
         options.onChange();
         setStatus('Not saved (Save, bottom right)');
@@ -191,8 +197,8 @@ export function editLaunch(options: {
     /** The ship's own settings dropped: it uses the defaults. */
     const dropOwn = (): boolean => {
         const entry = ship ? catalog.entry(ship.phpclass) : null;
-        if (!ship || !entry?.launch) return false;
-        delete entry.launch;
+        if (!ship || !entry?.[path]) return false;
+        delete entry[path];
         catalog.set(ship.phpclass, entry);
         options.onChange();
         return true;
@@ -208,11 +214,11 @@ export function editLaunch(options: {
         const settings = shown();
         saveDefaultsButton.disabled = true;
         setStatus('Saving…');
-        const defaults = launchDiff(settings, { ...DEFAULT_LAUNCH });
-        const result = await postDefaults(defaults);
+        const defaults = launchDiff(settings, { ...DEFAULT_PATH[path] });
+        const result = await postDefaults(path, defaults);
         saveDefaultsButton.disabled = false;
         if (!result.ok) return setStatus(result.message, true);
-        catalog.setDefaultLaunch(defaults);
+        catalog.setDefaultPath(path, defaults);
         const hadOwn = dropOwn();
         fill();
         setStatus(hadOwn ? 'Defaults saved - this ship now uses them' : 'Defaults saved');
@@ -251,14 +257,26 @@ export function editLaunch(options: {
             at: { x: 0, y: 0 },
             facing: -Number(directionSelect.value) * 60, // as the game's -hexFacingToAngle
             carrierFacing: 0,
-            settings: () => catalog.launchSettings(shown.phpclass),
+            settings: () => catalog.pathSettings(path, shown.phpclass),
             canFly: () => true,
             animated: true
         };
-        const launch = new HangarLaunch(0, plan, null, () => view.shipModels);
+        // docking: the flight starts in its place (as the launch ends) and flies back into the hangar
+        const launch = path === 'dock'
+            ? new HangarDock(0, {
+                flightIcon: icon, carrierIcon: carrierIcon as never, hangarId, whole: true,
+                sprites: icon.fighterSprites as unknown as { hide(): void; show(): void }[],
+                settings: plan.settings, canFly: () => true, animated: true
+            }, () => view.shipModels)
+            : new HangarLaunch(0, plan, null, () => view.shipModels);
+        if (path === 'dock') {
+            icon.setPosition(plan.at);
+            icon.setFacing(plan.facing);
+            icon.show();
+        }
         test = { icon, launch };
         view.addIcon(icon);
-        setStatus(`Launching ${fighter.shipClass}`);
+        setStatus(`${path === 'dock' ? 'Docking' : 'Launching'} ${fighter.shipClass}`);
         let start: number | null = null;
         view.animate((now) => {
             if (start === null) {

@@ -19,6 +19,9 @@
 //   that differ from the defaults: { "run": 43, "approach": 26, "curve": 0.6, "lift": 0, "flightMs": 1400, "gapMs": 140,
 //   "startSize": 0.5, "settle": 0.2, "ease": 3 } (LaunchSettings). Set in the ship editor (editor/launchPanel.ts).
 //   The defaults themselves: the code's (DEFAULT_LAUNCH), over which the file's "_default" entry's launch.
+// - dock: how fighters fly back into the class's hangars in the replay (hangarLaunch3D.ts HangarDock, the launch
+//   played backwards): the same settings as launch, kept apart (DEFAULT_DOCK, "_default"'s dock). Set in the ship
+//   editor's docking panel (editor/launchPanel.ts).
 // What this file does not know an entry keeps. One entry per class: a variant sharing a model has an entry of its own.
 //
 // The page loads the file once (shipModelCatalog); the ship editor changes it there and saves it
@@ -53,6 +56,12 @@ export const LAUNCH_LIMITS: Readonly<Record<keyof LaunchSettings, readonly [numb
     run: [0, 500], approach: [0, 500], curve: [0, 2], lift: [-500, 500], flightMs: [100, 10000], gapMs: [0, 5000], startSize: [0.01, 1], settle: [0, 1], ease: [1, 8]
 };
 export const LAUNCH_KEYS = Object.keys(DEFAULT_LAUNCH) as (keyof LaunchSettings)[];
+/** The docking's defaults in the code: as the launch's (the dock is the launch played backwards). */
+export const DEFAULT_DOCK: Readonly<LaunchSettings> = { ...DEFAULT_LAUNCH };
+/** A fighter's path to or from a hangar: flying out (launch) or back in (dock); its entry key in the file. */
+export type HangarPath = 'launch' | 'dock';
+/** The code's defaults for each. */
+export const DEFAULT_PATH: Readonly<Record<HangarPath, Readonly<LaunchSettings>>> = { launch: DEFAULT_LAUNCH, dock: DEFAULT_DOCK };
 /** The file's entry for the defaults (not a ship class). */
 export const DEFAULT_ENTRY = '_default';
 
@@ -70,7 +79,7 @@ export function parseLaunch(given: unknown): Partial<LaunchSettings> | null {
 
 export interface ShipModelEntry {
     model: string; scale?: number; height?: number; materials?: Record<string, string>; spin?: SpinSettings;
-    systems?: SystemPositionsEntry; launch?: Partial<LaunchSettings>; [more: string]: unknown
+    systems?: SystemPositionsEntry; launch?: Partial<LaunchSettings>; dock?: Partial<LaunchSettings>; [more: string]: unknown
 }
 export interface ModelSettings { path: string; scale: number; height: number; materials: Record<string, string>; spin: SpinSettings | null }
 
@@ -119,10 +128,11 @@ export function parseCatalog(json: unknown): Record<string, ShipModelEntry> {
             if (spin) entry.spin = spin;
             else delete entry.spin;
         }
-        if (entry.launch !== undefined) {
-            const launch = parseLaunch(entry.launch);
-            if (launch) entry.launch = launch;
-            else delete entry.launch;
+        for (const key of ['launch', 'dock'] as const) {
+            if (entry[key] === undefined) continue;
+            const settings = parseLaunch(entry[key]);
+            if (settings) entry[key] = settings;
+            else delete entry[key];
         }
         if (entry.systems !== undefined) {
             const systems = parseSystems(entry.systems);
@@ -138,6 +148,8 @@ export class ShipModelCatalog {
     private entries: Record<string, ShipModelEntry> | null = null;
     /** The file's own launch defaults ("_default"), over DEFAULT_LAUNCH. */
     private launchDefaults: Partial<LaunchSettings> = {};
+    /** ... and docking defaults ("_default"'s dock), over DEFAULT_DOCK. */
+    private dockDefaults: Partial<LaunchSettings> = {};
     private loading: Promise<void> | null = null;
 
     constructor(private readonly fetcher: () => typeof fetch = () => fetch) { }
@@ -150,7 +162,9 @@ export class ShipModelCatalog {
                 const response = await this.fetcher()(CATALOG_PATH, { cache: 'no-cache' });
                 const json = response.ok ? await response.json() as unknown : {};
                 this.entries = parseCatalog(json);
-                this.launchDefaults = parseLaunch((json as Record<string, { launch?: unknown } | undefined> | null)?.[DEFAULT_ENTRY]?.launch) ?? {};
+                const defaults = (json as Record<string, { launch?: unknown; dock?: unknown } | undefined> | null)?.[DEFAULT_ENTRY];
+                this.launchDefaults = parseLaunch(defaults?.launch) ?? {};
+                this.dockDefaults = parseLaunch(defaults?.dock) ?? {};
             } catch {
                 this.entries = {};
             }
@@ -190,6 +204,34 @@ export class ShipModelCatalog {
     /** The editor's change to the defaults (only what differs from the code's is kept). */
     setDefaultLaunch(launch: Partial<LaunchSettings>): void {
         this.launchDefaults = { ...launch };
+    }
+
+    /** How the class's fighters fly back into its hangars (docking): its own settings over the defaults. */
+    dockSettings(phpclass: string | undefined): LaunchSettings {
+        return { ...this.defaultDock(), ...(phpclass ? this.entries?.[phpclass]?.dock : undefined) };
+    }
+
+    /** The docking defaults: the code's, over which the file's. */
+    defaultDock(): LaunchSettings {
+        return { ...DEFAULT_DOCK, ...this.dockDefaults };
+    }
+
+    setDefaultDock(dock: Partial<LaunchSettings>): void {
+        this.dockDefaults = { ...dock };
+    }
+
+    /** The launch's or the docking's (pathSettings / defaultPath / setDefaultPath: by HangarPath). */
+    pathSettings(path: HangarPath, phpclass: string | undefined): LaunchSettings {
+        return path === 'dock' ? this.dockSettings(phpclass) : this.launchSettings(phpclass);
+    }
+
+    defaultPath(path: HangarPath): LaunchSettings {
+        return path === 'dock' ? this.defaultDock() : this.defaultLaunch();
+    }
+
+    setDefaultPath(path: HangarPath, settings: Partial<LaunchSettings>): void {
+        if (path === 'dock') this.setDefaultDock(settings);
+        else this.setDefaultLaunch(settings);
     }
 
     /** A copy of the class's entry, as the file has it (with what this file does not know). */

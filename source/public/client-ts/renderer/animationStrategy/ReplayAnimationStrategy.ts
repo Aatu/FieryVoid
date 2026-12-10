@@ -1447,7 +1447,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
                 }).filter((sprite): sprite is NonNullable<typeof sprite> => Boolean(sprite));
                 if (!sprites.length) continue;
                 const settings = () => {
-                    const base = shipModelCatalog.launchSettings(carrier.phpclass);
+                    const base = shipModelCatalog.dockSettings(carrier.phpclass);
                     return cinematic ? { ...base, flightMs: base.flightMs / 2, gapMs: base.gapMs / 2 } : base;
                 };
                 const canFly = () => Boolean(shipModelCatalog.settingsFor(flight.phpclass))

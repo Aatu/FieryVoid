@@ -165,6 +165,7 @@ $showcase = isset($_GET['showcase']) && is_string($_GET['showcase']) && $_GET['s
         </div>
         <button type="button" id="seManageSystems" class="se-small se-manage">Manage system locations</button>
         <button type="button" id="seLaunchOpen" class="se-small se-manage">Hangar launch</button>
+        <button type="button" id="seDockOpen" class="se-small se-manage">Hangar docking</button>
         <button type="button" id="seSave" class="se-save">Save</button>
         <div id="seSaveStatus" class="se-save-status"></div>
 <?php if (!$canSave): ?>
@@ -200,6 +201,36 @@ $showcase = isset($_GET['showcase']) && is_string($_GET['showcase']) && $_GET['s
         <button type="button" id="seLaunchSaveDefaults" class="se-small">Save defaults</button>
         <div id="seLaunchStatus" class="se-save-status"></div>
         <p class="se-help">Run: straight out of the hangar &middot; Approach: lined up before its place &middot; Curve: how wide it swings out after the run (0 tight, 1 wide) &middot; Lift: the curve after the run raised (negative: lowered) - game units, a hex is 86.6. Ease: 1 even speed, higher slows more into place. Start size: the fighter's size at the hangar (0.5: half), full size halfway through its flight. Settle: share of the flight. Highlighted: this ship's own. This ship's settings save with the Save button at the bottom. Save defaults: the values shown become every ship's defaults.</p>
+    </aside>
+
+    <!-- ...and its fighters' docking path, the launch backwards (img/3d/ships.json "dock",
+         editor/launchPanel.ts path 'dock') and a test docking. Same fields, its own settings. -->
+    <aside id="seDock" class="se-system se-launch se-dock" hidden>
+        <button type="button" id="seDockClose" class="se-close" title="Close" aria-label="Close">&times;</button>
+        <div class="se-system-head">
+            <span class="se-system-label">Hangar docking</span>
+        </div>
+        <label class="se-field">Hangar <select id="seDockHangar"></select></label>
+        <div class="se-launch-grid">
+            <label>Fighters <input id="seDockCount" type="number" min="1" max="12" step="1"></label>
+            <label id="seDockDirectionRow">Direction <select id="seDockDirection"></select></label>
+        </div>
+        <button type="button" id="seDockTest" class="se-save">Test animation</button>
+        <div class="se-launch-grid">
+            <label>Run <input id="seDock_run" type="text" inputmode="decimal"></label>
+            <label>Approach <input id="seDock_approach" type="text" inputmode="decimal"></label>
+            <label>Curve <input id="seDock_curve" type="text" inputmode="decimal"></label>
+            <label>Lift <input id="seDock_lift" type="text" inputmode="decimal"></label>
+            <label>Ease <input id="seDock_ease" type="text" inputmode="decimal"></label>
+            <label>Flight ms <input id="seDock_flightMs" type="text" inputmode="decimal"></label>
+            <label>Gap ms <input id="seDock_gapMs" type="text" inputmode="decimal"></label>
+            <label>Start size <input id="seDock_startSize" type="text" inputmode="decimal"></label>
+            <label>Settle <input id="seDock_settle" type="text" inputmode="decimal"></label>
+        </div>
+        <button type="button" id="seDockReset" class="se-small">Use defaults</button>
+        <button type="button" id="seDockSaveDefaults" class="se-small">Save defaults</button>
+        <div id="seDockStatus" class="se-save-status"></div>
+        <p class="se-help">Docking is the launch played backwards, its turn at the hangar end. Run: straight out of the hangar &middot; Approach: lined up before its place &middot; Curve: how wide it swings out after the run (0 tight, 1 wide) &middot; Lift: the curve after the run raised (negative: lowered) - game units, a hex is 86.6. Ease: 1 even speed, higher slows more into place. Start size: the fighter's size at the hangar (0.5: half), full size halfway through its flight. Settle: share of the flight. Highlighted: this ship's own. This ship's settings save with the Save button at the bottom. Save defaults: the values shown become every ship's defaults.</p>
     </aside>
 
 <?php endif; ?>

@@ -495,6 +495,11 @@ export async function startShipEditor(): Promise<void> {
         factionShips: () => ships, onChange: () => modelPanel.changed()
     });
     $('seLaunchOpen').addEventListener('click', () => launch.open());
+    const dock = editLaunch({
+        view, catalog: shipModelCatalog, canSave: editorPage.editorCanSave === true,
+        factionShips: () => ships, onChange: () => modelPanel.changed(), path: 'dock'
+    });
+    $('seDockOpen').addEventListener('click', () => dock.open());
     view.onModel = (model) => {
         colours.setModel(model);
         modelPanel.setModel(model);
@@ -505,6 +510,7 @@ export async function startShipEditor(): Promise<void> {
         modelPanel.setShip(ship.phpclass);
         view.show(ship);
         launch.setShip(ship);
+        dock.setShip(ship);
         systems.setShip(ship);
         info.textContent = '';
         info.append(element('strong', '', ship.shipClass), element('div', '', ship.phpclass));
