@@ -3,3 +3,6 @@
 # fvbuild.ps1 -Check can byte-compare a fresh generation against the checkout
 source/autoload.php text eol=lf
 source/autoload_old.php text eol=lf
+# The TS client, sources and built dist, stays LF on every checkout. The built .map files embed the
+# source text, so CRLF sources on a Windows checkout made every build rewrite them (~11 MB a build).
+source/public/client-ts/** text=auto eol=lf

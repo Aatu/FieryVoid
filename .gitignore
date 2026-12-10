@@ -37,3 +37,6 @@ docker/php/varconfig.local.php
 
 # Local design/implementation plans (*_PLAN.md etc.) - kept on disk, not in the repo
 /plans/
+# The TS client's source maps are built locally only (vite.client-ts.config.mjs): they were most of the
+# built client's size in git history, and the live site doesn't need them.
+/source/public/client-ts/dist/**/*.map
