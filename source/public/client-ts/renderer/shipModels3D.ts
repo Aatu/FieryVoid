@@ -304,7 +304,19 @@ export const STACK_REACH_NEAR = 36;
 export const STACK_REACH_FAR = 86.6;
 
 /** A ship's place for stacking: where it is, and the hexes (key and centre) it starts and ends its move in. */
-export interface StackPlace { x: number; y: number; hexes: readonly { key: string; x: number; y: number }[] }
+export interface StackPlace {
+    x: number; y: number; hexes: readonly { key: string; x: number; y: number }[];
+    /**
+     * The cinematic replay (all moves at once): how far through its move it is (0..1). Given (on any ship), the stack
+     * goes from the turn's start (each ship in its `start` hex) to its end (in its `end` hex), each ship's height
+     * eased from one to the other as it moves - no dip in mid-move, no stacking on the way (stack()).
+     */
+    progress?: number;
+    /** The hex it starts the turn in (its key); null: not on the board then (deployed, launched or jumped in this turn). */
+    start?: string | null;
+    /** The hex it ends the turn in; null: gone by then (destroyed, jumped out or docked this turn). */
+    end?: string | null;
+}
 
 /** How far two ships share a stack (0..1): both near the centre of a hex they share, eased in and out. */
 export function sharing(a: StackPlace, b: StackPlace): number {
@@ -322,6 +334,26 @@ export function sharing(a: StackPlace, b: StackPlace): number {
 
 /** One ship (or flight) in a hex's stack: its models, its own height and its models' half thickness. */
 interface StackMember { icon: ModelledIcon; holders: Group[]; height: number; half: number }
+
+/**
+ * The stack with every ship in one hex (hexOf: its key, null for a ship not there), lowest first in `sorted`: each
+ * ship's lift over its own height (only those in a hex). Each next one in a hex at least its own height and clear of
+ * the one below (as ShipModels3D.stack).
+ */
+function stackLifts(sorted: readonly StackMember[], hexOf: (member: StackMember) => string | null): Map<StackMember, number> {
+    const lifts = new Map<StackMember, number>();
+    const top = new Map<string, { z: number; half: number }>();
+    for (const member of sorted) {
+        const hex = hexOf(member);
+        if (hex === null) continue;
+        const half = Math.max(member.half, STACK_MIN_HALF);
+        const below = top.get(hex);
+        const z = below ? Math.max(member.height, below.z + below.half + STACK_GAP + half) : member.height;
+        top.set(hex, { z, half });
+        lifts.set(member, z - member.height);
+    }
+    return lifts;
+}
 
 export class ShipModels3D {
     private readonly models = new Map<string, Promise<Object3D | null>>();
@@ -425,7 +457,22 @@ export class ShipModels3D {
     private stack(members: StackMember[], boardZScale: number, time: number): void {
         const placeOf = this.stackPlace;
         const targets = new Map<StackMember, number>();
-        if (placeOf && members.length > 1) {
+        const placed = placeOf ? new Map(members.map((member) => [member, placeOf(member.icon)] as const)) : null;
+        if (placed && members.length > 1 && [...placed.values()].some((place) => place.progress !== undefined)) {
+            // the cinematic replay: the turn's starting stack eased into its ending one, each ship by its own move
+            const order = this.stackOrder ?? ((a: ModelledIcon, b: ModelledIcon) => (a.ship.id ?? 0) - (b.ship.id ?? 0));
+            const sorted = [...members].sort((a, b) => order(a.icon, b.icon));
+            const from = stackLifts(sorted, (member) => placed.get(member)!.start ?? null);
+            const to = stackLifts(sorted, (member) => placed.get(member)!.end ?? null);
+            for (const member of sorted) {
+                // not there at the start (or gone by the end): as at the other end
+                const start = from.get(member) ?? to.get(member) ?? 0;
+                const end = to.get(member) ?? start;
+                const t = MathUtils.clamp(placed.get(member)!.progress ?? 1, 0, 1);
+                const lift = start + (end - start) * t * t * (3 - 2 * t);
+                if (lift > 0) targets.set(member, lift);
+            }
+        } else if (placeOf && members.length > 1) {
             const order = this.stackOrder ?? ((a: ModelledIcon, b: ModelledIcon) => (a.ship.id ?? 0) - (b.ship.id ?? 0));
             const sorted = [...members].sort((a, b) => order(a.icon, b.icon));
             const places = new Map(sorted.map((member) => [member, placeOf(member.icon)] as const));

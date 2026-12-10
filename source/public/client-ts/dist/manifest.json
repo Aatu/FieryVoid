@@ -17,8 +17,8 @@
       "_accessors-DrrnaEnT.js"
     ]
   },
-  "_shipModels3D-Bznp5mes.js": {
-    "file": "chunks/shipModels3D-Bznp5mes.js",
+  "_shipModels3D-D63qEjon.js": {
+    "file": "chunks/shipModels3D-D63qEjon.js",
     "name": "shipModels3D",
     "imports": [
       "_accessors-DrrnaEnT.js"
@@ -56,7 +56,7 @@
     "isEntry": true,
     "imports": [
       "_accessors-DrrnaEnT.js",
-      "_shipModels3D-Bznp5mes.js",
+      "_shipModels3D-D63qEjon.js",
       "_publishShared-DYo0vBvX.js"
     ]
   },
@@ -78,7 +78,7 @@
     "isEntry": true,
     "imports": [
       "_accessors-DrrnaEnT.js",
-      "_shipModels3D-Bznp5mes.js",
+      "_shipModels3D-D63qEjon.js",
       "_gamelobby-DkwlL-zL.js"
     ]
   }

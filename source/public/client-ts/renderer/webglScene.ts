@@ -14,6 +14,7 @@ import { legacyPrototype } from '../legacyCompat';
 import type { Point } from '../types/geometry';
 import type { ShipIcon } from './icon/ShipIcon';
 import type { Ship } from '../model/ship';
+import { replaySettings } from './replaySettings';
 import type { GameData } from '../types/gamedata';
 import type { BoardPayload } from '../types/events';
 import type { OrthographicCamera, Scene, Vector3, WebGLRenderer } from 'three';
@@ -413,12 +414,13 @@ export class webglScene {
                 const at = icon.getPosition();
                 const last = icon.getLastMovement();
                 const hexes = [icon.getFirstMovementOnTurn(last.turn).position, last.position];
-                return {
+                const place = {
                     x: at.x, y: at.y, hexes: hexes.map((hex) => {
                         const centre = this.coordinateConverter.fromHexToGame(hex);
                         return { key: hex.q + ',' + hex.r, x: centre.x, y: centre.y };
                     })
                 };
+                return { ...place, ...cinematicStack(icon, place.hexes[0]!.key, place.hexes[1]!.key) };
             };
             // lowest the ship that was in the hex first: lower initiative moves first (hasBetterInitive
             // breaks ties by initiative bonus, then ship id)
@@ -952,4 +954,33 @@ export function installWebglSceneUiEventHandler(target: Window): void {
             target.webglScene.customEvent(name, payload);
         });
     }
+}
+
+/**
+ * The cinematic replay's stacking (ShipModels3D StackPlace progress/start/end): how far through its move the ship is
+ * (its own movement animation, else the movement step's), the hex it starts the turn in - none if it came onto the
+ * board this turn (deployed, launched, jumped in) - and the one it ends it in - none if it is gone by then (destroyed,
+ * jumped out, docked). Nothing outside the cinematic replay (the step-by-step replay and the game stack as they did).
+ */
+function cinematicStack(icon: ShipIcon, startHex: string, endHex: string): { progress?: number; start?: string | null; end?: string | null } {
+    const gamedata = window.gamedata as unknown as { replay?: boolean; turn: number } | undefined;
+    if (!gamedata?.replay || !replaySettings.simultaneous) return {};
+    const strategy = (window.webglScene as unknown as { phaseDirector?: { phaseStrategy?: { animationStrategy?: {
+        movementAnimations?: Record<string, { time: number; getDuration(): number } | undefined>;
+        totalAnimationTime?: number; movementPhaseStartTime?: number | null; firingPhaseStartTime?: number | null;
+    } } } } | undefined)?.phaseDirector?.phaseStrategy?.animationStrategy;
+    if (!strategy?.movementAnimations || typeof strategy.totalAnimationTime !== 'number') return {};
+    const now = strategy.totalAnimationTime;
+    const ship = icon.ship as Ship;
+    const own = strategy.movementAnimations[String(ship.id)];
+    let progress = 1;
+    if (own && own.getDuration() > 0) progress = (now - own.time) / own.getDuration();
+    else if (strategy.movementPhaseStartTime != null && strategy.firingPhaseStartTime != null && strategy.firingPhaseStartTime > strategy.movementPhaseStartTime) {
+        progress = (now - strategy.movementPhaseStartTime) / (strategy.firingPhaseStartTime - strategy.movementPhaseStartTime);
+    }
+    const turn = gamedata.turn;
+    const sm = window.shipManager;
+    const arrived = Number(sm.getTurnDeployed(ship)) === turn || Number(ship.hangarLaunchTurn) === turn;
+    const gone = sm.getTurnDestroyed(ship) === turn || (Boolean(ship.removed) && Number(ship.removedTurn) === turn);
+    return { progress, start: arrived ? null : startHex, end: gone ? null : endHex };
 }
