@@ -5,8 +5,8 @@
 import '../UI/reactJs/UI';
 import { registerClientTs } from '../clientInfo';
 import ported from '../ported.json';
-import { loadPortedFiles } from '../publish';
+import { loadLobbyFiles } from '../publishLobby';
 
-loadPortedFiles(Object.keys(ported.lobby));
+loadLobbyFiles(Object.keys(ported.lobby));
 registerClientTs('lobby');
 console.info('[FieryVoid] TypeScript client loaded (lobby)');

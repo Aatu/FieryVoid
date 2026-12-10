@@ -7,8 +7,8 @@ import '../threeGlobal';
 import '../UI/reactJs/UI';
 import { registerClientTs } from '../clientInfo';
 import ported from '../ported.json';
-import { loadPortedFiles } from '../publish';
+import { loadGameFiles } from '../publishGame';
 
-loadPortedFiles(Object.keys(ported.game));
+loadGameFiles(Object.keys(ported.game));
 registerClientTs('game');
 console.info('[FieryVoid] TypeScript client loaded (game)');
