@@ -1494,6 +1494,11 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 			.filter((ship: Ship) => !window.shipManager.isDestroyed(ship) && !ship.removed)
 			.filter((ship: Ship) => !ship.pendingDeployDock && !ship.pendingLcvDeployDock)
 			.filter((ship: Ship) => ship.spawned === undefined || ship.spawned === -1) //spawns never pre-place
+			/* A unit that comes in WITH another (arrivalVia: the opener it claimed - a carrier jumping in with it
+			   aboard, a held exit, a gate) opens no jump point of its own: the opener's marker is the one. Without
+			   this a flight arriving in its carrier's hangar (game 4558: the Hyperion's Aurora flight) marked its
+			   LAUNCH hex - its committed deploy move, where the carrier lets it out - as a second jump point. */
+			.filter((ship: Ship) => !(Number((ship as { arrivalVia?: number | null }).arrivalVia) > 0))
 			.forEach((ship: Ship) => {
 				const move = getCommittedDeployMove(ship);
 				if (!move) return;
