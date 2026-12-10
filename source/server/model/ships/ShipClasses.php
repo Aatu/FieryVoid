@@ -59,6 +59,10 @@ class BaseShip {
     /* ...and the carrier and bay it came out of on that turn ({carrier: ship id, hangar: system id}), for
        the replay's launch animation (hangarLaunch3D.ts); null for an escape. Set with hangarLaunchTurn. */
     public $hangarLaunchFrom = null;
+    /* A fighter flight that docked (all or some of its craft) into a carrier's hangar: {carrier: ship id, hangar:
+       system id, turn}, the latest dock. Set per LOAD by Hangar::onIndividualNotesLoaded from the hangarDockEvent
+       notes, never persisted; read by the replay's docking animation (hangarLaunch3D.ts HangarDock). */
+    public $hangarDockInto = null;
     /* JUMP_POINTS_PLAN.md Stage 4 x Hangar Ops: this unit was sitting in a carrier's hangar when
        that carrier left through a jump vortex, so it is in hyperspace too. Set per LOAD by
        TacGamedata::markJumpedDockedFlights (never persisted - it is derived from the carrier), and
@@ -983,6 +987,7 @@ class BaseShip {
         }
         if ($this->hangarLaunchTurn !== null) $strippedShip->hangarLaunchTurn = $this->hangarLaunchTurn; //only on a launched unit
         if ($this->hangarLaunchFrom !== null) $strippedShip->hangarLaunchFrom = $this->hangarLaunchFrom;
+        if ($this->hangarDockInto !== null) $strippedShip->hangarDockInto = $this->hangarDockInto;
         //Emitted only when true, so every other unit's payload is byte-identical to before (the
         //fleet list reads a plain falsy on anything that did not leave inside a carrier).
         if ($this->jumpedWithCarrier) $strippedShip->jumpedWithCarrier = true;

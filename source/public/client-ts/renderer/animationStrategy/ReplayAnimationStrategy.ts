@@ -35,7 +35,7 @@ import type { BallisticIconContainer } from '../icon/BallisticIconContainer';
 import type { Offset } from '../../model/hexagon/Offset';
 import type { Point } from '../../types/geometry';
 import { VortexEntry, VortexLifecycle, coneTip } from '../jumpVortex3D';
-import { HangarLaunch, type LaunchPlan } from '../hangarLaunch3D';
+import { HangarDock, HangarLaunch, type LaunchPlan } from '../hangarLaunch3D';
 import { shipModelCatalog } from '../shipModelCatalog';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -255,6 +255,12 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
             animateHangarLaunches.call(this, time, logAnimation, { start: this.movementPhaseStartTime, end: movementEnd });
             from = this.animations.length;
         }
+        // PHASE: the flights docking go into their carriers once the movement is over (the replay waits for them)
+        let dockEnd = time;
+        if (this.type === ReplayAnimationStrategy.type.PHASE) {
+            dockEnd = animateHangarDocks.call(this, movementEnd, true);
+            from = this.animations.length;
+        }
         time = settle(animateWeaponPreFire.call(this, time, logAnimation));
         let fireEnd: number;
         if (this.type === ReplayAnimationStrategy.type.PHASE) {
@@ -271,6 +277,9 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
         }
         time = fireEnd;
         if (this.type !== ReplayAnimationStrategy.type.PHASE) time = settle(animateHangarLaunches.call(this, time, logAnimation));
+        // step by step: the flights docking, after the launches, carrier by carrier
+        if (this.type !== ReplayAnimationStrategy.type.PHASE) time = settle(animateHangarDocks.call(this, time, false));
+        else time = Math.max(time, dockEnd);
         // PHASE: each ship blows up at its own moment, DESTRUCTION_FROM..DESTRUCTION_TO of the way through
         // the movement (seeded by the ship, so a rebuilt replay keeps it): gone before it stops moving
         if (this.type === ReplayAnimationStrategy.type.PHASE) {
@@ -1394,6 +1403,68 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
             if (!during) time = at + LAUNCH_PAUSE;
         }
         return time;
+    }
+
+    /**
+     * The flights docking into their carriers this turn (hangarDockInto): the launch played backwards (HangarDock), each
+     * flight's docking craft flying back into the bay - all of them at `time` (cinematic), or carrier by carrier with a
+     * camera pan (step by step). The docking craft do not fade as lost (jumpedCraft: null). Returns when they are in.
+     */
+    function animateHangarDocks(this: ReplayAnimationStrategy, time: number, cinematic: boolean): number {
+        const byCarrier = new Map<number, Ship[]>();
+        for (const flight of this.gamedata.ships) {
+            const into = flight.hangarDockInto;
+            if (!flight.flight || !into || Number(into.turn) !== Number(this.turn)) continue;
+            const list = byCarrier.get(into.carrier) ?? [];
+            list.push(flight);
+            byCarrier.set(into.carrier, list);
+        }
+        const view3D = (window as unknown as { webglScene?: { view3D?: boolean } }).webglScene?.view3D === true;
+        let end = time;
+        for (const [carrierId, flights] of byCarrier) {
+            const carrier = this.gamedata.getShip(carrierId);
+            const carrierIcon = carrier ? this.shipIconContainer.getByShip(carrier) : null;
+            const carrierMove = carrier ? window.shipManager.movement.getLastCommitedMove(carrier) : null;
+            if (!carrier || !carrierIcon || !carrierMove) continue;
+            let at = cinematic ? time : end;
+            if (!cinematic) {
+                const pan = new window.CameraPositionAnimation(window.coordinateConverter.fromHexToGame(new window.hexagon.Offset(carrierMove.position)), at);
+                this.animations.push(pan);
+                at += pan.getDuration(); // the camera there first
+            }
+            for (const flight of flights) {
+                const flightIcon = this.shipIconContainer.getByShip(flight) as unknown as FlightIcon & { fighters?: Record<string, { id: unknown; location?: number }> };
+                if (!flightIcon) continue;
+                const hangarId = flight.hangarDockInto!.hangar;
+                // the craft docking: those marked docked this turn (a partial dock), else every craft still flying (a whole flight)
+                const fighters = getSystemArray(flight);
+                const marked = fighters.filter((f) => window.shipManager.criticals.getCritical(f, 'DockedFighter')?.turn === this.turn);
+                const docking = marked.length ? marked : fighters.filter((f) => window.damageManager.getTurnDestroyed(flight, f) === null);
+                const sprites = docking.map((f) => {
+                    this.jumpedCraft.set(flight.id + '/' + f.id, null); // goes in, not lost
+                    const craft = Object.values(flightIcon.fighters ?? {}).find((c) => String(c.id) === String(f.id));
+                    return craft && craft.location !== undefined ? flightIcon.fighterSprites[craft.location] : undefined;
+                }).filter((sprite): sprite is NonNullable<typeof sprite> => Boolean(sprite));
+                if (!sprites.length) continue;
+                const settings = () => {
+                    const base = shipModelCatalog.launchSettings(carrier.phpclass);
+                    return cinematic ? { ...base, flightMs: base.flightMs / 2, gapMs: base.gapMs / 2 } : base;
+                };
+                const canFly = () => Boolean(shipModelCatalog.settingsFor(flight.phpclass))
+                    && Boolean(shipModelCatalog.settingsFor(carrier.phpclass)) && shipModelCatalog.systemPosition(carrier.phpclass, hangarId) !== null;
+                const dock = new HangarDock(at, {
+                    flightIcon: flightIcon as never, carrierIcon: carrierIcon as never, hangarId, sprites,
+                    whole: !marked.length || marked.length >= fighters.filter((f) => window.damageManager.getTurnDestroyed(flight, f) === null || marked.includes(f)).length,
+                    settings, canFly, animated: view3D && canFly()
+                });
+                this.animations.push(dock as never);
+                const done = at + dock.getDuration();
+                end = Math.max(end, done);
+                if (!cinematic) at = done;
+            }
+            if (!cinematic) end += LAUNCH_PAUSE;
+        }
+        return end;
     }
 
     /** The ship's orders of `damageclass` of `turn` (its own events: self-destruct, the loss of the vortex it held). */

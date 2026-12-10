@@ -85,6 +85,8 @@ export interface ShipData {
     hangarLaunchTurn: number | null;
     /** The carrier and bay it was launched from on hangarLaunchTurn (the replay's launch animation); absent for an escape. */
     hangarLaunchFrom?: { carrier: number; hangar: number } | null;
+    /** The carrier and bay it (or some of its craft) last docked into, and the turn (the replay's docking animation). */
+    hangarDockInto?: { carrier: number; hangar: number; turn: number } | null;
     reinforcement: boolean;
     removed: boolean;
     removedTurn: number | null;

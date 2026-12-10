@@ -215,3 +215,101 @@ export class HangarLaunch {
     reset(): void {}
     update(): void {}
 }
+
+/** A flight docking (HangarDock): the carrier's bay it goes into and the craft that go (their sprites, the flight's order). */
+export interface DockPlan {
+    flightIcon: LaunchIcon;
+    carrierIcon: LaunchIcon & ModelOwner;
+    hangarId: number;
+    /** The docking craft's sprites (FlightIcon.fighterSprites): each is hidden once it is in. */
+    sprites: readonly { hide(): void; show(): void }[];
+    /** The whole flight docks: its icon is hidden once the last is in. */
+    whole: boolean;
+    settings: () => LaunchSettings;
+    canFly: () => boolean;
+    animated: boolean;
+}
+
+/**
+ * One flight docking into its carrier, from `time` (replay ms): the launch played backwards (HangarLaunch) - each
+ * docking fighter flies from its place along the launch's path back into the hangar, the last out the first in,
+ * and is gone once in (all of them: the flight's icon hidden). Without models or a hangar position (2D) the craft
+ * just go at `time`. Before `time` they are as they were. An animation of ReplayAnimationStrategy's list.
+ */
+export class HangarDock {
+    active = false;
+    /** Whether this hid the craft (shown again if the replay goes back before that). */
+    private hid = false;
+
+    constructor(readonly time: number, private readonly plan: DockPlan,
+        private readonly models: () => ShipModels3D | null = () => { const scene = pageModels(); return scene?.view3D === true ? scene.shipModels ?? null : null; }) {}
+
+    getDuration(): number {
+        return this.plan.animated ? this.flyMs() : 0;
+    }
+
+    flyMs(): number {
+        const { flightMs, gapMs } = this.plan.settings();
+        const n = this.plan.sprites.length;
+        return n > 0 ? flightMs + (n - 1) * gapMs : 0;
+    }
+
+    render(_now?: number, total?: number): void {
+        if (typeof total !== 'number') return;
+        const elapsed = total - this.time;
+        if (elapsed < 0) {
+            this.unhide(); // not yet: still out
+            this.clear();
+            return;
+        }
+        const models = this.models();
+        const flyMs = this.flyMs();
+        if (!models || elapsed >= flyMs || !this.plan.canFly()) {
+            this.clear();
+            this.hide(); // in
+            return;
+        }
+        this.unhide();
+        const settings = this.plan.settings();
+        const { carrierIcon, hangarId } = this.plan;
+        this.plan.sprites.forEach((sprite, i) => {
+            // the launch backwards: where its launch would have it at the mirrored time
+            const u = clamp01((flyMs - elapsed - i * settings.gapMs) / settings.flightMs);
+            models.placements.set(sprite, (normal) => {
+                if (u >= 1) return null;
+                const hangar = models.systemPoint(carrierIcon, hangarId, WORLD);
+                return hangar ? launchMatrix(hangar, normal, u, settings) : null;
+            });
+        });
+    }
+
+    private hide(): void {
+        if (this.hid) return;
+        this.hid = true;
+        for (const sprite of this.plan.sprites) sprite.hide();
+        if (this.plan.whole) this.plan.flightIcon.hide();
+    }
+
+    private unhide(): void {
+        if (!this.hid) return;
+        this.hid = false;
+        for (const sprite of this.plan.sprites) sprite.show();
+        if (this.plan.whole) this.plan.flightIcon.show();
+    }
+
+    private clear(): void {
+        const models = this.models() ?? pageModels()?.shipModels;
+        if (!models) return;
+        for (const sprite of this.plan.sprites) models.placements.delete(sprite);
+    }
+
+    cleanUp(): void {
+        this.clear();
+        this.unhide();
+    }
+
+    start(): void { this.active = true; }
+    stop(): void { this.active = false; }
+    reset(): void {}
+    update(): void {}
+}
