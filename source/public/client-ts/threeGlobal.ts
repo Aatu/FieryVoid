@@ -1,6 +1,5 @@
 // window.THREE for the TS client: the latest `three` (package.json), imported as ES modules and
-// bundled by Vite, so the page no longer loads client/lib/three.shim.bundle.js (that r160 shim is
-// now only for the legacy client; it builds from the `three-legacy` alias).
+// bundled by Vite (the r160 client/lib/three.shim.bundle.js went with the legacy client).
 //
 // Why still a global: the ported renderer reads `window.THREE` at call time, and the comparison
 // tests swap in a recording fake there per test world (tests/client/support/fakeThree.ts). New code

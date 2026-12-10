@@ -1,6 +1,5 @@
-// Entry point for game.php when the tsClient switch is on (.claude/skills/ts-port/SKILL.md).
-// Runs before the ts-mode legacy bundle, which leaves out the files listed in ported.json.
-// The React UI first: on the legacy page UI.bundle.js (window.UIManager) ran before this entry.
+// Entry point for game.php (.claude/skills/ts-port/SKILL.md).
+// The React UI first: on the old legacy page UI.bundle.js (window.UIManager) ran before the client code.
 // The ported React UI (client-ts/UI/reactJs/, all 61 files since React batch 12): no legacy React
 // file is in the TS build any more.
 // window.THREE (latest three, ES imports) before anything that may build THREE objects while loading.

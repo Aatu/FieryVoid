@@ -458,8 +458,8 @@ function ensureHexagon(target: Window): Window['hexagon'] {
 
 /** What loading each ported legacy file did, keyed by its path in game.php / gamelobby.php. */
 /**
- * Globals of legacy files the TS client drops on purpose: still listed in ported.json, so the ts-mode
- * legacy bundle leaves the files out, but their loaders publish nothing (ported.test.ts).
+ * Globals of legacy files the TS client drops on purpose: still listed in ported.json, but their loaders
+ * publish nothing (ported.test.ts).
  */
 export const DROPPED_GLOBALS: readonly string[] = ['StarParticle', 'StarParticleEmitter'];
 /** Their files (tests leave them out of both worlds: the legacy file would still load and build things). */

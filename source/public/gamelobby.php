@@ -8,9 +8,6 @@ if (!isset($_SESSION["user"]) || $_SESSION["user"] == false){
     exit;
 }
 
-// Legacy or TypeScript client (.claude/skills/ts-port/SKILL.md). Decided before any output: it may set a cookie.
-require_once dirname(__DIR__) . '/server/lib/ClientSelector.php';
-$useTsClient = ClientSelector::useTsClient($_SESSION["user"]);
 
 // A private game's password, posted by the form this page shows in place of the lobby (below).
 // Handled while the session is still open: a right one unlocks the game for the rest of the
@@ -186,15 +183,9 @@ if (isset($_GET["leave"]) && isset($_GET["gameid"])){
 		<title>Fiery Void - Gamelobby</title>
 		<meta name="viewport" content="width=device-width, initial-scale=1.0"> <!--To try and ix mobile scroll juddering caused by viewport recalculation repaints -->
 		<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+		<!-- The client's entry and the chunks it imports (client-ts/dist/manifest.json), fetched while the inline JSON below is read. -->
+		<?php echo AssetLoader::modulePreloadTags('lobby.js'); ?>
 
-		<!-- Preload critical bundle to parallelize download with large inline JSON payloads below -->
-		<?php $debug = (isset($_GET['debug']) || isset($_GET['DEBUG'])); ?>
-		<?php if (!$debug): ?>
-		<link rel="preload" href="<?php echo AssetLoader::getAssetUrl(ClientSelector::legacyBundle('lobby', $useTsClient)); ?>" as="script">
-		<?php endif; ?>
-		<?php if (!$useTsClient): // the TS client builds the React UI into its own entry (.claude/skills/ts-port/SKILL.md, Phase 4) ?>
-		<link rel="preload" href="<?php echo AssetLoader::getAssetUrl('client/UI/reactJs/UI.bundle.js'); ?>" as="script">
-		<?php endif; ?>
 
 		<!-- Shared fv design tokens (roadmap item 6): MUST load before every other stylesheet. -->
 		<link href="<?php echo AssetLoader::getAssetUrl('styles/tokens.css'); ?>" rel="stylesheet" type="text/css">
@@ -219,11 +210,6 @@ if (isset($_GET["leave"]) && isset($_GET["gameid"])){
         <script>window.assetVersion = "<?php echo AssetLoader::getDeployVersion(); ?>";</script>
         <script defer src="<?php echo AssetLoader::getAssetUrl('client/assetManager.js'); ?>"></script>
         <script src="<?php echo AssetLoader::getAssetUrl('client/lib/jquery-ui-1.14.2.min.js'); ?>"></script>
-        <!-- React UI bundle (ship window + system info) — ship-window redesign Stage 3.
-             AssetLoader tag, so bundle-legacy.js skips it (same as game.php). -->
-        <?php if (!$useTsClient): // the TS client builds the React UI into its own entry (.claude/skills/ts-port/SKILL.md, Phase 4) ?>
-        <script defer src="<?php echo AssetLoader::getAssetUrl('client/UI/reactJs/UI.bundle.js'); ?>"></script>
-        <?php endif; ?>
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 		
 		<!-- replaced by php include below
@@ -236,74 +222,9 @@ if (isset($_GET["leave"]) && isset($_GET["gameid"])){
 		
 <!--		<script src="client/helper.js"></script>-->
     <!--		<script src="client/helper.js"></script>-->
-    <?php if ($useTsClient): ?>
-    <!-- TypeScript client (.claude/skills/ts-port/SKILL.md). A module script runs in document order with
-         the deferred legacy bundle, so it runs first. In ?debug mode the lobby's legacy scripts are
-         plain synchronous scripts, which run before any module script. -->
+    <!-- The client (client-ts/, built by Vite into client-ts/dist). A module script: it runs after the page is
+         parsed, so after the synchronous lobbyStubs.js below. -->
     <script type="module" src="<?php echo AssetLoader::getAssetUrl('client-ts/dist/lobby.js'); ?>"></script>
-    <?php endif; ?>
-    <?php if ($debug): ?>
-    <?php if ($useTsClient) ob_start(); // ported files are dropped from this list below (ClientSelector::filterDebugScripts) ?>
-    <script src="client/gamelobby.js"></script>
-		<script src="client/ajaxInterface.js"></script>
-		<script src="client/lobbyEnhancements.js"></script>
-		<script src="client/uiEventRelay.js"></script>
-		<script src="client/renderer/shipWindowManager.js"></script>
-		<script src="client/player.js"></script>
-        <script src="client/ships.js"></script>
-        <script src="client/criticals.js"></script>
-        <script src="client/damage.js"></script>
-        <script src="client/systems.js"></script>
-        <script src="client/battleDamage.js"></script>
-        <script src="client/systemEnhancements.js"></script>
-        <script src="client/officers.js"></script>
-        <script src="client/buyHelp.js"></script>
-        <script src="client/savedFleets.js"></script>
-        <script src="client/power.js"></script>
-        <script src="client/movement.js"></script>
-        <script src="client/mathlib.js"></script>
-		<script src="client/hangarShared.js"></script>
-		<script src="client/UI/confirm.js"></script>
-        <script src="client/UI/fleetList.js"></script>
-        <script src="client/UI/gameInfo.js"></script>
-        <script src="client/UI/scenarioCard.js"></script>
-        <script src="client/UI/mapPreview.js"></script>
-        <script src="client/UI/docViewer.js"></script>
-        <script src="client/model/ship.js"></script>
-        <script src="client/model/shipSystem.js"></script>
-        <script src="client/model/systemFactory.js"></script>
-        <script src="client/model/system/baseSystems.js"></script>
-        <script src="client/model/system/defensive.js"></script>
-        <script src="client/model/weapon/ammo.js"></script>
-    	<script src="client/model/weapon/ammoWeapons.js"></script>         
-        <script src="client/model/weapon/laser.js"></script>
-        <script src="client/model/weapon/particle.js"></script>
-        <script src="client/model/weapon/matter.js"></script>
-        <script src="client/model/weapon/plasma.js"></script>
-        <script src="client/model/weapon/special.js"></script>
-        <script src="client/model/weapon/supportWeapons.js"></script>        
-        <script src="client/model/weapon/torpedo.js"></script>
-        <script src="client/model/weapon/pulse.js"></script>
-        <script src="client/model/weapon/electromagnetic.js"></script>
-        <script src="client/model/weapon/aoe.js"></script>
-        <script src="client/model/weapon/molecular.js"></script>
-        <script src="client/model/weapon/antimatter.js"></script>
-        <script src="client/model/weapon/gravitic.js"></script>
-        <script src="client/model/weapon/missile.js"></script>
-        <script src="client/model/weapon/ion.js"></script>
-    	<script src="client/model/weapon/customs.js"></script>
-		<script src="client/model/weapon/customSW.js"></script>
-        <script src="client/model/weapon/customNexus.js"></script>
-        <script src="client/model/weapon/customDevelopment.js"></script>
-        <script src="client/model/weapon/customEscalation.js"></script>		
-        <script src="client/model/weapon/customBSG.js"></script>		
-        <script src="client/model/weapon/customTrek.js"></script>		
-        <script src="client/model/weapon/customCW.js"></script>
-    <?php if ($useTsClient) echo ClientSelector::filterDebugScripts(ob_get_clean(), 'lobby'); ?>
-    <?php else: ?>
-    <!-- With the TS client on: the ts-mode bundle, which leaves out the files client-ts/ported.json lists. -->
-    <script defer src="<?php echo AssetLoader::getAssetUrl(ClientSelector::legacyBundle('lobby', $useTsClient)); ?>"></script>
-    <?php endif; ?>		
 		<script src="<?php echo AssetLoader::getAssetUrl('client/lobbyStubs.js'); ?>"></script>
 		<script>
 			

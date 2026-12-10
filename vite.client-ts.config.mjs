@@ -1,15 +1,16 @@
 import { defineConfig } from 'vite';
 import path from 'path';
 
-// Build for the TypeScript client (.claude/skills/ts-port/SKILL.md). Separate from vite.config.mjs,
-// which builds the legacy React UI bundle in UMD library mode.
+// Build for the client (.claude/skills/ts-port/SKILL.md): `yarn build` / `yarn watch`. The legacy JS
+// client and its builds (bundle-legacy.js, the UI.bundle.js React build, the three shim) were retired
+// in 2026-12.
 //
-// Output is plain ES modules, one per page, loaded with <script type="module"> by game.php and
-// gamelobby.php. Module scripts run in document order with the page's other deferred scripts,
-// so the TS entry can be placed before the legacy bundle. Code shared by both pages goes into
-// chunks/ with hashed names, so the browser cache stays correct across deploys.
+// Output is plain ES modules, one per page, loaded with <script type="module"> by game.php,
+// gamelobby.php and shipEditor.php. Code shared by the pages goes into chunks/ with hashed names, so
+// the browser cache stays correct across deploys.
 //
-// The built files are committed, like the other bundles, because deploys copy source/ as-is.
+// The built .js files are committed, because deploys copy source/ as-is; the source maps are not
+// (.gitignore).
 const root = path.resolve(import.meta.dirname, 'source/public/client-ts');
 
 export default defineConfig({
@@ -20,7 +21,7 @@ export default defineConfig({
     oxc: { jsx: { runtime: 'automatic' } },
     define: {
         'process.env.NODE_ENV': JSON.stringify('production'),
-        // As in vite.config.mjs (the legacy UI.bundle.js build): some libraries read process.env.
+        // Some libraries read process.env.
         'process.env': {}
     },
     build: {
@@ -29,6 +30,9 @@ export default defineConfig({
         target: 'es2022',
         sourcemap: true,
         modulePreload: false,
+        // dist/manifest.json: which chunks each entry imports. AssetLoader::modulePreloadTags() reads it so the
+        // pages can start downloading the big chunks with the entry, instead of a round trip later.
+        manifest: 'manifest.json',
         rolldownOptions: {
             input: {
                 game: path.join(root, 'entry/game.ts'),

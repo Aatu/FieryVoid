@@ -1591,3 +1591,12 @@ Decided with the user 2026-11-29. Each is its own piece of work; none blocks the
 - Dropped with evidence: checkChoices' missing fighters/hangarRequired, string counts, fractional pods (blueprints always carry them; unitSize 1 or 0.5); parseFactions; doBuyShip NaN; selectSlot cachedFleets; getFleetShipById fallback; Settings spread; keyToString codes; polling; ShipNotesPanel/ShipWindowEw guards; ShipThrust negative rotation; UI.js hide/roots; hit-chart unnamed sections (every six-sided ship uses only 0-2 and 31/32/41/42); SystemPowerSettings hang; WeaponList/SelfRepairList arrays; SystemInfo `systems[1]`; replay hex-fire filters; ProximityLaser launcher (server class commented out); SelfRepair priority; movement x/y (dead); weaponManager flight loop (already gone).
 - Browser: EW panel LoS and hex-number buttons toggle on and off in step with the map (game 4553). Typecheck clean, 5,984 tests pass, build OK, `Any` 376 -> 375 (one replay cast gone).
 - Not done: loadSavedFleet.php drops `systemEnhancementNotice` (server; no ruling).
+
+
+## Legacy client retired (2026-12-10, branch retire-legacy-client)
+- Tests: `tests/client/legacy/` holds a frozen copy of the legacy sources; `legacyWorld.ts`/`legacyFixes.ts`/`scripts/vite-react.mjs` load it. Verified with `source/public/client` hidden: the same 16 failing files as `3d-renderer` (pre-existing, from the cinematic replay / 3D work), nothing new.
+- `seedRandom.js` ported to `client-ts/lib/seedRandom.ts` (loader in `publish.ts`); `seedRandom.test.ts` compares it with the frozen original.
+- Deploy stamp (`AssetLoader::getDeployVersion`) from `client-ts/dist` entries instead of `game.legacy.bundle.js` (melkorium: it clears the gamedata and image caches on deploy).
+- Removed: `ClientSelector.php`, the legacy branches and `?debug` script lists in `game.php`/`gamelobby.php`, `bundle-legacy.js`, `watch-legacy.js`, `build-three-shim.js`, `vite.config.mjs` (UI.bundle.js), 233 legacy files. `yarn build`/`yarn watch` are the TS build.
+- `ported.test.ts` lost its page-order and remaining-legacy checks (no page lists any more).
+- Added: Vite `manifest.json` + `AssetLoader::modulePreloadTags()` (modulepreload for each entry's chunks), `client-ts/.htaccess` (dist cached a year, immutable), LF for `client-ts/**`, source maps no longer committed.

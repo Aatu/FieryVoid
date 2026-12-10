@@ -11,8 +11,7 @@
     4. Served copy     refresh the code the local site serves           [-Sync]
 
   With no flags all three run. -Server = steps 1+2 only - the everyday choice
-  while yarn watch / yarn watch:legacy are running, because a full yarn build
-  MINIFIES the legacy bundles that watch:legacy keeps readable.
+  while yarn watch is running.
 
   -Sync refreshes the code the local site actually serves. nginx/php-fpm run
   from /usr/src/fieryvoid, a copy of the repo the container makes at start and
@@ -133,7 +132,6 @@ if ($doStatics) {
 # ---- 3. client bundles
 if ($doClient) {
     Write-Host "`n=== client bundles (yarn build) ===" -ForegroundColor Cyan
-    Write-Host 'note: yarn build MINIFIES the legacy bundles; if yarn watch:legacy is running, its next rebuild makes them readable again.' -ForegroundColor Yellow
     Push-Location $RepoRoot
     try {
         yarn build

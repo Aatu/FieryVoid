@@ -1,13 +1,19 @@
 ---
 name: ts-port
-description: How FieryVoid's TypeScript client (source/public/client-ts/, branch aava-new-client) was built and how it works - the ?client=ts switch, ported.json/publish.ts, the comparison tests against the legacy client, the conversion and typing tools, browser parity checks and the local test data. Use when working on the TS client: porting an upstream legacy change, refactoring, typing, writing or fixing a *.compare.test.ts, or checking the TS client against legacy.
+description: How FieryVoid's TypeScript client (source/public/client-ts/) was built and how it works (it replaced the legacy client, retired 2026-12-10) - ported.json/publish.ts, the comparison tests against the legacy client, the conversion and typing tools, browser parity checks and the local test data. Use when working on the TS client: porting an upstream legacy change, refactoring, typing, writing or fixing a *.compare.test.ts, or checking the TS client against legacy.
 ---
 
 # The TypeScript client: how it works and how it was built
 
 This describes what was done and how. It sets one rule (code changes must be tested, under Types); everything else about how to work now is decided in each brief. History, batch by batch, is in `TYPESCRIPT_CLIENT_LOG.md` (grep it, don't read it whole).
 
-## Where things stand (2026-12-03)
+## Retired legacy client (2026-12-10)
+The legacy client is gone from the site: no `?client=` switch, no `ClientSelector`, no legacy or ts-mode bundles, no `UI.bundle.js` or THREE shim builds. melkorium makes all client changes in `client-ts/`, so there are no upstream legacy changes to port any more. `source/public/client/` keeps only what other pages load (create game, games list, profile), jQuery, `assetManager.js`, `lobbyStubs.js` and the sounds.
+- The comparison tests load a frozen copy of the legacy client from `tests/client/legacy/` (`LEGACY_DIR` in `support/legacyWorld.ts`). Plan: turn them into recorded results (Vitest file snapshots) file by file, deleting a frozen file once no test loads it, and drop the legacy-shape and most React/markup comparisons. Write no new comparison tests.
+- `ported.json` is now only the TS load order per page (the old pages' script order); `publish.ts` runs the loaders in that order.
+- The sections below describe the port as it was done; read "legacy is the reference" as history.
+
+## Where things stood (2026-12-03)
 - The whole legacy client (`source/public/client/`, game and lobby pages, React UI included) has a TypeScript twin in `source/public/client-ts/`, at the same paths with the same names. The port was 1:1 (bugs included) so that the comparison tests could prove sameness.
 - The weapon/system classes are real ES classes (see "Classes" below).
 - Types: about 520 `Any` left in code (count: `git grep -wo Any -- '*.ts' '*.tsx' ':!types/' ':!dist/' | wc -l` from `client-ts`, or `python3 scripts/ts-port/any-audit.py` for a categorised, code-only count). It started at 12,735.

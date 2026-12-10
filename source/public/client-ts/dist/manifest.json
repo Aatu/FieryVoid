@@ -1,0 +1,66 @@
+{
+  "../../../node_modules/three/examples/jsm/environments/RoomEnvironment.js": {
+    "file": "chunks/RoomEnvironment-DGDKuKFP.js",
+    "name": "RoomEnvironment",
+    "src": "../../../node_modules/three/examples/jsm/environments/RoomEnvironment.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "_gamelobby-BG7XJ1lM.js"
+    ]
+  },
+  "../../../node_modules/three/examples/jsm/loaders/GLTFLoader.js": {
+    "file": "chunks/GLTFLoader-Bj-qMibi.js",
+    "name": "GLTFLoader",
+    "src": "../../../node_modules/three/examples/jsm/loaders/GLTFLoader.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "_gamelobby-BG7XJ1lM.js"
+    ]
+  },
+  "_gamelobby-BG7XJ1lM.js": {
+    "file": "chunks/gamelobby-BG7XJ1lM.js",
+    "name": "gamelobby",
+    "dynamicImports": [
+      "../../../node_modules/three/examples/jsm/loaders/GLTFLoader.js",
+      "../../../node_modules/three/examples/jsm/environments/RoomEnvironment.js"
+    ],
+    "assets": [
+      "assets/removeStars.worker-CIqx9PCf.js"
+    ]
+  },
+  "_publish-B_gJDZcK.js": {
+    "file": "chunks/publish-B_gJDZcK.js",
+    "name": "publish",
+    "imports": [
+      "_gamelobby-BG7XJ1lM.js"
+    ]
+  },
+  "source/public/client-ts/entry/game.ts": {
+    "file": "game.js",
+    "name": "game",
+    "src": "source/public/client-ts/entry/game.ts",
+    "isEntry": true,
+    "imports": [
+      "_gamelobby-BG7XJ1lM.js",
+      "_publish-B_gJDZcK.js"
+    ]
+  },
+  "source/public/client-ts/entry/lobby.ts": {
+    "file": "lobby.js",
+    "name": "lobby",
+    "src": "source/public/client-ts/entry/lobby.ts",
+    "isEntry": true,
+    "imports": [
+      "_publish-B_gJDZcK.js"
+    ]
+  },
+  "source/public/client-ts/entry/shipEditor.ts": {
+    "file": "shipEditor.js",
+    "name": "shipEditor",
+    "src": "source/public/client-ts/entry/shipEditor.ts",
+    "isEntry": true,
+    "imports": [
+      "_gamelobby-BG7XJ1lM.js"
+    ]
+  }
+}

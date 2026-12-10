@@ -25,9 +25,6 @@ header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
 		$thisplayer = $_SESSION["user"];
 	}
 
-	// Legacy or TypeScript client (.claude/skills/ts-port/SKILL.md). Decided before any output: it may set a cookie.
-	require_once dirname(__DIR__) . '/server/lib/ClientSelector.php';
-	$useTsClient = ClientSelector::useTsClient($thisplayer);
 
 	$t1 = microtime(true);
 	$serverdataJSON = Manager::getTacGamedataJSON($gameid, $thisplayer, null, 0, -1, true);
@@ -97,13 +94,8 @@ header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
     <!-- jQuery stays a synchronous <script> (the inline bootstrap needs $ at parse time);
          preload it here so the browser fetches it in parallel rather than discovering it mid-head. -->
     <link rel="preload" href="<?php echo AssetLoader::getAssetUrl('client/lib/jquery-4.0.0.min.js'); ?>" as="script">
-    <?php if (!$useTsClient): // the TS client builds the React UI into its own entry (.claude/skills/ts-port/SKILL.md, Phase 4) ?>
-    <link rel="preload" href="<?php echo AssetLoader::getAssetUrl('client/UI/reactJs/UI.bundle.js'); ?>" as="script">
-    <?php endif; ?>
-    <?php $debug = (isset($_GET['debug']) || isset($_GET['DEBUG'])); ?>
-    <?php if (!$debug): ?>
-    <link rel="preload" href="<?php echo AssetLoader::getAssetUrl(ClientSelector::legacyBundle('game', $useTsClient)); ?>" as="script">
-    <?php endif; ?>
+    <!-- The client's entry and the chunks it imports (client-ts/dist/manifest.json), fetched while the big inline JSON below is read. -->
+    <?php echo AssetLoader::modulePreloadTags('game.js'); ?>
     
     <!-- ?v=mtime: .htaccess serves CSS with "access plus 1 month", so without a
          cache-buster a stylesheet edit can take up to a month to reach returning
@@ -138,18 +130,6 @@ header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
     <script>window.assetVersion = "<?php echo AssetLoader::getDeployVersion(); ?>";</script>
     <script defer src="<?php echo AssetLoader::getAssetUrl('client/assetManager.js'); ?>"></script>
     <script src="<?php echo AssetLoader::getAssetUrl('client/lib/jquery-ui-1.14.2.min.js'); ?>"></script>
-    <!-- Tree-shaken THREE r160 global shim (perf #5): replaces the 670KB vendored
-         three.min.js UMD with a ~500KB build of only the symbols FV uses, installed on
-         window.THREE so the legacy code is unchanged. Versioned (?v=mtime)
-         because it regenerates per build, like the legacy bundle. Must stay before
-         the legacy bundle (it reads window.THREE); document order + defer
-         preserve that. -->
-    <?php if (!$useTsClient): // the TS client imports the latest three itself (client-ts/threeGlobal.ts) ?>
-    <script defer src="<?php echo AssetLoader::getAssetUrl('client/lib/three.shim.bundle.js'); ?>"></script>
-    <?php endif; ?>
-    <?php if (!$useTsClient): // the TS client builds the React UI into its own entry (.claude/skills/ts-port/SKILL.md, Phase 4) ?>
-    <script defer src="<?php echo AssetLoader::getAssetUrl('client/UI/reactJs/UI.bundle.js'); ?>"></script>
-    <?php endif; ?>
 	<!-- replaced by php include below
     <script src="static/ships.js"></script>
 	-->
@@ -288,235 +268,9 @@ header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
 
     </script>
 <!--	<script src="client/helper.js"></script>-->
-    <?php if ($useTsClient): ?>
-    <!-- TypeScript client (.claude/skills/ts-port/SKILL.md). A module script runs in document order with
-         the deferred scripts, so it runs before the legacy code below. It also carries the React UI
-         (UIManager), which UI.bundle.js provides on the legacy page. -->
+    <!-- The client (client-ts/, built by Vite into client-ts/dist). A module script: it runs after the page is
+         parsed, in document order with the deferred scripts. It also carries the React UI (UIManager). -->
     <script type="module" src="<?php echo AssetLoader::getAssetUrl('client-ts/dist/game.js'); ?>"></script>
-    <?php endif; ?>
-    <?php if ($debug): ?>
-    <?php if ($useTsClient) ob_start(); // ported files are dropped from this list below (ClientSelector::filterDebugScripts) ?>
-    <script defer src="client/lib/graphics.js"></script>
-    <script defer src="client/lib/HexagonMath.js"></script>
-    <script defer src="client/lib/AbstractCanvas.js"></script>
-    <script defer src="client/Settings.js"></script>
-    <!-- Before every renderer file on purpose: ShipIcon asks gameOptions whether to draw the
-         initiative badge, and icons are built inside webglScene.init. -->
-    <script defer src="client/gameOptions.js"></script>
-    <script defer src="client/uiEventRelay.js"></script>
-    <script defer src="client/renderer/webglHexGridRenderer.js"></script>
-    <script defer src="client/renderer/canvasHexGridRenderer.js"></script>
-    <script defer src="client/renderer/webglScene.js"></script>
-    <script defer src="client/renderer/webglScrolling.js"></script>
-    <script defer src="client/renderer/webglZooming.js"></script>
-    <script defer src="client/renderer/PhaseDirector.js"></script>
-    <script defer src="client/renderer/Animation.js"></script>
-
-    <script defer src="client/renderer/shipWindowManager.js"></script>
-
-    <script defer src="client/renderer/sprite/webglSprite.js"></script>
-    <script defer src="client/renderer/sprite/HexagonSprite.js"></script>
-    <script defer src="client/renderer/sprite/ShipEWSprite.js"></script>
-    <script defer src="client/renderer/sprite/ShipSelectedSprite.js"></script>
-    <script defer src="client/renderer/sprite/ShipIniOrderSprite.js"></script>
-    <script defer src="client/renderer/sprite/BoxSprite.js"></script>
-    <script defer src="client/renderer/sprite/PlainSprite.js"></script>
-    <script defer src="client/renderer/sprite/LineSprite.js"></script>
-    <script defer src="client/renderer/sprite/BallisticSprite.js"></script>
-    <script defer src="client/renderer/sprite/BallisticLineSprite.js"></script>
-    <script defer src="client/renderer/sprite/TextSprite.js"></script>
-    <script defer src="client/renderer/sprite/HexNumberSprite.js"></script>    
-    
-    <!-- Shared grid-overlay geometry: used by ShipIcon's arcs/EW blankets and by
-         BallisticIconContainer's terrain footprints and splash areas. -->
-    <script defer src="client/renderer/HexRegion.js"></script>
-
-    <script defer src="client/renderer/icon/ShipIcon.js"></script>
-    <script defer src="client/renderer/icon/FlightIcon.js"></script>
-    <script defer src="client/renderer/icon/DeploymentIcon.js"></script>
-
-    <script defer src="client/lib/coordinateConverter.js"></script>
-    <script defer src="client/renderer/icon/ShipIconContainer.js"></script>
-    <script defer src="client/renderer/icon/EWIconContainer.js"></script>
-    <script defer src="client/renderer/icon/BallisticIconContainer.js"></script>
-
-    <script defer src="client/renderer/animationStrategy/AnimationStrategy.js"></script>
-    <script defer src="client/renderer/animationStrategy/IdleAnimationStrategy.js"></script>
-    <script defer src="client/renderer/animationStrategy/ReplayAnimationStrategy.js"></script>
-    <script defer src="client/renderer/animationStrategy/animation/Animation.js"></script>
-    <script defer src="client/renderer/animationStrategy/animation/ShipMovementAnimation.js"></script>
-    <script defer src="client/renderer/animationStrategy/animation/LogAnimation.js"></script>
-    <script defer src="client/renderer/animationStrategy/animation/CameraPositionAnimation.js"></script>
-    <script defer src="client/renderer/animationStrategy/animation/ShipDestroyedAnimation.js"></script>  
-    <script defer src="client/renderer/animationStrategy/animation/ShipJumpAnimation.js"></script>
-
-    <script defer src="client/renderer/animationStrategy/animation/FireAnimationHelper.js"></script>
-    <script defer src="client/renderer/animationStrategy/animation/AllWeaponFireAgainstShipAnimation.js"></script>
-    <script defer src="client/renderer/animationStrategy/animation/HexTargetedWeaponFireAnimation.js"></script>
-    <script defer src="client/renderer/animationStrategy/animation/ParticleEmitterContainer.js"></script>
-    <script defer src="client/renderer/animationStrategy/animation/BaseParticle.js"></script>
-    <script defer src="client/renderer/animationStrategy/animation/StarParticle.js"></script>
-    <script defer src="client/renderer/animationStrategy/animation/ParticleEmitter.js"></script>
-    <script defer src="client/renderer/animationStrategy/animation/StarParticleEmitter.js"></script>
-    <script defer src="client/renderer/animationStrategy/animation/ParticleAnimation.js"></script>
-    <script defer src="client/renderer/animationStrategy/animation/ParticleEmitter.js"></script>
-    <script defer src="client/renderer/animationStrategy/animation/effects/Explosion.js"></script>
-    <script defer src="client/renderer/animationStrategy/animation/effects/LaserEffect.js"></script>
-    <script defer src="client/renderer/animationStrategy/animation/effects/BoltEffect.js"></script>
-    <script defer src="client/renderer/animationStrategy/animation/effects/MissileEffect.js"></script>    
-    <script defer src="client/renderer/animationStrategy/animation/effects/TorpedoEffect.js"></script>
-    <script defer src="client/renderer/animationStrategy/animation/effects/BlinkEffect.js"></script>    
-    <script defer src="client/renderer/animationStrategy/animation/effects/ShipExplosion.js"></script>
-    <script defer src="client/renderer/animationStrategy/animation/effects/SystemDestroyedEffect.js"></script>
-    <script defer src="client/renderer/animationStrategy/animation/effects/ShipJumpPoint.js"></script>
-    <script defer src="client/renderer/animationStrategy/animation/effects/ImpactSparksEffect.js"></script>
-
-    <script defer src="client/hangarShared.js"></script>
-    <script defer src="client/renderer/phaseStrategy/PhaseStrategy.js"></script>
-    <script defer src="client/renderer/phaseStrategy/DeploymentPhaseStrategy.js"></script>
-    <script defer src="client/renderer/phaseStrategy/MineDeployment.js"></script>
-    <script defer src="client/renderer/phaseStrategy/AutoDeploy.js"></script>
-    <!-- REINFORCEMENTS_PLAN.md Stage 4 - the "Call Reinforcements" flow. A sibling of
-         MineDeployment.js: a bespoke map click mode driven from an #iniGui button, because the
-         opener has no hex and so cannot go through weaponManager.targetHex (plan section 3.4).
-         It CALLS UI.vortexFacing but does not touch window.UI itself, so it has no ordering
-         constraint against shipMovement.js the way vortexFacing.js and gateSignal.js do - every
-         call site is guarded, and all of these are `defer`, so the whole set is in place before
-         anything runs. -->
-    <script defer src="client/renderer/phaseStrategy/ReinforcementEntry.js"></script>
-    <script defer src="client/renderer/phaseStrategy/DeploymentDock.js"></script>
-    <script defer src="client/renderer/phaseStrategy/WaitingPhaseStrategy.js"></script>
-    <script defer src="client/renderer/phaseStrategy/InitialPhaseStrategy.js"></script>
-    <script defer src="client/renderer/phaseStrategy/MovementPhaseStrategy.js"></script>
-    <script defer src="client/renderer/phaseStrategy/PreFiringPhaseStrategy.js"></script>    
-    <script defer src="client/renderer/phaseStrategy/FirePhaseStrategy.js"></script>
-    <script defer src="client/renderer/phaseStrategy/ReplayPhaseStrategy.js"></script>
-    <script defer src="client/renderer/terrain/StarField.js"></script>
-
-
-    <script defer src="client/renderer/texture/HexagonTexture.js"></script>
-
-
-    <script defer src="client/UI/ShipTooltip.js"></script>
-    <script defer src="client/UI/SelectFromShips.js"></script>
-    <script defer src="client/UI/shipTooltipMenu.js"></script>
-    <script defer src="client/UI/shipTooltipInitialOrdersMenu.js"></script>
-    <script defer src="client/UI/fighterMissionPicker.js"></script>
-    <script defer src="client/UI/analystPicker.js"></script>
-    <script defer src="client/UI/electricianPicker.js"></script>
-    <script defer src="client/UI/luckyPicker.js"></script>
-    <script defer src="client/UI/warLeaderPicker.js"></script>
-    <script defer src="client/UI/shipTooltipFireMenu.js"></script>
-    <!-- MUST stay after shipTooltipMenu.js - it extends it at definition time (JUMP_POINTS_PLAN.md Stage 4). -->
-    <script defer src="client/UI/shipTooltipMovementMenu.js"></script>
-    <script defer src="client/UI/ShipTooltipBallisticsMenu.js"></script>
-	<script defer src="client/UI/moveTooltip.js"></script>
-
-
-    <script defer src="client/ShipMovementCallbacks.js"></script>
-
-
-    <script defer src="client/model/hexagon/Cube.js"></script>
-    <script defer src="client/model/hexagon/Offset.js"></script>
-    <script defer src="client/gameRules/SimultaneousMovementRule.js"></script>
-
-    <script defer src="client/UI/botPanel.js"></script>
-    <script defer src="client/UI/replayUI.js"></script>
-    <script defer src="client/gamedata.js"></script>
-    <script defer src="client/windowevents.js"></script>
-    <script defer src="client/mathlib.js"></script>
-    <!-- Walkers of Sigma-957 Stage 7: the client mirror of the Energy Draining Net linking rules,
-         for the movement-phase preview. AFTER mathlib.js, which it calls at runtime. Not loaded by
-         gamelobby.php - there is no map to preview a formation on there. -->
-    <script defer src="client/model/EdfNetLinks.js"></script>
-    <script defer src="client/lib/seedRandom.js"></script>
-    <script defer src="client/ajaxInterface.js"></script>
-    <!-- NEBULA_PLAN.md - window.nebula: the nebula rules the client applies itself (to-hit terms, jink price,
-         EW lock-out, EM weapons). Runtime-only calls, so its place in the list is free. -->
-    <script defer src="client/nebula.js"></script>
-    <!-- EM_STORM_PLAN.md - window.emStorm: the EM storm's client rules (fighter OB term, Storm Defence). Runtime-only calls too. -->
-    <script defer src="client/emStorm.js"></script>
-    <script defer src="client/ew.js"></script>
-    <script defer src="client/weaponManager.js"></script>
-    <script defer src="client/damage.js"></script>
-    <script defer src="client/combatLog.js"></script>
-    <!-- For scenarioCard.ruleChips only: the DECLARATIONS briefing shows the lobby's Game Rules chips.
-         Its fact grid and styles/scenarioCard.css are not used here. -->
-    <script defer src="client/UI/scenarioCard.js"></script>
-    <script defer src="client/declarations.js"></script>
-	<script defer src="client/player.js"></script>
-    <script defer src="client/ships.js"></script>
-    <script defer src="client/movement.js"></script>
-    <script defer src="client/criticals.js"></script>
-    <script defer src="client/systems.js"></script>
-    <script defer src="client/battleDamage.js"></script>
-    <script defer src="client/systemEnhancements.js"></script>
-    <!-- OFFICERS_PLAN.md - window.officers: the insignia, the tooltip lines and the ship-level list -->
-    <script defer src="client/officers.js"></script>
-    <script defer src="client/fighterMissions.js"></script>
-    <script defer src="client/savedFleets.js"></script>
-    <!-- SAVE_ORDERS_PLAN.md - the floppy beside the commit tick, and the OPTIONS tab's Saved
-         Orders block. Everything it calls is runtime-only, so its place in the list is free. -->
-    <script defer src="client/savedOrders.js"></script>
-    <!-- MINE_DETECTION_PLAN.md §1.4 - live sweeping: asks the server what a unit finds as it enters
-         each hex, locks the swept steps, draws a find and interrupts the move there. Runtime-only
-         calls into savedOrders.js and movement.js, so its place in the list is free. -->
-    <script defer src="client/mineSweep.js"></script>
-    <!-- OFFICERS_PLAN.md Stage 31 - movement locks: a unit's moves up to an order it can no longer take back (an Expert Graviton
-         Controller's rotation, which the server rolls), kept from Cancel and put back on a reload. Runtime-only calls, so its place is free. -->
-    <script defer src="client/moveLock.js"></script>
-	<script defer src="client/power.js"></script>
-    <script defer src="client/UI/shipMovement.js"></script>
-    <!-- MUST stay after shipMovement.js: that file ASSIGNS window.UI, so loading this one first
-         would have its module wiped (JUMP_POINTS_PLAN.md Stage 2b). -->
-    <script defer src="client/UI/vortexFacing.js"></script>
-    <!-- Same rule, same reason (JUMP_GATES_PLAN.md Stage 3): shipMovement.js ASSIGNS window.UI, so
-         this module must load after it. Its sibling vortexFacing.js sets a vortex FACING; this one
-         sets a fixed gate's programmed open DURATION, which is the only thing a gate lets a player
-         choose - a gate's facing is set when it is placed and can never be aimed. -->
-    <script defer src="client/UI/gateSignal.js"></script>
-    <script defer src="client/UI/infowindow.js"></script>
-    <script defer src="client/UI/fleetList.js"></script>
-	<script defer src="client/UI/gameInfo.js"></script>
-    <script defer src="client/UI/docViewer.js"></script>
-	<script defer src="client/UI/confirm.js"></script>
-	<script defer src="client/model/ship.js"></script>
-    <script defer src="client/model/shipSystem.js"></script>
-    <script defer src="client/model/systemFactory.js"></script>
-    <script defer src="client/model/system/baseSystems.js"></script>
-    <script defer src="client/model/system/defensive.js"></script>
-    <script defer src="client/model/weapon/ammo.js"></script>
-    <script defer src="client/model/weapon/ammoWeapons.js"></script>    
-    <script defer src="client/model/weapon/laser.js"></script>
-    <script defer src="client/model/weapon/particle.js"></script>
-    <script defer src="client/model/weapon/matter.js"></script>
-    <script defer src="client/model/weapon/plasma.js"></script>
-    <script defer src="client/model/weapon/special.js"></script>
-    <script defer src="client/model/weapon/supportWeapons.js"></script>    
-    <script defer src="client/model/weapon/torpedo.js"></script>
-    <script defer src="client/model/weapon/pulse.js"></script>
-    <script defer src="client/model/weapon/electromagnetic.js"></script>
-    <script defer src="client/model/weapon/aoe.js"></script>
-    <script defer src="client/model/weapon/molecular.js"></script>
-    <script defer src="client/model/weapon/antimatter.js"></script>
-    <!--<script defer src="client/model/weapon/dualWeapon.js"></script>-->
-    <!--<script defer src="client/model/weapon/duoWeapon.js"></script>-->
-    <script defer src="client/model/weapon/gravitic.js"></script>
-    <script defer src="client/model/weapon/missile.js"></script>
-    <script defer src="client/model/weapon/ion.js"></script>
-    <script defer src="client/model/weapon/customs.js"></script>
-    <script defer src="client/model/weapon/customSW.js"></script>
-    <script defer src="client/model/weapon/customNexus.js"></script>
-	<script defer src="client/model/weapon/customEscalation.js"></script>
-    <script defer src="client/model/weapon/customDevelopment.js"></script>
-	<script defer src="client/model/weapon/customBSG.js"></script>
-	<script defer src="client/model/weapon/customTrek.js"></script>
-    <script defer src="client/model/weapon/customCW.js"></script>
-    <?php if ($useTsClient) echo ClientSelector::filterDebugScripts(ob_get_clean(), 'game'); ?>
-    <?php else: ?>
-    <!-- With the TS client on: the ts-mode bundle, which leaves out the files client-ts/ported.json lists. -->
-    <script defer src="<?php echo AssetLoader::getAssetUrl(ClientSelector::legacyBundle('game', $useTsClient)); ?>"></script>
-    <?php endif; ?>
 </head>
 
 

@@ -23,6 +23,52 @@ class AssetLoader {
     }
 
     /**
+     * <link rel="modulepreload"> tags for a client entry (e.g. 'game.js') and every chunk it imports,
+     * read from client-ts/dist/manifest.json (written by the Vite build). Printed in the page's
+     * <head>, so the browser fetches the chunks (2.5 MB for the game) while it is still reading the
+     * page, not only once the entry has arrived and named them. The entry gets its ?v=mtime; the
+     * chunks have hashed names. Empty if there is no manifest (the page still works, only later).
+     *
+     * @param string $entryFile The entry's file name in client-ts/dist ('game.js', 'lobby.js', 'shipEditor.js')
+     * @return string
+     */
+    public static function modulePreloadTags($entryFile) {
+        $distDir = dirname(__DIR__, 2) . '/public/client-ts/dist/';
+        $json = @file_get_contents($distDir . 'manifest.json');
+        $manifest = $json === false ? null : json_decode($json, true);
+        if (!is_array($manifest)) {
+            return '';
+        }
+
+        $start = null;
+        foreach ($manifest as $key => $chunk) {
+            if (isset($chunk['file']) && $chunk['file'] === $entryFile && !empty($chunk['isEntry'])) {
+                $start = $key;
+                break;
+            }
+        }
+        if ($start === null) {
+            return '';
+        }
+
+        $tags = '<link rel="modulepreload" href="' . htmlspecialchars(self::getAssetUrl('client-ts/dist/' . $entryFile)) . '">' . "\n";
+        $seen = array($start => true);
+        $queue = isset($manifest[$start]['imports']) ? $manifest[$start]['imports'] : array();
+        while ($queue) {
+            $key = array_shift($queue);
+            if (isset($seen[$key]) || !isset($manifest[$key]['file'])) {
+                continue;
+            }
+            $seen[$key] = true;
+            $tags .= '<link rel="modulepreload" href="client-ts/dist/' . htmlspecialchars($manifest[$key]['file']) . '">' . "\n";
+            if (isset($manifest[$key]['imports'])) {
+                $queue = array_merge($queue, $manifest[$key]['imports']);
+            }
+        }
+        return $tags;
+    }
+
+    /**
      * A short token identifying the currently-deployed code version.
      *
      * Derived from the newest mtime of the TS client's entry files (client-ts/dist), which
