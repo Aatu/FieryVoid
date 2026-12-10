@@ -164,8 +164,7 @@ $showcase = isset($_GET['showcase']) && is_string($_GET['showcase']) && $_GET['s
             <div id="seMaterialList" class="se-material-list"></div>
         </div>
         <button type="button" id="seManageSystems" class="se-small se-manage">Manage system locations</button>
-        <button type="button" id="seLaunchOpen" class="se-small se-manage">Hangar launch</button>
-        <button type="button" id="seDockOpen" class="se-small se-manage">Hangar docking</button>
+        <button type="button" id="seHangarOpen" class="se-small se-manage">Hangar operations</button>
         <button type="button" id="seSave" class="se-save">Save</button>
         <div id="seSaveStatus" class="se-save-status"></div>
 <?php if (!$canSave): ?>
@@ -173,64 +172,64 @@ $showcase = isset($_GET['showcase']) && is_string($_GET['showcase']) && $_GET['s
 <?php endif; ?>
     </aside>
 
-    <!-- The shown carrier's fighter launch path in the replay (img/3d/ships.json "launch",
-         editor/launchPanel.ts) and a test launch of one of the faction's fighters. -->
-    <aside id="seLaunch" class="se-system se-launch" hidden>
-        <button type="button" id="seLaunchClose" class="se-close" title="Close" aria-label="Close">&times;</button>
+    <!-- Hangar operations (editor/launchPanel.ts, one per tab): how the shown carrier's fighters fly out of its
+         hangar in the replay (img/3d/ships.json "launch") or back into it (the launch backwards, "dock": settings of
+         its own), each with a test of one of the faction's fighters. The tabs pick which. -->
+    <aside id="seHangar" class="se-system se-launch" hidden>
+        <button type="button" id="seHangarClose" class="se-close" title="Close" aria-label="Close">&times;</button>
         <div class="se-system-head">
-            <span class="se-system-label">Hangar launch</span>
+            <span class="se-system-label">Hangar operations</span>
         </div>
-        <label class="se-field">Hangar <select id="seLaunchHangar"></select></label>
-        <div class="se-launch-grid">
-            <label>Fighters <input id="seLaunchCount" type="number" min="1" max="12" step="1"></label>
-            <label id="seLaunchDirectionRow">Direction <select id="seLaunchDirection"></select></label>
+        <div class="se-tabs">
+            <button type="button" id="seHangarLaunchTab" class="se-tab is-active">Launch</button>
+            <button type="button" id="seHangarDockTab" class="se-tab">Docking</button>
         </div>
-        <button type="button" id="seLaunchTest" class="se-save">Test animation</button>
-        <div class="se-launch-grid">
-            <label>Run <input id="seLaunch_run" type="text" inputmode="decimal"></label>
-            <label>Approach <input id="seLaunch_approach" type="text" inputmode="decimal"></label>
-            <label>Curve <input id="seLaunch_curve" type="text" inputmode="decimal"></label>
-            <label>Lift <input id="seLaunch_lift" type="text" inputmode="decimal"></label>
-            <label>Ease <input id="seLaunch_ease" type="text" inputmode="decimal"></label>
-            <label>Flight ms <input id="seLaunch_flightMs" type="text" inputmode="decimal"></label>
-            <label>Gap ms <input id="seLaunch_gapMs" type="text" inputmode="decimal"></label>
-            <label>Start size <input id="seLaunch_startSize" type="text" inputmode="decimal"></label>
-            <label>Settle <input id="seLaunch_settle" type="text" inputmode="decimal"></label>
+        <div id="seLaunch">
+            <label class="se-field">Hangar <select id="seLaunchHangar"></select></label>
+            <div class="se-launch-grid">
+                <label>Fighters <input id="seLaunchCount" type="number" min="1" max="12" step="1"></label>
+                <label id="seLaunchDirectionRow">Direction <select id="seLaunchDirection"></select></label>
+            </div>
+            <button type="button" id="seLaunchTest" class="se-save">Test animation</button>
+            <div class="se-launch-grid">
+                <label>Run <input id="seLaunch_run" type="text" inputmode="decimal"></label>
+                <label>Approach <input id="seLaunch_approach" type="text" inputmode="decimal"></label>
+                <label>Curve <input id="seLaunch_curve" type="text" inputmode="decimal"></label>
+                <label>Lift <input id="seLaunch_lift" type="text" inputmode="decimal"></label>
+                <label>Ease <input id="seLaunch_ease" type="text" inputmode="decimal"></label>
+                <label>Flight ms <input id="seLaunch_flightMs" type="text" inputmode="decimal"></label>
+                <label>Gap ms <input id="seLaunch_gapMs" type="text" inputmode="decimal"></label>
+                <label>Start size <input id="seLaunch_startSize" type="text" inputmode="decimal"></label>
+                <label>Settle <input id="seLaunch_settle" type="text" inputmode="decimal"></label>
+            </div>
+            <button type="button" id="seLaunchReset" class="se-small">Use defaults</button>
+            <button type="button" id="seLaunchSaveDefaults" class="se-small">Save defaults</button>
+            <div id="seLaunchStatus" class="se-save-status"></div>
+            <p class="se-help">Run: straight out of the hangar &middot; Approach: lined up before its place &middot; Curve: how wide it swings out after the run (0 tight, 1 wide) &middot; Lift: the curve after the run raised (negative: lowered) - game units, a hex is 86.6. Ease: 1 even speed, higher slows more into place. Start size: the fighter's size at the hangar (0.5: half), full size halfway through its flight. Settle: share of the flight. Highlighted: this ship's own. This ship's settings save with the 3D model panel's Save, back when this closes. Save defaults: the values shown become every ship's defaults.</p>
         </div>
-        <button type="button" id="seLaunchReset" class="se-small">Use defaults</button>
-        <button type="button" id="seLaunchSaveDefaults" class="se-small">Save defaults</button>
-        <div id="seLaunchStatus" class="se-save-status"></div>
-        <p class="se-help">Run: straight out of the hangar &middot; Approach: lined up before its place &middot; Curve: how wide it swings out after the run (0 tight, 1 wide) &middot; Lift: the curve after the run raised (negative: lowered) - game units, a hex is 86.6. Ease: 1 even speed, higher slows more into place. Start size: the fighter's size at the hangar (0.5: half), full size halfway through its flight. Settle: share of the flight. Highlighted: this ship's own. This ship's settings save with the Save button at the bottom. Save defaults: the values shown become every ship's defaults.</p>
-    </aside>
-
-    <!-- ...and its fighters' docking path, the launch backwards (img/3d/ships.json "dock",
-         editor/launchPanel.ts path 'dock') and a test docking. Same fields, its own settings. -->
-    <aside id="seDock" class="se-system se-launch se-dock" hidden>
-        <button type="button" id="seDockClose" class="se-close" title="Close" aria-label="Close">&times;</button>
-        <div class="se-system-head">
-            <span class="se-system-label">Hangar docking</span>
+        <div id="seDock" hidden>
+            <label class="se-field">Hangar <select id="seDockHangar"></select></label>
+            <div class="se-launch-grid">
+                <label>Fighters <input id="seDockCount" type="number" min="1" max="12" step="1"></label>
+                <label id="seDockDirectionRow">Direction <select id="seDockDirection"></select></label>
+            </div>
+            <button type="button" id="seDockTest" class="se-save">Test animation</button>
+            <div class="se-launch-grid">
+                <label>Run <input id="seDock_run" type="text" inputmode="decimal"></label>
+                <label>Approach <input id="seDock_approach" type="text" inputmode="decimal"></label>
+                <label>Curve <input id="seDock_curve" type="text" inputmode="decimal"></label>
+                <label>Lift <input id="seDock_lift" type="text" inputmode="decimal"></label>
+                <label>Ease <input id="seDock_ease" type="text" inputmode="decimal"></label>
+                <label>Flight ms <input id="seDock_flightMs" type="text" inputmode="decimal"></label>
+                <label>Gap ms <input id="seDock_gapMs" type="text" inputmode="decimal"></label>
+                <label>Start size <input id="seDock_startSize" type="text" inputmode="decimal"></label>
+                <label>Settle <input id="seDock_settle" type="text" inputmode="decimal"></label>
+            </div>
+            <button type="button" id="seDockReset" class="se-small">Use defaults</button>
+            <button type="button" id="seDockSaveDefaults" class="se-small">Save defaults</button>
+            <div id="seDockStatus" class="se-save-status"></div>
+            <p class="se-help">Docking is the launch played backwards, its turn at the hangar end. Run: straight out of the hangar &middot; Approach: lined up before its place &middot; Curve: how wide it swings out after the run (0 tight, 1 wide) &middot; Lift: the curve after the run raised (negative: lowered) - game units, a hex is 86.6. Ease: 1 even speed, higher slows more into place. Start size: the fighter's size at the hangar (0.5: half), full size halfway through its flight. Settle: share of the flight. Highlighted: this ship's own. This ship's settings save with the 3D model panel's Save, back when this closes. Save defaults: the values shown become every ship's defaults.</p>
         </div>
-        <label class="se-field">Hangar <select id="seDockHangar"></select></label>
-        <div class="se-launch-grid">
-            <label>Fighters <input id="seDockCount" type="number" min="1" max="12" step="1"></label>
-            <label id="seDockDirectionRow">Direction <select id="seDockDirection"></select></label>
-        </div>
-        <button type="button" id="seDockTest" class="se-save">Test animation</button>
-        <div class="se-launch-grid">
-            <label>Run <input id="seDock_run" type="text" inputmode="decimal"></label>
-            <label>Approach <input id="seDock_approach" type="text" inputmode="decimal"></label>
-            <label>Curve <input id="seDock_curve" type="text" inputmode="decimal"></label>
-            <label>Lift <input id="seDock_lift" type="text" inputmode="decimal"></label>
-            <label>Ease <input id="seDock_ease" type="text" inputmode="decimal"></label>
-            <label>Flight ms <input id="seDock_flightMs" type="text" inputmode="decimal"></label>
-            <label>Gap ms <input id="seDock_gapMs" type="text" inputmode="decimal"></label>
-            <label>Start size <input id="seDock_startSize" type="text" inputmode="decimal"></label>
-            <label>Settle <input id="seDock_settle" type="text" inputmode="decimal"></label>
-        </div>
-        <button type="button" id="seDockReset" class="se-small">Use defaults</button>
-        <button type="button" id="seDockSaveDefaults" class="se-small">Save defaults</button>
-        <div id="seDockStatus" class="se-save-status"></div>
-        <p class="se-help">Docking is the launch played backwards, its turn at the hangar end. Run: straight out of the hangar &middot; Approach: lined up before its place &middot; Curve: how wide it swings out after the run (0 tight, 1 wide) &middot; Lift: the curve after the run raised (negative: lowered) - game units, a hex is 86.6. Ease: 1 even speed, higher slows more into place. Start size: the fighter's size at the hangar (0.5: half), full size halfway through its flight. Settle: share of the flight. Highlighted: this ship's own. This ship's settings save with the Save button at the bottom. Save defaults: the values shown become every ship's defaults.</p>
     </aside>
 
 <?php endif; ?>

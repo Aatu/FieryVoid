@@ -494,12 +494,33 @@ export async function startShipEditor(): Promise<void> {
         view, catalog: shipModelCatalog, canSave: editorPage.editorCanSave === true,
         factionShips: () => ships, onChange: () => modelPanel.changed()
     });
-    $('seLaunchOpen').addEventListener('click', () => launch.open());
     const dock = editLaunch({
         view, catalog: shipModelCatalog, canSave: editorPage.editorCanSave === true,
         factionShips: () => ships, onChange: () => modelPanel.changed(), path: 'dock'
     });
-    $('seDockOpen').addEventListener('click', () => dock.open());
+    // Hangar operations (#seHangar): the launch and the docking, a tab each
+    const hangarPanel = $('seHangar');
+    const launchTab = $('seHangarLaunchTab'), dockTab = $('seHangarDockTab');
+    const showTab = (docking: boolean) => {
+        launchTab.classList.toggle('is-active', !docking);
+        dockTab.classList.toggle('is-active', docking);
+        (docking ? launch : dock).close();
+        (docking ? dock : launch).open();
+    };
+    launchTab.addEventListener('click', () => showTab(false));
+    dockTab.addEventListener('click', () => showTab(true));
+    $('seHangarOpen').addEventListener('click', () => {
+        if (!current) return;
+        hangarPanel.hidden = false;
+        showTab(dockTab.classList.contains('is-active'));
+    });
+    $('seHangarClose').addEventListener('click', () => { hangarPanel.hidden = true; });
+    // the main panel (#seModel) steps aside while System locations or Hangar operations is open, back when they close
+    const modelAside = $('seModel');
+    const sidePanels = [$('seSystem'), hangarPanel];
+    const syncModelAside = () => modelAside.classList.toggle('is-away', sidePanels.some((panel) => !panel.hidden));
+    const watcher = new MutationObserver(syncModelAside);
+    for (const panel of sidePanels) watcher.observe(panel, { attributes: true, attributeFilter: ['hidden'] });
     view.onModel = (model) => {
         colours.setModel(model);
         modelPanel.setModel(model);
@@ -511,6 +532,7 @@ export async function startShipEditor(): Promise<void> {
         view.show(ship);
         launch.setShip(ship);
         dock.setShip(ship);
+        if (!hangarPanel.hidden) showTab(dockTab.classList.contains('is-active')); // the tab follows the new ship
         systems.setShip(ship);
         info.textContent = '';
         info.append(element('strong', '', ship.shipClass), element('div', '', ship.phpclass));

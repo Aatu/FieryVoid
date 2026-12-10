@@ -1,4 +1,4 @@
-// Ship editor: the hangar launch panel (#seLaunch) and the hangar docking panel (#seDock), one each from
+// Ship editor: the Hangar operations panel's (#seHangar, shipEditor.ts) two tabs, the launch (#seLaunch) and the docking (#seDock), one each from
 // editLaunch (path 'launch' / 'dock'). How the shown carrier's fighters fly out of its hangar, or back into it
 // (the launch played backwards, with settings of its own: "dock"), in the replay (renderer/hangarLaunch3D.ts),
 // and a test of it. Everything below goes for both (the docking's ids seDock..., its entry key "dock").
@@ -290,7 +290,6 @@ export function editLaunch(options: {
         });
     };
     $('seLaunchTest').addEventListener('click', runTest);
-    $('seLaunchClose').addEventListener('click', () => { panel.hidden = true; });
 
     /** A new ship (null: none): the panel follows it; its test flight went with the old scene. */
     const setShip = (picked: EditorShip | null) => {
@@ -302,6 +301,7 @@ export function editLaunch(options: {
         setStatus('');
     };
 
+    /** Shown (its tab in the Hangar operations panel, #seHangar), filled for the ship. */
     const open = () => {
         if (!ship) return;
         panel.hidden = false;
@@ -309,5 +309,8 @@ export function editLaunch(options: {
         fill();
     };
 
-    return { setShip, open };
+    /** Its tab left. */
+    const close = () => { panel.hidden = true; };
+
+    return { setShip, open, close };
 }

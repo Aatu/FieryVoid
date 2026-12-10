@@ -369,3 +369,34 @@ a.se-showcase-ship {
 .se-launch .se-small + .se-small {
   margin-left: 6px;
 }
+
+/* The main panel (#seModel) out of the way while System locations or Hangar operations is open (shipEditor.ts). */
+.se-materials.is-away {
+  display: none;
+}
+
+/* Hangar operations' tabs: Launch / Docking (#seHangar). */
+.se-tabs {
+  display: flex;
+  gap: 4px;
+  margin: 6px 0 8px;
+  border-bottom: 1px solid var(--fv-rule);
+}
+.se-tab {
+  flex: 1;
+  padding: 5px 8px;
+  color: var(--fv-text-dim);
+  background: none;
+  border: 1px solid transparent;
+  border-bottom: none;
+  border-radius: 2px 2px 0 0;
+  cursor: pointer;
+}
+.se-tab:hover {
+  color: var(--fv-text);
+}
+.se-tab.is-active {
+  color: var(--fv-text);
+  background: rgba(255, 255, 255, 0.06);
+  border-color: var(--fv-rule);
+}
