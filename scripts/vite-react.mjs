@@ -14,7 +14,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
-export const LEGACY_REACT_DIR = path.join(ROOT, 'source/public/client/UI/reactJs');
+export const LEGACY_REACT_DIR = path.join(ROOT, 'tests/client/legacy/client/UI/reactJs'); // the frozen legacy client
 export const TS_REACT_DIR = path.join(ROOT, 'source/public/client-ts/UI/reactJs');
 const PREFIX = 'legacyReact/';
 

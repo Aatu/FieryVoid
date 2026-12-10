@@ -76,7 +76,7 @@ const { critProbe } = vi.hoisted(() => ({
         return { ...actual, default: CritProbe };
     }
 }));
-vi.mock('../../source/public/client/UI/reactJs/system/CriticalEffectsSection.js', critProbe);
+vi.mock('./legacy/client/UI/reactJs/system/CriticalEffectsSection.js', critProbe);
 vi.mock('../../source/public/client-ts/UI/reactJs/system/CriticalEffectsSection.tsx', critProbe);
 
 // ── Order-sensitive plain copy (works on either realm) ──────────────────────────────────────────

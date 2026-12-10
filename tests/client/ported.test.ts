@@ -12,7 +12,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import ported from '../../source/public/client-ts/ported.json';
 import { DROPPED_FILES, DROPPED_GLOBALS, portedFileLoaders } from '../../source/public/client-ts/publish';
 import { createFakeRenderer } from './support/fakeThree';
-import { globalsDefinedBy, PUBLIC_DIR } from './support/legacyWorld';
+import { globalsDefinedBy, LEGACY_DIR } from './support/legacyWorld';
 
 const PAGES = { game: 'game.php', lobby: 'gamelobby.php' } as const;
 type Page = keyof typeof PAGES;
@@ -67,7 +67,7 @@ function pageFiles(page: Page): Record<string, string[]> {
 
 /** <script src> values the page really loads, in order, skipping commented-out lines (as bundle-legacy.js does). */
 function scriptSources(phpFile: string): string[] {
-    const php = fs.readFileSync(path.join(PUBLIC_DIR, phpFile), 'utf8');
+    const php = fs.readFileSync(path.join(LEGACY_DIR, '../../../source/public', phpFile), 'utf8');
     const sources: string[] = [];
     for (const raw of php.split('\n')) {
         const line = raw.trim();
@@ -78,7 +78,7 @@ function scriptSources(phpFile: string): string[] {
     return sources;
 }
 
-function allLegacyClientFiles(dir = path.join(PUBLIC_DIR, 'client')): string[] {
+function allLegacyClientFiles(dir = path.join(LEGACY_DIR, 'client')): string[] {
     return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
         const full = path.join(dir, entry.name);
         if (entry.isDirectory()) return entry.name === 'lib' ? [] : allLegacyClientFiles(full);
@@ -164,7 +164,7 @@ it.each(FILE_LOCAL_HELPERS)('no legacy file uses %s without declaring it itself'
         const code = fs.readFileSync(file, 'utf8');
         return new RegExp(`\\b${helper}\\(`).test(code) && !new RegExp(`^var ${helper}\\b`, 'm').test(code);
     });
-    expect(offenders.map((file) => path.relative(PUBLIC_DIR, file))).toEqual([]);
+    expect(offenders.map((file) => path.relative(LEGACY_DIR, file))).toEqual([]);
 });
 
 // Legacy code can read a class's or singleton's constructor NAME (combatLog keys on
@@ -204,7 +204,7 @@ it('no remaining legacy file .call()s or .apply()s a ported constructor that bec
     const portedPaths = new Set((Object.keys(PAGES) as Page[]).flatMap((page) => Object.keys(pageFiles(page))));
     // Only files some page really loads: game.php comments out dualWeapon.js/duoWeapon.js (they still Weapon.call).
     const live = new Set((Object.keys(PAGES) as Page[]).flatMap((page) => scriptSources(PAGES[page])));
-    const remaining = allLegacyClientFiles().filter((file) => !portedPaths.has(path.relative(PUBLIC_DIR, file)) && live.has(path.relative(PUBLIC_DIR, file)));
+    const remaining = allLegacyClientFiles().filter((file) => !portedPaths.has(path.relative(LEGACY_DIR, file)) && live.has(path.relative(LEGACY_DIR, file)));
     const { loadPortedFiles } = await import('../../source/public/client-ts/publish');
     window.THREE = createFakeRenderer().THREE as unknown as typeof window.THREE;
     window.AssetManager = LOAD_STUBS.AssetManager;
@@ -223,7 +223,7 @@ it('no remaining legacy file .call()s or .apply()s a ported constructor that bec
     for (const [name, value] of Object.entries(ts)) {
         if (typeof value !== 'function' || !Function.prototype.toString.call(value).startsWith('class')) continue;
         for (const file of remaining) {
-            if (new RegExp(`\\b${name}\\.(call|apply)\\(`).test(fs.readFileSync(file, 'utf8'))) offenders.push(`${path.relative(PUBLIC_DIR, file)} calls ${name}.call/apply, but the TS ${name} is a class`);
+            if (new RegExp(`\\b${name}\\.(call|apply)\\(`).test(fs.readFileSync(file, 'utf8'))) offenders.push(`${path.relative(LEGACY_DIR, file)} calls ${name}.call/apply, but the TS ${name} is a class`);
         }
     }
     expect(offenders).toEqual([]);

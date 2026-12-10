@@ -36,7 +36,7 @@ import { runComponent, snapshotText, type ComponentRun, type ComponentScenario, 
 type Any = any;
 type Random = ReturnType<typeof createRandom>;
 
-vi.mock('../../source/public/client/UI/reactJs/system/SystemCard.js', () => ({
+vi.mock('./legacy/client/UI/reactJs/system/SystemCard.js', () => ({
     isCardPinned: () => false
 }));
 vi.mock('../../source/public/client-ts/UI/reactJs/system/SystemCard.tsx', () => ({

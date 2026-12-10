@@ -27,7 +27,7 @@ import { mathlib as tsMathlib } from '../../../source/public/client-ts/mathlib';
 import { Cube } from '../../../source/public/client-ts/model/hexagon/Cube';
 import { Offset } from '../../../source/public/client-ts/model/hexagon/Offset';
 import { loadPortedFiles, portedFileLoaders } from '../../../source/public/client-ts/publish';
-import { createLegacyWorld, PUBLIC_DIR, type LegacyWorld } from './legacyWorld';
+import { createLegacyWorld, LEGACY_DIR, type LegacyWorld } from './legacyWorld';
 import { legacySource } from './legacyFixes';
 import { forInKeys, outcome as plainOutcome, toPlain } from './plain';
 import { createRecorder, summarise } from './recorder';

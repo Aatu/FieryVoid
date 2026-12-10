@@ -28,7 +28,7 @@ import { legacySource } from './support/legacyFixes';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { loadPortedFiles } from '../../source/public/client-ts/publish';
-import { createLegacyWorld, PUBLIC_DIR, runInWorld } from './support/legacyWorld';
+import { createLegacyWorld, LEGACY_DIR, runInWorld } from './support/legacyWorld';
 import { forInKeys, outcome, toPlain } from './support/plain';
 import { createRecorder } from './support/recorder';
 import { createRandom } from './support/random';

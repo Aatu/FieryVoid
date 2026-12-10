@@ -27,7 +27,7 @@ import { expectSameComponent, runComponent, type ComponentRun, type ComponentSce
 type Any = any;
 type Random = ReturnType<typeof createRandom>;
 
-vi.mock('../../source/public/client/UI/reactJs/system/SystemCard.js', () => ({
+vi.mock('./legacy/client/UI/reactJs/system/SystemCard.js', () => ({
     isCardPinned: () => Boolean((globalThis as Any).__iconCardPinned)
 }));
 vi.mock('../../source/public/client-ts/UI/reactJs/system/SystemCard.tsx', () => ({

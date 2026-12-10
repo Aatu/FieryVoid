@@ -11,7 +11,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { globSync } from 'node:fs';
 import { CLASS_FILE_ORDER, legacyClassWorld, tsClassWorld, type ClassWorld } from './support/classFiles';
 import { legacySource, rawLegacySource } from './support/legacyFixes';
-import { PUBLIC_DIR } from './support/legacyWorld';
+import { LEGACY_DIR } from './support/legacyWorld';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -28,7 +28,7 @@ const FIXED: Array<[string, string, string]> = [
 /** Every legacy class whose constructor calls one parent and whose prototype inherits another. */
 function mismatches(read: (file: string) => string): string[] {
     const out: string[] = [];
-    const files = globSync('client/model/**/*.js', { cwd: PUBLIC_DIR });
+    const files = globSync('client/model/**/*.js', { cwd: LEGACY_DIR });
     for (const file of files.sort()) {
         const code = read(file).replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
         for (const m of code.matchAll(/var (\w+)\s*=\s*function\s*\w*\s*\([^)]*\)\s*\{/g)) {

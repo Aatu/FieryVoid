@@ -45,17 +45,17 @@ type Side = 'left' | 'right';
 // ── Children mocked at both paths (the mine window renders none of them; this keeps imports light) ──
 
 const childStub = vi.hoisted(() => () => ({ default: () => null, ManoeuvreStats: () => null, EnhancementsPanel: () => null, StatsIcon: () => null, officerSummaryLine: () => null }));
-vi.mock('../../source/public/client/UI/reactJs/shipWindow/ShipSection.js', childStub);
+vi.mock('./legacy/client/UI/reactJs/shipWindow/ShipSection.js', childStub);
 vi.mock('../../source/public/client-ts/UI/reactJs/shipWindow/ShipSection.tsx', childStub);
-vi.mock('../../source/public/client/UI/reactJs/shipWindow/ShipWindowEw.js', childStub);
+vi.mock('./legacy/client/UI/reactJs/shipWindow/ShipWindowEw.js', childStub);
 vi.mock('../../source/public/client-ts/UI/reactJs/shipWindow/ShipWindowEw.tsx', childStub);
-vi.mock('../../source/public/client/UI/reactJs/shipWindow/FighterList.js', childStub);
+vi.mock('./legacy/client/UI/reactJs/shipWindow/FighterList.js', childStub);
 vi.mock('../../source/public/client-ts/UI/reactJs/shipWindow/FighterList.tsx', childStub);
-vi.mock('../../source/public/client/UI/reactJs/shipWindow/HitChartPanel.js', childStub);
+vi.mock('./legacy/client/UI/reactJs/shipWindow/HitChartPanel.js', childStub);
 vi.mock('../../source/public/client-ts/UI/reactJs/shipWindow/HitChartPanel.tsx', childStub);
-vi.mock('../../source/public/client/UI/reactJs/shipWindow/ShipNotesPanel.js', childStub);
+vi.mock('./legacy/client/UI/reactJs/shipWindow/ShipNotesPanel.js', childStub);
 vi.mock('../../source/public/client-ts/UI/reactJs/shipWindow/ShipNotesPanel.tsx', childStub);
-vi.mock('../../source/public/client/UI/reactJs/system/ShipInfo.js', childStub);
+vi.mock('./legacy/client/UI/reactJs/system/ShipInfo.js', childStub);
 vi.mock('../../source/public/client-ts/UI/reactJs/system/ShipInfo.tsx', childStub);
 
 const SEEDS = Number(process.env.SWDRAG_SEEDS || 250);

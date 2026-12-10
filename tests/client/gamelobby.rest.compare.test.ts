@@ -33,7 +33,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { loadPortedFiles } from '../../source/public/client-ts/publish';
-import { createLegacyWorld, loadJQuery, PUBLIC_DIR, runInWorld, type LegacyWorld } from './support/legacyWorld';
+import { createLegacyWorld, loadJQuery, LEGACY_DIR, runInWorld, type LegacyWorld } from './support/legacyWorld';
 import { forInKeys, outcome, toPlain } from './support/plain';
 import { createRecorder, summarise } from './support/recorder';
 import { createRandom } from './support/random';

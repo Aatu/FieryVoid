@@ -35,7 +35,7 @@ import { legacySource } from './support/legacyFixes';
 import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { loadPortedFiles } from '../../source/public/client-ts/publish';
-import { createLegacyWorld, loadJQuery, PUBLIC_DIR, runInWorld } from './support/legacyWorld';
+import { createLegacyWorld, loadJQuery, LEGACY_DIR, runInWorld } from './support/legacyWorld';
 import { forInKeys, outcome, toPlain } from './support/plain';
 import { createRecorder } from './support/recorder';
 import { createRandom } from './support/random';

@@ -18,7 +18,7 @@ import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { loadPortedFiles } from '../../source/public/client-ts/publish';
 import { mathlib as tsMathlib } from '../../source/public/client-ts/mathlib';
-import { createLegacyWorld, PUBLIC_DIR, type LegacyWorld } from './support/legacyWorld';
+import { createLegacyWorld, LEGACY_DIR, type LegacyWorld } from './support/legacyWorld';
 import { forInKeys, outcome, toPlain } from './support/plain';
 import { createRecorder, summarise } from './support/recorder';
 import { createRandom } from './support/random';

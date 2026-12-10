@@ -37,10 +37,10 @@ import { reactSystemFixes } from './legacyFixes/reactSystem';
 import { reactWindowFixes } from './legacyFixes/reactWindow';
 import { typesHolesFixes } from './legacyFixes/typesHoles';
 
-const PUBLIC_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../source/public');
+const PUBLIC_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../legacy'); // the frozen legacy client
 
 export interface LegacyFix {
-    file: string; // relative to source/public
+    file: string; // relative to the legacy root (client/...)
     why: string;
     find: string;
     replace: string;
@@ -589,10 +589,10 @@ export const LEGACY_FIXES: LegacyFix[] = [
 ];
 
 function normalise(file: string): string {
-    return file.replace(/\\/g, '/').replace(/^.*?source\/public\//, '').replace(/^\.?\//, '');
+    return file.replace(/\\/g, '/').replace(/^.*?(?:source\/public|tests\/client\/legacy)\//, '').replace(/^\.?\//, '');
 }
 
-/** Apply every fix for `file` (a path relative to source/public, or absolute) to its legacy text. */
+/** Apply every fix for `file` (a path relative to the legacy root (client/...), or absolute) to its legacy text. */
 export function applyLegacyFixes(file: string, code: string): string {
     const rel = normalise(file);
     for (const fix of LEGACY_FIXES) {

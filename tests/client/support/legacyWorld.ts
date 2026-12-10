@@ -9,7 +9,8 @@ import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import { legacySource, rawLegacySource } from './legacyFixes';
 
-export const PUBLIC_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../source/public');
+/** The frozen legacy client (tests/client/legacy, copied from source/public when the old client was retired): paths below it are 'client/...', as the pages listed them. */
+export const LEGACY_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../legacy');
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type LegacyWorld = Record<string, any>;
@@ -40,7 +41,7 @@ export function createLegacyWorld(files: readonly string[], globals: Record<stri
  */
 export function loadJQuery(): void {
     if ((globalThis as LegacyWorld).jQuery) return;
-    const code = fs.readFileSync(path.join(PUBLIC_DIR, 'client/lib/jquery-4.0.0.min.js'), 'utf8');
+    const code = fs.readFileSync(path.join(LEGACY_DIR, 'client/lib/jquery-4.0.0.min.js'), 'utf8');
     // Indirect eval runs in global scope, where jQuery attaches itself to window.
     (0, eval)(code);
 }
@@ -52,7 +53,7 @@ export function loadJQuery(): void {
  */
 export function loadSeedRandom(): void {
     if ((Math as unknown as { seedrandom?: unknown }).seedrandom) return;
-    const code = fs.readFileSync(path.join(PUBLIC_DIR, 'client/lib/seedRandom.js'), 'utf8');
+    const code = fs.readFileSync(path.join(LEGACY_DIR, 'client/lib/seedRandom.js'), 'utf8');
     (0, eval)(code);
 }
 

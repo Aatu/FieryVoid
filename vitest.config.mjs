@@ -6,7 +6,7 @@ import { jsxInJs, legacyReact } from './scripts/vite-react.mjs';
 export default defineConfig({
     // React comparison tests (Phase 4) import the legacy components (.js with JSX) as
     // `legacyReact/...` or directly; the legacy side stays all legacy.
-    plugins: [jsxInJs(/source\/public\/client\/UI\/reactJs\/.*\.js$/), legacyReact()],
+    plugins: [jsxInJs(/tests\/client\/legacy\/client\/UI\/reactJs\/.*\.js$/), legacyReact()],
     oxc: { jsx: { runtime: 'automatic' } },
     test: {
         environment: 'jsdom',

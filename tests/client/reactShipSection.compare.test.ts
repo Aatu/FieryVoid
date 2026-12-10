@@ -30,7 +30,7 @@ import { runComponent, type ComponentRun, type ComponentScenario, type LogEntry,
 type Any = any;
 type Random = ReturnType<typeof createRandom>;
 
-vi.mock('../../source/public/client/UI/reactJs/system/SystemCard.js', () => ({
+vi.mock('./legacy/client/UI/reactJs/system/SystemCard.js', () => ({
     isCardPinned: () => Boolean((globalThis as Any).__sectionCardPinned)
 }));
 vi.mock('../../source/public/client-ts/UI/reactJs/system/SystemCard.tsx', () => ({

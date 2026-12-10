@@ -34,9 +34,9 @@ const { stubKeeping, stub } = vi.hoisted(() => ({
     stubKeeping: (name: string) => async (importOriginal: () => Promise<Record<string, unknown>>) =>
         ({ ...(await importOriginal()), default: (await import('./support/reactMenuStub')).menuStub(name) })
 }));
-vi.mock('../../source/public/client/UI/reactJs/system/SystemInfoButtons.js', stubKeeping('SystemInfoButtons'));
+vi.mock('./legacy/client/UI/reactJs/system/SystemInfoButtons.js', stubKeeping('SystemInfoButtons'));
 vi.mock('../../source/public/client-ts/UI/reactJs/system/SystemInfoButtons.tsx', stubKeeping('SystemInfoButtons'));
-vi.mock('../../source/public/client/UI/reactJs/system/SystemIcon.js', stub('SystemIcon'));
+vi.mock('./legacy/client/UI/reactJs/system/SystemIcon.js', stub('SystemIcon'));
 vi.mock('../../source/public/client-ts/UI/reactJs/system/SystemIcon.tsx', stub('SystemIcon'));
 
 // ── Seeded answers ──────────────────────────────────────────────────────────────────────────────
