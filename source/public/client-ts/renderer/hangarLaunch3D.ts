@@ -128,9 +128,17 @@ export function launchMatrix(hangar: Vector3, normal: Matrix4, u: number, settin
     // then (fixed: turning from the ever-changing path direction flipped it round mid-turn) to its place's facing
     let turn = along;
     if (dock) {
-        // docking (the launch backwards, u going 1 -> 0): nose along the way it moves, all the way in (the path's
-        // direction turned round its up); no settling turn (settle is the launch's alone)
-        turn = along.clone().multiply(new Quaternion(0, 0, 1, 0));
+        // docking (the launch backwards, u going 1 -> 0): nose along the way it moves (the path's direction turned
+        // round its up), after a turn at the start: from its place's facing, eased in and out, to the way it is moving
+        // by the time it is (1 - settle) of the way - the launch's settling turn, at the other end and the other way
+        const backwards = (q: Quaternion) => q.clone().multiply(new Quaternion(0, 0, 1, 0));
+        const p = 1 - u, turnUntil = 1 - settings.settle;
+        turn = backwards(along);
+        if (turnUntil > 0 && p < turnUntil) {
+            const to = backwards(at(settings.settle).along);
+            if (to.dot(endTurn) < 0) to.set(-to.x, -to.y, -to.z, -to.w); // the short way round
+            turn = endTurn.clone().slerp(to, smootherstep(0, turnUntil, p));
+        }
     } else if (settings.settle < 1 && u > settings.settle) {
         const from = at(settings.settle).along;
         if (from.dot(endTurn) < 0) from.set(-from.x, -from.y, -from.z, -from.w); // the short way round
