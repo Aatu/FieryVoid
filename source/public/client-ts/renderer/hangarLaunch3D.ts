@@ -80,7 +80,7 @@ const UP = new Vector3(0, 0, 1);
  * along the path, turning to its place's facing from `settle` on; `startSize` of its size at the hangar, growing to
  * full size by GROW_UNTIL of its flight time.
  */
-export function launchMatrix(hangar: Vector3, normal: Matrix4, u: number, settings: LaunchSettings = DEFAULT_LAUNCH): Matrix4 {
+export function launchMatrix(hangar: Vector3, normal: Matrix4, u: number, settings: LaunchSettings = DEFAULT_LAUNCH, dock = false): Matrix4 {
     const end = new Vector3(), endTurn = new Quaternion(), endScale = new Vector3();
     normal.decompose(end, endTurn, endScale);
     const heading = new Vector3(1, 0, 0).applyQuaternion(endTurn).setZ(0);
@@ -127,7 +127,19 @@ export function launchMatrix(hangar: Vector3, normal: Matrix4, u: number, settin
     // in space the nose need not follow the path: from `settle` on it turns, gently, from where it pointed
     // then (fixed: turning from the ever-changing path direction flipped it round mid-turn) to its place's facing
     let turn = along;
-    if (settings.settle < 1 && u > settings.settle) {
+    if (dock) {
+        // docking (the launch backwards, u going 1 -> 0): the same turn, at the other end - it keeps its place's facing
+        // as it leaves, and turns to the path's direction at the hangar over the last (1 - settle) of the way in
+        const p = 1 - u;
+        turn = endTurn.clone();
+        if (settings.settle < 1 && p > settings.settle) {
+            const to = at(0).along;
+            if (to.dot(endTurn) < 0) to.set(-to.x, -to.y, -to.z, -to.w); // the short way round
+            turn = endTurn.clone().slerp(to, smootherstep(settings.settle, 1, p));
+        } else if (settings.settle >= 1) {
+            turn = along;
+        }
+    } else if (settings.settle < 1 && u > settings.settle) {
         const from = at(settings.settle).along;
         if (from.dot(endTurn) < 0) from.set(-from.x, -from.y, -from.z, -from.w); // the short way round
         turn = from.slerp(endTurn, smootherstep(settings.settle, 1, u));
@@ -231,7 +243,8 @@ export interface DockPlan {
 }
 
 /**
- * One flight docking into its carrier, from `time` (replay ms): the launch played backwards (HangarLaunch) - each
+ * One flight docking into its carrier, from `time` (replay ms): the launch played backwards (HangarLaunch), its turn at
+ * the hangar end instead (launchMatrix's dock) - each
  * docking fighter flies from its place along the launch's path back into the hangar, the last out the first in,
  * and is gone once in (all of them: the flight's icon hidden). Without models or a hangar position (2D) the craft
  * just go at `time`. Before `time` they are as they were. An animation of ReplayAnimationStrategy's list.
@@ -278,7 +291,7 @@ export class HangarDock {
             models.placements.set(sprite, (normal) => {
                 if (u >= 1) return null;
                 const hangar = models.systemPoint(carrierIcon, hangarId, WORLD);
-                return hangar ? launchMatrix(hangar, normal, u, settings) : null;
+                return hangar ? launchMatrix(hangar, normal, u, settings, true) : null;
             });
         });
     }
