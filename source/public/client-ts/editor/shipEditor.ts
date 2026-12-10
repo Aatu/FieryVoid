@@ -492,11 +492,13 @@ export async function startShipEditor(): Promise<void> {
     });
     const launch = editLaunch({
         view, catalog: shipModelCatalog, canSave: editorPage.editorCanSave === true,
-        factionShips: () => ships, onChange: () => modelPanel.changed()
+        factionShips: () => ships, onChange: () => modelPanel.changed(),
+        beforeTest: () => dock.endTest() // the docking test's flight gone
     });
     const dock = editLaunch({
         view, catalog: shipModelCatalog, canSave: editorPage.editorCanSave === true,
-        factionShips: () => ships, onChange: () => modelPanel.changed(), path: 'dock'
+        factionShips: () => ships, onChange: () => modelPanel.changed(), path: 'dock',
+        beforeTest: () => launch.endTest() // the launch test's flight gone
     });
     // Hangar operations (#seHangar): the launch and the docking, a tab each
     const hangarPanel = $('seHangar');

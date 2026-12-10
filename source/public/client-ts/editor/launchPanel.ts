@@ -107,6 +107,8 @@ export function editLaunch(options: {
     onChange: () => void;
     /** The launch (default) or the docking. */
     path?: HangarPath;
+    /** Before a test: the other tab's test flight taken away (one test flight on the board at a time). */
+    beforeTest?: () => void;
 }) {
     const { view, catalog } = options;
     const path: HangarPath = options.path ?? 'launch';
@@ -233,6 +235,7 @@ export function editLaunch(options: {
     };
 
     const runTest = () => {
+        options.beforeTest?.();
         endTest();
         const carrierIcon = view.shipIcon;
         const models = view.shipModels;
@@ -312,5 +315,5 @@ export function editLaunch(options: {
     /** Its tab left. */
     const close = () => { panel.hidden = true; };
 
-    return { setShip, open, close };
+    return { setShip, open, close, endTest };
 }
