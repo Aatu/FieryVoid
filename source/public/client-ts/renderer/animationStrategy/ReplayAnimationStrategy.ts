@@ -34,7 +34,7 @@ import type { ShipIconContainer } from '../icon/ShipIconContainer';
 import type { BallisticIconContainer } from '../icon/BallisticIconContainer';
 import type { Offset } from '../../model/hexagon/Offset';
 import type { Point } from '../../types/geometry';
-import { VortexEntry, VortexLifecycle, coneTip } from '../jumpVortex3D';
+import { ARRIVAL_MS, VortexArrival, VortexEntry, VortexLifecycle, coneTip } from '../jumpVortex3D';
 import { HangarDock, HangarLaunch, type LaunchPlan } from '../hangarLaunch3D';
 import { shipModelCatalog } from '../shipModelCatalog';
 
@@ -528,6 +528,13 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
             }, this);
 
             const moveStart = time;
+            // a ship jumping in through a jump point exit comes out of its cone's tip, fading in, as its move starts
+            groupAnimations.forEach(function (this: ReplayAnimationStrategy, entry) {
+                const tip = vortexArrivalOf.call(this, entry.ship);
+                if (!tip) return;
+                const icon = this.shipIconContainer.getByShip(entry.ship);
+                this.animations.push(new VortexArrival(moveStart, icon, tip, Math.min(ARRIVAL_MS, Math.max(1, entry.animation.getDuration()))) as never);
+            }, this);
             if (this.type === ReplayAnimationStrategy.type.INFORMATIVE) {
                 time += maxDuration;
             }
@@ -1318,6 +1325,23 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
             shots: 0, shotshit: 0, intercepted: 0, notes: '', pubnotes: ' holds its jump point open.'
         } as FireOrder, time);
         return time + HELD_MS;
+    }
+
+    /** A ship jumping in this turn through a jump point exit (deployed this turn in an exit's hex): that exit's cone tip; null if not. */
+    function vortexArrivalOf(this: ReplayAnimationStrategy, ship: Ship): ReturnType<typeof coneTip> | null {
+        if (ship.flight) return null;
+        const movement = window.shipManager.movement;
+        const deploy = (ship.movement ?? []).find((m) => m.type === 'deploy' && Number(m.turn) === Number(this.turn));
+        if (!deploy) return null;
+        const vortex = this.gamedata.ships.find((other: Ship) => {
+            if (!movement.isJumpVortexExit(other)) return false;
+            const at = movement.getLastCommitedMove(other);
+            return Boolean(at) && at!.position.q === deploy.position.q && at!.position.r === deploy.position.r;
+        });
+        const at = vortex ? movement.getLastCommitedMove(vortex) : null;
+        if (!at) return null;
+        const position = window.coordinateConverter.fromHexToGame(new window.hexagon.Offset(at.position));
+        return coneTip(position.x, position.y, -mathlib.degreeToRadian(mathlib.hexFacingToAngle(at.facing)));
     }
 
     /** The vortex a ship jumping out goes into: the one in its last hex, its cone's tip and the hex's centre; null if none. */

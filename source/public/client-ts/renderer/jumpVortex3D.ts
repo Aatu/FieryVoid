@@ -250,3 +250,59 @@ export class VortexEntry {
     reset(): void {}
     update(): void {}
 }
+
+/** How long a ship arriving through a jump point takes to come out of its cone and fade in (ms). */
+export const ARRIVAL_MS = 1500;
+
+/**
+ * The replay's ship jumping in through a jump point exit, from `time` (replay ms, the start of its move): it comes out
+ * of the exit's cone, at its tip, fading in over `duration` while it joins its own move (3D: its model drawn from the
+ * tip towards where its move has it, by ShipModels3D.placements; 2D: the icon fades in). Before it the ship is not
+ * there yet (faded out). An animation of ReplayAnimationStrategy's list.
+ */
+export class VortexArrival {
+    active = false;
+    private opacity = 1;
+
+    constructor(readonly time: number, private readonly icon: EntryIcon, private readonly tip: Vector3, private readonly duration = ARRIVAL_MS) {}
+
+    getDuration(): number {
+        return this.duration;
+    }
+
+    render(_now?: number, total?: number): void {
+        if (typeof total !== 'number') return;
+        const t = Math.min(1, Math.max(0, (total - this.time) / this.duration));
+        const e = t * t * (3 - 2 * t);
+        this.setOpacity(e);
+        const models = pageShipModels();
+        if (t >= 1 || !models) return this.clear();
+        const tip = this.tip;
+        models.placements.set(this.icon, (normal) => {
+            const position = new Vector3(), turn = new Quaternion(), scale = new Vector3();
+            normal.decompose(position, turn, scale);
+            // out of the tip, onto its own way
+            return new Matrix4().compose(tip.clone().lerp(position, e), turn, scale);
+        });
+    }
+
+    private setOpacity(opacity: number): void {
+        if (opacity === this.opacity) return;
+        this.opacity = opacity;
+        this.icon.setOpacity(opacity);
+    }
+
+    private clear(): void {
+        (window as unknown as { webglScene?: { shipModels?: ShipModels3D } }).webglScene?.shipModels?.placements.delete(this.icon);
+    }
+
+    cleanUp(): void {
+        this.clear();
+        this.setOpacity(1);
+    }
+
+    start(): void { this.active = true; }
+    stop(): void { this.active = false; }
+    reset(): void {}
+    update(): void {}
+}
