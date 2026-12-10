@@ -128,17 +128,9 @@ export function launchMatrix(hangar: Vector3, normal: Matrix4, u: number, settin
     // then (fixed: turning from the ever-changing path direction flipped it round mid-turn) to its place's facing
     let turn = along;
     if (dock) {
-        // docking (the launch backwards, u going 1 -> 0): the same turn, at the other end - it keeps its place's facing
-        // as it leaves, and turns to the path's direction at the hangar over the last (1 - settle) of the way in
-        const p = 1 - u;
-        turn = endTurn.clone();
-        if (settings.settle < 1 && p > settings.settle) {
-            const to = at(0).along;
-            if (to.dot(endTurn) < 0) to.set(-to.x, -to.y, -to.z, -to.w); // the short way round
-            turn = endTurn.clone().slerp(to, smootherstep(settings.settle, 1, p));
-        } else if (settings.settle >= 1) {
-            turn = along;
-        }
+        // docking (the launch backwards, u going 1 -> 0): nose along the way it moves, all the way in (the path's
+        // direction turned round its up); no settling turn (settle is the launch's alone)
+        turn = along.clone().multiply(new Quaternion(0, 0, 1, 0));
     } else if (settings.settle < 1 && u > settings.settle) {
         const from = at(settings.settle).along;
         if (from.dot(endTurn) < 0) from.set(-from.x, -from.y, -from.z, -from.w); // the short way round
@@ -243,8 +235,8 @@ export interface DockPlan {
 }
 
 /**
- * One flight docking into its carrier, from `time` (replay ms): the launch played backwards (HangarLaunch), its turn at
- * the hangar end instead (launchMatrix's dock) - each
+ * One flight docking into its carrier, from `time` (replay ms): the launch's path played backwards (HangarLaunch), each
+ * fighter's nose along the way it moves (launchMatrix's dock) - each
  * docking fighter flies from its place along the launch's path back into the hangar, the last out the first in,
  * and is gone once in (all of them: the flight's icon hidden). Without models or a hangar position (2D) the craft
  * just go at `time`. Before `time` they are as they were. An animation of ReplayAnimationStrategy's list.
