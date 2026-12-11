@@ -2560,3 +2560,11 @@ body {
         height: 16px;
     }
 }
+
+/* No browser history swipe (Mac trackpad: two fingers sideways = back/forward) on the game page: that gesture
+   turns the 3D camera here. Chrome/Edge/Firefox honour this; Safari's is cancelled by the board's wheel handler
+   (webglScene mouseWheel). */
+html,
+body {
+    overscroll-behavior-x: none;
+}

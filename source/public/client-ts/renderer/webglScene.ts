@@ -854,6 +854,10 @@ function animateZoom(this: webglScene): void {
 
 function mouseWheel(this: webglScene, e: Any): void { // the DOM wheel event (legacy DOMMouseScroll detail / mousewheel wheelDelta)
     e = e ? e : window.event;
+    /* A trackpad's two-finger swipe over the board is the camera's: cancelled so the browser does not also take a
+       sideways one as its history gesture (Mac: swipe = back/forward). The page's CSS (overscroll-behavior-x: none,
+       tactical.css) covers Chrome/Edge/Firefox; this, Safari. */
+    if (e.cancelable !== false && typeof e.preventDefault === 'function') e.preventDefault();
     const wheelData = e.detail ? e.detail * -1 : e.wheelDelta / 40;
 
     let step = 0;
