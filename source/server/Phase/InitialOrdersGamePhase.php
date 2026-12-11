@@ -213,6 +213,10 @@ public function advance(TacGamedata $gameData, DBManager $dbManager)
         foreach ($ships as $ship){
             if ($ship->userid != $gameData->forPlayer)
                 continue;
+
+            //ORDER_VALIDATION_PLAN.md Stage 4: what the page lets a player do with power - boost, offline, overload -
+            //judged against the authoritative unit BEFORE submitPower writes a row. Refuses the submission (D1).
+            OrderGuard::auditPowerRights($gameData, $ship, (int)$gameData->forPlayer);
             /*
             $powers = array();
 
@@ -294,6 +298,12 @@ public function advance(TacGamedata $gameData, DBManager $dbManager)
         foreach ($ships as $ship){
             if ($ship->userid != $gameData->forPlayer)
                 continue;
+
+            /* ORDER_VALIDATION_PLAN.md Stage 4: the reactor balance, the page's commit gate (getShipsNegativePower).
+               HERE, on $gd - reloaded after submitPower, so it holds this submission's power rows. $ship is the POST: this
+               turn's ballistic orders are only there yet. $gameData (the pre-submission load) supplies the Plasma
+               Batteries' turn-start charge, which the notes saved above have already replaced in $gd - see powerBalance. */
+            OrderGuard::auditPowerBalance($gd, $ship, (int)$gameData->forPlayer, $gameData);
 
             /* WALKERS OF SIGMA-957 (WALKERS_OF_SIGMA_PLAN.md 3.11, Stage 12) - THE FLIGHT EW CAP,
                and the only place the server enforces one. EW::validateEW() below returns true
@@ -377,7 +387,7 @@ public function advance(TacGamedata $gameData, DBManager $dbManager)
 								}
 							}
 							if(count($newFireOrders) > 0) {
-								if (Firing::validateFireOrders($newFireOrders, $gd)){
+								if (Firing::validateFireOrders($newFireOrders, $gd, false)){ //server-made (every mine, any owner): not judged as a player's orders
 									$dbManager->submitFireorders($gameData->id, $newFireOrders, $gameData->turn, $gameData->phase);
 								}else{
 									throw new Exception("Failed to validate Mine firing orders");

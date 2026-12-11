@@ -22,8 +22,18 @@ nano*
 !/tests/shipdata/
 /tests/shipdata/*
 !/tests/shipdata/baseline.txt
-.claude
+# ...and the TypeScript client's tests (.claude/skills/ts-port/SKILL.md). Generated fixtures stay ignored.
+!/tests/client/
+/tests/client/fixtures/
+.claude/*
+# ...except the TypeScript client port's workflow skill (.claude/skills/ts-port); other skills stay local.
+!.claude/skills/
+.claude/skills/*
+!.claude/skills/ts-port/
 
 # Local-only Discord secrets for the docker dev container (never commit)
 docker/php/varconfig.local.php
 .impeccable/config.json
+
+# Local design/implementation plans (*_PLAN.md etc.) - kept on disk, not in the repo
+/plans/

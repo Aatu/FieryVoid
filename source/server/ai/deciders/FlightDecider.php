@@ -40,15 +40,29 @@
  * places ('jink' = 'any': jinking takes the same 5% off both sides, so the trade turns where one side's chances run out
  * first), Easy's score noise, and each target's health from the flight's side (ShipDecider::targetsFrom).
  *
- * NOT YET: pivots and combat pivots, docking and launching (the bot's flights start on the map),
- * Fighter Missions, the search for the hexes the enemy covers least (T5f-2), flights working together (T5f-3).
+ * G4c (plan 10.10, the skill 'jumpFlights' - Normal and Hard): the places that JUMP a moved enemy flight - its hex entered from astern
+ * or a rear quarter, outside its forward guns' arcs - are asked of an aimed search (jumpSearch) and judged as any other place; in an
+ * enemy's hex a place is keyed by the hex it came in from too (placeKey), since the bearings there are taken from it.
+ *
+ * G4d (plan 10.10, the skill 'thrustReserve' - Normal and Hard): while enemy flights YET TO MOVE could jump the flight, each place has a
+ * term more - reserve: the return fire lost by the combat pivots its thrust spent no longer keeps (reserve(): never above 0 - it is 0 out
+ * of their reach, and where all the turn's thrust is kept - so it never draws a flight toward them); each place is then judged and flown
+ * by its plan that leaves most thrust, at every jinking level with the thrust that level leaves (jinkLeft) - jinking, manoeuvres and the
+ * reserve on one scale. A flight that moves after every enemy flight keeps nothing back for it.
+ *
+ * NOT YET: pivots during Movement (combat pivots are CombatPivotDecider's, in the Fire phase), docking and launching (the bot's flights
+ * start on the map), Fighter Missions, flights working together (T5f-3).
  */
 class FlightDecider
 {
     //What the last orders() did, for tac_ai_log: missions given, flights jinking, flights that had to fire (stage T6g), Hunter-Killers (M2).
     //(stage T9, M11: 'home' - flights going home to reload, 'docking' - of them, those flown into their carrier's hex to dock)
+    //(G4c: 'jumpAsked' / 'jumpFound' - approaches into a moved enemy flight's hex asked of the aimed search / reached; 'jumping' - flights
+    //that end in one, in from astern or a rear quarter. G4d: 'threatened' - flights enemy flights yet to move could jump, 'reserving' - of
+    //them, those that kept thrust for a combat pivot or more, 'kept' - the pivots kept)
     public static $last = array('strike' => 0, 'intercept' => 0, 'escort' => 0, 'jinking' => 0, 'searched' => 0, 'found' => 0, 'forced' => 0, 'hunt' => 0, 'ramming' => 0,
-        'home' => 0, 'docking' => 0);
+        'home' => 0, 'docking' => 0, 'jumpAsked' => 0, 'jumpFound' => 0, 'jumping' => 0,
+            'threatened' => 0, 'reserving' => 0, 'kept' => 0);
 
     //Stage T6g: what a place where a flight that must fire cannot is marked down by - more than any other term can make up.
     const MUST = 1.0e6;
@@ -58,7 +72,8 @@ class FlightDecider
     public static function reset()
     {
         self::$last = array('strike' => 0, 'intercept' => 0, 'escort' => 0, 'jinking' => 0, 'searched' => 0, 'found' => 0, 'forced' => 0, 'hunt' => 0, 'ramming' => 0,
-            'home' => 0, 'docking' => 0);
+            'home' => 0, 'docking' => 0, 'jumpAsked' => 0, 'jumpFound' => 0, 'jumping' => 0,
+            'threatened' => 0, 'reserving' => 0, 'kept' => 0);
     }
 
     //For the harness and scratch checks only: set to an array and rows() appends its six best places, terms and all.
@@ -69,6 +84,8 @@ class FlightDecider
        does not depend on which way the flight points or how fast it goes (checked over 4,752 gun / target pairs, flights jinking
        included), only whether the arc holds the target - and a flight's places are judged once per facing. */
     private static $arcFree = array();
+    //G4d: the flight's fire at each enemy flight yet to move where it would jump it (reserve()) - "hex|jinking" => enemy => gun => damage
+    private static $reserveFire = array();
 
     //Stage T8: this flight's share of its submission's CPU time (set by MoveDecider around each unit, then cleared); null = no budget.
     public static $share = null;
@@ -79,6 +96,7 @@ class FlightDecider
     public static function rows(AIView $view, ShipMover $mover, $flight, Hazards $hazards)
     {
         self::$arcFree = array();
+        self::$reserveFire = array();
         /* Stage T8: the flight's share of its submission's CPU time, when MoveDecider gives one (AIConfig::MOVE_SUBMISSION_SECONDS) -
            the search stops at MOVE_SEARCH_SHARE of it (plainest plans first), the coverage search is not begun past MOVE_JUDGE_SHARE's
            start, and the judging stops at the end with at least one place judged. No share: as before, unbounded. */
@@ -95,6 +113,11 @@ class FlightDecider
         //Stage T5f-2: the places around the targets the enemy's guns cover least, which the plainest-first search never reaches.
         if ($searchEnd === null || AIConfig::cpuSeconds() < $searchEnd) {
             foreach (self::coverageSearch($view, $mover, $flight, $plans, $context, $hazards, $start, $searchEnd) as $plan) $plans[] = $plan;
+        }
+        //G4c (Normal, Hard): the ways into a moved enemy flight's hex from astern or a rear quarter, which the plainest-first search rarely offers
+        $jumped = array(); //"q,r" of each enemy flight's hex asked => its facing
+        if ($context['ram'] === null && $context['home'] === null && ($searchEnd === null || AIConfig::cpuSeconds() < $searchEnd)) {
+            foreach (self::jumpSearch($view, $mover, $flight, $plans, $context, $start, $jumped, $searchEnd) as $plan) $plans[] = $plan;
         }
         //(2026-11-29, plan 10.14) a flight over its engagement ceilings also asks for plans that brake down to them (brakedPlans)
         if ($context['engage'] !== null && $context['ram'] === null && $context['home'] === null && ($searchEnd === null || AIConfig::cpuSeconds() < $searchEnd)) {
@@ -119,26 +142,42 @@ class FlightDecider
         }
 
         /* One estimate per place and facing: that is all fire and danger depend on - and per jinking level. The most a
-           place allows is what the plan to it that leaves most thrust can buy. */
+           place allows is what the plan to it that leaves most thrust can buy. (G4c, 'jumpFlights': in an enemy's hex at the Fire
+           phase the hex the plan came in from too - placeKey.) */
+        $occupied = !$view->skill('jumpFlights') ? array() : $view->atFireTime(function () use ($context) {
+            $hexes = array();
+            foreach ($context['enemies'] as $enemy) $hexes[$enemy['unit']->getHexPos()->q . ',' . $enemy['unit']->getHexPos()->r] = true;
+            return $hexes;
+        }, array((int)$flight->id));
         $groups = array();
-        foreach ($plans as $index => $plan) $groups[$plan['position']->q . ',' . $plan['position']->r . ',' . $plan['facing']][] = $index;
-        $jinkable = array();
+        foreach ($plans as $index => $plan) $groups[self::placeKey($plan, $occupied, $start)][] = $index;
+        /* G4d: while enemy flights yet to move could jump the flight (the skill 'thrustReserve'), the thrust a place keeps is worth something
+           at every jinking level - so each place is judged, and flown, by its plan that leaves most thrust (jinking or not), and the thrust
+           left after each jinking level is known (jinkLeft). Otherwise as before: the plainest plan unjinked, the one leaving most thrust
+           when it jinks. */
+        $reserveOn = count($context['threats']) > 0;
+        $jinkable = array(); //key => array(the plan leaving most thrust, the jinking levels it has room for, level => thrust left after it or null)
         foreach ($groups as $key => $indexes) {
             $pick = $indexes[0];
             foreach ($indexes as $index) {
                 if ($plans[$index]['thrustLeft'] > $plans[$pick]['thrustLeft']) $pick = $index;
             }
-            $jinkable[$key] = array($pick, self::jinkRoom($mover, $plans[$pick]));
+            if ($reserveOn) {
+                list($room, $left) = self::jinkLeft($mover, $plans[$pick]);
+                $jinkable[$key] = array($pick, $room, $left);
+            } else {
+                $jinkable[$key] = array($pick, self::jinkRoom($mover, $plans[$pick]), null);
+            }
         }
 
         //Each place, as it is and jinking all the thrust allows: array of jinking levels => its terms. (Stage T8: until the share is spent.)
-        $judged = $view->atFireTime(function () use ($view, $flight, $plans, $groups, $jinkable, $context, $hazards, $start, $deadline) {
+        $judged = $view->atFireTime(function () use ($view, $flight, $plans, $groups, $jinkable, $context, $hazards, $start, $deadline, $reserveOn) {
             $out = array();
             foreach ($groups as $key => $indexes) {
                 if ($deadline !== null && count($out) > 0 && AIConfig::cpuSeconds() > $deadline) break;
-                $out[$key] = array(0 => self::judge($view, $flight, $plans[$indexes[0]], 0, $context, $hazards, $start));
+                $out[$key] = array(0 => self::judge($view, $flight, $plans[$reserveOn ? $jinkable[$key][0] : $indexes[0]], 0, $context, $hazards, $start, self::kept($jinkable[$key], 0)));
                 $room = $jinkable[$key][1];
-                if ($room > 0) $out[$key][$room] = self::judge($view, $flight, $plans[$jinkable[$key][0]], $room, $context, $hazards, $start);
+                if ($room > 0) $out[$key][$room] = self::judge($view, $flight, $plans[$jinkable[$key][0]], $room, $context, $hazards, $start, self::kept($jinkable[$key], $room));
             }
             return $out;
         }, array((int)$flight->id));
@@ -196,7 +235,8 @@ class FlightDecider
                     - AIConfig::FLIGHT_TETHER_PER_HEX * $j['beyondFleet'];
             }
             $s = $j['offence'] - $context['dangerWeight'] * $j['danger'] - $j['hazard'] - $context['support'] * $j['apart']
-                - AIConfig::FLIGHT_COST_SLOW * $j['slow']; //(2026-11-26) under speed 5 a flight loses initiative
+                - AIConfig::FLIGHT_COST_SLOW * $j['slow'] //(2026-11-26) under speed 5 a flight loses initiative
+                + $j['reserve']; //G4d: the return fire its kept pivots buy against enemy flights yet to move
             //(2026-11-29, plan 10.14) near the enemy, thrust kept for three turns - two at the most
             if ($context['engage'] !== null) $s -= $context['engage']['costThree'] * $j['overThree'] + $context['engage']['costTwo'] * $j['overTwo'];
             //down to its fighters: within FLIGHT_LEASH of the target where it can be, else as near as it gets - before anything else
@@ -221,7 +261,7 @@ class FlightDecider
             arsort($top);
             $view->atFireTime(function () use ($view, $flight, $plans, $jinkable, $context, $hazards, $start, &$judged, $top) {
                 foreach (array_slice(array_keys($top), 0, AIConfig::FLIGHT_JINK_PLACES) as $key) {
-                    for ($level = 1; $level < $jinkable[$key][1]; $level++) $judged[$key][$level] = self::judge($view, $flight, $plans[$jinkable[$key][0]], $level, $context, $hazards, $start);
+                    for ($level = 1; $level < $jinkable[$key][1]; $level++) $judged[$key][$level] = self::judge($view, $flight, $plans[$jinkable[$key][0]], $level, $context, $hazards, $start, self::kept($jinkable[$key], $level));
                 }
             }, array((int)$flight->id));
         }
@@ -247,18 +287,27 @@ class FlightDecider
         if (is_array(self::$trace)) {
             uasort($scores, function ($a, $b) { return $b[0] <=> $a[0]; });
             foreach (array_slice($scores, 0, 6, true) as $place => $t) {
-                self::$trace[] = sprintf('  %8.1f  %-16s fire %.0f danger %.0f hazard %.0f short %d beyond %d', $t[0], $place, $t[1]['offence'], $t[1]['danger'], $t[1]['hazard'], $t[1]['short'], $t[1]['beyondFleet']);
+                self::$trace[] = sprintf('  %8.1f  %-16s fire %.0f danger %.0f hazard %.0f short %d beyond %d', $t[0], $place, $t[1]['offence'], $t[1]['danger'], $t[1]['hazard'], $t[1]['short'], $t[1]['beyondFleet'])
+                    . ($reserveOn ? sprintf(' reserve %.0f (%d pivots)', $t[1]['reserve'], $t[1]['pivots']) : '');
             }
         }
 
-        //The plan to that place: the plainest, or - when it jinks - the one leaving most thrust.
+        //The plan to that place: the plainest, or - when it jinks, or keeps thrust for pivots (G4d) - the one leaving most thrust.
         list($key, $levels) = $best;
         $jink = ($levels > 0);
-        $pick = $jink ? $jinkable[$key][0] : $groups[$key][0];
+        $pick = ($jink || $reserveOn) ? $jinkable[$key][0] : $groups[$key][0];
 
         $plotted = self::replay($mover, $plans[$pick]);
         if ($plotted === null) return MoveDecider::choose($mover, $hazards->blocked, $hazards->bounds); //cannot happen: the plan was found this way
         if ($jink && $plotted->jinkLevels($levels) > 0) self::$last['jinking']++;
+        if (self::jumps($plans[$pick], $jumped, $start)) self::$last['jumping']++;
+        if ($reserveOn) {
+            self::$last['threatened']++;
+            if ($judged[$key][$levels]['pivots'] > 0) {
+                self::$last['reserving']++;
+                self::$last['kept'] += $judged[$key][$levels]['pivots'];
+            }
+        }
 
         return $plotted->rows();
     }
@@ -336,6 +385,96 @@ class FlightDecider
         return $found;
     }
 
+    /* G4c - JUMPING A MOVED ENEMY FLIGHT (plan 10.10; the skill 'jumpFlights' - Normal and Hard; the user, 2026-12-06: "if an enemy fighter
+       flight is jinking, you can move onto the same hex from a direction they are not facing and as long as your own flight is not jinking it
+       will ignore the jinking to-hit penalty"). Two units in one hex take their bearings from the hex the later mover came in from (mathlib::
+       getCompassHeadingOfShip; judge() stands the flight there - AIView::enteredFrom): a flight that enters a moved enemy flight's hex on the
+       enemy's own facing F (from astern) or F-1 / F+1 (a rear quarter) has the enemy dead ahead, while the enemy's forward guns need three or
+       two combat pivots to answer - G4b prices them, at the -1. The plainest-first search reaches that hex, if at all, the plainest way (mostly
+       head on), so for each of the FLIGHT_JUMP_TARGETS nearest moved enemy flights within the flight's reach (its speed and all its thrust -
+       PowerDecider::maxMove), ShipMover::enumerateToward is asked for FLIGHT_JUMP_PLANS plans into its hex on each of the three headings, ENTERED
+       from the neighbour behind that heading (asked by its facing alone, the search flew in head on and turned about in the hex) - one a search
+       already reached is not asked again. No new term: rows() judges the places found as any other, jinking levels included (unjinked,
+       the engine ignores the target's jinking from its hex - Weapon::calculateHitBase). $jumped is filled with the hexes asked ("q,r" => the
+       enemy's facing). $until (CPU seconds, null = no budget): nothing more is asked once the flight's search time is spent. */
+    private static function jumpSearch(AIView $view, ShipMover $mover, $flight, array $plans, array $context, OffsetCoordinate $start, array &$jumped, $until = null)
+    {
+        if (!$view->skill('jumpFlights')) return array();
+        $antiFighter = false;
+        foreach ($context['guns'] as $gun) if (isset($gun['weapon']->fireControl[0])) $antiFighter = true;
+        if (!$antiFighter) return array();
+
+        $reach = PowerDecider::maxMove($flight);
+        $near = array();
+        foreach ($context['enemies'] as $enemy) {
+            if (!$enemy['moved'] || !($enemy['unit'] instanceof FighterFlight)) continue;
+            $last = $enemy['unit']->getLastMovement();
+            if (!$last || !$last->position) continue;
+            $distance = $start->distanceTo($enemy['unit']->getHexPos());
+            if ($distance == 0 || $distance > $reach) continue;
+            $near[] = array($distance, $enemy['unit']->getHexPos(), (int)$last->facing);
+        }
+        if (count($near) == 0) return array();
+        usort($near, function ($a, $b) { return $a[0] - $b[0]; });
+
+        //the places the searches already have: "q,r,facing<entered from"
+        $reached = array();
+        foreach ($plans as $plan) {
+            $from = self::entryHex($plan, $start);
+            $reached[$plan['position']->q . ',' . $plan['position']->r . ',' . $plan['facing'] . '<' . $from->q . ',' . $from->r] = true;
+        }
+
+        $found = array();
+        foreach (array_slice($near, 0, AIConfig::FLIGHT_JUMP_TARGETS) as $one) {
+            list(, $at, $facing) = $one;
+            $hex = $at->q . ',' . $at->r;
+            $jumped[$hex] = $facing;
+            foreach (array(0, 5, 1) as $turn) { //astern first, then the quarters
+                if ($until !== null && AIConfig::cpuSeconds() > $until) break 2;
+                $heading = ($facing + $turn) % 6;
+                $from = $at->moveToDirection(($heading + 3) % 6);
+                if (isset($reached[$hex . ',' . $heading . '<' . $from->q . ',' . $from->r])) continue;
+                self::$last['jumpAsked']++;
+                $got = $mover->enumerateToward(array($hex => array('facing' => $heading, 'from' => $from)), AIConfig::FLIGHT_JUMP_PLANS);
+                if (count($got) > 0) self::$last['jumpFound']++;
+                foreach ($got as $plan) $found[] = $plan;
+                if (is_array(self::$trace)) self::$trace[] = sprintf('  jump goal %-8s heading %d  %d plans', $hex, $heading, count($got));
+            }
+        }
+        return $found;
+    }
+
+    /* The key rows() judges a place under: its hex and facing - and, in an enemy's hex at the Fire phase ($occupied, "q,r" => true: filled
+       only with the skill 'jumpFlights'), the hex it came in from, which the bearings there are taken from (AIView::enteredFrom): a plan in
+       from astern and one head on are not one place. */
+    private static function placeKey(array $plan, array $occupied, OffsetCoordinate $start)
+    {
+        $key = $plan['position']->q . ',' . $plan['position']->r . ',' . $plan['facing'];
+        if (!isset($occupied[$plan['position']->q . ',' . $plan['position']->r])) return $key;
+        $from = self::entryHex($plan, $start);
+        return $key . '<' . $from->q . ',' . $from->r;
+    }
+
+    //The hex a plan entered its end hex from: the one before it on its path, or where the flight started (one hex in - or none).
+    private static function entryHex(array $plan, OffsetCoordinate $start)
+    {
+        $path = isset($plan['path']) ? $plan['path'] : array();
+        return (count($path) >= 2) ? $path[count($path) - 2] : $start;
+    }
+
+    //G4c, for the log: does the plan end in a hex jumpSearch asked ($jumped), in from astern or a rear quarter of the enemy flight there?
+    private static function jumps(array $plan, array $jumped, OffsetCoordinate $start)
+    {
+        $hex = $plan['position']->q . ',' . $plan['position']->r;
+        if (!isset($jumped[$hex])) return false;
+        $from = self::entryHex($plan, $start);
+        foreach (array(2, 3, 4) as $side) {
+            $rear = $plan['position']->moveToDirection(($jumped[$hex] + $side) % 6);
+            if ((int)$rear->q === (int)$from->q && (int)$rear->r === (int)$from->r) return true;
+        }
+        return false;
+    }
+
     //Every hex within $radius of $center, $center included.
     private static function around(OffsetCoordinate $center, $radius)
     {
@@ -372,6 +511,27 @@ class FlightDecider
     {
         $plotted = self::replay($mover, $plan);
         return $plotted === null ? 0 : $plotted->jinkRoom();
+    }
+
+    /* G4d: the same room, and the thrust the plan leaves after each jinking level up to it - array(room, level => thrust left), the levels
+       added one at a time as rows() adds them (an Expert Pilot's free level costs nothing). */
+    private static function jinkLeft(ShipMover $mover, array $plan)
+    {
+        $plotted = self::replay($mover, $plan);
+        if ($plotted === null) return array(0, array(0 => (int)$plan['thrustLeft']));
+        $room = $plotted->jinkRoom();
+        $left = array(0 => (int)$plotted->thrustLeft());
+        for ($level = 1; $level <= $room; $level++) {
+            $left[$level] = ($plotted->jinkLevels(1) > 0) ? (int)$plotted->thrustLeft() : $left[$level - 1];
+        }
+        return array($room, $left);
+    }
+
+    //G4d: the thrust a place keeps at $level of jinking ($entry: rows()'s $jinkable entry), or null when no reserve is priced.
+    private static function kept(array $entry, $level)
+    {
+        if ($entry[2] === null) return null;
+        return isset($entry[2][$level]) ? $entry[2][$level] : end($entry[2]);
     }
 
     /* What does not depend on the place: the flight's guns, the enemies (moved or not, their guns with and without arcs,
@@ -460,7 +620,9 @@ class FlightDecider
                 if ($view->focus !== null && (int)$enemy->id === (int)$view->focus) $pile += $pileOn / 2;
             }
             $enemies[] = array('unit' => $enemy, 'moved' => $moved, 'arced' => array_values($arced), 'any' => array_values($any),
-                'health' => $health, 'worth' => $view->value($enemy) / $health * ($raider ? AIConfig::FLIGHT_INTERCEPT_WEIGHT : 1) * $pile);
+                'health' => $health, 'worth' => $view->value($enemy) / $health * ($raider ? AIConfig::FLIGHT_INTERCEPT_WEIGHT : 1) * $pile,
+                //G4b (Normal, Hard): the combat pivots a moved enemy flight's thrust left buys it - its guns bear from its best facing
+                'pivots' => ($moved && $enemy instanceof FighterFlight && $view->skill('enemyPivots')) ? CombatPivotDecider::enemyPivots($view, $enemy) : 0);
             if ($raider) $raiders[] = $enemy;
             if ($enemy instanceof FighterFlight) {
                 $enemyFlights = true;
@@ -515,6 +677,34 @@ class FlightDecider
             $support = (float)$view->skill('support') * AIConfig::MOVE_HEX_VALUE * $view->value($flight) * ($enemyFlightsUnmoved ? 1.0 : 0.25);
         }
 
+        /* G4d - THE THRUST RESERVE (Normal, Hard - the skill 'thrustReserve'): the enemy flights YET TO MOVE that could jump this flight - with
+           a gun that can fire at fighters - each with its enemy index, its hex now, how far it could move (PowerDecider::maxMove: its speed
+           and all its thrust) and its guns' longest range; each of the flight's gun groups' gain in approach directions per pivot kept
+           (reserveGains); a combat pivot's cost. None without the skill, for a flight that cannot fire at fighters or is attached. */
+        $threats = array();
+        $gains = array();
+        $pivotCost = 0;
+        $fullPivots = 0;
+        if ($view->skill('thrustReserve') && $antiFighter && empty($flight->attached)) {
+            foreach ($enemies as $e => $entry) {
+                if ($entry['moved'] || !($entry['unit'] instanceof FighterFlight)) continue;
+                $range = -1;
+                foreach ($entry['any'] as $kind) {
+                    if (!isset($kind['weapon']->fireControl[0])) continue;
+                    $range = ((int)$kind['weapon']->range === 0 || $range === 0) ? 0 : max($range, (int)$kind['weapon']->range); //(0: no limit)
+                }
+                if ($range < 0) continue;
+                $move = PowerDecider::maxMove($entry['unit']);
+                $threats[] = array('e' => $e, 'at' => $entry['unit']->getHexPos(), 'move' => $move, 'reach' => ($range === 0) ? PHP_INT_MAX : $move + $range);
+            }
+            if (count($threats) > 0) {
+                $pivotCost = CombatPivotDecider::cost($flight, $view->turn);
+                //the pivots all its thrust this turn would keep, were none of it spent moving: what each place's reserve is measured from
+                if ($pivotCost > 0) $fullPivots = min(CombatPivotDecider::MOST, intdiv(max(0, CombatPivotDecider::thrustLeft($flight, $view->turn)), $pivotCost));
+                foreach ($guns as $g => $gun) $gains[$g] = self::reserveGains($gun['weapon']);
+            }
+        }
+
         $health = $view->healthLeft($flight);
         $lastStand = Posture::lastStand($view); //stage T6g: the side down to its fighters
         $hunting = count($ramCraft) > 0 && count($quarry) > 0;
@@ -530,7 +720,105 @@ class FlightDecider
             'home' => $home,
             'mission' => ($home !== null) ? 'home' : ($hunting ? 'hunt' : (count($raiders) > 0 ? 'intercept' : 'strike')), 'health' => $health, 'worth' => $view->value($flight) / $health,
             //the level's skills (stage T5f): what the flight's own losses count for, an enemy yet to move, staying together
-            'dangerWeight' => (float)$view->skill('flightDanger'), 'unmovedDanger' => (float)$view->skill('unmovedDanger'), 'support' => $support);
+            'dangerWeight' => (float)$view->skill('flightDanger'), 'unmovedDanger' => (float)$view->skill('unmovedDanger'), 'support' => $support,
+            //G4d: the enemy flights yet to move that could jump it, its guns' gain per pivot kept, a combat pivot's cost
+            'threats' => $threats, 'gains' => $gains, 'pivotCost' => $pivotCost, 'fullPivots' => $fullPivots);
+    }
+
+    /* G4d: what keeping combat pivots adds to a gun's reach of approach directions - pivots kept (0..CombatPivotDecider::MOST) => the share
+       of the six hex directions (relative to its facing) that some facing within that many pivots puts in its arc, less the share its facing
+       holds with none. A forward-only gun (330..30): 0, 2/6, 4/6, 5/6 - the user's arithmetic (one of six approach directions with no pivot,
+       three with one, five with two, all six with three); a turret's all 0. */
+    private static function reserveGains(Weapon $weapon)
+    {
+        $holds = array();
+        for ($d = 0; $d < 6; $d++) {
+            foreach (AIView::arcsOf($weapon) as $arc) {
+                if (Mathlib::isInArc(60 * $d, $arc[0], $arc[1])) { $holds[$d] = true; break; }
+            }
+        }
+        $share = array();
+        for ($p = 0; $p <= CombatPivotDecider::MOST; $p++) {
+            $covered = 0;
+            for ($d = 0; $d < 6; $d++) {
+                for ($f = -$p; $f <= $p; $f++) {
+                    if (isset($holds[(($d - $f) % 6 + 6) % 6])) { $covered++; break; }
+                }
+            }
+            $share[$p] = $covered / 6;
+        }
+        $gains = array();
+        foreach ($share as $p => $s) $gains[$p] = $s - $share[0];
+        return $gains;
+    }
+
+    /* G4d - THE THRUST RESERVE (plan 10.10; the skill 'thrustReserve' - Normal, Hard; the user's ruling 2, "Priced": each pivot kept "is
+       valued by the return fire it buys against the enemy flights that could jump the flight"). What $pivots combat pivots kept at $hex buy:
+       for each enemy flight yet to move that could reach the hex this turn (its speed and all its thrust, and its guns' range - context
+       'threats'), the flight's fire at it - stood in the hex, or as near it as its move reaches when only its guns' range brings it in
+       reach - arcs left out, at the flight's jinking and the -1 a combat pivot costs; each gun's share times what the pivots add to the
+       approach directions it can face (reserveGains: the enemy may come from any of six); counted as fire at an enemy yet to move is
+       (MOVE_UNMOVED_OFFENCE - it may not come at all). Given out as the flight's other fire is (ShipDecider::removed: each gun once, no
+       target past the damage that finishes it). The term is what that falls short of the same, unjinked, with the pivots ALL the turn's
+       thrust would keep (context 'fullPivots') - 0 or less: a place out of every such flight's reach costs nothing, as does one that keeps
+       all its thrust; a positive return fire would draw the flight toward the enemy flights it guards against. The flight's fire is asked
+       once a hex, jinking level and enemy (self::$reserveFire). */
+    private static function reserve(AIView $view, $flight, OffsetCoordinate $hex, $jink, $pivots, array $context, array $targets)
+    {
+        $kept = array();
+        $whole = array();
+        $full = $context['fullPivots'];
+        foreach ($context['threats'] as $threat) {
+            if ($hex->distanceTo($threat['at']) > $threat['reach']) continue;
+            $e = $threat['e'];
+            //what the pivots this place keeps buy (at its jinking) - and what all the flight's thrust kept would (unjinked)
+            foreach (self::reserveFire($view, $flight, $hex, (int)$jink, $threat, $context) as $g => $d) {
+                $gain = isset($context['gains'][$g][$pivots]) ? $context['gains'][$g][$pivots] : 0;
+                if ($d > 0 && $gain > 0) $kept[$g][$e] = $d * $gain * AIConfig::MOVE_UNMOVED_OFFENCE;
+            }
+            foreach (self::reserveFire($view, $flight, $hex, 0, $threat, $context) as $g => $d) {
+                $gain = isset($context['gains'][$g][$full]) ? $context['gains'][$g][$full] : 0;
+                if ($d > 0 && $gain > 0) $whole[$g][$e] = $d * $gain * AIConfig::MOVE_UNMOVED_OFFENCE;
+            }
+        }
+        $value = function (array $damage) use ($targets) { return (count($damage) > 0) ? ShipDecider::removed($damage, $targets) : 0.0; };
+        return $value($kept) - $value($whole);
+    }
+
+    /* G4d: the flight's fire, gun group => expected damage, at the enemy flight of $threat where it would jump the flight at $hex - in the
+       hex, or as near it as its move reaches - arcs left out, the flight jinking $jink and at the -1 a combat pivot costs. Once a hex, jinking
+       level and enemy (self::$reserveFire). */
+    private static function reserveFire(AIView $view, $flight, OffsetCoordinate $hex, $jink, array $threat, array $context)
+    {
+        $e = $threat['e'];
+        $cacheKey = $hex->q . ',' . $hex->r . '|' . $jink;
+        if (isset(self::$reserveFire[$cacheKey][$e])) return self::$reserveFire[$cacheKey][$e];
+
+        $enemy = $context['enemies'][$e]['unit'];
+        $last = $enemy->getLastMovement();
+        $fire = array();
+        if ($last) {
+            $distance = $hex->distanceTo($threat['at']);
+            $spot = ($distance <= $threat['move']) ? $hex : self::along($hex, $threat['at'], $distance - $threat['move']);
+            //the flight's jinking as asked (judge() stands it at the place with ITS level - this may be another), and the pivot's -1
+            $rows = count($flight->movement);
+            $now = $flight->getLastMovement();
+            if ($now->type === 'jink') array_pop($flight->movement); //(judge's own jink row: put back below)
+            if ($jink > 0) $flight->movement[] = new MovementOrder(-1, 'jink', $hex, 0, 0, $now->speed, $now->heading, $now->facing, false, $view->turn, $jink, 0);
+            CombatPivotDecider::pivot($view, $flight, true, 1, 0);
+            $enemy->movement[] = new MovementOrder(-1, 'move', $spot, 0, 0, $last->speed, $last->heading, $last->facing, false, $view->turn, 0, 0);
+            try {
+                foreach ($context['guns'] as $g => $gun) {
+                    if ($gun['weapon']->range != 0 && $hex->distanceTo($spot) > $gun['weapon']->range) continue;
+                    $fire[$g] = (float)$view->estimate($flight, $gun['weapon'], $enemy, false) * $gun['count'];
+                }
+            } finally {
+                array_pop($enemy->movement);
+                array_splice($flight->movement, $rows - (($now->type === 'jink') ? 1 : 0));
+                if ($now->type === 'jink') $flight->movement[] = $now;
+            }
+        }
+        return self::$reserveFire[$cacheKey][$e] = $fire;
     }
 
     /* The flight's guns that will fire this turn, by kind: a flight's fighters carry the same guns,
@@ -560,8 +848,9 @@ class FlightDecider
     }
 
     /* Everything one end state is scored by, jinking $jink levels. The flight is put there for the asking - its jinking
-       as a 'jink' row, which the hit formula reads both ways (Movement::getJinking) - and taken back. */
-    private static function judge(AIView $view, $flight, array $plan, $jink, array $context, Hazards $hazards, OffsetCoordinate $start)
+       as a 'jink' row, which the hit formula reads both ways (Movement::getJinking) - and taken back. $kept (G4d): the thrust the plan
+       leaves after that jinking, when the reserve is priced (rows()' kept()) - null: no reserve. */
+    private static function judge(AIView $view, $flight, array $plan, $jink, array $context, Hazards $hazards, OffsetCoordinate $start, $kept = null)
     {
         //(2026-11-26) in an enemy's hex, the hex it came in from first - the bearing between the two is taken from there (enteredFrom)
         $before = $view->enteredFrom($plan, array_map(function ($e) { return $e['unit']; }, $context['enemies']));
@@ -645,13 +934,19 @@ class FlightDecider
                 }
             }
 
-            //danger: an enemy that has moved from its arcs; one yet to move with every gun
+            //danger: an enemy that has moved from its arcs (a flight from the best facing its combat pivots reach - G4b); one yet to move with every gun
             $incoming = array();
             foreach ($context['enemies'] as $e => $enemy) {
-                $d = 0;
+                $kinds = array();
                 foreach ($enemy['moved'] ? $enemy['arced'] : $enemy['any'] as $kind) {
                     if (!$inward[$e] && !$kind['weapon']->ignoresLoS) continue;
-                    $d += $view->estimate($enemy['unit'], $kind['weapon'], $flight, $enemy['moved']) * $kind['count'];
+                    $kinds[] = $kind;
+                }
+                $d = 0;
+                if (!empty($enemy['pivots'])) {
+                    $d = CombatPivotDecider::danger($view, $enemy['unit'], $kinds, $flight, $enemy['pivots']);
+                } else {
+                    foreach ($kinds as $kind) $d += $view->estimate($enemy['unit'], $kind['weapon'], $flight, $enemy['moved']) * $kind['count'];
                 }
                 if ($d > 0) $incoming[] = array($d * ($enemy['moved'] ? 1 : $context['unmovedDanger']), 1.0);
             }
@@ -668,6 +963,14 @@ class FlightDecider
             $board = $hazards->judge($flight, $start, $plan, $context['worth']);
             //each target's health from where the flight stands: the section its hits go through (stage T5f - Normal and Hard)
             $targets = ShipDecider::targetsFrom($view, $flight, $context['enemies']);
+
+            //G4d: the combat pivots the thrust kept here buys, and the return fire they buy against enemy flights yet to move that could jump it
+            $pivots = 0;
+            $reserve = 0.0;
+            if ($kept !== null && count($context['threats']) > 0 && $context['pivotCost'] > 0 && $context['fullPivots'] > 0) {
+                $pivots = min(CombatPivotDecider::MOST, intdiv(max(0, (int)$kept), $context['pivotCost']));
+                $reserve = self::reserve($view, $flight, $plan['position'], (int)$jink, $pivots, $context, $targets);
+            }
 
             /* Stage T9, M2: the best ram from here - a quarry standing in this hex at the Fire phase, the flight's speed and jinking
                as this place has them. Only a quarry that has MOVED this turn (the user's tester, 2026-11-26, live game 7845: "change
@@ -692,6 +995,7 @@ class FlightDecider
             'hazard' => $board['total'], 'shoots' => $shoots, 'fast' => max(0, (int)$plan['speed'] - $context['chase']),
             'slow' => max(0, AIConfig::MOVE_MIN_SPEED - (int)$plan['speed']), 'leash' => $leash, //(2026-11-26: 'slow' - points under speed 5)
             'ram' => $ram, 'jink' => (int)$jink, 'beyondRam' => $beyondRam, 'overThree' => $overThree, 'overTwo' => $overTwo,
+            'reserve' => $reserve, 'pivots' => $pivots, //G4d
             //stage T9, M11: hexes from where the carrier of a flight going home will be
             'home' => ($context['home'] !== null) ? $plan['position']->distanceTo($context['home']['hex']) : 0);
     }

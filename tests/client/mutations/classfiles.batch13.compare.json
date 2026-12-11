@@ -1,0 +1,34 @@
+{
+  "test": "tests/client/classfiles.compare.test.ts",
+  "note": "Classes batch 13: the bases left as functions and the 11 calls-other-parent globals as ES classes. Aimed at the parent each calls-other-parent class now extends, a converted base's method order, and Engine's methods.",
+  "mutations": [
+    {
+      "label": "PairedLightBoltCannon extends the parent legacy calls (Pulse) instead of the one it inherits (Particle)",
+      "kind": "bug",
+      "file": "source/public/client-ts/model/weapon/pulse.ts",
+      "old": "class PairedLightBoltCannon extends target.Particle {",
+      "new": "class PairedLightBoltCannon extends Pulse {"
+    },
+    {
+      "label": "FuserArray extends Plasma (called) instead of Weapon (inherited)",
+      "kind": "bug",
+      "file": "source/public/client-ts/model/weapon/plasma.ts",
+      "old": "class FuserArray extends target.Weapon {",
+      "new": "class FuserArray extends Plasma {"
+    },
+    {
+      "label": "MissileLauncher methods in another order",
+      "kind": "bug",
+      "file": "source/public/client-ts/model/weapon/missile.ts",
+      "old": "legacyPrototype(MissileLauncher, ['constructor', 'getAmmo', 'changeFiringMode']);",
+      "new": "legacyPrototype(MissileLauncher, ['constructor', 'changeFiringMode', 'getAmmo']);"
+    },
+    {
+      "label": "Engine.doIndividualNotesTransfer left non-enumerable",
+      "kind": "bug",
+      "file": "source/public/client-ts/model/system/baseSystems.ts",
+      "old": "legacyPrototype(Engine, ['constructor', 'addInfo', 'doIndividualNotesTransfer']);",
+      "new": "legacyPrototype(Engine, ['constructor', 'addInfo']);"
+    }
+  ]
+}

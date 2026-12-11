@@ -1225,9 +1225,14 @@ ProximityLaserNew.prototype.checkFinished = function () {
 
 var GromeTargetingArray = function GromeTargetingArray(json, ship) {
     Weapon.call(this, json, ship);
+    GromeTargetingArray.inGame = true; //gate for weaponManager.getTargetingArrayBonus - see there
 };
 GromeTargetingArray.prototype = Object.create(Weapon.prototype);
 GromeTargetingArray.prototype.constructor = GromeTargetingArray;
+/* True once any Targeting Array has been built on this page, and never reset (gamedata rebuilds every Ship on
+   each poll, so a registry of instances would go stale; a flag does not). It only GATES the search for one:
+   every hit chance asks it, so a game with no array pays one property read per preview and nothing more. */
+GromeTargetingArray.inGame = false;
 
 GromeTargetingArray.prototype.initializationUpdate = function() {
 var ship = this.ship;	
@@ -1243,9 +1248,12 @@ PulsarMine.prototype.constructor = PulsarMine;
 
 var AegisSensorPod = function AegisSensorPod(json, ship) {
     Weapon.call(this, json, ship);
+    AegisSensorPod.inGame = true; //gate for weaponManager.getAegisPodOEW - see there
 };
 AegisSensorPod.prototype = Object.create(Weapon.prototype);
 AegisSensorPod.prototype.constructor = AegisSensorPod;
+//As GromeTargetingArray.inGame: one property read per preview in a game with no pod.
+AegisSensorPod.inGame = false;
 
 AegisSensorPod.prototype.initializationUpdate = function() {
 	var ship = this.ship;	
@@ -2360,6 +2368,12 @@ SensorChargeTransceiver.prototype.constructor = SensorChargeTransceiver;
 SensorChargeTransceiver.prototype.chargeRange = 16;
 SensorChargeTransceiver.prototype.chargeManoeuvres = 4;
 SensorChargeTransceiver.prototype.boostPowerPerLevel = 2;
+
+//power.clickPlus caps a boost at maxBoostLevel (4, from the server) only when the system says it has one - without this
+//the page let a player boost past the cap the server enforces (OrderGuard::powerRights, ORDER_VALIDATION_PLAN.md Stage 4).
+SensorChargeTransceiver.prototype.hasMaxBoost = function () {
+	return true;
+};
 
 //The waypoint token. ⚠️ MIRROR PAIR with SensorChargeTransceiver::WAYPOINT_TOKEN.
 SensorChargeTransceiver.WAYPOINT_TOKEN = 'SCT|w:';

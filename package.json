@@ -3,11 +3,16 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "build": "yarn run build:three && vite build && yarn run build:legacy",
+    "build": "yarn run build:three && vite build && yarn run build:legacy && yarn run build:ts",
     "build:three": "node scripts/build-three-shim.js",
     "build:legacy": "node scripts/bundle-legacy.js",
+    "build:ts": "vite build --config vite.client-ts.config.mjs",
     "watch": "vite build --watch",
-    "watch:legacy": "node scripts/watch-legacy.js"
+    "watch:legacy": "node scripts/watch-legacy.js",
+    "watch:ts": "vite build --config vite.client-ts.config.mjs --watch",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tests/client/tsconfig.json",
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "dependencies": {
     "imagemin-svgo": "^12.0.0",
@@ -17,13 +22,21 @@
     "three": "0.160.1"
   },
   "devDependencies": {
+    "@types/jquery": "^4.0.1",
+    "@types/node": "24",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@types/three": "~0.160.0",
     "@vitejs/plugin-react": "^6.1.2",
     "esbuild": "^0.28.2",
     "imagemin": "^9.0.1",
     "imagemin-mozjpeg": "^10.0.0",
     "imagemin-pngquant": "^10.0.0",
+    "jsdom": "^31.0.1",
     "slash": "^5.1.0",
-    "vite": "^8.3.4"
+    "typescript": "^7.0.2",
+    "vite": "^8.3.4",
+    "vitest": "^5.1.2"
   },
   "engines": {
     "npm": "please-use-yarn"

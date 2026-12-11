@@ -1,0 +1,13 @@
+{
+  "test": "tests/client/classfiles.compare.test.ts",
+  "note": "Classes batch 14: Weapon.init, the path of the three weapon globals that stay functions (Ammo, EWPulseTorpedo, CustomPhaseSweeper).",
+  "mutations": [
+    {
+      "label": "Weapon.init runs only the ShipSystem construction",
+      "kind": "bug",
+      "file": "source/public/client-ts/model/shipSystem.ts",
+      "old": "            initShipSystem.call(self, json, ship);\n            initWeapon.call(self);",
+      "new": "            initShipSystem.call(self, json, ship);"
+    }
+  ]
+}

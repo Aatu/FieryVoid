@@ -1,0 +1,42 @@
+{
+  "test": "tests/client/classfiles.compare.test.ts",
+  "note": "Classes batch 4: missile, customs as ES classes (classify.py). Aimed at what the conversion could get wrong: the parent-call-with-comment case, the hand-reindented method, the twice-defined CustomHeavyMatterCannon.",
+  "mutations": [
+    {
+      "label": "AmmoBombRack extends AmmoMissileRackS instead of Ballistic (its parent call carries a trailing comment)",
+      "kind": "bug",
+      "file": "source/public/client-ts/model/weapon/missile.ts",
+      "old": "class AmmoBombRack extends target.Ballistic {",
+      "new": "class AmmoBombRack extends AmmoMissileRackS {"
+    },
+    {
+      "label": "AmmoMissileRackF's legacyPrototype list drops checkIsInRangeFRack (the method whose closing line was re-indented)",
+      "kind": "bug",
+      "file": "source/public/client-ts/model/weapon/missile.ts",
+      "old": "'doIndividualNotesTransfer', 'checkIsInRangeFRack']);",
+      "new": "'doIndividualNotesTransfer']);"
+    },
+    {
+      "label": "CustomHeavyMatterCannon (legacy's second definition) extends Laser instead of Weapon",
+      "kind": "bug",
+      "file": "source/public/client-ts/model/weapon/customs.ts",
+      "old": "class CustomHeavyMatterCannon extends target.Weapon {",
+      "new": "class CustomHeavyMatterCannon extends target.Laser {"
+    },
+    {
+      "label": "AmmoMagazine's constructor drops the ship argument to its parent",
+      "kind": "bug",
+      "file": "source/public/client-ts/model/weapon/missile.ts",
+      "old": "    class AmmoMagazine extends target.ShipSystem {\n        declare individualNotesTransfer: Any; // TYPE-ODDITY: an array here, a string on ShipSystem\n        declare ammoUseArray: Any; // set by the server JSON\n        declare remainingAmmo: Any; // set by the server JSON\n        constructor(json: Any, ship: Ship) {\n            super(json, ship);",
+      "new": "    class AmmoMagazine extends target.ShipSystem {\n        declare individualNotesTransfer: Any; // TYPE-ODDITY: an array here, a string on ShipSystem\n        declare ammoUseArray: Any; // set by the server JSON\n        declare remainingAmmo: Any; // set by the server JSON\n        constructor(json: Any, ship: Ship) {\n            super(json, null);"
+    },
+    {
+      "label": "BallisticMineLauncher.initializationUpdate stamps another damage class",
+      "kind": "bug",
+      "file": "source/public/client-ts/model/weapon/missile.ts",
+      "old": "if(aFireOrder)\taFireOrder.damageclass = 'MultiModeHex';",
+      "new": "if(aFireOrder)\taFireOrder.damageclass = 'MultiModeHexX';",
+      "occurrence": 1
+    }
+  ]
+}

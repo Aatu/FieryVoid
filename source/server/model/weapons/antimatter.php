@@ -558,6 +558,11 @@ class AntiprotonGun extends AntimatterWeapon{
 		public $calledShotMod = 0; //Shredder shots vs fighters are technically called shots, but shouldn't be penalized as such; other modes don't allow called shots
 		
 		private static $alreadyEngaged = array(); //units that were already engaged by Shredder this turn (multiple Shredders do not stack)
+		/* (2026-12-05) the Fire resolution $alreadyEngaged belongs to - its game load and turn. It was never emptied: in a process that
+		   resolves more than one Fire phase (self-play, harnesses) a unit engaged once was never attacked again. A live request resolves
+		   one Fire phase, so it sees no difference. */
+		private static $engagedFor = null; //WeakReference to that gamedata (a dropped game leaves nothing behind)
+		private static $engagedTurn = null;
 		
         public function setSystemDataWindow($turn){
             parent::setSystemDataWindow($turn);
@@ -618,6 +623,12 @@ class AntiprotonGun extends AntimatterWeapon{
 		
 		//find units in range, create attacks vs them - if this weapon is being fired in Shredder mode, that is!
 		public function beforeFiringOrderResolution($gamedata){
+			//a new Fire resolution (another game load, or another turn): no unit engaged yet
+			if (AntimatterShredder::$engagedFor === null || AntimatterShredder::$engagedFor->get() !== $gamedata || AntimatterShredder::$engagedTurn !== (int)$gamedata->turn) {
+				AntimatterShredder::$alreadyEngaged = array();
+				AntimatterShredder::$engagedFor = WeakReference::create($gamedata);
+				AntimatterShredder::$engagedTurn = (int)$gamedata->turn;
+			}
 			$firingOrders = $this->getFireOrders($gamedata->turn);
 			foreach($firingOrders as $fireOrder){
 				if (($fireOrder->type == 'normal') && ($fireOrder->firingMode == 1) ) { //exists!

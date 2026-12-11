@@ -33,9 +33,9 @@ class PolarenLymadaRefit extends BaseShipNoAft{
         $this->addPrimarySystem(new Scanner(4, 12, 4, 5));
         $this->addPrimarySystem(new Engine(4, 16, 0, 8, 3));
 		$this->addPrimarySystem(new Hangar(2, 4, 4));
-		$this->addPrimarySystem(New JumpEngine(3, 12, 6, 36));
-		$this->addPrimarySystem(new Thruster(2, 15, 0, 4, 2));
-		$this->addPrimarySystem(new Thruster(2, 15, 0, 4, 2));
+		$this->addAftSystem(New JumpEngine(3, 12, 6, 36));
+		$this->addAftSystem(new Thruster(2, 15, 0, 4, 2));
+		$this->addAftSystem(new Thruster(2, 15, 0, 4, 2));
 
         $this->addFrontSystem(new Thruster(2, 10, 0, 3, 1));
         $this->addFrontSystem(new Thruster(2, 10, 0, 3, 1));
@@ -69,8 +69,8 @@ class PolarenLymadaRefit extends BaseShipNoAft{
         $this->hitChart = array(
             0=> array(
                     8 => "Structure",
-					10 => "Jump Engine",
-                    12 => "Thruster",
+					10 => "2:Jump Engine",
+                    12 => "2:Thruster",
 					14 => "Scanner",
                     16 => "Engine",
                     17 => "Hangar",

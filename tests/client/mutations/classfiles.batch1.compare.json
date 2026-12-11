@@ -1,0 +1,41 @@
+{
+  "test": "tests/client/classfiles.compare.test.ts",
+  "note": "Classes batch 1: ammo, ammoWeapons, ion, antimatter, matter as ES classes (classify.py). Aimed at what the conversion could get wrong.",
+  "mutations": [
+    {
+      "label": "IonicLaser extends Weapon instead of Ion",
+      "kind": "bug",
+      "file": "source/public/client-ts/model/weapon/ion.ts",
+      "old": "class IonicLaser extends Ion {",
+      "new": "class IonicLaser extends target.Weapon {"
+    },
+    {
+      "label": "AntimatterShredder's prototype data field changed (classify's kept assignment)",
+      "kind": "bug",
+      "file": "source/public/client-ts/model/weapon/antimatter.ts",
+      "old": "(AntimatterShredder.prototype as Any).volleyAnimation = true;",
+      "new": "(AntimatterShredder.prototype as Any).volleyAnimation = false;"
+    },
+    {
+      "label": "BasicMissile's default after super changed",
+      "kind": "bug",
+      "file": "source/public/client-ts/model/weapon/ammo.ts",
+      "old": "            super();\n            this.range = 20;",
+      "new": "            super();\n            this.range = 21;"
+    },
+    {
+      "label": "AmmoHeavyRailGun's constructor drops the ship argument to its parent",
+      "kind": "bug",
+      "file": "source/public/client-ts/model/weapon/ammoWeapons.ts",
+      "old": "    class AmmoHeavyRailGun extends target.Weapon {\n        constructor(json: Any, ship: Ship) {\n            super(json, ship);",
+      "new": "    class AmmoHeavyRailGun extends target.Weapon {\n        constructor(json: Any, ship: Ship) {\n            super(json, null);"
+    },
+    {
+      "label": "MatterBolt.initializationUpdate's output display changed",
+      "kind": "bug",
+      "file": "source/public/client-ts/model/weapon/matter.ts",
+      "old": "            this.outputDisplay = \"1/1\";",
+      "new": "            this.outputDisplay = \"1/2\";"
+    }
+  ]
+}

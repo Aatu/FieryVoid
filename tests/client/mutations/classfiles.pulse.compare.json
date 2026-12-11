@@ -1,0 +1,41 @@
+{
+  "test": "tests/client/classfiles.compare.test.ts",
+  "note": "Classes pilot B: pulse.ts as ES classes (scripts/ts-port/classify.py). Aimed at what the conversion could get wrong.",
+  "mutations": [
+    {
+      "label": "PhasingPulseCannonH extends Pulse instead of PhasingPulseCannon",
+      "kind": "bug",
+      "file": "source/public/client-ts/model/weapon/pulse.ts",
+      "old": "class PhasingPulseCannonH extends PhasingPulseCannon {",
+      "new": "class PhasingPulseCannonH extends Pulse {"
+    },
+    {
+      "label": "PointPulsar's methods left non-enumerable (no legacyPrototype)",
+      "kind": "bug",
+      "file": "source/public/client-ts/model/weapon/pulse.ts",
+      "old": "    legacyPrototype(PointPulsar, [",
+      "new": "    void ("
+    },
+    {
+      "label": "PointPulsar's constructor drops the ship argument to its parent",
+      "kind": "bug",
+      "file": "source/public/client-ts/model/weapon/pulse.ts",
+      "old": "    class PointPulsar extends Pulse {\n        constructor(json: Any, ship: Ship) {\n            super(json, ship);",
+      "new": "    class PointPulsar extends Pulse {\n        constructor(json: Any, ship: Ship) {\n            super(json, null);"
+    },
+    {
+      "label": "ChromaticPulseDriver.MODE_SCANNING static changed",
+      "kind": "bug",
+      "file": "source/public/client-ts/model/weapon/pulse.ts",
+      "old": "ChromaticPulseDriver.MODE_SCANNING = 2;",
+      "new": "ChromaticPulseDriver.MODE_SCANNING = 3;"
+    },
+    {
+      "label": "PointPulsar.checkFinished boundary > 2 -> >= 2",
+      "kind": "bug",
+      "file": "source/public/client-ts/model/weapon/pulse.ts",
+      "old": "        \tif(this.fireOrders.length > 2) return true;",
+      "new": "        \tif(this.fireOrders.length >= 2) return true;"
+    }
+  ]
+}

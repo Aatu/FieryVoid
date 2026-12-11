@@ -1,42 +1,100 @@
 <?php
 	class EW{
-	
-	
+
+		/* ORDER_VALIDATION_PLAN.md Stage 3 switch. true (the default, D4) = an illegal Initial Orders EW allocation
+		   REFUSES the whole submission, with a message naming the unit and the rule (D1). false = LOG-ONLY. */
+		public static $enforceEwValidation = true;
+
+		/* The EW functions only an ELINT may use - the page offers each only with isElint (shipTooltipInitialOrdersMenu),
+		   and they are ElintModules' list too. */
+		const ELINT_ONLY = array('SOEW', 'SDEW', 'BDEW', 'DIST', 'JAM', 'Detect Stealth');
+
+		/* ORDER_VALIDATION_PLAN.md STAGE 3 - EW LEGALITY. Called by InitialOrdersGamePhase::process with the POST-side
+		   ship and the gamedata RELOADED after this submission's power rows were written (so a boosted scanner counts).
+
+		   The checks were once here and were switched off: the budget in 2019 ("ship enhancements are NOT taken into
+		   account" - the POST-side ship has none) and DIST's multiple of 3 in 2024 (a Mindrider buys it 4 at a time).
+		   Both now read the AUTHORITATIVE unit and know the Mindrider step - see ewProblems.
+
+		   A flight is not judged: EW::clampFlightEw owns flight EW and has already run. A unit whose EW the rules do not
+		   model (ewUnmodelled) is allowed and logged. Otherwise every problem is logged; when enforcing, the first one
+		   refuses the submission (D1): a plain Exception rolls back Manager::submitForPlayer's transaction, and
+		   Debug::clientMessage hands its text to the player as it stands. */
 		public static function validateEW($ship, $gamedata){
+			if ($ship instanceof FighterFlight) return true;
 
-		    $EW = $ship->EW;
-			$turn = $gamedata->turn;
-			$used = 0;
-      /* //Removed to allow Contrained ELINT vessels to work e.g. Mindriders - DK - 20.7.24  			
-			foreach ($EW as $entry){
-			
-				if ($turn != $entry->turn)
-					continue;
+			$real = $gamedata->getShipById((int)$ship->id);
+			if ($real === null) return true; //not a unit of this game: Stage 1 has already given it owner -1
 
-				$used += $entry->amount;
-				
-        
-                if ($entry->type === "DIST")
-                {
-                   if ($entry->amount % 3 !== 0)
-                       throw new Exception("Validation of EW failed: DIST ew not divisable by 3");
-                }
-			}
-	*/		
-			/* Marcin Sawicki, 27.09.2019: apparently at this point ship enhancements are NOT taken into account (and scanner output can be affected by them)
-			hence I disable this check! judging it not to be necessary.
-			*/
-			/*
-			$available = self::getScannerOutput($ship, $gamedata->turn);
-
-			if ($available >= $used){
+			$userid = (int)$gamedata->forPlayer;
+			$unmodelled = self::ewUnmodelled($real, (int)$gamedata->turn);
+			if ($unmodelled !== null) {
+				OrderGuard::log('ew', false, $gamedata, $userid, $ship->id, 'unmodelled (' . $unmodelled . ') - allowed');
 				return true;
 			}
 
-            throw new Exception("EW validation failed: used more than available (shipId: $ship->id). Used $used available $available");
-			*/
+			$problems = self::ewProblems($real, is_array($ship->EW) ? $ship->EW : array(), (int)$gamedata->turn);
+			foreach ($problems as $problem) {
+				OrderGuard::log('ew', self::$enforceEwValidation, $gamedata, $userid, $ship->id, $problem);
+			}
+
+			if (!empty($problems) && self::$enforceEwValidation) {
+				throw new Exception('Orders refused: ' . OrderGuard::unitLabel($real) . ' - EW ' . $problems[0] . '.');
+			}
+
 			return true;
-			
+		}
+
+		/* Why the EW rules below cannot judge this unit, or null when they can.
+		   - Kirishiac ELINT Sensor Modules: a second EW pool beside the scanner (ew.getEwLeftFor).
+		   - a Jealous ELINT array (Triad): an ELINT only on a turn it is designated, which this same submission may do. */
+		public static function ewUnmodelled($real, $turn){
+			if (!empty($real->getElintModules())) return 'Kirishiac ELINT modules';
+			foreach ($real->systems as $system) {
+				if (method_exists($system, 'isJealousElint') && $system->isJealousElint()) return 'Jealous ELINT';
+			}
+			return null;
+		}
+
+		/* The page's EW rules (ew.js), on this turn's rows of a ship, against the REAL unit. One reason per broken rule:
+		   - no row is negative (one would buy budget for the others);
+		   - their sum is within EWDecider::points - the page's own budget (ew.getScannerOutput): every non-DEW row plus
+		     any EW-boosted system's boost must fit, and DEW is the remainder (getEWLeft / convertUnusedToDEW);
+		   - SOEW, SDEW, BDEW, DIST, JAM and Detect Stealth only on an ELINT;
+		   - DIST in whole steps: 3 points, 4 for a ConstrainedEW (Mindrider) ELINT (AssignOEW / assignEW, 3 + mod);
+		   - at most one row per type and target (the page raises the row it has - getEntryByTargetAndType).
+		   An EW Detector's held-back points need nothing here: holding back stays within the budget, and the late rows
+		   are written by submitLateEw under its own budget. */
+		public static function ewProblems($real, array $entries, $turn){
+			$problems = array();
+			$sum = 0;
+			$seen = array();
+			$distStep = $real->hasSpecialAbility('ConstrainedEW') ? 4 : 3;
+			$elint = $real->isElint();
+
+			foreach ($entries as $entry) {
+				if ((int)$entry->turn !== (int)$turn) continue;
+
+				$type = (string)$entry->type;
+				$label = preg_replace('/[^A-Za-z0-9 _-]/', '', substr($type, 0, 24));
+				$amount = (int)$entry->amount;
+				$target = (int)$entry->targetid;
+
+				if ($amount < 0) $problems[] = $label . ' has a negative amount';
+				$sum += $amount;
+
+				if (in_array($type, self::ELINT_ONLY, true) && !$elint) $problems[] = $label . ' needs an ELINT ship';
+				if ($type === 'DIST' && $amount % $distStep !== 0) $problems[] = 'DIST must be bought ' . $distStep . ' points at a time';
+
+				$key = $type . '|' . $target;
+				if (isset($seen[$key])) $problems[] = 'more than one ' . $label . ' row' . ($target !== -1 ? ' on unit ' . $target : '');
+				$seen[$key] = true;
+			}
+
+			$points = EWDecider::points($real, (int)$turn);
+			if ($sum > $points) array_unshift($problems, 'over budget: ' . $sum . ' of ' . $points . ' points');
+
+			return $problems;
 		}
 		
 		public static function getScannerOutput($ship, $turn){

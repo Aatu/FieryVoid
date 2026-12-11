@@ -1285,7 +1285,7 @@ class Manager{
                         if ($offered && !Officers::grantStands($ship, $enhID)) $offered = false;
                         if (!$offered) {
                             $ship->pointCostEnh = max(0, (float)$ship->pointCostEnh - $paid);
-                            $sysEnhNotices[] = $ship->name . ': ' . Officers::labelFor($ship, $enhID) . ' is no longer offered on this unit'
+                            $sysEnhNotices[] = $ship->shipClass . ': ' . Officers::labelFor($ship, $enhID) . ' is no longer offered on this unit'
                                 . ' - removed, and its ' . $paid . ' points refunded.';
                             continue;
                         }
@@ -1300,7 +1300,7 @@ class Manager{
                         }
                         if ($now != $paid) {
                             $ship->pointCostEnh = max(0, (float)$ship->pointCostEnh - $paid + $now);
-                            $sysEnhNotices[] = $ship->name . ': ' . Officers::labelFor($ship, $enhID) . ' now costs ' . $now
+                            $sysEnhNotices[] = $ship->shipClass . ': ' . Officers::labelFor($ship, $enhID) . ' now costs ' . $now
                                 . ' points (was ' . $paid . ').';
                         }
                     }
@@ -1361,7 +1361,7 @@ class Manager{
                         $storedSysEnhTotal += (float)$legacyRow[4];
                     }
                     if ($legacyRows) {
-                        $sysEnhNotices[] = $ship->name . ': Repeater Gunsights are now bought per Particle Repeater - moved onto each of its repeaters.';
+                        $sysEnhNotices[] = $ship->shipClass . ': Repeater Gunsights are now bought per Particle Repeater - moved onto each of its repeaters.';
                     }
                 }
                 if ($storedSysEnh) {
@@ -1379,7 +1379,7 @@ class Manager{
                     //Report every drop / clamp / re-price ONCE, fleet-wide. Silent point changes
                     //on a loaded fleet are the kind of thing that gets noticed three battles later.
                     foreach ($cleanSysEnh['notices'] as $notice) {
-                        $sysEnhNotices[] = $ship->name . ': ' . $notice;
+                        $sysEnhNotices[] = $ship->shipClass . ': ' . $notice;
                     }
                 }
 
@@ -1421,6 +1421,29 @@ class Manager{
 				}
 
                 $fleet[] = $ship; // store ship directly, no extra 'ship' key
+            }
+
+            /* ORDER_VALIDATION_PLAN.md Stage 8 follow-up (the user, 2026-12-04: "things change and may change again") - THE FLEET AT
+               TODAY'S PRICES. A saved row's enhvalue is what its enhancements cost the day the list was saved, and the list's points
+               what the lobby totalled then; Buying prices every row afresh (FleetPrice), so a stale list looked affordable and was
+               refused at Ready. Each unit's enhancements are re-priced here (doLoadFleet adds pointCostEnh back onto the hull) and the
+               list's points become today's total, which both lobby load paths compare with the points the slot has left. The
+               officers and refits settled above stay as settled. A pricing failure leaves the stored figures: Ready still judges. */
+            try {
+                $today = FleetPrice::saved($fleet);
+                foreach ($fleet as $k => $ship) {
+                    $now = $today['units'][$k]['enh'] + $today['units'][$k]['enh2'];
+                    $was = (float)$ship->pointCostEnh + (float)$ship->pointCostEnh2;
+                    //the class, never the unit's name: these notices are written into the page as markup (confirm.fleetNotice)
+                    if (abs($now - $was) > 0.005) {
+                        $sysEnhNotices[] = $ship->shipClass . ': its enhancements now cost ' . $now . ' points (were ' . $was . ').';
+                    }
+                    $ship->pointCostEnh = $now;
+                    $ship->pointCostEnh2 = 0;
+                }
+                if (is_array($list)) $list['points'] = $today['total'];
+            } catch (Throwable $e) {
+                Debug::error($e);
             }
 
         } catch (Exception $e) {
@@ -2523,6 +2546,11 @@ class Manager{
                 throw new Exception("Unexpected orders");
 
             $phase = $gdS->getPhase();
+
+            //ORDER_VALIDATION_PLAN.md Stage 1: each posted unit takes its REAL owner before any phase's
+            //`userid != forPlayer` guard reads it. Buying and Movement check ownership their own way.
+            if (!($phase instanceof BuyingGamePhase) && !($phase instanceof MovementGamePhase))
+                $ships = OrderGuard::bindOwners($gdS, $ships, (int)$userid);
 
             if ($gdS->hasAlreadySubmitted($userid))
                 throw new Exception("Turn already submitted or wrong user");

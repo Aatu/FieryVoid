@@ -944,12 +944,10 @@
 
             public function setSystemDataWindow($turn){
             parent::setSystemDataWindow($turn);
-                $this->data["Special"] = 'Uninterceptable.';
-				$this->data["Special"] .= "<br>Does ".$this->raking." damage per rake.";                
-                $this->data["Special"] .= '<br>Can fire in Piercing Mode.';
-                $this->data["Special"] .= "<br>Can be overcharged during Initial Orders to fire in Sustained mode AFTER a full recharge cycle.";
-                $this->data["Special"] .= '<br>When firing in Sustained mode, if the first shot hits, the next turns shot will hit the same target automatically.';
-                $this->data["Special"] .= '<br>Subsequent Sustained shots ignore any armour/shields that have applied to first shot.';   			
+                $this->data["Special"] = 'Uninterceptable. Can fire in Piercing mode.';
+				$this->data["Special"] .= "<br>" . $this->raking . "-point rakes.";
+                $this->data["Special"] .= "<br>Sustained: overcharge in Initial Orders to fire in Sustained mode AFTER a full recharge cycle.";
+                $this->data["Special"] .= '<br>If the first Sustained shot hits, next turn\'s shot hits the same target automatically, ignoring armour/shields already applied to the first.';
             }
 
             public function getDamage($fireOrder){ return Dice::d(10, 8)+18; }
@@ -994,12 +992,10 @@
 
             public function setSystemDataWindow($turn){
             parent::setSystemDataWindow($turn);
-                $this->data["Special"] = 'Uninterceptable.';
-				$this->data["Special"] .= "<br>Does ".$this->raking." damage per rake.";                   
-                $this->data["Special"] .= '<br>Can fire in Piercing Mode.';
-                $this->data["Special"] .= "<br>Can be overcharged during Initial Orders to fire in Sustained mode AFTER a full recharge cycle.";
-                $this->data["Special"] .= '<br>When firing in Sustained mode, if the first shot hits, the next turns shot will hit the same target automatically.';
-                $this->data["Special"] .= '<br>Subsequent Sustained shots ignore any armour/shields that have applied to first shot.';   			
+                $this->data["Special"] = 'Uninterceptable. Can fire in Piercing mode.';
+				$this->data["Special"] .= "<br>" . $this->raking . "-point rakes.";
+                $this->data["Special"] .= "<br>Sustained: overcharge in Initial Orders to fire in Sustained mode AFTER a full recharge cycle.";
+                $this->data["Special"] .= '<br>If the first Sustained shot hits, next turn\'s shot hits the same target automatically, ignoring armour/shields already applied to the first.';
             }
 
             public function getDamage($fireOrder){ return Dice::d(10, 4)+10; }
@@ -1927,9 +1923,10 @@ class PhotonicPrismBeam extends Weapon {
 		$this->data["Special"] .= "Primordial weapon. Requires 2 turns to charge. No intercept capability.";
 		$this->data["Special"] .= "<br>Mode 1 (Split): 3 independent shots, each 4d10+15 Raking(20), -2/hex. Targets may differ.";
 		$this->data["Special"] .= "<br>Mode 2 (1 PPB): 1 combined shot, 8d10+15 Raking(20), -1/hex.";
-		$this->data["Special"] .= "<br>Mode 3 (2 PPB): 2 PPBs combined, 14d10+20 Raking(15), -1 / 2 hexes. All PPBs must have target in arc.";
-		$this->data["Special"] .= "<br>Mode 4 (3 PPB): 3 PPBs combined, 20d10+30 Raking(15), -1 / 3 hexes. All PPBs must have target in arc.";
-		$this->data["Special"] .= "<br>Mode 5 (4 PPB): 4 PPBs combined, 24d10+35 Raking(10), -1 / 5 hexes. All PPBs must have target in arc.";
+		$this->data["Special"] .= "<br>Mode 3 (2 PPB): 14d10+20 Raking(15), -1 / 2 hexes.";
+		$this->data["Special"] .= "<br>Mode 4 (3 PPB): 20d10+30 Raking(15), -1 / 3 hexes.";
+		$this->data["Special"] .= "<br>Mode 5 (4 PPB): 24d10+35 Raking(10), -1 / 5 hexes.";
+		$this->data["Special"] .= "<br>Modes 3-5 combine PPBs; every one of them must have the target in arc.";
 	}
 
 	public function getDamage($fireOrder) {

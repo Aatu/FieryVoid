@@ -1,0 +1,40 @@
+{
+  "test": "tests/client/model.compare.test.ts",
+  "mutations": [
+    {
+      "label": "bridge leaves the class methods non-enumerable (no legacyPrototype)",
+      "kind": "bug",
+      "file": "source/public/client-ts/model/shipSystem.ts",
+      "old": "    legacyPrototype(cls, ['constructor', ...order]);",
+      "new": "    void order;"
+    },
+    {
+      "label": "bridge leaves prototype.constructor pointing at the class, not the published function",
+      "kind": "bug",
+      "file": "source/public/client-ts/model/shipSystem.ts",
+      "old": "    (cls.prototype as { constructor: unknown }).constructor = fn;\n",
+      "new": ""
+    },
+    {
+      "label": "Ballistic's class extends ShipSystem instead of Weapon",
+      "kind": "bug",
+      "file": "source/public/client-ts/model/shipSystem.ts",
+      "old": "class BallisticClass extends WeaponClass {}",
+      "new": "class BallisticClass extends ShipSystemClass {}"
+    },
+    {
+      "label": "changeFiringMode wraps to mode 0 instead of 1",
+      "kind": "bug",
+      "file": "source/public/client-ts/model/shipSystem.ts",
+      "old": "            this.firingMode = 1;\n            }\n\n            this.updateFiringModeData();",
+      "new": "            this.firingMode = 0;\n            }\n\n            this.updateFiringModeData();"
+    },
+    {
+      "label": "getFiringModeDisplayName ignores the fire order's own mode",
+      "kind": "bug",
+      "file": "source/public/client-ts/model/shipSystem.ts",
+      "old": "let mode = (fireOrder && fireOrder.firingMode !== undefined) ? fireOrder.firingMode : this.firingMode;",
+      "new": "let mode = this.firingMode;"
+    }
+  ]
+}

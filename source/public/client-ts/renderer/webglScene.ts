@@ -1,0 +1,740 @@
+// Port of client/renderer/webglScene.js (published as window.webglScene, a singleton). Owns the
+// THREE scene, camera and renderer, the render loop with its idle gating, camera scrolling and
+// zooming, and turns mouse, touch and key input into the PhaseDirector's events. The legacy file
+// also installed the window.uiEvents handler after its IIFE: see installWebglSceneUiEventHandler.
+// THREE, jQuery, Settings, StarField and mathlib are read from window at call time.
+import { legacyPrototype } from '../legacyCompat';
+import type { Point } from '../types/geometry';
+import type { GameData } from '../types/gamedata';
+import type { BoardPayload } from '../types/events';
+import type { OrthographicCamera, Scene, Vector3, WebGLRenderer } from 'three';
+import type { Offset } from '../model/hexagon/Offset';
+import type { CoordinateConverter } from '../lib/coordinateConverter';
+import type { KeyBinding } from '../Settings';
+import type { phaseDirector } from './PhaseDirector';
+import type { webglHexGridRenderer } from './webglHexGridRenderer';
+import type { StarField } from './terrain/StarField';
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Any = any;
+
+/** getPositionObject's result: BoardPayload, whose hex is set only when a third argument is passed. */
+type PositionObject = Omit<BoardPayload, 'hex'> & { hex?: Offset };
+
+/** What the drag handler gets: mouseDown's press (with capture), drag's moves, and the release. */
+interface DragPayload {
+    start?: PositionObject | null;
+    previous?: PositionObject | null;
+    current?: PositionObject;
+    delta?: PositionObject;
+    ctrlKey?: boolean;
+    altKey?: boolean;
+    shiftKey?: boolean;
+    metaKey?: boolean;
+    capture?: (handler: DragHandler) => void;
+    stopped?: boolean;
+    release?: boolean;
+}
+type DragHandler = (payload: DragPayload) => void;
+type JqHandler = (event: JQuery.TriggeredEvent) => void;
+
+/** The jQuery mouse or touch event the board handlers read (touch events carry originalEvent.touches). */
+interface BoardInputEvent {
+    originalEvent: { touches?: TouchList };
+    pageX: number;
+    pageY: number;
+    button: number;
+    type: string;
+    ctrlKey: boolean;
+    altKey: boolean;
+    shiftKey: boolean;
+    metaKey: boolean;
+    stopPropagation(): void;
+    preventDefault(): void;
+}
+/** touchstart / touchmove / touchend: originalEvent.touches is read without a check. */
+interface BoardTouchEvent extends BoardInputEvent {
+    originalEvent: { touches: TouchList };
+}
+/** keydown / keyup on window: Settings.matchEvent reads the key fields. */
+interface BoardKeyEvent extends Partial<KeyBinding> {
+    target: HTMLElement | null; // TYPE-ODDITY: the document or body when nothing has focus (no tagName: handled)
+    preventDefault(): void;
+}
+/** click's long-press override (touchstart passes { shiftKey: true }). */
+interface ModifierOverride {
+    ctrlKey?: boolean;
+    altKey?: boolean;
+    shiftKey?: boolean;
+    metaKey?: boolean;
+}
+
+const ZOOM_MAX = 7;
+const ZOOM_MIN = 0.1;
+
+export class webglScene {
+    declare scene: Scene;
+    declare camera: OrthographicCamera & { setPosition?: Vector3 }; // TYPE-ODDITY: init sets setPosition, which nothing reads (the camera stays at z 0)
+    declare hexGridRenderer: webglHexGridRenderer;
+    declare phaseDirector: phaseDirector;
+    // TYPE-ODDITY: mouseDown and click pass fromGameToHex a second argument (true) it doesn't take.
+    declare coordinateConverter: CoordinateConverter & { fromGameToHex(gameCoordinates: Point, extra?: boolean): Offset };
+    declare starField: StarField;
+    declare width: number;
+    declare height: number;
+    declare element: JQuery;
+    declare initialized: boolean;
+    declare zoom: number;
+    declare zoomTarget: number;
+    declare draggingStartPosition: PositionObject | null;
+    declare lastDraggingPosition: PositionObject | null;
+    declare dragging: DragHandler | false;
+    declare draggingDistanceTreshold: number;
+    declare distanceDragged: number;
+    declare lastPinchDistance: number | null;
+    declare lastTouchMove: BoardTouchEvent | null;
+    declare framesToRender: number;
+    declare renderBurst: number;
+    // Set outside the constructor.
+    declare renderer: WebGLRenderer;
+    declare longPressFired: boolean;
+    declare longPressTimer: ReturnType<typeof setTimeout> | null; // TYPE-ODDITY: clearTimeout gets the null too (a no-op)
+    declare longPressStartPos: { x: number; y: number };
+    declare lastPositionClicked: Offset;
+    declare zoominprogress: boolean;
+
+    constructor() {
+        this.scene = null as unknown as Scene; // TYPE-ODDITY: these are null until init() sets them
+        this.camera = null as unknown as webglScene['camera'];
+        this.hexGridRenderer = null as unknown as webglHexGridRenderer;
+        this.phaseDirector = null as unknown as phaseDirector; // render() checks it before init
+        this.coordinateConverter = null as unknown as webglScene['coordinateConverter'];
+        this.starField = null as unknown as StarField; // onWindowResize checks it
+        this.width = null as unknown as number;
+        this.height = null as unknown as number;
+
+        this.element = null as unknown as JQuery;
+
+        this.initialized = false;
+
+        this.zoom = 1;
+        this.zoomTarget = this.zoom;
+
+        this.draggingStartPosition = null;
+        this.lastDraggingPosition = null;
+        this.dragging = false;
+        this.draggingDistanceTreshold = 20;
+        this.distanceDragged = 0;
+
+        this.lastPinchDistance = null;
+        this.lastTouchMove = null;
+
+        // Idle render-loop gating. The rAF loop runs forever, but a full scene
+        // render (phaseDirector + WebGL draw) only happens while there is work:
+        // playing animations, an in-progress zoom, or a recent input/gamedata
+        // event. `framesToRender` is a small budget refilled by requestRender();
+        // it draws a short burst per event so scene mutations that land a tick
+        // after the event (hover tooltips, EW lines) still get painted. When the
+        // budget hits 0 and nothing is animating, frames become near-free.
+        this.framesToRender = 0;
+        this.renderBurst = 4;
+    }
+
+    init(canvasId: string, element: JQuery, hexGridRenderer: webglHexGridRenderer, animationTimeline: phaseDirector, gamedata: GameData, coordinateConverter: webglScene['coordinateConverter']): void {
+        const THREE = window.THREE;
+        const jQuery = window.jQuery;
+        this.element = element;
+        this.hexGridRenderer = hexGridRenderer;
+        this.phaseDirector = animationTimeline;
+        this.coordinateConverter = coordinateConverter;
+
+        this.scene = new THREE.Scene();
+
+        this.width = jQuery('#pagecontainer').width() as number; // #pagecontainer is always on the game page
+        this.height = jQuery('#pagecontainer').height() as number;
+        this.coordinateConverter.init(this.width, this.height);
+        this.phaseDirector.init(this.coordinateConverter, this.scene);
+
+        this.camera = new THREE.OrthographicCamera(this.zoom * this.width / -2, this.zoom * this.width / 2, this.zoom * this.height / 2, this.zoom * this.height / -2, -1000, 1000);
+
+        this.camera.setPosition = new THREE.Vector3(0, 0, 500);
+
+        // Optional sub-step timing for the load-perf breakdown (?perf in the URL).
+        // Fully gated on ?perf — with no ?perf, _step is a no-op and nothing is timed.
+        const _perf = (window.location.search.toLowerCase().indexOf('perf') !== -1);
+        const _now = (window.performance && performance.now) ? function () { return performance.now(); } : function () { return Date.now(); };
+        let _p = _perf ? _now() : 0;
+        const _step = _perf
+            ? function (label: string) { const n = _now(); console.log('[FV load]     init/' + label + ': ' + (n - _p).toFixed(1) + ' ms'); _p = n; }
+            : function (_label: string) {};
+
+        //this.scene.add(new THREE.AmbientLight(0xff0000));
+        // stencil: DeploymentIcon cuts the enemy-zone holes out of the mine deployment area with
+        // the stencil buffer. three r163+ no longer allocates one unless asked.
+        try {
+            this.renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, stencil: true });
+        } catch (error) {
+            // No WebGL context (old GPU or driver, hardware acceleration off). Explain it on
+            // screen, then rethrow so the page load stops where it always has.
+            showWebGLUnavailable(error as { message?: string }); // whatever the WebGLRenderer threw
+            throw error;
+        }
+        this.renderer.setSize(this.width, this.height);
+        this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        this.renderer.outputColorSpace = THREE.SRGBColorSpace;
+        this.renderer.localClippingEnabled = true;
+
+        jQuery(this.renderer.domElement).addClass("webglCanvas").appendTo(canvasId);
+
+        this.initEventListeners();
+
+        this.initialized = true;
+        _step('WebGLRenderer create');
+        this.hexGridRenderer.renderHexGrid(this.scene, ZOOM_MIN, ZOOM_MAX);
+        _step('renderHexGrid');
+        this.phaseDirector.receiveGamedata(gamedata, this);
+        _step('receiveGamedata (ship icons)');
+        this.starField = new window.StarField(this);
+        // Seed the render budget so the opening (synchronous) scene paints before
+        // the loop idles. Asynchronously-loaded ship icon textures self-trigger a
+        // render when they resolve (see webglSprite), so this only needs to cover
+        // the initial hex grid + already-built sprites.
+        this.requestRender();
+        this.render();
+        _step('first render');
+    }
+
+    receiveGamedata(gamedata: GameData): void {
+        if (!this.phaseDirector) {
+            return;
+        }
+
+        this.phaseDirector.receiveGamedata(gamedata, this);
+        this.requestRender();
+    }
+
+    customEvent(name: string | undefined, payload?: unknown): void { // payload optional: e.g. CloseSystemInfo is sent without one; name undefined for an unbound key
+        if (!this.initialized) {
+            return;
+        }
+
+        this.phaseDirector.relayEvent(name, payload);
+        this.requestRender();
+    }
+
+    moveCamera(position: Point): void {
+        if (!this.initialized) {
+            return;
+        }
+
+        this.camera.position.x -= position.x * this.zoom * this.zoom;
+        this.camera.position.y += position.y * this.zoom * this.zoom;
+
+        this.coordinateConverter.onCameraMoved(this.camera.position);
+        this.phaseDirector.relayEvent('ScrollEvent', this.camera.position);
+        this.requestRender();
+    }
+
+    moveCameraTo(position: Point): void {
+        if (!this.initialized) {
+            return;
+        }
+
+        this.camera.position.x = position.x;
+        this.camera.position.y = position.y;
+
+        this.coordinateConverter.onCameraMoved(this.camera.position);
+        this.phaseDirector.relayEvent('ScrollEvent', this.camera.position);
+        this.requestRender();
+    }
+
+    zoomCamera(zoom: number, animationReady?: boolean): void {
+        this.zoom = zoom;
+
+        if (!this.initialized) {
+            return;
+        }
+
+        this.camera.left = this.zoom * this.width / -2;
+        this.camera.right = this.zoom * this.width / 2;
+        this.camera.top = this.zoom * this.height / 2;
+        this.camera.bottom = this.zoom * this.height / -2;
+
+        this.camera.updateProjectionMatrix();
+
+        this.coordinateConverter.onZoom(this.zoom);
+        this.hexGridRenderer.onZoom(this.zoom);
+
+        this.phaseDirector.relayEvent('ZoomEvent', {
+            zoom: this.zoom,
+            animationReady: Boolean(animationReady)
+        });
+
+        let alpha = zoom > 6 ? zoom - 6 : 0;
+        if (alpha > 1) {
+            alpha = 1;
+        }
+
+        window.jQuery('#background').css({ opacity: 1 - alpha });
+        this.requestRender();
+    }
+
+    // Request a short burst of full-render frames. Call from any path that
+    // changes what is on the board outside the animation list (input events,
+    // new gamedata, camera moves). Cheap and idempotent — safe to over-call.
+    requestRender(): void {
+        this.framesToRender = this.renderBurst;
+    }
+
+    render(): void {
+        // Always keep the loop alive; gating decides whether to do real work.
+        requestAnimationFrame(this.render.bind(this));
+
+        const zooming = this.zoomTarget && this.zoomTarget != this.zoom;
+        const animating = this.phaseDirector && this.phaseDirector.isAnimating();
+
+        if (this.framesToRender <= 0 && !zooming && !animating) {
+            return; // Idle: skip the expensive phase + WebGL render this frame.
+        }
+
+        if (this.framesToRender > 0) {
+            this.framesToRender--;
+        }
+
+        this.phaseDirector.render(this.scene, this.coordinateConverter, this.zoom);
+        this.renderer.render(this.scene, this.camera);
+        animateZoom.call(this);
+        this.starField.render();
+    }
+
+    initEventListeners(): this {
+        const jQuery = window.jQuery;
+        bindMouseWheelEvent.call(this, this.element);
+        animateZoom.call(this);
+
+        jQuery(window).resize(this.onWindowResize.bind(this));
+        // jQuery's event types don't declare originalEvent.touches; the handlers read what BoardInputEvent lists.
+        this.element.on("mousedown", this.mouseDown.bind(this) as JqHandler);
+        this.element.on("mouseup", this.mouseUp.bind(this) as JqHandler);
+        this.element.on("mouseout", this.mouseOut.bind(this) as JqHandler);
+        this.element.on("mouseover", this.mouseOver.bind(this) as JqHandler);
+        this.element.on("mousemove", this.mouseMove.bind(this) as JqHandler);
+        this.element.on("touchmove", this.touchmove.bind(this) as unknown as JqHandler);
+        this.element.on("touchstart", this.touchstart.bind(this) as unknown as JqHandler);
+        this.element.on("touchend", this.touchend.bind(this) as unknown as JqHandler);
+
+        jQuery(window).on("keydown", this.keyDown.bind(this) as unknown as JqHandler);
+        jQuery(window).on("keyup", this.keyUp.bind(this) as unknown as JqHandler);
+
+        return this;
+    }
+
+    touchstart(event: BoardTouchEvent): void {
+        this.requestRender();
+        this.lastTouchMove = event;
+        if (event.originalEvent.touches.length === 1) {
+            // Long-press = touchscreen equivalent of Shift+Click. Fires a synthetic click
+            // with shiftKey:true after LONG_PRESS_MS, cancelled by movement, lift, or pinch.
+            this.longPressFired = false;
+            clearTimeout(this.longPressTimer as ReturnType<typeof setTimeout> | undefined);
+            const t0 = event.originalEvent.touches[0] as Touch;
+            this.longPressStartPos = { x: t0.pageX, y: t0.pageY };
+            const self = this;
+            this.longPressTimer = setTimeout(function () {
+                self.longPressTimer = null;
+                self.longPressFired = true;
+                if (navigator.vibrate) navigator.vibrate(30);
+                self.click(self.lastTouchMove as BoardTouchEvent, { shiftKey: true }); // set by touchstart just before
+            }, 500);
+            this.mouseDown(event);
+        } else if (event.originalEvent.touches.length === 2) {
+            clearTimeout(this.longPressTimer as ReturnType<typeof setTimeout> | undefined);
+            this.longPressTimer = null;
+            event.stopPropagation();
+            event.preventDefault();
+        }
+    }
+
+    touchmove(event: BoardTouchEvent): void {
+        event.stopPropagation();
+        event.preventDefault();
+        this.requestRender();
+
+        this.lastTouchMove = event;
+
+        if (this.longPressTimer && this.longPressStartPos && event.originalEvent.touches.length === 1) {
+            const t = event.originalEvent.touches[0] as Touch;
+            const dx = t.pageX - this.longPressStartPos.x;
+            const dy = t.pageY - this.longPressStartPos.y;
+            if (Math.hypot(dx, dy) > 10) {
+                clearTimeout(this.longPressTimer as ReturnType<typeof setTimeout> | undefined);
+                this.longPressTimer = null;
+            }
+        }
+
+        if (event.originalEvent.touches.length === 1 && !this.lastPinchDistance) {
+            if (window.gamedata.showLoS) {
+                this.doMouseMove(event);
+            } else {
+                this.drag(event);
+            }
+        } else if (event.originalEvent.touches.length === 2) {
+            const dist = Math.hypot(
+                (event.originalEvent.touches[0] as Touch).pageX - (event.originalEvent.touches[1] as Touch).pageX,
+                (event.originalEvent.touches[0] as Touch).pageY - (event.originalEvent.touches[1] as Touch).pageY
+            );
+            if (!this.lastPinchDistance) {
+                this.lastPinchDistance = dist;
+                return;
+            }
+            const delta = dist - this.lastPinchDistance;
+            let zoom = this.zoom * (1 - (delta * 0.02));
+
+            if (zoom < ZOOM_MIN) zoom = ZOOM_MIN;
+            if (zoom > ZOOM_MAX) zoom = ZOOM_MAX;
+
+            this.zoomTarget = zoom;
+            this.zoomCamera(zoom);
+            this.lastPinchDistance = dist;
+        }
+    }
+
+    touchend(event: BoardTouchEvent): void {
+        event.stopPropagation();
+        event.preventDefault();
+        this.requestRender();
+
+        clearTimeout(this.longPressTimer as ReturnType<typeof setTimeout> | undefined);
+        this.longPressTimer = null;
+
+        if (event.originalEvent.touches.length === 0) {
+            if (!this.lastPinchDistance) {
+                this.mouseUp(this.lastTouchMove as BoardTouchEvent); // TYPE-ODDITY: null if touchend comes without a touchstart
+            }
+            this.lastTouchMove = null;
+            this.lastPinchDistance = null;
+        } else if (event.originalEvent.touches.length === 1) {
+            this.phaseDirector.relayEvent('ZoomEvent', {
+                zoom: this.zoom,
+                animationReady: true
+            });
+        }
+    }
+
+    onWindowResize(): void {
+        if (!this.initialized) return; // Guard: may fire before init() completes
+        this.width = window.jQuery('#pagecontainer').width() as number;
+        this.height = window.jQuery('#pagecontainer').height() as number;
+
+        this.zoomCamera(this.zoom);
+
+        this.renderer.setSize(window.innerWidth, window.innerHeight);
+        this.coordinateConverter.onResize(window.innerWidth, window.innerHeight);
+        if (this.starField) this.starField.cleanUp();
+    }
+
+    keyDown(event: BoardKeyEvent): void {
+        const action = window.Settings.matchEvent(event);
+        // Spacebar's defaults (page scroll, "clicking" the focused button) would
+        // fight the replay play/pause toggle — suppress them, but never while the
+        // user is typing in a form field.
+        if (action === "TogglePlayPause" && !isTypingTarget(event.target)) {
+            event.preventDefault();
+        }
+        this.customEvent(action, { up: false });
+    }
+
+    keyUp(event: BoardKeyEvent): void {
+        const action = window.Settings.matchEvent(event);
+        if (action === "TogglePlayPause" && !isTypingTarget(event.target)) {
+            event.preventDefault();
+        }
+        this.customEvent(action, { up: true });
+    }
+
+    mouseDown(event: BoardInputEvent): void {
+        event.stopPropagation();
+        event.preventDefault();
+        this.requestRender();
+        const pos = getMousePositionInObservedElement.call(this, event);
+        const gamePos = this.coordinateConverter.fromViewPortToGame(pos);
+
+        if (window.gamedata.showLoS && (event.button === 0 || event.type === 'touchstart')) {
+            const hexPos = this.coordinateConverter.fromGameToHex(gamePos, true);
+            const payload = getPositionObject.call(this, pos, gamePos, hexPos);
+            payload.button = event.button;
+            this.phaseDirector.relayEvent('MouseDownEvent', payload);
+            return;
+        }
+
+        this.draggingStartPosition = getPositionObject(pos, gamePos);
+        this.lastDraggingPosition = getPositionObject(pos, gamePos);
+
+        const self = this;
+        const payload: DragPayload = {
+            start: this.draggingStartPosition,
+            ctrlKey: event.ctrlKey,
+            altKey: event.altKey,
+            shiftKey: event.shiftKey,
+            metaKey: event.metaKey,
+            capture: function capture(callback: DragHandler) {
+                self.dragging = callback;
+                payload.stopped = true;
+            }
+        };
+
+        scroll.call(this, payload);
+    }
+
+    mouseUp(event: BoardInputEvent): void {
+        event.stopPropagation();
+        event.preventDefault();
+        this.requestRender();
+
+        if (this.distanceDragged < this.draggingDistanceTreshold && !this.longPressFired) this.click(event);
+        this.longPressFired = false;
+
+        if (this.dragging) this.dragging({ release: true });
+
+        this.distanceDragged = 0;
+        this.dragging = false;
+    }
+
+    mouseOut(_e: unknown): void {
+        this.requestRender();
+        if (this.dragging) this.fireEvent('DragEvent', { release: true });
+
+        this.fireEvent('MouseOutEvent', {});
+
+        this.distanceDragged = 0;
+        this.dragging = false;
+    }
+
+    mouseOver(_e: unknown): void { }
+
+    mouseMove(event: BoardInputEvent): void {
+        this.requestRender();
+        if (this.dragging) this.drag(event); else this.doMouseMove(event);
+    }
+
+    doMouseMove(event: BoardInputEvent): void {
+        const pos = getMousePositionInObservedElement.call(this, event);
+        const gamePos = this.coordinateConverter.fromViewPortToGame(pos);
+        const hexPos = this.coordinateConverter.fromGameToHex(gamePos);
+
+        this.phaseDirector.relayEvent('MouseMoveEvent', getPositionObject(pos, gamePos, hexPos));
+    }
+
+    drag(event: BoardInputEvent): void {
+        const pos = getMousePositionInObservedElement.call(this, event);
+        const gamePos = this.coordinateConverter.fromViewPortToGame(pos);
+        const current = getPositionObject(pos, gamePos);
+
+        if (!this.lastDraggingPosition) {
+            this.lastDraggingPosition = current;
+        }
+
+        const deltaView = {
+            x: pos.x - this.lastDraggingPosition.view.x,
+            y: pos.y - this.lastDraggingPosition.view.y
+        };
+
+        const deltaGame = {
+            x: (pos.x - this.lastDraggingPosition.view.x) * (1 / this.zoom),
+            y: (pos.y - this.lastDraggingPosition.view.y) * (1 / this.zoom)
+        };
+
+        const payload = {
+            start: this.draggingStartPosition,
+            previous: this.lastDraggingPosition,
+            current: current,
+            delta: getPositionObject(deltaView, deltaGame)
+        };
+
+        this.distanceDragged += window.mathlib.distance({ x: 0, y: 0 }, deltaView);
+        this.lastDraggingPosition = current;
+        this.dragging && this.dragging(payload);
+    }
+
+    click(event: BoardInputEvent, modifierOverride?: ModifierOverride): void {
+        this.requestRender();
+        const pos = getMousePositionInObservedElement.call(this, event);
+        const gamePos = this.coordinateConverter.fromViewPortToGame(pos);
+        const hexPos = this.coordinateConverter.fromGameToHex(gamePos, true);
+        const payload = getPositionObject.call(this, pos, gamePos, hexPos);
+        payload.button = event.button;
+        payload.ctrlKey = !!(modifierOverride && modifierOverride.ctrlKey) || !!event.ctrlKey;
+        payload.altKey = !!(modifierOverride && modifierOverride.altKey) || !!event.altKey;
+        payload.shiftKey = !!(modifierOverride && modifierOverride.shiftKey) || !!event.shiftKey;
+        payload.metaKey = !!(modifierOverride && modifierOverride.metaKey) || !!event.metaKey;
+
+        console.log(payload);
+        if (this.lastPositionClicked) {
+            //console.log("direction", mathlib.getCompassHeadingOfPoint(hexPos, this.lastPositionClicked));
+        }
+
+        this.phaseDirector.relayEvent('ClickEvent', payload);
+
+        if (!this.lastPositionClicked) {
+            //console.log("set last position clicked");
+            this.lastPositionClicked = hexPos;
+        }
+    }
+
+    fireEvent(_eventName: string, _payload: unknown): void { }
+}
+
+legacyPrototype(webglScene, [
+    'init', 'receiveGamedata', 'customEvent', 'moveCamera', 'moveCameraTo', 'zoomCamera', 'requestRender', 'render',
+    'initEventListeners', 'touchstart', 'touchmove', 'touchend', 'onWindowResize', 'keyDown', 'keyUp', 'mouseDown',
+    'mouseUp', 'mouseOut', 'mouseOver', 'mouseMove', 'doMouseMove', 'drag', 'click', 'fireEvent'
+]);
+
+function hasWebGLContext(type: string): boolean {
+    try {
+        return !!document.createElement('canvas').getContext(type);
+    } catch (e) {
+        return false;
+    }
+}
+
+// The notice for a browser that cannot create the renderer. Before it existed, such a
+// player saw a blank page and an error in the console. It stays up because the game
+// cannot run without the map. The WebGL 2 / WebGL 1 probe goes in the details line:
+// three r163+ asks for WebGL 2 only, and r160 falls back to WebGL 1
+// (LIBRARY_UPGRADES_PLAN.md §4.4).
+function showWebGLUnavailable(error: { message?: string } | null | undefined): void {
+    const jQuery = window.jQuery;
+    const yesNo = function (ok: boolean) { return ok ? 'available' : 'unavailable'; };
+    const details = (error && error.message ? error.message + ' ' : '')
+        + '(WebGL 2: ' + yesNo(hasWebGLContext('webgl2'))
+        + ', WebGL 1: ' + yesNo(hasWebGLContext('webgl')) + ')';
+
+    const notice = jQuery('<div id="webglUnavailable" role="alert"></div>');
+    jQuery('<h2></h2>').text('The game map can\'t be displayed').appendTo(notice);
+    jQuery('<p></p>').text('This browser couldn\'t start WebGL, the graphics system Fiery Void uses to draw the map.').appendTo(notice);
+    jQuery('<p></p>').text('Things to try:').appendTo(notice);
+    const tips = jQuery('<ul></ul>').appendTo(notice);
+    jQuery('<li></li>').text('Turn on hardware acceleration in your browser settings, then restart the browser.').appendTo(tips);
+    jQuery('<li></li>').text('Update your graphics drivers.').appendTo(tips);
+    jQuery('<li></li>').text('Try a different browser.').appendTo(tips);
+    jQuery('<p></p>').append(jQuery('<a href="games.php"></a>').text('Back to games')).appendTo(notice);
+    jQuery('<p class="details"></p>').text(details).appendTo(notice);
+
+    jQuery('#webglUnavailable').remove();
+    notice.appendTo(document.body);
+}
+
+// True when the key event originates from an editable field, so global
+// shortcuts (e.g. spacebar play/pause) don't hijack normal typing.
+function isTypingTarget(target: HTMLElement | null): boolean {
+    if (!target) {
+        return false;
+    }
+    const tag = (target.tagName || "").toUpperCase();
+    return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || target.isContentEditable;
+}
+
+function scroll(this: webglScene, payload: DragPayload): void {
+    if (payload.stopped) return;
+
+    if (payload.capture) {
+        payload.capture(scroll.bind(this));
+        return;
+    }
+
+    if (payload.release) return;
+
+    const position = {
+        x: (payload.delta as PositionObject).game.x, // a move: drag always sets delta
+        y: (payload.delta as PositionObject).game.y
+    };
+
+    this.moveCamera(position);
+}
+
+function animateZoom(this: webglScene): void {
+    if (this.zoomTarget && this.zoomTarget != this.zoom) {
+        const change = (this.zoomTarget - this.zoom) * 0.1;
+        if (Math.abs(change) < 0.0001 || this.zoomTarget == 1 && Math.abs(change) < 0.0001) {
+            this.zoomCamera(this.zoomTarget, true);
+        } else {
+            this.zoomCamera(this.zoom + change);
+        }
+    }
+}
+
+function mouseWheel(this: webglScene, e: Any): void { // the DOM wheel event (legacy DOMMouseScroll detail / mousewheel wheelDelta)
+    e = e ? e : window.event;
+    const wheelData = e.detail ? e.detail * -1 : e.wheelDelta / 40;
+
+    let step = 0;
+    if (wheelData < 0) step = 1; else step = -1;
+
+    changeZoom.call(this, step);
+}
+
+function changeZoom(this: webglScene, zoom: number): void {
+    zoom *= 0.5;
+    if (zoom < -0.5) zoom = -0.5;
+
+    this.zoominprogress = false;
+    let newzoom = this.zoom + this.zoom * zoom;
+
+    if (newzoom < ZOOM_MIN) newzoom = ZOOM_MIN;
+
+    if (newzoom > ZOOM_MAX) newzoom = ZOOM_MAX;
+
+    this.zoomTarget = newzoom;
+}
+
+function bindMouseWheelEvent(this: webglScene, element: Any): void { // the JQuery object, then its DOM element (reassigned)
+    element = element.get(0);
+    if (element.addEventListener) {
+        element.addEventListener('DOMMouseScroll', mouseWheel.bind(this), false);
+        element.addEventListener('mousewheel', mouseWheel.bind(this), false);
+    }
+}
+
+function getMousePositionInObservedElement(this: webglScene, event: BoardInputEvent): { x: number; y: number } {
+    if (event.originalEvent.touches) {
+        return {
+            x: (event.originalEvent.touches[0] as Touch).pageX - (this.element.offset() as JQuery.Coordinates).left,
+            y: (event.originalEvent.touches[0] as Touch).pageY - (this.element.offset() as JQuery.Coordinates).top
+        };
+    }
+
+    return {
+        x: event.pageX - (this.element.offset() as JQuery.Coordinates).left, // the canvas container is in the document
+        y: event.pageY - (this.element.offset() as JQuery.Coordinates).top
+    };
+}
+
+function getPositionObject(view: Point, game: Point, hex?: Offset): PositionObject {
+    const o: PositionObject = {
+        view: view,
+        game: game
+    };
+
+    if (hex) {
+        o.hex = hex;
+    }
+
+    return o;
+}
+
+/**
+ * What the legacy file did after its IIFE (ship-window redesign Stage 2a, SHIPWINDOW_REDESIGN_PLAN.md
+ * §4.1): the React UI raises its events through the page-agnostic window.uiEvents relay. On pages
+ * with a WebGL map every UI event funnels INTO webglScene.customEvent, so the PhaseDirector relay
+ * chain and the render request (idle render-loop gating) behave exactly as before. gamelobby.php
+ * never loads this file and installs its own handler instead. The handler reads webglScene from
+ * the target at call time, as the legacy one read window.webglScene.
+ */
+export function installWebglSceneUiEventHandler(target: Window): void {
+    if (target.uiEvents) {
+        target.uiEvents.setHandler(function (name, payload: unknown) {
+            target.webglScene.customEvent(name, payload);
+        });
+    }
+}

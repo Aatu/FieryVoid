@@ -1,0 +1,13 @@
+{
+  "test": "tests/client/movement.thrust.compare.test.ts",
+  "mutations": [
+    {
+      "label": "FirstThrustIgnored unassign also takes the extra point when it leaves exactly 0",
+      "kind": "bug",
+      "file": "source/public/client-ts/movement.ts",
+      "old": "\"FirstThrustIgnored\") && already - step == 1) {",
+      "new": "\"FirstThrustIgnored\") && already - step <= 1) {",
+      "note": "test gap (log, movement batch): needed a FirstThrustIgnored thruster with exactly one point channeled and assigned"
+    }
+  ]
+}

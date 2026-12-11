@@ -1,0 +1,124 @@
+{
+  "test": "tests/client/power.compare.test.ts",
+  "mutations": [
+    {
+      "label": "isForcedOffline asks for the two criticals in the other order",
+      "kind": "refactor",
+      "file": "source/public/client-ts/power.ts",
+      "old": "return Boolean(window.shipManager.criticals.hasCritical(system, \"ForcedOfflineOneTurn\")\n\t\t\t|| window.shipManager.criticals.hasCritical(system, \"ForcedOfflineForTurns\"));",
+      "new": "return Boolean(window.shipManager.criticals.hasCritical(system, \"ForcedOfflineForTurns\")\n\t\t\t|| window.shipManager.criticals.hasCritical(system, \"ForcedOfflineOneTurn\"));",
+      "note": "same truth value; only the lookups' order and count change"
+    },
+    {
+      "label": "copyLastTurnPower looks the system's destruction up twice",
+      "kind": "refactor",
+      "file": "source/public/client-ts/power.ts",
+      "old": "if (window.shipManager.systems.isDestroyed(ship, system)) return;\n\n\t\t//Defensive",
+      "new": "const destroyed = window.shipManager.systems.isDestroyed(ship, system);\n\t\tif (destroyed && window.shipManager.systems.isDestroyed(ship, system)) return;\n\n\t\t//Defensive"
+    },
+    {
+      "label": "copyLastTurnPower adds the two current criticals instead of OR-ing them (other order)",
+      "kind": "refactor",
+      "file": "source/public/client-ts/power.ts",
+      "old": "if ((window.shipManager.criticals.hasCritical(system, \"ForcedOfflineOneTurn\")) || (window.shipManager.criticals.hasCritical(system, \"ForcedOfflineForTurns\"))) {\n\t\t\tisShutDown = true;",
+      "new": "const forcedNow = window.shipManager.criticals.hasCritical(system, \"ForcedOfflineForTurns\") + window.shipManager.criticals.hasCritical(system, \"ForcedOfflineOneTurn\");\n\t\tif (forcedNow) {\n\t\t\tisShutDown = true;",
+      "note": "hasCritical answers a count, so the sum is truthy exactly when either is"
+    },
+    {
+      "label": "clickMinus asks hasMeteorDefence for every system, not only weapons",
+      "kind": "refactor",
+      "file": "source/public/client-ts/power.ts",
+      "old": "if (system.weapon && window.weaponManager.hasMeteorDefence(ship, system as Weapon)) window.weaponManager.removeMeteorDefence(ship, system as Weapon);",
+      "new": "const defends = window.weaponManager.hasMeteorDefence(ship, system as Weapon);\n\t\tif (system.weapon && defends) window.weaponManager.removeMeteorDefence(ship, system as Weapon);"
+    },
+    {
+      "label": "isForcedOffline: OR becomes AND",
+      "kind": "bug",
+      "file": "source/public/client-ts/power.ts",
+      "old": "|| window.shipManager.criticals.hasCritical(system, \"ForcedOfflineForTurns\"));\n\t},",
+      "new": "&& window.shipManager.criticals.hasCritical(system, \"ForcedOfflineForTurns\"));\n\t},"
+    },
+    {
+      "label": "copyLastTurnPower checks this turn instead of last turn (a query argument only)",
+      "kind": "bug",
+      "file": "source/public/client-ts/power.ts",
+      "old": "(window.shipManager.criticals.hasCriticalOnTurn(system, \"ForcedOfflineOneTurn\", window.gamedata.turn - 1))",
+      "new": "(window.shipManager.criticals.hasCriticalOnTurn(system, \"ForcedOfflineOneTurn\", window.gamedata.turn))"
+    },
+    {
+      "label": "clickMinus no longer unselects the weapon it turns off",
+      "kind": "bug",
+      "file": "source/public/client-ts/power.ts",
+      "old": "window.weaponManager.unSelectWeapon(ship, system as Weapon); // system.weapon checked above",
+      "new": "// unSelectWeapon dropped"
+    },
+    {
+      "label": "clickMinus writes a boost entry (type 2) instead of offline",
+      "kind": "bug",
+      "file": "source/public/client-ts/power.ts",
+      "old": "system.power.push({ id: null, shipid: ship.id, systemid: system.id, type: 1, turn: window.gamedata.turn, amount: 0 });\n\n\t\t//if (system.name==\"scanner\" &&  ew.getUsedEW(ship) > 0){",
+      "new": "system.power.push({ id: null, shipid: ship.id, systemid: system.id, type: 2, turn: window.gamedata.turn, amount: 0 });\n\n\t\t//if (system.name==\"scanner\" &&  ew.getUsedEW(ship) > 0){"
+    },
+    {
+      "label": "clickMinus warns about the jump drive at exactly half health too",
+      "kind": "bug",
+      "file": "source/public/client-ts/power.ts",
+      "old": "if (currHealth > healthThreshold) {",
+      "new": "if (currHealth >= healthThreshold) {"
+    },
+    {
+      "label": "the reactor's temporary power-down critical is looked up under the wrong name",
+      "kind": "bug",
+      "file": "source/public/client-ts/power.ts",
+      "old": "output -= window.shipManager.criticals.hasCritical(system, \"tmppowerdown\");",
+      "new": "output -= window.shipManager.criticals.hasCritical(system, \"OutputReduced\");"
+    },
+    {
+      "label": "clickPlus fires SystemDataChanged before the system's own boost hook (redraw sees the old state)",
+      "kind": "bug",
+      "file": "source/public/client-ts/power.ts",
+      "old": "system.onBoostIncrease(); //To apply conditions/effects when a system is actually boosted.\t\t\n\t\t(legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: ship, system: system });",
+      "new": "(legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: ship, system: system });\n\t\tsystem.onBoostIncrease();",
+      "note": "only the order of two outgoing calls changes; boundary mode keeps the kept calls' order, so it must fail"
+    },
+    {
+      "label": "rename (typo-fix style) checkBoostValid -> checkBoostIsValid, an internal member",
+      "kind": "refactor",
+      "note": "internal: on the published shipManager.power object, but nothing outside power.js calls it (grep 2026-12-02); boundary mode neither drives nor shape-compares non-PUBLIC members",
+      "edits": [
+        {
+          "file": "source/public/client-ts/power.ts",
+          "old": "checkBoostValid",
+          "new": "checkBoostIsValid",
+          "all": true
+        }
+      ]
+    },
+    {
+      "label": "inline the internal isPowerManageable at its four call sites",
+      "kind": "refactor",
+      "note": "!isPowerManageable(ship) == !(ship && !isDestroyedByDamage(ship)); the member stays, unused",
+      "edits": [
+        {
+          "file": "source/public/client-ts/power.ts",
+          "old": "!window.shipManager.power.isPowerManageable(ship)",
+          "new": "!(ship && !window.shipManager.isDestroyedByDamage(ship))",
+          "all": true
+        }
+      ]
+    },
+    {
+      "label": "rename (typo-fix style) getHighestSensorsId -> getHighestSensorId, a PUBLIC member",
+      "kind": "bug",
+      "note": "a real boundary change: the React SystemPowerSettings / SystemInfoButtons call shipManager.power.getHighestSensorsId by name",
+      "edits": [
+        {
+          "file": "source/public/client-ts/power.ts",
+          "old": "getHighestSensorsId",
+          "new": "getHighestSensorId",
+          "all": true
+        }
+      ]
+    }
+  ]
+}

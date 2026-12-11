@@ -66,12 +66,11 @@ class SWRayShield extends Shield implements DefensiveSystem{
 			$this->data["Special"] .= '<br>';
 		}
 		*/
-		$this->data["Special"] = "Reduces damage done by incoming shots (by shield rating), but does not decrease profile."; 
-		$this->data["Special"] .= "<br>Cannot be flown under."; 
-		$this->data["Special"] .= "<br>Does not protect from Ramming, Ballistic, StarWars Ion damage."; 
-		if (!($this->unit instanceof FighterFlight)) $this->data["Special"] .= "<br>Doubly effective vs Raking weapons."; //Raking vs Fighters should be resolved as Standard
-		$this->data["Special"] .= "<br>Half efficiency (round up) vs Matter weapons (game balance, irrelevant in-universe)."; 
-		$this->data["Special"] .= "<br>Can be boosted."; 
+		$this->data["Special"] = "Reduces damage from incoming shots by its rating, but does not lower profile. Cannot be flown under.";
+		$this->data["Special"] .= "<br>No protection against Ramming, Ballistic or StarWars Ion damage.";
+		if (!($this->unit instanceof FighterFlight)) $this->data["Special"] .= "<br>Double effect against Raking weapons."; //Raking vs Fighters should be resolved as Standard
+		$this->data["Special"] .= "<br>Half effect (round up) against Matter weapons (game balance, irrelevant in-universe).";
+		$this->data["Special"] .= "<br>Can be boosted.";
 	}
 	  
         private function getBoostLevel($turn){

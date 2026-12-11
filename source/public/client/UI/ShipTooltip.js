@@ -43,7 +43,9 @@ window.ShipTooltip = function () {
         + '<div class="fire tt-head"><span>TARGETING</span></div>'
         + '<div class="fire targeting"></div>'
         + '<div class="fv-shipcard__primary"></div>'
-        + '<div class="ballistics tt-head"><span>INCOMING</span></div>'
+        //The INCOMING heading folds its list away like Movement does (user 2026-12-08) - folds().incoming.
+        + '<div class="ballistics tt-head" data-fold="incoming"><button type="button" class="fv-shipcard__fold">'
+        + '<span class="fv-shipcard__chev"></span><span class="fv-shipcard__foldt">Incoming</span></button></div>'
         + '<div class="ballistics incoming"></div>'
         + '<div class="buttons"></div>'
         + '<div class="fv-shipcard__foot"></div>'
@@ -123,14 +125,40 @@ window.ShipTooltip = function () {
         if (scale === appliedScale) return;
         appliedScale = scale;
         document.documentElement.style.setProperty('--tt-scale', String(scale));
+        //The open cards' ORDERS tabs hang from a head rule that moved (alignSide). Not on the very
+        //first call, from the first card's constructor: there is no card on the page yet.
+        jQuery('.shipNameContainer.fv-shipcard').each(function () { alignSide(this); });
+    }
+
+    /* Where the ORDERS panel hangs (user 2026-12-07: "does not move with the resized tooltips").
+       Its top border sits ON the rule under the card's head band - the card's top border + the head
+       band, less that rule. 33px at full size (2 + 32 - 1), and plain CSS kept it 33px x the zoom -
+       but the browser SNAPS a zoomed border to whole device pixels (2px x 0.9 = 1.8 draws as 1px),
+       so at 90% the tab dropped a pixel below the rule and showed as a step. MEASURED here instead,
+       into --tt-side-drop (shipTooltip.css; 33px stands until this runs). The computed border widths
+       come back already snapped, in the zoomed element's own px; the rects are screen px. From the
+       head's HEIGHT, not its position, so a card scrolled down measures the same. Runs from show(),
+       afterResize() and applyScale() - every time the zoom or the card's size can change. */
+    function alignSide(node) {
+        var side = jQuery(node).children('.fv-shipcard__side')[0];
+        var card = jQuery(node).children('.fv-shipcard__card')[0];
+        var head = card ? jQuery(card).children('.fv-shipcard__head')[0] : null;
+        if (!side || !head || !window.getComputedStyle) return;
+        var height = head.getBoundingClientRect().height;
+        if (!height) return; //not laid out (yet)
+        var zoom = parseFloat(window.getComputedStyle(card).zoom);
+        if (!(zoom > 0)) zoom = 1;
+        var drop = (parseFloat(window.getComputedStyle(card).borderTopWidth) || 0) + height / zoom
+            - (parseFloat(window.getComputedStyle(head).borderBottomWidth) || 0);
+        side.style.setProperty('--tt-side-drop', drop.toFixed(3) + 'px');
     }
 
     /* Round 12 (user, 2026-11-16): what is folded away - the ORDERS panel beside the card (`side`),
        the Movement section (`move`), your own unit's EW section (`ew`) and - round 13 - its Fire
-       orders (`fire`). Every phase STARTS from its defaults: the panel IN (round 13, user 2026-11-16:
-       folded to its tab in every phase; it was out), Movement folded in the Firing phase only (it is
-       the least used there, and TARGETING is the part that grows), EW and Fire orders open. What the
-       player then opens or closes
+       orders (`fire`), and the INCOMING list (`incoming`, user 2026-12-08). Every phase STARTS from its defaults: the panel IN (round 13, user 2026-11-16:
+       folded to its tab in every phase; it was out), Movement, EW and Fire orders open (user
+       2026-12-07: Movement no longer starts folded in the Firing phase - players resize the card
+       themselves now). What the player then opens or closes
        stays that way on every card for the rest of the phase - a card is rebuilt on every EW click
        and retarget, and the next unit clicked should not undo the choice - and a new phase (or
        turn) starts from its defaults again. Never stored past the page. */
@@ -140,7 +168,7 @@ window.ShipTooltip = function () {
         var phase = window.gamedata ? gamedata.gamephase : null;
         var key = (window.gamedata ? gamedata.turn : '') + ':' + phase;
         if (!foldState || foldState.key !== key) {
-            foldState = { key: key, side: true, move: phase == 3, ew: false, fire: false };
+            foldState = { key: key, side: true, move: false, ew: false, fire: false, incoming: false };
         }
         return foldState;
     }
@@ -236,6 +264,7 @@ window.ShipTooltip = function () {
         this.element.appendTo('body');
         reveal.call(this);
         alignEwRows.call(this);
+        alignSide(this.element[0]);
         this.place();
     };
 
@@ -625,6 +654,8 @@ window.ShipTooltip = function () {
         this.refreshTargeting();
 
         this.ballisticsMenu.renderTo(ship, this.element);
+        //The INCOMING heading is in the static HTML, not re-rendered, so it re-reads the phase's fold here.
+        applyFold(this.element.find('.ballistics.tt-head'), !!folds().incoming);
 
         if (this.menu) {
             renderActions.call(this);
@@ -1456,7 +1487,7 @@ window.ShipTooltip = function () {
                         title: 'Initiative modifier ' + ini.mod + (critHit.ini ? ' - includes critical effects' : '') });
             }                      
             //No heading (round 6, user 2026-11-12) - the rows say what they are. Round 12 (user,
-            //2026-11-16): the section FOLDS (folded by default in the Firing phase), and a folded
+            //2026-11-16): the section FOLDS (open by default in every phase since 2026-12-07), and a folded
             //section needs something to say what it is and to open it again - so the heading is
             //back, as the fold button, as on Electronic warfare and Fire orders.
             model.sections.push({ key: 'move', title: 'Movement', fold: 'move', spec: spec });
@@ -1619,10 +1650,17 @@ window.ShipTooltip = function () {
         return section;
     }
 
+    /* `section` is a body section (its button inside `.fv-shipcard__mh`) or the INCOMING heading
+       (`.tt-head`, its button a direct child). The heading takes its own class, tt-head--folded:
+       `fv-shipcard__sec--folded` hides every child but `.fv-shipcard__mh`, which would hide the
+       button itself; shipTooltip.css hides the `.incoming` list beside a folded heading instead. */
     function applyFold(section, folded) {
-        var button = section.children('.fv-shipcard__mh').children('.fv-shipcard__fold');
+        var isHead = section.hasClass('tt-head');
+        var button = isHead
+            ? section.children('.fv-shipcard__fold')
+            : section.children('.fv-shipcard__mh').children('.fv-shipcard__fold');
         var title = button.children('.fv-shipcard__foldt').text();
-        section.toggleClass('fv-shipcard__sec--folded', folded);
+        section.toggleClass(isHead ? 'tt-head--folded' : 'fv-shipcard__sec--folded', folded);
         button.attr('aria-expanded', folded ? 'false' : 'true')
             .attr('title', (folded ? 'Show ' : 'Hide ') + title.toLowerCase());
     }
@@ -1632,7 +1670,7 @@ window.ShipTooltip = function () {
         this.cardElement.on('click', '.fv-shipcard__fold', function (e) {
             e.preventDefault();
             e.stopPropagation();
-            var section = jQuery(this).closest('.fv-shipcard__sec');
+            var section = jQuery(this).closest('.fv-shipcard__sec, .tt-head');
             var key = section.attr('data-fold');
             if (!key) return;
             var state = folds();
@@ -1647,6 +1685,7 @@ window.ShipTooltip = function () {
        docked card re-derives its place, any other only moves if it now hangs off an edge. */
     function afterResize() {
         alignEwRows.call(this);
+        alignSide(this.element[0]);
         if (this.dock) this.place(); else this.keepInView();
     }
 
@@ -1755,19 +1794,16 @@ window.ShipTooltip = function () {
     }
 
     function renderFire(body, model) {
-        if (model.fire) {
-            //Folds (round 13, user 2026-11-16), open by default - folds().fire.
+        //Folds (round 13, user 2026-11-16), open by default - folds().fire. User 2026-12-07: no
+        //section at all while there are no orders (like an empty EW section), never a 'None yet' line.
+        if (model.fire && model.fire.targets.length) {
             var fire = sectionElement('fire', 'Fire orders', 'fire');
-            if (!model.fire.targets.length) {
-                fire.append(jQuery('<div class="fv-shipcard__none"></div>').text('None yet'));
-            } else {
-                model.fire.targets.forEach(function (target) {
-                    var line = jQuery('<div class="fv-shipcard__order"></div>');
-                    line.append(jQuery('<span class="fv-shipcard__ordername"></span>').text(target.name).css('color', target.color || ''));
-                    line.append(jQuery('<b></b>').text('×' + target.count));
-                    fire.append(line);
-                });
-            }
+            model.fire.targets.forEach(function (target) {
+                var line = jQuery('<div class="fv-shipcard__order"></div>');
+                line.append(jQuery('<span class="fv-shipcard__ordername"></span>').text(target.name).css('color', target.color || ''));
+                line.append(jQuery('<b></b>').text('×' + target.count));
+                fire.append(line);
+            });
             body.append(fire);
         }
     }
@@ -1804,6 +1840,8 @@ window.ShipTooltip = function () {
            other is drawn DISABLED so the row keeps its shape.
          - `kind: 'primary'` (Target weapons): the full-width button under TARGETING - only while
            a row there says a selected weapon can be aimed at this unit (targetableCount).
+         - `kind: 'hex'` (Target hex): the same full-width button, under the Target button(s),
+           whenever its own conditions pass.
          - `kind: 'clear'` (Remove All EW): "Clear all EW", at the foot of the EW section.
          - `kind: 'footer'` (Ship details): the footer button.
          - everything else: a captioned tile in the ORDERS panel beside the card (round 12) - or,
@@ -1827,11 +1865,14 @@ window.ShipTooltip = function () {
         var tiles = menuElement.find('.action-buttons');
         var steppers = {};
         var tileCount = 0;
+        var hexButtons = [];
 
         visible.forEach(function (buttonData) {
             if (buttonData.group && buttonData.role) {
                 steppers[buttonData.group] = steppers[buttonData.group] || {};
                 steppers[buttonData.group][buttonData.role] = buttonData;
+            } else if (buttonData.kind === 'hex') {
+                hexButtons.push(buttonData); //placed after the loop, under every Target button
             } else if (buttonData.kind === 'primary') {
                 //User, 2026-11-16: no Target button while none of the selected weapons can be aimed at
                 //this unit - every TARGETING row says why not (Not in arc, Not in range, …) instead.
@@ -1845,6 +1886,14 @@ window.ShipTooltip = function () {
                 tiles.append(tileButton.call(self, buttonData, menuElement));
                 tileCount++;
             }
+        });
+
+        //User, 2026-12-08: Target Hex sits full-width under the Target button(s), not in the ORDERS
+        //panel - hex targeting was two clicks more than it had been. Shown whenever its own conditions
+        //pass (a hex-targeted weapon is selected); targetableCount does not apply, a hex is never out
+        //of arc the way a unit is.
+        hexButtons.forEach(function (buttonData) {
+            primarySlot.append(primaryButton.call(self, buttonData, 0).addClass('fv-shipcard__fire--hex'));
         });
 
         Object.keys(steppers).forEach(function (group) {
@@ -2083,16 +2132,59 @@ window.ShipTooltip = function () {
         return row;
     }
 
+    /* Can this click do anything RIGHT NOW? (user, 2026-12-07: fade a − with nothing allocated, a +
+       with no EW left.) The menu's conditions say whether a type is open to this unit at all; these
+       say whether a point can move this instant, so the half stays drawn, off, until it can. Every
+       test mirrors a refusal the click itself would hit - ew.AssignOEW / assignEW / deassignEW - so
+       a faded half is never one that would have worked:
+         −  this type's allocation (from the selected unit, on this card's unit for a targeted type)
+            is above 0, and ew.canDeallocateEwNow (the late EW window may not undo Initial Orders)
+         +  getEwLeftFor covers the click's cost (Disruption: 3, 4 on a ConstrainedEW hull),
+            ew.canAllocateEwNow (the late window's allowance), SOEW not already given (one point,
+            assignEW refuses a second), and a RestrictedEW critical leaving DEW at half or more.
+       Null-safe through readSafely, and it answers TRUE on a failed read: a guess never fades a
+       button the menu offered (arch_tooltip_menu_null_selection). */
+    function stepperCanAct(role, group, source, target) {
+        return readSafely(function () {
+            if (!source) return true;
+            var targetScope = (EW_TYPE[group] || {}).scope === 'target';
+            var on = targetScope ? target : null;
+            var cost = 1;
+            if (group === 'DIST') cost = 3 + (shipManager.hasSpecialAbility(source, 'ConstrainedEW') ? 1 : 0);
+
+            if (role === 'remove') {
+                return ew.getEWByType(group, source, on || undefined) > 0 && ew.canDeallocateEwNow(source, cost);
+            }
+
+            if (ew.getEwLeftFor(source, group, on) < cost) return false;
+            if (!ew.canAllocateEwNow(source, cost)) return false;
+            if (group === 'SOEW' && ew.getEWByType('SOEW', source, on) > 0) return false;
+            if (!source.osat && !source.flight) {
+                var cnc = source.base ? shipManager.getPrimaryCnC(source) : shipManager.systems.getSystemByName(source, 'cnC');
+                if (cnc && shipManager.criticals.hasCritical(cnc, 'RestrictedEW')
+                    && ew.getDefensiveEW(source) - 1 < ew.getScannerOutput(source) * 0.5) return false;
+            }
+            return true;
+        }, true);
+    }
+
     function attachStepper(row, group, halves) {
         var self = this;
         var type = EW_TYPE[group] || { label: group };
+        var source = this.menu.selectedShip;
+        var target = this.ships[0];
         row.addClass('fv-shipcard__ewr--live');
         [['remove', MINUS, '.fv-shipcard__sp--remove'], ['add', '+', '.fv-shipcard__sp--add']].forEach(function (half) {
             var role = half[0];
             var buttonData = halves[role];
             var element = jQuery('<button type="button" class="fv-shipcard__sb"></button>').text(half[1])
                 .attr('aria-label', (role === 'add' ? 'Add ' : 'Remove ') + (type.full || type.label));
-            if (buttonData) {
+            if (buttonData && !stepperCanAct(role, group, source, target)) {
+                //Offered, but nothing to move this instant: drawn off, and NOT bound (right-click max
+                //and the long press included). The card rebuilds on every EW change, so it comes back.
+                element.prop('disabled', true)
+                    .attr('title', role === 'add' ? 'No EW left to spend' : 'No ' + (type.full || type.label) + ' to remove');
+            } else if (buttonData) {
                 element.attr('data-action', buttonData.className);
                 var info = infoOf(buttonData, self.menu);
                 if (info) element.attr('title', info);

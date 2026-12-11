@@ -15,6 +15,8 @@ const clientDir = path.join(rootDir, 'source/public/client');
 const gamePhp = path.join(rootDir, 'source/public/game.php');
 const gameLobbyPhp = path.join(rootDir, 'source/public/gamelobby.php');
 const bundleScript = path.join(rootDir, 'scripts/bundle-legacy.js');
+// Which files the ts-mode bundles leave out (.claude/skills/ts-port/SKILL.md).
+const portedJson = path.join(rootDir, 'source/public/client-ts/ported.json');
 
 let isBuilding = false;
 let buildTimeout = null;
@@ -62,6 +64,7 @@ function startWatch() {
     console.log(`Watching: ${clientDir}`);
     console.log(`Watching: ${gamePhp}`);
     console.log(`Watching: ${gameLobbyPhp}`);
+    console.log(`Watching: ${portedJson}`);
 
     // Watch Client Directory (Recursive)
     try {
@@ -78,8 +81,8 @@ function startWatch() {
         console.error("Failed to watch client directory:", e);
     }
 
-    // Watch PHP files (Non-recursive)
-    [gamePhp, gameLobbyPhp].forEach(file => {
+    // Watch PHP files and the ported list (Non-recursive)
+    [gamePhp, gameLobbyPhp, portedJson].forEach(file => {
         fs.watch(file, (eventType, filename) => {
             triggerBuild();
         });
