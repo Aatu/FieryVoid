@@ -51,6 +51,15 @@ class PlayerSettingsForm extends React.Component<PlayerSettingsFormProps> {
         return this.props.settings[key];
     }
 
+    /** One mouse button does one thing: picking the other job's button swaps the two. */
+    setCameraButton(key: "CameraPanButton" | "CameraRotateButton", button: number) {
+        const other = key === "CameraPanButton" ? "CameraRotateButton" : "CameraPanButton";
+        if (this.props.settings[other] === button) this.props.set(other, this.props.settings[key]);
+        this.props.set(key, button);
+        this.props.save();
+        this.forceUpdate();
+    }
+
     override render() {
         return (<Overlay onClick={this.props.close}>
             <Panel onClick={(e) => e.stopPropagation()}>
@@ -79,6 +88,10 @@ class PlayerSettingsForm extends React.Component<PlayerSettingsFormProps> {
                     <SectionLabel>Sound</SectionLabel>
                     <InputAndLabel label={"Toggle sound in Replay"} onChange={() => { }} onKeydown={this.getOnKeyDown.call(this, "ToggleSound")} value={this.getKey.call(this, "ToggleSound")} />
 
+                    <SectionLabel>3D camera</SectionLabel>
+                    <MouseButtonRow label="Pan (drag the board) with" value={this.get.call(this, "CameraPanButton")} onPick={(b) => this.setCameraButton("CameraPanButton", b)} />
+                    <MouseButtonRow label="Rotate and tilt with" value={this.get.call(this, "CameraRotateButton")} onPick={(b) => this.setCameraButton("CameraRotateButton", b)} />
+
                     <SectionLabel>Visual</SectionLabel>
                     <InputAndLabel placeholder="0" type="number" label={"Zoom level to switch to strategic view"} onChange={this.getOnChange.call(this, "ZoomLevelToStrategic")} value={this.get.call(this, "ZoomLevelToStrategic")} />
 
@@ -88,6 +101,96 @@ class PlayerSettingsForm extends React.Component<PlayerSettingsFormProps> {
         </Overlay>)
     }
 }
+
+const MOUSE_BUTTONS: { button: number; name: string }[] = [
+    { button: 0, name: "Left" },
+    { button: 1, name: "Middle" },
+    { button: 2, name: "Right" }
+];
+
+/** A setting row picking one mouse button: Left / Middle / Right as a segmented switch. */
+const MouseButtonRow = ({ label, value, onPick }: { label: string; value: number; onPick: (button: number) => void }) => (
+    <ButtonRow>
+        <ButtonRowLabel>{label}</ButtonRowLabel>
+        <Segments role="radiogroup" aria-label={label}>
+            {MOUSE_BUTTONS.map(({ button, name }) => (
+                <Segment key={button} type="button" role="radio" aria-checked={value === button}
+                    className={value === button ? "active" : ""} onClick={() => onPick(button)}>{name}</Segment>
+            ))}
+        </Segments>
+    </ButtonRow>
+);
+
+const ButtonRow = styled.div`
+    width: 100%;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 5px 14px;
+    border-bottom: 1px solid rgba(88, 126, 141, 0.14);
+
+    &:hover {
+        background-color: rgba(73, 196, 212, 0.05);
+    }
+
+    @media (max-width: 765px), (max-height: 500px) and (orientation: landscape) {
+        padding: 4px 10px;
+        gap: 8px;
+    }
+`;
+
+const ButtonRowLabel = styled.span`
+    flex: 1;
+    min-width: 0;
+    font-size: 13px;
+    line-height: 1.3;
+    color: #b8cfe6;
+
+    @media (max-width: 765px), (max-height: 500px) and (orientation: landscape) {
+        font-size: 11px;
+    }
+`;
+
+const Segments = styled.div`
+    flex: 0 0 auto;
+    display: flex;
+    border: 1px solid #3a6570;
+    border-radius: 4px;
+    overflow: hidden;
+`;
+
+const Segment = styled.button`
+    min-width: 54px;
+    padding: 5px 8px;
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #7fa6b3;
+    background-color: #041e24;
+    border: none;
+    cursor: pointer;
+    transition: color 0.15s ease, background-color 0.15s ease;
+
+    & + & {
+        border-left: 1px solid #3a6570;
+    }
+
+    &:hover {
+        color: #d6f7fd;
+    }
+
+    &.active {
+        color: #d6f7fd;
+        background-color: rgba(73, 196, 212, 0.25);
+    }
+
+    @media (max-width: 765px), (max-height: 500px) and (orientation: landscape) {
+        min-width: 44px;
+        padding: 4px 6px;
+        font-size: 10px;
+    }
+`;
 
 const keyToString = (key: KeyBinding) => {
     let value = keyCodes[key.keyCode] as string; // an unbound code is undefined, and toUpperCase below throws (as in legacy)

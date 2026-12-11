@@ -605,14 +605,25 @@ export class webglScene {
         this.draggingStartPosition = getPositionObject(pos, gamePos);
         this.lastDraggingPosition = getPositionObject(pos, gamePos);
 
-        if (this.view3D && this.rig3D && event.button === 2) {
-            // 3D: right-drag turns (sideways) and tilts (up/down) the view; a plain right click still clicks.
+        // 3D: the player's buttons (Player Settings; Settings.CameraPanButton / CameraRotateButton, right and left by
+        // default). The rotate button's drag turns and tilts the view, the pan button's drags the board; the third
+        // button's drag does nothing. A plain click with any of them still clicks. (2D: any button pans, as before.)
+        const cameraButtons = window.Settings?.settings as { CameraRotateButton?: number; CameraPanButton?: number } | undefined;
+        const rotateButton = cameraButtons?.CameraRotateButton ?? 2;
+        const panButton = cameraButtons?.CameraPanButton ?? 0;
+        if (this.view3D && this.rig3D && event.button === rotateButton) {
+            // 3D: the rotate button's drag turns (sideways) and tilts (up/down) the view; a plain click still clicks.
             const rig = this.rig3D;
             this.dragging = (drag) => {
                 if (drag.release || !drag.delta) return;
                 dragTurn(rig, drag.delta.view.x, drag.delta.view.y);
                 this.cameraChanged();
             };
+            return;
+        }
+
+        if (this.view3D && this.rig3D && event.type !== 'touchstart' && event.button !== panButton) {
+            this.dragging = () => { }; // tracked (a drag is no click), moves nothing
             return;
         }
 

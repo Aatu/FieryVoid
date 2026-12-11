@@ -6,8 +6,8 @@
       "_shipModelCatalog-yfRe4PAw.js"
     ]
   },
-  "_publishShared-BvI1yCOI.js": {
-    "file": "chunks/publishShared-BvI1yCOI.js",
+  "_publishShared-DaywmL4e.js": {
+    "file": "chunks/publishShared-DaywmL4e.js",
     "name": "publishShared",
     "imports": [
       "_shipModelCatalog-yfRe4PAw.js"
@@ -57,7 +57,7 @@
     "imports": [
       "_shipModelCatalog-yfRe4PAw.js",
       "_shipModels3D-CJg-ZqMo.js",
-      "_publishShared-BvI1yCOI.js"
+      "_publishShared-DaywmL4e.js"
     ]
   },
   "source/public/client-ts/entry/lobby.ts": {
@@ -67,7 +67,7 @@
     "isEntry": true,
     "imports": [
       "_shipModelCatalog-yfRe4PAw.js",
-      "_publishShared-BvI1yCOI.js",
+      "_publishShared-DaywmL4e.js",
       "_gamelobby-BmLuCKp9.js"
     ]
   },
