@@ -294,7 +294,9 @@ export function createReplayPhaseStrategy(BasePhaseStrategy: PhaseStrategyConstr
     }
 
     function toFiringPhase(this: ReplayPhaseStrategy) {
-        this.animationStrategy.toFiringPhase();
+        // the cinematic replay: "End" - the end of the turn (movement and fire play together there)
+        if (replaySettings.simultaneous && typeof this.animationStrategy.endTime === 'number') this.animationStrategy.goToTime(this.animationStrategy.endTime);
+        else this.animationStrategy.toFiringPhase();
         resetAudio.call(this);
         window.combatLog.critsShown = {}; //Empty crits shown array
         window.combatLog.critAnimations = {}; //Empty crit animations shown array

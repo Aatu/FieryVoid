@@ -90,65 +90,132 @@
     text-shadow: var(--fv-accent) 0 0 10px, var(--fv-accent) 0 0 3px;
 }
 
+/* ---- The replay bar (#replayUI.active .replay-active): one slim row centred at the top -------------------
+   [Turn N] | ⏮ ◀ ▶ ⏭ | − 1× + | Movement·Firing (Start·End in the cinematic replay) | 🎬 | Resume
+   The three-step brightness hierarchy (header note) holds: resting icons dim, the speed cluster in the
+   accent, the running direction brightest (and filled). */
+#replayUI.active .replay-active {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 4px 6px;
+    position: fixed;
+    left: 50vw;
+    transform: translateX(-50%);
+    top: 6px;
+    background-color: var(--fv-chrome-scs);
+    border: 1px solid var(--fv-line-scs);
+    border-radius: 12px;
+    box-shadow: 0 6px 18px var(--fv-overlay);
+    backdrop-filter: blur(6px);
+    z-index: 10000;
+}
+
+#replayUI .replay-container {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+}
+
+#replayUI .replay-group {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 0 6px;
+}
+
+#replayUI .replay-group + .replay-group {
+    border-left: 1px solid var(--fv-line-scs);
+}
+
+#replayUI .replay-mode:empty {
+    display: none;
+}
+
 #replayUI .selected-replay {
+    font-size: 13px;
+    font-weight: bold;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
-    margin-top: 0px;
-    margin-right: 3px;
-    margin-bottom: 0px;
-    margin-left: 12px;
-    padding-top: 3px;
-}
-
-#replayUI .replay-buttons button {
-    font-size: 40px;
-    /* Step 1 of 3 (see the header note): dimmer than the speed cluster, so that cluster
-       still reads as the brighter, distinct control rather than another transport glyph. */
-    color: var(--fv-text-dim);
-    /* Soft persistent glow on the dark base so the glyphs read as lit. */
-    text-shadow: var(--fv-overlay) 0 0 10px, var(--fv-overlay) 0 0 3px, var(--fv-text-dim) 0 0 12px;
-}
-
-#replayUI .replay-buttons button:hover {
+    white-space: nowrap;
     color: var(--fv-text-bright);
-    text-shadow: var(--fv-accent) 0 0 12px, var(--fv-accent) 0 0 4px;
+    padding: 0 4px;
 }
 
-/* Speed control: −/+ buttons flanking a static rate readout. Both Play and
-   Rewind run at this rate; it sits left of the transport controls as a distinct
-   "setting" cluster. The ± buttons are smaller than the transport glyphs. */
+/* Every control in the bar: a soft rounded hit area that lights on hover. */
+#replayUI.active .replay-active button {
+    margin: 0;
+    height: 32px;
+    min-width: 32px;
+    padding: 0 8px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    line-height: 1;
+    color: var(--fv-text-dim);
+    text-shadow: none;
+    transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+#replayUI.active .replay-active button:hover {
+    color: var(--fv-text-bright);
+    background-color: rgba(255, 255, 255, 0.08);
+    text-shadow: none;
+}
+
+#replayUI.active .replay-active button:active {
+    background-color: rgba(255, 255, 255, 0.14);
+}
+
+#replayUI .replay-svg {
+    width: 20px;
+    height: 20px;
+    display: block;
+    pointer-events: none;
+}
+
+#replayUI .glyph {
+    display: inline-flex;
+}
+
+#replayUI.active .replay-active button.replay-icon {
+    padding: 0;
+    width: 34px;
+}
+
+/* Step 3 of 3: the running direction (showing pause) - brightest, on a lit chip. */
+#replayUI.active .replay-active .replay-buttons button.active {
+    color: var(--fv-text-bright);
+    background-color: rgba(255, 255, 255, 0.12);
+    box-shadow: inset 0 0 0 1px var(--fv-accent);
+}
+
+/* Step 2 of 3: the speed cluster, in the accent. */
 #replayUI .speed-control {
     display: inline-flex;
     align-items: center;
-    margin: 0 8px;
 }
 
-/* Step 2 of 3: the accent. Brighter than the transport glyphs so the speed cluster reads
-   as a separate "setting" rather than another transport button. The selectors are specific
-   enough to override the generic .replay-buttons button colour/glow above. */
-#replayUI .replay-buttons .speed-control button#slower,
-#replayUI .replay-buttons .speed-control button#faster {
-    font-size: 40px;
-    line-height: 1;
-    margin: 0 2px;
+#replayUI.active .replay-active .speed-control button#slower,
+#replayUI.active .replay-active .speed-control button#faster {
+    font-size: 18px;
+    width: 26px;
+    min-width: 26px;
     padding: 0;
     color: var(--fv-accent);
-    text-shadow: var(--fv-overlay) 0 0 10px, var(--fv-overlay) 0 0 3px, var(--fv-accent) 0 0 12px;
 }
 
-#replayUI .replay-buttons .speed-control button#slower:hover,
-#replayUI .replay-buttons .speed-control button#faster:hover {
-    color: var(--fv-text-bright);
-    text-shadow: var(--fv-accent) 0 0 12px, var(--fv-accent) 0 0 4px;
-}
-
-/* Fixed width so the rate digits changing (0.25× ↔ 8×) don't shift the
-   surrounding buttons. Highlighted (via .speed-control.active) off default. */
 #replayUI .speed-control .rate {
-    font-size: 26px;
-    min-width: 2.8em;
+    font-size: 13px;
+    min-width: 3.2em;
     text-align: center;
     color: var(--fv-accent);
-    transition: color 0.15s ease, text-shadow 0.15s ease;
+    font-variant-numeric: tabular-nums;
 }
 
 /* Lit while the rate is anything other than 1x, so a non-default speed is visible. */
@@ -156,10 +223,43 @@
     color: var(--fv-text-bright);
 }
 
-#replayUI .replay-container {
-    display: flex;
-    flex-direction: row;
-    justify-content: center;
+/* The phase jumps: a two-part segmented switch. */
+#replayUI .replay-phases {
+    gap: 0;
+}
+
+#replayUI.active .replay-active .replay-phases button {
+    text-transform: uppercase;
+    border: 1px solid var(--fv-line-scs);
+    border-radius: 0;
+    min-width: 64px;
+    height: 28px;
+}
+
+#replayUI.active .replay-active .replay-phases button:first-child {
+    border-radius: 8px 0 0 8px;
+}
+
+#replayUI.active .replay-active .replay-phases button:last-child {
+    border-radius: 0 8px 8px 0;
+    border-left: none;
+}
+
+/* The cinematic switch (client-ts/renderer/replaySettings.ts): lit while on. */
+#replayUI.active .replay-active button#cinematic.active {
+    color: var(--fv-text-bright);
+    background-color: rgba(255, 255, 255, 0.12);
+    box-shadow: inset 0 0 0 1px var(--fv-accent);
+}
+
+#replayUI.active .replay-active button#deactivateReplay {
+    text-transform: uppercase;
+    color: var(--fv-text);
+}
+
+#replayUI.active .replay-active button#deactivateReplay .replay-svg {
+    width: 18px;
+    height: 18px;
 }
 
 #replayUI.inactive .replay-inactive {
@@ -174,35 +274,16 @@
     display: none;
 }
 
-/* The floating transport panel, centred at the top of the screen while replaying. */
-#replayUI.active .replay-active {
-    display: flex;
-    flex-direction: column;
-    padding: 10px;
-    position: fixed;
-    left: 50vw;
-    transform: translateX(-50%);
-    top: 5px;
-    background-color: var(--fv-chrome-scs);
-    border: 1px solid var(--fv-line-scs);
-    border-radius: var(--fv-radius-chrome);
-    box-shadow: 5px 5px 10px var(--fv-overlay);
-    z-index: 10000;
-}
-
 #replayUI button:focus {
     outline: none;
 }
 
-/* Step 3 of 3, the brightest: the running transport button (the active direction, showing
-   ❚❚). It has to out-read both the resting glyphs and the speed cluster, because "which
-   way is it playing" is the one thing you look for while a replay runs. */
-#replayUI .replay-buttons button.active {
-    color: var(--fv-text-bright);
-    text-shadow: var(--fv-accent) 0 0 14px, var(--fv-text-bright) 0 0 5px;
+#replayUI button:focus-visible {
+    outline: 1px solid var(--fv-accent);
 }
 
-#replayUI.loading .replay-buttons {
+#replayUI.loading .replay-buttons,
+#replayUI.loading .replay-phases {
     display: none;
 }
 
@@ -212,12 +293,12 @@
 
 #replayUI.loading .loading-indicator {
     display: flex;
+    font-size: 13px;
+    padding: 0 8px;
+    color: var(--fv-text-dim);
 }
 
-/* Narrow phones (portrait) OR short landscape phones. A phone held sideways
-   reports a viewport WIDTH above 765px, so it would otherwise show the replay
-   UI at full desktop size; key off the short viewport HEIGHT too so it matches
-   portrait sizing in landscape. */
+/* Narrow phones (portrait) OR short landscape phones (a phone held sideways reports a WIDTH above 765px). */
 @media only screen and (max-width: 765px),
        only screen and (max-height: 500px) and (orientation: landscape) {
     #replayUI {
@@ -226,48 +307,53 @@
         margin-left: 5px;
     }
 
-    /* No padding-top: it was compensating for the bar's old align-items: flex-start, and
-       with the bar centring its content it just pushes the label back off centre. */
     #replayUI button {
         font-size: 12px;
         margin: 0 3px;
     }
 
-    #replayUI .replay-buttons button {
-        font-size: 24px;
-    }
-
-    #replayUI .replay-buttons .speed-control button#slower,
-    #replayUI .replay-buttons .speed-control button#faster {
-        font-size: 18px;
-    }
-
-    #replayUI .speed-control .rate {
-        font-size: 13px;
-        min-width: 3em;
-    }
-
     #replayUI.active .replay-active {
-        padding: 5px;
+        padding: 3px 4px;
+        top: 4px;
+        max-width: calc(100vw - 8px);
     }
 
-    #replayUI .selected-replay {
-        text-transform: uppercase;
-        font-size: 12px;
-        margin-top: 0px;
-        margin-right: 3px;
-        margin-bottom: 0px;
-        margin-left: 6px;
-        padding-top: 3px;
+    #replayUI .replay-bar {
+        flex-wrap: wrap;
+        row-gap: 2px;
     }
-}
-/* The "Cinematic" button (client-ts/renderer/replaySettings.ts), beside Movement and Firing: lit
-   while on - a cinematic replay: all movement and fire at once, no camera moves or damage texts. */
-#replayUI button#cinematic {
-    color: var(--fv-text-dim);
-}
 
-#replayUI button#cinematic.active {
-    color: var(--fv-text-bright);
-    text-shadow: var(--fv-accent) 0 0 14px, var(--fv-text-bright) 0 0 5px;
+    #replayUI .replay-group {
+        padding: 0 3px;
+    }
+
+    #replayUI.active .replay-active button {
+        height: 26px;
+        min-width: 26px;
+        padding: 0 5px;
+        font-size: 11px;
+    }
+
+    #replayUI.active .replay-active button.replay-icon {
+        width: 28px;
+    }
+
+    #replayUI .replay-svg {
+        width: 16px;
+        height: 16px;
+    }
+
+    #replayUI.active .replay-active .replay-phases button {
+        min-width: 48px;
+        height: 24px;
+    }
+
+    #replayUI .selected-replay,
+    #replayUI .speed-control .rate {
+        font-size: 11px;
+    }
+
+    #replayUI.active .replay-active button#deactivateReplay span {
+        display: none;
+    }
 }

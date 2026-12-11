@@ -47,32 +47,54 @@ export interface ReplayUIConstructor {
     prototype: ReplayUI;
 }
 
+const svg = (body: string): string =>
+    '<svg class="replay-svg" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">' + body + '</svg>';
+
+/** The replay bar's icons (24 x 24, currentColor). */
+export const REPLAY_ICONS = {
+    play: svg('<path d="M8 5.5v13l10.5-6.5z"/>'),
+    rewind: svg('<path d="M16 5.5v13L5.5 12z"/>'),
+    pause: svg('<rect x="6.5" y="5.5" width="4" height="13" rx="1"/><rect x="13.5" y="5.5" width="4" height="13" rx="1"/>'),
+    turnBack: svg('<rect x="5" y="5.5" width="2.6" height="13" rx="1"/><path d="M19 5.5v13L9 12z"/>'),
+    turnForward: svg('<rect x="16.4" y="5.5" width="2.6" height="13" rx="1"/><path d="M5 5.5v13L15 12z"/>'),
+    exit: svg('<path d="M10 4H5.5A1.5 1.5 0 0 0 4 5.5v13A1.5 1.5 0 0 0 5.5 20H10v-2H6V6h4z"/><path d="M14.5 7.5 13 9l2 2H9v2h6l-2 2 1.5 1.5L19 12z"/>'),
+    /** The cinematic replay (replaySettings.addCinematicButton): a strip of film. */
+    cinematic: svg('<path fill-rule="evenodd" d="M5.5 3.5h13A1.5 1.5 0 0 1 20 5v14a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19V5a1.5 1.5 0 0 1 1.5-1.5zM5.5 6h2v2h-2zM5.5 11h2v2h-2zM5.5 16h2v2h-2zM16.5 6h2v2h-2zM16.5 11h2v2h-2zM16.5 16h2v2h-2zM9 6h6v12H9z"/>'),
+};
+
 export function createReplayUI(): ReplayUIConstructor {
 
+    // One row (the replay bar): the turn, the transport, the speed, the phase jumps and the cinematic switch
+    // (replaySettings.addCinematicButton puts it in .replay-mode), then Resume. Icons are inline SVG in currentColor.
     let template =
         '<div id="replayUI">\n'
         + '    <div class="replay-inactive">\n'
         + '        <button id="activateReplay">Replay</button>\n'
         + '    </div>\n'
         + '    <div class="replay-active">\n'
-        + '        <div class="replay-container">\n'
-        + '            <button id="deactivateReplay">Resume game</button>\n'
-        + '        </div>\n'
-        + '        <div class="replay-container">\n'
-        + '            <div class="selected-replay"></div>\n'
-        + '            <button id="toMovement">Movement</button>\n'
-        + '            <button id="toFiring">Firing</button>\n'
-        + '        </div>\n'
-        + '        <div class="replay-container replay-buttons">\n'
-        + '            <button id="turnBack" title="Previous turn">❚◀</button>\n'
-        + '            <button id="back" title="Rewind"><span class="glyph">◀</span></button>\n'
-        + '            <span class="speed-control">\n'
-        + '                <button id="slower" title="Slower">−</button>\n'
-        + '                <span class="rate">1×</span>\n'
-        + '                <button id="faster" title="Faster">+</button>\n'
-        + '            </span>\n'
-        + '            <button id="playPause" title="Play"><span class="glyph">▶</span></button>\n'
-        + '            <button id="turnForward" title="Next turn">▶❚</button>\n'
+        + '        <div class="replay-container replay-bar">\n'
+        + '            <div class="replay-group replay-turn"><div class="selected-replay"></div></div>\n'
+        + '            <div class="replay-group replay-buttons replay-transport">\n'
+        + '                <button id="turnBack" class="replay-icon" title="Previous turn">' + REPLAY_ICONS.turnBack + '</button>\n'
+        + '                <button id="back" class="replay-icon" title="Rewind"><span class="glyph">' + REPLAY_ICONS.rewind + '</span></button>\n'
+        + '                <button id="playPause" class="replay-icon replay-play" title="Play"><span class="glyph">' + REPLAY_ICONS.play + '</span></button>\n'
+        + '                <button id="turnForward" class="replay-icon" title="Next turn">' + REPLAY_ICONS.turnForward + '</button>\n'
+        + '            </div>\n'
+        + '            <div class="replay-group replay-buttons">\n'
+        + '                <span class="speed-control" title="Replay speed">\n'
+        + '                    <button id="slower" title="Slower">−</button>\n'
+        + '                    <span class="rate">1×</span>\n'
+        + '                    <button id="faster" title="Faster">+</button>\n'
+        + '                </span>\n'
+        + '            </div>\n'
+        + '            <div class="replay-group replay-phases">\n'
+        + '                <button id="toMovement" title="To the movement">Movement</button>\n'
+        + '                <button id="toFiring" title="To the firing">Firing</button>\n'
+        + '            </div>\n'
+        + '            <div class="replay-group replay-mode"></div>\n'
+        + '            <div class="replay-group replay-exit">\n'
+        + '                <button id="deactivateReplay" title="Back to the game">' + REPLAY_ICONS.exit + '<span>Resume</span></button>\n'
+        + '            </div>\n'
         + '        </div>\n'
         + '        <div class="replay-container loading-indicator">\n'
         + '            Loading replay...\n'
@@ -159,11 +181,11 @@ export function createReplayUI(): ReplayUIConstructor {
         let rewinding = state === "rewind";
         let forward = state === "forward";
 
-        window.jQuery(".glyph", rewind).text(rewinding ? "❚❚" : "◀");
+        window.jQuery(".glyph", rewind).html(rewinding ? REPLAY_ICONS.pause : REPLAY_ICONS.rewind);
         rewind.attr("title", rewinding ? "Pause" : "Rewind");
         rewind.toggleClass("active", rewinding);
 
-        window.jQuery(".glyph", play).text(forward ? "❚❚" : "▶");
+        window.jQuery(".glyph", play).html(forward ? REPLAY_ICONS.pause : REPLAY_ICONS.play);
         play.attr("title", forward ? "Pause" : "Play");
         play.toggleClass("active", forward);
     };
