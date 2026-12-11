@@ -39,6 +39,12 @@ export const boltScale = { speed: 0.5, simultaneousSpeed: 1, size: 0.5 };
 export const boltSpeed = (speed: number | undefined): number =>
     (speed || DEFAULT_PROJECTILE_SPEED) * boltScale.speed * (replaySettings.simultaneous ? boltScale.simultaneousSpeed : 1);
 
+/** Missiles (MissileEffect), both views and both replays: their speed against the default (2/3: 50% slower, half as long again in flight). */
+export const MISSILE_SPEED_SCALE = 2 / 3;
+
+/** A missile's speed from its weapon's (or the default), by MISSILE_SPEED_SCALE. */
+export const missileSpeed = (speed: number | undefined): number => (speed || DEFAULT_PROJECTILE_SPEED) * MISSILE_SPEED_SCALE;
+
 /** A bolt's drawn size (its head; the core is half that): its weapon's size by boltScale.size. */
 export const boltSize = (effect: { size: number }): number => effect.size * boltScale.size;
 

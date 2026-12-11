@@ -8,7 +8,7 @@
 import { inheritLegacyConstructor, legacyPrototype } from '../../../../legacyCompat';
 import type { ThreeObject } from '../../../../types/three';
 import type { ParticleAnimationConstructor } from '../ParticleAnimation';
-import { addHitExplosions, createBoltProjectile, renderBoltSounds, setUpFlight } from './projectile';
+import { addHitExplosions, createBoltProjectile, renderBoltSounds, missileSpeed, setUpFlight } from './projectile';
 import type { ProjectileArgs } from './BoltEffect';
 import { newReservations, reservationsOf, type ParticleSlot } from './bolt3DFlight';
 import { cleanUpMissile3D, renderMissile3D, watchMissile3D } from './missile3DFlight';
@@ -45,7 +45,7 @@ export function createMissileEffect(ParticleAnimation: ParticleAnimationConstruc
             args = args || {};
 
             this.scene = args.scene;
-            setUpFlight(this, args);
+            setUpFlight(this, { ...args, speed: missileSpeed(args.speed) });
 
             this.hasParticle = args.hasParticle;
 
