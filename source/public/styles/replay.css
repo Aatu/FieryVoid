@@ -419,3 +419,58 @@
         max-width: calc(100vw - 330px);
     }
 }
+
+/* WITH THE ORDER OF BATTLE OPEN on a portrait screen (#iniGui, 200px wide here, its tab out to ~216px): the bar
+   moves right of it instead of under it. Room for the two-row grid from ~500px wide; below that (phones) the bar
+   stands as a narrow column -
+       ⏮ ◀ ▶ ⏭
+       − 1× +
+       START·END
+       T4  🎞  ⏏                                                                        */
+@media only screen and (max-width: 765px) and (orientation: portrait),
+       only screen and (max-width: 765px) and (min-height: 501px) {
+    body:has(#iniGui:not(.closed)) #replayUI.active .replay-active {
+        left: 222px;
+        transform: none;
+        max-width: calc(100vw - 250px);
+    }
+
+    body:has(#iniGui:not(.closed)) #replayUI .replay-bar {
+        display: grid;
+        grid-template-columns: repeat(4, auto);
+        grid-template-areas:
+            "transport transport mode exit"
+            "turn speed phases phases";
+        align-items: center;
+        justify-items: center;
+        justify-content: center;
+        row-gap: 3px;
+    }
+
+    body:has(#iniGui:not(.closed)) #replayUI .replay-group + .replay-group {
+        border-left: none;
+    }
+
+    body:has(#iniGui:not(.closed)) #replayUI .replay-turn { grid-area: turn; }
+    body:has(#iniGui:not(.closed)) #replayUI .replay-transport { grid-area: transport; }
+    body:has(#iniGui:not(.closed)) #replayUI .replay-speed { grid-area: speed; }
+    body:has(#iniGui:not(.closed)) #replayUI .replay-phases { grid-area: phases; }
+    body:has(#iniGui:not(.closed)) #replayUI .replay-mode { grid-area: mode; }
+    body:has(#iniGui:not(.closed)) #replayUI .replay-exit { grid-area: exit; }
+}
+
+@media only screen and (max-width: 499px) {
+    body:has(#iniGui:not(.closed)) #replayUI .replay-bar {
+        grid-template-columns: repeat(3, auto);
+        grid-template-areas:
+            "transport transport transport"
+            "speed speed speed"
+            "phases phases phases"
+            "turn mode exit";
+    }
+
+    body:has(#iniGui:not(.closed)) #replayUI.active .replay-active button.replay-icon {
+        width: 28px;
+        min-width: 28px;
+    }
+}
