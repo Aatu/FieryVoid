@@ -117,7 +117,7 @@ void main() {
                 <button id="playPause" class="replay-icon replay-play" title="Play"><span class="glyph">`+Q.play+`</span></button>
                 <button id="turnForward" class="replay-icon" title="Next turn">`+Q.turnForward+`</button>
             </div>
-            <div class="replay-group replay-buttons">
+            <div class="replay-group replay-buttons replay-speed">
                 <span class="speed-control" title="Replay speed">
                     <button id="slower" title="Slower">−</button>
                     <span class="rate">1×</span>

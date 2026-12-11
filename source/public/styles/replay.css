@@ -298,7 +298,9 @@
     color: var(--fv-text-dim);
 }
 
-/* Narrow phones (portrait) OR short landscape phones (a phone held sideways reports a WIDTH above 765px). */
+/* SMALL SCREENS: phones (portrait), short landscape phones (a phone held sideways reports a WIDTH above 765px).
+   The bar drops just below the top row of HUD buttons (home, full screen, settings), in one compact row; the
+   order of battle's arrow (left) and the side column of buttons (right) stay clear. */
 @media only screen and (max-width: 765px),
        only screen and (max-height: 500px) and (orientation: landscape) {
     #replayUI {
@@ -313,47 +315,107 @@
     }
 
     #replayUI.active .replay-active {
-        padding: 3px 4px;
-        top: 4px;
-        max-width: calc(100vw - 8px);
-    }
-
-    #replayUI .replay-bar {
-        flex-wrap: wrap;
-        row-gap: 2px;
+        top: calc(var(--fv-hud-bar-small, 26px) + 6px);
+        padding: 3px;
+        border-radius: 10px;
+        max-width: calc(100vw - 96px);
     }
 
     #replayUI .replay-group {
         padding: 0 3px;
+        gap: 0;
     }
 
     #replayUI.active .replay-active button {
-        height: 26px;
-        min-width: 26px;
-        padding: 0 5px;
+        height: 30px;
+        min-width: 30px;
+        padding: 0 6px;
         font-size: 11px;
     }
 
     #replayUI.active .replay-active button.replay-icon {
-        width: 28px;
+        width: 30px;
     }
 
     #replayUI .replay-svg {
-        width: 16px;
-        height: 16px;
+        width: 18px;
+        height: 18px;
+    }
+
+    #replayUI.active .replay-active .speed-control button#slower,
+    #replayUI.active .replay-active .speed-control button#faster {
+        width: 24px;
+        min-width: 24px;
+        font-size: 16px;
+    }
+
+    #replayUI .speed-control .rate {
+        font-size: 11px;
+        min-width: 2.8em;
     }
 
     #replayUI.active .replay-active .replay-phases button {
-        min-width: 48px;
-        height: 24px;
+        min-width: 44px;
+        height: 26px;
     }
 
-    #replayUI .selected-replay,
-    #replayUI .speed-control .rate {
+    #replayUI .selected-replay {
         font-size: 11px;
+        padding: 0 2px;
+    }
+
+    /* just the icon: the word costs a phone too much room */
+    #replayUI.active .replay-active button#deactivateReplay {
+        padding: 0;
+        width: 30px;
     }
 
     #replayUI.active .replay-active button#deactivateReplay span {
         display: none;
+    }
+}
+
+/* NARROW PHONES (portrait): two tidy rows rather than a wrap -
+       ⏮ ◀ ▶ ⏭    🎞  ⏏
+       T4  − 1× +  START·END
+   no dividers (a wrapped row would start with one), each part centred in its cell; the bar centred in the
+   room between the order of battle's arrow (left, ~57px) and the side column of buttons (right, ~26px). */
+@media only screen and (max-width: 560px) {
+    #replayUI .replay-bar {
+        display: grid;
+        grid-template-columns: repeat(4, auto);
+        grid-template-areas:
+            "transport transport mode exit"
+            "turn speed phases phases";
+        align-items: center;
+        justify-items: center;
+        justify-content: center;
+        row-gap: 3px;
+    }
+
+    #replayUI .replay-group + .replay-group {
+        border-left: none;
+    }
+
+    #replayUI.active .replay-active {
+        left: calc(50vw + 16px);
+        max-width: calc(100vw - 100px);
+    }
+
+    #replayUI .replay-turn { grid-area: turn; }
+    #replayUI .replay-transport { grid-area: transport; }
+    #replayUI .replay-speed { grid-area: speed; }
+    #replayUI .replay-phases { grid-area: phases; }
+    #replayUI .replay-mode { grid-area: mode; }
+    #replayUI .replay-exit { grid-area: exit; }
+}
+
+/* SHORT LANDSCAPE PHONES: the HUD buttons are at the far right here, so the bar stays at the very top - but the
+   order of battle panel opens at the left from just under it, so the bar sits right of centre, clear of it. */
+@media only screen and (max-height: 500px) and (orientation: landscape) {
+    #replayUI.active .replay-active {
+        top: 4px;
+        left: calc(50vw + 48px);
+        max-width: calc(100vw - 330px);
     }
 }

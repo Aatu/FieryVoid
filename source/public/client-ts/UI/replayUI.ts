@@ -80,7 +80,7 @@ export function createReplayUI(): ReplayUIConstructor {
         + '                <button id="playPause" class="replay-icon replay-play" title="Play"><span class="glyph">' + REPLAY_ICONS.play + '</span></button>\n'
         + '                <button id="turnForward" class="replay-icon" title="Next turn">' + REPLAY_ICONS.turnForward + '</button>\n'
         + '            </div>\n'
-        + '            <div class="replay-group replay-buttons">\n'
+        + '            <div class="replay-group replay-buttons replay-speed">\n'
         + '                <span class="speed-control" title="Replay speed">\n'
         + '                    <button id="slower" title="Slower">−</button>\n'
         + '                    <span class="rate">1×</span>\n'
