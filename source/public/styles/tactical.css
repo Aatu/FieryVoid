@@ -2381,3 +2381,182 @@ body {
     font-size: 11px;
     overflow-wrap: anywhere;
 }
+
+/* ---- ORDER OF BATTLE, modernised (user request 2026-12-11) --------------------------------------------------
+   The drawer (#iniGui) keeps its place, colours and the active-mover boxes (.iniActive*); its header becomes a
+   small spaced label, the rows flat cards with a hover, the initiative number a badge. The pull-tab (#backDiv) is
+   a slim tab on the drawer's edge with a CSS chevron (pointing in while open, out while closed - it follows
+   .closed, which every toggle path sets); the old pullIn/pullOut image (#iniSlider) is kept but not shown. */
+#iniGui {
+    box-sizing: border-box; /* its width (260px, 200px small) includes the padding: #backDiv sits at exactly that edge */
+    padding: 8px 6px 6px;
+    border-radius: 0 12px 12px 0;
+    box-shadow: 0 6px 18px var(--fv-overlay);
+    backdrop-filter: blur(6px);
+}
+
+#iniGui .topicDiv {
+    padding: 0 6px 6px;
+    border-bottom: 1px solid var(--fv-line-scs);
+}
+
+#iniTopic {
+    display: block;
+    margin-left: 0;
+    width: auto;
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--fv-text-dim);
+    opacity: 1;
+}
+
+#iniTable {
+    width: 100%;
+    margin-top: 6px;
+    padding: 0;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    border-collapse: separate;
+    border-spacing: 0 3px;
+}
+
+#iniTable .iniTr {
+    cursor: pointer;
+}
+
+#iniTable .iniTr td {
+    background-color: rgba(255, 255, 255, 0.035);
+    transition: background-color 0.15s ease;
+}
+
+#iniTable .iniTr:hover td {
+    background-color: rgba(255, 255, 255, 0.09);
+}
+
+#iniTable .iniTr td:first-child {
+    border-radius: 8px 0 0 8px;
+}
+
+#iniTable .iniTr td:last-child {
+    border-radius: 0 8px 8px 0;
+}
+
+#iniTable .iniOrder {
+    width: 26px;
+    padding: 0 0 0 6px;
+    font-size: 13px;
+    font-weight: bold;
+    font-variant-numeric: tabular-nums;
+}
+
+#iniTable .iniInfo {
+    text-align: left;
+    padding: 5px 6px;
+    border-radius: 6px;
+}
+
+#iniTable .iniName {
+    margin: 0 0 2px;
+    font-size: 12px;
+    color: var(--fv-text-bright);
+}
+
+#iniTable .iniClass {
+    margin: 0;
+    font-weight: normal;
+    font-size: 10px;
+    color: var(--fv-text-dim);
+}
+
+#iniTable .iniImage {
+    width: 44px;
+    padding: 2px 4px 2px 0;
+}
+
+#iniTable .iniImage img {
+    width: 34px;
+    height: 34px;
+    object-fit: contain;
+    display: block;
+    margin: auto;
+}
+
+#iniTable .iniImage.flight img {
+    width: 20px;
+    height: 20px;
+    padding-left: 0;
+}
+
+/* The pull-tab: 18 x 40, flush on the drawer's edge (or the screen's, closed). */
+#backDiv {
+    width: 18px;
+    height: 40px;
+    padding: 0;
+    margin-top: 55px;
+    border-left: none;
+    border-radius: 0 8px 8px 0;
+    box-shadow: 3px 3px 8px var(--fv-overlay);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.15s ease;
+}
+
+#backDiv:hover {
+    background-color: var(--fv-chrome-scs);
+    filter: brightness(1.4);
+}
+
+#backDiv #iniSlider {
+    display: none;
+}
+
+#backDiv::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-left: 2px solid var(--fv-text);
+    border-bottom: 2px solid var(--fv-text);
+    transform: translateX(1px) rotate(45deg); /* points left: slide the drawer in */
+}
+
+#backDiv.closed::before {
+    transform: translateX(-1px) rotate(-135deg); /* points right: pull it out */
+}
+
+@media only screen and (max-width: 765px),
+       only screen and (max-height: 500px) and (orientation: landscape) {
+    #backDiv {
+        margin-top: 43px;
+        width: 16px;
+        height: 36px;
+    }
+
+    #iniTable .iniOrder {
+        width: 20px;
+        font-size: 11px;
+        padding-left: 4px;
+    }
+
+    #iniTable .iniName {
+        font-size: 11px;
+    }
+
+    #iniTable .iniImage {
+        width: 34px;
+    }
+
+    #iniTable .iniImage img {
+        width: 26px;
+        height: 26px;
+    }
+
+    #iniTable .iniImage.flight img {
+        width: 16px;
+        height: 16px;
+    }
+}
