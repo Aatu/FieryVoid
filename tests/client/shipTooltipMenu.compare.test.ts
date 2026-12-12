@@ -1,12 +1,11 @@
 /**
- * Legacy vs TS: client/UI/shipTooltipMenu.js (window.ShipTooltipMenu, the base menu every phase menu subclasses) and
- * client/UI/shipTooltipMovementMenu.js (its Jump out subclass), and the still-legacy shipTooltipInitialOrdersMenu.js and
- * shipTooltipFireMenu.js loaded on top of each world's base menu (support/shipTooltipScenario: the TS world runs those
- * two with vm.runInThisContext after loadPortedFiles, so they inherit through `ShipTooltipMenu.call(this)` and
- * `Object.create(ShipTooltipMenu.prototype)` from the port).
+ * client/UI/shipTooltipMenu (window.ShipTooltipMenu, the base menu every phase menu subclasses) and
+ * client/UI/shipTooltipMovementMenu (its Jump out subclass), with shipTooltipInitialOrdersMenu.js and
+ * shipTooltipFireMenu.js loaded on top (support/shipTooltipScenario), against recorded runs
+ * (data/recorded/shipTooltipMenu.*.json, recorded while still compared with the legacy .js, so they hold what legacy did).
  *
  * The constructor shapes (names, arity, prototype keys in for...in order, statics, every button with its functions by
- * name, the prototype chain) are compared in shipTooltip.compare.test.ts. Here a seeded driver builds menus of all four
+ * name, the prototype chain) are recorded in shipTooltip.compare.test.ts. Here a seeded driver builds menus of all four
  * classes for seeded units (or none) in every phase, with the late-EW window, the weapon selection and the rules
  * changing between steps, and calls every method: getAllButtons / getVisibleButtons (the buttons in full), isEmpty,
  * addButton / addLeadingButton (seeded buttons with null, empty, single and listed conditions, string and function
@@ -20,8 +19,9 @@ import { outcome } from './support/plain';
 import { createRandom } from './support/random';
 import {
     type Any, type Collaborators, type Env, type Fixture, type Spec, type World, bump, deepPlain, dispatchCollect, installLayout, jq, logFn, Offset,
-    runLegacy, runTs, SPEC_DEFAULTS, summarise, uninstallLayout, Weapon
+    runTs, SPEC_DEFAULTS, summarise, uninstallLayout, Weapon
 } from './support/shipTooltipScenario';
+import { expectRecordedForAll } from './support/recorded';
 
 beforeAll(installLayout);
 afterAll(uninstallLayout);
@@ -168,24 +168,34 @@ function drive(world: World, fx: Fixture, spec: Spec, C: Collaborators, env: Env
     void summarise;
 }
 
+/** How many of `items`, written out whole, fit in `budget` bytes of JSON (at least `min`). */
+function fitting(items: readonly unknown[], budget: number, min = 0): number {
+    let used = 0, n = 0;
+    for (const item of items) {
+        used += (JSON.stringify(item) ?? '').length + 2;
+        if (used > budget && n >= min) break;
+        n++;
+    }
+    return n;
+}
+
 const SPECS: Spec[] = Array.from({ length: Number(process.env.STM_N || 12) }, (_, i) => SPEC_DEFAULTS(i, 7301 + i * 37, 180));
 
-describe('client/UI/shipTooltipMenu.js + shipTooltipMovementMenu.js (and the legacy Initial Orders / Fire menus on top)', () => {
-    describe.each(SPECS.map((s) => [`seed ${s.seed} (officers ${s.officers})`, s] as const))('%s', (_label, spec) => {
-        it('gives the same buttons, results, DOM, events, call logs and menu state', () => {
-            const legacy = runLegacy(spec, drive);
-            const ts = runTs(spec, drive);
-            ts.log.forEach((entry, i) => expect([i, entry]).toEqual([i, legacy.log[i]]));
-            expect(ts.log.length).toBe(legacy.log.length);
-        });
-    });
+describe('client/UI/shipTooltipMenu + shipTooltipMovementMenu (and the Initial Orders / Fire menus on top)', () => {
+    it('every seed: buttons, results, DOM, events, call logs and menu state', async () => {
+        // a seed's log is far too big to write out: all seeds only as a digest, and the first seed's log written out
+        // as far as ~100 KB goes (the rest of it as a digest)
+        await expectRecordedForAll('shipTooltipMenu.seeds', SPECS, (spec) => runTs(spec, drive).log, 0);
+        const first = runTs(SPECS[0]!, drive).log;
+        await expectRecordedForAll('shipTooltipMenu.firstSeed', first, (e) => e, fitting(first, 100_000, 1));
+    }, 120_000);
 
     it('guards: every class and method, every event, long presses that fire, visible buttons of every menu, few throws', () => {
         const total: Record<string, number> = {};
         const steps: Any[] = [];
         const calls: Record<string, number> = {};
         for (const spec of SPECS) {
-            const r = runLegacy(spec, drive);
+            const r = runTs(spec, drive);
             for (const [k, v] of Object.entries(r.stats)) total[k] = (total[k] ?? 0) + v;
             for (const e of r.log as Any[]) {
                 if (e[0] === 'step') steps.push(e);

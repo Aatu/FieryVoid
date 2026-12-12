@@ -1,0 +1,3 @@
+[
+{"ok":{"errors":[],"calls":[],"snapshots":[{"label":"render","dom":[{"tag":"div","attrs":{"class":["&{padding:5px 10px 4px 7px;text-align:left;font-family:\"Orbitron\",sans-serif;font-size:9.5px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;text-shadow:0 1px 2px rgba(0, 0, 0, 0.65);user-select:none;}","&:first-child{border-top:none;}","&{color:#e8cf93;background-color:rgba(169, 128, 56, 0.30);background-image:linear-gradient(to right, rgba(169, 128, 56, 0.30), rgba(0, 0, 0, 0) 75%);border-left:3px solid #c39a52;border-top:1px solid #8a6d3b;border-bottom:1px solid #8a6d3b;}"]},"children":["x"]}]}]}}
+]

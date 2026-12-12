@@ -1,0 +1,5 @@
+[
+{"ok":{"errors":[],"calls":[],"snapshots":[{"label":"render","dom":[{"tag":"div","attrs":{"class":["&{height:2px;background-color:#8a6d3b;opacity:0.8;}"]},"children":["x"]}]}]}},
+{"ok":{"errors":[],"calls":[],"snapshots":[{"label":"render","dom":[{"tag":"div","attrs":{"class":["&{height:2px;background-color:#2a6b8f;opacity:0.8;}"]},"children":["x"]}]}]}},
+{"ok":{"errors":[],"calls":[],"snapshots":[{"label":"render","dom":[{"tag":"div","attrs":{"class":["&{height:2px;background-color:#8a6d3b;opacity:0.8;}"]},"children":["x"]}]}]}}
+]

@@ -1,28 +1,27 @@
 /**
- * React UI (Phase 4): system/SystemInfoMenu and system/WeaponList, legacy .js vs .tsx, through the component harness
- * (support/reactHarness.ts).
+ * React UI (Phase 4): system/SystemInfoMenu and system/WeaponList (.tsx) against recorded runs
+ * (data/recorded/reactSystemInfoMenu.*.json, recorded while still compared with the legacy .js, so they hold what
+ * legacy did), through the component harness (support/reactHarness.ts).
  *
- * SystemInfoMenu: SystemInfoButtons' component is a stub at both paths (support/reactMenuStub.ts: its props as
- * attributes); its predicates canDoAnything / hasStyledMenu stay the real ones of each world (vi.mock with
+ * SystemInfoMenu: SystemInfoButtons' component is a stub (support/reactMenuStub.ts: its props as
+ * attributes); its predicates canDoAnything / hasStyledMenu stay the real ones (vi.mock with
  * importOriginal), answering from hashed seeded collaborators (gamedata, shipManager, weaponManager, emStorm, officers,
- * systemEnhancements, battleDamage, matchMedia). Compared: whether the menu shows, its placement (besideWindow beside
+ * systemEnhancements, battleDamage, matchMedia). Recorded: whether the menu shows, its placement (besideWindow beside
  * the lobby's ship window, else getPosition at the icon, as CSS), opacity, $bare in the lobby (phase -2), the props
- * handed to the buttons, and helpers/menuTarget of each world - isMenuTarget probed after render and rerender, and
+ * handed to the buttons, and helpers/menuTarget - isMenuTarget probed after render and rerender, and
  * shipWindowManagerReact.update (the repaint a target change sends) through mount, update and unmount.
  *
- * WeaponList: SystemIcon is a stub at both paths; compared are which systems get an icon, in which order, with which
+ * WeaponList: SystemIcon is a stub; recorded are which systems get an icon, in which order, with which
  * props (fighter, the very system and ship objects).
  */
 import * as React from 'react';
-import { describe, expect, it, vi } from 'vitest';
-import LegacyMenu from 'legacyReact/system/SystemInfoMenu';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import TsMenu from '../../source/public/client-ts/UI/reactJs/system/SystemInfoMenu';
-import LegacyWeaponList from 'legacyReact/system/WeaponList';
 import TsWeaponList from '../../source/public/client-ts/UI/reactJs/system/WeaponList';
-import * as LegacyMenuTarget from 'legacyReact/helpers/menuTarget';
 import * as TsMenuTarget from '../../source/public/client-ts/UI/reactJs/helpers/menuTarget';
 import { createRandom } from './support/random';
-import { expectSameComponent, snapshotText, type ComponentRun, type Step, type WorldTools } from './support/reactHarness';
+import { runComponent, snapshotText, type ComponentRun, type ComponentScenario, type Step, type WorldTools } from './support/reactHarness';
+import { expectRecordedForAll } from './support/recorded';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -34,9 +33,7 @@ const { stubKeeping, stub } = vi.hoisted(() => ({
     stubKeeping: (name: string) => async (importOriginal: () => Promise<Record<string, unknown>>) =>
         ({ ...(await importOriginal()), default: (await import('./support/reactMenuStub')).menuStub(name) })
 }));
-vi.mock('./legacy/client/UI/reactJs/system/SystemInfoButtons.js', stubKeeping('SystemInfoButtons'));
 vi.mock('../../source/public/client-ts/UI/reactJs/system/SystemInfoButtons.tsx', stubKeeping('SystemInfoButtons'));
-vi.mock('./legacy/client/UI/reactJs/system/SystemIcon.js', stub('SystemIcon'));
 vi.mock('../../source/public/client-ts/UI/reactJs/system/SystemIcon.tsx', stub('SystemIcon'));
 
 // ── Seeded answers ──────────────────────────────────────────────────────────────────────────────
@@ -166,7 +163,6 @@ function wrap(Component: React.ComponentType<Any>) {
         return React.createElement(Component, rest);
     };
 }
-const LegacyMenuW = wrap(LegacyMenu);
 const TsMenuW = wrap(TsMenu);
 
 const probe: Step = {
@@ -205,26 +201,70 @@ function weaponShip(R: Rand): Any {
     return { id: R.int(1, 9), name: 'Ship', flight: R.pick([false, undefined, 0]), systems: Array.from({ length: R.int(0, 8) }, sys) };
 }
 
+/** A TS run, taken for the current test's recording (errors, outgoing calls, DOM after each step). */
+function runRecorded(ts: React.ComponentType<Any>, scenario: ComponentScenario): ComponentRun {
+    const actual = runComponent(ts, scenario);
+    taken.push({ errors: actual.errors, calls: actual.calls, snapshots: actual.snapshots.map((s) => ({ label: s.label, dom: s.dom })) });
+    return actual;
+}
+
+// ── Recordings ──────────────────────────────────────────────────────────────────────────────────
+
+type RecordedRun = { errors: string[]; calls: unknown[]; snapshots: Array<{ label: string; dom: unknown }> };
+
+/** The TS runs of the current test (errors, outgoing calls, DOM after each step: what the legacy comparison compared),
+ *  recorded once it ends as `reactSystemInfoMenu.<describe>` (the describe's later tests get `.2`, `.3`... by position). */
+const taken: RecordedRun[] = [];
+afterEach(async (ctx) => {
+    const runs = taken.splice(0);
+    if (!runs.length) return;
+    const suite = ctx.task.suite!;
+    const index = suite.tasks.indexOf(ctx.task);
+    const base = `reactSystemInfoMenu.${suite.name.replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '')}`;
+    await recordRuns(index === 0 ? base : `${base}.${index + 1}`, runs);
+});
+
+/** How many of `items`, written out whole, fit in `budget` bytes of JSON (at least `min`); a recording takes that many
+ *  written out and the rest as a count and a digest. */
+function fitting(items: readonly unknown[], budget: number, min = 0): number {
+    let used = 0, n = 0;
+    for (const item of items) {
+        used += (JSON.stringify(item) ?? '').length + 2;
+        if (used > budget && n >= min) break;
+        n++;
+    }
+    return n;
+}
+
+/** Recorded runs: every TS run in `<name>.seeds` (as many written out whole as fit in `budget`, the rest as a digest);
+ *  when not even the first fits, `<name>.firstSeed` writes out the first run's snapshots, calls and errors line by
+ *  line, as far as `budget` goes, so a change there shows as a readable diff. */
+async function recordRuns(name: string, runs: readonly RecordedRun[], budget = 25_000): Promise<void> {
+    const shown = fitting(runs, budget);
+    await expectRecordedForAll(`${name}.seeds`, runs, (r) => r, shown);
+    if (shown > 0) return;
+    const r = runs[0]!;
+    const lines = [...r.snapshots, ...r.calls.map((call) => ({ call })), { errors: r.errors }];
+    await expectRecordedForAll(`${name}.firstSeed`, lines, (e) => e, fitting(lines, budget, 1));
+}
+
 // ── Tests ───────────────────────────────────────────────────────────────────────────────────────
 
 describe('system/SystemInfoMenu', () => {
-    it('shows, places and marks the same (seeded)', () => {
+    it('shows, places and marks (seeded)', () => {
         const runs: ComponentRun[] = [];
         try {
             for (let seed = 1; seed <= 500; seed++) {
                 const make = (menuTarget: Any) => (tools: WorldTools) => menuWorld(seed, tools, menuTarget);
-                const legacySetup = make(LegacyMenuTarget);
                 const tsSetup = make(TsMenuTarget);
-                let world = 0;
                 const sc = {
                     label: `seed ${seed}`,
-                    // the harness runs the legacy world first: each world probes its own helpers/menuTarget
-                    setup: (tools: WorldTools) => (world++ === 0 ? legacySetup(tools) : tsSetup(tools)),
+                    setup: tsSetup,
                     steps: [probe],
                     rerender: (_t: WorldTools, first: { props: Record<string, unknown> }) => first.props.__next as Record<string, unknown>
                 };
-                runs.push(expectSameComponent(LegacyMenuW, TsMenuW, sc));
-                // unmounted: the TS world's target is cleared (the legacy one's clearing shows as the same update call)
+                runs.push(runRecorded(TsMenuW, sc));
+                // unmounted: the target is cleared
                 expect(TsMenuTarget.isMenuTarget(current?.ship, current?.system), `seed ${seed}: target cleared`).toBe(false);
             }
         } finally {
@@ -260,7 +300,7 @@ describe('system/SystemInfoMenu', () => {
 });
 
 describe('system/WeaponList', () => {
-    it('lists the same icons (seeded)', () => {
+    it('lists the icons (seeded)', () => {
         const runs: ComponentRun[] = [];
         for (let seed = 1; seed <= 300; seed++) {
             const sc = {
@@ -276,7 +316,7 @@ describe('system/WeaponList', () => {
                     return first.props.__next as Record<string, unknown>;
                 }
             };
-            runs.push(expectSameComponent(wrap(LegacyWeaponList), wrap(TsWeaponList), sc));
+            runs.push(runRecorded(wrap(TsWeaponList), sc));
         }
         delete (globalThis as Any).__menuStubSubjects;
         const doms = runs.map((r) => JSON.stringify(r.snapshots.map((s) => s.dom)));

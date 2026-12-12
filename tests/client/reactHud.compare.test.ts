@@ -1,21 +1,19 @@
 /**
  * React UI, the top-bar widgets (Phase 4, React batch 3): backToLobby/, fullScreen/, surrender/ and
- * ewButtons/, legacy .js vs .tsx, through the component harness (support/reactHarness.ts). Compared on
+ * ewButtons/ (.tsx) against recorded runs (data/recorded/reactHud.*.json, recorded while still compared with the
+ * legacy .js, so they hold what legacy did), through the component harness (support/reactHarness.ts). Recorded:
  * the rendered DOM (styled classes as their CSS rules), the calls that leave the component
  * (gamedata.onSurrenderClicked, the Fullscreen API, webglScene.customEvent, window events), the state of
  * the page's #background element, and the errors React reports. The 500 ms polls (Surrender's
  * availability, EwButtons' replay mode) run on fake intervals, stepped across the boundary.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import LegacyBackToLobby from 'legacyReact/backToLobby/BackToLobby';
-import LegacyFullScreen from 'legacyReact/fullScreen/FullScreen';
-import LegacySurrender from 'legacyReact/surrender/Surrender';
-import LegacyEwButtons from 'legacyReact/ewButtons/EwButtons';
 import TsBackToLobby from '../../source/public/client-ts/UI/reactJs/backToLobby/BackToLobby';
 import TsFullScreen from '../../source/public/client-ts/UI/reactJs/fullScreen/FullScreen';
 import TsSurrender from '../../source/public/client-ts/UI/reactJs/surrender/Surrender';
 import TsEwButtons from '../../source/public/client-ts/UI/reactJs/ewButtons/EwButtons';
 import { createRandom } from './support/random';
+import { expectRecordedForAll } from './support/recorded';
 import * as React from 'react';
 import {
     click, runComponent, snapshotText,
@@ -49,21 +47,52 @@ const fire = (element: Element | null | undefined, type: string) => {
 };
 const tick = (ms: number): Step => ({ label: `tick ${ms}`, run: () => vi.advanceTimersByTime(ms) });
 
-/**
- * expectSameComponent with one difference allowed: the TS port reads the page globals as `window.X`
- * (legacy: bare `X`), so a TypeError's text names `window.webglScene.customEvent` where legacy's says
- * `webglScene.customEvent` (the same failure; in the browser the minified names differ anyway).
- */
-function expectSameComponent(legacy: React.ComponentType<Any>, ts: React.ComponentType<Any>, scenario: ComponentScenario): ComponentRun {
-    const expected = runComponent(legacy, scenario);
+/** A TS run, taken for the current test's recording (error texts without the TS port's `window.`, as the legacy
+ *  comparison compared them: legacy said bare `X`). */
+function runRecorded(ts: React.ComponentType<Any>, scenario: ComponentScenario): ComponentRun {
     const actual = runComponent(ts, scenario);
-    expect(actual.errors.map((e) => e.replace(/\bwindow\./g, '')), `${scenario.label}: errors`).toEqual(expected.errors);
-    expect(actual.calls, `${scenario.label}: outgoing calls`).toEqual(expected.calls);
-    expect(actual.snapshots.map((s) => s.label)).toEqual(expected.snapshots.map((s) => s.label));
-    expected.snapshots.forEach((snapshot, i) => {
-        expect(actual.snapshots[i]?.dom, `${scenario.label}: DOM after ${snapshot.label}`).toEqual(snapshot.dom);
-    });
-    return expected;
+    taken.push({ errors: actual.errors.map((e) => e.replace(/\bwindow\./g, '')), calls: actual.calls, snapshots: actual.snapshots.map((s) => ({ label: s.label, dom: s.dom })) });
+    return actual;
+}
+
+// ── Recordings ──────────────────────────────────────────────────────────────────────────────────
+
+type RecordedRun = { errors: string[]; calls: unknown[]; snapshots: Array<{ label: string; dom: unknown }> };
+
+/** The TS runs of the current test (errors, outgoing calls, DOM after each step: what the legacy comparison compared),
+ *  recorded once it ends as `reactHud.<describe>` (the describe's later tests get `.2`, `.3`... by position). */
+const taken: RecordedRun[] = [];
+afterEach(async (ctx) => {
+    const runs = taken.splice(0);
+    if (!runs.length) return;
+    const suite = ctx.task.suite!;
+    const index = suite.tasks.indexOf(ctx.task);
+    const base = `reactHud.${suite.name.replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '')}`;
+    await recordRuns(index === 0 ? base : `${base}.${index + 1}`, runs);
+});
+
+/** How many of `items`, written out whole, fit in `budget` bytes of JSON (at least `min`); a recording takes that many
+ *  written out and the rest as a count and a digest. */
+function fitting(items: readonly unknown[], budget: number, min = 0): number {
+    let used = 0, n = 0;
+    for (const item of items) {
+        used += (JSON.stringify(item) ?? '').length + 2;
+        if (used > budget && n >= min) break;
+        n++;
+    }
+    return n;
+}
+
+/** Recorded runs: every TS run in `<name>.seeds` (as many written out whole as fit in `budget`, the rest as a digest);
+ *  when not even the first fits, `<name>.firstSeed` writes out the first run's snapshots, calls and errors line by
+ *  line, as far as `budget` goes, so a change there shows as a readable diff. */
+async function recordRuns(name: string, runs: readonly RecordedRun[], budget = 25_000): Promise<void> {
+    const shown = fitting(runs, budget);
+    await expectRecordedForAll(`${name}.seeds`, runs, (r) => r, shown);
+    if (shown > 0) return;
+    const r = runs[0]!;
+    const lines = [...r.snapshots, ...r.calls.map((call) => ({ call })), { errors: r.errors }];
+    await expectRecordedForAll(`${name}.firstSeed`, lines, (e) => e, fitting(lines, budget, 1));
 }
 
 /** Both worlds' intervals are cleared on unmount (the harness unmounts each world after its steps). */
@@ -71,7 +100,7 @@ const expectNoTimers = () => expect(vi.getTimerCount()).toBe(0);
 
 describe('backToLobby/', () => {
     it('BackToLobby renders the same link', () => {
-        const run = expectSameComponent(LegacyBackToLobby, TsBackToLobby, {
+        const run = runRecorded(TsBackToLobby, {
             label: 'BackToLobby', setup: () => ({ props: { ignored: 1 } })
         });
         expect(JSON.stringify(run.snapshots[0]?.dom)).toContain('games.php');
@@ -106,7 +135,7 @@ describe('fullScreen/', () => {
             if (!requestsPresent.includes(true)) requestsPresent[run % 4] = true;
             if (!cancelsPresent.includes(true)) cancelsPresent[run % 4] = true;
             const clicks = Array.from({ length: 3 }, () => ELEMENT_KEYS.map(() => random.chance(0.2) ? random.pick([{}, 1, 'x']) : random.pick([null, undefined, 0, ''])));
-            const result = expectSameComponent(LegacyFullScreen, TsFullScreen, {
+            const result = runRecorded(TsFullScreen, {
                 label: `FullScreen ${run}`,
                 setup: (tools) => {
                     clearFullscreenApi();
@@ -191,7 +220,7 @@ describe('surrender/', () => {
                 steps.push({ label: 'change', run: () => applySurrenderState(g(), state) });
                 steps.push(tick(499), tick(1));
             }
-            const result: ComponentRun = expectSameComponent(LegacySurrender, TsSurrender, {
+            const result: ComponentRun = runRecorded(TsSurrender, {
                 label: `Surrender ${run}`,
                 setup: (tools) => {
                     current = tools;
@@ -219,10 +248,10 @@ describe('surrender/', () => {
     });
 
     it('renders nothing without gamedata, and the plain icon path without AssetManager', () => {
-        expectSameComponent(LegacySurrender, TsSurrender, {
+        runRecorded(TsSurrender, {
             label: 'no gamedata', setup: () => ({ props: {}, globals: { gamedata: undefined, AssetManager: undefined } }), steps: [tick(500)]
         });
-        const run = expectSameComponent(LegacySurrender, TsSurrender, {
+        const run = runRecorded(TsSurrender, {
             label: 'no AssetManager',
             setup: () => ({ props: {}, globals: { gamedata: { replay: false, status: 'ACTIVE', slots: [], thisplayer: 1, isPlayerInGame: () => true }, AssetManager: undefined } })
         });
@@ -293,7 +322,7 @@ describe('ewButtons/', () => {
                 const step = ewStep(random, sceneShape);
                 steps.push({ label: step.label, run: (container) => { step.run(container); logBackground(); } });
             }
-            const result = expectSameComponent(LegacyEwButtons, TsEwButtons, {
+            const result = runRecorded(TsEwButtons, {
                 label: `EwButtons ${run}`,
                 setup: (tools) => {
                     current = tools;
@@ -336,7 +365,7 @@ describe('ewButtons/', () => {
     });
 
     it('window listeners are removed on unmount', () => {
-        const run = expectSameComponent(LegacyEwButtons, TsEwButtons, {
+        const run = runRecorded(TsEwButtons, {
             label: 'unmount',
             setup: (tools) => {
                 current = tools;
@@ -346,16 +375,16 @@ describe('ewButtons/', () => {
         expect(snapshotText(run.snapshots[0]?.dom)).toBe('');
         const add = vi.spyOn(window, 'addEventListener');
         const remove = vi.spyOn(window, 'removeEventListener');
-        for (const Component of [LegacyEwButtons, TsEwButtons]) {
+        for (const Component of [TsEwButtons]) {
             add.mockClear();
             remove.mockClear();
-            expectSameComponent(Component, Component, {
+            runComponent(Component, {
                 label: 'listeners',
                 setup: () => ({ props: {}, globals: { gamedata: { playAudio: true, replay: false, isPlayerInGame: () => true }, webglScene: {} } })
             });
             const added = add.mock.calls.filter((c) => WINDOW_EVENTS.includes(String(c[0]))).map((c) => [c[0], c[1]]);
             const removed = remove.mock.calls.filter((c) => WINDOW_EVENTS.includes(String(c[0]))).map((c) => [c[0], c[1]]);
-            expect(added.length).toBe(10); // 5 per run, two runs
+            expect(added.length).toBe(5);
             expect(removed).toEqual(added);
         }
         expectNoTimers();

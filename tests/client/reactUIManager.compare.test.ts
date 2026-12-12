@@ -1,20 +1,22 @@
 /**
- * React UI (Phase 4): the React root UIManager (UI.js vs UI.tsx) - the mount-point manager itself.
+ * React UI (Phase 4): the React root UIManager (UI.tsx) - the mount-point manager itself - against recorded runs
+ * (data/recorded/reactUIManager.*.json, recorded while still compared with the legacy UI.js, so they hold what legacy did).
  *
- * Every child component is stubbed at BOTH paths (legacy .js and TS .tsx) with a marker that renders its name and its
- * props (JSON, functions as names), and canDoAnything is stubbed at both paths with a recorder, so only UIManager is
- * under test. react-dom/client's createRoot is wrapped (the real one still renders) to log the root lifecycle: which
- * element got a root, each render (component name) and each unmount.
+ * Every child component is stubbed with a marker that renders its name and its props (JSON, functions as names), and
+ * canDoAnything is stubbed with a recorder, so only UIManager is under test. react-dom/client's createRoot is wrapped
+ * (the real one still renders) to log the root lifecycle: which element got a root, each render (component name) and
+ * each unmount.
  *
- * Seeded random sequences of method calls run in each world on its own fresh DOM: every mount id is missing, inside the
+ * Seeded random sequences of method calls run on a fresh DOM: every mount id is missing, inside the
  * parent element, outside it, or both (the outside copy first in document order, so a lookup that ignores the parent
  * finds the wrong one); the parent context is undefined, the element, a jQuery of it, a selector string or document.
  * After each call: the body's HTML, the call's outcome (return value / thrown error), the root map's size and the logs
- * are compared. Each world loads its module fresh (vi.resetModules), which must set window.UIManager to the class.
+ * are recorded. The module loads fresh (vi.resetModules), which must set window.UIManager to the class.
  */
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createRandom } from './support/random';
 import { loadJQuery } from './support/legacyWorld';
+import { expectRecordedForAll } from './support/recorded';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -64,36 +66,22 @@ vi.mock('react-dom/client', async (importOriginal) => {
     };
 });
 
-const L = './legacy/client/UI/reactJs/';
 const T = '../../source/public/client-ts/UI/reactJs/';
-vi.mock('./legacy/client/UI/reactJs/playerSettings/PlayerSettings.js', () => hoisted.stub('PlayerSettings'));
 vi.mock('../../source/public/client-ts/UI/reactJs/playerSettings/PlayerSettings.tsx', () => hoisted.stub('PlayerSettings'));
-vi.mock('./legacy/client/UI/reactJs/shipThrust/ShipThrust.js', () => hoisted.stub('ShipThrust'));
 vi.mock('../../source/public/client-ts/UI/reactJs/shipThrust/ShipThrust.tsx', () => hoisted.stub('ShipThrust'));
-vi.mock('./legacy/client/UI/reactJs/fullScreen/FullScreen.js', () => hoisted.stub('FullScreen'));
 vi.mock('../../source/public/client-ts/UI/reactJs/fullScreen/FullScreen.tsx', () => hoisted.stub('FullScreen'));
-vi.mock('./legacy/client/UI/reactJs/surrender/Surrender.js', () => hoisted.stub('Surrender'));
 vi.mock('../../source/public/client-ts/UI/reactJs/surrender/Surrender.tsx', () => hoisted.stub('Surrender'));
-vi.mock('./legacy/client/UI/reactJs/backToLobby/BackToLobby.js', () => hoisted.stub('BackToLobby'));
 vi.mock('../../source/public/client-ts/UI/reactJs/backToLobby/BackToLobby.tsx', () => hoisted.stub('BackToLobby'));
-vi.mock('./legacy/client/UI/reactJs/ewButtons/EwButtons.js', () => hoisted.stub('EwButtons'));
 vi.mock('../../source/public/client-ts/UI/reactJs/ewButtons/EwButtons.tsx', () => hoisted.stub('EwButtons'));
-vi.mock('./legacy/client/UI/reactJs/system/WeaponList.js', () => hoisted.stub('WeaponList'));
 vi.mock('../../source/public/client-ts/UI/reactJs/system/WeaponList.tsx', () => hoisted.stub('WeaponList'));
-vi.mock('./legacy/client/UI/reactJs/system/SystemInfo.js', () => hoisted.stub('SystemInfo'));
 vi.mock('../../source/public/client-ts/UI/reactJs/system/SystemInfo.tsx', () => hoisted.stub('SystemInfo'));
-vi.mock('./legacy/client/UI/reactJs/system/SystemInfoMenu.js', () => hoisted.stub('SystemInfoMenu'));
 vi.mock('../../source/public/client-ts/UI/reactJs/system/SystemInfoMenu.tsx', () => hoisted.stub('SystemInfoMenu'));
-vi.mock('./legacy/client/UI/reactJs/shipWindow/ShipWindowsContainer.js', () => hoisted.stub('ShipWindowsContainer'));
 vi.mock('../../source/public/client-ts/UI/reactJs/shipWindow/ShipWindowsContainer.tsx', () => hoisted.stub('ShipWindowsContainer'));
-vi.mock('./legacy/client/UI/reactJs/shipWindow/FighterDamageMenu.js', () => hoisted.stub('FighterDamageMenu'));
 vi.mock('../../source/public/client-ts/UI/reactJs/shipWindow/FighterDamageMenu.tsx', () => hoisted.stub('FighterDamageMenu'));
-vi.mock('./legacy/client/UI/reactJs/shipWindow/MineDamageMenu.js', () => hoisted.stub('MineDamageMenu'));
 vi.mock('../../source/public/client-ts/UI/reactJs/shipWindow/MineDamageMenu.tsx', () => hoisted.stub('MineDamageMenu'));
-vi.mock('./legacy/client/UI/reactJs/system/SystemInfoButtons.js', () => hoisted.buttons());
 vi.mock('../../source/public/client-ts/UI/reactJs/system/SystemInfoButtons.tsx', () => hoisted.buttons());
 
-const MODULES = { legacy: `${L}UI.js`, ts: `${T}UI.tsx` } as const;
+const MODULES = { ts: `${T}UI.tsx` } as const;
 
 const MOUNTS = ['showEwButtons', 'fullScreen', 'surrender', 'backToLobby', 'playerSettings', 'shipThrust', 'weaponList', 'systemInfoReact', 'shipWindowsReact'] as const;
 type Where = 'missing' | 'inside' | 'outside' | 'both';
@@ -221,6 +209,30 @@ async function runWorld(which: keyof typeof MODULES, scenario: Scenario): Promis
     return { classInfo, steps, final };
 }
 
+/** How many of `items`, written out whole, fit in `budget` bytes of JSON (at least `min`); a recording takes that many
+ *  written out and the rest as a count and a digest. */
+function fitting(items: readonly unknown[], budget: number, min = 0): number {
+    let used = 0, n = 0;
+    for (const item of items) {
+        used += (JSON.stringify(item) ?? '').length + 2;
+        if (used > budget && n >= min) break;
+        n++;
+    }
+    return n;
+}
+
+/** The TS runs (class shape, every step's outcome / body HTML / root count / log, the teardown): as many written out
+ *  whole as fit in `budget`, the rest as a digest; when not even the first fits, `<name>.firstSeed` writes out the
+ *  first run's steps one per line, as far as `budget` goes, so a change there shows as a readable diff. */
+async function recordRuns(name: string, runs: readonly WorldRun[], budget = 100_000): Promise<void> {
+    const shown = fitting(runs, budget);
+    await expectRecordedForAll(`${name}.seeds`, runs, (r) => r, shown);
+    if (shown > 0) return;
+    const r = runs[0]!;
+    const lines = [{ classInfo: r.classInfo }, ...r.steps, { final: r.final }];
+    await expectRecordedForAll(`${name}.firstSeed`, lines, (e) => e, fitting(lines, budget, 1));
+}
+
 const savedConsoleError = console.error;
 beforeAll(() => {
     loadJQuery();
@@ -233,25 +245,21 @@ afterAll(() => {
 
 const SEEDS = Array.from({ length: 40 }, (_, i) => 9100 + i * 37);
 
-describe('UIManager (UI.js vs UI.tsx)', () => {
-    it('same DOM, outcomes, root lifecycle and canDoAnything calls for seeded call sequences', async () => {
+describe('UIManager (UI.tsx)', () => {
+    it('DOM, outcomes, root lifecycle and canDoAnything calls for seeded call sequences', async () => {
         const guard = {
             methods: new Set<string>(), createRoot: 0, renders: 0, unmounts: 0, missingShow: 0, missingHide: 0,
             hideNeverMounted: 0, remountAfterUnmount: 0, rerenderSameRoot: 0, parentMatters: 0, queries: 0, queryTrue: 0, queryFalsy: 0,
             threw: 0, parents: new Set<string>(), steps: 0, stubsRendered: 0
         };
+        const runs: WorldRun[] = [];
         for (const seed of SEEDS) {
             const scenario = makeScenario(seed);
-            const legacy = await runWorld('legacy', scenario);
             const ts = await runWorld('ts', scenario);
-            expect(ts.classInfo, `seed ${seed} class`).toEqual(legacy.classInfo);
-            expect(legacy.classInfo).toMatchObject({ type: 'function', name: 'UIManager' });
-            for (let i = 0; i < legacy.steps.length; i++) {
-                expect(ts.steps[i], `seed ${seed} step ${i} ${legacy.steps[i]!.method}`).toEqual(legacy.steps[i]);
-            }
-            expect(ts.final, `seed ${seed} teardown`).toEqual(legacy.final);
+            runs.push(ts);
+            expect(ts.classInfo).toMatchObject({ type: 'function', name: 'UIManager' });
 
-            // Guards, from the legacy run.
+            // Guards
             guard.parents.add(scenario.parent);
             const ignoresParent = scenario.parent !== 'undefined' && scenario.parent !== 'document';
             const visible = (id: string) => {
@@ -259,7 +267,7 @@ describe('UIManager (UI.js vs UI.tsx)', () => {
                 return ignoresParent ? where === 'inside' || where === 'both' : where !== 'missing';
             };
             const unmountedOnce = new Set<string>();
-            legacy.steps.forEach((step) => {
+            ts.steps.forEach((step) => {
                 const method = METHODS.find((m) => m.name === step.method)!;
                 guard.methods.add(step.method);
                 guard.steps++;
@@ -290,6 +298,7 @@ describe('UIManager (UI.js vs UI.tsx)', () => {
                 guard.stubsRendered += (step.html.match(/data-stub=/g) ?? []).length;
             });
         }
+        await recordRuns('reactUIManager.runs', runs);
         const report = { ...guard, methods: guard.methods.size, parents: [...guard.parents].sort().join(',') };
         console.log('uimgr guards', JSON.stringify(report));
         expect(guard.methods.size).toBe(METHODS.length);

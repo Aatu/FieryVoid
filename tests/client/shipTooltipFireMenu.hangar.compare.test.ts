@@ -1,14 +1,15 @@
 /**
- * Legacy vs TS: the hangar / dock helper globals of client/UI/shipTooltipFireMenu.js - the six the IIFE publishes while it
+ * The hangar / dock helper globals of client/UI/shipTooltipFireMenu (TS) - the six the IIFE publishes while it
  * loads (hangarBoxesPerCraftFromUnitSize / ForEntry, flightRegeneratesWhileDocked, flightFullRosterCount,
  * hangarBoxesForQueuedCraft, hangarUsedBoxesOnBay) and the 29 defined after it (findEligibleCarriersForDock,
  * findEligibleFlightsForDocking, the LCV-rail helpers, the Docking Bay helpers, ...).
  *
- * Legacy: client/UI/shipTooltipMenu.js + shipTooltipFireMenu.js in a sandbox. TS: createShipTooltipMenu(),
+ * Against recorded runs (data/recorded/shipTooltipFireMenu.hangar.*.json, recorded while still compared with the legacy
+ * .js, so they hold what legacy did). createShipTooltipMenu(),
  * createShipTooltipFireMenu(..., window) and publishShipTooltipFireMenuGlobals(window) onto the test's real window (the
  * TS bodies read their collaborators as window.X), with every global saved and restored around the run.
  *
- * Collaborators answer from each world's own copy of the same seeded fixture, logging every call: gamedata (ships,
+ * Collaborators answer from the seeded fixture, logging every call: gamedata (ships,
  * getShip, isMyorMyTeamShip, turn), shipManager (isDestroyed, movement.getLastCommitedMove / isRolling / isPivoting -
  * absent in some seeds - / isHalfPhased / getRemainingEngineThrust, systems.isDestroyed, criticals.isCutOffFighter),
  * officers (redlineThrustBonus, mayRedlineLand; absent in some seeds) and the REAL ported HangarShared, wrapped to log.
@@ -18,14 +19,14 @@
  * a few hexes, headings and speeds.
  *
  * Every helper is called with seeded and edge arguments (null / undefined / missing fields), then the two clear*
- * helpers mutate the fixture and the queries run again. Compared after every call: the result (or thrown error), the
+ * helpers mutate the fixture and the queries run again. Recorded after every call: the result (or thrown error), the
  * call log; at the end, the whole fixture.
  */
 import { describe, expect, it } from 'vitest';
 import { createShipTooltipMenu } from '../../source/public/client-ts/UI/shipTooltipMenu';
 import { createShipTooltipFireMenu, publishShipTooltipFireMenuGlobals } from '../../source/public/client-ts/UI/shipTooltipFireMenu';
 import { createHangarShared } from '../../source/public/client-ts/hangarShared';
-import { createLegacyWorld } from './support/legacyWorld';
+import { expectRecorded, expectRecordedForAll } from './support/recorded';
 import { outcome, toPlain } from './support/plain';
 import { summarise } from './support/recorder';
 import { createRandom } from './support/random';
@@ -347,15 +348,6 @@ const shapeOf = (W: Any) => [...MY_KEYS.map((k) => [k, typeof W[k], W[k] && W[k]
     W.hangarBoxesPerCraftFromUnitSize === W.HangarShared.boxesPerCraftFromUnitSize, W.hangarBoxesPerCraftForEntry === W.HangarShared.boxesPerCraftForEntry];
 const stateOf = (fx: Fixture) => toPlain(fx.ships);
 
-function runLegacy(spec: Spec): Result {
-    const fx = makeFixture(spec.seed, spec.roomy);
-    const env: Env = { log: [] };
-    active = env;
-    const W = createLegacyWorld(['client/UI/shipTooltipMenu.js', 'client/UI/shipTooltipFireMenu.js'], makeGlobals(fx, spec));
-    const shape = shapeOf(W);
-    const steps = runSteps(W, fx, spec, env);
-    return { steps, shape, state: stateOf(fx) };
-}
 
 const GLOBAL_KEYS = ['gamedata', 'shipManager', 'HangarShared', 'officers', 'ShipTooltipMenu', 'ShipTooltipFireMenu', ...MY_KEYS];
 
@@ -382,6 +374,17 @@ function runTs(spec: Spec): Result {
     }
 }
 
+/** How many of `items`, written out whole, fit in `budget` bytes of JSON (at least `min`). */
+function fitting(items: readonly unknown[], budget: number, min = 0): number {
+    let used = 0, n = 0;
+    for (const item of items) {
+        used += (JSON.stringify(item) ?? '').length + 2;
+        if (used > budget && n >= min) break;
+        n++;
+    }
+    return n;
+}
+
 const SPECS: Spec[] = Array.from({ length: 50 }, (_, i) => ({
     seed: 7 + i * 41, roomy: i % 3 === 1, officers: i % 4 !== 2, pivoting: i % 5 !== 3
 }));
@@ -398,24 +401,29 @@ const positive = (name: string, r: Any): boolean => {
     return !!v;
 };
 
-describe('client/UI/shipTooltipFireMenu.js hangar / dock helper globals', () => {
-    const results = SPECS.map((spec) => ({ spec, legacy: runLegacy(spec), ts: runTs(spec) }));
+describe('client/UI/shipTooltipFireMenu hangar / dock helper globals', () => {
+    const results = SPECS.map((spec) => ({ spec, ts: runTs(spec) }));
 
-    it('publishes the same globals with the same names and arities', () => {
-        const { legacy, ts } = results[0]!;
-        expect(ts.shape).toEqual(legacy.shape);
-        expect((legacy.shape as Any[]).slice(0, MY_KEYS.length).every((s: Any) => s[1] === 'function')).toBe(true);
+    it('publishes the globals with their names and arities', async () => {
+        const { ts } = results[0]!;
+        await expectRecorded(ts.shape, 'shipTooltipFireMenu.hangar.shape');
+        expect((ts.shape as Any[]).slice(0, MY_KEYS.length).every((s: Any) => s[1] === 'function')).toBe(true);
     });
 
-    it.each(results.map((r) => [`seed ${r.spec.seed}${r.spec.roomy ? ' roomy' : ''} (officers ${r.spec.officers}, isPivoting ${r.spec.pivoting})`, r] as const))(
-        '%s: same results, call logs and final fixture', (_label, { legacy, ts }) => {
-            expect(ts.steps.length).toBe(legacy.steps.length);
-            for (let i = 0; i < legacy.steps.length; i++) expect([i, ts.steps[i]]).toEqual([i, legacy.steps[i]]);
-            expect(ts.state).toEqual(legacy.state);
-        });
+    it('every seed: results, call logs and final fixture', async () => {
+        // as many seeds written out whole as fit in ~100 KB, the rest as a digest; when not even one fits, the first
+        // seed's steps written out as far as ~100 KB goes
+        const runs = results.map((r) => ({ steps: r.ts.steps, state: r.ts.state }));
+        const shown = fitting(runs, 100_000);
+        await expectRecordedForAll('shipTooltipFireMenu.hangar.seeds', runs, (r) => r, shown);
+        if (shown === 0) {
+            const lines = [...runs[0]!.steps, { state: runs[0]!.state }];
+            await expectRecordedForAll('shipTooltipFireMenu.hangar.firstSeed', lines, (e) => e, fitting(lines, 100_000, 1));
+        }
+    });
 
     it('guards: every helper is called often, answers both ways, and rarely throws', () => {
-        const steps = results.flatMap((r) => r.legacy.steps);
+        const steps = results.flatMap((r) => r.ts.steps);
         const stats: Record<string, { n: number; pos: number; neg: number; threw: number }> = {};
         for (const [name, , res] of steps) {
             const s = (stats[name] ??= { n: 0, pos: 0, neg: 0, threw: 0 });
@@ -434,7 +442,7 @@ describe('client/UI/shipTooltipFireMenu.js hangar / dock helper globals', () => 
             expect.soft(s.threw / s.n, 'throw rate ' + k).toBeLessThan(0.15);
         }
         // The clear* helpers really remove orders and dirty the bays / rails.
-        const st = JSON.stringify(results.map((r) => r.legacy.state));
+        const st = JSON.stringify(results.map((r) => r.ts.state));
         expect.soft((st.match(/pendingLcvDockOrdersDirty/g) || []).length, 'LCV rails dirtied').toBeGreaterThanOrEqual(5);
         expect.soft((st.match(/pendingBayShipDockOrdersDirty/g) || []).length, 'bays dirtied').toBeGreaterThanOrEqual(5);
         const logged = new Set(steps.flatMap((s) => (s[3] as Any[]).map((e: Any) => e[0])));

@@ -1,7 +1,8 @@
 /**
- * Legacy vs TS: client/UI/ShipTooltip.js (window.ShipTooltip, the ship card), driven with the real menus of each world
- * (support/shipTooltipScenario: legacy ShipTooltipMenu / ShipTooltipMovementMenu vs their ports, the still-legacy
- * Initial Orders and Fire menus on top of each) and recorders for everything else.
+ * client/UI/ShipTooltip (window.ShipTooltip, the ship card, TS) against recorded runs (data/recorded/shipTooltip.*.json,
+ * recorded while still compared with the legacy .js, so they hold what legacy did), driven with the real menus
+ * (support/shipTooltipScenario: ShipTooltipMenu / ShipTooltipMovementMenu, the Initial Orders and Fire menus on top)
+ * and recorders for everything else.
  *
  * A seeded driver builds cards for seeded units (ships, bases, OSATs, flights with destroyed and damaged fighters,
  * mines masked or not, terrain and gates; own / ally / enemy; crits on C&C, engines, thrusters, scanners and a
@@ -21,9 +22,9 @@ import { outcome } from './support/plain';
 import { createRandom } from './support/random';
 import {
     type Any, type Collaborators, type Env, type Fixture, type Spec, type World, bump, deepPlain, dispatchCollect, installLayout, jq, layout, logFn, Offset,
-    pointer, runLegacy, runTs, SPEC_DEFAULTS, summarise, uninstallLayout, Weapon
+    pointer, runTs, SPEC_DEFAULTS, summarise, uninstallLayout, Weapon
 } from './support/shipTooltipScenario';
-import { expectSameLog } from './support/compare';
+import { expectRecorded, expectRecordedForAll } from './support/recorded';
 import { compareView, QUERY_VERBS, type LogPolicy } from './support/recorder';
 
 beforeAll(installLayout);
@@ -427,34 +428,44 @@ const POLICY: LogPolicy = {
         'officers.redlineThrustBonus', 'officers.mayRedlineLand', 'ew.elintRange', 'HangarShared.bayClaimedByShips', 'HangarShared.categoryForFlight']
 };
 
+/** How many of `items`, written out whole, fit in `budget` bytes of JSON (at least `min`). */
+function fitting(items: readonly unknown[], budget: number, min = 0): number {
+    let used = 0, n = 0;
+    for (const item of items) {
+        used += (JSON.stringify(item) ?? '').length + 2;
+        if (used > budget && n >= min) break;
+        n++;
+    }
+    return n;
+}
+
 const SPECS: Spec[] = Array.from({ length: Number(process.env.ST_N || 20) }, (_, i) => SPEC_DEFAULTS(i, 9101 + i * 53, 110));
 
-describe('client/UI/ShipTooltip.js', () => {
-    it('publishes the same constructors, prototypes, statics and buttons (incl. the legacy menus on top)', () => {
-        const legacy = runLegacy({ ...SPECS[0]!, rounds: 0 }, () => undefined);
+describe('client/UI/ShipTooltip', () => {
+    it('publishes the constructors, prototypes, statics and buttons (incl. the menus on top)', async () => {
         const ts = runTs({ ...SPECS[0]!, rounds: 0 }, () => undefined);
-        expect(ts.shape).toEqual(legacy.shape);
-        const shape = legacy.shape as Any;
+        await expectRecorded(ts.shape, 'shipTooltip.shape');
+        const shape = ts.shape as Any;
         expect(shape.ST.name).toBe('ShipTooltip');
         expect(shape.ST.keys.length).toBeGreaterThan(10);
         expect(shape.chain).toEqual([true, true, true]);
         expect(shape.Init.statics.ewButtons.length).toBeGreaterThan(15);
     });
 
-    describe.each(SPECS.map((s) => [`seed ${s.seed} (teams ${s.teams}, inGame ${s.inGame}, options ${s.gameOptions}, assets ${s.assets})`, s] as const))('%s', (_label, spec) => {
-        it('gives the same results, call logs, DOM and card state', () => {
-            const legacy = runLegacy(spec, drive);
-            const ts = runTs(spec, drive);
-            expectSameLog(ts.log, legacy.log, POLICY);
-        });
-    });
+    it('every seed: results, call logs (boundary view), DOM and card state', async () => {
+        // a seed's log is far too big to write out: all seeds only as a digest, and the first seed's log written out
+        // as far as ~100 KB goes (the rest of it as a digest)
+        await expectRecordedForAll('shipTooltip.seeds', SPECS, (spec) => compareView(runTs(spec, drive).log, POLICY), 0);
+        const first = compareView(runTs(SPECS[0]!, drive).log, POLICY);
+        await expectRecordedForAll('shipTooltip.firstSeed', first, (e) => e, fitting(first, 100_000, 1));
+    }, 120_000);
 
     it('guards: every method, every menu flavour and slot, docking, edges, folds, few throws', () => {
         const total: Record<string, number> = {};
         const steps: Any[] = [];
         const calls: Record<string, number> = {};
         for (const spec of SPECS.slice(0, 6)) {
-            const r = runLegacy(spec, drive);
+            const r = runTs(spec, drive);
             for (const [k, v] of Object.entries(r.stats)) total[k] = (total[k] ?? 0) + v;
             for (const e of r.log as Any[]) {
                 if (e[0] === 'step') steps.push(e);
@@ -463,7 +474,7 @@ describe('client/UI/ShipTooltip.js', () => {
         }
         const kept: Record<string, number> = {};
         for (const spec of SPECS.slice(0, 6)) {
-            for (const e of compareView(runLegacy(spec, drive).log, { ...POLICY, mode: 'boundary' }) as Any[]) {
+            for (const e of compareView(runTs(spec, drive).log, { ...POLICY, mode: 'boundary' }) as Any[]) {
                 if (e[0] !== 'step') { const k = e[0] === 'call' ? e[1] : e[0]; kept[k] = (kept[k] ?? 0) + 1; }
             }
         }
@@ -475,7 +486,7 @@ describe('client/UI/ShipTooltip.js', () => {
         const counts: Record<string, number> = {};
         const soft = (name: string, n: number, min: number) => { counts[name] = n; expect.soft(n, name).toBeGreaterThanOrEqual(min); };
         const sum = (re: RegExp) => Object.entries(total).filter(([k]) => re.test(k)).reduce((a, [, v]) => a + v, 0);
-        const shape = runLegacy({ ...SPECS[0]!, rounds: 0 }, () => undefined).shape as Any;
+        const shape = runTs({ ...SPECS[0]!, rounds: 0 }, () => undefined).shape as Any;
         for (const k of shape.ST.keys) soft(`m:${k}`, total[`m:${k}`] ?? 0, 30);
         for (const k of ['none', 'base', 'extra', 'movement', 'initial', 'fire']) soft(`menu ${k}`, sum(new RegExp(`^construct:${k}:`)), 10);
         for (const k of ['none', 'empty', 'dock', 'sheet']) soft(`options ${k}`, sum(new RegExp(`^construct:\\w+:${k}$`)), 10);

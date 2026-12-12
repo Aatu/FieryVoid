@@ -1,26 +1,18 @@
 /**
  * React UI, second group (Phase 4): helpers/ (seven plain-function modules) and the shared styled
- * pieces of the system menus (system/menuControls, system/activationMenu), legacy .js vs .ts.
+ * pieces of the system menus (system/menuControls, system/activationMenu), the .ts against recorded runs
+ * (data/recorded/reactHelpers.*.json, recorded while still compared with the legacy .js, so they hold what legacy did).
  *
- * - The plain functions run on the same seeded inputs (expectSameForAll): placement boxes, hit charts,
+ * - The plain functions run on seeded inputs (expectRecordedForAll): placement boxes, hit charts,
  *   hangar complements against a seeded shipManager.systems stand-in, the Special texts of every PHP
- *   system file, the menu-target store and the wheel ref driven through the same call sequences.
+ *   system file, the menu-target store and the wheel ref driven through call sequences.
  * - The styled pieces render through the component harness (support/reactHarness.ts) for every prop
- *   variant, compared on the DOM with each class as its CSS rules.
+ *   variant, recorded on the DOM with each class as its CSS rules.
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import * as React from 'react';
 import { describe, expect, it } from 'vitest';
-import * as LegacyBeside from 'legacyReact/helpers/besideWindow';
-import LegacyBuildComplement from 'legacyReact/helpers/buildComplement';
-import LegacyBuildHitChart from 'legacyReact/helpers/buildHitChart';
-import * as LegacyMenuTarget from 'legacyReact/helpers/menuTarget';
-import LegacyNonPassiveWheel from 'legacyReact/helpers/nonPassiveWheel';
-import * as LegacyPlace from 'legacyReact/helpers/placeTooltip';
-import * as LegacyRules from 'legacyReact/helpers/rulesText';
-import * as LegacyMenuControls from 'legacyReact/system/menuControls';
-import * as LegacyActivation from 'legacyReact/system/activationMenu';
 import * as TsBeside from '../../source/public/client-ts/UI/reactJs/helpers/besideWindow';
 import TsBuildComplement from '../../source/public/client-ts/UI/reactJs/helpers/buildComplement';
 import TsBuildHitChart from '../../source/public/client-ts/UI/reactJs/helpers/buildHitChart';
@@ -30,19 +22,25 @@ import * as TsPlace from '../../source/public/client-ts/UI/reactJs/helpers/place
 import * as TsRules from '../../source/public/client-ts/UI/reactJs/helpers/rulesText';
 import * as TsMenuControls from '../../source/public/client-ts/UI/reactJs/system/menuControls';
 import * as TsActivation from '../../source/public/client-ts/UI/reactJs/system/activationMenu';
-import { expectSameForAll, generate } from './support/compare';
+import { generate } from './support/compare';
+import { expectRecorded, expectRecordedForAll } from './support/recorded';
 import { createRandom } from './support/random';
 import { toPlain } from './support/plain';
-import { expectSameComponent, withGlobals } from './support/reactHarness';
+import { runComponent, withGlobals, type ComponentScenario } from './support/reactHarness';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 type Random = ReturnType<typeof createRandom>;
-const L = { beside: LegacyBeside as Any, place: LegacyPlace as Any, rules: LegacyRules as Any, target: LegacyMenuTarget as Any, menu: LegacyMenuControls as Any, act: LegacyActivation as Any };
 const T = { beside: TsBeside as Any, place: TsPlace as Any, rules: TsRules as Any, target: TsMenuTarget as Any, menu: TsMenuControls as Any, act: TsActivation as Any };
 
 function exportKeys(module: Any): string[] {
     return Object.keys(module).sort();
+}
+
+/** A TS component run as recorded: errors, outgoing calls and the DOM after each step (what the legacy comparison compared). */
+function tsRun(ts: React.ComponentType<Any>, scenario: ComponentScenario): Any {
+    const run = runComponent(ts, scenario);
+    return { errors: run.errors, calls: run.calls, snapshots: run.snapshots.map((s) => ({ label: s.label, dom: s.dom })) };
 }
 
 // ── Boxes ─────────────────────────────────────────────────────────────────────────────────────
@@ -60,13 +58,11 @@ function box(R: Random, view: { width: number; height: number }, minW = 10, maxW
 }
 
 describe('helpers/besideWindow and placeTooltip', () => {
-    it('constants and exports are the same', () => {
-        expect(exportKeys(T.beside)).toEqual(exportKeys(L.beside));
-        expect(exportKeys(T.place)).toEqual(exportKeys(L.place));
-        expect([T.beside.MENU_WIDTH, T.beside.EDGE_MARGIN, T.place.EDGE]).toEqual([L.beside.MENU_WIDTH, L.beside.EDGE_MARGIN, L.place.EDGE]);
+    it('constants and exports', async () => {
+        await expectRecorded({ beside: exportKeys(T.beside), place: exportKeys(T.place), constants: [T.beside.MENU_WIDTH, T.beside.EDGE_MARGIN, T.place.EDGE] }, 'reactHelpers.boxConstants');
     });
 
-    it('besideWindow places the menu the same', () => {
+    it('besideWindow places the menu', async () => {
         const R = createRandom(2021);
         const inputs = generate(1500, (i) => {
             const view = R.pick(VIEW_SIZES);
@@ -78,15 +74,15 @@ describe('helpers/besideWindow and placeTooltip', () => {
             if (icon && i % 13 === 0) { icon.top = view.height / 2; }
             return [icon, win, view.width, view.height] as const;
         });
-        const results = inputs.map((args) => L.beside.default(...args));
+        const results = inputs.map((args) => T.beside.default(...args));
         expect(results.filter((r) => r === null).length).toBeGreaterThan(50);
         for (const side of ['left', 'right', 'top', 'bottom']) {
             expect(results.filter((r) => r && side in r).length, side).toBeGreaterThan(50);
         }
-        expectSameForAll('besideWindow', inputs, (args) => L.beside.default(...args), (args) => T.beside.default(...args));
+        await expectRecordedForAll('reactHelpers.besideWindow', inputs, (args) => T.beside.default(...args));
     });
 
-    it('placeTooltip places the card the same', () => {
+    it('placeTooltip places the card', async () => {
         const R = createRandom(2022);
         const inputs = generate(1500, (i) => {
             const view = R.pick(VIEW_SIZES);
@@ -100,11 +96,11 @@ describe('helpers/besideWindow and placeTooltip', () => {
             if (i % 10 === 3) { const s = R.float(0.2, 1.5); icon.right = icon.left + s; icon.bottom = icon.top + s; }
             return [icon, win, size, view] as const;
         });
-        const results = inputs.map((args) => L.place.default(...args));
+        const results = inputs.map((args) => T.place.default(...args));
         // the cases spread over the four places and the clamps
         expect(new Set(results.map((r: Any) => r.left)).size).toBeGreaterThan(300);
         expect(results.filter((r: Any) => r.left === 8 || r.top === 8).length).toBeGreaterThan(50);
-        expectSameForAll('placeTooltip', inputs, (args) => L.place.default(...args), (args) => T.place.default(...args));
+        await expectRecordedForAll('reactHelpers.placeTooltip', inputs, (args) => T.place.default(...args));
     });
 });
 
@@ -137,16 +133,16 @@ function hitChartShip(R: Random, i: number): Any {
 }
 
 describe('helpers/buildHitChart', () => {
-    it('builds the same chart for seeded ships, bases and six-sided ships', () => {
+    it('builds the chart for seeded ships, bases and six-sided ships', async () => {
         const R = createRandom(2023);
         const ships = generate(600, (i) => hitChartShip(R, i));
-        const charts = ships.map((s) => LegacyBuildHitChart(s));
+        const charts = ships.map((s) => TsBuildHitChart(s));
         expect(charts.filter((c: Any[]) => c.some((s) => s.location >= 31)).length).toBeGreaterThan(30);
         expect(charts.filter((c: Any[]) => c.some((s) => s.name === 'Sections')).length).toBeGreaterThan(30);
         expect(charts.filter((c: Any[]) => c.some((s) => s.entries.some((e: Any) => e.name === 'Structure' && e.chance > 0))).length).toBeGreaterThan(100);
-        expectSameForAll('buildHitChart', ships, (s) => LegacyBuildHitChart(s), (s) => TsBuildHitChart(s));
-        // a ship without hitChart at all, and a missing ship (both throw or return the same)
-        expectSameForAll('buildHitChart edge', [undefined, null], (s) => LegacyBuildHitChart(s), (s) => TsBuildHitChart(s as Any));
+        await expectRecordedForAll('reactHelpers.buildHitChart', ships, (s) => TsBuildHitChart(s), 20);
+        // a ship without hitChart at all, and a missing ship
+        await expectRecordedForAll('reactHelpers.buildHitChart.edge', [undefined, null], (s) => TsBuildHitChart(s as Any));
     });
 });
 
@@ -185,23 +181,23 @@ function runComplement(build: (ship: Any) => unknown, c: Any): unknown {
 }
 
 describe('helpers/buildComplement', () => {
-    it('lists the same complement rows for seeded hangars and reserved bays', () => {
+    it('lists the complement rows for seeded hangars and reserved bays', async () => {
         const R = createRandom(2024);
         const cases = generate(800, (i) => complementCase(R, i));
-        const legacy = cases.map((c) => runComplement(LegacyBuildComplement, c) as Any);
-        const rows = legacy.flatMap((r) => r.rows as string[]);
+        const results = cases.map((c) => runComplement(TsBuildComplement, c) as Any);
+        const rows = results.flatMap((r) => r.rows as string[]);
         for (const pattern of [/ Reska Light Fighters$/, /Hunter-Killers$/, /^\d+ Fighters$/, /^\d+ Light Fighters$/, /Shuttles$/, /Breaching Pods$/, /^\d+ LCVs$/]) {
             expect(rows.filter((r) => pattern.test(r)).length, String(pattern)).toBeGreaterThan(5);
         }
         expect(rows.filter((r) => /^(\d+) Reska/.test(r) && Number(/^(\d+)/.exec(r)?.[1]) > 12).length, 'merged bays').toBeGreaterThan(0);
-        expectSameForAll('buildComplement', cases, (c) => runComplement(LegacyBuildComplement, c), (c) => runComplement(TsBuildComplement, c));
+        await expectRecordedForAll('reactHelpers.buildComplement', cases, (c) => runComplement(TsBuildComplement, c), 30);
     });
 });
 
 // ── Menu target ───────────────────────────────────────────────────────────────────────────────
 
 describe('helpers/menuTarget', () => {
-    it('stores, matches and repaints the same through a seeded call sequence', () => {
+    it('stores, matches and repaints through a seeded call sequence', async () => {
         const R = createRandom(2025);
         const ships = [{ id: 1 }, { id: 1 }, { id: 2 }];
         const systems = [{ id: 5 }, { id: 5 }, { id: 6 }, { id: '5' }];
@@ -220,17 +216,17 @@ describe('helpers/menuTarget', () => {
                 return [step.op, result, updates.length - before];
             });
         };
-        const legacy = run(L.target);
-        expect(legacy.filter(([op, r]) => op === 'is' && r === true).length).toBeGreaterThan(30);
-        expect(legacy.filter(([op, , u]) => op === 'set' && u === 1).length).toBeGreaterThan(30);
-        expect(run(T.target)).toEqual(run(L.target));
+        const results = run(T.target);
+        expect(results.filter(([op, r]) => op === 'is' && r === true).length).toBeGreaterThan(30);
+        expect(results.filter(([op, , u]) => op === 'set' && u === 1).length).toBeGreaterThan(30);
+        await expectRecorded(results, 'reactHelpers.menuTarget');
     });
 });
 
 // ── Wheel ref ─────────────────────────────────────────────────────────────────────────────────
 
 describe('helpers/nonPassiveWheel', () => {
-    it('attaches, swaps and detaches the same, and cancels the scroll', () => {
+    it('attaches, swaps and detaches, and cancels the scroll', async () => {
         const R = createRandom(2026);
         const actions = generate(300, () => R.pick(['bind0', 'bind1', 'bind0', 'null', 'wheel0', 'wheel1', 'wheel0', 'wheel1']));
         const run = (make: Any) => {
@@ -250,10 +246,10 @@ describe('helpers/nonPassiveWheel', () => {
             nodes.forEach((n) => n.remove());
             return { out, handled };
         };
-        const legacy = run(LegacyNonPassiveWheel);
-        expect(legacy.out.filter((o) => Array.isArray(o) && o[1] === true && o[2] === 1).length).toBeGreaterThan(30);
-        expect(legacy.out.filter((o) => Array.isArray(o) && o[1] === false && o[2] === 0).length).toBeGreaterThan(30);
-        expect(run(TsNonPassiveWheel)).toEqual(legacy);
+        const results = run(TsNonPassiveWheel);
+        expect(results.out.filter((o) => Array.isArray(o) && o[1] === true && o[2] === 1).length).toBeGreaterThan(30);
+        expect(results.out.filter((o) => Array.isArray(o) && o[1] === false && o[2] === 0).length).toBeGreaterThan(30);
+        await expectRecorded(results, 'reactHelpers.nonPassiveWheel');
     });
 });
 
@@ -284,13 +280,11 @@ const SYNTHETIC = ['<br>', '<BR/>', '<br />', ' - Mode A: 1d10', '\tsub: tabbed'
     '<i>literal</i>', '', '   ', 'ABCDEFGHI jkl ok', 'Xy ABCDEFGHIJ abcde', ' - k: ' + 'v'.repeat(44), ' - j: ' + 'w'.repeat(43), '<b></b>x', 'a<b></b>', 'Energy Web: -20 to hit', ' - a: 1', ' - b: 2', ' - c: ' + 'z'.repeat(50)];
 
 describe('helpers/rulesText', () => {
-    it('exports and constants are the same', () => {
-        expect(exportKeys(T.rules)).toEqual(exportKeys(L.rules));
-        expect(T.rules.BRIEF_LINES).toBe(L.rules.BRIEF_LINES);
-        expect([...T.rules.FULL_RULES_SYSTEMS]).toEqual([...L.rules.FULL_RULES_SYSTEMS]);
+    it('exports and constants', async () => {
+        await expectRecorded({ keys: exportKeys(T.rules), BRIEF_LINES: T.rules.BRIEF_LINES, FULL_RULES_SYSTEMS: [...T.rules.FULL_RULES_SYSTEMS] }, 'reactHelpers.rulesConstants');
     });
 
-    it('parses, shortens, tables and bolds the same for the PHP Special texts', () => {
+    it('parses, shortens, tables and bolds the PHP Special texts', async () => {
         const pieces = specialPieces();
         expect(pieces.length).toBeGreaterThan(1000);
         const R = createRandom(2027);
@@ -307,13 +301,13 @@ describe('helpers/rulesText', () => {
                 shows: systems.map((s) => rules.showsAllRules(s)),
             };
         };
-        const legacy = texts.map(all(L.rules));
-        const kinds = legacy.flatMap((r: Any) => r.items.map((x: Any) => x.kind));
+        const results = texts.map(all(T.rules));
+        const kinds = results.flatMap((r: Any) => r.items.map((x: Any) => x.kind));
         for (const kind of ['item', 'sub', 'head', 'warn']) expect(kinds.filter((k) => k === kind).length, kind).toBeGreaterThan(50);
-        expect(legacy.filter((r: Any) => r.blocks.some((b: Any) => b.type === 'table')).length).toBeGreaterThan(30);
-        expect(legacy.filter((r: Any) => r.brief[1] < r.items.length && r.brief[2] === r.items.length).length).toBeGreaterThan(30);
-        expect(legacy.filter((r: Any) => r.bold.some((s: Any[]) => s.some((x) => x.bold))).length).toBeGreaterThan(10);
-        expectSameForAll('rulesText', texts, all(L.rules), all(T.rules));
+        expect(results.filter((r: Any) => r.blocks.some((b: Any) => b.type === 'table')).length).toBeGreaterThan(30);
+        expect(results.filter((r: Any) => r.brief[1] < r.items.length && r.brief[2] === r.items.length).length).toBeGreaterThan(30);
+        expect(results.filter((r: Any) => r.bold.some((s: Any[]) => s.some((x) => x.bold))).length).toBeGreaterThan(10);
+        await expectRecordedForAll('reactHelpers.rulesText', texts, all(T.rules), 20);
     });
 });
 
@@ -324,11 +318,8 @@ const exportOf = (module: Any, name: string) => ({ ink, ...props }: Any) =>
     React.createElement(module[name], ink ? { ...props, $ink: module.SECTION_INK[ink] } : props);
 
 describe('system/menuControls and activationMenu', () => {
-    it('tokens and exports are the same', () => {
-        expect(exportKeys(T.menu)).toEqual(exportKeys(L.menu));
-        expect(exportKeys(T.act)).toEqual(exportKeys(L.act));
-        expect(toPlain(T.menu.MENU_CHROME)).toEqual(toPlain(L.menu.MENU_CHROME));
-        expect(toPlain(T.menu.SECTION_INK)).toEqual(toPlain(L.menu.SECTION_INK));
+    it('tokens and exports', async () => {
+        await expectRecorded({ menu: exportKeys(T.menu), act: exportKeys(T.act), MENU_CHROME: toPlain(T.menu.MENU_CHROME), SECTION_INK: toPlain(T.menu.SECTION_INK) }, 'reactHelpers.menuTokens');
     });
 
     const INKS = [undefined, 'enh', 'damage', 'crit', 'officer'];
@@ -349,25 +340,21 @@ describe('system/menuControls and activationMenu', () => {
         ['SectionDivider', BOOLS.map(($chrome) => ({ $chrome }))],
     ];
     for (const [name, variants] of menuCases) {
-        it(`menuControls ${name} renders the same in every variant`, () => {
-            for (const props of variants) {
-                const children = name === 'ValueInput' ? undefined : 'x';
-                const run = expectSameComponent(exportOf(L.menu, name), exportOf(T.menu, name), {
-                    label: `${name} ${JSON.stringify(props)}`,
-                    setup: () => ({ props: { ...props, children } })
-                });
-                expect(JSON.stringify(run.snapshots[0]?.dom).length).toBeGreaterThan(40);
-            }
+        it(`menuControls ${name} renders in every variant`, async () => {
+            const children = name === 'ValueInput' ? undefined : 'x';
+            const scenario = (props: Any): ComponentScenario => ({ label: `${name} ${JSON.stringify(props)}`, setup: () => ({ props: { ...props, children } }) });
+            for (const props of variants) expect(JSON.stringify(tsRun(exportOf(T.menu, name), scenario(props)).snapshots[0]?.dom).length).toBeGreaterThan(40);
+            await expectRecordedForAll(`reactHelpers.menuControls.${name}`, variants, (props) => tsRun(exportOf(T.menu, name), scenario(props)), 6);
         });
     }
 
-    it('section bars stacked in a body render the same (the :first-child rule)', () => {
+    it('section bars stacked in a body (the :first-child rule)', async () => {
         const stack = (module: Any) => () => React.createElement(module.SectionBody, { $ink: module.SECTION_INK.crit },
             React.createElement(module.CritSectionHeader, { key: 1 }, 'Critical Effects'),
             React.createElement(module.DamageSectionHeader, { key: 2 }, 'Damage'),
             React.createElement(module.SectionDivider, { key: 3, $chrome: true }),
             React.createElement(module.MenuRow, { key: 4, $gold: true }, React.createElement(module.ActionButton, { $ink: module.SECTION_INK.enh }, '+')));
-        expectSameComponent(stack(L.menu), stack(T.menu), { label: 'stack', setup: () => ({ props: {} }) });
+        await expectRecorded(tsRun(stack(T.menu), { label: 'stack', setup: () => ({ props: {} }) }), 'reactHelpers.menuControls.stack');
     });
 
     const actCases: Array<[string, Any[]]> = [
@@ -375,14 +362,10 @@ describe('system/menuControls and activationMenu', () => {
         ['ActionButton', BOOLS.flatMap((disabled) => BOOLS.flatMap(($active) => [undefined, 'activate', 'deactivate'].map(($variant) => ({ disabled, $active, $variant }))))],
     ];
     for (const [name, variants] of actCases) {
-        it(`activationMenu ${name} renders the same in every variant`, () => {
-            for (const props of variants) {
-                const run = expectSameComponent(exportOf(L.act, name), exportOf(T.act, name), {
-                    label: `${name} ${JSON.stringify(props)}`,
-                    setup: () => ({ props: { children: 'x', ...props } })
-                });
-                expect(JSON.stringify(run.snapshots[0]?.dom).length).toBeGreaterThan(40);
-            }
+        it(`activationMenu ${name} renders in every variant`, async () => {
+            const scenario = (props: Any): ComponentScenario => ({ label: `${name} ${JSON.stringify(props)}`, setup: () => ({ props: { children: 'x', ...props } }) });
+            for (const props of variants) expect(JSON.stringify(tsRun(exportOf(T.act, name), scenario(props)).snapshots[0]?.dom).length).toBeGreaterThan(40);
+            await expectRecordedForAll(`reactHelpers.activationMenu.${name}`, variants, (props) => tsRun(exportOf(T.act, name), scenario(props)), 6);
         });
     }
 });
