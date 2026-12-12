@@ -60,6 +60,8 @@ export const WEAR_FREQUENCY = 30;
  */
 export const SPARK_CLUSTERS_PER_SECTION = [6, 10] as const;
 export const SPARKS_PER_CLUSTER = [4, 8] as const;
+/** The fires (sparks) drawn at all: off for now (user, 2026-12-12); the soot and its embers stay. */
+export const SPARKS_ON = false;
 export const SPARK_SPREAD = 0.0045;
 export const SPARK_SIZE = 0.035;
 
@@ -174,7 +176,9 @@ export function applyDamage(holder: Object3D, damage: ModelDamage, seed: string,
         mesh.userData.wear = uniforms;
         mesh.onBeforeRender = follow;
     }
-    if (sections.length) addSparks(holder, frame, meshes, sections, seed, modelLength);
+    // the embers drift: the board keeps drawing while it is in view (ShipModels3D.sync)
+    if (sections.length) holder.userData.damageAnimated = true;
+    if (sections.length && SPARKS_ON) addSparks(holder, frame, meshes, sections, seed, modelLength);
 }
 
 

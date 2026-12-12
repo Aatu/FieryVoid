@@ -530,8 +530,8 @@ export class ShipModels3D {
                 const spin = settings?.spin ?? null;
                 const turning = applySpin(holder, spin, spin ? spinAngle(spin, time, icon.ship.id) : 0);
                 if (turning && spin!.rpm !== 0 && inView(icon.mesh, focus)) this.spinningInView = true;
-                // a damaged ship's sparks flicker (modelDamage.ts): the board keeps drawing as for a spin
-                if (holder.userData.sparks && holder.visible && inView(icon.mesh, focus)) this.spinningInView = true;
+                // a damaged ship's embers drift and sparks flicker (modelDamage.ts): the board keeps drawing as for a spin
+                if (holder.userData.damageAnimated && holder.visible && inView(icon.mesh, focus)) this.spinningInView = true;
                 // a field of asteroids' rocks tumble (asteroids3D.ts)
                 if (holder.userData.path?.startsWith?.(PROCEDURAL_PREFIX) && tumbleAsteroids(holder, time) && inView(icon.mesh, focus)) this.spinningInView = true;
                 // only what is on the board: a ship destroyed in an earlier turn has its icon taken off it
