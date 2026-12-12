@@ -760,7 +760,7 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 
 	/* THE ELECTROMAGNETIC STORM (server: EMStormRule, EM_STORM_PLAN.md R4) - gamedata.rules.emStorm. The whole map: the
 	   nebula's painting in blues (nebulaPainting.getStormCanvas), one board plane in the nebula's two layers - in 2D only;
-	   in 3D it is the sky (SkyDome.setNebula). Its lightning crackles over it (emStormBolts.ts, webglScene).
+	   in 3D it is the sky (SkyDome.setNebula), lightning in it (skyLightning.ts).
 	   ABOVE the nebula (-650) and the dust (-600) - it is weather in them - and below the hex grid (-500). A whole-board
 	   plane, so it goes with the map background. mapPreview.EM_STORM_ARCS is its flat stand-in in Create Game and the lobby. */
 	const EM_STORM_KEY = 'emstorm';

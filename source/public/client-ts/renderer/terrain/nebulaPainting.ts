@@ -1,7 +1,7 @@
 // The nebula's look (gamedata.rules.nebula): one tile of gas painted on a canvas, seamless, the same every load. In 2D
 // it is laid over the whole board in two layers (BallisticIconContainer generateNebula, NEBULA_LAYERS); in 3D it is
 // the sky (SkyDome.setNebula), the same two layers wrapped round the view. The electromagnetic storm uses the same
-// painting in blues (getStormCanvas), its lightning over it (emStormBolts.ts).
+// painting in blues (getStormCanvas), with lightning in its 3D sky (skyLightning.ts).
 export const NEBULA_TEXTURE_SIZE = 1024;
 export const NEBULA_LAYERS = [
 	{ tile: 26, rotation: 0.35, opacity: 0.6 },

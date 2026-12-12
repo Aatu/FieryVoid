@@ -23,8 +23,7 @@ import type { CoordinateConverter } from '../lib/coordinateConverter';
 import type { KeyBinding } from '../Settings';
 import type { phaseDirector } from './PhaseDirector';
 import type { webglHexGridRenderer } from './webglHexGridRenderer';
-import { backgroundOpacity, isMapBackgroundOff, type StarField } from './terrain/StarField';
-import { StormBolts } from './emStormBolts';
+import { backgroundOpacity, type StarField } from './terrain/StarField';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -128,9 +127,6 @@ export class webglScene {
     declare lastSpinFrame?: number;
     /** The jump vortices as burning cones (jumpVortex3D.ts), made on the first frame. */
     declare jumpCones?: JumpVortexCones;
-    /** The electromagnetic storm's lightning (emStormBolts.ts), in a storm game. */
-    declare stormBolts?: StormBolts;
-    declare lastBoltFrame?: number;
     declare renderBurst: number;
     // Set outside the constructor.
     declare renderer: WebGLRenderer;
@@ -348,19 +344,7 @@ export class webglScene {
             if (spinning) this.lastSpinFrame = now;
         }
 
-        // the electromagnetic storm's lightning: a frame while a bolt shows, or when the next one is due
-        let crackling = false;
-        if (window.gamedata?.rules?.emStorm && typeof this.renderer.getDrawingBufferSize === 'function') {
-            if (!this.stormBolts) {
-                this.stormBolts = new StormBolts();
-                this.scene.add(this.stormBolts.group);
-            }
-            const now = performance.now();
-            crackling = this.stormBolts.wantsFrame(now, this.lastBoltFrame ?? 0);
-            if (crackling) this.lastBoltFrame = now;
-        }
-
-        if (this.framesToRender <= 0 && !zooming && !animating && !spinning && !crackling) {
+        if (this.framesToRender <= 0 && !zooming && !animating && !spinning) {
             return; // Idle: skip the expensive phase + WebGL render this frame.
         }
 
@@ -368,10 +352,6 @@ export class webglScene {
             this.framesToRender--;
         }
 
-        if (this.stormBolts) {
-            const centre = this.view3D && this.rig3D ? this.rig3D.target : this.camera.position;
-            this.stormBolts.update(performance.now(), !isMapBackgroundOff(), centre, Math.max(this.width, this.height) * this.zoom * 0.5, this.zoom);
-        }
         this.phaseDirector.render(this.scene, this.coordinateConverter, this.zoom);
         // Draw order from renderOrder, not z (3D view step 1b, renderer/drawOrder.ts). The pass needs
         // the world matrices, so update them here and let renderer.render skip its own update.

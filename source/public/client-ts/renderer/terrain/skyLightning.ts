@@ -1,5 +1,4 @@
-// 3D view, the electromagnetic storm's sky (SkyDome.ts): lightning far off in the storm's clouds, as the board's own
-// bolts (emStormBolts.ts) crackle on the board. Now and then a bolt strikes somewhere round where the camera looks: a
+// 3D view, the electromagnetic storm's sky (SkyDome.ts): lightning far off in the storm's clouds. Now and then a bolt strikes somewhere round where the camera looks: a
 // forking random walk over the sky (directions), drawn by the sky's shader as a glow and a white core, lighting the
 // gas round it for a moment; between bolts, now and then a sheet flash - the clouds lit from inside, no bolt seen.
 //
