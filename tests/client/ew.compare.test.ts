@@ -1,5 +1,6 @@
 /**
- * Legacy vs TS: client/ew.js (window.ew).
+ * client/ew.js (window.ew) against recorded results (data/recorded/ew.*.json, recorded while still compared with
+ * the legacy client, so they hold what legacy answered).
  *
  * Only ew.js is loaded for real. Its self-calls (ew.X) go to the real object under test in each world.
  * Everything else it talks to is still legacy or page state: shipManager (and its systems, criticals and
@@ -17,17 +18,18 @@
  * (Pre-Firing / Firing) window; the ELINT module routing (max-flow) both through the fixture and on
  * random graphs; the shortfall notices; a random sequence of assignments and de-assignments (AssignOEW,
  * assignEW, deassignEW, the two button handlers, removeEW, convertUnusedToDEW); the EW Detector ladder;
- * and the show-all functions, which throw (no adEWindicators, no drawEntities) - the errors compare.
+ * and the show-all functions, which throw (no adEWindicators, no drawEntities) - the errors are recorded.
  *
- * Each world builds its own copy of the fixture from the same seed; results (including thrown errors),
- * call logs (with the touched ships' EW after every mutating step) and the final fixture state must match.
+ * Each run builds its own copy of the fixture from the seed; results (including thrown errors),
+ * call logs (with the touched ships' EW after every mutating step) and the final fixture state are recorded.
  */
 import { describe, expect, it } from 'vitest';
 import { loadPortedFiles } from '../../source/public/client-ts/publish';
-import { createLegacyWorld, loadJQuery, type LegacyWorld } from './support/legacyWorld';
+import { loadJQuery } from './support/legacyWorld';
 import { forInKeys, outcome, toPlain } from './support/plain';
 import { summarise } from './support/recorder';
 import { createRandom } from './support/random';
+import { expectRecorded, expectRecordedForAll } from './support/recorded';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -410,18 +412,6 @@ function runSteps(P: Any, fx: Fixture, spec: Spec, env: Env, G: Any) {
 
 interface Result { log: unknown[]; state: unknown; shape: unknown }
 
-function runLegacy(spec: Spec): Result {
-    const env: Env = { log: [] };
-    active = env;
-    const fx = makeFixture(spec.seed);
-    const globals = makeCollaborators(fx, spec);
-    const W: LegacyWorld = createLegacyWorld(['client/ew.js'], globals);
-    const P = W.ew;
-    const shape = { keys: forInKeys(P), plain: toPlain(P) };
-    runSteps(P, fx, spec, env, W);
-    return { log: env.log, state: toPlain(fx.ships), shape };
-}
-
 function runTs(spec: Spec): Result {
     const env: Env = { log: [] };
     active = env;
@@ -459,30 +449,28 @@ const SPECS: Spec[] = Array.from({ length: Number(process.env.EW_N || 40) }, (_,
     seed: 7001 + i * 41, officers: i % 3 !== 2, nebula: NEBULA[i % 6]!, savedOrders: SAVED[i % 4]!
 }));
 
-const allLegacySteps: Any[] = [];
-const allLegacyLog: Any[] = [];
+const allSteps: Any[] = [];
+const allLog: Any[] = [];
 
 describe('client/ew.js (window.ew)', () => {
-    it('publishes the same members, in the same order, with the same names', () => {
-        const legacy = runLegacy(SPECS[0]!);
+    it('publishes the same members, in the same order, with the same names', async () => {
         const ts = runTs(SPECS[0]!);
-        expect(ts.shape).toEqual(legacy.shape);
-        expect((legacy.shape as Any).keys.length).toBe(76);
+        await expectRecorded(ts.shape, 'ew.shape');
+        expect((ts.shape as Any).keys.length).toBe(76);
     });
 
-    describe.each(SPECS.map((s) => [`seed ${s.seed}${s.officers ? '' : ' (no officers)'} nebula ${s.nebula}, savedOrders ${s.savedOrders}`, s] as const))('%s', (_label, spec) => {
-        it('gives the same results, call logs and final fixture state', () => {
-            const legacy = runLegacy(spec);
+    it('every seed: results, call logs and final fixture state', async () => {
+        await expectRecordedForAll('ew.seeds', SPECS, (spec) => {
             const ts = runTs(spec);
-            expect(ts.log.length).toBe(legacy.log.length);
-            ts.log.forEach((entry, i) => expect([i, entry]).toEqual([i, legacy.log[i]]));
-            expect(ts.state).toEqual(legacy.state);
-            for (const e of legacy.log as Any[]) { allLegacyLog.push(e); if (e[0] === 'step') allLegacySteps.push(e); }
-        });
+            for (const e of ts.log as Any[]) { allLog.push(e); if (e[0] === 'step') allSteps.push(e); }
+            return { log: ts.log, state: ts.state };
+        }, 0); // a seed's log is far too big to write out: all seeds only as a digest
+        // One seed's log written out for readable diffs (its first 1100 entries; the rest of it as a digest).
+        await expectRecordedForAll('ew.firstSeed', runTs(SPECS[0]!).log, (e) => e, 1100);
     });
 
     it('guards: every method is called often, reaches several answers, and mostly does not throw', () => {
-        const steps = allLegacySteps.filter((e) => !e[4]);
+        const steps = allSteps.filter((e) => !e[4]);
         const stats = new Map<string, { n: number; t: number; f: number; threw: number; values: Set<string> }>();
         for (const e of steps) {
             const st = stats.get(e[1]) ?? { n: 0, t: 0, f: 0, threw: 0, values: new Set<string>() };
@@ -495,7 +483,7 @@ describe('client/ew.js (window.ew)', () => {
             }
             stats.set(e[1], st);
         }
-        if (process.env.EW_STATS) console.info(`steps ${steps.length}, log ${allLegacyLog.length}`);
+        if (process.env.EW_STATS) console.info(`steps ${steps.length}, log ${allLog.length}`);
         if (process.env.EW_STATS) {
             console.info([...stats].map(([m, s]) => `${m} n=${s.n} t=${s.t} f=${s.f} threw=${s.threw} vals=${s.values.size}`).join('\n'));
             const msgs = new Map<string, number>();
@@ -503,11 +491,11 @@ describe('client/ew.js (window.ew)', () => {
             console.info([...msgs].sort((x, y) => y[1] - x[1]).slice(0, 40).map(([k, n]) => `THROW ${n} ${k}`).join('\n'));
         }
         expect.soft(steps.length).toBeGreaterThan(100000);
-        const W = createLegacyWorld(['client/ew.js']);
-        const legacyMethods = Object.keys(W.ew).filter((k) => typeof W.ew[k] === 'function');
+        const plain = (runTs(SPECS[0]!).shape as Any).plain;
+        const methods = Object.keys(plain).filter((k) => String(plain[k]).startsWith('[function'));
         const MIN: Record<string, number> = { showAllEnemyEW: 150, showAllFriendlyEW: 150, isLateEwPhase: 150, collectEwDetectors: 150, noteElintShortfall: 300,
             buttonAssignEW: 300, removeEW: 300, elintModuleCovers: 1000 };
-        for (const m of legacyMethods) expect.soft(stats.get(m)?.n ?? 0, m).toBeGreaterThanOrEqual(MIN[m] ?? 400);
+        for (const m of methods) expect.soft(stats.get(m)?.n ?? 0, m).toBeGreaterThanOrEqual(MIN[m] ?? 400);
         const BOOLEAN = ['isFlightEwPool', 'hasElintModules', 'isCoveredByElintModule', 'elintModuleCovers', 'isTargetDistByOtherElint', 'checkLCVSensors',
             'checkRestrictedEW', 'isEwSuspended', 'checkInELINTDistance', 'isLateEwPhase', 'isLateEwWindowOpen', 'canAllocateEwNow', 'canDeallocateEwNow', 'convertUnusedToDEW'];
         for (const m of BOOLEAN) {
@@ -516,11 +504,11 @@ describe('client/ew.js (window.ew)', () => {
         }
         const VOID = ['AssignOEW', 'buttonAssignEW', 'assignEW', 'buttonDeassignEW', 'deassignEW', 'removeEW', 'noteElintShortfall', 'showAllEnemyEW', 'showAllFriendlyEW',
             'isFlightEwType', 'isLateEwPhase', 'getElintShortfalls'];
-        for (const m of legacyMethods.filter((x) => !BOOLEAN.includes(x) && !VOID.includes(x))) {
+        for (const m of methods.filter((x) => !BOOLEAN.includes(x) && !VOID.includes(x))) {
             expect.soft(stats.get(m)!.values.size, `${m} distinct answers`).toBeGreaterThanOrEqual(3);
         }
         const THROWY: Record<string, number> = { showAllEnemyEW: 1.01, showAllFriendlyEW: 1.01, assignEW: 0.3, deassignEW: 0.3, buttonDeassignEW: 0.3, buttonAssignEW: 0.3 };
-        for (const m of legacyMethods) {
+        for (const m of methods) {
             const st = stats.get(m)!;
             expect.soft(st.threw / st.n, `${m} throw rate`).toBeLessThan(THROWY[m] ?? 0.12);
         }
@@ -530,7 +518,7 @@ describe('client/ew.js (window.ew)', () => {
             expect.soft(thrown(m).filter((t) => t === 'ReferenceError: drawEntities is not defined').length, `${m} drawEntities`).toBeGreaterThanOrEqual(10);
             expect.soft(thrown(m).filter((t) => t === 'TypeError: ew.adEWindicators is not a function').length, `${m} adEWindicators`).toBeGreaterThanOrEqual(10);
         }
-        const logText = allLegacyLog.map((e) => JSON.stringify(e));
+        const logText = allLog.map((e) => JSON.stringify(e));
         const count = (text: string) => logText.filter((t) => t.includes(text)).length;
         for (const msg of ['is outside every ELINT module arc', 'can be paid by the ELINT modules -', 'can be paid by the scanner and the ELINT modules covering it',
             'can be paid by the ELINT modules covering it', 'the other point is lost', 'are lost', 'cannot use blanket protection']) {
@@ -538,7 +526,7 @@ describe('client/ew.js (window.ew)', () => {
         }
         for (const ev of ['webglScene.customEvent', 'officers.elintRange', 'officers.ballisticBlanket', 'officers.savedEwBonus', 'nebula.isActive', 'mathlib.isLoSBlocked',
             'pos.distanceTo', 'weaponManager.isOnWeaponArc', 'power.getBoost', 'shipManager.getProjectionOrigin', 'savedOrders.showNotice']) {
-            expect.soft(allLegacyLog.filter((e) => e[0] === ev).length, ev).toBeGreaterThanOrEqual(20);
+            expect.soft(allLog.filter((e) => e[0] === ev).length, ev).toBeGreaterThanOrEqual(20);
         }
         const okOf = (m: string) => steps.filter((e) => e[1] === m && 'ok' in e[3]).map((e) => e[3].ok);
         // Max-flow: points on module sinks, re-routed paths (more than one move), dead ends, partly carried rows.
@@ -555,7 +543,7 @@ describe('client/ew.js (window.ew)', () => {
         expect.soft(okOf('collectEwDetectors').filter((v) => v.length > 0).length, 'detectors').toBeGreaterThanOrEqual(30);
         // Late-window allocations went through (an EW change logged outside phase 1 is hard to see here; count allowed late clicks).
         expect.soft(steps.filter((e) => e[1] === 'canAllocateEwNow' && e[3].ok === true).length).toBeGreaterThanOrEqual(50);
-        const datas = allLegacyLog.filter((e) => e[0] === 'data').map((e) => e[1]);
+        const datas = allLog.filter((e) => e[0] === 'data').map((e) => e[1]);
         expect.soft(datas.filter((d) => d === '').length, 'button cleared the entry').toBeGreaterThanOrEqual(10);
     });
 });

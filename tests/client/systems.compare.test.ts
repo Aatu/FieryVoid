@@ -1,5 +1,6 @@
 /**
- * Legacy vs TS: client/systems.js (window.shipManager.systems).
+ * client/systems.js (window.shipManager.systems) against recorded results (data/recorded/systems.*.json, recorded
+ * while still compared with the legacy client, so they hold what legacy answered).
  *
  * Only systems.js is loaded for real. Its self-calls (shipManager.systems.X, this.isDestroyed) go to
  * the real namespace under test in each world. Everything else it talks to is still legacy: the other
@@ -10,16 +11,16 @@
  * the fixture builds real instances of them so the instanceof branches run both ways. staticShips and
  * gamedata.allShips (the two blueprint catalogues) are present or absent per scenario.
  *
- * Each world builds its own copy of the fixture from the same seed; results (including thrown
+ * Each run builds its own copy of the fixture from the seed; results (including thrown
  * errors), call logs and the fixture state afterwards (initializeSystem and shipHasRestrictedHangar
- * write to it) must all match.
+ * write to it) are recorded.
  */
 import { describe, expect, it } from 'vitest';
 import { loadPortedFiles } from '../../source/public/client-ts/publish';
-import { createLegacyWorld, type LegacyWorld } from './support/legacyWorld';
 import { forInKeys, outcome, toPlain } from './support/plain';
 import { summarise } from './support/recorder';
 import { createRandom } from './support/random';
+import { expectRecorded, expectRecordedForAll } from './support/recorded';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -447,19 +448,6 @@ function runSteps(SYS: Any, fx: Fixture, spec: Spec, env: Env, G: Any) {
 
 interface Result { log: unknown[]; state: unknown; shape: unknown }
 
-function runLegacy(spec: Spec): Result {
-    const env: Env = { log: [] };
-    active = env;
-    const C = makeCtors();
-    const fx = makeFixture(spec.seed, C);
-    const { globals, consoleStub } = makeCollaborators(fx, spec, C);
-    const W: LegacyWorld = createLegacyWorld(['client/systems.js'], { ...globals, console: consoleStub });
-    const SYS = W.shipManager.systems;
-    const shape = { keys: forInKeys(SYS), plain: toPlain(SYS), namespaces: Object.keys(W.shipManager) };
-    runSteps(SYS, fx, spec, env, W);
-    return { log: env.log, state: toPlain({ ships: fx.ships, staticShips: fx.staticShips, allShips: fx.allShips }), shape };
-}
-
 function runTs(spec: Spec): Result {
     const env: Env = { log: [] };
     active = env;
@@ -501,29 +489,27 @@ const SPECS: Spec[] = Array.from({ length: 60 }, (_, i) => ({
     cpd: i % 5 < 2
 }));
 
-const allLegacySteps: Any[] = [];
+const allSteps: Any[] = [];
 
 describe('client/systems.js (window.shipManager.systems)', () => {
-    it('publishes the same members, in the same order, with the same names', () => {
-        const legacy = runLegacy(SPECS[0]!);
+    it('publishes the same members, in the same order, with the same names', async () => {
         const ts = runTs(SPECS[0]!);
-        expect(ts.shape).toEqual(legacy.shape);
-        expect((legacy.shape as Any).keys.length).toBe(55);
+        await expectRecorded(ts.shape, 'systems.shape');
+        expect((ts.shape as Any).keys.length).toBe(55);
     });
 
-    describe.each(SPECS.map((s) => [`seed ${s.seed}${s.staticShips ? '' : ' (no staticShips)'}${s.allShips ? '' : ' (no allShips)'}`, s] as const))('%s', (_label, spec) => {
-        it('gives the same results, call logs and final fixture state', () => {
-            const legacy = runLegacy(spec);
+    it('every seed: results, call logs and final fixture state', async () => {
+        await expectRecordedForAll('systems.seeds', SPECS, (spec) => {
             const ts = runTs(spec);
-            expect(ts.log.length).toBe(legacy.log.length);
-            ts.log.forEach((entry, i) => expect([i, entry]).toEqual([i, legacy.log[i]]));
-            expect(ts.state).toEqual(legacy.state);
-            for (const e of legacy.log as Any[]) if (e[0] === 'step') allLegacySteps.push(e);
-        });
+            for (const e of ts.log as Any[]) if (e[0] === 'step') allSteps.push(e);
+            return { log: ts.log, state: ts.state };
+        }, 0); // a seed's log is far too big to write out: all seeds only as a digest
+        // One seed's log written out for readable diffs (its first 1100 entries; the rest of it as a digest).
+        await expectRecordedForAll('systems.firstSeed', runTs(SPECS[0]!).log, (e) => e, 1100);
     });
 
     it('guards: every method is called often, reaches several answers, and mostly does not throw', () => {
-        const steps = allLegacySteps.filter((e) => !e[4]);
+        const steps = allSteps.filter((e) => !e[4]);
         expect(steps.length).toBeGreaterThan(50000);
         const stats = new Map<string, { n: number; t: number; f: number; threw: number; values: Set<string> }>();
         for (const e of steps) {
@@ -537,9 +523,9 @@ describe('client/systems.js (window.shipManager.systems)', () => {
             }
             stats.set(e[1], st);
         }
-        const W = createLegacyWorld(['client/systems.js'], { shipManager: {} });
-        const legacyMethods = Object.keys(W.shipManager.systems).filter((k) => typeof W.shipManager.systems[k] === 'function');
-        for (const m of legacyMethods) expect(stats.get(m)?.n ?? 0, m).toBeGreaterThanOrEqual(150);
+        const plain = (runTs(SPECS[0]!).shape as Any).plain;
+        const methods = Object.keys(plain).filter((k) => String(plain[k]).startsWith('[function'));
+        for (const m of methods) expect(stats.get(m)?.n ?? 0, m).toBeGreaterThanOrEqual(150);
 
         const BOOLEAN = ['selectedShipHasSelectedWeapons', 'isDestroyed', 'isEngineDestroyed', 'isReactorDestroyed', 'shipHasCatapult', 'shipHasRail',
             'excludesDefaultShuttles', 'shipHasRestrictedHangar', 'showsArcWhenSelected'];
@@ -547,10 +533,10 @@ describe('client/systems.js (window.shipManager.systems)', () => {
             expect(stats.get(m)!.t, `${m} true`).toBeGreaterThanOrEqual(10);
             expect(stats.get(m)!.f, `${m} false`).toBeGreaterThanOrEqual(10);
         }
-        for (const m of legacyMethods.filter((x) => !BOOLEAN.includes(x))) {
+        for (const m of methods.filter((x) => !BOOLEAN.includes(x))) {
             expect(stats.get(m)!.values.size, `${m} distinct answers`).toBeGreaterThanOrEqual(m === 'factionDefaultShuttleLabel' ? 2 : 4);
         }
-        for (const m of legacyMethods) {
+        for (const m of methods) {
             const st = stats.get(m)!;
             expect(st.threw / st.n, `${m} throw rate`).toBeLessThan(0.15);
         }

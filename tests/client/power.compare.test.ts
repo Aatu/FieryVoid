@@ -1,5 +1,6 @@
 /**
- * Legacy vs TS: client/power.js (window.shipManager.power).
+ * client/power.js (window.shipManager.power) against recorded results (data/recorded/power.*.json, recorded while
+ * still compared with the legacy client, so they hold what legacy answered).
  *
  * Only power.js is loaded for real. Its self-calls (shipManager.power.X) go to the real namespace under
  * test in each world. Everything else it talks to is still legacy: the other shipManager namespaces
@@ -13,19 +14,19 @@
  * the jsdom "systemwindow" setPowerClasses toggles classes on, snapshotted after each call).
  *
  * webglScene is present or absent per scenario: legacy reads it as a bare name and throws a
- * ReferenceError when it is missing; the port must throw the same.
+ * ReferenceError when it is missing; the port throws the same.
  *
- * Each world builds its own copy of the fixture from the same seed; results (including thrown errors),
- * call logs (with the touched system's power entries after every mutating step) and the fixture and
- * namespace state afterwards must all match.
+ * Each run builds its own copy of the fixture from the seed; results (including thrown errors),
+ * call logs (boundary view, with the touched system's power entries after every mutating step) and the fixture and
+ * namespace state afterwards are recorded.
  */
 import { describe, expect, it } from 'vitest';
 import { loadPortedFiles } from '../../source/public/client-ts/publish';
-import { createLegacyWorld, loadJQuery, type LegacyWorld } from './support/legacyWorld';
+import { loadJQuery } from './support/legacyWorld';
 import { forInKeys, outcome, toPlain } from './support/plain';
 import { compareView, effectiveMode, QUERY_VERBS, summarise, type LogPolicy } from './support/recorder';
-import { expectSameLog } from './support/compare';
 import { createRandom } from './support/random';
+import { expectRecorded, expectRecordedForAll } from './support/recorded';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -486,19 +487,6 @@ function snapshot(fx: Fixture, P: Any) {
     return toPlain({ ships: fx.ships, walk: P.dockedPowerWalk, exempt: P.vortexMaintainExemptNames });
 }
 
-function runLegacy(spec: Spec): Result {
-    const env: Env = { log: [] };
-    active = env;
-    const C = makeCtors();
-    const fx = makeFixture(spec.seed, C);
-    const { globals, consoleStub } = makeCollaborators(fx, spec, C);
-    const W: LegacyWorld = createLegacyWorld(['client/power.js'], { ...globals, console: consoleStub });
-    const P = W.shipManager.power;
-    const shape = { keys: forInKeys(P), plain: toPlain(P), namespaces: Object.keys(W.shipManager) };
-    runSteps(P, fx, spec, env, W);
-    return { log: env.log, state: snapshot(fx, P), shape };
-}
-
 function runTs(spec: Spec): Result {
     const env: Env = { log: [] };
     active = env;
@@ -536,8 +524,8 @@ function runTs(spec: Spec): Result {
 
 const SPECS: Spec[] = Array.from({ length: Number(process.env.POWER_N || 48) }, (_, i) => ({ seed: 3001 + i * 37, officers: i % 3 !== 2, webgl: i % 4 !== 3 }));
 
-const allLegacySteps: Any[] = [];
-const allLegacyLog: Any[] = [];
+const allSteps: Any[] = [];
+const allLog: Any[] = [];
 
 /**
  * Boundary mode (the test-dependability audit): the collaborators' lookups are inputs, not outcomes. Their
@@ -556,29 +544,28 @@ const POLICY: LogPolicy = {
 };
 
 describe('client/power.js (window.shipManager.power)', () => {
-    it('publishes the same members, in the same order, with the same names', () => {
-        const legacy = runLegacy(SPECS[0]!);
+    it('publishes the same members, in the same order, with the same names', async () => {
         const ts = runTs(SPECS[0]!);
-        expect(comparedShape(ts.shape)).toEqual(comparedShape(legacy.shape));
-        expect((legacy.shape as Any).keys.length).toBe(54);
-        // PUBLIC names only members legacy has (a typo there would silently drop a member from the boundary run).
-        for (const m of PUBLIC) expect(typeof (legacy.shape as Any).plain[m], m).toBe('string');
-        expect((legacy.shape as Any).plain.vortexMaintainExemptNames).toEqual(['jumpEngine', 'reactor', 'scanner', 'elintScanner', 'SWScanner', 'AntiquatedScanner']);
-        expect((legacy.shape as Any).plain.dockedPowerWalk).toBe(false);
+        await expectRecorded(comparedShape(ts.shape), 'power.shape');
+        expect((ts.shape as Any).keys.length).toBe(54);
+        // PUBLIC names only members power.js has (a typo there would silently drop a member from the boundary run).
+        for (const m of PUBLIC) expect(typeof (ts.shape as Any).plain[m], m).toBe('string');
+        expect((ts.shape as Any).plain.vortexMaintainExemptNames).toEqual(['jumpEngine', 'reactor', 'scanner', 'elintScanner', 'SWScanner', 'AntiquatedScanner']);
+        expect((ts.shape as Any).plain.dockedPowerWalk).toBe(false);
     });
 
-    describe.each(SPECS.map((s) => [`seed ${s.seed}${s.officers ? '' : ' (no officers)'}${s.webgl ? '' : ' (no webglScene)'}`, s] as const))('%s', (_label, spec) => {
-        it('gives the same results, call logs and final fixture state', () => {
-            const legacy = runLegacy(spec);
+    it('every seed: results, call logs (boundary view) and final fixture state', async () => {
+        await expectRecordedForAll('power.seeds', SPECS, (spec) => {
             const ts = runTs(spec);
-            expectSameLog(ts.log, legacy.log, POLICY);
-            expect(ts.state).toEqual(legacy.state);
-            for (const e of legacy.log as Any[]) { allLegacyLog.push(e); if (e[0] === 'step') allLegacySteps.push(e); }
-        });
+            for (const e of ts.log as Any[]) { allLog.push(e); if (e[0] === 'step') allSteps.push(e); }
+            return { log: compareView(ts.log, POLICY), state: ts.state };
+        }, 0); // a seed's log is far too big to write out: all seeds only as a digest
+        // One seed's log written out for readable diffs (its first 1100 entries; the rest of it as a digest).
+        await expectRecordedForAll('power.firstSeed', compareView(runTs(SPECS[0]!).log, POLICY), (e) => e, 1100);
     });
 
     it('guards: every method is called often, reaches several answers, and mostly does not throw', () => {
-        const steps = allLegacySteps.filter((e) => !e[4]);
+        const steps = allSteps.filter((e) => !e[4]);
         const stats = new Map<string, { n: number; t: number; f: number; threw: number; values: Set<string> }>();
         for (const e of steps) {
             const st = stats.get(e[1]) ?? { n: 0, t: 0, f: 0, threw: 0, values: new Set<string>() };
@@ -599,9 +586,9 @@ describe('client/power.js (window.shipManager.power)', () => {
             console.info([...msgs].sort((x, y) => y[1] - x[1]).slice(0, 40).map(([k, n]) => `THROW ${n} ${k}`).join('\n'));
         }
         expect.soft(steps.length).toBeGreaterThan(80000);
-        const W = createLegacyWorld(['client/power.js'], { shipManager: {} });
-        const legacyMethods = Object.keys(W.shipManager.power).filter((k) => typeof W.shipManager.power[k] === 'function' && driven(k));
-        for (const m of legacyMethods) expect.soft(stats.get(m)?.n ?? 0, m).toBeGreaterThanOrEqual(m === 'repeatLastTurnPower' ? 100 : 400);
+        const plain = (runTs(SPECS[0]!).shape as Any).plain;
+        const methods = Object.keys(plain).filter((k) => String(plain[k]).startsWith('[function') && driven(k));
+        for (const m of methods) expect.soft(stats.get(m)?.n ?? 0, m).toBeGreaterThanOrEqual(m === 'repeatLastTurnPower' ? 100 : 400);
         const BOOLEAN = ['isForcedOffline', 'isVortexExemptSystem', 'isMaintainingVortex', 'hasVortexUpkeepDrive', 'isVortexLockedOffline', 'isPowerManageable',
             'isPowerless', 'isOfflineOnTurn', 'isOffline', 'isBoosted', 'canBoost', 'canDeboost', 'canOverload', 'isOverloading', 'checkBoostValid'];
         for (const m of BOOLEAN.filter(driven)) {
@@ -611,24 +598,24 @@ describe('client/power.js (window.shipManager.power)', () => {
         // Methods that return nothing on success: every outcome is undefined, so distinct answers don't apply.
         const VOID = ['repeatLastTurnPower', 'copyLastTurnPower', 'applyForcedOfflineEntry', 'setOnline', 'unsetBoost', 'setBoost', 'setOverloading', 'stopOverloading',
             'clickPlus', 'clickMinus', 'offlineAll', 'onlineAll', 'onOfflineClicked', 'onOnlineClicked', 'onOverloadClicked', 'onStopOverloadClicked'];
-        for (const m of legacyMethods.filter((x) => !BOOLEAN.includes(x) && !VOID.includes(x))) {
+        for (const m of methods.filter((x) => !BOOLEAN.includes(x) && !VOID.includes(x))) {
             expect.soft(stats.get(m)!.values.size, `${m} distinct answers`).toBeGreaterThanOrEqual(3);
         }
         // (webglScene ReferenceErrors, a quarter of the scenarios on purpose, are not counted.)
         const THROWY: Record<string, number> = { countTotalEffectiveEW: 0.7, countBoostReqPower: 0.2, countBoostPowerUsed: 0.2, clickPlus: 0.3, clickMinus: 0.3 };
-        for (const m of legacyMethods) {
+        for (const m of methods) {
             const st = stats.get(m)!;
             expect.soft(st.threw / st.n, `${m} throw rate`).toBeLessThan(THROWY[m] ?? 0.15);
         }
         // Named rare branches and messages.
         // The boundary view is not vacuous: what it keeps of the call log (beyond the step / power / dom markers).
         const kept = new Map<string, number>();
-        for (const e of compareView(allLegacyLog, { ...POLICY, mode: 'boundary' }) as Any[]) if (!POLICY.markers!.includes(e[0])) kept.set(e[0], (kept.get(e[0]) ?? 0) + 1);
-        if (process.env.POWER_STATS) process.stderr.write('boundary keeps ' + JSON.stringify(Object.fromEntries(kept)) + ' of ' + allLegacyLog.length + '\n');
+        for (const e of compareView(allLog, { ...POLICY, mode: 'boundary' }) as Any[]) if (!POLICY.markers!.includes(e[0])) kept.set(e[0], (kept.get(e[0]) ?? 0) + 1);
+        if (process.env.POWER_STATS) process.stderr.write('boundary keeps ' + JSON.stringify(Object.fromEntries(kept)) + ' of ' + allLog.length + '\n');
         for (const name of ['weaponManager.unSelectWeapon', 'sys.onBoostIncrease', 'sys.onBoostDecrease', 'confirm.error', 'webglScene.customEvent']) {
             expect.soft(kept.get(name) ?? 0, `boundary keeps ${name}`).toBeGreaterThanOrEqual(20);
         }
-        const logText = allLegacyLog.map((e) => JSON.stringify(e));
+        const logText = allLog.map((e) => JSON.stringify(e));
         const count = (text: string) => logText.filter((t) => t.includes(text)).length;
         for (const msg of ['while Power Capacitor is doubling', 'while the Jump Engine is maintaining', 'shield generator has been destroyed',
             'Power up your shield generator first', 'Plasma Batteries cannot be used', 'sufficient energy to boost', 'can not boost this system any further',
@@ -638,7 +625,7 @@ describe('client/power.js (window.shipManager.power)', () => {
             if (msg === 'Plasma Batteries cannot be used' && !driven('checkBoostValid')) continue;
             expect.soft(count(msg), msg).toBeGreaterThanOrEqual(3);
         }
-        const doms = allLegacyLog.filter((e) => e[0] === 'dom').map((e) => e[1] as string);
+        const doms = allLog.filter((e) => e[0] === 'dom').map((e) => e[1] as string);
         for (const cls of ['forcedoffline', 'offline', 'overload', 'canoverload', 'canboost', 'boosted', 'canoffline']) {
             expect.soft(doms.filter((c) => c.split(' ').includes(cls)).length, `class ${cls}`).toBeGreaterThanOrEqual(5);
         }
@@ -646,7 +633,7 @@ describe('client/power.js (window.shipManager.power)', () => {
         for (const ev of ['webglScene.customEvent', 'gen.onTurnOff', 'gen.onTurnOn', 'je.removeAbductionOrder', 'weaponManager.removeMeteorDefence',
             'weaponManager.unSelectWeapon', 'sys.onBoostIncrease', 'sys.onBoostDecrease', 'je.getRepeatableBoost', 'officers.shuntAllowed', 'officers.mayShunt',
             'je.getChargeBoostPowerDraw', 'je.getAbductionPowerDraw', 'je.getVortexUpkeepDraw', 'officers.reactorBonus', 'gamedata.getShip']) {
-            expect.soft(allLegacyLog.filter((e) => e[0] === ev).length, ev).toBeGreaterThanOrEqual(5);
+            expect.soft(allLog.filter((e) => e[0] === ev).length, ev).toBeGreaterThanOrEqual(5);
         }
         expect.soft(steps.filter((e) => 'threw' in e[3] && e[3].threw === 'ReferenceError: webglScene is not defined').length).toBeGreaterThanOrEqual(20);
         const okOf = (m: string) => steps.filter((e) => e[1] === m && 'ok' in e[3]).map((e) => e[3].ok);

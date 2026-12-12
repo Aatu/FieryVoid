@@ -1,9 +1,10 @@
 /**
- * Legacy vs TS: client/UI/fleetList.js (its five value helpers, window.fleetListManager, the ready handler
+ * Recorded results (data/recorded/fleetList.*.json, recorded while still compared with the legacy client, so they
+ * hold what legacy answered): client/UI/fleetList.js (its five value helpers, window.fleetListManager, the ready handler
  * that binds the INFO tab's control bar, and the delegated `.confirm .ship-name.clickable` click).
  *
- * Only fleetList.js is loaded for real. Its collaborators are still legacy and are stubbed per world from the
- * same seeded fixture, logging every call so the logs compare entry by entry: gamedata (slots, ships, turn,
+ * Only fleetList.js is loaded for real. Its collaborators are still legacy and are stubbed per run from the
+ * seeded fixture, logging every call: gamedata (slots, ships, turn,
  * gamephase, getFleetHeaderColorRGB, isTerrain, getShip, isMyorMyTeamShip), shipManager (isDestroyed,
  * hasJumpedNotDestroyed, getIniativeOrder, carrierHolding, shouldBeHidden, criticals.hasCritical,
  * systems.getSystemByName -> a mineStealth system, movement.hasCommittedJumpOut), damageManager.getDamage,
@@ -18,10 +19,11 @@
  */
 import { describe, expect, it } from 'vitest';
 import { loadPortedFiles } from '../../source/public/client-ts/publish';
-import { createLegacyWorld, loadJQuery } from './support/legacyWorld';
+import { loadJQuery } from './support/legacyWorld';
 import { forInKeys, outcome, toPlain } from './support/plain';
 import { summarise } from './support/recorder';
 import { createRandom } from './support/random';
+import { expectRecorded, expectRecordedForAll } from './support/recorded';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -379,26 +381,6 @@ function pageFor(spec: Spec, fx: Fixture) {
     return GAME_PAGE(spec.page === 'game', oob);
 }
 
-async function runLegacy(spec: Spec): Promise<Result> {
-    const fx = makeFixture(spec.seed);
-    const env: Env = { log: [] };
-    active = env;
-    gameinfoVisible = spec.seed % 3 === 0;
-    $(document).off();
-    document.body.innerHTML = pageFor(spec, fx);
-    const world = makeWorld(spec);
-    const { setTimeoutFake, clearTimeoutFake } = makeTimers(world);
-    const W = createLegacyWorld(['client/UI/fleetList.js'], {
-        ...makeGlobals(fx, spec), $, jQuery: $, document, localStorage: world.storage, navigator: world.navigator,
-        setTimeout: setTimeoutFake, clearTimeout: clearTimeoutFake
-    });
-    const shape = { keys: forInKeys(W.fleetListManager), plain: toPlain(W.fleetListManager), helpers: HELPERS.map((h) => toPlain(W[h])) };
-    await flush();
-    runSteps(W.fleetListManager, W, fx, spec, world, env);
-    $(document).off();
-    return { log: env.log, shape, final: finalState(W.fleetListManager, fx, world) };
-}
-
 const GLOBAL_KEYS = ['gamedata', 'shipManager', 'damageManager', 'webglScene', 'staticShips', 'botPanel', 'fleetListManager', ...HELPERS];
 
 async function runTs(spec: Spec): Promise<Result> {
@@ -449,27 +431,26 @@ const SPECS: Spec[] = Array.from({ length: 36 }, (_, i) => ({
     prefs: PREFS[i % PREFS.length]!, staticShips: i % 5 !== 2, vibrate: (['ok', 'none', 'throws'] as const)[i % 3]!
 }));
 
+const allLog: Any[] = [];
+
 describe('client/UI/fleetList.js (helpers, window.fleetListManager, ready handler, confirm ship links)', () => {
     it('publishes the same members, in the same order, with the same names', async () => {
-        const legacy = await runLegacy(SPECS[0]!);
         const ts = await runTs(SPECS[0]!);
-        expect(ts.shape).toEqual(legacy.shape);
-        expect((legacy.shape as Any).keys.length).toBeGreaterThan(25);
+        await expectRecorded(ts.shape, 'fleetList.shape');
+        expect((ts.shape as Any).keys.length).toBeGreaterThan(25);
     });
 
-    describe.each(SPECS.map((s) => [`seed ${s.seed} (${s.page}, botPanel ${s.botPanel}, staticShips ${s.staticShips})`, s] as const))('%s', (_label, spec) => {
-        it('gives the same results, call logs, DOM, manager fields, storage and timers', async () => {
-            const legacy = await runLegacy(spec);
-            const ts = await runTs(spec);
-            expect(ts.log.length).toBe(legacy.log.length);
-            ts.log.forEach((entry, i) => expect([i, entry]).toEqual([i, legacy.log[i]]));
-            expect(ts.final).toEqual(legacy.final);
-        });
+    it('every seed: results, call logs, DOM, manager fields, storage and timers', async () => {
+        const runs: Result[] = [];
+        for (const spec of SPECS) runs.push(await runTs(spec));
+        allLog.push(...runs.flatMap((r) => r.log));
+        await expectRecordedForAll('fleetList.seeds', runs, (ts) => ({ log: ts.log, final: ts.final }), 0); // a seed's log is far too big to write out
+        // One seed's log written out for readable diffs (its first 180 entries; the rest of it as a digest).
+        await expectRecordedForAll('fleetList.firstSeed', runs[0]!.log, (e) => e, 180);
     });
 
     it('guards: steps reach every branch, both sides of each check, and mostly do not throw', async () => {
-        const all: Any[] = [];
-        for (const spec of SPECS) all.push(...(await runLegacy(spec)).log);
+        const all: Any[] = allLog;
         const steps = all.filter((e) => e[0] === 'step');
         expect.soft(steps.length).toBeGreaterThan(3000);
         // Not the helpers, not the argument-less sweep, and not the lobby (no templates: every build throws there).

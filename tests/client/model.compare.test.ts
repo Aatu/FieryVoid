@@ -1,27 +1,27 @@
 /**
- * Legacy vs TS: client/model/ship.js, shipSystem.js and systemFactory.js (window.Ship,
+ * Recorded results (data/recorded/model.*.json, recorded while still compared with the legacy client, so they hold
+ * what legacy answered): client/model/ship.js, shipSystem.js and systemFactory.js (window.Ship,
  * cpdApplyShieldAdaptation, ShipSystem, Fighter, SuperHeavyFighter, Weapon, Ballistic, SystemFactory).
  *
- * Both worlds also load the REAL subclass files on top (baseSystems, defensive, laser, antimatter), each
- * world its own twin: legacy subclasses `Weapon.call(this, …)`, the TS ones (ES classes since classes
- * batch 14, which can't be `.call`ed) extend the TS bases; so ships and systems are built through the
- * real chain, as on each page. The legacy world is a vm sandbox; the TS world is the test's own global
- * (loadPortedFiles).
+ * The run also loads the REAL subclass files on top (baseSystems, defensive, laser, antimatter; ES classes
+ * extending the TS bases), so ships and systems are built through the
+ * real chain, as on the page. The world is the test's own global (loadPortedFiles).
  *
- * Still-legacy collaborators are stubs built per world from the same answers: shipManager is a recorder
+ * Still-legacy collaborators are stubs built per run: shipManager is a recorder
  * (every call logged by path), mathlib a logging stub (headings answered from fixture fields, arc maths
- * from the ported pure functions), gamedata and nebula small logging objects. Each world builds its own
- * copy of the seeded fixture; results (including thrown errors), call logs and the state afterwards must
- * all match.
+ * from the ported pure functions), gamedata and nebula small logging objects. Each run builds its own
+ * copy of the seeded fixture; results (including thrown errors), call logs and the state afterwards are
+ * recorded.
  */
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { loadPortedFiles } from '../../source/public/client-ts/publish';
 import { mathlib as tsMathlib } from '../../source/public/client-ts/mathlib';
-import { createLegacyWorld, LEGACY_DIR, type LegacyWorld } from './support/legacyWorld';
+import type { LegacyWorld } from './support/legacyWorld';
 import { forInKeys, outcome, toPlain } from './support/plain';
 import { createRecorder, summarise } from './support/recorder';
 import { createRandom } from './support/random';
+import { expectRecorded, expectRecordedForAll } from './support/recorded';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -342,12 +342,6 @@ function makeGlobals(log: unknown[], fx: ReturnType<typeof makeFixture>) {
     return { mathlib, gamedata, nebula, shipManager, staticShips: fx.staticShips };
 }
 
-function legacyWorld(globals: Record<string, unknown>): LegacyWorld {
-    const g = { ...globals };
-    for (const k of Object.keys(g)) if (g[k] === undefined) delete g[k];
-    return createLegacyWorld([...MODEL, ...SUBCLASSES], g);
-}
-
 function tsWorld(globals: Record<string, unknown>): LegacyWorld {
     const w = window as Any;
     for (const k of ['nebula', 'staticShips', 'staticFighter']) delete w[k];
@@ -563,39 +557,31 @@ function scenario(W: LegacyWorld, fx: ReturnType<typeof makeFixture>, log: unkno
     return res;
 }
 
-function runBoth(seed: number, count: boolean) {
-    const legacyFx = makeFixture(seed);
-    const legacyLog: unknown[] = [];
-    const L = legacyWorld(makeGlobals(legacyLog, legacyFx));
-    const legacy = scenario(L, legacyFx, legacyLog, false);
-    legacy.log = toPlain(legacyLog);
-
+function runTs(seed: number, count: boolean) {
     const tsFx = makeFixture(seed);
     const tsLog: unknown[] = [];
     const T = tsWorld(makeGlobals(tsLog, tsFx));
     const ts = scenario(T, tsFx, tsLog, count);
     ts.log = toPlain(tsLog);
-    return { legacy, ts };
+    return ts;
 }
 
-describe('model core (ship.js, shipSystem.js, systemFactory.js): legacy vs TS', () => {
-    it('defines the same globals', () => {
-        const L = legacyWorld({});
+describe('model core (ship.js, shipSystem.js, systemFactory.js)', () => {
+    it('defines the same globals', async () => {
         const T = tsWorld({});
-        for (const name of MODEL_GLOBALS) {
-            expect(typeof T[name], name).toBe(typeof L[name]);
-            expect(protoShape(T[name]), name).toEqual(protoShape(L[name]));
-        }
+        await expectRecorded(MODEL_GLOBALS.map((name) => [name, typeof T[name], protoShape(T[name])]), 'model.globals');
     });
 
     const SEEDS = Array.from({ length: 60 }, (_, i) => i + 1);
-    for (const seed of SEEDS) {
-        it(`seed ${seed}: same ships, systems, hit modifiers, weapon modes, calls and state`, () => {
-            const { legacy, ts } = runBoth(seed, true);
-            for (const key of Object.keys(legacy)) expect(toPlain(ts[key]), `${key}`).toEqual(toPlain(legacy[key]));
-            expect(legacy.superHeavy).toEqual({ threw: 'ReferenceError: staticFighter is not defined' });
-        });
-    }
+    it('every seed: ships, systems, hit modifiers, weapon modes, calls and state', async () => {
+        const superHeavy: unknown[] = [];
+        await expectRecordedForAll('model.seeds', SEEDS, (seed) => {
+            const ts = runTs(seed, true);
+            superHeavy.push(ts.superHeavy);
+            return Object.fromEntries(Object.keys(ts).map((key) => [key, toPlain(ts[key])]));
+        }, 1); // a seed's outcome is ~100 KB: the first seed written out, the rest as a digest
+        for (const sh of superHeavy) expect(sh).toEqual({ threw: 'ReferenceError: staticFighter is not defined' });
+    });
 
     it('guards: the scenarios reach the interesting branches', () => {
         const s = stats;

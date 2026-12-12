@@ -1,0 +1,4 @@
+{
+"keys": ["carrierAcceptsBayShipDeployDock","queueBayShipDeployDock","unqueueBayShipDeployDock","shipHasOpenableDockDialog","arrivesOnSameTurn","carrierAcceptsLcvDeployDock","freeLcvDeployRailCount","freeLcvDeployRails","queueLcvDeployDock","unqueueLcvDeployDock","findPendingFlightsForCarrier","eligibleHangarsForFlight","queueDeployStartDock","autoQueueDockOnCarrier","unqueueDeployStartDock","hangarFreeBoxes","distributeFlightAcrossHangars","planFlightsIntoCarrier"],
+"globals": ["","","",""]
+}

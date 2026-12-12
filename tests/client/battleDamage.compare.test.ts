@@ -1,5 +1,6 @@
 /**
- * Legacy vs TS: client/battleDamage.js (window.battleDamage).
+ * client/battleDamage.js (window.battleDamage) against recorded results (data/recorded/battleDamage.*.json, recorded
+ * while still compared with the legacy client, so they hold what legacy answered).
  *
  * Only battleDamage.js is loaded for real. Its self-calls (battleDamage.X) go to the object under test in
  * each world (window.battleDamage there). Everything else it talks to is page state or still legacy:
@@ -10,7 +11,7 @@
  * The catalogue fetch is asynchronous on the page: here each world's ajax stub only QUEUES the request,
  * and the scenario driver delivers queued replies at seeded points (or never), from one seeded answer per
  * phpclass/size key: a full catalogue, a failure ({success: false}), null, a bare {success: true}. So the
- * caches (catalogues, catalogueRequests, critMetaIndex) fill in the same order in both worlds, and the
+ * caches (catalogues, catalogueRequests, critMetaIndex) fill in a fixed order, and the
  * onLoaded repaint (applyToShip + shipWindowManagerReact.update) runs at the same points. ajaxInterface is
  * absent, or present without getSystemCriticals, in some seeds; gamedata and shipWindowManagerReact too.
  *
@@ -23,14 +24,14 @@
  * Every method runs on odd arguments first (edge pass), then a random sequence of ~500 operations over the
  * fleet (setters, getters, memories, resizes with onShipRebuilt, previews, summaries), each followed by a
  * snapshot of the touched ship and of the object's caches. Results (including thrown errors), call logs
- * and the final fleet and cache state must match.
+ * and the final fleet and cache state are recorded.
  */
 import { describe, expect, it } from 'vitest';
 import { loadPortedFiles } from '../../source/public/client-ts/publish';
-import { createLegacyWorld, type LegacyWorld } from './support/legacyWorld';
 import { forInKeys, outcome, toPlain } from './support/plain';
 import { summarise } from './support/recorder';
 import { createRandom } from './support/random';
+import { expectRecorded, expectRecordedForAll } from './support/recorded';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -420,18 +421,6 @@ interface Result { log: unknown[]; state: unknown; shape: unknown }
 
 const finalState = (fx: Fixture, bd: Any) => snap({ ships: fx.ships, catalogues: bd.catalogues, requests: bd.catalogueRequests, index: bd.critMetaIndex, phase: fx.gamedata.gamephase });
 
-function runLegacy(spec: Spec): Result {
-    const env: Env = { log: [] };
-    active = env;
-    const fx = makeFixture(spec);
-    const { globals, pending } = makeCollaborators(fx, spec);
-    const W: LegacyWorld = createLegacyWorld(['client/battleDamage.js'], globals);
-    const bd = W.battleDamage;
-    const shape = { keys: forInKeys(bd), plain: toPlain(bd) };
-    runSteps(bd, fx, spec, env, pending);
-    return { log: env.log, state: finalState(fx, bd), shape };
-}
-
 function runTs(spec: Spec): Result {
     const env: Env = { log: [] };
     active = env;
@@ -467,29 +456,27 @@ const SPECS: Spec[] = Array.from({ length: Number(process.env.BD_N || 40) }, (_,
     seed: 7001 + i * 53, ajax: (['yes', 'yes', 'yes', 'yes', 'none', 'yes', 'nofn', 'yes'] as const)[i % 8]!, gamedata: i % 9 !== 4, swm: i % 5 !== 2
 }));
 
-const allLegacyLog: Any[] = [];
+const allLog: Any[] = [];
 
 describe('client/battleDamage.js (window.battleDamage)', () => {
-    it('publishes the same members, in the same order, with the same values', () => {
-        const legacy = runLegacy(SPECS[0]!);
+    it('publishes the same members, in the same order, with the same values', async () => {
         const ts = runTs(SPECS[0]!);
-        expect(ts.shape).toEqual(legacy.shape);
-        expect((legacy.shape as Any).keys.length).toBe(79);
+        await expectRecorded(ts.shape, 'battleDamage.shape');
+        expect((ts.shape as Any).keys.length).toBe(79);
     });
 
-    describe.each(SPECS.map((s) => [`seed ${s.seed} (ajax ${s.ajax}${s.gamedata ? '' : ', no gamedata'}${s.swm ? '' : ', no shipWindowManagerReact'})`, s] as const))('%s', (_label, spec) => {
-        it('gives the same results, call logs and final fleet and cache state', () => {
-            const legacy = runLegacy(spec);
+    it('every seed: results, call logs and final fleet and cache state', async () => {
+        await expectRecordedForAll('battleDamage.seeds', SPECS, (spec) => {
             const ts = runTs(spec);
-            expect(ts.log.length).toBe(legacy.log.length);
-            ts.log.forEach((e, i) => expect([i, e]).toEqual([i, legacy.log[i]]));
-            expect(ts.state).toEqual(legacy.state);
-            for (const e of legacy.log as Any[]) allLegacyLog.push(e);
-        });
+            for (const e of ts.log as Any[]) allLog.push(e);
+            return { log: ts.log, state: ts.state };
+        }, 0); // a seed's log is far too big to write out: all seeds only as a digest
+        // One seed's log written out for readable diffs (its first 580 entries; the rest of it as a digest).
+        await expectRecordedForAll('battleDamage.firstSeed', runTs(SPECS[0]!).log, (e) => e, 580);
     });
 
     it('guards: every method is called often, reaches several answers, and mostly does not throw', () => {
-        const steps = allLegacyLog.filter((e) => e[0] === 'step' && !e[4]);
+        const steps = allLog.filter((e) => e[0] === 'step' && !e[4]);
         const stats = new Map<string, { n: number; t: number; f: number; threw: number; values: Set<string> }>();
         for (const e of steps) {
             const st = stats.get(e[1]) ?? { n: 0, t: 0, f: 0, threw: 0, values: new Set<string>() };
@@ -509,8 +496,8 @@ describe('client/battleDamage.js (window.battleDamage)', () => {
             console.info([...msgs].sort((x, y) => y[1] - x[1]).slice(0, 30).map(([k, n]) => `THROW ${n} ${k}`).join('\n'));
         }
         expect.soft(steps.length).toBeGreaterThan(15000);
-        const W = createLegacyWorld(['client/battleDamage.js']);
-        const methods = Object.keys(W.battleDamage).filter((k) => typeof W.battleDamage[k] === 'function');
+        const plain = (runTs(SPECS[0]!).shape as Any).plain;
+        const methods = Object.keys(plain).filter((k) => String(plain[k]).startsWith('[function'));
         for (const m of methods) expect.soft(stats.get(m)?.n ?? 0, m).toBeGreaterThanOrEqual(m === 'fleetHasDamage' ? 60 : 100);
         const BOOLEAN = ['isParamCritical', 'isTransientCritical', 'survivesStructureDestruction', 'isFlightRef', 'isIndestructible', 'onShipRebuilt', 'trimOrdinals',
             'padOrdinals', 'isEmpty', 'fleetHasDamage'];
@@ -549,16 +536,16 @@ describe('client/battleDamage.js (window.battleDamage)', () => {
         expect.soft(okOf('mineSummary').filter((v) => v.remaining < v.total).length, 'damaged mines').toBeGreaterThanOrEqual(20);
         expect.soft(okOf('offerableCriticals').filter((v) => v.length > 0).length, 'offered crits').toBeGreaterThanOrEqual(50);
         // Catalogue traffic: requests, all four reply kinds, repaint on arrival, cache hits.
-        const deliveries = allLegacyLog.filter((e) => e[0] === 'deliver');
+        const deliveries = allLog.filter((e) => e[0] === 'deliver');
         expect.soft(deliveries.length, 'deliveries').toBeGreaterThanOrEqual(80);
-        expect.soft(allLegacyLog.filter((e) => e[0] === 'lost').length, 'lost replies').toBeGreaterThanOrEqual(5);
+        expect.soft(allLog.filter((e) => e[0] === 'lost').length, 'lost replies').toBeGreaterThanOrEqual(5);
         for (const ev of ['ajax.getSystemCriticals', 'onLoaded', 'shipWindowManagerReact.update', 'shipManager.systems.isDestroyed', 'damageManager.getDamage']) {
-            expect.soft(allLegacyLog.filter((e) => e[0] === ev).length, ev).toBeGreaterThanOrEqual(20);
+            expect.soft(allLog.filter((e) => e[0] === ev).length, ev).toBeGreaterThanOrEqual(20);
         }
         expect.soft(okOf('loadCatalogue').filter((v) => v && typeof v === 'object').length, 'cache hit').toBeGreaterThanOrEqual(30);
         expect.soft(okOf('critLabel').filter((v) => typeof v === 'string' && v.includes('/')).length, 'meta label').toBeGreaterThanOrEqual(10);
         // Previews: pre-battle damage written, systems destroyed, structure cascade.
-        const shipsAfter = allLegacyLog.filter((e) => e[0] === 'ship').map((e) => text(e[1]));
+        const shipsAfter = allLog.filter((e) => e[0] === 'ship').map((e) => text(e[1]));
         expect.soft(shipsAfter.filter((t) => t.includes('"damageclass":"PreGame"')).length, 'preview damage').toBeGreaterThanOrEqual(100);
         expect.soft(shipsAfter.filter((t) => t.includes('"preBattle":true')).length, 'preview crits').toBeGreaterThanOrEqual(100);
         expect.soft(okOf('onShipRebuilt').filter((v) => v === true).length, 'resize discarded').toBeGreaterThanOrEqual(10);

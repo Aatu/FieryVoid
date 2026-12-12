@@ -1,21 +1,21 @@
 /**
- * Legacy vs TS: HangarShared (client/hangarShared.js) and DeploymentDock (client/renderer/phaseStrategy/
+ * Recorded results (data/recorded/hangar.*.json, recorded while still compared with the legacy client, so they
+ * hold what legacy answered): HangarShared (client/hangarShared.js) and DeploymentDock (client/renderer/phaseStrategy/
  * DeploymentDock.js, with the four globals it defines after its IIFE).
  *
  * HangarShared is pure: every exported function is swept over thousands of seeded hangars, flights,
- * carriers and categories (the same input object goes to both worlds; nothing is mutated).
+ * carriers and categories (nothing is mutated).
  *
  * DeploymentDock mutates the fleet it is given (queues on hangars, rails and bays; flags on flights), so
- * each world gets its own copy of the same seeded fleet, and a seeded sequence of API calls runs over
- * both. gamedata, shipManager, webglScene and validateAllDeploymentGlobal are logging stubs built from the
- * same data. Each step's result, the stub log and the final fleet are compared.
+ * each run gets its own copy of the seeded fleet, and a seeded sequence of API calls runs over it. gamedata, shipManager, webglScene and validateAllDeploymentGlobal are logging stubs built from the
+ * same data. Each step's result, the stub log and the final fleet are recorded.
  */
 import { afterAll, afterEach, describe, expect, it } from 'vitest';
 import { loadPortedFiles } from '../../source/public/client-ts/publish';
-import { expectSameForAll, generate } from './support/compare';
-import { createLegacyWorld, type LegacyWorld } from './support/legacyWorld';
+import { generate } from './support/compare';
 import { outcome, toPlain } from './support/plain';
 import { createRandom } from './support/random';
+import { expectRecorded, expectRecordedForAll } from './support/recorded';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -100,17 +100,15 @@ function makeCarrier(r: Rand, id: number): Any {
 }
 
 describe('HangarShared', () => {
-    const legacy = createLegacyWorld([HANGAR_FILE]);
     const target = {} as Window;
     loadPortedFiles([HANGAR_FILE], target);
     const ts = target.HangarShared as Any;
-    const L = legacy.HangarShared;
 
-    it('has the same functions, in the same order', () => {
-        expect(Object.keys(ts)).toEqual(Object.keys(L));
+    it('has the same functions, in the same order', async () => {
+        await expectRecorded(Object.keys(ts), 'hangar.keys');
     });
 
-    it('gives the same answers over seeded hangars, flights and carriers', () => {
+    it('gives the same answers over seeded hangars, flights and carriers', async () => {
         const r = createRandom(14);
         const inputs = generate(4000, (i) => {
             const carrier = makeCarrier(r, i);
@@ -123,11 +121,11 @@ describe('HangarShared', () => {
                 hangarId: sys && r.chance(0.7) ? sys.id : r.int(0, 9999), withShip: r.chance(0.7)
             };
         });
-        for (const name of Object.keys(L)) {
-            expectSameForAll(name, inputs, (input) => call(L, name, input), (input) => call(ts, name, input));
+        for (const name of Object.keys(ts)) {
+            await expectRecordedForAll(`hangar.${name}`, inputs, (input) => call(ts, name, input), 20);
         }
         // Guard: the sweep reaches the interesting answers, not only false/0.
-        const hits = (name: string, test: (v: unknown) => boolean) => inputs.filter((input) => test(outcome(() => call(L, name, input)))).length;
+        const hits = (name: string, test: (v: unknown) => boolean) => inputs.filter((input) => test(outcome(() => call(ts, name, input)))).length;
         expect(hits('hangarAcceptsCategory', (o: Any) => o.ok === true)).toBeGreaterThan(400);
         expect(hits('effectiveHangarBoxes', (o: Any) => o.ok > 0)).toBeGreaterThan(1000);
         expect(hits('bayClaimedByShips', (o: Any) => o.ok === true)).toBeGreaterThan(100);
@@ -137,12 +135,11 @@ describe('HangarShared', () => {
         expect(hits('crewQualityOf', (o: Any) => o.ok < 0)).toBeGreaterThan(100);
     });
 
-    it('answers every category pair the same way, with and without a declaring ship', () => {
+    it('answers every category pair the same way, with and without a declaring ship', async () => {
         const r = createRandom(41);
         const ships = [undefined, {}, ...generate(60, (i) => makeCarrier(r, i))];
         const inputs = CATEGORIES.flatMap((hangarType) => CATEGORIES.flatMap((category) => ships.map((ship) => ({ hangarType, category, ship }))));
-        expectSameForAll('hangarAcceptsCategory', inputs,
-            (i) => L.hangarAcceptsCategory(i.hangarType, i.category, i.ship), (i) => ts.hangarAcceptsCategory(i.hangarType, i.category, i.ship));
+        await expectRecordedForAll('hangar.categoryPairs', inputs, (i) => ts.hangarAcceptsCategory(i.hangarType, i.category, i.ship), 20);
     });
 });
 
@@ -312,15 +309,14 @@ describe('DeploymentDock', () => {
         }
     });
 
-    it('has the same functions, in the same order, and the same globals', () => {
+    it('has the same functions, in the same order, and the same globals', async () => {
         const fleet = makeFleet(1);
-        const legacy = createLegacyWorld([HANGAR_FILE, DOCK_FILE], stubs(fleet, [], String));
+        Object.assign(window, stubs(fleet, [], String));
         loadPortedFiles([HANGAR_FILE, DOCK_FILE], window);
-        expect(Object.keys(window.DeploymentDock)).toEqual(Object.keys(legacy.DeploymentDock));
-        expect(DOCK_GLOBALS.map((n) => (window as Any)[n].name)).toEqual(DOCK_GLOBALS.map((n) => legacy[n].name));
+        await expectRecorded({ keys: Object.keys(window.DeploymentDock), globals: DOCK_GLOBALS.map((n) => (window as Any)[n].name) }, 'hangar.dock.shape');
     });
 
-    it('counts a partial order against custom-fighter and category caps by its count', () => {
+    it('counts a partial order against custom-fighter and category caps by its count', async () => {
         // Carrier 1 is outfitted for 4 Wraiths and 4 "psi drones"; one craft of each 3-craft flight 2/4 is
         // already queued (count 1). So 3 more fit for flights 3/5, and only if the queued slice counts as 1, not 3.
         const fleet = (): Fleet => {
@@ -334,43 +330,37 @@ describe('DeploymentDock', () => {
         };
         const run = (D: Any, fl: Fleet) => [3, 5].flatMap((id) => [toPlain(D.eligibleHangarsForFlight(fl.ships[0], fl.ships.find((x) => x.id === id))),
             toPlain(D.distributeFlightAcrossHangars(fl.ships[0], fl.ships.find((x) => x.id === id)))]);
-        const lf = fleet();
-        const legacy = createLegacyWorld([HANGAR_FILE, DOCK_FILE], stubs(lf, [], String));
         const tf = fleet();
         Object.assign(window, stubs(tf, [], String));
         loadPortedFiles([HANGAR_FILE, DOCK_FILE], window);
-        const expected = run(legacy.DeploymentDock, lf);
-        expect(expected.every((x: Any) => x.length > 0), JSON.stringify(expected)).toBe(true); // they fit
-        expect(run(window.DeploymentDock, tf)).toEqual(expected);
+        const got = run(window.DeploymentDock, tf);
+        await expectRecorded(got, 'hangar.dock.partial');
+        expect(got.every((x: Any) => x.length > 0), JSON.stringify(got)).toBe(true); // they fit
     });
 
-    it('makes the same changes and calls over seeded fleets and call sequences', () => {
+    it('makes the same changes and calls over seeded fleets and call sequences', async () => {
         const tag = (v: unknown) => (v && typeof v === 'object' ? (v as Any).id : v);
         let totalOk = 0, queued = 0, planned = 0;
+        const recorded: unknown[] = [];
         for (let seed = 1; seed <= 60; seed++) {
             const steps = ops(seed * 7, 160);
             const turn = seed % 10 === 0 ? 4 : seed % 10 === 5 ? 5 : 3;
 
-            const legacyFleet = { ...makeFleet(seed), turn };
-            const legacyLog: unknown[] = [];
-            const legacy: LegacyWorld = createLegacyWorld([HANGAR_FILE, DOCK_FILE], stubs(legacyFleet, legacyLog, tag));
-            const legacyResults = runOps(legacy.DeploymentDock, legacy, legacyFleet, steps, legacyLog);
 
             const tsFleet = { ...makeFleet(seed), turn };
             const tsLog: unknown[] = [];
             Object.assign(window, stubs(tsFleet, tsLog, tag));
             loadPortedFiles([HANGAR_FILE, DOCK_FILE], window);
             const tsResults = runOps(window.DeploymentDock, window, tsFleet, steps, tsLog);
+            recorded.push({ results: toPlain(tsResults), log: toPlain(tsLog), fleet: toPlain(tsFleet.ships) });
 
-            for (let i = 0; i < steps.length; i++) expect(tsResults[i], `seed ${seed}, step ${i}`).toEqual(legacyResults[i]);
-            expect(toPlain(tsLog), `seed ${seed} log`).toEqual(toPlain(legacyLog));
-            expect(toPlain(tsFleet.ships), `seed ${seed} fleet`).toEqual(toPlain(legacyFleet.ships));
 
-            for (const x of legacyResults as Any[]) { const k = x[0] + ':' + ('threw' in x[1] ? 'threw' : JSON.stringify(x[1].ok)?.slice(0, 20)); STATS[k] = (STATS[k] || 0) + 1; }
-            totalOk += legacyResults.filter((x: Any) => 'ok' in x[1]).length;
-            queued += legacyResults.filter((x: Any) => /^queue/.test(x[0]) && x[1].ok && x[1].ok !== null).length;
-            planned += legacyResults.filter((x: Any) => (x[0] === 'distributeFlightAcrossHangars' || x[0] === 'planFlightsIntoCarrier') && Array.isArray(x[1].ok) && x[1].ok.length > 0).length;
+            for (const x of tsResults as Any[]) { const k = x[0] + ':' + ('threw' in x[1] ? 'threw' : JSON.stringify(x[1].ok)?.slice(0, 20)); STATS[k] = (STATS[k] || 0) + 1; }
+            totalOk += tsResults.filter((x: Any) => 'ok' in x[1]).length;
+            queued += tsResults.filter((x: Any) => /^queue/.test(x[0]) && x[1].ok && x[1].ok !== null).length;
+            planned += tsResults.filter((x: Any) => (x[0] === 'distributeFlightAcrossHangars' || x[0] === 'planFlightsIntoCarrier') && Array.isArray(x[1].ok) && x[1].ok.length > 0).length;
         }
+        await expectRecordedForAll('hangar.dock.seeds', recorded, (x) => x, 2); // a seed's outcome is ~40 KB: two seeds written out, the rest as a digest
         // Guards: mostly real answers, and the queueing and planning paths succeed often.
         expect(totalOk).toBeGreaterThan(60 * 160 * 0.9);
         expect(queued).toBeGreaterThan(120);
