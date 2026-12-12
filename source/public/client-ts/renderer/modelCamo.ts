@@ -16,6 +16,7 @@
 // flight and the material: a ship wears the same camo every turn and for every player, and a named ship in every game.
 import { RepeatWrapping, type Material, type Mesh, type Object3D, type Texture } from 'three';
 import { decalOffset, decalUniforms, type DecalSettings } from './modelDecal';
+import { CAVITY_LAYER } from './modelCavity';
 
 export interface CamoSettings { random: boolean; turn: boolean; mirror: boolean; scale: number }
 export const DEFAULT_CAMO: Readonly<CamoSettings> = { random: false, turn: false, mirror: false, scale: 1 };
@@ -124,6 +125,7 @@ export function applyCamo(holder: Object3D, camo: Readonly<Record<string, CamoSe
     holder.traverse((object) => {
         const mesh = object as Mesh;
         if (!mesh.isMesh) return;
+        let symbols = 0, others = 0;
         const swap = (current: Material) => {
             const base = camoBase.get(current) ?? current;
             if (current !== base) {
@@ -132,10 +134,16 @@ export function applyCamo(holder: Object3D, camo: Readonly<Record<string, CamoSe
             }
             const settings = camo[base.name];
             const decal = decals[base.name] ?? undefined;
+            if (decal && (base as Material & { map?: Texture | null }).map) symbols++;
+            else others++;
             if (!(base as Material & { map?: Texture | null }).map) return base;
             return decal || camoActive(settings) ? camoCopy(base, settings, seed, decal) : base;
         };
         mesh.material = Array.isArray(mesh.material) ? materialsOf(mesh.material).map(swap) : swap(mesh.material);
+        // a symbol's own mesh (its materials all symbols) stays out of the cavity pre-pass (modelCavity.ts): the hull
+        // under it keeps its own shading, no ridge round the strip's edges
+        if (symbols && !others) mesh.layers.disable(CAVITY_LAYER);
+        else mesh.layers.enable(CAVITY_LAYER);
     });
 }
 
