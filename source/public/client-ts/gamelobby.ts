@@ -2608,6 +2608,7 @@ return {
 
 	calculateFleet: function calculateFleet() {
 		let slotid = window.gamedata.selectedSlot;
+		window.gamedata.refreshRemoveAllLink(); //(runs after every buy and remove - the list's one "it changed")
 		if (!slotid) return;
 
 		//OFFICERS_PLAN.md Stage 33: an Expert Evangelist costs 5% of the fleet - re-priced before the total, which then reads it
@@ -3151,6 +3152,7 @@ return {
 	refreshRandomFleetButton: function refreshRandomFleetButton() {
 		let button = document.getElementById("lbRandomFleet");
 		if (button) button.hidden = !window.gamedata.randomFleetOffered();
+		window.gamedata.refreshRemoveAllLink(); //same moments: a slot selected, readied, or the slots redrawn
 	},
 
 	//What the page asks randomFleet.php for: the points LEFT by the buy panel's own cap and fleet cost (a Fleet Builder's typed cap,
@@ -3258,6 +3260,40 @@ return {
 		setTimeout(function () { if (toast.parentNode) toast.parentNode.removeChild(toast); }, duration || 4000);
 	},
 
+	/* ── Remove All (the user, 2026-12-12) ─────────────────────────────────────────────────────────────────────────────────────
+	   The link at the far right of the Load Fleet by #ID row: Remove pressed for every unit in the selected slot's Your Fleet list,
+	   after a confirm, so the player can pick again. Hidden, not greyed, while the slot has no unit or cannot be edited (someone
+	   else's, or readied). TS-only (no legacy twin). */
+	removeAllOffered: function removeAllOffered() {
+		let slot = window.playerManager ? window.playerManager.getSlotById(window.gamedata.selectedSlot) : null;
+		if (!slot || !window.gamedata.canEditSlot(slot) || Number(slot.lastphase) >= -2) return false;
+		return Object.values(window.gamedata.ships || []).some(function (ship: ShipBlueprint) {
+			return !!ship && ship.slot == window.gamedata.selectedSlot;
+		});
+	},
+
+	refreshRemoveAllLink: function refreshRemoveAllLink() {
+		let link = document.getElementById("lbRemoveAll");
+		if (link) link.hidden = !window.gamedata.removeAllOffered();
+	},
+
+	removeAllShips: function removeAllShips() {
+		if (!window.gamedata.removeAllOffered()) return;
+		let slotid = window.gamedata.selectedSlot;
+		(window.confirm as typeof confirm).confirm("Are you sure you want to remove all ships in your purchased fleet?", function () {
+			let ships = window.gamedata.ships;
+			//backwards, so a splice never skips the next row; a hole a row's Remove left (delete) is passed over, as for...in does
+			for (let i = ships.length - 1; i >= 0; i--) {
+				let ship = ships[i];
+				if (ship && ship.slot == slotid) ships.splice(i, 1);
+			}
+			//what a row's Remove does after its splice: the list redrawn (headers and ids), the total, the saved-fleet menu
+			window.gamedata.constructFleetList();
+			window.gamedata.calculateFleet();
+			window.gamedata.populateFleetDropdown();
+		});
+	},
+
 	//The Purchase bar's pressed category chip: a parseShips category index as a string, or null
 	//for All.
 	storeCategory: null,
@@ -3361,6 +3397,7 @@ return {
 		window.gamedata.initBriefToggle();
 		window.$("#lbSwitchFaction").on("click", window.gamedata.openFactionPicker);
 		window.$("#lbRandomFleet").on("click", function () { window.gamedata.pickRandomFleet(); });
+		window.$("#lbRemoveAll").on("click", function () { window.gamedata.removeAllShips(); });
 
 		window.$(".lb-modal").on("click", function (e) {
 			if (e.target === this) window.gamedata.closeLobbyModal(this.id);

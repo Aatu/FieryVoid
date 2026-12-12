@@ -1421,6 +1421,11 @@ reaches it accepts exactly that difference, named in a header comment, and still
   only; 2 deliberate breaks caught by 4 tests). The `gamelobby.fleet` / `.checks` / `.rest` compare tests were NOT updated:
   they already failed 252/256 before this change (the Marines normalisation the 2026-12-11 entry describes is not in the
   current test files), and the count is unchanged with it (user, 2026-12-12: JS client going soon). No browser run.
+- **2026-12-12, Remove All (`gamelobby.ts`, `gamelobby.php`; user request):** a "Remove All" link at the far right of the
+  Load Fleet by #ID row (`#lbRemoveAll`) empties the selected slot's Your Fleet after a confirm ("Are you sure you want to remove
+  all ships in your purchased fleet?"), then redraws as a row's Remove does. New `gamedata` members `removeAllOffered`,
+  `refreshRemoveAllLink` (called from `calculateFleet` and `refreshRandomFleetButton`), `removeAllShips`. Tests: new
+  `removeAllFleet.test.ts` (8, TS only); 3 deliberate breaks each caught. Lobby compare tests not updated (as above). No browser run.
 
 ## From the retired plan (2026-12-03)
 

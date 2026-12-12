@@ -859,6 +859,11 @@ if (isset($_GET["leave"]) && isset($_GET["gameid"])){
 									       inputmode="numeric" pattern="[0-9]*" enterkeyhint="go"
 									       autocomplete="off" aria-label="Load fleet by ID">
 								</label>
+								<!-- Remove All (the user, 2026-12-12): every unit in Your Fleet removed, after a confirm
+								     (gamedata.removeAllShips). Shown by gamedata.refreshRemoveAllLink only while the
+								     slot has a unit and may still be edited. type="button": it must not submit the form. -->
+								<button type="button" class="lb-linkbtn lb-remove-all" id="lbRemoveAll" hidden
+								        title="Remove every unit from Your Fleet">REMOVE ALL</button>
 							</form>
 
 							<!-- Two by two: Load a Fleet · Save Fleet, Check · Ready. Check opens the Fleet

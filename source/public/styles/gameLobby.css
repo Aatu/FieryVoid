@@ -1746,6 +1746,20 @@
   width: 100%;
 }
 
+/* Remove All (gamedata.removeAllShips) at the far right of the #ID row (the user, 2026-12-12): the label takes the rest of the
+   row. The fleet rows' link look (.lb-linkbtn), never wrapped; [hidden] said again because .lb-linkbtn's display would win. */
+.lb-fleet-tools .lb-remove-all {
+  flex: none;
+  margin-left: auto;
+  padding-left: 12px;
+  white-space: nowrap;
+  margin-right: 18px;
+}
+
+.lb-fleet-tools .lb-remove-all[hidden] {
+  display: none;
+}
+
 .lb-fleet-btns {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
