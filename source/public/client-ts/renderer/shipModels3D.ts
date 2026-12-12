@@ -809,7 +809,7 @@ export class ShipModels3D {
 
     /** A procedural asteroid for the unit (asteroids3D.ts), seeded by its id, in its side's colour when zoomed out. */
     private asteroid(icon: ModelledIcon, kind: AsteroidKind, side?: Color): Object3D {
-        const hexes = kind === 'body' ? this.terrainHexes?.(icon) ?? guessHexes(icon) : undefined;
+        const hexes = kind === 'body' || kind === 'moon' ? this.terrainHexes?.(icon) ?? guessHexes(icon) : undefined;
         const model = buildAsteroids(kind, Number(icon.ship.id) || 1, hexes, lookFor(icon.ship.phpclass));
         if (side) for (const material of modelMaterials(model)) setOverlayColour(material, side);
         return model;
@@ -875,11 +875,21 @@ export class ShipModels3D {
 }
 
 /**
- * A multi-hex asteroid's hexes without the game's help (the ship editor): its own and its hexOffsets', as at facing 0
+ * A multi-hex asteroid's hexes without the game's help (the ship editor, and round ones: Huge): its own and its hexOffsets', as at facing 0
  * on an even row - x along the facing, a hex row 75 down (y negative: the board's y is up), odd rows half a hex on.
  */
 function guessHexes(icon: ModelledIcon): { x: number; y: number }[] {
-    const offsets = (icon.ship as { hexOffsets?: { q: number; r: number }[] }).hexOffsets ?? [];
+    const ship = icon.ship as { hexOffsets?: { q: number; r: number }[]; Huge?: number | string };
+    const offsets = ship.hexOffsets ?? [];
+    // a round one (a moon: Huge, no hexOffsets) covers the hexes within Huge of its own
+    const huge = Number(ship.Huge) || 0;
+    if (!offsets.length && huge > 0) {
+        const disc: { x: number; y: number }[] = [];
+        for (let q = -huge; q <= huge; q++) {
+            for (let r = Math.max(-huge, -q - huge); r <= Math.min(huge, -q + huge); r++) disc.push({ x: (q + r / 2) * HEX_WIDTH, y: -r * HEX_ROW });
+        }
+        return disc;
+    }
     const centre = (q: number, r: number) => ({ x: (q + (Math.abs(r) % 2) * 0.5) * HEX_WIDTH, y: -r * HEX_ROW });
     return [{ x: 0, y: 0 }, ...offsets.map((o) => centre(Number(o.q), Number(o.r)))];
 }

@@ -101,7 +101,7 @@ export function parseAsteroids(given: unknown): Partial<AsteroidSettings> {
     return out;
 }
 
-export type AsteroidKind = 'swarm' | 'small' | 'medium' | 'large' | 'body';
+export type AsteroidKind = 'swarm' | 'small' | 'medium' | 'large' | 'body' | 'moon';
 
 /** The terrain classes drawn as procedural asteroids, by kind (shipModelCatalog gives each a built-in entry). */
 export const ASTEROID_CLASSES: Record<string, AsteroidKind> = {
@@ -109,19 +109,22 @@ export const ASTEROID_CLASSES: Record<string, AsteroidKind> = {
     asteroidSNew: 'small', asteroidS: 'small',
     asteroidMNew: 'medium', asteroidM: 'medium',
     asteroidLNew: 'large', asteroidL: 'large',
-    asteroidTwoHex: 'body', asteroidThreeHex: 'body'
+    asteroidTwoHex: 'body', asteroidThreeHex: 'body',
+    // the small moon is an asteroid over its seven hexes (Huge 1); the others are round moons
+    moonSmallNew: 'body',
+    moonNew: 'moon', moonLarge: 'moon'
 };
 
 /** The model path of a kind (ShipModelEntry.model): not a file, ShipModels3D builds it here. */
 export const PROCEDURAL_PREFIX = 'procedural:';
 export const asteroidPath = (kind: AsteroidKind): string => PROCEDURAL_PREFIX + 'asteroid-' + kind;
 export function asteroidKindOf(path: string | undefined): AsteroidKind | null {
-    const match = path?.match(/^procedural:asteroid-(swarm|small|medium|large|body)$/);
+    const match = path?.match(/^procedural:asteroid-(swarm|small|medium|large|body|moon)$/);
     return match ? match[1] as AsteroidKind : null;
 }
 
 /** A field's rocks: how many, and their radius range (game units; a hex is 50 from centre to corner). */
-const FIELDS: Record<Exclude<AsteroidKind, 'body'>, { count: [number, number]; radius: [number, number]; spread: number }> = {
+const FIELDS: Record<Exclude<AsteroidKind, 'body' | 'moon'>, { count: [number, number]; radius: [number, number]; spread: number }> = {
     swarm: { count: [26, 36], radius: [1.6, 4], spread: 40 },
     small: { count: [7, 10], radius: [3.5, 8], spread: 36 },
     medium: { count: [4, 6], radius: [6, 13], spread: 32 },
@@ -143,8 +146,8 @@ export function buildAsteroids(kind: AsteroidKind, seed: number, hexes: readonly
     const random = seeded(seed);
     const group = new Group();
     const material = rockMaterial(look);
-    if (kind === 'body') {
-        group.add(new Mesh(bodyGeometry(hexes, random, look), material));
+    if (kind === 'body' || kind === 'moon') {
+        group.add(new Mesh(kind === 'moon' ? moonGeometry(hexes, random, look) : bodyGeometry(hexes, random, look), material));
         group.name = 'asteroid';
         return group;
     }
@@ -240,6 +243,22 @@ function bodyGeometry(hexes: readonly { x: number; y: number }[], random: () => 
     geometry.translate(centre.x, centre.y, 0);
     return geometry;
 }
+
+/**
+ * A moon: a ball over its hexes (as wide as they reach, times the look's size), round - the look's elongation and
+ * big height do not apply - with the lumps and craters of a rock MOON_FEATURE of its radius.
+ */
+function moonGeometry(hexes: readonly { x: number; y: number }[], random: () => number, look: AsteroidSettings): BufferGeometry {
+    const centre = hexes.reduce((sum, h) => ({ x: sum.x + h.x / hexes.length, y: sum.y + h.y / hexes.length }), { x: 0, y: 0 });
+    const reach = Math.max(...hexes.map((h) => Math.hypot(h.x - centre.x, h.y - centre.y)));
+    const radius = (reach + MOON_EDGE) * look.size;
+    const geometry = shape(segmentsFor(radius, look), (unit) => unit.clone().multiplyScalar(radius), radius * MOON_FEATURE, random, look);
+    geometry.translate(centre.x, centre.y, 0);
+    return geometry;
+}
+/** A moon reaches this far past its outer hexes' centres (game units: about half a hex), and its features' scale. */
+const MOON_EDGE = 40;
+const MOON_FEATURE = 0.3;
 
 /** How many parts an edge of the ball is split into (IcosahedronGeometry's detail), by the shape's longest half-axis. */
 function segmentsFor(radius: number, look: AsteroidSettings): number {
