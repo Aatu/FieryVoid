@@ -1,5 +1,5 @@
 /**
- * Legacy vs TS: five baseSystems.js classes driven through realistic sequences, which the generic class-file
+ * Five baseSystems.js classes (TS, against recordings of what legacy answered) driven through realistic sequences, which the generic class-file
  * test (classfiles.compare.test.ts, random arguments) does not reach:
  *   - HyachComputer: BFCP allocation by fire-control class (Initial Orders and the Firing phase's reshuffle/hold);
  *   - HyachSpecialists: Deployment picks, then use/cancel - every Specialist's doUse/doDecrease side effects on the
@@ -8,7 +8,7 @@
  *   - StructureSelfRepair: the block order;
  *   - ThirdspaceShieldGenerator: preset cycling, Equalise and the reinforce presets.
  *
- * Both worlds come from support/classFiles.ts (model + baseSystems + defensive.js). The scenario replaces the
+ * The TS world comes from support/classFiles.ts (model + baseSystems + defensive.js). The scenario replaces the
  * collaborators with scripted ones answering from per-seed tables (damage, destroyed, boost, officers), builds
  * ships as SystemFactory does (`new window[Class](json, ship)`, systems an array from 0), and records after every
  * step: the outcome (result or error), the collaborator calls it made, and the state of every system of the ship.
@@ -18,9 +18,10 @@
  * doPreset for a side no shield of the ship has.
  */
 import { describe, expect, it } from 'vitest';
-import { digest, instanceState, legacyClassWorld, tsClassWorld, type ClassWorld } from './support/classFiles';
+import { digest, instanceState, tsClassWorld, type ClassWorld } from './support/classFiles';
 import { outcome as plainOutcome, toPlain } from './support/plain';
 import { createRandom } from './support/random';
+import { expectRecordedForAll } from './support/recorded';
 import { summarise } from './support/recorder';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -454,22 +455,22 @@ function run(world: ClassWorld, seed: number, stats?: Map<string, number>): Reco
 
 describe('baseSystems.js: HyachComputer, HyachSpecialists, SelfRepair, StructureSelfRepair, ThirdspaceShieldGenerator sequences', () => {
     const stats = new Map<string, number>();
-    for (let seed = 1; seed <= SEEDS; seed++) {
-        it(`seed ${seed}: same results, calls and ship state after every step`, () => {
-            const L = legacyClassWorld(seed, [FILE], EXTRA);
-            const legacy = run(L, seed);
+    it('every seed: results, calls and ship state after every step', async () => {
+        const all: Record<string, unknown[]>[] = [];
+        for (let seed = 1; seed <= SEEDS; seed++) {
             const T = tsClassWorld(seed, [FILE], EXTRA);
             let ts: Record<string, unknown[]>;
             try { ts = run(T, seed, stats); } finally { T.restore(); }
-            for (const name of Object.keys(SCENARIOS)) {
-                const a = toPlain(ts[name]) as unknown[], b = toPlain(legacy[name]) as unknown[];
-                // the first differing step, labelled, rather than one giant diff
-                const i = a.findIndex((s, j) => JSON.stringify(s) !== JSON.stringify(b[j]));
-                if (i >= 0) expect(a[i], `${name} step ${i} (${(b[i] as Any)?.[0]})`).toEqual(b[i]);
-                expect(a.length, name).toBe(b.length);
-            }
-        });
-    }
+            all.push(toPlain(ts) as Record<string, unknown[]>);
+        }
+        // A seed is >1 MB: all seeds only as a digest, and seed 1's steps written out, the scenarios taken in turn
+        // (step 0 of each, then step 1...), the first 15 of them (~100 KB; the rest of the seed as a digest).
+        await expectRecordedForAll('basesystems-hyach.seeds', all, (r) => r, 0);
+        const first = Object.entries(all[0]!);
+        const rounds = Math.max(...first.map(([, steps]) => steps.length));
+        const turns = Array.from({ length: rounds }, (_, i) => first.filter(([, steps]) => i < steps.length).map(([name, steps]) => [name, i, steps[i]])).flat();
+        await expectRecordedForAll('basesystems-hyach.firstSeed', turns, (e) => e, 15);
+    }, 60_000);
     it('guards: the branches the sequences are for were reached, both ways', () => {
         const s = (k: string) => stats.get(k) ?? 0;
         if (process.env.HYACH_STATS) console.log(JSON.stringify(Object.fromEntries([...stats].sort()), null, 1));

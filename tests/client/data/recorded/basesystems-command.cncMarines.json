@@ -1,0 +1,5 @@
+[
+{"ok":[["initializationUpdate",{"ok":true},[],{"Marine Units":"N/A"}],["initializationUpdate",{"ok":true},[["gamedata.isTerrain",[-1,2]]],{"Marine Units":16}],["initializationUpdate",{"ok":true},[],{"Health":4,"Marine Units":"N/A"}],["initializationUpdate",{"ok":true},[["gamedata.isTerrain",[2,1]]],{"Health":4,"Marine Units":0}],["initializationUpdate",{"ok":true},[["gamedata.isTerrain",[-1,2]]],{"Health":4,"Marine Units":5}],["initializationUpdate",{"ok":true},[["gamedata.isTerrain",[-1,-5]]],{"Health":4,"Marine Units":"N/A"}]]},
+{"ok":[["initializationUpdate",{"ok":true},[],{"Health":4,"Marine Units":"N/A"}],["initializationUpdate",{"ok":true},[["gamedata.isTerrain",[5,2]]],{"Marine Units":"N/A"}],["initializationUpdate",{"ok":true},[],{"Health":4,"Marine Units":"N/A"}],["initializationUpdate",{"ok":true},[["gamedata.isTerrain",[0,1]]],{"Marine Units":14}],["initializationUpdate",{"ok":true},[["gamedata.isTerrain",[-1,2]]],{"Marine Units":3}],["initializationUpdate",{"ok":true},[["gamedata.isTerrain",[5,2]]],{"Health":4,"Marine Units":"N/A"}]]},
+{"rest":78,"sha256":"b7424f4423b0290f8bcdee71e32e7f7651aa6df0525ea40c883ea0dd7bb71cdc"}
+]

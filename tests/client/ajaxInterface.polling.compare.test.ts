@@ -1,6 +1,6 @@
 /** @vitest-environment-options {"url": "https://fieryvoid.example.org/game.php"} */
 /**
- * Legacy vs TS: client/ajaxInterface.js, the timing half, on a non-local host (the payloads test runs on localhost):
+ * client/ajaxInterface.js (TS, against recordings of what legacy answered), the timing half, on a non-local host (the payloads test runs on localhost):
  * startPollingGamedata / stopPolling / pollGamedata (the decay ladder and its boundaries, phase -2 with unreadied
  * slots, fleet-test games, hidden tabs, the 300-poll stop, the stuck-submiting reset), requestGamedata (no gameid,
  * the 500 ms localStorage debounce, overlap), the visibilitychange listener the file registers while loading
@@ -12,7 +12,8 @@
  * rate. The harness is tests/client/support/ajaxScenario.ts.
  */
 import { describe, expect, it } from 'vitest';
-import { ajaxUrls, entries, runBoth, stepOutcomes } from './support/ajaxScenario';
+import { ajaxUrls, entries, runTs, stepOutcomes } from './support/ajaxScenario';
+import { expectRecordedForAll } from './support/recorded';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -22,19 +23,21 @@ const HTML = ['<div id="global-blocking-overlay" style="display:none"></div>', '
 // tab-shown request only twice.
 const SEEDS = Array.from({ length: 16 }, (_, i) => i + 101);
 
-describe('ajaxInterface polling and retries: legacy vs TS', () => {
+describe('ajaxInterface polling and retries', () => {
     const all: Any[] = [];
-    for (const seed of SEEDS) {
-        it(`seed ${seed}`, async () => {
-            const { legacyLog, tsLog, first } = await runBoth(seed, 'polling', 220, HTML[seed % 2]!);
-            if (first >= 0) expect(tsLog.slice(first, first + 3), `first difference at entry ${first}`).toEqual(legacyLog.slice(first, first + 3));
-            expect(tsLog.length).toBe(legacyLog.length);
-            all.push(legacyLog);
-            expect(ajaxUrls(legacyLog).length, 'ajax requests').toBeGreaterThanOrEqual(10);
-            const outs = stepOutcomes(legacyLog);
-            expect(outs.filter((o: Any) => 'threw' in o).length / outs.length, 'share of throwing steps').toBeLessThan(0.15);
-        });
-    }
+    it('every seed: the whole log', async () => {
+        const logs: unknown[][] = [];
+        for (const seed of SEEDS) logs.push(await runTs(seed, 'polling', 220, HTML[seed % 2]!));
+        await expectRecordedForAll('ajaxInterface.polling.seeds', logs, (l) => l, 0);
+        await expectRecordedForAll('ajaxInterface.polling.firstSeed', logs[0]!, (e) => e, 230);
+        for (const [i, seed] of SEEDS.entries()) {
+            const tsLog = logs[i]! as Any[];
+            all.push(tsLog);
+            expect(ajaxUrls(tsLog).length, `seed ${seed}: ajax requests`).toBeGreaterThanOrEqual(10);
+            const outs = stepOutcomes(tsLog);
+            expect(outs.filter((o: Any) => 'threw' in o).length / outs.length, `seed ${seed}: share of throwing steps`).toBeLessThan(0.15);
+        }
+    }, 120_000);
 
     it('guards: every major branch reached across seeds', () => {
         const log = all.flat() as Any[];

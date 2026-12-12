@@ -526,15 +526,20 @@ export async function runWorld(world: World, seed: number, mode: Mode, rounds: n
 // ---------- comparison ----------
 const stable = (v: unknown) => JSON.stringify(v, (_k, x) => (x === undefined ? '__undef__' : (typeof x === 'number' && Number.isNaN(x) ? '__NaN__' : x)));
 
+/** The TS world alone: one seeded run of the TS port, its log as plain data (runBoth's TS half, the same code). */
+export async function runTs(seed: number, mode: Mode, rounds: number, html: string): Promise<unknown[]> {
+    document.body.innerHTML = html;
+    const T = tsWorld(seed);
+    try { await runWorld(T, seed, mode, rounds); } finally { T.teardown(); }
+    return T.env.log.map((e) => toPlain(e));
+}
+
 export async function runBoth(seed: number, mode: Mode, rounds: number, html: string) {
     document.body.innerHTML = html;
     const L = legacyWorld(seed);
     try { await runWorld(L, seed, mode, rounds); } finally { L.teardown(); }
     const legacyLog = L.env.log.map((e) => toPlain(e));
-    document.body.innerHTML = html;
-    const T = tsWorld(seed);
-    try { await runWorld(T, seed, mode, rounds); } finally { T.teardown(); }
-    const tsLog = T.env.log.map((e) => toPlain(e));
+    const tsLog = await runTs(seed, mode, rounds, html);
     const a = legacyLog.map(stable);
     const b = tsLog.map(stable);
     let first = -1;
