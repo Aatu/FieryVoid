@@ -29,19 +29,24 @@ export interface AsteroidSettings {
     elongation: number;
     /** The rock's colour (#rrggbb), shaded darker in the craters and by the noise. */
     colour: string;
-    /** How finely the rocks are built: a rock's ball is split into about 4 + radius / 2 * detail parts an edge. */
+    /** How finely the rocks' meshes are built (their shape; the fine grain is the shader's). */
     detail: number;
+    /** The fine grain's height (game units), bump-mapped in the shader. */
+    grain: number;
+    /** The fine grain's scale: its bumps per game unit. */
+    grainScale: number;
 }
 
 export const DEFAULT_ASTEROIDS: AsteroidSettings = {
     bumps: 0.32, lumpiness: 2.4, craters: 7, craterSize: 0.32, craterDepth: 0.3, rocks: 1, size: 1, elongation: 0.35,
-    colour: '#6b6560', detail: 1
+    colour: '#6b6560', detail: 1, grain: 0.8, grainScale: 0.3
 };
 
 /** Each setting's range (and step) - the editor's sliders, and the server's check (ShipEditorSaving ASTEROID_LIMITS). */
 export const ASTEROID_LIMITS: Record<Exclude<keyof AsteroidSettings, 'colour'>, [number, number, number]> = {
     bumps: [0, 0.6, 0.01], lumpiness: [0.3, 5, 0.05], craters: [0, 20, 1], craterSize: [0.05, 0.8, 0.01], craterDepth: [0, 0.6, 0.01],
-    rocks: [0.2, 3, 0.05], size: [0.3, 3, 0.05], elongation: [0, 0.8, 0.01], detail: [0.3, 2, 0.05]
+    rocks: [0.2, 3, 0.05], size: [0.3, 3, 0.05], elongation: [0, 0.8, 0.01], detail: [0.3, 2, 0.05],
+    grain: [0, 4, 0.05], grainScale: [0.05, 1.5, 0.01]
 };
 
 /** The look in use: the defaults until ships.json's are in (shipModelCatalog), or the editor changes them. */
@@ -98,6 +103,8 @@ const BODY_RADIUS = 46;
 const BODY_BLEND = 90;
 /** The body is flatter than it is long (its height against its width). */
 const BODY_HEIGHT = 0.42;
+/** A crater count's unit: a rock of radius 10's surface (bigger surfaces get more, by its square root). */
+const CRATER_AREA = 4 * Math.PI * 10 * 10;
 
 /**
  * The asteroid model for a unit: seed (its id), kind, and for a body its hexes' centres in its own frame (x along
@@ -107,7 +114,7 @@ export function buildAsteroids(kind: AsteroidKind, seed: number, hexes: readonly
     look: AsteroidSettings = asteroidLook.settings): Group {
     const random = seeded(seed);
     const group = new Group();
-    const material = new MeshStandardMaterial({ color: new Color(look.colour), vertexColors: true, roughness: 0.95, metalness: 0 });
+    const material = rockMaterial(look);
     if (kind === 'body') {
         group.add(new Mesh(bodyGeometry(hexes, random, look), material));
         group.name = 'asteroid';
@@ -126,7 +133,7 @@ export function buildAsteroids(kind: AsteroidKind, seed: number, hexes: readonly
             if (placed.every((p) => Math.hypot(p.x - at.x, p.y - at.y) > (p.r + radius) * 0.9)) break;
         }
         placed.push({ ...at, r: radius });
-        const mesh = new Mesh(rockGeometry(radius, segmentsFor(radius, look), random, look), material);
+        const mesh = new Mesh(rockGeometry(radius, random, look), material);
         mesh.position.set(at.x, at.y, (random() - 0.5) * radius * 1.2);
         mesh.rotation.set(random() * Math.PI * 2, random() * Math.PI * 2, random() * Math.PI * 2);
         group.add(mesh);
@@ -135,100 +142,110 @@ export function buildAsteroids(kind: AsteroidKind, seed: number, hexes: readonly
     return group;
 }
 
-/** One rock: a ball of the radius, stretched, lumpy and cratered. */
-function rockGeometry(radius: number, detail: number, random: () => number, look: AsteroidSettings): BufferGeometry {
-    const stretch = new Vector3(1 + look.elongation * (random() * 2 - 1), 1 + look.elongation * (random() * 2 - 1), 1 + look.elongation * (random() * 2 - 1));
-    const surface = surfaceOf(random, look, radius);
-    return shape(detail, (direction) => {
-        const ellipsoid = 1 / Math.sqrt((direction.x / stretch.x) ** 2 + (direction.y / stretch.y) ** 2 + (direction.z / stretch.z) ** 2);
-        return ellipsoid * radius;
-    }, surface, radius);
+/** One rock: an ellipsoid of about the radius, lumpy and cratered. */
+function rockGeometry(radius: number, random: () => number, look: AsteroidSettings): BufferGeometry {
+    const axes = new Vector3(1, 1, 1).multiplyScalar(radius)
+        .multiply(new Vector3(1 + look.elongation * (random() * 2 - 1), 1 + look.elongation * (random() * 2 - 1), 1 + look.elongation * (random() * 2 - 1)));
+    // an ellipsoid's points are the ball's stretched: their spacing stays near even
+    return shape(segmentsFor(Math.max(axes.x, axes.y, axes.z), look), (unit) => unit.clone().multiply(axes), radius, random, look);
 }
 
-/** The multi-hex body: a smooth union of a lump per hex, flattened, then lumpy and cratered like a rock. */
+/**
+ * The multi-hex body: a smooth union of a flattened lump per hex. Its points are the body's own ellipsoid's (round
+ * the hexes, along their spread) pushed in or out to the union along their direction from the middle - so they lie
+ * near evenly over its surface, the ends and sides as the top.
+ */
 function bodyGeometry(hexes: readonly { x: number; y: number }[], random: () => number, look: AsteroidSettings): BufferGeometry {
     const centre = hexes.reduce((sum, h) => ({ x: sum.x + h.x / hexes.length, y: sum.y + h.y / hexes.length }), { x: 0, y: 0 });
     const lumps = hexes.map((h) => ({ x: h.x - centre.x, y: h.y - centre.y, r: BODY_RADIUS * look.size * (0.85 + random() * 0.3) }));
     const height = BODY_HEIGHT * (1 + look.elongation * (random() - 0.5));
-    // signed distance to the lumps' smooth union (the body's height pressed by `height`)
+    const radius = Math.max(...lumps.map((l) => l.r));
+    // signed distance to the lumps' smooth union (each lump's height pressed by `height`)
     const distance = (p: Vector3) => {
         let d = Infinity;
-        for (const lump of lumps) {
-            const own = Math.hypot(p.x - lump.x, p.y - lump.y, p.z / height) - lump.r;
-            d = smoothMin(d, own, BODY_BLEND);
-        }
+        for (const lump of lumps) d = smoothMin(d, Math.hypot(p.x - lump.x, p.y - lump.y, p.z / height) - lump.r, BODY_BLEND);
         return d;
     };
-    const size = Math.max(...lumps.map((l) => Math.hypot(l.x, l.y) + l.r));
-    const surface = surfaceOf(random, look, size * 0.5, 2.2);
-    const geometry = shape(segmentsFor(size * 0.6, look), (direction) => {
+    // the hexes' spread: its main direction (u) and across it (v), and the ellipsoid's half-axes along them
+    let xx = 0, yy = 0, xy = 0;
+    for (const l of lumps) { xx += l.x * l.x; yy += l.y * l.y; xy += l.x * l.y; }
+    const angle = 0.5 * Math.atan2(2 * xy, xx - yy);
+    const u = new Vector3(Math.cos(angle), Math.sin(angle), 0), v = new Vector3(-Math.sin(angle), Math.cos(angle), 0);
+    const along = (axis: Vector3) => Math.max(...lumps.map((l) => Math.abs(l.x * axis.x + l.y * axis.y))) + radius;
+    const a = along(u), b = along(v), c = radius * height;
+    const far = Math.max(a, b) * 1.5;
+    const geometry = shape(segmentsFor(Math.max(a, b), look), (unit) => {
+        const direction = u.clone().multiplyScalar(unit.x * a).addScaledVector(v, unit.y * b).add(new Vector3(0, 0, unit.z * c)).normalize();
         // out from the middle to where the union ends (it is star-shaped from there)
-        let inside = 0, outside = size * 1.5;
+        let inside = 0, outside = far;
         for (let i = 0; i < 22; i++) {
             const mid = (inside + outside) / 2;
             if (distance(direction.clone().multiplyScalar(mid)) < 0) inside = mid; else outside = mid;
         }
-        return (inside + outside) / 2;
-    }, surface, size * 0.5);
+        return direction.multiplyScalar((inside + outside) / 2);
+    }, radius * 0.55, random, look);
     geometry.translate(centre.x, centre.y, 0);
     return geometry;
 }
 
-/** How many parts an edge of a rock's ball is split into (IcosahedronGeometry's detail: splits, not rounds). */
+/** How many parts an edge of the ball is split into (IcosahedronGeometry's detail), by the shape's longest half-axis. */
 function segmentsFor(radius: number, look: AsteroidSettings): number {
-    return Math.round(Math.min(48, Math.max(3, 4 + radius * 0.5 * look.detail)));
-}
-
-/** A surface's lumps and craters: the push (share of the base radius) at a direction, and how deep in a crater. */
-interface Surface { push(direction: Vector3): { push: number; crater: number } }
-
-function surfaceOf(random: () => number, look: AsteroidSettings, radius: number, craterScale = 1): Surface {
-    const offset = new Vector3(random() * 100, random() * 100, random() * 100);
-    const count = Math.round(look.craters * craterScale * Math.min(2.5, Math.max(0.3, radius / 10)));
-    const craters = Array.from({ length: count }, () => ({
-        centre: randomDirection(random),
-        size: look.craterSize * (0.3 + 0.7 * Math.pow(random(), 2))
-    }));
-    return {
-        push(direction) {
-            const p = direction.clone().multiplyScalar(look.lumpiness).add(offset);
-            let push = look.bumps * (fbm(p) - 0.5) * 2;
-            let crater = 0;
-            for (const c of craters) {
-                const t = direction.distanceTo(c.centre) / c.size;
-                if (t > 2) continue;
-                const depth = look.craterDepth * c.size;
-                // the bowl, and a raised rim round it
-                const bowl = t < 1 ? depth * (t * t - 1) : 0;
-                const rim = 0.3 * depth * Math.exp(-(((t - 1) / 0.28) ** 2));
-                push += bowl + rim;
-                if (t < 1) crater = Math.max(crater, 1 - t * t);
-            }
-            return { push, crater };
-        }
-    };
+    return Math.round(Math.min(40, Math.max(2, 3 + radius * 0.3 * look.detail)));
 }
 
 /**
- * A ball shaped by `radiusAt` (its distance out along each direction), the surface's push on top, shaded in vertex
- * colours: darker in the craters and the hollows, lighter on the lumps.
+ * A shape: the ball's points placed by `place` (its base surface), then each pushed along the surface's normal by
+ * the lumps (noise) and craters there - both in game units over the surface, so they spread evenly whatever the
+ * shape. `scale` sets their size (game units: a rock's radius). Shaded in vertex colours: darker in the craters
+ * and hollows, lighter on the lumps; the finer grain is the material's (rockMaterial).
  */
-function shape(detail: number, radiusAt: (direction: Vector3) => number, surface: Surface, baseRadius: number): BufferGeometry {
-    let geometry: BufferGeometry = new IcosahedronGeometry(1, detail);
+function shape(segments: number, place: (unit: Vector3) => Vector3, scale: number, random: () => number, look: AsteroidSettings): BufferGeometry {
+    let geometry: BufferGeometry = new IcosahedronGeometry(1, segments);
     geometry.deleteAttribute('normal');
     geometry.deleteAttribute('uv');
     geometry = mergeVertices(geometry);
     const position = geometry.getAttribute('position') as BufferAttribute;
-    const colours = new Float32Array(position.count * 3);
-    const direction = new Vector3();
+    const point = new Vector3();
     for (let i = 0; i < position.count; i++) {
-        direction.fromBufferAttribute(position, i).normalize();
-        const { push, crater } = surface.push(direction);
-        const r = radiusAt(direction) + push * baseRadius;
-        position.setXYZ(i, direction.x * r, direction.y * r, direction.z * r);
-        // fine speckle: a grain finer than the lumps, so a big rock does not read as smooth clay
-        const grain = noise(direction.clone().multiplyScalar(18 + baseRadius * 0.4)) - 0.5;
-        const shade = MathClamp(0.74 + push * 1.1 - crater * 0.28 + grain * 0.22, 0.38, 1.1);
+        point.fromBufferAttribute(position, i).normalize();
+        const placed = place(point);
+        position.setXYZ(i, placed.x, placed.y, placed.z);
+    }
+    geometry.computeVertexNormals();
+    const normal = geometry.getAttribute('normal') as BufferAttribute;
+    const base = Array.from({ length: position.count }, (_, i) => new Vector3().fromBufferAttribute(position, i));
+
+    // craters: centred on the surface, as many as its size warrants
+    let area = 0;
+    const index = geometry.getIndex()!;
+    for (let i = 0; i < index.count; i += 3) {
+        const p0 = base[index.getX(i)]!, p1 = base[index.getX(i + 1)]!, p2 = base[index.getX(i + 2)]!;
+        area += p1.clone().sub(p0).cross(p2.clone().sub(p0)).length() / 2;
+    }
+    const count = Math.round(look.craters * MathClamp(Math.sqrt(area / CRATER_AREA), 0.3, 6));
+    const craters = Array.from({ length: count }, () => {
+        const size = look.craterSize * scale * (0.3 + 0.7 * Math.pow(random(), 2));
+        return { centre: base[Math.floor(random() * base.length)]!, size, depth: look.craterDepth * size };
+    });
+    const offset = new Vector3(random() * 100, random() * 100, random() * 100);
+    const frequency = look.lumpiness / scale;
+
+    const colours = new Float32Array(position.count * 3);
+    const n = new Vector3();
+    for (let i = 0; i < position.count; i++) {
+        const p = base[i]!;
+        let push = look.bumps * scale * (fbm(p.clone().multiplyScalar(frequency).add(offset)) - 0.5) * 2;
+        let crater = 0;
+        for (const c of craters) {
+            const t = p.distanceTo(c.centre) / c.size;
+            if (t > 2) continue;
+            // the bowl, and a raised rim round it
+            push += (t < 1 ? c.depth * (t * t - 1) : 0) + 0.3 * c.depth * Math.exp(-(((t - 1) / 0.28) ** 2));
+            if (t < 1) crater = Math.max(crater, 1 - t * t);
+        }
+        n.fromBufferAttribute(normal, i);
+        position.setXYZ(i, p.x + n.x * push, p.y + n.y * push, p.z + n.z * push);
+        const shade = MathClamp(0.78 + (push / scale) * 1.1 - crater * 0.28, 0.4, 1.1);
         colours[i * 3] = colours[i * 3 + 1] = colours[i * 3 + 2] = shade;
     }
     geometry.setAttribute('color', new BufferAttribute(colours, 3));
@@ -236,6 +253,86 @@ function shape(detail: number, radiusAt: (direction: Vector3) => number, surface
     geometry.computeBoundingSphere();
     return geometry;
 }
+
+// ---- the rock grain: the fine detail, in the shader -------------------------------------------------------
+
+/**
+ * The rocks' material: the look's colour over the vertex shading, and a fine grain the mesh does not carry - ridged
+ * noise over the model's own position (game units), bump-mapped per pixel (its slopes from the screen-space
+ * derivatives, as three's bump map) and darkening the hollows. Its octaves fade as they get finer than a pixel.
+ * Joined to the cavity patch through userData.patchShader (modelCavity.ts patchCavity).
+ */
+function rockMaterial(look: AsteroidSettings): MeshStandardMaterial {
+    const material = new MeshStandardMaterial({ color: new Color(look.colour), vertexColors: true, roughness: 0.95, metalness: 0 });
+    const uniforms = { rockGrain: { value: look.grain }, rockGrainScale: { value: look.grainScale } };
+    material.userData.patchKey = 'rock';
+    material.userData.patchShader = (shader: { uniforms: Record<string, unknown>; vertexShader: string; fragmentShader: string }) => {
+        Object.assign(shader.uniforms, uniforms);
+        shader.vertexShader = shader.vertexShader
+            .replace('#include <common>', '#include <common>\nvarying vec3 vRockPos;')
+            .replace('#include <begin_vertex>', '#include <begin_vertex>\nvRockPos = transformed;');
+        shader.fragmentShader = shader.fragmentShader
+            .replace('#include <common>', '#include <common>\n' + ROCK_DECLARATIONS)
+            .replace('#include <color_fragment>', '#include <color_fragment>\n' + ROCK_COLOUR)
+            .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + ROCK_NORMAL);
+    };
+    return material;
+}
+
+const ROCK_DECLARATIONS = /* glsl */ `
+varying vec3 vRockPos;
+uniform float rockGrain;
+uniform float rockGrainScale;
+float rockHash(vec3 p) {
+    p = fract(p * 0.1031);
+    p += dot(p, p.zyx + 31.32);
+    return fract((p.x + p.y) * p.z);
+}
+float rockNoise(vec3 p) {
+    vec3 i = floor(p);
+    vec3 f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    return mix(
+        mix(mix(rockHash(i), rockHash(i + vec3(1.0, 0.0, 0.0)), f.x), mix(rockHash(i + vec3(0.0, 1.0, 0.0)), rockHash(i + vec3(1.0, 1.0, 0.0)), f.x), f.y),
+        mix(mix(rockHash(i + vec3(0.0, 0.0, 1.0)), rockHash(i + vec3(1.0, 0.0, 1.0)), f.x), mix(rockHash(i + vec3(0.0, 1.0, 1.0)), rockHash(i + vec3(1.0, 1.0, 1.0)), f.x), f.y),
+        f.z);
+}
+// ridged octaves (sharp crests, as broken rock), each faded out once finer than a pixel
+float rockHeight(vec3 p, float footprint) {
+    float h = 0.0;
+    float a = 0.5;
+    float s = 1.0;
+    for (int i = 0; i < 5; i++) {
+        float fade = 1.0 - smoothstep(0.25, 0.6, footprint * s);
+        float n = rockNoise(p * s + float(i) * 17.3);
+        h += a * fade * (1.0 - abs(n * 2.0 - 1.0));
+        s *= 2.07;
+        a *= 0.5;
+    }
+    return h;
+}
+`;
+
+const ROCK_COLOUR = /* glsl */ `
+vec3 rockP = vRockPos * rockGrainScale;
+float rockH = rockHeight(rockP, length(fwidth(rockP)));
+diffuseColor.rgb *= 0.78 + 0.45 * rockH;
+`;
+
+const ROCK_NORMAL = /* glsl */ `
+{
+    // the grain's height (game units) as a bump: view units per game unit from the derivatives
+    vec3 rockSx = dFdx(-vViewPosition);
+    vec3 rockSy = dFdy(-vViewPosition);
+    float rockUnits = (length(rockSx) + length(rockSy)) / max(length(dFdx(vRockPos)) + length(dFdy(vRockPos)), 1e-6);
+    vec3 rockR1 = cross(rockSy, normal);
+    vec3 rockR2 = cross(normal, rockSx);
+    float rockDet = dot(rockSx, rockR1) * faceDirection;
+    vec2 rockDh = vec2(dFdx(rockH), dFdy(rockH)) * rockGrain * rockUnits;
+    vec3 rockGrad = sign(rockDet) * (rockDh.x * rockR1 + rockDh.y * rockR2);
+    normal = normalize(abs(rockDet) * normal - rockGrad);
+}
+`;
 
 // ---- noise -------------------------------------------------------------------------------------------------
 
@@ -279,11 +376,6 @@ function fbm(p: Vector3): number {
         amplitude *= 0.5;
     }
     return sum / total;
-}
-
-function randomDirection(random: () => number): Vector3 {
-    const z = random() * 2 - 1, angle = random() * Math.PI * 2, r = Math.sqrt(1 - z * z);
-    return new Vector3(Math.cos(angle) * r, Math.sin(angle) * r, z);
 }
 
 function smoothMin(a: number, b: number, k: number): number {

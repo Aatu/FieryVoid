@@ -116,14 +116,18 @@ export function patchCavity(material: Material): void {
     if (material.userData.cavity) return;
     material.userData.cavity = true;
     const overBase = material.userData.textureOverBase === true;
+    // a material's own patch (userData.patchShader, e.g. asteroids3D's rock grain) goes first
+    const own = material.userData.patchShader as ((shader: { uniforms: Record<string, unknown>; vertexShader: string; fragmentShader: string }) => void) | undefined;
+    const ownKey = typeof material.userData.patchKey === 'string' ? '-' + material.userData.patchKey : '';
     material.onBeforeCompile = (shader) => {
+        own?.(shader);
         Object.assign(shader.uniforms, cavityUniforms, overlayUniformsOf(material));
         shader.fragmentShader = shader.fragmentShader
             .replace('void main() {', OVERLAY_DECLARATIONS + CAVITY_DECLARATIONS + '\nvoid main() {')
             .replace('#include <opaque_fragment>', CAVITY_APPLY + OVERLAY_APPLY + '\n#include <opaque_fragment>');
         if (overBase) shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', TEXTURE_OVER_BASE);
     };
-    material.customProgramCacheKey = () => (overBase ? 'fieryvoid-cavity-over-base' : 'fieryvoid-cavity');
+    material.customProgramCacheKey = () => (overBase ? 'fieryvoid-cavity-over-base' : 'fieryvoid-cavity') + ownKey;
     material.needsUpdate = true;
 }
 
