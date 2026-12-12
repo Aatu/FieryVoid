@@ -953,7 +953,24 @@
     "_factions": {
         "Narn Regime": {
             "materials": {
-                "Narn striped hull": "#7f3021"
+                "Narn striped hull": "#7f2517",
+                "Narn symbols": "#fcffd6"
+            },
+            "camo": {
+                "Narn striped hull": {
+                    "random": true,
+                    "turn": true,
+                    "mirror": false,
+                    "scale": 1
+                }
+            },
+            "decal": {
+                "Narn symbols": {
+                    "grid": 10,
+                    "symbol": 5,
+                    "colour": "#19441b",
+                    "clear": false
+                }
             }
         }
     },
