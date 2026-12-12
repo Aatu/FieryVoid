@@ -1,10 +1,11 @@
 /**
- * React UI (Phase 4): system/SystemInfoButtons, legacy .js vs .tsx. It is the hub that turns the
+ * React UI (Phase 4): system/SystemInfoButtons (.tsx) against recorded results (data/recorded/
+ * reactSystemInfoButtons.*.json, recorded while still compared with the legacy .js). It is the hub that turns the
  * system-info menu's clicks into player actions and picks which system menu to show.
  *
  * Its child menus are compared by their own tests (reactSystemMenusA-D), so here every child is a
- * stub (support/reactMenuStub.ts, `vi.mock`ed at both the legacy and the TS path) that renders the
- * props it gets as attributes and renders its children. What is compared is what the hub decides
+ * stub (support/reactMenuStub.ts, `vi.mock`ed at the TS path) that renders the
+ * props it gets as attributes and renders its children. What is recorded is what the hub decides
  * and sends: which menus appear with which props (the same ship/system objects, readOnly, showModes),
  * its own buttons (titles, images, glyphs, CSS), and every call a click or right-click on them makes
  * (weaponManager / emStorm actions, webglScene.customEvent), whether the click reached the parent
@@ -12,15 +13,15 @@
  *
  * Each world builds its own seeded fixture. The managers' queries are answered from a hash of
  * (seed, query, ship id, system id), so the answers do not depend on the order of the queries; only
- * the actions are logged. Also compared: the exported predicates (canDoAnything, hasStyledMenu, ...)
+ * the actions are logged. Also recorded: the exported predicates (canDoAnything, hasStyledMenu, ...)
  * on thousands of seeded inputs, and every handler method (the 30 of them, incl. the ones no button
  * is bound to) called directly, with the weapons' firing modes after it.
  */
 import * as React from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import LegacySystemInfoButtons, * as LegacyModule from 'legacyReact/system/SystemInfoButtons';
 import TsSystemInfoButtons, * as TsModule from '../../source/public/client-ts/UI/reactJs/system/SystemInfoButtons';
 import { createRandom } from './support/random';
+import { expectRecordedForAll } from './support/recorded';
 import {
     runComponent, withGlobals,
     type ComponentRun, type ComponentScenario, type LogEntry, type Step, type WorldTools
@@ -29,45 +30,30 @@ import {
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 type Random = ReturnType<typeof createRandom>;
+/** Render seeds written out (the rest as a digest). */
+const SHOWN_RENDER = 1;
 
 // ── Child menus: stubs at both paths ────────────────────────────────────────────────────────────
 // vi.mock calls are hoisted above the imports, so the factory maker is hoisted with them.
 const { stub } = vi.hoisted(() => ({
     stub: (name: string) => async () => ({ default: (await import('./support/reactMenuStub')).menuStub(name) })
 }));
-vi.mock('./legacy/client/UI/reactJs/system/FiringModeSelector.js', stub('FiringModeSelector'));
 vi.mock('../../source/public/client-ts/UI/reactJs/system/FiringModeSelector.tsx', stub('FiringModeSelector'));
-vi.mock('./legacy/client/UI/reactJs/system/StructureSelfRepairList.js', stub('StructureSelfRepairList'));
 vi.mock('../../source/public/client-ts/UI/reactJs/system/StructureSelfRepairList.tsx', stub('StructureSelfRepairList'));
-vi.mock('./legacy/client/UI/reactJs/system/AdaptiveArmorList.js', stub('AdaptiveArmorList'));
 vi.mock('../../source/public/client-ts/UI/reactJs/system/AdaptiveArmorList.tsx', stub('AdaptiveArmorList'));
-vi.mock('./legacy/client/UI/reactJs/system/HyachComputerList.js', stub('HyachComputerList'));
 vi.mock('../../source/public/client-ts/UI/reactJs/system/HyachComputerList.tsx', stub('HyachComputerList'));
-vi.mock('./legacy/client/UI/reactJs/system/HyachSpecialistsList.js', stub('HyachSpecialistsList'));
 vi.mock('../../source/public/client-ts/UI/reactJs/system/HyachSpecialistsList.tsx', stub('HyachSpecialistsList'));
-vi.mock('./legacy/client/UI/reactJs/system/ShieldGeneratorList.js', stub('ShieldGeneratorList'));
 vi.mock('../../source/public/client-ts/UI/reactJs/system/ShieldGeneratorList.tsx', stub('ShieldGeneratorList'));
-vi.mock('./legacy/client/UI/reactJs/system/PowerCapacitor.js', stub('PowerCapacitor'));
 vi.mock('../../source/public/client-ts/UI/reactJs/system/PowerCapacitor.tsx', stub('PowerCapacitor'));
-vi.mock('./legacy/client/UI/reactJs/system/JumpEngineMenu.js', stub('JumpEngineMenu'));
 vi.mock('../../source/public/client-ts/UI/reactJs/system/JumpEngineMenu.tsx', stub('JumpEngineMenu'));
-vi.mock('./legacy/client/UI/reactJs/system/SystemActivation.js', stub('SystemActivation'));
 vi.mock('../../source/public/client-ts/UI/reactJs/system/SystemActivation.tsx', stub('SystemActivation'));
-vi.mock('./legacy/client/UI/reactJs/system/SystemPowerSettings.js', stub('SystemPowerSettings'));
 vi.mock('../../source/public/client-ts/UI/reactJs/system/SystemPowerSettings.tsx', stub('SystemPowerSettings'));
-vi.mock('./legacy/client/UI/reactJs/system/MineSettingsList.js', stub('MineSettingsList'));
 vi.mock('../../source/public/client-ts/UI/reactJs/system/MineSettingsList.tsx', stub('MineSettingsList'));
-vi.mock('./legacy/client/UI/reactJs/system/ProximityMineSettingsList.js', stub('ProximityMineSettingsList'));
 vi.mock('../../source/public/client-ts/UI/reactJs/system/ProximityMineSettingsList.tsx', stub('ProximityMineSettingsList'));
-vi.mock('./legacy/client/UI/reactJs/system/GraviticAugmenterMenu.js', stub('GraviticAugmenterMenu'));
 vi.mock('../../source/public/client-ts/UI/reactJs/system/GraviticAugmenterMenu.tsx', stub('GraviticAugmenterMenu'));
-vi.mock('./legacy/client/UI/reactJs/system/MinorThoughtPulsarMenu.js', stub('MinorThoughtPulsarMenu'));
 vi.mock('../../source/public/client-ts/UI/reactJs/system/MinorThoughtPulsarMenu.tsx', stub('MinorThoughtPulsarMenu'));
-vi.mock('./legacy/client/UI/reactJs/system/OfficersMenu.js', stub('OfficersMenu'));
 vi.mock('../../source/public/client-ts/UI/reactJs/system/OfficersMenu.tsx', stub('OfficersMenu'));
-vi.mock('./legacy/client/UI/reactJs/system/SelfRepairList.js', stub('SelfRepairList'));
 vi.mock('../../source/public/client-ts/UI/reactJs/system/SelfRepairList.tsx', stub('SelfRepairList'));
-vi.mock('./legacy/client/UI/reactJs/system/ApplyDamageMenu.js', stub('ApplyDamageMenu'));
 vi.mock('../../source/public/client-ts/UI/reactJs/system/ApplyDamageMenu.tsx', stub('ApplyDamageMenu'));
 
 // ── Seeded answers ──────────────────────────────────────────────────────────────────────────────
@@ -368,7 +354,6 @@ function wrapped(Component: React.ComponentType<Any>): React.ComponentType<Any> 
             React.createElement(Component, props));
     };
 }
-const LegacyWrapped = wrapped(LegacySystemInfoButtons);
 const TsWrapped = wrapped(TsSystemInfoButtons);
 
 function fire(container: HTMLElement, index: number, type: 'click' | 'contextmenu') {
@@ -399,25 +384,25 @@ function scenario(seed: number): ComponentScenario {
     };
 }
 
-function expectSame(seed: number): ComponentRun {
-    const s = scenario(seed);
-    const expected = runComponent(LegacyWrapped, s);
-    const actual = runComponent(TsWrapped, s);
-    expect(actual.errors.map((e) => e.replace(/\bwindow\./g, '')), `seed ${seed}: errors`).toEqual(expected.errors);
-    expect(actual.calls, `seed ${seed}: outgoing calls`).toEqual(expected.calls);
-    expect(actual.snapshots.length).toBe(expected.snapshots.length);
-    expected.snapshots.forEach((snapshot, i) => {
-        expect(actual.snapshots[i]?.dom, `seed ${seed}: DOM after ${snapshot.label}`).toEqual(snapshot.dom);
-    });
-    return expected;
-}
+/** What a render run's recording holds (errors without the TS build's `window.` prefixes). */
+const view = (run: ComponentRun) => ({
+    errors: run.errors.map((e) => e.replace(/\bwindow\./g, '')),
+    calls: run.calls,
+    snapshots: run.snapshots.map((s) => s.dom)
+});
+
 
 const domText = (run: ComponentRun) => JSON.stringify(run.snapshots[0]?.dom ?? null);
 
 describe('SystemInfoButtons: rendered menus and buttons, and the calls their clicks make', () => {
-    it('matches legacy on 1,500 seeded systems, phases and manager answers', () => {
+    it('1,500 seeded systems, phases and manager answers (recorded)', async () => {
         const runs: ComponentRun[] = [];
-        for (let seed = 1; seed <= 1500; seed++) runs.push(expectSame(seed));
+        const seeds = Array.from({ length: 1500 }, (_, i) => i + 1);
+        await expectRecordedForAll('reactSystemInfoButtons.render', seeds, (seed) => {
+            const run = runComponent(TsWrapped, scenario(seed));
+            runs.push(run);
+            return view(run);
+        }, SHOWN_RENDER);
 
         // Guards: every button, every menu and every action must have been reached, in both directions.
         const doms = runs.map(domText);
@@ -448,7 +433,7 @@ describe('SystemInfoButtons: rendered menus and buttons, and the calls their cli
             'emStorm.withdrawAll', 'webglScene.customEvent:CloseSystemInfo']) {
             expect(actions.filter((x) => x === a).length, `${a} called`).toBeGreaterThan(5);
         }
-        // Only right-clicks on buttons without an onContextMenu reach the parent (compared above, entry by entry).
+        // Only right-clicks on buttons without an onContextMenu reach the parent (recorded above, entry by entry).
         const reaching = runs.flatMap((r) => r.calls).filter((e) => e[0] === 'parent');
         expect(reaching.filter((e) => e[1] === 'contextmenu').length).toBeGreaterThan(50);
         expect(reaching.filter((e) => e[1] === 'click').length).toBe(0);
@@ -485,13 +470,17 @@ function predicateRun(module: Any, seed: number): unknown[] {
 }
 
 describe('SystemInfoButtons: exported predicates', () => {
-    it('match legacy on 6,000 seeded fixtures', () => {
+    it('6,000 seeded fixtures (recorded)', async () => {
         let truthy = 0, falsy = 0, throws = 0;
         const perName: Record<string, [number, number]> = {};
-        for (let seed = 1; seed <= 6000; seed++) {
-            const expected = predicateRun(LegacyModule, seed);
-            const actual = predicateRun(TsModule, seed);
-            expect(actual, `seed ${seed}`).toEqual(expected);
+        const seeds = Array.from({ length: 6000 }, (_, i) => i + 1);
+        const results: unknown[][] = [];
+        await expectRecordedForAll('reactSystemInfoButtons.predicates', seeds, (seed) => {
+            const out = predicateRun(TsModule, seed);
+            results.push(out);
+            return out;
+        }, 15);
+        for (const expected of results) {
             for (const entry of expected.slice(0, -1) as unknown[][]) {
                 const name = String(entry[0]);
                 perName[name] ??= [0, 0];
@@ -506,10 +495,6 @@ describe('SystemInfoButtons: exported predicates', () => {
             expect((perName[name] as [number, number])[0], `${name} true`).toBeGreaterThan(40);
             expect((perName[name] as [number, number])[1], `${name} false`).toBeGreaterThan(40);
         }
-    });
-
-    it('export the same names', () => {
-        expect(Object.keys(TsModule).sort()).toEqual(Object.keys(LegacyModule).sort());
     });
 });
 
@@ -546,15 +531,24 @@ function handlerRun(Component: Any, seed: number, handler: string): unknown[] {
 }
 
 describe('SystemInfoButtons: every handler method', () => {
-    it('matches legacy when called directly on 2,000 seeded fixtures each (10,000 for the firing-mode pair)', () => {
+    it('called directly on 2,000 seeded fixtures each (10,000 for the firing-mode pair), recorded', async () => {
         const callsPer: Record<string, number> = {};
         let modeChanges = 0;
+        // One sweep over every (handler, seed); seed 1 of each handler first, so those are the ones written out.
+        const cases: Array<[string, number]> = HANDLERS.map((h) => [h, 1]);
         for (const handler of HANDLERS) {
             const seeds = handler.endsWith('hangeFiringMode') ? 10000 : 2000; // the all-similar loop needs similar weapons that may change mode
-            for (let seed = 1; seed <= seeds; seed++) {
-                const expected = handlerRun(LegacySystemInfoButtons, seed, handler);
-                const actual = handlerRun(TsSystemInfoButtons, seed, handler);
-                expect(actual, `${handler} seed ${seed}`).toEqual(expected);
+            for (let seed = 2; seed <= seeds; seed++) cases.push([handler, seed]);
+        }
+        const results: unknown[][] = [];
+        await expectRecordedForAll('reactSystemInfoButtons.handlers', cases, ([handler, seed]) => {
+            const out = handlerRun(TsSystemInfoButtons, seed, handler);
+            results.push(out);
+            return out;
+        }, HANDLERS.length);
+        {
+            for (const [i, expected] of results.entries()) {
+                const [handler, seed] = cases[i]!;
                 const n = expected.filter((e) => (e as unknown[])[0] === 'call').length;
                 callsPer[handler] = (callsPer[handler] ?? 0) + n;
                 if (handler === 'allChangeFiringMode') {

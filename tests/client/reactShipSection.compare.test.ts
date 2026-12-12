@@ -1,43 +1,42 @@
 /**
- * React UI (Phase 4): shipWindow/ShipSection, legacy .js vs .tsx. One block of a ship window: the dotted panel (grid area,
+ * React UI (Phase 4): shipWindow/ShipSection (.tsx) against recorded results (data/recorded/reactShipSection.seeds.json,
+ * recorded while still compared with the legacy .js). One block of a ship window: the dotted panel (grid area,
  * alignment, width class, min height, hidden), the header bar (structure health fill, criticals colour, name with
  * nameOverride and the "Stbd" shortening, the enhancement star and officer insignia, the readout "54/60 A6" or a bought
  * mine's per-copy health) and the icon grid, whose ORDER comes from orderSystems (pick / pickOuter / findFriendForTwo /
  * reverseRowsOfThree per location, wide, and orderWide for the rest). Plus what the header's clicks, hovers and touches
  * send out.
  *
- * Each world renders its own real SystemIcon (legacy file / TS twin through the imports). Every icon system carries
- * iconPath `s<id>.png`, so its art URL lands in the compared CSS and the icon order can be read back from the DOM.
+ * It renders the real (TS) SystemIcon. Every icon system carries
+ * iconPath `s<id>.png`, so its art URL lands in the recorded CSS and the icon order can be read back from the DOM.
  * Lists are drawn from small name pools so names repeat in every grouping the helpers care about.
  *
  * Manager queries are answered from a hash of (seed, query, ids), so answers do not depend on query order. Logged:
  * uiEvents.relay (payloads by id), officers.pickTarget, events that reached a parent element, and
  * window.lastTouchActiveTime after each dispatch / timer advance. Date, setTimeout and clearTimeout are faked (the 400ms
- * long press, the 300ms touch flag, the 1000ms ghost-mouse shield). SystemCard is mocked at both paths (isCardPinned,
- * from the seed); SystemInfoButtons and helpers/menuTarget are each world's real module.
+ * long press, the 300ms touch flag, the 1000ms ghost-mouse shield). SystemCard is mocked (isCardPinned,
+ * from the seed); SystemInfoButtons and helpers/menuTarget are the real modules.
  */
 import * as React from 'react';
 import { StyleSheetManager } from 'styled-components';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import LegacyShipSection from 'legacyReact/shipWindow/ShipSection';
 import TsShipSection from '../../source/public/client-ts/UI/reactJs/shipWindow/ShipSection';
-import * as LegacyMenuTarget from 'legacyReact/helpers/menuTarget';
 import * as TsMenuTarget from '../../source/public/client-ts/UI/reactJs/helpers/menuTarget';
 import { createRandom } from './support/random';
+import { expectRecordedForAll } from './support/recorded';
 import { runComponent, type ComponentRun, type ComponentScenario, type LogEntry, type Step, type WorldTools } from './support/reactHarness';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 type Random = ReturnType<typeof createRandom>;
 
-vi.mock('./legacy/client/UI/reactJs/system/SystemCard.js', () => ({
-    isCardPinned: () => Boolean((globalThis as Any).__sectionCardPinned)
-}));
 vi.mock('../../source/public/client-ts/UI/reactJs/system/SystemCard.tsx', () => ({
     isCardPinned: () => Boolean((globalThis as Any).__sectionCardPinned)
 }));
 
 const NOW = 1_800_000_000_000;
+/** Seeds written out (the rest as a digest). */
+const SHOWN = 4;
 
 beforeAll(() => {
     vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] });
@@ -233,7 +232,6 @@ function buildFixture(seed: number, log: LogEntry[]): Fixture {
     const target = menuTarget === 'this' ? [ship, structure]
         : menuTarget === 'otherShip' ? [{ ...ship }, structure]
             : menuTarget === 'otherSystem' ? [ship, { id: structure.id + 1 }] : [null, null];
-    (LegacyMenuTarget as Any).setMenuTarget(target[0], target[1]);
     TsMenuTarget.setMenuTarget(target[0], target[1]);
 
     const location = random.pick(LOCATIONS);
@@ -276,7 +274,6 @@ function wrapped(Component: React.ComponentType<Any>): React.ComponentType<Any> 
         return host ? React.createElement(StyleSheetManager, { target: host }, inner) : inner;
     };
 }
-const LegacyWrapped = wrapped(LegacyShipSection);
 const TsWrapped = wrapped(TsShipSection);
 
 const sectionOf = (c: HTMLElement) => c.firstElementChild?.firstElementChild as HTMLElement | null;
@@ -431,19 +428,14 @@ function iconOrder(dom: unknown): number[] {
     return seen;
 }
 
-function expectSame(seed: number): ComponentRun {
-    const s = scenario(seed);
-    const expected = runComponent(LegacyWrapped, s);
-    const actual = runComponent(TsWrapped, s);
-    expect(actual.errors.map((e) => e.replace(/\bwindow\./g, '')), `seed ${seed}: errors`).toEqual(expected.errors);
-    expect(actual.snapshots.map((x) => iconOrder(x.dom)), `seed ${seed}: icon order`).toEqual(expected.snapshots.map((x) => iconOrder(x.dom)));
-    expect(actual.calls, `seed ${seed}: outgoing calls`).toEqual(expected.calls);
-    expect(actual.snapshots.length).toBe(expected.snapshots.length);
-    expected.snapshots.forEach((snapshot, i) => {
-        expect(actual.snapshots[i]?.dom, `seed ${seed}: DOM after ${snapshot.label}`).toEqual(snapshot.dom);
-    });
-    return expected;
-}
+/** What a run's recording holds (errors without the TS build's `window.` prefixes; the icon order read back). */
+const view = (run: ComponentRun) => ({
+    errors: run.errors.map((e) => e.replace(/\bwindow\./g, '')),
+    iconOrder: run.snapshots.map((x) => iconOrder(x.dom)),
+    calls: run.calls,
+    snapshots: run.snapshots.map((x) => x.dom)
+});
+
 
 // ── Guard helpers: which ordering branch an input list exercises ────────────────────────────────
 
@@ -487,15 +479,20 @@ function features(fixture: Fixture, props: Any): string[] {
 }
 
 describe('ShipSection: section panel, icon order and what its header sends', () => {
-    it('matches legacy on 1,500 seeded sections, locations, lists and event sequences', async () => {
+    it('1,500 seeded sections, locations, lists and event sequences (recorded)', async () => {
         const runs: ComponentRun[] = [];
-        const seeds = Number(process.env.SECTION_SEEDS ?? 1500);
+        const seeds = 1500;
+        const seedList = Array.from({ length: seeds }, (_, i) => i + 1);
         const feature: Record<string, number> = {};
         let reordered = 0;
         try {
-            for (let seed = 1; seed <= seeds; seed++) {
-                const run = expectSame(seed);
+            await expectRecordedForAll('reactShipSection.seeds', seedList, (seed) => {
+                const run = runComponent(TsWrapped, scenario(seed));
                 runs.push(run);
+                return view(run);
+            }, SHOWN);
+            for (const seed of seedList) {
+                const run = runs[seed - 1]!;
                 const fixture = buildFixture(seed, []);
                 for (const f of features(fixture, fixture.props)) feature[f] = (feature[f] ?? 0) + 1;
                 const order = iconOrder(run.snapshots[0]?.dom);
@@ -507,7 +504,6 @@ describe('ShipSection: section panel, icon order and what its header sends', () 
             current?.styleHost.remove();
             current = undefined;
             TsMenuTarget.setMenuTarget(null as Any, null as Any);
-            (LegacyMenuTarget as Any).setMenuTarget(null, null);
         }
 
         // Guards: every ordering branch, look and action reached.

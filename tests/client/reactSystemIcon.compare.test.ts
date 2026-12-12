@@ -1,5 +1,7 @@
 /**
- * React UI (Phase 4): system/SystemIcon, legacy .js vs .tsx. The 32px icon of one system in a ship window: its look
+ * React UI (Phase 4): system/SystemIcon (.tsx) against recorded results (data/recorded/reactSystemIcon.*.json, recorded
+ * while still compared with the legacy .js; legacy's invalid plain firing glow `box-shadow:box-shadow:` was fixed in TS,
+ * ts-client-fixes reactSystem, so the recording holds the valid one). The 32px icon of one system in a ship window: its look
  * (border, fill, glow, outline, art, blur, the ::before overlay, badges, the number, the health bar) and what its
  * clicks, hovers, touches and right-clicks send out.
  *
@@ -7,35 +9,32 @@
  * system id), so the answers do not depend on the order of the queries; only the actions are logged (uiEvents.relay,
  * weaponManager select/unselect/selectAll, the confirm dialogs, reopenSpecialTargeting, officers.pickTarget), plus
  * what reached a parent element, whether each dispatched event had its default prevented, and window.lastTouchActiveTime
- * after every step. AssetManager.getSmartImagePath answers with a tagged path, so the art URL lands in the compared CSS.
+ * after every step. AssetManager.getSmartImagePath answers with a tagged path, so the art URL lands in the recorded CSS.
  *
  * Date, setTimeout and clearTimeout are faked: the 400ms long press, the 300ms touch flag and the 1000ms ghost-mouse
- * shield run as steps. SystemCard is mocked at both paths (only isCardPinned is used, answered from the seed), and
- * helpers/menuTarget is the real module of each world, set to the fixture's system or cleared.
+ * shield run as steps. SystemCard is mocked (only isCardPinned is used, answered from the seed), and
+ * helpers/menuTarget is the real module, set to the fixture's system or cleared.
  */
 import * as React from 'react';
 import { StyleSheetManager } from 'styled-components';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import LegacySystemIcon, * as LegacyModule from 'legacyReact/system/SystemIcon';
 import TsSystemIcon, * as TsModule from '../../source/public/client-ts/UI/reactJs/system/SystemIcon';
-import * as LegacyMenuTarget from 'legacyReact/helpers/menuTarget';
 import * as TsMenuTarget from '../../source/public/client-ts/UI/reactJs/helpers/menuTarget';
 import { createRandom } from './support/random';
-import { expectSameComponent, runComponent, type ComponentRun, type ComponentScenario, type LogEntry, type Step, type WorldTools } from './support/reactHarness';
+import { expectRecorded, expectRecordedForAll } from './support/recorded';
+import { runComponent, type ComponentRun, type ComponentScenario, type LogEntry, type Step, type WorldTools } from './support/reactHarness';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 type Random = ReturnType<typeof createRandom>;
 
-vi.mock('./legacy/client/UI/reactJs/system/SystemCard.js', () => ({
-    isCardPinned: () => Boolean((globalThis as Any).__iconCardPinned)
-}));
 vi.mock('../../source/public/client-ts/UI/reactJs/system/SystemCard.tsx', () => ({
     isCardPinned: () => Boolean((globalThis as Any).__iconCardPinned)
 }));
 
 const NOW = 1_800_000_000_000;
-const L = LegacyModule as Any;
+/** Seeds written out (the rest as a digest). */
+const SHOWN = 10;
 const T = TsModule as Any;
 
 beforeAll(() => {
@@ -259,7 +258,6 @@ function buildFixture(seed: number, log: LogEntry[]): Fixture {
     const target = menuTarget === 'this' ? [ship, system]
         : menuTarget === 'otherShip' ? [{ ...ship }, system]
             : menuTarget === 'otherSystem' ? [ship, { id: system.id + 1 }] : [null, null];
-    (LegacyMenuTarget as Any).setMenuTarget(target[0], target[1]);
     TsMenuTarget.setMenuTarget(target[0], target[1]);
 
     const props = {
@@ -297,7 +295,6 @@ function wrapped(Component: React.ComponentType<Any>): React.ComponentType<Any> 
         return host ? React.createElement(StyleSheetManager, { target: host }, inner) : inner;
     };
 }
-const LegacyWrapped = wrapped(LegacySystemIcon);
 const TsWrapped = wrapped(TsSystemIcon);
 
 const iconOf = (c: HTMLElement) => c.firstElementChild?.firstElementChild as HTMLElement | null;
@@ -420,33 +417,26 @@ function scenario(seed: number): ComponentScenario {
     };
 }
 
-/** Seeds whose legacy icon drew the invalid plain firing glow (ts-client-fixes reactSystem). */
-const invalidGlowSeeds = new Set<number>();
 
-function expectSame(seed: number): ComponentRun {
-    const s = scenario(seed);
-    const expected = runComponent(LegacyWrapped, s);
-    const actual = runComponent(TsWrapped, s);
-    expect(actual.errors.map((e) => e.replace(/\bwindow\./g, '')), `seed ${seed}: errors`).toEqual(expected.errors);
-    expect(actual.calls, `seed ${seed}: outgoing calls`).toEqual(expected.calls);
-    expect(actual.snapshots.length).toBe(expected.snapshots.length);
-    expected.snapshots.forEach((snapshot, i) => {
-        // ts-client-fixes reactSystem: legacy's plain firing glow repeats the property name inside the value (invalid CSS)
-        // (the TS fix, tested here: the guard below counts the seeds that reach it)
-        const legacyText = JSON.stringify(snapshot.dom ?? null);
-        if (legacyText.includes('box-shadow:box-shadow:')) invalidGlowSeeds.add(seed);
-        const legacyDom = JSON.parse(legacyText.replace(/box-shadow:box-shadow:/g, 'box-shadow:'));
-        expect(actual.snapshots[i]?.dom ?? null, `seed ${seed}: DOM after ${snapshot.label}`).toEqual(legacyDom);
-    });
-    return expected;
-}
+/** What a run's recording holds (errors without the TS build's `window.` prefixes). */
+const view = (run: ComponentRun) => ({
+    errors: run.errors.map((e) => e.replace(/\bwindow\./g, '')),
+    calls: run.calls,
+    snapshots: run.snapshots.map((x) => x.dom ?? null)
+});
+
 
 describe('SystemIcon: rendered icon and what its clicks, hovers, touches and right-clicks send', () => {
-    it('matches legacy on 2,500 seeded systems, phases, manager answers and event sequences', async () => {
+    it('2,500 seeded systems, phases, manager answers and event sequences (recorded)', async () => {
         const runs: ComponentRun[] = [];
-        const seeds = Number(process.env.ICON_SEEDS ?? 2500);
+        const seeds = 2500;
+        const seedList = Array.from({ length: seeds }, (_, i) => i + 1);
         try {
-            for (let seed = 1; seed <= seeds; seed++) runs.push(expectSame(seed));
+            await expectRecordedForAll('reactSystemIcon.seeds', seedList, (seed) => {
+                const run = runComponent(TsWrapped, scenario(seed));
+                runs.push(run);
+                return view(run);
+            }, SHOWN);
         } finally {
             current?.styleHost.remove();
             current = undefined;
@@ -473,7 +463,6 @@ describe('SystemIcon: rendered icon and what its clicks, hovers, touches and rig
                 errors: runs.flatMap((r) => r.errors).slice(0, 5), nErr: runs.filter((r) => r.errors.length).length }));
         }
         for (const [key, n] of Object.entries(counts)) expect(n, `look ${key}`).toBeGreaterThan(8);
-        expect(invalidGlowSeeds.size, 'seeds where legacy drew the invalid firing glow and TS the valid one').toBeGreaterThan(8);
         const noBar = doms.filter((d) => !d.includes('height:7px') && !d.includes('height: 7px')).length;
         expect(noBar, 'fighter icons without a health bar').toBeGreaterThan(8);
 
@@ -505,25 +494,12 @@ describe('SystemIcon: rendered icon and what its clicks, hovers, touches and rig
 // ── Exports ─────────────────────────────────────────────────────────────────────────────────────
 
 describe('SystemIcon: exports', () => {
-    it('export the same names', () => {
-        expect(Object.keys(TsModule).sort()).toEqual(Object.keys(LegacyModule).sort());
+    it('OfficerInsignia in every state (recorded)', async () => {
+        const cases = ['serving', 'disabled', 'killed', 'moving', 'odd', undefined].flatMap((state) => ['Captain', '', undefined].map((title) => ({ state, title })));
+        await expectRecordedForAll('reactSystemIcon.insignia', cases, (props) => view(runComponent(T.OfficerInsignia, { label: 'insignia', setup: () => ({ props }) })));
     });
 
-    it('OfficerInsignia matches legacy in every state', () => {
-        for (const state of ['serving', 'disabled', 'killed', 'moving', 'odd', undefined]) {
-            for (const title of ['Captain', '', undefined]) {
-                expectSameComponent(L.OfficerInsignia, T.OfficerInsignia, {
-                    label: `insignia ${state} ${title}`,
-                    setup: () => ({ props: { state, title } })
-                });
-            }
-        }
-    });
-
-    it('EnhancementStar matches legacy', () => {
-        expectSameComponent(L.EnhancementStar, T.EnhancementStar, {
-            label: 'star',
-            setup: () => ({ props: { title: 'x', children: '✦' } })
-        });
+    it('EnhancementStar (recorded)', async () => {
+        await expectRecorded(view(runComponent(T.EnhancementStar, { label: 'star', setup: () => ({ props: { title: 'x', children: '✦' } }) })), 'reactSystemIcon.star');
     });
 });

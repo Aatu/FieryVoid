@@ -1,6 +1,7 @@
 /**
- * React UI (Phase 4): system/SystemInfo and system/ShipInfo, legacy .js vs .tsx, through the component harness
- * (support/reactHarness.ts).
+ * React UI (Phase 4): system/SystemInfo and system/ShipInfo (.tsx) against recorded results
+ * (data/recorded/reactSystemInfo.*.json, recorded while still compared with the legacy .js, so they hold what legacy
+ * drew), through the component harness (support/reactHarness.ts).
  *
  * SystemInfo builds the system datasheet card (the real SystemCard of its own world draws it) or, for the ship
  * itself (`system instanceof Ship`, or the lobby's jQuery clone `system === ship`), the ship-level tooltip with the
@@ -10,30 +11,29 @@
  * Each world builds its own seeded fixture (ship, systems, crafts, criticals). Every collaborator (shipManager,
  * weaponManager, gamedata, officers, nebula, emStorm, ew, damageManager, battleDamage, window.Ship) is a global of
  * that world, answering from a hash of (seed, query, ids), so the answers do not depend on the order of the queries.
- * Nothing the components ask is compared as a call: compared are the DOM after every step (the card's text, cells,
+ * Nothing the components ask is recorded as a call: recorded are the DOM after every step (the card's text, cells,
  * rows, crit colours), SystemCard's uiEvents.relay (a touch card's close: which closeEvent SystemInfo handed it),
  * and React's errors. jsdom has no layout: the card's measurements are stubbed as in reactSystemCard.compare.test.ts.
- * Also compared directly: the exported critLines (with and without a `keep` filter) and sensorDownObPenalty.
+ * Also recorded directly: the exported critLines (with and without a `keep` filter) and sensorDownObPenalty.
  */
 import * as React from 'react';
 import { StyleSheetManager } from 'styled-components';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import LegacySystemInfo, * as LegacyInfo from 'legacyReact/system/SystemInfo';
 import TsSystemInfo, * as TsInfo from '../../source/public/client-ts/UI/reactJs/system/SystemInfo';
-import LegacyShipInfo, * as LegacyShipModule from 'legacyReact/system/ShipInfo';
-import TsShipInfo, * as TsShipModule from '../../source/public/client-ts/UI/reactJs/system/ShipInfo';
+import TsShipInfo from '../../source/public/client-ts/UI/reactJs/system/ShipInfo';
 import theme from '../../source/public/client-ts/UI/reactJs/styled/theme';
-import { expectSameForAll } from './support/compare';
 import { createRandom } from './support/random';
+import { expectRecordedForAll } from './support/recorded';
 import { runComponent, snapshotText, withGlobals, type ComponentRun, type ComponentScenario, type Step, type WorldTools } from './support/reactHarness';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 type Rand = ReturnType<typeof createRandom>;
 
-const L = LegacyInfo as Any;
 const T = TsInfo as Any;
 const NOW = 1_800_000_000_000;
+/** Seeds written out per sweep (the rest of the seeds as a digest). */
+const SHOWN = 3;
 
 // ── Layout stubs (the SystemCard test's model, one fixed browser) ───────────────────────────────
 
@@ -482,7 +482,6 @@ function wrapped(Component: React.ComponentType<Any>) {
         return host ? React.createElement(StyleSheetManager, { target: host }, inner) : inner;
     };
 }
-const Legacy = { info: wrapped(LegacySystemInfo), ship: wrapped(LegacyShipInfo) };
 const Ts = { info: wrapped(TsSystemInfo), ship: wrapped(TsShipInfo) };
 
 const STEPS: Step[] = [
@@ -502,19 +501,30 @@ function scenario(seed: number, kind: Kind) {
     };
 }
 
-function runAll(kind: Kind, seeds: number): ComponentRun[] {
+/** Every seed's TS run, recorded (the first `shown` seeds written out, the rest as a digest). */
+async function runAll(kind: Kind, seeds: number, name: string, shown: number): Promise<ComponentRun[]> {
     const runs: ComponentRun[] = [];
+    const seedList = Array.from({ length: seeds }, (_, i) => i + 1);
+    const Component = kind === 'info' ? Ts.ship : Ts.info;
     try {
-        for (let seed = 1; seed <= seeds; seed++) {
-            const pair = kind === 'info' ? [Legacy.ship, Ts.ship] : [Legacy.info, Ts.info];
-            runs.push(expectSame(pair[0]!, pair[1]!, scenario(seed, kind)));
-        }
+        await expectRecordedForAll(name, seedList, (seed) => {
+            const run = runComponent(Component, scenario(seed, kind));
+            runs.push(run);
+            return view(run);
+        }, shown);
     } finally {
         current?.styleHost.remove();
         current = undefined;
     }
     return runs;
 }
+
+/** What a run's recording holds: errors, outgoing calls, and the normalised DOM after every step. */
+const view = (run: ComponentRun) => ({
+    errors: run.errors,
+    calls: run.calls,
+    snapshots: run.snapshots.map((s) => ({ label: s.label, dom: normalise(s.dom) }))
+});
 
 /* The harness canonicalises a styled class into the rules it stands for; a styled component whose CSS is empty
    (ShipInfo's container with neither $tightBottom nor $compactText) has no rule, so its build-specific hash would stay.
@@ -527,18 +537,6 @@ function normalise(node: unknown): unknown {
     return { ...n, attrs, ...(n.children ? { children: n.children.map(normalise) } : {}) };
 }
 
-/** expectSameComponent, with the snapshots normalised (above). Returns the legacy run. */
-function expectSame(legacy: React.ComponentType<Any>, ts: React.ComponentType<Any>, sc: ComponentScenario): ComponentRun {
-    const expected = runComponent(legacy, sc);
-    const actual = runComponent(ts, sc);
-    expect(actual.errors, `${sc.label}: errors`).toEqual(expected.errors);
-    expect(actual.calls, `${sc.label}: outgoing calls`).toEqual(expected.calls);
-    expect(actual.snapshots.map((s) => s.label)).toEqual(expected.snapshots.map((s) => s.label));
-    expected.snapshots.forEach((snapshot, i) => {
-        expect(normalise(actual.snapshots[i]?.dom), `${sc.label}: DOM after ${snapshot.label}`).toEqual(normalise(snapshot.dom));
-    });
-    return expected;
-}
 
 const textsOf = (runs: ComponentRun[]) => runs.map((r) => r.snapshots.map((s) => snapshotText(s.dom)).join('|'));
 const countOf = (texts: string[], needle: string | RegExp) =>
@@ -547,12 +545,7 @@ const countOf = (texts: string[], needle: string | RegExp) =>
 // ── Tests ───────────────────────────────────────────────────────────────────────────────────────
 
 describe('system/SystemInfo and system/ShipInfo', () => {
-    it('export the same names', () => {
-        expect(Object.keys(T).sort()).toEqual(Object.keys(L).sort());
-        expect(Object.keys(TsShipModule).sort()).toEqual(Object.keys(LegacyShipModule).sort());
-    });
-
-    it('critLines and sensorDownObPenalty agree', () => {
+    it('critLines and sensorDownObPenalty (recorded)', async () => {
         const R = createRandom(4242);
         const cases = Array.from({ length: 600 }, (_, i) => {
             const turn = R.pick([1, 2, 3, 5]);
@@ -566,11 +559,11 @@ describe('system/SystemInfo and system/ShipInfo', () => {
             withGlobals({ gamedata: { turn: c.turn } }, () => { out = fn(c.system, keeps[c.filter]); });
             return out;
         };
-        expectSameForAll('critLines', cases, run(L.critLines), (c) => {
+        await expectRecordedForAll('reactSystemInfo.critLines', cases, (c) => {
             const out = run(T.critLines)(c) as Any[];
             lines += out.length;
             return out;
-        });
+        }, 100);
         expect(lines).toBeGreaterThan(600);
         const sm = (sample: Any) => ({ criticals: { getSampleCraft: () => sample, hasCritical: (x: Any, cls: string) => (x.n ?? 0) + cls.length } });
         const samples = [null, undefined, { n: 0 }, { n: 2 }, 0];
@@ -579,11 +572,11 @@ describe('system/SystemInfo and system/ShipInfo', () => {
             withGlobals({ shipManager: sm(s) }, () => { out = fn({ id: 1 }); });
             return out;
         };
-        expectSameForAll('sensorDownObPenalty', samples, runPenalty(L.sensorDownObPenalty), runPenalty(T.sensorDownObPenalty));
+        await expectRecordedForAll('reactSystemInfo.sensorDownObPenalty', samples, runPenalty(T.sensorDownObPenalty));
     });
 
-    it('draws the same system cards (seeded)', () => {
-        const runs = runAll('card', 360);
+    it('draws the recorded system cards (seeded)', async () => {
+        const runs = await runAll('card', 360, 'reactSystemInfo.card', 2);
         const texts = textsOf(runs);
         const relays = runs.flatMap((r) => r.calls.filter((c) => c[1] === 'uiEvents.relay')).map((c) => JSON.stringify(c[2]));
         const guards: Record<string, number> = {
@@ -624,8 +617,8 @@ describe('system/SystemInfo and system/ShipInfo', () => {
         }
     }, 120_000);
 
-    it('draws the same ship-level tooltips (seeded)', () => {
-        const runs = runAll('shipTip', 220);
+    it('draws the recorded ship-level tooltips (seeded)', async () => {
+        const runs = await runAll('shipTip', 220, 'reactSystemInfo.shipTip', SHOWN);
         const texts = textsOf(runs);
         const guards: Record<string, number> = {
             mine: countOf(texts, 'Mine - Mine'),
@@ -643,8 +636,8 @@ describe('system/SystemInfo and system/ShipInfo', () => {
         }
     }, 60_000);
 
-    it('draws the same ShipInfo blocks (seeded)', () => {
-        const runs = runAll('info', 260);
+    it('draws the recorded ShipInfo blocks (seeded)', async () => {
+        const runs = await runAll('info', 260, 'reactSystemInfo.info', SHOWN);
         const texts = textsOf(runs);
         const guards: Record<string, number> = {
             ob: countOf(texts, 'Offensive bonus'),
