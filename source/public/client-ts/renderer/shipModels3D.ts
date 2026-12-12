@@ -687,7 +687,7 @@ export class ShipModels3D {
                 holder = asteroid ? holdProcedural(model) : fitModel(model.clone(true), imageWidthOf(icon), DEFAULT_MODEL_SCALE);
                 if (damage && !asteroid) {
                     const size = (holder.userData.modelBox as Box3).getSize(new Vector3());
-                    applyDamage(holder, damage, camoSeed(icon.ship), Math.max(size.x, size.y, 1e-6));
+                    applyDamage(holder, damage, camoSeed(icon.ship), Math.max(size.x, size.y, 1e-6), settings.spin?.node);
                 }
                 holder.userData.path = path;
                 holders.set(hull.key, holder);
