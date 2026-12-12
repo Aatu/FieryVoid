@@ -700,8 +700,8 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 		return mesh;
 	}
 
-	//Dust in part of the map: the hexes as one region (HexRegion), filled with dust and edged with a faint rim.
-	function buildClumpDust(this: BallisticIconContainer, spans: DustSpan[]) {
+	//A dust clump's hexes as one region (HexRegion): its outline loops and its centre hex, or null if it has none.
+	function dustRegion(this: BallisticIconContainer, spans: DustSpan[]) {
 		const hexes: HexCoord[] = [];
 		spans.forEach((span: DustSpan) => {
 			for (let q = span[1]; q <= span[2]; q++) hexes.push({ q: q, r: span[0] });
@@ -710,17 +710,35 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 
 		const centre = hexes[Math.floor(hexes.length / 2)] as HexCoord; // hexes is not empty (checked above)
 		const loops = window.HexRegion.buildRegionFromHexes(centre, hexes, this.coordinateConverter.getHexDistance());
-		if (!loops.length) return null;
+		return loops.length ? { loops, centre } : null;
+	}
+
+	//Dust in part of the map: the hexes as one region, filled with dust. Its rim is its own object (buildClumpRim).
+	function buildClumpDust(this: BallisticIconContainer, spans: DustSpan[]) {
+		const region = dustRegion.call(this, spans);
+		if (!region) return null;
+		const { loops, centre } = region;
 
 		//HexRegion's fill is only borrowed for its geometry - holes and all - and painted with the dust instead.
 		const fill = window.HexRegion.buildFill(loops, 0xffffff, 1);
 		fill.material.dispose();
 		const mesh = buildLayeredMesh.call(this, DUST_LOOK, fill.geometry);
-		mesh.add(window.HexRegion.buildOutline(loops, DUST_ZONE_RIM, DUST_ZONE_RIM_OPACITY, getHexSpriteStrokeWidth()));
 
 		const position = this.coordinateConverter.fromHexToGame(new window.hexagon.Offset(centre.q, centre.r));
 		mesh.position.set(position.x, position.y, DUST_ZONE_Z);
 		return mesh;
+	}
+
+	/* A dust clump's faint rim, its own object so the cinematic replay can leave it out (userData.cinematicHidden)
+	   while the dust stays. Just over the dust, as it was when it was the dust's child. */
+	function buildClumpRim(this: BallisticIconContainer, spans: DustSpan[]) {
+		const region = dustRegion.call(this, spans);
+		if (!region) return null;
+		const rim = window.HexRegion.buildOutline(region.loops, DUST_ZONE_RIM, DUST_ZONE_RIM_OPACITY, getHexSpriteStrokeWidth());
+		const position = this.coordinateConverter.fromHexToGame(new window.hexagon.Offset(region.centre.q, region.centre.r));
+		rim.position.set(position.x, position.y, DUST_ZONE_Z + 0.01);
+		rim.userData.cinematicHidden = true;
+		return rim;
 	}
 
 	function generateDustZone(this: BallisticIconContainer, gamedata: GameData) {
@@ -735,6 +753,12 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 			const mesh = full ? buildBoardPlane.call(this, DUST_LOOK, DUST_ZONE_Z) : buildClumpDust.call(this, spans);
 			return mesh && { object: mesh, release: window.HexRegion.dispose }; //geometry and material only: the texture is shared
 		});
+		if (!full) {
+			syncSceneObject.call(this, DUST_ZONE_KEY + ':rim', 'spans:' + spans.length, () => {
+				const rim = buildClumpRim.call(this, spans);
+				return rim && { object: rim, release: window.HexRegion.dispose };
+			});
+		}
 	}
 
 	/* THE NEBULA (server: NebulaRule, NEBULA_PLAN.md) - gamedata.rules.nebula. It fills the whole map, so it
