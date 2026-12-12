@@ -204,6 +204,8 @@ export function applyDamage(holder: Object3D, damage: ModelDamage, seed: string,
         if (!copy) {
             spinCopies.set(material, copy = material.clone());
             copy.userData.cavity = false; // a clone keeps the flag, not the patch
+            // and its userData through JSON: the side colour's uniform (modelOverlay.ts) a plain object, not a Color
+            if (material.userData.overlayColour) copy.userData.overlayColour = material.userData.overlayColour;
             patchCavity(copy);
         }
         return copy;
