@@ -66,6 +66,12 @@ class ShipEditorSaving
             list($error, $paths[$pathKey]) = self::launch($input[$pathKey]);
             if ($error) return array(400, array('error' => $error));
         }
+        // the procedural asteroids' look (client-ts/renderer/asteroids3D.ts AsteroidSettings): "_default" only
+        $asteroidsSent = $phpclass === self::DEFAULT_ENTRY && array_key_exists('asteroids', $input);
+        if ($asteroidsSent) {
+            list($error, $asteroids) = self::asteroids($input['asteroids']);
+            if ($error) return array(400, array('error' => $error));
+        }
         $model = isset($input['model']) ? $input['model'] : null;
         if ($phpclass === self::DEFAULT_ENTRY) $model = null;
         if ($model !== null) {
@@ -104,6 +110,10 @@ class ShipEditorSaving
                 if ($settings) $entry[$pathKey] = $settings;
                 else unset($entry[$pathKey]);
             }
+            if ($asteroidsSent) {
+                if ($asteroids) $entry['asteroids'] = $asteroids;
+                else unset($entry['asteroids']);
+            }
         } else if ($model === null) {
             unset($entry['model'], $entry['scale'], $entry['height'], $entry['materials'], $entry['spin'], $entry['systems'], $entry['launch'], $entry['dock']);
         } else {
@@ -141,6 +151,34 @@ class ShipEditorSaving
         'gapMs' => array(0, 5000), 'startSize' => array(0.01, 1), 'settle' => array(0, 1), 'ease' => array(1, 8)
     );
     const DEFAULT_ENTRY = '_default';
+
+    /** The asteroids' look: each number's range (asteroids3D.ts ASTEROID_LIMITS), and colour "#rrggbb". */
+    const ASTEROID_LIMITS = array(
+        'bumps' => array(0, 0.6), 'lumpiness' => array(0.3, 5), 'craters' => array(0, 20), 'craterSize' => array(0.05, 0.8),
+        'craterDepth' => array(0, 0.6), 'rocks' => array(0.2, 3), 'size' => array(0.3, 3), 'elongation' => array(0, 0.8), 'detail' => array(0.3, 2)
+    );
+
+    /** Checks an asteroid look: array(error or null, the look or null). null (or empty) is none: the code's defaults. */
+    private static function asteroids($given)
+    {
+        if ($given === null) return array(null, null);
+        if (!is_array($given)) return array('Asteroids must be an object.', null);
+        $look = array();
+        foreach ($given as $key => $value) {
+            if ($key === 'colour') {
+                if (!is_string($value) || !preg_match('/^#[0-9a-fA-F]{6}$/', $value)) return array('Asteroid colour must be #rrggbb.', null);
+                $look[$key] = strtolower($value);
+                continue;
+            }
+            if (!isset(self::ASTEROID_LIMITS[$key])) return array('Unknown asteroid setting: ' . $key . '.', null);
+            list($min, $max) = self::ASTEROID_LIMITS[$key];
+            if ((!is_int($value) && !is_float($value)) || !is_finite($value) || $value < $min || $value > $max) {
+                return array('Asteroid ' . $key . ' must be a number from ' . $min . ' to ' . $max . '.', null);
+            }
+            $look[$key] = $value;
+        }
+        return array(null, $look ? $look : null);
+    }
 
     /**
      * Checks launch settings { run, approach, ... } (any of LAUNCH_LIMITS' keys, each a number in its range):

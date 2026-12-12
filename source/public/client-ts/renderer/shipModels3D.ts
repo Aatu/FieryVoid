@@ -39,6 +39,7 @@ import { fighterOverlayAlpha, overlayAlpha, setOverlayColour, type OverlaySource
 import { applyColours, modelMaterials, ownMaterials } from './modelColours';
 import { DEFAULT_MODEL_SCALE, type ModelSettings, ShipModelCatalog, shipModelCatalog, type SpinSettings } from './shipModelCatalog';
 import { isMapBackgroundOff } from './terrain/StarField';
+import { asteroidKindOf, asteroidLook, buildAsteroids, type AsteroidKind } from './asteroids3D';
 
 /** Share of the image's width the model's length takes (the ship images fill nearly all of theirs). */
 export const FIT_TO_IMAGE = 0.95;
@@ -222,6 +223,25 @@ export function fitModel(model: Object3D, imageWidth: number, modelScale = DEFAU
     // the model's extent in its own frame (the .glb's: Blender's, Z up), for the ship editor
     holder.userData.modelBox = box.clone();
     holder.add(turn);
+    prepareParts(holder);
+    return holder;
+}
+
+/**
+ * A procedural model (asteroids3D.ts) as a holder: already in game units round the unit, x along its facing - so
+ * its fit is 1 and nothing is turned or centred. Its parts prepared as a fitted model's (prepareParts).
+ */
+export function holdProcedural(model: Object3D): Group {
+    const holder = new Group();
+    holder.userData.fit = 1;
+    holder.userData.modelBox = new Box3().setFromObject(model);
+    holder.add(model);
+    prepareParts(holder);
+    return holder;
+}
+
+/** A model's parts drawn as the models are: on their layer, shadowed, in the transparent pass, cavity-shaded. */
+function prepareParts(holder: Object3D): void {
     holder.traverse((object) => {
         object.userData.renderLayer = MODEL_LAYER;
         object.userData.solid3D = true;
@@ -243,7 +263,6 @@ export function fitModel(model: Object3D, imageWidth: number, modelScale = DEFAU
             patchCavity(m); // ridges brightened, grooves darkened
         }
     });
-    return holder;
 }
 
 /** Whether an object is drawn in the scene: in it, and it and everything it hangs off visible. */
@@ -369,6 +388,11 @@ export class ShipModels3D {
     private bloom: ModelBloom | null = null;
     /** The map picture's colour for the rim light; null until sampled, or if it is too dark. */
     private backgroundTint: number | null = null;
+    /**
+     * A multi-hex asteroid's hexes (asteroids3D.ts 'body'): their centres in the unit's own frame (x along its facing,
+     * its own hex at 0, 0), game units. Without it (or null for a unit), the hexes are guessed from hexOffsets.
+     */
+    terrainHexes: ((icon: ModelledIcon) => { x: number; y: number }[] | null) | null = null;
     /** Where an icon is and the hexes it starts and ends its move in; without it, ships do not stack (stack()). */
     stackPlace: ((icon: ModelledIcon) => StackPlace) | null = null;
     /** The ship whose model is under the mouse (webglScene): it shows its side's colour (HOVER_OVERLAY_ALPHA). */
@@ -548,7 +572,10 @@ export class ShipModels3D {
     /** One model (a ship's, or one fighter's of a flight) brought in line with the view. */
     private syncHull(icon: ModelledIcon, hull: Hull, settings: ModelSettings | null, view3D: boolean, scene: Scene, boardZScale: number): Group | undefined {
         let holder = holders.get(hull.key);
-        if (holder && holder.userData.path !== settings?.path) {
+        // a procedural asteroid is rebuilt when the look changes (the editor's sliders)
+        const asteroid = asteroidKindOf(settings?.path);
+        const path = asteroid ? settings!.path + '@' + asteroidLook.version : settings?.path;
+        if (holder && holder.userData.path !== path) {
             // the class's model was changed (or taken away): the image until the new one is in
             hull.parent.remove(holder);
             holders.delete(hull.key);
@@ -557,10 +584,11 @@ export class ShipModels3D {
         }
         if (!settings) return undefined;
         if (view3D && !holder) {
-            const model = this.coloured(settings.path, settings.materials, hull.sprite.uniforms?.overlayColor?.value, hull.fighter);
+            const model = asteroid ? this.asteroid(icon, asteroid, hull.sprite.uniforms?.overlayColor?.value)
+                : this.coloured(settings.path, settings.materials, hull.sprite.uniforms?.overlayColor?.value, hull.fighter);
             if (model) {
-                holder = fitModel(model.clone(true), imageWidthOf(icon), DEFAULT_MODEL_SCALE);
-                holder.userData.path = settings.path;
+                holder = asteroid ? holdProcedural(model) : fitModel(model.clone(true), imageWidthOf(icon), DEFAULT_MODEL_SCALE);
+                holder.userData.path = path;
                 holders.set(hull.key, holder);
                 hull.parent.add(holder);
                 this.light(scene);
@@ -769,6 +797,14 @@ export class ShipModels3D {
         return copy;
     }
 
+    /** A procedural asteroid for the unit (asteroids3D.ts), seeded by its id, in its side's colour when zoomed out. */
+    private asteroid(icon: ModelledIcon, kind: AsteroidKind, side?: Color): Object3D {
+        const hexes = kind === 'body' ? this.terrainHexes?.(icon) ?? guessHexes(icon) : undefined;
+        const model = buildAsteroids(kind, Number(icon.ship.id) || 1, hexes);
+        if (side) for (const material of modelMaterials(model)) setOverlayColour(material, side);
+        return model;
+    }
+
     /** The loaded model for path, or null while it loads (or if it failed); starts the load. */
     private get(path: string): Object3D | null {
         if (!this.models.has(path)) {
@@ -826,3 +862,17 @@ export class ShipModels3D {
         }
     }
 }
+
+/**
+ * A multi-hex asteroid's hexes without the game's help (the ship editor): its own and its hexOffsets', as at facing 0
+ * on an even row - x along the facing, a hex row 75 down (y negative: the board's y is up), odd rows half a hex on.
+ */
+function guessHexes(icon: ModelledIcon): { x: number; y: number }[] {
+    const offsets = (icon.ship as { hexOffsets?: { q: number; r: number }[] }).hexOffsets ?? [];
+    const centre = (q: number, r: number) => ({ x: (q + (Math.abs(r) % 2) * 0.5) * HEX_WIDTH, y: -r * HEX_ROW });
+    return [{ x: 0, y: 0 }, ...offsets.map((o) => centre(Number(o.q), Number(o.r)))];
+}
+
+/** A hex's width (flat side to flat side) and its rows' spacing, game units (HEX_SIZE 50). */
+const HEX_WIDTH = 50 * Math.sqrt(3);
+const HEX_ROW = 75;

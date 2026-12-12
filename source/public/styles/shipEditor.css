@@ -366,6 +366,26 @@ a.se-showcase-ship {
   flex: 1;
   min-width: 0;
 }
+.se-asteroid-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 8px 0 10px;
+}
+.se-asteroid-fields label {
+  display: grid;
+  grid-template-columns: 78px 1fr 38px;
+  align-items: center;
+  gap: 6px;
+  color: var(--fv-text-dim);
+}
+.se-asteroid-fields input[type=range] {
+  width: 100%;
+}
+.se-asteroid-fields output {
+  text-align: right;
+  color: var(--fv-text);
+}
 .se-launch .se-small + .se-small {
   margin-left: 6px;
 }

@@ -32,6 +32,7 @@ import { ShipModels3D, shadowRadius, type ModelledIcon } from '../renderer/shipM
 import { assignDrawOrder } from '../renderer/drawOrder';
 import { editColours } from './materialColours';
 import { editShipModel } from './shipModelPanel';
+import { editAsteroids } from './asteroidPanel';
 import { editLaunch } from './launchPanel';
 import { shipModelCatalog } from '../renderer/shipModelCatalog';
 import { SystemMarker, SystemPositions, catalogStore, systemKey, systemLabel, type PickedSystem, type Position } from './systemPositions';
@@ -519,7 +520,8 @@ export async function startShipEditor(): Promise<void> {
     $('seHangarClose').addEventListener('click', () => { hangarPanel.hidden = true; });
     // the main panel (#seModel) steps aside while System locations or Hangar operations is open, back when they close
     const modelAside = $('seModel');
-    const sidePanels = [$('seSystem'), hangarPanel];
+    const asteroids = editAsteroids({ view, canSave: editorPage.editorCanSave === true });
+    const sidePanels = [$('seSystem'), hangarPanel, $('seAsteroids')];
     const syncModelAside = () => modelAside.classList.toggle('is-away', sidePanels.some((panel) => !panel.hidden));
     const watcher = new MutationObserver(syncModelAside);
     for (const panel of sidePanels) watcher.observe(panel, { attributes: true, attributeFilter: ['hidden'] });
@@ -536,6 +538,7 @@ export async function startShipEditor(): Promise<void> {
         dock.setShip(ship);
         if (!hangarPanel.hidden) showTab(dockTab.classList.contains('is-active')); // the tab follows the new ship
         systems.setShip(ship);
+        asteroids.setShip(ship);
         info.textContent = '';
         info.append(element('strong', '', ship.shipClass), element('div', '', ship.phpclass));
     };

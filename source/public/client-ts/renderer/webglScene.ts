@@ -424,6 +424,23 @@ export class webglScene {
                 };
                 return { ...place, ...cinematicStack(icon, place.hexes[0]!.key, place.hexes[1]!.key) };
             };
+            // a multi-hex asteroid's hexes (asteroids3D.ts 'body'): where the game has them (its hexOffsets turned to its
+            // facing, as weaponManager's occupied hexes), in the unit's own frame (its sprite's turn taken back out)
+            this.shipModels.terrainHexes = (model) => {
+                const icon = model as unknown as ShipIcon;
+                const ship = icon.ship as Ship & { hexOffsets?: { q: number; r: number }[] };
+                if (!ship.hexOffsets?.length) return null;
+                const position = window.shipManager.getShipPosition(ship);
+                const facing = window.shipManager.movement.getLastCommitedMove(ship)?.facing || 0;
+                const origin = this.coordinateConverter.fromHexToGame(position);
+                const turn = -((icon as unknown as { shipSprite?: { mesh: { rotation: { z: number } } } }).shipSprite?.mesh.rotation.z ?? 0);
+                const hexes = [position, ...ship.hexOffsets.map((offset) => window.mathlib.getRotatedHex(position, offset, facing))];
+                return hexes.map((hex) => {
+                    const at = this.coordinateConverter.fromHexToGame(hex);
+                    const dx = at.x - origin.x, dy = at.y - origin.y;
+                    return { x: dx * Math.cos(turn) - dy * Math.sin(turn), y: dx * Math.sin(turn) + dy * Math.cos(turn) };
+                });
+            };
             // lowest the ship that was in the hex first: lower initiative moves first (hasBetterInitive
             // breaks ties by initiative bonus, then ship id)
             this.shipModels.stackOrder = (a, b) =>

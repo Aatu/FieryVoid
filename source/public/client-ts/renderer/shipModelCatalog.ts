@@ -22,6 +22,9 @@
 // - dock: how fighters fly back into the class's hangars in the replay (hangarLaunch3D.ts HangarDock, the launch
 //   played backwards): the same settings as launch, kept apart (DEFAULT_DOCK, "_default"'s dock). Set in the ship
 //   editor's docking panel (editor/launchPanel.ts).
+// - asteroids (on "_default" only): the procedural asteroids' look (asteroids3D.ts AsteroidSettings), set in the ship
+//   editor's asteroid panel (editor/asteroidPanel.ts). The asteroid classes (asteroids3D.ts ASTEROID_CLASSES) need no
+//   entry: without one they are built in (model "procedural:asteroid-<kind>", ASTEROID_HEIGHT).
 // What this file does not know an entry keeps. One entry per class: a variant sharing a model has an entry of its own.
 //
 // The page loads the file once (shipModelCatalog); the ship editor changes it there and saves it
@@ -33,6 +36,16 @@ export const DEFAULT_MODEL_HEIGHT = 25;
 export const CATALOG_PATH = 'img/3d/ships.json';
 
 import { parseColours } from './modelColours';
+import { ASTEROID_CLASSES, asteroidPath, setAsteroidLook } from './asteroids3D';
+
+/** How high a built-in asteroid's middle sits over the board (game units): under the ships' DEFAULT_MODEL_HEIGHT. */
+export const ASTEROID_HEIGHT = 12;
+
+/** An asteroid class's built-in entry (procedural, asteroids3D.ts), when the file has none. */
+function builtInEntry(phpclass: string | undefined): ShipModelEntry | undefined {
+    const kind = phpclass ? ASTEROID_CLASSES[phpclass] : undefined;
+    return kind ? { model: asteroidPath(kind), scale: 1, height: ASTEROID_HEIGHT } : undefined;
+}
 
 export type SpinAxis = 'x' | 'y' | 'z';
 export interface SpinSettings { node: string; axis: SpinAxis; rpm: number }
@@ -165,6 +178,7 @@ export class ShipModelCatalog {
                 const defaults = (json as Record<string, { launch?: unknown; dock?: unknown } | undefined> | null)?.[DEFAULT_ENTRY];
                 this.launchDefaults = parseLaunch(defaults?.launch) ?? {};
                 this.dockDefaults = parseLaunch(defaults?.dock) ?? {};
+                setAsteroidLook((defaults as { asteroids?: unknown } | undefined)?.asteroids as never);
             } catch {
                 this.entries = {};
             }
@@ -177,7 +191,7 @@ export class ShipModelCatalog {
     /** The class's model settings; null without a model, undefined until the file is in. */
     settingsFor(phpclass: string | undefined): ModelSettings | null | undefined {
         if (!this.entries) return undefined;
-        const entry = phpclass ? this.entries[phpclass] : undefined;
+        const entry = (phpclass ? this.entries[phpclass] : undefined) ?? builtInEntry(phpclass);
         if (!entry) return null;
         return {
             path: entry.model, scale: entry.scale ?? DEFAULT_MODEL_SCALE, height: entry.height ?? DEFAULT_MODEL_HEIGHT,
