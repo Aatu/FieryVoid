@@ -14,6 +14,7 @@
 import { legacyBareGlobal } from '../../legacyCompat';
 import { mathlib } from '../../mathlib';
 import { cinematicReplay } from '../replaySettings';
+import { getNebulaCanvas, NEBULA_LAYERS } from '../terrain/nebulaPainting';
 import type { ThreeObject } from '../../types/three';
 import type { HexCoord, Point } from '../../types/geometry';
 import type { Ship } from '../../model/ship';
@@ -330,7 +331,8 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 
 	function isSceneObjectVisible(this: BallisticIconContainer, object: ThreeObject) {
 		return this.iconsVisible && !(object.userData.fullBoard && isMapBackgroundOff())
-			&& !(object.userData.cinematicHidden && cinematicReplay()); //an area weapon's area, a jump point's arrow: not in the cinematic replay
+			&& !(object.userData.cinematicHidden && cinematicReplay()) //an area weapon's area, a jump point's arrow: not in the cinematic replay
+			&& !(object.userData.flatOnly && window.webglScene?.view3D); //the nebula: the sky in 3D
 	}
 
 	//The regions' visibility again (the cinematic replay switched on or off: replaySettings.showBallisticMarkers).
@@ -743,80 +745,16 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 	   lobby, in the same colours. */
 	const NEBULA_KEY = 'nebula';
 	const NEBULA_Z = -650;
-	const NEBULA_TEXTURE_SIZE = 1024;
-	const NEBULA_LAYERS = [
-		{ tile: 26, rotation: 0.35, opacity: 0.6 },
-		{ tile: 41.3, rotation: 2.2, opacity: 0.45 }
-	];
-	const NEBULA_HUES = [[150, 90, 220], [205, 95, 200], [70, 175, 200], [95, 105, 235]]; //violet, magenta, teal, blue
-
-	let nebulaCanvas: HTMLCanvasElement | null = null;
 	const nebulaTextures: ThreeObject[] = [];
 	const NEBULA_LOOK = { layers: NEBULA_LAYERS, textures: nebulaTextures, getCanvas: getNebulaCanvas };
-
-	/* The gas, on a transparent tile that repeats seamlessly: every shape is drawn again one tile over in
-	   every direction, so whatever crosses an edge comes back in on the other side. A shape is a radial glow
-	   squashed to `stretch` of its width along its own angle - round for a bank, thin for a filament. */
-	function getNebulaCanvas() {
-		if (nebulaCanvas) return nebulaCanvas;
-
-		const size = NEBULA_TEXTURE_SIZE;
-		const canvas = window.AbstractCanvas.create(size, size);
-		const context = canvas.getContext('2d')!;
-		let seed = 52711;
-		const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647; //the same nebula every load
-
-		const glow = (x: number, y: number, radius: number, stretch: number, angle: number, rgb: number[], alpha: number) => {
-			for (let dx = -size; dx <= size; dx += size) {
-				for (let dy = -size; dy <= size; dy += size) {
-					context.save();
-					context.translate(x + dx, y + dy);
-					context.rotate(angle);
-					context.scale(1, stretch);
-					const gradient = context.createRadialGradient(0, 0, 0, 0, 0, radius);
-					gradient.addColorStop(0, 'rgba(' + rgb.join(',') + ',' + alpha + ')');
-					gradient.addColorStop(1, 'rgba(' + rgb.join(',') + ',0)');
-					context.fillStyle = gradient;
-					context.fillRect(-radius, -radius, radius * 2, radius * 2);
-					context.restore();
-				}
-			}
-		};
-		const hue = () => NEBULA_HUES[Math.floor(random() * NEBULA_HUES.length)] as number[]; // random() < 1
-
-		//A faint violet veil, so no part of the map is clear of it, then the banks at every scale.
-		context.fillStyle = 'rgba(110,80,180,0.07)';
-		context.fillRect(0, 0, size, size);
-		for (let i = 0; i < 90; i++) {
-			glow(random() * size, random() * size, 80 + Math.pow(random(), 1.4) * 360, 0.5 + random() * 0.5,
-				random() * Math.PI, hue(), 0.04 + random() * 0.09);
-		}
-		//Darker lanes between them, for structure.
-		for (let i = 0; i < 25; i++) {
-			glow(random() * size, random() * size, 60 + random() * 160, 0.3 + random() * 0.5,
-				random() * Math.PI, [12, 8, 28], 0.08 + random() * 0.08);
-		}
-		//Bright filaments.
-		for (let i = 0; i < 60; i++) {
-			const rgb = hue()!.map(c => Math.min(255, c + 40));
-			glow(random() * size, random() * size, 60 + random() * 160, 0.12 + random() * 0.18,
-				random() * Math.PI, rgb, 0.06 + random() * 0.08);
-		}
-		//Embedded stars.
-		for (let i = 0; i < 160; i++) {
-			context.fillStyle = 'rgba(255,240,255,' + (0.25 + random() * 0.5) + ')';
-			context.fillRect(Math.floor(random() * size), Math.floor(random() * size), 1 + Math.round(random()), 1 + Math.round(random()));
-		}
-
-		nebulaCanvas = canvas;
-		return nebulaCanvas;
-	}
 
 	function generateNebula(this: BallisticIconContainer, gamedata: GameData) {
 		if (!(gamedata.rules && gamedata.rules.nebula)) return;
 
 		syncSceneObject.call(this, NEBULA_KEY, 'full', () => {
-			return { object: buildBoardPlane.call(this, NEBULA_LOOK, NEBULA_Z), release: window.HexRegion.dispose }; //the texture is shared
+			const plane = buildBoardPlane.call(this, NEBULA_LOOK, NEBULA_Z);
+			plane.userData.flatOnly = true; //in 3D the nebula is the sky (SkyDome.setNebula), not a plane on the board
+			return { object: plane, release: window.HexRegion.dispose }; //the texture is shared
 		});
 	}
 

@@ -447,6 +447,7 @@ export class webglScene {
                 window.shipManager.hasBetterInitive(a.ship as Ship, b.ship as Ship) ? 1 : -1;
         }
         this.view3D = on;
+        this.phaseDirector?.ballisticIconContainer?.refreshSceneObjects?.(); // the nebula's board plane: 2D only (the sky in 3D)
         if (this.rig3D) {
             this.rig3D.setTarget(this.camera.position);
             this.rig3D.setZoom(this.zoom);

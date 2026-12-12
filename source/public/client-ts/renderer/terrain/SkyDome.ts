@@ -12,10 +12,14 @@
 //   level), dimming towards the horizon, and it is never drawn above the horizon
 //   (PICTURE_FADE: the pinch straight up is never seen). Its painted stars are taken out on load
 //   (removeStars.ts): enlarged they were soft blobs. Dimmed as tactical.css dims #background;
+// - in a nebula (gamedata.rules.nebula), its gas all round, over the picture: nebulaPainting's tile in its two
+//   layers, as the 2D board's (opacities and turns the same, sizes in radians: NEBULA_SKY_TILES), wrapped round the
+//   sphere by three projections blended by the direction (triplanar). At full brightness, as on the 2D board;
 // - stars, generated from the direction (a hash per cell of a grid on the sphere, three layers),
 //   sharp at any resolution, twinkling.
-import { BufferGeometry, CanvasTexture, ClampToEdgeWrapping, Float32BufferAttribute, Matrix4, Mesh, OrthographicCamera, Scene, ShaderMaterial, SRGBColorSpace, Texture, Vector2 } from 'three';
+import { BufferGeometry, CanvasTexture, ClampToEdgeWrapping, RepeatWrapping, Float32BufferAttribute, Matrix4, Mesh, OrthographicCamera, Scene, ShaderMaterial, SRGBColorSpace, Texture, Vector2 } from 'three';
 import { removeStars, starRadiusFor } from './removeStars';
+import { NEBULA_LAYERS } from './nebulaPainting';
 import type { PerspectiveCamera, WebGLRenderer } from 'three';
 
 /** The picture's brightness as the eye sees it (sRGB): 20%, so the sky stays subtle (user, 2026-12-05). */
@@ -30,6 +34,8 @@ export const PICTURE_EDGE_ANGLE = 60;
 export const PICTURE_EDGE_FADE = 0.3;
 /** Past its edges: a blurred glow of the picture's edge colours, this bright against the picture. */
 export const PICTURE_GLOW = 1;
+/** The nebula's two layers' tile sizes on the sky (radians a tile; the same ratio as the board's NEBULA_LAYERS). */
+export const NEBULA_SKY_TILES: readonly [number, number] = [0.9, 0.9 * 41.3 / 26];
 /** Angles from straight down (degrees) over which the picture fades to black. */
 export const PICTURE_FADE: readonly [number, number] = [95, 130];
 
@@ -54,6 +60,11 @@ uniform vec2 pictureFade;    // radians from straight down
 uniform float brightness;
 uniform float dimStars;     // share of the small stars at half brightness
 uniform float starBrightness;
+uniform sampler2D nebula;
+uniform float hasNebula;
+uniform vec2 nebulaTile;     // radians a tile, per layer
+uniform vec2 nebulaTurn;     // each layer's turn
+uniform vec2 nebulaOpacity;
 uniform float pixelAngle;    // radians per pixel at the screen centre
 uniform float time;
 uniform float seed;
@@ -88,6 +99,14 @@ vec3 stars(vec3 d, float cells, float share, vec2 size, float glow, float bright
     return tint * light * shape * bright * starBrightness;
 }
 
+// a layer of the nebula's tile wrapped round the sky: three flat projections, blended by the direction
+vec4 nebulaLayer(vec3 d, float tile, float turn) {
+    vec3 w = pow(abs(d), vec3(4.0));
+    w /= w.x + w.y + w.z;
+    mat2 r = mat2(cos(turn), sin(turn), -sin(turn), cos(turn));
+    return texture(nebula, r * d.yz / tile) * w.x + texture(nebula, r * d.xz / tile) * w.y + texture(nebula, r * d.xy / tile) * w.z;
+}
+
 void main() {
     vec4 far = inverseViewProjection * vec4(vNdc, 1.0, 1.0);
     vec3 d = normalize(far.xyz / far.w);
@@ -108,6 +127,13 @@ void main() {
         float beyond = max(max(abs(q.x), abs(q.y)) - 1.0, 0.0);
         vec3 glow = textureLod(picture, clamp(0.5 + 0.5 * q, 0.0, 1.0), glowLevel).rgb * exp(-beyond * glowFalloff);
         colour += mix(glow * glowStrength, picked, sharp) * brightness * above;
+    }
+
+    if (hasNebula > 0.5) {
+        vec4 a = nebulaLayer(d, nebulaTile.x, nebulaTurn.x);
+        colour = mix(colour, a.rgb, a.a * nebulaOpacity.x);
+        vec4 b = nebulaLayer(d, nebulaTile.y, nebulaTurn.y);
+        colour = mix(colour, b.rgb, b.a * nebulaOpacity.y);
     }
 
     // a pixel's colour costs the same however many stars there are: dense faint layers are free.
@@ -160,6 +186,8 @@ export class SkyDome {
     private readonly rotation = new Matrix4();
     private texture: Texture | null = null;
     private pictureUrl: string | null = null;
+    private nebulaCanvas: HTMLCanvasElement | null = null;
+    private nebulaTexture: Texture | null = null;
 
     constructor(seed: number, private readonly onPicture: () => void = () => undefined) {
         this.material = new ShaderMaterial({
@@ -180,6 +208,11 @@ export class SkyDome {
                 brightness: { value: Math.pow(PICTURE_BRIGHTNESS, 2.2) },
                 dimStars: { value: DIM_STARS },
                 starBrightness: { value: STAR_BRIGHTNESS },
+                nebula: { value: null },
+                hasNebula: { value: 0 },
+                nebulaTile: { value: new Vector2(NEBULA_SKY_TILES[0], NEBULA_SKY_TILES[1]) },
+                nebulaTurn: { value: new Vector2(NEBULA_LAYERS[0]!.rotation, NEBULA_LAYERS[1]!.rotation) },
+                nebulaOpacity: { value: new Vector2(NEBULA_LAYERS[0]!.opacity, NEBULA_LAYERS[1]!.opacity) },
                 pixelAngle: { value: 0.001 },
                 time: { value: 0 },
                 seed: { value: (seed % 1000) * 0.731 }
@@ -220,6 +253,22 @@ export class SkyDome {
         image.src = url;
     }
 
+    /** The nebula's tile (nebulaPainting.getNebulaCanvas) to wrap round the sky (null: none). */
+    setNebula(canvas: HTMLCanvasElement | null): void {
+        if (canvas === this.nebulaCanvas) return;
+        this.nebulaCanvas = canvas;
+        this.nebulaTexture?.dispose();
+        this.nebulaTexture = null;
+        const uniforms = this.material.uniforms;
+        uniforms.hasNebula!.value = canvas ? 1 : 0;
+        if (!canvas) return;
+        const texture = new CanvasTexture(canvas);
+        texture.colorSpace = SRGBColorSpace;
+        texture.wrapS = texture.wrapT = RepeatWrapping;
+        this.nebulaTexture = texture;
+        uniforms.nebula!.value = texture;
+    }
+
     /** Draws the sky as the board's 3D camera sees it. */
     render(renderer: WebGLRenderer, view: PerspectiveCamera, height: number, time: number): void {
         view.updateMatrixWorld();
@@ -235,6 +284,7 @@ export class SkyDome {
 
     dispose(): void {
         this.texture?.dispose();
+        this.nebulaTexture?.dispose();
         this.material.dispose();
         (this.scene.children[0] as Mesh).geometry.dispose();
     }
