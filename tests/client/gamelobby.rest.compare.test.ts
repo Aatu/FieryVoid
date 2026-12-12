@@ -1,43 +1,41 @@
 /**
- * Legacy vs TS: client/gamelobby.js, the tail of the file - window.gamedata's methods from editShip to the end
+ * client/gamelobby.js, the tail of the file - window.gamedata's methods from editShip to the end
  * of the object (edit ship, the pristine-cost / blueprint lookups, Ready, Leave, saved fleets and the fleet
  * dropdown, loading a fleet, slot selection, the ship context menu, getShip / setShipsFromFaction / isTerrain),
  * window.animation, and the jQuery ready handler at the end (the lobby's React ship-window / system-info
  * bootstrap, driven through the uiEvents handler it installs and through clicks on the document).
  *
- * gamelobby.js is loaded for real in both worlds. Methods of the same object OUTSIDE this part (isBulkRow,
+ * The TS gamelobby is loaded for real. Methods of the same object OUTSIDE this part (isBulkRow,
  * canAffordEdit, updateFleet, calculateFleet, the CPU-slot helpers, getMaxPoints / fleetCost, constructFleetList
  * ...) are replaced on the object under test by recorders with seeded answers - they are covered by the
  * gamelobby.checks / gamelobby.fleet tests - so every self-call still goes to the object, and the in-part
  * methods (getShipByType, populateFleetDropdown, doLoadFleet, ...) run for real when called from each other.
- * Still-legacy collaborators are recorders built per world from the same answers: playerManager, confirm,
+ * Collaborators are recorders built per run from seeded answers: playerManager, confirm,
  * ajaxInterface (its callbacks answered synchronously with seeded responses), lobbyEnhancements,
  * systemEnhancements, battleDamage, mathlib, Ship, savedFleets, scenarioCard, UIManager, ShipWindowManager,
- * uiEvents. officers and the ship-window manager are plain per-world objects with recorder methods (their
+ * uiEvents. officers and the ship-window manager are plain per-run objects with recorder methods (their
  * `picking` / `ships` fields are read). console.error is recorded; window.location is a plain value.
  *
  * gamelobby.php's inline-script lexicals (`let cachedFleets`, `const fleetDropdownList`, `const
- * fleetDropdownButton`) are real global lexicals in both worlds: declared by a script in the legacy vm context,
- * and by vm.runInThisContext in the test realm (where the TS module's bare reads resolve). Legacy's one
- * `window.cachedFleets` read (selectSlot) sees the window PROPERTY, which some seeds set although the real page
+ * fleetDropdownButton`) are real global lexicals, declared by vm.runInThisContext in the test realm (where the TS
+ * module's bare reads resolve). The one `window.cachedFleets` read (selectSlot) sees the window PROPERTY, which some seeds set although the real page
  * never does, so both branches run.
  *
  * Real jQuery and the jsdom DOM are shared; the page (slots, fleet rows, dropdown, a ship window with icons,
- * the #systemInfoReact root) is rebuilt from the fixture before each world runs. After every step: the result
- * or error, document.body.innerHTML, cachedFleets and location. The call logs compare entry by entry; the
- * final gamedata data fields too.
+ * the #systemInfoReact root) is rebuilt from the fixture before each run. After every step: the result
+ * or error, document.body.innerHTML, cachedFleets and location; at the end the gamedata data fields.
+ * Against recorded results (data/recorded/gamelobby.rest.*.json: every seed as a digest, the first seed's log written
+ * out as far as fits), recorded while still compared with the legacy client.
  */
-import fs from 'node:fs';
-import { legacySource } from './support/legacyFixes';
-import path from 'node:path';
 import vm from 'node:vm';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { loadPortedFiles } from '../../source/public/client-ts/publish';
-import { createLegacyWorld, loadJQuery, LEGACY_DIR, runInWorld, type LegacyWorld } from './support/legacyWorld';
+import { loadJQuery } from './support/legacyWorld';
 import { forInKeys, outcome, toPlain } from './support/plain';
 import { createRecorder, summarise } from './support/recorder';
 import { createRandom } from './support/random';
-import { ABSENT, captureListenerErrors, flush, legacyPageWorld, tsPageWorld, type PageWorld } from './support/pageWorlds';
+import { expectRecorded, expectRecordedForAll } from './support/recorded';
+import { ABSENT, captureListenerErrors, flush, tsPageWorld, type PageWorld } from './support/pageWorlds';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -507,44 +505,26 @@ function runSteps(c: Ctx) {
 
 interface Run { log: unknown[]; shape: unknown; final: unknown }
 
-let legacyCode = '';
-
-async function run(kind: 'legacy' | 'ts', seed: number, code = legacyCode, extra: Record<string, unknown> = {}): Promise<Run> {
+async function run(seed: number): Promise<Run> {
     const fx = makeFixture(seed);
     const log: unknown[] = [];
     const R = createRandom(seed * 7 + 3);
     const steps = createRandom(seed * 13 + 5);
     let world: PageWorld | undefined;
-    let W: LegacyWorld | undefined;
     const collab = makeCollaborators(log, fx, R);
     const noteConsole = (level: string) => (...a: unknown[]) => { log.push([`console.${level}`, summarise(a)]); };
     const origError = console.error;
     buildPage(fx);
     const stopCapture = captureListenerErrors((name, args) => log.push([name, args]));
     try {
-        let readLex: () => Any, setLex: (v: Any) => void;
-        if (kind === 'legacy') {
-            W = createLegacyWorld([], {
-                $: G.jQuery, jQuery: G.jQuery, document, console: { error: noteConsole('error'), log: noteConsole('log'), warn: noteConsole('warn') },
-                __restLexInit: fx.cachedFleets, __restLexList: lexList, __restLexButton: lexButton, ...extra
-            });
-            world = legacyPageWorld(W);
-            runInWorld(W, 'let cachedFleets = __restLexInit; const fleetDropdownButton = __restLexButton; const fleetDropdownList = __restLexList;');
-            for (const [k, v] of Object.entries(collab.globals)) world.set(k, v);
-            vm.runInContext(code, W, { filename: LEGACY_FILE });
-            const w = W;
-            readLex = () => runInWorld(w, 'cachedFleets');
-            setLex = (v) => { w.__restLexSet = v; runInWorld(w, 'cachedFleets = __restLexSet'); };
-        } else {
-            world = tsPageWorld();
-            for (const k of ['gamedata', 'animation', 'shipWindowManagerReact', 'cachedFleets']) world.set(k, ABSENT);
-            for (const [k, v] of Object.entries(collab.globals)) world.set(k, v);
-            readLex = () => vm.runInThisContext('cachedFleets');
-            setLex = (v) => { G.__restLexSet = v; vm.runInThisContext('cachedFleets = globalThis.__restLexSet'); };
-            setLex(fx.cachedFleets);
-            console.error = noteConsole('error');
-            loadPortedFiles([LEGACY_FILE], window);
-        }
+        world = tsPageWorld();
+        for (const k of ['gamedata', 'animation', 'shipWindowManagerReact', 'cachedFleets']) world.set(k, ABSENT);
+        for (const [k, v] of Object.entries(collab.globals)) world.set(k, v);
+        const readLex = (): Any => vm.runInThisContext('cachedFleets');
+        const setLex = (v: Any) => { G.__restLexSet = v; vm.runInThisContext('cachedFleets = globalThis.__restLexSet'); };
+        setLex(fx.cachedFleets);
+        console.error = noteConsole('error');
+        loadPortedFiles([LEGACY_FILE], window);
         if (fx.windowCached !== ABSENT) world.set('cachedFleets', fx.windowCached);
         const gd = world.g.gamedata;
         const shape = { keys: forInKeys(gd), plain: toPlain(gd), animation: toPlain(world.g.animation) };
@@ -571,7 +551,7 @@ async function run(kind: 'legacy' | 'ts', seed: number, code = legacyCode, extra
     }
 }
 
-/* ------------------------------------------------------------------ guards: markers in the legacy logs */
+/* ------------------------------------------------------------------ guards: markers in the logs */
 
 const MARKERS: Array<[string, number]> = [
     ['You have already readied your fleet!', 5], ['You cannot afford those edits!', 5], ['confirm.showBuyBulk', 5], ['confirm.showShipEdit', 10],
@@ -601,40 +581,36 @@ function count(hay: string, needle: string): number {
 }
 
 const SEEDS = Array.from({ length: 40 }, (_, i) => 2207 + i * 41);
+const FIRST_SHOWN = 135;
+
 
 describe('client/gamelobby.js, editShip to the end (window.gamedata, window.animation, the React bootstrap)', () => {
     beforeAll(() => {
         loadJQuery();
         declareTsLexicals();
-        legacyCode = legacySource(LEGACY_FILE);
     });
 
     it('publishes the same members', async () => {
-        const legacy = await run('legacy', SEEDS[0]!);
-        const ts = await run('ts', SEEDS[0]!);
-        expect(ts.shape).toEqual(legacy.shape);
-        expect((legacy.shape as Any).keys).toContain('isTerrain');
+        const ts = await run(SEEDS[0]!);
+        await expectRecorded(ts.shape, 'gamelobby.rest.shape');
+        expect((ts.shape as Any).keys).toContain('isTerrain');
     });
 
-    describe.each(SEEDS.map((s) => [`seed ${s}`, s] as const))('%s', (_label, seed) => {
-        it('gives the same results, DOM, call logs and final state', async () => {
-            const legacy = await run('legacy', seed);
-            const ts = await run('ts', seed);
-            expect(ts.log.length).toBe(legacy.log.length);
-            ts.log.forEach((entry, i) => expect([i, entry]).toEqual([i, legacy.log[i]]));
-            expect(ts.final).toEqual(legacy.final);
-        });
+    it('every seed: results, DOM, call logs and final state', async () => {
+        const runs: Run[] = [];
+        for (const seed of SEEDS) runs.push(await run(seed));
+        await expectRecordedForAll('gamelobby.rest.seeds', runs, (r) => ({ log: r.log, final: r.final }), 0);
+        await expectRecordedForAll('gamelobby.rest.firstSeed', [...runs[0]!.log, ['final', runs[0]!.final]], (e) => e, FIRST_SHOWN);
     });
 
-    it('doEditShip with no systemEnhancements throws legacy\'s ReferenceError in both worlds (legacyBareGlobal)', async () => {
+    it('doEditShip with no systemEnhancements throws legacy\'s ReferenceError (legacyBareGlobal)', async () => {
         rawErrors = true;
         try {
-            const threw = async (kind: 'legacy' | 'ts', seed: number) => (await run(kind, seed)).log
+            const threw = async (seed: number) => (await run(seed)).log
                 .filter((e: Any) => e[0] === 'step' && e[1][0] === 'doEditShip' && 'threw' in e[2]).map((e: Any) => e[2].threw);
             let seed: number | undefined;
-            for (const s of SEEDS) if ((await threw('legacy', s)).includes('ReferenceError: systemEnhancements is not defined')) { seed = s; break; }
+            for (const s of SEEDS) if ((await threw(s)).includes('ReferenceError: systemEnhancements is not defined')) { seed = s; break; }
             expect(seed).toBeDefined();
-            expect(await threw('ts', seed!)).toEqual(await threw('legacy', seed!));
         } finally {
             rawErrors = false;
         }
@@ -644,7 +620,7 @@ describe('client/gamelobby.js, editShip to the end (window.gamedata, window.anim
         const totals: Record<string, number> = {};
         let steps = 0, throws = 0, calls = 0, bootstrapped = 0, locations = 0, missileWrites = 0, terrainText = 0, emptyWindowCached = 0;
         for (const seed of SEEDS) {
-            const r = await run('legacy', seed);
+            const r = await run(seed);
             const fx = makeFixture(seed);
             if (Array.isArray(fx.windowCached) && !fx.windowCached.length && (r.log as Any[]).some((e) => e[0] === 'step' && e[1][0] === 'selectSlot')) emptyWindowCached++;
             const text = r.log.map((e) => JSON.stringify(e)).join('\n');

@@ -1,0 +1,5 @@
+{
+"keys": ["updateCallback","onLogUIClicked","toggleExpanded","heightVar","storageKey","restoreHeights","applyStoredHeight","initResizeGrip","initContextMenuSuppression","setMeta","onShipStatusChanged","deactivate"],
+"plain": {"updateCallback":null,"onLogUIClicked":"[function onLogUIClicked]","toggleExpanded":"[function toggleExpanded]","heightVar":"[function heightVar]","storageKey":"[function storageKey]","restoreHeights":"[function restoreHeights]","applyStoredHeight":"[function applyStoredHeight]","initResizeGrip":"[function initResizeGrip]","initContextMenuSuppression":"[function initContextMenuSuppression]","setMeta":"[function setMeta]","onShipStatusChanged":"[function onShipStatusChanged]","deactivate":"[function deactivate]"},
+"consts": ["fv.logPanel.height.v2","fv.logPanel.heightLarge.v2",["fv.logPanel.height","fv.logPanel.heightLarge"]]
+}

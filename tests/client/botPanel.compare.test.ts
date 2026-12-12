@@ -1,13 +1,15 @@
 /**
- * Legacy vs TS: client/UI/botPanel.js (window.botPanel, the three LOG_PANEL_H_* globals and its jQuery ready
- * handler: tab clicks, the expand toggle, height restore, the resize grip and context-menu suppression).
+ * client/UI/botPanel.js (window.botPanel, the three LOG_PANEL_H_* globals and its jQuery ready handler: tab
+ * clicks, the expand toggle, height restore, the resize grip and context-menu suppression), against recorded
+ * results (data/recorded/botPanel.*.json: every seed as a digest, the first seed written out), recorded while
+ * still compared with the legacy client.
  *
- * The legacy file runs in a sandbox; the port is published onto the real jsdom window by loadPortedFiles.
- * Both share the page's real jQuery and one jsdom DOM, rebuilt per run from the same seed: the log panel
+ * The TS file is published onto the real jsdom window by loadPortedFiles. It uses the page's real jQuery and the
+ * jsdom DOM, rebuilt per run from the seed: the log panel
  * (#logcontainer with #logUI tabs, #expandBotPanel, #logResizeGrip, #logBody and its panels with
  * [data-log-meta] nodes and form fields) and the initiative drawer (#iniGui, #backDiv, #iniSlider), any of
  * which may be missing. backDiv / iniGui are bare globals (the browser's named access), so a missing one
- * throws a ReferenceError on expand. Each world gets its own fake localStorage (seeded heights, retired keys,
+ * throws a ReferenceError on expand. Each run gets its own fake localStorage (seeded heights, retired keys,
  * throwing methods), window.innerHeight and getSelection (real / absent / null / throwing). The grip's
  * pointer capture and #logBody's getBoundingClientRect are stubs on the shared elements.
  *
@@ -19,11 +21,12 @@
  */
 import { describe, expect, it } from 'vitest';
 import { loadPortedFiles } from '../../source/public/client-ts/publish';
-import { createLegacyWorld, loadJQuery } from './support/legacyWorld';
+import { loadJQuery } from './support/legacyWorld';
 import { forInKeys, outcome, toPlain } from './support/plain';
 import { summarise } from './support/recorder';
 import { createRandom } from './support/random';
-import { ABSENT, captureListenerErrors, flush, legacyPageWorld, tsPageWorld, type PageWorld } from './support/pageWorlds';
+import { expectRecorded, expectRecordedForAll } from './support/recorded';
+import { ABSENT, captureListenerErrors, flush, tsPageWorld, type PageWorld } from './support/pageWorlds';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -249,7 +252,7 @@ const shapeOf = (g: Any) => ({
     consts: toPlain([g.LOG_PANEL_H_KEY, g.LOG_PANEL_H_LARGE_KEY, g.LOG_PANEL_H_KEYS_RETIRED])
 });
 
-async function run(kind: 'legacy' | 'ts', seed: number): Promise<Run> {
+async function run(seed: number): Promise<Run> {
     const fx = makeFixture(seed);
     log = [];
     const gripState = buildDom(fx);
@@ -258,16 +261,10 @@ async function run(kind: 'legacy' | 'ts', seed: number): Promise<Run> {
     const stopErrors = captureListenerErrors(note);
     let world: PageWorld | undefined;
     try {
-        if (kind === 'legacy') {
-            const W = createLegacyWorld(['client/UI/botPanel.js'], { $, jQuery: $, document });
-            world = legacyPageWorld(W);
-            setupWorld(world, fx, storage);
-        } else {
-            world = tsPageWorld();
-            for (const k of ['botPanel', 'LOG_PANEL_H_KEY', 'LOG_PANEL_H_LARGE_KEY', 'LOG_PANEL_H_KEYS_RETIRED']) world.set(k, ABSENT);
-            setupWorld(world, fx, storage);
-            loadPortedFiles(['client/UI/botPanel.js'], window);
-        }
+        world = tsPageWorld();
+        for (const k of ['botPanel', 'LOG_PANEL_H_KEY', 'LOG_PANEL_H_LARGE_KEY', 'LOG_PANEL_H_KEYS_RETIRED']) world.set(k, ABSENT);
+        setupWorld(world, fx, storage);
+        loadPortedFiles(['client/UI/botPanel.js'], window);
         const shape = shapeOf(world.g);
         log.push(['loaded', document.body.innerHTML, storage.dump()]);
         await flush();
@@ -281,28 +278,25 @@ async function run(kind: 'legacy' | 'ts', seed: number): Promise<Run> {
 }
 
 const SEEDS = Array.from({ length: 40 }, (_, i) => 101 + i * 53);
+const FIRST_SHOWN = 200; // the whole first seed
 
 describe('client/UI/botPanel.js (window.botPanel, LOG_PANEL_H_* and the ready handler)', () => {
     it('publishes the same members and globals', async () => {
-        const legacy = await run('legacy', SEEDS[0]!);
-        const ts = await run('ts', SEEDS[0]!);
-        expect(ts.shape).toEqual(legacy.shape);
-        expect((legacy.shape as Any).keys.length).toBe(12);
+        const ts = await run(SEEDS[0]!);
+        await expectRecorded(ts.shape, 'botPanel.shape');
+        expect((ts.shape as Any).keys.length).toBe(12);
     });
 
-    describe.each(SEEDS.map((s) => [`seed ${s}`, s] as const))('%s', (_label, seed) => {
-        it('gives the same results, call logs, DOM and storage', async () => {
-            const legacy = await run('legacy', seed);
-            const ts = await run('ts', seed);
-            expect(ts.log.length).toBe(legacy.log.length);
-            ts.log.forEach((entry, i) => expect([i, entry]).toEqual([i, legacy.log[i]]));
-            expect(ts.final).toEqual(legacy.final);
-        });
+    it('every seed: results, call logs, DOM and storage', async () => {
+        const runs: Run[] = [];
+        for (const seed of SEEDS) runs.push(await run(seed));
+        await expectRecordedForAll('botPanel.seeds', runs, (r) => ({ log: r.log, final: r.final }), 0);
+        await expectRecordedForAll('botPanel.firstSeed', [...runs[0]!.log, ['final', runs[0]!.final]], (e) => e, FIRST_SHOWN);
     });
 
     it('guards: the scenarios reach the branches that matter and mostly do not throw', async () => {
         const all: Any[] = [];
-        for (const seed of SEEDS) all.push(...(await run('legacy', seed)).log);
+        for (const seed of SEEDS) all.push(...(await run(seed)).log);
         const steps = all.filter((e) => e[0] === 'step');
         const c: Record<string, number> = {};
         const of = (k: string) => steps.filter((e) => e[1][0] === k);

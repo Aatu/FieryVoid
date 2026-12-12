@@ -1,11 +1,11 @@
 /**
- * Legacy vs TS: client/gamelobby.js, window.gamedata's methods from constructFleetList through doCopyShip - the fleet
+ * client/gamelobby.js, window.gamedata's methods from constructFleetList through doCopyShip - the fleet
  * list, the points panel, the Faction Picker and the Store, the slots / teams / map preview / CPU seats, and the buy, bulk
  * buy, bulk edit and copy dialogs' callbacks.
  *
- * gamelobby.js is loaded for real (legacy in a sandbox, the port through loadPortedFiles onto the jsdom window); every
+ * The TS gamelobby is loaded for real (loadPortedFiles onto the jsdom window); every
  * self-call (gamedata.X / this.X) goes to the object under test, including the helpers outside this range (fleetCost,
- * getShipByType, updateFleet, editShip, ...). The still-legacy collaborators are recorders built per world from the same
+ * getShipByType, updateFleet, editShip, ...). The still-legacy collaborators are recorders built per run from the same
  * answers: playerManager (answers from the world's own slots), confirm (the dialogs: each captures the unit it was handed,
  * so the test can play the dialog's OK), ajaxInterface (captures the faction fetch / slot action callbacks and calls them
  * back as a later step), lobbyEnhancements, battleDamage / systemEnhancements / officers (absent in some seeds),
@@ -24,17 +24,21 @@
  *  - slots: parseServerData, createSlots / createNewSlot / setSlotData, take / leave slot clicks, the team colours, map
  *    preview and legend, scenario panel, the CPU seat helpers and auto-compose.
  * After each step: the result or error, the whole lobby DOM, and the call log; at the end the gamedata's data fields.
+ * Against recorded results (data/recorded/gamelobby.fleet.<family>.*.json: every seed as a digest, the first seed's log
+ * written out as far as fits), recorded while still compared with the legacy client. The recordings hold the TS-only
+ * Store row data-shipclass and 3D tag (f471c0bad) and the fleet rows' Appearance link (450d7e7bc), which legacy lacks.
  */
 import fs from 'node:fs';
-import { legacySource } from './support/legacyFixes';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { loadPortedFiles } from '../../source/public/client-ts/publish';
-import { createLegacyWorld, loadJQuery, LEGACY_DIR, runInWorld } from './support/legacyWorld';
+import { loadJQuery } from './support/legacyWorld';
 import { outcome, toPlain } from './support/plain';
 import { createRecorder } from './support/recorder';
 import { createRandom } from './support/random';
-import { ABSENT, captureListenerErrors, legacyPageWorld, tsPageWorld, type PageWorld } from './support/pageWorlds';
+import { expectRecorded, expectRecordedForAll } from './support/recorded';
+import { ABSENT, captureListenerErrors, tsPageWorld, type PageWorld } from './support/pageWorlds';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -44,9 +48,9 @@ type Family = 'fleet' | 'store' | 'slots';
 const LEGACY_FILE = 'client/gamelobby.js';
 const ME = 5;
 
-/** Every faction getPowerRating names, read from the legacy file, plus names it does not know. */
+/** Every faction getPowerRating names, read from the TS file (the same names, in the same order, as the legacy file). */
 const FACTIONS: string[] = (() => {
-    const code = legacySource(LEGACY_FILE);
+    const code = fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../source/public/client-ts/gamelobby.ts'), 'utf8');
     const start = code.indexOf('getPowerRating: function'), end = code.indexOf('getMaxPoints: function');
     const names = [...code.slice(start, end).matchAll(/case '([^']+)':/g)].map((m) => m[1]!);
     return [...new Set(names)];
@@ -720,7 +724,7 @@ function dataFields(gd: Any): unknown {
     return out;
 }
 
-function run(kind: 'legacy' | 'ts', family: Family, seed: number): Run {
+function run(family: Family, seed: number): Run {
     const fx = makeFixture(seed);
     const log: unknown[] = [];
     const st: State = { dialog: null, confirmCb: null, ships: null, slotCb: null, storage: {}, width: 1000, mq: [] };
@@ -737,24 +741,15 @@ function run(kind: 'legacy' | 'ts', family: Family, seed: number): Run {
     const spies: Any[] = [];
     const stopCapture = captureListenerErrors((name, args) => log.push([name, args]));
     try {
-        if (kind === 'legacy') {
-            const W = createLegacyWorld([LEGACY_FILE], { $: jq, jQuery: noReady, document, __rand: rnd.next, __now: () => 1700000000000 });
-            world = legacyPageWorld(W);
-            world.set('jQuery', jq);
-            runInWorld(W, 'Math.random = __rand; Date.now = __now;');
-            for (const [k, v] of Object.entries(globals)) world.set(k, v);
-        } else {
-            world = tsPageWorld();
-            for (const [k, v] of Object.entries(globals)) world.set(k, v);
-            world.set('gamedata', ABSENT);
-            world.set('animation', ABSENT);
-            world.set('jQuery', noReady);
-            loadPortedFiles([LEGACY_FILE], window);
-            world.set('jQuery', jq);
-            // jQuery's selector engine calls Math.random too, from the test realm - in the legacy run that is not the sandbox's
-            // pinned Math. Only the port's own calls advance the sequence.
-            spies.push(vi.spyOn(Math, 'random').mockImplementation(() => (/gamelobby\.ts/.test(String(new Error().stack)) ? rnd.next() : 0.5)), vi.spyOn(Date, 'now').mockImplementation(() => 1700000000000));
-        }
+        world = tsPageWorld();
+        for (const [k, v] of Object.entries(globals)) world.set(k, v);
+        world.set('gamedata', ABSENT);
+        world.set('animation', ABSENT);
+        world.set('jQuery', noReady);
+        loadPortedFiles([LEGACY_FILE], window);
+        world.set('jQuery', jq);
+        // jQuery's selector engine calls Math.random too, from the test realm: only the port's own calls advance the sequence.
+        spies.push(vi.spyOn(Math, 'random').mockImplementation(() => (/gamelobby\.ts/.test(String(new Error().stack)) ? rnd.next() : 0.5)), vi.spyOn(Date, 'now').mockImplementation(() => 1700000000000));
         const gd = world.g.gamedata;
         gd.thisplayer = ME;
         gd.gameid = 77;
@@ -789,21 +784,17 @@ const SEEDS: Record<Family, number[]> = {
     slots: Array.from({ length: 30 }, (_, i) => 4019 + i * 47)
 };
 
+const FIRST_SHOWN: Record<Family, number> = { fleet: 88, store: 10, slots: 165 };
+
 beforeAll(() => { loadJQuery(); (window as Any).jQuery.fx.off = true; });
 afterAll(() => { (window as Any).jQuery.fx.off = false; });
 
-function compare(family: Family, seed: number) {
-    const legacy = run('legacy', family, seed);
-    const ts = run('ts', family, seed);
-    expect(ts.log.length).toBe(legacy.log.length);
-    ts.log.forEach((entry, i) => expect([i, entry]).toEqual([i, legacy.log[i]]));
-    expect(ts.final).toEqual(legacy.final);
-}
-
 describe('client/gamelobby.js - fleet list, Store, slots, buy / bulk / copy dialogs', () => {
     for (const family of ['fleet', 'store', 'slots'] as const) {
-        describe.each(SEEDS[family].map((s) => [`${family} seed ${s}`, s] as const))('%s', (_label, seed) => {
-            it('gives the same results, DOM, call logs and final gamedata', () => compare(family, seed));
+        it(`${family}: every seed's results, DOM, call logs and final gamedata`, async () => {
+                        await expectRecordedForAll(`gamelobby.fleet.${family}.seeds`, SEEDS[family], (seed) => run(family, seed), 0);
+            const first = run(family, SEEDS[family][0]!);
+            await expectRecordedForAll(`gamelobby.fleet.${family}.firstSeed`, [...first.log, ['final', first.final]], (e) => e, FIRST_SHOWN[family]);
         });
     }
 
@@ -812,7 +803,7 @@ describe('client/gamelobby.js - fleet list, Store, slots, buy / bulk / copy dial
         const add = (k: string, n = 1) => { c[k] = (c[k] || 0) + n; };
         for (const family of ['fleet', 'store', 'slots'] as const) {
             for (const seed of SEEDS[family]) {
-                const { log } = run('legacy', family, seed);
+                const { log } = run(family, seed);
                 let calls: Any[] = [];
                 for (const e of log as Any[]) {
                     if (e[0] === 'call') { calls.push(e); add(`${family}:calls`); add(`call:${e[1]}`); continue; }

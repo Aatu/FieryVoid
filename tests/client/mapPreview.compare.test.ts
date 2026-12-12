@@ -1,9 +1,11 @@
 /**
- * Legacy vs TS: client/UI/mapPreview.js (window.mapPreview, the lobby's / Create Game's map preview canvas).
+ * client/UI/mapPreview.js (window.mapPreview, the lobby's / Create Game's map preview canvas), against recorded
+ * results (data/recorded/mapPreview.*.json: every seed as a digest, the first seed's log written out as far as fits,
+ * a draw call per line), recorded while still compared with the legacy client.
  *
- * The legacy file runs in a sandbox; the port is published onto the real jsdom window by loadPortedFiles (it reads
- * its own constants and methods through window.mapPreview). Every jsdom <canvas> hands out a recording 2D context
- * (installCanvasRecorder), so each draw call, property write and measureText compares entry by entry; the canvas'
+ * The TS file is published onto the real jsdom window by loadPortedFiles (it reads its own constants and methods
+ * through window.mapPreview). Every jsdom <canvas> hands out a recording 2D context (installCanvasRecorder), so
+ * each draw call, property write and measureText is logged; the canvas'
  * on-screen width (getBoundingClientRect) is seeded per step. Direct sub-method calls draw onto a recording
  * context named 'direct', with a hexToCanvas from the test.
  *
@@ -19,11 +21,11 @@
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { loadPortedFiles } from '../../source/public/client-ts/publish';
-import { createLegacyWorld } from './support/legacyWorld';
 import { forInKeys, outcome, toPlain } from './support/plain';
 import { createRandom } from './support/random';
+import { expectRecorded, expectRecordedForAll } from './support/recorded';
 import { createRecordingContext, installCanvasRecorder } from './support/recordingContext';
-import { ABSENT, legacyPageWorld, tsPageWorld, type PageWorld } from './support/pageWorlds';
+import { ABSENT, tsPageWorld, type PageWorld } from './support/pageWorlds';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -220,18 +222,14 @@ function runSteps(world: PageWorld, seed: number) {
 
 interface Run { log: unknown[]; shape: unknown; final: unknown }
 
-function run(kind: 'legacy' | 'ts', seed: number): Run {
+function run(seed: number): Run {
     log = [];
     installCanvasRecorder(log);
     let world: PageWorld | undefined;
     try {
-        if (kind === 'legacy') {
-            world = legacyPageWorld(createLegacyWorld(['client/UI/mapPreview.js']));
-        } else {
-            world = tsPageWorld();
-            world.set('mapPreview', ABSENT);
-            loadPortedFiles(['client/UI/mapPreview.js'], window);
-        }
+        world = tsPageWorld();
+        world.set('mapPreview', ABSENT);
+        loadPortedFiles(['client/UI/mapPreview.js'], window);
         const shape = { keys: forInKeys(world.g.mapPreview), plain: toPlain(world.g.mapPreview) };
         runSteps(world, seed);
         return { log, shape, final: { keys: forInKeys(world.g.mapPreview), plain: toPlain(world.g.mapPreview) } };
@@ -243,30 +241,31 @@ function run(kind: 'legacy' | 'ts', seed: number): Run {
 }
 
 const SEEDS = Array.from({ length: 40 }, (_, i) => 401 + i * 37);
+const FIRST_SHOWN = 1900;
+
+/** A log with each step's draw calls one entry each (after the step's own entry): a paint is far too big for one line. */
+function flatSteps(log: unknown[]): unknown[] {
+    return log.flatMap((e: Any) => (Array.isArray(e) && e[0] === 'step' ? [['step', e[1], e[2], e[4], e[5], `${(e[3] as unknown[]).length} draws:`], ...(e[3] as unknown[])] : [e]));
+}
 
 afterEach(() => { vi.restoreAllMocks(); });
 
 describe('client/UI/mapPreview.js (window.mapPreview)', () => {
-    it('publishes the same members and constants', () => {
-        const legacy = run('legacy', SEEDS[0]!);
-        const ts = run('ts', SEEDS[0]!);
-        expect(ts.shape).toEqual(legacy.shape);
-        expect((legacy.shape as Any).keys.length).toBe(25);
+    it('publishes the same members and constants', async () => {
+        const ts = run(SEEDS[0]!);
+        await expectRecorded(ts.shape, 'mapPreview.shape');
+        expect((ts.shape as Any).keys.length).toBe(25);
     });
 
-    describe.each(SEEDS.map((s) => [`seed ${s}`, s] as const))('%s', (_label, seed) => {
-        it('gives the same results, draw calls, canvas and inputs', () => {
-            const legacy = run('legacy', seed);
-            const ts = run('ts', seed);
-            expect(ts.log.length).toBe(legacy.log.length);
-            ts.log.forEach((entry, i) => expect([i, entry]).toEqual([i, legacy.log[i]]));
-            expect(ts.final).toEqual(legacy.final);
-        });
+    it('every seed: results, draw calls, canvas and inputs', async () => {
+        const runs: Run[] = [];
+        await expectRecordedForAll('mapPreview.seeds', SEEDS, (seed) => { const r = run(seed); runs.push(r); return { log: r.log, final: r.final }; }, 0);
+        await expectRecordedForAll('mapPreview.firstSeed', [...flatSteps(runs[0]!.log), ['final', runs[0]!.final]], (e) => e, FIRST_SHOWN);
     });
 
     it('guards: the scenarios draw everything and reach both sides of the key conditions', () => {
         const all: Any[] = [];
-        for (const seed of SEEDS) all.push(...run('legacy', seed).log);
+        for (const seed of SEEDS) all.push(...run(seed).log);
         const steps = all.filter((e) => e[0] === 'step');
         const paints = steps.filter((e) => e[1][0] === 'paint' && 'ok' in e[2]);
         const draws = (e: Any, method: string) => e[3].filter((d: Any) => d[1] === method);

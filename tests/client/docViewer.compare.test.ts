@@ -1,10 +1,10 @@
 /**
- * Legacy vs TS: client/UI/docViewer.js (window.fvDocs, the document viewer: overlay and PAGE MODE).
+ * client/UI/docViewer.js (window.fvDocs, the document viewer: overlay and PAGE MODE), against recorded results
+ * (data/recorded/docViewer.*.json: every seed as a digest, the first seed's log written out as far as fits),
+ * recorded while still compared with the legacy client.
  *
- * The legacy file is one IIFE called with (window, document); it runs in a sandbox whose global object is
- * its `window`. The port is runDocViewer(window, document), called with a plain window-like object; its bare
- * globals (history, fetch, ...) are set on the test's real window for the run. Both worlds get their own
- * logging stubs built from the same seed: history (pushState / back / replaceState, optionally throwing),
+ * runDocViewer(window, document) is called with a plain window-like object; its bare globals (history, fetch,
+ * ...) are set on the test's real window for the run. Each run gets logging stubs built from the seed: history (pushState / back / replaceState, optionally throwing),
  * location, sessionStorage (seeded content, optionally throwing), fetch (per-document scripts: ok, 404,
  * rejected, text() rejected, fail-then-ok), requestAnimationFrame and setTimeout queues run on demand,
  * navigator.clipboard (resolving, rejecting, absent), prompt, matchMedia (reduced motion) and CSS.escape
@@ -23,10 +23,10 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { runDocViewer } from '../../source/public/client-ts/UI/docViewer';
-import { createLegacyWorld } from './support/legacyWorld';
 import { forInKeys, outcome, toPlain } from './support/plain';
 import { summarise } from './support/recorder';
 import { createRandom } from './support/random';
+import { expectRecorded, expectRecordedForAll } from './support/recorded';
 import { captureListenerErrors, tsPageWorld } from './support/pageWorlds';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -41,7 +41,7 @@ const flush = async () => { for (let i = 0; i < 3; i++) await new Promise((r) =>
 let log: unknown[] = [];
 const note = (name: string, args: unknown[]) => { log.push([name, summarise(args)]); };
 
-/* ── Deterministic geometry, shared by both worlds ─────────────────────────────────────────── */
+/* ── Deterministic geometry, shared by every run ──────────────────────────────────────────── */
 
 const scrollTops = new WeakMap<Element, number>();
 const protoSaved: [object, string, PropertyDescriptor | undefined][] = [];
@@ -198,7 +198,7 @@ function buildDom(fx: Fx) {
     if (fx.seed % 5 === 0) document.head.insertAdjacentHTML('beforeend', '<link rel="stylesheet" href="styles/gamesNew.css?v=2">');
 }
 
-/* ── Per-world environment ─────────────────────────────────────────────────────────────────── */
+/* ── Per-run environment ───────────────────────────────────────────────────────────────────── */
 
 function makeEnv(fx: Fx) {
     const rafQ: [number, Any][] = [];
@@ -425,7 +425,7 @@ async function runSteps(fx: Fx, win: Any, E: ReturnType<typeof makeEnv>) {
     }
 }
 
-async function run(kind: 'legacy' | 'ts', seed: number): Promise<Run> {
+async function run(seed: number): Promise<Run> {
     const fx = makeFixture(seed);
     log = [];
     buildDom(fx);
@@ -441,17 +441,10 @@ async function run(kind: 'legacy' | 'ts', seed: number): Promise<Run> {
     if (fx.page && fx.page.loading) { readyState = { configurable: true, get: () => 'loading' }; Object.defineProperty(document, 'readyState', readyState); }
     const tsWorld = tsPageWorld();
     try {
-        let win: Any;
         const winBits = { addEventListener: tracker.winAdd, removeEventListener: tracker.winRemove, ...(fx.preset ? { fvDocs: { preset: true } } : {}) };
-        if (kind === 'legacy') {
-            win = createLegacyWorld(['client/UI/docViewer.js'], {
-                document, ...E.globals, ...winBits, URL, NodeFilter: W.NodeFilter, getComputedStyle: W.getComputedStyle.bind(W)
-            });
-        } else {
-            for (const [k, v] of Object.entries(E.globals)) if (k !== 'prompt' && k !== 'matchMedia') tsWorld.set(k, v);
-            win = { ...winBits, CSS: E.globals.CSS, prompt: E.globals.prompt, matchMedia: E.globals.matchMedia };
-            runDocViewer(win, document);
-        }
+        for (const [k, v] of Object.entries(E.globals)) if (k !== 'prompt' && k !== 'matchMedia') tsWorld.set(k, v);
+        const win: Any = { ...winBits, CSS: E.globals.CSS, prompt: E.globals.prompt, matchMedia: E.globals.matchMedia };
+        runDocViewer(win, document);
         const shape = { keys: win.fvDocs ? forInKeys(win.fvDocs) : null, plain: toPlain(win.fvDocs) };
         await flush();
         log.push(['loaded', document.body.innerHTML, document.title]);
@@ -475,32 +468,21 @@ async function run(kind: 'legacy' | 'ts', seed: number): Promise<Run> {
     }
 }
 
-/** Where two log entries first differ, as a short window of their JSON (the full HTML snapshots are long). */
-function firstDiff(a: unknown, b: unknown): string {
-    const x = JSON.stringify(toPlain(a)) ?? '', y = JSON.stringify(toPlain(b)) ?? '';
-    let i = 0;
-    while (i < x.length && x[i] === y[i]) i++;
-    return `ts: ${x.slice(Math.max(0, i - 120), i + 120)}\nlegacy: ${y.slice(Math.max(0, i - 120), i + 120)}`;
-}
-
 const SEEDS = Array.from({ length: 50 }, (_, i) => 211 + i * 37);
+const FIRST_SHOWN = 72;
 
 describe('client/UI/docViewer.js (window.fvDocs: the document viewer)', () => {
     it('publishes the same fvDocs', async () => {
-        const legacy = await run('legacy', SEEDS[0]!);
-        const ts = await run('ts', SEEDS[0]!);
-        expect(ts.shape).toEqual(legacy.shape);
-        expect((legacy.shape as Any).keys).toEqual(['open', 'close', 'isOpen', 'docs']);
+        const ts = await run(SEEDS[0]!);
+        await expectRecorded(ts.shape, 'docViewer.shape');
+        expect((ts.shape as Any).keys).toEqual(['open', 'close', 'isOpen', 'docs']);
     });
 
-    describe.each(SEEDS.map((s) => [`seed ${s}`, s] as const))('%s', (_label, seed) => {
-        it('gives the same results, call logs and DOM', async () => {
-            const legacy = await run('legacy', seed);
-            const ts = await run('ts', seed);
-            expect(ts.shape).toEqual(legacy.shape);
-            expect(ts.log.length).toBe(legacy.log.length);
-            ts.log.forEach((entry, i) => expect([i, entry], firstDiff(entry, legacy.log[i])).toEqual([i, legacy.log[i]]));
-        });
+    it('every seed: results, call logs and DOM', async () => {
+        const runs: Run[] = [];
+        for (const seed of SEEDS) runs.push(await run(seed));
+        await expectRecordedForAll('docViewer.seeds', runs, (r) => r, 0);
+        await expectRecordedForAll('docViewer.firstSeed', [...runs[0]!.log, ['shape', runs[0]!.shape]], (e) => e, FIRST_SHOWN);
     });
 
     it('guards: the scenarios reach the branches that matter and mostly do not throw', { timeout: 120000 }, async () => {
@@ -511,7 +493,7 @@ describe('client/UI/docViewer.js (window.fvDocs: the document viewer)', () => {
             if (fx.page) pageRuns++;
             if (fx.page && fx.page.loading) loadingRuns++;
             if (fx.preset) presetRuns++;
-            all.push(...(await run('legacy', seed)).log);
+            all.push(...(await run(seed)).log);
         }
         const steps = all.filter((e) => e[0] === 'step');
         const html = (e: Any) => e[3][0] as string;

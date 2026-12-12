@@ -1,19 +1,21 @@
 /**
- * Legacy vs TS: client/UI/infowindow.js (window.infowindow, the phase / fire banner).
+ * client/UI/infowindow.js (window.infowindow, the phase / fire banner), against recorded results
+ * (data/recorded/infowindow.*.json: the first seeds written out, the rest as a digest), recorded while still
+ * compared with the legacy client.
  *
  * The file calls itself through the global name and reads gamedata, shipManager.systems.getSystem, jQuery and
- * setTimeout. Each world gets the SAME small logging fakes over its own copy of a seeded fixture: a `$` whose
+ * setTimeout. Each run gets small logging fakes over a seeded fixture: a `$` whose
  * elements log fadeTo / hide / html, and a setTimeout that logs the delay and queues the callback (the test
  * then runs the queue, so hideInfo's fade and the callbacks run too). Every method is driven over phases
  * (numeric and string), game status, replay, timeouts, hit / miss rolls, with and without callbacks, plus
- * missing ships and systems; results, thrown errors and the call logs must match.
+ * missing ships and systems; results, thrown errors and the call logs are recorded.
  */
 import { afterEach, describe, expect, it } from 'vitest';
 import { createInfowindow } from '../../source/public/client-ts/UI/infowindow';
-import { createLegacyWorld } from './support/legacyWorld';
 import { forInKeys, outcome, toPlain } from './support/plain';
 import { summarise } from './support/recorder';
 import { createRandom } from './support/random';
+import { expectRecorded, expectRecordedForAll } from './support/recorded';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -47,10 +49,6 @@ function makeEnv(seed: number) {
 }
 
 type Env = ReturnType<typeof makeEnv>;
-
-function legacyWorld(env: Env) {
-    return createLegacyWorld(['client/UI/infowindow.js'], { gamedata: env.game, $: env.$, shipManager: env.shipManager, setTimeout: env.setTimeout });
-}
 
 const saved: Record<string, unknown> = {};
 function tsWorld(env: Env) {
@@ -98,27 +96,26 @@ function drive(world: Any, env: Env) {
 }
 
 describe('client/UI/infowindow.js', () => {
-    it('has the same shape', () => {
-        const legacy = legacyWorld(makeEnv(1)) as Any;
+    it('has the same shape', async () => {
         const ts = tsWorld(makeEnv(1));
-        expect(forInKeys(ts.infowindow)).toEqual(forInKeys(legacy.infowindow));
-        expect(Object.values(ts.infowindow).map((v: Any) => typeof v === 'function' ? v.name : v))
-            .toEqual(Object.values(legacy.infowindow).map((v: Any) => typeof v === 'function' ? v.name : v));
+        const shape = { keys: forInKeys(ts.infowindow), values: Object.values(ts.infowindow).map((v: Any) => typeof v === 'function' ? v.name : v) };
+        await expectRecorded(shape, 'infowindow.shape');
     });
 
     const stats = { steps: 0, throws: 0, hits: 0, misses: 0, gameOver: 0, replay: 0, callbacks: 0 };
-    it.each(Array.from({ length: 30 }, (_, i) => i + 1))('seed %i: same results, logs and banner calls', (seed) => {
-        const envL = makeEnv(seed), envT = makeEnv(seed);
-        const legacy = drive(legacyWorld(envL), envL);
-        const ts = drive(tsWorld(envT), envT);
-        expect(ts).toEqual(legacy);
-        const text = JSON.stringify(legacy);
-        stats.steps += legacy.length;
-        stats.throws += (text.match(/"threw"/g) || []).length;
-        stats.hits += (text.match(/ hitting /g) || []).length;
-        stats.misses += (text.match(/ missing /g) || []).length;
-        stats.gameOver += (text.match(/GAME OVER/g) || []).length;
-        stats.callbacks += (text.match(/"callback"/g) || []).length;
+    it('every seed: results, logs and banner calls', async () => {
+        const SEEDS = Array.from({ length: 30 }, (_, i) => i + 1);
+        const runs: unknown[][] = [];
+        await expectRecordedForAll('infowindow.seeds', SEEDS, (seed) => { const env = makeEnv(seed); const r = drive(tsWorld(env), env); runs.push(r); return r; }, 11); // the first 11 seeds written out, the rest as a digest
+        for (const steps of runs) {
+            const text = JSON.stringify(steps);
+            stats.steps += steps.length;
+            stats.throws += (text.match(/"threw"/g) || []).length;
+            stats.hits += (text.match(/ hitting /g) || []).length;
+            stats.misses += (text.match(/ missing /g) || []).length;
+            stats.gameOver += (text.match(/GAME OVER/g) || []).length;
+            stats.callbacks += (text.match(/"callback"/g) || []).length;
+        }
     });
 
     it('guards: the scenarios reach every branch', () => {
