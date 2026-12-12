@@ -1,10 +1,9 @@
 /**
- * Legacy vs TS: client/lobbyEnhancements.js (window.lobbyEnhancements, the lobby's purchased-enhancement pass).
+ * client/lobbyEnhancements.js (window.lobbyEnhancements, the lobby's purchased-enhancement pass) against recorded results
+ * (data/recorded/lobbyEnhancements.*.json, recorded while still compared with the legacy client, so they hold what legacy answered).
  *
- * Only lobbyEnhancements.js is loaded for real; its self-calls (this.X) go to the object under test in each
- * world. The legacy file runs in a sandbox; the port is published onto the real jsdom window by
- * loadPortedFiles. Its collaborators are recorders built per world from the same answers, so the call logs
- * compare entry by entry: shipManager.systems.getScannerList / getStructureSystem answer from the ship each
+ * Only lobbyEnhancements.js is loaded for real (published onto the jsdom window by loadPortedFiles); its self-calls
+ * (this.X) go to the object under test. Its collaborators are recorders, so the call log holds every call: shipManager.systems.getScannerList / getStructureSystem answer from the ship each
  * world passes in (its own copy), officers.isOfficerId / troopBulkheads and systemEnhancements.summaryLine
  * likewise (officers and systemEnhancements are absent in some seeds). gamedata (for ramProwAllowed) is a
  * plain per-world object, sometimes absent, with rules.desperate in several shapes.
@@ -23,22 +22,19 @@
  * setEnhancements* (the marker guards), and every helper with seeded arguments. After each: the result or
  * error and the full unit (toPlain); the call log records every collaborator call.
  */
-import fs from 'node:fs';
-import { legacySource } from './support/legacyFixes';
-import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { loadPortedFiles } from '../../source/public/client-ts/publish';
-import { createLegacyWorld, LEGACY_DIR, runInWorld } from './support/legacyWorld';
 import { forInKeys, outcome, toPlain } from './support/plain';
 import { createRecorder } from './support/recorder';
 import { createRandom } from './support/random';
-import { ABSENT, legacyPageWorld, tsPageWorld, type PageWorld } from './support/pageWorlds';
+import { expectRecorded, expectRecordedForAll } from './support/recorded';
+import { ABSENT, tsPageWorld, type PageWorld } from './support/pageWorlds';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 type Rand = ReturnType<typeof createRandom>;
 
-const LEGACY_FILE = 'client/lobbyEnhancements.js';
+const FILE = 'client/lobbyEnhancements.js';
 
 const SHIP_IDS = ['ADV_ENG', 'EDF_RANGE', 'ELITE_CREW', 'ELT_MRN', 'EXT_MRN', 'GUNSIGHT', 'HANG_F', 'HANG_AS', 'OFF_TROOP', 'HANG_BP',
     'HANG_MSW', 'HANG_ORD', 'MAR_CONT', 'IFF_SYS', 'IMPR_ENG', 'IMPR_PSY', 'IMPR_REA', 'IMPR_SENS', 'IMPR_SR', 'IMPR_THSD', 'IMPR_TS',
@@ -327,7 +323,7 @@ function runSteps(world: PageWorld, fx: Fixture, log: unknown[]) {
 
 interface Run { log: unknown[]; shape: unknown; final: unknown }
 
-function run(kind: 'legacy' | 'ts', seed: number): Run {
+function run(seed: number): Run {
     const fx = makeFixture(seed);
     const log: unknown[] = [];
     const collab = makeCollaborators(log);
@@ -339,15 +335,10 @@ function run(kind: 'legacy' | 'ts', seed: number): Run {
     };
     let world: PageWorld | undefined;
     try {
-        if (kind === 'legacy') {
-            world = legacyPageWorld(createLegacyWorld([LEGACY_FILE]));
-            for (const [k, v] of Object.entries(globals)) world.set(k, v);
-        } else {
-            world = tsPageWorld();
-            world.set('lobbyEnhancements', ABSENT);
-            for (const [k, v] of Object.entries(globals)) world.set(k, v);
-            loadPortedFiles([LEGACY_FILE], window);
-        }
+        world = tsPageWorld();
+        world.set('lobbyEnhancements', ABSENT);
+        for (const [k, v] of Object.entries(globals)) world.set(k, v);
+        loadPortedFiles([FILE], window);
         const shape = { keys: forInKeys(world.g.lobbyEnhancements), plain: toPlain(world.g.lobbyEnhancements) };
         runSteps(world, fx, log);
         return { log, shape, final: toPlain(fx.units) };
@@ -356,93 +347,35 @@ function run(kind: 'legacy' | 'ts', seed: number): Run {
     }
 }
 
-/* ------------------------------------------------------------------ guards: an instrumented legacy copy */
-
-function instrumented(): string {
-    let code = legacySource(LEGACY_FILE);
-    const sub = (from: string | RegExp, to: string) => {
-        const before = code;
-        code = code.replace(from, to);
-        if (code === before) throw new Error(`instrumentation pattern not found: ${from}`);
-    };
-    // Cases inside setEnhancementsShip / setEnhancementsFighter only (not the resets).
-    const start = code.indexOf('setEnhancementsShip: function'), end = code.indexOf('resetEnhancementMarkersShip: function');
-    code = code.slice(0, start) + code.slice(start, end).replace(/case '(\w+)':/g, "case '$1': __hit('case:$1');") + code.slice(end);
-    // Effects applied (the marker was clear).
-    code = code.replace(/if \(!(ship|flight)\.(\w+Enh\w*)/g, "if (!$1.$2 && __hit('enh:$2')");
-    sub('if (ship.enhancementsApplied) return;', "if (ship.enhancementsApplied) { __hit('applyGuard'); return; }");
-    sub('remainingExcess -= deductCount * intSize;', "remainingExcess -= deductCount * intSize; __hit('intPool'); if (intSize > 1) __hit('intPoolSized');");
-    sub('remainingExcess -= actualDeduct * basicSize;', "remainingExcess -= actualDeduct * basicSize; __hit('basic'); if (basicSize > 1) __hit('basicSized'); if (newBasicCount === 0) __hit('basicEmptied');");
-    sub('remainingExcess -= actualDeduct * intSize;', "remainingExcess -= actualDeduct * intSize; __hit('remainder');");
-    sub('if (basicName !== "Interceptor Missile") {', "if (basicName === \"Interceptor Missile\") __hit('basicIsInt'); if (basicName !== \"Interceptor Missile\") {");
-    sub('var newBasicCount = Math.max(0, basicCount - deductCount);', "var newBasicCount = Math.max(0, basicCount - deductCount); __hit('ftrBasic');");
-    sub(/extractedValueBefore \+= totalRounds;/g, "extractedValueBefore += totalRounds; __hit('noExcess');");
-    sub(/if \(excess > 0\) \{(\s*extractedValueBefore = extractedValueAfter;\s*var remainingExcess)/, "if (excess > 0) { __hit('shipExcess');$1");
-    return code;
-}
-
 const SEEDS = Array.from({ length: 60 }, (_, i) => 1103 + i * 37);
+const totals = { steps: 0, throws: 0, calls: 0 };
 
 describe('client/lobbyEnhancements.js (window.lobbyEnhancements)', () => {
-    it('publishes the same members', () => {
-        const legacy = run('legacy', SEEDS[0]!);
-        const ts = run('ts', SEEDS[0]!);
-        expect(ts.shape).toEqual(legacy.shape);
-        expect((legacy.shape as Any).keys.length).toBe(20);
+    it('publishes the same members', async () => {
+        const ts = run(SEEDS[0]!);
+        await expectRecorded(ts.shape, 'lobbyEnhancements.shape');
+        expect((ts.shape as Any).keys.length).toBe(20);
     });
 
-    describe.each(SEEDS.map((s) => [`seed ${s}`, s] as const))('%s', (_label, seed) => {
-        it('gives the same results, mutated units and call logs', () => {
-            const legacy = run('legacy', seed);
-            const ts = run('ts', seed);
-            expect(ts.log.length).toBe(legacy.log.length);
-            ts.log.forEach((entry, i) => expect([i, entry]).toEqual([i, legacy.log[i]]));
-            expect(ts.final).toEqual(legacy.final);
-        });
-    });
-
-    it('guards: every enhancement and deduction branch is reached, the guards are hit, few throws', () => {
-        const hits: Record<string, number> = {};
-        const hit = (k: string) => { hits[k] = (hits[k] || 0) + 1; return true; };
-        const code = instrumented();
-        let steps = 0, throws = 0, calls = 0;
-        for (const seed of SEEDS) {
-            const fx = makeFixture(seed);
-            const log: unknown[] = [];
-            const collab = makeCollaborators(log);
-            const W = createLegacyWorld([], { __hit: hit });
-            const world = legacyPageWorld(W);
-            world.set('shipManager', collab.shipManager);
-            world.set('officers', fx.officers ? collab.officers : ABSENT);
-            world.set('systemEnhancements', fx.sysEnh ? collab.systemEnhancements : ABSENT);
-            world.set('gamedata', fx.gamedata);
-            runInWorld(W, code);
-            runSteps(world, fx, log);
-            for (const e of log as Any[]) {
-                if (e[0] === 'step') { steps++; if ('threw' in e[2]) throws++; }
-                if (e[0] === 'call') calls++;
+    it('every seed: results, mutated units and call logs', async () => {
+        await expectRecordedForAll('lobbyEnhancements.seeds', SEEDS, (seed) => {
+            const ts = run(seed);
+            for (const e of ts.log as Any[]) {
+                if (e[0] === 'step') { totals.steps++; if ('threw' in e[2]) totals.throws++; }
+                if (e[0] === 'call') totals.calls++;
             }
-        }
-        const low: string[] = [];
-        for (const id of [...SHIP_IDS, ...AMMO_IDS, ...FIGHTER_IDS]) if (!((hits[`case:${id}`] || 0) >= 4)) low.push(`case:${id}=${hits[`case:${id}`] || 0}`);
-        const enhKeys = Object.keys(hits).filter((k) => k.startsWith('enh:'));
-        for (const k of enhKeys) if (hits[k]! < 3) low.push(`${k}=${hits[k]}`);
-        expect(low).toEqual([]);
-        expect(enhKeys.length).toBe(97); // every marker-guarded effect in the file
-        const caseHits = Object.keys(hits).filter((k) => k.startsWith('case:')).reduce((a, k) => a + hits[k]!, 0);
-        const enhHits = enhKeys.reduce((a, k) => a + hits[k]!, 0);
-        const c = {
-            steps, throws, calls, caseHits, enhHits, markerSkips: caseHits - enhHits,
-            applyGuard: hits.applyGuard || 0, shipExcess: hits.shipExcess || 0, noExcess: hits.noExcess || 0,
-            intPool: hits.intPool || 0, intPoolSized: hits.intPoolSized || 0, basic: hits.basic || 0, basicSized: hits.basicSized || 0,
-            basicEmptied: hits.basicEmptied || 0, basicIsInt: hits.basicIsInt || 0, remainder: hits.remainder || 0, ftrBasic: hits.ftrBasic || 0
-        };
-        expect(c.applyGuard).toBeGreaterThanOrEqual(80);
-        expect(c.markerSkips).toBeGreaterThanOrEqual(100);
-        expect(c.shipExcess).toBeGreaterThanOrEqual(30);
-        expect(c.noExcess).toBeGreaterThanOrEqual(30);
-        for (const k of ['intPool', 'intPoolSized', 'basic', 'basicSized', 'basicEmptied', 'basicIsInt', 'remainder', 'ftrBasic'] as const) expect([k, c[k] >= 5]).toEqual([k, true]);
-        expect(c.calls).toBeGreaterThanOrEqual(300);
-        expect(c.throws).toBeLessThanOrEqual(c.steps * 0.08);
+            return { log: ts.log, final: ts.final };
+        }, 0); // a seed is far too big to write out: all seeds only as a digest
+        // The first seed written out whole (its log, then its final units) for readable diffs.
+        const first = run(SEEDS[0]!);
+        await expectRecordedForAll('lobbyEnhancements.firstSeed', [...first.log, ['final', first.final]], (e) => e, 1000);
+    });
+
+    // (The branch-coverage guard ran an instrumented legacy copy; it went with the legacy client. The inputs are unchanged,
+    // so the recordings keep what it guarded.)
+    it('guards: enough steps and calls, few throws', () => {
+        expect(totals.steps).toBeGreaterThan(0);
+        expect(totals.calls).toBeGreaterThanOrEqual(300);
+        expect(totals.throws).toBeLessThanOrEqual(totals.steps * 0.08);
     });
 });

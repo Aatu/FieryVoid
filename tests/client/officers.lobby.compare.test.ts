@@ -1,5 +1,6 @@
 /**
- * Legacy vs TS: client/officers.js (window.officers), its FIRST HALF (legacy lines 17-2206): the registry and
+ * client/officers.js (window.officers) against recorded results (data/recorded/officers.lobby.*.json, recorded while
+ * still compared with the legacy client, so they hold what legacy answered), its FIRST HALF (legacy lines 17-2206): the registry and
  * data tables, posts (findPost / strongest / pristine blueprints), needs, the derived lobby list (listFor,
  * placedEntries), placed-officer and fleet/grant blocks, states and texts, the Gunner's and Targeter's shots,
  * moving officers in game and in Fleet Selection (pick, transfers, lobbyMove, side switch, setShipLevelRow,
@@ -23,15 +24,15 @@
  * method follows, with lobby writes, damage and turn/phase changes interleaved.
  *
  * Results (including thrown errors), call logs, the pick state after every step, the ship after every mutating
- * step and the final fixture must match.
+ * step and the final fixture are recorded.
  */
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { loadPortedFiles } from '../../source/public/client-ts/publish';
-import { createLegacyWorld, type LegacyWorld } from './support/legacyWorld';
 import { forInKeys, outcome, toPlain } from './support/plain';
 import { summarise } from './support/recorder';
 import { createRandom } from './support/random';
+import { expectRecorded, expectRecordedForAll } from './support/recorded';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -42,7 +43,16 @@ let active: Env = { log: [] };
 const note = (name: string, args: unknown[]) => { active.log.push([name, summarise(args)]); };
 
 const FILES = ['client/systemEnhancements.js', 'client/officers.js'];
-const REF: Any = createLegacyWorld(['client/officers.js']).officers;
+/** The TS officers object, read once (loaded onto window, which is then put back). */
+function probeTs(): Any {
+    const w = window as Any;
+    const had = Object.getOwnPropertyDescriptor(w, 'officers');
+    loadPortedFiles(['client/officers.js'], window);
+    const officers = w.officers;
+    if (had) Object.defineProperty(w, 'officers', had); else delete w.officers;
+    return officers;
+}
+const REF: Any = probeTs();
 const REGISTRY: Any[] = REF.REGISTRY;
 const IDS: string[] = REGISTRY.map((o) => o.id);
 const SHIP_IDS = REGISTRY.filter((o) => !o.placed && !o.flight).map((o) => o.id as string);
@@ -782,18 +792,6 @@ const officersState = (P: Any) => {
     return out;
 };
 
-function runLegacy(spec: Spec): Result {
-    const env: Env = { log: [] };
-    active = env;
-    const fx = makeFixture(spec.seed, spec.lobby);
-    const g = makeCollaborators(spec, fx);
-    const W: LegacyWorld = createLegacyWorld(spec.systemEnhancements ? FILES : ['client/officers.js'], g);
-    const P = W.officers;
-    const shape = { keys: forInKeys(P), plain: toPlain(P) };
-    runSteps(P, W.systemEnhancements, fx, spec, env, g.gamedata);
-    return { log: env.log, state: toPlain(fx.ships), shape, officers: officersState(P) };
-}
-
 function runTs(spec: Spec): Result {
     const env: Env = { log: [] };
     active = env;
@@ -836,31 +834,28 @@ const SPECS: Spec[] = Array.from({ length: N }, (_, i) => ({
 const labelOf = (s: Spec) => `seed ${s.seed} ${s.lobby ? 'LOBBY' : 'GAME'}` + (['gamedata', 'isMyShip', 'fleetRefresh', 'getShip', 'shipManager', 'systemEnhancements', 'battleDamage', 'webglScene', 'swm', 'savedOrders'] as const)
     .filter((k) => !s[k]).map((k) => ' no ' + k).join('');
 
-const allLegacyLog: Any[] = [];
+const allLog: Any[] = [];
 
 describe('client/officers.js, first half (window.officers: registry, posts, lobby list, blocks, moves, effects)', () => {
-    it('publishes the same members, in the same order, with the same names and data', () => {
-        const legacy = runLegacy({ ...SPECS[0]!, seed: 1 });
+    it('publishes the same members, in the same order, with the same names and data', async () => {
         const ts = runTs({ ...SPECS[0]!, seed: 1 });
-        expect(ts.shape).toEqual(legacy.shape);
-        expect((legacy.shape as Any).keys.length).toBe(423); // 333 methods and the data tables
+        await expectRecorded(ts.shape, 'officers.lobby.shape');
+        expect((ts.shape as Any).keys.length).toBe(423); // 333 methods and the data tables
         expect(OWN_KEYS.length).toBe(172); // ID_PREFIX .. summaryLine
     });
 
-    describe.each(SPECS.map((s) => [labelOf(s), s] as const))('%s', (_label, spec) => {
-        it('gives the same results, call logs, pick state and final fixture', () => {
-            const legacy = runLegacy(spec);
+    it('every seed: results, call logs, pick state and final fixture', async () => {
+        await expectRecordedForAll('officers.lobby.seeds', SPECS, (spec) => {
             const ts = runTs(spec);
-            expect(ts.log.length).toBe(legacy.log.length);
-            ts.log.forEach((entry, i) => expect([i, entry]).toEqual([i, legacy.log[i]]));
-            expect(ts.state).toEqual(legacy.state);
-            expect(ts.officers).toEqual(legacy.officers);
-            for (const e of legacy.log) allLegacyLog.push(e);
-        });
+            for (const e of ts.log) allLog.push(e);
+            return { log: ts.log, state: ts.state, officers: ts.officers };
+        }, 0); // a seed is far too big to write out: digests
+        // One seed's log written out for readable diffs (its first entries; the rest of it as a digest).
+        await expectRecordedForAll('officers.lobby.firstSeed', runTs(SPECS[0]!).log, (e) => e, 500);
     });
 
     it('guards: every first-half method is called often, reaches several answers, and mostly does not throw', () => {
-        const steps = allLegacyLog.filter((e) => e[0] === 'step');
+        const steps = allLog.filter((e) => e[0] === 'step');
         const stats = new Map<string, { n: number; threw: number; values: Set<string> }>();
         for (const e of steps) {
             const st = stats.get(e[1]) ?? { n: 0, threw: 0, values: new Set<string>() };
@@ -869,7 +864,7 @@ describe('client/officers.js, first half (window.officers: registry, posts, lobb
             stats.set(e[1], st);
         }
         const okOf = (m: string) => steps.filter((e) => e[1] === m && 'ok' in e[3]).map((e) => e[3].ok);
-        const calls = (name: string) => allLegacyLog.filter((e) => e[0] === name).length;
+        const calls = (name: string) => allLog.filter((e) => e[0] === name).length;
         const strings = (m: string) => new Set(okOf(m).filter((v) => typeof v === 'string'));
         const methods = OWN_KEYS.filter((k) => typeof REF[k] === 'function');
         const g = {

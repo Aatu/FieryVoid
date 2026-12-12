@@ -1,5 +1,6 @@
 /**
- * Legacy vs TS: client/ships.js (window.shipManager).
+ * client/ships.js (window.shipManager) against recorded results (data/recorded/ships.*.json, recorded while still
+ * compared with the legacy client, so they hold what legacy answered).
  *
  * Only ships.js is loaded for real. Everything it talks to is still legacy (the systems /
  * movement / power / criticals namespaces other files hang on shipManager, gamedata,
@@ -17,10 +18,10 @@
  */
 import { describe, expect, it } from 'vitest';
 import { loadPortedFiles } from '../../source/public/client-ts/publish';
-import { createLegacyWorld, type LegacyWorld } from './support/legacyWorld';
 import { forInKeys, outcome, toPlain } from './support/plain';
 import { summarise } from './support/recorder';
 import { createRandom } from './support/random';
+import { expectRecorded, expectRecordedForAll } from './support/recorded';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -351,21 +352,6 @@ function attachNamespaces(SM: Any, c: ReturnType<typeof makeCollaborators>) {
 
 interface Result { log: unknown[]; state: unknown; shape: unknown }
 
-function runLegacy(spec: Spec): Result {
-    const env: Env = { log: [] };
-    active = env;
-    const fx = makeFixture(spec.seed);
-    const c: Any = makeCollaborators(fx);
-    const globals: Record<string, unknown> = {};
-    for (const k of COLLAB_KEYS) if (!(spec.noGamedata && k === 'gamedata')) globals[k] = c[k];
-    if (spec.bare) { globals.system = null; globals.hexgrid = c.hexgrid; }
-    const W: LegacyWorld = createLegacyWorld(['client/ships.js'], globals);
-    const shape = { keys: forInKeys(W.shipManager), plain: toPlain(W.shipManager) };
-    attachNamespaces(W.shipManager, c);
-    runSteps(W.shipManager, fx, spec, env);
-    return { log: env.log, state: toPlain({ ships: fx.ships, system: spec.bare ? summarise(W.system) : 'absent' }), shape };
-}
-
 function runTs(spec: Spec): Result {
     const env: Env = { log: [] };
     active = env;
@@ -408,31 +394,30 @@ const SPECS: Spec[] = [
     ...SEEDS.slice(0, 4).map((seed) => ({ seed, bare: false, noGamedata: true }))
 ];
 
-const allLegacySteps: Any[] = [];
+const allSteps: Any[] = [];
 
 describe('client/ships.js (window.shipManager)', () => {
-    it('publishes the same methods, in the same order, with the same names', () => {
-        const legacy = runLegacy(SPECS[0]!);
+    it('publishes the same methods, in the same order, with the same names', async () => {
         const ts = runTs(SPECS[0]!);
-        expect(ts.shape).toEqual(legacy.shape);
-        expect((legacy.shape as Any).keys.length).toBeGreaterThan(40);
+        await expectRecorded(ts.shape, 'ships.shape');
+        expect((ts.shape as Any).keys.length).toBeGreaterThan(40);
     });
 
-    describe.each(SPECS.map((s) => [`seed ${s.seed}${s.bare ? ' with system/hexgrid globals' : ''}${s.noGamedata ? ' without gamedata' : ''}`, s] as const))('%s', (_label, spec) => {
-        it('gives the same results, call logs and final fixture state', () => {
-            const legacy = runLegacy(spec);
+    it('every seed: results, call logs and final fixture state', async () => {
+        await expectRecordedForAll('ships.seeds', SPECS, (spec) => {
             const ts = runTs(spec);
-            expect(ts.log.length).toBe(legacy.log.length);
-            ts.log.forEach((entry, i) => expect([i, entry]).toEqual([i, legacy.log[i]]));
-            expect(ts.state).toEqual(legacy.state);
-            for (const e of legacy.log as Any[]) if (e[0] === 'step') allLegacySteps.push({ ...e, bare: spec.bare });
-        });
+            for (const e of ts.log as Any[]) if (e[0] === 'step') allSteps.push({ ...e, bare: spec.bare });
+            return { log: ts.log, state: ts.state };
+        }, 0); // a seed is far too big to write out: digests
+        // One seed written out for readable diffs (its log, then its final state; the rest as a digest).
+        const first = runTs(SPECS[0]!);
+        await expectRecordedForAll('ships.firstSeed', [...first.log, ['final', first.state]], (e) => e, 1000);
     });
 
     it('guards: every method is called often, reaches both answers, and mostly does not throw', () => {
-        expect(allLegacySteps.length).toBeGreaterThan(10000);
+        expect(allSteps.length).toBeGreaterThan(10000);
         const stats = new Map<string, { n: number; t: number; f: number; threw: number; values: Set<string> }>();
-        for (const e of allLegacySteps) {
+        for (const e of allSteps) {
             const name = e[1] as string;
             const out = e[3] as Any;
             const st = stats.get(name) ?? { n: 0, t: 0, f: 0, threw: 0, values: new Set<string>() };
@@ -445,8 +430,8 @@ describe('client/ships.js (window.shipManager)', () => {
             }
             stats.set(name, st);
         }
-        const legacyMethods = Object.keys(createLegacyWorld(['client/ships.js'], {}).shipManager);
-        for (const m of legacyMethods) expect(stats.get(m)?.n ?? 0, m).toBeGreaterThanOrEqual(80);
+        const methods = (runTs(SPECS[0]!).shape as Any).keys as string[];
+        for (const m of methods) expect(stats.get(m)?.n ?? 0, m).toBeGreaterThanOrEqual(80);
 
         const BOOLEAN = ['isTargetable', 'isDisabled', 'isDockingRider', 'isJumpingToHyperspace', 'hasJumpedNotDestroyed', 'isDestroyed',
             'isHiddenUnit', 'isDestroyedByDamage', 'isAdrift', 'isEngineless', 'hasSpecialAbility', 'isElint', 'isEscorting', 'shouldBeHidden',
@@ -458,34 +443,34 @@ describe('client/ships.js (window.shipManager)', () => {
             expect(st.f, `${m} false`).toBeGreaterThanOrEqual(5);
         }
         // Non-boolean methods: several distinct answers each.
-        for (const m of legacyMethods.filter((x) => !BOOLEAN.includes(x) && x !== 'hasWorseInitiveSort')) {
+        for (const m of methods.filter((x) => !BOOLEAN.includes(x) && x !== 'hasWorseInitiveSort')) {
             expect(stats.get(m)!.values.size, `${m} distinct answers`).toBeGreaterThanOrEqual(3);
         }
         // Throws: only the known faithful throwers may throw often.
         const MAY_THROW = ['getStructuresDestroyedThisTurn', 'getOuterReactorDestroyedThisTurn', 'getShipPositionForDrawing'];
-        for (const m of legacyMethods.filter((x) => !MAY_THROW.includes(x))) {
+        for (const m of methods.filter((x) => !MAY_THROW.includes(x))) {
             const st = stats.get(m)!;
             expect(st.threw / st.n, `${m} throw rate`).toBeLessThan(0.1);
         }
         // With the bare globals defined, the oddities run their real code.
         for (const m of MAY_THROW) {
-            const withGlobals = allLegacySteps.filter((e) => e.bare && e[1] === m);
+            const withGlobals = allSteps.filter((e) => e.bare && e[1] === m);
             const ok = withGlobals.filter((e) => 'ok' in e[3]);
             expect(ok.length, `${m} runs with globals`).toBeGreaterThan(withGlobals.length * 0.8);
         }
-        const nonNull = (m: string) => allLegacySteps.filter((e) => e[1] === m && e.bare && 'ok' in e[3] && e[3].ok !== null).length;
+        const nonNull = (m: string) => allSteps.filter((e) => e[1] === m && e.bare && 'ok' in e[3] && e[3].ok !== null).length;
         expect(nonNull('getStructuresDestroyedThisTurn')).toBeGreaterThanOrEqual(5);
         expect(nonNull('getOuterReactorDestroyedThisTurn')).toBeGreaterThanOrEqual(5);
         // Key inner branches reached.
-        const hangar = allLegacySteps.filter((e) => e[1] === 'getHangarManoeuvre' && e[3].ok);
+        const hangar = allSteps.filter((e) => e[1] === 'getHangarManoeuvre' && e[3].ok);
         for (const text of ['"riding":true', '"riding":false', 'Launching from', 'Docking with']) {
             expect(hangar.filter((e) => JSON.stringify(e[3]).includes(text)).length, text).toBeGreaterThanOrEqual(3);
         }
-        expect(allLegacySteps.filter((e) => e[1] === 'carrierHolding' && e[3].ok).length).toBeGreaterThanOrEqual(10);
-        expect(allLegacySteps.filter((e) => e[1] === 'getProjectionOrigin' && e[3].ok).length).toBeGreaterThanOrEqual(20);
-        expect(allLegacySteps.filter((e) => e[1] === 'getTurnDeployed' && e[3].ok === 999).length).toBeGreaterThanOrEqual(5);
-        expect(allLegacySteps.filter((e) => e[1] === 'listEscorting' && typeof e[3].ok === 'string' && e[3].ok.length > 0).length).toBeGreaterThanOrEqual(5);
-        expect(allLegacySteps.filter((e) => e[1] === 'getShipsInSameHex' && Array.isArray(e[3].ok) && e[3].ok.length > 0).length).toBeGreaterThanOrEqual(20);
-        expect(allLegacySteps.filter((e) => e[1] === 'getStealthToggleForecast' && e[3].ok !== null).length).toBeGreaterThanOrEqual(10);
+        expect(allSteps.filter((e) => e[1] === 'carrierHolding' && e[3].ok).length).toBeGreaterThanOrEqual(10);
+        expect(allSteps.filter((e) => e[1] === 'getProjectionOrigin' && e[3].ok).length).toBeGreaterThanOrEqual(20);
+        expect(allSteps.filter((e) => e[1] === 'getTurnDeployed' && e[3].ok === 999).length).toBeGreaterThanOrEqual(5);
+        expect(allSteps.filter((e) => e[1] === 'listEscorting' && typeof e[3].ok === 'string' && e[3].ok.length > 0).length).toBeGreaterThanOrEqual(5);
+        expect(allSteps.filter((e) => e[1] === 'getShipsInSameHex' && Array.isArray(e[3].ok) && e[3].ok.length > 0).length).toBeGreaterThanOrEqual(20);
+        expect(allSteps.filter((e) => e[1] === 'getStealthToggleForecast' && e[3].ok !== null).length).toBeGreaterThanOrEqual(10);
     });
 });

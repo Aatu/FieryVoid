@@ -1,5 +1,6 @@
 /**
- * Legacy vs TS: DeploymentPhaseStrategy (client/renderer/phaseStrategy/DeploymentPhaseStrategy.js), with
+ * Recorded results (data/recorded/deployment.*.json, recorded while still compared with the legacy client, so they
+ * hold what legacy answered): DeploymentPhaseStrategy (client/renderer/phaseStrategy/DeploymentPhaseStrategy.js), with
  * the three window.validate… globals it defines while loading.
  *
  * It runs through the same harness as the other phase strategies (support/phaseScenario.ts: every
@@ -11,13 +12,13 @@
  * sweep of the validate… globals for every kind of unit.
  */
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import { DROPPED_FILES } from '../../source/public/client-ts/publish';
+import { DROPPED_FILES, loadPortedFiles } from '../../source/public/client-ts/publish';
 import ported from '../../source/public/client-ts/ported.json';
 import { loadJQuery, type LegacyWorld } from './support/legacyWorld';
-import { compareStrategies, type Extension } from './support/phaseScenario';
+import { DOM, fleet, scenario, world, type Extension, type State } from './support/phaseScenario';
 import { outcome, toPlain } from './support/plain';
 import { compareView, QUERY_VERBS, recorderPath, summarise, type LogPolicy } from './support/recorder';
-import { expectSameLog } from './support/compare';
+import { expectRecorded, expectRecordedForAll } from './support/recorded';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -208,31 +209,61 @@ const POLICY: LogPolicy = {
         'DeploymentDock.carrierAcceptsBayShipDeployDock', 'DeploymentDock.arrivesOnSameTurn']
 };
 
+/** The scenario's parts without the log, the grid and mine sweeps written one character per cell
+ *  (1 / 0 true / false, t / f { ok: true / false }, anything else as [JSON]), so they fit the recording. */
+function compactParts(result: Record<string, unknown>): Record<string, unknown> {
+    const cell = (g: Any) => (g === true ? '1' : g === false ? '0' : g?.ok === true && Object.keys(g).length === 1 ? 't'
+        : g?.ok === false && Object.keys(g).length === 1 ? 'f' : `[${JSON.stringify(g)}]`);
+    const out = Object.fromEntries(Object.entries(result).filter(([k]) => k !== 'log'));
+    for (const key of ['grid', 'mines']) out[key] = (out[key] as Any[]).map(cell).join('');
+    return out;
+}
+
+/** The TS half of phaseScenario's compareStrategies: the same world, console and dispatchEvent recorded into the log. */
+function runTs(ext_: Extension): Record<string, unknown> {
+    vi.useFakeTimers();
+    vi.setSystemTime(1_700_000_000_000);
+    const state: State = { hex: false, vortexOpen: true, gateOpen: false, coarse: false };
+    document.body.innerHTML = DOM;
+    const log: unknown[] = [];
+    const ships = fleet();
+    ext_.ships?.(ships);
+    const w = world(log, state, ships, ext_);
+    Object.assign(window, w.globals);
+    vi.spyOn(window, 'dispatchEvent').mockImplementation((event: Event) => { log.push(['dispatchEvent', event.type]); return true; });
+    vi.spyOn(console, 'log').mockImplementation((...a: unknown[]) => { log.push(['console.log', String(a[0])]); });
+    vi.spyOn(console, 'warn').mockImplementation((...a: unknown[]) => { log.push(['console.warn', String(a[0])]); });
+    vi.spyOn(console, 'error').mockImplementation((...a: unknown[]) => { log.push(['console.error', String(a[0])]); });
+    loadPortedFiles(FILES, window);
+    const result: Record<string, unknown> = scenario(window as unknown as LegacyWorld, w, log, state, ships, STRATEGIES, PHASE, ext_);
+    result.log = toPlain(log);
+    return result;
+}
+
 describe('DeploymentPhaseStrategy', () => {
-    it.each([[true, false], [false, false], [true, true]])('makes exactly the calls the legacy one makes (ships to deploy: %s, wave only: %s)', (toDeploy, wave) => {
-        const { legacyResult, tsResult } = compareStrategies(FILES, STRATEGIES, PHASE, extension({ toDeploy, wave }));
+    it.each([[true, false], [false, false], [true, true]])('makes the recorded calls (ships to deploy: %s, wave only: %s)', async (toDeploy, wave) => {
+        const tsResult = runTs(extension({ toDeploy, wave }));
 
         // Guards: it activated, went deep, and the targeted steps and the grid reached both answers.
-        expect(legacyResult['DeploymentPhaseStrategy:activate']).toEqual({ ok: true });
-        expect((legacyResult.log as unknown[]).length).toBeGreaterThan(1000);
-        const steps = legacyResult.steps as Any[];
+        expect(tsResult['DeploymentPhaseStrategy:activate']).toEqual({ ok: true });
+        expect((tsResult.log as unknown[]).length).toBeGreaterThan(1000);
+        const steps = tsResult.steps as Any[];
         expect(steps.filter((s) => s[1].threw).length, JSON.stringify(steps.filter((s) => s[1].threw))).toBeLessThan(steps.length / 4);
         expect(steps.filter((s) => s[0].startsWith('hex') && s[1].ok === true).length).toBeGreaterThan(wave ? 0 : 3); // in the wave, most of mine were placed turns ago
         expect(steps.filter((s) => s[0].startsWith('hex') && s[1].ok === false).length).toBeGreaterThan(3);
-        const grid = legacyResult.grid as Any[];
+        const grid = tsResult.grid as Any[];
         expect(grid.filter((g) => g === true || g?.ok === true).length).toBeGreaterThan(100);
         expect(grid.filter((g) => g === false || g?.ok === false).length).toBeGreaterThan(100);
 
         // The boundary view keeps the strategy's actions on the scene (icons, zones, menus, docking orders).
-        const kept = compareView(legacyResult.log as unknown[], { ...POLICY, mode: 'boundary' }) as Any[];
+        const kept = compareView(tsResult.log as unknown[], { ...POLICY, mode: 'boundary' }) as Any[];
         expect(kept.length).toBeGreaterThan(1000);
         for (const path of ['shipManager.movement.deploy', 'zone1.show', 'DeploymentDock.queueDeployStartDock', 'webglScene.requestRender']) {
             expect(kept.filter((e) => e[1] === path || String(e[1]).replace(/\d+/, '1') === path).length, path).toBeGreaterThan(0);
         }
 
-        for (const key of Object.keys(legacyResult)) {
-            if (key === 'log') expectSameLog(tsResult.log as unknown[], legacyResult.log as unknown[], POLICY, 'call log');
-            else expect(tsResult[key], `scenario part "${key}"`).toEqual(legacyResult[key]);
-        }
+        const name = `deployment.${toDeploy ? 'toDeploy' : 'none'}${wave ? 'Wave' : ''}`;
+        await expectRecorded(compactParts(tsResult), `${name}.parts`);
+        await expectRecordedForAll(`${name}.log`, compareView(tsResult.log as unknown[], { ...POLICY, mode: 'boundary' }), (e) => e, 150);
     });
 });

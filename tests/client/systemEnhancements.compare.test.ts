@@ -1,5 +1,6 @@
 /**
- * Legacy vs TS: client/systemEnhancements.js (window.systemEnhancements).
+ * client/systemEnhancements.js (window.systemEnhancements) against recorded results (data/recorded/systemEnhancements.*.json,
+ * recorded while still compared with the legacy client, so they hold what legacy answered).
  *
  * Only systemEnhancements.js is loaded for real. Its self-calls (this.X, self.X, and the bare
  * systemEnhancements.copyValue) go to the real object under test in each world. Its collaborators are
@@ -19,11 +20,11 @@
  * interleaved, and systems destroyed along the way.
  *
  * Results (including thrown errors), call logs (with the ship's full state after every mutating step)
- * and the final fixture state must match.
+ * and the final fixture state are recorded.
  */
 import { describe, expect, it } from 'vitest';
 import { loadPortedFiles } from '../../source/public/client-ts/publish';
-import { createLegacyWorld, type LegacyWorld } from './support/legacyWorld';
+import { expectRecorded, expectRecordedForAll } from './support/recorded';
 import { forInKeys, outcome, toPlain } from './support/plain';
 import { summarise } from './support/recorder';
 import { createRandom } from './support/random';
@@ -352,17 +353,6 @@ function runSteps(P: Any, fx: Fixture, spec: Spec, env: Env) {
 
 interface Result { log: unknown[]; state: unknown; shape: unknown }
 
-function runLegacy(spec: Spec): Result {
-    const env: Env = { log: [] };
-    active = env;
-    const fx = makeFixture(spec.seed);
-    const W: LegacyWorld = createLegacyWorld(['client/systemEnhancements.js'], makeCollaborators(spec));
-    const P = W.systemEnhancements;
-    const shape = { keys: forInKeys(P), plain: toPlain(P) };
-    runSteps(P, fx, spec, env);
-    return { log: env.log, state: toPlain(fx.ships), shape };
-}
-
 function runTs(spec: Spec): Result {
     const env: Env = { log: [] };
     active = env;
@@ -399,29 +389,27 @@ const SPECS: Spec[] = Array.from({ length: Number(process.env.SE_N || 40) }, (_,
     seed: 9101 + i * 37, officers: i % 4 !== 3, lobby: i % 5 !== 4, shipManager: i % 7 !== 6, factory: i % 6 !== 5
 }));
 
-const allLegacyLog: Any[] = [];
+const allLog: Any[] = [];
 
 describe('client/systemEnhancements.js (window.systemEnhancements)', () => {
-    it('publishes the same members, in the same order, with the same names', () => {
-        const legacy = runLegacy(SPECS[0]!);
+    it('publishes the same members, in the same order, with the same names', async () => {
         const ts = runTs(SPECS[0]!);
-        expect(ts.shape).toEqual(legacy.shape);
-        expect((legacy.shape as Any).keys.length).toBe(51);
+        await expectRecorded(ts.shape, 'systemEnhancements.shape');
+        expect((ts.shape as Any).keys.length).toBe(51);
     });
 
-    describe.each(SPECS.map((s) => [`seed ${s.seed}${s.officers ? '' : ' no officers'}${s.lobby ? '' : ' no lobbyEnhancements'}${s.shipManager ? '' : ' no shipManager'}${s.factory ? '' : ' no SystemFactory'}`, s] as const))('%s', (_label, spec) => {
-        it('gives the same results, call logs and final fixture state', () => {
-            const legacy = runLegacy(spec);
+    it('every seed: results, call logs and final fixture state', async () => {
+        await expectRecordedForAll('systemEnhancements.seeds', SPECS, (spec) => {
             const ts = runTs(spec);
-            expect(ts.log.length).toBe(legacy.log.length);
-            ts.log.forEach((entry, i) => expect([i, entry]).toEqual([i, legacy.log[i]]));
-            expect(ts.state).toEqual(legacy.state);
-            allLegacyLog.push(...legacy.log);
-        });
+            allLog.push(...(ts.log as Any[]));
+            return { log: ts.log, state: ts.state };
+        }, 0); // a seed's log is far too big to write out: all seeds only as a digest
+        // One seed's log written out for readable diffs (its first entries; the rest of it as a digest).
+        await expectRecordedForAll('systemEnhancements.firstSeed', runTs(SPECS[0]!).log, (e) => e, 80);
     });
 
     it('guards: every method is called often, reaches several answers, and mostly does not throw', () => {
-        const steps = allLegacyLog.filter((e) => e[0] === 'step');
+        const steps = allLog.filter((e) => e[0] === 'step');
         const stats = new Map<string, { n: number; threw: number; values: Set<string> }>();
         for (const e of steps) {
             const st = stats.get(e[1]) ?? { n: 0, threw: 0, values: new Set<string>() };
@@ -429,9 +417,9 @@ describe('client/systemEnhancements.js (window.systemEnhancements)', () => {
             if ('threw' in e[3]) st.threw++; else st.values.add(JSON.stringify(e[3].ok ?? null).slice(0, 400));
             stats.set(e[1], st);
         }
-        const calls = (name: string) => allLegacyLog.filter((e) => e[0] === name).length;
-        const W = createLegacyWorld(['client/systemEnhancements.js']);
-        const methods = Object.keys(W.systemEnhancements).filter((k) => typeof W.systemEnhancements[k] === 'function');
+        const calls = (name: string) => allLog.filter((e) => e[0] === name).length;
+        const plain = (runTs(SPECS[0]!).shape as Any).plain;
+        const methods = Object.keys(plain).filter((k) => String(plain[k]).startsWith('[function'));
         const okOf = (m: string) => steps.filter((e) => e[1] === m && 'ok' in e[3]).map((e) => e[3].ok);
         const g = {
             steps: steps.length,
@@ -449,7 +437,7 @@ describe('client/systemEnhancements.js (window.systemEnhancements)', () => {
             dropped: okOf('dropDestroyed').filter((v) => Array.isArray(v) && v.length).length,
             hasAnyTrue: okOf('hasAny').filter((v) => v === true).length,
             hasAnyFalse: okOf('hasAny').filter((v) => v === false).length,
-            agsSecond: allLegacyLog.filter((e) => e[0] === 'SystemFactory.createSystemFromJson' && /2$/.test(String(e[1]?.[0]))).length
+            agsSecond: allLog.filter((e) => e[0] === 'SystemFactory.createSystemFromJson' && /2$/.test(String(e[1]?.[0]))).length
         };
         if (process.env.SE_STATS) {
             console.info(JSON.stringify(g));

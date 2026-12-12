@@ -1,5 +1,6 @@
 /**
- * Legacy vs TS: ReinforcementEntry (client/renderer/phaseStrategy/ReinforcementEntry.js), the "Manage
+ * Recorded results (data/recorded/reinforcement.*.json, recorded while still compared with the legacy client, so they
+ * hold what legacy answered): ReinforcementEntry (client/renderer/phaseStrategy/ReinforcementEntry.js), the "Manage
  * Reinforcements" flow - the doorway menu, the hex pick, the facing hand-off and the jump manifest.
  *
  * The module is the real file of each world; every collaborator (gamedata, shipManager, weaponManager,
@@ -13,13 +14,14 @@
  * the facing confirm, a re-check at the tick, a ship replaced mid-pick), and the manifest of every doorway
  * kind (a normal opener with hangar picks and evictions, a legacy opener's fit-or-refuse, a gate, a held
  * exit, an empty one), plus every exported reader with several argument variants. Each step compares its
- * result, the DOM and the fleet's booking state; the recorder log is compared whole.
+ * result, the DOM and the fleet's booking state; the recorder log is recorded whole.
  */
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { loadPortedFiles } from '../../source/public/client-ts/publish';
-import { createLegacyWorld, loadJQuery, type LegacyWorld } from './support/legacyWorld';
+import { loadJQuery } from './support/legacyWorld';
 import { outcome, toPlain } from './support/plain';
 import { createRecorder, summarise } from './support/recorder';
+import { expectRecordedForAll } from './support/recorded';
 
 const FILE = 'client/renderer/phaseStrategy/ReinforcementEntry.js';
 const DOM = '<div id="pagecontainer"></div>';
@@ -356,6 +358,19 @@ function scenario(RE: Any, log: unknown[], state: State, ships: Any[], gamedata:
     return out;
 }
 
+/** The steps (a DOM or booking equal to the step before written as '=') and the recorder log, each written out as far as
+ *  fits (~80 KB and ~50 KB) and the rest as a digest. */
+async function recordScenario(result: Record<string, Any>) {
+    let dom: unknown; let booking: unknown;
+    const steps = Object.entries(result).filter(([k]) => k !== 'log').map(([k, v]) => {
+        const w = { ...v, dom: v.dom === dom ? '=' : v.dom, booking: JSON.stringify(v.booking) === JSON.stringify(booking) ? '=' : v.booking };
+        dom = v.dom; booking = v.booking;
+        return [k, w];
+    });
+    await expectRecordedForAll('reinforcement.steps', steps, (e) => e, 25);
+    await expectRecordedForAll('reinforcement.log', result.log as unknown[], (e) => e, 1000);
+}
+
 beforeAll(() => {
     loadJQuery();
 });
@@ -366,21 +381,12 @@ afterEach(() => {
 });
 
 describe('ReinforcementEntry', () => {
-    it('makes exactly the calls, DOM and bookings the legacy one makes, step for step', () => {
+    it('makes the recorded calls, DOM and bookings, step for step', async () => {
         const $ = (window as Any).$;
         $.fx.off = true;
         const fresh = (): State => ({ allowed: true, blockAll: false, capture: { onConfirm: null }, replaced: false });
 
         document.body.innerHTML = DOM;
-        const legacyLog: unknown[] = [];
-        const legacyShips = fleet();
-        const legacyState = fresh();
-        const lw = world(legacyLog, legacyState, legacyShips);
-        const legacy: LegacyWorld = createLegacyWorld([FILE], { document, $, jQuery: $, ...lw.globals });
-        const legacyResult = scenario(legacy.ReinforcementEntry, legacyLog, legacyState, legacyShips, lw.gamedata);
-        legacyResult.log = toPlain(legacyLog);
-        document.body.innerHTML = DOM;
-
         const tsLog: unknown[] = [];
         const tsShips = fleet();
         const tsState = fresh();
@@ -394,17 +400,17 @@ describe('ReinforcementEntry', () => {
             tsResult.log = toPlain(tsLog);
 
             // Guards: the scenario reached the flows it is meant to, and mostly without throwing.
-            const log = legacyLog.map((entry) => JSON.stringify(toPlain(entry))).join('\n');
-            expect(legacyLog.length).toBeGreaterThan(800);
+            const log = tsLog.map((entry) => JSON.stringify(toPlain(entry))).join('\n');
+            expect(tsLog.length).toBeGreaterThan(800);
             for (const needle of ['"confirm.fleetDialogShell","Manage Reinforcements"', '"confirm.fleetDialogShell","Jump Point Manifest"', 'VortexFacingRequested',
                 'confirm.error', 'confirm.warning', 'weaponManager.removeGateSignalOrder', 'fleetListManager.openShipWindowFor', 'DeploymentDock.planFlightsIntoCarrier',
                 'HangarShared.bayDocksShipClass', 'shipManager.power.isMaintainingVortex', 'gamedata.drawIniGUI']) {
                 expect(log, needle).toContain(needle);
             }
-            const steps = Object.entries(legacyResult).filter(([k]) => k !== 'log') as Array<[string, Any]>;
+            const steps = Object.entries(tsResult).filter(([k]) => k !== 'log') as Array<[string, Any]>;
             const threw = steps.filter(([, v]) => v.result.threw);
             expect(threw.map(([k]) => k)).toEqual([]);
-            const booked = legacyShips.filter((s: Any) => s.arrivalVia !== null && s.arrivalVia !== undefined);
+            const booked = tsShips.filter((s: Any) => s.arrivalVia !== null && s.arrivalVia !== undefined);
             expect(booked.length).toBeGreaterThan(3);
             const html = steps.map(([, v]) => v.dom).join('');
             for (const needle of ['SIGNALLED', 'OPENING', 'RIDING', 'jump point closes this turn', 'Maintain the jump point', 'No room left in its hangars',
@@ -412,9 +418,7 @@ describe('ReinforcementEntry', () => {
                 expect(html, needle).toContain(needle);
             }
 
-            for (const key of Object.keys(legacyResult)) {
-                expect(tsResult[key], `scenario part "${key}"`).toEqual(legacyResult[key]);
-            }
+            await recordScenario(tsResult);
         } finally {
             Object.assign(window, saved);
             $.fx.off = false;

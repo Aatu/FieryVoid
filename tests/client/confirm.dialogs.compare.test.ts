@@ -1,15 +1,15 @@
 /**
- * Legacy vs TS: client/UI/confirm.js, PART B (legacy lines 2106-3749): the saved-fleet dialogs (fleetDialogShell,
+ * Recorded results (data/recorded/confirm.dialogs.*.json, recorded while still compared with the legacy client, so
+ * they hold what legacy answered): client/UI/confirm.js, PART B (legacy lines 2106-3749): the saved-fleet dialogs (fleetDialogShell,
  * fleetNotice(Html), showLoadFleet, showSaveFleet), the basic dialogs every other file calls (error, confirm,
  * warning, confirmWithOptions, confirmOrSurrender, exception), attachStepper, askForMultipleValues,
  * hyperplasmaIntercept, the LCV-rail dialogs and sections, the Docking Bay ship dialogs and sections, and
  * hangarLaunch.
  *
- * Each world loads its own object (the legacy sandbox's `confirm`, window.confirm for the port), which it calls
- * itself through (`confirm.`, `window.confirm.`). HangarShared is real in both (legacy file / ported TS; it is
- * pure). Every other collaborator (gamedata.getShip, shipManager.systems.isDestroyed, the LCV / bay helpers of
+ * createConfirm() builds the object, published as window.confirm, which it calls itself through (`confirm.`,
+ * `window.confirm.`). HangarShared is the real (pure) TS one. Every other collaborator (gamedata.getShip, shipManager.systems.isDestroyed, the LCV / bay helpers of
  * shipTooltipFireMenu.js, DeploymentDock, the refresh hooks, alert, console.dir, the other half's
- * hangarLaunchNoSplit) is a logging stub answering from that world's own copy of the same seeded fixture
+ * hangarLaunchNoSplit) is a logging stub answering from a copy of the seeded fixture
  * (carriers with LCV rails, Docking Bays and hangars, LCVs and ships, pending orders, thrust left); the stubs that
  * clear or queue orders really do so on the fixture. The callbacks handed to the dialogs log their `this` and
  * arguments (and some throw).
@@ -19,12 +19,13 @@
  * toggles, typing into the number inputs (input / keyup / change / blur), stepper presses, add/remove-shot links,
  * Enter / Escape keydowns, and calls on the returned sections (commit, hasOverflow, selectedBayIds, refit). After
  * every step: the outcome (incl. thrown errors), the body HTML with every input's value / checked / disabled and
- * the focused element, and the fixture's ships (pending orders) are compared.
+ * the focused element, and the fixture's ships (pending orders) are recorded.
  */
 import { describe, expect, it } from 'vitest';
 import { createConfirm } from '../../source/public/client-ts/UI/confirm';
 import { createHangarShared } from '../../source/public/client-ts/hangarShared';
-import { createLegacyWorld, loadJQuery } from './support/legacyWorld';
+import { loadJQuery } from './support/legacyWorld';
+import { expectRecorded, expectRecordedForAll } from './support/recorded';
 import { forInKeys, outcome, toPlain } from './support/plain';
 import { summarise } from './support/recorder';
 import { createRandom } from './support/random';
@@ -466,17 +467,6 @@ function prep(spec: Spec) {
     return { fx, env, globals: makeGlobals(fx, spec), dir: fn('console.dir') };
 }
 
-function runLegacy(spec: Spec): Result {
-    const { fx, env, globals, dir } = prep(spec);
-    const legacyConsole = Object.assign(Object.create(console), { dir });
-    const W = createLegacyWorld(['client/hangarShared.js', 'client/UI/confirm.js'],
-        { ...globals, $, jQuery: $, document, innerWidth: window.innerWidth, innerHeight: window.innerHeight, console: legacyConsole });
-    const shape = { keys: forInKeys(W.confirm), plain: toPlain(W.confirm) };
-    W.confirm.hangarLaunchNoSplit = fn('confirm.hangarLaunchNoSplit', () => 'noSplit');
-    runSteps({ C: W.confirm, set: (k, v) => { W[k] = v; }, get: (k) => W[k] }, fx, spec, env);
-    return { log: env.log, shape };
-}
-
 function runTs(spec: Spec): Result {
     const { fx, env, globals, dir } = prep(spec);
     const w = window as Any;
@@ -505,25 +495,21 @@ const SPECS: Spec[] = Array.from({ length: 50 }, (_, i) => ({
 }));
 
 describe('client/UI/confirm.js part B (fleet, basic, value, LCV and Docking Bay dialogs)', () => {
-    it('publishes the same members, in the same order, with the same names', () => {
-        const legacy = runLegacy(SPECS[0]!);
+    it('publishes the same members, in the same order, with the same names', async () => {
         const ts = runTs(SPECS[0]!);
-        expect(ts.shape).toEqual(legacy.shape);
-        expect((legacy.shape as Any).keys.length).toBeGreaterThan(130);
+        await expectRecorded(ts.shape, 'confirm.dialogs.shape');
+        expect((ts.shape as Any).keys.length).toBeGreaterThan(130);
     });
 
-    describe.each(SPECS.map((s) => [`seed ${s.seed} (helpers ${s.helpers}, refresh ${s.refresh}, deploy ${s.deploy})`, s] as const))('%s', (_label, spec) => {
-        it('gives the same results, call logs, DOM and fixture state after every step', () => {
-            const legacy = runLegacy(spec);
-            const ts = runTs(spec);
-            expect(ts.log.length).toBe(legacy.log.length);
-            ts.log.forEach((entry, i) => expect([i, entry]).toEqual([i, legacy.log[i]]));
-        });
+    it('every seed: results, call logs, DOM and fixture state after every step', async () => {
+        await expectRecordedForAll('confirm.dialogs.seeds', SPECS, (spec) => runTs(spec).log, 0); // a seed is far too big to write out: digests
+        // One seed's log written out for readable diffs (its first entries; the rest as a digest).
+        await expectRecordedForAll('confirm.dialogs.firstSeed', runTs(SPECS[0]!).log, (e) => e, 70);
     });
 
     it('guards: every dialog opens, is driven both ways, reaches its key branches, and mostly does not throw', () => {
         const all: Any[] = [];
-        for (const spec of SPECS) all.push(...runLegacy(spec).log);
+        for (const spec of SPECS) all.push(...runTs(spec).log);
         const steps = all.filter((e) => e[0] === 'step');
         expect.soft(steps.length, 'steps').toBeGreaterThan(5000);
         const opens = steps.filter((e) => e[1][0] === 'open');

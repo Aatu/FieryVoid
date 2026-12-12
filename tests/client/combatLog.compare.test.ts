@@ -1,11 +1,10 @@
 /**
- * Legacy vs TS: client/combatLog.js (window.combatLog and its two jQuery ready handlers: the log panel's
- * control bar, and the .intercept-tooltip hover tooltip).
+ * client/combatLog.js (window.combatLog and its two jQuery ready handlers: the log panel's control bar, and the
+ * .intercept-tooltip hover tooltip) against recorded results (data/recorded/combatLog.*.json, recorded while still
+ * compared with the legacy client, so they hold what legacy answered).
  *
- * combatLog.js is loaded for real, plus the real mathlib (arrayIsEmpty) on each side. The object calls itself
- * as `combatLog.X`, so each world publishes its own (the sandbox global in legacy, window.combatLog for the
- * port). Its still-legacy collaborators are logging stubs answering from each world's own copy of the same
- * seeded fixture: gamedata (getShip, getShipLogColorCss, isMyorMyTeamShip, isPlayerInGame, slots, turn,
+ * combatLog.js is loaded for real, plus the real mathlib (arrayIsEmpty). The object calls itself as `combatLog.X`
+ * (window.combatLog). Its collaborators are logging stubs answering from a copy of the seeded fixture: gamedata (getShip, getShipLogColorCss, isMyorMyTeamShip, isPlayerInGame, slots, turn,
  * gamephase), shipManager (systems.getSystem / getDisplayName, criticals.sufferedCritThisTurn /
  * hasCriticalOnTurn, movement.getFirstMoveOfTurn / getLastCommitedMove), weaponManager (doShortLogText,
  * isTerrainReturnDamage, getDamagesCausedBy, buildDamageIndex, getAllFireOrdersForLogPrint), ajaxInterface
@@ -23,10 +22,11 @@
 import { describe, expect, it } from 'vitest';
 import { createCombatLog, registerCombatLogBootstrap } from '../../source/public/client-ts/combatLog';
 import { mathlib as tsMathlib } from '../../source/public/client-ts/mathlib';
-import { createLegacyWorld, loadJQuery } from './support/legacyWorld';
+import { loadJQuery } from './support/legacyWorld';
 import { forInKeys, outcome, toPlain } from './support/plain';
 import { summarise } from './support/recorder';
 import { createRandom } from './support/random';
+import { expectRecorded, expectRecordedForAll } from './support/recorded';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -447,21 +447,6 @@ const finalState = (D: Any, fx: Fixture, world: World) => toPlain({
     modes: fx.game.ships.map((s: Any) => s.systems.map((x: Any) => (x.systems ? x.systems.map((y: Any) => y.firingMode) : x.firingMode)))
 });
 
-async function runLegacy(spec: Spec): Promise<Result> {
-    const fx = makeFixture(spec.seed);
-    const env: Env = { log: [] };
-    active = env;
-    $(document).off();
-    document.body.innerHTML = PANEL;
-    const world: World = { pending: [], storage: makeStorage(spec) };
-    const W = createLegacyWorld(['client/mathlib.js', 'client/combatLog.js'],
-        { ...makeGlobals(fx, spec, world), $, jQuery: $, document, innerWidth: window.innerWidth });
-    const shape = { keys: forInKeys(W.combatLog), plain: toPlain(W.combatLog) };
-    await flush();
-    await runSteps(W.combatLog, W, fx, spec, world, env);
-    return { log: env.log, shape, final: finalState(W.combatLog, fx, world) };
-}
-
 const GLOBAL_KEYS = ['gamedata', 'shipManager', 'weaponManager', 'ajaxInterface', 'botPanel', 'combatLog', 'mathlib', 'fxBot'];
 
 async function runTs(spec: Spec): Promise<Result> {
@@ -498,24 +483,18 @@ const SPECS: Spec[] = Array.from({ length: 32 }, (_, i) => ({
 
 describe('client/combatLog.js (window.combatLog and its ready handlers)', () => {
     it('publishes the same members, in the same order, with the same names', async () => {
-        const legacy = await runLegacy(SPECS[0]!);
         const ts = await runTs(SPECS[0]!);
-        // TS-only members (features added after the legacy client was frozen): present in the TS, left out of the comparison
-        const TS_ONLY = ['logHangarLaunch'];
-        const { keys, plain } = ts.shape as { keys: string[]; plain: Record<string, unknown> };
-        for (const key of TS_ONLY) expect(keys).toContain(key);
-        expect({ keys: keys.filter((k) => !TS_ONLY.includes(k)), plain: Object.fromEntries(Object.entries(plain).filter(([k]) => !TS_ONLY.includes(k))) }).toEqual(legacy.shape);
-        expect((legacy.shape as Any).keys.length).toBeGreaterThanOrEqual(40);
+        await expectRecorded(ts.shape, 'combatLog.shape');
+        expect((ts.shape as Any).keys).toContain('logHangarLaunch');
+        expect((ts.shape as Any).keys.length).toBeGreaterThanOrEqual(40);
     });
 
-    describe.each(SPECS.map((s) => [`seed ${s.seed} (prefs ${s.prefs}, botPanel ${s.botPanel})`, s] as const))('%s', (_label, spec) => {
-        it('gives the same results, call logs, DOM, object state and storage', async () => {
-            const legacy = await runLegacy(spec);
-            const ts = await runTs(spec);
-            expect(ts.log.length).toBe(legacy.log.length);
-            ts.log.forEach((entry, i) => expect([i, entry]).toEqual([i, legacy.log[i]]));
-            expect(ts.final).toEqual(legacy.final);
-        });
+    it('every seed: results, call logs, DOM, object state and storage', async () => {
+        const all: Array<{ log: unknown[]; final: unknown }> = [];
+        for (const spec of SPECS) { const ts = await runTs(spec); all.push({ log: ts.log, final: ts.final }); }
+        await expectRecordedForAll('combatLog.seeds', all, (e) => e, 0); // a seed is far too big to write out: digests
+        // One seed written out for readable diffs (its log, then its final state; the rest as a digest).
+        await expectRecordedForAll('combatLog.firstSeed', [...all[0]!.log, ['final', all[0]!.final]], (e) => e, 220);
     });
 
     it('ts-client-fixes: a victim\'s damage row links the victim (legacy linked the shooter)', async () => {
@@ -546,7 +525,7 @@ describe('client/combatLog.js (window.combatLog and its ready handlers)', () => 
 
     it('guards: the scenarios reach the branches that matter and mostly do not throw', async () => {
         const all: Any[] = [];
-        for (const spec of SPECS) all.push(...(await runLegacy(spec)).log);
+        for (const spec of SPECS) all.push(...(await runTs(spec)).log);
         const steps = all.filter((e) => e[0] === 'step');
         const counts: Record<string, number> = {};
         const htmlHas = (pat: string) => steps.filter((e) => (e[3][6] as string).includes(pat)).length;

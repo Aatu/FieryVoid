@@ -1,5 +1,6 @@
 /**
- * Legacy vs TS: client/UI/confirm.js, PART A (legacy lines 3-2105) - the lobby's buy dialogs.
+ * client/UI/confirm.js, PART A (legacy lines 3-2105) - the lobby's buy dialogs - against recorded results
+ * (data/recorded/confirm.buy.*.json, recorded while still compared with the legacy client, so they hold what legacy answered).
  *
  * Covered: missile options / launchers / magazine fit and the missile +/-, the totals (ship and bulk), every
  * enhancement-row rule (row cost, limits, officer counts and mixes, free experts, Expert Ballistic Officer and
@@ -9,13 +10,12 @@
  * rows, "?" help windows, name / flight-size / quantity / base rows, officer notes, missile rows, chips, the
  * (dormant) filter box, the summary and badges, open / anchor, and showShipBuy / showShipEdit / showBuyBulk.
  *
- * Each world publishes its OWN confirm object (the sandbox global in legacy, window.confirm for the port); the
- * page's real jQuery (fx off) and the jsdom DOM are shared. Collaborators are the same code in both worlds:
- * the real ported officers.ts, systemEnhancements.ts and mathlib.ts, and the real legacy lobbyEnhancements.js and
- * buyHelp.js (loaded into a helper sandbox per run). Each is wrapped so every call confirm makes on it is logged.
- * gamedata (getShipByType, getPristinePointCost, getMaxPoints, fleetCost, bulkCount, the fleet, selected slot,
- * lastShipNumber, rules) and playerManager.getSlotById are per-world logging stubs over each world's own copy of
- * the same seeded fixture. Each collaborator is absent in some specs.
+ * Each run builds its own confirm object (createConfirm, published as window.confirm); the page's real jQuery
+ * (fx off) and the jsdom DOM are used. Collaborators are the real officers.ts, systemEnhancements.ts, mathlib.ts,
+ * lobbyEnhancements.ts and buyHelp.ts (the last two were the legacy files while compared; the twins gave the same
+ * answers), each wrapped so every call confirm makes on it is logged. gamedata (getShipByType, getPristinePointCost,
+ * getMaxPoints, fleetCost, bulkCount, the fleet, selected slot, lastShipNumber, rules) and playerManager.getSlotById
+ * are logging stubs over a copy of the seeded fixture. Each collaborator is absent in some specs.
  *
  * A seeded sequence opens dialogs (buy, edit, copy, bulk buy / edit / copy) on varied units - ships with every
  * kind of enhancement, flights with variable and fixed sizes, missiles and magazines, mines and OSATs, officers
@@ -31,10 +31,13 @@ import { createConfirm } from '../../source/public/client-ts/UI/confirm';
 import { createOfficers } from '../../source/public/client-ts/officers';
 import { createSystemEnhancements } from '../../source/public/client-ts/systemEnhancements';
 import { mathlib } from '../../source/public/client-ts/mathlib';
-import { createLegacyWorld, loadJQuery } from './support/legacyWorld';
+import { createBuyHelp } from '../../source/public/client-ts/buyHelp';
+import { createLobbyEnhancements } from '../../source/public/client-ts/lobbyEnhancements';
+import { loadJQuery } from './support/legacyWorld';
 import { forInKeys, outcome, toPlain } from './support/plain';
 import { summarise } from './support/recorder';
 import { createRandom } from './support/random';
+import { expectRecorded, expectRecordedForAll } from './support/recorded';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -254,11 +257,8 @@ function makeGlobals(fx: Fixture, spec: Spec) {
     }
     if (spec.systemEnhancements) globals.systemEnhancements = logged('systemEnhancements', createSystemEnhancements());
     if (spec.officers) globals.officers = logged('officers', createOfficers());
-    if (spec.lobbyEnhancements || spec.buyHelp) {
-        const H = createLegacyWorld(['client/lobbyEnhancements.js', 'client/buyHelp.js'], { ...globals });
-        if (spec.lobbyEnhancements) globals.lobbyEnhancements = logged('lobbyEnhancements', H.lobbyEnhancements);
-        if (spec.buyHelp) globals.buyHelp = logged('buyHelp', H.buyHelp);
-    }
+    if (spec.lobbyEnhancements) globals.lobbyEnhancements = logged('lobbyEnhancements', createLobbyEnhancements());
+    if (spec.buyHelp) globals.buyHelp = logged('buyHelp', createBuyHelp());
     return globals;
 }
 
@@ -541,25 +541,6 @@ function runSteps(C: Any, fx: Fixture, spec: Spec, env: Env, win: Any) {
 
 interface Result { log: unknown[]; state: unknown; shape: unknown }
 
-function runLegacy(spec: Spec): Result {
-    const fx = makeFixture(spec.seed);
-    const env: Env = { log: [], cb: 0 };
-    active = env;
-    document.body.innerHTML = '';
-    const globals = makeGlobals(fx, spec);
-    return withGlobals(globals, () => {
-        const W = createLegacyWorld(['client/UI/confirm.js'], {
-            ...globals, $, jQuery: $, document,
-            getSelection: () => window.getSelection(),
-            getComputedStyle: (el: Any) => window.getComputedStyle(el)
-        });
-        const C = W.confirm;
-        const shape = { keys: forInKeys(C), plain: toPlain(C) };
-        runSteps(C, fx, spec, env, W);
-        return { log: env.log, state: toPlain([fx.blueprints, fx.fleet, (globals.gamedata as Any).lastShipNumber]), shape };
-    });
-}
-
 function runTs(spec: Spec): Result {
     const fx = makeFixture(spec.seed);
     const env: Env = { log: [], cb: 0 };
@@ -584,29 +565,28 @@ const SPECS: Spec[] = Array.from({ length: N }, (_, i) => ({
 const labelOf = (s: Spec) => `seed ${s.seed}` + (['officers', 'lobbyEnhancements', 'buyHelp', 'playerManager', 'systemEnhancements'] as const)
     .filter((k) => !s[k]).map((k) => ' no ' + k).join('');
 
-const allLegacy: Any[] = [];
+const allLog: Any[] = [];
 
 describe('client/UI/confirm.js part A (the lobby buy dialogs)', () => {
-    it('publishes the same members, in the same order, with the same names', () => {
-        const legacy = runLegacy(SPECS[0]!);
+    it('publishes the same members, in the same order, with the same names', async () => {
         const ts = runTs(SPECS[0]!);
-        expect(ts.shape).toEqual(legacy.shape);
-        expect((legacy.shape as Any).keys.length).toBeGreaterThan(130);
+        await expectRecorded(ts.shape, 'confirm.buy.shape');
+        expect((ts.shape as Any).keys.length).toBeGreaterThan(130);
     });
 
-    describe.each(SPECS.map((s) => [labelOf(s), s] as const))('%s', (_label, spec) => {
-        it('gives the same results, call logs, DOM, data and fixture after every step', () => {
-            const legacy = runLegacy(spec);
-            allLegacy.push(...legacy.log);
+    it('every seed: results, call logs, DOM, data and fixture after every step', async () => {
+        await expectRecordedForAll('confirm.buy.seeds', SPECS, (spec) => {
             const ts = runTs(spec);
-            expect(ts.log.length).toBe(legacy.log.length);
-            ts.log.forEach((entry, i) => expect([i, entry]).toEqual([i, legacy.log[i]]));
-            expect(ts.state).toEqual(legacy.state);
-        });
+            allLog.push(...ts.log);
+            return { log: ts.log, state: ts.state };
+        }, 0); // a seed is far too big to write out: digests
+        // One seed written out for readable diffs (its log, then its final state; the rest as a digest).
+        const first = runTs(SPECS[0]!);
+        await expectRecordedForAll('confirm.buy.firstSeed', [...first.log, ['final', first.state]], (e) => e, 400);
     });
 
     it('guards: every dialog, row kind and branch is reached, and steps mostly do not throw', () => {
-        const all = allLegacy;
+        const all = allLog;
         const steps = all.filter((e) => e[0] === 'step');
         expect.soft(steps.length, 'steps').toBeGreaterThan(N * 100);
         const kind = (k: string) => steps.filter((e) => e[1][0] === k);
