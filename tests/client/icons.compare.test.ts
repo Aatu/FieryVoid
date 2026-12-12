@@ -1,23 +1,27 @@
 /**
- * Legacy vs TS: DeploymentIcon, ShipIconContainer and EWIconContainer (renderer/icon/).
- * The containers are tested on their own: ShipIcon/FlightIcon (compared in shipicon.compare.test.ts)
- * are replaced by identical recording stubs in both worlds, as are the still-legacy ew, shipManager
- * and gamedata; ship movement positions use each world's own hexagon.Offset.
+ * DeploymentIcon, ShipIconContainer and EWIconContainer (renderer/icon/) against a recorded run
+ * (data/recorded/icons.scenario.json, recorded while still compared with the legacy client, so it holds what legacy
+ * did, except two TS-only changes recorded as the TS does them: DeploymentIcon's stencil masks carry
+ * userData.renderLayer -1 (3D view step 1b; legacy set renderOrder -1), and a flight's overlay alpha follows
+ * overlayAlphaAt (FIGHTER_OVERLAY_ZOOM_SHARE)).
+ * The containers are tested on their own: ShipIcon/FlightIcon (recorded in shipicon.compare.test.ts)
+ * are replaced by recording stubs, as are ew, shipManager and gamedata; ship movement positions use hexagon.Offset.
  */
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import ported from '../../source/public/client-ts/ported.json';
 import { DROPPED_FILES, loadPortedFiles } from '../../source/public/client-ts/publish';
 import { createFakeRenderer } from './support/fakeThree';
-import { createLegacyWorld, loadJQuery, type LegacyWorld } from './support/legacyWorld';
+import { loadJQuery, type LegacyWorld } from './support/legacyWorld';
 import { forInKeys, toPlain } from './support/plain';
 import { installCanvasRecorder } from './support/recordingContext';
+import { expectRecorded } from './support/recorded';
 import { overlayAlphaAt } from '../../source/public/client-ts/renderer/icon/ShipIconContainer';
 
 const NEEDED = /mathlib|hexagon\/|HexagonMath|AbstractCanvas|coordinateConverter|graphics|renderer\/sprite\/|renderer\/icon\//;
 const FILES = Object.keys(ported.game).filter((file) => NEEDED.test(file) && !DROPPED_FILES.includes(file) && !/icon\/(ShipIcon|FlightIcon)\.js$/.test(file));
 const SHADERS = '<script id="spriteVertexShader">v</script><script id="spriteFragmentShader">f</script>';
 
-/** Recording stand-ins for the still-legacy ShipIcon and FlightIcon. */
+/** Recording stand-ins for ShipIcon and FlightIcon. */
 function iconClasses(log: unknown[], O: new (q: number, r: number) => { q: number; r: number }) {
     class ShipIcon {
         ship: { id: number; moves: number[][]; flight?: boolean };
@@ -54,23 +58,6 @@ function stubs(log: unknown[]) {
             webglScene: { zoom: 2.4 }
         }
     };
-}
-
-function normaliseRenderLayer(tree: unknown): unknown {
-    const seen = new Set<unknown>();
-    const walk = (node: unknown) => {
-        if (!node || typeof node !== 'object' || seen.has(node)) return;
-        seen.add(node);
-        const o = node as Record<string, unknown> & { userData?: Record<string, unknown> };
-        if (o.userData && typeof o.userData === 'object' && 'renderLayer' in o.userData) {
-            o.renderOrder = o.userData.renderLayer;
-            delete o.userData.renderLayer;
-        }
-        if (o.renderOrder === 0) delete o.renderOrder;
-        for (const value of Object.values(o)) walk(value);
-    };
-    walk(tree);
-    return tree;
 }
 
 function scenario(C: LegacyWorld, log: unknown[]) {
@@ -179,18 +166,7 @@ afterEach(() => {
 });
 
 describe('icons', () => {
-    it('DeploymentIcon, ShipIconContainer and EWIconContainer behave like the legacy ones', () => {
-        document.body.innerHTML = SHADERS;
-        const legacyLog: unknown[] = [];
-        installCanvasRecorder(legacyLog);
-        const legacyFake = createFakeRenderer();
-        const legacyStubs = stubs(legacyLog);
-        const legacy = createLegacyWorld(FILES, { THREE: legacyFake.THREE, document, $: window.$, Config: { HEX_SIZE: 50 }, ...legacyStubs.globals, __oew: legacyStubs.oew });
-        Object.assign(legacy, iconClasses(legacyLog, legacy.hexagon.Offset));
-        const legacyResult = scenario(legacy, legacyLog);
-        legacyResult.three = toPlain(legacyFake.log);
-        vi.restoreAllMocks();
-
+    it('DeploymentIcon, ShipIconContainer and EWIconContainer', async () => {
         document.body.innerHTML = SHADERS;
         const tsLog: unknown[] = [];
         installCanvasRecorder(tsLog);
@@ -203,21 +179,19 @@ describe('icons', () => {
         Object.assign(window, iconClasses(tsLog, window.hexagon.Offset));
         const tsResult = scenario(window as unknown as LegacyWorld, tsLog);
         tsResult.three = toPlain(tsFake.log);
+        await expectRecorded(tsResult, 'icons.scenario');
 
         // Guards: zoom, stacking, selection and EW line churn really happened.
-        const kinds = new Set((legacyLog as unknown[][]).map((e) => e[0]));
+        const kinds = new Set((tsLog as unknown[][]).map((e) => e[0]));
         for (const kind of ['new ShipIcon', 'consumeShipdata', 'setScale', 'overlayAlpha', 'iniZoom', 'positionAndFace', 'selected', 'scene.add', 'scene.remove']) expect(kinds, kind).toContain(kind);
-        expect((legacyResult.offsets as unknown[][]).some(([, o]) => o !== null)).toBe(true);
+        expect((tsResult.offsets as unknown[][]).some(([, o]) => o !== null)).toBe(true);
 
-        // 3D view step 1b: DeploymentIcon's stencil masks say "draw first" with userData.renderLayer
-        // (-1), which renderer/drawOrder.ts turns into renderOrder; legacy set renderOrder -1 itself,
-        // and 0 (the default) on the zone. Compare both as renderOrder, defaults left out.
-        legacyResult.zones = normaliseRenderLayer(legacyResult.zones);
-        tsResult.zones = normaliseRenderLayer(tsResult.zones);
-        expect(JSON.stringify(tsResult.zones)).toContain('"renderOrder":-1'); // the masks are really there
+        // 3D view step 1b: DeploymentIcon's stencil masks say "draw first" with userData.renderLayer (-1), which
+        // renderer/drawOrder.ts turns into renderOrder.
+        expect(JSON.stringify(tsResult.zones)).toContain('"renderLayer":-1'); // the masks are really there
         // TS only (3d-renderer): a flight turns into its side's colour at half a ship's zooms
         // (FIGHTER_OVERLAY_ZOOM_SHARE). Each overlayAlpha is followed by its icon's iniZoom, the zoom
-        // it was set for: a flight's must be the TS value, and is then put back to legacy's to compare.
+        // it was set for: a flight's must be the TS value, and differ from a ship's (legacy's) at some zooms.
         const flightIds = new Set([3]);
         let flightChanged = 0;
         const calls = tsResult.calls as unknown[][];
@@ -227,13 +201,9 @@ describe('icons', () => {
             expect(next?.[0]).toBe('iniZoom');
             const zoom = next![2] as number;
             expect(call[2]).toBeCloseTo(overlayAlphaAt(zoom, true));
-            const legacyAlpha = zoom > 2 ? Math.min(zoom - 2, 1) : 0;
-            if (Math.abs(legacyAlpha - (call[2] as number)) > 1e-9) flightChanged++;
-            call[2] = legacyAlpha;
+            const shipAlpha = zoom > 2 ? Math.min(zoom - 2, 1) : 0;
+            if (Math.abs(shipAlpha - (call[2] as number)) > 1e-9) flightChanged++;
         }
         expect(flightChanged).toBeGreaterThan(0); // the flight really turned at other zooms
-        for (const key of Object.keys(legacyResult)) {
-            expect(tsResult[key], `scenario part "${key}"`).toEqual(legacyResult[key]);
-        }
     });
 });

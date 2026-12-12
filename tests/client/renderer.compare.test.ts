@@ -1,18 +1,31 @@
 /**
- * Legacy vs TS: HexRegion (grid-exact overlay geometry) and HexagonTexture. (StarField is new in the
- * TS client, legacy's is switched off: tests/client/starField.test.ts.)
- * Geometry is compared as exact point lists; meshes as recorded THREE objects and calls.
+ * HexRegion (grid-exact overlay geometry) and HexagonTexture against recordings (data/recorded/renderer.*.json,
+ * recorded while still compared with the legacy client, so they hold what legacy did). (StarField is new in the
+ * TS client: tests/client/starField.test.ts.)
+ * Geometry is recorded as exact point lists; meshes as recorded THREE objects and calls.
  */
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { graphics } from '../../source/public/client-ts/lib/graphics';
 import { HexRegion } from '../../source/public/client-ts/renderer/HexRegion';
 import { createHexagonTexture } from '../../source/public/client-ts/renderer/texture/HexagonTexture';
-import { expectSameForAll, generate } from './support/compare';
+import { generate } from './support/compare';
 import { createFakeRenderer } from './support/fakeThree';
-import { createLegacyWorld, loadJQuery, type LegacyWorld } from './support/legacyWorld';
+import { loadJQuery, type LegacyWorld } from './support/legacyWorld';
 import { forInKeys, outcome, toPlain } from './support/plain';
 import { createRandom } from './support/random';
 import { installCanvasRecorder } from './support/recordingContext';
+import { expectRecorded, expectRecordedForAll } from './support/recorded';
+
+/** How many of `items`, written out whole, fit in `budget` bytes of JSON (at least `min`). */
+function fitting(items: readonly unknown[], budget: number, min = 0): number {
+    let used = 0, n = 0;
+    for (const item of items) {
+        used += (JSON.stringify(item) ?? '').length + 2;
+        if (used > budget && n >= min) break;
+        n++;
+    }
+    return n;
+}
 
 const HEX_DISTANCE = 86.60254037844386; // HEX_SIZE 50: sqrt(3) * 50, centre to centre
 
@@ -26,18 +39,13 @@ afterEach(() => {
 });
 
 describe('HexRegion', () => {
-    let legacy: LegacyWorld;
     const ts = { HexRegion } as LegacyWorld;
 
-    beforeAll(() => {
-        legacy = createLegacyWorld(['client/renderer/HexRegion.js']);
+    it('exposes the same functions in the same order', async () => {
+        await expectRecorded(Object.keys(HexRegion), 'renderer.HexRegion.keys');
     });
 
-    it('exposes the same functions in the same order', () => {
-        expect(Object.keys(HexRegion)).toEqual(Object.keys(legacy.HexRegion));
-    });
-
-    /** Membership tests, the same function objects handed to both worlds. */
+    /** Membership tests. */
     function acceptFor(kind: number, seed: number) {
         const rnd = createRandom(seed);
         const density = rnd.float(0.2, 0.9);
@@ -56,54 +64,52 @@ describe('HexRegion', () => {
         }
     }
 
-    it('buildRegion traces the same loops for discs, arcs, rings and speckled patches', () => {
+    it('buildRegion traces the same loops for discs, arcs, rings and speckled patches', async () => {
         const rnd = createRandom(4001);
         const cases = generate(600, (i) => ({
             range: rnd.int(0, 7), hexDistance: rnd.pick([HEX_DISTANCE, 100, 1, 86.6]), kind: i % 5, seed: rnd.int(1, 1e6), sectors: rnd.chance(0.5)
         }));
         const run = (world: LegacyWorld) => (c: (typeof cases)[number]) =>
             world.HexRegion.buildRegion(c.range, c.hexDistance, acceptFor(c.kind, c.seed), c.sectors);
-        expectSameForAll('buildRegion', cases, run(legacy), run(ts));
+        await expectRecordedForAll('renderer.buildRegion', cases, run(ts), 12);
 
         // Guard against easy inputs: the cases must include holes, multi-loop regions and big loops.
-        const results = cases.map((c) => run(legacy)(c) as Array<Array<{ x: number; y: number }>>);
-        const holes = results.flat().filter((loop) => legacy.HexRegion.getSignedArea(loop) < 0).length;
+        const results = cases.map((c) => run(ts)(c) as Array<Array<{ x: number; y: number }>>);
+        const holes = results.flat().filter((loop) => HexRegion.getSignedArea(loop) < 0).length;
         expect(holes).toBeGreaterThan(20);
         expect(results.filter((loops) => loops.length > 1).length).toBeGreaterThan(50);
         expect(Math.max(...results.flat().map((loop) => loop.length))).toBeGreaterThan(60);
     });
 
-    it('buildRegionFromHexes, offsetToCube, getSignedArea and isPointInLoop', () => {
+    it('buildRegionFromHexes, offsetToCube, getSignedArea and isPointInLoop', async () => {
         const rnd = createRandom(4002);
         const lists = generate(400, () => {
             const centre = rnd.hex(20);
             const hexes = rnd.chance(0.05) ? (rnd.chance(0.5) ? [] : null) : generate(rnd.int(1, 25), () => ({ q: centre.q + rnd.int(-4, 4), r: centre.r + rnd.int(-4, 4) }));
             return { centre, hexes };
         });
-        expectSameForAll('buildRegionFromHexes', lists,
-            (c) => legacy.HexRegion.buildRegionFromHexes(c.centre, c.hexes, HEX_DISTANCE),
-            (c) => HexRegion.buildRegionFromHexes(c.centre, c.hexes, HEX_DISTANCE));
+        await expectRecordedForAll('renderer.buildRegionFromHexes', lists, (c) => HexRegion.buildRegionFromHexes(c.centre, c.hexes, HEX_DISTANCE), 10);
 
         const hexes = generate(2000, () => rnd.hex(60));
-        expectSameForAll('offsetToCube', hexes, (h) => legacy.HexRegion.offsetToCube(h), (h) => HexRegion.offsetToCube(h));
+        await expectRecordedForAll('renderer.offsetToCube', hexes, (h) => HexRegion.offsetToCube(h), 200);
 
         const loops = generate(300, () => generate(rnd.int(3, 12), () => rnd.point(300)));
-        expectSameForAll('getSignedArea', loops, (l) => legacy.HexRegion.getSignedArea(l), (l) => HexRegion.getSignedArea(l));
+        await expectRecordedForAll('renderer.getSignedArea', loops, (l) => HexRegion.getSignedArea(l), 100);
         const probes = generate(2000, () => ({ point: rnd.point(320), loop: rnd.pick(loops) }));
-        expectSameForAll('isPointInLoop', probes, (p) => legacy.HexRegion.isPointInLoop(p.point, p.loop), (p) => HexRegion.isPointInLoop(p.point, p.loop));
+        await expectRecordedForAll('renderer.isPointInLoop', probes, (p) => HexRegion.isPointInLoop(p.point, p.loop), 300);
     });
 
-    it('builds the same meshes: fill with holes, line outline, ribbon outline, overlay, dispose', () => {
+    it('builds the same meshes: fill with holes, line outline, ribbon outline, overlay, dispose', async () => {
         const rnd = createRandom(4003);
         const cases = generate(120, (i) => ({
-            loops: legacy.HexRegion.buildRegion(rnd.int(1, 4), HEX_DISTANCE, acceptFor(i % 5, rnd.int(1, 1e6)), rnd.chance(0.5)),
+            loops: HexRegion.buildRegion(rnd.int(1, 4), HEX_DISTANCE, acceptFor(i % 5, rnd.int(1, 1e6)), rnd.chance(0.5)),
             colour: rnd.pick([0x112233, undefined, 0]), opacity: rnd.pick([0.3, undefined, 0]),
             borderColour: rnd.pick([0xff0000, undefined]), borderOpacity: rnd.pick([0.8, undefined]), width: rnd.pick([undefined, 0, 3.4, -1])
         }));
         const run = (world: LegacyWorld, isTs: boolean) => (c: (typeof cases)[number]) => {
             const fake = createFakeRenderer();
             if (isTs) window.THREE = fake.THREE as unknown as typeof window.THREE; else world.THREE = fake.THREE;
-            const loops = JSON.parse(JSON.stringify(c.loops)); // plain copies in this realm for both
+            const loops = JSON.parse(JSON.stringify(c.loops)); // plain copies
             const fill = world.HexRegion.buildFill(loops, c.colour, c.opacity);
             const outline = world.HexRegion.buildOutline(loops, c.borderColour, c.borderOpacity, c.width);
             const ribbon = world.HexRegion.buildRibbon(loops, c.borderColour, c.borderOpacity, c.width ?? 2);
@@ -112,10 +118,14 @@ describe('HexRegion', () => {
             world.HexRegion.dispose(null);
             return toPlain({ fill, outline, ribbon, overlay, log: fake.log });
         };
-        expectSameForAll('HexRegion meshes', cases, run(legacy, false), run(ts, true));
+        // a case's meshes are ~100 KB: all cases as a digest, and the first case's THREE calls written out as far as
+        // ~30 KB goes (the rest of them as a digest)
+        await expectRecordedForAll('renderer.meshes', cases, run(ts, true), 0);
+        const first = (run(ts, true)(cases[0]!) as { log: unknown[] }).log;
+        await expectRecordedForAll('renderer.meshes.firstCase', first, (e) => e, fitting(first, 30_000, 1));
     });
 
-    it('buildRibbon on arbitrary loops: sharp spikes hit the miter clamp, doubled-back paths the fallback', () => {
+    it('buildRibbon on arbitrary loops: sharp spikes hit the miter clamp, doubled-back paths the fallback', async () => {
         const rnd = createRandom(4004);
         const cases = generate(200, (i) => {
             const width = rnd.pick([1, 4, 12]);
@@ -130,12 +140,12 @@ describe('HexRegion', () => {
             world.HexRegion.buildRibbon([c.loop], 0xabcdef, 0.5, c.width);
             return toPlain(fake.log);
         };
-        expectSameForAll('buildRibbon arbitrary', cases, run(legacy, false), run(ts, true));
+        await expectRecordedForAll('renderer.buildRibbon', cases, run(ts, true), 4);
     });
 });
 
 describe('HexagonTexture', () => {
-    it('renders the same hex-grid canvases and builds the same repeating textures', () => {
+    it('renders the same hex-grid canvases and builds the same repeating textures', async () => {
         const scenario = (texture: LegacyWorld, fake: ReturnType<typeof createFakeRenderer>, log: unknown[]) => {
             const results = [
                 outcome(() => texture.renderHexGrid(512, 'rgba(1,2,3,0.4)', 'rgba(4,5,6,0.1)', 10)),
@@ -148,23 +158,15 @@ describe('HexagonTexture', () => {
             return { results, shape: { keys: Object.keys(texture), forIn: forInKeys(texture), name: texture.constructor.name, graphics: toPlain(texture.graphics) }, log: toPlain([...fake.log, ...log]) };
         };
 
-        const legacyLog: unknown[] = [];
-        const legacyFake = createFakeRenderer();
-        installCanvasRecorder(legacyLog);
-        const legacyWorld = createLegacyWorld(
-            ['client/mathlib.js', 'client/lib/graphics.js', 'client/lib/HexagonMath.js', 'client/lib/AbstractCanvas.js', 'client/renderer/texture/HexagonTexture.js'],
-            { THREE: legacyFake.THREE, $: window.$, document, Config: { HEX_SIZE: 50 } });
-        const legacyResult = scenario(legacyWorld.HexagonTexture, legacyFake, legacyLog);
-        vi.restoreAllMocks();
-
         const tsLog: unknown[] = [];
         const tsFake = createFakeRenderer();
         installCanvasRecorder(tsLog);
         window.THREE = tsFake.THREE as unknown as typeof window.THREE;
         window.Config = { HEX_SIZE: 50 };
         const tsResult = scenario(createHexagonTexture(graphics) as unknown as LegacyWorld, tsFake, tsLog);
+        await expectRecorded({ results: tsResult.results, shape: tsResult.shape }, 'renderer.HexagonTexture');
+        await expectRecordedForAll('renderer.HexagonTexture.log', tsResult.log as unknown[], (e) => e, 300);
 
-        expect((legacyResult.log as unknown[]).length).toBeGreaterThan(100); // guard: it really drew
-        expect(tsResult).toEqual(legacyResult);
+        expect((tsResult.log as unknown[]).length).toBeGreaterThan(100); // guard: it really drew
     });
 });

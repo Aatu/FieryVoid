@@ -1,18 +1,15 @@
 /**
  * React UI, first group (Phase 4): styled/ (theme and the shared shells), common/ (Tooltip,
- * InputAndLabel) and playerSettings/ (the ⚙ button and the key-binding form), legacy .js vs .tsx,
- * through the component harness (support/reactHarness.ts): same seeded props, same clicks, keys and
- * input changes; compared on the rendered DOM (with each styled class as its CSS rules), the calls
- * that leave the component, and the errors React reports.
+ * InputAndLabel) and playerSettings/ (the ⚙ button and the key-binding form), the .tsx against recorded runs
+ * (data/recorded/reactSettings.*.json, recorded while still compared with the legacy .js, so they hold what legacy
+ * did, except the TS-only View section of the settings form: default 2D/3D view, a5072ae0c, and the 3D camera mouse
+ * buttons, 3400aebf6), through the component harness (support/reactHarness.ts): seeded props, clicks, keys and
+ * input changes; recorded: the rendered DOM (with each styled class as its CSS rules), the calls that leave the
+ * component, and the errors React reports.
  */
 import * as React from 'react';
 import styled from 'styled-components';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import * as LegacyStyled from 'legacyReact/styled';
-import LegacyTheme from 'legacyReact/styled/theme';
-import * as LegacyCommon from 'legacyReact/common';
-import LegacyPlayerSettings from 'legacyReact/playerSettings/PlayerSettings';
-import LegacyPlayerSettingsForm from 'legacyReact/playerSettings/PlayerSettingsForm';
 import * as TsStyled from '../../source/public/client-ts/UI/reactJs/styled/index';
 import TsTheme from '../../source/public/client-ts/UI/reactJs/styled/theme';
 import * as TsCommon from '../../source/public/client-ts/UI/reactJs/common/index';
@@ -20,14 +17,14 @@ import TsPlayerSettings from '../../source/public/client-ts/UI/reactJs/playerSet
 import TsPlayerSettingsForm from '../../source/public/client-ts/UI/reactJs/playerSettings/PlayerSettingsForm';
 import { createRandom } from './support/random';
 import { toPlain } from './support/plain';
+import { expectRecorded, expectRecordedForAll } from './support/recorded';
 import {
-    changeValue, click, expectSameComponent, find, keyDown, snapshotText,
-    type ComponentScenario, type Step, type WorldTools
+    changeValue, click, find, keyDown, runComponent, snapshotText,
+    type ComponentRun, type ComponentScenario, type Step, type WorldTools
 } from './support/reactHarness';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
-const Legacy = { styled: LegacyStyled as Any, common: LegacyCommon as Any };
 const Ts = { styled: TsStyled as Any, common: TsCommon as Any };
 
 beforeEach(() => {
@@ -36,39 +33,73 @@ beforeEach(() => {
 });
 afterEach(() => vi.restoreAllMocks());
 
-/** Wrap a named export of a module in a component, so both worlds render "the same" one. */
+// ── Recordings ──────────────────────────────────────────────────────────────────────────────────
+
+/** The TS runs of the current test (errors, outgoing calls, DOM after each step), recorded by `flush`. */
+const taken: ComponentRun[] = [];
+
+/** How many of `items`, written out whole, fit in `budget` bytes of JSON (at least `min`). */
+function fitting(items: readonly unknown[], budget: number, min = 0): number {
+    let used = 0, n = 0;
+    for (const item of items) {
+        used += (JSON.stringify(item) ?? '').length + 2;
+        if (used > budget && n >= min) break;
+        n++;
+    }
+    return n;
+}
+
+/** The current test's TS runs as `<name>.seeds` (as many written out whole as fit in `budget`, the rest as a digest);
+ *  when not even the first fits, `<name>.firstSeed` writes out the first run's snapshots, calls and errors line by line. */
+async function flush(name: string, budget = 20_000): Promise<void> {
+    const runs = taken.splice(0);
+    const shown = fitting(runs, budget);
+    await expectRecordedForAll(`${name}.seeds`, runs, (r) => r, shown);
+    if (shown > 0) return;
+    const r = runs[0]!;
+    const lines = [...r.snapshots, ...r.calls.map((call) => ({ call })), { errors: r.errors }];
+    await expectRecordedForAll(`${name}.firstSeed`, lines, (e) => e, fitting(lines, budget, 1));
+}
+
+/** A TS run, taken for the current test's recording. */
+function runRecorded(ts: React.ComponentType<Any>, scenario: ComponentScenario): ComponentRun {
+    const actual = runComponent(ts, scenario);
+    taken.push(actual);
+    return actual;
+}
+
+/** Wrap a named export of a module in a component. */
 const exportOf = (module: Any, name: string) => (props: Any) => React.createElement(module[name], props);
 
 describe('styled/', () => {
-    it('theme and the module shapes are the same', () => {
-        expect(toPlain(TsTheme)).toEqual(toPlain(LegacyTheme));
-        expect(Object.keys(Ts.styled).sort()).toEqual(Object.keys(Legacy.styled).sort());
-        expect(Object.keys(Ts.common).sort()).toEqual(Object.keys(Legacy.common).sort());
+    it('theme and the module shapes are the same', async () => {
+        await expectRecorded({ theme: toPlain(TsTheme), styled: Object.keys(Ts.styled).sort(), common: Object.keys(Ts.common).sort() }, 'reactSettings.shapes');
         expect(Ts.styled.theme).toBe(TsTheme);
     });
 
     for (const name of ['Container', 'ContainerShadowed', 'Backdrop', 'Title', 'SubTitle']) {
-        it(`${name} renders the same`, () => {
-            const run = expectSameComponent(exportOf(Legacy.styled, name), exportOf(Ts.styled, name), {
+        it(`${name} renders the same`, async () => {
+            const run = runRecorded(exportOf(Ts.styled, name), {
                 label: name,
                 setup: () => ({ props: { className: 'outer', id: 'x', children: ['text ', React.createElement('b', { key: 1 }, 'bold')] } })
             });
             expect(snapshotText(run.snapshots[0]?.dom)).toBe('text bold');
+            await flush(`reactSettings.styled.${name}`);
         });
     }
 
-    it('Clickable (a css fragment) styles the same', () => {
-        const LegacyBox = styled.div`${Legacy.styled.Clickable} color: red;`;
+    it('Clickable (a css fragment) styles the same', async () => {
         const TsBox = styled.div`${Ts.styled.Clickable} color: red;`;
-        const run = expectSameComponent(LegacyBox, TsBox, { label: 'Clickable', setup: () => ({ props: { children: 'c' } }) });
+        const run = runRecorded(TsBox, { label: 'Clickable', setup: () => ({ props: { children: 'c' } }) });
         expect(JSON.stringify(run.snapshots[0]?.dom)).toContain('cursor:pointer');
+        await flush('reactSettings.styled.Clickable');
     });
 });
 
 describe('common/', () => {
-    it('Tooltip, TooltipHeader and every TooltipEntry variant render the same', () => {
+    it('Tooltip, TooltipHeader and every TooltipEntry variant render the same', async () => {
         for (const name of ['Tooltip', 'TooltipHeader']) {
-            expectSameComponent(exportOf(Legacy.common, name), exportOf(Ts.common, name), {
+            runRecorded(exportOf(Ts.common, name), {
                 label: name,
                 setup: () => ({ props: { className: 'extra', children: 'tip' } })
             });
@@ -77,7 +108,7 @@ describe('common/', () => {
         for (const $type of [undefined, 'good', 'bad', 'other', '']) {
             for (const $important of [undefined, true, false]) {
                 for (const $space of [undefined, true, 0]) {
-                    const run = expectSameComponent(exportOf(Legacy.common, 'TooltipEntry'), exportOf(Ts.common, 'TooltipEntry'), {
+                    const run = runRecorded(exportOf(Ts.common, 'TooltipEntry'), {
                         label: `TooltipEntry ${$type} ${$important} ${$space}`,
                         setup: () => ({ props: { $type, $important, $space, children: 'entry' } })
                     });
@@ -87,9 +118,10 @@ describe('common/', () => {
             }
         }
         expect(variants).toBe(45);
+        await flush('reactSettings.common.tooltip');
     });
 
-    it('InputAndLabel: render, key presses and typing reach the same callbacks', () => {
+    it('InputAndLabel: render, key presses and typing reach the same callbacks', async () => {
         const random = createRandom(4101);
         for (let i = 0; i < 12; i++) {
             const type = random.pick([undefined, 'text', 'number']);
@@ -114,8 +146,9 @@ describe('common/', () => {
                     { label: 'type', run: (c) => changeValue(find(c, 'input') as HTMLInputElement, typed) }
                 ]
             };
-            expectSameComponent(Legacy.common.InputAndLabel, Ts.common.InputAndLabel, scenario);
+            runRecorded(Ts.common.InputAndLabel, scenario);
         }
+        await flush('reactSettings.common.InputAndLabel');
     });
 });
 
@@ -175,11 +208,11 @@ function settingsSteps(seed: number): Step[] {
 }
 
 describe('playerSettings/', () => {
-    it('the button, the form, key bindings, zoom typing and closing match over seeded settings', () => {
+    it('the button, the form, key bindings, zoom typing and closing match over seeded settings', async () => {
         let calls = 0;
         let sets = 0;
         for (let seed = 1; seed <= 16; seed++) {
-            const run = expectSameComponent(LegacyPlayerSettings, TsPlayerSettings, {
+            const run = runRecorded(TsPlayerSettings, {
                 label: `PlayerSettings seed ${seed}`,
                 setup: (tools) => ({ props: settingsProps(tools, seed) }),
                 steps: settingsSteps(seed)
@@ -193,19 +226,21 @@ describe('playerSettings/', () => {
         // Guards: key presses and typing really reached Settings (some codes are unbound on purpose).
         expect(sets).toBeGreaterThan(40);
         expect(calls).toBe(sets * 2);
+        await flush('reactSettings.playerSettings', 60_000);
     });
 
-    it('a binding with an unknown key code fails to render the same way', () => {
-        const run = expectSameComponent(LegacyPlayerSettings, TsPlayerSettings, {
+    it('a binding with an unknown key code fails to render the same way', async () => {
+        const run = runRecorded(TsPlayerSettings, {
             label: 'unbound key',
             setup: (tools) => ({ props: settingsProps(tools, 99, true) }),
             steps: [{ label: 'open', run: (c) => click(find(c, 'div')) }]
         });
         expect(run.errors.join()).toContain('toUpperCase');
+        await flush('reactSettings.unboundKey');
     });
 
-    it('the form on its own: close is the props callback, and a rerender with new settings shows them', () => {
-        expectSameComponent(LegacyPlayerSettingsForm, TsPlayerSettingsForm, {
+    it('the form on its own: close is the props callback, and a rerender with new settings shows them', async () => {
+        runRecorded(TsPlayerSettingsForm, {
             label: 'form',
             setup: (tools) => ({ props: { ...settingsProps(tools, 5), close: tools.spy('close') } }),
             steps: [
@@ -215,5 +250,6 @@ describe('playerSettings/', () => {
             ],
             rerender: (tools) => ({ ...settingsProps(tools, 6), close: tools.spy('close') })
         });
+        await flush('reactSettings.form');
     });
 });

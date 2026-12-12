@@ -1,14 +1,15 @@
 /**
- * Legacy vs TS: the 12 sprite classes in renderer/sprite/. Each world gets its own recording
- * fake THREE, recording canvases and stubs, runs the same scenario, and must produce the same
- * THREE objects, canvas calls, console output and sprite state, in the same order.
+ * The 12 sprite classes in renderer/sprite/, against a recorded run (data/recorded/sprites.*.json, recorded while
+ * still compared with the legacy client, so it holds what legacy did): with a recording fake THREE, recording
+ * canvases and stubs, the scenario's THREE objects, canvas calls, console output and sprite state, in order.
  */
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { loadPortedFiles } from '../../source/public/client-ts/publish';
 import { createFakeRenderer } from './support/fakeThree';
-import { createLegacyWorld, loadJQuery, type LegacyWorld } from './support/legacyWorld';
+import { loadJQuery, type LegacyWorld } from './support/legacyWorld';
 import { forInKeys, outcome, toPlain } from './support/plain';
 import { installCanvasRecorder } from './support/recordingContext';
+import { expectRecorded, expectRecordedForAll } from './support/recorded';
 
 const SPRITES = [
     'webglSprite', 'HexagonSprite', 'ShipEWSprite', 'ShipSelectedSprite', 'ShipIniOrderSprite', 'BoxSprite',
@@ -53,14 +54,6 @@ function createEnvironment(log: unknown[]) {
 }
 
 type Environment = ReturnType<typeof createEnvironment>;
-
-function legacyClasses(env: Environment): LegacyWorld {
-    return createLegacyWorld([...SUPPORT_FILES, ...SPRITE_FILES], {
-        THREE: env.fake.THREE, document, $: window.$, Config: env.Config, AssetManager: env.AssetManager,
-        HexagonTexture: env.HexagonTexture, webglScene: env.webglScene, console: env.console, Image: env.FakeImage,
-        setTimeout: (fn: () => void, ms?: number) => setTimeout(fn, ms)
-    });
-}
 
 function tsClasses(env: Environment): LegacyWorld {
     window.THREE = env.fake.THREE as unknown as typeof window.THREE;
@@ -198,41 +191,26 @@ afterEach(() => {
 });
 
 describe('sprites', () => {
-    it('build the same THREE objects, canvas drawings and state as the legacy sprites', async () => {
-        const legacyLog: unknown[] = [];
-        const legacyEnv = createEnvironment(legacyLog);
-        installCanvasRecorder(legacyLog);
-        const legacyWorld = legacyClasses(legacyEnv);
-        const legacy = await scenario(legacyWorld, legacyWorld, legacyEnv, legacyLog);
-        vi.restoreAllMocks();
-
+    it('build the recorded THREE objects, canvas drawings and state', async () => {
         const tsLog: unknown[] = [];
         const tsEnv = createEnvironment(tsLog);
         installCanvasRecorder(tsLog);
         const ts = await scenario(tsClasses(tsEnv), window as unknown as LegacyWorld, tsEnv, tsLog);
+        const { log: tsCalls, ...tsParts } = ts;
+        await expectRecorded(tsParts, 'sprites.scenario');
+        await expectRecordedForAll('sprites.log', tsCalls as unknown[], (e) => e, 120);
 
-        // The one documented difference: ShipEWSprite sets DEW/CCEW before calling the parent
-        // constructor, which an ES class can't. Same keys, different order. (ShipSelectedSprite's
-        // unused copies were dropped in ts-client-fixes; legacy is patched to match.)
-        const legacyKeys = legacy.ownKeys as Record<string, string[]>;
-        const tsKeys = ts.ownKeys as Record<string, string[]>;
-        for (const name of ['ew']) {
-            expect(legacyKeys[name]!.slice(0, 2)).toEqual(['DEW', 'CCEW']);
-            expect(tsKeys[name]).toEqual([...legacyKeys[name]!.slice(2), 'DEW', 'CCEW']);
-            delete legacyKeys[name]; delete tsKeys[name];
-        }
+        // ShipEWSprite sets DEW/CCEW after calling the parent constructor (legacy set them before, which an ES class
+        // can't): same keys, those two last.
+        expect((ts.ownKeys as Record<string, string[]>).ew!.slice(-2)).toEqual(['DEW', 'CCEW']);
 
         // Guard against a vacuous pass: the scenario must really exercise the load queue (2 at a
         // time), the WebP->PNG fallback, a double failure, and texture sharing.
-        expect(legacy.queueAfterKickoff).toEqual({ pending: ['img/a.webp', 'img/b.webp'], active: 2, queued: 2 });
-        expect(legacy.loads).toEqual(['img/a.webp', 'img/b.webp', 'img/c.webp', 'img/b.png', 'img/c.png', 'img/d.jpg']);
-        expect((legacy.ready as unknown[][]).map((r) => r[0])).toEqual(['a', 'a2', 'b', 'd']);
-        expect(legacy.texturesShared).toBe(true);
-        expect((legacy.log as unknown[]).length).toBeGreaterThan(900);
-
-        for (const key of Object.keys(legacy)) {
-            expect(ts[key], `scenario part "${key}"`).toEqual(legacy[key]);
-        }
+        expect(ts.queueAfterKickoff).toEqual({ pending: ['img/a.webp', 'img/b.webp'], active: 2, queued: 2 });
+        expect(ts.loads).toEqual(['img/a.webp', 'img/b.webp', 'img/c.webp', 'img/b.png', 'img/c.png', 'img/d.jpg']);
+        expect((ts.ready as unknown[][]).map((r) => r[0])).toEqual(['a', 'a2', 'b', 'd']);
+        expect(ts.texturesShared).toBe(true);
+        expect((ts.log as unknown[]).length).toBeGreaterThan(900);
     });
 
 });

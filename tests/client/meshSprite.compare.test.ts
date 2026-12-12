@@ -1,13 +1,15 @@
 /**
- * Legacy vs TS: hide/show/setPosition on webglSprite, LineSprite, TextSprite and BallisticLineSprite,
+ * hide/show/setPosition on webglSprite, LineSprite, TextSprite and BallisticLineSprite,
  * which share their bodies through renderer/sprite/meshSprite.ts. Pins each class's wiring
- * (visibility after each call, position incl. z, and that every call returns the sprite).
+ * (visibility after each call, position incl. z, and that every call returns the sprite), against a recording
+ * (data/recorded/meshSprite.steps.json, recorded while still compared with the legacy client).
  */
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { loadPortedFiles } from '../../source/public/client-ts/publish';
 import { createFakeRenderer } from './support/fakeThree';
-import { createLegacyWorld, loadJQuery, type LegacyWorld } from './support/legacyWorld';
+import { loadJQuery, type LegacyWorld } from './support/legacyWorld';
 import { installCanvasRecorder } from './support/recordingContext';
+import { expectRecorded } from './support/recorded';
 
 const FILES = ['client/lib/HexagonMath.js', 'client/lib/AbstractCanvas.js', 'client/mathlib.js', 'client/model/hexagon/Cube.js', 'client/model/hexagon/Offset.js', 'client/renderer/sprite/webglSprite.js',
     'client/renderer/sprite/LineSprite.js', 'client/renderer/sprite/TextSprite.js', 'client/renderer/sprite/BallisticLineSprite.js'];
@@ -48,13 +50,7 @@ afterEach(() => {
 });
 
 describe('mesh sprite methods', () => {
-    it('hide/show/setPosition behave like the legacy ones on each sprite class', () => {
-        document.body.innerHTML = SHADERS;
-        installCanvasRecorder([]);
-        const legacyFake = createFakeRenderer();
-        const legacy = createLegacyWorld(FILES, { THREE: legacyFake.THREE, document, $: window.$, Config: { HEX_SIZE: 50 } });
-        const legacyResult = scenario(legacy);
-
+    it('hide/show/setPosition on each sprite class', async () => {
         document.body.innerHTML = SHADERS;
         installCanvasRecorder([]);
         const tsFake = createFakeRenderer();
@@ -63,10 +59,10 @@ describe('mesh sprite methods', () => {
         const target = {} as LegacyWorld;
         loadPortedFiles(FILES, target as unknown as Window);
         const tsResult = scenario(target);
+        await expectRecorded(tsResult, 'meshSprite.steps');
 
         // Guard: the scenario really toggled visibility and moved z.
-        expect(legacyResult.line![0]).toEqual([true, false, expect.objectContaining({ z: expect.any(Number) })]);
-        expect((legacyResult.text![3] as unknown[])[2]).toMatchObject({ x: -3, y: 8.5, z: 5 });
-        expect(tsResult).toEqual(legacyResult);
+        expect(tsResult.line![0]).toEqual([true, false, expect.objectContaining({ z: expect.any(Number) })]);
+        expect((tsResult.text![3] as unknown[])[2]).toMatchObject({ x: -3, y: 8.5, z: 5 });
     });
 });

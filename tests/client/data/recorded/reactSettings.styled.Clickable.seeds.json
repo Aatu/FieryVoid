@@ -1,0 +1,3 @@
+[
+{"ok":{"snapshots":[{"label":"render","dom":[{"tag":"div","attrs":{"class":["&{cursor:pointer;color:red;}","&:hover{text-shadow:white 0 0 10px,white 0 0 3px;opacity:2;color:#deebff;}"]},"children":["c"]}]}],"calls":[],"errors":[]}}
+]

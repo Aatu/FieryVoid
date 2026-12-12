@@ -1,16 +1,16 @@
 /**
- * Legacy vs TS: Animation and the particle system (ParticleEmitterContainer, BaseParticle,
- * ParticleEmitter, ParticleAnimation; the starfield's StarParticle / StarParticleEmitter are dropped
- * from the TS client, see publish.ts DROPPED_GLOBALS). Each world gets its own
- * recording fake THREE; particle buffers are compared by digest; randomness goes through the real
- * vendored seedrandom in both worlds, so seeded colours must match exactly.
+ * Animation and the particle system (ParticleEmitterContainer, BaseParticle, ParticleEmitter, ParticleAnimation; the
+ * starfield's StarParticle / StarParticleEmitter are dropped from the TS client, see publish.ts DROPPED_GLOBALS),
+ * against a recorded run (data/recorded/particles.scenario.json, recorded while still compared with the legacy client,
+ * so it holds what legacy did, plus two TS-only emitter details: the pixelRatio uniform and userData.raiseIn3D).
+ * A recording fake THREE; randomness goes through the real vendored seedrandom, so seeded colours are exact.
  */
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { loadPortedFiles } from '../../source/public/client-ts/publish';
-import { dropParticlePixelRatio, dropParticleRaiseIn3D } from './support/particlePixelRatio';
 import { createFakeRenderer } from './support/fakeThree';
-import { createLegacyWorld, loadSeedRandom, runInWorld, type LegacyWorld } from './support/legacyWorld';
+import { loadSeedRandom, type LegacyWorld } from './support/legacyWorld';
 import { forInKeys, outcome, toPlain } from './support/plain';
+import { expectRecorded } from './support/recorded';
 
 const A = 'client/renderer/animationStrategy/animation/';
 const FILES = ['Animation', 'ParticleEmitterContainer', 'BaseParticle', 'ParticleEmitter', 'ParticleAnimation'].map((n) => `${A}${n}.js`);
@@ -88,14 +88,8 @@ function scenario(C: LegacyWorld, seed: (s: unknown) => void, log: unknown[]) {
 }
 
 describe('Animation and the particle system', () => {
-    it('build the same buffers, objects and seeded colours as the legacy files', () => {
+    it('build the recorded buffers, objects and seeded colours', async () => {
         document.body.innerHTML = SHADERS;
-
-        const legacyFake = createFakeRenderer();
-        const legacy = createLegacyWorld(['client/lib/seedRandom.js', 'client/mathlib.js', ...FILES], {
-            THREE: legacyFake.THREE, document, webglScene: { width: 1280, height: 806 }
-        });
-        const legacyResult = scenario(legacy, (s) => runInWorld(legacy, `Math.seedrandom(${JSON.stringify(s)})`), legacyFake.log);
 
         const tsFake = createFakeRenderer();
         window.THREE = tsFake.THREE as unknown as typeof window.THREE;
@@ -104,15 +98,12 @@ describe('Animation and the particle system', () => {
         loadPortedFiles(FILES, target as unknown as Window);
         (window as unknown as LegacyWorld).ParticleEmitter = target.ParticleEmitter; // the container's default, read from window
         const tsResult = scenario(target, (s) => (Math as unknown as { seedrandom(s: unknown): void }).seedrandom(s), tsFake.log);
+        await expectRecorded(tsResult, 'particles.scenario');
 
-        expect((legacyResult.log as unknown[]).length).toBeGreaterThan(50); // guard: it really built things
-        // TS-only uniform (effect particles scaled by the pixel ratio): see support/particlePixelRatio.ts.
-        expect(dropParticlePixelRatio(tsResult), 'the TS emitter has its pixelRatio uniform').toBeGreaterThan(0);
-        // TS-only: the emitter's mesh is drawn with the 3D ship models (support/particlePixelRatio.ts).
-        expect(dropParticleRaiseIn3D(tsResult), 'the TS emitter is marked for the 3D view').toBeGreaterThan(0);
-        for (const key of Object.keys(legacyResult)) {
-            expect(tsResult[key], `scenario part "${key}"`).toEqual(legacyResult[key]);
-        }
+        expect((tsResult.log as unknown[]).length).toBeGreaterThan(50); // guard: it really built things
+        // TS-only: the pixelRatio uniform (effect particles scaled by the pixel ratio) and the 3D-view mark are there.
+        expect(JSON.stringify(tsResult.emitter)).toContain('"pixelRatio"');
+        expect(JSON.stringify(tsResult.emitter)).toContain('"raiseIn3D":true');
     });
 
     it('Animation stays callable the legacy way (Base.call(this)) - an ES class would throw', () => {

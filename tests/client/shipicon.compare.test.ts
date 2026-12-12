@@ -1,24 +1,26 @@
 /**
- * Legacy vs TS: ShipIcon and FlightIcon (renderer/icon/). The sprites and HexRegion are the real
- * files of each world (legacy JS vs ported TS); gamedata, shipManager, ew, weaponManager,
- * damageManager, UI, gameOptions, matchMedia and the coordinate converter are identical recording
- * stubs in both. The hull art for destroyed sections is a synthetic alpha image, and the texture
+ * ShipIcon and FlightIcon (renderer/icon/) against a recorded run (data/recorded/shipicon.*.json, recorded while
+ * still compared with the legacy client, so it holds what legacy did). The sprites and HexRegion are the real TS
+ * files; gamedata, shipManager, ew, weaponManager, damageManager, UI, gameOptions, matchMedia and the coordinate
+ * converter are recording stubs. The hull art for destroyed sections is a synthetic alpha image, and the texture
  * readiness callback is flushed by hand, so the whole tear/char/fire pipeline runs synchronously.
  */
+import { createHash } from 'node:crypto';
 import { Vector3 } from 'three';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import ported from '../../source/public/client-ts/ported.json';
 import { DROPPED_FILES, loadPortedFiles } from '../../source/public/client-ts/publish';
 import { createFakeRenderer } from './support/fakeThree';
-import { createLegacyWorld, loadJQuery, type LegacyWorld } from './support/legacyWorld';
+import { loadJQuery, type LegacyWorld } from './support/legacyWorld';
 import { forInKeys, outcome, toPlain } from './support/plain';
 import { installCanvasRecorder } from './support/recordingContext';
+import { expectRecorded, expectRecordedForAll } from './support/recorded';
 
 const NEEDED = /mathlib|hexagon\/|HexagonMath|AbstractCanvas|graphics|renderer\/sprite\/|HexRegion|icon\/(ShipIcon|FlightIcon)\.js$/;
 const FILES = Object.keys(ported.game).filter((file) => NEEDED.test(file) && !DROPPED_FILES.includes(file));
 const SHADERS = '<script id="spriteVertexShader">v</script><script id="spriteFragmentShader">f</script>';
 
-// Shared by both worlds: the instanceof gates in showWeaponArc only need the same class objects.
+// The instanceof gates in showWeaponArc only need these class objects.
 class Weapon { constructor(props: object) { Object.assign(this, props); } }
 class Thruster { constructor(props: object) { Object.assign(this, props); } }
 
@@ -27,7 +29,7 @@ type Any = any;
 
 interface State { coarse: boolean; inGame: boolean; teams: number; showIni: boolean | undefined; replay: boolean; turn: number; mines: boolean }
 
-/** Identical recording stubs for the still-legacy collaborators. */
+/** Recording stubs for the collaborators. */
 function stubs(log: unknown[], state: State) {
     const rec = (name: string, value: unknown) => { log.push([name, value]); return value; };
     const arcsOf = (ship: Any, system: Any) => {
@@ -444,6 +446,15 @@ function scenario(C: LegacyWorld, log: unknown[], state: State) {
     return out;
 }
 
+/** A recording of the scenario's parts: each written out when its JSON is under `limit` bytes, else as its size and a
+ *  SHA-256 (the big mesh dumps: arcs, BDEW, the icons in full; their THREE calls are written out in shipicon.three). */
+function writtenOrDigested(parts: Record<string, unknown>, limit: number): Record<string, unknown> {
+    return Object.fromEntries(Object.entries(parts).map(([key, value]) => {
+        const json = JSON.stringify(value) ?? 'undefined';
+        return [key, json.length < limit ? value : { bytes: json.length, sha256: createHash('sha256').update(json).digest('hex') }];
+    }));
+}
+
 beforeAll(() => {
     loadJQuery();
 });
@@ -455,24 +466,9 @@ afterEach(() => {
 });
 
 describe('ShipIcon and FlightIcon', () => {
-    it('behave like the legacy ones', () => {
+    it('draw the recorded meshes, canvases and calls', async () => {
         const fresh = (): State => ({ coarse: false, inGame: true, teams: 2, showIni: true, replay: false, turn: 2, mines: false });
         vi.useFakeTimers(); // the sprites' texture queues start on a timer; nothing here waits for them
-
-        document.body.innerHTML = SHADERS;
-        const legacyLog: unknown[] = [];
-        installCanvasRecorder(legacyLog);
-        vi.spyOn(console, 'warn').mockImplementation((...args: unknown[]) => { legacyLog.push(['warn', String(args[0])]); });
-        vi.spyOn(console, 'log').mockImplementation((...args: unknown[]) => { legacyLog.push(['log', String(args[0])]); });
-        const legacyFake = createFakeRenderer();
-        Object.assign(legacyFake.THREE, { Vector3 });
-        const legacyState = fresh();
-        const legacy = createLegacyWorld(FILES, { THREE: legacyFake.THREE, document, $: window.$, jQuery: window.$, setTimeout: (...args: Parameters<typeof setTimeout>) => setTimeout(...args), ...stubs(legacyLog, legacyState) });
-        legacy.coordinateConverter = converter(legacy);
-        const legacyResult = scenario(legacy, legacyLog, legacyState);
-        legacyResult.three = toPlain(legacyFake.log);
-        legacyResult.log = toPlain(legacyLog);
-        vi.restoreAllMocks();
 
         document.body.innerHTML = SHADERS;
         const tsLog: unknown[] = [];
@@ -489,16 +485,16 @@ describe('ShipIcon and FlightIcon', () => {
         const tsResult = scenario(window as unknown as LegacyWorld, tsLog, tsState);
         tsResult.three = toPlain(tsFake.log);
         tsResult.log = toPlain(tsLog);
+        const { three: tsThree, log: tsCalls, ...tsParts } = tsResult;
+        await expectRecorded(writtenOrDigested(tsParts, 12_000), 'shipicon.scenario');
+        await expectRecordedForAll('shipicon.three', tsThree as unknown[], (e) => e, 250);
+        await expectRecordedForAll('shipicon.log', tsCalls as unknown[], (e) => e, 400);
 
         // Guards: the scenario really reached the expensive and the odd paths.
-        const kinds = new Set((legacyFake.log as unknown[][]).map((e) => `${e[0]} ${e[1]}`));
+        const kinds = new Set((tsFake.log as unknown[][]).map((e) => `${e[0]} ${e[1]}`));
         for (const kind of ['new CircleGeometry', 'new LineSegments', 'new Line', 'new CanvasTexture', 'new ShapeGeometry']) expect(kinds, kind).toContain(kind);
-        const canvasCalls = new Set((legacyLog as unknown[][]).map((e) => `${e[0]}`.startsWith('canvas#') ? e[1] : e[0]));
+        const canvasCalls = new Set((tsLog as unknown[][]).map((e) => `${e[0]}`.startsWith('canvas#') ? e[1] : e[0]));
         for (const call of ['putImageData', 'strokeText', 'measureText', 'warn', 'log', 'requestRender']) expect(canvasCalls, String(call)).toContain(call);
-        expect((legacyResult.damage as string[]).filter((key) => key).length).toBeGreaterThan(3);
-
-        for (const key of Object.keys(legacyResult)) {
-            expect(tsResult[key], `scenario part "${key}"`).toEqual(legacyResult[key]);
-        }
+        expect((tsResult.damage as string[]).filter((key) => key).length).toBeGreaterThan(3);
     });
 });
