@@ -38,7 +38,7 @@ export const postShip: SaveShip = async (phpclass, entry) => {
     }
 };
 
-/** The model panel's options: the .glb files under img/3d, and the class's own if it is not among them. */
+/** The model panel's options: the .gltf files under img/3d (shipEditor.php), and the class's own if it is not among them. */
 export function modelOptions(models: readonly string[], current: string | null): string[] {
     const list = [...new Set(models)].sort();
     if (current && !list.includes(current)) list.unshift(current);

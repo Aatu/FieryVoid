@@ -23,7 +23,9 @@ $models = array();
 $modelDir = __DIR__ . '/img/3d';
 if (is_dir($modelDir)) {
     foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($modelDir, FilesystemIterator::SKIP_DOTS)) as $file) {
-        if (strtolower($file->getExtension()) === 'glb') {
+        // .gltf only, its .bin and pictures beside it: models of a faction share their textures (one narn.png)
+        // instead of each .glb carrying its own copy. A class already on a .glb keeps it (modelOptions lists it).
+        if (strtolower($file->getExtension()) === 'gltf') {
             $models[] = 'img/3d/' . str_replace('\\', '/', substr($file->getPathname(), strlen($modelDir) + 1));
         }
     }

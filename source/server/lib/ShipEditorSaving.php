@@ -25,7 +25,8 @@ class ShipEditorSaving
     /** Farthest a system may sit from the model's origin, in model units. */
     const MAX_SYSTEM_COORDINATE = 100000;
     const CATALOG = 'img/3d/ships.json';
-    const MODEL_PATH = '#^img/3d/(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_-]+\.glb$#';
+    // .gltf (the editor lists only those: shared textures), and .glb for the classes already on one
+    const MODEL_PATH = '#^img/3d/(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_-]+\.(?:glb|gltf)$#';
 
     /** The public folder to save under. */
     public static function publicDir($fallback)
