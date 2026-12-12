@@ -29,7 +29,7 @@
 //   camera and covers the view, so its detail keeps pace with the zoom; the board itself (unlit)
 //   takes no shadows.
 import { AmbientLight, Box3, type Color, DirectionalLight, Group, MathUtils, Matrix4, Object3D, PCFShadowMap, PMREMGenerator, Quaternion, Raycaster, Vector2, Vector3 } from 'three';
-import type { Material, Mesh, PerspectiveCamera, Scene, WebGLRenderer } from 'three';
+import type { Material, Mesh, PerspectiveCamera, Scene, Texture, WebGLRenderer } from 'three';
 import { MODEL_LAYER } from './drawOrder';
 import { sampleSkyTint, skyIsGas } from './backgroundTint';
 import { CAVITY_LAYER, ModelCavity, patchCavity } from './modelCavity';
@@ -197,7 +197,50 @@ export const loadGltf: ModelLoader = async (path) => {
     // files the .glb names (textures beside it) are found relative to it
     const base = new URL(path, document.baseURI).href.replace(/[^/]*$/, '');
     const gltf = await new GLTFLoader().parseAsync(await response.arrayBuffer(), base);
+    shareSources(gltf.scene, gltf.parser as unknown as GltfParserLike, base);
     return gltf.scene;
+};
+
+/** The pictures of the models loaded so far, by their address: one Source each (shareSources). */
+const sharedSources = new Map<string, Texture['source']>();
+
+/** What shareSources reads of GLTFLoader's parser: the file's JSON and which texture came from which entry. */
+interface GltfParserLike {
+    json: { textures?: { source?: number }[]; images?: { uri?: string }[] };
+    associations: Map<object, { textures?: number }>;
+}
+
+/**
+ * Models in files of their own (.gltf) that name the same picture beside them (img/3d/narn/narn.png) share it:
+ * each picture's address keeps the first Source loaded from it, and every later texture from that address is
+ * given it in place of its own. A texture keeps its own settings (wrap, colour space, flip...); the renderer
+ * uploads one GPU copy per Source and settings, so models using a picture the same way hold it once, and one
+ * using it otherwise still gets its own, correct copy. A picture inside a .glb has no address: not shared.
+ */
+function shareSources(model: Object3D, parser: GltfParserLike, base: string): void {
+    model.traverse((object) => {
+        for (const material of modelMaterialsOf(object)) {
+            for (const value of Object.values(material)) {
+                const texture = value as Texture | null;
+                if (!texture?.isTexture) continue;
+                const index = parser.associations.get(texture)?.textures;
+                const image = index === undefined ? undefined : parser.json.textures?.[index]?.source;
+                const uri = image === undefined ? undefined : parser.json.images?.[image]?.uri;
+                if (!uri || uri.startsWith('data:')) continue;
+                const address = new URL(uri, base).href;
+                const shared = sharedSources.get(address);
+                if (!shared) sharedSources.set(address, texture.source);
+                else if (texture.source !== shared) {
+                    texture.source = shared;
+                    texture.needsUpdate = true;
+                }
+            }
+        }
+    });
+}
+const modelMaterialsOf = (object: Object3D): Material[] => {
+    const material = (object as Mesh).material as Material | Material[] | undefined;
+    return Array.isArray(material) ? material : material ? [material] : [];
 };
 
 /**
