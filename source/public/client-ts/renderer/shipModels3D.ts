@@ -205,6 +205,41 @@ function hullsOf(icon: ModelledIcon): Hull[] {
 }
 
 /**
+ * A fighter's sway in the cinematic replay, as a missile's weave (missile3D.ts): through its move it strays from its
+ * flight's line, side to side and a little up and down, banking into it - nothing at the start or the end of the move,
+ * each fighter its own (seeded by the flight and its place in it). FIGHTER_SWAY: how far, sideways and up, in lengths of
+ * the fighter; FIGHTER_SWAYS: how many times it sways through a move; FIGHTER_BANK: its bank at the most (radians).
+ */
+export const FIGHTER_SWAY = [0.35, 0.15] as const;
+export const FIGHTER_SWAYS = 2;
+export const FIGHTER_BANK = 0.45;
+
+function swayFighter(holder: Object3D, progress: number | undefined, flight: number, index: number): void {
+    const turn = holder.children[0];
+    if (!turn) return;
+    if (progress === undefined || progress <= 0 || progress >= 1) {
+        turn.position.set(0, 0, 0);
+        turn.rotation.x = 0;
+        return;
+    }
+    // the same fighter sways the same way every time (a hash of the flight and the fighter)
+    const phase = (k: number) => {
+        const x = Math.sin(flight * 12.9898 + index * 78.233 + k * 37.719) * 43758.5453;
+        return (x - Math.floor(x)) * Math.PI * 2;
+    };
+    const box = holder.userData.modelBox as Box3 | undefined;
+    const length = box ? Math.max(box.max.x - box.min.x, box.max.y - box.min.y) : 1;
+    const envelope = Math.sin(Math.PI * progress);
+    const w = Math.PI * 2 * FIGHTER_SWAYS * progress;
+    const side = 0.75 * Math.sin(w + phase(0)) + 0.25 * Math.sin(2.5 * w + phase(1));
+    const up = 0.75 * Math.sin(1.3 * w + phase(2)) + 0.25 * Math.sin(3.1 * w + phase(3));
+    // the holder's frame: the prow along x, port along y, up z
+    turn.position.set(0, FIGHTER_SWAY[0] * length * envelope * side, FIGHTER_SWAY[1] * length * envelope * up);
+    // banking into the turn: the sideways sway's change, its steepest the most
+    turn.rotation.x = -FIGHTER_BANK * envelope * Math.cos(w + phase(0)); // heading port: port wing down
+}
+
+/**
  * Shows or hides the sprite a model replaces. A ship's sprite is hidden outright (nothing else in the
  * client hides it). A fighter's visibility is the flight's own (FlightIcon hides destroyed fighters,
  * and the model, its child, goes with it), so the sprite is only left out of the drawing: off
@@ -524,8 +559,16 @@ export class ShipModels3D {
         for (const icon of icons) {
             const settings = withCustomization(this.catalog.settingsFor(icon.ship.phpclass, icon.ship.faction) ?? null, icon.ship.customization);
             let member: StackMember | null = null;
+            // the cinematic replay: how far through its move a flight is, for its fighters' sway (swayFighter)
+            let flightProgress: number | undefined | null = null;
+            let fighter = 0;
             for (const hull of hullsOf(icon)) {
                 const holder = this.syncHull(icon, hull, settings, view3D, scene, boardZScale);
+                if (hull.fighter) {
+                    if (flightProgress === null) flightProgress = view3D ? this.stackPlace?.(icon).progress : undefined;
+                    if (holder) swayFighter(holder, flightProgress, icon.ship.id ?? 0, fighter);
+                    fighter++;
+                }
                 if (!holder || !view3D) continue;
                 const spin = settings?.spin ?? null;
                 const turning = applySpin(holder, spin, spin ? spinAngle(spin, time, icon.ship.id) : 0);
@@ -687,7 +730,7 @@ export class ShipModels3D {
                 holder = asteroid ? holdProcedural(model) : fitModel(model.clone(true), imageWidthOf(icon), DEFAULT_MODEL_SCALE);
                 if (damage && !asteroid) {
                     const size = (holder.userData.modelBox as Box3).getSize(new Vector3());
-                    applyDamage(holder, damage, camoSeed(icon.ship), Math.max(size.x, size.y, 1e-6));
+                    applyDamage(holder, damage, camoSeed(icon.ship), Math.max(size.x, size.y, 1e-6), settings.spin?.node);
                 }
                 holder.userData.path = path;
                 holders.set(hull.key, holder);

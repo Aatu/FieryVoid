@@ -14,9 +14,10 @@
 // every copy of them (camo, symbols, texts, the fade) runs the same patch and so shares them. Fighters get none.
 import {
     AddEquation, BufferAttribute, CustomBlending, OneFactor, OneMinusSrcAlphaFactor, BufferGeometry, Matrix4, Points, ShaderMaterial, Triangle, Vector2, Vector3, Vector4,
-    Group, type Material, type Mesh, type Object3D
+    Group, type Box3, type Material, type Mesh, type Object3D, type Quaternion
 } from 'three';
 import { overlayAlpha } from './modelOverlay';
+import { patchCavity } from './modelCavity';
 import type { LostArc, ModelDamage } from './modelDamageState';
 
 export type { LostArc, ModelDamage } from './modelDamageState';
@@ -48,7 +49,7 @@ export const EMBER_HOT = [1.0, 0.95, 0.85] as const;
 export const EMBER_HEAT_BRIGHTNESS = [0.3, 1.6] as const;
 export const EMBER_STRENGTH = 1.0;
 export const EMBER_FROM = 0.19;
-export const EMBER_FADE = 0.04;
+export const EMBER_FADE = 0.08;
 /** The embers' brightness in the bloom (modelBloom.ts: their glow spreading round them), times their colour. */
 export const EMBER_BLOOM = 2;
 /** Blots of soot along the ship's length. */
@@ -71,6 +72,8 @@ export interface WearUniforms {
     modelWearTime: { value: number };
     modelWearSections: { value: Vector4[] };
     modelWearToShip: { value: Matrix4 };
+    /** The hull's half length (x) and half width (y), in lengths of the ship: sections are found in it stretched to a square. */
+    modelWearHalf: { value: Vector2 };
 }
 
 const newWearUniforms = (): WearUniforms => ({
@@ -79,6 +82,7 @@ const newWearUniforms = (): WearUniforms => ({
     // w 0: no section (a Vector4 starts at w 1)
     modelWearSections: { value: Array.from({ length: MAX_LOST_SECTIONS }, () => new Vector4(0, 0, 0, 0)) },
     modelWearToShip: { value: new Matrix4() },
+    modelWearHalf: { value: new Vector2(0.5, 0.5) },
 });
 /** For every undamaged material: no wear. */
 const NO_WEAR = newWearUniforms();
@@ -133,15 +137,21 @@ function randomFrom(seed: number): () => number {
 
 const materialsOf = (m: Material | Material[]): Material[] => (Array.isArray(m) ? m : [m]);
 
-/** How much a point (ship frame, lengths of the ship) lies over a lost section, 0..1 (as the shader works it out). */
-function overSection(x: number, y: number, sections: readonly { x: number; y: number; cosHalf: number }[]): number {
+/**
+ * How much a point (ship frame, lengths of the ship) lies over a lost section, 0..1 (as the shader works it out): its
+ * direction from the middle with the hull stretched to a square (half: its half length and width), so on a long thin
+ * hull a flank is its side's, not the bow's or the stern's.
+ */
+function overSection(x: number, y: number, half: Vector2, sections: readonly { x: number; y: number; cosHalf: number }[]): number {
+    x /= half.x;
+    y /= half.y;
     const r = Math.hypot(x, y);
     if (r < 1e-6) return 0;
     let most = 0;
     for (const s of sections) {
         const c = (x * s.x + y * s.y) / r;
         const inArc = Math.min(Math.max((c - (s.cosHalf - 0.15)) / 0.25, 0), 1);
-        most = Math.max(most, inArc * Math.min(Math.max((r - 0.03) / 0.17, 0), 1));
+        most = Math.max(most, inArc * Math.min(Math.max((r - 0.06) / 0.34, 0), 1));
     }
     return most;
 }
@@ -150,10 +160,14 @@ function overSection(x: number, y: number, sections: readonly { x: number; y: nu
  * Gives a ship's model (its own materials: holder from fitModel) its damage: the soot's uniforms, kept in step with
  * where the ship is each frame, and its sparks. seed: the ship (its soot and sparks lie the same way every turn).
  */
-export function applyDamage(holder: Object3D, damage: ModelDamage, seed: string, modelLength: number): void {
+export function applyDamage(holder: Object3D, damage: ModelDamage, seed: string, modelLength: number, spinNode?: string): void {
     const uniforms = newWearUniforms();
     uniforms.modelWearSeed.value = hashUnit(seed) * 97;
     const sections = damage.lost.slice(0, MAX_LOST_SECTIONS).map(sectionDirection);
+    // the hull's half length and width (the .glb's frame: its nose along y), in lengths of the ship
+    const size = (holder.userData.modelBox as Box3 | undefined)?.getSize(new Vector3());
+    const half = uniforms.modelWearHalf.value;
+    if (size) half.set(Math.max(size.y, 1e-6) / 2 / modelLength, Math.max(size.x, 1e-6) / 2 / modelLength);
     sections.forEach((s, i) => uniforms.modelWearSections.value[i]!.set(s.x, s.y, s.cosHalf, 1));
     const meshes: Mesh[] = [];
     holder.traverse((object) => {
@@ -170,17 +184,52 @@ export function applyDamage(holder: Object3D, damage: ModelDamage, seed: string,
     const toShip = uniforms.modelWearToShip.value;
     const scale = new Matrix4().makeScale(1 / modelLength, 1 / modelLength, 1 / modelLength);
     const follow = () => { toShip.copy(frame.matrixWorld).invert().premultiply(scale); };
+    // a spinning part (spinNode: the object shipModels3D's applySpin turns from its .glb rotation, spinBase) is measured
+    // as if it did not turn, so its soot turns with it: materials and a ship-frame matrix of its own (three sends a
+    // material's uniforms only when the material changes between draws)
+    const node = spinNode ? turn.getObjectByName(spinNode) : undefined;
+    const spinUniforms: WearUniforms = { ...uniforms, modelWearToShip: { value: new Matrix4() } };
+    const unspun = new Matrix4();
+    const spun = new Matrix4();
+    const followSpin = () => {
+        const base = (node!.userData.spinBase as Quaternion | undefined) ?? node!.quaternion;
+        unspun.compose(node!.position, base, node!.scale);
+        if (node!.parent) unspun.premultiply(node!.parent.matrixWorld);
+        spinUniforms.modelWearToShip.value.copy(frame.matrixWorld).invert().premultiply(scale)
+            .multiply(unspun).multiply(spun.copy(node!.matrixWorld).invert());
+    };
+    const spinCopies = new Map<Material, Material>();
+    const spinCopy = (material: Material) => {
+        let copy = spinCopies.get(material);
+        if (!copy) {
+            spinCopies.set(material, copy = material.clone());
+            copy.userData.cavity = false; // a clone keeps the flag, not the patch
+            // and its userData through JSON: the side colour's uniform (modelOverlay.ts) a plain object, not a Color
+            if (material.userData.overlayColour) copy.userData.overlayColour = material.userData.overlayColour;
+            patchCavity(copy);
+        }
+        return copy;
+    };
     for (const mesh of meshes) {
-        for (const material of materialsOf(mesh.material)) wearOf.set(material, uniforms);
+        const spins = node !== undefined && spinsWith(mesh, node);
+        if (spins) mesh.material = Array.isArray(mesh.material) ? mesh.material.map(spinCopy) : spinCopy(mesh.material);
+        const wear = spins ? spinUniforms : uniforms;
+        for (const material of materialsOf(mesh.material)) wearOf.set(material, wear);
         // on the mesh too: whatever copy of the material it wears, the bloom finds its embers (modelBloom.ts)
-        mesh.userData.wear = uniforms;
-        mesh.onBeforeRender = follow;
+        mesh.userData.wear = wear;
+        mesh.onBeforeRender = spins ? followSpin : follow;
     }
     // the embers drift: the board keeps drawing while it is in view (ShipModels3D.sync)
     if (sections.length) holder.userData.damageAnimated = true;
-    if (sections.length && SPARKS_ON) addSparks(holder, frame, meshes, sections, seed, modelLength);
+    if (sections.length && SPARKS_ON) addSparks(holder, frame, meshes, sections, half, seed, modelLength);
 }
 
+
+/** Whether a mesh is the spinning node or under it. */
+function spinsWith(mesh: Object3D, node: Object3D): boolean {
+    for (let o: Object3D | null = mesh; o; o = o.parent) if (o === node) return true;
+    return false;
+}
 
 const SPARK_VERTEX = /* glsl */ `
 attribute float phase;
@@ -216,7 +265,7 @@ void main() {
 `;
 
 /** The sparks: points on the hull over each lost section, hung off the ship's frame (applyDamage), in it. */
-function addSparks(holder: Object3D, frame: Object3D, meshes: readonly Mesh[], sections: readonly { x: number; y: number; cosHalf: number }[], seed: string, modelLength: number): void {
+function addSparks(holder: Object3D, frame: Object3D, meshes: readonly Mesh[], sections: readonly { x: number; y: number; cosHalf: number }[], half: Vector2, seed: string, modelLength: number): void {
     holder.updateMatrixWorld(true);
     const toHolder = frame.matrixWorld.clone().invert();
     // the hull's faces with how much each lies over a lost section, in the holder's frame
@@ -233,7 +282,7 @@ function addSparks(holder: Object3D, frame: Object3D, meshes: readonly Mesh[], s
         for (let t = 0; t + 2 < count; t += 3) {
             const a = at(t), b = at(t + 1), c = at(t + 2);
             const middle = triangle.set(a, b, c).getMidpoint(new Vector3()).divideScalar(modelLength);
-            const weight = triangle.getArea() * overSection(middle.x, middle.y, sections) ** 2;
+            const weight = triangle.getArea() * overSection(middle.x, middle.y, half, sections) ** 2;
             if (weight <= 0) continue;
             faces.push({ a, b, c, weight });
             total += weight;
@@ -329,6 +378,7 @@ export const WEAR_DECLARATIONS = /* glsl */ `
 uniform float modelWearSeed;
 uniform float modelWearTime;
 uniform vec4 modelWearSections[${MAX_LOST_SECTIONS}];
+uniform vec2 modelWearHalf;
 varying vec3 vWearPosition;
 float wearHash(vec3 p) {
     p = fract(p * 0.3183099 + 0.1);
@@ -359,13 +409,14 @@ float wearEmber = 0.0;
 vec3 wearEmberAt = vec3(0.0);
 float wearSoot() {
     float section = 0.0;
-    vec2 d = vWearPosition.xy;
+    // the hull stretched to a square: a long hull's flanks are its sides'
+    vec2 d = vWearPosition.xy / modelWearHalf;
     float r = length(d);
     for (int i = 0; i < ${MAX_LOST_SECTIONS}; i++) {
         vec4 s = modelWearSections[i];
         if (s.w <= 0.0 || r < 1e-4) continue;
         float c = dot(d / r, s.xy);
-        section = max(section, clamp((c - (s.z - 0.15)) / 0.25, 0.0, 1.0) * clamp((r - 0.03) / 0.17, 0.0, 1.0));
+        section = max(section, clamp((c - (s.z - 0.15)) / 0.25, 0.0, 1.0) * clamp((r - 0.06) / 0.34, 0.0, 1.0));
     }
     float cover = section * ${WEAR_SECTION_COVER.toFixed(3)};
     if (cover <= 0.0) return 0.0;
