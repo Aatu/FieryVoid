@@ -1,38 +1,33 @@
 /**
- * React UI (Phase 4): shipWindow/FighterIcon and shipWindow/FighterList, legacy .js vs .tsx. One craft's card in a
+ * React UI (Phase 4): shipWindow/FighterIcon and shipWindow/FighterList (.tsx) against recorded results
+ * (data/recorded/reactFighterIcon.*.json, recorded while still compared with the legacy .js). One craft's card in a
  * flight's ship window: the overlay (DOCKED > SPLIT > DROPOUT > JUMPED > DESTROYED on a lost craft, CUT OFF on a living
  * one), the health bar (the lobby's pre-battle reading via battleDamage.fighterHealth, or damageManager.getDamage; the
  * crits colour from the craft's own and the flight's crits, cyan when only LaunchedThisTurn), the fwd/aft system rows,
  * the officer insignia and the icon art; and what its hovers, touches and health-bar clicks send out.
  *
- * Each world builds its own seeded fixture. The managers' queries are answered from a hash of (seed, query, ship id,
+ * Each run builds its own seeded fixture. The managers' queries are answered from a hash of (seed, query, ship id,
  * craft id), so the answers do not depend on the order of the queries; only the actions are logged (uiEvents.relay
  * and SystemIcon's own actions), plus what reached a parent element, whether each dispatched event had its default
- * prevented, and window.lastTouchActiveTime after every step. The SystemIcons inside are each world's own real one
- * (legacy inside legacy, the .tsx inside the .tsx).
+ * prevented, and window.lastTouchActiveTime after every step. The SystemIcons inside are the real .tsx ones.
  *
  * Date, setTimeout and clearTimeout are faked: the 400ms long press, the 300ms touch flag and the 1000ms ghost-mouse
- * shield run as steps. SystemCard is mocked at both paths (only isCardPinned is used by SystemIcon).
+ * shield run as steps. SystemCard is mocked (only isCardPinned is used by SystemIcon).
  */
 import * as React from 'react';
 import { StyleSheetManager } from 'styled-components';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import LegacyFighterIcon from 'legacyReact/shipWindow/FighterIcon';
-import LegacyFighterList from 'legacyReact/shipWindow/FighterList';
 import TsFighterIcon from '../../source/public/client-ts/UI/reactJs/shipWindow/FighterIcon';
 import TsFighterList from '../../source/public/client-ts/UI/reactJs/shipWindow/FighterList';
-import * as LegacyMenuTarget from 'legacyReact/helpers/menuTarget';
 import * as TsMenuTarget from '../../source/public/client-ts/UI/reactJs/helpers/menuTarget';
 import { createRandom } from './support/random';
+import { expectRecordedForAll } from './support/recorded';
 import { runComponent, type ComponentRun, type ComponentScenario, type LogEntry, type Step, type WorldTools } from './support/reactHarness';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 type Random = ReturnType<typeof createRandom>;
 
-vi.mock('./legacy/client/UI/reactJs/system/SystemCard.js', () => ({
-    isCardPinned: () => Boolean((globalThis as Any).__iconCardPinned)
-}));
 vi.mock('../../source/public/client-ts/UI/reactJs/system/SystemCard.tsx', () => ({
     isCardPinned: () => Boolean((globalThis as Any).__iconCardPinned)
 }));
@@ -251,7 +246,6 @@ function buildFixture(seed: number, log: LogEntry[], craftCount?: number): Fixtu
         __iconCardPinned: false
     };
 
-    (LegacyMenuTarget as Any).setMenuTarget(null, null);
     TsMenuTarget.setMenuTarget(null, null);
     return { ship, fighter, globals };
 }
@@ -277,9 +271,7 @@ function wrapped(Component: React.ComponentType<Any>): React.ComponentType<Any> 
         return host ? React.createElement(StyleSheetManager, { target: host }, inner) : inner;
     };
 }
-const LegacyIconWrapped = wrapped(LegacyFighterIcon);
 const TsIconWrapped = wrapped(TsFighterIcon);
-const LegacyListWrapped = wrapped(LegacyFighterList);
 const TsListWrapped = wrapped(TsFighterList);
 
 const lastTouch = () => {
@@ -425,23 +417,23 @@ function scenario(seed: number, list: boolean): ComponentScenario {
     };
 }
 
-function expectSame(seed: number, list = false): ComponentRun {
-    const s = scenario(seed, list);
-    const expected = runComponent(list ? LegacyListWrapped : LegacyIconWrapped, s);
-    const actual = runComponent(list ? TsListWrapped : TsIconWrapped, s);
-    expect(actual.errors.map((e) => e.replace(/\bwindow\./g, '')), `seed ${seed}: errors`).toEqual(expected.errors);
-    expect(actual.calls, `seed ${seed}: outgoing calls`).toEqual(expected.calls);
-    expect(actual.snapshots.length).toBe(expected.snapshots.length);
-    expected.snapshots.forEach((snapshot, i) => {
-        expect(actual.snapshots[i]?.dom, `seed ${seed}: DOM after ${snapshot.label}`).toEqual(snapshot.dom);
-    });
-    return expected;
-}
 
-function runAll(seeds: number, list: boolean): ComponentRun[] {
+/** What a run's recording holds (errors without the TS build's `window.` prefixes). */
+const view = (run: ComponentRun) => ({
+    errors: run.errors.map((e) => e.replace(/\bwindow\./g, '')),
+    calls: run.calls,
+    snapshots: run.snapshots.map((x) => ({ label: x.label, dom: x.dom ?? null }))
+});
+
+/** `shown`: seeds written out (the rest as a digest). */
+async function runAll(name: string, seeds: number, list: boolean, shown: number): Promise<ComponentRun[]> {
     const runs: ComponentRun[] = [];
     try {
-        for (let seed = 1; seed <= seeds; seed++) runs.push(expectSame(seed, list));
+        await expectRecordedForAll(name, Array.from({ length: seeds }, (_, i) => i + 1), (seed) => {
+            const run = runComponent(list ? TsListWrapped : TsIconWrapped, scenario(seed, list));
+            runs.push(run);
+            return view(run);
+        }, shown);
     } finally {
         current?.styleHost.remove();
         current = undefined;
@@ -451,9 +443,9 @@ function runAll(seeds: number, list: boolean): ComponentRun[] {
 }
 
 describe('FighterIcon: rendered craft card and what its hovers, touches and health-bar clicks send', () => {
-    it('matches legacy on 1,500 seeded flights, craft, phases, manager answers and event sequences', async () => {
-        const seeds = Number(process.env.FIGHTER_SEEDS ?? 1500);
-        const runs = runAll(seeds, false);
+    it('1,500 seeded flights, craft, phases, manager answers and event sequences', async () => {
+        const seeds = 1500;
+        const runs = await runAll('reactFighterIcon.icon', seeds, false, 2);
 
         // Guards: every look drawn, every action and branch reached.
         const doms = runs.map((r) => JSON.stringify(r.snapshots[0]?.dom ?? null));
@@ -485,8 +477,8 @@ describe('FighterIcon: rendered craft card and what its hovers, touches and heal
 });
 
 describe('FighterList: one card per craft', () => {
-    it('matches legacy on 300 seeded flights of 0-5 craft', () => {
-        const runs = runAll(Number(process.env.FIGHTER_LIST_SEEDS ?? 300), true);
+    it('300 seeded flights of 0-5 craft', async () => {
+        const runs = await runAll('reactFighterIcon.list', 300, true, 1);
         const cards = runs.map((r) => (JSON.stringify(r.snapshots[0]?.dom).match(/"(?:\d+(?:\.\d+)?|NaN) \/ \d+"/g) ?? []).length);
         expect(cards.filter((n) => n >= 3).length, 'lists of three or more cards').toBeGreaterThan(50);
         expect(cards.filter((n) => n === 0).length, 'empty lists').toBeGreaterThan(5);

@@ -1,8 +1,9 @@
 /**
- * React UI (Phase 4): ShipThrust (the Apply Thrust ring + info panel), legacy .js vs .tsx, through the
- * component harness (support/reactHarness.ts).
+ * React UI (Phase 4): ShipThrust (the Apply Thrust ring + info panel, .tsx) through the component harness
+ * (support/reactHarness.ts), against recorded results (data/recorded/reactShipThrust.*.json, recorded while still
+ * compared with the legacy .js).
  *
- * Every collaborator is a seeded stand-in, built per world from the same seed: shipManager.movement (mode,
+ * Every collaborator is a seeded stand-in, built from the seed: shipManager.movement (mode,
  * toggle, extended-turn payment, engine thrust, isTurn / calculateTurndelay, wouldAcceptThrust,
  * getAmountChanneled and the actions), shipManager.systems (getThrusters, isDestroyed, getOutput),
  * shipManager.criticals.hasCritical, coordinateConverter.zoom (present / absent / 0) and
@@ -12,31 +13,34 @@
  * rotation (negative too), totalRequired / remainginRequired (null slots, overpaid slot 0, non-arrays) and the
  * movement (every getTitle case).
  *
- * jsdom has no layout, so the geometry is a model, the same in both worlds: the anchor sits at its inline
+ * jsdom has no layout, so the geometry is a model: the anchor sits at its inline
  * left/top, each ring group is a column / row of 40px tiles stood --fv-ring-x / --fv-ring-y out from the centre
  * (read back from the ring's style) and turned with the ring's rotate(), the panel is 180px wide and as tall as
  * its rows, and the screen is innerWidth x innerHeight. The screen and position are seeded so every placement
  * candidate (below, above, right, left) and the clamp fallback are reached.
  *
- * Compared: the DOM after every step (the panel's inline left/top, the ring's --fv-ring-x/y), the actions that
+ * Recorded: the DOM after every step (the panel's inline left/top, the ring's --fv-ring-x/y), the actions that
  * leave the component (assignThrust, updateAssignThrust, unAssignThrust, doneAssignThrust,
  * cancelAssignThrustEvent, setExtendedTurn), the resize / fv-thrust-relayout listeners added and removed (on
  * unmount too), and the errors React reports.
  */
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import LegacyShipThrust from 'legacyReact/shipThrust/ShipThrust';
 import TsShipThrust from '../../source/public/client-ts/UI/reactJs/shipThrust/ShipThrust';
 import { createRandom } from './support/random';
-import { click, expectSameComponent, type ComponentScenario, type Step, type WorldTools } from './support/reactHarness';
+import { expectRecordedForAll } from './support/recorded';
+import { click, runComponent, type ComponentScenario, type Step, type WorldTools } from './support/reactHarness';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 type Rand = ReturnType<typeof createRandom>;
 
-const SEEDS = Number(process.env.THRUST_SEEDS || 160);
+const SEEDS = 160;
+/** Entries of seed 1's run written out in reactShipThrust.firstSeed (errors, calls, then the first DOM snapshots; a
+ *  seed is ~200 KB, so every seed goes into reactShipThrust.seeds as a digest). */
+const FIRST_SEED_SHOWN = 9;
 const PANEL_W = 180;
 
-// ── One world's state (the geometry model and the guards read it) ───────────────────────────────
+// ── One run's state (the geometry model and the guards read it) ─────────────────────────────────
 
 interface Stats {
     places: string[];
@@ -418,26 +422,34 @@ function scenario(seed: number): ComponentScenario {
 
 // ── Tests ──────────────────────────────────────────────────────────────────────────────────────
 
-describe('ShipThrust: legacy vs TS', () => {
-    const legacy: Ctx[] = [];
+describe('ShipThrust (recorded)', () => {
+    const contexts: Ctx[] = [];
     const runs: Any[] = [];
 
-    it(`matches on ${SEEDS} seeded scenarios`, () => {
-        for (let seed = 1; seed <= SEEDS; seed++) {
+    it(`${SEEDS} seeded scenarios`, async () => {
+        const views: Any[] = [];
+        await expectRecordedForAll('reactShipThrust.seeds', Array.from({ length: SEEDS }, (_, i) => i + 1), (seed) => {
             worlds.length = 0;
-            runs.push(expectSameComponent(LegacyShipThrust, TsShipThrust, scenario(seed)));
-            legacy.push(worlds[0]!);
-        }
+            const run = runComponent(TsShipThrust, scenario(seed));
+            runs.push(run);
+            contexts.push(worlds[0]!);
+            const view = { errors: run.errors, calls: run.calls, snapshots: run.snapshots.map((x) => ({ label: x.label, dom: x.dom ?? null })) };
+            views.push(view);
+            return view;
+        }, 0);
+        const first = views[0];
+        const firstLog: unknown[] = [['errors', first.errors], ['calls', first.calls], ...first.snapshots.map((x: Any) => ['snapshot', x.label, x.dom])];
+        await expectRecordedForAll('reactShipThrust.firstSeed', firstLog, (e) => e, FIRST_SEED_SHOWN);
     });
 
-    it('guards: the scenarios reach every branch (legacy baseline)', () => {
+    it('guards: the scenarios reach every branch', () => {
         const count = (xs: string[], x: string) => xs.filter((v) => v === x).length;
-        const places = legacy.flatMap((w) => w.stats.places);
-        const titles = new Set(legacy.flatMap((w) => w.stats.titles));
-        const texts = legacy.flatMap((w) => w.stats.texts).join('\n');
+        const places = contexts.flatMap((w) => w.stats.places);
+        const titles = new Set(contexts.flatMap((w) => w.stats.titles));
+        const texts = contexts.flatMap((w) => w.stats.texts).join('\n');
         const calls = runs.flatMap((r) => r.calls);
         const callCount = (path: string) => calls.filter((c: Any) => c[0] === 'call' && c[1] === path).length;
-        const s = (k: keyof Stats) => legacy.reduce((n, w) => n + (w.stats[k] as number), 0);
+        const s = (k: keyof Stats) => contexts.reduce((n, w) => n + (w.stats[k] as number), 0);
         const g = {
             below: count(places, 'below'), above: count(places, 'above'), right: count(places, 'right'),
             left: count(places, 'left'), clamp: count(places, 'clamp'),

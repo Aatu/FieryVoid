@@ -1,17 +1,17 @@
 /**
- * React UI (Phase 4): shipWindow/MineDamageMenu, shipWindow/FighterDamageMenu and shipWindow/HitChartPanel, legacy .js
- * vs .tsx.
+ * React UI (Phase 4): shipWindow/MineDamageMenu, shipWindow/FighterDamageMenu and shipWindow/HitChartPanel (.tsx)
+ * against recorded results (data/recorded/reactDamageMenus.*.json, recorded while still compared with the legacy .js;
+ * the first seed of each written out, the rest as a digest).
  *
  * The two damage menus are the lobby's pre-battle damage editors for a bulk mine purchase (bulkBuy N, one row per mine)
  * and a flight (flightSize N, one row per fighter, plus the flight's one Critical Effects section). They run against the
- * REAL battleDamage of each world: the legacy world loads client/battleDamage.js in a vm sandbox, the TS world gets the
- * ported createBattleDamage via loadPortedFiles, and each is installed as the window's `battleDamage` while its run lasts.
- * Each world has its own seeded ship fixture (mine structure 0/1/2/many, bulkBuy missing/0/negative/string/N, flights of
+ * REAL battleDamage: the ported createBattleDamage via loadPortedFiles, installed as the window's `battleDamage` while
+ * its run lasts. Each run has its own seeded ship fixture (mine structure 0/1/2/many, bulkBuy missing/0/negative/string/N, flights of
  * flightSize 0/1/N/string/garbage, existing pre-battle entries with damage and criticals), and its own collaborators:
  * shipWindowManagerReact (present/absent), gamedata (absent, without refreshFleetRow, with a non-function one, with a
  * real one; lobby phase or not), ajaxInterface.getSystemCriticals (absent, answering at once, failing, never answering).
  *
- * Compared: the DOM after each step (styles included, so the menu's position for a boundingBox in each quadrant of
+ * Recorded: the DOM after each step (styles included, so the menu's position for a boundingBox in each quadrant of
  * window.innerWidth/innerHeight), the calls that leave (update, refreshFleetRow, the catalogue fetch), clicks that reach a
  * parent element (the menu stops them), whether each wheel event had its default prevented, React's errors, and at the
  * end the ship (the whole preBattleDamage payload, key order included, and what applyToShip wrote) and battleDamage's
@@ -19,25 +19,22 @@
  * inputs, a wheel on an input whose row has gone (its native listener must be detached), propagate, clicks on the
  * header, a shrink/grow of the purchase or flight followed by a refresh, and a rerender with another boundingBox.
  *
- * CriticalEffectsSection (ported in React batch 10) is mocked at both its paths by a probe that
+ * CriticalEffectsSection (ported in React batch 10) is mocked by a probe that
  * renders the props it gets (kind, reference, editable, rows, whether `ship` is the fixture's ship) and a button that
  * writes a seeded critical map through battleDamage.setFlightCriticals and then calls its onChange.
  *
- * HitChartPanel renders seeded hit charts through each world's own buildHitChart: every location set (side columns,
+ * HitChartPanel renders seeded hit charts through buildHitChart: every location set (side columns,
  * centre, base "Sections", six-sided extras, locations past the named ones), empty sections and charts, equal chances.
  */
 import * as React from 'react';
 import { StyleSheetManager } from 'styled-components';
 import { describe, expect, it, vi } from 'vitest';
-import LegacyMineDamageMenu from 'legacyReact/shipWindow/MineDamageMenu';
 import TsMineDamageMenu from '../../source/public/client-ts/UI/reactJs/shipWindow/MineDamageMenu';
-import LegacyFighterDamageMenu from 'legacyReact/shipWindow/FighterDamageMenu';
 import TsFighterDamageMenu from '../../source/public/client-ts/UI/reactJs/shipWindow/FighterDamageMenu';
-import LegacyHitChartPanel from 'legacyReact/shipWindow/HitChartPanel';
 import TsHitChartPanel from '../../source/public/client-ts/UI/reactJs/shipWindow/HitChartPanel';
 import { loadPortedFiles } from '../../source/public/client-ts/publish';
-import { createLegacyWorld } from './support/legacyWorld';
 import { createRandom } from './support/random';
+import { expectRecordedForAll } from './support/recorded';
 import {
     changeValue, click, find, runComponent, snapshotText,
     type ComponentRun, type ComponentScenario, type LogEntry, type Step, type WorldTools
@@ -46,9 +43,8 @@ import {
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 type Random = ReturnType<typeof createRandom>;
-type WorldName = 'legacy' | 'ts';
 
-// ── CriticalEffectsSection probe, at both paths (each world's FighterDamageMenu imports its own twin) ──
+// ── CriticalEffectsSection probe ──
 // vi.mock calls are hoisted above the imports, so the factory is hoisted with them.
 const { critProbe } = vi.hoisted(() => ({
     critProbe: async (importOriginal: () => Promise<Any>) => {
@@ -76,10 +72,9 @@ const { critProbe } = vi.hoisted(() => ({
         return { ...actual, default: CritProbe };
     }
 }));
-vi.mock('./legacy/client/UI/reactJs/system/CriticalEffectsSection.js', critProbe);
 vi.mock('../../source/public/client-ts/UI/reactJs/system/CriticalEffectsSection.tsx', critProbe);
 
-// ── Order-sensitive plain copy (works on either realm) ──────────────────────────────────────────
+// ── Order-sensitive plain copy ──────────────────────────────────────────────────────────────
 
 function snap(v: unknown, depth = 0): unknown {
     if (depth > 9) return '…';
@@ -98,10 +93,9 @@ function snap(v: unknown, depth = 0): unknown {
     return out;
 }
 
-// ── Worlds ──────────────────────────────────────────────────────────────────────────────────────
+// ── Runs ────────────────────────────────────────────────────────────────────────────────────────
 
-function makeBattleDamage(world: WorldName, sandboxGlobals: Record<string, unknown>): Any {
-    if (world === 'legacy') return createLegacyWorld(['client/battleDamage.js'], sandboxGlobals).battleDamage;
+function makeBattleDamage(): Any {
     const target: Any = {};
     loadPortedFiles(['client/battleDamage.js'], target);
     return target.battleDamage;
@@ -134,9 +128,7 @@ function wrapped(Component: React.ComponentType<Any>): React.ComponentType<Any> 
     };
 }
 
-const LegacyMine = wrapped(LegacyMineDamageMenu);
 const TsMine = wrapped(TsMineDamageMenu);
-const LegacyFighter = wrapped(LegacyFighterDamageMenu);
 const TsFighter = wrapped(TsFighterDamageMenu);
 
 // ── Fixtures ────────────────────────────────────────────────────────────────────────────────────
@@ -286,11 +278,11 @@ function makeSteps(seed: number, kind: Kind): Step[] {
     return steps;
 }
 
-// ── One world's run ─────────────────────────────────────────────────────────────────────────────
+// ── One run ─────────────────────────────────────────────────────────────────────────────────
 
 interface Run extends ComponentRun { final: unknown; text: string[] }
 
-function scenarioFor(world: WorldName, seed: number, kind: Kind): ComponentScenario {
+function scenarioFor(seed: number, kind: Kind): ComponentScenario {
     return {
         label: `${kind} seed ${seed}`,
         setup(tools) {
@@ -319,7 +311,7 @@ function scenarioFor(world: WorldName, seed: number, kind: Kind): ComponentScena
                 shipManager: { systems: { isDestroyed: () => false } },
                 damageManager: { getDamage: () => 0 }
             };
-            const bd = makeBattleDamage(world, globals);
+            const bd = makeBattleDamage();
             current = { tools, styleHost: freshStyleHost(), ship, bd, stash: [], pending };
             return {
                 props: { ship, boundingBox: box },
@@ -339,10 +331,10 @@ function scenarioFor(world: WorldName, seed: number, kind: Kind): ComponentScena
     };
 }
 
-function runWorld(world: WorldName, seed: number, kind: Kind): Run {
-    const Component = kind === 'mine' ? (world === 'legacy' ? LegacyMine : TsMine) : (world === 'legacy' ? LegacyFighter : TsFighter);
+function runTs(seed: number, kind: Kind): Run {
+    const Component = kind === 'mine' ? TsMine : TsFighter;
     try {
-        const run = runComponent(Component, scenarioFor(world, seed, kind));
+        const run = runComponent(Component, scenarioFor(seed, kind));
         const c = current!;
         const final = snap({ ship: c.ship, catalogues: c.bd.catalogues, requests: c.bd.catalogueRequests, index: c.bd.critMetaIndex });
         return { ...run, final, text: run.snapshots.map((s) => snapshotText(s.dom)) };
@@ -352,21 +344,27 @@ function runWorld(world: WorldName, seed: number, kind: Kind): Run {
     }
 }
 
-function compareSeed(seed: number, kind: Kind): Run {
-    const expected = runWorld('legacy', seed, kind);
-    const actual = runWorld('ts', seed, kind);
-    const label = `${kind} seed ${seed}`;
-    expect(actual.errors, `${label}: errors`).toEqual(expected.errors);
-    expect(actual.calls, `${label}: outgoing`).toEqual(expected.calls);
-    expect(actual.snapshots.map((s) => s.label)).toEqual(expected.snapshots.map((s) => s.label));
-    expected.snapshots.forEach((s, i) => {
-        expect(actual.snapshots[i]?.dom, `${label}: DOM after ${s.label}`).toEqual(s.dom);
-    });
-    expect(actual.final, `${label}: final state`).toEqual(expected.final);
-    return expected;
-}
+const SEEDS = 90;
+/** Seeds written out (the rest as a digest). */
+const SHOWN = 1;
 
-const SEEDS = Number(process.env.DMG_N || 90);
+/** What a run's recording holds. */
+const view = (run: Run) => ({
+    errors: run.errors,
+    calls: run.calls,
+    snapshots: run.snapshots.map((s) => ({ label: s.label, dom: s.dom ?? null })),
+    final: run.final
+});
+
+async function recordSeeds(name: string, seeds: number[], kind: Kind): Promise<Run[]> {
+    const runs: Run[] = [];
+    await expectRecordedForAll(name, seeds, (seed) => {
+        const run = runTs(seed, kind);
+        runs.push(run);
+        return view(run);
+    }, SHOWN);
+    return runs;
+}
 
 function guardsFor(runs: Run[]) {
     const calls = runs.flatMap((r) => r.calls);
@@ -387,10 +385,9 @@ function guardsFor(runs: Run[]) {
     };
 }
 
-describe('MineDamageMenu: legacy vs TS', () => {
-    it(`matches on ${SEEDS} seeded bulk buys`, () => {
-        const runs: Run[] = [];
-        for (let seed = 1; seed <= SEEDS; seed++) runs.push(compareSeed(seed, 'mine'));
+describe('MineDamageMenu (recorded)', () => {
+    it(`${SEEDS} seeded bulk buys`, async () => {
+        const runs = await recordSeeds('reactDamageMenus.mine', Array.from({ length: SEEDS }, (_, i) => i + 1), 'mine');
         const g = guardsFor(runs);
         expect(g.rendered).toBeGreaterThan(SEEDS * 0.6);
         expect(g.empty).toBeGreaterThan(SEEDS * 0.15);
@@ -406,10 +403,9 @@ describe('MineDamageMenu: legacy vs TS', () => {
     });
 });
 
-describe('FighterDamageMenu: legacy vs TS', () => {
-    it(`matches on ${SEEDS} seeded flights`, () => {
-        const runs: Run[] = [];
-        for (let seed = 1; seed <= SEEDS; seed++) runs.push(compareSeed(1000 + seed, 'fighter'));
+describe('FighterDamageMenu (recorded)', () => {
+    it(`${SEEDS} seeded flights`, async () => {
+        const runs = await recordSeeds('reactDamageMenus.fighter', Array.from({ length: SEEDS }, (_, i) => 1000 + i + 1), 'fighter');
         const g = guardsFor(runs);
         const critChanges = runs.filter((r) => r.snapshots.some((s) => s.label.startsWith('crit {"c":{"G'))).length;
         expect(g.rendered).toBeGreaterThan(SEEDS * 0.6);
@@ -481,18 +477,19 @@ function runHit(Component: React.ComponentType<Any>, seed: number): ComponentRun
     }
 }
 
-const LegacyHit = wrapped(LegacyHitChartPanel);
 const TsHit = wrapped(TsHitChartPanel);
 
-describe('HitChartPanel: legacy vs TS', () => {
-    it('matches on seeded hit charts', () => {
+describe('HitChartPanel (recorded)', () => {
+    it('150 seeded hit charts', async () => {
         let tables = 0, empty = 0, ties = 0, sides = 0;
-        for (let seed = 1; seed <= 150; seed++) {
-            const expected = runHit(LegacyHit, seed);
-            const actual = runHit(TsHit, seed);
-            expect(actual.errors, `seed ${seed}: errors`).toEqual(expected.errors);
-            expect(actual.snapshots, `seed ${seed}: DOM`).toEqual(expected.snapshots);
-            for (const s of expected.snapshots) {
+        const runs: ComponentRun[] = [];
+        await expectRecordedForAll('reactDamageMenus.hitChart', Array.from({ length: 150 }, (_, i) => i + 1), (seed) => {
+            const run = runHit(TsHit, seed);
+            runs.push(run);
+            return { errors: run.errors, snapshots: run.snapshots };
+        }, 1);
+        for (const run of runs) {
+            for (const s of run.snapshots) {
                 const text = snapshotText(s.dom);
                 if (text === '') empty++;
                 tables += (text.match(/%/g) || []).length;

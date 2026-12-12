@@ -1,39 +1,39 @@
 /**
- * React UI, the system card (Phase 4, React batch 7): system/SystemCard.js vs SystemCard.tsx, through the component
- * harness (support/reactHarness.ts).
+ * React UI, the system card (Phase 4, React batch 7): system/SystemCard.tsx through the component harness
+ * (support/reactHarness.ts), against recorded results (data/recorded/reactSystemCard.*.json, recorded while still
+ * compared with the legacy SystemCard.js; the first seed written out, the rest as a digest).
  *
- * The card is rendered by a small wrapper per world that fills it with that world's own pieces (Structure, Cells,
+ * The card is rendered by a small wrapper that fills it with the module's own pieces (Structure, Cells,
  * Criticals, CalledShot, Profile, OfficerLine/OfficerLabel, SectionLabel, CardNote) from the same seeded fixture.
  * Names and rules text are real: the displayName strings and every data["Special"] piece of the PHP system files.
  *
  * jsdom has no layout. offsetWidth / offsetHeight / getBoundingClientRect are stubbed from the card's DOM and its
- * own inline styles (data-wide, the rules pane's width and column count, max-height, the wrapper's zoom), the same
- * in both worlds, so measuring, opening wide, placing and snapping the structure boxes all run. The viewport, the
+ * own inline styles (data-wide, the rules pane's width and column count, max-height, the wrapper's zoom), so measuring, opening wide, placing and snapping the structure boxes all run. The viewport, the
  * device pixel ratio, CSS.supports("zoom") and the browser's zoom flavour (rect in screen px or in own px) are seeded.
  *
- * Compared: the DOM after every step (snapped box styles, left/top), a layout probe (the expandos jsdom keeps off the
+ * Recorded: the DOM after every step (snapped box styles, left/top), a layout probe (the expandos jsdom keeps off the
  * style attribute: zoom, columnCount), uiEvents.relay (the touch card's close), isCardPinned, React's errors.
- * The page-wide Shift tracker is driven through real window events: both modules installed theirs at import, so
- * each world's card sees the same Shift state.
+ * The page-wide Shift tracker is driven through real window events (the module installed it at import).
  */
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import * as fs from 'fs';
 import * as path from 'path';
 import * as React from 'react';
-import * as LegacyCard from 'legacyReact/system/SystemCard';
 import * as TsCard from '../../source/public/client-ts/UI/reactJs/system/SystemCard';
 import theme from '../../source/public/client-ts/UI/reactJs/styled/theme';
-import { expectSameForAll, generate } from './support/compare';
+import { generate } from './support/compare';
 import { createRandom } from './support/random';
-import { expectSameComponent, snapshotText, type ComponentRun, type Step, type WorldTools } from './support/reactHarness';
+import { expectRecorded, expectRecordedForAll } from './support/recorded';
+import { runComponent, snapshotText, type ComponentRun, type Step, type WorldTools } from './support/reactHarness';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 type Rand = ReturnType<typeof createRandom>;
 
-const L = LegacyCard as Any;
 const T = TsCard as Any;
 const NOW = 1_800_000_000_000;
+/** Seeds written out (the rest as a digest). */
+const SHOWN = 1;
 
 // ── Real text from the PHP system files ─────────────────────────────────────────────────────────
 
@@ -57,7 +57,7 @@ function phpStrings(pattern: RegExp): string[] {
 const SPECIALS = phpStrings(/data\["Special"\]\s*\.?=\s*(["'])((?:[^\\]|\\.)*?)\1/g);
 const NAMES = [...new Set(phpStrings(/\$displayName\s*=\s*(["'])((?:[^\\]|\\.)*?)\1/g))];
 
-// ── Layout stubs (same model in both worlds) ────────────────────────────────────────────────────
+// ── Layout stubs ──────────────────────────────────────────────────────────────────────────────
 
 interface Ctx {
     tools: WorldTools;
@@ -265,7 +265,7 @@ function fixture(R: Rand, w: number, h: number): Fixture {
     };
 }
 
-/** The card with this world's own pieces as children. */
+/** The card with the module's own pieces as children. */
 function makeWrap(M: Any) {
     const h = React.createElement;
     const piece = (p: Any, i: number): React.ReactNode => {
@@ -289,12 +289,11 @@ function makeWrap(M: Any) {
         return h(M.default, { ...rest, subject: f.subject, name: f.name, id: f.id, chips: f.chips, rules: f.rules, footer: f.footer, closeEvent: f.closeEvent, boundingBox: f.boundingBox, avoidBox: f.avoidBox }, ...f.pieces.map(piece));
     };
 }
-const LegacyWrap = makeWrap(L);
 const TsWrap = makeWrap(T);
 
 // ── Steps ───────────────────────────────────────────────────────────────────────────────────────
 
-const pinned = () => Boolean(L.isCardPinned()) || Boolean(T.isCardPinned());
+const pinned = () => Boolean(T.isCardPinned());
 const log = (...entry: unknown[]) => current?.tools.log.push(entry);
 
 /** What the DOM snapshot can't see: expandos jsdom keeps off the style attribute, and the module's pinned card. */
@@ -388,26 +387,28 @@ function scenario(seed: number) {
 // ── Tests ───────────────────────────────────────────────────────────────────────────────────────
 
 describe('system/SystemCard', () => {
-    it('exports the same names', () => {
-        expect(Object.keys(T).sort()).toEqual(Object.keys(L).sort());
+    it('export names (recorded)', async () => {
+        await expectRecorded(Object.keys(T).sort(), 'reactSystemCard.exports');
         expect(SPECIALS.length).toBeGreaterThan(1000);
         expect(NAMES.length).toBeGreaterThan(300);
     });
 
-    it('minusSign and rangeDash agree', () => {
+    it('minusSign and rangeDash (recorded)', async () => {
         const R = createRandom(77);
         const inputs: unknown[] = ['-5', '-x', '5', '24-60', '1-2-3', 'a-b', '-1-2', -3, 0, null, undefined, '', ...generate(300, () => R.pick(VALUES))];
-        expectSameForAll('minusSign', inputs, L.minusSign, T.minusSign);
-        expectSameForAll('rangeDash', inputs, L.rangeDash, T.rangeDash);
+        await expectRecordedForAll('reactSystemCard.minusSign', inputs, (x) => [x, T.minusSign(x)], inputs.length);
+        await expectRecordedForAll('reactSystemCard.rangeDash', inputs, (x) => [x, T.rangeDash(x)], inputs.length);
     });
 
-    it('renders, lays out, snaps and closes the same (seeded cards)', () => {
+    it('renders, lays out, snaps and closes (seeded cards, recorded)', async () => {
         const SEEDS = 400;
         const runs: ComponentRun[] = [];
-        for (let seed = 1; seed <= SEEDS; seed++) {
-            runs.push(expectSameComponent(LegacyWrap, TsWrap, scenario(seed)));
+        await expectRecordedForAll('reactSystemCard.seeds', Array.from({ length: SEEDS }, (_, i) => i + 1), (seed) => {
+            const run = runComponent(TsWrap, scenario(seed));
+            runs.push(run);
             expect(pinned(), `seed ${seed}: pinned after unmount`).toBe(false);
-        }
+            return { errors: run.errors, calls: run.calls, snapshots: run.snapshots.map((x) => ({ label: x.label, dom: x.dom ?? null })) };
+        }, SHOWN);
         // guards against a vacuous run
         const text = runs.map((r) => r.snapshots.map((s) => snapshotText(s.dom)).join('|'));
         const probes = runs.flatMap((r) => r.calls.filter((c) => c[0] === 'probe')) as Any[];
