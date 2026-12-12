@@ -46,11 +46,17 @@ export async function expectRecorded(value: unknown, name: string): Promise<void
  * sweep keeps its whole strength in a small file. If only the digest changes, raise `shown` for a run to see where.
  */
 export async function expectRecordedForAll<I>(name: string, inputs: readonly I[], ts: (input: I) => unknown, shown = 50): Promise<void> {
-    const outcomes = inputs.map((input) => outcome(() => ts(input)));
-    const lines: unknown[] = outcomes.slice(0, shown);
-    if (outcomes.length > shown) {
-        const rest = outcomes.slice(shown).map((o) => JSON.stringify(o, special)).join('\n');
-        lines.push({ rest: outcomes.length - shown, sha256: createHash('sha256').update(rest).digest('hex') });
-    }
+    // the rest hashed one case at a time (the cases' JSON joined by newlines), so a sweep of big outcomes never
+    // holds them all at once
+    const lines: unknown[] = [];
+    const hash = createHash('sha256');
+    let rest = 0;
+    inputs.forEach((input) => {
+        const result = outcome(() => ts(input));
+        if (lines.length < shown) { lines.push(result); return; }
+        hash.update((rest > 0 ? '\n' : '') + JSON.stringify(result, special));
+        rest++;
+    });
+    if (rest > 0) lines.push({ rest, sha256: hash.digest('hex') });
     await expectRecorded(lines, name);
 }
