@@ -40,6 +40,7 @@ import { applyColours, modelMaterials, ownMaterials } from './modelColours';
 import { applyCamo } from './modelCamo';
 import { applyDamage, damageKey, damageShows, sparkTime } from './modelDamage';
 import { modelDamageOf } from './modelDamageState';
+import { rollOf } from './modelRoll';
 import { DEFAULT_MODEL_SCALE, type ModelSettings, ShipModelCatalog, shipModelCatalog, type SpinSettings } from './shipModelCatalog';
 import { customizationEmpty, parseCustomization, type ShipCustomization } from './playerEditable';
 import { isMapBackgroundOff } from './terrain/StarField';
@@ -725,6 +726,10 @@ export class ShipModels3D {
         if (!view3D) return holder;
         // a fighter's sprite does not turn (the flight turns them all); the model's own turn stays 0
         holder.rotation.z = hull.fighter ? 0 : hull.sprite.mesh.rotation.z;
+        // a rolled ship turned over round its long axis (modelRoll.ts): on the inner turn node, whose z turns the nose
+        // to +x - its x (applied after) is the ship's long axis
+        const turn = holder.children[0];
+        if (turn && !asteroid) turn.rotation.x = hull.fighter ? 0 : rollOf(icon, icon.ship);
         // world scale: x/y = icon scale * fit; z = scene z * holder z, made to match
         const fit = (holder.userData.fit as number) * settings.scale;
         const iconScale = icon.mesh.scale.x || 1;

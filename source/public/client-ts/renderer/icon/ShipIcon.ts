@@ -2168,7 +2168,7 @@ export function createShipIcon(): ShipIconConstructor {
         let key = sections.map(function (s: SectionArc) { return s.location + '@' + Math.round(s.start) + '-' + Math.round(s.end); }).join(',');
         if (key === this.lostSectionsKey) return;
         this.lostSectionsKey = key;
-        noteLostArcs(this, sections); //the 3D model's damage (modelDamageState.ts)
+        noteLostArcs(this, sections, Boolean(window.shipManager.movement.isRolled(ship))); //the 3D model's damage (modelDamageState.ts)
 
         let sprite = this.shipSprite;
         if (sections.length === 0) {

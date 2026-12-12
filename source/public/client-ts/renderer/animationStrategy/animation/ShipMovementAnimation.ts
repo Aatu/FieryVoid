@@ -14,6 +14,7 @@ import type { ThreeObject, Vector2 } from '../../../types/three';
 import type { Animation, AnimationConstructor } from './Animation';
 import type { IconMovement, MovementEntry } from '../../../types/entries';
 import { firstOf } from '../../../model/accessors';
+import { noteRoll, rollInTurn } from '../../modelRoll';
 import type { ShipIconContainer } from '../../icon/ShipIconContainer';
 import type { ShipIcon } from '../../icon/ShipIcon';
 import type { Offset } from '../../../model/hexagon/Offset';
@@ -123,6 +124,13 @@ export function createShipMovementAnimation(Animation: AnimationConstructor): Sh
         }
 
         const positionAndFacing = this.getPositionAndFacingAtTime(t);
+
+        // 3D: the model rolled as the turn opened; one that rolls this turn turns over through its move, eased (modelRoll.ts)
+        const roll = rollInTurn(this.shipIcon.ship, this.turn);
+        {
+            const progress = this.duration > 0 ? Math.min(Math.max((t - this.time) / this.duration, 0), 1) : (t >= this.time ? 1 : 0);
+            noteRoll(this.shipIcon, (roll.start ? Math.PI : 0) + (roll.flips ? Math.PI * easeInOut(progress) : 0));
+        }
 
         this.shipIcon.setPosition(positionAndFacing.position);
         this.shipIcon.setFacing(-positionAndFacing.facing);

@@ -14,7 +14,7 @@
 // every copy of them (camo, symbols, texts, the fade) runs the same patch and so shares them. Fighters get none.
 import {
     AddEquation, BufferAttribute, CustomBlending, OneFactor, OneMinusSrcAlphaFactor, BufferGeometry, Matrix4, Points, ShaderMaterial, Triangle, Vector2, Vector3, Vector4,
-    type Material, type Mesh, type Object3D
+    Group, type Material, type Mesh, type Object3D
 } from 'three';
 import { overlayAlpha } from './modelOverlay';
 import type { LostArc, ModelDamage } from './modelDamageState';
@@ -36,7 +36,7 @@ export const WEAR_FREQUENCY = 30;
  * SPARK_SPREAD apart (share of the ship's length: from half that to all of it from the cluster's middle, so never
  * on top of each other), and a spark's size (share of the ship's length).
  */
-export const SPARK_CLUSTERS_PER_SECTION = [3, 5] as const;
+export const SPARK_CLUSTERS_PER_SECTION = [6, 10] as const;
 export const SPARKS_PER_CLUSTER = [4, 8] as const;
 export const SPARK_SPREAD = 0.0045;
 export const SPARK_SIZE = 0.035;
@@ -50,7 +50,8 @@ export interface WearUniforms {
 
 const newWearUniforms = (): WearUniforms => ({
     modelWearSeed: { value: 0 },
-    modelWearSections: { value: Array.from({ length: MAX_LOST_SECTIONS }, () => new Vector4()) },
+    // w 0: no section (a Vector4 starts at w 1)
+    modelWearSections: { value: Array.from({ length: MAX_LOST_SECTIONS }, () => new Vector4(0, 0, 0, 0)) },
     modelWearToShip: { value: new Matrix4() },
 });
 /** For every undamaged material: no wear. */
@@ -133,15 +134,21 @@ export function applyDamage(holder: Object3D, damage: ModelDamage, seed: string,
         const mesh = object as Mesh;
         if (mesh.isMesh) meshes.push(mesh);
     });
-    // the ship's frame: the holder's own (the prow along x, port along y), in lengths of the ship
+    // the ship's frame: the prow along x, port along y, rolling with the hull (modelRoll.ts: the model's turn node,
+    // fitModel's, rolls it), so soot and sparks stay on their side of it; in lengths of the ship
+    const turn = holder.children[0] ?? holder;
+    const frame = new Group();
+    frame.name = 'damage frame';
+    frame.rotation.z = Math.PI / 2; // undoes the turn's nose (+y) to +x
+    turn.add(frame);
     const toShip = uniforms.modelWearToShip.value;
     const scale = new Matrix4().makeScale(1 / modelLength, 1 / modelLength, 1 / modelLength);
-    const follow = () => { toShip.copy(holder.matrixWorld).invert().premultiply(scale); };
+    const follow = () => { toShip.copy(frame.matrixWorld).invert().premultiply(scale); };
     for (const mesh of meshes) {
         for (const material of materialsOf(mesh.material)) wearOf.set(material, uniforms);
         mesh.onBeforeRender = follow;
     }
-    if (sections.length) addSparks(holder, meshes, sections, seed, modelLength);
+    if (sections.length) addSparks(holder, frame, meshes, sections, seed, modelLength);
 }
 
 /** The shared clock the sparks flicker by, seconds (ShipModels3D.sync). */
@@ -180,10 +187,10 @@ void main() {
 }
 `;
 
-/** The sparks: points on the hull over each lost section, hung off the holder (in its frame). */
-function addSparks(holder: Object3D, meshes: readonly Mesh[], sections: readonly { x: number; y: number; cosHalf: number }[], seed: string, modelLength: number): void {
+/** The sparks: points on the hull over each lost section, hung off the ship's frame (applyDamage), in it. */
+function addSparks(holder: Object3D, frame: Object3D, meshes: readonly Mesh[], sections: readonly { x: number; y: number; cosHalf: number }[], seed: string, modelLength: number): void {
     holder.updateMatrixWorld(true);
-    const toHolder = holder.matrixWorld.clone().invert();
+    const toHolder = frame.matrixWorld.clone().invert();
     // the hull's faces with how much each lies over a lost section, in the holder's frame
     const faces: { a: Vector3; b: Vector3; c: Vector3; weight: number }[] = [];
     let total = 0;
@@ -273,7 +280,7 @@ function addSparks(holder: Object3D, meshes: readonly Mesh[], sections: readonly
         // gone as the model turns into its side's colour (zoomed out), and with the model's fade
         material.uniforms.sparkFade!.value = (1 - overlayAlpha.value) * ((holder.userData.sparkOpacity as number | undefined) ?? 1);
     };
-    holder.add(sparks);
+    frame.add(sparks);
     holder.userData.sparks = sparks;
 }
 
