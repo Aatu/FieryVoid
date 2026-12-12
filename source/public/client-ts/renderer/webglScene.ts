@@ -5,6 +5,7 @@
 // THREE, jQuery, Settings, StarField and mathlib are read from window at call time.
 import { assignDrawOrder } from './drawOrder';
 import { GATE_FRAME_MS } from './gate3D';
+import { FOG_FRAME_MS, NebulaFog } from './nebulaFog3D';
 import { JumpVortexCones } from './jumpVortex3D';
 import { CameraRig3D } from './cameraRig3D';
 import { twoFingerMove, type FingerPair } from './touchGesture';
@@ -127,6 +128,8 @@ export class webglScene {
     declare lastSpinFrame?: number;
     /** The jump vortices as burning cones (jumpVortex3D.ts), made on the first frame. */
     declare jumpCones?: JumpVortexCones;
+    /** TEMPORARY: the fog experiment (nebulaFog3D.ts), EwButtons' fog button. */
+    declare nebulaFog?: NebulaFog;
     declare renderBurst: number;
     // Set outside the constructor.
     declare renderer: WebGLRenderer;
@@ -336,11 +339,13 @@ export class webglScene {
         const gateCamera = this.view3D && this.rig3D ? this.rig3D.camera : this.camera;
         const conesShown = this.jumpCones?.all().filter((cone) => cone.shown(gateCamera)) ?? [];
         const gateShown = conesShown.length > 0;
-        if (this.shipModels?.spinningInView || gateShown) {
+        const fogShown = Boolean(this.view3D && this.nebulaFog && this.nebulaFog.mode !== 'off');
+        if (this.shipModels?.spinningInView || gateShown || fogShown) {
             const now = performance.now();
             // a cone redraws faster while it opens or closes
             const gateFrame = Math.min(GATE_FRAME_MS, ...conesShown.map((cone) => cone.frameMs(now)));
-            spinning = now - (this.lastSpinFrame ?? 0) >= Math.min(this.shipModels?.spinningInView ? SPIN_FRAME_MS : Infinity, gateShown ? gateFrame : Infinity);
+            spinning = now - (this.lastSpinFrame ?? 0) >= Math.min(this.shipModels?.spinningInView ? SPIN_FRAME_MS : Infinity, gateShown ? gateFrame : Infinity,
+                fogShown ? FOG_FRAME_MS : Infinity);
             if (spinning) this.lastSpinFrame = now;
         }
 
@@ -377,6 +382,8 @@ export class webglScene {
         if (this.view3D && this.rig3D && this.shipModels) this.shipModels.renderBloom(this.renderer, this.scene, this.rig3D.camera);
         // the jump vortices' cones over the board
         this.jumpCones?.render(this.renderer, this.view3D && this.rig3D ? this.rig3D.camera : this.camera);
+        // TEMPORARY: the fog experiment, among the ships
+        if (this.view3D && this.rig3D && this.nebulaFog) this.nebulaFog.render(this.renderer, this.rig3D.camera, this.rig3D.target);
         this.scene.matrixWorldAutoUpdate = autoUpdate;
         animateZoom.call(this);
         this.starField.render();
@@ -457,6 +464,13 @@ export class webglScene {
         this.cameraChanged();
         // the on-screen 2D/3D button (EwButtons) follows this, whoever switched
         window.dispatchEvent(new CustomEvent('View3DToggled', { detail: { on } }));
+    }
+
+    /** TEMPORARY: the fog experiment's next mode (EwButtons' fog button). */
+    cycleFog(): string {
+        const mode = (this.nebulaFog ??= new NebulaFog()).cycle();
+        this.requestRender();
+        return mode;
     }
 
     /** After the 3D camera turned or tilted: DOM overlays re-anchor to the board, the scene repaints. */
@@ -771,7 +785,7 @@ export class webglScene {
 
 legacyPrototype(webglScene, [
     'init', 'receiveGamedata', 'customEvent', 'moveCamera', 'moveCameraTo', 'zoomCamera', 'requestRender', 'render',
-    'initEventListeners', 'setView3D', 'cameraChanged', 'turnByFingers', 'touchstart', 'touchmove', 'touchend', 'onWindowResize', 'keyDown', 'keyUp', 'mouseDown',
+    'initEventListeners', 'setView3D', 'cycleFog', 'cameraChanged', 'turnByFingers', 'touchstart', 'touchmove', 'touchend', 'onWindowResize', 'keyDown', 'keyUp', 'mouseDown',
     'mouseUp', 'mouseOut', 'mouseOver', 'mouseMove', 'doMouseMove', 'drag', 'click', 'fireEvent'
 ]);
 

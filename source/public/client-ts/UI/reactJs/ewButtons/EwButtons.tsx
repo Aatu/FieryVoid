@@ -14,6 +14,7 @@ interface EwButtonsState {
     originalBgImage: string | null; // #background's inline background-image before the first switch-off
     replayMode: boolean;
     view3D: boolean; // the board shows the 3D view (webglScene.setView3D)
+    fogMode: string; // TEMPORARY: the 3D fog experiment (nebulaFog3D.ts), its button cycles off / drift / volume
 }
 
 /** BackgroundPreferenceChanged's detail (the OPTIONS tab); read guarded. */
@@ -36,7 +37,8 @@ class EwButtons extends React.Component<object, EwButtonsState> {
             fbToggled: false,
             originalBgImage: null,
             replayMode: this.getReplayMode(),
-            view3D: Boolean(window.webglScene?.view3D)
+            view3D: Boolean(window.webglScene?.view3D),
+            fogMode: 'off'
         };
 
         this.showFriendlyEW = this.showFriendlyEW.bind(this);
@@ -95,6 +97,12 @@ class EwButtons extends React.Component<object, EwButtonsState> {
     }
 
     /** The 2D/3D button. The V key switches too; both end in View3DToggled. */
+    /** TEMPORARY: the fog experiment's next mode (off, drift, volume). */
+    cycleFog = () => {
+        const scene = window.webglScene as unknown as { cycleFog?: () => string };
+        this.setState({ fogMode: scene.cycleFog?.() ?? 'off' });
+    };
+
     toggleView3D() {
         window.webglScene.setView3D(!window.webglScene.view3D);
     }
@@ -254,6 +262,18 @@ class EwButtons extends React.Component<object, EwButtonsState> {
                         title={this.state.view3D ? "Switch to 2D view (V)" : "Switch to 3D view (V)"}
                     >
                         <ViewLabel $showing={this.state.view3D}>3D</ViewLabel>
+                    </ViewButton>
+                )}
+                {/* TEMPORARY: the 3D fog experiment (nebulaFog3D.ts) */}
+                {this.has3DView() && this.state.view3D && (
+                    <ViewButton
+                        $showing={this.state.fogMode !== 'off'}
+                        onMouseDown={this.cycleFog}
+                        title={'Fog: ' + this.state.fogMode + ' (click: next)'}
+                    >
+                        <ViewLabel $showing={this.state.fogMode !== 'off'} style={{ fontSize: 11 }}>
+                            {this.state.fogMode === 'off' ? 'FOG' : this.state.fogMode === 'drift' ? 'DRIFT' : 'VOL'}
+                        </ViewLabel>
                     </ViewButton>
                 )}
 
