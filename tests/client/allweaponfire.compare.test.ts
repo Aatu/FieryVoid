@@ -1,8 +1,9 @@
 /**
- * Legacy vs TS: AllWeaponFireAgainstShipAnimation - every shot at one ship in a replay.
- * Identical stubs for weaponManager/shipManager/combatLog/Structure, fresh weapon objects per
- * world (the animation mutates them), shared seedrandom (the animation re-seeds it per fire and
- * per shot target, so the ORDER of random draws is part of what is compared).
+ * AllWeaponFireAgainstShipAnimation - every shot at one ship in a replay, against recorded results
+ * (data/recorded/allweaponfire.*.json; recorded while still compared with the legacy client, the parts the TS changed
+ * on purpose - the camera pan's player override df4569c8f, a destroyed fighter's fade 50d52b5d2, the replay's fire
+ * timing - recorded as the TS answers). Stubs for weaponManager/shipManager/combatLog/Structure; seedrandom is
+ * re-seeded per fire and per shot target, so the ORDER of random draws is part of what is recorded.
  */
 import { SIMULTANEOUS_FIRE_SPREAD } from '../../source/public/client-ts/renderer/animationStrategy/animation/AllWeaponFireAgainstShipAnimation';
 import { CubicBezierCurve, QuadraticBezierCurve, Vector2, Vector3 } from 'three';
@@ -13,7 +14,7 @@ import { dropParticlePixelRatio } from './support/particlePixelRatio';
 import { boltScale } from '../../source/public/client-ts/renderer/animationStrategy/animation/effects/projectile';
 import { createFakeRenderer } from './support/fakeThree';
 import { expectRecorded } from './support/recorded';
-import { createLegacyWorld, loadJQuery, loadSeedRandom, runInWorld, type LegacyWorld } from './support/legacyWorld';
+import { loadJQuery, loadSeedRandom, type LegacyWorld } from './support/legacyWorld';
 import { toPlain } from './support/plain';
 import { installCanvasRecorder } from './support/recordingContext';
 
@@ -167,7 +168,7 @@ function stubs(log: unknown[]) {
 
 let realRandom: () => number;
 
-// TS-only: bolts slowed and shrunk (projectile.ts boltScale); compared as the legacy bolt, at 1
+// TS-only: bolts slowed and shrunk (projectile.ts boltScale); recorded at 1 (the legacy bolt)
 const tunedBolts = { ...boltScale };
 afterAll(() => { Object.assign(boltScale, tunedBolts); });
 
@@ -194,25 +195,12 @@ function threeWithRealCurves() {
 }
 
 describe('AllWeaponFireAgainstShipAnimation', () => {
-    it('groups, orders, seeds and draws every shot exactly as the legacy animation does', async () => {
+    it('groups, orders, seeds and draws every shot as recorded', async () => {
         vi.useFakeTimers();
         Object.defineProperty(document, 'hidden', { value: false, configurable: true });
         document.body.innerHTML = SHADERS;
 
-        const legacyLog: unknown[] = [];
-        installCanvasRecorder(legacyLog);
-        const legacyFake = threeWithRealCurves();
-        const legacy = createLegacyWorld(['client/lib/seedRandom.js', ...FILES], {
-            THREE: legacyFake.THREE, document, $: window.$, Config: { HEX_SIZE: 50 }, ...stubs(legacyLog),
-            setInterval: (fn: () => void, ms: number) => setInterval(fn, ms), clearInterval: (id: number) => clearInterval(id),
-            console: { warn: (...a: unknown[]) => legacyLog.push(['warn', String(a[0])]), log: () => undefined }
-        });
         const savedGamedata = window.gamedata;
-        window.gamedata = legacy.gamedata; // effects read window.gamedata; in the sandbox window IS the global
-        const legacyResult = await scenario(legacy, (s) => runInWorld(legacy, `Math.seedrandom(${JSON.stringify(s)})`), legacyLog);
-        legacyResult.three = toPlain(legacyFake.log);
-        vi.restoreAllMocks();
-
         const tsLog: unknown[] = [];
         document.body.innerHTML = SHADERS;
         installCanvasRecorder(tsLog);
@@ -230,23 +218,18 @@ describe('AllWeaponFireAgainstShipAnimation', () => {
         window.gamedata = savedGamedata;
 
         // Guards: the scenario really hit every animation path.
-        const types = (legacyResult.summary as Array<{ types: string[] }>)[0]!.types;
+        const types = (tsResult.summary as Array<{ types: string[] }>)[0]!.types;
         // 'wrapper' = the plain objects wrapping a laser, a proximity mine or a gravitic pull/shear.
         for (const type of ['TorpedoEffect', 'BoltEffect', 'MissileEffect', 'wrapper', 'CameraPositionAnimation', 'SystemDestroyedEffect']) expect(types, type).toContain(type);
-        const calls = new Set((legacyLog as unknown[][]).map((e) => e[0]));
+        const calls = new Set((tsLog as unknown[][]).map((e) => e[0]));
         for (const kind of ['logEntry', 'camera', 'Audio.play', 'getAll', 'getAllPre', 'scene.add']) expect(calls, kind).toContain(kind);
-        expect((legacyResult.losses as unknown[][])[0]!.length).toBeGreaterThan(0);
+        expect((tsResult.losses as unknown[][])[0]!.length).toBeGreaterThan(0);
 
         // TS-only uniform (effect particles scaled by the pixel ratio): see support/particlePixelRatio.ts.
 
         dropParticlePixelRatio(tsResult);
 
-        // Parts the TS changed on purpose (the camera pan's player override df4569c8f, a destroyed fighter's fade 50d52b5d2, the replay's fire timing): recorded TS answers (support/recorded.ts); the rest still as legacy.
-        const RECORDED = ['summary', 'losses', 'sceneObjects', 'pool', 'calls', 'three'];
-        for (const key of Object.keys(legacyResult)) {
-            if (RECORDED.includes(key)) { await expectRecorded(tsResult[key], `allweaponfire.${key}`); continue; }
-            expect(tsResult[key], `scenario part "${key}"`).toEqual(legacyResult[key]);
-        }
+        for (const key of Object.keys(tsResult)) await expectRecorded(tsResult[key], `allweaponfire.${key}`);
 
         // TS-only, the simultaneous replay (opts.simultaneous): the same fire, every shooter's weapons at about
         // the same time - each fire within SIMULTANEOUS_FIRE_SPREAD of the start (its shots 50 ms apart, as ever),

@@ -1,8 +1,8 @@
 /**
- * Legacy vs TS: AnimationStrategy, IdleAnimationStrategy and ReplayAnimationStrategy
- * (renderer/animationStrategy/). The strategies and the game's Animation are the real files of
- * each world. The animation classes the replay drives (compared on their own elsewhere) are
- * identical RECORDING stubs here, so what is compared is the strategy's own logic: which animations
+ * AnimationStrategy, IdleAnimationStrategy and ReplayAnimationStrategy (renderer/animationStrategy/), against recorded
+ * results (data/recorded/strategies.*.json, recorded while still compared with the legacy client). The strategies and
+ * the game's Animation are the real files. The animation classes the replay drives (tested on their own elsewhere) are
+ * RECORDING stubs here, so what is recorded is the strategy's own logic: which animations
  * it builds, with which arguments, at which times, in which order - and its three real helper
  * animations and section-loss renderer, played through a mocked clock.
  *
@@ -13,7 +13,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import ported from '../../source/public/client-ts/ported.json';
 import { DROPPED_FILES, loadPortedFiles } from '../../source/public/client-ts/publish';
 import { expectRecorded } from './support/recorded';
-import { createLegacyWorld, type LegacyWorld } from './support/legacyWorld';
+import type { LegacyWorld } from './support/legacyWorld';
 import { forInKeys, outcome, toPlain } from './support/plain';
 
 const NEEDED = /mathlib|hexagon\/|animationStrategy\/(AnimationStrategy|IdleAnimationStrategy|ReplayAnimationStrategy)\.js$|animation\/Animation\.js$/;
@@ -28,7 +28,7 @@ BrowserAnimation.prototype.builtinPlay = function () { return 'built-in'; };
 
 const TURN = 5;
 
-/** Identical recording stubs: the animation classes and the still-legacy managers. */
+/** Recording stubs: the animation classes and the managers. */
 function stubs(log: unknown[]) {
     const gamedata: Any = {
         turn: TURN, ships: [] as Any[],
@@ -317,14 +317,9 @@ afterEach(() => {
 });
 
 describe('animation strategies', () => {
-    it('build and play the same timelines as the legacy ones', async () => {
+    it('build and play the recorded timelines', async () => {
         vi.useFakeTimers();
         Object.defineProperty(document, 'hidden', { value: false, configurable: true });
-
-        const legacyLog: unknown[] = [];
-        const legacy = createLegacyWorld(FILES, { document, Date, ...stubs(legacyLog) });
-        const legacyResult = scenario(legacy, legacyLog);
-        legacyResult.log = toPlain(legacyLog);
 
         const tsLog: unknown[] = [];
         Object.assign(window, stubs(tsLog));
@@ -333,18 +328,19 @@ describe('animation strategies', () => {
         tsResult.log = toPlain(tsLog);
 
         // Guards: the replay reached every kind of animation and the helpers really played.
-        const kinds = new Set((legacyResult.informativeAnimations as Any[]).map((a) => a.kind ?? a.ctor));
+        const kinds = new Set((tsResult.informativeAnimations as Any[]).map((a) => a.kind ?? a.ctor));
         for (const kind of ['ParticleEmitterContainer', 'LogAnimation', 'ShipMovementAnimation', 'Camera', 'AllWeaponFire', 'HexFire', 'ShipJumpPoint', 'ShipJump', 'ShipDestroyed']) expect(kinds, kind).toContain(kind);
         // The real helpers (pre-fire moves, drifts, synced pods); the section-loss renderer is a plain object.
-        const helpers = (legacyResult.informativeAnimations as Any[]).filter((a) => !a.kind && a.ctor !== 'Object');
-        expect((legacyResult.informativeAnimations as Any[]).some((a) => a.ctor === 'Object')).toBe(true);
+        // (TS-only: the vortices' VortexLifecycle is a helper of its own, not built on the browser's Animation.)
+        const helpers = (tsResult.informativeAnimations as Any[]).filter((a) => !a.kind && a.ctor !== 'Object' && a.ctor !== 'VortexLifecycle');
+        expect((tsResult.informativeAnimations as Any[]).some((a) => a.ctor === 'Object')).toBe(true);
         expect(helpers.length).toBeGreaterThan(5);
         expect(helpers.every((a) => a.builtin)).toBe(true); // the built-in Animation's prototype, as on the page
-        const calls = new Set((legacyLog as Any[]).map((e) => e[0]));
+        const calls = new Set((tsLog as Any[]).map((e) => e[0]));
         for (const call of ['icon.setPosition', 'icon.setFacing', 'icon.setHeading', 'placeTerrain', 'icon.setLostSections', 'icon.hideFighters', 'logDestroyed', 'shipPositionAtTime', 'playbackRate=']) expect(calls, call).toContain(call);
 
         // TS-only: the PHASE replay is the simultaneous one (renderer/replaySettings.ts) - each step waits for the
-        // last animation of the one before (phaseEnd), which legacy's PHASE never did. Compared apart from legacy, below.
+        // last animation of the one before (phaseEnd), which legacy's PHASE never did. Checked on its own, below.
         const isPhasePart = (key: string) => key.startsWith('phase');
         const withoutPhaseRun = (log: unknown) => {
             const out: unknown[] = [];
@@ -356,22 +352,19 @@ describe('animation strategies', () => {
             return out;
         };
         // Parts the TS changed on purpose (the replay's timeline: eased moves and turns, jumps and vortices in the
-        // movement, hangar launches, fighter fades): recorded TS answers (support/recorded.ts); the rest still as legacy.
+        // movement, hangar launches, fighter fades) were recorded as TS answers; the rest (strategies.parts) as legacy answered.
         const RECORDED = ['informativeTimes', 'informativeAnimations', 'informativeFiring', 'informativeEnd',
             'defaultTimes', 'defaultAnimations', 'defaultFiring', 'defaultEnd', 'log'];
-        for (const key of Object.keys(legacyResult)) {
+        const parts: Record<string, unknown> = {};
+        for (const key of Object.keys(tsResult)) {
             if (isPhasePart(key)) continue;
             if (RECORDED.includes(key)) {
                 await expectRecorded(key === 'log' ? withoutPhaseRun(tsResult.log) : tsResult[key], `strategies.${key}`);
                 continue;
             }
-            if (key === 'log') {
-                expect(withoutPhaseRun(tsResult.log), 'scenario log, the phase replay left out').toEqual(withoutPhaseRun(legacyResult.log));
-                continue;
-            }
-            expect(tsResult[key], `scenario part "${key}"`).toEqual(legacyResult[key]);
+            parts[key] = tsResult[key];
         }
-        expect(Object.keys(tsResult).filter(isPhasePart).sort()).toEqual(Object.keys(legacyResult).filter(isPhasePart).sort());
+        await expectRecorded(parts, 'strategies.parts');
 
         // The simultaneous (PHASE) replay: every move starts together; the firing phase starts when the last move ends,
         // but ships fire while they move (2f4e1d2f9): a shot starts from the movement's start to 75% of the way through it
@@ -385,7 +378,7 @@ describe('animation strategies', () => {
         const moveEnd = Math.max(...moves.map((a) => a.time + a.duration));
         expect(moveStart).toBe(0);
         expect(fireStart).toBeGreaterThanOrEqual(moveEnd);
-        expect(fireStart).toBeGreaterThan((legacyResult.phaseTimes as number[])[1]!); // legacy's PHASE fired before the moves ended
+        expect(fireStart).toBeGreaterThan(0); // legacy's PHASE fired at 0 (its phaseTimes were [0, 0, 4400]), before the moves ended
         const fires = timed.filter((a) => a.kind === 'AllWeaponFire');
         expect(fires.length).toBeGreaterThan(0);
         expect(fires.every((a) => a.time >= moveStart && (a.time >= fireStart || a.time <= moveStart + 0.75 * (moveEnd - moveStart)))).toBe(true);

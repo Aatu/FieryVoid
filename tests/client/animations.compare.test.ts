@@ -1,11 +1,14 @@
 /**
- * Legacy vs TS: the replay animations ShipMovementAnimation, LogAnimation, CameraPositionAnimation,
- * ShipDestroyedAnimation, ShipJumpAnimation, FireAnimationHelper and HexTargetedWeaponFireAnimation.
+ * The replay animations ShipMovementAnimation, LogAnimation, CameraPositionAnimation, ShipDestroyedAnimation,
+ * ShipJumpAnimation, FireAnimationHelper and HexTargetedWeaponFireAnimation, against recorded results
+ * (data/recorded/animations.*.json; recorded while still compared with the legacy client, the parts the TS changed on
+ * purpose - eased moves and turns 0269065de/06c41eff4/769becee6, the camera pan's player override df4569c8f, the
+ * replay's jump and fire changes - recorded as the TS answers).
  *
  * Curves need real maths, so the fake THREE borrows the REAL curve and vector classes from the
- * `three` package (they don't draw UUIDs from Math.random, which would desynchronise the seeded
- * stream between the worlds); everything else stays recorded. gamedata, shipManager,
- * weaponManager, combatLog, ShipIcon and ThoughtWave are still legacy: identical stubs in both.
+ * `three` package (they don't draw UUIDs from Math.random, which would disturb the seeded
+ * stream); everything else stays recorded. gamedata, shipManager, weaponManager, combatLog, ShipIcon and ThoughtWave
+ * are stubs.
  */
 import { CubicBezierCurve, QuadraticBezierCurve, Vector2, Vector3 } from 'three';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -14,7 +17,7 @@ import { DROPPED_FILES, loadPortedFiles } from '../../source/public/client-ts/pu
 import { dropParticlePixelRatio } from './support/particlePixelRatio';
 import { createFakeRenderer } from './support/fakeThree';
 import { expectRecorded } from './support/recorded';
-import { createLegacyWorld, loadSeedRandom, runInWorld, type LegacyWorld } from './support/legacyWorld';
+import { loadSeedRandom, type LegacyWorld } from './support/legacyWorld';
 import { toPlain } from './support/plain';
 
 const NEEDED = /mathlib|hexagon\/|HexagonMath|coordinateConverter|animationStrategy\/animation\//;
@@ -41,8 +44,8 @@ function createAudioClass(log: unknown[]) {
     };
 }
 
-/** Stubs for the still-legacy collaborators, recording into `log`. */
-function legacyStubs(log: unknown[]) {
+/** Stubs for the collaborators, recording into `log`. */
+function collaboratorStubs(log: unknown[]) {
     return {
         gamedata: { playAudio: true, turn: 3 },
         webglScene: { camera: { position: { x: 5, y: -5 } }, moveCameraTo: (p: { x: number; y: number }) => log.push(['camera', p.x, p.y]) },
@@ -194,22 +197,13 @@ afterEach(() => {
 });
 
 describe('replay animations', () => {
-    it('move, pan, log, fade and fire exactly as the legacy animations do', async () => {
+    it('move, pan, log, fade and fire as recorded', async () => {
         document.body.innerHTML = SHADERS;
-        const legacyLog: unknown[] = [];
-        const legacyFake = threeWithRealCurves();
-        const legacy = createLegacyWorld(['client/lib/seedRandom.js', ...FILES], {
-            THREE: legacyFake.THREE, document, Config: { HEX_SIZE: 50 }, ...legacyStubs(legacyLog),
-            console: { warn: (...a: unknown[]) => legacyLog.push(['warn', String(a[0])]), log: () => undefined }
-        });
-        const legacyResult = await scenario(legacy, (s) => runInWorld(legacy, `Math.seedrandom(${JSON.stringify(s)})`), legacyLog);
-        legacyResult.three = toPlain(legacyFake.log);
-
         const tsLog: unknown[] = [];
         const tsFake = threeWithRealCurves();
         window.THREE = tsFake.THREE as unknown as typeof window.THREE;
         window.Config = { HEX_SIZE: 50 };
-        const stubs = legacyStubs(tsLog);
+        const stubs = collaboratorStubs(tsLog);
         vi.stubGlobal('Audio', stubs.Audio);
         const { Audio: _audio, ...windowStubs } = stubs;
         Object.assign(window, windowStubs);
@@ -219,17 +213,12 @@ describe('replay animations', () => {
         tsResult.three = toPlain(tsFake.log);
 
         // Guards: the scenario really animated, logged, faded, cycled modes and played sounds.
-        const kinds = new Set((legacyLog as unknown[][]).map((e) => e[0]));
+        const kinds = new Set((tsLog as unknown[][]).map((e) => e[0]));
         for (const kind of ['icon.pos', 'icon.facing', 'icon.heading', 'icon.opacity', 'camera', 'log.fire', 'log.destroyed', 'log.remove', 'changeFiringMode', 'Audio.play', 'getAllHexTargetedBallistics']) expect(kinds, kind).toContain(kind);
 
         expect((tsLog as unknown[][]).filter((e) => e[0] === 'stuckChangeFiringMode')).toHaveLength(2);
         // TS-only uniform (effect particles scaled by the pixel ratio): see support/particlePixelRatio.ts.
         dropParticlePixelRatio(tsResult);
-        // Parts the TS changed on purpose (eased moves and turns 0269065de/06c41eff4/769becee6, the camera pan's player override df4569c8f, the replay's jump and fire changes): recorded TS answers (support/recorded.ts); the rest still as legacy.
-        const RECORDED = ['positions', 'turn1', 'fireHelper', 'log', 'hexFire', 'shapes', 'calls', 'three'];
-        for (const key of Object.keys(legacyResult)) {
-            if (RECORDED.includes(key)) { await expectRecorded(tsResult[key], `animations.${key}`); continue; }
-            expect(tsResult[key], `scenario part "${key}"`).toEqual(legacyResult[key]);
-        }
+        for (const key of Object.keys(tsResult)) await expectRecorded(tsResult[key], `animations.${key}`);
     });
 });

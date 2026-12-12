@@ -1,13 +1,15 @@
 /**
- * Legacy vs TS: the "Current Target" initializationUpdate that laser.js copies into HeavyLaser, NeutronLaser,
+ * The "Current Target" initializationUpdate that laser.js copies into HeavyLaser, NeutronLaser,
  * ImprovedNeutronLaser, PowerLaser, MedPowerLaser and SpinalLaser (one shared helper in the TS laser.ts).
  * classfiles.compare.test.ts reaches it with data that never holds a "Current Target" already, so the delete
  * branch went unchecked; this pins both branches over edge values: overloading flags of many shapes, sustained
- * targets as {} / [] / one / two keys, a target getShip can't find, data with and without an old entry.
+ * targets as {} / [] / one / two keys, a target getShip can't find, data with and without an old entry. Against a
+ * recording (data/recorded/laserSustainedTarget.log.json, recorded while still compared with the legacy client).
  */
 import { afterEach, describe, expect, it } from 'vitest';
-import { legacyClassWorld, tsClassWorld, type ClassWorld } from './support/classFiles';
+import { tsClassWorld, type ClassWorld } from './support/classFiles';
 import { outcome, toPlain } from './support/plain';
+import { expectRecorded } from './support/recorded';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -46,16 +48,15 @@ function run(W: Any): unknown[] {
 }
 
 describe('laser.js sustained-laser initializationUpdate', () => {
-    it('matches legacy for every class and edge value', () => {
-        const legacy = run(legacyClassWorld(1, [LASER]).W as Any);
+    it('answers as recorded for every class and edge value', async () => {
         const tsW = tsClassWorld(1, [LASER]);
         open.push(tsW);
         const ts = run(tsW.W as Any);
-        expect(ts).toEqual(legacy);
+        await expectRecorded(ts, 'laserSustainedTarget.log');
         // guards: both branches ran, and a missing target threw
-        const flat = JSON.stringify(legacy);
+        const flat = JSON.stringify(ts);
         expect(flat).toContain('"Current Target":"Five"');
         expect(flat).toContain('"threw"');
-        expect(legacy.filter((e: Any) => Array.isArray(e) && e[3] !== '{}' && !('Current Target' in (e[5] ?? {}))).length).toBeGreaterThan(0);
+        expect(ts.filter((e: Any) => Array.isArray(e) && e[3] !== '{}' && !('Current Target' in (e[5] ?? {}))).length).toBeGreaterThan(0);
     });
 });

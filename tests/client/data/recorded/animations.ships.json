@@ -1,0 +1,5 @@
+[
+{"duration":4000,"opacity":0,"triggered":[true,true],"explosion":"ShipExplosion"},
+{"duration":4000,"opacity":0,"triggered":[true,"~undefined"],"explosion":"ShipJumpPoint"},
+{"duration":2600,"opacity":0,"triggered":[false,"~undefined"],"explosion":null}
+]
