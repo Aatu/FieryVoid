@@ -1,5 +1,7 @@
 /**
- * React UI (Phase 4): ShipWindow's drag / resize / screen-fit engine, legacy .js vs .tsx.
+ * React UI (Phase 4): ShipWindow's drag / resize / screen-fit engine (.tsx), against recorded logs
+ * (data/recorded/reactShipWindowDrag.*.json, recorded while still compared with the legacy .js, so they hold what
+ * legacy did).
  *
  * Scope: the pointer engine (onDragStart/Move/End: touch pointers and non-primary buttons ignored, header vs
  * grip vs .shipwindow-nodrag, setPointerCapture succeeding or throwing -> document listeners, pointerId
@@ -13,18 +15,17 @@
  * reactShipWindow.compare.test.ts's.
  *
  * The window is the unrevealed-mine variant (header, grab-slop underlay, resize grip and nothing else to mock);
- * every child component is mocked at both paths anyway. Windows are mounted inside a host that opens / closes /
+ * every child component is mocked anyway. Windows are mounted inside a host that opens / closes /
  * re-renders them on a step, one per screen side, so savedWindowPositions and the per-side scale carry between
  * windows of one page. The module state (savedWindowPositions, sessionUserScale) is per module instance: each
- * world of each scenario imports a fresh copy (vi.resetModules), the same way for both.
+ * scenario imports a fresh copy (vi.resetModules).
  *
  * jsdom has no layout: the window's geometry is a model (natural size per side, docked position, left/top from
- * the inline style, transform scale and origin from the inline style, max-height), identical in both worlds;
+ * the inline style, transform scale and origin from the inline style, max-height);
  * the viewport, matchMedia, scroll position, localStorage, Date.now and pointer capture are stubs driven by the
- * scenario. Gesture coordinates are taken relative to the window's modelled rect, so both worlds get the same
- * input as long as they agree.
+ * scenario. Gesture coordinates are taken relative to the window's modelled rect.
  *
- * Compared, entry by entry: the inline style of every open window after every step, localStorage writes and
+ * Recorded, entry by entry: the inline style of every open window after every step, localStorage writes and
  * reads and its contents, listeners added / removed on document / window / the window element and the set still
  * live (after unmount too), pointer capture set / release, scrollTo calls, uiEvents.relay calls, whether each
  * dispatched event's default was prevented, debug console output, errors.
@@ -34,6 +35,7 @@ import * as React from 'react';
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { createRandom } from './support/random';
+import { expectRecordedForAll } from './support/recorded';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -42,20 +44,14 @@ type Side = 'left' | 'right';
 
 (globalThis as Any).IS_REACT_ACT_ENVIRONMENT = true;
 
-// ── Children mocked at both paths (the mine window renders none of them; this keeps imports light) ──
+// ── Children mocked (the mine window renders none of them; this keeps imports light) ──
 
 const childStub = vi.hoisted(() => () => ({ default: () => null, ManoeuvreStats: () => null, EnhancementsPanel: () => null, StatsIcon: () => null, officerSummaryLine: () => null }));
-vi.mock('./legacy/client/UI/reactJs/shipWindow/ShipSection.js', childStub);
 vi.mock('../../source/public/client-ts/UI/reactJs/shipWindow/ShipSection.tsx', childStub);
-vi.mock('./legacy/client/UI/reactJs/shipWindow/ShipWindowEw.js', childStub);
 vi.mock('../../source/public/client-ts/UI/reactJs/shipWindow/ShipWindowEw.tsx', childStub);
-vi.mock('./legacy/client/UI/reactJs/shipWindow/FighterList.js', childStub);
 vi.mock('../../source/public/client-ts/UI/reactJs/shipWindow/FighterList.tsx', childStub);
-vi.mock('./legacy/client/UI/reactJs/shipWindow/HitChartPanel.js', childStub);
 vi.mock('../../source/public/client-ts/UI/reactJs/shipWindow/HitChartPanel.tsx', childStub);
-vi.mock('./legacy/client/UI/reactJs/shipWindow/ShipNotesPanel.js', childStub);
 vi.mock('../../source/public/client-ts/UI/reactJs/shipWindow/ShipNotesPanel.tsx', childStub);
-vi.mock('./legacy/client/UI/reactJs/system/ShipInfo.js', childStub);
 vi.mock('../../source/public/client-ts/UI/reactJs/system/ShipInfo.tsx', childStub);
 
 const SEEDS = Number(process.env.SWDRAG_SEEDS || 250);
@@ -487,16 +483,14 @@ function errorText(error: unknown): string {
     return e && typeof e === 'object' && 'message' in e ? `${e.name}: ${String(e.message).replace(/\bwindow\./g, '')}` : String(error);
 }
 
-async function loadShipWindow(kind: 'legacy' | 'ts'): Promise<React.ComponentType<Any>> {
+async function loadShipWindow(): Promise<React.ComponentType<Any>> {
     vi.resetModules();
-    const mod: Any = kind === 'legacy'
-        ? await import('legacyReact/shipWindow/ShipWindow')
-        : await import('../../source/public/client-ts/UI/reactJs/shipWindow/ShipWindow');
+    const mod: Any = await import('../../source/public/client-ts/UI/reactJs/shipWindow/ShipWindow');
     return mod.default;
 }
 
-async function runWorld(kind: 'legacy' | 'ts', scenario: Scenario): Promise<unknown[][]> {
-    const SW = await loadShipWindow(kind);
+async function runTs(scenario: Scenario): Promise<unknown[][]> {
+    const SW = await loadShipWindow();
     const Host = makeHost(SW);
     const cfg: Config = JSON.parse(JSON.stringify(scenario.config));
     const world: World = {
@@ -542,16 +536,29 @@ async function runWorld(kind: 'legacy' | 'ts', scenario: Scenario): Promise<unkn
     return world.log;
 }
 
-async function expectSame(scenario: Scenario): Promise<unknown[][]> {
-    const expected = await runWorld('legacy', scenario);
-    const actual = await runWorld('ts', scenario);
-    const n = Math.max(expected.length, actual.length);
-    for (let i = 0; i < n; i++) {
-        if (JSON.stringify(actual[i]) !== JSON.stringify(expected[i])) {
-            expect(actual[i], `${scenario.label}: log entry ${i} (previous: ${JSON.stringify(expected[i - 1])})`).toEqual(expected[i]);
-        }
+
+// ── Recordings ──────────────────────────────────────────────────────────────────────────────────
+
+/** How many of `items`, written out whole, fit in `budget` bytes of JSON (at least `min`); a recording takes that many
+ *  written out and the rest as a count and a digest. */
+function fitting(items: readonly unknown[], budget: number, min = 0): number {
+    let used = 0, n = 0;
+    for (const item of items) {
+        used += (JSON.stringify(item) ?? '').length + 2;
+        if (used > budget && n >= min) break;
+        n++;
     }
-    return expected;
+    return n;
+}
+
+/** Recorded logs: every scenario's TS log in `<name>.seeds` (as many written out whole as fit in `budget`, the rest as a
+ *  digest); when not even the first fits, `<name>.firstSeed` writes out the first scenario's log entry by entry, as far
+ *  as `budget` goes, so a change there shows as a readable diff. */
+async function recordLogs(name: string, logs: ReadonlyArray<unknown[][]>, budget: number): Promise<void> {
+    const shown = fitting(logs, budget);
+    await expectRecordedForAll(`${name}.seeds`, logs, (l) => l, shown);
+    if (shown > 0) return;
+    await expectRecordedForAll(`${name}.firstSeed`, logs[0]!, (e) => e, fitting(logs[0]!, budget, 1));
 }
 
 // ── Scenario generation ────────────────────────────────────────────────────────────────────────
@@ -737,15 +744,21 @@ function report(name: string, value: unknown) {
     if (process.env.SWDRAG_GUARDS) process.stdout.write(`GUARDS ${name} ${JSON.stringify(value)}\n`);
 }
 
-describe('ShipWindow drag / resize / screen fit: legacy .js vs .tsx', () => {
+describe('ShipWindow drag / resize / screen fit (recorded)', () => {
     const allLogs: unknown[][][] = [];
 
     it('directed scenarios', async () => {
-        for (const scenario of DIRECTED) allLogs.push(await expectSame(scenario));
+        const logs: unknown[][][] = [];
+        for (const scenario of DIRECTED) logs.push(await runTs(scenario));
+        await recordLogs('reactShipWindowDrag.directed', logs, 70_000);
+        allLogs.push(...logs);
     });
 
     it(`${SEEDS} seeded gesture sequences`, async () => {
-        for (let seed = 1; seed <= SEEDS; seed++) allLogs.push(await expectSame(randomScenario(seed)));
+        const logs: unknown[][][] = [];
+        for (let seed = 1; seed <= SEEDS; seed++) logs.push(await runTs(randomScenario(seed)));
+        await recordLogs('reactShipWindowDrag', logs, 70_000);
+        allLogs.push(...logs);
     });
 
     it('guards: the scenarios reach every branch', () => {

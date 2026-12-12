@@ -1,16 +1,17 @@
 /**
  * React UI, system menus C (Phase 4): GraviticAugmenterMenu, SystemPowerSettings and JumpEngineMenu,
- * legacy .js vs .tsx, through the component harness (support/reactHarness.ts).
+ * (.tsx) against recorded runs (data/recorded/reactSystemMenusC.*.json, recorded while still compared
+ * with the legacy .js, so they hold what legacy did), through the component harness
+ * (support/reactHarness.ts).
  *
- * GraviticAugmenterMenu and JumpEngineMenu get the REAL legacy classes (GraviticAugmenter from
- * supportWeapons.js, JumpEngine from baseSystems.js, run once in a vm sandbox); each world builds its own
- * instances from the same seed and points the sandbox's globals at its own gamedata / shipManager /
- * weaponManager / webglScene (the menus read the same objects from the jsdom window). SystemPowerSettings
+ * GraviticAugmenterMenu and JumpEngineMenu get the REAL classes (the ported GraviticAugmenter from
+ * supportWeapons.js, JumpEngine from baseSystems.js, loaded once); each run builds its own instances from the
+ * seed, and the classes and menus read its gamedata / shipManager / weaponManager / webglScene from the jsdom window. SystemPowerSettings
  * reads only fields and shipManager.power, so it gets seeded stand-ins shaped like the systems it is
  * opened for (reactor, jump engine, scanner, weapons, Thirdspace shield, capacitor ...), with a power
  * model whose clickMinus really lowers the boost (the menu's boost-clearing loop depends on it).
  *
- * Compared: the rendered DOM after every step, the calls that leave the menu (webglScene.customEvent,
+ * Recorded: the rendered DOM after every step, the calls that leave the menu (webglScene.customEvent,
  * shipManager.power actions, weaponManager.selectWeapon / unSelectWeapon / removeFiringOrder, the
  * systems' do* / set* / updateRotationNotes - logged from the prototypes), whether each event reached
  * the parent or had its default prevented, the state of the props' objects after every step, a re-render
@@ -18,15 +19,13 @@
  */
 import * as React from 'react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import LegacyGravitic from 'legacyReact/system/GraviticAugmenterMenu';
-import LegacyPower from 'legacyReact/system/SystemPowerSettings';
-import LegacyJump from 'legacyReact/system/JumpEngineMenu';
 import TsGravitic from '../../source/public/client-ts/UI/reactJs/system/GraviticAugmenterMenu';
 import TsPower from '../../source/public/client-ts/UI/reactJs/system/SystemPowerSettings';
 import TsJump from '../../source/public/client-ts/UI/reactJs/system/JumpEngineMenu';
 import { MODEL_FILES, digest } from './support/classFiles';
-import { createLegacyWorld } from './support/legacyWorld';
+import { loadPortedFiles } from '../../source/public/client-ts/publish';
 import { createRandom } from './support/random';
+import { expectRecordedForAll } from './support/recorded';
 import {
     runComponent, snapshotText,
     type ComponentRun, type ComponentScenario, type LogEntry, type Step, type WorldTools
@@ -56,16 +55,15 @@ const LOGGED: Record<string, string[]> = {
 };
 
 beforeAll(() => {
-    const mathlib = {
+    W = window; // the ported classes look each other up on window (instanceof, base classes), as on the page
+    // the one mathlib member the classes use (GraviticAugmenter), read from the window
+    W.mathlib = {
         arrayIsEmpty(array: Any) {
             for (const _ in array) return false;
             return true;
         }
     };
-    W = createLegacyWorld(
-        [...MODEL_FILES, 'client/model/weapon/antimatter.js', 'client/model/system/baseSystems.js', 'client/model/weapon/supportWeapons.js'],
-        { mathlib }
-    );
+    loadPortedFiles([...MODEL_FILES, 'client/model/system/baseSystems.js', 'client/model/weapon/supportWeapons.js', 'client/model/weapon/antimatter.js'], W);
     for (const [cls, methods] of Object.entries(LOGGED)) {
         const proto = W[cls].prototype;
         for (const m of methods) {
@@ -84,17 +82,55 @@ afterEach(() => {
     current = undefined;
 });
 
-/** expectSameComponent, allowing the TS port's `window.X` in an error text where legacy says `X`. */
-function expectSame(legacy: React.ComponentType<Any>, ts: React.ComponentType<Any>, scenario: ComponentScenario): ComponentRun {
-    const expected = runComponent(legacy, scenario);
+/** A TS run, taken for the current test's recording (error texts without the TS port's `window.`, as the legacy
+ *  comparison compared them: legacy said bare `X`). */
+function runRecorded(ts: React.ComponentType<Any>, scenario: ComponentScenario): ComponentRun {
     const actual = runComponent(ts, scenario);
-    expect(actual.errors.map((e) => e.replace(/\bwindow\./g, '')), `${scenario.label}: errors`).toEqual(expected.errors);
-    expect(actual.calls, `${scenario.label}: outgoing calls`).toEqual(expected.calls);
-    expect(actual.snapshots.map((s) => s.label)).toEqual(expected.snapshots.map((s) => s.label));
-    expected.snapshots.forEach((snapshot, i) => {
-        expect(actual.snapshots[i]?.dom, `${scenario.label}: DOM after ${snapshot.label}`).toEqual(snapshot.dom);
+    taken.push({
+        errors: actual.errors.map((e) => e.replace(/\bwindow\./g, '')), calls: actual.calls,
+        snapshots: actual.snapshots.map((s) => ({ label: s.label, dom: s.dom }))
     });
-    return expected;
+    return actual;
+}
+
+// ── Recordings ──────────────────────────────────────────────────────────────────────────────────
+
+type RecordedRun = { errors: string[]; calls: unknown[]; snapshots: Array<{ label: string; dom: unknown }> };
+
+/** The TS runs of the current test (errors, outgoing calls, DOM after each step: what the legacy comparison compared),
+ *  recorded once it ends as `reactSystemMenusC.<describe>` (the describe's later tests get `.2`, `.3`... by position). */
+const taken: RecordedRun[] = [];
+afterEach(async (ctx) => {
+    const runs = taken.splice(0);
+    if (!runs.length) return;
+    const suite = ctx.task.suite!;
+    const index = suite.tasks.indexOf(ctx.task);
+    const base = `reactSystemMenusC.${suite.name.replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '')}`;
+    await recordRuns(index === 0 ? base : `${base}.${index + 1}`, runs);
+});
+
+/** How many of `items`, written out whole, fit in `budget` bytes of JSON (at least `min`); a recording takes that many
+ *  written out and the rest as a count and a digest. */
+function fitting(items: readonly unknown[], budget: number, min = 0): number {
+    let used = 0, n = 0;
+    for (const item of items) {
+        used += (JSON.stringify(item) ?? '').length + 2;
+        if (used > budget && n >= min) break;
+        n++;
+    }
+    return n;
+}
+
+/** Recorded runs: every TS run in `<name>.seeds` (as many written out whole as fit in `budget`, the rest as a digest);
+ *  when not even the first fits, `<name>.firstSeed` writes out the first run's snapshots, calls and errors line by
+ *  line, as far as `budget` goes, so a change there shows as a readable diff. */
+async function recordRuns(name: string, runs: readonly RecordedRun[], budget = 25_000): Promise<void> {
+    const shown = fitting(runs, budget);
+    await expectRecordedForAll(`${name}.seeds`, runs, (r) => r, shown);
+    if (shown > 0) return;
+    const r = runs[0]!;
+    const lines = [...r.snapshots, ...r.calls.map((call) => ({ call })), { errors: r.errors }];
+    await expectRecordedForAll(`${name}.firstSeed`, lines, (e) => e, fitting(lines, budget, 1));
 }
 
 /** The component inside a parent that logs the events reaching it, so a missing stopPropagation shows. */
@@ -106,7 +142,6 @@ function wrapped(Component: React.ComponentType<Any>): React.ComponentType<Any> 
     };
 }
 const C = {
-    legacy: { Gravitic: wrapped(LegacyGravitic), Power: wrapped(LegacyPower), Jump: wrapped(LegacyJump) },
     ts: { Gravitic: wrapped(TsGravitic), Power: wrapped(TsPower), Jump: wrapped(TsJump) }
 };
 
@@ -182,7 +217,7 @@ describe('GraviticAugmenterMenu', () => {
         for (let seed = 1; seed <= SEEDS; seed++) {
             const random = createRandom(seed * 41 + 11);
             const steps = clickSteps(random, random.int(3, 7));
-            const run = expectSame(C.legacy.Gravitic, C.ts.Gravitic, {
+            const run = runRecorded(C.ts.Gravitic, {
                 label: `Gravitic ${seed}`,
                 setup: (tools) => {
                     const r = createRandom(seed);
@@ -267,7 +302,7 @@ describe('SystemPowerSettings', () => {
         for (let seed = 1; seed <= SEEDS; seed++) {
             const random = createRandom(seed * 23 + 5);
             const steps = clickSteps(random, random.int(3, 8), ['click', 'click', 'contextmenu']);
-            const run = expectSame(C.legacy.Power, C.ts.Power, {
+            const run = runRecorded(C.ts.Power, {
                 label: `Power ${seed}`,
                 setup: (tools) => {
                     const r = createRandom(seed);
@@ -359,7 +394,7 @@ describe('SystemPowerSettings', () => {
         const runs: ComponentRun[] = [];
         for (const type of ['click', 'contextmenu']) {
             for (const boost of [0, 1, 3]) {
-                const run = expectSame(C.legacy.Power, C.ts.Power, {
+                const run = runRecorded(C.ts.Power, {
                     label: `offline ${type} boost ${boost}`,
                     setup: (tools) => {
                         const p = { offline: false, boost };
@@ -409,7 +444,7 @@ describe('JumpEngineMenu', () => {
         for (let seed = 1; seed <= SEEDS; seed++) {
             const random = createRandom(seed * 19 + 3);
             const steps = clickSteps(random, random.int(3, 7));
-            const run = expectSame(C.legacy.Jump, C.ts.Jump, {
+            const run = runRecorded(C.ts.Jump, {
                 label: `Jump ${seed}`,
                 setup: (tools) => {
                     const r = createRandom(seed);

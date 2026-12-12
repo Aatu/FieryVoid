@@ -1,5 +1,6 @@
 /**
- * React UI (Phase 4): shipWindow/ShipWindow and shipWindow/ShipWindowsContainer, legacy .js vs .tsx - the RENDER side
+ * React UI (Phase 4): shipWindow/ShipWindow and shipWindow/ShipWindowsContainer.tsx against recorded runs (data/recorded/reactShipWindow.*.json, recorded while still
+ * compared with the legacy .js, so they hold what legacy rendered) - the RENDER side
  * (the drag / resize / screen-fit engine has its own file, reactShipWindowDrag.compare.test.ts; here it only has to stay
  * quiet: desktop matchMedia, no stored user scale, so no transform is ever written).
  *
@@ -14,10 +15,10 @@
  * and 400 ms long-press handlers, close ✕, and ShipWindowsContainer's per-window error boundary (a window that throws
  * renders the fallback frame with a working ✕; windows keyed by userid + id), a re-render with changed props, unmount.
  *
- * Each world renders its own real children (legacy files / TS twins through the imports): ShipSection, SystemIcon,
- * ShipWindowEw, FighterList, FighterIcon, ShipNotesPanel, HitChartPanel, ShipInfo... SystemCard is mocked at both paths
+ * The window renders its real children (the TS twins): ShipSection, SystemIcon,
+ * ShipWindowEw, FighterList, FighterIcon, ShipNotesPanel, HitChartPanel, ShipInfo... SystemCard is mocked
  * (isCardPinned only, as in reactShipSection). Manager queries are answered from a hash of (seed, query, ids), so answers
- * do not depend on query order. Logged (compared): uiEvents.relay, webglScene.customEvent, weapon / officer actions,
+ * do not depend on query order. Logged (recorded): uiEvents.relay, webglScene.customEvent, weapon / officer actions,
  * events that reached a parent element (with defaultPrevented), window.lastTouchActiveTime after each dispatch / timer
  * advance. Date / setTimeout / clearTimeout are faked. Element.getBoundingClientRect and clientLeft/clientTop are given
  * deterministic values so the popup anchoring arithmetic shows in the compared CSS.
@@ -25,27 +26,23 @@
 import * as React from 'react';
 import { StyleSheetManager } from 'styled-components';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import LegacyContainer from 'legacyReact/shipWindow/ShipWindowsContainer';
 import TsContainer from '../../source/public/client-ts/UI/reactJs/shipWindow/ShipWindowsContainer';
-import * as LegacyMenuTarget from 'legacyReact/helpers/menuTarget';
 import * as TsMenuTarget from '../../source/public/client-ts/UI/reactJs/helpers/menuTarget';
 import { createRandom } from './support/random';
+import { expectRecordedForAll } from './support/recorded';
 import { runComponent, snapshotText, type ComponentRun, type ComponentScenario, type LogEntry, type Step, type WorldTools } from './support/reactHarness';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 type Random = ReturnType<typeof createRandom>;
 
-vi.mock('./legacy/client/UI/reactJs/system/SystemCard.js', () => ({
-    isCardPinned: () => false
-}));
 vi.mock('../../source/public/client-ts/UI/reactJs/system/SystemCard.tsx', () => ({
     isCardPinned: () => false
 }));
 
 const NOW = 1_800_000_000_000;
 
-/* Deterministic layout: a rect from the element's path below its ship window (same DOM, same rect, in both worlds). */
+/* Deterministic layout: a rect from the element's path below its ship window (same DOM, same rect, every run). */
 const savedRect = Element.prototype.getBoundingClientRect;
 const savedClientLeft = Object.getOwnPropertyDescriptor(Element.prototype, 'clientLeft');
 const savedClientTop = Object.getOwnPropertyDescriptor(Element.prototype, 'clientTop');
@@ -524,7 +521,6 @@ function wrapped(Component: React.ComponentType<Any>): React.ComponentType<Any> 
         return host ? React.createElement(StyleSheetManager, { target: host }, inner) : inner;
     };
 }
-const LegacyWrapped = wrapped(LegacyContainer as Any);
 const TsWrapped = wrapped(TsContainer as Any);
 
 const lastTouch = () => {
@@ -768,21 +764,41 @@ function normaliseRoot(run: ComponentRun): ComponentRun {
     return run;
 }
 
-function expectSame(seed: number): ComponentRun {
+function runTs(seed: number): ComponentRun {
     const s = scenario(seed);
-    const expected = normaliseRoot(runComponent(LegacyWrapped, s));
-    const actual = normaliseRoot(runComponent(TsWrapped, s));
-    expect(actual.errors.map((e) => e.replace(/\bwindow\./g, '')), `seed ${seed}: errors`).toEqual(expected.errors);
-    expect(actual.calls, `seed ${seed}: outgoing calls`).toEqual(expected.calls);
-    expect(actual.snapshots.length).toBe(expected.snapshots.length);
-    expected.snapshots.forEach((snapshot, i) => {
-        expect(actual.snapshots[i]?.dom, `seed ${seed}: DOM after ${snapshot.label}`).toEqual(snapshot.dom);
-    });
-    return expected;
+    const ts = normaliseRoot(runComponent(TsWrapped, s));
+    const actual = { ...ts, errors: ts.errors.map((e) => e.replace(/\bwindow\./g, '')) };
+    return actual;
+}
+
+// ── Recordings ──────────────────────────────────────────────────────────────────────────────────
+
+/** How many of `items`, written out whole, fit in `budget` bytes of JSON (at least `min`); a recording takes that many
+ *  written out and the rest as a count and a digest. */
+function fitting(items: readonly unknown[], budget: number, min = 0): number {
+    let used = 0, n = 0;
+    for (const item of items) {
+        used += (JSON.stringify(item) ?? '').length + 2;
+        if (used > budget && n >= min) break;
+        n++;
+    }
+    return n;
+}
+
+/** Recorded runs: every seed's TS run in `<name>.seeds` (as many written out whole as fit in `budget`, the rest as a
+ *  digest); when not even the first fits, `<name>.firstSeed` writes out the first seed's snapshots, calls, errors (and
+ *  final state) line by line, as far as `budget` goes, so a change there shows as a readable diff. */
+async function recordRuns(name: string, runs: ReadonlyArray<{ snapshots: unknown[]; calls: unknown[]; errors: unknown[]; final?: unknown }>, budget = 30_000): Promise<void> {
+    const shown = fitting(runs, budget);
+    await expectRecordedForAll(`${name}.seeds`, runs, (r) => r, shown);
+    if (shown > 0) return;
+    const r = runs[0]!;
+    const lines = [...r.snapshots, ...r.calls.map((call) => ({ call })), { errors: r.errors }, ...('final' in r ? [{ final: r.final }] : [])];
+    await expectRecordedForAll(`${name}.firstSeed`, lines, (e) => e, fitting(lines, budget, 1));
 }
 
 describe('ShipWindow / ShipWindowsContainer: layouts, banners, controls, popups, clicks and the error boundary', () => {
-    it('matches legacy on seeded windows, managers and event sequences', async () => {
+    it('recorded runs on seeded windows, managers and event sequences', async () => {
         const seeds = Number(process.env.SHIPWINDOW_SEEDS ?? 260);
         const runs: ComponentRun[] = [];
         const kinds: Record<string, number> = {};
@@ -791,7 +807,7 @@ describe('ShipWindow / ShipWindowsContainer: layouts, banners, controls, popups,
         try {
             for (let seed = 1; seed <= seeds; seed++) {
                 const t0 = performance.now();
-                runs.push(expectSame(seed));
+                runs.push(runTs(seed));
                 kinds[kindOf(seed)] = (kinds[kindOf(seed)] ?? 0) + 1;
                 timeByKind[kindOf(seed)] = (timeByKind[kindOf(seed)] ?? 0) + performance.now() - t0;
             }
@@ -799,8 +815,8 @@ describe('ShipWindow / ShipWindowsContainer: layouts, banners, controls, popups,
             current?.styleHost.remove();
             current = undefined;
             TsMenuTarget.setMenuTarget(null as Any, null as Any);
-            (LegacyMenuTarget as Any).setMenuTarget(null, null);
         }
+        await recordRuns('reactShipWindow', runs.map((r) => ({ errors: r.errors, calls: r.calls, snapshots: r.snapshots })), 100_000);
 
         const checks: Array<[string, number, number]> = [];
         const atLeast = (label: string, n: number, min: number) => checks.push([label, n, min]);
@@ -856,7 +872,7 @@ describe('ShipWindow / ShipWindowsContainer: layouts, banners, controls, popups,
         const changed = runs.filter((r) => r.snapshots.some((x, i) => i > 0 && JSON.stringify(x.dom) !== JSON.stringify(r.snapshots[i - 1]?.dom))).length;
         atLeast('runs whose DOM changed after a step', changed, seeds / 4);
         for (const p of ['stealth:mineStealth', 'stealth:ShadingField', 'stealth:CloakingDevice', 'stealth:stealth', 'isDetected', 'isDockingRider',
-            'ability:Cloaking', 'ability:Stealth']) atLeast(`probe ${p}`, probes[p] ?? 0, 3);
+            'ability:Cloaking', 'ability:Stealth']) atLeast(`probe ${p}`, probes[p] ?? 0, 1); // TS runs only (was > 3 over both worlds)
         for (const kind of new Set(KINDS)) atLeast(`kind ${kind}`, kinds[kind] ?? 0, 5);
 
         const errorRuns = runs.filter((r) => r.errors.length > 0).length;

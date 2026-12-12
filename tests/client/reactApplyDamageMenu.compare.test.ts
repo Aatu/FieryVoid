@@ -1,15 +1,15 @@
 /**
- * React UI (Phase 4): system/ApplyDamageMenu, system/CriticalEffectsSection and system/SystemEnhancementsSection, legacy
- * .js vs .tsx.
+ * React UI (Phase 4): system/ApplyDamageMenu, system/CriticalEffectsSection and system/SystemEnhancementsSection (.tsx)
+ * against recorded runs (data/recorded/reactApplyDamageMenu.*.json, recorded while still compared with the legacy .js,
+ * so they hold what legacy rendered and called).
  *
  * ApplyDamageMenu is the lobby's pre-battle editor for ONE system of a bought ship: refits and placed officers
  * (SystemEnhancementsSection), the damage row (remaining health, Destroy) and the critical effects
- * (CriticalEffectsSection, editable). Both sections are the REAL ones of each world. Each world runs against its own
- * real battleDamage (legacy client/battleDamage.js in a vm sandbox, the ported createBattleDamage via loadPortedFiles),
- * installed as the window's `battleDamage` while its run lasts, and its own seeded fixture: two ships (systems with
+ * (CriticalEffectsSection, editable). Both sections are the REAL ones. Each run uses its own
+ * real battleDamage (the ported createBattleDamage via loadPortedFiles), installed as the window's `battleDamage` while its run lasts, and its own seeded fixture: two ships (systems with
  * maxhealth 0/1/N/string, structure blocks for the cascade, a reactor and a SubReactorUniversal, existing payload
  * entries with d/k/c/p as objects or PHP-style arrays, preBattleCritDesc/preBattleCritTransient, param criticals,
- * excluded criticals, catalogue limits), and seeded fakes built from the same answers in both worlds:
+ * excluded criticals, catalogue limits), and seeded fakes built from the seed:
  * systemEnhancements (menuRowsFor/taken/set/apply/dropDestroyed/describeRemoved, refit and officer rows with
  * fixed/moveTo/sides/blocked/note), officers (dropDestroyedPosts, lobbyEntryAt, lobbyDestinations, startPick,
  * lobbySwitchSide), gamedata (absent, bare, full, non-function members; lobby phase or not; a budget that may refuse a
@@ -20,24 +20,21 @@
  * max), wheel, Destroy tick/untick, refit tickers/typing/wheel, Move and side buttons, crit tickers and wheel, the
  * add-effect select, a budget change, a late catalogue delivery, clicks on the parent, and a switch to another
  * system/ship INTO THE SAME INSTANCE (componentDidUpdate's fetch, the ship-keyed health memory), followed by a wheel on
- * the inputs stashed before the switch. Compared: DOM after each step, outgoing calls (in order, with arguments),
+ * the inputs stashed before the switch. Recorded: DOM after each step, outgoing calls (in order, with arguments),
  * wheel defaultPrevented, React errors, and the final ships, payloads and battleDamage caches.
  *
  * The two sections are also rendered on their own (read-only criticals, fighter flights, onMove/onSide absent or not
- * functions), and critRowsFromMap is compared directly on seeded inputs.
+ * functions), and critRowsFromMap is recorded directly on seeded inputs.
  */
 import * as React from 'react';
 import { StyleSheetManager } from 'styled-components';
 import { describe, expect, it } from 'vitest';
-import LegacyApplyDamageMenu from 'legacyReact/system/ApplyDamageMenu';
 import TsApplyDamageMenu from '../../source/public/client-ts/UI/reactJs/system/ApplyDamageMenu';
-import * as LegacyCritModule from 'legacyReact/system/CriticalEffectsSection';
 import TsCriticalEffectsSection, { critRowsFromMap as tsCritRowsFromMap } from '../../source/public/client-ts/UI/reactJs/system/CriticalEffectsSection';
-import LegacySystemEnhancementsSection from 'legacyReact/system/SystemEnhancementsSection';
 import TsSystemEnhancementsSection from '../../source/public/client-ts/UI/reactJs/system/SystemEnhancementsSection';
 import { loadPortedFiles } from '../../source/public/client-ts/publish';
-import { createLegacyWorld } from './support/legacyWorld';
 import { createRandom } from './support/random';
+import { expectRecordedForAll } from './support/recorded';
 import {
     changeValue, click, runComponent, snapshotText, withGlobals,
     type ComponentRun, type ComponentScenario, type LogEntry, type Step, type WorldTools
@@ -46,11 +43,8 @@ import {
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 type Random = ReturnType<typeof createRandom>;
-type WorldName = 'legacy' | 'ts';
 type Mode = 'menu' | 'crit' | 'enh';
 
-const LegacyCriticalEffectsSection = (LegacyCritModule as Any).default;
-const legacyCritRowsFromMap = (LegacyCritModule as Any).critRowsFromMap;
 
 // ── Order-sensitive plain copy (works on either realm) ──────────────────────────────────────────
 
@@ -74,8 +68,7 @@ function snap(v: unknown, depth = 0): unknown {
 
 // ── Worlds ──────────────────────────────────────────────────────────────────────────────────────
 
-function makeBattleDamage(world: WorldName, sandboxGlobals: Record<string, unknown>): Any {
-    if (world === 'legacy') return createLegacyWorld(['client/battleDamage.js'], sandboxGlobals).battleDamage;
+function makeBattleDamage(): Any {
     const target: Any = {};
     loadPortedFiles(['client/battleDamage.js'], target);
     return target.battleDamage;
@@ -114,11 +107,8 @@ function hosted(Component: React.ComponentType<Any>): React.ComponentType<Any> {
     };
 }
 
-const LegacyMenu = hosted(LegacyApplyDamageMenu);
 const TsMenu = hosted(TsApplyDamageMenu);
-const LegacyCrit = hosted(LegacyCriticalEffectsSection);
 const TsCrit = hosted(TsCriticalEffectsSection);
-const LegacyEnh = hosted(LegacySystemEnhancementsSection);
 const TsEnh = hosted(TsSystemEnhancementsSection);
 
 // ── Fixtures ────────────────────────────────────────────────────────────────────────────────────
@@ -511,7 +501,7 @@ function makeSteps(seed: number, mode: Mode): Step[] {
 
 // ── Scenarios ───────────────────────────────────────────────────────────────────────────────────
 
-function installEnv(R: Random, tools: WorldTools, world: WorldName, ships: Any[]): { globals: Record<string, unknown>; env: Env; pending: Array<() => void>; budget: { value: number }; bd: Any } {
+function installEnv(R: Random, tools: WorldTools, ships: Any[]): { globals: Record<string, unknown>; env: Env; pending: Array<() => void>; budget: { value: number }; bd: Any } {
     const env = envFor(R);
     const catalogues: Record<string, Any> = {};
     for (const phpclass of ['Omega', 'Hyperion', 'Avioki', 'Thunderbolt']) catalogues[phpclass] = catalogueFor(R);
@@ -553,7 +543,7 @@ function installEnv(R: Random, tools: WorldTools, world: WorldName, ships: Any[]
         uiEvents: env.uiEvents ? { relay: (name: string) => log('uiEvents.relay', name) } : undefined
     };
     if (env.confirm !== 'native') globals.confirm = confirm;
-    const bd = makeBattleDamage(world, globals);
+    const bd = makeBattleDamage();
     return { globals: { ...globals, battleDamage: bd }, env, pending, budget, bd };
 }
 
@@ -630,7 +620,7 @@ function seededEnhRows(R: Random): Any {
     return rows;
 }
 
-function scenarioFor(world: WorldName, seed: number, mode: Mode): ComponentScenario {
+function scenarioFor(seed: number, mode: Mode): ComponentScenario {
     return {
         label: `${mode} seed ${seed}`,
         setup(tools) {
@@ -638,7 +628,7 @@ function scenarioFor(world: WorldName, seed: number, mode: Mode): ComponentScena
             const ships = [makeShip(R, 0), makeShip(R, 1), flightShip(R)];
             current = { tools, styleHost: document.createElement('div'), ships, targets: [], bd: undefined, stash: [], pending: [], budget: { value: 0 } };
             document.head.appendChild(current.styleHost);
-            const { globals, pending, budget, bd } = installEnv(R, tools, world, ships);
+            const { globals, pending, budget, bd } = installEnv(R, tools, ships);
             Object.assign(current, { pending, budget, bd });
             let props: Record<string, unknown>;
             if (mode === 'menu') {
@@ -668,7 +658,7 @@ function scenarioFor(world: WorldName, seed: number, mode: Mode): ComponentScena
     };
 }
 
-// ── One world's run ─────────────────────────────────────────────────────────────────────────────
+// ── One run ─────────────────────────────────────────────────────────────────────────────
 
 interface Run extends ComponentRun { final: unknown; text: string[]; labels: string[] }
 
@@ -686,14 +676,14 @@ function dropEmptyClasses(dom: unknown): unknown {
     return node;
 }
 
-const COMPONENTS: Record<Mode, [React.ComponentType<Any>, React.ComponentType<Any>]> = {
-    menu: [LegacyMenu, TsMenu], crit: [LegacyCrit, TsCrit], enh: [LegacyEnh, TsEnh]
+const COMPONENTS: Record<Mode, React.ComponentType<Any>> = {
+    menu: TsMenu, crit: TsCrit, enh: TsEnh
 };
 
-function runWorld(world: WorldName, seed: number, mode: Mode): Run {
-    const Component = COMPONENTS[mode][world === 'legacy' ? 0 : 1];
+function runTs(seed: number, mode: Mode): Run {
+    const Component = COMPONENTS[mode];
     try {
-        const raw = runComponent(Component, scenarioFor(world, seed, mode));
+        const raw = runComponent(Component, scenarioFor(seed, mode));
         const run = { ...raw, snapshots: raw.snapshots.map((s) => ({ label: s.label, dom: dropEmptyClasses(s.dom) })) };
         const c = current!;
         const final = snap({ ships: c.ships, catalogues: c.bd.catalogues, requests: c.bd.catalogueRequests, index: c.bd.critMetaIndex });
@@ -704,18 +694,33 @@ function runWorld(world: WorldName, seed: number, mode: Mode): Run {
     }
 }
 
-function compareSeed(seed: number, mode: Mode): Run {
-    const expected = runWorld('legacy', seed, mode);
-    const actual = runWorld('ts', seed, mode);
-    const label = `${mode} seed ${seed}`;
-    expect(actual.errors, `${label}: errors`).toEqual(expected.errors);
-    expect(actual.calls, `${label}: outgoing`).toEqual(expected.calls);
-    expect(actual.labels).toEqual(expected.labels);
-    expected.snapshots.forEach((s, i) => {
-        expect(actual.snapshots[i]?.dom, `${label}: DOM after ${s.label}`).toEqual(s.dom);
-    });
-    expect(actual.final, `${label}: final state`).toEqual(expected.final);
-    return expected;
+/** What a run is recorded as: the values the legacy comparison compared (recorded while still compared with legacy). */
+const recordedView = (r: Run) => ({ errors: r.errors, calls: r.calls, snapshots: r.snapshots, final: r.final });
+
+// ── Recordings ──────────────────────────────────────────────────────────────────────────────────
+
+/** How many of `items`, written out whole, fit in `budget` bytes of JSON (at least `min`); a recording takes that many
+ *  written out and the rest as a count and a digest. */
+function fitting(items: readonly unknown[], budget: number, min = 0): number {
+    let used = 0, n = 0;
+    for (const item of items) {
+        used += (JSON.stringify(item) ?? '').length + 2;
+        if (used > budget && n >= min) break;
+        n++;
+    }
+    return n;
+}
+
+/** Recorded runs: every seed's TS run in `<name>.seeds` (as many written out whole as fit in `budget`, the rest as a
+ *  digest); when not even the first fits, `<name>.firstSeed` writes out the first seed's snapshots, calls, errors (and
+ *  final state) line by line, as far as `budget` goes, so a change there shows as a readable diff. */
+async function recordRuns(name: string, runs: ReadonlyArray<{ snapshots: unknown[]; calls: unknown[]; errors: unknown[]; final?: unknown }>, budget = 30_000): Promise<void> {
+    const shown = fitting(runs, budget);
+    await expectRecordedForAll(`${name}.seeds`, runs, (r) => r, shown);
+    if (shown > 0) return;
+    const r = runs[0]!;
+    const lines = [...r.snapshots, ...r.calls.map((call) => ({ call })), { errors: r.errors }, ...('final' in r ? [{ final: r.final }] : [])];
+    await expectRecordedForAll(`${name}.firstSeed`, lines, (e) => e, fitting(lines, budget, 1));
 }
 
 function guardsFor(runs: Run[]) {
@@ -760,12 +765,13 @@ function guardsFor(runs: Run[]) {
 
 const SEEDS = Number(process.env.ADM_N || 120);
 
-describe('ApplyDamageMenu (with the real sections): legacy vs TS', () => {
-    it(`matches on ${SEEDS} seeded systems`, () => {
+describe('ApplyDamageMenu (with the real sections): recorded TS runs', () => {
+    it(`matches on ${SEEDS} seeded systems`, async () => {
         const runs: Run[] = [];
         stats.emptyDestinations = 0;
         stats.untickNoMemory = 0;
-        for (let seed = 1; seed <= SEEDS; seed++) runs.push(compareSeed(seed, 'menu'));
+        for (let seed = 1; seed <= SEEDS; seed++) runs.push(runTs(seed, 'menu'));
+        await recordRuns('reactApplyDamageMenu.menu', runs.map(recordedView));
         const g = guardsFor(runs);
         if (process.env.ADM_GUARDS) console.log('menu guards', g, stats);
         expect(stats.emptyDestinations).toBeGreaterThanOrEqual(4);
@@ -798,10 +804,11 @@ describe('ApplyDamageMenu (with the real sections): legacy vs TS', () => {
     });
 });
 
-describe('CriticalEffectsSection on its own: legacy vs TS', () => {
-    it(`matches on ${SEEDS} seeded targets`, () => {
+describe('CriticalEffectsSection on its own: recorded TS runs', () => {
+    it(`matches on ${SEEDS} seeded targets`, async () => {
         const runs: Run[] = [];
-        for (let seed = 1; seed <= SEEDS; seed++) runs.push(compareSeed(2000 + seed, 'crit'));
+        for (let seed = 1; seed <= SEEDS; seed++) runs.push(runTs(2000 + seed, 'crit'));
+        await recordRuns('reactApplyDamageMenu.crit', runs.map(recordedView));
         const g = guardsFor(runs);
         if (process.env.ADM_GUARDS) console.log('crit guards', g);
         expect(g.rendered).toBeGreaterThan(SEEDS * 0.5);
@@ -817,10 +824,11 @@ describe('CriticalEffectsSection on its own: legacy vs TS', () => {
     });
 });
 
-describe('SystemEnhancementsSection on its own: legacy vs TS', () => {
-    it(`matches on ${SEEDS} seeded row sets`, () => {
+describe('SystemEnhancementsSection on its own: recorded TS runs', () => {
+    it(`matches on ${SEEDS} seeded row sets`, async () => {
         const runs: Run[] = [];
-        for (let seed = 1; seed <= SEEDS; seed++) runs.push(compareSeed(4000 + seed, 'enh'));
+        for (let seed = 1; seed <= SEEDS; seed++) runs.push(runTs(4000 + seed, 'enh'));
+        await recordRuns('reactApplyDamageMenu.enh', runs.map(recordedView));
         const g = guardsFor(runs);
         if (process.env.ADM_GUARDS) console.log('enh guards', g);
         expect(g.rendered).toBeGreaterThan(SEEDS * 0.8);
@@ -853,17 +861,17 @@ function critRowsInputs(R: Random): unknown[] {
     return [map(), desc, transient, params];
 }
 
-function critRowsOutcome(world: WorldName, seed: number): unknown {
+function critRowsOutcome(seed: number): unknown {
     const R = createRandom(seed);
     const args = critRowsInputs(R);
     const catalogue = catalogueFor(R);
     const ajaxInterface = { getSystemCriticals: (_p: unknown, _s: unknown, cb: (r: Any) => void) => cb(JSON.parse(JSON.stringify(catalogue))) };
     const withCatalogue = R.chance(0.6);
-    const bd = makeBattleDamage(world, { ajaxInterface });
+    const bd = makeBattleDamage();
     let out: unknown;
     withGlobals({ battleDamage: bd, ajaxInterface }, () => {
         if (withCatalogue) bd.loadCatalogue({ phpclass: 'Omega' }, null);
-        const fn = world === 'legacy' ? legacyCritRowsFromMap : tsCritRowsFromMap;
+        const fn = tsCritRowsFromMap as Any;
         try {
             out = snap(fn(...args));
         } catch (e) {
@@ -873,12 +881,13 @@ function critRowsOutcome(world: WorldName, seed: number): unknown {
     return out;
 }
 
-describe('critRowsFromMap: legacy vs TS', () => {
-    it('matches on seeded maps', () => {
+describe('critRowsFromMap: recorded TS runs', () => {
+    it('matches on seeded maps', async () => {
+        const outcomes: unknown[] = [];
         let rows = 0, params = 0, transient = 0, catalogueLabels = 0, threw = 0;
         for (let seed = 1; seed <= 400; seed++) {
-            const expected = critRowsOutcome('legacy', seed);
-            expect(critRowsOutcome('ts', seed), `seed ${seed}`).toEqual(expected);
+            const expected = critRowsOutcome(seed);
+            outcomes.push(expected);
             if (Array.isArray(expected)) {
                 rows += expected.length;
                 for (const r of expected as Any[]) {
@@ -893,5 +902,6 @@ describe('critRowsFromMap: legacy vs TS', () => {
         expect(transient).toBeGreaterThan(30);
         expect(catalogueLabels).toBeGreaterThan(50);
         expect(threw).toBeLessThan(20);
+        await expectRecordedForAll('reactApplyDamageMenu.critRows', outcomes, (o) => o, 60);
     });
 });

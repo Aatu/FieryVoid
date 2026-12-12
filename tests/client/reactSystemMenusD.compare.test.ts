@@ -1,32 +1,32 @@
 /**
- * React UI, system menus D (Phase 4): ShieldGeneratorList and StructureSelfRepairList, legacy .js vs .tsx,
- * through the component harness (support/reactHarness.ts).
+ * React UI, system menus D (Phase 4): ShieldGeneratorList and StructureSelfRepairList,
+ * (.tsx) against recorded runs (data/recorded/reactSystemMenusD.*.json, recorded while still compared
+ * with the legacy .js, so they hold what legacy did), through the component
+ * harness (support/reactHarness.ts).
  *
- * The systems are the REAL legacy classes (model core + baseSystems.js + defensive.js, run once in a vm sandbox):
+ * The systems are the REAL classes (the ported model core + baseSystems.js + defensive.js, loaded once):
  * ThirdspaceShield / ThoughtShield, ThirdspaceShieldGenerator / ThoughtShieldGenerator and StructureSelfRepair /
- * CoopStructureSelfRepair. Each world builds its own ship from the same seed. shipManager (power, health queries)
+ * CoopStructureSelfRepair. Each run builds its own ship from the seed. shipManager (power, health queries)
  * and webglScene are seeded stand-ins.
  *
- * Compared: the rendered DOM after every step, the calls that leave the menu (the systems' do* / setRepairOrder,
+ * Recorded: the rendered DOM after every step, the calls that leave the menu (the systems' do* / setRepairOrder,
  * logged from the prototypes; webglScene.customEvent / requestRender; the ship icon's showWeaponArc / hideWeaponArcs;
  * shipManager.power.clickPlus / clickMinus; requestAnimationFrame / cancelAnimationFrame; window pointer listeners
  * added / removed; whether a dispatched event's default was prevented), the state of every system after every step,
  * and the errors React reports.
  *
  * jsdom has no layout: offsetTop / offsetHeight / offsetWidth / clientHeight / scrollHeight / scrollTop and
- * getBoundingClientRect are stubbed from the DOM (rows 20px high, the list at y=100, 100px tall), the same in both
- * worlds, so the drag's drop index and auto-scroll paths are reachable. requestAnimationFrame queues into the world
+ * getBoundingClientRect are stubbed from the DOM (rows 20px high, the list at y=100, 100px tall), so the drag's drop index and auto-scroll paths are reachable. requestAnimationFrame queues into the run
  * and runs only on a 'frame' step.
  */
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as React from 'react';
-import LegacyShields from 'legacyReact/system/ShieldGeneratorList';
-import LegacyRepair from 'legacyReact/system/StructureSelfRepairList';
 import TsShields from '../../source/public/client-ts/UI/reactJs/system/ShieldGeneratorList';
 import TsRepair from '../../source/public/client-ts/UI/reactJs/system/StructureSelfRepairList';
 import { MODEL_FILES, digest } from './support/classFiles';
-import { createLegacyWorld } from './support/legacyWorld';
+import { loadPortedFiles } from '../../source/public/client-ts/publish';
 import { createRandom } from './support/random';
+import { expectRecordedForAll } from './support/recorded';
 import {
     changeValue, click, runComponent, snapshotText,
     type ComponentRun, type ComponentScenario, type Step, type WorldTools
@@ -38,7 +38,7 @@ type Rand = ReturnType<typeof createRandom>;
 
 const SEEDS = 60;
 
-// ── The legacy class world ──────────────────────────────────────────────────────────────────────
+// ── The class world ──────────────────────────────────────────────────────────────────────
 
 let W: Any;
 
@@ -65,7 +65,8 @@ const LOGGED: Record<string, string[]> = {
 };
 
 beforeAll(() => {
-    W = createLegacyWorld([...MODEL_FILES, 'client/model/weapon/antimatter.js', 'client/model/system/baseSystems.js', 'client/model/system/defensive.js']);
+    W = window; // the ported classes look each other up on window (instanceof, base classes), as on the page
+    loadPortedFiles([...MODEL_FILES, 'client/model/system/baseSystems.js', 'client/model/system/defensive.js', 'client/model/weapon/antimatter.js'], W);
     for (const [cls, methods] of Object.entries(LOGGED)) {
         const proto = W[cls].prototype;
         for (const m of methods) {
@@ -140,17 +141,58 @@ function dedupeClasses(node: unknown): unknown {
     return { ...n, attrs, ...(n.children ? { children: n.children.map(dedupeClasses) } : {}) };
 }
 
-/** expectSameComponent, allowing the TS port's `window.X` in an error text where legacy says `X`. */
-function expectSame(legacy: React.ComponentType<Any>, ts: React.ComponentType<Any>, scenario: ComponentScenario): ComponentRun {
-    const expected = runComponent(legacy, scenario);
+/** A TS run, taken for the current test's recording (error texts without the TS port's `window.`, as the legacy
+ *  comparison compared them: legacy said bare `X`). */
+function runRecorded(ts: React.ComponentType<Any>, scenario: ComponentScenario): ComponentRun {
     const actual = runComponent(ts, scenario);
-    expect(actual.errors.map((e) => e.replace(/\bwindow\./g, '')), `${scenario.label}: errors`).toEqual(expected.errors);
-    expect(actual.calls, `${scenario.label}: outgoing calls`).toEqual(expected.calls);
-    expect(actual.snapshots.map((s) => s.label)).toEqual(expected.snapshots.map((s) => s.label));
-    expected.snapshots.forEach((snapshot, i) => {
-        expect(dedupeClasses(actual.snapshots[i]?.dom), `${scenario.label}: DOM after ${snapshot.label}`).toEqual(dedupeClasses(snapshot.dom));
+    taken.push({
+        errors: actual.errors.map((e) => e.replace(/\bwindow\./g, '')), calls: actual.calls,
+        snapshots: actual.snapshots.map((s) => ({ label: s.label, dom: dedupeClasses(s.dom) }))
     });
-    return expected;
+    return actual;
+}
+
+// ── Recordings ──────────────────────────────────────────────────────────────────────────────────
+
+type RecordedRun = { errors: string[]; calls: unknown[]; snapshots: Array<{ label: string; dom: unknown }> };
+
+/** The TS runs of the current test (errors, outgoing calls, DOM after each step: what the legacy comparison compared),
+ *  recorded once it ends as `reactSystemMenusD.<describe>` (the describe's later tests get `.2`, `.3`... by position). */
+const taken: RecordedRun[] = [];
+afterEach(async (ctx) => {
+    const runs = taken.splice(0);
+    if (!runs.length) return;
+    const suite = ctx.task.suite!;
+    const index = suite.tasks.indexOf(ctx.task);
+    const base = `reactSystemMenusD.${suite.name.replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '')}`;
+    await recordRuns(index === 0 ? base : `${base}.${index + 1}`, runs);
+});
+
+/** How many of `items`, written out whole, fit in `budget` bytes of JSON (at least `min`); a recording takes that many
+ *  written out and the rest as a count and a digest. */
+function fitting(items: readonly unknown[], budget: number, min = 0): number {
+    let used = 0, n = 0;
+    for (const item of items) {
+        used += (JSON.stringify(item) ?? '').length + 2;
+        if (used > budget && n >= min) break;
+        n++;
+    }
+    return n;
+}
+
+/** Recorded runs: every TS run in `<name>.seeds` (as many written out whole as fit in `budget`, the rest as a digest);
+ *  when not even the first fits, `<name>.firstSeed` writes out the first run's snapshots, calls and errors line by
+ *  line, as far as `budget` goes (a single snapshot over `budget` as its text), so a change there shows as a readable diff. */
+async function recordRuns(name: string, runs: readonly RecordedRun[], budget = 18_000): Promise<void> {
+    const shown = fitting(runs, budget);
+    await expectRecordedForAll(`${name}.seeds`, runs, (r) => r, shown);
+    if (shown > 0) return;
+    const r = runs[0]!;
+    // a snapshot too big for the budget on its own (the labels test's one big list) goes in as its text; the
+    // .seeds digest holds its whole DOM
+    const readable = r.snapshots.map((x) => (JSON.stringify(x).length > budget ? { label: x.label, text: snapshotText(x.dom) } : x));
+    const lines = [...readable, ...r.calls.map((call) => ({ call })), { errors: r.errors }];
+    await expectRecordedForAll(`${name}.firstSeed`, lines, (e) => e, fitting(lines, budget, 1));
 }
 
 function tally(run: ComponentRun, counts: Record<string, number>) {
@@ -391,7 +433,7 @@ describe('ShieldGeneratorList', () => {
         const texts: Record<string, number> = {};
         const seen = (k: string) => { texts[k] = (texts[k] ?? 0) + 1; };
         for (let seed = 0; seed < SEEDS * 2; seed++) {
-            const run = expectSame(LegacyShields, TsShields, {
+            const run = runRecorded(TsShields, {
                 label: `shields ${seed}`, setup: shieldSetup(7100 + seed), steps: shieldSteps(71_000 + seed),
                 rerender: (_tools, first) => ({ ...first.props })
             });
@@ -438,7 +480,7 @@ describe('ShieldGeneratorList', () => {
             W.shipManager = shipManager;
             return { props: { ship, system: gen }, globals: { shipManager, webglScene: { customEvent: () => undefined } } };
         };
-        const run = expectSame(LegacyShields, TsShields, { label: 'labels', setup });
+        const run = runRecorded(TsShields, { label: 'labels', setup });
         const names = textNodes(run.snapshots[0]!.dom).filter((t) => /(^| - )S\d+$/.test(t));
         expect(names.length).toBe(cases.length);
         expect(new Set(names.filter((t) => t.includes(' - ')).map((t) => t.split(' - ')[0]))).toEqual(new Set(PREFIXES));
@@ -624,7 +666,7 @@ describe('StructureSelfRepairList', () => {
         const texts: Record<string, number> = {};
         const seen = (k: string) => { texts[k] = (texts[k] ?? 0) + 1; };
         for (let seed = 0; seed < SEEDS * 2; seed++) {
-            const run = expectSame(LegacyRepair, TsRepair, {
+            const run = runRecorded(TsRepair, {
                 label: `repair ${seed}`, setup: repairSetup(8100 + seed), steps: repairSteps(81_000 + seed),
                 rerender: (_tools, first) => ({ ...first.props, readOnly: seed % 3 === 0 ? !first.props.readOnly : first.props.readOnly })
             });
@@ -678,7 +720,7 @@ describe('StructureSelfRepairList', () => {
             const steps = seed % 2 === 0
                 ? [down, move(LIST_TOP + LIST_H - 15), scroll(1000), frame, frame, up]
                 : [down, move(LIST_TOP + LIST_H - 15), frame, frame, move(LIST_TOP + 10), scroll(0), frame, up];
-            expectSame(LegacyRepair, TsRepair, { label: `scroll ${seed}`, setup: repairSetup(9100 + seed, { blocks: 9, readOnly: false }), steps });
+            runRecorded(TsRepair, { label: `scroll ${seed}`, setup: repairSetup(9100 + seed, { blocks: 9, readOnly: false }), steps });
         }
         expect(frames).toBeGreaterThanOrEqual(6);
     });

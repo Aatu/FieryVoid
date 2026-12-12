@@ -1,9 +1,10 @@
 /**
  * React UI, system menus (Phase 4), group A: FiringModeSelector, PowerCapacitor, SystemActivation,
- * OfficersMenu and MinorThoughtPulsarMenu, legacy .js vs .tsx, through the component harness
- * (support/reactHarness.ts). Each world builds its own seeded stand-ins (systems shaped like the real
+ * OfficersMenu and MinorThoughtPulsarMenu (.tsx) against recorded runs (data/recorded/reactSystemMenusA.*.json, recorded
+ * while still compared with the legacy .js, so they hold what legacy did), through the component harness
+ * (support/reactHarness.ts). Each run builds its own seeded stand-ins (systems shaped like the real
  * model classes: PowerCapacitor, ChameleonSensors, LightningArray, KirishiacOrbital, MinorThoughtPulsar)
- * and is driven by the same clicks, right-clicks, wheel turns and typing. Compared on the rendered DOM
+ * and is driven by the same clicks, right-clicks, wheel turns and typing. Recorded: the rendered DOM
  * (styled classes as their CSS rules), the calls that leave the component (webglScene.customEvent,
  * weaponManager / shipManager.power / officers actions, doActivate / doDeactivate, updateBoostNotes),
  * whether each event reached the parent or had its default prevented, the final state of the props'
@@ -11,17 +12,13 @@
  */
 import * as React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import LegacyFiringModeSelector from 'legacyReact/system/FiringModeSelector';
-import LegacyPowerCapacitor from 'legacyReact/system/PowerCapacitor';
-import LegacySystemActivation from 'legacyReact/system/SystemActivation';
-import LegacyOfficersMenu from 'legacyReact/system/OfficersMenu';
-import LegacyMinorThoughtPulsarMenu from 'legacyReact/system/MinorThoughtPulsarMenu';
 import TsFiringModeSelector from '../../source/public/client-ts/UI/reactJs/system/FiringModeSelector';
 import TsPowerCapacitor from '../../source/public/client-ts/UI/reactJs/system/PowerCapacitor';
 import TsSystemActivation from '../../source/public/client-ts/UI/reactJs/system/SystemActivation';
 import TsOfficersMenu from '../../source/public/client-ts/UI/reactJs/system/OfficersMenu';
 import TsMinorThoughtPulsarMenu from '../../source/public/client-ts/UI/reactJs/system/MinorThoughtPulsarMenu';
 import { createRandom } from './support/random';
+import { expectRecordedForAll } from './support/recorded';
 import {
     changeValue, runComponent, snapshotText,
     type ComponentRun, type ComponentScenario, type LogEntry, type Step, type WorldTools
@@ -41,19 +38,56 @@ const world = () => {
 };
 
 /**
- * expectSameComponent with one difference allowed: the TS port reads the page globals as `window.X`
- * (legacy: bare `X`), so a TypeError's text may name `window.x.y` where legacy's says `x.y`.
+ * A TS run, taken for the current test's recording. Error texts are recorded without `window.` (the TS port reads the
+ * page globals as `window.X`, legacy as bare `X`), as the legacy comparison compared them.
  */
-function expectSameComponent(legacy: React.ComponentType<Any>, ts: React.ComponentType<Any>, scenario: ComponentScenario): ComponentRun {
-    const expected = runComponent(legacy, scenario);
+function runRecorded(ts: React.ComponentType<Any>, scenario: ComponentScenario): ComponentRun {
     const actual = runComponent(ts, scenario);
-    expect(actual.errors.map((e) => e.replace(/\bwindow\./g, '')), `${scenario.label}: errors`).toEqual(expected.errors);
-    expect(actual.calls, `${scenario.label}: outgoing calls`).toEqual(expected.calls);
-    expect(actual.snapshots.map((s) => s.label)).toEqual(expected.snapshots.map((s) => s.label));
-    expected.snapshots.forEach((snapshot, i) => {
-        expect(stripBareHashes(actual.snapshots[i]?.dom), `${scenario.label}: DOM after ${snapshot.label}`).toEqual(stripBareHashes(snapshot.dom));
+    taken.push({
+        errors: actual.errors.map((e) => e.replace(/\bwindow\./g, '')), calls: actual.calls,
+        snapshots: actual.snapshots.map((s) => ({ label: s.label, dom: stripBareHashes(s.dom) }))
     });
-    return expected;
+    return actual;
+}
+
+// ── Recordings ──────────────────────────────────────────────────────────────────────────────────
+
+type RecordedRun = { errors: string[]; calls: unknown[]; snapshots: Array<{ label: string; dom: unknown }> };
+
+/** The TS runs of the current test (errors, outgoing calls, DOM after each step: what the legacy comparison compared),
+ *  recorded once it ends as `reactSystemMenusA.<describe>` (the describe's later tests get `.2`, `.3`... by position). */
+const taken: RecordedRun[] = [];
+afterEach(async (ctx) => {
+    const runs = taken.splice(0);
+    if (!runs.length) return;
+    const suite = ctx.task.suite!;
+    const index = suite.tasks.indexOf(ctx.task);
+    const base = `reactSystemMenusA.${suite.name.replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '')}`;
+    await recordRuns(index === 0 ? base : `${base}.${index + 1}`, runs);
+});
+
+/** How many of `items`, written out whole, fit in `budget` bytes of JSON (at least `min`); a recording takes that many
+ *  written out and the rest as a count and a digest. */
+function fitting(items: readonly unknown[], budget: number, min = 0): number {
+    let used = 0, n = 0;
+    for (const item of items) {
+        used += (JSON.stringify(item) ?? '').length + 2;
+        if (used > budget && n >= min) break;
+        n++;
+    }
+    return n;
+}
+
+/** Recorded runs: every TS run in `<name>.seeds` (as many written out whole as fit in `budget`, the rest as a digest);
+ *  when not even the first fits, `<name>.firstSeed` writes out the first run's snapshots, calls and errors line by
+ *  line, as far as `budget` goes, so a change there shows as a readable diff. */
+async function recordRuns(name: string, runs: readonly RecordedRun[], budget = 25_000): Promise<void> {
+    const shown = fitting(runs, budget);
+    await expectRecordedForAll(`${name}.seeds`, runs, (r) => r, shown);
+    if (shown > 0) return;
+    const r = runs[0]!;
+    const lines = [...r.snapshots, ...r.calls.map((call) => ({ call })), { errors: r.errors }];
+    await expectRecordedForAll(`${name}.firstSeed`, lines, (e) => e, fitting(lines, budget, 1));
 }
 
 /**
@@ -83,11 +117,6 @@ function wrapped(Component: React.ComponentType<Any>): React.ComponentType<Any> 
     };
 }
 const W = {
-    legacy: {
-        FiringModeSelector: wrapped(LegacyFiringModeSelector), PowerCapacitor: wrapped(LegacyPowerCapacitor),
-        SystemActivation: wrapped(LegacySystemActivation), OfficersMenu: wrapped(LegacyOfficersMenu),
-        MinorThoughtPulsarMenu: wrapped(LegacyMinorThoughtPulsarMenu)
-    },
     ts: {
         FiringModeSelector: wrapped(TsFiringModeSelector), PowerCapacitor: wrapped(TsPowerCapacitor),
         SystemActivation: wrapped(TsSystemActivation), OfficersMenu: wrapped(TsOfficersMenu),
@@ -165,7 +194,7 @@ describe('FiringModeSelector', () => {
                     }
                 };
             });
-            const run = expectSameComponent(W.legacy.FiringModeSelector, W.ts.FiringModeSelector, {
+            const run = runRecorded(W.ts.FiringModeSelector, {
                 label: `FiringModeSelector ${seed}`,
                 setup: (tools) => {
                     const r = createRandom(seed);
@@ -222,7 +251,7 @@ describe('PowerCapacitor', () => {
                 };
             });
             steps.push(stateStep);
-            const run = expectSameComponent(W.legacy.PowerCapacitor, W.ts.PowerCapacitor, {
+            const run = runRecorded(W.ts.PowerCapacitor, {
                 label: `PowerCapacitor ${seed}`,
                 setup: (tools) => {
                     const r = createRandom(seed);
@@ -340,7 +369,7 @@ describe('SystemActivation', () => {
                 };
             });
             steps.push(stateStep);
-            const run = expectSameComponent(W.legacy.SystemActivation, W.ts.SystemActivation, {
+            const run = runRecorded(W.ts.SystemActivation, {
                 label: `SystemActivation ${seed} ${kind}`,
                 setup: (tools) => {
                     const r = createRandom(seed);
@@ -418,7 +447,7 @@ describe('OfficersMenu', () => {
                 };
             });
             steps.push(stateStep);
-            const run = expectSameComponent(W.legacy.OfficersMenu, W.ts.OfficersMenu, {
+            const run = runRecorded(W.ts.OfficersMenu, {
                 label: `OfficersMenu ${seed}`,
                 setup: (tools) => {
                     const r = createRandom(seed);
@@ -507,7 +536,7 @@ describe('MinorThoughtPulsarMenu', () => {
             });
             steps.unshift(stateStep);
             steps.push(stateStep);
-            const run = expectSameComponent(W.legacy.MinorThoughtPulsarMenu, W.ts.MinorThoughtPulsarMenu, {
+            const run = runRecorded(W.ts.MinorThoughtPulsarMenu, {
                 label: `MinorThoughtPulsarMenu ${seed}`,
                 setup: (tools) => {
                     const r = createRandom(seed);
@@ -573,7 +602,7 @@ describe('MinorThoughtPulsarMenu', () => {
     });
 
     it('no system renders nothing', () => {
-        const run = expectSameComponent(LegacyMinorThoughtPulsarMenu, TsMinorThoughtPulsarMenu, {
+        const run = runRecorded(TsMinorThoughtPulsarMenu, {
             label: 'no system', setup: () => ({ props: { ship: { id: 1, name: 's', systems: [] }, system: null } })
         });
         expect(run.snapshots[0]?.dom).toEqual([]);
