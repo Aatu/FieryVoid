@@ -1,28 +1,34 @@
 /**
- * Legacy vs TS for three small game-page files:
- *  - client/UI/replayUI.js: the ReplayUI constructor (replay controls in #topcontainer);
+ * Three small game-page files against recorded results (data/recorded/pageMisc.<part>.*.json: every seed as a digest,
+ * the first seed's log written out):
+ *  - client/UI/replayUI.js: the ReplayUI constructor (replay controls in #topcontainer) - recorded from the TS replay
+ *    bar (redesigned, 940ad289d); never verified against legacy (the whole #replayUI markup differs);
  *  - client/UI/moveTooltip.js: the moveTooltipHTML global and its ready handler (hover / mousemove tooltip on
  *    .movement-icon, "Stop Pivoting" / "Stop Rolling" while the active pivot / roll icons are visible);
  *  - client/windowevents.js: getWindowDimensions, fvGetNavigationType, fvRefreshAfterRestore, its ready handler
  *    (commit / cancel buttons) and the window "pageshow" listener.
  *
- * The legacy files run in a sandbox; the port is published onto the real jsdom window by loadPortedFiles. Both
- * share the page's real jQuery and jsdom DOM, rebuilt per run from the same seed. gamedata, webglScene and
- * ajaxInterface are logging recorders (support/recorder) built per world from the same answers; the replay
+ * The moveTooltip and windowevents recordings were recorded while still compared with the legacy client, so they hold
+ * what legacy answered.
+ *
+ * The TS files are published onto the real jsdom window by loadPortedFiles, with the page's real jQuery and jsdom
+ * DOM, rebuilt per run from the seed. gamedata, webglScene and
+ * ajaxInterface are logging recorders (support/recorder) built per run from the same answers; the replay
  * callbacks and commit / cancel handlers log their name, `this` and the event type. `:visible` and offset() are
  * driven by getClientRects / getBoundingClientRect stubs on the shared elements; `performance` is a seeded stub
- * (navigation entries, the legacy fallback, throwing, absent), installed around each step only.
+ * (navigation entries, the old navigation fallback, throwing, absent), installed around each step only.
  *
  * After each step: the result or thrown error, defaultPrevented where an event was dispatched, the body HTML
  * (inline styles included), the call log, and (replay) the instances' own fields.
  */
 import { describe, expect, it } from 'vitest';
 import { loadPortedFiles } from '../../source/public/client-ts/publish';
-import { createLegacyWorld, loadJQuery } from './support/legacyWorld';
+import { loadJQuery } from './support/legacyWorld';
 import { forInKeys, outcome, toPlain } from './support/plain';
 import { createRecorder, summarise } from './support/recorder';
 import { createRandom } from './support/random';
-import { ABSENT, captureListenerErrors, flush, legacyPageWorld, tsPageWorld, type PageWorld } from './support/pageWorlds';
+import { ABSENT, captureListenerErrors, flush, tsPageWorld, type PageWorld } from './support/pageWorlds';
+import { expectRecorded, expectRecordedForAll } from './support/recorded';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -36,20 +42,18 @@ const describeThis = (t: Any) => (t && t.nodeType ? `<${t.nodeName.toLowerCase()
 
 interface Run { log: unknown[]; shape: unknown }
 const SEEDS = Array.from({ length: 30 }, (_, i) => 7 + i * 61);
+/** How many of each part's first-seed log entries are written out (the rest: a digest). */
+const FIRST_SHOWN = { replay: 1000, tooltip: 1000, windowEvents: 1000 };
 
-async function withWorld(kind: 'legacy' | 'ts', file: string, globals: Record<string, unknown>, tsClear: string[],
+async function withWorld(file: string, globals: Record<string, unknown>, tsClear: string[],
     body: (world: PageWorld) => Promise<unknown>): Promise<unknown> {
     const stopErrors = captureListenerErrors(note);
     let world: PageWorld | undefined;
     try {
-        if (kind === 'legacy') {
-            world = legacyPageWorld(createLegacyWorld([file], { $, jQuery: $, document, ...globals }));
-        } else {
-            world = tsPageWorld();
-            for (const k of tsClear) world.set(k, ABSENT);
-            for (const [k, v] of Object.entries(globals)) world.set(k, v);
-            loadPortedFiles([file], window);
-        }
+        world = tsPageWorld();
+        for (const k of tsClear) world.set(k, ABSENT);
+        for (const [k, v] of Object.entries(globals)) world.set(k, v);
+        loadPortedFiles([file], window);
         return await body(world);
     } finally {
         stopErrors();
@@ -60,11 +64,12 @@ async function withWorld(kind: 'legacy' | 'ts', file: string, globals: Record<st
 const fnShape = (f: Any) => (typeof f === 'function' ? { name: f.name, length: f.length } : typeof f);
 
 /* ───────────────────────────── replayUI ───────────────────────────── */
+// Recorded from the TS replay bar (redesigned, 940ad289d); never verified against legacy.
 
 const CALLBACKS = ['playPause', 'back', 'slower', 'faster', 'turnForward', 'turnBack', 'endReplay', 'toFiringPhase', 'toMovementPhase'];
 const BUTTONS = ['activateReplay', 'deactivateReplay', 'toMovement', 'toFiring', 'turnBack', 'back', 'slower', 'faster', 'playPause', 'turnForward'];
 
-async function runReplay(kind: 'legacy' | 'ts', seed: number): Promise<Run> {
+async function runReplay(seed: number): Promise<Run> {
     log = [];
     const R = createRandom(seed);
     const hasTop = !R.chance(0.1);
@@ -72,7 +77,7 @@ async function runReplay(kind: 'legacy' | 'ts', seed: number): Promise<Run> {
     const rec = createRecorder(log, {});
     const globals = { gamedata: rec('gamedata'), webglScene: rec('webglScene') };
     let shape: unknown;
-    await withWorld(kind, 'client/UI/replayUI.js', globals, ['ReplayUI'], async (world) => {
+    await withWorld('client/UI/replayUI.js', globals, ['ReplayUI'], async (world) => {
         const RU = world.g.ReplayUI;
         const probe = new RU();
         shape = { ctor: fnShape(RU), proto: forInKeys(RU.prototype), protoFns: Object.keys(RU.prototype).map((k) => fnShape(RU.prototype[k])),
@@ -143,7 +148,7 @@ async function runReplay(kind: 'legacy' | 'ts', seed: number): Promise<Run> {
 const ICONS = [['pivotleft', 'Pivot left'], ['pivotright', 'Pivot right'], ['roll', 'Roll'], ['accel', 'Accelerate'], ['plain', null], ['num', '5'], ['pivotLeftDup', 'Pivot']] as const;
 const ACTIVE = ['pivotLeftActive', 'pivotRightActive', 'rollActive'];
 
-async function runTooltip(kind: 'legacy' | 'ts', seed: number): Promise<Run> {
+async function runTooltip(seed: number): Promise<Run> {
     log = [];
     const R = createRandom(seed);
     const icons = ICONS.filter(() => !R.chance(0.1));
@@ -167,7 +172,7 @@ async function runTooltip(kind: 'legacy' | 'ts', seed: number): Promise<Run> {
     $.fx.off = true;
     let shape: unknown;
     try {
-        await withWorld(kind, 'client/UI/moveTooltip.js', {}, ['moveTooltipHTML'], async (world) => {
+        await withWorld('client/UI/moveTooltip.js', {}, ['moveTooltipHTML'], async (world) => {
             shape = { html: world.g.moveTooltipHTML };
             if (altHtml) world.set('moveTooltipHTML', '<div id="movetooltip" class="alt"><b class="movementType">?</b><i>extra</i></div>');
             await flush();
@@ -231,7 +236,7 @@ function perfStub(mode: PerfMode): Any {
     }
 }
 
-async function runWindowEvents(kind: 'legacy' | 'ts', seed: number): Promise<Run> {
+async function runWindowEvents(seed: number): Promise<Run> {
     log = [];
     const R = createRandom(seed);
     const commits = R.int(0, 2); const cancels = R.int(0, 2);
@@ -244,26 +249,22 @@ async function runWindowEvents(kind: 'legacy' | 'ts', seed: number): Promise<Run
     const rec = createRecorder(log, answers);
     const gamedata = rec('gamedata');
     const ajax = rec('ajaxInterface');
-    const legacyTarget = new EventTarget();
     const tsListeners: [string, Any][] = [];
     const realAdd = window.addEventListener.bind(window);
     const globals: Record<string, unknown> = { gamedata, ajaxInterface: ajax, innerWidth: 1280, innerHeight: 720 };
     let shape: unknown;
     try {
-        await withWorld(kind, 'client/windowevents.js',
-            kind === 'legacy'
-                ? { ...globals, addEventListener: (t: string, f: Any, o: Any) => legacyTarget.addEventListener(t, f, o) }
-                : { ...globals, addEventListener: function addEventListener(t: string, f: Any, o: Any) { tsListeners.push([t, f]); realAdd(t, f, o); } },
+        await withWorld('client/windowevents.js',
+            { ...globals, addEventListener: function addEventListener(t: string, f: Any, o: Any) { tsListeners.push([t, f]); realAdd(t, f, o); } },
             ['getWindowDimensions', 'fvGetNavigationType', 'fvRefreshAfterRestore'], async (world) => {
                 const g = world.g;
                 shape = ['getWindowDimensions', 'fvGetNavigationType', 'fvRefreshAfterRestore'].map((k) => fnShape(g[k]));
-                if (kind === 'ts') world.set('addEventListener', ABSENT);
+                world.set('addEventListener', ABSENT);
                 await flush();
                 log.push(['ready']);
                 const tsPerf = Object.getOwnPropertyDescriptor(globalThis, 'performance');
                 const withPerf = (mode: PerfMode, fn: () => unknown) => {
                     const stub = perfStub(mode);
-                    if (kind === 'legacy') { g.performance = stub; return fn(); }
                     Object.defineProperty(globalThis, 'performance', { configurable: true, writable: true, value: stub });
                     try { return fn(); } finally { delete (globalThis as Any).performance; if (tsPerf) Object.defineProperty(globalThis, 'performance', tsPerf); }
                 };
@@ -279,7 +280,7 @@ async function runWindowEvents(kind: 'legacy' | 'ts', seed: number): Promise<Run
                         label = [k, el.className || el.id];
                         res = outcome(() => el.click());
                     } else if (k === 'dims') {
-                        // Without gamedata legacy throws a ReferenceError and the port a TypeError (window.gamedata); the page always has it.
+                        // Without gamedata it throws (the legacy client threw a ReferenceError, the TS a TypeError); the page always has it.
                         res = g.gamedata === undefined ? "skipped" : outcome(() => g.getWindowDimensions());
                     } else if (k === 'nav') {
                         res = withPerf(mode, () => outcome(() => g.fvGetNavigationType()));
@@ -290,7 +291,7 @@ async function runWindowEvents(kind: 'legacy' | 'ts', seed: number): Promise<Run
                         label = [k, mode, persisted];
                         res = withPerf(mode, () => outcome(() => {
                             const ev = new PageTransitionEvent('pageshow', { persisted });
-                            return kind === 'legacy' ? legacyTarget.dispatchEvent(ev) : window.dispatchEvent(ev);
+                            return window.dispatchEvent(ev);
                         }));
                     } else {
                         const what = R.pick(['waitingTrue', 'waitingFalse', 'waitingOdd', 'noAjax', 'ajax', 'noGamedata', 'gamedata', 'size']);
@@ -316,26 +317,25 @@ async function runWindowEvents(kind: 'legacy' | 'ts', seed: number): Promise<Run
 
 /* ───────────────────────────── tests ───────────────────────────── */
 
+/** [title, run, recording part, how many of the first seed's log entries are written out] */
 const FILES = [
-    ['client/UI/replayUI.js (ReplayUI)', runReplay],
-    ['client/UI/moveTooltip.js (moveTooltipHTML and its ready handler)', runTooltip],
-    ['client/windowevents.js (globals, ready handler, pageshow)', runWindowEvents]
+    // ReplayUI: recorded from the TS replay bar (redesigned, 940ad289d); never verified against legacy
+    ['client/UI/replayUI.js (ReplayUI)', runReplay, 'replay', FIRST_SHOWN.replay],
+    ['client/UI/moveTooltip.js (moveTooltipHTML and its ready handler)', runTooltip, 'tooltip', FIRST_SHOWN.tooltip],
+    ['client/windowevents.js (globals, ready handler, pageshow)', runWindowEvents, 'windowEvents', FIRST_SHOWN.windowEvents]
 ] as const;
 
-for (const [title, run] of FILES) {
+for (const [title, run, part, firstShown] of FILES) {
     describe(title, () => {
-        it('publishes the same shape', async () => {
-            const legacy = await run('legacy', SEEDS[0]!);
-            const ts = await run('ts', SEEDS[0]!);
-            expect(ts.shape).toEqual(legacy.shape);
+        it('publishes the shape', async () => {
+            const ts = await run(SEEDS[0]!);
+            await expectRecorded(ts.shape, `pageMisc.${part}.shape`);
         });
-        describe.each(SEEDS.map((s) => [`seed ${s}`, s] as const))('%s', (_label, seed) => {
-            it('gives the same results, call logs and DOM', async () => {
-                const legacy = await run('legacy', seed);
-                const ts = await run('ts', seed);
-                expect(ts.log.length).toBe(legacy.log.length);
-                ts.log.forEach((entry, i) => expect([i, entry]).toEqual([i, legacy.log[i]]));
-            });
+        it('every seed: results, call logs and DOM', { timeout: 30000 }, async () => {
+            const runs: Run[] = [];
+            for (const seed of SEEDS) runs.push(await run(seed));
+            await expectRecordedForAll(`pageMisc.${part}.seeds`, runs, (r) => r.log, 0);
+            await expectRecordedForAll(`pageMisc.${part}.firstSeed`, runs[0]!.log, (e) => e, firstShown);
         });
     });
 }
@@ -346,7 +346,7 @@ const okOf = (e: Any) => (e[2] && typeof e[2] === 'object' && 'ok' in e[2] ? e[2
 describe('guards: the page-file scenarios reach the branches that matter', () => {
     it('replayUI', { timeout: 30000 }, async () => {
         const all: Any[] = [];
-        for (const s of SEEDS) all.push(...(await runReplay('legacy', s)).log);
+        for (const s of SEEDS) all.push(...(await runReplay(s)).log);
         const steps = all.filter((e) => e[0] === 'step');
         const c: Record<string, number> = {
             steps: steps.length, throws: steps.filter(threw).length,
@@ -356,8 +356,9 @@ describe('guards: the page-file scenarios reach the branches that matter', () =>
             active: steps.filter((e) => /id="replayUI" class="active"/.test(e[3])).length,
             inactive: steps.filter((e) => /id="replayUI" class="inactive"/.test(e[3])).length,
             loading: steps.filter((e) => /class="[^"]*loading[^-]/.test(e[3])).length,
-            pausePlay: steps.filter((e) => /id="playPause" title="Pause" class="active"/.test(e[3])).length,
-            pauseBack: steps.filter((e) => /id="back" title="Pause" class="active"/.test(e[3])).length,
+            // the TS bar's markup (redesigned, 940ad289d): the buttons have their own classes, before the title
+            pausePlay: steps.filter((e) => /id="playPause" class="[^"]*\bactive\b[^"]*" title="Pause"/.test(e[3])).length,
+            pauseBack: steps.filter((e) => /id="back" class="[^"]*\bactive\b[^"]*" title="Pause"/.test(e[3])).length,
             speedActive: steps.filter((e) => /speed-control active/.test(e[3])).length,
             turn: steps.filter((e) => /selected-replay">Turn /.test(e[3])).length
         };
@@ -371,7 +372,7 @@ describe('guards: the page-file scenarios reach the branches that matter', () =>
 
     it('moveTooltip', { timeout: 30000 }, async () => {
         const all: Any[] = [];
-        for (const s of SEEDS) all.push(...(await runTooltip('legacy', s)).log);
+        for (const s of SEEDS) all.push(...(await runTooltip(s)).log);
         const steps = all.filter((e) => e[0] === 'step');
         const enters = steps.filter((e) => e[1][0] === 'enter');
         const c: Record<string, number> = {
@@ -395,7 +396,7 @@ describe('guards: the page-file scenarios reach the branches that matter', () =>
 
     it('windowevents', { timeout: 30000 }, async () => {
         const all: Any[] = [];
-        for (const s of SEEDS) all.push(...(await runWindowEvents('legacy', s)).log);
+        for (const s of SEEDS) all.push(...(await runWindowEvents(s)).log);
         const steps = all.filter((e) => e[0] === 'step');
         const of = (k: string) => steps.filter((e) => e[1][0] === k);
         const c: Record<string, number> = {

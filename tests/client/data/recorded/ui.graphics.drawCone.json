@@ -1,0 +1,3 @@
+[
+{"ok":{"result":{"threw":"TypeError: mathlib.getDistance is not a function"},"log":[["ctx","lineWidth=",2],["ctx","beginPath",[]],["ctx","moveTo",[1,2]],["ctx","lineTo",[3,4]]]}}
+]

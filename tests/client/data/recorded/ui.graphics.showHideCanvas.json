@@ -1,0 +1,4 @@
+[
+{"ok":{"threw":"ReferenceError: canvasid is not defined"}},
+{"ok":{"threw":"ReferenceError: clearCanvas is not defined"}}
+]

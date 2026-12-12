@@ -1,0 +1,6 @@
+[
+{"ok":{"result":{"ok":"~undefined"},"log":[["ctx(2d)","clearRect",[0,0,300,150]]]}},
+{"ok":{"result":{"threw":"TypeError: Cannot read properties of null (reading 'getContext')"},"log":[]}},
+{"ok":{"result":{"ok":{}},"log":[]}},
+{"ok":{"result":{"ok":null},"log":[["console.log",["Canvas is null"]],["console.trace"]]}}
+]

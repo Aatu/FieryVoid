@@ -1,20 +1,19 @@
 /**
- * Legacy vs TS: client/gamelobby.js, the lobby's window.gamedata - its fields and the methods from getPowerRating
+ * client/gamelobby.js, the lobby's window.gamedata - its fields and the methods from getPowerRating
  * through fleetCheckRowsHtml (points and affordability, reinforcements and fleet grouping, the fleet-list row
  * helpers, updateFleet, and mainly checkChoices, the Fleet Correctness Report, with fleetCheckRowsHtml).
  *
- * gamelobby.js is loaded for real in each world (the legacy file in a sandbox, the port published onto the
- * real jsdom window by loadPortedFiles). Self-calls (gamedata.X) go to the object under test; the methods
- * OUTSIDE this part of the file (getShipByType, isTerrain, constructFleetList, calculateFleet, openLobbyModal,
- * editShip, ...) are replaced on that object, in both worlds, by recorders, so their calls compare entry by
- * entry and the other parts' tests cover their bodies. Still-legacy collaborators are recorders built per
- * world from the same answers: playerManager (slots with points / lastphase), shipManager.systems
+ * The TS gamelobby is loaded for real (published onto the real jsdom window by loadPortedFiles). Self-calls
+ * (gamedata.X) go to the object under test; the methods OUTSIDE this part of the file (getShipByType, isTerrain,
+ * constructFleetList, calculateFleet, openLobbyModal, editShip, ...) are replaced on that object by recorders, so their
+ * calls are logged entry by entry and the other parts' tests cover their bodies. Still-legacy collaborators are
+ * recorders built per run from the same answers: playerManager (slots with points / lastphase), shipManager.systems
  * (getDefaultShuttles), confirm (buySectionOf, error), lobbyEnhancements, officers, systemEnhancements,
  * battleDamage, scenarioCard, HangarShared (officers, systemEnhancements and battleDamage are absent in some
- * seeds). Both worlds share the real jQuery and one jsdom DOM, rebuilt per run from the same seed; Date.now
- * and Math.random (updateFleet's row ids) are seeded per world.
+ * seeds). The real jQuery and one jsdom DOM, rebuilt per run from the seed; Date.now
+ * and Math.random (updateFleet's row ids) are seeded per run.
  *
- * The fixture, rebuilt per world from the same seed: a fleet of 1-28 units in the selected slot (a few in
+ * The fixture, rebuilt per run from the seed: a fleet of 1-28 units in the selected slot (a few in
  * another): ships of varied factions (incl. the Low-Crew-exempt ones and Shadows), ages (Ancients), sizes,
  * hulls and variants (variantOf, every occurence), deployment brackets (10/33/50, as numbers and strings),
  * catalog prices, custom / static / non-combat / unique units, out-of-tier entries (Warlock, EMines), jump
@@ -29,17 +28,23 @@
  * mutations, slot / rule / cap changes, and every other method with seeded arguments, updateFleet with clicks
  * on its row's links. After each: the result or error and the DOM (and the checkbox state); the call log
  * records every collaborator and out-of-range call; finally the whole gamedata (ships included).
+ *
+ * Against recorded results (data/recorded/gamelobby.checks.*.json: every seed as a digest, the first seed's log written
+ * out as far as fits), recorded while still compared with the legacy client. The fleet rows' TS-only Appearance button
+ * (450d7e7bc) is in the recordings, but this scenario never clicks it (left out of the row-link picker); the verify run
+ * stripped it, and the Store row's data-shipclass and 3D tag (f471c0bad), from the TS markup.
  */
 import fs from 'node:fs';
-import { legacySource } from './support/legacyFixes';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { loadPortedFiles } from '../../source/public/client-ts/publish';
-import { createLegacyWorld, loadJQuery, LEGACY_DIR, runInWorld } from './support/legacyWorld';
+import { loadJQuery } from './support/legacyWorld';
 import { forInKeys, outcome, toPlain } from './support/plain';
 import { createRecorder } from './support/recorder';
 import { createRandom } from './support/random';
-import { ABSENT, legacyPageWorld, tsPageWorld, type PageWorld } from './support/pageWorlds';
+import { ABSENT, tsPageWorld, type PageWorld } from './support/pageWorlds';
+import { expectRecorded, expectRecordedForAll } from './support/recorded';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -49,7 +54,8 @@ loadJQuery();
 const $: Any = (window as Any).jQuery;
 
 const LEGACY_FILE = 'client/gamelobby.js';
-const LEGACY_SOURCE = legacySource(LEGACY_FILE);
+/** The TS gamelobby.ts source (its getPowerRating switch names the same factions, in the same order, as legacy's). */
+const TS_SOURCE = fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../source/public/client-ts/gamelobby.ts'), 'utf8');
 
 /** The methods of this part of the file, in key order. Every other method is a recorder in both worlds. */
 const IN_RANGE = ['getPowerRating', 'getMaxPoints', 'isBulkRow', 'bulkCount', 'rowPointCost', 'fleetCost', 'canAfford', 'canAffordEdit',
@@ -59,10 +65,10 @@ const IN_RANGE = ['getPowerRating', 'getMaxPoints', 'isBulkRow', 'bulkCount', 'r
     'formatEnhancementCost', 'refreshFleetRow', 'rowActionsHtml', 'rowDisplay', 'updateFleet', 'variantLetter', 'checkChoices',
     'fleetCheckRowsHtml'];
 
-/** Every faction getPowerRating knows, read off the legacy switch. */
+/** Every faction getPowerRating knows, read off its switch. */
 const POWER_FACTIONS: string[] = (() => {
-    const start = LEGACY_SOURCE.indexOf('getPowerRating: function'), end = LEGACY_SOURCE.indexOf('getMaxPoints: function');
-    return [...LEGACY_SOURCE.slice(start, end).matchAll(/case (['"])(.*?)\1:/g)].map((m) => m[2]!);
+    const start = TS_SOURCE.indexOf('getPowerRating: function'), end = TS_SOURCE.indexOf('getMaxPoints: function');
+    return [...TS_SOURCE.slice(start, end).matchAll(/case (['"])(.*?)\1:/g)].map((m) => m[2]!);
 })();
 
 const FACTIONS = ['Earth Alliance', 'Minbari Federation', 'Narn Regime', 'Alacan Republic', 'Small Races', 'Shadow Association', 'Vorlon Empire'];
@@ -165,7 +171,7 @@ function makeShip(R: Rand, idx: number, fx: Fixture, mess: number): Any {
         ship._originalFighters = copy;
     }
     if (odd(0.15)) ship.customFighter = R.chance(0.7) ? { [R.pick(CUSTOM_FTR)]: R.int(1, 6) } : { 'Special craft': 2, 'Torvalus Stiletto': 3 };
-    if (fx.broken && R.chance(0.1)) delete ship.fighters; // legacy throws on the first check, not on later ones (_originalFighters)
+    if (fx.broken && R.chance(0.1)) delete ship.fighters; // throws on the first check, not on later ones (_originalFighters)
     return ship;
 }
 
@@ -386,7 +392,7 @@ function runSteps(world: PageWorld, fx: Fixture, log: unknown[]) {
         } else if (what === 'update') {
             const s = R.chance(0.5) ? makeShip(R, 70 + k, fx, 1) : makeFlight(R, 70 + k, fx, 1);
             step(['updateFleet', s.name], () => { G().updateFleet(s); return s.id; });
-            const buttons: Any[] = $('#fleet .ship.bought .lb-linkbtn').toArray();
+            const buttons: Any[] = $('#fleet .ship.bought .lb-linkbtn:not(.appearanceship)').toArray(); // the TS-only Appearance button (450d7e7bc) is not clicked
             for (let c = R.int(0, 2); c > 0 && buttons.length; c--) {
                 const b = R.pick(buttons);
                 step(['click', b.className, $(b).closest('.ship').attr('data-shipindex')], () => { $(b).trigger('click'); return Object.keys(G().ships).length; });
@@ -426,27 +432,20 @@ function clockFor(seed: number) {
     return { now: () => (now += 1000), random: () => createRandom(now).next() };
 }
 
-function prepare(kind: 'legacy' | 'ts', fx: Fixture, log: unknown[]): PageWorld {
+function prepare(fx: Fixture, log: unknown[]): PageWorld {
     const collab = makeCollaborators(log, fx);
     const clock = clockFor(fx.seed);
     document.body.innerHTML = fx.html;
     const ready = (fn: unknown) => { log.push(['ready registered', typeof fn]); };
-    let world: PageWorld;
-    // jQuery (test realm) reads Date.now for event time stamps, in both runs: the same clock everywhere.
+    // jQuery reads Date.now for event time stamps: the same clock everywhere.
     vi.spyOn(Date, 'now').mockImplementation(clock.now);
     vi.spyOn(Math, 'random').mockImplementation(clock.random);
-    if (kind === 'legacy') {
-        const W = createLegacyWorld([LEGACY_FILE], { $, jQuery: ready, document, __now: clock.now, __rand: clock.random });
-        runInWorld(W, 'Date.now = function () { return __now(); }; Math.random = function () { return __rand(); };');
-        world = legacyPageWorld(W);
-    } else {
-        world = tsPageWorld();
-        world.set('gamedata', ABSENT);
-        world.set('animation', ABSENT);
-        world.set('$', $);
-        world.set('jQuery', ready);
-        loadPortedFiles([LEGACY_FILE], window);
-    }
+    const world = tsPageWorld();
+    world.set('gamedata', ABSENT);
+    world.set('animation', ABSENT);
+    world.set('$', $);
+    world.set('jQuery', ready);
+    loadPortedFiles([LEGACY_FILE], window);
     for (const [k, v] of Object.entries(collab.globals)) world.set(k, v);
     const g = world.g.gamedata;
     for (const key of Object.keys(g)) if (typeof g[key] === 'function' && !IN_RANGE.includes(key)) g[key] = collab.make(`gamedata.${key}`);
@@ -457,12 +456,12 @@ function prepare(kind: 'legacy' | 'ts', fx: Fixture, log: unknown[]): PageWorld 
     return world;
 }
 
-function run(kind: 'legacy' | 'ts', seed: number): Run {
+function run(seed: number): Run {
     const fx = makeFixture(seed);
     const log: unknown[] = [];
     let world: PageWorld | undefined;
     try {
-        world = prepare(kind, fx, log);
+        world = prepare(fx, log);
         const shape = { keys: forInKeys(world.g.gamedata), plain: toPlain(world.g.gamedata), animation: toPlain(world.g.animation) };
         runSteps(world, fx, log);
         return { log, shape, final: toPlain(world.g.gamedata) };
@@ -473,10 +472,12 @@ function run(kind: 'legacy' | 'ts', seed: number): Run {
 }
 
 const SEEDS = Array.from({ length: 100 }, (_, i) => 2201 + i * 41);
+/** How many of the first seed's log entries are written out (the rest: a digest). */
+const FIRST_SHOWN = 150;
 
 afterEach(() => { document.body.innerHTML = ''; });
 
-/* ------------------------------------------------------------------ guards: the report's verdicts, counted on legacy */
+/* ------------------------------------------------------------------ guards: the report's verdicts */
 
 const VERDICTS: Record<string, RegExp> = {
     jumpOk: /fc-ok'>present/, jumpMissing: /NOT present!/,
@@ -521,25 +522,21 @@ const VERDICTS: Record<string, RegExp> = {
     unlimitedCalc: /Total fleet limit: 0</
 };
 
+
 describe('client/gamelobby.js (window.gamedata: points, reinforcements, fleet rows, checkChoices)', () => {
-    it('publishes the same object (keys, fields, method names), with this part where expected', () => {
-        const legacy = run('legacy', SEEDS[0]!);
-        const ts = run('ts', SEEDS[0]!);
-        expect(ts.shape).toEqual(legacy.shape);
-        const keys = (legacy.shape as Any).keys as string[];
+    it('publishes the object (keys, fields, method names), with this part where expected', async () => {
+        const ts = run(SEEDS[0]!);
+        await expectRecorded(ts.shape, 'gamelobby.checks.shape');
+        const keys = (ts.shape as Any).keys as string[];
         const start = keys.indexOf('getPowerRating');
         expect(keys.slice(start, start + IN_RANGE.length)).toEqual(IN_RANGE);
         expect(POWER_FACTIONS.length).toBe(96);
     });
 
-    describe.each(SEEDS.map((s) => [`seed ${s}`, s] as const))('%s', (_label, seed) => {
-        it('gives the same results, DOM, call logs and final gamedata', () => {
-            const legacy = run('legacy', seed);
-            const ts = run('ts', seed);
-            expect(ts.log.length).toBe(legacy.log.length);
-            ts.log.forEach((entry, i) => expect([i, entry]).toEqual([i, legacy.log[i]]));
-            expect(ts.final).toEqual(legacy.final);
-        });
+    it('every seed: results, DOM, call logs and final gamedata', async () => {
+        await expectRecordedForAll('gamelobby.checks.seeds', SEEDS, run, 0);
+        const first = run(SEEDS[0]!);
+        await expectRecordedForAll('gamelobby.checks.firstSeed', [...first.log, ['final', first.final]], (e) => e, FIRST_SHOWN);
     });
 
     it('guards: every report verdict is reached, results vary, few throws', () => {
@@ -549,7 +546,7 @@ describe('client/gamelobby.js (window.gamedata: points, reinforcements, fleet ro
         let steps = 0, throws = 0, calls = 0, reports = 0, cleanOk = 0;
         for (const seed of SEEDS) {
             const fx = makeFixture(seed);
-            const { log } = run('legacy', seed);
+            const { log } = run(seed);
             for (const e of log as Any[]) {
                 if (e[0] === 'call') calls++;
                 if (e[0] !== 'step') continue;

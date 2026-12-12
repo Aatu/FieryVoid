@@ -1,0 +1,7 @@
+{
+"ctor": {"name":"ReplayUI","length":2},
+"proto": ["activate","deactivate","startReplay","startLoading","stopLoading","setTurn","setTransportState","setSpeed"],
+"protoFns": [{"name":"","length":0},{"name":"","length":0},{"name":"","length":0},{"name":"","length":0},{"name":"","length":0},{"name":"","length":1},{"name":"","length":1},{"name":"","length":1}],
+"inst": ["replayActive","element","playPause","back","slower","faster","turnForward","turnBack","endReplay","toFiringPhase","toMovementPhase","activate","deactivate","startReplay","startLoading","stopLoading","setTurn","setTransportState","setSpeed"],
+"plain": {"__class":"ReplayUI","replayActive":false,"element":null,"playPause":"[function ]","back":"[function ]","slower":"[function ]","faster":"[function ]","turnForward":"[function ]","turnBack":"[function ]","endReplay":"[function ]","toFiringPhase":"[function ]","toMovementPhase":"[function ]"}
+}
