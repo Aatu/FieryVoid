@@ -29,6 +29,9 @@ import { legacyPrototype } from '../../legacyCompat';
 import { mapBackgroundUrl } from '../backgroundTint';
 import { SkyDome } from './SkyDome';
 import { getNebulaCanvas, getStormCanvas } from './nebulaPainting';
+
+/** The electromagnetic storm's sky against its painting (as the eye sees it): 20% darker (user, 2026-12-12). */
+const STORM_SKY_BRIGHTNESS = 0.8;
 import type { ThreeObject } from '../../types/three';
 
 /** One parallax layer. depth: share of the board's pan speed (0 = fixed, 1 = with the board); zoomShare: zoom exponent. */
@@ -385,7 +388,8 @@ export class StarField {
             // in a nebula, its gas is the sky; in an electromagnetic storm, the same gas in blues (as on the 2D board,
             // it goes with the map background)
             const rules = window.gamedata?.rules;
-            this.sky.setNebula(isMapBackgroundOff() ? null : rules?.nebula ? getNebulaCanvas() : rules?.emStorm ? getStormCanvas() : null);
+            this.sky.setNebula(isMapBackgroundOff() ? null : rules?.nebula ? getNebulaCanvas() : rules?.emStorm ? getStormCanvas() : null,
+                !rules?.nebula && rules?.emStorm ? STORM_SKY_BRIGHTNESS : 1);
             this.sky.render(renderer, rig.camera, b.height, time);
             this.lastKey = this.viewKey();
             this.lastDraw = now();

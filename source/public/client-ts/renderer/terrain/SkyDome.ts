@@ -65,6 +65,7 @@ uniform float hasNebula;
 uniform vec2 nebulaTile;     // radians a tile, per layer
 uniform vec2 nebulaTurn;     // each layer's turn
 uniform vec2 nebulaOpacity;
+uniform float nebulaBrightness; // linear
 uniform float pixelAngle;    // radians per pixel at the screen centre
 uniform float time;
 uniform float seed;
@@ -131,9 +132,9 @@ void main() {
 
     if (hasNebula > 0.5) {
         vec4 a = nebulaLayer(d, nebulaTile.x, nebulaTurn.x);
-        colour = mix(colour, a.rgb, a.a * nebulaOpacity.x);
+        colour = mix(colour, a.rgb * nebulaBrightness, a.a * nebulaOpacity.x);
         vec4 b = nebulaLayer(d, nebulaTile.y, nebulaTurn.y);
-        colour = mix(colour, b.rgb, b.a * nebulaOpacity.y);
+        colour = mix(colour, b.rgb * nebulaBrightness, b.a * nebulaOpacity.y);
     }
 
     // a pixel's colour costs the same however many stars there are: dense faint layers are free.
@@ -210,6 +211,7 @@ export class SkyDome {
                 starBrightness: { value: STAR_BRIGHTNESS },
                 nebula: { value: null },
                 hasNebula: { value: 0 },
+                nebulaBrightness: { value: 1 },
                 nebulaTile: { value: new Vector2(NEBULA_SKY_TILES[0], NEBULA_SKY_TILES[1]) },
                 nebulaTurn: { value: new Vector2(NEBULA_LAYERS[0]!.rotation, NEBULA_LAYERS[1]!.rotation) },
                 nebulaOpacity: { value: new Vector2(NEBULA_LAYERS[0]!.opacity, NEBULA_LAYERS[1]!.opacity) },
@@ -253,8 +255,12 @@ export class SkyDome {
         image.src = url;
     }
 
-    /** The nebula's tile (nebulaPainting.getNebulaCanvas) to wrap round the sky (null: none). */
-    setNebula(canvas: HTMLCanvasElement | null): void {
+    /**
+     * The nebula's tile (nebulaPainting.getNebulaCanvas) to wrap round the sky (null: none), at `brightness` as the
+     * eye sees it (1: as painted).
+     */
+    setNebula(canvas: HTMLCanvasElement | null, brightness = 1): void {
+        this.material.uniforms.nebulaBrightness!.value = Math.pow(brightness, 2.2); // the shader's colours are linear
         if (canvas === this.nebulaCanvas) return;
         this.nebulaCanvas = canvas;
         this.nebulaTexture?.dispose();
