@@ -39,7 +39,7 @@ import { fighterOverlayAlpha, overlayAlpha, setOverlayColour, type OverlaySource
 import { applyColours, modelMaterials, ownMaterials } from './modelColours';
 import { DEFAULT_MODEL_SCALE, type ModelSettings, ShipModelCatalog, shipModelCatalog, type SpinSettings } from './shipModelCatalog';
 import { isMapBackgroundOff } from './terrain/StarField';
-import { asteroidKindOf, asteroidLook, buildAsteroids, PROCEDURAL_PREFIX, tumbleAsteroids, type AsteroidKind } from './asteroids3D';
+import { asteroidKindOf, asteroidLook, buildAsteroids, lookFor, PROCEDURAL_PREFIX, tumbleAsteroids, type AsteroidKind } from './asteroids3D';
 
 /** Share of the image's width the model's length takes (the ship images fill nearly all of theirs). */
 export const FIT_TO_IMAGE = 0.95;
@@ -802,7 +802,7 @@ export class ShipModels3D {
     /** A procedural asteroid for the unit (asteroids3D.ts), seeded by its id, in its side's colour when zoomed out. */
     private asteroid(icon: ModelledIcon, kind: AsteroidKind, side?: Color): Object3D {
         const hexes = kind === 'body' ? this.terrainHexes?.(icon) ?? guessHexes(icon) : undefined;
-        const model = buildAsteroids(kind, Number(icon.ship.id) || 1, hexes);
+        const model = buildAsteroids(kind, Number(icon.ship.id) || 1, hexes, lookFor(icon.ship.phpclass));
         if (side) for (const material of modelMaterials(model)) setOverlayColour(material, side);
         return model;
     }

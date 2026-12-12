@@ -382,6 +382,9 @@ a.se-showcase-ship {
 .se-asteroid-fields input[type=range] {
   width: 100%;
 }
+.se-asteroid-fields label.is-own {
+  color: var(--fv-accent);
+}
 .se-asteroid-fields output {
   text-align: right;
   color: var(--fv-text);

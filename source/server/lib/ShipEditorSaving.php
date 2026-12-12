@@ -66,13 +66,15 @@ class ShipEditorSaving
             list($error, $paths[$pathKey]) = self::launch($input[$pathKey]);
             if ($error) return array(400, array('error' => $error));
         }
-        // the procedural asteroids' look (client-ts/renderer/asteroids3D.ts AsteroidSettings): "_default" only
-        $asteroidsSent = $phpclass === self::DEFAULT_ENTRY && array_key_exists('asteroids', $input);
+        // the procedural asteroids' look (client-ts/renderer/asteroids3D.ts AsteroidSettings): "_default"'s the default,
+        // an asteroid class's its own over it (only what differs). Sent alone it changes nothing else of the entry.
+        $asteroidsSent = array_key_exists('asteroids', $input);
         if ($asteroidsSent) {
             list($error, $asteroids) = self::asteroids($input['asteroids']);
             if ($error) return array(400, array('error' => $error));
         }
         $model = isset($input['model']) ? $input['model'] : null;
+        $modelSent = array_key_exists('model', $input);
         if ($phpclass === self::DEFAULT_ENTRY) $model = null;
         if ($model !== null) {
             if (!is_string($model) || !preg_match(self::MODEL_PATH, $model)) {
@@ -110,10 +112,8 @@ class ShipEditorSaving
                 if ($settings) $entry[$pathKey] = $settings;
                 else unset($entry[$pathKey]);
             }
-            if ($asteroidsSent) {
-                if ($asteroids) $entry['asteroids'] = $asteroids;
-                else unset($entry['asteroids']);
-            }
+        } else if ($model === null && !$modelSent && $asteroidsSent) {
+            // the look alone: the entry's model settings kept
         } else if ($model === null) {
             unset($entry['model'], $entry['scale'], $entry['height'], $entry['materials'], $entry['spin'], $entry['systems'], $entry['launch'], $entry['dock']);
         } else {
@@ -132,6 +132,10 @@ class ShipEditorSaving
                 if ($systems) $entry['systems'] = $systems;
                 else unset($entry['systems']);
             }
+        }
+        if ($asteroidsSent) {
+            if ($asteroids) $entry['asteroids'] = $asteroids;
+            else unset($entry['asteroids']);
         }
         if ($entry) $catalog[$phpclass] = $entry;
         else unset($catalog[$phpclass]);

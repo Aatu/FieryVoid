@@ -175,16 +175,18 @@ $showcase = isset($_GET['showcase']) && is_string($_GET['showcase']) && $_GET['s
     <!-- Hangar operations (editor/launchPanel.ts, one per tab): how the shown carrier's fighters fly out of its
          hangar in the replay (img/3d/ships.json "launch") or back into it (the launch backwards, "dock": settings of
          its own), each with a test of one of the faction's fighters. The tabs pick which. -->
-    <!-- Asteroids (editor/asteroidPanel.ts): the procedural asteroids' look, shared by every asteroid class
-         (img/3d/ships.json "_default" "asteroids"); shown with an asteroid class. -->
+    <!-- Asteroids (editor/asteroidPanel.ts): the shown asteroid class's procedural look, its own over the default
+         (img/3d/ships.json: its entry's "asteroids", "_default"'s); shown with an asteroid class. -->
     <aside id="seAsteroids" class="se-system se-launch" hidden>
         <div class="se-system-head">
-            <span class="se-system-label">Procedural asteroids (all classes)</span>
+            <span class="se-system-label">Procedural asteroids</span>
+            <span class="se-help">Highlighted: this class's own; the rest its default.</span>
         </div>
         <div id="seAsteroidFields" class="se-asteroid-fields"></div>
         <button type="button" id="seAsteroidReseed" class="se-small">New rocks</button>
-        <button type="button" id="seAsteroidReset" class="se-small">Defaults</button>
-        <button type="button" id="seAsteroidSave" class="se-save">Save look</button>
+        <button type="button" id="seAsteroidReset" class="se-small">Use default</button>
+        <button type="button" id="seAsteroidSave" class="se-save">Save</button>
+        <button type="button" id="seAsteroidSaveDefault" class="se-save">Save default</button>
         <div id="seAsteroidStatus" class="se-save-status"></div>
     </aside>
 

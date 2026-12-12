@@ -36,7 +36,7 @@ export const DEFAULT_MODEL_HEIGHT = 25;
 export const CATALOG_PATH = 'img/3d/ships.json';
 
 import { parseColours } from './modelColours';
-import { ASTEROID_CLASSES, asteroidPath, setAsteroidLook } from './asteroids3D';
+import { ASTEROID_CLASSES, asteroidPath, setAsteroidLook, setClassLook } from './asteroids3D';
 
 /** How high a built-in asteroid's middle sits over the board (game units): under the ships' DEFAULT_MODEL_HEIGHT. */
 export const ASTEROID_HEIGHT = 27;
@@ -179,6 +179,11 @@ export class ShipModelCatalog {
                 this.launchDefaults = parseLaunch(defaults?.launch) ?? {};
                 this.dockDefaults = parseLaunch(defaults?.dock) ?? {};
                 setAsteroidLook((defaults as { asteroids?: unknown } | undefined)?.asteroids as never);
+                // each asteroid class's own look (its entry may hold nothing else: parseCatalog keeps no such entry)
+                for (const phpclass of Object.keys(ASTEROID_CLASSES)) {
+                    const own = (json as Record<string, { asteroids?: unknown } | undefined> | null)?.[phpclass]?.asteroids;
+                    if (own) setClassLook(phpclass, own as never);
+                }
             } catch {
                 this.entries = {};
             }

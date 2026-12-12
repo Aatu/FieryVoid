@@ -4,8 +4,9 @@
 //
 // - Kinds (ASTEROID_CLASSES): a meteor swarm (many tiny rocks), small / medium / large fields (a few rocks in the
 //   hex) and the multi-hex asteroids: one long body lying over the unit's hexes (given in its own frame).
-// - The look (AsteroidSettings) is one shared set, tuned in the ship editor (editor/asteroidPanel.ts) and kept in
-//   img/3d/ships.json's "_default" entry ("asteroids"); a change bumps asteroidLook.version, and the models rebuild.
+// - The look (AsteroidSettings): a default (img/3d/ships.json's "_default" entry, "asteroids") and each class's own
+//   over it (its entry's "asteroids": what differs), tuned in the ship editor (editor/asteroidPanel.ts); a change
+//   bumps asteroidLook.version, and the models rebuild.
 // - Frame: game units, x along the unit's facing, z up; ShipModels3D places it as it does a fitted model (its fit 1).
 import { BufferAttribute, BufferGeometry, Color, Group, IcosahedronGeometry, Mesh, MeshStandardMaterial, type Object3D, Quaternion, Vector3 } from 'three';
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -51,13 +52,40 @@ export const ASTEROID_LIMITS: Record<Exclude<keyof AsteroidSettings, 'colour'>, 
     grain: [0, 4, 0.05], grainScale: [0.05, 1.5, 0.01]
 };
 
-/** The look in use: the defaults until ships.json's are in (shipModelCatalog), or the editor changes them. */
-export const asteroidLook = { settings: { ...DEFAULT_ASTEROIDS } as AsteroidSettings, version: 0 };
+/**
+ * The looks in use: the default (settings: the code's until ships.json's "_default" is in, shipModelCatalog) and each
+ * asteroid class's own (classes: only what differs, its entry's "asteroids"), as the editor changes them.
+ */
+export const asteroidLook = {
+    settings: { ...DEFAULT_ASTEROIDS } as AsteroidSettings,
+    classes: {} as Record<string, Partial<AsteroidSettings>>,
+    version: 0
+};
 
-/** Takes a look (well-formed values only; the rest kept) and has every asteroid rebuilt. */
+/** Takes a default look (well-formed values only; the rest kept) and has every asteroid rebuilt. */
 export function setAsteroidLook(given: Partial<AsteroidSettings> | null | undefined): void {
     asteroidLook.settings = { ...asteroidLook.settings, ...parseAsteroids(given) };
     asteroidLook.version++;
+}
+
+/** Replaces a class's own look (null or empty: none, the default) and has every asteroid rebuilt. */
+export function setClassLook(phpclass: string, own: Partial<AsteroidSettings> | null | undefined): void {
+    const parsed = parseAsteroids(own);
+    if (Object.keys(parsed).length) asteroidLook.classes[phpclass] = parsed;
+    else delete asteroidLook.classes[phpclass];
+    asteroidLook.version++;
+}
+
+/** A class's look: its own over the default. */
+export function lookFor(phpclass: string | undefined): AsteroidSettings {
+    return { ...asteroidLook.settings, ...(phpclass ? asteroidLook.classes[phpclass] : undefined) };
+}
+
+/** The settings of `look` that differ from `base` (a class's own, to keep). */
+export function lookDiff(look: AsteroidSettings, base: AsteroidSettings): Partial<AsteroidSettings> {
+    const out: Record<string, unknown> = {};
+    for (const key of Object.keys(look) as (keyof AsteroidSettings)[]) if (look[key] !== base[key]) out[key] = look[key];
+    return out as Partial<AsteroidSettings>;
 }
 
 /** The well-formed settings of a stored look. */
