@@ -331,7 +331,7 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 
 	function isSceneObjectVisible(this: BallisticIconContainer, object: ThreeObject) {
 		return this.iconsVisible && !(object.userData.fullBoard && isMapBackgroundOff())
-			&& !(object.userData.cinematicHidden && cinematicReplay()) //an area weapon's area, a jump point's arrow: not in the cinematic replay
+			&& !(object.userData.cinematicHidden && cinematicReplay()) //an area weapon's area, a jump point's arrow, terrain's hexes: not in the cinematic replay
 			&& !(object.userData.flatOnly && window.webglScene?.view3D); //the nebula: the sky in 3D
 	}
 
@@ -514,6 +514,8 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 				const overlay = buildHexRegionOverlay.call(this, position, hexes, 'hexWhite', dim);
 				//3D: drawn through the models, as the hex grid - a moon's hexes cut through it (drawOrder.ts)
 				overlay?.traverse((object: { userData: Record<string, unknown> }) => { object.userData.throughModels3D = true; });
+				//not in the cinematic replay: the moons and rocks show where they are (isSceneObjectVisible)
+				if (overlay) overlay.userData.cinematicHidden = true;
 
 				return overlay && { object: overlay, release: window.HexRegion.dispose };
 			});
