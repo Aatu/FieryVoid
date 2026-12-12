@@ -1,0 +1,8 @@
+[
+{"ok":{"result":{"ok":"~undefined"},"EW":[{"type":"OEW","amount":2,"targetid":7},{"type":"DEW","amount":2,"targetid":-1},{"type":"CCEW","amount":1,"targetid":-1}]}},
+{"ok":{"result":{"ok":"~undefined"},"EW":[{"type":"OEW","amount":1,"targetid":7},{"type":"DEW","amount":2,"targetid":-1},{"type":"CCEW","amount":1,"targetid":-1}]}},
+{"ok":{"result":{"ok":"~undefined"},"EW":[{"type":"OEW","amount":1,"targetid":7},{"type":"DEW","amount":2,"targetid":-1},{"type":"CCEW","amount":1,"targetid":-1}]}},
+{"ok":{"result":{"ok":"~undefined"},"EW":[{"type":"OEW","amount":1,"targetid":7},{"type":"DEW","amount":2,"targetid":-1},{"type":"CCEW","amount":1,"targetid":-1}]}},
+{"ok":{"result":{"ok":"~undefined"},"EW":[{"type":"OEW","amount":1,"targetid":7},{"type":"DEW","amount":2,"targetid":-1},{"type":"CCEW","amount":1,"targetid":-1},{"shipid":1,"type":"CCEW","amount":1,"targetid":-1,"turn":3}]}},
+{"ok":{"result":{"ok":"~undefined"},"EW":[{"type":"OEW","amount":1,"targetid":7},{"type":"DEW","amount":2,"targetid":-1},{"type":"CCEW","amount":1,"targetid":-1},{"shipid":1,"type":"Detect Stealth","amount":1,"targetid":-1,"turn":3}]}}
+]

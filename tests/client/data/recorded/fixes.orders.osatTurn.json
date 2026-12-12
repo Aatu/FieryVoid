@@ -1,0 +1,4 @@
+[
+{"ok":{"turn":{"ok":"~undefined"},"row":{"id":-1,"type":"turnright","position":{"q":0,"r":0},"xOffset":"~undefined","yOffset":"~undefined","facing":1,"heading":1,"speed":0,"animating":false,"animated":false,"animationtics":0,"requiredThrust":[],"assignedThrust":[],"commit":true,"preturn":false,"at_initiative":2,"turn":3,"forced":false,"value":0},"after":{"ok":["~NaN"]}}},
+{"ok":{"turn":{"ok":"~undefined"},"row":{"id":-1,"type":"turnright","position":{"q":0,"r":0},"xOffset":"~undefined","yOffset":"~undefined","facing":1,"heading":1,"speed":0,"animating":false,"animated":false,"animationtics":0,"requiredThrust":[1,null,null,null,null],"assignedThrust":[],"commit":false,"preturn":false,"at_initiative":2,"turn":3,"forced":false,"value":0},"after":{"ok":[1,null,null,null,null]}}}
+]

@@ -1,0 +1,4 @@
+[
+{"result":{"ok":1500},"log":[["camera",{"x":200,"y":300}],["torpedo",{"x":200,"y":300}],["explosion",{"x":200,"y":300}]]},
+{"result":{"ok":1500},"log":[["camera",{"x":200,"y":0}],["torpedo",{"x":200,"y":0}],["explosion",{"x":200,"y":0}]]}
+]

@@ -2,14 +2,16 @@
  * ts-client-fixes, renderer (second batch): HexTargetedWeaponFireAnimation built `new hexagon.Offset(x, y)` before its
  * "null x/y" guard, and Offset treats null as an object (null.q), so a hex-targeted fire order with a real null x/y threw
  * and stopped the replay. Now a null x/y reaches the guard (the shot lands on the shooter's own position), as a missing
- * x/y always did. As the other fixes.* tests: the TS answers as the UNPATCHED legacy where it was right, as intended where
- * it was wrong, and as the patched legacy (support/legacyFixes.ts) everywhere.
+ * x/y always did. As the other fixes.* tests: the TS answers as intended where legacy was wrong, and as recorded elsewhere
+ * (data/recorded/fixes.renderer2.*.json, recorded while they still matched the UNPATCHED legacy where it was right and
+ * the patched legacy (support/legacyFixes.ts) everywhere).
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { coordinateConverter as tsConverter } from '../../source/public/client-ts/lib/coordinateConverter';
 import { loadPortedFiles } from '../../source/public/client-ts/publish';
-import { createLegacyWorld, loadSeedRandom, runInWorld } from './support/legacyWorld';
+import { loadSeedRandom } from './support/legacyWorld';
 import { outcome, toPlain } from './support/plain';
+import { expectRecorded } from './support/recorded';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -53,8 +55,6 @@ function build(W: Any, x: unknown, y: unknown) {
 
 describe('HexTargetedWeaponFireAnimation with a null target hex', () => {
     it('fires at the shooter\'s own position (raw legacy threw a TypeError); other hexes as raw legacy', () => {
-        const raw = createLegacyWorld(FILES, globals([]), true);
-        const patched = createLegacyWorld(FILES, globals([]));
         loadPortedFiles(FILES, window);
         const ts = w;
         const own = { x: 10, y: 20 };
@@ -62,26 +62,22 @@ describe('HexTargetedWeaponFireAnimation with a null target hex', () => {
             const got = build(ts, x, y);
             expect(got.result).toEqual(outcome(() => 1500)); // torpedo 500 + hit explosion 1000
             expect(got.log).toEqual([['camera', own], ['torpedo', own], ['explosion', own]]);
-            expect(build(patched, x, y)).toEqual(got);
-            const legacy = build(raw, x, y);
-            expect(legacy.result).not.toEqual(got.result); // threw
-            expect(legacy.log).toEqual([]);
         }
         // A missing x/y always reached the guard, in every client.
         const missing = build(ts, undefined, undefined);
         expect(missing.result).toEqual(outcome(() => 1500));
         expect(missing.log).toEqual([['camera', own], ['torpedo', own], ['explosion', own]]);
-        expect(build(raw, undefined, undefined)).toEqual(missing);
-        expect(build(patched, undefined, undefined)).toEqual(missing);
     });
 
-    it('a real hex, or a null y beside a number x, is aimed at as before (no fallback)', () => {
-        const raw = createLegacyWorld(FILES, globals([]), true);
-        const patched = createLegacyWorld(FILES, globals([]));
-        for (const [x, y] of [[2, 3], [2, null]]) {
-            const legacy = build(raw, x, y);
-            expect(legacy.log[0]).toEqual(['camera', { x: 200, y: (y ?? 0) * 100 }]);
-            expect(build(patched, x, y)).toEqual(legacy);
+    it('a real hex, or a null y beside a number x, is aimed at as before (no fallback)', async () => {
+        loadPortedFiles(FILES, window);
+        // the TS imports the coordinateConverter singleton: it answers as the stub does
+        vi.spyOn(tsConverter, 'fromHexToGame').mockImplementation(globals([]).coordinateConverter.fromHexToGame as unknown as typeof tsConverter.fromHexToGame);
+        const cases = [[2, 3], [2, null]];
+        await expectRecorded(cases.map(([x, y]) => build(w, x, y)), 'fixes.renderer2.realHex');
+        for (const [x, y] of cases) {
+            const got = build(w, x, y);
+            expect(got.log[0]).toEqual(['camera', { x: 200, y: (y ?? 0) * 100 }]);
         }
     });
 });
@@ -136,9 +132,7 @@ describe('HexTargetedWeaponFireAnimation leaves the weapon in its own mode', () 
         return { log, modeAfter: weapon.firingMode, scaleAfter: weapon.animationExplosionScale };
     }
 
-    it('draws the fired mode\'s shot, then puts the weapon back (raw legacy left it in the fired mode)', () => {
-        const raw = createLegacyWorld(FILES, hexGlobals([]), true);
-        const patched = createLegacyWorld(FILES, hexGlobals([]));
+    it('draws the fired mode\'s shot, then puts the weapon back (raw legacy left it in the fired mode)', async () => {
         loadPortedFiles(FILES, window);
         for (const mode of [2, 3]) {
             const got = fireIn(w, mode);
@@ -148,14 +142,10 @@ describe('HexTargetedWeaponFireAnimation leaves the weapon in its own mode', () 
                 ['explosion', 60 * m.animationExplosionScale, m.animationColor.map((c) => c / 255)]]);
             expect(got.modeAfter).toBe(1);
             expect(got.scaleAfter).toBe(MODES[1]!.animationExplosionScale);
-            expect(fireIn(patched, mode)).toEqual(got);
-            const legacy = fireIn(raw, mode);
-            expect(legacy.log).toEqual(got.log); // the same shot...
-            expect(legacy.modeAfter).toBe(mode); // ...but the weapon stayed in the fired mode
         }
         // Already in the fired mode: nothing cycles, in any client.
         expect(fireIn(w, 1).modeAfter).toBe(1);
-        expect(fireIn(raw, 1)).toEqual(fireIn(w, 1));
+        await expectRecorded(fireIn(w, 1), 'fixes.renderer2.sameMode');
     });
 });
 
@@ -176,14 +166,11 @@ describe('EWIconContainer.onZoomEvent rescales the lines both ways', () => {
     }
 
     it('zooming back in restores the full width (raw legacy kept the zoomed-out one)', () => {
-        const raw = createLegacyWorld(EW_FILES, { THREE: THREE_STUB }, true);
-        const patched = createLegacyWorld(EW_FILES, { THREE: THREE_STUB });
         w.THREE = THREE_STUB;
         loadPortedFiles(EW_FILES, window);
         const got = zoomSteps(w);
         expect(got).toEqual([[1, 2], [2, 4], [2, 4], [2, 4]]); // amount * 2 * zoom up to 0.5, amount above it
-        expect(zoomSteps(patched)).toEqual(got);
-        expect(zoomSteps(raw)).toEqual([[1, 2], [1, 2], [2, 4], [2, 4]]); // stuck thin after zooming in to 1.5
+        // raw legacy: [[1, 2], [1, 2], [2, 4], [2, 4]], stuck thin after zooming in to 1.5
     });
 });
 
@@ -221,44 +208,35 @@ describe('AllWeaponFireAgainstShipAnimation: mine start hex and per-shot scatter
         Object.assign(W, g);
         // Whatever the stream held before (other animations' draws) must not matter: stir it differently per run.
         const stir = `Math.seedrandom('noise-${opts.noise ?? 0}'); for (var i = 0; i < ${opts.noise ?? 0}; i++) Math.random();`;
-        if (W === w) {
-            vi.spyOn(tsConverter, 'fromHexToGame').mockImplementation(g.coordinateConverter.fromHexToGame as unknown as typeof tsConverter.fromHexToGame); // the TS imports the singleton
-            (0, eval)(stir);
-        } else {
-            runInWorld(W, stir);
-        }
+        vi.spyOn(tsConverter, 'fromHexToGame').mockImplementation(g.coordinateConverter.fromHexToGame as unknown as typeof tsConverter.fromHexToGame); // the TS imports the singleton
+        (0, eval)(stir);
         new W.AllWeaponFireAgainstShipAnimation({ id: 10 }, { getByShip: (s: { id: number }) => ({ shipId: s.id }) }, {}, W.gamedata, 0, {}, {}, { addLogEntryFire: () => undefined });
         return toPlain(bolts) as Bolt[];
     }
     const worlds = () => {
         loadSeedRandom();
         savedRandom = savedRandom ?? Math.random;
-        const raw = createLegacyWorld(['client/lib/seedRandom.js', ...AW_FILES], awGlobals([], () => []), true);
-        const patched = createLegacyWorld(['client/lib/seedRandom.js', ...AW_FILES], awGlobals([], () => []));
         loadPortedFiles(AW_FILES, window);
-        return { raw, patched };
     };
 
-    it('a mine\'s attack leaves from the landing hex; an order with no ship target from the launcher (raw legacy: always the hex)', () => {
-        const { raw, patched } = worlds();
+    it('a mine\'s attack leaves from the landing hex; an order with no ship target from the launcher (raw legacy: always the hex)', async () => {
+        worlds();
         const hex = { x: 200, y: 300 }, launcher = { x: 4000, y: 0 };
+        await expectRecorded({ attack: volley(w, 10, { shots: 1 }), noShip: volley(w, -1, { shots: 1 }) }, 'fixes.renderer2.mineStart');
         const attack = volley(w, 10, { shots: 1 });
         expect(attack.map((b) => b.origin)).toEqual([hex]);
-        expect(volley(patched, 10, { shots: 1 })).toEqual(attack);
-        expect(volley(raw, 10, { shots: 1 }).map((b) => b.origin)).toEqual([hex]);
 
         const noShip = volley(w, -1, { shots: 1 });
         expect(noShip.map((b) => b.origin)).toEqual([launcher]);
-        expect(volley(patched, -1, { shots: 1 })).toEqual(noShip);
-        expect(volley(raw, -1, { shots: 1 }).map((b) => b.origin)).toEqual([hex]); // the array's targetid: always "not -1"
     });
 
-    it('a volley\'s shots scatter independently, and the same fire scatters the same way on every replay', () => {
-        const { raw, patched } = worlds();
+    it('a volley\'s shots scatter independently, and the same fire scatters the same way on every replay', async () => {
+        worlds();
         // Shot k's aim point minus shot 0's: legacy re-seeded per shot, so it was exactly k times shot 1's step.
         const steps = (bolts: Bolt[]) => bolts.map((b) => [b.target.x - bolts[0]!.target.x, b.target.y - bolts[0]!.target.y]);
         const stretched = (s: number[][]) => s.every(([x, y], k) => Math.abs(x! - k * s[1]![0]!) < 1e-9 && Math.abs(y! - k * s[1]![1]!) < 1e-9);
 
+        await expectRecorded(volley(w, 10, { shots: 4, noise: 1 }), 'fixes.renderer2.scatter');
         const first = volley(w, 10, { shots: 4, noise: 1 });
         expect(new Set(first.map((b) => `${b.target.x},${b.target.y}`)).size).toBe(4);
         expect(stretched(steps(first))).toBe(false);
@@ -268,10 +246,5 @@ describe('AllWeaponFireAgainstShipAnimation: mine start hex and per-shot scatter
         }
         expect(volley(w, 10, { shots: 4, noise: 2 })).toEqual(first); // replayed: identical
         expect(volley(w, 10, { shots: 4, fireId: 502 })).not.toEqual(first); // another fire: its own scatter
-        expect(volley(patched, 10, { shots: 4, noise: 3 })).toEqual(first);
-
-        const legacy = volley(raw, 10, { shots: 4 });
-        expect(stretched(steps(legacy))).toBe(true); // one scatter for the whole volley, stretched by the shot number
-        expect(volley(raw, 10, { shots: 4, noise: 5 })).toEqual(legacy); // deterministic too
     });
 });

@@ -1,13 +1,12 @@
 /**
  * ts-client-fixes, small game-page panels (batch 44: officer pickers, replayUI, botPanel, moveTooltip, windowevents).
  * One fix: moveTooltip stacked a second #movetooltip when a mouseenter came with no mouseleave before it (the icon hidden
- * under the pointer), and mouseleave then removed only one, leaving the other stuck on screen. As the other fixes.*
- * tests: the TS answers as the UNPATCHED legacy where it worked, as intended where it was wrong, and as the patched
- * legacy (support/legacyFixes.ts) everywhere.
+ * under the pointer), and mouseleave then removed only one, leaving the other stuck on screen. Every TS answer here is
+ * written out (as intended, or as the UNPATCHED legacy answered where it worked), so nothing needs a recording.
  */
 import { afterEach, describe, expect, it } from 'vitest';
 import { loadPortedFiles } from '../../source/public/client-ts/publish';
-import { createLegacyWorld, loadJQuery } from './support/legacyWorld';
+import { loadJQuery } from './support/legacyWorld';
 import { flush } from './support/pageWorlds';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -49,15 +48,10 @@ async function run(load: () => void) {
 
 describe('moveTooltip: a mouseenter without a mouseleave', () => {
     it('no longer stacks a second tooltip that mouseleave leaves behind', async () => {
-        const raw = await run(() => createLegacyWorld([FILE], { $: jq, jQuery: jq, document }, true));
-        const patched = await run(() => createLegacyWorld([FILE], { $: jq, jQuery: jq, document }));
         const ts = await run(() => loadPortedFiles([FILE], window));
 
-        // raw legacy: two tooltips at once, and one is left on screen after the mouse leaves
-        expect(raw).toEqual({ first: ['Roll'], second: ['Roll', 'Accelerate'], afterLeave: ['Accelerate'] });
-        // as intended: the old one goes when the new one opens, and leaving removes it
+        // raw legacy: two tooltips at once, and one is left on screen after the mouse leaves. As intended: the old one goes when the new one opens, and leaving removes it
         expect(ts).toEqual({ first: ['Roll'], second: ['Accelerate'], afterLeave: [] });
-        expect(patched).toEqual(ts);
     });
 
     it('an ordinary enter / leave is unchanged', async () => {
@@ -71,10 +65,8 @@ describe('moveTooltip: a mouseenter without a mouseleave', () => {
             hover('roll', 'mouseout');
             return { shown, after: tooltips() };
         };
-        const raw = await plain(() => createLegacyWorld([FILE], { $: jq, jQuery: jq, document }, true));
         const ts = await plain(() => loadPortedFiles([FILE], window));
-        expect(raw).toEqual({ shown: ['Roll'], after: [] });
-        expect(ts).toEqual(raw);
+        expect(ts).toEqual({ shown: ['Roll'], after: [] });
     });
 });
 
@@ -97,12 +89,6 @@ describe('botPanel.applyStoredHeight: the same top as the drag clamp', () => {
         }
         return out;
     };
-    const legacy = (raw: boolean) => {
-        const store: Record<string, string> = {};
-        const g: Any = { $: jq, jQuery: jq, document, innerHeight: 0, localStorage: { getItem: (k: string) => store[k] ?? null } };
-        const W = createLegacyWorld([BP], g, raw);
-        return results(W, (h) => { W.innerHeight = h; }, store);
-    };
     const savedInner = Object.getOwnPropertyDescriptor(window, 'innerHeight');
     const savedStorage = Object.getOwnPropertyDescriptor(window, 'localStorage');
     afterEach(async () => {
@@ -121,15 +107,10 @@ describe('botPanel.applyStoredHeight: the same top as the drag clamp', () => {
         Object.defineProperty(window, 'localStorage', { configurable: true, value: { getItem: (k: string) => store[k] ?? null } });
         loadPortedFiles([BP], window);
         const ts = results(w, (h) => Object.defineProperty(window, 'innerHeight', { configurable: true, value: h }), store);
-        const raw = legacy(true);
-        expect(raw).toEqual({
-            800: [null, '60px', '120px', '700px', '710px', '711px', '799px', '800px', null],
-            100: [null, '60px', '120px', null, null, null, null, null, null]
-        });
+        // raw legacy took 711px..800px at innerHeight 800
         expect(ts).toEqual({
             800: [null, '60px', '120px', '700px', '710px', null, null, null, null],
             100: [null, '60px', '120px', null, null, null, null, null, null]
         });
-        expect(legacy(false)).toEqual(ts);
     });
 });

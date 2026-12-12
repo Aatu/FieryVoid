@@ -2,12 +2,14 @@
  * ts-client-fixes dup effects: the four projectile effects (Bolt, Missile, Torpedo, Blink) now share their flight set-up,
  * hit explosions, particles and sound playing (effects/projectile.ts). effects.compare.test.ts covers the working paths;
  * this pins the one it can't reach: a sound that fails to play warns with the effect's own message, and stays unplayed
- * (so the next frame tries again). TS vs raw legacy.
+ * (so the next frame tries again). Recorded (data/recorded/fixes.projectileSounds.results.json, recorded while it still
+ * matched the raw legacy).
  */
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import ported from '../../source/public/client-ts/ported.json';
 import { DROPPED_FILES, loadPortedFiles } from '../../source/public/client-ts/publish';
-import { createLegacyWorld, loadSeedRandom } from './support/legacyWorld';
+import { loadSeedRandom } from './support/legacyWorld';
+import { expectRecorded } from './support/recorded';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -52,13 +54,7 @@ function scenario(W: Any, warns: unknown[][]) {
 beforeAll(() => { loadSeedRandom(); });
 
 describe('projectile effects whose sound fails', () => {
-    it('warn with their own message and keep the sound unplayed, as the legacy effects', () => {
-        const legacyWarns: unknown[][] = [];
-        const legacy = createLegacyWorld(['client/lib/seedRandom.js', ...FILES], {
-            ...globals(), console: { warn: (...a: unknown[]) => legacyWarns.push([a[0], (a[1] as Error).constructor.name]), log: () => undefined }
-        }, true);
-        const legacyResult = scenario(legacy, legacyWarns);
-
+    it('warn with their own message and keep the sound unplayed, as recorded', async () => {
         const tsWarns: unknown[][] = [];
         const g = globals();
         vi.stubGlobal('Audio', g.Audio);
@@ -67,7 +63,7 @@ describe('projectile effects whose sound fails', () => {
         loadPortedFiles(FILES, window);
         const tsResult = scenario(w, tsWarns);
 
-        expect(legacyResult.flatMap((r) => r.warns).length).toBe(14); // guard: every sound path failed, on both frames
-        expect(tsResult).toEqual(legacyResult);
+        await expectRecorded(tsResult, 'fixes.projectileSounds.results');
+        expect(tsResult.flatMap((r) => r.warns).length).toBe(14); // guard: every sound path failed, on both frames
     });
 });
