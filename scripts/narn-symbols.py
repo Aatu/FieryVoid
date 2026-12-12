@@ -4,7 +4,8 @@ transparent (the ship editor colours them: client-ts/renderer/modelDecal.ts).
 
 Each symbol is a tall strip: drawn inside the middle WIDTH of its cell across and HEIGHT down (the rest is left clear
 for the model's background geometry), centred. It is built of jagged shards as the camo's (narn-camo.png), with no
-outline, overlapping each other in one piece: 3-7 of them along a vertical spine, some symbols mirrored left to right.
+outline, slim: 3-5 in a chain down the strip, each starting just back from the last one's tip (so they join with
+little overlap), turning sharply; now and then a spike off one's side.
 
     python3 scripts/narn-symbols.py <out.png> [seed] [size] [grid]
 
@@ -30,42 +31,47 @@ ASPECT = HEIGHT / WIDTH  # the room's height to its width
 rng = random.Random(SEED)
 
 
-def shard(cx, cy, r, heading):
+def shard(tail, tip):
     """
-    A jagged shard as the camo's: an irregular polygon of 3-6 points, one or two drawn out long and sharp, its long
-    points roughly along heading (radians). r: its long points' reach.
+    A slim jagged shard as the camo's, from a sharp tail to a sharp tip: 1-2 angular points out to each side at
+    random places along it, each side its own width.
     """
-    while True:
-        n = rng.choice([3, 4, 4, 5, 5, 6])
-        angles = sorted(rng.uniform(0, 2 * math.pi) for _ in range(n))
-        # the long points: one near heading, maybe one opposite
-        long = {min(range(n), key=lambda i: abs(math.remainder(angles[i] - heading, 2 * math.pi)))}
-        if rng.random() < 0.6:
-            long.add(min(range(n), key=lambda i: abs(math.remainder(angles[i] - heading - math.pi, 2 * math.pi))))
-        pts = []
-        for i, a in enumerate(angles):
-            rr = r * (rng.uniform(0.8, 1.0) if i in long else rng.uniform(0.2, 0.45))
-            pts.append((cx + math.cos(a) * rr, cy + math.sin(a) * rr))
-        area = abs(sum(p[0] * q[1] - q[0] * p[1] for p, q in zip(pts, pts[1:] + pts[:1]))) / 2
-        if area > 0.12 * math.pi * r * r:  # no slivers
-            return pts
+    (x0, y0), (x1, y1) = tail, tip
+    length = math.hypot(x1 - x0, y1 - y0)
+    ux, uy = (x1 - x0) / length, (y1 - y0) / length
+    left, right = [], []
+    for side, out in ((1, left), (-1, right)):
+        for t in sorted(rng.uniform(0.15, 0.85) for _ in range(rng.choice([1, 1, 2]))):
+            w = length * rng.uniform(0.1, 0.24)
+            out.append((x0 + ux * length * t - uy * w * side, y0 + uy * length * t + ux * w * side))
+    return [tail] + left + [tip] + right[::-1]
 
 
 def symbol():
-    """A symbol's shards, in its own space: x 0..1, y 0..ASPECT (it is fitted to its room when drawn)."""
-    mirrored = rng.random() < 0.4
-    count = rng.randint(3, 7)
+    """
+    A symbol's shards, in its own space (fitted to its room when drawn): a chain down the strip, each shard starting a
+    little back from the last one's tip, turning left or right as it goes; now and then a short spike off one's side.
+    """
     shards = []
-    for k in range(count):
-        # along a vertical spine, spread so they overlap their neighbours
-        cy = ASPECT * (k + 0.5) / count + rng.uniform(-0.12, 0.12)
-        cx = 0.5 + rng.uniform(-0.25, 0.25) * (0.6 if mirrored else 1)
-        r = rng.uniform(0.3, 0.55)
-        # mostly upright or slanting, now and then across
-        heading = math.pi / 2 + rng.choice([0, 0, 1, -1]) * rng.uniform(0.3, 0.9) + (math.pi / 2 if rng.random() < 0.2 else 0)
-        shards.append(shard(cx, cy, r, heading))
-        if mirrored:
-            shards.append([(1 - x, y) for x, y in shards[-1]])
+    at = (0.0, 0.0)
+    heading = math.pi / 2 + rng.uniform(-0.6, 0.6)  # downward, slanting
+    side = rng.choice([-1, 1])
+    for k in range(rng.randint(3, 5)):
+        length = rng.uniform(0.5, 0.9)
+        tip = (at[0] + math.cos(heading) * length, at[1] + math.sin(heading) * length)
+        shards.append(shard(at, tip))
+        if rng.random() < 0.5:  # a spike off its side
+            t = rng.uniform(0.3, 0.7)
+            base = (at[0] + (tip[0] - at[0]) * t, at[1] + (tip[1] - at[1]) * t)
+            side = heading + rng.choice([-1, 1]) * rng.uniform(0.9, 1.6)
+            k2 = length * rng.uniform(0.35, 0.6)
+            shards.append(shard(base, (base[0] + math.cos(side) * k2, base[1] + math.sin(side) * k2)))
+        # the next starts a little back from the tip, turned sharply (kept heading down the strip)
+        back = rng.uniform(0.08, 0.2)
+        at = (tip[0] - math.cos(heading) * length * back, tip[1] - math.sin(heading) * length * back)
+        # zig-zag: the next leans the other way, so the chain runs down the strip
+        side = -side
+        heading = math.pi / 2 + side * rng.uniform(0.25, 0.8)
     return shards
 
 
@@ -92,7 +98,8 @@ for row in range(GRID):
             draw = ImageDraw.Draw(own)
             for pts in symbol():
                 draw.polygon([(unit * (1 + x), unit * (1 + y)) for x, y in pts], fill=255)
-            if pieces(own) == 1:
+            x0, y0, x1, y1 = own.getbbox()
+            if y1 - y0 >= 1.3 * (x1 - x0) and pieces(own) == 1:  # tall, as the strip is; one piece
                 break
         piece = own.crop(own.getbbox())
         scale = min(ROOM_W / piece.size[0], ROOM_H / piece.size[1])
