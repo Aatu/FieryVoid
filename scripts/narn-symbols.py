@@ -3,8 +3,8 @@ A sheet of Narn-style symbols for ship markings (img/3d/narn/narn-symbols.png): 
 transparent (the ship editor colours them: client-ts/renderer/modelDecal.ts).
 
 As the camo (scripts/narn-camo.py), from narn.png's own shards: their dark fill (no beige outline). Each symbol joins
-2-4 of them, turned and flipped at random, down the strip, each overlapping the ones before only a little (so the
-outline gets more turns). Symbols are tall strips: drawn inside the middle WIDTH of their cell across and HEIGHT down
+2-4 of them (never one alone), turned and flipped at random, down the strip, each overlapping the ones before only a little (so the
+outline gets more turns) and leaving no thin sliver or small hole between them. Symbols are tall strips: drawn inside the middle WIDTH of their cell across and HEIGHT down
 (the rest is left clear for the model's background geometry), centred.
 
     python3 scripts/narn-symbols.py <narn.png> <out.png> [seed] [size] [grid]   (needs Pillow and numpy)
@@ -69,6 +69,20 @@ def turned(shard):
     return mask[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
 
 
+GAP = 14  # drawing pixels (about 3.5 output pixels): narrower gaps between shards are not allowed
+CHECK = 4  # the gaps are looked for at this fraction of the drawing's size (quick, and plenty for gaps this wide)
+
+
+def gaps(mask):
+    """The narrow gaps and small holes of a mask (at 1/CHECK size): what closing it (grow GAP, shrink back) fills in."""
+    h, w = mask.shape
+    small = Image.fromarray(mask.astype(np.uint8) * 255).resize((max(1, w // CHECK), max(1, h // CHECK)), Image.BOX)
+    small = small.point(lambda v: 255 if v > 127 else 0)
+    r = 2 * round(GAP / CHECK) + 1
+    closed = small.filter(ImageFilter.MaxFilter(r)).filter(ImageFilter.MinFilter(r))
+    return (np.asarray(closed) > 127) & ~(np.asarray(small) > 127)
+
+
 def symbol():
     """One symbol's mask: 2-4 shards joined down the strip, each overlapping the ones before a little."""
     side = 1600
@@ -78,6 +92,7 @@ def symbol():
     y, x = 100, (side - w) // 2
     canvas[y:y + h, x:x + w] |= first
     low = (y + h * 0.5, x + w / 2)  # where the chain goes on from: the last shard's middle
+    joined = 1
     for _ in range(rng.randint(1, 3)):
         shard = turned(rng.choice(SHARDS))
         h, w = shard.shape
@@ -90,10 +105,23 @@ def symbol():
             if y < 0 or x < 0 or y + h > canvas.shape[0] or x + w > side:
                 continue
             share = (canvas[y:y + h, x:x + w] & shard).sum() / area
-            if OVERLAP[0] <= share <= OVERLAP[1]:
+            if not OVERLAP[0] <= share <= OVERLAP[1]:
+                continue
+            # no thin sliver left between this shard and the others (it would read as an outline): the gaps of the
+            # two together no more than each had alone
+            m = 2 * GAP
+            y0, x0, y1, x1 = max(0, y - m), max(0, x - m), min(canvas.shape[0], y + h + m), min(side, x + w + m)
+            before = canvas[y0:y1, x0:x1]
+            alone = np.zeros_like(before)
+            alone[y - y0:y - y0 + h, x - x0:x - x0 + w] = shard
+            new = gaps(before | alone) & ~gaps(before) & ~gaps(alone)
+            if new.sum() * CHECK * CHECK <= 0.01 * area:
                 canvas[y:y + h, x:x + w] |= shard
+                joined += 1
                 low = (cy, cx)
                 break
+    if joined < 2:  # a lone shard: not enough turns
+        return None
     ys, xs = np.nonzero(canvas)
     return canvas[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
 
@@ -105,7 +133,7 @@ for row in range(GRID):
     for col in range(GRID):
         while True:  # tall, as the strip is
             mask = symbol()
-            if mask.shape[0] >= 1.4 * mask.shape[1]:
+            if mask is not None and mask.shape[0] >= 1.4 * mask.shape[1]:
                 break
         piece = Image.fromarray(mask.astype(np.uint8) * 255)
         scale = min(ROOM_W / piece.size[0], ROOM_H / piece.size[1])
