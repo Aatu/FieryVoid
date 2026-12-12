@@ -54,7 +54,7 @@ export const SUN_DIRECTION: readonly [number, number, number] = [-1, 0.6, 0.5];
 export const AMBIENT_COLOR = 0x8899ff;
 export const AMBIENT_INTENSITY = 0.5;
 /** The reflection the metal shows (a neutral room, dimmed): what gives the shadow side its edges. */
-export const ENVIRONMENT_INTENSITY = 0.12;
+export const ENVIRONMENT_INTENSITY = 0.05;
 
 /**
  * The rim light: a light from behind the ships as the camera sees them, so the edges turned away
@@ -811,10 +811,16 @@ export class ShipModels3D {
      * A procedural asteroid for the unit (asteroids3D.ts), seeded by its id, in its side's colour when zoomed out.
      * Raised so nothing of it dips under the board (its middle `height` over it, game units): its lowest point
      * at least ASTEROID_CLEARANCE over the board - a tumbling rock's by its bounding sphere, so it stays clear turning.
+     * A moon instead sits with its middle on the board, the hex grid cutting through it (webglScene.setView3D).
      */
     private asteroid(icon: ModelledIcon, kind: AsteroidKind, height: number, side?: Color): Object3D {
         const hexes = kind === 'body' || kind === 'moon' ? this.terrainHexes?.(icon) ?? guessHexes(icon) : undefined;
         const model = buildAsteroids(kind, Number(icon.ship.id) || 1, hexes, lookFor(icon.ship.phpclass));
+        if (kind === 'moon') {
+            model.position.z = -height;
+            if (side) for (const material of modelMaterials(model)) setOverlayColour(material, side);
+            return model;
+        }
         let lowest = Infinity;
         model.updateMatrixWorld(true);
         model.traverse((object) => {
