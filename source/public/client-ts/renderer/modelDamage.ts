@@ -42,7 +42,7 @@ export const EMBER_COLOUR = [1.0, 0.32, 0.04] as const;
  * and its speed, blots a second), their mix the heat - cold a dim red (EMBER_COLD), hot white (EMBER_HOT) and brighter
  * (EMBER_HEAT_BRIGHTNESS: brightness cold, hot, times the strength), EMBER_COLOUR between.
  */
-export const EMBER_DRIFT = [[4.5, 0.35], [9, 0.6]] as const;
+export const EMBER_DRIFT = [[70, 2.5], [140, 4]] as const;
 export const EMBER_COLD = [0.55, 0.04, 0.0] as const;
 export const EMBER_HOT = [1.0, 0.95, 0.85] as const;
 export const EMBER_HEAT_BRIGHTNESS = [0.3, 1.6] as const;
