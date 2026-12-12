@@ -23,6 +23,8 @@ const STEP: [number, number] = [0.012, 0.022];
 const SPREAD = 0.7;
 /** A cloud flash's reach (radians), round the bolt or the sheet flash. */
 export const SKY_FLASH_RADIUS = 0.32;
+/** How strongly the bolts themselves show (1: full white core and glow); their cloud flashes are not affected. */
+const BOLT_OPACITY = 0.2;
 
 const between = ([a, b]: [number, number]) => a + Math.random() * (b - a);
 
@@ -107,7 +109,7 @@ export class SkyLightning {
                 if (count >= MAX_SKY_SEGMENTS) break;
                 uniforms.boltFrom.value[count]!.copy(from);
                 uniforms.boltTo.value[count]!.copy(to);
-                uniforms.boltLevel.value[count] = level * width;
+                uniforms.boltLevel.value[count] = level * width * BOLT_OPACITY;
                 count++;
             }
             if (flashes < MAX_SKY_FLASHES) {
@@ -130,6 +132,6 @@ export class SkyLightning {
         const count = Math.round(between(RESTRIKES));
         for (let i = 0; i < count; i++) strikes.push(life * (0.15 + Math.random() * 0.4));
         const mid = segments[Math.floor(segments.length / 3)]?.[0] ?? start;
-        return { born: now, life, strikes, segments, flash: mid.clone(), flashStrength: 1 };
+        return { born: now, life, strikes, segments, flash: mid.clone(), flashStrength: 0.25 };
     }
 }

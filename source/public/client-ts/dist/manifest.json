@@ -22,8 +22,8 @@
       "_three.core-BK96OaYJ.js"
     ]
   },
-  "_shipModels3D-Exixqh5N.js": {
-    "file": "chunks/shipModels3D-Exixqh5N.js",
+  "_shipModels3D-DKXvPG_F.js": {
+    "file": "chunks/shipModels3D-DKXvPG_F.js",
     "name": "shipModels3D",
     "imports": [
       "_three.core-BK96OaYJ.js",
@@ -67,7 +67,7 @@
     "isEntry": true,
     "imports": [
       "_three.core-BK96OaYJ.js",
-      "_shipModels3D-Exixqh5N.js",
+      "_shipModels3D-DKXvPG_F.js",
       "_publishShared-B64F085m.js",
       "_shipModelCatalog-p2SlBV2n.js"
     ]
@@ -91,7 +91,7 @@
     "isEntry": true,
     "imports": [
       "_three.core-BK96OaYJ.js",
-      "_shipModels3D-Exixqh5N.js",
+      "_shipModels3D-DKXvPG_F.js",
       "_shipModelCatalog-p2SlBV2n.js",
       "_gamelobby-D-fXZ7M3.js"
     ]
