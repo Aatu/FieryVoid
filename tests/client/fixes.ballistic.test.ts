@@ -7,19 +7,23 @@
  *
  * WHAT IS DRAWN MUST NOT CHANGE: after every step of one scenario (live consumes, a target ship moving, a line that stops
  * being drawable, a removed order, Split, replay twice, zoom, updateLinesForShip, an empty board) the line sprites in the
- * scene - start, end, colour, width, visible - are the same in the TS as in the RAW legacy, and the patched legacy
- * (support/legacyFixes/ballistic.ts) matches the TS in everything. The real sprite files run on the fake THREE; only the
+ * scene - start, end, colour, width, visible - are as recorded (data/recorded/fixes.ballistic.steps.json, recorded while
+ * the drawn lines were still compared with the RAW legacy, and everything with the patched legacy,
+ * support/legacyFixes/ballistic.ts). The real sprite files run on the fake THREE; only the
  * BallisticLineSprite constructor and destroy() are counted.
  */
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import ported from '../../source/public/client-ts/ported.json';
 import { DROPPED_FILES, loadPortedFiles } from '../../source/public/client-ts/publish';
 import { createFakeRenderer } from './support/fakeThree';
-import { createLegacyWorld, loadJQuery, type LegacyWorld } from './support/legacyWorld';
+import { loadJQuery } from './support/legacyWorld';
 import { installCanvasRecorder } from './support/recordingContext';
+import { expectRecorded } from './support/recorded';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
+/** The page's window, with the ported files loaded. */
+type LegacyWorld = Any;
 
 const NEEDED = /mathlib|hexagon\/|HexagonMath|lib\/coordinateConverter|AbstractCanvas|graphics|texture\/HexagonTexture|renderer\/sprite\/|HexRegion|icon\/BallisticIconContainer\.js$/;
 const FILES = Object.keys(ported.game).filter((file) => NEEDED.test(file) && !DROPPED_FILES.includes(file));
@@ -210,13 +214,8 @@ function run(makeWorld: (fake: ReturnType<typeof createFakeRenderer>, globals: A
     return steps;
 }
 
-const legacy = (raw: boolean) => run((fake, globals) => createLegacyWorld(FILES,
-    { THREE: fake.THREE, document, $: window.$, jQuery: window.$, setTimeout: (...args: Parameters<typeof setTimeout>) => setTimeout(...args), ...globals }, raw));
-
 describe('BallisticIconContainer ballistic lines', () => {
-    it('keeps one icon per drawn line and draws exactly what raw legacy drew', () => {
-        const raw = legacy(true);
-        const patched = legacy(false);
+    it('keeps one icon per drawn line and draws as recorded (what raw legacy drew)', async () => {
         const ts = run((fake, globals) => {
             window.THREE = fake.THREE as unknown as typeof window.THREE;
             Object.assign(window, globals);
@@ -224,13 +223,10 @@ describe('BallisticIconContainer ballistic lines', () => {
             return window as unknown as LegacyWorld;
         });
 
-        expect(patched).toEqual(ts);
-        expect(ts.map((s) => s.name)).toEqual(raw.map((s) => s.name));
+        await expectRecorded(ts, 'fixes.ballistic.steps');
 
-        ts.forEach((got, i) => {
+        ts.forEach((got) => {
             const step = got.name;
-            // The same lines, positions, colours, widths and visibility as raw legacy.
-            expect(got.drawn, step).toEqual(raw[i]!.drawn);
             // One icon per drawn line, each with a live sprite in the scene, no two for one order.
             expect(got.icons, step).toBe(got.drawn.length);
             expect(got.aliveIcons, step).toBe(got.icons);
@@ -249,13 +245,7 @@ describe('BallisticIconContainer ballistic lines', () => {
         expect(byName(ts, 'replay').drawn.length).toBeGreaterThan(0);
         expect(byName(ts, 'empty board').drawn).toEqual([]);
 
-        // Raw legacy kept extra icons with destroyed sprites, and rebuilt every line on every pass.
-        expect(raw.some((s) => s.icons > s.drawn.length)).toBe(true);
-        expect(raw.some((s) => s.aliveIcons < s.icons)).toBe(true);
-        expect(byName(raw, 'third load').icons).toBeGreaterThan(byName(ts, 'third load').icons);
         // Unchanged lines keep their sprite: a second identical load builds nothing (raw legacy rebuilt the ship-targeted ones).
         expect(byName(ts, 'second load, nothing changed').created).toBe(byName(ts, 'first load').created);
-        expect(byName(raw, 'second load, nothing changed').created).toBeGreaterThan(byName(raw, 'first load').created);
-        expect(ts.at(-1)!.created).toBeLessThan(raw.at(-1)!.created);
     });
 });

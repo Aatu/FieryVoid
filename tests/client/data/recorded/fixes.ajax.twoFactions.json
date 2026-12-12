@@ -1,0 +1,6 @@
+{
+"queued": 1,
+"bodies": ["{\"faction\":\"Narn\"}","{\"faction\":\"Centauri\"}"],
+"log": ["Narn","Centauri"],
+"idle": [false,null,null]
+}

@@ -1,0 +1,6 @@
+{
+"r": {"ok":[{"id":"7_30_1","type":"normal","shooterid":7,"targetid":9,"weaponid":30,"turn":4,"firingMode":1,"shots":1,"addToDB":true}]},
+"log": [["customEvent","SystemDataChanged",7,30],["unSelectWeapon",7,30],["customEvent","ShipTargeted",7,9],["customEvent","SystemDataChanged",7,31]],
+"stowed": [null,true],
+"orders": [{"id":"7_30_1","type":"normal","shooterid":7,"targetid":9,"weaponid":30,"turn":4,"firingMode":1,"shots":1,"addToDB":true}]
+}

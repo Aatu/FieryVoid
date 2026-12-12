@@ -1,0 +1,11 @@
+{
+"pressedAgain": 1,
+"sameMenu": true,
+"afterCancel": 0,
+"reopenAfterCancel": 1,
+"afterChooseHex": [0,true],
+"reopenAfterChooseHex": 1,
+"afterManifest": [0,"Jump Point Manifest"],
+"reopenFromManifestBack": 1,
+"reopenAfterOutsideRemove": 1
+}

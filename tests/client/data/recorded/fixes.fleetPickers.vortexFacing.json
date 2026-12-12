@@ -1,0 +1,8 @@
+[
+["tap on turn (touchstart + ghost click) still turns once",[1]],
+["tap on Ok (touchstart + ghost click) confirms once",["ok"]],
+["slow presses all act",[-1,1,"ok"]],
+["turn then Ok quickly: Ok now acts",[1,"ok"]],
+["left then right quickly: both act",[-1,1]],
+["tapped turn then tapped Ok: Ok acts once (legacy reached it only through the ghost click)",[-1,"ok"]]
+]

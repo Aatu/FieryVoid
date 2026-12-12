@@ -1,0 +1,10 @@
+[
+[{"id":4,"name":"Bin'Tak","shipClass":"Bin'Tak"},"~undefined",{"ok":"<span class=\"ship-name clickable\" data-shipid=\"4\">Bin'Tak (Bin'Tak)</span>"}],
+[{"id":4,"name":"Bin'Tak","shipClass":"Bin'Tak"},"- Bin'Tak",{"ok":"<span class=\"ship-name clickable\" data-shipid=\"4\">- Bin'Tak</span>"}],
+[{"id":5,"name":"Shade","shipClass":"Primus","hidden":true},"~undefined",{"ok":"<span class=\"ship-name\">Shade (Primus)</span>"}],
+["Just a name","~undefined",{"ok":"<span class=\"ship-name\">Just a name</span>"}],
+[null,"label",{"ok":"<span class=\"ship-name\">label</span>"}],
+[null,"~undefined",{"ok":"<span class=\"ship-name\"></span>"}],
+[{"name":"No id","shipClass":"X"},"~undefined",{"ok":"<span class=\"ship-name\">No id</span>"}],
+[{"name":"No id","shipClass":"X"},"given",{"ok":"<span class=\"ship-name\">given</span>"}]
+]

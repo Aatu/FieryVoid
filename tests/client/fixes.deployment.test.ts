@@ -1,13 +1,15 @@
 /**
  * ts-client-fixes, deployment: AutoDeploy's Shuffle counted its seed up even when the press was dropped because a plan
  * was still out, so the next press skipped a layout (and, the server mirroring the wings on odd seeds, the next layout
- * came out with the same mirroring as the one before). As the other fixes.* tests: the TS answers as the UNPATCHED
- * legacy where it worked, as intended where it was wrong, and as the patched legacy (support/legacyFixes.ts) everywhere.
+ * came out with the same mirroring as the one before). As the other fixes.* tests: the TS answers as intended, and as
+ * recorded (data/recorded/fixes.deployment.*.json, recorded while still compared with the patched legacy,
+ * support/legacyFixes).
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { loadPortedFiles } from '../../source/public/client-ts/publish';
-import { createLegacyWorld, loadJQuery } from './support/legacyWorld';
+import { loadJQuery } from './support/legacyWorld';
 import { createRecorder } from './support/recorder';
+import { expectRecorded } from './support/recorded';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -60,13 +62,10 @@ function shuffleSeeds(make: (g: Record<string, unknown>) => Any) {
 }
 
 describe('AutoDeploy Shuffle while a plan is out', () => {
-    it('does not count the seed up, so no layout is skipped', () => {
-        const raw = shuffleSeeds((g) => createLegacyWorld([FILE], { document, ...g }, true));
-        const patched = shuffleSeeds((g) => createLegacyWorld([FILE], { document, ...g }));
+    it('does not count the seed up, so no layout is skipped', async () => {
         const ts = shuffleSeeds((g) => { const { setTimeout: _s, clearTimeout: _c, ...own } = g; Object.assign(w, own); loadPortedFiles([FILE], window); return w; });
-        expect(raw).toEqual([1, 3]); // the dropped press used up seed 2
         expect(ts).toEqual([1, 2]);
-        expect(patched).toEqual(ts);
+        await expectRecorded(ts, 'fixes.deployment.shuffleSeeds');
     });
 });
 
@@ -153,13 +152,10 @@ function menuCounts(RE: Any) {
 }
 
 describe('Manage Reinforcements pressed while its menu is open', () => {
-    it('keeps the one open menu, and opens again after every way it closes', () => {
+    it('keeps the one open menu, and opens again after every way it closes', async () => {
         loadJQuery();
         w.$.fx.off = true;
         const run = (make: () => Any) => { document.body.innerHTML = '<div id="pagecontainer"></div>'; return menuCounts(make()); };
-        const legacy = (raw: boolean) => run(() => createLegacyWorld([RE_FILE], { document, $: w.$, jQuery: w.$, ...reinforcementGlobals() }, raw).ReinforcementEntry);
-        const raw = legacy(true);
-        const patched = legacy(false);
         const keys = Object.keys(reinforcementGlobals());
         const before = Object.fromEntries(keys.map((k) => [k, w[k]]));
         let ts: Any;
@@ -169,7 +165,6 @@ describe('Manage Reinforcements pressed while its menu is open', () => {
             for (const k of keys) { if (before[k] === undefined) delete w[k]; else w[k] = before[k]; }
             w.$.fx.off = false;
         }
-        expect(raw.pressedAgain).toBe(2); // the old bug: a second, identical menu
         expect(ts).toEqual({
             pressedAgain: 1, sameMenu: true,
             afterCancel: 0, reopenAfterCancel: 1,
@@ -177,6 +172,6 @@ describe('Manage Reinforcements pressed while its menu is open', () => {
             afterManifest: [0, 'Jump Point Manifest'], reopenFromManifestBack: 1,
             reopenAfterOutsideRemove: 1
         });
-        expect(patched).toEqual(ts);
+        await expectRecorded(ts, 'fixes.deployment.reinforcementMenu');
     });
 });

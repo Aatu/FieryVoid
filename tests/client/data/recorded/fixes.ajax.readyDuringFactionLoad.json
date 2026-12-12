@@ -1,0 +1,5 @@
+{
+"afterReady": {"urls":["gamelobbyloader.php POST","gamedata.php POST"],"submiting":true},
+"submitingAfterFactionDone": true,
+"log": ["goToWaiting","ships"]
+}

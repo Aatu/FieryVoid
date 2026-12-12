@@ -1,0 +1,5 @@
+{
+"plain": {"r":{"ok":[{"id":"1_12_1","type":"normal","shooterid":1,"targetid":2,"weaponid":12,"calledid":-1,"turn":4,"firingMode":1,"shots":1,"x":"null","y":"null","damageclass":"Sweeping","chance":60,"hitmod":0,"notes":"Split"}]},"log":[["calculateHitChange",1,2,12,-1]]},
+"sub": {"r":{"ok":[{"id":"1_12_1","type":"normal","shooterid":1,"targetid":2,"weaponid":12,"calledid":50,"turn":4,"firingMode":1,"shots":1,"x":"null","y":"null","damageclass":"Sweeping","chance":60,"hitmod":0,"notes":"Split"}]},"log":[["canWeaponCall",12],["getSystem",2,50],["calculateHitChange",1,2,12,50]]},
+"refused": {"r":{"ok":[]},"log":[["canWeaponCall",12]]}
+}

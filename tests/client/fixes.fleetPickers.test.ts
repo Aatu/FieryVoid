@@ -3,12 +3,14 @@
  * price the lobby charges, its current value keeps the group's own damaged/total ratio, so rows sum to the header) and
  * the vortex facing control's double-event guard (one 350ms window shared by
  * all three buttons swallowed a turn quickly followed by Ok, or Ok after a turn, so the second button did nothing).
- * It is now kept per button, as gateSignal's is. As the other fixes.* tests: the TS answers as the UNPATCHED legacy
- * where it worked, as intended where it was wrong, and as the patched legacy (support/legacyFixes.ts) everywhere.
+ * It is now kept per button, as gateSignal's is. As the other fixes.* tests: the TS answers as intended, and as recorded
+ * (data/recorded/fixes.fleetPickers.*.json, recorded while still compared with the patched legacy, support/legacyFixes,
+ * and with the UNPATCHED legacy where it worked).
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { loadPortedFiles } from '../../source/public/client-ts/publish';
-import { createLegacyWorld, loadJQuery } from './support/legacyWorld';
+import { loadJQuery } from './support/legacyWorld';
+import { expectRecorded } from './support/recorded';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -27,13 +29,10 @@ const START = 1_700_000_000_000;
 
 function worlds() {
     vi.useFakeTimers({ toFake: ['Date'], now: START });
-    const globals = () => ({ $: jq, jQuery: jq, Date: globalThis.Date });
-    const raw = createLegacyWorld([FILE], globals(), true);
-    const patched = createLegacyWorld([FILE], globals());
     delete w.UI;
     Object.assign(w, { $: jq, jQuery: jq });
     loadPortedFiles([FILE], window);
-    return { raw, patched, ts: w as Any };
+    return { ts: w as Any };
 }
 
 /** Press buttons at the given ms offsets; returns what actually ran (turn steps and confirms). */
@@ -61,21 +60,19 @@ describe('vortexFacing double-event guard', () => {
         { name: 'left then right quickly: both act', steps: [['left', 0], ['right', 100]], fixed: true },
         { name: 'tapped turn then tapped Ok: Ok acts once (legacy reached it only through the ghost click)', steps: [['left', 0, 'touchstart'], ['left', 300], ['ok', 320, 'touchstart'], ['ok', 600]], fixed: false },
     ];
-    for (const c of cases) {
-        it(c.name, () => {
-            const { raw, patched, ts } = worlds();
+    it('every case as recorded', async () => {
+        const rec: unknown[] = [];
+        for (const c of cases) {
+            const { ts } = worlds();
             const got = press(ts, c.steps);
-            expect(press(patched, c.steps)).toEqual(got);
-            const legacy = press(raw, c.steps);
-            if (c.fixed) expect(legacy).not.toEqual(got);
-            else expect(legacy).toEqual(got);
-        });
-    }
+            rec.push([c.name, got]);
+        }
+        await expectRecorded(rec, 'fixes.fleetPickers.vortexFacing');
+    });
 
     it('turn then Ok quickly: exact results', () => {
-        const { raw, ts } = worlds();
+        const { ts } = worlds();
         expect(press(ts, [['right', 0], ['ok', 200]])).toEqual([1, 'ok']);
-        expect(press(raw, [['right', 0], ['ok', 200]])).toEqual([1]);
         expect(press(ts, [['left', 0, 'touchstart'], ['left', 300], ['ok', 320, 'touchstart'], ['ok', 600]])).toEqual([-1, 'ok']);
     });
 });
@@ -105,19 +102,15 @@ describe('fleetList mine rows', () => {
         return { rows, header: jq('#fleetListBody .fleetcp').text() };
     };
     const worlds = () => {
-        const raw = createLegacyWorld([FL], { ...globals(), document }, true);
-        const patched = createLegacyWorld([FL], { ...globals(), document });
         Object.assign(w, globals());
         loadPortedFiles([FL], window);
-        return { raw, patched, ts: w as Any };
+        return { ts: w as Any };
     };
 
-    it('rows carry the lobby premium and the group ratio, and sum to the header', () => {
-        const { raw, patched, ts } = worlds();
+    it('rows carry the lobby premium and the group ratio, and sum to the header', async () => {
+        const { ts } = worlds();
         const got = build(ts);
         expect(got).toEqual({ rows: [['a (10)', '134/179CP', '134'], ['b (3)', '107/107CP', '107']], header: '241 / 286 CP' });
-        expect(build(patched)).toEqual(got);
-        // Raw legacy: rows show the plain sums, and the header's current value used the first mine's combatValue.
-        expect(build(raw)).toEqual({ rows: [['a (10)', '75/100CP', '75'], ['b (3)', '60/60CP', '60']], header: '286 / 286 CP' });
+        await expectRecorded(got, 'fixes.fleetPickers.mineRows');
     });
 });
