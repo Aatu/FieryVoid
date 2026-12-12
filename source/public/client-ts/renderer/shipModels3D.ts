@@ -591,7 +591,7 @@ export class ShipModels3D {
         }
         if (!settings) return undefined;
         if (view3D && !holder) {
-            const model = asteroid ? this.asteroid(icon, asteroid, hull.sprite.uniforms?.overlayColor?.value)
+            const model = asteroid ? this.asteroid(icon, asteroid, settings.height, hull.sprite.uniforms?.overlayColor?.value)
                 : this.coloured(settings.path, settings.materials, hull.sprite.uniforms?.overlayColor?.value, hull.fighter);
             if (model) {
                 holder = asteroid ? holdProcedural(model) : fitModel(model.clone(true), imageWidthOf(icon), DEFAULT_MODEL_SCALE);
@@ -807,10 +807,27 @@ export class ShipModels3D {
         return copy;
     }
 
-    /** A procedural asteroid for the unit (asteroids3D.ts), seeded by its id, in its side's colour when zoomed out. */
-    private asteroid(icon: ModelledIcon, kind: AsteroidKind, side?: Color): Object3D {
+    /**
+     * A procedural asteroid for the unit (asteroids3D.ts), seeded by its id, in its side's colour when zoomed out.
+     * Raised so nothing of it dips under the board (its middle `height` over it, game units): its lowest point
+     * at least ASTEROID_CLEARANCE over the board - a tumbling rock's by its bounding sphere, so it stays clear turning.
+     */
+    private asteroid(icon: ModelledIcon, kind: AsteroidKind, height: number, side?: Color): Object3D {
         const hexes = kind === 'body' || kind === 'moon' ? this.terrainHexes?.(icon) ?? guessHexes(icon) : undefined;
         const model = buildAsteroids(kind, Number(icon.ship.id) || 1, hexes, lookFor(icon.ship.phpclass));
+        let lowest = Infinity;
+        model.updateMatrixWorld(true);
+        model.traverse((object) => {
+            const geometry = (object as Mesh).geometry;
+            if (!geometry) return;
+            if (object.userData.tumble) {
+                geometry.computeBoundingSphere();
+                lowest = Math.min(lowest, object.position.z - geometry.boundingSphere!.radius);
+            } else {
+                lowest = Math.min(lowest, new Box3().setFromObject(object).min.z);
+            }
+        });
+        if (Number.isFinite(lowest)) model.position.z = Math.max(0, ASTEROID_CLEARANCE - height - lowest);
         if (side) for (const material of modelMaterials(model)) setOverlayColour(material, side);
         return model;
     }
@@ -893,6 +910,9 @@ function guessHexes(icon: ModelledIcon): { x: number; y: number }[] {
     const centre = (q: number, r: number) => ({ x: (q + (Math.abs(r) % 2) * 0.5) * HEX_WIDTH, y: -r * HEX_ROW });
     return [{ x: 0, y: 0 }, ...offsets.map((o) => centre(Number(o.q), Number(o.r)))];
 }
+
+/** How far over the board an asteroid's or a moon's lowest point stays at least (game units). */
+const ASTEROID_CLEARANCE = 4;
 
 /** A hex's width (flat side to flat side) and its rows' spacing, game units (HEX_SIZE 50). */
 const HEX_WIDTH = 50 * Math.sqrt(3);

@@ -159,7 +159,7 @@ class ShipEditorSaving
     /** The asteroids' look: each number's range (asteroids3D.ts ASTEROID_LIMITS), and colour "#rrggbb". */
     const ASTEROID_LIMITS = array(
         'bumps' => array(0, 0.6), 'lumpiness' => array(0.3, 5), 'craters' => array(0, 20), 'craterSize' => array(0.05, 0.8),
-        'craterDepth' => array(0, 0.6), 'rocks' => array(0.2, 3), 'size' => array(0.3, 3), 'elongation' => array(0, 0.8), 'detail' => array(0.3, 2), 'bodyHeight' => array(0.25, 1.2),
+        'craterDepth' => array(0, 0.6), 'rocks' => array(0.2, 3), 'size' => array(0.1, 6), 'elongation' => array(0, 0.8), 'detail' => array(0.3, 2), 'bodyHeight' => array(0.1, 2),
         'grain' => array(0, 4), 'grainScale' => array(0.05, 1.5)
     );
 

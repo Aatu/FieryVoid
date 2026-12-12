@@ -48,7 +48,7 @@ export const DEFAULT_ASTEROIDS: AsteroidSettings = {
 /** Each setting's range (and step) - the editor's sliders, and the server's check (ShipEditorSaving ASTEROID_LIMITS). */
 export const ASTEROID_LIMITS: Record<Exclude<keyof AsteroidSettings, 'colour'>, [number, number, number]> = {
     bumps: [0, 0.6, 0.01], lumpiness: [0.3, 5, 0.05], craters: [0, 20, 1], craterSize: [0.05, 0.8, 0.01], craterDepth: [0, 0.6, 0.01],
-    rocks: [0.2, 3, 0.05], size: [0.3, 3, 0.05], elongation: [0, 0.8, 0.01], detail: [0.3, 2, 0.05], bodyHeight: [0.25, 1.2, 0.01],
+    rocks: [0.2, 3, 0.05], size: [0.1, 6, 0.05], elongation: [0, 0.8, 0.01], detail: [0.3, 2, 0.05], bodyHeight: [0.1, 2, 0.01],
     grain: [0, 4, 0.05], grainScale: [0.05, 1.5, 0.01]
 };
 
