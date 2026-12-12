@@ -32,13 +32,13 @@ export const SOOT_COLOUR = [0.012, 0.01, 0.008] as const;
 /** Blots of soot along the ship's length. */
 export const WEAR_FREQUENCY = 30;
 /**
- * Fires on each lost section: clusters of a few sparks each (SPARKS_PER_CLUSTER: fewest, most), a cluster's sparks
+ * Fires on each lost section (SPARK_CLUSTERS_PER_SECTION: fewest, most; random per section): clusters of a few sparks each (SPARKS_PER_CLUSTER: fewest, most), a cluster's sparks
  * SPARK_SPREAD apart (share of the ship's length: from half that to all of it from the cluster's middle, so never
  * on top of each other), and a spark's size (share of the ship's length).
  */
-export const SPARK_CLUSTERS_PER_SECTION = 4;
-export const SPARKS_PER_CLUSTER = [2, 3] as const;
-export const SPARK_SPREAD = 0.015;
+export const SPARK_CLUSTERS_PER_SECTION = [3, 5] as const;
+export const SPARKS_PER_CLUSTER = [4, 8] as const;
+export const SPARK_SPREAD = 0.0045;
 export const SPARK_SIZE = 0.035;
 
 /** Uniforms one ship's patched materials share. */
@@ -209,7 +209,11 @@ function addSparks(holder: Object3D, meshes: readonly Mesh[], sections: readonly
     const positions: number[] = [];
     const phases: number[] = [];
     const normal = new Vector3(), across = new Vector3(), along = new Vector3();
-    for (let i = 0; i < SPARK_CLUSTERS_PER_SECTION * sections.length; i++) {
+    /** A whole number from range[0] to range[1], both included. */
+    const between = (range: readonly [number, number]) => range[0] + Math.floor(random() * (range[1] - range[0] + 1));
+    let clusters = 0;
+    for (let i = 0; i < sections.length; i++) clusters += between(SPARK_CLUSTERS_PER_SECTION);
+    for (let i = 0; i < clusters; i++) {
         // a cluster: a face by its weight, a point on it, a little out from it
         let pick = random() * total;
         let face = faces[faces.length - 1]!;
@@ -225,7 +229,7 @@ function addSparks(holder: Object3D, meshes: readonly Mesh[], sections: readonly
         // its sparks round that point along the face, each at its own angle and distance
         across.copy(face.b).sub(face.a).normalize();
         along.crossVectors(normal, across);
-        const sparks = SPARKS_PER_CLUSTER[0] + Math.floor(random() * (SPARKS_PER_CLUSTER[1] - SPARKS_PER_CLUSTER[0] + 1));
+        const sparks = between(SPARKS_PER_CLUSTER);
         const turn = random() * Math.PI * 2;
         for (let k = 0; k < sparks; k++) {
             const angle = turn + (k / sparks) * Math.PI * 2 + (random() - 0.5) * 1.2;
