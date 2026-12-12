@@ -16,7 +16,7 @@
         }
     },
     "Bintak": {
-        "model": "img/3d/narn/bintak.glb",
+        "model": "img/3d/narn/bintak.gltf",
         "scale": 1.1,
         "height": 15,
         "materials": {
@@ -136,7 +136,7 @@
         }
     },
     "Bintor": {
-        "model": "img/3d/narn/bintak.glb",
+        "model": "img/3d/narn/bintak.gltf",
         "scale": 1.1,
         "height": 15,
         "materials": {
@@ -264,7 +264,7 @@
         }
     },
     "Frazi": {
-        "model": "img/3d/narn/frazi.glb",
+        "model": "img/3d/narn/frazi.gltf",
         "scale": 0.15,
         "height": 25,
         "materials": {
@@ -272,7 +272,7 @@
         }
     },
     "Gkarith": {
-        "model": "img/3d/narn/garith.glb",
+        "model": "img/3d/narn/gkarith.gltf",
         "scale": 1,
         "height": 25,
         "materials": {
@@ -287,12 +287,9 @@
         }
     },
     "Glan": {
-        "model": "img/3d/narn/gquan.glb",
+        "model": "img/3d/narn/gquan.gltf",
         "scale": 1,
         "height": 25,
-        "materials": {
-            "Narn striped hull": "#7f2e19"
-        },
         "systems": {
             "5": [
                 0,
@@ -302,17 +299,14 @@
         }
     },
     "Gorith": {
-        "model": "img/3d/narn/gorith.glb",
+        "model": "img/3d/narn/gorith.gltf",
         "scale": 0.12,
         "height": 25
     },
     "Gquan": {
-        "model": "img/3d/narn/gquan.glb",
+        "model": "img/3d/narn/gquan.gltf",
         "scale": 1,
         "height": 25,
-        "materials": {
-            "Narn striped hull": "#7f2f17"
-        },
         "systems": {
             "5": [
                 0,
@@ -332,12 +326,9 @@
         }
     },
     "Gquell": {
-        "model": "img/3d/narn/gquan.glb",
+        "model": "img/3d/narn/gquan.gltf",
         "scale": 1,
         "height": 25,
-        "materials": {
-            "Narn striped hull": "#802f1a"
-        },
         "systems": {
             "5": [
                 0,
@@ -347,12 +338,9 @@
         }
     },
     "Gquonth": {
-        "model": "img/3d/narn/gquan.glb",
+        "model": "img/3d/narn/gquan.gltf",
         "scale": 1,
         "height": 25,
-        "materials": {
-            "Narn striped hull": "#7f2818"
-        },
         "systems": {
             "6": [
                 -2,
@@ -367,7 +355,7 @@
         }
     },
     "Gsten": {
-        "model": "img/3d/narn/garith.glb",
+        "model": "img/3d/narn/gkarith.gltf",
         "scale": 1,
         "height": 25,
         "materials": {
@@ -382,12 +370,9 @@
         }
     },
     "Gstor": {
-        "model": "img/3d/narn/gquan.glb",
+        "model": "img/3d/narn/gquan.gltf",
         "scale": 1,
         "height": 25,
-        "materials": {
-            "Narn striped hull": "#7f331b"
-        },
         "systems": {
             "5": [
                 0,
@@ -397,12 +382,9 @@
         }
     },
     "Gtal": {
-        "model": "img/3d/narn/gquan.glb",
+        "model": "img/3d/narn/gquan.gltf",
         "scale": 1,
         "height": 25,
-        "materials": {
-            "Narn striped hull": "#7f3122"
-        },
         "systems": {
             "5": [
                 0,
@@ -444,7 +426,7 @@
         }
     },
     "HeavyThentus": {
-        "model": "img/3d/narn/thentus.glb",
+        "model": "img/3d/narn/thentus.gltf",
         "scale": 0.4,
         "height": 35,
         "materials": {
@@ -470,7 +452,7 @@
         }
     },
     "KatanPulseDestroyer": {
-        "model": "img/3d/narn/katoc.glb",
+        "model": "img/3d/narn/katoc.gltf",
         "scale": 1,
         "height": 25,
         "materials": {
@@ -485,7 +467,7 @@
         }
     },
     "Katoc": {
-        "model": "img/3d/narn/katoc.glb",
+        "model": "img/3d/narn/katoc.gltf",
         "scale": 1,
         "height": 25,
         "materials": {
@@ -694,7 +676,7 @@
         }
     },
     "Rongoth": {
-        "model": "img/3d/narn/rongoth.glb",
+        "model": "img/3d/narn/rongoth.gltf",
         "scale": 0.7,
         "height": 25,
         "materials": {
@@ -744,7 +726,7 @@
         }
     },
     "Rothan": {
-        "model": "img/3d/narn/rongoth.glb",
+        "model": "img/3d/narn/rongoth.gltf",
         "scale": 1,
         "height": 25,
         "materials": {
@@ -785,7 +767,7 @@
         }
     },
     "Tarza": {
-        "model": "img/3d/narn/gorith.glb",
+        "model": "img/3d/narn/gorith.gltf",
         "scale": 0.12,
         "height": 25,
         "materials": {
@@ -794,7 +776,7 @@
         }
     },
     "Thentus": {
-        "model": "img/3d/narn/thentus.glb",
+        "model": "img/3d/narn/thentus.gltf",
         "scale": 0.4,
         "height": 35,
         "materials": {
@@ -852,7 +834,7 @@
         }
     },
     "Trakk": {
-        "model": "img/3d/narn/trakk.glb",
+        "model": "img/3d/narn/trakk.gltf",
         "scale": 0.6,
         "height": 25,
         "materials": {
@@ -860,7 +842,7 @@
         }
     },
     "Vakar": {
-        "model": "img/3d/narn/varnic.glb",
+        "model": "img/3d/narn/varnic.gltf",
         "scale": 1,
         "height": 25,
         "materials": {
@@ -875,7 +857,7 @@
         }
     },
     "Varnic": {
-        "model": "img/3d/narn/varnic.glb",
+        "model": "img/3d/narn/varnic.gltf",
         "scale": 1,
         "height": 25,
         "materials": {
@@ -951,15 +933,61 @@
             "approach": 0,
             "flightMs": 3000,
             "gapMs": 500
+        },
+        "asteroids": {
+            "bumps": 0.13,
+            "lumpiness": 1.45,
+            "craters": 7,
+            "craterSize": 0.68,
+            "craterDepth": 0.3,
+            "rocks": 1,
+            "size": 0.75,
+            "elongation": 0,
+            "colour": "#6b6560",
+            "detail": 1,
+            "bodyHeight": 0.57,
+            "grain": 0.8,
+            "grainScale": 0.36
+        }
+    },
+    "asteroidLNew": {
+        "asteroids": {
+            "bumps": 0.45
+        }
+    },
+    "asteroidMNew": {
+        "asteroids": {
+            "bumps": 0.48
+        }
+    },
+    "asteroidSNew": {
+        "asteroids": {
+            "bumps": 0.46
+        }
+    },
+    "asteroidThreeHex": {
+        "asteroids": {
+            "bodyHeight": 0.89
+        }
+    },
+    "asteroidTwoHex": {
+        "asteroids": {
+            "bodyHeight": 0.84
+        }
+    },
+    "moonSmallNew": {
+        "asteroids": {
+            "bumps": 0.26,
+            "lumpiness": 1.6,
+            "craters": 6,
+            "craterSize": 0.77,
+            "bodyHeight": 1.2
         }
     },
     "zzunoffGTor": {
-        "model": "img/3d/narn/gquan.glb",
+        "model": "img/3d/narn/gquan.gltf",
         "scale": 1,
         "height": 25,
-        "materials": {
-            "Narn striped hull": "#7f3021"
-        },
         "systems": {
             "5": [
                 0,
@@ -969,12 +997,9 @@
         }
     },
     "zzunoffGkon": {
-        "model": "img/3d/narn/gquan.glb",
+        "model": "img/3d/narn/gquan.gltf",
         "scale": 1,
         "height": 25,
-        "materials": {
-            "Narn striped hull": "#7f3119"
-        },
         "systems": {
             "5": [
                 0,
@@ -984,7 +1009,7 @@
         }
     },
     "zzunoffKaTor": {
-        "model": "img/3d/narn/katoc.glb",
+        "model": "img/3d/narn/katoc.gltf",
         "scale": 1,
         "height": 25,
         "materials": {
@@ -999,7 +1024,7 @@
         }
     },
     "zzunoffRongor": {
-        "model": "img/3d/narn/rongoth.glb",
+        "model": "img/3d/narn/rongoth.gltf",
         "scale": 0.7,
         "height": 25,
         "materials": {
@@ -1007,7 +1032,7 @@
         }
     },
     "zzunoffRonvar": {
-        "model": "img/3d/narn/rongoth.glb",
+        "model": "img/3d/narn/rongoth.gltf",
         "scale": 0.7,
         "height": 25,
         "materials": {
