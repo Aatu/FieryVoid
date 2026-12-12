@@ -41,7 +41,9 @@ export class Settings {
             // the 3D view's camera: which mouse button drags it sideways (pan) and which turns and tilts it
             // (MouseEvent.button: 0 left, 1 middle, 2 right; webglScene.mouseDown). Read live, no reload needed.
             CameraPanButton: validButton(settings.CameraPanButton, 0),
-            CameraRotateButton: validButton(settings.CameraRotateButton, 2)
+            CameraRotateButton: validButton(settings.CameraRotateButton, 2),
+            // the view a game opens in: '2d' or '3d' (webglScene.init); V or the 2D/3D button still switch
+            DefaultView: settings.DefaultView === '3d' ? '3d' : '2d'
         };
 
         this.set = function (this: Settings, key: string, value: unknown): void {

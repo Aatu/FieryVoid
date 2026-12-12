@@ -228,6 +228,8 @@ export class webglScene {
         _step('renderHexGrid');
         this.phaseDirector.receiveGamedata(gamedata, this);
         _step('receiveGamedata (ship icons)');
+        // the player's default view (Player Settings): a game opens in 3D if they chose it
+        if ((window.Settings?.settings as { DefaultView?: string } | undefined)?.DefaultView === '3d') this.setView3D(true);
         this.starField = new window.StarField(this);
         // Seed the render budget so the opening (synchronous) scene paints before
         // the loop idles. Asynchronously-loaded ship icon textures self-trigger a

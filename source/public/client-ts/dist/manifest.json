@@ -6,8 +6,8 @@
       "_shipModelCatalog-yfRe4PAw.js"
     ]
   },
-  "_publishShared-DaywmL4e.js": {
-    "file": "chunks/publishShared-DaywmL4e.js",
+  "_publishShared-BtyC9JDS.js": {
+    "file": "chunks/publishShared-BtyC9JDS.js",
     "name": "publishShared",
     "imports": [
       "_shipModelCatalog-yfRe4PAw.js"
@@ -17,8 +17,8 @@
     "file": "chunks/shipModelCatalog-yfRe4PAw.js",
     "name": "shipModelCatalog"
   },
-  "_shipModels3D-CJg-ZqMo.js": {
-    "file": "chunks/shipModels3D-CJg-ZqMo.js",
+  "_shipModels3D-UQelqAbT.js": {
+    "file": "chunks/shipModels3D-UQelqAbT.js",
     "name": "shipModels3D",
     "imports": [
       "_shipModelCatalog-yfRe4PAw.js"
@@ -56,8 +56,8 @@
     "isEntry": true,
     "imports": [
       "_shipModelCatalog-yfRe4PAw.js",
-      "_shipModels3D-CJg-ZqMo.js",
-      "_publishShared-DaywmL4e.js"
+      "_shipModels3D-UQelqAbT.js",
+      "_publishShared-BtyC9JDS.js"
     ]
   },
   "source/public/client-ts/entry/lobby.ts": {
@@ -67,7 +67,7 @@
     "isEntry": true,
     "imports": [
       "_shipModelCatalog-yfRe4PAw.js",
-      "_publishShared-DaywmL4e.js",
+      "_publishShared-BtyC9JDS.js",
       "_gamelobby-BmLuCKp9.js"
     ]
   },
@@ -78,7 +78,7 @@
     "isEntry": true,
     "imports": [
       "_shipModelCatalog-yfRe4PAw.js",
-      "_shipModels3D-CJg-ZqMo.js",
+      "_shipModels3D-UQelqAbT.js",
       "_gamelobby-BmLuCKp9.js"
     ]
   }

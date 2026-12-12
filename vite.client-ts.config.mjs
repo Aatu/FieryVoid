@@ -14,6 +14,9 @@ import path from 'path';
 const root = path.resolve(import.meta.dirname, 'source/public/client-ts');
 
 export default defineConfig({
+    // URLs of emitted files (the sky's removeStars worker) relative to the script that loads them (dist/...), not
+    // the site root: the pages are served from source/public (and on the test server from a sub-folder)
+    base: './',
     // The React UI (Phase 4) is fully ported since React batch 12: the entries import
     // client-ts/UI/reactJs/UI.tsx, so no legacy React file (.js with JSX) is in this build, and the
     // fv:jsx-in-js / fv:legacy-react plugins (scripts/vite-react.mjs) are only used by the legacy

@@ -51,6 +51,12 @@ class PlayerSettingsForm extends React.Component<PlayerSettingsFormProps> {
         return this.props.settings[key];
     }
 
+    setValue(key: string, value: unknown) {
+        this.props.set(key, value);
+        this.props.save();
+        this.forceUpdate();
+    }
+
     /** One mouse button does one thing: picking the other job's button swaps the two. */
     setCameraButton(key: "CameraPanButton" | "CameraRotateButton", button: number) {
         const other = key === "CameraPanButton" ? "CameraRotateButton" : "CameraPanButton";
@@ -88,6 +94,9 @@ class PlayerSettingsForm extends React.Component<PlayerSettingsFormProps> {
                     <SectionLabel>Sound</SectionLabel>
                     <InputAndLabel label={"Toggle sound in Replay"} onChange={() => { }} onKeydown={this.getOnKeyDown.call(this, "ToggleSound")} value={this.getKey.call(this, "ToggleSound")} />
 
+                    <SectionLabel>View</SectionLabel>
+                    <SegmentRow label="Default view when a game opens" options={VIEWS} value={this.get.call(this, "DefaultView")} onPick={(view) => this.setValue("DefaultView", view)} />
+
                     <SectionLabel>3D camera</SectionLabel>
                     <MouseButtonRow label="Pan (drag the board) with" value={this.get.call(this, "CameraPanButton")} onPick={(b) => this.setCameraButton("CameraPanButton", b)} />
                     <MouseButtonRow label="Rotate and tilt with" value={this.get.call(this, "CameraRotateButton")} onPick={(b) => this.setCameraButton("CameraRotateButton", b)} />
@@ -108,17 +117,27 @@ const MOUSE_BUTTONS: { button: number; name: string }[] = [
     { button: 2, name: "Right" }
 ];
 
-/** A setting row picking one mouse button: Left / Middle / Right as a segmented switch. */
-const MouseButtonRow = ({ label, value, onPick }: { label: string; value: number; onPick: (button: number) => void }) => (
-    <ButtonRow>
+const VIEWS: { value: string; name: string }[] = [
+    { value: "2d", name: "2D" },
+    { value: "3d", name: "3D" }
+];
+
+/** A setting row picking one of a few values as a segmented switch. */
+function SegmentRow<T>({ label, options, value, onPick }: { label: string; options: { value: T; name: string }[]; value: T; onPick: (value: T) => void }) {
+    return (<ButtonRow>
         <ButtonRowLabel>{label}</ButtonRowLabel>
         <Segments role="radiogroup" aria-label={label}>
-            {MOUSE_BUTTONS.map(({ button, name }) => (
-                <Segment key={button} type="button" role="radio" aria-checked={value === button}
-                    className={value === button ? "active" : ""} onClick={() => onPick(button)}>{name}</Segment>
+            {options.map((option) => (
+                <Segment key={String(option.value)} type="button" role="radio" aria-checked={value === option.value}
+                    className={value === option.value ? "active" : ""} onClick={() => onPick(option.value)}>{option.name}</Segment>
             ))}
         </Segments>
-    </ButtonRow>
+    </ButtonRow>);
+}
+
+/** A setting row picking one mouse button: Left / Middle / Right. */
+const MouseButtonRow = ({ label, value, onPick }: { label: string; value: number; onPick: (button: number) => void }) => (
+    <SegmentRow label={label} options={MOUSE_BUTTONS.map(({ button, name }) => ({ value: button, name }))} value={value} onPick={onPick} />
 );
 
 const ButtonRow = styled.div`
