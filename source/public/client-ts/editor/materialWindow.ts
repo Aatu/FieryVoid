@@ -2,7 +2,8 @@
 // list (materialColours.ts: the shown ship's class) or the showcase's faction colours (factionPalette.ts: the faction's
 // default). Its texture's settings: the camo (renderer/modelCamo.ts: laid differently on each ship) and the symbol
 // (renderer/modelDecal.ts: one symbol of a sheet, its colour, its background). A class's window shows its faction's
-// until "This ship's own" is ticked. A change shows at once; the panel it came from saves it (the model panel's Save,
+// until it has its own: a change in it makes them the class's own ("This ship's own" ticks itself; unticked, the
+// faction's again). A change shows at once; the panel it came from saves it (the model panel's Save,
 // the faction colours' Save).
 import { CAMO_SCALE_LIMITS, DEFAULT_CAMO, camoActive, type CamoSettings } from '../renderer/modelCamo';
 import { DECAL_GRID_LIMITS, DEFAULT_DECAL, type DecalSettings } from '../renderer/modelDecal';
@@ -64,8 +65,8 @@ export function materialWindow() {
         colourOn.checked = Boolean(d.colour);
         colour.value = d.colour ?? '#ffffff';
         clear.checked = d.clear;
-        // a class's settings are editable once they are its own; a faction's always
-        const editable = Boolean(options?.hasTexture) && (!options || options.fallback === undefined || ownSettings !== null);
+        // editable always: a class's change makes them its own (the faction's as they were, with the change)
+        const editable = Boolean(options?.hasTexture);
         own.checked = ownSettings !== null;
         decalOn.disabled = !editable;
         for (const input of camoInputs) input.disabled = !editable;
@@ -92,7 +93,7 @@ export function materialWindow() {
         if (!options) return;
         const settings = fromInputs();
         if (!settings) return; // a number half typed waits
-        // a faction's settings that change nothing are none
+        // a faction's settings that change nothing are none; a class's change makes them its own (own ticks itself)
         ownSettings = options.fallback === undefined && !settings.camo && !settings.decal ? null : settings;
         options.change(ownSettings ? copy(ownSettings) : null);
         fill();
