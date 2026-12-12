@@ -81,7 +81,8 @@ def pieces(image):
     return count
 
 
-ROOM_W, ROOM_H = CELL * WIDTH, CELL * HEIGHT
+# 1.5 output pixels in from each side: the smoothed edges and rounding stay inside the room
+ROOM_W, ROOM_H = CELL * WIDTH - 3 * SUPER, CELL * HEIGHT - 3 * SUPER
 CANVAS = Image.new('L', (SIZE * SUPER, SIZE * SUPER), 0)
 for row in range(GRID):
     for col in range(GRID):
