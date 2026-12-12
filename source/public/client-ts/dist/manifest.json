@@ -1,33 +1,33 @@
 {
-  "_gamelobby-C9eA9pvr.js": {
-    "file": "chunks/gamelobby-C9eA9pvr.js",
+  "_gamelobby-CX-dRhmu.js": {
+    "file": "chunks/gamelobby-CX-dRhmu.js",
     "name": "gamelobby",
     "imports": [
       "_three.core-B_5D73t-.js",
-      "_shipModelCatalog-DptmDtgo.js"
+      "_shipModelCatalog-lsnMPERN.js"
     ]
   },
-  "_publishShared-bRbjprLG.js": {
-    "file": "chunks/publishShared-bRbjprLG.js",
+  "_publishShared-DZtoiDno.js": {
+    "file": "chunks/publishShared-DZtoiDno.js",
     "name": "publishShared",
     "imports": [
       "_three.core-B_5D73t-.js",
-      "_shipModelCatalog-DptmDtgo.js"
+      "_shipModelCatalog-lsnMPERN.js"
     ]
   },
-  "_shipModelCatalog-DptmDtgo.js": {
-    "file": "chunks/shipModelCatalog-DptmDtgo.js",
+  "_shipModelCatalog-lsnMPERN.js": {
+    "file": "chunks/shipModelCatalog-lsnMPERN.js",
     "name": "shipModelCatalog",
     "imports": [
       "_three.core-B_5D73t-.js"
     ]
   },
-  "_shipModels3D-CpWHfLqq.js": {
-    "file": "chunks/shipModels3D-CpWHfLqq.js",
+  "_shipModels3D-BdL2O3g5.js": {
+    "file": "chunks/shipModels3D-BdL2O3g5.js",
     "name": "shipModels3D",
     "imports": [
       "_three.core-B_5D73t-.js",
-      "_shipModelCatalog-DptmDtgo.js"
+      "_shipModelCatalog-lsnMPERN.js"
     ],
     "dynamicImports": [
       "node_modules/three/examples/jsm/loaders/GLTFLoader.js",
@@ -51,13 +51,13 @@
     ]
   },
   "node_modules/three/examples/jsm/loaders/GLTFLoader.js": {
-    "file": "chunks/GLTFLoader-JbkwmD63.js",
+    "file": "chunks/GLTFLoader-C5H-qWzO.js",
     "name": "GLTFLoader",
     "src": "node_modules/three/examples/jsm/loaders/GLTFLoader.js",
     "isDynamicEntry": true,
     "imports": [
       "_three.core-B_5D73t-.js",
-      "_shipModelCatalog-DptmDtgo.js"
+      "_shipModelCatalog-lsnMPERN.js"
     ]
   },
   "source/public/client-ts/entry/game.ts": {
@@ -67,9 +67,9 @@
     "isEntry": true,
     "imports": [
       "_three.core-B_5D73t-.js",
-      "_shipModels3D-CpWHfLqq.js",
-      "_publishShared-bRbjprLG.js",
-      "_shipModelCatalog-DptmDtgo.js"
+      "_shipModels3D-BdL2O3g5.js",
+      "_publishShared-DZtoiDno.js",
+      "_shipModelCatalog-lsnMPERN.js"
     ]
   },
   "source/public/client-ts/entry/lobby.ts": {
@@ -79,9 +79,9 @@
     "isEntry": true,
     "imports": [
       "_three.core-B_5D73t-.js",
-      "_publishShared-bRbjprLG.js",
-      "_shipModelCatalog-DptmDtgo.js",
-      "_gamelobby-C9eA9pvr.js"
+      "_publishShared-DZtoiDno.js",
+      "_shipModelCatalog-lsnMPERN.js",
+      "_gamelobby-CX-dRhmu.js"
     ]
   },
   "source/public/client-ts/entry/shipEditor.ts": {
@@ -91,9 +91,9 @@
     "isEntry": true,
     "imports": [
       "_three.core-B_5D73t-.js",
-      "_shipModels3D-CpWHfLqq.js",
-      "_shipModelCatalog-DptmDtgo.js",
-      "_gamelobby-C9eA9pvr.js"
+      "_shipModels3D-BdL2O3g5.js",
+      "_shipModelCatalog-lsnMPERN.js",
+      "_gamelobby-CX-dRhmu.js"
     ]
   }
 }

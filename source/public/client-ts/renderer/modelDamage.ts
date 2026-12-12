@@ -29,6 +29,14 @@ export const SECTION_HALF_ARC = [30, 60] as const;
 export const WEAR_SECTION_COVER = 0.6;
 /** The soot's colour (linear): near black. */
 export const SOOT_COLOUR = [0.012, 0.01, 0.008] as const;
+/**
+ * Embers in the soot's middle: an emissive glow (linear colour, times its strength) where the noise lies deeper than
+ * EMBER_FROM under the soot's cut (the soot itself is full from 0.1 under it), fading in over EMBER_FADE.
+ */
+export const EMBER_COLOUR = [1.0, 0.32, 0.04] as const;
+export const EMBER_STRENGTH = 1.0;
+export const EMBER_FROM = 0.19;
+export const EMBER_FADE = 0.04;
 /** Blots of soot along the ship's length. */
 export const WEAR_FREQUENCY = 30;
 /**
@@ -324,6 +332,8 @@ float wearFbm(vec3 p) {
     return v / 0.9375;
 }
 // 0 clean .. 1 black with soot
+// how much of a blot's glowing middle this is (wearSoot sets it): 0 .. 1
+float wearEmber = 0.0;
 float wearSoot() {
     float section = 0.0;
     vec2 d = vWearPosition.xy;
@@ -341,6 +351,8 @@ float wearSoot() {
     // the noise lies round 0.5 (spread ~0.12): cover moves the cut across it; blots darkest in their middle
     float cut = 0.28 + 0.45 * cover;
     float soot = smoothstep(-0.01, 0.1, cut - n);
+    // the deepest of it glows, flecked by a finer noise
+    wearEmber = smoothstep(${EMBER_FROM.toFixed(3)}, ${(EMBER_FROM + EMBER_FADE).toFixed(3)}, cut - n) * smoothstep(0.45, 0.7, wearNoise(p * 3.0 + 41.0));
     // a finer grain through it
     soot *= 0.8 + 0.2 * wearNoise(p * 5.0);
     return clamp(soot, 0.0, 1.0);
@@ -354,6 +366,10 @@ diffuseColor.rgb = mix(diffuseColor.rgb, vec3(${SOOT_COLOUR.join(', ')}), modelS
 /** After the roughness and metalness (a lit material): soot is dull. */
 export const WEAR_ROUGHNESS = /* glsl */ `
 roughnessFactor = mix(roughnessFactor, 1.0, modelSoot);
+`;
+/** After the emissive (a lit material): the embers glow. */
+export const WEAR_EMBERS = /* glsl */ `
+totalEmissiveRadiance += vec3(${EMBER_COLOUR.join(', ')}) * ${EMBER_STRENGTH.toFixed(3)} * wearEmber;
 `;
 export const WEAR_METALNESS = /* glsl */ `
 metalnessFactor = mix(metalnessFactor, 0.0, modelSoot * 0.8);
