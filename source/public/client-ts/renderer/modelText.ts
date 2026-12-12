@@ -15,7 +15,7 @@
 // - text: the free text (at most TEXT_MAX characters); font, bold, italic; colour; stroke (null: none) and strokeWidth
 //   (of the letters' height); align; spacing (between letters, of their height); margin (round the text, of the
 //   stencil's height); mirror, flip (upside down): for a stencil whose UVs run the other way; opacity (1: solid).
-import { CanvasTexture, LinearFilter, LinearMipmapLinearFilter, SRGBColorSpace, type BufferGeometry, type Material, type Mesh } from 'three';
+import { Box3, BufferAttribute, CanvasTexture, LinearFilter, LinearMipmapLinearFilter, Matrix3, Matrix4, Ray, SRGBColorSpace, Triangle, Vector2, Vector3, type BufferGeometry, type Material, type Mesh, type Object3D, type Texture } from 'three';
 
 /** The most characters of a free text (the server checks the same: ShipEditorSaving::text, ShipCustomization). */
 export const TEXT_MAX = 5;
@@ -214,13 +214,187 @@ export function drawText(canvas: HTMLCanvasElement, settings: TextSettings, text
     ctx.fillText(text, x, y);
 }
 
+// ---- the hull's bumps under a text ------------------------------------------------------------------------------
+
+/** The hull's normal map under a text stencil: read through the stencil's second UV set (uv1), the hull's own UVs. */
+export interface HullNormal { map: Texture; scale: Vector2 }
+const hullNormals = new WeakMap<BufferGeometry, HullNormal | null>();
+
+/** An affine map of UVs: x = ax . (u, v, 1), y = ay . (u, v, 1). */
+interface Affine { ax: Vector3; ay: Vector3 }
+
+/** The least-squares affine map uv0 -> hull uv of the pairs (null: too few or degenerate). */
+function fitAffine(pairs: { from: Vector2; to: Vector2 }[]): Affine | null {
+    if (pairs.length < 3) return null;
+    // the normal equations for (u, v, 1) -> x and -> y: (R^T R) a = R^T b
+    const rows = [new Vector3(), new Vector3(), new Vector3()] as const;
+    const bx = new Vector3(), by = new Vector3();
+    for (const { from, to } of pairs) {
+        const r = new Vector3(from.x, from.y, 1);
+        rows[0].addScaledVector(r, r.x);
+        rows[1].addScaledVector(r, r.y);
+        rows[2].addScaledVector(r, r.z);
+        bx.addScaledVector(r, to.x);
+        by.addScaledVector(r, to.y);
+    }
+    const inverse = new Matrix3().set(rows[0].x, rows[0].y, rows[0].z, rows[1].x, rows[1].y, rows[1].z, rows[2].x, rows[2].y, rows[2].z);
+    if (Math.abs(inverse.determinant()) < 1e-12) return null;
+    inverse.invert();
+    return { ax: bx.applyMatrix3(inverse), ay: by.applyMatrix3(inverse) };
+}
+const applyAffine = (a: Affine, u: number, v: number) => new Vector2(a.ax.x * u + a.ax.y * v + a.ax.z, a.ay.x * u + a.ay.y * v + a.ay.z);
+
+/** A hull triangle near a stencil, in the stencil's own space, with its UVs and the material it is drawn with. */
+interface HullTriangle { a: Vector3; b: Vector3; c: Vector3; ua: Vector2; ub: Vector2; uc: Vector2; material: Material | undefined }
+
+/** The hull's triangles within reach of the stencil's box, moved into the stencil's own space. */
+function hullTrianglesNear(mesh: Mesh, hulls: Mesh[], reach: number): HullTriangle[] {
+    if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
+    const box = mesh.geometry.boundingBox!.clone().expandByScalar(reach);
+    const toStencil = new Matrix4().copy(mesh.matrixWorld).invert();
+    const out: HullTriangle[] = [];
+    for (const hull of hulls) {
+        const geometry = hull.geometry;
+        const position = geometry.getAttribute('position'), uv = geometry.getAttribute('uv');
+        if (!position || !uv) continue;
+        // hull space to stencil space: the world matrices' squash of the board's height cancels out
+        const move = new Matrix4().multiplyMatrices(toStencil, hull.matrixWorld);
+        const indices = geometry.index ? geometry.index.array : null;
+        const count = indices ? indices.length : position.count;
+        const vertexAt = (k: number) => (indices ? indices[k] ?? 0 : k);
+        const materials = hull.material;
+        for (let t = 0; t + 2 < count; t += 3) {
+            const [i, j, k] = [vertexAt(t), vertexAt(t + 1), vertexAt(t + 2)];
+            const a = new Vector3().fromBufferAttribute(position, i).applyMatrix4(move);
+            const b = new Vector3().fromBufferAttribute(position, j).applyMatrix4(move);
+            const c = new Vector3().fromBufferAttribute(position, k).applyMatrix4(move);
+            if (!box.intersectsBox(new Box3().setFromPoints([a, b, c]))) continue;
+            let material: Material | undefined = Array.isArray(materials) ? undefined : materials;
+            if (Array.isArray(materials)) {
+                const group = geometry.groups.find((g) => t >= g.start && t < g.start + g.count);
+                material = materials[group?.materialIndex ?? 0];
+            }
+            out.push({ a, b, c, ua: new Vector2(uv.getX(i), uv.getY(i)), ub: new Vector2(uv.getX(j), uv.getY(j)),
+                uc: new Vector2(uv.getX(k), uv.getY(k)), material });
+        }
+    }
+    return out;
+}
+
+/**
+ * The normal map of the hull under a text stencil (null: none found), once per model (its clones share the
+ * geometry), as Blender's Data Transfer would give it: each connected part of the stencil (a side) is sampled on a
+ * grid, each sample followed back along the stencil's normal onto the hull, and one straight (affine) map from the
+ * stencil's UVs to the hull's fitted to the hits - samples that do not fit (a bevel, another of the hull's UV
+ * islands) left out. The stencil's corners take their hull UVs from it as a second UV set (uv1), which the hull's
+ * normal map is read through. All in the model's own space (the board flattens heights in the world's). A side
+ * whose hull UVs do not run straight under it (across a seam, or tiled in pieces) gets none: no bumps rather than
+ * wrong ones. holder: the model (the meshes searched); isPrint: a mesh that is a print itself (not hull).
+ */
+export function hullNormalUnder(holder: Object3D, mesh: Mesh, isPrint: (mesh: Mesh) => boolean): HullNormal | null {
+    const geometry = mesh.geometry;
+    if (hullNormals.has(geometry)) return hullNormals.get(geometry)!;
+    hullNormals.set(geometry, null);
+    const position = geometry.getAttribute('position'), normal = geometry.getAttribute('normal'), uv = geometry.getAttribute('uv');
+    if (!position || !normal || !uv) return null;
+    const indices = geometry.index ? Array.from(geometry.index.array) : Array.from({ length: position.count }, (_, i) => i);
+    const index = (k: number) => indices[k] ?? 0;
+    const triangles = Math.floor(indices.length / 3) * 3;
+    holder.updateMatrixWorld(true);
+    const hulls: Mesh[] = [];
+    holder.traverse((object) => {
+        const other = object as Mesh;
+        if (other.isMesh && other !== mesh && !isPrint(other)) hulls.push(other);
+    });
+    // how far off the hull a stencil may lie (model units)
+    const REACH = 0.5;
+    const near = hullTrianglesNear(mesh, hulls, REACH);
+    if (!near.length) return null;
+
+    // the stencil's connected parts (each side of the ship its own)
+    const parent = Array.from({ length: position.count }, (_, i) => i);
+    const root = (i: number): number => {
+        const up = parent[i] ?? i;
+        return up === i ? i : (parent[i] = root(up));
+    };
+    for (let t = 0; t < triangles; t += 3) {
+        parent[root(index(t + 1))] = root(index(t));
+        parent[root(index(t + 2))] = root(index(t));
+    }
+    const uv1 = new Float32Array(position.count * 2);
+    const used = new Map<Material, number>();
+    const STEPS = 8;
+    const ray = new Ray(), hit = new Vector3(), weights = new Vector3();
+    const vertex = (attribute: typeof position, i: number) => new Vector3().fromBufferAttribute(attribute, i);
+    for (const part of new Set(parent.map((_, i) => root(i)))) {
+        const pairs: { from: Vector2; to: Vector2 }[] = [];
+        for (let t = 0; t < triangles; t += 3) {
+            if (root(index(t)) !== part) continue;
+            const a = index(t), b = index(t + 1), c = index(t + 2);
+            for (let i = 0; i <= STEPS; i++) {
+                for (let j = 0; i + j <= STEPS; j++) {
+                    // a grid over the triangle, a little in from its edges
+                    const wb = (j + 0.25) / (STEPS + 0.75), wc = (i + 0.25) / (STEPS + 0.75), wa = 1 - wb - wc;
+                    if (wa < 0) continue;
+                    const mix = (attribute: typeof position) => vertex(attribute, a).multiplyScalar(wa)
+                        .addScaledVector(vertex(attribute, b), wb).addScaledVector(vertex(attribute, c), wc);
+                    const out = mix(normal).normalize();
+                    ray.set(mix(position).addScaledVector(out, REACH), out.negate());
+                    // the nearest hull face along it, either side facing
+                    let best: { distance: number; tri: HullTriangle; at: Vector3 } | null = null;
+                    for (const tri of near) {
+                        if (!ray.intersectTriangle(tri.a, tri.b, tri.c, false, hit)) continue;
+                        const distance = hit.distanceTo(ray.origin);
+                        if (distance <= 2 * REACH && (!best || distance < best.distance)) best = { distance, tri, at: hit.clone() };
+                    }
+                    if (!best) continue;
+                    const material = best.tri.material as (Material & { normalMap?: Texture | null }) | undefined;
+                    if (!material?.normalMap) continue;
+                    used.set(material, (used.get(material) ?? 0) + 1);
+                    Triangle.getBarycoord(best.at, best.tri.a, best.tri.b, best.tri.c, weights);
+                    const to = best.tri.ua.clone().multiplyScalar(weights.x).addScaledVector(best.tri.ub, weights.y).addScaledVector(best.tri.uc, weights.z);
+                    pairs.push({ from: new Vector2(uv.getX(a) * wa + uv.getX(b) * wb + uv.getX(c) * wc,
+                        uv.getY(a) * wa + uv.getY(b) * wb + uv.getY(c) * wc), to });
+                }
+            }
+        }
+        // fit, leave out what does not fit, fit again; the hull's UVs must run straight under most of it
+        let kept = pairs, fit = fitAffine(kept);
+        for (let round = 0; round < 3 && fit; round++) {
+            const errors = kept.map((p) => applyAffine(fit!, p.from.x, p.from.y).distanceTo(p.to));
+            const sorted = [...errors].sort((x, y) => x - y);
+            const limit = Math.min(Math.max(3 * (sorted[Math.floor(sorted.length / 2)] ?? 0), 0.002), 0.01);
+            kept = kept.filter((_, k) => (errors[k] ?? Infinity) <= limit);
+            fit = fitAffine(kept);
+        }
+        if (!fit || kept.length < 0.6 * pairs.length || kept.length < 6) return null;
+        for (let i = 0; i < position.count; i++) {
+            if (root(i) !== part) continue;
+            const at = applyAffine(fit, uv.getX(i), uv.getY(i));
+            uv1[i * 2] = at.x;
+            uv1[i * 2 + 1] = at.y;
+        }
+    }
+    // the normal map of the material most samples lay on
+    const [material] = [...used].sort((x, y) => y[1] - x[1])[0] ?? [];
+    const own = material as (Material & { normalMap?: Texture | null; normalScale?: Vector2 }) | undefined;
+    if (!own?.normalMap) return null;
+    geometry.setAttribute('uv1', new BufferAttribute(uv1, 2));
+    const map = own.normalMap.clone(); // the same picture (Source): one GPU copy
+    map.channel = 1;
+    map.needsUpdate = true;
+    const found = { map, scale: own.normalScale?.clone() ?? new Vector2(1, 1) };
+    hullNormals.set(geometry, found);
+    return found;
+}
+
 /**
  * A ship's own copy of a text material: its texture the text, fitted to the mesh's UV box (moved and scaled there),
  * see-through round the letters. patch: the base material's shader patch (modelCavity.ts), uniforms: the copy's own
  * (modelDecal.ts decalUniforms: no tint, the background cleared, premultiplied, no cavity shading).
  */
 export function textCopy(base: Material, mesh: Mesh, settings: TextSettings, text: string, requestRender: () => void,
-    uniforms: Record<string, unknown>): Material | null {
+    uniforms: Record<string, unknown>, hullNormal: HullNormal | null = null): Material | null {
     const box = uvBoxOf(mesh.geometry);
     if (!box) return null;
     const copy = base.clone() as Material & { map?: CanvasTexture | null; color?: unknown };
@@ -251,6 +425,12 @@ export function textCopy(base: Material, mesh: Mesh, settings: TextSettings, tex
     // see-through letters: the material's own opacity (modelFade.ts fades from it). Every model material is drawn
     // in the transparent pass (shipModels3D.ts prepareParts), ordered by height: the text's mesh is drawn after the
     // hull's (drawOrder.ts userData.afterModel, set by modelCamo.ts) and writes depth as they do
+    // the hull's bumps under it (hullNormalUnder), read through the stencil's second UVs
+    if (hullNormal) {
+        const lit = copy as Material & { normalMap?: Texture | null; normalScale?: Vector2 };
+        lit.normalMap = hullNormal.map;
+        lit.normalScale = hullNormal.scale.clone();
+    }
     copy.opacity = settings.opacity;
     copy.transparent = true;
     copy.depthWrite = true;

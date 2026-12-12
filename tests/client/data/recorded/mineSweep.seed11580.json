@@ -1,0 +1,6 @@
+[
+{"ok":["gamedata.getShip",["20"]]},
+{"ok":["gamedata.getMyActiveShips",[]]},
+{"ok":["savedOrders.applyPlottedMoves",["#20",[{"id":-1,"type":"slipright","position":"…","turn":"5","commit":true,"preturn":false},{"id":-1,"type":"slipleft","position":"…","turn":"5","commit":true,"preturn":false},{"id":-1,"type":"slipright","position":"…","turn":"5","commit":true,"preturn":false}],"5"]]},
+{"rest":912,"sha256":"8e8170b2f336f292644fe849af0f3282d53ad5d3808b19a3bd5e0030dfb232f8"}
+]

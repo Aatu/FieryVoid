@@ -1,9 +1,10 @@
 /**
- * Legacy vs TS: client/savedOrders.js (window.savedOrders and its jQuery ready handler).
+ * client/savedOrders.js (window.savedOrders and its jQuery ready handler), against recordings
+ * (data/recorded/savedOrders.*.json, recorded while still compared with the legacy client, so they hold what
+ * legacy answered). Runs under a fixed clock and UTC date formatting (withFixedClock).
  *
- * Only savedOrders.js is loaded for real; it calls itself as `savedOrders.X`, so each world publishes its
- * own object (the sandbox global in legacy, window.savedOrders for the port). Its collaborators are all
- * logging stubs answering from each world's own copy of the same seeded fixture: gamedata (ships, turn,
+ * Only savedOrders.js is loaded for real (window.savedOrders). Its collaborators are all logging stubs answering
+ * from a seeded fixture: gamedata (ships, turn,
  * phase, flags, isPlayerInGame, getMyActiveShips, getShip, isJumpGate), shipManager (hasShipsToDeployThisTurn,
  * movement.isFiringPhaseMove / amendContractValue / getAmountChanneledReal, systems.getSystem), officers,
  * fighterMissions, weaponManager.restoreFiringMode, webglScene.customEvent, fleetListManager,
@@ -15,21 +16,22 @@
  * reinforcement and the like).
  *
  * The page's real jQuery (fx off, so fades end at once) and the jsdom DOM are shared: each run rebuilds the
- * floppy, the OPTIONS block, the notice, the banner and the blocking overlay, loads its world (which
+ * floppy, the OPTIONS block, the notice, the banner and the blocking overlay, loads savedOrders (which
  * registers the ready handler), waits for jQuery's ready callbacks, then drives a seeded sequence of floppy
  * and Discard clicks, `onshow` events, captures, restores (window.fvSavedOrders: captured round trips with
  * the live orders changed afterwards, and generated drafts: valid, other turn / phase / activation, unknown
  * ships / systems / fighters, version mismatch, malformed), direct helper calls, order changes and phase
  * changes. After every step: the result (or thrown error), the object's fields, the DOM and every ship's
- * full state. location.reload (jsdom: not implemented, cannot be stubbed) is the same no-op in both worlds;
+ * full state. location.reload (jsdom: not implemented, cannot be stubbed) is a no-op;
  * a successful Discard is seen through the overlay and `busy` staying up.
  */
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { createSavedOrders, registerSavedOrdersBootstrap } from '../../source/public/client-ts/savedOrders';
-import { createLegacyWorld, loadJQuery } from './support/legacyWorld';
+import { loadJQuery } from './support/legacyWorld';
 import { forInKeys, outcome, toPlain } from './support/plain';
 import { summarise } from './support/recorder';
 import { createRandom } from './support/random';
+import { expectRecorded, expectRecordedForAll } from './support/recorded';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -40,7 +42,28 @@ $.fx.off = true;
 
 const realSetTimeout = globalThis.setTimeout;
 const realClearTimeout = globalThis.clearTimeout;
-const TODAY = Math.floor(Date.now() / 1000) - 60;
+/** A fixed clock (noon UTC), so the recorded times do not move: see withFixedClock. */
+const NOW = Date.UTC(2026, 5, 15, 12, 0, 0);
+const TODAY = Math.floor(NOW / 1000) - 60;
+
+/**
+ * Runs a scenario with Date fixed at NOW and the locale-dependent Date formatting (formatTime's time, day and
+ * "is it today") answered in UTC, so the recordings hold on any machine's clock, time zone and locale.
+ */
+async function withFixedClock<T>(run: () => Promise<T>): Promise<T> {
+    const pad = (n: number) => String(n).padStart(2, '0');
+    const proto = Date.prototype;
+    vi.useFakeTimers({ toFake: ['Date'], now: NOW });
+    const spies = [
+        vi.spyOn(proto, 'toLocaleTimeString').mockImplementation(function (this: Date) { return pad(this.getUTCHours()) + ':' + pad(this.getUTCMinutes()); }),
+        vi.spyOn(proto, 'toLocaleDateString').mockImplementation(function (this: Date) { return this.toUTCString().slice(0, 11); }),
+        vi.spyOn(proto, 'toDateString').mockImplementation(function (this: Date) { return this.toUTCString().slice(0, 16); })
+    ];
+    try { return await run(); } finally {
+        for (const spy of spies) spy.mockRestore();
+        vi.useRealTimers();
+    }
+}
 
 interface Env { log: unknown[]; timers: Map<number, () => void>; nextTimer: number; requests: Any[] }
 let active: Env = { log: [], timers: new Map(), nextTimer: 1, requests: [] };
@@ -434,25 +457,6 @@ interface Result { log: unknown[]; shape: unknown }
 
 const newEnv = (): Env => ({ log: [], timers: new Map(), nextTimer: 1, requests: [] });
 
-async function runLegacy(spec: Spec): Promise<Result> {
-    const fx = makeFixture(spec.seed);
-    const env = newEnv();
-    active = env;
-    document.body.innerHTML = dom(spec);
-    const savedAjax = $.ajax;
-    const W = createLegacyWorld(['client/savedOrders.js'], {
-        ...makeGlobals(fx, spec), $, jQuery: $, document, location: window.location,
-        setTimeout: fakeSetTimeout, clearTimeout: fakeClearTimeout, console: { error: fakeConsoleError, log: console.log }
-    });
-    await flush();
-    $.ajax = fakeAjax;
-    try {
-        const shape = { keys: forInKeys(W.savedOrders), plain: toPlain(W.savedOrders) };
-        await runSteps(W.savedOrders, W, fx, spec, env);
-        return { log: env.log, shape };
-    } finally { $.ajax = savedAjax; }
-}
-
 const GLOBAL_KEYS = ['gamedata', 'shipManager', 'webglScene', 'ajaxInterface', 'confirm', 'officers', 'fighterMissions', 'weaponManager', 'fleetListManager',
     'refreshDeploymentUIForDeployStart', 'hexagon', 'savedOrders', 'fvSavedOrders'];
 
@@ -492,26 +496,27 @@ const SPECS: Spec[] = Array.from({ length: 40 }, (_, i) => ({
     seed: 11 + i * 37, panel: i % 5 !== 4, overlay: (['plain', 'spaced', 'none'] as const)[i % 3]!, notice: i % 7 !== 6, optional: i % 6 !== 5
 }));
 
+/** Log entries written out per seed (the first entry, for the first 16 seeds; the entries are big); the rest of
+ *  each log is a count and a digest. */
+const shown = (spec: Spec) => (SPECS.indexOf(spec) < 16 ? 1 : 0);
+
 describe('client/savedOrders.js (window.savedOrders and the ready handler)', () => {
     it('publishes the same members, in the same order, with the same names', async () => {
-        const legacy = await runLegacy(SPECS[0]!);
-        const ts = await runTs(SPECS[0]!);
-        expect(ts.shape).toEqual(legacy.shape);
-        expect((legacy.shape as Any).keys.length).toBeGreaterThan(40);
+        const ts = await withFixedClock(() => runTs(SPECS[0]!));
+        await expectRecorded(ts.shape, 'savedOrders.shape');
+        expect((ts.shape as Any).keys.length).toBeGreaterThan(40);
     });
 
     describe.each(SPECS.map((s) => [`seed ${s.seed} (panel ${s.panel}, overlay ${s.overlay}, optional ${s.optional})`, s] as const))('%s', (_label, spec) => {
         it('gives the same results, call logs, requests, DOM, object state and ship state', async () => {
-            const legacy = await runLegacy(spec);
-            const ts = await runTs(spec);
-            expect(ts.log.length).toBe(legacy.log.length);
-            ts.log.forEach((entry, i) => expect([i, entry]).toEqual([i, legacy.log[i]]));
+            const ts = await withFixedClock(() => runTs(spec));
+            await expectRecordedForAll(`savedOrders.seed${spec.seed}`, ts.log, (e) => e, shown(spec));
         });
     });
 
     it('guards: drafts per phase, real restores and refusals, saves and clears sent, few throws', async () => {
         const all: Any[] = [];
-        for (const spec of SPECS) all.push(...(await runLegacy(spec)).log);
+        for (const spec of SPECS) all.push(...(await withFixedClock(() => runTs(spec))).log);
         const steps = all.filter((e) => e[0] === 'step');
         const counts: Record<string, number> = {};
         const soft = (name: string, n: number, min: number) => { counts[name] = n; expect.soft(n, name).toBeGreaterThanOrEqual(min); };

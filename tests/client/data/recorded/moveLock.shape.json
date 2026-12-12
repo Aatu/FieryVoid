@@ -1,0 +1,4 @@
+{
+"keys": ["LOCK_TYPES","inFlight","isLockType","lockIndex","isLastRowLocked","protects","ask","onReply","apply","onStrategyActivated","playerRows","beginsWith","escape"],
+"plain": {"LOCK_TYPES":["gravRotate"],"inFlight":null,"isLockType":"[function isLockType]","lockIndex":"[function lockIndex]","isLastRowLocked":"[function isLastRowLocked]","protects":"[function protects]","ask":"[function ask]","onReply":"[function onReply]","apply":"[function apply]","onStrategyActivated":"[function onStrategyActivated]","playerRows":"[function playerRows]","beginsWith":"[function beginsWith]","escape":"[function escape]"}
+}

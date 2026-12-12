@@ -1,0 +1,6 @@
+[
+{"ok":["gamedata.getMyActiveShips",[]]},
+{"ok":["step","toggleMode",["#21"],{"ok":false}]},
+{"ok":["state",{"turn":null,"units":{},"pending":[],"pendingValues":{},"inFlight":null,"timer":null,"retries":0,"waiters":[],"interruptedWhileWaiting":false,"interrupting":false,"strategy":null,"switchedOff":false,"consts":[400,2500,3]},[{"id":20,"movement":[{"id":1,"type":"deploy","position":{"q":2,"r":1},"turn":2,"commit":true,"preturn":false,"value":0},{"id":2,"type":"move","position":{"q":2,"r":1},"turn":2,"commit":true,"preturn":false,"value":0}],"stealth":[]},{"id":21,"movement":[{"id":1,"type":"deploy","position":{"q":-4,"r":2},"turn":2,"commit":true,"preturn":false,"value":0},{"id":2,"type":"move","position":{"q":-4,"r":2},"turn":2,"commit":true,"preturn":false,"value":0}],"stealth":[]},{"id":40,"movement":[{"id":-1,"type":"move","position":{"q":9,"r":9},"turn":2,"commit":true,"preturn":false,"value":0}],"stealth":[]}],0,[],[],null,true,null]},
+{"rest":646,"sha256":"779a318f2798da2b49ee809f9276233557271c4c601a14ff551ac6333e3f474c"}
+]

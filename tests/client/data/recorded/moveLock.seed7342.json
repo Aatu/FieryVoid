@@ -1,0 +1,4 @@
+[
+{"ok":["step",["set","userid"],{"ok":"~undefined"},[null,"~undefined",0,"[[{\"id\":1,\"turn\":5,\"type\":\"deploy\",\"position\":{\"q\":0,\"r\":0},\"facing\":0,\"heading\":0,\"speed\":3,\"value\":0},{\"id\":-1,\"turn\":6,\"type\":\"turnleft\",\"value\":0,\"facing\":0,\"heading\":0,\"speed\":\"4\"}],[{\"id\":1,\"turn\":5,\"type\":\"deploy\",\"position\":{\"q\":0,\"r\":0},\"facing\":0,\"heading\":0,\"speed\":3,\"value\":0}],[{\"id\":1,\"turn\":5,\"type\":\"deploy\",\"position\":{\"q\":0,\"r\":0},\"facing\":0,\"heading\":0,\"speed\":3,\"value\":0}]]"]]},
+{"rest":608,"sha256":"5a5706f77c9a47bc32f2564a6c68f077fd957358a1ec016a19d150b95ece3958"}
+]

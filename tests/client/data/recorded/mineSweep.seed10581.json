@@ -1,0 +1,6 @@
+[
+{"ok":["gamedata.getShip",["21"]]},
+{"ok":["gamedata.getShip",["40"]]},
+{"ok":["step","onStrategyActivated",[{"gameid":4242,"turn":4,"gamephase":2,"replay":false,"waiting":false,"thisplayer":1,"ships":["…","…","…","…","…","…","…","…"],"team":"1","getShip":"fn:gamedata.getShip","getMyActiveShips":"fn:gamedata.getMyActiveShips","getPlayerTeam":"fn:gamedata.getPlayerTeam"},{"label":"strategy","redrawMovementUI":"fn:strategy.redrawMovementUI","shipThrustUIState":null,"selectedShip":"#20","shipIconContainer":{"getByShip":"fn:icons.getByShip"},"animationStrategy":{"update":"fn:animationStrategy.update"},"selectActiveShip":"fn:strategy.selectActiveShip"}],{"ok":"~undefined"}]},
+{"rest":1958,"sha256":"4dbb3ac4e2e68525b1bcb5ffa7e4f3ac6da10891b26d65740d138449fba779e3"}
+]

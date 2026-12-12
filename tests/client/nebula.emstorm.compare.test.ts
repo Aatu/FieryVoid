@@ -1,11 +1,11 @@
 /**
- * Legacy vs TS: client/nebula.js (window.nebula) and client/emStorm.js (window.emStorm).
+ * client/nebula.js (window.nebula) and client/emStorm.js (window.emStorm), against recordings
+ * (data/recorded/nebula.emstorm.*.json, recorded while still compared with the legacy client, so they hold what
+ * legacy answered).
  *
- * Both files are loaded for real; they call themselves through the global name, so each world publishes its
- * own pair. Their collaborators are still legacy: gamedata (rules, turn, gamephase, waiting, getShip,
- * isMyShip), shipManager (isDestroyed, systems.isDestroyed, getTurnDeployed) and webglScene.customEvent.
- * Each world gets the SAME small logging stubs answering from fields on its own copy of the seeded fixture,
- * so the call logs compare entry by entry.
+ * Both are published on window; they call themselves through the global name. Their collaborators: gamedata
+ * (rules, turn, gamephase, waiting, getShip, isMyShip), shipManager (isDestroyed, systems.isDestroyed,
+ * getTurnDeployed) and webglScene.customEvent, as small logging stubs answering from fields on the seeded fixture.
  *
  * The fixture varies the rules (none, nebula, storm, both, falsy), the phase (numeric and string), the turn,
  * `waiting`, units of every faction age (numbers, strings, junk), ships and flights (fighters whose systems
@@ -14,15 +14,15 @@
  * whether gamedata.getShip and webglScene exist. The run calls every method with edge arguments and on every
  * unit and system, then a random sequence of declare / withdraw (single and all) mixed with phase, rule,
  * turn and `waiting` changes and a missing gamedata; results (with thrown errors), call logs and the final
- * shield state must all match.
+ * shield state are recorded.
  */
 import { describe, expect, it } from 'vitest';
 import { createNebula } from '../../source/public/client-ts/nebula';
 import { createEmStorm } from '../../source/public/client-ts/emStorm';
-import { createLegacyWorld } from './support/legacyWorld';
 import { forInKeys, outcome, toPlain } from './support/plain';
 import { summarise } from './support/recorder';
 import { createRandom } from './support/random';
+import { expectRecorded, expectRecordedForAll } from './support/recorded';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -221,16 +221,6 @@ function shape(N: Any, S: Any) {
 
 interface Result { log: unknown[]; state: unknown; shape: unknown }
 
-function runLegacy(seed: number): Result {
-    const fx = makeFixture(seed);
-    const env: Env = { log: [] };
-    active = env;
-    const W = createLegacyWorld(['client/nebula.js', 'client/emStorm.js'], makeGlobals(fx));
-    const sh = shape(W.nebula, W.emStorm);
-    runSteps(W.nebula, W.emStorm, fx, seed, env, (v) => { W.gamedata = v; });
-    return { log: env.log, state: stateOf(fx), shape: sh };
-}
-
 function runTs(seed: number): Result {
     const fx = makeFixture(seed);
     const env: Env = { log: [] };
@@ -249,29 +239,28 @@ function runTs(seed: number): Result {
 }
 
 const SEEDS = Array.from({ length: 50 }, (_, i) => 23 + i * 31);
+/** Log entries written out per seed; the rest of each log is a count and a digest. */
+const SHOWN = 3;
 
 describe('client/nebula.js and client/emStorm.js (window.nebula, window.emStorm)', () => {
-    it('publishes the same members, in the same order, with the same names', () => {
-        const legacy = runLegacy(1);
+    it('publishes the same members, in the same order, with the same names', async () => {
         const ts = runTs(1);
-        expect(ts.shape).toEqual(legacy.shape);
-        expect((legacy.shape as Any).nk.length).toBe(NEB.length);
-        expect((legacy.shape as Any).sk.length).toBe(STORM.length);
+        await expectRecorded(ts.shape, 'nebula.emstorm.shape');
+        expect((ts.shape as Any).nk.length).toBe(NEB.length);
+        expect((ts.shape as Any).sk.length).toBe(STORM.length);
     });
 
     describe.each(SEEDS.map((s) => [`seed ${s}`, s] as const))('%s', (_label, seed) => {
-        it('gives the same results, call logs and final shield state', () => {
-            const legacy = runLegacy(seed);
+        it('gives the same results, call logs and final shield state', async () => {
             const ts = runTs(seed);
-            expect(ts.log.length).toBe(legacy.log.length);
-            ts.log.forEach((entry, i) => expect([i, entry]).toEqual([i, legacy.log[i]]));
-            expect(ts.state).toEqual(legacy.state);
+            // The call log, then the final shield state as its last entry.
+            await expectRecordedForAll(`nebula.emstorm.seed${seed}`, [...ts.log, ['finalState', ts.state]], (e) => e, SHOWN);
         });
     });
 
     it('guards: every method is called, booleans go both ways, state changes', () => {
         const all: Any[] = [];
-        for (const seed of SEEDS) all.push(...runLegacy(seed).log);
+        for (const seed of SEEDS) all.push(...runTs(seed).log);
         const steps = all.filter((e) => e[0] === 'step');
         const of = (m: string) => steps.filter((e) => e[1] === m);
         const oks = (m: string) => of(m).filter((e) => 'ok' in e[3]).map((e) => e[3].ok);

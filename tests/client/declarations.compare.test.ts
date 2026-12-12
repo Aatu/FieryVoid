@@ -1,27 +1,28 @@
 /**
- * Legacy vs TS: client/declarations.js (window.declarations and its jQuery ready handler).
+ * client/declarations.js (window.declarations and its jQuery ready handler) against recorded results
+ * (data/recorded/declarations.*.json, recorded while still compared with the legacy client, so they hold what legacy
+ * answered).
  *
- * Only declarations.js is loaded for real; it calls itself as `declarations.X`, so each world publishes its
- * own object (the sandbox global in legacy, window.declarations for the port). Its collaborators are still
- * legacy: gamedata (ships, turn, slots, rules, name, description, isTerrain, isMyShip, getShip,
+ * Only declarations.js is loaded for real; it calls itself as `declarations.X`, so window.declarations is published.
+ * Its collaborators are stubs: gamedata (ships, turn, slots, rules, name, description, isTerrain, isMyShip, getShip,
  * getShipLogColorCss), shipManager (shouldBeHidden, isDestroyed, getTurnDestroyed, movement.getJinking),
  * ew.getDefensiveEW, weaponManager (setModeForFireOrder, calculateHitChange, restoreFiringMode),
  * scenarioCard (ruleChips, escapeHtml) and the optional botPanel (absent, without setMeta, or with it).
- * Each world gets the SAME logging stubs answering from its own copy of the seeded fixture, so the call
- * logs compare entry by entry; set/restoreFiringMode really switch the weapon's mode, and the fixture
- * state is compared at the end.
+ * The logging stubs answer from a copy of the seeded fixture; set/restoreFiringMode really switch the weapon's
+ * mode, and the fixture state is recorded at the end.
  *
  * The page's real jQuery and the jsdom DOM are shared: each run rebuilds the panel's markup (chip groups,
- * Briefing button, #declarationsActual), loads its world (which registers the ready handler), waits for
+ * Briefing button, #declarationsActual), loads declarations (which registers the ready handler), waits for
  * jQuery's ready callbacks, and then drives a seeded sequence of chip clicks, `onshow` events, direct calls
  * and mode changes, snapshotting the panel's HTML and the object's mode fields after every step.
  */
 import { describe, expect, it } from 'vitest';
 import { createDeclarations, registerDeclarationsBootstrap } from '../../source/public/client-ts/declarations';
-import { createLegacyWorld, loadJQuery } from './support/legacyWorld';
+import { loadJQuery } from './support/legacyWorld';
 import { forInKeys, outcome, toPlain } from './support/plain';
 import { summarise } from './support/recorder';
 import { createRandom } from './support/random';
+import { expectRecorded, expectRecordedForAll } from './support/recorded';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -180,7 +181,7 @@ async function runSteps(D: Any, fx: Fixture, spec: Spec, env: Env) {
     const click = (sel: string) => record(['click', sel], outcome(() => { $(sel).trigger('click'); }));
     const show = () => record(['onshow'], outcome(() => { $('#declarations').trigger('onshow'); }));
 
-    // The ready handler registered in this world: the first show draws the defaults.
+    // The ready handler registered by this run: the first show draws the defaults.
     show();
     for (let round = 0; round < 70; round++) {
         const roll = R.next();
@@ -213,18 +214,6 @@ const stateOf = (fx: Fixture) => toPlain(fx.game.ships.map((s: Any) => s.systems
 
 interface Result { log: unknown[]; state: unknown; shape: unknown }
 
-async function runLegacy(spec: Spec): Promise<Result> {
-    const fx = makeFixture(spec.seed);
-    const env: Env = { log: [] };
-    active = env;
-    document.body.innerHTML = PANEL;
-    const W = createLegacyWorld(['client/declarations.js'], { ...makeGlobals(fx, spec), $, jQuery: $, document });
-    await flush();
-    const shape = { keys: forInKeys(W.declarations), plain: toPlain(W.declarations) };
-    await runSteps(W.declarations, fx, spec, env);
-    return { log: env.log, state: stateOf(fx), shape };
-}
-
 const GLOBAL_KEYS = ['gamedata', 'shipManager', 'ew', 'weaponManager', 'scenarioCard', 'botPanel', 'declarations'];
 
 async function runTs(spec: Spec): Promise<Result> {
@@ -253,25 +242,22 @@ const SPECS: Spec[] = Array.from({ length: 45 }, (_, i) => ({ seed: 7 + i * 23, 
 
 describe('client/declarations.js (window.declarations and the ready handler)', () => {
     it('publishes the same members, in the same order, with the same names', async () => {
-        const legacy = await runLegacy(SPECS[0]!);
         const ts = await runTs(SPECS[0]!);
-        expect(ts.shape).toEqual(legacy.shape);
-        expect((legacy.shape as Any).keys.length).toBe(20);
+        await expectRecorded(ts.shape, 'declarations.shape');
+        expect((ts.shape as Any).keys.length).toBe(20);
     });
 
-    describe.each(SPECS.map((s) => [`seed ${s.seed} (botPanel ${s.botPanel})`, s] as const))('%s', (_label, spec) => {
-        it('gives the same results, call logs, panel HTML and final fixture state', async () => {
-            const legacy = await runLegacy(spec);
-            const ts = await runTs(spec);
-            expect(ts.log.length).toBe(legacy.log.length);
-            ts.log.forEach((entry, i) => expect([i, entry]).toEqual([i, legacy.log[i]]));
-            expect(ts.state).toEqual(legacy.state);
-        });
+    it('every seed: results, call logs, panel HTML and final fixture state', async () => {
+        const results: Result[] = [];
+        for (const spec of SPECS) results.push(await runTs(spec));
+        // A seed's log holds the panel's HTML after every step: all seeds only as a digest.
+        await expectRecordedForAll('declarations.seeds', results, (r) => ({ log: r.log, state: r.state }), 0);
     });
+
 
     it('guards: clicks and calls reach every mode, both sides of each check, and mostly do not throw', async () => {
         const all: Any[] = [];
-        for (const spec of SPECS) all.push(...(await runLegacy(spec)).log);
+        for (const spec of SPECS) all.push(...(await runTs(spec)).log);
         const steps = all.filter((e) => e[0] === 'step');
         expect.soft(steps.length).toBeGreaterThan(3000);
         const clicks = steps.filter((e) => e[1][0] === 'click');

@@ -1,0 +1,4 @@
+{
+"plain": {"resolve":"[function resolve]","LINK_RANGE":3,"FILL_MIN_NETS":3,"distance":"[function distance]","containsUnit":"[function containsUnit]","corridorCandidates":"[function corridorCandidates]","closedCore":"[function closedCore]"},
+"keys": ["resolve","LINK_RANGE","FILL_MIN_NETS","distance","containsUnit","corridorCandidates","closedCore"]
+}

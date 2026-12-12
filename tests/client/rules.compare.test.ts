@@ -1,44 +1,40 @@
 /**
- * Legacy vs TS: SimultaneousMovementRule, damageManager, playerManager and gameInfoManager.
- * gamedata, shipManager and fleetListManager are still legacy; both worlds get identical stubs
- * built from the same seeded data.
+ * SimultaneousMovementRule, damageManager, playerManager and gameInfoManager against recorded results
+ * (data/recorded/rules.*.json, recorded while still compared with the legacy client, so they hold what legacy answered).
+ * gamedata, shipManager and fleetListManager are stubs built from seeded data.
  */
-import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { afterEach, describe, it } from 'vitest';
 import { damageManager } from '../../source/public/client-ts/damage';
 import { simultaneousMovementRule } from '../../source/public/client-ts/gameRules/SimultaneousMovementRule';
 import { playerManager } from '../../source/public/client-ts/player';
 import { gameInfoManager } from '../../source/public/client-ts/UI/gameInfo';
-import { expectSameForAll, generate } from './support/compare';
-import { createLegacyWorld, type LegacyWorld } from './support/legacyWorld';
+import { generate } from './support/compare';
+import type { LegacyWorld } from './support/legacyWorld';
 import { forInKeys } from './support/plain';
+import { expectRecorded, expectRecordedForAll } from './support/recorded';
 import { createRandom } from './support/random';
-
-let legacy: LegacyWorld;
-
-beforeAll(() => {
-    legacy = createLegacyWorld(['client/gameRules/SimultaneousMovementRule.js', 'client/damage.js', 'client/player.js', 'client/UI/gameInfo.js']);
-});
 
 afterEach(() => {
     delete (window as Partial<Window>).gamedata;
     delete (window as Partial<Window>).shipManager;
 });
 
-/** Give both worlds the same stubs. */
+/** Stub the globals the managers read. */
 function stub(globals: Record<string, unknown>): void {
-    Object.assign(legacy, globals);
     Object.assign(window, globals);
 }
 
-it('published objects have the same shape as the legacy ones', () => {
-    expect(forInKeys(simultaneousMovementRule)).toEqual(forInKeys(legacy.SimultaneousMovementRule));
-    expect(Object.keys(damageManager)).toEqual(Object.keys(legacy.damageManager));
-    expect(Object.keys(playerManager)).toEqual(Object.keys(legacy.playerManager));
-    expect(Object.keys(gameInfoManager)).toEqual(Object.keys(legacy.gameInfoManager));
+it('published objects keep their shape', async () => {
+    await expectRecorded({
+        simultaneousMovementRule: forInKeys(simultaneousMovementRule),
+        damageManager: Object.keys(damageManager),
+        playerManager: Object.keys(playerManager),
+        gameInfoManager: Object.keys(gameInfoManager)
+    }, 'rules.shape');
 });
 
 describe('SimultaneousMovementRule', () => {
-    it('categories, active and not-yet-moved ships, movement groups', () => {
+    it('categories, active and not-yet-moved ships, movement groups', async () => {
         const rnd = createRandom(5001);
         const cases = generate(1500, () => {
             const activeIni = generate(rnd.int(0, 3), () => rnd.int(0, 200));
@@ -60,12 +56,12 @@ describe('SimultaneousMovementRule', () => {
             });
             return [rule.getShipCategoryIndex(c.ship), rule.isActiveMovementShip(c.ship), rule.getMovementGroup(c.ship), rule.isNotYetMovedShip(c.ship)];
         };
-        expectSameForAll('SimultaneousMovementRule', cases, run(legacy.SimultaneousMovementRule), run(simultaneousMovementRule));
+        await expectRecordedForAll('rules.simultaneousMovement', cases, run(simultaneousMovementRule));
     });
 });
 
 describe('damageManager', () => {
-    it('getDamage and getTurnDestroyed, including fighters, structure and undestroy', () => {
+    it('getDamage and getTurnDestroyed, including fighters, structure and undestroy', async () => {
         const rnd = createRandom(5002);
         const entry = () => ({
             damage: rnd.int(0, 30), armour: rnd.int(0, 10), turn: rnd.int(1, 9),
@@ -100,12 +96,12 @@ describe('damageManager', () => {
                 manager.getTurnDestroyed(ship, c.system)
             ];
         };
-        expectSameForAll('damageManager', cases, run(legacy.damageManager), run(damageManager));
+        await expectRecordedForAll('rules.damageManager', cases, run(damageManager));
     });
 });
 
 describe('playerManager and gameInfoManager', () => {
-    it('slot lookups and prepare()', () => {
+    it('slot lookups and prepare()', async () => {
         const rnd = createRandom(5003);
         const cases = generate(800, () => {
             const slots = generate(rnd.int(0, 6), (i) => ({ slot: i + 1, playerid: rnd.pick([0, null, rnd.int(1, 9), String(rnd.int(1, 9))]), playername: `p${i}` }));
@@ -120,7 +116,7 @@ describe('playerManager and gameInfoManager', () => {
             stub({ gamedata: { slots: c.slots, thisplayer: c.thisplayer } });
             return [manager.isOccupiedSlot(c.slot), manager.getPlayerInSlot(c.slot), manager.isInGame(), manager.getSlotById(c.id)];
         };
-        expectSameForAll('playerManager', cases, run(legacy.playerManager), run(playerManager));
+        await expectRecordedForAll('rules.playerManager', cases, run(playerManager));
 
         const run2 = (manager: LegacyWorld) => () => {
             const log: string[] = [];
@@ -128,6 +124,6 @@ describe('playerManager and gameInfoManager', () => {
             manager.prepare();
             return log;
         };
-        expectSameForAll('gameInfoManager', [0], run2(legacy.gameInfoManager), run2(gameInfoManager));
+        await expectRecordedForAll('rules.gameInfoManager', [0], run2(gameInfoManager));
     });
 });

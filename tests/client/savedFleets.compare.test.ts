@@ -1,16 +1,16 @@
 /**
- * Legacy vs TS: client/savedFleets.js (window.savedFleets and its jQuery ready handler, game.php's Save Fleet
- * panel at the bottom of the OPTIONS tab).
+ * client/savedFleets.js (window.savedFleets and its jQuery ready handler, game.php's Save Fleet panel at the bottom
+ * of the OPTIONS tab) against recorded results (data/recorded/savedFleets.*.json, recorded while still compared with
+ * the legacy client, so they hold what legacy answered).
  *
- * The legacy file runs in a sandbox; the port is published onto the real jsdom window by loadPortedFiles (it
- * reads window.savedFleets, gamedata, ajaxInterface and confirm). Both share the page's real jQuery and one
- * jsdom DOM rebuilt per run from the same seed: #gameoptions (present, or absent as in the lobby), the
- * #fleetSavePanel section (maybe with an inline display), #fleetSaveButton and #fleetSaveSummary, any of which
- * may be missing. Each world gets its own gamedata built from the same seed (ships as an array or an id map:
- * own and enemy, string user ids, destroyed / departed, docked in a hangar, Chameleon phantoms, nulls;
- * thisplayer, gamephase, refreshSavedFleets as a function or not). ajaxInterface and confirm are recorders:
- * isSaveableFleetShip answers from the ship's flags (and throws for a broken ship), submitSavedFleet and
- * showSaveFleet keep their callbacks for later steps.
+ * The port is published onto the real jsdom window by loadPortedFiles (it reads window.savedFleets, gamedata,
+ * ajaxInterface and confirm). It uses the page's real jQuery and one jsdom DOM rebuilt per run from the seed:
+ * #gameoptions (present, or absent as in the lobby), the #fleetSavePanel section (maybe with an inline display),
+ * #fleetSaveButton and #fleetSaveSummary, any of which may be missing. Each run gets a gamedata built from the seed
+ * (ships as an array or an id map: own and enemy, string user ids, destroyed / departed, docked in a hangar,
+ * Chameleon phantoms, nulls; thisplayer, gamephase, refreshSavedFleets as a function or not). ajaxInterface and
+ * confirm are recorders: isSaveableFleetShip answers from the ship's flags (and throws for a broken ship),
+ * submitSavedFleet and showSaveFleet keep their callbacks for later steps.
  *
  * Seeded steps: the ready handler (both page shapes), button clicks, 'onshow' triggers on #gameoptions and
  * elsewhere, direct calls of every member, the confirm's OK (with and without the dialog's inputs), the
@@ -20,11 +20,12 @@
  */
 import { describe, expect, it } from 'vitest';
 import { loadPortedFiles } from '../../source/public/client-ts/publish';
-import { createLegacyWorld, loadJQuery } from './support/legacyWorld';
+import { loadJQuery } from './support/legacyWorld';
 import { forInKeys, outcome, toPlain } from './support/plain';
 import { createRecorder, summarise } from './support/recorder';
 import { createRandom } from './support/random';
-import { ABSENT, captureListenerErrors, flush, legacyPageWorld, tsPageWorld, type PageWorld } from './support/pageWorlds';
+import { expectRecorded, expectRecordedForAll } from './support/recorded';
+import { ABSENT, captureListenerErrors, flush, tsPageWorld, type PageWorld } from './support/pageWorlds';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -134,8 +135,8 @@ async function runSteps(world: PageWorld, fx: Fixture, pending: Pending) {
                 const shape = buildDialog(R);
                 step(['call', which, shape], () => g.savedFleets.doSaveCurrentFleet());
             } else if (which === 'saveableShips' && !g.gamedata) {
-                // A missing gamedata: legacy's bare `gamedata` is a ReferenceError, the port's window.gamedata a
-                // TypeError. game.php always defines it, so only "it threw" is compared.
+                // A missing gamedata: legacy's bare `gamedata` was a ReferenceError, the port's window.gamedata a
+                // TypeError. game.php always defines it, so only "it threw" is recorded.
                 step(['call', which, 'no gamedata'], () => { try { g.savedFleets.saveableShips(); return 'returned'; } catch { return 'threw'; } });
             } else {
                 step(['call', which], () => g.savedFleets[which]());
@@ -179,7 +180,7 @@ async function runSteps(world: PageWorld, fx: Fixture, pending: Pending) {
 
 const shapeOf = (g: Any) => ({ keys: forInKeys(g.savedFleets), plain: toPlain(g.savedFleets) });
 
-async function run(kind: 'legacy' | 'ts', seed: number): Promise<Run> {
+async function run(seed: number): Promise<Run> {
     const fx = makeFixture(seed);
     log = [];
     buildDom(fx);
@@ -188,22 +189,16 @@ async function run(kind: 'legacy' | 'ts', seed: number): Promise<Run> {
     const stopErrors = captureListenerErrors(note);
     // jQuery 4 hands an error thrown by a ready handler (the bootstrap's refreshSavePanel, e.g. on a broken
     // ship) to $.readyException, which rethrows it from a fresh setTimeout - after the test, as an unhandled
-    // error. Record it in the log instead, in both worlds, so it is compared like any other step error.
+    // error. Record it in the log instead, so it is recorded like any other step error.
     const readyException = $.readyException;
     $.readyException = (error: Any) => note('readyException', [String(error)]);
     let world: PageWorld | undefined;
     try {
         const globals: Any = { gamedata: fx.gamedataAbsent ? ABSENT : fx.gamedata, ajaxInterface, confirm };
-        if (kind === 'legacy') {
-            const W = createLegacyWorld(['client/savedFleets.js'], { $, jQuery: $, document });
-            world = legacyPageWorld(W);
-            for (const [k, v] of Object.entries(globals)) world.set(k, v);
-        } else {
-            world = tsPageWorld();
-            world.set('savedFleets', ABSENT);
-            for (const [k, v] of Object.entries(globals)) world.set(k, v);
-            loadPortedFiles(['client/savedFleets.js'], window);
-        }
+        world = tsPageWorld();
+        world.set('savedFleets', ABSENT);
+        for (const [k, v] of Object.entries(globals)) world.set(k, v);
+        loadPortedFiles(['client/savedFleets.js'], window);
         const shape = shapeOf(world.g);
         log.push(['loaded', document.body.innerHTML]);
         await flush();
@@ -220,26 +215,23 @@ async function run(kind: 'legacy' | 'ts', seed: number): Promise<Run> {
 const SEEDS = Array.from({ length: 50 }, (_, i) => 307 + i * 41);
 
 describe('client/savedFleets.js (window.savedFleets and the ready handler)', () => {
-    it('publishes the same members', async () => {
-        const legacy = await run('legacy', SEEDS[0]!);
-        const ts = await run('ts', SEEDS[0]!);
-        expect(ts.shape).toEqual(legacy.shape);
-        expect((legacy.shape as Any).keys.length).toBe(7);
+    it('publishes its members', async () => {
+        const ts = await run(SEEDS[0]!);
+        await expectRecorded(ts.shape, 'savedFleets.shape');
+        expect((ts.shape as Any).keys.length).toBe(7);
     });
 
-    describe.each(SEEDS.map((s) => [`seed ${s}`, s] as const))('%s', (_label, seed) => {
-        it('gives the same results, call logs, DOM and panel state', async () => {
-            const legacy = await run('legacy', seed);
-            const ts = await run('ts', seed);
-            expect(ts.log.length).toBe(legacy.log.length);
-            ts.log.forEach((entry, i) => expect([i, entry]).toEqual([i, legacy.log[i]]));
-            expect(ts.final).toEqual(legacy.final);
-        });
+    it('every seed: results, call logs, DOM and panel state', async () => {
+        const results: Run[] = [];
+        for (const seed of SEEDS) results.push(await run(seed));
+        // A seed's log holds the body HTML after every step: all seeds only as a digest.
+        await expectRecordedForAll('savedFleets.seeds', results, (r) => ({ log: r.log, final: r.final }), 0);
     });
+
 
     it('guards: the scenarios reach the branches that matter and mostly do not throw', async () => {
         const all: Any[] = [];
-        for (const seed of SEEDS) all.push(...(await run('legacy', seed)).log);
+        for (const seed of SEEDS) all.push(...(await run(seed)).log);
         const steps = all.filter((e) => e[0] === 'step');
         const calls = (path: string) => all.filter((e) => e[0] === 'call' && e[1] === path);
         const html = (re: RegExp) => steps.filter((e) => re.test(e[3][0])).length;

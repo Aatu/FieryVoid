@@ -1,0 +1,6 @@
+[
+{"ok":["gamedata.getShip",["20"]]},
+{"ok":["gamedata.getMyActiveShips",[]]},
+{"ok":["savedOrders.applyPlottedMoves",["#20",[{"id":-1,"type":"move","position":"…","turn":5,"commit":true,"preturn":false},{"id":-1,"type":"slipright","position":"…","turn":5,"commit":true,"preturn":false}],5]]},
+{"rest":941,"sha256":"ec8e21bf700cb439f4355af235444658659682ee92d8bacf2ff85a71090c8d85"}
+]

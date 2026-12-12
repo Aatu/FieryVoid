@@ -1,21 +1,22 @@
 /**
- * Legacy vs TS: client/criticals.js (window.shipManager.criticals).
+ * client/criticals.js (window.shipManager.criticals) against recorded results (data/recorded/criticals.*.json,
+ * recorded while still compared with the legacy client, so they hold what legacy answered).
  *
  * criticals.js only reads gamedata.turn and calls back into window.shipManager.criticals, so each
- * world gets a plain shipManager object to hang the namespace on (as ships.js provides in the page)
- * and a gamedata with the seeded turn. Each world builds its own copy of the same seeded fixture:
+ * run gets a plain shipManager object to hang the namespace on (as ships.js provides in the page)
+ * and a gamedata with the seeded turn. Each run builds its own copy of the seeded fixture:
  * systems whose criticals are arrays or keyed objects (for...in), crits on both sides of every
  * turn / turnend boundary (string numbers, turnend 0 / '0' / null), forInfo in many shapes, ships
  * and fighter flights (with and without systems[1], ids as strings and numbers). Every method is
- * called over the fixture, plus null / undefined arguments where the legacy code throws. Results
- * (including thrown errors) and the fixture afterwards must match.
+ * called over the fixture, plus null / undefined arguments where the code throws. Results
+ * (including thrown errors) and the fixture afterwards are recorded.
  */
 import { describe, expect, it } from 'vitest';
 import { loadPortedFiles } from '../../source/public/client-ts/publish';
-import { createLegacyWorld } from './support/legacyWorld';
 import { forInKeys, outcome, toPlain } from './support/plain';
 import { summarise } from './support/recorder';
 import { createRandom } from './support/random';
+import { expectRecorded, expectRecordedForAll } from './support/recorded';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -145,16 +146,6 @@ function runSteps(C: Any, fx: Fixture, spec: Spec, log: unknown[]) {
     step('getFlightCriticals', [fx.ships[0]]);
 }
 
-function runLegacy(spec: Spec) {
-    const log: unknown[] = [];
-    const fx = makeFixture(spec.seed);
-    const W = createLegacyWorld(['client/criticals.js'], { shipManager: {}, gamedata: { turn: fx.turn } });
-    const C = W.shipManager.criticals;
-    const shape = { keys: forInKeys(C), plain: toPlain(C), craft: toPlain(C.CRAFT_STATE_CRITICALS) };
-    runSteps(C, fx, spec, log);
-    return { log, state: toPlain(fx), shape };
-}
-
 function runTs(spec: Spec) {
     const log: unknown[] = [];
     const fx = makeFixture(spec.seed);
@@ -174,31 +165,28 @@ function runTs(spec: Spec) {
 }
 
 const SPECS: Spec[] = Array.from({ length: 60 }, (_, i) => ({ seed: 3001 + i * 13 }));
-const allLegacySteps: Any[] = [];
+const allSteps: Any[] = [];
 
 describe('client/criticals.js (window.shipManager.criticals)', () => {
-    it('publishes the same members, in the same order, with the same names', () => {
-        const legacy = runLegacy(SPECS[0]!);
+    it('publishes the same members, in the same order, with the same names', async () => {
         const ts = runTs(SPECS[0]!);
-        expect(ts.shape).toEqual(legacy.shape);
-        expect(legacy.shape.keys.length).toBe(19);
-        expect(legacy.shape.craft).toEqual(STATE);
+        await expectRecorded(ts.shape, 'criticals.shape');
+        expect(ts.shape.keys.length).toBe(19);
+        expect(ts.shape.craft).toEqual(STATE);
     });
 
-    describe.each(SPECS.map((s) => [`seed ${s.seed}`, s] as const))('%s', (_label, spec) => {
-        it('gives the same results and final fixture state', () => {
-            const legacy = runLegacy(spec);
+    it('every seed: results and final fixture state', async () => {
+        await expectRecordedForAll('criticals.seeds', SPECS, (spec) => {
             const ts = runTs(spec);
-            expect(ts.log.length).toBe(legacy.log.length);
-            ts.log.forEach((entry, i) => expect([i, entry]).toEqual([i, legacy.log[i]]));
-            expect(ts.state).toEqual(legacy.state);
-            allLegacySteps.push(...legacy.log);
-        });
+            allSteps.push(...ts.log);
+            return { log: ts.log, state: ts.state };
+        }, 0); // a seed's outcome is ~150 KB: all seeds only as a digest
     });
+
 
     it('guards: every method is called often, reaches both answers, and mostly does not throw', () => {
         const stats = new Map<string, { n: number; t: number; f: number; threw: number; values: Set<string>; big: number }>();
-        for (const e of allLegacySteps) {
+        for (const e of allSteps) {
             const name = e[1] as string;
             const out = e[3] as Any;
             const st = stats.get(name) ?? { n: 0, t: 0, f: 0, threw: 0, values: new Set<string>(), big: 0 };
@@ -212,9 +200,8 @@ describe('client/criticals.js (window.shipManager.criticals)', () => {
             }
             stats.set(name, st);
         }
-        const legacyMethods = Object.keys(createLegacyWorld(['client/criticals.js'], { shipManager: {} }).shipManager.criticals)
-            .filter((k) => k !== 'CRAFT_STATE_CRITICALS');
-        for (const m of legacyMethods) expect(stats.get(m)?.n ?? 0, m).toBeGreaterThanOrEqual(150);
+        const methods = runTs(SPECS[0]!).shape.keys.filter((k: string) => k !== 'CRAFT_STATE_CRITICALS');
+        for (const m of methods) expect(stats.get(m)?.n ?? 0, m).toBeGreaterThanOrEqual(150);
 
         const BOOLEAN = ['hasCriticalOnTurn', 'sufferedCritThisTurn', 'hasCriticals', 'hasCriticalsIcon', 'hasOnlyCritical', 'isDisengagedFighter',
             'isDockedFighter', 'isSplitLaunchedFighter', 'isCutOffFighter', 'isCraftStateCritical', 'isSampleCraft'];
@@ -227,18 +214,18 @@ describe('client/criticals.js (window.shipManager.criticals)', () => {
             expect(stats.get(m)!.big, `${m} > 1`).toBeGreaterThanOrEqual(10);
         }
         for (const m of ['getCritical', 'getSampleCraft']) {
-            const nonNull = allLegacySteps.filter((e) => e[1] === m && e[3].ok !== null && e[3].ok !== undefined).length;
-            const nulls = allLegacySteps.filter((e) => e[1] === m && e[3].ok === null).length;
+            const nonNull = allSteps.filter((e) => e[1] === m && e[3].ok !== null && e[3].ok !== undefined).length;
+            const nulls = allSteps.filter((e) => e[1] === m && e[3].ok === null).length;
             expect(nonNull, `${m} found`).toBeGreaterThanOrEqual(30);
             expect(nulls, `${m} null`).toBeGreaterThanOrEqual(30);
         }
         // Throws only come from the null / undefined calls; hasCriticalInAnySystem also throws on a flight whose
         // systems array has a null hole at [0] (countCriticalOnTurn reads null.criticals) - faithful.
-        for (const m of legacyMethods) {
+        for (const m of methods) {
             const st = stats.get(m)!;
             expect(st.threw / st.n, `${m} throw rate`).toBeLessThan(m === 'hasCriticalInAnySystem' ? 0.35 : 0.1);
         }
-        const threw = allLegacySteps.filter((e) => 'threw' in e[3]).length;
+        const threw = allSteps.filter((e) => 'threw' in e[3]).length;
         expect(threw).toBeGreaterThanOrEqual(SPECS.length * 10);
     });
 });

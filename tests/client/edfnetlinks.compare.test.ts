@@ -1,43 +1,33 @@
 /**
- * Legacy vs TS: client/model/EdfNetLinks.js (window.EdfNetLinks), the client mirror of the
- * server's Energy Draining Net linking.
+ * client/model/EdfNetLinks.js (window.EdfNetLinks), the client mirror of the server's Energy Draining Net linking,
+ * against recorded results (data/recorded/edfnetlinks.*.json, recorded while still compared with the legacy client,
+ * so they hold what legacy answered).
  *
- * Pure hex geometry, but corridorCandidates walks the grid with the global
- * mathlib.getNeighbouringHexes, so each world gets its own real mathlib (legacy mathlib.js in the
- * sandbox, the TS mathlib on window for the port).
+ * Pure hex geometry, but corridorCandidates walks the grid with the global mathlib.getNeighbouringHexes, so the TS
+ * mathlib is put on window.
  *
  * resolve() is fed seeded random boards shaped like PhaseStrategy's call: several teams, Nets in
  * clusters so links, corridors and closed areas form, coverage built from discs plus the Nets' own
  * hexes, occupancy that steers the corridor choice, negative coordinates, and a few huge rings that
- * trip the sweep refusal. Each world gets its own copy of every board; the result (or thrown
- * error), resolve.refusals, and every input afterwards (coverage is mutated) must match. The calls
- * run in the same sequence in both worlds, so refusals left over from an earlier call compare too.
- * The other exports (distance, containsUnit, corridorCandidates, closedCore) are compared directly.
- */
+ * trip the sweep refusal. Each call gets its own copy of its board; the result (or thrown error),
+ * resolve.refusals, and every input afterwards (coverage is mutated) are recorded. The calls run in
+ * sequence, so refusals left over from an earlier call are recorded too.
+ * The other exports (distance, containsUnit, corridorCandidates, closedCore) are recorded directly. */
 import { beforeAll, describe, expect, it } from 'vitest';
 import { mathlib } from '../../source/public/client-ts/mathlib';
 import { createEdfNetLinks } from '../../source/public/client-ts/model/EdfNetLinks';
-import { expectSameForAll, generate } from './support/compare';
-import { createLegacyWorld, type LegacyWorld } from './support/legacyWorld';
+import { generate } from './support/compare';
 import { outcome, toPlain } from './support/plain';
 import { createRandom } from './support/random';
+import { expectRecorded, expectRecordedForAll } from './support/recorded';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 type Hex = { q: number; r: number };
 
-const FILES = [
-    'client/lib/HexagonMath.js',
-    'client/lib/coordinateConverter.js',
-    'client/mathlib.js',
-    'client/model/EdfNetLinks.js'
-];
-
-let legacy: LegacyWorld;
 let ts: Any;
 
 beforeAll(() => {
-    legacy = createLegacyWorld(FILES, { Config: { HEX_SIZE: 50 } });
     (window as Any).mathlib = mathlib;
     ts = createEdfNetLinks();
 });
@@ -50,26 +40,25 @@ const hexDistance = (a: Hex, b: Hex) => {
     return Math.max(Math.abs(ca.x - cb.x), Math.abs(ca.y - cb.y), Math.abs(ca.z - cb.z));
 };
 
-it('exposes the same members in the same order', () => {
-    expect(toPlain(ts)).toEqual(toPlain(legacy.EdfNetLinks));
-    expect(Object.keys(ts)).toEqual(Object.keys(legacy.EdfNetLinks));
+it('exposes its members in order', async () => {
+    await expectRecorded({ plain: toPlain(ts), keys: Object.keys(ts) }, 'edfnetlinks.shape');
 });
 
 describe('helpers', () => {
     const rnd = createRandom(9571);
     const near = (h: Hex, d: number): Hex => ({ q: h.q + rnd.int(-d, d), r: h.r + rnd.int(-d, d) });
 
-    it('distance', () => {
+    it('distance', async () => {
         const inputs: Any[][] = generate(3000, () => {
             const a = rnd.hex(40);
             return [a, rnd.chance(0.5) ? near(a, 4) : rnd.hex(40)];
         });
         inputs.push([{ q: 0, r: 0 }, { q: 0, r: 0 }], [{ q: -1, r: -1 }, { q: 1, r: 1 }], [undefined, { q: 0, r: 0 }],
             [{ q: 0.5, r: 1.5 }, { q: -2, r: 3 }], [{ q: '2', r: '3' }, { q: 0, r: 0 }], [null, null]);
-        expectSameForAll('distance', inputs, (args) => legacy.EdfNetLinks.distance(...clone(args)), (args) => ts.distance(...clone(args)));
+        await expectRecordedForAll('edfnetlinks.distance', inputs, (args) => ts.distance(...clone(args)));
     });
 
-    it('containsUnit', () => {
+    it('containsUnit', async () => {
         let inside = 0, outside = 0, pairs = 0, collinear = 0, fractional = 0;
         const inputs: Any[][] = generate(6000, () => {
             const base = rnd.hex(20);
@@ -98,7 +87,7 @@ describe('helpers', () => {
             return [{ q: at.q + rnd.float(-1.2, 1.2), r: at.r + rnd.pick([0, 0, 1, -1]) }, positions];
         }).forEach((input) => inputs.push(input));
         inputs.push([{ q: 0, r: 0 }, []], [{ q: 0, r: 0 }, null], [undefined, [{ q: 0, r: 0 }, { q: 1, r: 1 }]]);
-        expectSameForAll('containsUnit', inputs, (args) => legacy.EdfNetLinks.containsUnit(...clone(args)), (args) => {
+        await expectRecordedForAll('edfnetlinks.containsUnit', inputs, (args) => {
             const result = ts.containsUnit(...clone(args));
             if (result === true) inside++; else outside++;
             if ((args[1] as Hex[] | null)?.length === 2) pairs++;
@@ -111,14 +100,14 @@ describe('helpers', () => {
         expect(fractional).toBeGreaterThan(800);
     });
 
-    it('corridorCandidates', () => {
+    it('corridorCandidates', async () => {
         let empty = 0, single = 0, many = 0;
         const inputs: unknown[][] = generate(600, () => {
             const a = rnd.hex(30);
             return [a, near(a, rnd.int(0, 3))];
         });
         inputs.push([{ q: 0, r: 0 }, { q: 0, r: 0 }], [null, { q: 0, r: 0 }], [{ q: 0, r: 0 }, undefined]);
-        expectSameForAll('corridorCandidates', inputs, (args) => legacy.EdfNetLinks.corridorCandidates(...clone(args)), (args) => {
+        await expectRecordedForAll('edfnetlinks.corridorCandidates', inputs, (args) => {
             const result = ts.corridorCandidates(...clone(args));
             if (result.length === 0) empty++; else if (result.length === 1) single++; else many++;
             return result;
@@ -128,7 +117,7 @@ describe('helpers', () => {
         expect(many).toBeGreaterThan(100);
     });
 
-    it('closedCore', () => {
+    it('closedCore', async () => {
         let empty = 0, nonEmpty = 0;
         const inputs: Any[][] = generate(1500, () => {
             const n = rnd.int(0, 9);
@@ -145,7 +134,7 @@ describe('helpers', () => {
             return [group, links];
         });
         inputs.push([[], {}], [[0, 1, 2], { 0: { 1: true }, 1: { 0: true, 2: true }, 2: { 1: true } }], [[0], null]);
-        expectSameForAll('closedCore', inputs, (args) => legacy.EdfNetLinks.closedCore(...clone(args)), (args) => {
+        await expectRecordedForAll('edfnetlinks.closedCore', inputs, (args) => {
             const result = ts.closedCore(...clone(args));
             if (result.length) nonEmpty++; else empty++;
             return result;
@@ -241,7 +230,9 @@ describe('resolve', () => {
         return bound;
     }
 
-    it('matches on seeded boards', () => {
+    const SHOWN_BOARDS = 20;
+
+    it('matches on seeded boards', async () => {
         const rnd = createRandom(4338);
         let adding = 0, filled = 0, capRefused = 0, sweepRefused = 0, noRefusals = 0, threw = 0, early = 0;
 
@@ -261,10 +252,15 @@ describe('resolve', () => {
             return { result, refusals: toPlain(lib.resolve.refusals), inputsAfter: toPlain(copy) };
         };
 
-        boards.forEach((args, index) => {
-            const expected = run(legacy.EdfNetLinks, args);
+        // The calls run in sequence on one instance, so refusals left over from an earlier call are recorded too.
+        const actuals: ReturnType<typeof run>[] = [];
+        await expectRecordedForAll('edfnetlinks.resolve', boards, (args) => {
             const actual = run(ts, args);
-            expect(actual, `resolve: board ${index}, input ${JSON.stringify(args)}`).toEqual(expected);
+            actuals.push(actual);
+            return actual;
+        }, SHOWN_BOARDS);
+        boards.forEach((args, index) => {
+            const actual = actuals[index]!;
 
             if ('threw' in actual.result) { threw++; return; }
             const added = actual.result.ok as unknown[];

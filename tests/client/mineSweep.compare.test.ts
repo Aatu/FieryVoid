@@ -1,9 +1,9 @@
 /**
- * Legacy vs TS: client/mineSweep.js (window.mineSweep, live mine sweeping).
+ * client/mineSweep.js (window.mineSweep, live mine sweeping), against recordings (data/recorded/mineSweep.*.json,
+ * recorded while still compared with the legacy client, so they hold what legacy answered).
  *
- * Only mineSweep.js is loaded for real; it refers to itself as `mineSweep.`, so each world runs its own
- * object. Everything it talks to is still legacy or page state, and each world gets the SAME small
- * hand-written stubs built from its own copy of a seeded fixture, logging every call:
+ * Only mineSweep.js is loaded for real. Everything it talks to is page state, given as small hand-written
+ * stubs built from a seeded fixture, logging every call:
  * - gamedata (turn, phase, waiting/replay, getShip, getMyActiveShips, getPlayerTeam), ew.getDetectMEW,
  *   shipManager (isDestroyed, getTurnDeployed, isDetected - which reads the mine's stealth `detected`, so a
  *   reveal feeds back -, systems.getSystemByName, movement.deleteMove - refusing like movement.js when
@@ -23,14 +23,15 @@
  * fires timers, answers requests, commits (readyToCommit with logged proceeds), toggles the mode, asks every
  * getter about every unit, changes phase/turn/waiting/the switch, restores from a reload payload, and calls
  * the pure helpers with random input. Results (including thrown errors), call logs (including every request
- * body), the object's state, the timer and request queues and every unit's rows are compared after each step.
+ * body), the object's state, the timer and request queues and every unit's rows are recorded after each step.
  */
 import { describe, expect, it } from 'vitest';
 import { loadPortedFiles } from '../../source/public/client-ts/publish';
-import { createLegacyWorld, loadJQuery, type LegacyWorld } from './support/legacyWorld';
+import { loadJQuery } from './support/legacyWorld';
 import { forInKeys, outcome, toPlain } from './support/plain';
 import { summarise } from './support/recorder';
 import { createRandom } from './support/random';
+import { expectRecorded, expectRecordedForAll } from './support/recorded';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -415,19 +416,6 @@ function withWarn<T>(f: () => T): T {
     try { return f(); } finally { console.warn = warn; }
 }
 
-function runLegacy(spec: Spec): Result {
-    const env: Env = { log: [], stats: {} };
-    active = env;
-    const fx = makeFixture(spec.seed);
-    let W: LegacyWorld = {};
-    const C = makeCollaborators(fx, spec, () => W.mineSweep);
-    W = createLegacyWorld(['client/mineSweep.js'], C.globals);
-    const shape = { keys: forInKeys(W.mineSweep), plain: toPlain(W.mineSweep) };
-    const world: World = { M: W.mineSweep, set: (k, v) => { W[k] = v; }, get: (k) => W[k] };
-    withWarn(() => runSteps(world, fx, spec, C, env));
-    return { log: env.log, stats: env.stats, shape };
-}
-
 function runTs(spec: Spec): Result {
     const env: Env = { log: [], stats: {} };
     active = env;
@@ -463,31 +451,30 @@ const SPECS: Spec[] = Array.from({ length: Number(process.env.MS_N || 80) }, (_,
     requestRender: i % 2 === 0, restoreFirst: i % 3 === 1
 }));
 
+/** Log entries written out per seed; the rest of each log is a count and a digest. */
+const SHOWN = 3;
 const total: Stats = {};
 const methodsCalled = new Map<string, number>();
 const throwMsgs = new Map<string, number>();
 
 describe('client/mineSweep.js (window.mineSweep)', () => {
-    it('publishes the same members, in the same order, with the same names', () => {
-        const legacy = runLegacy(SPECS[0]!);
+    it('publishes the same members, in the same order, with the same names', async () => {
         const ts = runTs(SPECS[0]!);
-        expect(ts.shape).toEqual(legacy.shape);
-        expect((legacy.shape as Any).keys.length).toBe(46);
+        await expectRecorded(ts.shape, 'mineSweep.shape');
+        expect((ts.shape as Any).keys.length).toBe(46);
     });
 
     describe.each(SPECS.map((s) => [`seed ${s.seed}${s.flaky ? ' flaky' : ''}${s.allowDisabled ? ' disabling' : ''}`, s] as const))('%s', (_label, spec) => {
-        it('gives the same results, call logs, state and rows after every step', () => {
-            const legacy = runLegacy(spec);
+        it('gives the same results, call logs, state and rows after every step', async () => {
             const ts = runTs(spec);
-            expect(ts.log.length).toBe(legacy.log.length);
-            ts.log.forEach((entry, i) => expect([i, entry]).toEqual([i, legacy.log[i]]));
-            for (const [k, v] of Object.entries(legacy.stats)) total[k] = (total[k] ?? 0) + v;
-            for (const e of legacy.log as Any[]) if (e[0] === 'step') {
+            await expectRecordedForAll(`mineSweep.seed${spec.seed}`, ts.log, (e) => e, SHOWN);
+            for (const [k, v] of Object.entries(ts.stats)) total[k] = (total[k] ?? 0) + v;
+            for (const e of ts.log as Any[]) if (e[0] === 'step') {
                 methodsCalled.set(e[1], (methodsCalled.get(e[1]) ?? 0) + 1);
                 if ('threw' in e[3]) throwMsgs.set(`${e[1]}: ${e[3].threw}`, (throwMsgs.get(`${e[1]}: ${e[3].threw}`) ?? 0) + 1);
             }
-            total.steps = (total.steps ?? 0) + (legacy.log as Any[]).filter((e) => e[0] === 'step').length;
-            total.log = (total.log ?? 0) + legacy.log.length;
+            total.steps = (total.steps ?? 0) + (ts.log as Any[]).filter((e) => e[0] === 'step').length;
+            total.log = (total.log ?? 0) + ts.log.length;
         });
     });
 

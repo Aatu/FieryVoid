@@ -1,0 +1,4 @@
+{
+"keys": ["saveableShips","saveSummary","canSaveCurrentFleet","saveCurrentFleet","doSaveCurrentFleet","panelState","refreshSavePanel"],
+"plain": {"saveableShips":"[function saveableShips]","saveSummary":"[function saveSummary]","canSaveCurrentFleet":"[function canSaveCurrentFleet]","saveCurrentFleet":"[function saveCurrentFleet]","doSaveCurrentFleet":"[function doSaveCurrentFleet]","panelState":null,"refreshSavePanel":"[function refreshSavePanel]"}
+}

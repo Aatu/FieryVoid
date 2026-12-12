@@ -17,7 +17,7 @@
 import { RepeatWrapping, type Material, type Mesh, type Object3D, type Texture } from 'three';
 import { decalOffset, decalUniforms, type DecalSettings } from './modelDecal';
 import { CAVITY_LAYER } from './modelCavity';
-import { textCopy, textFor, type TextSettings } from './modelText';
+import { hullNormalUnder, textCopy, textFor, type TextSettings } from './modelText';
 
 /** A ship's texts (modelText.ts): the settings by material, its name, its player's own free texts, a frame asked for. */
 export interface ShipTexts {
@@ -142,6 +142,8 @@ const materialsOf = (m: Material | Material[]): Material[] => (Array.isArray(m) 
  */
 export function applyCamo(holder: Object3D, camo: Readonly<Record<string, CamoSettings>>, seed: string,
     decals: Readonly<Record<string, DecalSettings | null>> = {}, texts?: ShipTexts): void {
+    // a mesh that is a print (a text) itself, not hull: its materials (the class's) all text materials
+    const isPrint = (other: Mesh) => materialsOf(other.material).every((m) => Boolean(texts?.settings[(camoBase.get(m) ?? m).name]));
     holder.traverse((object) => {
         const mesh = object as Mesh;
         if (!mesh.isMesh) return;
@@ -156,7 +158,8 @@ export function applyCamo(holder: Object3D, camo: Readonly<Record<string, CamoSe
             const text = texts?.settings[base.name];
             if (text) {
                 const copy = textCopy(base, mesh, text, textFor(text, texts!.shipName, texts!.own?.[base.name]), texts!.requestRender,
-                    decalUniforms({ grid: 1, symbol: 0, colour: null, clear: true }) as unknown as Record<string, unknown>);
+                    decalUniforms({ grid: 1, symbol: 0, colour: null, clear: true }) as unknown as Record<string, unknown>,
+                    hullNormalUnder(holder, mesh, isPrint));
                 if (copy) {
                     camoBase.set(copy, base);
                     symbols++;

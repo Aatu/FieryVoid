@@ -1,8 +1,9 @@
 /**
- * Legacy vs TS: client/moveLock.js (window.moveLock, movement locks: the server-decided orders a unit cannot take back).
+ * client/moveLock.js (window.moveLock, movement locks: the server-decided orders a unit cannot take back), against
+ * recordings (data/recorded/moveLock.*.json, recorded while still compared with the legacy client, so they hold what
+ * legacy answered).
  *
- * Only moveLock.js is loaded for real; it calls itself as `moveLock.`, so each world runs its own object. Its
- * collaborators are hand-written, logging stubs over each world's own copy of the same seeded fixture: gamedata
+ * Only moveLock.js is loaded for real. Its collaborators are hand-written, logging stubs over a seeded fixture: gamedata
  * (gameid, turn, gamephase, waiting, replay, thisplayer, getShip, getMyActiveShips), savedOrders (applyPlottedMoves
  * replaces this turn's player rows, refreshMovementCaches; showOverlay / hideOverlay present or not), webglScene.customEvent,
  * confirm.error (present or not), and `$`: the page's real jQuery (escape) plus a recorded $.ajax whose requests (with
@@ -15,14 +16,15 @@
  * strategy with or without selectActiveShip) and the pure helpers (isLockType, lockIndex, isLastRowLocked, protects with
  * numeric and string indexes, playerRows, beginsWith on near-identical lists, escape), and changes the game state
  * (including window.gamedata gone, for the lock queries only). After every step: the result or thrown error, inFlight,
- * fvMoveLocks, the queue length and every unit's rows. Compared entry by entry, with the call logs between.
+ * fvMoveLocks, the queue length and every unit's rows. Recorded entry by entry, with the call logs between.
  */
 import { describe, expect, it } from 'vitest';
 import { loadPortedFiles } from '../../source/public/client-ts/publish';
-import { createLegacyWorld, loadJQuery } from './support/legacyWorld';
+import { loadJQuery } from './support/legacyWorld';
 import { forInKeys, outcome, toPlain } from './support/plain';
 import { summarise } from './support/recorder';
 import { createRandom } from './support/random';
+import { expectRecorded, expectRecordedForAll } from './support/recorded';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -254,16 +256,6 @@ const GLOBAL_KEYS = ['moveLock', 'gamedata', 'savedOrders', 'webglScene', 'confi
 
 interface Result { log: unknown[]; stats: Record<string, number>; shape: unknown }
 
-function runLegacy(spec: Spec): Result {
-    const env: Env = { log: [], stats: {}, requests: [] };
-    active = env;
-    const fx = makeFixture(spec.seed);
-    const W = createLegacyWorld(['client/moveLock.js'], { ...makeGlobals(fx, spec, env), jQuery: jq });
-    const shape = { keys: forInKeys(W.moveLock), plain: toPlain(W.moveLock) };
-    runSteps({ M: W.moveLock, G: () => W, set: (k, v) => { W[k] = v; }, del: (k) => { delete W[k]; } }, fx, spec, env);
-    return { log: env.log, stats: env.stats, shape };
-}
-
 function runTs(spec: Spec): Result {
     const env: Env = { log: [], stats: {}, requests: [] };
     active = env;
@@ -291,20 +283,20 @@ const SPECS: Spec[] = Array.from({ length: Number(process.env.ML_N || 40) }, (_,
     seed: 7301 + i * 41, overlay: i % 4 !== 3, confirm: i % 5 !== 4, rounds: 300
 }));
 
+/** Log entries written out per seed; the rest of each log is a count and a digest. */
+const SHOWN = 1;
+
 describe('client/moveLock.js (window.moveLock)', () => {
-    it('publishes the same members, in the same order, with the same names', () => {
-        const legacy = runLegacy({ ...SPECS[0]!, rounds: 0 });
+    it('publishes the same members, in the same order, with the same names', async () => {
         const ts = runTs({ ...SPECS[0]!, rounds: 0 });
-        expect(ts.shape).toEqual(legacy.shape);
-        expect((legacy.shape as Any).keys.length).toBe(13);
+        await expectRecorded(ts.shape, 'moveLock.shape');
+        expect((ts.shape as Any).keys.length).toBe(13);
     });
 
     describe.each(SPECS.map((s) => [`seed ${s.seed} (overlay ${s.overlay}, confirm ${s.confirm})`, s] as const))('%s', (_label, spec) => {
-        it('gives the same results, requests, call logs, inFlight and rows', () => {
-            const legacy = runLegacy(spec);
+        it('gives the same results, requests, call logs, inFlight and rows', async () => {
             const ts = runTs(spec);
-            ts.log.forEach((entry, i) => expect([i, entry]).toEqual([i, legacy.log[i]]));
-            expect(ts.log.length).toBe(legacy.log.length);
+            await expectRecordedForAll(`moveLock.seed${spec.seed}`, ts.log, (e) => e, SHOWN);
         });
     });
 
@@ -312,7 +304,7 @@ describe('client/moveLock.js (window.moveLock)', () => {
         const total: Record<string, number> = {};
         const all: Any[] = [];
         for (const spec of SPECS.slice(0, 20)) {
-            const r = runLegacy(spec);
+            const r = runTs(spec);
             for (const [k, v] of Object.entries(r.stats)) total[k] = (total[k] ?? 0) + v;
             all.push(...r.log);
         }

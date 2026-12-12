@@ -1,10 +1,11 @@
 /**
- * Legacy vs TS: client/UI/vortexFacing.js (window.UI.vortexFacing, the jump-engine vortex facing control) and
- * client/UI/gateSignal.js (window.UI.gateSignal, the jump-gate signal panel).
+ * client/UI/vortexFacing.js (window.UI.vortexFacing, the jump-engine vortex facing control) and
+ * client/UI/gateSignal.js (window.UI.gateSignal, the jump-gate signal panel), against recordings
+ * (data/recorded/vortexGate.*.json, recorded while still compared with the legacy client, so they hold what legacy
+ * answered).
  *
- * Both files are loaded for real into each world (the legacy sandbox; the port through loadPortedFiles), with
- * window.UI either missing or already there. Their collaborators are still legacy and are recorders built per world
- * from the same seeded answers (support/recorder): coordinateConverter (fromHexToGame, getHexHeightViewport at a
+ * Both files are loaded through loadPortedFiles, with window.UI either missing or already there. Their collaborators
+ * are recorders built from seeded answers (support/recorder): coordinateConverter (fromHexToGame, getHexHeightViewport at a
  * per-step zoom), mathlib (hexFacingToAngle, degree/radian, getPointInDirection: deterministic answers), HexagonMath,
  * webglScene (with or without a scene, or missing), BallisticSprite and webglSprite (constructed recorders). Hand-written
  * and logged: graphics.getCanvas (a recording 2D context over the real <canvas>, or null), getComputedStyle (a token,
@@ -19,10 +20,11 @@
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { loadPortedFiles } from '../../source/public/client-ts/publish';
-import { createLegacyWorld, loadJQuery } from './support/legacyWorld';
+import { loadJQuery } from './support/legacyWorld';
 import { forInKeys, outcome, toPlain } from './support/plain';
 import { createRecorder, summarise } from './support/recorder';
 import { createRandom } from './support/random';
+import { expectRecorded, expectRecordedForAll } from './support/recorded';
 import { createRecordingContext } from './support/recordingContext';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -289,22 +291,6 @@ const shapeOf = (UI: Any) => ({
     uiKeys: forInKeys(UI), v: toPlain(UI.vortexFacing), vKeys: forInKeys(UI.vortexFacing), g: toPlain(UI.gateSignal), gKeys: forInKeys(UI.gateSignal), marker: UI.marker
 });
 
-function runLegacy(spec: Spec): Result {
-    const env = newEnv();
-    active = env;
-    vi.useFakeTimers({ toFake: ['Date'], now: 1_700_000_000_000 });
-    try {
-        document.body.innerHTML = MARKUP;
-        const C = makeCollaborators(spec, env);
-        const globals: Record<string, unknown> = { ...C.globals, $: jq, jQuery: jq, document, Date: globalThis.Date, innerWidth: 1600, innerHeight: 900, devicePixelRatio: 1 };
-        if (spec.uiPre) globals.UI = { marker: 'pre' };
-        const W = createLegacyWorld(FILES, globals);
-        const shape = shapeOf(W.UI);
-        runSteps({ V: W.UI.vortexFacing, G: W.UI.gateSignal, set: (k, v) => { W[k] = v; } }, spec, env);
-        return { log: env.log, stats: env.stats, shape };
-    } finally { vi.useRealTimers(); }
-}
-
 function runTs(spec: Spec): Result {
     const env = newEnv();
     active = env;
@@ -346,25 +332,25 @@ const SPECS: Spec[] = Array.from({ length: Number(process.env.VG_N || 16) }, (_,
     seed: 9101 + i * 61, uiPre: i % 2 === 1, scene: SCENES[i % 4]!, colour: COLOURS[i % 3]!, nullCanvas: i % 5 === 4, rounds: 160
 }));
 
+/** Log entries written out per seed; the rest of each log is a count and a digest. */
+const SHOWN = 1;
+
 afterEach(() => { vi.useRealTimers(); });
 
 describe('client/UI/vortexFacing.js and client/UI/gateSignal.js', () => {
-    it('publish the same members, in the same order, with the same names', () => {
+    it('publish the same members, in the same order, with the same names', async () => {
         for (const uiPre of [false, true]) {
-            const legacy = runLegacy({ ...SPECS[0]!, uiPre, rounds: 0 });
             const ts = runTs({ ...SPECS[0]!, uiPre, rounds: 0 });
-            expect(ts.shape).toEqual(legacy.shape);
-            expect((legacy.shape as Any).vKeys.length).toBeGreaterThan(50);
-            expect((legacy.shape as Any).gKeys.length).toBeGreaterThan(25);
+            await expectRecorded(ts.shape, `vortexGate.shape${uiPre ? '.uiPre' : ''}`);
+            expect((ts.shape as Any).vKeys.length).toBeGreaterThan(50);
+            expect((ts.shape as Any).gKeys.length).toBeGreaterThan(25);
         }
     });
 
     describe.each(SPECS.map((s) => [`seed ${s.seed} (UI ${s.uiPre}, scene ${s.scene}, colour ${s.colour}, nullCanvas ${s.nullCanvas})`, s] as const))('%s', (_label, spec) => {
-        it('gives the same results, call logs, draw calls, DOM and object state', () => {
-            const legacy = runLegacy(spec);
+        it('gives the same results, call logs, draw calls, DOM and object state', async () => {
             const ts = runTs(spec);
-            ts.log.forEach((entry, i) => expect([i, entry]).toEqual([i, legacy.log[i]]));
-            expect(ts.log.length).toBe(legacy.log.length);
+            await expectRecordedForAll(`vortexGate.seed${spec.seed}`, ts.log, (e) => e, SHOWN);
         });
     });
 
@@ -373,14 +359,14 @@ describe('client/UI/vortexFacing.js and client/UI/gateSignal.js', () => {
         const steps: Any[] = [];
         let logLen = 0;
         for (const spec of SPECS) {
-            const r = runLegacy(spec);
+            const r = runTs(spec);
             logLen += r.log.length;
             for (const [k, v] of Object.entries(r.stats)) total[k] = (total[k] ?? 0) + v;
             steps.push(...r.log.filter((e: Any) => e[0] === 'step'));
         }
         const counts: Record<string, number> = {};
         const soft = (name: string, n: number, min: number) => { counts[name] = n; expect.soft(n, name).toBeGreaterThanOrEqual(min); };
-        const shape = runLegacy({ ...SPECS[0]!, rounds: 0 }).shape as Any;
+        const shape = runTs({ ...SPECS[0]!, rounds: 0 }).shape as Any;
         for (const k of shape.vKeys) if (String(shape.v[k]).startsWith('[function')) soft(`v:${k}`, total[`v:${k}`] ?? 0, 4);
         for (const k of shape.gKeys) if (String(shape.g[k]).startsWith('[function')) soft(`g:${k}`, total[`g:${k}`] ?? 0, 4);
         for (let f = 0; f < 6; f++) for (const x of [true, false]) soft(`vopen:${f}:${x}`, total[`vopen:${f}:${x}`] ?? 0, 20);
