@@ -14,6 +14,7 @@
 // The board is untouched: its objects are not on CAVITY_LAYER and its materials are not patched.
 import { OVERLAY_APPLY, OVERLAY_DECLARATIONS, overlayUniformsOf } from './modelOverlay';
 import { NO_DECAL_UNIFORMS } from './modelDecal';
+import { WEAR_COLOUR, WEAR_DECLARATIONS, WEAR_EMBERS, WEAR_METALNESS, WEAR_ROUGHNESS, WEAR_VERTEX, WEAR_VERTEX_DECLARATIONS, wearUniformsOf } from './modelDamage';
 import { Color, DoubleSide, HalfFloatType, NearestFilter, ShaderMaterial, Vector2, WebGLRenderTarget } from 'three';
 import type { Material, PerspectiveCamera, Scene, WebGLRenderer } from 'three';
 
@@ -155,11 +156,18 @@ export function patchCavity(material: Material): void {
     material.onBeforeCompile = (shader) => {
         own?.(shader);
         // a symbol's colour and background: none here; a ship's own copy of the material sets its own (modelCamo.ts)
-        Object.assign(shader.uniforms, cavityUniforms, overlayUniformsOf(material), NO_DECAL_UNIFORMS);
+        // battle damage's soot (modelDamage.ts): the ship's own uniforms, none on an undamaged ship
+        Object.assign(shader.uniforms, cavityUniforms, overlayUniformsOf(material), NO_DECAL_UNIFORMS, wearUniformsOf(material));
+        shader.vertexShader = shader.vertexShader
+            .replace('void main() {', WEAR_VERTEX_DECLARATIONS + '\nvoid main() {')
+            .replace('#include <project_vertex>', '#include <project_vertex>\n' + WEAR_VERTEX);
         shader.fragmentShader = shader.fragmentShader
-            .replace('void main() {', OVERLAY_DECLARATIONS + CAVITY_DECLARATIONS + DECAL_DECLARATIONS + '\nvoid main() {')
+            .replace('void main() {', OVERLAY_DECLARATIONS + CAVITY_DECLARATIONS + DECAL_DECLARATIONS + WEAR_DECLARATIONS + '\nvoid main() {')
             .replace('#include <opaque_fragment>', CAVITY_APPLY + OVERLAY_APPLY + '\n#include <opaque_fragment>')
-            .replace('#include <map_fragment>', overBase ? TEXTURE_OVER_BASE : TEXTURE_TIMES_BASE);
+            .replace('#include <map_fragment>', (overBase ? TEXTURE_OVER_BASE : TEXTURE_TIMES_BASE) + WEAR_COLOUR)
+            .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n' + WEAR_ROUGHNESS)
+            .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n' + WEAR_METALNESS)
+            .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + WEAR_EMBERS);
     };
     material.customProgramCacheKey = () => (overBase ? 'fieryvoid-cavity-over-base' : 'fieryvoid-cavity') + ownKey;
     material.needsUpdate = true;

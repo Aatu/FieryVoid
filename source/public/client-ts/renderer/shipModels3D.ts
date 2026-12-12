@@ -38,6 +38,9 @@ import { fadeModel } from './modelFade';
 import { fighterOverlayAlpha, overlayAlpha, setOverlayColour, type OverlaySource } from './modelOverlay';
 import { applyColours, modelMaterials, ownMaterials } from './modelColours';
 import { applyCamo } from './modelCamo';
+import { applyDamage, damageKey, damageShows, sparkTime } from './modelDamage';
+import { modelDamageOf } from './modelDamageState';
+import { rollOf } from './modelRoll';
 import { DEFAULT_MODEL_SCALE, type ModelSettings, ShipModelCatalog, shipModelCatalog, type SpinSettings } from './shipModelCatalog';
 import { customizationEmpty, parseCustomization, type ShipCustomization } from './playerEditable';
 import { isMapBackgroundOff } from './terrain/StarField';
@@ -511,6 +514,7 @@ export class ShipModels3D {
      */
     sync(icons: readonly ModelledIcon[], view3D: boolean, scene: Scene, boardZScale: number, focus?: ShadowFocus, time = performance.now()): void {
         this.spinningInView = false;
+        sparkTime.value = time / 1000;
         if (!this.catalog.loaded && !this.catalogAsked) {
             this.catalogAsked = true;
             void this.catalog.load().then(() => this.onLoaded());
@@ -526,6 +530,8 @@ export class ShipModels3D {
                 const spin = settings?.spin ?? null;
                 const turning = applySpin(holder, spin, spin ? spinAngle(spin, time, icon.ship.id) : 0);
                 if (turning && spin!.rpm !== 0 && inView(icon.mesh, focus)) this.spinningInView = true;
+                // a damaged ship's embers drift and sparks flicker (modelDamage.ts): the board keeps drawing as for a spin
+                if (holder.userData.damageAnimated && holder.visible && inView(icon.mesh, focus)) this.spinningInView = true;
                 // a field of asteroids' rocks tumble (asteroids3D.ts)
                 if (holder.userData.path?.startsWith?.(PROCEDURAL_PREFIX) && tumbleAsteroids(holder, time) && inView(icon.mesh, focus)) this.spinningInView = true;
                 // only what is on the board: a ship destroyed in an earlier turn has its icon taken off it
@@ -660,7 +666,11 @@ export class ShipModels3D {
         // a procedural asteroid is rebuilt when the look changes (the editor's sliders)
         const asteroid = asteroidKindOf(settings?.path);
         // a player's customization is part of the model's look: a changed one (the Appearance window) builds it again
-        const look = icon.ship.customization ? '#' + JSON.stringify(icon.ship.customization) : '';
+        const look = (icon.ship.customization ? '#' + JSON.stringify(icon.ship.customization) : '')
+            // and so is its damage (modelDamage.ts: soot, sparks), a ship's own; a fighter shows none
+            + (hull.fighter ? '' : damageKey(modelDamageOf(icon)));
+        const shown = hull.fighter ? undefined : modelDamageOf(icon);
+        const damage = damageShows(shown) ? shown : null;
         const path = asteroid ? settings!.path + '@' + asteroidLook.version : settings ? settings.path + look : undefined;
         if (holder && holder.userData.path !== path) {
             // the class's model was changed (or taken away): the image until the new one is in
@@ -672,9 +682,13 @@ export class ShipModels3D {
         if (!settings) return undefined;
         if (view3D && !holder) {
             const model = asteroid ? this.asteroid(icon, asteroid, settings.height, hull.sprite.uniforms?.overlayColor?.value)
-                : this.coloured(settings.path, settings.materials, settings.palette, hull.sprite.uniforms?.overlayColor?.value, hull.fighter);
+                : this.coloured(settings.path, settings.materials, settings.palette, hull.sprite.uniforms?.overlayColor?.value, hull.fighter, damage !== null);
             if (model) {
                 holder = asteroid ? holdProcedural(model) : fitModel(model.clone(true), imageWidthOf(icon), DEFAULT_MODEL_SCALE);
+                if (damage && !asteroid) {
+                    const size = (holder.userData.modelBox as Box3).getSize(new Vector3());
+                    applyDamage(holder, damage, camoSeed(icon.ship), Math.max(size.x, size.y, 1e-6));
+                }
                 holder.userData.path = path;
                 holders.set(hull.key, holder);
                 hull.parent.add(holder);
@@ -704,6 +718,7 @@ export class ShipModels3D {
         // destroyed (ReplayAnimationStrategy.animateFighterLoss): the model with it
         const opacity = hull.sprite.uniforms?.opacity?.value ?? 1;
         holder.visible = view3D && opacity > 0;
+        holder.userData.sparkOpacity = opacity; // a damaged ship's sparks fade with it (modelDamage.ts)
         // the ship under the mouse shows its side's colour, as zoomed out
         const zoomOverlay = (hull.fighter ? fighterOverlayAlpha : overlayAlpha).value;
         fadeModel(holder, opacity, view3D && this.hovered === icon ? Math.max(zoomOverlay, HOVER_OVERLAY_ALPHA) : null);
@@ -711,6 +726,10 @@ export class ShipModels3D {
         if (!view3D) return holder;
         // a fighter's sprite does not turn (the flight turns them all); the model's own turn stays 0
         holder.rotation.z = hull.fighter ? 0 : hull.sprite.mesh.rotation.z;
+        // a rolled ship turned over round its long axis (modelRoll.ts): on the inner turn node, whose z turns the nose
+        // to +x - its x (applied after) is the ship's long axis
+        const turn = holder.children[0];
+        if (turn && !asteroid) turn.rotation.x = hull.fighter ? 0 : rollOf(icon, icon.ship);
         // world scale: x/y = icon scale * fit; z = scene z * holder z, made to match
         const fit = (holder.userData.fit as number) * settings.scale;
         const iconScale = icon.mesh.scale.x || 1;
@@ -883,9 +902,16 @@ export class ShipModels3D {
      * (sharing its materials). The loaded .glb itself is
      * never drawn, so its materials stay as the file has them.
      */
-    private coloured(path: string, materials: Record<string, string>, palette: Record<string, string>, side?: Color, fighter = false): Object3D | null {
+    private coloured(path: string, materials: Record<string, string>, palette: Record<string, string>, side?: Color, fighter = false, own = false): Object3D | null {
         const model = this.get(path);
         if (!model) return null;
+        if (own) {
+            // a damaged ship's (modelDamage.ts): materials of its own, for its soot's uniforms
+            const copy = ownMaterials(model);
+            applyColours(copy, materials, palette);
+            for (const material of modelMaterials(copy)) if (side) setOverlayColour(material, side);
+            return copy;
+        }
         const sideKey = side ? side.getHexString() : '';
         const key = path + JSON.stringify(Object.entries(materials).sort()) + JSON.stringify(Object.entries(palette).sort()) + sideKey + (fighter ? '/fighter' : '');
         let copy = this.colouredModels.get(key);
