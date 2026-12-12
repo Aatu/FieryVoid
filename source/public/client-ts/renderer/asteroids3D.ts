@@ -102,7 +102,7 @@ const FIELDS: Record<Exclude<AsteroidKind, 'body'>, { count: [number, number]; r
 const BODY_RADIUS = 46;
 const BODY_BLEND = 90;
 /** The body is flatter than it is long (its height against its width). */
-const BODY_HEIGHT = 0.42;
+const BODY_HEIGHT = 0.65;
 /** A crater count's unit: a rock of radius 10's surface (bigger surfaces get more, by its square root). */
 const CRATER_AREA = 4 * Math.PI * 10 * 10;
 
