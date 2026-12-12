@@ -1,0 +1,3 @@
+{
+"ok": [[{"id":2,"type":"normal","shooterid":1,"weaponid":11,"targetid":2,"firingMode":1}],[{"id":1,"type":"normal","shooterid":1,"weaponid":10,"targetid":2,"firingMode":1},{"id":4,"type":"normal","shooterid":1,"weaponid":10,"targetid":2,"firingMode":1}],[{"id":3,"type":"normal","shooterid":2,"weaponid":20,"targetid":1,"firingMode":1}]]
+}

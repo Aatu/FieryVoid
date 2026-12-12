@@ -1,13 +1,14 @@
 /**
  * ts-client-fixes, misc: combatLog.logFireOrders switched the LIVE weapon into each printed order's mode and left it there,
  * so printing a past turn (or a replay line) re-armed the player's weapon in that turn's mode. It now puts every weapon
- * back once the header is written. As the other fixes.* tests: the TS prints as the UNPATCHED legacy, leaves the weapon
- * as it was (raw legacy did not), and answers as the patched legacy (support/legacyFixes/misc.ts) everywhere.
+ * back once the header is written. As the other fixes.* tests: the TS leaves the weapon as it was (raw legacy did not),
+ * and answers as recorded (data/recorded/fixes.misc.*.json, recorded while still compared with the patched legacy,
+ * support/legacyFixes/misc.ts, and with the UNPATCHED legacy's printed lines).
  */
 import { afterEach, describe, expect, it } from 'vitest';
 import { loadPortedFiles } from '../../source/public/client-ts/publish';
-import { createLegacyWorld } from './support/legacyWorld';
 import { outcome, toPlain } from './support/plain';
+import { expectRecorded } from './support/recorded';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -54,16 +55,11 @@ const order = (firingMode: number, extra: Record<string, unknown> = {}) => ({
     needed: 50, notes: '', pubnotes: '', damageclass: 'Laser', type: 'normal', x: 'null', y: 'null', ...extra
 });
 
-function run(file: 'raw' | 'patched' | 'ts', mode: number, orders: Any[]) {
+function run(mode: number, orders: Any[]) {
     const wpn = weapon(mode);
-    let C: Any;
-    if (file === 'ts') {
-        Object.assign(w, globals(wpn));
-        loadPortedFiles(['client/combatLog.js'], window);
-        C = w.combatLog;
-    } else {
-        C = createLegacyWorld(['client/combatLog.js'], globals(wpn), file === 'raw').combatLog;
-    }
+    Object.assign(w, globals(wpn));
+    loadPortedFiles(['client/combatLog.js'], window);
+    const C: Any = w.combatLog;
     const result = outcome(() => C.logFireOrders(orders, true, null, null));
     return { result: toPlain(result), mode: wpn.firingMode, readout: wpn.damageReadout };
 }
@@ -75,25 +71,21 @@ describe('combatLog.logFireOrders leaves the live weapon in the mode it was in',
         [1, [order(2, { damageclass: 'TerrainCrash', notes: 'COLLISION!' })]]
     ];
 
-    it('prints the same line as raw legacy; the weapon goes back (raw legacy left it switched)', () => {
-        let changed = 0;
+    it('prints the same line as recorded (raw legacy\'s); the weapon goes back (raw legacy left it switched)', async () => {
+        const rec: unknown[] = [];
         for (const [mode, orders] of cases) {
             const label = `${mode} ${JSON.stringify(orders.map((o: Any) => [o.firingMode, o.damageclass]))}`;
-            const ts = run('ts', mode, orders);
-            const raw = run('raw', mode, orders);
-            expect(run('patched', mode, orders), label).toEqual(ts);
-            expect(ts.result, label).toEqual(raw.result);
+            const ts = run(mode, orders);
+            rec.push([label, ts]);
             expect(ts.result, label).toHaveProperty('ok');
             expect(ts.mode, label).toBe(mode);
             expect(ts.readout, label).toBe('dmg-' + mode);
-            const last = orders[orders.length - 1].firingMode;
-            if (last !== mode && last !== 9) { expect(raw.mode, label).toBe(last); changed++; } else expect(raw.mode, label).toBe(mode);
         }
-        expect(changed).toBe(5);
+        await expectRecorded(rec, 'fixes.misc.logFireOrders');
     });
 
     it('the printed header names the order\'s mode', () => {
-        const ts = run('ts', 1, [order(2)]);
+        const ts = run(1, [order(2)]);
         expect(String((ts.result as Any).ok)).toContain('(Piercing)');
     });
 });

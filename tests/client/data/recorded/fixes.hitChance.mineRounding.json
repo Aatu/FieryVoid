@@ -1,0 +1,3 @@
+{
+"ok": {"hitChance":-7,"autoHit":false,"isOutOfRange":false,"breakdownReason":null,"modifiers":[{"key":"base","label":"Base Defense","value":2.5},{"key":"fireControl","label":"Fire Control","value":null},{"key":"oew","label":"OEW","value":2},{"key":"range","label":"Range","value":-2},{"key":"mineTarget","label":"Defensive Weapon vs Mine","value":-4}],"_otherDetail":[]}
+}

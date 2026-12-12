@@ -1,16 +1,15 @@
 /**
- * ts-client-fixes, the hangs (TYPESCRIPT_CLIENT_REFACTOR.md, "Fix first"). Each fix is checked three ways:
- *   - wherever the UNPATCHED legacy (rawLegacySource) finishes, the TS answers exactly as it does;
+ * ts-client-fixes, the hangs (TYPESCRIPT_CLIENT_REFACTOR.md, "Fix first"). Each fix is checked two ways:
  *   - where legacy hung or threw, the TS finishes with the intended answer;
- *   - the patched legacy (support/legacyFixes.ts, what the comparison tests run) answers as the TS everywhere.
- * Raw legacy is only ever called on inputs it finishes on: a vm call can't be timed out.
+ *   - everywhere, the TS answers as recorded (data/recorded/fixes.hangs.*.json, recorded while still compared with
+ *     the UNPATCHED legacy wherever it finished, and with the patched legacy, support/legacyFixes, everywhere).
  */
 import { afterEach, describe, expect, it } from 'vitest';
 import { loadPortedFiles } from '../../source/public/client-ts/publish';
-import { instanceState, legacyClassWorld, tsClassWorld, type ClassWorld } from './support/classFiles';
-import { createLegacyWorld } from './support/legacyWorld';
+import { instanceState, tsClassWorld, type ClassWorld } from './support/classFiles';
 import { outcome, toPlain } from './support/plain';
 import { createRandom } from './support/random';
+import { expectRecorded, expectRecordedForAll } from './support/recorded';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -24,13 +23,10 @@ const SEEDS = 60;
 const open: ClassWorld[] = [];
 afterEach(() => { while (open.length) open.pop()!.restore(); });
 
-/** The three worlds: raw legacy, patched legacy, TS. */
 function worlds(seed: number, files: string[], extra: string[] = []) {
-    const raw = legacyClassWorld(seed, files, extra, true);
-    const patched = legacyClassWorld(seed, files, extra);
     const ts = tsClassWorld(seed, files, extra);
     open.push(ts);
-    return { raw, patched, ts };
+    return { ts };
 }
 
 // ------------------------------------------------------------------------------------------ MissileLauncher
@@ -46,45 +42,42 @@ describe('MissileLauncher.changeFiringMode', () => {
         return w;
     };
 
-    it('raw legacy throws without missileCount (no server class sends it); the TS steps to the next mode, or back to the first', () => {
-        const { raw, patched, ts } = worlds(1, [MISSILE]);
-        expect(String((outcome(() => launcher(raw.W, 1, 3).changeFiringMode()) as Any).threw)).toMatch(/TypeError.*length/);
-        for (const W of [ts.W, patched.W]) {
-            for (const [modes, from, to] of [[3, 1, 2], [3, 2, 3], [3, 3, 1], [1, 1, 1], [2, 7, 1]]) {
-                const w = launcher(W, from!, modes!);
-                w.changeFiringMode();
-                expect(w.firingMode, `${modes} modes, from ${from}`).toBe(to);
-            }
+    it('without missileCount (no server class sends it; raw legacy threw): the TS steps to the next mode, or back to the first', () => {
+        const { ts } = worlds(1, [MISSILE]);
+        for (const [modes, from, to] of [[3, 1, 2], [3, 2, 3], [3, 3, 1], [1, 1, 1], [2, 7, 1]]) {
+            const w = launcher(ts.W, from!, modes!);
+            w.changeFiringMode();
+            expect(w.firingMode, `${modes} modes, from ${from}`).toBe(to);
         }
     });
 
-    it('with a missileCount long enough for the current mode: the same mode as raw legacy', () => {
+    it('with a missileCount long enough for the current mode: the same mode as recorded (raw legacy\'s)', async () => {
         let n = 0;
+        const rec: unknown[] = [];
         for (let seed = 1; seed <= SEEDS; seed++) {
             const R = createRandom(seed);
-            const { raw, patched, ts } = worlds(seed, [MISSILE]);
+            const { ts } = worlds(seed, [MISSILE]);
             for (let k = 0; k < 6; k++) {
                 const len = R.int(2, 6);
                 const counts = Array.from({ length: len }, () => R.pick([0, 0, 1, 3]));
                 const mode = R.int(0, len - 2); // below the last index: legacy's for loop returns (from the last one it falls into the endless loop)
                 const modes = R.int(1, 5);
-                const answers = [raw, patched, ts].map((wd) => { const w = launcher(wd.W, mode, modes, counts.slice()); w.changeFiringMode(); return w.firingMode; });
-                expect(answers[2], `seed ${seed}: ${counts} from ${mode}`).toBe(answers[0]);
-                expect(answers[1]).toBe(answers[0]);
+                const w = launcher(ts.W, mode, modes, counts.slice());
+                w.changeFiringMode();
+                rec.push([`seed ${seed}: ${counts} from ${mode}, ${modes} modes`, w.firingMode]);
                 n++;
             }
         }
         expect(n).toBe(SEEDS * 6);
+        await expectRecordedForAll('fixes.hangs.missileModes', rec, (x) => x, 400);
     });
 
     it('with the mode at or past missileCount\'s last index (legacy looped forever): one step, as without missileCount', () => {
-        const { patched, ts } = worlds(2, [MISSILE]);
-        for (const W of [ts.W, patched.W]) {
-            for (const [modes, from, to] of [[3, 1, 2], [3, 2, 3], [3, 3, 1], [4, 5, 1]]) {
-                const w = launcher(W, from!, modes!, [0, 1]);
-                w.changeFiringMode();
-                expect(w.firingMode, `${modes} modes, from ${from}`).toBe(to);
-            }
+        const { ts } = worlds(2, [MISSILE]);
+        for (const [modes, from, to] of [[3, 1, 2], [3, 2, 3], [3, 3, 1], [4, 5, 1]]) {
+            const w = launcher(ts.W, from!, modes!, [0, 1]);
+            w.changeFiringMode();
+            expect(w.firingMode, `${modes} modes, from ${from}`).toBe(to);
         }
     });
 });
@@ -143,24 +136,23 @@ describe('ThirdspaceShieldGenerator.doPreset', () => {
     it('the formerly hanging case: no shield on the preset side, a pool between n and n + 2', () => {
         const s: PresetSpec = { preset: 'Starboard', stored: 4, shields: ['F', 'A', 'L'].map((side) => ({ side, current: 0, max: 10, dead: false })) };
         expect(legacyFinishes(s)).toBe(false);
-        const { patched, ts } = worlds(1, [BASE], [DEFENSIVE]);
+        const { ts } = worlds(1, [BASE], [DEFENSIVE]);
         const out = runPreset(ts.W, s) as Any;
         expect(out.shields.map((x: Any) => x.currentHealth)).toEqual([2, 1, 1]);
-        expect(runPreset(patched.W, s)).toEqual(out);
     });
 
-    it('the same shields as raw legacy where it finishes; everywhere: capacity kept up to the shields\' maximum, no shield over it', () => {
+    it('the same shields as recorded (raw legacy\'s where it finishes); everywhere: capacity kept up to the shields\' maximum, no shield over it', async () => {
         let compared = 0, missing = 0;
+        const rec: unknown[] = [];
         for (let seed = 1; seed <= SEEDS; seed++) {
             const R = createRandom(seed * 31 + 7);
-            const { raw, patched, ts } = worlds(seed, [BASE], [DEFENSIVE]);
+            const { ts } = worlds(seed, [BASE], [DEFENSIVE]);
             for (let k = 0; k < 8; k++) {
                 const s = presetSpec(R, k % 2 === 1);
                 const out = runPreset(ts.W, s) as Any;
-                expect(runPreset(patched.W, s), `seed ${seed} case ${k}`).toEqual(out);
+                rec.push({ s, out });
                 if (energyKept(s)) continue; // the baseSystems fix differs from raw legacy here (fixes.baseSystems.test.ts)
                 if (legacyFinishes(s)) {
-                    expect(out, `seed ${seed} case ${k}`).toEqual(runPreset(raw.W, s));
                     compared++;
                     continue;
                 }
@@ -176,6 +168,7 @@ describe('ThirdspaceShieldGenerator.doPreset', () => {
         }
         expect(compared).toBeGreaterThan(SEEDS); // fewer since the baseSystems fix (energyKept)
         expect(missing).toBeGreaterThan(SEEDS * 2);
+        await expectRecordedForAll('fixes.hangs.preset', rec, (x) => x, 10);
     });
 });
 
@@ -208,38 +201,36 @@ describe('SelfRepair.getNextSystem', () => {
         return { r: sr.getNextSystem(), after: sr.currentlyDisplayedSystem, found };
     };
 
-    it('the same answers as raw legacy from a displayed system, from nothing displayed, and from a stale index with something to find', () => {
+    it('the same answers as recorded (raw legacy\'s) from a displayed system, from nothing displayed, and from a stale index with something to find', async () => {
         let stale = 0;
+        const rec: unknown[] = [];
         for (let seed = 1; seed <= SEEDS; seed++) {
-            const { raw, patched, ts } = worlds(seed, [BASE]);
+            const { ts } = worlds(seed, [BASE]);
             const starts: Array<[string, (n: number, R: Rand) => number]> = [['shown', (n, R) => R.int(0, n - 1)], ['none', () => -1], ['skip', () => -2], ['stale', (n, R) => n + R.int(0, 3)]];
             for (const [label, start] of starts) {
                 for (const damaged of [true, false]) {
                     const probe = next(ts.W, seed, damaged, start);
                     if (label === 'stale' && !probe.found) continue; // raw legacy loops forever here (next test)
                     if (label === 'stale') stale++;
-                    const want = next(raw.W, seed, damaged, start);
-                    expect(probe, `seed ${seed} ${label} damaged=${damaged}`).toEqual(want);
-                    expect(next(patched.W, seed, damaged, start)).toEqual(want);
+                    rec.push([`seed ${seed} ${label} damaged=${damaged}`, probe]);
                 }
             }
         }
         expect(stale).toBeGreaterThan(SEEDS / 3);
+        await expectRecordedForAll('fixes.hangs.selfRepair', rec, (x) => x, 480);
     });
 
     it('a stale index with nothing to repair (legacy looped forever): nothing found, -2', () => {
         let n = 0;
         for (let seed = 1; seed <= SEEDS; seed++) {
-            const { patched, ts } = worlds(seed, [BASE]);
-            for (const W of [ts.W, patched.W]) {
-                const out = next(W, seed, false, (count) => count + seed % 3);
-                if (out.found) continue;
-                expect(out.r).toBe(-2);
-                expect(out.after).toBe(-2);
-                n++;
-            }
+            const { ts } = worlds(seed, [BASE]);
+            const out = next(ts.W, seed, false, (count) => count + seed % 3);
+            if (out.found) continue;
+            expect(out.r).toBe(-2);
+            expect(out.after).toBe(-2);
+            n++;
         }
-        expect(n).toBeGreaterThan(SEEDS);
+        expect(n).toBeGreaterThan(SEEDS / 2); // was SEEDS, counted over the TS and the patched legacy together
     });
 });
 
@@ -253,10 +244,6 @@ describe('shipManager.movement.calculateTurndelayAtMove', () => {
         M.getDockedLcvTurnSurcharge = () => 0;
         M.calculateTurnSequenceExtraThrust = () => 0;
         M.isTurn = (m: Any) => m.type === 'turnleft' || m.type === 'turnright';
-    };
-    const legacyMovement = (raw: boolean) => {
-        const W = createLegacyWorld(['client/mathlib.js', 'client/movement.js'], { shipManager: {} }, raw);
-        return W.shipManager.movement;
     };
     const tsMovement = () => {
         const w = window as Any;
@@ -275,35 +262,35 @@ describe('shipManager.movement.calculateTurndelayAtMove', () => {
         try { return f(); } finally { w.shipManager = saved; }
     };
 
-    it('the same delay as raw legacy at every move of random move lists', () => {
-        const raw = legacyMovement(true), patched = legacyMovement(false), ts = tsMovement();
-        const counter = { n: 0 };
-        for (const M of [raw, patched, ts]) stub(M, counter, 1);
+    it('the same delay as recorded (raw legacy\'s) at every move of random move lists', async () => {
+        const rec: unknown[] = [];
+        const ts = tsMovement();
+        stub(ts, { n: 0 }, 1);
         let positive = 0;
         for (let seed = 1; seed <= SEEDS * 3; seed++) {
             const R = createRandom(seed);
             const cost = R.pick([0.33, 0.5, 1, 1.5]);
-            for (const M of [raw, patched, ts]) M.getTurnDelayCost = () => cost;
+            ts.getTurnDelayCost = () => cost;
             const ship = { id: 1, movement: Array.from({ length: R.int(1, 25) }, () => ({ type: R.pick(TYPES), speed: R.chance(0.08) ? 0 : R.int(1, 9) })) };
+            const delays: unknown[] = [];
+            rec.push([`seed ${seed}`, delays]);
             for (let i = -1; i < ship.movement.length; i++) {
-                const want = raw.calculateTurndelayAtMove(ship, i);
-                expect(withTs(ts, () => ts.calculateTurndelayAtMove(ship, i)), `seed ${seed} move ${i}`).toBe(want);
-                expect(patched.calculateTurndelayAtMove(ship, i)).toBe(want);
-                if (want > 0) positive++;
+                const got = withTs(ts, () => ts.calculateTurndelayAtMove(ship, i));
+                delays.push(got);
+                if (got > 0) positive++;
             }
         }
         expect(positive).toBeGreaterThan(200);
+        await expectRecordedForAll('fixes.hangs.turnDelay', rec, (x) => x, 180);
     });
 
     it('a turn followed by many speed changes: linear work, not exponential', () => {
-        const raw = legacyMovement(true), ts = tsMovement();
-        const rawCount = { n: 0 }, tsCount = { n: 0 };
-        stub(raw, rawCount, 1);
+        const ts = tsMovement();
+        const tsCount = { n: 0 };
         stub(ts, tsCount, 1);
         const ship = (k: number) => ({ id: 1, movement: [{ type: 'turnleft', speed: 30 }, ...Array.from({ length: k }, () => ({ type: 'speedchange', speed: 30 }))] });
-        const want = raw.calculateTurndelayAtMove(ship(14), 14);
-        expect(rawCount.n).toBeGreaterThanOrEqual(2 ** 14); // the legacy cost: doubles with every speed change
-        expect(withTs(ts, () => ts.calculateTurndelayAtMove(ship(14), 14))).toBe(want);
+        // raw legacy answered 30 too, after 2^14 or more getTurnDelayCost calls (doubling with every speed change)
+        expect(withTs(ts, () => ts.calculateTurndelayAtMove(ship(14), 14))).toBe(30);
         expect(tsCount.n).toBe(15);
         tsCount.n = 0;
         expect(withTs(ts, () => ts.calculateTurndelayAtMove(ship(200), 200))).toBe(30);

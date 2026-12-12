@@ -5,13 +5,13 @@
  * missiles over every magazine of every craft and added that sum to each magazine (a flight of N craft showed N times the
  * rounds, capped and taken out of the first ammo line); the three Chouka Vedas mines all wrote one "- Basic Mine:" line
  * (the server writes "- Vedas-A/B/C:", AmmoVedasA/B/C, and the blueprint already lists "- Vedas-A: 0"). As the other
- * fixes.* tests: the TS answers as the UNPATCHED legacy where it worked, as intended where it was wrong, and as the
- * patched legacy (support/legacyFixes/lobbyEnh.ts) everywhere.
+ * fixes.* tests: the TS answers as intended, and as recorded (data/recorded/fixes.lobbyEnh.*.json, recorded while still
+ * compared with the patched legacy, support/legacyFixes/lobbyEnh.ts, and with the UNPATCHED legacy where it worked).
  */
 import { afterEach, describe, expect, it } from 'vitest';
 import { loadPortedFiles } from '../../source/public/client-ts/publish';
-import { createLegacyWorld } from './support/legacyWorld';
 import { toPlain } from './support/plain';
+import { expectRecorded } from './support/recorded';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -24,11 +24,9 @@ afterEach(() => { for (const k of KEYS) { if (saved[k] === undefined) delete w[k
 const FILE = 'client/lobbyEnhancements.js';
 
 function worlds() {
-    const raw = createLegacyWorld([FILE], {}, true);
-    const patched = createLegacyWorld([FILE], {});
     delete w.officers; delete w.systemEnhancements;
     loadPortedFiles([FILE], window);
-    return { raw, patched, ts: w as Any };
+    return { ts: w as Any };
 }
 
 const row = (id: string, count: number): Any[] => [id, `${id} name`, count, 10, 1, 0];
@@ -83,10 +81,10 @@ function editFlight(W: Any): Any {
 }
 
 describe('lobbyEnhancements.resetEnhancementMarkersShip / Fighter', () => {
-    it('an edit re-applies the mine, AMMO_Z and Vedas enhancements (raw legacy lost them)', () => {
-        const { raw, patched, ts } = worlds();
+    it('an edit re-applies the mine, AMMO_Z and Vedas enhancements (raw legacy lost them)', async () => {
+        const { ts } = worlds();
         const got = editShip(ts);
-        expect(editShip(patched)).toEqual(got);
+        await expectRecorded(got, 'fixes.lobbyEnh.editShip');
         // as bought the first time
         const once = mineShip();
         ts.lobbyEnhancements.apply(once);
@@ -101,26 +99,20 @@ describe('lobbyEnhancements.resetEnhancementMarkersShip / Fighter', () => {
         for (const m of ['gunsightEnh', 'mineAccEnh', 'mineArmEnh', 'mineDmgEnh', 'mineRangEnh', 'mineSignEnh', 'ammoZEnh', 'ammoAMLEnh', 'ammoBMLEnh', 'ammoCMLEnh']) {
             expect(got[m], m).toBe(true);
         }
-
-        const legacy = editShip(raw);
-        expect(legacy.signature).toBe(5);
-        expect(legacy.systems[0].armour).toBe(2);
-        expect(legacy.systems[3].data.Special).not.toContain('Antimine');
     });
 
-    it('an edit re-applies a flight\'s Dummy Missiles (raw legacy lost them)', () => {
-        const { raw, patched, ts } = worlds();
+    it('an edit re-applies a flight\'s Dummy Missiles (raw legacy lost them)', async () => {
+        const { ts } = worlds();
         const got = editFlight(ts);
-        expect(editFlight(patched)).toEqual(got);
+        await expectRecorded(got, 'fixes.lobbyEnh.editFlight');
         const mag = got.systems[0].systems[0];
         expect(mag.data.Special).toContain('- Dummy Missile: 2');
         expect(mag.output).toBe(2);
         expect(got.fdumEnh).toBe(true);
-        expect(editFlight(raw).systems[0].systems[0].data.Special).not.toContain('Dummy');
     });
 
     it('clears every marker it was missing (raw legacy left them set)', () => {
-        const { raw, patched, ts } = worlds();
+        const { ts } = worlds();
         const SHIP: Record<string, string> = { GUNSIGHT: 'gunsightEnh', MINE_ACC: 'mineAccEnh', MINE_ARM: 'mineArmEnh', MINE_DMG: 'mineDmgEnh',
             MINE_RANG: 'mineRangEnh', MINE_SIGN: 'mineSignEnh', AMMO_Z: 'ammoZEnh', MINE_AML: 'ammoAMLEnh', MINE_BML: 'ammoBMLEnh', MINE_CML: 'ammoCMLEnh' };
         const run = (W: Any) => {
@@ -133,13 +125,11 @@ describe('lobbyEnhancements.resetEnhancementMarkersShip / Fighter', () => {
             return { ship: Object.fromEntries(Object.values(SHIP).map((m) => [m, ship[m]])), fdumEnh: unit.fdumEnh };
         };
         const got = run(ts);
-        expect(run(patched)).toEqual(got);
         expect(got).toEqual({ ship: Object.fromEntries(Object.values(SHIP).map((m) => [m, false])), fdumEnh: false });
-        expect(run(raw)).toEqual({ ship: Object.fromEntries(Object.values(SHIP).map((m) => [m, true])), fdumEnh: true });
     });
 
-    it('a ship with none of the newly reset ids resets as raw legacy', () => {
-        const { raw, patched, ts } = worlds();
+    it('a ship with none of the newly reset ids resets as recorded (raw legacy\'s)', async () => {
+        const { ts } = worlds();
         const run = (W: Any) => {
             const ship: Any = { flight: false, systems: [ftrMagazine(1)], enhancementOptions: [row('ELITE_CREW', 1), row('AMMO_L', 2), row('AMMO_X', 1)],
                 eliteEnh: true, ammoLEnh: true, ammoXEnh: true, gunsightEnh: 'kept' };
@@ -147,8 +137,7 @@ describe('lobbyEnhancements.resetEnhancementMarkersShip / Fighter', () => {
             return toPlain(ship) as Any;
         };
         const got = run(ts);
-        expect(run(raw)).toEqual(got);
-        expect(run(patched)).toEqual(got);
+        await expectRecorded(got, 'fixes.lobbyEnh.resetOthers');
         expect(got.gunsightEnh).toBe('kept');
     });
 });
@@ -162,34 +151,26 @@ describe('lobbyEnhancements.setEnhancementsFighter', () => {
         return (toPlain(unit) as Any).systems.map((c: Any) => ({ special: c.systems[0].data.Special, output: c.systems[0].output }));
     };
 
-    it('each magazine counts its own rounds once (raw legacy added the whole flight\'s)', () => {
-        const { raw, patched, ts } = worlds();
+    it('each magazine counts its own rounds once (raw legacy added the whole flight\'s)', async () => {
+        const { ts } = worlds();
         const options = [row('AMMO_FB', 4), row('AMMO_FH', 1)];
+        await expectRecorded([1, 3, 6].map((craft) => buy(ts, craft, options)), 'fixes.lobbyEnh.fighterRounds');
         for (const craft of [1, 3, 6]) {
             const got = buy(ts, craft, options);
-            expect(buy(patched, craft, options), `${craft} craft`).toEqual(got);
             for (const mag of got) {
                 expect(mag.output).toBe(5);
                 expect(mag.special).toContain('Total rounds: 5/12');
                 expect(mag.special).toContain('- Basic Missile: 4');
                 expect(mag.special).toContain('- Heavy Missile: 1');
             }
-            const legacy = buy(raw, craft, options);
-            if (craft === 1) expect(legacy).toEqual(got);
-            else {
-                // 5 x craft capped at 12, the excess taken off the Basic Missiles (3 craft: 3 over, 6 craft: 18 over, clamped at 0)
-                expect(legacy[0].output).toBe(12);
-                expect(legacy[0].special).toContain(`- Basic Missile: ${craft === 3 ? 1 : 0}`);
-            }
         }
     });
 
-    it('a full magazine still caps at its capacity as raw legacy (one craft)', () => {
-        const { raw, patched, ts } = worlds();
+    it('a full magazine still caps at its capacity as recorded (raw legacy\'s, one craft)', async () => {
+        const { ts } = worlds();
         const options = [row('AMMO_FB', 9), row('AMMO_FL', 6)];
         const got = buy(ts, 1, options);
-        expect(buy(raw, 1, options)).toEqual(got);
-        expect(buy(patched, 1, options)).toEqual(got);
+        await expectRecorded(got, 'fixes.lobbyEnh.fighterFull');
         expect(got[0].output).toBe(12);
     });
 });
@@ -204,43 +185,34 @@ describe('lobbyEnhancements.setEnhancementsShip: Vedas mines', () => {
     };
 
     it('each Vedas mine has its own line, under the server\'s name (raw legacy wrote one "Basic Mine" line)', () => {
-        const { raw, patched, ts } = worlds();
+        const { ts } = worlds();
         const options = [row('MINE_AML', 3), row('MINE_BML', 2), row('MINE_CML', 1)];
         const got = buy(ts, options);
-        expect(buy(patched, options)).toBe(got);
         expect(got).toBe('Technical system.<br>Total rounds: 6/32<br> - Vedas-A: 3<br>- Vedas-B: 2<br>- Vedas-C: 1');
-        expect(buy(raw, options)).toBe('Technical system.<br>Total rounds: 6/32<br> - Vedas-A: 0<br>- Basic Mine: 1');
     });
 
-    it('the Ballistic and Abbai basic mines are unchanged', () => {
-        const { raw, patched, ts } = worlds();
-        for (const options of [[row('MINE_BLB', 4)], [row('MINE_MLB', 2), row('MINE_MLW', 1)]]) {
-            const got = buy(ts, options);
-            expect(buy(raw, options)).toBe(got);
-            expect(buy(patched, options)).toBe(got);
-        }
+    it('the Ballistic and Abbai basic mines are unchanged (as recorded)', async () => {
+        const { ts } = worlds();
+        await expectRecorded([[row('MINE_BLB', 4)], [row('MINE_MLB', 2), row('MINE_MLW', 1)]].map((options) => buy(ts, options)), 'fixes.lobbyEnh.basicMines');
     });
 });
 
 /* ------------------------------------------------------------- Markab Religious Fervor */
 
 describe('lobbyEnhancements.setEnhancementsShip: MARK_FERV', () => {
-    it('adds +1 toHitBonus per level, as the server (raw legacy left it out); the rest as raw legacy', () => {
-        const { raw, patched, ts } = worlds();
+    it('adds +1 toHitBonus per level, as the server (raw legacy left it out); the rest as recorded', async () => {
+        const { ts } = worlds();
         const run = (W: Any, count: number) => {
             const ship: Any = { flight: false, systems: [], toHitBonus: 1, iniativebonus: 20, forwardDefense: 13, sideDefense: 15,
                 enhancementOptions: [row('MARK_FERV', count)] };
             W.lobbyEnhancements.apply(ship);
             return toPlain(ship) as Any;
         };
+        await expectRecorded([0, 1, 2].map((count) => run(ts, count)), 'fixes.lobbyEnh.markFerv');
         for (const count of [0, 1, 2]) {
             const got = run(ts, count);
-            expect(run(patched, count), `x${count}`).toEqual(got);
             expect(got.toHitBonus).toBe(1 + count);
             expect(got.iniativebonus).toBe(20 + count * 10);
-            const legacy = run(raw, count);
-            expect(legacy.toHitBonus).toBe(1);
-            expect({ ...legacy, toHitBonus: got.toHitBonus }).toEqual(got);
         }
     });
 });

@@ -1,0 +1,11 @@
+{
+"flight": false,
+"systems": [{"id":1,"name":"ammoMagazine","output":0,"data":{"Special":"Technical system.<br>Total rounds: 0/12<br> - Basic Missile: 0"}}],
+"enhancementOptions": [["ELITE_CREW","ELITE_CREW name",1,10,1,0],["AMMO_L","AMMO_L name",2,10,1,0],["AMMO_X","AMMO_X name",1,10,1,0]],
+"eliteEnh": false,
+"ammoLEnh": false,
+"ammoXEnh": false,
+"gunsightEnh": "kept",
+"enhancementsApplied": false,
+"enhancementTooltip": ""
+}

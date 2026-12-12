@@ -1,0 +1,6 @@
+[
+["Bin'Tak jumped false",{"result":{"ok":null},"html":"<div class=\"logentry\"><span class=\"destroyed\"><span class=\"shiplink\" data-id=\"4\">BIN'TAK</span> IS DESTROYED</span></div>"}],
+["Bin'Tak jumped true",{"result":{"ok":null},"html":"<div class=\"logentry\"><span class=\"destroyed\"><span class=\"logheader hyperspace leaving\">HYPERSPACE: </span><span class=\"shiplink\" data-id=\"4\">BIN'TAK</span> <span style=\"color: #cc8500; font-weight: bold;\">HAS JUMPED TO HYPERSPACE</span></span></div>"}],
+["42 jumped false",{"result":{"ok":null},"html":"<div class=\"logentry\"><span class=\"destroyed\"><span class=\"shiplink\" data-id=\"4\">42</span> IS DESTROYED</span></div>"}],
+["42 jumped true",{"result":{"ok":null},"html":"<div class=\"logentry\"><span class=\"destroyed\"><span class=\"logheader hyperspace leaving\">HYPERSPACE: </span><span class=\"shiplink\" data-id=\"4\">42</span> <span style=\"color: #cc8500; font-weight: bold;\">HAS JUMPED TO HYPERSPACE</span></span></div>"}]
+]
