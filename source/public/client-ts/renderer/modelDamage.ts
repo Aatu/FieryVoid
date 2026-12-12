@@ -3,7 +3,7 @@
 // - Soot: a noise pattern over the hull, in the ship's own space (so it sticks to the hull as the ship moves),
 //   turning the base colour near black and dulling the shine where it lies; only over the sections the ship has lost
 //   (their structure at 0).
-// - Sparks: small glowing spots on the hull over each lost section, an ember's glow with a bright flash now and then.
+// - Sparks: small glowing spots on the hull over each lost section, in clusters of a few, an ember's glow with a bright flash now and then.
 //   While a ship with sparks is in view the board keeps drawing (ShipModels3D.spinningInView).
 //
 // A section is placed by its structure block's arc (the game's, after any roll: ShipIcon), so any layout works: a
@@ -31,8 +31,14 @@ export const WEAR_SECTION_COVER = 0.6;
 export const SOOT_COLOUR = [0.012, 0.01, 0.008] as const;
 /** Blots of soot along the ship's length. */
 export const WEAR_FREQUENCY = 30;
-/** Sparks on each lost section, and their size (share of the ship's length). */
-export const SPARKS_PER_SECTION = 9;
+/**
+ * Fires on each lost section: clusters of a few sparks each (SPARKS_PER_CLUSTER: fewest, most), a cluster's sparks
+ * SPARK_SPREAD apart (share of the ship's length: from half that to all of it from the cluster's middle, so never
+ * on top of each other), and a spark's size (share of the ship's length).
+ */
+export const SPARK_CLUSTERS_PER_SECTION = 4;
+export const SPARKS_PER_CLUSTER = [2, 3] as const;
+export const SPARK_SPREAD = 0.015;
 export const SPARK_SIZE = 0.035;
 
 /** Uniforms one ship's patched materials share. */
@@ -200,12 +206,11 @@ function addSparks(holder: Object3D, meshes: readonly Mesh[], sections: readonly
     }
     if (total <= 0) return;
     const random = randomFrom(hashUnit(seed + '/sparks'));
-    const count = SPARKS_PER_SECTION * sections.length;
-    const positions = new Float32Array(count * 3);
-    const phases = new Float32Array(count);
-    const normal = new Vector3();
-    for (let i = 0; i < count; i++) {
-        // a face by its weight, a point on it, a little out from it
+    const positions: number[] = [];
+    const phases: number[] = [];
+    const normal = new Vector3(), across = new Vector3(), along = new Vector3();
+    for (let i = 0; i < SPARK_CLUSTERS_PER_SECTION * sections.length; i++) {
+        // a cluster: a face by its weight, a point on it, a little out from it
         let pick = random() * total;
         let face = faces[faces.length - 1]!;
         for (const f of faces) {
@@ -217,12 +222,22 @@ function addSparks(holder: Object3D, meshes: readonly Mesh[], sections: readonly
         const point = face.a.clone().addScaledVector(face.b.clone().sub(face.a), u).addScaledVector(face.c.clone().sub(face.a), v);
         triangle.set(face.a, face.b, face.c).getNormal(normal);
         point.addScaledVector(normal, modelLength * 0.004);
-        positions.set([point.x, point.y, point.z], i * 3);
-        phases[i] = random();
+        // its sparks round that point along the face, each at its own angle and distance
+        across.copy(face.b).sub(face.a).normalize();
+        along.crossVectors(normal, across);
+        const sparks = SPARKS_PER_CLUSTER[0] + Math.floor(random() * (SPARKS_PER_CLUSTER[1] - SPARKS_PER_CLUSTER[0] + 1));
+        const turn = random() * Math.PI * 2;
+        for (let k = 0; k < sparks; k++) {
+            const angle = turn + (k / sparks) * Math.PI * 2 + (random() - 0.5) * 1.2;
+            const distance = modelLength * SPARK_SPREAD * (0.5 + 0.5 * random());
+            const spark = point.clone().addScaledVector(across, Math.cos(angle) * distance).addScaledVector(along, Math.sin(angle) * distance);
+            positions.push(spark.x, spark.y, spark.z);
+            phases.push(random());
+        }
     }
     const geometry = new BufferGeometry();
-    geometry.setAttribute('position', new BufferAttribute(positions, 3));
-    geometry.setAttribute('phase', new BufferAttribute(phases, 1));
+    geometry.setAttribute('position', new BufferAttribute(new Float32Array(positions), 3));
+    geometry.setAttribute('phase', new BufferAttribute(new Float32Array(phases), 1));
     const material = new ShaderMaterial({
         uniforms: { sparkSize: { value: 1 }, sparkPixels: { value: 1 }, sparkTime, sparkFade: { value: 1 } },
         vertexShader: SPARK_VERTEX,
