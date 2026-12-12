@@ -462,7 +462,7 @@ class ShipEditorSaving
     }
 
     /** The fonts a text may use (client-ts/renderer/modelText.ts TEXT_FONTS). */
-    const TEXT_FONTS = array('Arial', 'Verdana', 'Georgia', 'Times New Roman', 'Courier New', 'Impact');
+    const TEXT_FONTS = array('Black Ops One', 'Saira Stencil One', 'Allerta Stencil', 'Orbitron', 'Arial', 'Verdana', 'Georgia', 'Times New Roman', 'Courier New', 'Impact');
     /** The most characters of a free text (modelText.ts TEXT_MAX; ShipCustomization the same). */
     const TEXT_MAX = 5;
     /** The number fields' ranges (modelText.ts TEXT_LIMITS). */

@@ -40,7 +40,13 @@ export const TEXT_LIMITS = { strokeWidth: [0, 0.5], spacing: [-0.2, 1], margin: 
  * The fonts offered: a bundled one has its file in img/3d/fonts/ (loaded on first use), a system one none (it may look
  * a little different on each computer).
  */
-export const TEXT_FONTS: readonly { name: string; file?: string }[] = [
+export const TEXT_FONTS: readonly { name: string; file?: string; weight?: string }[] = [
+    // bundled (img/3d/fonts/, each under the SIL Open Font License: its *-OFL.txt there)
+    { name: 'Black Ops One', file: 'BlackOpsOne-Regular.ttf' },
+    { name: 'Saira Stencil One', file: 'SairaStencilOne-Regular.ttf' },
+    { name: 'Allerta Stencil', file: 'AllertaStencil-Regular.ttf' },
+    { name: 'Orbitron', file: 'Orbitron-Variable.ttf', weight: '400 900' }, // a variable font: bold is its own
+    // the computer's own
     { name: 'Arial' }, { name: 'Verdana' }, { name: 'Georgia' }, { name: 'Times New Roman' }, { name: 'Courier New' }, { name: 'Impact' }
 ];
 
@@ -102,6 +108,8 @@ export function textFor(settings: TextSettings, shipName: string | undefined, ow
 // ---- fonts -------------------------------------------------------------------------------------------------------
 
 const fontLoads = new Map<string, Promise<void>>();
+/** The bundled fonts in (document.fonts.check is no help: it says yes to a font it has never heard of). */
+const fontsIn = new Set<string>();
 const fontListeners = new Set<() => void>();
 
 /** Called when a bundled font comes in (a text drawn before it is drawn again): the views ask for a frame. */
@@ -114,11 +122,12 @@ export function onTextFontLoaded(listener: () => void): () => void {
 function fontReady(name: string, redraw: () => void): boolean {
     const font = TEXT_FONTS.find((f) => f.name === name);
     if (!font?.file || typeof FontFace === 'undefined') return true;
-    if (document.fonts.check(`16px "${name}"`)) return true;
+    if (fontsIn.has(name)) return true;
     let load = fontLoads.get(name);
     if (!load) {
-        load = new FontFace(name, `url(img/3d/fonts/${font.file})`).load().then((face) => {
+        load = new FontFace(name, `url(img/3d/fonts/${font.file})`, font.weight ? { weight: font.weight } : {}).load().then((face) => {
             document.fonts.add(face);
+            fontsIn.add(name);
             for (const listener of fontListeners) listener();
         }).catch(() => { /* not there: the fallback font stays */ });
         fontLoads.set(name, load);
