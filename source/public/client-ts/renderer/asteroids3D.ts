@@ -31,6 +31,8 @@ export interface AsteroidSettings {
     colour: string;
     /** How finely the rocks' meshes are built (their shape; the fine grain is the shader's). */
     detail: number;
+    /** A multi-hex asteroid's height against its width. */
+    bodyHeight: number;
     /** The fine grain's height (game units), bump-mapped in the shader. */
     grain: number;
     /** The fine grain's scale: its bumps per game unit. */
@@ -39,13 +41,13 @@ export interface AsteroidSettings {
 
 export const DEFAULT_ASTEROIDS: AsteroidSettings = {
     bumps: 0.32, lumpiness: 2.4, craters: 7, craterSize: 0.32, craterDepth: 0.3, rocks: 1, size: 1, elongation: 0.35,
-    colour: '#6b6560', detail: 1, grain: 0.8, grainScale: 0.3
+    colour: '#6b6560', detail: 1, bodyHeight: 0.65, grain: 0.8, grainScale: 0.3
 };
 
 /** Each setting's range (and step) - the editor's sliders, and the server's check (ShipEditorSaving ASTEROID_LIMITS). */
 export const ASTEROID_LIMITS: Record<Exclude<keyof AsteroidSettings, 'colour'>, [number, number, number]> = {
     bumps: [0, 0.6, 0.01], lumpiness: [0.3, 5, 0.05], craters: [0, 20, 1], craterSize: [0.05, 0.8, 0.01], craterDepth: [0, 0.6, 0.01],
-    rocks: [0.2, 3, 0.05], size: [0.3, 3, 0.05], elongation: [0, 0.8, 0.01], detail: [0.3, 2, 0.05],
+    rocks: [0.2, 3, 0.05], size: [0.3, 3, 0.05], elongation: [0, 0.8, 0.01], detail: [0.3, 2, 0.05], bodyHeight: [0.25, 1.2, 0.01],
     grain: [0, 4, 0.05], grainScale: [0.05, 1.5, 0.01]
 };
 
@@ -101,8 +103,6 @@ const FIELDS: Record<Exclude<AsteroidKind, 'body'>, { count: [number, number]; r
 /** The multi-hex body: each hex's lump (game units), and how smoothly they merge. */
 const BODY_RADIUS = 46;
 const BODY_BLEND = 90;
-/** The body is flatter than it is long (its height against its width). */
-const BODY_HEIGHT = 0.65;
 /** A crater count's unit: a rock of radius 10's surface (bigger surfaces get more, by its square root). */
 const CRATER_AREA = 4 * Math.PI * 10 * 10;
 
@@ -183,7 +183,7 @@ function rockGeometry(radius: number, random: () => number, look: AsteroidSettin
 function bodyGeometry(hexes: readonly { x: number; y: number }[], random: () => number, look: AsteroidSettings): BufferGeometry {
     const centre = hexes.reduce((sum, h) => ({ x: sum.x + h.x / hexes.length, y: sum.y + h.y / hexes.length }), { x: 0, y: 0 });
     const lumps = hexes.map((h) => ({ x: h.x - centre.x, y: h.y - centre.y, r: BODY_RADIUS * look.size * (0.85 + random() * 0.3) }));
-    const height = BODY_HEIGHT * (1 + look.elongation * (random() - 0.5));
+    const height = look.bodyHeight * (1 + look.elongation * (random() - 0.5));
     const radius = Math.max(...lumps.map((l) => l.r));
     // signed distance to the lumps' smooth union (each lump's height pressed by `height`)
     const distance = (p: Vector3) => {

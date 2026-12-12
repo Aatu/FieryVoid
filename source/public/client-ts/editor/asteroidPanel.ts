@@ -8,7 +8,7 @@ import type { EditorShip, ShipEditorView } from './shipEditor';
 
 const LABELS: Record<keyof typeof ASTEROID_LIMITS, string> = {
     bumps: 'Bumps', lumpiness: 'Lump scale', craters: 'Craters', craterSize: 'Crater size', craterDepth: 'Crater depth',
-    rocks: 'Rock count', size: 'Rock size', elongation: 'Elongation', detail: 'Mesh detail', grain: 'Grain', grainScale: 'Grain scale'
+    rocks: 'Rock count', size: 'Rock size', elongation: 'Elongation', detail: 'Mesh detail', bodyHeight: 'Big height', grain: 'Grain', grainScale: 'Grain scale'
 };
 
 export const isAsteroidClass = (phpclass: string | undefined): boolean => !!phpclass && phpclass in ASTEROID_CLASSES;
