@@ -583,7 +583,7 @@ describe('client/UI/confirm.js part A (the lobby buy dialogs)', () => {
         // One seed written out for readable diffs (its log, then its final state; the rest as a digest).
         const first = runTs(SPECS[0]!);
         await expectRecordedForAll('confirm.buy.firstSeed', [...first.log, ['final', first.state]], (e) => e, 400);
-    });
+    }, 60_000); // every seed in one test: 8 s alone, past the default 20 s under full-suite load
 
     it('guards: every dialog, row kind and branch is reached, and steps mostly do not throw', () => {
         const all = allLog;
