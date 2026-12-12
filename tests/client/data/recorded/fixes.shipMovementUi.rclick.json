@@ -1,0 +1,14 @@
+[
+{"ok":{"result":{"ok":"~undefined"},"log":[["deleteMove",7,"~undefined"]],"updates":[7],"speed":4}},
+{"ok":{"result":{"ok":"~undefined"},"log":[["deleteMove",7,"~undefined"],["deleteMove",7,"~undefined"]],"updates":[7],"speed":4}},
+{"ok":{"result":{"ok":"~undefined"},"log":[["doJink",7,1]],"updates":[7],"speed":4}},
+{"ok":{"result":{"ok":"~undefined"},"log":[["doJink",7,1],["doJink",7,1]],"updates":[7],"speed":4}},
+{"ok":{"result":{"ok":"~undefined"},"log":[["doJink",7,-1]],"updates":[7],"speed":4}},
+{"ok":{"result":{"ok":"~undefined"},"log":[["doJink",7,-1],["doJink",7,-1],["doJink",7,-1]],"updates":[7],"speed":4}},
+{"ok":{"result":{"ok":"~undefined"},"log":[["changeSpeed",7,true]],"updates":[7],"speed":4}},
+{"ok":{"result":{"ok":"~undefined"},"log":[],"updates":[7],"speed":10}},
+{"ok":{"result":{"ok":"~undefined"},"log":[["changeSpeed",7,false]],"updates":[7],"speed":4}},
+{"ok":{"result":{"ok":"~undefined"},"log":[],"updates":[7],"speed":0}},
+{"ok":{"result":{"ok":"~undefined"},"log":[["doMove",7,"~undefined"]],"updates":[7],"speed":4}},
+{"ok":{"result":{"ok":"~undefined"},"log":[["doMoveFully",7,"~undefined"]],"updates":[7],"speed":4}}
+]

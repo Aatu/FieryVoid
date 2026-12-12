@@ -1,21 +1,25 @@
 /**
- * Legacy vs TS: the ten weapon/ship effects in renderer/animationStrategy/animation/effects/.
- * Both worlds load the same ported-file order (TS publishes straight onto window, as the page
- * does), share the real seedrandom so every random roll matches, and record THREE objects, canvas
- * calls, particle buffers (digests), sounds and timers.
+ * The ten weapon/ship effects in renderer/animationStrategy/animation/effects/, against recordings
+ * (data/recorded/effects.*.json): the ported files published onto window (as the page does), the real
+ * seedrandom, and a record of THREE objects, canvas calls, particle buffers (digests), sounds and timers.
+ * Recorded from the TS as it is (tuned bolts, boltScale; missiles 50% slower, 3b13c27d6 MISSILE_SPEED_SCALE),
+ * and verified against legacy in the same run with those two features set back to the legacy speed and size
+ * (and the TS-only particle pixelRatio and SystemDestroyedEffect.craftLosses dropped): the rest matched.
  */
-import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { createHash } from 'node:crypto';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import ported from '../../source/public/client-ts/ported.json';
 import { DROPPED_FILES, loadPortedFiles } from '../../source/public/client-ts/publish';
-import { dropParticlePixelRatio } from './support/particlePixelRatio';
-import { boltScale } from '../../source/public/client-ts/renderer/animationStrategy/animation/effects/projectile';
 import { createFakeRenderer } from './support/fakeThree';
-import { createLegacyWorld, loadJQuery, loadSeedRandom, runInWorld, type LegacyWorld } from './support/legacyWorld';
+import { loadJQuery, loadSeedRandom, type LegacyWorld } from './support/legacyWorld';
 import { toPlain } from './support/plain';
+import { expectRecorded, expectRecordedForAll } from './support/recorded';
 import { installCanvasRecorder } from './support/recordingContext';
 
 const NEEDED = /mathlib|hexagon\/|HexagonMath|AbstractCanvas|coordinateConverter|sprite\/(LineSprite|TextSprite)|animationStrategy\/animation\//;
 const FILES = Object.keys(ported.game).filter((file) => NEEDED.test(file) && !DROPPED_FILES.includes(file));
+const LOG_SHOWN = 200;
+const THREE_SHOWN = 300;
 const SHADERS = ['effectVertexShader', 'effectFragmentShader', 'starVertexShader', 'starFragmentShader']
     .map((id) => `<script type="x-shader" id="${id}">/* ${id} */</script>`).join('');
 
@@ -145,13 +149,8 @@ async function scenario(C: LegacyWorld, seed: (s: string) => void, log: unknown[
 
 let realRandom: () => number;
 
-// TS-only: bolts slowed and shrunk (projectile.ts boltScale); compared as the legacy bolt, at 1
-const tunedBolts = { ...boltScale };
-afterAll(() => { Object.assign(boltScale, tunedBolts); });
 
 beforeAll(() => {
-    boltScale.speed = 1;
-    boltScale.size = 1;
     loadJQuery();
     loadSeedRandom();
     realRandom = Math.random;
@@ -165,60 +164,56 @@ afterEach(() => {
     document.body.innerHTML = '';
 });
 
+/** For the recording: the shared particle pool once, its buffers and reservations as size and SHA-256 (an effect
+ *  holding that same pool says so), so the scenario's parts stay readable in a small file. */
+function forRecording(parts: Record<string, unknown>): Record<string, unknown> {
+    const digest = (v: unknown) => { const json = JSON.stringify(v); return { length: json.length, sha256: createHash('sha256').update(json).digest('hex') }; };
+    const pool = JSON.stringify((parts.pool as Record<string, unknown>).emitterContainer);
+    const effect = (e: Record<string, unknown>) => (JSON.stringify(e.emitterContainer) === pool ? { ...e, emitterContainer: '~the pool' } : e);
+    const out: Record<string, unknown> = { ...parts };
+    for (const key of ['explosions', 'projectiles', 'others']) out[key] = (parts[key] as Array<Record<string, unknown>>).map(effect);
+    out.pool = { emitterContainer: (JSON.parse(pool) as Array<Record<string, unknown>>).map((e) => ({ ...e, buffers: digest(e.buffers), reservations: digest(e.reservations) })) };
+    return out;
+}
+
+/** The scenario in the TS world (the ported files published onto window, as the page does). */
+async function runTs() {
+    const tsLog: unknown[] = [];
+    document.body.innerHTML = SHADERS;
+    installCanvasRecorder(tsLog);
+    const tsFake = createFakeRenderer();
+    const savedGamedata = window.gamedata;
+    window.THREE = tsFake.THREE as unknown as typeof window.THREE;
+    window.Config = { HEX_SIZE: 50 };
+    window.ShipIcon = FakeShipIcon as unknown as Window['ShipIcon']; // only instanceof matters here
+    window.gamedata = { playAudio: true } as unknown as Window['gamedata'];
+    window.applyReplayPlaybackRate = ((a: { src: string }) => { tsLog.push(['playbackRate', a.src]); }) as unknown as Window['applyReplayPlaybackRate'];
+    vi.stubGlobal('Audio', createAudioClass(tsLog));
+    vi.spyOn(console, 'warn').mockImplementation((...a: unknown[]) => { tsLog.push(['warn', String(a[0])]); });
+    window.jQuery = window.jQuery ?? (() => undefined);
+    loadPortedFiles(FILES, window); // publish onto window, as the page does
+    const tsResult = await scenario(window as unknown as LegacyWorld, (s) => (Math as unknown as { seedrandom(s: string): void }).seedrandom(s), tsLog);
+    tsResult.three = toPlain(tsFake.log);
+    window.gamedata = savedGamedata;
+    vi.restoreAllMocks();
+    return { tsResult, tsLog };
+}
+
 describe('effects', () => {
-    it('produce the same particles, meshes, sounds, texts and timers as the legacy effects', async () => {
+    it('produce the particles, meshes, sounds, texts and timers as recorded', async () => {
         vi.useFakeTimers();
         Object.defineProperty(document, 'hidden', { value: false, configurable: true });
-        const legacyLog: unknown[] = [];
-        document.body.innerHTML = SHADERS;
-        installCanvasRecorder(legacyLog);
-        const legacyFake = createFakeRenderer();
-        const legacy = createLegacyWorld(['client/lib/seedRandom.js', ...FILES], {
-            THREE: legacyFake.THREE, document, $: window.$, Config: { HEX_SIZE: 50 },
-            ShipIcon: FakeShipIcon, gamedata: { playAudio: true }, Audio: createAudioClass(legacyLog),
-            applyReplayPlaybackRate: (a: { src: string }) => legacyLog.push(['playbackRate', a.src]),
-            setInterval: (fn: () => void, ms: number) => setInterval(fn, ms), clearInterval: (id: number) => clearInterval(id),
-            console: { warn: (...a: unknown[]) => legacyLog.push(['warn', String(a[0])]), log: () => undefined }
-        });
-        // The sandbox's window IS its global object, so `window.gamedata` inside the scenario must be it.
-        const savedGamedata = window.gamedata;
-        window.gamedata = legacy.gamedata;
-        const legacyResult = await scenario(legacy, (s) => runInWorld(legacy, `Math.seedrandom(${JSON.stringify(s)})`), legacyLog);
-        legacyResult.three = toPlain(legacyFake.log);
-        vi.restoreAllMocks();
-
-        const tsLog: unknown[] = [];
-        document.body.innerHTML = SHADERS;
-        installCanvasRecorder(tsLog);
-        const tsFake = createFakeRenderer();
-        window.THREE = tsFake.THREE as unknown as typeof window.THREE;
-        window.Config = { HEX_SIZE: 50 };
-        window.ShipIcon = FakeShipIcon as unknown as Window['ShipIcon']; // only instanceof matters here
-        window.gamedata = { playAudio: true } as unknown as Window['gamedata'];
-        window.applyReplayPlaybackRate = ((a: { src: string }) => { tsLog.push(['playbackRate', a.src]); }) as unknown as Window['applyReplayPlaybackRate'];
-        vi.stubGlobal('Audio', createAudioClass(tsLog));
-        vi.spyOn(console, 'warn').mockImplementation((...a: unknown[]) => { tsLog.push(['warn', String(a[0])]); });
-        window.jQuery = window.jQuery ?? (() => undefined);
-        loadPortedFiles(FILES, window); // publish onto window, as the page does
-        const tsResult = await scenario(window as unknown as LegacyWorld, (s) => (Math as unknown as { seedrandom(s: string): void }).seedrandom(s), tsLog);
-        tsResult.three = toPlain(tsFake.log);
-        window.gamedata = savedGamedata;
+        const { tsResult, tsLog } = await runTs();
 
         // Guards: the scenario really ran sounds, the laser fade-out timer and particle work.
-        const kinds = new Set((legacyLog as unknown[][]).map((e) => e[0]));
+        const kinds = new Set((tsLog as unknown[][]).map((e) => e[0]));
         for (const kind of ['Audio.play', 'Audio.pause', 'playbackRate', 'systemDestroyed.add', 'scene.add', 'scene.remove']) expect(kinds, kind).toContain(kind);
-        expect((legacyResult.three as unknown[]).length).toBeGreaterThan(500);
+        expect((tsResult.three as unknown[]).length).toBeGreaterThan(500);
 
-        // TS-only uniform (effect particles scaled by the pixel ratio): see support/particlePixelRatio.ts.
+        const { log, three, ...parts } = tsResult;
+        await expectRecorded(forRecording(parts), 'effects.parts');
+        await expectRecordedForAll('effects.log', log as unknown[], (e) => e, LOG_SHOWN);
+        await expectRecordedForAll('effects.three', three as unknown[], (e) => e, THREE_SHOWN);
 
-        dropParticlePixelRatio(tsResult);
-        // TS-only field (a destroyed fighter's fade after the killing shot, 50d52b5d2): SystemDestroyedEffect.craftLosses
-        const sde = tsResult.sde as Record<string, unknown>;
-        expect(sde.craftLosses).toEqual([]);
-        delete sde.craftLosses;
-
-        for (const key of Object.keys(legacyResult)) {
-            expect(tsResult[key], `scenario part "${key}"`).toEqual(legacyResult[key]);
-        }
     });
 });

@@ -1,0 +1,5 @@
+[
+{"ok":{"result":{"ok":{"id":"1_5_1","type":"normal","shooterid":1,"targetid":2,"weaponid":5,"calledid":-1,"turn":3,"firingMode":4,"shots":"~undefined","x":"null","y":"null","damageclass":"Sweeping","chance":100,"hitmod":0,"notes":"Split"}},"log":[],"orders":0}},
+{"ok":{"result":{"ok":"~undefined"},"log":[["error","Shade Modulator can only target Shaded units for Shade Enhancement!"]],"orders":0}},
+{"ok":{"result":{"ok":"~undefined"},"log":[["error","Shade Modulator can only target Shaded units for Shade Enhancement!"]],"orders":0}}
+]

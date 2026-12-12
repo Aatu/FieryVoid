@@ -1,0 +1,11 @@
+[
+{"ok":{"result":{"ok":"~undefined"},"selected":[1],"events":["WeaponSelected","SystemDataChanged"],"errors":[]}},
+{"ok":{"result":{"ok":"~undefined"},"selected":[2],"events":["WeaponSelected","SystemDataChanged"],"errors":[]}},
+{"ok":{"result":{"ok":"~undefined"},"selected":[3],"events":["WeaponSelected","SystemDataChanged"],"errors":[]}},
+{"ok":{"result":{"ok":"~undefined"},"selected":[1],"events":["WeaponSelected","SystemDataChanged"],"errors":[]}},
+{"ok":{"result":{"ok":"~undefined"},"selected":[],"events":[],"errors":["You cannot fire <b>Gun 2</b> and <b>Gun 1</b> together!"]}},
+{"ok":{"result":{"ok":"~undefined"},"selected":[3],"events":["WeaponSelected","SystemDataChanged"],"errors":[]}},
+{"ok":{"result":{"ok":"~undefined"},"selected":[1],"events":["WeaponSelected","SystemDataChanged"],"errors":[]}},
+{"ok":{"result":{"ok":"~undefined"},"selected":[2],"events":["WeaponSelected","SystemDataChanged"],"errors":[]}},
+{"ok":{"result":{"ok":"~undefined"},"selected":[3],"events":["WeaponSelected","SystemDataChanged"],"errors":[]}}
+]

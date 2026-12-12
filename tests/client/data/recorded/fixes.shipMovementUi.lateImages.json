@@ -1,0 +1,5 @@
+[
+{"ok":[["clear","b"],["draw","b","other.png"],["clear","a"],["draw","a","second.png"],["clear",null],["draw",null,"none.png"]]},
+{"ok":[["clear","a"],["draw","a","second.png"],["clear","b"],["draw","b","other.png"],["clear",null],["draw",null,"none.png"]]},
+{"ok":[["clear",null],["draw",null,"none.png"],["clear","a"],["draw","a","second.png"],["clear","b"],["draw","b","other.png"]]}
+]

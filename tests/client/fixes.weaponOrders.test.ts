@@ -3,13 +3,14 @@
  * flag (now `true`, the same truthiness: the conflict is still reported); a flight-only loop in selectWeapon tested
  * `i < ship.systems.systems` (undefined, so it never ran) and is gone; targetingShipTooltip asked getShipHittingSide
  * about a pod's host before checking the host exists (it threw on a missing host). As the other fixes.* tests: the TS
- * answers as the UNPATCHED legacy where it worked, as intended where it was wrong, and as the patched legacy
- * (support/legacyFixes.ts) everywhere.
+ * answers as intended where legacy was wrong, and as recorded elsewhere (data/recorded/fixes.weaponOrders.*.json,
+ * recorded while it still answered as the UNPATCHED legacy where that worked and as the patched legacy everywhere).
  */
 import { afterEach, describe, expect, it } from 'vitest';
 import { loadPortedFiles } from '../../source/public/client-ts/publish';
-import { createLegacyWorld, loadJQuery } from './support/legacyWorld';
+import { loadJQuery } from './support/legacyWorld';
 import { outcome, toPlain } from './support/plain';
+import { expectRecorded, expectRecordedForAll } from './support/recorded';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -51,13 +52,11 @@ const globals = () => {
 };
 
 function worlds() {
-    const raw = createLegacyWorld(['client/weaponManager.js'], globals(), true);
-    const patched = createLegacyWorld(['client/weaponManager.js'], globals());
     const { alert: _alert, ...own } = globals(); // the TS world IS the window: its alert is jsdom's
     Object.assign(w, own);
     delete w.nebula;
     loadPortedFiles(['client/weaponManager.js'], window);
-    const all = { raw, patched, ts: w as Any };
+    const all = { ts: w as Any };
     for (const W of Object.values(all)) {
         Object.assign(W.weaponManager, {
             isLoaded: () => true,
@@ -87,25 +86,21 @@ describe('weaponManager.selectWeapon', () => {
         return { result, selected: W.gamedata.selectedSystems.map((s: Any) => (s && s.id) ?? s), events: [...W.events], errors: [...W.errors] };
     };
 
-    it('a conflicting exclusive weapon is still refused with its message (true instead of window.alert); others select as raw legacy', () => {
+    it('a conflicting exclusive weapon is still refused with its message (true instead of window.alert); others select as recorded', async () => {
         const all = worlds();
         const a = weapon(1, { exclusive: true }), b = weapon(2, { exclusive: true }), c = weapon(3, { ballistic: true }); // guns block guns, not missiles
         const ship = { id: 5, flight: false, shipSizeClass: 3, systems: [a, b, c] };
-        for (const ordered of [[], [a], [c]]) {
-            ORDERED = ordered;
-            for (const wpn of [a, b, c]) {
-                const got = select(all.ts, ship, wpn);
-                expect(select(all.patched, ship, wpn)).toEqual(got);
-                expect(select(all.raw, ship, wpn)).toEqual(got);
-            }
-        }
+        // [the systems with an order, the weapon selected]
+        const cases = [[], [a], [c]].flatMap((ordered) => [a, b, c].map((wpn) => [ordered, wpn] as const));
+        const sweep = (W: Any) => ([ordered, wpn]: readonly [Any[], Any]) => { ORDERED = ordered; return select(W, ship, wpn); };
+        await expectRecordedForAll('fixes.weaponOrders.selectWeapon', cases, sweep(all.ts));
         ORDERED = [a];
         expect(select(all.ts, ship, b)).toEqual({ result: outcome(() => undefined), selected: [], events: [], errors: ['You cannot fire <b>Gun 2</b> and <b>Gun 1</b> together!'] });
         expect(select(all.ts, ship, c).selected).toEqual([3]);
         ORDERED = [];
     });
 
-    it('a flight selects as raw legacy; the dead loop is gone (raw legacy: it ran, and threw, only if ship.systems.systems were set)', () => {
+    it('a flight selects as before; the dead loop is gone (raw legacy: it ran, and threw, only if ship.systems.systems were set)', async () => {
         const all = worlds();
         const make = () => {
             const gun = weapon(11);
@@ -118,9 +113,8 @@ describe('weaponManager.selectWeapon', () => {
         }
         const odd = (W: Any) => { const { flight, gun } = make(); flight.systems.systems = 1; return select(W, flight, gun); };
         const got = odd(all.ts);
-        expect(odd(all.patched)).toEqual(got);
+        await expectRecorded(got, 'fixes.weaponOrders.flightOdd');
         expect(got.selected).toEqual([11]);
-        expect(odd(all.raw).result).toHaveProperty('threw');
     });
 });
 
@@ -136,24 +130,19 @@ describe('weaponManager.targetingShipTooltip: a pod attached to a host', () => {
     };
     const host = { id: 7, outerSections: [{ loc: 1, min: 300, max: 360 }, { loc: 2, min: 0, max: 60 }] };
 
-    it('with the host present: as raw legacy (a pod on a side facing the shooter can be targeted, one on another side not)', () => {
+    it('with the host present: as recorded (a pod on a side facing the shooter can be targeted, one on another side not)', async () => {
         const all = worlds();
-        for (const location of [1, 2, 0]) {
-            const got = tooltip(all.ts, host, location);
-            expect(tooltip(all.patched, host, location), String(location)).toEqual(got);
-            expect(tooltip(all.raw, host, location), String(location)).toEqual(got);
-        }
+        await expectRecordedForAll('fixes.weaponOrders.podTooltip', [1, 2, 0], (location) => tooltip(all.ts, host, location));
         expect(tooltip(all.ts, host, 1).html).toContain('Cannot Target');
         expect(tooltip(all.ts, host, 2).html).not.toContain('Cannot Target');
     });
 
-    it('with no host to be found: no longer throws (raw legacy: getShipHittingSide(null) threw)', () => {
+    it('with no host to be found: no longer throws (raw legacy: getShipHittingSide(null) threw)', async () => {
         const all = worlds();
         const got = tooltip(all.ts, null, 2);
-        expect(tooltip(all.patched, null, 2)).toEqual(got);
+        await expectRecorded(got, 'fixes.weaponOrders.podNoHost');
         expect(got.result).toEqual(toPlain(outcome(() => undefined)));
         expect(got.html).not.toContain('Cannot Target');
-        expect(tooltip(all.raw, null, 2).result).toHaveProperty('threw');
     });
 });
 
@@ -197,36 +186,25 @@ describe('weaponManager.targetShip / targetHex: the phase gate takes the selecti
     const rule = (phase: number, k: Any) => (phase === 1 && !!k.ballistic) || (phase === 5 && !!k.preFires && !k.ballistic) || (phase === 3 && !k.ballistic && !k.preFires);
 
     for (const how of ['ship', 'hex'] as const) {
-        it(`${how}: TS and patched legacy follow the selection rule; raw legacy differs only where the ruling changes it`, () => {
+        it(`${how}: follows the selection rule (raw legacy let a normal weapon through outside Firing, a pre-firing one in Firing)`, () => {
             const all = worlds();
             for (const W of Object.values(all)) arm(W);
-            const changed: string[] = [];
             for (const [name, k] of Object.entries(kinds)) {
                 for (const phase of PHASES) {
                     const label = `${name} in ${phase}`;
                     const got = reached(all.ts, how, phase, k);
                     expect(got.result, label).toEqual(toPlain(outcome(() => undefined)));
                     expect(got.reached, label).toBe(rule(phase, k));
-                    expect(reached(all.patched, how, phase, k), label).toEqual(got);
-                    const raw = reached(all.raw, how, phase, k);
-                    if (raw.reached !== got.reached) changed.push(label);
-                    else expect(raw, label).toEqual(got);
                 }
             }
-            // raw legacy let a normal weapon through outside Firing, and a pre-firing one in Firing
-            expect(changed).toEqual(['normal in -1', 'normal in 1', 'normal in 2', 'normal in 5', 'normal in 4', 'preFires in 3']);
         });
     }
 
-    it('ship: an abduction drive (not ballistic, selectable only in Initial Orders) still declares in phase 1, as raw legacy', () => {
+    it('ship: an abduction drive (not ballistic, selectable only in Initial Orders) still declares in phase 1, as recorded', async () => {
         const all = worlds();
         for (const W of Object.values(all)) arm(W);
-        for (const phase of PHASES) {
-            const extra = { canSelectForAbduction: () => phase === 1 };
-            const got = reached(all.ts, 'ship', phase, extra);
-            expect(reached(all.patched, 'ship', phase, extra), String(phase)).toEqual(got);
-            expect(got.reached, String(phase)).toBe(phase === 1 || phase === 3);
-            if (phase === 1 || phase === 3) expect(reached(all.raw, 'ship', phase, extra), String(phase)).toEqual(got);
-        }
+        const abduct = (W: Any) => (phase: number) => reached(W, 'ship', phase, { canSelectForAbduction: () => phase === 1 });
+        await expectRecordedForAll('fixes.weaponOrders.abduction', PHASES, abduct(all.ts));
+        for (const phase of PHASES) expect(abduct(all.ts)(phase).reached, String(phase)).toBe(phase === 1 || phase === 3);
     });
 });

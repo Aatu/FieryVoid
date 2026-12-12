@@ -3,15 +3,15 @@
  * dock order with count 0 as a whole flight (o.count || f.flightSize || 1) - in both the per-flight Dock helper
  * (findEligibleCarriersForDock) and the carrier's Recover helper (findEligibleFlightsForDocking). The server refuses a
  * count-0 order (HangarOps::canShipReceive, "invalid count"), so it lands nothing and now costs nothing, as the
- * custom-fighter cap already counted it. As the other fixes.* tests: the TS answers as the UNPATCHED legacy where it
- * worked, as intended where it was wrong, and as the patched legacy (support/legacyFixes.ts) everywhere.
+ * custom-fighter cap already counted it. As the other fixes.* tests: the TS answers as intended where legacy was wrong,
+ * and as recorded elsewhere (data/recorded/fixes.tooltips.*.json, recorded while it still answered as the patched legacy).
  */
 import { afterEach, describe, expect, it } from 'vitest';
 import { createShipTooltipMenu } from '../../source/public/client-ts/UI/shipTooltipMenu';
 import { createShipTooltipFireMenu, publishShipTooltipFireMenuGlobals } from '../../source/public/client-ts/UI/shipTooltipFireMenu';
 import { createHangarShared } from '../../source/public/client-ts/hangarShared';
-import { createLegacyWorld } from './support/legacyWorld';
 import { outcome } from './support/plain';
+import { expectRecordedForAll } from './support/recorded';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -54,7 +54,6 @@ function fixture(count: Any, redline?: Redline) {
     return { ships, globals };
 }
 
-const FILES = ['client/UI/shipTooltipMenu.js', 'client/UI/shipTooltipFireMenu.js'];
 /** Flight 10's dock offer (total craft) and the carrier's recover offer for flight 10 (single bay / combined fit). */
 function ask(W: Any, ships: Any[]) {
     return {
@@ -64,15 +63,13 @@ function ask(W: Any, ships: Any[]) {
     };
 }
 function answers(count: Any, redline?: Redline, q: (W: Any, ships: Any[]) => unknown = ask) {
-    const raw = (() => { const { ships, globals } = fixture(count, redline); return q(createLegacyWorld(FILES, globals, true), ships); })();
-    const patched = (() => { const { ships, globals } = fixture(count, redline); return q(createLegacyWorld(FILES, globals), ships); })();
     const { ships, globals } = fixture(count, redline);
     for (const k of KEYS) delete w[k];
     Object.assign(w, globals);
     w.ShipTooltipMenu = createShipTooltipMenu();
     w.ShipTooltipFireMenu = createShipTooltipFireMenu(w.ShipTooltipMenu, window);
     publishShipTooltipFireMenuGlobals(window);
-    return { raw, patched, ts: q(w, ships) };
+    return { ts: q(w, ships) };
 }
 
 /** Flight 10 as the Dock dialog sees the carrier and the Recover dialog sees the flight: redline excess, bays. */
@@ -87,19 +84,13 @@ function askRedline(W: Any, ships: Any[]) {
 describe('shipTooltipFireMenu custom combat category cap', () => {
     it('a queued count-0 dock costs nothing (raw legacy charged a whole flight of 6 against the cap of 9)', () => {
         for (const count of [0, undefined]) {
-            const { raw, patched, ts } = answers(count);
+            const { ts } = answers(count);
             expect(ts, String(count)).toEqual({ dock: outcome(() => [[1, 9]]), recover: outcome(() => [[1, true]]) });
-            expect(patched).toEqual(ts);
-            expect(raw).toEqual({ dock: outcome(() => [[1, 3]]), recover: outcome(() => []) });
         }
     });
 
-    it('a queued order with craft counts them, as raw legacy', () => {
-        for (const count of [2, '2', 6]) {
-            const { raw, patched, ts } = answers(count);
-            expect(patched, String(count)).toEqual(ts);
-            expect(raw, String(count)).toEqual(ts);
-        }
+    it('a queued order with craft counts them, as recorded', async () => {
+        await expectRecordedForAll('fixes.tooltips.craftCounts', [2, '2', 6], (count) => answers(count).ts);
         expect(answers(2).ts).toEqual({ dock: outcome(() => [[1, 7]]), recover: outcome(() => [[1, true]]) });
         expect(answers(6).ts).toEqual({ dock: outcome(() => [[1, 3]]), recover: outcome(() => []) });
     });
@@ -112,12 +103,8 @@ describe('findEligibleFlightsForDocking: a Redline Pilot\'s landing (Recover), a
             const may = answers(2, { flightSpeed: 10, bonus, mayLand: true }, askRedline);
             const excess = 2 - bonus;
             expect(may.ts).toEqual({ dock: outcome(() => [[1, excess]]), recover: outcome(() => [[1, excess]]) });
-            expect(may.patched).toEqual(may.ts);
-            expect(may.raw).toEqual({ dock: outcome(() => [[1, excess]]), recover: outcome(() => []) });
             const mayNot = answers(2, { flightSpeed: 10, bonus, mayLand: false }, askRedline);
             expect(mayNot.ts).toEqual({ dock: outcome(() => []), recover: outcome(() => []) });
-            expect(mayNot.patched).toEqual(mayNot.ts);
-            expect(mayNot.raw).toEqual(mayNot.ts);
         }
     });
 
@@ -126,8 +113,6 @@ describe('findEligibleFlightsForDocking: a Redline Pilot\'s landing (Recover), a
             for (const mayLand of [true, false]) {
                 const r = answers(2, { flightSpeed, bonus: 0, mayLand }, askRedline);
                 expect(r.ts).toEqual({ dock: outcome(() => [[1, 0]]), recover: outcome(() => [[1, 0]]) });
-                expect(r.patched).toEqual(r.ts);
-                expect(r.raw).toEqual({ dock: outcome(() => [[1, 0]]), recover: outcome(() => [[1, undefined]]) });
             }
         }
     });

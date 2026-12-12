@@ -2,16 +2,16 @@
  * ts-client-fixes: stealth systems read off ships that don't have them. A Torvalus ship without a ShadingField (the Black
  * Dagger carries an AlphaShadingField) made weaponManager.isHidden throw, so every fire click from it threw; the same
  * for a Cloaking ship without a CloakingDevice; and a Shade Modulator in mode 4 aimed at such a ship threw instead of
- * showing its error. As the other fixes.* tests: the TS answers as the UNPATCHED legacy where it worked, as intended
- * where it threw, and as the patched legacy (support/legacyFixes.ts) everywhere.
+ * showing its error. As the other fixes.* tests: the TS answers as intended where legacy threw, and as recorded
+ * everywhere (data/recorded/fixes.stealth.*.json, recorded while it still answered as the patched legacy).
  *
  * targetShip's ram warning and cancelFire are checked in weaponManager.orders.compare.test.ts (its guards).
  */
 import { afterEach, describe, expect, it } from 'vitest';
 import { loadPortedFiles } from '../../source/public/client-ts/publish';
-import { CLASS_FILE_ORDER, legacyClassWorld, tsClassWorld, type ClassWorld } from './support/classFiles';
-import { createLegacyWorld } from './support/legacyWorld';
+import { CLASS_FILE_ORDER, tsClassWorld, type ClassWorld } from './support/classFiles';
 import { outcome } from './support/plain';
+import { expectRecordedForAll } from './support/recorded';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -42,32 +42,25 @@ const SHIPS: Array<[string, Any]> = [
 ];
 
 describe('weaponManager.isHidden', () => {
-    it('a ship without the stealth system is not hidden (raw legacy threw); the rest as raw legacy', () => {
-        const globals = () => ({ shipManager: shipManager(), gamedata: {} });
-        const raw = createLegacyWorld(['client/weaponManager.js'], globals(), true);
-        const patched = createLegacyWorld(['client/weaponManager.js'], globals());
-        Object.assign(w, globals());
+    it('a ship without the stealth system is not hidden (raw legacy threw)', () => {
+        Object.assign(w, { shipManager: shipManager(), gamedata: {} });
         loadPortedFiles(['client/weaponManager.js'], window);
         const ts = w;
         const want = [true, false, false, true, false, false, false];
         SHIPS.forEach(([label, ship], i) => {
             const got = outcome(() => ts.weaponManager.isHidden(ship));
             expect(got, label).toEqual(outcome(() => want[i]));
-            expect(outcome(() => patched.weaponManager.isHidden(ship)), label).toEqual(got);
-            const legacy = outcome(() => raw.weaponManager.isHidden(ship));
-            if (/AlphaShadingField|no device/.test(label)) expect(legacy, label).not.toEqual(got); // raw legacy threw
-            else expect(legacy, label).toEqual(got);
         });
     });
 });
 
 describe('ShadeModulator.doMultipleFireOrders, mode 4', () => {
-    it('a Torvalus target without a ShadingField gets the error (raw legacy threw); with one, as raw legacy', () => {
+    it('a Torvalus target without a ShadingField gets the error (raw legacy threw); with one, as recorded', async () => {
         const file = 'client/model/weapon/supportWeapons.js';
         const before = CLASS_FILE_ORDER.slice(0, CLASS_FILE_ORDER.indexOf(file));
         const tsW = tsClassWorld(1, [file], before);
         open.push(tsW);
-        const worlds = { raw: legacyClassWorld(1, [file], before, true).W, patched: legacyClassWorld(1, [file], before).W, ts: tsW.W };
+        const worlds = { ts: tsW.W };
         const run = (W: Any, target: Any) => {
             const log: unknown[] = [];
             W.shipManager = shipManager();
@@ -79,18 +72,11 @@ describe('ShadeModulator.doMultipleFireOrders, mode 4', () => {
             const result = outcome(() => mod.doMultipleFireOrders(shooter, { id: 2, ...target }, mod));
             return { result, log, orders: mod.fireOrders.length };
         };
-        for (const [label, ship] of SHIPS.slice(0, 3)) {
-            const got = run(worlds.ts, ship);
-            expect(run(worlds.patched, ship), label).toEqual(got);
-            const legacy = run(worlds.raw, ship);
-            if (label.includes('Alpha')) {
-                expect(got.log, label).toEqual([['error', 'Shade Modulator can only target Shaded units for Shade Enhancement!']]);
-                expect(got.orders).toBe(0);
-                expect(legacy.result, label).not.toEqual(got.result); // raw legacy threw
-            } else {
-                expect(legacy, label).toEqual(got);
-            }
-        }
+        const torvalus = SHIPS.slice(0, 3);
+        await expectRecordedForAll('fixes.stealth.shadeModulator', torvalus, ([, ship]) => run(worlds.ts, ship));
+        const alpha = run(worlds.ts, SHIPS[2]![1]);
+        expect(alpha.log).toEqual([['error', 'Shade Modulator can only target Shaded units for Shade Enhancement!']]);
+        expect(alpha.orders).toBe(0);
         // the inactive field gets the error, the active one an order: both paths are reached
         expect(run(worlds.ts, SHIPS[1]![1]).log).toHaveLength(1);
         expect(JSON.stringify(run(worlds.ts, SHIPS[0]![1]).result)).toContain('Split'); // the returned order

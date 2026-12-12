@@ -1,0 +1,7 @@
+[
+{"ok":{"result":{"ok":"~undefined"},"log":[["error","Cannot change Shield Reinforcement after weapon is targeted."]],"power":[{"id":null,"shipid":7,"systemid":5,"type":2,"turn":3,"amount":1}]}},
+{"ok":{"result":{"ok":"~undefined"},"log":[["error","Cannot change Shield Reinforcement after weapon is targeted."]],"power":[{"id":9,"shipid":7,"systemid":5,"type":2,"turn":3,"amount":2}]}},
+{"ok":{"result":{"ok":"~undefined"},"log":[["error","Cannot change Shield Reinforcement after weapon is targeted."]],"power":[{"id":9,"shipid":7,"systemid":5,"type":2,"turn":3,"amount":3}]}},
+{"ok":{"result":{"ok":"~undefined"},"log":[],"power":[]}},
+{"ok":{"result":{"ok":"~undefined"},"log":[],"power":[{"id":9,"shipid":7,"systemid":5,"type":2,"turn":3,"amount":1}]}}
+]
