@@ -39,7 +39,7 @@ import { fighterOverlayAlpha, overlayAlpha, setOverlayColour, type OverlaySource
 import { applyColours, modelMaterials, ownMaterials } from './modelColours';
 import { DEFAULT_MODEL_SCALE, type ModelSettings, ShipModelCatalog, shipModelCatalog, type SpinSettings } from './shipModelCatalog';
 import { isMapBackgroundOff } from './terrain/StarField';
-import { asteroidKindOf, asteroidLook, buildAsteroids, type AsteroidKind } from './asteroids3D';
+import { asteroidKindOf, asteroidLook, buildAsteroids, PROCEDURAL_PREFIX, tumbleAsteroids, type AsteroidKind } from './asteroids3D';
 
 /** Share of the image's width the model's length takes (the ship images fill nearly all of theirs). */
 export const FIT_TO_IMAGE = 0.95;
@@ -443,6 +443,8 @@ export class ShipModels3D {
                 const spin = settings?.spin ?? null;
                 const turning = applySpin(holder, spin, spin ? spinAngle(spin, time, icon.ship.id) : 0);
                 if (turning && spin!.rpm !== 0 && inView(icon.mesh, focus)) this.spinningInView = true;
+                // a field of asteroids' rocks tumble (asteroids3D.ts)
+                if (holder.userData.path?.startsWith?.(PROCEDURAL_PREFIX) && tumbleAsteroids(holder, time) && inView(icon.mesh, focus)) this.spinningInView = true;
                 // only what is on the board: a ship destroyed in an earlier turn has its icon taken off it
                 if (!holder.visible || !onBoard(icon.mesh, scene)) continue;
                 holder.userData.icon = icon;

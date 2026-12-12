@@ -7,7 +7,7 @@
 // - The look (AsteroidSettings) is one shared set, tuned in the ship editor (editor/asteroidPanel.ts) and kept in
 //   img/3d/ships.json's "_default" entry ("asteroids"); a change bumps asteroidLook.version, and the models rebuild.
 // - Frame: game units, x along the unit's facing, z up; ShipModels3D places it as it does a fitted model (its fit 1).
-import { BufferAttribute, BufferGeometry, Color, Group, IcosahedronGeometry, Mesh, MeshStandardMaterial, Vector3 } from 'three';
+import { BufferAttribute, BufferGeometry, Color, Group, IcosahedronGeometry, Mesh, MeshStandardMaterial, type Object3D, Quaternion, Vector3 } from 'three';
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 export interface AsteroidSettings {
@@ -136,11 +136,36 @@ export function buildAsteroids(kind: AsteroidKind, seed: number, hexes: readonly
         const mesh = new Mesh(rockGeometry(radius, random, look), material);
         mesh.position.set(at.x, at.y, (random() - 0.5) * radius * 1.2);
         mesh.rotation.set(random() * Math.PI * 2, random() * Math.PI * 2, random() * Math.PI * 2);
+        // a gentle tumble round an axis of its own; the smaller, the quicker
+        const rpm = lerp(TUMBLE_RPM[0], TUMBLE_RPM[1], random()) * (field.radius[1] / Math.max(radius, 1)) ** 0.5 * (random() < 0.5 ? -1 : 1);
+        mesh.userData.tumble = { axis: randomAxis(random), rpm, phase: random() * Math.PI * 2, base: mesh.quaternion.clone() };
         group.add(mesh);
     }
     group.name = 'asteroid';
     return group;
 }
+
+/** A field rock's tumble, turns a minute (before its size's speed-up). */
+const TUMBLE_RPM: [number, number] = [0.25, 0.7];
+
+function randomAxis(random: () => number): Vector3 {
+    const z = random() * 2 - 1, angle = random() * Math.PI * 2, r = Math.sqrt(1 - z * z);
+    return new Vector3(Math.cos(angle) * r, Math.sin(angle) * r, z);
+}
+
+/** Turns a field's rocks to their tumble at `time` (ms); false if the model has none (a multi-hex body). */
+export function tumbleAsteroids(model: Object3D, time: number): boolean {
+    let any = false;
+    model.traverse((object) => {
+        const tumble = object.userData.tumble as { axis: Vector3; rpm: number; phase: number; base: Quaternion } | undefined;
+        if (!tumble) return;
+        any = true;
+        const angle = tumble.phase + tumble.rpm * time / 60000 * Math.PI * 2;
+        object.quaternion.copy(tumble.base).premultiply(turn.setFromAxisAngle(tumble.axis, angle));
+    });
+    return any;
+}
+const turn = new Quaternion();
 
 /** One rock: an ellipsoid of about the radius, lumpy and cratered. */
 function rockGeometry(radius: number, random: () => number, look: AsteroidSettings): BufferGeometry {
