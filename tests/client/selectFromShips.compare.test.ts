@@ -1,9 +1,10 @@
 /**
- * Legacy vs TS: client/UI/SelectFromShips.js (window.SelectFromShips, the hex stack picker; its constructor is
+ * Recorded results (data/recorded/selectFromShips.*.json, recorded while still compared with the frozen legacy client,
+ * so they hold what legacy answered) for client/UI/SelectFromShips.js (window.SelectFromShips, the hex stack picker; its constructor is
  * named HexPicker).
  *
- * Only SelectFromShips.js is loaded for real. Its collaborators are still legacy and are recorders built per world
- * from the same seeded fixture (support/recorder), whose answers are functions of the ships' own fields, so identical
+ * Only SelectFromShips.js is loaded for real. Its collaborators are still legacy and are recorders built per run
+ * from the seeded fixture (support/recorder), whose answers are functions of the ships' own fields, so identical
  * units describe identically and collapse into runs: gamedata (gamephase, turn, isTerrain, isMyShip,
  * isMyorMyTeamShip, isPlayerInGame, getDistinctTeamCount, getTeamColorRGB, the optional getMidTeamColorRGB,
  * getShip), shipManager (getTurnDeployed, systems.getSystemByName -> a mineStealth system, getActiveFighterCount,
@@ -15,7 +16,7 @@
  * picker in or out of the sheet, docked elsewhere, free and overlapping or not, dragged; optional members missing),
  * matchMedia (coarse or not, or missing), navigator.vibrate (or missing), the viewport size and a layout stub
  * (jsdom has none: the picker's and the tooltip's sizes and rectangles follow their content and inline position).
- * hexagon.Offset is one real class shared by both worlds, so `instanceof` works.
+ * hexagon.Offset is one real class, so `instanceof` works.
  *
  * The page's real jQuery and jsdom DOM are shared. A seeded driver builds pickers for seeded stacks (ships, flights,
  * mines incl. stealthy ones, terrain, clones that collapse into runs, own/ally/enemy, several teams) and payloads
@@ -24,17 +25,24 @@
  * mouseover/out, pointer down/move/up/leave by mouse/touch/pen with the long-press clock stepped), keys on the document
  * (Escape, arrows, Home/End, Tab, Enter, Space) with focus seeded, and calls every prototype method directly, between
  * changes to the selection, phase, turn, viewport, zoom and tooltip. After every step: the result or thrown error,
- * the DOM, the picker's fields (its model as row keys), the focus and the phase strategy's selection.
+ * the DOM, the picker's fields (its model as row keys), the focus and the phase strategy's selection; recorded per seed as a log length and a digest.
  */
+import { createHash } from 'node:crypto';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { loadPortedFiles } from '../../source/public/client-ts/publish';
-import { createLegacyWorld, loadJQuery } from './support/legacyWorld';
+import { loadJQuery } from './support/legacyWorld';
+import { expectRecorded, expectRecordedForAll } from './support/recorded';
 import { forInKeys, outcome, toPlain } from './support/plain';
 import { createRecorder, summarise } from './support/recorder';
 import { createRandom } from './support/random';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
+
+/** A SHA-256 of a seed's whole result (plain data; undefined kept as "~undefined"), for results too big to write out. */
+function sha256Of(result: unknown): string {
+    return createHash('sha256').update(JSON.stringify(result, (_k, v) => (v === undefined ? '~undefined' : v))).digest('hex');
+}
 
 loadJQuery();
 const jq: Any = (window as Any).jQuery;
@@ -513,27 +521,6 @@ function prepare() {
     (document.activeElement as HTMLElement | null)?.blur?.();
 }
 
-function runLegacy(spec: Spec): Result {
-    const env = newEnv();
-    active = env;
-    const fx = makeFixture(spec.seed);
-    vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'], now: 1_700_000_000_000 });
-    try {
-        prepare();
-        const C = makeCollaborators(fx, spec, env);
-        const state = { coarse: false };
-        const globals: Record<string, unknown> = {
-            ...C.globals, $: jq, jQuery: jq, document, navigator, innerWidth: 1600, innerHeight: 900,
-            setTimeout: (...a: Any[]) => (globalThis.setTimeout as Any)(...a), clearTimeout: (t: Any) => globalThis.clearTimeout(t)
-        };
-        const mm = makeMatchMedia(spec, state);
-        if (mm) globals.matchMedia = mm;
-        const W = createLegacyWorld(FILES, globals);
-        const shape = shapeOf(W.SelectFromShips);
-        withVibrate(spec, () => runSteps({ SFS: W.SelectFromShips, set: (k, v) => { if (k === '__coarse') state.coarse = v as boolean; else W[k] = v; } }, fx, spec, C, env));
-        return { log: env.log, stats: env.stats, shape };
-    } finally { vi.useRealTimers(); }
-}
 
 function runTs(spec: Spec): Result {
     const env = newEnv();
@@ -578,29 +565,33 @@ const SPECS: Spec[] = Array.from({ length: Number(process.env.SFS_N || 24) }, (_
 afterEach(() => { vi.useRealTimers(); });
 
 describe('client/UI/SelectFromShips.js', () => {
-    it('publishes the same constructor, prototype and members', () => {
-        const legacy = runLegacy({ ...SPECS[0]!, rounds: 0 });
+    it('publishes the same constructor, prototype and members', async () => {
         const ts = runTs({ ...SPECS[0]!, rounds: 0 });
-        expect(ts.shape).toEqual(legacy.shape);
-        expect((legacy.shape as Any).name).toBe('HexPicker');
-        expect((legacy.shape as Any).keys.length).toBeGreaterThan(18);
+        await expectRecorded(ts.shape, 'selectFromShips.shape');
+        expect((ts.shape as Any).name).toBe('HexPicker');
+        expect((ts.shape as Any).keys.length).toBeGreaterThan(18);
     });
 
-    describe.each(SPECS.map((s) => [`seed ${s.seed} (mm ${s.matchMedia}, dock ${s.dock}, ew ${s.ew}, wm ${s.weaponManager}, confirm ${s.confirm}, teams ${s.teams})`, s] as const))('%s', (_label, spec) => {
-        it('gives the same results, call logs, DOM, focus and picker state', () => {
-            const legacy = runLegacy(spec);
+    it('every seed: results, call logs, DOM, focus and picker state', async () => {
+        // A seed's result is too big to write out: each seed is recorded as its log length and a digest.
+        const lines: unknown[] = [];
+        let first: Any = null;
+        for (const spec of SPECS) {
             const ts = runTs(spec);
-            ts.log.forEach((entry, i) => expect([i, entry]).toEqual([i, legacy.log[i]]));
-            expect(ts.log.length).toBe(legacy.log.length);
-        });
-    });
+            if (spec === SPECS[0]) first = ts;
+            lines.push({ seed: spec.seed, log: ts.log.length, sha256: sha256Of({ log: ts.log }) });
+        }
+        await expectRecorded(lines, 'selectFromShips.seeds');
+        // Seed 1 written out (its log as far as ~100 KB, the rest as a digest), so a change shows as a readable diff.
+        await expectRecordedForAll('selectFromShips.firstSeed', first.log, (e) => e, 110);
+    }, 600000);
 
     it('guards: every method, every gesture, deploy and dock actions, runs, sheet, badges, few throws', () => {
         const total: Record<string, number> = {};
         const steps: Any[] = [];
         const calls: Record<string, number> = {};
         for (const spec of SPECS.slice(0, 16)) {
-            const r = runLegacy(spec);
+            const r = runTs(spec);
             for (const [k, v] of Object.entries(r.stats)) total[k] = (total[k] ?? 0) + v;
             for (const e of r.log as Any[]) {
                 if (e[0] === 'step') steps.push(e);
@@ -610,7 +601,7 @@ describe('client/UI/SelectFromShips.js', () => {
         const counts: Record<string, number> = {};
         const soft = (name: string, n: number, min: number) => { counts[name] = n; expect.soft(n, name).toBeGreaterThanOrEqual(min); };
         const sum = (prefix: string) => Object.entries(total).filter(([k]) => k.startsWith(prefix)).reduce((a, [, v]) => a + v, 0);
-        const shape = runLegacy({ ...SPECS[0]!, rounds: 0 }).shape as Any;
+        const shape = runTs({ ...SPECS[0]!, rounds: 0 }).shape as Any;
         for (const k of shape.keys) soft(`m:${k}`, total[`m:${k}`] ?? 0, 30);
         for (const k of ['row', 'run', 'grouphead', 'details', 'action', 'close', 'back']) soft(`click:${k}`, total[`click:${k}`] ?? 0, 10);
         for (const k of ['enter', 'leave', 'pointerenter']) soft(`hover:${k}`, total[`hover:${k}`] ?? 0, 20);

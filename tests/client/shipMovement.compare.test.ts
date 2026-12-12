@@ -1,10 +1,11 @@
 /**
- * Legacy vs TS: client/UI/shipMovement.js (window.UI.shipMovement, the movement icons around a ship) and
+ * Recorded results (data/recorded/shipMovement.*.json, recorded while still compared with the frozen legacy client,
+ * so they hold what legacy answered) for client/UI/shipMovement.js (window.UI.shipMovement, the movement icons around a ship) and
  * client/ShipMovementCallbacks.js (the handler class the icons call).
  *
- * Both files are loaded for real into each world (the legacy sandbox; the port through loadPortedFiles), and the
- * handler the UI is given is usually a real ShipMovementCallbacks of the same world, so a click goes icon -> UI ->
- * callbacks -> shipManager.movement. Everything else is a recorder built per world from the same seeded answers
+ * Both files are loaded for real (through loadPortedFiles), and the
+ * handler the UI is given is usually a real ShipMovementCallbacks, so a click goes icon -> UI ->
+ * callbacks -> shipManager.movement. Everything else is a recorder built per run from the seeded answers
  * (support/recorder): shipManager.movement's many can* / is* / get* questions (true and false, at a per-step rate
  * from never to always), its do* orders (deleteMove takes a row off now and then, so "undo all" loops end),
  * shipManager.getShipDoMAngle / getShipHeadingAngle (around the 90 / 270 flips), gamedata (gamephase, getShip),
@@ -20,11 +21,13 @@
  * loads, dispatches real DOM events on the icons (click, touchstart, contextmenu, mousedown...), calls every
  * UI.shipMovement method and every ShipMovementCallbacks prototype method directly, and steps the clock. After every
  * step: the result or thrown error, the DOM, each icon's .data('movement-type'), the object's non-function fields,
- * the fake event and the ships. Compared entry by entry, with the call logs between.
+ * the fake event and the ships. Recorded per seed as a log length and a digest, with the call logs between.
  */
+import { createHash } from 'node:crypto';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { loadPortedFiles } from '../../source/public/client-ts/publish';
-import { createLegacyWorld, loadJQuery } from './support/legacyWorld';
+import { loadJQuery } from './support/legacyWorld';
+import { expectRecorded, expectRecordedForAll } from './support/recorded';
 import { forInKeys, outcome, toPlain } from './support/plain';
 import { createRecorder, summarise } from './support/recorder';
 import { createRandom } from './support/random';
@@ -33,6 +36,11 @@ import { SHIP_MOVEMENT_MARKUP } from './support/shipMovementMarkup';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
+
+/** A SHA-256 of a seed's whole result (plain data; undefined kept as "~undefined"), for results too big to write out. */
+function sha256Of(result: unknown): string {
+    return createHash('sha256').update(JSON.stringify(result, (_k, v) => (v === undefined ? '~undefined' : v))).digest('hex');
+}
 
 loadJQuery();
 const jq: Any = (window as Any).jQuery;
@@ -81,7 +89,7 @@ function makeFixture(seed: number) {
 }
 type Fixture = ReturnType<typeof makeFixture>;
 
-/** One world's collaborators: a recorder for the legacy managers, and the hand-written stubs. */
+/** One run's collaborators: a recorder for the legacy managers, and the hand-written stubs. */
 function makeCollaborators(fx: Fixture, spec: Spec, env: Env) {
     const A = createRandom(spec.seed * 7 + 3); // the answers' own stream, consumed in call order
     const b = (name: string) => () => { const v = A.chance(env.p); bump(`${name}:${v}`); return v; };
@@ -382,20 +390,6 @@ function withConsole<T>(f: () => T): T {
     try { return f(); } finally { console.log = log; }
 }
 
-function runLegacy(spec: Spec): Result {
-    const env = newEnv();
-    active = env;
-    const fx = makeFixture(spec.seed);
-    vi.useFakeTimers({ toFake: ['Date'], now: 1_700_000_000_000 });
-    try {
-        setupDom(createRandom(spec.seed + 1));
-        const C = makeCollaborators(fx, spec, env);
-        const W = createLegacyWorld(FILES, { ...C.globals, $: jq, jQuery: jq, document, Date: globalThis.Date, console: { log: logFn('console.log'), error: console.error } });
-        const shape = shapeOf(W.UI, W.ShipMovementCallbacks);
-        runSteps({ S: W.UI.shipMovement, SMC: W.ShipMovementCallbacks, set: (k, v) => { W[k] = v; } }, fx, spec, C, env);
-        return { log: env.log, stats: env.stats, shape };
-    } finally { vi.useRealTimers(); }
-}
 
 function runTs(spec: Spec): Result {
     const env = newEnv();
@@ -433,36 +427,40 @@ const SPECS: Spec[] = Array.from({ length: Number(process.env.SM_N || 36) }, (_,
 afterEach(() => { vi.useRealTimers(); });
 
 describe('client/UI/shipMovement.js and client/ShipMovementCallbacks.js', () => {
-    it('publish the same members, in the same order, with the same names', () => {
-        const legacy = runLegacy({ ...SPECS[0]!, rounds: 0 });
+    it('publish the same members, in the same order, with the same names', async () => {
         const ts = runTs({ ...SPECS[0]!, rounds: 0 });
-        expect(ts.shape).toEqual(legacy.shape);
-        expect((legacy.shape as Any).smKeys.length).toBeGreaterThan(100);
-        expect((legacy.shape as Any).smcKeys.length).toBeGreaterThan(35);
+        await expectRecorded(ts.shape, 'shipMovement.shape');
+        expect((ts.shape as Any).smKeys.length).toBeGreaterThan(100);
+        expect((ts.shape as Any).smcKeys.length).toBeGreaterThan(35);
     });
 
-    describe.each(SPECS.map((s) => [`seed ${s.seed} (mineSweep ${s.mineSweep}, officers ${s.officers}, cancelEvent ${s.cancelEvent})`, s] as const))('%s', (_label, spec) => {
-        it('gives the same results, call logs, draw calls, DOM, labels and object state', () => {
-            const legacy = runLegacy(spec);
+    it('every seed: results, call logs, draw calls, DOM, labels and object state', async () => {
+        // A seed's log is too big to write out: each seed is recorded as its log length and a digest.
+        let first: Any = null;
+        const lines = SPECS.map((spec) => {
             const ts = runTs(spec);
-            ts.log.forEach((entry, i) => expect([i, entry]).toEqual([i, legacy.log[i]]));
-            expect(ts.log.length).toBe(legacy.log.length);
+            if (spec === SPECS[0]) first = ts;
+            const line = { seed: spec.seed, log: ts.log.length, sha256: sha256Of(ts.log) };
+            return line;
         });
-    });
+        await expectRecorded(lines, 'shipMovement.seeds');
+        // Seed 1 written out (its log as far as ~100 KB, the rest as a digest), so a change shows as a readable diff.
+        await expectRecordedForAll('shipMovement.firstSeed', first.log, (e) => e, 300);
+    }, 600000);
 
     it('guards: every method reached, both answers, every icon shown and hidden, few throws', () => {
         const total: Record<string, number> = {};
         const steps: Any[] = [];
         for (const spec of SPECS.slice(0, 18)) {
-            const r = runLegacy(spec);
+            const r = runTs(spec);
             for (const [k, v] of Object.entries(r.stats)) total[k] = (total[k] ?? 0) + v;
             steps.push(...r.log.filter((e: Any) => e[0] === 'step'));
         }
         const counts: Record<string, number> = {};
         const soft = (name: string, n: number, min: number) => { counts[name] = n; expect.soft(n, name).toBeGreaterThanOrEqual(min); };
-        const legacy = runLegacy({ ...SPECS[0]!, rounds: 0 });
-        for (const k of (legacy.shape as Any).smKeys) if (typeof (legacy.shape as Any).plain[k] === 'string' && String((legacy.shape as Any).plain[k]).startsWith('[function')) soft(`ui:${k}`, total[`ui:${k}`] ?? 0, 20);
-        for (const k of (legacy.shape as Any).smcKeys) for (const w of [1, 3]) soft(`smc:${k}:${w}`, total[`smc:${k}:${w}`] ?? 0, 18);
+        const shape = runTs({ ...SPECS[0]!, rounds: 0 }).shape as Any;
+        for (const k of shape.smKeys) if (typeof shape.plain[k] === 'string' && String(shape.plain[k]).startsWith('[function')) soft(`ui:${k}`, total[`ui:${k}`] ?? 0, 20);
+        for (const k of shape.smcKeys) for (const w of [1, 3]) soft(`smc:${k}:${w}`, total[`smc:${k}:${w}`] ?? 0, 18);
         for (const q of [...BOOL_QUERIES, ...LOOP_QUERIES, 'canCombatTurn']) { soft(`${q}:true`, total[`${q}:true`] ?? 0, 20); soft(`${q}:false`, total[`${q}:false`] ?? 0, 20); }
         for (const o of ORDERS) soft(`order:${o}`, total[`order:${o}`] ?? 0, 3);
         for (const k of ['yes', 'no', 'open']) soft(`gravConfirm:${k}`, total[`gravConfirm:${k}`] ?? 0, 3);

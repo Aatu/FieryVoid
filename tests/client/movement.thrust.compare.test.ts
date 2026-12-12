@@ -1,5 +1,6 @@
 /**
- * Legacy vs TS: client/movement.js (window.shipManager.movement), the thrust half: from adjustTurnDelay
+ * Recorded results (data/recorded/movement.thrust.*.json, recorded while still compared with the frozen legacy client,
+ * so they hold what legacy answered) for client/movement.js (window.shipManager.movement), the thrust half: from adjustTurnDelay
  * to the end of the file (speed changes, engine thrust, the assign-thrust panel flow, turns, gravitic
  * turns, the whole extended-turn family, auto-assignment, the calculate* helpers, thruster directions and
  * alignment). The rest of the namespace is loaded too and runs for real when these methods call it.
@@ -8,8 +9,8 @@
  * classes. Everything else movement.js talks to is still legacy: the other shipManager namespaces
  * (systems, criticals, power) and functions (isDestroyed, isAdrift, getIniativeOrder, getTurnDeployed,
  * getShipPosition, isArrivingReinforcement), gamedata (getShip, isTerrain), officers, weaponManager,
- * webglScene, mineSweep, moveLock and console. Each world gets the SAME small hand-written stubs that
- * answer from fields on the seeded fixture and log every call, so the call logs compare entry by entry.
+ * webglScene, mineSweep, moveLock and console. Each run gets the same small hand-written stubs that
+ * answer from fields on the seeded fixture and log every call, so the call logs are logged entry by entry.
  * ThoughtShield is a constructor defined per world (amendContractValue's instanceof).
  *
  * Globals only the game page defines are present or absent per scenario: legacy reads `hexagon` and
@@ -17,19 +18,26 @@
  * (TypeError); the port must fail the same way. The undeclared `last` in adjustTurnDelay throws a
  * ReferenceError for agile ships whose previous-turn move was a turn; compared too.
  *
- * Each world builds its own copy of the fixture from the same seed. Results (including thrown errors),
+ * Each run builds its own copy of the fixture from the seed. Results (including thrown errors),
  * call logs, each touched ship's movement rows and thruster bookkeeping after every mutating step, and
- * the fixture afterwards must all match. Arrays are compared with their holes, length and extra keys,
+ * the fixture afterwards are recorded (per seed, a log length and a digest). Arrays are compared with their holes, length and extra keys,
  * objects with their key order (the rows are payloads the server receives).
  */
+import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { loadPortedFiles } from '../../source/public/client-ts/publish';
-import { createLegacyWorld, type LegacyWorld } from './support/legacyWorld';
+import { expectRecorded, expectRecordedForAll } from './support/recorded';
 import { summarise } from './support/recorder';
 import { createRandom } from './support/random';
 
+
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
+
+/** A SHA-256 of a seed's whole result (plain data; undefined kept as "~undefined"), for results too big to write out. */
+function sha256Of(result: unknown): string {
+    return createHash('sha256').update(JSON.stringify(result, (_k, v) => (v === undefined ? '~undefined' : v))).digest('hex');
+}
 
 interface Env { log: unknown[]; Offset: Any }
 let active: Env = { log: [], Offset: null };
@@ -576,19 +584,6 @@ function snapshot(fx: Fixture, M: Any) {
     return plain({ ships: fx.ships, blocked: M.extendedTurnBlockedTypes }, false);
 }
 
-function runLegacy(spec: Spec): Result {
-    const env: Env = { log: [], Offset: null };
-    active = env;
-    const C = makeCtors();
-    const fx = makeFixture(spec.seed, C);
-    const { globals, consoleStub } = makeCollaborators(fx, spec, C);
-    const files = ['client/mathlib.js', ...(spec.hexagon ? ['client/model/hexagon/Cube.js', 'client/model/hexagon/Offset.js'] : []), 'client/movement.js'];
-    const W: LegacyWorld = createLegacyWorld(files, { ...globals, console: consoleStub });
-    env.Offset = spec.hexagon ? W.hexagon.Offset : null;
-    const M = W.shipManager.movement;
-    runSteps(M, fx, spec, env, W);
-    return { log: env.log, state: snapshot(fx, M) };
-}
 
 function runTs(spec: Spec): Result {
     const env: Env = { log: [], Offset: null };
@@ -613,6 +608,7 @@ function runTs(spec: Spec): Result {
         loadPortedFiles(['client/mathlib.js', ...(spec.hexagon ? ['client/model/hexagon/Cube.js', 'client/model/hexagon/Offset.js'] : []), 'client/movement.js'], window);
         env.Offset = spec.hexagon ? w.hexagon.Offset : null;
         const M = w.shipManager.movement;
+        testedMethods = myMethods(M);
         runSteps(M, fx, spec, env, w);
         return { log: env.log, state: snapshot(fx, M) };
     } finally {
@@ -631,25 +627,31 @@ const SPECS: Spec[] = Array.from({ length: Number(process.env.MOVC_N || 40) }, (
     seed: 7001 + i * 41, officers: i % 3 !== 2, webgl: i % 4 !== 3, hexagon: i % 5 !== 4, extras: i % 2 === 0
 }));
 
-const allLegacyLog: Any[] = [];
+const allLog: Any[] = [];
+let testedMethods: string[] = [];
 
 const KNOWN_THROWS = ['ReferenceError: webglScene is not defined', 'ReferenceError: hexagon is not defined', 'ReferenceError: last is not defined',
     "TypeError: Cannot read properties of undefined (reading 'customEvent')"];
 
 describe('client/movement.js (shipManager.movement), adjustTurnDelay to the end', () => {
-    describe.each(SPECS.map((s) => [`seed ${s.seed}${s.officers ? '' : ' (no officers)'}${s.webgl ? '' : ' (no webglScene)'}${s.hexagon ? '' : ' (no hexagon)'}${s.extras ? ' (mineSweep, moveLock)' : ''}`, s] as const))('%s', (_label, spec) => {
-        it('gives the same results, call logs, rows and final fixture state', () => {
-            const legacy = runLegacy(spec);
+    it('every seed: results, call logs, rows and final fixture state', async () => {
+        // A seed's result is megabytes: each seed is recorded as its log length and a digest of the whole result.
+        let first: Any = null;
+        const lines = SPECS.map((spec) => {
             const ts = runTs(spec);
-            expect(ts.log.length).toBe(legacy.log.length);
-            ts.log.forEach((entry, i) => expect([i, entry]).toEqual([i, legacy.log[i]]));
-            expect(ts.state).toEqual(legacy.state);
-            for (const e of legacy.log as Any[]) allLegacyLog.push(e);
+            if (spec === SPECS[0]) first = ts;
+            for (const e of ts.log as Any[]) allLog.push(e);
+            const line = { seed: spec.seed, log: ts.log.length, sha256: sha256Of(ts) };
+            return line;
         });
+        await expectRecorded(lines, 'movement.thrust.seeds');
+        // Seed 1 written out (its log as far as ~100 KB, the rest as a digest), so a change shows as a readable diff.
+        await expectRecordedForAll('movement.thrust.firstSeed', first.log, (e) => e, 200);
+        await expectRecorded({ state: first.state }, 'movement.thrust.firstSeedState');
     });
 
     it('guards: every method is called often, reaches several answers, and mostly does not throw', () => {
-        const steps = allLegacyLog.filter((e) => e[0] === 'step' && !e[4]);
+        const steps = allLog.filter((e) => e[0] === 'step' && !e[4]);
         const stats = new Map<string, { n: number; t: number; f: number; threw: number; values: Set<string> }>();
         for (const e of steps) {
             const st = stats.get(e[1]) ?? { n: 0, t: 0, f: 0, threw: 0, values: new Set<string>() };
@@ -668,8 +670,7 @@ describe('client/movement.js (shipManager.movement), adjustTurnDelay to the end'
             for (const e of steps) if ('threw' in e[3]) { const k = `${e[1]}: ${e[3].threw}`; msgs.set(k, (msgs.get(k) ?? 0) + 1); }
             console.info([...msgs].sort((x, y) => y[1] - x[1]).slice(0, 40).map(([k, n]) => `THROW ${n} ${k}`).join('\n'));
         }
-        const W = createLegacyWorld(['client/movement.js'], { shipManager: {} });
-        const mine = myMethods(W.shipManager.movement);
+        const mine = testedMethods;
         expect(mine.length).toBe(76);
         const RARE: Record<string, number> = { doGraviticTurn: 100, doNormalTurn: 150, adjustTurnDelay: 150, cancelAssignThrustEvent: 60, revertAutoThrust: 150, setExtendedTurn: 150,
             doBeginExtendedTurn: 200, doCompleteExtendedTurn: 200, doForcedExtendedTurnCancel: 200, changeSpeed: 200, doTurn: 300, updateAssignThrust: 150, cancelAssignThrust: 150,
@@ -704,7 +705,7 @@ describe('client/movement.js (shipManager.movement), adjustTurnDelay to the end'
         for (const reason of ['engineShorted', 'thrust', 'thrusters', null]) {
             expect.soft(okOf('getExtendedTurnCancelReason').filter((v) => v === reason).length, `cancel reason ${reason}`).toBeGreaterThanOrEqual(20);
         }
-        const states = allLegacyLog.filter((e) => e[0] === 'state').map((e) => JSON.stringify(e[1]));
+        const states = allLog.filter((e) => e[0] === 'state').map((e) => JSON.stringify(e[1]));
         for (const reason of ['thrusters', 'thrust', 'engineShorted']) {
             expect.soft(states.filter((s) => s.includes(`"type":"extendTurnCancel"`) && s.includes(`"forced":true,"value":"${reason}"`)).length, `forced cancel ${reason}`).toBeGreaterThanOrEqual(3);
         }
@@ -726,9 +727,9 @@ describe('client/movement.js (shipManager.movement), adjustTurnDelay to the end'
         expect.soft(threwOf('revertAutoThrust', 'Thruster not found') + threwOf('cancelAssignThrust', 'Thruster not found'), 'Thruster not found').toBeGreaterThanOrEqual(3);
         for (const ev of ['webglScene.customEvent', 'officers.redlineThrustBonus', 'officers.shuntThrust', 'officers.canAnticipate', 'weaponManager.canCombatTurn',
             'mineSweep.hasLockedRows', 'mineSweep.isLastRowLocked', 'power.getBoost', 'shipManager.getShipPosition', 'console.trace', 'systems.getSystem']) {
-            expect.soft(allLegacyLog.filter((e) => e[0] === ev).length, ev).toBeGreaterThanOrEqual(5);
+            expect.soft(allLog.filter((e) => e[0] === ev).length, ev).toBeGreaterThanOrEqual(5);
         }
-        const events = allLegacyLog.filter((e) => e[0] === 'webglScene.customEvent').map((e) => JSON.stringify(e[1][0]));
+        const events = allLog.filter((e) => e[0] === 'webglScene.customEvent').map((e) => JSON.stringify(e[1][0]));
         for (const name of ['AssignThrust', 'ShipMovementChanged', 'SystemDataChanged']) expect.soft(events.filter((x) => x === `"${name}"`).length, `event ${name}`).toBeGreaterThanOrEqual(name === 'SystemDataChanged' ? 2 : 20);
         const pushedTypes = (type: string) => states.filter((s) => s.includes(`"id":-1,"type":"${type}"`)).length;
         for (const type of ['speedchange', 'turnleft', 'turnright', 'extendTurnLeft', 'extendTurnRight', 'extendTurnCancel']) expect.soft(pushedTypes(type), `row ${type} added`).toBeGreaterThanOrEqual(10);

@@ -1,5 +1,6 @@
 /**
- * Legacy vs TS: client/weaponManager.js (window.weaponManager), PART B - the members from getFiringHex to
+ * Recorded results (data/recorded/weaponManager.hitchance.*.json, recorded while still compared with the frozen legacy client,
+ * so they hold what legacy answered) for client/weaponManager.js (window.weaponManager), PART B - the members from getFiringHex to
  * getSimilarWeapons (legacy lines 1939-4106): the hit-chance machinery (firing hex, defence breakdown, OEW, jammer /
  * no-lock, fire control, EDF, tail gun / ram prow, shot modifiers, calculateHitChange), the defence facings and
  * values, the Stealth Coating reduction, the per-mode flags and the display-only mode switch, manual interception
@@ -7,8 +8,8 @@
  * the selection, declared interception, remaining hit chance, declaring, the greedy fill), self-intercept and
  * Meteor Defence. Parts A and C have their own test files.
  *
- * Only weaponManager.js is loaded for real, one fresh object per world; its self-calls (weaponManager.X) go to the
- * object under test. Members OUTSIDE this part that it calls are replaced on each world's object by the same logged
+ * Only weaponManager.js is loaded for real, one fresh object per run; its self-calls (weaponManager.X) go to the
+ * object under test. Members OUTSIDE this part that it calls are replaced on the object by logged
  * stubs (calculateRangePenalty, isLoaded, isOnWeaponArc, isPosOnWeaponArc, removeFiringOrder, hasFiringOrder,
  * unSelectWeapon, isSelectedWeapon, getAllFireOrders, calculataBallisticHitChange, calculateRamChance,
  * calculateBoardingAction); the pure ones (goalToPercent, isHomingReattack, stripPairingSuffix) run for real.
@@ -19,20 +20,26 @@
  * plain seeded objects whose methods (getHitChangeMod, getAmmo, changeFiringMode, the intercept hooks ...) are
  * logged too. officers, nebula, fighterMissions and emStorm are absent in some seeds.
  *
- * Each world builds its own copy of the fixture from the same seed. Compared: every result (thrown errors
+ * Each run builds its own copy of the fixture from the seed. Recorded (per seed, a log length and a digest): every result (thrown errors
  * included), the call log entry by entry (with the touched weapons' fire orders, firing modes and the selection
  * after each mutating step), console.warn, the object's own non-function state and the final fixture state.
  */
+import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { loadPortedFiles } from '../../source/public/client-ts/publish';
 import { mathlib as tsMathlib } from '../../source/public/client-ts/mathlib';
-import { createLegacyWorld, type LegacyWorld } from './support/legacyWorld';
+import { expectRecorded, expectRecordedForAll } from './support/recorded';
 import { forInKeys, outcome, toPlain } from './support/plain';
 import { summarise } from './support/recorder';
 import { createRandom } from './support/random';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
+
+/** A SHA-256 of a seed's whole result (plain data; undefined kept as "~undefined"), for results too big to write out. */
+function sha256Of(result: unknown): string {
+    return createHash('sha256').update(JSON.stringify(result, (_k, v) => (v === undefined ? '~undefined' : v))).digest('hex');
+}
 
 interface Env { log: unknown[] }
 let active: Env = { log: [] };
@@ -697,18 +704,6 @@ interface Result { log: unknown[]; state: unknown; shape: unknown; own: unknown 
 
 const ownState = (P: Any) => Object.fromEntries(Object.keys(P).filter((k) => typeof P[k] !== 'function').map((k) => [k, toPlain(P[k])]));
 
-function runLegacy(spec: Spec): Result {
-    const env: Env = { log: [] };
-    active = env;
-    const fx = makeFixture(spec.seed);
-    const { globals, stubs, consoleStub } = makeCollaborators(fx, spec);
-    const W: LegacyWorld = createLegacyWorld(['client/weaponManager.js'], { ...globals, console: consoleStub });
-    const P = W.weaponManager;
-    const shape = { keys: forInKeys(P), plain: toPlain(P), hitChanceArity: P.calculateHitChange.length };
-    Object.assign(P, stubs);
-    runSteps(P, fx, spec, env, W.gamedata);
-    return { log: env.log, state: toPlain(fx.units), shape, own: ownState(P) };
-}
 
 function runTs(spec: Spec): Result {
     const env: Env = { log: [] };
@@ -755,25 +750,28 @@ const allSteps: Any[] = [];
 const allLog: Any[] = [];
 
 describe('client/weaponManager.js (window.weaponManager), hit chance and interception', () => {
-    it('publishes the same members, in the same order, with the same names; the live calculateHitChange is the 5-argument one', () => {
-        const legacy = runLegacy(SPECS[0]!);
+    it('publishes the same members, in the same order, with the same names; the live calculateHitChange is the 5-argument one', async () => {
         const ts = runTs(SPECS[0]!);
-        expect(ts.shape).toEqual(legacy.shape);
-        expect((legacy.shape as Any).hitChanceArity).toBe(5);
-        for (const m of AREA) expect(typeof (legacy.shape as Any).plain[m], m).toBe('string');
+        await expectRecorded(ts.shape, 'weaponManager.hitchance.shape');
+        expect((ts.shape as Any).hitChanceArity).toBe(5);
+        for (const m of AREA) expect(typeof (ts.shape as Any).plain[m], m).toBe('string');
     });
 
-    describe.each(SPECS.map((s) => [`seed ${s.seed}${s.officers ? '' : ' (no officers)'} nebula ${s.nebula}${s.missions ? '' : ' (no missions)'} emStorm ${s.emStorm}`, s] as const))('%s', (_label, spec) => {
-        it('gives the same results, call logs, object state and final fixture state', () => {
-            const legacy = runLegacy(spec);
+    it('every seed: results, call logs, object state and final fixture state', async () => {
+        // A seed's result is too big to write out: each seed is recorded as its log length and a digest.
+        const lines: unknown[] = [];
+        let first: Any = null;
+        for (const spec of SPECS) {
             const ts = runTs(spec);
-            expect(ts.log.length).toBe(legacy.log.length);
-            ts.log.forEach((entry, i) => { if (JSON.stringify(entry) !== JSON.stringify(legacy.log[i])) expect([i, entry]).toEqual([i, legacy.log[i]]); });
-            expect(ts.own).toEqual(legacy.own);
-            expect(ts.state).toEqual(legacy.state);
-            for (const e of legacy.log as Any[]) { allLog.push(e); if (e[0] === 'step') allSteps.push(e); }
-        });
-    });
+            if (spec === SPECS[0]) first = ts;
+            for (const e of ts.log as Any[]) { allLog.push(e); if (e[0] === 'step') allSteps.push(e); }
+            lines.push({ seed: spec.seed, log: ts.log.length, sha256: sha256Of({ log: ts.log, own: ts.own, state: ts.state }) });
+        }
+        await expectRecorded(lines, 'weaponManager.hitchance.seeds');
+        // Seed 1 written out (its log as far as ~100 KB, the rest as a digest), so a change shows as a readable diff.
+        await expectRecordedForAll('weaponManager.hitchance.firstSeed', first.log, (e) => e, 300);
+        await expectRecorded({ own: first.own, state: first.state }, 'weaponManager.hitchance.firstSeedState');
+    }, 600000);
 
     it('guards: every member is called often, reaches several answers and key branches, and mostly does not throw', () => {
         const steps = allSteps.filter((e) => !e[4]);

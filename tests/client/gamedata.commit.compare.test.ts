@@ -1,34 +1,42 @@
 /**
- * Legacy vs TS: client/gamedata.js, the commit / initiative-panel / server-data half of window.gamedata:
+ * Recorded results (data/recorded/gamedata.commit.*.json, recorded while still compared with the frozen legacy client,
+ * so they hold what legacy answered) for client/gamedata.js, the commit / initiative-panel / server-data half of window.gamedata:
  * onCommitClicked (every phase's checks and warnings), onSurrenderClicked / doSurrender, doCommit (every phase's
  * refusals), autoCommitOnMovement, onCancelClicked, drawIniGUI (rows, colours, active-mover boxes, the slider and the
  * mine / auto-deploy / reinforcement buttons), sliderToggle, showCommitButton / hideCommitButton, checkGameStatus,
  * goToWaiting, parseServerData, hasShipIdentityChanged, ensureBlueprintsFor (gamelobbyloader.php), mergeStaticShips
  * and setShipsFromJson. The queries / colours half is covered by its own test.
  *
- * gamedata.js is loaded for real in both worlds (the object calls itself as `gamedata.X`, so each world publishes
- * its own object, filled with its own copy of the same seeded state). Every collaborator is a recorder per world
- * (tests/client/support/recorder.ts) answering from that world's fixture: per-ship answers read the ship's `fx`
+ * gamedata.js is loaded for real (the object calls itself as `gamedata.X`, so each run publishes
+ * its own object, filled with its own copy of the seeded state). Every collaborator is a recorder per run
+ * (tests/client/support/recorder.ts) answering from that run's fixture: per-ship answers read the ship's `fx`
  * fields, list answers (negative power, specialists, stranded reinforcements, ...) and module toggles come from a
- * per-world answer stream seeded the same way. confirm (confirm / error / warning / confirmOrSurrender) keeps its
+ * per-run answer stream seeded the same way. confirm (confirm / error / warning / confirmOrSurrender) keeps its
  * callbacks; a later step runs OK, cancel, surrender or nothing. mineSweep.readyToCommit sometimes holds the commit
  * and its callback is run later. $.ajax is replaced by a logger whose requests are answered later from seeded
  * replies (a blueprint file, a partial one, {error}, null, a failure). Ship construction returns a decorated copy of
  * the JSON. The page's real jQuery (fx off) and the jsdom DOM are shared and snapshotted after every step, with the
- * object's data fields, the ships, window.staticShips and the slider's jQuery data.
+ * object's data fields, the ships, window.staticShips and the slider's jQuery data. Recorded per seed as a log length and a digest.
  *
- * window.location.reload (jsdom: not implemented, cannot be stubbed) is the same no-op in both worlds; a reload is
+ * window.location.reload (jsdom: not implemented, cannot be stubbed) is a no-op; a reload is
  * seen through identityReloadPending.
  */
+import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { createGamedata } from '../../source/public/client-ts/gamedata';
-import { createLegacyWorld, loadJQuery } from './support/legacyWorld';
+import { loadJQuery } from './support/legacyWorld';
+import { expectRecorded, expectRecordedForAll } from './support/recorded';
 import { forInKeys, outcome, toPlain } from './support/plain';
 import { createRecorder, summarise } from './support/recorder';
 import { createRandom } from './support/random';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
+
+/** A SHA-256 of a seed's whole result (plain data; undefined kept as "~undefined"), for results too big to write out. */
+function sha256Of(result: unknown): string {
+    return createHash('sha256').update(JSON.stringify(result, (_k, v) => (v === undefined ? '~undefined' : v))).digest('hex');
+}
 type Rand = ReturnType<typeof createRandom>;
 
 loadJQuery();
@@ -472,26 +480,6 @@ function makeAjax(env: Env) {
     };
 }
 
-async function runLegacy(spec: Spec): Promise<Result> {
-    const fx = makeFixture(spec.seed);
-    const env = newEnv();
-    active = env;
-    document.body.innerHTML = DOM;
-    document.body.className = '';
-    let W: Any = null;
-    const globals = makeGlobals(fx, spec, env, () => W.gamedata);
-    W = createLegacyWorld(['client/gamedata.js'], {
-        ...globals, $, jQuery: $, document, location: window.location, Image: (window as Any).Image
-    });
-    Object.assign(W.gamedata, fx.gd);
-    const savedAjax = $.ajax;
-    $.ajax = makeAjax(env);
-    try {
-        const shape = { keys: forInKeys(W.gamedata) };
-        await runSteps(W.gamedata, W, spec, env);
-        return { log: env.log, shape };
-    } finally { $.ajax = savedAjax; $('#backDiv').removeData(); }
-}
 
 const GLOBAL_KEYS = ['gamedata', 'confirm', 'shipManager', 'weaponManager', 'ew', 'ajaxInterface', 'webglScene', 'UI', 'VorlonLightningCombination',
     'SimultaneousMovementRule', 'AssetManager', 'playerManager', 'fleetListManager', 'Ship', 'ReinforcementEntry', 'mineSweep', 'fighterMissions',
@@ -530,23 +518,27 @@ const SPECS: Spec[] = Array.from({ length: 60 }, (_, i) => ({
 
 describe('client/gamedata.js: commit checks, the initiative panel and server data', () => {
     it('publishes the same members, in the same order', async () => {
-        const legacy = await runLegacy(SPECS[0]!);
         const ts = await runTs(SPECS[0]!);
-        expect(ts.shape).toEqual(legacy.shape);
+        await expectRecorded(ts.shape, 'gamedata.commit.shape');
     });
 
-    describe.each(SPECS.map((s) => [`seed ${s.seed}`, s] as const))('%s', (_label, spec) => {
-        it('gives the same results, call logs, requests, DOM and state', async () => {
-            const legacy = await runLegacy(spec);
+    it('every seed: results, call logs, requests, DOM and state', async () => {
+        // A seed's result is too big to write out: each seed is recorded as its log length and a digest.
+        const lines: unknown[] = [];
+        let first: Any = null;
+        for (const spec of SPECS) {
             const ts = await runTs(spec);
-            expect(ts.log.length).toBe(legacy.log.length);
-            ts.log.forEach((entry, i) => expect([i, entry]).toEqual([i, legacy.log[i]]));
-        });
-    });
+            if (spec === SPECS[0]) first = ts;
+            lines.push({ seed: spec.seed, log: ts.log.length, sha256: sha256Of({ log: ts.log }) });
+        }
+        await expectRecorded(lines, 'gamedata.commit.seeds');
+        // Seed 1 written out (its log as far as ~100 KB, the rest as a digest), so a change shows as a readable diff.
+        await expectRecordedForAll('gamedata.commit.firstSeed', first.log, (e) => e, 60);
+    }, 600000);
 
     it('guards: every warning and refusal reached, commits sent, both answers, payloads applied and deferred', async () => {
         const all: Any[] = [];
-        for (const spec of SPECS) all.push(...(await runLegacy(spec)).log);
+        for (const spec of SPECS) all.push(...(await runTs(spec)).log);
         const counts: Record<string, number> = {};
         const soft = (name: string, n: number, min: number) => { counts[name] = n; expect.soft(n, name).toBeGreaterThanOrEqual(min); };
         const texts = (kind: string) => all.filter((e) => e[0] === kind).map((e) => String(e[1][0]));

@@ -1,5 +1,6 @@
 /**
- * Legacy vs TS: client/gamedata.js (window.gamedata) - the data fields and the query half.
+ * Recorded results (data/recorded/gamedata.queries.*.json, recorded while still compared with the frozen legacy client,
+ * so they hold what legacy answered) for client/gamedata.js (window.gamedata) - the data fields and the query half.
  *
  * Covered (legacy line numbers): the data fields at the top, and every method from the commented-out selectShip (68)
  * through shipNameSpan (962): selection/targeting getters, ship lookups and filters (first friendly / deployment /
@@ -10,26 +11,31 @@
  * initPhase (2459) and checkPlayerHasDeployedShips (3090). The commit / doCommit / drawIniGUI / parseServerData half has
  * its own test file.
  *
- * gamedata talks to itself as the bare global `gamedata`, so each world gets its own object (legacy: the sandbox's;
- * TS: createGamedata() published on window) filled with its own copy of the same seeded state. Everything else it
+ * gamedata talks to itself as the bare global `gamedata`, so each run gets its own object (createGamedata() published on window) filled with its own copy of the seeded state. Everything else it
  * talks to (shipManager and its movement / systems / power namespaces, weaponManager, playerManager, webglScene, UI,
- * fleetListManager, combatLog, THREE.Color, and its own checkGameStatus) is a small hand-written stub, the same in
- * both worlds, answering from fx* fields on the fixture and logging every call. jQuery and the jsdom body are real
+ * fleetListManager, combatLog, THREE.Color, and its own checkGameStatus) is a small hand-written stub, answering from fx* fields on the fixture and logging every call. jQuery and the jsdom body are real
  * and shared; the body's class is logged after the phase-class steps.
  *
- * Each world: the same seed, the same random state changes between rounds (player, phase, turn, rules, slots,
+ * Each run: the seed, the random state changes between rounds (player, phase, turn, rules, slots,
  * active ships, selections), the same calls; results (including thrown errors), call logs and the object's state
- * after every round must match.
+ * after every round are recorded (per seed, a log length and a digest).
  */
+import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { loadPortedFiles } from '../../source/public/client-ts/publish';
-import { createLegacyWorld, loadJQuery } from './support/legacyWorld';
+import { loadJQuery } from './support/legacyWorld';
+import { expectRecorded, expectRecordedForAll } from './support/recorded';
 import { forInKeys, outcome, toPlain } from './support/plain';
 import { summarise } from './support/recorder';
 import { createRandom } from './support/random';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
+
+/** A SHA-256 of a seed's whole result (plain data; undefined kept as "~undefined"), for results too big to write out. */
+function sha256Of(result: unknown): string {
+    return createHash('sha256').update(JSON.stringify(result, (_k, v) => (v === undefined ? '~undefined' : v))).digest('hex');
+}
 
 loadJQuery();
 const $: Any = (window as Any).jQuery;
@@ -341,20 +347,6 @@ function fill(P: Any, fx: Fixture, env: Env) {
 
 interface Result { log: unknown[]; state: unknown; shape: unknown }
 
-function runLegacy(spec: Spec): Result {
-    const env: Env = { log: [] };
-    active = env;
-    document.body.className = 'start';
-    const fx = makeFixture(spec.seed);
-    let P: Any = null;
-    const globals = makeCollaborators(fx, spec, () => P);
-    const W = createLegacyWorld(['client/gamedata.js'], globals);
-    P = W.gamedata;
-    const shape = { keys: forInKeys(P), plain: toPlain(P) };
-    fill(P, fx, env);
-    runSteps(P, fx, spec, env);
-    return { log: env.log, state: snapshotState(P), shape };
-}
 
 function runTs(spec: Spec): Result {
     const env: Env = { log: [] };
@@ -392,32 +384,36 @@ function runTs(spec: Spec): Result {
 
 const SPECS: Spec[] = Array.from({ length: Number(process.env.GDQ_N || 40) }, (_, i) => ({ seed: 7001 + i * 53, movement: i % 7 !== 6, combatLog: i % 3 !== 1 }));
 
-const allLegacySteps: Any[] = [];
-const allLegacyLog: Any[] = [];
+const allSteps: Any[] = [];
+const allLog: Any[] = [];
 
 describe('client/gamedata.js (window.gamedata): data fields and queries', () => {
-    it('publishes the same members, in the same order, with the same values', () => {
-        const legacy = runLegacy(SPECS[0]!);
+    it('publishes the same members, in the same order, with the same values', async () => {
         const ts = runTs(SPECS[0]!);
-        expect(ts.shape).toEqual(legacy.shape);
-        const keys = (legacy.shape as Any).keys as string[];
+        await expectRecorded(ts.shape, 'gamedata.queries.shape');
+        const keys = (ts.shape as Any).keys as string[];
         for (const k of [...AREA, ...DATA_FIELDS]) expect(keys, k).toContain(k);
-        expect((legacy.shape as Any).plain.teamBaseColorsMultiTeam[7]).toEqual([255, 80, 80]);
+        expect((ts.shape as Any).plain.teamBaseColorsMultiTeam[7]).toEqual([255, 80, 80]);
     });
 
-    describe.each(SPECS.map((s) => [`seed ${s.seed}${s.movement ? '' : ' (no shipManager.movement)'}${s.combatLog ? '' : ' (no combatLog)'}`, s] as const))('%s', (_label, spec) => {
-        it('gives the same results, call logs and state', () => {
-            const legacy = runLegacy(spec);
+    it('every seed: results, call logs and state', async () => {
+        // A seed's result is too big to write out: each seed is recorded as its log length and a digest.
+        const lines: unknown[] = [];
+        let first: Any = null;
+        for (const spec of SPECS) {
             const ts = runTs(spec);
-            expect(ts.log.length).toBe(legacy.log.length);
-            ts.log.forEach((entry, i) => expect([i, entry]).toEqual([i, legacy.log[i]]));
-            expect(ts.state).toEqual(legacy.state);
-            for (const e of legacy.log as Any[]) { allLegacyLog.push(e); if (e[0] === 'step') allLegacySteps.push(e); }
-        });
-    });
+            if (spec === SPECS[0]) first = ts;
+            for (const e of ts.log as Any[]) { allLog.push(e); if (e[0] === 'step') allSteps.push(e); }
+            lines.push({ seed: spec.seed, log: ts.log.length, sha256: sha256Of({ log: ts.log, state: ts.state }) });
+        }
+        await expectRecorded(lines, 'gamedata.queries.seeds');
+        // Seed 1 written out (its log as far as ~100 KB, the rest as a digest), so a change shows as a readable diff.
+        await expectRecordedForAll('gamedata.queries.firstSeed', first.log, (e) => e, 1300);
+        await expectRecorded({ state: first.state }, 'gamedata.queries.firstSeedState');
+    }, 600000);
 
     it('guards: every method is called often, reaches several answers, and mostly does not throw', () => {
-        const steps = allLegacySteps.filter((e) => !e[4]);
+        const steps = allSteps.filter((e) => !e[4]);
         const stats = new Map<string, { n: number; t: number; f: number; threw: number; values: Set<string> }>();
         for (const e of steps) {
             const st = stats.get(e[1]) ?? { n: 0, t: 0, f: 0, threw: 0, values: new Set<string>() };
@@ -478,7 +474,7 @@ describe('client/gamedata.js (window.gamedata): data fields and queries', () => 
         expect.soft(okOf('canTargetAlly').filter((v) => v === true).length, 'ally target').toBeGreaterThanOrEqual(20);
         expect.soft(okOf('canTargetAlly').filter((v) => v === undefined).length, 'no ally target').toBeGreaterThanOrEqual(20);
         expect.soft(okOf('getTargetedShip').filter((v) => v !== undefined).length, 'targeted').toBeGreaterThanOrEqual(20);
-        const doms = allLegacyLog.filter((e) => e[0] === 'dom').map((e) => e[1] as string);
+        const doms = allLog.filter((e) => e[0] === 'dom').map((e) => e[1] as string);
         for (const cls of ['phase-1', 'phase1', 'phase2', 'phase3', 'phase4', 'phase5', 'phase0']) {
             expect.soft(doms.filter((c) => c.split(' ').includes(cls)).length, `class ${cls}`).toBeGreaterThanOrEqual(3);
         }
@@ -486,7 +482,7 @@ describe('client/gamedata.js (window.gamedata): data fields and queries', () => 
             'sys.canActivate', 'pos.distanceTo', 'movement.getExitHeldBy', 'movement.getVortexHeldBy', 'weaponManager.isLoaded', 'power.isOffline',
             'movement.isJumpVortexExit', 'movement.isJumpVortex', 'shipManager.shouldBeHidden', 'shipManager.hasShipsToDeployThisTurn', 'playerManager.getSlotById',
             'shipManager.isElint', 'movement.isUncontrolled', 'Color.convertSRGBToLinear']) {
-            expect.soft(allLegacyLog.filter((e) => e[0] === ev).length, ev).toBeGreaterThanOrEqual(20);
+            expect.soft(allLog.filter((e) => e[0] === ev).length, ev).toBeGreaterThanOrEqual(20);
         }
     });
 });

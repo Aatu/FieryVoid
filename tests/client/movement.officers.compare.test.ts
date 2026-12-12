@@ -1,37 +1,44 @@
 /**
- * Legacy vs TS: client/movement.js (window.shipManager.movement), the officers' part: the methods from
+ * Recorded results (data/recorded/movement.officers.*.json, recorded while still compared with the frozen legacy client,
+ * so they hold what legacy answered) for client/movement.js (window.shipManager.movement), the officers' part: the methods from
  * ANTICIPATED_TURN through canChangeSpeed - anticipated turns, Evade, the gravitic rotate (moveLock.ask and its
  * reply), the Charge (chargePicking, targets, the snap turn and its cost), the Redline afterburners (rows,
  * cooling), combat pivots, doPivot / doForcedPivot / isPivoting, half-phase, contraction (amendContractValue,
  * the Mindrider ThoughtShield branch), turns into pivot, the hasPivoted / combat-pivot penalty family and
  * canChangeSpeed. Other agents' tests cover the rest of the file; the methods outside this range still run
- * for real here (shipManager.movement.* self-calls go to the real namespace in each world).
+ * for real here (shipManager.movement.* self-calls go to the real namespace).
  *
  * Everything else is still legacy: the other shipManager parts (systems, criticals, power, getShipPosition,
  * isDestroyed...), gamedata, officers, weaponManager, webglScene, moveLock, mineSweep, savedOrders, mathlib
  * (addToHexFacing) and damageManager (getDamage) - for the last two a logging copy of the real (pure) logic.
- * Each world gets the SAME small stubs that answer from fx* fields on the seeded fixture and log every call,
- * so the call logs compare entry by entry. ThoughtShield is a constructor defined per world; the fixture
+ * Each run gets the same small stubs that answer from fx* fields on the seeded fixture and log every call,
+ * so the call logs are logged entry by entry. ThoughtShield is a constructor defined per run; the fixture
  * builds real instances so the instanceof branch runs both ways.
  *
  * weaponManager and webglScene are present or absent per scenario: legacy reads them as bare names and throws
  * a ReferenceError when they are missing; the port must throw the same. officers, moveLock, mineSweep and
  * savedOrders (with or without showNotice) are present or absent too (read through window.X).
  *
- * Each world builds its own copy of the fixture from the same seed; results (including thrown errors), call
+ * Each run builds its own copy of the fixture from the seed; results (including thrown errors), call
  * logs (with the ship's movement rows and chargePicking after every mutating step) and the fixture and
- * namespace state afterwards must all match.
+ * namespace state afterwards are recorded (per seed, a log length and a digest).
  */
 import fs from 'node:fs';
+import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { loadPortedFiles } from '../../source/public/client-ts/publish';
-import { createLegacyWorld, type LegacyWorld } from './support/legacyWorld';
+import { expectRecorded, expectRecordedForAll } from './support/recorded';
 import { outcome, toPlain } from './support/plain';
 import { summarise } from './support/recorder';
 import { createRandom } from './support/random';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
+
+/** A SHA-256 of a seed's whole result (plain data; undefined kept as "~undefined"), for results too big to write out. */
+function sha256Of(result: unknown): string {
+    return createHash('sha256').update(JSON.stringify(result, (_k, v) => (v === undefined ? '~undefined' : v))).digest('hex');
+}
 
 interface Env { log: unknown[] }
 let active: Env = { log: [] };
@@ -491,17 +498,6 @@ function snapshot(fx: Fixture, P: Any) {
     return toPlain({ ships: fx.ships, chargePicking: P.chargePicking });
 }
 
-function runLegacy(spec: Spec): Result {
-    const env: Env = { log: [] };
-    active = env;
-    const C = makeCtors();
-    const fx = makeFixture(spec.seed, C);
-    const col = makeCollaborators(fx, spec, C);
-    const W: LegacyWorld = createLegacyWorld(['client/movement.js'], { ...col.globals, console: col.consoleStub });
-    const P = W.shipManager.movement;
-    runSteps(P, fx, spec, env, col);
-    return { log: env.log, state: snapshot(fx, P) };
-}
 
 function runTs(spec: Spec): Result {
     const env: Env = { log: [] };
@@ -545,36 +541,31 @@ const SPECS: Spec[] = Array.from({ length: Number(process.env.MOVB_N || 40) }, (
     savedOrders: (i % 3) as 0 | 1 | 2
 }));
 
-const allLegacySteps: Any[] = [];
-const allLegacyLog: Any[] = [];
+const allSteps: Any[] = [];
+const allLog: Any[] = [];
 
 const label = (s: Spec) => `seed ${s.seed}${s.officers ? '' : ' (no officers)'}${s.weaponManager ? '' : ' (no weaponManager)'}${s.webgl ? '' : ' (no webglScene)'}`
     + `${s.moveLock ? '' : ' (no moveLock)'}${s.mineSweep ? ' (mineSweep)' : ''}`;
 
 describe('client/movement.js (shipManager.movement): officers, charge, redline, pivots, contraction, canChangeSpeed', () => {
-    describe.each(SPECS.map((s) => [label(s), s] as const))('%s', (_label, spec) => {
-        it('gives the same results, call logs and final fixture state', () => {
-            const legacy = runLegacy(spec);
+    it('every seed: results, call logs and final fixture state', async () => {
+        // A seed's result is too big to write out: each seed is recorded as its log length and a digest.
+        let first: Any = null;
+        const lines = SPECS.map((spec) => {
             const ts = runTs(spec);
-            const n = Math.max(ts.log.length, legacy.log.length);
-            for (let i = 0; i < n; i++) {
-                if (JSON.stringify(ts.log[i]) !== JSON.stringify(legacy.log[i])) {
-                    if (process.env.MOVB_CTX) {
-                        let j = i; while (j > 0 && (legacy.log[j] as Any)[0] !== 'step') j--;
-                        let k = j - 1; while (k > 0 && (legacy.log[k] as Any)[0] !== 'step') k--;
-                        console.info(legacy.log.slice(k, i + 1).map((e) => JSON.stringify(e).slice(0, 400)).join('\n'));
-                    }
-                    expect([i, ts.log[i]]).toEqual([i, legacy.log[i]]);
-                }
-            }
-            expect(ts.log.length).toBe(legacy.log.length);
-            expect(ts.state).toEqual(legacy.state);
-            for (const e of legacy.log as Any[]) { allLegacyLog.push(e); if (e[0] === 'step') allLegacySteps.push(e); }
-        }, 60000);
-    });
+            if (spec === SPECS[0]) first = ts;
+            for (const e of ts.log as Any[]) { allLog.push(e); if (e[0] === 'step') allSteps.push(e); }
+            const line = { seed: spec.seed, log: ts.log.length, sha256: sha256Of(ts) };
+            return line;
+        });
+        await expectRecorded(lines, 'movement.officers.seeds');
+        // Seed 1 written out (its log as far as ~100 KB, the rest as a digest), so a change shows as a readable diff.
+        await expectRecordedForAll('movement.officers.firstSeed', first.log, (e) => e, 150);
+        await expectRecorded({ state: first.state }, 'movement.officers.firstSeedState');
+    }, 600000);
 
     it('guards: every method is called often, reaches several answers, and mostly does not throw', () => {
-        const steps = allLegacySteps.filter((e) => !e[4]);
+        const steps = allSteps.filter((e) => !e[4]);
         // Missing page globals, on purpose: webglScene / weaponManager / officers read bare (ReferenceError), window.webglScene in updateAssignThrust (TypeError).
         const KNOWN = ['ReferenceError: webglScene is not defined', 'ReferenceError: weaponManager is not defined', 'ReferenceError: officers is not defined',
             "TypeError: Cannot read properties of undefined (reading 'customEvent')"];
@@ -627,7 +618,7 @@ describe('client/movement.js (shipManager.movement): officers, charge, redline, 
             for (const a of answers) expect.soft(countOf(m, a), `${m} -> ${a}`).toBeGreaterThanOrEqual(10);
         }
         // Rows pushed and spliced by the orders (rows snapshots after each one).
-        const rowsAfter = allLegacyLog.filter((e) => e[0] === 'rows');
+        const rowsAfter = allLog.filter((e) => e[0] === 'rows');
         const lastTypes = new Map<string, number>();
         for (const e of rowsAfter) { const rows = e[2] as Any[]; const t = rows && rows.length && rows[rows.length - 1] ? `${rows[rows.length - 1].type}:${rows[rows.length - 1].value}` : 'none'; lastTypes.set(t, (lastTypes.get(t) ?? 0) + 1); }
         for (const t of ['evade:0', 'redline:0', 'pivotright:combatpivot', 'pivotleft:combatpivot', 'pivotright:0', 'pivotleft:0', 'halfPhase:0', 'contract:1',
@@ -640,9 +631,9 @@ describe('client/movement.js (shipManager.movement): officers, charge, redline, 
         for (const ev of ['moveLock.ask', 'savedOrders.showNotice', 'officers.redlineBurnFeedback', 'webglScene.customEvent', 'moveLock.protects', 'pos.distanceTo',
             'damageManager.getDamage', 'officers.warriorEntry', 'officers.combatPivotCost', 'officers.mayRedlinePivot', 'officers.waivesCombatPivotPenalty',
             'weaponManager.canCombatTurn', 'mineSweep.hasLockedRows', 'gamedata.getMyActiveShips', 'shipManager.hasBetterInitive', 'mathlib.addToHexFacing']) {
-            expect.soft(allLegacyLog.filter((e) => e[0] === ev).length, ev).toBeGreaterThanOrEqual(5);
+            expect.soft(allLog.filter((e) => e[0] === ev).length, ev).toBeGreaterThanOrEqual(5);
         }
-        const contractLogs = allLegacyLog.filter((e) => e[0] === 'webglScene.customEvent' && JSON.stringify(e[1]).includes('SystemDataChanged'));
+        const contractLogs = allLog.filter((e) => e[0] === 'webglScene.customEvent' && JSON.stringify(e[1]).includes('SystemDataChanged'));
         expect.soft(contractLogs.length, 'SystemDataChanged').toBeGreaterThanOrEqual(10);
         for (const k of KNOWN) expect.soft(steps.filter((e) => 'threw' in e[3] && e[3].threw === k).length, k).toBeGreaterThanOrEqual(10);
         expect.soft(steps.filter((e) => 'threw' in e[3]).length / steps.length, 'overall throw rate').toBeLessThan(0.06);

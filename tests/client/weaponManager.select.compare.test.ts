@@ -1,5 +1,6 @@
 /**
- * Legacy vs TS: client/weaponManager.js (window.weaponManager), part A - the members defined from the top of the
+ * Recorded results (data/recorded/weaponManager.select.*.json, recorded while still compared with the frozen legacy client,
+ * so they hold what legacy answered) for client/weaponManager.js (window.weaponManager), part A - the members defined from the top of the
  * literal through calculateBoardingAction (legacy lines 3-1938).
  *
  * Covered: the firing-mode clicks (one weapon, set mode, set mode on all similar), cancelFire, unSelectWeapon,
@@ -12,10 +13,10 @@
  * calculateRamChance (the live one; the "old" one sits inside a comment in both files), and the whole attach / boarding
  * family (sections, candidates, pod caps, footprints, occupancy, blocked reasons, attach info, calculateBoardingAction).
  *
- * weaponManager talks to itself as the bare global `weaponManager` (window.weaponManager in TS), so each world gets
+ * weaponManager talks to itself as the bare global `weaponManager` (window.weaponManager in TS), so each run gets
  * its own object. Its members OUTSIDE this part that these call (hasFiringOrder, removeFiringOrder, isLoaded,
  * hasMeteorDefence, checkIsInRange, getFiringHex, calculateHitChange, getShipHittingSide, getFireControl,
- * getDeclaredInterception) are replaced on that object by logged stubs, so this part is compared on its own.
+ * getDeclaredInterception) are replaced on that object by logged stubs, so this part is tested on its own.
  * mathlib's pure functions and hexagon.Offset are the real ported ones (wrapped so every call is logged);
  * getCompassHeadingOfShip answers from the fixture's hex positions. Everything else (gamedata, shipManager and its
  * systems / power / movement namespaces, ew, confirm, webglScene, nebula, savedOrders, UI.vortexFacing, JumpEngine,
@@ -24,22 +25,29 @@
  * collaborators of their own; the weapons here are seeded data with logged methods (some instances of the page's
  * `Weapon` stand-in, some plain objects, for hasShipWeaponsSelected's instanceof).
  *
- * Each world builds its own copy of the fixture from the same seed. Results (including thrown errors), call logs, the
+ * Each run builds its own copy of the fixture from the seed. Results (including thrown errors), call logs, the
  * DOM each tooltip writes, the selection and every weapon's mode and orders after every mutating step, and the final
- * fixture must match.
+ * fixture are recorded (per seed, a log length and a digest).
  */
+import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { mathlib as realMathlib } from '../../source/public/client-ts/mathlib';
 import { coordinateConverter } from '../../source/public/client-ts/lib/coordinateConverter';
 import { Offset } from '../../source/public/client-ts/model/hexagon/Offset';
 import { loadPortedFiles } from '../../source/public/client-ts/publish';
-import { createLegacyWorld, loadJQuery, type LegacyWorld } from './support/legacyWorld';
+import { loadJQuery } from './support/legacyWorld';
+import { expectRecorded, expectRecordedForAll } from './support/recorded';
 import { forInKeys, outcome as plainOutcome, toPlain } from './support/plain';
 import { summarise } from './support/recorder';
 import { createRandom } from './support/random';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
+
+/** A SHA-256 of a seed's whole result (plain data; undefined kept as "~undefined"), for results too big to write out. */
+function sha256Of(result: unknown): string {
+    return createHash('sha256').update(JSON.stringify(result, (_k, v) => (v === undefined ? '~undefined' : v))).digest('hex');
+}
 
 loadJQuery();
 const $: Any = (window as Any).jQuery;
@@ -584,18 +592,6 @@ function runSteps(P: Any, fx: Fixture, spec: Spec, env: Env, G: Any) {
 
 interface Result { log: unknown[]; state: unknown; shape: unknown }
 
-function runLegacy(spec: Spec): Result {
-    const env: Env = { log: [] };
-    active = env;
-    const fx = makeFixture(spec.seed);
-    const globals = makeCollaborators(fx, spec);
-    const W: LegacyWorld = createLegacyWorld(['client/weaponManager.js'], globals);
-    const P = W.weaponManager;
-    const shape = { keys: forInKeys(P), plain: toPlain(P), helpers: [typeof W._showHitChanceTooltip, typeof W._hideHitChanceTooltip] };
-    stubOtherParts(P, W);
-    runSteps(P, fx, spec, env, W);
-    return { log: env.log, state: toPlain(fx.ships), shape };
-}
 
 function runTs(spec: Spec): Result {
     const env: Env = { log: [] };
@@ -630,30 +626,34 @@ const SPECS: Spec[] = Array.from({ length: Number(process.env.WMA_N || 30) }, (_
     seed: 9101 + i * 37, nebula: NEBULA[i % 5]!, savedOrders: i % 3 !== 1, ui: UIS[i % 4]!, jump: i % 2 === 0, ballistics: i % 6 === 5
 }));
 
-const allLegacySteps: Any[] = [];
-const allLegacyLog: Any[] = [];
+const allSteps: Any[] = [];
+const allLog: Any[] = [];
 
 describe('client/weaponManager.js part A (selection, arcs, hit-chance helpers, boarding)', () => {
-    it('publishes the same members, in the same order, with the same names', () => {
-        const legacy = runLegacy(SPECS[0]!);
+    it('publishes the same members, in the same order, with the same names', async () => {
         const ts = runTs(SPECS[0]!);
-        expect(ts.shape).toEqual(legacy.shape);
-        expect((legacy.shape as Any).keys.length).toBeGreaterThan(170);
+        await expectRecorded(ts.shape, 'weaponManager.select.shape');
+        expect((ts.shape as Any).keys.length).toBeGreaterThan(170);
     });
 
-    describe.each(SPECS.map((s) => [`seed ${s.seed} nebula ${s.nebula} savedOrders ${s.savedOrders} UI ${s.ui} jump ${s.jump} ballistics ${s.ballistics}`, s] as const))('%s', (_label, spec) => {
-        it('gives the same results, call logs, DOM, selection and final fixture state', () => {
-            const legacy = runLegacy(spec);
+    it('every seed: results, call logs, DOM, selection and final fixture state', async () => {
+        // A seed's result is too big to write out: each seed is recorded as its log length and a digest.
+        const lines: unknown[] = [];
+        let first: Any = null;
+        for (const spec of SPECS) {
             const ts = runTs(spec);
-            expect(ts.log.length).toBe(legacy.log.length);
-            ts.log.forEach((entry, i) => expect([i, entry]).toEqual([i, legacy.log[i]]));
-            expect(ts.state).toEqual(legacy.state);
-            for (const e of legacy.log as Any[]) { allLegacyLog.push(e); if (e[0] === 'step') allLegacySteps.push(e); }
-        });
-    });
+            if (spec === SPECS[0]) first = ts;
+            for (const e of ts.log as Any[]) { allLog.push(e); if (e[0] === 'step') allSteps.push(e); }
+            lines.push({ seed: spec.seed, log: ts.log.length, sha256: sha256Of({ log: ts.log, state: ts.state }) });
+        }
+        await expectRecorded(lines, 'weaponManager.select.seeds');
+        // Seed 1 written out (its log as far as ~100 KB, the rest as a digest), so a change shows as a readable diff.
+        await expectRecordedForAll('weaponManager.select.firstSeed', first.log, (e) => e, 750);
+        await expectRecorded({ state: first.state }, 'weaponManager.select.firstSeedState');
+    }, 600000);
 
     it('guards: every part-A method is called often, reaches several answers, and mostly does not throw', () => {
-        const steps = allLegacySteps.filter((e) => !e[4]);
+        const steps = allSteps.filter((e) => !e[4]);
         const stats = new Map<string, { n: number; t: number; f: number; threw: number; values: Set<string> }>();
         for (const e of steps) {
             const st = stats.get(e[1]) ?? { n: 0, t: 0, f: 0, threw: 0, values: new Set<string>() };
@@ -667,7 +667,7 @@ describe('client/weaponManager.js part A (selection, arcs, hit-chance helpers, b
             stats.set(e[1], st);
         }
         if (process.env.WMA_STATS) {
-            console.info(`steps ${steps.length}, log ${allLegacyLog.length}`);
+            console.info(`steps ${steps.length}, log ${allLog.length}`);
             console.info([...stats].map(([m, s]) => `${m} n=${s.n} t=${s.t} f=${s.f} threw=${s.threw} vals=${s.values.size}`).join('\n'));
             const msgs = new Map<string, number>();
             for (const e of steps) if ('threw' in e[3]) { const k = `${e[1]}: ${e[3].threw}`; msgs.set(k, (msgs.get(k) ?? 0) + 1); }
@@ -694,7 +694,7 @@ describe('client/weaponManager.js part A (selection, arcs, hit-chance helpers, b
             const st = stats.get(m)!;
             expect.soft(st.threw / st.n, `${m} throw rate`).toBeLessThan(THROWY[m] ?? 0.1);
         }
-        const logText = allLegacyLog.map((e) => JSON.stringify(e));
+        const logText = allLog.map((e) => JSON.stringify(e));
         const count = (text: string) => logText.filter((t) => t.includes(text)).length;
         for (const msg of ['must fire at the same target as its paired weapon', 'must be within', "target hex must be within", 'cannot fire its', 'out of ammunition',
             'missile rack is out of ammo', 'together!', 'Not In Arc', 'Not In Range', 'Cannot Target', 'Line of Sight Blocked', 'is Skin Dancing', 'Hex Targeted', 'Linked Firing',
@@ -711,10 +711,10 @@ describe('client/weaponManager.js part A (selection, arcs, hit-chance helpers, b
             'mathlib.isLoSBlocked', 'mathlib.getAngleBetween', 'mathlib.getArcCentre', 'sm.systems.getMultipleArcs',
             'sm.systems.getStructureSystem', 'sm.movement.isRolled', 'sm.movement.isUncontrolled', 'sm.movement.isJumpFireForbidden', 'sm.isDockingRider', 'ew.getSupportedBDEW',
             'wm.removeFiringOrder', 'wm.calculateHitChange', 'wm.getShipHittingSide', 'wm.getDeclaredInterception']) {
-            expect.soft(allLegacyLog.filter((e) => e[0] === ev).length, ev).toBeGreaterThanOrEqual(20);
+            expect.soft(allLog.filter((e) => e[0] === ev).length, ev).toBeGreaterThanOrEqual(20);
         }
         // The mutating steps changed something: selections grew and shrank, modes moved.
-        const states = allLegacyLog.filter((e) => e[0] === 'state').map((e) => JSON.stringify(e[1]));
+        const states = allLog.filter((e) => e[0] === 'state').map((e) => JSON.stringify(e[1]));
         let changes = 0;
         for (let i = 1; i < states.length; i++) if (states[i] !== states[i - 1]) changes++;
         expect.soft(changes, 'state changes').toBeGreaterThanOrEqual(500);

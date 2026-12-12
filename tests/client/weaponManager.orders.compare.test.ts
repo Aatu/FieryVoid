@@ -1,11 +1,11 @@
 /**
- * Legacy vs TS: client/weaponManager.js, PART C - the members from targetShip (legacy line 4107) to the end
+ * Recorded results (data/recorded/weaponManager.orders.*.json, recorded while still compared with the frozen legacy client,
+ * so they hold what legacy answered) for client/weaponManager.js, PART C - the members from targetShip (legacy line 4107) to the end
  * of the literal, plus cancelFire and the two top-level hit-chance tooltip helpers.
  *
- * weaponManager.js is loaded for real in each world; its self-calls (weaponManager.X) go to that world's own
- * object. The members it calls OUTSIDE this part (arc, range-independent hit chance, firing hex, conflict /
+ * weaponManager.js is loaded for real; its self-calls (weaponManager.X) go to the object under test. The members it calls OUTSIDE this part (arc, range-independent hit chance, firing hex, conflict /
  * flight-exclusivity / firing-link / boarding checks) are covered by the other two weaponManager tests, so here
- * they are replaced on each world's object by the SAME logged stubs answering from the fixture. The small
+ * they are replaced on the object by logged stubs answering from the fixture. The small
  * helpers they share with this part (unSelectWeapon, isHomingReattack, isMeteorDefenceOrder, stripPairingSuffix,
  * canWeaponCall) stay real.
  *
@@ -13,26 +13,32 @@
  * mathlib, confirm (error / warning / shadowFighterBomb, which sometimes calls back with flight sizes),
  * webglScene.customEvent (which sometimes presses OK on the vortex-facing and gate-signal panels), UI.vortexFacing,
  * ReinforcementEntry and ballistics (each absent in some seeds), and the weapon objects themselves (hooks such as
- * doMultipleFireOrders, doSpecialTargeting, afterTargetingPass, canSelectForAbduction). Each world gets the SAME
- * hand-written stubs answering from fields on its own copy of the seeded fixture, every call logged, so the logs
- * compare entry by entry. jQuery and the jsdom DOM are shared; the tooltip element is snapshotted after each hover.
+ * doMultipleFireOrders, doSpecialTargeting, afterTargetingPass, canSelectForAbduction). Each run gets the same
+ * hand-written stubs answering from fields on its own copy of the seeded fixture, every call logged. jQuery and the jsdom DOM are shared; the tooltip element is snapshotted after each hover.
  *
  * Covered: every query over every ship / weapon / fire order (fire-order queries in phases 1, 3 and 5, the
  * display and log lists, damage index vs sweep, range with stealth / jammer / sensors, vortex hex block,
  * blocked hexes, hidden, skin dancing, Fighter Bomb pool / cap / chunk); then a random sequence of targetShip,
  * targetHex (vortex, Fighter Bomb, split and normal orders), the remove-order family, changeShots, cancelFire
  * (ReferenceError without `ballistics`), jump-point and gate-signal transactions; with the fire orders,
- * selection, firing modes and ramWarning snapshotted after every step and the whole fixture compared at the end.
+ * selection, firing modes and ramWarning snapshotted after every step and the whole fixture recorded at the end (per seed, a log length and a digest).
  */
+import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { loadPortedFiles } from '../../source/public/client-ts/publish';
-import { createLegacyWorld, loadJQuery, type LegacyWorld } from './support/legacyWorld';
+import { loadJQuery } from './support/legacyWorld';
+import { expectRecorded, expectRecordedForAll } from './support/recorded';
 import { forInKeys, toPlain } from './support/plain';
 import { summarise } from './support/recorder';
 import { createRandom } from './support/random';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
+
+/** A SHA-256 of a seed's whole result (plain data; undefined kept as "~undefined"), for results too big to write out. */
+function sha256Of(result: unknown): string {
+    return createHash('sha256').update(JSON.stringify(result, (_k, v) => (v === undefined ? '~undefined' : v))).digest('hex');
+}
 
 loadJQuery();
 const $: Any = (window as Any).jQuery;
@@ -623,19 +629,6 @@ function wmState(P: Any) {
     return out;
 }
 
-function runLegacy(spec: Spec): Result {
-    const env: Env = { log: [] };
-    active = env;
-    document.getElementById('custom-hit-chance-tooltip')?.remove();
-    const fx = makeFixture(spec.seed);
-    const globals = makeCollaborators(fx, spec);
-    const W: LegacyWorld = createLegacyWorld(['client/weaponManager.js'], { ...globals, innerWidth: window.innerWidth });
-    const P = W.weaponManager;
-    const shape = { keys: forInKeys(P), plain: toPlain(P), helpers: [typeof W._showHitChanceTooltip, typeof W._hideHitChanceTooltip] };
-    stubOutside(P);
-    runSteps(P, W, fx, spec, env);
-    return { log: env.log, state: toPlain(fx.ships), shape, wm: wmState(P) };
-}
 
 function runTs(spec: Spec): Result {
     const env: Env = { log: [] };
@@ -675,30 +668,33 @@ const SPECS: Spec[] = Array.from({ length: Number(process.env.WMC_N || 60) }, (_
     seed: 9301 + i * 53, ui: UIS[i % 3]!, reinforcement: i % 4 !== 1, ballistics: i % 5 === 2
 }));
 
-const allLegacyLog: Any[] = [];
+const allLog: Any[] = [];
 
 describe('client/weaponManager.js part C (fire orders, targeting, queries)', () => {
-    it('publishes the same members, in the same order, with the same names', () => {
-        const legacy = runLegacy(SPECS[0]!);
+    it('publishes the same members, in the same order, with the same names', async () => {
         const ts = runTs(SPECS[0]!);
-        expect(ts.shape).toEqual(legacy.shape);
-        expect((legacy.shape as Any).helpers).toEqual(['function', 'function']);
+        await expectRecorded(ts.shape, 'weaponManager.orders.shape');
+        expect((ts.shape as Any).helpers).toEqual(['function', 'function']);
     });
 
-    describe.each(SPECS.map((s) => [`seed ${s.seed} UI ${s.ui}${s.reinforcement ? '' : ' (no ReinforcementEntry)'}${s.ballistics ? ' (ballistics)' : ''}`, s] as const))('%s', (_label, spec) => {
-        it('gives the same results, call logs, DOM and final fixture state', () => {
-            const legacy = runLegacy(spec);
+    it('every seed: results, call logs, DOM and final fixture state', async () => {
+        // A seed's result is too big to write out: each seed is recorded as its log length and a digest.
+        const lines: unknown[] = [];
+        let first: Any = null;
+        for (const spec of SPECS) {
             const ts = runTs(spec);
-            expect(ts.log.length).toBe(legacy.log.length);
-            ts.log.forEach((entry, i) => expect([i, entry]).toEqual([i, legacy.log[i]]));
-            expect(ts.state).toEqual(legacy.state);
-            expect(ts.wm).toEqual(legacy.wm);
-            for (const e of legacy.log as Any[]) allLegacyLog.push(e);
-        });
-    });
+            if (spec === SPECS[0]) first = ts;
+            for (const e of ts.log as Any[]) allLog.push(e);
+            lines.push({ seed: spec.seed, log: ts.log.length, sha256: sha256Of({ log: ts.log, state: ts.state, wm: ts.wm }) });
+        }
+        await expectRecorded(lines, 'weaponManager.orders.seeds');
+        // Seed 1 written out (its log as far as ~100 KB, the rest as a digest), so a change shows as a readable diff.
+        await expectRecordedForAll('weaponManager.orders.firstSeed', first.log, (e) => e, 580);
+        await expectRecorded({ state: first.state, wm: first.wm }, 'weaponManager.orders.firstSeedState');
+    }, 600000);
 
     it('guards: every method is reached often, with several answers, and the key branches are hit', () => {
-        const steps = allLegacyLog.filter((e) => e[0] === 'step' && !e[4]);
+        const steps = allLog.filter((e) => e[0] === 'step' && !e[4]);
         const stats = new Map<string, { n: number; threw: number; values: Set<string> }>();
         for (const e of steps) {
             const st = stats.get(e[1]) ?? { n: 0, threw: 0, values: new Set<string>() };
@@ -707,12 +703,12 @@ describe('client/weaponManager.js part C (fire orders, targeting, queries)', () 
             else st.values.add(JSON.stringify(e[3].ok ?? null).slice(0, 300));
             stats.set(e[1], st);
         }
-        const logText = allLegacyLog.map((e) => JSON.stringify(e));
+        const logText = allLog.map((e) => JSON.stringify(e));
         const count = (text: string) => logText.filter((t) => t.includes(text)).length;
         const thrown = new Map<string, number>();
         for (const e of steps) if ('threw' in e[3]) { const k = `${e[1]}: ${e[3].threw}`; thrown.set(k, (thrown.get(k) ?? 0) + 1); }
         if (process.env.WMC_STATS) {
-            console.info(`steps ${steps.length}, log ${allLegacyLog.length}`);
+            console.info(`steps ${steps.length}, log ${allLog.length}`);
             console.info([...stats].map(([m, s]) => `${m} n=${s.n} threw=${s.threw} vals=${s.values.size}`).join('\n'));
             console.info([...thrown].sort((x, y) => y[1] - x[1]).slice(0, 40).map(([k, n]) => `THROW ${n} ${k}`).join('\n'));
         }
@@ -735,7 +731,7 @@ describe('client/weaponManager.js part C (fire orders, targeting, queries)', () 
         // ts-client-fixes: cancelFire no longer reads the missing ballistics global, and targetShip's ram warning no longer
         // reads the loop's last weapon (it threw with nothing selected): neither throw is left, the warning still shows.
         expect.soft(thrown.get('cancelFire: ReferenceError: ballistics is not defined') ?? 0, 'cancelFire ReferenceError').toBe(0);
-        expect.soft(allLegacyLog.filter((e) => e[0] === 'ballistics.updateList').length, 'ballistics.updateList').toBe(0);
+        expect.soft(allLog.filter((e) => e[0] === 'ballistics.updateList').length, 'ballistics.updateList').toBe(0);
         expect.soft(count('WARNING - Ramming Attacks'), 'ram warning').toBeGreaterThanOrEqual(5);
         expect.soft(thrown.get("targetShip: TypeError: Cannot read properties of undefined (reading 'isRammingAttack')") ?? 0, 'empty selection').toBe(0);
         for (const msg of ['UNCONTROLLED', 'Wreak Havoc', 'section of', 'no free section', 'Flight block', 'Linked block', 'unsuccessful attempt to Skin Dance',
@@ -744,25 +740,25 @@ describe('client/weaponManager.js part C (fire orders, targeting, queries)', () 
             expect.soft(count(msg), msg).toBeGreaterThanOrEqual(3);
         }
         for (const ev of ['ShipTargeted', 'HexTargeted', 'VortexFacingRequested', 'GateSignalRequested', 'SplitOrderRemoved', 'ShipMovementChanged', 'SystemDataChanged']) {
-            expect.soft(allLegacyLog.filter((e) => e[0] === 'webglScene.customEvent' && e[1][0] === ev).length, ev).toBeGreaterThanOrEqual(10);
+            expect.soft(allLog.filter((e) => e[0] === 'webglScene.customEvent' && e[1][0] === ev).length, ev).toBeGreaterThanOrEqual(10);
         }
         for (const ev of ['doMultipleFireOrders', 'doMultipleHexFireOrders', 'doSpecialTargeting', 'afterTargetingPass', 'canSelectForAbduction', 'onFireOrderCreated',
             'checkReinforcement', 'isCraftEligible', 'isHexOnFiringArc', 'removeAllMultiModeSplit', 'removeMultiModeSplit', 'recalculateFireOrders', 'checkFinished']) {
-            expect.soft(allLegacyLog.filter((e) => typeof e[0] === 'string' && e[0].endsWith('.' + ev)).length, ev).toBeGreaterThanOrEqual(5);
+            expect.soft(allLog.filter((e) => typeof e[0] === 'string' && e[0].endsWith('.' + ev)).length, ev).toBeGreaterThanOrEqual(5);
         }
         for (const ev of ['confirm.shadowFighterBomb', 'hangar.refreshHangarTooltip', 'ReinforcementEntry.clearGateManifest', 'ReinforcementEntry.showGateManifest',
             'UI.vortexFacing.closeForWeapon', 'wm.calculateHitChange', 'mathlib.isLoSBlocked', 'mathlib.getRotatedHex', 'mathlib.getNeighbouringHexes', 'pos.distanceTo',
             'power.isOfflineOnTurn', 'gamedata.shipStatusChanged', 'mathlib.getAngleBetween']) {
-            expect.soft(allLegacyLog.filter((e) => e[0] === ev).length, ev).toBeGreaterThanOrEqual(10);
+            expect.soft(allLog.filter((e) => e[0] === ev).length, ev).toBeGreaterThanOrEqual(10);
         }
         // Orders actually built by this part: normal (with a hit chance), hex, vortex (facing + 1), gate claims, Fighter Bomb flights.
-        const states = allLegacyLog.filter((e) => e[0] === 'state').map((e) => JSON.stringify(e[3]));
+        const states = allLog.filter((e) => e[0] === 'state').map((e) => JSON.stringify(e[3]));
         const built = (re: RegExp) => states.filter((s) => re.test(s)).length;
         expect.soft(built(/"chance":/), 'targetShip orders').toBeGreaterThanOrEqual(50);
         expect.soft(built(/"x":"null","y":"null","damageclass":"(particle|laser|ballistic|jumppoint|matter)"/), 'targetShip order shape').toBeGreaterThanOrEqual(50);
         expect.soft(built(/"gateexit"/), 'gate exit claims').toBeGreaterThanOrEqual(5);
-        const tips = allLegacyLog.filter((e) => e[0] === 'tooltip');
+        const tips = allLog.filter((e) => e[0] === 'tooltip');
         expect.soft(tips.filter((e) => String(e[2]).includes('hctt-row')).length, 'tooltip rows').toBeGreaterThanOrEqual(10);
-        expect.soft(allLegacyLog.filter((e) => e[0] === 'tooltip-hide' && String(e[2]).includes('display: none')).length, 'tooltip hidden').toBeGreaterThanOrEqual(10);
+        expect.soft(allLog.filter((e) => e[0] === 'tooltip-hide' && String(e[2]).includes('display: none')).length, 'tooltip hidden').toBeGreaterThanOrEqual(10);
     });
 });

@@ -1,14 +1,13 @@
 /**
- * Legacy vs TS: client/movement.js (window.shipManager.movement), first part - from getTurnCost to
+ * Recorded results (data/recorded/movement.orders.*.json, recorded while still compared with the frozen legacy client,
+ * so they hold what legacy answered) for client/movement.js (window.shipManager.movement), first part - from getTurnCost to
  * isFiringPhaseMove: turn/speed costs and crew/quartermaster turn delay, attachment blocks, deployment,
  * readiness, deleting moves, jinking, rolls, moves, jump vortices and jump-out, detach, slips, base
  * rotation and pivots. (Two sibling files cover the rest of the namespace.)
  *
  * movement.js is loaded for real, and its self-calls (shipManager.movement.X) go to the real namespace
- * under test in each world, the methods outside this file's range included. hexagon.Offset/Cube and
- * mathlib are the real implementations (the legacy files in the legacy world, the TS port in the TS
- * world). Everything else movement.js talks to is still legacy and is a small hand-written stub, the
- * same in both worlds, answering from fields on the seeded fixture and logging every call: the other
+ * under test, the methods outside this file's range included. hexagon.Offset/Cube and
+ * mathlib are the real implementations (the TS port). Everything else movement.js talks to is still legacy and is a small hand-written stub, answering from fields on the seeded fixture and logging every call: the other
  * shipManager parts (systems, criticals, power, isDestroyed, isAdrift, getTurnDeployed, getShipPosition,
  * getIniativeOrder, isArrivingReinforcement), gamedata, officers, fighterMissions, nebula, moveLock,
  * mineSweep, weaponManager, webglScene, confirm, savedOrders and console.
@@ -18,23 +17,29 @@
  * optional collaborators (officers, fighterMissions, nebula, moveLock, mineSweep, gamedata.isJumpGate)
  * vary too.
  *
- * Each world builds its own copy of the fixture from the same seed; results (including thrown errors),
+ * Each run builds its own copy of the fixture from the seed; results (including thrown errors),
  * call logs (with the touched ship's movement rows after every mutating step) and the fixture state
- * afterwards must all match.
+ * afterwards are recorded (per seed, a log length and a digest).
  */
 import fs from 'node:fs';
+import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { loadPortedFiles } from '../../source/public/client-ts/publish';
 import { Offset as TsOffset } from '../../source/public/client-ts/model/hexagon/Offset';
 import { Cube as TsCube } from '../../source/public/client-ts/model/hexagon/Cube';
 import { mathlib as tsMathlib } from '../../source/public/client-ts/mathlib';
-import { createLegacyWorld, type LegacyWorld } from './support/legacyWorld';
+import { expectRecorded, expectRecordedForAll } from './support/recorded';
 import { forInKeys, outcome, toPlain } from './support/plain';
 import { summarise } from './support/recorder';
 import { createRandom } from './support/random';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
+
+/** A SHA-256 of a seed's whole result (plain data; undefined kept as "~undefined"), for results too big to write out. */
+function sha256Of(result: unknown): string {
+    return createHash('sha256').update(JSON.stringify(result, (_k, v) => (v === undefined ? '~undefined' : v))).digest('hex');
+}
 
 interface Env { log: unknown[] }
 let active: Env = { log: [] };
@@ -494,18 +499,6 @@ function runSteps(M: Any, fx: Fixture, spec: Spec, env: Env, G: Any) {
 
 interface Result { log: unknown[]; state: unknown; shape: unknown }
 
-function runLegacy(spec: Spec): Result {
-    const env: Env = { log: [] };
-    active = env;
-    const fx = makeFixture(spec);
-    const { globals, consoleStub } = makeCollaborators(fx, spec);
-    const files = [...(spec.hexagon ? ['client/model/hexagon/Cube.js', 'client/model/hexagon/Offset.js'] : []), 'client/mathlib.js', 'client/movement.js'];
-    const W: LegacyWorld = createLegacyWorld(files, { ...globals, console: consoleStub });
-    const M = W.shipManager.movement;
-    const shape = shapeOf(M, W.shipManager);
-    runSteps(M, fx, spec, env, W);
-    return { log: env.log, state: toPlain(fx.all), shape };
-}
 
 function shapeOf(M: Any, sm: Any) {
     return { keys: forInKeys(M), plain: toPlain(M), names: Object.keys(M).map((k) => (typeof M[k] === 'function' ? M[k].name : typeof M[k])), namespaces: Object.keys(sm) };
@@ -554,20 +547,19 @@ const SPECS: Spec[] = Array.from({ length: Number(process.env.MOVA_N || 60) }, (
     jumpGate: i % 3 !== 1, nebulaActive: i % 4 === 0
 }));
 
-const allLegacySteps: Any[] = [];
-const allLegacyLog: Any[] = [];
+const allSteps: Any[] = [];
+const allLog: Any[] = [];
 
 const label = (s: Spec) => `seed ${s.seed}${s.hexagon ? '' : ' (no hexagon)'}${s.weaponManager ? '' : ' (no weaponManager)'}${s.webgl ? '' : ' (no webglScene)'}`
     + `${s.officers ? '' : ' (no officers)'}${s.extras ? '' : ' (no optional collaborators)'}`;
 
 describe('client/movement.js (window.shipManager.movement): orders, getTurnCost..isFiringPhaseMove', () => {
-    it('publishes the same members, in the same order, with the same names and constants', () => {
+    it('publishes the same members, in the same order, with the same names and constants', async () => {
         const spec = SPECS[0]!;
-        const legacy = runLegacy(spec);
         const ts = runTs(spec);
-        expect(ts.shape).toEqual(legacy.shape);
-        const plain = (legacy.shape as Any).plain;
-        expect((legacy.shape as Any).keys.length).toBe(209);
+        await expectRecorded(ts.shape, 'movement.orders.shape');
+        const plain = (ts.shape as Any).plain;
+        expect((ts.shape as Any).keys.length).toBe(209);
         expect(plain.ANTICIPATED_TURN).toBe('anticipate');
         expect(plain.GRAV_ROTATE).toBe('gravRotate');
         expect(plain.CHARGE).toBe('charge');
@@ -575,24 +567,29 @@ describe('client/movement.js (window.shipManager.movement): orders, getTurnCost.
         expect(plain.chargePicking).toBe(null);
         expect(plain.REDLINE).toBe('redline');
         expect(plain.extendedTurnBlockedTypes).toEqual(['turnleft', 'turnright', 'pivotleft', 'pivotright', 'roll', 'extendTurnLeft', 'extendTurnRight']);
-        const keys = (legacy.shape as Any).keys as string[];
+        const keys = (ts.shape as Any).keys as string[];
         expect(keys.slice(0, RANGE.length)).toEqual(RANGE);
         expect(keys[RANGE.length]).toBe('ANTICIPATED_TURN');
     });
 
-    describe.each(SPECS.map((s) => [label(s), s] as const))('%s', (_label, spec) => {
-        it('gives the same results, call logs and final fixture state', () => {
-            const legacy = runLegacy(spec);
+    it('every seed: results, call logs and final fixture state', async () => {
+        // A seed's result is too big to write out: each seed is recorded as its log length and a digest.
+        let first: Any = null;
+        const lines = SPECS.map((spec) => {
             const ts = runTs(spec);
-            expect(ts.log.length).toBe(legacy.log.length);
-            ts.log.forEach((entry, i) => expect([i, entry]).toEqual([i, legacy.log[i]]));
-            expect(ts.state).toEqual(legacy.state);
-            for (const e of legacy.log as Any[]) { allLegacyLog.push(e); if (e[0] === 'step') allLegacySteps.push(e); }
+            if (spec === SPECS[0]) first = ts;
+            for (const e of ts.log as Any[]) { allLog.push(e); if (e[0] === 'step') allSteps.push(e); }
+            const line = { seed: spec.seed, log: ts.log.length, sha256: sha256Of({ log: ts.log, state: ts.state }) };
+            return line;
         });
+        await expectRecorded(lines, 'movement.orders.seeds');
+        // Seed 1 written out (its log as far as ~100 KB, the rest as a digest), so a change shows as a readable diff.
+        await expectRecordedForAll('movement.orders.firstSeed', first.log, (e) => e, 800);
+        await expectRecorded({ state: first.state }, 'movement.orders.firstSeedState');
     });
 
     it('guards: every method is called often, reaches several answers, and mostly does not throw', () => {
-        const steps = allLegacySteps.filter((e) => !e[4]);
+        const steps = allSteps.filter((e) => !e[4]);
         const KNOWN = /^ReferenceError: (hexagon|weaponManager) is not defined|webglScene/;
         const stats = new Map<string, { n: number; t: number; f: number; threw: number; values: Set<string> }>();
         for (const e of steps) {
@@ -637,7 +634,7 @@ describe('client/movement.js (window.shipManager.movement): orders, getTurnCost.
             expect.soft(st.threw / st.n, `${m} throw rate`).toBeLessThan(THROWY[m] ?? 0.15);
         }
         // Each order changed the rows (or the deployment row) many times.
-        const states = allLegacyLog.filter((e) => e[0] === 'state');
+        const states = allLog.filter((e) => e[0] === 'state');
         const grew = (m: string, d: number) => states.filter((e) => e[1] === m && e[2] === d).length;
         for (const m of ['doMove', 'doSlip', 'doRoll', 'doEmergencyRoll', 'doJumpOut', 'doDetach']) expect.soft(grew(m, 1), `${m} adds a row`).toBeGreaterThanOrEqual(10);
         expect.soft(grew('doJink', 1), 'doJink adds').toBeGreaterThanOrEqual(10);
@@ -647,7 +644,7 @@ describe('client/movement.js (window.shipManager.movement): orders, getTurnCost.
         expect.soft(grew('deploy', 1), 'deploy adds the deploy row').toBeGreaterThanOrEqual(10);
         expect.soft(grew('doRotate', 1) + states.filter((e) => e[1] === 'rotate').length, 'rotation').toBeGreaterThanOrEqual(10);
         // Named rare branches and collaborators.
-        const logText = allLegacyLog.map((e) => JSON.stringify(e));
+        const logText = allLog.map((e) => JSON.stringify(e));
         const count = (text: string) => logText.filter((t) => t.includes(text)).length;
         for (const s of ['"rotateLeft"', '"rotateRight"', '"jumpout"', '"detach"', '"emergencyRoll"', '"thisTurn"', 'Thruster not found', 'towards port', 'towards starboard']) {
             expect.soft(count(s), s).toBeGreaterThanOrEqual(3);
@@ -655,7 +652,7 @@ describe('client/movement.js (window.shipManager.movement): orders, getTurnCost.
         for (const ev of ['confirm.confirm', 'webglScene.customEvent', 'moveLock.protects', 'moveLock.isLastRowLocked', 'mineSweep.isLastRowSweptStep',
             'officers.freeJinks', 'fighterMissions.extraJinkLevels', 'nebula.jinkCostMultiplier', 'weaponManager.canCombatTurn', 'officers.mayRedlinePivot',
             'officers.combatPivotCost', 'je.isJumpBoost', 'power.getBoost', 'gamedata.isJumpGate', 'shipManager.isArrivingReinforcement', 'shipManager.getShipPosition']) {
-            expect.soft(allLegacyLog.filter((e) => e[0] === ev).length, ev).toBeGreaterThanOrEqual(5);
+            expect.soft(allLog.filter((e) => e[0] === ev).length, ev).toBeGreaterThanOrEqual(5);
         }
         const okOf = (m: string) => steps.filter((e) => e[1] === m && 'ok' in e[3]).map((e) => e[3].ok);
         for (const m of ['getVortexInHex', 'getVortexHeldBy', 'getArrivalVortex', 'getExitHeldBy', 'getMaintainableExitHeldBy', 'getUsableVortex', 'getJumpingOutEngine', 'getLegacyRideHost']) {
