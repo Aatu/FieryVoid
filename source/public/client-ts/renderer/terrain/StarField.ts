@@ -28,7 +28,7 @@ import {
 import { legacyPrototype } from '../../legacyCompat';
 import { mapBackgroundUrl } from '../backgroundTint';
 import { SkyDome } from './SkyDome';
-import { getNebulaCanvas } from './nebulaPainting';
+import { getNebulaCanvas, getStormCanvas } from './nebulaPainting';
 import type { ThreeObject } from '../../types/three';
 
 /** One parallax layer. depth: share of the board's pan speed (0 = fixed, 1 = with the board); zoomShare: zoom exponent. */
@@ -382,8 +382,10 @@ export class StarField {
         if (rig?.camera) {
             this.sky ??= new SkyDome(Number(window.gamedata?.gameid) || 1, () => { this.lastKey = ''; });
             this.sky.setPicture(mapBackgroundUrl());
-            // in a nebula, its gas is the sky (as on the 2D board, it goes with the map background)
-            this.sky.setNebula(window.gamedata?.rules?.nebula && !isMapBackgroundOff() ? getNebulaCanvas() : null);
+            // in a nebula, its gas is the sky; in an electromagnetic storm, the same gas in blues (as on the 2D board,
+            // it goes with the map background)
+            const rules = window.gamedata?.rules;
+            this.sky.setNebula(isMapBackgroundOff() ? null : rules?.nebula ? getNebulaCanvas() : rules?.emStorm ? getStormCanvas() : null);
             this.sky.render(renderer, rig.camera, b.height, time);
             this.lastKey = this.viewKey();
             this.lastDraw = now();
