@@ -1352,6 +1352,20 @@
   border-color: #b9a8ea;
 }
 
+/* Switch Faction (a faction chosen) in green against Pick Random Fleet's violet (the user, 2026-12-12): the same emerald as
+   .lb-btn--ready, for consistency (the user). "Choose Faction" (nothing chosen) keeps the accent blue. */
+.lb-store-bar--set #lbSwitchFaction {
+  color: #e2f7ec;
+  background: rgba(38, 128, 88, 0.55);
+  border-color: #5cc495;
+}
+
+.lb-store-bar--set #lbSwitchFaction:hover {
+  color: #fff;
+  background: rgba(48, 156, 108, 0.7);
+  border-color: #8adbb5;
+}
+
 /* The lobby's passive notice (gamedata.lobbyToast): fades in, fades out by itself, takes no clicks. */
 .lb-toast {
   position: fixed;
@@ -1774,9 +1788,9 @@
 }
 
 .lb-btn--ready {
-  color: #e6f4e6;
-  background: rgba(60, 122, 60, 0.671);
-  border-color: #66b266;
+  color: #e2f7ec;
+  background: rgba(38, 128, 88, 0.55);
+  border-color: #5cc495;
 }
 
 .lb-buy .lb-btn:hover,
@@ -1787,8 +1801,9 @@
 }
 
 .lb-buy .lb-btn--ready:hover {
-  background: rgba(82, 179, 82, 0.5);
-  border-color: #8cd48c;
+  color: #fff;
+  background: rgba(48, 156, 108, 0.7);
+  border-color: #8adbb5;
 }
 
 .lb-linkbtn:focus-visible,
@@ -2717,8 +2732,9 @@ body.lb-modal-open {
 }
 
 .lb-gate .lb-btn--ready:hover {
-  background: rgba(82, 179, 82, 0.5);
-  border-color: #8cd48c;
+  color: #fff;
+  background: rgba(48, 156, 108, 0.7);
+  border-color: #8adbb5;
 }
 
 @media screen and (max-width: 600px) {
