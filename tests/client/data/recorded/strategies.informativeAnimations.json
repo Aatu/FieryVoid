@@ -73,7 +73,7 @@
 {"kind":"AllWeaponFire","rec":[1,"?","?","?",11900,"scene","?","?",true,"?"],"time":11900,"duration":450,"cameraFollow":null,"simultaneous":null},
 {"ctor":"BrowserAnimation","builtin":true,"keys":["active","shipIcon","startState","endState","time","duration","getDuration","setTime","render","cleanUp"],"own":{"active":false,"startState":{"position":{"__class":"Offset","q":1,"r":1},"facing":1,"heading":1},"endState":{"position":{"__class":"Offset","q":2,"r":2},"facing":5,"heading":0},"time":12350,"duration":400}},
 {"kind":"AllWeaponFire","rec":[2,"?","?","?",12750,"scene","?","?",true,"?"],"time":12750,"duration":250,"cameraFollow":null,"simultaneous":null},
-{"kind":"HexFire","rec":[13000,"?","?",5,"?","?",[{"fireOrder":{"id":503,"type":"normal","x":1,"y":1},"byId":true,"shooter":9}],null],"time":null,"duration":100,"cameraFollow":null,"simultaneous":null},
+{"kind":"HexFire","rec":[13000,"?","?",5,"?","?",[{"fireOrder":{"id":503,"type":"normal","x":1,"y":1},"byId":true,"shooter":9}],"~undefined"],"time":null,"duration":100,"cameraFollow":null,"simultaneous":null},
 {"kind":"Camera","rec":[{"x":389.7,"y":375},13100],"time":null,"duration":300,"cameraFollow":null,"simultaneous":null},
 {"kind":"AllWeaponFire","rec":[3,"?","?","?",13400,"scene","?","?",false,"?"],"time":13400,"duration":0,"cameraFollow":null,"simultaneous":null},
 {"kind":"AllWeaponFire","rec":[2,"?","?","?",13800,"scene","?","?",false,"?"],"time":13800,"duration":200,"cameraFollow":null,"simultaneous":null},

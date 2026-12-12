@@ -1,6 +1,7 @@
 /**
- * Legacy vs TS: mathlib. Every method, with seeded inputs and edge cases. Drawing methods are
- * compared through a recording fake THREE/canvas: same objects built, same calls, same order.
+ * mathlib: every method, with seeded inputs and edge cases, against recorded results (data/recorded/mathlib.*.json,
+ * recorded while still compared with the legacy client, so they hold what legacy answered). Drawing methods are
+ * recorded through a fake THREE/canvas: the objects built and the calls made, in order.
  */
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { coordinateConverter } from '../../source/public/client-ts/lib/coordinateConverter';
@@ -8,28 +9,20 @@ import { HexagonMath } from '../../source/public/client-ts/lib/HexagonMath';
 import { mathlib } from '../../source/public/client-ts/mathlib';
 import { Cube } from '../../source/public/client-ts/model/hexagon/Cube';
 import { Offset } from '../../source/public/client-ts/model/hexagon/Offset';
-import { expectSameForAll, generate } from './support/compare';
+import { generate } from './support/compare';
 import { createFakeRenderer } from './support/fakeThree';
-import { createLegacyWorld, runInWorld, type LegacyWorld } from './support/legacyWorld';
+import type { LegacyWorld } from './support/legacyWorld';
 import { toPlain } from './support/plain';
+import { expectRecorded, expectRecordedForAll } from './support/recorded';
 import { createRandom } from './support/random';
 
-const FILES = [
-    'client/lib/HexagonMath.js',
-    'client/lib/coordinateConverter.js',
-    'client/mathlib.js',
-    'client/model/hexagon/Offset.js',
-    'client/model/hexagon/Cube.js'
-];
 const HEX_SIZE = 50;
 
-let legacy: LegacyWorld;
 const ts = { mathlib, coordinateConverter, HexagonMath, hexagon: { Offset, Cube } } as LegacyWorld;
 
 beforeAll(() => {
-    legacy = createLegacyWorld(FILES, { Config: { HEX_SIZE } });
     window.Config = { HEX_SIZE };
-    for (const world of [legacy, ts]) {
+    for (const world of [ts]) {
         world.coordinateConverter.init(1600, 900);
         world.coordinateConverter.onCameraMoved({ x: 0, y: 0 });
         world.coordinateConverter.onZoom(1);
@@ -40,43 +33,52 @@ afterEach(() => {
     vi.restoreAllMocks();
 });
 
-/** Compare one mathlib method over generated argument lists. */
-function compareMethod(name: string, argLists: readonly unknown[][]): void {
-    expectSameForAll(`mathlib.${name}`, argLists, (args) => legacy.mathlib[name](...args), (args) => ts.mathlib[name](...args));
+const used = new Map<string, number>();
+/** A recording's name, unique in the file: a second sweep of the same method is <name>.2. */
+function recordingName(label: string): string {
+    const n = (used.get(label) ?? 0) + 1;
+    used.set(label, n);
+    return 'mathlib.' + label + (n > 1 ? '.' + n : '');
 }
 
-it('exposes the same methods in the same order', () => {
-    expect(Object.keys(ts.mathlib)).toEqual(Object.keys(legacy.mathlib));
+/** One mathlib method over generated argument lists, against its recording. */
+async function compareMethod(name: string, argLists: readonly unknown[][]): Promise<void> {
+    await expectRecordedForAll(recordingName(name), argLists, (args) => ts.mathlib[name](...args));
+   
+}
+
+it('exposes the same methods in the same order', async () => {
+    await expectRecorded(Object.keys(ts.mathlib), 'mathlib.keys');
 });
 
 describe('pure arithmetic', () => {
     const rnd = createRandom(2001);
     const N = 3000;
 
-    it('distance', () => {
-        compareMethod('distance', generate(N, () => {
+    it('distance', async () => {
+        await compareMethod('distance', generate(N, () => {
             const a = rnd.point(), b = rnd.point();
             return rnd.chance(0.5) ? [a.x, a.y, b.x, b.y] : [a, b];
         }));
     });
 
-    it('angles and arcs', () => {
-        compareMethod('addToDirection', generate(N, () => [rnd.angle(), rnd.angle()]));
-        compareMethod('getAngleBetween', generate(N, () => [rnd.angle(), rnd.angle(), rnd.pick([true, false, undefined, 1, 0])]));
-        compareMethod('getArcLength', generate(N, () => [rnd.angle(), rnd.angle()]));
-        compareMethod('getArcCentre', generate(N, () => [rnd.angle(), rnd.angle()]));
-        compareMethod('getAngleDistance', generate(N, () => [rnd.angle(), rnd.angle()]));
-        compareMethod('isInArc', generate(N, () => [rnd.angle(), rnd.pick([0, 60, 300, 360, rnd.angle()]), rnd.pick([0, 120, 240, 360, rnd.angle()])]));
-        compareMethod('radianToDegree', generate(N, () => [rnd.float(-10, 10)]));
-        compareMethod('degreeToRadian', generate(N, () => [rnd.angle()]));
-        compareMethod('hexFacingToAngle', generate(200, () => [rnd.pick([0, 1, 2, 3, 4, 5, 6, -1, 2.5, '1', null, undefined])]));
-        compareMethod('addToHexFacing', generate(N, () => [rnd.int(0, 5), rnd.facing()]));
+    it('angles and arcs', async () => {
+        await compareMethod('addToDirection', generate(N, () => [rnd.angle(), rnd.angle()]));
+        await compareMethod('getAngleBetween', generate(N, () => [rnd.angle(), rnd.angle(), rnd.pick([true, false, undefined, 1, 0])]));
+        await compareMethod('getArcLength', generate(N, () => [rnd.angle(), rnd.angle()]));
+        await compareMethod('getArcCentre', generate(N, () => [rnd.angle(), rnd.angle()]));
+        await compareMethod('getAngleDistance', generate(N, () => [rnd.angle(), rnd.angle()]));
+        await compareMethod('isInArc', generate(N, () => [rnd.angle(), rnd.pick([0, 60, 300, 360, rnd.angle()]), rnd.pick([0, 120, 240, 360, rnd.angle()])]));
+        await compareMethod('radianToDegree', generate(N, () => [rnd.float(-10, 10)]));
+        await compareMethod('degreeToRadian', generate(N, () => [rnd.angle()]));
+        await compareMethod('hexFacingToAngle', generate(200, () => [rnd.pick([0, 1, 2, 3, 4, 5, 6, -1, 2.5, '1', null, undefined])]));
+        await compareMethod('addToHexFacing', generate(N, () => [rnd.int(0, 5), rnd.facing()]));
     });
 
-    it('points', () => {
-        compareMethod('getPointBetween', generate(N, () => [rnd.point(), rnd.point(), rnd.float(-0.5, 1.5), rnd.pick([true, false, undefined])]));
-        compareMethod('getPointInDirection', generate(N, () => [rnd.float(0, 500), rnd.angle(), rnd.float(-1000, 1000), rnd.float(-1000, 1000), rnd.pick([true, false])]));
-        compareMethod('doLinesIntersect', generate(N, () => {
+    it('points', async () => {
+        await compareMethod('getPointBetween', generate(N, () => [rnd.point(), rnd.point(), rnd.float(-0.5, 1.5), rnd.pick([true, false, undefined])]));
+        await compareMethod('getPointInDirection', generate(N, () => [rnd.float(0, 500), rnd.angle(), rnd.float(-1000, 1000), rnd.float(-1000, 1000), rnd.pick([true, false])]));
+        await compareMethod('doLinesIntersect', generate(N, () => {
             // Mix random segments with collinear and touching ones.
             const p1 = rnd.point(200), p2 = rnd.point(200);
             if (rnd.chance(0.2)) return [p1, p2, { ...p1 }, { x: p1.x + (p2.x - p1.x) * 2, y: p1.y + (p2.y - p1.y) * 2 }];
@@ -85,22 +87,22 @@ describe('pure arithmetic', () => {
         }));
     });
 
-    it('arrayIsEmpty', () => {
-        compareMethod('arrayIsEmpty', [[[]], [[1]], [{}], [{ a: 1 }], [''], ['abc'], [null], [undefined], [new Array(3)]]);
+    it('arrayIsEmpty', async () => {
+        await compareMethod('arrayIsEmpty', [[[]], [[1]], [{}], [{ a: 1 }], [''], ['abc'], [null], [undefined], [new Array(3)]]);
     });
 
-    it('getSeededRandomGenerator', () => {
+    it('getSeededRandomGenerator', async () => {
         const seeds = [1, 2, 42, 123456789, 2147483646, 0.5, -7];
         const run = (world: LegacyWorld) => (seed: number | undefined) => {
             const next = world.mathlib.getSeededRandomGenerator(seed);
             return Array.from({ length: 20 }, () => next());
         };
-        expectSameForAll('seeded generator', seeds, run(legacy), run(ts));
+        await expectRecordedForAll(recordingName('seeded generator'), seeds, run(ts));
 
-        // No seed: falls back to Math.random(), stubbed to the same value in both worlds.
-        runInWorld(legacy, 'Math.random = function () { return 0.123; };');
+        // No seed: falls back to Math.random(), stubbed.
         vi.spyOn(Math, 'random').mockReturnValue(0.123);
-        expectSameForAll('unseeded generator', [undefined, 0], run(legacy), run(ts));
+        await expectRecordedForAll(recordingName('unseeded generator'), [undefined, 0], run(ts));
+       
     });
 });
 
@@ -108,38 +110,38 @@ describe('hex grid', () => {
     const rnd = createRandom(2002);
     const N = 2000;
 
-    it('neighbours, rings and rotation', () => {
-        compareMethod('offsetNeighbors', generate(N, () => [rnd.hex(50)]));
-        compareMethod('getNeighbouringHexes', generate(300, () => [rnd.hex(30), rnd.int(-1, 5)]));
-        compareMethod('getPerimeterHexes', generate(300, () => [rnd.hex(30), rnd.int(-1, 5)]));
-        compareMethod('rotateHex', generate(N, () => [rnd.int(-30, 30), rnd.int(-30, 30), rnd.int(0, 7)]));
-        compareMethod('getRotatedHex', generate(N, () => [rnd.hex(30), rnd.hex(4), rnd.int(-2, 7)]));
-        compareMethod('getPerimeterHexes', generate(300, () => [rnd.hex(30), 0, generate(rnd.int(1, 6), () => rnd.hex(3)), rnd.int(0, 5)]));
-        compareMethod('getHexCorners', generate(N, () => [rnd.hex(40)]));
+    it('neighbours, rings and rotation', async () => {
+        await compareMethod('offsetNeighbors', generate(N, () => [rnd.hex(50)]));
+        await compareMethod('getNeighbouringHexes', generate(300, () => [rnd.hex(30), rnd.int(-1, 5)]));
+        await compareMethod('getPerimeterHexes', generate(300, () => [rnd.hex(30), rnd.int(-1, 5)]));
+        await compareMethod('rotateHex', generate(N, () => [rnd.int(-30, 30), rnd.int(-30, 30), rnd.int(0, 7)]));
+        await compareMethod('getRotatedHex', generate(N, () => [rnd.hex(30), rnd.hex(4), rnd.int(-2, 7)]));
+        await compareMethod('getPerimeterHexes', generate(300, () => [rnd.hex(30), 0, generate(rnd.int(1, 6), () => rnd.hex(3)), rnd.int(0, 5)]));
+        await compareMethod('getHexCorners', generate(N, () => [rnd.hex(40)]));
     });
 
-    it('hexLine (server mirror)', () => {
-        compareMethod('hexLine', generate(4000, () => [rnd.hex(40), rnd.hex(40)]));
-        compareMethod('hexLine', generate(200, () => [rnd.hex(60), rnd.hex(60)])); // past the 50-step cap
+    it('hexLine (server mirror)', async () => {
+        await compareMethod('hexLine', generate(4000, () => [rnd.hex(40), rnd.hex(40)]));
+        await compareMethod('hexLine', generate(200, () => [rnd.hex(60), rnd.hex(60)])); // past the 50-step cap
     });
 
-    it('moveInDirection, getHexDirection, getHexTurnCost (server mirrors)', () => {
+    it('moveInDirection, getHexDirection, getHexTurnCost (server mirrors)', async () => {
         const bearing = () => rnd.pick([0, 60, 120, 180, 240, 300, 360, -60, 30, 59, 61, 719, '120', '60.9', rnd.int(-720, 720)]);
-        compareMethod('moveInDirection', generate(N, () => [rnd.chance(0.2) ? { q: String(rnd.int(-20, 20)), r: String(rnd.int(-20, 20)) } : rnd.hex(20), bearing(), rnd.int(0, 8)]));
-        compareMethod('getHexDirection', generate(N, () => {
+        await compareMethod('moveInDirection', generate(N, () => [rnd.chance(0.2) ? { q: String(rnd.int(-20, 20)), r: String(rnd.int(-20, 20)) } : rnd.hex(20), bearing(), rnd.int(0, 8)]));
+        await compareMethod('getHexDirection', generate(N, () => {
             const from = rnd.hex(15);
             // Half the time, a hex straight along an axis from `from`.
             if (rnd.chance(0.5)) {
-                const to = legacy.mathlib.moveInDirection(from, rnd.pick([0, 60, 120, 180, 240, 300]), rnd.int(0, 6));
+                const to = ts.mathlib.moveInDirection(from, rnd.pick([0, 60, 120, 180, 240, 300]), rnd.int(0, 6));
                 return [from, { q: to.q, r: to.r }];
             }
             return [from, rnd.hex(15)];
         }));
-        compareMethod('getHexTurnCost', generate(N, () => [bearing(), bearing()]));
+        await compareMethod('getHexTurnCost', generate(N, () => [bearing(), bearing()]));
     });
 
-    it('line of sight', () => {
-        compareMethod('isLoSBlocked', generate(1500, () => {
+    it('line of sight', async () => {
+        await compareMethod('isLoSBlocked', generate(1500, () => {
             const start = rnd.hex(12), end = rnd.hex(12);
             const blocked = generate(rnd.int(0, 12), () => rnd.hex(12));
             if (rnd.chance(0.2)) blocked.push({ ...start }, { q: 'x', r: 2 } as never);
@@ -147,7 +149,7 @@ describe('hex grid', () => {
         }));
     });
 
-    it('compass headings of points and hexes', () => {
+    it('compass headings of points and hexes', async () => {
         const cases = generate(N, () => ({ a: rnd.point(), b: rnd.point(), ha: rnd.hex(30), hb: rnd.hex(30), mode: rnd.int(0, 2) }));
         const run = (world: LegacyWorld) => (c: (typeof cases)[number]) => {
             const O = world.hexagon.Offset;
@@ -155,7 +157,7 @@ describe('hex grid', () => {
             if (c.mode === 1) return world.mathlib.getCompassHeadingOfPoint(new O(c.ha.q, c.ha.r), new O(c.hb.q, c.hb.r));
             return world.mathlib.getCompassHeadingOfPoint(c.a, new O(c.hb.q, c.hb.r));
         };
-        expectSameForAll('getCompassHeadingOfPoint', cases, run(legacy), run(ts));
+        await expectRecordedForAll(recordingName('getCompassHeadingOfPoint'), cases, run(ts));
     });
 });
 
@@ -186,11 +188,10 @@ describe('ship-based helpers (shipManager stubbed identically in both worlds)', 
         return [a, b];
     });
 
-    it('getCompassHeadingOfShip and getDistanceBetweenShipsInHex', () => {
-        legacy.shipManager = stubShipManager(legacy);
+    it('getCompassHeadingOfShip and getDistanceBetweenShipsInHex', async () => {
         window.shipManager = stubShipManager(ts) as unknown as Window['shipManager'];
-        compareMethod('getCompassHeadingOfShip', cases);
-        compareMethod('getDistanceBetweenShipsInHex', cases);
+        await compareMethod('getCompassHeadingOfShip', cases);
+        await compareMethod('getDistanceBetweenShipsInHex', cases);
     });
 });
 
@@ -222,7 +223,7 @@ describe('line-of-sight drawing (compared as recorded THREE/canvas data)', () =>
         };
     }
 
-    it('showLoS draws the same ruler, hexes and labels, call for call', () => {
+    it('showLoS draws the same ruler, hexes and labels, call for call', async () => {
         const cases = generate(150, () => ({
             start: rnd.chance(0.05) ? null : rnd.hex(10),
             target: rnd.hex(10),
@@ -238,10 +239,10 @@ describe('line-of-sight drawing (compared as recorded THREE/canvas data)', () =>
             vi.restoreAllMocks();
             return { first, second, data: r.snapshot() };
         };
-        expectSameForAll('showLoS', cases, run(legacy, false), run(ts, true));
+        await expectRecordedForAll(recordingName('showLoS'), cases, run(ts, true), 5);
     });
 
-    it('drawHex without fill, and with too few corners', () => {
+    it('drawHex without fill, and with too few corners', async () => {
         const cases = [{ n: 6, fill: null }, { n: 6, fill: 0x112233 }, { n: 5, fill: null }, { n: 0, fill: null }];
         const run = (world: LegacyWorld, isTs: boolean) => (c: (typeof cases)[number]) => {
             const r = fakeRendererFor(world, isTs);
@@ -251,15 +252,13 @@ describe('line-of-sight drawing (compared as recorded THREE/canvas data)', () =>
             vi.restoreAllMocks();
             return { out, data: r.snapshot() };
         };
-        expectSameForAll('drawHex', cases, run(legacy, false), run(ts, true));
+        await expectRecordedForAll(recordingName('drawHex'), cases, run(ts, true));
     });
 
-    it('clearLosSprite with nothing to clear', () => {
+    it('clearLosSprite with nothing to clear', async () => {
         for (const value of [undefined, null, {}, { children: 'x' }]) {
-            legacy.LosSprite = value;
             window.LosSprite = value;
             expect(() => ts.mathlib.clearLosSprite()).not.toThrow();
-            expect(() => legacy.mathlib.clearLosSprite()).not.toThrow();
         }
     });
 });
