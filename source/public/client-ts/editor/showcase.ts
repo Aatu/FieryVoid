@@ -159,8 +159,14 @@ export async function startShowcase(faction: string): Promise<void> {
         view.animate((now) => {
             if (laidOut) return false;
             const real = icons.map((icon) => models.modelLength(icon));
-            // a model that never comes (a missing file) keeps its first place
-            if (real.some((l) => l === null)) return now - started < 20000;
+            // a model that never comes (a missing file, one that fails to load) keeps its first place; the faction
+            // colours list the materials of those that came
+            if (real.some((l) => l === null)) {
+                if (now - started < 20000) return true;
+                laidOut = true;
+                palette.setModels(view.sceneRoot);
+                return false;
+            }
             laidOut = true;
             palette.setModels(view.sceneRoot);
             lengths = real as number[];
