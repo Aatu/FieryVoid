@@ -1,26 +1,19 @@
 /**
- * Keeps client-ts/ported.json honest (.claude/skills/ts-port/SKILL.md). The legacy client is retired; its
- * files are the frozen copy in tests/client/legacy, and ported.json keeps the old pages' script order,
- * which is the order the TS entries run the loaders in:
- * - every listed file defines exactly the globals listed for it, needing only earlier files to load
- * - each page's TS entry publishes exactly those globals, no more (less DROPPED_GLOBALS: files the TS
+ * Keeps client-ts/ported.json honest (.claude/skills/ts-port/SKILL.md). The legacy client is retired;
+ * ported.json keeps the old pages' script order, which is the order the TS entries run the loaders in:
+ * - each page's TS entry publishes exactly the listed globals, no more (less DROPPED_GLOBALS: files the TS
  *   client leaves out on purpose)
- * - published globals keep the legacy names, and every listed file has a loader
+ * - published globals keep the legacy names (recorded: data/recorded/ported.globalNames.json, verified against
+ *   the legacy client before it was removed), and every listed file has a loader
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import ported from '../../source/public/client-ts/ported.json';
 import { DROPPED_FILES, DROPPED_GLOBALS, portedFileLoaders } from '../../source/public/client-ts/publish';
 import { createFakeRenderer } from './support/fakeThree';
-import { globalsDefinedBy } from './support/legacyWorld';
+import { expectRecorded } from './support/recorded';
 
 const PAGES = { game: 'game.php', lobby: 'gamelobby.php' } as const; // the pages each list was taken from
 type Page = keyof typeof PAGES;
-
-/**
- * Top-level helpers that Babel-era legacy files declare for their OWN use (`var _typeof = ...`).
- * They land on the global object; the TS loaders don't publish them.
- */
-const FILE_LOCAL_HELPERS = ['_typeof'];
 
 /** Globals the React UI's modules define (UI.js, shipWindow/ShipWindowEw.js); see the entry test. */
 const REACT_UI_GLOBALS = ['UIManager', 'EW_LABEL_COLORS'];
@@ -76,14 +69,6 @@ afterEach(() => {
 describe.each(Object.keys(PAGES) as Page[])('%s page', (page) => {
     const files = pageFiles(page);
 
-    // Each file is loaded after ONLY the ported files listed before it (plus browser/library
-    // stubs). That is the load-order rule: anything a ported file needs while loading must itself
-    // be ported and come earlier (the old pages ran them in this order too).
-    it.each(Object.keys(files))('%s defines exactly the listed globals, needing only earlier ported files to load', (file) => {
-        const earlier = Object.keys(files).slice(0, Object.keys(files).indexOf(file));
-        const defined = globalsDefinedBy([file], LOAD_STUBS, earlier).filter((name) => !FILE_LOCAL_HELPERS.includes(name));
-        expect(defined).toEqual([...files[file]!].sort());
-    });
 
     it('TS entry publishes exactly the listed globals', async () => {
         for (const name of ALL_PUBLISHED) {
@@ -121,10 +106,8 @@ describe.each(Object.keys(PAGES) as Page[])('%s page', (page) => {
 
 // Legacy code can read a class's or singleton's constructor NAME (combatLog keys on
 // weapon.constructor.name), so every published global must carry the legacy name.
-it('every published global has the same name / constructor name as the legacy one', async () => {
-    const { createLegacyWorld } = await import('./support/legacyWorld');
+it('every published global keeps its legacy name / constructor name (recorded: ported.globalNames)', async () => {
     const files = Object.keys(pageFiles('game')).filter((file) => !DROPPED_FILES.includes(file));
-    const legacy = createLegacyWorld(files, LOAD_STUBS);
     const { loadPortedFiles } = await import('../../source/public/client-ts/publish');
     window.THREE = createFakeRenderer().THREE as unknown as typeof window.THREE;
     window.AssetManager = LOAD_STUBS.AssetManager;
@@ -146,7 +129,7 @@ it('every published global has the same name / constructor name as the legacy on
         const value = global.split('.').reduce<unknown>((o, k) => (o as Record<string, unknown>)?.[k], world);
         return `${global}: ${nameOf(value)}`;
     });
-    expect(names(ts)).toEqual(names(legacy));
+    await expectRecorded(names(ts), 'ported.globalNames');
 });
 
 it('every listed file has a TS loader, and every loader is listed somewhere', () => {
