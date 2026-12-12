@@ -33,7 +33,7 @@ const MAX_MOTES = 6000;
 const MOTE_HEIGHT: [number, number] = [3, 80];
 const MOTE_SWAY = 10;
 /** The motes' strength (additive light: 1 = full). */
-const MOTE_OPACITY = 0.2;
+const MOTE_OPACITY = 0.35;
 /** Full-board dust: motes kept in a box this wide round where the camera looks. */
 const FULL_MOTE_BOX = 2600;
 /** A mask texture's longest side (pixels). */
@@ -220,7 +220,7 @@ function raise(object: Mesh | Points): void {
 }
 
 /** The zone's hexes, white on black and blurred: the sheets' soft outline. Row 0 is the top (maxY). */
-function maskTexture(hexes: readonly HexCentre[], radius: number, minX: number, maxY: number, width: number, height: number): CanvasTexture {
+function maskTexture(hexes: readonly HexCentre[], radius: number, minX: number, maxY: number, width: number, height: number, blur = EDGE_BLUR): CanvasTexture {
     const scale = MASK_SIZE / Math.max(width, height);
     const w = Math.max(8, Math.ceil(width * scale)), h = Math.max(8, Math.ceil(height * scale));
     const shapes = document.createElement('canvas');
@@ -242,7 +242,7 @@ function maskTexture(hexes: readonly HexCentre[], radius: number, minX: number, 
     const blurred = canvas.getContext('2d')!;
     blurred.fillStyle = '#000';
     blurred.fillRect(0, 0, w, h);
-    blurred.filter = `blur(${Math.max(1, EDGE_BLUR * scale)}px)`;
+    blurred.filter = `blur(${Math.max(1, blur * scale)}px)`;
     blurred.drawImage(shapes, 0, 0);
     return new CanvasTexture(canvas);
 }
@@ -269,4 +269,35 @@ function moteGeometry(hexes: readonly HexCentre[], full: boolean, radius: number
     geometry.setAttribute('position', new BufferAttribute(positions, 3));
     geometry.setAttribute('mote', new BufferAttribute(motes, 4));
     return geometry;
+}
+
+/**
+ * The flat dust's fade (BallisticIconContainer's dust clump, as its layers' alphaMap): white well inside the
+ * hexes, falling to black AT their outer edge over `fade` game units - so the dust thins out to nothing there,
+ * with no hex edge left to see. Hexes in the mesh's own frame (game units); returns the texture with its
+ * repeat and offset set so the mesh's UVs (ShapeGeometry's: its own x, y) land on it.
+ */
+export function edgeFadeTexture(hexes: readonly HexCentre[], radius: number, fade: number): CanvasTexture {
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    for (const h of hexes) {
+        minX = Math.min(minX, h.x); minY = Math.min(minY, h.y); maxX = Math.max(maxX, h.x); maxY = Math.max(maxY, h.y);
+    }
+    const pad = radius * 1.5;
+    minX -= pad; minY -= pad; maxX += pad; maxY += pad;
+    const width = maxX - minX, height = maxY - minY;
+    // blurred by the fade, the edge sits at half; from there in, stretched to 0 at the edge and 1 a fade in
+    const texture = maskTexture(hexes, radius, minX, maxY, width, height, fade / 2);
+    const canvas = texture.image as HTMLCanvasElement;
+    const context = canvas.getContext('2d')!;
+    const data = context.getImageData(0, 0, canvas.width, canvas.height);
+    for (let i = 0; i < data.data.length; i += 4) {
+        const v = Math.max(0, data.data[i]! / 255 - 0.5) * 2;
+        const smooth = v * v * (3 - 2 * v);
+        data.data[i] = data.data[i + 1] = data.data[i + 2] = Math.round(smooth * 255);
+    }
+    context.putImageData(data, 0, 0);
+    texture.repeat.set(1 / width, 1 / height);
+    texture.offset.set(-minX / width, -minY / height);
+    texture.needsUpdate = true;
+    return texture;
 }

@@ -15,6 +15,7 @@ import { legacyBareGlobal } from '../../legacyCompat';
 import { mathlib } from '../../mathlib';
 import { cinematicReplay } from '../replaySettings';
 import { getNebulaCanvas, getStormCanvas, NEBULA_LAYERS } from '../terrain/nebulaPainting';
+import { edgeFadeTexture } from '../dust3D';
 import type { ThreeObject } from '../../types/three';
 import type { HexCoord, Point } from '../../types/geometry';
 import type { Ship } from '../../model/ship';
@@ -580,6 +581,7 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 	const DUST_ZONE_Z = -600;
 	const DUST_ZONE_RIM = 0xc8a46e;          //sand, a shade brighter than the dust itself
 	const DUST_ZONE_RIM_OPACITY = 0.25;
+const DUST_EDGE_FADE = 70;               //game units: the dust thins to nothing over this, inside its outer hexes
 	const DUST_TEXTURE_SIZE = 1024;
 	const DUST_GRID_HEXES = 199;             //webglHexGridRenderer's HEX_COUNT_WIDTH / HEIGHT: the whole board
 	//tile: hexes one texture tile spans. Incommensurate scales and angles, so the two repeats never coincide.
@@ -710,7 +712,7 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 
 		const centre = hexes[Math.floor(hexes.length / 2)] as HexCoord; // hexes is not empty (checked above)
 		const loops = window.HexRegion.buildRegionFromHexes(centre, hexes, this.coordinateConverter.getHexDistance());
-		return loops.length ? { loops, centre } : null;
+		return loops.length ? { loops, centre, hexes } : null;
 	}
 
 	//Dust in part of the map: the hexes as one region, filled with dust. Its rim is its own object (buildClumpRim).
@@ -726,6 +728,19 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 
 		const position = this.coordinateConverter.fromHexToGame(new window.hexagon.Offset(centre.q, centre.r));
 		mesh.position.set(position.x, position.y, DUST_ZONE_Z);
+
+		//its edge fades to nothing (dust3D's edgeFadeTexture, as every layer's alphaMap): no hex edges to see
+		const local = region.hexes.map((hex: HexCoord) => {
+			const at = this.coordinateConverter.fromHexToGame(new window.hexagon.Offset(hex.q, hex.r));
+			return { x: at.x - position.x, y: at.y - position.y };
+		});
+		const fade = edgeFadeTexture(local, window.Config.HEX_SIZE, DUST_EDGE_FADE);
+		mesh.traverse((object: ThreeObject) => {
+			if (!object.material) return;
+			object.material.alphaMap = fade;
+			object.material.needsUpdate = true;
+		});
+		mesh.userData.edgeFade = fade; //freed with the mesh (generateDustZone's release)
 		return mesh;
 	}
 
@@ -751,7 +766,8 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 
 		syncSceneObject.call(this, DUST_ZONE_KEY, full ? 'full' : 'spans:' + spans.length, () => {
 			const mesh = full ? buildBoardPlane.call(this, DUST_LOOK, DUST_ZONE_Z) : buildClumpDust.call(this, spans);
-			return mesh && { object: mesh, release: window.HexRegion.dispose }; //geometry and material only: the texture is shared
+			//geometry and material (the dust texture is shared), and the clump's own edge fade
+			return mesh && { object: mesh, release: (object: ThreeObject) => { window.HexRegion.dispose(object); object.userData.edgeFade?.dispose(); } };
 		});
 		if (!full) {
 			syncSceneObject.call(this, DUST_ZONE_KEY + ':rim', 'spans:' + spans.length, () => {
