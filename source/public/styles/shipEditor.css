@@ -427,6 +427,10 @@ a.se-showcase-ship {
 /* A material's window (#seMaterialWindow, editor/materialWindow.ts): over the right panels' top. */
 .se-material-window {
   z-index: 10003;
+  /* taller than the screen with a texture's fields and the text's: scrolls */
+  max-height: calc(100vh - 24px);
+  overflow-y: auto;
+  box-sizing: border-box;
 }
 .se-material-window .se-check {
   display: block;
