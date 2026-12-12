@@ -432,6 +432,19 @@ a.se-showcase-ship {
   overflow-y: auto;
   box-sizing: border-box;
 }
+.se-mw-section {
+  border-top: 1px solid var(--fv-rule);
+  padding: 4px 0;
+}
+.se-mw-section > summary {
+  cursor: pointer;
+  color: var(--fv-text-dim);
+  padding: 4px 0;
+  user-select: none;
+}
+.se-mw-section[open] > summary {
+  color: var(--fv-accent);
+}
 .se-material-window .se-check {
   display: block;
   margin: 6px 0;

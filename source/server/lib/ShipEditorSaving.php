@@ -466,7 +466,7 @@ class ShipEditorSaving
     /** The most characters of a free text (modelText.ts TEXT_MAX; ShipCustomization the same). */
     const TEXT_MAX = 5;
     /** The number fields' ranges (modelText.ts TEXT_LIMITS). */
-    const TEXT_LIMITS = array('strokeWidth' => array(0, 0.5), 'spacing' => array(-0.2, 1), 'margin' => array(0, 0.45));
+    const TEXT_LIMITS = array('strokeWidth' => array(0, 0.5), 'spacing' => array(-0.2, 1), 'margin' => array(0, 0.45), 'opacity' => array(0, 1));
 
     /** Is it a free text as it may be: a string of at most TEXT_MAX characters, no control characters? */
     public static function freeText($value)
@@ -517,7 +517,7 @@ class ShipEditorSaving
                     case 'align':
                         if (!in_array($value, array('left', 'center', 'right'), true)) return array($bad . 'must be left, center or right.', null);
                         break;
-                    case 'strokeWidth': case 'spacing': case 'margin':
+                    case 'strokeWidth': case 'spacing': case 'margin': case 'opacity':
                         list($min, $max) = self::TEXT_LIMITS[$field];
                         if (!(is_int($value) || is_float($value)) || $value < $min || $value > $max) return array($bad . 'must be from ' . $min . ' to ' . $max . '.', null);
                         break;

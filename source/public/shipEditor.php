@@ -308,7 +308,8 @@ $appearance = isset($_GET['appearance'], $_GET['faction']) && is_string($_GET['a
         <div id="seMaterialWindowFields">
             <!-- each field: this level's own value, else the one under it (the editor: the faction's; the showcase: the
                  default); a field set here has a use-default button (materialWindow.ts adds them) -->
-            <div class="se-system-head se-materials-head"><span class="se-system-label">Pattern</span></div>
+            <!-- each section folds (materialWindow.ts: one open at a time) -->
+            <details class="se-mw-section" data-section="pattern"><summary>Pattern</summary>
             <label class="se-check"><input type="checkbox" id="seCamoRandom"> Random offset</label>
             <label class="se-check"><input type="checkbox" id="seCamoTurn"> Random quarter turn</label>
             <label class="se-check"><input type="checkbox" id="seCamoMirror"> Random mirror</label>
@@ -316,8 +317,9 @@ $appearance = isset($_GET['appearance'], $_GET['faction']) && is_string($_GET['a
                 <label>Scale <input id="seCamoScale" type="number" step="0.05" min="0.05" max="20"></label>
             </div>
             <button type="button" id="seCamoReroll" class="se-small">Another ship</button>
+            </details>
             <!-- A sheet of symbols (renderer/modelDecal.ts): the material's UVs on its top left symbol; shows the one asked for -->
-            <div class="se-system-head se-materials-head"><span class="se-system-label">Symbol</span></div>
+            <details class="se-mw-section" data-section="symbol"><summary>Symbol</summary>
             <label class="se-check"><input type="checkbox" id="seDecalOn"> A sheet of symbols: show one</label>
             <div class="se-xyz">
                 <label>Grid <input id="seDecalGrid" type="number" min="1" max="32" step="1"></label>
@@ -326,10 +328,11 @@ $appearance = isset($_GET['appearance'], $_GET['faction']) && is_string($_GET['a
             <label class="se-check"><input type="checkbox" id="seDecalColourOn"> Symbol colour <input type="color" id="seDecalColour"></label>
             <label class="se-check"><input type="checkbox" id="seDecalClear"> Transparent background</label>
             <p class="se-help">Symbols count from 0 at the top left, along the rows. The background is the material's colour in the colour list, unless transparent. A symbol replaces the pattern on this material.</p>
+            </details>
         </div>
         <!-- Text (renderer/modelText.ts): the ship's name or a short free text drawn on the material (no texture needed) -->
         <div id="seTextFields">
-            <div class="se-system-head se-materials-head"><span class="se-system-label">Text</span></div>
+            <details class="se-mw-section" data-section="text"><summary>Text</summary>
             <label class="se-check">Shows <select id="seTextSource"><option value="none">No text</option><option value="name">The ship's name</option><option value="free">Free text</option></select></label>
             <label class="se-check">Text <input id="seTextText" type="text" maxlength="5" size="6"></label>
             <label class="se-check">Font <select id="seTextFont"></select></label>
@@ -341,11 +344,13 @@ $appearance = isset($_GET['appearance'], $_GET['faction']) && is_string($_GET['a
                 <label>Stroke width <input id="seTextStrokeWidth" type="number" min="0" max="0.5" step="0.01"></label>
                 <label>Spacing <input id="seTextSpacing" type="number" min="-0.2" max="1" step="0.02"></label>
                 <label>Margin <input id="seTextMargin" type="number" min="0" max="0.45" step="0.01"></label>
+                <label>Opacity <input id="seTextOpacity" type="number" min="0" max="1" step="0.05"></label>
             </div>
             <label class="se-check">Align <select id="seTextAlign"><option value="left">Left</option><option value="center">Centre</option><option value="right">Right</option></select></label>
             <label class="se-check"><input type="checkbox" id="seTextMirror"> Mirror</label>
             <label class="se-check"><input type="checkbox" id="seTextFlip"> Upside down</label>
-            <p class="se-help">Free text: at most 5 characters; players may write their own where allowed (👤). Stroke width, spacing: of the letters' height; margin: of the stencil's. Mirror or turn the text if the stencil's UVs run the other way.</p>
+            <p class="se-help">Free text: at most 5 characters; players may write their own where allowed (👤). Stroke width, spacing: of the letters' height; margin: of the stencil's. Opacity: 1 solid, 0 gone. Mirror or turn the text if the stencil's UVs run the other way.</p>
+            </details>
         </div>
         <p id="seMaterialWindowHelp" class="se-help"></p>
     </aside>

@@ -14,7 +14,7 @@
 //   lobby's Appearance, playerEditable.ts);
 // - text: the free text (at most TEXT_MAX characters); font, bold, italic; colour; stroke (null: none) and strokeWidth
 //   (of the letters' height); align; spacing (between letters, of their height); margin (round the text, of the
-//   stencil's height); mirror, flip (upside down): for a stencil whose UVs run the other way.
+//   stencil's height); mirror, flip (upside down): for a stencil whose UVs run the other way; opacity (1: solid).
 import { CanvasTexture, LinearFilter, LinearMipmapLinearFilter, SRGBColorSpace, type BufferGeometry, type Material, type Mesh } from 'three';
 
 /** The most characters of a free text (the server checks the same: ShipEditorSaving::text, ShipCustomization). */
@@ -26,15 +26,17 @@ export type TextAlign = 'left' | 'center' | 'right';
 export interface TextSettings {
     source: TextSource; text: string; font: string; bold: boolean; italic: boolean; colour: string;
     stroke: string | null; strokeWidth: number; align: TextAlign; spacing: number; margin: number; mirror: boolean; flip: boolean;
+    /** 1: solid; less: the hull shows through the letters. */
+    opacity: number;
 }
 
 export const DEFAULT_TEXT: Readonly<TextSettings> = {
     source: 'none', text: '', font: 'Arial', bold: true, italic: false, colour: '#ffffff',
-    stroke: null, strokeWidth: 0.08, align: 'center', spacing: 0, margin: 0.1, mirror: false, flip: false
+    stroke: null, strokeWidth: 0.08, align: 'center', spacing: 0, margin: 0.1, mirror: false, flip: false, opacity: 1
 };
 
 /** Ranges of the number fields (the server checks the same). */
-export const TEXT_LIMITS = { strokeWidth: [0, 0.5], spacing: [-0.2, 1], margin: [0, 0.45] } as const;
+export const TEXT_LIMITS = { strokeWidth: [0, 0.5], spacing: [-0.2, 1], margin: [0, 0.45], opacity: [0, 1] } as const;
 
 /**
  * The fonts offered: a bundled one has its file in img/3d/fonts/ (loaded on first use), a system one none (it may look
@@ -72,7 +74,7 @@ export function parseTextOverrides(given: unknown): TextOverrides {
     for (const key of ['bold', 'italic', 'mirror', 'flip'] as const) if (typeof g[key] === 'boolean') out[key] = g[key] as boolean;
     if (typeof g.colour === 'string' && HEX.test(g.colour)) out.colour = g.colour.toLowerCase();
     if (g.stroke === null || (typeof g.stroke === 'string' && HEX.test(g.stroke))) out.stroke = g.stroke === null ? null : (g.stroke as string).toLowerCase();
-    for (const key of ['strokeWidth', 'spacing', 'margin'] as const) if (inRange(g[key], TEXT_LIMITS[key])) out[key] = g[key] as number;
+    for (const key of ['strokeWidth', 'spacing', 'margin', 'opacity'] as const) if (inRange(g[key], TEXT_LIMITS[key])) out[key] = g[key] as number;
     if (g.align === 'left' || g.align === 'center' || g.align === 'right') out.align = g.align;
     return out;
 }
@@ -246,6 +248,10 @@ export function textCopy(base: Material, mesh: Mesh, settings: TextSettings, tex
     };
     draw();
     copy.map = texture;
+    // see-through letters: the material's own opacity (modelFade.ts fades from it)
+    copy.opacity = settings.opacity;
+    copy.transparent = base.transparent || settings.opacity < 1;
+    copy.depthWrite = !copy.transparent;
     copy.needsUpdate = true;
     return copy;
 }

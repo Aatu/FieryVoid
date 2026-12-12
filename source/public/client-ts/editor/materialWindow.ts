@@ -71,6 +71,7 @@ export function materialWindow() {
     const textStrokeWidth = $<HTMLInputElement>('seTextStrokeWidth');
     const textSpacing = $<HTMLInputElement>('seTextSpacing');
     const textMargin = $<HTMLInputElement>('seTextMargin');
+    const textOpacity = $<HTMLInputElement>('seTextOpacity');
     const textAlign = $<HTMLSelectElement>('seTextAlign');
     const textMirror = $<HTMLInputElement>('seTextMirror');
     const textFlip = $<HTMLInputElement>('seTextFlip');
@@ -98,7 +99,7 @@ export function materialWindow() {
     };
     const textFields: [TextField, HTMLElement][] = [['source', textSource], ['text', textText], ['font', textFont], ['bold', textBold],
         ['italic', textItalic], ['colour', textColour], ['stroke', textStrokeOn], ['strokeWidth', textStrokeWidth], ['spacing', textSpacing],
-        ['margin', textMargin], ['align', textAlign], ['mirror', textMirror], ['flip', textFlip]];
+        ['margin', textMargin], ['opacity', textOpacity], ['align', textAlign], ['mirror', textMirror], ['flip', textFlip]];
     const resetText = (field: TextField) => () => {
         const { [field]: _, ...rest } = own.text;
         own = { ...own, text: rest };
@@ -169,6 +170,7 @@ export function materialWindow() {
         textStrokeWidth.value = String(t.strokeWidth);
         textSpacing.value = String(t.spacing);
         textMargin.value = String(t.margin);
+        textOpacity.value = String(t.opacity);
         textAlign.value = t.align;
         textMirror.checked = t.mirror;
         textFlip.checked = t.flip;
@@ -210,7 +212,7 @@ export function materialWindow() {
         own = { ...own, text: { ...own.text, [field]: value } };
         send();
     };
-    const numberField = (input: HTMLInputElement, field: 'strokeWidth' | 'spacing' | 'margin') => input.addEventListener('input', () => {
+    const numberField = (input: HTMLInputElement, field: 'strokeWidth' | 'spacing' | 'margin' | 'opacity') => input.addEventListener('input', () => {
         const value = Number(input.value), [min, max] = TEXT_LIMITS[field];
         if (input.value.trim() !== '' && Number.isFinite(value) && value >= min && value <= max) setText(field, value);
     });
@@ -225,6 +227,7 @@ export function materialWindow() {
     numberField(textStrokeWidth, 'strokeWidth');
     numberField(textSpacing, 'spacing');
     numberField(textMargin, 'margin');
+    numberField(textOpacity, 'opacity');
     textAlign.addEventListener('change', () => setText('align', textAlign.value as TextOverrides['align']));
     textMirror.addEventListener('change', () => setText('mirror', textMirror.checked));
     textFlip.addEventListener('change', () => setText('flip', textFlip.checked));
@@ -249,6 +252,22 @@ export function materialWindow() {
     colour.addEventListener('input', () => setDecal('colour', colour.value));
     clear.addEventListener('change', () => setDecal('clear', clear.checked));
     reroll.addEventListener('click', () => options?.reroll?.());
+
+    // the sections (pattern, symbol, text) fold: one open at a time; the last opened again next time, if shown
+    const sections = [...panel.querySelectorAll<HTMLDetailsElement>('details.se-mw-section')];
+    let openSection = 'text';
+    for (const section of sections) {
+        section.addEventListener('toggle', () => {
+            if (!section.open) return;
+            openSection = section.dataset.section ?? openSection;
+            for (const other of sections) if (other !== section) other.open = false;
+        });
+    }
+    const openSections = () => {
+        const shown = sections.filter((section) => !section.closest('[hidden]'));
+        const chosen = shown.find((section) => section.dataset.section === openSection) ?? shown[0];
+        for (const section of sections) section.open = section === chosen;
+    };
     $('seMaterialWindowClose').addEventListener('click', () => close());
 
     const open = (given: MaterialWindowOptions) => {
@@ -261,6 +280,7 @@ export function materialWindow() {
         $('seMaterialWindowHelp').textContent = given.help;
         reroll.hidden = !given.reroll;
         panel.hidden = false;
+        openSections();
         fill();
     };
     const close = () => {
