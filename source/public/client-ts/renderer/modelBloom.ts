@@ -21,6 +21,7 @@ import {
 import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { CAVITY_LAYER } from './modelCavity';
+import { EMBER_BLOOM, EMBER_COLOUR, WEAR_DECLARATIONS, WEAR_VERTEX, WEAR_VERTEX_DECLARATIONS, type WearUniforms } from './modelDamage';
 
 /** The glow's look, tweakable: strength (brightness), radius (0 tight .. 1 wide), threshold (dimmer glow is left out). */
 export interface BloomSettings {
@@ -48,8 +49,39 @@ const BLACK = new MeshBasicMaterial({ color: 0x000000 });
 const BLACK_DOUBLE = new MeshBasicMaterial({ color: 0x000000, side: 2 });
 const glows = new WeakMap<Material, MeshBasicMaterial>();
 
-/** What a material is drawn as in the glow pass: its emissive colour and texture, or black (it hides what is behind). */
-export function glowMaterialFor(material: Material): MeshBasicMaterial {
+const emberGlows = new WeakMap<Material, MeshBasicMaterial>();
+
+/**
+ * A damaged ship's material in the glow pass (modelDamage.ts): its own glow as glowMaterialFor's, and its soot's
+ * embers worked out as on the hull, brighter by EMBER_BLOOM. wear: the ship's soot uniforms (its meshes carry them).
+ */
+function emberGlowFor(material: Material, wear: WearUniforms): MeshBasicMaterial {
+    let glow = emberGlows.get(material);
+    if (!glow) {
+        const emissive = emissiveOf(material);
+        glow = new MeshBasicMaterial({ color: emissive?.color ?? 0x000000, map: emissive?.map ?? null, side: material.side });
+        glow.userData.glows = true;
+        glow.onBeforeCompile = (shader) => {
+            Object.assign(shader.uniforms, wear);
+            shader.vertexShader = shader.vertexShader
+                .replace('void main() {', WEAR_VERTEX_DECLARATIONS + '\nvoid main() {')
+                .replace('#include <project_vertex>', '#include <project_vertex>\n' + WEAR_VERTEX);
+            shader.fragmentShader = shader.fragmentShader
+                .replace('void main() {', WEAR_DECLARATIONS + '\nvoid main() {')
+                .replace('#include <opaque_fragment>', `if (modelWearSections[0].w > 0.0) { wearSoot(); outgoingLight += vec3(${EMBER_COLOUR.join(', ')}) * ${EMBER_BLOOM.toFixed(3)} * wearEmber; }\n#include <opaque_fragment>`);
+        };
+        glow.customProgramCacheKey = () => 'fieryvoid-ember-glow';
+        emberGlows.set(material, glow);
+    }
+    return glow;
+}
+
+/**
+ * What a material is drawn as in the glow pass: its emissive colour and texture, or black (it hides what is behind).
+ * wear: a damaged ship's soot uniforms (its embers glow too: emberGlowFor).
+ */
+export function glowMaterialFor(material: Material, wear?: WearUniforms): MeshBasicMaterial {
+    if (wear) return emberGlowFor(material, wear);
     let glow = glows.get(material);
     if (!glow) {
         const emissive = emissiveOf(material);
@@ -87,7 +119,8 @@ export function swapToGlow(scene: Object3D): { restore: () => void; glowing: boo
         if (!(object as Mesh).isMesh || !object.layers.isEnabled(CAVITY_LAYER)) return;
         const mesh = object as Mesh;
         swapped.push([mesh, mesh.material]);
-        const glow = Array.isArray(mesh.material) ? mesh.material.map(glowMaterialFor) : glowMaterialFor(mesh.material);
+        const wear = mesh.userData.wear as WearUniforms | undefined; // a damaged ship's (modelDamage.ts)
+        const glow = Array.isArray(mesh.material) ? mesh.material.map((m) => glowMaterialFor(m, wear)) : glowMaterialFor(mesh.material, wear);
         for (const g of Array.isArray(glow) ? glow : [glow]) if (g.userData.glows) glowing = true;
         mesh.material = glow;
     });

@@ -37,6 +37,8 @@ export const EMBER_COLOUR = [1.0, 0.32, 0.04] as const;
 export const EMBER_STRENGTH = 1.0;
 export const EMBER_FROM = 0.19;
 export const EMBER_FADE = 0.04;
+/** The embers' brightness in the bloom (modelBloom.ts: their glow spreading round them), times EMBER_COLOUR. */
+export const EMBER_BLOOM = 4;
 /** Blots of soot along the ship's length. */
 export const WEAR_FREQUENCY = 30;
 /**
@@ -154,6 +156,8 @@ export function applyDamage(holder: Object3D, damage: ModelDamage, seed: string,
     const follow = () => { toShip.copy(frame.matrixWorld).invert().premultiply(scale); };
     for (const mesh of meshes) {
         for (const material of materialsOf(mesh.material)) wearOf.set(material, uniforms);
+        // on the mesh too: whatever copy of the material it wears, the bloom finds its embers (modelBloom.ts)
+        mesh.userData.wear = uniforms;
         mesh.onBeforeRender = follow;
     }
     if (sections.length) addSparks(holder, frame, meshes, sections, seed, modelLength);
