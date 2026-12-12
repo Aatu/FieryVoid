@@ -31,8 +31,7 @@ import { ROTATE_KEYS, dragTurn, wheelZoomTarget, zoomGlide } from '../renderer/c
 import { ShipModels3D, shadowRadius, type ModelledIcon } from '../renderer/shipModels3D';
 import { assignDrawOrder } from '../renderer/drawOrder';
 import { editColours } from './materialColours';
-import { materialWindow, type MaterialSettings } from './materialWindow';
-import { DEFAULT_CAMO, camoActive } from '../renderer/modelCamo';
+import { materialWindow } from './materialWindow';
 import type { ColouredMaterial } from '../renderer/modelColours';
 import { editShipModel } from './shipModelPanel';
 import { editAsteroids } from './asteroidPanel';
@@ -492,41 +491,29 @@ export async function startShipEditor(): Promise<void> {
     const systems = selectSystems(view, page, new SystemPositions(catalogStore(shipModelCatalog, () => modelPanel.changed())));
     const editorPage = window as unknown as { editorCanSave?: boolean; editorModels?: string[] };
     const catalogLoad = shipModelCatalog.load();
-    // a material's window (materialWindow.ts): its camo and symbol, the shown class's own over its faction's
+    // a material's window (materialWindow.ts): the shown class's own pattern and symbol fields, over its faction's
     const materialEditor = materialWindow();
-    /** The class's own settings for a material (null: none, its faction's apply). */
-    const ownMaterialSettings = (phpclass: string, name: string): MaterialSettings | null => {
-        const entry = shipModelCatalog.entry(phpclass);
-        const camo = entry?.camo?.[name];
-        const hasDecal = Boolean(entry?.decal && name in entry.decal);
-        if (camo === undefined && !hasDecal) return null;
-        return { camo: camoActive(camo) ? camo : null, decal: entry?.decal?.[name] ?? null };
-    };
     const openMaterial = (material: ColouredMaterial) => {
         if (!current) return;
         const { phpclass } = current;
         const name = material.name;
+        const entry = shipModelCatalog.entry(phpclass);
         materialEditor.open({
             name,
             hasTexture: Boolean((material as ColouredMaterial & { map?: unknown }).map),
-            own: ownMaterialSettings(phpclass, name),
-            fallback: {
-                camo: shipModelCatalog.factionCamo(current.faction)[name] ?? null,
-                decal: shipModelCatalog.factionDecals(current.faction)[name] ?? null
+            own: { camo: { ...entry?.camo?.[name] }, decal: { ...entry?.decal?.[name] } },
+            under: {
+                camo: shipModelCatalog.factionCamo(current.faction)[name] ?? {},
+                decal: shipModelCatalog.factionDecals(current.faction)[name] ?? {}
             },
+            underName: 'the faction\'s',
             change: (settings) => {
                 const entry = shipModelCatalog.entry(phpclass);
                 if (!entry) return;
-                const camo = { ...entry.camo };
-                const decal = { ...entry.decal };
-                // the class's own: both kept, even when off (its camo all off, its symbol null), so they replace the faction's
-                if (settings) {
-                    camo[name] = settings.camo ?? { ...DEFAULT_CAMO };
-                    decal[name] = settings.decal;
-                } else {
-                    delete camo[name];
-                    delete decal[name];
-                }
+                const camo = { ...entry.camo, [name]: settings.camo };
+                const decal = { ...entry.decal, [name]: settings.decal };
+                if (!Object.keys(settings.camo).length) delete camo[name];
+                if (!Object.keys(settings.decal).length) delete decal[name];
                 if (Object.keys(camo).length) entry.camo = camo;
                 else delete entry.camo;
                 if (Object.keys(decal).length) entry.decal = decal;
@@ -536,7 +523,7 @@ export async function startShipEditor(): Promise<void> {
                 view.requestRender();
             },
             reroll: () => view.reroll(),
-            help: 'Saved with the 3D model panel\'s Save. Without its own, the ship takes the faction\'s settings (the showcase\'s faction colours).'
+            help: 'This ship class\'s own settings; a field it does not set is the faction\'s (the showcase\'s faction colours). Saved with the 3D model panel\'s Save.'
         });
     };
     const colours = editColours(view, (materials) => modelPanel.setColours(materials), openMaterial);

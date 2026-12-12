@@ -338,30 +338,34 @@ class ShipEditorSaving
     const CAMO_SCALE = array(0.05, 20);
 
     /**
-     * Checks camo settings by material name { name: { random, turn, mirror: booleans, scale: number } }
-     * (client-ts/renderer/modelCamo.ts): array(error or null, the settings sorted by name). null is none.
+     * Checks a level's pattern fields by material name { name: { random?, turn?, mirror?: boolean, scale?: number } }
+     * (client-ts/renderer/modelCamo.ts: a field left out takes the level under it): array(error or null, the fields
+     * sorted by name, a material with none left out). null is none.
      */
     private static function camo($given)
     {
         if ($given === null) return array(null, array());
         if (!is_array($given) || count($given) > self::MAX_MATERIALS) {
-            return array('Camo must be a list of at most ' . self::MAX_MATERIALS . ' materials.', null);
+            return array('Pattern must be a list of at most ' . self::MAX_MATERIALS . ' materials.', null);
         }
         $camo = array();
         foreach ($given as $name => $settings) {
             if (!is_string($name) || $name === '' || strlen($name) > self::MAX_NAME) return array('Bad material name.', null);
-            if (!is_array($settings)) return array('Camo of ' . $name . ' must be { random, turn, mirror, scale }.', null);
+            if (!is_array($settings)) return array('Pattern of ' . $name . ' must be { random, turn, mirror, scale }, each optional.', null);
             $out = array();
             foreach (array('random', 'turn', 'mirror') as $flag) {
-                if (!isset($settings[$flag]) || !is_bool($settings[$flag])) return array('Camo ' . $flag . ' of ' . $name . ' must be true or false.', null);
+                if (!array_key_exists($flag, $settings)) continue;
+                if (!is_bool($settings[$flag])) return array('Pattern ' . $flag . ' of ' . $name . ' must be true or false.', null);
                 $out[$flag] = $settings[$flag];
             }
-            $scale = isset($settings['scale']) ? $settings['scale'] : null;
-            if ((!is_int($scale) && !is_float($scale)) || !is_finite($scale) || $scale < self::CAMO_SCALE[0] || $scale > self::CAMO_SCALE[1]) {
-                return array('Camo scale of ' . $name . ' must be a number from ' . self::CAMO_SCALE[0] . ' to ' . self::CAMO_SCALE[1] . '.', null);
+            if (array_key_exists('scale', $settings)) {
+                $scale = $settings['scale'];
+                if ((!is_int($scale) && !is_float($scale)) || !is_finite($scale) || $scale < self::CAMO_SCALE[0] || $scale > self::CAMO_SCALE[1]) {
+                    return array('Pattern scale of ' . $name . ' must be a number from ' . self::CAMO_SCALE[0] . ' to ' . self::CAMO_SCALE[1] . '.', null);
+                }
+                $out['scale'] = $scale;
             }
-            $out['scale'] = $scale;
-            $camo[$name] = $out;
+            if ($out) $camo[$name] = $out;
         }
         ksort($camo);
         return array(null, $camo);
@@ -371,8 +375,10 @@ class ShipEditorSaving
     const DECAL_GRID = array(1, 32);
 
     /**
-     * Checks symbol settings by material name { name: { grid: 1..32, symbol: 0..grid*grid-1, colour: "#rrggbb" or null,
-     * clear: boolean } } (client-ts/renderer/modelDecal.ts): array(error or null, the settings sorted by name). null is none.
+     * Checks a level's symbol fields by material name { name: { show?: boolean, grid?: 1..32, symbol?: 0..grid*grid-1
+     * (grid: its own, else 32), colour?: "#rrggbb" or null, clear?: boolean } } (client-ts/renderer/modelDecal.ts: a
+     * field left out takes the level under it; an older class's null for a material: { show: false }): array(error or
+     * null, the fields sorted by name, a material with none left out). null is none.
      */
     private static function decal($given)
     {
@@ -383,25 +389,37 @@ class ShipEditorSaving
         $decals = array();
         foreach ($given as $name => $settings) {
             if (!is_string($name) || $name === '' || strlen($name) > self::MAX_NAME) return array('Bad material name.', null);
-            if ($settings === null) { // a class's: no symbol on this material, whatever its faction's
-                $decals[$name] = null;
-                continue;
+            if ($settings === null) $settings = array('show' => false);
+            if (!is_array($settings)) return array('Symbol of ' . $name . ' must be { show, grid, symbol, colour, clear }, each optional.', null);
+            $out = array();
+            foreach (array('show', 'clear') as $flag) {
+                if (!array_key_exists($flag, $settings)) continue;
+                if (!is_bool($settings[$flag])) return array('Symbol ' . $flag . ' of ' . $name . ' must be true or false.', null);
+                $out[$flag] = $settings[$flag];
             }
-            if (!is_array($settings)) return array('Symbol of ' . $name . ' must be { grid, symbol, colour, clear }.', null);
-            $grid = isset($settings['grid']) ? $settings['grid'] : null;
-            if (!is_int($grid) || $grid < self::DECAL_GRID[0] || $grid > self::DECAL_GRID[1]) {
-                return array('Symbol grid of ' . $name . ' must be a whole number from ' . self::DECAL_GRID[0] . ' to ' . self::DECAL_GRID[1] . '.', null);
+            $grid = self::DECAL_GRID[1];
+            if (array_key_exists('grid', $settings)) {
+                $grid = $settings['grid'];
+                if (!is_int($grid) || $grid < self::DECAL_GRID[0] || $grid > self::DECAL_GRID[1]) {
+                    return array('Symbol grid of ' . $name . ' must be a whole number from ' . self::DECAL_GRID[0] . ' to ' . self::DECAL_GRID[1] . '.', null);
+                }
+                $out['grid'] = $grid;
             }
-            $symbol = isset($settings['symbol']) ? $settings['symbol'] : null;
-            if (!is_int($symbol) || $symbol < 0 || $symbol >= $grid * $grid) {
-                return array('Symbol of ' . $name . ' must be a whole number from 0 to ' . ($grid * $grid - 1) . '.', null);
+            if (array_key_exists('symbol', $settings)) {
+                $symbol = $settings['symbol'];
+                if (!is_int($symbol) || $symbol < 0 || $symbol >= $grid * $grid) {
+                    return array('Symbol of ' . $name . ' must be a whole number from 0 to ' . ($grid * $grid - 1) . '.', null);
+                }
+                $out['symbol'] = $symbol;
             }
-            $colour = array_key_exists('colour', $settings) ? $settings['colour'] : null;
-            if ($colour !== null && (!is_string($colour) || !preg_match('/^#[0-9a-fA-F]{6}$/', $colour))) {
-                return array('Symbol colour of ' . $name . ' must be #rrggbb or none.', null);
+            if (array_key_exists('colour', $settings)) {
+                $colour = $settings['colour'];
+                if ($colour !== null && (!is_string($colour) || !preg_match('/^#[0-9a-fA-F]{6}$/', $colour))) {
+                    return array('Symbol colour of ' . $name . ' must be #rrggbb or none.', null);
+                }
+                $out['colour'] = $colour === null ? null : strtolower($colour);
             }
-            if (!isset($settings['clear']) || !is_bool($settings['clear'])) return array('Symbol background of ' . $name . ' must be true or false.', null);
-            $decals[$name] = array('grid' => $grid, 'symbol' => $symbol, 'colour' => $colour === null ? null : strtolower($colour), 'clear' => $settings['clear']);
+            if ($out) $decals[$name] = $out;
         }
         ksort($decals);
         return array(null, $decals);

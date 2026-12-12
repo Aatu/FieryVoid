@@ -1,121 +1,152 @@
 // Ship editor: a material's window (#seMaterialWindow), opened by clicking a material's name in the model panel's colour
-// list (materialColours.ts: the shown ship's class) or the showcase's faction colours (factionPalette.ts: the faction's
-// default). Its texture's settings: the camo (renderer/modelCamo.ts: laid differently on each ship) and the symbol
-// (renderer/modelDecal.ts: one symbol of a sheet, its colour, its background). A class's window shows its faction's
-// until it has its own: a change in it makes them the class's own ("This ship's own" ticks itself; unticked, the
-// faction's again). A change shows at once; the panel it came from saves it (the model panel's Save,
-// the faction colours' Save).
-import { CAMO_SCALE_LIMITS, DEFAULT_CAMO, camoActive, type CamoSettings } from '../renderer/modelCamo';
-import { DECAL_GRID_LIMITS, DEFAULT_DECAL, type DecalSettings } from '../renderer/modelDecal';
+// list (materialColours.ts: the shown ship class's settings) or the showcase's faction colours (factionPalette.ts: the
+// faction's). Its texture's settings: the pattern (renderer/modelCamo.ts, "camo" in ships.json: laid differently on
+// each ship) and the symbol (renderer/modelDecal.ts: one symbol of a sheet, its colour, its background).
+//
+// Each window edits only its own level: the ship editor's the class's fields, the showcase's the faction's. A field this
+// level leaves out shows the level under it (the class's: the faction's; the faction's: the default); changing it sets
+// it here, and its use-default button (shown on a field set here) leaves it out again. A change shows at once; the
+// panel it came from saves it (the model panel's Save, the faction colours' Save).
+import { CAMO_SCALE_LIMITS, resolveCamo, type CamoOverrides } from '../renderer/modelCamo';
+import { DECAL_GRID_LIMITS, resolveDecalFields, type DecalOverrides } from '../renderer/modelDecal';
 
-/** A material's texture settings: each null for none. */
-export interface MaterialSettings { camo: CamoSettings | null; decal: DecalSettings | null }
+/** A level's own fields of a material's settings: each left out takes the level under it. */
+export interface MaterialSettings { camo: CamoOverrides; decal: DecalOverrides }
 
 export interface MaterialWindowOptions {
     name: string;
     /** Has the material a texture (the settings move only that)? */
     hasTexture: boolean;
-    /** The settings it starts with (a class's own, or a faction's; null: none). */
-    own: MaterialSettings | null;
-    /** A class's window: the faction's settings, which apply while the class has none of its own. Absent: the faction's window. */
-    fallback?: MaterialSettings | null;
-    /** The settings changed (null: none of its own: the faction's, or for a faction none). */
-    change(settings: MaterialSettings | null): void;
-    /** Shows the camo as another ship would wear it (the editor's one ship). */
+    /** This level's own fields. */
+    own: MaterialSettings;
+    /** The levels under it, as one: a class's its faction's fields; a faction's none (the defaults). */
+    under: MaterialSettings;
+    /** What a field left out takes, for the use-default button's title: "the faction's", "the default". */
+    underName: string;
+    /** The fields changed: this level's own fields as they now are. */
+    change(settings: MaterialSettings): void;
+    /** Shows the pattern as another ship would wear it (the editor's one ship). */
     reroll?: () => void;
     help: string;
 }
 
-const NONE: MaterialSettings = { camo: null, decal: null };
-const copy = (settings: MaterialSettings): MaterialSettings => structuredClone(settings);
+type CamoField = keyof CamoOverrides;
+type DecalField = keyof DecalOverrides;
 
 export function materialWindow() {
     const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
     const panel = $('seMaterialWindow');
-    const own = $<HTMLInputElement>('seCamoOwn');
     const random = $<HTMLInputElement>('seCamoRandom');
     const turn = $<HTMLInputElement>('seCamoTurn');
     const mirror = $<HTMLInputElement>('seCamoMirror');
     const scale = $<HTMLInputElement>('seCamoScale');
     const reroll = $<HTMLButtonElement>('seCamoReroll');
-    const decalOn = $<HTMLInputElement>('seDecalOn');
+    const show = $<HTMLInputElement>('seDecalOn');
     const grid = $<HTMLInputElement>('seDecalGrid');
     const symbol = $<HTMLInputElement>('seDecalSymbol');
     const colourOn = $<HTMLInputElement>('seDecalColourOn');
     const colour = $<HTMLInputElement>('seDecalColour');
     const clear = $<HTMLInputElement>('seDecalClear');
-    const camoInputs = [random, turn, mirror, scale];
-    const decalInputs = [grid, symbol, colourOn, colour, clear];
     let options: MaterialWindowOptions | null = null;
-    let ownSettings: MaterialSettings | null = null;
+    let own: MaterialSettings = { camo: {}, decal: {} };
 
-    const shown = (): MaterialSettings => ownSettings ?? options?.fallback ?? NONE;
+    /** A field's use-default button, in its input's label. */
+    const defaultButton = (input: HTMLInputElement, reset: () => void) => {
+        const button = Object.assign(document.createElement('button'), { type: 'button', className: 'se-mw-default', textContent: '↺' });
+        button.addEventListener('click', (event) => {
+            event.preventDefault();
+            reset();
+        });
+        input.closest('label')!.append(button);
+        return button;
+    };
+    const camoFields: [CamoField, HTMLInputElement][] = [['random', random], ['turn', turn], ['mirror', mirror], ['scale', scale]];
+    const decalFields: [DecalField, HTMLInputElement][] = [['show', show], ['grid', grid], ['symbol', symbol], ['colour', colourOn], ['clear', clear]];
+    const resetCamo = (field: CamoField) => () => {
+        const { [field]: _, ...rest } = own.camo;
+        own = { ...own, camo: rest };
+        send();
+    };
+    const resetDecal = (field: DecalField) => () => {
+        const { [field]: _, ...rest } = own.decal;
+        own = { ...own, decal: rest };
+        send();
+    };
+    const camoButtons = camoFields.map(([field, input]) => [field, input, defaultButton(input, resetCamo(field))] as const);
+    const decalButtons = decalFields.map(([field, input]) => [field, input, defaultButton(input, resetDecal(field))] as const);
+
     const fill = () => {
-        const { camo, decal } = shown();
-        const c = camo ?? DEFAULT_CAMO;
+        if (!options) return;
+        const c = resolveCamo(options.under.camo, own.camo);
         random.checked = c.random;
         turn.checked = c.turn;
         mirror.checked = c.mirror;
         scale.value = String(c.scale);
-        const d = decal ?? DEFAULT_DECAL;
-        decalOn.checked = Boolean(decal);
+        const d = resolveDecalFields(options.under.decal, own.decal);
+        show.checked = d.show;
         grid.value = String(d.grid);
         symbol.value = String(d.symbol);
         symbol.max = String(d.grid * d.grid - 1);
-        colourOn.checked = Boolean(d.colour);
+        colourOn.checked = d.colour !== null;
         colour.value = d.colour ?? '#ffffff';
         clear.checked = d.clear;
-        // editable always: a class's change makes them its own (the faction's as they were, with the change)
-        const editable = Boolean(options?.hasTexture);
-        own.checked = ownSettings !== null;
-        decalOn.disabled = !editable;
-        for (const input of camoInputs) input.disabled = !editable;
-        for (const input of decalInputs) input.disabled = !editable || !decalOn.checked;
-        colour.disabled ||= !colourOn.checked;
+        const editable = options.hasTexture;
+        show.disabled = !editable;
+        for (const [, input] of camoFields) input.disabled = !editable;
+        for (const [field, input] of decalFields) if (field !== 'show') input.disabled = !editable || !d.show;
+        colour.disabled = !editable || !d.show || d.colour === null;
+        // a field set at this level: marked, with its use-default button
+        const title = `Use ${options.underName}`;
+        for (const [field, input, button] of camoButtons) mark(input, button, field in own.camo, title);
+        for (const [field, input, button] of decalButtons) mark(input, button, field in own.decal, title);
+    };
+    const mark = (input: HTMLInputElement, button: HTMLButtonElement, set: boolean, title: string) => {
+        button.hidden = !set;
+        button.title = title;
+        input.closest('label')!.classList.toggle('se-mw-set', set);
     };
 
-    /** The inputs' settings; null while a number is half typed (or out of range). */
-    const fromInputs = (): MaterialSettings | null => {
-        const scaleValue = Number(scale.value);
-        if (scale.value.trim() === '' || !Number.isFinite(scaleValue) || scaleValue < CAMO_SCALE_LIMITS[0] || scaleValue > CAMO_SCALE_LIMITS[1]) return null;
-        const camo: CamoSettings = { random: random.checked, turn: turn.checked, mirror: mirror.checked, scale: scaleValue };
-        let decal: DecalSettings | null = null;
-        if (decalOn.checked) {
-            const gridValue = Number(grid.value), symbolValue = Number(symbol.value);
-            if (!Number.isInteger(gridValue) || gridValue < DECAL_GRID_LIMITS[0] || gridValue > DECAL_GRID_LIMITS[1]) return null;
-            if (!Number.isInteger(symbolValue) || symbolValue < 0 || symbolValue >= gridValue * gridValue) return null;
-            decal = { grid: gridValue, symbol: symbolValue, colour: colourOn.checked ? colour.value : null, clear: clear.checked };
-        }
-        return { camo: camoActive(camo) ? camo : null, decal };
-    };
-
-    const changed = () => {
-        if (!options) return;
-        const settings = fromInputs();
-        if (!settings) return; // a number half typed waits
-        // a faction's settings that change nothing are none; a class's change makes them its own (own ticks itself)
-        ownSettings = options.fallback === undefined && !settings.camo && !settings.decal ? null : settings;
-        options.change(ownSettings ? copy(ownSettings) : null);
+    const send = () => {
+        options?.change(structuredClone(own));
         fill();
     };
-    for (const input of [random, turn, mirror, decalOn, colourOn, clear]) input.addEventListener('change', changed);
-    for (const input of [scale, grid, symbol, colour]) input.addEventListener('input', changed);
-    own.addEventListener('change', () => {
-        if (!options) return;
-        ownSettings = own.checked ? copy(options.fallback ?? NONE) : null;
-        options.change(ownSettings ? copy(ownSettings) : null);
-        fill();
+    const setCamo = (field: CamoField, value: CamoOverrides[CamoField]) => {
+        own = { ...own, camo: { ...own.camo, [field]: value } };
+        send();
+    };
+    const setDecal = (field: DecalField, value: DecalOverrides[DecalField]) => {
+        own = { ...own, decal: { ...own.decal, [field]: value } };
+        send();
+    };
+    random.addEventListener('change', () => setCamo('random', random.checked));
+    turn.addEventListener('change', () => setCamo('turn', turn.checked));
+    mirror.addEventListener('change', () => setCamo('mirror', mirror.checked));
+    scale.addEventListener('input', () => {
+        const value = Number(scale.value);
+        // a number half typed waits
+        if (scale.value.trim() !== '' && Number.isFinite(value) && value >= CAMO_SCALE_LIMITS[0] && value <= CAMO_SCALE_LIMITS[1]) setCamo('scale', value);
     });
+    show.addEventListener('change', () => setDecal('show', show.checked));
+    grid.addEventListener('input', () => {
+        const value = Number(grid.value);
+        if (Number.isInteger(value) && value >= DECAL_GRID_LIMITS[0] && value <= DECAL_GRID_LIMITS[1]) setDecal('grid', value);
+    });
+    symbol.addEventListener('input', () => {
+        const value = Number(symbol.value);
+        if (symbol.value.trim() !== '' && Number.isInteger(value) && value >= 0 && value < Number(grid.value) ** 2) setDecal('symbol', value);
+    });
+    colourOn.addEventListener('change', () => setDecal('colour', colourOn.checked ? colour.value : null));
+    colour.addEventListener('input', () => setDecal('colour', colour.value));
+    clear.addEventListener('change', () => setDecal('clear', clear.checked));
     reroll.addEventListener('click', () => options?.reroll?.());
     $('seMaterialWindowClose').addEventListener('click', () => close());
 
     const open = (given: MaterialWindowOptions) => {
         options = given;
-        ownSettings = given.own ? copy(given.own) : null;
+        own = structuredClone(given.own);
         $('seMaterialWindowName').textContent = given.name;
         $('seMaterialWindowNoTexture').hidden = given.hasTexture;
         $('seMaterialWindowHelp').textContent = given.help;
-        own.closest('label')!.hidden = given.fallback === undefined;
         reroll.hidden = !given.reroll;
         panel.hidden = false;
         fill();

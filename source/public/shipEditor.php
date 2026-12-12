@@ -275,10 +275,11 @@ $showcase = isset($_GET['showcase']) && is_string($_GET['showcase']) && $_GET['s
             <span class="se-system-label">Material</span>
             <strong id="seMaterialWindowName"></strong>
         </div>
-        <p id="seMaterialWindowNoTexture" class="se-help" hidden>This material has no texture to move.</p>
+        <p id="seMaterialWindowNoTexture" class="se-help" hidden>This material has no texture: no pattern or symbol.</p>
         <div id="seMaterialWindowFields">
-            <label class="se-check se-mw-own"><input type="checkbox" id="seCamoOwn"> This ship's own (else the faction's)</label>
-            <div class="se-system-head se-materials-head"><span class="se-system-label">Camo</span></div>
+            <!-- each field: this level's own value, else the one under it (the editor: the faction's; the showcase: the
+                 default); a field set here has a use-default button (materialWindow.ts adds them) -->
+            <div class="se-system-head se-materials-head"><span class="se-system-label">Pattern</span></div>
             <label class="se-check"><input type="checkbox" id="seCamoRandom"> Random offset</label>
             <label class="se-check"><input type="checkbox" id="seCamoTurn"> Random quarter turn</label>
             <label class="se-check"><input type="checkbox" id="seCamoMirror"> Random mirror</label>
@@ -295,7 +296,7 @@ $showcase = isset($_GET['showcase']) && is_string($_GET['showcase']) && $_GET['s
             </div>
             <label class="se-check"><input type="checkbox" id="seDecalColourOn"> Symbol colour <input type="color" id="seDecalColour"></label>
             <label class="se-check"><input type="checkbox" id="seDecalClear"> Transparent background</label>
-            <p class="se-help">Symbols count from 0 at the top left, along the rows. The background is the material's colour in the colour list, unless transparent. A symbol replaces the camo on this material.</p>
+            <p class="se-help">Symbols count from 0 at the top left, along the rows. The background is the material's colour in the colour list, unless transparent. A symbol replaces the pattern on this material.</p>
             <p id="seMaterialWindowHelp" class="se-help"></p>
         </div>
     </aside>

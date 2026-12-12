@@ -2,9 +2,9 @@
 // each ship by its own random amount, so ships of a class do not wear the same pattern; only that texture moves (a
 // normal map or the glow under it stays put).
 //
-// The settings, by material name, in img/3d/ships.json: a faction's default ("_factions": { faction: { "camo": {...} } },
-// set in the showcase) and a class's own ("camo" in its entry, set in the ship editor), which replaces the faction's
-// for that material whole:
+// The settings, by material name, in img/3d/ships.json: a faction's ("_factions": { faction: { "camo": {...} } }, set in
+// the showcase) and a class's ("camo" in its entry, set in the ship editor), field by field: a field the class leaves
+// out is the faction's, one the faction leaves out the default (DEFAULT_CAMO). Shown in the editor as "pattern":
 //
 //     "camo": { "Narn striped hull": { "random": true, "turn": true, "mirror": false, "scale": 1 } }
 //
@@ -23,11 +23,14 @@ export const DEFAULT_CAMO: Readonly<CamoSettings> = { random: false, turn: false
 /** The scale's range (the server checks the same: ShipEditorSaving::camo). */
 export const CAMO_SCALE_LIMITS = [0.05, 20] as const;
 
-/** A well-formed camo setting (a copy, missing values the defaults), or null. */
-export function parseCamoSettings(given: unknown): CamoSettings | null {
+/** A level's own pattern fields (a faction's or a class's): each left out takes the level under it. */
+export type CamoOverrides = Partial<CamoSettings>;
+
+/** The well-formed fields of a level's pattern setting, or null if it is no setting. */
+export function parseCamoOverrides(given: unknown): CamoOverrides | null {
     if (!given || typeof given !== 'object' || Array.isArray(given)) return null;
     const { random, turn, mirror, scale } = given as Record<string, unknown>;
-    const out: CamoSettings = { ...DEFAULT_CAMO };
+    const out: CamoOverrides = {};
     if (typeof random === 'boolean') out.random = random;
     if (typeof turn === 'boolean') out.turn = turn;
     if (typeof mirror === 'boolean') out.mirror = mirror;
@@ -35,15 +38,20 @@ export function parseCamoSettings(given: unknown): CamoSettings | null {
     return out;
 }
 
-/** The well-formed camo settings by material name. */
-export function parseCamo(given: unknown): Record<string, CamoSettings> {
-    const out: Record<string, CamoSettings> = {};
+/** A level's pattern fields by material name (a material with none left out). */
+export function parseCamo(given: unknown): Record<string, CamoOverrides> {
+    const out: Record<string, CamoOverrides> = {};
     if (!given || typeof given !== 'object' || Array.isArray(given)) return out;
     for (const [name, settings] of Object.entries(given as Record<string, unknown>)) {
-        const parsed = parseCamoSettings(settings);
-        if (parsed && name) out[name] = parsed;
+        const parsed = parseCamoOverrides(settings);
+        if (parsed && name && Object.keys(parsed).length) out[name] = parsed;
     }
     return out;
+}
+
+/** The pattern as it applies: each field the highest level's that sets it (the last given), else the default. */
+export function resolveCamo(...levels: (CamoOverrides | undefined)[]): CamoSettings {
+    return Object.assign({ ...DEFAULT_CAMO }, ...levels.filter(Boolean));
 }
 
 /** Does the setting change the texture at all? */

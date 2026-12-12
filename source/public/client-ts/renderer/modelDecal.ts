@@ -3,16 +3,17 @@
 // to the symbol asked for. The texture's colour can be replaced by one colour (where it is not see-through), and its
 // see-through parts can show the material's base colour (the usual: a coloured plate behind the symbol) or nothing.
 //
-// The settings, by material name, in img/3d/ships.json - a faction's default ("_factions": { faction: { "decal": ... } },
-// the showcase) and a class's own ("decal" in its entry, the ship editor), which replaces the faction's whole:
+// The settings, by material name, in img/3d/ships.json - a faction's ("_factions": { faction: { "decal": ... } }, the
+// showcase) and a class's ("decal" in its entry, the ship editor), field by field: a field the class leaves out is the
+// faction's, one the faction leaves out the default (DEFAULT_DECAL, not shown):
 //
-//     "decal": { "Narn symbols": { "grid": 10, "symbol": 45, "colour": "#d4c3a1", "clear": false } }
+//     "decal": { "Narn symbols": { "show": true, "grid": 10, "symbol": 45, "colour": "#d4c3a1", "clear": false } }
 //
+// - show: a symbol at all (a faction's setting from before this field: shown);
 // - grid: the sheet's symbols across (and down): 10 for a 10x10 sheet;
 // - symbol: which, counted from 0 at the top left along the rows (45: row 4, column 5, from 0);
 // - colour: the symbol's colour (null: the texture's own);
 // - clear: its background see-through (else the material's base colour, set in the colour list).
-// A class's null for a material: no symbol there, whatever its faction's.
 import { Color } from 'three';
 
 export interface DecalSettings { grid: number; symbol: number; colour: string | null; clear: boolean }
@@ -22,32 +23,48 @@ export const DECAL_GRID_LIMITS = [1, 32] as const;
 
 const HEX = /^#[0-9a-f]{6}$/i;
 
-/** A well-formed symbol setting (a copy, missing values the defaults), or null. */
-export function parseDecalSettings(given: unknown): DecalSettings | null {
+/** A level's own symbol fields (a faction's or a class's): each left out takes the level under it. show: a symbol at all. */
+export interface DecalOverrides { show?: boolean; grid?: number; symbol?: number; colour?: string | null; clear?: boolean }
+
+/**
+ * The well-formed fields of a level's symbol setting, or null if it is no setting. A null setting: no symbol (an older
+ * class's way to say so). A faction's setting without show is shown (legacyShow: from before the field was there).
+ */
+export function parseDecalOverrides(given: unknown, legacyShow = false): DecalOverrides | null {
+    if (given === null) return { show: false };
     if (!given || typeof given !== 'object' || Array.isArray(given)) return null;
-    const { grid, symbol, colour, clear } = given as Record<string, unknown>;
-    const out: DecalSettings = { ...DEFAULT_DECAL };
+    const { show, grid, symbol, colour, clear } = given as Record<string, unknown>;
+    const out: DecalOverrides = {};
+    if (typeof show === 'boolean') out.show = show;
+    else if (legacyShow) out.show = true;
     if (Number.isInteger(grid) && (grid as number) >= DECAL_GRID_LIMITS[0] && (grid as number) <= DECAL_GRID_LIMITS[1]) out.grid = grid as number;
-    if (Number.isInteger(symbol) && (symbol as number) >= 0 && (symbol as number) < out.grid * out.grid) out.symbol = symbol as number;
-    if (typeof colour === 'string' && HEX.test(colour)) out.colour = colour.toLowerCase();
+    if (Number.isInteger(symbol) && (symbol as number) >= 0 && (symbol as number) < DECAL_GRID_LIMITS[1] ** 2) out.symbol = symbol as number;
+    if (colour === null || (typeof colour === 'string' && HEX.test(colour))) out.colour = colour === null ? null : (colour as string).toLowerCase();
     if (typeof clear === 'boolean') out.clear = clear;
     return out;
 }
 
-/**
- * The well-formed symbol settings by material name. A class's null for a material is kept (keepNone): no symbol there,
- * whatever its faction's.
- */
-export function parseDecals(given: unknown, keepNone = false): Record<string, DecalSettings | null> {
-    const out: Record<string, DecalSettings | null> = {};
+/** A level's symbol fields by material name (a material with none left out). */
+export function parseDecals(given: unknown, legacyShow = false): Record<string, DecalOverrides> {
+    const out: Record<string, DecalOverrides> = {};
     if (!given || typeof given !== 'object' || Array.isArray(given)) return out;
     for (const [name, settings] of Object.entries(given as Record<string, unknown>)) {
-        if (!name) continue;
-        if (settings === null && keepNone) out[name] = null;
-        const parsed = parseDecalSettings(settings);
-        if (parsed) out[name] = parsed;
+        const parsed = parseDecalOverrides(settings, legacyShow);
+        if (parsed && name && Object.keys(parsed).length) out[name] = parsed;
     }
     return out;
+}
+
+/** Every symbol field as it applies: each the highest level's that sets it (the last given), else the default. */
+export function resolveDecalFields(...levels: (DecalOverrides | undefined)[]): Required<DecalOverrides> {
+    return Object.assign({ show: false, ...DEFAULT_DECAL }, ...levels.filter(Boolean));
+}
+
+/** The symbol as it applies (null: none): shown, and its number on the sheet (else the first). */
+export function resolveDecal(...levels: (DecalOverrides | undefined)[]): DecalSettings | null {
+    const { show, grid, symbol, colour, clear } = resolveDecalFields(...levels);
+    if (!show) return null;
+    return { grid, symbol: symbol < grid * grid ? symbol : 0, colour, clear };
 }
 
 /** The texture's offset that shows the symbol: whole cells across and down (glTF's v runs down the picture). */

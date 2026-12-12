@@ -7,8 +7,8 @@ import { modelColourOf, modelMaterials, repaint } from '../renderer/modelColours
 import type { ShipModelCatalog } from '../renderer/shipModelCatalog';
 import type { SaveResult } from './shipModelPanel';
 import { materialWindow } from './materialWindow';
-import { camoActive, type CamoSettings } from '../renderer/modelCamo';
-import type { DecalSettings } from '../renderer/modelDecal';
+import { camoActive, resolveCamo, type CamoOverrides } from '../renderer/modelCamo';
+import { resolveDecal, type DecalOverrides } from '../renderer/modelDecal';
 
 /** A material of the faction's models: its name, the model's own colour (the first model's), the classes giving their own. */
 export interface PaletteMaterial { name: string; modelColour: string; ownBy: string[]; hasTexture: boolean }
@@ -30,12 +30,12 @@ export function paletteMaterials(root: Object3D, catalog: ShipModelCatalog, ship
 }
 
 /** A palette as text, for comparing (the colours' order not counting). */
-const asText = (palette: Record<string, string>, camo: Record<string, CamoSettings> = {}) =>
+const asText = (palette: Record<string, string>, camo: Record<string, CamoOverrides> = {}) =>
     JSON.stringify([Object.entries(palette).sort(), Object.entries(camo).sort(([a], [b]) => a.localeCompare(b))]);
 
 /** Sends a faction's palette and camo defaults to shipEditorSave.php, which writes them into img/3d/ships.json. */
-export async function postPalette(faction: string, palette: Record<string, string>, camo: Record<string, CamoSettings> = {},
-    decal: Record<string, DecalSettings> = {}): Promise<SaveResult> {
+export async function postPalette(faction: string, palette: Record<string, string>, camo: Record<string, CamoOverrides> = {},
+    decal: Record<string, DecalOverrides> = {}): Promise<SaveResult> {
     try {
         const response = await fetch('shipEditorSave.php', {
             method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -72,7 +72,7 @@ export function editPalette(options: {
     let root: Object3D | null = null;
     const state = () => asText(catalog.palette(faction), catalog.factionCamo(faction)) + JSON.stringify(Object.entries(catalog.factionDecals(faction)).sort(([a], [b]) => a.localeCompare(b)));
     /** A material's tag in the list: what the faction sets on it. */
-    const tagText = (name: string) => [camoActive(catalog.factionCamo(faction)[name]) ? 'camo' : '', catalog.factionDecals(faction)[name] ? 'symbol' : ''].filter(Boolean).join(' ');
+    const tagText = (name: string) => [camoActive(resolveCamo(catalog.factionCamo(faction)[name])) ? 'pattern' : '', resolveDecal(catalog.factionDecals(faction)[name]) ? 'symbol' : ''].filter(Boolean).join(' ');
     let saved = state();
     const materialEditor = materialWindow();
 
@@ -97,17 +97,19 @@ export function editPalette(options: {
             name: material.name,
             hasTexture: material.hasTexture,
             own: {
-                camo: catalog.factionCamo(faction)[material.name] ?? null,
-                decal: catalog.factionDecals(faction)[material.name] ?? null
+                camo: catalog.factionCamo(faction)[material.name] ?? {},
+                decal: catalog.factionDecals(faction)[material.name] ?? {}
             },
+            under: { camo: {}, decal: {} },
+            underName: 'the default',
             change: (settings) => {
-                catalog.setFactionCamo(faction, material.name, settings?.camo ?? null);
-                catalog.setFactionDecal(faction, material.name, settings?.decal ?? null);
+                catalog.setFactionCamo(faction, material.name, settings.camo);
+                catalog.setFactionDecal(faction, material.name, settings.decal);
                 tag.textContent = tagText(material.name);
                 setStatus(state() === saved ? '' : 'Not saved');
                 view.requestRender();
             },
-            help: 'The faction\'s settings: every ship of it that has none of its own for this material (the ship editor\'s material window). Saved with the faction colours\' Save.'
+            help: 'The faction\'s settings: every ship of it takes each field it does not set itself (the ship editor\'s material window). Saved with the faction colours\' Save.'
         });
     };
 
@@ -126,7 +128,7 @@ export function editPalette(options: {
         const tag = Object.assign(document.createElement('span'), { className: 'se-camo-tag', textContent: tagText(material.name) });
         name.append(tag);
         name.classList.add('is-link');
-        name.title += '\nClick: its camo and symbol';
+        name.title += '\nClick: its pattern and symbol';
         name.addEventListener('click', () => openMaterial(material, tag));
         const reset = document.createElement('button');
         reset.type = 'button';

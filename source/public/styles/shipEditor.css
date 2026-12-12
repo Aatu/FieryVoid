@@ -432,8 +432,22 @@ a.se-showcase-ship {
   display: block;
   margin: 6px 0;
 }
-.se-material-window .se-mw-own {
+/* a field's use-default button: shown on a field set at this level (the ship's own, or the faction's in the showcase) */
+.se-material-window .se-mw-default {
+  margin-left: 6px;
+  padding: 0 5px;
+  border: 1px solid var(--fv-rule);
+  border-radius: 2px;
+  background: none;
+  color: var(--fv-accent, #7fb3ff);
+  font-size: 11px;
+  line-height: 16px;
+  cursor: pointer;
+  vertical-align: middle;
+}
+.se-material-window .se-mw-set {
   color: var(--fv-text);
+  font-weight: 600;
 }
 .se-material-window .se-xyz {
   margin-top: 6px;

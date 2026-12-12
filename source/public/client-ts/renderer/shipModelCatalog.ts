@@ -44,8 +44,8 @@ export const DEFAULT_MODEL_HEIGHT = 25;
 export const CATALOG_PATH = 'img/3d/ships.json';
 
 import { parseColours } from './modelColours';
-import { parseCamo, type CamoSettings } from './modelCamo';
-import { parseDecals, type DecalSettings } from './modelDecal';
+import { parseCamo, resolveCamo, type CamoOverrides, type CamoSettings } from './modelCamo';
+import { parseDecals, resolveDecal, type DecalOverrides, type DecalSettings } from './modelDecal';
 import { ASTEROID_CLASSES, asteroidPath, setAsteroidLook, setClassLook } from './asteroids3D';
 
 /** How high a built-in asteroid's middle sits over the board (game units): under the ships' DEFAULT_MODEL_HEIGHT. */
@@ -90,9 +90,9 @@ export const DEFAULT_ENTRY = '_default';
 /** The file's entry for the factions' palettes (not a ship class). */
 export const FACTIONS_ENTRY = '_factions';
 
-/** The well-formed camo defaults of the file's "_factions": settings by material name, by faction. */
-export function parseFactionCamo(given: unknown): Record<string, Record<string, CamoSettings>> {
-    const out: Record<string, Record<string, CamoSettings>> = {};
+/** The well-formed pattern fields of the file's "_factions": by material name, by faction. */
+export function parseFactionCamo(given: unknown): Record<string, Record<string, CamoOverrides>> {
+    const out: Record<string, Record<string, CamoOverrides>> = {};
     if (!given || typeof given !== 'object' || Array.isArray(given)) return out;
     for (const [faction, entry] of Object.entries(given as Record<string, unknown>)) {
         const camo = parseCamo((entry as { camo?: unknown } | null)?.camo);
@@ -101,12 +101,12 @@ export function parseFactionCamo(given: unknown): Record<string, Record<string, 
     return out;
 }
 
-/** The well-formed symbol defaults of the file's "_factions": settings by material name, by faction. */
-export function parseFactionDecals(given: unknown): Record<string, Record<string, DecalSettings>> {
-    const out: Record<string, Record<string, DecalSettings>> = {};
+/** The well-formed symbol fields of the file's "_factions": by material name, by faction (one without show: shown). */
+export function parseFactionDecals(given: unknown): Record<string, Record<string, DecalOverrides>> {
+    const out: Record<string, Record<string, DecalOverrides>> = {};
     if (!given || typeof given !== 'object' || Array.isArray(given)) return out;
     for (const [faction, entry] of Object.entries(given as Record<string, unknown>)) {
-        const decals = parseDecals((entry as { decal?: unknown } | null)?.decal) as Record<string, DecalSettings>;
+        const decals = parseDecals((entry as { decal?: unknown } | null)?.decal, true);
         if (Object.keys(decals).length) out[faction] = decals;
     }
     return out;
@@ -137,10 +137,10 @@ export function parseLaunch(given: unknown): Partial<LaunchSettings> | null {
 
 export interface ShipModelEntry {
     model: string; scale?: number; height?: number; materials?: Record<string, string>; spin?: SpinSettings;
-    systems?: SystemPositionsEntry; camo?: Record<string, CamoSettings>; decal?: Record<string, DecalSettings | null>; launch?: Partial<LaunchSettings>; dock?: Partial<LaunchSettings>; [more: string]: unknown
+    systems?: SystemPositionsEntry; camo?: Record<string, CamoOverrides>; decal?: Record<string, DecalOverrides>; launch?: Partial<LaunchSettings>; dock?: Partial<LaunchSettings>; [more: string]: unknown
 }
 /** materials: the class's own colours; palette: its faction's (under the class's own). */
-/** camo: the camo settings by material, the class's own over its faction's (whole, per material). */
+/** camo, decal: the pattern and symbol by material as they apply (the class's fields over the faction's over the defaults). */
 export interface ModelSettings {
     path: string; scale: number; height: number; materials: Record<string, string>; palette: Record<string, string>;
     camo: Record<string, CamoSettings>; decal: Record<string, DecalSettings | null>; spin: SpinSettings | null
@@ -192,7 +192,7 @@ export function parseCatalog(json: unknown): Record<string, ShipModelEntry> {
             else delete entry.camo;
         }
         if (entry.decal !== undefined) {
-            const decals = parseDecals(entry.decal, true);
+            const decals = parseDecals(entry.decal);
             if (Object.keys(decals).length) entry.decal = decals;
             else delete entry.decal;
         }
@@ -226,9 +226,9 @@ export class ShipModelCatalog {
     /** The factions' palettes ("_factions"). */
     private palettes: Record<string, Record<string, string>> = {};
     /** The factions' camo defaults ("_factions"' camo). */
-    private factionCamos: Record<string, Record<string, CamoSettings>> = {};
+    private factionCamos: Record<string, Record<string, CamoOverrides>> = {};
     /** The factions' symbol defaults ("_factions"' decal). */
-    private factionDecalSets: Record<string, Record<string, DecalSettings>> = {};
+    private factionDecalSets: Record<string, Record<string, DecalOverrides>> = {};
     /** Counts every change (the 3D view lays the camo again on a change: ShipModels3D). */
     version = 0;
     private loading: Promise<void> | null = null;
@@ -273,8 +273,7 @@ export class ShipModelCatalog {
         return {
             path: entry.model, scale: entry.scale ?? DEFAULT_MODEL_SCALE, height: entry.height ?? DEFAULT_MODEL_HEIGHT,
             materials: { ...entry.materials }, palette: this.palette(faction),
-            camo: { ...this.factionCamo(faction), ...structuredClone(entry.camo ?? {}) },
-            decal: { ...this.factionDecals(faction), ...structuredClone(entry.decal ?? {}) }, spin: entry.spin ? { ...entry.spin } : null
+            ...this.textureSettings(entry, faction), spin: entry.spin ? { ...entry.spin } : null
         };
     }
 
@@ -290,20 +289,33 @@ export class ShipModelCatalog {
         this.version++;
     }
 
-    /** A faction's camo defaults (a copy), by material name; none: {}. */
-    factionCamo(faction: string | undefined): Record<string, CamoSettings> {
+    /** The pattern and symbol of each material as they apply: the class's fields over the faction's over the defaults. */
+    private textureSettings(entry: ShipModelEntry, faction: string | undefined): Pick<ModelSettings, 'camo' | 'decal'> {
+        const factionCamo = this.factionCamo(faction), factionDecals = this.factionDecals(faction);
+        const camo: Record<string, CamoSettings> = {}, decal: Record<string, DecalSettings | null> = {};
+        for (const name of new Set([...Object.keys(factionCamo), ...Object.keys(entry.camo ?? {})])) {
+            camo[name] = resolveCamo(factionCamo[name], entry.camo?.[name]);
+        }
+        for (const name of new Set([...Object.keys(factionDecals), ...Object.keys(entry.decal ?? {})])) {
+            decal[name] = resolveDecal(factionDecals[name], entry.decal?.[name]);
+        }
+        return { camo, decal };
+    }
+
+    /** A faction's pattern fields (a copy), by material name; none: {}. */
+    factionCamo(faction: string | undefined): Record<string, CamoOverrides> {
         return structuredClone(faction ? this.factionCamos[faction] ?? {} : {});
     }
 
-    /** A faction's symbol defaults (a copy), by material name; none: {}. */
-    factionDecals(faction: string | undefined): Record<string, DecalSettings> {
+    /** A faction's symbol fields (a copy), by material name; none: {}. */
+    factionDecals(faction: string | undefined): Record<string, DecalOverrides> {
         return structuredClone(faction ? this.factionDecalSets[faction] ?? {} : {});
     }
 
     /** The showcase's change to a faction's symbol default for a material (null: none). */
-    setFactionDecal(faction: string, material: string, settings: DecalSettings | null): void {
+    setFactionDecal(faction: string, material: string, settings: DecalOverrides | null): void {
         const decals = this.factionDecals(faction);
-        if (settings) decals[material] = { ...settings };
+        if (settings && Object.keys(settings).length) decals[material] = { ...settings };
         else delete decals[material];
         if (Object.keys(decals).length) this.factionDecalSets[faction] = decals;
         else delete this.factionDecalSets[faction];
@@ -311,9 +323,9 @@ export class ShipModelCatalog {
     }
 
     /** The showcase's change to a faction's camo default for a material (null: none). */
-    setFactionCamo(faction: string, material: string, settings: CamoSettings | null): void {
+    setFactionCamo(faction: string, material: string, settings: CamoOverrides | null): void {
         const camo = this.factionCamo(faction);
-        if (settings) camo[material] = { ...settings };
+        if (settings && Object.keys(settings).length) camo[material] = { ...settings };
         else delete camo[material];
         if (Object.keys(camo).length) this.factionCamos[faction] = camo;
         else delete this.factionCamos[faction];

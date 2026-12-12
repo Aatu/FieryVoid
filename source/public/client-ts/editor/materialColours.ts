@@ -31,7 +31,7 @@ export function editColours(view: { requestRender(): void }, onChange: (material
         // its name opens the material's window (materialWindow.ts)
         if (onOpen && material.name) {
             name.classList.add('is-link');
-            name.title = 'Open this material: its camo';
+            name.title = 'Open this material: its pattern and symbol';
             name.addEventListener('click', () => onOpen(material));
         }
         const input = document.createElement('input');
