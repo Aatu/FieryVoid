@@ -2,12 +2,12 @@
 // player mode (shipEditor.php?appearance=..., editor/appearance.ts) in an iframe over the lobby. Done hands back the
 // ship's customization (playerEditable.ts ShipCustomization), kept on the lobby ship: sent when the fleet is readied
 // (ajaxInterface.construcGamedata; the server checks and stores it, ShipCustomization.php) and saved with a fleet.
-import type { ShipCustomization } from './renderer/playerEditable';
+import { customizationEmpty, type ShipCustomization } from './renderer/playerEditable';
 
 /** The message the Appearance page sends (editor/appearance.ts APPEARANCE_MESSAGE): no customization key is Cancel. */
 const MESSAGE = 'fv-appearance';
 
-interface AppearanceShip { phpclass: string; faction?: string; customization?: ShipCustomization | null }
+interface AppearanceShip { phpclass: string; faction?: string; name?: string; customization?: ShipCustomization | null }
 
 let open: { overlay: HTMLElement; frame: HTMLIFrameElement; ship: AppearanceShip } | null = null;
 
@@ -21,7 +21,7 @@ window.addEventListener('message', (event: MessageEvent) => {
     const data = event.data as { type?: string; customization?: ShipCustomization | null } | null;
     if (!data || data.type !== MESSAGE) return;
     if ('customization' in data) {
-        if (data.customization && data.customization.materials) open.ship.customization = data.customization;
+        if (!customizationEmpty(data.customization)) open.ship.customization = data.customization;
         else delete open.ship.customization;
     }
     close();
@@ -32,7 +32,9 @@ export function openAppearance(ship: AppearanceShip): void {
     close();
     if (!ship.phpclass || !ship.faction) return;
     const params = new URLSearchParams({ appearance: ship.phpclass, faction: ship.faction });
-    if (ship.customization?.materials) params.set('customization', JSON.stringify(ship.customization));
+    if (!customizationEmpty(ship.customization)) params.set('customization', JSON.stringify(ship.customization));
+    // the ship's own name, for a text that shows it (renderer/modelText.ts)
+    if (ship.name) params.set('name', ship.name);
     const overlay = document.createElement('div');
     overlay.className = 'lb-appearance-overlay';
     const frame = document.createElement('iframe');

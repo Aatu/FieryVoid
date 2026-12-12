@@ -194,6 +194,8 @@ export async function startAppearance(phpclass: string, faction: string): Promis
         status.textContent = colours.size || symbols.length || texts.length ? '' : 'Nothing on this ship can be changed yet.';
     };
     status.textContent = 'Loading the model…';
-    view.show({ ...ship, faction });
+    // the lobby ship's own name (its texts show it, its camo is laid as in the game)
+    const name = new URLSearchParams(location.search).get('name') ?? undefined;
+    view.show({ ...ship, faction, ...(name ? { name } : {}) });
     redraw();
 }

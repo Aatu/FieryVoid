@@ -65,6 +65,8 @@ export interface EditorShip {
     phpclass: string;
     shipClass: string;
     faction?: string;
+    /** A ship's own name (the Appearance window's lobby ship); none in the editor (a text showing it: the class's). */
+    name?: string;
     imagePath?: string;
     canvasSize?: number;
     pointCost?: number;

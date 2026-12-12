@@ -1,6 +1,6 @@
 {
-  "_gamelobby-DRcGtb7m.js": {
-    "file": "chunks/gamelobby-DRcGtb7m.js",
+  "_gamelobby-ZO2Jz--x.js": {
+    "file": "chunks/gamelobby-ZO2Jz--x.js",
     "name": "gamelobby",
     "imports": [
       "_three.core-BK96OaYJ.js",
@@ -81,7 +81,7 @@
       "_three.core-BK96OaYJ.js",
       "_publishShared-BCLXlpf2.js",
       "_shipModelCatalog-tcWse13s.js",
-      "_gamelobby-DRcGtb7m.js"
+      "_gamelobby-ZO2Jz--x.js"
     ]
   },
   "source/public/client-ts/entry/shipEditor.ts": {
@@ -93,7 +93,7 @@
       "_three.core-BK96OaYJ.js",
       "_shipModels3D-C9VILipt.js",
       "_shipModelCatalog-tcWse13s.js",
-      "_gamelobby-DRcGtb7m.js"
+      "_gamelobby-ZO2Jz--x.js"
     ]
   }
 }
