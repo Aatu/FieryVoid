@@ -39,7 +39,7 @@ import { parseColours } from './modelColours';
 import { ASTEROID_CLASSES, asteroidPath, setAsteroidLook } from './asteroids3D';
 
 /** How high a built-in asteroid's middle sits over the board (game units): under the ships' DEFAULT_MODEL_HEIGHT. */
-export const ASTEROID_HEIGHT = 12;
+export const ASTEROID_HEIGHT = 27;
 
 /** An asteroid class's built-in entry (procedural, asteroids3D.ts), when the file has none. */
 function builtInEntry(phpclass: string | undefined): ShipModelEntry | undefined {
