@@ -4,6 +4,7 @@
 // also installed the window.uiEvents handler after its IIFE: see installWebglSceneUiEventHandler.
 // THREE, jQuery, Settings, StarField and mathlib are read from window at call time.
 import { assignDrawOrder } from './drawOrder';
+import { DustCloud3D } from './dust3D';
 import { GATE_FRAME_MS } from './gate3D';
 import { JumpVortexCones } from './jumpVortex3D';
 import { CameraRig3D } from './cameraRig3D';
@@ -123,6 +124,8 @@ export class webglScene {
     declare ewLines3D?: boolean;
     declare lastTouchMove: BoardTouchEvent | null;
     declare framesToRender: number;
+    /** 3D view: the dust zone as a drifting cloud (dust3D.ts), in a game with one; null once found to have none. */
+    declare dust3D?: DustCloud3D | null;
     /** 3D view: when the last frame was drawn for a spinning model part (SPIN_FRAME_MS). */
     declare lastSpinFrame?: number;
     /** The jump vortices as burning cones (jumpVortex3D.ts), made on the first frame. */
@@ -336,11 +339,14 @@ export class webglScene {
         const gateCamera = this.view3D && this.rig3D ? this.rig3D.camera : this.camera;
         const conesShown = this.jumpCones?.all().filter((cone) => cone.shown(gateCamera)) ?? [];
         const gateShown = conesShown.length > 0;
-        if (this.shipModels?.spinningInView || gateShown) {
+        // the dust zone's cloud drifts while it is on the screen, as a spinning part
+        const dust = this.view3D && this.rig3D ? dustCloud(this) : null;
+        const drifting = Boolean(dust?.inView(this.rig3D!.camera));
+        if (this.shipModels?.spinningInView || gateShown || drifting) {
             const now = performance.now();
             // a cone redraws faster while it opens or closes
             const gateFrame = Math.min(GATE_FRAME_MS, ...conesShown.map((cone) => cone.frameMs(now)));
-            spinning = now - (this.lastSpinFrame ?? 0) >= Math.min(this.shipModels?.spinningInView ? SPIN_FRAME_MS : Infinity, gateShown ? gateFrame : Infinity);
+            spinning = now - (this.lastSpinFrame ?? 0) >= Math.min(this.shipModels?.spinningInView || drifting ? SPIN_FRAME_MS : Infinity, gateShown ? gateFrame : Infinity);
             if (spinning) this.lastSpinFrame = now;
         }
 
@@ -366,6 +372,7 @@ export class webglScene {
             const focus = rig ? { ...rig.target, radius: shadowRadius(rig.zoom, this.width, this.height), yaw: rig.yaw } : undefined;
             this.shipModels.sync(icons as unknown as ModelledIcon[], Boolean(this.view3D), this.scene, BOARD_Z_SCALE_3D, focus);
         }
+        this.dust3D?.update(Boolean(this.view3D), this.rig3D?.target);
         placeEWLines.call(this);
         this.scene.updateMatrixWorld();
         if (this.view3D) assignDrawOrder(this.scene, BOARD_Z_SCALE_3D, true); else assignDrawOrder(this.scene);
@@ -767,6 +774,25 @@ export class webglScene {
     }
 
     fireEvent(_eventName: string, _payload: unknown): void { }
+}
+
+/**
+ * The scene's dust cloud (dust3D.ts), built the first time it is asked for in a game with a dust zone
+ * (gamedata.rules.dustZone: its hexes as [r, first q, last q] spans, or coverage 100 for the whole board).
+ */
+function dustCloud(scene: webglScene): DustCloud3D | null {
+    if (scene.dust3D !== undefined) return scene.dust3D;
+    const zone = window.gamedata?.rules?.dustZone as { coverage?: string | number; spans?: [number, number, number][] } | undefined;
+    const full = parseInt(String(zone?.coverage), 10) === 100;
+    const spans = Array.isArray(zone?.spans) ? zone!.spans : [];
+    if (!zone || (!full && !spans.length) || typeof scene.renderer.getDrawingBufferSize !== 'function') return (scene.dust3D = null);
+    const hexes: { x: number; y: number }[] = [];
+    for (const [r, first, last] of spans) {
+        for (let q = first; q <= last; q++) hexes.push(scene.coordinateConverter.fromHexToGame(new window.hexagon.Offset(q, r)));
+    }
+    scene.dust3D = new DustCloud3D(hexes, full, window.Config.HEX_SIZE, BOARD_Z_SCALE_3D);
+    scene.scene.add(scene.dust3D.group);
+    return scene.dust3D;
 }
 
 legacyPrototype(webglScene, [
