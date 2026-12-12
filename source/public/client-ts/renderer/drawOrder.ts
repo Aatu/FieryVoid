@@ -71,11 +71,14 @@ export function assignDrawOrder(root: Object3D, boardZScale = 1, flatBoard = fal
         if (z === null) return;
         // 3D: effect particles (ParticleEmitter) are drawn with the models: a hull hides those behind or under it
         if (object.userData.raiseIn3D) raiseMeshes([object], flatBoard);
-        const layer = (object.userData.renderLayer as number | undefined) ?? 0;
+        // 3D: board marks drawn through the models (userData.throughModels3D: the hex grid, terrain's hexes) come
+        // after them, depth-tested - a moon sunk to the board hides them above it, and they show over its lower half
+        const through = flatBoard && Boolean(object.userData.throughModels3D);
+        const layer = through ? RAISED_EFFECT_LAYER : (object.userData.renderLayer as number | undefined) ?? 0;
         object.renderOrder = layer * LAYER_STEP + z / boardZScale;
         // 3D ship models (shipModels3D.ts) and what rises off the board with them are solid: they keep
         // (or, raised from the board, get back) their depth test
-        setBoardDepthTest(object, flatBoard && !object.userData.solid3D);
+        setBoardDepthTest(object, flatBoard && !object.userData.solid3D && !through);
     });
 }
 

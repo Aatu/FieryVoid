@@ -3,7 +3,7 @@
 // zooming, and turns mouse, touch and key input into the PhaseDirector's events. The legacy file
 // also installed the window.uiEvents handler after its IIFE: see installWebglSceneUiEventHandler.
 // THREE, jQuery, Settings, StarField and mathlib are read from window at call time.
-import { assignDrawOrder, RAISED_EFFECT_LAYER } from './drawOrder';
+import { assignDrawOrder } from './drawOrder';
 import { GATE_FRAME_MS } from './gate3D';
 import { JumpVortexCones } from './jumpVortex3D';
 import { CameraRig3D } from './cameraRig3D';
@@ -447,14 +447,6 @@ export class webglScene {
                 window.shipManager.hasBetterInitive(a.ship as Ship, b.ship as Ship) ? 1 : -1;
         }
         this.view3D = on;
-        // 3D: the hex grid is drawn after the models, depth-tested against them (drawOrder.ts), so a moon sunk to
-        // the board's level (shipModels3D asteroid) shows the grid cutting through it: hidden by its upper half,
-        // drawn over its lower half. In 2D it goes back under everything.
-        const grid = this.hexGridRenderer?.mesh;
-        if (grid) {
-            if (on) Object.assign(grid.userData, { renderLayer: RAISED_EFFECT_LAYER, solid3D: true });
-            else { delete grid.userData.renderLayer; delete grid.userData.solid3D; }
-        }
         this.phaseDirector?.ballisticIconContainer?.refreshSceneObjects?.(); // the nebula's board plane: 2D only (the sky in 3D)
         if (this.rig3D) {
             this.rig3D.setTarget(this.camera.position);

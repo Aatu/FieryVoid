@@ -512,6 +512,8 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 			//position + facing fix the footprint, so an unmoved moon is never rebuilt
 			const overlay = syncSceneObject.call(this, TERRAIN_KEY_PREFIX + ship.id, `${position.q},${position.r}|${facing}|${hexes.length}`, () => {
 				const overlay = buildHexRegionOverlay.call(this, position, hexes, 'hexWhite', dim);
+				//3D: drawn through the models, as the hex grid - a moon's hexes cut through it (drawOrder.ts)
+				overlay?.traverse((object: { userData: Record<string, unknown> }) => { object.userData.throughModels3D = true; });
 
 				return overlay && { object: overlay, release: window.HexRegion.dispose };
 			});

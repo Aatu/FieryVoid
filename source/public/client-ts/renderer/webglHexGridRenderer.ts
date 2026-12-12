@@ -62,6 +62,8 @@ export class webglHexGridRenderer {
         this.mesh = new THREE.Mesh(geometry, this.material);
         this.mesh.position.x += window.HexagonMath.getHexB() / 2;
         this.mesh.position.z = -500; // Render behind everything else
+        // ...but in 3D after the models, depth-tested: a moon sunk to the board has the grid cut through it (drawOrder.ts)
+        this.mesh.userData.throughModels3D = true;
         scene.add(this.mesh);
 
         drawGameSpace(scene);
