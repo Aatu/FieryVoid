@@ -5,7 +5,6 @@
 // A class (it calls its parent first). Its legacy prototype is `Object.create(AnimationStrategy.
 // prototype)` with no constructor reset, so an instance's `constructor` is AnimationStrategy.
 // shipManager, ShipIcon and FlightIcon are read from window at call time.
-import { noteWear, structureWear } from '../modelDamageState';
 import { inheritLegacyConstructor, legacyPrototype } from '../../legacyCompat';
 import { AnimationStrategy } from './AnimationStrategy';
 import type { Ship } from '../../model/ship';
@@ -45,7 +44,6 @@ export class IdleAnimationStrategy extends AnimationStrategy {
                 icon.hideDestroyedFighters();
             } else {
                 icon.setLostSections(window.ShipIcon.getLostSections(ship)); //torn-off sections on the hull art
-                noteWear(icon, structureWear(ship)); //soot on the 3D model (modelDamage.ts)
             }
         }, this);
         return this;

@@ -1,9 +1,8 @@
 // 3D view: battle damage on a ship's model, worked out in its shader (no UVs needed, so every model has it as it is).
 //
 // - Soot: a noise pattern over the hull, in the ship's own space (so it sticks to the hull as the ship moves),
-//   darkening the base colour and dulling the shine where it lies. How much of the hull it covers grows with the
-//   structure the ship has lost (wear: its structure blocks' damage over their total, modelDamageState.ts structureWear), and more
-//   still over each section it has lost.
+//   turning the base colour near black and dulling the shine where it lies; only over the sections the ship has lost
+//   (their structure at 0).
 // - Sparks: small glowing spots on the hull over each lost section, an ember's glow with a bright flash now and then.
 //   While a ship with sparks is in view the board keeps drawing (ShipModels3D.spinningInView).
 //
@@ -26,30 +25,24 @@ export type { LostArc, ModelDamage } from './modelDamageState';
 export const MAX_LOST_SECTIONS = 8;
 /** How far either side of its middle bearing a section reaches, degrees: [narrowest, widest]. */
 export const SECTION_HALF_ARC = [30, 60] as const;
-/** The soot's cover (roughly the share of the hull, 0..1) per share of structure lost, and the most it covers anywhere. */
-export const WEAR_COVER = 0.7;
-export const WEAR_COVER_MOST = 0.6;
-/** The soot's extra cover over a lost section. */
-export const WEAR_SECTION_COVER = 0.35;
+/** The soot's cover over a lost section (roughly the share of it, 0..1). */
+export const WEAR_SECTION_COVER = 0.6;
+/** The soot's colour (linear): near black. */
+export const SOOT_COLOUR = [0.012, 0.01, 0.008] as const;
 /** Blots of soot along the ship's length. */
 export const WEAR_FREQUENCY = 14;
-/** Wear below this shows nothing (a scratch); the model is rebuilt for each WEAR_STEP of change. */
-export const WEAR_FROM = 0.03;
-export const WEAR_STEP = 0.05;
 /** Sparks on each lost section, and their size (share of the ship's length). */
 export const SPARKS_PER_SECTION = 9;
 export const SPARK_SIZE = 0.035;
 
 /** Uniforms one ship's patched materials share. */
 export interface WearUniforms {
-    modelWear: { value: number };
     modelWearSeed: { value: number };
     modelWearSections: { value: Vector4[] };
     modelWearToShip: { value: Matrix4 };
 }
 
 const newWearUniforms = (): WearUniforms => ({
-    modelWear: { value: 0 },
     modelWearSeed: { value: 0 },
     modelWearSections: { value: Array.from({ length: MAX_LOST_SECTIONS }, () => new Vector4()) },
     modelWearToShip: { value: new Matrix4() },
@@ -65,14 +58,13 @@ export function wearUniformsOf(material: Material): WearUniforms {
 
 /** Whether the damage shows at all (else the ship keeps its class's shared materials). */
 export function damageShows(damage: ModelDamage | null | undefined): damage is ModelDamage {
-    return Boolean(damage && (damage.wear >= WEAR_FROM || damage.lost.length));
+    return Boolean(damage?.lost.length);
 }
 
 /** A key that changes when what the model shows of its damage does ('' for none). */
 export function damageKey(damage: ModelDamage | null | undefined): string {
     if (!damageShows(damage)) return '';
-    const wear = Math.round(damage.wear / WEAR_STEP) * WEAR_STEP;
-    return '!' + wear.toFixed(2) + ':' + damage.lost.map((arc) => Math.round(arc.start) + '-' + Math.round(arc.end)).join(',');
+    return '!' + damage.lost.map((arc) => Math.round(arc.start) + '-' + Math.round(arc.end)).join(',');
 }
 
 /** A section's middle (unit vector in the ship's frame: x the prow, y to port) and the cosine of its half spread. */
@@ -127,7 +119,6 @@ function overSection(x: number, y: number, sections: readonly { x: number; y: nu
  */
 export function applyDamage(holder: Object3D, damage: ModelDamage, seed: string, modelLength: number): void {
     const uniforms = newWearUniforms();
-    uniforms.modelWear.value = damage.wear >= WEAR_FROM ? Math.min(damage.wear * WEAR_COVER, WEAR_COVER_MOST) : 0;
     uniforms.modelWearSeed.value = hashUnit(seed) * 97;
     const sections = damage.lost.slice(0, MAX_LOST_SECTIONS).map(sectionDirection);
     sections.forEach((s, i) => uniforms.modelWearSections.value[i]!.set(s.x, s.y, s.cosHalf, 1));
@@ -281,7 +272,6 @@ export const WEAR_VERTEX = /* glsl */ `
 vWearPosition = (modelWearToShip * modelMatrix * vec4(transformed, 1.0)).xyz;
 `;
 export const WEAR_DECLARATIONS = /* glsl */ `
-uniform float modelWear;
 uniform float modelWearSeed;
 uniform vec4 modelWearSections[${MAX_LOST_SECTIONS}];
 varying vec3 vWearPosition;
@@ -318,22 +308,22 @@ float wearSoot() {
         float c = dot(d / r, s.xy);
         section = max(section, clamp((c - (s.z - 0.15)) / 0.25, 0.0, 1.0) * clamp((r - 0.03) / 0.17, 0.0, 1.0));
     }
-    float cover = clamp(modelWear + section * ${WEAR_SECTION_COVER.toFixed(3)}, 0.0, ${WEAR_COVER_MOST.toFixed(3)});
+    float cover = section * ${WEAR_SECTION_COVER.toFixed(3)};
     if (cover <= 0.0) return 0.0;
     vec3 p = vWearPosition * ${WEAR_FREQUENCY.toFixed(1)} + modelWearSeed;
     float n = wearFbm(p);
     // the noise lies round 0.5 (spread ~0.12): cover moves the cut across it; blots darkest in their middle
     float cut = 0.28 + 0.45 * cover;
     float soot = smoothstep(-0.01, 0.1, cut - n);
-    // a finer grain through it, and the darkest over a lost section
-    soot *= 0.65 + 0.35 * wearNoise(p * 5.0);
-    return clamp(soot * (0.75 + 0.25 * section), 0.0, 1.0);
+    // a finer grain through it
+    soot *= 0.8 + 0.2 * wearNoise(p * 5.0);
+    return clamp(soot, 0.0, 1.0);
 }
 `;
 /** After the base colour and its texture. */
 export const WEAR_COLOUR = /* glsl */ `
-float modelSoot = (modelWear > 0.0 || modelWearSections[0].w > 0.0) ? wearSoot() : 0.0;
-diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.09, 0.08, 0.07), modelSoot * 0.9);
+float modelSoot = modelWearSections[0].w > 0.0 ? wearSoot() : 0.0;
+diffuseColor.rgb = mix(diffuseColor.rgb, vec3(${SOOT_COLOUR.join(', ')}), modelSoot);
 `;
 /** After the roughness and metalness (a lit material): soot is dull. */
 export const WEAR_ROUGHNESS = /* glsl */ `
