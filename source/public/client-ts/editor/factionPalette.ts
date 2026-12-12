@@ -7,6 +7,8 @@ import { modelColourOf, modelMaterials, repaint } from '../renderer/modelColours
 import type { ShipModelCatalog } from '../renderer/shipModelCatalog';
 import type { SaveResult } from './shipModelPanel';
 import { materialWindow } from './materialWindow';
+import { playerButton } from './materialColours';
+import type { PlayerEditable } from '../renderer/playerEditable';
 import { camoActive, resolveCamo, type CamoOverrides } from '../renderer/modelCamo';
 import { resolveDecal, type DecalOverrides } from '../renderer/modelDecal';
 
@@ -35,11 +37,11 @@ const asText = (palette: Record<string, string>, camo: Record<string, CamoOverri
 
 /** Sends a faction's palette and camo defaults to shipEditorSave.php, which writes them into img/3d/ships.json. */
 export async function postPalette(faction: string, palette: Record<string, string>, camo: Record<string, CamoOverrides> = {},
-    decal: Record<string, DecalOverrides> = {}): Promise<SaveResult> {
+    decal: Record<string, DecalOverrides> = {}, player: PlayerEditable = {}): Promise<SaveResult> {
     try {
         const response = await fetch('shipEditorSave.php', {
             method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ faction, palette, camo, decal })
+            body: JSON.stringify({ faction, palette, camo, decal, player })
         });
         const body = await response.json().catch(() => ({})) as { error?: string; file?: string };
         if (!response.ok) return { ok: false, message: body.error ?? `Not saved (${response.status})` };
@@ -70,7 +72,8 @@ export function editPalette(options: {
     const saveButton = $('sePaletteSave') as HTMLButtonElement;
     saveButton.hidden = !canSave;
     let root: Object3D | null = null;
-    const state = () => asText(catalog.palette(faction), catalog.factionCamo(faction)) + JSON.stringify(Object.entries(catalog.factionDecals(faction)).sort(([a], [b]) => a.localeCompare(b)));
+    const state = () => asText(catalog.palette(faction), catalog.factionCamo(faction)) + JSON.stringify(Object.entries(catalog.factionDecals(faction)).sort(([a], [b]) => a.localeCompare(b)))
+        + JSON.stringify(Object.entries(catalog.factionPlayer(faction).materials ?? {}).sort(([a], [b]) => a.localeCompare(b)));
     /** A material's tag in the list: what the faction sets on it. */
     const tagText = (name: string) => [camoActive(resolveCamo(catalog.factionCamo(faction)[name])) ? 'pattern' : '', resolveDecal(catalog.factionDecals(faction)[name]) ? 'symbol' : ''].filter(Boolean).join(' ');
     let saved = state();
@@ -144,7 +147,14 @@ export function editPalette(options: {
         input.addEventListener('input', () => { change(material.name, input.value); refresh(); });
         reset.addEventListener('click', () => { change(material.name, null); refresh(); });
         refresh();
-        row.append(input, name, reset);
+        row.append(input, name, reset, playerButton(material.name, {
+            state: (name) => ({ editable: catalog.factionPlayer(faction).materials?.[name] ?? false, own: name in (catalog.factionPlayer(faction).materials ?? {}) }),
+            toggle: (name) => {
+                const editable = catalog.factionPlayer(faction).materials?.[name] ?? false;
+                catalog.setFactionPlayerMaterial(faction, name, editable ? null : true);
+                setStatus(state() === saved ? '' : 'Not saved');
+            }
+        }));
         return row;
     };
 
@@ -164,7 +174,7 @@ export function editPalette(options: {
             if (state() === saved) return setStatus('Nothing to save');
             saveButton.disabled = true;
             setStatus('Saving…');
-            const result = await save(faction, palette, camo, decal);
+            const result = await save(faction, palette, camo, decal, catalog.factionPlayer(faction));
             if (result.ok) saved = state();
             saveButton.disabled = false;
             setStatus(result.message, !result.ok);

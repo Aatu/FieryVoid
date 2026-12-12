@@ -45,6 +45,7 @@ export const CATALOG_PATH = 'img/3d/ships.json';
 
 import { parseColours } from './modelColours';
 import { parseCamo, resolveCamo, type CamoOverrides, type CamoSettings } from './modelCamo';
+import { parsePlayerEditable, type PlayerEditable } from './playerEditable';
 import { parseDecals, resolveDecal, type DecalOverrides, type DecalSettings } from './modelDecal';
 import { ASTEROID_CLASSES, asteroidPath, setAsteroidLook, setClassLook } from './asteroids3D';
 
@@ -137,7 +138,7 @@ export function parseLaunch(given: unknown): Partial<LaunchSettings> | null {
 
 export interface ShipModelEntry {
     model: string; scale?: number; height?: number; materials?: Record<string, string>; spin?: SpinSettings;
-    systems?: SystemPositionsEntry; camo?: Record<string, CamoOverrides>; decal?: Record<string, DecalOverrides>; launch?: Partial<LaunchSettings>; dock?: Partial<LaunchSettings>; [more: string]: unknown
+    systems?: SystemPositionsEntry; camo?: Record<string, CamoOverrides>; decal?: Record<string, DecalOverrides>; player?: PlayerEditable; launch?: Partial<LaunchSettings>; dock?: Partial<LaunchSettings>; [more: string]: unknown
 }
 /** materials: the class's own colours; palette: its faction's (under the class's own). */
 /** camo, decal: the pattern and symbol by material as they apply (the class's fields over the faction's over the defaults). */
@@ -196,6 +197,11 @@ export function parseCatalog(json: unknown): Record<string, ShipModelEntry> {
             if (Object.keys(decals).length) entry.decal = decals;
             else delete entry.decal;
         }
+        if (entry.player !== undefined) {
+            const player = parsePlayerEditable(entry.player);
+            if (player) entry.player = player;
+            else delete entry.player;
+        }
         if (entry.spin !== undefined) {
             const spin = parseSpin(entry.spin);
             if (spin) entry.spin = spin;
@@ -229,6 +235,8 @@ export class ShipModelCatalog {
     private factionCamos: Record<string, Record<string, CamoOverrides>> = {};
     /** The factions' symbol defaults ("_factions"' decal). */
     private factionDecalSets: Record<string, Record<string, DecalOverrides>> = {};
+    /** The factions' player-editable marks ("_factions"' player: playerEditable.ts). */
+    private factionPlayers: Record<string, PlayerEditable> = {};
     /** Counts every change (the 3D view lays the camo again on a change: ShipModels3D). */
     version = 0;
     private loading: Promise<void> | null = null;
@@ -246,6 +254,14 @@ export class ShipModelCatalog {
                 this.palettes = parsePalettes((json as Record<string, unknown> | null)?.[FACTIONS_ENTRY]);
                 this.factionCamos = parseFactionCamo((json as Record<string, unknown> | null)?.[FACTIONS_ENTRY]);
                 this.factionDecalSets = parseFactionDecals((json as Record<string, unknown> | null)?.[FACTIONS_ENTRY]);
+                this.factionPlayers = {};
+                const factions = (json as Record<string, unknown> | null)?.[FACTIONS_ENTRY];
+                if (factions && typeof factions === 'object') {
+                    for (const [name, entry] of Object.entries(factions as Record<string, { player?: unknown } | null>)) {
+                        const player = parsePlayerEditable(entry?.player);
+                        if (player) this.factionPlayers[name] = player;
+                    }
+                }
                 this.version++;
                 const defaults = (json as Record<string, { launch?: unknown; dock?: unknown } | undefined> | null)?.[DEFAULT_ENTRY];
                 this.launchDefaults = parseLaunch(defaults?.launch) ?? {};
@@ -300,6 +316,21 @@ export class ShipModelCatalog {
             decal[name] = resolveDecal(factionDecals[name], entry.decal?.[name]);
         }
         return { camo, decal };
+    }
+
+    /** A faction's player-editable marks (a copy); none: {}. */
+    factionPlayer(faction: string | undefined): PlayerEditable {
+        return structuredClone(faction ? this.factionPlayers[faction] ?? {} : {});
+    }
+
+    /** The showcase's change to a faction's player-editable mark for a material's colour (null: no mark). */
+    setFactionPlayerMaterial(faction: string, material: string, editable: boolean | null): void {
+        const materials = { ...this.factionPlayer(faction).materials };
+        if (editable === null) delete materials[material];
+        else materials[material] = editable;
+        if (Object.keys(materials).length) this.factionPlayers[faction] = { materials };
+        else delete this.factionPlayers[faction];
+        this.version++;
     }
 
     /** A faction's pattern fields (a copy), by material name; none: {}. */

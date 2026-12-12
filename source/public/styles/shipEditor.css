@@ -482,3 +482,24 @@ a.se-showcase-ship {
   border: 1px solid var(--fv-rule);
   background: none;
 }
+/* a material's player-editable toggle (editor/materialColours.ts playerButton): lit when players may set the colour;
+   underlined when the mark is this level's own (else the faction's) */
+.se-player-toggle {
+  margin-left: 4px;
+  padding: 0 3px;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  background: none;
+  font-size: 12px;
+  line-height: 16px;
+  cursor: pointer;
+  opacity: 0.3;
+  filter: grayscale(1);
+}
+.se-player-toggle.is-on {
+  opacity: 1;
+  filter: none;
+}
+.se-player-toggle.is-own {
+  border-color: var(--fv-rule);
+}

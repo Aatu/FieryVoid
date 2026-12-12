@@ -39,6 +39,7 @@ import { fighterOverlayAlpha, overlayAlpha, setOverlayColour, type OverlaySource
 import { applyColours, modelMaterials, ownMaterials } from './modelColours';
 import { applyCamo } from './modelCamo';
 import { DEFAULT_MODEL_SCALE, type ModelSettings, ShipModelCatalog, shipModelCatalog, type SpinSettings } from './shipModelCatalog';
+import type { ShipCustomization } from './playerEditable';
 import { isMapBackgroundOff } from './terrain/StarField';
 import { asteroidKindOf, asteroidLook, buildAsteroids, lookFor, PROCEDURAL_PREFIX, tumbleAsteroids, type AsteroidKind } from './asteroids3D';
 
@@ -135,7 +136,7 @@ export interface HullSprite { mesh: Object3D; uniforms?: OverlaySource & { opaci
  * and each fighter gets a model of its own.
  */
 export interface ModelledIcon {
-    ship: { id?: number; name?: string; phpclass?: string; faction?: string; canvasSize?: number };
+    ship: { id?: number; name?: string; phpclass?: string; faction?: string; canvasSize?: number; customization?: ShipCustomization | null };
     mesh: Object3D;
     size: number;
     shipSprite: HullSprite | null;
@@ -165,6 +166,18 @@ interface Hull { key: object; sprite: HullSprite; parent: Object3D; fighter: boo
  * What a ship's camo is random by (modelCamo.ts): its name, else its id, else its class's name - so two ships of
  * the same name wear the same camo, and a ship keeps its camo in every game it is given that name in.
  */
+/**
+ * A ship's settings with its player's customization on top (playerEditable.ts: the lobby's Appearance; the server let
+ * through only what ships.json lets a player set): its own material colours over the class's.
+ */
+export function withCustomization(settings: ModelSettings | null, customization: ShipCustomization | null | undefined): ModelSettings | null {
+    const colours = customization?.materials;
+    if (!settings || !colours || typeof colours !== 'object') return settings;
+    const own: Record<string, string> = {};
+    for (const [name, colour] of Object.entries(colours)) if (typeof colour === 'string' && /^#[0-9a-f]{6}$/i.test(colour)) own[name] = colour;
+    return { ...settings, materials: { ...settings.materials, ...own } };
+}
+
 export function camoSeed(ship: ModelledIcon['ship']): string {
     if (ship.name) return 'name:' + ship.name;
     if (ship.id !== undefined && ship.id !== null && String(ship.id) !== '') return 'id:' + String(ship.id);
@@ -494,7 +507,7 @@ export class ShipModels3D {
         const stacked: StackMember[] = [];
         this.drawn = [];
         for (const icon of icons) {
-            const settings = this.catalog.settingsFor(icon.ship.phpclass, icon.ship.faction) ?? null;
+            const settings = withCustomization(this.catalog.settingsFor(icon.ship.phpclass, icon.ship.faction) ?? null, icon.ship.customization);
             let member: StackMember | null = null;
             for (const hull of hullsOf(icon)) {
                 const holder = this.syncHull(icon, hull, settings, view3D, scene, boardZScale);

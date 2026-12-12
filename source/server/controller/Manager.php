@@ -3048,6 +3048,18 @@ class Manager{
 
     }
     
+    /* saveShipCustomization.php: a ship's owner, game and class (null: no such ship), and its customization stored. */
+    public static function getShipOwnership($shipid){
+        self::initDBManager();
+        return self::$dbManager->getShipOwnership($shipid);
+    }
+
+    public static function submitShipCustomization($gameid, $shipid, $json){
+        self::initDBManager();
+        self::$dbManager->submitShipCustomization($gameid, $shipid, $json);
+        self::touchGame($gameid); //the game's cached JSON is stale now
+    }
+
     public static function insertSingleShip($gamedata, $ship, $userid){
 		//submitShip returns LAST_INSERT_ID() via mysqli_fetch_object, which yields a
 		//STRING. TacGamedata::getShipById compares $ship->id === $id with STRICT ===,

@@ -32,6 +32,8 @@ import { ShipModels3D, shadowRadius, type ModelledIcon } from '../renderer/shipM
 import { assignDrawOrder } from '../renderer/drawOrder';
 import { editColours } from './materialColours';
 import { materialWindow } from './materialWindow';
+import type { PlayerToggle } from './materialColours';
+import { materialPlayerEditable } from '../renderer/playerEditable';
 import type { ColouredMaterial } from '../renderer/modelColours';
 import { editShipModel } from './shipModelPanel';
 import { editAsteroids } from './asteroidPanel';
@@ -526,7 +528,31 @@ export async function startShipEditor(): Promise<void> {
             help: 'This ship class\'s own settings; a field it does not set is the faction\'s (the showcase\'s faction colours). Saved with the 3D model panel\'s Save.'
         });
     };
-    const colours = editColours(view, (materials) => modelPanel.setColours(materials), openMaterial);
+    // each material's player-editable mark (playerEditable.ts): the class's own, else the faction's; a click sets the
+    // class's own, or clears it when it would be the faction's anyway
+    const playerToggle: PlayerToggle = {
+        state: (name) => {
+            const entry = current ? shipModelCatalog.entry(current.phpclass) : undefined;
+            const faction = shipModelCatalog.factionPlayer(current?.faction);
+            return { editable: materialPlayerEditable(name, faction, entry?.player), own: name in (entry?.player?.materials ?? {}) };
+        },
+        toggle: (name) => {
+            if (!current) return;
+            const entry = shipModelCatalog.entry(current.phpclass);
+            if (!entry) return;
+            const faction = shipModelCatalog.factionPlayer(current.faction);
+            const editable = !materialPlayerEditable(name, faction, entry.player);
+            const materials = { ...entry.player?.materials };
+            if (editable === (faction.materials?.[name] ?? false)) delete materials[name];
+            else materials[name] = editable;
+            if (Object.keys(materials).length) entry.player = { materials };
+            else delete entry.player;
+            shipModelCatalog.set(current.phpclass, entry);
+            modelPanel.changed();
+        },
+        underName: 'the faction\'s'
+    };
+    const colours = editColours(view, (materials) => modelPanel.setColours(materials), openMaterial, playerToggle);
     const modelPanel = editShipModel({
         view, catalog: shipModelCatalog, canSave: editorPage.editorCanSave === true, models: editorPage.editorModels ?? [],
         onChange: () => {

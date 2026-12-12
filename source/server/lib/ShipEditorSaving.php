@@ -104,6 +104,11 @@ class ShipEditorSaving
                 list($error, $decal) = self::decal($input['decal']);
                 if ($error) return array(400, array('error' => $error));
             }
+            $playerSent = array_key_exists('player', $input);
+            if ($playerSent) {
+                list($error, $player) = self::player($input['player']);
+                if ($error) return array(400, array('error' => $error));
+            }
             $systemsSent = array_key_exists('systems', $input);
             if ($systemsSent) {
                 list($error, $systems) = self::systems($input['systems']);
@@ -126,7 +131,7 @@ class ShipEditorSaving
         } else if ($model === null && !$modelSent && $asteroidsSent) {
             // the look alone: the entry's model settings kept
         } else if ($model === null) {
-            unset($entry['model'], $entry['scale'], $entry['height'], $entry['materials'], $entry['spin'], $entry['systems'], $entry['launch'], $entry['dock'], $entry['camo'], $entry['decal']);
+            unset($entry['model'], $entry['scale'], $entry['height'], $entry['materials'], $entry['spin'], $entry['systems'], $entry['launch'], $entry['dock'], $entry['camo'], $entry['decal'], $entry['player']);
         } else {
             foreach ($paths as $pathKey => $settings) {
                 if ($settings) $entry[$pathKey] = $settings;
@@ -150,6 +155,10 @@ class ShipEditorSaving
             if ($decalSent) {
                 if ($decal) $entry['decal'] = $decal;
                 else unset($entry['decal']);
+            }
+            if ($playerSent) {
+                if ($player) $entry['player'] = $player;
+                else unset($entry['player']);
             }
         }
         if ($asteroidsSent) {
@@ -205,6 +214,11 @@ class ShipEditorSaving
             list($error, $decal) = self::decal($input['decal']);
             if ($error) return array(400, array('error' => $error));
         }
+        $playerSent = array_key_exists('player', $input);
+        if ($playerSent) {
+            list($error, $player) = self::player($input['player']);
+            if ($error) return array(400, array('error' => $error));
+        }
 
         $file = $publicDir . '/' . self::CATALOG;
         $catalog = array();
@@ -225,6 +239,10 @@ class ShipEditorSaving
         if ($decalSent) {
             if ($decal) $own['decal'] = $decal;
             else unset($own['decal']);
+        }
+        if ($playerSent) {
+            if ($player) $own['player'] = $player;
+            else unset($own['player']);
         }
         if ($own) $palettes[$faction] = $own;
         else unset($palettes[$faction]);
@@ -423,6 +441,31 @@ class ShipEditorSaving
         }
         ksort($decals);
         return array(null, $decals);
+    }
+
+    /**
+     * Checks player-editable marks { materials: { name: boolean } } (client-ts/renderer/playerEditable.ts): array(error
+     * or null, the marks with the materials sorted by name; none: an empty array). null is none.
+     */
+    public static function player($given)
+    {
+        if ($given === null) return array(null, array());
+        if (!is_array($given)) return array('Player marks must be { materials: { name: true or false } }.', null);
+        foreach (array_keys($given) as $key) {
+            if ($key !== 'materials') return array('Player marks hold only materials for now.', null);
+        }
+        $materials = isset($given['materials']) ? $given['materials'] : array();
+        if (!is_array($materials) || count($materials) > self::MAX_MATERIALS) {
+            return array('Player marks must be a list of at most ' . self::MAX_MATERIALS . ' materials.', null);
+        }
+        $out = array();
+        foreach ($materials as $name => $editable) {
+            if (!is_string($name) || $name === '' || strlen($name) > self::MAX_NAME) return array('Bad material name.', null);
+            if (!is_bool($editable)) return array('Player mark of ' . $name . ' must be true or false.', null);
+            $out[$name] = $editable;
+        }
+        ksort($out);
+        return array(null, $out ? array('materials' => $out) : array());
     }
 
     /** Checks colours { name: "#rrggbb" }: array(error or null, the colours lower case, sorted by name). */

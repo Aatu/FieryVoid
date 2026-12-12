@@ -10,8 +10,32 @@ import { changedColours, colourOf, defaultColourOf, modelMaterials, type Coloure
  * already wear the class's colours. onChange: a colour was picked; it gets the colours that now differ
  * from the .glb's (what goes into the class's entry).
  */
+/** A material's player-editable toggle (playerEditable.ts): its state, and a click. */
+export interface PlayerToggle {
+    /** editable: a player may set it; own: the mark is this level's (else the faction's, or none). */
+    state(name: string): { editable: boolean; own: boolean };
+    toggle(name: string): void;
+    /** Whose mark a toggle that is not this level's shows: "the faction's". */
+    underName?: string;
+}
+
+/** A material row's player-editable button: lit when a player may set the colour. */
+export function playerButton(name: string, toggle: PlayerToggle): HTMLButtonElement {
+    const button = Object.assign(document.createElement('button'), { type: 'button', className: 'se-player-toggle', textContent: '👤' });
+    const refresh = () => {
+        const { editable, own } = toggle.state(name);
+        button.classList.toggle('is-on', editable);
+        button.classList.toggle('is-own', own);
+        button.title = (editable ? 'Players may set this colour (Appearance)' : 'Players may not set this colour')
+            + (own || !toggle.underName ? '' : ` - ${toggle.underName}`) + '\nClick to change';
+    };
+    button.addEventListener('click', () => { toggle.toggle(name); refresh(); });
+    refresh();
+    return button;
+}
+
 export function editColours(view: { requestRender(): void }, onChange: (materials: Record<string, string>) => void = () => { },
-    onOpen?: (material: ColouredMaterial) => void) {
+    onOpen?: (material: ColouredMaterial) => void, player?: PlayerToggle) {
     const $ = (id: string) => document.getElementById(id)!;
     const list = $('seMaterialList');
     let model: Object3D | null = null;
@@ -56,6 +80,7 @@ export function editColours(view: { requestRender(): void }, onChange: (material
         });
         refresh();
         row.append(input, name, reset);
+        if (player && material.name) row.append(playerButton(material.name, player));
         return row;
     };
 

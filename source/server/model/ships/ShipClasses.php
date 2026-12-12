@@ -17,6 +17,7 @@ class BaseShip {
 	public $customFighter = array(); //array for fighters with special hangar requirements - see Balvarix/Rutarian for usage
     public $hitChart = array();
     public $notes = '';//notes to be displayed on fleet selection screen
+    public $customization = null; //the player's customization of its look (ShipCustomization.php; tac_ship_customization), sent to the client
 	public $unofficial = false; //false - official AoG design; true - custom design; 'S' - semi-custom - design that isn't quite official (and so is appropriately marked), but enjoys similar status in Fiery Void
 
     public $occurence = "common";
@@ -971,6 +972,8 @@ class BaseShip {
         $strippedShip->movement = $this->movement;
         $strippedShip->faction = $this->faction;
         $strippedShip->phpclass = $this->phpclass;
+        //the player's customization of its look (ShipCustomization.php), drawn over its class's (renderer/shipModels3D.ts)
+        if ($this->customization) $strippedShip->customization = $this->customization;
         //LCV Rails: the client dock/recover UI gates on hangarRequired === 'LCVs'
         //to route a whole-LCV dock down the LCV-rail path. Only emitted when set
         //(empty for ordinary ships) to keep the payload lean.

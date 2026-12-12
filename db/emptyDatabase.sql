@@ -433,6 +433,19 @@ CREATE TABLE `tac_ship` (
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
+-- Table structure for table `tac_ship_customization` (db/shipCustomization.sql)
+--
+
+DROP TABLE IF EXISTS `tac_ship_customization`;
+CREATE TABLE `tac_ship_customization` (
+  `shipid` int(11) NOT NULL,
+  `gameid` int(11) NOT NULL,
+  `customization` text NOT NULL,
+  PRIMARY KEY (`shipid`),
+  KEY `gameid` (`gameid`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+
+--
 -- Table structure for table `tac_shipmovement`
 --
 
