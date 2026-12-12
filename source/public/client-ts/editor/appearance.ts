@@ -47,7 +47,9 @@ export async function startAppearance(phpclass: string, faction: string): Promis
         status.textContent = 'This ship could not be found.';
         return;
     }
-    $('seAppearanceShip').textContent = ship.shipClass;
+    // the lobby ship's own name (its texts show it, its camo is laid as in the game), its class under it
+    const name = new URLSearchParams(location.search).get('name') ?? undefined;
+    $('seAppearanceShip').textContent = name && name !== ship.shipClass ? `${name} - ${ship.shipClass}` : ship.shipClass;
     const settings = shipModelCatalog.settingsFor(phpclass, faction);
     if (!settings) {
         status.textContent = 'This ship has no 3D model yet.';
@@ -194,8 +196,6 @@ export async function startAppearance(phpclass: string, faction: string): Promis
         status.textContent = colours.size || symbols.length || texts.length ? '' : 'Nothing on this ship can be changed yet.';
     };
     status.textContent = 'Loading the model…';
-    // the lobby ship's own name (its texts show it, its camo is laid as in the game)
-    const name = new URLSearchParams(location.search).get('name') ?? undefined;
     view.show({ ...ship, faction, ...(name ? { name } : {}) });
     redraw();
 }
