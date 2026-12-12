@@ -94,6 +94,11 @@ class ShipEditorSaving
             if ($error) return array(400, array('error' => $error));
             list($error, $spin) = self::spin(isset($input['spin']) ? $input['spin'] : null);
             if ($error) return array(400, array('error' => $error));
+            $camoSent = array_key_exists('camo', $input);
+            if ($camoSent) {
+                list($error, $camo) = self::camo($input['camo']);
+                if ($error) return array(400, array('error' => $error));
+            }
             $systemsSent = array_key_exists('systems', $input);
             if ($systemsSent) {
                 list($error, $systems) = self::systems($input['systems']);
@@ -116,7 +121,7 @@ class ShipEditorSaving
         } else if ($model === null && !$modelSent && $asteroidsSent) {
             // the look alone: the entry's model settings kept
         } else if ($model === null) {
-            unset($entry['model'], $entry['scale'], $entry['height'], $entry['materials'], $entry['spin'], $entry['systems'], $entry['launch'], $entry['dock']);
+            unset($entry['model'], $entry['scale'], $entry['height'], $entry['materials'], $entry['spin'], $entry['systems'], $entry['launch'], $entry['dock'], $entry['camo']);
         } else {
             foreach ($paths as $pathKey => $settings) {
                 if ($settings) $entry[$pathKey] = $settings;
@@ -132,6 +137,10 @@ class ShipEditorSaving
             if ($systemsSent) {
                 if ($systems) $entry['systems'] = $systems;
                 else unset($entry['systems']);
+            }
+            if ($camoSent) {
+                if ($camo) $entry['camo'] = $camo;
+                else unset($entry['camo']);
             }
         }
         if ($asteroidsSent) {
@@ -160,8 +169,9 @@ class ShipEditorSaving
     const FACTIONS_ENTRY = '_factions';
 
     /**
-     * Saves a faction's palette (the showcase, client-ts/editor/factionPalette.ts): $input = { faction, palette:
-     * { name: "#rrggbb" } }, into img/3d/ships.json's "_factions". An empty palette takes the faction's away; the
+     * Saves a faction's palette and camo defaults (the showcase, client-ts/editor/factionPalette.ts): $input = { faction,
+     * palette: { name: "#rrggbb" }, camo: { name: { random, turn, mirror, scale } } }, into img/3d/ships.json's
+     * "_factions". Either not sent is kept; an empty one taken away (and the faction's entry, if nothing is left); the
      * other factions and every class are kept. Returns array(httpStatus, replyArray).
      */
     public static function saveFaction($publicDir, $input)
@@ -170,8 +180,16 @@ class ShipEditorSaving
         if (!is_string($faction) || $faction === '' || strlen($faction) > self::MAX_NAME || preg_match('/[\x00-\x1f\x7f]/', $faction)) {
             return array(400, array('error' => 'Not a faction name.'));
         }
-        list($error, $materials) = self::materials(isset($input['palette']) ? $input['palette'] : array());
-        if ($error) return array(400, array('error' => $error));
+        $paletteSent = array_key_exists('palette', $input);
+        if ($paletteSent) {
+            list($error, $materials) = self::materials($input['palette'] === null ? array() : $input['palette']);
+            if ($error) return array(400, array('error' => $error));
+        }
+        $camoSent = array_key_exists('camo', $input);
+        if ($camoSent) {
+            list($error, $camo) = self::camo($input['camo']);
+            if ($error) return array(400, array('error' => $error));
+        }
 
         $file = $publicDir . '/' . self::CATALOG;
         $catalog = array();
@@ -180,7 +198,16 @@ class ShipEditorSaving
             if (is_array($old)) $catalog = $old;
         }
         $palettes = isset($catalog[self::FACTIONS_ENTRY]) && is_array($catalog[self::FACTIONS_ENTRY]) ? $catalog[self::FACTIONS_ENTRY] : array();
-        if ($materials) $palettes[$faction] = array('materials' => $materials);
+        $own = isset($palettes[$faction]) && is_array($palettes[$faction]) ? $palettes[$faction] : array();
+        if ($paletteSent) {
+            if ($materials) $own['materials'] = $materials;
+            else unset($own['materials']);
+        }
+        if ($camoSent) {
+            if ($camo) $own['camo'] = $camo;
+            else unset($own['camo']);
+        }
+        if ($own) $palettes[$faction] = $own;
         else unset($palettes[$faction]);
         ksort($palettes);
         if ($palettes) $catalog[self::FACTIONS_ENTRY] = $palettes;
@@ -191,7 +218,7 @@ class ShipEditorSaving
         }
 
         if (!self::write($file, (object)$catalog)) return array(500, array('error' => 'Could not write ' . self::CATALOG . '.'));
-        return array(200, array('file' => self::CATALOG, 'palette' => $materials ? $materials : null));
+        return array(200, array('file' => self::CATALOG, 'faction' => $own ? $own : null));
     }
 
     /** The asteroids' look: each number's range (asteroids3D.ts ASTEROID_LIMITS), and colour "#rrggbb". */
@@ -286,6 +313,39 @@ class ShipEditorSaving
         }
         uksort($systems, 'strnatcmp');
         return array(null, $systems);
+    }
+
+    /** As CAMO_SCALE_LIMITS in client-ts/renderer/modelCamo.ts. */
+    const CAMO_SCALE = array(0.05, 20);
+
+    /**
+     * Checks camo settings by material name { name: { random, turn, mirror: booleans, scale: number } }
+     * (client-ts/renderer/modelCamo.ts): array(error or null, the settings sorted by name). null is none.
+     */
+    private static function camo($given)
+    {
+        if ($given === null) return array(null, array());
+        if (!is_array($given) || count($given) > self::MAX_MATERIALS) {
+            return array('Camo must be a list of at most ' . self::MAX_MATERIALS . ' materials.', null);
+        }
+        $camo = array();
+        foreach ($given as $name => $settings) {
+            if (!is_string($name) || $name === '' || strlen($name) > self::MAX_NAME) return array('Bad material name.', null);
+            if (!is_array($settings)) return array('Camo of ' . $name . ' must be { random, turn, mirror, scale }.', null);
+            $out = array();
+            foreach (array('random', 'turn', 'mirror') as $flag) {
+                if (!isset($settings[$flag]) || !is_bool($settings[$flag])) return array('Camo ' . $flag . ' of ' . $name . ' must be true or false.', null);
+                $out[$flag] = $settings[$flag];
+            }
+            $scale = isset($settings['scale']) ? $settings['scale'] : null;
+            if ((!is_int($scale) && !is_float($scale)) || !is_finite($scale) || $scale < self::CAMO_SCALE[0] || $scale > self::CAMO_SCALE[1]) {
+                return array('Camo scale of ' . $name . ' must be a number from ' . self::CAMO_SCALE[0] . ' to ' . self::CAMO_SCALE[1] . '.', null);
+            }
+            $out['scale'] = $scale;
+            $camo[$name] = $out;
+        }
+        ksort($camo);
+        return array(null, $camo);
     }
 
     /** Checks colours { name: "#rrggbb" }: array(error or null, the colours lower case, sorted by name). */

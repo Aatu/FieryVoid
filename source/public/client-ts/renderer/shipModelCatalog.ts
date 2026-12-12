@@ -27,7 +27,10 @@
 //   entry: without one they are built in (model "procedural:asteroid-<kind>", ASTEROID_HEIGHT).
 // - "_factions" (no class): each faction's palette, by faction name as the game has it (ship.faction):
 //   { "Narn Regime": { "materials": { "Narn striped hull": "#7f3021" } } }. A class's material without a colour of
-//   its own takes its faction's (modelColours.ts). Set in the showcase (editor/factionPalette.ts).
+//   its own takes its faction's (modelColours.ts). Set in the showcase (editor/factionPalette.ts). A faction's "camo":
+//   its materials' camo settings (modelCamo.ts), the default for its classes.
+// - camo: the class's own camo settings by material name (modelCamo.ts), each replacing the faction's for that
+//   material. Set in the ship editor's material window (editor/materialWindow.ts).
 // What this file does not know an entry keeps. One entry per class: a variant sharing a model has an entry of its own.
 //
 // The page loads the file once (shipModelCatalog); the ship editor changes it there and saves it
@@ -39,6 +42,7 @@ export const DEFAULT_MODEL_HEIGHT = 25;
 export const CATALOG_PATH = 'img/3d/ships.json';
 
 import { parseColours } from './modelColours';
+import { parseCamo, type CamoSettings } from './modelCamo';
 import { ASTEROID_CLASSES, asteroidPath, setAsteroidLook, setClassLook } from './asteroids3D';
 
 /** How high a built-in asteroid's middle sits over the board (game units): under the ships' DEFAULT_MODEL_HEIGHT. */
@@ -83,6 +87,17 @@ export const DEFAULT_ENTRY = '_default';
 /** The file's entry for the factions' palettes (not a ship class). */
 export const FACTIONS_ENTRY = '_factions';
 
+/** The well-formed camo defaults of the file's "_factions": settings by material name, by faction. */
+export function parseFactionCamo(given: unknown): Record<string, Record<string, CamoSettings>> {
+    const out: Record<string, Record<string, CamoSettings>> = {};
+    if (!given || typeof given !== 'object' || Array.isArray(given)) return out;
+    for (const [faction, entry] of Object.entries(given as Record<string, unknown>)) {
+        const camo = parseCamo((entry as { camo?: unknown } | null)?.camo);
+        if (Object.keys(camo).length) out[faction] = camo;
+    }
+    return out;
+}
+
 /** The well-formed palettes of the file's "_factions": colours by material name, by faction. */
 export function parsePalettes(given: unknown): Record<string, Record<string, string>> {
     const palettes: Record<string, Record<string, string>> = {};
@@ -108,10 +123,14 @@ export function parseLaunch(given: unknown): Partial<LaunchSettings> | null {
 
 export interface ShipModelEntry {
     model: string; scale?: number; height?: number; materials?: Record<string, string>; spin?: SpinSettings;
-    systems?: SystemPositionsEntry; launch?: Partial<LaunchSettings>; dock?: Partial<LaunchSettings>; [more: string]: unknown
+    systems?: SystemPositionsEntry; camo?: Record<string, CamoSettings>; launch?: Partial<LaunchSettings>; dock?: Partial<LaunchSettings>; [more: string]: unknown
 }
 /** materials: the class's own colours; palette: its faction's (under the class's own). */
-export interface ModelSettings { path: string; scale: number; height: number; materials: Record<string, string>; palette: Record<string, string>; spin: SpinSettings | null }
+/** camo: the camo settings by material, the class's own over its faction's (whole, per material). */
+export interface ModelSettings {
+    path: string; scale: number; height: number; materials: Record<string, string>; palette: Record<string, string>;
+    camo: Record<string, CamoSettings>; spin: SpinSettings | null
+}
 
 /** Most turns a minute a spin may have (either way). */
 export const MAX_SPIN_RPM = 60;
@@ -153,6 +172,11 @@ export function parseCatalog(json: unknown): Record<string, ShipModelEntry> {
             if (Object.keys(materials).length) entry.materials = materials;
             else delete entry.materials;
         }
+        if (entry.camo !== undefined) {
+            const camo = parseCamo(entry.camo);
+            if (Object.keys(camo).length) entry.camo = camo;
+            else delete entry.camo;
+        }
         if (entry.spin !== undefined) {
             const spin = parseSpin(entry.spin);
             if (spin) entry.spin = spin;
@@ -182,6 +206,10 @@ export class ShipModelCatalog {
     private dockDefaults: Partial<LaunchSettings> = {};
     /** The factions' palettes ("_factions"). */
     private palettes: Record<string, Record<string, string>> = {};
+    /** The factions' camo defaults ("_factions"' camo). */
+    private factionCamos: Record<string, Record<string, CamoSettings>> = {};
+    /** Counts every change (the 3D view lays the camo again on a change: ShipModels3D). */
+    version = 0;
     private loading: Promise<void> | null = null;
 
     constructor(private readonly fetcher: () => typeof fetch = () => fetch) { }
@@ -195,6 +223,8 @@ export class ShipModelCatalog {
                 const json = response.ok ? await response.json() as unknown : {};
                 this.entries = parseCatalog(json);
                 this.palettes = parsePalettes((json as Record<string, unknown> | null)?.[FACTIONS_ENTRY]);
+                this.factionCamos = parseFactionCamo((json as Record<string, unknown> | null)?.[FACTIONS_ENTRY]);
+                this.version++;
                 const defaults = (json as Record<string, { launch?: unknown; dock?: unknown } | undefined> | null)?.[DEFAULT_ENTRY];
                 this.launchDefaults = parseLaunch(defaults?.launch) ?? {};
                 this.dockDefaults = parseLaunch(defaults?.dock) ?? {};
@@ -220,7 +250,8 @@ export class ShipModelCatalog {
         if (!entry) return null;
         return {
             path: entry.model, scale: entry.scale ?? DEFAULT_MODEL_SCALE, height: entry.height ?? DEFAULT_MODEL_HEIGHT,
-            materials: { ...entry.materials }, palette: this.palette(faction), spin: entry.spin ? { ...entry.spin } : null
+            materials: { ...entry.materials }, palette: this.palette(faction),
+            camo: { ...this.factionCamo(faction), ...structuredClone(entry.camo ?? {}) }, spin: entry.spin ? { ...entry.spin } : null
         };
     }
 
@@ -233,6 +264,22 @@ export class ShipModelCatalog {
     setPalette(faction: string, materials: Record<string, string>): void {
         if (Object.keys(materials).length) this.palettes[faction] = { ...materials };
         else delete this.palettes[faction];
+        this.version++;
+    }
+
+    /** A faction's camo defaults (a copy), by material name; none: {}. */
+    factionCamo(faction: string | undefined): Record<string, CamoSettings> {
+        return structuredClone(faction ? this.factionCamos[faction] ?? {} : {});
+    }
+
+    /** The showcase's change to a faction's camo default for a material (null: none). */
+    setFactionCamo(faction: string, material: string, settings: CamoSettings | null): void {
+        const camo = this.factionCamo(faction);
+        if (settings) camo[material] = { ...settings };
+        else delete camo[material];
+        if (Object.keys(camo).length) this.factionCamos[faction] = camo;
+        else delete this.factionCamos[faction];
+        this.version++;
     }
 
     /** Where a system sits on the class's model ([x, y, z], model frame), or null: not set, no model. */
@@ -295,12 +342,14 @@ export class ShipModelCatalog {
         this.entries ??= {};
         if (entry) this.entries[phpclass] = structuredClone(entry);
         else delete this.entries[phpclass];
+        this.version++;
     }
 
     /** Replaces every entry (tests; a page that has the file already). */
     setAll(entries: Record<string, ShipModelEntry>): void {
         this.entries = parseCatalog(entries);
         this.loading = Promise.resolve();
+        this.version++;
     }
 }
 

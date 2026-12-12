@@ -28,7 +28,7 @@ export const postShip: SaveShip = async (phpclass, entry) => {
     try {
         const response = await fetch('shipEditorSave.php', {
             method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ phpclass, model: entry?.model ?? null, scale: entry?.scale, height: entry?.height, materials: entry?.materials ?? {}, spin: entry?.spin ?? null, systems: entry?.systems ?? {}, launch: entry?.launch ?? null, dock: entry?.dock ?? null })
+            body: JSON.stringify({ phpclass, model: entry?.model ?? null, scale: entry?.scale, height: entry?.height, materials: entry?.materials ?? {}, spin: entry?.spin ?? null, systems: entry?.systems ?? {}, camo: entry?.camo ?? null, launch: entry?.launch ?? null, dock: entry?.dock ?? null })
         });
         const body = await response.json().catch(() => ({})) as { error?: string; file?: string };
         if (!response.ok) return { ok: false, message: body.error ?? `Not saved (${response.status})` };

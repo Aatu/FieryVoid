@@ -423,3 +423,34 @@ a.se-showcase-ship {
   background: rgba(255, 255, 255, 0.06);
   border-color: var(--fv-rule);
 }
+
+/* A material's window (#seMaterialWindow, editor/materialWindow.ts): over the right panels' top. */
+.se-material-window {
+  z-index: 10003;
+}
+.se-material-window .se-check {
+  display: block;
+  margin: 6px 0;
+}
+.se-material-window .se-mw-own {
+  color: var(--fv-text);
+}
+.se-material-window .se-xyz {
+  margin-top: 6px;
+}
+/* a material's name opens its window */
+.se-material-name.is-link {
+  cursor: pointer;
+}
+.se-material-name.is-link:hover {
+  color: var(--fv-accent);
+  text-decoration: underline;
+}
+.se-camo-tag {
+  margin-left: 4px;
+  font-size: 10px;
+  color: var(--fv-accent);
+}
+.se-material-window [hidden] {
+  display: none;
+}

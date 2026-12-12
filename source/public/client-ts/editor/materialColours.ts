@@ -10,7 +10,8 @@ import { changedColours, colourOf, defaultColourOf, modelMaterials, type Coloure
  * already wear the class's colours. onChange: a colour was picked; it gets the colours that now differ
  * from the .glb's (what goes into the class's entry).
  */
-export function editColours(view: { requestRender(): void }, onChange: (materials: Record<string, string>) => void = () => { }) {
+export function editColours(view: { requestRender(): void }, onChange: (materials: Record<string, string>) => void = () => { },
+    onOpen?: (material: ColouredMaterial) => void) {
     const $ = (id: string) => document.getElementById(id)!;
     const list = $('seMaterialList');
     let model: Object3D | null = null;
@@ -27,6 +28,12 @@ export function editColours(view: { requestRender(): void }, onChange: (material
         const name = document.createElement('span');
         name.className = 'se-material-name';
         name.textContent = material.name || '(no name)';
+        // its name opens the material's window (materialWindow.ts)
+        if (onOpen && material.name) {
+            name.classList.add('is-link');
+            name.title = 'Open this material: its camo';
+            name.addEventListener('click', () => onOpen(material));
+        }
         const input = document.createElement('input');
         input.type = 'color';
         input.value = colourOf(material);

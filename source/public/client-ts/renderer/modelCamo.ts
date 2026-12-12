@@ -1,0 +1,121 @@
+// 3D view: a camo texture laid differently on each ship. A material's texture (its base colour map) can be moved by
+// each ship by its own random amount, so ships of a class do not wear the same pattern; only that texture moves (a
+// normal map or the glow under it stays put).
+//
+// The settings, by material name, in img/3d/ships.json: a faction's default ("_factions": { faction: { "camo": {...} } },
+// set in the showcase) and a class's own ("camo" in its entry, set in the ship editor), which replaces the faction's
+// for that material whole:
+//
+//     "camo": { "Narn striped hull": { "random": true, "turn": true, "mirror": false, "scale": 1 } }
+//
+// - random: the texture moved by a random 0..1 across and up (it wraps round: the texture should tile seamlessly);
+// - turn: a random quarter turn (0, 90, 180 or 270 degrees);
+// - mirror: mirrored at random (half the ships);
+// - scale: the texture's repeats over the UVs (2: the pattern half the size), for every ship alike.
+// Random by the ship's id (and a fighter's place in its flight, and the material), so a ship wears the same camo every
+// turn and for every player.
+import { RepeatWrapping, type Material, type Mesh, type Object3D, type Texture } from 'three';
+
+export interface CamoSettings { random: boolean; turn: boolean; mirror: boolean; scale: number }
+export const DEFAULT_CAMO: Readonly<CamoSettings> = { random: false, turn: false, mirror: false, scale: 1 };
+/** The scale's range (the server checks the same: ShipEditorSaving::camo). */
+export const CAMO_SCALE_LIMITS = [0.05, 20] as const;
+
+/** A well-formed camo setting (a copy, missing values the defaults), or null. */
+export function parseCamoSettings(given: unknown): CamoSettings | null {
+    if (!given || typeof given !== 'object' || Array.isArray(given)) return null;
+    const { random, turn, mirror, scale } = given as Record<string, unknown>;
+    const out: CamoSettings = { ...DEFAULT_CAMO };
+    if (typeof random === 'boolean') out.random = random;
+    if (typeof turn === 'boolean') out.turn = turn;
+    if (typeof mirror === 'boolean') out.mirror = mirror;
+    if (typeof scale === 'number' && Number.isFinite(scale) && scale >= CAMO_SCALE_LIMITS[0] && scale <= CAMO_SCALE_LIMITS[1]) out.scale = scale;
+    return out;
+}
+
+/** The well-formed camo settings by material name. */
+export function parseCamo(given: unknown): Record<string, CamoSettings> {
+    const out: Record<string, CamoSettings> = {};
+    if (!given || typeof given !== 'object' || Array.isArray(given)) return out;
+    for (const [name, settings] of Object.entries(given as Record<string, unknown>)) {
+        const parsed = parseCamoSettings(settings);
+        if (parsed && name) out[name] = parsed;
+    }
+    return out;
+}
+
+/** Does the setting change the texture at all? */
+export function camoActive(settings: CamoSettings | undefined): settings is CamoSettings {
+    return Boolean(settings && (settings.random || settings.turn || settings.mirror || settings.scale !== 1));
+}
+
+/** A number 0..1 from text, always the same for the same text (FNV-1a, then mixed). */
+function hashUnit(text: string): number {
+    let h = 2166136261;
+    for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619);
+    h ^= h >>> 15; h = Math.imul(h, 2246822507); h ^= h >>> 13; h = Math.imul(h, 3266489909); h ^= h >>> 16;
+    return (h >>> 0) / 4294967296;
+}
+
+/** Where a ship's texture sits: offset, quarter turns, mirrored. Random by seed (the ship) and the material. */
+export function camoPlacement(settings: CamoSettings, seed: string, material: string): { x: number; y: number; turns: number; mirrored: boolean } {
+    const pick = (what: string) => hashUnit(`${seed}|${material}|${what}`);
+    return {
+        x: settings.random ? pick('x') : 0,
+        y: settings.random ? pick('y') : 0,
+        turns: settings.turn ? Math.floor(pick('turn') * 4) : 0,
+        mirrored: settings.mirror ? pick('mirror') < 0.5 : false
+    };
+}
+
+/** Each camo copy's shared material, so it can be put back (not userData: a material's clone copies that as JSON). */
+const camoBase = new WeakMap<Material, Material>();
+
+/** A copy of a model material for one ship, drawing as it does (the shader patches kept), sharing its colour. */
+function camoCopy(base: Material & { map?: Texture | null; color?: unknown }, settings: CamoSettings, seed: string): Material {
+    const copy = base.clone() as Material & { map?: Texture | null; color?: unknown };
+    copy.onBeforeCompile = base.onBeforeCompile;
+    copy.customProgramCacheKey = base.customProgramCacheKey;
+    // the class's colour, as the editor and the showcase change it, on every ship's copy too
+    if (base.color) copy.color = base.color;
+    const map = base.map!.clone(); // the same picture (Source): one GPU copy
+    const at = camoPlacement(settings, seed, base.name);
+    map.wrapS = map.wrapT = RepeatWrapping;
+    map.center.set(0.5, 0.5);
+    map.rotation = at.turns * Math.PI / 2;
+    map.repeat.set(settings.scale * (at.mirrored ? -1 : 1), settings.scale);
+    map.offset.set(at.x, at.y);
+    map.needsUpdate = true;
+    copy.map = map;
+    camoBase.set(copy, base);
+    return copy;
+}
+
+const materialsOf = (m: Material | Material[]): Material[] => (Array.isArray(m) ? m : [m]);
+
+/**
+ * Lays the camo on one ship's model (holder: its own clone of the class's model, sharing the class's materials): each
+ * material with a texture and an active setting gets a copy of its own with the texture moved; the rest (and any
+ * whose setting went off) the class's shared material. Again after a change: copies are made afresh.
+ */
+export function applyCamo(holder: Object3D, camo: Readonly<Record<string, CamoSettings>>, seed: string): void {
+    holder.traverse((object) => {
+        const mesh = object as Mesh;
+        if (!mesh.isMesh) return;
+        const swap = (current: Material) => {
+            const base = camoBase.get(current) ?? current;
+            if (current !== base) {
+                (current as Material & { map?: Texture | null }).map?.dispose();
+                current.dispose();
+            }
+            const settings = camo[base.name];
+            return (base as Material & { map?: Texture | null }).map && camoActive(settings) ? camoCopy(base, settings, seed) : base;
+        };
+        mesh.material = Array.isArray(mesh.material) ? materialsOf(mesh.material).map(swap) : swap(mesh.material);
+    });
+}
+
+/** The model's material that a camo copy stands for (itself if none). */
+export function camoBaseOf(material: Material): Material {
+    return camoBase.get(material) ?? material;
+}

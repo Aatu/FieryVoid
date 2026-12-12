@@ -37,6 +37,7 @@ import { ModelBloom } from './modelBloom';
 import { fadeModel } from './modelFade';
 import { fighterOverlayAlpha, overlayAlpha, setOverlayColour, type OverlaySource } from './modelOverlay';
 import { applyColours, modelMaterials, ownMaterials } from './modelColours';
+import { applyCamo } from './modelCamo';
 import { DEFAULT_MODEL_SCALE, type ModelSettings, ShipModelCatalog, shipModelCatalog, type SpinSettings } from './shipModelCatalog';
 import { isMapBackgroundOff } from './terrain/StarField';
 import { asteroidKindOf, asteroidLook, buildAsteroids, lookFor, PROCEDURAL_PREFIX, tumbleAsteroids, type AsteroidKind } from './asteroids3D';
@@ -645,6 +646,16 @@ export class ShipModels3D {
             }
         }
         if (!holder) return undefined;
+        // the camo (modelCamo.ts): each ship's own, laid again after any change to the settings (the editor)
+        if (!asteroid) {
+            const seed = String(icon.ship.id ?? 0) + (hull.fighter ? '/' + (icon.fighterSprites ?? []).indexOf(hull.sprite) : '');
+            const camoKey = this.catalog.version + '|' + seed;
+            if (holder.userData.camoKey !== camoKey) {
+                fadeModel(holder, 1, null); // back to the shared materials first (the fade copies again below)
+                applyCamo(holder, settings.camo, seed);
+                holder.userData.camoKey = camoKey;
+            }
+        }
         holder.matrixAutoUpdate = true; // a placement (place()) is redone every sync
         // every ship's sprite has the same (it follows the zoom), and every fighter's
         (hull.fighter ? fighterOverlayAlpha : overlayAlpha).value = hull.sprite.uniforms?.overlayAlpha?.value ?? 0;

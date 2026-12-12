@@ -31,6 +31,8 @@ import { ROTATE_KEYS, dragTurn, wheelZoomTarget, zoomGlide } from '../renderer/c
 import { ShipModels3D, shadowRadius, type ModelledIcon } from '../renderer/shipModels3D';
 import { assignDrawOrder } from '../renderer/drawOrder';
 import { editColours } from './materialColours';
+import { materialWindow } from './materialWindow';
+import type { ColouredMaterial } from '../renderer/modelColours';
 import { editShipModel } from './shipModelPanel';
 import { editAsteroids } from './asteroidPanel';
 import { editLaunch } from './launchPanel';
@@ -246,6 +248,13 @@ export class ShipEditorView {
     }
 
     requestRender(): void { this.dirty = true; }
+
+    /** Shows the ship as another of its class would look: another id, so another camo (modelCamo.ts). */
+    reroll(): void {
+        if (!this.icon) return;
+        this.icon.ship = { ...this.icon.ship, id: 1 + Math.floor(Math.random() * 1e9) };
+        this.requestRender();
+    }
 
     /** The shown ship's icon (null: none), and its models: the launch panel's test. */
     get shipIcon(): ModelledIcon | null { return this.icon; }
@@ -482,7 +491,34 @@ export async function startShipEditor(): Promise<void> {
     const systems = selectSystems(view, page, new SystemPositions(catalogStore(shipModelCatalog, () => modelPanel.changed())));
     const editorPage = window as unknown as { editorCanSave?: boolean; editorModels?: string[] };
     const catalogLoad = shipModelCatalog.load();
-    const colours = editColours(view, (materials) => modelPanel.setColours(materials));
+    // a material's window (materialWindow.ts): its camo, the shown class's own over its faction's
+    const materialEditor = materialWindow();
+    const openMaterial = (material: ColouredMaterial) => {
+        if (!current) return;
+        const { phpclass } = current;
+        const name = material.name;
+        materialEditor.open({
+            name,
+            hasTexture: Boolean((material as ColouredMaterial & { map?: unknown }).map),
+            own: shipModelCatalog.entry(phpclass)?.camo?.[name] ?? null,
+            fallback: shipModelCatalog.factionCamo(current.faction)[name] ?? null,
+            change: (settings) => {
+                const entry = shipModelCatalog.entry(phpclass);
+                if (!entry) return;
+                const camo = { ...entry.camo };
+                if (settings) camo[name] = settings;
+                else delete camo[name];
+                if (Object.keys(camo).length) entry.camo = camo;
+                else delete entry.camo;
+                shipModelCatalog.set(phpclass, entry);
+                modelPanel.changed();
+                view.requestRender();
+            },
+            reroll: () => view.reroll(),
+            help: 'Saved with the 3D model panel\'s Save. Without its own, the ship takes the faction\'s camo (the showcase\'s faction colours).'
+        });
+    };
+    const colours = editColours(view, (materials) => modelPanel.setColours(materials), openMaterial);
     const modelPanel = editShipModel({
         view, catalog: shipModelCatalog, canSave: editorPage.editorCanSave === true, models: editorPage.editorModels ?? [],
         onChange: () => {
@@ -533,6 +569,7 @@ export async function startShipEditor(): Promise<void> {
     };
     const showShip = (ship: EditorShip) => {
         current = ship;
+        materialEditor.close();
         colours.setModel(null);
         modelPanel.setShip(ship.phpclass);
         view.show(ship);

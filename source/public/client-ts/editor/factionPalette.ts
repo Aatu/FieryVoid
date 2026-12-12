@@ -6,9 +6,11 @@ import type { Object3D } from 'three';
 import { modelColourOf, modelMaterials, repaint } from '../renderer/modelColours';
 import type { ShipModelCatalog } from '../renderer/shipModelCatalog';
 import type { SaveResult } from './shipModelPanel';
+import { materialWindow } from './materialWindow';
+import { camoActive, type CamoSettings } from '../renderer/modelCamo';
 
 /** A material of the faction's models: its name, the model's own colour (the first model's), the classes giving their own. */
-export interface PaletteMaterial { name: string; modelColour: string; ownBy: string[] }
+export interface PaletteMaterial { name: string; modelColour: string; ownBy: string[]; hasTexture: boolean }
 
 /**
  * The named materials of the models under root, each once in name order: the model file's own colour (of the
@@ -18,7 +20,7 @@ export function paletteMaterials(root: Object3D, catalog: ShipModelCatalog, ship
     const found = new Map<string, PaletteMaterial>();
     for (const material of modelMaterials(root)) {
         if (!material.name || material.userData.modelColour === undefined || found.has(material.name)) continue;
-        found.set(material.name, { name: material.name, modelColour: modelColourOf(material), ownBy: [] });
+        found.set(material.name, { name: material.name, modelColour: modelColourOf(material), ownBy: [], hasTexture: Boolean((material as { map?: unknown }).map) });
     }
     for (const [phpclass, name] of shipClasses) {
         for (const material of Object.keys(catalog.entry(phpclass)?.materials ?? {})) found.get(material)?.ownBy.push(name);
@@ -27,14 +29,15 @@ export function paletteMaterials(root: Object3D, catalog: ShipModelCatalog, ship
 }
 
 /** A palette as text, for comparing (the colours' order not counting). */
-const asText = (palette: Record<string, string>) => JSON.stringify(Object.entries(palette).sort());
+const asText = (palette: Record<string, string>, camo: Record<string, CamoSettings> = {}) =>
+    JSON.stringify([Object.entries(palette).sort(), Object.entries(camo).sort(([a], [b]) => a.localeCompare(b))]);
 
-/** Sends a faction's palette to shipEditorSave.php, which writes it into img/3d/ships.json. */
-export async function postPalette(faction: string, palette: Record<string, string>): Promise<SaveResult> {
+/** Sends a faction's palette and camo defaults to shipEditorSave.php, which writes them into img/3d/ships.json. */
+export async function postPalette(faction: string, palette: Record<string, string>, camo: Record<string, CamoSettings> = {}): Promise<SaveResult> {
     try {
         const response = await fetch('shipEditorSave.php', {
             method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ faction, palette })
+            body: JSON.stringify({ faction, palette, camo })
         });
         const body = await response.json().catch(() => ({})) as { error?: string; file?: string };
         if (!response.ok) return { ok: false, message: body.error ?? `Not saved (${response.status})` };
@@ -65,7 +68,9 @@ export function editPalette(options: {
     const saveButton = $('sePaletteSave') as HTMLButtonElement;
     saveButton.hidden = !canSave;
     let root: Object3D | null = null;
-    let saved = asText(catalog.palette(faction));
+    const state = () => asText(catalog.palette(faction), catalog.factionCamo(faction));
+    let saved = state();
+    const materialEditor = materialWindow();
 
     const setStatus = (text: string, error = false) => {
         status.textContent = text;
@@ -78,8 +83,24 @@ export function editPalette(options: {
         else delete palette[name];
         catalog.setPalette(faction, palette);
         if (root) repaint(root, palette);
-        setStatus(asText(catalog.palette(faction)) === saved ? '' : 'Not saved');
+        setStatus(state() === saved ? '' : 'Not saved');
         view.requestRender();
+    };
+
+    /** A material's window: the faction's camo for it. */
+    const openMaterial = (material: PaletteMaterial, tag: HTMLElement) => {
+        materialEditor.open({
+            name: material.name,
+            hasTexture: material.hasTexture,
+            own: catalog.factionCamo(faction)[material.name] ?? null,
+            change: (settings) => {
+                catalog.setFactionCamo(faction, material.name, settings);
+                tag.hidden = !camoActive(settings ?? undefined);
+                setStatus(state() === saved ? '' : 'Not saved');
+                view.requestRender();
+            },
+            help: 'The faction\'s camo: every ship of it that has none of its own for this material (the ship editor\'s material window). Saved with the faction colours\' Save.'
+        });
     };
 
     const rowFor = (material: PaletteMaterial) => {
@@ -94,6 +115,12 @@ export function editPalette(options: {
             ? `${material.name}\nOwn colour (the faction's not used): ${material.ownBy.join(', ')}`
             : material.name;
         if (material.ownBy.length) name.textContent += ` (${material.ownBy.length} own)`;
+        const tag = Object.assign(document.createElement('span'), { className: 'se-camo-tag', textContent: 'camo' });
+        tag.hidden = !camoActive(catalog.factionCamo(faction)[material.name]);
+        name.append(tag);
+        name.classList.add('is-link');
+        name.title += '\nClick: its camo';
+        name.addEventListener('click', () => openMaterial(material, tag));
         const reset = document.createElement('button');
         reset.type = 'button';
         reset.className = 'se-small';
@@ -123,11 +150,12 @@ export function editPalette(options: {
     saveButton.addEventListener('click', () => {
         void (async () => {
             const palette = catalog.palette(faction);
-            if (asText(palette) === saved) return setStatus('Nothing to save');
+            const camo = catalog.factionCamo(faction);
+            if (state() === saved) return setStatus('Nothing to save');
             saveButton.disabled = true;
             setStatus('Saving…');
-            const result = await save(faction, palette);
-            if (result.ok) saved = asText(palette);
+            const result = await save(faction, palette, camo);
+            if (result.ok) saved = asText(palette, camo);
             saveButton.disabled = false;
             setStatus(result.message, !result.ok);
         })();

@@ -265,6 +265,30 @@ $showcase = isset($_GET['showcase']) && is_string($_GET['showcase']) && $_GET['s
     </aside>
 
 <?php endif; ?>
+
+    <!-- A material's window (editor/materialWindow.ts), opened by clicking a material in the model panel's colour list
+         or the showcase's faction colours: its camo, a texture laid differently on each ship (img/3d/ships.json "camo",
+         renderer/modelCamo.ts). In the editor the ship's own settings, else its faction's; in the showcase the faction's. -->
+    <aside id="seMaterialWindow" class="se-system se-material-window" hidden>
+        <button type="button" id="seMaterialWindowClose" class="se-close" title="Close" aria-label="Close">&times;</button>
+        <div class="se-system-head">
+            <span class="se-system-label">Material</span>
+            <strong id="seMaterialWindowName"></strong>
+        </div>
+        <p id="seMaterialWindowNoTexture" class="se-help" hidden>This material has no texture to move.</p>
+        <div id="seMaterialWindowFields">
+            <div class="se-system-head se-materials-head"><span class="se-system-label">Camo</span></div>
+            <label class="se-check se-mw-own"><input type="checkbox" id="seCamoOwn"> This ship's own (else the faction's)</label>
+            <label class="se-check"><input type="checkbox" id="seCamoRandom"> Random offset</label>
+            <label class="se-check"><input type="checkbox" id="seCamoTurn"> Random quarter turn</label>
+            <label class="se-check"><input type="checkbox" id="seCamoMirror"> Random mirror</label>
+            <div class="se-xyz">
+                <label>Scale <input id="seCamoScale" type="number" step="0.05" min="0.05" max="20"></label>
+            </div>
+            <button type="button" id="seCamoReroll" class="se-small">Another ship</button>
+            <p id="seMaterialWindowHelp" class="se-help"></p>
+        </div>
+    </aside>
     <div id="shipWindowsReact" style="position:fixed; inset:0; pointer-events:none; z-index:10001;"></div>
     <div id="systemInfoReact" style="position:fixed; inset:0; pointer-events:none; z-index:20000;"></div>
 
