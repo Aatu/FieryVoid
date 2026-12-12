@@ -105,10 +105,16 @@ if (cavityOn > 0.5 && modelNoCavity < 0.5) { // not on a symbol (modelDecal.ts):
 export const TEXTURE_OVER_BASE = /* glsl */ `
 #ifdef USE_MAP
     vec4 sampledDiffuseColor = texture2D( map, vMapUv );
+    if ( modelTexturePremultiplied > 0.5 && sampledDiffuseColor.a > 0.0 ) sampledDiffuseColor.rgb /= sampledDiffuseColor.a;
     vec3 textureColour = mix( sampledDiffuseColor.rgb, modelTextureTint, modelTextureTintOn );
-    diffuseColor.rgb = mix( diffuseColor.rgb, textureColour, sampledDiffuseColor.a );
-    diffuseColor.a *= mix( 1.0, sampledDiffuseColor.a, modelClearBackground );
-    if ( modelClearBackground > 0.5 && diffuseColor.a < 0.01 ) discard;
+    if ( modelClearBackground > 0.5 ) {
+        // a see-through background on an opaque material: cut at half cover, the rest the texture's own colour (a
+        // half-covered pixel drawn solid would rim the symbol with the base colour)
+        if ( sampledDiffuseColor.a < 0.5 ) discard;
+        diffuseColor.rgb = textureColour;
+    } else {
+        diffuseColor.rgb = mix( diffuseColor.rgb, textureColour, sampledDiffuseColor.a );
+    }
 #endif
 `;
 
@@ -119,6 +125,7 @@ export const TEXTURE_OVER_BASE = /* glsl */ `
 export const TEXTURE_TIMES_BASE = /* glsl */ `
 #ifdef USE_MAP
     vec4 sampledDiffuseColor = texture2D( map, vMapUv );
+    if ( modelTexturePremultiplied > 0.5 && sampledDiffuseColor.a > 0.0 ) sampledDiffuseColor.rgb /= sampledDiffuseColor.a;
     sampledDiffuseColor.rgb = mix( sampledDiffuseColor.rgb, modelTextureTint, modelTextureTintOn );
     diffuseColor *= sampledDiffuseColor;
     if ( modelClearBackground > 0.5 && diffuseColor.a < 0.01 ) discard;
@@ -131,6 +138,7 @@ uniform vec3 modelTextureTint;
 uniform float modelTextureTintOn;
 uniform float modelClearBackground;
 uniform float modelNoCavity;
+uniform float modelTexturePremultiplied;
 `;
 
 /**

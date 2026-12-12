@@ -107,6 +107,9 @@ function camoCopy(base: Material & { map?: Texture | null; color?: unknown }, se
     if (decal) {
         const at = decalOffset(decal);
         map.offset.set(at.x, at.y);
+        // filtered premultiplied, so the see-through pixels' black does not rim the symbol (modelDecal.ts
+        // modelTexturePremultiplied); three uploads it once for every copy so set
+        map.premultiplyAlpha = true;
         map.needsUpdate = true;
         return copy;
     }
