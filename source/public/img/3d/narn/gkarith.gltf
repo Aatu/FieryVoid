@@ -8,7 +8,8 @@
 		{
 			"name":"Scene",
 			"nodes":[
-				0
+				0,
+				1
 			]
 		}
 	],
@@ -16,6 +17,26 @@
 		{
 			"mesh":0,
 			"name":"Narn-Thnor-Resized",
+			"rotation":[
+				1,
+				0,
+				0,
+				0
+			],
+			"scale":[
+				-1,
+				-1.0909026861190796,
+				-0.7341190576553345
+			],
+			"translation":[
+				0,
+				6.574878692626953,
+				0
+			]
+		},
+		{
+			"mesh":1,
+			"name":"Narn-Thnor-Resized.003",
 			"rotation":[
 				1,
 				0,
@@ -95,6 +116,17 @@
 				"metallicFactor":0.5609756112098694,
 				"roughnessFactor":0.5
 			}
+		},
+		{
+			"doubleSided":true,
+			"name":"Narn symbols",
+			"pbrMetallicRoughness":{
+				"baseColorTexture":{
+					"index":2
+				},
+				"metallicFactor":0,
+				"roughnessFactor":0.5
+			}
 		}
 	],
 	"meshes":[
@@ -138,6 +170,20 @@
 					"material":3
 				}
 			]
+		},
+		{
+			"name":"Narn-Thnor-Resized.019",
+			"primitives":[
+				{
+					"attributes":{
+						"POSITION":16,
+						"NORMAL":17,
+						"TEXCOORD_0":18
+					},
+					"indices":19,
+					"material":4
+				}
+			]
 		}
 	],
 	"textures":[
@@ -148,6 +194,10 @@
 		{
 			"sampler":0,
 			"source":1
+		},
+		{
+			"sampler":0,
+			"source":2
 		}
 	],
 	"images":[
@@ -158,8 +208,13 @@
 		},
 		{
 			"mimeType":"image/png",
-			"name":"narn",
-			"uri":"narn.png"
+			"name":"narn-camo",
+			"uri":"narn-camo.png"
+		},
+		{
+			"mimeType":"image/png",
+			"name":"narn-symbols",
+			"uri":"narn-symbols.png"
 		}
 	],
 	"accessors":[
@@ -270,14 +325,14 @@
 			"componentType":5126,
 			"count":522,
 			"max":[
-				4.876415252685547,
-				-1.5905004739761353,
-				3.0142617225646973
+				4.596383094787598,
+				-1.698896884918213,
+				2.8411648273468018
 			],
 			"min":[
-				-4.876415252685547,
-				-18.852752685546875,
-				-3.0142569541931152
+				-4.596383094787598,
+				-18.63236427307129,
+				-2.8411600589752197
 			],
 			"type":"VEC3"
 		},
@@ -297,6 +352,40 @@
 			"bufferView":15,
 			"componentType":5123,
 			"count":1578,
+			"type":"SCALAR"
+		},
+		{
+			"bufferView":16,
+			"componentType":5126,
+			"count":144,
+			"max":[
+				8.789360046386719,
+				-4.114076137542725,
+				2.3234057426452637
+			],
+			"min":[
+				-8.789360046386719,
+				-7.752549171447754,
+				-2.3234057426452637
+			],
+			"type":"VEC3"
+		},
+		{
+			"bufferView":17,
+			"componentType":5126,
+			"count":144,
+			"type":"VEC3"
+		},
+		{
+			"bufferView":18,
+			"componentType":5126,
+			"count":144,
+			"type":"VEC2"
+		},
+		{
+			"bufferView":19,
+			"componentType":5123,
+			"count":216,
 			"type":"SCALAR"
 		}
 	],
@@ -396,6 +485,30 @@
 			"byteLength":3156,
 			"byteOffset":703372,
 			"target":34963
+		},
+		{
+			"buffer":0,
+			"byteLength":1728,
+			"byteOffset":706528,
+			"target":34962
+		},
+		{
+			"buffer":0,
+			"byteLength":1728,
+			"byteOffset":708256,
+			"target":34962
+		},
+		{
+			"buffer":0,
+			"byteLength":1152,
+			"byteOffset":709984,
+			"target":34962
+		},
+		{
+			"buffer":0,
+			"byteLength":432,
+			"byteOffset":711136,
+			"target":34963
 		}
 	],
 	"samplers":[
@@ -406,7 +519,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":706528,
+			"byteLength":711568,
 			"uri":"gkarith.bin"
 		}
 	]

@@ -771,8 +771,7 @@
         "scale": 0.12,
         "height": 25,
         "materials": {
-            "Material.003": "#a82c14",
-            "Material.004": "#0b2804"
+            "Narn fighter": "#b93622"
         }
     },
     "Thentus": {
@@ -953,6 +952,7 @@
     "_factions": {
         "Narn Regime": {
             "materials": {
+                "Narn fighter": "#0d7619",
                 "Narn striped hull": "#7f2517",
                 "Narn symbols": "#fcffd6"
             },
@@ -966,10 +966,16 @@
             },
             "decal": {
                 "Narn symbols": {
+                    "show": true,
+                    "clear": false,
                     "grid": 10,
-                    "symbol": 5,
-                    "colour": "#19441b",
-                    "clear": false
+                    "symbol": 12,
+                    "colour": "#0d7619"
+                }
+            },
+            "player": {
+                "materials": {
+                    "Narn striped hull": true
                 }
             }
         }

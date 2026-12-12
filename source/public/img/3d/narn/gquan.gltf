@@ -268,35 +268,35 @@
 		{
 			"bufferView":12,
 			"componentType":5126,
-			"count":64,
+			"count":88,
 			"max":[
 				9.238615036010742,
 				10.422259330749512,
-				2.0538761615753174
+				2.2526967525482178
 			],
 			"min":[
 				-9.238615036010742,
-				7.785773754119873,
-				-2.0264663696289062
+				6.032008171081543,
+				-2.2526967525482178
 			],
 			"type":"VEC3"
 		},
 		{
 			"bufferView":13,
 			"componentType":5126,
-			"count":64,
+			"count":88,
 			"type":"VEC3"
 		},
 		{
 			"bufferView":14,
 			"componentType":5126,
-			"count":64,
+			"count":88,
 			"type":"VEC2"
 		},
 		{
 			"bufferView":15,
 			"componentType":5123,
-			"count":120,
+			"count":288,
 			"type":"SCALAR"
 		}
 	],
@@ -375,26 +375,26 @@
 		},
 		{
 			"buffer":0,
-			"byteLength":768,
+			"byteLength":1056,
 			"byteOffset":666080,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":768,
-			"byteOffset":666848,
+			"byteLength":1056,
+			"byteOffset":667136,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":512,
-			"byteOffset":667616,
+			"byteLength":704,
+			"byteOffset":668192,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":240,
-			"byteOffset":668128,
+			"byteLength":576,
+			"byteOffset":668896,
 			"target":34963
 		}
 	],
@@ -406,7 +406,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":668368,
+			"byteLength":669472,
 			"uri":"gquan.bin"
 		}
 	]
