@@ -32,6 +32,8 @@ const MOTES_PER_HEX = 10;
 const MAX_MOTES = 6000;
 const MOTE_HEIGHT: [number, number] = [3, 80];
 const MOTE_SWAY = 10;
+/** The motes' strength (additive light: 1 = full). */
+const MOTE_OPACITY = 0.2;
 /** Full-board dust: motes kept in a box this wide round where the camera looks. */
 const FULL_MOTE_BOX = 2600;
 /** A mask texture's longest side (pixels). */
@@ -110,7 +112,7 @@ varying float vGlint;
 void main() {
     vec2 c = gl_PointCoord - 0.5;
     float round = smoothstep(0.5, 0.2, length(c));
-    gl_FragColor = vec4(mix(colour, vec3(1.0, 0.95, 0.85), vGlint) * (0.35 + 1.2 * vGlint) * round, 1.0);
+    gl_FragColor = vec4(mix(colour, vec3(1.0, 0.95, 0.85), vGlint) * (0.35 + 1.2 * vGlint) * round * ${MOTE_OPACITY.toFixed(3)}, 1.0);
 }`;
 
 /** The zone's hexes: game-unit centres. */
