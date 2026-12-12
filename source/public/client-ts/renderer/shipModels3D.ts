@@ -31,7 +31,7 @@
 import { AmbientLight, Box3, type Color, DirectionalLight, Group, MathUtils, Matrix4, Object3D, PCFShadowMap, PMREMGenerator, Quaternion, Raycaster, Vector2, Vector3 } from 'three';
 import type { Material, Mesh, PerspectiveCamera, Scene, WebGLRenderer } from 'three';
 import { MODEL_LAYER } from './drawOrder';
-import { sampleSkyTint } from './backgroundTint';
+import { sampleSkyTint, skyIsGas } from './backgroundTint';
 import { CAVITY_LAYER, ModelCavity, patchCavity } from './modelCavity';
 import { ModelBloom } from './modelBloom';
 import { fadeModel } from './modelFade';
@@ -47,7 +47,10 @@ export const FIT_TO_IMAGE = 0.95;
 export const SUN_COLOR = 0xfff0dd
 export const SUN_INTENSITY = 4;
 export const SUN_DIRECTION: readonly [number, number, number] = [-1, 0.6, 0.5];
-/** The light everything gets regardless of the sun: just enough that the shadow side is not black. */
+/**
+ * The light everything gets regardless of the sun: just enough that the shadow side is not black. In a nebula or
+ * an electromagnetic storm it takes the gas's colour (as the rim does: backgroundTint.sampleSkyTint).
+ */
 export const AMBIENT_COLOR = 0x8899ff;
 export const AMBIENT_INTENSITY = 0.5;
 /** The reflection the metal shows (a neutral room, dimmed): what gives the shadow side its edges. */
@@ -385,6 +388,7 @@ export class ShipModels3D {
     private catalogAsked = false;
     private sun: DirectionalLight | null = null;
     private rim: DirectionalLight | null = null;
+    private ambient: AmbientLight | null = null;
     private cavity: ModelCavity | null = null;
     private bloom: ModelBloom | null = null;
     /** The map picture's colour for the rim light; null until sampled, or if it is too dark. */
@@ -638,7 +642,10 @@ export class ShipModels3D {
         const elevation = MathUtils.degToRad(RIM_ELEVATION);
         // the camera looks along Rz(yaw) (0, 1) across the board
         const away = { x: -Math.sin(yaw) * Math.cos(elevation), y: Math.cos(yaw) * Math.cos(elevation) };
-        rim.color.set(this.backgroundTint !== null && !isMapBackgroundOff() ? this.backgroundTint : RIM_COLOR);
+        const tinted = this.backgroundTint !== null && !isMapBackgroundOff();
+        rim.color.set(tinted ? this.backgroundTint! : RIM_COLOR);
+        // in a nebula or a storm the fill takes the gas's colour too (its strength stays AMBIENT_INTENSITY)
+        this.ambient?.color.set(tinted && skyIsGas() ? this.backgroundTint! : AMBIENT_COLOR);
         rim.target.position.set(at.x, at.y, 0);
         rim.position.set(at.x + away.x * 1000, at.y + away.y * 1000, Math.sin(elevation) * 1000 / boardZScale);
     }
@@ -839,6 +846,7 @@ export class ShipModels3D {
         sun.target.name = 'sunTarget';
         this.sun = sun; // aimSun() places both, each sync
         const ambient = new AmbientLight(AMBIENT_COLOR, AMBIENT_INTENSITY);
+        this.ambient = ambient; // aimRim() colours it too, each sync
         ambient.name = 'ambient';
         const rim = new DirectionalLight(RIM_COLOR, RIM_INTENSITY);
         rim.name = 'rim';

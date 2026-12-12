@@ -80,7 +80,7 @@ export function tintFromCanvas(source: HTMLCanvasElement): number | null {
  * (rules.emStorm) the storm's - as StarField picks the sky's gas - else the map picture's.
  */
 export async function sampleSkyTint(): Promise<number | null> {
-    const rules = (window as unknown as { gamedata?: { rules?: { nebula?: unknown; emStorm?: unknown } } }).gamedata?.rules;
+    const rules = gameRules();
     try {
         if (rules?.nebula) return tintFromCanvas(getNebulaCanvas());
         if (rules?.emStorm) return tintFromCanvas(getStormCanvas());
@@ -88,4 +88,12 @@ export async function sampleSkyTint(): Promise<number | null> {
         // no canvas to paint on: the picture's colour
     }
     return sampleBackgroundTint();
+}
+
+const gameRules = () => (window as unknown as { gamedata?: { rules?: { nebula?: unknown; emStorm?: unknown } } }).gamedata?.rules;
+
+/** Whether the sky is a nebula's or a storm's gas (so sampleSkyTint's colour is the gas's). */
+export function skyIsGas(): boolean {
+    const rules = gameRules();
+    return Boolean(rules?.nebula || rules?.emStorm);
 }
