@@ -79,6 +79,7 @@ export function assignDrawOrder(root: Object3D, boardZScale = 1, flatBoard = fal
         // 3D ship models (shipModels3D.ts) and what rises off the board with them are solid: they keep
         // (or, raised from the board, get back) their depth test
         setBoardDepthTest(object, flatBoard && !object.userData.solid3D && !through);
+        if (object.userData.throughModels3D) setThroughDepthWrite(object, through);
     });
 }
 
@@ -102,6 +103,26 @@ export function raiseMeshes(meshes: readonly Object3D[], raised: boolean): void 
             delete data.renderLayer;
             material.depthWrite = data.depthWriteFlat as boolean;
             delete data.depthWriteFlat;
+        }
+    }
+}
+
+/**
+ * A board mark drawn through the models (3D) writes no depth: the marks lie within a unit of each other on the
+ * flattened board, where the depth buffer cannot tell them apart - a moon's hexes over a dust cloud's flickered.
+ * Each material's own depthWrite is kept in userData and put back for the 2D view.
+ */
+function setThroughDepthWrite(object: Object3D, through: boolean): void {
+    const material = (object as Object3D & { material?: Material | Material[] }).material;
+    if (!material) return;
+    for (const m of Array.isArray(material) ? material : [material]) {
+        const saved = m.userData.depthWriteBoard as boolean | undefined;
+        if (through) {
+            if (saved === undefined) m.userData.depthWriteBoard = m.depthWrite;
+            m.depthWrite = false;
+        } else if (saved !== undefined) {
+            m.depthWrite = saved;
+            delete m.userData.depthWriteBoard;
         }
     }
 }
