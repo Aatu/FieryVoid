@@ -45,6 +45,11 @@ import { FACTION_GROUP_ORDER, createGamelobby, factionPickerEntry, type FactionG
 export const BOARD_Z_SCALE = 1e-3;
 /** The editor opens this close (game units per pixel; the game's 3D view starts at 1). */
 export const START_ZOOM = 0.25;
+/** With one ship shown (the editor, the Appearance window): the farthest the camera zooms out (game units per pixel). */
+export const SHIP_MAX_ZOOM = 1;
+/** With one ship shown: the view's centre stays within this many of the ship's sizes (its image's) from it, at least SHIP_MIN_ROOM game units. */
+const SHIP_ROOM = 1.5;
+const SHIP_MIN_ROOM = 150;
 /** The hex grid round the ship: this many rings of hexes. Config.HEX_SIZE is 50 in the game. */
 const GRID_RINGS = 4;
 const HEX_SIZE = 50;
@@ -360,6 +365,15 @@ export class ShipEditorView {
         return { x: ((event.clientX - box.left) / box.width) * 2 - 1, y: -((event.clientY - box.top) / box.height) * 2 + 1 };
     }
 
+    /** With one ship shown, the view's centre is kept within reach of it (the showcase, with none, roams free). */
+    private keepNearShip(): void {
+        if (!this.icon) return;
+        const room = Math.max(SHIP_MIN_ROOM, this.icon.size * SHIP_ROOM);
+        const { x, y } = this.rig.target;
+        const distance = Math.hypot(x, y);
+        if (distance > room) this.rig.setTarget({ x: x / distance * room, y: y / distance * room });
+    }
+
     private bindInput(): void {
         const canvas = this.renderer.domElement;
         canvas.addEventListener('contextmenu', (e) => e.preventDefault());
@@ -389,7 +403,10 @@ export class ShipEditorView {
             } else if (drag.grab) {
                 // the game's left-drag: the board point grabbed stays under the cursor
                 const now = boardPointAt(this.rig.camera, this.ndc(e));
-                if (now) this.rig.moveTarget({ x: drag.grab.x - now.x, y: drag.grab.y - now.y });
+                if (now) {
+                    this.rig.moveTarget({ x: drag.grab.x - now.x, y: drag.grab.y - now.y });
+                    this.keepNearShip();
+                }
             }
             drag.x = e.clientX;
             drag.y = e.clientY;
@@ -399,6 +416,7 @@ export class ShipEditorView {
         canvas.addEventListener('wheel', (e) => {
             e.preventDefault();
             this.zoomTarget = wheelZoomTarget(this.rig.zoom, e.deltaY > 0 ? 1 : -1);
+            if (this.icon) this.zoomTarget = Math.min(this.zoomTarget, SHIP_MAX_ZOOM);
         }, { passive: false });
         window.addEventListener('keydown', (e) => {
             if (e.shiftKey || e.altKey || e.ctrlKey || e.metaKey) return;
