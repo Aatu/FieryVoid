@@ -1,16 +1,56 @@
-// Ship editor: the shown model's materials and their base colours (renderer/modelColours.ts). Each
-// material gets a colour picker; a change shows at once and goes into the class's entry in the page's
-// catalog, which the model panel's Save (shipModelPanel.ts) writes to img/3d/ships.json.
-import { isPlayerEditable, playerMark, withPlayerMark, type PlayerDecalField, type PlayerEditable } from '../renderer/playerEditable';
+// Ship editor: the shown model's materials and their base colours (renderer/modelColours.ts), one row each: the colour
+// (a swatch), the name, and whether players may change any of it. The swatch or the name opens the material's window
+// (materialWindow.ts), where the colour is set (its first field) with the pattern, the symbol and the player marks, field
+// by field. A change shows at once and goes into the class's entry in the page's catalog, which the model panel's Save
+// (shipModelPanel.ts) writes to img/3d/ships.json.
+import { isPlayerEditable, playerMark, withPlayerMark, PLAYER_DECAL_FIELDS, type PlayerDecalField, type PlayerEditable } from '../renderer/playerEditable';
 import type { Object3D } from 'three';
 import { changedColours, colourOf, defaultColourOf, modelMaterials, type ColouredMaterial } from '../renderer/modelColours';
 
+/** A material's base colour as a level edits it (the material window's first field). */
+export interface MaterialColour {
+    /** The colour shown now. */
+    value(): string;
+    /** Is it this level's own (else the level under it's)? */
+    own(): boolean;
+    /** Sets this level's own colour; null: the level under it's. */
+    set(colour: string | null): void;
+}
+
+/** A row's colour swatch: a button that opens the material's window. */
+export function colourSwatch(open: () => void): HTMLButtonElement & { show(colour: string): void } {
+    const swatch = Object.assign(document.createElement('button'), { type: 'button', className: 'se-swatch', title: 'Open this material: its colour, pattern and symbol' });
+    swatch.addEventListener('click', open);
+    return Object.assign(swatch, { show(colour: string) { swatch.style.backgroundColor = colour; swatch.dataset.colour = colour; } });
+}
+
+/** Every player mark a material can have: its colour (none) and its symbol's fields. */
+const ALL_FIELDS: (PlayerDecalField | undefined)[] = [undefined, ...PLAYER_DECAL_FIELDS];
+
 /**
- * The material list (#seMaterialList, with #seMaterials round it). setModel is called with the shown
- * ship's model once it is in (null while none): the list is rebuilt from the model's materials, which
- * already wear the class's colours. onChange: a colour was picked; it gets the colours that now differ
- * from the .glb's (what goes into the class's entry).
+ * A row's player button: lit when players may change anything of the material (its colour or a symbol field; the
+ * window allows them field by field). A click disallows all of it; with nothing allowed it does nothing.
  */
+export function playerSummaryButton(name: string, toggle: PlayerToggle, changed: () => void = () => { }): HTMLButtonElement & { refresh(): void } {
+    const button = Object.assign(document.createElement('button'), { type: 'button', className: 'se-player-toggle', textContent: '👤' });
+    const allowed = () => ALL_FIELDS.filter((field) => toggle.state(name, field).editable);
+    const refresh = () => {
+        const fields = allowed();
+        button.classList.toggle('is-on', fields.length > 0);
+        button.disabled = fields.length === 0;
+        button.title = fields.length
+            ? `Players may change: ${fields.map((field) => field ? FIELD_WORDS[field] : 'the colour').join(', ')} (Appearance)\nClick: disallow all`
+            : 'Players may not change this material; allow it field by field in its window';
+    };
+    button.addEventListener('click', () => {
+        for (const field of allowed()) toggle.toggle(name, field);
+        refresh();
+        changed();
+    });
+    refresh();
+    return Object.assign(button, { refresh });
+}
+
 /** A player-editable toggle (playerEditable.ts): a material's colour (field none) or one of its symbol's fields. */
 export interface PlayerToggle {
     /** editable: a player may set it; own: the mark is this level's (else the faction's, or none). */
@@ -54,17 +94,18 @@ export function playerButton(name: string, toggle: PlayerToggle, field?: PlayerD
     return Object.assign(button, { refresh });
 }
 
+/**
+ * The material list (#seMaterialList, with #seMaterials round it). setModel is called with the shown ship's model once
+ * it is in (null while none): the list is rebuilt from the model's materials, which already wear the class's colours.
+ * onChange: a colour was set; it gets the colours that now differ from the default (what goes into the class's entry).
+ * onOpen: a row was clicked: the material's window, given its colour to edit and the row's refresh.
+ */
 export function editColours(view: { requestRender(): void }, onChange: (materials: Record<string, string>) => void = () => { },
-    onOpen?: (material: ColouredMaterial) => void, player?: PlayerToggle) {
+    onOpen?: (material: ColouredMaterial, colour: MaterialColour, refresh: () => void) => void, player?: PlayerToggle) {
     const $ = (id: string) => document.getElementById(id)!;
     const list = $('seMaterialList');
     let model: Object3D | null = null;
-
-    const pick = (material: ColouredMaterial, colour: string) => {
-        material.color.set(colour);
-        if (model) onChange(changedColours(model));
-        view.requestRender();
-    };
+    const refreshers: (() => void)[] = [];
 
     const rowFor = (material: ColouredMaterial) => {
         const row = document.createElement('div');
@@ -72,45 +113,49 @@ export function editColours(view: { requestRender(): void }, onChange: (material
         const name = document.createElement('span');
         name.className = 'se-material-name';
         name.textContent = material.name || '(no name)';
-        // its name opens the material's window (materialWindow.ts)
-        if (onOpen && material.name) {
-            name.classList.add('is-link');
-            name.title = 'Open this material: its pattern and symbol';
-            name.addEventListener('click', () => onOpen(material));
-        }
-        const input = document.createElement('input');
-        input.type = 'color';
-        input.value = colourOf(material);
-        const reset = document.createElement('button');
-        reset.type = 'button';
-        reset.className = 'se-small';
-        reset.textContent = 'Default';
-        reset.title = `The faction's colour, else the model's own: ${defaultColourOf(material)}`;
-        const refresh = () => { reset.disabled = colourOf(material) === defaultColourOf(material); };
+        const summary = player && material.name ? playerSummaryButton(material.name, player, () => refreshAll()) : null;
+        const refresh = () => {
+            swatch.show(colourOf(material));
+            row.classList.toggle('is-set', colourOf(material) !== defaultColourOf(material));
+            summary?.refresh();
+        };
+        const colour: MaterialColour = {
+            value: () => colourOf(material),
+            own: () => colourOf(material) !== defaultColourOf(material),
+            set: (value) => {
+                material.color.set(value ?? defaultColourOf(material));
+                if (model) onChange(changedColours(model));
+                view.requestRender();
+                refresh();
+            }
+        };
+        const open = () => onOpen?.(material, colour, refreshAll);
+        const swatch = colourSwatch(open);
         if (!material.name) {
             // colours are kept by material name: name the material in Blender to colour it
-            input.disabled = true;
-            input.title = 'This material has no name in the .glb, so its colour cannot be saved.';
+            swatch.disabled = true;
+            swatch.title = 'This material has no name in the .glb, so its colour cannot be saved.';
+        } else if (onOpen) {
+            name.classList.add('is-link');
+            name.title = 'Open this material: its colour, pattern and symbol';
+            name.addEventListener('click', open);
         }
-        input.addEventListener('input', () => { pick(material, input.value); refresh(); });
-        reset.addEventListener('click', () => {
-            pick(material, defaultColourOf(material));
-            input.value = colourOf(material);
-            refresh();
-        });
         refresh();
-        row.append(input, name, reset);
-        if (player && material.name) row.append(playerButton(material.name, player));
+        refreshers.push(refresh);
+        row.append(swatch, name);
+        if (summary) row.append(summary);
         return row;
     };
+    const refreshAll = () => { for (const refresh of refreshers) refresh(); };
 
     const setModel = (loaded: Object3D | null) => {
         model = loaded;
         $('seMaterials').hidden = !loaded;
         list.textContent = '';
+        refreshers.length = 0;
         if (!loaded) return;
         for (const material of modelMaterials(loaded)) list.append(rowFor(material));
     };
 
-    return { setModel };
+    return { setModel, refresh: refreshAll };
 }

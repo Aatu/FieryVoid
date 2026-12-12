@@ -10,7 +10,7 @@
 // panel it came from saves it (the model panel's Save, the faction colours' Save).
 import { CAMO_SCALE_LIMITS, resolveCamo, type CamoOverrides } from '../renderer/modelCamo';
 import { DECAL_GRID_LIMITS, resolveDecalFields, type DecalOverrides } from '../renderer/modelDecal';
-import { playerButton, type PlayerToggle } from './materialColours';
+import { playerButton, type MaterialColour, type PlayerToggle } from './materialColours';
 import { PLAYER_DECAL_FIELDS } from '../renderer/playerEditable';
 
 /** A level's own fields of a material's settings: each left out takes the level under it. */
@@ -28,8 +28,12 @@ export interface MaterialWindowOptions {
     underName: string;
     /** The fields changed: this level's own fields as they now are. */
     change(settings: MaterialSettings): void;
-    /** The level's player-editable marks: the symbol's fields a player may set (the lobby's Appearance). */
+    /** Its base colour, as this level edits it (the window's first field). */
+    colour: MaterialColour;
+    /** The level's player-editable marks: the colour and the symbol's fields a player may set (the lobby's Appearance). */
     player?: PlayerToggle;
+    /** A player mark was changed here (the colour list's player buttons follow). */
+    playerChanged?: () => void;
     /** Shows the pattern as another ship would wear it (the editor's one ship). */
     reroll?: () => void;
     help: string;
@@ -52,6 +56,7 @@ export function materialWindow() {
     const colourOn = $<HTMLInputElement>('seDecalColourOn');
     const colour = $<HTMLInputElement>('seDecalColour');
     const clear = $<HTMLInputElement>('seDecalClear');
+    const baseColour = $<HTMLInputElement>('seMaterialColour');
     let options: MaterialWindowOptions | null = null;
     let own: MaterialSettings = { camo: {}, decal: {} };
 
@@ -77,15 +82,28 @@ export function materialWindow() {
         own = { ...own, decal: rest };
         send();
     };
-    // each player-settable symbol field's player-editable button (playerEditable.ts), in its label; for the open material
+    // the base colour: its use-default button
+    const colourButton = defaultButton(baseColour, () => {
+        options?.colour.set(null);
+        fill();
+    });
+    baseColour.addEventListener('input', () => {
+        options?.colour.set(baseColour.value);
+        fill();
+    });
+    // each player-settable field's player-editable button (playerEditable.ts), in its label (the base colour's: no
+    // field); for the open material
     const playerFieldInputs = { symbol, colour: colourOn, clear };
-    const playerButtons = PLAYER_DECAL_FIELDS.map((field) => {
+    const playerButtons = [undefined, ...PLAYER_DECAL_FIELDS].map((field) => {
         const button = playerButton('', {
             state: (_, f) => options?.player?.state(options.name, f) ?? { editable: false, own: false },
-            toggle: (_, f) => options?.player?.toggle(options.name, f),
+            toggle: (_, f) => {
+                options?.player?.toggle(options.name, f);
+                options?.playerChanged?.();
+            },
             get underName() { return options?.player?.underName; }
         }, field);
-        playerFieldInputs[field].closest('label')!.append(button);
+        (field ? playerFieldInputs[field] : baseColour).closest('label')!.append(button);
         return button;
     });
     const camoButtons = camoFields.map(([field, input]) => [field, input, defaultButton(input, resetCamo(field))] as const);
@@ -113,6 +131,8 @@ export function materialWindow() {
         colour.disabled = !editable || !d.show || d.colour === null;
         // a field set at this level: marked, with its use-default button
         const title = `Use ${options.underName}`;
+        baseColour.value = options.colour.value();
+        mark(baseColour, colourButton, options.colour.own(), title);
         for (const [field, input, button] of camoButtons) mark(input, button, field in own.camo, title);
         for (const [field, input, button] of decalButtons) mark(input, button, field in own.decal, title);
         for (const button of playerButtons) {
@@ -177,5 +197,8 @@ export function materialWindow() {
         panel.hidden = true;
     };
 
-    return { open, close, get openFor() { return options?.name ?? null; } };
+    /** Shows the open material's fields again (its marks changed elsewhere: the colour list's player button). */
+    const refresh = () => fill();
+
+    return { open, close, refresh, get openFor() { return options?.name ?? null; } };
 }

@@ -7,7 +7,7 @@ import { modelColourOf, modelMaterials, repaint } from '../renderer/modelColours
 import type { ShipModelCatalog } from '../renderer/shipModelCatalog';
 import type { SaveResult } from './shipModelPanel';
 import { materialWindow } from './materialWindow';
-import { playerButton, playerToggleOf } from './materialColours';
+import { colourSwatch, playerSummaryButton, playerToggleOf, type MaterialColour } from './materialColours';
 import type { PlayerEditable } from '../renderer/playerEditable';
 import { camoActive, resolveCamo, type CamoOverrides } from '../renderer/modelCamo';
 import { resolveDecal, type DecalOverrides } from '../renderer/modelDecal';
@@ -101,8 +101,10 @@ export function editPalette(options: {
     });
 
     /** A material's window: the faction's camo for it. */
-    const openMaterial = (material: PaletteMaterial, tag: HTMLElement) => {
+    const openMaterial = (material: PaletteMaterial, tag: HTMLElement, colour: MaterialColour, refreshRow: () => void) => {
         materialEditor.open({
+            colour,
+            playerChanged: refreshRow,
             name: material.name,
             hasTexture: material.hasTexture,
             own: {
@@ -126,8 +128,6 @@ export function editPalette(options: {
     const rowFor = (material: PaletteMaterial) => {
         const row = document.createElement('div');
         row.className = 'se-material';
-        const input = document.createElement('input');
-        input.type = 'color';
         const name = document.createElement('span');
         name.className = 'se-material-name';
         name.textContent = material.name;
@@ -138,23 +138,28 @@ export function editPalette(options: {
         const tag = Object.assign(document.createElement('span'), { className: 'se-camo-tag', textContent: tagText(material.name) });
         name.append(tag);
         name.classList.add('is-link');
-        name.title += '\nClick: its pattern and symbol';
-        name.addEventListener('click', () => openMaterial(material, tag));
-        const reset = document.createElement('button');
-        reset.type = 'button';
-        reset.className = 'se-small';
-        reset.textContent = 'Model';
-        reset.title = `No faction colour: each model's own (${material.modelColour} on the first)`;
-        const refresh = () => {
-            const colour = catalog.palette(faction)[material.name];
-            input.value = colour ?? material.modelColour;
-            row.classList.toggle('is-set', Boolean(colour));
-            reset.disabled = !colour;
+        name.title += '\nClick: its colour, pattern and symbol';
+        // the faction's colour (none: each model's own), edited in the material's window
+        const colour: MaterialColour = {
+            value: () => catalog.palette(faction)[material.name] ?? material.modelColour,
+            own: () => Boolean(catalog.palette(faction)[material.name]),
+            set: (value) => { change(material.name, value); refresh(); }
         };
-        input.addEventListener('input', () => { change(material.name, input.value); refresh(); });
-        reset.addEventListener('click', () => { change(material.name, null); refresh(); });
+        const summary = playerSummaryButton(material.name, {
+            ...playerToggle,
+            // disallowing here: an open window shows it
+            toggle: (name, field) => { playerToggle.toggle(name, field); materialEditor.refresh(); }
+        });
+        const open = () => openMaterial(material, tag, colour, refresh);
+        const swatch = colourSwatch(open);
+        name.addEventListener('click', open);
+        const refresh = () => {
+            swatch.show(colour.value());
+            row.classList.toggle('is-set', colour.own());
+            summary.refresh();
+        };
         refresh();
-        row.append(input, name, reset, playerButton(material.name, playerToggle));
+        row.append(swatch, name, summary);
         return row;
     };
 

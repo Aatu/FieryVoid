@@ -530,3 +530,28 @@ a.se-showcase-ship {
 .se-appearance .se-material .se-check {
   margin: 0;
 }
+/* a colour list row's swatch (editor/materialColours.ts colourSwatch): the colour, opening the material's window */
+.se-swatch {
+  width: 32px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid var(--fv-rule, #556);
+  border-radius: 2px;
+  cursor: pointer;
+  flex: none;
+}
+.se-swatch:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+.se-player-toggle:disabled {
+  cursor: default;
+}
+.se-mw-colour-row {
+  margin-bottom: 6px;
+}
+.se-material-window .se-mw-colour input[type="color"] {
+  width: 36px;
+  height: 20px;
+  padding: 0;
+}

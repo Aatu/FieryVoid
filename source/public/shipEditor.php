@@ -300,6 +300,10 @@ $appearance = isset($_GET['appearance'], $_GET['faction']) && is_string($_GET['a
             <span class="se-system-label">Material</span>
             <strong id="seMaterialWindowName"></strong>
         </div>
+        <!-- its base colour (materialWindow.ts): this level's own, else the level under it's -->
+        <div class="se-mw-colour-row">
+            <label class="se-check se-mw-colour"><input type="color" id="seMaterialColour"> Base colour</label>
+        </div>
         <p id="seMaterialWindowNoTexture" class="se-help" hidden>This material has no texture: no pattern or symbol.</p>
         <div id="seMaterialWindowFields">
             <!-- each field: this level's own value, else the one under it (the editor: the faction's; the showcase: the

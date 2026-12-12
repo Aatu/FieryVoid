@@ -32,7 +32,7 @@ import { ShipModels3D, shadowRadius, type ModelledIcon } from '../renderer/shipM
 import { assignDrawOrder } from '../renderer/drawOrder';
 import { editColours } from './materialColours';
 import { materialWindow } from './materialWindow';
-import { playerToggleOf, type PlayerToggle } from './materialColours';
+import { playerToggleOf, type MaterialColour, type PlayerToggle } from './materialColours';
 import type { ColouredMaterial } from '../renderer/modelColours';
 import { editShipModel } from './shipModelPanel';
 import { editAsteroids } from './asteroidPanel';
@@ -494,7 +494,7 @@ export async function startShipEditor(): Promise<void> {
     const catalogLoad = shipModelCatalog.load();
     // a material's window (materialWindow.ts): the shown class's own pattern and symbol fields, over its faction's
     const materialEditor = materialWindow();
-    const openMaterial = (material: ColouredMaterial) => {
+    const openMaterial = (material: ColouredMaterial, colour: MaterialColour, refreshList: () => void) => {
         if (!current) return;
         const { phpclass } = current;
         const name = material.name;
@@ -524,7 +524,9 @@ export async function startShipEditor(): Promise<void> {
                 view.requestRender();
             },
             reroll: () => view.reroll(),
+            colour,
             player: playerToggle,
+            playerChanged: refreshList,
             help: 'This ship class\'s own settings; a field it does not set is the faction\'s (the showcase\'s faction colours). Saved with the 3D model panel\'s Save.'
         });
     };
@@ -543,7 +545,11 @@ export async function startShipEditor(): Promise<void> {
         },
         () => shipModelCatalog.factionPlayer(current?.faction),
         'the faction\'s');
-    const colours = editColours(view, (materials) => modelPanel.setColours(materials), openMaterial, playerToggle);
+    const colours = editColours(view, (materials) => modelPanel.setColours(materials), openMaterial, {
+        ...playerToggle,
+        // the list's player button disallows: an open window shows it
+        toggle: (name, field) => { playerToggle.toggle(name, field); materialEditor.refresh(); }
+    });
     const modelPanel = editShipModel({
         view, catalog: shipModelCatalog, canSave: editorPage.editorCanSave === true, models: editorPage.editorModels ?? [],
         onChange: () => {
