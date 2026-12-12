@@ -123,6 +123,8 @@
     align-items: center;
     gap: 2px;
     padding: 0 6px;
+    /* the full height of the bar, so every divider (the border below) is as tall, whatever the group's buttons */
+    align-self: stretch;
 }
 
 #replayUI .replay-group + .replay-group {
