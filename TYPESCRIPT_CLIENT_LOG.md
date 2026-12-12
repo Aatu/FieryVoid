@@ -1410,6 +1410,17 @@ reaches it accepts exactly that difference, named in a header comment, and still
   new queries answered with legacy's semantics, two units + three steps added, and a `noRoom` case asserting exactly three steps
   differ as intended and the button is withheld) and `ships.compare` (a `quiet` case: same answers and calls, minus the
   in-call popups). Checked: 18 deliberate breaks across the changed lines, all caught. No browser run.
+- **2026-12-12, Pick Random Fleet + Unlimited CPU auto-compose (`gamelobby.ts`, `ajaxInterface.ts`; user request):** a
+  "Pick Random Fleet" button (`#lbRandomFleet`, left of Switch Faction) posts the slot's bought rows and points left to
+  `randomFleet.php` (`Manager::composeRandomFleet` → `FleetComposer` with the bought units fixed) and buys the reply's units
+  from the Store's own blueprints. New `gamedata` members: `randomFleetOffered`, `refreshRandomFleetButton` (called from
+  `createSlots`, `selectSlot`, `updateStoreBar`: it reads `playerManager.getSlotById`, so those call logs grow),
+  `randomFleetRequest`, `buyComposedUnit`, `pickRandomFleet`, `lobbyToast`; `ajaxInterface.composeRandomFleet`.
+  `cpuComposeBlock` now always answers null (an empty Unlimited CPU slot is composed at `FleetComposer::UNLIMITED_POINTS` =
+  3500, mirroring `Manager::autoComposeCpuSlot`); legacy still answers "Unlimited". Tests: new `randomFleet.test.ts` (15, TS
+  only; 2 deliberate breaks caught by 4 tests). The `gamelobby.fleet` / `.checks` / `.rest` compare tests were NOT updated:
+  they already failed 252/256 before this change (the Marines normalisation the 2026-12-11 entry describes is not in the
+  current test files), and the count is unchanged with it (user, 2026-12-12: JS client going soon). No browser run.
 
 ## From the retired plan (2026-12-03)
 

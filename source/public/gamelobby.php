@@ -784,6 +784,10 @@ if (isset($_GET["leave"]) && isset($_GET["gameid"])){
 									<div class="lb-store-name" id="lbStoreFaction">No faction chosen</div>
 									<div class="lb-store-meta" id="lbStoreMeta">Choose a faction to see its ships.</div>
 								</div>
+								<!-- Pick Random Fleet (plans/RANDOM_FLEET_DESIGN.md): shown by gamedata.refreshRandomFleetButton
+								     only while it can be used - a faction loaded, a slot the viewer may still buy for. -->
+								<button type="button" class="lb-btn lb-btn--small" id="lbRandomFleet" hidden
+								        title="Fill the points left with random units of this faction, built to the Fleet Checker's rules">Pick a Random Fleet</button>
 								<button type="button" class="lb-btn lb-btn--small" id="lbSwitchFaction"
 								        aria-haspopup="dialog" aria-controls="lbFactionPicker">Choose Faction</button>
 							</div>

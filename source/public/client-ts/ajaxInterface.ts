@@ -28,6 +28,18 @@ export type LoadFleetReply = ErrorReply & { success?: boolean; list?: SavedFleet
 // TYPE-ODDITY: a failed or empty load calls back with [] rather than a reply (cast: every reply field is optional and reads undefined on it).
 // critDesc: a PHP map, [] when empty.
 type LoadFleetCallback = (response: LoadFleetReply) => void;
+
+/* Pick Random Fleet (plans/RANDOM_FLEET_DESIGN.md): randomFleet.php's request and answer (Manager::composeRandomFleet). */
+/** One unit already in the slot: ONE unit's cost (enhancements folded in, the lobby's pointCost) and a bulk row's count. */
+export interface RandomFleetBought { phpclass: string; flightSize: number | null; count: number; cost: number }
+/** left: the points left to spend, or -1 for a slot with no limit (the server composes 3,500 then); isd: the Store's ISD box. */
+export interface RandomFleetRequest { gameid: number; slotid: number; faction: string; isd: number | null; left: number; bought: RandomFleetBought[] }
+/** A composed flight's half load of missiles (FleetComposer::ordnanceOf): an enhancement row, or every rack's rounds of a mode. */
+export type RandomFleetOrdnance = { kind: 'magazine'; enh: string; count: number; price: number }
+    | { kind: 'rack'; name: string; mode: number | string; amount: number; launchers: number; price: number };
+/** One unit FleetComposer picked; pointCost is the catalogue's (a flight's for six craft), its missiles apart. */
+export interface RandomFleetUnit { phpclass: string; name: string; flightSize: number | null; pointCost: number; ordnance: RandomFleetOrdnance | null }
+export type RandomFleetReply = ErrorReply & { units?: RandomFleetUnit[]; points?: number; problems?: string[] };
 export interface LoadFleetOptions { includeDamage?: boolean; includeCriticals?: boolean }
 interface SaveFleetOptions { includeTransient?: boolean }
 /** The fleet-name input's `.val()` (savedFleets.ts). */
@@ -474,6 +486,30 @@ return {
             error: function (xhr: JQuery.jqXHR | null, status: string | null, error: string) {
                 window.ajaxInterface.hideBlockingOverlay();
                 done(String(error || status || "The server did not answer."));
+            }
+        });
+    },
+
+    /* Pick Random Fleet (plans/RANDOM_FLEET_DESIGN.md): the units FleetComposer would add to the slot's fleet - randomFleet.php,
+       read-only (the page buys them itself, gamedata.pickRandomFleet). done(reply, error): error is null on success, else the
+       server's reason or the transport's. Lobby only. */
+    composeRandomFleet: function composeRandomFleet(req: RandomFleetRequest, done: (reply: RandomFleetReply | null, error: string | null) => void) {
+        window.ajaxInterface.showBlockingOverlay();
+        window.$.ajax({
+            type: 'POST',
+            url: 'randomFleet.php',
+            contentType: 'application/json; charset=utf-8',
+            dataType: 'json',
+            data: JSON.stringify(req),
+            timeout: 30000,
+            success: function (response: RandomFleetReply | null) {
+                window.ajaxInterface.hideBlockingOverlay();
+                if (!response || response.error) done(null, response && response.error ? String(response.error) : "The server did not answer.");
+                else done(response, null);
+            },
+            error: function (xhr: JQuery.jqXHR, status: string, error: string) {
+                window.ajaxInterface.hideBlockingOverlay();
+                done(null, String(error || status || "The server did not answer."));
             }
         });
     },

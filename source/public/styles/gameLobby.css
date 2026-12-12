@@ -1332,6 +1332,59 @@
   border-color: var(--fv-accent);
 }
 
+/* Pick Random Fleet (gamedata.refreshRandomFleetButton): `display: inline-flex` on .lb-btn beats the browser's own [hidden]
+   rule, so say it again - the button is hidden, not greyed, while it cannot be used. */
+#lbRandomFleet[hidden] {
+  display: none;
+}
+
+/* Its own colour beside Switch Faction's slate blue (the user, 2026-12-12): a muted violet, clear of the lobby's
+   other signals (Leave red, Ready green, Check/Save teal, the accent blue). */
+#lbRandomFleet {
+  color: #ece4ff;
+  background: rgba(110, 84, 168, 0.45);
+  border-color: #9a86d0;
+}
+
+#lbRandomFleet:hover {
+  color: #fff;
+  background: rgba(132, 104, 196, 0.6);
+  border-color: #b9a8ea;
+}
+
+/* The lobby's passive notice (gamedata.lobbyToast): fades in, fades out by itself, takes no clicks. */
+.lb-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 48px;
+  z-index: 20010;
+  max-width: min(640px, calc(100vw - 32px));
+  transform: translateX(-50%);
+  padding: 9px 18px;
+  background: var(--fv-well);
+  border: 1px solid var(--fv-line);
+  border-left: 3px solid var(--fv-accent);
+  border-radius: 3px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.7);
+  color: var(--fv-text);
+  font-family: var(--fv-ui);
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: center;
+  pointer-events: none;
+  animation: lb-toast-in 0.25s ease-out;
+  transition: opacity 0.4s ease-in;
+}
+
+.lb-toast--out {
+  opacity: 0;
+}
+
+@keyframes lb-toast-in {
+  from { opacity: 0; transform: translate(-50%, 6px); }
+  to { opacity: 1; transform: translateX(-50%); }
+}
+
 .lb-store-list {
   background: var(--fv-well);
   border: 1px solid var(--fv-line-soft);
