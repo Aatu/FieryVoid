@@ -5,7 +5,8 @@
 //
 // Each window edits only its own level: the ship editor's the class's fields, the showcase's the faction's. A field this
 // level leaves out shows the level under it (the class's: the faction's; the faction's: the default); changing it sets
-// it here, and its use-default button (shown on a field set here) leaves it out again. A change shows at once; the
+// it here, and its use-default button (always there, greyed out on a
+// field not set here) leaves it out again. A change shows at once; the
 // panel it came from saves it (the model panel's Save, the faction colours' Save).
 import { CAMO_SCALE_LIMITS, resolveCamo, type CamoOverrides } from '../renderer/modelCamo';
 import { DECAL_GRID_LIMITS, resolveDecalFields, type DecalOverrides } from '../renderer/modelDecal';
@@ -101,8 +102,9 @@ export function materialWindow() {
         for (const [field, input, button] of decalButtons) mark(input, button, field in own.decal, title);
     };
     const mark = (input: HTMLInputElement, button: HTMLButtonElement, set: boolean, title: string) => {
-        button.hidden = !set;
-        button.title = title;
+        // always there (nothing moves): greyed out while the field already takes the default
+        button.disabled = !set;
+        button.title = set ? title : `Already ${title.replace(/^Use /, '')}`;
         input.closest('label')!.classList.toggle('se-mw-set', set);
     };
 

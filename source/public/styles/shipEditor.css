@@ -432,7 +432,7 @@ a.se-showcase-ship {
   display: block;
   margin: 6px 0;
 }
-/* a field's use-default button: shown on a field set at this level (the ship's own, or the faction's in the showcase) */
+/* a field's use-default button: always there, live on a field set at this level (the ship's own, the faction's in the showcase) */
 .se-material-window .se-mw-default {
   margin-left: 6px;
   padding: 0 5px;
@@ -444,6 +444,10 @@ a.se-showcase-ship {
   line-height: 16px;
   cursor: pointer;
   vertical-align: middle;
+}
+.se-material-window .se-mw-default:disabled {
+  opacity: 0.3;
+  cursor: default;
 }
 .se-material-window .se-mw-set {
   color: var(--fv-text);
