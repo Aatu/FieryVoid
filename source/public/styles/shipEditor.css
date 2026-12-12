@@ -503,3 +503,20 @@ a.se-showcase-ship {
 .se-player-toggle.is-own {
   border-color: var(--fv-rule);
 }
+/* a player's Appearance window (shipEditor.php?appearance=, editor/appearance.ts), in the lobby's iframe */
+.se-appearance {
+  display: block;
+}
+.se-appearance .se-system-head strong {
+  margin-left: 6px;
+}
+.se-appearance-buttons {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  align-items: center;
+  margin-top: 8px;
+}
+.se-appearance-buttons .se-save {
+  margin: 0;
+}

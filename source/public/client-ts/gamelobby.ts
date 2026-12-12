@@ -13,6 +13,7 @@ import type { EnhancementOption, RemovedEnhancement } from './types/enhancements
 import type { PreBattleContents } from './types/preBattleDamage';
 import type { LoadFleetOptions, LoadFleetReply, SavedFleetRow } from './ajaxInterface';
 import type { createConfirm } from './UI/confirm';
+import { openAppearance } from './lobbyAppearance';
 import { firstElement, getSystemArray, getSystemAt, itemAt, lastOf, valueAt, valuesOf } from './model/accessors';
 
 // The lobby's own gamedata (types/gamedata.ts): shadows the global's TYPE only; no JS is emitted.
@@ -1000,6 +1001,7 @@ return {
 			link('showship', 'Details / Options') +
 			sep + link('editship', 'Edit') +
 			sep + link('copyship', 'Copy') +
+			sep + link('appearanceship', 'Appearance', 'Choose this ship\'s colours') +
 			reinforce +
 			sep + link('remove', 'Remove') + '</div>';
 	},
@@ -2603,6 +2605,17 @@ return {
 		   parseServerData at page load, long before anything can be bought, so the handler is
 		   always in place by the time a row exists - and binding it only here means a row added
 		   by updateFleet cannot end up with two handlers and toggle twice. */
+		//The Appearance link (editor/appearance.ts): delegated only, as the re-flag link below
+		window.$("#fleet").off("click", ".appearanceship").on("click", ".appearanceship", function (this: HTMLElement, e) {
+			let id = window.$(this).closest(".ship").data("shipindex");
+			for (const ship of Object.values(window.gamedata.ships || [])) {
+				if (ship.id == id) {
+					openAppearance(ship);
+					break;
+				}
+			}
+		});
+
 		window.$("#fleet").off("click", ".reinforcetoggle").on("click", ".reinforcetoggle", function (this: HTMLElement, e) {
 			window.gamedata.toggleReinforcement(window.$(this).closest(".ship").data("shipindex"));
 		});

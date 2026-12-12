@@ -55,10 +55,12 @@ type AmmoPost = Record<string, number>;
 type Officers = Window['officers'];
 /** A ship row of the save-fleet POST (constructSavedShips) and the gamedata.php POST (construcGamedata), built field by field;
     the optional fields are sent only when set. */
+import type { ShipCustomization } from './renderer/playerEditable';
+
 interface ShipRowPost {
     phpclass: Ship['phpclass']; userid: Ship['userid']; team: Ship['team']; id: Ship['id']; name: Ship['name'];
     pointCostEnh: Ship['pointCostEnh']; pointCostEnh2: Ship['pointCostEnh2']; slot?: Ship['slot'];
-    bulkBuy?: number; reinforcement?: true; systems: SystemRowsPost; movement?: MovementEntry[]; EW?: EWEntry[];
+    bulkBuy?: number; reinforcement?: true; customization?: ShipCustomization; systems: SystemRowsPost; movement?: MovementEntry[]; EW?: EWEntry[];
     flightSize?: number; enhancementOptions?: Ship['enhancementOptions']; preBattleDamage?: PreBattleDamage;
     systemEnhancements?: Ship['systemEnhancements']; officerTransfers?: ReturnType<Officers['transferClaims']>;
     analystScan?: NonNullable<ReturnType<Officers['analystClaim']>>; electricianShunt?: NonNullable<ReturnType<Officers['shuntClaim']>>;
@@ -783,6 +785,8 @@ return {
             } as ShipRowPost; // systems is set just below
 
             if (ship.bulkBuy !== undefined) newShip.bulkBuy = ship.bulkBuy;
+            //the player's customization of its look (lobbyAppearance.ts): sent on Ready / saved with the fleet; the server checks it
+            if (ship.customization) newShip.customization = ship.customization;
             //A regrouped set of live mines is bought back as one bulk of that many.
             if (members.length > 1) newShip.bulkBuy = members.length;
 
@@ -1145,6 +1149,8 @@ return {
             } as ShipRowPost; // systems is set just below
 
             if (ship.bulkBuy !== undefined) newShip.bulkBuy = ship.bulkBuy;
+            //the player's customization of its look (lobbyAppearance.ts): sent on Ready / saved with the fleet; the server checks it
+            if (ship.customization) newShip.customization = ship.customization;
 
             newShip.movement = Array();
             newShip.EW = Array();

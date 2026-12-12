@@ -38,6 +38,12 @@ $canSave = ShipEditorSaving::canSave();
 
 // ?showcase=<faction>: the faction's 3D ships in formation (client-ts/editor/showcase.ts), nothing to edit
 $showcase = isset($_GET['showcase']) && is_string($_GET['showcase']) && $_GET['showcase'] !== '' ? $_GET['showcase'] : null;
+
+// ?appearance=<phpclass>&faction=<faction>: a player's Appearance window for one ship (client-ts/editor/appearance.ts),
+// opened by the lobby in an iframe: only what ships.json lets a player set; Done hands it back to the lobby
+$appearance = isset($_GET['appearance'], $_GET['faction']) && is_string($_GET['appearance']) && is_string($_GET['faction'])
+    && preg_match('/^[A-Za-z0-9_]+$/', $_GET['appearance']) && $_GET['faction'] !== ''
+    ? array('phpclass' => $_GET['appearance'], 'faction' => $_GET['faction']) : null;
 ?>
 <!DOCTYPE HTML>
 <html lang="en">
@@ -54,22 +60,41 @@ $showcase = isset($_GET['showcase']) && is_string($_GET['showcase']) && $_GET['s
          same order as gamelobby.php with the TS client - jQuery and jQuery UI synchronous, the lobby's
          stand-ins (lobbyStubs.js), then the TS lobby entry, whose DOM-ready bootstrap makes
          window.shipWindowManagerReact. No lobby game is loaded: the editor gives gamedata its ships. -->
+<?php if ($appearance === null): ?>
     <script src="<?php echo AssetLoader::getAssetUrl('client/lib/jquery-4.0.0.min.js'); ?>"></script>
     <script>window.assetVersion = "<?php echo AssetLoader::getDeployVersion(); ?>";</script>
     <script defer src="<?php echo AssetLoader::getAssetUrl('client/assetManager.js'); ?>"></script>
     <script src="<?php echo AssetLoader::getAssetUrl('client/lib/jquery-ui-1.14.2.min.js'); ?>"></script>
     <script type="module" src="<?php echo AssetLoader::getAssetUrl('client-ts/dist/lobby.js'); ?>"></script>
     <script src="<?php echo AssetLoader::getAssetUrl('client/lobbyStubs.js'); ?>"></script>
+<?php endif; ?>
+    <script>window.editorAppearance = <?php echo json_encode($appearance, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;</script>
     <script>window.editorMaps = <?php echo json_encode($maps, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;</script>
     <script>window.editorCanSave = <?php echo $canSave ? 'true' : 'false'; ?>;</script>
     <script>window.editorShowcase = <?php echo json_encode($showcase, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;</script>
     <script>window.editorModels = <?php echo json_encode($models, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES); ?>;</script>
 </head>
-<body class="se-page">
+<body class="se-page<?php echo $appearance !== null ? ' se-appearance-page' : ''; ?>">
     <div id="background" style="background-image:url(img/maps/<?php echo htmlspecialchars($maps[0] ?? '1.Default.jpg'); ?>)"></div>
     <div id="seView" class="se-view"></div>
 
-<?php if ($showcase !== null): ?>
+<?php if ($appearance !== null): ?>
+    <!-- A player's Appearance window (editor/appearance.ts): the ship's player-editable colours -->
+    <aside class="se-materials se-appearance">
+        <div class="se-system-head">
+            <span class="se-system-label">Appearance</span>
+            <strong id="seAppearanceShip"></strong>
+        </div>
+        <p class="se-help">Your colours for this ship. Others in the game see them too.</p>
+        <div id="seAppearanceList" class="se-material-list"></div>
+        <div id="seAppearanceStatus" class="se-save-status"></div>
+        <div class="se-appearance-buttons">
+            <button type="button" id="seAppearanceCancel" class="se-small">Cancel</button>
+            <button type="button" id="seAppearanceDone" class="se-save">Done</button>
+        </div>
+        <p class="se-help">Drag: pan &middot; right-drag: turn and tilt &middot; wheel: zoom</p>
+    </aside>
+<?php elseif ($showcase !== null): ?>
     <aside class="se-panel">
         <header class="se-head">
             <a href="shipEditor.php" class="se-back">&larr; Ship editor</a>

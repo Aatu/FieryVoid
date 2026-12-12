@@ -88,6 +88,8 @@ export interface ShipData {
     /** The carrier and bay it (or some of its craft) last docked into, and the turn (the replay's docking animation). */
     hangarDockInto?: { carrier: number; hangar: number; turn: number } | null;
     reinforcement: boolean;
+    /** The player's customization of its look (renderer/playerEditable.ts; lobbyAppearance.ts, ShipCustomization.php); absent: none. */
+    customization?: import('../renderer/playerEditable').ShipCustomization | null;
     removed: boolean;
     removedTurn: number | null;
     spawned: number; // the constructor sets -1 when the server omits it

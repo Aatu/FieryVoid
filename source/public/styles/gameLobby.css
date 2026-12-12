@@ -2691,3 +2691,22 @@ body.lb-modal-open {
     height: 44px;
   }
 }
+
+/* The Appearance window (client-ts/lobbyAppearance.ts): the ship editor's player mode in an iframe over the lobby */
+.lb-appearance-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.6);
+}
+.lb-appearance-frame {
+  width: min(1100px, 94vw);
+  height: min(720px, 90vh);
+  border: 1px solid var(--fv-rule, #445);
+  border-radius: 4px;
+  background: #000;
+  box-shadow: 0 8px 40px rgba(0, 0, 0, 0.7);
+}

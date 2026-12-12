@@ -1072,6 +1072,9 @@ class Manager{
                 $ship->pointCostSysEnh = $cleanSysEnh['total'];
 
                 $shipId = self::$dbManager->submitSavedShip($listId, $userid, $ship);
+                //its look (lobbyAppearance.ts): what ships.json lets a player set, else dropped
+                $customization = ShipCustomization::forStoring($ship);
+                if ($customization !== null) self::$dbManager->submitSavedCustomization($listId, $shipId, $customization);
 
                 foreach ($cleanSysEnh['rows'] as $row) {
                     //[shipid, systemid, sysname, enhid, count, enhname, enhvalue]
@@ -1697,6 +1700,8 @@ class Manager{
                thrown away, and both turn accessors require a $gamedata argument nothing on this
                path can supply. */
             $ship->reinforcement = !empty($value["reinforcement"]);
+            //the player's customization of its look, as sent: checked when stored (ShipCustomization::forStoring)
+            $ship->customization = isset($value["customization"]) && is_array($value["customization"]) ? $value["customization"] : null;
     
             $systems = $value["systems"] ?? [];
             foreach ($systems as $i => $system) {

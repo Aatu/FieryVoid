@@ -477,6 +477,20 @@ class DBManager
 
 	/* $enhvalue: what the row cost - kept for officer rows only (Manager::submitSavedFleet), NULL otherwise.
 	   ⚠️ Needs db/savedOfficerPrice.sql. */
+	/* A saved fleet ship's customization (tac_saved_customization): $json already validated (ShipCustomization::forStoring). */
+	public function submitSavedCustomization($listid, $shipid, $json)
+	{
+		$listid = (int)$listid;
+		$shipid = (int)$shipid;
+		$stmt = $this->connection->prepare("INSERT INTO `tac_saved_customization` (shipid, listid, customization) VALUES (?, ?, ?)");
+		if (!$stmt) throw new Exception("DBManager:submitSavedCustomization, prepare failed: " . $this->connection->error);
+		$stmt->bind_param('iis', $shipid, $listid, $json);
+		$ok = $stmt->execute();
+		$error = $stmt->error;
+		$stmt->close();
+		if (!$ok) throw new Exception("DBManager:submitSavedCustomization, write failed: " . $error);
+	}
+
 	/* A ship's player customization (ShipCustomization.php; db/shipCustomization.sql): $json already validated
 	   (ShipCustomization::forStoring / ::validate), null clears it. Prepared: the JSON holds the player's text. */
 	public function submitShipCustomization($gameid, $shipid, $json)
@@ -720,6 +734,21 @@ class DBManager
                 $ships[] = $ship;
             }
             $stmt->close();
+        }
+
+        //each ship's look (tac_saved_customization; ShipCustomization.php), onto it: rides the payload as a public property
+        $stmt = $this->connection->prepare("SELECT shipid, customization FROM `tac_saved_customization` WHERE listid = ?");
+        if ($stmt) {
+            $listid = (int)$listid;
+            $stmt->bind_param('i', $listid);
+            $stmt->bind_result($customShipId, $customization);
+            $stmt->execute();
+            $byShip = array();
+            while ($stmt->fetch()) $byShip[(int)$customShipId] = json_decode((string)$customization, true);
+            $stmt->close();
+            foreach ($ships as $ship) {
+                if (isset($byShip[(int)$ship->id]) && is_array($byShip[(int)$ship->id])) $ship->customization = $byShip[(int)$ship->id];
+            }
         }
 
         return $ships;

@@ -658,6 +658,22 @@ CREATE TABLE `tac_saved_enh` (
 
 
 --
+-- Table structure for table `tac_saved_customization` (db/shipCustomization.sql)
+--
+
+DROP TABLE IF EXISTS `tac_saved_customization`;
+CREATE TABLE `tac_saved_customization` (
+  `shipid` int(11) NOT NULL,
+  `listid` int(11) NOT NULL,
+  `customization` text NOT NULL,
+  PRIMARY KEY (`shipid`),
+  KEY `idx_listid` (`listid`),
+  CONSTRAINT `fk_custom_ship` FOREIGN KEY (`shipid`) REFERENCES `tac_saved_ship` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_custom_list` FOREIGN KEY (`listid`) REFERENCES `tac_saved_list` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci;
+
+
+--
 -- Table structure for table `tac_saved_sysenh`
 --
 -- PER-SYSTEM enhancements a saved fleet carries (WEAPON_ENHANCEMENTS_PLAN.md §3.3, D1).
