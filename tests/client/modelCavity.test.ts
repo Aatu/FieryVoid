@@ -7,7 +7,7 @@
 import { describe, expect, it } from 'vitest';
 import { BoxGeometry, Color, Group, HalfFloatType, Layers, Mesh, MeshStandardMaterial, PerspectiveCamera, Scene, ShaderLib, Texture } from 'three';
 import type { WebGLRenderer } from 'three';
-import { CAVITY_LAYER, CAVITY_RADIUS, ModelCavity, TEXTURE_OVER_BASE, cavityUniforms, patchCavity } from '../../source/public/client-ts/renderer/modelCavity';
+import { CAVITY_LAYER, CAVITY_RADIUS, ModelCavity, TEXTURE_OVER_BASE, TEXTURE_TIMES_BASE, cavityUniforms, patchCavity } from '../../source/public/client-ts/renderer/modelCavity';
 import { overlayAlpha } from '../../source/public/client-ts/renderer/modelOverlay';
 import { fitModel } from '../../source/public/client-ts/renderer/shipModels3D';
 
@@ -92,7 +92,9 @@ describe('a texture over its base colour (the G\'Quan\'s decals)', () => {
     });
 
     it('draws the texture over the base colour, and keeps the surface solid', () => {
-        expect(TEXTURE_OVER_BASE).toContain('diffuseColor.rgb = mix( diffuseColor.rgb, sampledDiffuseColor.rgb, sampledDiffuseColor.a );');
+        // the texture's colour (a symbol's colour in its place where asked: modelDecal.ts) over the base colour, by the texture's cover
+        expect(TEXTURE_OVER_BASE).toContain('vec3 textureColour = mix( sampledDiffuseColor.rgb, modelTextureTint, modelTextureTintOn );');
+        expect(TEXTURE_OVER_BASE).toContain('diffuseColor.rgb = mix( diffuseColor.rgb, textureColour, sampledDiffuseColor.a );');
         expect(TEXTURE_OVER_BASE).not.toMatch(/diffuseColor\.a|diffuseColor \*=/);
         const over = new MeshStandardMaterial();
         over.userData.textureOverBase = true;
@@ -101,8 +103,12 @@ describe('a texture over its base colour (the G\'Quan\'s decals)', () => {
         patchCavity(plain);
         expect(compileWith(over)).toContain(TEXTURE_OVER_BASE);
         expect(compileWith(over)).not.toContain('#include <map_fragment>');
-        expect(compileWith(plain)).toContain('#include <map_fragment>');
+        // an unmarked material keeps three's texture times base colour (its own copy, with the symbol's colour: modelDecal.ts)
+        expect(TEXTURE_TIMES_BASE).toContain('diffuseColor *= sampledDiffuseColor;');
+        expect(compileWith(plain)).toContain(TEXTURE_TIMES_BASE);
+        expect(compileWith(plain)).not.toContain('#include <map_fragment>');
         expect(compileWith(plain)).not.toContain(TEXTURE_OVER_BASE);
+        expect(compileWith(over)).not.toContain(TEXTURE_TIMES_BASE);
         expect(over.customProgramCacheKey()).not.toBe(plain.customProgramCacheKey());
         // three's own model shader has the chunk replaced (an upgrade that renames it must fail here)
         expect(ShaderLib.standard.fragmentShader).toContain('#include <map_fragment>');

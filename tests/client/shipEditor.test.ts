@@ -80,8 +80,8 @@ describe('ship editor menu', () => {
     });
 
     it('reads gamelobbyloader.php\'s reply, keyed by faction, as a list or a map', () => {
-        expect(shipsFromReply({ 'Centauri Republic': ships }, 'Centauri Republic')).toBe(ships);
-        expect(shipsFromReply({ 'Centauri Republic': { Primus: ships[0] } }, 'Centauri Republic')).toEqual([ships[0]]);
+        expect(shipsFromReply({ 'Centauri Republic': ships }, 'Centauri Republic')).toEqual(ships.map((s) => ({ ...s, faction: 'Centauri Republic' })));
+        expect(shipsFromReply({ 'Centauri Republic': { Primus: ships[0] } }, 'Centauri Republic')).toEqual([{ ...ships[0], faction: 'Centauri Republic' }]);
         expect(shipsFromReply(null, 'X')).toEqual([]);
     });
 });

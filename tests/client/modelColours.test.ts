@@ -6,9 +6,9 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { BoxGeometry, Color, Group, Mesh, MeshStandardMaterial, Object3D, Scene, type Material } from 'three';
 import {
-    applyColours, changedColours, colourOf, defaultColourOf, modelMaterials, ownMaterials, parseColours
+    applyColours, changedColours, colourOf, defaultColourOf, modelColourOf, modelMaterials, ownMaterials, parseColours, type ColouredMaterial
 } from '../../source/public/client-ts/renderer/modelColours';
-import { editColours } from '../../source/public/client-ts/editor/materialColours';
+import { editColours, type MaterialColour } from '../../source/public/client-ts/editor/materialColours';
 import { ShipModels3D, type ModelledIcon } from '../../source/public/client-ts/renderer/shipModels3D';
 import { shipModelCatalog } from '../../source/public/client-ts/renderer/shipModelCatalog';
 import { fighterOverlayAlpha, overlayAlpha, overlayColourUniform } from '../../source/public/client-ts/renderer/modelOverlay';
@@ -43,9 +43,13 @@ describe('modelColours', () => {
         applyColours(root, { 'Material.003': '#8a1a1a', Other: '#00ff00' });
         expect([colourOf(hull), colourOf(decals), colourOf(grey)]).toEqual(['#28323a', '#8a1a1a', '#666677']);
         expect(defaultColourOf(decals)).toBe('#ffffff');
+        // applied again (ba675d494: every material gets its colour): the .glb's is remembered, not the colour put on
         applyColours(root, null);
-        expect(defaultColourOf(decals)).toBe('#ffffff');
-        expect(colourOf(decals)).toBe('#8a1a1a');
+        expect([defaultColourOf(decals), modelColourOf(decals), colourOf(decals)]).toEqual(['#ffffff', '#ffffff', '#ffffff']);
+        // a faction's palette under the class's own: the default where the class names none
+        applyColours(root, { 'Material.001': '#000000' }, { 'Material.001': '#111111', 'Material.003': '#222222' });
+        expect([colourOf(hull), colourOf(decals), colourOf(grey)]).toEqual(['#000000', '#222222', '#666677']);
+        expect([defaultColourOf(hull), modelColourOf(hull), defaultColourOf(decals), modelColourOf(decals)]).toEqual(['#111111', '#28323a', '#222222', '#ffffff']);
     });
 
     it('a picked colour comes back as picked (three keeps them linear inside)', () => {
@@ -224,22 +228,21 @@ describe('a flight turns into its side\'s colour at half a ship\'s zooms', () =>
 describe('the editor\'s colours list', () => {
     afterEach(() => { document.body.innerHTML = ''; });
 
+    // a387cc9f6: a row is a swatch and the name; the colour is set in the material's window (onOpen's MaterialColour)
     function page() {
         document.body.innerHTML = `<div id="seMaterials" hidden><div id="seMaterialList"></div></div>`;
         let renders = 0;
         const changes: Record<string, string>[] = [];
-        const panel = editColours({ requestRender: () => { renders++; } }, (materials) => { changes.push(materials); });
+        const opened: { material: ColouredMaterial; colour: MaterialColour }[] = [];
+        const panel = editColours({ requestRender: () => { renders++; } }, (materials) => { changes.push(materials); },
+            (material, colour) => { opened.push({ material, colour }); });
         const $ = (id: string) => document.getElementById(id)!;
-        const rows = () => [...document.querySelectorAll('.se-material')].map((row) => ({
+        const rows = () => [...document.querySelectorAll<HTMLElement>('.se-material')].map((row) => ({
             name: row.querySelector('.se-material-name')!.textContent,
-            input: row.querySelector('input') as HTMLInputElement,
-            reset: row.querySelector('button') as HTMLButtonElement
+            swatch: row.querySelector('.se-swatch') as HTMLButtonElement,
+            set: row.classList.contains('is-set')
         }));
-        const pick = (input: HTMLInputElement, value: string) => {
-            input.value = value;
-            input.dispatchEvent(new Event('input'));
-        };
-        return { panel, $, rows, pick, changes, renders: () => renders };
+        return { panel, $, rows, opened, changes, renders: () => renders };
     }
 
     it('lists the model\'s materials with their colours (the class\'s already on), once the model is in', () => {
@@ -250,8 +253,8 @@ describe('the editor\'s colours list', () => {
         expect(p.$('seMaterials').hidden).toBe(true);
         p.panel.setModel(root);
         expect(p.$('seMaterials').hidden).toBe(false);
-        expect(p.rows().map((r) => [r.name, r.input.value, r.reset.disabled])).toEqual([
-            ['Material.001', '#28323a', true], ['Material.003', '#941100', false], ['Material.004', '#666677', true]
+        expect(p.rows().map((r) => [r.name, r.swatch.dataset.colour, r.set])).toEqual([
+            ['Material.001', '#28323a', false], ['Material.003', '#941100', true], ['Material.004', '#666677', false]
         ]);
         p.panel.setModel(null);
         expect([p.$('seMaterials').hidden, p.rows()]).toEqual([true, []]);
@@ -262,16 +265,18 @@ describe('the editor\'s colours list', () => {
         const { root, decals } = model();
         applyColours(root, { 'Material.001': '#000000' });
         p.panel.setModel(root);
-        const row = p.rows()[1]!;
-        p.pick(row.input, '#8a1a1a');
+        p.rows()[1]!.swatch.click();
+        expect(p.opened.map((o) => o.material)).toEqual([decals]);
+        const { colour } = p.opened[0]!;
+        expect([colour.value(), colour.own()]).toEqual(['#ffffff', false]);
+        colour.set('#8a1a1a');
         expect(colourOf(decals)).toBe('#8a1a1a');
         expect(p.renders()).toBe(1);
-        expect(row.reset.disabled).toBe(false);
+        expect([colour.own(), p.rows()[1]!.swatch.dataset.colour, p.rows()[1]!.set]).toEqual([true, '#8a1a1a', true]);
         expect(p.changes).toEqual([{ 'Material.001': '#000000', 'Material.003': '#8a1a1a' }]);
-        row.reset.click();
+        colour.set(null);
         expect(colourOf(decals)).toBe('#ffffff');
-        expect(row.input.value).toBe('#ffffff');
-        expect(row.reset.disabled).toBe(true);
+        expect([colour.own(), p.rows()[1]!.swatch.dataset.colour, p.rows()[1]!.set]).toEqual([false, '#ffffff', false]);
         expect(p.changes.at(-1)).toEqual({ 'Material.001': '#000000' });
     });
 
@@ -281,7 +286,7 @@ describe('the editor\'s colours list', () => {
         root.add(new Mesh(new BoxGeometry(1, 1, 1), new MeshStandardMaterial()));
         applyColours(root, null);
         p.panel.setModel(root);
-        expect(p.rows()[0]!.input.disabled).toBe(true);
+        expect(p.rows()[0]!.swatch.disabled).toBe(true);
         expect(p.rows()[0]!.name).toBe('(no name)');
     });
 });

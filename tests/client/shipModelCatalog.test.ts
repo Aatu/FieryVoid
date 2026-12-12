@@ -68,7 +68,7 @@ describe('ShipModelCatalog', () => {
         expect(catalog.settingsFor('Gquan')).toBeUndefined();
         await Promise.all([catalog.load(), catalog.load()]);
         expect(asked).toEqual([[CATALOG_PATH, { cache: 'no-cache' }]]);
-        expect(catalog.settingsFor('Gquan')).toEqual({ path: 'g.glb', scale: DEFAULT_MODEL_SCALE, height: 30, materials: {}, spin: null });
+        expect(catalog.settingsFor('Gquan')).toEqual({ path: 'g.glb', scale: DEFAULT_MODEL_SCALE, height: 30, materials: {}, palette: {}, camo: {}, decal: {}, text: {}, spin: null });
         expect(catalog.settingsFor('Other')).toBeNull();
         expect(catalog.settingsFor(undefined)).toBeNull();
 
@@ -85,7 +85,7 @@ describe('ShipModelCatalog', () => {
         const catalog = new ShipModelCatalog();
         catalog.set('A', { model: 'a.glb', scale: 2 });
         expect(catalog.loaded).toBe(true);
-        expect(catalog.settingsFor('A')).toEqual({ path: 'a.glb', scale: 2, height: DEFAULT_MODEL_HEIGHT, materials: {}, spin: null });
+        expect(catalog.settingsFor('A')).toEqual({ path: 'a.glb', scale: 2, height: DEFAULT_MODEL_HEIGHT, materials: {}, palette: {}, camo: {}, decal: {}, text: {}, spin: null });
         // entries and their colours are copies both ways
         const entry = { model: 'a.glb', materials: { m: '#000000' } };
         catalog.set('A', entry);
@@ -382,14 +382,14 @@ describe('postShip', () => {
         expect(await postShip('Gquan', entry)).toEqual({ ok: true, message: 'Saved to img/3d/ships.json' });
         expect(sent[0]![0]).toBe('shipEditorSave.php');
         expect(sent[0]![1].method).toBe('POST');
-        expect(JSON.parse(sent[0]![1].body as string)).toEqual({ phpclass: 'Gquan', ...entry, spin: null, systems: {}, launch: null, dock: null });
+        expect(JSON.parse(sent[0]![1].body as string)).toEqual({ phpclass: 'Gquan', ...entry, spin: null, systems: {}, camo: null, decal: null, text: null, player: null, launch: null, dock: null });
         // a spin goes with it
         const spinning = { ...entry, spin: { node: 'Ring', axis: 'z' as const, rpm: -2 }, systems: { '12': [1, 2, 3] as [number, number, number] } };
         await postShip('Gquan', spinning);
-        expect(JSON.parse(sent.pop()![1].body as string)).toEqual({ phpclass: 'Gquan', ...spinning, launch: null, dock: null });
+        expect(JSON.parse(sent.pop()![1].body as string)).toEqual({ phpclass: 'Gquan', ...spinning, camo: null, decal: null, text: null, player: null, launch: null, dock: null });
         // no model: the model goes, with its colours
         await postShip('Gquan', null);
-        expect(JSON.parse(sent[1]![1].body as string)).toEqual({ phpclass: 'Gquan', model: null, materials: {}, spin: null, systems: {}, launch: null, dock: null });
+        expect(JSON.parse(sent[1]![1].body as string)).toEqual({ phpclass: 'Gquan', model: null, materials: {}, spin: null, systems: {}, camo: null, decal: null, text: null, player: null, launch: null, dock: null });
         reply(403, { error: 'Saving works on a local server only.' });
         expect(await postShip('Gquan', entry)).toEqual({ ok: false, message: 'Saving works on a local server only.' });
         vi.stubGlobal('fetch', async () => { throw new Error('offline'); });

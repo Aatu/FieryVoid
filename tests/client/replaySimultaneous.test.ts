@@ -35,10 +35,13 @@ describe('the simultaneous setting', () => {
         const buttons = document.querySelectorAll<HTMLButtonElement>('#replayUI .row #cinematic');
         expect(buttons).toHaveLength(1);
         const button = buttons[0]!;
-        expect(button.textContent).toBe('Cinematic');
+        // a film-strip icon, no text: named by its title, its state also in aria-pressed
+        expect([button.querySelector('svg.replay-svg') !== null, button.textContent]).toEqual([true, '']);
+        expect([button.title.startsWith('Cinematic replay on:'), button.getAttribute('aria-pressed')]).toEqual([true, 'true']);
         expect(button.classList.contains('active')).toBe(true);
         button.click();
         expect([replaySettings.simultaneous, button.classList.contains('active'), seen]).toEqual([false, false, [false]]);
+        expect([button.title.startsWith('Cinematic replay:'), button.getAttribute('aria-pressed')]).toEqual([true, 'false']);
         button.click();
         expect([replaySettings.simultaneous, button.classList.contains('active'), seen]).toEqual([true, true, [false, true]]);
     });
