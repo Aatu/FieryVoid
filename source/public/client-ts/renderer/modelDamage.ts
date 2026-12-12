@@ -30,7 +30,7 @@ export const WEAR_SECTION_COVER = 0.6;
 /** The soot's colour (linear): near black. */
 export const SOOT_COLOUR = [0.012, 0.01, 0.008] as const;
 /** Blots of soot along the ship's length. */
-export const WEAR_FREQUENCY = 14;
+export const WEAR_FREQUENCY = 30;
 /** Sparks on each lost section, and their size (share of the ship's length). */
 export const SPARKS_PER_SECTION = 9;
 export const SPARK_SIZE = 0.035;
