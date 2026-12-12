@@ -15,7 +15,7 @@
 	"nodes":[
 		{
 			"mesh":0,
-			"name":"Narn-Rongoth-RC3",
+			"name":"Narn-Rongoth-RC3.002",
 			"rotation":[
 				0,
 				0,
@@ -80,7 +80,7 @@
 	],
 	"meshes":[
 		{
-			"name":"Narn-Rongoth-RC3",
+			"name":"Narn-Rongoth-RC3.007",
 			"primitives":[
 				{
 					"attributes":{
@@ -130,49 +130,49 @@
 		},
 		{
 			"mimeType":"image/png",
-			"name":"narn",
-			"uri":"narn.png"
+			"name":"narn-camo",
+			"uri":"narn-camo.png"
 		}
 	],
 	"accessors":[
 		{
 			"bufferView":0,
 			"componentType":5126,
-			"count":10291,
+			"count":7887,
 			"max":[
-				10.96774959564209,
+				10.966127395629883,
 				20.768590927124023,
-				2.5203158855438232
+				2.51963210105896
 			],
 			"min":[
-				-10.96774959564209,
+				-10.966127395629883,
 				-20.953062057495117,
-				-2.6371617317199707
+				-2.6372833251953125
 			],
 			"type":"VEC3"
 		},
 		{
 			"bufferView":1,
 			"componentType":5126,
-			"count":10291,
+			"count":7887,
 			"type":"VEC3"
 		},
 		{
 			"bufferView":2,
 			"componentType":5126,
-			"count":10291,
+			"count":7887,
 			"type":"VEC2"
 		},
 		{
 			"bufferView":3,
 			"componentType":5123,
-			"count":29667,
+			"count":18441,
 			"type":"SCALAR"
 		},
 		{
 			"bufferView":4,
 			"componentType":5126,
-			"count":7054,
+			"count":5458,
 			"max":[
 				9.714523315429688,
 				20.768590927124023,
@@ -180,27 +180,27 @@
 			],
 			"min":[
 				-9.714524269104004,
-				-16.06299591064453,
-				-1.941115379333496
+				-16.063037872314453,
+				-1.9404315948486328
 			],
 			"type":"VEC3"
 		},
 		{
 			"bufferView":5,
 			"componentType":5126,
-			"count":7054,
+			"count":5458,
 			"type":"VEC3"
 		},
 		{
 			"bufferView":6,
 			"componentType":5126,
-			"count":7054,
+			"count":5458,
 			"type":"VEC2"
 		},
 		{
 			"bufferView":7,
 			"componentType":5123,
-			"count":21858,
+			"count":13656,
 			"type":"SCALAR"
 		},
 		{
@@ -241,74 +241,74 @@
 	"bufferViews":[
 		{
 			"buffer":0,
-			"byteLength":123492,
+			"byteLength":94644,
 			"byteOffset":0,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":123492,
-			"byteOffset":123492,
+			"byteLength":94644,
+			"byteOffset":94644,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":82328,
-			"byteOffset":246984,
+			"byteLength":63096,
+			"byteOffset":189288,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":59334,
-			"byteOffset":329312,
+			"byteLength":36882,
+			"byteOffset":252384,
 			"target":34963
 		},
 		{
 			"buffer":0,
-			"byteLength":84648,
-			"byteOffset":388648,
+			"byteLength":65496,
+			"byteOffset":289268,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":84648,
-			"byteOffset":473296,
+			"byteLength":65496,
+			"byteOffset":354764,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":56432,
-			"byteOffset":557944,
+			"byteLength":43664,
+			"byteOffset":420260,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":43716,
-			"byteOffset":614376,
+			"byteLength":27312,
+			"byteOffset":463924,
 			"target":34963
 		},
 		{
 			"buffer":0,
 			"byteLength":6672,
-			"byteOffset":658092,
+			"byteOffset":491236,
 			"target":34962
 		},
 		{
 			"buffer":0,
 			"byteLength":6672,
-			"byteOffset":664764,
+			"byteOffset":497908,
 			"target":34962
 		},
 		{
 			"buffer":0,
 			"byteLength":4448,
-			"byteOffset":671436,
+			"byteOffset":504580,
 			"target":34962
 		},
 		{
 			"buffer":0,
 			"byteLength":5760,
-			"byteOffset":675884,
+			"byteOffset":509028,
 			"target":34963
 		}
 	],
@@ -320,7 +320,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":681644,
+			"byteLength":514788,
 			"uri":"rongoth.bin"
 		}
 	]

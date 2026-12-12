@@ -152,7 +152,7 @@
     },
     "Centurion": {
         "model": "img/3d/centauri/centurion.glb",
-        "scale": 1,
+        "scale": 0.85,
         "height": 25,
         "systems": {
             "5": [
@@ -233,7 +233,7 @@
     },
     "Decurion": {
         "model": "img/3d/centauri/centurion.glb",
-        "scale": 1,
+        "scale": 0.85,
         "height": 25
     },
     "Demos": {
@@ -434,12 +434,9 @@
         }
     },
     "Hyperion": {
-        "model": "img/3d/ea/hyperion.glb",
+        "model": "img/3d/ea/hyperion.gltf",
         "scale": 1,
         "height": 35,
-        "materials": {
-            "Material.001": "#292739"
-        },
         "systems": {
             "4": [
                 0,
@@ -449,6 +446,24 @@
         },
         "launch": {
             "startSize": 0.3
+        },
+        "text": {
+            "Ship number": {
+                "colour": "#ffffff",
+                "source": "free",
+                "text": "13"
+            },
+            "ship name": {
+                "source": "name",
+                "stroke": "#000000"
+            }
+        },
+        "player": {
+            "decal": {
+                "Ship number": {
+                    "text": true
+                }
+            }
         }
     },
     "KatanPulseDestroyer": {
@@ -570,12 +585,9 @@
         }
     },
     "Primus": {
-        "model": "img/3d/centauri/primus.glb",
+        "model": "img/3d/centauri/primus.gltf",
         "scale": 1.4,
         "height": 30,
-        "materials": {
-            "Material.002": "#5c2c7f"
-        },
         "systems": {
             "4": [
                 0,
@@ -642,22 +654,24 @@
                 -4.7,
                 -4
             ]
+        },
+        "decal": {
+            "centauri-symbols": {
+                "symbol": 1
+            }
+        },
+        "player": {
+            "decal": {
+                "centauri-symbols": {
+                    "symbol": true
+                }
+            }
         }
     },
     "PrimusMaximus": {
-        "model": "img/3d/centauri/primus.glb",
+        "model": "img/3d/centauri/primusmaximus.gltf",
         "scale": 1.4,
-        "height": 30,
-        "materials": {
-            "Material.002": "#3d0d58"
-        },
-        "systems": {
-            "5": [
-                0,
-                10.7,
-                0
-            ]
-        }
+        "height": 30
     },
     "Razarik": {
         "model": "img/3d/centauri/razik.glb",
@@ -950,6 +964,57 @@
         }
     },
     "_factions": {
+        "Centauri Republic": {
+            "decal": {
+                "centauri-symbols": {
+                    "show": true,
+                    "clear": true,
+                    "grid": 5,
+                    "symbol": 1
+                }
+            },
+            "player": {
+                "materials": {
+                    "centauri-gold": true,
+                    "centauri-hull": true
+                },
+                "decal": {
+                    "centauri-symbols": {
+                        "symbol": true
+                    }
+                }
+            }
+        },
+        "Earth Alliance": {
+            "materials": {
+                "EA secondary": "#030830"
+            },
+            "text": {
+                "Ship number": {
+                    "font": "Black Ops One",
+                    "opacity": 0.8,
+                    "source": "free",
+                    "stroke": "#000000",
+                    "strokeWidth": 0.2,
+                    "text": ""
+                },
+                "ship name": {
+                    "bold": false,
+                    "font": "Black Ops One",
+                    "opacity": 0.8,
+                    "source": "name",
+                    "stroke": "#000000",
+                    "strokeWidth": 0.42
+                }
+            },
+            "player": {
+                "decal": {
+                    "Ship number": {
+                        "text": true
+                    }
+                }
+            }
+        },
         "Narn Regime": {
             "materials": {
                 "Narn fighter": "#0d7619",
@@ -975,7 +1040,8 @@
             },
             "player": {
                 "materials": {
-                    "Narn striped hull": true
+                    "Narn striped hull": true,
+                    "Narn symbols": true
                 },
                 "decal": {
                     "Narn symbols": {

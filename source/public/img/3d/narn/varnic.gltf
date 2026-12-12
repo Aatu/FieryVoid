@@ -8,7 +8,8 @@
 		{
 			"name":"Scene",
 			"nodes":[
-				0
+				0,
+				1
 			]
 		}
 	],
@@ -16,6 +17,16 @@
 		{
 			"mesh":0,
 			"name":"Narn-Varnic.001",
+			"rotation":[
+				0,
+				0,
+				1,
+				1.6292068494294654e-07
+			]
+		},
+		{
+			"mesh":1,
+			"name":"Narn-Varnic.002",
 			"rotation":[
 				0,
 				0,
@@ -71,6 +82,17 @@
 				"metallicFactor":0,
 				"roughnessFactor":0.5
 			}
+		},
+		{
+			"doubleSided":true,
+			"name":"Narn symbols",
+			"pbrMetallicRoughness":{
+				"baseColorTexture":{
+					"index":2
+				},
+				"metallicFactor":0,
+				"roughnessFactor":0.5
+			}
 		}
 	],
 	"meshes":[
@@ -105,6 +127,20 @@
 					"material":2
 				}
 			]
+		},
+		{
+			"name":"Narn-Varnic.002",
+			"primitives":[
+				{
+					"attributes":{
+						"POSITION":12,
+						"NORMAL":13,
+						"TEXCOORD_0":14
+					},
+					"indices":15,
+					"material":3
+				}
+			]
 		}
 	],
 	"textures":[
@@ -115,6 +151,10 @@
 		{
 			"sampler":0,
 			"source":1
+		},
+		{
+			"sampler":0,
+			"source":2
 		}
 	],
 	"images":[
@@ -125,15 +165,20 @@
 		},
 		{
 			"mimeType":"image/png",
-			"name":"narn",
-			"uri":"narn.png"
+			"name":"narn-camo",
+			"uri":"narn-camo.png"
+		},
+		{
+			"mimeType":"image/png",
+			"name":"narn-symbols",
+			"uri":"narn-symbols.png"
 		}
 	],
 	"accessors":[
 		{
 			"bufferView":0,
 			"componentType":5126,
-			"count":9993,
+			"count":10001,
 			"max":[
 				10.97359848022461,
 				14.087621688842773,
@@ -149,19 +194,19 @@
 		{
 			"bufferView":1,
 			"componentType":5126,
-			"count":9993,
+			"count":10001,
 			"type":"VEC3"
 		},
 		{
 			"bufferView":2,
 			"componentType":5126,
-			"count":9993,
+			"count":10001,
 			"type":"VEC2"
 		},
 		{
 			"bufferView":3,
 			"componentType":5123,
-			"count":29496,
+			"count":29508,
 			"type":"SCALAR"
 		},
 		{
@@ -201,7 +246,7 @@
 		{
 			"bufferView":8,
 			"componentType":5126,
-			"count":1518,
+			"count":1514,
 			"max":[
 				10.97359848022461,
 				13.76733684539795,
@@ -217,93 +262,151 @@
 		{
 			"bufferView":9,
 			"componentType":5126,
-			"count":1518,
+			"count":1514,
 			"type":"VEC3"
 		},
 		{
 			"bufferView":10,
 			"componentType":5126,
-			"count":1518,
+			"count":1514,
 			"type":"VEC2"
 		},
 		{
 			"bufferView":11,
 			"componentType":5123,
-			"count":2952,
+			"count":2940,
+			"type":"SCALAR"
+		},
+		{
+			"bufferView":12,
+			"componentType":5126,
+			"count":24,
+			"max":[
+				10.795958518981934,
+				-0.42570173740386963,
+				2.4665868282318115
+			],
+			"min":[
+				2.967686653137207,
+				-6.292865753173828,
+				-2.4665868282318115
+			],
+			"type":"VEC3"
+		},
+		{
+			"bufferView":13,
+			"componentType":5126,
+			"count":24,
+			"type":"VEC3"
+		},
+		{
+			"bufferView":14,
+			"componentType":5126,
+			"count":24,
+			"type":"VEC2"
+		},
+		{
+			"bufferView":15,
+			"componentType":5123,
+			"count":36,
 			"type":"SCALAR"
 		}
 	],
 	"bufferViews":[
 		{
 			"buffer":0,
-			"byteLength":119916,
+			"byteLength":120012,
 			"byteOffset":0,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":119916,
-			"byteOffset":119916,
+			"byteLength":120012,
+			"byteOffset":120012,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":79944,
-			"byteOffset":239832,
+			"byteLength":80008,
+			"byteOffset":240024,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":58992,
-			"byteOffset":319776,
+			"byteLength":59016,
+			"byteOffset":320032,
 			"target":34963
 		},
 		{
 			"buffer":0,
 			"byteLength":23796,
-			"byteOffset":378768,
+			"byteOffset":379048,
 			"target":34962
 		},
 		{
 			"buffer":0,
 			"byteLength":23796,
-			"byteOffset":402564,
+			"byteOffset":402844,
 			"target":34962
 		},
 		{
 			"buffer":0,
 			"byteLength":15864,
-			"byteOffset":426360,
+			"byteOffset":426640,
 			"target":34962
 		},
 		{
 			"buffer":0,
 			"byteLength":12372,
-			"byteOffset":442224,
+			"byteOffset":442504,
 			"target":34963
 		},
 		{
 			"buffer":0,
-			"byteLength":18216,
-			"byteOffset":454596,
+			"byteLength":18168,
+			"byteOffset":454876,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":18216,
-			"byteOffset":472812,
+			"byteLength":18168,
+			"byteOffset":473044,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":12144,
-			"byteOffset":491028,
+			"byteLength":12112,
+			"byteOffset":491212,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":5904,
-			"byteOffset":503172,
+			"byteLength":5880,
+			"byteOffset":503324,
+			"target":34963
+		},
+		{
+			"buffer":0,
+			"byteLength":288,
+			"byteOffset":509204,
+			"target":34962
+		},
+		{
+			"buffer":0,
+			"byteLength":288,
+			"byteOffset":509492,
+			"target":34962
+		},
+		{
+			"buffer":0,
+			"byteLength":192,
+			"byteOffset":509780,
+			"target":34962
+		},
+		{
+			"buffer":0,
+			"byteLength":72,
+			"byteOffset":509972,
 			"target":34963
 		}
 	],
@@ -315,7 +418,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":509076,
+			"byteLength":510044,
 			"uri":"varnic.bin"
 		}
 	]

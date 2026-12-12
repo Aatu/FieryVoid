@@ -147,8 +147,8 @@
 		},
 		{
 			"mimeType":"image/png",
-			"name":"narn",
-			"uri":"narn.png"
+			"name":"narn-camo",
+			"uri":"narn-camo.png"
 		}
 	],
 	"accessors":[
