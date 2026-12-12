@@ -7,7 +7,7 @@ import { modelColourOf, modelMaterials, repaint } from '../renderer/modelColours
 import type { ShipModelCatalog } from '../renderer/shipModelCatalog';
 import type { SaveResult } from './shipModelPanel';
 import { materialWindow } from './materialWindow';
-import { playerButton } from './materialColours';
+import { playerButton, playerToggleOf } from './materialColours';
 import type { PlayerEditable } from '../renderer/playerEditable';
 import { camoActive, resolveCamo, type CamoOverrides } from '../renderer/modelCamo';
 import { resolveDecal, type DecalOverrides } from '../renderer/modelDecal';
@@ -73,7 +73,7 @@ export function editPalette(options: {
     saveButton.hidden = !canSave;
     let root: Object3D | null = null;
     const state = () => asText(catalog.palette(faction), catalog.factionCamo(faction)) + JSON.stringify(Object.entries(catalog.factionDecals(faction)).sort(([a], [b]) => a.localeCompare(b)))
-        + JSON.stringify(Object.entries(catalog.factionPlayer(faction).materials ?? {}).sort(([a], [b]) => a.localeCompare(b)));
+        + JSON.stringify(catalog.factionPlayer(faction));
     /** A material's tag in the list: what the faction sets on it. */
     const tagText = (name: string) => [camoActive(resolveCamo(catalog.factionCamo(faction)[name])) ? 'pattern' : '', resolveDecal(catalog.factionDecals(faction)[name]) ? 'symbol' : ''].filter(Boolean).join(' ');
     let saved = state();
@@ -94,6 +94,12 @@ export function editPalette(options: {
         view.requestRender();
     };
 
+    // the faction's player-editable marks (playerEditable.ts): a material's colour, its symbol's fields
+    const playerToggle = playerToggleOf(() => catalog.factionPlayer(faction), (marks) => {
+        catalog.setFactionPlayer(faction, marks);
+        setStatus(state() === saved ? '' : 'Not saved');
+    });
+
     /** A material's window: the faction's camo for it. */
     const openMaterial = (material: PaletteMaterial, tag: HTMLElement) => {
         materialEditor.open({
@@ -105,6 +111,7 @@ export function editPalette(options: {
             },
             under: { camo: {}, decal: {} },
             underName: 'the default',
+            player: playerToggle,
             change: (settings) => {
                 catalog.setFactionCamo(faction, material.name, settings.camo);
                 catalog.setFactionDecal(faction, material.name, settings.decal);
@@ -147,14 +154,7 @@ export function editPalette(options: {
         input.addEventListener('input', () => { change(material.name, input.value); refresh(); });
         reset.addEventListener('click', () => { change(material.name, null); refresh(); });
         refresh();
-        row.append(input, name, reset, playerButton(material.name, {
-            state: (name) => ({ editable: catalog.factionPlayer(faction).materials?.[name] ?? false, own: name in (catalog.factionPlayer(faction).materials ?? {}) }),
-            toggle: (name) => {
-                const editable = catalog.factionPlayer(faction).materials?.[name] ?? false;
-                catalog.setFactionPlayerMaterial(faction, name, editable ? null : true);
-                setStatus(state() === saved ? '' : 'Not saved');
-            }
-        }));
+        row.append(input, name, reset, playerButton(material.name, playerToggle));
         return row;
     };
 

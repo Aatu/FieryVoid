@@ -1,6 +1,7 @@
 // Ship editor: the shown model's materials and their base colours (renderer/modelColours.ts). Each
 // material gets a colour picker; a change shows at once and goes into the class's entry in the page's
 // catalog, which the model panel's Save (shipModelPanel.ts) writes to img/3d/ships.json.
+import { isPlayerEditable, playerMark, withPlayerMark, type PlayerDecalField, type PlayerEditable } from '../renderer/playerEditable';
 import type { Object3D } from 'three';
 import { changedColours, colourOf, defaultColourOf, modelMaterials, type ColouredMaterial } from '../renderer/modelColours';
 
@@ -10,28 +11,47 @@ import { changedColours, colourOf, defaultColourOf, modelMaterials, type Coloure
  * already wear the class's colours. onChange: a colour was picked; it gets the colours that now differ
  * from the .glb's (what goes into the class's entry).
  */
-/** A material's player-editable toggle (playerEditable.ts): its state, and a click. */
+/** A player-editable toggle (playerEditable.ts): a material's colour (field none) or one of its symbol's fields. */
 export interface PlayerToggle {
     /** editable: a player may set it; own: the mark is this level's (else the faction's, or none). */
-    state(name: string): { editable: boolean; own: boolean };
-    toggle(name: string): void;
+    state(name: string, field?: PlayerDecalField): { editable: boolean; own: boolean };
+    toggle(name: string, field?: PlayerDecalField): void;
     /** Whose mark a toggle that is not this level's shows: "the faction's". */
     underName?: string;
 }
 
-/** A material row's player-editable button: lit when a player may set the colour. */
-export function playerButton(name: string, toggle: PlayerToggle): HTMLButtonElement {
+/**
+ * The toggle of a level's marks: the faction's (get/set its marks, nothing under it) or a class's (under: its faction's
+ * marks; a click sets the class's own, or leaves it out when it would be the faction's anyway).
+ */
+export function playerToggleOf(get: () => PlayerEditable | undefined, set: (marks: PlayerEditable) => void,
+    under: () => PlayerEditable | undefined = () => undefined, underName?: string): PlayerToggle {
+    return {
+        state: (name, field) => ({ editable: isPlayerEditable(name, field, under(), get()), own: playerMark(get(), name, field) !== undefined }),
+        toggle: (name, field) => {
+            const editable = !isPlayerEditable(name, field, under(), get());
+            set(withPlayerMark(get(), name, field, editable === (playerMark(under(), name, field) ?? false) ? null : editable));
+        },
+        underName
+    };
+}
+
+const FIELD_WORDS: Record<PlayerDecalField, string> = { symbol: 'which symbol', colour: 'the symbol\'s colour', clear: 'the symbol\'s transparent background' };
+
+/** A player-editable button: lit when a player may set it (refresh: after the marks change elsewhere). */
+export function playerButton(name: string, toggle: PlayerToggle, field?: PlayerDecalField): HTMLButtonElement & { refresh(): void } {
     const button = Object.assign(document.createElement('button'), { type: 'button', className: 'se-player-toggle', textContent: '👤' });
+    const what = field ? FIELD_WORDS[field] : 'this colour';
     const refresh = () => {
-        const { editable, own } = toggle.state(name);
+        const { editable, own } = toggle.state(name, field);
         button.classList.toggle('is-on', editable);
         button.classList.toggle('is-own', own);
-        button.title = (editable ? 'Players may set this colour (Appearance)' : 'Players may not set this colour')
+        button.title = (editable ? `Players may set ${what} (Appearance)` : `Players may not set ${what}`)
             + (own || !toggle.underName ? '' : ` - ${toggle.underName}`) + '\nClick to change';
     };
-    button.addEventListener('click', () => { toggle.toggle(name); refresh(); });
+    button.addEventListener('click', (event) => { event.preventDefault(); toggle.toggle(name, field); refresh(); });
     refresh();
-    return button;
+    return Object.assign(button, { refresh });
 }
 
 export function editColours(view: { requestRender(): void }, onChange: (materials: Record<string, string>) => void = () => { },

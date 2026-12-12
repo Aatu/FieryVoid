@@ -976,6 +976,13 @@
             "player": {
                 "materials": {
                     "Narn striped hull": true
+                },
+                "decal": {
+                    "Narn symbols": {
+                        "symbol": true,
+                        "colour": true,
+                        "clear": true
+                    }
                 }
             }
         }

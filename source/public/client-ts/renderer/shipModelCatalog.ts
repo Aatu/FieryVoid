@@ -323,12 +323,9 @@ export class ShipModelCatalog {
         return structuredClone(faction ? this.factionPlayers[faction] ?? {} : {});
     }
 
-    /** The showcase's change to a faction's player-editable mark for a material's colour (null: no mark). */
-    setFactionPlayerMaterial(faction: string, material: string, editable: boolean | null): void {
-        const materials = { ...this.factionPlayer(faction).materials };
-        if (editable === null) delete materials[material];
-        else materials[material] = editable;
-        if (Object.keys(materials).length) this.factionPlayers[faction] = { materials };
+    /** The showcase's change to a faction's player-editable marks (playerEditable.ts withPlayerMark). */
+    setFactionPlayer(faction: string, marks: PlayerEditable): void {
+        if (marks.materials || marks.decal) this.factionPlayers[faction] = structuredClone(marks);
         else delete this.factionPlayers[faction];
         this.version++;
     }

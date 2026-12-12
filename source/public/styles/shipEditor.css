@@ -520,3 +520,13 @@ a.se-showcase-ship {
 .se-appearance-buttons .se-save {
   margin: 0;
 }
+.se-appearance-heading {
+  margin: 8px 0 2px;
+  font-weight: bold;
+}
+.se-appearance-number {
+  width: 56px;
+}
+.se-appearance .se-material .se-check {
+  margin: 0;
+}

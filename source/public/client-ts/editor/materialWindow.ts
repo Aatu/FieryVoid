@@ -10,6 +10,8 @@
 // panel it came from saves it (the model panel's Save, the faction colours' Save).
 import { CAMO_SCALE_LIMITS, resolveCamo, type CamoOverrides } from '../renderer/modelCamo';
 import { DECAL_GRID_LIMITS, resolveDecalFields, type DecalOverrides } from '../renderer/modelDecal';
+import { playerButton, type PlayerToggle } from './materialColours';
+import { PLAYER_DECAL_FIELDS } from '../renderer/playerEditable';
 
 /** A level's own fields of a material's settings: each left out takes the level under it. */
 export interface MaterialSettings { camo: CamoOverrides; decal: DecalOverrides }
@@ -26,6 +28,8 @@ export interface MaterialWindowOptions {
     underName: string;
     /** The fields changed: this level's own fields as they now are. */
     change(settings: MaterialSettings): void;
+    /** The level's player-editable marks: the symbol's fields a player may set (the lobby's Appearance). */
+    player?: PlayerToggle;
     /** Shows the pattern as another ship would wear it (the editor's one ship). */
     reroll?: () => void;
     help: string;
@@ -73,6 +77,17 @@ export function materialWindow() {
         own = { ...own, decal: rest };
         send();
     };
+    // each player-settable symbol field's player-editable button (playerEditable.ts), in its label; for the open material
+    const playerFieldInputs = { symbol, colour: colourOn, clear };
+    const playerButtons = PLAYER_DECAL_FIELDS.map((field) => {
+        const button = playerButton('', {
+            state: (_, f) => options?.player?.state(options.name, f) ?? { editable: false, own: false },
+            toggle: (_, f) => options?.player?.toggle(options.name, f),
+            get underName() { return options?.player?.underName; }
+        }, field);
+        playerFieldInputs[field].closest('label')!.append(button);
+        return button;
+    });
     const camoButtons = camoFields.map(([field, input]) => [field, input, defaultButton(input, resetCamo(field))] as const);
     const decalButtons = decalFields.map(([field, input]) => [field, input, defaultButton(input, resetDecal(field))] as const);
 
@@ -100,6 +115,10 @@ export function materialWindow() {
         const title = `Use ${options.underName}`;
         for (const [field, input, button] of camoButtons) mark(input, button, field in own.camo, title);
         for (const [field, input, button] of decalButtons) mark(input, button, field in own.decal, title);
+        for (const button of playerButtons) {
+            button.hidden = !options.player;
+            button.refresh();
+        }
     };
     const mark = (input: HTMLInputElement, button: HTMLButtonElement, set: boolean, title: string) => {
         // always there (nothing moves): greyed out while the field already takes the default

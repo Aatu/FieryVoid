@@ -39,7 +39,7 @@ import { fighterOverlayAlpha, overlayAlpha, setOverlayColour, type OverlaySource
 import { applyColours, modelMaterials, ownMaterials } from './modelColours';
 import { applyCamo } from './modelCamo';
 import { DEFAULT_MODEL_SCALE, type ModelSettings, ShipModelCatalog, shipModelCatalog, type SpinSettings } from './shipModelCatalog';
-import type { ShipCustomization } from './playerEditable';
+import { customizationEmpty, parseCustomization, type ShipCustomization } from './playerEditable';
 import { isMapBackgroundOff } from './terrain/StarField';
 import { asteroidKindOf, asteroidLook, buildAsteroids, lookFor, PROCEDURAL_PREFIX, tumbleAsteroids, type AsteroidKind } from './asteroids3D';
 
@@ -168,14 +168,25 @@ interface Hull { key: object; sprite: HullSprite; parent: Object3D; fighter: boo
  */
 /**
  * A ship's settings with its player's customization on top (playerEditable.ts: the lobby's Appearance; the server let
- * through only what ships.json lets a player set): its own material colours over the class's.
+ * through only what ships.json lets a player set): its own material colours over the class's, and its symbols' fields
+ * over a shown symbol's (a symbol the class hides stays hidden; a number outside the sheet is left out).
  */
-export function withCustomization(settings: ModelSettings | null, customization: ShipCustomization | null | undefined): ModelSettings | null {
-    const colours = customization?.materials;
-    if (!settings || !colours || typeof colours !== 'object') return settings;
-    const own: Record<string, string> = {};
-    for (const [name, colour] of Object.entries(colours)) if (typeof colour === 'string' && /^#[0-9a-f]{6}$/i.test(colour)) own[name] = colour;
-    return { ...settings, materials: { ...settings.materials, ...own } };
+export function withCustomization(settings: ModelSettings | null, given: ShipCustomization | null | undefined): ModelSettings | null {
+    if (!settings || !given) return settings;
+    const customization = parseCustomization(given);
+    if (customizationEmpty(customization)) return settings;
+    const decal = { ...settings.decal };
+    for (const [name, fields] of Object.entries(customization.decal ?? {})) {
+        const shown = decal[name];
+        if (!shown) continue;
+        decal[name] = {
+            ...shown,
+            ...(fields.symbol !== undefined && fields.symbol < shown.grid * shown.grid ? { symbol: fields.symbol } : {}),
+            ...(fields.colour !== undefined ? { colour: fields.colour } : {}),
+            ...(fields.clear !== undefined ? { clear: fields.clear } : {})
+        };
+    }
+    return { ...settings, materials: { ...settings.materials, ...customization.materials }, decal };
 }
 
 export function camoSeed(ship: ModelledIcon['ship']): string {
@@ -648,7 +659,9 @@ export class ShipModels3D {
         let holder = holders.get(hull.key);
         // a procedural asteroid is rebuilt when the look changes (the editor's sliders)
         const asteroid = asteroidKindOf(settings?.path);
-        const path = asteroid ? settings!.path + '@' + asteroidLook.version : settings?.path;
+        // a player's customization is part of the model's look: a changed one (the Appearance window) builds it again
+        const look = icon.ship.customization ? '#' + JSON.stringify(icon.ship.customization) : '';
+        const path = asteroid ? settings!.path + '@' + asteroidLook.version : settings ? settings.path + look : undefined;
         if (holder && holder.userData.path !== path) {
             // the class's model was changed (or taken away): the image until the new one is in
             hull.parent.remove(holder);

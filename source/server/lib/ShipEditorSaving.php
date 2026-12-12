@@ -443,29 +443,46 @@ class ShipEditorSaving
         return array(null, $decals);
     }
 
+    /** The symbol fields a player can be let set (ShipCustomization; client-ts/renderer/playerEditable.ts). */
+    const PLAYER_DECAL_FIELDS = array('symbol', 'colour', 'clear');
+
     /**
-     * Checks player-editable marks { materials: { name: boolean } } (client-ts/renderer/playerEditable.ts): array(error
-     * or null, the marks with the materials sorted by name; none: an empty array). null is none.
+     * Checks player-editable marks { materials: { name: boolean }, decal: { name: { symbol|colour|clear: boolean } } }
+     * (client-ts/renderer/playerEditable.ts): array(error or null, the marks sorted by name; none: an empty array).
+     * null is none.
      */
     public static function player($given)
     {
         if ($given === null) return array(null, array());
-        if (!is_array($given)) return array('Player marks must be { materials: { name: true or false } }.', null);
+        if (!is_array($given)) return array('Player marks must be { materials: {...}, decal: {...} }.', null);
         foreach (array_keys($given) as $key) {
-            if ($key !== 'materials') return array('Player marks hold only materials for now.', null);
+            if ($key !== 'materials' && $key !== 'decal') return array('Player marks hold only materials and decal.', null);
         }
+        $out = array();
         $materials = isset($given['materials']) ? $given['materials'] : array();
         if (!is_array($materials) || count($materials) > self::MAX_MATERIALS) {
             return array('Player marks must be a list of at most ' . self::MAX_MATERIALS . ' materials.', null);
         }
-        $out = array();
         foreach ($materials as $name => $editable) {
             if (!is_string($name) || $name === '' || strlen($name) > self::MAX_NAME) return array('Bad material name.', null);
             if (!is_bool($editable)) return array('Player mark of ' . $name . ' must be true or false.', null);
-            $out[$name] = $editable;
+            $out['materials'][$name] = $editable;
         }
-        ksort($out);
-        return array(null, $out ? array('materials' => $out) : array());
+        $decal = isset($given['decal']) ? $given['decal'] : array();
+        if (!is_array($decal) || count($decal) > self::MAX_MATERIALS) {
+            return array('Player symbol marks must be a list of at most ' . self::MAX_MATERIALS . ' materials.', null);
+        }
+        foreach ($decal as $name => $fields) {
+            if (!is_string($name) || $name === '' || strlen($name) > self::MAX_NAME) return array('Bad material name.', null);
+            if (!is_array($fields)) return array('Player symbol marks of ' . $name . ' must be { field: true or false }.', null);
+            foreach ($fields as $field => $editable) {
+                if (!in_array($field, self::PLAYER_DECAL_FIELDS, true)) return array('Players cannot be let set a symbol\'s ' . $field . '.', null);
+                if (!is_bool($editable)) return array('Player mark of ' . $name . ' ' . $field . ' must be true or false.', null);
+                $out['decal'][$name][$field] = $editable;
+            }
+        }
+        foreach (array('materials', 'decal') as $key) if (isset($out[$key])) ksort($out[$key]);
+        return array(null, $out);
     }
 
     /** Checks colours { name: "#rrggbb" }: array(error or null, the colours lower case, sorted by name). */

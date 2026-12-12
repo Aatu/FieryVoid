@@ -1,38 +1,28 @@
 // The player's Appearance window (shipEditor.php?appearance=<phpclass>&faction=<faction>, opened by the lobby in an
-// iframe over the fleet list: gamelobby.ts openAppearance). Shows one ship and only what ships.json lets a player set
-// (playerEditable.ts): for now the player-editable material colours. No ship list, nothing saved here: Done hands the
-// customization to the lobby (postMessage), which keeps it on the ship until the fleet is readied (or saved).
+// iframe over the fleet list: lobbyAppearance.ts). Shows one ship and only what ships.json lets a player set
+// (playerEditable.ts): material colours, and a symbol's number, colour and transparent background. No ship list, nothing
+// saved here: Done hands the customization to the lobby (postMessage), which keeps it on the ship until the fleet is
+// readied (or saved). Each change is drawn as the game draws it: the shown ship carries the customization
+// (shipModels3D.ts withCustomization).
 //
 //     to the lobby: { type: 'fv-appearance', customization: ShipCustomization | null } (Done), { type: 'fv-appearance' } (Cancel)
 import type { Object3D } from 'three';
 import { ShipEditorView, shipsFromReply } from './shipEditor';
 import { shipModelCatalog } from '../renderer/shipModelCatalog';
-import { colourOf, modelMaterials, type ColouredMaterial } from '../renderer/modelColours';
-import { materialPlayerEditable, type ShipCustomization } from '../renderer/playerEditable';
+import { modelColourOf, modelMaterials } from '../renderer/modelColours';
+import { customizationEmpty, isPlayerEditable, parseCustomization, PLAYER_DECAL_FIELDS, type DecalCustomization, type PlayerDecalField, type ShipCustomization } from '../renderer/playerEditable';
+import type { DecalSettings } from '../renderer/modelDecal';
 
 export const APPEARANCE_MESSAGE = 'fv-appearance';
 
-/** The customization a page was opened with (?customization=<json>): only well-formed colours. */
-export function parseCustomization(given: string | null): ShipCustomization {
-    if (!given) return {};
-    try {
-        const parsed = JSON.parse(given) as { materials?: unknown };
-        const materials: Record<string, string> = {};
-        if (parsed?.materials && typeof parsed.materials === 'object') {
-            for (const [name, colour] of Object.entries(parsed.materials as Record<string, unknown>)) {
-                if (typeof colour === 'string' && /^#[0-9a-f]{6}$/i.test(colour)) materials[name] = colour.toLowerCase();
-            }
-        }
-        return Object.keys(materials).length ? { materials } : {};
-    } catch {
-        return {};
-    }
-}
+const element = <K extends keyof HTMLElementTagNameMap>(tag: K, props: Record<string, unknown> = {}): HTMLElementTagNameMap[K] =>
+    Object.assign(document.createElement(tag), props);
 
 export async function startAppearance(phpclass: string, faction: string): Promise<void> {
     const $ = (id: string) => document.getElementById(id)!;
-    const params = new URLSearchParams(location.search);
-    let customization = parseCustomization(params.get('customization'));
+    let customization: ShipCustomization = (() => {
+        try { return parseCustomization(JSON.parse(new URLSearchParams(location.search).get('customization') ?? 'null')); } catch { return {}; }
+    })();
     const panel = document.querySelector('.se-panel');
     const view = new ShipEditorView($('seView'), panel ? panel.getBoundingClientRect().right : 0);
     view.show(null);
@@ -43,7 +33,7 @@ export async function startAppearance(phpclass: string, faction: string): Promis
     const send = (message: { customization?: ShipCustomization | null }) => {
         window.parent.postMessage({ type: APPEARANCE_MESSAGE, ...message }, location.origin);
     };
-    $('seAppearanceDone').addEventListener('click', () => send({ customization: customization.materials ? customization : null }));
+    $('seAppearanceDone').addEventListener('click', () => send({ customization: customizationEmpty(customization) ? null : customization }));
     $('seAppearanceCancel').addEventListener('click', () => send({}));
     window.addEventListener('keydown', (event) => { if (event.key === 'Escape') send({}); });
 
@@ -57,64 +47,132 @@ export async function startAppearance(phpclass: string, faction: string): Promis
         return;
     }
     $('seAppearanceShip').textContent = ship.shipClass;
+    const settings = shipModelCatalog.settingsFor(phpclass, faction);
+    if (!settings) {
+        status.textContent = 'This ship has no 3D model yet.';
+        view.show({ ...ship, faction });
+        return;
+    }
     const entry = shipModelCatalog.entry(phpclass);
     const factionMarks = shipModelCatalog.factionPlayer(faction);
-    const editable = (name: string) => materialPlayerEditable(name, factionMarks, entry?.player);
+    const editable = (name: string, field?: PlayerDecalField) => isPlayerEditable(name, field, factionMarks, entry?.player);
 
+    /** The shown ship takes the customization as it now is (its model is built again with it). */
+    const redraw = () => {
+        const icon = view.shipIcon;
+        if (icon) icon.ship = { ...icon.ship, customization: customizationEmpty(customization) ? null : structuredClone(customization) };
+        view.requestRender();
+    };
     const setColour = (name: string, colour: string | null) => {
         const materials = { ...customization.materials };
         if (colour === null) delete materials[name];
         else materials[name] = colour;
-        customization = Object.keys(materials).length ? { materials } : {};
+        customization = { ...customization, materials };
+        if (!Object.keys(materials).length) delete customization.materials;
+        redraw();
+    };
+    const setDecal = <F extends PlayerDecalField>(name: string, field: F, value: DecalCustomization[F] | null) => {
+        const fields: DecalCustomization = { ...customization.decal?.[name] };
+        if (value === null) delete fields[field];
+        else fields[field] = value as DecalCustomization[F];
+        const decal = { ...customization.decal, [name]: fields };
+        if (!Object.keys(fields).length) delete decal[name];
+        customization = { ...customization, decal };
+        if (!Object.keys(decal).length) delete customization.decal;
+        redraw();
     };
 
-    const rowFor = (name: string, materials: ColouredMaterial[], classColour: string) => {
-        const row = document.createElement('div');
-        row.className = 'se-material';
-        const input = Object.assign(document.createElement('input'), { type: 'color', value: customization.materials?.[name] ?? classColour });
-        const label = Object.assign(document.createElement('span'), { className: 'se-material-name', textContent: name });
-        const reset = Object.assign(document.createElement('button'), { type: 'button', className: 'se-small', textContent: 'Default', title: `The ship's own colour: ${classColour}` });
-        const paint = (colour: string) => {
-            for (const material of materials) material.color.set(colour);
-            view.requestRender();
-        };
-        const refresh = () => { reset.disabled = !customization.materials?.[name]; };
+    /** A row: its label, its input(s), and a Default button that is greyed out while the ship's own is used. */
+    const row = (label: string, inputs: HTMLElement[], isSet: () => boolean, reset: () => void, title: string) => {
+        const div = element('div', { className: 'se-material' });
+        const button = element('button', { type: 'button', className: 'se-small', textContent: 'Default', title });
+        const refresh = () => { button.disabled = !isSet(); };
+        button.addEventListener('click', () => { reset(); refresh(); });
+        div.append(...inputs, element('span', { className: 'se-material-name', textContent: label }), button);
+        list.append(div);
+        return refresh;
+    };
+
+    const colourRow = (name: string, classColour: string) => {
+        const input = element('input', { type: 'color', value: customization.materials?.[name] ?? classColour });
+        const refresh = row(name, [input], () => Boolean(customization.materials?.[name]), () => {
+            setColour(name, null);
+            input.value = classColour;
+        }, `The ship's own colour: ${classColour}`);
         input.addEventListener('input', () => {
             const colour = input.value.toLowerCase();
             setColour(name, colour === classColour ? null : colour);
-            paint(colour);
-            refresh();
-        });
-        reset.addEventListener('click', () => {
-            setColour(name, null);
-            input.value = classColour;
-            paint(classColour);
             refresh();
         });
         refresh();
-        row.append(input, label, reset);
-        return row;
     };
 
-    // the ship as its class looks; the player's colours laid on the shown model's materials
-    view.onModel = (model: Object3D | null) => {
-        list.textContent = '';
-        if (!model) return;
-        const byName = new Map<string, ColouredMaterial[]>();
-        for (const material of modelMaterials(model)) {
-            if (!material.name || !editable(material.name)) continue;
-            byName.set(material.name, [...byName.get(material.name) ?? [], material]);
+    const symbolRows = (name: string, own: DecalSettings) => {
+        list.append(element('div', { className: 'se-appearance-heading', textContent: name }));
+        const fields = customization.decal?.[name] ?? {};
+        if (editable(name, 'symbol')) {
+            const count = own.grid * own.grid;
+            const input = element('input', { type: 'number', min: '0', max: String(count - 1), step: '1', value: String(fields.symbol ?? own.symbol), className: 'se-appearance-number' });
+            const refresh = row('Symbol', [input], () => customization.decal?.[name]?.symbol !== undefined, () => {
+                setDecal(name, 'symbol', null);
+                input.value = String(own.symbol);
+            }, `The ship's own symbol: ${own.symbol}`);
+            input.addEventListener('input', () => {
+                const value = Number(input.value);
+                if (input.value.trim() === '' || !Number.isInteger(value) || value < 0 || value >= count) return; // half typed: waits
+                setDecal(name, 'symbol', value === own.symbol ? null : value);
+                refresh();
+            });
+            refresh();
         }
-        for (const [name, materials] of [...byName].sort(([a], [b]) => a.localeCompare(b))) {
-            const classColour = colourOf(materials[0]!);
-            const own = customization.materials?.[name];
-            if (own) for (const material of materials) material.color.set(own);
-            list.append(rowFor(name, materials, classColour));
+        if (editable(name, 'colour')) {
+            const base = own.colour ?? '#ffffff';
+            const input = element('input', { type: 'color', value: fields.colour ?? base });
+            const refresh = row('Symbol colour', [input], () => customization.decal?.[name]?.colour !== undefined, () => {
+                setDecal(name, 'colour', null);
+                input.value = base;
+            }, own.colour ? `The ship's own symbol colour: ${own.colour}` : 'The symbol as drawn');
+            input.addEventListener('input', () => {
+                const colour = input.value.toLowerCase();
+                setDecal(name, 'colour', colour === own.colour ? null : colour);
+                refresh();
+            });
+            refresh();
         }
-        status.textContent = byName.size ? '' : 'Nothing on this ship can be changed yet.';
-        view.requestRender();
+        if (editable(name, 'clear')) {
+            const input = element('input', { type: 'checkbox', checked: fields.clear ?? own.clear });
+            const label = element('label', { className: 'se-check' });
+            label.append(input);
+            const refresh = row('Transparent background', [label], () => customization.decal?.[name]?.clear !== undefined, () => {
+                setDecal(name, 'clear', null);
+                input.checked = own.clear;
+            }, `The ship's own: ${own.clear ? 'transparent' : 'the material\'s colour'}`);
+            input.addEventListener('change', () => {
+                setDecal(name, 'clear', input.checked === own.clear ? null : input.checked);
+                refresh();
+            });
+            refresh();
+        }
     };
-    if (!shipModelCatalog.settingsFor(phpclass, faction)) status.textContent = 'This ship has no 3D model yet.';
-    else status.textContent = 'Loading the model…';
+
+    // the list, once, from the first model in (a change builds the model again: onModel comes again)
+    let listed = false;
+    view.onModel = (model: Object3D | null) => {
+        if (!model || listed) return;
+        listed = true;
+        const colours = new Map<string, string>();
+        for (const material of modelMaterials(model)) {
+            if (!material.name || colours.has(material.name) || !editable(material.name)) continue;
+            colours.set(material.name, settings.materials[material.name] ?? settings.palette[material.name] ?? modelColourOf(material));
+        }
+        for (const [name, colour] of [...colours].sort(([a], [b]) => a.localeCompare(b))) colourRow(name, colour);
+        const symbols = Object.entries(settings.decal)
+            .filter((pair): pair is [string, DecalSettings] => pair[1] !== null && PLAYER_DECAL_FIELDS.some((field) => editable(pair[0], field)))
+            .sort(([a], [b]) => a.localeCompare(b));
+        for (const [name, own] of symbols) symbolRows(name, own);
+        status.textContent = colours.size || symbols.length ? '' : 'Nothing on this ship can be changed yet.';
+    };
+    status.textContent = 'Loading the model…';
     view.show({ ...ship, faction });
+    redraw();
 }
