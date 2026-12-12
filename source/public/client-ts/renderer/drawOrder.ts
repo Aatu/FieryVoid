@@ -75,7 +75,9 @@ export function assignDrawOrder(root: Object3D, boardZScale = 1, flatBoard = fal
         // after them, depth-tested - a moon sunk to the board hides them above it, and they show over its lower half
         const through = flatBoard && Boolean(object.userData.throughModels3D);
         const layer = through ? RAISED_EFFECT_LAYER : (object.userData.renderLayer as number | undefined) ?? 0;
-        object.renderOrder = layer * LAYER_STEP + z / boardZScale;
+        // userData.afterModel: a model's print over its hull (a text: modelText.ts, see-through, blended over the
+        // hull under it): after every solid part whatever its height, still under the next layer (heights stay under 1e6)
+        object.renderOrder = layer * LAYER_STEP + z / boardZScale + (object.userData.afterModel ? LAYER_STEP / 2 : 0);
         // 3D ship models (shipModels3D.ts) and what rises off the board with them are solid: they keep
         // (or, raised from the board, get back) their depth test
         setBoardDepthTest(object, flatBoard && !object.userData.solid3D && !through);

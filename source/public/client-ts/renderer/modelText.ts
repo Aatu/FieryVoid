@@ -248,10 +248,12 @@ export function textCopy(base: Material, mesh: Mesh, settings: TextSettings, tex
     };
     draw();
     copy.map = texture;
-    // see-through letters: the material's own opacity (modelFade.ts fades from it)
+    // see-through letters: the material's own opacity (modelFade.ts fades from it). Every model material is drawn
+    // in the transparent pass (shipModels3D.ts prepareParts), ordered by height: the text's mesh is drawn after the
+    // hull's (drawOrder.ts userData.afterModel, set by modelCamo.ts) and writes depth as they do
     copy.opacity = settings.opacity;
-    copy.transparent = base.transparent || settings.opacity < 1;
-    copy.depthWrite = !copy.transparent;
+    copy.transparent = true;
+    copy.depthWrite = true;
     copy.needsUpdate = true;
     return copy;
 }

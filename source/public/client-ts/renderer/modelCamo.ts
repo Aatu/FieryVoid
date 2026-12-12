@@ -145,7 +145,7 @@ export function applyCamo(holder: Object3D, camo: Readonly<Record<string, CamoSe
     holder.traverse((object) => {
         const mesh = object as Mesh;
         if (!mesh.isMesh) return;
-        let symbols = 0, others = 0;
+        let symbols = 0, others = 0, printed = false;
         const swap = (current: Material) => {
             const base = camoBase.get(current) ?? current;
             if (current !== base) {
@@ -160,6 +160,7 @@ export function applyCamo(holder: Object3D, camo: Readonly<Record<string, CamoSe
                 if (copy) {
                     camoBase.set(copy, base);
                     symbols++;
+                    printed = true;
                     return copy;
                 }
             }
@@ -171,6 +172,9 @@ export function applyCamo(holder: Object3D, camo: Readonly<Record<string, CamoSe
             return decal || camoActive(settings) ? camoCopy(base, settings, seed, decal) : base;
         };
         mesh.material = Array.isArray(mesh.material) ? materialsOf(mesh.material).map(swap) : swap(mesh.material);
+        // a text's mesh is drawn after the hull's parts (drawOrder.ts afterModel): see-through, it blends over them
+        if (printed) mesh.userData.afterModel = true;
+        else delete mesh.userData.afterModel;
         // a symbol's own mesh (its materials all symbols) stays out of the cavity pre-pass (modelCavity.ts): the hull
         // under it keeps its own shading, no ridge round the strip's edges
         if (symbols && !others) mesh.layers.disable(CAVITY_LAYER);
