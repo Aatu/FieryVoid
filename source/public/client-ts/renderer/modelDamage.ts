@@ -1,0 +1,335 @@
+// 3D view: battle damage on a ship's model, worked out in its shader (no UVs needed, so every model has it as it is).
+//
+// - Soot: a noise pattern over the hull, in the ship's own space (so it sticks to the hull as the ship moves),
+//   darkening the base colour and dulling the shine where it lies. How much of the hull it covers grows with the
+//   structure the ship has lost (wear: its structure blocks' damage over their total, modelDamageState.ts structureWear), and more
+//   still over each section it has lost.
+// - Sparks: small glowing spots on the hull over each lost section, an ember's glow with a bright flash now and then.
+//   While a ship with sparks is in view the board keeps drawing (ShipModels3D.spinningInView).
+//
+// A section is placed by its structure block's arc (the game's, after any roll: ShipIcon), so any layout works: a
+// Drazi's port and starboard, an HCV's fore and aft, a ship of more than five sections. Its middle bearing is the
+// direction from the ship's centre, its spread the arc's, within SECTION_HALF_ARC.
+//
+// A damaged ship's materials are its own (ShipModels3D.coloured), each with uniforms of its own (wearUniformsOf);
+// every copy of them (camo, symbols, texts, the fade) runs the same patch and so shares them. Fighters get none.
+import {
+    AdditiveBlending, BufferAttribute, BufferGeometry, Matrix4, Points, ShaderMaterial, Triangle, Vector2, Vector3, Vector4,
+    type Material, type Mesh, type Object3D
+} from 'three';
+import { overlayAlpha } from './modelOverlay';
+import type { LostArc, ModelDamage } from './modelDamageState';
+
+export type { LostArc, ModelDamage } from './modelDamageState';
+
+/** The most lost sections drawn (the shader's array). */
+export const MAX_LOST_SECTIONS = 8;
+/** How far either side of its middle bearing a section reaches, degrees: [narrowest, widest]. */
+export const SECTION_HALF_ARC = [30, 60] as const;
+/** The soot's cover (roughly the share of the hull, 0..1) per share of structure lost, and the most it covers anywhere. */
+export const WEAR_COVER = 0.7;
+export const WEAR_COVER_MOST = 0.6;
+/** The soot's extra cover over a lost section. */
+export const WEAR_SECTION_COVER = 0.35;
+/** Blots of soot along the ship's length. */
+export const WEAR_FREQUENCY = 14;
+/** Wear below this shows nothing (a scratch); the model is rebuilt for each WEAR_STEP of change. */
+export const WEAR_FROM = 0.03;
+export const WEAR_STEP = 0.05;
+/** Sparks on each lost section, and their size (share of the ship's length). */
+export const SPARKS_PER_SECTION = 9;
+export const SPARK_SIZE = 0.035;
+
+/** Uniforms one ship's patched materials share. */
+export interface WearUniforms {
+    modelWear: { value: number };
+    modelWearSeed: { value: number };
+    modelWearSections: { value: Vector4[] };
+    modelWearToShip: { value: Matrix4 };
+}
+
+const newWearUniforms = (): WearUniforms => ({
+    modelWear: { value: 0 },
+    modelWearSeed: { value: 0 },
+    modelWearSections: { value: Array.from({ length: MAX_LOST_SECTIONS }, () => new Vector4()) },
+    modelWearToShip: { value: new Matrix4() },
+});
+/** For every undamaged material: no wear. */
+const NO_WEAR = newWearUniforms();
+const wearOf = new WeakMap<Material, WearUniforms>();
+
+/** The wear uniforms a patched material's shader gets (modelCavity.ts patchCavity). */
+export function wearUniformsOf(material: Material): WearUniforms {
+    return wearOf.get(material) ?? NO_WEAR;
+}
+
+/** Whether the damage shows at all (else the ship keeps its class's shared materials). */
+export function damageShows(damage: ModelDamage | null | undefined): damage is ModelDamage {
+    return Boolean(damage && (damage.wear >= WEAR_FROM || damage.lost.length));
+}
+
+/** A key that changes when what the model shows of its damage does ('' for none). */
+export function damageKey(damage: ModelDamage | null | undefined): string {
+    if (!damageShows(damage)) return '';
+    const wear = Math.round(damage.wear / WEAR_STEP) * WEAR_STEP;
+    return '!' + wear.toFixed(2) + ':' + damage.lost.map((arc) => Math.round(arc.start) + '-' + Math.round(arc.end)).join(',');
+}
+
+/** A section's middle (unit vector in the ship's frame: x the prow, y to port) and the cosine of its half spread. */
+export function sectionDirection(arc: LostArc): { x: number; y: number; cosHalf: number } {
+    const start = ((arc.start % 360) + 360) % 360;
+    let end = ((arc.end % 360) + 360) % 360;
+    if (end <= start) end += 360;
+    const middle = ((start + end) / 2) * Math.PI / 180;
+    const half = Math.min(Math.max((end - start) / 2, SECTION_HALF_ARC[0]), SECTION_HALF_ARC[1]) * Math.PI / 180;
+    // a game bearing turns clockwise on the board, whose y is up: towards -y
+    return { x: Math.cos(middle), y: -Math.sin(middle), cosHalf: Math.cos(half) };
+}
+
+/** A number 0..1 from text, always the same for the same text. */
+function hashUnit(text: string): number {
+    let h = 2166136261;
+    for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619);
+    h ^= h >>> 15; h = Math.imul(h, 2246822507); h ^= h >>> 13;
+    return (h >>> 0) / 4294967296;
+}
+
+/** A seeded random 0..1 sequence (mulberry32). */
+function randomFrom(seed: number): () => number {
+    let a = Math.floor(seed * 4294967296) >>> 0;
+    return () => {
+        a = (a + 0x6d2b79f5) >>> 0;
+        let t = a;
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+}
+
+const materialsOf = (m: Material | Material[]): Material[] => (Array.isArray(m) ? m : [m]);
+
+/** How much a point (ship frame, lengths of the ship) lies over a lost section, 0..1 (as the shader works it out). */
+function overSection(x: number, y: number, sections: readonly { x: number; y: number; cosHalf: number }[]): number {
+    const r = Math.hypot(x, y);
+    if (r < 1e-6) return 0;
+    let most = 0;
+    for (const s of sections) {
+        const c = (x * s.x + y * s.y) / r;
+        const inArc = Math.min(Math.max((c - (s.cosHalf - 0.15)) / 0.25, 0), 1);
+        most = Math.max(most, inArc * Math.min(Math.max((r - 0.03) / 0.17, 0), 1));
+    }
+    return most;
+}
+
+/**
+ * Gives a ship's model (its own materials: holder from fitModel) its damage: the soot's uniforms, kept in step with
+ * where the ship is each frame, and its sparks. seed: the ship (its soot and sparks lie the same way every turn).
+ */
+export function applyDamage(holder: Object3D, damage: ModelDamage, seed: string, modelLength: number): void {
+    const uniforms = newWearUniforms();
+    uniforms.modelWear.value = damage.wear >= WEAR_FROM ? Math.min(damage.wear * WEAR_COVER, WEAR_COVER_MOST) : 0;
+    uniforms.modelWearSeed.value = hashUnit(seed) * 97;
+    const sections = damage.lost.slice(0, MAX_LOST_SECTIONS).map(sectionDirection);
+    sections.forEach((s, i) => uniforms.modelWearSections.value[i]!.set(s.x, s.y, s.cosHalf, 1));
+    const meshes: Mesh[] = [];
+    holder.traverse((object) => {
+        const mesh = object as Mesh;
+        if (mesh.isMesh) meshes.push(mesh);
+    });
+    // the ship's frame: the holder's own (the prow along x, port along y), in lengths of the ship
+    const toShip = uniforms.modelWearToShip.value;
+    const scale = new Matrix4().makeScale(1 / modelLength, 1 / modelLength, 1 / modelLength);
+    const follow = () => { toShip.copy(holder.matrixWorld).invert().premultiply(scale); };
+    for (const mesh of meshes) {
+        for (const material of materialsOf(mesh.material)) wearOf.set(material, uniforms);
+        mesh.onBeforeRender = follow;
+    }
+    if (sections.length) addSparks(holder, meshes, sections, seed, modelLength);
+}
+
+/** The shared clock the sparks flicker by, seconds (ShipModels3D.sync). */
+export const sparkTime = { value: 0 };
+
+const SPARK_VERTEX = /* glsl */ `
+attribute float phase;
+uniform float sparkSize;
+uniform float sparkPixels;
+uniform float sparkTime;
+varying float vBright;
+float sparkHash(float n) { return fract(sin(n) * 43758.5453); }
+void main() {
+    // an ember's slow glow, and now and then a flash that dies away
+    float k = sparkTime * (1.5 + 2.5 * fract(phase * 7.13)) + phase * 10.0;
+    float flash = step(0.6, sparkHash(floor(k) + phase * 31.0)) * pow(1.0 - fract(k), 3.0);
+    vBright = 0.35 + 0.15 * sin(sparkTime * 3.0 + phase * 6.2831) + flash;
+    vec4 mv = modelViewMatrix * vec4(position, 1.0);
+    gl_PointSize = clamp(sparkSize * sparkPixels * (0.7 + 0.8 * flash) / max(-mv.z, 1e-3), 1.5, 48.0);
+    gl_Position = projectionMatrix * mv;
+}
+`;
+const SPARK_FRAGMENT = /* glsl */ `
+uniform float sparkFade;
+varying float vBright;
+void main() {
+    float d = length(gl_PointCoord - 0.5) * 2.0;
+    if (d > 1.0) discard;
+    float core = exp(-d * d * 14.0);
+    float halo = exp(-d * d * 3.5) * 0.45;
+    vec3 colour = vec3(1.0, 0.85, 0.55) * core + vec3(1.0, 0.42, 0.08) * halo;
+    gl_FragColor = vec4(colour * vBright * sparkFade, 1.0);
+}
+`;
+
+/** The sparks: points on the hull over each lost section, hung off the holder (in its frame). */
+function addSparks(holder: Object3D, meshes: readonly Mesh[], sections: readonly { x: number; y: number; cosHalf: number }[], seed: string, modelLength: number): void {
+    holder.updateMatrixWorld(true);
+    const toHolder = holder.matrixWorld.clone().invert();
+    // the hull's faces with how much each lies over a lost section, in the holder's frame
+    const faces: { a: Vector3; b: Vector3; c: Vector3; weight: number }[] = [];
+    let total = 0;
+    const triangle = new Triangle();
+    for (const mesh of meshes) {
+        const position = mesh.geometry.getAttribute('position');
+        if (!position) continue;
+        const move = new Matrix4().multiplyMatrices(toHolder, mesh.matrixWorld);
+        const index = mesh.geometry.index;
+        const count = index ? index.count : position.count;
+        const at = (k: number) => new Vector3().fromBufferAttribute(position, index ? index.getX(k) : k).applyMatrix4(move);
+        for (let t = 0; t + 2 < count; t += 3) {
+            const a = at(t), b = at(t + 1), c = at(t + 2);
+            const middle = triangle.set(a, b, c).getMidpoint(new Vector3()).divideScalar(modelLength);
+            const weight = triangle.getArea() * overSection(middle.x, middle.y, sections) ** 2;
+            if (weight <= 0) continue;
+            faces.push({ a, b, c, weight });
+            total += weight;
+        }
+    }
+    if (total <= 0) return;
+    const random = randomFrom(hashUnit(seed + '/sparks'));
+    const count = SPARKS_PER_SECTION * sections.length;
+    const positions = new Float32Array(count * 3);
+    const phases = new Float32Array(count);
+    const normal = new Vector3();
+    for (let i = 0; i < count; i++) {
+        // a face by its weight, a point on it, a little out from it
+        let pick = random() * total;
+        let face = faces[faces.length - 1]!;
+        for (const f of faces) {
+            pick -= f.weight;
+            if (pick <= 0) { face = f; break; }
+        }
+        let u = random(), v = random();
+        if (u + v > 1) { u = 1 - u; v = 1 - v; }
+        const point = face.a.clone().addScaledVector(face.b.clone().sub(face.a), u).addScaledVector(face.c.clone().sub(face.a), v);
+        triangle.set(face.a, face.b, face.c).getNormal(normal);
+        point.addScaledVector(normal, modelLength * 0.004);
+        positions.set([point.x, point.y, point.z], i * 3);
+        phases[i] = random();
+    }
+    const geometry = new BufferGeometry();
+    geometry.setAttribute('position', new BufferAttribute(positions, 3));
+    geometry.setAttribute('phase', new BufferAttribute(phases, 1));
+    const material = new ShaderMaterial({
+        uniforms: { sparkSize: { value: 1 }, sparkPixels: { value: 1 }, sparkTime, sparkFade: { value: 1 } },
+        vertexShader: SPARK_VERTEX,
+        fragmentShader: SPARK_FRAGMENT,
+        blending: AdditiveBlending,
+        transparent: true,
+        depthWrite: false,
+    });
+    const sparks = new Points(geometry, material);
+    sparks.name = 'damage sparks';
+    sparks.raycast = () => { }; // not picked: the hull is
+    // drawn with the models, after the hull, depth-tested against it (drawOrder.ts)
+    sparks.userData.renderLayer = 1;
+    sparks.userData.solid3D = true;
+    sparks.userData.afterModel = true;
+    const scale = new Vector3();
+    sparks.onBeforeRender = (renderer, _scene, camera) => {
+        // a spark's size, world units, and pixels per world unit at distance 1
+        scale.setFromMatrixScale(holder.matrixWorld);
+        material.uniforms.sparkSize!.value = SPARK_SIZE * modelLength * scale.x;
+        const fov = (camera as { fov?: number }).fov ?? 45;
+        material.uniforms.sparkPixels!.value = renderer.getDrawingBufferSize(drawing).y / (2 * Math.tan(fov * Math.PI / 360));
+        // gone as the model turns into its side's colour (zoomed out), and with the model's fade
+        material.uniforms.sparkFade!.value = (1 - overlayAlpha.value) * ((holder.userData.sparkOpacity as number | undefined) ?? 1);
+    };
+    holder.add(sparks);
+    holder.userData.sparks = sparks;
+}
+
+const drawing = new Vector2();
+
+/**
+ * The soot, for modelCavity's patch. Vertex: the point in the ship's frame. Fragment: how sooted it is (wearSoot),
+ * darkening the base colour (after the texture) and dulling the shine.
+ */
+export const WEAR_VERTEX_DECLARATIONS = /* glsl */ `
+uniform mat4 modelWearToShip;
+varying vec3 vWearPosition;
+`;
+export const WEAR_VERTEX = /* glsl */ `
+vWearPosition = (modelWearToShip * modelMatrix * vec4(transformed, 1.0)).xyz;
+`;
+export const WEAR_DECLARATIONS = /* glsl */ `
+uniform float modelWear;
+uniform float modelWearSeed;
+uniform vec4 modelWearSections[${MAX_LOST_SECTIONS}];
+varying vec3 vWearPosition;
+float wearHash(vec3 p) {
+    p = fract(p * 0.3183099 + 0.1);
+    p *= 17.0;
+    return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
+}
+float wearNoise(vec3 x) {
+    vec3 i = floor(x);
+    vec3 f = fract(x);
+    f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(mix(wearHash(i), wearHash(i + vec3(1, 0, 0)), f.x), mix(wearHash(i + vec3(0, 1, 0)), wearHash(i + vec3(1, 1, 0)), f.x), f.y),
+               mix(mix(wearHash(i + vec3(0, 0, 1)), wearHash(i + vec3(1, 0, 1)), f.x), mix(wearHash(i + vec3(0, 1, 1)), wearHash(i + vec3(1, 1, 1)), f.x), f.y), f.z);
+}
+float wearFbm(vec3 p) {
+    float v = 0.0;
+    float a = 0.5;
+    for (int i = 0; i < 4; i++) {
+        v += a * wearNoise(p);
+        p = p * 2.03 + 17.1;
+        a *= 0.5;
+    }
+    return v / 0.9375;
+}
+// 0 clean .. 1 black with soot
+float wearSoot() {
+    float section = 0.0;
+    vec2 d = vWearPosition.xy;
+    float r = length(d);
+    for (int i = 0; i < ${MAX_LOST_SECTIONS}; i++) {
+        vec4 s = modelWearSections[i];
+        if (s.w <= 0.0 || r < 1e-4) continue;
+        float c = dot(d / r, s.xy);
+        section = max(section, clamp((c - (s.z - 0.15)) / 0.25, 0.0, 1.0) * clamp((r - 0.03) / 0.17, 0.0, 1.0));
+    }
+    float cover = clamp(modelWear + section * ${WEAR_SECTION_COVER.toFixed(3)}, 0.0, ${WEAR_COVER_MOST.toFixed(3)});
+    if (cover <= 0.0) return 0.0;
+    vec3 p = vWearPosition * ${WEAR_FREQUENCY.toFixed(1)} + modelWearSeed;
+    float n = wearFbm(p);
+    // the noise lies round 0.5 (spread ~0.12): cover moves the cut across it; blots darkest in their middle
+    float cut = 0.28 + 0.45 * cover;
+    float soot = smoothstep(-0.01, 0.1, cut - n);
+    // a finer grain through it, and the darkest over a lost section
+    soot *= 0.65 + 0.35 * wearNoise(p * 5.0);
+    return clamp(soot * (0.75 + 0.25 * section), 0.0, 1.0);
+}
+`;
+/** After the base colour and its texture. */
+export const WEAR_COLOUR = /* glsl */ `
+float modelSoot = (modelWear > 0.0 || modelWearSections[0].w > 0.0) ? wearSoot() : 0.0;
+diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.09, 0.08, 0.07), modelSoot * 0.9);
+`;
+/** After the roughness and metalness (a lit material): soot is dull. */
+export const WEAR_ROUGHNESS = /* glsl */ `
+roughnessFactor = mix(roughnessFactor, 1.0, modelSoot);
+`;
+export const WEAR_METALNESS = /* glsl */ `
+metalnessFactor = mix(metalnessFactor, 0.0, modelSoot * 0.8);
+`;

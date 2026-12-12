@@ -13,6 +13,7 @@
 // THREE while loading, which the lobby (no THREE) must never do. gamedata, shipManager, ew,
 // weaponManager, damageManager, UI, gameOptions, the sprites, HexRegion and coordinateConverter
 // are read from window at call time. Oddities kept as they are: see TYPESCRIPT_CLIENT_REFACTOR.md.
+import { noteLostArcs } from '../modelDamageState';
 import { mathlib } from '../../mathlib';
 import { cinematicReplay } from '../replaySettings';
 import type { Point } from '../../types/geometry';
@@ -2167,6 +2168,7 @@ export function createShipIcon(): ShipIconConstructor {
         let key = sections.map(function (s: SectionArc) { return s.location + '@' + Math.round(s.start) + '-' + Math.round(s.end); }).join(',');
         if (key === this.lostSectionsKey) return;
         this.lostSectionsKey = key;
+        noteLostArcs(this, sections); //the 3D model's damage (modelDamageState.ts)
 
         let sprite = this.shipSprite;
         if (sections.length === 0) {

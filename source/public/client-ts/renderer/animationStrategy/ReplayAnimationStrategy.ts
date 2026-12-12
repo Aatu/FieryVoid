@@ -15,6 +15,7 @@
 // game's Animation (their constructors still call the game's, which is window.Animation by then).
 // The loader passes in whatever window.Animation is at that point, so the port does the same.
 // See TYPESCRIPT_CLIENT_REFACTOR.md.
+import { noteWear, structureWear } from '../modelDamageState';
 import { inheritLegacyConstructor, legacyPrototype } from '../../legacyCompat';
 import { mathlib } from '../../mathlib';
 import type { ThreeObject } from '../../types/three';
@@ -1792,6 +1793,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
 
             let before = window.ShipIcon.getLostSections(ship, turn);
             icon.setLostSections(before);
+            noteWear(icon, structureWear(ship, turn)); //the 3D model's soot as the turn opens (modelDamage.ts)
 
             let times = shotOff[ship.id] || {};
             let losses = window.ShipIcon.getLostSections(ship, turn + 1).filter(function (location) {
