@@ -12,9 +12,10 @@ import { CAMO_SCALE_LIMITS, resolveCamo, type CamoOverrides } from '../renderer/
 import { DECAL_GRID_LIMITS, resolveDecalFields, type DecalOverrides } from '../renderer/modelDecal';
 import { playerButton, type MaterialColour, type PlayerToggle } from './materialColours';
 import { PLAYER_DECAL_FIELDS } from '../renderer/playerEditable';
+import { TEXT_FONTS, TEXT_LIMITS, cleanText, resolveTextFields, type TextOverrides } from '../renderer/modelText';
 
 /** A level's own fields of a material's settings: each left out takes the level under it. */
-export interface MaterialSettings { camo: CamoOverrides; decal: DecalOverrides }
+export interface MaterialSettings { camo: CamoOverrides; decal: DecalOverrides; text: TextOverrides }
 
 export interface MaterialWindowOptions {
     name: string;
@@ -41,6 +42,7 @@ export interface MaterialWindowOptions {
 
 type CamoField = keyof CamoOverrides;
 type DecalField = keyof DecalOverrides;
+type TextField = keyof TextOverrides;
 
 export function materialWindow() {
     const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -57,11 +59,28 @@ export function materialWindow() {
     const colour = $<HTMLInputElement>('seDecalColour');
     const clear = $<HTMLInputElement>('seDecalClear');
     const baseColour = $<HTMLInputElement>('seMaterialColour');
+    // the text (modelText.ts)
+    const textSource = $<HTMLSelectElement>('seTextSource');
+    const textText = $<HTMLInputElement>('seTextText');
+    const textFont = $<HTMLSelectElement>('seTextFont');
+    const textBold = $<HTMLInputElement>('seTextBold');
+    const textItalic = $<HTMLInputElement>('seTextItalic');
+    const textColour = $<HTMLInputElement>('seTextColour');
+    const textStrokeOn = $<HTMLInputElement>('seTextStrokeOn');
+    const textStroke = $<HTMLInputElement>('seTextStroke');
+    const textStrokeWidth = $<HTMLInputElement>('seTextStrokeWidth');
+    const textSpacing = $<HTMLInputElement>('seTextSpacing');
+    const textMargin = $<HTMLInputElement>('seTextMargin');
+    const textAlign = $<HTMLSelectElement>('seTextAlign');
+    const textMirror = $<HTMLInputElement>('seTextMirror');
+    const textFlip = $<HTMLInputElement>('seTextFlip');
+    textFont.replaceChildren(...TEXT_FONTS.map((font) => Object.assign(document.createElement('option'), { value: font.name, textContent: font.name })));
+    textText.maxLength = 5;
     let options: MaterialWindowOptions | null = null;
-    let own: MaterialSettings = { camo: {}, decal: {} };
+    let own: MaterialSettings = { camo: {}, decal: {}, text: {} };
 
     /** A field's use-default button, in its input's label. */
-    const defaultButton = (input: HTMLInputElement, reset: () => void) => {
+    const defaultButton = (input: HTMLElement, reset: () => void) => {
         const button = Object.assign(document.createElement('button'), { type: 'button', className: 'se-mw-default', textContent: '↺' });
         button.addEventListener('click', (event) => {
             event.preventDefault();
@@ -75,6 +94,14 @@ export function materialWindow() {
     const resetCamo = (field: CamoField) => () => {
         const { [field]: _, ...rest } = own.camo;
         own = { ...own, camo: rest };
+        send();
+    };
+    const textFields: [TextField, HTMLElement][] = [['source', textSource], ['text', textText], ['font', textFont], ['bold', textBold],
+        ['italic', textItalic], ['colour', textColour], ['stroke', textStrokeOn], ['strokeWidth', textStrokeWidth], ['spacing', textSpacing],
+        ['margin', textMargin], ['align', textAlign], ['mirror', textMirror], ['flip', textFlip]];
+    const resetText = (field: TextField) => () => {
+        const { [field]: _, ...rest } = own.text;
+        own = { ...own, text: rest };
         send();
     };
     const resetDecal = (field: DecalField) => () => {
@@ -93,7 +120,7 @@ export function materialWindow() {
     });
     // each player-settable field's player-editable button (playerEditable.ts), in its label (the base colour's: no
     // field); for the open material
-    const playerFieldInputs = { symbol, colour: colourOn, clear };
+    const playerFieldInputs = { symbol, colour: colourOn, clear, text: textText };
     const playerButtons = [undefined, ...PLAYER_DECAL_FIELDS].map((field) => {
         const button = playerButton('', {
             state: (_, f) => options?.player?.state(options.name, f) ?? { editable: false, own: false },
@@ -108,6 +135,7 @@ export function materialWindow() {
     });
     const camoButtons = camoFields.map(([field, input]) => [field, input, defaultButton(input, resetCamo(field))] as const);
     const decalButtons = decalFields.map(([field, input]) => [field, input, defaultButton(input, resetDecal(field))] as const);
+    const textButtons = textFields.map(([field, input]) => [field, input, defaultButton(input, resetText(field))] as const);
 
     const fill = () => {
         if (!options) return;
@@ -129,18 +157,37 @@ export function materialWindow() {
         for (const [, input] of camoFields) input.disabled = !editable;
         for (const [field, input] of decalFields) if (field !== 'show') input.disabled = !editable || !d.show;
         colour.disabled = !editable || !d.show || d.colour === null;
+        const t = resolveTextFields(options.under.text, own.text);
+        textSource.value = t.source;
+        if (document.activeElement !== textText) textText.value = t.text;
+        textFont.value = t.font;
+        textBold.checked = t.bold;
+        textItalic.checked = t.italic;
+        textColour.value = t.colour;
+        textStrokeOn.checked = t.stroke !== null;
+        textStroke.value = t.stroke ?? '#000000';
+        textStrokeWidth.value = String(t.strokeWidth);
+        textSpacing.value = String(t.spacing);
+        textMargin.value = String(t.margin);
+        textAlign.value = t.align;
+        textMirror.checked = t.mirror;
+        textFlip.checked = t.flip;
+        for (const [field, input] of textFields) if (field !== 'source') (input as HTMLInputElement).disabled = t.source === 'none' || (field === 'text' && t.source !== 'free');
+        textStroke.disabled = t.source === 'none' || t.stroke === null;
+        textStrokeWidth.disabled ||= t.stroke === null;
         // a field set at this level: marked, with its use-default button
         const title = `Use ${options.underName}`;
         baseColour.value = options.colour.value();
         mark(baseColour, colourButton, options.colour.own(), title);
         for (const [field, input, button] of camoButtons) mark(input, button, field in own.camo, title);
         for (const [field, input, button] of decalButtons) mark(input, button, field in own.decal, title);
+        for (const [field, input, button] of textButtons) mark(input, button, field in own.text, title);
         for (const button of playerButtons) {
             button.hidden = !options.player;
             button.refresh();
         }
     };
-    const mark = (input: HTMLInputElement, button: HTMLButtonElement, set: boolean, title: string) => {
+    const mark = (input: HTMLElement, button: HTMLButtonElement, set: boolean, title: string) => {
         // always there (nothing moves): greyed out while the field already takes the default
         button.disabled = !set;
         button.title = set ? title : `Already ${title.replace(/^Use /, '')}`;
@@ -159,6 +206,28 @@ export function materialWindow() {
         own = { ...own, decal: { ...own.decal, [field]: value } };
         send();
     };
+    const setText = (field: TextField, value: TextOverrides[TextField]) => {
+        own = { ...own, text: { ...own.text, [field]: value } };
+        send();
+    };
+    const numberField = (input: HTMLInputElement, field: 'strokeWidth' | 'spacing' | 'margin') => input.addEventListener('input', () => {
+        const value = Number(input.value), [min, max] = TEXT_LIMITS[field];
+        if (input.value.trim() !== '' && Number.isFinite(value) && value >= min && value <= max) setText(field, value);
+    });
+    textSource.addEventListener('change', () => setText('source', textSource.value as TextOverrides['source']));
+    textText.addEventListener('input', () => setText('text', cleanText(textText.value)));
+    textFont.addEventListener('change', () => setText('font', textFont.value));
+    textBold.addEventListener('change', () => setText('bold', textBold.checked));
+    textItalic.addEventListener('change', () => setText('italic', textItalic.checked));
+    textColour.addEventListener('input', () => setText('colour', textColour.value));
+    textStrokeOn.addEventListener('change', () => setText('stroke', textStrokeOn.checked ? textStroke.value : null));
+    textStroke.addEventListener('input', () => setText('stroke', textStroke.value));
+    numberField(textStrokeWidth, 'strokeWidth');
+    numberField(textSpacing, 'spacing');
+    numberField(textMargin, 'margin');
+    textAlign.addEventListener('change', () => setText('align', textAlign.value as TextOverrides['align']));
+    textMirror.addEventListener('change', () => setText('mirror', textMirror.checked));
+    textFlip.addEventListener('change', () => setText('flip', textFlip.checked));
     random.addEventListener('change', () => setCamo('random', random.checked));
     turn.addEventListener('change', () => setCamo('turn', turn.checked));
     mirror.addEventListener('change', () => setCamo('mirror', mirror.checked));
@@ -187,6 +256,8 @@ export function materialWindow() {
         own = structuredClone(given.own);
         $('seMaterialWindowName').textContent = given.name;
         $('seMaterialWindowNoTexture').hidden = given.hasTexture;
+        // no texture: no pattern or symbol fields (the window short enough for the text's)
+        $('seMaterialWindowFields').hidden = !given.hasTexture;
         $('seMaterialWindowHelp').textContent = given.help;
         reroll.hidden = !given.reroll;
         panel.hidden = false;

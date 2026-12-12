@@ -76,7 +76,7 @@ export function playerToggleOf(get: () => PlayerEditable | undefined, set: (mark
     };
 }
 
-const FIELD_WORDS: Record<PlayerDecalField, string> = { symbol: 'which symbol', colour: 'the symbol\'s colour', clear: 'the symbol\'s transparent background' };
+const FIELD_WORDS: Record<PlayerDecalField, string> = { symbol: 'which symbol', colour: 'the symbol\'s colour', clear: 'the symbol\'s transparent background', text: 'the free text' };
 
 /** A player-editable button: lit when a player may set it (refresh: after the marks change elsewhere). */
 export function playerButton(name: string, toggle: PlayerToggle, field?: PlayerDecalField): HTMLButtonElement & { refresh(): void } {

@@ -46,6 +46,7 @@ export const CATALOG_PATH = 'img/3d/ships.json';
 import { parseColours } from './modelColours';
 import { parseCamo, resolveCamo, type CamoOverrides, type CamoSettings } from './modelCamo';
 import { parsePlayerEditable, type PlayerEditable } from './playerEditable';
+import { parseTexts, resolveText, type TextOverrides, type TextSettings } from './modelText';
 import { parseDecals, resolveDecal, type DecalOverrides, type DecalSettings } from './modelDecal';
 import { ASTEROID_CLASSES, asteroidPath, setAsteroidLook, setClassLook } from './asteroids3D';
 
@@ -138,13 +139,13 @@ export function parseLaunch(given: unknown): Partial<LaunchSettings> | null {
 
 export interface ShipModelEntry {
     model: string; scale?: number; height?: number; materials?: Record<string, string>; spin?: SpinSettings;
-    systems?: SystemPositionsEntry; camo?: Record<string, CamoOverrides>; decal?: Record<string, DecalOverrides>; player?: PlayerEditable; launch?: Partial<LaunchSettings>; dock?: Partial<LaunchSettings>; [more: string]: unknown
+    systems?: SystemPositionsEntry; camo?: Record<string, CamoOverrides>; decal?: Record<string, DecalOverrides>; text?: Record<string, TextOverrides>; player?: PlayerEditable; launch?: Partial<LaunchSettings>; dock?: Partial<LaunchSettings>; [more: string]: unknown
 }
 /** materials: the class's own colours; palette: its faction's (under the class's own). */
 /** camo, decal: the pattern and symbol by material as they apply (the class's fields over the faction's over the defaults). */
 export interface ModelSettings {
     path: string; scale: number; height: number; materials: Record<string, string>; palette: Record<string, string>;
-    camo: Record<string, CamoSettings>; decal: Record<string, DecalSettings | null>; spin: SpinSettings | null
+    camo: Record<string, CamoSettings>; decal: Record<string, DecalSettings | null>; text: Record<string, TextSettings | null>; spin: SpinSettings | null
 }
 
 /** Most turns a minute a spin may have (either way). */
@@ -197,6 +198,11 @@ export function parseCatalog(json: unknown): Record<string, ShipModelEntry> {
             if (Object.keys(decals).length) entry.decal = decals;
             else delete entry.decal;
         }
+        if (entry.text !== undefined) {
+            const texts = parseTexts(entry.text);
+            if (Object.keys(texts).length) entry.text = texts;
+            else delete entry.text;
+        }
         if (entry.player !== undefined) {
             const player = parsePlayerEditable(entry.player);
             if (player) entry.player = player;
@@ -235,6 +241,8 @@ export class ShipModelCatalog {
     private factionCamos: Record<string, Record<string, CamoOverrides>> = {};
     /** The factions' symbol defaults ("_factions"' decal). */
     private factionDecalSets: Record<string, Record<string, DecalOverrides>> = {};
+    /** The factions' text defaults ("_factions"' text: modelText.ts). */
+    private factionTextSets: Record<string, Record<string, TextOverrides>> = {};
     /** The factions' player-editable marks ("_factions"' player: playerEditable.ts). */
     private factionPlayers: Record<string, PlayerEditable> = {};
     /** Counts every change (the 3D view lays the camo again on a change: ShipModels3D). */
@@ -254,10 +262,13 @@ export class ShipModelCatalog {
                 this.palettes = parsePalettes((json as Record<string, unknown> | null)?.[FACTIONS_ENTRY]);
                 this.factionCamos = parseFactionCamo((json as Record<string, unknown> | null)?.[FACTIONS_ENTRY]);
                 this.factionDecalSets = parseFactionDecals((json as Record<string, unknown> | null)?.[FACTIONS_ENTRY]);
+                this.factionTextSets = {};
                 this.factionPlayers = {};
                 const factions = (json as Record<string, unknown> | null)?.[FACTIONS_ENTRY];
                 if (factions && typeof factions === 'object') {
                     for (const [name, entry] of Object.entries(factions as Record<string, { player?: unknown } | null>)) {
+                        const texts = parseTexts((entry as { text?: unknown } | null)?.text);
+                        if (Object.keys(texts).length) this.factionTextSets[name] = texts;
                         const player = parsePlayerEditable(entry?.player);
                         if (player) this.factionPlayers[name] = player;
                     }
@@ -306,7 +317,7 @@ export class ShipModelCatalog {
     }
 
     /** The pattern and symbol of each material as they apply: the class's fields over the faction's over the defaults. */
-    private textureSettings(entry: ShipModelEntry, faction: string | undefined): Pick<ModelSettings, 'camo' | 'decal'> {
+    private textureSettings(entry: ShipModelEntry, faction: string | undefined): Pick<ModelSettings, 'camo' | 'decal' | 'text'> {
         const factionCamo = this.factionCamo(faction), factionDecals = this.factionDecals(faction);
         const camo: Record<string, CamoSettings> = {}, decal: Record<string, DecalSettings | null> = {};
         for (const name of new Set([...Object.keys(factionCamo), ...Object.keys(entry.camo ?? {})])) {
@@ -315,7 +326,11 @@ export class ShipModelCatalog {
         for (const name of new Set([...Object.keys(factionDecals), ...Object.keys(entry.decal ?? {})])) {
             decal[name] = resolveDecal(factionDecals[name], entry.decal?.[name]);
         }
-        return { camo, decal };
+        const factionTexts = this.factionTexts(faction), text: Record<string, TextSettings | null> = {};
+        for (const name of new Set([...Object.keys(factionTexts), ...Object.keys(entry.text ?? {})])) {
+            text[name] = resolveText(factionTexts[name], entry.text?.[name]);
+        }
+        return { camo, decal, text };
     }
 
     /** A faction's player-editable marks (a copy); none: {}. */
@@ -327,6 +342,21 @@ export class ShipModelCatalog {
     setFactionPlayer(faction: string, marks: PlayerEditable): void {
         if (marks.materials || marks.decal) this.factionPlayers[faction] = structuredClone(marks);
         else delete this.factionPlayers[faction];
+        this.version++;
+    }
+
+    /** A faction's text fields (a copy), by material name; none: {}. */
+    factionTexts(faction: string | undefined): Record<string, TextOverrides> {
+        return structuredClone(faction ? this.factionTextSets[faction] ?? {} : {});
+    }
+
+    /** The showcase's change to a faction's text fields for a material (null or empty: none). */
+    setFactionText(faction: string, material: string, settings: TextOverrides | null): void {
+        const texts = this.factionTexts(faction);
+        if (settings && Object.keys(settings).length) texts[material] = { ...settings };
+        else delete texts[material];
+        if (Object.keys(texts).length) this.factionTextSets[faction] = texts;
+        else delete this.factionTextSets[faction];
         this.version++;
     }
 

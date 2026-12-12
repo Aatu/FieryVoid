@@ -326,8 +326,28 @@ $appearance = isset($_GET['appearance'], $_GET['faction']) && is_string($_GET['a
             <label class="se-check"><input type="checkbox" id="seDecalColourOn"> Symbol colour <input type="color" id="seDecalColour"></label>
             <label class="se-check"><input type="checkbox" id="seDecalClear"> Transparent background</label>
             <p class="se-help">Symbols count from 0 at the top left, along the rows. The background is the material's colour in the colour list, unless transparent. A symbol replaces the pattern on this material.</p>
-            <p id="seMaterialWindowHelp" class="se-help"></p>
         </div>
+        <!-- Text (renderer/modelText.ts): the ship's name or a short free text drawn on the material (no texture needed) -->
+        <div id="seTextFields">
+            <div class="se-system-head se-materials-head"><span class="se-system-label">Text</span></div>
+            <label class="se-check">Shows <select id="seTextSource"><option value="none">No text</option><option value="name">The ship's name</option><option value="free">Free text</option></select></label>
+            <label class="se-check">Text <input id="seTextText" type="text" maxlength="5" size="6"></label>
+            <label class="se-check">Font <select id="seTextFont"></select></label>
+            <label class="se-check"><input type="checkbox" id="seTextBold"> Bold</label>
+            <label class="se-check"><input type="checkbox" id="seTextItalic"> Italic</label>
+            <label class="se-check">Colour <input type="color" id="seTextColour"></label>
+            <label class="se-check"><input type="checkbox" id="seTextStrokeOn"> Stroke <input type="color" id="seTextStroke"></label>
+            <div class="se-xyz">
+                <label>Stroke width <input id="seTextStrokeWidth" type="number" min="0" max="0.5" step="0.01"></label>
+                <label>Spacing <input id="seTextSpacing" type="number" min="-0.2" max="1" step="0.02"></label>
+                <label>Margin <input id="seTextMargin" type="number" min="0" max="0.45" step="0.01"></label>
+            </div>
+            <label class="se-check">Align <select id="seTextAlign"><option value="left">Left</option><option value="center">Centre</option><option value="right">Right</option></select></label>
+            <label class="se-check"><input type="checkbox" id="seTextMirror"> Mirror</label>
+            <label class="se-check"><input type="checkbox" id="seTextFlip"> Upside down</label>
+            <p class="se-help">Free text: at most 5 characters; players may write their own where allowed (👤). Stroke width, spacing: of the letters' height; margin: of the stencil's. Mirror or turn the text if the stencil's UVs run the other way.</p>
+        </div>
+        <p id="seMaterialWindowHelp" class="se-help"></p>
     </aside>
     <div id="shipWindowsReact" style="position:fixed; inset:0; pointer-events:none; z-index:10001;"></div>
     <div id="systemInfoReact" style="position:fixed; inset:0; pointer-events:none; z-index:20000;"></div>

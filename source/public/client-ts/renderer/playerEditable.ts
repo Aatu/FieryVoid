@@ -7,11 +7,12 @@
 //
 // - materials: the material colours a player may set;
 // - decal: the symbol fields (renderer/modelDecal.ts) a player may set, by material: which symbol, its colour, and
-//   whether its background is transparent.
+//   whether its background is transparent; and text: a text material's free text (renderer/modelText.ts).
 // The server checks a customization against the same marks (ShipCustomization::allowed*).
+import { cleanText } from './modelText';
 
 /** The symbol fields a player can be let set. */
-export const PLAYER_DECAL_FIELDS = ['symbol', 'colour', 'clear'] as const;
+export const PLAYER_DECAL_FIELDS = ['symbol', 'colour', 'clear', 'text'] as const;
 export type PlayerDecalField = typeof PLAYER_DECAL_FIELDS[number];
 
 /** A level's player-editable marks: true (a player may set it) or false (may not); left out: the level under it's. */
@@ -80,8 +81,8 @@ export function materialPlayerEditable(name: string, faction: PlayerEditable | u
     return isPlayerEditable(name, undefined, faction, own);
 }
 
-/** A player's settings of one material's symbol: which, its colour, its background cleared. */
-export interface DecalCustomization { symbol?: number; colour?: string; clear?: boolean }
+/** A player's settings of one material's symbol (which, its colour, its background cleared) or its free text (modelText.ts). */
+export interface DecalCustomization { symbol?: number; colour?: string; clear?: boolean; text?: string }
 
 /** A player's customization of one ship (sent with the ship, ShipCustomization.php): material colours, symbols. */
 export interface ShipCustomization { materials?: Record<string, string>; decal?: Record<string, DecalCustomization> }
@@ -105,6 +106,7 @@ export function parseCustomization(given: unknown): ShipCustomization {
             if (Number.isInteger(fields.symbol) && (fields.symbol as number) >= 0) own.symbol = fields.symbol as number;
             if (typeof fields.colour === 'string' && /^#[0-9a-f]{6}$/i.test(fields.colour)) own.colour = fields.colour.toLowerCase();
             if (typeof fields.clear === 'boolean') own.clear = fields.clear;
+            if (typeof fields.text === 'string') own.text = cleanText(fields.text);
             if (Object.keys(own).length) decal[name] = own;
         }
         if (Object.keys(decal).length) out.decal = decal;

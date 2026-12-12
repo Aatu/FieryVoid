@@ -4,7 +4,7 @@
  * sent with the ship as $ship->customization (client-ts/renderer/playerEditable.ts ShipCustomization):
  *
  *     { "materials": { "Narn striped hull": "#7f3021" },
- *       "decal": { "Narn symbols": { "symbol": 45, "colour": "#e0c040", "clear": true } } }
+ *       "decal": { "Narn symbols": { "symbol": 45, "colour": "#e0c040", "clear": true }, "Ship number": { "text": "042" } } }
  *
  * A player may set only what img/3d/ships.json marks player-editable for the ship's class, else its faction ("player"
  * marks, set in the ship editor and the showcase): allowedMaterials, decalFieldAllowed. validate() checks a customization against them.
@@ -98,11 +98,12 @@ class ShipCustomization
             if (!is_string($name) || $name === '' || strlen($name) > self::MAX_NAME) return array('Bad material name.', null);
             if (!is_array($fields)) return array('The symbol of ' . $name . ' must be { symbol, colour, clear }.', null);
             foreach ($fields as $field => $value) {
-                if (!in_array($field, array('symbol', 'colour', 'clear'), true)) return array('A symbol has no ' . $field . ' a player can set.', null);
+                if (!in_array($field, array('symbol', 'colour', 'clear', 'text'), true)) return array('A symbol has no ' . $field . ' a player can set.', null);
                 if (!self::decalFieldAllowed($phpclass, $faction, $name, $field)) return array('The symbol ' . $field . ' of ' . $name . ' is not player-editable on this ship.', null);
                 if ($field === 'symbol' && (!is_int($value) || $value < 0 || $value > self::MAX_SYMBOL)) return array('Symbol of ' . $name . ' must be 0..' . self::MAX_SYMBOL . '.', null);
                 if ($field === 'colour' && (!is_string($value) || !preg_match('/^#[0-9a-fA-F]{6}$/', $value))) return array('Symbol colour of ' . $name . ' must be #rrggbb.', null);
                 if ($field === 'clear' && !is_bool($value)) return array('Transparent background of ' . $name . ' must be true or false.', null);
+                if ($field === 'text' && !ShipEditorSaving::freeText($value)) return array('Text of ' . $name . ' must be at most ' . ShipEditorSaving::TEXT_MAX . ' characters.', null);
                 $out['decal'][$name][$field] = $field === 'colour' ? strtolower($value) : $value;
             }
             if (isset($out['decal'][$name])) ksort($out['decal'][$name]);

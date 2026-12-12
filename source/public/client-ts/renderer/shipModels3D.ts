@@ -685,10 +685,15 @@ export class ShipModels3D {
         // the camo (modelCamo.ts): each ship's own, laid again after any change to the settings (the editor)
         if (!asteroid) {
             const seed = camoSeed(icon.ship) + (hull.fighter ? '/' + (icon.fighterSprites ?? []).indexOf(hull.sprite) : '');
-            const camoKey = this.catalog.version + '|' + seed;
+            // texts (modelText.ts): the ship's name, the player's own free texts
+            const own: Record<string, string> = {};
+            for (const [name, fields] of Object.entries(parseCustomization(icon.ship.customization).decal ?? {})) if (fields.text !== undefined) own[name] = fields.text;
+            // the editor's ship has no name: its class's for a preview
+            const camoKey = this.catalog.version + '|' + seed + '|' + (icon.ship.name ?? '') + '|' + JSON.stringify(own);
             if (holder.userData.camoKey !== camoKey) {
                 fadeModel(holder, 1, null); // back to the shared materials first (the fade copies again below)
-                applyCamo(holder, settings.camo, seed, settings.decal);
+                applyCamo(holder, settings.camo, seed, settings.decal,
+                    { settings: settings.text ?? {}, shipName: icon.ship.name || (icon.ship as { shipClass?: string }).shipClass, own, requestRender: this.onLoaded });
                 holder.userData.camoKey = camoKey;
             }
         }

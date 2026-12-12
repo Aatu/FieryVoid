@@ -1,11 +1,12 @@
 // The player's Appearance window (shipEditor.php?appearance=<phpclass>&faction=<faction>, opened by the lobby in an
 // iframe over the fleet list: lobbyAppearance.ts). Shows one ship and only what ships.json lets a player set
-// (playerEditable.ts): material colours, and a symbol's number, colour and transparent background. No ship list, nothing
+// (playerEditable.ts): material colours, a symbol's number, colour and transparent background, and a free text (its hull number). No ship list, nothing
 // saved here: Done hands the customization to the lobby (postMessage), which keeps it on the ship until the fleet is
 // readied (or saved). Each change is drawn as the game draws it: the shown ship carries the customization
 // (shipModels3D.ts withCustomization).
 //
 //     to the lobby: { type: 'fv-appearance', customization: ShipCustomization | null } (Done), { type: 'fv-appearance' } (Cancel)
+import { TEXT_MAX, cleanText, type TextSettings } from '../renderer/modelText';
 import type { Object3D } from 'three';
 import { ShipEditorView, shipsFromReply } from './shipEditor';
 import { shipModelCatalog } from '../renderer/shipModelCatalog';
@@ -155,6 +156,22 @@ export async function startAppearance(phpclass: string, faction: string): Promis
         }
     };
 
+    /** A text material's free text (modelText.ts): at most TEXT_MAX characters; empty: no text. */
+    const textRow = (name: string, own: TextSettings) => {
+        list.append(element('div', { className: 'se-appearance-heading', textContent: name }));
+        const input = element('input', { type: 'text', maxLength: TEXT_MAX, size: TEXT_MAX + 1, value: customization.decal?.[name]?.text ?? own.text, className: 'se-appearance-text' });
+        const refresh = row('Text', [input], () => customization.decal?.[name]?.text !== undefined, () => {
+            setDecal(name, 'text', null);
+            input.value = own.text;
+        }, own.text ? `The ship's own text: ${own.text}` : 'No text');
+        input.addEventListener('input', () => {
+            const text = cleanText(input.value);
+            setDecal(name, 'text', text === own.text ? null : text);
+            refresh();
+        });
+        refresh();
+    };
+
     // the list, once, from the first model in (a change builds the model again: onModel comes again)
     let listed = false;
     view.onModel = (model: Object3D | null) => {
@@ -167,10 +184,14 @@ export async function startAppearance(phpclass: string, faction: string): Promis
         }
         for (const [name, colour] of [...colours].sort(([a], [b]) => a.localeCompare(b))) colourRow(name, colour);
         const symbols = Object.entries(settings.decal)
-            .filter((pair): pair is [string, DecalSettings] => pair[1] !== null && PLAYER_DECAL_FIELDS.some((field) => editable(pair[0], field)))
+            .filter((pair): pair is [string, DecalSettings] => pair[1] !== null && PLAYER_DECAL_FIELDS.some((field) => field !== 'text' && editable(pair[0], field)))
             .sort(([a], [b]) => a.localeCompare(b));
         for (const [name, own] of symbols) symbolRows(name, own);
-        status.textContent = colours.size || symbols.length ? '' : 'Nothing on this ship can be changed yet.';
+        const texts = Object.entries(settings.text ?? {})
+            .filter((pair): pair is [string, TextSettings] => pair[1]?.source === 'free' && editable(pair[0], 'text'))
+            .sort(([a], [b]) => a.localeCompare(b));
+        for (const [name, own] of texts) textRow(name, own);
+        status.textContent = colours.size || symbols.length || texts.length ? '' : 'Nothing on this ship can be changed yet.';
     };
     status.textContent = 'Loading the model…';
     view.show({ ...ship, faction });

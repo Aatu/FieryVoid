@@ -2,6 +2,7 @@
 // named material of the faction's models, once, with a colour: the faction's default for it. A ship's material takes,
 // in order, its class's own colour (the editor's material list), the faction's, the model's (modelColours.ts). A change
 // shows at once on every showcased ship that has no colour of its own for that material; Save writes the palette.
+import { resolveText, type TextOverrides } from '../renderer/modelText';
 import type { Object3D } from 'three';
 import { modelColourOf, modelMaterials, repaint } from '../renderer/modelColours';
 import type { ShipModelCatalog } from '../renderer/shipModelCatalog';
@@ -37,11 +38,11 @@ const asText = (palette: Record<string, string>, camo: Record<string, CamoOverri
 
 /** Sends a faction's palette and camo defaults to shipEditorSave.php, which writes them into img/3d/ships.json. */
 export async function postPalette(faction: string, palette: Record<string, string>, camo: Record<string, CamoOverrides> = {},
-    decal: Record<string, DecalOverrides> = {}, player: PlayerEditable = {}): Promise<SaveResult> {
+    decal: Record<string, DecalOverrides> = {}, player: PlayerEditable = {}, text: Record<string, TextOverrides> = {}): Promise<SaveResult> {
     try {
         const response = await fetch('shipEditorSave.php', {
             method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ faction, palette, camo, decal, player })
+            body: JSON.stringify({ faction, palette, camo, decal, player, text })
         });
         const body = await response.json().catch(() => ({})) as { error?: string; file?: string };
         if (!response.ok) return { ok: false, message: body.error ?? `Not saved (${response.status})` };
@@ -73,9 +74,9 @@ export function editPalette(options: {
     saveButton.hidden = !canSave;
     let root: Object3D | null = null;
     const state = () => asText(catalog.palette(faction), catalog.factionCamo(faction)) + JSON.stringify(Object.entries(catalog.factionDecals(faction)).sort(([a], [b]) => a.localeCompare(b)))
-        + JSON.stringify(catalog.factionPlayer(faction));
+        + JSON.stringify(catalog.factionPlayer(faction)) + JSON.stringify(catalog.factionTexts(faction));
     /** A material's tag in the list: what the faction sets on it. */
-    const tagText = (name: string) => [camoActive(resolveCamo(catalog.factionCamo(faction)[name])) ? 'pattern' : '', resolveDecal(catalog.factionDecals(faction)[name]) ? 'symbol' : ''].filter(Boolean).join(' ');
+    const tagText = (name: string) => [camoActive(resolveCamo(catalog.factionCamo(faction)[name])) ? 'pattern' : '', resolveDecal(catalog.factionDecals(faction)[name]) ? 'symbol' : '', resolveText(catalog.factionTexts(faction)[name]) ? 'text' : ''].filter(Boolean).join(' ');
     let saved = state();
     const materialEditor = materialWindow();
 
@@ -109,14 +110,16 @@ export function editPalette(options: {
             hasTexture: material.hasTexture,
             own: {
                 camo: catalog.factionCamo(faction)[material.name] ?? {},
-                decal: catalog.factionDecals(faction)[material.name] ?? {}
+                decal: catalog.factionDecals(faction)[material.name] ?? {},
+                text: catalog.factionTexts(faction)[material.name] ?? {}
             },
-            under: { camo: {}, decal: {} },
+            under: { camo: {}, decal: {}, text: {} },
             underName: 'the default',
             player: playerToggle,
             change: (settings) => {
                 catalog.setFactionCamo(faction, material.name, settings.camo);
                 catalog.setFactionDecal(faction, material.name, settings.decal);
+                catalog.setFactionText(faction, material.name, settings.text);
                 tag.textContent = tagText(material.name);
                 setStatus(state() === saved ? '' : 'Not saved');
                 view.requestRender();
@@ -179,7 +182,7 @@ export function editPalette(options: {
             if (state() === saved) return setStatus('Nothing to save');
             saveButton.disabled = true;
             setStatus('Saving…');
-            const result = await save(faction, palette, camo, decal, catalog.factionPlayer(faction));
+            const result = await save(faction, palette, camo, decal, catalog.factionPlayer(faction), catalog.factionTexts(faction));
             if (result.ok) saved = state();
             saveButton.disabled = false;
             setStatus(result.message, !result.ok);

@@ -520,10 +520,11 @@ export async function startShipEditor(): Promise<void> {
         materialEditor.open({
             name,
             hasTexture: Boolean((material as ColouredMaterial & { map?: unknown }).map),
-            own: { camo: { ...entry?.camo?.[name] }, decal: { ...entry?.decal?.[name] } },
+            own: { camo: { ...entry?.camo?.[name] }, decal: { ...entry?.decal?.[name] }, text: { ...entry?.text?.[name] } },
             under: {
                 camo: shipModelCatalog.factionCamo(current.faction)[name] ?? {},
-                decal: shipModelCatalog.factionDecals(current.faction)[name] ?? {}
+                decal: shipModelCatalog.factionDecals(current.faction)[name] ?? {},
+                text: shipModelCatalog.factionTexts(current.faction)[name] ?? {}
             },
             underName: 'the faction\'s',
             change: (settings) => {
@@ -533,6 +534,10 @@ export async function startShipEditor(): Promise<void> {
                 const decal = { ...entry.decal, [name]: settings.decal };
                 if (!Object.keys(settings.camo).length) delete camo[name];
                 if (!Object.keys(settings.decal).length) delete decal[name];
+                const text = { ...entry.text, [name]: settings.text };
+                if (!Object.keys(settings.text).length) delete text[name];
+                if (Object.keys(text).length) entry.text = text;
+                else delete entry.text;
                 if (Object.keys(camo).length) entry.camo = camo;
                 else delete entry.camo;
                 if (Object.keys(decal).length) entry.decal = decal;

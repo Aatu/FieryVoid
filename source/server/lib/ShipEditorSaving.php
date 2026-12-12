@@ -104,6 +104,11 @@ class ShipEditorSaving
                 list($error, $decal) = self::decal($input['decal']);
                 if ($error) return array(400, array('error' => $error));
             }
+            $textSent = array_key_exists('text', $input);
+            if ($textSent) {
+                list($error, $text) = self::text($input['text']);
+                if ($error) return array(400, array('error' => $error));
+            }
             $playerSent = array_key_exists('player', $input);
             if ($playerSent) {
                 list($error, $player) = self::player($input['player']);
@@ -131,7 +136,7 @@ class ShipEditorSaving
         } else if ($model === null && !$modelSent && $asteroidsSent) {
             // the look alone: the entry's model settings kept
         } else if ($model === null) {
-            unset($entry['model'], $entry['scale'], $entry['height'], $entry['materials'], $entry['spin'], $entry['systems'], $entry['launch'], $entry['dock'], $entry['camo'], $entry['decal'], $entry['player']);
+            unset($entry['model'], $entry['scale'], $entry['height'], $entry['materials'], $entry['spin'], $entry['systems'], $entry['launch'], $entry['dock'], $entry['camo'], $entry['decal'], $entry['text'], $entry['player']);
         } else {
             foreach ($paths as $pathKey => $settings) {
                 if ($settings) $entry[$pathKey] = $settings;
@@ -155,6 +160,10 @@ class ShipEditorSaving
             if ($decalSent) {
                 if ($decal) $entry['decal'] = $decal;
                 else unset($entry['decal']);
+            }
+            if ($textSent) {
+                if ($text) $entry['text'] = $text;
+                else unset($entry['text']);
             }
             if ($playerSent) {
                 if ($player) $entry['player'] = $player;
@@ -219,6 +228,11 @@ class ShipEditorSaving
             list($error, $player) = self::player($input['player']);
             if ($error) return array(400, array('error' => $error));
         }
+        $textSent = array_key_exists('text', $input);
+        if ($textSent) {
+            list($error, $text) = self::text($input['text']);
+            if ($error) return array(400, array('error' => $error));
+        }
 
         $file = $publicDir . '/' . self::CATALOG;
         $catalog = array();
@@ -239,6 +253,10 @@ class ShipEditorSaving
         if ($decalSent) {
             if ($decal) $own['decal'] = $decal;
             else unset($own['decal']);
+        }
+        if ($textSent) {
+            if ($text) $own['text'] = $text;
+            else unset($own['text']);
         }
         if ($playerSent) {
             if ($player) $own['player'] = $player;
@@ -443,8 +461,80 @@ class ShipEditorSaving
         return array(null, $decals);
     }
 
+    /** The fonts a text may use (client-ts/renderer/modelText.ts TEXT_FONTS). */
+    const TEXT_FONTS = array('Arial', 'Verdana', 'Georgia', 'Times New Roman', 'Courier New', 'Impact');
+    /** The most characters of a free text (modelText.ts TEXT_MAX; ShipCustomization the same). */
+    const TEXT_MAX = 5;
+    /** The number fields' ranges (modelText.ts TEXT_LIMITS). */
+    const TEXT_LIMITS = array('strokeWidth' => array(0, 0.5), 'spacing' => array(-0.2, 1), 'margin' => array(0, 0.45));
+
+    /** Is it a free text as it may be: a string of at most TEXT_MAX characters, no control characters? */
+    public static function freeText($value)
+    {
+        return is_string($value) && mb_check_encoding($value, 'UTF-8') && mb_strlen($value, 'UTF-8') <= self::TEXT_MAX
+            && !preg_match('/[\x00-\x1f\x7f]/', $value);
+    }
+
+    /**
+     * Checks a level's text fields by material name (client-ts/renderer/modelText.ts): { name: { source?: none|name|free,
+     * text?, font?, bold?, italic?, colour?, stroke? (#rrggbb or null), strokeWidth?, align?, spacing?, margin?, mirror?,
+     * flip? } }: array(error or null, the fields sorted by name, a material with none left out). null is none.
+     */
+    private static function text($given)
+    {
+        if ($given === null) return array(null, array());
+        if (!is_array($given) || count($given) > self::MAX_MATERIALS) {
+            return array('Texts must be a list of at most ' . self::MAX_MATERIALS . ' materials.', null);
+        }
+        $texts = array();
+        foreach ($given as $name => $settings) {
+            if (!is_string($name) || $name === '' || strlen($name) > self::MAX_NAME) return array('Bad material name.', null);
+            if (!is_array($settings)) return array('Text of ' . $name . ' must be { source, text, font, ... }, each optional.', null);
+            $out = array();
+            foreach ($settings as $field => $value) {
+                $bad = 'Text ' . $field . ' of ' . $name . ' ';
+                switch ($field) {
+                    case 'source':
+                        if (!in_array($value, array('none', 'name', 'free'), true)) return array($bad . 'must be none, name or free.', null);
+                        break;
+                    case 'text':
+                        if (!self::freeText($value)) return array($bad . 'must be at most ' . self::TEXT_MAX . ' characters.', null);
+                        break;
+                    case 'font':
+                        if (!in_array($value, self::TEXT_FONTS, true)) return array($bad . 'is not a font offered.', null);
+                        break;
+                    case 'bold': case 'italic': case 'mirror': case 'flip':
+                        if (!is_bool($value)) return array($bad . 'must be true or false.', null);
+                        break;
+                    case 'colour':
+                        if (!is_string($value) || !preg_match('/^#[0-9a-fA-F]{6}$/', $value)) return array($bad . 'must be #rrggbb.', null);
+                        $value = strtolower($value);
+                        break;
+                    case 'stroke':
+                        if ($value !== null && (!is_string($value) || !preg_match('/^#[0-9a-fA-F]{6}$/', $value))) return array($bad . 'must be #rrggbb or none.', null);
+                        if ($value !== null) $value = strtolower($value);
+                        break;
+                    case 'align':
+                        if (!in_array($value, array('left', 'center', 'right'), true)) return array($bad . 'must be left, center or right.', null);
+                        break;
+                    case 'strokeWidth': case 'spacing': case 'margin':
+                        list($min, $max) = self::TEXT_LIMITS[$field];
+                        if (!(is_int($value) || is_float($value)) || $value < $min || $value > $max) return array($bad . 'must be from ' . $min . ' to ' . $max . '.', null);
+                        break;
+                    default:
+                        return array('A text has no ' . $field . '.', null);
+                }
+                $out[$field] = $value;
+            }
+            ksort($out);
+            if ($out) $texts[$name] = $out;
+        }
+        ksort($texts);
+        return array(null, $texts);
+    }
+
     /** The symbol fields a player can be let set (ShipCustomization; client-ts/renderer/playerEditable.ts). */
-    const PLAYER_DECAL_FIELDS = array('symbol', 'colour', 'clear');
+    const PLAYER_DECAL_FIELDS = array('symbol', 'colour', 'clear', 'text');
 
     /**
      * Checks player-editable marks { materials: { name: boolean }, decal: { name: { symbol|colour|clear: boolean } } }

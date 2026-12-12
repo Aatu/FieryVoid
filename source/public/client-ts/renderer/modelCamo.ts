@@ -17,6 +17,15 @@
 import { RepeatWrapping, type Material, type Mesh, type Object3D, type Texture } from 'three';
 import { decalOffset, decalUniforms, type DecalSettings } from './modelDecal';
 import { CAVITY_LAYER } from './modelCavity';
+import { textCopy, textFor, type TextSettings } from './modelText';
+
+/** A ship's texts (modelText.ts): the settings by material, its name, its player's own free texts, a frame asked for. */
+export interface ShipTexts {
+    settings: Readonly<Record<string, TextSettings | null>>;
+    shipName?: string;
+    own?: Readonly<Record<string, string>>;
+    requestRender: () => void;
+}
 
 export interface CamoSettings { random: boolean; turn: boolean; mirror: boolean; scale: number }
 export const DEFAULT_CAMO: Readonly<CamoSettings> = { random: false, turn: false, mirror: false, scale: 1 };
@@ -132,7 +141,7 @@ const materialsOf = (m: Material | Material[]): Material[] => (Array.isArray(m) 
  * whose setting went off) the class's shared material. Again after a change: copies are made afresh.
  */
 export function applyCamo(holder: Object3D, camo: Readonly<Record<string, CamoSettings>>, seed: string,
-    decals: Readonly<Record<string, DecalSettings | null>> = {}): void {
+    decals: Readonly<Record<string, DecalSettings | null>> = {}, texts?: ShipTexts): void {
     holder.traverse((object) => {
         const mesh = object as Mesh;
         if (!mesh.isMesh) return;
@@ -142,6 +151,17 @@ export function applyCamo(holder: Object3D, camo: Readonly<Record<string, CamoSe
             if (current !== base) {
                 (current as Material & { map?: Texture | null }).map?.dispose();
                 current.dispose();
+            }
+            // a text material (modelText.ts): the ship's own text on a copy; a flat print, as a symbol
+            const text = texts?.settings[base.name];
+            if (text) {
+                const copy = textCopy(base, mesh, text, textFor(text, texts!.shipName, texts!.own?.[base.name]), texts!.requestRender,
+                    decalUniforms({ grid: 1, symbol: 0, colour: null, clear: true }) as unknown as Record<string, unknown>);
+                if (copy) {
+                    camoBase.set(copy, base);
+                    symbols++;
+                    return copy;
+                }
             }
             const settings = camo[base.name];
             const decal = decals[base.name] ?? undefined;
