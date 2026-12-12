@@ -55,7 +55,7 @@ class ShipEditorSaving
     public static function saveShip($publicDir, $input)
     {
         $phpclass = is_array($input) && isset($input['phpclass']) ? $input['phpclass'] : null;
-        if (!is_string($phpclass) || !preg_match('/^[A-Za-z0-9_]{1,100}$/', $phpclass)) {
+        if (!is_string($phpclass) || !preg_match('/^[A-Za-z0-9_]{1,100}$/', $phpclass) || $phpclass === self::FACTIONS_ENTRY) {
             return array(400, array('error' => 'Not a ship class.'));
         }
         // the fighters' launch path (img/3d/ships.json "launch", renderer/shipModelCatalog.ts LaunchSettings);
@@ -156,6 +156,43 @@ class ShipEditorSaving
         'gapMs' => array(0, 5000), 'startSize' => array(0.01, 1), 'settle' => array(0, 1), 'ease' => array(1, 8)
     );
     const DEFAULT_ENTRY = '_default';
+    /** The factions' palettes (shipModelCatalog.ts FACTIONS_ENTRY): { faction: { materials: { name: "#rrggbb" } } }. */
+    const FACTIONS_ENTRY = '_factions';
+
+    /**
+     * Saves a faction's palette (the showcase, client-ts/editor/factionPalette.ts): $input = { faction, palette:
+     * { name: "#rrggbb" } }, into img/3d/ships.json's "_factions". An empty palette takes the faction's away; the
+     * other factions and every class are kept. Returns array(httpStatus, replyArray).
+     */
+    public static function saveFaction($publicDir, $input)
+    {
+        $faction = is_array($input) && isset($input['faction']) ? $input['faction'] : null;
+        if (!is_string($faction) || $faction === '' || strlen($faction) > self::MAX_NAME || preg_match('/[\x00-\x1f\x7f]/', $faction)) {
+            return array(400, array('error' => 'Not a faction name.'));
+        }
+        list($error, $materials) = self::materials(isset($input['palette']) ? $input['palette'] : array());
+        if ($error) return array(400, array('error' => $error));
+
+        $file = $publicDir . '/' . self::CATALOG;
+        $catalog = array();
+        if (is_file($file)) {
+            $old = json_decode((string)file_get_contents($file), true);
+            if (is_array($old)) $catalog = $old;
+        }
+        $palettes = isset($catalog[self::FACTIONS_ENTRY]) && is_array($catalog[self::FACTIONS_ENTRY]) ? $catalog[self::FACTIONS_ENTRY] : array();
+        if ($materials) $palettes[$faction] = array('materials' => $materials);
+        else unset($palettes[$faction]);
+        ksort($palettes);
+        if ($palettes) $catalog[self::FACTIONS_ENTRY] = $palettes;
+        else unset($catalog[self::FACTIONS_ENTRY]);
+        ksort($catalog);
+        foreach ($catalog as $class => $kept) {
+            if (is_array($kept) && isset($kept['systems']) && is_array($kept['systems'])) $catalog[$class]['systems'] = (object)$kept['systems'];
+        }
+
+        if (!self::write($file, (object)$catalog)) return array(500, array('error' => 'Could not write ' . self::CATALOG . '.'));
+        return array(200, array('file' => self::CATALOG, 'palette' => $materials ? $materials : null));
+    }
 
     /** The asteroids' look: each number's range (asteroids3D.ts ASTEROID_LIMITS), and colour "#rrggbb". */
     const ASTEROID_LIMITS = array(

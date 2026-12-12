@@ -22,6 +22,10 @@ if (!ShipEditorSaving::canSave()) $reply(403, array('error' => 'Saving works on 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') $reply(405, array('error' => 'POST the colours.'));
 
 $input = json_decode((string)file_get_contents('php://input'), true);
-// { phpclass, model, scale, height, materials }: a class's entry in img/3d/ships.json
-list($status, $body) = ShipEditorSaving::saveShip(ShipEditorSaving::publicDir(__DIR__), $input);
+// { phpclass, model, scale, height, materials }: a class's entry in img/3d/ships.json;
+// { faction, palette }: a faction's palette (the showcase)
+$dir = ShipEditorSaving::publicDir(__DIR__);
+list($status, $body) = is_array($input) && array_key_exists('faction', $input)
+    ? ShipEditorSaving::saveFaction($dir, $input)
+    : ShipEditorSaving::saveShip($dir, $input);
 $reply($status, $body);

@@ -5,6 +5,7 @@
 // - The formation: the ships (not fighters) in a wedge facing right, the biggest at its point and the
 //   rest down its two arms by size, alternately right and left; the fighters, one flight of
 //   SHOWCASE_FIGHTERS per class in the game's flight formation, in a line behind it.
+// - The faction's palette (factionPalette.ts): every material of its models, with the faction's default colour.
 // - Laid out first by the ships' image sizes (canvasSize), then again by their models' real lengths
 //   once every model is in, and the camera fitted to it each time.
 import { Object3D } from 'three';
@@ -12,6 +13,7 @@ import { ShipEditorView, flatImage, shipsFromReply, type EditorShip } from './sh
 import { formationPoint } from './launchPanel';
 import { shipModelCatalog } from '../renderer/shipModelCatalog';
 import type { ModelledIcon } from '../renderer/shipModels3D';
+import { editPalette } from './factionPalette';
 
 /** Fighters in each showcased flight. */
 export const SHOWCASE_FIGHTERS = 6;
@@ -54,16 +56,16 @@ export function showcaseFormation(shipLengths: readonly number[], flightCount: n
 }
 
 /** A ship's icon in the showcase (as ShipEditorView.show's): its image flat until its model is in. */
-function shipIcon(ship: EditorShip, id: number, onLoad: () => void): ModelledIcon {
+function shipIcon(ship: EditorShip, faction: string, id: number, onLoad: () => void): ModelledIcon {
     const size = ship.canvasSize ?? 200;
     const mesh = new Object3D();
     const sprite = flatImage(ship.imagePath, size / 2, onLoad);
     mesh.add(sprite);
-    return { ship: { ...ship, id }, mesh, size, shipSprite: { mesh: sprite } };
+    return { ship: { ...ship, faction, id }, mesh, size, shipSprite: { mesh: sprite } };
 }
 
 /** A flight's icon: SHOWCASE_FIGHTERS fighters in the game's formation (as the launch panel's test flight). */
-function flightIcon(fighter: EditorShip, id: number): ModelledIcon {
+function flightIcon(fighter: EditorShip, faction: string, id: number): ModelledIcon {
     const mesh = new Object3D();
     const fighterSprites = Array.from({ length: SHOWCASE_FIGHTERS }, (_, location) => {
         const sprite = new Object3D();
@@ -72,7 +74,7 @@ function flightIcon(fighter: EditorShip, id: number): ModelledIcon {
         mesh.add(sprite);
         return { mesh: sprite };
     });
-    return { ship: { id, phpclass: fighter.phpclass, canvasSize: fighter.canvasSize }, mesh, size: (fighter.canvasSize ?? 200) / 2, shipSprite: null, fighterSprites };
+    return { ship: { id, phpclass: fighter.phpclass, faction, canvasSize: fighter.canvasSize }, mesh, size: (fighter.canvasSize ?? 200) / 2, shipSprite: null, fighterSprites };
 }
 
 /** Builds the showcase page for the faction. */
@@ -106,6 +108,12 @@ export async function startShowcase(faction: string): Promise<void> {
             Object.assign(document.createElement('span'), { className: 'lb-faction-tag', textContent: s.flight ? 'Fighters' : '' }));
         info.append(link);
     }
+    const palette = editPalette({
+        faction, catalog: shipModelCatalog, view,
+        canSave: Boolean((window as unknown as { editorCanSave?: boolean }).editorCanSave),
+        shipClasses: new Map([...ships, ...fighters].map((s) => [s.phpclass, s.shipClass]))
+    });
+
     view.onPick = (icon) => {
         if (icon.ship.phpclass) location.href = editorUrl(icon.ship.phpclass);
     };
@@ -140,8 +148,9 @@ export async function startShowcase(faction: string): Promise<void> {
         const models = view.shipModels!;
         models.stackPlace = null; // each in its own place: no stacking
         let id = 1;
-        icons = ships.map((s) => shipIcon(s, id++, () => view.requestRender()));
-        flights = fighters.map((s) => flightIcon(s, id++));
+        icons = ships.map((s) => shipIcon(s, faction, id++, () => view.requestRender()));
+        flights = fighters.map((s) => flightIcon(s, faction, id++));
+        palette.setModels(null);
         const fitted = place();
         for (const icon of [...icons, ...flights]) view.addIcon(icon);
         if (fitted) view.fit(fitted, inset());
@@ -153,6 +162,7 @@ export async function startShowcase(faction: string): Promise<void> {
             // a model that never comes (a missing file) keeps its first place
             if (real.some((l) => l === null)) return now - started < 20000;
             laidOut = true;
+            palette.setModels(view.sceneRoot);
             lengths = real as number[];
             const area2 = place();
             if (area2) view.fit(area2, inset());

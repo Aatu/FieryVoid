@@ -25,6 +25,9 @@
 // - asteroids (on "_default" only): the procedural asteroids' look (asteroids3D.ts AsteroidSettings), set in the ship
 //   editor's asteroid panel (editor/asteroidPanel.ts). The asteroid classes (asteroids3D.ts ASTEROID_CLASSES) need no
 //   entry: without one they are built in (model "procedural:asteroid-<kind>", ASTEROID_HEIGHT).
+// - "_factions" (no class): each faction's palette, by faction name as the game has it (ship.faction):
+//   { "Narn Regime": { "materials": { "Narn striped hull": "#7f3021" } } }. A class's material without a colour of
+//   its own takes its faction's (modelColours.ts). Set in the showcase (editor/factionPalette.ts).
 // What this file does not know an entry keeps. One entry per class: a variant sharing a model has an entry of its own.
 //
 // The page loads the file once (shipModelCatalog); the ship editor changes it there and saves it
@@ -77,6 +80,19 @@ export type HangarPath = 'launch' | 'dock';
 export const DEFAULT_PATH: Readonly<Record<HangarPath, Readonly<LaunchSettings>>> = { launch: DEFAULT_LAUNCH, dock: DEFAULT_DOCK };
 /** The file's entry for the defaults (not a ship class). */
 export const DEFAULT_ENTRY = '_default';
+/** The file's entry for the factions' palettes (not a ship class). */
+export const FACTIONS_ENTRY = '_factions';
+
+/** The well-formed palettes of the file's "_factions": colours by material name, by faction. */
+export function parsePalettes(given: unknown): Record<string, Record<string, string>> {
+    const palettes: Record<string, Record<string, string>> = {};
+    if (!given || typeof given !== 'object' || Array.isArray(given)) return palettes;
+    for (const [faction, entry] of Object.entries(given as Record<string, unknown>)) {
+        const materials = parseColours((entry as { materials?: unknown } | null)?.materials);
+        if (Object.keys(materials).length) palettes[faction] = materials;
+    }
+    return palettes;
+}
 
 /** The well-formed launch settings (known keys, numbers in range), or null if none. */
 export function parseLaunch(given: unknown): Partial<LaunchSettings> | null {
@@ -94,7 +110,8 @@ export interface ShipModelEntry {
     model: string; scale?: number; height?: number; materials?: Record<string, string>; spin?: SpinSettings;
     systems?: SystemPositionsEntry; launch?: Partial<LaunchSettings>; dock?: Partial<LaunchSettings>; [more: string]: unknown
 }
-export interface ModelSettings { path: string; scale: number; height: number; materials: Record<string, string>; spin: SpinSettings | null }
+/** materials: the class's own colours; palette: its faction's (under the class's own). */
+export interface ModelSettings { path: string; scale: number; height: number; materials: Record<string, string>; palette: Record<string, string>; spin: SpinSettings | null }
 
 /** Most turns a minute a spin may have (either way). */
 export const MAX_SPIN_RPM = 60;
@@ -163,6 +180,8 @@ export class ShipModelCatalog {
     private launchDefaults: Partial<LaunchSettings> = {};
     /** ... and docking defaults ("_default"'s dock), over DEFAULT_DOCK. */
     private dockDefaults: Partial<LaunchSettings> = {};
+    /** The factions' palettes ("_factions"). */
+    private palettes: Record<string, Record<string, string>> = {};
     private loading: Promise<void> | null = null;
 
     constructor(private readonly fetcher: () => typeof fetch = () => fetch) { }
@@ -175,6 +194,7 @@ export class ShipModelCatalog {
                 const response = await this.fetcher()(CATALOG_PATH, { cache: 'no-cache' });
                 const json = response.ok ? await response.json() as unknown : {};
                 this.entries = parseCatalog(json);
+                this.palettes = parsePalettes((json as Record<string, unknown> | null)?.[FACTIONS_ENTRY]);
                 const defaults = (json as Record<string, { launch?: unknown; dock?: unknown } | undefined> | null)?.[DEFAULT_ENTRY];
                 this.launchDefaults = parseLaunch(defaults?.launch) ?? {};
                 this.dockDefaults = parseLaunch(defaults?.dock) ?? {};
@@ -193,15 +213,26 @@ export class ShipModelCatalog {
 
     get loaded(): boolean { return this.entries !== null; }
 
-    /** The class's model settings; null without a model, undefined until the file is in. */
-    settingsFor(phpclass: string | undefined): ModelSettings | null | undefined {
+    /** The class's model settings (faction: the ship's, for its palette); null without a model, undefined until the file is in. */
+    settingsFor(phpclass: string | undefined, faction?: string): ModelSettings | null | undefined {
         if (!this.entries) return undefined;
         const entry = (phpclass ? this.entries[phpclass] : undefined) ?? builtInEntry(phpclass);
         if (!entry) return null;
         return {
             path: entry.model, scale: entry.scale ?? DEFAULT_MODEL_SCALE, height: entry.height ?? DEFAULT_MODEL_HEIGHT,
-            materials: { ...entry.materials }, spin: entry.spin ? { ...entry.spin } : null
+            materials: { ...entry.materials }, palette: this.palette(faction), spin: entry.spin ? { ...entry.spin } : null
         };
+    }
+
+    /** A faction's palette (a copy): colours by material name; none: {}. */
+    palette(faction: string | undefined): Record<string, string> {
+        return { ...(faction ? this.palettes[faction] : undefined) };
+    }
+
+    /** The showcase's change to a faction's palette (empty: none). */
+    setPalette(faction: string, materials: Record<string, string>): void {
+        if (Object.keys(materials).length) this.palettes[faction] = { ...materials };
+        else delete this.palettes[faction];
     }
 
     /** Where a system sits on the class's model ([x, y, z], model frame), or null: not set, no model. */

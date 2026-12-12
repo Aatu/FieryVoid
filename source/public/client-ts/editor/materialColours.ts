@@ -34,7 +34,7 @@ export function editColours(view: { requestRender(): void }, onChange: (material
         reset.type = 'button';
         reset.className = 'se-small';
         reset.textContent = 'Default';
-        reset.title = `The model's own colour, ${defaultColourOf(material)}`;
+        reset.title = `The faction's colour, else the model's own: ${defaultColourOf(material)}`;
         const refresh = () => { reset.disabled = colourOf(material) === defaultColourOf(material); };
         if (!material.name) {
             // colours are kept by material name: name the material in Blender to colour it

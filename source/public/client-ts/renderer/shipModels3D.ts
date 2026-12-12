@@ -134,7 +134,7 @@ export interface HullSprite { mesh: Object3D; uniforms?: OverlaySource & { opaci
  * and each fighter gets a model of its own.
  */
 export interface ModelledIcon {
-    ship: { id?: number; phpclass?: string; canvasSize?: number };
+    ship: { id?: number; phpclass?: string; faction?: string; canvasSize?: number };
     mesh: Object3D;
     size: number;
     shipSprite: HullSprite | null;
@@ -483,7 +483,7 @@ export class ShipModels3D {
         const stacked: StackMember[] = [];
         this.drawn = [];
         for (const icon of icons) {
-            const settings = this.catalog.settingsFor(icon.ship.phpclass) ?? null;
+            const settings = this.catalog.settingsFor(icon.ship.phpclass, icon.ship.faction) ?? null;
             let member: StackMember | null = null;
             for (const hull of hullsOf(icon)) {
                 const holder = this.syncHull(icon, hull, settings, view3D, scene, boardZScale);
@@ -635,7 +635,7 @@ export class ShipModels3D {
         if (!settings) return undefined;
         if (view3D && !holder) {
             const model = asteroid ? this.asteroid(icon, asteroid, settings.height, hull.sprite.uniforms?.overlayColor?.value)
-                : this.coloured(settings.path, settings.materials, hull.sprite.uniforms?.overlayColor?.value, hull.fighter);
+                : this.coloured(settings.path, settings.materials, settings.palette, hull.sprite.uniforms?.overlayColor?.value, hull.fighter);
             if (model) {
                 holder = asteroid ? holdProcedural(model) : fitModel(model.clone(true), imageWidthOf(icon), DEFAULT_MODEL_SCALE);
                 holder.userData.path = path;
@@ -831,15 +831,15 @@ export class ShipModels3D {
      * (sharing its materials). The loaded .glb itself is
      * never drawn, so its materials stay as the file has them.
      */
-    private coloured(path: string, materials: Record<string, string>, side?: Color, fighter = false): Object3D | null {
+    private coloured(path: string, materials: Record<string, string>, palette: Record<string, string>, side?: Color, fighter = false): Object3D | null {
         const model = this.get(path);
         if (!model) return null;
         const sideKey = side ? side.getHexString() : '';
-        const key = path + JSON.stringify(Object.entries(materials).sort()) + sideKey + (fighter ? '/fighter' : '');
+        const key = path + JSON.stringify(Object.entries(materials).sort()) + JSON.stringify(Object.entries(palette).sort()) + sideKey + (fighter ? '/fighter' : '');
         let copy = this.colouredModels.get(key);
         if (!copy) {
             copy = ownMaterials(model);
-            applyColours(copy, materials);
+            applyColours(copy, materials, palette);
             for (const material of modelMaterials(copy)) {
                 if (side) setOverlayColour(material, side);
                 // a fighter's fade to its side's colour is its own (modelOverlay.ts)

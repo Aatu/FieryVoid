@@ -1,0 +1,137 @@
+// Ship editor's showcase: the faction's palette (img/3d/ships.json "_factions", renderer/shipModelCatalog.ts). Every
+// named material of the faction's models, once, with a colour: the faction's default for it. A ship's material takes,
+// in order, its class's own colour (the editor's material list), the faction's, the model's (modelColours.ts). A change
+// shows at once on every showcased ship that has no colour of its own for that material; Save writes the palette.
+import type { Object3D } from 'three';
+import { modelColourOf, modelMaterials, repaint } from '../renderer/modelColours';
+import type { ShipModelCatalog } from '../renderer/shipModelCatalog';
+import type { SaveResult } from './shipModelPanel';
+
+/** A material of the faction's models: its name, the model's own colour (the first model's), the classes giving their own. */
+export interface PaletteMaterial { name: string; modelColour: string; ownBy: string[] }
+
+/**
+ * The named materials of the models under root, each once in name order: the model file's own colour (of the
+ * first found), and the showcased classes (shipClasses: phpclass to name) whose entries set their own colour for it.
+ */
+export function paletteMaterials(root: Object3D, catalog: ShipModelCatalog, shipClasses: ReadonlyMap<string, string>): PaletteMaterial[] {
+    const found = new Map<string, PaletteMaterial>();
+    for (const material of modelMaterials(root)) {
+        if (!material.name || material.userData.modelColour === undefined || found.has(material.name)) continue;
+        found.set(material.name, { name: material.name, modelColour: modelColourOf(material), ownBy: [] });
+    }
+    for (const [phpclass, name] of shipClasses) {
+        for (const material of Object.keys(catalog.entry(phpclass)?.materials ?? {})) found.get(material)?.ownBy.push(name);
+    }
+    return [...found.values()].sort((a, b) => a.name.localeCompare(b.name));
+}
+
+/** A palette as text, for comparing (the colours' order not counting). */
+const asText = (palette: Record<string, string>) => JSON.stringify(Object.entries(palette).sort());
+
+/** Sends a faction's palette to shipEditorSave.php, which writes it into img/3d/ships.json. */
+export async function postPalette(faction: string, palette: Record<string, string>): Promise<SaveResult> {
+    try {
+        const response = await fetch('shipEditorSave.php', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ faction, palette })
+        });
+        const body = await response.json().catch(() => ({})) as { error?: string; file?: string };
+        if (!response.ok) return { ok: false, message: body.error ?? `Not saved (${response.status})` };
+        return { ok: true, message: `Saved to ${body.file ?? 'img/3d/ships.json'}` };
+    } catch (error) {
+        return { ok: false, message: 'Not saved: ' + String(error) };
+    }
+}
+
+/**
+ * The palette panel (#sePalette). setModels: the showcase's models are all in (root: what they hang under), the
+ * list is built from their materials; again after the scene is rebuilt.
+ */
+export function editPalette(options: {
+    faction: string;
+    catalog: ShipModelCatalog;
+    view: { requestRender(): void };
+    canSave: boolean;
+    shipClasses: ReadonlyMap<string, string>;
+    save?: typeof postPalette;
+}) {
+    const { faction, catalog, view, canSave, shipClasses } = options;
+    const save = options.save ?? postPalette;
+    const $ = (id: string) => document.getElementById(id)!;
+    const panel = $('sePalette');
+    const list = $('sePaletteList');
+    const status = $('sePaletteStatus');
+    const saveButton = $('sePaletteSave') as HTMLButtonElement;
+    saveButton.hidden = !canSave;
+    let root: Object3D | null = null;
+    let saved = asText(catalog.palette(faction));
+
+    const setStatus = (text: string, error = false) => {
+        status.textContent = text;
+        status.classList.toggle('is-error', error);
+    };
+
+    const change = (name: string, colour: string | null) => {
+        const palette = catalog.palette(faction);
+        if (colour) palette[name] = colour;
+        else delete palette[name];
+        catalog.setPalette(faction, palette);
+        if (root) repaint(root, palette);
+        setStatus(asText(catalog.palette(faction)) === saved ? '' : 'Not saved');
+        view.requestRender();
+    };
+
+    const rowFor = (material: PaletteMaterial) => {
+        const row = document.createElement('div');
+        row.className = 'se-material';
+        const input = document.createElement('input');
+        input.type = 'color';
+        const name = document.createElement('span');
+        name.className = 'se-material-name';
+        name.textContent = material.name;
+        name.title = material.ownBy.length
+            ? `${material.name}\nOwn colour (the faction's not used): ${material.ownBy.join(', ')}`
+            : material.name;
+        if (material.ownBy.length) name.textContent += ` (${material.ownBy.length} own)`;
+        const reset = document.createElement('button');
+        reset.type = 'button';
+        reset.className = 'se-small';
+        reset.textContent = 'Model';
+        reset.title = `No faction colour: each model's own (${material.modelColour} on the first)`;
+        const refresh = () => {
+            const colour = catalog.palette(faction)[material.name];
+            input.value = colour ?? material.modelColour;
+            row.classList.toggle('is-set', Boolean(colour));
+            reset.disabled = !colour;
+        };
+        input.addEventListener('input', () => { change(material.name, input.value); refresh(); });
+        reset.addEventListener('click', () => { change(material.name, null); refresh(); });
+        refresh();
+        row.append(input, name, reset);
+        return row;
+    };
+
+    const setModels = (models: Object3D | null) => {
+        root = models;
+        list.textContent = '';
+        const materials = models ? paletteMaterials(models, catalog, shipClasses) : [];
+        panel.hidden = !materials.length;
+        for (const material of materials) list.append(rowFor(material));
+    };
+
+    saveButton.addEventListener('click', () => {
+        void (async () => {
+            const palette = catalog.palette(faction);
+            if (asText(palette) === saved) return setStatus('Nothing to save');
+            saveButton.disabled = true;
+            setStatus('Saving…');
+            const result = await save(faction, palette);
+            if (result.ok) saved = asText(palette);
+            saveButton.disabled = false;
+            setStatus(result.message, !result.ok);
+        })();
+    });
+
+    return { setModels };
+}

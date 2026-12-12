@@ -132,11 +132,11 @@ export function lobbyShipWindow(gamedata: LobbyShipWindowHost | undefined, manag
     return true;
 }
 
-/** gamelobbyloader.php's reply ({ faction: { phpclass: ship } }) as a list. */
+/** gamelobbyloader.php's reply ({ faction: { phpclass: ship } }) as a list, each ship of the faction asked (its palette's). */
 export function shipsFromReply(reply: unknown, faction: string): EditorShip[] {
     const byFaction = (reply ?? {}) as Record<string, unknown>;
     const ships = byFaction[faction] ?? Object.values(byFaction)[0] ?? [];
-    return (Array.isArray(ships) ? ships : Object.values(ships as object)) as EditorShip[];
+    return ((Array.isArray(ships) ? ships : Object.values(ships as object)) as EditorShip[]).map((ship) => ({ ...ship, faction }));
 }
 
 /**
@@ -250,6 +250,8 @@ export class ShipEditorView {
     /** The shown ship's icon (null: none), and its models: the launch panel's test. */
     get shipIcon(): ModelledIcon | null { return this.icon; }
     get shipModels(): ShipModels3D | null { return this.models; }
+    /** What everything shown hangs under (the showcase's palette repaints the models in it). */
+    get sceneRoot(): Scene { return this.scene; }
 
     /** Draws another icon over the ship until the next show() or removeIcon. */
     addIcon(icon: ModelledIcon): void {

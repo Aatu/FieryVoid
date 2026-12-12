@@ -86,6 +86,21 @@ $showcase = isset($_GET['showcase']) && is_string($_GET['showcase']) && $_GET['s
             <p class="se-help">Left-drag: pan &middot; right-drag or arrows: turn and tilt &middot; wheel: zoom</p>
         </footer>
     </aside>
+
+    <!-- The faction's palette (editor/factionPalette.ts, img/3d/ships.json "_factions"): each material's default
+         colour for the faction's ships; a ship's own colour (the editor's material list) still wins. -->
+    <aside id="sePalette" class="se-materials" hidden>
+        <div class="se-system-head">
+            <span class="se-system-label">Faction colours</span>
+        </div>
+        <p class="se-help">Each material's colour on every ship of the faction that has no colour of its own for it.</p>
+        <div id="sePaletteList" class="se-material-list"></div>
+        <button type="button" id="sePaletteSave" class="se-save">Save</button>
+        <div id="sePaletteStatus" class="se-save-status"></div>
+<?php if (!$canSave): ?>
+        <p class="se-help">Saving works on a local server only.</p>
+<?php endif; ?>
+    </aside>
 <?php else: ?>
     <aside class="se-panel">
         <header class="se-head">
