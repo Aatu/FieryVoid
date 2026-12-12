@@ -15,6 +15,8 @@ The legacy client is gone from the site: no `?client=` switch, no `ClientSelecto
   2. **Strip.** Delete the `// VERIFY` lines, every legacy world, legacy-only setup and imports; inputs built with legacy code are built with the TS twin. Run `CI=1` again, and `yarn typecheck`.
   - Shape-only checks (key lists, `for...in` order, constructor identity) are dropped, or recorded when cheap. A raw-legacy run in a `fixes.*` test (showing the old bug) is dropped: the TS side's explicit expectations stay.
   - Keep a file's recordings small (aim under ~150 KB): fewer `shown` cases for big outcomes (call logs, fake-renderer logs), never fewer inputs.
+  - Seeded scenarios (`describe.each(seeds)`): one recording file for all seeds (`<stem>.seeds.json`), not one per seed. A log too big to write out goes in with `shown = 0` (count and digest only), plus one seed's steps written out where that is readable.
+  - Code that reads the clock or formats dates (`Date.now`, `toLocale*String`): run it under fake timers at a fixed time with UTC formatting, so the recording holds on any machine (`withFixedClock` in `savedOrders.compare.test.ts`).
   - A file that fails against legacy because of a deliberate TS-only feature: record it, and say in the commit which feature (commit) the recording differs from legacy by.
 - `ported.json` is now only the TS load order per page (the old pages' script order); `publish.ts` runs the loaders in that order.
 - The sections below describe the port as it was done; read "legacy is the reference" as history.
