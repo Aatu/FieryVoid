@@ -92,7 +92,7 @@ export class SkyLightning {
             this.nextBolt = now + (Math.random() < 0.2 ? 80 + Math.random() * 200 : between(BOLT_GAP_MS));
         }
         if (now >= this.nextSheet) {
-            this.strikes.push({ born: now, life: between(SHEET_LIFE_MS), strikes: [0], segments: [], flash: near(forward, SPREAD), flashStrength: 0.5 + Math.random() * 0.5 });
+            this.strikes.push({ born: now, life: between(SHEET_LIFE_MS), strikes: [0], segments: [], flash: near(forward, SPREAD), flashStrength: 0.35 + Math.random() * 0.35 });
             this.nextSheet = now + between(SHEET_GAP_MS);
         }
         this.strikes = this.strikes.filter((s) => now - s.born < s.life);

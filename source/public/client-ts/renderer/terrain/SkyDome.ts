@@ -148,13 +148,13 @@ void main() {
     }
 
     if (hasNebula > 0.5) {
-        float gasLight = nebulaBrightness * (1.0 + lit * 4.0);
+        float gasLight = nebulaBrightness * (1.0 + lit * 1.5);
         vec4 a = nebulaLayer(d, nebulaTile.x, nebulaTurn.x);
         colour = mix(colour, a.rgb * gasLight, a.a * nebulaOpacity.x);
         vec4 b = nebulaLayer(d, nebulaTile.y, nebulaTurn.y);
         colour = mix(colour, b.rgb * gasLight, b.a * nebulaOpacity.y);
     }
-    colour += vec3(0.25, 0.45, 1.0) * lit * 0.05;
+    colour += vec3(0.25, 0.45, 1.0) * lit * 0.02;
 
     // the storm's bolts: each segment's distance in pixels, a white core and a blue glow
     for (int i = 0; i < MAX_SEGMENTS; i++) {
