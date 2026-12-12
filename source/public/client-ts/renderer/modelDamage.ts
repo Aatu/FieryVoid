@@ -14,7 +14,7 @@
 // A damaged ship's materials are its own (ShipModels3D.coloured), each with uniforms of its own (wearUniformsOf);
 // every copy of them (camo, symbols, texts, the fade) runs the same patch and so shares them. Fighters get none.
 import {
-    AdditiveBlending, BufferAttribute, BufferGeometry, Matrix4, Points, ShaderMaterial, Triangle, Vector2, Vector3, Vector4,
+    AddEquation, BufferAttribute, CustomBlending, OneFactor, OneMinusSrcAlphaFactor, BufferGeometry, Matrix4, Points, ShaderMaterial, Triangle, Vector2, Vector3, Vector4,
     type Material, type Mesh, type Object3D
 } from 'three';
 import { overlayAlpha } from './modelOverlay';
@@ -176,7 +176,10 @@ void main() {
     float core = exp(-d * d * 14.0);
     float halo = exp(-d * d * 3.5) * 0.45;
     vec3 colour = vec3(1.0, 0.85, 0.55) * core + vec3(1.0, 0.42, 0.08) * halo;
-    gl_FragColor = vec4(colour * vBright * sparkFade, 1.0);
+    colour *= vBright * sparkFade;
+    // the canvas is see-through over the stars (as modelBloom's glow): the light's brightness is its alpha, so the
+    // dark rim of the square adds nothing and hides nothing
+    gl_FragColor = vec4(colour, clamp(max(colour.r, max(colour.g, colour.b)), 0.0, 1.0));
 }
 `;
 
@@ -233,7 +236,13 @@ function addSparks(holder: Object3D, meshes: readonly Mesh[], sections: readonly
         uniforms: { sparkSize: { value: 1 }, sparkPixels: { value: 1 }, sparkTime, sparkFade: { value: 1 } },
         vertexShader: SPARK_VERTEX,
         fragmentShader: SPARK_FRAGMENT,
-        blending: AdditiveBlending,
+        // added light: colour adds; alpha as over (the canvas's own alpha, see SPARK_FRAGMENT)
+        blending: CustomBlending,
+        blendEquation: AddEquation,
+        blendSrc: OneFactor,
+        blendDst: OneFactor,
+        blendSrcAlpha: OneFactor,
+        blendDstAlpha: OneMinusSrcAlphaFactor,
         transparent: true,
         depthWrite: false,
     });
