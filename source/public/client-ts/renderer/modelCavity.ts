@@ -86,7 +86,7 @@ float cavityCurvature() {
 `;
 
 const CAVITY_APPLY = /* glsl */ `
-if (cavityOn > 0.5) {
+if (cavityOn > 0.5 && modelNoCavity < 0.5) { // not on a symbol (modelDecal.ts): flat print, no ridges
     float curvature = cavityCurvature();
     float ridge = clamp(curvature, 0.0, 1.0);
     float groove = clamp(-curvature, 0.0, 1.0);
@@ -130,6 +130,7 @@ const DECAL_DECLARATIONS = /* glsl */ `
 uniform vec3 modelTextureTint;
 uniform float modelTextureTintOn;
 uniform float modelClearBackground;
+uniform float modelNoCavity;
 `;
 
 /**

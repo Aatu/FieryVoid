@@ -62,13 +62,16 @@ export interface DecalUniforms {
     modelTextureTint: { value: Color };
     modelTextureTintOn: { value: number };
     modelClearBackground: { value: number };
+    /** 1: no cavity shading (modelCavity.ts) on the material: a symbol is a flat print, its strip's edges no ridges. */
+    modelNoCavity: { value: number };
 }
 
 /** Uniforms that change nothing: the texture as it is, its background the base colour. */
 export const NO_DECAL_UNIFORMS: Readonly<DecalUniforms> = {
     modelTextureTint: { value: new Color(1, 1, 1) },
     modelTextureTintOn: { value: 0 },
-    modelClearBackground: { value: 0 }
+    modelClearBackground: { value: 0 },
+    modelNoCavity: { value: 0 }
 };
 
 /** Uniforms for the settings: the symbol's colour (linear, as three works) if set, the background cleared if asked. */
@@ -76,6 +79,7 @@ export function decalUniforms(settings: DecalSettings): DecalUniforms {
     return {
         modelTextureTint: { value: new Color(settings.colour ?? '#ffffff') },
         modelTextureTintOn: { value: settings.colour ? 1 : 0 },
-        modelClearBackground: { value: settings.clear ? 1 : 0 }
+        modelClearBackground: { value: settings.clear ? 1 : 0 },
+        modelNoCavity: { value: 1 }
     };
 }
