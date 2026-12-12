@@ -249,10 +249,10 @@ export class ShipEditorView {
 
     requestRender(): void { this.dirty = true; }
 
-    /** Shows the ship as another of its class would look: another id, so another camo (modelCamo.ts). */
+    /** Shows the ship as another of its class would look: another name, so another camo (modelCamo.ts, camoSeed). */
     reroll(): void {
         if (!this.icon) return;
-        this.icon.ship = { ...this.icon.ship, id: 1 + Math.floor(Math.random() * 1e9) };
+        this.icon.ship = { ...this.icon.ship, name: 'Preview ' + Math.floor(Math.random() * 1e9) };
         this.requestRender();
     }
 

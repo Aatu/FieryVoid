@@ -12,8 +12,8 @@
 // - turn: a random quarter turn (0, 90, 180 or 270 degrees);
 // - mirror: mirrored at random (half the ships);
 // - scale: the texture's repeats over the UVs (2: the pattern half the size), for every ship alike.
-// Random by the ship's id (and a fighter's place in its flight, and the material), so a ship wears the same camo every
-// turn and for every player.
+// Random by the ship's name, else its id, else its class's name (ShipModels3D camoSeed), and a fighter's place in its
+// flight and the material: a ship wears the same camo every turn and for every player, and a named ship in every game.
 import { RepeatWrapping, type Material, type Mesh, type Object3D, type Texture } from 'three';
 
 export interface CamoSettings { random: boolean; turn: boolean; mirror: boolean; scale: number }

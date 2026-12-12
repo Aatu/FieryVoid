@@ -135,7 +135,7 @@ export interface HullSprite { mesh: Object3D; uniforms?: OverlaySource & { opaci
  * and each fighter gets a model of its own.
  */
 export interface ModelledIcon {
-    ship: { id?: number; phpclass?: string; faction?: string; canvasSize?: number };
+    ship: { id?: number; name?: string; phpclass?: string; faction?: string; canvasSize?: number };
     mesh: Object3D;
     size: number;
     shipSprite: HullSprite | null;
@@ -160,6 +160,16 @@ const holderKey = (owner: ModelOwner): object => ('fighterSprite' in owner ? own
  * facing move and turn the sprites), so it goes where that fighter is drawn.
  */
 interface Hull { key: object; sprite: HullSprite; parent: Object3D; fighter: boolean }
+
+/**
+ * What a ship's camo is random by (modelCamo.ts): its name, else its id, else its class's name - so two ships of
+ * the same name wear the same camo, and a ship keeps its camo in every game it is given that name in.
+ */
+export function camoSeed(ship: ModelledIcon['ship']): string {
+    if (ship.name) return 'name:' + ship.name;
+    if (ship.id !== undefined && ship.id !== null && String(ship.id) !== '') return 'id:' + String(ship.id);
+    return 'class:' + (ship.phpclass ?? '');
+}
 
 function hullsOf(icon: ModelledIcon): Hull[] {
     if (icon.shipSprite) return [{ key: icon, sprite: icon.shipSprite, parent: icon.mesh, fighter: false }];
@@ -648,7 +658,7 @@ export class ShipModels3D {
         if (!holder) return undefined;
         // the camo (modelCamo.ts): each ship's own, laid again after any change to the settings (the editor)
         if (!asteroid) {
-            const seed = String(icon.ship.id ?? 0) + (hull.fighter ? '/' + (icon.fighterSprites ?? []).indexOf(hull.sprite) : '');
+            const seed = camoSeed(icon.ship) + (hull.fighter ? '/' + (icon.fighterSprites ?? []).indexOf(hull.sprite) : '');
             const camoKey = this.catalog.version + '|' + seed;
             if (holder.userData.camoKey !== camoKey) {
                 fadeModel(holder, 1, null); // back to the shared materials first (the fade copies again below)
