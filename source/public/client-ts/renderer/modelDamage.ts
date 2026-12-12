@@ -21,6 +21,9 @@ import type { LostArc, ModelDamage } from './modelDamageState';
 
 export type { LostArc, ModelDamage } from './modelDamageState';
 
+/** The shared clock the sparks flicker and the embers drift by, seconds (ShipModels3D.sync). */
+export const sparkTime = { value: 0 };
+
 /** The most lost sections drawn (the shader's array). */
 export const MAX_LOST_SECTIONS = 8;
 /** How far either side of its middle bearing a section reaches, degrees: [narrowest, widest]. */
@@ -34,11 +37,20 @@ export const SOOT_COLOUR = [0.012, 0.01, 0.008] as const;
  * EMBER_FROM under the soot's cut (the soot itself is full from 0.1 under it), fading in over EMBER_FADE.
  */
 export const EMBER_COLOUR = [1.0, 0.32, 0.04] as const;
+/**
+ * The embers' heat, drifting: two noises move over the hull (EMBER_DRIFT: each one's size as blots along the ship,
+ * and its speed, blots a second), their mix the heat - cold a dim red (EMBER_COLD), hot white (EMBER_HOT) and brighter
+ * (EMBER_HEAT_BRIGHTNESS: brightness cold, hot, times the strength), EMBER_COLOUR between.
+ */
+export const EMBER_DRIFT = [[4.5, 0.35], [9, 0.6]] as const;
+export const EMBER_COLD = [0.55, 0.04, 0.0] as const;
+export const EMBER_HOT = [1.0, 0.95, 0.85] as const;
+export const EMBER_HEAT_BRIGHTNESS = [0.3, 1.6] as const;
 export const EMBER_STRENGTH = 1.0;
 export const EMBER_FROM = 0.19;
 export const EMBER_FADE = 0.04;
-/** The embers' brightness in the bloom (modelBloom.ts: their glow spreading round them), times EMBER_COLOUR. */
-export const EMBER_BLOOM = 4;
+/** The embers' brightness in the bloom (modelBloom.ts: their glow spreading round them), times their colour. */
+export const EMBER_BLOOM = 2;
 /** Blots of soot along the ship's length. */
 export const WEAR_FREQUENCY = 30;
 /**
@@ -54,12 +66,14 @@ export const SPARK_SIZE = 0.035;
 /** Uniforms one ship's patched materials share. */
 export interface WearUniforms {
     modelWearSeed: { value: number };
+    modelWearTime: { value: number };
     modelWearSections: { value: Vector4[] };
     modelWearToShip: { value: Matrix4 };
 }
 
 const newWearUniforms = (): WearUniforms => ({
     modelWearSeed: { value: 0 },
+    modelWearTime: sparkTime,
     // w 0: no section (a Vector4 starts at w 1)
     modelWearSections: { value: Array.from({ length: MAX_LOST_SECTIONS }, () => new Vector4(0, 0, 0, 0)) },
     modelWearToShip: { value: new Matrix4() },
@@ -163,8 +177,6 @@ export function applyDamage(holder: Object3D, damage: ModelDamage, seed: string,
     if (sections.length) addSparks(holder, frame, meshes, sections, seed, modelLength);
 }
 
-/** The shared clock the sparks flicker by, seconds (ShipModels3D.sync). */
-export const sparkTime = { value: 0 };
 
 const SPARK_VERTEX = /* glsl */ `
 attribute float phase;
@@ -311,6 +323,7 @@ vWearPosition = (modelWearToShip * modelMatrix * vec4(transformed, 1.0)).xyz;
 `;
 export const WEAR_DECLARATIONS = /* glsl */ `
 uniform float modelWearSeed;
+uniform float modelWearTime;
 uniform vec4 modelWearSections[${MAX_LOST_SECTIONS}];
 varying vec3 vWearPosition;
 float wearHash(vec3 p) {
@@ -338,6 +351,8 @@ float wearFbm(vec3 p) {
 // 0 clean .. 1 black with soot
 // how much of a blot's glowing middle this is (wearSoot sets it): 0 .. 1
 float wearEmber = 0.0;
+// where on the hull, for wearEmberColour
+vec3 wearEmberAt = vec3(0.0);
 float wearSoot() {
     float section = 0.0;
     vec2 d = vWearPosition.xy;
@@ -356,10 +371,22 @@ float wearSoot() {
     float cut = 0.28 + 0.45 * cover;
     float soot = smoothstep(-0.01, 0.1, cut - n);
     // the deepest of it glows, flecked by a finer noise
+    wearEmberAt = vWearPosition;
     wearEmber = smoothstep(${EMBER_FROM.toFixed(3)}, ${(EMBER_FROM + EMBER_FADE).toFixed(3)}, cut - n) * smoothstep(0.45, 0.7, wearNoise(p * 3.0 + 41.0));
     // a finer grain through it
     soot *= 0.8 + 0.2 * wearNoise(p * 5.0);
     return clamp(soot, 0.0, 1.0);
+}
+// an ember's light (times wearEmber): its heat from two noises drifting over the hull, dim red .. orange .. white
+vec3 wearEmberColour() {
+    float t = modelWearTime;
+    vec3 p = wearEmberAt + modelWearSeed;
+    float a = wearNoise(p * ${EMBER_DRIFT[0][0].toFixed(2)} + vec3(0.8, 0.5, 0.2) * t * ${EMBER_DRIFT[0][1].toFixed(2)});
+    float b = wearNoise(p * ${EMBER_DRIFT[1][0].toFixed(2)} - vec3(0.3, 0.9, 0.4) * t * ${EMBER_DRIFT[1][1].toFixed(2)} + 17.0);
+    float heat = clamp((a * 0.55 + b * 0.45 - 0.3) / 0.45, 0.0, 1.0);
+    vec3 colour = mix(vec3(${EMBER_COLD.join(', ')}), vec3(${EMBER_COLOUR.join(', ')}), smoothstep(0.0, 0.5, heat));
+    colour = mix(colour, vec3(${EMBER_HOT.join(', ')}), smoothstep(0.6, 1.0, heat));
+    return colour * mix(${EMBER_HEAT_BRIGHTNESS[0].toFixed(3)}, ${EMBER_HEAT_BRIGHTNESS[1].toFixed(3)}, heat);
 }
 `;
 /** After the base colour and its texture. */
@@ -373,7 +400,7 @@ roughnessFactor = mix(roughnessFactor, 1.0, modelSoot);
 `;
 /** After the emissive (a lit material): the embers glow. */
 export const WEAR_EMBERS = /* glsl */ `
-totalEmissiveRadiance += vec3(${EMBER_COLOUR.join(', ')}) * ${EMBER_STRENGTH.toFixed(3)} * wearEmber;
+if (wearEmber > 0.0) totalEmissiveRadiance += wearEmberColour() * ${EMBER_STRENGTH.toFixed(3)} * wearEmber;
 `;
 export const WEAR_METALNESS = /* glsl */ `
 metalnessFactor = mix(metalnessFactor, 0.0, modelSoot * 0.8);

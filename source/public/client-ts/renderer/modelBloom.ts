@@ -21,7 +21,7 @@ import {
 import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { CAVITY_LAYER } from './modelCavity';
-import { EMBER_BLOOM, EMBER_COLOUR, WEAR_DECLARATIONS, WEAR_VERTEX, WEAR_VERTEX_DECLARATIONS, type WearUniforms } from './modelDamage';
+import { EMBER_BLOOM, WEAR_DECLARATIONS, WEAR_VERTEX, WEAR_VERTEX_DECLARATIONS, type WearUniforms } from './modelDamage';
 
 /** The glow's look, tweakable: strength (brightness), radius (0 tight .. 1 wide), threshold (dimmer glow is left out). */
 export interface BloomSettings {
@@ -68,7 +68,7 @@ function emberGlowFor(material: Material, wear: WearUniforms): MeshBasicMaterial
                 .replace('#include <project_vertex>', '#include <project_vertex>\n' + WEAR_VERTEX);
             shader.fragmentShader = shader.fragmentShader
                 .replace('void main() {', WEAR_DECLARATIONS + '\nvoid main() {')
-                .replace('#include <opaque_fragment>', `if (modelWearSections[0].w > 0.0) { wearSoot(); outgoingLight += vec3(${EMBER_COLOUR.join(', ')}) * ${EMBER_BLOOM.toFixed(3)} * wearEmber; }\n#include <opaque_fragment>`);
+                .replace('#include <opaque_fragment>', `if (modelWearSections[0].w > 0.0) { wearSoot(); if (wearEmber > 0.0) outgoingLight += wearEmberColour() * ${EMBER_BLOOM.toFixed(3)} * wearEmber; }\n#include <opaque_fragment>`);
         };
         glow.customProgramCacheKey = () => 'fieryvoid-ember-glow';
         emberGlows.set(material, glow);
