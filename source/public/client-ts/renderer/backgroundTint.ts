@@ -7,6 +7,10 @@
 // for much. The result is brought to full brightness and its saturation boosted a little (only the
 // hue matters; how strong the rim is stays RIM_INTENSITY). A picture too dark or too colourless gives
 // null, and the rim keeps its default colour.
+//
+// In a nebula or an electromagnetic storm the sky is their gas (SkyDome.setNebula), so the rim takes the gas's
+// colour (sampleSkyTint): the nebula's violets, the storm's blues.
+import { getNebulaCanvas, getStormCanvas } from './terrain/nebulaPainting';
 
 /** Below this (0..1, the brightest channel of the weighted average) the picture is too dark to colour the rim. */
 export const MIN_TINT_BRIGHTNESS = 0.12;
@@ -59,4 +63,29 @@ export async function sampleBackgroundTint(url: string | null = mapBackgroundUrl
     } catch {
         return null;
     }
+}
+
+/** A canvas's rim colour (shrunk to SAMPLE_SIZE first, as a picture is); null if too dark or grey. */
+export function tintFromCanvas(source: HTMLCanvasElement): number | null {
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = SAMPLE_SIZE;
+    const context = canvas.getContext('2d');
+    if (!context) return null;
+    context.drawImage(source, 0, 0, SAMPLE_SIZE, SAMPLE_SIZE);
+    return tintFromPixels(context.getImageData(0, 0, SAMPLE_SIZE, SAMPLE_SIZE).data);
+}
+
+/**
+ * The sky's colour for the rim light: in a nebula (gamedata.rules.nebula) its gas's, in an electromagnetic storm
+ * (rules.emStorm) the storm's - as StarField picks the sky's gas - else the map picture's.
+ */
+export async function sampleSkyTint(): Promise<number | null> {
+    const rules = (window as unknown as { gamedata?: { rules?: { nebula?: unknown; emStorm?: unknown } } }).gamedata?.rules;
+    try {
+        if (rules?.nebula) return tintFromCanvas(getNebulaCanvas());
+        if (rules?.emStorm) return tintFromCanvas(getStormCanvas());
+    } catch {
+        // no canvas to paint on: the picture's colour
+    }
+    return sampleBackgroundTint();
 }

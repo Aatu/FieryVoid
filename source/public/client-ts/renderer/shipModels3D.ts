@@ -31,7 +31,7 @@
 import { AmbientLight, Box3, type Color, DirectionalLight, Group, MathUtils, Matrix4, Object3D, PCFShadowMap, PMREMGenerator, Quaternion, Raycaster, Vector2, Vector3 } from 'three';
 import type { Material, Mesh, PerspectiveCamera, Scene, WebGLRenderer } from 'three';
 import { MODEL_LAYER } from './drawOrder';
-import { sampleBackgroundTint } from './backgroundTint';
+import { sampleSkyTint } from './backgroundTint';
 import { CAVITY_LAYER, ModelCavity, patchCavity } from './modelCavity';
 import { ModelBloom } from './modelBloom';
 import { fadeModel } from './modelFade';
@@ -57,7 +57,8 @@ export const ENVIRONMENT_INTENSITY = 0.12;
  * The rim light: a light from behind the ships as the camera sees them, so the edges turned away
  * from the camera catch it and the silhouette stands out against space. It follows the camera round;
  * RIM_ELEVATION is its height above the board in degrees (low = a thin outline, high = lit tops).
- * Its colour comes from the map picture's nebula (backgroundTint.ts); RIM_COLOR is the colour when
+ * Its colour comes from the sky (backgroundTint.ts sampleSkyTint: a nebula's or a storm's gas, else the map
+ * picture's nebula); RIM_COLOR is the colour when
  * the picture is too dark, missing or switched off.
  */
 export const RIM_COLOR = 0x88aaff;
@@ -412,12 +413,12 @@ export class ShipModels3D {
     /**
      * onLoaded: called when a model has arrived (the board should repaint).
      * renderer: for the environment map that gives the models' metal something to reflect.
-     * sampleTint: the map picture's colour for the rim light (null = keep RIM_COLOR).
+     * sampleTint: the sky's colour for the rim light (sampleSkyTint) (null = keep RIM_COLOR).
      * catalog: which class has which model (img/3d/ships.json), loaded on the first sync.
      */
     constructor(private readonly onLoaded: () => void, private readonly renderer: WebGLRenderer | null = null,
         private readonly load: ModelLoader = loadGltf,
-        private readonly sampleTint: () => Promise<number | null> = sampleBackgroundTint,
+        private readonly sampleTint: () => Promise<number | null> = sampleSkyTint,
         private readonly catalog: ShipModelCatalog = shipModelCatalog) { }
 
     /**
