@@ -277,8 +277,8 @@ $showcase = isset($_GET['showcase']) && is_string($_GET['showcase']) && $_GET['s
         </div>
         <p id="seMaterialWindowNoTexture" class="se-help" hidden>This material has no texture to move.</p>
         <div id="seMaterialWindowFields">
-            <div class="se-system-head se-materials-head"><span class="se-system-label">Camo</span></div>
             <label class="se-check se-mw-own"><input type="checkbox" id="seCamoOwn"> This ship's own (else the faction's)</label>
+            <div class="se-system-head se-materials-head"><span class="se-system-label">Camo</span></div>
             <label class="se-check"><input type="checkbox" id="seCamoRandom"> Random offset</label>
             <label class="se-check"><input type="checkbox" id="seCamoTurn"> Random quarter turn</label>
             <label class="se-check"><input type="checkbox" id="seCamoMirror"> Random mirror</label>
@@ -286,6 +286,16 @@ $showcase = isset($_GET['showcase']) && is_string($_GET['showcase']) && $_GET['s
                 <label>Scale <input id="seCamoScale" type="number" step="0.05" min="0.05" max="20"></label>
             </div>
             <button type="button" id="seCamoReroll" class="se-small">Another ship</button>
+            <!-- A sheet of symbols (renderer/modelDecal.ts): the material's UVs on its top left symbol; shows the one asked for -->
+            <div class="se-system-head se-materials-head"><span class="se-system-label">Symbol</span></div>
+            <label class="se-check"><input type="checkbox" id="seDecalOn"> A sheet of symbols: show one</label>
+            <div class="se-xyz">
+                <label>Grid <input id="seDecalGrid" type="number" min="1" max="32" step="1"></label>
+                <label>Symbol <input id="seDecalSymbol" type="number" min="0" step="1"></label>
+            </div>
+            <label class="se-check"><input type="checkbox" id="seDecalColourOn"> Symbol colour <input type="color" id="seDecalColour"></label>
+            <label class="se-check"><input type="checkbox" id="seDecalClear"> Transparent background</label>
+            <p class="se-help">Symbols count from 0 at the top left, along the rows. The background is the material's colour in the colour list, unless transparent. A symbol replaces the camo on this material.</p>
             <p id="seMaterialWindowHelp" class="se-help"></p>
         </div>
     </aside>

@@ -99,6 +99,11 @@ class ShipEditorSaving
                 list($error, $camo) = self::camo($input['camo']);
                 if ($error) return array(400, array('error' => $error));
             }
+            $decalSent = array_key_exists('decal', $input);
+            if ($decalSent) {
+                list($error, $decal) = self::decal($input['decal']);
+                if ($error) return array(400, array('error' => $error));
+            }
             $systemsSent = array_key_exists('systems', $input);
             if ($systemsSent) {
                 list($error, $systems) = self::systems($input['systems']);
@@ -121,7 +126,7 @@ class ShipEditorSaving
         } else if ($model === null && !$modelSent && $asteroidsSent) {
             // the look alone: the entry's model settings kept
         } else if ($model === null) {
-            unset($entry['model'], $entry['scale'], $entry['height'], $entry['materials'], $entry['spin'], $entry['systems'], $entry['launch'], $entry['dock'], $entry['camo']);
+            unset($entry['model'], $entry['scale'], $entry['height'], $entry['materials'], $entry['spin'], $entry['systems'], $entry['launch'], $entry['dock'], $entry['camo'], $entry['decal']);
         } else {
             foreach ($paths as $pathKey => $settings) {
                 if ($settings) $entry[$pathKey] = $settings;
@@ -141,6 +146,10 @@ class ShipEditorSaving
             if ($camoSent) {
                 if ($camo) $entry['camo'] = $camo;
                 else unset($entry['camo']);
+            }
+            if ($decalSent) {
+                if ($decal) $entry['decal'] = $decal;
+                else unset($entry['decal']);
             }
         }
         if ($asteroidsSent) {
@@ -170,7 +179,8 @@ class ShipEditorSaving
 
     /**
      * Saves a faction's palette and camo defaults (the showcase, client-ts/editor/factionPalette.ts): $input = { faction,
-     * palette: { name: "#rrggbb" }, camo: { name: { random, turn, mirror, scale } } }, into img/3d/ships.json's
+     * palette: { name: "#rrggbb" }, camo: { name: { random, turn, mirror, scale } }, decal: { name: { grid, symbol, colour,
+     * clear } } }, into img/3d/ships.json's
      * "_factions". Either not sent is kept; an empty one taken away (and the faction's entry, if nothing is left); the
      * other factions and every class are kept. Returns array(httpStatus, replyArray).
      */
@@ -190,6 +200,11 @@ class ShipEditorSaving
             list($error, $camo) = self::camo($input['camo']);
             if ($error) return array(400, array('error' => $error));
         }
+        $decalSent = array_key_exists('decal', $input);
+        if ($decalSent) {
+            list($error, $decal) = self::decal($input['decal']);
+            if ($error) return array(400, array('error' => $error));
+        }
 
         $file = $publicDir . '/' . self::CATALOG;
         $catalog = array();
@@ -206,6 +221,10 @@ class ShipEditorSaving
         if ($camoSent) {
             if ($camo) $own['camo'] = $camo;
             else unset($own['camo']);
+        }
+        if ($decalSent) {
+            if ($decal) $own['decal'] = $decal;
+            else unset($own['decal']);
         }
         if ($own) $palettes[$faction] = $own;
         else unset($palettes[$faction]);
@@ -346,6 +365,46 @@ class ShipEditorSaving
         }
         ksort($camo);
         return array(null, $camo);
+    }
+
+    /** As DECAL_GRID_LIMITS in client-ts/renderer/modelDecal.ts. */
+    const DECAL_GRID = array(1, 32);
+
+    /**
+     * Checks symbol settings by material name { name: { grid: 1..32, symbol: 0..grid*grid-1, colour: "#rrggbb" or null,
+     * clear: boolean } } (client-ts/renderer/modelDecal.ts): array(error or null, the settings sorted by name). null is none.
+     */
+    private static function decal($given)
+    {
+        if ($given === null) return array(null, array());
+        if (!is_array($given) || count($given) > self::MAX_MATERIALS) {
+            return array('Symbols must be a list of at most ' . self::MAX_MATERIALS . ' materials.', null);
+        }
+        $decals = array();
+        foreach ($given as $name => $settings) {
+            if (!is_string($name) || $name === '' || strlen($name) > self::MAX_NAME) return array('Bad material name.', null);
+            if ($settings === null) { // a class's: no symbol on this material, whatever its faction's
+                $decals[$name] = null;
+                continue;
+            }
+            if (!is_array($settings)) return array('Symbol of ' . $name . ' must be { grid, symbol, colour, clear }.', null);
+            $grid = isset($settings['grid']) ? $settings['grid'] : null;
+            if (!is_int($grid) || $grid < self::DECAL_GRID[0] || $grid > self::DECAL_GRID[1]) {
+                return array('Symbol grid of ' . $name . ' must be a whole number from ' . self::DECAL_GRID[0] . ' to ' . self::DECAL_GRID[1] . '.', null);
+            }
+            $symbol = isset($settings['symbol']) ? $settings['symbol'] : null;
+            if (!is_int($symbol) || $symbol < 0 || $symbol >= $grid * $grid) {
+                return array('Symbol of ' . $name . ' must be a whole number from 0 to ' . ($grid * $grid - 1) . '.', null);
+            }
+            $colour = array_key_exists('colour', $settings) ? $settings['colour'] : null;
+            if ($colour !== null && (!is_string($colour) || !preg_match('/^#[0-9a-fA-F]{6}$/', $colour))) {
+                return array('Symbol colour of ' . $name . ' must be #rrggbb or none.', null);
+            }
+            if (!isset($settings['clear']) || !is_bool($settings['clear'])) return array('Symbol background of ' . $name . ' must be true or false.', null);
+            $decals[$name] = array('grid' => $grid, 'symbol' => $symbol, 'colour' => $colour === null ? null : strtolower($colour), 'clear' => $settings['clear']);
+        }
+        ksort($decals);
+        return array(null, $decals);
     }
 
     /** Checks colours { name: "#rrggbb" }: array(error or null, the colours lower case, sorted by name). */

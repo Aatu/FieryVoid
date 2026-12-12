@@ -13,6 +13,7 @@
 //
 // The board is untouched: its objects are not on CAVITY_LAYER and its materials are not patched.
 import { OVERLAY_APPLY, OVERLAY_DECLARATIONS, overlayUniformsOf } from './modelOverlay';
+import { NO_DECAL_UNIFORMS } from './modelDecal';
 import { Color, DoubleSide, HalfFloatType, NearestFilter, ShaderMaterial, Vector2, WebGLRenderTarget } from 'three';
 import type { Material, PerspectiveCamera, Scene, WebGLRenderer } from 'three';
 
@@ -104,8 +105,31 @@ if (cavityOn > 0.5) {
 export const TEXTURE_OVER_BASE = /* glsl */ `
 #ifdef USE_MAP
     vec4 sampledDiffuseColor = texture2D( map, vMapUv );
-    diffuseColor.rgb = mix( diffuseColor.rgb, sampledDiffuseColor.rgb, sampledDiffuseColor.a );
+    vec3 textureColour = mix( sampledDiffuseColor.rgb, modelTextureTint, modelTextureTintOn );
+    diffuseColor.rgb = mix( diffuseColor.rgb, textureColour, sampledDiffuseColor.a );
+    diffuseColor.a *= mix( 1.0, sampledDiffuseColor.a, modelClearBackground );
+    if ( modelClearBackground > 0.5 && diffuseColor.a < 0.01 ) discard;
 #endif
+`;
+
+/**
+ * three's map_fragment (diffuseColor *= texture) with the texture's colour replaced by one (modelDecal.ts: a symbol's
+ * colour) where asked; as three's where not. The background is see-through as the texture is (cleared or not).
+ */
+export const TEXTURE_TIMES_BASE = /* glsl */ `
+#ifdef USE_MAP
+    vec4 sampledDiffuseColor = texture2D( map, vMapUv );
+    sampledDiffuseColor.rgb = mix( sampledDiffuseColor.rgb, modelTextureTint, modelTextureTintOn );
+    diffuseColor *= sampledDiffuseColor;
+    if ( modelClearBackground > 0.5 && diffuseColor.a < 0.01 ) discard;
+#endif
+`;
+
+/** The uniforms the texture code above reads (modelDecal.ts: a symbol's colour, a see-through background). */
+const DECAL_DECLARATIONS = /* glsl */ `
+uniform vec3 modelTextureTint;
+uniform float modelTextureTintOn;
+uniform float modelClearBackground;
 `;
 
 /**
@@ -121,11 +145,12 @@ export function patchCavity(material: Material): void {
     const ownKey = typeof material.userData.patchKey === 'string' ? '-' + material.userData.patchKey : '';
     material.onBeforeCompile = (shader) => {
         own?.(shader);
-        Object.assign(shader.uniforms, cavityUniforms, overlayUniformsOf(material));
+        // a symbol's colour and background: none here; a ship's own copy of the material sets its own (modelCamo.ts)
+        Object.assign(shader.uniforms, cavityUniforms, overlayUniformsOf(material), NO_DECAL_UNIFORMS);
         shader.fragmentShader = shader.fragmentShader
-            .replace('void main() {', OVERLAY_DECLARATIONS + CAVITY_DECLARATIONS + '\nvoid main() {')
-            .replace('#include <opaque_fragment>', CAVITY_APPLY + OVERLAY_APPLY + '\n#include <opaque_fragment>');
-        if (overBase) shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', TEXTURE_OVER_BASE);
+            .replace('void main() {', OVERLAY_DECLARATIONS + CAVITY_DECLARATIONS + DECAL_DECLARATIONS + '\nvoid main() {')
+            .replace('#include <opaque_fragment>', CAVITY_APPLY + OVERLAY_APPLY + '\n#include <opaque_fragment>')
+            .replace('#include <map_fragment>', overBase ? TEXTURE_OVER_BASE : TEXTURE_TIMES_BASE);
     };
     material.customProgramCacheKey = () => (overBase ? 'fieryvoid-cavity-over-base' : 'fieryvoid-cavity') + ownKey;
     material.needsUpdate = true;

@@ -662,7 +662,7 @@ export class ShipModels3D {
             const camoKey = this.catalog.version + '|' + seed;
             if (holder.userData.camoKey !== camoKey) {
                 fadeModel(holder, 1, null); // back to the shared materials first (the fade copies again below)
-                applyCamo(holder, settings.camo, seed);
+                applyCamo(holder, settings.camo, seed, settings.decal);
                 holder.userData.camoKey = camoKey;
             }
         }

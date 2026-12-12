@@ -15,6 +15,7 @@
 // Random by the ship's name, else its id, else its class's name (ShipModels3D camoSeed), and a fighter's place in its
 // flight and the material: a ship wears the same camo every turn and for every player, and a named ship in every game.
 import { RepeatWrapping, type Material, type Mesh, type Object3D, type Texture } from 'three';
+import { decalOffset, decalUniforms, type DecalSettings } from './modelDecal';
 
 export interface CamoSettings { random: boolean; turn: boolean; mirror: boolean; scale: number }
 export const DEFAULT_CAMO: Readonly<CamoSettings> = { random: false, turn: false, mirror: false, scale: 1 };
@@ -71,14 +72,36 @@ export function camoPlacement(settings: CamoSettings, seed: string, material: st
 /** Each camo copy's shared material, so it can be put back (not userData: a material's clone copies that as JSON). */
 const camoBase = new WeakMap<Material, Material>();
 
-/** A copy of a model material for one ship, drawing as it does (the shader patches kept), sharing its colour. */
-function camoCopy(base: Material & { map?: Texture | null; color?: unknown }, settings: CamoSettings, seed: string): Material {
+/**
+ * A copy of a model material for one ship, drawing as it does (the shader patches kept), sharing its colour: its texture
+ * on a symbol of its sheet (decal: modelDecal.ts, which then wins), else laid as the camo asks.
+ */
+function camoCopy(base: Material & { map?: Texture | null; color?: unknown }, settings: CamoSettings | undefined, seed: string, decal?: DecalSettings): Material {
     const copy = base.clone() as Material & { map?: Texture | null; color?: unknown };
-    copy.onBeforeCompile = base.onBeforeCompile;
+    const patch = base.onBeforeCompile;
+    if (decal) {
+        // the symbol's colour and background are this copy's own
+        const uniforms = decalUniforms(decal);
+        copy.onBeforeCompile = (shader, renderer) => {
+            patch.call(copy, shader, renderer);
+            Object.assign(shader.uniforms, uniforms);
+        };
+    } else {
+        copy.onBeforeCompile = patch;
+    }
     copy.customProgramCacheKey = base.customProgramCacheKey;
     // the class's colour, as the editor and the showcase change it, on every ship's copy too
     if (base.color) copy.color = base.color;
     const map = base.map!.clone(); // the same picture (Source): one GPU copy
+    copy.map = map;
+    camoBase.set(copy, base);
+    if (decal) {
+        const at = decalOffset(decal);
+        map.offset.set(at.x, at.y);
+        map.needsUpdate = true;
+        return copy;
+    }
+    settings = settings!;
     const at = camoPlacement(settings, seed, base.name);
     map.wrapS = map.wrapT = RepeatWrapping;
     map.center.set(0.5, 0.5);
@@ -86,19 +109,18 @@ function camoCopy(base: Material & { map?: Texture | null; color?: unknown }, se
     map.repeat.set(settings.scale * (at.mirrored ? -1 : 1), settings.scale);
     map.offset.set(at.x, at.y);
     map.needsUpdate = true;
-    copy.map = map;
-    camoBase.set(copy, base);
     return copy;
 }
 
 const materialsOf = (m: Material | Material[]): Material[] => (Array.isArray(m) ? m : [m]);
 
 /**
- * Lays the camo on one ship's model (holder: its own clone of the class's model, sharing the class's materials): each
+ * Lays the camo (and shows the symbols: decals, modelDecal.ts) on one ship's model (holder: its own clone of the class's model, sharing the class's materials): each
  * material with a texture and an active setting gets a copy of its own with the texture moved; the rest (and any
  * whose setting went off) the class's shared material. Again after a change: copies are made afresh.
  */
-export function applyCamo(holder: Object3D, camo: Readonly<Record<string, CamoSettings>>, seed: string): void {
+export function applyCamo(holder: Object3D, camo: Readonly<Record<string, CamoSettings>>, seed: string,
+    decals: Readonly<Record<string, DecalSettings | null>> = {}): void {
     holder.traverse((object) => {
         const mesh = object as Mesh;
         if (!mesh.isMesh) return;
@@ -109,7 +131,9 @@ export function applyCamo(holder: Object3D, camo: Readonly<Record<string, CamoSe
                 current.dispose();
             }
             const settings = camo[base.name];
-            return (base as Material & { map?: Texture | null }).map && camoActive(settings) ? camoCopy(base, settings, seed) : base;
+            const decal = decals[base.name] ?? undefined;
+            if (!(base as Material & { map?: Texture | null }).map) return base;
+            return decal || camoActive(settings) ? camoCopy(base, settings, seed, decal) : base;
         };
         mesh.material = Array.isArray(mesh.material) ? materialsOf(mesh.material).map(swap) : swap(mesh.material);
     });

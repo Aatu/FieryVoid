@@ -454,3 +454,13 @@ a.se-showcase-ship {
 .se-material-window [hidden] {
   display: none;
 }
+/* the symbol's colour picker sits in its checkbox's line */
+.se-material-window input[type="color"] {
+  width: 32px;
+  height: 20px;
+  margin-left: 6px;
+  padding: 0;
+  vertical-align: middle;
+  border: 1px solid var(--fv-rule);
+  background: none;
+}
