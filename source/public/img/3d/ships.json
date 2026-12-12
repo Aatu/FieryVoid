@@ -727,7 +727,7 @@
     },
     "Rothan": {
         "model": "img/3d/narn/rongoth.gltf",
-        "scale": 1,
+        "scale": 0.7,
         "height": 25,
         "materials": {
             "Narn striped hull": "#7f3021"
@@ -948,6 +948,13 @@
             "bodyHeight": 0.57,
             "grain": 0.8,
             "grainScale": 0.36
+        }
+    },
+    "_factions": {
+        "Narn Regime": {
+            "materials": {
+                "Narn striped hull": "#7f3021"
+            }
         }
     },
     "asteroidLNew": {
