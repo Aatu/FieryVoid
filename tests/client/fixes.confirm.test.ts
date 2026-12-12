@@ -3,11 +3,11 @@
  * another dialog underneath, and the error or next dialog that the closing dialog's own callback had just opened
  * (most handlers run the callback first). Each now removes only its own element. Checked against explicit expectations
  * and recordings (data/recorded/fixes.confirm.*.json, recorded while still compared with the UNPATCHED legacy where it
- * worked and the patched legacy, support/legacyFixes, everywhere).
+ * worked and the patched legacy, everywhere).
  */
 import { afterEach, describe, expect, it } from 'vitest';
 import { createConfirm } from '../../source/public/client-ts/UI/confirm';
-import { loadJQuery } from './support/legacyWorld';
+import { loadJQuery } from './support/pageGlobals';
 import { expectRecorded } from './support/recorded';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any

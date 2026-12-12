@@ -10,7 +10,7 @@
  *     baseOutput only doUse saves (NaN otherwise), and stepped the turn delay cost up a table (0.5 went to 1).
  * As the other fixes.* tests: the TS answers as intended where legacy was wrong, and as recorded everywhere
  * (data/recorded/fixes.baseSystems.*.json, recorded while still compared with the patched legacy,
- * support/legacyFixes/baseSystems.ts, and with the UNPATCHED legacy where it worked).
+ * and with the UNPATCHED legacy where it worked).
  */
 import { afterEach, describe, expect, it } from 'vitest';
 import { tsClassWorld, type ClassWorld } from './support/classFiles';

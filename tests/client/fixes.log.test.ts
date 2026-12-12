@@ -4,11 +4,11 @@
  * lost the whole turn's log; a throwing construcGamedata left submitGamedata's blocking overlay (and `submiting`) up for
  * good; a null submit reply threw in successSubmit. (The missing note is checked in combatLog.compare.test.ts.) As the other fixes.* tests: the TS answers as intended,
  * and as recorded (data/recorded/fixes.log.*.json, recorded while still compared with the patched legacy,
- * support/legacyFixes, and with the UNPATCHED legacy where it worked).
+ * and with the UNPATCHED legacy where it worked).
  */
 import { afterEach, describe, expect, it } from 'vitest';
 import { loadPortedFiles } from '../../source/public/client-ts/publish';
-import { loadJQuery } from './support/legacyWorld';
+import { loadJQuery } from './support/pageGlobals';
 import { outcome, toPlain } from './support/plain';
 import { expectRecorded } from './support/recorded';
 
@@ -48,7 +48,7 @@ describe('combatLog.logDestroyedShip', () => {
                 if (name === 42 && jumped) {
                     expect(got.html).toContain('>42</span>');
                 } else {
-                    // the HYPERSPACE: header on a jump is a TS feature (support/legacyFixes/tsFeatures.ts): raw legacy has none
+                    // the HYPERSPACE: header on a jump is a TS feature: raw legacy has none
                     const header = '<span class="logheader hyperspace leaving">HYPERSPACE: </span>';
                     expect(got.html.includes(header), label).toBe(jumped);
                 }

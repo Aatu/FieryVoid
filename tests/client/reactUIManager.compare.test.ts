@@ -15,7 +15,7 @@
  */
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createRandom } from './support/random';
-import { loadJQuery } from './support/legacyWorld';
+import { loadJQuery } from './support/pageGlobals';
 import { expectRecordedForAll } from './support/recorded';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any

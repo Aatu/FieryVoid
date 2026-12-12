@@ -11,7 +11,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import ported from '../../source/public/client-ts/ported.json';
 import { DROPPED_FILES, loadPortedFiles } from '../../source/public/client-ts/publish';
 import { createFakeRenderer } from './support/fakeThree';
-import { loadJQuery, type LegacyWorld } from './support/legacyWorld';
+import { loadJQuery, type PageGlobals } from './support/pageGlobals';
 import { forInKeys, toPlain } from './support/plain';
 import { installCanvasRecorder } from './support/recordingContext';
 import { expectRecorded } from './support/recorded';
@@ -60,7 +60,7 @@ function stubs(log: unknown[]) {
     };
 }
 
-function scenario(C: LegacyWorld, log: unknown[]) {
+function scenario(C: PageGlobals, log: unknown[]) {
     const out: Record<string, unknown> = {};
     const scene = { add: (o: { id?: number }) => log.push(['scene.add', o?.id]), remove: (o: { id?: number }) => log.push(['scene.remove', o?.id]) };
 
@@ -177,7 +177,7 @@ describe('icons', () => {
         Object.assign(window, tsStubs.globals, { __oew: tsStubs.oew });
         loadPortedFiles(FILES, window);
         Object.assign(window, iconClasses(tsLog, window.hexagon.Offset));
-        const tsResult = scenario(window as unknown as LegacyWorld, tsLog);
+        const tsResult = scenario(window as unknown as PageGlobals, tsLog);
         tsResult.three = toPlain(tsFake.log);
         await expectRecorded(tsResult, 'icons.scenario');
 

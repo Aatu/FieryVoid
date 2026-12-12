@@ -9,7 +9,7 @@
  */
 import { afterEach, describe, expect, it } from 'vitest';
 import { loadPortedFiles } from '../../source/public/client-ts/publish';
-import { loadJQuery } from './support/legacyWorld';
+import { loadJQuery } from './support/pageGlobals';
 import { expectRecorded } from './support/recorded';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any

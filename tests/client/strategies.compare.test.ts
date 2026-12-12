@@ -12,8 +12,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import ported from '../../source/public/client-ts/ported.json';
 import { DROPPED_FILES, loadPortedFiles } from '../../source/public/client-ts/publish';
-import { expectRecorded } from './support/recorded';
-import type { LegacyWorld } from './support/legacyWorld';
+import { expectRecorded, expectRecordedForAll } from './support/recorded';
+import type { PageGlobals } from './support/pageGlobals';
 import { forInKeys, outcome, toPlain } from './support/plain';
 
 const NEEDED = /mathlib|hexagon\/|animationStrategy\/(AnimationStrategy|IdleAnimationStrategy|ReplayAnimationStrategy)\.js$|animation\/Animation\.js$/;
@@ -216,7 +216,7 @@ function describeAnimation(a: Any) {
     };
 }
 
-function scenario(C: LegacyWorld, log: unknown[]) {
+function scenario(C: PageGlobals, log: unknown[]) {
     const out: Record<string, unknown> = {};
 
     // ---- the base strategy: clock, controls, rate, the removeAnimation quirk ----
@@ -324,7 +324,7 @@ describe('animation strategies', () => {
         const tsLog: unknown[] = [];
         Object.assign(window, stubs(tsLog));
         loadPortedFiles(FILES, window);
-        const tsResult = scenario(window as unknown as LegacyWorld, tsLog);
+        const tsResult = scenario(window as unknown as PageGlobals, tsLog);
         tsResult.log = toPlain(tsLog);
 
         // Guards: the replay reached every kind of animation and the helpers really played.
@@ -359,7 +359,9 @@ describe('animation strategies', () => {
         for (const key of Object.keys(tsResult)) {
             if (isPhasePart(key)) continue;
             if (RECORDED.includes(key)) {
-                await expectRecorded(key === 'log' ? withoutPhaseRun(tsResult.log) : tsResult[key], `strategies.${key}`);
+                // the log (~10,000 entries): the first 2,300 written out, the rest digested
+                if (key === 'log') await expectRecordedForAll('strategies.log', withoutPhaseRun(tsResult.log), (e) => e, 2300);
+                else await expectRecorded(tsResult[key], `strategies.${key}`);
                 continue;
             }
             parts[key] = tsResult[key];

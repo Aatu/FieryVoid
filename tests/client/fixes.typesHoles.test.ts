@@ -14,7 +14,7 @@ import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import ported from '../../source/public/client-ts/ported.json';
 import { DROPPED_FILES, loadPortedFiles } from '../../source/public/client-ts/publish';
 import { createFakeRenderer } from './support/fakeThree';
-import { loadJQuery, loadSeedRandom } from './support/legacyWorld';
+import { loadJQuery, loadSeedRandom } from './support/pageGlobals';
 import { CLASS_FILE_ORDER, tsClassWorld, type ClassWorld } from './support/classFiles';
 import { outcome } from './support/plain';
 import { expectRecordedForAll } from './support/recorded';

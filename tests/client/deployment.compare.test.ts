@@ -14,7 +14,7 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { DROPPED_FILES, loadPortedFiles } from '../../source/public/client-ts/publish';
 import ported from '../../source/public/client-ts/ported.json';
-import { loadJQuery, type LegacyWorld } from './support/legacyWorld';
+import { loadJQuery, type PageGlobals } from './support/pageGlobals';
 import { DOM, fleet, scenario, world, type Extension, type State } from './support/phaseScenario';
 import { outcome, toPlain } from './support/plain';
 import { compareView, QUERY_VERBS, recorderPath, summarise, type LogPolicy } from './support/recorder';
@@ -99,10 +99,10 @@ const extension = (variant: { toDeploy: boolean; wave: boolean }): Extension => 
         THREE: make('THREE') // the LoS ruler draws with it
         };
     },
-    before(C: LegacyWorld) {
+    before(C: PageGlobals) {
         C.coordinateConverter.init(1600, 900); // the game always does; hex positions need the hex size
     },
-    after(C: LegacyWorld, w: Any, out) {
+    after(C: PageGlobals, w: Any, out) {
         const ships: Any[] = w.gamedata.ships;
         const byId = (id: number) => ships.find((s) => s.id === id);
         w.gamedata.showLoS = false; // the generic pass's LoS toggles leave it on
@@ -219,7 +219,7 @@ function compactParts(result: Record<string, unknown>): Record<string, unknown> 
     return out;
 }
 
-/** The TS half of phaseScenario's compareStrategies: the same world, console and dispatchEvent recorded into the log. */
+/** The TS ports published on window, driven through phaseScenario's scenario: the recorder world, console and dispatchEvent recorded into the log. */
 function runTs(ext_: Extension): Record<string, unknown> {
     vi.useFakeTimers();
     vi.setSystemTime(1_700_000_000_000);
@@ -235,7 +235,7 @@ function runTs(ext_: Extension): Record<string, unknown> {
     vi.spyOn(console, 'warn').mockImplementation((...a: unknown[]) => { log.push(['console.warn', String(a[0])]); });
     vi.spyOn(console, 'error').mockImplementation((...a: unknown[]) => { log.push(['console.error', String(a[0])]); });
     loadPortedFiles(FILES, window);
-    const result: Record<string, unknown> = scenario(window as unknown as LegacyWorld, w, log, state, ships, STRATEGIES, PHASE, ext_);
+    const result: Record<string, unknown> = scenario(window as unknown as PageGlobals, w, log, state, ships, STRATEGIES, PHASE, ext_);
     result.log = toPlain(log);
     return result;
 }

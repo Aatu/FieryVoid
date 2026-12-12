@@ -33,7 +33,7 @@ import { createSystemEnhancements } from '../../source/public/client-ts/systemEn
 import { mathlib } from '../../source/public/client-ts/mathlib';
 import { createBuyHelp } from '../../source/public/client-ts/buyHelp';
 import { createLobbyEnhancements } from '../../source/public/client-ts/lobbyEnhancements';
-import { loadJQuery } from './support/legacyWorld';
+import { loadJQuery } from './support/pageGlobals';
 import { forInKeys, outcome, toPlain } from './support/plain';
 import { summarise } from './support/recorder';
 import { createRandom } from './support/random';

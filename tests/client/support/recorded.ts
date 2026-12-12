@@ -1,10 +1,10 @@
 /**
- * Recorded TS results (step 2 of the legacy client's retirement): a scenario part whose TS answer differs from the
- * frozen legacy client ON PURPOSE (a TS-only redesign, e.g. the replay's timeline) is pinned as a file snapshot of the
- * TS answer instead of compared with legacy. The other parts of the same scenario keep comparing with legacy.
+ * Recorded TS results: every client test checks the TS answers against files in tests/client/data/recorded/<name>.json
+ * (recorded while the tests still compared with the legacy client, retired 2026-12; parts the TS changed on purpose
+ * were recorded as TS answers). One array entry per line.
  *
- * Files: tests/client/data/recorded/<name>.json, one array entry per line. Update with `yarn vitest run -u <test>`
- * after a deliberate change, and read the diff.
+ * Update after a deliberate change with `npx vitest run tests/client/<file> --update` (the flag after the file), and
+ * read the diff.
  */
 import { createHash } from 'node:crypto';
 import { expect } from 'vitest';
@@ -40,8 +40,8 @@ export async function expectRecorded(value: unknown, name: string): Promise<void
 
 /**
  * A recorded sweep: every input's TS outcome (a plain result or the thrown error, as plain.ts outcome), in
- * data/recorded/<name>.json. Replaces compare.ts expectSameForAll once the legacy side goes: the inputs come from the
- * same seeded generator, so the recording holds what legacy answered for them. The first `shown` cases are written out
+ * data/recorded/<name>.json (it replaced compare.ts expectSameForAll: the inputs come from the same seeded
+ * generator, so the recording holds what legacy answered for them). The first `shown` cases are written out
  * one per line (readable diffs); the rest of a long sweep only as a count and a SHA-256 of their outcomes, so a big
  * sweep keeps its whole strength in a small file. If only the digest changes, raise `shown` for a run to see where.
  */

@@ -1,25 +1,23 @@
 /**
- * Shared scenario for the ship card comparison tests (shipTooltip.compare.test.ts, shipTooltipMenu.compare.test.ts):
- * client/UI/ShipTooltip.js, shipTooltipMenu.js, shipTooltipInitialOrdersMenu.js, shipTooltipFireMenu.js and
- * shipTooltipMovementMenu.js against their TS ports (the two phase menus since batch 43; before, the TS world ran
- * their legacy files on top of the TS base menu).
+ * Shared scenario for the ship card tests (shipTooltip.compare.test.ts, shipTooltipMenu.compare.test.ts): the TS
+ * ports of client/UI/ShipTooltip.js, shipTooltipMenu.js, shipTooltipInitialOrdersMenu.js, shipTooltipFireMenu.js and
+ * shipTooltipMovementMenu.js, checked against recordings made while they were still compared with the legacy files.
  *
- * The legacy world runs all five files in page order in a vm sandbox. The TS world loads the five ported files
- * with loadPortedFiles (into the test's own global, as the page does).
+ * runTs loads the five ported files with loadPortedFiles (into the test's own global, as the page does).
  *
- * Collaborators are recorders built per world from the same seeded fixture (support/recorder), answering from the
- * ships' own fields: gamedata, shipManager (systems, criticals, movement and the rest), ew (a small per-world EW
+ * Collaborators are recorders built from the seeded fixture (support/recorder), answering from the
+ * ships' own fields: gamedata, shipManager (systems, criticals, movement and the rest), ew (a small EW
  * ledger, so the menus' max-click loops end), weaponManager (getShipHittingSide, calculateBaseHitChange, fire
  * orders, and targetingShipTooltip, which writes seeded TARGETING rows into the card), mathlib, coordinateConverter,
  * webglScene, HangarShared, officers, confirm; optional per spec: AssetManager, gameOptions, EW_LABEL_COLORS,
- * JumpEngine, CnC, fighterMissions. hexagon.Offset and Weapon are one real class each, shared by both worlds, so
+ * JumpEngine, CnC, fighterMissions. hexagon.Offset and Weapon are one real class each, so
  * `instanceof` works. jsdom has no layout: a stub sizes the card from its content (folded sections and a folded
  * ORDERS panel take no room), places rectangles from the inline left/top, and gives Range a text rectangle so the
  * EW indent is measured.
  */
 import { vi } from 'vitest';
 import { loadPortedFiles } from '../../../source/public/client-ts/publish';
-import { createLegacyWorld, loadJQuery } from './legacyWorld';
+import { loadJQuery } from './pageGlobals';
 import { createRecorder, summarise } from './recorder';
 import { createRandom } from './random';
 
@@ -43,14 +41,14 @@ export const logFn = (name: string, impl: (...a: Any[]) => unknown = () => undef
 const eventTag = (a: Any) => (a && typeof a === 'object' && typeof a.isDefaultPrevented === 'function'
     ? `event:${a.type}:${a.currentTarget ? a.currentTarget.className : ''}` : a);
 
-/** One hexagon.Offset class for both worlds. */
+/** One hexagon.Offset class. */
 export class Offset {
     q: number; r: number;
     constructor(q: Any, r?: Any) {
         if (q && typeof q === 'object') { this.q = q.q; this.r = q.r; } else { this.q = q; this.r = r; }
     }
 }
-/** One Weapon class for both worlds (the menus test `instanceof Weapon`). */
+/** One Weapon class (the menus test `instanceof Weapon`). */
 export class Weapon {
     constructor(o: Record<string, unknown>) { Object.assign(this, o); }
 }
@@ -438,28 +436,8 @@ function prepare() {
 }
 
 /** ShipTooltip's CAN_TONE reads CSS.supports('color', 'color-mix(...)') while loading (master sync 2026-11-30): the same
- *  answer in both worlds, toned on even seeds and plain (no CSS) on odd ones. */
+ *  answer, toned on even seeds and plain (no CSS) on odd ones. */
 const cssFor = (spec: Spec) => (spec.seed % 2 === 0 ? { supports: () => true } : undefined);
-
-const timerGlobals = () => ({
-    setTimeout: (...a: Any[]) => (globalThis.setTimeout as Any)(...a), clearTimeout: (t: Any) => globalThis.clearTimeout(t)
-});
-
-export function runLegacy(spec: Spec, driver: Driver, makeFx: (seed: number) => Fixture = makeFixture): Result {
-    const env: Env = { log: [], stats: {} };
-    active = env;
-    const fx = makeFx(spec.seed);
-    vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'], now: 1_700_000_000_000 });
-    try {
-        prepare();
-        const C = makeCollaborators(fx, spec, env);
-        const W = createLegacyWorld(PAGE_ORDER, { ...C.globals, ...timerGlobals(), $: jq, jQuery: jq, document, navigator, innerWidth: 1600, innerHeight: 900, CSS: cssFor(spec) });
-        const world: World = { ST: W.ShipTooltip, Menu: W.ShipTooltipMenu, Move: W.ShipTooltipMovementMenu, Init: W.ShipTooltipInitialOrdersMenu, Fire: W.ShipTooltipFireMenu, set: (k, v) => { W[k] = v; } };
-        const shape = shapeOf(world);
-        driver(world, fx, spec, C, env);
-        return { log: env.log, stats: env.stats, shape };
-    } finally { vi.useRealTimers(); }
-}
 
 export function runTs(spec: Spec, driver: Driver, makeFx: (seed: number) => Fixture = makeFixture): Result {
     const env: Env = { log: [], stats: {} };

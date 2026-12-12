@@ -2,7 +2,7 @@
  * ts-client-fixes: integer strings in the server's game data become numbers once, at gamedata.parseServerData
  * (client-ts/serverNumbers.ts). Checked per key, at the top and deep inside ships, for what must NOT change, and
  * random payloads against a recording (data/recorded/fixes.numbers.random.json, recorded while the patched legacy
- * (support/legacyFixes.ts) still converted them the same).
+ * still converted them the same).
  */
 import { afterEach, describe, expect, it } from 'vitest';
 import { loadPortedFiles } from '../../source/public/client-ts/publish';

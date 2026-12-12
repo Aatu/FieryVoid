@@ -3,7 +3,7 @@
  * power.setOnline's skipped entries, the rolls' y offset, AnimationStrategy.removeAnimation. (combatLog's victim link
  * is checked in combatLog.compare.test.ts.) The TS answers are written out (as intended where legacy was wrong), or
  * recorded (data/recorded/fixes.results.rolls.json, recorded while it still matched the UNPATCHED legacy where that was
- * right and the patched legacy (support/legacyFixes.ts) everywhere).
+ * right and the patched legacy everywhere).
  */
 import { afterEach, describe, expect, it } from 'vitest';
 import { loadPortedFiles } from '../../source/public/client-ts/publish';

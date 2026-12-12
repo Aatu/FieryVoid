@@ -2,7 +2,7 @@
  * ts-client-fixes, the document viewer (UI/docViewer.js): PAGE MODE built its window with "undefined" icons when init()
  * ran at once (the document already loaded), and the load error's "Open it as a page" button retried the document in
  * the window instead of opening the page. Checked against the intended answers (all explicit here: the legacy client's
- * runs, raw and patched by support/legacyFixes/docs.ts, were dropped when it was retired).
+ * runs, raw and patched, were dropped when it was retired).
  */
 import { afterEach, describe, expect, it } from 'vitest';
 import { runDocViewer } from '../../source/public/client-ts/UI/docViewer';

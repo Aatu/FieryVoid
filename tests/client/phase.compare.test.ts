@@ -13,7 +13,7 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { DROPPED_FILES, loadPortedFiles } from '../../source/public/client-ts/publish';
 import ported from '../../source/public/client-ts/ported.json';
-import { loadJQuery, type LegacyWorld } from './support/legacyWorld';
+import { loadJQuery, type PageGlobals } from './support/pageGlobals';
 import { DOM, fleet, scenario, world, type State } from './support/phaseScenario';
 import { toPlain } from './support/plain';
 import { expectRecorded, expectRecordedForAll } from './support/recorded';
@@ -26,7 +26,7 @@ type Any = any;
 
 const PHASE: Record<string, number> = { PhaseStrategy: 2, WaitingPhaseStrategy: 2, InitialPhaseStrategy: 1, MovementPhaseStrategy: 2, PreFiringPhaseStrategy: 5, FirePhaseStrategy: 3, ReplayPhaseStrategy: 4 };
 
-/** The TS half of phaseScenario's compareStrategies: the same world, console and dispatchEvent recorded into the log. */
+/** The TS ports published on window, driven through phaseScenario's scenario: the recorder world, console and dispatchEvent recorded into the log. */
 function runTs(): Record<string, unknown> {
     vi.useFakeTimers();
     vi.setSystemTime(1_700_000_000_000);
@@ -41,7 +41,7 @@ function runTs(): Record<string, unknown> {
     vi.spyOn(console, 'warn').mockImplementation((...a: unknown[]) => { log.push(['console.warn', String(a[0])]); });
     vi.spyOn(console, 'error').mockImplementation((...a: unknown[]) => { log.push(['console.error', String(a[0])]); });
     loadPortedFiles(FILES, window);
-    const result: Record<string, unknown> = scenario(window as unknown as LegacyWorld, w, log, state, ships, STRATEGIES, PHASE);
+    const result: Record<string, unknown> = scenario(window as unknown as PageGlobals, w, log, state, ships, STRATEGIES, PHASE);
     result.log = toPlain(log);
     return result;
 }

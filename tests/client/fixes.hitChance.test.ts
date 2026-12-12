@@ -4,7 +4,7 @@
  * damaged Antimatter weapon showed a better hit chance than the server's (antimatter.php calculateRangePenalty adds 3 per
  * crit to a number). The distance is now a number. As the other fixes.* tests: the TS answers as intended, and as
  * recorded (data/recorded/fixes.hitChance.*.json, recorded while still compared with the patched legacy,
- * support/legacyFixes, and with the UNPATCHED legacy where it worked).
+ * and with the UNPATCHED legacy where it worked).
  *
  * The hit-chance helpers around the distance (defence, OEW, jammer, fire control, shot modifiers, EDF) are identical
  * stubs on the weaponManager; calculateRangePenalty, goalToPercent and the out-of-range check run for real.

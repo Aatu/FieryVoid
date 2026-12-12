@@ -6,7 +6,7 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { loadPortedFiles } from '../../source/public/client-ts/publish';
 import { createFakeRenderer } from './support/fakeThree';
-import { loadJQuery, type LegacyWorld } from './support/legacyWorld';
+import { loadJQuery, type PageGlobals } from './support/pageGlobals';
 import { forInKeys, outcome, toPlain } from './support/plain';
 import { installCanvasRecorder } from './support/recordingContext';
 import { expectRecorded, expectRecordedForAll } from './support/recorded';
@@ -55,7 +55,7 @@ function createEnvironment(log: unknown[]) {
 
 type Environment = ReturnType<typeof createEnvironment>;
 
-function tsClasses(env: Environment): LegacyWorld {
+function tsClasses(env: Environment): PageGlobals {
     window.THREE = env.fake.THREE as unknown as typeof window.THREE;
     window.Config = env.Config;
     window.AssetManager = env.AssetManager;
@@ -66,7 +66,7 @@ function tsClasses(env: Environment): LegacyWorld {
     vi.stubGlobal('Image', env.FakeImage);
     vi.spyOn(console, 'warn').mockImplementation(env.console.warn);
     vi.spyOn(console, 'error').mockImplementation(env.console.error);
-    const target = {} as LegacyWorld;
+    const target = {} as PageGlobals;
     loadPortedFiles(SPRITE_FILES, target as unknown as Window);
     return target;
 }
@@ -88,7 +88,7 @@ function classShape(C: { name: string; prototype: object }, instance: object) {
 }
 
 /** The scenario, run identically in each world. Returns everything observable. */
-async function scenario(classes: LegacyWorld, globals: LegacyWorld, env: Environment, log: unknown[]) {
+async function scenario(classes: PageGlobals, globals: PageGlobals, env: Environment, log: unknown[]) {
     const C = classes;
     const out: Record<string, unknown> = {};
     const size = { width: 120, height: 80 };
@@ -195,7 +195,7 @@ describe('sprites', () => {
         const tsLog: unknown[] = [];
         const tsEnv = createEnvironment(tsLog);
         installCanvasRecorder(tsLog);
-        const ts = await scenario(tsClasses(tsEnv), window as unknown as LegacyWorld, tsEnv, tsLog);
+        const ts = await scenario(tsClasses(tsEnv), window as unknown as PageGlobals, tsEnv, tsLog);
         const { log: tsCalls, ...tsParts } = ts;
         await expectRecorded(tsParts, 'sprites.scenario');
         await expectRecordedForAll('sprites.log', tsCalls as unknown[], (e) => e, 120);

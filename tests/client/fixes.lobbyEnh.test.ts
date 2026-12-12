@@ -6,7 +6,7 @@
  * rounds, capped and taken out of the first ammo line); the three Chouka Vedas mines all wrote one "- Basic Mine:" line
  * (the server writes "- Vedas-A/B/C:", AmmoVedasA/B/C, and the blueprint already lists "- Vedas-A: 0"). As the other
  * fixes.* tests: the TS answers as intended, and as recorded (data/recorded/fixes.lobbyEnh.*.json, recorded while still
- * compared with the patched legacy, support/legacyFixes/lobbyEnh.ts, and with the UNPATCHED legacy where it worked).
+ * compared with the patched legacy, and with the UNPATCHED legacy where it worked).
  */
 import { afterEach, describe, expect, it } from 'vitest';
 import { loadPortedFiles } from '../../source/public/client-ts/publish';

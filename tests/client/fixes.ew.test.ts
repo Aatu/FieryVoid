@@ -11,7 +11,7 @@
  *    is none. The client did not count JAM rows and returned the undivided total with no target.
  *
  * As the other fixes.* tests: the TS answers as intended (the server's figures), and as recorded
- * (data/recorded/fixes.ew.*.json, recorded while still compared with the patched legacy, support/legacyFixes/ew.ts,
+ * (data/recorded/fixes.ew.*.json, recorded while still compared with the patched legacy,
  * and with the UNPATCHED legacy where it was right).
  */
 import { afterEach, describe, expect, it } from 'vitest';

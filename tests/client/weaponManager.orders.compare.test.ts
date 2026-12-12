@@ -26,7 +26,7 @@
 import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { loadPortedFiles } from '../../source/public/client-ts/publish';
-import { loadJQuery } from './support/legacyWorld';
+import { loadJQuery } from './support/pageGlobals';
 import { expectRecorded, expectRecordedForAll } from './support/recorded';
 import { forInKeys, toPlain } from './support/plain';
 import { summarise } from './support/recorder';

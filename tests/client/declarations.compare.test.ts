@@ -18,7 +18,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { createDeclarations, registerDeclarationsBootstrap } from '../../source/public/client-ts/declarations';
-import { loadJQuery } from './support/legacyWorld';
+import { loadJQuery } from './support/pageGlobals';
 import { forInKeys, outcome, toPlain } from './support/plain';
 import { summarise } from './support/recorder';
 import { createRandom } from './support/random';

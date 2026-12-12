@@ -8,7 +8,7 @@ import { HexagonMath } from '../../source/public/client-ts/lib/HexagonMath';
 import { Cube } from '../../source/public/client-ts/model/hexagon/Cube';
 import { Offset } from '../../source/public/client-ts/model/hexagon/Offset';
 import { generate } from './support/compare';
-import type { LegacyWorld } from './support/legacyWorld';
+import type { PageGlobals } from './support/pageGlobals';
 import { forInKeys } from './support/plain';
 import { expectRecorded, expectRecordedForAll } from './support/recorded';
 import { createRandom } from './support/random';
@@ -63,7 +63,7 @@ describe('hexagon.Offset', () => {
     const hexes = generate(1500, () => rnd.hex(40));
 
     it('neighbours, add, equals, toCube, distanceTo', async () => {
-        const run = (world: LegacyWorld) => (h: { q: number; r: number }) => {
+        const run = (world: PageGlobals) => (h: { q: number; r: number }) => {
             const a = new world.hexagon.Offset(h.q, h.r);
             const b = new world.hexagon.Offset({ q: h.r, r: h.q });
             return {
@@ -80,7 +80,7 @@ describe('hexagon.Offset', () => {
 
     it('non-integer and odd inputs behave the same', async () => {
         const odd = [{ q: 0.5, r: 1 }, { q: 2, r: 1.5 }, { q: -0, r: 0 }, { q: NaN, r: 2 }, { q: 3, r: -1 }];
-        const run = (world: LegacyWorld) => (h: { q: number; r: number }) => {
+        const run = (world: PageGlobals) => (h: { q: number; r: number }) => {
             const a = new world.hexagon.Offset(h.q, h.r);
             return { a, neighbours: a.getNeighbours(), cube: a.toCube() };
         };
@@ -99,7 +99,7 @@ describe('hexagon.Cube', () => {
     });
 
     it('construction, rounding and arithmetic', async () => {
-        const run = (world: LegacyWorld) => (t: (typeof triples)[number]) => {
+        const run = (world: PageGlobals) => (t: (typeof triples)[number]) => {
             const C = world.hexagon.Cube;
             const c = new C(t.x, t.y, t.z);
             const r = c.round();
@@ -125,7 +125,7 @@ describe('HexagonMath', () => {
     const counts = [0, 1, 2, 3, 10, 31, 64];
 
     it('every method with default and explicit hex sizes', async () => {
-        const run = (world: LegacyWorld) => (size: number | undefined) => {
+        const run = (world: PageGlobals) => (size: number | undefined) => {
             const m = world.HexagonMath;
             return {
                 h: m.getHexHeight(size), w: m.getHexWidth(size), row: m.getHexRowHeight(size),
@@ -143,7 +143,7 @@ describe('coordinateConverter', () => {
     const cases = generate(2000, () => ({ p: rnd.point(), h: rnd.hex(40), cube: rnd.chance(0.3) }));
 
     it('hex <-> game <-> viewport conversions', async () => {
-        const run = (world: LegacyWorld) => (c: (typeof cases)[number]) => {
+        const run = (world: PageGlobals) => (c: (typeof cases)[number]) => {
             const cc = world.coordinateConverter;
             const offset = new world.hexagon.Offset(c.h.q, c.h.r);
             const hexInput = c.cube ? offset.toCube() : offset;
@@ -169,7 +169,7 @@ describe('coordinateConverter', () => {
         for (const step of steps) {
             setUpConverters(step.width, step.height, step.camera, step.zoom);
             for (const world of [ts]) world.coordinateConverter.onResize(step.width + 1, step.height - 1);
-            const read = (world: LegacyWorld) => ({
+            const read = (world: PageGlobals) => ({
                 state: withoutCamera({ ...world.coordinateConverter }),
                 h: world.coordinateConverter.getHexHeightViewport(),
                 w: world.coordinateConverter.getHexWidthViewport(),
@@ -183,7 +183,7 @@ describe('coordinateConverter', () => {
 
     it('rejects bad input the same way', async () => {
         const bad = [undefined, null, 5, 'x'];
-        const run = (world: LegacyWorld) => (v: unknown) => world.coordinateConverter.fromHexToGame(v);
+        const run = (world: PageGlobals) => (v: unknown) => world.coordinateConverter.fromHexToGame(v);
         await expectRecordedForAll('geometry.badInput', bad, run(ts));
     });
 });

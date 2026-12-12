@@ -5,12 +5,12 @@
  * "[object Object]" for a ship object without an id;
  * the Pre-Firing and Firing commit checks skipped the ammo magazines of fighter flights (Initial Orders checked them). As
  * the other fixes.* tests: the TS answers as intended where legacy was wrong, and as recorded everywhere
- * (data/recorded/fixes.gamedata.*.json, recorded while still compared with the patched legacy, support/legacyFixes, and
+ * (data/recorded/fixes.gamedata.*.json, recorded while still compared with the patched legacy, and
  * with the UNPATCHED legacy where it worked).
  */
 import { afterEach, describe, expect, it } from 'vitest';
 import { loadPortedFiles } from '../../source/public/client-ts/publish';
-import { loadJQuery } from './support/legacyWorld';
+import { loadJQuery } from './support/pageGlobals';
 import { outcome } from './support/plain';
 import { expectRecorded } from './support/recorded';
 

@@ -2,7 +2,7 @@
  * ts-client-fixes, the live crashes (TYPESCRIPT_CLIENT_REFACTOR.md, "Fix first"): code that always threw, or showed a
  * debug alert, in the TS client. As fixes.hangs.test.ts: the TS does the intended thing where legacy threw, and answers as
  * recorded everywhere (data/recorded/fixes.crashes.*.json, recorded while still compared with the UNPATCHED legacy
- * wherever it worked and with the patched legacy, support/legacyFixes, everywhere).
+ * wherever it worked and with the patched legacy, everywhere).
  */
 import { afterEach, describe, expect, it } from 'vitest';
 import { loadPortedFiles } from '../../source/public/client-ts/publish';

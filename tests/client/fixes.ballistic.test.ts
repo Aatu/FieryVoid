@@ -8,22 +8,21 @@
  * WHAT IS DRAWN MUST NOT CHANGE: after every step of one scenario (live consumes, a target ship moving, a line that stops
  * being drawable, a removed order, Split, replay twice, zoom, updateLinesForShip, an empty board) the line sprites in the
  * scene - start, end, colour, width, visible - are as recorded (data/recorded/fixes.ballistic.steps.json, recorded while
- * the drawn lines were still compared with the RAW legacy, and everything with the patched legacy,
- * support/legacyFixes/ballistic.ts). The real sprite files run on the fake THREE; only the
+ * the drawn lines were still compared with the RAW legacy, and everything with the patched legacy). The real sprite files run on the fake THREE; only the
  * BallisticLineSprite constructor and destroy() are counted.
  */
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import ported from '../../source/public/client-ts/ported.json';
 import { DROPPED_FILES, loadPortedFiles } from '../../source/public/client-ts/publish';
 import { createFakeRenderer } from './support/fakeThree';
-import { loadJQuery } from './support/legacyWorld';
+import { loadJQuery } from './support/pageGlobals';
 import { installCanvasRecorder } from './support/recordingContext';
 import { expectRecorded } from './support/recorded';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 /** The page's window, with the ported files loaded. */
-type LegacyWorld = Any;
+type PageGlobals = Any;
 
 const NEEDED = /mathlib|hexagon\/|HexagonMath|lib\/coordinateConverter|AbstractCanvas|graphics|texture\/HexagonTexture|renderer\/sprite\/|HexRegion|icon\/BallisticIconContainer\.js$/;
 const FILES = Object.keys(ported.game).filter((file) => NEEDED.test(file) && !DROPPED_FILES.includes(file));
@@ -81,7 +80,7 @@ function stubs(state: State, ships: Any[], orders: { list: Any[] }) {
     };
 }
 
-function converter(C: LegacyWorld) {
+function converter(C: PageGlobals) {
     return {
         getHexDistance: () => 86.6,
         fromHexToGame: (hex: Any) => (hex ? { x: hex.q * 86.6 + (hex.r & 1) * 43.3, y: hex.r * 75 } : null),
@@ -89,7 +88,7 @@ function converter(C: LegacyWorld) {
     };
 }
 
-function icons(C: LegacyWorld, ships: Any[]) {
+function icons(C: PageGlobals, ships: Any[]) {
     const THREE = C.THREE;
     const map = new Map<number, Any>();
     for (const ship of ships) {
@@ -119,7 +118,7 @@ const liveOrders = () => [
 
 interface Step { name: string; drawn: unknown[]; icons: number; ids: unknown[]; aliveIcons: number; created: number; destroyed: number }
 
-function scenario(C: LegacyWorld, state: State, ships: Any[], orders: { list: Any[] }) {
+function scenario(C: PageGlobals, state: State, ships: Any[], orders: { list: Any[] }) {
     const THREE = C.THREE;
     const scene = new THREE.Object3D();
     const container = icons(C, ships);
@@ -200,7 +199,7 @@ afterEach(() => {
     document.body.innerHTML = '';
 });
 
-function run(makeWorld: (fake: ReturnType<typeof createFakeRenderer>, globals: Any) => LegacyWorld) {
+function run(makeWorld: (fake: ReturnType<typeof createFakeRenderer>, globals: Any) => PageGlobals) {
     vi.useFakeTimers();
     document.body.innerHTML = SHADERS;
     installCanvasRecorder([]);
@@ -220,7 +219,7 @@ describe('BallisticIconContainer ballistic lines', () => {
             window.THREE = fake.THREE as unknown as typeof window.THREE;
             Object.assign(window, globals);
             loadPortedFiles(FILES, window);
-            return window as unknown as LegacyWorld;
+            return window as unknown as PageGlobals;
         });
 
         await expectRecorded(ts, 'fixes.ballistic.steps');

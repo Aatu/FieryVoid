@@ -35,7 +35,7 @@ import { mathlib as realMathlib } from '../../source/public/client-ts/mathlib';
 import { coordinateConverter } from '../../source/public/client-ts/lib/coordinateConverter';
 import { Offset } from '../../source/public/client-ts/model/hexagon/Offset';
 import { loadPortedFiles } from '../../source/public/client-ts/publish';
-import { loadJQuery } from './support/legacyWorld';
+import { loadJQuery } from './support/pageGlobals';
 import { expectRecorded, expectRecordedForAll } from './support/recorded';
 import { forInKeys, outcome as plainOutcome, toPlain } from './support/plain';
 import { summarise } from './support/recorder';

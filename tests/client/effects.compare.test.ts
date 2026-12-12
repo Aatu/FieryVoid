@@ -11,7 +11,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import ported from '../../source/public/client-ts/ported.json';
 import { DROPPED_FILES, loadPortedFiles } from '../../source/public/client-ts/publish';
 import { createFakeRenderer } from './support/fakeThree';
-import { loadJQuery, loadSeedRandom, type LegacyWorld } from './support/legacyWorld';
+import { loadJQuery, loadSeedRandom, type PageGlobals } from './support/pageGlobals';
 import { toPlain } from './support/plain';
 import { expectRecorded, expectRecordedForAll } from './support/recorded';
 import { installCanvasRecorder } from './support/recordingContext';
@@ -64,7 +64,7 @@ function effectState(effect: Record<string, unknown>) {
 }
 
 /** The scenario, run identically in each world. */
-async function scenario(C: LegacyWorld, seed: (s: string) => void, log: unknown[]) {
+async function scenario(C: PageGlobals, seed: (s: string) => void, log: unknown[]) {
     seed('fv-effects');
     C.coordinateConverter.init(1600, 900); // the game always does; hex lookups need the hex size
     const out: Record<string, unknown> = {};
@@ -192,7 +192,7 @@ async function runTs() {
     vi.spyOn(console, 'warn').mockImplementation((...a: unknown[]) => { tsLog.push(['warn', String(a[0])]); });
     window.jQuery = window.jQuery ?? (() => undefined);
     loadPortedFiles(FILES, window); // publish onto window, as the page does
-    const tsResult = await scenario(window as unknown as LegacyWorld, (s) => (Math as unknown as { seedrandom(s: string): void }).seedrandom(s), tsLog);
+    const tsResult = await scenario(window as unknown as PageGlobals, (s) => (Math as unknown as { seedrandom(s: string): void }).seedrandom(s), tsLog);
     tsResult.three = toPlain(tsFake.log);
     window.gamedata = savedGamedata;
     vi.restoreAllMocks();

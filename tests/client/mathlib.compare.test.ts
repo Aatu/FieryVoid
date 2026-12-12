@@ -11,14 +11,14 @@ import { Cube } from '../../source/public/client-ts/model/hexagon/Cube';
 import { Offset } from '../../source/public/client-ts/model/hexagon/Offset';
 import { generate } from './support/compare';
 import { createFakeRenderer } from './support/fakeThree';
-import type { LegacyWorld } from './support/legacyWorld';
+import type { PageGlobals } from './support/pageGlobals';
 import { toPlain } from './support/plain';
 import { expectRecorded, expectRecordedForAll } from './support/recorded';
 import { createRandom } from './support/random';
 
 const HEX_SIZE = 50;
 
-const ts = { mathlib, coordinateConverter, HexagonMath, hexagon: { Offset, Cube } } as LegacyWorld;
+const ts = { mathlib, coordinateConverter, HexagonMath, hexagon: { Offset, Cube } } as PageGlobals;
 
 beforeAll(() => {
     window.Config = { HEX_SIZE };
@@ -93,7 +93,7 @@ describe('pure arithmetic', () => {
 
     it('getSeededRandomGenerator', async () => {
         const seeds = [1, 2, 42, 123456789, 2147483646, 0.5, -7];
-        const run = (world: LegacyWorld) => (seed: number | undefined) => {
+        const run = (world: PageGlobals) => (seed: number | undefined) => {
             const next = world.mathlib.getSeededRandomGenerator(seed);
             return Array.from({ length: 20 }, () => next());
         };
@@ -151,7 +151,7 @@ describe('hex grid', () => {
 
     it('compass headings of points and hexes', async () => {
         const cases = generate(N, () => ({ a: rnd.point(), b: rnd.point(), ha: rnd.hex(30), hb: rnd.hex(30), mode: rnd.int(0, 2) }));
-        const run = (world: LegacyWorld) => (c: (typeof cases)[number]) => {
+        const run = (world: PageGlobals) => (c: (typeof cases)[number]) => {
             const O = world.hexagon.Offset;
             if (c.mode === 0) return world.mathlib.getCompassHeadingOfPoint(c.a, c.b);
             if (c.mode === 1) return world.mathlib.getCompassHeadingOfPoint(new O(c.ha.q, c.ha.r), new O(c.hb.q, c.hb.r));
@@ -166,7 +166,7 @@ describe('ship-based helpers (shipManager stubbed identically in both worlds)', 
 
     type FakeShip = { id: number; pos: { q: number; r: number }; prev: { q: number; r: number }; heading: number; ini: number; speed: number; attached?: Record<number, number> };
 
-    function stubShipManager(world: LegacyWorld) {
+    function stubShipManager(world: PageGlobals) {
         const O = world.hexagon.Offset;
         return {
             getShipPosition: (s: FakeShip) => new O(s.pos.q, s.pos.r),
@@ -199,7 +199,7 @@ describe('line-of-sight drawing (compared as recorded THREE/canvas data)', () =>
     const rnd = createRandom(2004);
 
     /** Give a world a fresh fake renderer and an empty scene; returns what to compare afterwards. */
-    function fakeRendererFor(world: LegacyWorld, isTs: boolean) {
+    function fakeRendererFor(world: PageGlobals, isTs: boolean) {
         const fake = createFakeRenderer();
         const scene = { added: [] as unknown[], add(o: unknown) { this.added.push(o); } };
         const webglScene = { scene, zoom: 1.6 };
@@ -230,7 +230,7 @@ describe('line-of-sight drawing (compared as recorded THREE/canvas data)', () =>
             blocked: generate(rnd.int(0, 10), () => rnd.hex(10)),
             again: rnd.hex(10)
         }));
-        const run = (world: LegacyWorld, isTs: boolean) => (c: (typeof cases)[number]) => {
+        const run = (world: PageGlobals, isTs: boolean) => (c: (typeof cases)[number]) => {
             const r = fakeRendererFor(world, isTs);
             r.setBlocked(c.blocked);
             const first = world.mathlib.showLoS(c.start, c.target);
@@ -244,7 +244,7 @@ describe('line-of-sight drawing (compared as recorded THREE/canvas data)', () =>
 
     it('drawHex without fill, and with too few corners', async () => {
         const cases = [{ n: 6, fill: null }, { n: 6, fill: 0x112233 }, { n: 5, fill: null }, { n: 0, fill: null }];
-        const run = (world: LegacyWorld, isTs: boolean) => (c: (typeof cases)[number]) => {
+        const run = (world: PageGlobals, isTs: boolean) => (c: (typeof cases)[number]) => {
             const r = fakeRendererFor(world, isTs);
             world.mathlib.drawRuler({ x: 0, y: 0 }, { x: 100, y: 0 }); // creates LosSprite
             const corners = world.mathlib.getHexCorners({ q: 1, r: 1 }).slice(0, c.n);

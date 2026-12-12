@@ -2,7 +2,7 @@
  * ts-client-fixes, the hangs (TYPESCRIPT_CLIENT_REFACTOR.md, "Fix first"). Each fix is checked two ways:
  *   - where legacy hung or threw, the TS finishes with the intended answer;
  *   - everywhere, the TS answers as recorded (data/recorded/fixes.hangs.*.json, recorded while still compared with
- *     the UNPATCHED legacy wherever it finished, and with the patched legacy, support/legacyFixes, everywhere).
+ *     the UNPATCHED legacy wherever it finished, and with the patched legacy, everywhere).
  */
 import { afterEach, describe, expect, it } from 'vitest';
 import { loadPortedFiles } from '../../source/public/client-ts/publish';

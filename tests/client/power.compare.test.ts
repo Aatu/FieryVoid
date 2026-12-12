@@ -22,7 +22,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { loadPortedFiles } from '../../source/public/client-ts/publish';
-import { loadJQuery } from './support/legacyWorld';
+import { loadJQuery } from './support/pageGlobals';
 import { forInKeys, outcome, toPlain } from './support/plain';
 import { compareView, effectiveMode, QUERY_VERBS, summarise, type LogPolicy } from './support/recorder';
 import { createRandom } from './support/random';

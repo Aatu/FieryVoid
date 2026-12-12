@@ -9,7 +9,7 @@ import { simultaneousMovementRule } from '../../source/public/client-ts/gameRule
 import { playerManager } from '../../source/public/client-ts/player';
 import { gameInfoManager } from '../../source/public/client-ts/UI/gameInfo';
 import { generate } from './support/compare';
-import type { LegacyWorld } from './support/legacyWorld';
+import type { PageGlobals } from './support/pageGlobals';
 import { forInKeys } from './support/plain';
 import { expectRecorded, expectRecordedForAll } from './support/recorded';
 import { createRandom } from './support/random';
@@ -45,7 +45,7 @@ describe('SimultaneousMovementRule', () => {
                 ship: { iniative: rnd.pick([0, 50, 66, 100, 133, 150, rnd.int(0, 200), ...activeIni]), mine: rnd.chance(0.1), shipSizeClass: rnd.int(-1, 3), userid: rnd.int(-1, 3) }
             };
         });
-        const run = (rule: LegacyWorld) => (c: (typeof cases)[number]) => {
+        const run = (rule: PageGlobals) => (c: (typeof cases)[number]) => {
             stub({
                 gamedata: {
                     rules: { initiativeCategories: c.categories }, turn: c.turn,
@@ -82,7 +82,7 @@ describe('damageManager', () => {
                 structureDamage: generate(rnd.int(0, 3), entry)
             };
         });
-        const run = (manager: LegacyWorld) => (c: (typeof cases)[number]) => {
+        const run = (manager: PageGlobals) => (c: (typeof cases)[number]) => {
             const other = { id: 2, maxhealth: 50, location: 0, damage: c.structureDamage };
             stub({
                 shipManager: {
@@ -112,13 +112,13 @@ describe('playerManager and gameInfoManager', () => {
                 slot: slots.length ? rnd.pick(slots) : { slot: 0, playerid: 0, playername: '' }
             };
         });
-        const run = (manager: LegacyWorld) => (c: (typeof cases)[number]) => {
+        const run = (manager: PageGlobals) => (c: (typeof cases)[number]) => {
             stub({ gamedata: { slots: c.slots, thisplayer: c.thisplayer } });
             return [manager.isOccupiedSlot(c.slot), manager.getPlayerInSlot(c.slot), manager.isInGame(), manager.getSlotById(c.id)];
         };
         await expectRecordedForAll('rules.playerManager', cases, run(playerManager));
 
-        const run2 = (manager: LegacyWorld) => () => {
+        const run2 = (manager: PageGlobals) => () => {
             const log: string[] = [];
             stub({ fleetListManager: { prepare: () => log.push('prepare') } });
             manager.prepare();

@@ -11,7 +11,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import ported from '../../source/public/client-ts/ported.json';
 import { DROPPED_FILES, loadPortedFiles } from '../../source/public/client-ts/publish';
 import { createFakeRenderer } from './support/fakeThree';
-import { loadJQuery, type LegacyWorld } from './support/legacyWorld';
+import { loadJQuery, type PageGlobals } from './support/pageGlobals';
 import { forInKeys, outcome, toPlain } from './support/plain';
 import { installCanvasRecorder } from './support/recordingContext';
 import { expectRecorded, expectRecordedForAll } from './support/recorded';
@@ -83,7 +83,7 @@ function stubs(log: unknown[], state: State) {
 }
 
 /** A converter on the 86.6 x 75 offset grid, built on the world's own hexagon.Offset. */
-function converter(C: LegacyWorld) {
+function converter(C: PageGlobals) {
     return {
         getHexDistance: () => 86.6,
         fromHexToGame: (hex: Any) => ({ x: hex.q * 86.6 + (hex.r & 1) * 43.3, y: hex.r * 75 }),
@@ -161,7 +161,7 @@ function movementsFor1() {
     ];
 }
 
-function scenario(C: LegacyWorld, log: unknown[], state: State) {
+function scenario(C: PageGlobals, log: unknown[], state: State) {
     const THREE = C.THREE;
     const scene = new THREE.Object3D();
     const out: Record<string, unknown> = {};
@@ -481,8 +481,8 @@ describe('ShipIcon and FlightIcon', () => {
         window.THREE = tsFake.THREE as unknown as typeof window.THREE;
         Object.assign(window, stubs(tsLog, tsState));
         loadPortedFiles(FILES, window);
-        window.coordinateConverter = converter(window as unknown as LegacyWorld) as unknown as Window['coordinateConverter'];
-        const tsResult = scenario(window as unknown as LegacyWorld, tsLog, tsState);
+        window.coordinateConverter = converter(window as unknown as PageGlobals) as unknown as Window['coordinateConverter'];
+        const tsResult = scenario(window as unknown as PageGlobals, tsLog, tsState);
         tsResult.three = toPlain(tsFake.log);
         tsResult.log = toPlain(tsLog);
         const { three: tsThree, log: tsCalls, ...tsParts } = tsResult;

@@ -22,7 +22,7 @@
 import { describe, expect, it } from 'vitest';
 import { createCombatLog, registerCombatLogBootstrap } from '../../source/public/client-ts/combatLog';
 import { mathlib as tsMathlib } from '../../source/public/client-ts/mathlib';
-import { loadJQuery } from './support/legacyWorld';
+import { loadJQuery } from './support/pageGlobals';
 import { forInKeys, outcome, toPlain } from './support/plain';
 import { summarise } from './support/recorder';
 import { createRandom } from './support/random';

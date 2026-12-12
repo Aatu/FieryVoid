@@ -16,8 +16,8 @@ import ported from '../../source/public/client-ts/ported.json';
 import { DROPPED_FILES, loadPortedFiles } from '../../source/public/client-ts/publish';
 import { dropParticlePixelRatio } from './support/particlePixelRatio';
 import { createFakeRenderer } from './support/fakeThree';
-import { expectRecorded } from './support/recorded';
-import { loadSeedRandom, type LegacyWorld } from './support/legacyWorld';
+import { expectRecorded, expectRecordedForAll } from './support/recorded';
+import { loadSeedRandom, type PageGlobals } from './support/pageGlobals';
 import { toPlain } from './support/plain';
 
 const NEEDED = /mathlib|hexagon\/|HexagonMath|coordinateConverter|animationStrategy\/animation\//;
@@ -65,7 +65,7 @@ function collaboratorStubs(log: unknown[]) {
 }
 
 /** A recording ship icon whose movement data uses the world's own hexagon.Offset. */
-function makeIcon(C: LegacyWorld, log: unknown[], id: number, moves: Array<{ q: number; r: number; facing: number; heading: number; oldFacings?: number[]; oldHeadings?: number[] }>, extra: Record<string, unknown> = {}) {
+function makeIcon(C: PageGlobals, log: unknown[], id: number, moves: Array<{ q: number; r: number; facing: number; heading: number; oldFacings?: number[]; oldHeadings?: number[] }>, extra: Record<string, unknown> = {}) {
     const O = C.hexagon.Offset;
     const built = moves.map((m) => ({ position: new O(m.q, m.r), facing: m.facing, heading: m.heading, oldFacings: m.oldFacings ?? [], oldHeadings: m.oldHeadings ?? [] }));
     return {
@@ -83,7 +83,7 @@ function makeIcon(C: LegacyWorld, log: unknown[], id: number, moves: Array<{ q: 
 }
 
 /** The scenario, run identically in each world. */
-async function scenario(C: LegacyWorld, seed: (s: string) => void, log: unknown[]) {
+async function scenario(C: PageGlobals, seed: (s: string) => void, log: unknown[]) {
     seed('fv-animations');
     C.coordinateConverter.init(1600, 900);
     const out: Record<string, unknown> = {};
@@ -209,7 +209,7 @@ describe('replay animations', () => {
         Object.assign(window, windowStubs);
         vi.spyOn(console, 'warn').mockImplementation((...a: unknown[]) => { tsLog.push(['warn', String(a[0])]); });
         loadPortedFiles(FILES, window);
-        const tsResult = await scenario(window as unknown as LegacyWorld, (s) => (Math as unknown as { seedrandom(s: string): void }).seedrandom(s), tsLog);
+        const tsResult = await scenario(window as unknown as PageGlobals, (s) => (Math as unknown as { seedrandom(s: string): void }).seedrandom(s), tsLog);
         tsResult.three = toPlain(tsFake.log);
 
         // Guards: the scenario really animated, logged, faded, cycled modes and played sounds.
@@ -219,6 +219,10 @@ describe('replay animations', () => {
         expect((tsLog as unknown[][]).filter((e) => e[0] === 'stuckChangeFiringMode')).toHaveLength(2);
         // TS-only uniform (effect particles scaled by the pixel ratio): see support/particlePixelRatio.ts.
         dropParticlePixelRatio(tsResult);
-        for (const key of Object.keys(tsResult)) await expectRecorded(tsResult[key], `animations.${key}`);
+        // the THREE log (~27,000 calls): the first 2,700 written out, the rest digested
+        for (const key of Object.keys(tsResult)) {
+            if (key === 'three') await expectRecordedForAll('animations.three', tsResult.three as unknown[], (e) => e, 2700);
+            else await expectRecorded(tsResult[key], `animations.${key}`);
+        }
     });
 });

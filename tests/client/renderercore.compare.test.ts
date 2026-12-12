@@ -14,7 +14,7 @@
  */
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { loadPortedFiles } from '../../source/public/client-ts/publish';
-import type { LegacyWorld } from './support/legacyWorld';
+import type { PageGlobals } from './support/pageGlobals';
 import { forInKeys, outcome, toPlain } from './support/plain';
 import { createRecorder, summarise } from './support/recorder';
 import { expectRecordedForAll } from './support/recorded';
@@ -144,9 +144,9 @@ function makeEnv(state: Any, extra: (env: Env, rec: ReturnType<typeof createReco
 /** Bare globals the TS code resolves on globalThis; patched only while its steps run. */
 const BARE = ['console', 'requestAnimationFrame', 'setTimeout', 'clearTimeout', 'navigator', 'performance'];
 
-function runTs(state: Any, steps: (W: LegacyWorld, env: Env) => void, extra?: Parameters<typeof makeEnv>[1]): Env {
+function runTs(state: Any, steps: (W: PageGlobals, env: Env) => void, extra?: Parameters<typeof makeEnv>[1]): Env {
     const env = makeEnv(state, extra);
-    const W = window as unknown as LegacyWorld;
+    const W = window as unknown as PageGlobals;
     const saved = new Map<string, PropertyDescriptor | undefined>();
     const patch = (obj: Any, key: string, value: unknown, tag: string) => {
         saved.set(tag + key, Object.getOwnPropertyDescriptor(obj, key));
@@ -181,7 +181,7 @@ const TS_ONLY_METHODS = ['setView3D', 'cameraChanged', 'turnByFingers', 'followC
 const slug = (label: string) => label.replace(/"(\w+)"/g, 'string $1').replace(/[^A-Za-z0-9-]+/g, '_').replace(/^_|_$/g, '');
 
 /** Run the steps on the TS files and check the log against its recording; returns the log. */
-async function compare(name: string, state: () => Any, steps: (W: LegacyWorld, env: Env) => void, extra?: Parameters<typeof makeEnv>[1]) {
+async function compare(name: string, state: () => Any, steps: (W: PageGlobals, env: Env) => void, extra?: Parameters<typeof makeEnv>[1]) {
     const ts = runTs(state(), steps, extra);
     // the first 120 entries written out, the rest of a long log as a digest (support/recorded.ts)
     await expectRecordedForAll(`renderercore.${name}`, ts.log, (e) => e, 120);
@@ -216,7 +216,7 @@ describe('loading', () => {
     });
 
     it('defines the same globals with the same shapes', async () => {
-        const shape = (W: LegacyWorld, env: Env) => {
+        const shape = (W: PageGlobals, env: Env) => {
             for (const name of ['webglHexGridRenderer', 'canvasHexGridRenderer', 'phaseDirector', 'ShipWindowManager', 'animation']) {
                 const C = W[name];
                 env.log.push([name, typeof C, C.name, C.length, Object.keys(C), forInKeys(C.prototype), Object.getOwnPropertyNames(C.prototype)]);
@@ -486,7 +486,7 @@ describe('PhaseDirector', () => {
 describe('webglScene', () => {
     const pd = (rec: Any) => rec('PD');
 
-    function init(W: LegacyWorld, env: Env, rec: Any) {
+    function init(W: PageGlobals, env: Env, rec: Any) {
         const el = makeElement(env);
         step(env, 'init', () => W.webglScene.init('#webgl', el, rec('HG'), pd(rec), { label: 'G' }, rec('CC')));
     }

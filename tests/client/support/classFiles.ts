@@ -1,10 +1,10 @@
 /**
- * Legacy vs TS harness for the system and weapon CLASS files (client/model/system/*.js, model/weapon/*.js):
- * flat scripts of constructor functions that subclass the model's ShipSystem/Weapon/Ballistic.
+ * Harness for the system and weapon CLASS files (client/model/system/*.js, model/weapon/*.js as the legacy page
+ * named them): constructor functions that subclass the model's ShipSystem/Weapon/Ballistic.
  *
- * Both worlds load the model core and the class files in page order. The legacy world runs every file in
- * a vm sandbox; the TS world loads the PORTED ones with loadPortedFiles (into the test's own global, as the
- * page does) and runs the still-legacy ones after them with vm.runInThisContext, like the ts-mode bundle.
+ * tsClassWorld loads the model core and the ported class files in page order with loadPortedFiles (into the
+ * test's own global, as the page does). The results are checked against recordings made while they were
+ * still compared with the legacy client.
  *
  * A scenario, per class file under test and seed:
  *   - the prototype shape of every class the file defines (own names, enumerability, function names,
@@ -16,19 +16,19 @@
  *     fireOrders -> orders, amount/distance/mode -> numbers ...);
  *   - after each call: the outcome (result or thrown error), the instance's own state, the call log.
  * Collaborators (shipManager, weaponManager, webglScene, confirm, emStorm) are recorders answering from a
- * seeded hash of the call, so both worlds get the same answers and their logs compare entry by entry;
+ * seeded hash of the call, so a run answers as the recording did and its log compares entry by entry;
  * gamedata is a small object with the fixture's ships; mathlib keeps its pure functions and answers the
  * distance from the hash.
  */
 import fs from 'node:fs';
-import vm from 'node:vm';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { vi } from 'vitest';
 import { mathlib as tsMathlib } from '../../../source/public/client-ts/mathlib';
 import { Cube } from '../../../source/public/client-ts/model/hexagon/Cube';
 import { Offset } from '../../../source/public/client-ts/model/hexagon/Offset';
 import { loadPortedFiles, portedFileLoaders } from '../../../source/public/client-ts/publish';
-import { createLegacyWorld, LEGACY_DIR, type LegacyWorld } from './legacyWorld';
-import { legacySource } from './legacyFixes';
+import type { PageGlobals } from './pageGlobals';
 import { forInKeys, outcome as plainOutcome, toPlain } from './plain';
 import { createRecorder, summarise } from './recorder';
 import { createRandom } from './random';
@@ -54,24 +54,23 @@ export const CLASS_FILE_ORDER = [
     'client/model/weapon/customBSG.js', 'client/model/weapon/customTrek.js', 'client/model/weapon/customCW.js'
 ];
 
-const sources = new Map<string, string>();
-const source = (file: string) => {
-    if (!sources.has(file)) sources.set(file, legacySource(file)); // with this branch's fixes (support/legacyFixes.ts)
-    return sources.get(file)!;
-};
-
-/** Global names a flat legacy file defines at its top level, in order (function declarations and vars). */
+/**
+ * Global names a class file defines, in the order the legacy file declared them at its top level (function
+ * declarations and vars). Read once from the patched legacy files before they were deleted
+ * (data/classFileNames.json); the recordings list them in this order.
+ */
+let classFileNames: Record<string, string[]> | undefined;
 export function topLevelNames(file: string): string[] {
-    const src = source(file).replace(/\/\*[\s\S]*?\*\//g, '');
-    const out: string[] = [];
-    for (const m of src.matchAll(/^(?:var|function)\s+([\w$]+)/gm)) if (!out.includes(m[1]!)) out.push(m[1]!);
-    return out;
+    classFileNames ??= JSON.parse(fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../data/classFileNames.json'), 'utf8')) as Record<string, string[]>;
+    const names = classFileNames[file];
+    if (!names) throw new Error(`no class file names for ${file} (data/classFileNames.json)`);
+    return [...names];
 }
 
 /** Stable small hash of anything summarised, for seeded collaborator answers. */
 /**
  * outcome(), minus one realm artefact: V8 leaves the key out of "Cannot set/read properties of undefined (setting
- * '#<Object>')" when the key object comes from another realm (the legacy world runs in a vm context, the harness's
+ * '#<Object>')" when the key object comes from another realm (the legacy world ran in a vm context, the harness's
  * arguments come from this one). In a page both run in one realm, so the suffix is dropped before comparing.
  */
 function outcome(fn: () => unknown): Record<string, unknown> {
@@ -146,7 +145,7 @@ function answers(seed: number) {
     };
 }
 
-export interface ClassWorld { W: LegacyWorld; log: unknown[]; restore: () => void; timers: Any[] }
+export interface ClassWorld { W: PageGlobals; log: unknown[]; restore: () => void; timers: Any[] }
 
 function makeGlobals(seed: number, log: unknown[], gamedata: Any) {
     const timers: Any[] = [];
@@ -197,19 +196,6 @@ function gamedataFor(seed: number, log: unknown[]): Any {
     return gd;
 }
 
-/** raw: the legacy files without this branch's fixes (legacyFixes.ts), for the fix tests. */
-export function legacyClassWorld(seed: number, testedFiles: readonly string[], extraFiles: readonly string[] = [], raw = false): ClassWorld {
-    const log: unknown[] = [];
-    const gamedata = gamedataFor(seed, log);
-    const globals: Record<string, unknown> = makeGlobals(seed, log, gamedata);
-    for (const k of Object.keys(globals)) if (globals[k] === undefined) delete globals[k];
-    const files = CLASS_FILE_ORDER.filter((f) => testedFiles.includes(f) || extraFiles.includes(f) || ALWAYS.includes(f));
-    const W = createLegacyWorld([...MODEL_FILES, ...files], globals, raw);
-    const timers = globals.timers as Any[];
-    delete globals.timers;
-    return { W, log, restore: () => undefined, timers };
-}
-
 /** The TS world: the test's own global. Ported files via loadPortedFiles, the rest run as classic scripts after. */
 export function tsClassWorld(seed: number, testedFiles: readonly string[], extraFiles: readonly string[] = []): ClassWorld {
     const log: unknown[] = [];
@@ -228,7 +214,8 @@ export function tsClassWorld(seed: number, testedFiles: readonly string[], extra
     const ported = new Set(portedFileLoaders());
     const asTs = [...new Set([...testedFiles, ...ALWAYS, ...extraFiles.filter((f) => ported.has(f))])].filter((f) => CLASS_FILE_ORDER.includes(f));
     loadPortedFiles([...MODEL_FILES, ...asTs].sort(byPageOrder), window);
-    for (const f of CLASS_FILE_ORDER.filter((x) => extraFiles.includes(x) && !ported.has(x))) vm.runInThisContext(source(f), { filename: f });
+    const unported = CLASS_FILE_ORDER.filter((x) => extraFiles.includes(x) && !ported.has(x));
+    if (unported.length) throw new Error(`class files not ported: ${unported.join(', ')}`);
     return {
         W: w, log, timers: g.timers,
         restore: () => {
@@ -369,7 +356,7 @@ function systemJson(R: ReturnType<typeof createRandom>, id: number, name: string
 
 /**
  * One scenario over the classes `file` defines. Returns the plain results; counts into `stats` when given.
- * Both worlds must be built from the same seed.
+ * Build the world from the same seed as the recording.
  */
 export function classFileScenario(world: ClassWorld, file: string, seed: number, stats?: ClassFileStats): Record<string, unknown> {
     const { W, log } = world;

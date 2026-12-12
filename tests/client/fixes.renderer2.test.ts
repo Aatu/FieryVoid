@@ -4,12 +4,12 @@
  * and stopped the replay. Now a null x/y reaches the guard (the shot lands on the shooter's own position), as a missing
  * x/y always did. As the other fixes.* tests: the TS answers as intended where legacy was wrong, and as recorded elsewhere
  * (data/recorded/fixes.renderer2.*.json, recorded while they still matched the UNPATCHED legacy where it was right and
- * the patched legacy (support/legacyFixes.ts) everywhere).
+ * the patched legacy everywhere).
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { coordinateConverter as tsConverter } from '../../source/public/client-ts/lib/coordinateConverter';
 import { loadPortedFiles } from '../../source/public/client-ts/publish';
-import { loadSeedRandom } from './support/legacyWorld';
+import { loadSeedRandom } from './support/pageGlobals';
 import { outcome, toPlain } from './support/plain';
 import { expectRecorded } from './support/recorded';
 

@@ -14,7 +14,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import ported from '../../source/public/client-ts/ported.json';
 import { DROPPED_FILES, loadPortedFiles } from '../../source/public/client-ts/publish';
 import { createFakeRenderer } from './support/fakeThree';
-import { loadJQuery, type LegacyWorld } from './support/legacyWorld';
+import { loadJQuery, type PageGlobals } from './support/pageGlobals';
 import { forInKeys, outcome, toPlain } from './support/plain';
 import { installCanvasRecorder } from './support/recordingContext';
 import { expectRecorded, expectRecordedForAll } from './support/recorded';
@@ -117,7 +117,7 @@ function stubs(log: unknown[], state: State, ships: Any[], orders: { list: Any[]
 }
 
 /** A converter on the 86.6 x 75 offset grid (null in, null out, so a missing move doesn't throw). */
-function converter(C: LegacyWorld) {
+function converter(C: PageGlobals) {
     return {
         getHexDistance: () => 86.6,
         fromHexToGame: (hex: Any) => (hex ? { x: hex.q * 86.6 + (hex.r & 1) * 43.3, y: hex.r * 75 } : null),
@@ -126,7 +126,7 @@ function converter(C: LegacyWorld) {
 }
 
 /** Ship icons and the container the code asks for them: positions from each ship's own moves. */
-function icons(C: LegacyWorld, ships: Any[]) {
+function icons(C: PageGlobals, ships: Any[]) {
     const THREE = C.THREE;
     const map = new Map<number, Any>();
     for (const ship of ships) {
@@ -183,7 +183,7 @@ function liveOrders() {
     ];
 }
 
-function scenario(C: LegacyWorld, log: unknown[], state: State, ships: Any[], orders: { list: Any[] }) {
+function scenario(C: PageGlobals, log: unknown[], state: State, ships: Any[], orders: { list: Any[] }) {
     const THREE = C.THREE;
     const scene = new THREE.Object3D();
     const container = icons(C, ships);
@@ -343,7 +343,7 @@ describe('BallisticIconContainer', () => {
         const fresh = (): State => ({ phase: 2, turn: 3, team: 1, reinforcements: true, highlight: null });
         vi.useFakeTimers(); // the sprites' texture queues start on a timer; nothing here waits for them
 
-        const run = (log: unknown[], fake: ReturnType<typeof createFakeRenderer>, makeWorld: (globals: Any) => LegacyWorld) => {
+        const run = (log: unknown[], fake: ReturnType<typeof createFakeRenderer>, makeWorld: (globals: Any) => PageGlobals) => {
             document.body.innerHTML = SHADERS;
             installCanvasRecorder(log);
             const state = fresh();
@@ -363,7 +363,7 @@ describe('BallisticIconContainer', () => {
             window.THREE = tsFake.THREE as unknown as typeof window.THREE;
             Object.assign(window, globals);
             loadPortedFiles(FILES, window);
-            return window as unknown as LegacyWorld;
+            return window as unknown as PageGlobals;
         });
 
         // Guards: every round ran to the end, and reached the board features and the line colours.

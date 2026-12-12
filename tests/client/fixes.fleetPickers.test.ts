@@ -4,12 +4,12 @@
  * the vortex facing control's double-event guard (one 350ms window shared by
  * all three buttons swallowed a turn quickly followed by Ok, or Ok after a turn, so the second button did nothing).
  * It is now kept per button, as gateSignal's is. As the other fixes.* tests: the TS answers as intended, and as recorded
- * (data/recorded/fixes.fleetPickers.*.json, recorded while still compared with the patched legacy, support/legacyFixes,
+ * (data/recorded/fixes.fleetPickers.*.json, recorded while still compared with the patched legacy,
  * and with the UNPATCHED legacy where it worked).
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { loadPortedFiles } from '../../source/public/client-ts/publish';
-import { loadJQuery } from './support/legacyWorld';
+import { loadJQuery } from './support/pageGlobals';
 import { expectRecorded } from './support/recorded';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any

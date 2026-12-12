@@ -8,7 +8,7 @@
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { loadPortedFiles } from '../../source/public/client-ts/publish';
 import { createFakeRenderer } from './support/fakeThree';
-import { loadSeedRandom, type LegacyWorld } from './support/legacyWorld';
+import { loadSeedRandom, type PageGlobals } from './support/pageGlobals';
 import { forInKeys, outcome, toPlain } from './support/plain';
 import { expectRecorded } from './support/recorded';
 
@@ -30,7 +30,7 @@ afterEach(() => {
 });
 
 /** The scenario, run identically in each world. */
-function scenario(C: LegacyWorld, seed: (s: unknown) => void, log: unknown[]) {
+function scenario(C: PageGlobals, seed: (s: unknown) => void, log: unknown[]) {
     const out: Record<string, unknown> = {};
     const scene = { added: [] as unknown[], removed: [] as unknown[], add(o: { id: number }) { this.added.push(o.id); }, remove(o: { id: number }) { this.removed.push(o.id); } };
 
@@ -94,9 +94,9 @@ describe('Animation and the particle system', () => {
         const tsFake = createFakeRenderer();
         window.THREE = tsFake.THREE as unknown as typeof window.THREE;
         window.webglScene = { width: 1280, height: 806 } as unknown as Window['webglScene'];
-        const target = {} as LegacyWorld;
+        const target = {} as PageGlobals;
         loadPortedFiles(FILES, target as unknown as Window);
-        (window as unknown as LegacyWorld).ParticleEmitter = target.ParticleEmitter; // the container's default, read from window
+        (window as unknown as PageGlobals).ParticleEmitter = target.ParticleEmitter; // the container's default, read from window
         const tsResult = scenario(target, (s) => (Math as unknown as { seedrandom(s: unknown): void }).seedrandom(s), tsFake.log);
         await expectRecorded(tsResult, 'particles.scenario');
 
@@ -107,7 +107,7 @@ describe('Animation and the particle system', () => {
     });
 
     it('Animation stays callable the legacy way (Base.call(this)) - an ES class would throw', () => {
-        const target = {} as LegacyWorld;
+        const target = {} as PageGlobals;
         window.THREE = createFakeRenderer().THREE as unknown as typeof window.THREE;
         loadPortedFiles([FILES[0]!], target as unknown as Window);
         const self: Record<string, unknown> = {};

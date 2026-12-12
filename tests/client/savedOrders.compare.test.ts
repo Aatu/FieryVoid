@@ -27,7 +27,7 @@
  */
 import { describe, expect, it, vi } from 'vitest';
 import { createSavedOrders, registerSavedOrdersBootstrap } from '../../source/public/client-ts/savedOrders';
-import { loadJQuery } from './support/legacyWorld';
+import { loadJQuery } from './support/pageGlobals';
 import { forInKeys, outcome, toPlain } from './support/plain';
 import { summarise } from './support/recorder';
 import { createRandom } from './support/random';

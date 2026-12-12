@@ -3,7 +3,7 @@
  * so printing a past turn (or a replay line) re-armed the player's weapon in that turn's mode. It now puts every weapon
  * back once the header is written. As the other fixes.* tests: the TS leaves the weapon as it was (raw legacy did not),
  * and answers as recorded (data/recorded/fixes.misc.*.json, recorded while still compared with the patched legacy,
- * support/legacyFixes/misc.ts, and with the UNPATCHED legacy's printed lines).
+ * and with the UNPATCHED legacy's printed lines).
  */
 import { afterEach, describe, expect, it } from 'vitest';
 import { loadPortedFiles } from '../../source/public/client-ts/publish';

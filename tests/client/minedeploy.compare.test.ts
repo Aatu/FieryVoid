@@ -14,7 +14,7 @@
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { loadPortedFiles } from '../../source/public/client-ts/publish';
-import { type LegacyWorld } from './support/legacyWorld';
+import { type PageGlobals } from './support/pageGlobals';
 import { toPlain, outcome } from './support/plain';
 import { createRandom } from './support/random';
 import { createRecorder, summarise } from './support/recorder';
@@ -135,7 +135,7 @@ function fire(target: Element, type: string, props: Record<string, unknown> = {}
     return event.defaultPrevented;
 }
 
-function mineScenario(C: LegacyWorld, w: World, log: unknown[], setGlobal: SetGlobal) {
+function mineScenario(C: PageGlobals, w: World, log: unknown[], setGlobal: SetGlobal) {
     const out: Record<string, unknown> = {};
     const MD = C.MineDeployment;
     const steps: unknown[] = [];
@@ -238,7 +238,7 @@ function mineScenario(C: LegacyWorld, w: World, log: unknown[], setGlobal: SetGl
     return out;
 }
 
-function autoScenario(C: LegacyWorld, w: World, log: unknown[], setGlobal: SetGlobal) {
+function autoScenario(C: PageGlobals, w: World, log: unknown[], setGlobal: SetGlobal) {
     const out: Record<string, unknown> = {};
     const AD = C.AutoDeploy;
     const steps: unknown[] = [];
@@ -352,13 +352,13 @@ function runTs() {
     loadPortedFiles(FILES, window);
     const setGlobal: SetGlobal = (name, value) => { (window as Any)[name] = value; };
     try {
-        return finish(window as unknown as LegacyWorld, w, log, setGlobal);
+        return finish(window as unknown as PageGlobals, w, log, setGlobal);
     } finally {
         Object.assign(window, saved);
     }
 }
 
-function finish(C: LegacyWorld, w: World, log: unknown[], setGlobal: SetGlobal) {
+function finish(C: PageGlobals, w: World, log: unknown[], setGlobal: SetGlobal) {
     // A listener that throws is reported to window, not to the dispatcher: catch it into the log.
     const onError = (event: ErrorEvent) => { log.push(['listener threw', String(event.message).replace(/__vite_ssr_import_\d+__\./g, '')]); event.preventDefault(); };
     window.addEventListener('error', onError);

@@ -26,7 +26,7 @@
 import { describe, expect, it } from 'vitest';
 import { createConfirm } from '../../source/public/client-ts/UI/confirm';
 import { createHangarShared } from '../../source/public/client-ts/hangarShared';
-import { loadJQuery } from './support/legacyWorld';
+import { loadJQuery } from './support/pageGlobals';
 import { expectRecorded, expectRecordedForAll } from './support/recorded';
 import { outcome, toPlain } from './support/plain';
 import { summarise } from './support/recorder';

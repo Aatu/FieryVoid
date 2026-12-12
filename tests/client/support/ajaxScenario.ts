@@ -1,28 +1,29 @@
 /**
- * Shared harness for the client/ajaxInterface.js comparison tests (ajaxInterface.payloads / .polling).
+ * Shared harness for the client/ajaxInterface.js tests (ajaxInterface.payloads / .polling), checked against
+ * recordings made while the legacy client still ran the same steps.
  *
- * Each world (legacy sandbox, TS port on the test window) runs the same seeded step sequence against its own copy
- * of the same seeded fixture. Everything the file reaches outside itself is faked identically per world:
+ * The TS port, on the test window, runs a seeded step sequence against a seeded fixture. Everything the file
+ * reaches outside itself is faked:
  *   - $.ajax: logs every request (url, type, options, the JSON body parsed, ships string parsed again) and keeps it
  *     pending; a later step answers one with a seeded reply (success with data and an xhr status, or an error with
  *     status / textStatus, e.g. 507 / 503 / 0 / abort), calling the request's success|error then complete.
  *     $.Deferred and $(...) are the page's real jQuery.
  *   - setTimeout / clearTimeout / Date.now / Math.random: a fake clock (timers fire on 'advance' steps, in due order)
- *     and a seeded random stream per world.
+ *     and a seeded random stream.
  *   - localStorage / sessionStorage: fake storages (the session one can throw QuotaExceededError).
  *   - console.log/warn/error/dir: logged.
- *   - document.hidden: per world; the visibilitychange listener the file registers while loading is captured and
+ *   - document.hidden: faked; the visibilitychange listener the file registers while loading is captured and
  *     fired by a step. location is jsdom's (each test file picks its URL: localhost or not).
  *   - collaborators: gamedata is the fixture with logging methods; shipManager, confirm, battleDamage, officers,
  *     fighterMissions, systemEnhancements, lobbyEnhancements, playerManager are recorders answering from the
- *     world's own fixture; fvChatPoll / factionVersions are optional plain stubs.
+ *     fixture; fvChatPoll / factionVersions are optional plain stubs.
  * The log holds every call, request, timer and storage write, plus after each step its outcome (thrown errors
  * included) and a snapshot: the object's data fields, pending timers and requests, storages, the overlay, and,
  * after payload-building steps, the full fixture (construcGamedata splices old orders out of it).
  */
 import { vi } from 'vitest';
 import { loadPortedFiles } from '../../../source/public/client-ts/publish';
-import { createLegacyWorld, loadJQuery, runInWorld } from './legacyWorld';
+import { loadJQuery } from './pageGlobals';
 import { outcome, toPlain } from './plain';
 import { createRecorder, summarise } from './recorder';
 import { createRandom } from './random';
@@ -271,23 +272,6 @@ function captureListeners(env: Env) {
     return () => { delete (document as Any).addEventListener; };
 }
 
-function legacyWorld(seed: number): World {
-    const env = newEnv(seed);
-    active = env;
-    const fx = makeFixture(seed);
-    const f = makeFakes(env);
-    const globals = {
-        ...collaborators(fx, env), $: f.fake$, jQuery: f.fake$, document, location: window.location,
-        localStorage: env.local, sessionStorage: env.session, setTimeout: f.setTimeoutFake, clearTimeout: f.clearTimeoutFake,
-        console: f.consoleFake, __now: () => env.now, __rand: () => env.rand.next()
-    };
-    const release = captureListeners(env);
-    let G: Any;
-    try { G = createLegacyWorld(['client/ajaxInterface.js'], globals); } finally { release(); }
-    runInWorld(G, 'Date.now = function () { return __now(); }; Math.random = function () { return __rand(); };');
-    return { S: G.ajaxInterface, G, env, fx, teardown: () => { active = null; } };
-}
-
 function tsWorld(seed: number): World {
     const env = newEnv(seed);
     active = env;
@@ -523,28 +507,13 @@ export async function runWorld(world: World, seed: number, mode: Mode, rounds: n
     }
 }
 
-// ---------- comparison ----------
-const stable = (v: unknown) => JSON.stringify(v, (_k, x) => (x === undefined ? '__undef__' : (typeof x === 'number' && Number.isNaN(x) ? '__NaN__' : x)));
-
-/** The TS world alone: one seeded run of the TS port, its log as plain data (runBoth's TS half, the same code). */
+// ---------- run ----------
+/** The TS world alone: one seeded run of the TS port, its log as plain data. */
 export async function runTs(seed: number, mode: Mode, rounds: number, html: string): Promise<unknown[]> {
     document.body.innerHTML = html;
     const T = tsWorld(seed);
     try { await runWorld(T, seed, mode, rounds); } finally { T.teardown(); }
     return T.env.log.map((e) => toPlain(e));
-}
-
-export async function runBoth(seed: number, mode: Mode, rounds: number, html: string) {
-    document.body.innerHTML = html;
-    const L = legacyWorld(seed);
-    try { await runWorld(L, seed, mode, rounds); } finally { L.teardown(); }
-    const legacyLog = L.env.log.map((e) => toPlain(e));
-    const tsLog = await runTs(seed, mode, rounds, html);
-    const a = legacyLog.map(stable);
-    const b = tsLog.map(stable);
-    let first = -1;
-    for (let i = 0; i < Math.max(a.length, b.length); i++) if (a[i] !== b[i]) { first = i; break; }
-    return { legacyLog, tsLog, first };
 }
 
 // ---------- guards ----------

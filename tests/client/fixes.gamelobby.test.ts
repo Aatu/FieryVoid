@@ -8,7 +8,7 @@
  */
 import { afterEach, describe, expect, it } from 'vitest';
 import { loadPortedFiles } from '../../source/public/client-ts/publish';
-import { loadJQuery } from './support/legacyWorld';
+import { loadJQuery } from './support/pageGlobals';
 import { ABSENT, tsPageWorld, type PageWorld } from './support/pageWorlds';
 import { outcome } from './support/plain';
 import { expectRecorded } from './support/recorded';

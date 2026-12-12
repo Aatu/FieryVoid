@@ -7,7 +7,7 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { loadPortedFiles } from '../../source/public/client-ts/publish';
 import { createFakeRenderer } from './support/fakeThree';
-import { loadJQuery, type LegacyWorld } from './support/legacyWorld';
+import { loadJQuery, type PageGlobals } from './support/pageGlobals';
 import { installCanvasRecorder } from './support/recordingContext';
 import { expectRecorded } from './support/recorded';
 
@@ -15,7 +15,7 @@ const FILES = ['client/lib/HexagonMath.js', 'client/lib/AbstractCanvas.js', 'cli
     'client/renderer/sprite/LineSprite.js', 'client/renderer/sprite/TextSprite.js', 'client/renderer/sprite/BallisticLineSprite.js'];
 const SHADERS = '<script id="spriteVertexShader">v</script><script id="spriteFragmentShader">f</script>';
 
-function scenario(C: LegacyWorld) {
+function scenario(C: PageGlobals) {
     const sprites: Record<string, { mesh: { visible: boolean; position: { x: number; y: number; z: number } } } & Record<string, (...a: unknown[]) => unknown>> = {
         webgl: new C.webglSprite(null, { width: 10, height: 10 }, 4),
         line: new C.LineSprite({ x: 0, y: 0 }, { x: 3, y: 4 }, 2, 7),
@@ -56,7 +56,7 @@ describe('mesh sprite methods', () => {
         const tsFake = createFakeRenderer();
         window.THREE = tsFake.THREE as unknown as typeof window.THREE;
         window.Config = { HEX_SIZE: 50 };
-        const target = {} as LegacyWorld;
+        const target = {} as PageGlobals;
         loadPortedFiles(FILES, target as unknown as Window);
         const tsResult = scenario(target);
         await expectRecorded(tsResult, 'meshSprite.steps');

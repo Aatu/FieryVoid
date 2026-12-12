@@ -10,7 +10,7 @@ import { HexRegion } from '../../source/public/client-ts/renderer/HexRegion';
 import { createHexagonTexture } from '../../source/public/client-ts/renderer/texture/HexagonTexture';
 import { generate } from './support/compare';
 import { createFakeRenderer } from './support/fakeThree';
-import { loadJQuery, type LegacyWorld } from './support/legacyWorld';
+import { loadJQuery, type PageGlobals } from './support/pageGlobals';
 import { forInKeys, outcome, toPlain } from './support/plain';
 import { createRandom } from './support/random';
 import { installCanvasRecorder } from './support/recordingContext';
@@ -39,7 +39,7 @@ afterEach(() => {
 });
 
 describe('HexRegion', () => {
-    const ts = { HexRegion } as LegacyWorld;
+    const ts = { HexRegion } as PageGlobals;
 
     it('exposes the same functions in the same order', async () => {
         await expectRecorded(Object.keys(HexRegion), 'renderer.HexRegion.keys');
@@ -69,7 +69,7 @@ describe('HexRegion', () => {
         const cases = generate(600, (i) => ({
             range: rnd.int(0, 7), hexDistance: rnd.pick([HEX_DISTANCE, 100, 1, 86.6]), kind: i % 5, seed: rnd.int(1, 1e6), sectors: rnd.chance(0.5)
         }));
-        const run = (world: LegacyWorld) => (c: (typeof cases)[number]) =>
+        const run = (world: PageGlobals) => (c: (typeof cases)[number]) =>
             world.HexRegion.buildRegion(c.range, c.hexDistance, acceptFor(c.kind, c.seed), c.sectors);
         await expectRecordedForAll('renderer.buildRegion', cases, run(ts), 12);
 
@@ -106,7 +106,7 @@ describe('HexRegion', () => {
             colour: rnd.pick([0x112233, undefined, 0]), opacity: rnd.pick([0.3, undefined, 0]),
             borderColour: rnd.pick([0xff0000, undefined]), borderOpacity: rnd.pick([0.8, undefined]), width: rnd.pick([undefined, 0, 3.4, -1])
         }));
-        const run = (world: LegacyWorld, isTs: boolean) => (c: (typeof cases)[number]) => {
+        const run = (world: PageGlobals, isTs: boolean) => (c: (typeof cases)[number]) => {
             const fake = createFakeRenderer();
             if (isTs) window.THREE = fake.THREE as unknown as typeof window.THREE; else world.THREE = fake.THREE;
             const loops = JSON.parse(JSON.stringify(c.loops)); // plain copies
@@ -134,7 +134,7 @@ describe('HexRegion', () => {
             if (i % 4 === 2) return { width, loop: [{ x: 1, y: 1 }, { x: 1, y: 1 }, { x: 40, y: 2 }] };                              // a zero-length edge
             return { width, loop: generate(rnd.int(3, 9), () => rnd.point(200)) };
         });
-        const run = (world: LegacyWorld, isTs: boolean) => (c: (typeof cases)[number]) => {
+        const run = (world: PageGlobals, isTs: boolean) => (c: (typeof cases)[number]) => {
             const fake = createFakeRenderer();
             if (isTs) window.THREE = fake.THREE as unknown as typeof window.THREE; else world.THREE = fake.THREE;
             world.HexRegion.buildRibbon([c.loop], 0xabcdef, 0.5, c.width);
@@ -146,7 +146,7 @@ describe('HexRegion', () => {
 
 describe('HexagonTexture', () => {
     it('renders the same hex-grid canvases and builds the same repeating textures', async () => {
-        const scenario = (texture: LegacyWorld, fake: ReturnType<typeof createFakeRenderer>, log: unknown[]) => {
+        const scenario = (texture: PageGlobals, fake: ReturnType<typeof createFakeRenderer>, log: unknown[]) => {
             const results = [
                 outcome(() => texture.renderHexGrid(512, 'rgba(1,2,3,0.4)', 'rgba(4,5,6,0.1)', 10)),
                 outcome(() => texture.renderHexGrid(256, '#fff', '#000', 3, true)),
@@ -163,7 +163,7 @@ describe('HexagonTexture', () => {
         installCanvasRecorder(tsLog);
         window.THREE = tsFake.THREE as unknown as typeof window.THREE;
         window.Config = { HEX_SIZE: 50 };
-        const tsResult = scenario(createHexagonTexture(graphics) as unknown as LegacyWorld, tsFake, tsLog);
+        const tsResult = scenario(createHexagonTexture(graphics) as unknown as PageGlobals, tsFake, tsLog);
         await expectRecorded({ results: tsResult.results, shape: tsResult.shape }, 'renderer.HexagonTexture');
         await expectRecordedForAll('renderer.HexagonTexture.log', tsResult.log as unknown[], (e) => e, 300);
 

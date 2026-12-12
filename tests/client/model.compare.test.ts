@@ -17,7 +17,7 @@ import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { loadPortedFiles } from '../../source/public/client-ts/publish';
 import { mathlib as tsMathlib } from '../../source/public/client-ts/mathlib';
-import type { LegacyWorld } from './support/legacyWorld';
+import type { PageGlobals } from './support/pageGlobals';
 import { forInKeys, outcome, toPlain } from './support/plain';
 import { createRecorder, summarise } from './support/recorder';
 import { createRandom } from './support/random';
@@ -342,7 +342,7 @@ function makeGlobals(log: unknown[], fx: ReturnType<typeof makeFixture>) {
     return { mathlib, gamedata, nebula, shipManager, staticShips: fx.staticShips };
 }
 
-function tsWorld(globals: Record<string, unknown>): LegacyWorld {
+function tsWorld(globals: Record<string, unknown>): PageGlobals {
     const w = window as Any;
     for (const k of ['nebula', 'staticShips', 'staticFighter']) delete w[k];
     for (const [k, v] of Object.entries(globals)) if (v !== undefined) w[k] = v;
@@ -355,7 +355,7 @@ function tsWorld(globals: Record<string, unknown>): LegacyWorld {
 const stats = { ships: 0, shipThrows: 0, systemsBuilt: 0, fighters: 0, weapons: 0, hitMods: 0, nonZeroHitMods: 0, cpdRemoved: 0, arcChecks: 0, offArc: 0,
     hitModThrows: 0, factoryThrows: 0, superHeavyOk: 0, shieldGenTrue: 0, shieldGenFalse: 0, modeChanges: 0, antimatterData: 0, fcNebula: 0, draftStates: 0, staticMerge: 0, statefulDeletes: 0, setterFirst: 0 };
 
-function scenario(W: LegacyWorld, fx: ReturnType<typeof makeFixture>, log: unknown[], count: boolean) {
+function scenario(W: PageGlobals, fx: ReturnType<typeof makeFixture>, log: unknown[], count: boolean) {
     const R = createRandom(fx.seed * 7 + 1);
     const res: Record<string, unknown> = {};
     const tick = (k: keyof typeof stats, n = 1) => { if (count) stats[k] += n; };

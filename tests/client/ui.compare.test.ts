@@ -13,7 +13,7 @@ import { graphics } from '../../source/public/client-ts/lib/graphics';
 import { createSettings } from '../../source/public/client-ts/Settings';
 import { uiEvents } from '../../source/public/client-ts/uiEventRelay';
 import { generate } from './support/compare';
-import { loadJQuery } from './support/legacyWorld';
+import { loadJQuery } from './support/pageGlobals';
 import { forInKeys, outcome, toPlain } from './support/plain';
 import { createRandom } from './support/random';
 

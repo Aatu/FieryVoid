@@ -2,7 +2,7 @@
  * ts-client-fixes, movement: an OSAT's turn costs no thrust (requiredThrust []), but doNormalTurn still copied
  * requiredThrust[0] into assignedThrust[0], storing undefined, so getRemainingEngineThrust summed undefined and read NaN
  * for the rest of the turn. As the other fixes.* tests: the TS answers as intended, and as recorded
- * (data/recorded/fixes.movement.*.json, recorded while still compared with the patched legacy, support/legacyFixes,
+ * (data/recorded/fixes.movement.*.json, recorded while still compared with the patched legacy,
  * and with the UNPATCHED legacy where it worked).
  */
 import { afterEach, describe, expect, it } from 'vitest';

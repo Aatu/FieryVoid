@@ -2,12 +2,11 @@
  * ts-client-fixes, deployment: AutoDeploy's Shuffle counted its seed up even when the press was dropped because a plan
  * was still out, so the next press skipped a layout (and, the server mirroring the wings on odd seeds, the next layout
  * came out with the same mirroring as the one before). As the other fixes.* tests: the TS answers as intended, and as
- * recorded (data/recorded/fixes.deployment.*.json, recorded while still compared with the patched legacy,
- * support/legacyFixes).
+ * recorded (data/recorded/fixes.deployment.*.json, recorded while still compared with the patched legacy).
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { loadPortedFiles } from '../../source/public/client-ts/publish';
-import { loadJQuery } from './support/legacyWorld';
+import { loadJQuery } from './support/pageGlobals';
 import { createRecorder } from './support/recorder';
 import { expectRecorded } from './support/recorded';
 

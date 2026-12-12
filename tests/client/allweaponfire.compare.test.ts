@@ -13,8 +13,8 @@ import { DROPPED_FILES, loadPortedFiles } from '../../source/public/client-ts/pu
 import { dropParticlePixelRatio } from './support/particlePixelRatio';
 import { boltScale } from '../../source/public/client-ts/renderer/animationStrategy/animation/effects/projectile';
 import { createFakeRenderer } from './support/fakeThree';
-import { expectRecorded } from './support/recorded';
-import { loadJQuery, loadSeedRandom, type LegacyWorld } from './support/legacyWorld';
+import { expectRecorded, expectRecordedForAll } from './support/recorded';
+import { loadJQuery, loadSeedRandom, type PageGlobals } from './support/pageGlobals';
 import { toPlain } from './support/plain';
 import { installCanvasRecorder } from './support/recordingContext';
 
@@ -47,7 +47,7 @@ function createAudioClass(log: unknown[]) {
 }
 
 /** Weapons and fire entries, built fresh for each world (the animation writes into weapons). */
-function buildFire(C: LegacyWorld) {
+function buildFire(C: PageGlobals) {
     const O = C.hexagon.Offset;
     const weapon = <T extends object>(Cls: new () => T, props: Record<string, unknown>) =>
         Object.assign(new Cls(), { animation: 'bolt', animationArray: [], animationColorArray: [], animationColor: [200, 100, 50], animationExplosionScale: 0.5, fireOrders: [], priority: 5, ...props });
@@ -94,7 +94,7 @@ function buildFire(C: LegacyWorld) {
     return { entries, icons };
 }
 
-async function scenario(C: LegacyWorld, seed: (s: string) => void, log: unknown[]) {
+async function scenario(C: PageGlobals, seed: (s: string) => void, log: unknown[]) {
     seed('fv-all-weapon-fire');
     C.coordinateConverter.init(1600, 900);
     const { entries, icons } = buildFire(C);
@@ -213,7 +213,7 @@ describe('AllWeaponFireAgainstShipAnimation', () => {
         Object.assign(window, windowStubs);
         vi.spyOn(console, 'warn').mockImplementation((...a: unknown[]) => { tsLog.push(['warn', String(a[0])]); });
         loadPortedFiles(FILES, window);
-        const tsResult = await scenario(window as unknown as LegacyWorld, (x) => (Math as unknown as { seedrandom(s: string): void }).seedrandom(x), tsLog);
+        const tsResult = await scenario(window as unknown as PageGlobals, (x) => (Math as unknown as { seedrandom(s: string): void }).seedrandom(x), tsLog);
         tsResult.three = toPlain(tsFake.log);
         window.gamedata = savedGamedata;
 
@@ -229,12 +229,16 @@ describe('AllWeaponFireAgainstShipAnimation', () => {
 
         dropParticlePixelRatio(tsResult);
 
-        for (const key of Object.keys(tsResult)) await expectRecorded(tsResult[key], `allweaponfire.${key}`);
+        // the THREE log (~8,000 calls): the first 2,700 written out, the rest digested
+        for (const key of Object.keys(tsResult)) {
+            if (key === 'three') await expectRecordedForAll('allweaponfire.three', tsResult.three as unknown[], (e) => e, 2700);
+            else await expectRecorded(tsResult[key], `allweaponfire.${key}`);
+        }
 
         // TS-only, the simultaneous replay (opts.simultaneous): the same fire, every shooter's weapons at about
         // the same time - each fire within SIMULTANEOUS_FIRE_SPREAD of the start (its shots 50 ms apart, as ever),
         // not one group after another.
-        const W = window as unknown as LegacyWorld;
+        const W = window as unknown as PageGlobals;
         const { entries, icons } = buildFire(W);
         const container = { getByShip: (ship: { id: number }) => icons[ship.id] ?? icons[10] };
         const scene = { add: () => { }, remove: () => { } };
