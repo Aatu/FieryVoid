@@ -15,11 +15,14 @@
 // - in a nebula (gamedata.rules.nebula), its gas all round, over the picture: nebulaPainting's tile in its two
 //   layers, as the 2D board's (opacities and turns the same, sizes in radians: NEBULA_SKY_TILES), wrapped round the
 //   sphere by three projections blended by the direction (triplanar). At full brightness, as on the 2D board;
+// - in an electromagnetic storm, lightning far off in its clouds (skyLightning.ts): bolts as segments between
+//   directions (a glow and a white core, pixel widths), and flashes lighting the gas round them;
 // - stars, generated from the direction (a hash per cell of a grid on the sphere, three layers),
 //   sharp at any resolution, twinkling.
-import { BufferGeometry, CanvasTexture, ClampToEdgeWrapping, RepeatWrapping, Float32BufferAttribute, Matrix4, Mesh, OrthographicCamera, Scene, ShaderMaterial, SRGBColorSpace, Texture, Vector2 } from 'three';
+import { BufferGeometry, CanvasTexture, ClampToEdgeWrapping, RepeatWrapping, Vector3, Vector4, Float32BufferAttribute, Matrix4, Mesh, OrthographicCamera, Scene, ShaderMaterial, SRGBColorSpace, Texture, Vector2 } from 'three';
 import { removeStars, starRadiusFor } from './removeStars';
 import { NEBULA_LAYERS } from './nebulaPainting';
+import { MAX_SKY_FLASHES, MAX_SKY_SEGMENTS, SKY_FLASH_RADIUS, SkyLightning, type SkyLightningUniforms } from './skyLightning';
 import type { PerspectiveCamera, WebGLRenderer } from 'three';
 
 /** The picture's brightness as the eye sees it (sRGB): 20%, so the sky stays subtle (user, 2026-12-05). */
@@ -66,6 +69,12 @@ uniform vec2 nebulaTile;     // radians a tile, per layer
 uniform vec2 nebulaTurn;     // each layer's turn
 uniform vec2 nebulaOpacity;
 uniform float nebulaBrightness; // linear
+uniform vec3 boltFrom[MAX_SEGMENTS];
+uniform vec3 boltTo[MAX_SEGMENTS];
+uniform float boltLevel[MAX_SEGMENTS];
+uniform int boltCount;
+uniform vec4 flashes[MAX_FLASHES];  // direction, strength
+uniform float flashRadius;
 uniform float pixelAngle;    // radians per pixel at the screen centre
 uniform float time;
 uniform float seed;
@@ -130,11 +139,34 @@ void main() {
         colour += mix(glow * glowStrength, picked, sharp) * brightness * above;
     }
 
+    // the storm's flashes: the gas round them lit from inside
+    float lit = 0.0;
+    for (int i = 0; i < MAX_FLASHES; i++) {
+        if (flashes[i].w <= 0.0) continue;
+        vec3 off = d - flashes[i].xyz;
+        lit += flashes[i].w * exp(-dot(off, off) / (flashRadius * flashRadius));
+    }
+
     if (hasNebula > 0.5) {
+        float gasLight = nebulaBrightness * (1.0 + lit * 4.0);
         vec4 a = nebulaLayer(d, nebulaTile.x, nebulaTurn.x);
-        colour = mix(colour, a.rgb * nebulaBrightness, a.a * nebulaOpacity.x);
+        colour = mix(colour, a.rgb * gasLight, a.a * nebulaOpacity.x);
         vec4 b = nebulaLayer(d, nebulaTile.y, nebulaTurn.y);
-        colour = mix(colour, b.rgb * nebulaBrightness, b.a * nebulaOpacity.y);
+        colour = mix(colour, b.rgb * gasLight, b.a * nebulaOpacity.y);
+    }
+    colour += vec3(0.25, 0.45, 1.0) * lit * 0.05;
+
+    // the storm's bolts: each segment's distance in pixels, a white core and a blue glow
+    for (int i = 0; i < MAX_SEGMENTS; i++) {
+        if (i >= boltCount) break;
+        vec3 a = boltFrom[i];
+        vec3 ab = boltTo[i] - a;
+        float t = clamp(dot(d - a, ab) / max(dot(ab, ab), 1e-9), 0.0, 1.0);
+        float px = length(d - a - ab * t) / pixelAngle;
+        float level = boltLevel[i];
+        float core = smoothstep(1.6, 0.5, px);
+        float glow = exp(-px / 5.0) * 0.45;
+        colour += (vec3(0.93, 0.97, 1.0) * core + vec3(0.3, 0.55, 1.0) * glow) * level;
     }
 
     // a pixel's colour costs the same however many stars there are: dense faint layers are free.
@@ -189,9 +221,12 @@ export class SkyDome {
     private pictureUrl: string | null = null;
     private nebulaCanvas: HTMLCanvasElement | null = null;
     private nebulaTexture: Texture | null = null;
+    private lightning: SkyLightning | null = null;
+    private readonly forward = new Vector3();
 
     constructor(seed: number, private readonly onPicture: () => void = () => undefined) {
         this.material = new ShaderMaterial({
+            defines: { MAX_SEGMENTS: MAX_SKY_SEGMENTS, MAX_FLASHES: MAX_SKY_FLASHES },
             vertexShader: VERTEX,
             fragmentShader: FRAGMENT,
             uniforms: {
@@ -212,6 +247,12 @@ export class SkyDome {
                 nebula: { value: null },
                 hasNebula: { value: 0 },
                 nebulaBrightness: { value: 1 },
+                boltFrom: { value: Array.from({ length: MAX_SKY_SEGMENTS }, () => new Vector3()) },
+                boltTo: { value: Array.from({ length: MAX_SKY_SEGMENTS }, () => new Vector3()) },
+                boltLevel: { value: new Array<number>(MAX_SKY_SEGMENTS).fill(0) },
+                boltCount: { value: 0 },
+                flashes: { value: Array.from({ length: MAX_SKY_FLASHES }, () => new Vector4()) },
+                flashRadius: { value: SKY_FLASH_RADIUS },
                 nebulaTile: { value: new Vector2(NEBULA_SKY_TILES[0], NEBULA_SKY_TILES[1]) },
                 nebulaTurn: { value: new Vector2(NEBULA_LAYERS[0]!.rotation, NEBULA_LAYERS[1]!.rotation) },
                 nebulaOpacity: { value: new Vector2(NEBULA_LAYERS[0]!.opacity, NEBULA_LAYERS[1]!.opacity) },
@@ -275,6 +316,16 @@ export class SkyDome {
         uniforms.nebula!.value = texture;
     }
 
+    /** The electromagnetic storm's lightning in the sky (skyLightning.ts): on or off. */
+    setLightning(on: boolean): void {
+        if (on === Boolean(this.lightning)) return;
+        this.lightning = on ? new SkyLightning() : null;
+        if (!on) {
+            this.material.uniforms.boltCount!.value = 0;
+            for (const flash of this.material.uniforms.flashes!.value as Vector4[]) flash.w = 0;
+        }
+    }
+
     /** Draws the sky as the board's 3D camera sees it. */
     render(renderer: WebGLRenderer, view: PerspectiveCamera, height: number, time: number): void {
         view.updateMatrixWorld();
@@ -285,6 +336,10 @@ export class SkyDome {
         (uniforms.inverseViewProjection!.value as Matrix4).multiplyMatrices(view.projectionMatrix, viewRotation).invert();
         uniforms.pixelAngle!.value = 2 * Math.tan((view.fov * Math.PI) / 360) / Math.max(1, height);
         uniforms.time!.value = time;
+        if (this.lightning) {
+            view.getWorldDirection(this.forward);
+            this.lightning.update(performance.now(), this.forward, uniforms as unknown as SkyLightningUniforms);
+        }
         renderer.render(this.scene, this.camera);
     }
 

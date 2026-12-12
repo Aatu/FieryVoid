@@ -390,6 +390,7 @@ export class StarField {
             const rules = window.gamedata?.rules;
             this.sky.setNebula(isMapBackgroundOff() ? null : rules?.nebula ? getNebulaCanvas() : rules?.emStorm ? getStormCanvas() : null,
                 !rules?.nebula && rules?.emStorm ? STORM_SKY_BRIGHTNESS : 1);
+            this.sky.setLightning(Boolean(rules?.emStorm) && !isMapBackgroundOff());
             this.sky.render(renderer, rig.camera, b.height, time);
             this.lastKey = this.viewKey();
             this.lastDraw = now();
