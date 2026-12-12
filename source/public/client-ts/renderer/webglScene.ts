@@ -373,6 +373,7 @@ export class webglScene {
             this.shipModels.sync(icons as unknown as ModelledIcon[], Boolean(this.view3D), this.scene, BOARD_Z_SCALE_3D, focus);
         }
         this.dust3D?.update(Boolean(this.view3D), this.rig3D?.target);
+        if (this.view3D && this.dust3D) driftFlatDust(this);
         placeEWLines.call(this);
         this.scene.updateMatrixWorld();
         if (this.view3D) assignDrawOrder(this.scene, BOARD_Z_SCALE_3D, true); else assignDrawOrder(this.scene);
@@ -775,6 +776,29 @@ export class webglScene {
 
     fireEvent(_eventName: string, _payload: unknown): void { }
 }
+
+/** The flat dust's layers' drift (game units a second, and its heading), first layer first. */
+const FLAT_DUST_DRIFT = [{ speed: 5, angle: 0.6 }, { speed: 3.5, angle: 2.3 }];
+
+/**
+ * 3D view: the dust zone's flat dust (BallisticIconContainer's 'dustzone' object: the mesh and its layer children)
+ * drifts slowly, each layer its own way, as the cloud over it - moving its textures' offsets (in tiles: game units
+ * times the repeat). Only in 3D, where the cloud already keeps the board drawing; in 2D it lies still.
+ */
+function driftFlatDust(scene: webglScene): void {
+    const dust = (scene.phaseDirector?.ballisticIconContainer as { sceneObjects?: Map<string, { object: Object3DLike }> } | undefined)?.sceneObjects?.get('dustzone')?.object;
+    if (!dust) return;
+    const seconds = performance.now() / 1000;
+    let layer = 0;
+    dust.traverse((object) => {
+        const map = (object as { material?: { map?: { offset: { set(x: number, y: number): void }; repeat: { x: number } } } }).material?.map;
+        if (!map) return;
+        const drift = FLAT_DUST_DRIFT[layer++ % FLAT_DUST_DRIFT.length]!;
+        const tiles = drift.speed * seconds * map.repeat.x;
+        map.offset.set(Math.cos(drift.angle) * tiles, Math.sin(drift.angle) * tiles);
+    });
+}
+type Object3DLike = { traverse(callback: (object: unknown) => void): void };
 
 /**
  * The scene's dust cloud (dust3D.ts), built the first time it is asked for in a game with a dust zone

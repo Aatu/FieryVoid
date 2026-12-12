@@ -147,7 +147,20 @@ export function buildAsteroids(kind: AsteroidKind, seed: number, hexes: readonly
     const group = new Group();
     const material = rockMaterial(look);
     if (kind === 'body' || kind === 'moon') {
-        group.add(new Mesh(kind === 'moon' ? moonGeometry(hexes, random, look) : bodyGeometry(hexes, random, look), material));
+        const mesh = new Mesh(kind === 'moon' ? moonGeometry(hexes, random, look) : bodyGeometry(hexes, random, look), material);
+        if (kind === 'moon') {
+            // a moon turns slowly round its own middle, about upright (a little tilted)
+            const geometry = mesh.geometry;
+            geometry.computeBoundingSphere();
+            const middle = geometry.boundingSphere!.center.clone();
+            geometry.translate(-middle.x, -middle.y, -middle.z);
+            geometry.computeBoundingSphere();
+            mesh.position.copy(middle);
+            const axis = new Vector3((random() - 0.5) * 0.4, (random() - 0.5) * 0.4, 1).normalize();
+            const rpm = lerp(MOON_RPM[0], MOON_RPM[1], random()) * (random() < 0.5 ? -1 : 1);
+            mesh.userData.tumble = { axis, rpm, phase: random() * Math.PI * 2, base: mesh.quaternion.clone() };
+        }
+        group.add(mesh);
         group.name = 'asteroid';
         return group;
     }
@@ -178,6 +191,8 @@ export function buildAsteroids(kind: AsteroidKind, seed: number, hexes: readonly
 
 /** A field rock's tumble, turns a minute (before its size's speed-up). */
 const TUMBLE_RPM: [number, number] = [0.25, 0.7];
+/** A moon's turn, turns a minute: slow, a few minutes a turn. */
+const MOON_RPM: [number, number] = [0.08, 0.16];
 
 function randomAxis(random: () => number): Vector3 {
     const z = random() * 2 - 1, angle = random() * Math.PI * 2, r = Math.sqrt(1 - z * z);
