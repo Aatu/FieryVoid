@@ -278,6 +278,16 @@
         "scale": 0.9,
         "height": 25
     },
+    "Cronos": {
+        "model": "img/3d/ea/chronos.gltf",
+        "scale": 0.6,
+        "height": 25,
+        "text": {
+            "Ship number": {
+                "text": "456"
+            }
+        }
+    },
     "Dargan": {
         "model": "img/3d/centauri/dargan.gltf",
         "scale": 0.8,
@@ -986,6 +996,18 @@
         "scale": 0.11,
         "height": 25
     },
+    "ShoKar": {
+        "model": "img/3d/narn/shokar.gltf",
+        "scale": 0.7,
+        "height": 25,
+        "systems": {
+            "5": [
+                0,
+                7.2,
+                -2.3
+            ]
+        }
+    },
     "Sitara": {
         "model": "img/3d/centauri/sentri.glb",
         "scale": 0.11,
@@ -1069,6 +1091,11 @@
         "materials": {
             "Material.002": "#000000"
         }
+    },
+    "Tnorr": {
+        "model": "img/3d/narn/trakk.gltf",
+        "scale": 0.6,
+        "height": 25
     },
     "Trakk": {
         "model": "img/3d/narn/trakk.gltf",
@@ -1268,7 +1295,7 @@
                     "show": true,
                     "clear": false,
                     "grid": 10,
-                    "symbol": 12,
+                    "symbol": 3,
                     "colour": "#0d7619"
                 }
             },
@@ -1391,6 +1418,18 @@
         "height": 25,
         "materials": {
             "Narn striped hull": "#7f3021"
+        }
+    },
+    "zzunoffShoKan": {
+        "model": "img/3d/narn/shokar.gltf",
+        "scale": 0.7,
+        "height": 25,
+        "systems": {
+            "5": [
+                0,
+                8,
+                -2.4
+            ]
         }
     }
 }
