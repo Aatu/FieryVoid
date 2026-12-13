@@ -50,6 +50,8 @@ export const SHIP_MAX_ZOOM = 1;
 /** With one ship shown: the view's centre stays within this many of the ship's sizes (its image's) from it, at least SHIP_MIN_ROOM game units. */
 const SHIP_ROOM = 1.5;
 const SHIP_MIN_ROOM = 150;
+/** The editor camera's tilt (degrees from straight down): from overhead round to straight up from under the board. */
+const EDITOR_TILT = [0, 180] as const;
 /** The hex grid round the ship: this many rings of hexes. Config.HEX_SIZE is 50 in the game. */
 const GRID_RINGS = 4;
 const HEX_SIZE = 50;
@@ -223,6 +225,7 @@ export class ShipEditorView {
         container.appendChild(this.renderer.domElement);
         this.rig = new CameraRig3D(container.clientWidth || 1, container.clientHeight || 1);
         this.rig.setZoom(START_ZOOM);
+        this.rig.tiltLimits = EDITOR_TILT; // round under the ship, to see its underside
         this.rig.setTarget({ x: -leftInset / 2 * START_ZOOM, y: 0 }); // yaw 0: screen x is board x
         this.resize();
         this.bindInput();

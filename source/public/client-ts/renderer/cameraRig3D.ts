@@ -22,6 +22,8 @@ export class CameraRig3D {
     zoom = 1;
     yaw = 0;
     tilt = DEFAULT_TILT;
+    /** How far tiltBy goes: the game's TILT_MIN..TILT_MAX; the ship editor's reaches under the board (past 90). */
+    tiltLimits: readonly [number, number] = [TILT_MIN, TILT_MAX];
     height: number;
 
     constructor(width: number, height: number) {
@@ -53,7 +55,7 @@ export class CameraRig3D {
     }
 
     tiltBy(degrees: number): void {
-        this.tilt = MathUtils.clamp(this.tilt + degrees, TILT_MIN, TILT_MAX);
+        this.tilt = MathUtils.clamp(this.tilt + degrees, this.tiltLimits[0], this.tiltLimits[1]);
         this.update();
     }
 
