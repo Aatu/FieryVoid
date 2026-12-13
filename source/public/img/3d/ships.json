@@ -1,4 +1,36 @@
 {
+    "Altarian": {
+        "model": "img/3d/centauri/altarian.gltf",
+        "scale": 0.7,
+        "height": 25
+    },
+    "AltarianMagnus": {
+        "model": "img/3d/centauri/altarian.gltf",
+        "scale": 0.7,
+        "height": 25
+    },
+    "Altaron": {
+        "model": "img/3d/centauri/altarian.gltf",
+        "scale": 0.7,
+        "height": 25
+    },
+    "Amar": {
+        "model": "img/3d/centauri/darkner.gltf",
+        "scale": 0.7,
+        "height": 25,
+        "systems": {
+            "8": [
+                0,
+                15,
+                0
+            ],
+            "9": [
+                0,
+                15,
+                0
+            ]
+        }
+    },
     "AuroraStarfury": {
         "model": "img/3d/ea/aurora.glb",
         "scale": 0.07,
@@ -13,6 +45,40 @@
         "height": 25,
         "materials": {
             "Material.001": "#d7c4c6"
+        }
+    },
+    "Balvarin": {
+        "model": "img/3d/centauri/balvarin.gltf",
+        "scale": 1.1,
+        "height": 25,
+        "systems": {
+            "14": [
+                -13,
+                20,
+                1
+            ],
+            "19": [
+                13,
+                20,
+                1
+            ]
+        }
+    },
+    "Balvarix": {
+        "model": "img/3d/centauri/balvarin.gltf",
+        "scale": 1.1,
+        "height": 25,
+        "systems": {
+            "14": [
+                -13,
+                20,
+                1
+            ],
+            "19": [
+                13,
+                20,
+                1
+            ]
         }
     },
     "Bintak": {
@@ -151,7 +217,7 @@
         }
     },
     "Centurion": {
-        "model": "img/3d/centauri/centurion.glb",
+        "model": "img/3d/centauri/centurion.gltf",
         "scale": 0.85,
         "height": 25,
         "systems": {
@@ -202,8 +268,18 @@
             ]
         }
     },
+    "CenturionMD": {
+        "model": "img/3d/centauri/centurion.gltf",
+        "scale": 0.85,
+        "height": 25
+    },
+    "Covran": {
+        "model": "img/3d/centauri/covran.gltf",
+        "scale": 0.9,
+        "height": 25
+    },
     "Dargan": {
-        "model": "img/3d/centauri/dargan.glb",
+        "model": "img/3d/centauri/dargan.gltf",
         "scale": 0.8,
         "height": 25,
         "systems": {
@@ -215,12 +291,17 @@
         }
     },
     "DarganChameleon": {
-        "model": "img/3d/centauri/dargan.glb",
+        "model": "img/3d/centauri/dargan.gltf",
         "scale": 0.8,
         "height": 25
     },
+    "Darkner": {
+        "model": "img/3d/centauri/darkner.gltf",
+        "scale": 0.7,
+        "height": 25
+    },
     "Darmoti": {
-        "model": "img/3d/centauri/demos.glb",
+        "model": "img/3d/centauri/demos.gltf",
         "scale": 0.6,
         "height": 25,
         "systems": {
@@ -232,12 +313,12 @@
         }
     },
     "Decurion": {
-        "model": "img/3d/centauri/centurion.glb",
+        "model": "img/3d/centauri/centurion.gltf",
         "scale": 0.85,
         "height": 25
     },
     "Demos": {
-        "model": "img/3d/centauri/demos.glb",
+        "model": "img/3d/centauri/demos.gltf",
         "scale": 0.6,
         "height": 25,
         "systems": {
@@ -261,6 +342,19 @@
                 21.6,
                 0.01
             ]
+        }
+    },
+    "Elutarian": {
+        "model": "img/3d/centauri/altarian.gltf",
+        "scale": 0.7,
+        "height": 25
+    },
+    "EmperorsTransport": {
+        "model": "img/3d/centauri/primusmaximus.gltf",
+        "scale": 1.4,
+        "height": 25,
+        "materials": {
+            "centauri-hull": "#b13333"
         }
     },
     "Frazi": {
@@ -394,7 +488,7 @@
         }
     },
     "Haven": {
-        "model": "img/3d/centauri/haven.glb",
+        "model": "img/3d/centauri/haven.gltf",
         "scale": 0.7,
         "height": 25,
         "systems": {
@@ -466,6 +560,41 @@
             }
         }
     },
+    "HyperionAlpha": {
+        "model": "img/3d/ea/hyperion.gltf",
+        "scale": 1,
+        "height": 25
+    },
+    "HyperionCommandPulse": {
+        "model": "img/3d/ea/hyperion.gltf",
+        "scale": 1,
+        "height": 25
+    },
+    "HyperionIota": {
+        "model": "img/3d/ea/hyperion.gltf",
+        "scale": 1,
+        "height": 25
+    },
+    "HyperionMissileAM": {
+        "model": "img/3d/ea/hyperion.gltf",
+        "scale": 1,
+        "height": 25
+    },
+    "HyperionPatrol": {
+        "model": "img/3d/ea/hyperion.gltf",
+        "scale": 1,
+        "height": 25
+    },
+    "HyperionPulse": {
+        "model": "img/3d/ea/hyperion.gltf",
+        "scale": 1,
+        "height": 25
+    },
+    "HyperionRail": {
+        "model": "img/3d/ea/hyperion.gltf",
+        "scale": 1,
+        "height": 25
+    },
     "KatanPulseDestroyer": {
         "model": "img/3d/narn/katoc.gltf",
         "scale": 1,
@@ -531,22 +660,70 @@
             ]
         }
     },
+    "Kutai": {
+        "model": "img/3d/centauri/kutai.gltf",
+        "scale": 0.7,
+        "height": 25
+    },
+    "KutaiPlasma": {
+        "model": "img/3d/centauri/kutai.gltf",
+        "scale": 0.7,
+        "height": 25
+    },
+    "Maximus": {
+        "model": "img/3d/centauri/maximus.gltf",
+        "scale": 0.6,
+        "height": 25
+    },
+    "Mograth": {
+        "model": "img/3d/centauri/maximus.gltf",
+        "scale": 1,
+        "height": 25,
+        "materials": {
+            "centauri-hull": "#1b303f"
+        }
+    },
+    "Mogratti": {
+        "model": "img/3d/centauri/maximus.gltf",
+        "scale": 1,
+        "height": 25,
+        "materials": {
+            "centauri-hull": "#303b59"
+        }
+    },
+    "Octurion": {
+        "model": "img/3d/centauri/octurion.gltf",
+        "scale": 1.5,
+        "height": 25
+    },
+    "OlympusAM": {
+        "model": "img/3d/ea/olympos.gltf",
+        "scale": 0.4,
+        "height": 25
+    },
+    "OlympusAlphaAM": {
+        "model": "img/3d/ea/olympos.gltf",
+        "scale": 0.4,
+        "height": 25,
+        "text": {
+            "Ship number": {
+                "text": "52"
+            }
+        }
+    },
+    "OlympusBeta": {
+        "model": "img/3d/ea/olympos.gltf",
+        "scale": 0.4,
+        "height": 25
+    },
     "Omega": {
-        "model": "img/3d/ea/omega.glb",
+        "model": "img/3d/ea/omega.gltf",
         "scale": 1,
         "height": 35,
-        "materials": {
-            "Material.004": "#383844"
-        },
-        "spin": {
-            "node": "omega-rotating",
-            "axis": "y",
-            "rpm": 2
-        },
         "systems": {
             "4": [
                 0,
-                34.1,
+                29.3,
                 0.1
             ],
             "8": [
@@ -582,6 +759,38 @@
         },
         "launch": {
             "startSize": 0.4
+        },
+        "spin": {
+            "node": "omega-rotating",
+            "axis": "y",
+            "rpm": -2
+        },
+        "text": {
+            "Ship number": {
+                "opacity": 0.5,
+                "text": "42"
+            },
+            "ship name": {
+                "colour": "#f4fff8",
+                "opacity": 0.5
+            }
+        }
+    },
+    "OmegaBeta": {
+        "model": "img/3d/ea/omega.gltf",
+        "scale": 1,
+        "height": 25,
+        "spin": {
+            "node": "omega-rotating",
+            "axis": "y",
+            "rpm": -2
+        },
+        "systems": {
+            "4": [
+                0,
+                30,
+                -0.17
+            ]
         }
     },
     "Primus": {
@@ -667,6 +876,11 @@
                 }
             }
         }
+    },
+    "PrimusMD": {
+        "model": "img/3d/centauri/primus.gltf",
+        "scale": 1.4,
+        "height": 25
     },
     "PrimusMaximus": {
         "model": "img/3d/centauri/primusmaximus.gltf",
@@ -780,6 +994,16 @@
             "Material.006": "#718484"
         }
     },
+    "Sulust": {
+        "model": "img/3d/centauri/sulust.gltf",
+        "scale": 0.7,
+        "height": 25
+    },
+    "TalvanUpgrade": {
+        "model": "img/3d/centauri/centurion.gltf",
+        "scale": 0.85,
+        "height": 25
+    },
     "Tarza": {
         "model": "img/3d/narn/gorith.gltf",
         "scale": 0.12,
@@ -869,6 +1093,11 @@
             ]
         }
     },
+    "Varloth": {
+        "model": "img/3d/narn/varnic.gltf",
+        "scale": 1,
+        "height": 25
+    },
     "Varnic": {
         "model": "img/3d/narn/varnic.gltf",
         "scale": 1,
@@ -924,13 +1153,18 @@
             ]
         }
     },
+    "Vasachi": {
+        "model": "img/3d/centauri/sulust.gltf",
+        "scale": 0.7,
+        "height": 25
+    },
     "Vorchan": {
-        "model": "img/3d/centauri/demos.glb",
+        "model": "img/3d/centauri/demos.gltf",
         "scale": 0.4,
         "height": 25
     },
     "Vorchar": {
-        "model": "img/3d/centauri/demos.glb",
+        "model": "img/3d/centauri/demos.gltf",
         "scale": 0.4,
         "height": 25
     },
@@ -992,7 +1226,7 @@
             "text": {
                 "Ship number": {
                     "font": "Black Ops One",
-                    "opacity": 0.8,
+                    "opacity": 0.5,
                     "source": "free",
                     "stroke": "#000000",
                     "strokeWidth": 0.2,
@@ -1001,7 +1235,7 @@
                 "ship name": {
                     "bold": false,
                     "font": "Black Ops One",
-                    "opacity": 0.8,
+                    "opacity": 0.5,
                     "source": "name",
                     "stroke": "#000000",
                     "strokeWidth": 0.42
@@ -1085,6 +1319,23 @@
             "craters": 6,
             "craterSize": 0.77,
             "bodyHeight": 1.2
+        }
+    },
+    "omegaGamma": {
+        "model": "img/3d/ea/omega.gltf",
+        "scale": 1,
+        "height": 25,
+        "spin": {
+            "node": "omega-rotating",
+            "axis": "y",
+            "rpm": -2
+        },
+        "systems": {
+            "5": [
+                0,
+                30,
+                -0.17
+            ]
         }
     },
     "zzunoffGTor": {
