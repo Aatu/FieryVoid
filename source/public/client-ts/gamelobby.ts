@@ -60,6 +60,14 @@ declare let cachedFleets: SavedFleetRow[];
 declare const fleetDropdownList: Any;
 declare const fleetDropdownButton: Any;
 
+/* The saved-fleet menu stays open through a padlock or delete confirm (the user, 2026-12-13; the result is a lobbyToast).
+   gamelobby.php's close-on-outside-click skips a click inside a dialog marked so - closest() still finds the mark after the
+   dialog's own button handler has removed it. Call straight after the dialog opens (confirm.confirm/fleetNotice append it
+   synchronously). Loading a fleet, or any other dialog, still closes the menu as before. */
+function keepFleetMenuOpenThroughDialog() {
+	window.$('.confirm').last().addClass('lb-keeps-fleetmenu');
+}
+
 export function createGamelobby() {
 return {
 	thisplayer: 0,
@@ -5622,6 +5630,7 @@ return {
 					// @ts-expect-error -- legacy passes an extra argument
 					() => window.gamedata.changeFleetPublic(fleet.id, newStatus)
 				);
+				keepFleetMenuOpenThroughDialog();
 			});
 
 			// Fleet name, and a player's fleet's #id (what Load Fleet by #ID takes)
@@ -5670,6 +5679,7 @@ return {
 						"Are you sure you wish to delete this saved fleet?",
 						() => window.gamedata.deleteSavedFleet(fleet.id, fleet.name)
 					);
+					keepFleetMenuOpenThroughDialog();
 				});
 				item.appendChild(deleteBtn);
 			}
@@ -6006,10 +6016,11 @@ return {
 				fleetDropdownButton.textContent = 'LOAD A FLEET';
 				// @ts-expect-error -- legacy passes an extra argument
 				window.gamedata.populateFleetDropdown(cachedFleets);
-				(window.confirm as typeof confirm).fleetNotice("Fleet availability changed to " + setting + ".");
+				// a passive toast, not a notice to click away (the user, 2026-12-13)
+				window.gamedata.lobbyToast("Fleet availability changed to " + setting + ".");
 			} else {
 				console.error("Availability change failed:", response);
-				(window.confirm as typeof confirm).fleetNotice("Failed to change fleet availability.");
+				window.gamedata.lobbyToast("Failed to change fleet availability.", 6000);
 			}
 		});
 	},
@@ -6023,10 +6034,11 @@ return {
 				// @ts-expect-error -- legacy passes an extra argument
 				window.gamedata.populateFleetDropdown(cachedFleets);
 
-				(window.confirm as typeof confirm).fleetNotice(fleetName + " deleted.");
+				// a passive toast, not a notice to click away (the user, 2026-12-13)
+				window.gamedata.lobbyToast(fleetName + " deleted.");
 			} else {
 				console.error("Delete failed:", response);
-				(window.confirm as typeof confirm).fleetNotice("Failed to delete " + fleetName + ".");
+				window.gamedata.lobbyToast("Failed to delete " + fleetName + ".", 6000);
 			}
 		});
 	},

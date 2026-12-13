@@ -915,8 +915,10 @@ if (isset($_GET["leave"]) && isset($_GET["gameid"])){
             }
         });
 
-        // Close dropdown if clicked outside
+        // Close dropdown if clicked outside - except in a padlock/delete confirm
+        // (.lb-keeps-fleetmenu, gamelobby.ts keepFleetMenuOpenThroughDialog), so several fleets can be changed in a row.
         document.addEventListener('click', (e) => {
+            if (e.target.closest && e.target.closest('.lb-keeps-fleetmenu')) return;
             if (!fleetDropdownButton.contains(e.target) && !fleetDropdownList.contains(e.target)) {
                 fleetDropdownList.style.display = 'none';
             }

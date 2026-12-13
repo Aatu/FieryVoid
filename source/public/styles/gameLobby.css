@@ -1098,6 +1098,14 @@
   color: var(--fv-warn);
 }
 
+/* The padlock is also a Font Awesome icon, and FA's .fa-solid (display: inline-block; line-height: 1) loads AFTER this
+   file, so at equal weight it undid the inline-flex above and left the glyph top-left in its box. Say it again, heavier. */
+.lb-fleetmenu-item .lb-fleetmenu-lock {
+  display: inline-flex;
+  line-height: 25px;
+  text-align: center;
+}
+
 .lb-fleetmenu-lock.is-public {
   color: var(--fv-own-signal);
 }
@@ -1339,17 +1347,29 @@
 }
 
 /* Its own colour beside Switch Faction's slate blue (the user, 2026-12-12): a muted violet, clear of the lobby's
-   other signals (Leave red, Ready green, Check/Save teal, the accent blue). */
-#lbRandomFleet {
-  color: #ece4ff;
-  background: rgba(110, 84, 168, 0.45);
-  border-color: #9a86d0;
+   other signals (Leave red, Ready green, Check/Save teal, the accent blue). Load Fleet shares it (the user,
+   2026-12-13): both fill Your Fleet in one go. */
+#lbRandomFleet,
+#fleetDropdownButton {
+  color: #ddd6ee;
+  background: rgba(88, 72, 128, 0.42);
+  border-color: #7a6ca3;
 }
 
-#lbRandomFleet:hover {
+#lbRandomFleet:hover,
+#fleetDropdownButton:hover {
   color: #fff;
-  background: rgba(132, 104, 196, 0.6);
-  border-color: #b9a8ea;
+  background: rgba(106, 88, 152, 0.55);
+  border-color: #9a8cc4;
+}
+
+/* Load Fleet's arrow in the same violet tint, not the dim grey of .lb-buy .fleet-dropdown-btn::after. */
+#fleetDropdownButton::after {
+  color: #b3a9d2;
+}
+
+#fleetDropdownButton:hover::after {
+  color: #fff;
 }
 
 /* Switch Faction (a faction chosen) in green against Pick Random Fleet's violet (the user, 2026-12-12): the same emerald as
