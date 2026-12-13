@@ -15,7 +15,7 @@
 // Random by the ship's name, else its id, else its class's name (ShipModels3D camoSeed), and a fighter's place in its
 // flight and the material: a ship wears the same camo every turn and for every player, and a named ship in every game.
 import { RepeatWrapping, type Material, type Mesh, type Object3D, type Texture } from 'three';
-import { decalOffset, decalUniforms, type DecalSettings } from './modelDecal';
+import { decalOffset, decalUniforms, liftOffHull, type DecalSettings } from './modelDecal';
 import { CAVITY_LAYER } from './modelCavity';
 import { hullNormalUnder, textCopy, textFor, type TextSettings } from './modelText';
 
@@ -120,6 +120,7 @@ function camoCopy(base: Material & { map?: Texture | null; color?: unknown }, se
         // modelTexturePremultiplied); three uploads it once for every copy so set
         map.premultiplyAlpha = true;
         map.needsUpdate = true;
+        liftOffHull(copy);
         return copy;
     }
     settings = settings!;
@@ -161,6 +162,7 @@ export function applyCamo(holder: Object3D, camo: Readonly<Record<string, CamoSe
                     decalUniforms({ grid: 1, symbol: 0, colour: null, clear: true }) as unknown as Record<string, unknown>,
                     hullNormalUnder(holder, mesh, isPrint));
                 if (copy) {
+                    liftOffHull(copy);
                     camoBase.set(copy, base);
                     symbols++;
                     printed = true;

@@ -14,7 +14,7 @@
 // - symbol: which, counted from 0 at the top left along the rows (45: row 4, column 5, from 0);
 // - colour: the symbol's colour (null: the texture's own);
 // - clear: its background see-through (else the material's base colour, set in the colour list).
-import { Color } from 'three';
+import { Color, type Material } from 'three';
 
 export interface DecalSettings { grid: number; symbol: number; colour: string | null; clear: boolean }
 export const DEFAULT_DECAL: Readonly<DecalSettings> = { grid: 10, symbol: 0, colour: null, clear: false };
@@ -108,3 +108,16 @@ export function decalUniforms(settings: DecalSettings): DecalUniforms {
         modelTexturePremultiplied: { value: 1 }
     };
 }
+
+/**
+ * A print's material (a symbol, a text: a strip laid just over the hull) drawn a little nearer the camera than its
+ * depth, so the hull under it does not show through in flickering patches (z-fighting) when the camera is far and
+ * the depth buffer coarse. polygonOffset counts in the depth buffer's own steps, so it holds at any distance.
+ */
+export function liftOffHull(material: Material): void {
+    material.polygonOffset = true;
+    material.polygonOffsetFactor = PRINT_OFFSET[0];
+    material.polygonOffsetUnits = PRINT_OFFSET[1];
+}
+/** liftOffHull's offset: by the face's slope to the camera, and in the depth buffer's steps. */
+const PRINT_OFFSET = [-2, -4] as const;
