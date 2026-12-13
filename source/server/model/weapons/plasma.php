@@ -1505,7 +1505,19 @@ class PakmaraPlasmaWeb extends Weapon implements DefensiveSystem{
 		
 		
 	public function fire($gamedata, $fireOrder){
-		if($fireOrder->firingMode == 1) return; //Don't animate Defensive fire, it clogs up Replay
+		/* Defensive fire is resolved again (plans/GROUPED_REPLAY_EFFECTS_PLAN.md, 2026-12-13): the replay now plays every
+		   Defensive web of the turn ONCE, together and without camera moves, and the combat log prints them as ONE entry -
+		   so they no longer clog the replay. It used to return here unresolved (rolled 0), which hid it from both.
+		   ⚠️ No dice roll: the web auto-hits, and a Dice::d() here would shift every later roll of a recorded game. */
+		if($fireOrder->firingMode == 1){
+			$fireOrder->rolled = 1; //marks the order resolved (the client draws only rolled > 0) - auto-hit
+			$fireOrder->shotshit = 1;
+			$fireOrder->pubnotes .= "Damage and Hit Chance reduction effects applied to weapons fired from target hex."; //just information for player
+			TacGamedata::$lastFiringResolutionNo++;
+			$fireOrder->resolutionOrder = TacGamedata::$lastFiringResolutionNo;
+			$fireOrder->updated = true;
+			return;
+		}
 
 		if($fireOrder->type == 'ballistic' && $fireOrder->damageclass == 'PersistentEffectPlasma') {
 			$fireOrder->notes = 'PersistentEffect';

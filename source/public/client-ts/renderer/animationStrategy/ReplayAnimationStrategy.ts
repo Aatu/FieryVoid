@@ -33,6 +33,8 @@ import type { ShipIconContainer } from '../icon/ShipIconContainer';
 import type { BallisticIconContainer } from '../icon/BallisticIconContainer';
 import type { Offset } from '../../model/hexagon/Offset';
 import type { Point } from '../../types/geometry';
+import type { HexTargetedFire } from '../../types/entries';
+import { GROUPED_REPLAY_KINDS, groupedKindOf, type GroupedReplayKind, type GroupedReplayWhen } from '../../groupedReplayKinds';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -99,6 +101,12 @@ interface Volley {
     orderIds: Set<string>;
     targetIds: Set<string>;
     hex: Offset | null; // the Shredder's aim point, from its aiming order
+}
+
+/** This turn's orders of each grouped replay kind (collectGroupedEffects), and every id they claim from the normal passes. */
+interface GroupedEffects {
+    kinds: { kind: GroupedReplayKind; orders: FireOrder[]; hexFires: HexTargetedFire[] }[];
+    handledIds: Set<string>;
 }
 
 /** A section a fire animation shows destroyed (AllWeaponFireAgainstShipAnimation.getSectionLosses). */
@@ -226,12 +234,15 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
         let time = 0;
         let logAnimation = new window.LogAnimation();
         this.animations.push(logAnimation);
+        let grouped = collectGroupedEffects.call(this);
 
         this.movementPhaseStartTime = time;
+        // The turn-start grouped kinds (EM Storm: "at the start of each turn") open the replay, before any unit moves
+        time = animateGroupedEffects.call(this, time, logAnimation, grouped, 'turnStart', {});
         time = animateMovement.call(this, time);
         this.firingPhaseStartTime = time;
-        time = animateWeaponPreFire.call(this, time, logAnimation);
-        time = animateWeaponFire.call(this, time, logAnimation);
+        time = animateWeaponPreFire.call(this, time, logAnimation, grouped);
+        time = animateWeaponFire.call(this, time, logAnimation, grouped);
         time = animateVortexLifecycle.call(this, time);
         time = animateShipDestruction.call(this, time, logAnimation);
         time += 100;
@@ -456,7 +467,147 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
     }
 
 
-    function animateWeaponPreFire(this: ReplayAnimationStrategy, time: number, logAnimation: LogAnimation) {
+    /* ⭐ GROUPED REPLAY EFFECTS (plans/GROUPED_REPLAY_EFFECTS_PLAN.md, groupedReplayKinds.ts).
+     *
+     * This turn's orders of each grouped kind - EM Storm, Dust, Defensive Plasma Web - and the ids they claim. The
+     * filters mirror the normal passes' (this turn, resolved, not terrain return damage, a type those passes draw), so
+     * an id claimed here is always one a normal pass would otherwise have drawn. A hex shot is claimed only when
+     * getAllHexTargetedBallistics offers it (it hides some shooters' hex orders from enemies), so the grouped pass
+     * never draws one the normal pass would have kept hidden. */
+    function collectGroupedEffects(this: ReplayAnimationStrategy): GroupedEffects {
+        let byKind = new Map<GroupedReplayKind, GroupedEffects['kinds'][number]>();
+        let handledIds = new Set<string>();
+        let hexById = new Map<string, HexTargetedFire>();
+        window.weaponManager.getAllHexTargetedBallistics().forEach(function (f) {
+            if (f && f.fireOrder) hexById.set(String(f.fireOrder.id), f);
+        });
+
+        this.gamedata.ships.forEach(function (this: ReplayAnimationStrategy, shooter: Ship) {
+            window.weaponManager.getAllFireOrders(shooter).forEach(function (this: ReplayAnimationStrategy, fire: FireOrder) {
+                if (fire.turn != this.turn) return;
+                if (fire.type !== 'normal' && fire.type !== 'ballistic' && fire.type !== 'prefiring') return;
+                if (!window.weaponManager.isResolvedFireOrder(fire)) return;
+                if (window.weaponManager.isTerrainReturnDamage(fire)) return;
+
+                let weapon = window.shipManager.systems.getSystem(shooter, fire.weaponid) as Weapon | null;
+                let kind = groupedKindOf(fire, shooter, weapon);
+                if (!kind) return;
+
+                let hexFire = hexById.get(String(fire.id));
+                if (kind.style === 'hexShot' && !hexFire) return;
+
+                if (!byKind.has(kind)) byKind.set(kind, { kind: kind, orders: [], hexFires: [] });
+                let group = byKind.get(kind) as GroupedEffects['kinds'][number]; // set just above
+                group.orders.push(fire);
+                if (kind.style === 'hexShot') group.hexFires.push(hexFire as HexTargetedFire); // checked above
+                handledIds.add(String(fire.id));
+            }, this);
+        }, this);
+
+        return {
+            kinds: GROUPED_REPLAY_KINDS.filter(function (kind) { return byKind.has(kind); }).map(function (kind) { return byKind.get(kind)!; }),
+            handledIds: handledIds
+        };
+    }
+
+    // The least time a grouped kind holds the replay for, so its log entry can be read; also an EM flash's length.
+    let GROUPED_MIN_DURATION = 1500;
+
+    /* Plays each grouped kind of one `when` ONCE: every unit of the kind at the same start time, no camera move, and ONE
+     * log entry (combatLog.logGroupedEntry) a moment after the kind starts. Kinds play back to back in GROUPED_REPLAY_KINDS
+     * order. Called twice: 'turnStart' before animateMovement, 'firing' as Pre-Fire Pass 0b.
+     * ⚠️ Each kind's log entry gets its own time (+1, +2... past its start): LogAnimation silently drops the second of
+     * two entries sharing a time, and outside INFORMATIVE replays the kinds do not advance the clock.
+     * pulledTo: units a Gravity Well dragged in Pass 0 - struck, and flashed, where the drag left them ('firing' only). */
+    function animateGroupedEffects(this: ReplayAnimationStrategy, time: number, logAnimation: LogAnimation, grouped: GroupedEffects, when: GroupedReplayWhen, pulledTo: Record<string, MoveState>) {
+        let shipList: Ship[] = [];
+        this.gamedata.ships.forEach(function (shp) { shipList.push(shp); });
+        let damageIndex: DamageIndex | null = null;
+        let kinds = grouped.kinds.filter(function (group) { return (group.kind.when || 'firing') === when; });
+
+        kinds.forEach(function (this: ReplayAnimationStrategy, group, index: number) {
+            let kind = group.kind;
+            let start = time;
+            let duration = GROUPED_MIN_DURATION;
+            let ids = new Set(group.orders.map(function (fire) { return String(fire.id); }));
+            let targetIds = new Set(group.orders.map(function (fire) { return String(fire.targetid); }));
+            let targets = shipList.filter(function (ship) { return targetIds.has(String(ship.id)); });
+
+            logAnimation.addLogEntryGrouped(kind, window.combatLog.groupByShipAndWeapon(group.orders), start + 1 + index);
+
+            if (kind.style === 'impact') {
+                if (!damageIndex) damageIndex = window.weaponManager.buildDamageIndex(this.gamedata.ships);
+                targets.forEach(function (this: ReplayAnimationStrategy, ship: Ship) {
+                    let againstShip = group.orders.filter(function (fire) { return String(fire.targetid) === String(ship.id); });
+                    [true, false].forEach(function (this: ReplayAnimationStrategy, prefire: boolean) {
+                        let any = againstShip.some(function (fire) { return (fire.type === 'prefiring') === prefire; });
+                        if (!any) return;
+                        let animation = new window.AllWeaponFireAgainstShipAnimation(
+                            ship, this.shipIconContainer, this.emitterContainer, this.gamedata, start, this.scene,
+                            this.movementAnimations, logAnimation, prefire,
+                            {
+                                damageIndex: prefire ? undefined : damageIndex as DamageIndex,
+                                skipCamera: true,
+                                skipLog: true,
+                                shiftedTo: prefire ? pulledTo : null,
+                                fireOrderFilter: function (fire: IncomingFire) { return ids.has(String(fire.id)); }
+                            }
+                        );
+                        this.animations.push(animation);
+                        duration = Math.max(duration, animation.getDuration());
+                    }, this);
+                }, this);
+            } else if (kind.style === 'flash') {
+                let rgb = kind.color || [255, 255, 255];
+                let color = new window.THREE.Color(rgb[0] / 255, rgb[1] / 255, rgb[2] / 255);
+                targets.forEach(function (this: ReplayAnimationStrategy, ship: Ship) {
+                    if (window.shipManager.shouldBeHidden(ship)) return; //never place a flash on a unit this viewer cannot see
+                    let icon = this.shipIconContainer.getByShip(ship);
+                    if (!icon) return;
+                    let position = when === 'turnStart'
+                        ? startOfTurnPosition.call(this, icon)
+                        : pulledTo[ship.id]
+                        ? window.coordinateConverter.fromHexToGame((pulledTo[ship.id] as MoveState).position as Offset) // checked just above
+                        : window.FireAnimationHelper.getShipPositionAtTime(icon, start, this.movementAnimations);
+                    if (!position || isNaN(position.x) || isNaN(position.y)) return;
+                    this.animations.push(new window.Explosion(this.emitterContainer, {
+                        size: 40,
+                        position: position,
+                        type: 'emp',
+                        color: color,
+                        time: start,
+                        duration: GROUPED_MIN_DURATION
+                    }));
+                }, this);
+            } else if (kind.style === 'hexShot') {
+                group.hexFires.forEach(function (this: ReplayAnimationStrategy, fire: HexTargetedFire) {
+                    let animation = new window.HexTargetedWeaponFireAnimation(
+                        start, this.movementAnimations, this.shipIconContainer, this.turn, this.emitterContainer, logAnimation,
+                        [fire], { skipCamera: true, skipLog: true }
+                    );
+                    this.animations.push(animation);
+                    duration = Math.max(duration, animation.getDuration());
+                }, this);
+            }
+
+            if (this.type === ReplayAnimationStrategy.type.INFORMATIVE) {
+                time += duration;
+            }
+        }, this);
+
+        return time;
+    }
+
+    /* Where a unit stood before this turn's movement, for a 'turnStart' kind: this.movementAnimations is still empty
+       then. A movement animation asked about a moment before it starts answers its start position - the same place
+       the replay shows the unit until its own move begins - so build one for the unit and ask it (building one only
+       works out its curves). */
+    function startOfTurnPosition(this: ReplayAnimationStrategy, icon: ShipIcon): Point {
+        let probe = new window.ShipMovementAnimation(icon, this.turn, this.shipIconContainer);
+        return probe.getPositionAndFacingAtTime(-1).position;
+    }
+
+    function animateWeaponPreFire(this: ReplayAnimationStrategy, time: number, logAnimation: LogAnimation, grouped: GroupedEffects) {
         let shipList: Ship[] = [];
         this.gamedata.ships.forEach(function (shp) { shipList.push(shp); });
 
@@ -534,8 +685,15 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
             }
         }, this);
 
+        // Pass 0b: the firing GROUPED kinds (Dust, Defensive Plasma Web...), each once for every unit. After the pulls,
+        // so a dragged unit is struck where the drag left it; before every other shot, so they open the firing section.
+        // (The turn-start kinds - EM Storm - played before movement: buildAnimations.)
+        time = animateGroupedEffects.call(this, time, logAnimation, grouped, 'firing', pulledTo);
+
         // Pass 1: Hex Targeted PreFire (always first, matching animateWeaponFire ordering)
-        let allHexBallistics = window.weaponManager.getAllHexTargetedBallistics();
+        let allHexBallistics = window.weaponManager.getAllHexTargetedBallistics().filter(function (f) {
+            return !(f && f.fireOrder && grouped.handledIds.has(String(f.fireOrder.id)));
+        });
         // Track which hex fire order IDs are handled in prefire so animateWeaponFire can skip them
         let handledHexFireOrderIds: Record<string, boolean> = {};
 
@@ -704,8 +862,10 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
                 logAnimation,
                 true,
                 {
-                    //a pulled unit's pull line already played in Pass 0, and it is struck where the pull left it
+                    //a pulled unit's pull line already played in Pass 0, and it is struck where the pull left it;
+                    //a grouped kind's orders already played in Pass 0b
                     fireOrderFilter: function (fire: IncomingFire) {
+                        if (grouped.handledIds.has(String(fire.id))) return false;
                         return !(pulledTo[ship.id] && isGravityPull(fire));
                     },
                     shiftedTo: pulledTo
@@ -791,7 +951,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
     }
 
 
-    function animateWeaponFire(this: ReplayAnimationStrategy, time: number, logAnimation: LogAnimation) {
+    function animateWeaponFire(this: ReplayAnimationStrategy, time: number, logAnimation: LogAnimation, grouped: GroupedEffects) {
         let shipList: Ship[] = [];
         this.gamedata.ships.forEach(function (shp) { shipList.push(shp); });
 
@@ -803,8 +963,10 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
             return 0;
         });
 
-        // Pass 1: Hex Targeted Fire (excluding pre-firing which is handled elsewhere)
-        let allHexBallistics = window.weaponManager.getAllHexTargetedBallistics();
+        // Pass 1: Hex Targeted Fire (excluding pre-firing which is handled elsewhere, and the grouped kinds' shots)
+        let allHexBallistics = window.weaponManager.getAllHexTargetedBallistics().filter(function (f) {
+            return !(f && f.fireOrder && grouped.handledIds.has(String(f.fireOrder.id)));
+        });
 
         shipList.forEach(function (this: ReplayAnimationStrategy, ship) {
             let firesForThisShip = allHexBallistics.filter(function (f) {
@@ -863,7 +1025,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
                 {
                     damageIndex: damageIndex,
                     fireOrderFilter: function (fire: IncomingFire) {
-                        return !volleys.handledIds.has(String(fire.id));
+                        return !volleys.handledIds.has(String(fire.id)) && !grouped.handledIds.has(String(fire.id));
                     }
                 }
             );

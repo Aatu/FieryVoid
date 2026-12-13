@@ -6,6 +6,9 @@
  * `three` package (they don't draw UUIDs from Math.random, which would desynchronise the seeded
  * stream between the worlds); everything else stays recorded. gamedata, shipManager,
  * weaponManager, combatLog, ShipIcon and ThoughtWave are still legacy: identical stubs in both.
+ *
+ * One known, deliberate difference is normalised away: LogAnimation.addLogEntryGrouped (grouped replay effects,
+ * plans/GROUPED_REPLAY_EFFECTS_PLAN.md, 2026-12-13) is TS-only, so it is left out of the prototype key list compared.
  */
 import { CubicBezierCurve, QuadraticBezierCurve, Vector2, Vector3 } from 'three';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -25,6 +28,8 @@ function threeWithRealCurves() {
     Object.assign(fake.THREE, { CubicBezierCurve, QuadraticBezierCurve, Vector2, Vector3 });
     return fake;
 }
+
+const TS_ONLY_LOG_METHOD = 'addLogEntryGrouped';
 
 class FakeShipIcon { constructor(public x = 0, public y = 0) {} getPosition() { return { x: this.x, y: this.y }; } }
 class ThoughtWave { constructor(public props: Record<string, unknown>) { Object.assign(this, props); } }
@@ -170,7 +175,7 @@ async function scenario(C: LegacyWorld, seed: (s: string) => void, log: unknown[
     hexFire.cleanUp();
 
     out.shapes = ['ShipMovementAnimation', 'LogAnimation', 'CameraPositionAnimation', 'ShipDestroyedAnimation', 'ShipJumpAnimation', 'HexTargetedWeaponFireAnimation']
-        .map((n) => ({ n, keys: Object.keys(C[n].prototype), statics: Object.keys(C[n]).sort(), own: Object.prototype.hasOwnProperty.call(C[n].prototype, 'constructor') }));
+        .map((n) => ({ n, keys: Object.keys(C[n].prototype).filter((k) => k !== TS_ONLY_LOG_METHOD), statics: Object.keys(C[n]).sort(), own: Object.prototype.hasOwnProperty.call(C[n].prototype, 'constructor') }));
     out.calls = toPlain(log);
     return out;
 }

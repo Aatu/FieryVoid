@@ -5,11 +5,13 @@ import { inheritLegacyConstructor, legacyPrototype } from '../../../legacyCompat
 import type { AnimationConstructor } from './Animation';
 import type { Ship } from '../../../model/ship';
 import type { FireOrder, MovementEntry } from '../../../types/entries';
+import type { GroupedReplayKind } from '../../../groupedReplayKinds';
 
 interface LogEntry {
     time: number;
     displayed: unknown; // the combat log's own handle (element, markup or null), handed back to removeFireOrders
     fire?: FireOrder | FireOrder[]; // one order (hex-targeted fire) or a group (logFireOrders takes either: [].concat)
+    grouped?: { kind: GroupedReplayKind; rows: FireOrder[][] }; // a whole grouped kind as ONE entry (combatLog.logGroupedEntry)
     ship?: Ship;
     jumped?: boolean;
     movement?: MovementEntry;
@@ -49,6 +51,12 @@ export function createLogAnimation(Animation: AnimationConstructor) {
             calculateDisplay.call(this);
         }
 
+        //plans/GROUPED_REPLAY_EFFECTS_PLAN.md: a whole grouped kind (EM Storm, Dust...) as ONE entry, a row per group of orders.
+        addLogEntryGrouped(kind: GroupedReplayKind, rows: FireOrder[][], time: number): void {
+            this.entries.push({ time: time, grouped: { kind: kind, rows: rows }, displayed: null });
+            calculateDisplay.call(this);
+        }
+
         addLogEntryDestroyed(ship: Ship, time: number, jumped: boolean): void {
             this.entries.push({ time: time, ship: ship, displayed: null, jumped: jumped });
             calculateDisplay.call(this);
@@ -61,7 +69,7 @@ export function createLogAnimation(Animation: AnimationConstructor) {
 
         override cleanUp(): void {
             this.entries.forEach(function (entry) {
-                if (entry.fire || entry.ship) {
+                if (entry.fire || entry.ship || entry.grouped) {
                     window.combatLog.removeFireOrders(entry.displayed);
                 }
             });
@@ -71,13 +79,15 @@ export function createLogAnimation(Animation: AnimationConstructor) {
     }
 
     inheritLegacyConstructor(LogAnimation);
-    legacyPrototype(LogAnimation, ['render', 'addLogEntryFire', 'addLogEntryDestroyed', 'addLogEntryMove', 'cleanUp']);
+    legacyPrototype(LogAnimation, ['render', 'addLogEntryFire', 'addLogEntryDestroyed', 'addLogEntryMove', 'cleanUp', 'addLogEntryGrouped']); // addLogEntryGrouped: TS-only, last
 
     function tryToHideNext(this: LogAnimation): void {
         if (this.nextToHide && this.currentTime < this.nextToHide.time) {
             if (this.nextToHide.fire) {
                 window.combatLog.removeFireOrders(this.nextToHide.displayed);
             } else if (this.nextToHide.ship) {
+                window.combatLog.removeFireOrders(this.nextToHide.displayed);
+            } else if (this.nextToHide.grouped) {
                 window.combatLog.removeFireOrders(this.nextToHide.displayed);
             }
 
@@ -91,6 +101,8 @@ export function createLogAnimation(Animation: AnimationConstructor) {
                 this.nextToDisplay.displayed = window.combatLog.logFireOrders(this.nextToDisplay.fire);
             } else if (this.nextToDisplay.ship) {
                 this.nextToDisplay.displayed = window.combatLog.logDestroyedShip(this.nextToDisplay.ship, this.nextToDisplay.jumped);
+            } else if (this.nextToDisplay.grouped) {
+                this.nextToDisplay.displayed = window.combatLog.logGroupedEntry(this.nextToDisplay.grouped.kind, this.nextToDisplay.grouped.rows);
             }
 
             calculateDisplay.call(this);

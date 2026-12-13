@@ -56,6 +56,7 @@ interface CritName {
 interface FireOpts {
     fireOrderFilter?: (entry: IncomingFire) => boolean;
     skipCamera?: boolean;
+    skipLog?: boolean;
     damageIndex?: DamageIndex;
     shiftedTo?: Record<string, { position: HexPosition }> | null;
 }
@@ -72,6 +73,8 @@ export function createAllWeaponFireAgainstShipAnimation(Animation: AnimationCons
      *                     therefore has to own a single shared camera move itself: N live pans
      *                     all call webglScene.moveCameraTo every frame, and the last one in the
      *                     animation array simply wins.
+     *   skipLog         - add no log entry of its own: the caller logs these orders itself (the
+     *                     grouped replay pass prints a whole kind as ONE entry - combatLog.logGroupedEntry).
      *   damageIndex     - shared reverse damage map, see getAllFireOrdersForDisplayingAgainst.
      *   shiftedTo       - Pre-Firing only: ship id -> {position} for units a forced move has already
      *                     shifted earlier in the replay (a Gravity Well's pull, ReplayAnimationStrategy
@@ -141,9 +144,11 @@ export function createAllWeaponFireAgainstShipAnimation(Animation: AnimationCons
 
                 let extraTime = 0;
 
-                this.logAnimation.addLogEntryFire(group.map(function (entry) {
-                    return entry.fireOrder;
-                }), this.time + this.duration);
+                if (!opts.skipLog) {
+                    this.logAnimation.addLogEntryFire(group.map(function (entry) {
+                        return entry.fireOrder;
+                    }), this.time + this.duration);
+                }
 
                 const durations = group.map(function (this: AllWeaponFireAgainstShipAnimation, fire: IncomingFire) {
                     extraTime += Math.random() * 100 + 300;

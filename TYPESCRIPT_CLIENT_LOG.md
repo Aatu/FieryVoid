@@ -1426,6 +1426,28 @@ reaches it accepts exactly that difference, named in a header comment, and still
   all ships in your purchased fleet?"), then redraws as a row's Remove does. New `gamedata` members `removeAllOffered`,
   `refreshRemoveAllLink` (called from `calculateFleet` and `refreshRandomFleetButton`), `removeAllShips`. Tests: new
   `removeAllFleet.test.ts` (8, TS only); 3 deliberate breaks each caught. Lobby compare tests not updated (as above). No browser run.
+- **2026-12-13, grouped replay effects (`groupedReplayKinds.ts` new, `ReplayAnimationStrategy.ts`, `combatLog.ts`,
+  `LogAnimation.ts`, `AllWeaponFireAgainstShipAnimation.ts`, `HexTargetedWeaponFireAnimation.ts`, `styles/logPanel.css`; user
+  request, `plans/GROUPED_REPLAY_EFFECTS_PLAN.md`):** EM Storm, Dust and Defensive Plasma Web orders play ONCE per kind at the
+  start of the replay's firing section (every unit together, no camera pan) and print as ONE log entry per kind ("EM STORM: N
+  units" + a row per unit), live and printed; the printed log pins them on top and filters/sorts their rows. New members:
+  `combatLog.groupedKindOfOrder`, `combatLog.logGroupedEntry`, `logFireOrders(..., asRow)`, `LogAnimation.addLogEntryGrouped`,
+  options `skipLog` (AllWeaponFire) and `{skipCamera, skipLog}` (HexTargeted, 8th argument). Server: `PakmaraPlasmaWeb::fire`
+  resolves Defensive orders again (no dice). Tests: new `groupedReplayKinds`, `combatLogGrouped`, `groupedAnimationOptions`,
+  `replayGrouped` (26, TS only, each watched failing first). `animations.compare` leaves `addLogEntryGrouped` out of the
+  compared LogAnimation keys. `combatLog.compare` NOT updated (32 failures): showLog now asks `gamedata.getShip` /
+  `systems.getSystem` once per group to find grouped kinds, so every print's call log differs from legacy, and its fixture's
+  `EMStorm` orders now group (user, 2026-12-12: compare-test parity is low priority). No browser run.
+  Same day, user follow-up: a grouped entry's ROWS take their Mine/Enemy filter and rail colour from the unit AFFECTED
+  (`combatLog.groupedRowUnit`: the target, else the shooter; `filterGroups(groups, sideUnitOf?)`), so Dust - fired by the
+  neutral Dust Zone - filters by the unit it hit; ordinary fire still filters by the shooter (4 more `combatLogGrouped`
+  tests, each watched failing first). Server: EM Storm log lines are now filed under the turn the storm is in force
+  (`EMStorm::logResult` + `submitNextTurnLog`, `FireGamePhase::advance`), so turn 1 shows only turn 1's storm.
+  Then (user: "the EM Storm hit occurs at the start of the turn"): kinds carry `when` ('turnStart' | 'firing', default
+  firing); the EM Storm is 'turnStart' and plays before `animateMovement`, each unit flashed where it stood at the turn's
+  start (`startOfTurnPosition`: a ShipMovementAnimation asked about a moment before it starts). 'turnStart' is for 'flash'
+  kinds only (a registry test checks it). `replayGrouped` movement stub now takes time; 4 tests watched failing first,
+  and a broken `when` filter fails 6.
 
 ## From the retired plan (2026-12-03)
 

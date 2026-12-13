@@ -910,6 +910,23 @@ only screen and (max-height: 500px) and (orientation: landscape) {
     margin: 1px 0;
 }
 
+/* GROUPED REPLAY EFFECTS (plans/GROUPED_REPLAY_EFFECTS_PLAN.md) - one entry for a whole kind (EM Storm, Dust, Defensive
+   Plasma Web): its header, a unit count, then a row per unit. Each row keeps the thin allegiance rail of the unit it
+   reports (inline border-left-color from combatLog.logRailStyle), so whose row it is still reads at a glance. */
+#log .loggroupedcount {
+    color: var(--fv-text-dim);
+}
+
+#log .loggroupedrow {
+    margin: 2px 0 0 4px;
+    padding: 0 0 0 6px;
+    border-left: 2px solid var(--fv-neutral-signal);
+}
+
+#log .loggroupedrow > ul {
+    margin-top: 2px;
+}
+
 /* A long damage list starts folded — one alpha strike against a big hull can be thirty
    rows and push every other entry off a compact panel. The affordance carries the count,
    so the fold is never silent. */
