@@ -1448,6 +1448,10 @@ reaches it accepts exactly that difference, named in a header comment, and still
   start (`startOfTurnPosition`: a ShipMovementAnimation asked about a moment before it starts). 'turnStart' is for 'flash'
   kinds only (a registry test checks it). `replayGrouped` movement stub now takes time; 4 tests watched failing first,
   and a broken `when` filter fails 6.
+  Header colours: kinds carry `terrain` (EM Storm, Dust). A terrain header has no inline style and takes its map colour
+  from logPanel.css (`.grouped-EMStorm` #78cdff, `.grouped-Dust` #c4a070); a ship's-fire kind (Defensive web) is coloured
+  inline in its shooters' team colour (`combatLog.groupedHeaderStyle`), neutral when both sides fired. Server: Dust orders
+  no longer carry the "DUST! Unit moved through dust..." pubnotes (both the Dust Zone and the per-hex Dust Field path).
 
 ## From the retired plan (2026-12-03)
 

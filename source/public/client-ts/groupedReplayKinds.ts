@@ -19,6 +19,9 @@
                where it stood. 'flash' kinds only: an impact or hex shot reads positions from the movement animations,
                which do not exist yet there (groupedReplayKinds.test.ts checks it).
                'firing' (the default): at the start of the firing section, after movement and any Gravity Well pull.
+     terrain - nobody's fire (a storm, the dust): the log header takes the terrain's map colour from logPanel.css
+               (`.grouped-<key>`). Otherwise it is a ship's fire, and its header takes the team colour of the units
+               that fired it, as a FIRE: header does (combatLog.groupedHeaderStyle).
      matches - is this order one of the kind's? Asked of resolved orders only. `shooter` and `weapon` may be null. */
 
 import type { FireOrder } from './types/entries';
@@ -34,6 +37,7 @@ export interface GroupedReplayKind {
     style: GroupedReplayStyle;
     color?: [number, number, number];
     when?: GroupedReplayWhen;
+    terrain?: boolean;
     matches(fire: FireOrder, shooter: Ship | null, weapon: Weapon | null): boolean;
 }
 
@@ -46,6 +50,7 @@ export const GROUPED_REPLAY_KINDS: GroupedReplayKind[] = [
         style: 'flash',
         color: [80, 160, 255],
         when: 'turnStart',
+        terrain: true,
         matches: (fire) => fire.damageclass === 'EMStorm'
     },
     {
@@ -53,6 +58,7 @@ export const GROUPED_REPLAY_KINDS: GroupedReplayKind[] = [
         key: 'Dust',
         label: 'DUST',
         style: 'impact',
+        terrain: true,
         matches: (fire) => fire.damageclass === 'DustCollision'
     },
     {

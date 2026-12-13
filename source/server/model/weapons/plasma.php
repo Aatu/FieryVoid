@@ -1512,7 +1512,7 @@ class PakmaraPlasmaWeb extends Weapon implements DefensiveSystem{
 		if($fireOrder->firingMode == 1){
 			$fireOrder->rolled = 1; //marks the order resolved (the client draws only rolled > 0) - auto-hit
 			$fireOrder->shotshit = 1;
-			$fireOrder->pubnotes .= "Damage and Hit Chance reduction effects applied to weapons fired from target hex."; //just information for player
+			$fireOrder->pubnotes .= "Damage and Hit Chance reduction effects applied to weapons fired from target hex or hexes."; //just information for player
 			TacGamedata::$lastFiringResolutionNo++;
 			$fireOrder->resolutionOrder = TacGamedata::$lastFiringResolutionNo;
 			$fireOrder->updated = true;

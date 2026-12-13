@@ -261,6 +261,7 @@ return {
         let lowC = 100000;
         let highC = -100000;
         let notes = "";
+        let notesSeen: string[] = [];
         let totalInterceptPenalty = 0;
         let totalInterceptorsCount = 0;
         let tooltipTextParts: string[] = [];
@@ -340,7 +341,13 @@ return {
                 }
             }
 
-            if (fire.pubnotes) notes += fire.pubnotes + " ";
+            /* A grouped kind's row (asRow) prints each DIFFERENT note once: three Defensive webs from one weapon all say
+               the same sentence (user 2026-12-13). Ordinary entries still print every order's note - a repeat there
+               can be news ("intercepted" twice). */
+            if (fire.pubnotes && !(asRow && notesSeen.indexOf(fire.pubnotes) !== -1)) {
+                notes += fire.pubnotes + " ";
+                notesSeen.push(fire.pubnotes);
+            }
         }
 
         // The FIRE: header is keyed on the shooter; see gamedata.getShipLogColorCss
@@ -750,6 +757,22 @@ return {
         return window.gamedata.getShip(first.targetid) || window.gamedata.getShip(first.shooterid) || null;
     },
 
+    /* A grouped entry's header colour, inline as a FIRE: header's is. Terrain (EM Storm, Dust) has none: logPanel.css gives
+       it the terrain's map colour by `.grouped-<key>`, and an inline colour would beat that. A ship's fire (a Defensive
+       Plasma Web) takes its shooters' team colour - when every row's shooter agrees; fired by both sides, it has none
+       (the stylesheet's neutral) and each row's rail still says whose it is. */
+    groupedHeaderStyle: function groupedHeaderStyle(kind: GroupedReplayKind, rows: FireOrder[][]): string {
+        if (kind.terrain) return '';
+        let style: string | null = null;
+        for (const group of rows) {
+            let shooter = window.gamedata.getShip((group[0] as FireOrder).shooterid); // a group has at least one order
+            let css = shooter ? window.gamedata.getShipLogColorCss(shooter) : '';
+            if (style === null) style = css;
+            else if (style !== css) return '';
+        }
+        return style || '';
+    },
+
     /* ⭐ ONE ENTRY FOR A WHOLE GROUPED KIND (plans/GROUPED_REPLAY_EFFECTS_PLAN.md): "EM STORM: 5 units", then one row per
        group (shooter, weapon, mode, target - groupByShipAndWeapon's grouping), each rendered by logFireOrders as a row.
        Printed path: returns the markup. Live replay stream: appends it to #logLive and returns the element for
@@ -763,8 +786,9 @@ return {
         if (rowsHtml.length === 0) return null;
 
         let count = rowsHtml.length;
+        let headerStyle = window.combatLog.groupedHeaderStyle(kind, rows);
         let html = '<div class="logentry loggrouped grouped-' + kind.key + '">'
-            + '<span class="logheader grouped">' + kind.label + ': </span>'
+            + '<span class="logheader grouped"' + (headerStyle ? ' style="' + headerStyle + '"' : '') + '>' + kind.label + ': </span>'
             + '<span class="loggroupedcount">' + count + (count === 1 ? ' unit' : ' units') + '</span>'
             + rowsHtml.join('') + '</div>';
 

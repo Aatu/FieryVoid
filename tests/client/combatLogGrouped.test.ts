@@ -8,6 +8,8 @@
  * weaponManager are small stubs answering from the fixture below.
  */
 import { beforeEach, describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { createCombatLog } from '../../source/public/client-ts/combatLog';
 import { mathlib } from '../../source/public/client-ts/mathlib';
 import { GROUPED_REPLAY_KINDS } from '../../source/public/client-ts/groupedReplayKinds';
@@ -17,13 +19,16 @@ import { loadJQuery } from './support/legacyWorld';
 type Any = any;
 
 class RammingAttack { name = 'RammingAttack'; displayName = 'Ramming Attack'; firingMode = 1; firingModes = { 1: 'Ramming' }; missileArray = []; constructor(public id: number) {} changeFiringMode() {} }
+class PakmaraPlasmaWeb { name = 'PakmaraPlasmaWeb'; displayName = 'Plasma Web'; firingMode = 1; firingModes = { 1: 'Defensive', 2: 'Anti-Fighter' }; missileArray = []; constructor(public id: number) {} changeFiringMode() {} }
 class Laser { name = 'Laser'; displayName = 'Laser'; firingMode = 1; firingModes = { 1: 'Standard' }; missileArray = []; constructor(public id: number) {} changeFiringMode() {} }
 
 const STORM = GROUPED_REPLAY_KINDS.find((k) => k.key === 'EMStorm')!;
+const DUST = GROUPED_REPLAY_KINDS.find((k) => k.key === 'Dust')!;
+const WEB = GROUPED_REPLAY_KINDS.find((k) => k.key === 'PlasmaWebDefensive')!;
 
 const ships: Any[] = [
-    { id: 1, name: 'Alpha', mine: true, systems: [new RammingAttack(10), new Laser(11)] },
-    { id: 2, name: 'Beta', mine: false, systems: [new RammingAttack(20)] },
+    { id: 1, name: 'Alpha', mine: true, systems: [new RammingAttack(10), new Laser(11), new PakmaraPlasmaWeb(12)] },
+    { id: 2, name: 'Beta', mine: false, systems: [new RammingAttack(20), new PakmaraPlasmaWeb(21)] },
     { id: 3, name: 'Dust Zone', mine: false, terrain: true, systems: [new RammingAttack(30)] }
 ];
 const order = (props: Record<string, unknown>): Any => ({ type: 'normal', firingMode: 1, needed: 0, rolled: 1, shots: 0, shotshit: 0, intercepted: 0, notes: '', pubnotes: '', turn: 3, ...props });
@@ -33,6 +38,10 @@ const laser = order({ id: 103, shooterid: 1, targetid: 2, weaponid: 11, damagecl
 // Dust from the hidden Dust Zone (neither side's unit) on one unit of each side.
 const dustOnAlpha = order({ id: 104, type: 'prefiring', shooterid: 3, targetid: 1, weaponid: 30, damageclass: 'DustCollision', shots: 1, shotshit: 1, needed: 100, pubnotes: 'DUST! on Alpha' });
 const dustOnBeta = order({ id: 105, type: 'prefiring', shooterid: 3, targetid: 2, weaponid: 30, damageclass: 'DustCollision', shots: 1, shotshit: 1, needed: 100, pubnotes: 'DUST! on Beta' });
+
+// Defensive Plasma Webs (mode 1), aimed at a hex, one from each side.
+const webByAlpha = order({ id: 106, shooterid: 1, targetid: -1, weaponid: 12, x: 2, y: 2, shots: 1, shotshit: 1 });
+const webByBeta = order({ id: 107, shooterid: 2, targetid: -1, weaponid: 21, x: 3, y: 3, shots: 1, shotshit: 1 });
 
 let log: Any;
 
@@ -153,5 +162,62 @@ describe('live replay stream (logGroupedEntry)', () => {
         const html = log.logGroupedEntry(STORM, [[storm1]], true, ships, null);
         expect(html.match(/EM STORM:/g).length).toBe(1);
         expect(html).toContain('1 unit');
+    });
+
+    it('names its kind on the entry and leaves the header uncoloured inline, so logPanel.css can colour terrain headers', () => {
+        const box = document.createElement('div');
+        box.innerHTML = log.logGroupedEntry(STORM, [[storm1]], true, ships, null);
+        const header = box.querySelector('.logentry.grouped-EMStorm > .logheader.grouped')!;
+        expect(header).not.toBeNull();
+        expect(header.hasAttribute('style')).toBe(false);
+    });
+
+    const headerOf = (html: string) => {
+        const box = document.createElement('div');
+        box.innerHTML = html;
+        return box.querySelector('.logheader.grouped')!;
+    };
+
+    it('leaves the Dust header to logPanel.css too: terrain is nobody\'s, so no team colour', () => {
+        expect(headerOf(log.logGroupedEntry(DUST, [[dustOnAlpha]], true, ships, null)).hasAttribute('style')).toBe(false);
+    });
+
+    it('colours a Defensive web header in its shooter\'s team colour, as a FIRE: header', () => {
+        expect(headerOf(log.logGroupedEntry(WEB, [[webByAlpha]], true, ships, null)).getAttribute('style')).toBe('color:#00ff00;');
+        expect(headerOf(log.logGroupedEntry(WEB, [[webByBeta]], true, ships, null)).getAttribute('style')).toBe('color:#ff0000;');
+    });
+
+    it('names the dust (the shooter) in dust sand, from logPanel.css; the unit it hit keeps its team colour', () => {
+        const style = document.createElement('style');
+        style.textContent = readFileSync(resolve(__dirname, '../../source/public/styles/logPanel.css'), 'utf8');
+        document.head.appendChild(style);
+        try {
+            document.getElementById('LogActual')!.innerHTML = log.logGroupedEntry(DUST, [[dustOnAlpha]], true, ships, null);
+            const row = document.querySelector('#LogActual .loggroupedrow')!;
+            const shooter = row.querySelector('.shiplink[data-id="3"]:not(.target):not(.victim)')!;
+            expect(getComputedStyle(shooter).color).toBe('rgb(196, 160, 112)');
+            expect(getComputedStyle(row.querySelector('.shiplink.target')!).color).toBe('rgb(0, 255, 0)');
+        } finally {
+            style.remove();
+        }
+    });
+
+    it('prints a note shared by every order of a row once, not once per shot (3 Defensive webs)', () => {
+        const NOTE = 'Damage and Hit Chance reduction effects applied to weapons fired from target hex.';
+        const webs = [106, 108, 109].map((id) => ({ ...webByAlpha, id, pubnotes: NOTE }));
+        const html = log.logGroupedEntry(WEB, [webs], true, ships, null);
+        expect(html.split(NOTE).length - 1).toBe(1);
+        expect(html).toContain('3x');
+    });
+
+    it('still prints every different note of a row', () => {
+        const webs = [{ ...webByAlpha, id: 106, pubnotes: 'First note.' }, { ...webByAlpha, id: 108, pubnotes: 'Second note.' }];
+        const html = log.logGroupedEntry(WEB, [webs], true, ships, null);
+        expect(html).toContain('First note.');
+        expect(html).toContain('Second note.');
+    });
+
+    it('gives a web header fired by both sides no single team colour (each row keeps its own rail)', () => {
+        expect(headerOf(log.logGroupedEntry(WEB, [[webByAlpha], [webByBeta]], true, ships, null)).hasAttribute('style')).toBe(false);
     });
 });

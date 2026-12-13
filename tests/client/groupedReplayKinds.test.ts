@@ -30,6 +30,14 @@ describe('GROUPED_REPLAY_KINDS', () => {
         ]);
     });
 
+    it('marks the EM Storm and Dust as terrain (nobody\'s fire); the Defensive web is a ship\'s fire', () => {
+        expect(GROUPED_REPLAY_KINDS.map((k) => [k.key, !!k.terrain])).toEqual([
+            ['EMStorm', true],
+            ['Dust', true],
+            ['PlasmaWebDefensive', false]
+        ]);
+    });
+
     it('only flashes at the start of the turn: an impact or hex shot would read positions no movement has set yet', () => {
         for (const kind of GROUPED_REPLAY_KINDS.filter((k) => k.when === 'turnStart')) expect(kind.style, kind.key).toBe('flash');
     });

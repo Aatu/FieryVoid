@@ -917,6 +917,31 @@ only screen and (max-height: 500px) and (orientation: landscape) {
     color: var(--fv-text-dim);
 }
 
+/* GROUPED HEADERS. A ship's fire (Defensive Plasma Web) is coloured INLINE in its shooters' team colour, as a FIRE:
+   header is (combatLog.groupedHeaderStyle); this neutral is only for one fired by both sides, and for a terrain kind
+   with no rule below. Never fire red: that read as "enemy" whoever fired.
+   TERRAIN headers (no inline style) take the colour the map paints the terrain in (the hyperspace header's precedent
+   above): #78cdff is the EM storm's electric blue (mapPreview COLORS.emStorm, the storm texture), #c4a070 the Dust
+   Zone's sand (COLORS.dust, the dust texture). Live and printed log alike. */
+#log .logheader.grouped {
+    color: var(--fv-neutral);
+}
+
+#log .grouped-EMStorm .logheader.grouped {
+    color: #78cdff;
+}
+
+#log .grouped-Dust .logheader.grouped {
+    color: #c4a070;
+}
+
+/* The dust's own name at the head of each DUST row ("Dust Zone firing ..."), in the same sand. It is the row's
+   SHOOTER link - the only .shiplink there that is neither the unit hit (.target) nor a damaged unit (.victim), both
+   of which keep their inline team colour. Without this it is #log .shiplink's flat near-white. */
+#log .grouped-Dust .loggroupedrow .shiplink:not(.target):not(.victim) {
+    color: #c4a070;
+}
+
 #log .loggroupedrow {
     margin: 2px 0 0 4px;
     padding: 0 0 0 6px;

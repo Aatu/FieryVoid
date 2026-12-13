@@ -2654,7 +2654,6 @@ $newFireOrder->notes = "loc:" . ($location ?: 1);
 						if ($shooter::getDustDamage($target->getSpeed(), $target instanceof FighterFlight) <= 0) continue;
 						$orderLocations = $hexEntries[$targetid] ?? array($location);
 					}
-					$ordersToCreate = count($orderLocations);
 
 					foreach ($orderLocations as $n => $orderLocation) {
 						$newFireOrder = new FireOrder(
@@ -2670,7 +2669,7 @@ $newFireOrder->notes = "loc:" . ($orderLocation ?: 1);
 						if ($type === 'MeteoroidCollision') $newFireOrder->notes .= " brg:" . ((((int)($bearings[$targetid] ?? 0)) % 360 + 360) % 360);
 						if ($n == 0) { //one line per terrain unit in the log, however many hexes it was entered through
 							if ($type === 'DustCollision') {
-								$newFireOrder->pubnotes = "<br>DUST! Unit passed through " . $ordersToCreate . " dust " . ($ordersToCreate == 1 ? "hex" : "hexes") . " during its movement.";
+								//no line (user 2026-12-13): the log's one "DUST:" entry says it - see createDustZoneOrders
 							} else if ($overrun) {
 								$newFireOrder->pubnotes = "<br>COLLISION! A drifting " . $driftingKind . " moved into the unit's hex at the start of the turn!";
 							} else {
@@ -3010,7 +3009,7 @@ $newFireOrder->notes = "loc:" . ($orderLocation ?: 1);
 			);
 			$newFireOrder->chosenLocation = $side['loc'] ?: 1; //0 would make damageOneSheet pick by bearing from the zone's parking hex; getStructureSystem falls back to Primary anyway
 			$newFireOrder->notes = "loc:" . ($side['loc'] ?: 1) . " brg:" . $side['bearing'];
-			$newFireOrder->pubnotes = "<br>DUST! Unit moved through dust" . ($rule->isDustEverywhere() ? "" : " in " . count($bearings) . (count($bearings) == 1 ? " hex" : " hexes")) . " this turn.";
+			//no pubnotes (user 2026-12-13): the log prints every unit's dust under one "DUST:" entry, which says it already
 			$newFireOrder->addToDB = true;
 			$this->fireOrders[] = $newFireOrder;
 		}
