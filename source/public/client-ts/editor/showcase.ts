@@ -2,9 +2,9 @@
 // model, together on the board in formation, in the editor's 3D view (ShipEditorView) - to look at,
 // nothing to edit.
 //
-// - The formation: the ships (not fighters) in a wedge facing right, the biggest at its point and the
-//   rest down its two arms by size, alternately right and left; the fighters, one flight of
-//   SHOWCASE_FIGHTERS per class in the game's flight formation, in a line behind it.
+// - The formation: the ships (not fighters) in rows facing right, biggest first; the fighters, one flight
+//   of SHOWCASE_FIGHTERS per class in the game's flight formation, in a row under them. Each on a hex's
+//   centre.
 // - The faction's palette (factionPalette.ts): every material of its models, with the faction's default colour.
 // - Laid out first by the ships' image sizes (canvasSize), then again by their models' real lengths
 //   once every model is in, and the camera fitted to it each time.
@@ -21,38 +21,71 @@ export const SHOWCASE_FIGHTERS = 6;
 const FLIGHT_LENGTH = 90;
 /** Room between two ships (game units). */
 const GAP = 25;
-/** How wide a ship is for its length (across the board): the wedge's arms step out by this much. */
+/** How wide a ship is for its length (across the board): a row's height. */
 const BEAM = 0.45;
-/** How far back each pair in the wedge sits, for their lengths. */
-const STAGGER = 0.55;
+/** The rows' width for their height: about the view's shape. */
+const ASPECT = 1.6;
+/** The board's hexes (Config.HEX_SIZE, pointy-topped as the editor's grid): a column's width, a row's height. */
+const HEX_SIZE = 50;
+const HEX_WIDTH = HEX_SIZE * Math.sqrt(3);
+const HEX_ROW = HEX_SIZE * 1.5;
 
 export interface Placed { x: number; y: number }
 
+/** A hex's centre on the board (axial q, r round the origin's hex, as the editor's grid). */
+const hexCentre = (q: number, r: number): Placed => ({ x: HEX_WIDTH * (q + r / 2), y: HEX_ROW * r });
+
+/** How many rings out from the origin's hex a board point is. */
+function hexRing(x: number, y: number): number {
+    const r = y / HEX_ROW, q = x / HEX_WIDTH - r / 2;
+    return Math.ceil(Math.max(Math.abs(q), Math.abs(r), Math.abs(q + r)));
+}
+
 /**
- * The formation for ships of these lengths (game units, the ships biggest first) and flights of
- * flightLength: the ships' places, then the flights'. Facing right (+x); the wedge's point at x 0.
+ * The layout for ships of these lengths (game units, the ships biggest first) and flights of flightLength: the
+ * ships' places, then the flights'. Rows of ships, facing right (+x), filled biggest first to about ASPECT times as
+ * wide as they are tall; the flights in a row of their own under them. Every one at a hex's centre, the rows centred
+ * round the origin.
  */
 export function showcaseFormation(shipLengths: readonly number[], flightCount: number, flightLength = FLIGHT_LENGTH): { ships: Placed[]; flights: Placed[] } {
-    const ships: Placed[] = [];
-    // each arm: where its last ship is, and that ship's length
-    const arms = [{ x: 0, y: 0, length: shipLengths[0] ?? 0 }, { x: 0, y: 0, length: shipLengths[0] ?? 0 }];
-    shipLengths.forEach((length, i) => {
-        if (i === 0) return void ships.push({ x: 0, y: 0 });
-        const side = i % 2 === 1 ? 0 : 1; // the arms take turns
-        const arm = arms[side]!;
-        const pair = (arm.length + length) / 2;
-        const x = arm.x - pair * STAGGER - GAP;
-        const out = Math.abs(arm.y) + pair * BEAM + GAP;
-        const y = side === 0 ? -out : out;
-        ships.push({ x, y });
-        arms[side] = { x, y, length };
+    const items = [...shipLengths, ...Array<number>(flightCount).fill(flightLength)];
+    const isFlight = (i: number) => i >= shipLengths.length;
+    const beam = (i: number) => (isFlight(i) ? flightLength : items[i]! * BEAM);
+    // the rows' width: the ships' room all told laid out about ASPECT wide
+    const room = shipLengths.reduce((sum, l) => sum + (l + GAP) * (l * BEAM + GAP), 0);
+    const width = Math.max(Math.sqrt(room * ASPECT), ...shipLengths);
+    // into rows: a ship that would take its row past the width starts the next; the flights their own row
+    const rows: number[][] = [];
+    items.forEach((length, i) => {
+        const row = rows[rows.length - 1];
+        const used = row ? row.reduce((sum, j) => sum + items[j]! + GAP, 0) : 0;
+        const fresh = !row || (isFlight(i) && !isFlight(row[0]!)) || (row.length && used + length > width);
+        if (fresh) rows.push([i]);
+        else row.push(i);
     });
-    const tail = Math.min(0, ...ships.map((p, i) => p.x - (shipLengths[i] ?? 0) / 2));
-    const flights: Placed[] = [];
-    const x = (ships.length ? tail - GAP * 2 : 0) - flightLength / 2;
-    const step = flightLength + GAP;
-    for (let i = 0; i < flightCount; i++) flights.push({ x, y: (i - (flightCount - 1) / 2) * step });
-    return { ships, flights };
+    // each row's hex row: far enough under the last for both rows' beams
+    const rowAt: number[] = [];
+    rows.forEach((row, k) => {
+        if (!k) return void rowAt.push(0);
+        const half = (r: number[]) => Math.max(...r.map(beam)) / 2;
+        rowAt.push(rowAt[k - 1]! + Math.max(1, Math.ceil((half(rows[k - 1]!) + half(row) + GAP) / HEX_ROW)));
+    });
+    const shift = Math.round(rowAt[rowAt.length - 1]! / 2); // the rows centred round the origin's row
+    const places: Placed[] = [];
+    rows.forEach((row, k) => {
+        // in hex columns along the row, each far enough on from the last for both lengths
+        const columns = [0];
+        for (let n = 1; n < row.length; n++) {
+            const pair = (items[row[n - 1]!]! + items[row[n]!]!) / 2 + GAP;
+            columns.push(columns[n - 1]! + Math.max(1, Math.ceil(pair / HEX_WIDTH)));
+        }
+        const r = shift - rowAt[k]!; // the first row on top (+y)
+        // the row centred: its middle as near x 0 as the row's hexes allow
+        const q0 = Math.round(-columns[columns.length - 1]! / 2 - r / 2);
+        // biggest on the right (the way they face), as the wedge had its point
+        row.forEach((i, n) => (places[i] = hexCentre(q0 + columns[columns.length - 1]! - columns[n]!, r)));
+    });
+    return { ships: places.slice(0, shipLengths.length), flights: places.slice(shipLengths.length) };
 }
 
 /** A ship's icon in the showcase (as ShipEditorView.show's): its image flat until its model is in. */
@@ -141,9 +174,9 @@ export async function startShowcase(faction: string): Promise<void> {
     };
 
     const build = () => {
-        // the grid reaches past the formation (a hex row is 75 units)
+        // the grid reaches past the formation: its corners' hexes' rings, and two more
         const area = place() ?? { minX: 0, maxX: 0, minY: 0, maxY: 0 };
-        view.gridRings = Math.ceil(Math.max(...[area.minX, area.maxX, area.minY, area.maxY].map(Math.abs)) / 75) + 2;
+        view.gridRings = Math.max(...[area.minX, area.maxX].flatMap((x) => [area.minY, area.maxY].map((y) => hexRing(x, y)))) + 2;
         view.show(null);
         const models = view.shipModels!;
         models.stackPlace = null; // each in its own place: no stacking
