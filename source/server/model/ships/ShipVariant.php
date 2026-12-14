@@ -128,7 +128,27 @@ class ShipVariant
         $values = array();
         foreach (array_keys(self::SHIP_VALUES) as $name) $values[$name] = $ship->$name ?? null;
         return array('base' => $phpclass, 'faction' => $ship->faction, 'ship' => $values,
-            'locations' => array_keys($variant->hullLocations($ship)), 'systems' => $systems);
+            'locations' => array_keys($variant->hullLocations($ship)), 'systems' => $systems,
+            'chartTargets' => self::chartTargets($ship));
+    }
+
+    /** What a hit chart entry can name on a built ship (getSystemsByNameLoc, getSystemsByTag): `sections`, each hull
+        location's system names (displayName and hitChartName) - a plain entry there, or "loc:name" from another
+        section; `tags`, the systems' tags - with every name, a "TAG:name" entry. Structure and Primary are the
+        editor's to add. */
+    public static function chartTargets($ship) {
+        $sections = array();
+        foreach (array_keys((new ShipVariant(array()))->hullLocations($ship)) as $loc) $sections[$loc] = array();
+        $tags = array();
+        foreach ($ship->systems as $system) {
+            foreach ($system->getTags() as $tag) $tags[$tag] = true;
+            if (!isset($sections[$system->location])) continue;
+            foreach (array($system->displayName ?? null, $system->hitChartName ?? null) as $name) {
+                if (is_string($name) && $name !== '') $sections[$system->location][$name] = true;
+            }
+        }
+        foreach ($sections as $loc => $names) $sections[$loc] = array_keys($names);
+        return array('sections' => (object)$sections, 'tags' => array_keys($tags));
     }
 
     /** The system classes the editor offers to add or put in with replace, with their constructors' parameters:
@@ -456,12 +476,21 @@ class ShipVariant
         foreach ($ship->hitChart as $loc => $chart) {
             foreach ($chart as $name) {
                 if ($name === 'Primary' && $loc != 0) continue;
-                if (strpos($name, 'TAG:') === 0) continue;
-                if (count($ship->getSystemsByNameLoc($name, $loc, 0, true)) > 0) continue;
+                if (strpos($name, 'TAG:') === 0) { //by tag or name, from any direction (the arc is the hit's)
+                    if (self::anyTagged($ship, substr($name, 4))) continue;
+                } elseif (count($ship->getSystemsByNameLoc($name, $loc, 0, true)) > 0) continue;
                 $broken[] = "location $loc \"$name\"";
             }
         }
         return array_values(array_unique($broken));
+    }
+
+    /** Whether a TAG: entry finds a system on some arc: one with that tag, or of that displayName (getSystemsByTag). */
+    private static function anyTagged($ship, $tag) {
+        foreach ($ship->systems as $system) {
+            if (strcasecmp((string)($system->displayName ?? ''), $tag) === 0 || $system->checkTag($tag)) return true;
+        }
+        return false;
     }
 
     // ------------------------------------------------------------------ shape

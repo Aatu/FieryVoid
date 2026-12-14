@@ -12,8 +12,9 @@
 // kept free for the ship window (shipWindow), which shows the draft as the server builds it - rechecked
 // a moment after each change. A system clicked in the ship window is picked in the form (selectSystem).
 import {
-    SHIP_VALUE_KINDS, VariantDraft, formatArg, parseArg, startArgs,
-    type ClassNames, type DescribedShip, type HitChart, type DescribedSystem, type VariantDefinition, type VariantParam,
+    SHIP_VALUE_KINDS, VariantDraft, bandsOf, chartOptions, dropBand, entryResolves, formatArg, normalizeChart, parseArg, renameBand,
+    rowsOf, setBandEnd, splitBand, startArgs,
+    type Band, type ChartTargets, type DescribedShip, type DescribedSystem, type VariantDefinition, type VariantParam,
 } from './variantModel';
 
 /** A request to shipVariantEdit.php: the HTTP status and the JSON reply. */
@@ -136,7 +137,8 @@ export function editVariant({ root, request = postVariantRequest, shipWindow, re
     let draft: VariantDraft | null = null;
     let mine: MyVariant[] | null = null;
     let classes: Record<string, VariantParam[]> | null = null;
-    let classNames: ClassNames = {};
+    /** What the hit chart can name: the class's (describe), then the last ship the server built from the draft. */
+    let targets: ChartTargets = { sections: {}, tags: [] };
     let picked: MyVariant | null = null; //null: a new variant
     let name = '';
     let note = '';
@@ -195,6 +197,10 @@ export function editVariant({ root, request = postVariantRequest, shipWindow, re
             messages = [...errors.map((text) => ({ text, error: true })), { text: SHOWS_LAST, error: false }];
         } else {
             messages = messages.filter((m) => !m.error && m.text !== SHOWS_LAST); //a "Saved." stays
+            if (r.body.chartTargets && JSON.stringify(r.body.chartTargets) !== JSON.stringify(targets)) {
+                targets = r.body.chartTargets as ChartTargets;
+                renderChart();
+            }
             if (r.body.blueprint) {
                 icons = blueprintIcons(r.body.blueprint as Record<string, unknown>);
                 showIcons();
@@ -257,21 +263,19 @@ export function editVariant({ root, request = postVariantRequest, shipWindow, re
         name = variant ? variant.name : '';
         note = '';
         draft = new VariantDraft(described, variant?.definition ?? null);
+        targets = described.chartTargets ?? { sections: {}, tags: [] };
         //a broken variant: what today's classes find wrong with it, to fix and save
         messages = variant?.problems.length ? variant.problems.map((text) => ({ text, error: true })) : [];
         render();
         renderList();
         lastChecked = '';
         scheduleRecheck();
-        //the class names the hit chart's name lists need, for replaced and added systems
-        if (variant?.definition?.add?.length || variant?.definition?.replace) void ensureClasses().then(() => renderChart());
     }
 
     async function ensureClasses() {
         if (classes) return classes;
         const r = await request('classes');
         classes = r.status === 200 ? (r.body.classes as Record<string, VariantParam[]>) : {};
-        classNames = r.status === 200 ? ((r.body.names ?? {}) as ClassNames) : {};
         return classes;
     }
 
@@ -338,59 +342,84 @@ export function editVariant({ root, request = postVariantRequest, shipWindow, re
     const chartBox = el('div', 'se-variant-chart');
 
     /** The hit chart: per location its rows (highest roll, name); any change rewrites the draft's chart. */
+    /* The hit chart as bands of rolls per location (variantModel bandsOf): each band's top roll moves only as far as
+       its neighbours keep a roll each, so no entry can overwrite another; Split halves a band, × gives its rolls to
+       the band above. Names are picked from what the draft's ship has: this section's systems, another section's
+       ("n:name"), or a tag ("TAG:name"). A band not in the class's chart is marked changed. */
     function renderChart() {
         chartBox.textContent = '';
         if (!draft) return;
         const d = draft;
-        const chart = d.chart();
-        const write = (next: HitChart) => { d.setChart(next); renderChart(); };
-        for (const [loc, rows] of Object.entries(chart)) {
+        const classChart = normalizeChart(d.described.ship.hitChart);
+        for (const [loc, rows] of Object.entries(d.chart())) {
+            const bands = bandsOf(rows);
+            const own = bandsOf(classChart[loc] ?? {});
+            const write = (next: Band[]) => { d.setChartLocation(loc, rowsOf(next)); renderChart(); };
             const group = el('div', 'se-variant-chart-location');
             group.dataset.location = loc;
-            group.append(el('h4', '', locationName(Number(loc))));
-            const listId = `seVariantChartNames${loc}`;
-            const list = el('datalist');
-            list.id = listId;
-            for (const n of d.chartNames(Number(loc), classNames)) list.append(new Option(n, n));
-            group.append(list);
-            const entries = Object.entries(rows).sort((a, b) => Number(a[0]) - Number(b[0]));
-            entries.forEach(([roll, name], i) => {
+            const head = el('h4', '', locationName(Number(loc)));
+            if (JSON.stringify(bands) !== JSON.stringify(own)) {
+                head.append(button('Reset', () => { d.resetChartLocation(loc); renderChart(); }, 'se-small se-variant-chart-reset'));
+            }
+            group.append(head);
+            const options = chartOptions(Number(loc), targets, locationName);
+            bands.forEach((b, i) => {
                 const row = el('div', 'se-variant-chart-row');
-                const rollInput = el('input', 'se-variant-roll');
-                rollInput.type = 'number'; rollInput.min = '1'; rollInput.max = '20';
-                rollInput.value = roll;
-                rollInput.title = 'Highest roll that hits this';
-                const nameInput = el('input', 'se-variant-chart-name');
-                nameInput.value = name;
-                nameInput.setAttribute('list', listId);
-                const rewrite = (drop = false) => {
-                    const next: HitChart = { ...chart, [loc]: {} };
-                    entries.forEach(([r, n], j) => {
-                        if (j === i) {
-                            if (!drop && rollInput.value.trim() !== '') next[loc]![String(Number(rollInput.value))] = nameInput.value;
-                        } else next[loc]![r] = n;
-                    });
-                    write(next);
-                };
-                rollInput.addEventListener('change', () => rewrite());
-                nameInput.addEventListener('change', () => rewrite());
-                row.append(rollInput, nameInput, button('×', () => rewrite(true), 'se-small se-variant-chart-drop'));
+                row.dataset.band = String(i);
+                row.classList.toggle('is-changed', !own.some((o) => o.from === b.from && o.to === b.to && o.name === b.name));
+                row.classList.toggle('is-broken', !entryResolves(Number(loc), b.name, targets));
+                row.append(el('span', 'se-variant-roll-from', b.to === b.from ? `${b.from}` : `${b.from}–`));
+                if (b.to !== b.from || i < bands.length - 1) {
+                    const end = el('input', 'se-variant-roll');
+                    end.type = 'number';
+                    end.min = String(b.from);
+                    end.max = String(i < bands.length - 1 ? bands[i + 1]!.to - 1 : 20);
+                    end.value = String(b.to);
+                    end.title = 'The highest roll that hits this';
+                    end.disabled = i === bands.length - 1; //the last band ends at 20
+                    end.addEventListener('change', () => write(setBandEnd(bands, i, Number(end.value))));
+                    row.append(end);
+                }
+                row.append(namePicker(b.name, options, (name) => write(renameBand(bands, i, name))));
+                const split = button('Split', () => write(splitBand(bands, i)), 'se-small se-variant-chart-split');
+                split.disabled = b.to === b.from;
+                split.title = 'Split this band in two';
+                const drop = button('×', () => write(dropBand(bands, i)), 'se-small se-variant-chart-drop');
+                drop.disabled = bands.length < 2;
+                drop.title = i === bands.length - 1 ? 'Remove: the band below takes its rolls' : 'Remove: the band above takes its rolls';
+                row.append(split, drop);
                 group.append(row);
             });
-            group.append(button('+ row', () => {
-                //a new row at the first free roll below 20 (or 20 when the location has none)
-                let roll = 20;
-                while (roll > 1 && rows[String(roll)] !== undefined) roll--;
-                write({ ...chart, [loc]: { ...rows, [String(roll)]: 'Structure' } });
-            }));
             chartBox.append(group);
         }
-        const warnings = d.chartWarnings(classNames);
-        if (warnings.length) chartBox.append(el('p', 'se-help se-variant-warning', 'Names no system there: ' + warnings.map((w) => {
+        const warnings = d.chartWarnings(targets);
+        if (warnings.length) chartBox.append(el('p', 'se-help se-variant-warning', 'Finds no system: ' + warnings.map((w) => {
             const [loc, ...name] = w.split(': ');
             return `${locationName(Number(loc))}: ${name.join(': ')}`;
         }).join(', ')));
         chartBox.append(button("Use the class's hit chart", () => { d.resetChart(); renderChart(); }));
+    }
+
+    /** A hit chart entry's name, picked from what the ship has; a name that finds nothing stays as it is, marked. */
+    function namePicker(current: string, options: ReturnType<typeof chartOptions>, onPick: (name: string) => void): HTMLSelectElement {
+        const select = el('select', 'se-variant-chart-name');
+        const known = [...options.here, ...options.elsewhere.map((o) => o.value), ...options.tags];
+        if (!known.some((k) => k.toLowerCase() === current.toLowerCase())) select.append(new Option(`${current} (finds nothing)`, current));
+        const group = (label: string, entries: { value: string; label: string }[]) => {
+            if (!entries.length) return;
+            const g = document.createElement('optgroup');
+            g.label = label;
+            for (const e of entries) g.append(new Option(e.label, e.value));
+            select.append(g);
+        };
+        group('In this section', options.here.map((n) => ({ value: n, label: n })));
+        group('In another section', options.elsewhere);
+        group('By direction of the hit (tag)', options.tags.map((t) => ({ value: t, label: t })));
+        //the option matching the entry, whatever its case
+        const match = [...select.options].find((o) => o.value === current) ?? [...select.options].find((o) => o.value.toLowerCase() === current.toLowerCase());
+        if (match) match.selected = true;
+        select.addEventListener('change', () => onPick(select.value));
+        return select;
     }
 
     function systemRow(s: DescribedSystem): HTMLElement {

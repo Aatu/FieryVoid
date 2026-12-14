@@ -122,11 +122,13 @@ class ShipVariantStore
                     $definition = $this->definitionOf($input);
                     $errors = ShipVariant::check($definition);
                     $blueprint = null;
+                    $targets = null;
                     if (!$errors) {
                         $name = is_string($input['name'] ?? null) && trim($input['name']) !== '' ? trim($input['name']) : $definition['base'];
                         $blueprint = self::blueprint(array('id' => 0, 'definition' => $definition), array('base_class' => $definition['base'], 'name' => $name), '', self::POOL);
+                        $targets = ShipVariant::chartTargets(ShipVariant::construct($definition['base'], array('id' => 0, 'definition' => $definition), 0, 0, '', 0));
                     }
-                    return array(200, array('errors' => $errors, 'blueprint' => $blueprint));
+                    return array(200, array('errors' => $errors, 'blueprint' => $blueprint, 'chartTargets' => $targets));
                 case 'mine':
                     $out = array();
                     foreach ($this->db->getShipVariantsOwnedBy($playerId) as $v) {

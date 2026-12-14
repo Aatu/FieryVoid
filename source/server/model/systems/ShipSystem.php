@@ -416,6 +416,11 @@ public function setParentFighter($fighter) {
 		$this->tagList[] = $tag;
 	}
 		
+	/** The tags a TAG: hit chart entry finds this system by (beside its displayName). */
+	public function getTags(){
+		return $this->tagList;
+	}
+
 	public function checkTag($tag){
 		$toReturn = false;
 		$tag = strtoupper($tag);

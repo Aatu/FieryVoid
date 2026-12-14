@@ -127,6 +127,17 @@ refuses('ship value not on the list', array('base' => 'Gkarith', 'ship' => array
 refuses('ship value of the wrong type', array('base' => 'Gkarith', 'ship' => array('forwardDefense' => '14')), 'must be a int');
 refuses('ship value out of range', array('base' => 'Gkarith', 'ship' => array('pointCost' => -5)), 'out of range');
 refuses('hit chart not ending at 20', array('base' => 'Gkarith', 'ship' => array('hitChart' => array(0 => array(10 => 'Structure')))), 'hit chart');
+refuses('hit chart TAG: entry no system carries', array('base' => 'Gkarith', 'ship' => array('hitChart' => array(0 => array(10 => 'Structure', 20 => 'TAG:Warp Core')))), 'location 0 "TAG:Warp Core" names no system');
+check('hit chart TAG: entry by a system name, and loc:name into another section', ShipVariant::check(array('base' => 'Gkarith',
+    'ship' => array('hitChart' => array(0 => array(10 => 'Structure', 20 => 'TAG:Thruster'), 1 => array(10 => '0:Reactor', 18 => 'Structure', 20 => 'Primary'))))) === array());
+refuses('hit chart loc:name naming nothing in that section', array('base' => 'Gkarith', 'ship' => array('hitChart' => array(1 => array(10 => '2:Reactor', 20 => 'Structure')))), 'names no system');
+$targets = ShipVariant::describe('Gkarith')['chartTargets'];
+check('chartTargets: every hull location, its systems by name', array_keys((array)$targets['sections']) == array(0, 1, 4, 2, 3)
+    && in_array('Reactor', ((array)$targets['sections'])[0], true) && in_array('Thruster', ((array)$targets['sections'])[1], true) && !in_array('Reactor', ((array)$targets['sections'])[1], true));
+$xurr = ShipVariant::describe('Xurr')['chartTargets'];
+check('chartTargets: a tagged hull lists its tags', in_array('OUTER STRUCTURE', $xurr['tags'], true));
+check("chartTargets: a variant's added system is a name there", in_array('Light Pulse Cannon', ((array)ShipVariant::chartTargets(ShipVariant::build(array('base' => 'Gkarith',
+    'add' => array(array('id' => 500, 'class' => 'LightPulse', 'args' => array(2, 4, 2, 0, 120), 'location' => 2))), 0, 0, '', 0))['sections'])[2], true));
 refuses('hit chart naming a missing system', array('base' => 'Gkarith', 'ship' => array('hitChart' => array(0 => array(10 => 'Structure', 20 => 'Warp Core')))), 'names no system');
 refuses('hit chart on a missing location', array('base' => 'Gkarith', 'ship' => array('hitChart' => array(7 => array(20 => 'Structure')))), 'no location 7');
 refuses('removing a system the hit chart names (the Jump Engine)', array('base' => 'Gkarith', 'remove' => array(4)), '"Jump Engine" names no system');

@@ -5,7 +5,7 @@
  * The server side is tests/server/shipVariants.php and shipVariantStore.php.
  */
 import { describe, expect, it } from 'vitest';
-import { VariantDraft, formatArg, normalizeChart, parseArg, startArgs, type DescribedShip } from '../../source/public/client-ts/editor/variantModel';
+import { VariantDraft, bandsOf, chartOptions, dropBand, entryResolves, formatArg, normalizeChart, parseArg, rowsOf, setBandEnd, splitBand, startArgs, type ChartTargets, type DescribedShip } from '../../source/public/client-ts/editor/variantModel';
 import { MIN_SHIP_WINDOW_SCALE, VARIANT_FORM_ROOM, argFields, blueprintIcons, editVariant, fitShipWindow, systemIconPath, type VariantRequest } from '../../source/public/client-ts/editor/variantPanel';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -30,7 +30,18 @@ function gkarith(): DescribedShip {
             { id: 23, class: 'Structure', name: 'Structure', location: 1, args: [5, 54], params: [{ name: 'armour' }, { name: 'maxhealth' }, { name: 'isIndestructible', default: false }], locked: null, changeOnly: true },
             { id: 27, class: 'RammingAttack', name: 'Ramming Attack', location: 0, args: [0, 0, 360, 0, 0], params: [], locked: 'its kind of system is locked' },
         ],
+        chartTargets: targetsFor({ base: 'Gkarith' }),
     };
+}
+
+/** What the fixture's hit chart can name, as ShipVariant::chartTargets gives it for a draft of it. */
+function targetsFor(def: Any): ChartTargets {
+    const systems: [number, string, number][] = [[7, 'Light Pulse Cannon', 1], [9, 'Thruster', 1], [12, 'Thruster', 2], [23, 'Structure', 1], [27, 'Ramming Attack', 0]];
+    const sections: Record<string, string[]> = { 0: [], 1: [], 2: [] };
+    for (const [id, name, loc] of systems) if (!def.remove?.includes(id)) sections[loc]!.push(name);
+    for (const a of def.add ?? []) sections[a.location]!.push(NAMES[a.class as keyof typeof NAMES]?.[0] ?? a.class);
+    for (const loc of Object.keys(sections)) sections[loc] = [...new Set(sections[loc])];
+    return { sections, tags: ['OUTER STRUCTURE'] };
 }
 
 describe('VariantDraft: the definition', () => {
@@ -174,7 +185,7 @@ describe('the panel: what the player does, as requests', () => {
                 //the ship as the server builds it: here only what tells drafts apart
                 const systems: Any = { 7: { id: 7, name: 'lightPulse' }, 9: { id: 9, name: 'thruster', direction: 1 }, 23: { id: 23, name: 'structure', iconPath: 'structure2.png' } };
                 for (const a of def.add ?? []) systems[a.id] = { id: a.id, name: 'heavyLaser' };
-                return { status: 200, body: { errors: bad ? ['remove 9: a problem'] : [], blueprint: bad ? null : { phpclass: def.base, shipClass: (body as Any).name, definition: def, systems } } };
+                return { status: 200, body: { errors: bad ? ['remove 9: a problem'] : [], blueprint: bad ? null : { phpclass: def.base, shipClass: (body as Any).name, definition: def, systems }, chartTargets: bad ? null : targetsFor(def) } };
             }
             if (action === 'create') return { status: 200, body: { variant: 77, version: 1 } };
             if (action === 'save') return { status: 200, body: { version: 2 } };
@@ -372,30 +383,49 @@ describe('the panel: what the player does, as requests', () => {
         p.close();
     });
 
-    it('the hit chart: a row renamed, one dropped, one added - written to the definition', async () => {
+    it('the hit chart as bands: rename, move a top roll (never over a neighbour), split, drop, reset', async () => {
         const { root, p } = await panel();
         const front = () => root.querySelector<HTMLElement>('.se-variant-chart-location[data-location="1"]')!;
-        const names = () => [...front().querySelectorAll<HTMLInputElement>('.se-variant-chart-name')].map((i) => i.value);
+        const rowsOfFront = () => [...front().querySelectorAll<HTMLElement>('.se-variant-chart-row')];
+        const names = () => rowsOfFront().map((r) => r.querySelector<HTMLSelectElement>('.se-variant-chart-name')!.value);
         expect(names()).toEqual(['Thruster', 'Light Pulse Cannon', 'Structure', 'Primary']);
-        expect([...front().querySelectorAll('datalist option')].map((o) => (o as HTMLOptionElement).value))
-            .toEqual(['Structure', 'Primary', 'Light Pulse Cannon', 'Thruster']);
-        const name = front().querySelectorAll<HTMLInputElement>('.se-variant-chart-name')[1]!;
-        name.value = 'Thruster';
-        name.dispatchEvent(new Event('change'));
-        expect(p.draft()!.definition().ship!.hitChart).toEqual({ ...normalizeChart(gkarith().ship.hitChart), 1: { 6: 'Thruster', 10: 'Thruster', 18: 'Structure', 20: 'Primary' } });
-        click(root, '×', '.se-variant-chart-location[data-location="1"] .se-variant-chart-row:nth-of-type(1)');
-        expect(Object.keys(p.draft()!.chart()['1']!)).toEqual(['10', '18', '20']);
-        click(root, '+ row', '.se-variant-chart-location[data-location="2"]');
-        expect(p.draft()!.chart()['2']).toEqual({ 10: 'Thruster', 19: 'Structure', 20: 'Structure' });
+        expect(rowsOfFront().map((r) => r.querySelector('.se-variant-roll-from')!.textContent)).toEqual(['1–', '7–', '11–', '19–']);
+        const groups = [...rowsOfFront()[0]!.querySelectorAll('optgroup')].map((g) => [g.label, [...g.querySelectorAll('option')].map((o) => o.value)]);
+        expect(groups[0]).toEqual(['In this section', ['Structure', 'Primary', 'Light Pulse Cannon', 'Thruster']]);
+        expect(groups[1]![1]).toEqual(['0:Ramming Attack', '2:Thruster']);
+        expect(groups[2]![1]).toContain('TAG:OUTER STRUCTURE');
+        const pick = (row: number, value: string) => { const sel = rowsOfFront()[row]!.querySelector<HTMLSelectElement>('select')!; sel.value = value; sel.dispatchEvent(new Event('change')); };
+        const end = (row: number, value: number) => { const inp = rowsOfFront()[row]!.querySelector<HTMLInputElement>('.se-variant-roll')!; inp.value = String(value); inp.dispatchEvent(new Event('change')); };
+        pick(1, '2:Thruster');
+        expect(p.draft()!.chart()['1']).toEqual({ 6: 'Thruster', 10: '2:Thruster', 18: 'Structure', 20: 'Primary' });
+        end(0, 15); //past the next band's rolls: stops one short of its top
+        expect(p.draft()!.chart()['1']).toEqual({ 9: 'Thruster', 10: '2:Thruster', 18: 'Structure', 20: 'Primary' });
+        expect(rowsOfFront()[3]!.querySelector<HTMLInputElement>('.se-variant-roll')!.disabled).toBe(true); //the last band ends at 20
+        click(root, 'Split', '.se-variant-chart-location[data-location="1"] .se-variant-chart-row[data-band="2"]');
+        expect(p.draft()!.chart()['1']).toEqual({ 9: 'Thruster', 10: '2:Thruster', 14: 'Structure', 18: 'Structure', 20: 'Primary' });
+        expect(rowsOfFront()[1]!.querySelector<HTMLButtonElement>('.se-variant-chart-split')!.disabled).toBe(true); //one roll
+        click(root, '×', '.se-variant-chart-location[data-location="1"] .se-variant-chart-row[data-band="0"]');
+        expect(p.draft()!.chart()['1']).toEqual({ 10: '2:Thruster', 14: 'Structure', 18: 'Structure', 20: 'Primary' });
+        expect(rowsOfFront()[0]!.classList.contains('is-changed')).toBe(true);
+        expect(rowsOfFront()[3]!.classList.contains('is-changed')).toBe(false); //19-20 Primary, as in the class
+        click(root, 'Reset', '.se-variant-chart-location[data-location="1"]');
+        expect(p.draft()!.definition()).toEqual({ base: 'Gkarith' });
+        expect(front().querySelector('.se-variant-chart-reset')).toBeNull();
+        pick(0, 'TAG:OUTER STRUCTURE');
         click(root, "Use the class's hit chart");
         expect(p.draft()!.definition()).toEqual({ base: 'Gkarith' });
     });
 
-    it('removing a system the chart names: a warning under the chart', async () => {
+    it('removing a system the chart names: once checked, its band marked and a warning under the chart', async () => {
         const { root } = await panel();
         expect(root.querySelector('.se-variant-warning')).toBeNull();
         click(root, 'Remove', '.se-variant-system[data-id="7"]');
-        expect(root.querySelector('.se-variant-warning')!.textContent).toBe('Names no system there: Front: Light Pulse Cannon');
+        await settle();
+        expect(root.querySelector('.se-variant-warning')!.textContent).toBe('Finds no system: Front: Light Pulse Cannon');
+        const band = root.querySelector('.se-variant-chart-location[data-location="1"] .se-variant-chart-row[data-band="1"]')!;
+        expect(band.classList.contains('is-broken')).toBe(true);
+        expect(band.querySelector<HTMLSelectElement>('select')!.value).toBe('Light Pulse Cannon'); //kept, marked
+        expect(band.querySelector('option')!.textContent).toBe('Light Pulse Cannon (finds nothing)');
     });
 });
 
@@ -410,28 +440,71 @@ describe('VariantDraft: the hit chart', () => {
         expect(d.definition()).toEqual({ base: 'Gkarith' });
     });
 
-    it('chartNames: the systems at a location in the draft, by their names', () => {
-        const d = new VariantDraft(gkarith());
-        d.remove(9);
-        d.replace(7, 'MediumPulse', [3, 6, 3, 270, 90]);
-        d.add('LightPulse', [2, 4, 2, 0, 90], 1);
-        d.replace(12, 'Thruster', [4, 16, 0, 6, 2], 1); //moved to the front
-        expect(d.chartNames(1, NAMES as Any)).toEqual(['Structure', 'Primary', 'Medium Pulse Cannon', 'Thruster', 'Light Pulse Cannon']);
-        expect(d.chartNames(2, NAMES as Any)).toEqual(['Structure', 'Primary']);
-        expect(d.chartNames(0)).toEqual(['Structure', 'Ramming Attack']);
-    });
-
-    it("chartWarnings: entries naming nothing there; loc:name and TAG: entries are the server's to judge", () => {
+    it('chartWarnings: entries finding nothing, loc:name and TAG: too; broken in the class already: let be', () => {
         const d = new VariantDraft(gkarith());
         d.remove(12);
-        expect(d.chartWarnings()).toEqual(['2: Thruster']); //C&C (location 0) names nothing in the class either: let be
-        d.setChart({ ...d.chart(), 2: { 10: '1:Thruster', 20: 'TAG:Weapon' } });
-        expect(d.chartWarnings()).toEqual([]);
-        d.setChart({ ...d.chart(), 2: { 20: 'Warp Core' } }); //a new name nothing has, here or in the class: warned
-        expect(d.chartWarnings()).toEqual(['2: Warp Core']);
+        const t = targetsFor(d.definition());
+        expect(d.chartWarnings(t)).toEqual(['2: Thruster']); //C&C (location 0) finds nothing in the class either: let be
+        d.setChart({ ...d.chart(), 2: { 10: '1:Thruster', 20: 'TAG:Outer Structure' } });
+        expect(d.chartWarnings(t)).toEqual([]);
+        d.setChart({ ...d.chart(), 2: { 5: '0:Thruster', 10: 'TAG:Warp Core', 20: 'Warp Core' } });
+        expect(d.chartWarnings(t)).toEqual(['2: 0:Thruster', '2: TAG:Warp Core', '2: Warp Core']);
+    });
+
+    it('resetChartLocation: one location back to the class', () => {
+        const d = new VariantDraft(gkarith());
+        d.setChartLocation('1', { 20: 'Structure' });
+        d.setChartLocation('2', { 20: 'Structure' });
+        d.resetChartLocation('1');
+        expect(d.definition().ship!.hitChart).toEqual({ ...normalizeChart(gkarith().ship.hitChart), 2: { 20: 'Structure' } });
     });
 });
 
+describe('the hit chart model: bands and what an entry finds', () => {
+    const rows = { 6: 'Thruster', 10: 'Light Pulse Cannon', 18: 'Structure', 20: 'Primary' };
+    it('bands from rows and back', () => {
+        expect(bandsOf(rows)).toEqual([{ from: 1, to: 6, name: 'Thruster' }, { from: 7, to: 10, name: 'Light Pulse Cannon' }, { from: 11, to: 18, name: 'Structure' }, { from: 19, to: 20, name: 'Primary' }]);
+        expect(rowsOf(bandsOf(rows))).toEqual(rows);
+    });
+    it('setBandEnd moves one boundary, each neighbour keeping a roll; the last band stays at 20', () => {
+        const b = bandsOf(rows);
+        expect(rowsOf(setBandEnd(b, 0, 8))).toEqual({ 8: 'Thruster', 10: 'Light Pulse Cannon', 18: 'Structure', 20: 'Primary' });
+        expect(rowsOf(setBandEnd(b, 0, 30))).toEqual({ 9: 'Thruster', 10: 'Light Pulse Cannon', 18: 'Structure', 20: 'Primary' });
+        expect(rowsOf(setBandEnd(b, 1, 2))).toEqual({ 6: 'Thruster', 7: 'Light Pulse Cannon', 18: 'Structure', 20: 'Primary' });
+        expect(rowsOf(setBandEnd(b, 3, 15))).toEqual(rows);
+        expect(rowsOf(setBandEnd(b, 0, NaN))).toEqual(rows);
+    });
+    it('splitBand halves a band; dropBand gives its rolls to the band above (below, for the last)', () => {
+        const b = bandsOf(rows);
+        expect(rowsOf(splitBand(b, 2))).toEqual({ 6: 'Thruster', 10: 'Light Pulse Cannon', 14: 'Structure', 18: 'Structure', 20: 'Primary' });
+        expect(splitBand(bandsOf({ 5: 'A', 6: 'B', 20: 'C' }), 1)).toEqual(bandsOf({ 5: 'A', 6: 'B', 20: 'C' }));
+        expect(rowsOf(dropBand(b, 1))).toEqual({ 6: 'Thruster', 18: 'Structure', 20: 'Primary' });
+        expect(rowsOf(dropBand(b, 3))).toEqual({ 6: 'Thruster', 10: 'Light Pulse Cannon', 20: 'Structure' });
+        expect(dropBand(bandsOf({ 20: 'A' }), 0)).toEqual(bandsOf({ 20: 'A' }));
+    });
+    it('entryResolves: a name there, n:name in section n, TAG: a tag or any name; Structure and Primary', () => {
+        const t = targetsFor({ base: 'Gkarith' });
+        expect(entryResolves(1, 'thruster', t)).toBe(true);
+        expect(entryResolves(2, 'Light Pulse Cannon', t)).toBe(false);
+        expect(entryResolves(2, '1:Light Pulse Cannon', t)).toBe(true);
+        expect(entryResolves(2, '0:Light Pulse Cannon', t)).toBe(false);
+        expect(entryResolves(2, '1:Structure', t)).toBe(true);
+        expect(entryResolves(1, 'TAG:outer structure', t)).toBe(true);
+        expect(entryResolves(1, 'TAG:Ramming Attack', t)).toBe(true);
+        expect(entryResolves(1, 'TAG:Warp Core', t)).toBe(false);
+        expect(entryResolves(1, 'Primary', t)).toBe(true);
+        expect(entryResolves(0, 'Primary', t)).toBe(false);
+        expect(entryResolves(1, 'a:b:c', t)).toBe(false);
+    });
+    it('chartOptions: this section, the others as n:name, every tag and name as TAG:', () => {
+        const o = chartOptions(2, targetsFor({ base: 'Gkarith' }), (l) => ['Primary', 'Front', 'Aft'][l]!);
+        expect(o.here).toEqual(['Structure', 'Primary', 'Thruster']);
+        expect(o.elsewhere).toEqual([{ value: '0:Ramming Attack', label: 'Ramming Attack (in Primary)' },
+            { value: '1:Light Pulse Cannon', label: 'Light Pulse Cannon (in Front)' }, { value: '1:Thruster', label: 'Thruster (in Front)' },
+            { value: '1:Structure', label: 'Structure (in Front)' }]);
+        expect(o.tags).toEqual(['TAG:OUTER STRUCTURE', 'TAG:Ramming Attack', 'TAG:Light Pulse Cannon', 'TAG:Thruster']);
+    });
+});
 
 describe('fitShipWindow: the docked ship window beside the form', () => {
     it('its own zoom when there is room; the column as wide as the zoomed window', () => {

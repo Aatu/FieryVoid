@@ -765,16 +765,37 @@ body.se-variant-mode #shipWindowsReact [data-ship-window] {
   margin: 8px 0 2px;
   font-size: 12px;
 }
+.se-variant-chart-location h4 .se-variant-chart-reset {
+  margin-left: 8px;
+}
+/* a band of rolls: "from–" [to] [name] Split × (variantPanel.ts renderChart) */
 .se-variant-chart-row {
   display: flex;
+  align-items: center;
   gap: 4px;
   margin: 2px 0;
+  max-width: 520px;
+  padding-left: 4px;
+  border-left: 2px solid transparent;
+}
+.se-variant-chart-row.is-changed {
+  border-left-color: var(--fv-accent);
+}
+.se-variant-chart-row.is-broken .se-variant-chart-name {
+  border-color: #ffcc80;
+  color: #ffcc80;
+}
+.se-variant-roll-from {
+  width: 28px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 .se-variant-roll {
   width: 48px;
 }
 .se-variant-chart-name {
   flex: 1;
+  min-width: 0;
 }
 .se-variant-warning {
   color: #ffcc80;
