@@ -18,8 +18,8 @@
       "_shipVariants-CMcvJcD0.js"
     ]
   },
-  "_gamelobby-DqJfQtCb.js": {
-    "file": "chunks/gamelobby-DqJfQtCb.js",
+  "_gamelobby-rAhmYp4Z.js": {
+    "file": "chunks/gamelobby-rAhmYp4Z.js",
     "name": "gamelobby",
     "imports": [
       "_three.core-B_5D73t-.js",
@@ -81,7 +81,7 @@
       "_three.core-B_5D73t-.js",
       "_publishShared-SoXgPPin.js",
       "_shipVariants-CMcvJcD0.js",
-      "_gamelobby-DqJfQtCb.js"
+      "_gamelobby-rAhmYp4Z.js"
     ]
   },
   "source/public/client-ts/entry/shipEditor.ts": {
@@ -93,7 +93,7 @@
       "_three.core-B_5D73t-.js",
       "_shipModels3D-DRqrgM8o.js",
       "_shipVariants-CMcvJcD0.js",
-      "_gamelobby-DqJfQtCb.js"
+      "_gamelobby-rAhmYp4Z.js"
     ]
   }
 }

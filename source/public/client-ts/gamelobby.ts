@@ -122,7 +122,7 @@ return {
 
 	getPowerRating: function getPowerRating(factionName: string) {
 		let powerRating = '';
-		if (factionName === variantPool()) return 'Other; players\' own ship variants'; //the Ship Variants pool (model/shipVariants.ts)
+		if (factionName === variantPool()) return 'Tier Other; Other Faction; players\' own ship variants'; //the Ship Variants pool (model/shipVariants.ts); "Tier Other": the picker's tier filter shows only a tier it knows
 		switch (factionName) {
 			case 'Abbai Matriarchate':
 				powerRating = 'Tier 2; League Faction';

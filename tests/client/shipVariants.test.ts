@@ -7,6 +7,7 @@
  */
 import { afterEach, describe, expect, it } from 'vitest';
 import { loadPortedFiles } from '../../source/public/client-ts/publish';
+import { factionPickerEntry } from '../../source/public/client-ts/gamelobby';
 import { blueprintKey, variantPool } from '../../source/public/client-ts/model/shipVariants';
 import { loadJQuery } from './support/pageGlobals';
 import { ABSENT, tsPageWorld, type PageWorld } from './support/pageWorlds';
@@ -87,9 +88,12 @@ describe('the lobby: the Ship Variants pool and store types', () => {
         expect(gd.storeShipRow(blueprint(false), 'storeship', false, 'Narn Regime', false, 1).attr('data-shipclass')).toBe('Gkarith');
     });
 
-    it('the pool is its own faction in the picker (Other Factions)', () => {
+    it('the pool is its own faction in the picker: Other Factions, tier Other (shown under every tier filter that shows Other)', () => {
         const gd = lobby();
-        expect(gd.getPowerRating(POOL)).toMatch(/^Other/);
+        const entry = factionPickerEntry(POOL, gd.getPowerRating(POOL));
+        expect(entry.group).toBe('Other Factions');
+        expect(entry.tier).toBe('Tier Other'); //an Unknown tier is hidden by the picker even under All
+        expect(entry.isCustom).toBe(false);
     });
 });
 
