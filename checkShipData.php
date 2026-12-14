@@ -67,12 +67,18 @@
  *              Raiders and Weapon Platforms count as catapult-borne
  *              (CATAPULT_CATEGORIES), which HangarOps does not do yet.
  *   arcs       startArc / endArc are numeric and within 0..360.
- *   ids        system ids are positional and unique - id == array index for
+ *   ids        system ids are unique - id == array index for
  *              top-level systems, and the 1000+(id*10)+i sub-weapon ids of
  *              duo/dual weapons and missile racks do not collide (they start
  *              colliding once a parent carries more than 10 sub-weapons).
  *              Persisted thrust / fire / power / crit rows are keyed by these
  *              ids, so a collision misroutes real saved data.
+ *   implicitid every system is added with its id named:
+ *              $this->addFrontSystem(7, new X(...)), not addFrontSystem(new X(...)).
+ *              The old form still works (it takes the next free id) but an id
+ *              that is not written down changes when a system is added or taken
+ *              out above it - and damage, power, criticals and fire orders of
+ *              running games are stored by id (SHIP_VARIANTS_PLAN.md).
  *   setting    every ship's faction is placed alike by the lobby's custom
  *              sub-group tests (gamelobby.js customSubgroups: Nexus,
  *              Escalation Wars, Other Universe) and by their server twin
@@ -157,6 +163,7 @@ $CHECK_SEVERITY = array(
     'hangar'    => 'WARN',
     'arcs'      => 'ERROR',
     'ids'       => 'ERROR',
+    'implicitid'=> 'WARN',
     'setting'   => 'ERROR',
 );
 
@@ -635,16 +642,20 @@ foreach ($subdirs as $subdir) {
 
         $relFile = 'source/server/model/ships/' . $subdir . '/' . $file;
 
+        if (isset($active['implicitid'])) BaseShip::$systemLog = array();
         ob_start();
         try {
             $ship = new $className(0, 0, '', 0, 0, false, false, array());
         } catch (\Throwable $e) {
             ob_end_clean();
+            BaseShip::$systemLog = null;
             finding('construct', $className, $relFile,
                 'ship construction failed: ' . $e->getMessage());
             continue;
         }
         ob_end_clean();
+        $systemLog = BaseShip::$systemLog;
+        BaseShip::$systemLog = null;
 
         if ($opts['faction'] !== null
             && stripos((string)$ship->faction, $opts['faction']) === false) continue;
@@ -691,6 +702,17 @@ foreach ($subdirs as $subdir) {
                         . ' - getSystemById returns whichever comes first',
                         implode(', ', $paths));
                 }
+            }
+        }
+
+        // ----- implicitid: systems added without naming their id
+        if (isset($active['implicitid']) && is_array($systemLog)) {
+            foreach ($systemLog as $entry) {
+                list(, $id, $sysClass, , $named, $path, $line) = $entry;
+                if ($named) continue;
+                $where = ($path !== null && strpos($path, __DIR__ . '/') === 0 ? substr($path, strlen(__DIR__) + 1) : (string)$path) . ':' . $line;
+                finding('implicitid', $label, $where,
+                    "$sysClass added without an id (it got $id) - write the id first: add...System($id, ...)");
             }
         }
 

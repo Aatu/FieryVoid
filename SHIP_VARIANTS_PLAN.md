@@ -76,6 +76,8 @@ systems and ships that are hard to express are locked.
 
 # Step 1: explicit system ids
 
+**Status: done (2026-12-14), branch `server-shipeditor`.** Results at the end of this section.
+
 ## Outcome
 
 Every system a ship class adds names its id: `$this->addFrontSystem(7, new LightPulse(2, 4, 2, 270, 90));`.
@@ -137,10 +139,11 @@ and the osat/base `autoFireOnly` rule would have to be repeated in each.)
 All PHP runs in the Docker container (`docker exec -w /usr/src/current <php container> php ...`), like
 checkShipData.php.
 
-### A. Snapshot: `tests/shipids/snapshotShipIds.php`
+### A. Snapshot: `scripts/shipids/snapshotShipIds.php`
 
-Builds every ship class (the same class list checkShipData uses; flights included, so their ids are
-checked too) and writes one JSON file, sorted by class, of:
+Builds every ship class the game can load (`shipClassList.php`: the BaseShip classes in the autoloader's
+class map, 2,888 - wider than checkShipData's file-name list, which misses e.g. `LacannaReeva` in
+`lacannaReev.php`; flights included, so their ids are checked too) and writes one JSON file, sorted by class, of:
 
 ```
 { "Gkarith": { "0": { "class": "Reactor", "loc": 0, "name": "reactor", "displayName": "...",
@@ -152,7 +155,7 @@ plus a hash of each system's full normalised state (`get_object_vars`, object re
 the referenced system's id or class name), so any change anywhere shows up. `--out=FILE`. Run before
 the rewrite (`before.json`), after it (`after.json`), and diff: they must be identical.
 
-### B. Call-site recorder: `tests/shipids/recordCallSites.php`
+### B. Call-site recorder: `scripts/shipids/recordCallSites.php`
 
 Builds every ship class with a temporary recording hook in `addSystem` (enabled by a static flag, off in
 normal runs): for each call it records the assigned id and the **file and line** of the ship-file call
@@ -167,7 +170,7 @@ It flags for manual handling:
 - **a line with more than one add call**;
 - **an add call that never ran** (dead code or a class that fails to build): left untouched and listed.
 
-### C. Rewriter: `tests/shipids/insertIds.php`
+### C. Rewriter: `scripts/shipids/insertIds.php`
 
 For each unflagged call site, inserts the id as the first argument on that line:
 `$this->addFrontSystem(new X(...))` -> `$this->addFrontSystem(7, new X(...))`. Plain text insertion
@@ -194,6 +197,23 @@ its own systems after the parent's.
 7. Mutation check of the tools: change one id in one ship file by hand and confirm the snapshot diff and
    the positional check both catch it; then revert.
 8. Add the `implicitid` check to checkShipData; update the `ids` check's description.
+
+## Results (2026-12-14)
+
+- Batch A (`3be82c375`): new signatures, transition form, positional check, `BaseShip::$systemLog`.
+  `smallBase.php` used named arguments (`addFrontSystem(system: $cargoBay)`), made positional.
+- Batch B (`d3e729f54`): the tools, in `scripts/shipids/` (`tests/` is git-ignored).
+- Batch C (`82bbbd121`): 53,539 calls in 2,336 files. 37 loops (starbase sections, Tyllz's shredders)
+  count from `$systemId = F;` set before the loop. No shared-constructor or indirect cases.
+  Not touched: flights, and 8 files the autoloader never loads (their class name is mapped to another
+  file: `CylonBasestar_old`, `ChoukaRaiderHeresy_old`, `ChoukaRaiderOathbreaker_old`, `Altarus_old`,
+  `Balvarus_old`, `layoutTest`, `kirishiacLordship_old`, `kirishiacWarrior_old`).
+- Checks: snapshot of all 2,888 classes identical to the base commit; 0 of 57,816 additions without
+  an id; checkShipData unchanged (its one error, the `setting` check failing to read the retired legacy
+  `gamelobby.js`, was there before); replay harness 215/215 on the local games; the static ship JSON
+  of all 92 factions byte-identical.
+- Mutations caught: a wrong id (`addSystem` throws), two systems swapped with positional ids
+  (snapshot), a changed armour value (snapshot), a call without an id (`implicitid`).
 
 ## Batches
 
