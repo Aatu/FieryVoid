@@ -329,8 +329,8 @@ class NexusAntifighterLauncher extends Weapon{
 			return 8;
         }
     
-        public function setMinDamage(){     $this->minDamage = 8;      }
-        public function setMaxDamage(){     $this->maxDamage = 8;      }
+        public function setMinDamage(){     $this->minDamage = 9;      }
+        public function setMaxDamage(){     $this->maxDamage = 9;      }
 		
 }//endof NexusAntifighterLauncher
 
@@ -1959,8 +1959,8 @@ If weapon is left to its own devices it will simply provide a single interceptio
 Can also target the hex a ballistic weapon was LAUNCHED from - interception is then applied to
 ballistic fire launched from that hex at the Chaff-launching ship, even if the launcher has since moved.
 */
-class NewChaff extends Weapon{
-        public $name = "NewChaff";
+class NexusChaffLauncher extends Weapon{
+        public $name = "NexusChaffLauncher";
         public $displayName = "Chaff Launcher";
 		public $iconPath = "NexusChaffLauncher.png";
 	
@@ -2006,6 +2006,7 @@ class NewChaff extends Weapon{
             $this->data["Special"] .= "<br>For Ballistic weapons, target hex from where shot was launched.";
             $this->data["Special"] .= "<br>Will affect uninterceptable weapons.";
             $this->data["Special"] .= "<br>Does not affect units with Advanced Sensors.";
+			$this->data["Special"] .= '<br>Not cumulative: several Chaff Launchers on one hex apply only once.';
         }
         
 	//hit chance always 100 - so it always hits and is correctly animated
@@ -2102,13 +2103,13 @@ class NewChaff extends Weapon{
 
 
 
-/*Chaff Launcher
+/*Chaff Launcher - Original implementation
 intercepts all weapon fire (directed at self) from HEX (including uninterceptable weapons).
 Done as: kind of offensive mode - player needs to pick hex to fire at. Animated as kind of EMine. 
 All appropriate fire orders will get an interception set up before other intercepts are declared.
 If weapon is left to its own devices it will simply provide a single interception
 */
-class NexusChaffLauncher extends Weapon{
+class NexusChaffLauncherOrig extends Weapon{
         public $name = "nexusChaffLauncher";
         public $displayName = "Chaff Launcher";
 		public $iconPath = "NexusChaffLauncher.png";
@@ -7740,7 +7741,7 @@ class NexusLightBurstBeam extends Weapon{
 	public $priority = 10; //as antiship weapon, going last
 	public $priorityAFArray = array(1=>3); //as antifighter weapon, going early
 			
-	public $rangePenalty = 2;
+	public $rangePenalty = 1;
 	public $fireControl = array(4, null, null); // fighters, <=mediums, <=capitals 
 	
 	public $damageType = "Standard"; //(first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
@@ -8214,6 +8215,7 @@ class NexusWaterCaster extends Weapon implements DefensiveSystem{
         public $priority = 1; //to show effect quickly
 /// 	   	public $priorityArray = array(1=>1, 2=>2);        
                 
+	public $noProjectile = true; //Marker for front end to make projectile invisible for weapons that shouldn't have one.  
         public $uninterceptable = true; //just so nothing tries to actually intercept this weapon
         public $doNotIntercept = true; //do not intercept this weapon, period
 		public $canInterceptUninterceptable = true; //able to intercept shots that are normally uninterceptable, eg. Lasers
@@ -8239,6 +8241,9 @@ class NexusWaterCaster extends Weapon implements DefensiveSystem{
 		public $weaponClass = "Standard";
 		public $damageType = "Standard";     	
     	public $firingMode = "Defensive";
+	public $firingModes = array(
+			1 => "Water Caster",
+	);
 ///        public $firingModes = array(
 ///            1 => "Defensive",
 ///			2 => "Offensive",			
@@ -8304,7 +8309,7 @@ public function getDefensiveDamageMod($target, $shooter, $pos, $turn, $weapon){
           $targetpos = null;
 
 		//Water Caster damage reduction works against most types of weapon.
-        if($weapon->weaponClass != 'Laser' && $weapon->weaponClass != 'Antimatter' && $weapon->weaponClass != 'Particle' && $weapon->weaponClass != 'Projectile' && $weapon->weaponClass != 'Matter' && $weapon->weaponClass != 'Electromagnetic' && $weapon->weaponClass != 'Plasma' && $weapon->name != 'AntimatterTorpedo') return 0;
+        if($weapon->weaponClass != 'Laser' && $weapon->weaponClass != 'Antimatter' && $weapon->weaponClass != 'Particle' && $weapon->weaponClass != 'Projectile' && $weapon->weaponClass != 'Matter' && $weapon->weaponClass != 'Electromagnetic' && $weapon->weaponClass != 'Plasma' && $weapon->weaponClass != 'Ion' && $weapon->name != 'AntimatterTorpedo') return 0;
         	  
 		//checking whether the weapon is actually ordered to intercept		        		               		
 	    foreach ($this->fireOrders as $fire) 
@@ -8346,9 +8351,9 @@ public function getDefensiveDamageMod($target, $shooter, $pos, $turn, $weapon){
 					if ($fireOrder->targetid != -1) {
 						$targetship = $gamedata->getShipById($fireOrder->targetid);
 						//insert correct target coordinates: last turns' target position
- 						$targetpos = $targetShip->getHexPos();
-						$fireOrder->x = $targetPos->q;
-						$fireOrder->y = $targetPos->r;
+ 						$targetpos = $targetship->getHexPos();
+						$fireOrder->x = $targetpos->q;
+						$fireOrder->y = $targetpos->r;
 						$fireOrder->targetid = -1; //correct the error
 						$fireOrder->calledid = -1; //just in case
 					} 		
@@ -8442,7 +8447,7 @@ public function getDefensiveDamageMod($target, $shooter, $pos, $turn, $weapon){
 			}else{
 				$this->data["Special"] .= '<br>';
 			}
-			$this->data["Special"] .= 'Defensive mode: automatically hits the target hex. Enemy fire from that hex suffers -10 intercept rating, and its Antimatter, Laser, Particle, Plasma, Matter, Electromagnetic and Projectile attacks lose 2 damage.';
+			$this->data["Special"] .= 'Defensive mode: automatically hits the target hex. Enemy fire from that hex suffers -10 intercept rating, and Antimatter, Electromagnetic, Ion, Laser, Matter, Particle, Plasma, and Projectile attacks lose 2 damage.';
 			$this->data["Special"] .= '<br>Against ballistics, target the hex they were launched from.';
 ///			$this->data["Special"] .= '<br>Offensive Mode targets a hex within 3 hexes of firing unit and deals D6+2 damage to all fighters in that hex.';
 ///			$this->data["Special"] .= '<br>Offensive Mode requires 1 additional power either from boosting in Initial Orders phase or from power currently stored in plasma batteries during Firing Phase.';

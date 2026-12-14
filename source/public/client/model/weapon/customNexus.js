@@ -16,17 +16,17 @@ var NexusAdvKineticBoxLauncher = function NexusAdvKineticBoxLauncher(json, ship)
 NexusAdvKineticBoxLauncher.prototype = Object.create(Weapon.prototype);
 NexusAdvKineticBoxLauncher.prototype.constructor = NexusAdvKineticBoxLauncher;
 
+var NexusChaffLauncherOrig = function NexusChaffLauncherOrig(json, ship) {
+    Weapon.call(this, json, ship);
+};
+NexusChaffLauncherOrig.prototype = Object.create(Weapon.prototype);
+NexusChaffLauncherOrig.prototype.constructor = NexusChaffLauncherOrig;
+
 var NexusChaffLauncher = function NexusChaffLauncher(json, ship) {
     Weapon.call(this, json, ship);
 };
 NexusChaffLauncher.prototype = Object.create(Weapon.prototype);
 NexusChaffLauncher.prototype.constructor = NexusChaffLauncher;
-
-var NewChaff = function NewChaff(json, ship) {
-    Weapon.call(this, json, ship);
-};
-NewChaff.prototype = Object.create(Weapon.prototype);
-NewChaff.prototype.constructor = NewChaff;
 
 var NexusLightDefenseGun = function NexusLightDefenseGun(json, ship) {
     Weapon.call(this, json, ship);
