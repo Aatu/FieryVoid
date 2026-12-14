@@ -25,6 +25,8 @@
 import type { Ship } from '../../model/ship';
 import type { ShipSystem } from '../../model/shipSystem';
 import type { PendingFlightOrder } from '../../types/system';
+import type { HexCoord } from '../../types/geometry';
+import type { Offset } from '../../model/hexagon/Offset';
 import { getSystemArray, getSystemAt } from '../../model/accessors';
 
 /** Boxes already promised by a plan not yet queued, hangar id => boxes. */
@@ -62,6 +64,45 @@ export function createDeploymentDock() {
         //the dialog when it holds a deploy-docked LCV, so the player can release it
         //without a page refresh (Issue 1). Surface the button on that case too.
         return shipHasDeployDockedLcv(ship);
+    }
+
+    // The carrier tooltip's "Hangar" button (user, 2026-12-12). It replaced "Deploy Flights in Hangar":
+    // flights no longer share a carrier's hex in Deployment (2026-11-20), so the dialog's only remaining
+    // job is to take back out what was docked this phase. True when $ship holds something the dialog
+    // can release - a flight queued into a hangar, an LCV on a rail, a ship in a Docking Bay. A unit
+    // aboard a legacy-drive opener by rule (forcedDeployDock) cannot be released, so it does not count.
+    function shipHasUndockableDeployDocks(ship: Ship) {
+        if (!shipHasOpenableDockDialog(ship)) return false;
+        let releasable = function (unitId: number | string) {
+            let unit = window.gamedata.getShip(unitId);
+            return !!(unit && !unit.forcedDeployDock);
+        };
+        return getSystemArray(ship).some(function (sys) {
+            if (!sys) return false;
+            if (isDockHangar(sys) && Array.isArray(sys.pendingDeployStartOrders)
+                && sys.pendingDeployStartOrders.some(function (o) { return releasable(o.flightId); })) return true;
+            if (isLCVRailSys(sys) && Array.isArray(sys.pendingLcvDeployStartOrders)
+                && sys.pendingLcvDeployStartOrders.some(function (o) { return releasable(o.shipId); })) return true;
+            if (HS.isDockingBaySys(sys) && Array.isArray(sys.pendingBayShipDeployStartOrders)
+                && sys.pendingBayShipDeployStartOrders.some(function (o) { return releasable(o.shipId); })) return true;
+            return false;
+        });
+    }
+
+    // Would the hex picker offer $carrier a DOCK for $flight? The same tests SelectFromShips.buildActions
+    // runs per carrier before it adds the DOCK button - keep the two in step. DeploymentPhaseStrategy.
+    // onShipClicked asks it before opening the picker for a flight clicked onto a ship: a carrier with
+    // no room for the flight is simply selected instead (user, 2026-12-12).
+    function carrierAcceptsFlightDeployDock(carrier: Ship, flight: Ship) {
+        if (!carrier || !flight || carrier.flight || !flight.flight) return false;
+        if (!window.gamedata.isMyShip(carrier)) return false;
+        if (!shipHasOpenableDockDialog(carrier)) return false;
+        if (!arrivesOnSameTurn(carrier, flight)) return false;
+        if (parseInt(carrier.slot, 10) !== parseInt(flight.slot, 10)) return false;
+        if (parseInt(carrier.userid, 10) !== parseInt(flight.userid, 10)) return false;
+        //One bay that takes the whole flight, or the bays' combined free space (auto-distribute).
+        if (eligibleHangarsForFlight(carrier, flight).length > 0) return true;
+        return distributeFlightAcrossHangars(carrier, flight).length > 0;
     }
 
     // True if any LCV rail on $ship currently holds a pending deploy-dock LCV.
@@ -394,10 +435,12 @@ export function createDeploymentDock() {
     // pendingDeployDock marker. Idempotent — safe to call on flights that
     // aren't currently queued.
     //
-    // Issue 8: when un-queueing, snap the flight's deploy position to the host
-    // carrier's CURRENT hex (the carrier may have moved during deployment), so
-    // the un-docked flight reappears at the carrier's new location instead of
-    // its stale pre-dock hex.
+    // Issue 8: when un-queueing, re-place the flight beside the host carrier's
+    // CURRENT hex (the carrier may have moved during deployment), so the
+    // un-docked flight reappears next to the carrier instead of at its stale
+    // pre-dock hex. NEXT TO it, not on it (user, 2026-12-12): fighters may no
+    // longer share a ship's hex in Deployment (2026-11-20, onHexClicked), so the
+    // old snap onto the carrier's own hex left the flight standing illegally.
     function unqueueDeployStartDock(flight: Ship) {
         if (!flight) return;
         //A fighter riding a legacy drive has no hex to be put back on - it arrives in the hangar or not at
@@ -429,7 +472,7 @@ export function createDeploymentDock() {
         }
         delete flight.pendingDeployDock;
 
-        //Re-deploy the flight at the carrier's current hex so it reappears on
+        //Re-deploy the flight beside the carrier's current hex so it reappears on
         //the map where the carrier is now. shipManager.movement.deploy is
         //idempotent: it either updates ship.deploymove.position or creates a
         //new deploy entry.
@@ -437,11 +480,59 @@ export function createDeploymentDock() {
             && typeof window.shipManager.movement.deploy === 'function') {
             try {
                 let carrierPos = window.shipManager.getShipPosition(carrier);
-                if (carrierPos) window.shipManager.movement.deploy(flight, carrierPos);
+                //An arriving reinforcement (a game caught mid-way through the pre-H6 arrival phase) may
+                //stand on its jump point exit and nowhere else, and a wave stacks there by rule - so it
+                //still goes back onto the carrier's hex, which is that exit.
+                let hex = !carrierPos ? null
+                    : window.shipManager.isArrivingReinforcement(flight) ? carrierPos
+                    : nearestFreeDeployHex(flight, carrierPos);
+                //No free hex left in the whole zone: the flight stays where it was placed before it
+                //docked (or unplaced, for the player to put down).
+                if (hex) window.shipManager.movement.deploy(flight, hex);
             } catch (e) {
                 //fail-soft: a missing position shouldn't break the un-queue
             }
         }
+    }
+
+    // The hex nearest $centre where $flight may be deployed: inside its slot's deployment zone, with
+    // nothing in it but mines. The six neighbours first, then outward ring by ring through the zone;
+    // null when the zone has no such hex. $centre itself is never offered (the carrier stands on it).
+    // ⚠️ The occupancy rule is DeploymentPhaseStrategy.onHexClicked's for a flight - keep in step. For a
+    // unit that is neither a mine nor an arrival its terrain block and its one-unit-per-hex block reduce
+    // to "anything but a mine, the unit itself aside", because getShipsInSameHex lists terrain (and a
+    // Huge unit's footprint) like any other unit. Mines do not block: a hidden enemy mine must not be
+    // found out by the hex a flight skips.
+    function nearestFreeDeployHex(flight: Ship, centre: HexCoord) {
+        if (typeof window.validateDeploymentPositionForShip !== 'function') return null;
+        let flightId = flight.id;
+        let isFree = function (hex: Offset) {
+            //quiet: a probe that lands on terrain is a hex skipped, not a "You cannot deploy on terrain." popup
+            return !window.shipManager.getShipsInSameHex(flight, hex, true).some(function (s: Ship) {
+                return s.id !== flightId && !s.mine;
+            });
+        };
+
+        let start = new window.hexagon.Offset(centre);
+        let seen: Record<string, boolean> = {};
+        seen[start.q + ',' + start.r] = true;
+        let ring = [start];
+        while (ring.length > 0) {
+            let next: Offset[] = [];
+            for (const hex of ring) {
+                for (const neighbour of hex.getNeighbours()) {
+                    let key = neighbour.q + ',' + neighbour.r;
+                    if (seen[key]) continue;
+                    seen[key] = true;
+                    //Outside the zone: neither a place to land nor a way through to one.
+                    if (!window.validateDeploymentPositionForShip(flight, neighbour)) continue;
+                    if (isFree(neighbour)) return neighbour;
+                    next.push(neighbour);
+                }
+            }
+            ring = next;
+        }
+        return null;
     }
 
     // Issue 6: auto-dock $flight into $carrier's first compatible hangar without
@@ -816,6 +907,8 @@ export function createDeploymentDock() {
         queueBayShipDeployDock:       queueBayShipDeployDock,
         unqueueBayShipDeployDock:     unqueueBayShipDeployDock,
         shipHasOpenableDockDialog:    shipHasOpenableDockDialog,
+        shipHasUndockableDeployDocks: shipHasUndockableDeployDocks,
+        carrierAcceptsFlightDeployDock: carrierAcceptsFlightDeployDock,
         arrivesOnSameTurn:            arrivesOnSameTurn,
         carrierAcceptsLcvDeployDock:  carrierAcceptsLcvDeployDock,
         freeLcvDeployRailCount:       freeLcvDeployRailCount,

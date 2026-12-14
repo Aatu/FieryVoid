@@ -36,8 +36,9 @@
  * the weapons that boost for their shot (AIConfig::BOOST_WEAPONS - BoostDecider prices them), keeps a Pak'ma'ra ship's battery
  * charge for the Plasma Webs that could fire Anti-Fighter, and follows the page's "no battery power for the sensors".
  *
- * LEFT ALONE (principle P4) - no rows at all: bases (a reactor per section), ships with a Power Capacitor (the Vorlons - W12), and a
- * ship that somehow carries a boost or an overload this turn the bot did not write.
+ * LEFT ALONE (principle P4) - no rows at all: ships with a Power Capacitor (the Vorlons - W12), and a ship that somehow carries a
+ * boost or an overload this turn the bot did not write. G3 (plan 10.10 "G3 - bases and OSATs"): a base (a reactor per section) is no
+ * longer left alone - balance() ports the page's base branch.
  */
 class PowerDecider
 {
@@ -97,6 +98,9 @@ class PowerDecider
                         self::$shed[(int)$ship->id][] = $system;
                     }
                     if ($balance < 0) self::$last['short']++; //nothing left to switch off: the page lets that through too
+                    /* (2026-12-12, the user's game 7035) what the last system switched off overpays goes back on: a Claweagle 3 short
+                       switched its two Particle Beams off (1 each), then its Scanner (3) - the beams off for nothing */
+                    else self::giveBack($ship, $turn, $rows);
                 }
             }
 
@@ -154,6 +158,7 @@ class PowerDecider
             }
             self::$last['off'] += count($shed);
             self::$shed[$id] = $shed;
+            if ($balance >= 0) self::giveBack($ship, $turn, $kept); //(2026-12-12, game 7035 - as plan(): what the last one overpays goes back on)
             if (count($kept) > 0) $plan[$id] = $kept;
             else unset($plan[$id]);
         }
@@ -1049,8 +1054,6 @@ class PowerDecider
        W11 (2026-11-28): a Mag-Gravitic reactor (fixed power) and a Plasma Battery are no longer refused - balance() ports both. */
     public static function understands($ship, $turn, $ownBoosts = false)
     {
-        if (!empty($ship->base) || !empty($ship->smallBase)) return false;
-
         $reactor = self::reactor($ship);
         if (!$reactor || $reactor->isDestroyed()) return false;
         if (self::crits($reactor, 'ForcedOfflineOneTurn', $turn) > 0) return false; //powerless: the page asks nothing of it
@@ -1065,7 +1068,7 @@ class PowerDecider
         return true;
     }
 
-    /* shipManager.power.getReactorPower for a ship with one reactor (not a base): what the reactor gives beyond the ship's needs, plus
+    /* shipManager.power.getReactorPower (a base: its own branch, G3 - below): what the reactor gives beyond the ship's needs, plus
        the need of every system that is off, less this turn's boosts (countBoostPowerUsed) and overloads (a system's need again).
        W11: a FIXED-power reactor (Mag-Gravitic - fixedPower) gives its output whatever is destroyed, and every system that is on and
        not destroyed draws its need from it; a Plasma Battery's charge is already in the reactor's outputMod in Initial Orders
@@ -1073,10 +1076,31 @@ class PowerDecider
        them): the jump engines' abduction / vortex draws (Walkers, Vorlons) and the officers' reactor bonuses. */
     public static function balance($ship, $turn)
     {
-        $reactor = self::reactor($ship);
-        $sent = $reactor->stripForJson(); //the one-turn drains (Energy Draining Field, EM storm) reach the page as edfDrain
-        $output = $reactor->output + $reactor->outputMod - (isset($sent->edfDrain) ? (int)$sent->edfDrain : 0);
-        $fixed = !empty($reactor->fixedPower);
+        if (!empty($ship->base)) {
+            /* G3 (plan 10.10 "G3 - bases and OSATs"): getReactorPower's base branch - the page asks ship.base only. A reactor per
+               section, sorted by location (getAllReactors): the first one's output whatever its state; then every reactor still
+               standing adds its outputMod less its one-turn drain, and takes its section's whole need back off for an
+               OutputReducedOneTurn critical of this turn or the last (getPowerNeedForSection). Fixed power if any reactor gives it. */
+            $reactors = array_values(array_filter($ship->systems, function ($system) { return $system->name === 'reactor'; }));
+            usort($reactors, function ($a, $b) { return (int)$a->location - (int)$b->location; });
+            $output = $reactors[0]->output;
+            $fixed = false;
+            foreach ($reactors as $reactor) {
+                if ($reactor->isDestroyed()) continue;
+                $sent = $reactor->stripForJson();
+                $output += $reactor->outputMod - (isset($sent->edfDrain) ? (int)$sent->edfDrain : 0);
+                $fixed = $fixed || !empty($reactor->fixedPower);
+                foreach ($reactor->criticals as $critical) {
+                    if ($critical->phpclass !== 'OutputReducedOneTurn') continue;
+                    if ((int)$critical->turn === (int)$turn - 1 || (int)$critical->turn === (int)$turn) $output -= self::sectionNeed($ship, $reactor->location);
+                }
+            }
+        } else {
+            $reactor = self::reactor($ship);
+            $sent = $reactor->stripForJson(); //the one-turn drains (Energy Draining Field, EM storm) reach the page as edfDrain
+            $output = $reactor->output + $reactor->outputMod - (isset($sent->edfDrain) ? (int)$sent->edfDrain : 0);
+            $fixed = !empty($reactor->fixedPower);
+        }
 
         foreach ($ship->systems as $system) {
             if ($system->displayName === 'C&C') $output -= self::crits($system, 'tmppowerdown', $turn);
@@ -1094,6 +1118,16 @@ class PowerDecider
         }
 
         return $output;
+    }
+
+    //G3 - power.js getPowerNeedForSection: the need of every system of the section that is not destroyed.
+    private static function sectionNeed($ship, $location)
+    {
+        $need = 0;
+        foreach ($ship->systems as $system) {
+            if ((int)$system->location === (int)$location && !$system->isDestroyed()) $need += $system->powerReq;
+        }
+        return $need;
     }
 
     /* W11 - power.js countBoostPowerUsed: what $system's boost of this turn costs - 'output+1' the rating plus each level (output+1,

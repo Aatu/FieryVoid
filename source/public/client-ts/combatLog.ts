@@ -11,6 +11,7 @@ import type { ShipSystem, Weapon } from './model/shipSystem';
 import type { DamageEntry, FireOrder } from './types/entries';
 import { getSystemArray, getSystemAt, itemAt, items, valuesOf } from './model/accessors';
 import type { Ship } from './model/ship';
+import { GROUPED_REPLAY_KINDS, groupedKindOf, type GroupedReplayKind } from './groupedReplayKinds';
 type Any = any;
 
 type DamageIndex = ReturnType<Window['weaponManager']['buildDamageIndex']>;
@@ -229,7 +230,9 @@ return {
     // damageIndex is optional: showLog builds one for the whole printed log so each order is a
     // map lookup instead of a full fleet sweep. The replay path (LogAnimation) renders one group
     // at a time and passes none, which keeps the original sweep.
-    logFireOrders: function logFireOrders(orders?: FireOrder | FireOrder[], printedLog: boolean = false, ships: Ship[] | null = null, damageIndex: DamageIndex | null = null) {
+    // asRow: one ROW of a grouped kind's entry (logGroupedEntry) - no header label (the entry's own header names the
+    // kind), wrapped as a .loggroupedrow rather than a .logentry, and always returned as markup.
+    logFireOrders: function logFireOrders(orders?: FireOrder | FireOrder[], printedLog: boolean = false, ships: Ship[] | null = null, damageIndex: DamageIndex | null = null, asRow: boolean = false) {
 
         orders = ([] as FireOrder[]).concat(orders as FireOrder | FireOrder[]); // TYPE-ODDITY: undefined would make a one-element [undefined]; every caller passes orders
 
@@ -258,6 +261,7 @@ return {
         let lowC = 100000;
         let highC = -100000;
         let notes = "";
+        let notesSeen: string[] = [];
         let totalInterceptPenalty = 0;
         let totalInterceptorsCount = 0;
         let tooltipTextParts: string[] = [];
@@ -337,7 +341,13 @@ return {
                 }
             }
 
-            if (fire.pubnotes) notes += fire.pubnotes + " ";
+            /* A grouped kind's row (asRow) prints each DIFFERENT note once: three Defensive webs from one weapon all say
+               the same sentence (user 2026-12-13). Ordinary entries still print every order's note - a repeat there
+               can be news ("intercepted" twice). */
+            if (fire.pubnotes && !(asRow && notesSeen.indexOf(fire.pubnotes) !== -1)) {
+                notes += fire.pubnotes + " ";
+                notesSeen.push(fire.pubnotes);
+            }
         }
 
         // The FIRE: header is keyed on the shooter; see gamedata.getShipLogColorCss
@@ -389,7 +399,7 @@ return {
            here: the collapse class depends on how many damage rows come out of the loop
            below, and the rail colour is easier to read next to the header colour it comes
            from. `html` is the entry's INNER markup from this point on. */
-        let html = '<span class="' + headerClass + '" style="' + headerStyle + '">' + headerLabel + '</span><span>';
+        let html = (asRow ? '' : '<span class="' + headerClass + '" style="' + headerStyle + '">' + headerLabel + '</span>') + '<span>';
         if (!isSpeech) html += '<span class="shiplink" data-id="' + ship.id + '" >' + ship.name + '</span>';
 
         let counttext = count > 1 ? count + "x " : "";
@@ -695,6 +705,12 @@ return {
             damageRows++;
         }
         
+        if (asRow) {
+            let rowUnit = window.combatLog.groupedRowUnit(orders) as Ship; // the shooter at least, which is looked up above
+            return '<div class="loggroupedrow fire-' + (orders[0] as FireOrder).id + '" style="' + window.combatLog.logRailStyle(rowUnit) + '">'
+                + html + damageList + '</div>';
+        }
+
         let entryClass = 'logentry fire-' + (orders[0] as FireOrder).id;
         /*//Removed as I found that collapsed rows were a bit annoying - DK
         if (damageRows > combatLog.COLLAPSE_ROWS_OVER) {
@@ -722,6 +738,65 @@ return {
 
     removeFireOrders: function removeFireOrders(element: unknown) { // what logFireOrders / logDestroyedShip returned: a jQuery set, or null
         window.jQuery(element as JQuery).remove();
+    },
+
+    /* The grouped replay kind (groupedReplayKinds.ts) an order belongs to, or null. Shooter and weapon are looked up the
+       way logFireOrders looks them up, so the printed log (raw replay.php ships) and the replay agree. */
+    groupedKindOfOrder: function groupedKindOfOrder(fire: FireOrder): GroupedReplayKind | null {
+        if (!fire) return null;
+        let shooter = window.gamedata.getShip(fire.shooterid);
+        let weapon = shooter ? window.shipManager.systems.getSystem(shooter, fire.weaponid) as Weapon | null : null;
+        return groupedKindOf(fire, shooter, weapon);
+    },
+
+    /* The unit a grouped kind's row REPORTS: the unit it struck (dust's victim - not the Dust Zone, which is nobody's;
+       an EM Storm row's target is the unit itself), else the shooter (a Defensive Plasma Web aims at a hex). The row's
+       allegiance rail and the printed log's Mine / Enemy filter both follow it. */
+    groupedRowUnit: function groupedRowUnit(group: FireOrder[]): Ship | null {
+        let first = group[0] as FireOrder; // a group has at least one order
+        return window.gamedata.getShip(first.targetid) || window.gamedata.getShip(first.shooterid) || null;
+    },
+
+    /* A grouped entry's header colour, inline as a FIRE: header's is. Terrain (EM Storm, Dust) has none: logPanel.css gives
+       it the terrain's map colour by `.grouped-<key>`, and an inline colour would beat that. A ship's fire (a Defensive
+       Plasma Web) takes its shooters' team colour - when every row's shooter agrees; fired by both sides, it has none
+       (the stylesheet's neutral) and each row's rail still says whose it is. */
+    groupedHeaderStyle: function groupedHeaderStyle(kind: GroupedReplayKind, rows: FireOrder[][]): string {
+        if (kind.terrain) return '';
+        let style: string | null = null;
+        for (const group of rows) {
+            let shooter = window.gamedata.getShip((group[0] as FireOrder).shooterid); // a group has at least one order
+            let css = shooter ? window.gamedata.getShipLogColorCss(shooter) : '';
+            if (style === null) style = css;
+            else if (style !== css) return '';
+        }
+        return style || '';
+    },
+
+    /* ⭐ ONE ENTRY FOR A WHOLE GROUPED KIND (plans/GROUPED_REPLAY_EFFECTS_PLAN.md): "EM STORM: 5 units", then one row per
+       group (shooter, weapon, mode, target - groupByShipAndWeapon's grouping), each rendered by logFireOrders as a row.
+       Printed path: returns the markup. Live replay stream: appends it to #logLive and returns the element for
+       removeFireOrders. Null when no row has anything to say. */
+    logGroupedEntry: function logGroupedEntry(kind: GroupedReplayKind, rows: FireOrder[][], printedLog: boolean = false, ships: Ship[] | null = null, damageIndex: DamageIndex | null = null) {
+        let rowsHtml: string[] = [];
+        rows.forEach(function (group: FireOrder[]) {
+            let row = window.combatLog.logFireOrders(group, true, ships, damageIndex, true);
+            if (row) rowsHtml.push(row as string); // the row path returns markup
+        });
+        if (rowsHtml.length === 0) return null;
+
+        let count = rowsHtml.length;
+        let headerStyle = window.combatLog.groupedHeaderStyle(kind, rows);
+        let html = '<div class="logentry loggrouped grouped-' + kind.key + '">'
+            + '<span class="logheader grouped"' + (headerStyle ? ' style="' + headerStyle + '"' : '') + '>' + kind.label + ': </span>'
+            + '<span class="loggroupedcount">' + count + (count === 1 ? ' unit' : ' units') + '</span>'
+            + rowsHtml.join('') + '</div>';
+
+        if (printedLog) return html;
+
+        let element = window.$(html).appendTo("#logLive");
+        window.combatLog.scrollLiveToBottom();
+        return element;
     },
 
     logAmmoExplosion: function logAmmoExplosion(ship: Ship, system: ShipSystem) {
@@ -1119,7 +1194,9 @@ return {
        the three states partition the turn with nothing able to fall down the middle. `enemy`
        was dropped on 2026-08-31 with the segment it was a chip of and came back as a toggle of
        its own on 2026-09-02 - see the note in combatLog.php. */
-    filterGroups: function filterGroups(groups: FireOrder[][]) {
+    // sideUnitOf: whose group it is for the Mine / Enemy filter - the shooter unless told otherwise. A grouped kind's
+    // rows pass groupedRowUnit (the unit the row reports: dust's victim, not the Dust Zone).
+    filterGroups: function filterGroups(groups: FireOrder[][], sideUnitOf?: (group: FireOrder[]) => Ship | null) {
         let side = window.combatLog.sideFilter;
         let find = (window.combatLog.findText || '').trim().toLowerCase();
         let hitsOnly = window.combatLog.hitsOnly;
@@ -1133,8 +1210,9 @@ return {
                 //An observer is on nobody's side, so isMyorMyTeamShip is false for every
                 //unit and "mine" would empty the log. The controls are hidden for observers
                 //(see the init block below), but guard the state anyway.
-                if (!shooter) return false;
-                let friendly = window.gamedata.isMyorMyTeamShip(shooter);
+                let owner = sideUnitOf ? sideUnitOf(group) : shooter;
+                if (!owner) return false;
+                let friendly = window.gamedata.isMyorMyTeamShip(owner);
                 if (side === 'mine' && !friendly) return false;
                 if (side === 'enemy' && friendly) return false;
             }
@@ -1160,14 +1238,40 @@ return {
     },
 
     showLog: function showLog(allFireOrders: FireOrder[][], ships: Ship[] | null = null) {
-        let groups = window.combatLog.filterGroups(allFireOrders);
-        window.combatLog.hiddenCount = allFireOrders.length - groups.length;
+        /* GROUPED KINDS (plans/GROUPED_REPLAY_EFFECTS_PLAN.md) come out first: each is ONE entry pinned above the ordinary
+           fire, in GROUPED_REPLAY_KINDS order, and the filters and the sort act on its ROWS. A row counts as a fire group
+           for "N hidden", and a kind whose rows are all filtered out prints nothing. */
+        let kindRows = new Map<GroupedReplayKind, FireOrder[][]>();
+        let ordinary: FireOrder[][] = [];
+        allFireOrders.forEach(function (group: FireOrder[]) {
+            let kind = window.combatLog.groupedKindOfOrder(group[0] as FireOrder); // a group has at least one order
+            if (!kind) {
+                ordinary.push(group);
+                return;
+            }
+            if (!kindRows.has(kind)) kindRows.set(kind, []);
+            (kindRows.get(kind) as FireOrder[][]).push(group); // set just above
+        });
+
+        let groups = window.combatLog.filterGroups(ordinary);
         groups = window.combatLog.sortGroups(groups, window.combatLog.sortMode);
 
         // One reverse map of damage entries by fire order id for the whole print, built from the
         // same ship set logFireOrders will be handed (the printed log carries its own raw ships
         // from replay.php, not gamedata.ships). Lives only for this call.
         let damageIndex = window.weaponManager.buildDamageIndex(ships as Ship[]); // null falls back to gamedata.ships there
+
+        let visibleCount = groups.length;
+        let groupedParts: string[] = [];
+        GROUPED_REPLAY_KINDS.forEach(function (kind: GroupedReplayKind) {
+            let rows = kindRows.get(kind);
+            if (!rows) return;
+            rows = window.combatLog.sortGroups(window.combatLog.filterGroups(rows, window.combatLog.groupedRowUnit), window.combatLog.sortMode);
+            visibleCount += rows.length;
+            let entry = window.combatLog.logGroupedEntry(kind, rows, true, ships, damageIndex);
+            if (entry) groupedParts.push(entry as string); // the printed path returns markup
+        });
+        window.combatLog.hiddenCount = allFireOrders.length - visibleCount;
 
         /* Stage 2d: ONE assignment. logFireOrders returns its markup on the printed path
            now, so this joins the lot instead of doing innerHTML += per fire group - which
@@ -1180,10 +1284,12 @@ return {
 
         if (allFireOrders.length === 0) {
             parts.push('<span class="noCombatLog">No fire orders were made this turn!</span>');
-        } else if (groups.length === 0) {
+        } else if (visibleCount === 0) {
             //Never let a filter read as an empty turn.
             parts.push('<span class="noCombatLog">Every fire group this turn is hidden by the current filters.</span>');
         }
+
+        parts.push(...groupedParts);
 
         groups.forEach(function (logEntry: FireOrder[]) { // allFireOrders is an array of other arrays
             let entry = window.combatLog.logFireOrders(logEntry, true, ships, damageIndex);

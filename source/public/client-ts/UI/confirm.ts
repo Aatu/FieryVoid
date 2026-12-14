@@ -6042,9 +6042,9 @@ return {
 
             // For each row: if checked, queue (or re-route) the dock; if unchecked,
             // un-queue via DeploymentDock.unqueueDeployStartDock so the flight
-            // gets its deploy position snapped to the carrier's current hex
-            // (Issue 8). Routing through DeploymentDock keeps queue mutation
-            // and re-deploy logic in one place.
+            // is re-placed on the nearest free hex beside the carrier's current
+            // hex (Issue 8; beside, not on it, since 2026-12-12). Routing through
+            // DeploymentDock keeps queue mutation and re-deploy logic in one place.
             rowData.forEach(function ($row) {
                 let flight = $row.data('flight');
                 if (!$row.find('.deployDockCheck').is(':checked')) {

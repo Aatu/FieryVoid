@@ -89,16 +89,17 @@ class AIOrderBuilder
     /* One fire order, in the shape weaponManager.targetShip builds it. A weapon with several guns
        posts one of these per gun. The page sends the strings "null" for the hex of a shot aimed
        at a unit, and so does this. */
-    public static function fire($shooterid, $targetid, $weaponid, $turn, $firingMode, $shots, $damageclass, $type = 'normal', $notes = null)
+    public static function fire($shooterid, $targetid, $weaponid, $turn, $firingMode, $shots, $damageclass, $type = 'normal', $notes = null, $calledid = -1)
     {
         //$notes: what the page writes on the order beside the rest - 'Split' on a split-shot weapon's split orders (stage T9, E1), else none
+        //$calledid (M1/M14): the system a called shot names - a Sabotage party's target - else -1
         $order = array(
             'id' => -1,
             'type' => $type,
             'shooterid' => (int)$shooterid,
             'targetid' => (int)$targetid,
             'weaponid' => (int)$weaponid,
-            'calledid' => -1,
+            'calledid' => (int)$calledid,
             'turn' => (int)$turn,
             'firingMode' => (int)$firingMode,
             'shots' => (int)$shots,

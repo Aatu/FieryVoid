@@ -499,10 +499,17 @@ export function createDeploymentPhaseStrategy(BasePhaseStrategy: PhaseStrategyCo
                  DEPLOY - a mine onto anything, anything onto a mine, an arriving wave onto its doorway;
                  DOCK   - a fighter selected, clicking a friendly ship (a carrier with room offers it).
                A ship clicked onto a fighter, or a fighter onto a fighter, can do neither, so it falls through
-               to the plain selection below as a ship clicked onto a ship always has. */
+               to the plain selection below as a ship clicked onto a ship always has.
+               ⭐ And a fighter onto a ship with no room for it can do neither too (user, 2026-12-12): DOCK
+               is the only thing the popup could offer it (DEPLOY is refused on an occupied hex), so unless
+               that carrier would really take the flight - carrierAcceptsFlightDeployDock asks exactly what
+               the popup's DOCK button asks - the click is a plain selection of the ship. */
             //var mayOpenPopup = this.selectedShip.mine || this.selectedShip.flight || ship.mine || ship.flight || selIsArrival;   //old rule
+            //var mayOpenPopup = this.selectedShip.mine || ship.mine || selIsArrival
+            //    || (this.selectedShip.flight && !ship.flight && this.gamedata.isMyShip(ship));   //before 2026-12-12: any friendly ship
             let mayOpenPopup = this.selectedShip.mine || ship.mine || selIsArrival
-                || (this.selectedShip.flight && !ship.flight && this.gamedata.isMyShip(ship));
+                || (this.selectedShip.flight && !ship.flight && this.gamedata.isMyShip(ship)
+                    && flightCanDeployDockInto(ship, this.selectedShip));
 
             let isTerrain = window.gamedata.isTerrain(ship.shipSizeClass, ship.userid) || (ship.Huge > 0 && ship.Huge <= 3);
             if (!isTerrain && isPlacedOnMap && mayOpenPopup) {
@@ -547,14 +554,16 @@ export function createDeploymentPhaseStrategy(BasePhaseStrategy: PhaseStrategyCo
                            turn 1 keep the old selection-swap, which is what a player expects when
                            nothing put them there automatically.
 
-                           The picker decides for itself whether a DOCK is actually on offer (it
-                           re-runs eligibleHangarsForFlight), so a carrier with no room simply shows
-                           the ship list - it never claims a dock that would be refused. */
+                           A carrier with no room for the flight is a plain selection swap (user,
+                           2026-12-12) - the popup would offer it nothing. It used to open anyway
+                           and show only the ship list. */
+                        //if (selIsArrival && this.selectedShip.flight
+                        //    && window.DeploymentDock
+                        //    && typeof window.DeploymentDock.shipHasOpenableDockDialog === 'function'
+                        //    && window.DeploymentDock.shipHasOpenableDockDialog(ship)
+                        //    && window.DeploymentDock.arrivesOnSameTurn(ship, this.selectedShip)) {   //before 2026-12-12
                         if (selIsArrival && this.selectedShip.flight
-                            && window.DeploymentDock
-                            && typeof window.DeploymentDock.shipHasOpenableDockDialog === 'function'
-                            && window.DeploymentDock.shipHasOpenableDockDialog(ship)
-                            && window.DeploymentDock.arrivesOnSameTurn(ship, this.selectedShip)) {
+                            && flightCanDeployDockInto(ship, this.selectedShip)) {
                             this.showSelectFromShips([ship], payload);
                             return;
                         }
@@ -590,6 +599,14 @@ export function createDeploymentPhaseStrategy(BasePhaseStrategy: PhaseStrategyCo
         if (!window.gamedata.showLoS) this.targetShip(ship, payload);
     };
 
+    //Would the SelectFromShips popup offer a DOCK of $flight into $carrier? Fail-closed when the dock
+    //module is absent: no DOCK button could be drawn either.
+    function flightCanDeployDockInto(carrier: Ship, flight: Ship) {
+        return !!(window.DeploymentDock
+            && typeof window.DeploymentDock.carrierAcceptsFlightDeployDock === 'function'
+            && window.DeploymentDock.carrierAcceptsFlightDeployDock(carrier, flight));
+    }
+
     DeploymentPhaseStrategy.prototype.setSelectedShip = function (this: DeploymentPhaseStrategy, ship: Ship) {
         window.PhaseStrategy.prototype.setSelectedShip.call(this, ship);
         let placeTurn = window.shipManager.getTurnPlaced(ship);
@@ -603,12 +620,16 @@ export function createDeploymentPhaseStrategy(BasePhaseStrategy: PhaseStrategyCo
         }
     };
 
-    // Stage 7: override selectShip so the tooltip menu for own ships gets a
-    // "Dock pending flight here" button when the selected ship has a hangar
-    // with free capacity AND the slot has flights still in the deployment
-    // queue that fit. Base PhaseStrategy.selectShip already creates the
-    // standard menu — we recreate it here so we can add the dock button
-    // before it's rendered (addButton-after-render is a no-op).
+    // Stage 7: override selectShip so the tooltip menu for own carriers gets a
+    // hangar button. Base PhaseStrategy.selectShip already creates the
+    // standard menu — we recreate it here so we can add the button before
+    // it's rendered (addButton-after-render is a no-op).
+    //
+    // ⭐ "HANGAR", NOT "DEPLOY FLIGHTS IN HANGAR" (user, 2026-12-12). The old button docked flights
+    // standing in the carrier's hex, and flights no longer share a ship's hex in Deployment
+    // (2026-11-20) - a flight docks through the SelectFromShips DOCK button instead. What is left is
+    // taking back out what went aboard this phase, so the button now appears only when the carrier
+    // holds something it can release (shipHasUndockableDeployDocks), and opens the same dialog.
     DeploymentPhaseStrategy.prototype.selectShip = function (this: DeploymentPhaseStrategy, ship: Ship, payload: BoardPayload) {
         this.setSelectedShip(ship);
         this.showAppropriateHighlight();
@@ -617,12 +638,7 @@ export function createDeploymentPhaseStrategy(BasePhaseStrategy: PhaseStrategyCo
 
         let menu = new window.ShipTooltipMenu(this.selectedShip, ship, this.gamedata.turn);
 
-        if (window.DeploymentDock && window.DeploymentDock.shipHasOpenableDockDialog(ship)) {
-            //Reuse the firing-phase Dock button styling (dockFlight class →
-            //img/dockFlight.png) so the icon is consistent across phases.
-            //addLeadingButton places it to the LEFT of "Open ship details",
-            //matching the Firing Phase tooltip order (action icons first,
-            //info icon last).
+        /*if (window.DeploymentDock && window.DeploymentDock.shipHasOpenableDockDialog(ship)) {   //before 2026-12-12
             menu.addLeadingButton("recoverFlights",
                 function () { return window.DeploymentDock.shipHasOpenableDockDialog(ship); },
                 function () {
@@ -631,6 +647,21 @@ export function createDeploymentPhaseStrategy(BasePhaseStrategy: PhaseStrategyCo
                     }
                 },
                 "Deploy Flights in Hangar"
+            );
+        }*/
+        if (window.DeploymentDock && window.DeploymentDock.shipHasUndockableDeployDocks(ship)) {
+            //The firing-phase Launch button's icon (launchFighters class →
+            //img/launchFighters.png). addLeadingButton places it to the LEFT of
+            //"Open ship details", matching the Firing Phase tooltip order
+            //(action icons first, info icon last).
+            menu.addLeadingButton("launchFighters",
+                function () { return window.DeploymentDock.shipHasUndockableDeployDocks(ship); },
+                function () {
+                    if (window.confirm && typeof (window.confirm as typeof confirm).hangarDeployDock === 'function') {
+                        (window.confirm as typeof confirm).hangarDeployDock(ship);
+                    }
+                },
+                "Hangar"
             );
         }
 

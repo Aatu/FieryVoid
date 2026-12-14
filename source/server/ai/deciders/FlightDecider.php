@@ -59,10 +59,12 @@ class FlightDecider
     //(stage T9, M11: 'home' - flights going home to reload, 'docking' - of them, those flown into their carrier's hex to dock)
     //(G4c: 'jumpAsked' / 'jumpFound' - approaches into a moved enemy flight's hex asked of the aimed search / reached; 'jumping' - flights
     //that end in one, in from astern or a rear quarter. G4d: 'threatened' - flights enemy flights yet to move could jump, 'reserving' - of
-    //them, those that kept thrust for a combat pivot or more, 'kept' - the pivots kept)
+    //them, those that kept thrust for a combat pivot or more, 'kept' - the pivots kept. Plan 10.16: 'held' - held by the fleet line. G3:
+    //'leashed' - flights on the base defence's attack leash. M1/M14: 'board' - pod flights with a quarry to board, 'boardIn' - of them, those
+    //that end in a quarry's hex to board it)
     public static $last = array('strike' => 0, 'intercept' => 0, 'escort' => 0, 'jinking' => 0, 'searched' => 0, 'found' => 0, 'forced' => 0, 'hunt' => 0, 'ramming' => 0,
         'home' => 0, 'docking' => 0, 'jumpAsked' => 0, 'jumpFound' => 0, 'jumping' => 0,
-            'threatened' => 0, 'reserving' => 0, 'kept' => 0);
+            'threatened' => 0, 'reserving' => 0, 'kept' => 0, 'held' => 0, 'leashed' => 0, 'board' => 0, 'boardIn' => 0);
 
     //Stage T6g: what a place where a flight that must fire cannot is marked down by - more than any other term can make up.
     const MUST = 1.0e6;
@@ -73,7 +75,7 @@ class FlightDecider
     {
         self::$last = array('strike' => 0, 'intercept' => 0, 'escort' => 0, 'jinking' => 0, 'searched' => 0, 'found' => 0, 'forced' => 0, 'hunt' => 0, 'ramming' => 0,
             'home' => 0, 'docking' => 0, 'jumpAsked' => 0, 'jumpFound' => 0, 'jumping' => 0,
-            'threatened' => 0, 'reserving' => 0, 'kept' => 0);
+            'threatened' => 0, 'reserving' => 0, 'kept' => 0, 'held' => 0, 'leashed' => 0, 'board' => 0, 'boardIn' => 0);
     }
 
     //For the harness and scratch checks only: set to an array and rows() appends its six best places, terms and all.
@@ -127,6 +129,10 @@ class FlightDecider
         if ($context['ram'] !== null && ($searchEnd === null || AIConfig::cpuSeconds() < $searchEnd)) {
             foreach (self::ramSearch($view, $mover, $flight, $plans, $context) as $plan) $plans[] = $plan;
         }
+        //M1/M14: a pod flight also asks for plans into its quarry's hex at the Fire phase, by an edge that gives a free section
+        if ($context['board'] !== null && ($searchEnd === null || AIConfig::cpuSeconds() < $searchEnd)) {
+            foreach (self::boardSearch($view, $mover, $flight, $plans, $context, $start, $searchEnd) as $plan) $plans[] = $plan;
+        }
         /* Stage T9, M11 - HOME TO RELOAD (HangarDecider::home: dry, with a carrier that can take it and reload it). Where the carrier has
            moved this turn - its end known - the flight flies a plan that lets it dock (dockRows); else it closes on where the carrier
            will be (judge()'s 'home', in hexes) and keeps out of fire, the places nearer it asked of an aimed search too. */
@@ -144,7 +150,8 @@ class FlightDecider
         /* One estimate per place and facing: that is all fire and danger depend on - and per jinking level. The most a
            place allows is what the plan to it that leaves most thrust can buy. (G4c, 'jumpFlights': in an enemy's hex at the Fire
            phase the hex the plan came in from too - placeKey.) */
-        $occupied = !$view->skill('jumpFlights') ? array() : $view->atFireTime(function () use ($context) {
+        //(M1/M14: a pod flight at every level - the way into a quarry's hex picks the section it boards)
+        $occupied = (!$view->skill('jumpFlights') && $context['board'] === null) ? array() : $view->atFireTime(function () use ($context) {
             $hexes = array();
             foreach ($context['enemies'] as $enemy) $hexes[$enemy['unit']->getHexPos()->q . ',' . $enemy['unit']->getHexPos()->r] = true;
             return $hexes;
@@ -187,9 +194,11 @@ class FlightDecider
         foreach ($judged as $variants) {
             foreach ($variants as $j) if ($j['offence'] > 0) $inReach = true;
         }
-        //(a flight designed to ram never falls back to escorting: it hunts - see $score below)
-        $farOff = ($context['ram'] === null) && ($context['nearest'] > 2 * self::reach($plans, $context['guns']));
+        //(a flight designed to ram never falls back to escorting: it hunts - see $score below; M1/M14: nor does a pod flight - it boards)
+        $farOff = ($context['ram'] === null && $context['board'] === null) && ($context['nearest'] > 2 * self::reach($plans, $context['guns']));
         self::$last[($context['home'] === null && !$inReach && $farOff && !$context['lastStand']) ? 'escort' : $context['mission']]++;
+        if ($context['hold'] !== null && $context['home'] === null && $context['ram'] === null && $context['board'] === null) self::$last['held']++; //plan 10.16
+        if ($context['leash'] !== null && $context['home'] === null && $context['ram'] === null && $context['board'] === null) self::$last['leashed']++; //G3
 
         /* A SIDE DOWN TO ITS FIGHTERS (stage T6g, AIConfig::FLIGHT_MAX_IDLE_TURNS): with no fleet to keep with, each hex short of
            the target costs at every distance - the flight does not fly further off than it must; and a flight that MUST fire this
@@ -220,9 +229,32 @@ class FlightDecider
             }
             if ($ramming) self::$last['ramming']++;
         }
-        $score = function (array $j) use ($context, $inReach, $farOff, $must, $tier, $leashed, $ramming) {
+        /* M1/M14 (Task 5) - A POD FLIGHT BOARDS. Where some place ends in a quarry's hex with a boarding worth something there (judge()'s
+           'board': unjinked, a free section, the speeds matched), only those places are chosen from - by that worth, less the fire the flight
+           takes there and the board's hazards. Else it closes: each hex beyond its boarding reach of the nearest quarry next turn costs
+           BOARD_PURSUIT times a flight's closing, each hex to that quarry a flight's closing (2026-12-12, game 7035: inside the reach no place
+           was better than another, and a pod pointed away flew on), speed beyond the chase speed as a hex short, the fire it takes at the
+           level's caution, and each hex beyond the fleet a flight's tether. */
+        //(design 4, anti-goal: "pods run through heavy fire into low-value boardings" - a boarding place counts only where its worth is at
+        //least BOARD_RISK_SHARE of the fire taken there; the same at every level - design 6.8 - so not at the level's caution)
+        $boards = function (array $j) use ($context) {
+            return $j['board'] > 0 && $j['board'] >= AIConfig::BOARD_RISK_SHARE * $j['danger'];
+        };
+        $boarding = false;
+        if ($context['board'] !== null) {
+            foreach ($judged as $variants) {
+                foreach ($variants as $j) if ($boards($j)) $boarding = true;
+            }
+        }
+        $score = function (array $j) use ($context, $inReach, $farOff, $must, $tier, $leashed, $ramming, $boarding, $boards) {
             //stage T9, M11: going home to reload - each hex from where the carrier will be, as a flight's closing, and the fire it takes there
             if ($context['home'] !== null) return -$context['dangerWeight'] * $j['danger'] - $j['hazard'] - AIConfig::FLIGHT_CLOSING_PER_HEX * $j['home'];
+            if ($context['board'] !== null) {
+                if ($boarding) return $boards($j) ? $j['board'] - $context['dangerWeight'] * $j['danger'] - $j['hazard'] : -self::MUST;
+                return -$context['dangerWeight'] * $j['danger'] - $j['hazard']
+                    - AIConfig::FLIGHT_CLOSING_PER_HEX * (AIConfig::BOARD_PURSUIT * $j['beyondBoard'] + $j['boardNear'] + $j['fast'])
+                    - AIConfig::FLIGHT_TETHER_PER_HEX * $j['beyondFleet'];
+            }
             if ($context['ram'] !== null) {
                 //(never jinking into a ram: it lowers the ram's chance and buys nothing - and where a ram already finishes the target
                 //either way the two would tie)
@@ -236,7 +268,9 @@ class FlightDecider
             }
             $s = $j['offence'] - $context['dangerWeight'] * $j['danger'] - $j['hazard'] - $context['support'] * $j['apart']
                 - AIConfig::FLIGHT_COST_SLOW * $j['slow'] //(2026-11-26) under speed 5 a flight loses initiative
-                + $j['reserve']; //G4d: the return fire its kept pivots buy against enemy flights yet to move
+                + $j['reserve'] //G4d: the return fire its kept pivots buy against enemy flights yet to move
+                - $context['holdCost'] * $j['held'] //plan 10.16: moving first, held by the fleet line
+                - $context['holdCost'] * $j['baseOver']; //G3: each hex beyond the base defence's attack leash
             //(2026-11-29, plan 10.14) near the enemy, thrust kept for three turns - two at the most
             if ($context['engage'] !== null) $s -= $context['engage']['costThree'] * $j['overThree'] + $context['engage']['costTwo'] * $j['overTwo'];
             //down to its fighters: within FLIGHT_LEASH of the target where it can be, else as near as it gets - before anything else
@@ -288,7 +322,8 @@ class FlightDecider
             uasort($scores, function ($a, $b) { return $b[0] <=> $a[0]; });
             foreach (array_slice($scores, 0, 6, true) as $place => $t) {
                 self::$trace[] = sprintf('  %8.1f  %-16s fire %.0f danger %.0f hazard %.0f short %d beyond %d', $t[0], $place, $t[1]['offence'], $t[1]['danger'], $t[1]['hazard'], $t[1]['short'], $t[1]['beyondFleet'])
-                    . ($reserveOn ? sprintf(' reserve %.0f (%d pivots)', $t[1]['reserve'], $t[1]['pivots']) : '');
+                    . ($reserveOn ? sprintf(' reserve %.0f (%d pivots)', $t[1]['reserve'], $t[1]['pivots']) : '')
+                    . ($context['board'] !== null ? sprintf(' board %.0f (unit %s section %s) beyondBoard %d near %d', $t[1]['board'], var_export($t[1]['boardTarget'], true), var_export($t[1]['boardSection'], true), $t[1]['beyondBoard'], $t[1]['boardNear']) : '');
             }
         }
 
@@ -301,6 +336,14 @@ class FlightDecider
         if ($plotted === null) return MoveDecider::choose($mover, $hazards->blocked, $hazards->bounds); //cannot happen: the plan was found this way
         if ($jink && $plotted->jinkLevels($levels) > 0) self::$last['jinking']++;
         if (self::jumps($plans[$pick], $jumped, $start)) self::$last['jumping']++;
+        //M1/M14: going in to board - the claim on the quarry's section, for the flights decided after it (BoardingDecider's ledger)
+        if ($context['board'] !== null && $judged[$key][$levels]['board'] > 0) {
+            self::$last['boardIn']++;
+            $contingents = 0;
+            foreach ($context['board']['boarders'] as $mount) $contingents += (int)$mount['weapon']->ammunition;
+            $quarry = $view->gamedata->getShipById($judged[$key][$levels]['boardTarget']);
+            if ($quarry) BoardingDecider::note($view, $flight, $quarry, $judged[$key][$levels]['boardSection'], $contingents, $context['board']['count']);
+        }
         if ($reserveOn) {
             self::$last['threatened']++;
             if ($judged[$key][$levels]['pivots'] > 0) {
@@ -643,6 +686,23 @@ class FlightDecider
         $quarryIds = array();
         foreach ($quarry as $unit) $quarryIds[(int)$unit->id] = true;
 
+        /* M1/M14 (plans/M1_M14_BOARDING_IMPL.md Task 5): a flight whose craft carry MARINES (BoardingDecider::boarders), with enemy ships it may
+           board (BoardingDecider::quarries) and not attached already (an attached flight posts no movement), BOARDS: it closes on those ships
+           alone, and judge()'s 'board' prices each place in one's hex at the Fire phase. The ledger and the quarries' fire are primed here,
+           where the units stand - neither may first be asked from a place being judged (BoardingDecider::prime). */
+        $board = null;
+        if (!(count($ramCraft) > 0 && count($quarry) > 0) && empty($flight->attached)) {
+            $boarders = BoardingDecider::boarders($view, $flight);
+            $quarries = (count($boarders) > 0) ? BoardingDecider::quarries($view, $flight) : array();
+            if (count($quarries) > 0) {
+                $ids = array();
+                foreach ($quarries as $unit) $ids[(int)$unit->id] = true;
+                $board = array('quarry' => $ids, 'count' => count($boarders), 'boarders' => $boarders);
+                $closing = $quarries;
+                BoardingDecider::prime($view, $quarries);
+            }
+        }
+
         $nearest = PHP_INT_MAX;
         $chase = PHP_INT_MAX; //stage T6g: the speed closing in may build up to - the nearest target's, FLIGHT_CHASE_MARGIN over
         $targetSpeed = 0;
@@ -707,10 +767,36 @@ class FlightDecider
 
         $health = $view->healthLeft($flight);
         $lastStand = Posture::lastStand($view); //stage T6g: the side down to its fighters
+
+        /* Plan 10.16 (the skill 'approach'; the user's ruling of 2026-12-10 - "a bit more leniency for fighters (whilst maintaining the behaviour
+           that if the fighter rolls badly on Initiative it tends to stay safe with it's fleet)"): a flight that moves BEFORE the enemy ship
+           nearest it is held by the fleet's line (ShipDecider::fleetLine) FLIGHT_APPROACH_LEAD inside it - each hex it ends nearer that enemy
+           than the line allows costs what a ship's line costs (MOVE_FORMATION_PER_HEX hexes of its own value), so a real shot still pays for
+           going on; one that moves after it is free, as before. A flight never gets a ship's pull, and the side down to its fighters has no
+           line to keep to. */
+        $hold = null;
+        $enemyShips = array();
+        if ($view->skill('approach') && !$lastStand) {
+            $enemyShips = ShipDecider::enemyShips($view);
+            $first = null;
+            $closest = PHP_INT_MAX;
+            foreach ($enemyShips as $unit) {
+                $d = $flight->getHexPos()->distanceTo($unit->getHexPos());
+                if ($d < $closest) {
+                    $closest = $d;
+                    $first = $unit;
+                }
+            }
+            if ($first !== null && !$view->hasMoved($first, $flight)) {
+                $line = ShipDecider::fleetLine($view, $flight, $enemyShips);
+                if ($line !== null) $hold = $line - AIConfig::FLIGHT_APPROACH_LEAD;
+            }
+        }
         $hunting = count($ramCraft) > 0 && count($quarry) > 0;
         //stage T9, M11: a dry flight with a carrier to reload it goes home (HangarDecider::home - null when it does not)
         //(home() asks Posture::usableGuns itself: gunGroups still lists a gatling whose rounds are spent)
-        $home = !$hunting ? HangarDecider::home($view, $flight) : null;
+        //(M1/M14: nor a pod flight with marines and a quarry - its marines are no gun, so usableGuns calls it dry)
+        $home = (!$hunting && $board === null) ? HangarDecider::home($view, $flight) : null;
         return array('guns' => $guns, 'enemies' => $enemies, 'closing' => $closing, 'nearest' => $nearest, 'chase' => $chase, 'engage' => $engage,
             'lastStand' => $lastStand, 'mustShoot' => $lastStand && isset(Posture::$mustShoot[(int)$flight->id]),
             //stage T9, M2: the ram (one craft's - they are all alike), how many craft can ram, and the quarry's ids
@@ -718,11 +804,17 @@ class FlightDecider
             //...and what the fire it takes hunting counts for: a designed rammer's (a Delegor's) - not the level's fighter caution
             'ramDanger' => (float)$view->skill('shipDanger') * AIConfig::RAM_DANGER_SHARE,
             'home' => $home,
-            'mission' => ($home !== null) ? 'home' : ($hunting ? 'hunt' : (count($raiders) > 0 ? 'intercept' : 'strike')), 'health' => $health, 'worth' => $view->value($flight) / $health,
+            //M1/M14: boarding - array('quarry' => the quarries' ids, 'count' => its boarders, 'boarders' => their mounts) or null
+            'board' => $board,
+            'mission' => ($home !== null) ? 'home' : ($hunting ? 'hunt' : (($board !== null) ? 'board' : (count($raiders) > 0 ? 'intercept' : 'strike'))), 'health' => $health, 'worth' => $view->value($flight) / $health,
             //the level's skills (stage T5f): what the flight's own losses count for, an enemy yet to move, staying together
             'dangerWeight' => (float)$view->skill('flightDanger'), 'unmovedDanger' => (float)$view->skill('unmovedDanger'), 'support' => $support,
             //G4d: the enemy flights yet to move that could jump it, its guns' gain per pivot kept, a combat pivot's cost
-            'threats' => $threats, 'gains' => $gains, 'pivotCost' => $pivotCost, 'fullPivots' => $fullPivots);
+            'threats' => $threats, 'gains' => $gains, 'pivotCost' => $pivotCost, 'fullPivots' => $fullPivots,
+            //plan 10.16: the nearest an enemy ship may be where it ends (null: free), the enemy ships, and what a hex nearer costs
+            'hold' => $hold, 'enemyShips' => $enemyShips, 'holdCost' => AIConfig::MOVE_FORMATION_PER_HEX * AIConfig::MOVE_HEX_VALUE * max(1, $view->value($flight)),
+            //G3: the base defence's leash on a flight - the attack group's (null: none); each hex beyond it costs holdCost
+            'leash' => $lastStand ? null : BaseDefence::leash($view, $flight));
     }
 
     /* G4d: what keeping combat pivots adds to a gun's reach of approach directions - pivots kept (0..CombatPivotDecider::MOST) => the share
@@ -897,6 +989,24 @@ class FlightDecider
                 foreach ($context['closing'] as $target) $beyondRam = min($beyondRam, max(0, $flight->getHexPos()->distanceTo($target->getHexPos()) - $nextReach));
                 if ($beyondRam === PHP_INT_MAX) $beyondRam = 0;
             }
+            /* M1/M14: a pod flight with no boarding place this turn - the same, of the nearest quarry it may board; and (2026-12-12, the user's
+               game 7035) the hexes to that quarry itself ($boardNear): within the reach every place scored alike, so a pod pointed away flew on
+               and circled at the reach's edge all game - that reach is speed and every point of thrust straight at it, while a boarding needs
+               the pod turned to it and slowed to within its free thrust of the quarry's speed */
+            $beyondBoard = 0;
+            $boardNear = 0;
+            if ($context['board'] !== null) {
+                $nextReach = PowerDecider::maxMove($flight);
+                $beyondBoard = PHP_INT_MAX;
+                $boardNear = PHP_INT_MAX;
+                foreach ($context['closing'] as $target) {
+                    $d = $flight->getHexPos()->distanceTo($target->getHexPos());
+                    $beyondBoard = min($beyondBoard, max(0, $d - $nextReach));
+                    $boardNear = min($boardNear, $d);
+                }
+                if ($beyondBoard === PHP_INT_MAX) $beyondBoard = 0;
+                if ($boardNear === PHP_INT_MAX) $boardNear = 0;
+            }
 
             /* Stage T6g: a flight that must fire this turn needs a place where a gun of it would really be fired - at or above
                FireDecider's floor (an expected damage above 0 may come from a 1% chance FireDecider never takes), and its higher
@@ -960,6 +1070,16 @@ class FlightDecider
                 else $fleet = min($fleet, $flight->getHexPos()->distanceTo($mine->getHexPos()));
             }
 
+            //plan 10.16: how many hexes nearer the enemy ship nearest it than the fleet line holds a flight that moves first
+            $held = 0;
+            if ($context['hold'] !== null) {
+                $near = PHP_INT_MAX;
+                foreach ($context['enemyShips'] as $unit) $near = min($near, $flight->getHexPos()->distanceTo($unit->getHexPos()));
+                if ($near !== PHP_INT_MAX) $held = max(0, $context['hold'] - $near);
+            }
+            //G3: hexes beyond the base defence's attack leash
+            $baseOver = ($context['leash'] !== null) ? BaseDefence::over($context['leash'], $flight->getHexPos()) : 0;
+
             $board = $hazards->judge($flight, $start, $plan, $context['worth']);
             //each target's health from where the flight stands: the section its hits go through (stage T5f - Normal and Hard)
             $targets = ShipDecider::targetsFrom($view, $flight, $context['enemies']);
@@ -983,6 +1103,35 @@ class FlightDecider
                     $ram = max($ram, Posture::flightRamValue($view, $flight, $context['ram'], $enemy['unit'], $context['ramCount'], $enemy['health'], $enemy['worth']));
                 }
             }
+
+            /* M1/M14 (Task 5): the best BOARDING from here - a quarry standing in this hex at the Fire phase, the plan not jinking (the page's
+               chance is 0 jinking): the page's attach chance (BoardingRules::chance - both speeds as this place has them, the section the way
+               in gives) x what the mission there is worth (BoardingDecider::mission - the delivery odds are inside it), a quarry yet to move
+               counting BOARD_UNMOVED_SHARE (its hex is a forecast). Nothing where the server would refuse the section with this turn's claims
+               standing (BoardingDecider::blocked - a tie the server rolls: refused if any of its sections is), nor at an Enormous quarry short
+               of a sure attach (a failed one rams it - FireDecider would not board it). */
+            $boardValue = 0.0;
+            $boardTarget = null;
+            $boardSection = null;
+            if ($context['board'] !== null && (int)$jink === 0) {
+                $marines = $context['board']['boarders'][0]['weapon'];
+                foreach ($context['enemies'] as $enemy) {
+                    $unit = $enemy['unit'];
+                    if (!isset($context['board']['quarry'][(int)$unit->id])) continue;
+                    if ($flight->getHexPos()->distanceTo($unit->getHexPos()) != 0) continue;
+                    $section = BoardingRules::attachSection($unit, $flight, $view->turn);
+                    if (BoardingDecider::blocked($view, $flight, $unit, $section) !== null) continue;
+                    $chance = BoardingRules::chance($flight, $unit, $marines, $view->gamedata);
+                    if ($chance <= 0 || (!empty($unit->Enormous) && $chance < 100)) continue;
+                    $mission = BoardingDecider::mission($view, $flight, $unit, $section, $context['board']['boarders']);
+                    $value = $chance / 100 * $mission['value'] * ($enemy['moved'] ? 1.0 : AIConfig::BOARD_UNMOVED_SHARE);
+                    if ($value > $boardValue) {
+                        $boardValue = $value;
+                        $boardTarget = (int)$unit->id;
+                        $boardSection = $section;
+                    }
+                }
+            }
         } finally {
             if ($jink > 0) array_pop($flight->movement);
             array_pop($flight->movement);
@@ -995,7 +1144,12 @@ class FlightDecider
             'hazard' => $board['total'], 'shoots' => $shoots, 'fast' => max(0, (int)$plan['speed'] - $context['chase']),
             'slow' => max(0, AIConfig::MOVE_MIN_SPEED - (int)$plan['speed']), 'leash' => $leash, //(2026-11-26: 'slow' - points under speed 5)
             'ram' => $ram, 'jink' => (int)$jink, 'beyondRam' => $beyondRam, 'overThree' => $overThree, 'overTwo' => $overTwo,
+            //M1/M14: the boarding's worth here, the quarry and the raw section it boards (null: a tie), hexes beyond next turn's reach of one,
+            //hexes to the nearest (2026-12-12)
+            'board' => $boardValue, 'boardTarget' => $boardTarget, 'boardSection' => $boardSection, 'beyondBoard' => $beyondBoard, 'boardNear' => $boardNear,
             'reserve' => $reserve, 'pivots' => $pivots, //G4d
+            'held' => $held, //plan 10.16
+            'baseOver' => $baseOver, //G3
             //stage T9, M11: hexes from where the carrier of a flight going home will be
             'home' => ($context['home'] !== null) ? $plan['position']->distanceTo($context['home']['hex']) : 0);
     }
@@ -1069,6 +1223,77 @@ class FlightDecider
         $found = array();
         foreach (array_keys($goals) as $key) {
             foreach ($mover->enumerateToward(array($key => true), AIConfig::RAM_AIMED_PLANS) as $plan) $found[] = $plan;
+        }
+        return $found;
+    }
+
+    /* M1/M14 (plans/M1_M14_BOARDING_IMPL.md Task 5): the plans the plainest-first search does not offer a pod flight - into a quarry's hex
+       at the Fire phase, by an edge that gives a free section. For each of its nearest quarries (BOARD_AIMED_QUARRY), where it should stand
+       at the Fire phase: within the flight's reach this turn (PowerDecider::maxMove), its hex ENTERED from each neighbour whose way in gives
+       a section the server would let it board (BoardingRules::attachSection with the flight standing there in from that neighbour;
+       BoardingDecider::blocked - this turn's claims standing) - or, where the quarry moves after the flight at speed, the hex alone (two
+       units in one hex take their bearing from the later mover's way in - mathlib::getCompassHeadingOfShip - so the flight's entry
+       chooses nothing); beyond its reach, the hex as far along the way to it as the flight can go. ShipMover::enumerateToward,
+       BOARD_AIMED_PLANS a goal, any facing; a goal the searches already reached is not asked again. $until (CPU seconds, null = no
+       budget): nothing more is asked once the flight's search time is spent. */
+    private static function boardSearch(AIView $view, ShipMover $mover, $flight, array $plans, array $context, OffsetCoordinate $start, $until = null)
+    {
+        $reached = array(); //"q,r" and "q,r<q,r" (the hex it came in from) of each plan's end
+        foreach ($plans as $plan) {
+            $hex = $plan['position']->q . ',' . $plan['position']->r;
+            $from = self::entryHex($plan, $start);
+            $reached[$hex] = true;
+            $reached[$hex . '<' . $from->q . ',' . $from->r] = true;
+        }
+        $reach = PowerDecider::maxMove($flight);
+        $turn = $view->turn;
+        $speed = max(1, (int)$flight->getSpeed()); //(a unit at speed 0 in the hex loses the bearing to the other's way in - never asked so)
+        $goals = $view->atFireTime(function () use ($view, $flight, $context, $start, $reach, $reached, $turn, $speed) {
+            $near = array();
+            foreach ($context['enemies'] as $enemy) {
+                if (!isset($context['board']['quarry'][(int)$enemy['unit']->id])) continue;
+                $near[] = array($start->distanceTo($enemy['unit']->getHexPos()), $enemy['unit']);
+            }
+            usort($near, function ($a, $b) { return $a[0] - $b[0]; });
+            $out = array();
+            foreach (array_slice($near, 0, AIConfig::BOARD_AIMED_QUARRY) as $one) {
+                list($distance, $quarry) = $one;
+                $at = $quarry->getHexPos();
+                $hex = $at->q . ',' . $at->r;
+                if ($distance > $reach) {
+                    $goal = self::along($start, $at, $reach);
+                    $key = $goal->q . ',' . $goal->r;
+                    if (!isset($reached[$key])) $out[] = array($key, true);
+                    continue;
+                }
+                if (BaseShip::hasBetterIniative($quarry, $flight) && (int)$quarry->getSpeed() !== 0) {
+                    if (!isset($reached[$hex])) $out[] = array($hex, true);
+                    continue;
+                }
+                for ($direction = 0; $direction < 6; $direction++) {
+                    $from = $at->moveToDirection($direction);
+                    if (isset($reached[$hex . '<' . $from->q . ',' . $from->r])) continue;
+                    $heading = ($direction + 3) % 6; //from that neighbour into the hex
+                    $flight->movement[] = new MovementOrder(-1, 'move', $from, 0, 0, $speed, $heading, $heading, false, $turn, 0, 0);
+                    $flight->movement[] = new MovementOrder(-1, 'move', $at, 0, 0, $speed, $heading, $heading, false, $turn, 0, 0);
+                    try {
+                        $free = BoardingDecider::blocked($view, $flight, $quarry, BoardingRules::attachSection($quarry, $flight, $turn)) === null;
+                    } finally {
+                        array_pop($flight->movement);
+                        array_pop($flight->movement);
+                    }
+                    if ($free) $out[] = array($hex, array('facing' => true, 'from' => $from));
+                }
+            }
+            return $out;
+        }, array((int)$flight->id));
+
+        $found = array();
+        foreach ($goals as $one) {
+            if ($until !== null && AIConfig::cpuSeconds() > $until) break;
+            list($key, $goal) = $one;
+            foreach ($mover->enumerateToward(array($key => $goal), AIConfig::BOARD_AIMED_PLANS) as $plan) $found[] = $plan;
+            if (is_array(self::$trace)) self::$trace[] = sprintf('  board goal %-8s %s', $key, is_array($goal) ? 'in from ' . $goal['from']->q . ',' . $goal['from']->r : 'any way in');
         }
         return $found;
     }

@@ -81,6 +81,10 @@ export interface Slot {
     reinforcementCount: number;
     reinforcementPoints: number;
     formingExits: FormingExit[]; // jump points forming, for enemy viewers (TacGamedata: x, y, facing, phase); empty in the local data
+    // A delayed slot's units not yet arrived, summarised for viewers outside its team (2026-12-14; 0 / [] otherwise).
+    delayedCount: number;
+    delayedPoints: number;
+    jumpPointHexes: { x: number; y: number }[]; // its committed entry hexes on the placement turn, each once
 }
 
 // What the server JSON fills in on both pages (each page's parseServerData), or the literals declare as placeholders.

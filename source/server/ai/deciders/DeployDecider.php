@@ -3,8 +3,9 @@
  * CPU opponent - Deployment (TACTICAL_AI_PLAN.md section 5.2, "Caller 1").
  *
  * The bot deploys with the same service the player's Auto-Deploy button uses (FleetDeployer):
- * battlegroups in formation, facing the enemy. What the formation does not place - bases, OSATs,
- * mines, a unit it found no room for - keeps the fallback's hex (AIFallback::deployment).
+ * battlegroups in formation, facing the enemy. Its bases and OSATs go down first, behind and in front
+ * of the line's centre (FleetDeployer::staticPlan, G3), and the formation keeps off their hexes. What
+ * neither places - mines, a unit with no room - keeps the fallback's hex (AIFallback::deployment).
  *
  * How many battlegroups is a matter of personality:
  *   cautious                 1
@@ -27,6 +28,18 @@ class DeployDecider
 
         $planned = array();
         foreach ($gamedata->getSlotsByPlayerId($botId) as $slot) {
+            /* G3 (plan 10.10 "G3 - bases and OSATs"): the slot's bases and OSATs first - a base's spin with them (the deploy row's
+               value) - then the line round them, their hexes taken. */
+            $statics = array();
+            foreach ($gamedata->ships as $unit) {
+                if ((int)$unit->userid === (int)$botId && (int)$unit->slot === (int)$slot->slot && ShipMover::staticKind($unit) !== null) $statics[] = $unit;
+            }
+            $occupied = array();
+            foreach ((count($statics) > 0) ? FleetDeployer::staticPlan($gamedata, $botId, $slot->slot, $statics, $seed) : array() as $place) {
+                $planned[$place['shipid']] = $place;
+                $occupied[] = array('q' => $place['x'], 'r' => $place['y'], 'flight' => false);
+            }
+
             $unitIds = array();
             foreach (FleetDeployer::eligibleUnits($gamedata, $botId, $slot->slot) as $unit) {
                 if (!isset($docked[(int)$unit->id])) $unitIds[] = (int)$unit->id;
@@ -38,6 +51,7 @@ class DeployDecider
             else $groups = (int)ceil($anchors / 2);
 
             $options = array('groups' => $groups, 'seed' => $seed, 'unitIds' => $unitIds);
+            if (count($occupied) > 0) $options['occupied'] = $occupied;
             //stage T9: spread out against an enemy carrying an area-effect weapon (the skill 'aoeSpread' - Normal and Hard)
             if ($view->skill('aoeSpread') && self::aoeThreat($gamedata, $slot->team)) $options['spread'] = AIConfig::AOE_SPACING;
             $plan = (count($unitIds) > 0) ? FleetDeployer::plan($gamedata, $botId, $slot->slot, $options) : array();

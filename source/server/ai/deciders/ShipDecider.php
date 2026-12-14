@@ -155,6 +155,12 @@ class ShipDecider
         $context = self::context($view, $ship, $mover);
         $start = $ship->getHexPos();
 
+        //M1/M14: a claw ship also asks for plans into a quarry's hex with the quarry on a claw's arc and a section free (grappleSearch)
+        if ($context['grapple'] !== null && self::$planFilter === null && ($clock === null || AIConfig::cpuSeconds() <= $clock[0])) {
+            foreach (self::grappleSearch($view, $mover, $ship, $context, $plans, $start, ($clock === null) ? null : $clock[0]) as $plan) $plans[] = $plan;
+            $timing['plans'] = count($plans);
+        }
+
         //The fire terms depend only on where the ship ends, which way it points, and whether it pivots or rolls on the way.
         $fire = array();
         $judged = self::judgeAll($view, $ship, $plans, $context, $fire, $hazards, $start, $clock, $timing);
@@ -209,6 +215,16 @@ class ShipDecider
         $j = $judged[$best];
         $rows = $plan['rows'];
         $timing['choice'] = self::endKey($plan);
+        //M1/M14: going in to grapple - the claim on the quarry's section, for the units decided after it (BoardingDecider's ledger)
+        $grappled = null;
+        if (!empty($j['grapple']) && $j['grapple'] > 0 && $j['grappleTarget'] !== null) {
+            $grappled = $view->gamedata->getShipById($j['grappleTarget']);
+            if ($grappled) {
+                $contingents = 0;
+                foreach ($context['grapple']['boarders'] as $mount) $contingents += (int)$mount['weapon']->ammunition;
+                BoardingDecider::note($view, $ship, $grappled, $j['grappleSection'], $contingents, count($context['grapple']['boarders']));
+            }
+        }
 
         //Thrust left over shortens the last turn's delay (turn shortening): next turn starts free to turn. Not on Easy.
         $shortened = (empty($plan['overthrust']) && $view->skill('shortening')) ? $mover->shortened($plan) : null;
@@ -217,13 +233,22 @@ class ShipDecider
 
         $hz = $j['board'];
         self::$last[] = sprintf('%s: %s; fire %.0f, launch %.0f, danger %.0f, next %.0f/%.0f, %d hexes off, speed %d (ceiling %d)%s%s%s%s',
-            $ship->name, count($plan['actions']) ? self::describe($plan['actions'], $plan['extras']) : 'straight on',
+            $ship->name, !empty($context['osat']) ? sprintf('OSAT facing %d (turned %d)', (int)$plan['facing'], count($plan['actions'])) //G3
+                : (count($plan['actions']) ? self::describe($plan['actions'], $plan['extras']) : 'straight on'),
             $j['offence'], $j['launch'], $j['danger'], $j['nextOffence'], $j['nextDanger'], $j['nearest'], (int)$plan['speed'], isset($j['ceiling']) ? $j['ceiling'] : $context['safe'],
             empty($plan['overthrust']) ? '' : '; OVERTHRUST ' . implode(', ', array_map(function ($id, $x) { return "#$id +$x"; }, array_keys($plan['overthrust']), $plan['overthrust'])),
             $shortened !== null ? '; last turn shortened' : '',
             ($hz['drift'] + $hz['meteors'] + $hz['mines'] > 0) ? sprintf('; hazards: drift %.0f, meteors %.0f, mines %.0f', $hz['drift'], $hz['meteors'], $hz['mines']) : '',
             $timing['cut'] ? sprintf('; OUT OF TIME (%.1f s): %d end states found, %d judged this turn, %d whole', $timing['seconds'], $timing['plans'], $timing['judgedNow'], $timing['judgedNext']) : '')
-            . (!empty($j['ram']) && $j['ram'] > 0 ? sprintf('; RAMMING (%s): worth %.0f', ($context['ram'] !== null && $context['ram']->designedToRam) ? 'designed to ram' : 'last resort, Desperate rule', $j['ram']) : '');
+            . (!empty($j['ram']) && $j['ram'] > 0 ? sprintf('; RAMMING (%s): worth %.0f', ($context['ram'] !== null && $context['ram']->designedToRam) ? 'designed to ram' : 'last resort, Desperate rule', $j['ram']) : '')
+            . ($grappled ? sprintf('; GRAPPLING %s (section %s): worth %.0f', $grappled->name, var_export($j['grappleSection'], true), $j['grapple']) : '') //M1/M14
+            //plan 10.16: what the ship was closing to - its fighting range, the distance it was pulled to, the fleet's line
+            . ($context['approach'] !== null ? sprintf('; range %d%s, pull to %d (%s)', $context['approach']['range'],
+                ($context['approach']['lock'] <= 0) ? ' (no lock)' : (($context['approach']['lock'] > $context['approach']['held']) ? sprintf(' (lock %d assumed)', $context['approach']['lock']) : ''), $context['approach']['target'],
+                ($context['approach']['line'] === null) ? 'no line' : 'line ' . $context['approach']['line']) : '')
+            //G3: the base defence - the ship's role, how far from the nearest base it ends, its leash
+            . ($context['leash'] !== null ? sprintf('; %s (base %d hexes, leash %d)', $context['leash']['role'], BaseDefence::distance($context['leash'], $plan['position']),
+                $context['leash']['radius']) : '');
 
         if (is_array(self::$trace)) {
             uasort($judged, function ($a, $b) { return $b['score'] <=> $a['score']; });
@@ -241,6 +266,8 @@ class ShipDecider
        plans, terms and all - and fills $traceJudged with every plan it judged. Null (the default) in a game. */
     public static $trace = null;
     public static $traceJudged = array();
+    //M1/M14 - harness only: overrides AIConfig::GRAPPLE_COMMIT_SHARE (null - the constant) - boardingHarness C4
+    public static $grappleCommit = null;
 
     /* One plan's worth. Fire both ways now and a turn on, next turn's launches; then the shaping
        terms, in hexes of the ship's own value: closing on the nearest enemy (always - enough to bring
@@ -253,7 +280,9 @@ class ShipDecider
             + AIConfig::MOVE_NEXT_TURN_WEIGHT * ($j['nextOffence'] - $dangerWeight * $j['nextDanger'])
             - $hexValue * (AIConfig::MOVE_CLOSING_PER_HEX * $closingWeight * $j['closing'] + $j['shaping'])
             - $j['hazard']
-            + (isset($j['ram']) ? $j['ram'] : 0); //stage T6d: a last-resort ram (0 for every ship that does not ram)
+            - (isset($j['approach']) ? $j['approach'] : 0) //plan 10.16: the pull to the fighting range
+            + (isset($j['ram']) ? $j['ram'] : 0) //stage T6d: a last-resort ram (0 for every ship that does not ram)
+            + (isset($j['grapple']) ? max(0, $j['grapple']) : 0); //M1/M14: a grapple worth its commitment - competing with the ordinary plans
     }
 
     /* Every end state the ship can reach this turn: first within its thrusters' ratings, then - with up
@@ -268,6 +297,7 @@ class ShipDecider
        Stage T5f-8: the search stops at $deadline (AIConfig::cpuSeconds) with the plainest plans found so far, and sets $cut. */
     private static function candidates(ShipMover $mover, $shorten = true, $extended = false, $deadline = null, &$cut = false)
     {
+        if ($mover->staticMode() !== null) return $mover->staticPlans(); //G3: an OSAT's reachable facings (a base's one plan)
         /* Stage T5e: a roll or pivot carried over from last turn may be STOPPED anywhere in the move (a non-gravitic hull
            can neither turn nor slip while it rolls) - the search tries the stop. It starts none: variants() does that. */
         $now = $mover->state();
@@ -330,6 +360,76 @@ class ShipDecider
     {
         return $plan['position']->q . ',' . $plan['position']->r . ',' . $plan['heading'] . ',' . $plan['facing'] . ',' . $plan['speed']
             . ',' . $plan['pivoting'] . ',' . (int)$plan['rolling'] . ',' . (isset($plan['extending']) ? $plan['extending'] : 'no');
+    }
+
+    /* M1/M14 (plans/M1_M14_BOARDING_IMPL.md Task 6): the plans the plainest-first search does not offer a claw ship - into a quarry's hex
+       by an edge that gives a free section, ending with a claw on arc to it. For each of its nearest quarries (BOARD_AIMED_QUARRY) within
+       its reach this turn (PowerDecider::maxMove - a quarry has moved this turn: it stands where the Fire phase finds it), its hex ENTERED
+       from each neighbour whose way in gives a section the server would let it grapple (BoardingRules::attachSection with the ship standing
+       there, in from that neighbour - the ship moves after the quarry, so its way in sets the bearing; BoardingDecider::blocked - this turn's
+       claims standing), at the facing nearest its heading in that puts a claw on arc to the quarry (AIView::onArc). ShipMover::
+       enumerateToward, BOARD_AIMED_PLANS a goal; a goal the search already reached (the hex, the way in and the facing) is not asked again.
+       $until (CPU seconds, null = no budget): nothing more is asked once this turn's judging time is spent. */
+    private static function grappleSearch(AIView $view, ShipMover $mover, $ship, array $context, array $plans, OffsetCoordinate $start, $until = null)
+    {
+        $reached = array(); //"q,r<q,r|facing": each plan's end, the hex it came in from and its facing
+        foreach ($plans as $plan) {
+            $path = isset($plan['path']) ? $plan['path'] : array();
+            if (count($path) == 0) continue;
+            $from = (count($path) >= 2) ? $path[count($path) - 2] : $start;
+            $reached[$plan['position']->q . ',' . $plan['position']->r . '<' . $from->q . ',' . $from->r . '|' . (int)$plan['facing']] = true;
+        }
+        $reach = PowerDecider::maxMove($ship);
+        $turn = $view->turn;
+        $speed = max(1, (int)$ship->getSpeed()); //(a unit at speed 0 in the hex loses the bearing to the other's way in - never asked so)
+        $near = array();
+        foreach ($context['grapple']['quarry'] as $quarry) {
+            $distance = $start->distanceTo($quarry->getHexPos());
+            if ($distance <= $reach) $near[] = array($distance, $quarry);
+        }
+        usort($near, function ($a, $b) { return $a[0] - $b[0]; });
+
+        $goals = array();
+        foreach (array_slice($near, 0, AIConfig::BOARD_AIMED_QUARRY) as $one) {
+            $quarry = $one[1];
+            $at = $quarry->getHexPos();
+            $hex = $at->q . ',' . $at->r;
+            for ($direction = 0; $direction < 6; $direction++) {
+                $from = $at->moveToDirection($direction);
+                $heading = ($direction + 3) % 6; //from that neighbour into the hex
+                foreach (array(0, 1, 5, 2, 4, 3) as $by) { //the facing nearest the heading in first
+                    $facing = ($heading + $by) % 6;
+                    $ship->movement[] = new MovementOrder(-1, 'move', $from, 0, 0, $speed, $heading, $heading, false, $turn, 0, 0);
+                    $ship->movement[] = new MovementOrder(-1, 'move', $at, 0, 0, $speed, $facing, $facing, false, $turn, 0, 0);
+                    try {
+                        $arc = false;
+                        foreach ($context['grapple']['boarders'] as $mount) {
+                            if ($view->onArc($ship, $mount['weapon'], $quarry)) {
+                                $arc = true;
+                                break;
+                            }
+                        }
+                        $free = $arc && BoardingDecider::blocked($view, $ship, $quarry, BoardingRules::attachSection($quarry, $ship, $turn)) === null;
+                    } finally {
+                        array_pop($ship->movement);
+                        array_pop($ship->movement);
+                    }
+                    if (!$arc) continue;
+                    if ($free && !isset($reached[$hex . '<' . $from->q . ',' . $from->r . '|' . $facing])) $goals[] = array($hex, array('facing' => $facing, 'from' => $from));
+                    break; //the way in decides the section: one facing a way in
+                }
+            }
+        }
+
+        $found = array();
+        foreach ($goals as $one) {
+            if ($until !== null && AIConfig::cpuSeconds() > $until) break;
+            list($key, $goal) = $one;
+            $plans = $mover->enumerateToward(array($key => $goal), AIConfig::BOARD_AIMED_PLANS);
+            foreach ($plans as $plan) $found[] = $plan;
+            if (is_array(self::$trace)) self::$trace[] = sprintf('  grapple goal %-8s in from %d,%d facing %d: %d plans', $key, $goal['from']->q, $goal['from']->r, $goal['facing'], count($plans));
+        }
+        return $found;
     }
 
     /* Judge the plans, with everybody else where the Fire phase should find them, and score them - in TWO PASSES since stage T5f-8
@@ -462,7 +562,17 @@ class ShipDecider
         $right = self::wantedSide($plan, $context['quarry']);
         if ($right === null) return 0;
         if ($without->turnPayableNextTurn($right, (int)$plan['speed'])) return 0;
-        return $with->turnPayableNextTurn($right, (int)$plan['speed']) ? AIConfig::MOVE_VALUE_TURN_FREED : 0;
+        if (!$with->turnPayableNextTurn($right, (int)$plan['speed'])) return 0;
+        /* Plan 10.16: where the pull to the fighting range applies (the end beyond its target), a turn freed towards the quarry is
+           worth a TURN of the approach (the pull x v: without it the ship cannot steer in at all) - the fixed value was set against
+           the closing term, and the pull outbids it a hex or two at a time (manoeuvreHarness D: a lamed Omega flew on instead). */
+        $a = $context['approach'];
+        if ($a !== null) {
+            $end = PHP_INT_MAX;
+            foreach ($a['ships'] as $unit) $end = min($end, (int)$plan['position']->distanceTo($unit->getHexPos()));
+            if ($end !== PHP_INT_MAX && $end > $a['target']) return max(AIConfig::MOVE_VALUE_TURN_FREED, $a['pull'] * $a['speed'] / $context['hexValue']);
+        }
+        return AIConfig::MOVE_VALUE_TURN_FREED;
     }
 
     //true = starboard, false = port, null = no turn wanted: the nearest quarry within 30 degrees of the heading, dead astern, or none.
@@ -528,9 +638,12 @@ class ShipDecider
             $key = get_class($weapon) . '|' . $weapon->firingMode . '|' . AIView::arcKey($weapon) . '|' . (int)$now . (int)$next . '|' . count($weapon->criticals)
                 . (AIView::sustained($weapon) ? '|' . json_encode($view->sustainedTargets($weapon)) : ''); //W2: a sustained sequence's target is the weapon's own
             if (!isset($guns[$key])) $guns[$key] = array('weapon' => $weapon, 'count' => 0, 'now' => $now, 'next' => $next, 'slow' => $slow,
-                'heavy' => FireDecider::isHeavy($weapon)); //stage T5f-3: Hard's fleet focus draws the heavy guns
+                'heavy' => FireDecider::isHeavy($weapon), //stage T5f-3: Hard's fleet focus draws the heavy guns
+                'paced' => $view->skill('pacing') && FireDecider::paced($view, $ship, $weapon)); //plan 10.15 (pace())
             $guns[$key]['count']++;
         }
+        $paced = false;
+        foreach ($guns as $gun) $paced = $paced || $gun['paced'];
 
         //My launchers that will launch next turn, each in a round the bot uses.
         $launchers = array();
@@ -633,6 +746,9 @@ class ShipDecider
                 'closing' => $last ? max(0, (int)$last->speed) : 0);
         }
 
+        //plan 10.16 (the skill 'approach'): the fighting range, the pull to it and the fleet line - null without them (approach())
+        $approach = $view->skill('approach') ? self::approach($view, $ship, $mover) : null;
+
         $size = max(0, (int)$ship->shipSizeClass);
         $comfort = AIConfig::MOVE_COMFORT_SPEED[0];
         foreach (AIConfig::MOVE_COMFORT_SPEED as $class => $speed) {
@@ -658,9 +774,26 @@ class ShipDecider
             }
         }
 
+        /* M1/M14 (plans/M1_M14_BOARDING_IMPL.md Task 6): a ship with Grappling Claws and marines in them (BoardingDecider::boarders), not
+           riding a host already, and the ships it may grapple this turn (BoardingDecider::quarries: moved this turn, initiative below its
+           own) - enemy index => unit. The ledger and the quarries' fire are primed here, where the units stand (BoardingDecider::prime). */
+        $grapple = null;
+        if (empty($ship->attached)) {
+            $claws = BoardingDecider::boarders($view, $ship);
+            $targets = (count($claws) > 0) ? BoardingDecider::quarries($view, $ship) : array();
+            if (count($targets) > 0) {
+                $grapple = array('boarders' => $claws, 'quarry' => array());
+                foreach ($enemies as $e => $enemy) {
+                    if (in_array($enemy['unit'], $targets, true)) $grapple['quarry'][$e] = $enemy['unit'];
+                }
+                BoardingDecider::prime($view, $targets);
+            }
+        }
+
         $now = $mover->state(); //before any order: a pivot or roll carried over from last turn (stage T5e)
         return array('guns' => array_values($guns), 'launchers' => array_values($launchers), 'enemies' => $enemies, 'friends' => $friends, 'quarry' => $quarry,
             'ram' => $ram, 'ramTargets' => $ramTargets, 'pulsars' => $pulsars,
+            'grapple' => $grapple, //M1/M14: array('boarders' => its claws' mounts, 'quarry' => enemy index => unit) or null
             'health' => $view->healthLeft($ship), 'worth' => $view->value($ship) / $view->healthLeft($ship), 'comfort' => $comfort,
             //the level's skills (stage T5f, AIConfig::SKILLS) - and Hard's focus target for the fleet's heavy guns (MoveDecider)
             'manoeuvres' => $view->skill('manoeuvres'), 'unmovedDanger' => (float)$view->skill('unmovedDanger'),
@@ -670,12 +803,17 @@ class ShipDecider
             'closingWeight' => ($ram !== null && $ram->designedToRam) ? AIConfig::RAM_PURSUIT : 1.0,
             //(2026-11-26) the skill 'committed', and the enemy SHIPS this ship holds an OEW lock on this turn (enemy id => true) - fireTerms
             'committed' => (bool)$view->skill('committed'), 'locked' => self::locked($view, $ship),
+            //plan 10.15: the slow guns' pace (FireDecider::paceCounts) - null when the level does not pace or the ship has no paced gun
+            'pace' => $paced ? FireDecider::paceCounts($view, $ship) : null,
             'overspeed' => AIConfig::MOVE_COST_OVERSPEED * (float)$view->skill('overspeed'),
             //judged without this turn's engine boost (Hard's power, stage T5f-4): next turn may not have it
             'turnable' => $mover->fastestTurnable(false), 'safe' => $mover->safeSpeed(AIConfig::MOVE_SAFE_TURN_SHARE, false), 'engage' => $engage,
+            'approach' => $approach,
+            'leash' => BaseDefence::leash($view, $ship), //G3: the base defence's leash on the ship (null: none)
             'hexValue' => max(1, $view->value($ship)) * AIConfig::MOVE_HEX_VALUE, 'value' => max(1, $view->value($ship)),
             'fullValue' => max(1, (int)$ship->pointCost + (int)$ship->pointCostEnh), //AIView::value with all its combat value left
             'agile' => !empty($ship->agile), 'gravitic' => !empty($ship->gravitic),
+            'osat' => ($mover->staticMode() === 'osat'), //G3: judgeNow prices an OSAT's turn (the -1 on its shots)
             'pivotingAtStart' => $now['pivoting'], 'rollingAtStart' => $now['rolling'],
             'alignedAtStart' => ($now['facing'] == $now['heading'] || $now['facing'] == Mathlib::addToHexFacing($now['heading'], 3)));
     }
@@ -740,9 +878,15 @@ class ShipDecider
                time, takes 3 off every shot of the ship - the engine's own rule (Weapon::calculateHitBase), its rows stood in. */
             for ($i = 0; $i < $m['pivots']; $i++, $markers++) $ship->movement[] = self::marker('pivotright', $ship->getLastMovement(), $view->turn);
             for ($i = 0; $i < $m['rolls']; $i++, $markers++) $ship->movement[] = self::marker('roll', $ship->getLastMovement(), $view->turn);
-            $key = $plan['position']->q . ',' . $plan['position']->r . ',' . $plan['facing'] . '|' . $m['pivots'] . '|' . $m['rolls']
+            /* G3: an OSAT that turned this turn takes 1 off every shot (weapon.php: OSAT and Movement::hasTurned) - its turn stood in */
+            $osatTurned = !empty($context['osat']) && count($plan['actions']) > 0;
+            if ($osatTurned) {
+                $ship->movement[] = self::marker('turnright', $ship->getLastMovement(), $view->turn);
+                $markers++;
+            }
+            $key = $plan['position']->q . ',' . $plan['position']->r . ',' . $plan['facing'] . '|' . $m['pivots'] . '|' . $m['rolls'] . ($osatTurned ? '|t' : '')
                 . (($before !== null) ? '|from ' . $before->position->q . ',' . $before->position->r : '');
-            if (!isset($fire[$key])) $fire[$key] = self::fireTerms($view, $ship, $context, 'now|' . $plan['position']->q . ',' . $plan['position']->r . '|' . $m['pivots'] . '|' . $m['rolls']);
+            if (!isset($fire[$key])) $fire[$key] = self::fireTerms($view, $ship, $context, 'now|' . $plan['position']->q . ',' . $plan['position']->r . '|' . $m['pivots'] . '|' . $m['rolls'] . ($osatTurned ? '|t' : ''));
             $terms = $fire[$key];
             for (; $markers > 0; $markers--) array_pop($ship->movement);
 
@@ -761,6 +905,42 @@ class ShipDecider
                     $enemy = $context['enemies'][$e];
                     $ram = max($ram, Posture::ramValue($view, $ship, $context['ram'], $enemy['unit'],
                         array($enemy['health'], $enemy['worth'], $context['health'], $context['worth'], $context['dangerWeight'])));
+                }
+            }
+
+            /* M1/M14 (Task 6): the GRAPPLE from here - a quarry (BoardingDecider::quarries: moved this turn, initiative below the ship's, so
+               the ship moves later and ITS way in sets both bearings - the rows above, enteredFrom's included) standing in this hex, a claw
+               on arc to it (AIView::onArc), its section free with this turn's claims standing (BoardingDecider::blocked - a tie the server
+               rolls: refused if any section is), the page's chance (BoardingRules::chance) - a sure one at an Enormous quarry (a failed
+               attach rams it): chance x what the mission there is worth (BoardingDecider::mission, every claw's marines - as FireDecider's
+               rows value it), less the manoeuvre the ship gives up attached: GRAPPLE_COMMIT_SHARE of its own value (the user's ruling of
+               2026-12-11 - only when boarding is worth more than its guns, the lost manoeuvre priced in). score() counts it only above 0. */
+            $grapple = 0.0;
+            $grappleTarget = null;
+            $grappleSection = null;
+            if ($context['grapple'] !== null) {
+                $commit = (self::$grappleCommit !== null) ? (float)self::$grappleCommit : AIConfig::GRAPPLE_COMMIT_SHARE;
+                foreach ($context['grapple']['quarry'] as $unit) {
+                    if ($unit->getHexPos()->distanceTo($plan['position']) != 0) continue;
+                    $claw = null;
+                    foreach ($context['grapple']['boarders'] as $mount) {
+                        if ($view->onArc($ship, $mount['weapon'], $unit)) {
+                            $claw = $mount['weapon'];
+                            break;
+                        }
+                    }
+                    if ($claw === null) continue;
+                    $section = BoardingRules::attachSection($unit, $ship, $view->turn);
+                    if (BoardingDecider::blocked($view, $ship, $unit, $section) !== null) continue;
+                    $chance = BoardingRules::chance($ship, $unit, $claw, $view->gamedata);
+                    if ($chance <= 0 || (!empty($unit->Enormous) && $chance < 100)) continue;
+                    $mission = BoardingDecider::mission($view, $ship, $unit, $section, $context['grapple']['boarders']);
+                    $value = $chance / 100 * $mission['value'] - $commit * $context['value'];
+                    if ($grappleTarget === null || $value > $grapple) {
+                        $grapple = $value;
+                        $grappleTarget = (int)$unit->id;
+                        $grappleSection = $section;
+                    }
                 }
             }
         } finally {
@@ -793,6 +973,24 @@ class ShipDecider
         }
         if (!empty($plan['overthrust'])) $shaping += self::overthrustRisk($ship, $plan['overthrust']);
 
+        /* Plan 10.16 (the skill 'approach'): each hex the end lies beyond the TARGET distance from the nearest enemy ship costs the pull (in
+           value - a turn in range is worth what the guns do there, a hex 1/v of a turn); each hex nearer than the fleet line allows costs as
+           straying from the fleet does (MOVE_FORMATION_PER_HEX), so a leader waits for the fleet unless a real shot pays for going ahead. */
+        $approach = 0.0;
+        if ($context['approach'] !== null) {
+            $a = $context['approach'];
+            $approach = $a['pull'] * max(0, $terms['nearestShip'] - $a['target']);
+            if ($a['hold'] !== null) $shaping += AIConfig::MOVE_FORMATION_PER_HEX * max(0, $a['hold'] - $terms['nearestShip']);
+        }
+        /* G3 (plan 10.10 - the base defence): each hex the end lies beyond its role's leash from the nearest live base costs the pull for that
+           hex (the pull earns nothing out there) and BASE_LEASH_PER_HEX hexes - a real shot can still pay for stepping out. */
+        $leashOver = 0;
+        if ($context['leash'] !== null) {
+            $leashOver = BaseDefence::over($context['leash'], $plan['position']);
+            if ($context['approach'] !== null) $approach += $context['approach']['pull'] * $leashOver;
+            $shaping += AIConfig::BASE_LEASH_PER_HEX * $leashOver;
+        }
+
         /* Pivots and rolls (stage T5e): each started (a non-agile pivot's start and its stop), a pivot or roll carried over and
            left running, ending out of alignment without a gravitic drive - a ship expected to die this turn hardly minds (the
            "desperate" swing of the guns) - and the thruster swap a roll buys (variants()). */
@@ -810,7 +1008,8 @@ class ShipDecider
         if (!empty($plan['freed'])) $shaping -= $plan['freed'];
 
         return array('offence' => $terms['offence'], 'launch' => $terms['launch'], 'danger' => $terms['danger'], 'ram' => $ram, 'committed' => $terms['committed'],
-            'nextOffence' => 0, 'nextDanger' => 0, 'shaping' => $shaping,
+            'grapple' => $grapple, 'grappleTarget' => $grappleTarget, 'grappleSection' => $grappleSection, //M1/M14
+            'nextOffence' => 0, 'nextDanger' => 0, 'shaping' => $shaping, 'approach' => $approach, 'leash' => $leashOver, 'nearestShip' => $terms['nearestShip'],
             'nearest' => $terms['nearest'], 'closing' => $terms['nearest'], 'ceiling' => $ceiling,
             'hazard' => $board['total'], 'board' => $board,
             //for judgeNext(): the slow guns this turn's fire used, and whether a roll begun now swaps the sides by next turn
@@ -887,7 +1086,7 @@ class ShipDecider
                 if ($lockShot) $committed = true;
                 if ($enemy['moved']) $bearing[$e] = (isset($bearing[$e]) ? $bearing[$e] : 0) + $gun['count'];
             }
-            if (isset($damage[$index]) && $gun['slow']) $firedSlow[$index] = true;
+            if (isset($damage[$index]) && $gun['slow']) $firedSlow[$index] = $gun['count']; //(plan 10.15: how many - pace() may keep some)
         }
         foreach ($bearing as $count) if ($loadedGuns > 0 && 2 * $count >= $loadedGuns) $committed = true;
         $launches = array();
@@ -944,12 +1143,25 @@ class ShipDecider
             else $incoming[] = array($d * $context['unmovedDanger'], $view->exposureUnmoved($ship, $enemy['unit']));
         }
 
+        self::shipsFirst($view, $ship, $context, $damage, $hexKey); //the slow guns kept for a ship, as the Fire phase keeps them (FireDecider::shipsFirst)
+
+        /* Plan 10.15: the slow guns as the Fire phase will pace them - so four guns on a target under FIRE_PACE_CHANCE are worth what the two
+           that would fire are (the user's notes on game 6515: Sunhawks "too focused on lining up the enemy for a shot with all 4"), and the
+           ones kept count next turn (firedSlow) */
+        if ($context['pace'] !== null) {
+            $avail = array();
+            foreach ($context['guns'] as $index => $gun) $avail[$index] = $gun['count'];
+            self::pace($view, $ship, $context, $damage, $firedSlow, $hexKey, FireDecider::paceBudget($context['pace']), $avail);
+        }
+
         //stage T9, M7: the Pulsar Mines at the enemy flights that start their move within reach of where the ship ends - shared out with the guns
         foreach (self::pulsarFire($view, $ship, $context) as $key => $row) $damage[$key] = $row;
 
         return array('offence' => self::removed($damage, $targets), 'launch' => self::removed($launches, $targets),
             'danger' => self::lost($incoming, $context['health'], $context['worth']), 'firedSlow' => $firedSlow, 'committed' => $committed,
-            'nearest' => self::nearest($ship, $context['quarry']), 'friend' => self::nearest($ship, $context['friends']));
+            'nearest' => self::nearest($ship, $context['quarry']), 'friend' => self::nearest($ship, $context['friends']),
+            //plan 10.16: hexes to the nearest enemy SHIP where the Fire phase should find it (the pull and the line measure from it)
+            'nearestShip' => ($context['approach'] !== null) ? self::nearest($ship, $context['approach']['ships']) : 0);
     }
 
     //(2026-11-26) The enemy ships $ship holds an OEW lock on this turn - its own OEW rows of the turn, a point or more: enemy id => true.
@@ -1057,6 +1269,284 @@ class ShipDecider
         return $speed;
     }
 
+    /* PLAN 10.16 - CLOSING TO THE FIGHTING RANGE, AS A FLEET (the user's notes on live game 7976, 2026-12-10; the skill 'approach'). The
+       movement scores this turn and half of next, so fire two turns or more off counted nowhere while the fire taken on the way in did, and
+       ships whose guns need short range (the Pak'ma'ra plasma) held at a middle distance where nobody fires. Against the enemy SHIP nearest
+       $ship now (never a flight, a mine or terrain - none: null, no approach terms): its RANGE PROFILE (rangeProfile); its FIGHTING RANGE -
+       the furthest distance at which it still does MOVE_APPROACH_SHARE of its best (the peak - P(1) for every hull the plan measured); what
+       a turn there is worth, in value, no more than finishing the target; the PULL for each hex the end lies beyond the TARGET distance -
+       MOVE_APPROACH_WEIGHT x that worth / the hull's engagement speed (approachSpeed); and the FLEET LINE (fleetLine): with one, the target
+       distance is no nearer than MOVE_APPROACH_LEAD inside it ('hold' - judgeNow costs each hex nearer). Null too when the ship has no gun
+       that could fire at the target (nothing to close for). */
+    public static function approach(AIView $view, $ship, ShipMover $mover)
+    {
+        $ships = self::enemyShips($view);
+        if (count($ships) == 0) return null;
+        $target = null;
+        $closest = PHP_INT_MAX;
+        foreach ($ships as $unit) {
+            $d = $ship->getHexPos()->distanceTo($unit->getHexPos());
+            if ($d < $closest) {
+                $closest = $d;
+                $target = $unit;
+            }
+        }
+        $lock = 0;
+        $held = 0;
+        $profile = self::rangeProfile($view, $ship, $target, $lock, $held);
+        $peak = (count($profile) > 0) ? max($profile) : 0;
+        if ($peak <= 0) return null;
+        $range = 1;
+        foreach ($profile as $d => $damage) {
+            if ($damage >= AIConfig::MOVE_APPROACH_SHARE * $peak) $range = $d;
+        }
+        $health = $view->healthLeft($target, $ship);
+        $worth = min($profile[$range], $health) * $view->value($target) / $health;
+        $speed = self::approachSpeed($view, $mover);
+        $line = self::fleetLine($view, $ship, $ships);
+        $hold = ($line === null) ? null : $line - AIConfig::MOVE_APPROACH_LEAD;
+        return array('ships' => $ships, 'quarry' => (int)$target->id, 'range' => $range, 'lock' => $lock, 'held' => $held, 'worth' => $worth, 'speed' => $speed,
+            'pull' => AIConfig::MOVE_APPROACH_WEIGHT * $worth / $speed, 'line' => $line, 'hold' => $hold,
+            'target' => ($hold === null) ? $range : max($range, $hold));
+    }
+
+    //Plan 10.16: the enemy SHIPS - what a ship closes on and the fleet line is measured from (no flight, mine or terrain).
+    public static function enemyShips(AIView $view)
+    {
+        $out = array();
+        foreach ($view->enemies() as $unit) {
+            if ($unit instanceof FighterFlight || !empty($unit->mine) || $unit->isTerrain()) continue;
+            $out[] = $unit;
+        }
+        return $out;
+    }
+
+    /* Plan 10.16 - $ship's RANGE PROFILE against $target: distance (1 .. its longest gun's range, MOVE_APPROACH_MAX_RANGE at most) =>
+       expected damage, uncapped. Its plain direct-fire guns of the kinds the bot fires - loaded or not (a gun reloading now is loaded by the
+       time the ship arrives) and switched on or not (power) - by the real hit formula (AIView::estimate), at the largest OEW lock the ship
+       holds on any one enemy this turn (what it can put on this one by then - never the lock it happens to hold on another) or the soft lock
+       it would put on once its guns reach (assumedLock), whichever is larger, from the best of its six facings. Which guns bear from a
+       facing is geometry: asked once, where the ship stands now - the bearing between the two does not change along the line that joins
+       them, on which the ship is stood at each distance (rayHexes), so the target is hit on the same side throughout (its facing as it
+       stands). Empty when no gun counts. $lock is set to the lock it was priced at (0: none), $held to the largest it holds. */
+    public static function rangeProfile(AIView $view, $ship, $target, &$lock = 0, &$held = 0)
+    {
+        $kinds = array();
+        foreach ($view->mounts($ship) as $mount) {
+            $weapon = $mount['weapon'];
+            if ($weapon->ballistic || !$view->plainGun($weapon)) continue;
+            $why = $view->weaponBlock($ship, $weapon, null);
+            if ($why !== null && $why !== 'not loaded' && $why !== 'offline') continue;
+            $key = get_class($weapon) . '|' . $weapon->firingMode . '|' . AIView::arcKey($weapon) . '|' . count($weapon->criticals);
+            if (!isset($kinds[$key])) $kinds[$key] = array('weapon' => $weapon, 'count' => 0);
+            $kinds[$key]['count']++;
+        }
+        $kinds = array_values($kinds);
+        if (count($kinds) == 0) return array();
+        $reach = 0;
+        foreach ($kinds as $kind) $reach = max($reach, ((int)$kind['weapon']->range === 0) ? AIConfig::MOVE_APPROACH_MAX_RANGE : (int)$kind['weapon']->range);
+        $reach = min($reach, AIConfig::MOVE_APPROACH_MAX_RANGE);
+
+        $last = $ship->getLastMovement();
+        $stand = function (OffsetCoordinate $hex, $facing) use ($ship, $last, $view) {
+            $ship->movement[] = new MovementOrder(-1, 'move', new OffsetCoordinate($hex->q, $hex->r), 0, 0, (int)$last->speed, (int)$last->heading, $facing, false, $view->turn, 0, 0);
+        };
+        //facing => the kinds whose arc holds the target from there
+        $bears = array_fill(0, 6, array());
+        for ($facing = 0; $facing < 6; $facing++) {
+            $stand($ship->getHexPos(), $facing);
+            try {
+                foreach ($kinds as $k => $kind) {
+                    if ($view->onArc($ship, $kind['weapon'], $target)) $bears[$facing][] = $k;
+                }
+            } finally {
+                array_pop($ship->movement);
+            }
+        }
+
+        /* the lock: the largest OEW on any one enemy this turn - or, larger, the soft lock the ship would put on (assumedLock: EWDecider
+           puts OEW up only once a gun reaches, so a ship still closing holds none) - put on the target for the asking (and the ship's EW
+           put back after) */
+        $locks = array();
+        foreach ($ship->EW as $entry) {
+            if ($entry->type !== 'OEW' || (int)$entry->turn !== (int)$view->turn) continue;
+            $locks[(int)$entry->targetid] = (isset($locks[(int)$entry->targetid]) ? $locks[(int)$entry->targetid] : 0) + (int)$entry->amount;
+        }
+        $held = (count($locks) > 0) ? max($locks) : 0;
+        $lock = max($held, self::assumedLock($view, $ship));
+        $saved = $ship->EW;
+        $ew = array();
+        foreach ($saved as $entry) {
+            if (!($entry->type === 'OEW' && (int)$entry->targetid === (int)$target->id)) $ew[] = $entry;
+        }
+        if ($lock > 0) $ew[] = new EWentry(-1, $ship->id, $view->turn, 'OEW', $lock, $target->id);
+
+        $profile = array();
+        $ship->EW = $ew;
+        try {
+            foreach (self::rayHexes($target->getHexPos(), $ship->getHexPos(), $reach) as $d => $hex) {
+                $stand($hex, (int)$last->facing);
+                try {
+                    $byKind = array();
+                    foreach ($kinds as $k => $kind) {
+                        $byKind[$k] = ((int)$kind['weapon']->range !== 0 && $d > (int)$kind['weapon']->range) ? 0.0
+                            : (float)$view->estimate($ship, $kind['weapon'], $target, false) * $kind['count'];
+                    }
+                } finally {
+                    array_pop($ship->movement);
+                }
+                $best = 0.0;
+                foreach ($bears as $ks) {
+                    $sum = 0.0;
+                    foreach ($ks as $k) $sum += $byKind[$k];
+                    $best = max($best, $sum);
+                }
+                $profile[$d] = $best;
+                /* (decision time) a gun's fire only falls with distance - its range penalty grows, its fire control does not - so once the
+                   whole has fallen to half the fighting range's line, it never comes back up to it: the rest of the line is not asked */
+                if ($best <= 0.5 * AIConfig::MOVE_APPROACH_SHARE * max($profile)) break;
+            }
+        } finally {
+            $ship->EW = $saved;
+        }
+        return $profile;
+    }
+
+    /* Plan 10.16 - the lock $ship WOULD put on the enemy it closes on once its guns reach (the user's ruling, 2026-12-10: "so long as the
+       ship has EW to use it would at least normally soft lock it's intended target(s)"). EWDecider's close-range rule: a soft lock
+       (EW_SOFT_LOCK) with at least EW_CLOSE_MIN_DEW of the points kept on DEW; EW_TURTLE_LOCK at most for a missile ship turtling (the skill
+       'missileTurtle'); 0 for a ship with Kirishiac ELINT modules (all its points stay DEW) or none to spare. As first built the profile
+       was priced at the lock the ship held this turn alone - and EWDecider locks only once a gun reaches, so a ship still closing held none
+       and, its range penalty doubled, its fighting range collapsed (self-play medians with a lock / without: Warbird 12 / 5, Vorchan 4 / 2,
+       Pa'da'shar 5 / 3 - in 21-32% of ship decisions): a pull to knife range, held back only by the fleet line. */
+    public static function assumedLock(AIView $view, $ship)
+    {
+        if (!empty($ship->getElintModules())) return 0;
+        $points = EWDecider::points($ship, $view->turn);
+        $lock = min(AIConfig::EW_SOFT_LOCK, $points - (int)ceil($points * AIConfig::EW_CLOSE_MIN_DEW));
+        if ($lock > 0 && $view->skill('missileTurtle') && EWDecider::missileShip($view, $ship)) $lock = min($lock, AIConfig::EW_TURTLE_LOCK);
+        return max(0, $lock);
+    }
+
+    /* Plan 10.16: distance => the hex at that distance from $from on the straight line towards $toward (and on past it), for 1 .. $reach - the
+       first hex at each distance as the line is walked in small steps (each step at most one hex on, so no distance is skipped). $toward in
+       $from's own hex: the line runs along direction 0. */
+    private static function rayHexes(OffsetCoordinate $from, OffsetCoordinate $toward, $reach)
+    {
+        $a = Mathlib::hexCoToPixel($from);
+        $b = Mathlib::hexCoToPixel($toward);
+        $dx = $b['x'] - $a['x'];
+        $dy = $b['y'] - $a['y'];
+        $length = sqrt($dx * $dx + $dy * $dy);
+        if ($length < 1e-9) {
+            $dx = 1.0;
+            $dy = 0.0;
+            $length = 1.0;
+        }
+        $dx /= $length;
+        $dy /= $length;
+        $out = array();
+        for ($t = 0.0; count($out) < $reach && $t <= 2.0 * $reach + 2; $t += 0.2) {
+            $h = Mathlib::pixelCoToHex($a['x'] + $dx * $t, $a['y'] + $dy * $t);
+            $hex = new OffsetCoordinate((int)$h['x'], (int)$h['y']);
+            $d = (int)$from->distanceTo($hex);
+            if ($d >= 1 && $d <= $reach && !isset($out[$d])) $out[$d] = $hex;
+        }
+        ksort($out);
+        return $out;
+    }
+
+    /* Plan 10.16 - the speed the pull divides by: the HULL's engagement speed (10.14's MOVE_ENGAGE_TURN_SHARE test, between MOVE_MIN_SPEED and
+       MOVE_ENGAGE_MAX_SPEED) before damage limits it - its safe speed, at least MOVE_MIN_SPEED, at a level without 'engageSpeed'. The user's
+       ruling (2026-12-10): a ship that damage holds to speed 1 or 0 to keep its turn (engagementSpeed) would otherwise be pulled five times
+       harder - enough to outweigh the overspeed cost and make it speed up and lose its turn - or divide by 0. */
+    private static function approachSpeed(AIView $view, ShipMover $mover)
+    {
+        if ($view->skill('engageSpeed')) return min(AIConfig::MOVE_ENGAGE_MAX_SPEED, max(AIConfig::MOVE_MIN_SPEED, $mover->safeSpeed(AIConfig::MOVE_ENGAGE_TURN_SHARE, false)));
+        return max(AIConfig::MOVE_MIN_SPEED, $mover->safeSpeed(AIConfig::MOVE_SAFE_TURN_SHARE, false));
+    }
+
+    /* Plan 10.16 - THE FLEET LINE (the user: "incorporate some behaviour around maintaining overall fleet formation on approach" - no ship
+       charging in alone, no leader running ahead of the fleet). For $unit (a ship or a flight), from the bot's OTHER ships that move with the
+       fleet (fleetTable): each one's REACH - hexes to the nearest of $enemyShips at the end of its move this turn: where it stands once it has
+       moved (or was decided earlier in this activation: MoveDecider stands it at its end), else where it stands less its present speed (the
+       most it can close flying on); the line is the smallest reach within which half their value stands - a small straggler holds nobody
+       back, and nobody runs off ahead of most of the fleet. Null with no such ship (a lone ship, or only flights and bases besides it). */
+    public static function fleetLine(AIView $view, $unit, array $enemyShips)
+    {
+        if (count($enemyShips) == 0) return null;
+        //G3 (the base defence): the line is counted over the unit's own group - a guard has none (its leash holds it)
+        $role = BaseDefence::role($view, $unit);
+        if ($role === 'guard') return null;
+        $reaches = array();
+        $total = 0.0;
+        foreach (self::fleetTable($view) as $id => $entry) {
+            if ($id === (int)$unit->id) continue;
+            if ($role !== null && BaseDefence::role($view, $entry['unit']) !== $role) continue;
+            $member = $entry['unit'];
+            $at = $member->getHexPos();
+            $near = PHP_INT_MAX;
+            foreach ($enemyShips as $enemy) $near = min($near, (int)$at->distanceTo($enemy->getHexPos()));
+            if (!$view->hasMoved($member, $unit)) {
+                $last = $member->getLastMovement();
+                $near = max(0, $near - ($last ? max(0, (int)$last->speed) : 0));
+            }
+            $reaches[] = array($near, $entry['value']);
+            $total += $entry['value'];
+        }
+        if (count($reaches) == 0 || $total <= 0) return null;
+        usort($reaches, function ($a, $b) { return $a[0] <=> $b[0]; });
+        $held = 0.0;
+        foreach ($reaches as $reach) {
+            $held += $reach[1];
+            if ($held >= 0.5 * $total - 1e-9) return $reach[0];
+        }
+        return $reaches[count($reaches) - 1][0];
+    }
+
+    /* Plan 10.16 - the bot's ships that move with the fleet, for the fleet line: no flight, base, OSAT, mine or terrain; only a ship ShipMover
+       plots; not one leaving the battle (JumpDecider::pending) or ramming (Posture::rammer - a unit designed to ram pursues by its own rule, a
+       last-resort rammer dives in); not one whose DAMAGE holds its engagement speed under MOVE_MIN_SPEED (crippled - the user's ruling,
+       2026-12-10: the fleet does not wait for a ship that can no longer manoeuvre). Unit id => array('unit', 'value' - AIView::value). Worked
+       out once a view and kept on it (AIView::$fleet - MoveDecider's view is one activation's); the reaches are measured anew each time
+       (fleetLine). */
+    public static function fleetTable(AIView $view)
+    {
+        if ($view->fleet !== null) return $view->fleet;
+        $table = array();
+        foreach ($view->myUnits() as $unit) {
+            if ($unit instanceof FighterFlight || !empty($unit->base) || !empty($unit->smallBase) || !empty($unit->osat) || !empty($unit->mine)) continue;
+            if ($unit->isTerrain() || $unit->isDestroyed()) continue;
+            $value = $view->value($unit);
+            if ($value <= 0) continue;
+            /* a kind of unit ShipMover plots - never ShipMover::forShip, which refuses a ship that already has its orders this turn: every
+               fleet ship that moved before this one (or was decided earlier in this activation) would drop out of the line, the last to
+               move seeing none (self-play 6687) */
+            //(a HOST stays in the line since M1/M14 Task 7 - it moves, its riders' turn rates on it: ShipMover::riders)
+            if (ShipMover::unsupportedHullReason($unit) !== null || !empty($unit->attached) || !$unit->getLastMovement()) continue;
+            $mover = new ShipMover($unit, $view->gamedata->turn, 0, ShipMover::riders($unit, $view->gamedata));
+            if ($mover->isFlight()) continue;
+            if (JumpDecider::pending($view, $unit) !== null || Posture::rammer($view, $unit) !== null) continue;
+            if (self::crippled($unit, $mover)) continue;
+            $table[(int)$unit->id] = array('unit' => $unit, 'value' => $value);
+        }
+        $view->fleet = $table;
+        return $table;
+    }
+
+    /* Plan 10.16 (the user's ruling, 2026-12-10): has DAMAGE held this ship's engagement speed (engagementSpeed - 10.14: a lost side
+       thruster, 1 or 0) under MOVE_MIN_SPEED? A hull slow by design is not crippled: an engine or thruster of it must be damaged, lost or
+       hit by a critical. */
+    public static function crippled($ship, ShipMover $mover)
+    {
+        if (self::engagementSpeed($mover) >= AIConfig::MOVE_MIN_SPEED) return false;
+        foreach ($ship->systems as $system) {
+            if (!($system instanceof Engine) && !($system instanceof Thruster)) continue;
+            if ($system->isDestroyed() || $system->getTotalDamage() > 0 || count($system->criticals) > 0) return true;
+        }
+        return false;
+    }
+
     //Hexes from the ship to the nearest of $units (0 when there are none).
     private static function nearest($ship, array $units)
     {
@@ -1077,16 +1567,24 @@ class ShipDecider
         $at = $ship->getLastMovement();
         $hexKey = 'next|' . $at->position->q . ',' . $at->position->r . '|' . (int)$at->speed . '|' . (int)$at->heading . '|' . (int)$swap;
         $distance = self::distances($ship, $context['enemies']);
+        $left = array(); //(plan 10.15) the guns of each kind loaded next turn: a slow gun kept back this turn is
         foreach ($context['guns'] as $index => $gun) {
-            if (!$gun['next'] || isset($firedSlow[$index])) continue;
+            $left[$index] = $gun['count'] - (isset($firedSlow[$index]) ? $firedSlow[$index] : 0);
+            if (!$gun['next'] || $left[$index] <= 0) continue;
             foreach ($context['enemies'] as $e => $enemy) {
                 if (!$gun['weapon']->ignoresLoS && !$clear[$e]) continue;
                 if ($gun['weapon']->range != 0 && $distance[$e] > $gun['weapon']->range) continue;
                 if (!$view->onArc($ship, $gun['weapon'], $enemy['unit'])) continue;
-                $d = self::gunFire($view, $ship, $gun['weapon'], $enemy['unit'], $hexKey, $index, $e) * $gun['count'] * AIConfig::MOVE_UNMOVED_OFFENCE
+                $d = self::gunFire($view, $ship, $gun['weapon'], $enemy['unit'], $hexKey, $index, $e) * $left[$index] * AIConfig::MOVE_UNMOVED_OFFENCE
                     * self::focusFactor($gun, $enemy, $context);
                 if ($d > 0) $damage[$index][$e] = $d;
             }
+        }
+        self::shipsFirst($view, $ship, $context, $damage, $hexKey); //next turn's slow guns kept for a ship too
+        //plan 10.15: next turn's fire paced too - the guns loaded then, and those back the turn after, against half the battery
+        if ($context['pace'] !== null) {
+            $none = array();
+            self::pace($view, $ship, $context, $damage, $none, $hexKey, self::nextPaceBudget($context, $firedSlow), $left);
         }
 
         $inward = self::lines($view, $ship, $context['enemies'], true);
@@ -1102,6 +1600,99 @@ class ShipDecider
 
         return array('offence' => self::removed($damage, self::targetsFrom($view, $ship, $context['enemies'])), 'danger' => self::lost($incoming, $context['health'], $context['worth']),
             'nearest' => self::nearest($ship, $context['quarry']));
+    }
+
+    /* Plan 10.15 - the PACED slow guns' fire as FireDecider will give it (paceBudget), in $damage (gun index => enemy index => damage, as
+       fireTerms and nextTerms build it; $avail: gun index => how many of the kind it was priced for). A kind whose best shot is at
+       FIRE_PACE_CHANCE or better fires whole and spends the budget; the poorer kinds share what is left, the most damaging gun first; the
+       rest of a kind is kept: its rows scaled to the guns that fire, $fired (index => guns fired) set for each paced kind priced. The chance
+       is the real formula's, arcs left out, cached as the committed test's ($arcFreeChance, by $hexKey). */
+    private static function pace(AIView $view, $ship, array $context, array &$damage, array &$fired, $hexKey, $budget, array $avail)
+    {
+        $priced = array(); //the paced kinds with a shot here
+        foreach ($damage as $index => $row) {
+            if (is_int($index) && count($row) > 0 && !empty($context['guns'][$index]['paced']) && $avail[$index] > 0) $priced[] = $index;
+        }
+        //every one of them within the budget: nothing is kept whatever the chances - the same answer without asking them (decision time)
+        $total = 0;
+        foreach ($priced as $index) $total += $avail[$index];
+        if ($total <= $budget) {
+            foreach ($priced as $index) $fired[$index] = $avail[$index];
+            return;
+        }
+
+        $poorer = array();
+        foreach ($damage as $index => $row) {
+            if (!is_int($index) || count($row) == 0 || empty($context['guns'][$index]['paced']) || $avail[$index] <= 0) continue;
+            $e = array_search(max($row), $row);
+            if (!isset(self::$arcFreeChance[$hexKey][$index][$e])) {
+                self::$arcFreeChance[$hexKey][$index][$e] = (float)$view->chanceOf($ship, $context['guns'][$index]['weapon'], $context['enemies'][$e]['unit'], false);
+            }
+            if (self::$arcFreeChance[$hexKey][$index][$e] >= AIConfig::FIRE_PACE_CHANCE) {
+                $budget -= $avail[$index];
+                $fired[$index] = $avail[$index];
+            } else {
+                $poorer[$index] = max($row) / $avail[$index];
+            }
+        }
+        arsort($poorer);
+        foreach (array_keys($poorer) as $index) {
+            $n = $avail[$index];
+            $fire = max(0, min($n, $budget));
+            $budget -= $fire;
+            $fired[$index] = $fire;
+            if ($fire == $n) continue;
+            if ($fire == 0) {
+                unset($damage[$index]);
+                continue;
+            }
+            foreach ($damage[$index] as $e => $d) $damage[$index][$e] = $d * $fire / $n;
+        }
+    }
+
+    /* SHIPS FIRST IN THE MOVEMENT (the user, 2026-12-10, on the Fire phase's rule FireDecider::shipsFirst - the skill 'shipsFirst': "This feels
+       like a disconnect we should fix"). A slow gun kind (more than a turn of loading) whose row in $damage (gun index => enemy index =>
+       damage, as fireTerms and nextTerms build it) holds an enemy SHIP at its floor or better (FireDecider::minimumChance) loses its FLIGHT
+       entries: the Fire phase offers it no flight then, so a place is worth no more for turning a heavy gun onto fighters it would not fire
+       at. Where it has no ship shot that good, the flights stay - it takes them then. The chance is the real formula's, arcs left out (the
+       rows are those the arc holds), cached as the committed test's ($arcFreeChance, by $hexKey). */
+    private static function shipsFirst(AIView $view, $ship, array $context, array &$damage, $hexKey)
+    {
+        if (!$view->skill('shipsFirst')) return;
+        $premium = $view->skill('pulsePremium');
+        foreach ($damage as $index => $row) {
+            if (!is_int($index) || empty($context['guns'][$index]['slow'])) continue;
+            $weapon = $context['guns'][$index]['weapon'];
+            $flights = array();
+            $shipShot = false;
+            foreach ($row as $e => $d) {
+                $unit = $context['enemies'][$e]['unit'];
+                if ($unit instanceof FighterFlight) {
+                    $flights[] = $e;
+                    continue;
+                }
+                if ($shipShot || $d <= 0) continue;
+                if (!isset(self::$arcFreeChance[$hexKey][$index][$e])) self::$arcFreeChance[$hexKey][$index][$e] = (float)$view->chanceOf($ship, $weapon, $unit, false);
+                if (self::$arcFreeChance[$hexKey][$index][$e] >= FireDecider::minimumChance($weapon, false, $premium)) $shipShot = true;
+            }
+            if ($shipShot) foreach ($flights as $e) unset($damage[$index][$e]);
+        }
+    }
+
+    /* Plan 10.15 - next turn's pace budget, after this turn's fire ($firedSlow: gun index => how many fired): the paced guns loaded then (those
+       kept, and those back by then) and those back the turn after (a 2-turn gun fired now among them), against half the battery. */
+    private static function nextPaceBudget(array $context, array $firedSlow)
+    {
+        $counts = $context['pace'];
+        $firedNow = 0;
+        $backAfter = 0;
+        foreach ($firedSlow as $index => $n) {
+            if (empty($context['guns'][$index]['paced'])) continue;
+            $firedNow += $n;
+            if ((int)$context['guns'][$index]['weapon']->getLoadingTime() <= 2) $backAfter += $n;
+        }
+        $loaded = max(0, $counts['ready'][0] - $firedNow) + $counts['ready'][1];
+        return max(0, $loaded + $counts['ready'][2] + $backAfter - intdiv($counts['battery'], 2));
     }
 
     /* What gun $index ($weapon) should do to enemy $e ($target) from the hex the ship stands in, ARC LEFT OUT (AIView::estimate,

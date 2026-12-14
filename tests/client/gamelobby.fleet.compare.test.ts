@@ -140,7 +140,9 @@ function blueprint(R: Rand, faction: string, idx: number, kind: string, variantO
             if (kind === 'microsat') s.osat = true;
             break;
         }
-        case 'mine': s.mine = true; s.mineType = R.pick(['A', 'B', 'C']); s.shipSizeClass = R.pick([0, 1]); s.systems = plainSystems(); break;
+        // (G3: a real Mine class extends OSAT, so its blueprint carries osat too - every other mine here does, by id parity so the
+        // seeded stream is unchanged)
+        case 'mine': s.mine = true; s.mineType = R.pick(['A', 'B', 'C']); s.shipSizeClass = R.pick([0, 1]); s.systems = plainSystems(); if (idx % 2 === 0) s.osat = true; break;
         case 'osat': s.osat = true; s.systems = plainSystems(); break;
         case 'base': s.base = true; s.shipSizeClass = 3; s.systems = plainSystems(); break;
         case 'terrain': s.shipSizeClass = 5; s.systems = []; break;
@@ -755,6 +757,18 @@ function run(kind: 'legacy' | 'ts', family: Family, seed: number): Run {
             spies.push(vi.spyOn(Math, 'random').mockImplementation(() => (/gamelobby\.ts/.test(String(new Error().stack)) ? rnd.next() : 0.5)), vi.spyOn(Date, 'now').mockImplementation(() => 1700000000000));
         }
         const gd = world.g.gamedata;
+        if (kind === 'legacy') {
+            // ONE known, deliberate TS-only difference (G3, 2026-12-11 - TACTICAL_AI_PLAN 10.10 "G3 - bases and OSATs"; logged in
+            // TYPESCRIPT_CLIENT_LOG.md "TS-only intended differences"): a CPU player may field a base and an OSAT that is neither a
+            // flight (a MicroSAT) nor a mine, so the port's cpuHullBlock answers null for them where frozen legacy still names "a
+            // base" / "an OSAT". The legacy reference gets exactly that rule in front of its own cpuHullBlock (terrain still first);
+            // every other blueprint - and everything downstream of the answer (data-cpu, the CPU filter) - is still compared.
+            const legacyHull = gd.cpuHullBlock;
+            gd.cpuHullBlock = function (ship: Any) {
+                if (ship.shipSizeClass != 5 && (ship.base || ship.smallBase || (ship.osat && !ship.flight && !ship.mine))) return null;
+                return legacyHull.call(this, ship);
+            };
+        }
         gd.thisplayer = ME;
         gd.gameid = 77;
         gd.slots = JSON.parse(JSON.stringify(fx.slots));

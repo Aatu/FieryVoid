@@ -55,7 +55,7 @@ const DISPLAY: Record<string, string> = {
     stealth: 'Stealth', hangar: 'Hangar', dockingBay: 'Docking Bay', weapon: 'Laser', fighter: 'Fighter'
 };
 
-interface Spec { seed: number; bare: boolean; noGamedata?: boolean }
+interface Spec { seed: number; bare: boolean; noGamedata?: boolean; quiet?: boolean } // quiet: TS-only, see its test
 
 /** The seeded game: ships (with systems, damage, movement, hangars...), slots and gamedata fields. */
 function makeFixture(seed: number) {
@@ -313,13 +313,13 @@ function runSteps(SM: Any, fx: Fixture, spec: Spec, env: Env) {
         'isElint', 'listEscorting', 'shouldBeHidden', 'getTurnDeployed', 'getTurnPlaced', 'isArrivingReinforcement',
         'canManagePowerFromHyperspace', 'getArrivalIniPenalty', 'getStealthToggleForecast', 'isDetected'];
     for (const s of ships) {
-        for (const m of ONE) step(m, [s]);
+        for (const m of ONE) step(m, spec.quiet && m === 'getShipsInSameHex' ? [s, undefined, true] : [s]);
         for (const ability of [R.pick(ABILITIES), R.pick(ABILITIES)]) {
             step('getSpecialAbilitySystem', [s, ability]);
             step('hasSpecialAbility', [s, ability]);
             step('getSpecialAbilityStealth', [s, ability]);
         }
-        step('getShipsInSameHex', [R.chance(0.5) ? null : s, new Offset(R.int(-3, 3), R.int(-3, 3))]);
+        step('getShipsInSameHex', [R.chance(0.5) ? null : s, new Offset(R.int(-3, 3), R.int(-3, 3)), ...(spec.quiet ? [true] : [])]);
         step('isEscorting', [s, R.chance(0.3) ? undefined : R.pick(ships)]);
         // The same unit from another source, its id a string (ids of mid-battle spawns are).
         step('isEscorting', [{ ...s, id: String(s.id) }, R.chance(0.3) ? undefined : R.pick(ships)]);
@@ -414,6 +414,40 @@ describe('client/ships.js (window.shipManager)', () => {
         const ts = runTs(SPECS[0]!);
         expect(ts.shape).toEqual(legacy.shape);
         expect((legacy.shape as Any).keys.length).toBeGreaterThan(40);
+    });
+
+    // Before the per-seed runs: the bare-globals seeds leave a `system` global behind that changes two unrelated
+    // methods (getStructuresDestroyedThisTurn, getOuterReactorDestroyedThisTurn) on the legacy side only.
+    /* TS-only (user 2026-12-12; TYPESCRIPT_CLIENT_LOG.md): getShipsInSameHex's third argument, quiet, makes it a PROBE -
+       the same units listed, without the "You cannot deploy on terrain." popup (DeploymentDock.nearestFreeDeployHex tests
+       hex after hex with it). Legacy has no such argument and ignores it, so its log is compared with its confirm.error
+       calls taken out - and across these seeds it must have made some. */
+    it('quiet: the same answers and calls, without the terrain popup (TS-only)', () => {
+        // A step's calls are logged before its own ['step', name, …] entry, so a getShipsInSameHex popup is a
+        // confirm.error between the previous step entry and that one. Other methods' popups stay compared.
+        const sameHexPopups = (log: unknown[]) => {
+            const out = new Set<number>();
+            let segment: number[] = [];
+            log.forEach((e, i) => {
+                if (Array.isArray(e) && e[0] === 'step') {
+                    if (e[1] === 'getShipsInSameHex') segment.forEach((j) => out.add(j));
+                    segment = [];
+                } else if (Array.isArray(e) && e[0] === 'confirm.error') segment.push(i);
+            });
+            return out;
+        };
+        let popups = 0;
+        for (const seed of SEEDS.slice(0, 20)) {
+            const spec: Spec = { seed, bare: false, quiet: true };
+            const legacy = runLegacy(spec);
+            const ts = runTs(spec);
+            const legacyPopups = sameHexPopups(legacy.log);
+            popups += legacyPopups.size;
+            expect([...sameHexPopups(ts.log)], `seed ${seed}`).toEqual([]);
+            expect(ts.log, `seed ${seed}`).toEqual(legacy.log.filter((_e, i) => !legacyPopups.has(i)));
+            expect(ts.state).toEqual(legacy.state);
+        }
+        expect(popups).toBeGreaterThanOrEqual(5);
     });
 
     describe.each(SPECS.map((s) => [`seed ${s.seed}${s.bare ? ' with system/hexgrid globals' : ''}${s.noGamedata ? ' without gamedata' : ''}`, s] as const))('%s', (_label, spec) => {

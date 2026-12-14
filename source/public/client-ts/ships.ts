@@ -1140,7 +1140,9 @@ export function createShipManager() {
     },
 
     //Only used for Deployment checks to prevent ships deploying on same hex (or now allow for later Deployments) - DK
-    getShipsInSameHex: function getShipsInSameHex(ship: Ship, pos1?: Offset) {
+    //quiet (TS-only, 2026-12-12): a PROBE, not a placement - no "You cannot deploy on terrain." popup. For
+    //DeploymentDock.nearestFreeDeployHex, which tests hex after hex for an undocked flight.
+    getShipsInSameHex: function getShipsInSameHex(ship: Ship, pos1?: Offset, quiet?: boolean) {
 
         // Legacy `if (!pos1) var pos1 = ...`: a `var` redeclaring a parameter is the same binding.
         if (!pos1) pos1 = window.shipManager.getShipPosition(ship);
@@ -1154,7 +1156,7 @@ export function createShipManager() {
            because callers use that list for their own occupancy decisions.
            A null ship is legal here - window.validateMineDeploymentHex passes one - and
            isArrivingReinforcement answers false for it. */
-        let arrivingReinforcement = window.shipManager.isArrivingReinforcement(ship);
+        let noToast = quiet || window.shipManager.isArrivingReinforcement(ship);
 
         let shipsInHex = Array();
         for (const ship2 of Object.values(window.gamedata.ships || [])) {
@@ -1205,7 +1207,7 @@ export function createShipManager() {
 
             if (collides) {
                 shipsInHex.push(ship2);
-                if (!arrivingReinforcement) (window.confirm as typeof confirm).error("You cannot deploy on terrain.");
+                if (!noToast) (window.confirm as typeof confirm).error("You cannot deploy on terrain.");
                 continue; // Collision found, skip center check for this ship
             }
 
@@ -1215,7 +1217,7 @@ export function createShipManager() {
             if (pos1.equals(pos2)) {
                 if (window.gamedata.isTerrain(ship2.shipSizeClass, ship2.userid)) {
                     shipsInHex.push(ship2);
-                    if (!arrivingReinforcement) (window.confirm as typeof confirm).error("You cannot deploy on terrain.");
+                    if (!noToast) (window.confirm as typeof confirm).error("You cannot deploy on terrain.");
                 } else {
                     shipsInHex.push(ship2);
                 }

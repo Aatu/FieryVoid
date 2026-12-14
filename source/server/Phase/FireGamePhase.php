@@ -80,6 +80,8 @@ class FireGamePhase implements Phase
 
         $newFireOrders = $servergamedata->getNewFireOrders();
         $dbManager->submitFireorders($servergamedata->id, $newFireOrders, $servergamedata->turn, 3);
+        //EM_STORM_PLAN.md: the storm just rolled for next turn logs under next turn, which the line above skips
+        if (TacGamedata::$emStormPresent) EMStorm::submitNextTurnLog($servergamedata, $dbManager);
         $dbManager->updateFireOrders($servergamedata->getUpdatedFireOrders());
 
         // Copy new fire orders to the local $gameData object so subsequent loading calculations can access them

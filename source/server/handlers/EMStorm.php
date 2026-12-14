@@ -13,6 +13,8 @@
  *                         Before Pass 1 so an attack's forced critical roll (Burst Beam's "+4") is rolled by Pass 1.
  *   resolveDeployment() - from DeploymentGamePhase::advance: every unit whose first turn is this one (turn 1:
  *                         everybody), stamped turn T-1, in force turn T. It rolls its own critical rolls.
+ * Each unit's combat-log line is filed under the turn the storm is in force (logResult), so turn 1's log shows only
+ * turn 1's storm; the end-of-turn sweep's lines are saved by submitNextTurnLog().
  *
  * ⭐ EVERY CALLER TESTS TacGamedata::$emStormPresent FIRST. Nothing in here checks it again.
  * ⚠️ Never branch on $gamedata->phase in here: an advance() has already set the next phase.
@@ -77,6 +79,19 @@ class EMStorm
 
         $dbManager->submitCriticals($gamedata->id, $gamedata->getUpdatedCriticals(), $turn);
         $dbManager->submitFireorders($gamedata->id, $gamedata->getNewFireOrders(), $turn, 2);
+    }
+
+    /* FireGamePhase::advance, straight after its own submitFireorders (so after reportForcedRolls has filled in the
+       "+4" results): the end-of-turn sweep's log lines are filed under NEXT turn (logResult), and submitFireorders
+       saves only the turn it is given - so this saves them, under that turn. Phase 3: a 'normal' order is kept there. */
+    public static function submitNextTurnLog($gamedata, $dbManager){
+        $next = (int)$gamedata->turn + 1;
+        $orders = array();
+        foreach ($gamedata->getNewFireOrders() as $order){
+            if ($order->damageclass === self::LOG_CLASS && (int)$order->turn === $next) $orders[] = $order;
+        }
+        if (empty($orders)) return;
+        $dbManager->submitFireorders($gamedata->id, $orders, $next, 3);
     }
 
     /* Mines and terrain are immune (user). A destroyed unit, a docked flight (its craft read as destroyed) and a
@@ -386,14 +401,16 @@ class EMStorm
 
     /* One combat-log line per unit (D15): a technical fire order on the unit's own Ramming Attack, at itself, rolled 1
        (the printed log drops rolled 0), 0 shots - the Lucky Captain's and the EDF's shape (howto_create_fire_orders).
-       Firing::isHyperspaceLogOrder keeps it out of the firing: one written at Deployment carries the current turn.
+       Firing::isHyperspaceLogOrder keeps it out of the firing. Filed under the turn the storm is IN FORCE, $stamp+1
+       (user 2026-12-13): the Deployment sweep's line under this turn, the end-of-turn sweep's under the NEXT one -
+       which the Fire advance's own submitFireorders drops, so submitNextTurnLog() saves those.
        Returns the order (null with no host), so the unit's forced critical rolls can report into it. */
     private static function logResult($unit, $gamedata, $stamp, $parts){
         $host = $unit->getSystemByName('RammingAttack');
         if (!$host) foreach ($unit->systems as $system) if ($system instanceof Weapon){ $host = $system; break; }
         if (!$host) return null;
 
-        $order = new FireOrder(-1, 'normal', $unit->id, $unit->id, $host->id, -1, (int)$gamedata->turn, 1,
+        $order = new FireOrder(-1, 'normal', $unit->id, $unit->id, $host->id, -1, (int)$stamp + 1, 1,
             0, 1, 0, 0, 0, 0, 0, self::LOG_CLASS, 10000);
         $order->pubnotes = '<span class="shiplink" data-id="' . (int)$unit->id . '">' . $unit->name . '</span>'
             . ' - turn ' . ($stamp + 1) . ': ' . implode(', ', $parts) . '.';

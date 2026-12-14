@@ -137,7 +137,11 @@ class ShipMover
     private $submarine = false;
     private $lcvSurcharge = 0;
     private $crewMod = 0;
+    /* M1/M14 (Task 7): a non-flight rider (a claw ship) of a larger size class is attached - movement.js isManeuverBlockedByAttachment:
+       no roll, emergency roll, slip, pivot, turn into pivot, turn or gravitic turn. (Its turn rates are in turnCostRate / turnDelayRate.) */
+    private $maneuverBlocked = false;
     private $flight = false;       //a fighter flight: one pool of thrust, no thrusters
+    private $static = null;        //G3: 'base' or 'osat' (staticKind) - the static mode: an OSAT's free turns, a base's forced rotation
     private $jinkLimit = 0;
     private $jinkCost = 1;
     private $overthrust = 0;       //points a thruster may carry over its rating (allowOverthrust); 0 = never
@@ -167,8 +171,14 @@ class ShipMover
     {
         $hull = self::unsupportedHullReason($ship);
         if ($hull !== null) return $hull;
+        return self::situationReason($ship, $turn);
+    }
+
+    //unsupportedReason's answers that are not the hull's: why this unit, of a kind that is moved, gets no mover now (G3: statics too).
+    private static function situationReason($ship, $turn)
+    {
         if (!empty($ship->attached)) return 'riding another unit';
-        if (!empty($ship->hasAttached)) return 'carrying another unit';
+        //(carrying another unit is no reason since M1/M14 Task 7: a host moves, its riders' turn rates and size class modelled - riders())
         if ($ship->isDestroyed()) return 'destroyed';
         if (!$ship->getLastMovement()) return 'not on the board';
         //(an extended turn owed from last turn is no reason since stage T5f-5: it is completed first thing, or cancelled)
@@ -198,16 +208,76 @@ class ShipMover
         return null;
     }
 
+    /* G3 (2026-12-11, plan 10.10 "G3 - bases and OSATs"): the STATIC kinds a CPU player fields - 'base' (a base or a small base), 'osat'
+       (an OSAT that is neither a flight - a MicroSAT - nor a mine), or null. Asked of a ship in play or of a blueprint (the lobby's
+       static/json flags). ⚠️ unsupportedHullReason keeps answering 'a base' / 'an OSAT' for them: it has TWO meanings - "a CPU player
+       cannot field this" (AIConfig::cpuUnitBlock, which asks this first) and "ShipMover does not plot this as a ship" (EnemyForecast,
+       judge's 'unmodelled', ShipDecider::fleetTable...) - and only the first changed. ShipMover::forStatic moves them. */
+    public static function staticKind($unit)
+    {
+        if (!empty($unit->base) || !empty($unit->smallBase)) return 'base';
+        if (!empty($unit->osat) && empty($unit->flight) && empty($unit->mine)) return 'osat';
+        return null;
+    }
+
     //The mover for one of the bot's ships in the game as loaded, or null (see unsupportedReason).
     public static function forShip($ship, TacGamedata $gamedata)
     {
         if (self::unsupportedReason($ship, $gamedata->turn) !== null) return null;
-        return new ShipMover($ship, $gamedata->turn, AIOrderBuilder::initiativeOrder($ship, $gamedata));
+        return new ShipMover($ship, $gamedata->turn, AIOrderBuilder::initiativeOrder($ship, $gamedata), self::riders($ship, $gamedata));
+    }
+
+    /* G3: the mover for one of the bot's STATIC units (staticKind - a base, an OSAT) in the game as loaded, or null - not static, or
+       riding / carrying / destroyed / not on the board / already given orders this turn (unsupportedReason's other answers). Its
+       plans are staticPlans(): an OSAT's facings (the page's free OSAT turns), a base's forced rotation (forcedRotation). */
+    public static function forStatic($ship, TacGamedata $gamedata)
+    {
+        if (self::staticKind($ship) === null || self::situationReason($ship, $gamedata->turn) !== null) return null;
+        return new ShipMover($ship, $gamedata->turn, AIOrderBuilder::initiativeOrder($ship, $gamedata), self::riders($ship, $gamedata));
+    }
+
+    //G3: 'base', 'osat' (this mover is in static mode - staticPlans()) or null.
+    public function staticMode()
+    {
+        return $this->static;
+    }
+
+    /* G3: a static unit's plans, in enumerate()'s shape, "stay" first. An OSAT: one per facing it can reach this turn - 1..3 turns
+       right, 1..2 left (the shorter way; 180 degrees by the right), each given by apply() so every row is the page's; as many as
+       canTurn allows (a destroyed thruster: none; OSatThrusterCrit: one at most - none when the last row is a turn). A base: its one
+       plan, the forced rotation (the constructor's). Not static: none. */
+    public function staticPlans()
+    {
+        if ($this->static === null) return array();
+        $plans = array($this->plan());
+        if ($this->static !== 'osat') return $plans;
+        foreach (array(array(self::TURN_RIGHT, 3), array(self::TURN_LEFT, 2)) as $way) {
+            $mover = clone $this;
+            for ($n = 1; $n <= $way[1]; $n++) {
+                if (!$mover->apply($way[0])) break;
+                $plans[] = $mover->plan();
+            }
+        }
+        return $plans;
+    }
+
+    /* M1/M14 (Task 7): the units attached to $ship (its hasAttached - a host's riders), as the page finds them (gamedata.getShip; one
+       it cannot find counts for nothing). What the constructor's $riders takes. */
+    public static function riders($ship, TacGamedata $gamedata)
+    {
+        $list = array();
+        foreach ((empty($ship->hasAttached) ? array() : array_keys($ship->hasAttached)) as $id) {
+            $rider = $gamedata->getShipById($id);
+            if ($rider) $list[] = $rider;
+        }
+        return $list;
     }
 
     /* Direct construction is for the harness, which has no game: $ship is a server ship object
-       with its movement rows loaded, $turn the turn being plotted. */
-    public function __construct($ship, $turn, $atInitiative = 0)
+       with its movement rows loaded, $turn the turn being plotted. $riders (M1/M14 Task 7): the units attached to it (riders()) -
+       a host's turn rates add every non-flight rider's, and a larger one blocks its manoeuvres (getTurnCost / getTurnDelayCost /
+       isManeuverBlockedByAttachment). */
+    public function __construct($ship, $turn, $atInitiative = 0, array $riders = array())
     {
         $this->ship = $ship;
         $this->turn = (int)$turn;
@@ -227,11 +297,21 @@ class ShipMover
 
         $this->agile = !empty($ship->agile);
         $this->gravitic = !empty($ship->gravitic);
-        $this->turnCostRate = round((float)$ship->turncost * 100) / 100;            //getTurnCost
-        $this->turnDelayRate = round((float)$ship->turndelaycost * 100) / 100;      //getTurnDelayCost
+        //getTurnCost / getTurnDelayCost: the rates plus every non-flight rider's (M1/M14 Task 7), rounded to hundredths after the sum
+        $turnCost = (float)$ship->turncost;
+        $turnDelay = (float)$ship->turndelaycost;
+        foreach ($riders as $rider) {
+            if (!$rider || $rider instanceof FighterFlight) continue;
+            $turnCost += (float)$rider->turncost;
+            $turnDelay += (float)$rider->turndelaycost;
+            if ((int)$rider->shipSizeClass > (int)$ship->shipSizeClass) $this->maneuverBlocked = true; //isManeuverBlockedByAttachment
+        }
+        $this->turnCostRate = round($turnCost * 100) / 100;
+        $this->turnDelayRate = round($turnDelay * 100) / 100;
         $this->accelCost = (float)$ship->accelcost;
         $this->submarine = !empty($ship->submarine);
         $this->flight = ($ship instanceof FighterFlight);
+        $this->static = self::staticKind($ship);
         $this->lcvSurcharge = (!$this->flight && !empty($ship->LCVCarrier)) ? (int)HangarOps::dockedLCVCount($ship) : 0;
         $this->crewMod = (int)$ship->getCrewTurnDelayModifier();
         if ($this->flight) {
@@ -248,6 +328,29 @@ class ShipMover
         foreach ($this->thrusters as $id => $thruster) $this->carried[$id] = $this->channeledEffective($id);
         $this->forcedPivot();
         $this->forcedExtendedCancel(); //after the forced pivot (EXTENDED_TURNS_PLAN.md T19): its payability sees that facing
+        $this->forcedRotation();       //G3: a base's
+    }
+
+    /* G3 - doRotate: what the page does when a BASE becomes active (MovementPhaseStrategy doForcedMovementForActiveShip: a base that is
+       not nonRotating, every Movement phase of a turn > 0): one FORCED, committed row, rotateLeft when the deploy row's value (the
+       page's getRotationMove - movement[1]) is -1, rotateRight when 1, facing and heading one step on that way, the last row's place
+       and speed, no thrust. Not an order: actions() leaves it out. The page writes it again on every activation (doRotate is not
+       idempotent); the bot writes ONE - none when this turn already has one (a resumed activation). A value of 0 (the page would write
+       a row of an undefined type) gives none: the bot always deploys a rotating base with -1 or 1 (FleetDeployer::staticPlan). */
+    private function forcedRotation()
+    {
+        if ($this->static !== 'base' || !empty($this->ship->nonRotating) || $this->turn <= 0 || !isset($this->rows[1])) return;
+        $step = (int)$this->rows[1]['value'];
+        if ($step != -1 && $step != 1) return;
+        foreach ($this->rows as $row) {
+            if ($row['turn'] == $this->turn && ($row['type'] === 'rotateLeft' || $row['type'] === 'rotateRight')) return; //alreadyDone
+        }
+        $last = $this->rows[count($this->rows) - 1];
+        $facing = Mathlib::addToHexFacing($last['facing'], $step);
+        $row = $this->newRow(($step == -1) ? 'rotateLeft' : 'rotateRight', $last['q'], $last['r'], $last['speed'], $facing, $facing, array(null, null, null, null, null), 0);
+        $row['forced'] = true;
+        $row['commit'] = true;
+        $this->rows[] = $row;
     }
 
     /* doForcedExtendedTurnCancel (stage T5f-5) - what the page does when the ship becomes active, after doForcedPivot: an
@@ -525,6 +628,12 @@ class ShipMover
        canMove. The harness compares these with the real client. */
     public function clientOffers()
     {
+        if ($this->static !== null) { //G3: a base offers nothing; an OSAT its turns (canTurn's OSAT branch)
+            $turn = ($this->static === 'osat') && $this->canTurn();
+            return array(self::ACCEL => false, self::DECEL => false, self::TURN_LEFT => $turn, self::TURN_RIGHT => $turn, self::SLIP_LEFT => false,
+                self::SLIP_RIGHT => false, self::MOVE => false, self::PIVOT_LEFT => false, self::PIVOT_RIGHT => false, self::ROLL => false,
+                self::EXTEND_LEFT => false, self::EXTEND_RIGHT => false, self::COMPLETE_EXTENDED => false, self::JUMP_OUT => false);
+        }
         $speed = $this->canChangeSpeed();
         $offers = array(
             self::ACCEL => $speed,
@@ -555,6 +664,8 @@ class ShipMover
        left out. Returns false, with nothing changed, when the order is not legal or not payable. */
     public function apply($action, $extraThrust = 0)
     {
+        //G3: a static unit takes no order but an OSAT's turn
+        if ($this->static !== null && !($this->static === 'osat' && ($action === self::TURN_LEFT || $action === self::TURN_RIGHT))) return false;
         switch ($action) {
             case self::ACCEL: return $this->changeSpeed(true);
             case self::DECEL: return $this->changeSpeed(false);
@@ -814,6 +925,10 @@ class ShipMover
                 for ($id = 0; $id <= $top; $id++) $assigned[] = isset($row['assignedThrust'][$id]) ? (int)$row['assignedThrust'][$id] : null;
             }
             $entry['assignedThrust'] = $assigned;
+            if (!empty($row['osatTurn'])) { //G3: as the page posts an OSAT's turn (doNormalTurn)
+                $entry['requiredThrust'] = 0;
+                $entry['assignedThrust'] = array(null);
+            }
             $out[] = $entry;
         }
         return $out;
@@ -1188,13 +1303,13 @@ class ShipMover
 
     /* G1 (2026-11-27): the mover for $ship's NEXT turn, from the game as loaded after it has moved this turn (the Fire phase) - the
        page's activation played on it (the forced pivot, then an owed extended turn it can no longer complete cancelled). Null for a
-       unit ShipMover never plots (unsupportedHullReason), or one riding or carrying another, destroyed or off the board. A forecast's
-       tool, never a plan to submit: no row of it is ever posted. */
+       unit ShipMover never plots (unsupportedHullReason), or one riding another (a host moves since M1/M14 Task 7, its riders with it),
+       destroyed or off the board. A forecast's tool, never a plan to submit: no row of it is ever posted. */
     public static function forNextTurn($ship, TacGamedata $gamedata)
     {
-        if (self::unsupportedHullReason($ship) !== null || !empty($ship->attached) || !empty($ship->hasAttached)) return null;
+        if (self::unsupportedHullReason($ship) !== null || !empty($ship->attached)) return null;
         if ($ship->isDestroyed() || !$ship->getLastMovement()) return null;
-        $mover = new ShipMover($ship, $gamedata->turn, AIOrderBuilder::initiativeOrder($ship, $gamedata));
+        $mover = new ShipMover($ship, $gamedata->turn, AIOrderBuilder::initiativeOrder($ship, $gamedata), self::riders($ship, $gamedata));
         $next = $mover->nextTurnMover();
         $next->forcedExtendedCancel();
         return $next;
@@ -1305,6 +1420,20 @@ class ShipMover
     private function turn($right, $extraThrust, $graviticFlight = false)
     {
         if (!$this->canTurn()) return false;
+
+        /* G3 - doNormalTurn of an OSAT (doTurn never asks canTurn for one: the arrows are its gate): facing AND heading one step,
+           requiredThrust 0 (the number - TYPE-ODDITY on the page), assignedThrust [undefined], committed, nothing paid. Held here as
+           an empty requirement marked 'osatTurn'; rows() posts it as the page does. */
+        if ($this->static === 'osat') {
+            $last = $this->rows[count($this->rows) - 1];
+            $step = $right ? 1 : -1;
+            $row = $this->newRow($right ? 'turnright' : 'turnleft', $last['q'], $last['r'], $last['speed'], Mathlib::addToHexFacing($last['heading'], $step),
+                Mathlib::addToHexFacing($last['facing'], $step), array(), 0);
+            $row['commit'] = true;
+            $row['osatTurn'] = true;
+            $this->rows[] = $row;
+            return true;
+        }
 
         $required = $this->turnRequirement($right);
         $last = $this->rows[count($this->rows) - 1];
@@ -1530,7 +1659,22 @@ class ShipMover
     private function canTurn($ignoreThrust = false)
     {
         if ($this->hasJumpedOut()) return false;
+        if ($this->maneuverBlocked) return false; //M1/M14 Task 7: isManeuverBlockedByAttachment - asked before the page's OSAT branch, as it is
         if ($this->extendedForbids('turnleft')) return false; //(both sides are on the list: the answer is the same for either)
+        /* G3 - the page's OSAT branch (an OSAT that is not a MicroSAT): every system named 'thruster' - destroyed: no turn; its FIRST
+           critical OSatThrusterCrit and the LAST row (any turn - getLastMove) a turn: no turn. Otherwise a turn, whatever the
+           thrust, delay or attitude. A base never turns. */
+        if ($this->static === 'osat') {
+            $last = $this->rows[count($this->rows) - 1];
+            foreach ($this->ship->systems as $system) {
+                if ($system->name !== 'thruster') continue;
+                if ($system->isDestroyed()) return false;
+                $criticals = array_values($system->criticals);
+                if (count($criticals) > 0 && $criticals[0]->phpclass === 'OSatThrusterCrit' && ($last['type'] === 'turnleft' || $last['type'] === 'turnright')) return false;
+            }
+            return true;
+        }
+        if ($this->static === 'base') return false;
         if ($this->adrift || $this->engineDestroyed) return false;
         if (!$this->gravitic && $this->isRolling()) return false;
 
@@ -1694,6 +1838,7 @@ class ShipMover
     //canSlip (a gravitic drive may slip while rolling)
     private function canSlip($right)
     {
+        if ($this->maneuverBlocked) return false; //M1/M14 Task 7: isManeuverBlockedByAttachment
         if ($this->extendedForbids($right ? 'slipright' : 'slipleft')) return false;
         if ($this->adrift || $this->engineDestroyed) return false;
         if (!$this->gravitic && $this->isRolling()) return false;
@@ -1732,6 +1877,7 @@ class ShipMover
         /* The bot plots a flight's pivots in the Fire phase only (combat pivots). The page also lets a flight pivot in the Movement
            phase (canPivot, gamephase 2: its pivot cost from the pool) - so JUDGING takes one, under the same gate as a ship's. */
         if ($this->flight && $this->posted === null) return false;
+        if ($this->maneuverBlocked) return false; //M1/M14 Task 7: isManeuverBlockedByAttachment
         if ($this->extendedForbids($right ? 'pivotright' : 'pivotleft')) return false;
         if ($this->adrift || $this->engineDestroyed) return false;
         if (!$this->gravitic && $this->isRolling()) return false;
@@ -1753,6 +1899,7 @@ class ShipMover
     {
         if ($this->hasJumpedOut()) return false;
         if ($this->flight) return false;
+        if ($this->maneuverBlocked) return false; //M1/M14 Task 7: isManeuverBlockedByAttachment
         if ($this->extendedForbids('roll')) return false;
         if ($this->adrift || $this->engineDestroyed) return false;
         if ($this->rollCost > $this->remainingEngineThrust()) return false;
@@ -2513,8 +2660,11 @@ class ShipMover
     /* Judge a Movement commit. $ship: the AUTHORITATIVE unit, its stored movement as loaded (this turn's preturn rows and the
        loader's forced jinks with it); $submitted: the posted MovementOrders. Only rows submitMovement stores are judged.
        Returns array('refused' => index in $submitted of the first row refused - count($submitted) when the rows stop short of
-       the unit's speed - or null, 'reason' => why, 'unmodelled' => why the unit or the rest of its move is not judged, or null). */
-    public static function judge($ship, array $submitted, $turn)
+       the unit's speed - or null, 'reason' => why, 'unmodelled' => why the unit or the rest of its move is not judged, or null).
+       $riders (M1/M14 Task 7): the units attached to $ship (riders()). A HOST is judged only when they are given - the page's turn
+       cost adds its non-flight riders', so judged without them a host's turn would read as a row the page does not build; until the
+       caller passes them (handlers/movement.php judgeMovement does not), a host stays 'unmodelled', as before. */
+    public static function judge($ship, array $submitted, $turn, $riders = null)
     {
         $verdict = array('refused' => null, 'reason' => null, 'unmodelled' => null);
         $turn = (int)$turn;
@@ -2526,14 +2676,14 @@ class ShipMover
 
         $why = self::unsupportedHullReason($ship);
         if ($why === null && !empty($ship->attached)) $why = 'riding another unit';
-        if ($why === null && !empty($ship->hasAttached)) $why = "carrying another unit (the page's turn cost adds its riders')";
+        if ($why === null && !empty($ship->hasAttached) && $riders === null) $why = "carrying another unit (the page's turn cost adds its riders' - not given)";
         if ($why === null && !$ship->getLastTurnMovement($turn)) $why = 'no row before this turn';
         if ($why !== null) {
             $verdict['unmodelled'] = $why;
             return $verdict;
         }
 
-        $mover = new ShipMover($ship, $turn);
+        $mover = new ShipMover($ship, $turn, 0, is_array($riders) ? $riders : array());
         $mover->judgeAllowances();
         $forced = array_slice($mover->rows, $mover->loadedCount); //the page's own at activation: the forced pivot, the extended-turn cancel
 
@@ -2889,6 +3039,7 @@ class ShipMover
     private function turnIntoPivot($right)
     {
         if ($this->flight || $this->hasJumpedOut() || $this->extendedForbids($right ? 'turnright' : 'turnleft')) return false;
+        if ($this->maneuverBlocked) return false; //M1/M14 Task 7: isManeuverBlockedByAttachment
         if (!$this->isOutOfAlignment()) return false;
         if ($this->isRolling() && !$this->gravitic) return false;
         if ($this->currentTurnDelay() > 0) return false;
@@ -2909,6 +3060,7 @@ class ShipMover
     private function emergencyRoll()
     {
         if ($this->flight || !empty($this->ship->osat) || $this->hasJumpedOut() || $this->extendedForbids('roll')) return false;
+        if ($this->maneuverBlocked) return false; //M1/M14 Task 7: isManeuverBlockedByAttachment
         if ($this->adrift || $this->engineDestroyed || $this->rollCost > $this->remainingEngineThrust()) return false;
         $rolling = $this->isRolling();
         if (!$this->isRollingForIcon() && $rolling) return false;
@@ -2926,6 +3078,7 @@ class ShipMover
     private function graviticFlightTurn($right)
     {
         if (!$this->flight || !$this->gravitic) return false;
+        if ($this->maneuverBlocked) return false; //M1/M14 Task 7: isManeuverBlockedByAttachment
         if (!$this->isGoingBackwards() && !$this->isOutOfAlignment()) return false;
         return $this->turn($right, 0, true);
     }

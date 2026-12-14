@@ -191,6 +191,12 @@
     font-weight: bold;
 }
 
+/* A dialog's lead question in the house white, so it stands out from the explanation under it
+   (the Start Minesweeping confirm, ShipMovementCallbacks.minesweepCallback). */
+.confirm .confirm-lead {
+    color: var(--fv-text-bright);
+}
+
 /* This variant already used the SCS panel fill before item 6 — it is the precedent the
    base .confirm rule above now follows. */
 .confirm.warning {

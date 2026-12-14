@@ -266,6 +266,10 @@
     <li>Units that are off the board but still yours - <b>docked flights</b> and <b>reinforcements waiting in
       hyperspace</b> - open their ship window on <i>either</i> click, since there is nowhere to scroll to. For a docked
       flight, that window is the only way to see what is actually in the bay.</li>
+    <li>Units that have <b>not arrived yet</b> are listed in full only for their own team. Everyone else - opponents
+      and anyone watching - sees a single summary line with a unit count and a points total: <i>Reinforcements</i> for
+      units waiting in hyperspace, <i>Delayed Deployment</i> for a <a href="#delayed">Delayed Deployment Slot</a> whose
+      turn has not come. The ships themselves appear when they arrive.</li>
     <li><b>Destroyed and jumped units are inert</b>: no highlight and no window. They are gone from the battle, and there
       is nothing left to inspect.</li>
     <li><b>On map only</b> hides everything not currently on the board - destroyed, jumped, docked, and reinforcements
@@ -880,11 +884,13 @@
     <li><b>Your opponents get one turn of warning.</b> From the moment you commit that Deployment Phase, every hex you
       chose is marked on the map for <i>all</i> players with a blue <b>Jump Point</b> hex. Arrivals no longer
       materialise out of nowhere: the enemy can see where a jump point is about to open, and has a turn to react. Only the
-      hex is revealed, not what is coming through it (though the fleet list has always shown what a delayed slot
-      contains, under a <i>[Deploys on Turn N]</i> header). A Jump Point appears even for stealthed units - the jump point
+      hex is revealed, not what is coming through it. A Jump Point appears even for stealthed units - the jump point
       itself is visible, even if what arrives through it may not be.</li>
-    <li>Any unit that has not arrived yet shows a cyan <b>Deploying on Turn N</b> banner in its ship window, and is listed
-      in the fleet list under a <i>[Deploys on Turn N]</i> header.</li>
+    <li><b>What arrives stays secret until it arrives.</b> In the FLEET INFO tab your opponents (and anyone watching)
+      see only a <i>Delayed Deployment - N units, X CP</i> line under your fleet's <i>Deploys T N</i> header - not which
+      ships, not their classes. Your own team sees the full list. The ships themselves appear on the turn they arrive.</li>
+    <li>Any unit that has not arrived yet shows a cyan <b>Deploying on Turn N</b> banner in its ship window, and its own
+      team sees it listed in the fleet list under the slot's <i>Deploys T N</i> header.</li>
     <li>Fighters and LCVs in a delayed slot can be <b>deployed inside the hangars and rails</b> of a carrier from the same
       slot, arranged in that slot's Deployment Phase in the usual way.</li>
     <li>Ships that would normally set systems on Turn 1 (Hyach Specialists, for example) set them in their Deployment
@@ -1082,11 +1088,12 @@
   </ul>
 
   <h3>Deployment</h3>
-  <p>In the Deployment Phase you can deploy fighters inside a ship's hangar: click the ship's hex and choose the blue
-    <b>Dock...</b> option. If the fighters are already deployed in the carrier's hex, you can instead use the ship's
-    <b>Deploy Flights in Hangar</b> tooltip button, or click the Hangar system icon in its SCS. Reinforcement flights
-    arriving on later turns can dock into an already-deployed carrier the same way. Some fighters, such as Orieni
-    Hunter-Killers, MUST start the game deployed in hangars.</p>
+  <p>In the Deployment Phase you can deploy fighters inside a ship's hangar: select the flight, click the ship's hex
+    and choose the blue <b>Dock...</b> option (it only appears when the ship has room for that flight). To take
+    fighters back out before committing, use the ship's <b>Hangar</b> tooltip button, or click the Hangar system icon
+    in its SCS, and uncheck them: they are placed on the nearest free hex next to the ship, inside your deployment
+    zone. Reinforcement flights arriving on later turns can dock into an already-deployed carrier the same way. Some
+    fighters, such as Orieni Hunter-Killers, MUST start the game deployed in hangars.</p>
 
   <h3>Launching craft (Firing Phase)</h3>
   <ul>
@@ -1267,7 +1274,7 @@
       2d10.</li>
     <li><b>Deployment:</b> an LCV may not share a hex with another ship during deployment. To start the battle docked,
       select the LCV and click its carrier: the DOCK button puts it straight onto a chosen rail without placing it on
-      the map. You can undock a deploy-docked LCV from the carrier's <b>Deploy Flights in Hangar</b> menu before
+      the map. You can undock a deploy-docked LCV from the carrier's <b>Hangar</b> menu before
       committing; it then goes back to wherever it was placed, or waits to be placed.</li>
   </ul>
 </section>

@@ -9,6 +9,14 @@
  * each world gets its own copy of the same seeded fleet, and a seeded sequence of API calls runs over
  * both. gamedata, shipManager, webglScene and validateAllDeploymentGlobal are logging stubs built from the
  * same data. Each step's result, the stub log and the final fleet are compared.
+ *
+ * Known, deliberate differences (TS-only, user 2026-12-12; TYPESCRIPT_CLIENT_LOG.md), normalised away:
+ * - the TS DeploymentDock has two more functions, shipHasUndockableDeployDocks and
+ *   carrierAcceptsFlightDeployDock (left out of the key comparison);
+ * - unqueueDeployStartDock re-places an undocked flight on the nearest free hex BESIDE its carrier, where
+ *   legacy put it on the carrier's own hex. Its one call out, shipManager.movement.deploy (the only
+ *   movement.deploy call in DeploymentDock), is dropped from both logs. The TS rule itself is tested in
+ *   deploymentDockUndock.test.ts.
  */
 import { afterAll, afterEach, describe, expect, it } from 'vitest';
 import { loadPortedFiles } from '../../source/public/client-ts/publish';
@@ -316,7 +324,8 @@ describe('DeploymentDock', () => {
         const fleet = makeFleet(1);
         const legacy = createLegacyWorld([HANGAR_FILE, DOCK_FILE], stubs(fleet, [], String));
         loadPortedFiles([HANGAR_FILE, DOCK_FILE], window);
-        expect(Object.keys(window.DeploymentDock)).toEqual(Object.keys(legacy.DeploymentDock));
+        const TS_ONLY = ['shipHasUndockableDeployDocks', 'carrierAcceptsFlightDeployDock'];
+        expect(Object.keys(window.DeploymentDock).filter((k) => !TS_ONLY.includes(k))).toEqual(Object.keys(legacy.DeploymentDock));
         expect(DOCK_GLOBALS.map((n) => (window as Any)[n].name)).toEqual(DOCK_GLOBALS.map((n) => legacy[n].name));
     });
 
@@ -363,7 +372,8 @@ describe('DeploymentDock', () => {
             const tsResults = runOps(window.DeploymentDock, window, tsFleet, steps, tsLog);
 
             for (let i = 0; i < steps.length; i++) expect(tsResults[i], `seed ${seed}, step ${i}`).toEqual(legacyResults[i]);
-            expect(toPlain(tsLog), `seed ${seed} log`).toEqual(toPlain(legacyLog));
+            const withoutRePlacement = (log: unknown[]) => toPlain(log.filter((e) => !(Array.isArray(e) && e[0] === 'movement.deploy'))); // see the header
+            expect(withoutRePlacement(tsLog), `seed ${seed} log`).toEqual(withoutRePlacement(legacyLog));
             expect(toPlain(tsFleet.ships), `seed ${seed} fleet`).toEqual(toPlain(legacyFleet.ships));
 
             for (const x of legacyResults as Any[]) { const k = x[0] + ':' + ('threw' in x[1] ? 'threw' : JSON.stringify(x[1].ok)?.slice(0, 20)); STATS[k] = (STATS[k] || 0) + 1; }

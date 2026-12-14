@@ -19,7 +19,8 @@
 class Posture
 {
     /* The last assessment (assess()), for TacticalAI::play: array('fight' => can any unit damage an enemy, 'able' => how many can,
-       'units' => how many units the side has on the board, 'seen' => visible enemies, 'own' / 'enemy' => fleet value). */
+       'units' => how many units the side has on the board, 'seen' => visible enemies, 'own' / 'enemy' => fleet value, 'base' => a
+       base of the side still stands - G3). */
     public static $last = null;
 
     /* The side's assessment, on the bot's masked view. Mines are not counted either way: they fire by themselves and decide
@@ -37,21 +38,26 @@ class Posture
         $own = 0;
         $able = 0;
         $units = 0;
+        $base = false;
         foreach ($view->myUnits() as $unit) {
             if (!empty($unit->mine)) continue;
             $units++;
             $own += $view->value($unit);
             if (count($enemies) > 0 && self::canFight($view, $unit, $enemies)) $able++;
+            if (ShipMover::staticKind($unit) === 'base' && !$unit->isDestroyed()) $base = true;
         }
 
-        return self::$last = array('fight' => $able > 0, 'able' => $able, 'units' => $units, 'seen' => count($enemies), 'own' => $own, 'enemy' => $enemyValue);
+        return self::$last = array('fight' => $able > 0, 'able' => $able, 'units' => $units, 'seen' => count($enemies), 'own' => $own, 'enemy' => $enemyValue,
+            'base' => $base);
     }
 
     /* Should the side surrender now? $assessment from assess(); $run = how many turns in a row, ending LAST turn, it could not fight.
        The ruling: this is the second such turn (or later), it is behind on value, and it is turn 3 or later. A turn with no enemy in
-       sight says nothing either way (a cloaked enemy is not a beaten one) - see run(). */
+       sight says nothing either way (a cloaked enemy is not a beaten one) - see run(). G3 (the user, 2026-12-11): "a CPU player with an
+       undestroyed base should never surrender". */
     public static function surrender(array $assessment, $turn, $run)
     {
+        if (!empty($assessment['base'])) return false;
         if ((int)$turn < AIConfig::SURRENDER_EARLIEST_TURN) return false;
         if ($assessment['seen'] == 0 || $assessment['fight']) return false;
         if ($assessment['own'] >= $assessment['enemy']) return false;
@@ -80,7 +86,7 @@ class Posture
         if (!($unit instanceof FighterFlight) && $unit->isDisabled()) return false;
 
         $guns = self::usableGuns($view, $unit);
-        if (count($guns) == 0) return self::canRam($unit, $enemies, $turns);
+        if (count($guns) == 0) return self::canRam($unit, $enemies, $turns) || self::canBoard($view, $unit, $enemies, $turns);
 
         $turn = $view->turn;
         $points = ($unit instanceof FighterFlight) ? 0 : EWDecider::points($unit, $turn);
@@ -129,6 +135,31 @@ class Posture
         return false;
     }
 
+    /* M1/M14 (plans/M1_M14_BOARDING_IMPL.md Task 5): a unit with boarders - marines left in a live pod, a Grappling Claw not destroyed
+       (BoardingDecider::boarders) - can fight while an enemy SHIP it may board could be in its hex this turn, both closing as hard as they
+       can (canRam's reach). The ship as BoardingDecider::quarries takes it, less this turn's who-moved-first test of a claw ship (a reach over
+       turns): boardable (no flight, mine or terrain), not destroyed or captured, no Advanced Armour; a claw ship's no factionAge > 2. */
+    private static function canBoard(AIView $view, $unit, array $enemies, $turns = 1)
+    {
+        if (count(BoardingDecider::boarders($view, $unit)) == 0) return false;
+        $claw = !($unit instanceof FighterFlight);
+        if (!empty($unit->attached)) {
+            //attached: it never detaches (no AI detach; the engine frees it only from a destroyed host), so its host is all it can board -
+            //pods stuck on a hull the side has captured cannot fight (final review #3)
+            $keys = array_keys($unit->attached);
+            $host = $view->gamedata->getShipById((int)$keys[0]);
+            return $host !== null && $host->team != $unit->team && BoardingRules::boardable($host) && !$host->isDestroyed()
+                && !BoardingDecider::captured($host, $view->turn) && empty($host->advancedArmor) && (!$claw || (int)$host->factionAge <= 2);
+        }
+        foreach ($enemies as $enemy) {
+            if (!BoardingRules::boardable($enemy) || $enemy->isDestroyed() || BoardingDecider::captured($enemy, $view->turn) || !empty($enemy->advancedArmor)) continue;
+            if ($claw && (int)$enemy->factionAge > 2) continue;
+            $steps = max(1, (int)$turns) * (PowerDecider::maxMove($unit) + PowerDecider::maxMove($enemy)) + AIConfig::POWER_REACH_SLACK;
+            if ($unit->getHexPos()->distanceTo($enemy->getHexPos()) <= $steps) return true;
+        }
+        return false;
+    }
+
     /* The weapons of $unit that could still do damage some turn: not destroyed (nor their craft), not forced off by the game
        (a gun the bot itself switches off for a power deficit is still a gun), with ammunition left; no jump engine, ram, support
        or effect-only weapon, nor one the bot never fires (a hex-targeted one). */
@@ -142,6 +173,8 @@ class Posture
             //(W7: a Proximity Laser is aimed at a hex first and then fires at a ship - ProximityLaserDecider: a gun like any other here)
             if ($gun instanceof JumpEngine || $gun->isRammingAttack || ($gun->hextarget && !($gun instanceof ProximityLaserNew)) || $gun->weaponClass === 'Support') continue;
             if (PowerDecider::forcedOff($gun, $turn)) continue;
+            //M1/M14: marines are no gun - a boarder counts toward fighting only with a quarry within reach (canBoard)
+            if (BoardingRules::isBoarder($gun)) continue;
             //stage T9: a kind the bot never fires (AIView::NEVER_FIRED) does no damage for it - a unit left with only such guns cannot fight
             if (!$view->firesKind($unit, $gun, $mount['fighter'])) continue;
             if ($gun instanceof AmmoMissileRackS || $gun instanceof MissileLauncher || AIView::shellFed($gun)) {

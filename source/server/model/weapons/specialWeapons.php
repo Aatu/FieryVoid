@@ -2654,7 +2654,6 @@ $newFireOrder->notes = "loc:" . ($location ?: 1);
 						if ($shooter::getDustDamage($target->getSpeed(), $target instanceof FighterFlight) <= 0) continue;
 						$orderLocations = $hexEntries[$targetid] ?? array($location);
 					}
-					$ordersToCreate = count($orderLocations);
 
 					foreach ($orderLocations as $n => $orderLocation) {
 						$newFireOrder = new FireOrder(
@@ -2670,7 +2669,7 @@ $newFireOrder->notes = "loc:" . ($orderLocation ?: 1);
 						if ($type === 'MeteoroidCollision') $newFireOrder->notes .= " brg:" . ((((int)($bearings[$targetid] ?? 0)) % 360 + 360) % 360);
 						if ($n == 0) { //one line per terrain unit in the log, however many hexes it was entered through
 							if ($type === 'DustCollision') {
-								$newFireOrder->pubnotes = "<br>DUST! Unit passed through " . $ordersToCreate . " dust " . ($ordersToCreate == 1 ? "hex" : "hexes") . " during its movement.";
+								//no line (user 2026-12-13): the log's one "DUST:" entry says it - see createDustZoneOrders
 							} else if ($overrun) {
 								$newFireOrder->pubnotes = "<br>COLLISION! A drifting " . $driftingKind . " moved into the unit's hex at the start of the turn!";
 							} else {
@@ -3010,7 +3009,7 @@ $newFireOrder->notes = "loc:" . ($orderLocation ?: 1);
 			);
 			$newFireOrder->chosenLocation = $side['loc'] ?: 1; //0 would make damageOneSheet pick by bearing from the zone's parking hex; getStructureSystem falls back to Primary anyway
 			$newFireOrder->notes = "loc:" . ($side['loc'] ?: 1) . " brg:" . $side['bearing'];
-			$newFireOrder->pubnotes = "<br>DUST! Unit moved through dust" . ($rule->isDustEverywhere() ? "" : " in " . count($bearings) . (count($bearings) == 1 ? " hex" : " hexes")) . " this turn.";
+			//no pubnotes (user 2026-12-13): the log prints every unit's dust under one "DUST:" entry, which says it already
 			$newFireOrder->addToDB = true;
 			$this->fireOrders[] = $newFireOrder;
 		}
@@ -10190,6 +10189,19 @@ class GrapplingClaw extends Weapon implements SpecialAbility{
 			return;
 		}
 
+		//An attached claw keeps the section it already holds and stays attached automatically,
+		//exactly as Marines does. Without this it re-rolled its attach chance every turn and
+		//could "miss" while still being attached, and the section was re-rolled with it.
+		//Guarded BEFORE the limit check so a claw is never blocked by its own occupancy, and
+		//BEFORE the initiative check (2026-12-12): initiative only gates ATTACHING - the page
+		//shows an attached claw's automatic hit whatever the initiative, and so does the server now.
+        if (isset($target->hasAttached[$shooter->id])) {
+			$fireOrder->chosenLocation = $target->hasAttached[$shooter->id];
+			$fireOrder->needed = 100;
+			$fireOrder->updated = true;
+			return;
+		}
+
         if($target->iniative > $shooter->iniative){//Should not happen, Front End will prevent.  But just in case.
 			$fireOrder->pubnotes .= "<br> Grappling Claws cannot attach when you have lower Initiative than target.";
 			$fireOrder->needed = 0;
@@ -10206,17 +10218,6 @@ class GrapplingClaw extends Weapon implements SpecialAbility{
 		$speedDifference = abs($targetSpeed - $shooterSpeed);//Calculate absolute difference in speed.
 			
 		$finalSpeedDifference = max(0, $speedDifference);
-
-		//An attached claw keeps the section it already holds and stays attached automatically,
-		//exactly as Marines does. Without this it re-rolled its attach chance every turn and
-		//could "miss" while still being attached, and the section was re-rolled with it.
-		//Guarded BEFORE the limit check so a claw is never blocked by its own occupancy.
-        if (isset($target->hasAttached[$shooter->id])) {
-			$fireOrder->chosenLocation = $target->hasAttached[$shooter->id];
-			$fireOrder->needed = 100;
-			$fireOrder->updated = true;
-			return;
-		}
 
 		//getAttachSection, not getHitSection - see BaseShip::getAttachSection.
         $fireOrder->chosenLocation = $target->getAttachSection($shooter, $fireOrder->turn);

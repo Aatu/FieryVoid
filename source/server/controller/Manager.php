@@ -2252,7 +2252,7 @@ class Manager{
 
     /* AUTO-COMPOSE (TACTICAL_AI_PLAN.md section 8.2, stage T8): a fleet for a CPU slot the creator left EMPTY, committed as the bot the
        way submitFleetForCpuSlot commits a bought one (same guards). FleetComposer builds it for the slot's points
-       (refused when they are unlimited - the user, 2026-11-24) and the game's In-Service Date, of $faction when that is a ready
+       (FleetComposer::UNLIMITED_POINTS when they are unlimited - the user, 2026-12-12) and the game's In-Service Date, of $faction when that is a ready
        faction (the one the creator has open in the Store), else of one drawn from the game and slot - and when that one cannot make
        a clean fleet, of the other ready factions in turn. Refused, naming why, when none can: a game too small or too early for a
        Fleet Checker clean fleet (the creator then buys one by hand). Plain units only: no enhancements, refits or officers. */
@@ -2280,12 +2280,9 @@ class Manager{
                 throw new Exception("That slot is not in this game.");
             $slot = $slots[$slotid];
 
-            /* The user, 2026-11-24: no auto-compose where the game is set to Unlimited Points - the composer builds to spend the
-               slot's points, and an unlimited slot (-1) has none. ⚠️ MIRROR of gamedata.cpuComposeBlock (gamelobby.js). */
-            if (!((int)$slot->points > 0))
-                throw new Exception("Auto-compose is not available in an Unlimited Points game: it builds a fleet to spend the CPU"
-                    . " player's points, and there is no limit to build to. Buy this CPU player's fleet by hand.");
-            $points = (int)$slot->points;
+            /* An Unlimited Points slot (-1) is composed to FleetComposer::UNLIMITED_POINTS, 3,500 (the user, 2026-12-12 - it replaces
+               the 2026-11-24 ruling, which refused it). ⚠️ MIRROR of gamedata.cpuComposeBlock (gamelobby.ts). */
+            $points = ((int)$slot->points > 0) ? (int)$slot->points : FleetComposer::UNLIMITED_POINTS;
             $scenario = self::$dbManager->getGameScenario($gameid);
             $isd = isset($scenario['inServiceDate']) ? (int)$scenario['inServiceDate'] : null;
             $seed = $gameid * 31 + $slotid;
@@ -2323,6 +2320,74 @@ class Manager{
         }
 
         return self::submitShipsForPlayer($gameid, $botId, $turn, $phase, $activeship, $ships, '', $slotid);
+    }
+
+    /* PICK RANDOM FLEET (plans/RANDOM_FLEET_DESIGN.md, the user 2026-12-12): the lobby's button. FleetComposer tops up the slot's
+       fleet with units of $input['faction'] by the AI's own method and rules, working around what is already bought (its 'fixed'
+       units), for the points left - 3,500 where the slot has no limit. NOTHING IS WRITTEN: the page buys each unit itself, as if
+       by hand, and the player edits and readies as ever (Ready judges the fleet as it judges any).
+       $input, from the page (randomFleet.php):
+         slotid    the slot bought for - the viewer's own, or a CPU player's for the game's creator
+         faction   the faction open in the Store
+         isd       the Store's ISD box (the game's own In-Service Date wins when it has one), or null
+         left      the points left to spend (the lobby's cap less its fleet cost); below 0 = no limit
+         bought    the slot's units as FleetComposer::fixedUnits takes them
+       Returns JSON: {"units": [...FleetComposer::compose's, a magazine's server row dropped], "points", "problems"} or {"error"}.
+       Not behind cpuOpponent: it is a player's tool; a CPU slot's picks keep the AI's unit filter. */
+    public static function composeRandomFleet($gameid, $userid, array $input){
+        try {
+            if (!is_numeric($gameid) || !is_numeric($userid)) throw new Exception("Pick Random Fleet is not available.");
+            $gameid = (int)$gameid;
+            $userid = (int)$userid;
+            $slotid = (int)($input['slotid'] ?? 0);
+            self::initDBManager();
+
+            $game = self::$dbManager->getGameRowLight($gameid);
+            if (!$game || $game['status'] !== 'LOBBY')
+                throw new Exception("A random fleet can only be picked while the game is in its lobby.");
+            $slots = self::$dbManager->getSlotsInGame($gameid);
+            if (!isset($slots[$slotid])) throw new Exception("That slot is not in this game.");
+            $slot = $slots[$slotid];
+            $cpuSeats = self::$dbManager->getCpuSeats($gameid);
+            $cpu = isset($cpuSeats[$slotid]);
+            if ((int)$slot->playerid !== $userid && !($cpu && $game['creator'] === $userid))
+                throw new Exception("You cannot buy for that slot.");
+            if ((int)$slot->lastphase >= -2) throw new Exception("That slot has already readied its fleet.");
+
+            //the faction names a file in static/json - never a path
+            $faction = (string)($input['faction'] ?? '');
+            if ($faction === '' || strpbrk($faction, "/\\\0") !== false || strpos($faction, '..') !== false
+                || !is_file(__DIR__ . '/../../public/static/json/' . $faction . '.json'))
+                throw new Exception("That faction has no ships to pick from.");
+
+            $bought = (isset($input['bought']) && is_array($input['bought'])) ? $input['bought'] : array();
+            if (count($bought) > 300) throw new Exception("That fleet is too large to pick a random fleet for.");
+            $fixed = FleetComposer::fixedUnits($bought);
+            $fixedSpent = 0;
+            foreach ($fixed as $unit) $fixedSpent += $unit['paid'];
+
+            $left = is_numeric($input['left'] ?? null) ? (float)$input['left'] : 0;
+            if ($left >= 0 && $left < 1) throw new Exception("No points left to spend.");
+            $points = FleetComposer::budget($left, $fixedSpent);
+
+            $scenario = self::$dbManager->getGameScenario($gameid);
+            $isd = (isset($scenario['inServiceDate']) && (int)$scenario['inServiceDate'] > 0) ? (int)$scenario['inServiceDate']
+                : (is_numeric($input['isd'] ?? null) ? (int)$input['isd'] : null);
+
+            $composed = FleetComposer::compose($faction, $points, $isd, random_int(1, 1000000), array('fixed' => $fixed, 'cpu' => $cpu));
+            if (count($composed['units']) == 0)
+                throw new Exception("No " . $faction . " unit fits the " . (int)floor($points - $fixedSpent) . " points left"
+                    . ($isd ? " by " . $isd : "") . ".");
+
+            $units = array();
+            foreach ($composed['units'] as $unit) {
+                if (is_array($unit['ordnance'])) unset($unit['ordnance']['row']); //the page takes the row from its own blueprint
+                $units[] = $unit;
+            }
+            return json_encode(array('units' => $units, 'points' => $composed['points'], 'problems' => $composed['problems']));
+        } catch (Exception $e) {
+            return json_encode(array("error" => Debug::clientMessage($e)));
+        }
     }
 
     /* The player's Auto-Deploy button (TACTICAL_AI_PLAN.md section 5.2, "Caller 2"): where
