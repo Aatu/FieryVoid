@@ -1090,7 +1090,7 @@ class Weapon extends ShipSystem
 		if($this->exclusive){
 			$kind = $this->ballistic ? 'ballistic' : 'direct-fire';
 			$this->data["Exclusive"] = "Cannot fire on the same turn as its fighter's other " . $kind
-				. " weapons; if fired, the flight cannot intercept that turn";
+				. " weapons; if fired, the fighter also cannot intercept";
 		}
 		//Firing-linked weapons that share a turret (an angular-spread group) note which turret they
 		//are mounted on, so the player sees their fire is tied to the turret's other weapon(s). The

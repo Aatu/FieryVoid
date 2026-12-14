@@ -571,27 +571,8 @@ public function advance(TacGamedata $gameData, DBManager $dbManager)
             if ($ship->getArrivalOrderClaim() !== null) $orderClaims[(int)$ship->id] = $ship->getArrivalOrderClaim();
         }
 
-        //Which of this player's hyperspace units hold a live exit declaration this turn. Read
-        //off the freshly reloaded gamedata, so a rejected declaration is simply not here.
         $openers = array();
-        foreach ($gd->ships as $unit){
-            if ($unit->userid != $gameData->forPlayer) continue;
-            if (!$unit->isReinforcement()) continue;
-
-            foreach ($unit->systems as $system){
-                if (!($system instanceof JumpEngine)) continue;
-
-                foreach ($system->fireOrders as $fire){
-                    if ($fire->damageclass !== 'jumpexit') continue;
-                    if ((int)$fire->turn !== (int)$gameData->turn) continue;
-                    if (!empty($fire->rejected)) continue;
-
-                    $openers[(int)$unit->id] = true;
-                    break 2;
-                }
-            }
-        }
-
+        self::collectExitOpeners($gd, $gameData, $openers);
         self::collectGateOpeners($gd, $gameData, $openers);
         self::collectHeldExitOpeners($gd, $gameData, $openers);
 
@@ -703,6 +684,34 @@ public function advance(TacGamedata $gameData, DBManager $dbManager)
         if (!isset($berths[(int)$host->id]) || $berths[(int)$host->id] !== $door) return false;
 
         return true;
+    }
+
+    /* Which of this player's hyperspace units hold a live exit declaration this turn, added to the
+     * $openers map persistManifest validates against. Read off the freshly reloaded gamedata, so a
+     * rejected declaration is simply not here.
+     *
+     * ⚠️ THROUGH JumpEngine::getUnitJumpEngines, NEVER A SWEEP OF $unit->systems. This was one until
+     * 2026-12-14: on a FIGHTER FLIGHT the systems are craft, so a Mapmaker reinforcement's legal exit
+     * declaration was never found, and its own berth (with its Jump Manifest arrival speed) was written
+     * NULL. A flight's declaration is normalised onto its sample fighter's engine at the wire
+     * (Firing::validateVortexDeclaration), which is the one engine getUnitJumpEngines answers. */
+    private static function collectExitOpeners(TacGamedata $gd, TacGamedata $gameData, Array &$openers)
+    {
+        foreach ($gd->ships as $unit){
+            if ($unit->userid != $gameData->forPlayer) continue;
+            if (!$unit->isReinforcement()) continue;
+
+            foreach (JumpEngine::getUnitJumpEngines($unit) as $system){
+                foreach ($system->fireOrders as $fire){
+                    if ($fire->damageclass !== 'jumpexit') continue;
+                    if ((int)$fire->turn !== (int)$gameData->turn) continue;
+                    if (!empty($fire->rejected)) continue;
+
+                    $openers[(int)$unit->id] = true;
+                    break 2;
+                }
+            }
+        }
     }
 
     /* ⭐⭐ REINFORCEMENTS_PLAN.md STAGE 8 - EVERY FIXED GATE THAT COULD BE THIS PLAYER'S DOORWAY IN,

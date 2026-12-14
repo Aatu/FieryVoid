@@ -26,7 +26,8 @@
  * one that is; a unit with nowhere to go is left OUT of the plan for the caller to deal with.
  *
  * NOT PLACED BY IT: bases, OSATs and mines (mines have their own Deploy Minefield tool), terrain,
- * reinforcements arriving from hyperspace, and anything not picking its hex this turn.
+ * reinforcements arriving from hyperspace, and anything not picking its hex this turn. The CPU opponent's
+ * bases and OSATs have staticPlan() (G3), which Auto-Deploy never calls.
  *
  * Deterministic: the same game state and options give the same layout. options.seed varies it -
  * the Auto-Deploy panel's Shuffle, and a bot's own seat seed: seed 0 is the standard layout;
@@ -58,17 +59,23 @@ class FleetDeployer
         foreach ($gamedata->ships as $ship) {
             if ((int)$ship->userid !== (int)$playerid || (int)$ship->slot !== (int)$slotid) continue;
             if ($wanted !== null && !isset($wanted[(int)$ship->id])) continue;
-            if ($ship->isDestroyed() || $ship->isTerrain() || !empty($ship->removed)) continue;
             if (!empty($ship->base) || !empty($ship->smallBase) || !empty($ship->osat) || !empty($ship->mine)) continue;
-            if ($ship->getTurnPlaced($gamedata) != $gamedata->turn) continue;
-            if (JumpEngine::isArrivingReinforcement($ship, $gamedata)) continue;
-            if (self::committedDeployRow($ship, $gamedata->turn) !== null) continue; //placed and committed: no longer movable
-            if (!$ship->getLastMovement()) continue;
+            if (!self::placesNow($gamedata, $ship)) continue;
 
             $units[] = $ship;
         }
 
         return $units;
+    }
+
+    //Is $ship picking its hex in this Deployment phase - on the board to be, not yet committed, not arriving from hyperspace?
+    private static function placesNow(TacGamedata $gamedata, $ship)
+    {
+        if ($ship->isDestroyed() || $ship->isTerrain() || !empty($ship->removed)) return false;
+        if ($ship->getTurnPlaced($gamedata) != $gamedata->turn) return false;
+        if (JumpEngine::isArrivingReinforcement($ship, $gamedata)) return false;
+        if (self::committedDeployRow($ship, $gamedata->turn) !== null) return false; //placed and committed: no longer movable
+        return (bool)$ship->getLastMovement();
     }
 
     //How many battlegroups this slot's fleet can form: its anchors (see the header). At least 1.
@@ -138,6 +145,64 @@ class FleetDeployer
                     'group' => $index + 1
                 );
             }
+        }
+
+        return $plan;
+    }
+
+    /* G3 (plan 10.10 "G3 - bases and OSATs"): where the CPU opponent's bases and OSATs stand. Auto-Deploy never calls it - a
+       player places those, and sets a base's spin, by hand. $units: the caller's units of $playerid in slot $slotid; one that is
+       not a base or an OSAT (a mine is not, nor an OSAT flight - the MicroSATs), or is not picking its hex now, is passed over.
+       A list like plan()'s: array('shipid', 'x', 'y', 'facing', 'speed' 0, 'value') - value is the deploy row's: a rotating
+       base's spin, -1 or +1 (movement.js setRotation; "rotating" is the page's canRotate - base and not nonRotating), else 0.
+         bases   one rank behind the centre of the line (depth -1), 3 hexes apart outward: laterals 0, +3, -3, +6...
+         OSATs   in front of the line (depth +1), 2 hexes apart outward from the first base's lateral (0): 0, +2, -2, +4...
+       Each through nearestAcceptable (terrain, the zone, this team's units already down, each other); one with nowhere to go is
+       left out. Facing: the formation's, towards the enemy. Spin: (seed + the base's id) odd -> +1, even -> -1. Deterministic. */
+    public static function staticPlan(TacGamedata $gamedata, $playerid, $slotid, array $units, $seed = 0)
+    {
+        $slot = $gamedata->getSlotById($slotid);
+        if (!$slot) return array();
+
+        $bases = array();
+        $osats = array();
+        foreach ($units as $ship) {
+            if ((int)$ship->userid !== (int)$playerid || (int)$ship->slot !== (int)$slotid || !self::placesNow($gamedata, $ship)) continue;
+            if (!empty($ship->base) || !empty($ship->smallBase)) $bases[] = $ship;
+            else if (!empty($ship->osat) && !self::isFlight($ship) && empty($ship->mine)) $osats[] = $ship;
+        }
+        if (count($bases) + count($osats) == 0) return array();
+        $byId = function ($a, $b) { return (int)$a->id - (int)$b->id; };
+        usort($bases, $byId);
+        usort($osats, $byId);
+
+        $seed = abs((int)$seed);
+        $frame = self::frame($gamedata, $slot, count($bases) > 0 ? $bases[0] : $osats[0]);
+        $board = self::board($gamedata, $slot, array());
+
+        $wanted = array();
+        foreach ($bases as $k => $ship) $wanted[] = array($ship, self::outward($k) * 3, -1);
+        foreach ($osats as $k => $ship) $wanted[] = array($ship, self::outward($k) * 2, 1);
+
+        $plan = array();
+        foreach ($wanted as $want) {
+            list($ship, $lateral, $depth) = $want;
+            $hex = self::nearestAcceptable($gamedata, $ship, self::hexAt($frame, $lateral, $depth), $slot, $board);
+            if ($hex === null) continue;
+
+            $key = $hex->q . ',' . $hex->r;
+            $board['any'][$key] = true;
+            $board['ship'][$key] = true;
+
+            $spins = !empty($ship->base) && empty($ship->nonRotating);
+            $plan[] = array(
+                'shipid' => (int)$ship->id,
+                'x' => (int)$hex->q,
+                'y' => (int)$hex->r,
+                'facing' => $frame['facing'] === null ? (int)$ship->getLastMovement()->facing : $frame['facing'],
+                'speed' => 0,
+                'value' => $spins ? ((($seed + (int)$ship->id) % 2) ? 1 : -1) : 0
+            );
         }
 
         return $plan;

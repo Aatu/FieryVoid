@@ -164,5 +164,5 @@
 {"ok":["call","playerManager.isOccupiedSlot",[{"slot":1,"name":"<b>S1</b>","team":"1","playerid":7,"points":"3000","lastphase":"-3","depavailable":1,"depx":17,"depy":-1,"depwidth":8,"depheight":2}]]},
 {"ok":["call","playerManager.getPlayerInSlot",[{"slot":1,"name":"<b>S1</b>","team":"1","playerid":7,"points":"3000","lastphase":"-3","depavailable":1,"depx":17,"depy":-1,"depwidth":8,"depheight":2}]]},
 {"ok":["call","playerManager.getSlotById",[1]]},
-{"rest":535,"sha256":"9c4779bd144574a5215888bad2fc0356aa3072e330cf7b2ab4632d5f4941f079"}
+{"rest":535,"sha256":"5659c8d2afc8716e7879e3832ce450660198b661170f326f0e48819bf5a2237e"}
 ]

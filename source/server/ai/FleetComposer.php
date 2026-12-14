@@ -37,8 +37,11 @@ class FleetComposer
        "up to" its carriers' declared Hunter-Killers (a custom category - no minimum, never counted as fighters); the composer buys HK
        flights until that space is at least half full where the points allow it (fillHunterKillers), and never past it. */
     const HK_CATEGORY = 'Hunter-Killers';
+    /* What a fleet with no points limit is composed to, a press at a time (the user, 2026-12-12): an Unlimited Points CPU slot's
+       auto-compose, and each press of the lobby's Pick Random Fleet button in an Unlimited Points slot (budget()). */
+    const UNLIMITED_POINTS = 3500;
 
-    private static $catalogues = array(); //"faction|isd" => the catalogue as candidates (a static file is megabytes of JSON)
+    private static $catalogues = array(); //"faction|isd|cpu" => the catalogue as candidates (a static file is megabytes of JSON)
 
     /* A faction for a CPU slot nobody chose one for: one of AIConfig::READY_FACTIONS, drawn from $seed. */
     public static function factionFor($seed)
@@ -49,22 +52,31 @@ class FleetComposer
     }
 
     /* The fleet for $faction within $points, in service by $isd (a year; null, 0 or '' for no cutoff), drawn from $seed:
-         'faction', 'points' (spent, missiles included), 'problems' (what the checker would refuse - EMPTY when it is clean),
+         'faction', 'points' (spent on the units returned, missiles included), 'problems' (what the checker would refuse in the WHOLE
+         fleet, fixed units included - EMPTY when it is clean),
          'units': list of array('phpclass', 'name', 'flightSize' (null for a ship), 'pointCost' (the catalogue's, a flight's for six),
                   'ordnance' (stage T9, M12: the missiles a flight buys - ordnanceOf - or null)).
+       $options (Pick Random Fleet - plans/RANDOM_FLEET_DESIGN.md, the user 2026-12-12):
+         'fixed'  units the player has already bought (fixedUnits()): part of the fleet for every rule and in $points, never dropped
+                  or traded, never returned. A rule they already break is left as it is - nothing is added that makes it worse
+                  (baseline()). None by default: the AI's fleet, exactly as before.
+         'cpu'    true (default): leave out what a CPU player cannot field (AIConfig::cpuUnitBlock); false for a human player's slot.
        Throws when the faction has no catalogue. */
-    public static function compose($faction, $points, $isd = null, $seed = 1)
+    public static function compose($faction, $points, $isd = null, $seed = 1, array $options = array())
     {
         $points = max(0, (int)$points);
         $isd = ($isd === null || $isd === '' || (int)$isd <= 0) ? null : (int)$isd;
-        $catalogue = self::catalogue($faction, $isd);
+        $fixed = array_values(isset($options['fixed']) && is_array($options['fixed']) ? $options['fixed'] : array());
+        $cpu = !array_key_exists('cpu', $options) || (bool)$options['cpu'];
+        $catalogue = self::catalogue($faction, $isd, $cpu);
+        $baseline = self::baseline($fixed, $points);
 
         $best = null;
         for ($try = 0; $try < self::TRIES; $try++) {
             $rng = self::rng((int)$seed * 7919 + $try * 104729 + 17);
-            $units = self::attempt($catalogue, $points, $rng);
+            $units = self::attempt($catalogue, $points, $rng, $fixed, $baseline);
             $problems = self::problems($units, $points);
-            if (count($problems) == 0) $units = self::polish($catalogue, $units, $points);
+            if (count($problems) == 0) $units = self::polish($catalogue, $units, $points, $baseline);
             $spent = self::spent($units);
             /* (stage T9, M2) among attempts with as few problems, one that fills half the Hunter-Killer space beats one that does not -
                an attempt that spent its points on ships first must not win on points alone (the first sweep: 28 of 96 clean Orieni
@@ -79,9 +91,11 @@ class FleetComposer
         }
         unset($best['hkShort']);
 
+        $added = array_values(array_filter($best['units'], function ($u) { return empty($u['fixed']); }));
+        $best['points'] = self::spent($added);
         $named = array();
         $counts = array();
-        foreach ($best['units'] as $unit) {
+        foreach ($added as $unit) {
             $counts[$unit['class']] = isset($counts[$unit['class']]) ? $counts[$unit['class']] + 1 : 1;
             $named[] = array('phpclass' => $unit['phpclass'], 'name' => $unit['class'] . ' ' . $counts[$unit['class']],
                 'flightSize' => $unit['flight'] ? self::FLIGHT_SIZE : null, 'pointCost' => $unit['cost'], 'ordnance' => $unit['ordnance'] ?? null);
@@ -92,26 +106,27 @@ class FleetComposer
 
     // ------------------------------------------------------------------ one attempt
 
-    private static function attempt(array $catalogue, $points, callable $rng)
+    //$fixed: the units already bought (compose's 'fixed') - the attempt starts from them and never takes one away.
+    private static function attempt(array $catalogue, $points, callable $rng, array $fixed, array $baseline)
     {
         $ships = $catalogue['ships'];
         $flights = $catalogue['flights'];
         $hks = $catalogue['hks'];
-        $units = array();
+        $units = $fixed;
         if (count($ships) == 0) return $units;
 
         //1. the capital ships the checker wants (one per 5,000 points from 3,000), a jump engine among them; a jump engine whatever
         //   the fleet's size
         $capitals = array_values(array_filter($ships, function ($s) { return $s['size'] >= 3; }));
         $jumpers = array_values(array_filter($ships, function ($s) { return $s['jump']; }));
-        for ($i = self::capitalsNeeded($points); $i > 0; $i--) {
+        for ($i = self::capitalsNeeded($points) - self::capitals($units); $i > 0; $i--) {
             $pool = self::hasJump($units) ? $capitals : array_values(array_filter($capitals, function ($s) { return $s['jump']; }));
-            $pick = self::pick($pool, $units, $points, $points - self::spent($units), $rng);
+            $pick = self::pick($pool, $units, $points, $points - self::spent($units), $rng, $baseline);
             if ($pick === null) break; //problems() will say so
             $units[] = $pick;
         }
         if (!self::hasJump($units)) {
-            $pick = self::pick($jumpers, $units, $points, $points - self::spent($units), $rng);
+            $pick = self::pick($jumpers, $units, $points, $points - self::spent($units), $rng, $baseline);
             if ($pick !== null) $units[] = $pick;
         }
 
@@ -119,19 +134,20 @@ class FleetComposer
         $share = 0.55 + 0.25 * ($rng(1000) / 1000);
         for ($guard = 0; $guard < 80 && self::spent($units) < $share * $points; $guard++) {
             $budget = min($points - self::spent($units), $share * $points - self::spent($units) + 200);
-            $pick = self::pick($ships, $units, $points, $budget, $rng);
+            $pick = self::pick($ships, $units, $points, $budget, $rng, $baseline);
             if ($pick === null) break;
             $units[] = $pick;
         }
 
         //3. fighters until every hangar is at least half full; a carrier the points cannot fill goes (the last one bought that the
-        //   capital-ship and jump-engine rules can spare), with the fighters bought for it, and the fill is tried again
+        //   capital-ship and jump-engine rules can spare - never a fixed one), with the fighters bought for it, and the fill is tried
+        //   again
         for ($guard = 0; $guard < 12; $guard++) {
-            if (self::fillHangars($units, $flights, $points, $rng)) break;
-            $units = array_values(array_filter($units, function ($u) { return !$u['flight']; }));
+            if (self::fillHangars($units, $flights, $points, $rng, $baseline)) break;
+            $units = array_values(array_filter($units, function ($u) { return !$u['flight'] || !empty($u['fixed']); }));
             $drop = null;
             foreach ($units as $index => $unit) {
-                if ($unit['hangar']['total'] == 0) continue;
+                if ($unit['hangar']['total'] == 0 || !empty($unit['fixed'])) continue;
                 $without = $units;
                 array_splice($without, $index, 1);
                 if (self::hasJump($without) && self::capitals($without) >= self::capitalsNeeded($points)) $drop = $index;
@@ -141,7 +157,7 @@ class FleetComposer
         }
 
         //3b. (stage T9, M2) Hunter-Killers until the carriers' HK space is at least half full - as far as the points go
-        self::fillHunterKillers($units, $hks, $points, $rng);
+        self::fillHunterKillers($units, $hks, $points, $rng, $baseline);
 
         //4. whatever still fits, one of the three dearest each time: a ship (a carrier only while the fighters still fill half of
         //   the hangars it adds) or a flight the hangars have room for
@@ -149,11 +165,11 @@ class FleetComposer
             $left = $points - self::spent($units);
             $options = array();
             foreach (array_merge($ships, $flights, $hks) as $candidate) {
-                if (self::price($candidate) > $left || !self::allowed($units, $candidate, $points)) continue;
+                if (self::price($candidate) > $left || !self::allowed($units, $candidate, $points, $baseline)) continue;
                 $with = $units;
                 $with[] = $candidate;
                 $after = self::hangars($with);
-                if (count(self::hangarProblems($after)) > 0 || self::hkUncontrolled($after)) continue;
+                if (!self::within(self::hangarProblems($after), $baseline['hangars']) || self::hkUncontrolled($after, $baseline['hkExcess'])) continue;
                 $options[] = $candidate;
             }
             if (count($options) == 0) break;
@@ -163,9 +179,9 @@ class FleetComposer
         return $units;
     }
 
-    //A clean fleet short of 98% of the points: one unit at a time traded for a dearer one of the catalogue that the points pay for
-    //and that leaves the fleet clean - the trade spending most each round, a few rounds at most.
-    private static function polish(array $catalogue, array $units, $points)
+    //A clean fleet short of 98% of the points: one unit at a time (never a fixed one) traded for a dearer one of the catalogue that
+    //the points pay for and that leaves the fleet clean - the trade spending most each round, a few rounds at most.
+    private static function polish(array $catalogue, array $units, $points, array $baseline)
     {
         $all = array_merge($catalogue['ships'], $catalogue['flights'], $catalogue['hks']);
         for ($round = 0; $round < 6 && self::spent($units) < 0.98 * $points; $round++) {
@@ -174,6 +190,7 @@ class FleetComposer
             $bestGain = 0;
             $hkFilled = !self::hkShort($units);
             foreach ($units as $index => $unit) {
+                if (!empty($unit['fixed'])) continue;
                 foreach ($all as $candidate) {
                     $gain = self::price($candidate) - self::price($unit);
                     if ($gain <= $bestGain || $gain > $left) continue;
@@ -181,7 +198,7 @@ class FleetComposer
                     $traded[$index] = $candidate;
                     if (count(self::problems($traded, $points)) > 0) continue;
                     if ($hkFilled && self::hkShort($traded)) continue; //(stage T9, M2) no trade empties the HK space it filled
-                    if (self::hkUncontrolled(self::hangars($traded))) continue; //(2026-11-26) nor leaves a flight no node controls
+                    if (self::hkUncontrolled(self::hangars($traded), $baseline['hkExcess'])) continue; //(2026-11-26) nor leaves a flight no node controls
                     $best = $traded;
                     $bestGain = $gain;
                 }
@@ -193,11 +210,11 @@ class FleetComposer
     }
 
     //One candidate from $pool costing no more than $budget and breaking no limit, drawn from the seed (draw()).
-    private static function pick(array $pool, array $units, $points, $budget, callable $rng)
+    private static function pick(array $pool, array $units, $points, $budget, callable $rng, array $baseline)
     {
         $fits = array();
         foreach ($pool as $candidate) {
-            if (self::price($candidate) > $budget || !self::allowed($units, $candidate, $points)) continue;
+            if (self::price($candidate) > $budget || !self::allowed($units, $candidate, $points, $baseline)) continue;
             $fits[] = $candidate;
         }
         return (count($fits) == 0) ? null : self::draw($fits, $rng);
@@ -220,7 +237,7 @@ class FleetComposer
     }
 
     //Flights until the hangars are half full: true once they are (or there are none), false when nothing more fits first.
-    private static function fillHangars(array &$units, array $flights, $points, callable $rng)
+    private static function fillHangars(array &$units, array $flights, $points, callable $rng, array $baseline)
     {
         for ($guard = 0; $guard < 40; $guard++) {
             $h = self::hangars($units);
@@ -228,7 +245,7 @@ class FleetComposer
             $left = $points - self::spent($units);
             $options = array();
             foreach ($flights as $flight) {
-                if (self::price($flight) > $left || !self::allowed($units, $flight, $points)) continue;
+                if (self::price($flight) > $left || !self::allowed($units, $flight, $points, $baseline)) continue;
                 $with = $units;
                 $with[] = $flight;
                 $after = self::hangars($with);
@@ -244,17 +261,17 @@ class FleetComposer
 
     /* Stage T9, M2: Hunter-Killer flights (the cheapest two, one drawn from the seed) until the carriers' HK space is at least half
        full, never past it, while the points allow; best effort - the checker asks for no minimum. */
-    private static function fillHunterKillers(array &$units, array $hks, $points, callable $rng)
+    private static function fillHunterKillers(array &$units, array $hks, $points, callable $rng, array $baseline)
     {
         for ($guard = 0; $guard < 40 && self::hkShort($units); $guard++) {
             $left = $points - self::spent($units);
             $options = array();
             foreach ($hks as $hk) {
-                if (self::price($hk) > $left || !self::allowed($units, $hk, $points)) continue;
+                if (self::price($hk) > $left || !self::allowed($units, $hk, $points, $baseline)) continue;
                 $with = $units;
                 $with[] = $hk;
                 $after = self::hangars($with);
-                if ($after['hkCraft'] > $after['hkCapacity'] || self::hkUncontrolled($after)) continue;
+                if ($after['hkCraft'] > $after['hkCapacity'] || self::hkUncontrolled($after, $baseline['hkExcess'])) continue;
                 $options[] = $hk;
             }
             if (count($options) == 0) return;
@@ -272,17 +289,36 @@ class FleetComposer
 
     /* (2026-11-26, live game 7845: a Benevolent's HK hangar bought a Shining Light with no HK Control Node in the fleet, and the flight
        was Uncontrolled - the server's to fly and ram with - all game) More Hunter-Killer flights than the fleet's HK Control Nodes
-       control? Not a checker rule (the lobby allows it); the composer's own - it never buys a flight the fleet cannot control. */
-    private static function hkUncontrolled(array $h)
+       control? Not a checker rule (the lobby allows it); the composer's own - it never buys a flight the fleet cannot control.
+       $excess: how many more flights than nodes the fixed units already have (baseline()) - left as it is, never made worse. */
+    private static function hkUncontrolled(array $h, $excess = 0)
     {
-        return $h['hkFlights'] > $h['hkNodes'];
+        return $h['hkFlights'] - $h['hkNodes'] > $excess;
     }
 
-    //Does adding $candidate keep every bracket, per-hull and rarity limit?
-    private static function allowed(array $units, array $candidate, $points)
+    //Does adding $candidate keep every bracket, per-hull and rarity limit - break none the fixed units did not already break, as they
+    //broke it (a line of limitProblems names its count, so making a broken limit worse is a new line)?
+    private static function allowed(array $units, array $candidate, $points, array $baseline)
     {
         $units[] = $candidate;
-        return count(self::limitProblems($units, $points)) == 0;
+        return self::within(self::limitProblems($units, $points), $baseline['limits']);
+    }
+
+    /* Pick Random Fleet (2026-12-12): what the fixed units (compose's 'fixed') already break, which the composer leaves as it is - every
+       limit and hangar line of theirs, and their Hunter-Killer flights beyond the HK Control Nodes. With no fixed units it is empty, and
+       every test that reads it is the AI's own test, unchanged. */
+    private static function baseline(array $fixed, $points)
+    {
+        $h = self::hangars($fixed);
+        return array('limits' => self::limitProblems($fixed, $points), 'hangars' => self::hangarProblems($h),
+            'hkExcess' => max(0, $h['hkFlights'] - $h['hkNodes']));
+    }
+
+    //Is every line of $problems among $allowed (both lists of problem lines)?
+    private static function within(array $problems, array $allowed)
+    {
+        foreach ($problems as $line) if (!in_array($line, $allowed, true)) return false;
+        return true;
     }
 
     // ------------------------------------------------------------------ the checker's rules (gamelobby.js checkChoices)
@@ -359,14 +395,18 @@ class FleetComposer
         $hkFlights = 0; //(2026-11-26) Hunter-Killer flights against the HK Control Nodes' output (a flight each)
         $hkNodes = 0;
         foreach ($units as $unit) {
+            $size = $unit['craft'] ?? self::FLIGHT_SIZE; //(Pick Random Fleet) a flight the player bought short counts at its own size
             if (!empty($unit['hk'])) {
-                $hkCraft += self::FLIGHT_SIZE / $unit['unitSize'];
+                $hkCraft += $size / $unit['unitSize'];
                 $hkFlights++;
                 continue;
             }
             $hkNodes += $unit['hkNodes'] ?? 0;
             if ($unit['flight']) {
-                $craft[$unit['craftSize']] += ($unit['craftSize'] === 'ultralight') ? self::FLIGHT_SIZE : self::FLIGHT_SIZE / $unit['unitSize'];
+                //(a fixed flight of no fighter size - shuttles, breaching pods - is no fighter to the checker's four rows)
+                if (isset($craft[$unit['craftSize'] ?? ''])) {
+                    $craft[$unit['craftSize']] += ($unit['craftSize'] === 'ultralight') ? $size : $size / $unit['unitSize'];
+                }
                 continue;
             }
             foreach ($capacity as $size => $boxes) $capacity[$size] += $unit['hangar'][$size];
@@ -418,9 +458,11 @@ class FleetComposer
         return false;
     }
 
-    //What a unit costs the fleet: the catalogue's price and (stage T9, M12) a flight's missiles. The brackets alone use the first.
+    //What a unit costs the fleet: the catalogue's price and (stage T9, M12) a flight's missiles - or, for a fixed unit, what the player
+    //paid (its enhancements and size included). The brackets alone use the catalogue's.
     private static function price(array $unit)
     {
+        if (isset($unit['paid'])) return $unit['paid'];
         return $unit['cost'] + (isset($unit['ordnance']) ? $unit['ordnance']['price'] : 0);
     }
 
@@ -435,10 +477,11 @@ class FleetComposer
 
     /* The faction's catalogue as candidates: 'ships' and 'flights', each a list of array('phpclass', 'class', 'hull', 'cost' (a
        flight's for six craft, as the catalogue prices it), 'limited', 'rarity' ('C' / 'U' / 'R'), 'size', 'flight', 'jump', 'hangar'
-       (heavy / medium / light / ultralight boxes and their 'total'), 'craftSize', 'unitSize'). */
-    private static function catalogue($faction, $isd)
+       (heavy / medium / light / ultralight boxes and their 'total'), 'craftSize', 'unitSize') - record().
+       $cpu: leave out what a CPU player cannot field (cpuBlocked); false for a human player's slot (Pick Random Fleet). */
+    private static function catalogue($faction, $isd, $cpu = true)
     {
-        $key = $faction . '|' . (int)$isd;
+        $key = $faction . '|' . (int)$isd . '|' . (int)$cpu;
         if (isset(self::$catalogues[$key])) return self::$catalogues[$key];
 
         $file = __DIR__ . '/../../public/static/json/' . $faction . '.json';
@@ -449,6 +492,7 @@ class FleetComposer
         foreach ($json[$faction] as $s) {
             if (!is_array($s) || empty($s['phpclass']) || !class_exists($s['phpclass'])) continue;
             if (empty($s['isCombatUnit']) || !empty($s['base']) || !empty($s['smallBase']) || !empty($s['osat']) || !empty($s['mine'])) continue;
+            if (self::isBreachingPod($s)) continue; //(the user, 2026-12-12: scenario pieces, never picked for pick-up play)
             //Custom units only: the checker's `lship.unofficial == true` - a SEMI-official unit ('S': 102 of them, every jump-engine
             //hull of Earth Alliance (Early) among them) is official to it (stage T9, 2026-11-23)
             if (($s['unofficial'] ?? false) === true || (int)($s['factionAge'] ?? 1) > 2) continue;
@@ -467,38 +511,114 @@ class FleetComposer
             $fighters = is_array($s['fighters'] ?? null) ? $s['fighters'] : array();
             if (count(array_intersect(array_keys($fighters), self::MINIMUM_CATEGORIES)) > 0) continue;
 
-            $hangar = array('heavy' => 0, 'medium' => 0, 'light' => 0, 'ultralight' => 0, 'total' => 0, 'hk' => 0);
-            foreach ($fighters as $size => $boxes) {
-                if ($size === self::HK_CATEGORY) $hangar['hk'] += (int)$boxes; //(stage T9, M2) its own space - not in 'total'
-                $slot = ($size === 'normal' || $size === 'heavy') ? 'heavy' : $size;
-                if (!in_array($slot, array('heavy', 'medium', 'light', 'ultralight'), true)) continue; //shuttles, assault shuttles, ...
-                $hangar[$slot] += (int)$boxes;
-                $hangar['total'] += (int)$boxes;
-            }
-            $jinking = (int)($s['jinkinglimit'] ?? 0);
-            $craftSize = ($jinking >= 99) ? 'ultralight' : (($jinking >= 10) ? 'light' : (($jinking >= 8) ? 'medium' : (($jinking >= 6) ? 'heavy' : null)));
-            $unitSize = (float)($s['unitSize'] ?? 1);
-            if ($flight && $unitSize <= 0) continue;
-            if ($flight && $craftSize === null && !$hk) continue; //(a Hunter-Killer is no fighter size - the checker classes it by its category)
+            $record = self::record($s);
+            if ($flight && $record['unitSize'] <= 0) continue;
+            if ($flight && $record['craftSize'] === null && !$hk) continue; //(a Hunter-Killer is no fighter size - the checker classes it by its category)
+            if (self::cpuBlocked($s['phpclass'], $cpu)) continue;
 
-            $jump = false;
-            $hkNodes = 0; //(2026-11-26) the Hunter-Killer flights its HK Control Nodes control - an output each
-            foreach ((array)($s['systems'] ?? array()) as $system) {
-                if (is_array($system) && ($system['name'] ?? '') === 'jumpEngine') $jump = true;
-                if (is_array($system) && ($system['name'] ?? '') === 'hkControlNode') $hkNodes += (int)($system['output'] ?? 0);
-            }
-            if (self::cpuBlocked($s['phpclass'])) continue;
-
-            $class = (string)($s['shipClass'] ?? $s['phpclass']);
-            $out[$hk ? 'hks' : ($flight ? 'flights' : 'ships')][] = array(
-                'phpclass' => $s['phpclass'], 'class' => $class,
-                'hull' => ((string)($s['variantOf'] ?? '') !== '') ? (string)$s['variantOf'] : $class,
-                'cost' => (int)$s['pointCost'], 'limited' => (int)($s['limited'] ?? 0), 'rarity' => $rarity,
-                'size' => (int)($s['shipSizeClass'] ?? 0), 'flight' => $flight, 'jump' => $jump, 'hangar' => $hangar, 'hkNodes' => $hkNodes,
-                'craftSize' => $craftSize, 'unitSize' => $unitSize, 'hk' => $hk,
-                'ordnance' => $flight ? self::ordnanceOf($s['phpclass']) : null); //stage T9, M12
+            $record['ordnance'] = $flight ? self::ordnanceOf($s['phpclass']) : null; //stage T9, M12
+            $out[$hk ? 'hks' : ($flight ? 'flights' : 'ships')][] = $record;
         }
         return self::$catalogues[$key] = $out;
+    }
+
+    /* One static-file entry as the composer's record of it (catalogue(), fixedUnits()) - whatever the entry is; catalogue() is what
+       decides which entries the composer may buy. 'ordnance' is null here (catalogue() fills a flight's). */
+    private static function record(array $s)
+    {
+        $flight = !empty($s['flight']);
+        $hk = $flight && (string)($s['hangarRequired'] ?? '') === self::HK_CATEGORY; //(stage T9, M2) a Hunter-Killer flight: its own category
+        $fighters = is_array($s['fighters'] ?? null) ? $s['fighters'] : array();
+        $hangar = array('heavy' => 0, 'medium' => 0, 'light' => 0, 'ultralight' => 0, 'total' => 0, 'hk' => 0);
+        foreach ($fighters as $size => $boxes) {
+            if ($size === self::HK_CATEGORY) $hangar['hk'] += (int)$boxes; //(stage T9, M2) its own space - not in 'total'
+            $slot = ($size === 'normal' || $size === 'heavy') ? 'heavy' : $size;
+            if (!in_array($slot, array('heavy', 'medium', 'light', 'ultralight'), true)) continue; //shuttles, assault shuttles, ...
+            $hangar[$slot] += (int)$boxes;
+            $hangar['total'] += (int)$boxes;
+        }
+        $jinking = (int)($s['jinkinglimit'] ?? 0);
+        $craftSize = ($jinking >= 99) ? 'ultralight' : (($jinking >= 10) ? 'light' : (($jinking >= 8) ? 'medium' : (($jinking >= 6) ? 'heavy' : null)));
+
+        $jump = false;
+        $hkNodes = 0; //(2026-11-26) the Hunter-Killer flights its HK Control Nodes control - an output each
+        foreach ((array)($s['systems'] ?? array()) as $system) {
+            if (is_array($system) && ($system['name'] ?? '') === 'jumpEngine') $jump = true;
+            if (is_array($system) && ($system['name'] ?? '') === 'hkControlNode') $hkNodes += (int)($system['output'] ?? 0);
+        }
+
+        $class = (string)($s['shipClass'] ?? $s['phpclass']);
+        return array(
+            'phpclass' => $s['phpclass'], 'class' => $class,
+            'hull' => ((string)($s['variantOf'] ?? '') !== '') ? (string)$s['variantOf'] : $class,
+            'cost' => (int)$s['pointCost'], 'limited' => (int)($s['limited'] ?? 0),
+            'rarity' => array('common' => 'C', 'uncommon' => 'U', 'rare' => 'R')[(string)($s['occurence'] ?? '')] ?? '', //(gamelobby.js variantLetter)
+            'size' => (int)($s['shipSizeClass'] ?? 0), 'flight' => $flight, 'jump' => $jump, 'hangar' => $hangar, 'hkNodes' => $hkNodes,
+            'craftSize' => $craftSize, 'unitSize' => (float)($s['unitSize'] ?? 1), 'hk' => $hk, 'ordnance' => null);
+    }
+
+    /* A BREACHING POD (the user, 2026-12-12: "generally scenario pieces, not for pick-up play" - neither the AI nor Pick Random Fleet
+       ever picks one): a static entry in the 'Breaching Pods' hangar class, or one FV names a breaching pod (the Minbari Protectorate's
+       and the Nausicaan pods ride shuttle hangars). Officers::isBreachingPod's two tests, without its Marines one. The catalogue's
+       other filters already kept every pod out (a flight must use a 'fighters' hangar and come in sixes); this keeps it so. */
+    private static function isBreachingPod(array $s)
+    {
+        return (string)($s['hangarRequired'] ?? '') === 'Breaching Pods' || stripos((string)($s['shipClass'] ?? ''), 'Breaching Pod') !== false;
+    }
+
+    /* Pick Random Fleet (plans/RANDOM_FLEET_DESIGN.md, the user 2026-12-12: the random picks "work around" what is already bought):
+       the units the page has bought for the slot as compose's 'fixed' records. $bought: rows of array('phpclass', 'flightSize' (null
+       for a ship), 'count' (a bulk row's units, at least 1), 'cost' (ONE unit's, enhancements folded in - the lobby's pointCost)).
+       Each is its class's record() from its faction's static file, whatever the catalogue would make of it, plus 'fixed', 'paid' (the
+       cost) and a flight's 'craft' (its size); a class with no static entry still counts what it cost (opaqueRecord()). A name that is
+       no ship class is skipped - it is never instantiated (ShipPayload::isShipClass). */
+    public static function fixedUnits(array $bought)
+    {
+        $records = array();
+        $entries = array(); //faction => phpclass => static entry (only the factions of what is bought)
+        foreach (array_slice($bought, 0, 300) as $row) {
+            if (!is_array($row) || !ShipPayload::isShipClass($row['phpclass'] ?? null)) continue;
+            $phpclass = $row['phpclass'];
+            try {
+                $faction = (string)(new $phpclass(-1, -1, 'composer', 0))->faction;
+            } catch (Throwable $e) {
+                continue;
+            }
+            if (!isset($entries[$faction])) {
+                $entries[$faction] = array();
+                $file = __DIR__ . '/../../public/static/json/' . $faction . '.json';
+                $json = ($faction !== '' && is_file($file)) ? json_decode((string)file_get_contents($file), true) : null;
+                foreach ((is_array($json) && isset($json[$faction]) && is_array($json[$faction])) ? $json[$faction] : array() as $s) {
+                    if (is_array($s) && isset($s['phpclass'])) $entries[$faction][$s['phpclass']] = $s;
+                }
+            }
+            $record = isset($entries[$faction][$phpclass]) ? self::record($entries[$faction][$phpclass]) : self::opaqueRecord($phpclass);
+            $record['fixed'] = true;
+            $record['paid'] = max(0, (float)($row['cost'] ?? 0));
+            $flightSize = (int)($row['flightSize'] ?? 0);
+            if ($record['flight']) $record['craft'] = ($flightSize > 0) ? $flightSize : self::FLIGHT_SIZE;
+            for ($i = max(1, min(100, (int)($row['count'] ?? 1))); $i > 0; $i--) {
+                if (count($records) >= 300) break 2; //no real fleet comes near it; a crafted request must not hand compose() 30,000
+                $records[] = $record;
+            }
+        }
+        return $records;
+    }
+
+    //A bought class with no static entry: its cost counts, nothing else (a hull of its own, no hangar, no jump engine, not a capital).
+    private static function opaqueRecord($phpclass)
+    {
+        return array('phpclass' => $phpclass, 'class' => $phpclass, 'hull' => $phpclass, 'cost' => 0, 'limited' => 0, 'rarity' => '',
+            'size' => 0, 'flight' => false, 'jump' => false,
+            'hangar' => array('heavy' => 0, 'medium' => 0, 'light' => 0, 'ultralight' => 0, 'total' => 0, 'hk' => 0), 'hkNodes' => 0,
+            'craftSize' => null, 'unitSize' => 1.0, 'hk' => false, 'ordnance' => null);
+    }
+
+    /* Pick Random Fleet: the WHOLE fleet's points for compose() - what the bought units cost plus the points left to spend, or plus
+       UNLIMITED_POINTS (3,500 a press, the user 2026-12-12) where the slot has no limit ($left < 0). Rounded down. */
+    public static function budget($left, $fixedSpent)
+    {
+        return (int)floor((float)$fixedSpent + (((float)$left < 0) ? self::UNLIMITED_POINTS : (float)$left));
     }
 
     /* Stage T9, M12 (the user, 2026-11-24: auto-compose buys a HALF LOAD of BASIC missiles for a missile-armed flight). What a flight of
@@ -586,12 +706,13 @@ class FleetComposer
     /* Is this class left out? A unit a CPU player cannot field (AIConfig::cpuUnitBlock: the readiness list, the hulls ShipMover never
        plots, the missing systems), or a CUSTOM design - `unofficial` true as the CLASS says, whatever the static file says (the user,
        2026-11-23: "Prevent the AI FleetComposer from auto-picking any ships marked as custom"; a SEMI-custom 'S' design stays allowed,
-       his ruling the same day - the Fleet Checker counts it as official, and every EA (Early) jump-engine hull is one). */
-    private static function cpuBlocked($phpclass)
+       his ruling the same day - the Fleet Checker counts it as official, and every EA (Early) jump-engine hull is one).
+       $cpu false (a human player's Pick Random Fleet): custom designs only. */
+    private static function cpuBlocked($phpclass, $cpu = true)
     {
         try {
             $unit = new $phpclass(-1, -1, 'composer', 0);
-            return ($unit->unofficial ?? false) === true || AIConfig::cpuUnitBlock($unit) !== null;
+            return ($unit->unofficial ?? false) === true || ($cpu && AIConfig::cpuUnitBlock($unit) !== null);
         } catch (Throwable $e) {
             return true;
         }

@@ -23,6 +23,15 @@ import type { HexTargetedFire } from '../../../types/entries';
 type Any = any;
 type LogAnimation = InstanceType<Window['LogAnimation']>;
 
+/** skipCamera / skipLog: for the grouped replay pass (plans/GROUPED_REPLAY_EFFECTS_PLAN.md), which plays a whole kind
+ *  at once with no camera move and logs it as ONE entry itself (combatLog.logGroupedEntry). */
+export interface HexTargetedFireOpts {
+    skipCamera?: boolean;
+    skipLog?: boolean;
+    /** The simultaneous replay: every shot launched at random within this many ms of the start (each from its shooter as it is then). */
+    launchSpread?: number;
+}
+
 export interface HexTargetedWeaponFireAnimation extends Animation {
     duration: number;
     time: number;
@@ -37,7 +46,7 @@ export interface HexTargetedWeaponFireAnimation extends Animation {
 }
 
 export interface HexTargetedWeaponFireAnimationConstructor {
-    new (time: number, movementAnimations: MovementAnimations, shipIconContainer: ShipIconContainer, turn: number, particleEmitterContainer: ThreeObject, logAnimation: LogAnimation, fires?: HexTargetedFire[], launchSpread?: number): HexTargetedWeaponFireAnimation;
+    new (time: number, movementAnimations: MovementAnimations, shipIconContainer: ShipIconContainer, turn: number, particleEmitterContainer: ThreeObject, logAnimation: LogAnimation, fires?: HexTargetedFire[], opts?: HexTargetedFireOpts): HexTargetedWeaponFireAnimation;
     prototype: HexTargetedWeaponFireAnimation;
 }
 
@@ -46,9 +55,10 @@ const launchSpreads = new WeakMap<object, number>();
 
 export function createHexTargetedWeaponFireAnimation(Animation: AnimationConstructor): HexTargetedWeaponFireAnimationConstructor {
 
-    const HexTargetedWeaponFireAnimation = function HexTargetedWeaponFireAnimation(this: HexTargetedWeaponFireAnimation, time: number, movementAnimations: MovementAnimations, shipIconContainer: ShipIconContainer, turn: number, particleEmitterContainer: ThreeObject, logAnimation: LogAnimation, fires?: HexTargetedFire[], launchSpread?: number) {
+    const HexTargetedWeaponFireAnimation = function HexTargetedWeaponFireAnimation(this: HexTargetedWeaponFireAnimation, time: number, movementAnimations: MovementAnimations, shipIconContainer: ShipIconContainer, turn: number, particleEmitterContainer: ThreeObject, logAnimation: LogAnimation, fires?: HexTargetedFire[], opts?: HexTargetedFireOpts) {
 
         this.duration = 0;
+        const options = opts || {}; //kept out of the instance: its own keys are compared with the legacy animation's
         this.time = time || 0;
         this.animations = [];
         this.shipIconContainer = shipIconContainer;
@@ -60,6 +70,7 @@ export function createHexTargetedWeaponFireAnimation(Animation: AnimationConstru
         // 🔧 Use the provided fires (per ship) if given, else fall back to global.
         this.allFire = fires || window.weaponManager.getAllHexTargetedBallistics();
 
+        const launchSpread = options.launchSpread;
         if (launchSpread !== undefined) {
             // the simultaneous replay: every shot launched at random within launchSpread of the start, together
             // rather than one after another, each from its shooter as it is then (buildAnimation)
@@ -67,15 +78,15 @@ export function createHexTargetedWeaponFireAnimation(Animation: AnimationConstru
             let longest = 0;
             this.allFire.forEach(function (this: HexTargetedWeaponFireAnimation, fire: HexTargetedFire) {
                 const at = this.time + Math.random() * launchSpread;
-                this.logAnimation.addLogEntryFire(fire.fireOrder, at);
-                longest = Math.max(longest, at - this.time + buildAnimation.call(this, fire, at));
+                if (!options.skipLog) this.logAnimation.addLogEntryFire(fire.fireOrder, at);
+                longest = Math.max(longest, at - this.time + buildAnimation.call(this, fire, at, options));
             }, this);
             this.duration = longest;
             return;
         }
         this.allFire.forEach(function (this: HexTargetedWeaponFireAnimation, fire: HexTargetedFire) {
-            this.logAnimation.addLogEntryFire(fire.fireOrder, this.time + this.duration);
-            this.duration += buildAnimation.call(this, fire, this.duration + this.time);
+            if (!options.skipLog) this.logAnimation.addLogEntryFire(fire.fireOrder, this.time + this.duration);
+            this.duration += buildAnimation.call(this, fire, this.duration + this.time, options);
         }, this);
     } as unknown as HexTargetedWeaponFireAnimationConstructor;
 
@@ -97,7 +108,7 @@ export function createHexTargetedWeaponFireAnimation(Animation: AnimationConstru
         });
     };
 
-    function buildAnimation(this: HexTargetedWeaponFireAnimation, fire: HexTargetedFire, time: number): number {
+    function buildAnimation(this: HexTargetedWeaponFireAnimation, fire: HexTargetedFire, time: number, opts: HexTargetedFireOpts): number {
         const THREE = window.THREE;
 
         const weapon = fire.weapon;
@@ -156,8 +167,10 @@ export function createHexTargetedWeaponFireAnimation(Animation: AnimationConstru
 
         let shot = null;
 
-        const cameraAnimation = new window.CameraPositionAnimation(endPosition, time);
-        this.animations.push(cameraAnimation);
+        if (!opts.skipCamera) {
+            const cameraAnimation = new window.CameraPositionAnimation(endPosition, time);
+            this.animations.push(cameraAnimation);
+        }
 
         switch (weapon.animation) {
             //Could insert new animation/audio here for hex targeted weapons.

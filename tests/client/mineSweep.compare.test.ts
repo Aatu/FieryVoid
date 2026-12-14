@@ -461,7 +461,7 @@ describe('client/mineSweep.js (window.mineSweep)', () => {
     it('publishes the same members, in the same order, with the same names', async () => {
         const ts = runTs(SPECS[0]!);
         await expectRecorded(ts.shape, 'mineSweep.shape');
-        expect((ts.shape as Any).keys.length).toBe(46);
+        expect((ts.shape as Any).keys.length).toBe(50);
     });
 
     describe.each(SPECS.map((s) => [`seed ${s.seed}${s.flaky ? ' flaky' : ''}${s.allowDisabled ? ' disabling' : ''}`, s] as const))('%s', (_label, spec) => {

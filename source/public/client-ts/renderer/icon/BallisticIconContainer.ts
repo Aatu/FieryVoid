@@ -1398,6 +1398,19 @@ const DUST_EDGE_FADE = 70;               //game units: the dust thins to nothing
 				//forming exit shows, so the two can never read as two different things.
 				markReinforcementHex.call(this, new window.hexagon.Offset(move.position), 'Jump Point', claimed, JUMP_POINT_TEXT_COLOUR);
 			});
+
+		/* The REPUBLISHED half (2026-12-14), for a viewer outside the slot's team. A delayed slot's
+		   units are now deleted from that viewer's payload until they arrive
+		   (TacGamedata::hideHyperspaceReinforcements), so there are no deploy rows above to read; the
+		   server lifts just the hexes onto the slot instead (TacGamedata::republishJumpPointHexes),
+		   with the same window as this function - the placement turn, never phase -1 - and each hex
+		   once. Empty on the owner's and their team's copy, and `claimed` would drop a double anyway. */
+		for (const slot of Object.values(gamedata.slots || {})) {
+			const hexes = slot && slot.jumpPointHexes;
+			if (!Array.isArray(hexes)) continue;
+
+			hexes.forEach(hex => markReinforcementHex.call(this, new window.hexagon.Offset(hex.x, hex.y), 'Jump Point', claimed, JUMP_POINT_TEXT_COLOUR));
+		}
 	}
 
 	//FV's one "not here yet" cyan - the exit vortex, the fleet list's hyperspace row and these markers.

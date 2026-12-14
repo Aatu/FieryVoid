@@ -66,8 +66,10 @@ class AIFallback
        (movement.js deploy) - except that a unit which cannot move is placed at speed 0. */
     /* $planned (DeployDecider, stage T1a): ship id => array('x', 'y', 'facing', 'speed') for the
        units a formation has a place for. Those stand where it says; every other unit that places
-       now - a base, an OSAT, a mine, one the formation had no room for - gets the fallback hex,
-       clear of the planned ones. */
+       now - a mine, one the formation had no room for - gets the fallback hex, clear of the planned
+       ones. G3: a place may carry 'value' - a base's spin (FleetDeployer::staticPlan) - which goes into
+       the deploy row; a rotating base placed here (no plan) spins -1, the page's rule for "rotating"
+       (movement.js canRotate: base and not nonRotating). */
     public static function deployment(TacGamedata $gamedata, $botId, array $planned = array())
     {
         $entries = array();
@@ -87,7 +89,7 @@ class AIFallback
                 if ($start && isset($planned[(int)$ship->id])) {
                     $place = $planned[(int)$ship->id];
                     $entry['movement'][] = AIOrderBuilder::move('deploy', new OffsetCoordinate((int)$place['x'], (int)$place['y']),
-                        $place['speed'], $place['facing'], $place['facing'], $gamedata->turn, 0);
+                        $place['speed'], $place['facing'], $place['facing'], $gamedata->turn, 0, isset($place['value']) ? (int)$place['value'] : 0);
                     $entries[] = $entry;
                     continue;
                 }
@@ -96,7 +98,8 @@ class AIFallback
                 if ($hex !== null && $start) {
                     $taken[$hex->q . ',' . $hex->r] = true;
                     $speed = self::isImmobile($ship) ? 0 : $start->speed;
-                    $entry['movement'][] = AIOrderBuilder::move('deploy', $hex, $speed, $start->heading, $start->facing, $gamedata->turn, 0);
+                    $spin = (!empty($ship->base) && empty($ship->nonRotating)) ? -1 : 0; //G3: a rotating base's spin
+                    $entry['movement'][] = AIOrderBuilder::move('deploy', $hex, $speed, $start->heading, $start->facing, $gamedata->turn, 0, $spin);
                 }
             }
 

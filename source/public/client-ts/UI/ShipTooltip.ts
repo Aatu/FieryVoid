@@ -402,8 +402,16 @@ export function createShipTooltip(): ShipTooltipConstructor {
         range.selectNodeContents(label);
         let textRect = range.getBoundingClientRect();
         if (!textRect.width) return; //not laid out (yet)
+        //Where the label starts in the EQUAL-HALVES grid, not where it is: a decimal profile widens the
+        //Defence column to fit (--widedef, its width changing with 0/1/2 decimals), which would slide
+        //the label and the rows with it every update (user 2026-12-12). Centre of the left half,
+        //less half the text - the same spot the label takes in the plain grid (within 0.5px: its border).
+        let grid = label.closest('.fv-shipcard__cells');
+        if (!grid) return;
+        let gridRect = grid.getBoundingClientRect();
+        let textLeft = gridRect.left + gridRect.width / 4 - textRect.width / 2;
         //The rects are SCREEN px; the indent is used inside the zoomed card (2026-11-24, --tt-zoom), in its own px.
-        node.style.setProperty('--tt-ew-indent', (Math.max(0, textRect.left - rowRect.left) / cardZoom(row)).toFixed(2) + 'px');
+        node.style.setProperty('--tt-ew-indent', (Math.max(0, textLeft - rowRect.left) / cardZoom(row)).toFixed(2) + 'px');
     }
 
     /* The CSS zoom the card is drawn at (shipTooltip.css "Smaller screens": 1, 0.85 or 0.75 by screen size).
@@ -1704,23 +1712,17 @@ export function createShipTooltip(): ShipTooltipConstructor {
             //F · S, the number on the facing side bright (Stage 3) - both on a boundary
             let hot = cell.hot;
             //User 2026-11-18: each followed by its base profile (before EW) in brackets - `25 (50)`.
-            //Decimal profiles (Mindrider Constrained EW: `63.75`) do not fit the half cell that way
-            //(measured 141px in 114px) - there the brackets go on a line of their own below.
+            //Decimal profiles (Mindrider Constrained EW, BDEW's x0.25: `63.75`) do not fit the half
+            //cell that way (measured 141px in 114px): the grid then widens this column into the DEW
+            //one (renderBody's fv-shipcard__cells--widedef, user 2026-12-12; was a second line).
             let hasBase = cell.baseFwd !== undefined && cell.baseSide !== undefined;
-            let split = hasBase && (Math.round(cell.fwd) !== cell.fwd || Math.round(cell.side as number) !== cell.side); // the defence cell carries fwd and side together
-            let base = function (n: number | undefined) { return window.jQuery('<span class="fv-shipcard__defb"></span>').text((split ? '' : '') + '(' + fmt(n) + ')'); };
+            let base = function (n: number | undefined) { return window.jQuery('<span class="fv-shipcard__defb"></span>').text('(' + fmt(n) + ')'); };
             value.append(window.jQuery('<span class="fv-shipcard__def"></span>').toggleClass('fv-shipcard__def--hot', !!(hot && hot.fwd)).text(fmt(cell.fwd)));
-            if (hasBase && !split) value.append(base(cell.baseFwd));
+            if (hasBase) value.append(base(cell.baseFwd));
             value.append(window.jQuery('<span class="fv-shipcard__sep"></span>').text('·'));
             value.append(window.jQuery('<span class="fv-shipcard__def"></span>').toggleClass('fv-shipcard__def--hot', !!(hot && hot.side)).text(fmt(cell.side)));
-            if (hasBase && !split) value.append(base(cell.baseSide));
+            if (hasBase) value.append(base(cell.baseSide));
             if (hot) value.addClass('fv-shipcard__cv--facing');
-            if (split) {
-                element.append(value);
-                element.append(window.jQuery('<div class="fv-shipcard__defbl"></div>')
-                    .append(base(cell.baseFwd), window.jQuery('<span class="fv-shipcard__sep"></span>').text('·'), base(cell.baseSide)));
-                return element;
-            }
         } else {
             value.text(cell.value as string); // every other cell carries a value
             if (cell.dim) value.append(window.jQuery('<i></i>').text(' ' + cell.dim));
@@ -1864,8 +1866,15 @@ export function createShipTooltip(): ShipTooltipConstructor {
         }
 
         if (model.cells.length) {
+            //A decimal profile (`63.75 (65) · 63.75 (65)`) widens the Defence column into its neighbour
+            //(shipTooltip.css .fv-shipcard__cells--widedef) instead of wrapping its brackets.
+            let wideDefence = model.cells.some(function (cell) {
+                return cell.key === 'defence' && cell.fwd !== undefined
+                    && (Math.round(cell.fwd) !== cell.fwd || Math.round(cell.side as number) !== cell.side);
+            });
             let cells = window.jQuery('<div class="fv-shipcard__cells"></div>')
-                .addClass('fv-shipcard__cells--n' + model.cells.length);
+                .addClass('fv-shipcard__cells--n' + model.cells.length)
+                .toggleClass('fv-shipcard__cells--widedef', wideDefence);
             model.cells.forEach(function (cell) { cells.append(cellElement(cell)); });
             body.append(cells);
         }

@@ -163,6 +163,7 @@ declare global {
         const confirmOrSurrender: ConfirmDialogs['confirmOrSurrender'];
         const shadowFighterBomb: ConfirmDialogs['shadowFighterBomb'];
         const fleetDialogShell: ConfirmDialogs['fleetDialogShell'];
+        const defaultShipName: ConfirmDialogs['defaultShipName']; // gamelobby.ts buyComposedUnit (Pick Random Fleet)
         const hangarDeployDock: ConfirmDialogs['hangarDeployDock'];
         const hangarDeployDockCarrierPicker: ConfirmDialogs['hangarDeployDockCarrierPicker'];
         const lcvDeployDockCarrierPicker: ConfirmDialogs['lcvDeployDockCarrierPicker'];

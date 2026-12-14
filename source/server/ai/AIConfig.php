@@ -132,6 +132,39 @@ class AIConfig
        never under MOVE_MIN_SPEED, further off the same braking allowance. The chase limit (FLIGHT_CHASE_MARGIN) is untouched. */
     const FLIGHT_COST_THREE_TURNS = 3.0;
     const FLIGHT_BRAKE_PLANS = 80;          //plans asked of each search from the flight braked to a ceiling (FlightDecider::brakedPlans)
+    /* CLOSING TO THE FIGHTING RANGE, AS A FLEET (the user's notes on live game 7976, 2026-12-10 - plan 10.16; the skill 'approach'): Pak'ma'ra
+       ships whose plasma does little past ~12 hexes held back at 14-26 and "not realise their damage"; the movement scores this turn and half
+       of next, so fire two turns off counted nowhere. Each ship's RANGE PROFILE (ShipDecider::approach - its plain direct-fire guns, loaded or
+       not, by the real hit formula at each distance, at the largest OEW lock it holds this turn or the soft lock it would put on once its guns
+       reach, whichever is larger - ruled 2026-12-10 - from its best facing) gives its FIGHTING RANGE:
+       the furthest distance at which it still does MOVE_APPROACH_SHARE of its best. Each hex its end lies beyond that from the nearest enemy
+       ship costs MOVE_APPROACH_WEIGHT x what it does there (in value) / its hull's engagement speed (a hex is 1/v of a turn later in range).
+       And the FLEET LINE (the user: "maintaining overall fleet formation on approach"): the smallest reach of the nearest enemy ship that half
+       the rest of the fleet's value can make this turn - the deciding ship pulled no further in than MOVE_APPROACH_LEAD inside it, and each
+       hex nearer the enemy than that costs MOVE_FORMATION_PER_HEX hexes, so a leader waits for the fleet unless a real shot pays for going
+       ahead. A ship whose damage holds its engagement speed under MOVE_MIN_SPEED is no part of the line (ruled 2026-12-10). A FLIGHT never
+       gets the pull nor sets the line; one that moves before the enemy ship nearest it (bad initiative) is held by it with
+       FLIGHT_APPROACH_LEAD (the user: "a bit more leniency for fighters" - ruled 2026-12-10). */
+    const MOVE_APPROACH_SHARE = 0.5;
+    const MOVE_APPROACH_WEIGHT = 0.5;
+    const MOVE_APPROACH_LEAD = 3;
+    const FLIGHT_APPROACH_LEAD = 6;
+    const MOVE_APPROACH_MAX_RANGE = 30;     //the furthest distance a profile is priced at (a gun of range 0 - no limit - stops here)
+    /* THE BASE DEFENCE (plan 10.10, "G3 - bases and OSATs", approved 2026-12-11; the skill 'baseDefence' - BaseDefence): the user, "long-range
+       ship stay near base, and others forms attack groups that try to intercept the enemy some distance from the base. A good engagement
+       range might be 15-25 hexes." The fleet ships whose fighting range (plan 10.16) is BASE_GUARD_MIN_RANGE or more GUARD the base, longest
+       first, while they hold no more than BASE_GUARD_MAX_SHARE of the fleet's value; the rest, and every flight, ATTACK. Each hex the end of
+       a plan lies beyond BASE_GUARD_RADIUS (a guard) or BASE_ATTACK_RADIUS (the attack group - the user's outer figure) from the nearest live
+       base costs the 10.16 pull for that hex and BASE_LEASH_PER_HEX hexes (a flight: its fleet-line hold cost). The figures are set by
+       self-play. */
+    const BASE_GUARD_MIN_RANGE = 12;
+    const BASE_GUARD_MAX_SHARE = 0.5;
+    const BASE_GUARD_RADIUS = 6;
+    const BASE_ATTACK_RADIUS = 25;
+    /* (2026-12-11, built: the design's MOVE_FORMATION_PER_HEX let a guard drift two hexes out - a point of speed below MOVE_MIN_SPEED costs
+       MOVE_COST_SLOW, twice a hex of that) a hex beyond a leash costs more than a point of speed under the floor, so a ship slows or turns
+       inside it rather than run on out; a real shot still pays for stepping out */
+    const BASE_LEASH_PER_HEX = 7.5;
     /* TURN SHORTENING (user, 2026-11-19: "an important ability used by most players ... rarely overthrusting to do so";
        and "always useful (since any delay carries over to next turn as well) if you have the spare thrust on that turn,
        and you won't exceed thruster ratings" - by default for Normal and Hard, Easy may skip it) has no weight of its own.
@@ -261,6 +294,12 @@ class AIConfig
        now < next x FIRE_HOLD_CONFIDENCE x (1 - 1 / loading time) - a turn of waiting costs a
        1-turn gun everything and a 4-turn gun a quarter of a shot. */
     const FIRE_HOLD_CONFIDENCE = 0.8;       //what next turn's shot is taken to be worth against this turn's certain one (the target may turn away, the gun may be lost)
+    /* PACING THE SLOW GUNS (plan 10.15 - the user's notes on game 6515, 2026-12-10: "when hit chances are less than 50% players might
+       elect to fire some of their heavy weapons to see if they get a lucky hit but also keep some for next turn(s) so that the enemy
+       still has to be wary of return fire"). A slow gun's shot at this chance or better always fires; under it, a ship's slow guns fire
+       only while half of them (rounded down) will still be loaded next turn - kept back, or reloaded by then (FireDecider::paceBudget).
+       So four 2-turn guns fire two and two on alternate turns - the Drazi weave - instead of four, then none. The skill 'pacing'. */
+    const FIRE_PACE_CHANCE = 50;
     /* ACCELERATORS (plan 10.10 G1 - the user's general item, 2026-11-26: until then a load-1 accelerator fired EVERY turn at its weakest
        charge, a Plasma Accelerator 1d10+4 rather than 4d10+12, armour off every small hit). FireDecider::holdCharge: a charging accelerator
        waits while next turn's charge, a turn on, is worth more than FIRE_HOLD_CONFIDENCE x this turn's shot (Hard: any charge up to full,
@@ -434,11 +473,13 @@ class AIConfig
     /* Why a CPU player cannot field $unit (a ship or a blueprint), or null when it can: its faction is not on READY_FACTIONS, or it is
        a kind of unit ShipMover never plots for (ShipMover::unsupportedHullReason - "Hide any ships that are currently listed in
        unsupportedReason()", the user, 2026-11-21). ⚠️ MIRROR: gamelobby.js gamedata.cpuUnitBlock asks the same of the lobby's
-       blueprints; a drift shows as a refusal when the slot is readied, never as a CPU fleet the bot cannot fly. */
+       blueprints; a drift shows as a refusal when the slot is readied, never as a CPU fleet the bot cannot fly.
+       G3 (2026-12-11): a base and an OSAT (ShipMover::staticKind) may be fielded since - ShipMover::forStatic moves them; a MicroSAT,
+       a mine, terrain and a Mindrider drive stay refused. (FleetComposer never BUYS one: its own catalogue filter, the user's ruling.) */
     public static function cpuUnitBlock($unit)
     {
         if (!in_array($unit->faction, self::READY_FACTIONS, true)) return $unit->faction . ' is not a CPU faction yet';
-        $hull = ShipMover::unsupportedHullReason($unit);
+        $hull = (ShipMover::staticKind($unit) !== null) ? null : ShipMover::unsupportedHullReason($unit);
         return ($hull !== null) ? $hull : self::missingSystemBlock($unit);
     }
 
@@ -453,10 +494,11 @@ class AIConfig
          - and with either, a unit that carries weapons and none the AI uses: every one of them on this list (the Ramming Attack and
            the jump engine are not counted - a unit with no other weapon is not hidden by this, a designed rammer included).
        Take a line out when the AI learns its system: the units come back by themselves.
+       M1 2026-12-11: 'Marines' taken out - the AI boards (BoardingDecider; plans/M1_M14_BOARDING_DESIGN.md): every faction's breaching
+       pods and assault shuttles come back. No 'flight' entry is left; the kind stays for the next boarding-like system.
        ⚠️ MIRROR PAIR with gamelobby.js CPU_MISSING_SYSTEMS / cpuMissingSystemBlock (the Store marks its rows once, when it builds them,
        so the page keeps its own copy of the list): change one, change both. A drift shows as a refusal when the slot is readied. */
     const CPU_MISSING_SYSTEMS = array(
-        'Marines' => array('Marines', 'flight'),                    //boarding - the user, 2026-11-23: "we will add Marines later"
         //M9 - every Molecular Slicer (they split by default over a whole hit chart; the Shadows' and customs' too)
         'MolecularSlicerBeamL' => array('Molecular Slicer', 'unit'),
         'MolecularSlicerBeamM' => array('Molecular Slicer', 'unit'),
@@ -650,28 +692,43 @@ class AIConfig
                         x the share of approach directions those pivots let its guns face, beyond the share with none - so jinking and
                         manoeuvres compete with keeping thrust on one scale (the user's ruling 2, "Priced": 6 kept when they are close and
                         threatening, less or none when not). Normal and Hard; Hard prices every jinking level against it ('jink' 'any');
-                        Easy spends its thrust freely (ruling 1); legacy off */
+                        Easy spends its thrust freely (ruling 1); legacy off
+         pacing         PACING THE SLOW GUNS (plan 10.15 - FIRE_PACE_CHANCE): under the line a ship's slow guns fire only while half of
+                        them will still be loaded next turn (FireDecider::paceBudget), and the movement counts the fire so paced
+                        (ShipDecider::pace) - so it no longer turns to line up guns it would not fire. Normal and Hard (the user,
+                        2026-12-10: the defaults offered); Easy fires every slow gun that clears its floor; legacy off
+         approach       CLOSING TO THE FIGHTING RANGE, AS A FLEET (plan 10.16 - MOVE_APPROACH_SHARE): a ship is pulled in to the range its
+                        guns do half their best at, and held MOVE_APPROACH_LEAD inside the fleet's line; a flight that moves before the enemy
+                        ship nearest it is held by the line too, FLIGHT_APPROACH_LEAD inside it (ShipDecider::approach / fleetLine). Normal
+                        and Hard (the plan, accepted 2026-12-10); Easy keeps its old pace; legacy off
+         shipsFirst     SLOW GUNS ARE FOR SHIPS (the user's notes on test game 4037, 2026-12-10, ruled "B" - FireDecider::shipsFirst): a slow
+                        shot (more than a turn of loading) at a FLIGHT is offered only while its gun has no ship shot over its floor this
+                        turn. Normal and Hard (the defaults of the pacing skill); Easy fires at whatever scores best; legacy off
+         baseDefence    THE BASE DEFENCE (plan 10.10, "G3 - bases and OSATs" - BaseDefence): with a live base of the bot on the board, the
+                        long-ranged fleet ships guard it (leashed within BASE_GUARD_RADIUS) and the rest attack (within BASE_ATTACK_RADIUS),
+                        the fleet line counted per group. Normal and Hard (the user: "Normal and Hard should probably split their fleets");
+                        Easy "can just move towards enemy"; legacy off */
     const SKILLS = array(
         'easy' => array('sectionHealth' => false, 'ccewDeterrent' => true, 'closeLocks' => false, 'mediumLocks' => false, 'noFlightOEW' => true, 'simpleEW' => true, 'focus' => 0.0, 'heavyFocus' => false,
             'pulsePremium' => false, 'shortening' => false, 'unmovedDanger' => 0.5, 'overspeed' => 0.5, 'engageSpeed' => true, 'ballisticFloor' => false,
             'flightDanger' => 0.75, 'jink' => 'max', 'manoeuvres' => 'none', 'noise' => 10.0, 'coverageGoals' => 0,
             'pileOn' => 0.0, 'support' => 0.0, 'fleetFocus' => 0.0, 'bestReply' => false, 'shipDanger' => 0.75, 'powerBoost' => false, 'extendedTurns' => false, 'forecast' => 'none',
-            'interceptorBoost' => false, 'ram' => false, 'splitShots' => false, 'aoeSpread' => false, 'torpedoTargets' => 1, 'torpedoFlightVolley' => 3, 'gravityNets' => true, 'pulsarCharge' => true, 'netAllies' => false, 'graviticShifters' => true, 'shiftAllies' => false, 'powerReach' => false, 'missileTurtle' => false, 'committed' => true, 'chargeTiming' => 'none', 'elint' => true, 'elintDisrupt' => false, 'elintJam' => false, 'elintStealth' => false, 'combine' => 'ship', 'combatPivots' => true, 'enemyPivots' => false, 'jumpFlights' => false, 'thrustReserve' => false),
+            'interceptorBoost' => false, 'ram' => false, 'splitShots' => false, 'aoeSpread' => false, 'torpedoTargets' => 1, 'torpedoFlightVolley' => 3, 'gravityNets' => true, 'pulsarCharge' => true, 'netAllies' => false, 'graviticShifters' => true, 'shiftAllies' => false, 'powerReach' => false, 'missileTurtle' => false, 'committed' => true, 'chargeTiming' => 'none', 'elint' => true, 'elintDisrupt' => false, 'elintJam' => false, 'elintStealth' => false, 'combine' => 'ship', 'combatPivots' => true, 'enemyPivots' => false, 'jumpFlights' => false, 'thrustReserve' => false, 'pacing' => false, 'approach' => false, 'shipsFirst' => false, 'baseDefence' => false),
         'normal' => array('sectionHealth' => true, 'ccewDeterrent' => true, 'closeLocks' => true, 'mediumLocks' => true, 'noFlightOEW' => true, 'simpleEW' => false, 'focus' => 1.0, 'heavyFocus' => true,
             'pulsePremium' => true, 'shortening' => true, 'unmovedDanger' => 1.0, 'overspeed' => 1.0, 'engageSpeed' => true, 'ballisticFloor' => true,
             'flightDanger' => 1.5, 'jink' => 'max', 'manoeuvres' => 'swap', 'noise' => 0.0, 'coverageGoals' => 4,
             'pileOn' => 0.0, 'support' => 0.0, 'fleetFocus' => 0.0, 'bestReply' => false, 'shipDanger' => 0.75, 'powerBoost' => false, 'extendedTurns' => false, 'forecast' => 'turn',
-            'interceptorBoost' => false, 'ram' => true, 'splitShots' => false, 'aoeSpread' => true, 'torpedoTargets' => 1, 'torpedoFlightVolley' => 3, 'gravityNets' => true, 'pulsarCharge' => true, 'netAllies' => false, 'graviticShifters' => true, 'shiftAllies' => false, 'powerReach' => true, 'missileTurtle' => true, 'committed' => true, 'chargeTiming' => 'step', 'elint' => true, 'elintDisrupt' => false, 'elintJam' => false, 'elintStealth' => false, 'combine' => 'ship', 'combatPivots' => true, 'enemyPivots' => true, 'jumpFlights' => true, 'thrustReserve' => true),
+            'interceptorBoost' => false, 'ram' => true, 'splitShots' => false, 'aoeSpread' => true, 'torpedoTargets' => 1, 'torpedoFlightVolley' => 3, 'gravityNets' => true, 'pulsarCharge' => true, 'netAllies' => false, 'graviticShifters' => true, 'shiftAllies' => false, 'powerReach' => true, 'missileTurtle' => true, 'committed' => true, 'chargeTiming' => 'step', 'elint' => true, 'elintDisrupt' => false, 'elintJam' => false, 'elintStealth' => false, 'combine' => 'ship', 'combatPivots' => true, 'enemyPivots' => true, 'jumpFlights' => true, 'thrustReserve' => true, 'pacing' => true, 'approach' => true, 'shipsFirst' => true, 'baseDefence' => true),
         'hard' => array('sectionHealth' => true, 'ccewDeterrent' => true, 'closeLocks' => true, 'mediumLocks' => true, 'noFlightOEW' => true, 'simpleEW' => false, 'focus' => 1.0, 'heavyFocus' => true,
             'pulsePremium' => true, 'shortening' => true, 'unmovedDanger' => 1.0, 'overspeed' => 1.0, 'engageSpeed' => true, 'ballisticFloor' => true,
             'flightDanger' => 3.0, 'jink' => 'any', 'manoeuvres' => 'all', 'noise' => 0.0, 'coverageGoals' => 12,
             'pileOn' => 1.0, 'support' => 2.0, 'fleetFocus' => 0.5, 'bestReply' => false, 'shipDanger' => 0.75, 'powerBoost' => true, 'extendedTurns' => true, 'forecast' => 'full',
-            'interceptorBoost' => true, 'ram' => true, 'splitShots' => true, 'aoeSpread' => true, 'torpedoTargets' => 2, 'torpedoFlightVolley' => 6, 'gravityNets' => true, 'pulsarCharge' => true, 'netAllies' => true, 'graviticShifters' => true, 'shiftAllies' => true, 'powerReach' => true, 'missileTurtle' => true, 'committed' => true, 'chargeTiming' => 'full', 'elint' => true, 'elintDisrupt' => true, 'elintJam' => true, 'elintStealth' => true, 'combine' => 'near', 'combatPivots' => true, 'enemyPivots' => true, 'jumpFlights' => true, 'thrustReserve' => true),
+            'interceptorBoost' => true, 'ram' => true, 'splitShots' => true, 'aoeSpread' => true, 'torpedoTargets' => 2, 'torpedoFlightVolley' => 6, 'gravityNets' => true, 'pulsarCharge' => true, 'netAllies' => true, 'graviticShifters' => true, 'shiftAllies' => true, 'powerReach' => true, 'missileTurtle' => true, 'committed' => true, 'chargeTiming' => 'full', 'elint' => true, 'elintDisrupt' => true, 'elintJam' => true, 'elintStealth' => true, 'combine' => 'near', 'combatPivots' => true, 'enemyPivots' => true, 'jumpFlights' => true, 'thrustReserve' => true, 'pacing' => true, 'approach' => true, 'shipsFirst' => true, 'baseDefence' => true),
         'legacy' => array('sectionHealth' => false, 'ccewDeterrent' => true, 'closeLocks' => false, 'mediumLocks' => false, 'noFlightOEW' => false, 'simpleEW' => false, 'focus' => 1.0, 'heavyFocus' => true,
             'pulsePremium' => true, 'shortening' => true, 'unmovedDanger' => 1.0, 'overspeed' => 1.0, 'engageSpeed' => false, 'ballisticFloor' => true,
             'flightDanger' => 0.75, 'jink' => 'max', 'manoeuvres' => 'swap', 'noise' => 0.0, 'coverageGoals' => 0,
             'pileOn' => 0.0, 'support' => 0.0, 'fleetFocus' => 0.0, 'bestReply' => false, 'shipDanger' => 0.75, 'powerBoost' => false, 'extendedTurns' => false, 'forecast' => 'none',
-            'interceptorBoost' => false, 'ram' => false, 'splitShots' => false, 'aoeSpread' => false, 'torpedoTargets' => 1, 'torpedoFlightVolley' => 3, 'gravityNets' => false, 'pulsarCharge' => false, 'netAllies' => false, 'graviticShifters' => false, 'shiftAllies' => false, 'powerReach' => false, 'missileTurtle' => false, 'committed' => false, 'chargeTiming' => 'none', 'elint' => false, 'elintDisrupt' => false, 'elintJam' => false, 'elintStealth' => false, 'combine' => 'none', 'combatPivots' => false, 'enemyPivots' => false, 'jumpFlights' => false, 'thrustReserve' => false)
+            'interceptorBoost' => false, 'ram' => false, 'splitShots' => false, 'aoeSpread' => false, 'torpedoTargets' => 1, 'torpedoFlightVolley' => 3, 'gravityNets' => false, 'pulsarCharge' => false, 'netAllies' => false, 'graviticShifters' => false, 'shiftAllies' => false, 'powerReach' => false, 'missileTurtle' => false, 'committed' => false, 'chargeTiming' => 'none', 'elint' => false, 'elintDisrupt' => false, 'elintJam' => false, 'elintStealth' => false, 'combine' => 'none', 'combatPivots' => false, 'enemyPivots' => false, 'jumpFlights' => false, 'thrustReserve' => false, 'pacing' => false, 'approach' => false, 'shipsFirst' => false, 'baseDefence' => false)
     );
 
     /* POWER MANAGEMENT (skill 'powerBoost', stage T5f-4). A gun "reaches" an enemy when, with the units as close as both could
@@ -725,6 +782,30 @@ class AIConfig
        RAM_AIMED_QUARRY nearest quarry, RAM_AIMED_PLANS that end in its hex at the Fire phase, or as far along the way as it can go */
     const RAM_AIMED_PLANS = 6;
     const RAM_AIMED_QUARRY = 2;
+
+    /* M1 MARINES / M14 GRAPPLING CLAW (plans/M1_M14_BOARDING_DESIGN.md - the user, 2026-12-11: "Mixed" - Capture where the boarders heading
+       for a ship can beat its defenders, else Sabotage its heaviest gun; claw ships grapple a ship that has ALREADY moved this turn).
+       BoardingRules / BoardingDecider. Every value is the implementer's, to be tuned by self-play.
+         BOARD_HORIZON_TURNS   turns (this one included) the capture and sabotage odds look ahead (BoardingRules::captureChance / sabotageKill)
+         BOARD_AIMED_QUARRY / BOARD_AIMED_PLANS  the aimed search a pod flight asks ShipMover for (FlightDecider::boardSearch): its nearest
+                               quarries, and plans ending in each one's hex at the Fire phase (M2's ramSearch shape)
+         BOARD_UNMOVED_SHARE   a boarding place at a quarry yet to move counts this share (its hex at the Fire phase is a forecast)
+         BOARD_GUN_VALUE_SHARE the share of a ship's worth its guns stand for, when a Sabotage party destroys one of them (by its share of
+                               the ship's fire)
+         GRAPPLE_COMMIT_SHARE  a claw ship that grapples rides its host for the rest of the game: that much of its own worth is the price
+         BOARD_PURSUIT         how strongly a pod flight with no boarding place closes on its quarry (its closing term, x FLIGHT_CLOSING_PER_HEX) -
+                               RAM_PURSUIT's, the ram hunt's shape (design 6.2; at 1.0 Easy's score noise outweighed the closing and the
+                               pods drifted - boardingHarness M3)
+         BOARD_RISK_SHARE      a boarding place counts only where its worth is at least this share of the fire the flight takes there (the
+                               same at every level) - design 4's anti-goal: no running through heavy fire into a low-value boarding */
+    const BOARD_HORIZON_TURNS = 6;
+    const BOARD_AIMED_QUARRY = 2;
+    const BOARD_AIMED_PLANS = 6;
+    const BOARD_UNMOVED_SHARE = 0.5;
+    const BOARD_GUN_VALUE_SHARE = 0.6;
+    const GRAPPLE_COMMIT_SHARE = 0.4;
+    const BOARD_PURSUIT = 10.0;
+    const BOARD_RISK_SHARE = 0.5;
 
     /* Stage T9 (the user, 2026-11-23: "Normal and Hard CPU should recognise when energy mines (in a way that can be extended later to cover
        other AoE weapons) are present and deploy in a more spread out way to minimise potential damage from this AoE weapon"). AOE_WEAPONS:

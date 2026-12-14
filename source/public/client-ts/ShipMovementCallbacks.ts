@@ -49,6 +49,7 @@ export interface ShipMovementCallbacksConstructor {
     new (ship: Ship, updateCallback: (payload: ShipPayload) => void): ShipMovementCallbacks;
     prototype: ShipMovementCallbacks;
     gravRotateAsking?: boolean; //set while the rotate confirm is open, so a second click does not open another
+    minesweepAsking?: boolean;  //the same for the Start Minesweeping confirm
 }
 
 export function createShipMovementCallbacks(): ShipMovementCallbacksConstructor {
@@ -78,11 +79,30 @@ export function createShipMovementCallbacks(): ShipMovementCallbacksConstructor 
         this.updateCallback({ ship: this.ship });
     };
 
-    //Minesweeping Mode on / off (MINE_DETECTION_PLAN.md Q7). The update redraws the icon in its new state.
+    /* Minesweeping Mode on / off (MINE_DETECTION_PLAN.md Q7). The update redraws the icon in its new state. Turning it ON asks first, once
+       per phase (mineSweep.needsModeWarning, user request 2026-12-12 - as the gravitic rotate does): Confirm turns it on, Cancel changes
+       nothing. The state is read again on Confirm, as the phase may have moved on meanwhile. */
     ShipMovementCallbacks.prototype.minesweepCallback = function (this: ShipMovementCallbacks, e: JQuery.TriggeredEvent) {
         e.stopPropagation();
-        if (window.mineSweep) window.mineSweep.toggleMode(this.ship);
-        this.updateCallback({ ship: this.ship });
+        if (!window.mineSweep) return;
+        if (!window.mineSweep.needsModeWarning(this.ship)) {
+            window.mineSweep.toggleMode(this.ship);
+            this.updateCallback({ ship: this.ship });
+            return;
+        }
+        if (ShipMovementCallbacks.minesweepAsking) return;
+        ShipMovementCallbacks.minesweepAsking = true;
+        const self = this;
+        const name = window.mineSweep.escape(this.ship.name || '');
+        window.confirm.confirm('<span class="confirm-lead">Start Minesweeping' + (name ? ' with ' + name : '') 
+            + '?</span><br>Each move actively checks for mines in range, however moves cannot then be cancelled.', function () {
+            ShipMovementCallbacks.minesweepAsking = false;
+            window.mineSweep.markModeWarned();
+            if (window.mineSweep.getModeState(self.ship) === 'off') window.mineSweep.toggleMode(self.ship);
+            self.updateCallback({ ship: self.ship });
+        }, function () {
+            ShipMovementCallbacks.minesweepAsking = false;
+        });
     };
 
     ShipMovementCallbacks.prototype.morejinkCallback = function (this: ShipMovementCallbacks, e: JQuery.TriggeredEvent) {

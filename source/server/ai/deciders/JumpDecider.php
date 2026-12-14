@@ -42,6 +42,13 @@ class JumpDecider
         self::$last = array();
     }
 
+    /* A ship the bot may jump out at all: one it gives orders (AIView::unitBlock) that neither rides another unit nor carries one - a jump
+       with a unit attached is not a decision the bot makes (M1/M14: unitBlock no longer refuses those, so it is asked here). */
+    public static function mayJump(AIView $view, $ship)
+    {
+        return $view->unitBlock($ship) === null && empty($ship->attached) && empty($ship->hasAttached);
+    }
+
     /* Initial Orders: the jump points to declare this turn - ship id => array('engine' => JumpEngine, 'hex' => OffsetCoordinate,
        'facing' => int (the mouth), 'reason'). $view is the bot's masked view; $power PowerDecider::plan()'s rows (by reference): a
        ship that leaves keeps its jump engine on, which a power deficit switches off first (PowerDecider::keepOn). */
@@ -54,7 +61,8 @@ class JumpDecider
 
         foreach ($view->myUnits() as $ship) {
             if ($ship instanceof FighterFlight || !empty($ship->mine) || $ship->isTerrain()) continue;
-            if ($view->unitBlock($ship) !== null) continue;
+            if (ShipMover::staticKind($ship) !== null) continue; //G3: a base or an OSAT stays - it holds its ground (and cannot move to a jump point)
+            if (!self::mayJump($view, $ship)) continue;
             $engine = self::engine($ship, $view->turn, true);
             if ($engine === null) continue;
             $reason = self::reason($view, $ship, $enemies);

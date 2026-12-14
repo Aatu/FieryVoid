@@ -238,7 +238,8 @@
             $userid = (int)$gd->forPlayer;
 
             try {
-                $verdict = ShipMover::judge($activeShip, $submitted, $turn);
+                //M1/M14 2026-12-12: the riders (units attached to it) too - the page's turn cost adds theirs and a larger one blocks manoeuvres
+                $verdict = ShipMover::judge($activeShip, $submitted, $turn, ShipMover::riders($activeShip, $gd));
             } catch (Throwable $e) {
                 OrderGuard::log('movement', false, $gd, $userid, $activeShip->id, 'unmodelled (the judge failed: ' . get_class($e) . ' ' . substr($e->getMessage(), 0, 160) . ') - allowed');
                 return $submitted;

@@ -145,7 +145,9 @@ function blueprint(R: Rand, faction: string, idx: number, kind: string, variantO
             if (kind === 'microsat') s.osat = true;
             break;
         }
-        case 'mine': s.mine = true; s.mineType = R.pick(['A', 'B', 'C']); s.shipSizeClass = R.pick([0, 1]); s.systems = plainSystems(); break;
+        // (G3: a real Mine class extends OSAT, so its blueprint carries osat too - every other mine here does, by id parity so the
+        // seeded stream is unchanged)
+        case 'mine': s.mine = true; s.mineType = R.pick(['A', 'B', 'C']); s.shipSizeClass = R.pick([0, 1]); s.systems = plainSystems(); if (idx % 2 === 0) s.osat = true; break;
         case 'osat': s.osat = true; s.systems = plainSystems(); break;
         case 'base': s.base = true; s.shipSizeClass = 3; s.systems = plainSystems(); break;
         case 'terrain': s.shipSizeClass = 5; s.systems = []; break;

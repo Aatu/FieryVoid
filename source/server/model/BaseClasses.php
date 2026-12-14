@@ -77,6 +77,25 @@ class PlayerSlot {
     public $reinforcementCount = 0;
     public $reinforcementPoints = 0;
 
+    /*The same COUNT and POINT TOTAL for a DELAYED DEPLOYMENT slot (depavailable > turn) whose units
+      have not arrived yet (user request 2026-12-14: delayed slots were the old way of doing
+      reinforcements, and now get the same summary). Kept apart from the two above so the fleet list
+      can say "arrives on Turn N" rather than "in hyperspace" - a delayed slot's arrival turn is public
+      (the fleet header has always shown it), a reinforcement's is not.
+      Written by the same sweep (TacGamedata::hideHyperspaceReinforcements), with the same 0 default
+      on every slot of every game, for the same reason.*/
+    public $delayedCount = 0;
+    public $delayedPoints = 0;
+
+    /*The BLUE "Jump Point" hexes a delayed slot has committed for its arrival, as [{x, y}, ...] with
+      each hex listed ONCE. Hexes only - never which unit, never how many share one.
+      The marker is the turn of warning opponents get (it is public from the placement turn's Initial
+      Orders onward), and the client used to draw it from the units' own committed 'deploy' rows. Those
+      units are now deleted from an opponent's payload, so the hexes are lifted onto the slot, exactly
+      as $formingExits below does for a hyperspace exit. Never filled in the Deployment phase itself:
+      placement is simultaneous and secret until committed (deleteHiddenData strips those rows).*/
+    public $jumpPointHexes = array();
+
     /*REINFORCEMENTS_PLAN.md §2.3 - THE JUMP POINTS THIS SLOT IS OPENING, as [{x, y, facing}, ...].
 
       A list of HEXES AND FACINGS and nothing else - never which unit declared one, never how many

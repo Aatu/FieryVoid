@@ -10,6 +10,11 @@
  * placing ships inside and outside their zone, terrain and one-per-hex blocks, arrivals and legacy rides,
  * the LCV, bay and arrival-flight dock picks, shift-click stacking, double-click selection, and a grid
  * sweep of the validate… globals for every kind of unit.
+ *
+ * TS-only rules (user 2026-12-12; TYPESCRIPT_CLIENT_LOG.md), in the recording since melkorium's DouglasChanges merge:
+ * - selectShip's carrier button is "Hangar" (launchFighters icon), asked of DeploymentDock.shipHasUndockableDeployDocks;
+ * - a flight clicked onto a ship opens the picker only when DeploymentDock.carrierAcceptsFlightDeployDock says that
+ *   ship would take it (the fixture: any ship of mine; `noRoom`: none). The rule itself: deploymentDockUndock.test.ts.
  */
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { DROPPED_FILES, loadPortedFiles } from '../../source/public/client-ts/publish';
@@ -34,7 +39,7 @@ const PLACED: Record<number, number> = { 1: TURN, 2: TURN, 3: TURN, 4: TURN, 5: 
 /** In the `wave` variant only these of mine are still to place this turn: all optional, or already placed. */
 const WAVE = [4, 8, 10, 11, 13, 14];
 
-const extension = (variant: { toDeploy: boolean; wave: boolean }): Extension => ({
+const extension = (variant: { toDeploy: boolean; wave: boolean; noRoom?: boolean }): Extension => ({
     ships(ships) {
         // Slots: 1 is mine (team 1), 2 the enemy's (team 2), 3 and 4 my allies' (team 1, other players).
         for (const s of ships) s.slot = s.team === 2 ? 2 : 1;
@@ -50,7 +55,11 @@ const extension = (variant: { toDeploy: boolean; wave: boolean }): Extension => 
             { id: 12, name: 'PreOrder', team: 1, userid: 1, slot: 1, canPreOrder: true, movement: [mv(-12, 2)], systems: [] },
             // 13: a flight already placed this phase (alone in its hex, in my zone); 14: an arrival flagged placed whose deploy row is not in yet.
             { id: 13, name: 'Placed', team: 1, userid: 1, slot: 1, flight: true, deploymove: true, movement: [mv(-16, 3, { type: 'deploy' })], systems: [] },
-            { id: 14, name: 'Flagged', team: 1, userid: 1, slot: 1, arriving: true, deploymove: true, movement: [mv(-10, 0)], systems: [] }
+            { id: 14, name: 'Flagged', team: 1, userid: 1, slot: 1, arriving: true, deploymove: true, movement: [mv(-10, 0)], systems: [] },
+            // 15: a plain ship of mine standing in my zone (a flight clicked onto it reaches the picker branch);
+            // 16: an arriving flight standing on its doorway, the vortex hex 8,8 (the arrival's same-hex dock branch).
+            { id: 15, name: 'Escort', team: 1, userid: 1, slot: 1, movement: [mv(-12, -2)], systems: [] },
+            { id: 16, name: 'Wave', team: 1, userid: 1, slot: 1, flight: true, arriving: true, movement: [mv(8, 8)], systems: [] }
         );
         ships[11]!.Huge = 3; // 12: a Huge-3 unit, standing in my zone
     },
@@ -79,6 +88,9 @@ const extension = (variant: { toDeploy: boolean; wave: boolean }): Extension => 
             'shipManager.getShipsInSameHex()': (_s: Any, hex: Any) => ships.filter((x: Any) => { const p = pos(x); return p.q === hex.q && p.r === hex.r; }),
             'shipManager.hasShipsToDeployThisTurn()': () => variant.toDeploy,
             'DeploymentDock.shipHasOpenableDockDialog()': (s: Any) => !!(s && s.id === 1),
+            // see the header; `noRoom`: no carrier would take a flight and none holds anything to release
+            'DeploymentDock.shipHasUndockableDeployDocks()': (s: Any) => !variant.noRoom && !!(s && s.id === 1),
+            'DeploymentDock.carrierAcceptsFlightDeployDock()': (c: Any) => !variant.noRoom && !!(c && c.userid === 1),
             'DeploymentDock.carrierAcceptsLcvDeployDock()': (c: Any, l: Any) => !!(c && l && c.id === 1 && l.id === 9),
             'DeploymentDock.carrierAcceptsBayShipDeployDock()': (c: Any, l: Any) => !!(c && l && c.id === 1 && l.id === 12),
             'DeploymentDock.arrivesOnSameTurn()': () => true,
@@ -155,6 +167,17 @@ const extension = (variant: { toDeploy: boolean; wave: boolean }): Extension => 
             select(sel);
             step(`stack ships ${sel} ${ids}`, () => strategy.onShipsClicked(ids.map(byId), { hex: at(ids[0]!), shiftKey: true }));
         }
+        // A flight clicked onto a ship of mine in my zone, plain and shift; an arrival on its doorway clicking a carrier
+        // from its own hex. These open the picker only while DeploymentDock says the ship would take the flight.
+        for (const shift of [false, true]) {
+            select(13);
+            vi.advanceTimersByTime(500);
+            step(`room ship 13->15 ${shift}`, () => strategy.onShipClicked(byId(15), { hex: at(15), shiftKey: shift }));
+        }
+        select(16);
+        vi.advanceTimersByTime(500);
+        step('room ship 16->1', () => strategy.onShipClicked(byId(1), { hex: hex(8, 8) }));
+        select(13); // the same selection going on, whichever unit those clicks left selected
         step('autoPlace', () => strategy.autoPlaceArrivingReinforcements().map((s: Any) => s.id));
         step('createReplayUI 1', () => strategy.createReplayUI({ turn: 1 }));
         step('createReplayUI 3', () => strategy.createReplayUI({ turn: TURN }));
@@ -206,7 +229,8 @@ const POLICY: LogPolicy = {
     queries: [QUERY_VERBS, 'shipManager.systems.showsArcWhenSelected', 'shipManager.systems.selectedShipHasSelectedWeapons',
         'shipManager.movement.chargePickingFor', 'officers.warLeaderMarks', 'EdfNetLinks.resolve', 'matchMedia',
         'DeploymentDock.shipHasOpenableDockDialog', 'DeploymentDock.carrierAcceptsLcvDeployDock',
-        'DeploymentDock.carrierAcceptsBayShipDeployDock', 'DeploymentDock.arrivesOnSameTurn']
+        'DeploymentDock.carrierAcceptsBayShipDeployDock', 'DeploymentDock.arrivesOnSameTurn',
+        'DeploymentDock.shipHasUndockableDeployDocks', 'DeploymentDock.carrierAcceptsFlightDeployDock']
 };
 
 /** The scenario's parts without the log, the grid and mine sweeps written one character per cell
@@ -265,5 +289,32 @@ describe('DeploymentPhaseStrategy', () => {
         const name = `deployment.${toDeploy ? 'toDeploy' : 'none'}${wave ? 'Wave' : ''}`;
         await expectRecorded(compactParts(tsResult), `${name}.parts`);
         await expectRecordedForAll(`${name}.log`, compareView(tsResult.log as unknown[], { ...POLICY, mode: 'boundary' }), (e) => e, 150);
+    });
+
+    /* The TS-only rules themselves (user 2026-12-12), with DeploymentDock saying no carrier has room and none
+       holds anything: a flight clicked onto one of my ships SELECTS that ship where, with room, the picker opens
+       (the flight stays selected), and no "Hangar" button is added. Every other step ends as it does with room. */
+    it('selects a ship with no room instead of opening the picker, and hides the Hangar button (TS-only)', () => {
+        const roomResult = runTs(extension({ toDeploy: true, wave: false }));
+        vi.restoreAllMocks();
+        const noRoomResult = runTs(extension({ toDeploy: true, wave: false, noRoom: true }));
+        const roomSteps = roomResult.steps as Any[];
+        const noRoomSteps = noRoomResult.steps as Any[];
+        expect(noRoomSteps.map((s) => s[0])).toEqual(roomSteps.map((s) => s[0]));
+
+        const differing = noRoomSteps.filter((s, i) => JSON.stringify(s) !== JSON.stringify(roomSteps[i])).map((s) => s[0]);
+        // 13 is a flight placed this phase, 16 an arriving flight on its doorway; 15 and 1 are ships of mine placed
+        // this phase, so selectable: the click picks them.
+        expect(differing).toEqual(['room ship 13->15 false', 'room ship 13->15 true', 'room ship 16->1']);
+        for (const label of differing) {
+            const [, sel, target] = /ship (\d+)->(\d+)/.exec(label)!.map(Number);
+            const i = noRoomSteps.findIndex((s) => s[0] === label);
+            expect(roomSteps[i][2], `${label}: with room the flight stays selected (the picker opened)`).toBe(sel);
+            expect(noRoomSteps[i][2], `${label}: with no room the clicked ship is selected`).toBe(target);
+        }
+
+        const buttons = (log: unknown[]) => log.filter((e) => Array.isArray(e) && e[0] === 'call' && /\.addLeadingButton$/.test(String(e[1]))).map((e) => (e as Any)[2][0]);
+        expect(buttons(roomResult.log as unknown[])).toContain('launchFighters');
+        expect(buttons(noRoomResult.log as unknown[])).not.toContain('launchFighters');
     });
 });

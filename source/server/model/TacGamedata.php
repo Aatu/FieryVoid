@@ -539,7 +539,9 @@ class TacGamedata {
             //there"), and a unit nobody can see must not set either: hideHyperspaceReinforcements
             //deletes the ship from the payload a moment later, and a flag it had already flipped
             //would survive it and say the ship was there.
-            if($ship->userid !== $this->forPlayer && !$ship->isReinforcement()){
+            //The same goes for a DELAYED SLOT's units before they arrive (2026-12-14), which that
+            //sweep now deletes from an opponent's payload too.
+            if($ship->userid !== $this->forPlayer && !$ship->isReinforcement() && !$this->isAwaitingDelayedSlot($ship)){
                 if($ship->trueStealth && !$ship instanceof Mine && !$ship->isDestroyed() && $ship->factionAge <= 2) $this->isStealthPresent = true; //Hyach and Trek cloaks atm.
                 if($ship instanceof Mine && !$ship->isDestroyed()) $this->areMinesPresent = true; //Marks that ENEMY mines are present.
             }
@@ -1099,6 +1101,19 @@ class TacGamedata {
                as loaded for that turn - a mine found or fired that turn stays visible). Mines only:
                the same hole for stealth SHIPS needs its own ruling (arch_info_bleed_masking). A
                finished or surrendered game discloses everything. */
+            /* ...and UNITS THAT HAVE NOT ARRIVED (user ruling 2026-12-14). A reinforcement still in
+               hyperspace, or a delayed slot still waiting for its turn, is STANDING state, not one
+               turn's orders: it was hidden on the past turn and it is still hidden now. Without this
+               every replay - and every past turn the combat log fetches - sent those units in full to
+               opponents and to people not in the game, and a replay watched during Initial Orders
+               rebuilt the Fleet Info tab from them (initPhase -> fleetListManager.reset).
+               Judged as of the LIVE turn, which is what $this->turn still is here: replay.php
+               constructs at the current turn and only setTurn()s back to the past one afterwards
+               (arch_replay_and_advance_gamedata_turns). So anything that has arrived since is shown.
+               FIRST, like the live path, so the masks below walk the shortened list. false = do not
+               republish the marker hexes: they belong to the LIVE turn and would be drawn on the
+               wrong turn in a replay (and a unit still hidden now had no marker on any earlier turn). */
+            $this->hideHyperspaceReinforcements(false);
             $this->hideStealthShipMovement(true);
             $this->hideLaidMineLaunches(); //...and the launch that laid a mine names its hex too
         }
@@ -1506,16 +1521,27 @@ class TacGamedata {
      * ⭐ A UNIT STOPS BEING CONCEALED THE MOMENT IT IS ASSIGNED an arrival turn, which is the same
      * turn its jump point becomes a public blue marker. The disclosure is therefore: turn N -
      * "three units are coming, 1250 points, somewhere near here"; turn N+1 - the ships themselves.
-     * That is deliberately a step MORE concealed than today's late-deploy slots, which show their
-     * full composition from turn 1.
+     *
+     * ⭐ DELAYED DEPLOYMENT SLOTS GET THE SAME TREATMENT (user ruling 2026-12-14). They used to show
+     * their full composition to everybody from turn 1 - they were the old way of doing
+     * reinforcements - and now an opponent sees a count and a point total (PlayerSlot::$delayedCount
+     * / $delayedPoints) until the slot's Deploys Turn, when the ships appear. The slot's arrival
+     * turn stays public (the fleet header has always shown it), and so do its blue Jump Point hexes
+     * from the placement turn's Initial Orders onward, lifted onto the slot because the units that
+     * carried them are gone from the payload (republishJumpPointHexes). The method keeps its name to
+     * spare its many references a rename.
      *
      * RUNS FIRST inside deleteHiddenData, so every later mask (hideDeploymentDocks,
      * hideActiveShipMovement, hideEnemyCombatPivots, the fire-order sweep, hideStealthShipMovement)
-     * walks the already-shortened list and cannot write to a ship that is about to vanish. Living
-     * inside deleteHiddenData also inherits the $all skip for free - a PAST turn served to the
-     * replay is not masked, which is the same rule applyChameleonDisguise follows.
+     * walks the already-shortened list and cannot write to a ship that is about to vanish.
+     *
+     * ⚠️ AND IT RUNS ON THE REPLAY PATH TOO (prepareForPlayer's $all branch, 2026-12-14), with
+     * $republish = false. It used to live only inside deleteHiddenData, so a PAST turn served to
+     * replay.php was not masked - and this is standing state, not one turn's orders: a unit still in
+     * hyperspace now was readable in full from any earlier turn's replay. (applyChameleonDisguise,
+     * which this comment used to cite as the precedent for skipping, deliberately runs on replays.)
      */
-    private function hideHyperspaceReinforcements(){
+    private function hideHyperspaceReinforcements($republish = true){
 
         //Post-mortem discloses everything, exactly as ShipSystem's private-logistics masks do.
         //⚠️ NOT self::$chameleonDisclosed, which is FINISHED only and misses SURRENDERED - the
@@ -1526,23 +1552,30 @@ class TacGamedata {
            is rebuilt per load so in practice both already hold their declared 0, but nothing else
            in the request zeroes them and a per-viewer field that can only ever be added to is one
            refactor away from leaking. */
+        $delayedSlotPending = false;
         foreach ($this->slots as $slot){
             $slot->reinforcementCount = 0;
             $slot->reinforcementPoints = 0;
             $slot->formingExits = array();
+            $slot->delayedCount = 0;
+            $slot->delayedPoints = 0;
+            $slot->jumpPointHexes = array();
+            if ($slot->depavailable > $this->turn) $delayedSlotPending = true;
         }
 
         /* ⭐ STAGE 9 EFFICIENCY GATE (user request 2026-08-29), and it goes AFTER the zeroing above
-           so the defensive reset still happens in every game. Nothing below can be true without the
+           so the defensive reset still happens in every game. No unit can be in hyperspace without the
            rule - BuyingGamePhase::process writes `$ship->reinforcement = $allowReinforcements && …`,
-           so the column is 0 for every unit of every game that does not have it - and this method
-           is on the per-viewer load path, which is the single hottest sweep the feature touches.
+           so the column is 0 for every unit of every game that does not have it - and no unit can be
+           waiting on a delayed slot once every slot's Deploys Turn has come. This method is on the
+           per-viewer load path, which is the single hottest sweep the feature touches.
 
-           ⚠️ IT FAILS OPEN. The test is "rules exist AND say no", never "rules do not say yes": a
+           ⚠️ IT FAILS OPEN. The rule test is "rules exist AND say no", never "rules do not say yes": a
            load that somehow arrives without a GameRules object still does the masking. Getting that
            backwards would turn a missing object into a concealment failure, which is the one
            direction a mask must never fail ([[arch_info_bleed_masking]]). */
-        if ($this->rules && !$this->rules->hasRuleName('allowReinforcements')) return;
+        $hyperspacePossible = !($this->rules && !$this->rules->hasRuleName('allowReinforcements'));
+        if (!$hyperspacePossible && !$delayedSlotPending) return;
 
         $playerTeam = $this->getPlayerTeam(); //null for an observer, who owns no slot
         $kept = array();
@@ -1556,7 +1589,9 @@ class TacGamedata {
                true - and deleting a visible unit here would also change what
                getMinTurnDeployedSlot tells Manager::updateLateDeployments, which WRITES to the
                database. 999 is the "not on the board" sentinel §3.2 sets. */
-            if (!$ship->isReinforcement() || $ship->getTurnDeployed($this) <= $this->turn){
+            $inHyperspace = $ship->isReinforcement() && $ship->getTurnDeployed($this) > $this->turn;
+            $delayed = !$inHyperspace && $this->isAwaitingDelayedSlot($ship);
+            if (!$inHyperspace && !$delayed){
                 $kept[] = $ship;
                 continue;
             }
@@ -1583,10 +1618,17 @@ class TacGamedata {
             if ($ship instanceof FighterFlight) $pts = $pts * ($ship->flightSize / 6);
             $pts += (float)$ship->pointCostEnh + (float)$ship->pointCostEnh2;
 
+            if ($delayed){
+                $this->slots[$ship->slot]->delayedCount++;
+                $this->slots[$ship->slot]->delayedPoints += (int)round($pts);
+                if ($republish) $this->republishJumpPointHexes($ship);
+                continue;
+            }
+
             $this->slots[$ship->slot]->reinforcementCount++;
             $this->slots[$ship->slot]->reinforcementPoints += (int)round($pts);
 
-            $this->republishFormingExits($ship);
+            if ($republish) $this->republishFormingExits($ship);
         }
 
         if (!$removedAny) return;
@@ -1602,6 +1644,52 @@ class TacGamedata {
            resolve an id to a unit that is no longer in the payload. */
         $this->ships = $kept;
         $this->shipsById = array();
+    }
+
+    /* Is this unit WAITING ON A DELAYED DEPLOYMENT SLOT - bought into a slot whose Deploys Turn
+       (depavailable) has not come yet? The sweep above hides such units from opponents.
+
+       ⚠️ THE SLOT'S DEPAVAILABLE, NOT getTurnDeployed() > turn. getTurnDeployed also answers 999 for
+       every ship of a SURRENDERED slot, and a surrendered fleet is history to be listed, not an
+       arrival to be hidden.
+       Bases, OSATs and Terrain are on the board from turn 1 whatever the slot says
+       (alwaysDeploysTurnOne), and a reinforcement's arrival is decided by the jump point it rides,
+       never by its slot - one that has already come through a jump point is on the board even if
+       its slot's turn is still ahead. */
+    private function isAwaitingDelayedSlot($ship){
+        if ($ship->reinforcement) return false;
+        if ($ship->alwaysDeploysTurnOne()) return false;
+        $slot = $this->getSlotById($ship->slot);
+        return ($slot !== null) && ($slot->depavailable > $this->turn);
+    }
+
+    /* Publish the hex this delayed-slot unit committed for its arrival as a bare {x, y} on its slot
+       (PlayerSlot::$jumpPointHexes), for a viewer whose payload no longer has the unit.
+
+       The blue "Jump Point" marker is the warning an opponent gets for a delayed slot
+       (arch_placement_turn_vs_deploy_turn): the slot places on depavailable - 1 and the hexes are
+       public from that turn's Initial Orders until the units arrive. The client used to draw them
+       from the units' own committed 'deploy' rows (BallisticIconContainer.generateJumpPointHexes);
+       it now also reads this list, with the same window and the same exclusions:
+         - never in the Deployment phase: placement is simultaneous and secret until it resolves
+           (deleteHiddenData strips those rows, and the client draws nothing in phase -1 anyway);
+         - only on the placement turn (depavailable == turn + 1);
+         - no docked or destroyed unit, no mid-game spawn, and nothing without a deploy row - a
+           flight queued for a deploy-start dock goes into a bay, not onto the board.
+       Each hex ONCE: a duplicate would tell the viewer how many units share it. */
+    private function republishJumpPointHexes($ship){
+        if ((int)$this->phase === -1) return;
+        $slot = $this->getSlotById($ship->slot);
+        if ($slot === null || (int)$slot->depavailable !== (int)$this->turn + 1) return;
+        if (!empty($ship->removed) || $ship->isDestroyed()) return;
+        if ($ship->spawned !== null && (int)$ship->spawned !== -1) return;
+
+        foreach ($ship->movement as $move){
+            if ($move->type !== 'deploy' || !$move->position) continue;
+            $hex = array('x' => (int)$move->position->q, 'y' => (int)$move->position->r);
+            if (!in_array($hex, $slot->jumpPointHexes)) $slot->jumpPointHexes[] = $hex;
+            return;
+        }
     }
 
     /* REINFORCEMENTS_PLAN.md §2.3 - REPUBLISH THIS UNIT'S JUMP POINT EXIT AS A BARE HEX.

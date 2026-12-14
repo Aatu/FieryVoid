@@ -1427,6 +1427,93 @@ Built bundles are committed to git: `UI.bundle.js`, `game.legacy.bundle.js`, `ga
 - Tests extended: weaponManager.hitchance (stand-in pod / array classes and gates, hashed so the fixture's random stream is unchanged; arrays sharing targets; crafts whose only other order is a ram; `systems.getOutput`); shipMovement (`canGravRotate`, `confirm` yes / no / left open, `moveLock` absent on some seeds, new guards); shipTooltip (`canAllocateEwNow`, `canDeallocateEwNow`, `getScannerOutput`, a RestrictedEW C&C; EW pools `[2, 10, 20]`, was `[0, 2, 5]`; guards lowered: `.tt-close` clicks 10 -> 8, `ew.AssignOEW` 3 -> 1, both explained in the test); classFiles records constructors' non-function statics after construction (`staticsAfter`).
 - Mutations, 40 run: caught except `placeTooltip`'s `break` (equivalent: a later place can't beat 0 covered), the Disruption cost of 3 in `stepperCanAct` (the fixture's menu never offers a DIST stepper) and `alignSide` (jsdom has no layout, so it always returns early). No browser run: the remaining untested pieces are visual.
 
+### TS-only intended differences (since 2026-12-10)
+Behaviour changed in the TS client only (the legacy client is a frozen `?client=legacy` backup); each comparison test that
+reaches it accepts exactly that difference, named in a header comment, and still compares everything else.
+- **2026-12-11, `gamelobby.ts` `cpuHullBlock` (Tactical AI G3, bases and OSATs):** a CPU player may field a base (`base` /
+  `smallBase`) and an OSAT that is neither a flight (a MicroSAT) nor a mine - it answers null for them, mirroring the server's
+  `ShipMover::staticKind` exception in `AIConfig::cpuUnitBlock`; legacy still answers "a base" / "an OSAT". Terrain, MicroSATs,
+  mines and Mindrider drives are refused as before. `gamelobby.fleet.compare.test.ts` puts the same rule in front of the
+  legacy reference's `cpuHullBlock` (so `data-cpu` and the CPU filter downstream are still compared), and its `mine` blueprints
+  now carry `osat` on even ids, as a real Mine class does (Mine extends OSAT) - by id parity, so the seeded stream is unchanged.
+  Checked: 3 deliberate breaks of the new lines (drop `!ship.flight`, drop `!ship.mine`, drop `smallBase`) each fail the test
+  (7 / 14 / 4 failures); the `!ship.mine` break survived until the mine blueprints carried `osat`. No browser run.
+- **2026-12-11, `gamelobby.ts` `CPU_MISSING_SYSTEMS` (Tactical AI M1/M14, boarding):** the AI boards, so `Marines` is taken
+  off the list and every faction's breaching pods / assault shuttles may join a CPU fleet (mirrors `AIConfig::CPU_MISSING_SYSTEMS`;
+  a TS-v-PHP parity run over 2,737 classes agreed). Legacy still lists it. `gamelobby.fleet`, `.checks` and `.rest` compare tests
+  delete `Marines` from the legacy reference's list after load. No mutation or browser run (user, 2026-12-12: the JS client
+  is going soon, so compare-test parity is low priority).
+- **2026-12-12, Deployment-phase hangar docking (`DeploymentPhaseStrategy.ts`, `DeploymentDock.ts`, `ships.ts`; user request):**
+  (1) a flight clicked onto a ship opens the SelectFromShips picker only when that ship would take it (new
+  `DeploymentDock.carrierAcceptsFlightDeployDock`, the same tests as the picker's DOCK button in `SelectFromShips.buildActions`);
+  otherwise the ship is selected (or, if it cannot be selected, the click goes on to the usual placement/tooltip fallback). The
+  arrival-flight same-hex branch uses the same test. (2) The carrier tooltip's "Deploy Flights in Hangar" (`recoverFlights`)
+  is now "Hangar" (`launchFighters` icon), opening the same `confirm.hangarDeployDock` dialog, and shows only while the carrier
+  holds something the dialog can release (new `DeploymentDock.shipHasUndockableDeployDocks`: a queued flight, an LCV on a rail,
+  a ship in a Docking Bay; `forcedDeployDock` units excluded). (3) `unqueueDeployStartDock` re-places an undocked flight on the
+  nearest free hex BESIDE its carrier (neighbours first, then outward through the deployment zone; mines do not block), no longer
+  on the carrier's own hex; an arriving reinforcement still goes back to the carrier's hex (its doorway); no free hex = left
+  where it was. `getShipsInSameHex` gained an optional third argument, `quiet`, so those probes raise no "You cannot deploy on
+  terrain." popup. Tests: new `deploymentDockUndock.test.ts` (17, TS only); `hangar.compare` (two TS-only keys left out, its
+  `movement.deploy` re-placement call dropped from both logs), `deployment.compare` (button rewritten in the legacy log, the two
+  new queries answered with legacy's semantics, two units + three steps added, and a `noRoom` case asserting exactly three steps
+  differ as intended and the button is withheld) and `ships.compare` (a `quiet` case: same answers and calls, minus the
+  in-call popups). Checked: 18 deliberate breaks across the changed lines, all caught. No browser run.
+- **2026-12-12, Pick Random Fleet + Unlimited CPU auto-compose (`gamelobby.ts`, `ajaxInterface.ts`; user request):** a
+  "Pick Random Fleet" button (`#lbRandomFleet`, left of Switch Faction) posts the slot's bought rows and points left to
+  `randomFleet.php` (`Manager::composeRandomFleet` → `FleetComposer` with the bought units fixed) and buys the reply's units
+  from the Store's own blueprints. New `gamedata` members: `randomFleetOffered`, `refreshRandomFleetButton` (called from
+  `createSlots`, `selectSlot`, `updateStoreBar`: it reads `playerManager.getSlotById`, so those call logs grow),
+  `randomFleetRequest`, `buyComposedUnit`, `pickRandomFleet`, `lobbyToast`; `ajaxInterface.composeRandomFleet`.
+  `cpuComposeBlock` now always answers null (an empty Unlimited CPU slot is composed at `FleetComposer::UNLIMITED_POINTS` =
+  3500, mirroring `Manager::autoComposeCpuSlot`); legacy still answers "Unlimited". Tests: new `randomFleet.test.ts` (15, TS
+  only; 2 deliberate breaks caught by 4 tests). The `gamelobby.fleet` / `.checks` / `.rest` compare tests were NOT updated:
+  they already failed 252/256 before this change (the Marines normalisation the 2026-12-11 entry describes is not in the
+  current test files), and the count is unchanged with it (user, 2026-12-12: JS client going soon). No browser run.
+- **2026-12-12, Remove All (`gamelobby.ts`, `gamelobby.php`; user request):** a "Remove All" link at the far right of the
+  Load Fleet by #ID row (`#lbRemoveAll`) empties the selected slot's Your Fleet after a confirm ("Are you sure you want to remove
+  all ships in your purchased fleet?"), then redraws as a row's Remove does. New `gamedata` members `removeAllOffered`,
+  `refreshRemoveAllLink` (called from `calculateFleet` and `refreshRandomFleetButton`), `removeAllShips`. Tests: new
+  `removeAllFleet.test.ts` (8, TS only); 3 deliberate breaks each caught. Lobby compare tests not updated (as above). No browser run.
+- **2026-12-13, grouped replay effects (`groupedReplayKinds.ts` new, `ReplayAnimationStrategy.ts`, `combatLog.ts`,
+  `LogAnimation.ts`, `AllWeaponFireAgainstShipAnimation.ts`, `HexTargetedWeaponFireAnimation.ts`, `styles/logPanel.css`; user
+  request, `plans/GROUPED_REPLAY_EFFECTS_PLAN.md`):** EM Storm, Dust and Defensive Plasma Web orders play ONCE per kind at the
+  start of the replay's firing section (every unit together, no camera pan) and print as ONE log entry per kind ("EM STORM: N
+  units" + a row per unit), live and printed; the printed log pins them on top and filters/sorts their rows. New members:
+  `combatLog.groupedKindOfOrder`, `combatLog.logGroupedEntry`, `logFireOrders(..., asRow)`, `LogAnimation.addLogEntryGrouped`,
+  options `skipLog` (AllWeaponFire) and `{skipCamera, skipLog}` (HexTargeted, 8th argument). Server: `PakmaraPlasmaWeb::fire`
+  resolves Defensive orders again (no dice). Tests: new `groupedReplayKinds`, `combatLogGrouped`, `groupedAnimationOptions`,
+  `replayGrouped` (26, TS only, each watched failing first). `animations.compare` leaves `addLogEntryGrouped` out of the
+  compared LogAnimation keys. `combatLog.compare` NOT updated (32 failures): showLog now asks `gamedata.getShip` /
+  `systems.getSystem` once per group to find grouped kinds, so every print's call log differs from legacy, and its fixture's
+  `EMStorm` orders now group (user, 2026-12-12: compare-test parity is low priority). No browser run.
+  Same day, user follow-up: a grouped entry's ROWS take their Mine/Enemy filter and rail colour from the unit AFFECTED
+  (`combatLog.groupedRowUnit`: the target, else the shooter; `filterGroups(groups, sideUnitOf?)`), so Dust - fired by the
+  neutral Dust Zone - filters by the unit it hit; ordinary fire still filters by the shooter (4 more `combatLogGrouped`
+  tests, each watched failing first). Server: EM Storm log lines are now filed under the turn the storm is in force
+  (`EMStorm::logResult` + `submitNextTurnLog`, `FireGamePhase::advance`), so turn 1 shows only turn 1's storm.
+  Then (user: "the EM Storm hit occurs at the start of the turn"): kinds carry `when` ('turnStart' | 'firing', default
+  firing); the EM Storm is 'turnStart' and plays before `animateMovement`, each unit flashed where it stood at the turn's
+  start (`startOfTurnPosition`: a ShipMovementAnimation asked about a moment before it starts). 'turnStart' is for 'flash'
+  kinds only (a registry test checks it). `replayGrouped` movement stub now takes time; 4 tests watched failing first,
+  and a broken `when` filter fails 6.
+  Header colours: kinds carry `terrain` (EM Storm, Dust). A terrain header has no inline style and takes its map colour
+  from logPanel.css (`.grouped-EMStorm` #78cdff, `.grouped-Dust` #c4a070); a ship's-fire kind (Defensive web) is coloured
+  inline in its shooters' team colour (`combatLog.groupedHeaderStyle`), neutral when both sides fired. Server: Dust orders
+  no longer carry the "DUST! Unit moved through dust..." pubnotes (both the Dust Zone and the per-hex Dust Field path).
+- **2026-12-14, a Mapmaker flight opens its own way in (`ReinforcementEntry.ts` `arrivalEngineOf`; player report, game 7076):**
+  a fighter flight whose craft carry a Jump Engine (Walker Mapmaker probes) is now an opener in Manage Reinforcements. Legacy
+  walked `ship.systems`, which on a flight are the CRAFT, so `canOpen` answered false and a Mapmaker reinforcement could never
+  enter. The flight's engine is the first craft's (the sample fighter, as `weaponManager.getFlightJumpEngine` and the server's
+  `FighterFlight::getFlightJumpEngine` answer); a local descent, no new collaborator call. Server halves fixed the same day:
+  `InitialOrdersGamePhase::collectExitOpeners` (the manifest's opener sweep had the same `->systems` hole) and
+  `JumpEngine::isJumpOutBoost` (a flight-mounted drive answered "jumping" with NO boost, so every Mapmaker left at the end of
+  each Fire phase). Tests: `reinforcement.compare` main scenario unchanged and still compared whole (its flights carry no
+  craft); a second, TS-only case drives a Mapmaker flight through button -> hex -> facing -> manifest -> withdraw, checks the
+  edge shapes (a hole, a craft without systems, an empty flight) and pins legacy's old `false`. One deliberate break (flight
+  branch off) caught. Server: new `tests/replay/mapmakerHyperspaceHarness.php` (25, both directions, deliberate break caught).
+  No browser run.
+
 ## From the retired plan (2026-12-03)
 
 TYPESCRIPT_CLIENT_PLAN.md was retired on 2026-12-03 (the port is essentially done; git history keeps it). Its still-useful tail is kept here.

@@ -75,6 +75,8 @@ class AIView
     private $seed = 0;
     //The enemy unit id the fleet's heavy guns go for this Movement phase (stage T5f-3, the skill 'fleetFocus'), or null.
     public $focus = null;
+    //Plan 10.16: the bot's ships that move with the fleet, worked out once for this view (ShipDecider::fleetTable) - null until asked.
+    public $fleet = null;
 
     public function __construct(TacGamedata $gamedata, $botId, $level = AIConfig::DEFAULT_LEVEL, $seed = 0)
     {
@@ -166,11 +168,42 @@ class AIView
 
         if (!empty($unit->trueStealth)) return 'stealth unit';        //firing reveals it: a decision the bot cannot make yet
         if (!empty($unit->mine)) return 'mine';                       //fires by itself
-        if (!empty($unit->attached) || !empty($unit->hasAttached)) return 'attached to another unit';
+        //(M1/M14, 2026-12-11: a unit carrying a rider, or riding, is no longer left alone - riderBlock() holds the page's per-weapon rules)
         if (!empty($unit->skinDancing)) return 'skin dancing';
         if (JumpEngine::getUnitJumpingEngine($unit, $this->turn) !== null) return 'jumping out';
 
         return null;
+    }
+
+    /* M1/M14 (plans/M1_M14_BOARDING_IMPL.md Task 2) - weaponManager.targetShip's ATTACHMENT rules, per weapon (they replaced unitBlock's
+       blanket "attached to another unit"): an attached FLIGHT fires only boarding weapons ('attached flight'); an attached ship fires no
+       other weapon at its host ('host'), nor into a Grappling Claw's blind spot - the arc of a claw that holds the host ('claw blind spot':
+       the page's tooltip says "Cannot Target", though its click and the server let it through - the bot keeps to the rule); a host never
+       targets a unit attached to it ('rider' - "Parent cannot target the attached pod"). Null when none applies. */
+    public function riderBlock($unit, Weapon $weapon, $target)
+    {
+        $boarding = BoardingRules::isBoarder($weapon) || !empty($weapon->isBoardingAction);
+        if (!empty($unit->attached)) {
+            if ($unit instanceof FighterFlight && !$boarding) return 'attached flight';
+            if (isset($unit->attached[$target->id]) && !$boarding) return 'host';
+            if (!$boarding && self::clawBlindSpot($unit, $target)) return 'claw blind spot';
+        }
+        if (!empty($unit->hasAttached) && isset($unit->hasAttached[$target->id])) return 'rider';
+        return null;
+    }
+
+    //weaponManager.isTargetInGrapplingClawBlindSpot (Weapon::isTargetInGrapplingClawBlindSpot): $target on the arc of a claw of $shooter
+    //that holds a host (hostShipId), by its bearing from the shooter
+    public static function clawBlindSpot($shooter, $target)
+    {
+        if ($shooter instanceof FighterFlight || empty($shooter->attached)) return false;
+        $bearing = null;
+        foreach ($shooter->systems as $system) {
+            if (!($system instanceof GrapplingClaw) || $system->isDestroyed() || (int)$system->hostShipId <= 0) continue;
+            if ($bearing === null) $bearing = $shooter->getBearingOnUnit($target);
+            if (mathlib::isInArc($bearing, $system->startArc, $system->endArc)) return true;
+        }
+        return false;
     }
 
     /* shipManager.isDisabled, as the page asks it: a C&C carrying a "ship disabled" critical from
@@ -328,7 +361,7 @@ class AIView
 
     /* Stage T9: weaponBlock's reasons that mean the bot never fires that KIND of weapon (principle P4) - not this turn's state of it
        (lost, off, reloading, empty, already firing). */
-    const NEVER_FIRED = array('compound weapon', 'pre-firing weapon', 'hex-targeted', 'split shots', 'boarding', 'special arcs',
+    const NEVER_FIRED = array('compound weapon', 'pre-firing weapon', 'hex-targeted', 'split shots', 'special arcs',
         'special targeting', 'linked firing', 'exclusive weapon', 'support weapon', 'overload / sustained fire', 'limited ammunition',
         'special hit calculation', 'fixed fire control');
 
@@ -903,6 +936,7 @@ class AIView
         $targeter = $this->laserHex($unit, $laser, $hex);
         if ($targeter === null) return null;
         if ($target->team == $unit->team || !empty($target->mine) || !empty($target->Huge) || $target->isTerrain()) return null;
+        if ($this->riderBlock($unit, $laser, $target) !== null) return null; //M1/M14 final review #5: the ship pick is a targetShip click
         $fc = $laser->fireControl;
         $index = ($target instanceof FighterFlight) ? 0 : (($target->shipSizeClass < 2) ? 1 : 2);
         if (!isset($fc[$index])) return null;
@@ -993,6 +1027,78 @@ class AIView
         return isset($this->why[$key]) ? $this->why[$key] : null;
     }
 
+    /* M1/M14 (plans/M1_M14_BOARDING_IMPL.md Task 3) - a BOARDING click. A player selects a boarder (a pod's Marines, a Grappling Claw) in its
+       mode and clicks a ship in its hex: Capture (mode 1) the ship itself, Sabotage (mode 2) a SYSTEM in its window - the page takes the
+       system when weaponManager.canCalledshot lets it (BoardingRules::callable) and a weapon whose mode may call one (canWeaponCall: a
+       Standard / Pulse damage type - mode 2's) - and targetShip makes ONE 'normal' order: calledid the system, the mode, the weapon's shots,
+       its damage class, at calculateBoardingAction's chance (BoardingRules::chance - none below 1). Its other tests, as a gun's: the unit
+       one the bot gives orders (unitBlock), the weapon's state (stateBlock) with marines left (checkOutOfAmmo), an enemy, the page's
+       attachment rules (riderBlock), fire control for the size (a pod has none for fighters), a clear line, the same hex (range 0.1) and the
+       weapon's arc (a claw's 300..60). Never Rescue (mode 3), never Sabotage without a system (Wreak Havoc - the Desperate rule's). Null when
+       the page makes no order (why: boardWhy() - 'phase', 'unit: ...', stateBlock's reasons, 'out of ammunition', 'target', riderBlock's,
+       'mode', 'call', 'fc', 'los', 'hex', 'arc', 'refused'); else array('mode', 'chance', 'orders' => 1, 'shots', 'damageclass',
+       'calledSystem' => the system's id or null, 'section' => the page's section or null, 'damage' => 0). Remembered for the view. */
+    public function boardShot($unit, Weapon $weapon, $target, $mode, $system = null)
+    {
+        $key = 'board:' . $unit->id . ':' . $weapon->id . ':' . $target->id . ':' . (int)$mode . ':' . ($system === null ? '-' : $system->id);
+        if (!array_key_exists($key, $this->shots)) {
+            $this->refusal = null;
+            $this->shots[$key] = $this->boardWork($unit, $weapon, $target, (int)$mode, $system);
+            $this->why[$key] = $this->refusal;
+        }
+        return $this->shots[$key];
+    }
+
+    //Why boardShot() answered null for this click (see boardShot), or null.
+    public function boardWhy($unit, Weapon $weapon, $target, $mode, $system = null)
+    {
+        $key = 'board:' . $unit->id . ':' . $weapon->id . ':' . $target->id . ':' . (int)$mode . ':' . ($system === null ? '-' : $system->id);
+        return isset($this->why[$key]) ? $this->why[$key] : null;
+    }
+
+    private function boardWork($unit, Weapon $weapon, $target, $mode, $system)
+    {
+        if ((int)$this->gamedata->phase !== 3 || $this->ballistics || !BoardingRules::isBoarder($weapon)) return $this->refuse('phase');
+        if (($block = $this->unitBlock($unit)) !== null) return $this->refuse('unit: ' . $block);
+        $fighter = ($unit instanceof FighterFlight) ? $unit->getFighterBySystem($weapon->id) : null;
+        if (($state = $this->stateBlock($unit, $weapon, $fighter)) !== null) return $this->refuse($state);
+        $ammunition = $this->flag($weapon, 'ammunition');
+        if ($ammunition !== null && (int)$ammunition <= 0) return $this->refuse('out of ammunition');
+        if ($target->id === $unit->id || $target->team == $unit->team) return $this->refuse('target');
+        if (($rider = $this->riderBlock($unit, $weapon, $target)) !== null) return $this->refuse($rider);
+        if (!isset($weapon->firingModes[$mode]) || $mode === 3 || ($mode === 2 && $system === null)) return $this->refuse('mode');
+        if ((int)$weapon->firingMode !== $mode) $weapon->changeFiringMode($mode); //the player picks the mode before the click
+        if ($system !== null) {
+            //weaponManager.canWeaponCall, in the clicked mode (the override flag is protected: the page has it from stripForJson)
+            $damageType = isset($weapon->damageTypeArray[$mode]) ? $weapon->damageTypeArray[$mode] : $weapon->damageType;
+            $calls = !$weapon->hextarget && ($this->flag($weapon, 'overrideCallingRestrictions')
+                || (!$weapon->ballistic && ($damageType === 'Standard' || $damageType === 'Pulse')));
+            if (!$calls) return $this->refuse('call');
+        }
+
+        $fc = $weapon->fireControl;
+        if ($target instanceof FighterFlight) {
+            if (!isset($fc[0])) return $this->refuse('fc');
+        } else if ($target->shipSizeClass < 2) {
+            if (!isset($fc[1])) return $this->refuse('fc');
+        } else if (!isset($fc[2])) {
+            return $this->refuse('fc');
+        }
+        $from = $unit->getHexPos();
+        $to = $target->getHexPos();
+        if (!$weapon->ignoresLoS && count($this->blocked) > 0 && Mathlib::isLoSBlocked($from, $to, $this->blocked)) return $this->refuse('los');
+        if ($from->distanceTo($to) > 0) return $this->refuse('hex');
+        if (!$this->onArc($unit, $weapon, $target)) return $this->refuse('arc');
+        if ($system !== null && !BoardingRules::callable($target, $system, $unit)) return $this->refuse('call');
+
+        $chance = BoardingRules::chance($unit, $target, $weapon, $this->gamedata);
+        if ($chance < 1) return $this->refuse('refused');
+        $type = isset($weapon->data['Weapon type']) ? (string)$weapon->data['Weapon type'] : (string)$weapon->weaponClass;
+        $attach = BoardingRules::pageAttach($target, $unit, $this->gamedata);
+        return array('mode' => $mode, 'chance' => $chance, 'orders' => max(1, (int)$weapon->guns), 'shots' => (int)$weapon->defaultShots,
+            'damageclass' => strtolower($type), 'calledSystem' => ($system === null) ? null : (int)$system->id, 'section' => $attach['section'], 'damage' => 0);
+    }
+
     /* weaponManager.canCalledshot for a weapon that may call any outer system (canTargetAllExtSections - the Limpet Bore's flag): the system
        targetable at all (isTargetable), on an OUTER section or a primary-targetable one, whatever side of the ship faces the shooter; and
        what the click needs - a system still standing (SystemIcon), on a ship. A subsystem (a dual / duo weapon's - parentId) the page
@@ -1028,6 +1134,7 @@ class AIView
         if ($net->firedOnTurn($this->turn) || count($this->ordersThisTurn($net)) > 0) return $this->refuse('ordered');
 
         if ($target->id === $unit->id || ($target->team == $unit->team && !$allies)) return $this->refuse('target');
+        if (($rider = $this->riderBlock($unit, $net, $target)) !== null) return $this->refuse($rider); //M1/M14: a targetShip click
         if (!empty($target->mine) || (!($target instanceof FighterFlight) && (int)$target->shipSizeClass > 3)) return $this->refuse('target');
 
         $fc = $net->fireControl;
@@ -1111,6 +1218,7 @@ class AIView
         if ($shifter->firedOnTurn($this->turn) || count($this->ordersThisTurn($shifter)) > 0) return $this->refuse('ordered');
 
         if ($target->id === $unit->id || ($target->team == $unit->team && !$allies)) return $this->refuse('target');
+        if (($rider = $this->riderBlock($unit, $shifter, $target)) !== null) return $this->refuse($rider); //M1/M14: a targetShip click
         if (!empty($target->mine) || !empty($target->Enormous)) return $this->refuse('target');
 
         $fc = $shifter->fireControl;
@@ -1190,6 +1298,7 @@ class AIView
         if ($weapon->guns < 1) return $this->refuse('mode');
 
         if ($target->id === $unit->id || $target->team == $unit->team) return $this->refuse('target');
+        if (($rider = $this->riderBlock($unit, $weapon, $target)) !== null) return $this->refuse($rider); //M1/M14
         if (!empty($target->mine) && !empty($unit->mine)) return $this->refuse('target');
         if (!empty($target->skinDancing)) return $this->refuse('target'); //only a unit dancing on the same hull may shoot at it
 
@@ -1776,6 +1885,8 @@ class AIView
             $armour = 0;
         }
 
+        if ($target instanceof FighterFlight) return self::craftCapped($weapon, $target, $average, $armour);
+
         if ($weapon->damageType === 'Raking') {
             //armour comes off every rake
             $rake = max(1, (int)$weapon->getRakeSize());
@@ -1784,6 +1895,34 @@ class AIView
         }
 
         return max(0.5, $average - $armour);
+    }
+
+    /* What one hit takes off a flight (the user, 2026-12-10: "capping fighter damage at the craft's remaining structure ... except for weapons
+       like Pulse weapons whose shots can be distributed across multiple fighters in a flight"). The hit lands on ONE craft - the healthiest
+       when every craft can die (FighterFlight::getHitSystem) - and what it does past that craft's structure is lost (Weapon::getOverkillSystem:
+       no overkill on a flight); a raking hit there is a Standard one (Weapon::damage), armour once. So: the damage past armour, no more than the
+       healthiest craft has left, the weapon's damage taken as spread evenly from its least to its most (the dice's own shape is not asked).
+       A linked weapon's shots all land on one craft (Weapon::damage's linkedHit), so each shot gets its share of that craft. Each pulse of a
+       Pulse weapon (each shot of a multi-shot one) is its own hit, and the hits go craft to craft: one is capped, the volley is not - the
+       user's exception. Was: the sample craft's armour and no cap - a Heavy Laser priced at 27 a hit on 15-point Thunderbolts. */
+    private static function craftCapped(Weapon $weapon, FighterFlight $flight, $average, $armour)
+    {
+        $perHit = $average - $armour;
+        if ($perHit <= 0) return 0.5;
+        $structure = 0;
+        foreach ($flight->systems as $craft) {
+            if ($craft instanceof Fighter && !$craft->isDestroyed()) $structure = max($structure, $craft->getRemainingHealth());
+        }
+        if ($structure <= 0) return max(0.5, $perHit);
+        if ($weapon->isLinked) $structure = $structure / max(1, (int)$weapon->shots);
+        //what the hit does past the craft's structure, its damage spread evenly over [lo, hi] past it
+        $half = max(0, ($weapon->maxDamage - $weapon->minDamage) / 2);
+        $lo = $perHit - $half - $structure;
+        $hi = $perHit + $half - $structure;
+        if ($hi <= 0) $excess = 0;
+        else if ($lo >= 0) $excess = ($lo + $hi) / 2;
+        else $excess = $hi * $hi / (2 * ($hi - $lo));
+        return max(0.5, $perHit - $excess);
     }
 
     /* The armour $system puts up against $weapon, in the engine's order (Weapon::getSystemArmourComplete): the system's own armour, then the
@@ -1955,10 +2094,19 @@ class AIView
 
     // ------------------------------------------------------------------ worth and danger
 
-    //What a unit is worth right now: its price, scaled by what is left of it.
+    /* What a unit is worth right now: its price, scaled by what is left of it. A flight's price is the lobby's (FleetPrice::unit,
+       confirm.showShipBuy): floor(pointCost / 6) a craft it was bought with - its class pointCost is the price of SIX - unless a single
+       superheavy (maxFlightSize 1), priced whole. Until 2026-12-12 every flight was worth its six-craft price: a 2-craft breaching pod flight
+       240, not 80 - its danger 3x, so the boarding risk gate refused every boarding (game 7035) - and a 9-craft flight two thirds of its own. */
     public function value($unit)
     {
-        $cost = max(1, (int)$unit->pointCost + (int)$unit->pointCostEnh);
+        $hull = (int)$unit->pointCost;
+        if ($unit instanceof FighterFlight && (int)$unit->maxFlightSize !== 1) {
+            $craft = 0;
+            foreach ($unit->systems as $system) if ($system instanceof Fighter) $craft++;
+            $hull = intdiv((int)round($unit->pointCost * 100), 600) * $craft;
+        }
+        $cost = max(1, $hull + (int)$unit->pointCostEnh);
         return $cost * max(0, min(100, (float)$unit->calculateCombatValue())) / 100;
     }
 

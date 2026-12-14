@@ -219,5 +219,5 @@
 {"ok":["gamedata.getShip",[12]]},
 {"ok":["systems.getSystem",["#12",13]]},
 {"ok":["weaponManager.doShortLogText",[{"id":127,"turn":3,"shooterid":12,"targetid":-1,"weaponid":13,"firingMode":2,"type":"ballistic","damageclass":"EMStorm","shots":1,"shotshit":0,"intercepted":0,"needed":-15},"#12"]]},
-{"rest":3309,"sha256":"ce3847add91d6f5905f433c8394ab956bfbf8f9ff4e0395fdecb67ba39cf049f"}
+{"rest":3710,"sha256":"069c5ec8b4d05544ae5f8f15ecdc92c042f64955b671f51f6b1c74d9b61912cd"}
 ]

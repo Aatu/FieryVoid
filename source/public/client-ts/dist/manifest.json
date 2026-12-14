@@ -1,14 +1,14 @@
 {
-  "_gamelobby-CAPCnT26.js": {
-    "file": "chunks/gamelobby-CAPCnT26.js",
+  "_gamelobby-5uFg4fOe.js": {
+    "file": "chunks/gamelobby-5uFg4fOe.js",
     "name": "gamelobby",
     "imports": [
       "_three.core-B_5D73t-.js",
       "_shipModelCatalog-pvvZ64oe.js"
     ]
   },
-  "_publishShared-O0216ZT7.js": {
-    "file": "chunks/publishShared-O0216ZT7.js",
+  "_publishShared-D0KibI1b.js": {
+    "file": "chunks/publishShared-D0KibI1b.js",
     "name": "publishShared",
     "imports": [
       "_three.core-B_5D73t-.js",
@@ -68,7 +68,7 @@
     "imports": [
       "_three.core-B_5D73t-.js",
       "_shipModels3D-CE1zXdSR.js",
-      "_publishShared-O0216ZT7.js",
+      "_publishShared-D0KibI1b.js",
       "_shipModelCatalog-pvvZ64oe.js"
     ]
   },
@@ -79,9 +79,9 @@
     "isEntry": true,
     "imports": [
       "_three.core-B_5D73t-.js",
-      "_publishShared-O0216ZT7.js",
+      "_publishShared-D0KibI1b.js",
       "_shipModelCatalog-pvvZ64oe.js",
-      "_gamelobby-CAPCnT26.js"
+      "_gamelobby-5uFg4fOe.js"
     ]
   },
   "source/public/client-ts/entry/shipEditor.ts": {
@@ -93,7 +93,7 @@
       "_three.core-B_5D73t-.js",
       "_shipModels3D-CE1zXdSR.js",
       "_shipModelCatalog-pvvZ64oe.js",
-      "_gamelobby-CAPCnT26.js"
+      "_gamelobby-5uFg4fOe.js"
     ]
   }
 }

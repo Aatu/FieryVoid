@@ -79,6 +79,11 @@ class TacticalAI
         $shotsBefore = (isset($state['shots']) && is_array($state['shots'])) ? $state['shots'] : array();
         $shots = Posture::shots($shotsBefore, $flights, array(), $turn);
         Posture::$mustShoot = Posture::mustShoot($shots, $turn);
+        /* G3 (plan 10.10 - the base defence): the fleet ships' roles, decided once a game (BaseDefence) - read before the deciders run,
+           kept with this phase's orders once the submission is in (they change when a ship takes its role, and are dropped with the last base). */
+        $rolesBefore = (isset($state['roles']) && is_array($state['roles'])) ? $state['roles'] : array();
+        BaseDefence::$roles = $rolesBefore;
+        BaseDefence::reset();
         if ($refusals == 0 && !in_array((int)$phase, self::$without, true)) {
             try {
                 if ($phase == -1) {
@@ -112,6 +117,7 @@ class TacticalAI
                     $summary = MoveDecider::$lastSummary; //null unless a flight was moved
                     if (count(MoveDecider::$pending) > 0) {
                         $state['moving'] = array('at' => $at, 'rows' => MoveDecider::$decided);
+                        $state['roles'] = BaseDefence::$roles; //G3: the roles decided so far
                         $db->setAiState($gameid, $botId, $turn, $state);
                         return self::result('pending');
                     }
@@ -141,10 +147,11 @@ class TacticalAI
 
         if ($error === null) {
             if ($summary !== null) $db->aiLog($gameid, $botId, $turn, $phase, 'decision', $summary, AIConfig::LOG_CAP);
-            if ($refusals > 0 || $posture !== null || $shots != $shotsBefore || isset($state['moving'])) {
+            if ($refusals > 0 || $posture !== null || $shots != $shotsBefore || isset($state['moving']) || BaseDefence::$roles != $rolesBefore) {
                 unset($state['stall'], $state['moving']); //(stage T8: a Movement activation decided over several requests is in)
                 if ($posture !== null) $state['posture'] = $posture;
                 $state['shots'] = $shots;
+                $state['roles'] = BaseDefence::$roles; //G3
                 $db->setAiState($gameid, $botId, $turn, $state);
             }
             return self::result($status === 'SURRENDERED' ? 'surrendered' : 'submitted');

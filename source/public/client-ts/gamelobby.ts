@@ -11,7 +11,7 @@ import type { GameRules, LobbyWindow, Slot } from './types/gamedata';
 import type { PhpMap, SavedFleetUnit, ShipData } from './types/ship';
 import type { EnhancementOption, RemovedEnhancement } from './types/enhancements';
 import type { PreBattleContents } from './types/preBattleDamage';
-import type { LoadFleetOptions, LoadFleetReply, SavedFleetRow } from './ajaxInterface';
+import type { LoadFleetOptions, LoadFleetReply, RandomFleetReply, RandomFleetRequest, RandomFleetUnit, SavedFleetRow } from './ajaxInterface';
 import type { createConfirm } from './UI/confirm';
 import { openAppearance } from './lobbyAppearance';
 import { firstElement, getSystemArray, getSystemAt, itemAt, lastOf, valueAt, valuesOf } from './model/accessors';
@@ -85,6 +85,14 @@ type ShipSnapshot = Omit<ReturnType<ReturnType<typeof createConfirm>['snapshotSh
 declare let cachedFleets: SavedFleetRow[];
 declare const fleetDropdownList: Any;
 declare const fleetDropdownButton: Any;
+
+/* The saved-fleet menu stays open through a padlock or delete confirm (the user, 2026-12-13; the result is a lobbyToast).
+   gamelobby.php's close-on-outside-click skips a click inside a dialog marked so - closest() still finds the mark after the
+   dialog's own button handler has removed it. Call straight after the dialog opens (confirm.confirm/fleetNotice append it
+   synchronously). Loading a fleet, or any other dialog, still closes the menu as before. */
+function keepFleetMenuOpenThroughDialog() {
+	window.$('.confirm').last().addClass('lb-keeps-fleetmenu');
+}
 
 export function createGamelobby() {
 return {
@@ -2646,6 +2654,7 @@ return {
 
 	calculateFleet: function calculateFleet() {
 		let slotid = window.gamedata.selectedSlot;
+		window.gamedata.refreshRemoveAllLink(); //(runs after every buy and remove - the list's one "it changed")
 		if (!slotid) return;
 
 		//OFFICERS_PLAN.md Stage 33: an Expert Evangelist costs 5% of the fleet - re-priced before the total, which then reads it
@@ -3135,6 +3144,7 @@ return {
 			window.$("#lbStoreMeta").text("Choose a faction to see its ships.");
 			window.$("#lbSwitchFaction").text("Choose Faction");
 			bar.removeClass("lb-store-bar--custom lb-store-bar--set");
+			window.gamedata.refreshRandomFleetButton();
 			return;
 		}
 
@@ -3150,6 +3160,166 @@ return {
 		window.$("#lbStoreMeta").text(meta.join(" · "));
 		window.$("#lbSwitchFaction").text("Switch Faction");
 		bar.addClass("lb-store-bar--set").toggleClass("lb-store-bar--custom", rating.toLowerCase().indexOf("custom") !== -1);
+		window.gamedata.refreshRandomFleetButton();
+	},
+
+	/* ── Pick Random Fleet (plans/RANDOM_FLEET_DESIGN.md - the user, 2026-12-12) ──────────────────────────────────────────────
+	   The Store bar's button, left of Switch Faction: FleetComposer (randomFleet.php, Manager::composeRandomFleet) tops up the
+	   selected slot's fleet with units of the Store's faction by the AI's own method and rules, working around what is already
+	   bought, for the points left - 3,500 a press where the slot has no limit. The page buys each unit as doBuyShip would (no
+	   dialog); the player edits and readies as ever. Hidden, not greyed, when it cannot be used. TS-only (no legacy twin). */
+	randomFleetOffered: function randomFleetOffered() {
+		let faction = window.gamedata.storeFaction;
+		if (!faction) return false;
+		let node = window.gamedata.storeFactionNode(faction, true); //its blueprints are what the units are bought from
+		if (!node || node.getAttribute("data-state") !== "loaded") return false;
+		let slot = window.playerManager ? window.playerManager.getSlotById(window.gamedata.selectedSlot) : null;
+		return !!slot && window.gamedata.canEditSlot(slot) && Number(slot.lastphase) < -2;
+	},
+
+	refreshRandomFleetButton: function refreshRandomFleetButton() {
+		let button = document.getElementById("lbRandomFleet");
+		if (button) button.hidden = !window.gamedata.randomFleetOffered();
+		window.gamedata.refreshRemoveAllLink(); //same moments: a slot selected, readied, or the slots redrawn
+	},
+
+	//What the page asks randomFleet.php for: the points LEFT by the buy panel's own cap and fleet cost (a Fleet Builder's typed cap,
+	//the mines' fleet premium), -1 for no limit; the selected slot's units, each as ONE unit's cost and a bulk row's count.
+	randomFleetRequest: function randomFleetRequest(): RandomFleetRequest {
+		let max = window.gamedata.getMaxPoints();
+		let bought: RandomFleetRequest['bought'] = [];
+		for (const ship of Object.values(window.gamedata.ships || [])) {
+			if (!ship || ship.slot != window.gamedata.selectedSlot) continue;
+			bought.push({ phpclass: ship.phpclass, flightSize: ship.flight ? Number(ship.flightSize) : null,
+				count: window.gamedata.bulkCount(ship), cost: Number(ship.pointCost) });
+		}
+		let isd = parseInt(String(window.$("#isdFilter").val() || ""), 10);
+		//(slot and faction are set whenever the button is offered - randomFleetOffered)
+		return { gameid: window.gamedata.gameid, slotid: Number(window.gamedata.selectedSlot), faction: String(window.gamedata.storeFaction || ""),
+			isd: isNaN(isd) ? null : isd, left: max == -1 ? -1 : max - window.gamedata.fleetCost(), bought: bought };
+	},
+
+	/* One composed unit bought from the Store's blueprint as doBuyShip buys a hand-picked one: a fresh clone, the next free
+	   "Class #N" name, the buy target (Main Fleet / Reinforcements), a flight's size, and its half load of missiles - a magazine's
+	   enhancement row (its price in pointCostEnh, as doBuyShip books it) or every rack's rounds of the mode (ajaxInterface prices
+	   those at submit). pointCost = the catalogue's + the missiles, the dialog's total. False, and nothing bought, when the blueprint
+	   is not loaded or the points no longer allow it. */
+	buyComposedUnit: function buyComposedUnit(unit: RandomFleetUnit) {
+		let ship = window.gamedata.getShipByType(unit.phpclass);
+		if (!ship) return false;
+		ship.name = (window.confirm as typeof confirm).defaultShipName(ship);
+		ship.userid = window.gamedata.thisplayer;
+		ship.reinforcement = window.gamedata.buyingReinforcement() && window.gamedata.canBeReinforcement(ship);
+		if (ship.flight) ship.flightSize = Number(unit.flightSize) || 6;
+		ship.pointCost = Number(unit.pointCost);
+
+		let o = unit.ordnance;
+		if (o && o.kind === "magazine") {
+			let row = (ship.enhancementOptions || []).find(function (r: EnhancementOption) { return r[0] === o.enh; });
+			if (row) {
+				row[2] = o.count;
+				ship.pointCostEnh = (Number(ship.pointCostEnh) || 0) + o.price;
+				ship.pointCost += o.price;
+			}
+		} else if (o && o.kind === "rack") {
+			let loaded = 0;
+			for (const fighter of valuesOf(ship.systems)) {
+				for (const system of valuesOf(fighter.systems)) {
+					if (!system || !system.missileArray || !system.firingModes) continue;
+					for (let key in system.firingModes) {
+						if (system.firingModes[key] == o.name && system.missileArray[key]) {
+							system.missileArray[key].amount = o.amount;
+							loaded++;
+						}
+					}
+				}
+			}
+			if (loaded > 0) ship.pointCost += o.price;
+		}
+
+		if (!window.gamedata.canAfford(ship)) return false;
+		window.gamedata.updateFleet(ship);
+		return true;
+	},
+
+	//The button: ask, buy what comes back, and say what was added (a passive notice - feedback_passive_notices).
+	pickRandomFleet: function pickRandomFleet() {
+		if (!window.gamedata.randomFleetOffered()) return;
+		let req = window.gamedata.randomFleetRequest();
+		if (req.left !== -1 && req.left < 1) {
+			window.gamedata.lobbyToast("No points left to spend.");
+			return;
+		}
+		window.ajaxInterface.composeRandomFleet(req, function (reply: RandomFleetReply | null, error: string | null) {
+			if (error !== null || !reply) {
+				window.gamedata.lobbyToast(error || "Pick Random Fleet failed.", 6000);
+				return;
+			}
+			if (window.gamedata.selectedSlot != req.slotid) {
+				window.gamedata.lobbyToast("The selected slot changed - press Pick Random Fleet again.");
+				return;
+			}
+			let before = window.gamedata.fleetCost();
+			let added = 0, skipped = 0;
+			for (const unit of reply.units || []) {
+				if (window.gamedata.buyComposedUnit(unit)) added++;
+				else skipped++;
+			}
+			let problems = reply.problems || [];
+			let message = (added === 0) ? "No units could be bought."
+				: "Added " + added + (added === 1 ? " unit" : " units") + " · " + Math.round(window.gamedata.fleetCost() - before) + " pts";
+			if (skipped > 0 && added > 0) message += " (" + skipped + " could not be bought)";
+			if (added > 0 && problems.length > 0) message += " - the Fleet Checker will flag: " + problems[0];
+			window.gamedata.lobbyToast(message, (problems.length > 0 || skipped > 0) ? 7000 : 4000);
+		});
+	},
+
+	//A passive notice: fades in, fades out by itself, takes no clicks (gameLobby.css .lb-toast). One at a time.
+	lobbyToast: function lobbyToast(message: string, duration?: number) {
+		let old = document.getElementById("lbToast");
+		if (old && old.parentNode) old.parentNode.removeChild(old);
+		let toast = document.createElement("div");
+		toast.id = "lbToast";
+		toast.className = "lb-toast";
+		toast.setAttribute("role", "status");
+		toast.textContent = message;
+		document.body.appendChild(toast);
+		setTimeout(function () { toast.classList.add("lb-toast--out"); }, Math.max(0, (duration || 4000) - 400));
+		setTimeout(function () { if (toast.parentNode) toast.parentNode.removeChild(toast); }, duration || 4000);
+	},
+
+	/* ── Remove All (the user, 2026-12-12) ─────────────────────────────────────────────────────────────────────────────────────
+	   The link at the far right of the Load Fleet by #ID row: Remove pressed for every unit in the selected slot's Your Fleet list,
+	   after a confirm, so the player can pick again. Hidden, not greyed, while the slot has no unit or cannot be edited (someone
+	   else's, or readied). TS-only (no legacy twin). */
+	removeAllOffered: function removeAllOffered() {
+		let slot = window.playerManager ? window.playerManager.getSlotById(window.gamedata.selectedSlot) : null;
+		if (!slot || !window.gamedata.canEditSlot(slot) || Number(slot.lastphase) >= -2) return false;
+		return Object.values(window.gamedata.ships || []).some(function (ship: ShipBlueprint) {
+			return !!ship && ship.slot == window.gamedata.selectedSlot;
+		});
+	},
+
+	refreshRemoveAllLink: function refreshRemoveAllLink() {
+		let link = document.getElementById("lbRemoveAll");
+		if (link) link.hidden = !window.gamedata.removeAllOffered();
+	},
+
+	removeAllShips: function removeAllShips() {
+		if (!window.gamedata.removeAllOffered()) return;
+		let slotid = window.gamedata.selectedSlot;
+		(window.confirm as typeof confirm).confirm("Are you sure you want to remove all ships in your purchased fleet?", function () {
+			let ships = window.gamedata.ships;
+			//backwards, so a splice never skips the next row; a hole a row's Remove left (delete) is passed over, as for...in does
+			for (let i = ships.length - 1; i >= 0; i--) {
+				let ship = ships[i];
+				if (ship && ship.slot == slotid) ships.splice(i, 1);
+			}
+			//what a row's Remove does after its splice: the list redrawn (headers and ids), the total, the saved-fleet menu
+			window.gamedata.constructFleetList();
+			window.gamedata.calculateFleet();
+			window.gamedata.populateFleetDropdown();
+		});
 	},
 
 	//The Purchase bar's pressed category chip: a parseShips category index as a string, or null
@@ -3254,6 +3424,8 @@ return {
 	initPurchasePanel: function initPurchasePanel() {
 		window.gamedata.initBriefToggle();
 		window.$("#lbSwitchFaction").on("click", window.gamedata.openFactionPicker);
+		window.$("#lbRandomFleet").on("click", function () { window.gamedata.pickRandomFleet(); });
+		window.$("#lbRemoveAll").on("click", function () { window.gamedata.removeAllShips(); });
 
 		window.$(".lb-modal").on("click", function (e) {
 			if (e.target === this) window.gamedata.closeLobbyModal(this.id);
@@ -3945,12 +4117,11 @@ return {
 		return window.$("<div>").text(slot.name || ("Slot " + slot.slot)).html();
 	},
 
-	/* Why an empty CPU slot cannot be auto-composed, or null (the user, 2026-11-24: "should not be available where a game is set to
-	   Unlimited Points"). The composer builds a fleet to SPEND the slot's points, and an unlimited slot (points -1) has none to spend.
-	   ⚠️ MIRROR of Manager::autoComposeCpuSlot's own refusal - change one, change the other. */
-	cpuComposeBlock: function cpuComposeBlock(slot: Slot) {
-		if (!(Number(slot.points) > 0)) return "Auto-compose is not available in an Unlimited Points game: it builds a fleet to spend"
-			+ " the CPU player's points, and there is no limit to build to. Buy this CPU player's fleet by hand.";
+	/* Why an empty CPU slot cannot be auto-composed, or null. None since the user's ruling of 2026-12-12: an Unlimited Points slot
+	   (points -1) is composed to 3,500 (FleetComposer::UNLIMITED_POINTS) - it replaces the 2026-11-24 ruling, which refused it. Kept
+	   as the one place a refusal would go. TS-only: the legacy client (frozen) still refuses.
+	   ⚠️ MIRROR of Manager::autoComposeCpuSlot - change one, change the other. */
+	cpuComposeBlock: function cpuComposeBlock(_slot: Slot): string | null {
 		return null;
 	},
 
@@ -4001,17 +4172,22 @@ return {
 		}
 		let faction = window.gamedata.cpuComposeFaction();
 		(window.confirm as typeof confirm).confirm("This CPU player has no fleet yet. Auto-compose one and ready it?"
-			+ '<span class="prebattle-note">It gets a plain ' + (faction ? faction + " " : "") + "fleet for its points, built to pass the"
+			+ '<span class="prebattle-note">It gets a plain ' + (faction ? faction + " " : "") + "fleet for its points"
+			+ (Number(slot.points) > 0 ? "" : " (3,500 in an Unlimited Points game)") + ", built to pass the"
 			+ " Fleet Checker" + (faction ? "" : ", of a faction drawn at random") + " - you will see it when the game starts.</span>",
 			function () { window.gamedata.autoComposeCpuSlots([slot], faction); });
 	},
 
 	/* Why a CPU player cannot fly a unit of this blueprint, or null - the kinds ShipMover never plots for.
-	   ⚠️ MIRROR PAIR with ShipMover::unsupportedHullReason (source/server/ai/ShipMover.php): add a kind there, add it here. */
+	   ⚠️ MIRROR PAIR with ShipMover::unsupportedHullReason (source/server/ai/ShipMover.php): add a kind there, add it here -
+	   and with AIConfig::cpuUnitBlock's static exception (ShipMover::staticKind). */
 	cpuHullBlock: function cpuHullBlock(ship: ShipBlueprint) {
 		//(stage T9, M2 - 2026-11-24: remote-controlled flights, the Orieni Hunter-Killers, are flown by the AI since)
 		if (ship.shipSizeClass == 5) return "terrain";
-		if (ship.base || ship.smallBase) return "a base";
+		//G3 (2026-12-11, TACTICAL_AI_PLAN 10.10 "G3 - bases and OSATs"): a base and an OSAT that is neither a flight (a MicroSAT) nor
+		//a mine may be fielded since - ShipMover::staticKind. TS-only: the legacy client (frozen) still hides them.
+		if (ship.base || ship.smallBase) return null;
+		if (ship.osat && !ship.flight && !ship.mine) return null;
 		if (ship.osat) return "an OSAT";
 		if (ship.mine) return "a mine";
 		if (ship.mindrider) return "a Mindrider drive";
@@ -4020,10 +4196,10 @@ return {
 
 	/* Stage T9 - systems the AI does not use yet, by name: [why, what it hides - "flight": every FLIGHT carrying it; "unit": ANY unit
 	   carrying it] (the user, 2026-11-23, on breaching pods: "Hide for now, we will add Marines later"; 2026-11-24, M9: the Molecular
-	   Slicer hides the EA ships carrying it; TACTICAL_AI_PLAN.md 10.10 "Missing systems").
+	   Slicer hides the EA ships carrying it; TACTICAL_AI_PLAN.md 10.10 "Missing systems"). M1 2026-12-11: Marines taken out - the AI
+	   boards; every faction's breaching pods and assault shuttles come back.
 	   ⚠️ MIRROR PAIR with AIConfig::CPU_MISSING_SYSTEMS (source/server/ai/AIConfig.php): change one, change both. */
 	CPU_MISSING_SYSTEMS: {
-		Marines: ["Marines", "flight"],
 		//M9 - every Molecular Slicer
 		MolecularSlicerBeamL: ["Molecular Slicer", "unit"],
 		MolecularSlicerBeamM: ["Molecular Slicer", "unit"],
@@ -4156,6 +4332,7 @@ return {
 				window.gamedata.selectSlot(slot);
 			}
 		}
+		window.gamedata.refreshRandomFleetButton(); //(a readied slot, or a selection dropped above, takes the button away)
 	},
 
 	setSlotData: function setSlotData(data: Slot) {
@@ -5481,6 +5658,7 @@ return {
 					// @ts-expect-error -- legacy passes an extra argument
 					() => window.gamedata.changeFleetPublic(fleet.id, newStatus)
 				);
+				keepFleetMenuOpenThroughDialog();
 			});
 
 			// Fleet name, and a player's fleet's #id (what Load Fleet by #ID takes)
@@ -5529,6 +5707,7 @@ return {
 						"Are you sure you wish to delete this saved fleet?",
 						() => window.gamedata.deleteSavedFleet(fleet.id, fleet.name)
 					);
+					keepFleetMenuOpenThroughDialog();
 				});
 				item.appendChild(deleteBtn);
 			}
@@ -5865,10 +6044,11 @@ return {
 				fleetDropdownButton.textContent = 'LOAD A FLEET';
 				// @ts-expect-error -- legacy passes an extra argument
 				window.gamedata.populateFleetDropdown(cachedFleets);
-				(window.confirm as typeof confirm).fleetNotice("Fleet availability changed to " + setting + ".");
+				// a passive toast, not a notice to click away (the user, 2026-12-13)
+				window.gamedata.lobbyToast("Fleet availability changed to " + setting + ".");
 			} else {
 				console.error("Availability change failed:", response);
-				(window.confirm as typeof confirm).fleetNotice("Failed to change fleet availability.");
+				window.gamedata.lobbyToast("Failed to change fleet availability.", 6000);
 			}
 		});
 	},
@@ -5882,10 +6062,11 @@ return {
 				// @ts-expect-error -- legacy passes an extra argument
 				window.gamedata.populateFleetDropdown(cachedFleets);
 
-				(window.confirm as typeof confirm).fleetNotice(fleetName + " deleted.");
+				// a passive toast, not a notice to click away (the user, 2026-12-13)
+				window.gamedata.lobbyToast(fleetName + " deleted.");
 			} else {
 				console.error("Delete failed:", response);
-				(window.confirm as typeof confirm).fleetNotice("Failed to delete " + fleetName + ".");
+				window.gamedata.lobbyToast("Failed to delete " + fleetName + ".", 6000);
 			}
 		});
 	},
@@ -5923,6 +6104,7 @@ return {
 		window.gamedata.selectedSlot = slot.slot;
 		this.constructFleetList();
 		window.gamedata.applyCpuSlotFilters(); //stage T7: what a CPU player may field, when the choice moves to or from one's slot
+		window.gamedata.refreshRandomFleetButton();
 
 		// Re-populate dropdown (filters by points) but do NOT re-fetch from server
 		if ((window as Any).cachedFleets && (window as Any).cachedFleets.length > 0) {

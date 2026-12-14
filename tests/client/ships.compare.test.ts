@@ -56,7 +56,7 @@ const DISPLAY: Record<string, string> = {
     stealth: 'Stealth', hangar: 'Hangar', dockingBay: 'Docking Bay', weapon: 'Laser', fighter: 'Fighter'
 };
 
-interface Spec { seed: number; bare: boolean; noGamedata?: boolean }
+interface Spec { seed: number; bare: boolean; noGamedata?: boolean; quiet?: boolean } // quiet: TS-only, see its test
 
 /** The seeded game: ships (with systems, damage, movement, hangars...), slots and gamedata fields. */
 function makeFixture(seed: number) {
@@ -316,13 +316,13 @@ function runSteps(SM: Any, fx: Fixture, spec: Spec, env: Env) {
         'isElint', 'listEscorting', 'shouldBeHidden', 'getTurnDeployed', 'getTurnPlaced', 'isArrivingReinforcement',
         'canManagePowerFromHyperspace', 'getArrivalIniPenalty', 'getStealthToggleForecast', 'isDetected'];
     for (const s of ships) {
-        for (const m of ONE) step(m, [s]);
+        for (const m of ONE) step(m, spec.quiet && m === 'getShipsInSameHex' ? [s, undefined, true] : [s]);
         for (const ability of [R.pick(ABILITIES), R.pick(ABILITIES)]) {
             step('getSpecialAbilitySystem', [s, ability]);
             step('hasSpecialAbility', [s, ability]);
             step('getSpecialAbilityStealth', [s, ability]);
         }
-        step('getShipsInSameHex', [R.chance(0.5) ? null : s, new Offset(R.int(-3, 3), R.int(-3, 3))]);
+        step('getShipsInSameHex', [R.chance(0.5) ? null : s, new Offset(R.int(-3, 3), R.int(-3, 3)), ...(spec.quiet ? [true] : [])]);
         step('isEscorting', [s, R.chance(0.3) ? undefined : R.pick(ships)]);
         // The same unit from another source, its id a string (ids of mid-battle spawns are).
         step('isEscorting', [{ ...s, id: String(s.id) }, R.chance(0.3) ? undefined : R.pick(ships)]);
@@ -401,6 +401,38 @@ describe('client/ships.js (window.shipManager)', () => {
         const ts = runTs(SPECS[0]!);
         await expectRecorded(ts.shape, 'ships.shape');
         expect((ts.shape as Any).keys.length).toBeGreaterThan(40);
+    });
+
+    /* TS-only (user 2026-12-12; TYPESCRIPT_CLIENT_LOG.md): getShipsInSameHex's third argument, quiet, makes it a PROBE -
+       the same units listed, without the "You cannot deploy on terrain." popup (DeploymentDock.nearestFreeDeployHex tests
+       hex after hex with it). The quiet run is compared with the plain one, its getShipsInSameHex popups taken out (and
+       across these seeds the plain one must have made some); the steps' own arguments (quiet's true) are left out. */
+    it('quiet: the same answers and calls, without the terrain popup (TS-only)', () => {
+        // A step's calls are logged before its own ['step', name, …] entry, so a getShipsInSameHex popup is a
+        // confirm.error between the previous step entry and that one. Other methods' popups stay compared.
+        const sameHexPopups = (log: unknown[]) => {
+            const out = new Set<number>();
+            let segment: number[] = [];
+            log.forEach((e, i) => {
+                if (Array.isArray(e) && e[0] === 'step') {
+                    if (e[1] === 'getShipsInSameHex') segment.forEach((j) => out.add(j));
+                    segment = [];
+                } else if (Array.isArray(e) && e[0] === 'confirm.error') segment.push(i);
+            });
+            return out;
+        };
+        const withoutArgs = (log: unknown[]) => log.map((e) => (Array.isArray(e) && e[0] === 'step' && e[1] === 'getShipsInSameHex' ? [e[0], e[1], e[3]] : e));
+        let popups = 0;
+        for (const seed of SEEDS.slice(0, 20)) {
+            const plain = runTs({ seed, bare: false });
+            const quiet = runTs({ seed, bare: false, quiet: true });
+            const plainPopups = sameHexPopups(plain.log);
+            popups += plainPopups.size;
+            expect([...sameHexPopups(quiet.log)], `seed ${seed}`).toEqual([]);
+            expect(withoutArgs(quiet.log), `seed ${seed}`).toEqual(withoutArgs(plain.log.filter((_e, i) => !plainPopups.has(i))));
+            expect(quiet.state).toEqual(plain.state);
+        }
+        expect(popups).toBeGreaterThanOrEqual(5);
     });
 
     it('every seed: results, call logs and final fixture state', async () => {

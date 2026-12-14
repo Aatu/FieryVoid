@@ -107,6 +107,7 @@ return {
 	interrupting: false,//the interrupt's own take-back must not ask anything
 	strategy: null as MineSweepStrategy | null,     //the Movement phase strategy, which draws a find
 	switchedOff: false, //the server answered "disabled": the switch was turned off after this page loaded
+	modeWarnedKey: null as string | null, //"gameid:turn:phase" in which the player accepted the Start Minesweeping warning (needsModeWarning)
 
 	/* THE SWITCH (server side: MineSweep::$liveSweeping, handed over by game.php). Off, nothing here
 	   asks, locks or restores anything - units plot with free undo, and finds show when they commit
@@ -197,6 +198,21 @@ return {
 
 		window.mineSweep.state(ship).mode = (state === 'off');
 		return true;
+	},
+
+	/* Turning the mode ON asks first (user request 2026-12-12, after the Expert Graviton Controller's
+	   rotate confirm): its swept steps cannot be cancelled. Asked once per phase, for all the player's
+	   units - until the player confirms, so a Cancel asks again next time. Turning it off never asks. */
+	modeWarningKey: function modeWarningKey() {
+		return String(window.gamedata.gameid) + ":" + String(window.gamedata.turn) + ":" + String(window.gamedata.gamephase);
+	},
+
+	needsModeWarning: function needsModeWarning(ship: Ship) {
+		return window.mineSweep.getModeState(ship) === 'off' && window.mineSweep.modeWarnedKey !== window.mineSweep.modeWarningKey();
+	},
+
+	markModeWarned: function markModeWarned() {
+		window.mineSweep.modeWarnedKey = window.mineSweep.modeWarningKey();
 	},
 
 	/* ============================== THE LOCK (§1.4.2, T13) ============================== */

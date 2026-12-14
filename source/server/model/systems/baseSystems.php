@@ -7227,12 +7227,17 @@ class JumpEngine extends Weapon{
      *   - an Ancient-charging drive must be FULLY CHARGED at the start of the turn (§10 A4). While it
      *     recharges its boost is extra charging, and the drive cannot jump at all;
      *   - every other legacy drive - Trek, BSG, Star Wars - jumps on the boost exactly as before.
-     * The charge is read from getChargeSource(), so every craft of a flight answers alike. */
+     * The charge is read from getChargeSource(), so every craft of a flight answers alike.
+     *
+     * ⚠️⚠️ A FLIGHT (Mapmaker) SKIPS THE CHARGE TEST, NEVER THE BOOST TEST. Its exemption sat ABOVE
+     * isOverloading until 2026-12-14, so every Mapmaker flight in every game - reinforcements still in
+     * hyperspace included - left the battle at the end of each Fire phase with no order at all (game
+     * 7076). The client twin (JumpEngine.isJumpBoost -> isChargedForJump) always had it this way round. */
     public function isJumpOutBoost($turn)
     {
         if (!$this->legacyJump) return false;
-        if ($this->isFlightMounted()) return true;        
         if (!$this->isOverloading($turn)) return false;
+        if ($this->isFlightMounted()) return true;
         if (!$this->hasAdvancedCharging()) return true;
 
         $source = $this->getChargeSource();

@@ -213,7 +213,7 @@ function drive(world: World, fx: Fixture, spec: Spec, C: Collaborators, env: Env
             if (h.includes('fv-shipcard__tile')) bump('tile');
             if (h.includes('fv-shipcard-caret') && !h.includes('caret" style="display: none')) bump('caret');
             if (h.includes('--tt-ew-indent')) bump('indent');
-            if (h.includes('fv-shipcard__defbl')) bump('split defence');
+            if (h.includes('fv-shipcard__cells--widedef')) bump('wide defence'); // a decimal profile widens the Defence column (was a split line)
             if (h.includes('tt-stack__cell')) bump('stack');
             if (h.includes('fv-shipcard__chip')) bump('chips');
             if (h.includes('fv-shipcard__relew')) bump('relew');
@@ -490,7 +490,7 @@ describe('client/UI/ShipTooltip', () => {
         for (const k of shape.ST.keys) soft(`m:${k}`, total[`m:${k}`] ?? 0, 30);
         for (const k of ['none', 'base', 'extra', 'movement', 'initial', 'fire']) soft(`menu ${k}`, sum(new RegExp(`^construct:${k}:`)), 10);
         for (const k of ['none', 'empty', 'dock', 'sheet']) soft(`options ${k}`, sum(new RegExp(`^construct:\\w+:${k}$`)), 10);
-        for (const k of ['has-side', 'steppers', 'ewr-off', 'primary', 'clear', 'tile', 'caret', 'indent', 'split defence', 'stack', 'chips', 'relew', 'fire orders', 'insheet', 'docked']) soft(k, total[k] ?? 0, 5);
+        for (const k of ['has-side', 'steppers', 'ewr-off', 'primary', 'clear', 'tile', 'caret', 'indent', 'wide defence', 'stack', 'chips', 'relew', 'fire orders', 'insheet', 'docked']) soft(k, total[k] ?? 0, 5);
         //.tt-close 8, was 10: since 2026-12-08 the Target Hex button and the faded steppers change what the seeded clicks land on (9 now)
         for (const k of ['.fv-shipcard__fold', '.fv-shipcard__sidetoggle', '.tt-close', 'img']) soft(`click:${k}`, total[`click:${k}`] ?? 0, k === '.tt-close' ? 8 : 10);
         for (const k of ['tile', 'sb', 'fire', 'btn', 'clear']) soft(`button ${k}`, sum(new RegExp(`^button:fv-shipcard__${k}$`)) + (total[`click:.fv-shipcard__${k}`] ?? 0), 8);

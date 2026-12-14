@@ -436,7 +436,13 @@
     color: var(--tt-dim);
 }
 
-/* ...on a line of their own under decimal profiles, which leave no room beside them */
+/* Decimal profiles (Mindrider Constrained EW, BDEW: `63.75 (65) · 63.75 (65)`, ~141px) do not fit
+   a half cell: the Defence column takes the width its line needs (auto = max-content while there
+   is room) and its neighbour (DEW / Armor) keeps the rest, never under 64px (user 2026-12-12). */
+.fv-shipcard .fv-shipcard__cells--n2.fv-shipcard__cells--widedef { grid-template-columns: auto minmax(64px, 1fr); }
+
+/* LEGACY client only (client/UI/ShipTooltip.js): the brackets on a line of their own under
+   decimal profiles. The TS client widens the column instead (--widedef above). */
 .fv-shipcard .fv-shipcard__defbl {
     font-family: var(--fv-mono);
     font-size: 10px;
