@@ -202,7 +202,7 @@ its own systems after the parent's.
 
 - Batch A (`3be82c375`): new signatures, transition form, positional check, `BaseShip::$systemLog`.
   `smallBase.php` used named arguments (`addFrontSystem(system: $cargoBay)`), made positional.
-- Batch B (`d3e729f54`): the tools, in `scripts/shipids/` (`tests/` is git-ignored).
+- Batch B (`d3e729f54`): the tools, in `scripts/shipids/` (one-off migration tools, not tests).
 - Batch C (`82bbbd121`): 53,539 calls in 2,336 files. 37 loops (starbase sections, Tyllz's shredders)
   count from `$systemId = F;` set before the loop. No shared-constructor or indirect cases.
   Not touched: flights, and 8 files the autoloader never loads (their class name is mapped to another
