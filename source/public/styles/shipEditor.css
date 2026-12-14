@@ -830,3 +830,20 @@ body.se-variant-mode #shipWindowsReact [data-ship-window] {
 .se-variant > .se-system-head {
   padding-left: 22px;
 }
+/* Delete variant, below the save buttons; asks in place (variantPanel.ts deleteBox) */
+.se-variant-delete {
+  margin-top: 24px;
+  padding-top: 8px;
+  border-top: 1px solid var(--fv-rule);
+}
+.se-variant-delete.is-asking {
+  padding: 8px;
+  border: 1px solid #ff8a80;
+}
+.se-variant-delete p {
+  margin: 0 0 6px;
+}
+.se-variant-delete-ask,
+.se-variant-delete-yes {
+  color: #ff8a80;
+}

@@ -189,6 +189,8 @@ describe('the panel: what the player does, as requests', () => {
             }
             if (action === 'create') return { status: 200, body: { variant: 77, version: 1 } };
             if (action === 'save') return { status: 200, body: { version: 2 } };
+            if (action === 'delete') return (body as Any).variant === 6 ? { status: 422, body: { error: 'The variant has problems.', errors: ['only its owner may delete a ship variant'] } }
+                : { status: 200, body: { deleted: (body as Any).variant } };
             return { status: 400, body: { error: 'Unknown action.' } };
         };
         return { log, request };
@@ -399,6 +401,38 @@ describe('the panel: what the player does, as requests', () => {
         revert(healthLabel).click();
         expect(health.value).toBe('10');
         expect(p.draft()!.definition()).toEqual({ base: 'Gkarith' });
+    });
+
+    it('Delete variant: only on a saved variant, asks first; Cancel deletes nothing, Delete removes it from the list', async () => {
+        const mine = [{ id: 5, name: 'Old refit', base: 'Gkarith', problems: [], latestVersionId: 40, versions: 3, definition: { base: 'Gkarith', remove: [12] } }];
+        const { root, p, log } = await panel(mine);
+        expect(root.querySelector('.se-variant-delete')).toBeNull(); //a new variant: nothing to delete
+        root.querySelector<HTMLButtonElement>('.se-variant-item[data-variant="5"]')!.click();
+        click(root, 'Delete variant');
+        expect(root.querySelector('.se-variant-delete')!.textContent).toContain('Delete "Old refit"?');
+        expect(log.some((l) => l.action === 'delete')).toBe(false);
+        click(root, 'Cancel', '.se-variant-delete');
+        expect(log.some((l) => l.action === 'delete')).toBe(false);
+        expect(root.querySelector('.se-variant-delete')!.textContent).toBe('Delete variant');
+        click(root, 'Delete variant');
+        click(root, 'Delete', '.se-variant-delete');
+        await settle();
+        expect(log.filter((l) => l.action === 'delete').map((l) => l.body)).toEqual([{ variant: 5 }]);
+        expect(root.querySelector('.se-variant-item[data-variant="5"]')).toBeNull();
+        expect(p.draft()!.definition()).toEqual({ base: 'Gkarith' }); //the class again, as a new variant
+        expect(root.querySelector('.se-variant-status')!.textContent).toContain('Deleted "Old refit"');
+    });
+
+    it('Delete variant refused: the reason shown, the variant kept', async () => {
+        const mine = [{ id: 6, name: 'Shared', base: 'Gkarith', problems: [], latestVersionId: 41, versions: 1, definition: { base: 'Gkarith' } }];
+        const { root } = await panel(mine);
+        root.querySelector<HTMLButtonElement>('.se-variant-item[data-variant="6"]')!.click();
+        await settle(); //the check that picking starts has answered
+        click(root, 'Delete variant');
+        click(root, 'Delete', '.se-variant-delete');
+        await settle();
+        expect(root.querySelector('.se-variant-status')!.textContent).toContain('only its owner');
+        expect(root.querySelector('.se-variant-item[data-variant="6"]')).not.toBeNull();
     });
 
     it('Reset to saved: a saved variant back to its last version; a new one back to the class, its name kept', async () => {

@@ -94,6 +94,17 @@ class ShipVariantStore
         return $versionId;
     }
 
+    /** Deletes the player's own variant: marked deleted (SHIP_VARIANTS_PLAN.md: the row and its versions stay,
+        so games that bought it keep their ships); it is no longer listed, bought, or saved to. */
+    public function delete($playerId, $variantId)
+    {
+        $this->refuseUnless($this->canMakeVariants($playerId), 'you may not make ship variants');
+        $variant = $this->db->getShipVariant($variantId);
+        $this->refuseUnless($variant !== null && !$variant['deleted'], "no ship variant $variantId");
+        $this->refuseUnless($variant['owner_id'] === (int)$playerId, 'only its owner may delete a ship variant');
+        $this->db->setShipVariantDeleted($variantId);
+    }
+
     /* The ship editor's requests (shipVariantEdit.php, SHIP_VARIANTS_PLAN.md step 5): [HTTP status, reply].
        Every action needs the right to make variants.
          describe {phpclass}                 a class as the editor shows it (ShipVariant::describe)
@@ -102,7 +113,8 @@ class ShipVariantStore
          mine                                the player's variants, each with its latest definition and its problems
                                              against today's classes (rechecked: `broken` updated)
          create   {name, definition, note?}  a new variant: {variant, version}
-         save     {variant, definition, note?}  a new version of one: {version} */
+         save     {variant, definition, note?}  a new version of one: {version}
+         delete   {variant}                  deletes one of the player's own: {deleted: id} */
     public function editorRequest($playerId, $input)
     {
         if (!$this->canMakeVariants($playerId)) return array(403, array('error' => 'You may not make ship variants.'));
@@ -143,6 +155,9 @@ class ShipVariantStore
                     return array(200, $this->create($playerId, $input['name'] ?? '', $this->definitionOf($input), $input['note'] ?? null));
                 case 'save':
                     return array(200, array('version' => $this->save($playerId, (int)($input['variant'] ?? 0), $this->definitionOf($input), $input['note'] ?? null)));
+                case 'delete':
+                    $this->delete($playerId, (int)($input['variant'] ?? 0));
+                    return array(200, array('deleted' => (int)$input['variant']));
             }
             return array(400, array('error' => 'Unknown action.'));
         } catch (ShipVariantException $e) {

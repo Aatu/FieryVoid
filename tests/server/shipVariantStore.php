@@ -261,5 +261,19 @@ check('saving a fixed version clears it', $db->getShipVariant($made2['variant'])
 $store->recheck($db->getShipVariant($made2['variant']));
 check('recheck of a fine variant leaves it fine', $db->getShipVariant($made2['variant'])['broken'] === null);
 
+// ------------------------------------------------------------------ deleting
+list($st, $r) = $ask($B, array('action' => 'delete', 'variant' => $made2['variant']));
+check("editor delete: another's variant is refused, and stays", $st === 422 && strpos(implode(';', $r['errors']), 'only its owner') !== false
+    && !$db->getShipVariant($made2['variant'])['deleted']);
+$keptVersion = $db->getShipVariant($made2['variant'])['latest_version_id'];
+list($st, $r) = $ask($A, array('action' => 'delete', 'variant' => $made2['variant']));
+check('editor delete: the owner deletes it (marked, not removed)', $st === 200 && $r['deleted'] === $made2['variant']
+    && $db->getShipVariant($made2['variant'])['deleted'] === true);
+check('... its versions stay for the games that have them', isset($db->getShipVariantVersions(array($keptVersion))[$keptVersion]));
+list($st, $r) = $ask($A, array('action' => 'mine'));
+check('... it is no longer among the player\'s variants', !in_array($made2['variant'], array_column($r['variants'], 'id'), true));
+check('... and may not be saved to or deleted again', $ask($A, array('action' => 'save', 'variant' => $made2['variant'], 'definition' => $v2))[0] === 422
+    && $ask($A, array('action' => 'delete', 'variant' => $made2['variant']))[0] === 422);
+
 echo $failed ? "\n$failed check(s) FAILED\n" : "\nall checks passed\n";
 exit($failed ? 1 : 0);

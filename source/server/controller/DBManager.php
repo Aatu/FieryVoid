@@ -6159,6 +6159,12 @@ public function setLastTimeChatChecked($userid, $gameid)
 
     /** A new version (the next version_no) and the variant's latest_version_id moved to it; returns its id.
         Run inside a transaction: the variant row is locked while the number is taken. */
+    /** Marks a variant deleted: its row and versions stay (games keep using them), it is no longer listed or bought. */
+    public function setShipVariantDeleted($variantId)
+    {
+        $this->update("UPDATE ship_variant SET deleted = 1 WHERE id = " . (int)$variantId);
+    }
+
     /** Marks a variant broken (its latest version's problems, as text) or fine (null). */
     public function setShipVariantBroken($variantId, $problems)
     {

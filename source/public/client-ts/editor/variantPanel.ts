@@ -361,6 +361,37 @@ export function editVariant({ root, request = postVariantRequest, shipWindow, re
         const reset = button(picked ? 'Reset to saved' : 'Reset to the class', () => resetToSaved());
         reset.title = picked ? 'Drop every change since the last saved version' : 'Drop every change: the base class again';
         body.lastElementChild!.append(button('Check', () => void check()), reset, button(picked ? 'Save version' : 'Save new variant', () => void save(), 'se-save'));
+        if (picked) body.append(deleteBox(picked));
+    }
+
+    /** Delete variant, at the bottom: asks first, in place (Delete / Cancel). */
+    function deleteBox(variant: MyVariant): HTMLElement {
+        const box = el('div', 'se-variant-delete');
+        const ask = () => {
+            box.textContent = '';
+            box.classList.add('is-asking');
+            box.append(el('p', '', `Delete "${variant.name}"? It can no longer be edited or bought. Games that already have it keep their ships.`));
+            box.append(button('Delete', () => void remove(variant), 'se-small se-variant-delete-yes'), button('Cancel', idle, 'se-small'));
+        };
+        const idle = () => {
+            box.textContent = '';
+            box.classList.remove('is-asking');
+            box.append(button('Delete variant', ask, 'se-small se-variant-delete-ask'));
+        };
+        idle();
+        return box;
+    }
+
+    async function remove(variant: MyVariant): Promise<void> {
+        const r = await request('delete', { variant: variant.id });
+        if (r.status !== 200) {
+            messages = ((r.body.errors as string[] | undefined) ?? [String(r.body.error ?? 'Deleting failed.')]).map((text) => ({ text, error: true }));
+            renderStatus();
+            return;
+        }
+        mine = (mine ?? []).filter((v) => v.id !== variant.id);
+        pick(null); //the class again, as a new variant
+        say(`Deleted "${variant.name}".`);
     }
 
     const chartBox = el('div', 'se-variant-chart');
