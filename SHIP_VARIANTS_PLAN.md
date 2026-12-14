@@ -1,0 +1,195 @@
+# Ship variants: editing ship mechanics in the ship editor
+
+Status: planning (2026-12-14). Branch `server-shipeditor`, based on `3d-renderer` (the ship editor exists only there).
+
+## Goal
+
+Selected trusted players can make their own versions ("variants") of ships in the ship editor and playtest
+them. Admins can promote a variant to official. A variant changes **which systems a ship has** and
+**ship-level values**: add or remove systems, change a system's constructor arguments (armour, health,
+power, arcs, output, ...), defence profiles, movement costs, hit chart, points. It never changes a
+system class's inner rules (a Light Pulse still does 8 damage). Coverage need not be complete:
+systems and ships that are hard to express are locked.
+
+## Decided approach
+
+- **A variant is a list of changes over its PHP class**, stored in the database:
+
+  ```
+  { base: "Gkarith",
+    ship:   { forwardDefense: 14, hitChart: {...}, pointCost: 520 },
+    remove: [12],
+    change: { 9: { args: [2, 4, 2, 240, 60] } },
+    add:    [ { id: 41, location: 1, class: "LightPulse", args: [2, 4, 2, 270, 90] } ] }
+  ```
+
+- **Applied while the PHP constructor runs**, through a hook in `addSystem(id, system, loc)`: a removed
+  id is skipped (nothing is registered, so there is nothing to undo), a changed id is rebuilt as
+  `new $class(...$args)` before it is registered, added systems are appended after the constructor
+  with ids that only ever grow and are never reused, and ship values are set after the constructor.
+  Game load (enhancements, damage, power, ...) and `onConstructed` then run exactly as today.
+- **Locked systems**: anything not buildable from its constructor arguments alone (ammo magazines and
+  their racks, Shadow bio-drives and bio-thrusters, diffusers and tendrils, Star Trek impulse drives and
+  nacelles, projections and projectors, Structures). They stay as the class built them.
+- **Versions**: every save is a new immutable version. A game records the variant version each ship was
+  bought with, so a running game never changes when the variant is edited.
+- **Official PHP ships are not frozen** (accepted): an upstream edit of a PHP class still reaches running
+  games, as today. Stable ids make that safer.
+- **Access**: a per-account permission to make variants, and an admin-only permission to promote. The
+  server validates every definition (class allow-list, argument counts and ranges, hit chart names).
+- **Fighters later**: a flight's craft are built by `populate()`; variants of flights come after ships.
+
+## Steps
+
+1. **Explicit system ids** (this document, below).
+2. **Id helpers**: replace code that assumes ids are `0..n-1`. Note: `stripForJson` does
+   `array_map(..., $this->systems)`, which keeps keys, so a gap in the ids turns the JSON `systems`
+   array into an object. The wire format must stay an array (`array_values`), and the client must look
+   systems up by `id`, not by index (about 38 index uses in `client-ts`).
+3. **The `addSystem` hook and variant builder**, with the test "an empty variant builds exactly the PHP
+   ship" for every class.
+4. **Variant tables, versions, permissions, game snapshot** (tac_ship stores the variant version id).
+5. **Editor**: forms from constructor reflection (parameter names), lock list, hit chart editing.
+
+---
+
+# Step 1: explicit system ids
+
+## Outcome
+
+Every system a ship class adds names its id: `$this->addFrontSystem(7, new LightPulse(2, 4, 2, 270, 90));`.
+Every id is **exactly the id the system has today**, so stored games, saved fleets and `ships.json`
+system positions are untouched. Proven by a before/after snapshot of every ship class, and by the
+replay harness.
+
+Behaviour does not change in this step: `addSystem` still requires the id to equal the next position.
+That check is relaxed in step 2, once gaps are safe.
+
+## Scope
+
+In scope: every `$this->add*System(...)` / `$this->addSystem(...)` call that adds a **top-level system of
+a ship** (not a flight). That is the ship class files under `source/server/model/ships/<faction>/` and
+the framework classes in `ShipClasses.php`.
+
+Out of scope, unchanged:
+- **Fighter flights**: `FighterFlight::addSystem` gives craft and their systems ids from `$autoid`
+  (craft, then its systems, then the next craft). `$fighter->addFrontSystem(...)` calls in `populate()`
+  stay as they are. Decision for later: explicit ids for craft templates when flights get variants.
+- **Sub-weapon ids** of duo/dual weapons and missile racks (`1000 + id*10 + i`, `dualWeapon.php`,
+  `duoWeapon.php`, `missile.php`): derived from the parent id, so they follow automatically. A new
+  guard: top-level ids must stay below 1000 so they cannot collide with these.
+- **Mounted/orbital systems** (`addMountedSystem`, `addOrbitalSystem`, `addTendril`, `addThruster`,
+  `addProjector`): links between systems, not ids.
+- **Post-constructor systems**: `addEnhancementSystem` (Extra Tendrils) takes the next free id
+  (`nextSystemId()`, today the same as the next position). `replaceEnhancementSystem` keeps the id it
+  replaces.
+
+## New API (ShipClasses.php)
+
+```php
+protected function addSystem($id, $system, $loc)          // was ($system, $loc)
+protected function addFrontSystem($id, $system)           // same for Aft, Primary, Left, Right,
+                                                          // LeftFront, LeftAft, RightFront, RightAft
+public function addEnhancementSystem($system, $loc)       // unchanged: uses nextSystemId()
+protected function nextSystemId()                         // max id + 1 (0 when empty)
+```
+
+`addSystem` checks, and throws on failure (a ship that throws is caught by checkShipData's `construct`):
+- `$id` is an int, `0 <= $id < 1000`, not already used on this ship;
+- **step 1 only**: `$id === sizeof($this->systems)` (positional, so behaviour is identical).
+
+**Transition form**, for upstream work written the old way (melkorium's branch, new ships):
+`addFrontSystem($system)` with an object as the first argument still works, takes `nextSystemId()` and
+is reported by checkShipData (new check `implicitid`, a warning with a baseline). It can be removed once
+no ship file uses it.
+
+### Automatic Ramming Attack
+
+`addPrimarySystem` adds a `RammingAttack` just before the first primary `Structure` when the ship has
+none. Today it takes the position before the Structure, so its id is the Structure's id minus 1. Keep it
+automatic: it takes `Structure id - 1`, and `addSystem` throws if that id is taken. No ship file changes
+for it. (Alternative considered: write it into every ship file explicitly. Rejected: ~2,000 extra lines,
+and the osat/base `autoFireOnly` rule would have to be repeated in each.)
+
+## Tools
+
+All PHP runs in the Docker container (`docker exec -w /usr/src/current <php container> php ...`), like
+checkShipData.php.
+
+### A. Snapshot: `tests/shipids/snapshotShipIds.php`
+
+Builds every ship class (the same class list checkShipData uses; flights included, so their ids are
+checked too) and writes one JSON file, sorted by class, of:
+
+```
+{ "Gkarith": { "0": { "class": "Reactor", "loc": 0, "name": "reactor", "displayName": "...",
+                      "armour": 6, "maxhealth": 18, "powerReq": 0, "output": 0,
+                      "startArc": 0, "endArc": 360, "sub": [ids of sub-weapons] }, ... } }
+```
+
+plus a hash of each system's full normalised state (`get_object_vars`, object references replaced by
+the referenced system's id or class name), so any change anywhere shows up. `--out=FILE`. Run before
+the rewrite (`before.json`), after it (`after.json`), and diff: they must be identical.
+
+### B. Call-site recorder: `tests/shipids/recordCallSites.php`
+
+Builds every ship class with a temporary recording hook in `addSystem` (enabled by a static flag, off in
+normal runs): for each call it records the assigned id and the **file and line** of the ship-file call
+(`debug_backtrace`, the first frame outside ShipClasses.php). Output per call site:
+`file:line -> {classes that ran it, ids it produced}`.
+
+It flags for manual handling:
+- **a line that produced more than one id** in one class (a loop: the starbase section loops, e.g.
+  `EA/orionAM.php` adds each section's `$systems` with `$this->addSystem($system, $loc)`);
+- **a line that produced different ids in different classes** (a constructor shared through inheritance,
+  44 classes extend a concrete ship, e.g. `MineClass`, `VorlonCapitalShip`, `MicroSAT`, `VreeHCV`);
+- **a line with more than one add call**;
+- **an add call that never ran** (dead code or a class that fails to build): left untouched and listed.
+
+### C. Rewriter: `tests/shipids/insertIds.php`
+
+For each unflagged call site, inserts the id as the first argument on that line:
+`$this->addFrontSystem(new X(...))` -> `$this->addFrontSystem(7, new X(...))`. Plain text insertion
+after the first `add...System(` on the line, so formatting and comments stay. It refuses a file whose
+contents changed since the recording (hash check), so it is run on a clean tree only.
+
+Flagged sites are fixed by hand. For loops, the loop computes the id and the code says so, e.g.
+`$this->addSystem($firstId + $i, $system, $loc)`, with the expression checked by the snapshot. For
+shared constructors, the parent passes ids that do not depend on the subclass, or the subclass adds
+its own systems after the parent's.
+
+## Order of work
+
+1. Add `nextSystemId()` and the new signatures, accepting both forms (object first = transition form),
+   with the positional check. Update the 4 framework sets of `addLeftFront...` etc. Nothing else changes
+   yet. Run checkShipData and the replay harness: no change.
+2. Write the snapshot tool; record `before.json` on the unmodified tree.
+3. Write the recorder; produce the call-site list and the flagged list. Review the flagged list (expected:
+   starbase/section loops, shared constructors, a handful of odd files).
+4. Run the rewriter. Fix the flagged sites by hand.
+5. `after.json`, diff against `before.json`: must be identical. checkShipData: no new findings except
+   `implicitid` entries for anything intentionally left in the transition form (expected: none).
+6. Replay harness: no change.
+7. Mutation check of the tools: change one id in one ship file by hand and confirm the snapshot diff and
+   the positional check both catch it; then revert.
+8. Add the `implicitid` check to checkShipData; update the `ids` check's description.
+
+## Batches
+
+Sized to about 30 minutes each:
+- A: API and transition form (order 1).
+- B: snapshot and recorder tools (2, 3).
+- C: rewrite, by faction groups if the diff is too big to review in one go (4, 5).
+- D: hand-fixed sites, replay harness, mutation check, checkShipData (4-8).
+
+## Coordination
+
+The rewrite touches about 2,750 ship files. Merge it while melkorium's `DouglasChanges` has no ship-file
+work in flight, or rebase his changes over it: thanks to the transition form his new ships keep working
+without ids, and checkShipData lists them for conversion.
+
+## Open questions
+
+- Fighters: explicit ids for craft templates now, or when flights get variants? (Plan: later.)
+- Should the transition form be removed after a deadline, or stay as a permanent convenience for
+  "append at the end" (with checkShipData warning)?
