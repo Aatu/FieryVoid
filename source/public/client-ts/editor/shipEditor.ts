@@ -628,8 +628,14 @@ export async function startShipEditor(): Promise<void> {
             const ShipClass = (window as unknown as { Ship?: new (json: unknown) => unknown }).Ship;
             if (!gamedata || !manager?.open || !ShipClass) return;
             gamedata.gamephase = -2; //read-only, as the lobby's details window
+            systems.watchClicks();
             manager.closeAll();
             manager.open(new ShipClass({ id: -1, userid: 0, team: 1, ...blueprint }));
+            //the form's right column as wide as the docked window, so the two never overlap
+            requestAnimationFrame(() => {
+                const shipWindow = document.querySelector<HTMLElement>('#shipWindowsReact [data-ship-window]');
+                if (shipWindow && variantRoot) variantRoot.style.setProperty('--se-variant-ship-width', `${shipWindow.offsetWidth + 24}px`);
+            });
         },
         close() { page.shipWindowManagerReact?.closeAll(); },
     };
@@ -790,7 +796,8 @@ export function selectSystems(view: Pick<ShipEditorView, 'setMarker' | 'modelBox
     const inputs = (['x', 'y', 'z'] as const).map((axis) => document.getElementById('seSystem' + axis.toUpperCase()) as HTMLInputElement | null);
     let ship: EditorShip | null = null;
     let selected: { key: string; phpclass: string; system: PickedSystem } | null = null;
-    let relayWrapped = false;
+    let ourHandler: ((name: string, payload?: unknown) => void) | null = null;
+    let weaponWrapped = false;
     let hovered: { system: PickedSystem; element: Element } | null = null;
 
     const refreshWindow = () => page.shipWindowManagerReact?.update();
@@ -811,19 +818,23 @@ export function selectSystems(view: Pick<ShipEditorView, 'setMarker' | 'modelBox
         refreshWindow();
     };
 
+    /* Wraps the lobby's handler, again whenever the one in place is not ours: the lobby sets its handler at
+       its own DOM-ready bootstrap, which can come after a wrap made while the editor starts (and would then
+       drop it). Called when a ship is shown and when the variant editor shows one. */
     const wrapRelay = () => {
-        if (relayWrapped || !page.uiEvents) return;
-        relayWrapped = true;
+        if (!page.uiEvents || (ourHandler !== null && page.uiEvents.handler === ourHandler)) return;
         const lobbyHandler = page.uiEvents.handler;
-        page.uiEvents.setHandler((name, payload) => {
+        ourHandler = (name, payload) => {
             const over = payload as { system?: PickedSystem; element?: Element } | undefined;
             if (name === 'SystemMouseOver' && over?.system && over.element) hovered = { system: over.system, element: over.element };
             else if (name === 'SystemMouseOut') hovered = null;
             lobbyHandler?.(name, payload);
-        });
+        };
+        page.uiEvents.setHandler(ourHandler);
         // the window shows the selected system as the game shows a selected weapon
         const manager = page.weaponManager;
-        if (manager) {
+        if (manager && !weaponWrapped) {
+            weaponWrapped = true;
             const lobbySelected = manager.isSelectedWeapon.bind(manager);
             manager.isSelectedWeapon = (system) => (selected !== null && system === selected.system) || lobbySelected(system);
         }
@@ -887,9 +898,10 @@ export function selectSystems(view: Pick<ShipEditorView, 'setMarker' | 'modelBox
         click,
         /** Tells `listener` of each system clicked in the ship window. */
         onPick(listener: (system: PickedSystem) => void): void {
-            wrapRelay();
             pickListeners.push(listener);
         },
+        /** Makes sure clicks in the ship window are seen (wrapRelay). */
+        watchClicks: wrapRelay,
         selected: () => selected,
     };
 }

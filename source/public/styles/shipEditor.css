@@ -608,7 +608,7 @@ body.se-variant-mode #shipWindowsReact [data-ship-window] {
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: 220px minmax(380px, 1fr) minmax(420px, 40%);
+  grid-template-columns: 220px minmax(320px, 1fr) var(--se-variant-ship-width, 40%);
   gap: 16px;
 }
 .se-variant-list,
