@@ -1,0 +1,237 @@
+/**
+ * Ship editor, ship variants (SHIP_VARIANTS_PLAN.md step 5b): the draft (editor/variantModel.ts) makes the
+ * definition the server takes (ShipVariant), minimal - nothing written for what is back to the class's own -
+ * and the panel (editor/variantPanel.ts) turns what the player does into requests to shipVariantEdit.php.
+ * The server side is tests/server/shipVariants.php and shipVariantStore.php.
+ */
+import { describe, expect, it } from 'vitest';
+import { VariantDraft, formatArg, parseArg, startArgs, type DescribedShip } from '../../source/public/client-ts/editor/variantModel';
+import { argFields, editVariant, type VariantRequest } from '../../source/public/client-ts/editor/variantPanel';
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Any = any;
+
+const THRUSTER = [{ name: 'armour' }, { name: 'maxhealth' }, { name: 'powerReq' }, { name: 'output' }, { name: 'direction' }, { name: 'thrustused', default: 0 }];
+const PULSE = [{ name: 'armour' }, { name: 'maxhealth' }, { name: 'powerReq' }, { name: 'startArc' }, { name: 'endArc' }];
+
+/** A G'Karith in short, as describe() gives it. */
+function gkarith(): DescribedShip {
+    return {
+        base: 'Gkarith', faction: 'Narn Regime',
+        ship: { shipClass: "G'Karith Patrol Cruiser", pointCost: 500, forwardDefense: 15, sideDefense: 16, turncost: 0.66, hitChart: [] },
+        locations: [0, 1, 2],
+        systems: [
+            { id: 7, class: 'LightPulse', name: 'Light Pulse Cannon', location: 1, args: [2, 4, 2, 270, 90], params: PULSE, locked: null },
+            { id: 9, class: 'Thruster', name: 'Thruster', location: 1, args: [4, 10, 0, 4, 1], params: THRUSTER, locked: null },
+            { id: 12, class: 'Thruster', name: 'Thruster', location: 2, args: [4, 16, 0, 6, 2], params: THRUSTER, locked: null },
+            { id: 23, class: 'Structure', name: 'Structure', location: 1, args: [5, 54], params: [{ name: 'armour' }, { name: 'maxhealth' }], locked: 'its kind of system is locked' },
+        ],
+    };
+}
+
+describe('VariantDraft: the definition', () => {
+    it('an untouched draft is the base alone', () => {
+        const d = new VariantDraft(gkarith());
+        expect(d.definition()).toEqual({ base: 'Gkarith' });
+        expect(d.isEmpty()).toBe(true);
+    });
+
+    it('remove, change, replace, add and ship values, each in its place', () => {
+        const d = new VariantDraft(gkarith());
+        d.remove(12);
+        d.setArgs(9, [4, 12, 0, 5, 1]);
+        d.replace(7, 'MediumPulse', [3, 6, 3, 270, 90]);
+        expect(d.add('LightPulse', [2, 4, 2, 0, 90], 2)).toBe(500);
+        expect(d.add('LightPulse', [2, 4, 2, 270, 0], 1)).toBe(501);
+        d.setValue('forwardDefense', 14);
+        expect(d.definition()).toEqual({
+            base: 'Gkarith',
+            ship: { forwardDefense: 14 },
+            remove: [12],
+            change: { 9: { args: [4, 12, 0, 5, 1] } },
+            replace: { 7: { class: 'MediumPulse', args: [3, 6, 3, 270, 90] } },
+            add: [
+                { id: 500, class: 'LightPulse', args: [2, 4, 2, 0, 90], location: 2 },
+                { id: 501, class: 'LightPulse', args: [2, 4, 2, 270, 0], location: 1 },
+            ],
+        });
+    });
+
+    it("back to the class's own: no change written (arguments, values, a restored system)", () => {
+        const d = new VariantDraft(gkarith());
+        d.setArgs(9, [4, 12, 0, 5, 1]);
+        d.setArgs(9, [4, 10, 0, 4, 1]);
+        d.setValue('pointCost', 520);
+        d.setValue('pointCost', 500);
+        d.remove(12);
+        d.restore(12);
+        expect(d.definition()).toEqual({ base: 'Gkarith' });
+        expect(d.stateOf(9)).toBe('kept');
+    });
+
+    it('one operation per system: the last one wins', () => {
+        const d = new VariantDraft(gkarith());
+        d.setArgs(9, [4, 12, 0, 5, 1]);
+        d.remove(9);
+        expect(d.definition()).toEqual({ base: 'Gkarith', remove: [9] });
+        d.replace(9, 'Thruster', [4, 10, 0, 4, 1], 2);
+        expect(d.definition()).toEqual({ base: 'Gkarith', replace: { 9: { class: 'Thruster', args: [4, 10, 0, 4, 1], location: 2 } } });
+        d.replace(9, 'Thruster', [4, 10, 0, 4, 1], 1); //its own location: not written
+        expect(d.definition().replace).toEqual({ 9: { class: 'Thruster', args: [4, 10, 0, 4, 1] } });
+    });
+
+    it('a locked system cannot be touched; unknown values cannot be set', () => {
+        const d = new VariantDraft(gkarith());
+        expect(() => d.remove(23)).toThrow(/locked/);
+        expect(() => d.setArgs(23, [5, 60])).toThrow(/locked/);
+        expect(() => d.setValue('faction', 'Mine')).toThrow(/not a ship value/);
+    });
+
+    it('a loaded definition round-trips, the hit chart carried over as it is', () => {
+        const def = {
+            base: 'Gkarith', ship: { pointCost: 520, hitChart: [{ 20: 'Structure' }] }, remove: [12],
+            change: { 9: { args: [4, 12, 0, 5, 1] } }, add: [{ id: 503, class: 'LightPulse', args: [2, 4, 2, 0, 90], location: 2 }],
+        };
+        const d = new VariantDraft(gkarith(), def);
+        expect(d.definition()).toEqual(def);
+        expect(d.add('Thruster', [1, 2, 0, 1, 1], 1)).toBe(504); //after the highest added id
+        expect(d.value('pointCost')).toBe(520);
+        expect(d.value('sideDefense')).toBe(16);
+    });
+
+    it('dropping an added system', () => {
+        const d = new VariantDraft(gkarith());
+        const id = d.add('LightPulse', [2, 4, 2, 0, 90], 2);
+        d.setAdded(id, [2, 5, 2, 0, 90], 1);
+        expect(d.definition().add).toEqual([{ id: 500, class: 'LightPulse', args: [2, 5, 2, 0, 90], location: 1 }]);
+        d.dropAdded(id);
+        expect(d.definition()).toEqual({ base: 'Gkarith' });
+    });
+});
+
+describe('arguments as typed', () => {
+    it('parseArg: numbers, booleans, null, JSON, else text', () => {
+        expect([parseArg('4'), parseArg('-2.5'), parseArg('true'), parseArg('null'), parseArg('[1,2]'), parseArg('Laser'), parseArg('[oops')])
+            .toEqual([4, -2.5, true, null, [1, 2], 'Laser', '[oops']);
+        for (const v of [4, -2.5, true, null, [1, 2], 'Laser']) expect(parseArg(formatArg(v))).toEqual(v);
+    });
+
+    it('startArgs: defaults, else empty', () => {
+        expect(startArgs(THRUSTER)).toEqual(['', '', '', '', '', 0]);
+    });
+
+    it('argFields: one field per parameter; trailing empty optional ones left out', () => {
+        let got: unknown[] = [];
+        const box = argFields(THRUSTER, [4, 10, 0, 4, 1], (a) => { got = a; });
+        const inputs = box.querySelectorAll('input');
+        expect([...box.querySelectorAll('span')].map((s) => s.textContent)).toEqual(THRUSTER.map((p) => p.name));
+        inputs[1]!.value = '12';
+        inputs[1]!.dispatchEvent(new Event('change'));
+        expect(got).toEqual([4, 12, 0, 4, 1]);
+        inputs[5]!.value = '2';
+        inputs[5]!.dispatchEvent(new Event('change'));
+        expect(got).toEqual([4, 12, 0, 4, 1, 2]);
+    });
+});
+
+describe('the panel: what the player does, as requests', () => {
+    /** A fake shipVariantEdit.php: answers from fixtures and logs each request. */
+    function server(mine: Any[] = []) {
+        const log: { action: string; body: Any }[] = [];
+        const request: VariantRequest = async (action, body = {}) => {
+            log.push({ action, body });
+            if (action === 'describe') return { status: 200, body: gkarith() as Any };
+            if (action === 'mine') return { status: 200, body: { variants: mine } };
+            if (action === 'classes') return { status: 200, body: { classes: { LightPulse: PULSE, Thruster: THRUSTER } } };
+            if (action === 'check') return { status: 200, body: { errors: (body as Any).definition.remove?.includes(9) ? ['remove 9: a problem'] : [], blueprint: null } };
+            if (action === 'create') return { status: 200, body: { variant: 77, version: 1 } };
+            if (action === 'save') return { status: 200, body: { version: 2 } };
+            return { status: 400, body: { error: 'Unknown action.' } };
+        };
+        return { log, request };
+    }
+    const flush = () => new Promise((r) => setTimeout(r, 0));
+    async function panel(mine: Any[] = []) {
+        const root = document.createElement('aside');
+        root.hidden = true;
+        document.body.append(root);
+        const s = server(mine);
+        const p = editVariant({ root, request: s.request });
+        p.setShip({ phpclass: 'Gkarith' });
+        p.open();
+        await flush(); await flush();
+        return { root, p, ...s };
+    }
+    const field = (root: HTMLElement, id: number, arg: number) => root.querySelector<HTMLInputElement>(`.se-variant-system[data-id="${id}"] input[data-arg="${arg}"]`)!;
+    const click = (root: HTMLElement, text: string, scope = '') => [...root.querySelectorAll<HTMLButtonElement>(`${scope} button`)].find((b) => b.textContent === text)!.click();
+
+    it('opening describes the shown class; locked systems get no fields', async () => {
+        const { root, log } = await panel();
+        expect(log.map((l) => l.action)).toEqual(['describe', 'mine']);
+        expect(log[0]!.body).toEqual({ phpclass: 'Gkarith' });
+        expect(field(root, 9, 1).value).toBe('10');
+        expect(root.querySelector('.se-variant-system[data-id="23"]')!.classList.contains('is-locked')).toBe(true);
+        expect(root.querySelector('.se-variant-system[data-id="23"] input')).toBeNull();
+    });
+
+    it('edits, then Save new variant: create with the name and the definition', async () => {
+        const { root, log } = await panel();
+        const health = field(root, 9, 1);
+        health.value = '12';
+        health.dispatchEvent(new Event('change'));
+        click(root, 'Remove', '.se-variant-system[data-id="12"]');
+        const value = root.querySelector<HTMLInputElement>('input[data-value="forwardDefense"]')!;
+        value.value = '14';
+        value.dispatchEvent(new Event('change'));
+        const name = root.querySelector<HTMLInputElement>('.se-variant-name')!;
+        name.value = 'Refit';
+        name.dispatchEvent(new Event('input'));
+        click(root, 'Save new variant');
+        await flush(); await flush();
+        const create = log.find((l) => l.action === 'create')!;
+        expect(create.body.name).toBe('Refit');
+        expect(create.body.definition).toEqual({ base: 'Gkarith', ship: { forwardDefense: 14 }, remove: [12], change: { 9: { args: [4, 12, 0, 4, 1] } } });
+    });
+
+    it('Save without a name asks for one, and sends nothing', async () => {
+        const { root, log } = await panel();
+        click(root, 'Save new variant');
+        await flush();
+        expect(log.some((l) => l.action === 'create')).toBe(false);
+        expect(root.querySelector('.se-variant-error')!.textContent).toMatch(/name/);
+    });
+
+    it("Check shows the server's problems", async () => {
+        const { root } = await panel();
+        click(root, 'Remove', '.se-variant-system[data-id="9"]');
+        click(root, 'Check');
+        await flush();
+        expect([...root.querySelectorAll('.se-variant-error')].map((e) => e.textContent)).toEqual(['remove 9: a problem']);
+    });
+
+    it('Add… a system: the picked class at the picked location, its next id', async () => {
+        const { root, p } = await panel();
+        root.querySelector<HTMLSelectElement>('.se-variant-add-location')!.value = '2';
+        click(root, 'Add…', '.se-variant-add');
+        await flush();
+        const input = root.querySelector<HTMLInputElement>('.se-variant-classes input')!;
+        input.value = 'LightPulse';
+        click(root, 'OK', '.se-variant-classes');
+        expect(p.draft()!.definition().add).toEqual([{ id: 500, class: 'LightPulse', args: ['', '', '', '', ''], location: 2 }]);
+    });
+
+    it("picking one of the player's variants loads it; Save version saves to it", async () => {
+        const mine = [{ id: 5, name: 'Old refit', base: 'Gkarith', broken: null, latestVersionId: 40, versions: 3, definition: { base: 'Gkarith', remove: [12] } },
+            { id: 6, name: 'Other ship', base: 'Bintak', broken: null, latestVersionId: 41, versions: 1, definition: { base: 'Bintak' } }];
+        const { root, p, log } = await panel(mine);
+        const pick = root.querySelector<HTMLSelectElement>('.se-variant-pick')!;
+        expect([...pick.options].map((o) => o.value)).toEqual(['', '5']); //only this class's
+        pick.value = '5';
+        pick.dispatchEvent(new Event('change'));
+        expect(p.draft()!.definition()).toEqual({ base: 'Gkarith', remove: [12] });
+        expect(root.querySelector<HTMLInputElement>('.se-variant-name')!.disabled).toBe(true);
+        click(root, 'Save version');
+        await flush();
+        expect(log.find((l) => l.action === 'save')!.body).toEqual({ variant: 5, definition: { base: 'Gkarith', remove: [12] }, note: '' });
+    });
+});

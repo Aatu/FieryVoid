@@ -37,6 +37,7 @@ import type { ColouredMaterial } from '../renderer/modelColours';
 import { editShipModel } from './shipModelPanel';
 import { editAsteroids } from './asteroidPanel';
 import { editLaunch } from './launchPanel';
+import { editVariant } from './variantPanel';
 import { shipModelCatalog } from '../renderer/shipModelCatalog';
 import { SystemMarker, SystemPositions, catalogStore, systemKey, systemLabel, type PickedSystem, type Position } from './systemPositions';
 import { FACTION_GROUP_ORDER, createGamelobby, factionPickerEntry, type FactionGroupName, type FactionPickerEntry } from '../gamelobby';
@@ -618,7 +619,16 @@ export async function startShipEditor(): Promise<void> {
     // the main panel (#seModel) steps aside while System locations or Hangar operations is open, back when they close
     const modelAside = $('seModel');
     const asteroids = editAsteroids({ view, canSave: editorPage.editorCanSave === true });
-    const sidePanels = [$('seSystem'), hangarPanel, $('seAsteroids')];
+    // Ship variant (#seVariant, variantPanel.ts): only on the page of a player allowed to make variants
+    const variantRoot = document.getElementById('seVariant');
+    const variant = variantRoot ? editVariant({ root: variantRoot }) : null;
+    document.getElementById('seVariantOpen')?.addEventListener('click', () => {
+        if (!current || !variant) return;
+        variant.setShip(current);
+        variant.open();
+    });
+    document.getElementById('seVariantClose')?.addEventListener('click', () => variant?.close());
+    const sidePanels = [$('seSystem'), hangarPanel, $('seAsteroids'), ...(variantRoot ? [variantRoot] : [])];
     const syncModelAside = () => modelAside.classList.toggle('is-away', sidePanels.some((panel) => !panel.hidden));
     const watcher = new MutationObserver(syncModelAside);
     for (const panel of sidePanels) watcher.observe(panel, { attributes: true, attributeFilter: ['hidden'] });
@@ -637,6 +647,7 @@ export async function startShipEditor(): Promise<void> {
         if (!hangarPanel.hidden) showTab(dockTab.classList.contains('is-active')); // the tab follows the new ship
         systems.setShip(ship);
         asteroids.setShip(ship);
+        variant?.setShip(ship);
         info.textContent = '';
         info.append(element('strong', '', ship.shipClass), element('div', '', ship.phpclass));
     };

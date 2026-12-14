@@ -119,8 +119,20 @@ systems and ships that are hard to express are locked.
      `FighterFlight` itself is now refused as a base too. Tests: `tests/server/shipVariants.php`
      (describe, the new lock, the kept label; mutation-checked) and `tests/server/shipVariantStore.php`
      (the editor requests).
-   - **5b, client**: the variant panel in the ship editor: pick a ship, its systems with argument forms
-     (parameter names), remove / change / replace / add, ship values, check and save, my variants.
+   - **5b, client - done (2026-12-14).** The Ship variant panel (`#seVariant`): a "Ship variant" button in
+     the model panel, shown only to players allowed to make variants (`window.editorCanMakeVariants`,
+     `Manager::canMakeVariants`). For the shown class it lists the ship values and every system by hull
+     location, with a field per constructor parameter (labelled by the parameter's name). Locked systems
+     are dimmed, with the reason as a tooltip. Per system: Remove / Undo / Replace… (a searchable list of
+     the server's system classes); "Add a system at <location>". Check shows the server's problems; Save
+     makes a new variant (it needs a name) or a new version of the variant picked in the list of the
+     player's variants of this class. `editor/variantModel.ts` is the draft: edits over the described
+     class, and the minimal definition they make (back to the class's own = nothing written; the hit
+     chart of a loaded definition is carried over as it is). `editor/variantPanel.ts` is the DOM and
+     requests. Tests: `tests/client/variantEditor.test.ts` (the draft, and the panel driven through its
+     DOM against a fake server; mutation-checked). **Not checked in a browser**: the local site serves
+     the main checkout. Not yet: a 3D/ship-window preview of the draft (the check reply carries the
+     built ship as `blueprint`, unused so far).
    - **5c**: hit chart editing, and listing broken variants to their owners.
 
 ---

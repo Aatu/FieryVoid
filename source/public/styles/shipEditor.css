@@ -572,3 +572,104 @@ a.se-showcase-ship {
   height: 20px;
   padding: 0;
 }
+
+/* The Ship variant panel (#seVariant, editor/variantPanel.ts): top right, wider, scrolls. */
+.se-variant {
+  width: 380px;
+  max-height: calc(100vh - 24px);
+  overflow-y: auto;
+}
+.se-variant input,
+.se-variant select {
+  padding: 3px 4px;
+  color: var(--fv-text);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--fv-rule);
+  border-radius: 2px;
+  min-width: 0;
+}
+.se-variant-head {
+  display: flex;
+  gap: 6px;
+  margin: 8px 0;
+}
+.se-variant-head > * {
+  flex: 1;
+}
+.se-variant-title {
+  margin: 10px 0 4px;
+  font-size: 12px;
+  color: var(--fv-text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.se-variant-location h4 {
+  margin: 8px 0 2px;
+  font-size: 12px;
+}
+.se-variant-values,
+.se-variant-args {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+  gap: 4px 6px;
+}
+.se-variant-values {
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+}
+.se-variant-arg {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  color: var(--fv-text-dim);
+  font-size: 11px;
+  overflow: hidden;
+}
+.se-variant-arg span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.se-variant-arg.is-changed input {
+  border-color: var(--fv-accent);
+}
+.se-variant-system {
+  padding: 4px 6px;
+  margin: 3px 0;
+  border-left: 2px solid transparent;
+  background: rgba(255, 255, 255, 0.03);
+}
+.se-variant-system.is-changed,
+.se-variant-system.is-replaced,
+.se-variant-system.is-added {
+  border-left-color: var(--fv-accent);
+}
+.se-variant-system.is-removed {
+  opacity: 0.5;
+  text-decoration: line-through;
+}
+.se-variant-system.is-removed button {
+  text-decoration: none;
+}
+.se-variant-system.is-locked {
+  opacity: 0.45;
+}
+.se-variant-actions,
+.se-variant-buttons,
+.se-variant-add,
+.se-variant-classes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+  margin-top: 4px;
+}
+.se-variant-add {
+  margin-top: 10px;
+}
+.se-variant-note {
+  width: 100%;
+  margin-top: 10px;
+}
+.se-variant-error {
+  color: #ff8a80;
+}
