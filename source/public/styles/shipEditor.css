@@ -573,11 +573,87 @@ a.se-showcase-ship {
   padding: 0;
 }
 
-/* The Ship variant panel (#seVariant, editor/variantPanel.ts): top right, wider, scrolls. */
+/* The Ship variant editor (#seVariant, editor/variantPanel.ts): the whole screen, the 3D view and the
+   other panels hidden (body.se-variant-mode). Three columns: the player's variants, the form, and room on
+   the right for the lobby's ship window (#shipWindowsReact, above it), docked there. */
 .se-variant {
-  width: 380px;
+  position: fixed;
+  inset: 0;
+  width: auto;
+  max-height: none;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 0;
+  background: rgb(8, 14, 24);
+  z-index: 10000; /* under the ship window (#shipWindowsReact, 10001) and the system info (20000) */
+  display: flex;
+  flex-direction: column;
+}
+.se-variant[hidden] {
+  display: none;
+}
+body.se-variant-mode .se-view,
+body.se-variant-mode #background,
+body.se-variant-mode aside:not(#seVariant) {
+  display: none !important;
+}
+body.se-variant-mode #shipWindowsReact [data-ship-window] {
+  left: auto !important;
+  right: 16px !important;
+  top: 12px !important;
   max-height: calc(100vh - 24px);
   overflow-y: auto;
+}
+.se-variant-columns {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 220px minmax(380px, 1fr) minmax(420px, 40%);
+  gap: 16px;
+}
+.se-variant-list,
+.se-variant-main {
+  overflow-y: auto;
+  min-height: 0;
+}
+.se-variant-ship {
+  color: var(--fv-text-dim);
+  font-size: 11px;
+  text-align: center;
+  padding-top: 40vh;
+  border-left: 1px solid var(--fv-rule);
+}
+.se-variant-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  margin: 2px 0;
+  padding: 4px 6px;
+  color: var(--fv-text);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid transparent;
+  border-radius: 2px;
+  cursor: pointer;
+}
+.se-variant-item:hover {
+  border-color: var(--fv-rule);
+}
+.se-variant-item.is-current {
+  border-color: var(--fv-accent);
+}
+.se-variant-item.is-broken strong {
+  color: #ff8a80;
+}
+.se-variant-new {
+  margin-bottom: 6px;
+}
+.se-variant-editing {
+  margin: 0;
+  font-size: 15px;
+}
+.se-variant-system.is-picked {
+  outline: 1px solid var(--fv-accent);
+  background: rgba(255, 255, 255, 0.09);
 }
 .se-variant input,
 .se-variant select {
@@ -590,11 +666,9 @@ a.se-showcase-ship {
 }
 .se-variant-head {
   display: flex;
+  flex-direction: column;
   gap: 6px;
   margin: 8px 0;
-}
-.se-variant-head > * {
-  flex: 1;
 }
 .se-variant-title {
   margin: 10px 0 4px;
@@ -690,4 +764,12 @@ a.se-showcase-ship {
 }
 .se-variant-warning {
   color: #ffcc80;
+}
+/* the close button top left: the ship window is docked over the top right */
+.se-variant > .se-close {
+  right: auto;
+  left: 8px;
+}
+.se-variant > .se-system-head {
+  padding-left: 22px;
 }

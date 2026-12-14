@@ -148,6 +148,14 @@ systems and ships that are hard to express are locked.
      FV_DB_* for local Docker). The lobby already leaves broken variants out. Tests:
      `tests/client/variantEditor.test.ts`, `tests/server/shipVariantStore.php` (mutation-checked).
      **Not checked in a browser** (the local site serves the main checkout).
+   - **Full-screen editor (2026-12-14, user request).** The Ship variant panel fills the screen
+     (`body.se-variant-mode` hides the 3D view and the other panels; Escape or the top-left ✕ closes it).
+     Left: "My variants", every variant of the player's of any class; picking one of another class
+     describes that class first. "My ship variants" in the editor's main panel opens it with no ship
+     picked. Middle: the form. Right: the lobby's ship window, docked there, showing the draft as the
+     server builds it: rechecked 0.4 s after any change (the `check` reply's `blueprint` → `new Ship`),
+     the last good ship kept while the draft has problems. A system clicked in the ship window marks and
+     scrolls to its row in the form (`selectSystems().onPick` → `selectSystem(id)`).
 
 ---
 

@@ -6,6 +6,11 @@
 // there. A variant the server finds broken against today's classes is marked in the list, and picking it
 // shows its problems. The draft and the definition it makes are variantModel.ts; the server's side is
 // shipVariantEdit.php (ShipVariantStore::editorRequest).
+//
+// The panel fills the screen (body.se-variant-mode hides the 3D view and the other panels): the player's
+// variants on the left (any of them opens with its base class), the form in the middle, and the right
+// kept free for the ship window (shipWindow), which shows the draft as the server builds it - rechecked
+// a moment after each change. A system clicked in the ship window is picked in the form (selectSystem).
 import {
     SHIP_VALUE_KINDS, VariantDraft, formatArg, parseArg, startArgs,
     type ClassNames, type DescribedShip, type HitChart, type DescribedSystem, type VariantDefinition, type VariantParam,
@@ -27,6 +32,8 @@ export const postVariantRequest: VariantRequest = async (action, body = {}) => {
 
 /** One of the player's variants, as "mine" lists it. */
 export interface MyVariant { id: number; name: string; base: string; problems: string[]; latestVersionId: number | null; versions: number; definition: VariantDefinition | null }
+
+const SHOWS_LAST = 'The ship window shows the last version without problems.';
 
 /** Hull locations by number, as the game names them. */
 const LOCATION_NAMES: Readonly<Record<number, string>> = { 0: 'Primary', 1: 'Front', 2: 'Aft', 3: 'Left', 4: 'Right', 31: 'Front left', 32: 'Front right', 41: 'Aft left', 42: 'Aft right' };
@@ -73,13 +80,22 @@ export function argFields(params: readonly VariantParam[], args: readonly unknow
     return box;
 }
 
+/** Where the draft's ship is shown: the ship window, given the ship the server built (a lobby blueprint). */
+export interface VariantShipWindow {
+    show(blueprint: Record<string, unknown>): void;
+    close(): void;
+}
+
 export interface VariantPanelOptions {
     root: HTMLElement;
     request?: VariantRequest;
+    shipWindow?: VariantShipWindow;
+    /** How long after a change the draft is rechecked and its ship shown again (ms). */
+    recheckDelay?: number;
 }
 
 /** The panel's controller: setShip follows the editor's shown class; open/close show the panel. */
-export function editVariant({ root, request = postVariantRequest }: VariantPanelOptions) {
+export function editVariant({ root, request = postVariantRequest, shipWindow, recheckDelay = 400 }: VariantPanelOptions) {
     let phpclass: string | null = null;
     let described: DescribedShip | null = null;
     let draft: VariantDraft | null = null;
@@ -95,27 +111,88 @@ export function editVariant({ root, request = postVariantRequest }: VariantPanel
     const say = (text: string, error = false) => { messages = [{ text, error }]; renderStatus(); };
     const body = el('div', 'se-variant-body');
     const status = el('div', 'se-save-status se-variant-status');
-    root.append(body, status);
+    const list = el('nav', 'se-variant-list');
+    const main = el('div', 'se-variant-main');
+    const shipArea = el('div', 'se-variant-ship', 'The ship window shows the variant here.');
+    main.append(body, status);
+    const columns = el('div', 'se-variant-columns');
+    columns.append(list, main, shipArea);
+    root.append(columns);
+
+    // ── the draft rechecked a moment after each change (any field changed, any button), its ship shown
+    let recheckTimer: ReturnType<typeof setTimeout> | null = null;
+    let lastChecked = '';
+    const scheduleRecheck = () => {
+        if (recheckTimer) clearTimeout(recheckTimer);
+        recheckTimer = setTimeout(() => { recheckTimer = null; void recheck(); }, recheckDelay);
+    };
+    root.addEventListener('change', scheduleRecheck);
+    root.addEventListener('click', (e) => { if ((e.target as Element | null)?.closest?.('button')) scheduleRecheck(); });
+
+    /** Checks the draft if it changed since the last check: its problems shown, its ship in the window. */
+    async function recheck(): Promise<void> {
+        if (!draft || root.hidden) return;
+        const key = JSON.stringify([draft.definition(), name]);
+        if (key === lastChecked) return;
+        lastChecked = key;
+        const r = await request('check', { definition: draft.definition(), name: name || described?.ship.shipClass });
+        if (key !== lastChecked) return; //a later change is being checked
+        const errors = (r.body.errors as string[] | undefined) ?? [];
+        if (r.status !== 200) return;
+        if (errors.length) {
+            messages = [...errors.map((text) => ({ text, error: true })), { text: SHOWS_LAST, error: false }];
+        } else {
+            messages = messages.filter((m) => !m.error && m.text !== SHOWS_LAST); //a "Saved." stays
+            if (r.body.blueprint && shipWindow) shipWindow.show(r.body.blueprint as Record<string, unknown>);
+        }
+        renderStatus();
+    }
+
+    /** The player's variants, every class: one opens with its base class. */
+    function renderList() {
+        list.textContent = '';
+        list.append(el('h3', 'se-variant-title', 'My variants'));
+        if (phpclass) list.append(button('New variant of this ship', () => { if (described && picked) pick(null); }, 'se-small se-variant-new'));
+        if (!mine?.length) { list.append(el('p', 'se-help', mine ? 'None yet.' : 'Loading…')); return; }
+        for (const v of [...mine].sort((a, b) => a.name.localeCompare(b.name))) {
+            const item = button('', () => openVariant(v), 'se-variant-item');
+            item.dataset.variant = String(v.id);
+            item.classList.toggle('is-current', picked?.id === v.id);
+            item.classList.toggle('is-broken', v.problems.length > 0);
+            item.append(el('strong', '', v.name), el('span', 'se-help', ` ${v.base} · v${v.versions}${v.problems.length ? ' · broken' : ''}`));
+            list.append(item);
+        }
+    }
+
+    /** One of the player's variants, with its base class (another class than the one shown: described first). */
+    function openVariant(v: MyVariant) {
+        if (described && described.base === v.base) { pick(v); return; }
+        phpclass = v.base;
+        void load(v);
+    }
 
     function renderStatus() {
         status.textContent = '';
         for (const m of messages) status.append(el('div', m.error ? 'se-variant-error' : '', m.text));
     }
 
-    async function load() {
+    async function load(then: MyVariant | null = null) {
         const token = ++loadToken;
         body.textContent = '';
-        if (!phpclass) { body.append(el('p', 'se-help', 'Pick a ship.')); return; }
+        if (!mine) {
+            renderList();
+            const m = await request('mine');
+            if (token !== loadToken) return;
+            mine = m.status === 200 ? (m.body.variants as MyVariant[]) : [];
+        }
+        renderList();
+        if (!phpclass) { body.append(el('p', 'se-help', 'Pick one of your variants, or a ship in the editor to make a variant of it.')); return; }
         body.append(el('p', 'se-help', 'Loading…'));
-        const [d, m] = await Promise.all([
-            request('describe', { phpclass }),
-            mine ? Promise.resolve(null) : request('mine'),
-        ]);
+        const d = await request('describe', { phpclass });
         if (token !== loadToken) return;
         if (d.status !== 200) { body.textContent = ''; say(String(d.body.error ?? 'The class could not be described.'), true); return; }
-        if (m) mine = m.status === 200 ? (m.body.variants as MyVariant[]) : [];
         described = d.body as unknown as DescribedShip;
-        pick(null);
+        pick(then);
     }
 
     function pick(variant: MyVariant | null) {
@@ -127,6 +204,9 @@ export function editVariant({ root, request = postVariantRequest }: VariantPanel
         //a broken variant: what today's classes find wrong with it, to fix and save
         messages = variant?.problems.length ? variant.problems.map((text) => ({ text, error: true })) : [];
         render();
+        renderList();
+        lastChecked = '';
+        scheduleRecheck();
         //the class names the hit chart's name lists need, for replaced and added systems
         if (variant?.definition?.add?.length || variant?.definition?.replace) void ensureClasses().then(() => renderChart());
     }
@@ -145,21 +225,17 @@ export function editVariant({ root, request = postVariantRequest }: VariantPanel
         if (!described || !draft) return;
         const d = draft;
 
-        // which variant: a new one, or one of the player's of this class
+        // what is being edited: a new variant of the class, or one of the player's (picked in the list)
         const head = el('div', 'se-variant-head');
-        const select = el('select', 'se-variant-pick');
-        select.append(new Option('New variant', ''));
-        for (const v of (mine ?? []).filter((x) => x.base === described!.base)) {
-            select.append(new Option(`${v.name} (v${v.versions})${v.problems.length ? ' - broken' : ''}`, String(v.id)));
-        }
-        select.value = picked ? String(picked.id) : '';
-        select.addEventListener('change', () => pick((mine ?? []).find((v) => String(v.id) === select.value) ?? null));
+        head.append(el('h2', 'se-variant-editing', picked
+            ? `${picked.name} - version ${picked.versions + 1} of ${String(described.ship.shipClass)}`
+            : `New variant of ${String(described.ship.shipClass)}`));
         const nameInput = el('input', 'se-variant-name');
         nameInput.placeholder = 'Variant name';
         nameInput.value = name;
         nameInput.disabled = picked !== null; //a variant keeps its name
         nameInput.addEventListener('input', () => { name = nameInput.value; });
-        head.append(select, nameInput);
+        head.append(nameInput);
         body.append(head);
 
         // ship values
@@ -359,14 +435,14 @@ export function editVariant({ root, request = postVariantRequest }: VariantPanel
         input.focus();
     }
 
-    async function check(): Promise<boolean> {
-        if (!draft) return false;
-        const r = await request('check', { definition: draft.definition(), name });
-        const errors = (r.body.errors as string[] | undefined) ?? [];
-        if (r.status !== 200) { say(String(r.body.error ?? 'The check failed.'), true); return false; }
-        messages = errors.length ? errors.map((text) => ({ text, error: true })) : [{ text: 'No problems found.', error: false }];
-        renderStatus();
-        return errors.length === 0;
+    /** Check: the recheck now, saying so when nothing is wrong. */
+    async function check(): Promise<void> {
+        if (!draft) return;
+        if (recheckTimer) { clearTimeout(recheckTimer); recheckTimer = null; }
+        lastChecked = '';
+        messages = [];
+        await recheck();
+        if (!messages.some((m) => m.error)) say('No problems found.');
     }
 
     async function save() {
@@ -396,9 +472,24 @@ export function editVariant({ root, request = postVariantRequest }: VariantPanel
         },
         open(): void {
             root.hidden = false;
-            if (!described) void load();
+            document.body.classList.add('se-variant-mode');
+            if (!described || described.base !== phpclass) void load();
+            else { lastChecked = ''; scheduleRecheck(); }
         },
-        close(): void { root.hidden = true; },
+        close(): void {
+            root.hidden = true;
+            document.body.classList.remove('se-variant-mode');
+            shipWindow?.close();
+        },
+        /** A system picked in the ship window: its settings in the form, scrolled to and marked. */
+        selectSystem(id: number): void {
+            body.querySelectorAll('.se-variant-system.is-picked').forEach((n) => n.classList.remove('is-picked'));
+            const row = body.querySelector<HTMLElement>(`.se-variant-system[data-id="${id}"]`);
+            if (!row) return;
+            row.classList.add('is-picked');
+            row.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
+            row.querySelector<HTMLInputElement>('input')?.focus({ preventScroll: true });
+        },
         /** For tests: the draft being edited. */
         draft: () => draft,
         /** Resolves when the last load is done (tests). */

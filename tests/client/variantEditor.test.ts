@@ -144,10 +144,15 @@ describe('the panel: what the player does, as requests', () => {
         const log: { action: string; body: Any }[] = [];
         const request: VariantRequest = async (action, body = {}) => {
             log.push({ action, body });
-            if (action === 'describe') return { status: 200, body: gkarith() as Any };
+            if (action === 'describe') return { status: 200, body: { ...gkarith(), base: (body as Any).phpclass } as Any };
             if (action === 'mine') return { status: 200, body: { variants: mine } };
             if (action === 'classes') return { status: 200, body: { classes: { LightPulse: PULSE, Thruster: THRUSTER, MediumPulse: PULSE }, names: NAMES } };
-            if (action === 'check') return { status: 200, body: { errors: (body as Any).definition.remove?.includes(9) ? ['remove 9: a problem'] : [], blueprint: null } };
+            if (action === 'check') {
+                const def = (body as Any).definition;
+                const bad = def.remove?.includes(9);
+                //the ship as the server builds it: here only what tells drafts apart
+                return { status: 200, body: { errors: bad ? ['remove 9: a problem'] : [], blueprint: bad ? null : { phpclass: def.base, shipClass: (body as Any).name, definition: def } } };
+            }
             if (action === 'create') return { status: 200, body: { variant: 77, version: 1 } };
             if (action === 'save') return { status: 200, body: { version: 2 } };
             return { status: 400, body: { error: 'Unknown action.' } };
@@ -155,24 +160,27 @@ describe('the panel: what the player does, as requests', () => {
         return { log, request };
     }
     const flush = () => new Promise((r) => setTimeout(r, 0));
+    const settle = async () => { for (let i = 0; i < 6; i++) await flush(); };
     async function panel(mine: Any[] = []) {
         const root = document.createElement('aside');
         root.hidden = true;
         document.body.append(root);
         const s = server(mine);
-        const p = editVariant({ root, request: s.request });
+        const shown: Any[] = [];
+        const shipWindow = { show: (bp: Any) => { shown.push(bp); }, close: () => { shown.push('closed'); } };
+        const p = editVariant({ root, request: s.request, shipWindow, recheckDelay: 0 });
         p.setShip({ phpclass: 'Gkarith' });
         p.open();
-        await flush(); await flush();
-        return { root, p, ...s };
+        await settle();
+        return { root, p, shown, ...s };
     }
     const field = (root: HTMLElement, id: number, arg: number) => root.querySelector<HTMLInputElement>(`.se-variant-system[data-id="${id}"] input[data-arg="${arg}"]`)!;
     const click = (root: HTMLElement, text: string, scope = '') => [...root.querySelectorAll<HTMLButtonElement>(`${scope} button`)].find((b) => b.textContent === text)!.click();
 
     it('opening describes the shown class; locked systems get no fields', async () => {
         const { root, log } = await panel();
-        expect(log.map((l) => l.action)).toEqual(['describe', 'mine']);
-        expect(log[0]!.body).toEqual({ phpclass: 'Gkarith' });
+        expect(log.map((l) => l.action).slice(0, 2)).toEqual(['mine', 'describe']);
+        expect(log[1]!.body).toEqual({ phpclass: 'Gkarith' });
         expect(field(root, 9, 1).value).toBe('10');
         expect(root.querySelector('.se-variant-system[data-id="23"]')!.classList.contains('is-locked')).toBe(true);
         expect(root.querySelector('.se-variant-system[data-id="23"] input')).toBeNull();
@@ -228,11 +236,11 @@ describe('the panel: what the player does, as requests', () => {
         const mine = [{ id: 5, name: 'Old refit', base: 'Gkarith', problems: [], latestVersionId: 40, versions: 3, definition: { base: 'Gkarith', remove: [12] } },
             { id: 6, name: 'Other ship', base: 'Bintak', problems: [], latestVersionId: 41, versions: 1, definition: { base: 'Bintak' } }];
         const { root, p, log } = await panel(mine);
-        const pick = root.querySelector<HTMLSelectElement>('.se-variant-pick')!;
-        expect([...pick.options].map((o) => o.value)).toEqual(['', '5']); //only this class's
-        pick.value = '5';
-        pick.dispatchEvent(new Event('change'));
+        //the list: every variant of the player's, any class
+        expect([...root.querySelectorAll<HTMLElement>('.se-variant-item')].map((b) => b.dataset.variant)).toEqual(['5', '6']);
+        root.querySelector<HTMLButtonElement>('.se-variant-item[data-variant="5"]')!.click();
         expect(p.draft()!.definition()).toEqual({ base: 'Gkarith', remove: [12] });
+        expect(root.querySelector('.se-variant-item[data-variant="5"]')!.classList.contains('is-current')).toBe(true);
         expect(root.querySelector<HTMLInputElement>('.se-variant-name')!.disabled).toBe(true);
         click(root, 'Save version');
         await flush();
@@ -243,11 +251,75 @@ describe('the panel: what the player does, as requests', () => {
         const mine = [{ id: 5, name: 'Old refit', base: 'Gkarith', problems: ['change 99: the ship has no system 99'], latestVersionId: 40, versions: 3,
             definition: { base: 'Gkarith', change: { 99: { args: [1] } } } }];
         const { root } = await panel(mine);
-        const pick = root.querySelector<HTMLSelectElement>('.se-variant-pick')!;
-        expect(pick.options[1]!.textContent).toMatch(/broken/);
-        pick.value = '5';
-        pick.dispatchEvent(new Event('change'));
+        const item = root.querySelector<HTMLButtonElement>('.se-variant-item[data-variant="5"]')!;
+        expect(item.classList.contains('is-broken')).toBe(true);
+        expect(item.textContent).toMatch(/broken/);
+        item.click();
         expect([...root.querySelectorAll('.se-variant-error')].map((e) => e.textContent)).toEqual(['change 99: the ship has no system 99']);
+    });
+
+    it("a variant of another class: its class described, then the variant loaded", async () => {
+        const mine = [{ id: 6, name: 'Bintak refit', base: 'Bintak', problems: [], latestVersionId: 41, versions: 1, definition: { base: 'Bintak', remove: [9] } }];
+        const { root, p, log } = await panel(mine);
+        root.querySelector<HTMLButtonElement>('.se-variant-item[data-variant="6"]')!.click();
+        await settle();
+        expect(log.filter((l) => l.action === 'describe').map((l) => l.body.phpclass)).toEqual(['Gkarith', 'Bintak']);
+        expect(p.draft()!.definition()).toEqual({ base: 'Bintak', remove: [9] });
+        expect(root.querySelector('.se-variant-editing')!.textContent).toMatch(/^Bintak refit - version 2/);
+    });
+
+    it('opened with no ship: the list, and a hint to pick', async () => {
+        const root = document.createElement('aside');
+        root.hidden = true;
+        document.body.append(root);
+        const s = server([{ id: 5, name: 'Old refit', base: 'Gkarith', problems: [], latestVersionId: 40, versions: 3, definition: { base: 'Gkarith' } }]);
+        const p = editVariant({ root, request: s.request, recheckDelay: 0 });
+        p.open();
+        await settle();
+        expect(s.log.map((l) => l.action)).toEqual(['mine']);
+        expect(root.querySelectorAll('.se-variant-item').length).toBe(1);
+        expect(root.querySelector('.se-variant-body')!.textContent).toMatch(/Pick one of your variants/);
+        p.close();
+    });
+
+    it('full screen while open; closing closes the ship window', async () => {
+        const { p, shown } = await panel();
+        expect(document.body.classList.contains('se-variant-mode')).toBe(true);
+        p.close();
+        expect(document.body.classList.contains('se-variant-mode')).toBe(false);
+        expect(shown[shown.length - 1]).toBe('closed');
+    });
+
+    it('the ship window follows the draft: rechecked after a change, the last good ship kept on a problem', async () => {
+        const { root, shown, log } = await panel();
+        expect(shown.length).toBe(1); //the class as opened
+        const health = field(root, 12, 1);
+        health.value = '20';
+        health.dispatchEvent(new Event('change', { bubbles: true }));
+        await settle();
+        expect(shown.length).toBe(2);
+        expect(shown[1].definition).toEqual({ base: 'Gkarith', change: { 12: { args: [4, 20, 0, 6, 2] } } });
+        click(root, 'Remove', '.se-variant-system[data-id="9"]');
+        await settle();
+        expect(shown.length).toBe(2); //a problem: no new ship
+        expect([...root.querySelectorAll('.se-variant-error')].map((e) => e.textContent)).toEqual(['remove 9: a problem']);
+        const checks = log.filter((l) => l.action === 'check').length;
+        click(root, 'Restore', '.se-variant-system[data-id="9"]');
+        await settle();
+        expect(shown.length).toBe(3);
+        click(root, 'Check'); //nothing changed: checked again on request only
+        await settle();
+        expect(log.filter((l) => l.action === 'check').length).toBe(checks + 2);
+        expect(root.querySelector('.se-variant-status')!.textContent).toBe('No problems found.');
+    });
+
+    it('a system clicked in the ship window: its row marked', async () => {
+        const { root, p } = await panel();
+        p.selectSystem(12);
+        expect(root.querySelector('.se-variant-system[data-id="12"]')!.classList.contains('is-picked')).toBe(true);
+        p.selectSystem(9);
+        expect([...root.querySelectorAll<HTMLElement>('.is-picked')].map((n) => n.dataset.id)).toEqual(['9']);
+        p.close();
     });
 
     it('the hit chart: a row renamed, one dropped, one added - written to the definition', async () => {

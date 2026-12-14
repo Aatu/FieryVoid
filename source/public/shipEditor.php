@@ -159,6 +159,9 @@ $appearance = isset($_GET['appearance'], $_GET['faction']) && is_string($_GET['a
 
         <footer class="se-foot">
             <div id="seShipInfo" class="se-info">Pick a faction, then a ship.</div>
+<?php if ($canMakeVariants): ?>
+            <button type="button" id="seVariantMine" class="se-small se-manage">My ship variants</button>
+<?php endif; ?>
             <label class="se-field">Background
                 <select id="seBackground"></select>
             </label>
