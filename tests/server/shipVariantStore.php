@@ -210,5 +210,33 @@ $fromSaved = new ReflectionMethod('Manager', 'getSavedShipsFromJSON');
 check('saving a fleet with a version that does not exist is refused', strpos((string)$threw(function () use ($fromSaved, $B) {
     $fromSaved->invoke(null, json_encode(array(array('id' => 1, 'phpclass' => 'Gkarith', 'name' => 'x', 'variantVersionId' => 999999999))), $B); }), 'does not exist') !== false);
 
+// ------------------------------------------------------------------ the editor's requests (shipVariantEdit.php, step 5)
+$ask = function ($who, $input) use ($store) { return $store->editorRequest($who, $input); };
+check('editor: refused without the right to make variants', $ask(999999999, array('action' => 'mine'))[0] === 403);
+check('editor: no action / unknown action', $ask($A, null)[0] === 400 && $ask($A, array('action' => 'drop'))[0] === 400);
+list($st, $r) = $ask($A, array('action' => 'describe', 'phpclass' => 'Gkarith'));
+check('editor describe: the class as the editor shows it', $st === 200 && $r['base'] === 'Gkarith' && count($r['systems']) === 29);
+check('editor describe: only a ship class (not a system, a flight, or a missing one)', $ask($A, array('action' => 'describe', 'phpclass' => 'LightPulse'))[0] === 400
+    && $ask($A, array('action' => 'describe', 'phpclass' => 'Gorith'))[0] === 400 && $ask($A, array('action' => 'describe', 'phpclass' => 'No such'))[0] === 400);
+list($st, $r) = $ask($A, array('action' => 'check', 'definition' => $v2, 'name' => 'Tough'));
+check('editor check: no problems, and the ship as the pool would list it', $st === 200 && $r['errors'] === array() && $r['blueprint']['forwardDefense'] === 14
+    && $r['blueprint']['shipClass'] === 'Tough' && $r['blueprint']['faction'] === ShipVariantStore::POOL);
+list($st, $r) = $ask($A, array('action' => 'check', 'definition' => array('base' => 'Gkarith', 'remove' => array(23))));
+check('editor check: the problems, no ship', $st === 200 && count($r['errors']) === 1 && $r['blueprint'] === null);
+list($st, $r) = $ask($A, array('action' => 'mine'));
+$mine = array_column($r['variants'], null, 'id');
+$defs = $db->getShipVariantDefinitions($made['variant']);
+check("editor mine: the player's variants with their latest definition", isset($mine[$made['variant']]) && $mine[$made['variant']]['definition'] == end($defs)['definition']
+    && $mine[$made['variant']]['versions'] === count($defs) && count($defs) > 2
+    && $mine[$made['variant']]['latestVersionId'] === $db->getShipVariant($made['variant'])['latest_version_id'] && !isset($mine[999999]));
+list($st, $r) = $ask($A, array('action' => 'create', 'name' => 'Editor made', 'definition' => $v1));
+check('editor create: a new variant and version', $st === 200 && $r['variant'] > 0 && $db->getShipVariant($r['variant'])['owner_id'] === $A);
+$made2 = $r;
+list($st, $r) = $ask($A, array('action' => 'save', 'variant' => $made2['variant'], 'definition' => $v2));
+check('editor save: a new version', $st === 200 && $r['version'] !== $made2['version'] && $db->getShipVariant($made2['variant'])['latest_version_id'] === $r['version']);
+list($st, $r) = $ask($B, array('action' => 'save', 'variant' => $made2['variant'], 'definition' => $v1));
+check("editor save: another's variant is refused with the reason", $st === 422 && strpos(implode(';', $r['errors']), 'only its owner') !== false);
+check('editor: a request without a definition is refused', $ask($A, array('action' => 'check'))[0] === 422);
+
 echo $failed ? "\n$failed check(s) FAILED\n" : "\nall checks passed\n";
 exit($failed ? 1 : 0);

@@ -78,6 +78,79 @@ class ShipVariantStore
         return $versionId;
     }
 
+    /* The ship editor's requests (shipVariantEdit.php, SHIP_VARIANTS_PLAN.md step 5): [HTTP status, reply].
+       Every action needs the right to make variants.
+         describe {phpclass}                 a class as the editor shows it (ShipVariant::describe)
+         classes                             the system classes it offers to add (ShipVariant::systemClasses)
+         check    {definition, name?}        every problem, and the ship it builds as the lobby would list it
+         mine                                the player's variants, each with its latest definition
+         create   {name, definition, note?}  a new variant: {variant, version}
+         save     {variant, definition, note?}  a new version of one: {version} */
+    public function editorRequest($playerId, $input)
+    {
+        if (!$this->canMakeVariants($playerId)) return array(403, array('error' => 'You may not make ship variants.'));
+        if (!is_array($input) || !is_string($input['action'] ?? null)) return array(400, array('error' => 'No action.'));
+        try {
+            switch ($input['action']) {
+                case 'describe':
+                    $class = $input['phpclass'] ?? null;
+                    if (!is_string($class) || !preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/', $class) || !class_exists($class)
+                        || !is_subclass_of($class, 'BaseShip') || is_a($class, 'FighterFlight', true)) {
+                        return array(400, array('error' => 'Not a ship class.'));
+                    }
+                    return array(200, ShipVariant::describe($class));
+                case 'classes':
+                    return array(200, array('classes' => self::cachedSystemClasses()));
+                case 'check':
+                    $definition = $this->definitionOf($input);
+                    $errors = ShipVariant::check($definition);
+                    $blueprint = null;
+                    if (!$errors) {
+                        $name = is_string($input['name'] ?? null) && trim($input['name']) !== '' ? trim($input['name']) : $definition['base'];
+                        $blueprint = self::blueprint(array('id' => 0, 'definition' => $definition), array('base_class' => $definition['base'], 'name' => $name), '', self::POOL);
+                    }
+                    return array(200, array('errors' => $errors, 'blueprint' => $blueprint));
+                case 'mine':
+                    $out = array();
+                    foreach ($this->db->getShipVariantsOwnedBy($playerId) as $v) {
+                        $versions = $this->db->getShipVariantDefinitions($v['id']);
+                        $out[] = array('id' => $v['id'], 'name' => $v['name'], 'base' => $v['base_class'], 'broken' => $v['broken'],
+                            'latestVersionId' => $v['latest_version_id'], 'versions' => count($versions),
+                            'definition' => $versions ? end($versions)['definition'] : null);
+                    }
+                    return array(200, array('variants' => $out));
+                case 'create':
+                    return array(200, $this->create($playerId, $input['name'] ?? '', $this->definitionOf($input), $input['note'] ?? null));
+                case 'save':
+                    return array(200, array('version' => $this->save($playerId, (int)($input['variant'] ?? 0), $this->definitionOf($input), $input['note'] ?? null)));
+            }
+            return array(400, array('error' => 'Unknown action.'));
+        } catch (ShipVariantException $e) {
+            return array(422, array('error' => 'The variant has problems.', 'errors' => $e->errors));
+        }
+    }
+
+    /** ShipVariant::systemClasses() loads every system file: cached in APCu per deploy (Manager::getCachePrefix(),
+        as BlueprintCache does), six hours at most. */
+    private static function cachedSystemClasses()
+    {
+        $apcu = function_exists('apcu_fetch') && function_exists('apcu_store') && filter_var(ini_get('apc.enabled'), FILTER_VALIDATE_BOOLEAN);
+        $key = (method_exists('Manager', 'getCachePrefix') ? Manager::getCachePrefix() : '') . 'shipVariantSystemClasses';
+        if ($apcu) {
+            $hit = apcu_fetch($key, $ok);
+            if ($ok && is_array($hit)) return $hit;
+        }
+        $classes = ShipVariant::systemClasses();
+        if ($apcu) apcu_store($key, $classes, 6 * 3600);
+        return $classes;
+    }
+
+    private function definitionOf($input)
+    {
+        if (!is_array($input['definition'] ?? null)) throw new ShipVariantException(array('no definition'));
+        return $input['definition'];
+    }
+
     /** The lobby's faction entry that lists every ship variant a player may buy (SHIP_VARIANTS_PLAN.md). */
     const POOL = 'Ship Variants';
 

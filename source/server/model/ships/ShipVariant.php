@@ -16,9 +16,12 @@
  * a changed system after adding it (see afterConstruct()). Every problem is collected; build() throws
  * a ShipVariantException listing them all, check() returns them.
  *
- * Not checked yet (step 5, with the editor): values the class code sets on a system BEFORE adding it
- * (`$x = new Thruster(...); $x->foo = 1; $this->addFrontSystem(9, $x);`). A change or replace loses them.
- * Finding them needs the system's constructor arguments, read from the ship file.
+ * Values the class code sets on a system BEFORE adding it (`$x = new Thruster(...); $x->foo = 1;
+ * $this->addFrontSystem(9, $x);`) would be lost by a change or replace. So while a variant is built every
+ * system made records the arguments it was made with (onNewSystem(), from ShipSystem::__construct), and a
+ * system that `new Class(...those arguments)` does not rebuild exactly is locked.
+ *
+ * describe() is the editor's view of a class: every system with its arguments, parameter names and lock.
  */
 class ShipVariant
 {
@@ -47,8 +50,10 @@ class ShipVariant
     private $ship = null;
     private $seen = array();      // ids the class added
     private $originals = array(); // id => [the class's own system, its state when added, op]
+    private $madeWith;            // system => the arguments of `new Class(...)`, as made (onNewSystem)
+    private $describing = null;   // describe(): id => [system, location, its state when added, arguments]
 
-    private function __construct(array $def) { $this->def = $def; }
+    private function __construct(array $def) { $this->def = $def; $this->madeWith = new SplObjectStorage(); }
 
     /** The ship this variant describes. Throws ShipVariantException with every problem found. */
     public static function build(array $def, ...$constructorArgs) {
@@ -85,6 +90,74 @@ class ShipVariant
             if ($ship->variantVersionId !== null) $out[(int)$ship->id] = array('id' => $ship->variantVersionId, 'definition' => $ship->variantDefinition);
         }
         return $out;
+    }
+
+    /** The editor's view of a ship class (SHIP_VARIANTS_PLAN.md step 5): its ship values, hull locations, and
+        every system with the arguments it was made with, its constructor's parameters, and why it is locked
+        (null: a variant may remove, change or replace it). Throws ShipVariantException if it does not build. */
+    public static function describe($phpclass) {
+        $variant = new ShipVariant(array('base' => $phpclass));
+        $variant->describing = array();
+        $ship = $variant->run(array(0, 0, '', 0));
+        if ($ship === null) throw new ShipVariantException($variant->errors ?: array("$phpclass does not build"));
+
+        $systems = array();
+        foreach ($variant->describing as $id => list($system, $loc, $state, $args, $why)) {
+            $class = get_class($system);
+            if ($why === null && self::stateOf($system) !== $state) $why = 'the ship class changes it after adding it';
+            elseif ($why === null && ($where = $variant->findReference($ship, $system)) !== null) $why = "the ship class links it from $where";
+            $systems[] = array(
+                'id' => $id, 'class' => $class, 'name' => $system->displayName ?? $system->name ?? $class,
+                'location' => $loc, 'args' => $args, 'params' => self::paramsOf($class), 'locked' => $why,
+            );
+        }
+        $values = array();
+        foreach (array_keys(self::SHIP_VALUES) as $name) $values[$name] = $ship->$name ?? null;
+        return array('base' => $phpclass, 'faction' => $ship->faction, 'ship' => $values,
+            'locations' => array_keys($variant->hullLocations($ship)), 'systems' => $systems);
+    }
+
+    /** The system classes the editor offers to add or put in with replace, with their constructors' parameters:
+        not locked, not abstract, and not a family's base class (no name of its own). */
+    public static function systemClasses() {
+        $out = array();
+        foreach (self::autoloadedClasses() as $class) {
+            if (!is_subclass_of($class, 'ShipSystem') || self::isLocked($class)) continue;
+            $reflection = new ReflectionClass($class);
+            if ($reflection->isAbstract()) continue;
+            $defaults = $reflection->getDefaultProperties();
+            if (empty($defaults['name']) || empty($defaults['displayName'])) continue; //a family's base (Weapon, Pulse, ...), not a system
+            $out[$reflection->getName()] = self::paramsOf($reflection->getName());
+        }
+        ksort($out);
+        return $out;
+    }
+
+    /** A constructor's parameters: [{name, default?}], `default` only on an optional one with a known default. */
+    public static function paramsOf($class) {
+        $constructor = (new ReflectionClass($class))->getConstructor();
+        $out = array();
+        foreach ($constructor ? $constructor->getParameters() : array() as $p) {
+            $param = array('name' => $p->getName());
+            if ($p->isDefaultValueAvailable()) {
+                try { $param['default'] = $p->getDefaultValue(); } catch (\Throwable $e) { /* a constant it cannot read */ }
+            }
+            $out[] = $param;
+        }
+        return $out;
+    }
+
+    /** Class names the autoloader knows (source/autoload.php's classmap, lower case), ship files left out
+        (no system is defined there, and loading every ship is slow and heavy). */
+    private static function autoloadedClasses() {
+        $source = file_get_contents(dirname(__DIR__, 3) . '/autoload.php');
+        preg_match_all("/^\s*'([a-z0-9_]+)' => '([^']*)'/m", $source, $m, PREG_SET_ORDER);
+        $names = array();
+        foreach ($m as list(, $name, $path)) if (strpos($path, '/model/ships/') === false) $names[] = $name;
+        return array_filter($names, function ($c) {
+            ob_start();
+            try { return class_exists($c); } catch (\Throwable $e) { return false; } finally { ob_end_clean(); }
+        });
     }
 
     public static function isLocked($className) {
@@ -126,6 +199,16 @@ class ShipVariant
         if ($this->ship === null) $this->ship = $ship;
         if ($ship !== $this->ship) return array($system, $loc); //another ship built inside the constructor
         $this->seen[$id] = true;
+        if ($this->describing !== null) {
+            // every system as if changed to its own arguments: the class's system is kept aside, untouched by
+            // the mounting, and a copy is mounted, so afterwards describe() checks it as a change would
+            $why = self::isLocked(get_class($system)) ? 'its kind of system is locked' : $this->notRebuildable($system);
+            $this->describing[$id] = array($system, $loc, self::stateOf($system), $this->madeWith[$system] ?? null, $why);
+            if ($why !== null) return array($system, $loc);
+            $copy = $this->scratchCopy($system);
+            foreach (self::KEPT_ON_CHANGE as $name) $copy->$name = $system->$name;
+            return array($copy, $loc);
+        }
         $op = $this->opFor($id);
         if ($op === null) return array($system, $loc);
 
@@ -135,8 +218,13 @@ class ShipVariant
         }
         $this->originals[$id] = array($system, self::stateOf($system), $op);
         if ($op === 'remove') return null;
+        if (($why = $this->notRebuildable($system)) !== null) {
+            $this->error("$op $id: $why - locked");
+            return array($system, $loc);
+        }
         if ($op === 'change') {
             $new = $this->makeSystem("change $id", get_class($system), $this->def['change'][$id]['args']);
+            if ($new !== null) foreach (self::KEPT_ON_CHANGE as $name) $new->$name = $system->$name;
         } else {
             $spec = $this->def['replace'][$id];
             $new = $this->makeSystem("replace $id", $spec['class'], $spec['args']);
@@ -191,6 +279,58 @@ class ShipVariant
 
         foreach ($this->def['ship'] ?? array() as $name => $value) $ship->$name = $value;
         $this->checkHitChart($ship, $locations);
+    }
+
+    /** Called by ShipSystem::__construct while a variant is built: records the arguments the system was
+        made with - those of the outermost constructor call on it, the `new Class(...)`. PHP reports a
+        parameter's CURRENT value, so a constructor that reassigns one before calling its parent records
+        the new value: notRebuildable() finds that out. */
+    public function onNewSystem($system) {
+        $args = null;
+        foreach (debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 16) as $frame) {
+            if (($frame['function'] ?? '') === '__construct' && ($frame['object'] ?? null) === $system) $args = $frame['args'] ?? array();
+        }
+        if ($args !== null) $this->madeWith[$system] = array_values($args);
+    }
+
+    /** Why `new Class(...the arguments it was made with)` would not be this system, or null when it would. */
+    private function notRebuildable($system) {
+        $args = $this->madeWith[$system] ?? null;
+        if ($args === null) return 'its constructor arguments are not known';
+        foreach ($args as $a) if (!self::plainValue($a, 0)) return 'it is made with arguments that are not plain values';
+        try {
+            $copy = $this->scratchCopy($system);
+        } catch (\Throwable $e) {
+            return 'it cannot be rebuilt from its arguments';
+        }
+        return self::plainState($copy) === self::plainState($system) ? null : 'the ship class sets values on it beyond its arguments';
+    }
+
+    /** `new Class(...the arguments it was made with)`, not recorded. */
+    private function scratchCopy($system) {
+        $class = get_class($system);
+        $saved = self::$building;
+        self::$building = null;
+        try { return new $class(...$this->madeWith[$system]); } finally { self::$building = $saved; }
+    }
+
+    /** Properties a class may set on a system before adding it that a `change` carries over to the rebuilt
+        system (its label: "Cargo Bay A"), so they do not lock it. */
+    const KEPT_ON_CHANGE = array('displayName');
+
+    /** A system's state with other objects by class only (stateOf() also tells them apart), to compare a
+        copy; KEPT_ON_CHANGE left out. */
+    private static function plainState($system) {
+        $flat = function ($value, $depth) use (&$flat) {
+            if (is_object($value)) return '#' . get_class($value);
+            if (!is_array($value) || $depth > 6) return $value;
+            $out = array();
+            foreach ($value as $k => $v) $out[$k] = $flat($v, $depth + 1);
+            return $out;
+        };
+        $props = (array)$system;
+        foreach (self::KEPT_ON_CHANGE as $name) unset($props[$name]);
+        return md5(serialize($flat($props, 0)));
     }
 
     /** `new $class(...$args)`, or null with an error. */
@@ -310,7 +450,7 @@ class ShipVariant
         if (!is_string($base) || !preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/', $base) || !class_exists($base)
             || !is_subclass_of($base, 'BaseShip') || (new ReflectionClass($base))->isAbstract()) {
             $this->error('base ' . var_export($base, true) . ' is not a ship class');
-        } elseif (is_subclass_of($base, 'FighterFlight')) {
+        } elseif (is_a($base, 'FighterFlight', true)) { //the base class FighterFlight too
             $this->error("base $base is a flight: flights cannot have variants yet");
         }
 

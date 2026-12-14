@@ -3067,6 +3067,13 @@ class Manager{
                                      versions, not deleted or broken); only while the game is in its lobby
          inGame:  { faction: {...} } - every version the game's ships were bought as, filed under the base
                                      class's faction, so the game's ships find their data */
+    /** The ship editor's ship variant requests (shipVariantEdit.php): ShipVariantStore::editorRequest. */
+    public static function shipVariantEditorRequest($playerId, $input)
+    {
+        self::initDBManager();
+        return (new ShipVariantStore(self::$dbManager))->editorRequest($playerId, $input);
+    }
+
     public static function getShipVariantBlueprints($gameid, $playerId)
     {
         self::initDBManager();

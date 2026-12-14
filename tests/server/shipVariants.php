@@ -51,6 +51,12 @@ class VariantTestShip extends HeavyCombatVessel {
         $thruster->output = 5;                          //changed after adding: locked
         $this->addFrontSystem(5, new Thruster(3, 10, 0, 4, 1));
         $this->addAftSystem(6, new Thruster(3, 10, 0, 4, 2));
+        $set = new Thruster(3, 10, 0, 4, 2);
+        $set->output = 6;                               //set BEFORE adding, beyond its arguments: locked
+        $this->addAftSystem(7, $set);
+        $named = new Thruster(3, 10, 0, 4, 2);
+        $named->displayName = 'Thruster X';             //only its label: a change keeps it
+        $this->addAftSystem(8, $named);
         $this->addFrontSystem(9, new Structure(4, 40));
         $this->addAftSystem(10, new Structure(4, 40));
         $this->addPrimarySystem(12, new Structure(5, 30));
@@ -111,6 +117,7 @@ refuses('base not a ship class', array('base' => 'LightPulse'), 'not a ship clas
 refuses('base missing class', array('base' => 'NoSuchShip'), 'not a ship class');
 refuses('base not a name', array('base' => 'Gkarith; rm'), 'not a ship class');
 refuses('base a flight', array('base' => 'Gorith'), 'flight');
+refuses('base the flight base class', array('base' => 'FighterFlight'), 'flight');
 refuses('ship value not on the list', array('base' => 'Gkarith', 'ship' => array('faction' => 'Mine')), 'cannot be set');
 refuses('ship value of the wrong type', array('base' => 'Gkarith', 'ship' => array('forwardDefense' => '14')), 'must be a int');
 refuses('ship value out of range', array('base' => 'Gkarith', 'ship' => array('pointCost' => -5)), 'out of range');
@@ -152,12 +159,43 @@ check('... and clears ShipVariant::$building', ShipVariant::$building === null);
 refuses('remove of a system the ship links to', array('base' => 'VariantTestShip', 'remove' => array(2)), 'links it from the ship');
 refuses('change of a system the class changes after adding it', array('base' => 'VariantTestShip', 'change' => array(4 => array('args' => array(3, 10, 0, 4, 1)))), 'changes this system after adding it');
 check('a plain system of the same ship can change', ShipVariant::check(array('base' => 'VariantTestShip', 'change' => array(5 => array('args' => array(3, 12, 0, 4, 1))))) === array());
+refuses('change of a system the class set values on before adding it', array('base' => 'VariantTestShip', 'change' => array(7 => array('args' => array(3, 12, 0, 4, 2)))), 'beyond its arguments - locked');
+refuses('... replace of it too', array('base' => 'VariantTestShip', 'replace' => array(7 => array('class' => 'Thruster', 'args' => array(3, 12, 0, 4, 2)))), 'beyond its arguments - locked');
+check('... remove of it is fine (nothing is rebuilt)', ShipVariant::check(array('base' => 'VariantTestShip', 'remove' => array(7))) === array());
+$renamed = build(array('base' => 'VariantTestShip', 'change' => array(8 => array('args' => array(3, 12, 0, 4, 2)))));
+check('a change keeps a label the class gave the system', $renamed && $renamed->systems[8]->displayName === 'Thruster X' && $renamed->systems[8]->maxhealth === 12);
+
+// ------------------------------------------------------------------ describe(): the editor's view of a class
+$d = ShipVariant::describe('Gkarith');
+$byId = array(); foreach ($d['systems'] as $s) $byId[$s['id']] = $s;
+check('describe: every system, by id', array_keys($byId) === array_keys($plain->systems));
+check('describe: the arguments a system was made with (thruster 9)', $byId[9]['class'] === 'Thruster' && $byId[9]['args'] === array(4, 10, 0, 4, 1) && $byId[9]['location'] === 1);
+check('describe: constructor parameter names and defaults', array_column($byId[9]['params'], 'name') === array('armour', 'maxhealth', 'powerReq', 'output', 'direction', 'thrustused')
+    && $byId[9]['params'][5]['default'] === 0 && !array_key_exists('default', $byId[9]['params'][0]));
+check('describe: a Structure is locked, a weapon is not', $byId[23]['locked'] !== null && $byId[7]['locked'] === null);
+check('describe: ship values and hull locations', $d['ship']['forwardDefense'] === 15 && $d['ship']['pointCost'] === 500 && $d['locations'] == array(0, 1, 4, 2, 3) && $d['faction'] === $plain->faction);
+$t = array(); foreach (ShipVariant::describe('VariantTestShip')['systems'] as $s) $t[$s['id']] = $s['locked'];
+check('describe: the class-code locks (linked, changed after, set before) and the free ones',
+    strpos($t[2], 'links it from the ship') !== false && strpos($t[4], 'changes it after adding') !== false
+    && strpos($t[7], 'beyond its arguments') !== false && $t[5] === null && $t[8] === null, json_encode($t));
+check('describe leaves no variant being built', ShipVariant::$building === null);
+check('every unlocked system describe() lists can be changed to its own arguments', (function () {
+    foreach (array('Gkarith', 'VariantTestShip') as $class) {
+        $change = array();
+        foreach (ShipVariant::describe($class)['systems'] as $s) if ($s['locked'] === null) $change[$s['id']] = array('args' => $s['args']);
+        if (ShipVariant::check(array('base' => $class, 'change' => $change)) !== array()) return false;
+    }
+    return true;
+})());
+$classes = ShipVariant::systemClasses();
+check('systemClasses: addable classes with parameters, no locked or abstract ones', isset($classes['LightPulse']) && $classes['LightPulse'][0]['name'] === 'armour'
+    && !isset($classes['Structure']) && !isset($classes['Weapon']) && !isset($classes['ShipSystem']));
 
 // ------------------------------------------------------------------ every class
 if (in_array('--all', $argv, true)) {
     $total = 0; $differ = array(); $unstable = 0; $failedBuild = 0;
     foreach (shipClassList() as $class => $file) {
-        if (is_subclass_of($class, 'FighterFlight')) continue;
+        if (is_a($class, 'FighterFlight', true)) continue;
         ob_start();
         try { $a = new $class(1, 2, 'x', 1); $b = new $class(1, 2, 'x', 1); } catch (\Throwable $e) { ob_end_clean(); $failedBuild++; continue; }
         ob_end_clean();

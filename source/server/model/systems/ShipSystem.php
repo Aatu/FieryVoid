@@ -237,6 +237,7 @@ public function setParentFighter($fighter) {
 
 
     function __construct($armour, $maxhealth, $powerReq, $output){
+        if (ShipVariant::$building !== null) ShipVariant::$building->onNewSystem($this); //records the arguments it was made with
         $this->armour = $armour;
         $this->maxhealth = (int)$maxhealth;
         $this->powerReq = (int)$powerReq;

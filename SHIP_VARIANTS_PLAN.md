@@ -98,7 +98,30 @@ systems and ships that are hard to express are locked.
    classes: an empty variant builds a ship whose whole state equals the PHP ship's. The ship state
    helpers moved to `scripts/shipids/shipState.php` (snapshot output unchanged).
 4. **Variant tables, versions, permissions, game snapshot** (tac_ship stores the variant version id).
-5. **Editor**: forms from constructor reflection (parameter names), lock list, hit chart editing.
+5. **Editor**, in three batches:
+   - **5a, server - done (2026-12-14).** While a variant is built, `ShipSystem::__construct` hands each new
+     system to `ShipVariant::onNewSystem()`, which records the arguments of the outermost constructor
+     call (the `new Class(...)`) from the backtrace. A `change`/`replace` of a system that
+     `new Class(...those arguments)` does not rebuild exactly is refused: the class set values on it
+     before adding it (this closes the step-3 gap). Its label (`displayName`, "Cargo Bay A") does not
+     count and a `change` keeps it (`KEPT_ON_CHANGE`). `ShipVariant::describe($class)` is the editor's
+     view: ship values, hull locations, and every system with its arguments, its constructor's parameter
+     names and defaults, and why it is locked (null if free). It mounts each system as if changed to its
+     own arguments, so the result matches what a real `change` would say. `ShipVariant::systemClasses()`
+     lists the classes the editor offers to add (811: not locked, not abstract, not a family's base such
+     as `Weapon`), cached in APCu per deploy. Over all ships: of 57,816 class systems, 43,944 are
+     editable. Locked: 10,607 by class, 2,043 because the class sets values beyond the arguments
+     (reactor/engine fluctuations, external hangars, legacy jump engines, boost rules, ...), 1,060
+     because the arguments are not plain values (ammo racks take their magazine), and 162 by links.
+     Endpoint `source/public/shipVariantEdit.php` (POST JSON) → `Manager::shipVariantEditorRequest`
+     → `ShipVariantStore::editorRequest`: `describe`, `classes`, `check` (problems plus the ship as
+     the pool would list it), `mine`, `create`, `save`; all need the right to make variants. The base class
+     `FighterFlight` itself is now refused as a base too. Tests: `tests/server/shipVariants.php`
+     (describe, the new lock, the kept label; mutation-checked) and `tests/server/shipVariantStore.php`
+     (the editor requests).
+   - **5b, client**: the variant panel in the ship editor: pick a ship, its systems with argument forms
+     (parameter names), remove / change / replace / add, ship values, check and save, my variants.
+   - **5c**: hit chart editing, and listing broken variants to their owners.
 
 ---
 
