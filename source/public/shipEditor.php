@@ -327,6 +327,7 @@ $appearance = isset($_GET['appearance'], $_GET['faction']) && is_string($_GET['a
             </div>
             <label class="se-check"><input type="checkbox" id="seDecalColourOn"> Symbol colour <input type="color" id="seDecalColour"></label>
             <label class="se-check"><input type="checkbox" id="seDecalClear"> Transparent background</label>
+            <label>Opacity <input id="seDecalOpacity" type="number" min="0" max="1" step="0.05"></label>
             <p class="se-help">Symbols count from 0 at the top left, along the rows. The background is the material's colour in the colour list, unless transparent. A symbol replaces the pattern on this material.</p>
             </details>
         </div>

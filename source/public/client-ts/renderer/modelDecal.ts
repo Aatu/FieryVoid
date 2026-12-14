@@ -7,24 +7,27 @@
 // showcase) and a class's ("decal" in its entry, the ship editor), field by field: a field the class leaves out is the
 // faction's, one the faction leaves out the default (DEFAULT_DECAL, not shown):
 //
-//     "decal": { "Narn symbols": { "show": true, "grid": 10, "symbol": 45, "colour": "#d4c3a1", "clear": false } }
+//     "decal": { "Narn symbols": { "show": true, "grid": 10, "symbol": 45, "colour": "#d4c3a1", "clear": false, "opacity": 1 } }
 //
 // - show: a symbol at all (a faction's setting from before this field: shown);
 // - grid: the sheet's symbols across (and down): 10 for a 10x10 sheet;
 // - symbol: which, counted from 0 at the top left along the rows (45: row 4, column 5, from 0);
 // - colour: the symbol's colour (null: the texture's own);
-// - clear: its background see-through (else the material's base colour, set in the colour list).
+// - clear: its background see-through (else the material's base colour, set in the colour list);
+// - opacity: how solid the symbol (and its background) is over the hull, 0..1 (1: solid).
 import { Color, type Material } from 'three';
 
-export interface DecalSettings { grid: number; symbol: number; colour: string | null; clear: boolean }
-export const DEFAULT_DECAL: Readonly<DecalSettings> = { grid: 10, symbol: 0, colour: null, clear: false };
+export interface DecalSettings { grid: number; symbol: number; colour: string | null; clear: boolean; opacity: number }
+export const DEFAULT_DECAL: Readonly<DecalSettings> = { grid: 10, symbol: 0, colour: null, clear: false, opacity: 1 };
 /** The grid's range (the server checks the same: ShipEditorSaving::decal). */
 export const DECAL_GRID_LIMITS = [1, 32] as const;
+/** The opacity's range (the server checks the same). */
+export const DECAL_OPACITY_LIMITS = [0, 1] as const;
 
 const HEX = /^#[0-9a-f]{6}$/i;
 
 /** A level's own symbol fields (a faction's or a class's): each left out takes the level under it. show: a symbol at all. */
-export interface DecalOverrides { show?: boolean; grid?: number; symbol?: number; colour?: string | null; clear?: boolean }
+export interface DecalOverrides { show?: boolean; grid?: number; symbol?: number; colour?: string | null; clear?: boolean; opacity?: number }
 
 /**
  * The well-formed fields of a level's symbol setting, or null if it is no setting. A null setting: no symbol (an older
@@ -33,7 +36,7 @@ export interface DecalOverrides { show?: boolean; grid?: number; symbol?: number
 export function parseDecalOverrides(given: unknown, legacyShow = false): DecalOverrides | null {
     if (given === null) return { show: false };
     if (!given || typeof given !== 'object' || Array.isArray(given)) return null;
-    const { show, grid, symbol, colour, clear } = given as Record<string, unknown>;
+    const { show, grid, symbol, colour, clear, opacity } = given as Record<string, unknown>;
     const out: DecalOverrides = {};
     if (typeof show === 'boolean') out.show = show;
     else if (legacyShow) out.show = true;
@@ -41,6 +44,7 @@ export function parseDecalOverrides(given: unknown, legacyShow = false): DecalOv
     if (Number.isInteger(symbol) && (symbol as number) >= 0 && (symbol as number) < DECAL_GRID_LIMITS[1] ** 2) out.symbol = symbol as number;
     if (colour === null || (typeof colour === 'string' && HEX.test(colour))) out.colour = colour === null ? null : (colour as string).toLowerCase();
     if (typeof clear === 'boolean') out.clear = clear;
+    if (typeof opacity === 'number' && opacity >= DECAL_OPACITY_LIMITS[0] && opacity <= DECAL_OPACITY_LIMITS[1]) out.opacity = opacity;
     return out;
 }
 
@@ -62,9 +66,9 @@ export function resolveDecalFields(...levels: (DecalOverrides | undefined)[]): R
 
 /** The symbol as it applies (null: none): shown, and its number on the sheet (else the first). */
 export function resolveDecal(...levels: (DecalOverrides | undefined)[]): DecalSettings | null {
-    const { show, grid, symbol, colour, clear } = resolveDecalFields(...levels);
+    const { show, grid, symbol, colour, clear, opacity } = resolveDecalFields(...levels);
     if (!show) return null;
-    return { grid, symbol: symbol < grid * grid ? symbol : 0, colour, clear };
+    return { grid, symbol: symbol < grid * grid ? symbol : 0, colour, clear, opacity };
 }
 
 /** The texture's offset that shows the symbol: whole cells across and down (glTF's v runs down the picture). */

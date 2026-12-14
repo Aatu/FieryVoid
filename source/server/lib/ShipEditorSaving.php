@@ -412,7 +412,7 @@ class ShipEditorSaving
 
     /**
      * Checks a level's symbol fields by material name { name: { show?: boolean, grid?: 1..32, symbol?: 0..grid*grid-1
-     * (grid: its own, else 32), colour?: "#rrggbb" or null, clear?: boolean } } (client-ts/renderer/modelDecal.ts: a
+     * (grid: its own, else 32), colour?: "#rrggbb" or null, clear?: boolean, opacity?: 0..1 } } (client-ts/renderer/modelDecal.ts: a
      * field left out takes the level under it; an older class's null for a material: { show: false }): array(error or
      * null, the fields sorted by name, a material with none left out). null is none.
      */
@@ -426,7 +426,7 @@ class ShipEditorSaving
         foreach ($given as $name => $settings) {
             if (!is_string($name) || $name === '' || strlen($name) > self::MAX_NAME) return array('Bad material name.', null);
             if ($settings === null) $settings = array('show' => false);
-            if (!is_array($settings)) return array('Symbol of ' . $name . ' must be { show, grid, symbol, colour, clear }, each optional.', null);
+            if (!is_array($settings)) return array('Symbol of ' . $name . ' must be { show, grid, symbol, colour, clear, opacity }, each optional.', null);
             $out = array();
             foreach (array('show', 'clear') as $flag) {
                 if (!array_key_exists($flag, $settings)) continue;
@@ -454,6 +454,13 @@ class ShipEditorSaving
                     return array('Symbol colour of ' . $name . ' must be #rrggbb or none.', null);
                 }
                 $out['colour'] = $colour === null ? null : strtolower($colour);
+            }
+            if (array_key_exists('opacity', $settings)) {
+                $opacity = $settings['opacity'];
+                if ((!is_int($opacity) && !is_float($opacity)) || $opacity < 0 || $opacity > 1) {
+                    return array('Symbol opacity of ' . $name . ' must be a number from 0 to 1.', null);
+                }
+                $out['opacity'] = $opacity;
             }
             if ($out) $decals[$name] = $out;
         }

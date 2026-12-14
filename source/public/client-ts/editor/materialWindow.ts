@@ -9,7 +9,7 @@
 // field not set here) leaves it out again. A change shows at once; the
 // panel it came from saves it (the model panel's Save, the faction colours' Save).
 import { CAMO_SCALE_LIMITS, resolveCamo, type CamoOverrides } from '../renderer/modelCamo';
-import { DECAL_GRID_LIMITS, resolveDecalFields, type DecalOverrides } from '../renderer/modelDecal';
+import { DECAL_GRID_LIMITS, DECAL_OPACITY_LIMITS, resolveDecalFields, type DecalOverrides } from '../renderer/modelDecal';
 import { playerButton, type MaterialColour, type PlayerToggle } from './materialColours';
 import { PLAYER_DECAL_FIELDS } from '../renderer/playerEditable';
 import { TEXT_FONTS, TEXT_LIMITS, cleanText, resolveTextFields, type TextOverrides } from '../renderer/modelText';
@@ -58,6 +58,7 @@ export function materialWindow() {
     const colourOn = $<HTMLInputElement>('seDecalColourOn');
     const colour = $<HTMLInputElement>('seDecalColour');
     const clear = $<HTMLInputElement>('seDecalClear');
+    const decalOpacity = $<HTMLInputElement>('seDecalOpacity');
     const baseColour = $<HTMLInputElement>('seMaterialColour');
     // the text (modelText.ts)
     const textSource = $<HTMLSelectElement>('seTextSource');
@@ -91,7 +92,7 @@ export function materialWindow() {
         return button;
     };
     const camoFields: [CamoField, HTMLInputElement][] = [['random', random], ['turn', turn], ['mirror', mirror], ['scale', scale]];
-    const decalFields: [DecalField, HTMLInputElement][] = [['show', show], ['grid', grid], ['symbol', symbol], ['colour', colourOn], ['clear', clear]];
+    const decalFields: [DecalField, HTMLInputElement][] = [['show', show], ['grid', grid], ['symbol', symbol], ['colour', colourOn], ['clear', clear], ['opacity', decalOpacity]];
     const resetCamo = (field: CamoField) => () => {
         const { [field]: _, ...rest } = own.camo;
         own = { ...own, camo: rest };
@@ -153,6 +154,7 @@ export function materialWindow() {
         colourOn.checked = d.colour !== null;
         colour.value = d.colour ?? '#ffffff';
         clear.checked = d.clear;
+        decalOpacity.value = String(d.opacity);
         const editable = options.hasTexture;
         show.disabled = !editable;
         for (const [, input] of camoFields) input.disabled = !editable;
@@ -251,6 +253,11 @@ export function materialWindow() {
     colourOn.addEventListener('change', () => setDecal('colour', colourOn.checked ? colour.value : null));
     colour.addEventListener('input', () => setDecal('colour', colour.value));
     clear.addEventListener('change', () => setDecal('clear', clear.checked));
+    decalOpacity.addEventListener('input', () => {
+        const value = Number(decalOpacity.value), [min, max] = DECAL_OPACITY_LIMITS;
+        // a number half typed waits
+        if (decalOpacity.value.trim() !== '' && Number.isFinite(value) && value >= min && value <= max) setDecal('opacity', value);
+    });
     reroll.addEventListener('click', () => options?.reroll?.());
 
     // the sections (pattern, symbol, text) fold: one open at a time; the last opened again next time, if shown

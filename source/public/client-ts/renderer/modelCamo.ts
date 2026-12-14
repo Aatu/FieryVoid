@@ -14,10 +14,10 @@
 // - scale: the texture's repeats over the UVs (2: the pattern half the size), for every ship alike.
 // Random by the ship's name, else its id, else its class's name (ShipModels3D camoSeed), and a fighter's place in its
 // flight and the material: a ship wears the same camo every turn and for every player, and a named ship in every game.
-import { RepeatWrapping, type Material, type Mesh, type Object3D, type Texture } from 'three';
+import { RepeatWrapping, type Material, type Mesh, type Object3D, type Texture, type Vector2 } from 'three';
 import { decalOffset, decalUniforms, liftOffHull, type DecalSettings } from './modelDecal';
 import { CAVITY_LAYER } from './modelCavity';
-import { hullNormalUnder, textCopy, textFor, type TextSettings } from './modelText';
+import { hullNormalUnder, textCopy, textFor, type HullNormal, type TextSettings } from './modelText';
 
 /** A ship's texts (modelText.ts): the settings by material, its name, its player's own free texts, a frame asked for. */
 export interface ShipTexts {
@@ -94,7 +94,8 @@ const camoBase = new WeakMap<Material, Material>();
  * A copy of a model material for one ship, drawing as it does (the shader patches kept), sharing its colour: its texture
  * on a symbol of its sheet (decal: modelDecal.ts, which then wins), else laid as the camo asks.
  */
-function camoCopy(base: Material & { map?: Texture | null; color?: unknown }, settings: CamoSettings | undefined, seed: string, decal?: DecalSettings): Material {
+function camoCopy(base: Material & { map?: Texture | null; color?: unknown }, settings: CamoSettings | undefined, seed: string, decal?: DecalSettings,
+    hullNormal: (() => HullNormal | null) | null = null): Material {
     const copy = base.clone() as Material & { map?: Texture | null; color?: unknown };
     const patch = base.onBeforeCompile;
     if (decal) {
@@ -121,6 +122,18 @@ function camoCopy(base: Material & { map?: Texture | null; color?: unknown }, se
         map.premultiplyAlpha = true;
         map.needsUpdate = true;
         liftOffHull(copy);
+        // see-through as asked (a text's way: modelText.ts textCopy), drawn after the hull (userData.afterModel)
+        copy.opacity = decal.opacity;
+        copy.transparent = true;
+        copy.depthWrite = true;
+        // the hull's bumps under a print of its own (its own normal map, if it has one, kept: one baked in Blender)
+        const lit = copy as Material & { normalMap?: Texture | null; normalScale?: Vector2 };
+        const under = !lit.normalMap && hullNormal ? hullNormal() : null;
+        if (under) {
+            lit.normalMap = under.map;
+            lit.normalScale = under.scale.clone();
+        }
+        copy.needsUpdate = true;
         return copy;
     }
     settings = settings!;
@@ -143,12 +156,20 @@ const materialsOf = (m: Material | Material[]): Material[] => (Array.isArray(m) 
  */
 export function applyCamo(holder: Object3D, camo: Readonly<Record<string, CamoSettings>>, seed: string,
     decals: Readonly<Record<string, DecalSettings | null>> = {}, texts?: ShipTexts): void {
-    // a mesh that is a print (a text) itself, not hull: its materials (the class's) all text materials
-    const isPrint = (other: Mesh) => materialsOf(other.material).every((m) => Boolean(texts?.settings[(camoBase.get(m) ?? m).name]));
+    // a material that prints on the hull: a text, or a symbol of a sheet (a texture to move)
+    const prints = (m: Material) => {
+        const base = camoBase.get(m) ?? m;
+        return Boolean(texts?.settings[base.name]) || Boolean(decals[base.name] && (base as Material & { map?: Texture | null }).map);
+    };
+    // a mesh that is a print itself, not hull: its materials (the class's) all prints
+    const isPrint = (other: Mesh) => materialsOf(other.material).every(prints);
     holder.traverse((object) => {
         const mesh = object as Mesh;
         if (!mesh.isMesh) return;
         let symbols = 0, others = 0, printed = false;
+        // the hull's normal map under this mesh, for a symbol on a print of its own (found once, when first asked)
+        const ownPrint = isPrint(mesh);
+        const hullNormal = ownPrint ? () => hullNormalUnder(holder, mesh, isPrint) : null;
         const swap = (current: Material) => {
             const base = camoBase.get(current) ?? current;
             if (current !== base) {
@@ -159,7 +180,7 @@ export function applyCamo(holder: Object3D, camo: Readonly<Record<string, CamoSe
             const text = texts?.settings[base.name];
             if (text) {
                 const copy = textCopy(base, mesh, text, textFor(text, texts!.shipName, texts!.own?.[base.name]), texts!.requestRender,
-                    decalUniforms({ grid: 1, symbol: 0, colour: null, clear: true }) as unknown as Record<string, unknown>,
+                    decalUniforms({ grid: 1, symbol: 0, colour: null, clear: true, opacity: 1 }) as unknown as Record<string, unknown>,
                     hullNormalUnder(holder, mesh, isPrint));
                 if (copy) {
                     liftOffHull(copy);
@@ -174,7 +195,8 @@ export function applyCamo(holder: Object3D, camo: Readonly<Record<string, CamoSe
             if (decal && (base as Material & { map?: Texture | null }).map) symbols++;
             else others++;
             if (!(base as Material & { map?: Texture | null }).map) return base;
-            return decal || camoActive(settings) ? camoCopy(base, settings, seed, decal) : base;
+            if (decal && ownPrint) printed = true;
+            return decal || camoActive(settings) ? camoCopy(base, settings, seed, decal, hullNormal) : base;
         };
         mesh.material = Array.isArray(mesh.material) ? materialsOf(mesh.material).map(swap) : swap(mesh.material);
         // a text's mesh is drawn after the hull's parts (drawOrder.ts afterModel): see-through, it blends over them
