@@ -60,7 +60,7 @@ import type { ShipCustomization } from './renderer/playerEditable';
 interface ShipRowPost {
     phpclass: Ship['phpclass']; userid: Ship['userid']; team: Ship['team']; id: Ship['id']; name: Ship['name'];
     pointCostEnh: Ship['pointCostEnh']; pointCostEnh2: Ship['pointCostEnh2']; slot?: Ship['slot'];
-    bulkBuy?: number; reinforcement?: true; customization?: ShipCustomization; systems: SystemRowsPost; movement?: MovementEntry[]; EW?: EWEntry[];
+    variantVersionId?: number; bulkBuy?: number; reinforcement?: true; customization?: ShipCustomization; systems: SystemRowsPost; movement?: MovementEntry[]; EW?: EWEntry[];
     flightSize?: number; enhancementOptions?: Ship['enhancementOptions']; preBattleDamage?: PreBattleDamage;
     systemEnhancements?: Ship['systemEnhancements']; officerTransfers?: ReturnType<Officers['transferClaims']>;
     analystScan?: NonNullable<ReturnType<Officers['analystClaim']>>; electricianShunt?: NonNullable<ReturnType<Officers['shuntClaim']>>;
@@ -141,6 +141,11 @@ return {
     },    
     */
     getShipsForFaction: function (factionRequest: string, callback: FactionCallback, errorCallback: AjaxErrorCallback) {
+        //the Ship Variants pool: its ships came with the page (gamelobby.php), not from gamelobbyloader.php
+        if (window.variantBlueprints && factionRequest === window.variantBlueprints.pool) {
+            callback({ [factionRequest]: window.variantBlueprints.buyable[factionRequest] ?? {} } as Parameters<FactionCallback>[0]);
+            return;
+        }
         const now = Date.now();
 
         if (this.lastClickTime[factionRequest] &&
@@ -783,6 +788,7 @@ return {
                 'pointCostEnh': ship.pointCostEnh,
                 'pointCostEnh2': ship.pointCostEnh2
             } as ShipRowPost; // systems is set just below
+            if (ship.variantVersionId) newShip.variantVersionId = ship.variantVersionId; //a ship variant (model/shipVariants.ts): a purchase or saved fleet names its version; the server checks it, and in a running game takes it from the game
 
             if (ship.bulkBuy !== undefined) newShip.bulkBuy = ship.bulkBuy;
             //the player's customization of its look (lobbyAppearance.ts): sent on Ready / saved with the fleet; the server checks it
@@ -1147,6 +1153,7 @@ return {
                 'pointCostEnh': ship.pointCostEnh,
                 'pointCostEnh2': ship.pointCostEnh2
             } as ShipRowPost; // systems is set just below
+            if (ship.variantVersionId) newShip.variantVersionId = ship.variantVersionId; //a ship variant (model/shipVariants.ts): a purchase or saved fleet names its version; the server checks it, and in a running game takes it from the game
 
             if (ship.bulkBuy !== undefined) newShip.bulkBuy = ship.bulkBuy;
             //the player's customization of its look (lobbyAppearance.ts): sent on Ready / saved with the fleet; the server checks it

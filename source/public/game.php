@@ -172,6 +172,21 @@ header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
 
         echo '<script>window.staticShips = ' . $staticShipsJson . ';</script>';
 
+        /* Ship variants (SHIP_VARIANTS_PLAN.md step 4): a variant ship's data is its own version's, filed under
+           "phpclass#versionId" in its base class's faction (client-ts/model/shipVariants.ts). Only when the game
+           has one, so an ordinary game page asks nothing more. */
+        $hasVariantShips = false;
+        if (isset($serverdata->ships)) foreach ($serverdata->ships as $ship) if (!empty($ship->variantVersionId)) $hasVariantShips = true;
+        if ($hasVariantShips) {
+            try {
+                $variantBlueprints = Manager::getShipVariantBlueprints((int)$gameid, (int)$thisplayer);
+                echo '<script>window.variantBlueprints = ' . json_encode($variantBlueprints, JSON_NUMERIC_CHECK | JSON_PARTIAL_OUTPUT_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG)
+                    . ';(function (f) { for (var k in f) { var s = window.staticShips[k] = window.staticShips[k] || {}; for (var c in f[k]) s[c] = f[k][c]; } })(window.variantBlueprints.inGame);</script>';
+            } catch (Throwable $e) {
+                Debug::error($e); //the ships then show as their plain classes
+            }
+        }
+
         //Save Orders (see the prologue): {savedAt, draft} or null. Already script-safe.
         echo '<script>window.fvSavedOrders = ' . $savedOrdersJSON . ';</script>';
 

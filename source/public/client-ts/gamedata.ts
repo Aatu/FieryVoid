@@ -14,6 +14,7 @@ import { getSystemArray, getSystemAt, itemAt, valuesOf } from './model/accessors
 import { normaliseServerNumbers } from './serverNumbers';
 import type { ShipSystem, Weapon } from './model/shipSystem';
 import type { HangarUsageEntry } from './types/system';
+import { blueprintKey } from './model/shipVariants';
 type Any = any;
 // An element getElementById found: it is in the document, so it has a parent.
 type InDocument = HTMLElement & { parentNode: Node };
@@ -3035,7 +3036,8 @@ getActiveShipName: function getActiveShipName() {
             if (window.gamedata.blueprintFetchAttempted[json.faction]) continue;
 
             let faction = window.staticShips[json.faction];
-            if (faction && faction[json.phpclass]) continue;
+            if (faction && faction[blueprintKey(json)]) continue;
+            if (json.variantVersionId) continue; //a ship variant's data comes with the page (game.php), not from the faction files
 
             wanted[json.faction] = true;
         }

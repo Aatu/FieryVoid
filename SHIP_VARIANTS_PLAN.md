@@ -124,9 +124,19 @@ version") - the placeholder rule. `shipVariants.php?gameid=` (`Manager::getShipV
 variant ships' data under their base faction, every blueprint keyed `Class#versionId`
 (`ShipVariantStore::blueprintKey`) and naming `variantVersionId`, `variantName`, `variantOwner`.
 Fixed in passing: BuyingGamePhase's mine copies re-keyed their systems 0..n (now by id).
-**4c next (client)**: fetch shipVariants.php in the lobby and the game, merge both; look ships' data up by
-`Class#versionId` when a ship names a version (model/ship.ts, systems.ts, fleetList.ts, gamedata's
-blueprint fetch); the pool in the faction list; post `variantVersionId` with a purchase and a saved fleet.
+**4c (client) done (2026-12-14)**: the pages carry the variant data (no extra request): `gamelobby.php` sets
+`window.variantBlueprints` and lists the pool as a faction when the player has anything to buy;
+`game.php`, only when the game has a variant ship, merges the game's variant data into `window.staticShips`.
+`model/shipVariants.ts`: `blueprintKey()` = `phpclass` or `phpclass#versionId`. The Ship constructor and the
+game's blueprint fetch look ships up by it; in the lobby it is the "store type" of every Store row,
+`getShipByType`, `getShip` and the buy dialog, so two variants of a class stay apart (the pool's ships load
+on demand for a loaded fleet). `ajaxInterface.getShipsForFaction(pool)` answers from the page; a purchase
+and a saved fleet post `variantVersionId`. A Store row names the variant's owner. Test:
+`tests/client/shipVariants.test.ts` (mutation-checked). Not checked in a browser: the local site serves the
+main checkout. Known gaps: `systems.ts`/`fleetList.ts` look up spawnable fighters and hangar contents by
+phpclass (variants are ships, not flights, so unaffected); a variant in the pool takes the pool as its faction
+in the lobby, so faction-based lobby rules (officers, faction picks) treat it as "Ship Variants" - the server
+judges it by its base faction.
 
 **Scope (decided 2026-12-14)**: a player's own variants, and the game creator's. When player A creates a
 game and B joins, A can buy A's variants, and B can buy B's own and A's; the opponent sees and fights

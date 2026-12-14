@@ -103,6 +103,7 @@ class ShipVariantStore
         $bp['variantVersionId'] = (int)$version['id'];
         $bp['variantName'] = $variant['name'];
         $bp['variantOwner'] = $ownerName;
+        $bp['variantOf'] = ''; //listed on its own row in the pool, not under a base design (gamelobby.parseShips)
         if (!isset($version['definition']['ship']['shipClass'])) $bp['shipClass'] = $variant['name'];
         return $bp;
     }

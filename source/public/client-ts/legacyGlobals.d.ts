@@ -40,7 +40,10 @@ declare global {
         /** client/model/system/baseSystems.js */
         AbbaiShieldProjector: ReturnType<typeof import('./model/weapon/supportWeapons').createSupportWeaponsClasses>['AbbaiShieldProjector'];
         ShieldReinforcement: ReturnType<typeof import('./model/weapon/supportWeapons').createSupportWeaponsClasses>['ShieldReinforcement'];
-        /** Static ship blueprints, faction -> phpclass (game page only; not set on the lobby). */
+        /** Ship variant data (model/shipVariants.ts): written by gamelobby.php and game.php. */
+        variantBlueprints?: import('./model/shipVariants').VariantBlueprints;
+        /** Static ship blueprints, faction -> phpclass (game page only; not set on the lobby). A ship variant's
+            under `phpclass#versionId` (model/shipVariants.ts blueprintKey). */
         staticShips: Record<string, Record<string, import('./model/ship').ShipBlueprint>>;
         /** Line-of-sight ruler group, created on demand by mathlib.drawRuler. */
         LosSprite: LegacyAny;
