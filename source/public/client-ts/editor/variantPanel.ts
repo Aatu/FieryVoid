@@ -55,10 +55,27 @@ function button(text: string, onClick: () => void, className = 'se-small'): HTML
 }
 
 /** Fields for a constructor's arguments, one per parameter (its name as the label); onChange gets them all. */
-export function argFields(params: readonly VariantParam[], args: readonly unknown[], onChange: (args: unknown[]) => void, disabled = false): HTMLElement {
+/** A field's ↺ (the ship editor's use-default button, .se-mw-default): shown while the field differs from the base
+ *  class's value, and putting that value back. `differs` is asked again after each change of the field. */
+export function revertButton(label: HTMLElement, input: HTMLInputElement, differs: () => boolean, revert: () => void): () => void {
+    const back = button('↺', () => { revert(); update(); }, 'se-mw-default se-variant-revert');
+    back.title = "Back to the base class's value";
+    label.append(back);
+    const update = () => {
+        const changed = differs();
+        back.hidden = !changed;
+        label.classList.toggle('is-changed', changed);
+    };
+    input.addEventListener('change', update);
+    update();
+    return update;
+}
+
+/** `base`: the base class's arguments, for a ↺ on each field that differs from them (left out: no ↺). */
+export function argFields(params: readonly VariantParam[], args: readonly unknown[], onChange: (args: unknown[]) => void, disabled = false, base?: readonly unknown[]): HTMLElement {
     const box = el('div', 'se-variant-args');
     const inputs: HTMLInputElement[] = [];
-    const count = Math.max(params.length, args.length);
+    const count = Math.max(params.length, args.length, base?.length ?? 0);
     for (let i = 0; i < count; i++) {
         const label = el('label', 'se-variant-arg');
         label.append(el('span', '', params[i]?.name ?? `#${i + 1}`));
@@ -76,6 +93,12 @@ export function argFields(params: readonly VariantParam[], args: readonly unknow
         });
         inputs.push(input);
         label.append(input);
+        if (base && !disabled) {
+            revertButton(label, input, () => formatArg(parseArg(input.value)) !== formatArg(base[i]), () => {
+                input.value = formatArg(base[i]);
+                input.dispatchEvent(new Event('change', { bubbles: true }));
+            });
+        }
         box.append(label);
     }
     return box;
@@ -307,13 +330,12 @@ export function editVariant({ root, request = postVariantRequest, shipWindow, re
             input.value = formatArg(d.value(key));
             input.dataset.value = key;
             if (kind !== 'string') input.type = 'number';
-            input.addEventListener('change', () => {
-                const v = kind === 'string' ? input.value : Number(input.value);
-                d.setValue(key, v);
-                label.classList.toggle('is-changed', d.value(key) !== described!.ship[key]);
-            });
-            label.classList.toggle('is-changed', d.value(key) !== described.ship[key]);
+            input.addEventListener('change', () => d.setValue(key, kind === 'string' ? input.value : Number(input.value)));
             label.append(input);
+            revertButton(label, input, () => d.value(key) !== described!.ship[key], () => {
+                input.value = formatArg(described!.ship[key]);
+                input.dispatchEvent(new Event('change', { bubbles: true }));
+            });
             values.append(label);
         }
         body.append(el('h3', 'se-variant-title', 'Ship values'), values);
@@ -336,10 +358,20 @@ export function editVariant({ root, request = postVariantRequest, shipWindow, re
         noteInput.value = note;
         noteInput.addEventListener('input', () => { note = noteInput.value; });
         body.append(noteInput, el('div', 'se-variant-buttons'));
-        body.lastElementChild!.append(button('Check', () => void check()), button(picked ? 'Save version' : 'Save new variant', () => void save(), 'se-save'));
+        const reset = button(picked ? 'Reset to saved' : 'Reset to the class', () => resetToSaved());
+        reset.title = picked ? 'Drop every change since the last saved version' : 'Drop every change: the base class again';
+        body.lastElementChild!.append(button('Check', () => void check()), reset, button(picked ? 'Save version' : 'Save new variant', () => void save(), 'se-save'));
     }
 
     const chartBox = el('div', 'se-variant-chart');
+
+    /** Back to the saved version (a new variant: to the class), the name typed kept. */
+    function resetToSaved(): void {
+        const keepName = name;
+        pick(picked);
+        if (!picked) { name = keepName; render(); }
+        say(picked ? 'Back to the saved version.' : 'Back to the base class.');
+    }
 
     /** The hit chart: per location its rows (highest roll, name); any change rewrites the draft's chart. */
     /* The hit chart as bands of rolls per location (variantModel bandsOf): each band's top roll moves only as far as
@@ -359,7 +391,9 @@ export function editVariant({ root, request = postVariantRequest, shipWindow, re
             group.dataset.location = loc;
             const head = el('h4', '', locationName(Number(loc)));
             if (JSON.stringify(bands) !== JSON.stringify(own)) {
-                head.append(button('Reset', () => { d.resetChartLocation(loc); renderChart(); }, 'se-small se-variant-chart-reset'));
+                const back = button('↺', () => { d.resetChartLocation(loc); renderChart(); }, 'se-mw-default se-variant-chart-reset');
+                back.title = "This section back to the base class's hit chart";
+                head.append(back);
             }
             group.append(head);
             const options = chartOptions(Number(loc), targets, locationName);
@@ -452,7 +486,7 @@ export function editVariant({ root, request = postVariantRequest, shipWindow, re
                 d.setArgs(s.id, args);
                 row.classList.toggle('is-changed', d.stateOf(s.id) === 'changed');
                 row.classList.toggle('is-kept', d.stateOf(s.id) === 'kept');
-            }));
+            }, false, s.args ?? []));
         }
         const actions = el('div', 'se-variant-actions');
         if (!s.changeOnly) actions.append(button('Remove', () => { d.remove(s.id); row.replaceWith(systemRow(s)); renderChart(); }));

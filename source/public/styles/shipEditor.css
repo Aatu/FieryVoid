@@ -450,7 +450,8 @@ a.se-showcase-ship {
   margin: 6px 0;
 }
 /* a field's use-default button: always there, live on a field set at this level (the ship's own, the faction's in the showcase) */
-.se-material-window .se-mw-default {
+.se-material-window .se-mw-default,
+.se-variant .se-mw-default {
   margin-left: 6px;
   padding: 0 5px;
   border: 1px solid var(--fv-rule);
@@ -708,6 +709,21 @@ body.se-variant-mode #shipWindowsReact [data-ship-window] {
 }
 .se-variant-arg.is-changed input {
   border-color: var(--fv-accent);
+}
+/* a field's ↺ back to the base class's value: beside its name, shown only while it differs (variantPanel.ts revertButton) */
+.se-variant-arg {
+  position: relative;
+}
+.se-variant-arg .se-variant-revert {
+  position: absolute;
+  top: 0;
+  right: 2px;
+  padding: 0 3px;
+  line-height: 12px;
+}
+.se-variant-arg.is-changed span {
+  color: var(--fv-accent);
+  padding-right: 18px;
 }
 /* the system's icon at the front of its row, as the ship window draws it (variantPanel.ts iconFor) */
 .se-variant-icon {

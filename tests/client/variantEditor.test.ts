@@ -374,6 +374,58 @@ describe('the panel: what the player does, as requests', () => {
         expect(icon(500)).toBe('url("./img/systemicons/heavyLaser.png")');
     });
 
+    it('↺ on a field that differs from the base class: shown only then, and putting the class value back', async () => {
+        const { root, p } = await panel();
+        const revert = (label: Element) => label.querySelector<HTMLButtonElement>('.se-variant-revert')!;
+        const defence = root.querySelector<HTMLInputElement>('input[data-value="forwardDefense"]')!;
+        const defenceLabel = defence.closest('label')!;
+        expect(revert(defenceLabel).hidden).toBe(true);
+        defence.value = '14';
+        defence.dispatchEvent(new Event('change', { bubbles: true }));
+        expect(revert(defenceLabel).hidden).toBe(false);
+        expect(defenceLabel.classList.contains('is-changed')).toBe(true);
+        revert(defenceLabel).click();
+        expect(defence.value).toBe('15');
+        expect(revert(defenceLabel).hidden).toBe(true);
+        expect(p.draft()!.definition()).toEqual({ base: 'Gkarith' });
+
+        const health = field(root, 9, 1);
+        const healthLabel = health.closest('label')!;
+        expect(revert(healthLabel).hidden).toBe(true);
+        health.value = '12';
+        health.dispatchEvent(new Event('change', { bubbles: true }));
+        expect(revert(healthLabel).hidden).toBe(false);
+        expect(revert(field(root, 9, 0).closest('label')!).hidden).toBe(true); //only the field that differs
+        revert(healthLabel).click();
+        expect(health.value).toBe('10');
+        expect(p.draft()!.definition()).toEqual({ base: 'Gkarith' });
+    });
+
+    it('Reset to saved: a saved variant back to its last version; a new one back to the class, its name kept', async () => {
+        const mine = [{ id: 5, name: 'Old refit', base: 'Gkarith', problems: [], latestVersionId: 40, versions: 3, definition: { base: 'Gkarith', remove: [12] } }];
+        const { root, p } = await panel(mine);
+        root.querySelector<HTMLButtonElement>('.se-variant-item[data-variant="5"]')!.click();
+        const health = field(root, 9, 1);
+        health.value = '12';
+        health.dispatchEvent(new Event('change', { bubbles: true }));
+        click(root, 'Restore', '.se-variant-system[data-id="12"]');
+        expect(p.draft()!.definition()).toEqual({ base: 'Gkarith', change: { 9: { args: [4, 12, 0, 4, 1] } } });
+        click(root, 'Reset to saved');
+        expect(p.draft()!.definition()).toEqual({ base: 'Gkarith', remove: [12] });
+        expect(field(root, 9, 1).value).toBe('10');
+
+        click(root, 'New variant of this ship');
+        const nameInput = root.querySelector<HTMLInputElement>('.se-variant-name')!;
+        nameInput.value = 'Fresh';
+        nameInput.dispatchEvent(new Event('input'));
+        const f = field(root, 9, 1);
+        f.value = '13';
+        f.dispatchEvent(new Event('change', { bubbles: true }));
+        click(root, 'Reset to the class');
+        expect(p.draft()!.definition()).toEqual({ base: 'Gkarith' });
+        expect(root.querySelector<HTMLInputElement>('.se-variant-name')!.value).toBe('Fresh');
+    });
+
     it('a system clicked in the ship window: its row marked', async () => {
         const { root, p } = await panel();
         p.selectSystem(12);
@@ -408,7 +460,7 @@ describe('the panel: what the player does, as requests', () => {
         expect(p.draft()!.chart()['1']).toEqual({ 10: '2:Thruster', 14: 'Structure', 18: 'Structure', 20: 'Primary' });
         expect(rowsOfFront()[0]!.classList.contains('is-changed')).toBe(true);
         expect(rowsOfFront()[3]!.classList.contains('is-changed')).toBe(false); //19-20 Primary, as in the class
-        click(root, 'Reset', '.se-variant-chart-location[data-location="1"]');
+        click(root, '↺', '.se-variant-chart-location[data-location="1"] h4');
         expect(p.draft()!.definition()).toEqual({ base: 'Gkarith' });
         expect(front().querySelector('.se-variant-chart-reset')).toBeNull();
         pick(0, 'TAG:OUTER STRUCTURE');
