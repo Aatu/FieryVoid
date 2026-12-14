@@ -2652,6 +2652,27 @@ class BaseShip {
             }
         }
         if (self::$systemLog !== null) $this->logSystem($i, $system, $loc, !is_object($idOrSystem));
+        if (ShipVariant::$building !== null) { //a variant is being built (ShipVariant::build): it may remove, change or replace this system
+            $mounted = ShipVariant::$building->onAddSystem($this, $i, $system, $loc);
+            if ($mounted === null) return; //removed: never registered, so nothing to undo
+            list($system, $loc) = $mounted;
+        }
+        $this->registerSystem($i, $system, $loc);
+    }
+
+    /* A system a ship variant adds (ShipVariant::build), after the constructor: ids MAX_CLASS_SYSTEM_ID+1 ..
+       MAX_SYSTEM_ID only, rising, so it can never take an id the class uses now or later. */
+    public function addVariantSystem($i, $system, $loc){
+        if (ShipVariant::$building === null) {
+            throw new LogicException('addVariantSystem is for ShipVariant::build only');
+        }
+        if (!is_int($i) || $i <= self::MAX_CLASS_SYSTEM_ID || $i > self::MAX_SYSTEM_ID) {
+            throw new InvalidArgumentException(get_class($this) . ": a variant's system id must be an int in "
+                . (self::MAX_CLASS_SYSTEM_ID + 1) . '..' . self::MAX_SYSTEM_ID . ', not ' . var_export($i, true));
+        }
+        if (isset($this->systems[$i]) || $i < $this->nextSystemId()) {
+            throw new InvalidArgumentException(get_class($this) . ": variant system id $i is used or out of order");
+        }
         $this->registerSystem($i, $system, $loc);
     }
 

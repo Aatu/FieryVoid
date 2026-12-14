@@ -16,6 +16,7 @@
 
 require_once dirname(__DIR__, 2) . '/source/autoload.php';
 require_once __DIR__ . '/shipClassList.php';
+require_once __DIR__ . '/shipState.php';
 
 $opts = array('out' => null, 'compare' => null, 'ship' => null);
 foreach (array_slice($argv, 1) as $arg) {
@@ -25,49 +26,6 @@ foreach (array_slice($argv, 1) as $arg) {
 
 if ($opts['compare'] !== null) exit(compareSnapshots(...explode(',', $opts['compare'], 2)));
 if ($opts['out'] === null) { fwrite(STDERR, "--out=FILE or --compare=A,B\n"); exit(2); }
-
-/** A value as plain data: objects to arrays of their properties, systems and units to references. */
-function normalise($value, $top, $depth = 0, &$seen = array()) {
-    if ($depth > 12) return '#deep';
-    if (is_object($value)) {
-        if ($value instanceof BaseShip) return '#unit';
-        if ($value instanceof ShipSystem && $value !== $top) return '#sys:' . $value->id . ':' . get_class($value);
-        $key = spl_object_id($value);
-        if (isset($seen[$key])) return '#seen:' . get_class($value);
-        $seen[$key] = true;
-        $out = array('#class' => get_class($value));
-        foreach ((array)$value as $name => $v) { //(array) includes protected and private properties
-            $name = preg_replace('/^\0[^\0]*\0/', '', (string)$name);
-            $out[$name] = normalise($v, $top, $depth + 1, $seen);
-        }
-        unset($seen[$key]);
-        ksort($out);
-        return $out;
-    }
-    if (is_array($value)) {
-        $out = array();
-        foreach ($value as $k => $v) $out[$k] = normalise($v, $top, $depth + 1, $seen);
-        return $out;
-    }
-    if (is_float($value) && (is_nan($value) || is_infinite($value))) return '#float:' . var_export($value, true);
-    return $value;
-}
-
-function describeSystem($system) {
-    $state = normalise($system, $system);
-    $sub = array();
-    if (isset($system->systems) && is_array($system->systems)) { //a fighter's own systems
-        foreach ($system->systems as $s) $sub[] = $s->id;
-    }
-    return array(
-        'class' => get_class($system), 'loc' => $system->location, 'name' => $system->name,
-        'displayName' => $system->displayName ?? null,
-        'armour' => $system->armour, 'maxhealth' => $system->maxhealth, 'powerReq' => $system->powerReq,
-        'output' => $system->output, 'startArc' => $system->startArc ?? null, 'endArc' => $system->endArc ?? null,
-        'sub' => $sub,
-        'hash' => md5(json_encode($state, JSON_PARTIAL_OUTPUT_ON_ERROR)),
-    );
-}
 
 $SHIPS_DIR = dirname(__DIR__, 2) . '/source/server/model/ships/';
 $snapshot = array();

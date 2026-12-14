@@ -76,8 +76,27 @@ systems and ships that are hard to express are locked.
    themselves. Tests: `tests/server/systemIdGaps.php` (construction, id rules, gamedata and lobby JSON,
    a posted ship with nulls) and `tests/client/systemIdGaps.test.ts`; one recording changed
    (`movement.thrust`: an OSAT fixture with a hole no longer throws in the turn-delay check).
-3. **The `addSystem` hook and variant builder**, with the test "an empty variant builds exactly the PHP
-   ship" for every class.
+3. **The `addSystem` hook and variant builder** - **done (2026-12-14)**. `ShipVariant::build($def,
+   ...constructor args)` (`source/server/model/ships/ShipVariant.php`) constructs the base class with
+   `ShipVariant::$building` set; `BaseShip::addSystem` passes each class system to `onAddSystem()`,
+   which leaves it out, rebuilds it (`change`) or swaps it (`replace`). After the constructor: added
+   systems go in through `BaseShip::addVariantSystem` (500-999, rising), then the ship values.
+   `ShipVariant::check($def)` returns every problem; `build()` throws `ShipVariantException` with all
+   of them. Checked: the definition's form (keys, types, id ranges, one operation per id, rising
+   `add` ids), system classes (a `ShipSystem`, not abstract, not locked, argument count from the
+   constructor), plain argument values, the ship-value allow-list and kinds, hull locations, and the
+   hit chart (an entry naming no system is refused unless the PHP ship has the same broken entry).
+   **Locks**: a class list (`LOCKED_CLASSES`: Structure, Ramming Attack, magazines, tendrils, bio
+   drives, Trek drives/nacelles/shield projectors, fighters), plus two checks of what the class code
+   does after adding a system: it changes it (state hash at add vs at the end), or the ship or another
+   system links to it. Over all ships: 57,816 class systems, 10,607 locked by class, 1,460 by a link
+   (mostly missile/railgun racks and their magazines, Trek warp drives, Kirishiac orbitals), none by a
+   change after adding. **Not detected yet**: values the class sets on a system before adding it -
+   needs the constructor arguments from the ship file (step 5, which needs them for the editor anyway).
+   Tests: `tests/server/shipVariants.php` (each operation on the G'Karith, 31 refusals, the lock checks
+   on a test class; mutation-checked), and with `--all` every one of the 2,371 non-flight ship
+   classes: an empty variant builds a ship whose whole state equals the PHP ship's. The ship state
+   helpers moved to `scripts/shipids/shipState.php` (snapshot output unchanged).
 4. **Variant tables, versions, permissions, game snapshot** (tac_ship stores the variant version id).
 5. **Editor**: forms from constructor reflection (parameter names), lock list, hit chart editing.
 
