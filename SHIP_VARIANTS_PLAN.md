@@ -113,9 +113,20 @@ or one of another class is an error). Posted orders (`Manager::getShipsFromJSON`
 the CPU player's (`AIOrderBuilder::build`, from the loaded gamedata) rebuild a variant ship from the
 version the GAME stores, never from the post. `stripForJson` sends `variantVersionId`. Test:
 `tests/server/shipVariantStore.php` (local database; makes and deletes its own rows; mutation-checked).
-**4b next**: buying a variant (lobby pool, posted version id checked: the buyer's or the game creator's
-latest version; `tac_ship.variantversionid` written; the CPU slot's fleet), saved fleets (the
-placeholder rule), and the client's per-variant static data.
+**4b (server) done (2026-12-14)**: while a game is in its LOBBY a posted ship may name `variantVersionId`;
+`Manager::buyableVariantVersion` allows the latest version of a variant owned by the buyer or the game
+creator (not deleted or broken, same base class), else the whole post is refused with the player's
+message; outside the lobby the claim is ignored. The CPU slot's fleet is bought as the creator.
+`submitShip` writes `variantversionid`; fleet pricing already uses the built ship's `pointCost`. Saved
+fleets store the version and load it as saved; buying refuses an old version ("changed since this
+version") - the placeholder rule. `shipVariants.php?gameid=` (`Manager::getShipVariantBlueprints`):
+`buyable` = the player's buy list filed under the pool faction "Ship Variants", `inGame` = the game's
+variant ships' data under their base faction, every blueprint keyed `Class#versionId`
+(`ShipVariantStore::blueprintKey`) and naming `variantVersionId`, `variantName`, `variantOwner`.
+Fixed in passing: BuyingGamePhase's mine copies re-keyed their systems 0..n (now by id).
+**4c next (client)**: fetch shipVariants.php in the lobby and the game, merge both; look ships' data up by
+`Class#versionId` when a ship names a version (model/ship.ts, systems.ts, fleetList.ts, gamedata's
+blueprint fetch); the pool in the faction list; post `variantVersionId` with a purchase and a saved fleet.
 
 **Scope (decided 2026-12-14)**: a player's own variants, and the game creator's. When player A creates a
 game and B joins, A can buy A's variants, and B can buy B's own and A's; the opponent sees and fights

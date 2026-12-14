@@ -707,9 +707,9 @@ public function addMoons($gameData, $dbManager, $smallCount, $mediumCount, $larg
 
                             // Deep clone systems so they don't share references and get overwritten
                             $clonedSystems = array();
-                            foreach($ship->systems as $sys) {
+                            foreach($ship->systems as $sysId => $sys) {
                                 $clonedSys = clone $sys;
-                                $clonedSystems[] = $clonedSys;
+                                $clonedSystems[$sysId] = $clonedSys; //keyed by id, as the systems are (ids may have gaps)
                             }
                             $mineToSave->systems = $clonedSystems;
 

@@ -119,7 +119,7 @@ class ShipPayload
         /** @var BaseShip $ship */
         $ship = ShipVariant::construct(
             $className,
-            $variantsByShip[(int)($value["id"] ?? -1)] ?? null, //a ship variant: its systems as the game's version has them
+            $variantsByShip[(string)($value["id"] ?? '')] ?? null, //a ship variant: its systems as the game's version has them (keyed as posted: a lobby id is a string)
             $value["id"] ?? -1,
             $value["userid"] ?? -1,
             $value["name"] ?? "Unnamed",

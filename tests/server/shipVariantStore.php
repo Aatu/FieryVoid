@@ -38,6 +38,9 @@ function cleanup() {
     global $raw, $players;
     $ids = implode(',', $players);
     mysqli_query($raw, "DELETE FROM tac_ship WHERE tacgameid = " . GAME);
+    mysqli_query($raw, "DELETE FROM tac_game WHERE id = " . GAME);
+    mysqli_query($raw, "DELETE s FROM tac_saved_ship s JOIN tac_saved_list l ON l.id = s.listid WHERE l.userid IN ($ids)");
+    mysqli_query($raw, "DELETE FROM tac_saved_list WHERE userid IN ($ids)");
     mysqli_query($raw, "DELETE v FROM ship_variant_version v JOIN ship_variant s ON s.id = v.variant_id WHERE s.owner_id IN ($ids)");
     mysqli_query($raw, "DELETE FROM ship_variant WHERE owner_id IN ($ids)");
     mysqli_query($raw, "DELETE FROM player_permission WHERE player_id IN ($ids)");
@@ -140,6 +143,72 @@ $wrongId = mysqli_insert_id($raw);
 $threw = null;
 try { $db->getShipByIdFromDB($wrongId); } catch (Exception $e) { $threw = $e->getMessage(); }
 check('a version of another class than the row\'s is an error', $threw !== null && strpos($threw, 'not a variant of Bintak') !== false, (string)$threw);
+
+// ------------------------------------------------------------------ buying (step 4b)
+mysqli_query($raw, "DELETE FROM tac_ship WHERE tacgameid = " . GAME);
+mysqli_query($raw, "INSERT INTO tac_game (id, name, status, slots, creator) VALUES (" . GAME . ", 'variant test', 'LOBBY', 2, $A)");
+$latestA = $db->getShipVariant($made['variant'])['latest_version_id'];
+$bMade = $store->create($B, 'Bintak B', array('base' => 'Bintak', 'ship' => array('pointCost' => 999)));
+$game = $db->getGameRowLight(GAME);
+$buyable = function ($buyer, $vid, $class) use ($game) { return Manager::buyableVariantVersion($game, $buyer, $vid, $class); };
+check('B may buy the creator A\'s latest version', $buyable($B, $latestA, 'Gkarith')['id'] === $latestA);
+check('B may buy B\'s own', $buyable($B, $bMade['version'], 'Bintak')['id'] === $bMade['version']);
+$threw = function ($fn) { try { $fn(); return null; } catch (Exception $e) { return $e->getMessage(); } };
+check('C may not buy B\'s (neither C\'s nor the creator\'s)', strpos((string)$threw(function () use ($buyable, $C, $bMade) { $buyable($C, $bMade['version'], 'Bintak'); }), 'not available') !== false);
+check('an older version may not be bought', strpos((string)$threw(function () use ($buyable, $B, $second) { $buyable($B, $second, 'Gkarith'); }), 'changed since') !== false);
+check('a version of another class than posted', strpos((string)$threw(function () use ($buyable, $B, $latestA) { $buyable($B, $latestA, 'Bintak'); }), 'not a variant of') !== false);
+mysqli_query($raw, "UPDATE ship_variant SET broken = 'base class changed' WHERE id = {$bMade['variant']}");
+check('a broken variant may not be bought', strpos((string)$threw(function () use ($buyable, $B, $bMade) { $buyable($B, $bMade['version'], 'Bintak'); }), 'cannot be bought') !== false);
+mysqli_query($raw, "UPDATE ship_variant SET broken = NULL, deleted = 1 WHERE id = {$bMade['variant']}");
+check('a deleted variant may not be bought', strpos((string)$threw(function () use ($buyable, $B, $bMade) { $buyable($B, $bMade['version'], 'Bintak'); }), 'not available') !== false);
+mysqli_query($raw, "UPDATE ship_variant SET deleted = 0 WHERE id = {$bMade['variant']}");
+
+$lobbyPost = array(array('id' => '1734190000000ab12c', 'userid' => $B, 'name' => 'Bought', 'slot' => 2, 'phpclass' => 'Gkarith', 'variantVersionId' => $latestA,
+    'movement' => array(), 'EW' => array(), 'systems' => array()),
+    array('id' => '1734190000000zz99q', 'userid' => $B, 'name' => 'Plain buy', 'slot' => 2, 'phpclass' => 'Gkarith', 'movement' => array(), 'EW' => array(), 'systems' => array()));
+$bought = $fromJson->invoke(null, json_encode($lobbyPost), GAME, $B);
+check('lobby post: a variant purchase is built as that version', $bought['1734190000000ab12c']->variantVersionId === $latestA && $bought['1734190000000ab12c']->systems[501]->location === 1);
+check('lobby post: an ordinary purchase is the plain class', $bought['1734190000000zz99q']->variantVersionId === null);
+$refusedPost = $lobbyPost; $refusedPost[0]['variantVersionId'] = $second;
+check('lobby post: a version the buyer may not buy refuses the post', strpos((string)$threw(function () use ($fromJson, $refusedPost, $B) { $fromJson->invoke(null, json_encode($refusedPost), GAME, $B); }), 'changed since') !== false);
+$id = $db->submitShip(GAME, $bought['1734190000000ab12c'], $B);
+$row = mysqli_fetch_row(mysqli_query($raw, "SELECT variantversionid FROM tac_ship WHERE id = $id"));
+check('submitShip writes the version', (int)$row[0] === $latestA);
+$plainId = $db->submitShip(GAME, $bought['1734190000000zz99q'], $B);
+$row = mysqli_fetch_row(mysqli_query($raw, "SELECT variantversionid FROM tac_ship WHERE id = $plainId"));
+check('submitShip writes NULL for a plain ship', $row[0] === null);
+check('... and the game loads it as its version', $db->getShipByIdFromDB($id)->variantVersionId === $latestA);
+mysqli_query($raw, "UPDATE tac_game SET status = 'ACTIVE' WHERE id = " . GAME);
+$late = $fromJson->invoke(null, json_encode(array($lobbyPost[1] + array('variantVersionId' => $latestA))), GAME, $B);
+check('outside the lobby a claimed version is no purchase: ignored', $late['1734190000000zz99q']->variantVersionId === null);
+
+// ------------------------------------------------------------------ blueprints (shipVariants.php)
+mysqli_query($raw, "UPDATE tac_game SET status = 'LOBBY' WHERE id = " . GAME);
+$bp = Manager::getShipVariantBlueprints(GAME, $B);
+$pool = $bp['buyable'][ShipVariantStore::POOL];
+$keyA = 'Gkarith#' . $latestA; $keyB = 'Bintak#' . $bMade['version'];
+check('B\'s buy list: B\'s own and the creator\'s, keyed Class#version', isset($pool[$keyA], $pool[$keyB]) && count($pool) === 2, implode(',', array_keys($pool)));
+check('a buy list blueprint: filed in the pool, names version, owner and name', $pool[$keyA]['faction'] === ShipVariantStore::POOL && $pool[$keyA]['variantVersionId'] === $latestA
+    && $pool[$keyA]['variantOwner'] === 'variant_test_A' && $pool[$keyA]['shipClass'] === "G'Karith Refit" && $pool[$keyA]['phpclass'] === 'Gkarith');
+check('a buy list blueprint carries the variant\'s values', $pool[$keyB]['pointCost'] === 999 && !isset($pool[$keyA]['variantDefinition']));
+check('the game\'s ships: their versions under the base faction', isset($bp['inGame']['Narn Regime'][$keyA]) && $bp['inGame']['Narn Regime'][$keyA]['faction'] === 'Narn Regime');
+$bpC = Manager::getShipVariantBlueprints(GAME, $C);
+check('C\'s buy list: only the creator\'s (C has none)', array_keys($bpC['buyable'][ShipVariantStore::POOL]) === array($keyA));
+mysqli_query($raw, "UPDATE tac_game SET status = 'ACTIVE' WHERE id = " . GAME);
+check('nothing to buy outside the lobby', Manager::getShipVariantBlueprints(GAME, $B)['buyable'][ShipVariantStore::POOL] === array());
+
+// ------------------------------------------------------------------ saved fleets
+mysqli_query($raw, "INSERT INTO tac_saved_list (name, userid, points, isPublic) VALUES ('variant test', $B, 1000, 0)");
+$listId = mysqli_insert_id($raw);
+$db->submitSavedShip($listId, $B, $bought['1734190000000ab12c']);
+$db->submitSavedShip($listId, $B, $bought['1734190000000zz99q']);
+$saved = $db->getSavedShips($listId);
+$savedVersions = array_map(function ($s) { return $s->variantVersionId; }, $saved);
+sort($savedVersions);
+check('a saved fleet keeps and loads the version (and the plain ship)', $savedVersions === array(null, $latestA));
+$fromSaved = new ReflectionMethod('Manager', 'getSavedShipsFromJSON');
+check('saving a fleet with a version that does not exist is refused', strpos((string)$threw(function () use ($fromSaved, $B) {
+    $fromSaved->invoke(null, json_encode(array(array('id' => 1, 'phpclass' => 'Gkarith', 'name' => 'x', 'variantVersionId' => 999999999))), $B); }), 'does not exist') !== false);
 
 echo $failed ? "\n$failed check(s) FAILED\n" : "\nall checks passed\n";
 exit($failed ? 1 : 0);

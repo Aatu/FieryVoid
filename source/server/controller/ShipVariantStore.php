@@ -78,6 +78,35 @@ class ShipVariantStore
         return $versionId;
     }
 
+    /** The lobby's faction entry that lists every ship variant a player may buy (SHIP_VARIANTS_PLAN.md). */
+    const POOL = 'Ship Variants';
+
+    /** A blueprint key: a variant's static data is keyed apart from its base class's (two variants of one class). */
+    public static function blueprintKey($phpclass, $versionId)
+    {
+        return $phpclass . '#' . (int)$versionId;
+    }
+
+    /* A version's static data, as the lobby's faction files hold a class's (ShipLoader::getAllShipsStatic,
+       ShipCompactor), plus variantVersionId and the variant's name and owner. $faction: where the client
+       files it - the POOL for the lobby's buy list, the base class's faction for a game's ships. */
+    public static function blueprint(array $version, array $variant, $ownerName, $faction)
+    {
+        $ship = ShipVariant::construct($variant['base_class'], $version, 0, 0, '', 0);
+        foreach ($ship->systems as $system) $system->beforeTurn($ship, 0, 0);
+        Enhancements::setEnhancementOptions($ship);
+        $ship->notesFill();
+        $ship->variantDefinition = null; //the server's business; the client gets the built ship
+        $bp = ShipCompactor::compactShipObject($ship);
+        unset($bp['variantDefinition']);
+        $bp['faction'] = $faction;
+        $bp['variantVersionId'] = (int)$version['id'];
+        $bp['variantName'] = $variant['name'];
+        $bp['variantOwner'] = $ownerName;
+        if (!isset($version['definition']['ship']['shipClass'])) $bp['shipClass'] = $variant['name'];
+        return $bp;
+    }
+
     /** Ids that earlier versions added and the latest no longer has: no new version may add them. */
     public static function retiredIds(array $versions)
     {

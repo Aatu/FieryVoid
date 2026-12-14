@@ -205,8 +205,10 @@ class DBManager
 		   correct 0 for free. arrivalturn/arrivalvia are deliberately left NULL: a reinforcement
 		   is born in hyperspace and unassigned, and both are written later by the server alone. */
 		$isReinforcement = !empty($ship->reinforcement) ? 1 : 0;
-        $sql = "INSERT INTO `tac_ship` (playerid, tacgameid, name, phpclass, rolling, rolled, campaignX, campaignY, campaigngameid, slot, enhvalue, reinforcement) "
-             . "VALUES($userid, $gameid, '" . $this->DBEscape($ship->name) . "', '" . $ship->phpclass . "', 0, 0, 0, 0, 0, $ship->slot, $enhCostTotal, $isReinforcement)";
+		//a ship variant: the version it was bought as (SHIP_VARIANTS_PLAN.md step 4); NULL for the plain class
+		$variantVersion = $ship->variantVersionId === null ? 'NULL' : (int)$ship->variantVersionId;
+        $sql = "INSERT INTO `tac_ship` (playerid, tacgameid, name, phpclass, rolling, rolled, campaignX, campaignY, campaigngameid, slot, enhvalue, reinforcement, variantversionid) "
+             . "VALUES($userid, $gameid, '" . $this->DBEscape($ship->name) . "', '" . $ship->phpclass . "', 0, 0, 0, 0, 0, $ship->slot, $enhCostTotal, $isReinforcement, $variantVersion)";
 
         //   Debug::log($sql);
         $id = $this->insert($sql);
@@ -441,9 +443,11 @@ class DBManager
 		   because gamedata.isReinforcementRow gates on the rule as well as the flag. */
 		$reinforcement = !empty($ship->reinforcement) ? 1 : 0;
 
+		$variantVersion = $ship->variantVersionId === null ? null : (int)$ship->variantVersionId; //a ship variant (SHIP_VARIANTS_PLAN.md step 4)
+
         $sql = "INSERT INTO tac_saved_ship
-                (userid, listid, name, phpclass, flightsize, bulkbuy, enhvalue, reinforcement)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+                (userid, listid, name, phpclass, flightsize, bulkbuy, enhvalue, reinforcement, variantversionid)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
         $stmt = $this->connection->prepare($sql);
         if (!$stmt) {
@@ -454,7 +458,7 @@ class DBManager
         //(MINE_DMG is 0.5/level), and truncating it here made a fleet reload dearer than it
         //was bought. See db/fractionalEnhancementValue.sql.
         $stmt->bind_param(
-            "iissiidi",
+            "iissiidii",
             $userid,
             $listId,
             $shipName,
@@ -462,7 +466,8 @@ class DBManager
             $flightsize,
             $bulkbuy,
             $enhCostTotal,
-            $reinforcement
+            $reinforcement,
+            $variantVersion
         );
 
         if (!$stmt->execute()) {
@@ -696,7 +701,7 @@ class DBManager
 
         $stmt = $this->connection->prepare(
             "SELECT
-                id, userid, name, phpclass, flightsize, bulkbuy, enhvalue, reinforcement
+                id, userid, name, phpclass, flightsize, bulkbuy, enhvalue, reinforcement, variantversionid
             FROM
                 tac_saved_ship
             WHERE
@@ -706,10 +711,19 @@ class DBManager
 
         if ($stmt) {
             $stmt->bind_param('i', $listid);
-            $stmt->bind_result($shipid, $userid, $name, $phpclass, $flightsize, $bulkbuy, $enhvalue, $reinforcement);
+            $stmt->bind_result($shipid, $userid, $name, $phpclass, $flightsize, $bulkbuy, $enhvalue, $reinforcement, $versionid);
             $stmt->execute();
+            $stmt->store_result(); //the variant query below needs the connection while this is open
             while ($stmt->fetch()) {
-                $ship = new $phpclass($shipid, $userid, $name, 1);
+                /* A saved ship variant loads as the version it was saved with. Whether that may still be bought is
+                   decided when the fleet is bought (Manager::buyableVariantVersion: the latest version only, for now
+                   - SHIP_VARIANTS_PLAN.md, saved fleets deferred). A version that is gone: the ship is left out. */
+                $version = null;
+                if ($versionid) {
+                    $version = $this->getShipVariantVersions(array($versionid))[(int)$versionid] ?? null;
+                    if ($version === null || ($version['definition']['base'] ?? null) !== $phpclass) continue;
+                }
+                $ship = ShipVariant::construct($phpclass, $version, $shipid, $userid, $name, 1);
                 if($ship instanceof FighterFlight) $ship->flightSize = $flightsize;
                 //Bulk purchases come back as the ONE unit the lobby bought plus its count,
                 //not as N separate units. Rows written before the column existed default
@@ -6170,6 +6184,16 @@ public function setLastTimeChatChecked($userid, $gameid)
         $has = $stmt->num_rows > 0;
         $stmt->close();
         return $has;
+    }
+
+    /** Player id => username, for the given ids. */
+    public function getPlayerNames(array $ids)
+    {
+        $ids = array_values(array_unique(array_filter(array_map('intval', $ids), function ($id) { return $id > 0; })));
+        if (!$ids) return array();
+        $out = array();
+        foreach ($this->query("SELECT id, username FROM player WHERE id IN (" . implode(',', $ids) . ")") as $row) $out[(int)$row->id] = $row->username;
+        return $out;
     }
 
     public function getPlayerAccessLevel($playerId)
