@@ -31,12 +31,32 @@
             ]
         }
     },
+    "ArtemisAlpha": {
+        "model": "img/3d/ea/artemis.gltf",
+        "scale": 0.6,
+        "height": 25,
+        "text": {
+            "Ship number": {
+                "text": "65"
+            }
+        }
+    },
+    "ArtemisBeta": {
+        "model": "img/3d/ea/artemis.gltf",
+        "scale": 0.6,
+        "height": 25
+    },
+    "ArtemisGamma": {
+        "model": "img/3d/ea/artemis.gltf",
+        "scale": 0.6,
+        "height": 25
+    },
     "AuroraStarfury": {
-        "model": "img/3d/ea/aurora.glb",
+        "model": "img/3d/ea/aurora.gltf",
         "scale": 0.07,
         "height": 25,
         "materials": {
-            "Material.001": "#3a7fd7"
+            "Material.002": "#000000"
         }
     },
     "BadgerStarfuryAM": {
@@ -330,6 +350,11 @@
     "Decurion": {
         "model": "img/3d/centauri/centurion.gltf",
         "scale": 0.85,
+        "height": 25
+    },
+    "Delphi": {
+        "model": "img/3d/ea/delphi.gltf",
+        "scale": 1,
         "height": 25
     },
     "Demos": {
@@ -705,6 +730,11 @@
         "materials": {
             "centauri-hull": "#303b59"
         }
+    },
+    "NovaStarfury": {
+        "model": "img/3d/ea/aurora.gltf",
+        "scale": 0.07,
+        "height": 25
     },
     "Octurion": {
         "model": "img/3d/centauri/octurion.gltf",
@@ -1100,7 +1130,7 @@
         }
     },
     "ThunderboltStarfuryAM": {
-        "model": "img/3d/ea/thunderbolt.glb",
+        "model": "img/3d/ea/thunderbolt.gltf",
         "scale": 0.1,
         "height": 25,
         "materials": {

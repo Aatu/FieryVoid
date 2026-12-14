@@ -127,7 +127,7 @@
 		{
 			"bufferView":0,
 			"componentType":5126,
-			"count":7275,
+			"count":7273,
 			"max":[
 				9.345354080200195,
 				17.74734878540039,
@@ -143,19 +143,19 @@
 		{
 			"bufferView":1,
 			"componentType":5126,
-			"count":7275,
+			"count":7273,
 			"type":"VEC3"
 		},
 		{
 			"bufferView":2,
 			"componentType":5126,
-			"count":7275,
+			"count":7273,
 			"type":"VEC2"
 		},
 		{
 			"bufferView":3,
 			"componentType":5123,
-			"count":21906,
+			"count":21903,
 			"type":"SCALAR"
 		},
 		{
@@ -230,74 +230,74 @@
 	"bufferViews":[
 		{
 			"buffer":0,
-			"byteLength":87300,
+			"byteLength":87276,
 			"byteOffset":0,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":87300,
-			"byteOffset":87300,
+			"byteLength":87276,
+			"byteOffset":87276,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":58200,
-			"byteOffset":174600,
+			"byteLength":58184,
+			"byteOffset":174552,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":43812,
-			"byteOffset":232800,
+			"byteLength":43806,
+			"byteOffset":232736,
 			"target":34963
 		},
 		{
 			"buffer":0,
 			"byteLength":24840,
-			"byteOffset":276612,
+			"byteOffset":276544,
 			"target":34962
 		},
 		{
 			"buffer":0,
 			"byteLength":24840,
-			"byteOffset":301452,
+			"byteOffset":301384,
 			"target":34962
 		},
 		{
 			"buffer":0,
 			"byteLength":16560,
-			"byteOffset":326292,
+			"byteOffset":326224,
 			"target":34962
 		},
 		{
 			"buffer":0,
 			"byteLength":11004,
-			"byteOffset":342852,
+			"byteOffset":342784,
 			"target":34963
 		},
 		{
 			"buffer":0,
 			"byteLength":6288,
-			"byteOffset":353856,
+			"byteOffset":353788,
 			"target":34962
 		},
 		{
 			"buffer":0,
 			"byteLength":6288,
-			"byteOffset":360144,
+			"byteOffset":360076,
 			"target":34962
 		},
 		{
 			"buffer":0,
 			"byteLength":4192,
-			"byteOffset":366432,
+			"byteOffset":366364,
 			"target":34962
 		},
 		{
 			"buffer":0,
 			"byteLength":4308,
-			"byteOffset":370624,
+			"byteOffset":370556,
 			"target":34963
 		}
 	],
@@ -309,7 +309,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":374932,
+			"byteLength":374864,
 			"uri":"shokos.bin"
 		}
 	]
