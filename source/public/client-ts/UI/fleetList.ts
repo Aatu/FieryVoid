@@ -645,6 +645,41 @@ return {
             totalCurrValue += reinfPoints;
         }
 
+        /* A DELAYED DEPLOYMENT SLOT'S UNITS, SEEN FROM OUTSIDE ITS TEAM (user ruling 2026-12-14): the
+           same one-row summary as the hyperspace row above, for the same reason and from the same
+           server sweep (TacGamedata::hideHyperspaceReinforcements now also deletes a delayed slot's
+           units from an opponent's payload until its Deploys Turn). Delayed slots used to list their
+           whole fleet to everybody from turn 1 - they were the old way of doing reinforcements.
+           Its own pair of fields rather than reinforcementCount because the two say different
+           things: the arrival turn of a delayed slot is public (the header's "Deploys T" chip), a
+           reinforcement's is not. Points go into the header total, as above. */
+        let delayedCount = parseInt(slot.delayedCount, 10) || 0;
+        let delayedPoints = parseInt(slot.delayedPoints, 10) || 0;
+        if (delayedCount > 0) {
+            fleetlistline = template.clone(true);
+            //Not clickable and no `unitrow`, exactly as the hyperspace row: there is no unit behind it.
+            //It is off the board, so it carries the .hyperspace cell class the "On map only" filter reads.
+            fleetlistline.addClass("reinfrow");
+            fleetlistline.attr("data-sort-name", "delayed deployment");
+            fleetlistline.attr("data-sort-class", "");
+            fleetlistline.attr("data-sort-type", "unknown");
+            fleetlistline.attr("data-sort-ini", 9999);
+            fleetlistline.attr("data-sort-value", delayedPoints);
+            fleetlistline.html(
+                "<span>" +
+                "<span class='shipname hyperspace' style='cursor:default;' title='Delayed deployment: these units arrive on Turn " + slot.depavailable + "'>Delayed Deployment</span>" +
+                "<span class='shipclass hyperspace'>" + delayedCount + (delayedCount === 1 ? " unit" : " units") + "</span>" +
+                "<span class='shiptype hyperspace'>Unknown</span>" +
+                "<span class='initiative hyperspace'>&mdash;</span>" +
+                "<span class='value hyperspace'>" + delayedPoints + "CP</span>" +
+                "<span class='shipstatus'></span></span>"
+            );
+            fleetlistline.appendTo(fleetlisttable);
+
+            totalBaseValue += delayedPoints;
+            totalCurrValue += delayedPoints;
+        }
+
         //Chameleon Sensor Suite: a disguised ship is valued off the simulacrum blueprint this viewer
         //was served, so a simulacrum dearer than the real hull inflates the total above what the slot
         //could legally spend — a fleet costing more than its budget is impossible, not just odd, and
@@ -1068,8 +1103,8 @@ return {
                 /* REINFORCEMENTS_PLAN.md - a reinforcement still WAITING IN HYPERSPACE. Every other
                    list in the game drops it for free off getTurnDeployed's 999, but the fleet list
                    is deliberately the one that shows a fleet in FULL - that is how a late slot's
-                   ships appear under a "[Deploys on Turn N]" header from turn 1 - so it needs
-                   telling explicitly.
+                   ships appear under a "Deploys T N" header from turn 1 (to their own team; since
+                   2026-12-14 everybody else gets a summary row) - so it needs telling explicitly.
                    The row STAYS: this is the owner's own list, they paid for these units and need
                    to see what is still waiting (and its points are already in the fleet totals
                    above). It is an ENEMY's copy that must not show them at all, and that is done
