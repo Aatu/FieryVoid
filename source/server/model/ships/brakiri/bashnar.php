@@ -46,34 +46,34 @@ class Bashnar extends BaseShip{
 	//$t4r->displayName = "Port/Stb Thrust";
 	//$t2r->displayName = "Main Thrust";
 
-        $this->addPrimarySystem(new Reactor(3, 15, 0, 2));
-        $this->addPrimarySystem(new CnC(4, 12, 0, 0));
-        $this->addPrimarySystem(new Scanner(3, 16, 2, 4));
-        $this->addPrimarySystem(new Engine(3, 16, 0, 6, 3));
-	$this->addPrimarySystem(new Hangar(2, 8));
+        $this->addPrimarySystem(0, new Reactor(3, 15, 0, 2));
+        $this->addPrimarySystem(1, new CnC(4, 12, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(3, 16, 2, 4));
+        $this->addPrimarySystem(3, new Engine(3, 16, 0, 6, 3));
+	$this->addPrimarySystem(4, new Hangar(2, 8));
    
-        $this->addFrontSystem(new GraviticBolt(3, 5, 2, 240, 60));
-        $this->addFrontSystem(new GraviticBolt(3, 5, 2, 300, 120));
+        $this->addFrontSystem(5, new GraviticBolt(3, 5, 2, 240, 60));
+        $this->addFrontSystem(6, new GraviticBolt(3, 5, 2, 300, 120));
 
-        $this->addAftSystem(new GraviticBolt(3, 5, 2, 120, 300));
-        $this->addAftSystem(new GraviticBolt(3, 5, 2, 60, 240));
+        $this->addAftSystem(7, new GraviticBolt(3, 5, 2, 120, 300));
+        $this->addAftSystem(8, new GraviticBolt(3, 5, 2, 60, 240));
 
-        $this->addFrontSystem($t1l);
-        $this->addLeftSystem(new Hangar(3, 6));
-        $this->addLeftSystem($t3l);
-        $this->addAftSystem($t2l);
+        $this->addFrontSystem(9, $t1l);
+        $this->addLeftSystem(10, new Hangar(3, 6));
+        $this->addLeftSystem(11, $t3l);
+        $this->addAftSystem(12, $t2l);
 
-        $this->addFrontSystem($t1r);
-        $this->addRightSystem(new Hangar(3, 6));
-        $this->addRightSystem($t4r);
-        $this->addAftSystem($t2r);
+        $this->addFrontSystem(13, $t1r);
+        $this->addRightSystem(14, new Hangar(3, 6));
+        $this->addRightSystem(15, $t4r);
+        $this->addAftSystem(16, $t2r);
         
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure(4, 32));
-        $this->addAftSystem(new Structure(4, 32));
-        $this->addLeftSystem(new Structure(4, 40));
-        $this->addRightSystem(new Structure(4, 40));
-        $this->addPrimarySystem(new Structure(4, 64));
+        $this->addFrontSystem(17, new Structure(4, 32));
+        $this->addAftSystem(18, new Structure(4, 32));
+        $this->addLeftSystem(19, new Structure(4, 40));
+        $this->addRightSystem(20, new Structure(4, 40));
+        $this->addPrimarySystem(22, new Structure(4, 64));
 	    
 	$this->hitChart = array(
                 0=> array(

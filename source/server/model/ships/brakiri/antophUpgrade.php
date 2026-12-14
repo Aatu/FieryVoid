@@ -25,30 +25,30 @@ class AntophUpgrade extends HeavyCombatVessel{
 
         $this->gravitic = true;
 
-        $this->addPrimarySystem(new Reactor(5, 18, 0, 0));
-        $this->addPrimarySystem(new CnC(6, 12, 0, 0));
-        $this->addPrimarySystem(new Scanner(5, 12, 6, 7));
-        $this->addPrimarySystem(new Engine(5, 14, 0, 12, 3));
-        $this->addPrimarySystem(new Hangar(4, 2, 1));
-        $this->addPrimarySystem(new GraviticThruster(3, 13, 0, 5, 3));
-        $this->addPrimarySystem(new GraviticThruster(3, 13, 0, 5, 4));
-        $this->addPrimarySystem(new GraviticCannon(4, 6, 5, 240, 0));
-        $this->addPrimarySystem(new GraviticCannon(4, 6, 5, 0, 120));
+        $this->addPrimarySystem(0, new Reactor(5, 18, 0, 0));
+        $this->addPrimarySystem(1, new CnC(6, 12, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(5, 12, 6, 7));
+        $this->addPrimarySystem(3, new Engine(5, 14, 0, 12, 3));
+        $this->addPrimarySystem(4, new Hangar(4, 2, 1));
+        $this->addPrimarySystem(5, new GraviticThruster(3, 13, 0, 5, 3));
+        $this->addPrimarySystem(6, new GraviticThruster(3, 13, 0, 5, 4));
+        $this->addPrimarySystem(7, new GraviticCannon(4, 6, 5, 240, 0));
+        $this->addPrimarySystem(8, new GraviticCannon(4, 6, 5, 0, 120));
         
-        $this->addFrontSystem(new GraviticThruster(4, 8, 0, 3, 1));
-        $this->addFrontSystem(new GraviticThruster(4, 8, 0, 3, 1));
-        $this->addFrontSystem(new GravitonPulsar(3, 5, 2, 240, 60));
-        $this->addFrontSystem(new GravitonBeam(5, 8, 8, 300, 60));
-        $this->addFrontSystem(new GravitonPulsar(3, 5, 2, 300, 120));
+        $this->addFrontSystem(9, new GraviticThruster(4, 8, 0, 3, 1));
+        $this->addFrontSystem(10, new GraviticThruster(4, 8, 0, 3, 1));
+        $this->addFrontSystem(11, new GravitonPulsar(3, 5, 2, 240, 60));
+        $this->addFrontSystem(12, new GravitonBeam(5, 8, 8, 300, 60));
+        $this->addFrontSystem(13, new GravitonPulsar(3, 5, 2, 300, 120));
         
-        $this->addAftSystem(new GravitonPulsar(3, 5, 2, 120, 240));
-        $this->addAftSystem(new GraviticThruster(4, 12, 0, 6, 2));
-        $this->addAftSystem(new GraviticThruster(4, 12, 0, 6, 2));
+        $this->addAftSystem(14, new GravitonPulsar(3, 5, 2, 120, 240));
+        $this->addAftSystem(15, new GraviticThruster(4, 12, 0, 6, 2));
+        $this->addAftSystem(16, new GraviticThruster(4, 12, 0, 6, 2));
         
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure( 5, 48));
-        $this->addAftSystem(new Structure( 5, 48));
-        $this->addPrimarySystem(new Structure( 5, 33 ));
+        $this->addFrontSystem(17, new Structure( 5, 48));
+        $this->addAftSystem(18, new Structure( 5, 48));
+        $this->addPrimarySystem(20, new Structure( 5, 33 ));
 		
 		$this->hitChart = array(
 			0=> array(

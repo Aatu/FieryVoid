@@ -36,48 +36,48 @@ class triadArchangel extends BaseShip{
 		/*Triad use their own enhancement set */		
 		Enhancements::nonstandardEnhancementSet($this, 'TriadShip');
 
-		$this->addPrimarySystem(new Reactor(8, 25, 0, 0));//armor, structure, power req, output
+		$this->addPrimarySystem(0, new Reactor(8, 25, 0, 0));//armor, structure, power req, output
         $cnc = new CnC(8, 24, 0, 0);
 			$cnc->addTriad(); //Triad Command Node
-			$this->addPrimarySystem($cnc);
+			$this->addPrimarySystem(1, $cnc);
 //		$scanner = new Scanner(8, 24, 0, 15);
 //			$scanner->markAdvanced();
 //			$this->addPrimarySystem($scanner);			
         $scanner = new ElintScanner(8, 24, 0, 15);  //a regular ELINT ship - neither Constrained nor Jealous
 			$scanner->markAdvanced();
-			$this->addPrimarySystem($scanner);	        
-		$this->addPrimarySystem(new Engine(8, 25, 0, 18, 3));
+			$this->addPrimarySystem(2, $scanner);	        
+		$this->addPrimarySystem(3, new Engine(8, 25, 0, 18, 3));
 //        $this->addPrimarySystem(new StructureSelfRepair(8, 24, 24)); //armor, structure, output
-        $this->addPrimarySystem(new CoopStructureSelfRepair(8, 24, 24)); //armor, structure, output
-        $this->addPrimarySystem(new SelfRepair(8, 18, 8)); //armor, structure, output
-        $this->addPrimarySystem(new FlareGenerator(8, 16, 8, 0, 360));	
+        $this->addPrimarySystem(4, new CoopStructureSelfRepair(8, 24, 24)); //armor, structure, output
+        $this->addPrimarySystem(5, new SelfRepair(8, 18, 8)); //armor, structure, output
+        $this->addPrimarySystem(6, new FlareGenerator(8, 16, 8, 0, 360));	
 		
-        $this->addFrontSystem(new GraviticThruster(8, 13, 0, 5, 1));		
-        $this->addFrontSystem(new GraviticThruster(8, 13, 0, 5, 1));		
-        $this->addFrontSystem(new GraviticThruster(8, 13, 0, 5, 1));		
-        $this->addFrontSystem(new PhotonicPrismBeam(8, 24, 8, 270, 90));	
-        $this->addFrontSystem(new PhotonicPrismBeam(8, 24, 8, 270, 90));	
-        $this->addFrontSystem(new NeutronBurst(6, 12, 4, 240, 360));	
-        $this->addFrontSystem(new NeutronBurst(6, 12, 4, 0, 120));	
+        $this->addFrontSystem(7, new GraviticThruster(8, 13, 0, 5, 1));		
+        $this->addFrontSystem(8, new GraviticThruster(8, 13, 0, 5, 1));		
+        $this->addFrontSystem(9, new GraviticThruster(8, 13, 0, 5, 1));		
+        $this->addFrontSystem(10, new PhotonicPrismBeam(8, 24, 8, 270, 90));	
+        $this->addFrontSystem(11, new PhotonicPrismBeam(8, 24, 8, 270, 90));	
+        $this->addFrontSystem(12, new NeutronBurst(6, 12, 4, 240, 360));	
+        $this->addFrontSystem(13, new NeutronBurst(6, 12, 4, 0, 120));	
 
-		$this->addAftSystem(new GraviticThruster(8, 20, 0, 6, 2));
-		$this->addAftSystem(new GraviticThruster(8, 20, 0, 6, 2));
-		$this->addAftSystem(new GraviticThruster(8, 20, 0, 6, 2));
-        $this->addAftSystem(new PhotonicPrismBeam(8, 24, 8, 90, 270));	
-		$this->addAftSystem((new JumpEngine(8, 25, 5, 8))->markAncient());        
+		$this->addAftSystem(14, new GraviticThruster(8, 20, 0, 6, 2));
+		$this->addAftSystem(15, new GraviticThruster(8, 20, 0, 6, 2));
+		$this->addAftSystem(16, new GraviticThruster(8, 20, 0, 6, 2));
+        $this->addAftSystem(17, new PhotonicPrismBeam(8, 24, 8, 90, 270));	
+		$this->addAftSystem(18, (new JumpEngine(8, 25, 5, 8))->markAncient());        
 
-        $this->addLeftSystem(new GraviticThruster(8, 25, 0, 8, 3)); 		
-        $this->addLeftSystem(new PhotonicPrismBeam(8, 24, 8, 210, 30));	
+        $this->addLeftSystem(19, new GraviticThruster(8, 25, 0, 8, 3)); 		
+        $this->addLeftSystem(20, new PhotonicPrismBeam(8, 24, 8, 210, 30));	
 
-        $this->addRightSystem(new GraviticThruster(8, 25, 0, 8, 4)); 				
-        $this->addRightSystem(new PhotonicPrismBeam(8, 24, 8, 330, 150));	
+        $this->addRightSystem(21, new GraviticThruster(8, 25, 0, 8, 4)); 				
+        $this->addRightSystem(22, new PhotonicPrismBeam(8, 24, 8, 330, 150));	
 
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure( 8, 90));
-        $this->addAftSystem(new Structure( 8, 90));
-        $this->addLeftSystem(new Structure( 8, 80));
-        $this->addRightSystem(new Structure( 8, 80));
-        $this->addPrimarySystem(new Structure( 9, 75 ));
+        $this->addFrontSystem(23, new Structure( 8, 90));
+        $this->addAftSystem(24, new Structure( 8, 90));
+        $this->addLeftSystem(25, new Structure( 8, 80));
+        $this->addRightSystem(26, new Structure( 8, 80));
+        $this->addPrimarySystem(28, new Structure( 9, 75 ));
 	
 		$this->hitChart = array(
 			0=> array( //PRIMARY

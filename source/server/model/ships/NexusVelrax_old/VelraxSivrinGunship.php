@@ -24,31 +24,31 @@ class VelraxSivrinGunship extends HeavyCombatVesselLeftRight{
         $this->pivotcost = 2;
         $this->iniativebonus = 30;
 
-        $this->addPrimarySystem(new Reactor(4, 20, 0, 0));
-        $this->addPrimarySystem(new CnC(4, 12, 0, 0));
-        $this->addPrimarySystem(new Scanner(4, 12, 6, 6));
-        $this->addPrimarySystem(new Engine(4, 13, 0, 8, 4));
-        $this->addPrimarySystem(new Hangar(1, 2, 2));
-		$this->addFrontSystem(new MediumPlasma(3, 5, 3, 300, 60));
-        $this->addAftSystem(new Thruster(3, 15, 0, 6, 1));
-        $this->addAftSystem(new Thruster(4, 20, 0, 8, 2));
+        $this->addPrimarySystem(0, new Reactor(4, 20, 0, 0));
+        $this->addPrimarySystem(1, new CnC(4, 12, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(4, 12, 6, 6));
+        $this->addPrimarySystem(3, new Engine(4, 13, 0, 8, 4));
+        $this->addPrimarySystem(4, new Hangar(1, 2, 2));
+		$this->addFrontSystem(5, new MediumPlasma(3, 5, 3, 300, 60));
+        $this->addAftSystem(6, new Thruster(3, 15, 0, 6, 1));
+        $this->addAftSystem(7, new Thruster(4, 20, 0, 8, 2));
 
-        $this->addLeftSystem(new NexusLaserSpear(3, 5, 3, 240, 360));
-        $this->addLeftSystem(new NexusLaserSpear(3, 5, 3, 240, 360));
-        $this->addLeftSystem(new NexusTwinIonGun(2, 4, 4, 180, 360));
-		$this->addLeftSystem(new MediumPlasma(3, 5, 3, 180, 360));
-        $this->addLeftSystem(new Thruster(3, 12, 0, 4, 3));
+        $this->addLeftSystem(8, new NexusLaserSpear(3, 5, 3, 240, 360));
+        $this->addLeftSystem(9, new NexusLaserSpear(3, 5, 3, 240, 360));
+        $this->addLeftSystem(10, new NexusTwinIonGun(2, 4, 4, 180, 360));
+		$this->addLeftSystem(11, new MediumPlasma(3, 5, 3, 180, 360));
+        $this->addLeftSystem(12, new Thruster(3, 12, 0, 4, 3));
 
-        $this->addRightSystem(new NexusLaserSpear(3, 5, 3, 0, 120));
-        $this->addRightSystem(new NexusLaserSpear(3, 5, 3, 0, 120));
-        $this->addRightSystem(new NexusTwinIonGun(2, 4, 4, 0, 180));
-		$this->addRightSystem(new MediumPlasma(3, 5, 3, 0, 180));
-        $this->addRightSystem(new Thruster(3, 12, 0, 4, 4));
+        $this->addRightSystem(13, new NexusLaserSpear(3, 5, 3, 0, 120));
+        $this->addRightSystem(14, new NexusLaserSpear(3, 5, 3, 0, 120));
+        $this->addRightSystem(15, new NexusTwinIonGun(2, 4, 4, 0, 180));
+		$this->addRightSystem(16, new MediumPlasma(3, 5, 3, 0, 180));
+        $this->addRightSystem(17, new Thruster(3, 12, 0, 4, 4));
 
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addPrimarySystem(new Structure(3, 50));
-        $this->addLeftSystem(new Structure(3, 50));
-        $this->addRightSystem(new Structure(3, 50));
+        $this->addPrimarySystem(19, new Structure(3, 50));
+        $this->addLeftSystem(20, new Structure(3, 50));
+        $this->addRightSystem(21, new Structure(3, 50));
     
             $this->hitChart = array(
         		0=> array(

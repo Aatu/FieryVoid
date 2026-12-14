@@ -43,44 +43,44 @@ class DarganChameleon extends BaseShip{
 	    $this->notes = 'Chameleon Sensors - ELINT array that can also disguise this ship as another vessel.';
 	    $this->notes .= '<br>Rutarian-capable.';
 
-        $this->addPrimarySystem(new Reactor(6, 22, 0, 0));
-        $this->addPrimarySystem(new CnC(7, 18, 0, 0));
-        $this->addPrimarySystem(new ChameleonSensors(6, 20, 4, 10)); //replaces ElintScanner IN PLACE - system ids are construction-order positional, do not move this line
-        $this->addPrimarySystem(new Engine(6, 20, 0, 12, 2));
-	$this->addPrimarySystem(new Hangar(6, 14));
-        $this->addPrimarySystem(new TwinArray(4, 6, 2, 90, 270));
+        $this->addPrimarySystem(0, new Reactor(6, 22, 0, 0));
+        $this->addPrimarySystem(1, new CnC(7, 18, 0, 0));
+        $this->addPrimarySystem(2, new ChameleonSensors(6, 20, 4, 10)); //replaces ElintScanner IN PLACE - system ids are construction-order positional, do not move this line
+        $this->addPrimarySystem(3, new Engine(6, 20, 0, 12, 2));
+	$this->addPrimarySystem(4, new Hangar(6, 14));
+        $this->addPrimarySystem(5, new TwinArray(4, 6, 2, 90, 270));
 
 
-        $this->addFrontSystem(new TwinArray(3, 6, 2, 180, 60));
-        $this->addFrontSystem(new TwinArray(3, 6, 2, 180, 60));
-	$this->addFrontSystem(new TwinArray(3, 6, 2, 300, 180));
-	$this->addFrontSystem(new TwinArray(3, 6, 2, 300, 180));
-        $this->addFrontSystem(new Mattercannon(3, 7, 4, 300, 60));
-        $this->addFrontSystem(new Thruster(5, 10, 0, 3, 1));
-        $this->addFrontSystem(new Thruster(5, 10, 0, 3, 1));
+        $this->addFrontSystem(6, new TwinArray(3, 6, 2, 180, 60));
+        $this->addFrontSystem(7, new TwinArray(3, 6, 2, 180, 60));
+	$this->addFrontSystem(8, new TwinArray(3, 6, 2, 300, 180));
+	$this->addFrontSystem(9, new TwinArray(3, 6, 2, 300, 180));
+        $this->addFrontSystem(10, new Mattercannon(3, 7, 4, 300, 60));
+        $this->addFrontSystem(11, new Thruster(5, 10, 0, 3, 1));
+        $this->addFrontSystem(12, new Thruster(5, 10, 0, 3, 1));
 
-        $this->addAftSystem(new JumpEngine(5, 20, 3, 16));
-        $this->addAftSystem(new Thruster(4, 8, 0, 3, 2));
-	$this->addAftSystem(new Thruster(5, 14, 0, 6, 2));
-        $this->addAftSystem(new Thruster(4, 8, 0, 3, 2));
+        $this->addAftSystem(13, new JumpEngine(5, 20, 3, 16));
+        $this->addAftSystem(14, new Thruster(4, 8, 0, 3, 2));
+	$this->addAftSystem(15, new Thruster(5, 14, 0, 6, 2));
+        $this->addAftSystem(16, new Thruster(4, 8, 0, 3, 2));
 
-	$this->addLeftSystem(new BattleLaser(3, 6, 6, 240, 0));
-	$this->addLeftSystem(new Mattercannon(3, 7, 4, 240, 0));
-	$this->addLeftSystem(new Thruster(5, 15, 0, 5, 3));
+	$this->addLeftSystem(17, new BattleLaser(3, 6, 6, 240, 0));
+	$this->addLeftSystem(18, new Mattercannon(3, 7, 4, 240, 0));
+	$this->addLeftSystem(19, new Thruster(5, 15, 0, 5, 3));
 
-	$this->addRightSystem(new BattleLaser(3, 6, 6, 0, 120));
-	$this->addRightSystem(new Mattercannon(3, 7, 4, 0, 120));
-	$this->addRightSystem(new Thruster(5, 15, 0, 5, 4));
+	$this->addRightSystem(20, new BattleLaser(3, 6, 6, 0, 120));
+	$this->addRightSystem(21, new Mattercannon(3, 7, 4, 0, 120));
+	$this->addRightSystem(22, new Thruster(5, 15, 0, 5, 4));
 
 
 
 
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure( 5, 44));
-        $this->addAftSystem(new Structure( 5, 44));
-        $this->addLeftSystem(new Structure( 5, 52));
-        $this->addRightSystem(new Structure( 5, 52));
-        $this->addPrimarySystem(new Structure( 7, 39));
+        $this->addFrontSystem(23, new Structure( 5, 44));
+        $this->addAftSystem(24, new Structure( 5, 44));
+        $this->addLeftSystem(25, new Structure( 5, 52));
+        $this->addRightSystem(26, new Structure( 5, 52));
+        $this->addPrimarySystem(28, new Structure( 7, 39));
 
 
 

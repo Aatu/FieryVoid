@@ -26,55 +26,55 @@ class TrekMazeriteShip extends MediumShip{
         $this->pivotcost = 2;
         $this->iniativebonus =  11 *5; 
 
-        $this->addPrimarySystem(new Reactor(4, 16, 0, 2));
-        $this->addPrimarySystem(new CnC(4, 9, 0, 0));
-        $this->addPrimarySystem(new Scanner(4, 10, 4, 4));
-        $this->addPrimarySystem(new Hangar(3, 2));
+        $this->addPrimarySystem(0, new Reactor(4, 16, 0, 2));
+        $this->addPrimarySystem(1, new CnC(4, 9, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(4, 10, 4, 4));
+        $this->addPrimarySystem(3, new Hangar(3, 2));
 	$impulseDrive = new TrekImpulseDrive(4,18,0,0,2); //Impulse Drive is an engine in its own right, in addition to serving as hub for Nacelle output: $armour, $maxhealth, $powerReq, $output, $boostEfficiency
 
 	$maingun = new SWMediumTLaser(2, 240, 120, 2);
 	$maingun->displayName = "Mazerite Particle Gun";
-	$this->addFrontSystem($maingun);
+	$this->addFrontSystem(4, $maingun);
 	$maingun = new SWMediumTLaser(2, 240, 120, 2);
 	$maingun->displayName = "Mazerite Particle Gun";
-	$this->addFrontSystem($maingun);
+	$this->addFrontSystem(5, $maingun);
 	$lightgun = new SWMediumLaser(2, 240, 120, 3);
 	$lightgun->displayName = "Mazerite Light Particle Gun";
-	$this->addFrontSystem($lightgun);
+	$this->addFrontSystem(6, $lightgun);
 
 
 		$warpNacelle = new TrekWarpDrive(3, 12, 0, 3); //armor, structure, power usage, impulse output
 		$impulseDrive->addThruster($warpNacelle);
-		$this->addAftSystem($warpNacelle);
+		$this->addAftSystem(7, $warpNacelle);
 		$warpNacelle = new TrekWarpDrive(3, 12, 0, 3); //armor, structure, power usage, impulse output
 		$impulseDrive->addThruster($warpNacelle);
-		$this->addAftSystem($warpNacelle);
+		$this->addAftSystem(8, $warpNacelle);
 
 	$lightgun = new SWMediumLaser(2, 120, 360, 3);
 	$lightgun->displayName = "Mazerite Light Particle Gun";
-	$this->addAftSystem($lightgun);
+	$this->addAftSystem(9, $lightgun);
 	$lightgun = new SWMediumLaser(2, 0, 240, 3);
 	$lightgun->displayName = "Mazerite Light Particle Gun";
-	$this->addAftSystem($lightgun);
+	$this->addAftSystem(10, $lightgun);
 
 		$projection = new TrekShieldProjection(1, 12, 4, 0, 360, 'A');//parameters: $armor, $maxhealth, $rating, $arc from/to - F/A/L/R suggests whether to use left or right graphics
 			$projector = new TrekShieldProjector(1, 4, 1, 1, 0, 360, 'A'); //parameters: $armor, $maxhealth, $power used, $rating, $arc from/to - F/A/L/R suggests whether to use left or right graphics
 			$projection->addProjector($projector);
-			$this->addAftSystem($projector);
+			$this->addAftSystem(11, $projector);
 			$projector = new TrekShieldProjector(1, 4, 1, 1, 0, 360, 'A'); //parameters: $armor, $maxhealth, $power used, $rating, $arc from/to - F/A/L/R suggests whether to use left or right graphics
 			$projection->addProjector($projector);
-			$this->addAftSystem($projector);
-		$this->addAftSystem($projection);
+			$this->addAftSystem(12, $projector);
+		$this->addAftSystem(13, $projection);
 
 		
 		//technical thrusters - unlimited, like for LCVs		
-		$this->addFrontSystem(new InvulnerableThruster(99, 1, 0, 99, 1)); //unhitable and with unlimited thrust allowance
-		$this->addAftSystem(new InvulnerableThruster(99, 1, 0, 99, 2)); //unhitable and with unlimited thrust allowance   
-		$this->addPrimarySystem(new InvulnerableThruster(99, 1, 0, 99, 3)); //unhitable and with unlimited thrust allowance
-		$this->addPrimarySystem(new InvulnerableThruster(99, 1, 0, 99, 4)); //unhitable and with unlimited thrust allowance
-        $this->addPrimarySystem($impulseDrive);
+		$this->addFrontSystem(14, new InvulnerableThruster(99, 1, 0, 99, 1)); //unhitable and with unlimited thrust allowance
+		$this->addAftSystem(15, new InvulnerableThruster(99, 1, 0, 99, 2)); //unhitable and with unlimited thrust allowance   
+		$this->addPrimarySystem(16, new InvulnerableThruster(99, 1, 0, 99, 3)); //unhitable and with unlimited thrust allowance
+		$this->addPrimarySystem(17, new InvulnerableThruster(99, 1, 0, 99, 4)); //unhitable and with unlimited thrust allowance
+        $this->addPrimarySystem(18, $impulseDrive);
 
-        $this->addPrimarySystem(new Structure(4, 33));
+        $this->addPrimarySystem(20, new Structure(4, 33));
 
 	//d20 hit chart
 	$this->hitChart = array(

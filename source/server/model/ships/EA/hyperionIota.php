@@ -31,46 +31,46 @@ class HyperionIota extends BaseShip{
 		
         
          
-        $this->addPrimarySystem(new Reactor(5, 25, 0, 12));
-        $this->addPrimarySystem(new CnC(5, 16, 0, 0));
-        $this->addPrimarySystem(new Scanner(5, 20, 4, 8));
-        $this->addPrimarySystem(new Engine(6, 18, 0, 7, 4));
-		$this->addPrimarySystem(new Hangar(5, 2, 2));
-        $this->addPrimarySystem(new StdParticleBeam(2, 4, 1, 0, 360));
-		$this->addPrimarySystem(new StdParticleBeam(2, 4, 1, 0, 360));
-		$this->addPrimarySystem(new StdParticleBeam(2, 4, 1, 0, 360));
+        $this->addPrimarySystem(0, new Reactor(5, 25, 0, 12));
+        $this->addPrimarySystem(1, new CnC(5, 16, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(5, 20, 4, 8));
+        $this->addPrimarySystem(3, new Engine(6, 18, 0, 7, 4));
+		$this->addPrimarySystem(4, new Hangar(5, 2, 2));
+        $this->addPrimarySystem(5, new StdParticleBeam(2, 4, 1, 0, 360));
+		$this->addPrimarySystem(6, new StdParticleBeam(2, 4, 1, 0, 360));
+		$this->addPrimarySystem(7, new StdParticleBeam(2, 4, 1, 0, 360));
         
 		
-        $this->addFrontSystem(new Thruster(3, 10, 0, 4, 1));
-        $this->addFrontSystem(new Thruster(3, 10, 0, 4, 1));
-		$this->addFrontSystem(new MediumPlasma(3, 5, 3, 300, 60));
-		$this->addFrontSystem(new MediumPlasma(3, 5, 3, 300, 60));
-		$this->addFrontSystem(new MediumPulse(3, 6, 3, 240, 120));
-        $this->addFrontSystem(new InterceptorMkI(2, 4, 1, 240, 60));
-        $this->addFrontSystem(new InterceptorMkI(2, 4, 1, 300, 120));
+        $this->addFrontSystem(8, new Thruster(3, 10, 0, 4, 1));
+        $this->addFrontSystem(9, new Thruster(3, 10, 0, 4, 1));
+		$this->addFrontSystem(10, new MediumPlasma(3, 5, 3, 300, 60));
+		$this->addFrontSystem(11, new MediumPlasma(3, 5, 3, 300, 60));
+		$this->addFrontSystem(12, new MediumPulse(3, 6, 3, 240, 120));
+        $this->addFrontSystem(13, new InterceptorMkI(2, 4, 1, 240, 60));
+        $this->addFrontSystem(14, new InterceptorMkI(2, 4, 1, 300, 120));
 
-		$this->addAftSystem(new Thruster(4, 12, 0, 4, 2));
-		$this->addAftSystem(new Thruster(4, 12, 0, 4, 2));
-		$this->addAftSystem(new Thruster(4, 12, 0, 4, 2));
-        $this->addAftSystem(new Engine(4, 11, 0, 5, 3));
-		$this->addAftSystem(new InterceptorMkI(2, 4, 1, 120, 300));
-        $this->addAftSystem(new InterceptorMkI(2, 4, 1, 60, 240));
+		$this->addAftSystem(15, new Thruster(4, 12, 0, 4, 2));
+		$this->addAftSystem(16, new Thruster(4, 12, 0, 4, 2));
+		$this->addAftSystem(17, new Thruster(4, 12, 0, 4, 2));
+        $this->addAftSystem(18, new Engine(4, 11, 0, 5, 3));
+		$this->addAftSystem(19, new InterceptorMkI(2, 4, 1, 120, 300));
+        $this->addAftSystem(20, new InterceptorMkI(2, 4, 1, 60, 240));
         
-		$this->addLeftSystem(new Thruster(3, 15, 0, 6, 3));
-		$this->addLeftSystem(new HeavyLaser(4, 8, 6, 300, 0));
-		$this->addLeftSystem(new MediumPulse(3, 6, 3, 180, 0));
+		$this->addLeftSystem(21, new Thruster(3, 15, 0, 6, 3));
+		$this->addLeftSystem(22, new HeavyLaser(4, 8, 6, 300, 0));
+		$this->addLeftSystem(23, new MediumPulse(3, 6, 3, 180, 0));
 		
-		$this->addRightSystem(new Thruster(3, 15, 0, 6, 4));
-		$this->addRightSystem(new HeavyLaser(4, 8, 6, 0, 60));
-		$this->addRightSystem(new MediumPulse(3, 6, 3, 0, 180));
+		$this->addRightSystem(24, new Thruster(3, 15, 0, 6, 4));
+		$this->addRightSystem(25, new HeavyLaser(4, 8, 6, 0, 60));
+		$this->addRightSystem(26, new MediumPulse(3, 6, 3, 0, 180));
         
         
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure( 6, 52));
-        $this->addAftSystem(new Structure( 4, 42));
-        $this->addLeftSystem(new Structure( 4, 60));
-        $this->addRightSystem(new Structure( 4, 60));
-        $this->addPrimarySystem(new Structure( 5, 54));
+        $this->addFrontSystem(27, new Structure( 6, 52));
+        $this->addAftSystem(28, new Structure( 4, 42));
+        $this->addLeftSystem(29, new Structure( 4, 60));
+        $this->addRightSystem(30, new Structure( 4, 60));
+        $this->addPrimarySystem(32, new Structure( 5, 54));
 
 
             $this->hitChart = array(

@@ -35,7 +35,7 @@ class CarranaAM extends SmallStarBaseThreeSections{
 
         //ammo magazine itself (AND its missile options)
         $ammoMagazine = new AmmoMagazine(120); //pass magazine capacity - 12 rounds per class-SO rack, 20 most other shipborne racks, 60 class-B rack and 80 Reload Rack
-        $this->addPrimarySystem($ammoMagazine); //fit to ship immediately
+        $this->addPrimarySystem(0, $ammoMagazine); //fit to ship immediately
         $ammoMagazine->addAmmoEntry(new AmmoMissileB(), 120); //add full load of basic missiles
 	    $this->enhancementOptionsEnabled[] = 'AMMO_A';//add enhancement options for other missiles - Class-A
 	    $this->enhancementOptionsEnabled[] = 'AMMO_C';//add enhancement options for other missiles - Class-C
@@ -49,14 +49,15 @@ class CarranaAM extends SmallStarBaseThreeSections{
 		$this->enhancementOptionsEnabled[] = 'AMMO_X';//add enhancement options for other missiles - Class-X
 		$this->enhancementOptionsEnabled[] = 'AMMO_Z';//add enhancement options for other missiles - Class-Z   						
 		
-		$this->addPrimarySystem(new Reactor(5, 30, 0, 0));
-		$this->addPrimarySystem(new CnC(5, 16, 0, 0)); 
-		$this->addPrimarySystem(new Scanner(5, 16, 5, 7));
-		$this->addPrimarySystem(new Hangar(5, 2, 1));
+		$this->addPrimarySystem(1, new Reactor(5, 30, 0, 0));
+		$this->addPrimarySystem(2, new CnC(5, 16, 0, 0)); 
+		$this->addPrimarySystem(3, new Scanner(5, 16, 5, 7));
+		$this->addPrimarySystem(4, new Hangar(5, 2, 1));
 
-		$this->addPrimarySystem(new Structure(5, 52));
+		$this->addPrimarySystem(6, new Structure(5, 52));
 
 
+		$systemId = 7; //the systems this loop adds take ids 7..30, in order
 		for ($i = 0; $i < sizeof($this->locations); $i++){
 
 			$min = (300 + ($i*120)) % 360;
@@ -90,7 +91,7 @@ class CarranaAM extends SmallStarBaseThreeSections{
 			);
 
 			foreach ($systems as $system){
-				$this->addSystem($system, $loc);
+				$this->addSystem($systemId++, $system, $loc);
 			}
 		}
     }

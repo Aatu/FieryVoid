@@ -28,39 +28,39 @@ class swLancer extends MediumShip{
         $this->pivotcost = 2;
 	$this->iniativebonus = 12 *5; //true warship
         
-        $this->addPrimarySystem(new Reactor(3, 15, 0, 3));
-        $this->addPrimarySystem(new SWScanner(3, 8, 4, 4));
-        $this->addPrimarySystem(new Engine(3, 12, 0, 7, 2));
-        $this->addPrimarySystem(new CnC(3, 8, 0, 0));
-	$this->addPrimarySystem(new Thruster(2, 8, 0, 4, 3));
-	$this->addPrimarySystem(new Thruster(2, 8, 0, 4, 4));
-	$this->addPrimarySystem(new SWMediumLaserAF(1, 180, 360, 4)); //armor, arc and number of weapon in common housing: structure and power data are calculated!
-	$this->addPrimarySystem(new SWMediumLaserAF(1, 0, 180, 4));
+        $this->addPrimarySystem(0, new Reactor(3, 15, 0, 3));
+        $this->addPrimarySystem(1, new SWScanner(3, 8, 4, 4));
+        $this->addPrimarySystem(2, new Engine(3, 12, 0, 7, 2));
+        $this->addPrimarySystem(3, new CnC(3, 8, 0, 0));
+	$this->addPrimarySystem(4, new Thruster(2, 8, 0, 4, 3));
+	$this->addPrimarySystem(5, new Thruster(2, 8, 0, 4, 4));
+	$this->addPrimarySystem(6, new SWMediumLaserAF(1, 180, 360, 4)); //armor, arc and number of weapon in common housing: structure and power data are calculated!
+	$this->addPrimarySystem(7, new SWMediumLaserAF(1, 0, 180, 4));
 	    
 	$hyperdrive = new JumpEngine(3, 6, 4, 10);
 	$hyperdrive->displayName = 'Hyperdrive';
 	$hyperdrive->markLegacy(); //JUMP_POINTS_PLAN.md section 9 - this setting jumps by boost, not by vortex
-	$this->addPrimarySystem($hyperdrive);
+	$this->addPrimarySystem(8, $hyperdrive);
 	    
 	    
-        $this->addFrontSystem(new Thruster(3, 6, 0, 3, 1));
-        $this->addFrontSystem(new Thruster(3, 6, 0, 3, 1));
-	$this->addFrontSystem(new SWRayShield(2,6,3,1,270,90)); //$armour, $maxhealth, $powerReq, $shieldFactor, $startArc, $endArc
-	$this->addFrontSystem(new SWMediumLaserAF(1, 180, 360, 4));
-	$this->addFrontSystem(new SWMediumLaserAF(1, 240, 60, 4));
-	$this->addFrontSystem(new SWMediumLaserAF(1, 300, 120, 4));
-	$this->addFrontSystem(new SWMediumLaserAF(1, 0, 180, 4));
+        $this->addFrontSystem(9, new Thruster(3, 6, 0, 3, 1));
+        $this->addFrontSystem(10, new Thruster(3, 6, 0, 3, 1));
+	$this->addFrontSystem(11, new SWRayShield(2,6,3,1,270,90)); //$armour, $maxhealth, $powerReq, $shieldFactor, $startArc, $endArc
+	$this->addFrontSystem(12, new SWMediumLaserAF(1, 180, 360, 4));
+	$this->addFrontSystem(13, new SWMediumLaserAF(1, 240, 60, 4));
+	$this->addFrontSystem(14, new SWMediumLaserAF(1, 300, 120, 4));
+	$this->addFrontSystem(15, new SWMediumLaserAF(1, 0, 180, 4));
 
-        $this->addAftSystem(new Thruster(3, 8, 0, 4, 2));
-   	$this->addAftSystem(new Thruster(3, 8, 0, 4, 2));
-	$this->addAftSystem(new SWRayShield(2,6,3,1,90,270)); //$armour, $maxhealth, $powerReq, $shieldFactor, $startArc, $endArc
-	$this->addAftSystem(new SWMediumLaserAF(1, 180, 360, 4));
-	$this->addAftSystem(new SWMediumLaserAF(1, 150, 330, 4));
-	$this->addAftSystem(new SWMediumLaserAF(1, 30, 210, 4));
-	$this->addAftSystem(new SWMediumLaserAF(1, 0, 180, 4));   
+        $this->addAftSystem(16, new Thruster(3, 8, 0, 4, 2));
+   	$this->addAftSystem(17, new Thruster(3, 8, 0, 4, 2));
+	$this->addAftSystem(18, new SWRayShield(2,6,3,1,90,270)); //$armour, $maxhealth, $powerReq, $shieldFactor, $startArc, $endArc
+	$this->addAftSystem(19, new SWMediumLaserAF(1, 180, 360, 4));
+	$this->addAftSystem(20, new SWMediumLaserAF(1, 150, 330, 4));
+	$this->addAftSystem(21, new SWMediumLaserAF(1, 30, 210, 4));
+	$this->addAftSystem(22, new SWMediumLaserAF(1, 0, 180, 4));   
 	
 	
-        $this->addPrimarySystem(new Structure(4, 35));
+        $this->addPrimarySystem(24, new Structure(4, 35));
 	    
 	    
 	    

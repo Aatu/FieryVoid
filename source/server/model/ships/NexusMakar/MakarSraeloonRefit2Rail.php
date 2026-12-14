@@ -26,73 +26,73 @@ class MakarSraeloonRefit2Rail extends SmallStarBaseFourSections{
 		$this->forwardDefense = 18;
 		$this->sideDefense = 18;
 
-		$this->addPrimarySystem(new Reactor(4, 35, 0, 0));
-		$this->addPrimarySystem(new CnC(4, 24, 0, 0));
-		$this->addPrimarySystem(new ELINTScanner(4, 16, 5, 6));
-		$this->addPrimarySystem(new ELINTScanner(4, 16, 5, 6));
-		$this->addPrimarySystem(new Hangar(4, 6, 6));
-		$this->addPrimarySystem(new HKControlNode(4, 15, 3, 4));
-		$this->addPrimarySystem(new NexusPlasmaCharge(4, 7, 4, 0, 360));
-		$this->addPrimarySystem(new NexusWaterCaster(4, 4, 1, 0, 360));
-		$this->addPrimarySystem(new NexusWaterCaster(4, 4, 1, 0, 360));
-		$this->addPrimarySystem(new NexusLightChargeCannon(4, 4, 1, 0, 360));
-		$this->addPrimarySystem(new NexusLightChargeCannon(4, 4, 1, 0, 360));
+		$this->addPrimarySystem(0, new Reactor(4, 35, 0, 0));
+		$this->addPrimarySystem(1, new CnC(4, 24, 0, 0));
+		$this->addPrimarySystem(2, new ELINTScanner(4, 16, 5, 6));
+		$this->addPrimarySystem(3, new ELINTScanner(4, 16, 5, 6));
+		$this->addPrimarySystem(4, new Hangar(4, 6, 6));
+		$this->addPrimarySystem(5, new HKControlNode(4, 15, 3, 4));
+		$this->addPrimarySystem(6, new NexusPlasmaCharge(4, 7, 4, 0, 360));
+		$this->addPrimarySystem(7, new NexusWaterCaster(4, 4, 1, 0, 360));
+		$this->addPrimarySystem(8, new NexusWaterCaster(4, 4, 1, 0, 360));
+		$this->addPrimarySystem(9, new NexusLightChargeCannon(4, 4, 1, 0, 360));
+		$this->addPrimarySystem(10, new NexusLightChargeCannon(4, 4, 1, 0, 360));
 		
-		$this->addFrontSystem(new NexusLightXRayLaser(4, 3, 1, 270, 90));
-		$this->addFrontSystem(new EWRangedDualHeavyRocketLauncher(4, 8, 4, 270, 90));
-		$this->addFrontSystem(new FighterRail(4, 3, 3, 0, 'normal'));
-		$this->addFrontSystem(new FighterRail(4, 3, 3, 0, 'normal'));
+		$this->addFrontSystem(11, new NexusLightXRayLaser(4, 3, 1, 270, 90));
+		$this->addFrontSystem(12, new EWRangedDualHeavyRocketLauncher(4, 8, 4, 270, 90));
+		$this->addFrontSystem(13, new FighterRail(4, 3, 3, 0, 'normal'));
+		$this->addFrontSystem(14, new FighterRail(4, 3, 3, 0, 'normal'));
 
 			$cargoBay = new CargoBay(4, 26);
 			$cargoBay->startArc = 270;
 			$cargoBay->endArc = 90;
-			$this->addFrontSystem($cargoBay);
+			$this->addFrontSystem(15, $cargoBay);
 			$hangar = new Hangar(4, 1, 1);
 			$hangar->startArc = 270;
 			$hangar->endArc = 90;
-			$this->addFrontSystem($hangar);
+			$this->addFrontSystem(16, $hangar);
 
-		$this->addAftSystem(new NexusLightXRayLaser(4, 3, 1, 90, 270));
-		$this->addAftSystem(new EWRangedDualHeavyRocketLauncher(4, 8, 4, 90, 270));
-		$this->addAftSystem(new FighterRail(4, 3, 3, 0, 'normal'));
-		$this->addAftSystem(new FighterRail(4, 3, 3, 0, 'normal'));
+		$this->addAftSystem(17, new NexusLightXRayLaser(4, 3, 1, 90, 270));
+		$this->addAftSystem(18, new EWRangedDualHeavyRocketLauncher(4, 8, 4, 90, 270));
+		$this->addAftSystem(19, new FighterRail(4, 3, 3, 0, 'normal'));
+		$this->addAftSystem(20, new FighterRail(4, 3, 3, 0, 'normal'));
 
 			$cargoBay = new CargoBay(4, 26);
 			$cargoBay->startArc = 90;
 			$cargoBay->endArc = 270;
-			$this->addAftSystem($cargoBay);
+			$this->addAftSystem(21, $cargoBay);
 			$hangar = new Hangar(4, 1, 1);
 			$hangar->startArc = 90;
 			$hangar->endArc = 270;
-			$this->addAftSystem($hangar);
+			$this->addAftSystem(22, $hangar);
 					
-		$this->addLeftSystem(new NexusLightXRayLaser(4, 3, 1, 180, 360));
-		$this->addLeftSystem(new EWRangedDualHeavyRocketLauncher(4, 8, 4, 180, 360));
-		$this->addLeftSystem(new FighterRail(4, 3, 3, 0, 'normal'));
-		$this->addLeftSystem(new FighterRail(4, 3, 3, 0, 'normal'));
+		$this->addLeftSystem(23, new NexusLightXRayLaser(4, 3, 1, 180, 360));
+		$this->addLeftSystem(24, new EWRangedDualHeavyRocketLauncher(4, 8, 4, 180, 360));
+		$this->addLeftSystem(25, new FighterRail(4, 3, 3, 0, 'normal'));
+		$this->addLeftSystem(26, new FighterRail(4, 3, 3, 0, 'normal'));
 
 			$cargoBay = new CargoBay(4, 26);
 			$cargoBay->startArc = 180;
 			$cargoBay->endArc = 360;
-			$this->addLeftSystem($cargoBay);
+			$this->addLeftSystem(27, $cargoBay);
 			$hangar = new Hangar(4, 1, 1);
 			$hangar->startArc = 180;
 			$hangar->endArc = 360;
-			$this->addLeftSystem($hangar);
+			$this->addLeftSystem(28, $hangar);
 		
-		$this->addRightSystem(new NexusLightXRayLaser(4, 3, 1, 0, 180));
-		$this->addRightSystem(new EWRangedDualHeavyRocketLauncher(4, 8, 4, 0, 180));
-		$this->addRightSystem(new FighterRail(4, 3, 3, 0, 'normal'));
-		$this->addRightSystem(new FighterRail(4, 3, 3, 0, 'normal'));
+		$this->addRightSystem(29, new NexusLightXRayLaser(4, 3, 1, 0, 180));
+		$this->addRightSystem(30, new EWRangedDualHeavyRocketLauncher(4, 8, 4, 0, 180));
+		$this->addRightSystem(31, new FighterRail(4, 3, 3, 0, 'normal'));
+		$this->addRightSystem(32, new FighterRail(4, 3, 3, 0, 'normal'));
 
 			$cargoBay = new CargoBay(4, 26);
 			$cargoBay->startArc = 0;
 			$cargoBay->endArc = 180;
-			$this->addRightSystem($cargoBay);
+			$this->addRightSystem(33, $cargoBay);
 			$hangar = new Hangar(4, 1, 1);
 			$hangar->startArc = 0;
 			$hangar->endArc = 180;
-			$this->addRightSystem($hangar);
+			$this->addRightSystem(34, $hangar);
 		
 		/*replaced by TAGed versions!		
 		$this->addFrontSystem(new Structure( 4, 70));
@@ -101,11 +101,11 @@ class MakarSraeloonRefit2Rail extends SmallStarBaseFourSections{
 		$this->addRightSystem(new Structure( 4, 70));
 		$this->addPrimarySystem(new Structure( 4, 98));
 		*/
-		$this->addPrimarySystem(new Structure( 4, 98));//needs to be called first for some reason - static call apparently fails for the first time...
-		$this->addFrontSystem(Structure::createAsOuter(4, 70, 270,90));
-		$this->addAftSystem(Structure::createAsOuter(4, 70, 90, 270));
-		$this->addLeftSystem(Structure::createAsOuter(4, 70, 180, 360));
-		$this->addRightSystem(Structure::createAsOuter(4, 70, 0, 180));	
+		$this->addPrimarySystem(36, new Structure( 4, 98));//needs to be called first for some reason - static call apparently fails for the first time...
+		$this->addFrontSystem(37, Structure::createAsOuter(4, 70, 270,90));
+		$this->addAftSystem(38, Structure::createAsOuter(4, 70, 90, 270));
+		$this->addLeftSystem(39, Structure::createAsOuter(4, 70, 180, 360));
+		$this->addRightSystem(40, Structure::createAsOuter(4, 70, 0, 180));	
 		
 		$this->hitChart = array(			
 			0=> array(

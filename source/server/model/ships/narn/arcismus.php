@@ -25,39 +25,39 @@ class Arcismus extends BaseShip{
         $this->pivotcost = 3;
         $this->iniativebonus = 0;
          
-        $this->addPrimarySystem(new Reactor(5, 13, 0, 0));
-        $this->addPrimarySystem(new CnC(5, 12, 0, 0));
-        $this->addPrimarySystem(new Scanner(4, 11, 3, 6));
-        $this->addPrimarySystem(new Engine(4, 13, 0, 10, 4));
-        $this->addPrimarySystem(new Hangar(4, 4, 1));
-		$this->addPrimarySystem(new JumpEngine(4, 15, 3, 32));
-		$this->addPrimarySystem(new CargoBay(4, 20));
+        $this->addPrimarySystem(0, new Reactor(5, 13, 0, 0));
+        $this->addPrimarySystem(1, new CnC(5, 12, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(4, 11, 3, 6));
+        $this->addPrimarySystem(3, new Engine(4, 13, 0, 10, 4));
+        $this->addPrimarySystem(4, new Hangar(4, 4, 1));
+		$this->addPrimarySystem(5, new JumpEngine(4, 15, 3, 32));
+		$this->addPrimarySystem(6, new CargoBay(4, 20));
   
-        $this->addFrontSystem(new Thruster(4, 10, 0, 3, 1));
-        $this->addFrontSystem(new Thruster(4, 10, 0, 3, 1));
-        $this->addFrontSystem(new BurstBeam(4, 6, 3, 270, 90));
-        $this->addFrontSystem(new BurstBeam(4, 6, 3, 270, 90));
+        $this->addFrontSystem(7, new Thruster(4, 10, 0, 3, 1));
+        $this->addFrontSystem(8, new Thruster(4, 10, 0, 3, 1));
+        $this->addFrontSystem(9, new BurstBeam(4, 6, 3, 270, 90));
+        $this->addFrontSystem(10, new BurstBeam(4, 6, 3, 270, 90));
         
-        $this->addRightSystem(new Thruster(4, 15, 0, 3, 4));
-        $this->addRightSystem(new CargoBay(4, 30));
-        $this->addRightSystem(new LightPulse(2, 4, 2, 0, 120));
+        $this->addRightSystem(11, new Thruster(4, 15, 0, 3, 4));
+        $this->addRightSystem(12, new CargoBay(4, 30));
+        $this->addRightSystem(13, new LightPulse(2, 4, 2, 0, 120));
         
-        $this->addLeftSystem(new Thruster(4, 15, 0, 3, 3));
-        $this->addLeftSystem(new CargoBay(4, 30));
-        $this->addLeftSystem(new LightPulse(2, 4, 2, 240, 360));
+        $this->addLeftSystem(14, new Thruster(4, 15, 0, 3, 3));
+        $this->addLeftSystem(15, new CargoBay(4, 30));
+        $this->addLeftSystem(16, new LightPulse(2, 4, 2, 240, 360));
         
-        $this->addAftSystem(new Thruster(3, 12, 0, 5, 2));
-        $this->addAftSystem(new LightPulse(4, 4, 2, 90, 270));
-        $this->addAftSystem(new BurstBeam(2, 6, 3, 90, 270));
-        $this->addAftSystem(new LightPulse(4, 4, 2, 90, 270));
-        $this->addAftSystem(new Thruster(3, 12, 0, 5, 2));
+        $this->addAftSystem(17, new Thruster(3, 12, 0, 5, 2));
+        $this->addAftSystem(18, new LightPulse(4, 4, 2, 90, 270));
+        $this->addAftSystem(19, new BurstBeam(2, 6, 3, 90, 270));
+        $this->addAftSystem(20, new LightPulse(4, 4, 2, 90, 270));
+        $this->addAftSystem(21, new Thruster(3, 12, 0, 5, 2));
         
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure( 4, 34));
-        $this->addAftSystem(new Structure( 5, 34));
-        $this->addLeftSystem(new Structure( 4, 42));
-        $this->addRightSystem(new Structure( 4, 42));
-        $this->addPrimarySystem(new Structure( 5, 28));       
+        $this->addFrontSystem(22, new Structure( 4, 34));
+        $this->addAftSystem(23, new Structure( 5, 34));
+        $this->addLeftSystem(24, new Structure( 4, 42));
+        $this->addRightSystem(25, new Structure( 4, 42));
+        $this->addPrimarySystem(27, new Structure( 5, 28));       
         
         $this->hitChart = array(
         		0=> array(

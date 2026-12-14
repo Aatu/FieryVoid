@@ -28,7 +28,7 @@ class IMLMissileFrigateRapidBeamAM extends MediumShip{
 
         //ammo magazine itself (AND its missile options)
         $ammoMagazine = new AmmoMagazine(40); //pass magazine capacity - 12 rounds per class-SO rack, 20 most other shipborne racks, 60 class-B rack and 80 Reload Rack
-        $this->addPrimarySystem($ammoMagazine); //fit to ship immediately
+        $this->addPrimarySystem(0, $ammoMagazine); //fit to ship immediately
         $ammoMagazine->addAmmoEntry(new AmmoMissileB(), 40); //add full load of basic missiles
 	    $this->enhancementOptionsEnabled[] = 'AMMO_A';//add enhancement options for other missiles - Class-A
 	    $this->enhancementOptionsEnabled[] = 'AMMO_F';//add enhancement options for other missiles - Class-F
@@ -37,27 +37,27 @@ class IMLMissileFrigateRapidBeamAM extends MediumShip{
 		//IML ships ave access to basic, antifighter, flash, heavy and long-range missiles.	
 		
 		         
-        $this->addPrimarySystem(new Reactor(3, 10, 0, 0));
-        $this->addPrimarySystem(new CnC(3, 8, 0, 0));
-        $this->addPrimarySystem(new Scanner(3, 14, 3, 6));
-        $this->addPrimarySystem(new Engine(3, 10, 0, 12, 3));
-		$this->addPrimarySystem(new Hangar(3, 1));
-		$this->addPrimarySystem(new Thruster(3, 10, 0, 5, 3));
-		$this->addPrimarySystem(new Thruster(3, 10, 0, 5, 4));
+        $this->addPrimarySystem(1, new Reactor(3, 10, 0, 0));
+        $this->addPrimarySystem(2, new CnC(3, 8, 0, 0));
+        $this->addPrimarySystem(3, new Scanner(3, 14, 3, 6));
+        $this->addPrimarySystem(4, new Engine(3, 10, 0, 12, 3));
+		$this->addPrimarySystem(5, new Hangar(3, 1));
+		$this->addPrimarySystem(6, new Thruster(3, 10, 0, 5, 3));
+		$this->addPrimarySystem(7, new Thruster(3, 10, 0, 5, 4));
 				
-        $this->addFrontSystem(new Thruster(3, 8, 0, 3, 1));
-        $this->addFrontSystem(new Thruster(3, 8, 0, 3, 1));
-        $this->addFrontSystem(new AmmoMissileRackR(3, 0, 0, 240, 120, $ammoMagazine, false));
-		$this->addFrontSystem(new StdParticleBeam(3, 4, 1, 240, 60));		
-		$this->addFrontSystem(new StdParticleBeam(3, 4, 1, 300, 120));		
-        $this->addFrontSystem(new AmmoMissileRackR(3, 0, 0, 240, 120, $ammoMagazine, false));
+        $this->addFrontSystem(8, new Thruster(3, 8, 0, 3, 1));
+        $this->addFrontSystem(9, new Thruster(3, 8, 0, 3, 1));
+        $this->addFrontSystem(10, new AmmoMissileRackR(3, 0, 0, 240, 120, $ammoMagazine, false));
+		$this->addFrontSystem(11, new StdParticleBeam(3, 4, 1, 240, 60));		
+		$this->addFrontSystem(12, new StdParticleBeam(3, 4, 1, 300, 120));		
+        $this->addFrontSystem(13, new AmmoMissileRackR(3, 0, 0, 240, 120, $ammoMagazine, false));
 		
-        $this->addAftSystem(new Thruster(3, 10, 0, 6, 2));
-        $this->addAftSystem(new Thruster(3, 10, 0, 6, 2));
-		$this->addAftSystem(new StdParticleBeam(2, 4, 1, 180, 60));
-        $this->addAftSystem(new StdParticleBeam(2, 4, 1, 300, 180));
+        $this->addAftSystem(14, new Thruster(3, 10, 0, 6, 2));
+        $this->addAftSystem(15, new Thruster(3, 10, 0, 6, 2));
+		$this->addAftSystem(16, new StdParticleBeam(2, 4, 1, 180, 60));
+        $this->addAftSystem(17, new StdParticleBeam(2, 4, 1, 300, 180));
        
-        $this->addPrimarySystem(new Structure( 3, 48));
+        $this->addPrimarySystem(19, new Structure( 3, 48));
 	
 		$this->hitChart = array(
 			0=> array(

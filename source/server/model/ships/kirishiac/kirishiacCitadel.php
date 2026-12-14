@@ -63,22 +63,23 @@ class kirishiacCitadel extends StarBaseSixSections{
 		$cnc = new CnC(8, 36, 0, 0);
 		$cnc->startArc = 0;
 		$cnc->endArc = 360;
-        $this->addPrimarySystem($cnc);
+        $this->addPrimarySystem(0, $cnc);
 		$cnc = new SecondaryCnC(8, 36, 0, 0);//all-around by default
-        $this->addPrimarySystem($cnc);
+        $this->addPrimarySystem(1, $cnc);
 		
-		$this->addPrimarySystem(new Reactor(8, 25, 0, 0));
+		$this->addPrimarySystem(2, new Reactor(8, 25, 0, 0));
 		$scanner1 = new Scanner(8, 36, 4, 10);
 		$scanner1->markAdvanced();
-		$this->addPrimarySystem($scanner1);			
+		$this->addPrimarySystem(3, $scanner1);			
 		$scanner2 = new Scanner(8, 36, 4, 10);
 		$scanner2->markAdvanced();
-		$this->addPrimarySystem($scanner2);		
-		$this->addPrimarySystem(new SelfRepair(8, 42, 20));		
+		$this->addPrimarySystem(4, $scanner2);		
+		$this->addPrimarySystem(5, new SelfRepair(8, 42, 20));		
 
-		$this->addPrimarySystem(new Structure( 8, 260));
+		$this->addPrimarySystem(7, new Structure( 8, 260));
 
 
+		$systemId = 8; //the systems this loop adds take ids 8..169, in order
 		for ($i = 0; $i < sizeof($this->locations); $i++){
 
 			$min = (0 + ($i*60)) % 360;
@@ -201,7 +202,7 @@ class kirishiacCitadel extends StarBaseSixSections{
 			);
 			
 			foreach ($systems as $system){
-				$this->addSystem($system, $loc);
+				$this->addSystem($systemId++, $system, $loc);
 			}
 		}
     }

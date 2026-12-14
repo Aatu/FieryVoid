@@ -24,34 +24,34 @@ class Liana extends BaseShip{
         $this->rollcost = 4;
         $this->pivotcost = 4;       
          
-        $this->addPrimarySystem(new Reactor(5, 12, 0, 0));
-        $this->addPrimarySystem(new CnC(5, 12, 0, 0));
-        $this->addPrimarySystem(new Scanner(5, 9, 3, 7));
-        $this->addPrimarySystem(new Engine(5, 20, 0, 8, 4));	
-		$this->addPrimarySystem(new Hangar(5, 5, 3));	
+        $this->addPrimarySystem(0, new Reactor(5, 12, 0, 0));
+        $this->addPrimarySystem(1, new CnC(5, 12, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(5, 9, 3, 7));
+        $this->addPrimarySystem(3, new Engine(5, 20, 0, 8, 4));	
+		$this->addPrimarySystem(4, new Hangar(5, 5, 3));	
         
-        $this->addFrontSystem(new Thruster(4, 10, 0, 3, 1));
-        $this->addFrontSystem(new Thruster(4, 10, 0, 3, 1));
-        $this->addFrontSystem(new TwinArray(3, 6, 2, 180, 60));
-        $this->addFrontSystem(new TwinArray(3, 6, 2, 300, 180));
-		$this->addFrontSystem(new SniperCannon(5, 12, 10, 330, 30));
+        $this->addFrontSystem(5, new Thruster(4, 10, 0, 3, 1));
+        $this->addFrontSystem(6, new Thruster(4, 10, 0, 3, 1));
+        $this->addFrontSystem(7, new TwinArray(3, 6, 2, 180, 60));
+        $this->addFrontSystem(8, new TwinArray(3, 6, 2, 300, 180));
+		$this->addFrontSystem(9, new SniperCannon(5, 12, 10, 330, 30));
 		
-        $this->addAftSystem(new Thruster(4, 13, 0, 5, 2));
-        $this->addAftSystem(new Thruster(4, 13, 0, 5, 2));
-        $this->addAftSystem(new JumpEngine(4, 20, 5, 48));
-        $this->addAftSystem(new TwinArray(3, 6, 2, 120, 360));
-        $this->addAftSystem(new TwinArray(3, 6, 2, 0, 240));
+        $this->addAftSystem(10, new Thruster(4, 13, 0, 5, 2));
+        $this->addAftSystem(11, new Thruster(4, 13, 0, 5, 2));
+        $this->addAftSystem(12, new JumpEngine(4, 20, 5, 48));
+        $this->addAftSystem(13, new TwinArray(3, 6, 2, 120, 360));
+        $this->addAftSystem(14, new TwinArray(3, 6, 2, 0, 240));
         
-		$this->addLeftSystem(new Thruster(4, 15, 0, 4, 3));
+		$this->addLeftSystem(15, new Thruster(4, 15, 0, 4, 3));
 
-    	$this->addRightSystem(new Thruster(4, 15, 0, 4, 4));
+    	$this->addRightSystem(16, new Thruster(4, 15, 0, 4, 4));
         
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure(5, 44));
-        $this->addAftSystem(new Structure(5, 44));
-        $this->addLeftSystem(new Structure(5, 48));
-        $this->addRightSystem(new Structure(5, 48));
-        $this->addPrimarySystem(new Structure(5, 44));
+        $this->addFrontSystem(17, new Structure(5, 44));
+        $this->addAftSystem(18, new Structure(5, 44));
+        $this->addLeftSystem(19, new Structure(5, 48));
+        $this->addRightSystem(20, new Structure(5, 48));
+        $this->addPrimarySystem(22, new Structure(5, 44));
 
 	//d20 hit chart
 	$this->hitChart = array(

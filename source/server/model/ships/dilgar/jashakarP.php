@@ -25,32 +25,32 @@ class JashakarP extends MediumShip{
         $this->pivotcost = 1;
 	$this->iniativebonus = 65;
 
-        $this->addPrimarySystem(new ScatterPulsar(1, 4, 2, 240, 60));
-        $this->addPrimarySystem(new ScatterPulsar(1, 4, 2, 300, 120));
-        $this->addPrimarySystem(new Reactor(4, 15, 0, 4));
-        $this->addPrimarySystem(new CnC(4, 11, 0, 0));
-        $this->addPrimarySystem(new Scanner(4, 10, 3, 7));
-        $this->addPrimarySystem(new Engine(4, 9, 0, 4, 2));
-	$this->addPrimarySystem(new Hangar(2, 1, 1));
-	$this->addPrimarySystem(new Thruster(2, 8, 0, 3, 3));
-	$this->addPrimarySystem(new Thruster(2, 8, 0, 3, 4));
+        $this->addPrimarySystem(0, new ScatterPulsar(1, 4, 2, 240, 60));
+        $this->addPrimarySystem(1, new ScatterPulsar(1, 4, 2, 300, 120));
+        $this->addPrimarySystem(2, new Reactor(4, 15, 0, 4));
+        $this->addPrimarySystem(3, new CnC(4, 11, 0, 0));
+        $this->addPrimarySystem(4, new Scanner(4, 10, 3, 7));
+        $this->addPrimarySystem(5, new Engine(4, 9, 0, 4, 2));
+	$this->addPrimarySystem(6, new Hangar(2, 1, 1));
+	$this->addPrimarySystem(7, new Thruster(2, 8, 0, 3, 3));
+	$this->addPrimarySystem(8, new Thruster(2, 8, 0, 3, 4));
 		
-        $this->addFrontSystem(new EnergyPulsar(3, 6, 3, 240, 360));
-        $this->addFrontSystem(new EnergyPulsar(3, 6, 3, 300, 60));
-        $this->addFrontSystem(new EnergyPulsar(3, 6, 3, 300, 60));
-        $this->addFrontSystem(new EnergyPulsar(3, 6, 3, 0, 120));
-        $this->addFrontSystem(new Thruster(2, 6, 0, 2, 1));
-        $this->addFrontSystem(new Thruster(2, 6, 0, 2, 1));
+        $this->addFrontSystem(9, new EnergyPulsar(3, 6, 3, 240, 360));
+        $this->addFrontSystem(10, new EnergyPulsar(3, 6, 3, 300, 60));
+        $this->addFrontSystem(11, new EnergyPulsar(3, 6, 3, 300, 60));
+        $this->addFrontSystem(12, new EnergyPulsar(3, 6, 3, 0, 120));
+        $this->addFrontSystem(13, new Thruster(2, 6, 0, 2, 1));
+        $this->addFrontSystem(14, new Thruster(2, 6, 0, 2, 1));
         
-        $this->addAftSystem(new Thruster(2, 8, 0, 3, 2));
-        $this->addAftSystem(new Engine(2, 5, 0, 2, 2));
-        $this->addAftSystem(new Thruster(2, 8, 0, 3, 2));
-        $this->addAftSystem(new LightBolter(1, 6, 2, 240, 360));
-        $this->addAftSystem(new ScatterPulsar(1, 4, 2, 120, 300));
-        $this->addAftSystem(new ScatterPulsar(1, 4, 2, 60, 240));
-        $this->addAftSystem(new LightBolter(1, 6, 2, 0, 120));
+        $this->addAftSystem(15, new Thruster(2, 8, 0, 3, 2));
+        $this->addAftSystem(16, new Engine(2, 5, 0, 2, 2));
+        $this->addAftSystem(17, new Thruster(2, 8, 0, 3, 2));
+        $this->addAftSystem(18, new LightBolter(1, 6, 2, 240, 360));
+        $this->addAftSystem(19, new ScatterPulsar(1, 4, 2, 120, 300));
+        $this->addAftSystem(20, new ScatterPulsar(1, 4, 2, 60, 240));
+        $this->addAftSystem(21, new LightBolter(1, 6, 2, 0, 120));
 		
-        $this->addPrimarySystem(new Structure( 4, 48));
+        $this->addPrimarySystem(23, new Structure( 4, 48));
 	
 	$this->hitChart = array(
 		0=> array(

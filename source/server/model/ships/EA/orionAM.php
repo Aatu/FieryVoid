@@ -42,7 +42,7 @@ class OrionAM extends StarBaseSixSections{
 
         //ammo magazine itself (AND its missile options)
         $ammoMagazine = new AmmoMagazine(600); //pass magazine capacity - class-B launchers hold 60 rounds each!
-        $this->addPrimarySystem($ammoMagazine); //fit to ship immediately
+        $this->addPrimarySystem(0, $ammoMagazine); //fit to ship immediately
         $ammoMagazine->addAmmoEntry(new AmmoMissileB(), 600); //add full load of basic missiles
 	    $this->enhancementOptionsEnabled[] = 'AMMO_A';//add enhancement options for other missiles - Class-A
 	    $this->enhancementOptionsEnabled[] = 'AMMO_C';//add enhancement options for other missiles - Class-C
@@ -56,21 +56,22 @@ class OrionAM extends StarBaseSixSections{
 		$this->enhancementOptionsEnabled[] = 'AMMO_X';//add enhancement options for other missiles - Class-X
 		$this->enhancementOptionsEnabled[] = 'AMMO_Z';//add enhancement options for other missiles - Class-Z   					
     
-		$this->addPrimarySystem(new Reactor(6, 20, 0, -18));
-		$this->addPrimarySystem(new CnC(6, 27, 0, 0)); 
-		$this->addPrimarySystem(new Scanner(6, 16, 5, 7));
-		$this->addPrimarySystem(new Scanner(6, 16, 5, 7));
-		$this->addPrimarySystem(new Hangar(6, 6));
-		$this->addPrimarySystem(new CargoBay(6, 48));
-        $this->addPrimarySystem(new AmmoMissileRackB(6, 0, 0, 0, 360, $ammoMagazine, true)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
-        $this->addPrimarySystem(new AmmoMissileRackB(6, 0, 0, 0, 360, $ammoMagazine, true)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
-        $this->addPrimarySystem(new AmmoMissileRackB(6, 0, 0, 0, 360, $ammoMagazine, true)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
-        $this->addPrimarySystem(new AmmoMissileRackB(6, 0, 0, 0, 360, $ammoMagazine, true)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
+		$this->addPrimarySystem(1, new Reactor(6, 20, 0, -18));
+		$this->addPrimarySystem(2, new CnC(6, 27, 0, 0)); 
+		$this->addPrimarySystem(3, new Scanner(6, 16, 5, 7));
+		$this->addPrimarySystem(4, new Scanner(6, 16, 5, 7));
+		$this->addPrimarySystem(5, new Hangar(6, 6));
+		$this->addPrimarySystem(6, new CargoBay(6, 48));
+        $this->addPrimarySystem(7, new AmmoMissileRackB(6, 0, 0, 0, 360, $ammoMagazine, true)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
+        $this->addPrimarySystem(8, new AmmoMissileRackB(6, 0, 0, 0, 360, $ammoMagazine, true)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
+        $this->addPrimarySystem(9, new AmmoMissileRackB(6, 0, 0, 0, 360, $ammoMagazine, true)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
+        $this->addPrimarySystem(10, new AmmoMissileRackB(6, 0, 0, 0, 360, $ammoMagazine, true)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
     
 
-		$this->addPrimarySystem(new Structure( 7, 150));
+		$this->addPrimarySystem(12, new Structure( 7, 150));
 
 
+		$systemId = 13; //the systems this loop adds take ids 13..66, in order
 		for ($i = 0; $i < sizeof($this->locations); $i++){
 
 			$min = (0 + ($i*60)) % 360;
@@ -112,7 +113,7 @@ class OrionAM extends StarBaseSixSections{
 			);
 
 			foreach ($systems as $system){
-				$this->addSystem($system, $loc);
+				$this->addSystem($systemId++, $system, $loc);
 			}
 		}
     }

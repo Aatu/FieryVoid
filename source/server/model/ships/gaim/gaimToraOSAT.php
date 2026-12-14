@@ -23,20 +23,20 @@ class gaimToraOSAT extends OSAT{
         $this->pivotcost = 0;	
         $this->iniativebonus = 60;
 		
-        $this->addPrimarySystem(new OSATCnC(0, 1, 0, 0));		
-        $this->addPrimarySystem(new Reactor(4, 8, 0, 0));
-        $this->addPrimarySystem(new Scanner(4, 7, 2, 6)); 
-        $this->addAftSystem(new Thruster(3, 6, 0, 0, 2)); 
+        $this->addPrimarySystem(0, new OSATCnC(0, 1, 0, 0));		
+        $this->addPrimarySystem(1, new Reactor(4, 8, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(4, 7, 2, 6)); 
+        $this->addAftSystem(3, new Thruster(3, 6, 0, 0, 2)); 
 		
-        $this->addFrontSystem(new PacketTorpedo(3, 6, 5, 270, 90)); 
-        $this->addFrontSystem(new PacketTorpedo(3, 6, 5, 270, 90)); 
-        $this->addFrontSystem(new ParticleConcentrator(3, 9, 7, 300, 60)); 
-        $this->addFrontSystem(new ScatterGun(2, 8, 3, 180, 360)); 
-        $this->addFrontSystem(new ScatterGun(2, 8, 3, 0, 180));
+        $this->addFrontSystem(4, new PacketTorpedo(3, 6, 5, 270, 90)); 
+        $this->addFrontSystem(5, new PacketTorpedo(3, 6, 5, 270, 90)); 
+        $this->addFrontSystem(6, new ParticleConcentrator(3, 9, 7, 300, 60)); 
+        $this->addFrontSystem(7, new ScatterGun(2, 8, 3, 180, 360)); 
+        $this->addFrontSystem(8, new ScatterGun(2, 8, 3, 0, 180));
         
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
         
-        $this->addPrimarySystem(new Structure(4, 30));
+        $this->addPrimarySystem(10, new Structure(4, 30));
 
         //Block some enhancements for OSAT units when bought
         Enhancements::nonstandardEnhancementSet($this, 'OSAT');

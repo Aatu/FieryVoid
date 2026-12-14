@@ -28,7 +28,7 @@ class purifierGCAM extends BaseShip{
 		
 		//ammo magazine itself (AND its missile options)
         $ammoMagazine = new AmmoMagazine(112); //pass magazine capacity - 12 rounds per class-SO rack, 20 most other shipborne racks, 60 class-B rack and 80 Reload Rack
-        $this->addPrimarySystem($ammoMagazine); //fit to ship immediately
+        $this->addPrimarySystem(0, $ammoMagazine); //fit to ship immediately
         $ammoMagazine->addAmmoEntry(new AmmoMissileB(), 112); //add full load of basic missiles
         $this->enhancementOptionsEnabled[] = 'AMMO_A';//add enhancement options for other missiles - Class-A
         $this->enhancementOptionsEnabled[] = 'AMMO_C';//add enhancement options for other missiles - Class-C        
@@ -38,53 +38,53 @@ class purifierGCAM extends BaseShip{
 		//By the Book Orieni should have access to missie types: KK, B, A, H, L, C
 		//Bomb Rack has only Basic missiles available for bomb racks! BUT Purifier has missile racks as well :) - but ammo magazine limit is for total missiles
         
-        $this->addPrimarySystem(new Reactor(5, 30, 0, -2));
-        $this->addPrimarySystem(new CnC(5, 25, 0, 0));
-        $this->addPrimarySystem(new Scanner(5, 25, 4, 7));
-        $this->addPrimarySystem(new Engine(5, 25, 0, 8, 4));
-        $this->addPrimarySystem(new Hangar(4, 2, 2));
-		$this->addPrimarySystem(new AmmoMissileRackL(5, 6, 0, 0, 360, $ammoMagazine, false)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
+        $this->addPrimarySystem(1, new Reactor(5, 30, 0, -2));
+        $this->addPrimarySystem(2, new CnC(5, 25, 0, 0));
+        $this->addPrimarySystem(3, new Scanner(5, 25, 4, 7));
+        $this->addPrimarySystem(4, new Engine(5, 25, 0, 8, 4));
+        $this->addPrimarySystem(5, new Hangar(4, 2, 2));
+		$this->addPrimarySystem(6, new AmmoMissileRackL(5, 6, 0, 0, 360, $ammoMagazine, false)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
               
-		$this->addFrontSystem(new AmmoMissileRackL(5, 6, 0, 240, 60, $ammoMagazine, false)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
-		$this->addFrontSystem(new AmmoMissileRackL(5, 6, 0, 240, 120, $ammoMagazine, false)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
-		$this->addFrontSystem(new AmmoMissileRackL(5, 6, 0, 300, 120, $ammoMagazine, false)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
-        $this->addFrontSystem(new ImpRapidGatling(2, 4, 2, 240, 120));
-        $this->addFrontSystem(new ImpRapidGatling(2, 4, 2, 240, 120));
-        $this->addFrontSystem(new Thruster(2, 15, 0, 2, 1));
-        $this->addFrontSystem(new Thruster(2, 15, 0, 2, 1));
-        $this->addFrontSystem(new Thruster(2, 15, 0, 2, 1));  
+		$this->addFrontSystem(7, new AmmoMissileRackL(5, 6, 0, 240, 60, $ammoMagazine, false)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
+		$this->addFrontSystem(8, new AmmoMissileRackL(5, 6, 0, 240, 120, $ammoMagazine, false)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
+		$this->addFrontSystem(9, new AmmoMissileRackL(5, 6, 0, 300, 120, $ammoMagazine, false)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
+        $this->addFrontSystem(10, new ImpRapidGatling(2, 4, 2, 240, 120));
+        $this->addFrontSystem(11, new ImpRapidGatling(2, 4, 2, 240, 120));
+        $this->addFrontSystem(12, new Thruster(2, 15, 0, 2, 1));
+        $this->addFrontSystem(13, new Thruster(2, 15, 0, 2, 1));
+        $this->addFrontSystem(14, new Thruster(2, 15, 0, 2, 1));  
 
-        $this->addAftSystem(new ImpRapidGatling(2, 4, 2, 60, 300));
-        $this->addAftSystem(new ImpRapidGatling(2, 4, 2, 60, 300));
-        $this->addAftSystem(new Thruster(3, 12, 0, 2, 2));
-        $this->addAftSystem(new Thruster(3, 12, 0, 2, 2));
-        $this->addAftSystem(new Thruster(3, 12, 0, 2, 2));
-        $this->addAftSystem(new Thruster(3, 12, 0, 2, 2));
+        $this->addAftSystem(15, new ImpRapidGatling(2, 4, 2, 60, 300));
+        $this->addAftSystem(16, new ImpRapidGatling(2, 4, 2, 60, 300));
+        $this->addAftSystem(17, new Thruster(3, 12, 0, 2, 2));
+        $this->addAftSystem(18, new Thruster(3, 12, 0, 2, 2));
+        $this->addAftSystem(19, new Thruster(3, 12, 0, 2, 2));
+        $this->addAftSystem(20, new Thruster(3, 12, 0, 2, 2));
 
-		$this->addLeftSystem(new AmmoMissileRackS(3, 0, 0, 180, 300, $ammoMagazine, false)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
-		$this->addLeftSystem(new AmmoMissileRackS(3, 0, 0, 240, 360, $ammoMagazine, false)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
-        $this->addLeftSystem(new ImpRapidGatling(2, 4, 2, 180, 360));
-        $this->addLeftSystem(new ImpRapidGatling(2, 4, 2, 180, 360));
-		$this->addLeftSystem(new AmmoBombRack(2, 6, 0, 180, 360, $ammoMagazine, false)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
-		$this->addLeftSystem(new AmmoBombRack(2, 6, 0, 180, 360, $ammoMagazine, false)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
-        $this->addLeftSystem(new Thruster(4, 20, 0, 6, 3));
-        $this->addLeftSystem(new MassDriver(4, 18, 9, 330, 30));
+		$this->addLeftSystem(21, new AmmoMissileRackS(3, 0, 0, 180, 300, $ammoMagazine, false)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
+		$this->addLeftSystem(22, new AmmoMissileRackS(3, 0, 0, 240, 360, $ammoMagazine, false)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
+        $this->addLeftSystem(23, new ImpRapidGatling(2, 4, 2, 180, 360));
+        $this->addLeftSystem(24, new ImpRapidGatling(2, 4, 2, 180, 360));
+		$this->addLeftSystem(25, new AmmoBombRack(2, 6, 0, 180, 360, $ammoMagazine, false)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
+		$this->addLeftSystem(26, new AmmoBombRack(2, 6, 0, 180, 360, $ammoMagazine, false)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
+        $this->addLeftSystem(27, new Thruster(4, 20, 0, 6, 3));
+        $this->addLeftSystem(28, new MassDriver(4, 18, 9, 330, 30));
 
-		$this->addRightSystem(new AmmoMissileRackS(3, 0, 0, 60, 180, $ammoMagazine, false)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
-		$this->addRightSystem(new AmmoMissileRackS(3, 0, 0, 0, 120, $ammoMagazine, false)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
-        $this->addRightSystem(new ImpRapidGatling(2, 4, 2, 0, 180));
-        $this->addRightSystem(new ImpRapidGatling(2, 4, 2, 0, 180));
-		$this->addRightSystem(new AmmoBombRack(2, 6, 0, 0, 180, $ammoMagazine, false)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
-		$this->addRightSystem(new AmmoBombRack(2, 6, 0, 0, 180, $ammoMagazine, false)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
-        $this->addRightSystem(new Thruster(4, 20, 0, 6, 4));
-        $this->addRightSystem(new MassDriver(4, 18, 9, 330, 30));
+		$this->addRightSystem(29, new AmmoMissileRackS(3, 0, 0, 60, 180, $ammoMagazine, false)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
+		$this->addRightSystem(30, new AmmoMissileRackS(3, 0, 0, 0, 120, $ammoMagazine, false)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
+        $this->addRightSystem(31, new ImpRapidGatling(2, 4, 2, 0, 180));
+        $this->addRightSystem(32, new ImpRapidGatling(2, 4, 2, 0, 180));
+		$this->addRightSystem(33, new AmmoBombRack(2, 6, 0, 0, 180, $ammoMagazine, false)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
+		$this->addRightSystem(34, new AmmoBombRack(2, 6, 0, 0, 180, $ammoMagazine, false)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
+        $this->addRightSystem(35, new Thruster(4, 20, 0, 6, 4));
+        $this->addRightSystem(36, new MassDriver(4, 18, 9, 330, 30));
 
 		//structures
-        $this->addFrontSystem(new Structure(4, 51));
-        $this->addAftSystem(new Structure(4, 54));
-        $this->addLeftSystem(new Structure(4, 60));
-        $this->addRightSystem(new Structure(4, 60));
-        $this->addPrimarySystem(new Structure(5, 48));
+        $this->addFrontSystem(37, new Structure(4, 51));
+        $this->addAftSystem(38, new Structure(4, 54));
+        $this->addLeftSystem(39, new Structure(4, 60));
+        $this->addRightSystem(40, new Structure(4, 60));
+        $this->addPrimarySystem(42, new Structure(5, 48));
 
 	//d20 hit chart
 	$this->hitChart = array(

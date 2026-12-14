@@ -24,38 +24,38 @@ class Talvan extends BaseShip{
         $this->pivotcost = 3;
         $this->iniativebonus = 1*5;  
          
-        $this->addPrimarySystem(new Reactor(6, 22, 0, 0));
-        $this->addPrimarySystem(new CnC(6, 18, 0, 0));
-        $this->addPrimarySystem(new Scanner(6, 20, 4, 7));
-        $this->addPrimarySystem(new Engine(5, 20, 0, 10, 3));
-		$this->addPrimarySystem(new Hangar(5, 2, 1));
+        $this->addPrimarySystem(0, new Reactor(6, 22, 0, 0));
+        $this->addPrimarySystem(1, new CnC(6, 18, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(6, 20, 4, 7));
+        $this->addPrimarySystem(3, new Engine(5, 20, 0, 10, 3));
+		$this->addPrimarySystem(4, new Hangar(5, 2, 1));
         
-        $this->addFrontSystem(new Thruster(4, 10, 0, 3, 1));
-        $this->addFrontSystem(new Thruster(4, 10, 0, 3, 1));
-        $this->addFrontSystem(new ImperialLaser(3, 8, 5, 300, 60));
-        $this->addFrontSystem(new ParticleProjector(3, 0, 0, 240, 60));
-        $this->addFrontSystem(new ParticleProjector(3, 0, 0, 240, 60));
-        $this->addFrontSystem(new ParticleProjector(3, 0, 0, 300, 120));
-        $this->addFrontSystem(new ParticleProjector(3, 0, 0, 300, 120));
+        $this->addFrontSystem(5, new Thruster(4, 10, 0, 3, 1));
+        $this->addFrontSystem(6, new Thruster(4, 10, 0, 3, 1));
+        $this->addFrontSystem(7, new ImperialLaser(3, 8, 5, 300, 60));
+        $this->addFrontSystem(8, new ParticleProjector(3, 0, 0, 240, 60));
+        $this->addFrontSystem(9, new ParticleProjector(3, 0, 0, 240, 60));
+        $this->addFrontSystem(10, new ParticleProjector(3, 0, 0, 300, 120));
+        $this->addFrontSystem(11, new ParticleProjector(3, 0, 0, 300, 120));
 		
-        $this->addAftSystem(new Thruster(4, 14, 0, 5, 2));
-        $this->addAftSystem(new Thruster(4, 14, 0, 5, 2));
-		$this->addAftSystem(new JumpEngine(4, 20, 3, 20));      
+        $this->addAftSystem(12, new Thruster(4, 14, 0, 5, 2));
+        $this->addAftSystem(13, new Thruster(4, 14, 0, 5, 2));
+		$this->addAftSystem(14, new JumpEngine(4, 20, 3, 20));      
 	    
-		$this->addLeftSystem(new Thruster(4, 15, 0, 5, 3));
-        $this->addLeftSystem(new HeavyPlasma(3, 8, 5, 300, 0));
-        $this->addLeftSystem(new TacLaser(3, 5, 4, 240, 360));
+		$this->addLeftSystem(15, new Thruster(4, 15, 0, 5, 3));
+        $this->addLeftSystem(16, new HeavyPlasma(3, 8, 5, 300, 0));
+        $this->addLeftSystem(17, new TacLaser(3, 5, 4, 240, 360));
 	    
-		$this->addRightSystem(new Thruster(4, 15, 0, 5, 4));
-        $this->addRightSystem(new HeavyPlasma(3, 8, 5, 0, 60));
-        $this->addRightSystem(new TacLaser(3, 5, 4, 0, 120));
+		$this->addRightSystem(18, new Thruster(4, 15, 0, 5, 4));
+        $this->addRightSystem(19, new HeavyPlasma(3, 8, 5, 0, 60));
+        $this->addRightSystem(20, new TacLaser(3, 5, 4, 0, 120));
         
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure( 4, 42));
-        $this->addAftSystem(new Structure( 4, 40));
-        $this->addLeftSystem(new Structure( 4, 54));
-        $this->addRightSystem(new Structure( 4, 54));
-        $this->addPrimarySystem(new Structure( 6, 36));
+        $this->addFrontSystem(21, new Structure( 4, 42));
+        $this->addAftSystem(22, new Structure( 4, 40));
+        $this->addLeftSystem(23, new Structure( 4, 54));
+        $this->addRightSystem(24, new Structure( 4, 54));
+        $this->addPrimarySystem(26, new Structure( 6, 36));
 	    
 	    
 	//d20 hit chart

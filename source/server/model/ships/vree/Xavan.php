@@ -29,11 +29,11 @@ class Xavan extends VreeCapital{
 		$this->imagePath = "img/ships/VreeXorr.png";
 		$this->canvasSize = 200;
 
-		$this->addPrimarySystem(new Reactor(5, 11, 0, 0));
-		$this->addPrimarySystem(new Hangar(5, 1, 1));
-		$this->addPrimarySystem(new CnC(5, 12, 0, 0));
-		$this->addPrimarySystem(new Scanner(5, 10, 7, 7));
-        $this->addPrimarySystem(new Engine(5, 11, 0, 7, 2));			
+		$this->addPrimarySystem(0, new Reactor(5, 11, 0, 0));
+		$this->addPrimarySystem(1, new Hangar(5, 1, 1));
+		$this->addPrimarySystem(2, new CnC(5, 12, 0, 0));
+		$this->addPrimarySystem(3, new Scanner(5, 10, 7, 7));
+        $this->addPrimarySystem(4, new Engine(5, 11, 0, 7, 2));			
 		//Turret mounts: the two weapons sharing a turret have their fire linked, so their targets must
 		//be within 60 degrees of each other (they are 360-degree mounts, so weapon arcs can't express
 		//this). The group tag doubles as the turret's display name shown in the system window.
@@ -44,50 +44,50 @@ class Xavan extends VreeCapital{
 		$turretGunA->linkedFiringGroup = 'Turret 1';
 		$turretGunA->linkedFiringSpread = 60;
 		$turretGunA->setArcRestriction(330, 30);
-		$this->addPrimarySystem($turretGunA);
+		$this->addPrimarySystem(5, $turretGunA);
 		$turretGunB = new AntiprotonGun(3, 0, 0, 0, 360);
 		$turretGunB->linkedFiringGroup = 'Turret 1';
 		$turretGunB->linkedFiringSpread = 60;
 		$turretGunB->setArcRestriction(330, 30);
-		$this->addPrimarySystem($turretGunB);
+		$this->addPrimarySystem(6, $turretGunB);
 		$turretGunC = new AntiprotonGun(3, 0, 0, 0, 360);
 		$turretGunC->linkedFiringGroup = 'Turret 2';
 		$turretGunC->linkedFiringSpread = 60;
 		$turretGunC->setArcRestriction(330, 30);
-		$this->addPrimarySystem($turretGunC);
+		$this->addPrimarySystem(7, $turretGunC);
 		$turretGunD = new AntiprotonGun(3, 0, 0, 0, 360);
 		$turretGunD->linkedFiringGroup = 'Turret 2';
 		$turretGunD->linkedFiringSpread = 60;
 		$turretGunD->setArcRestriction(330, 30);
-		$this->addPrimarySystem($turretGunD);
+		$this->addPrimarySystem(8, $turretGunD);
 			
         $thrust = new GraviticThruster(4, 12, 0, 7, 1);
 		$thrust->startArc = 300;
 		$thrust->endArc = 60;
-		$this->addFrontSystem($thrust);
+		$this->addFrontSystem(9, $thrust);
 		
         $thrust = new GraviticThruster(4, 12, 0, 7, 2);
 		$thrust->startArc = 120;
 		$thrust->endArc = 240;
-		$this->addAftSystem($thrust);
+		$this->addAftSystem(10, $thrust);
         
-		$this->addLeftFrontSystem(new AntiprotonGun(3, 0, 0, 240, 360));				
+		$this->addLeftFrontSystem(11, new AntiprotonGun(3, 0, 0, 240, 360));				
 				
 		$thrust = new GraviticThruster(4, 12, 0, 7, 3);
 		$thrust->startArc = 240;
 		$thrust->endArc = 300;
 		$thrust->overkillArcStructures = array(31, 32); //overkill spills to whichever Port quarter is in arc
-		$this->addLeftSystem($thrust);	
-		$this->addLeftAftSystem(new AntiprotonGun(3, 0, 0, 180, 300));
+		$this->addLeftSystem(12, $thrust);	
+		$this->addLeftAftSystem(13, new AntiprotonGun(3, 0, 0, 180, 300));
 	
-		$this->addRightFrontSystem(new AntiprotonGun(3, 0, 0, 0, 120));
+		$this->addRightFrontSystem(14, new AntiprotonGun(3, 0, 0, 0, 120));
 
 		$thrust = new GraviticThruster(4, 12, 0, 7, 4);
 		$thrust->startArc = 60;
 		$thrust->endArc = 120;
 		$thrust->overkillArcStructures = array(41, 42); //overkill spills to whichever Stbd quarter is in arc
-		$this->addRightSystem($thrust);	
-		$this->addRightAftSystem(new AntiprotonGun(3, 0, 0, 60, 180));
+		$this->addRightSystem(15, $thrust);	
+		$this->addRightAftSystem(16, new AntiprotonGun(3, 0, 0, 60, 180));
 		
        
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
@@ -106,39 +106,39 @@ class Xavan extends VreeCapital{
 		$struct->addTag("Outer Structure");
 		$struct->startArc = 300;
 		$struct->endArc = 60;
-        $this->addFrontSystem($struct);
+        $this->addFrontSystem(17, $struct);
 		
 		$struct = new Structure( $structArmor, $structHP, true);
 		$struct->addTag("Outer Structure");
 		$struct->startArc = 120;
 		$struct->endArc = 240;
-        $this->addAftSystem($struct);
+        $this->addAftSystem(18, $struct);
 		
 		$struct = new Structure( $structArmor, $structHP, true);
 		$struct->addTag("Outer Structure");
 		$struct->startArc = 240;
 		$struct->endArc = 0;
-        $this->addLeftFrontSystem($struct);
+        $this->addLeftFrontSystem(19, $struct);
 		
 		$struct = new Structure( $structArmor, $structHP, true);
 		$struct->addTag("Outer Structure");
 		$struct->startArc = 180;
 		$struct->endArc = 300;
-        $this->addLeftAftSystem($struct);
+        $this->addLeftAftSystem(20, $struct);
 		
 		$struct = new Structure( $structArmor, $structHP, true);
 		$struct->addTag("Outer Structure");
 		$struct->startArc = 0;
 		$struct->endArc = 120;
-        $this->addRightFrontSystem($struct);
+        $this->addRightFrontSystem(21, $struct);
 		
 		$struct = new Structure( $structArmor, $structHP, true);
 		$struct->addTag("Outer Structure");
 		$struct->startArc = 60;
 		$struct->endArc = 180;
-        $this->addRightAftSystem($struct);  
+        $this->addRightAftSystem(22, $struct);  
 
-        $this->addPrimarySystem(new Structure( 5, 40));
+        $this->addPrimarySystem(24, new Structure( 5, 40));
 	    
 	//d20 hit chart
         $this->hitChart = array(

@@ -29,24 +29,24 @@ class Claweagle extends MediumShipLeftRight{
 		$this->enhancementOptionsEnabled[] = 'EXT_MRN'; //To enable extra Marines enhancement
 
 
-        $this->addPrimarySystem(new Reactor(5, 10, 0, 0));
-        $this->addPrimarySystem(new CnC(5, 8, 0, 0));
-        $this->addPrimarySystem(new Scanner(4, 8, 3, 5));
-        $this->addPrimarySystem(new Engine(5, 13, 0, 8, 2));
-		$this->addPrimarySystem(new Hangar(4, 1, 1));
-		$this->addPrimarySystem(new Quarters(4, 12));
-		$this->addAftSystem(new Thruster(4, 10, 0, 4, 1));
-		$this->addAftSystem(new Thruster(5, 14, 0, 7, 2));
+        $this->addPrimarySystem(0, new Reactor(5, 10, 0, 0));
+        $this->addPrimarySystem(1, new CnC(5, 8, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(4, 8, 3, 5));
+        $this->addPrimarySystem(3, new Engine(5, 13, 0, 8, 2));
+		$this->addPrimarySystem(4, new Hangar(4, 1, 1));
+		$this->addPrimarySystem(5, new Quarters(4, 12));
+		$this->addAftSystem(6, new Thruster(4, 10, 0, 4, 1));
+		$this->addAftSystem(7, new Thruster(5, 14, 0, 7, 2));
 		
-        $this->addLeftSystem(new Thruster(4, 11, 0, 4, 3));
-        $this->addLeftSystem(new GrapplingClaw(5, 0, 0, 300, 60, 6, false));
-        $this->addLeftSystem(new StdParticleBeam(4, 4, 1, 240, 60));
+        $this->addLeftSystem(8, new Thruster(4, 11, 0, 4, 3));
+        $this->addLeftSystem(9, new GrapplingClaw(5, 0, 0, 300, 60, 6, false));
+        $this->addLeftSystem(10, new StdParticleBeam(4, 4, 1, 240, 60));
 		
-        $this->addRightSystem(new Thruster(4, 11, 0, 4, 4));
-        $this->addRightSystem(new GrapplingClaw(5, 0, 0, 300, 60, 6, false));
-        $this->addRightSystem(new StdParticleBeam(4, 4, 1, 300, 120));
+        $this->addRightSystem(11, new Thruster(4, 11, 0, 4, 4));
+        $this->addRightSystem(12, new GrapplingClaw(5, 0, 0, 300, 60, 6, false));
+        $this->addRightSystem(13, new StdParticleBeam(4, 4, 1, 300, 120));
 		
-        $this->addPrimarySystem(new Structure( 5, 36));
+        $this->addPrimarySystem(15, new Structure( 5, 36));
     
             $this->hitChart = array(
         		0=> array(

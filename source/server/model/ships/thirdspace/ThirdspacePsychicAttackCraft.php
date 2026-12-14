@@ -37,29 +37,29 @@ class ThirdspacePsychicAttackCraft extends LCV{ //Actually an LCV.
 	Enhancements::nonstandardEnhancementSet($this, 'ThirdspaceShip');
 	$this->enhancementOptionsEnabled[] = 'IMPR_PSY'; //Ship has Psychic Field, add enhancement.			
 	    
-	$this->addAftSystem(new InvulnerableThruster(99, 99, 0, 99, 3)); //unhittable and with unlimited thrust allowance   
-	$this->addAftSystem(new InvulnerableThruster(99, 99, 0, 99, 1)); //unhittable and with unlimited thrust allowance
-	$this->addAftSystem(new InvulnerableThruster(99, 99, 0, 99, 2)); //unhittable and with unlimited thrust allowance
-	$this->addAftSystem(new InvulnerableThruster(99, 99, 0, 99, 4)); //unhittable and with unlimited thrust allowance
+	$this->addAftSystem(0, new InvulnerableThruster(99, 99, 0, 99, 3)); //unhittable and with unlimited thrust allowance   
+	$this->addAftSystem(1, new InvulnerableThruster(99, 99, 0, 99, 1)); //unhittable and with unlimited thrust allowance
+	$this->addAftSystem(2, new InvulnerableThruster(99, 99, 0, 99, 2)); //unhittable and with unlimited thrust allowance
+	$this->addAftSystem(3, new InvulnerableThruster(99, 99, 0, 99, 4)); //unhittable and with unlimited thrust allowance
 
-	$this->addPrimarySystem(new ThirdspaceCnC(99, 1, 0, 0)); //C&C should be unhittable anyway	    
-    $this->addPrimarySystem(new AdvancedSingularityDrive(5, 15, 0, 8+4+3));
+	$this->addPrimarySystem(4, new ThirdspaceCnC(99, 1, 0, 0)); //C&C should be unhittable anyway	    
+    $this->addPrimarySystem(5, new AdvancedSingularityDrive(5, 15, 0, 8+4+3));
 	$sensors = new Scanner(5, 12, 4, 9);
 		$sensors->markThirdspace();
-		$this->addPrimarySystem($sensors);
-	$this->addPrimarySystem((new JumpEngine(5, 6, 3, 8))->markAncient());//Added a small jump drive, how they travel is unknown but if White Star can house a jump drive it's not unfeasible Thirdspace aliens would have a FTL drive on their smaller craft.
-	$this->addPrimarySystem(new Engine(5, 12, 0, 8, 2));
-		$this->addPrimarySystem(new PsychicField(6, 0, 0, 0, 360));	
-	$this->addPrimarySystem(new ThirdspaceShieldGenerator(5, 6, 0, 10, 2, 2)); //$armor, $maxhealth, $power used, output, maxBoost, boostEfficiency	
-    $this->addPrimarySystem(new ThirdspaceSelfRepair(5, 6, 3, 3)); //armor, structure, output, maxBoost  	
+		$this->addPrimarySystem(6, $sensors);
+	$this->addPrimarySystem(7, (new JumpEngine(5, 6, 3, 8))->markAncient());//Added a small jump drive, how they travel is unknown but if White Star can house a jump drive it's not unfeasible Thirdspace aliens would have a FTL drive on their smaller craft.
+	$this->addPrimarySystem(8, new Engine(5, 12, 0, 8, 2));
+		$this->addPrimarySystem(9, new PsychicField(6, 0, 0, 0, 360));	
+	$this->addPrimarySystem(10, new ThirdspaceShieldGenerator(5, 6, 0, 10, 2, 2)); //$armor, $maxhealth, $power used, output, maxBoost, boostEfficiency	
+    $this->addPrimarySystem(11, new ThirdspaceSelfRepair(5, 6, 3, 3)); //armor, structure, output, maxBoost  	
 
-	$this->addFrontSystem(new PsionicConcentratorLight(5, 0, 0, 240, 60));
+	$this->addFrontSystem(12, new PsionicConcentratorLight(5, 0, 0, 240, 60));
 //    $this->addFrontSystem(new PsionicLance(5, 0, 0, 330, 30));
-	$this->addFrontSystem(new PsionicConcentratorLight(5, 0, 0, 300, 120));
+	$this->addFrontSystem(13, new PsionicConcentratorLight(5, 0, 0, 300, 120));
 			
-	$this->addPrimarySystem(new ThirdspaceShield(0, 50, 50, 0, 360, 'C'));
+	$this->addPrimarySystem(14, new ThirdspaceShield(0, 50, 50, 0, 360, 'C'));
 				
-	$this->addPrimarySystem(new Structure( 5, 36));
+	$this->addPrimarySystem(16, new Structure( 5, 36));
 	    
         $this->hitChart = array(
         		0=> array( //should never happen (but it will!)

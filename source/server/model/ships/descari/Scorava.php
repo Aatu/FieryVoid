@@ -23,47 +23,47 @@ class Scorava extends BaseShip{
         $this->pivotcost = 2;
 
         
-        $this->addPrimarySystem(new Reactor(5, 19, 0, 0));
-        $this->addPrimarySystem(new CnC(5, 16, 0, 0));
-        $this->addPrimarySystem(new Scanner(5, 15, 4, 6));
-        $this->addPrimarySystem(new Engine(5, 20, 0, 12, 3));
-		$this->addPrimarySystem(new Hangar(5, 26, 12));
+        $this->addPrimarySystem(0, new Reactor(5, 19, 0, 0));
+        $this->addPrimarySystem(1, new CnC(5, 16, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(5, 15, 4, 6));
+        $this->addPrimarySystem(3, new Engine(5, 20, 0, 12, 3));
+		$this->addPrimarySystem(4, new Hangar(5, 26, 12));
         
-        $this->addFrontSystem(new LightPlasma(3, 4, 2, 270, 90));
-        $this->addFrontSystem(new LightPlasma(3, 4, 2, 270, 90));       
-        $this->addFrontSystem(new Thruster(4, 10, 0, 4, 1));
-        $this->addFrontSystem(new Thruster(4, 10, 0, 4, 1));        
-        $this->addFrontSystem(new LightParticleBeamShip(2, 2, 1, 270, 90));
-        $this->addFrontSystem(new LightParticleBeamShip(2, 2, 1, 270, 90));
+        $this->addFrontSystem(5, new LightPlasma(3, 4, 2, 270, 90));
+        $this->addFrontSystem(6, new LightPlasma(3, 4, 2, 270, 90));       
+        $this->addFrontSystem(7, new Thruster(4, 10, 0, 4, 1));
+        $this->addFrontSystem(8, new Thruster(4, 10, 0, 4, 1));        
+        $this->addFrontSystem(9, new LightParticleBeamShip(2, 2, 1, 270, 90));
+        $this->addFrontSystem(10, new LightParticleBeamShip(2, 2, 1, 270, 90));
 			
-        $this->addAftSystem(new LightPlasma(3, 4, 2, 90, 270));
-        $this->addAftSystem(new LightPlasma(3, 4, 2, 90, 270));
-        $this->addAftSystem(new LightParticleBeamShip(2, 2, 1, 90, 270));
-        $this->addAftSystem(new LightParticleBeamShip(2, 2, 1, 90, 270)); 
-        $this->addAftSystem(new Thruster(4, 9, 0, 3, 2));
-		$this->addAftSystem(new Thruster(4, 9, 0, 3, 2));
-		$this->addAftSystem(new Thruster(4, 9, 0, 3, 2));
-		$this->addAftSystem(new Thruster(4, 9, 0, 3, 2));
+        $this->addAftSystem(11, new LightPlasma(3, 4, 2, 90, 270));
+        $this->addAftSystem(12, new LightPlasma(3, 4, 2, 90, 270));
+        $this->addAftSystem(13, new LightParticleBeamShip(2, 2, 1, 90, 270));
+        $this->addAftSystem(14, new LightParticleBeamShip(2, 2, 1, 90, 270)); 
+        $this->addAftSystem(15, new Thruster(4, 9, 0, 3, 2));
+		$this->addAftSystem(16, new Thruster(4, 9, 0, 3, 2));
+		$this->addAftSystem(17, new Thruster(4, 9, 0, 3, 2));
+		$this->addAftSystem(18, new Thruster(4, 9, 0, 3, 2));
 		
-		$this->addLeftSystem(new LightParticleBeamShip(2, 2, 1, 180, 0));
-		$this->addLeftSystem(new LightParticleBeamShip(2, 2, 1, 180, 0));	
-		$this->addLeftSystem(new MediumPlasma(3, 5, 3, 300, 0));
-		$this->addLeftSystem(new MediumPlasma(3, 5, 3, 300, 0));
-        $this->addLeftSystem(new Thruster(4, 15, 0, 4, 3));
+		$this->addLeftSystem(19, new LightParticleBeamShip(2, 2, 1, 180, 0));
+		$this->addLeftSystem(20, new LightParticleBeamShip(2, 2, 1, 180, 0));	
+		$this->addLeftSystem(21, new MediumPlasma(3, 5, 3, 300, 0));
+		$this->addLeftSystem(22, new MediumPlasma(3, 5, 3, 300, 0));
+        $this->addLeftSystem(23, new Thruster(4, 15, 0, 4, 3));
               			  
-		$this->addRightSystem(new LightParticleBeamShip(2, 2, 1, 0, 180));
-		$this->addRightSystem(new LightParticleBeamShip(2, 2, 1, 0, 180));	
-		$this->addRightSystem(new MediumPlasma(3, 5, 3, 0, 60));
-		$this->addRightSystem(new MediumPlasma(3, 5, 3, 0, 60));
-		$this->addRightSystem(new Thruster(4, 15, 0, 4, 4));
+		$this->addRightSystem(24, new LightParticleBeamShip(2, 2, 1, 0, 180));
+		$this->addRightSystem(25, new LightParticleBeamShip(2, 2, 1, 0, 180));	
+		$this->addRightSystem(26, new MediumPlasma(3, 5, 3, 0, 60));
+		$this->addRightSystem(27, new MediumPlasma(3, 5, 3, 0, 60));
+		$this->addRightSystem(28, new Thruster(4, 15, 0, 4, 4));
         
 		
 		//structures
-        $this->addFrontSystem(new Structure(4, 44));
-        $this->addAftSystem(new Structure(4, 48));
-        $this->addLeftSystem(new Structure(4, 62));
-        $this->addRightSystem(new Structure(4, 62));
-        $this->addPrimarySystem(new Structure(5, 45));
+        $this->addFrontSystem(29, new Structure(4, 44));
+        $this->addAftSystem(30, new Structure(4, 48));
+        $this->addLeftSystem(31, new Structure(4, 62));
+        $this->addRightSystem(32, new Structure(4, 62));
+        $this->addPrimarySystem(34, new Structure(5, 45));
 		
 		
 		$this->hitChart = array(

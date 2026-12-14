@@ -28,39 +28,39 @@ class VelraxLightCarrierRefit extends BaseShip{
         $this->pivotcost = 3;
         $this->iniativebonus = 0;
         
-        $this->addPrimarySystem(new Reactor(4, 18, 0, 0));
-        $this->addPrimarySystem(new CnC(5, 16, 0, 0));
-        $this->addPrimarySystem(new Scanner(4, 12, 4, 6));
-        $this->addPrimarySystem(new Engine(4, 15, 0, 8, 4));
-		$this->addPrimarySystem(new Hangar(2, 4, 2));
+        $this->addPrimarySystem(0, new Reactor(4, 18, 0, 0));
+        $this->addPrimarySystem(1, new CnC(5, 16, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(4, 12, 4, 6));
+        $this->addPrimarySystem(3, new Engine(4, 15, 0, 8, 4));
+		$this->addPrimarySystem(4, new Hangar(2, 4, 2));
    
-        $this->addFrontSystem(new Thruster(3, 10, 0, 3, 1));
-        $this->addFrontSystem(new Thruster(3, 10, 0, 3, 1));
-		$this->addFrontSystem(new DualIonBolter(2, 4, 4, 240, 60));
-        $this->addFrontSystem(new NexusStreakInterceptor(3, 4, 1, 240, 120));
-        $this->addFrontSystem(new DualIonBolter(2, 4, 4, 300, 120));
+        $this->addFrontSystem(5, new Thruster(3, 10, 0, 3, 1));
+        $this->addFrontSystem(6, new Thruster(3, 10, 0, 3, 1));
+		$this->addFrontSystem(7, new DualIonBolter(2, 4, 4, 240, 60));
+        $this->addFrontSystem(8, new NexusStreakInterceptor(3, 4, 1, 240, 120));
+        $this->addFrontSystem(9, new DualIonBolter(2, 4, 4, 300, 120));
 
-        $this->addAftSystem(new Thruster(3, 12, 0, 4, 2));
-		$this->addAftSystem(new Hangar(2, 6, 6, 3));
-        $this->addAftSystem(new Thruster(3, 12, 0, 4, 2));
-		$this->addAftSystem(new JumpEngine(4, 20, 6, 35));
+        $this->addAftSystem(10, new Thruster(3, 12, 0, 4, 2));
+		$this->addAftSystem(11, new Hangar(2, 6, 6, 3));
+        $this->addAftSystem(12, new Thruster(3, 12, 0, 4, 2));
+		$this->addAftSystem(13, new JumpEngine(4, 20, 6, 35));
 
-		$this->addLeftSystem(new PlasmaWaveTorpedo(3, 7, 4, 300, 60));
-        $this->addLeftSystem(new DualIonBolter(2, 4, 4, 120, 300));
-        $this->addLeftSystem(new Thruster(3, 12, 0, 4, 3));
-		$this->addLeftSystem(new Hangar(2, 7, 6, 3));
+		$this->addLeftSystem(14, new PlasmaWaveTorpedo(3, 7, 4, 300, 60));
+        $this->addLeftSystem(15, new DualIonBolter(2, 4, 4, 120, 300));
+        $this->addLeftSystem(16, new Thruster(3, 12, 0, 4, 3));
+		$this->addLeftSystem(17, new Hangar(2, 7, 6, 3));
 
-		$this->addRightSystem(new PlasmaWaveTorpedo(3, 7, 4, 300, 60));
-        $this->addRightSystem(new DualIonBolter(2, 4, 4, 60, 240));
-        $this->addRightSystem(new Thruster(3, 12, 0, 4, 4));
-		$this->addRightSystem(new Hangar(2, 7, 6, 3));
+		$this->addRightSystem(18, new PlasmaWaveTorpedo(3, 7, 4, 300, 60));
+        $this->addRightSystem(19, new DualIonBolter(2, 4, 4, 60, 240));
+        $this->addRightSystem(20, new Thruster(3, 12, 0, 4, 4));
+		$this->addRightSystem(21, new Hangar(2, 7, 6, 3));
         
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure(4, 38));
-        $this->addAftSystem(new Structure(3, 30));
-        $this->addLeftSystem(new Structure(3, 30));
-        $this->addRightSystem(new Structure(3, 30));
-        $this->addPrimarySystem(new Structure(4, 40));
+        $this->addFrontSystem(22, new Structure(4, 38));
+        $this->addAftSystem(23, new Structure(3, 30));
+        $this->addLeftSystem(24, new Structure(3, 30));
+        $this->addRightSystem(25, new Structure(3, 30));
+        $this->addPrimarySystem(27, new Structure(4, 40));
 		
 		$this->hitChart = array(
 			0=> array(

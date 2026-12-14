@@ -27,26 +27,26 @@ class Delegor extends MediumShip{
         $this->pivotcost = 1;
         $this->iniativebonus = 12 *5;
 
-        $this->addPrimarySystem(new Reactor(2, 8, 0, 0));
-        $this->addPrimarySystem(new CnC(3, 3, 0, 0));
-        $this->addPrimarySystem(new Scanner(2, 4, 2, 3));
-        $this->addPrimarySystem(new Engine(2, 5, 0, 2, 2));
-        $this->addPrimarySystem(new Hangar(2, 1, 1));
-        $this->addPrimarySystem(new Thruster(2, 6, 0, 3, 3));
-        $this->addPrimarySystem(new Thruster(2, 6, 0, 3, 4));
+        $this->addPrimarySystem(0, new Reactor(2, 8, 0, 0));
+        $this->addPrimarySystem(1, new CnC(3, 3, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(2, 4, 2, 3));
+        $this->addPrimarySystem(3, new Engine(2, 5, 0, 2, 2));
+        $this->addPrimarySystem(4, new Hangar(2, 1, 1));
+        $this->addPrimarySystem(5, new Thruster(2, 6, 0, 3, 3));
+        $this->addPrimarySystem(6, new Thruster(2, 6, 0, 3, 4));
 
 	    $hitBonus = 4; //a bonus for ramming (NOT a penalty in this case)
 	    $rammingAttack = new RammingAttack(0, 0, 360, 180, $hitBonus, true, 0); //actual damage - NOT calculated, but designed (180)
-		$this->addPrimarySystem($rammingAttack);
+		$this->addPrimarySystem(7, $rammingAttack);
 
-        $this->addFrontSystem(new Thruster(2, 6, 0, 2, 1));
-        $this->addFrontSystem(new ScatterPulsar(1, 4, 2, 240, 0));
-        $this->addFrontSystem(new ScatterPulsar(1, 4, 2, 0, 120));
+        $this->addFrontSystem(8, new Thruster(2, 6, 0, 2, 1));
+        $this->addFrontSystem(9, new ScatterPulsar(1, 4, 2, 240, 0));
+        $this->addFrontSystem(10, new ScatterPulsar(1, 4, 2, 0, 120));
 
-        $this->addAftSystem(new Thruster(2, 8, 0, 4, 2));
-        $this->addAftSystem(new Engine(2, 5, 0, 2, 2));
+        $this->addAftSystem(11, new Thruster(2, 8, 0, 4, 2));
+        $this->addAftSystem(12, new Engine(2, 5, 0, 2, 2));
 
-        $this->addPrimarySystem(new Structure( 3, 100));
+        $this->addPrimarySystem(13, new Structure( 3, 100));
 	
 		
 	$this->hitChart = array(

@@ -25,17 +25,17 @@ class SalbezTakriz extends OSAT{
         $this->pivotcost = 0;	
         $this->iniativebonus = 60;
 
-        $this->addPrimarySystem(new OSATCnC(0, 1, 0, 0));
-        $this->addPrimarySystem(new NexusIndustrialLaser(2, 6, 3, 270, 90));
-        $this->addPrimarySystem(new NexusRangedBoltTorpedo(2, 5, 2, 270, 90));
-        $this->addPrimarySystem(new NexusParticleGrid(1, 3, 1, 180, 360));
-        $this->addPrimarySystem(new NexusParticleGrid(1, 3, 1, 0, 180));
-        $this->addPrimarySystem(new Reactor(2, 7, 0, 0));
-        $this->addPrimarySystem(new Scanner(2, 7, 2, 4));
-        $this->addPrimarySystem(new Thruster(2, 6, 0, 0, 2));
+        $this->addPrimarySystem(0, new OSATCnC(0, 1, 0, 0));
+        $this->addPrimarySystem(1, new NexusIndustrialLaser(2, 6, 3, 270, 90));
+        $this->addPrimarySystem(2, new NexusRangedBoltTorpedo(2, 5, 2, 270, 90));
+        $this->addPrimarySystem(3, new NexusParticleGrid(1, 3, 1, 180, 360));
+        $this->addPrimarySystem(4, new NexusParticleGrid(1, 3, 1, 0, 180));
+        $this->addPrimarySystem(5, new Reactor(2, 7, 0, 0));
+        $this->addPrimarySystem(6, new Scanner(2, 7, 2, 4));
+        $this->addPrimarySystem(7, new Thruster(2, 6, 0, 0, 2));
                 
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addPrimarySystem(new Structure(3, 25));
+        $this->addPrimarySystem(9, new Structure(3, 25));
 
         //Block some enhancements for OSAT units when bought
         Enhancements::nonstandardEnhancementSet($this, 'OSAT');

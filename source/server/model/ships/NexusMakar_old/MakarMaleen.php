@@ -32,39 +32,39 @@ class MakarMaleen extends HeavyCombatVessel{
         $this->pivotcost = 3;
         $this->iniativebonus = 23;
          
-        $this->addPrimarySystem(new Reactor(4, 18, 0, 0));
-        $this->addPrimarySystem(new CnC(4, 12, 0, 0));
+        $this->addPrimarySystem(0, new Reactor(4, 18, 0, 0));
+        $this->addPrimarySystem(1, new CnC(4, 12, 0, 0));
 		$sensors = new Scanner(3, 16, 4, 6);
 			$sensors->markSensorFlux();
-			$this->addPrimarySystem($sensors);
-        $this->addPrimarySystem(new Hangar(0, 2, 2));
-		$this->addPrimarySystem(new NexusDefenseGun(1, 4, 1, 0, 360));
-		$this->addPrimarySystem(new NexusDefenseGun(1, 4, 1, 0, 360));
-        $this->addPrimarySystem(new Thruster(2, 13, 0, 4, 3));
-        $this->addPrimarySystem(new Thruster(2, 13, 0, 4, 4));
+			$this->addPrimarySystem(2, $sensors);
+        $this->addPrimarySystem(3, new Hangar(0, 2, 2));
+		$this->addPrimarySystem(4, new NexusDefenseGun(1, 4, 1, 0, 360));
+		$this->addPrimarySystem(5, new NexusDefenseGun(1, 4, 1, 0, 360));
+        $this->addPrimarySystem(6, new Thruster(2, 13, 0, 4, 3));
+        $this->addPrimarySystem(7, new Thruster(2, 13, 0, 4, 4));
       
-        $this->addFrontSystem(new Thruster(3, 12, 0, 2, 1));
-        $this->addFrontSystem(new Thruster(3, 12, 0, 2, 1));
-		$this->addFrontSystem(new EWRocketLauncher(3, 4, 1, 240, 60));
-		$this->addFrontSystem(new EWHeavyRocketLauncher(3, 6, 2, 240, 360));
-		$this->addFrontSystem(new EWHeavyRocketLauncher(3, 6, 2, 300, 60));
-		$this->addFrontSystem(new EWHeavyRocketLauncher(3, 6, 2, 0, 120));
-		$this->addFrontSystem(new EWRocketLauncher(3, 4, 1, 300, 120));
-        $this->addFrontSystem(new ConnectionStrut(3));
+        $this->addFrontSystem(8, new Thruster(3, 12, 0, 2, 1));
+        $this->addFrontSystem(9, new Thruster(3, 12, 0, 2, 1));
+		$this->addFrontSystem(10, new EWRocketLauncher(3, 4, 1, 240, 60));
+		$this->addFrontSystem(11, new EWHeavyRocketLauncher(3, 6, 2, 240, 360));
+		$this->addFrontSystem(12, new EWHeavyRocketLauncher(3, 6, 2, 300, 60));
+		$this->addFrontSystem(13, new EWHeavyRocketLauncher(3, 6, 2, 0, 120));
+		$this->addFrontSystem(14, new EWRocketLauncher(3, 4, 1, 300, 120));
+        $this->addFrontSystem(15, new ConnectionStrut(3));
                 
-        $this->addAftSystem(new Thruster(3, 12, 0, 3, 2));
-        $this->addAftSystem(new Thruster(3, 12, 0, 3, 2));
-        $this->addAftSystem(new Engine(4, 16, 0, 6, 4));
-		$this->addAftSystem(new NexusDefenseGun(1, 4, 1, 180, 360));
-		$this->addAftSystem(new PlasmaTorch(1, 4, 2, 180, 360));
-		$this->addAftSystem(new PlasmaTorch(1, 4, 2, 0, 180));
-		$this->addAftSystem(new NexusDefenseGun(1, 4, 1, 0, 180));
-        $this->addAftSystem(new ConnectionStrut(3));
+        $this->addAftSystem(16, new Thruster(3, 12, 0, 3, 2));
+        $this->addAftSystem(17, new Thruster(3, 12, 0, 3, 2));
+        $this->addAftSystem(18, new Engine(4, 16, 0, 6, 4));
+		$this->addAftSystem(19, new NexusDefenseGun(1, 4, 1, 180, 360));
+		$this->addAftSystem(20, new PlasmaTorch(1, 4, 2, 180, 360));
+		$this->addAftSystem(21, new PlasmaTorch(1, 4, 2, 0, 180));
+		$this->addAftSystem(22, new NexusDefenseGun(1, 4, 1, 0, 180));
+        $this->addAftSystem(23, new ConnectionStrut(3));
         
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure( 3, 75));
-        $this->addAftSystem(new Structure( 3, 68));
-        $this->addPrimarySystem(new Structure( 3, 72));
+        $this->addFrontSystem(24, new Structure( 3, 75));
+        $this->addAftSystem(25, new Structure( 3, 68));
+        $this->addPrimarySystem(27, new Structure( 3, 72));
 		
         $this->hitChart = array(
             0=> array(

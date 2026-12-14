@@ -24,28 +24,28 @@ class Rava extends MediumShip{
         $this->pivotcost = 99;
 		$this->iniativebonus = 6 * 5;
         
-        $this->addPrimarySystem(new Reactor(4, 10, 0, 0));
-        $this->addPrimarySystem(new CnC(3, 8, 0, 0));
-        $this->addPrimarySystem(new Scanner(4, 9, 3, 4));
-    	$this->addPrimarySystem(new Hangar(2, 2));
-		$this->addPrimarySystem(new CargoBay(2, 12));     	
-        $this->addPrimarySystem(new StdParticleBeam(2, 4, 1, 0, 360));    	
-    	$this->addPrimarySystem(new GraviticThruster(4, 10, 0, 5, 3));
-    	$this->addPrimarySystem(new GraviticThruster(4, 10, 0, 5, 4));
+        $this->addPrimarySystem(0, new Reactor(4, 10, 0, 0));
+        $this->addPrimarySystem(1, new CnC(3, 8, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(4, 9, 3, 4));
+    	$this->addPrimarySystem(3, new Hangar(2, 2));
+		$this->addPrimarySystem(4, new CargoBay(2, 12));     	
+        $this->addPrimarySystem(5, new StdParticleBeam(2, 4, 1, 0, 360));    	
+    	$this->addPrimarySystem(6, new GraviticThruster(4, 10, 0, 5, 3));
+    	$this->addPrimarySystem(7, new GraviticThruster(4, 10, 0, 5, 4));
 		
-        $this->addFrontSystem(new GraviticThruster(4, 8, 0, 2, 1));
-        $this->addFrontSystem(new GraviticThruster(4, 8, 0, 2, 1));
-        $this->addFrontSystem(new MediumBolter(3, 8, 4, 240, 360));
-        $this->addFrontSystem(new MediumBolter(3, 8, 4, 0, 120));        
+        $this->addFrontSystem(8, new GraviticThruster(4, 8, 0, 2, 1));
+        $this->addFrontSystem(9, new GraviticThruster(4, 8, 0, 2, 1));
+        $this->addFrontSystem(10, new MediumBolter(3, 8, 4, 240, 360));
+        $this->addFrontSystem(11, new MediumBolter(3, 8, 4, 0, 120));        
 
 
-        $this->addAftSystem(new Engine(3, 10, 0, 12, 3));        
-        $this->addAftSystem(new GraviticThruster(4, 10, 0, 5, 2));
-        $this->addAftSystem(new GraviticThruster(4, 10, 0, 5, 2));
-        $this->addAftSystem(new StdParticleBeam(2, 4, 1, 180, 360));
-        $this->addAftSystem(new StdParticleBeam(2, 4, 1, 0, 180));
+        $this->addAftSystem(12, new Engine(3, 10, 0, 12, 3));        
+        $this->addAftSystem(13, new GraviticThruster(4, 10, 0, 5, 2));
+        $this->addAftSystem(14, new GraviticThruster(4, 10, 0, 5, 2));
+        $this->addAftSystem(15, new StdParticleBeam(2, 4, 1, 180, 360));
+        $this->addAftSystem(16, new StdParticleBeam(2, 4, 1, 0, 180));
 		
-        $this->addPrimarySystem(new Structure( 4, 44));
+        $this->addPrimarySystem(18, new Structure( 4, 44));
 		
 		$this->hitChart = array(
 			0=> array(

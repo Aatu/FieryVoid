@@ -25,36 +25,36 @@ class Hardcell extends MediumShip{
         $this->pivotcost = 2;
 		$this->iniativebonus = 10 *5; 
 	
-	$this->addPrimarySystem(new Reactor(4, 12, 0, 0));
-    $this->addPrimarySystem(new Scanner(4, 12, 3, 5));
-    $this->addPrimarySystem(new Engine(4, 13, 0, 12, 4));
-    $this->addPrimarySystem(new CnC(5, 8, 0, 0));
-	$this->addPrimarySystem(new Hangar(4, 2));
-	$this->addPrimarySystem(new Thruster(2, 10, 0, 4, 3));
-	$this->addPrimarySystem(new Thruster(2, 10, 0, 4, 4));
-	$this->addPrimarySystem(new JumpEngine(4, 10, 3, 30));
-	$this->addPrimarySystem(new EMShield(4,6,0,2,0,360)); //$armour, $maxhealth, $powerReq, $shieldFactor, $startArc, $endArc
-    $this->addPrimarySystem(new CWLaserCannon(2, 2, 1, 180, 360));
-    $this->addPrimarySystem(new CWLaserCannon(2, 2, 1, 0, 180));
+	$this->addPrimarySystem(0, new Reactor(4, 12, 0, 0));
+    $this->addPrimarySystem(1, new Scanner(4, 12, 3, 5));
+    $this->addPrimarySystem(2, new Engine(4, 13, 0, 12, 4));
+    $this->addPrimarySystem(3, new CnC(5, 8, 0, 0));
+	$this->addPrimarySystem(4, new Hangar(4, 2));
+	$this->addPrimarySystem(5, new Thruster(2, 10, 0, 4, 3));
+	$this->addPrimarySystem(6, new Thruster(2, 10, 0, 4, 4));
+	$this->addPrimarySystem(7, new JumpEngine(4, 10, 3, 30));
+	$this->addPrimarySystem(8, new EMShield(4,6,0,2,0,360)); //$armour, $maxhealth, $powerReq, $shieldFactor, $startArc, $endArc
+    $this->addPrimarySystem(9, new CWLaserCannon(2, 2, 1, 180, 360));
+    $this->addPrimarySystem(10, new CWLaserCannon(2, 2, 1, 0, 180));
 	    
-    $this->addFrontSystem(new Thruster(2, 8, 0, 3, 1));
-    $this->addFrontSystem(new Thruster(2, 8, 0, 3, 1));
-    $this->addFrontSystem(new CWConcussionMissile(3, 6, 0, 240, 360));
-    $this->addFrontSystem(new CWTurbolaser(2, 4, 2, 300, 60));
-    $this->addFrontSystem(new CWTurbolaser(2, 4, 2, 300, 60));
-    $this->addFrontSystem(new CWTurbolaser(2, 4, 2, 300, 60));
-    $this->addFrontSystem(new CWConcussionMissile(3, 6, 0, 0, 120));
+    $this->addFrontSystem(11, new Thruster(2, 8, 0, 3, 1));
+    $this->addFrontSystem(12, new Thruster(2, 8, 0, 3, 1));
+    $this->addFrontSystem(13, new CWConcussionMissile(3, 6, 0, 240, 360));
+    $this->addFrontSystem(14, new CWTurbolaser(2, 4, 2, 300, 60));
+    $this->addFrontSystem(15, new CWTurbolaser(2, 4, 2, 300, 60));
+    $this->addFrontSystem(16, new CWTurbolaser(2, 4, 2, 300, 60));
+    $this->addFrontSystem(17, new CWConcussionMissile(3, 6, 0, 0, 120));
 		
-    $this->addAftSystem(new Thruster(2, 7, 0, 2, 2));
-    $this->addAftSystem(new Thruster(2, 7, 0, 2, 2));
-    $this->addAftSystem(new Thruster(2, 7, 0, 2, 2));
-    $this->addAftSystem(new CargoBay(2, 15));
-    $this->addAftSystem(new CargoBay(2, 15));
-    $this->addAftSystem(new Thruster(2, 7, 0, 2, 2));
-    $this->addAftSystem(new Thruster(2, 7, 0, 2, 2));
-    $this->addAftSystem(new Thruster(2, 7, 0, 2, 2));
+    $this->addAftSystem(18, new Thruster(2, 7, 0, 2, 2));
+    $this->addAftSystem(19, new Thruster(2, 7, 0, 2, 2));
+    $this->addAftSystem(20, new Thruster(2, 7, 0, 2, 2));
+    $this->addAftSystem(21, new CargoBay(2, 15));
+    $this->addAftSystem(22, new CargoBay(2, 15));
+    $this->addAftSystem(23, new Thruster(2, 7, 0, 2, 2));
+    $this->addAftSystem(24, new Thruster(2, 7, 0, 2, 2));
+    $this->addAftSystem(25, new Thruster(2, 7, 0, 2, 2));
        
-    $this->addPrimarySystem(new Structure( 3, 45));
+    $this->addPrimarySystem(27, new Structure( 3, 45));
 
         $this->hitChart = array(
         		0=> array(

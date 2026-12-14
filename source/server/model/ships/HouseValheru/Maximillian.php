@@ -28,29 +28,29 @@ class Maximillian extends MediumShip{
         $this->pivotcost = 2;
 		$this->iniativebonus = 60;
          
-        $this->addPrimarySystem(new Reactor(5, 12, 0, 0));
-        $this->addPrimarySystem(new CnC(4, 8, 0, 0));
-        $this->addPrimarySystem(new Scanner(5, 12, 4, 7));
-        $this->addPrimarySystem(new Engine(4, 11, 0, 10, 2));
-		$this->addPrimarySystem(new Hangar(4, 1, 1));
-		$this->addPrimarySystem(new Thruster(3, 10, 0, 4, 3));
-		$this->addPrimarySystem(new Thruster(3, 10, 0, 4, 4));
+        $this->addPrimarySystem(0, new Reactor(5, 12, 0, 0));
+        $this->addPrimarySystem(1, new CnC(4, 8, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(5, 12, 4, 7));
+        $this->addPrimarySystem(3, new Engine(4, 11, 0, 10, 2));
+		$this->addPrimarySystem(4, new Hangar(4, 1, 1));
+		$this->addPrimarySystem(5, new Thruster(3, 10, 0, 4, 3));
+		$this->addPrimarySystem(6, new Thruster(3, 10, 0, 4, 4));
 		
-		$this->addPrimarySystem(new GuardianArray(3, 4, 2, 0, 360));
-		$this->addPrimarySystem(new GuardianArray(3, 4, 2, 0, 360));
-		$this->addPrimarySystem(new GuardianArray(3, 4, 2, 0, 360));
+		$this->addPrimarySystem(7, new GuardianArray(3, 4, 2, 0, 360));
+		$this->addPrimarySystem(8, new GuardianArray(3, 4, 2, 0, 360));
+		$this->addPrimarySystem(9, new GuardianArray(3, 4, 2, 0, 360));
 		
-        $this->addFrontSystem(new Thruster(3, 10, 0, 3, 1));
-        $this->addFrontSystem(new Thruster(3, 10, 0, 3, 1));
-        $this->addFrontSystem(new GuardianArray(3, 4, 2, 240, 120));
-        $this->addFrontSystem(new GuardianArray(3, 4, 2, 240, 120));
+        $this->addFrontSystem(10, new Thruster(3, 10, 0, 3, 1));
+        $this->addFrontSystem(11, new Thruster(3, 10, 0, 3, 1));
+        $this->addFrontSystem(12, new GuardianArray(3, 4, 2, 240, 120));
+        $this->addFrontSystem(13, new GuardianArray(3, 4, 2, 240, 120));
 		
-        $this->addAftSystem(new Thruster(3, 12, 0, 5, 2));
-        $this->addAftSystem(new Thruster(3, 12, 0, 5, 2));
-		$this->addAftSystem(new GuardianArray(3, 4, 2, 60, 300));
-        $this->addAftSystem(new GuardianArray(3, 4, 2, 60, 300));
+        $this->addAftSystem(14, new Thruster(3, 12, 0, 5, 2));
+        $this->addAftSystem(15, new Thruster(3, 12, 0, 5, 2));
+		$this->addAftSystem(16, new GuardianArray(3, 4, 2, 60, 300));
+        $this->addAftSystem(17, new GuardianArray(3, 4, 2, 60, 300));
     
-        $this->addPrimarySystem(new Structure( 5, 45));
+        $this->addPrimarySystem(19, new Structure( 5, 45));
 
 	$this->hitChart = array(
                 0=> array(

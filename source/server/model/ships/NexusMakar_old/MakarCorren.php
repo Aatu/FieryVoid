@@ -23,19 +23,19 @@ class MakarCorren extends OSAT{
         $this->rollcost = 0;
         $this->pivotcost = 0;	
         $this->iniativebonus = 60;
-        $this->addPrimarySystem(new OSATCnC(0, 1, 0, 0));        
-        $this->addPrimarySystem(new Reactor(3, 7, 0, 0));
-        $this->addPrimarySystem(new Scanner(3, 7, 2, 4)); 
+        $this->addPrimarySystem(0, new OSATCnC(0, 1, 0, 0));        
+        $this->addPrimarySystem(1, new Reactor(3, 7, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(3, 7, 2, 4)); 
 
-        $this->addFrontSystem(new EWRangedHeavyRocketLauncher(3, 6, 2, 300, 60)); 
-        $this->addFrontSystem(new EWRangedHeavyRocketLauncher(3, 6, 2, 300, 60)); 
-        $this->addFrontSystem(new NexusDefenseGun(1, 4, 1, 0, 360));
+        $this->addFrontSystem(3, new EWRangedHeavyRocketLauncher(3, 6, 2, 300, 60)); 
+        $this->addFrontSystem(4, new EWRangedHeavyRocketLauncher(3, 6, 2, 300, 60)); 
+        $this->addFrontSystem(5, new NexusDefenseGun(1, 4, 1, 0, 360));
 
-        $this->addAftSystem(new Thruster(3, 8, 0, 0, 2)); 
+        $this->addAftSystem(6, new Thruster(3, 8, 0, 0, 2)); 
         
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
         
-        $this->addPrimarySystem(new Structure(3, 25));
+        $this->addPrimarySystem(8, new Structure(3, 25));
 
         //Block some enhancements for OSAT units when bought
         Enhancements::nonstandardEnhancementSet($this, 'OSAT');

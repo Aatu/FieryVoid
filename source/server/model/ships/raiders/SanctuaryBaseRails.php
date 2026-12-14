@@ -37,15 +37,16 @@ class SanctuaryBaseRails extends StarBaseSixSections{
 			),
 		);
 
-		$this->addPrimarySystem(new Reactor(5, 15, 0, 0));
-		$this->addPrimarySystem(new CnC(5, 21, 0, 0)); 
-		$this->addPrimarySystem(new Scanner(5, 16, 4, 6));
-		$this->addPrimarySystem(new Scanner(5, 16, 4, 6));
-		$this->addPrimarySystem(new Hangar(5, 12, 6));
-		$this->addPrimarySystem(new CargoBay(5, 48));
-		$this->addPrimarySystem(new HeavyPlasma(5, 8, 5, 0, 360));
-		$this->addPrimarySystem(new HeavyPlasma(5, 8, 5, 0, 360));
-		$this->addPrimarySystem(new Structure( 5, 90));
+		$this->addPrimarySystem(0, new Reactor(5, 15, 0, 0));
+		$this->addPrimarySystem(1, new CnC(5, 21, 0, 0)); 
+		$this->addPrimarySystem(2, new Scanner(5, 16, 4, 6));
+		$this->addPrimarySystem(3, new Scanner(5, 16, 4, 6));
+		$this->addPrimarySystem(4, new Hangar(5, 12, 6));
+		$this->addPrimarySystem(5, new CargoBay(5, 48));
+		$this->addPrimarySystem(6, new HeavyPlasma(5, 8, 5, 0, 360));
+		$this->addPrimarySystem(7, new HeavyPlasma(5, 8, 5, 0, 360));
+		$this->addPrimarySystem(9, new Structure( 5, 90));
+		$systemId = 10; //the systems this loop adds take ids 10..57, in order
 		for ($i = 0; $i < sizeof($this->locations); $i++){
 			$min = (0 + ($i*60)) % 360;
 			$max = (120 + ($i*60)) % 360;
@@ -83,7 +84,7 @@ class SanctuaryBaseRails extends StarBaseSixSections{
 				20 => "Primary",
 			);
 			foreach ($systems as $system){
-				$this->addSystem($system, $loc);
+				$this->addSystem($systemId++, $system, $loc);
 			}
 		}
     }

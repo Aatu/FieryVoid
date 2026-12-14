@@ -26,29 +26,29 @@ class AntophEarly extends HeavyCombatVessel{
         $this->pivotcost = 2;
         $this->iniativebonus = 6 *5;
 
-        $this->addPrimarySystem(new Reactor(5, 18, 0, 0));
-        $this->addPrimarySystem(new CnC(6, 12, 0, 0));
-        $this->addPrimarySystem(new Scanner(5, 12, 6, 7));
-        $this->addPrimarySystem(new Engine(5, 14, 0, 10, 3));
-        $this->addPrimarySystem(new Hangar(4, 2, 1));
-        $this->addPrimarySystem(new Thruster(3, 13, 0, 4, 3));
-        $this->addPrimarySystem(new Thruster(3, 13, 0, 4, 4));
-        $this->addPrimarySystem(new GraviticCannon(4, 6, 5, 240, 0));
-        $this->addPrimarySystem(new GraviticCannon(4, 6, 5, 0, 120));
+        $this->addPrimarySystem(0, new Reactor(5, 18, 0, 0));
+        $this->addPrimarySystem(1, new CnC(6, 12, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(5, 12, 6, 7));
+        $this->addPrimarySystem(3, new Engine(5, 14, 0, 10, 3));
+        $this->addPrimarySystem(4, new Hangar(4, 2, 1));
+        $this->addPrimarySystem(5, new Thruster(3, 13, 0, 4, 3));
+        $this->addPrimarySystem(6, new Thruster(3, 13, 0, 4, 4));
+        $this->addPrimarySystem(7, new GraviticCannon(4, 6, 5, 240, 0));
+        $this->addPrimarySystem(8, new GraviticCannon(4, 6, 5, 0, 120));
         
-        $this->addFrontSystem(new Thruster(4, 8, 0, 2, 1));
-        $this->addFrontSystem(new Thruster(4, 8, 0, 2, 1));
-        $this->addFrontSystem(new GraviticBolt(3, 5, 2, 240, 60));
-        $this->addFrontSystem(new GraviticBolt(3, 5, 2, 300, 120));
+        $this->addFrontSystem(9, new Thruster(4, 8, 0, 2, 1));
+        $this->addFrontSystem(10, new Thruster(4, 8, 0, 2, 1));
+        $this->addFrontSystem(11, new GraviticBolt(3, 5, 2, 240, 60));
+        $this->addFrontSystem(12, new GraviticBolt(3, 5, 2, 300, 120));
         
-        $this->addAftSystem(new GraviticBolt(3, 5, 2, 120, 240));
-        $this->addAftSystem(new Thruster(4, 12, 0, 5, 2));
-        $this->addAftSystem(new Thruster(4, 12, 0, 5, 2));
+        $this->addAftSystem(13, new GraviticBolt(3, 5, 2, 120, 240));
+        $this->addAftSystem(14, new Thruster(4, 12, 0, 5, 2));
+        $this->addAftSystem(15, new Thruster(4, 12, 0, 5, 2));
         
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure( 4, 48));
-        $this->addAftSystem(new Structure( 4, 48));
-        $this->addPrimarySystem(new Structure( 4, 33 ));
+        $this->addFrontSystem(16, new Structure( 4, 48));
+        $this->addAftSystem(17, new Structure( 4, 48));
+        $this->addPrimarySystem(19, new Structure( 4, 33 ));
 		
 		$this->hitChart = array(
 			0=> array(

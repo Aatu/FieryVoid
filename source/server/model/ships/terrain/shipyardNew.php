@@ -30,13 +30,13 @@ class ShipyardNew extends Terrain{
         //Block all enhancements for Terrain units when bought
 		Enhancements::nonstandardEnhancementSet($this, 'Terrain');        
          
-        $this->addPrimarySystem(new Reactor(6, 25, 0, 0));
-        $this->addPrimarySystem(new CnC(6, 8, 0, 0));
-        $this->addPrimarySystem(new Scanner(3, 6, 2, 1));
-        $this->addPrimarySystem(new Hangar(3, 4, 1));
+        $this->addPrimarySystem(0, new Reactor(6, 25, 0, 0));
+        $this->addPrimarySystem(1, new CnC(6, 8, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(3, 6, 2, 1));
+        $this->addPrimarySystem(3, new Hangar(3, 4, 1));
 						
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addPrimarySystem(new Structure(2, 500));
+        $this->addPrimarySystem(5, new Structure(2, 500));
 
         $this->hitChart = array(
                 0=> array(

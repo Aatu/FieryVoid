@@ -27,26 +27,26 @@ class gaimRafaPulse extends LCV{
 	$this->pivotcost = 1;
 	$this->iniativebonus = 14 *5;
 
-	$this->addFrontSystem(new InvulnerableThruster(99, 99, 0, 99, 1)); //unhitable and with unlimited thrust allowance
-	$this->addAftSystem(new InvulnerableThruster(99, 99, 0, 99, 3)); //unhitable and with unlimited thrust allowance
-	$this->addAftSystem(new InvulnerableThruster(99, 99, 0, 99, 2)); //unhitable and with unlimited thrust allowance
-	$this->addAftSystem(new InvulnerableThruster(99, 99, 0, 99, 4)); //unhitable and with unlimited thrust allowance
+	$this->addFrontSystem(0, new InvulnerableThruster(99, 99, 0, 99, 1)); //unhitable and with unlimited thrust allowance
+	$this->addAftSystem(1, new InvulnerableThruster(99, 99, 0, 99, 3)); //unhitable and with unlimited thrust allowance
+	$this->addAftSystem(2, new InvulnerableThruster(99, 99, 0, 99, 2)); //unhitable and with unlimited thrust allowance
+	$this->addAftSystem(3, new InvulnerableThruster(99, 99, 0, 99, 4)); //unhitable and with unlimited thrust allowance
 
-	$this->addPrimarySystem(new Reactor(4, 9, 0, 0));
-	$this->addPrimarySystem(new CnC(99, 1, 0, 0)); //C&C should be unhittable anyway
+	$this->addPrimarySystem(4, new Reactor(4, 9, 0, 0));
+	$this->addPrimarySystem(5, new CnC(99, 1, 0, 0)); //C&C should be unhittable anyway
 	    	$sensors = new Scanner(4, 12, 2, 4);
 		$sensors->markLCV();
-		$this->addPrimarySystem($sensors);
-	$this->addPrimarySystem(new Engine(4, 11, 0, 6, 1));
-	$this->addPrimarySystem(new Bulkhead(0, 1));
-	$this->addPrimarySystem(new Bulkhead(0, 1));
+		$this->addPrimarySystem(6, $sensors);
+	$this->addPrimarySystem(7, new Engine(4, 11, 0, 6, 1));
+	$this->addPrimarySystem(8, new Bulkhead(0, 1));
+	$this->addPrimarySystem(9, new Bulkhead(0, 1));
 
 	//NOT moving to front due to Bulkhead interaction!
-	$this->addPrimarySystem(new MediumPulse(3, 6, 3, 300, 60));
-	$this->addPrimarySystem(new StdParticleBeam(2, 4, 1, 180, 360));
-	$this->addPrimarySystem(new StdParticleBeam(2, 4, 1, 0, 180));
+	$this->addPrimarySystem(10, new MediumPulse(3, 6, 3, 300, 60));
+	$this->addPrimarySystem(11, new StdParticleBeam(2, 4, 1, 180, 360));
+	$this->addPrimarySystem(12, new StdParticleBeam(2, 4, 1, 0, 180));
 
-	$this->addPrimarySystem(new Structure( 5, 30));
+	$this->addPrimarySystem(14, new Structure( 5, 30));
 
         $this->hitChart = array(
         		0=> array( 

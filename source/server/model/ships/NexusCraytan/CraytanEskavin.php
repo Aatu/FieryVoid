@@ -29,43 +29,43 @@ class CraytanEskavin extends BaseShip{
         $this->pivotcost = 3;
         $this->iniativebonus = 0;
         
-        $this->addPrimarySystem(new Reactor(5, 20, 0, 0));
-        $this->addPrimarySystem(new CnC(5, 19, 0, 0));
-        $this->addPrimarySystem(new Scanner(5, 16, 4, 7));
-        $this->addPrimarySystem(new Engine(4, 20, 0, 8, 3));
-		$this->addPrimarySystem(new Hangar(4, 6, 6));
-		$this->addPrimarySystem(new Magazine(4, 16));
+        $this->addPrimarySystem(0, new Reactor(5, 20, 0, 0));
+        $this->addPrimarySystem(1, new CnC(5, 19, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(5, 16, 4, 7));
+        $this->addPrimarySystem(3, new Engine(4, 20, 0, 8, 3));
+		$this->addPrimarySystem(4, new Hangar(4, 6, 6));
+		$this->addPrimarySystem(5, new Magazine(4, 16));
 		
-        $this->addFrontSystem(new Thruster(4, 9, 0, 4, 1));
-        $this->addFrontSystem(new Thruster(4, 9, 0, 4, 1));
-        $this->addFrontSystem(new NexusAssaultCannon(4, 8, 5, 300, 360));
-		$this->addFrontSystem(new NexusACIDS(3, 6, 2, 270, 90));
-        $this->addFrontSystem(new NexusAssaultCannon(4, 8, 5, 0, 60));
+        $this->addFrontSystem(6, new Thruster(4, 9, 0, 4, 1));
+        $this->addFrontSystem(7, new Thruster(4, 9, 0, 4, 1));
+        $this->addFrontSystem(8, new NexusAssaultCannon(4, 8, 5, 300, 360));
+		$this->addFrontSystem(9, new NexusACIDS(3, 6, 2, 270, 90));
+        $this->addFrontSystem(10, new NexusAssaultCannon(4, 8, 5, 0, 60));
 
-        $this->addAftSystem(new Thruster(4, 9, 0, 2, 2));
-        $this->addAftSystem(new Thruster(4, 9, 0, 2, 2));
-        $this->addAftSystem(new Thruster(4, 9, 0, 2, 2));
-        $this->addAftSystem(new Thruster(4, 9, 0, 2, 2));
-		$this->addAftSystem(new NexusMedEnhPlasma(3, 6, 4, 180, 300));
-		$this->addAftSystem(new NexusACIDS(3, 6, 2, 90, 270));
-		$this->addAftSystem(new NexusMedEnhPlasma(3, 6, 4, 60, 180));
+        $this->addAftSystem(11, new Thruster(4, 9, 0, 2, 2));
+        $this->addAftSystem(12, new Thruster(4, 9, 0, 2, 2));
+        $this->addAftSystem(13, new Thruster(4, 9, 0, 2, 2));
+        $this->addAftSystem(14, new Thruster(4, 9, 0, 2, 2));
+		$this->addAftSystem(15, new NexusMedEnhPlasma(3, 6, 4, 180, 300));
+		$this->addAftSystem(16, new NexusACIDS(3, 6, 2, 90, 270));
+		$this->addAftSystem(17, new NexusMedEnhPlasma(3, 6, 4, 60, 180));
 
-        $this->addLeftSystem(new NexusAssaultCannon(4, 8, 5, 300, 360));
-		$this->addLeftSystem(new NexusMedEnhPlasma(3, 6, 4, 180, 360));
-		$this->addLeftSystem(new NexusACIDS(3, 6, 2, 180, 360));
-        $this->addLeftSystem(new Thruster(4, 15, 0, 5, 3));
+        $this->addLeftSystem(18, new NexusAssaultCannon(4, 8, 5, 300, 360));
+		$this->addLeftSystem(19, new NexusMedEnhPlasma(3, 6, 4, 180, 360));
+		$this->addLeftSystem(20, new NexusACIDS(3, 6, 2, 180, 360));
+        $this->addLeftSystem(21, new Thruster(4, 15, 0, 5, 3));
 
-        $this->addRightSystem(new NexusAssaultCannon(4, 8, 5, 0, 60));
-		$this->addRightSystem(new NexusMedEnhPlasma(3, 6, 4, 0, 180));
-		$this->addRightSystem(new NexusACIDS(3, 6, 2, 0, 180));
-        $this->addRightSystem(new Thruster(4, 15, 0, 5, 4));
+        $this->addRightSystem(22, new NexusAssaultCannon(4, 8, 5, 0, 60));
+		$this->addRightSystem(23, new NexusMedEnhPlasma(3, 6, 4, 0, 180));
+		$this->addRightSystem(24, new NexusACIDS(3, 6, 2, 0, 180));
+        $this->addRightSystem(25, new Thruster(4, 15, 0, 5, 4));
 
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure(4, 48));
-        $this->addAftSystem(new Structure(4, 40));
-        $this->addLeftSystem(new Structure(4, 48));
-        $this->addRightSystem(new Structure(4, 48));
-        $this->addPrimarySystem(new Structure(5, 48));
+        $this->addFrontSystem(26, new Structure(4, 48));
+        $this->addAftSystem(27, new Structure(4, 40));
+        $this->addLeftSystem(28, new Structure(4, 48));
+        $this->addRightSystem(29, new Structure(4, 48));
+        $this->addPrimarySystem(31, new Structure(5, 48));
 		
 		$this->hitChart = array(
 			0=> array(

@@ -27,24 +27,24 @@ class PolarenArimet extends LCV{
         $this->pivotcost = 1;
         $this->iniativebonus = 14*5;
  
-		$this->addFrontSystem(new InvulnerableThruster(99, 99, 0, 99, 1)); //unhitable and with unlimited thrust allowance
-		$this->addAftSystem(new InvulnerableThruster(99, 99, 0, 99, 3)); //unhitable and with unlimited thrust allowance
-		$this->addAftSystem(new InvulnerableThruster(99, 99, 0, 99, 2)); //unhitable and with unlimited thrust allowance
-		$this->addAftSystem(new InvulnerableThruster(99, 99, 0, 99, 4)); //unhitable and with unlimited thrust allowance
+		$this->addFrontSystem(0, new InvulnerableThruster(99, 99, 0, 99, 1)); //unhitable and with unlimited thrust allowance
+		$this->addAftSystem(1, new InvulnerableThruster(99, 99, 0, 99, 3)); //unhitable and with unlimited thrust allowance
+		$this->addAftSystem(2, new InvulnerableThruster(99, 99, 0, 99, 2)); //unhitable and with unlimited thrust allowance
+		$this->addAftSystem(3, new InvulnerableThruster(99, 99, 0, 99, 4)); //unhitable and with unlimited thrust allowance
   
-		$this->addPrimarySystem(new Reactor(3, 10, 0, 0));
-		$this->addPrimarySystem(new CnC(99, 1, 0, 0)); //C&C should be unhittable anyway
+		$this->addPrimarySystem(4, new Reactor(3, 10, 0, 0));
+		$this->addPrimarySystem(5, new CnC(99, 1, 0, 0)); //C&C should be unhittable anyway
 //        $this->addPrimarySystem(new AntiquatedScanner(4, 12, 4, 4));
     	$sensors = new Scanner(3, 10, 3, 4);
 			$sensors->markLCV();
-			$this->addPrimarySystem($sensors);
-		$this->addPrimarySystem(new Engine(3, 12, 0, 6, 3));
+			$this->addPrimarySystem(6, $sensors);
+		$this->addPrimarySystem(7, new Engine(3, 12, 0, 6, 3));
 
-		$this->addFrontSystem(new Maser(2, 6, 3, 300, 60));
-		$this->addFrontSystem(new LtBlastCannon(1, 4, 1, 240, 120));
-		$this->addFrontSystem(new Maser(2, 6, 3, 300, 60));
+		$this->addFrontSystem(8, new Maser(2, 6, 3, 300, 60));
+		$this->addFrontSystem(9, new LtBlastCannon(1, 4, 1, 240, 120));
+		$this->addFrontSystem(10, new Maser(2, 6, 3, 300, 60));
     
-        $this->addPrimarySystem(new Structure(4, 36));
+        $this->addPrimarySystem(12, new Structure(4, 36));
 	    
         $this->hitChart = array(
         		0=> array( 

@@ -28,54 +28,54 @@ class HyperionAegis extends BaseShip{
 		
         //ammo magazine itself (AND its missile options)
         $ammoMagazine = new AmmoMagazine(40); //pass magazine capacity - 20 rounds per launcher
-        $this->addPrimarySystem($ammoMagazine); //fit to ship immediately
+        $this->addPrimarySystem(0, $ammoMagazine); //fit to ship immediately
         $ammoMagazine->addAmmoEntry(new AmmoMissileA(), 40); //add full load of basic missiles        
          
-        $this->addPrimarySystem(new Reactor(5, 25, 0, 0));
-        $this->addPrimarySystem(new CnC(5, 16, 0, 0));
-        $this->addPrimarySystem(new Scanner(5, 18, 3, 6));
-        $this->addPrimarySystem(new Engine(6, 18, 0, 7, 4));
+        $this->addPrimarySystem(1, new Reactor(5, 25, 0, 0));
+        $this->addPrimarySystem(2, new CnC(5, 16, 0, 0));
+        $this->addPrimarySystem(3, new Scanner(5, 18, 3, 6));
+        $this->addPrimarySystem(4, new Engine(6, 18, 0, 7, 4));
         $hyperionHangar = new Hangar(5, 8, 8);
         $hyperionHangar->directions = array(1, 5); //port + starboard launch bays — player picks per launch
-        $this->addPrimarySystem($hyperionHangar);        
-        $this->addPrimarySystem(new StdParticleBeam(2, 4, 1, 0, 360));
-		$this->addPrimarySystem(new StdParticleBeam(2, 4, 1, 0, 360));
-		$this->addPrimarySystem(new StdParticleBeam(2, 4, 1, 0, 360));
+        $this->addPrimarySystem(5, $hyperionHangar);        
+        $this->addPrimarySystem(6, new StdParticleBeam(2, 4, 1, 0, 360));
+		$this->addPrimarySystem(7, new StdParticleBeam(2, 4, 1, 0, 360));
+		$this->addPrimarySystem(8, new StdParticleBeam(2, 4, 1, 0, 360));
         
 		
-        $this->addFrontSystem(new Thruster(3, 8, 0, 3, 1));
-        $this->addFrontSystem(new Thruster(3, 8, 0, 3, 1));
-		$this->addFrontSystem(new StdParticleBeam(2, 4, 1, 270, 90));
-		$this->addFrontSystem(new StdParticleBeam(2, 4, 1, 270, 90));
-        $this->addFrontSystem(new InterceptorMkII(2, 4, 2, 240, 60));
-        $this->addFrontSystem(new InterceptorMkII(2, 4, 2, 300, 120));
+        $this->addFrontSystem(9, new Thruster(3, 8, 0, 3, 1));
+        $this->addFrontSystem(10, new Thruster(3, 8, 0, 3, 1));
+		$this->addFrontSystem(11, new StdParticleBeam(2, 4, 1, 270, 90));
+		$this->addFrontSystem(12, new StdParticleBeam(2, 4, 1, 270, 90));
+        $this->addFrontSystem(13, new InterceptorMkII(2, 4, 2, 240, 60));
+        $this->addFrontSystem(14, new InterceptorMkII(2, 4, 2, 300, 120));
 
-        $this->addAftSystem(new Thruster(4, 9, 0, 2, 2));
-		$this->addAftSystem(new Thruster(4, 12, 0, 3, 2));
-        $this->addAftSystem(new Thruster(4, 9, 0, 2, 2));
-        $this->addAftSystem(new JumpEngine(4, 16, 3, 24));
-		$this->addAftSystem(new InterceptorMkII(2, 4, 2, 120, 300));
-        $this->addAftSystem(new InterceptorMkII(2, 4, 2, 60, 240));
+        $this->addAftSystem(15, new Thruster(4, 9, 0, 2, 2));
+		$this->addAftSystem(16, new Thruster(4, 12, 0, 3, 2));
+        $this->addAftSystem(17, new Thruster(4, 9, 0, 2, 2));
+        $this->addAftSystem(18, new JumpEngine(4, 16, 3, 24));
+		$this->addAftSystem(19, new InterceptorMkII(2, 4, 2, 120, 300));
+        $this->addAftSystem(20, new InterceptorMkII(2, 4, 2, 60, 240));
         
-		$this->addLeftSystem(new Thruster(3, 13, 0, 5, 3));
-		$this->addLeftSystem(new AegisSensorPod(0, 0, 0, 0, 360, 3));
-		$this->addLeftSystem(new AmmoMissileRackA(4, 6, 0, 180, 0, $ammoMagazine, false));
-		$this->addLeftSystem(new StdParticleBeam(2, 4, 1, 180, 0));
-		$this->addLeftSystem(new StdParticleBeam(2, 4, 1, 180, 0));
+		$this->addLeftSystem(21, new Thruster(3, 13, 0, 5, 3));
+		$this->addLeftSystem(22, new AegisSensorPod(0, 0, 0, 0, 360, 3));
+		$this->addLeftSystem(23, new AmmoMissileRackA(4, 6, 0, 180, 0, $ammoMagazine, false));
+		$this->addLeftSystem(24, new StdParticleBeam(2, 4, 1, 180, 0));
+		$this->addLeftSystem(25, new StdParticleBeam(2, 4, 1, 180, 0));
 		
-		$this->addRightSystem(new Thruster(3, 13, 0, 5, 4));
-		$this->addRightSystem(new AegisSensorPod(0, 0, 0, 0, 360, 3));
-		$this->addRightSystem(new AmmoMissileRackA(4, 6, 0, 0, 180, $ammoMagazine, false));
-		$this->addRightSystem(new StdParticleBeam(2, 4, 1, 0, 180));
-		$this->addRightSystem(new StdParticleBeam(2, 4, 1, 0, 180));
+		$this->addRightSystem(26, new Thruster(3, 13, 0, 5, 4));
+		$this->addRightSystem(27, new AegisSensorPod(0, 0, 0, 0, 360, 3));
+		$this->addRightSystem(28, new AmmoMissileRackA(4, 6, 0, 0, 180, $ammoMagazine, false));
+		$this->addRightSystem(29, new StdParticleBeam(2, 4, 1, 0, 180));
+		$this->addRightSystem(30, new StdParticleBeam(2, 4, 1, 0, 180));
         
         
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure( 5, 52));
-        $this->addAftSystem(new Structure( 4, 42));
-        $this->addLeftSystem(new Structure( 4, 60));
-        $this->addRightSystem(new Structure( 4, 60));
-        $this->addPrimarySystem(new Structure( 5, 54));
+        $this->addFrontSystem(31, new Structure( 5, 52));
+        $this->addAftSystem(32, new Structure( 4, 42));
+        $this->addLeftSystem(33, new Structure( 4, 60));
+        $this->addRightSystem(34, new Structure( 4, 60));
+        $this->addPrimarySystem(36, new Structure( 5, 54));
 
 
             $this->hitChart = array(

@@ -25,30 +25,30 @@ class ChoukaRaiderHighwaymanB extends MediumShip{
         $this->pivotcost = 1;
         $this->iniativebonus = 60;
          
-        $this->addPrimarySystem(new Reactor(2, 10, 0, 0));
-        $this->addPrimarySystem(new CnC(3, 6, 0, 0));
-        $this->addPrimarySystem(new Scanner(2, 9, 4, 4));
-        $this->addPrimarySystem(new Engine(2, 9, 0, 10, 2));
-        $this->addPrimarySystem(new Hangar(2, 1, 1));
-        $this->addPrimarySystem(new Thruster(1, 8, 0, 5, 3));
-        $this->addPrimarySystem(new Thruster(1, 8, 0, 5, 4));     
-		$this->addPrimarySystem(new CargoBay(1, 14));
-		$this->addPrimarySystem(new CargoBay(1, 14));
-		$this->addPrimarySystem(new EWPointPlasmaGun(1, 3, 2, 240, 60));
-		$this->addPrimarySystem(new EWPointPlasmaGun(1, 3, 2, 300, 120));
+        $this->addPrimarySystem(0, new Reactor(2, 10, 0, 0));
+        $this->addPrimarySystem(1, new CnC(3, 6, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(2, 9, 4, 4));
+        $this->addPrimarySystem(3, new Engine(2, 9, 0, 10, 2));
+        $this->addPrimarySystem(4, new Hangar(2, 1, 1));
+        $this->addPrimarySystem(5, new Thruster(1, 8, 0, 5, 3));
+        $this->addPrimarySystem(6, new Thruster(1, 8, 0, 5, 4));     
+		$this->addPrimarySystem(7, new CargoBay(1, 14));
+		$this->addPrimarySystem(8, new CargoBay(1, 14));
+		$this->addPrimarySystem(9, new EWPointPlasmaGun(1, 3, 2, 240, 60));
+		$this->addPrimarySystem(10, new EWPointPlasmaGun(1, 3, 2, 300, 120));
         
-        $this->addFrontSystem(new LightParticleCannon(1, 6, 5, 240, 60));
-        $this->addFrontSystem(new LightParticleCannon(1, 6, 5, 300, 120));
-		$this->addFrontSystem(new LightParticleBeamShip(1, 2, 1, 270, 90));
-		$this->addFrontSystem(new LightParticleBeamShip(1, 2, 1, 270, 90));
-        $this->addFrontSystem(new Thruster(1, 5, 0, 3, 1));
-        $this->addFrontSystem(new Thruster(1, 5, 0, 3, 1));
+        $this->addFrontSystem(11, new LightParticleCannon(1, 6, 5, 240, 60));
+        $this->addFrontSystem(12, new LightParticleCannon(1, 6, 5, 300, 120));
+		$this->addFrontSystem(13, new LightParticleBeamShip(1, 2, 1, 270, 90));
+		$this->addFrontSystem(14, new LightParticleBeamShip(1, 2, 1, 270, 90));
+        $this->addFrontSystem(15, new Thruster(1, 5, 0, 3, 1));
+        $this->addFrontSystem(16, new Thruster(1, 5, 0, 3, 1));
 	    
-		$this->addAftSystem(new LightParticleBeamShip(1, 2, 1, 90, 270));
-        $this->addAftSystem(new Thruster(1, 7, 0, 5, 2));    
-        $this->addAftSystem(new Thruster(1, 7, 0, 5, 2));    
+		$this->addAftSystem(17, new LightParticleBeamShip(1, 2, 1, 90, 270));
+        $this->addAftSystem(18, new Thruster(1, 7, 0, 5, 2));    
+        $this->addAftSystem(19, new Thruster(1, 7, 0, 5, 2));    
        
-        $this->addPrimarySystem(new Structure(3, 42));
+        $this->addPrimarySystem(21, new Structure(3, 42));
 
 
 	//d20 hit chart

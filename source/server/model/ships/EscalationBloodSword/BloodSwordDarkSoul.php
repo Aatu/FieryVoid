@@ -28,42 +28,42 @@ class BloodSwordDarkSoul extends BaseShip{
         $this->pivotcost = 3;
         $this->iniativebonus = 10;
         
-        $this->addPrimarySystem(new Reactor(5, 20, 0, 0));
-        $this->addPrimarySystem(new CnC(5, 16, 0, 0));
-        $this->addPrimarySystem(new Scanner(4, 15, 3, 6));
-        $this->addPrimarySystem(new Engine(4, 18, 0, 12, 2));
-        $this->addPrimarySystem(new MediumPlasma(2, 5, 3, 0, 360));
-		$this->addPrimarySystem(new Hangar(4, 16, 6));
-		$this->addPrimarySystem(new JumpEngine(4, 15, 4, 24));
+        $this->addPrimarySystem(0, new Reactor(5, 20, 0, 0));
+        $this->addPrimarySystem(1, new CnC(5, 16, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(4, 15, 3, 6));
+        $this->addPrimarySystem(3, new Engine(4, 18, 0, 12, 2));
+        $this->addPrimarySystem(4, new MediumPlasma(2, 5, 3, 0, 360));
+		$this->addPrimarySystem(5, new Hangar(4, 16, 6));
+		$this->addPrimarySystem(6, new JumpEngine(4, 15, 4, 24));
 		
-        $this->addFrontSystem(new Thruster(3, 13, 0, 4, 1));
-        $this->addFrontSystem(new Thruster(3, 13, 0, 4, 1));
-		$this->addFrontSystem(new EWDualLaserBolt(2, 6, 4, 240, 60));
-		$this->addFrontSystem(new HeavyPlasma(4, 8, 5, 300, 60));
-		$this->addFrontSystem(new EWDualLaserBolt(2, 6, 4, 300, 120));
+        $this->addFrontSystem(7, new Thruster(3, 13, 0, 4, 1));
+        $this->addFrontSystem(8, new Thruster(3, 13, 0, 4, 1));
+		$this->addFrontSystem(9, new EWDualLaserBolt(2, 6, 4, 240, 60));
+		$this->addFrontSystem(10, new HeavyPlasma(4, 8, 5, 300, 60));
+		$this->addFrontSystem(11, new EWDualLaserBolt(2, 6, 4, 300, 120));
 
-        $this->addAftSystem(new Thruster(3, 15, 0, 6, 2));
-        $this->addAftSystem(new Thruster(3, 15, 0, 6, 2));
-        $this->addAftSystem(new EWDualLaserBolt(2, 6, 4, 90, 270));
-        $this->addAftSystem(new MediumPlasma(2, 5, 3, 90, 270));
-        $this->addAftSystem(new EWDualLaserBolt(2, 6, 4, 90, 270));
+        $this->addAftSystem(12, new Thruster(3, 15, 0, 6, 2));
+        $this->addAftSystem(13, new Thruster(3, 15, 0, 6, 2));
+        $this->addAftSystem(14, new EWDualLaserBolt(2, 6, 4, 90, 270));
+        $this->addAftSystem(15, new MediumPlasma(2, 5, 3, 90, 270));
+        $this->addAftSystem(16, new EWDualLaserBolt(2, 6, 4, 90, 270));
 
-        $this->addLeftSystem(new EWRoyalLaser(3, 6, 4, 240, 360));
-        $this->addLeftSystem(new HeavyPlasma(4, 8, 5, 180, 360));
-		$this->addLeftSystem(new CargoBay(3, 12));
-        $this->addLeftSystem(new Thruster(3, 15, 0, 5, 3));
+        $this->addLeftSystem(17, new EWRoyalLaser(3, 6, 4, 240, 360));
+        $this->addLeftSystem(18, new HeavyPlasma(4, 8, 5, 180, 360));
+		$this->addLeftSystem(19, new CargoBay(3, 12));
+        $this->addLeftSystem(20, new Thruster(3, 15, 0, 5, 3));
 		
-        $this->addRightSystem(new EWRoyalLaser(3, 6, 4, 0, 120));
-        $this->addRightSystem(new HeavyPlasma(4, 8, 5, 0, 180));
-		$this->addRightSystem(new CargoBay(3, 12));
-        $this->addRightSystem(new Thruster(3, 15, 0, 5, 4));
+        $this->addRightSystem(21, new EWRoyalLaser(3, 6, 4, 0, 120));
+        $this->addRightSystem(22, new HeavyPlasma(4, 8, 5, 0, 180));
+		$this->addRightSystem(23, new CargoBay(3, 12));
+        $this->addRightSystem(24, new Thruster(3, 15, 0, 5, 4));
 
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure(4, 48));
-        $this->addAftSystem(new Structure(4, 48));
-        $this->addLeftSystem(new Structure(4, 44));
-        $this->addRightSystem(new Structure(4, 44));
-        $this->addPrimarySystem(new Structure(4, 50));
+        $this->addFrontSystem(25, new Structure(4, 48));
+        $this->addAftSystem(26, new Structure(4, 48));
+        $this->addLeftSystem(27, new Structure(4, 44));
+        $this->addRightSystem(28, new Structure(4, 44));
+        $this->addPrimarySystem(30, new Structure(4, 50));
 		
 		$this->hitChart = array(
 			0=> array(

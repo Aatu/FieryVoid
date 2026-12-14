@@ -37,27 +37,28 @@ class SshelathUsarra extends StarBaseSixSections{
 
         //ammo magazine itself (AND its missile options)
         $ammoMagazine = new AmmoMagazine(288); //pass magazine capacity - 20 rounds per launcher, plus reload rack 80
-        $this->addPrimarySystem($ammoMagazine); //fit to ship immediately
+        $this->addPrimarySystem(0, $ammoMagazine); //fit to ship immediately
         $ammoMagazine->addAmmoEntry(new AmmoMissileB(), 288); //add full load of basic missiles
         $this->enhancementOptionsEnabled[] = 'AMMO_H';//add enhancement options for other missiles - Class-L
 
 		$cnc = new CnC(5, 15, 0, 0);
 		$cnc->startArc = 0;
 		$cnc->endArc = 360;
-        $this->addPrimarySystem($cnc);
+        $this->addPrimarySystem(1, $cnc);
 		$cnc = new SecondaryCnC(5, 15, 0, 0);//all-around by default
-        $this->addPrimarySystem($cnc);
+        $this->addPrimarySystem(2, $cnc);
 
-		$this->addPrimarySystem(new Reactor(5, 18, 0, 0));
-		$this->addPrimarySystem(new Scanner(5, 16, 4, 7));
-		$this->addPrimarySystem(new Scanner(5, 16, 4, 7));
-        $this->addPrimarySystem(new EWEMTorpedo(5, 6, 5, 0, 360));
-        $this->addPrimarySystem(new EWEMTorpedo(5, 6, 5, 0, 360));
-        $this->addPrimarySystem(new EWEMTorpedo(5, 6, 5, 0, 360));
-        $this->addPrimarySystem(new EWEMTorpedo(5, 6, 5, 0, 360));
+		$this->addPrimarySystem(3, new Reactor(5, 18, 0, 0));
+		$this->addPrimarySystem(4, new Scanner(5, 16, 4, 7));
+		$this->addPrimarySystem(5, new Scanner(5, 16, 4, 7));
+        $this->addPrimarySystem(6, new EWEMTorpedo(5, 6, 5, 0, 360));
+        $this->addPrimarySystem(7, new EWEMTorpedo(5, 6, 5, 0, 360));
+        $this->addPrimarySystem(8, new EWEMTorpedo(5, 6, 5, 0, 360));
+        $this->addPrimarySystem(9, new EWEMTorpedo(5, 6, 5, 0, 360));
 
-		$this->addPrimarySystem(new Structure(5, 120));
+		$this->addPrimarySystem(11, new Structure(5, 120));
 
+		$systemId = 12; //the systems this loop adds take ids 12..83, in order
 		for ($i = 0; $i < sizeof($this->locations); $i++){
 
 			$min = (0 + ($i*60)) % 360;
@@ -92,7 +93,7 @@ class SshelathUsarra extends StarBaseSixSections{
 			);
 
 			foreach ($systems as $system){
-				$this->addSystem($system, $loc);
+				$this->addSystem($systemId++, $system, $loc);
 			}
 		}
     }

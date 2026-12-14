@@ -26,29 +26,29 @@ class StreibIntruder extends MediumShip{
         
 	$this->iniativebonus = 60;
          
-        $this->addPrimarySystem(new Reactor(8, 10, 0, 0));
-        $this->addPrimarySystem(new Scanner(7, 6, 4, 9));
-        $this->addPrimarySystem(new JumpEngine(7, 8, 4, 12));
-        $this->addPrimarySystem(new SurgeLaser(5, 6, 3, 0, 240));
-        $this->addPrimarySystem(new Hangar(6, 2, 2));
-        $this->addPrimarySystem(new CargoBay(6, 9));
-        $this->addPrimarySystem(new CargoBay(7, 6));
-        $this->addPrimarySystem(new GraviticThruster(7, 8, 0, 4, 3));
-        $this->addPrimarySystem(new GraviticThruster(7, 8, 0, 4, 4));
+        $this->addPrimarySystem(0, new Reactor(8, 10, 0, 0));
+        $this->addPrimarySystem(1, new Scanner(7, 6, 4, 9));
+        $this->addPrimarySystem(2, new JumpEngine(7, 8, 4, 12));
+        $this->addPrimarySystem(3, new SurgeLaser(5, 6, 3, 0, 240));
+        $this->addPrimarySystem(4, new Hangar(6, 2, 2));
+        $this->addPrimarySystem(5, new CargoBay(6, 9));
+        $this->addPrimarySystem(6, new CargoBay(7, 6));
+        $this->addPrimarySystem(7, new GraviticThruster(7, 8, 0, 4, 3));
+        $this->addPrimarySystem(8, new GraviticThruster(7, 8, 0, 4, 4));
 
-        $this->addFrontSystem(new GraviticThruster(7, 5, 0, 4, 1));
-        $this->addFrontSystem(new GraviticThruster(7, 3, 0, 2, 1));
-        $this->addFrontSystem(new TractorBeam(6, 4, 0, 0));
-        $this->addFrontSystem(new SurgeLaser(5, 0, 0, 240, 60));
-        $this->addFrontSystem(new SurgeLaser(5, 0, 0, 300, 120));
-        $this->addFrontSystem(new EMWaveDisruptor(5, 8, 5, 300, 180));
-        $this->addFrontSystem(new CnC(8, 9, 0, 0));
+        $this->addFrontSystem(9, new GraviticThruster(7, 5, 0, 4, 1));
+        $this->addFrontSystem(10, new GraviticThruster(7, 3, 0, 2, 1));
+        $this->addFrontSystem(11, new TractorBeam(6, 4, 0, 0));
+        $this->addFrontSystem(12, new SurgeLaser(5, 0, 0, 240, 60));
+        $this->addFrontSystem(13, new SurgeLaser(5, 0, 0, 300, 120));
+        $this->addFrontSystem(14, new EMWaveDisruptor(5, 8, 5, 300, 180));
+        $this->addFrontSystem(15, new CnC(8, 9, 0, 0));
 
-        $this->addAftSystem(new Engine(7, 10, 0, 9, 2));
-        $this->addAftSystem(new GraviticThruster(8, 10, 0, 8, 2));
-        $this->addAftSystem(new SurgeLaser(5, 6, 3, 180, 360));
+        $this->addAftSystem(16, new Engine(7, 10, 0, 9, 2));
+        $this->addAftSystem(17, new GraviticThruster(8, 10, 0, 8, 2));
+        $this->addAftSystem(18, new SurgeLaser(5, 6, 3, 180, 360));
   
-        $this->addPrimarySystem(new Structure(8, 46));
+        $this->addPrimarySystem(20, new Structure(8, 46));
 		
         $this->hitChart = array(
             0 => array(

@@ -29,29 +29,29 @@ class IMLArmedTransportTorpedo extends HeavyCombatVesselLeftRight{
 
         $this->gravitic = true;
 
-        $this->addPrimarySystem(new Reactor(6, 15, 0, 0));
-        $this->addPrimarySystem(new CnC(6, 12, 0, 0));
-        $this->addPrimarySystem(new Scanner(6, 12, 5, 6));
-        $this->addPrimarySystem(new Engine(6, 14, 0, 10, 3));
-        $this->addPrimarySystem(new Hangar(6, 6, 2));
-        $this->addAftSystem(new GraviticThruster(5, 15, 0, 6, 1));
-        $this->addAftSystem(new GraviticThruster(5, 18, 0, 10, 2));
-        $this->addAftSystem(new GraviticCannon(4, 6, 5, 90, 270));
+        $this->addPrimarySystem(0, new Reactor(6, 15, 0, 0));
+        $this->addPrimarySystem(1, new CnC(6, 12, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(6, 12, 5, 6));
+        $this->addPrimarySystem(3, new Engine(6, 14, 0, 10, 3));
+        $this->addPrimarySystem(4, new Hangar(6, 6, 2));
+        $this->addAftSystem(5, new GraviticThruster(5, 15, 0, 6, 1));
+        $this->addAftSystem(6, new GraviticThruster(5, 18, 0, 10, 2));
+        $this->addAftSystem(7, new GraviticCannon(4, 6, 5, 90, 270));
 
-        $this->addLeftSystem(new GraviticCannon(5, 6, 5, 240, 0));
-        $this->addLeftSystem(new IonTorpedo(4, 5, 4, 180, 360));
-        $this->addLeftSystem(new IonTorpedo(4, 5, 4, 240, 60));
-        $this->addLeftSystem(new GraviticThruster(5, 15, 0, 6, 3));
+        $this->addLeftSystem(8, new GraviticCannon(5, 6, 5, 240, 0));
+        $this->addLeftSystem(9, new IonTorpedo(4, 5, 4, 180, 360));
+        $this->addLeftSystem(10, new IonTorpedo(4, 5, 4, 240, 60));
+        $this->addLeftSystem(11, new GraviticThruster(5, 15, 0, 6, 3));
 
-        $this->addRightSystem(new GraviticCannon(5, 6, 5, 0, 120));
-        $this->addRightSystem(new IonTorpedo(4, 5, 4, 0, 180));
-        $this->addRightSystem(new IonTorpedo(4, 5, 4, 300, 120));
-        $this->addRightSystem(new GraviticThruster(5, 15, 0, 6, 4));
+        $this->addRightSystem(12, new GraviticCannon(5, 6, 5, 0, 120));
+        $this->addRightSystem(13, new IonTorpedo(4, 5, 4, 0, 180));
+        $this->addRightSystem(14, new IonTorpedo(4, 5, 4, 300, 120));
+        $this->addRightSystem(15, new GraviticThruster(5, 15, 0, 6, 4));
 
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addPrimarySystem(new Structure(6, 40));
-        $this->addLeftSystem(new Structure(5, 48));
-        $this->addRightSystem(new Structure(5, 48));
+        $this->addPrimarySystem(17, new Structure(6, 40));
+        $this->addLeftSystem(18, new Structure(5, 48));
+        $this->addRightSystem(19, new Structure(5, 48));
 		
 		$this->hitChart = array(
 			0=> array(

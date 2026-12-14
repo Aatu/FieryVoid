@@ -40,26 +40,27 @@ class RingBase extends StarBaseSixSections
 		);
 
 
-		$this->addPrimarySystem(new MagGravReactor(6, 49, 0, 90));
-		$this->addPrimarySystem(new Hangar(6, 16));
-		$this->addPrimarySystem(new Hangar(6, 16));		
+		$this->addPrimarySystem(0, new MagGravReactor(6, 49, 0, 90));
+		$this->addPrimarySystem(1, new Hangar(6, 16));
+		$this->addPrimarySystem(2, new Hangar(6, 16));		
 //		$this->addPrimarySystem(new ProtectedCnC(6, 40, 0, 0));
 		$cnc = new CnC(6, 20, 0, 0);
 		$cnc->startArc = 0;
 		$cnc->endArc = 360;
-        $this->addPrimarySystem($cnc);
+        $this->addPrimarySystem(3, $cnc);
 		$cnc = new SecondaryCnC(6, 20, 0, 0);//all-around by default
-        $this->addPrimarySystem($cnc);
+        $this->addPrimarySystem(4, $cnc);
         
-		$this->addPrimarySystem(new Scanner(6, 16, 4, 7));
-		$this->addPrimarySystem(new Scanner(6, 16, 4, 7));
-		$this->addPrimarySystem(new CargoBay(6, 36));	
-		$this->addPrimarySystem(new SparkField(6, 8, 2, 0, 360));	         				
-		$this->addPrimarySystem(new SparkField(6, 8, 2, 0, 360));
+		$this->addPrimarySystem(5, new Scanner(6, 16, 4, 7));
+		$this->addPrimarySystem(6, new Scanner(6, 16, 4, 7));
+		$this->addPrimarySystem(7, new CargoBay(6, 36));	
+		$this->addPrimarySystem(8, new SparkField(6, 8, 2, 0, 360));	         				
+		$this->addPrimarySystem(9, new SparkField(6, 8, 2, 0, 360));
  		
-        $this->addPrimarySystem(new Structure( 6, 166));
+        $this->addPrimarySystem(11, new Structure( 6, 166));
 
 
+		$systemId = 12; //the systems this loop adds take ids 12..65, in order
 		for ($i = 0; $i < sizeof($this->locations); $i++){
 
 			$min = (0 + ($i*60)) % 360;
@@ -88,7 +89,7 @@ class RingBase extends StarBaseSixSections
 			);
 
 			foreach ($systems as $system){
-				$this->addSystem($system, $loc);
+				$this->addSystem($systemId++, $system, $loc);
 			}
 		}
     }

@@ -28,50 +28,50 @@ class swMonCalMC30c extends HeavyCombatVesselLeftRight{
         $this->pivotcost = 2;
 	$this->iniativebonus = 8 *5; 
         
-	$this->addAftSystem(new Thruster(2, 8, 0, 4, 1));
-	$this->addAftSystem(new Thruster(2, 8, 0, 4, 1));
-	$this->addFrontSystem(new SWRayShield(3,8,4,2,270,90)); //$armour, $maxhealth, $powerReq, $shieldFactor, $startArc, $endArc
-	$this->addPrimarySystem(new CnC(4, 12, 0, 0));
-        $this->addPrimarySystem(new Reactor(3, 14, 0, 0));
-        $this->addPrimarySystem(new SWScanner(3, 12, 6, 6));
-        $this->addPrimarySystem(new Engine(3, 8, 0, 5, 3));
-        $this->addPrimarySystem(new Engine(3, 8, 0, 5, 3));
+	$this->addAftSystem(0, new Thruster(2, 8, 0, 4, 1));
+	$this->addAftSystem(1, new Thruster(2, 8, 0, 4, 1));
+	$this->addFrontSystem(2, new SWRayShield(3,8,4,2,270,90)); //$armour, $maxhealth, $powerReq, $shieldFactor, $startArc, $endArc
+	$this->addPrimarySystem(3, new CnC(4, 12, 0, 0));
+        $this->addPrimarySystem(4, new Reactor(3, 14, 0, 0));
+        $this->addPrimarySystem(5, new SWScanner(3, 12, 6, 6));
+        $this->addPrimarySystem(6, new Engine(3, 8, 0, 5, 3));
+        $this->addPrimarySystem(7, new Engine(3, 8, 0, 5, 3));
 	$hyperdrive = new JumpEngine(3, 14, 5, 15);
 	$hyperdrive->displayName = 'Hyperdrive';
 	$hyperdrive->markLegacy(); //JUMP_POINTS_PLAN.md section 9 - this setting jumps by boost, not by vortex
-	$this->addAftSystem($hyperdrive);
-	$this->addFrontSystem(new SWRayShield(3,8,4,2,90,270)); //$armour, $maxhealth, $powerReq, $shieldFactor, $startArc, $endArc
-	$this->addAftSystem(new Thruster(2, 8, 0, 4, 2));
-	$this->addAftSystem(new Thruster(2, 8, 0, 4, 2));
-	$this->addAftSystem(new Thruster(2, 8, 0, 4, 2));
+	$this->addAftSystem(8, $hyperdrive);
+	$this->addFrontSystem(9, new SWRayShield(3,8,4,2,90,270)); //$armour, $maxhealth, $powerReq, $shieldFactor, $startArc, $endArc
+	$this->addAftSystem(10, new Thruster(2, 8, 0, 4, 2));
+	$this->addAftSystem(11, new Thruster(2, 8, 0, 4, 2));
+	$this->addAftSystem(12, new Thruster(2, 8, 0, 4, 2));
 
-        $this->addLeftSystem(new Thruster(2, 6, 0, 3, 3));
-        $this->addLeftSystem(new Thruster(2, 6, 0, 3, 3));
-	$this->addLeftSystem(new SWRayShield(2,12,8,3,180,360)); //$armour, $maxhealth, $powerReq, $shieldFactor, $startArc, $endArc
-	$this->addLeftSystem(new SWMediumTLaser(2, 210, 360, 2));
-	$this->addLeftSystem(new SWMediumTLaser(2, 210, 360, 2));
-	$this->addLeftSystem(new SWCapitalProton(2, 210, 360, 2)); //armor, arc and number of weapon in common housing: structure and power data are calculated!
-	$this->addLeftSystem(new SWCapitalProton(2, 210, 360, 2)); //armor, arc and number of weapon in common housing: structure and power data are calculated!
-	$this->addLeftSystem(new SWCapitalProton(2, 180, 330, 2)); //armor, arc and number of weapon in common housing: structure and power data are calculated!
-	$this->addLeftSystem(new SWMediumLaser(2, 180, 0, 4)); //armor, arc and number of weapon in common housing: structure and power data are calculated!
-	$this->addLeftSystem(new SWMediumLaser(2, 180, 0, 4)); //armor, arc and number of weapon in common housing: structure and power data are calculated!
+        $this->addLeftSystem(13, new Thruster(2, 6, 0, 3, 3));
+        $this->addLeftSystem(14, new Thruster(2, 6, 0, 3, 3));
+	$this->addLeftSystem(15, new SWRayShield(2,12,8,3,180,360)); //$armour, $maxhealth, $powerReq, $shieldFactor, $startArc, $endArc
+	$this->addLeftSystem(16, new SWMediumTLaser(2, 210, 360, 2));
+	$this->addLeftSystem(17, new SWMediumTLaser(2, 210, 360, 2));
+	$this->addLeftSystem(18, new SWCapitalProton(2, 210, 360, 2)); //armor, arc and number of weapon in common housing: structure and power data are calculated!
+	$this->addLeftSystem(19, new SWCapitalProton(2, 210, 360, 2)); //armor, arc and number of weapon in common housing: structure and power data are calculated!
+	$this->addLeftSystem(20, new SWCapitalProton(2, 180, 330, 2)); //armor, arc and number of weapon in common housing: structure and power data are calculated!
+	$this->addLeftSystem(21, new SWMediumLaser(2, 180, 0, 4)); //armor, arc and number of weapon in common housing: structure and power data are calculated!
+	$this->addLeftSystem(22, new SWMediumLaser(2, 180, 0, 4)); //armor, arc and number of weapon in common housing: structure and power data are calculated!
 	    
-        $this->addRightSystem(new Thruster(2, 6, 0, 3, 4));
-	$this->addRightSystem(new Thruster(2, 6, 0, 3, 4));
-	$this->addRightSystem(new SWRayShield(2,12,8,3,0,180)); //$armour, $maxhealth, $powerReq, $shieldFactor, $startArc, $endArc
-	$this->addRightSystem(new SWMediumTLaser(2, 0, 150, 2));
-	$this->addRightSystem(new SWMediumTLaser(2, 0, 150, 2));
-	$this->addRightSystem(new SWCapitalProton(2, 0, 150, 2)); //armor, arc and number of weapon in common housing: structure and power data are calculated!
-	$this->addRightSystem(new SWCapitalProton(2, 0, 150, 2)); //armor, arc and number of weapon in common housing: structure and power data are calculated!
-	$this->addRightSystem(new SWCapitalProton(2, 30, 180, 2)); //armor, arc and number of weapon in common housing: structure and power data are calculated!
-	$this->addRightSystem(new SWMediumLaser(2, 0, 180, 4)); //armor, arc and number of weapon in common housing: structure and power data are calculated!
-	$this->addRightSystem(new SWMediumLaser(2, 0, 180, 4)); //armor, arc and number of weapon in common housing: structure and power data are calculated!
+        $this->addRightSystem(23, new Thruster(2, 6, 0, 3, 4));
+	$this->addRightSystem(24, new Thruster(2, 6, 0, 3, 4));
+	$this->addRightSystem(25, new SWRayShield(2,12,8,3,0,180)); //$armour, $maxhealth, $powerReq, $shieldFactor, $startArc, $endArc
+	$this->addRightSystem(26, new SWMediumTLaser(2, 0, 150, 2));
+	$this->addRightSystem(27, new SWMediumTLaser(2, 0, 150, 2));
+	$this->addRightSystem(28, new SWCapitalProton(2, 0, 150, 2)); //armor, arc and number of weapon in common housing: structure and power data are calculated!
+	$this->addRightSystem(29, new SWCapitalProton(2, 0, 150, 2)); //armor, arc and number of weapon in common housing: structure and power data are calculated!
+	$this->addRightSystem(30, new SWCapitalProton(2, 30, 180, 2)); //armor, arc and number of weapon in common housing: structure and power data are calculated!
+	$this->addRightSystem(31, new SWMediumLaser(2, 0, 180, 4)); //armor, arc and number of weapon in common housing: structure and power data are calculated!
+	$this->addRightSystem(32, new SWMediumLaser(2, 0, 180, 4)); //armor, arc and number of weapon in common housing: structure and power data are calculated!
 	    
     
 	    
-        $this->addLeftSystem(new Structure( 2, 40));
-        $this->addRightSystem(new Structure( 2, 40));
-        $this->addPrimarySystem(new Structure( 3, 40));
+        $this->addLeftSystem(33, new Structure( 2, 40));
+        $this->addRightSystem(34, new Structure( 2, 40));
+        $this->addPrimarySystem(36, new Structure( 3, 40));
 	    
 	    
         $this->hitChart = array(

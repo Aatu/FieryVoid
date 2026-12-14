@@ -22,34 +22,34 @@ class Navask extends HeavyCombatVessel{
         $this->iniativebonus = 30;
         
          
-        $this->addPrimarySystem(new Reactor(5, 15, 0, 0));
-        $this->addPrimarySystem(new CnC(6, 14, 0, 0));
-        $this->addPrimarySystem(new Scanner(5, 15, 3, 6));
-        $this->addPrimarySystem(new Engine(5, 16, 0, 9, 2));
-        $this->addPrimarySystem(new Hangar(4, 2, 2));
-        $this->addPrimarySystem(new Thruster(4, 10, 0, 5, 3));
-        $this->addPrimarySystem(new Thruster(4, 10, 0, 5, 4));        
+        $this->addPrimarySystem(0, new Reactor(5, 15, 0, 0));
+        $this->addPrimarySystem(1, new CnC(6, 14, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(5, 15, 3, 6));
+        $this->addPrimarySystem(3, new Engine(5, 16, 0, 9, 2));
+        $this->addPrimarySystem(4, new Hangar(4, 2, 2));
+        $this->addPrimarySystem(5, new Thruster(4, 10, 0, 5, 3));
+        $this->addPrimarySystem(6, new Thruster(4, 10, 0, 5, 4));        
         
-        $this->addFrontSystem(new Thruster(3, 8, 0, 3, 1));
-        $this->addFrontSystem(new Thruster(3, 8, 0, 3, 1)); 
-        $this->addFrontSystem(new ParticleProjector(2, 6, 1, 240, 120));
-        $this->addFrontSystem(new ParticleProjector(2, 6, 1, 240, 120));
-        $this->addFrontSystem(new LightParticleBeamShip(2, 2, 1, 240, 120));        
-        $this->addFrontSystem(new SentinelPointDefense(1, 4, 1, 240, 60));
-        $this->addFrontSystem(new SentinelPointDefense(1, 4, 2, 270, 90));
-        $this->addFrontSystem(new SentinelPointDefense(1, 4, 2, 300, 120));
+        $this->addFrontSystem(7, new Thruster(3, 8, 0, 3, 1));
+        $this->addFrontSystem(8, new Thruster(3, 8, 0, 3, 1)); 
+        $this->addFrontSystem(9, new ParticleProjector(2, 6, 1, 240, 120));
+        $this->addFrontSystem(10, new ParticleProjector(2, 6, 1, 240, 120));
+        $this->addFrontSystem(11, new LightParticleBeamShip(2, 2, 1, 240, 120));        
+        $this->addFrontSystem(12, new SentinelPointDefense(1, 4, 1, 240, 60));
+        $this->addFrontSystem(13, new SentinelPointDefense(1, 4, 2, 270, 90));
+        $this->addFrontSystem(14, new SentinelPointDefense(1, 4, 2, 300, 120));
         
-        $this->addAftSystem(new Thruster(2, 9, 0, 3, 2));
-        $this->addAftSystem(new Thruster(2, 9, 0, 3, 2));
-        $this->addAftSystem(new Thruster(2, 9, 0, 3, 2));
-        $this->addAftSystem(new LightParticleBeamShip(2, 2, 1, 120, 360));
-        $this->addAftSystem(new LightParticleBeamShip(2, 2, 1, 0, 240));
+        $this->addAftSystem(15, new Thruster(2, 9, 0, 3, 2));
+        $this->addAftSystem(16, new Thruster(2, 9, 0, 3, 2));
+        $this->addAftSystem(17, new Thruster(2, 9, 0, 3, 2));
+        $this->addAftSystem(18, new LightParticleBeamShip(2, 2, 1, 120, 360));
+        $this->addAftSystem(19, new LightParticleBeamShip(2, 2, 1, 0, 240));
         
         
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure( 4, 60));
-        $this->addAftSystem(new Structure( 4, 60));
-        $this->addPrimarySystem(new Structure( 6, 40));
+        $this->addFrontSystem(20, new Structure( 4, 60));
+        $this->addAftSystem(21, new Structure( 4, 60));
+        $this->addPrimarySystem(23, new Structure( 6, 40));
 		
 		
         $this->hitChart = array(

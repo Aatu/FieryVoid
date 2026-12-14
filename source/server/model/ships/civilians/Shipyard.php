@@ -30,27 +30,27 @@ class Shipyard extends BaseShip{
         $this->pivotcost = 99;	
 	    
          
-        $this->addPrimarySystem(new Reactor(6, 25, 0, 0));
-        $this->addPrimarySystem(new CnC(6, 8, 0, 0));
-        $this->addPrimarySystem(new Scanner(3, 6, 2, 1));
-        $this->addPrimarySystem(new Hangar(3, 1, 1));
+        $this->addPrimarySystem(0, new Reactor(6, 25, 0, 0));
+        $this->addPrimarySystem(1, new CnC(6, 8, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(3, 6, 2, 1));
+        $this->addPrimarySystem(3, new Hangar(3, 1, 1));
 		
 		//Structures are not displayed properly if there are no systems - using Vree Technical Structure system :)
 
-        $this->addFrontSystem(new StructureTechnical(0, 0, 0, 0));	
+        $this->addFrontSystem(4, new StructureTechnical(0, 0, 0, 0));	
 
-        $this->addAftSystem(new StructureTechnical(0, 0, 0, 0));
+        $this->addAftSystem(5, new StructureTechnical(0, 0, 0, 0));
 
-        $this->addLeftSystem(new StructureTechnical(0, 0, 0, 0));
+        $this->addLeftSystem(6, new StructureTechnical(0, 0, 0, 0));
         
-        $this->addRightSystem(new StructureTechnical(0, 0, 0, 0));
+        $this->addRightSystem(7, new StructureTechnical(0, 0, 0, 0));
 				
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure(1, 150));
-        $this->addAftSystem(new Structure(1, 150));
-        $this->addLeftSystem(new Structure(1, 150));
-        $this->addRightSystem(new Structure(1, 150));
-        $this->addPrimarySystem(new Structure(2, 100));
+        $this->addFrontSystem(8, new Structure(1, 150));
+        $this->addAftSystem(9, new Structure(1, 150));
+        $this->addLeftSystem(10, new Structure(1, 150));
+        $this->addRightSystem(11, new Structure(1, 150));
+        $this->addPrimarySystem(13, new Structure(2, 100));
 
         $this->hitChart = array(
                 0=> array(

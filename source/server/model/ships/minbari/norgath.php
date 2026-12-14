@@ -36,25 +36,26 @@ class Norgath extends StarBaseSixSections{
 		);
 
 
-		$this->addPrimarySystem(new Reactor(8, 25, 0, 0));
+		$this->addPrimarySystem(0, new Reactor(8, 25, 0, 0));
 //		$this->addPrimarySystem(new ProtectedCnC(9, 72, 0, 0)); //2x 8/36
 		$cnc = new CnC(8, 36, 0, 0);
 		$cnc->startArc = 0;
 		$cnc->endArc = 360;
-        $this->addPrimarySystem($cnc);
+        $this->addPrimarySystem(1, $cnc);
 		$cnc = new SecondaryCnC(8, 36, 0, 0);//all-around by default
-        $this->addPrimarySystem($cnc);
+        $this->addPrimarySystem(2, $cnc);
         
-		$this->addPrimarySystem(new Scanner(8, 36, 4, 12));
-		$this->addPrimarySystem(new Scanner(8, 36, 4, 12));
-		$this->addPrimarySystem(new Hangar(8, 6, 2));
-		$this->addPrimarySystem(new Jammer(8, 8, 5));
-		$this->addPrimarySystem(new Jammer(8, 8, 5));
-		$this->addPrimarySystem(new TractorBeam(8, 4, 0, 0));
+		$this->addPrimarySystem(3, new Scanner(8, 36, 4, 12));
+		$this->addPrimarySystem(4, new Scanner(8, 36, 4, 12));
+		$this->addPrimarySystem(5, new Hangar(8, 6, 2));
+		$this->addPrimarySystem(6, new Jammer(8, 8, 5));
+		$this->addPrimarySystem(7, new Jammer(8, 8, 5));
+		$this->addPrimarySystem(8, new TractorBeam(8, 4, 0, 0));
 		
-		$this->addPrimarySystem(new Structure(8, 200));
+		$this->addPrimarySystem(10, new Structure(8, 200));
 
 
+		$systemId = 11; //the systems this loop adds take ids 11..70, in order
 		for ($i = 0; $i < sizeof($this->locations); $i++){
 
 			$min = (0 + ($i*60)) % 360;
@@ -99,7 +100,7 @@ class Norgath extends StarBaseSixSections{
 			);
 
 			foreach ($systems as $system){
-				$this->addSystem($system, $loc);
+				$this->addSystem($systemId++, $system, $loc);
 			}
 		}
     }

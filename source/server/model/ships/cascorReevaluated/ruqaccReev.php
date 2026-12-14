@@ -24,18 +24,18 @@ class RuqaccReev extends OSAT{
         $this->pivotcost = 0;	
         $this->iniativebonus = 60;
 
-        $this->addPrimarySystem(new OSATCnC(0, 1, 0, 0));
-        $this->addFrontSystem(new IonicLaser(2, 0, 0, 270, 90));
-        $this->addFrontSystem(new IonicLaser(2, 0, 0, 270, 90));
-        $this->addFrontSystem(new IonTorpedo(2, 5, 4, 270, 90));
-        $this->addFrontSystem(new IonTorpedo(2, 5, 4, 270, 90));
-        $this->addFrontSystem(new DualIonBolter(1, 0, 0, 0, 360));
-        $this->addPrimarySystem(new Reactor(3, 6, 0, 0));
-        $this->addPrimarySystem(new Scanner(3, 4, 2, 4));   
-        $this->addAftSystem(new Thruster(2, 4, 0, 0, 2));
+        $this->addPrimarySystem(0, new OSATCnC(0, 1, 0, 0));
+        $this->addFrontSystem(1, new IonicLaser(2, 0, 0, 270, 90));
+        $this->addFrontSystem(2, new IonicLaser(2, 0, 0, 270, 90));
+        $this->addFrontSystem(3, new IonTorpedo(2, 5, 4, 270, 90));
+        $this->addFrontSystem(4, new IonTorpedo(2, 5, 4, 270, 90));
+        $this->addFrontSystem(5, new DualIonBolter(1, 0, 0, 0, 360));
+        $this->addPrimarySystem(6, new Reactor(3, 6, 0, 0));
+        $this->addPrimarySystem(7, new Scanner(3, 4, 2, 4));   
+        $this->addAftSystem(8, new Thruster(2, 4, 0, 0, 2));
                 
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addPrimarySystem(new Structure(3, 28));
+        $this->addPrimarySystem(10, new Structure(3, 28));
 
         //Block some enhancements for OSAT units when bought
         Enhancements::nonstandardEnhancementSet($this, 'OSAT');

@@ -31,48 +31,48 @@ class BALCVCarrier extends BaseShip{
         $this->pivotcost = 3;
 		$this->iniativebonus = -20;
 
-        $this->addPrimarySystem(new Reactor(5, 15, 0, 0));
-        $this->addPrimarySystem(new CnC(5, 12, 0, 0));
-        $this->addPrimarySystem(new Scanner(5, 13, 4, 5));
-        $this->addPrimarySystem(new Engine(5, 16, 0, 8, 4));
-        $this->addPrimarySystem(new JumpEngine(4, 16, 5, 38));
+        $this->addPrimarySystem(0, new Reactor(5, 15, 0, 0));
+        $this->addPrimarySystem(1, new CnC(5, 12, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(5, 13, 4, 5));
+        $this->addPrimarySystem(3, new Engine(5, 16, 0, 8, 4));
+        $this->addPrimarySystem(4, new JumpEngine(4, 16, 5, 38));
 
-        $this->addFrontSystem(new Hangar(4, 16));
-        $this->addFrontSystem(new Thruster(4, 20, 0, 6, 1));
-        $this->addFrontSystem(new StdParticleBeam(2, 4, 1, 180, 60));
-        $this->addFrontSystem(new StdParticleBeam(2, 4, 1, 300, 180));
-        $this->addFrontSystem(new CargoBay(4, 15));
-        $this->addFrontSystem(new CargoBay(4, 15));
+        $this->addFrontSystem(5, new Hangar(4, 16));
+        $this->addFrontSystem(6, new Thruster(4, 20, 0, 6, 1));
+        $this->addFrontSystem(7, new StdParticleBeam(2, 4, 1, 180, 60));
+        $this->addFrontSystem(8, new StdParticleBeam(2, 4, 1, 300, 180));
+        $this->addFrontSystem(9, new CargoBay(4, 15));
+        $this->addFrontSystem(10, new CargoBay(4, 15));
         $LCVRail = new DockingCollar(3, 8);
         $LCVRail->displayName = "LCV Rail";
-        $this->addFrontSystem($LCVRail);
+        $this->addFrontSystem(11, $LCVRail);
         $LCVRail = new DockingCollar(3, 8);
         $LCVRail->displayName = "LCV Rail";
-        $this->addFrontSystem($LCVRail);
+        $this->addFrontSystem(12, $LCVRail);
 
-        $this->addAftSystem(new Thruster(4, 12, 0, 4, 2));
-        $this->addAftSystem(new Thruster(4, 12, 0, 4, 2));
-        $this->addAftSystem(new StdParticleBeam(2, 4, 1, 120, 360));
-        $this->addAftSystem(new StdParticleBeam(2, 4, 1, 0, 240));
+        $this->addAftSystem(13, new Thruster(4, 12, 0, 4, 2));
+        $this->addAftSystem(14, new Thruster(4, 12, 0, 4, 2));
+        $this->addAftSystem(15, new StdParticleBeam(2, 4, 1, 120, 360));
+        $this->addAftSystem(16, new StdParticleBeam(2, 4, 1, 0, 240));
 
-        $this->addLeftSystem(new Thruster(3, 13, 0, 5, 3));
-        $this->addLeftSystem(new CargoBay(3, 10));
+        $this->addLeftSystem(17, new Thruster(3, 13, 0, 5, 3));
+        $this->addLeftSystem(18, new CargoBay(3, 10));
         $LCVRail = new DockingCollar(3, 8);
         $LCVRail->displayName = "LCV Rail";
-        $this->addLeftSystem($LCVRail);
+        $this->addLeftSystem(19, $LCVRail);
 
-        $this->addRightSystem(new Thruster(3, 13, 0, 5, 4));
-        $this->addRightSystem(new CargoBay(3, 10));
+        $this->addRightSystem(20, new Thruster(3, 13, 0, 5, 4));
+        $this->addRightSystem(21, new CargoBay(3, 10));
         $LCVRail = new DockingCollar(3, 8);
         $LCVRail->displayName = "LCV Rail";
-        $this->addRightSystem($LCVRail);
+        $this->addRightSystem(22, $LCVRail);
 
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure( 4, 32));
-        $this->addAftSystem(new Structure( 4, 32));
-        $this->addLeftSystem(new Structure( 4, 40));
-        $this->addRightSystem(new Structure( 4, 40));
-        $this->addPrimarySystem(new Structure( 4, 32));
+        $this->addFrontSystem(23, new Structure( 4, 32));
+        $this->addAftSystem(24, new Structure( 4, 32));
+        $this->addLeftSystem(25, new Structure( 4, 40));
+        $this->addRightSystem(26, new Structure( 4, 40));
+        $this->addPrimarySystem(28, new Structure( 4, 32));
 
         $this->hitChart = array(
                 0=> array(

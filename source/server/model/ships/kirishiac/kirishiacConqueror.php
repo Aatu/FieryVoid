@@ -38,16 +38,16 @@ class kirishiacConqueror extends SixSidedHCV{
 		/*Kirishiac use their own enhancement set */		
 		Enhancements::nonstandardEnhancementSet($this, 'KirshiacShip');  
 
-        $this->addPrimarySystem(new CnC(7, 16, 0, 0));
+        $this->addPrimarySystem(0, new CnC(7, 16, 0, 0));
 		$scanner = new Scanner(6, 24, 0, 10);
 		$scanner->markAdvanced();
-		$this->addPrimarySystem($scanner);			
-		$this->addPrimarySystem(new Reactor(6, 24, 0, 0));
-		$this->addPrimarySystem(new Engine(7, 18, 0, 12, 4));
-        $this->addPrimarySystem(new SelfRepair(7, 6, 3)); //armor, structure, output
-        $this->addPrimarySystem(new GraviticThruster(7, 20, 0, 7, 3));
-        $this->addPrimarySystem(new GraviticThruster(7, 20, 0, 7, 4));
-		$this->addPrimarySystem((new JumpEngine(6, 16, 6, 12))->markAncient());
+		$this->addPrimarySystem(1, $scanner);			
+		$this->addPrimarySystem(2, new Reactor(6, 24, 0, 0));
+		$this->addPrimarySystem(3, new Engine(7, 18, 0, 12, 4));
+        $this->addPrimarySystem(4, new SelfRepair(7, 6, 3)); //armor, structure, output
+        $this->addPrimarySystem(5, new GraviticThruster(7, 20, 0, 7, 3));
+        $this->addPrimarySystem(6, new GraviticThruster(7, 20, 0, 7, 4));
+		$this->addPrimarySystem(7, (new JumpEngine(6, 16, 6, 12))->markAncient());
 
 		//Orbitals dock to the FRONT/AFT structure blocks but are DISPLAYED on the left/right
 		//sections (ship-window declutter): setStructureHome keeps destruction, docked merge,
@@ -58,62 +58,62 @@ class kirishiacConqueror extends SixSidedHCV{
 		$orbitalB->addOrbitalWeapon($beamB);
 		$orbitalB->setStructureHome(1); //front block, shown on the left section
 		$orbitalB->addTag('Front Orbital');
-		$this->addLeftFrontSystem($orbitalB);
-		$this->addLeftFrontSystem($beamB);
+		$this->addLeftFrontSystem(8, $orbitalB);
+		$this->addLeftFrontSystem(9, $beamB);
 
 		$orbitalA = new KirishiacOrbitalLight(5, 15, 'C', 'A', -7, $orbitalHitChart);
 		$beamA = new MedAntigravityBeam(5, 6, 2, 270, 90, 'A');
 		$orbitalA->addOrbitalWeapon($beamA);
 		$orbitalA->addTag('Front Orbital');
-		$this->addFrontSystem($orbitalA);
-		$this->addFrontSystem($beamA);
+		$this->addFrontSystem(10, $orbitalA);
+		$this->addFrontSystem(11, $beamA);
 
 		$orbitalC = new KirishiacOrbitalLight(5, 15, 'R', 'C', -7, $orbitalHitChart);
 		$beamC = new MedAntigravityBeam(5, 6, 2, 330, 150, 'C');
 		$orbitalC->addOrbitalWeapon($beamC);
 		$orbitalC->setStructureHome(1); //front block, shown on the right section
 		$orbitalC->addTag('Front Orbital');
-		$this->addRightFrontSystem($orbitalC);
-		$this->addRightFrontSystem($beamC);
+		$this->addRightFrontSystem(12, $orbitalC);
+		$this->addRightFrontSystem(13, $beamC);
 		
-        $this->addFrontSystem(new UltraMatterCannon(5, 13, 7, 240, 360));
-        $this->addFrontSystem(new HypergravitonBeam(6, 20, 12, 300, 60));	
-        $this->addFrontSystem(new UltraMatterCannon(5, 13, 7, 300, 60));
-        $this->addFrontSystem(new UltraMatterCannon(5, 13, 7, 0, 120));
-        $this->addFrontSystem(new GraviticThruster(6, 13, 0, 4, 1));
-        $this->addFrontSystem(new GraviticThruster(6, 13, 0, 4, 1));
+        $this->addFrontSystem(14, new UltraMatterCannon(5, 13, 7, 240, 360));
+        $this->addFrontSystem(15, new HypergravitonBeam(6, 20, 12, 300, 60));	
+        $this->addFrontSystem(16, new UltraMatterCannon(5, 13, 7, 300, 60));
+        $this->addFrontSystem(17, new UltraMatterCannon(5, 13, 7, 0, 120));
+        $this->addFrontSystem(18, new GraviticThruster(6, 13, 0, 4, 1));
+        $this->addFrontSystem(19, new GraviticThruster(6, 13, 0, 4, 1));
 
 		$orbitalF = new KirishiacOrbitalLight(5, 15, 'R', 'F', -7, $orbitalHitChart);
 		$beamF = new MedAntigravityBeam(5, 6, 2, 150, 330, 'F');
 		$orbitalF->addOrbitalWeapon($beamF);
 		$orbitalF->setStructureHome(2); //aft block, shown on the left section
 		$orbitalF->addTag('Aft Orbital');
-		$this->addLeftAftSystem($orbitalF);
-		$this->addLeftAftSystem($beamF);
+		$this->addLeftAftSystem(20, $orbitalF);
+		$this->addLeftAftSystem(21, $beamF);
 
 		$orbitalE = new KirishiacOrbitalLight(5, 15, 'C', 'E', -7, $orbitalHitChart);
 		$beamE = new MedAntigravityBeam(5, 6, 2, 90, 270, 'E');
 		$orbitalE->addOrbitalWeapon($beamE);
 		$orbitalE->addTag('Aft Orbital');
-		$this->addAftSystem($orbitalE);
-		$this->addAftSystem($beamE);
+		$this->addAftSystem(22, $orbitalE);
+		$this->addAftSystem(23, $beamE);
 
 		$orbitalD = new KirishiacOrbitalLight(5, 15, 'L', 'D', -7, $orbitalHitChart);
 		$beamD = new MedAntigravityBeam(5, 6, 2, 30, 210, 'D');
 		$orbitalD->addOrbitalWeapon($beamD);
 		$orbitalD->setStructureHome(2); //aft block, shown on the right section
 		$orbitalD->addTag('Aft Orbital');
-		$this->addRightAftSystem($orbitalD);
-		$this->addRightAftSystem($beamD);
+		$this->addRightAftSystem(24, $orbitalD);
+		$this->addRightAftSystem(25, $beamD);
 
-        $this->addAftSystem(new GraviticThruster(6, 13, 0, 4, 2));
-        $this->addAftSystem(new GraviticThruster(6, 13, 0, 4, 2));
-        $this->addAftSystem(new GraviticThruster(6, 13, 0, 4, 2));
+        $this->addAftSystem(26, new GraviticThruster(6, 13, 0, 4, 2));
+        $this->addAftSystem(27, new GraviticThruster(6, 13, 0, 4, 2));
+        $this->addAftSystem(28, new GraviticThruster(6, 13, 0, 4, 2));
 
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure(7, 63));  
-        $this->addAftSystem(new Structure(7, 60));
-        $this->addPrimarySystem(new Structure(7, 60)); 
+        $this->addFrontSystem(29, new Structure(7, 63));  
+        $this->addAftSystem(30, new Structure(7, 60));
+        $this->addPrimarySystem(32, new Structure(7, 60)); 
 	
 		$this->hitChart = array(
 			0=> array( //PRIMARY

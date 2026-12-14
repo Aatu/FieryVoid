@@ -28,42 +28,42 @@ class ChoukaTempleStarbaseAM extends SmallStarBaseFourSections{
 
         //ammo magazine itself (AND its missile options)
         $ammoMagazine = new AmmoMagazine(48); //pass magazine capacity - 20 rounds per launcher, plus reload rack 80
-        $this->addPrimarySystem($ammoMagazine); //fit to ship immediately
+        $this->addPrimarySystem(0, $ammoMagazine); //fit to ship immediately
         $ammoMagazine->addAmmoEntry(new AmmoMissileB(), 48); //add full load of basic missiles
 
-		$this->addPrimarySystem(new Reactor(4, 20, 0, 0));
-		$this->addPrimarySystem(new CnC(4, 24, 0, 0)); 
-		$this->addPrimarySystem(new Scanner(4, 16, 7, 7));
-		$this->addPrimarySystem(new Hangar(4, 16, 12));
-		$this->addPrimarySystem(new CargoBay(4, 30));
-		$this->addPrimarySystem(new Quarters(4, 8));
-		$this->addPrimarySystem(new Quarters(4, 8));
+		$this->addPrimarySystem(1, new Reactor(4, 20, 0, 0));
+		$this->addPrimarySystem(2, new CnC(4, 24, 0, 0)); 
+		$this->addPrimarySystem(3, new Scanner(4, 16, 7, 7));
+		$this->addPrimarySystem(4, new Hangar(4, 16, 12));
+		$this->addPrimarySystem(5, new CargoBay(4, 30));
+		$this->addPrimarySystem(6, new Quarters(4, 8));
+		$this->addPrimarySystem(7, new Quarters(4, 8));
 
-		$this->addFrontSystem(new HeavyPlasma(3, 8, 5, 270, 90));
-		$this->addFrontSystem(new AmmoMissileRackSO(3, 0, 0, 270, 90, $ammoMagazine, true));
-		$this->addFrontSystem(new MediumPlasma(3, 5, 3, 270, 90));
-		$this->addFrontSystem(new MediumPlasma(3, 5, 3, 270, 90));
+		$this->addFrontSystem(8, new HeavyPlasma(3, 8, 5, 270, 90));
+		$this->addFrontSystem(9, new AmmoMissileRackSO(3, 0, 0, 270, 90, $ammoMagazine, true));
+		$this->addFrontSystem(10, new MediumPlasma(3, 5, 3, 270, 90));
+		$this->addFrontSystem(11, new MediumPlasma(3, 5, 3, 270, 90));
 
-		$this->addAftSystem(new HeavyPlasma(3, 8, 5, 90, 270));
-		$this->addAftSystem(new AmmoMissileRackSO(3, 0, 0, 90, 270, $ammoMagazine, true));
-		$this->addAftSystem(new MediumPlasma(3, 5, 3, 90, 270));
-		$this->addAftSystem(new MediumPlasma(3, 5, 3, 90, 270));
+		$this->addAftSystem(12, new HeavyPlasma(3, 8, 5, 90, 270));
+		$this->addAftSystem(13, new AmmoMissileRackSO(3, 0, 0, 90, 270, $ammoMagazine, true));
+		$this->addAftSystem(14, new MediumPlasma(3, 5, 3, 90, 270));
+		$this->addAftSystem(15, new MediumPlasma(3, 5, 3, 90, 270));
 
-		$this->addLeftSystem(new HeavyPlasma(3, 8, 5, 180, 360));
-		$this->addLeftSystem(new AmmoMissileRackSO(3, 0, 0, 180, 360, $ammoMagazine, true));
-		$this->addLeftSystem(new MediumPlasma(3, 5, 3, 180, 360));
-		$this->addLeftSystem(new MediumPlasma(3, 5, 3, 180, 360));
+		$this->addLeftSystem(16, new HeavyPlasma(3, 8, 5, 180, 360));
+		$this->addLeftSystem(17, new AmmoMissileRackSO(3, 0, 0, 180, 360, $ammoMagazine, true));
+		$this->addLeftSystem(18, new MediumPlasma(3, 5, 3, 180, 360));
+		$this->addLeftSystem(19, new MediumPlasma(3, 5, 3, 180, 360));
 
-		$this->addRightSystem(new HeavyPlasma(3, 8, 5, 0, 180));
-		$this->addRightSystem(new AmmoMissileRackSO(3, 0, 0, 0, 180, $ammoMagazine, true));
-		$this->addRightSystem(new MediumPlasma(3, 5, 3, 0, 180));
-		$this->addRightSystem(new MediumPlasma(3, 5, 3, 0, 180));
+		$this->addRightSystem(20, new HeavyPlasma(3, 8, 5, 0, 180));
+		$this->addRightSystem(21, new AmmoMissileRackSO(3, 0, 0, 0, 180, $ammoMagazine, true));
+		$this->addRightSystem(22, new MediumPlasma(3, 5, 3, 0, 180));
+		$this->addRightSystem(23, new MediumPlasma(3, 5, 3, 0, 180));
 
-		$this->addFrontSystem(new Structure( 3, 50));
-		$this->addAftSystem(new Structure( 3, 50));
-		$this->addLeftSystem(new Structure( 3, 50));
-		$this->addRightSystem(new Structure( 3, 50));
-		$this->addPrimarySystem(new Structure( 4, 64));
+		$this->addFrontSystem(24, new Structure( 3, 50));
+		$this->addAftSystem(25, new Structure( 3, 50));
+		$this->addLeftSystem(26, new Structure( 3, 50));
+		$this->addRightSystem(27, new Structure( 3, 50));
+		$this->addPrimarySystem(29, new Structure( 4, 64));
 		
 		$this->hitChart = array(			
 			0=> array(

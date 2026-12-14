@@ -26,38 +26,38 @@ class CircasianElaric extends HeavyCombatVessel{
         $this->pivotcost = 2;
         $this->iniativebonus = 6*5;
          
-        $this->addPrimarySystem(new Reactor(4, 12, 0, 0));
-        $this->addPrimarySystem(new CnC(5, 12, 0, 0));
-        $this->addPrimarySystem(new Scanner(4, 12, 4, 6));
-        $this->addPrimarySystem(new Engine(4, 13, 0, 8, 2));
-        $this->addPrimarySystem(new Hangar(4, 8, 6));
-        $this->addPrimarySystem(new Thruster(2, 13, 0, 4, 3));
-        $this->addPrimarySystem(new Thruster(2, 13, 0, 4, 4));
+        $this->addPrimarySystem(0, new Reactor(4, 12, 0, 0));
+        $this->addPrimarySystem(1, new CnC(5, 12, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(4, 12, 4, 6));
+        $this->addPrimarySystem(3, new Engine(4, 13, 0, 8, 2));
+        $this->addPrimarySystem(4, new Hangar(4, 8, 6));
+        $this->addPrimarySystem(5, new Thruster(2, 13, 0, 4, 3));
+        $this->addPrimarySystem(6, new Thruster(2, 13, 0, 4, 4));
       
-        $this->addFrontSystem(new Thruster(2, 5, 0, 2, 1));
-        $this->addFrontSystem(new Thruster(2, 5, 0, 2, 1));
-        $this->addFrontSystem(new Thruster(3, 8, 0, 3, 1));
-		$this->addFrontSystem(new LightParticleBeamShip(2, 2, 1, 240, 60));
-		$this->addFrontSystem(new LightParticleBeamShip(2, 2, 1, 300, 120));
-		$this->addFrontSystem(new EWRocketLauncher(2, 4, 1, 240, 60));
-		$this->addFrontSystem(new EWRocketLauncher(2, 4, 1, 300, 120));
-		$this->addFrontSystem(new EWHeavyRocketLauncher(3, 6, 2, 240, 360));
-		$this->addFrontSystem(new EWHeavyRocketLauncher(3, 6, 2, 0, 120));
-		$this->addFrontSystem(new EWHeavyRocketLauncher(3, 6, 2, 300, 60));
+        $this->addFrontSystem(7, new Thruster(2, 5, 0, 2, 1));
+        $this->addFrontSystem(8, new Thruster(2, 5, 0, 2, 1));
+        $this->addFrontSystem(9, new Thruster(3, 8, 0, 3, 1));
+		$this->addFrontSystem(10, new LightParticleBeamShip(2, 2, 1, 240, 60));
+		$this->addFrontSystem(11, new LightParticleBeamShip(2, 2, 1, 300, 120));
+		$this->addFrontSystem(12, new EWRocketLauncher(2, 4, 1, 240, 60));
+		$this->addFrontSystem(13, new EWRocketLauncher(2, 4, 1, 300, 120));
+		$this->addFrontSystem(14, new EWHeavyRocketLauncher(3, 6, 2, 240, 360));
+		$this->addFrontSystem(15, new EWHeavyRocketLauncher(3, 6, 2, 0, 120));
+		$this->addFrontSystem(16, new EWHeavyRocketLauncher(3, 6, 2, 300, 60));
                 
-        $this->addAftSystem(new Thruster(3, 7, 0, 2, 2));
-        $this->addAftSystem(new Thruster(3, 7, 0, 2, 2));
-        $this->addAftSystem(new Thruster(3, 7, 0, 2, 2));
-        $this->addAftSystem(new Thruster(3, 7, 0, 2, 2));
-        $this->addAftSystem(new LightParticleBeamShip(2, 2, 1, 120, 300));
-        $this->addAftSystem(new LightParticleBeamShip(2, 2, 1, 60, 240));
-        $this->addAftSystem(new EWRocketLauncher(2, 4, 1, 180, 300));
-        $this->addAftSystem(new EWRocketLauncher(2, 4, 1, 60, 180));
+        $this->addAftSystem(17, new Thruster(3, 7, 0, 2, 2));
+        $this->addAftSystem(18, new Thruster(3, 7, 0, 2, 2));
+        $this->addAftSystem(19, new Thruster(3, 7, 0, 2, 2));
+        $this->addAftSystem(20, new Thruster(3, 7, 0, 2, 2));
+        $this->addAftSystem(21, new LightParticleBeamShip(2, 2, 1, 120, 300));
+        $this->addAftSystem(22, new LightParticleBeamShip(2, 2, 1, 60, 240));
+        $this->addAftSystem(23, new EWRocketLauncher(2, 4, 1, 180, 300));
+        $this->addAftSystem(24, new EWRocketLauncher(2, 4, 1, 60, 180));
         
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure( 4, 46));
-        $this->addAftSystem(new Structure( 4, 46));
-        $this->addPrimarySystem(new Structure( 4, 40));
+        $this->addFrontSystem(25, new Structure( 4, 46));
+        $this->addAftSystem(26, new Structure( 4, 46));
+        $this->addPrimarySystem(28, new Structure( 4, 40));
 		
         $this->hitChart = array(
             0=> array(

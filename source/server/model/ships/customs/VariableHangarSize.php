@@ -34,55 +34,55 @@ class VariableHangarSize extends BaseShip{
         $this->pivotcost = 3;
         $this->iniativebonus = 0;
         
-        $this->addPrimarySystem(new Reactor(5, 22, 0, 0));
-        $this->addPrimarySystem(new CnC(5, 18, 0, 0));
-        $this->addPrimarySystem(new Scanner(5, 9, 3, 7));
-        $this->addPrimarySystem(new Engine(5, 20, 0, 12, 4));
-        $this->addPrimarySystem(new ReloadRack(5, 9));
-		$this->addPrimarySystem(new BSGFlakBattery(5, 6, 2, 0, 360));
+        $this->addPrimarySystem(0, new Reactor(5, 22, 0, 0));
+        $this->addPrimarySystem(1, new CnC(5, 18, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(5, 9, 3, 7));
+        $this->addPrimarySystem(3, new Engine(5, 20, 0, 12, 4));
+        $this->addPrimarySystem(4, new ReloadRack(5, 9));
+		$this->addPrimarySystem(5, new BSGFlakBattery(5, 6, 2, 0, 360));
 //		$this->addPrimarySystem(new Bulkhead(0, 5));
 
-        $this->addFrontSystem(new Thruster(4, 15, 0, 4, 1));
-        $this->addFrontSystem(new Thruster(4, 15, 0, 4, 1));
-		$this->addFrontSystem(new Bulkhead(0, 5));
-		$this->addFrontSystem(new Bulkhead(0, 5));
-		$this->addFrontSystem(new RapidGatling(5, 4, 1, 300, 60));
+        $this->addFrontSystem(6, new Thruster(4, 15, 0, 4, 1));
+        $this->addFrontSystem(7, new Thruster(4, 15, 0, 4, 1));
+		$this->addFrontSystem(8, new Bulkhead(0, 5));
+		$this->addFrontSystem(9, new Bulkhead(0, 5));
+		$this->addFrontSystem(10, new RapidGatling(5, 4, 1, 300, 60));
 
-        $this->addAftSystem(new Thruster(4, 15, 0, 4, 2));
-        $this->addAftSystem(new Thruster(4, 15, 0, 4, 2));
-        $this->addAftSystem(new Thruster(4, 15, 0, 4, 2));
-        $this->addAftSystem(new Bulkhead(0, 5));
-        $this->addAftSystem(new Bulkhead(0, 5));
-        $this->addAftSystem(new RapidGatling(5, 4, 1, 120, 240));
+        $this->addAftSystem(11, new Thruster(4, 15, 0, 4, 2));
+        $this->addAftSystem(12, new Thruster(4, 15, 0, 4, 2));
+        $this->addAftSystem(13, new Thruster(4, 15, 0, 4, 2));
+        $this->addAftSystem(14, new Bulkhead(0, 5));
+        $this->addAftSystem(15, new Bulkhead(0, 5));
+        $this->addAftSystem(16, new RapidGatling(5, 4, 1, 120, 240));
         $hyperdrive = new JumpEngine(6, 30, 8, 20);
 			$hyperdrive->displayName = 'Hyperdrive';
 			$hyperdrive->markLegacy(); //JUMP_POINTS_PLAN.md section 9 - this setting jumps by boost, not by vortex
-			$this->addAftSystem($hyperdrive);
+			$this->addAftSystem(17, $hyperdrive);
 
-        $this->addLeftSystem(new Thruster(3, 20, 0, 3, 3));
-        $this->addLeftSystem(new BSGFlakBattery(5, 6, 2, 210, 330));
-		$this->addLeftSystem(new RapidGatling(4, 4, 1, 180, 360));
-		$this->addLeftSystem(new RapidGatling(4, 4, 1, 180, 360));
-        $this->addLeftSystem(new RapidGatling(4, 4, 1, 180, 360));
-		$this->addLeftSystem(new SMissileRack(4, 6, 0, 210, 330));
-        $this->addLeftSystem(new SMissileRack(4, 6, 0, 210, 330));
-        $this->addLeftSystem(new Hangar(4, 21));
+        $this->addLeftSystem(18, new Thruster(3, 20, 0, 3, 3));
+        $this->addLeftSystem(19, new BSGFlakBattery(5, 6, 2, 210, 330));
+		$this->addLeftSystem(20, new RapidGatling(4, 4, 1, 180, 360));
+		$this->addLeftSystem(21, new RapidGatling(4, 4, 1, 180, 360));
+        $this->addLeftSystem(22, new RapidGatling(4, 4, 1, 180, 360));
+		$this->addLeftSystem(23, new SMissileRack(4, 6, 0, 210, 330));
+        $this->addLeftSystem(24, new SMissileRack(4, 6, 0, 210, 330));
+        $this->addLeftSystem(25, new Hangar(4, 21));
 
-        $this->addRightSystem(new Thruster(5, 20, 0, 3, 4));
-        $this->addRightSystem(new BSGFlakBattery(5, 6, 2, 30, 150));
-		$this->addRightSystem(new RapidGatling(4, 4, 1, 0, 180));
-        $this->addRightSystem(new RapidGatling(4, 4, 1, 0, 180));
-		$this->addRightSystem(new RapidGatling(4, 4, 1, 0, 180));
-        $this->addRightSystem(new SMissileRack(4, 6, 0, 30, 150));
-        $this->addRightSystem(new SMissileRack(4, 6, 0, 30, 150));
-        $this->addRightSystem(new Hangar(4, 21));
+        $this->addRightSystem(26, new Thruster(5, 20, 0, 3, 4));
+        $this->addRightSystem(27, new BSGFlakBattery(5, 6, 2, 30, 150));
+		$this->addRightSystem(28, new RapidGatling(4, 4, 1, 0, 180));
+        $this->addRightSystem(29, new RapidGatling(4, 4, 1, 0, 180));
+		$this->addRightSystem(30, new RapidGatling(4, 4, 1, 0, 180));
+        $this->addRightSystem(31, new SMissileRack(4, 6, 0, 30, 150));
+        $this->addRightSystem(32, new SMissileRack(4, 6, 0, 30, 150));
+        $this->addRightSystem(33, new Hangar(4, 21));
        
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure(4, 70));
-        $this->addAftSystem(new Structure(4, 65));
-        $this->addLeftSystem(new Structure(4, 40));
-        $this->addRightSystem(new Structure(4, 40));
-        $this->addPrimarySystem(new Structure(5, 50));
+        $this->addFrontSystem(34, new Structure(4, 70));
+        $this->addAftSystem(35, new Structure(4, 65));
+        $this->addLeftSystem(36, new Structure(4, 40));
+        $this->addRightSystem(37, new Structure(4, 40));
+        $this->addPrimarySystem(39, new Structure(5, 50));
 		
 		$this->hitChart = array(
 			0=> array(

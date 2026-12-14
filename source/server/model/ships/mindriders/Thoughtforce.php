@@ -37,75 +37,75 @@ class Thoughtforce extends MindriderCapital{
 		/*Use their own enhancement set */		
 		Enhancements::nonstandardEnhancementSet($this, 'MindriderShip');				     
         
-        $this->addPrimarySystem(new Reactor(7, 35, 0, 0));
+        $this->addPrimarySystem(0, new Reactor(7, 35, 0, 0));
 		$cnc = new CnC(8, 16, 0, 0);
 		$cnc->startArc = 0;
 		$cnc->endArc = 360;
-        $this->addPrimarySystem($cnc);
+        $this->addPrimarySystem(1, $cnc);
 		$cnc = new SecondaryCnC(8, 16, 0, 0);
 		$cnc->startArc = 0;
 		$cnc->endArc = 360;
-        $this->addPrimarySystem($cnc);     
+        $this->addPrimarySystem(2, $cnc);     
       
         $scanner = new ElintScanner(7, 22, 0, 12);
 		$scanner->markMindrider();
-		$this->addPrimarySystem($scanner);	        
-        $this->addPrimarySystem(new Engine(7, 23, 0, 12, 4));
-        $this->addPrimarySystem(new MindriderHangar(6, 12, 0, 12));        
-		$this->addPrimarySystem(new ThoughtShieldGenerator(7, 24, 8, 25)); //$armor, $maxhealth, $power used, output				
-        $this->addPrimarySystem(new UltraPulseCannon(7, 0, 0, 0, 360));
-        $this->addPrimarySystem(new SecondSight(7, 0, 0, 0, 360));
-		$this->addPrimarySystem((new JumpEngine(7, 25, 8, 8))->markAncient());   		  		
+		$this->addPrimarySystem(3, $scanner);	        
+        $this->addPrimarySystem(4, new Engine(7, 23, 0, 12, 4));
+        $this->addPrimarySystem(5, new MindriderHangar(6, 12, 0, 12));        
+		$this->addPrimarySystem(6, new ThoughtShieldGenerator(7, 24, 8, 25)); //$armor, $maxhealth, $power used, output				
+        $this->addPrimarySystem(7, new UltraPulseCannon(7, 0, 0, 0, 360));
+        $this->addPrimarySystem(8, new SecondSight(7, 0, 0, 0, 360));
+		$this->addPrimarySystem(9, (new JumpEngine(7, 25, 8, 8))->markAncient());   		  		
       
 	
-		$this->addLeftFrontSystem(new ThoughtShield(0, 50, 25, 270, 360, 'FP'));
-		$this->addLeftFrontSystem(new SelfRepair(6, 6, 3)); //armor, structure, output 
+		$this->addLeftFrontSystem(10, new ThoughtShield(0, 50, 25, 270, 360, 'FP'));
+		$this->addLeftFrontSystem(11, new SelfRepair(6, 6, 3)); //armor, structure, output 
 		$tPulsar = new TriopticPulsar(6, 0, 0, 270, 90);
 		$tPulsar->addTag("Trioptic Pulsar");
-		$this->addFrontSystem($tPulsar);           
-        $this->addFrontSystem(new MindriderThruster(6, 35, 0, 12, 1));           
-		$this->addRightFrontSystem(new ThoughtShield(0, 50, 25, 0, 90, 'FS'));		
-		$this->addRightFrontSystem(new SelfRepair(6, 6, 3)); //armor, structure, output 
+		$this->addFrontSystem(12, $tPulsar);           
+        $this->addFrontSystem(13, new MindriderThruster(6, 35, 0, 12, 1));           
+		$this->addRightFrontSystem(14, new ThoughtShield(0, 50, 25, 0, 90, 'FS'));		
+		$this->addRightFrontSystem(15, new SelfRepair(6, 6, 3)); //armor, structure, output 
 
 
 		$tPulsar = new TriopticPulsar(6, 0, 0, 90, 270);
 		$tPulsar->addTag("Trioptic Pulsar");
-		$this->addAftSystem($tPulsar);         
-        $this->addAftSystem(new MindriderThruster(6, 35, 0, 12, 2));        
+		$this->addAftSystem(16, $tPulsar);         
+        $this->addAftSystem(17, new MindriderThruster(6, 35, 0, 12, 2));        
             	
         //$this->addLeftAftSystem(new MindriderThruster(6, 35, 0, 12, 3));  
         $thrust = new MindriderThruster(6, 35, 0, 12, 3);
 		$thrust->overkillArcStructures = array(31, 42); //overkill spills to whichever Port quarter is in arc
         $thrust->setStructureHome(array(31, 32));			
-		$this->addLeftSystem($thrust);   		
-		$this->addLeftAftSystem(new ThoughtShield(0, 50, 25, 180, 270, 'AP')); 			              
-		$this->addLeftAftSystem(new SelfRepair(6, 6, 3)); //armor, structure, output 
+		$this->addLeftSystem(18, $thrust);   		
+		$this->addLeftAftSystem(19, new ThoughtShield(0, 50, 25, 180, 270, 'AP')); 			              
+		$this->addLeftAftSystem(20, new SelfRepair(6, 6, 3)); //armor, structure, output 
 		$tPulsar = new TriopticPulsar(6, 0, 0, 180, 360);
 		$tPulsar->overkillArcStructures = array(31, 42); //overkill spills to whichever Port quarter is in arc		
 		$tPulsar->addTag("Trioptic Pulsar");
         $tPulsar->setStructureHome(array(31, 32));			
-		$this->addLeftSystem($tPulsar);
+		$this->addLeftSystem(21, $tPulsar);
 		                                                             
         //$this->addRightAftSystem(new MindriderThruster(6, 35, 0, 12, 4));   
         $thrust = new MindriderThruster(6, 35, 0, 12, 4);
 		$thrust->overkillArcStructures = array(41, 32); //overkill spills to whichever Stbd quarter is in arc
         $thrust->setStructureHome(array(41, 42));		
-		$this->addRightSystem($thrust); 	
-		$this->addRightAftSystem(new ThoughtShield(0, 50, 25, 90, 180, 'AS'));		
-		$this->addRightAftSystem(new SelfRepair(6, 6, 3)); //armor, structure, output 
+		$this->addRightSystem(22, $thrust); 	
+		$this->addRightAftSystem(23, new ThoughtShield(0, 50, 25, 90, 180, 'AS'));		
+		$this->addRightAftSystem(24, new SelfRepair(6, 6, 3)); //armor, structure, output 
 		$tPulsar = new TriopticPulsar(6, 0, 0, 0, 180);
 		$tPulsar->overkillArcStructures = array(41, 32); //overkill spills to whichever Stbd quarter is in arc		
 		$tPulsar->addTag("Trioptic Pulsar");
         $tPulsar->setStructureHome(array(41, 42));		
-		$this->addRightSystem($tPulsar);	         
+		$this->addRightSystem(25, $tPulsar);	         
 	 			                  		                      
               			          
 		//structures
-        $this->addLeftFrontSystem(new Structure(7, 88));
-        $this->addRightAftSystem(new Structure(7, 88));
-        $this->addLeftAftSystem(new Structure(7, 88));
-        $this->addRightFrontSystem(new Structure(7, 88));
-        $this->addPrimarySystem(new Structure(8, 90));
+        $this->addLeftFrontSystem(26, new Structure(7, 88));
+        $this->addRightAftSystem(27, new Structure(7, 88));
+        $this->addLeftAftSystem(28, new Structure(7, 88));
+        $this->addRightFrontSystem(29, new Structure(7, 88));
+        $this->addPrimarySystem(31, new Structure(8, 90));
 		
 		
 		$this->hitChart = array(

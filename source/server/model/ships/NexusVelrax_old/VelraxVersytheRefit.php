@@ -28,36 +28,36 @@ class VelraxVersytheRefit extends HeavyCombatVesselLeftRight{
         $this->pivotcost = 3;
         $this->iniativebonus = 20;
 
-        $this->addPrimarySystem(new Reactor(3, 18, 0, 0));
-        $this->addPrimarySystem(new CnC(3, 12, 0, 0));
-        $this->addPrimarySystem(new ELINTScanner(3, 16, 6, 6));
-        $this->addPrimarySystem(new Engine(3, 20, 0, 8, 4));
-        $this->addPrimarySystem(new Hangar(2, 2, 2));
-        $this->addAftSystem(new Thruster(3, 12, 0, 4, 1));
-        $this->addAftSystem(new Thruster(3, 12, 0, 4, 2));
-        $this->addAftSystem(new Thruster(3, 12, 0, 4, 2));
-		$this->addFrontSystem(new JumpEngine(3, 20, 5, 35));
+        $this->addPrimarySystem(0, new Reactor(3, 18, 0, 0));
+        $this->addPrimarySystem(1, new CnC(3, 12, 0, 0));
+        $this->addPrimarySystem(2, new ELINTScanner(3, 16, 6, 6));
+        $this->addPrimarySystem(3, new Engine(3, 20, 0, 8, 4));
+        $this->addPrimarySystem(4, new Hangar(2, 2, 2));
+        $this->addAftSystem(5, new Thruster(3, 12, 0, 4, 1));
+        $this->addAftSystem(6, new Thruster(3, 12, 0, 4, 2));
+        $this->addAftSystem(7, new Thruster(3, 12, 0, 4, 2));
+		$this->addFrontSystem(8, new JumpEngine(3, 20, 5, 35));
 
-        $this->addLeftSystem(new NexusLaserSpear(3, 5, 3, 300, 60));
-        $this->addLeftSystem(new NexusTwinIonGun(2, 4, 4, 180, 60));
-        $this->addLeftSystem(new NexusTwinIonGun(2, 4, 4, 120, 360));
-		$this->addLeftSystem(new Hangar(3, 3, 3));
-        $this->addLeftSystem(new Thruster(3, 12, 0, 4, 3));
-		$this->addLeftSystem(new ELINTScanner(3, 9, 2, 1));
-		$this->addLeftSystem(new CargoBay(2, 30)); 
+        $this->addLeftSystem(9, new NexusLaserSpear(3, 5, 3, 300, 60));
+        $this->addLeftSystem(10, new NexusTwinIonGun(2, 4, 4, 180, 60));
+        $this->addLeftSystem(11, new NexusTwinIonGun(2, 4, 4, 120, 360));
+		$this->addLeftSystem(12, new Hangar(3, 3, 3));
+        $this->addLeftSystem(13, new Thruster(3, 12, 0, 4, 3));
+		$this->addLeftSystem(14, new ELINTScanner(3, 9, 2, 1));
+		$this->addLeftSystem(15, new CargoBay(2, 30)); 
 
-        $this->addRightSystem(new NexusLaserSpear(3, 5, 3, 300, 60));
-        $this->addRightSystem(new NexusTwinIonGun(2, 4, 4, 300, 180));
-        $this->addRightSystem(new NexusTwinIonGun(2, 4, 4, 0, 240));
-		$this->addRightSystem(new Hangar(3, 6, 6));
-        $this->addRightSystem(new Thruster(3, 12, 0, 4, 4));
-		$this->addRightSystem(new ELINTScanner(3, 9, 2, 1));
-		$this->addRightSystem(new Quarters(2, 20)); 
+        $this->addRightSystem(16, new NexusLaserSpear(3, 5, 3, 300, 60));
+        $this->addRightSystem(17, new NexusTwinIonGun(2, 4, 4, 300, 180));
+        $this->addRightSystem(18, new NexusTwinIonGun(2, 4, 4, 0, 240));
+		$this->addRightSystem(19, new Hangar(3, 6, 6));
+        $this->addRightSystem(20, new Thruster(3, 12, 0, 4, 4));
+		$this->addRightSystem(21, new ELINTScanner(3, 9, 2, 1));
+		$this->addRightSystem(22, new Quarters(2, 20)); 
 
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addPrimarySystem(new Structure(4, 36));
-        $this->addLeftSystem(new Structure(3, 28));
-        $this->addRightSystem(new Structure(3, 28));
+        $this->addPrimarySystem(24, new Structure(4, 36));
+        $this->addLeftSystem(25, new Structure(3, 28));
+        $this->addRightSystem(26, new Structure(3, 28));
     
             $this->hitChart = array(
         		0=> array(

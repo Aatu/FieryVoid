@@ -41,21 +41,22 @@ class pirocia extends StarBaseSixSections
 		$cnc = new CnC(5, 24, 0, 0);
 		$cnc->startArc = 0;
 		$cnc->endArc = 360;
-        $this->addPrimarySystem($cnc);
+        $this->addPrimarySystem(0, $cnc);
 		$cnc = new SecondaryCnC(5, 24, 0, 0);//all-around by default
-        $this->addPrimarySystem($cnc);
+        $this->addPrimarySystem(1, $cnc);
 
-		$this->addPrimarySystem(new Reactor(5, 25, 0, 0));
-		$this->addPrimarySystem(new Hangar(5, 14, 6, 4));
-		$this->addPrimarySystem(new Hangar(5, 14, 6, 0));
-		$this->addPrimarySystem(new Hangar(5, 14, 6, 2));				
-		$this->addPrimarySystem(new Scanner(5, 20, 8, 10));
-		$this->addPrimarySystem(new Scanner(5, 20, 8, 10));
-		$this->addPrimarySystem(new ShieldGenerator(6, 32, 10, 8));//Combine into single Shield Generator (original: 2x armor 5, structure 16, rating 4)
+		$this->addPrimarySystem(2, new Reactor(5, 25, 0, 0));
+		$this->addPrimarySystem(3, new Hangar(5, 14, 6, 4));
+		$this->addPrimarySystem(4, new Hangar(5, 14, 6, 0));
+		$this->addPrimarySystem(5, new Hangar(5, 14, 6, 2));				
+		$this->addPrimarySystem(6, new Scanner(5, 20, 8, 10));
+		$this->addPrimarySystem(7, new Scanner(5, 20, 8, 10));
+		$this->addPrimarySystem(8, new ShieldGenerator(6, 32, 10, 8));//Combine into single Shield Generator (original: 2x armor 5, structure 16, rating 4)
 //		$this->addPrimarySystem(new ShieldGenerator(5, 16, 5, 4)); 		        					
-        $this->addPrimarySystem(new Structure( 5, 125));
+        $this->addPrimarySystem(10, new Structure( 5, 125));
 
 
+		$systemId = 11; //the systems this loop adds take ids 11..76, in order
 		for ($i = 0; $i < sizeof($this->locations); $i++){
 
 			$min = (0 + ($i*60)) % 360;
@@ -98,7 +99,7 @@ class pirocia extends StarBaseSixSections
 			);
 
 			foreach ($systems as $system){
-				$this->addSystem($system, $loc);
+				$this->addSystem($systemId++, $system, $loc);
 			}
 		}
     }

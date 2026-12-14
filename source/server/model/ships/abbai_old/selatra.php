@@ -36,18 +36,19 @@ class Selatra extends StarBaseSixSections{
 		$cnc = new CnC(5, 20, 0, 0);
 		$cnc->startArc = 0;
 		$cnc->endArc = 360;
-        $this->addPrimarySystem($cnc);
+        $this->addPrimarySystem(0, $cnc);
 		$cnc = new SecondaryCnC(5, 20, 0, 0);//all-around by default
-        $this->addPrimarySystem($cnc);
+        $this->addPrimarySystem(1, $cnc);
 		
-		$this->addPrimarySystem(new Reactor(5, 26, 0, 0));
-		$this->addPrimarySystem(new Scanner(5, 24, 5, 7));
-		$this->addPrimarySystem(new Scanner(5, 24, 5, 7));
-		$this->addPrimarySystem(new Hangar(5, 6, 2));
-		$this->addPrimarySystem(new ShieldGenerator(5, 32, 4, 4));
+		$this->addPrimarySystem(2, new Reactor(5, 26, 0, 0));
+		$this->addPrimarySystem(3, new Scanner(5, 24, 5, 7));
+		$this->addPrimarySystem(4, new Scanner(5, 24, 5, 7));
+		$this->addPrimarySystem(5, new Hangar(5, 6, 2));
+		$this->addPrimarySystem(6, new ShieldGenerator(5, 32, 4, 4));
 		
-		$this->addPrimarySystem(new Structure(5, 88));
+		$this->addPrimarySystem(8, new Structure(5, 88));
 		
+		$systemId = 9; //the systems this loop adds take ids 9..68, in order
 		for ($i = 0; $i < sizeof($this->locations); $i++){
 			$min = (0 + ($i*60)) % 360;
 			$max = (120 + ($i*60)) % 360;
@@ -102,7 +103,7 @@ class Selatra extends StarBaseSixSections{
 			);
 			
 			foreach ($systems as $system){
-				$this->addSystem($system, $loc);
+				$this->addSystem($systemId++, $system, $loc);
 			}
 		}
     }

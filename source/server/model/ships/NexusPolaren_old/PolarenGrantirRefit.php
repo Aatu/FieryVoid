@@ -28,26 +28,26 @@ class PolarenGrantirRefit extends MediumShipLeftRight{
         $this->pivotcost = 2;
         $this->iniativebonus = 60;
          
-        $this->addPrimarySystem(new Reactor(3, 12, 0, 0));
-        $this->addPrimarySystem(new CnC(3, 8, 0, 0));
-        $this->addPrimarySystem(new Scanner(4, 9, 3, 6));
-        $this->addPrimarySystem(new Engine(3, 12, 0, 10, 3));
-        $this->addPrimarySystem(new Hangar(1, 2, 2));
-        $this->addAftSystem(new Thruster(2, 8, 0, 4, 1));
-        $this->addAftSystem(new Thruster(2, 13, 0, 10, 2));        
-		$this->addFrontSystem(new NexusSandCaster(1, 4, 2, 0, 360));
+        $this->addPrimarySystem(0, new Reactor(3, 12, 0, 0));
+        $this->addPrimarySystem(1, new CnC(3, 8, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(4, 9, 3, 6));
+        $this->addPrimarySystem(3, new Engine(3, 12, 0, 10, 3));
+        $this->addPrimarySystem(4, new Hangar(1, 2, 2));
+        $this->addAftSystem(5, new Thruster(2, 8, 0, 4, 1));
+        $this->addAftSystem(6, new Thruster(2, 13, 0, 10, 2));        
+		$this->addFrontSystem(7, new NexusSandCaster(1, 4, 2, 0, 360));
         
-		$this->addLeftSystem(new StunBeam(2, 6, 5, 240, 360));
-		$this->addLeftSystem(new Maser(2, 6, 3, 180, 360));
-		$this->addLeftSystem(new LtBlastCannon(2, 4, 1, 180, 60));
-        $this->addLeftSystem(new Thruster(2, 10, 0, 5, 3));
+		$this->addLeftSystem(8, new StunBeam(2, 6, 5, 240, 360));
+		$this->addLeftSystem(9, new Maser(2, 6, 3, 180, 360));
+		$this->addLeftSystem(10, new LtBlastCannon(2, 4, 1, 180, 60));
+        $this->addLeftSystem(11, new Thruster(2, 10, 0, 5, 3));
 	    
-		$this->addRightSystem(new StunBeam(2, 6, 5, 0, 120));
-		$this->addRightSystem(new Maser(2, 6, 3, 0, 180));
-		$this->addRightSystem(new LtBlastCannon(2, 4, 1, 300, 180));
-        $this->addRightSystem(new Thruster(2, 10, 0, 5, 4));
+		$this->addRightSystem(12, new StunBeam(2, 6, 5, 0, 120));
+		$this->addRightSystem(13, new Maser(2, 6, 3, 0, 180));
+		$this->addRightSystem(14, new LtBlastCannon(2, 4, 1, 300, 180));
+        $this->addRightSystem(15, new Thruster(2, 10, 0, 5, 4));
         
-        $this->addPrimarySystem(new Structure(3, 33));
+        $this->addPrimarySystem(17, new Structure(3, 33));
 
 		//d20 hit chart
 		$this->hitChart = array(

@@ -85,19 +85,19 @@ class SpawnEnergyDrainingMine extends Terrain{
         Enhancements::nonstandardEnhancementSet($this, 'Terrain');
 
         //Required for some checks - a unit with no C&C at all trips isDisabled() and friends.
-        $this->addPrimarySystem(new OSATCnC(0, 1, 0, 0));
+        $this->addPrimarySystem(0, new OSATCnC(0, 1, 0, 0));
 
         /* THE FIELD. Radius 1 = the target hex plus the six around it, which is the rules' "seven
            hexes in total". Fixed, never variable: an orb has no power allocation to boost with.
            Health/power are nominal - the hit chart below routes every shot to Structure, so this
            system is not reachable by damage. */
-        $this->addPrimarySystem(new EnergyDrainingField(0, 1, 1, EnergyDrainingMine::FIELD_RADIUS, false));
+        $this->addPrimarySystem(1, new EnergyDrainingField(0, 1, 1, EnergyDrainingMine::FIELD_RADIUS, false));
 
         /* INDESTRUCTIBLE primary Structure, as SpawnJumpPoint has: nothing can shoot the field
            away. Its life is one turn, decided by onConstructed() below, and letting damage end it
            early would mean a second, unwritten rule about when a field stops. A shot at the orb is
            a wasted shot rather than an error. */
-        $this->addPrimarySystem(new Structure(0, 1, true));
+        $this->addPrimarySystem(3, new Structure(0, 1, true));
 
         $this->hitChart = array(
                 0=> array(

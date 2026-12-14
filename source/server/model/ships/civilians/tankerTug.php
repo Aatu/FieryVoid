@@ -23,26 +23,26 @@ class TankerTug extends MediumShip{
 		$this->pivotcost = 999;
 		$this->iniativebonus = -20;
 		 
-		$this->addPrimarySystem(new Reactor(2, 3, 0, 0));
-		$this->addPrimarySystem(new Scanner(2, 6, 1, 1));
-		$this->addPrimarySystem(new Engine(2, 18, 0, 12, 3));
-		$this->addPrimarySystem(new Hangar(2, 1, 1));
-		$this->addPrimarySystem(new Thruster(2, 15, 0, 6, 3));
-		$this->addPrimarySystem(new Thruster(2, 15, 0, 6, 4));
+		$this->addPrimarySystem(0, new Reactor(2, 3, 0, 0));
+		$this->addPrimarySystem(1, new Scanner(2, 6, 1, 1));
+		$this->addPrimarySystem(2, new Engine(2, 18, 0, 12, 3));
+		$this->addPrimarySystem(3, new Hangar(2, 1, 1));
+		$this->addPrimarySystem(4, new Thruster(2, 15, 0, 6, 3));
+		$this->addPrimarySystem(5, new Thruster(2, 15, 0, 6, 4));
 
-		$this->addFrontSystem(new Thruster(2, 10, 0, 4, 1));
-		$this->addFrontSystem(new Thruster(2, 10, 0, 4, 1));
-		$this->addFrontSystem(new CnC(3, 5, 0, 0));
-		$this->addFrontSystem(new StdParticleBeam(1, 4, 1, 0, 360));
-		$this->addFrontSystem(new CargoBay(2, 20));
+		$this->addFrontSystem(6, new Thruster(2, 10, 0, 4, 1));
+		$this->addFrontSystem(7, new Thruster(2, 10, 0, 4, 1));
+		$this->addFrontSystem(8, new CnC(3, 5, 0, 0));
+		$this->addFrontSystem(9, new StdParticleBeam(1, 4, 1, 0, 360));
+		$this->addFrontSystem(10, new CargoBay(2, 20));
 
-		$this->addAftSystem(new Thruster(2, 12, 0, 4, 2));
-		$this->addAftSystem(new Thruster(2, 12, 0, 4, 2));
-		$this->addAftSystem(new Thruster(2, 12, 0, 4, 2));
-		$this->addAftSystem(new CargoBay(2, 24));
-		$this->addAftSystem(new CargoBay(2, 24));
+		$this->addAftSystem(11, new Thruster(2, 12, 0, 4, 2));
+		$this->addAftSystem(12, new Thruster(2, 12, 0, 4, 2));
+		$this->addAftSystem(13, new Thruster(2, 12, 0, 4, 2));
+		$this->addAftSystem(14, new CargoBay(2, 24));
+		$this->addAftSystem(15, new CargoBay(2, 24));
 
-		$this->addPrimarySystem(new Structure(2, 40));
+		$this->addPrimarySystem(17, new Structure(2, 40));
 
 		$this->hitChart = array(
 				0=> array(

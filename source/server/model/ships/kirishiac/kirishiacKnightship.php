@@ -48,49 +48,49 @@ class KirishiacKnightship extends HeavyCombatVessel{
 		/*Kirishiac use their own enhancement set */		
 		Enhancements::nonstandardEnhancementSet($this, 'KirshiacShip');  
 
-        $this->addPrimarySystem(new CnC(7, 12, 0, 0));
+        $this->addPrimarySystem(0, new CnC(7, 12, 0, 0));
 		$scanner = new Scanner(6, 20, 0, 12);
 		$scanner->markAdvanced();
-		$this->addPrimarySystem($scanner);			
-		$this->addPrimarySystem(new Reactor(6, 16, 0, 0));
-		$this->addPrimarySystem(new Engine(7, 18, 0, 12, 4));
-        $this->addPrimarySystem(new SelfRepair(7, 8, 4)); //armor, structure, output
-        $this->addPrimarySystem(new GraviticThruster(6, 15, 0, 6, 3));
-        $this->addPrimarySystem(new GraviticThruster(6, 15, 0, 6, 4));
-		$this->addPrimarySystem((new JumpEngine(6, 20, 8, 9))->markAncient());
+		$this->addPrimarySystem(1, $scanner);			
+		$this->addPrimarySystem(2, new Reactor(6, 16, 0, 0));
+		$this->addPrimarySystem(3, new Engine(7, 18, 0, 12, 4));
+        $this->addPrimarySystem(4, new SelfRepair(7, 8, 4)); //armor, structure, output
+        $this->addPrimarySystem(5, new GraviticThruster(6, 15, 0, 6, 3));
+        $this->addPrimarySystem(6, new GraviticThruster(6, 15, 0, 6, 4));
+		$this->addPrimarySystem(7, (new JumpEngine(6, 20, 8, 9))->markAncient());
 
 		$orbitalA = new KirishiacOrbitalLight(5, 15, 'L', 'A', -7, $orbitalHitChart);
 		$beamA = new MedAntigravityBeam(5, 6, 2, 180, 360, 'A');
 		$orbitalA->addOrbitalWeapon($beamA);
-		$this->addFrontSystem($orbitalA);
-		$this->addFrontSystem($beamA);
+		$this->addFrontSystem(8, $orbitalA);
+		$this->addFrontSystem(9, $beamA);
 
 		$orbitalB = new KirishiacOrbitalLight(5, 15, 'R', 'B', -7, $orbitalHitChart);
 		$beamB = new MedAntigravityBeam(5, 6, 2, 0, 180, 'B');
 		$orbitalB->addOrbitalWeapon($beamB);
-		$this->addFrontSystem($orbitalB);
-		$this->addFrontSystem($beamB);
+		$this->addFrontSystem(10, $orbitalB);
+		$this->addFrontSystem(11, $beamB);
 
-        $this->addFrontSystem(new GraviticThruster(6, 13, 0, 4, 1));
-        $this->addFrontSystem(new GraviticThruster(6, 13, 0, 4, 1));
+        $this->addFrontSystem(12, new GraviticThruster(6, 13, 0, 4, 1));
+        $this->addFrontSystem(13, new GraviticThruster(6, 13, 0, 4, 1));
 
 		$orbitalC = new KirishiacOrbitalLight(5, 15, 'R', 'C', -7, $orbitalHitChart);
 		$beamC = new MedAntigravityBeam(5, 6, 2, 180, 360, 'C');
 		$orbitalC->addOrbitalWeapon($beamC);
 		//$orbitalC->addTag('ORBITALAFT');
-		$this->addAftSystem($orbitalC);
-		$this->addAftSystem($beamC);
+		$this->addAftSystem(14, $orbitalC);
+		$this->addAftSystem(15, $beamC);
 
 		$orbitalD = new KirishiacOrbitalLight(5, 15, 'L', 'D', -7, $orbitalHitChart);
 		$beamD = new MedAntigravityBeam(5, 6, 2, 0, 180, 'D');
 		$orbitalD->addOrbitalWeapon($beamD);
 		//$orbitalC->addTag('ORBITALAFT');
-		$this->addAftSystem($orbitalD);
-		$this->addAftSystem($beamD);		
+		$this->addAftSystem(16, $orbitalD);
+		$this->addAftSystem(17, $beamD);		
 
-        $this->addAftSystem(new GraviticThruster(6, 13, 0, 4, 2));
-        $this->addAftSystem(new GraviticThruster(6, 13, 0, 4, 2));
-        $this->addAftSystem(new GraviticThruster(6, 13, 0, 4, 2));
+        $this->addAftSystem(18, new GraviticThruster(6, 13, 0, 4, 2));
+        $this->addAftSystem(19, new GraviticThruster(6, 13, 0, 4, 2));
+        $this->addAftSystem(20, new GraviticThruster(6, 13, 0, 4, 2));
 
 		$torpA = new PhasedGraviticTorpedo(6, 16, 6, 180, 360, 'A');
 		$torpA->setStowedArcs(300, 360); //undeployed (docked) firing arc
@@ -100,9 +100,9 @@ class KirishiacKnightship extends HeavyCombatVessel{
         $hOrbitalA->addOrbitalSystem($selfRepairA);
 		$hOrbitalA->setStructureHome(0); //primary block, shown on the left section	
 		$hOrbitalA->addTag('Heavy Orbital');			
-		$this->addLeftSystem($torpA);
-		$this->addLeftSystem($hOrbitalA);
-		$this->addLeftSystem($selfRepairA);
+		$this->addLeftSystem(21, $torpA);
+		$this->addLeftSystem(22, $hOrbitalA);
+		$this->addLeftSystem(23, $selfRepairA);
 
 		$torpB = new PhasedGraviticTorpedo(6, 16, 6, 0, 180, 'B');
 		$torpB->setStowedArcs(0, 60); //undeployed (docked) firing arc
@@ -112,15 +112,15 @@ class KirishiacKnightship extends HeavyCombatVessel{
         $hOrbitalB->addOrbitalSystem($selfRepairB);
 		$hOrbitalB->setStructureHome(0); //primary block, shown on the right section
 		$hOrbitalB->addTag('Heavy Orbital');						
-		$this->addRightSystem($torpB);
-		$this->addRightSystem($hOrbitalB);
-		$this->addRightSystem($selfRepairB);
+		$this->addRightSystem(24, $torpB);
+		$this->addRightSystem(25, $hOrbitalB);
+		$this->addRightSystem(26, $selfRepairB);
 
 
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure(7, 63));  
-        $this->addAftSystem(new Structure(7, 60));
-        $this->addPrimarySystem(new Structure(7, 88)); 
+        $this->addFrontSystem(27, new Structure(7, 63));  
+        $this->addAftSystem(28, new Structure(7, 60));
+        $this->addPrimarySystem(30, new Structure(7, 88)); 
 	
 		$this->hitChart = array(
 			0=> array( //PRIMARY

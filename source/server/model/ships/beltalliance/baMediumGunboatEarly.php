@@ -26,27 +26,27 @@ class BAMediumGunboatEarly extends MediumShip{
         $this->pivotcost = 1;
         $this->iniativebonus = 60;
 
-        $this->addPrimarySystem(new Reactor(3, 13, 0, 0));
-        $this->addPrimarySystem(new CnC(3, 12, 0, 0));
-        $this->addPrimarySystem(new Scanner(3, 12, 4, 6));
-		$this->addPrimarySystem(new Hangar(3, 1, 1));
-        $this->addPrimarySystem(new LtBlastCannon(3, 0, 0, 240, 60));
-        $this->addPrimarySystem(new LtBlastCannon(3, 0, 0, 300, 120));
-		$this->addPrimarySystem(new Thruster(3, 10, 0, 4, 3));
-		$this->addPrimarySystem(new Thruster(3, 10, 0, 4, 4));
+        $this->addPrimarySystem(0, new Reactor(3, 13, 0, 0));
+        $this->addPrimarySystem(1, new CnC(3, 12, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(3, 12, 4, 6));
+		$this->addPrimarySystem(3, new Hangar(3, 1, 1));
+        $this->addPrimarySystem(4, new LtBlastCannon(3, 0, 0, 240, 60));
+        $this->addPrimarySystem(5, new LtBlastCannon(3, 0, 0, 300, 120));
+		$this->addPrimarySystem(6, new Thruster(3, 10, 0, 4, 3));
+		$this->addPrimarySystem(7, new Thruster(3, 10, 0, 4, 4));
 
-        $this->addFrontSystem(new Thruster(3, 12, 0, 4, 1));
-        $this->addFrontSystem(new MedBlastCannon(3, 0, 0, 270, 90));
-        $this->addFrontSystem(new BAInterceptorPrototype(2, 4, 1, 270, 90));
-		$this->addFrontSystem(new StdParticleBeam(2, 4, 1, 180, 60));
-		$this->addFrontSystem(new StdParticleBeam(2, 4, 1, 300, 180)); 
+        $this->addFrontSystem(8, new Thruster(3, 12, 0, 4, 1));
+        $this->addFrontSystem(9, new MedBlastCannon(3, 0, 0, 270, 90));
+        $this->addFrontSystem(10, new BAInterceptorPrototype(2, 4, 1, 270, 90));
+		$this->addFrontSystem(11, new StdParticleBeam(2, 4, 1, 180, 60));
+		$this->addFrontSystem(12, new StdParticleBeam(2, 4, 1, 300, 180)); 
 		
-        $this->addAftSystem(new Thruster(3, 8, 0, 3, 2));
-        $this->addAftSystem(new Thruster(3, 8, 0, 3, 2));
-        $this->addAftSystem(new Engine(3, 13, 0, 6, 2));
-        $this->addAftSystem(new BAInterceptorPrototype(2, 0, 0, 90, 270));
+        $this->addAftSystem(13, new Thruster(3, 8, 0, 3, 2));
+        $this->addAftSystem(14, new Thruster(3, 8, 0, 3, 2));
+        $this->addAftSystem(15, new Engine(3, 13, 0, 6, 2));
+        $this->addAftSystem(16, new BAInterceptorPrototype(2, 0, 0, 90, 270));
 
-        $this->addPrimarySystem(new Structure(3, 45));
+        $this->addPrimarySystem(18, new Structure(3, 45));
         
 		$this->hitChart = array(
                 0=> array(

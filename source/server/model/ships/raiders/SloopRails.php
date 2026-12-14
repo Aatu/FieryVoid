@@ -27,31 +27,31 @@ class SloopRails extends MediumShip{
     	$this->iniativebonus = 60;
     	$this->fighters = array("light"=>6);
          
-        $this->addPrimarySystem(new Reactor(3, 15, 0, 0));
-        $this->addPrimarySystem(new CnC(4, 8, 0, 0));
-        $this->addPrimarySystem(new Scanner(3, 12, 4, 5));
-        $this->addPrimarySystem(new CargoBay(3, 18));
-        $this->addPrimarySystem(new Hangar(3, 2));
-    	$this->addPrimarySystem(new Thruster(3, 10, 0, 3, 3));
-    	$this->addPrimarySystem(new Thruster(3, 10, 0, 3, 4));
-		$this->addPrimarySystem(new FighterRail(4, 3, 3, 0, 'light'));
-		$this->addPrimarySystem(new FighterRail(4, 3, 3, 0, 'light'));
+        $this->addPrimarySystem(0, new Reactor(3, 15, 0, 0));
+        $this->addPrimarySystem(1, new CnC(4, 8, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(3, 12, 4, 5));
+        $this->addPrimarySystem(3, new CargoBay(3, 18));
+        $this->addPrimarySystem(4, new Hangar(3, 2));
+    	$this->addPrimarySystem(5, new Thruster(3, 10, 0, 3, 3));
+    	$this->addPrimarySystem(6, new Thruster(3, 10, 0, 3, 4));
+		$this->addPrimarySystem(7, new FighterRail(4, 3, 3, 0, 'light'));
+		$this->addPrimarySystem(8, new FighterRail(4, 3, 3, 0, 'light'));
         
 
-        $this->addFrontSystem(new Thruster(3, 6, 0, 2, 1));
-        $this->addFrontSystem(new Thruster(3, 6, 0, 2, 1));
-        $this->addFrontSystem(new MediumPulse(3, 6, 3, 300, 60));
-        $this->addFrontSystem(new StdParticleBeam(2, 4, 1, 240, 60));
-        $this->addFrontSystem(new StdParticleBeam(2, 4, 1, 300, 120));
-        $this->addFrontSystem(new MediumPulse(3, 6, 3, 300, 60));		
+        $this->addFrontSystem(9, new Thruster(3, 6, 0, 2, 1));
+        $this->addFrontSystem(10, new Thruster(3, 6, 0, 2, 1));
+        $this->addFrontSystem(11, new MediumPulse(3, 6, 3, 300, 60));
+        $this->addFrontSystem(12, new StdParticleBeam(2, 4, 1, 240, 60));
+        $this->addFrontSystem(13, new StdParticleBeam(2, 4, 1, 300, 120));
+        $this->addFrontSystem(14, new MediumPulse(3, 6, 3, 300, 60));		
 
-        $this->addAftSystem(new Engine(3, 11, 0, 6, 2));
-        $this->addAftSystem(new StdParticleBeam(2, 4, 1, 180, 360));
-        $this->addAftSystem(new StdParticleBeam(2, 4, 1, 0, 180));
-        $this->addAftSystem(new Thruster(3, 8, 0, 3, 2));
-        $this->addAftSystem(new Thruster(3, 8, 0, 3, 2));
+        $this->addAftSystem(15, new Engine(3, 11, 0, 6, 2));
+        $this->addAftSystem(16, new StdParticleBeam(2, 4, 1, 180, 360));
+        $this->addAftSystem(17, new StdParticleBeam(2, 4, 1, 0, 180));
+        $this->addAftSystem(18, new Thruster(3, 8, 0, 3, 2));
+        $this->addAftSystem(19, new Thruster(3, 8, 0, 3, 2));
 	
-        $this->addPrimarySystem(new Structure( 4, 46));
+        $this->addPrimarySystem(21, new Structure( 4, 46));
         
         $this->hitChart = array(
         		0=> array(

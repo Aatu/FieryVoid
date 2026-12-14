@@ -43,34 +43,34 @@ class ShipResohex extends HeavyCombatVesselLeftRight{
 	    
 	    
         
-	$this->addPrimarySystem(new MagGravReactor(4, 19, 0, 30+4));
-	$this->addPrimarySystem(new CnC(4, 16, 0, 0));
-        $this->addPrimarySystem(new Scanner(4, 12, 4, 5));
-        $this->addPrimarySystem(new Engine(4, 28, 0, 6, 3));
+	$this->addPrimarySystem(0, new MagGravReactor(4, 19, 0, 30+4));
+	$this->addPrimarySystem(1, new CnC(4, 16, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(4, 12, 4, 5));
+        $this->addPrimarySystem(3, new Engine(4, 28, 0, 6, 3));
         //$this->addPrimarySystem(new Hangar(4, 6));
-	$this->addPrimarySystem(new ResonanceGenerator(3, 0, 0, 270, 90));
-        $this->addPrimarySystem(new MagGraviticThruster(4, 15, 0, 99, 1));
-        $this->addPrimarySystem(new MagGraviticThruster(4, 11, 0, 99, 2));
-        $this->addPrimarySystem(new MagGraviticThruster(4, 11, 0, 99, 2));	    
+	$this->addPrimarySystem(4, new ResonanceGenerator(3, 0, 0, 270, 90));
+        $this->addPrimarySystem(5, new MagGraviticThruster(4, 15, 0, 99, 1));
+        $this->addPrimarySystem(6, new MagGraviticThruster(4, 11, 0, 99, 2));
+        $this->addPrimarySystem(7, new MagGraviticThruster(4, 11, 0, 99, 2));	    
 	    
 	    
-	$this->addLeftSystem(new ResonanceGenerator(3, 0, 0, 120, 240, true)); 
-	$this->addLeftSystem(new ResonanceGenerator(3, 0, 0, 120, 240, true));	
-	$this->addLeftSystem(new ResonanceGenerator(3, 0, 0, 300, 60));
-	$this->addLeftSystem(new ResonanceGenerator(3, 0, 0, 300, 60));
-	$this->addLeftSystem(new MagGraviticThruster(3, 13, 0, 99, 3));
+	$this->addLeftSystem(8, new ResonanceGenerator(3, 0, 0, 120, 240, true)); 
+	$this->addLeftSystem(9, new ResonanceGenerator(3, 0, 0, 120, 240, true));	
+	$this->addLeftSystem(10, new ResonanceGenerator(3, 0, 0, 300, 60));
+	$this->addLeftSystem(11, new ResonanceGenerator(3, 0, 0, 300, 60));
+	$this->addLeftSystem(12, new MagGraviticThruster(3, 13, 0, 99, 3));
 		
  
-	$this->addRightSystem(new ResonanceGenerator(3, 0, 0, 120, 240, true)); 
-	$this->addRightSystem(new ResonanceGenerator(3, 0, 0, 120, 240, true));
-	$this->addRightSystem(new ResonanceGenerator(3, 0, 0, 300, 60));
-	$this->addRightSystem(new ResonanceGenerator(3, 0, 0, 300, 60));
-        $this->addRightSystem(new MagGraviticThruster(3, 13, 0, 99, 4));
+	$this->addRightSystem(13, new ResonanceGenerator(3, 0, 0, 120, 240, true)); 
+	$this->addRightSystem(14, new ResonanceGenerator(3, 0, 0, 120, 240, true));
+	$this->addRightSystem(15, new ResonanceGenerator(3, 0, 0, 300, 60));
+	$this->addRightSystem(16, new ResonanceGenerator(3, 0, 0, 300, 60));
+        $this->addRightSystem(17, new MagGraviticThruster(3, 13, 0, 99, 4));
 		
 		
-        $this->addLeftSystem(new Structure(3, 45));
-        $this->addRightSystem(new Structure(3, 45));
-        $this->addPrimarySystem(new Structure(4, 50));
+        $this->addLeftSystem(18, new Structure(3, 45));
+        $this->addRightSystem(19, new Structure(3, 45));
+        $this->addPrimarySystem(21, new Structure(4, 50));
 		
 		
 		$this->hitChart = array(

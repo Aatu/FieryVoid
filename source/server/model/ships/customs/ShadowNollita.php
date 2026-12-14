@@ -34,50 +34,50 @@ class ShadowNollita extends MediumShip
 		$diffuserPort = new EnergyDiffuser(4, 9, 2, 180, 360);//($armour, $maxhealth, $dissipation, $startArc, $endArc)
 		$tendril=new DiffuserTendril(5,'L');//absorbtion capacity,side
 		$diffuserPort->addTendril($tendril);
-		$this->addLeftSystem($tendril);
+		$this->addLeftSystem(0, $tendril);
 		$tendril=new DiffuserTendril(5,'L');//absorbtion capacity,side
 		$diffuserPort->addTendril($tendril);
-		$this->addLeftSystem($tendril);
+		$this->addLeftSystem(1, $tendril);
 		$tendril=new DiffuserTendril(5,'L');//absorbtion capacity,side
 		$diffuserPort->addTendril($tendril);
-		$this->addLeftSystem($tendril);
-        $this->addPrimarySystem($diffuserPort);		
+		$this->addLeftSystem(2, $tendril);
+        $this->addPrimarySystem(3, $diffuserPort);		
 
 		$diffuserStbd = new EnergyDiffuser(4, 9, 2, 0, 180);//($armour, $maxhealth, $dissipation, $startArc, $endArc)
 		$tendril=new DiffuserTendril(5,'R');//absorbtion capacity,side
 		$diffuserStbd->addTendril($tendril);
-		$this->addRightSystem($tendril);
+		$this->addRightSystem(4, $tendril);
 		$tendril=new DiffuserTendril(5,'R');//absorbtion capacity,side
 		$diffuserStbd->addTendril($tendril);
-		$this->addRightSystem($tendril);
+		$this->addRightSystem(5, $tendril);
 		$tendril=new DiffuserTendril(5,'R');//absorbtion capacity,side
 		$diffuserStbd->addTendril($tendril);
-		$this->addRightSystem($tendril);
-        $this->addPrimarySystem($diffuserStbd);
+		$this->addRightSystem(6, $tendril);
+        $this->addPrimarySystem(7, $diffuserStbd);
 
-		$this->addPrimarySystem(new Reactor(3, 10, 0, 0));
-		$this->addPrimarySystem(new CnC(4, 9, 0, 0));
-		$this->addPrimarySystem(new Scanner(3, 8, 3, 6));
-		$this->addPrimarySystem(new Engine(3, 11, 0, 8, 2));
-		$this->addPrimarySystem(new Hangar(1, 1));	
-		$this->addPrimarySystem(new Thruster(3, 4, 0, 2, 3));
-		$this->addPrimarySystem(new Thruster(3, 4, 0, 2, 3));
-		$this->addPrimarySystem(new Thruster(3, 4, 0, 2, 4));
-		$this->addPrimarySystem(new Thruster(3, 4, 0, 2, 4));						
+		$this->addPrimarySystem(8, new Reactor(3, 10, 0, 0));
+		$this->addPrimarySystem(9, new CnC(4, 9, 0, 0));
+		$this->addPrimarySystem(10, new Scanner(3, 8, 3, 6));
+		$this->addPrimarySystem(11, new Engine(3, 11, 0, 8, 2));
+		$this->addPrimarySystem(12, new Hangar(1, 1));	
+		$this->addPrimarySystem(13, new Thruster(3, 4, 0, 2, 3));
+		$this->addPrimarySystem(14, new Thruster(3, 4, 0, 2, 3));
+		$this->addPrimarySystem(15, new Thruster(3, 4, 0, 2, 4));
+		$this->addPrimarySystem(16, new Thruster(3, 4, 0, 2, 4));						
 
-		$this->addFrontSystem(new PhasingPulseCannonH(5, 0, 0, 240, 60));
-		$this->addFrontSystem(new MultiphasedCutterL(2, 0, 0, 270, 90));		
-		$this->addFrontSystem(new PhasingPulseCannonH(5, 0, 0, 300, 120));
-		$this->addFrontSystem(new Thruster(3, 5, 0, 3, 1));
-		$this->addFrontSystem(new Thruster(3, 5, 0, 3, 1));
+		$this->addFrontSystem(17, new PhasingPulseCannonH(5, 0, 0, 240, 60));
+		$this->addFrontSystem(18, new MultiphasedCutterL(2, 0, 0, 270, 90));		
+		$this->addFrontSystem(19, new PhasingPulseCannonH(5, 0, 0, 300, 120));
+		$this->addFrontSystem(20, new Thruster(3, 5, 0, 3, 1));
+		$this->addFrontSystem(21, new Thruster(3, 5, 0, 3, 1));
 
-		$this->addAftSystem(new MultiphasedCutterL(2, 0, 0, 180, 360));
-		$this->addAftSystem(new MultiphasedCutterL(2, 0, 0, 90, 270));
-		$this->addAftSystem(new MultiphasedCutterL(2, 0, 0, 0, 180));
-		$this->addAftSystem(new Thruster(3, 8, 0, 4, 2));
-		$this->addAftSystem(new Thruster(3, 8, 0, 4, 2));
+		$this->addAftSystem(22, new MultiphasedCutterL(2, 0, 0, 180, 360));
+		$this->addAftSystem(23, new MultiphasedCutterL(2, 0, 0, 90, 270));
+		$this->addAftSystem(24, new MultiphasedCutterL(2, 0, 0, 0, 180));
+		$this->addAftSystem(25, new Thruster(3, 8, 0, 4, 2));
+		$this->addAftSystem(26, new Thruster(3, 8, 0, 4, 2));
 
-		$this->addPrimarySystem(new Structure(4, 60));
+		$this->addPrimarySystem(28, new Structure(4, 60));
 
 			$this->hitChart = array(
 					0=> array(

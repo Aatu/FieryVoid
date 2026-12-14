@@ -24,36 +24,36 @@ class SshelathSolna extends BaseShipNoAft{
         
         $this->iniativebonus = 30;
 
-        $this->addPrimarySystem(new Reactor(4, 11, 0, 0));
-        $this->addPrimarySystem(new CnC(4, 9, 0, 0));
-        $this->addPrimarySystem(new Scanner(4, 10, 3, 5));
-        $this->addPrimarySystem(new Engine(4, 11, 0, 8, 4));
-        $this->addPrimarySystem(new Hangar(3, 2, 1));
-        $this->addAftSystem(new Thruster(3, 18, 0, 8, 2));
+        $this->addPrimarySystem(0, new Reactor(4, 11, 0, 0));
+        $this->addPrimarySystem(1, new CnC(4, 9, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(4, 10, 3, 5));
+        $this->addPrimarySystem(3, new Engine(4, 11, 0, 8, 4));
+        $this->addPrimarySystem(4, new Hangar(3, 2, 1));
+        $this->addAftSystem(5, new Thruster(3, 18, 0, 8, 2));
 
-        $this->addFrontSystem(new Railgun(2, 9, 6, 270, 90));
-		$this->addFrontSystem(new LightLaser(2, 4, 3, 240, 360));
-		$this->addFrontSystem(new LightLaser(2, 4, 3, 0, 120));
-        $this->addFrontSystem(new Thruster(2, 8, 0, 3, 1));
-        $this->addFrontSystem(new Thruster(2, 8, 0, 3, 1));
+        $this->addFrontSystem(6, new Railgun(2, 9, 6, 270, 90));
+		$this->addFrontSystem(7, new LightLaser(2, 4, 3, 240, 360));
+		$this->addFrontSystem(8, new LightLaser(2, 4, 3, 0, 120));
+        $this->addFrontSystem(9, new Thruster(2, 8, 0, 3, 1));
+        $this->addFrontSystem(10, new Thruster(2, 8, 0, 3, 1));
 
-        $this->addLeftSystem(new LaserCutter(2, 6, 4, 300, 360));
-        $this->addLeftSystem(new LightParticleBeamShip(2, 2, 1, 240, 60));
-        $this->addLeftSystem(new LightParticleBeamShip(2, 2, 1, 120, 300));
-		$this->addLeftSystem(new LightLaser(2, 4, 3, 180, 300));
-        $this->addLeftSystem(new Thruster(2, 10, 0, 3, 3));
+        $this->addLeftSystem(11, new LaserCutter(2, 6, 4, 300, 360));
+        $this->addLeftSystem(12, new LightParticleBeamShip(2, 2, 1, 240, 60));
+        $this->addLeftSystem(13, new LightParticleBeamShip(2, 2, 1, 120, 300));
+		$this->addLeftSystem(14, new LightLaser(2, 4, 3, 180, 300));
+        $this->addLeftSystem(15, new Thruster(2, 10, 0, 3, 3));
 
-        $this->addRightSystem(new LaserCutter(2, 6, 4, 0, 60));
-        $this->addRightSystem(new LightParticleBeamShip(2, 2, 1, 300, 120));
-        $this->addRightSystem(new LightParticleBeamShip(2, 2, 1, 60, 240));
-		$this->addRightSystem(new LightLaser(2, 4, 3, 60, 180));
-        $this->addRightSystem(new Thruster(2, 10, 0, 3, 4));
+        $this->addRightSystem(16, new LaserCutter(2, 6, 4, 0, 60));
+        $this->addRightSystem(17, new LightParticleBeamShip(2, 2, 1, 300, 120));
+        $this->addRightSystem(18, new LightParticleBeamShip(2, 2, 1, 60, 240));
+		$this->addRightSystem(19, new LightLaser(2, 4, 3, 60, 180));
+        $this->addRightSystem(20, new Thruster(2, 10, 0, 3, 4));
 
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure( 3, 32));
-        $this->addLeftSystem(new Structure( 3, 30));
-        $this->addRightSystem(new Structure( 3, 30));
-        $this->addPrimarySystem(new Structure( 4, 30));
+        $this->addFrontSystem(21, new Structure( 3, 32));
+        $this->addLeftSystem(22, new Structure( 3, 30));
+        $this->addRightSystem(23, new Structure( 3, 30));
+        $this->addPrimarySystem(25, new Structure( 4, 30));
     
             $this->hitChart = array(
         		0=> array(

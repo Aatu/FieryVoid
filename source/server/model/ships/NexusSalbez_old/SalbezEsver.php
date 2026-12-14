@@ -30,24 +30,24 @@ class SalbezEsver extends LCV{
         $this->iniativebonus = 14*5;
     
  
-		$this->addFrontSystem(new InvulnerableThruster(99, 99, 0, 99, 1)); //unhitable and with unlimited thrust allowance
-		$this->addAftSystem(new InvulnerableThruster(99, 99, 0, 99, 3)); //unhitable and with unlimited thrust allowance
-		$this->addAftSystem(new InvulnerableThruster(99, 99, 0, 99, 2)); //unhitable and with unlimited thrust allowance
-		$this->addAftSystem(new InvulnerableThruster(99, 99, 0, 99, 4)); //unhitable and with unlimited thrust allowance
+		$this->addFrontSystem(0, new InvulnerableThruster(99, 99, 0, 99, 1)); //unhitable and with unlimited thrust allowance
+		$this->addAftSystem(1, new InvulnerableThruster(99, 99, 0, 99, 3)); //unhitable and with unlimited thrust allowance
+		$this->addAftSystem(2, new InvulnerableThruster(99, 99, 0, 99, 2)); //unhitable and with unlimited thrust allowance
+		$this->addAftSystem(3, new InvulnerableThruster(99, 99, 0, 99, 4)); //unhitable and with unlimited thrust allowance
   
-		$this->addPrimarySystem(new Reactor(3, 7, 0, 0));
-		$this->addPrimarySystem(new CnC(99, 1, 0, 0)); //C&C should be unhittable anyway
+		$this->addPrimarySystem(4, new Reactor(3, 7, 0, 0));
+		$this->addPrimarySystem(5, new CnC(99, 1, 0, 0)); //C&C should be unhittable anyway
 //        $this->addPrimarySystem(new AntiquatedScanner(3, 12, 2, 4));
     	$sensors = new Scanner(3, 12, 2, 4);
 			$sensors->markLCV();
-			$this->addPrimarySystem($sensors);
-		$this->addPrimarySystem(new Engine(3, 12, 0, 6, 3));
+			$this->addPrimarySystem(6, $sensors);
+		$this->addPrimarySystem(7, new Engine(3, 12, 0, 6, 3));
 
-		$this->addFrontSystem(new LightParticleBeamShip(1, 2, 1, 150, 30));
-		$this->addFrontSystem(new LaserCutter(1, 6, 4, 300, 60));
-		$this->addFrontSystem(new LightParticleBeamShip(1, 2, 1, 330, 210));
+		$this->addFrontSystem(8, new LightParticleBeamShip(1, 2, 1, 150, 30));
+		$this->addFrontSystem(9, new LaserCutter(1, 6, 4, 300, 60));
+		$this->addFrontSystem(10, new LightParticleBeamShip(1, 2, 1, 330, 210));
 	    
-        $this->addPrimarySystem(new Structure(3, 30));
+        $this->addPrimarySystem(12, new Structure(3, 30));
 	    
         $this->hitChart = array(
         		0=> array( 

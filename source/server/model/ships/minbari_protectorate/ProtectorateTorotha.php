@@ -22,26 +22,26 @@ class ProtectorateTorotha extends MediumShip{
 		$this->isd = 2006;
         $this->fighters = array("flyers"=>2);
 
-        $this->addPrimarySystem(new Reactor(5, 15, 0, 0));
-        $this->addPrimarySystem(new CnC(6, 16, 0, 0));
-        $this->addPrimarySystem(new Scanner(5, 16, 4, 9));
-        $this->addPrimarySystem(new Engine(5, 14, 0, 8, 2));
-		$this->addPrimarySystem(new Hangar(5, 2, 1));
-		$this->addPrimarySystem(new GraviticThruster(4, 10, 0, 4, 3));
-		$this->addPrimarySystem(new GraviticThruster(4, 10, 0, 4, 4));
+        $this->addPrimarySystem(0, new Reactor(5, 15, 0, 0));
+        $this->addPrimarySystem(1, new CnC(6, 16, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(5, 16, 4, 9));
+        $this->addPrimarySystem(3, new Engine(5, 14, 0, 8, 2));
+		$this->addPrimarySystem(4, new Hangar(5, 2, 1));
+		$this->addPrimarySystem(5, new GraviticThruster(4, 10, 0, 4, 3));
+		$this->addPrimarySystem(6, new GraviticThruster(4, 10, 0, 4, 4));
 
-        $this->addFrontSystem(new GraviticThruster(4, 12, 0, 5, 1));
-        $this->addFrontSystem(new FusionCannon(3, 8, 1, 240, 360));
-        $this->addFrontSystem(new MolecularDisruptor(3, 8, 6, 240, 360));
-        $this->addFrontSystem(new ElectroPulseGun(2, 6, 3, 300, 60));
-        $this->addFrontSystem(new MolecularDisruptor(3, 8, 6, 0, 120));
-        $this->addFrontSystem(new FusionCannon(3, 8, 1, 0, 120));
+        $this->addFrontSystem(7, new GraviticThruster(4, 12, 0, 5, 1));
+        $this->addFrontSystem(8, new FusionCannon(3, 8, 1, 240, 360));
+        $this->addFrontSystem(9, new MolecularDisruptor(3, 8, 6, 240, 360));
+        $this->addFrontSystem(10, new ElectroPulseGun(2, 6, 3, 300, 60));
+        $this->addFrontSystem(11, new MolecularDisruptor(3, 8, 6, 0, 120));
+        $this->addFrontSystem(12, new FusionCannon(3, 8, 1, 0, 120));
 
-        $this->addAftSystem(new FusionCannon(3, 8, 1, 120, 240));
-        $this->addAftSystem(new GraviticThruster(4, 21, 0, 8, 2));
-        $this->addAftSystem(new FusionCannon(3, 8, 1, 120, 240));
+        $this->addAftSystem(13, new FusionCannon(3, 8, 1, 120, 240));
+        $this->addAftSystem(14, new GraviticThruster(4, 21, 0, 8, 2));
+        $this->addAftSystem(15, new FusionCannon(3, 8, 1, 120, 240));
 
-        $this->addPrimarySystem(new Structure( 6, 60));
+        $this->addPrimarySystem(17, new Structure( 6, 60));
 		
 		$this->hitChart = array(
             0=> array(

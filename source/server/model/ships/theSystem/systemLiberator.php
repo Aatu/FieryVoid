@@ -39,51 +39,51 @@ class systemLiberator extends BaseShip{
 		/*The System use their own enhancement set */		
 		Enhancements::nonstandardEnhancementSet($this, 'SystemShip');
 
-		$this->addPrimarySystem(new Reactor(5, 20, 0, 0));
-		$this->addPrimarySystem(new CnC(6, 16, 0, 0));
+		$this->addPrimarySystem(0, new Reactor(5, 20, 0, 0));
+		$this->addPrimarySystem(1, new CnC(6, 16, 0, 0));
 		$scanner = new Scanner(6, 22, 0, 13);
 			$scanner->markAdvanced();
-			$this->addPrimarySystem($scanner);			
-		$this->addPrimarySystem(new Engine(5, 12, 0, 14, 4));
-		$this->addPrimarySystem(new Hangar(5, 16, 6));
-		$this->addPrimarySystem(new ThirdspaceShieldGenerator(6, 20, 0, 40, 3, 8)); //$armor, $maxhealth, $power used, output, maxBoost, boostEfficiency
-        $this->addPrimarySystem(new FusionBomb(5, 9, 5, 0, 360));
-        $this->addPrimarySystem(new SelfRepair(6, 8, 4)); //armor, structure, output
-        $this->addPrimarySystem(new SelfRepair(6, 8, 4)); //armor, structure, output
+			$this->addPrimarySystem(2, $scanner);			
+		$this->addPrimarySystem(3, new Engine(5, 12, 0, 14, 4));
+		$this->addPrimarySystem(4, new Hangar(5, 16, 6));
+		$this->addPrimarySystem(5, new ThirdspaceShieldGenerator(6, 20, 0, 40, 3, 8)); //$armor, $maxhealth, $power used, output, maxBoost, boostEfficiency
+        $this->addPrimarySystem(6, new FusionBomb(5, 9, 5, 0, 360));
+        $this->addPrimarySystem(7, new SelfRepair(6, 8, 4)); //armor, structure, output
+        $this->addPrimarySystem(8, new SelfRepair(6, 8, 4)); //armor, structure, output
 
-		$this->addFrontSystem(new GraviticThruster(5, 12, 0, 3, 1));
-		$this->addFrontSystem(new GraviticThruster(5, 15, 0, 5, 1));
-		$this->addFrontSystem(new GraviticThruster(5, 12, 0, 3, 1));
-        $this->addFrontSystem(new NeutronBlaster(5, 15, 8, 300, 60));
-        $this->addFrontSystem(new SeekerTorp(5, 6, 5, 270, 90));
-        $this->addFrontSystem(new PlasmaDriver(5, 6, 6, 300, 60));
-		$this->addFrontSystem(new ThirdspaceShield(0, 200, 100, 330, 30, 'F'));	
+		$this->addFrontSystem(9, new GraviticThruster(5, 12, 0, 3, 1));
+		$this->addFrontSystem(10, new GraviticThruster(5, 15, 0, 5, 1));
+		$this->addFrontSystem(11, new GraviticThruster(5, 12, 0, 3, 1));
+        $this->addFrontSystem(12, new NeutronBlaster(5, 15, 8, 300, 60));
+        $this->addFrontSystem(13, new SeekerTorp(5, 6, 5, 270, 90));
+        $this->addFrontSystem(14, new PlasmaDriver(5, 6, 6, 300, 60));
+		$this->addFrontSystem(15, new ThirdspaceShield(0, 200, 100, 330, 30, 'F'));	
 
-		$this->addAftSystem(new GraviticThruster(5, 15, 0, 4, 2));
-		$this->addAftSystem(new GraviticThruster(5, 20, 0, 6, 2));
-		$this->addAftSystem(new GraviticThruster(5, 15, 0, 4, 2));
-        $this->addAftSystem(new PlasmaDriver(5, 6, 6, 120, 240));
-        $this->addAftSystem(new SeekerTorp(5, 6, 5, 90, 270));
-		$this->addAftSystem(new ThirdspaceShield(0, 160, 80, 150, 210, 'A'));		
-		$this->addAftSystem((new JumpEngine(6, 25, 6, 8))->markLegacy()); //HYPERSPACE_IMPROVEMENTS_PLAN.md 10 A2 - out of B5 jump-point mechanics (Stage H4)
+		$this->addAftSystem(16, new GraviticThruster(5, 15, 0, 4, 2));
+		$this->addAftSystem(17, new GraviticThruster(5, 20, 0, 6, 2));
+		$this->addAftSystem(18, new GraviticThruster(5, 15, 0, 4, 2));
+        $this->addAftSystem(19, new PlasmaDriver(5, 6, 6, 120, 240));
+        $this->addAftSystem(20, new SeekerTorp(5, 6, 5, 90, 270));
+		$this->addAftSystem(21, new ThirdspaceShield(0, 160, 80, 150, 210, 'A'));		
+		$this->addAftSystem(22, (new JumpEngine(6, 25, 6, 8))->markLegacy()); //HYPERSPACE_IMPROVEMENTS_PLAN.md 10 A2 - out of B5 jump-point mechanics (Stage H4)
 		
-		$this->addLeftSystem(new GraviticThruster(5, 15, 0, 4, 3));
-		$this->addLeftSystem(new GraviticThruster(5, 15, 0, 4, 3));
-        $this->addLeftSystem(new NeutronBlaster(5, 15, 8, 300, 60));
-        $this->addLeftSystem(new PlasmaDriver(5, 6, 6, 240, 360));
-		$this->addLeftSystem(new ThirdspaceShield(0, 300, 150, 210, 330, 'L'));			
+		$this->addLeftSystem(23, new GraviticThruster(5, 15, 0, 4, 3));
+		$this->addLeftSystem(24, new GraviticThruster(5, 15, 0, 4, 3));
+        $this->addLeftSystem(25, new NeutronBlaster(5, 15, 8, 300, 60));
+        $this->addLeftSystem(26, new PlasmaDriver(5, 6, 6, 240, 360));
+		$this->addLeftSystem(27, new ThirdspaceShield(0, 300, 150, 210, 330, 'L'));			
 
-		$this->addRightSystem(new GraviticThruster(5, 15, 0, 4, 4));
-		$this->addRightSystem(new GraviticThruster(5, 15, 0, 4, 4));
-        $this->addRightSystem(new NeutronBlaster(5, 15, 8, 300, 60));
-        $this->addRightSystem(new PlasmaDriver(5, 6, 6, 0, 120));
- 		$this->addRightSystem(new ThirdspaceShield(0, 300, 150, 30, 150, 'R'));
+		$this->addRightSystem(28, new GraviticThruster(5, 15, 0, 4, 4));
+		$this->addRightSystem(29, new GraviticThruster(5, 15, 0, 4, 4));
+        $this->addRightSystem(30, new NeutronBlaster(5, 15, 8, 300, 60));
+        $this->addRightSystem(31, new PlasmaDriver(5, 6, 6, 0, 120));
+ 		$this->addRightSystem(32, new ThirdspaceShield(0, 300, 150, 30, 150, 'R'));
        
-        $this->addFrontSystem(new Structure( 6, 65));
-        $this->addAftSystem(new Structure( 6, 55));
-        $this->addLeftSystem(new Structure( 6, 65));
-        $this->addRightSystem(new Structure( 6, 65));
-        $this->addPrimarySystem(new Structure( 7, 55));
+        $this->addFrontSystem(33, new Structure( 6, 65));
+        $this->addAftSystem(34, new Structure( 6, 55));
+        $this->addLeftSystem(35, new Structure( 6, 65));
+        $this->addRightSystem(36, new Structure( 6, 65));
+        $this->addPrimarySystem(38, new Structure( 7, 55));
 		
 		$this->hitChart = array(
                 0=> array(

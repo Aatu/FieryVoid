@@ -30,39 +30,39 @@ class swRaiderCorvette extends MediumShip{
         
 	$this->fighters = array("Fighter Squadrons"=>0.25);
 
-        $this->addPrimarySystem(new Reactor(4, 16, 0, 3));
-        $this->addPrimarySystem(new SWScanner(3, 8, 4, 4));
-        $this->addPrimarySystem(new Engine(3, 12, 0, 8, 2));
-        $this->addPrimarySystem(new CnC(4, 10, 0, 0));
-	$this->addPrimarySystem(new Thruster(2, 8, 0, 4, 3));
-	$this->addPrimarySystem(new Thruster(2, 8, 0, 4, 4));
+        $this->addPrimarySystem(0, new Reactor(4, 16, 0, 3));
+        $this->addPrimarySystem(1, new SWScanner(3, 8, 4, 4));
+        $this->addPrimarySystem(2, new Engine(3, 12, 0, 8, 2));
+        $this->addPrimarySystem(3, new CnC(4, 10, 0, 0));
+	$this->addPrimarySystem(4, new Thruster(2, 8, 0, 4, 3));
+	$this->addPrimarySystem(5, new Thruster(2, 8, 0, 4, 4));
 	    
 	$hyperdrive = new JumpEngine(3, 6, 4, 10);
 	$hyperdrive->displayName = 'Hyperdrive';
 	$hyperdrive->markLegacy(); //JUMP_POINTS_PLAN.md section 9 - this setting jumps by boost, not by vortex
-	$this->addPrimarySystem($hyperdrive);
+	$this->addPrimarySystem(6, $hyperdrive);
 	    
 	    
-        $this->addFrontSystem(new Thruster(2, 8, 0, 3, 1));
-        $this->addFrontSystem(new Thruster(2, 8, 0, 3, 1));
-	$this->addFrontSystem(new SWRayShield(3,8,3,2,270,90)); //$armour, $maxhealth, $powerReq, $shieldFactor, $startArc, $endArc
-	$this->addFrontSystem(new SWMediumTLaser(3, 240, 60, 2)); //armor, arc and number of weapon in common housing: structure and power data are calculated!
-	$this->addFrontSystem(new SWMediumTLaser(3, 300, 120, 2)); //armor, arc and number of weapon in common housing: structure and power data are calculated!
-	$this->addFrontSystem(new SWMediumLaser(2, 240, 60, 2)); //armor, arc and number of weapon in common housing!
-	$this->addFrontSystem(new SWMediumLaser(2, 300, 120, 2)); //armor, arc and number of weapon in common housing!
-	$this->addFrontSystem(new SWMediumIon(3, 300, 60, 2)); //armor, arc and number of weapon in common housing: structure and power data are calculated!
+        $this->addFrontSystem(7, new Thruster(2, 8, 0, 3, 1));
+        $this->addFrontSystem(8, new Thruster(2, 8, 0, 3, 1));
+	$this->addFrontSystem(9, new SWRayShield(3,8,3,2,270,90)); //$armour, $maxhealth, $powerReq, $shieldFactor, $startArc, $endArc
+	$this->addFrontSystem(10, new SWMediumTLaser(3, 240, 60, 2)); //armor, arc and number of weapon in common housing: structure and power data are calculated!
+	$this->addFrontSystem(11, new SWMediumTLaser(3, 300, 120, 2)); //armor, arc and number of weapon in common housing: structure and power data are calculated!
+	$this->addFrontSystem(12, new SWMediumLaser(2, 240, 60, 2)); //armor, arc and number of weapon in common housing!
+	$this->addFrontSystem(13, new SWMediumLaser(2, 300, 120, 2)); //armor, arc and number of weapon in common housing!
+	$this->addFrontSystem(14, new SWMediumIon(3, 300, 60, 2)); //armor, arc and number of weapon in common housing: structure and power data are calculated!
 		
-        $this->addAftSystem(new Thruster(2, 4, 0, 2, 2));
-   	$this->addAftSystem(new Thruster(3, 10, 0, 5, 2));
-   	$this->addAftSystem(new Thruster(2, 4, 0, 2, 2));
-	$this->addAftSystem(new SWRayShield(2,8,3,2,90,270)); //$armour, $maxhealth, $powerReq, $shieldFactor, $startArc, $endArc
-	$this->addAftSystem(new SWMediumLaser(2, 180, 360, 4)); //armor, arc and number of weapon in common housing!
-	$this->addAftSystem(new SWMediumLaser(2, 0, 180, 4)); //armor, arc and number of weapon in common housing!
-	$this->addAftSystem(new Hangar(2, 2));
-	$this->addAftSystem(new SWAntifighterConcussion(2, 210, 360, 3)); //armor, arc and number of weapon in common housing!
-	$this->addAftSystem(new SWAntifighterConcussion(2, 0, 150, 3)); //armor, arc and number of weapon in common housing!       
+        $this->addAftSystem(15, new Thruster(2, 4, 0, 2, 2));
+   	$this->addAftSystem(16, new Thruster(3, 10, 0, 5, 2));
+   	$this->addAftSystem(17, new Thruster(2, 4, 0, 2, 2));
+	$this->addAftSystem(18, new SWRayShield(2,8,3,2,90,270)); //$armour, $maxhealth, $powerReq, $shieldFactor, $startArc, $endArc
+	$this->addAftSystem(19, new SWMediumLaser(2, 180, 360, 4)); //armor, arc and number of weapon in common housing!
+	$this->addAftSystem(20, new SWMediumLaser(2, 0, 180, 4)); //armor, arc and number of weapon in common housing!
+	$this->addAftSystem(21, new Hangar(2, 2));
+	$this->addAftSystem(22, new SWAntifighterConcussion(2, 210, 360, 3)); //armor, arc and number of weapon in common housing!
+	$this->addAftSystem(23, new SWAntifighterConcussion(2, 0, 150, 3)); //armor, arc and number of weapon in common housing!       
 
-        $this->addPrimarySystem(new Structure(4, 40));
+        $this->addPrimarySystem(25, new Structure(4, 40));
 	    
 	    
 	    

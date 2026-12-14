@@ -33,11 +33,11 @@ class Traqintor extends SmallStarBaseFourSections{
 		$this->addLeftSystem(new Structure( 4, 120));
 		$this->addRightSystem(new Structure( 4, 120));
 		*/
-		$this->addPrimarySystem(new Structure( 5, 120));
-		$this->addFrontSystem(Structure::createAsOuter(4, 120, 270,90));
-		$this->addAftSystem(Structure::createAsOuter(4, 120, 90, 270));
-		$this->addLeftSystem(Structure::createAsOuter(4, 120, 180, 360));
-		$this->addRightSystem(Structure::createAsOuter(4, 120, 0, 180));
+		$this->addPrimarySystem(1, new Structure( 5, 120));
+		$this->addFrontSystem(2, Structure::createAsOuter(4, 120, 270,90));
+		$this->addAftSystem(3, Structure::createAsOuter(4, 120, 90, 270));
+		$this->addLeftSystem(4, Structure::createAsOuter(4, 120, 180, 360));
+		$this->addRightSystem(5, Structure::createAsOuter(4, 120, 0, 180));
 		
 		$this->hitChart = array(			
 			0=> array(
@@ -97,16 +97,16 @@ class Traqintor extends SmallStarBaseFourSections{
 		$cnc = new CnC(5, 20, 0, 0);
 		$cnc->startArc = 0;
 		$cnc->endArc = 360;
-        $this->addPrimarySystem($cnc);
+        $this->addPrimarySystem(6, $cnc);
 		$cnc = new SecondaryCnC(5, 20, 0, 0);//all-around by default
-        $this->addPrimarySystem($cnc);
+        $this->addPrimarySystem(7, $cnc);
 		
-		$this->addPrimarySystem(new Reactor(5, 26, 0, 0));
-		$this->addPrimarySystem(new Scanner(5, 18, 5, 7));
-		$this->addPrimarySystem(new Scanner(5, 18, 5, 7));
-		$this->addPrimarySystem(new Hangar(5, 4, 1));
-		$this->addPrimarySystem(new IonTorpedo(5, 5, 4, 0, 360));
-		$this->addPrimarySystem(new IonTorpedo(5, 5, 4, 0, 360));
+		$this->addPrimarySystem(8, new Reactor(5, 26, 0, 0));
+		$this->addPrimarySystem(9, new Scanner(5, 18, 5, 7));
+		$this->addPrimarySystem(10, new Scanner(5, 18, 5, 7));
+		$this->addPrimarySystem(11, new Hangar(5, 4, 1));
+		$this->addPrimarySystem(12, new IonTorpedo(5, 5, 4, 0, 360));
+		$this->addPrimarySystem(13, new IonTorpedo(5, 5, 4, 0, 360));
 		
 		
 			/*Cargo Bays, Hangars and SubReactors need to have arc defined for TAG to work*/
@@ -119,26 +119,26 @@ class Traqintor extends SmallStarBaseFourSections{
 			$cargoBay = new CargoBay(4, 25);
 			$cargoBay->startArc = 270;
 			$cargoBay->endArc = 90;
-			$this->addFrontSystem($cargoBay);
+			$this->addFrontSystem(14, $cargoBay);
 			$subReactor = new SubReactorUniversal(5, 25, 0, 0);
 			$subReactor->startArc = 270;
 			$subReactor->endArc = 90;
-			$this->addFrontSystem($subReactor);
+			$this->addFrontSystem(15, $subReactor);
 			$hangar = new Hangar(4, 6);			
 			$hangar->startArc = 270;
 			$hangar->endArc = 90;
-			$this->addFrontSystem($hangar);
+			$this->addFrontSystem(16, $hangar);
 			$hangar = new Hangar(5, 6);			
 			$hangar->startArc = 270;
 			$hangar->endArc = 90;
-			$this->addFrontSystem($hangar);
-		$this->addFrontSystem(new DualIonBolter(5, 4, 4, 270, 360));
-		$this->addFrontSystem(new DualIonBolter(5, 4, 4, 0, 90));
-		$this->addFrontSystem(new IonTorpedo(4, 5, 4, 300, 60));
-		$this->addFrontSystem(new DualIonBolter(4, 4, 4, 300, 60));
-		$this->addFrontSystem(new IonTorpedo(4, 5, 4, 300, 60));
-		$this->addFrontSystem(new IonCannon(4, 6, 4, 300, 60));
-		$this->addFrontSystem(new IonCannon(4, 6, 4, 300, 60));
+			$this->addFrontSystem(17, $hangar);
+		$this->addFrontSystem(18, new DualIonBolter(5, 4, 4, 270, 360));
+		$this->addFrontSystem(19, new DualIonBolter(5, 4, 4, 0, 90));
+		$this->addFrontSystem(20, new IonTorpedo(4, 5, 4, 300, 60));
+		$this->addFrontSystem(21, new DualIonBolter(4, 4, 4, 300, 60));
+		$this->addFrontSystem(22, new IonTorpedo(4, 5, 4, 300, 60));
+		$this->addFrontSystem(23, new IonCannon(4, 6, 4, 300, 60));
+		$this->addFrontSystem(24, new IonCannon(4, 6, 4, 300, 60));
 		
 		/*
 		$this->addAftSystem(new Hangar(4, 6));
@@ -149,26 +149,26 @@ class Traqintor extends SmallStarBaseFourSections{
 			$cargoBay = new CargoBay(4, 25);
 			$cargoBay->startArc = 90;
 			$cargoBay->endArc = 270;
-			$this->addAftSystem($cargoBay);
+			$this->addAftSystem(25, $cargoBay);
 			$subReactor = new SubReactorUniversal(5, 25, 0, 0);
 			$subReactor->startArc = 90;
 			$subReactor->endArc = 270;
-			$this->addAftSystem($subReactor);
+			$this->addAftSystem(26, $subReactor);
 			$hangar = new Hangar(4, 6);	
 			$hangar->startArc = 90;
 			$hangar->endArc = 270;
-			$this->addAftSystem($hangar);
+			$this->addAftSystem(27, $hangar);
 			$hangar = new Hangar(5, 6);	
 			$hangar->startArc = 90;
 			$hangar->endArc = 270;
-			$this->addAftSystem($hangar);
-		$this->addAftSystem(new DualIonBolter(5, 4, 4, 90, 180));
-		$this->addAftSystem(new DualIonBolter(5, 4, 4, 180, 270));
-		$this->addAftSystem(new IonTorpedo(4, 5, 4, 120, 240));
-		$this->addAftSystem(new DualIonBolter(4, 4, 4, 120, 240));
-		$this->addAftSystem(new IonTorpedo(4, 5, 4, 120, 240));
-		$this->addAftSystem(new IonCannon(4, 6, 4, 120, 240));
-		$this->addAftSystem(new IonCannon(4, 6, 4, 120, 240));
+			$this->addAftSystem(28, $hangar);
+		$this->addAftSystem(29, new DualIonBolter(5, 4, 4, 90, 180));
+		$this->addAftSystem(30, new DualIonBolter(5, 4, 4, 180, 270));
+		$this->addAftSystem(31, new IonTorpedo(4, 5, 4, 120, 240));
+		$this->addAftSystem(32, new DualIonBolter(4, 4, 4, 120, 240));
+		$this->addAftSystem(33, new IonTorpedo(4, 5, 4, 120, 240));
+		$this->addAftSystem(34, new IonCannon(4, 6, 4, 120, 240));
+		$this->addAftSystem(35, new IonCannon(4, 6, 4, 120, 240));
 		
 		/*
 		$this->addRightSystem(new Hangar(4, 6));
@@ -179,26 +179,26 @@ class Traqintor extends SmallStarBaseFourSections{
 			$cargoBay = new CargoBay(4, 25);
 			$cargoBay->startArc = 0;
 			$cargoBay->endArc = 180;
-			$this->addRightSystem($cargoBay);
+			$this->addRightSystem(36, $cargoBay);
 			$subReactor = new SubReactorUniversal(5, 25, 0, 0);
 			$subReactor->startArc = 0;
 			$subReactor->endArc = 180;
-			$this->addRightSystem($subReactor);
+			$this->addRightSystem(37, $subReactor);
 			$hangar = new Hangar(4, 6);	
 			$hangar->startArc = 0;
 			$hangar->endArc = 180;
-			$this->addRightSystem($hangar);
+			$this->addRightSystem(38, $hangar);
 			$hangar = new Hangar(5, 6);	
 			$hangar->startArc = 0;
 			$hangar->endArc = 180;
-			$this->addRightSystem($hangar);
-		$this->addRightSystem(new DualIonBolter(5, 4, 4, 0, 90));
-		$this->addRightSystem(new DualIonBolter(5, 4, 4, 90, 180));
-		$this->addRightSystem(new IonTorpedo(4, 5, 4, 30, 150));
-		$this->addRightSystem(new DualIonBolter(4, 4, 4, 30, 150));
-		$this->addRightSystem(new IonTorpedo(4, 5, 4, 30, 150));
-		$this->addRightSystem(new IonCannon(4, 6, 4, 30, 150));
-		$this->addRightSystem(new IonCannon(4, 6, 4, 30, 150));
+			$this->addRightSystem(39, $hangar);
+		$this->addRightSystem(40, new DualIonBolter(5, 4, 4, 0, 90));
+		$this->addRightSystem(41, new DualIonBolter(5, 4, 4, 90, 180));
+		$this->addRightSystem(42, new IonTorpedo(4, 5, 4, 30, 150));
+		$this->addRightSystem(43, new DualIonBolter(4, 4, 4, 30, 150));
+		$this->addRightSystem(44, new IonTorpedo(4, 5, 4, 30, 150));
+		$this->addRightSystem(45, new IonCannon(4, 6, 4, 30, 150));
+		$this->addRightSystem(46, new IonCannon(4, 6, 4, 30, 150));
 		
 		/*
 		$this->addLeftSystem(new Hangar(4, 6));
@@ -209,26 +209,26 @@ class Traqintor extends SmallStarBaseFourSections{
 			$cargoBay = new CargoBay(4, 25);
 			$cargoBay->startArc = 180;
 			$cargoBay->endArc = 360;
-			$this->addLeftSystem($cargoBay);
+			$this->addLeftSystem(47, $cargoBay);
 			$subReactor = new SubReactorUniversal(5, 25, 0, 0);
 			$subReactor->startArc = 180;
 			$subReactor->endArc = 360;
-			$this->addLeftSystem($subReactor);
+			$this->addLeftSystem(48, $subReactor);
 			$hangar = new Hangar(4, 6);	
 			$hangar->startArc = 180;
 			$hangar->endArc = 360;
-			$this->addLeftSystem($hangar);
+			$this->addLeftSystem(49, $hangar);
 			$hangar = new Hangar(5, 6);
 			$hangar->startArc = 180;
 			$hangar->endArc = 360;
-			$this->addLeftSystem($hangar);
-		$this->addLeftSystem(new DualIonBolter(5, 4, 4, 270, 360));
-		$this->addLeftSystem(new DualIonBolter(5, 4, 4, 180, 270));
-		$this->addLeftSystem(new IonTorpedo(4, 5, 4, 210, 330));
-		$this->addLeftSystem(new DualIonBolter(4, 4, 4, 210, 330));
-		$this->addLeftSystem(new IonTorpedo(4, 5, 4, 210, 330));
-		$this->addLeftSystem(new IonCannon(4, 6, 4, 210, 330));
-		$this->addLeftSystem(new IonCannon(4, 6, 4, 210, 330));	
+			$this->addLeftSystem(50, $hangar);
+		$this->addLeftSystem(51, new DualIonBolter(5, 4, 4, 270, 360));
+		$this->addLeftSystem(52, new DualIonBolter(5, 4, 4, 180, 270));
+		$this->addLeftSystem(53, new IonTorpedo(4, 5, 4, 210, 330));
+		$this->addLeftSystem(54, new DualIonBolter(4, 4, 4, 210, 330));
+		$this->addLeftSystem(55, new IonTorpedo(4, 5, 4, 210, 330));
+		$this->addLeftSystem(56, new IonCannon(4, 6, 4, 210, 330));
+		$this->addLeftSystem(57, new IonCannon(4, 6, 4, 210, 330));	
 		}
     }
 ?>

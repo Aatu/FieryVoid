@@ -25,24 +25,24 @@ class thirsta extends LCV{
         $this->pivotcost = 1;
         $this->iniativebonus = 8*5;       
         
-        $this->addFrontSystem(new InvulnerableThruster(99, 99, 0, 99, 1)); //unhitable and with unlimited thrust allowance
-        $this->addAftSystem(new InvulnerableThruster(99, 99, 0, 99, 3)); //unhitable and with unlimited thrust allowance
-        $this->addAftSystem(new InvulnerableThruster(99, 99, 0, 99, 2)); //unhitable and with unlimited thrust allowance
-        $this->addAftSystem(new InvulnerableThruster(99, 99, 0, 99, 4)); //unhitable and with unlimited thrust allowance
+        $this->addFrontSystem(0, new InvulnerableThruster(99, 99, 0, 99, 1)); //unhitable and with unlimited thrust allowance
+        $this->addAftSystem(1, new InvulnerableThruster(99, 99, 0, 99, 3)); //unhitable and with unlimited thrust allowance
+        $this->addAftSystem(2, new InvulnerableThruster(99, 99, 0, 99, 2)); //unhitable and with unlimited thrust allowance
+        $this->addAftSystem(3, new InvulnerableThruster(99, 99, 0, 99, 4)); //unhitable and with unlimited thrust allowance
         
-        $this->addPrimarySystem(new Reactor(3, 6, 0, 0));
-        $this->addPrimarySystem(new CnC(99, 99, 0, 0)); //C&C should be unhittable anyway
+        $this->addPrimarySystem(4, new Reactor(3, 6, 0, 0));
+        $this->addPrimarySystem(5, new CnC(99, 99, 0, 0)); //C&C should be unhittable anyway
 	    	$sensors = new Scanner(3, 6, 1, 3);
 		    $sensors->markLCV();
-		    $this->addPrimarySystem($sensors);
-        $this->addPrimarySystem(new Engine(3, 12, 0, 6, 1));
+		    $this->addPrimarySystem(6, $sensors);
+        $this->addPrimarySystem(7, new Engine(3, 12, 0, 6, 1));
 
-        $this->addFrontSystem(new ParticleProjector(2, 6, 1, 180, 360));
-        $this->addFrontSystem(new ParticleProjector(2, 6, 1, 240, 360));
-        $this->addFrontSystem(new ParticleProjector(2, 6, 1, 0, 120));
-        $this->addFrontSystem(new ParticleProjector(2, 6, 1, 0, 180));
+        $this->addFrontSystem(8, new ParticleProjector(2, 6, 1, 180, 360));
+        $this->addFrontSystem(9, new ParticleProjector(2, 6, 1, 240, 360));
+        $this->addFrontSystem(10, new ParticleProjector(2, 6, 1, 0, 120));
+        $this->addFrontSystem(11, new ParticleProjector(2, 6, 1, 0, 180));
         
-        $this->addPrimarySystem(new Structure(4, 24));   
+        $this->addPrimarySystem(13, new Structure(4, 24));   
         
         $this->hitChart = array(
             0=> array( //should never happen

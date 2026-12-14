@@ -27,32 +27,32 @@ class TethysCarrier extends MediumShip{
         
         //ammo magazine itself (AND its missile options)
         $ammoMagazine = new AmmoMagazine(40); //pass magazine capacity - 20 rounds per launcher
-        $this->addPrimarySystem($ammoMagazine); //fit to ship immediately
+        $this->addPrimarySystem(0, $ammoMagazine); //fit to ship immediately
         $ammoMagazine->addAmmoEntry(new AmmoMissileA(), 40); //add full load of basic missiles   
 
-        $this->addPrimarySystem(new Reactor(4, 13, 0, 0));
-        $this->addPrimarySystem(new CnC(4, 9, 0, 0));
-        $this->addPrimarySystem(new Scanner(4, 12, 3, 6));
-        $this->addPrimarySystem(new Engine(4, 11, 0, 8, 2));
-		$this->addPrimarySystem(new Hangar(4, 2, 2));
-		$this->addPrimarySystem(new Thruster(3, 13, 0, 4, 3));
-		$this->addPrimarySystem(new Thruster(3, 13, 0, 4, 4));
+        $this->addPrimarySystem(1, new Reactor(4, 13, 0, 0));
+        $this->addPrimarySystem(2, new CnC(4, 9, 0, 0));
+        $this->addPrimarySystem(3, new Scanner(4, 12, 3, 6));
+        $this->addPrimarySystem(4, new Engine(4, 11, 0, 8, 2));
+		$this->addPrimarySystem(5, new Hangar(4, 2, 2));
+		$this->addPrimarySystem(6, new Thruster(3, 13, 0, 4, 3));
+		$this->addPrimarySystem(7, new Thruster(3, 13, 0, 4, 4));
 		
-        $this->addFrontSystem(new Thruster(3, 7, 0, 3, 1));
-        $this->addFrontSystem(new Thruster(3, 7, 0, 3, 1));
-        $this->addFrontSystem(new StdParticleBeam(2, 4, 1, 270, 90));
-        $this->addFrontSystem(new AmmoMissileRackA(2, 4, 2, 180, 360, $ammoMagazine, false));
-        $this->addFrontSystem(new InterceptorMkI(2, 4, 1, 270, 90));
-        $this->addFrontSystem(new AmmoMissileRackA(2, 4, 2, 0, 180, $ammoMagazine, false));
+        $this->addFrontSystem(8, new Thruster(3, 7, 0, 3, 1));
+        $this->addFrontSystem(9, new Thruster(3, 7, 0, 3, 1));
+        $this->addFrontSystem(10, new StdParticleBeam(2, 4, 1, 270, 90));
+        $this->addFrontSystem(11, new AmmoMissileRackA(2, 4, 2, 180, 360, $ammoMagazine, false));
+        $this->addFrontSystem(12, new InterceptorMkI(2, 4, 1, 270, 90));
+        $this->addFrontSystem(13, new AmmoMissileRackA(2, 4, 2, 0, 180, $ammoMagazine, false));
 
 		
-        $this->addAftSystem(new Thruster(4, 8, 0, 4, 2));
-        $this->addAftSystem(new Thruster(4, 8, 0, 4, 2));
-        $this->addAftSystem(new Hangar(2, 6, 2, 3, "shuttles"));
-        $this->addAftSystem(new InterceptorMkI(2, 4, 1, 180, 360));
-        $this->addAftSystem(new InterceptorMkI(2, 4, 1, 0, 180));
+        $this->addAftSystem(14, new Thruster(4, 8, 0, 4, 2));
+        $this->addAftSystem(15, new Thruster(4, 8, 0, 4, 2));
+        $this->addAftSystem(16, new Hangar(2, 6, 2, 3, "shuttles"));
+        $this->addAftSystem(17, new InterceptorMkI(2, 4, 1, 180, 360));
+        $this->addAftSystem(18, new InterceptorMkI(2, 4, 1, 0, 180));
 	
-        $this->addPrimarySystem(new Structure( 4, 38));
+        $this->addPrimarySystem(20, new Structure( 4, 38));
         
 		$this->hitChart = array(
                 0=> array(

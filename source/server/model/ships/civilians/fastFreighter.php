@@ -34,27 +34,27 @@ class FastFreighter extends MediumShip{
 		$cC->displayName = "Cargo Bay C";
 		$cD->displayName = "Cargo Bay D";		
 		
-        $this->addPrimarySystem(new Reactor(3, 3, 0, 0));
-        $this->addPrimarySystem(new CnC(3, 5, 0, 0));
-        $this->addPrimarySystem(new Scanner(3, 10, 2, 2));
-        $this->addPrimarySystem(new Engine(3, 18, 0, 12, 3));
-		$this->addPrimarySystem(new Hangar(3, 2, 1));
-		$this->addPrimarySystem(new StdParticleBeam(2, 4, 1, 0, 360));
-		$this->addPrimarySystem(new Thruster(2, 13, 0, 4, 3));
-		$this->addPrimarySystem(new Thruster(2, 13, 0, 4, 4));
+        $this->addPrimarySystem(0, new Reactor(3, 3, 0, 0));
+        $this->addPrimarySystem(1, new CnC(3, 5, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(3, 10, 2, 2));
+        $this->addPrimarySystem(3, new Engine(3, 18, 0, 12, 3));
+		$this->addPrimarySystem(4, new Hangar(3, 2, 1));
+		$this->addPrimarySystem(5, new StdParticleBeam(2, 4, 1, 0, 360));
+		$this->addPrimarySystem(6, new Thruster(2, 13, 0, 4, 3));
+		$this->addPrimarySystem(7, new Thruster(2, 13, 0, 4, 4));
 		
-        $this->addFrontSystem(new Thruster(2, 8, 0, 4, 1));
-        $this->addFrontSystem(new Thruster(2, 8, 0, 4, 1));
-        $this->addFrontSystem($cA);
-        $this->addFrontSystem($cB);
+        $this->addFrontSystem(8, new Thruster(2, 8, 0, 4, 1));
+        $this->addFrontSystem(9, new Thruster(2, 8, 0, 4, 1));
+        $this->addFrontSystem(10, $cA);
+        $this->addFrontSystem(11, $cB);
         
-        $this->addAftSystem(new Thruster(2, 12, 0, 4, 2));
-        $this->addAftSystem(new Thruster(2, 12, 0, 4, 2));
-        $this->addAftSystem(new Thruster(2, 12, 0, 4, 2));
-        $this->addAftSystem($cC);
-        $this->addAftSystem($cD);
+        $this->addAftSystem(12, new Thruster(2, 12, 0, 4, 2));
+        $this->addAftSystem(13, new Thruster(2, 12, 0, 4, 2));
+        $this->addAftSystem(14, new Thruster(2, 12, 0, 4, 2));
+        $this->addAftSystem(15, $cC);
+        $this->addAftSystem(16, $cD);
        
-        $this->addPrimarySystem(new Structure( 3, 56));
+        $this->addPrimarySystem(18, new Structure( 3, 56));
         
         $this->hitChart = array(
         		0=> array(

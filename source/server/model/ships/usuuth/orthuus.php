@@ -25,47 +25,47 @@ class Orthuus  extends BaseShip{
         $this->rollcost = 2;
         $this->pivotcost = 3;
         
-        $this->addPrimarySystem(new Reactor(5, 36, 0, 0));
-        $this->addPrimarySystem(new CnC(6, 12, 0, 0));
-        $this->addPrimarySystem(new Scanner(6, 18, 6, 8));
-        $this->addPrimarySystem(new Engine(5, 24, 0, 12, 4));
-        $this->addPrimarySystem(new Hangar(7, 28, 6));
+        $this->addPrimarySystem(0, new Reactor(5, 36, 0, 0));
+        $this->addPrimarySystem(1, new CnC(6, 12, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(6, 18, 6, 8));
+        $this->addPrimarySystem(3, new Engine(5, 24, 0, 12, 4));
+        $this->addPrimarySystem(4, new Hangar(7, 28, 6));
         
-        $this->addFrontSystem(new Thruster(4, 10, 0, 3, 1));
-        $this->addFrontSystem(new Thruster(4, 10, 0, 3, 1));
-        $this->addFrontSystem(new ParticleProjector(2, 6, 1, 300, 60));
-        $this->addFrontSystem(new ParticleProjector(2, 6, 1, 300, 60));
-        $this->addFrontSystem(new ParticleProjector(2, 6, 1, 300, 60));
-        $this->addFrontSystem(new ParticleHammer(4, 12, 5, 300, 60));
-        $this->addFrontSystem(new ParticleHammer(4, 12, 5, 300, 60));
+        $this->addFrontSystem(5, new Thruster(4, 10, 0, 3, 1));
+        $this->addFrontSystem(6, new Thruster(4, 10, 0, 3, 1));
+        $this->addFrontSystem(7, new ParticleProjector(2, 6, 1, 300, 60));
+        $this->addFrontSystem(8, new ParticleProjector(2, 6, 1, 300, 60));
+        $this->addFrontSystem(9, new ParticleProjector(2, 6, 1, 300, 60));
+        $this->addFrontSystem(10, new ParticleHammer(4, 12, 5, 300, 60));
+        $this->addFrontSystem(11, new ParticleHammer(4, 12, 5, 300, 60));
         
-        $this->addAftSystem(new JumpEngine(4, 12, 3, 30));
-        $this->addAftSystem(new Thruster(4, 10, 0, 4, 2));
-        $this->addAftSystem(new Thruster(4, 10, 0, 4, 2));
-        $this->addAftSystem(new Thruster(4, 10, 0, 4, 2));
-        $this->addAftSystem(new Thruster(4, 10, 0, 4, 2));
-        $this->addAftSystem(new ParticleProjector(2, 6, 1, 120, 240));
-        $this->addAftSystem(new HvyParticleProjector(4, 8, 3, 120, 240));
-        $this->addAftSystem(new ParticleProjector(2, 6, 1, 120, 240));
+        $this->addAftSystem(12, new JumpEngine(4, 12, 3, 30));
+        $this->addAftSystem(13, new Thruster(4, 10, 0, 4, 2));
+        $this->addAftSystem(14, new Thruster(4, 10, 0, 4, 2));
+        $this->addAftSystem(15, new Thruster(4, 10, 0, 4, 2));
+        $this->addAftSystem(16, new Thruster(4, 10, 0, 4, 2));
+        $this->addAftSystem(17, new ParticleProjector(2, 6, 1, 120, 240));
+        $this->addAftSystem(18, new HvyParticleProjector(4, 8, 3, 120, 240));
+        $this->addAftSystem(19, new ParticleProjector(2, 6, 1, 120, 240));
                 
-        $this->addLeftSystem(new Thruster(4, 12, 0, 4, 3));
-        $this->addLeftSystem(new HvyParticleProjector(4, 8, 3, 180, 0));
-        $this->addLeftSystem(new LightParticleProjector(2, 3, 1, 180, 0));
-        $this->addLeftSystem(new LightParticleProjector(2, 3, 1, 180, 0));
-        $this->addLeftSystem(new LightParticleProjector(2, 3, 1, 180, 0));
+        $this->addLeftSystem(20, new Thruster(4, 12, 0, 4, 3));
+        $this->addLeftSystem(21, new HvyParticleProjector(4, 8, 3, 180, 0));
+        $this->addLeftSystem(22, new LightParticleProjector(2, 3, 1, 180, 0));
+        $this->addLeftSystem(23, new LightParticleProjector(2, 3, 1, 180, 0));
+        $this->addLeftSystem(24, new LightParticleProjector(2, 3, 1, 180, 0));
         
-        $this->addRightSystem(new Thruster(4, 12, 0, 4, 4));
-        $this->addRightSystem(new HvyParticleProjector(4, 8, 3, 0, 180));
-        $this->addRightSystem(new LightParticleProjector(2, 3, 1, 0, 180));
-        $this->addRightSystem(new LightParticleProjector(2, 3, 1, 0, 180));
-        $this->addRightSystem(new LightParticleProjector(2, 3, 1, 0, 180));
+        $this->addRightSystem(25, new Thruster(4, 12, 0, 4, 4));
+        $this->addRightSystem(26, new HvyParticleProjector(4, 8, 3, 0, 180));
+        $this->addRightSystem(27, new LightParticleProjector(2, 3, 1, 0, 180));
+        $this->addRightSystem(28, new LightParticleProjector(2, 3, 1, 0, 180));
+        $this->addRightSystem(29, new LightParticleProjector(2, 3, 1, 0, 180));
         
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure( 4, 30));
-        $this->addAftSystem(new Structure( 4, 30));
-        $this->addLeftSystem(new Structure( 4, 30));
-        $this->addRightSystem(new Structure( 4, 30));
-        $this->addPrimarySystem(new Structure( 6, 30));
+        $this->addFrontSystem(30, new Structure( 4, 30));
+        $this->addAftSystem(31, new Structure( 4, 30));
+        $this->addLeftSystem(32, new Structure( 4, 30));
+        $this->addRightSystem(33, new Structure( 4, 30));
+        $this->addPrimarySystem(35, new Structure( 6, 30));
         
         $this->hitChart = array(
             0=> array(

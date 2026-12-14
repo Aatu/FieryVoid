@@ -28,24 +28,24 @@ class SshelathUshula extends MediumShip{
    		$this->enhancementOptionsEnabled[] = 'ELT_MRN'; //To enable Elite Marines enhancement
 		$this->enhancementOptionsEnabled[] = 'EXT_MRN'; //To enable extra Marines enhancement
         
-        $this->addPrimarySystem(new Reactor(6, 7, 0, 0));
-        $this->addPrimarySystem(new CnC(6, 8, 0, 0));
-        $this->addPrimarySystem(new Scanner(6, 9, 2, 4));
-        $this->addPrimarySystem(new Engine(6, 9, 0, 6, 2));
-        $this->addPrimarySystem(new Hangar(4, 1, 1, 3));
-        $this->addPrimarySystem(new Thruster(4, 10, 0, 3, 3));
-        $this->addPrimarySystem(new Thruster(4, 10, 0, 3, 4));        
+        $this->addPrimarySystem(0, new Reactor(6, 7, 0, 0));
+        $this->addPrimarySystem(1, new CnC(6, 8, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(6, 9, 2, 4));
+        $this->addPrimarySystem(3, new Engine(6, 9, 0, 6, 2));
+        $this->addPrimarySystem(4, new Hangar(4, 1, 1, 3));
+        $this->addPrimarySystem(5, new Thruster(4, 10, 0, 3, 3));
+        $this->addPrimarySystem(6, new Thruster(4, 10, 0, 3, 4));        
 
-		$this->addFrontSystem(new EWLightGaussCannon(2, 6, 3, 180, 60));
-		$this->addFrontSystem(new EWLightGaussCannon(2, 6, 3, 300, 180));
-		$this->addFrontSystem(new GrapplingClaw(3, 0, 0, 300, 60, 5, false));
-		$this->addFrontSystem(new GrapplingClaw(3, 0, 0, 300, 60, 5, false));
-        $this->addFrontSystem(new Thruster(4, 13, 0, 4, 1));
+		$this->addFrontSystem(7, new EWLightGaussCannon(2, 6, 3, 180, 60));
+		$this->addFrontSystem(8, new EWLightGaussCannon(2, 6, 3, 300, 180));
+		$this->addFrontSystem(9, new GrapplingClaw(3, 0, 0, 300, 60, 5, false));
+		$this->addFrontSystem(10, new GrapplingClaw(3, 0, 0, 300, 60, 5, false));
+        $this->addFrontSystem(11, new Thruster(4, 13, 0, 4, 1));
 	    
-        $this->addAftSystem(new Thruster(4, 8, 0, 3, 2));    
-        $this->addAftSystem(new Thruster(4, 8, 0, 3, 2));    
+        $this->addAftSystem(12, new Thruster(4, 8, 0, 3, 2));    
+        $this->addAftSystem(13, new Thruster(4, 8, 0, 3, 2));    
        
-        $this->addPrimarySystem(new Structure(6, 30));
+        $this->addPrimarySystem(15, new Structure(6, 30));
 
 	//d20 hit chart
 	$this->hitChart = array(

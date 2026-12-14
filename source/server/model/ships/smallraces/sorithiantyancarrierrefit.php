@@ -28,43 +28,43 @@ class SorithianTyanCarrierRefit extends BaseShip{
         $this->rollcost = 3;
         $this->pivotcost = 3;
  	$this->iniativebonus = -20;
-        $this->addPrimarySystem(new Reactor(4, 15, 0, 0));
-        $this->addPrimarySystem(new CnC(4, 12, 0, 0));
-        $this->addPrimarySystem(new Scanner(4, 12, 4, 5));
-        $this->addPrimarySystem(new Engine(4, 14, 0, 8, 4));
-        $this->addPrimarySystem(new Hangar(3, 14));
+        $this->addPrimarySystem(0, new Reactor(4, 15, 0, 0));
+        $this->addPrimarySystem(1, new CnC(4, 12, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(4, 12, 4, 5));
+        $this->addPrimarySystem(3, new Engine(4, 14, 0, 8, 4));
+        $this->addPrimarySystem(4, new Hangar(3, 14));
 
-        $this->addFrontSystem(new Hangar(2, 12));
-        $this->addFrontSystem(new Thruster(2, 20, 0, 6, 1));
-        $this->addFrontSystem(new LightLaser(2, 4, 3, 300, 60));
-        $this->addFrontSystem(new LightLaser(2, 4, 3, 300, 60));
-	$this->addFrontSystem(new LightParticleBeamShip(2, 2, 1, 240, 360));
-	$this->addFrontSystem(new LightParticleBeamShip(2, 2, 1, 0, 120));
-        $this->addFrontSystem(new CargoBay(1, 10));
-        $this->addFrontSystem(new CargoBay(1, 10));
+        $this->addFrontSystem(5, new Hangar(2, 12));
+        $this->addFrontSystem(6, new Thruster(2, 20, 0, 6, 1));
+        $this->addFrontSystem(7, new LightLaser(2, 4, 3, 300, 60));
+        $this->addFrontSystem(8, new LightLaser(2, 4, 3, 300, 60));
+	$this->addFrontSystem(9, new LightParticleBeamShip(2, 2, 1, 240, 360));
+	$this->addFrontSystem(10, new LightParticleBeamShip(2, 2, 1, 0, 120));
+        $this->addFrontSystem(11, new CargoBay(1, 10));
+        $this->addFrontSystem(12, new CargoBay(1, 10));
 
-        $this->addAftSystem(new Thruster(2, 12, 0, 4, 2));
-        $this->addAftSystem(new Thruster(2, 12, 0, 4, 2));
-        $this->addAftSystem(new LightParticleBeamShip(2, 2, 1, 120, 360));
-        $this->addAftSystem(new LightParticleBeamShip(2, 2, 1, 0, 240));
+        $this->addAftSystem(13, new Thruster(2, 12, 0, 4, 2));
+        $this->addAftSystem(14, new Thruster(2, 12, 0, 4, 2));
+        $this->addAftSystem(15, new LightParticleBeamShip(2, 2, 1, 120, 360));
+        $this->addAftSystem(16, new LightParticleBeamShip(2, 2, 1, 0, 240));
 
-        $this->addLeftSystem(new Thruster(2, 13, 0, 5, 3));
-        $this->addLeftSystem(new SoMissileRack(3, 6, 0, 240, 360));
-        $this->addLeftSystem(new CargoBay(2, 24));
-        $this->addLeftSystem(new CargoBay(2, 24));
+        $this->addLeftSystem(17, new Thruster(2, 13, 0, 5, 3));
+        $this->addLeftSystem(18, new SoMissileRack(3, 6, 0, 240, 360));
+        $this->addLeftSystem(19, new CargoBay(2, 24));
+        $this->addLeftSystem(20, new CargoBay(2, 24));
 
-        $this->addRightSystem(new Thruster(2, 13, 0, 5, 4));
-        $this->addRightSystem(new SoMissileRack(3, 6, 0, 0, 120));
-        $this->addRightSystem(new CargoBay(2, 24));
-        $this->addRightSystem(new CargoBay(2, 24));
+        $this->addRightSystem(21, new Thruster(2, 13, 0, 5, 4));
+        $this->addRightSystem(22, new SoMissileRack(3, 6, 0, 0, 120));
+        $this->addRightSystem(23, new CargoBay(2, 24));
+        $this->addRightSystem(24, new CargoBay(2, 24));
 
 
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure( 4, 32));
-        $this->addAftSystem(new Structure( 4, 32));
-        $this->addLeftSystem(new Structure( 4, 40));
-        $this->addRightSystem(new Structure( 4, 40));
-        $this->addPrimarySystem(new Structure( 4, 32));
+        $this->addFrontSystem(25, new Structure( 4, 32));
+        $this->addAftSystem(26, new Structure( 4, 32));
+        $this->addLeftSystem(27, new Structure( 4, 40));
+        $this->addRightSystem(28, new Structure( 4, 40));
+        $this->addPrimarySystem(30, new Structure( 4, 32));
         $this->hitChart = array(
                 0=> array(
                         7 => "Structure",

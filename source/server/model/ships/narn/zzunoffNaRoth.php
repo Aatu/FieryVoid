@@ -28,27 +28,27 @@ class zzunoffNaRoth extends MediumShip{
 		$this->iniativebonus = 25;
         
          
-        $this->addPrimarySystem(new Reactor(5, 9, 0, 3));
-        $this->addPrimarySystem(new CnC(6, 7, 0, 0));
-        $this->addPrimarySystem(new Scanner(5, 9, 2, 4));
-        $this->addPrimarySystem(new Engine(5, 8, 0, 6, 4));
-		$this->addPrimarySystem(new Hangar(5, 1, 1));
-		$this->addPrimarySystem(new Thruster(5, 8, 0, 3, 3));
-		$this->addPrimarySystem(new Thruster(5, 8, 0, 3, 4));
+        $this->addPrimarySystem(0, new Reactor(5, 9, 0, 3));
+        $this->addPrimarySystem(1, new CnC(6, 7, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(5, 9, 2, 4));
+        $this->addPrimarySystem(3, new Engine(5, 8, 0, 6, 4));
+		$this->addPrimarySystem(4, new Hangar(5, 1, 1));
+		$this->addPrimarySystem(5, new Thruster(5, 8, 0, 3, 3));
+		$this->addPrimarySystem(6, new Thruster(5, 8, 0, 3, 4));
 		
 				
-        $this->addFrontSystem(new Thruster(5, 8, 0, 3, 1));
-        $this->addFrontSystem(new StdParticleBeam(4, 4, 1, 300, 60));
-        $this->addFrontSystem(new StdParticleBeam(4, 4, 1, 300, 60));		
+        $this->addFrontSystem(7, new Thruster(5, 8, 0, 3, 1));
+        $this->addFrontSystem(8, new StdParticleBeam(4, 4, 1, 300, 60));
+        $this->addFrontSystem(9, new StdParticleBeam(4, 4, 1, 300, 60));		
 		
-        $this->addAftSystem(new Thruster(5, 8, 0, 3, 2));
-        $this->addAftSystem(new Thruster(5, 8, 0, 3, 2));
-        $this->addAftSystem(new Quarters(5, 9));
-        $this->addAftSystem(new Quarters(5, 9));        
-		$this->addAftSystem(new TwinArray(4, 6, 2, 0, 360));
+        $this->addAftSystem(10, new Thruster(5, 8, 0, 3, 2));
+        $this->addAftSystem(11, new Thruster(5, 8, 0, 3, 2));
+        $this->addAftSystem(12, new Quarters(5, 9));
+        $this->addAftSystem(13, new Quarters(5, 9));        
+		$this->addAftSystem(14, new TwinArray(4, 6, 2, 0, 360));
         
        
-        $this->addPrimarySystem(new Structure( 6, 45));			
+        $this->addPrimarySystem(16, new Structure( 6, 45));			
 	
 		$this->hitChart = array(
 			0=> array( //PRIMARY

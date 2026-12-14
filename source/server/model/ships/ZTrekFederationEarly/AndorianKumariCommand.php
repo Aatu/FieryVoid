@@ -30,57 +30,57 @@ class AndorianKumariCommand extends HeavyCombatVesselLeftRight{
         $this->pivotcost = 2;
         $this->iniativebonus = 30;
 
-	$this->addPrimarySystem(new CnC(5, 18, 0, 0));
-        $this->addPrimarySystem(new Reactor(4, 22, 0, 0));
-        $this->addPrimarySystem(new Scanner(3, 15, 6, 6));
-	$this->addAftSystem(new StdParticleBeam(2, 4, 2, 60, 300));
-	$this->addFrontSystem(new ParticleCannon(4, 8, 6, 300, 60));
+	$this->addPrimarySystem(0, new CnC(5, 18, 0, 0));
+        $this->addPrimarySystem(1, new Reactor(4, 22, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(3, 15, 6, 6));
+	$this->addAftSystem(3, new StdParticleBeam(2, 4, 2, 60, 300));
+	$this->addFrontSystem(4, new ParticleCannon(4, 8, 6, 300, 60));
 	$impulseDrive = new TrekImpulseDrive(4,20,0,2,3); //Impulse Drive is an engine in its own right, in addition to serving as hub for Nacelle output: $armour, $maxhealth, $powerReq, $output, $boostEfficiency
 		
 
 	$projection = new TrekShieldProjection(2, 15, 5, 180, 30, 'L');//parameters: $armor, $maxhealth, $rating, $arc from/to - F/A/L/R suggests whether to use left or right graphics
 		$projector = new TrekShieldProjector(1, 6, 2, 2, 180, 30, 'L'); //parameters: $armor, $maxhealth, $power used, $rating, $arc from/to - F/A/L/R suggests whether to use left or right graphics
 		$projection->addProjector($projector);
-		$this->addLeftSystem($projector);
+		$this->addLeftSystem(5, $projector);
 		$projector = new TrekShieldProjector(1, 6, 2, 2, 180, 30, 'L'); //parameters: $armor, $maxhealth, $power used, $rating, $arc from/to - F/A/L/R suggests whether to use left or right graphics
 		$projection->addProjector($projector);
-		$this->addLeftSystem($projector);
-	$this->addLeftSystem($projection); 
-        $this->addLeftSystem(new ParticleCannon(4, 8, 6, 240, 60));
-        $this->addLeftSystem(new StdParticleBeam(2, 4, 2, 180, 30));
-        $this->addLeftSystem(new StdParticleBeam(2, 4, 2, 150, 360));
-	$this->addLeftSystem(new Hangar(3, 7)); //6 fighters and 1 shuttle
+		$this->addLeftSystem(6, $projector);
+	$this->addLeftSystem(7, $projection); 
+        $this->addLeftSystem(8, new ParticleCannon(4, 8, 6, 240, 60));
+        $this->addLeftSystem(9, new StdParticleBeam(2, 4, 2, 180, 30));
+        $this->addLeftSystem(10, new StdParticleBeam(2, 4, 2, 150, 360));
+	$this->addLeftSystem(11, new Hangar(3, 7)); //6 fighters and 1 shuttle
 	$warpNacelle = new TrekWarpDrive(3, 20, 0, 4); //armor, structure, power usage, impulse output
 	$impulseDrive->addThruster($warpNacelle);
-	$this->addLeftSystem($warpNacelle);
+	$this->addLeftSystem(12, $warpNacelle);
 
 	$projection = new TrekShieldProjection(2, 15, 5, 330, 180, 'R');//parameters: $armor, $maxhealth, $rating, $arc from/to - F/A/L/R suggests whether to use left or right graphics
 		$projector = new TrekShieldProjector(1, 6, 2, 2, 330, 180, 'R'); //parameters: $armor, $maxhealth, $power used, $rating, $arc from/to - F/A/L/R suggests whether to use left or right graphics
 		$projection->addProjector($projector);
-		$this->addRightSystem($projector);
+		$this->addRightSystem(13, $projector);
 		$projector = new TrekShieldProjector(1, 6, 2, 2, 330, 180, 'R'); //parameters: $armor, $maxhealth, $power used, $rating, $arc from/to - F/A/L/R suggests whether to use left or right graphics
 		$projection->addProjector($projector);
-		$this->addRightSystem($projector);
-	$this->addRightSystem($projection);
-        $this->addRightSystem(new ParticleCannon(4, 8, 6, 300, 120));
-        $this->addRightSystem(new StdParticleBeam(2, 4, 2, 330, 180));
-        $this->addRightSystem(new StdParticleBeam(2, 4, 2, 0, 210));
-        $this->addRightSystem(new Hangar(3, 7));//6 fighters and 1 shuttle
+		$this->addRightSystem(14, $projector);
+	$this->addRightSystem(15, $projection);
+        $this->addRightSystem(16, new ParticleCannon(4, 8, 6, 300, 120));
+        $this->addRightSystem(17, new StdParticleBeam(2, 4, 2, 330, 180));
+        $this->addRightSystem(18, new StdParticleBeam(2, 4, 2, 0, 210));
+        $this->addRightSystem(19, new Hangar(3, 7));//6 fighters and 1 shuttle
 	$warpNacelle = new TrekWarpDrive(3, 20, 0, 4); //armor, structure, power usage, impulse output
 	$impulseDrive->addThruster($warpNacelle);
-	$this->addRightSystem($warpNacelle);
+	$this->addRightSystem(20, $warpNacelle);
 
 	//technical thrusters - unlimited, like for LCVs		
-	$this->addPrimarySystem(new InvulnerableThruster(99, 99, 0, 99, 3)); //unhitable and with unlimited thrust allowance
-	$this->addPrimarySystem(new InvulnerableThruster(99, 99, 0, 99, 1)); //unhitable and with unlimited thrust allowance
-	$this->addPrimarySystem(new InvulnerableThruster(99, 99, 0, 99, 2)); //unhitable and with unlimited thrust allowance
-	$this->addPrimarySystem(new InvulnerableThruster(99, 99, 0, 99, 4)); //unhitable and with unlimited thrust allowance  
-        $this->addPrimarySystem($impulseDrive);
+	$this->addPrimarySystem(21, new InvulnerableThruster(99, 99, 0, 99, 3)); //unhitable and with unlimited thrust allowance
+	$this->addPrimarySystem(22, new InvulnerableThruster(99, 99, 0, 99, 1)); //unhitable and with unlimited thrust allowance
+	$this->addPrimarySystem(23, new InvulnerableThruster(99, 99, 0, 99, 2)); //unhitable and with unlimited thrust allowance
+	$this->addPrimarySystem(24, new InvulnerableThruster(99, 99, 0, 99, 4)); //unhitable and with unlimited thrust allowance  
+        $this->addPrimarySystem(25, $impulseDrive);
 
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addPrimarySystem(new Structure(4, 36));
-        $this->addLeftSystem(new Structure(4, 40));
-        $this->addRightSystem(new Structure(4, 40));
+        $this->addPrimarySystem(27, new Structure(4, 36));
+        $this->addLeftSystem(28, new Structure(4, 40));
+        $this->addRightSystem(29, new Structure(4, 40));
     
             $this->hitChart = array(
             0=> array(

@@ -37,16 +37,17 @@ class Roskatur2211 extends SmallStarBaseThreeSections{
 			),
 		);
 
-		$this->addPrimarySystem(new Reactor(5, 30, 0, 0));
-		$this->addPrimarySystem(new CnC(5, 15, 0, 0));
-		$this->addPrimarySystem(new Scanner(5, 16, 6, 8));
-		$this->addPrimarySystem(new Hangar(3, 8, 6, 0));
-		$this->addPrimarySystem(new Hangar(3, 8, 6, 2));
-		$this->addPrimarySystem(new Hangar(3, 8, 6, 5));							
+		$this->addPrimarySystem(0, new Reactor(5, 30, 0, 0));
+		$this->addPrimarySystem(1, new CnC(5, 15, 0, 0));
+		$this->addPrimarySystem(2, new Scanner(5, 16, 6, 8));
+		$this->addPrimarySystem(3, new Hangar(3, 8, 6, 0));
+		$this->addPrimarySystem(4, new Hangar(3, 8, 6, 2));
+		$this->addPrimarySystem(5, new Hangar(3, 8, 6, 5));							
 		
-		$this->addPrimarySystem(new Structure(5, 49));
+		$this->addPrimarySystem(7, new Structure(5, 49));
 
 
+		$systemId = 8; //the systems this loop adds take ids 8..28, in order
 		for ($i = 0; $i < sizeof($this->locations); $i++){
 
 			$min = (300 + ($i*120)) % 360;
@@ -86,7 +87,7 @@ class Roskatur2211 extends SmallStarBaseThreeSections{
 			);
 
 			foreach ($systems as $system){
-				$this->addSystem($system, $loc);
+				$this->addSystem($systemId++, $system, $loc);
 			}
 		}
     }

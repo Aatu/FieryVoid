@@ -26,22 +26,22 @@ class ChoukaHellfireAOSATAM extends OSAT{
 
         //ammo magazine itself (AND its missile options)
         $ammoMagazine = new AmmoMagazine(12); //pass magazine capacity - 20 rounds per launcher, plus reload rack 80
-        $this->addPrimarySystem($ammoMagazine); //fit to ship immediately
+        $this->addPrimarySystem(0, $ammoMagazine); //fit to ship immediately
         $ammoMagazine->addAmmoEntry(new AmmoMissileB(), 12); //add full load of basic missiles
 
-        $this->addPrimarySystem(new OSATCnC(0, 1, 0, 0));		
-        $this->addPrimarySystem(new Reactor(3, 6, 0, 0));
-        $this->addPrimarySystem(new Scanner(3, 6, 4, 4)); 
-        $this->addAftSystem(new Thruster(2, 6, 0, 0, 2)); 
-        $this->addFrontSystem(new MediumPlasma(2, 5, 3, 300, 60)); 
-        $this->addFrontSystem(new MediumPlasma(2, 5, 3, 300, 60)); 
-		$this->addPrimarySystem(new AmmoMissileRackSO(3, 0, 0, 270, 90, $ammoMagazine, true));
-        $this->addFrontSystem(new LightLaser(0, 4, 3, 180, 360));
-        $this->addFrontSystem(new LightLaser(0, 4, 3, 0, 180));
+        $this->addPrimarySystem(1, new OSATCnC(0, 1, 0, 0));		
+        $this->addPrimarySystem(2, new Reactor(3, 6, 0, 0));
+        $this->addPrimarySystem(3, new Scanner(3, 6, 4, 4)); 
+        $this->addAftSystem(4, new Thruster(2, 6, 0, 0, 2)); 
+        $this->addFrontSystem(5, new MediumPlasma(2, 5, 3, 300, 60)); 
+        $this->addFrontSystem(6, new MediumPlasma(2, 5, 3, 300, 60)); 
+		$this->addPrimarySystem(7, new AmmoMissileRackSO(3, 0, 0, 270, 90, $ammoMagazine, true));
+        $this->addFrontSystem(8, new LightLaser(0, 4, 3, 180, 360));
+        $this->addFrontSystem(9, new LightLaser(0, 4, 3, 0, 180));
         
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
         
-        $this->addPrimarySystem(new Structure(3, 24));
+        $this->addPrimarySystem(11, new Structure(3, 24));
 
         //Block some enhancements for OSAT units when bought
         Enhancements::nonstandardEnhancementSet($this, 'OSAT');

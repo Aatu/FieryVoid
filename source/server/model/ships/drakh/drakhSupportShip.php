@@ -31,46 +31,46 @@ class DrakhSupportShip extends HeavyCombatVessel{
 		
 	    
 	    
-	$this->addPrimarySystem(new CnC(6, 12, 0, 0));
-        $this->addPrimarySystem(new Reactor(6, 16, 0, 0));
+	$this->addPrimarySystem(0, new CnC(6, 12, 0, 0));
+        $this->addPrimarySystem(1, new Reactor(6, 16, 0, 0));
 		$sensors = new Scanner(5, 16, 6, 10);
 		$sensors->markImproved();
-		$this->addPrimarySystem($sensors);
+		$this->addPrimarySystem(2, $sensors);
         //$this->addPrimarySystem(new Scanner(5, 16, 6, 10));
-        $this->addPrimarySystem(new Engine(5, 14, 0, 8, 3));
-        $this->addPrimarySystem(new JumpEngine(5, 15, 4, 36));
-	$this->addPrimarySystem(new Hangar(4, 6, 6)); //6 Shuttles
-        $this->addPrimarySystem(new GraviticThruster(3, 13, 0, 5, 3));
-        $this->addPrimarySystem(new GraviticThruster(3, 13, 0, 5, 4));
+        $this->addPrimarySystem(3, new Engine(5, 14, 0, 8, 3));
+        $this->addPrimarySystem(4, new JumpEngine(5, 15, 4, 36));
+	$this->addPrimarySystem(5, new Hangar(4, 6, 6)); //6 Shuttles
+        $this->addPrimarySystem(6, new GraviticThruster(3, 13, 0, 5, 3));
+        $this->addPrimarySystem(7, new GraviticThruster(3, 13, 0, 5, 4));
   
-        $this->addFrontSystem(new GraviticThruster(3, 10, 0, 4, 1));
-        $this->addFrontSystem(new GraviticThruster(3, 10, 0, 4, 1));
-	$this->addFrontSystem(new AbsorbtionShield(2,6,4,2,240,60) ); //$armour, $maxhealth, $powerReq, $shieldFactor, $startArc, $endArc
-	$this->addFrontSystem(new AbsorbtionShield(2,6,4,2,300,120) );
-	$this->addFrontSystem(new customLtPolarityPulsar(2, 0, 0, 240, 60));
-	$this->addFrontSystem(new customLtPolarityPulsar(2, 0, 0, 270, 90)); 
-	$this->addFrontSystem(new customLtPolarityPulsar(2, 0, 0, 300, 120));
-	$this->addFrontSystem(new customMphasedBeamAcc(3, 0, 0, 270, 30)); 	   
-	$this->addFrontSystem(new customMphasedBeamAcc(3, 0, 0, 330, 90)); 
+        $this->addFrontSystem(8, new GraviticThruster(3, 10, 0, 4, 1));
+        $this->addFrontSystem(9, new GraviticThruster(3, 10, 0, 4, 1));
+	$this->addFrontSystem(10, new AbsorbtionShield(2,6,4,2,240,60) ); //$armour, $maxhealth, $powerReq, $shieldFactor, $startArc, $endArc
+	$this->addFrontSystem(11, new AbsorbtionShield(2,6,4,2,300,120) );
+	$this->addFrontSystem(12, new customLtPolarityPulsar(2, 0, 0, 240, 60));
+	$this->addFrontSystem(13, new customLtPolarityPulsar(2, 0, 0, 270, 90)); 
+	$this->addFrontSystem(14, new customLtPolarityPulsar(2, 0, 0, 300, 120));
+	$this->addFrontSystem(15, new customMphasedBeamAcc(3, 0, 0, 270, 30)); 	   
+	$this->addFrontSystem(16, new customMphasedBeamAcc(3, 0, 0, 330, 90)); 
 
 	    
-        $this->addAftSystem(new GraviticThruster(3, 18, 0, 5, 2));
-	$this->addAftSystem(new GraviticThruster(3, 18, 0, 5, 2));
-	$this->addAftSystem(new customLtPolarityPulsar(2, 0, 0, 120, 300));  
-	$this->addAftSystem(new customMedPolarityPulsar(3, 0, 0, 120, 240));
-	$this->addAftSystem(new customLtPolarityPulsar(2, 0, 0, 60, 240));
-	$this->addAftSystem(new AbsorbtionShield(2,6,4,2,90,270) );
-        $this->addAftSystem(new Catapult(4, 4, 1));
-        $this->addAftSystem(new Catapult(4, 4, 1));
-        $this->addAftSystem(new Catapult(4, 4, 1));
-        $this->addAftSystem(new Catapult(4, 4, 1));
+        $this->addAftSystem(17, new GraviticThruster(3, 18, 0, 5, 2));
+	$this->addAftSystem(18, new GraviticThruster(3, 18, 0, 5, 2));
+	$this->addAftSystem(19, new customLtPolarityPulsar(2, 0, 0, 120, 300));  
+	$this->addAftSystem(20, new customMedPolarityPulsar(3, 0, 0, 120, 240));
+	$this->addAftSystem(21, new customLtPolarityPulsar(2, 0, 0, 60, 240));
+	$this->addAftSystem(22, new AbsorbtionShield(2,6,4,2,90,270) );
+        $this->addAftSystem(23, new Catapult(4, 4, 1));
+        $this->addAftSystem(24, new Catapult(4, 4, 1));
+        $this->addAftSystem(25, new Catapult(4, 4, 1));
+        $this->addAftSystem(26, new Catapult(4, 4, 1));
        
 	    
         
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure( 4, 65));
-        $this->addAftSystem(new Structure( 4, 65));
-        $this->addPrimarySystem(new Structure( 6, 60));
+        $this->addFrontSystem(27, new Structure( 4, 65));
+        $this->addAftSystem(28, new Structure( 4, 65));
+        $this->addPrimarySystem(30, new Structure( 6, 60));
 	    
 	    
         $this->hitChart = array(

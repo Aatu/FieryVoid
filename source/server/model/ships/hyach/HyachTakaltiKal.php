@@ -24,30 +24,30 @@ class HyachTakaltiKal extends OSAT
 		$this->pivotcost = 0;
 		$this->iniativebonus = 60;
 	
-        $this->addPrimarySystem(new OSATCnC(0, 1, 0, 0));		
-		$this->addPrimarySystem(new Reactor(4, 25, 0, 0));
+        $this->addPrimarySystem(0, new OSATCnC(0, 1, 0, 0));		
+		$this->addPrimarySystem(1, new Reactor(4, 25, 0, 0));
 		$sensors = new Scanner(4, 20, 3, 8);
 			$sensors->markHyach();
-			$this->addPrimarySystem($sensors); 
-		$this->addAftSystem(new Thruster(4, 20, 0, 0, 2));
-		$this->addAftSystem(new Interdictor(2, 4, 1, 0, 360));
-		$this->addAftSystem(new Maser(3, 6, 3, 180, 360));
-		$this->addAftSystem(new Maser(3, 6, 3, 180, 360));
-		$this->addFrontSystem(new MediumLaser(3, 6, 7, 300, 60));
-		$this->addFrontSystem(new BlastLaser(4, 10, 5, 300, 60));
-		$this->addFrontSystem(new SpinalLaser(5, 12, 12, 330, 30));
-		$this->addFrontSystem(new BlastLaser(4, 10, 5, 300, 60));
-		$this->addFrontSystem(new MediumLaser(3, 6, 7, 300, 60));
-		$this->addAftSystem(new Maser(3, 6, 3, 0, 180));
-		$this->addAftSystem(new Maser(3, 6, 3, 0, 180));
-		$this->addAftSystem(new Interdictor(2, 4, 1, 0, 360));
-		$this->addPrimarySystem(new HyachComputer(4, 5, 0, 1));//$armour, $maxhealth, $powerReq, $output			
+			$this->addPrimarySystem(2, $sensors); 
+		$this->addAftSystem(3, new Thruster(4, 20, 0, 0, 2));
+		$this->addAftSystem(4, new Interdictor(2, 4, 1, 0, 360));
+		$this->addAftSystem(5, new Maser(3, 6, 3, 180, 360));
+		$this->addAftSystem(6, new Maser(3, 6, 3, 180, 360));
+		$this->addFrontSystem(7, new MediumLaser(3, 6, 7, 300, 60));
+		$this->addFrontSystem(8, new BlastLaser(4, 10, 5, 300, 60));
+		$this->addFrontSystem(9, new SpinalLaser(5, 12, 12, 330, 30));
+		$this->addFrontSystem(10, new BlastLaser(4, 10, 5, 300, 60));
+		$this->addFrontSystem(11, new MediumLaser(3, 6, 7, 300, 60));
+		$this->addAftSystem(12, new Maser(3, 6, 3, 0, 180));
+		$this->addAftSystem(13, new Maser(3, 6, 3, 0, 180));
+		$this->addAftSystem(14, new Interdictor(2, 4, 1, 0, 360));
+		$this->addPrimarySystem(15, new HyachComputer(4, 5, 0, 1));//$armour, $maxhealth, $powerReq, $output			
 		$HyachSpecialists = $this->createHyachSpecialists(1); //$specTotal
-			$this->addPrimarySystem( $HyachSpecialists );	
+			$this->addPrimarySystem(16,  $HyachSpecialists );	
 
 		//0:primary, 1:front, 2:rear, 3:left, 4:right;
 
-		$this->addPrimarySystem(new Structure(5, 116));
+		$this->addPrimarySystem(18, new Structure(5, 116));
 
 		//Block some enhancements for OSAT units when bought
 		Enhancements::nonstandardEnhancementSet($this, 'OSAT');

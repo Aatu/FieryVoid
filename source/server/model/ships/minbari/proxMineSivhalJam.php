@@ -28,14 +28,14 @@ class proxMineSivhalJam extends Mine{
         //Block all enhancements for Mine units when bought
 		Enhancements::nonstandardEnhancementSet($this, 'Mines');	 
 
-        $this->addPrimarySystem(new OSATCnC(0, 1, 0, 0));
-        $this->addPrimarySystem(new MagGravReactorTechnical(0, 1, 0, 3));
-        $this->addPrimarySystem(new mineStealth(0, 1, 1));
-        $this->addPrimarySystem(new Jammer(0, 1, 1));        
-        $this->addPrimarySystem(new ProximityMine(0, 1, 1, 0, 360, 1, 1, 0, 12)); //$armour, $maxhealth, $powerReq, $startArc, $endArc, $range, $diceType, $dice, $damageBonus 
+        $this->addPrimarySystem(0, new OSATCnC(0, 1, 0, 0));
+        $this->addPrimarySystem(1, new MagGravReactorTechnical(0, 1, 0, 3));
+        $this->addPrimarySystem(2, new mineStealth(0, 1, 1));
+        $this->addPrimarySystem(3, new Jammer(0, 1, 1));        
+        $this->addPrimarySystem(4, new ProximityMine(0, 1, 1, 0, 360, 1, 1, 0, 12)); //$armour, $maxhealth, $powerReq, $startArc, $endArc, $range, $diceType, $dice, $damageBonus 
         
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addPrimarySystem(new Structure(0, 1));
+        $this->addPrimarySystem(6, new Structure(0, 1));
         
         	//d20 hit chart
         $this->hitChart = array(

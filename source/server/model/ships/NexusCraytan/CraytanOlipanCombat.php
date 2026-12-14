@@ -26,77 +26,77 @@ class CraytanOlipanCombat extends SmallStarBaseFourSections{
 		$this->forwardDefense = 19;
 		$this->sideDefense = 19;
 
-		$this->addPrimarySystem(new Reactor(5, 30, 0, 0));
-		$this->addPrimarySystem(new CnC(5, 24, 0, 0));
-		$this->addPrimarySystem(new Scanner(5, 16, 6, 6));
-		$this->addPrimarySystem(new Scanner(5, 16, 6, 6));
-		$this->addPrimarySystem(new Hangar(5, 12, 12));
-		$this->addPrimarySystem(new Magazine(5, 24));
-		$this->addPrimarySystem(new NexusAssaultCannonBattery(5, 16, 10, 0, 360));
+		$this->addPrimarySystem(0, new Reactor(5, 30, 0, 0));
+		$this->addPrimarySystem(1, new CnC(5, 24, 0, 0));
+		$this->addPrimarySystem(2, new Scanner(5, 16, 6, 6));
+		$this->addPrimarySystem(3, new Scanner(5, 16, 6, 6));
+		$this->addPrimarySystem(4, new Hangar(5, 12, 12));
+		$this->addPrimarySystem(5, new Magazine(5, 24));
+		$this->addPrimarySystem(6, new NexusAssaultCannonBattery(5, 16, 10, 0, 360));
 		
-		$this->addFrontSystem(new NexusACIDS(4, 6, 2, 270, 90));
-		$this->addFrontSystem(new NexusACIDS(4, 6, 2, 270, 90));
-		$this->addFrontSystem(new NexusMedEnhPlasma(4, 6, 4, 270, 90));
-		$this->addFrontSystem(new NexusHeavyEnhPlasma(4, 9, 5, 270, 90));
+		$this->addFrontSystem(7, new NexusACIDS(4, 6, 2, 270, 90));
+		$this->addFrontSystem(8, new NexusACIDS(4, 6, 2, 270, 90));
+		$this->addFrontSystem(9, new NexusMedEnhPlasma(4, 6, 4, 270, 90));
+		$this->addFrontSystem(10, new NexusHeavyEnhPlasma(4, 9, 5, 270, 90));
 		//$this->addFrontSystem(new Hangar(4, 3));
 		//$this->addFrontSystem(new CargoBay(4, 25));
 
 			$cargoBay = new CargoBay(4, 25);
 			$cargoBay->startArc = 270;
 			$cargoBay->endArc = 90;
-			$this->addFrontSystem($cargoBay);
+			$this->addFrontSystem(11, $cargoBay);
 			$hangar = new Hangar(4, 3, 3);
 			$hangar->startArc = 270;
 			$hangar->endArc = 90;
-			$this->addFrontSystem($hangar);
+			$this->addFrontSystem(12, $hangar);
 					
-		$this->addAftSystem(new NexusACIDS(4, 6, 2, 90, 270));
-		$this->addAftSystem(new NexusACIDS(4, 6, 2, 90, 270));
-		$this->addAftSystem(new NexusMedEnhPlasma(4, 6, 4, 90, 270));
-		$this->addAftSystem(new NexusHeavyEnhPlasma(4, 9, 5, 90, 270));
+		$this->addAftSystem(13, new NexusACIDS(4, 6, 2, 90, 270));
+		$this->addAftSystem(14, new NexusACIDS(4, 6, 2, 90, 270));
+		$this->addAftSystem(15, new NexusMedEnhPlasma(4, 6, 4, 90, 270));
+		$this->addAftSystem(16, new NexusHeavyEnhPlasma(4, 9, 5, 90, 270));
 		//$this->addAftSystem(new Hangar(4, 3));
 		//$this->addAftSystem(new CargoBay(4, 25));
 
 			$cargoBay = new CargoBay(4, 25);
 			$cargoBay->startArc = 90;
 			$cargoBay->endArc = 270;
-			$this->addAftSystem($cargoBay);
+			$this->addAftSystem(17, $cargoBay);
 			$hangar = new Hangar(4, 3, 3);
 			$hangar->startArc = 90;
 			$hangar->endArc = 270;
-			$this->addAftSystem($hangar);
+			$this->addAftSystem(18, $hangar);
 					
-		$this->addLeftSystem(new NexusACIDS(4, 6, 2, 180, 360));
-		$this->addLeftSystem(new NexusACIDS(4, 6, 2, 180, 360));
-		$this->addLeftSystem(new NexusMedEnhPlasma(4, 6, 4, 180, 360));
-		$this->addLeftSystem(new NexusHeavyEnhPlasma(4, 9, 5, 180, 360));
+		$this->addLeftSystem(19, new NexusACIDS(4, 6, 2, 180, 360));
+		$this->addLeftSystem(20, new NexusACIDS(4, 6, 2, 180, 360));
+		$this->addLeftSystem(21, new NexusMedEnhPlasma(4, 6, 4, 180, 360));
+		$this->addLeftSystem(22, new NexusHeavyEnhPlasma(4, 9, 5, 180, 360));
 		//$this->addLeftSystem(new Hangar(4, 3));
 		//$this->addLeftSystem(new CargoBay(4, 25));
 
 			$cargoBay = new CargoBay(4, 25);
 			$cargoBay->startArc = 180;
 			$cargoBay->endArc = 360;
-			$this->addLeftSystem($cargoBay);
+			$this->addLeftSystem(23, $cargoBay);
 			$hangar = new Hangar(4, 3, 3);
 			$hangar->startArc = 180;
 			$hangar->endArc = 360;
-			$this->addLeftSystem($hangar);
+			$this->addLeftSystem(24, $hangar);
 		
-		$this->addRightSystem(new NexusACIDS(4, 6, 2, 0, 180));
-		$this->addRightSystem(new NexusACIDS(4, 6, 2, 0, 180));
-		$this->addRightSystem(new NexusMedEnhPlasma(4, 6, 4, 0, 180));
-		$this->addRightSystem(new NexusHeavyEnhPlasma(4, 9, 5, 0, 180));
+		$this->addRightSystem(25, new NexusACIDS(4, 6, 2, 0, 180));
+		$this->addRightSystem(26, new NexusACIDS(4, 6, 2, 0, 180));
+		$this->addRightSystem(27, new NexusMedEnhPlasma(4, 6, 4, 0, 180));
+		$this->addRightSystem(28, new NexusHeavyEnhPlasma(4, 9, 5, 0, 180));
 		//$this->addRightSystem(new Hangar(4, 3));
 		//$this->addRightSystem(new CargoBay(4, 25));
 
 			$cargoBay = new CargoBay(4, 25);
 			$cargoBay->startArc = 0;
 			$cargoBay->endArc = 180;
-			$this->addRightSystem($cargoBay);
+			$this->addRightSystem(29, $cargoBay);
 			$hangar = new Hangar(4, 3, 3);
 			$hangar->startArc = 0;
 			$hangar->endArc = 180;
-			$this->addRightSystem($hangar);
+			$this->addRightSystem(30, $hangar);
 		
 		/*replaced by TAGed versions!			
 		$this->addFrontSystem(new Structure( 4, 64));
@@ -105,11 +105,11 @@ class CraytanOlipanCombat extends SmallStarBaseFourSections{
 		$this->addRightSystem(new Structure( 4, 64));
 		$this->addPrimarySystem(new Structure( 5, 80));
 		*/
-		$this->addPrimarySystem(new Structure( 5, 80));//needs to be called first for some reason - static call apparently fails for the first time...
-		$this->addFrontSystem(Structure::createAsOuter(4, 64, 270,90));
-		$this->addAftSystem(Structure::createAsOuter(4, 64, 90, 270));
-		$this->addLeftSystem(Structure::createAsOuter(4, 64, 180, 360));
-		$this->addRightSystem(Structure::createAsOuter(4, 64, 0, 180));	
+		$this->addPrimarySystem(32, new Structure( 5, 80));//needs to be called first for some reason - static call apparently fails for the first time...
+		$this->addFrontSystem(33, Structure::createAsOuter(4, 64, 270,90));
+		$this->addAftSystem(34, Structure::createAsOuter(4, 64, 90, 270));
+		$this->addLeftSystem(35, Structure::createAsOuter(4, 64, 180, 360));
+		$this->addRightSystem(36, Structure::createAsOuter(4, 64, 0, 180));	
 
 		$this->hitChart = array(			
 			0=> array(

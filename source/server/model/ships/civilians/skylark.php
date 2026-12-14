@@ -23,18 +23,18 @@ class Skylark extends LCV{
 	$this->pivotcost = 1;
 	$this->iniativebonus = 2 *5;
 	
-	$this->addFrontSystem(new InvulnerableThruster(99, 99, 0, 99, 1)); //unhitable and with unlimited thrust allowance
-	$this->addAftSystem(new InvulnerableThruster(99, 99, 0, 99, 3)); //unhitable and with unlimited thrust allowance
-	$this->addAftSystem(new InvulnerableThruster(99, 99, 0, 99, 2)); //unhitable and with unlimited thrust allowance
-	$this->addAftSystem(new InvulnerableThruster(99, 99, 0, 99, 4)); //unhitable and with unlimited thrust allowance
+	$this->addFrontSystem(0, new InvulnerableThruster(99, 99, 0, 99, 1)); //unhitable and with unlimited thrust allowance
+	$this->addAftSystem(1, new InvulnerableThruster(99, 99, 0, 99, 3)); //unhitable and with unlimited thrust allowance
+	$this->addAftSystem(2, new InvulnerableThruster(99, 99, 0, 99, 2)); //unhitable and with unlimited thrust allowance
+	$this->addAftSystem(3, new InvulnerableThruster(99, 99, 0, 99, 4)); //unhitable and with unlimited thrust allowance
 	
-	$this->addPrimarySystem(new Reactor(3, 3, 0, 0));
-	$this->addPrimarySystem(new CnC(99, 99, 0, 0)); //C&C should be unhittable anyway
-	$this->addPrimarySystem(new Scanner(3, 8, 2, 2));
-	$this->addPrimarySystem(new Engine(3, 9, 0, 4, 1));
-	$this->addPrimarySystem(new CargoBay(2, 6));
-	$this->addPrimarySystem(new LightParticleBeamShip(1, 2, 1, 240, 120));
-	$this->addPrimarySystem(new Structure(3, 30));
+	$this->addPrimarySystem(4, new Reactor(3, 3, 0, 0));
+	$this->addPrimarySystem(5, new CnC(99, 99, 0, 0)); //C&C should be unhittable anyway
+	$this->addPrimarySystem(6, new Scanner(3, 8, 2, 2));
+	$this->addPrimarySystem(7, new Engine(3, 9, 0, 4, 1));
+	$this->addPrimarySystem(8, new CargoBay(2, 6));
+	$this->addPrimarySystem(9, new LightParticleBeamShip(1, 2, 1, 240, 120));
+	$this->addPrimarySystem(11, new Structure(3, 30));
         $this->hitChart = array(
         		0=> array( //should never happen
         				20 => "Structure",

@@ -26,30 +26,30 @@ class LiuliRaider extends HeavyCombatVesselLeftRight{
         $this->pivotcost = 2;
         $this->iniativebonus = 6 *5;
 
-        $this->addPrimarySystem(new Reactor(5, 15, 0, 0));
-        $this->addPrimarySystem(new CnC(5, 12, 0, 0));
-        $this->addPrimarySystem(new Scanner(4, 12, 3, 5));
-        $this->addPrimarySystem(new Engine(4, 13, 0, 9, 3));
-        $this->addPrimarySystem(new Hangar(4, 2));
-        $this->addAftSystem(new Thruster(3, 12, 0, 5, 1));
-        $this->addAftSystem(new Thruster(3, 8, 0, 3, 2));
-        $this->addAftSystem(new Thruster(3, 8, 0, 3, 2));
-        $this->addAftSystem(new Thruster(3, 8, 0, 3, 2));
-		$this->addFrontSystem(new LightParticleBeamShip(2, 2, 1, 240, 60));
-		$this->addFrontSystem(new LightParticleCannon(2, 6, 5, 300, 60));
-		$this->addFrontSystem(new LightParticleBeamShip(2, 2, 1, 300, 120));
+        $this->addPrimarySystem(0, new Reactor(5, 15, 0, 0));
+        $this->addPrimarySystem(1, new CnC(5, 12, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(4, 12, 3, 5));
+        $this->addPrimarySystem(3, new Engine(4, 13, 0, 9, 3));
+        $this->addPrimarySystem(4, new Hangar(4, 2));
+        $this->addAftSystem(5, new Thruster(3, 12, 0, 5, 1));
+        $this->addAftSystem(6, new Thruster(3, 8, 0, 3, 2));
+        $this->addAftSystem(7, new Thruster(3, 8, 0, 3, 2));
+        $this->addAftSystem(8, new Thruster(3, 8, 0, 3, 2));
+		$this->addFrontSystem(9, new LightParticleBeamShip(2, 2, 1, 240, 60));
+		$this->addFrontSystem(10, new LightParticleCannon(2, 6, 5, 300, 60));
+		$this->addFrontSystem(11, new LightParticleBeamShip(2, 2, 1, 300, 120));
 
 
-        $this->addLeftSystem(new Thruster(3, 10, 0, 4, 3));
-        $this->addLeftSystem(new MediumPlasma(3, 4, 2, 300, 60));
+        $this->addLeftSystem(12, new Thruster(3, 10, 0, 4, 3));
+        $this->addLeftSystem(13, new MediumPlasma(3, 4, 2, 300, 60));
 
-        $this->addRightSystem(new Thruster(3, 10, 0, 4, 4));
-        $this->addRightSystem(new MediumPlasma(3, 4, 2, 300, 60));
+        $this->addRightSystem(14, new Thruster(3, 10, 0, 4, 4));
+        $this->addRightSystem(15, new MediumPlasma(3, 4, 2, 300, 60));
 
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addPrimarySystem(new Structure(4, 44));
-        $this->addLeftSystem(new Structure(4, 45));
-        $this->addRightSystem(new Structure(4, 45));
+        $this->addPrimarySystem(17, new Structure(4, 44));
+        $this->addLeftSystem(18, new Structure(4, 45));
+        $this->addRightSystem(19, new Structure(4, 45));
 		
 		
 		

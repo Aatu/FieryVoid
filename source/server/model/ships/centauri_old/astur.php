@@ -25,39 +25,39 @@ class Astur extends BaseShip{
         $this->rollcost = 4;
         $this->pivotcost = 3;
                  
-        $this->addPrimarySystem(new Reactor(5, 23, 0, 0));
-        $this->addPrimarySystem(new CnC(5, 25, 0, 0));
-        $this->addPrimarySystem(new Scanner(5, 16, 3, 5));
-        $this->addPrimarySystem(new Engine(5, 16, 0, 8, 4));
-		$this->addPrimarySystem(new JumpEngine(5, 20, 3, 20));
-		$this->addPrimarySystem(new Hangar(5, 5, 2));
-		$this->addPrimarySystem(new CargoBay(4, 16));
+        $this->addPrimarySystem(0, new Reactor(5, 23, 0, 0));
+        $this->addPrimarySystem(1, new CnC(5, 25, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(5, 16, 3, 5));
+        $this->addPrimarySystem(3, new Engine(5, 16, 0, 8, 4));
+		$this->addPrimarySystem(4, new JumpEngine(5, 20, 3, 20));
+		$this->addPrimarySystem(5, new Hangar(5, 5, 2));
+		$this->addPrimarySystem(6, new CargoBay(4, 16));
         
-        $this->addFrontSystem(new Thruster(3, 10, 0, 4, 1));
-        $this->addFrontSystem(new Thruster(3, 10, 0, 4, 1));
-        $this->addFrontSystem(new HeavyPlasma(3, 8, 5, 300, 60));
-        $this->addFrontSystem(new ParticleProjector(2, 6, 1, 270, 90));
+        $this->addFrontSystem(7, new Thruster(3, 10, 0, 4, 1));
+        $this->addFrontSystem(8, new Thruster(3, 10, 0, 4, 1));
+        $this->addFrontSystem(9, new HeavyPlasma(3, 8, 5, 300, 60));
+        $this->addFrontSystem(10, new ParticleProjector(2, 6, 1, 270, 90));
         
-        $this->addAftSystem(new Thruster(3, 15, 0, 4, 2));
-        $this->addAftSystem(new Thruster(3, 15, 0, 4, 2));    
-        $this->addAftSystem(new ParticleProjector(2, 6, 1, 90, 270));
+        $this->addAftSystem(11, new Thruster(3, 15, 0, 4, 2));
+        $this->addAftSystem(12, new Thruster(3, 15, 0, 4, 2));    
+        $this->addAftSystem(13, new ParticleProjector(2, 6, 1, 90, 270));
         
-		$this->addLeftSystem(new Thruster(3, 12, 0, 4, 3));
-		$this->addLeftSystem(new Hangar(5, 12));
-        $this->addLeftSystem(new HeavyPlasma(3, 8, 5, 240, 360));
-        $this->addLeftSystem(new ParticleProjector(2, 6, 1, 180, 360));
+		$this->addLeftSystem(14, new Thruster(3, 12, 0, 4, 3));
+		$this->addLeftSystem(15, new Hangar(5, 12));
+        $this->addLeftSystem(16, new HeavyPlasma(3, 8, 5, 240, 360));
+        $this->addLeftSystem(17, new ParticleProjector(2, 6, 1, 180, 360));
         
-		$this->addRightSystem(new Thruster(3, 12, 0, 4, 4));
-		$this->addRightSystem(new Hangar(5, 12));
-        $this->addRightSystem(new HeavyPlasma(3, 8, 5, 0, 120));
-        $this->addRightSystem(new ParticleProjector(2, 6, 1, 0, 180));
+		$this->addRightSystem(18, new Thruster(3, 12, 0, 4, 4));
+		$this->addRightSystem(19, new Hangar(5, 12));
+        $this->addRightSystem(20, new HeavyPlasma(3, 8, 5, 0, 120));
+        $this->addRightSystem(21, new ParticleProjector(2, 6, 1, 0, 180));
                 
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure( 4, 50));
-        $this->addAftSystem(new Structure( 3, 36));
-        $this->addLeftSystem(new Structure( 4, 42));
-        $this->addRightSystem(new Structure( 4, 42));
-        $this->addPrimarySystem(new Structure( 5, 40));
+        $this->addFrontSystem(22, new Structure( 4, 50));
+        $this->addAftSystem(23, new Structure( 3, 36));
+        $this->addLeftSystem(24, new Structure( 4, 42));
+        $this->addRightSystem(25, new Structure( 4, 42));
+        $this->addPrimarySystem(27, new Structure( 5, 40));
 	    
 	    
 		//d20 hit chart

@@ -37,27 +37,27 @@ class Falchion extends MediumShip{
 		Enhancements::nonstandardEnhancementSet($this, 'TorvalusShip');
 		
          
-		$this->addPrimarySystem(new Reactor( 5, 8, 0, 0));//armor, structure, power req, output
-        $this->addPrimarySystem(new CnC(6, 8, 0, 0));
+		$this->addPrimarySystem(0, new Reactor( 5, 8, 0, 0));//armor, structure, power req, output
+        $this->addPrimarySystem(1, new CnC(6, 8, 0, 0));
 		$scanner = new Scanner(5, 10, 0, 5);
 		$scanner->markAdvanced();
-		$this->addPrimarySystem($scanner);			
-		$this->addPrimarySystem(new Engine(5, 13, 0, 10, 2));
+		$this->addPrimarySystem(2, $scanner);			
+		$this->addPrimarySystem(3, new Engine(5, 13, 0, 10, 2));
         //$this->addPrimarySystem(new SelfRepair(5, 6, 4)); //None shown on SCS
-		$this->addPrimarySystem((new JumpEngine(6, 9, 8, 12))->markAncient());
-		$this->addPrimarySystem(new GraviticThruster(6, 10, 0, 5, 3));
-		$this->addPrimarySystem(new GraviticThruster(6, 10, 0, 5, 4));			
+		$this->addPrimarySystem(4, (new JumpEngine(6, 9, 8, 12))->markAncient());
+		$this->addPrimarySystem(5, new GraviticThruster(6, 10, 0, 5, 3));
+		$this->addPrimarySystem(6, new GraviticThruster(6, 10, 0, 5, 4));			
              
-        $this->addFrontSystem(new GraviticThruster(6, 8, 0, 4, 1));		
-        $this->addFrontSystem(new VolleyLaser(5, 0, 0, 240, 120));         
-        $this->addFrontSystem(new GraviticThruster(6, 8, 0, 4, 1));
+        $this->addFrontSystem(7, new GraviticThruster(6, 8, 0, 4, 1));		
+        $this->addFrontSystem(8, new VolleyLaser(5, 0, 0, 240, 120));         
+        $this->addFrontSystem(9, new GraviticThruster(6, 8, 0, 4, 1));
 
-		$this->addAftSystem(new GraviticThruster(5, 12, 0, 4, 2));
-		$this->addAftSystem(new ShadingField(5, 12, 5, 4, 0, 360)); 		
-		$this->addAftSystem(new GraviticThruster(5, 12, 0, 4, 2));		        
+		$this->addAftSystem(10, new GraviticThruster(5, 12, 0, 4, 2));
+		$this->addAftSystem(11, new ShadingField(5, 12, 5, 4, 0, 360)); 		
+		$this->addAftSystem(12, new GraviticThruster(5, 12, 0, 4, 2));		        
 
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addPrimarySystem(new Structure( 5, 48 ));
+        $this->addPrimarySystem(14, new Structure( 5, 48 ));
 		
 	
 		$this->hitChart = array(

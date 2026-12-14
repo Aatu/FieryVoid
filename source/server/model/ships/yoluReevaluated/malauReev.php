@@ -27,29 +27,29 @@ class MalauReev extends MediumShip{
         $this->pivotcost = 2;
         $this->iniativebonus = 60;
 
-        $this->addPrimarySystem(new Reactor(5, 18, 0, 2));
-        $this->addPrimarySystem(new CnC(5, 16, 0, 0));
-        $this->addPrimarySystem(new Scanner(5, 20, 4, 10));
-        $this->addPrimarySystem(new Engine(5, 16, 0, 10, 3));
-        $this->addPrimarySystem(new Hangar(4, 1, 1));
-        $this->addPrimarySystem(new FusionCannon(3, 8, 1, 180, 360));
-        $this->addPrimarySystem(new FusionCannon(3, 8, 1, 0, 180));
-        $this->addPrimarySystem(new GraviticThruster(5, 15, 0, 4, 3));
-        $this->addPrimarySystem(new GraviticThruster(5, 15, 0, 4, 4));
+        $this->addPrimarySystem(0, new Reactor(5, 18, 0, 2));
+        $this->addPrimarySystem(1, new CnC(5, 16, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(5, 20, 4, 10));
+        $this->addPrimarySystem(3, new Engine(5, 16, 0, 10, 3));
+        $this->addPrimarySystem(4, new Hangar(4, 1, 1));
+        $this->addPrimarySystem(5, new FusionCannon(3, 8, 1, 180, 360));
+        $this->addPrimarySystem(6, new FusionCannon(3, 8, 1, 0, 180));
+        $this->addPrimarySystem(7, new GraviticThruster(5, 15, 0, 4, 3));
+        $this->addPrimarySystem(8, new GraviticThruster(5, 15, 0, 4, 4));
 
-        $this->addFrontSystem(new GraviticThruster(5, 14, 0, 6, 1));
-        $this->addFrontSystem(new MolecularDisruptor(4, 8, 6, 240, 360));
-        $this->addFrontSystem(new FusionCannon(3, 8, 1, 240, 60));
-        $this->addFrontSystem(new MolecularDisruptor(3, 8, 6, 300, 60));
-        $this->addFrontSystem(new FusionCannon(3, 8, 1, 300, 120));
-        $this->addFrontSystem(new MolecularDisruptor(4, 8, 6, 0, 120));
+        $this->addFrontSystem(9, new GraviticThruster(5, 14, 0, 6, 1));
+        $this->addFrontSystem(10, new MolecularDisruptor(4, 8, 6, 240, 360));
+        $this->addFrontSystem(11, new FusionCannon(3, 8, 1, 240, 60));
+        $this->addFrontSystem(12, new MolecularDisruptor(3, 8, 6, 300, 60));
+        $this->addFrontSystem(13, new FusionCannon(3, 8, 1, 300, 120));
+        $this->addFrontSystem(14, new MolecularDisruptor(4, 8, 6, 0, 120));
 
-        $this->addAftSystem(new FusionCannon(3, 8, 1, 120, 300));
-        $this->addAftSystem(new GraviticThruster(6, 24, 0, 10, 2));
-        $this->addAftSystem(new FusionCannon(3, 8, 1, 60, 240));
+        $this->addAftSystem(15, new FusionCannon(3, 8, 1, 120, 300));
+        $this->addAftSystem(16, new GraviticThruster(6, 24, 0, 10, 2));
+        $this->addAftSystem(17, new FusionCannon(3, 8, 1, 60, 240));
 
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addPrimarySystem(new Structure(5, 64));
+        $this->addPrimarySystem(19, new Structure(5, 64));
         
         $this->hitChart = array(
         		0=> array(

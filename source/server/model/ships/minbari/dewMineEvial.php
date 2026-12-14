@@ -37,15 +37,15 @@ class dewMineEvial extends Mine{
 			unset($this->enhancementOptionsEnabled[$iffIndex]);
 		}        
 
-        $this->addPrimarySystem(new OSATCnC(0, 1, 0, 0));
-        $this->addPrimarySystem(new MagGravReactorTechnical(0, 1, 0, 2));
-        $this->addPrimarySystem(new mineStealth(0, 1, 1));
-        $this->addPrimarySystem(new Jammer(0, 1, 1));         
-        $this->addPrimarySystem(new MineControllerDEW(0, 1, 0, 5, 8)); //$armour, $maxhealth, $powerReq, $startArc, $endArc, $range/output, $accuracy 
-        $this->addPrimarySystem(new FusionCannon(0, 1, 0, 0, 360));
+        $this->addPrimarySystem(0, new OSATCnC(0, 1, 0, 0));
+        $this->addPrimarySystem(1, new MagGravReactorTechnical(0, 1, 0, 2));
+        $this->addPrimarySystem(2, new mineStealth(0, 1, 1));
+        $this->addPrimarySystem(3, new Jammer(0, 1, 1));         
+        $this->addPrimarySystem(4, new MineControllerDEW(0, 1, 0, 5, 8)); //$armour, $maxhealth, $powerReq, $startArc, $endArc, $range/output, $accuracy 
+        $this->addPrimarySystem(5, new FusionCannon(0, 1, 0, 0, 360));
         
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addPrimarySystem(new Structure(3, 10));
+        $this->addPrimarySystem(7, new Structure(3, 10));
         
         	//d20 hit chart
         $this->hitChart = array(

@@ -33,23 +33,23 @@ class DrakhHeavyRaiderEscort extends LCV{
 		$this->hangarRequired = "Raiders"; //Heavy Raiders can use regular Raider catapults
 		$this->unitSize = 0.5; //they require twice as much space, though!
 	    
-	$this->addAftSystem(new InvulnerableThruster(99, 99, 0, 99, 1)); //unhitable and with unlimited thrust allowance	    
-	$this->addAftSystem(new InvulnerableThruster(99, 99, 0, 99, 3)); //unhitable and with unlimited thrust allowance
-	$this->addAftSystem(new InvulnerableThruster(99, 99, 0, 99, 2)); //unhitable and with unlimited thrust allowance
-	$this->addAftSystem(new InvulnerableThruster(99, 99, 0, 99, 4)); //unhitable and with unlimited thrust allowance
+	$this->addAftSystem(0, new InvulnerableThruster(99, 99, 0, 99, 1)); //unhitable and with unlimited thrust allowance	    
+	$this->addAftSystem(1, new InvulnerableThruster(99, 99, 0, 99, 3)); //unhitable and with unlimited thrust allowance
+	$this->addAftSystem(2, new InvulnerableThruster(99, 99, 0, 99, 2)); //unhitable and with unlimited thrust allowance
+	$this->addAftSystem(3, new InvulnerableThruster(99, 99, 0, 99, 4)); //unhitable and with unlimited thrust allowance
 	    
-	$this->addPrimarySystem(new Reactor(4, 10, 0, 7));
-	$this->addPrimarySystem(new CnC(99, 99, 0, 0)); //C&C should be unhittable anyway
+	$this->addPrimarySystem(4, new Reactor(4, 10, 0, 7));
+	$this->addPrimarySystem(5, new CnC(99, 99, 0, 0)); //C&C should be unhittable anyway
 	    $sensors = new Scanner(4, 12, 4, 6);
 		$sensors->markImproved();
-		$this->addPrimarySystem($sensors);
-	$this->addPrimarySystem(new Engine(4, 12, 0, 7, 2));
+		$this->addPrimarySystem(6, $sensors);
+	$this->addPrimarySystem(7, new Engine(4, 12, 0, 7, 2));
 	
-	$this->addFrontSystem(new customLtPhaseDisruptorShip(3, 0, 0, 240, 60));
-	$this->addFrontSystem(new customLtPhaseDisruptorShip(3, 0, 0, 300, 120));
+	$this->addFrontSystem(8, new customLtPhaseDisruptorShip(3, 0, 0, 240, 60));
+	$this->addFrontSystem(9, new customLtPhaseDisruptorShip(3, 0, 0, 300, 120));
 	
-	$this->addPrimarySystem(new AbsorbtionShield(2,6,4,1,0,360));
-	$this->addPrimarySystem(new Structure( 4, 30));
+	$this->addPrimarySystem(10, new AbsorbtionShield(2,6,4,1,0,360));
+	$this->addPrimarySystem(12, new Structure( 4, 30));
 	    
         $this->hitChart = array(
         		0=> array( //should never happen

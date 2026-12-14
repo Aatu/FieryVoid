@@ -27,35 +27,35 @@ class DalithornCoilCruiser extends HeavyCombatVessel{
         $this->pivotcost = 2;
         $this->iniativebonus = 6*5;
         
-        $this->addPrimarySystem(new Reactor(3, 16, 0, 0));
-        $this->addPrimarySystem(new CnC(3, 14, 0, 0));
-        $this->addPrimarySystem(new Scanner(3, 14, 5, 5));
-        $this->addPrimarySystem(new Engine(3, 16, 0, 8, 3));
-        $this->addPrimarySystem(new Hangar(1, 2, 2));
-		$this->addPrimarySystem(new Magazine(3, 12));
-		$this->addPrimarySystem(new Catapult(1, 6));
-        $this->addPrimarySystem(new Thruster(2, 10, 0, 4, 3));
-        $this->addPrimarySystem(new Thruster(2, 10, 0, 4, 4));
+        $this->addPrimarySystem(0, new Reactor(3, 16, 0, 0));
+        $this->addPrimarySystem(1, new CnC(3, 14, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(3, 14, 5, 5));
+        $this->addPrimarySystem(3, new Engine(3, 16, 0, 8, 3));
+        $this->addPrimarySystem(4, new Hangar(1, 2, 2));
+		$this->addPrimarySystem(5, new Magazine(3, 12));
+		$this->addPrimarySystem(6, new Catapult(1, 6));
+        $this->addPrimarySystem(7, new Thruster(2, 10, 0, 4, 3));
+        $this->addPrimarySystem(8, new Thruster(2, 10, 0, 4, 4));
       
-        $this->addFrontSystem(new Thruster(2, 10, 0, 2, 1));
-        $this->addFrontSystem(new Thruster(2, 10, 0, 2, 1));
-        $this->addFrontSystem(new NexusShatterGun(1, 2, 1, 180, 60));
-        $this->addFrontSystem(new NexusCoilgun(2, 10, 4, 330, 30));
-        $this->addFrontSystem(new NexusCoilgun(2, 10, 4, 330, 30));
-        $this->addFrontSystem(new NexusShatterGun(1, 2, 1, 300, 180));
+        $this->addFrontSystem(9, new Thruster(2, 10, 0, 2, 1));
+        $this->addFrontSystem(10, new Thruster(2, 10, 0, 2, 1));
+        $this->addFrontSystem(11, new NexusShatterGun(1, 2, 1, 180, 60));
+        $this->addFrontSystem(12, new NexusCoilgun(2, 10, 4, 330, 30));
+        $this->addFrontSystem(13, new NexusCoilgun(2, 10, 4, 330, 30));
+        $this->addFrontSystem(14, new NexusShatterGun(1, 2, 1, 300, 180));
                 
-        $this->addAftSystem(new Thruster(1, 4, 0, 2, 2));
-        $this->addAftSystem(new Thruster(2, 13, 0, 4, 2));
-        $this->addAftSystem(new Thruster(1, 4, 0, 2, 2));
-        $this->addAftSystem(new NexusGasGun(2, 7, 2, 300, 60));
-        $this->addAftSystem(new NexusGasGun(2, 7, 2, 300, 60));
+        $this->addAftSystem(15, new Thruster(1, 4, 0, 2, 2));
+        $this->addAftSystem(16, new Thruster(2, 13, 0, 4, 2));
+        $this->addAftSystem(17, new Thruster(1, 4, 0, 2, 2));
+        $this->addAftSystem(18, new NexusGasGun(2, 7, 2, 300, 60));
+        $this->addAftSystem(19, new NexusGasGun(2, 7, 2, 300, 60));
 //        $this->addAftSystem(new NexusLightGasGun(2, 5, 1, 120, 300));
 //        $this->addAftSystem(new NexusLightGasGun(2, 5, 1, 60, 240));
         
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure( 3, 40));
-        $this->addAftSystem(new Structure( 3, 32));
-        $this->addPrimarySystem(new Structure( 4, 40));
+        $this->addFrontSystem(20, new Structure( 3, 40));
+        $this->addAftSystem(21, new Structure( 3, 32));
+        $this->addPrimarySystem(23, new Structure( 4, 40));
 		
         $this->hitChart = array(
             0=> array(

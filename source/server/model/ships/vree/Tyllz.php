@@ -43,30 +43,32 @@ class Tyllz extends StarBaseSixSections
 		);
 
 
-		$this->addPrimarySystem(new Reactor(5, 25, 0, 0));
-		$this->addPrimarySystem(new Hangar(5, 30, 12));
+		$this->addPrimarySystem(0, new Reactor(5, 25, 0, 0));
+		$this->addPrimarySystem(1, new Hangar(5, 30, 12));
 //		$this->addPrimarySystem(new ProtectedCnC(6, 32, 0, 0));
 
 		$cnc = new CnC(5, 16, 0, 0);
 		$cnc->startArc = 0;
 		$cnc->endArc = 360;
-		$this->addPrimarySystem($cnc);
+		$this->addPrimarySystem(2, $cnc);
 		$cnc = new SecondaryCnC(5, 16, 0, 0);//all-around by default
-		$this->addPrimarySystem($cnc);
+		$this->addPrimarySystem(3, $cnc);
 
-		$this->addPrimarySystem(new Scanner(5, 18, 5, 9));
-		$this->addPrimarySystem(new Scanner(5, 18, 5, 9));
+		$this->addPrimarySystem(4, new Scanner(5, 18, 5, 9));
+		$this->addPrimarySystem(5, new Scanner(5, 18, 5, 9));
 		//setArcRestriction: every primary-mounted Vree weapon can JAM. Whenever it is damaged it rolls
 		//a separate d20 (17+) and locks to the forward 330..30. See Weapon::testArcRestriction.
+		$systemId = 6; //the systems this loop adds take ids 6..11, in order
 		for ($i = 0; $i < 6; $i++){
 			$shredder = new AntimatterShredder(4, 0, 0, 0, 360);
 			$shredder->setArcRestriction(330, 30);
-			$this->addPrimarySystem($shredder);
+			$this->addPrimarySystem($systemId++, $shredder);
 		}
 		
-        $this->addPrimarySystem(new Structure( 5, 90));
+        $this->addPrimarySystem(13, new Structure( 5, 90));
 
 
+		$systemId = 14; //the systems this loop adds take ids 14..55, in order
 		for ($i = 0; $i < sizeof($this->locations); $i++){
 
 			$min = (0 + ($i*60)) % 360;
@@ -106,7 +108,7 @@ class Tyllz extends StarBaseSixSections
 			);
 
 			foreach ($systems as $system){
-				$this->addSystem($system, $loc);
+				$this->addSystem($systemId++, $system, $loc);
 			}
 		}
     }

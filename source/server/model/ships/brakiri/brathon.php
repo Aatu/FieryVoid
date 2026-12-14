@@ -46,35 +46,35 @@ class Brathon extends BaseShip{
 	$t2r->displayName = "Main Thrust";
 	*/
 	    
-	$this->addFrontSystem($t1l);
-   	$this->addLeftSystem($t3l);
-   	$this->addAftSystem($t2l);
-   	$this->addFrontSystem($t1r);
-   	$this->addRightSystem($t4r);
-    	$this->addAftSystem($t2r);
+	$this->addFrontSystem(0, $t1l);
+   	$this->addLeftSystem(1, $t3l);
+   	$this->addAftSystem(2, $t2l);
+   	$this->addFrontSystem(3, $t1r);
+   	$this->addRightSystem(4, $t4r);
+    	$this->addAftSystem(5, $t2r);
 
-        $this->addPrimarySystem(new Reactor(3, 15, 0, 0));
-        $this->addPrimarySystem(new CnC(4, 12, 0, 0));
-        $this->addPrimarySystem(new Scanner(3, 16, 2, 5));
-        $this->addPrimarySystem(new Engine(3, 16, 0, 6, 3));
-	$this->addPrimarySystem(new Hangar(2, 4, 1));
+        $this->addPrimarySystem(6, new Reactor(3, 15, 0, 0));
+        $this->addPrimarySystem(7, new CnC(4, 12, 0, 0));
+        $this->addPrimarySystem(8, new Scanner(3, 16, 2, 5));
+        $this->addPrimarySystem(9, new Engine(3, 16, 0, 6, 3));
+	$this->addPrimarySystem(10, new Hangar(2, 4, 1));
    
-        $this->addFrontSystem(new GraviticBolt(3, 5, 2, 240, 60));
-        $this->addFrontSystem(new GraviticBolt(3, 5, 2, 300, 120));
+        $this->addFrontSystem(11, new GraviticBolt(3, 5, 2, 240, 60));
+        $this->addFrontSystem(12, new GraviticBolt(3, 5, 2, 300, 120));
 
-        $this->addAftSystem(new GraviticBolt(3, 5, 2, 120, 300));
-        $this->addAftSystem(new GraviticBolt(3, 5, 2, 60, 240));
+        $this->addAftSystem(13, new GraviticBolt(3, 5, 2, 120, 300));
+        $this->addAftSystem(14, new GraviticBolt(3, 5, 2, 60, 240));
 
-        $this->addLeftSystem(new GraviticCutter(3, 6, 5, 240, 0));
+        $this->addLeftSystem(15, new GraviticCutter(3, 6, 5, 240, 0));
 
-        $this->addRightSystem(new GraviticCutter(3, 6, 5, 0, 120));
+        $this->addRightSystem(16, new GraviticCutter(3, 6, 5, 0, 120));
         
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure(4, 32));
-        $this->addAftSystem(new Structure(4, 32));
-        $this->addLeftSystem(new Structure(4, 40));
-        $this->addRightSystem(new Structure(4, 40));
-        $this->addPrimarySystem(new Structure(4, 64));
+        $this->addFrontSystem(17, new Structure(4, 32));
+        $this->addAftSystem(18, new Structure(4, 32));
+        $this->addLeftSystem(19, new Structure(4, 40));
+        $this->addRightSystem(20, new Structure(4, 40));
+        $this->addPrimarySystem(22, new Structure(4, 64));
 
 	$this->hitChart = array(
                 0=> array(

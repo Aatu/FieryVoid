@@ -24,41 +24,41 @@ class Targath extends BaseShip{
         $this->rollcost = 2;
         $this->pivotcost = 4;
 
-        $this->addPrimarySystem(new Reactor(4, 20, 0, 0));
-        $this->addPrimarySystem(new CnC(5, 21, 0, 0));
-        $this->addPrimarySystem(new Scanner(4, 16, 4, 9));
-        $this->addPrimarySystem(new Engine(5, 11, 0, 6, 3));
-        $this->addPrimarySystem(new Hangar(4, 26, 12));
+        $this->addPrimarySystem(0, new Reactor(4, 20, 0, 0));
+        $this->addPrimarySystem(1, new CnC(5, 21, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(4, 16, 4, 9));
+        $this->addPrimarySystem(3, new Engine(5, 11, 0, 6, 3));
+        $this->addPrimarySystem(4, new Hangar(4, 26, 12));
 
-        $this->addFrontSystem(new HeavyBolter(3, 10, 6, 300, 60));
-        $this->addFrontSystem(new ScatterPulsar(1, 4, 2, 300, 60));
-        $this->addFrontSystem(new Thruster(3, 8, 0, 3, 1));
-        $this->addFrontSystem(new Thruster(3, 8, 0, 3, 1));
-        $this->addFrontSystem(new ScatterPulsar(1, 4, 2, 300, 60));
-        $this->addFrontSystem(new HeavyBolter(3, 10, 6, 300, 60));
+        $this->addFrontSystem(5, new HeavyBolter(3, 10, 6, 300, 60));
+        $this->addFrontSystem(6, new ScatterPulsar(1, 4, 2, 300, 60));
+        $this->addFrontSystem(7, new Thruster(3, 8, 0, 3, 1));
+        $this->addFrontSystem(8, new Thruster(3, 8, 0, 3, 1));
+        $this->addFrontSystem(9, new ScatterPulsar(1, 4, 2, 300, 60));
+        $this->addFrontSystem(10, new HeavyBolter(3, 10, 6, 300, 60));
 
-        $this->addAftSystem(new EnergyPulsar(2, 6, 3, 120, 240));
-        $this->addAftSystem(new Thruster(2, 4, 0, 1, 2));
-        $this->addAftSystem(new Thruster(3, 12, 0, 4, 2));
-        $this->addAftSystem(new Thruster(3, 12, 0, 4, 2));
-        $this->addAftSystem(new Thruster(2, 4, 0, 1, 2));
-        $this->addAftSystem(new Engine(4, 7, 0, 4, 3));
-        $this->addAftSystem(new EnergyPulsar(2, 6, 3, 120, 240));
+        $this->addAftSystem(11, new EnergyPulsar(2, 6, 3, 120, 240));
+        $this->addAftSystem(12, new Thruster(2, 4, 0, 1, 2));
+        $this->addAftSystem(13, new Thruster(3, 12, 0, 4, 2));
+        $this->addAftSystem(14, new Thruster(3, 12, 0, 4, 2));
+        $this->addAftSystem(15, new Thruster(2, 4, 0, 1, 2));
+        $this->addAftSystem(16, new Engine(4, 7, 0, 4, 3));
+        $this->addAftSystem(17, new EnergyPulsar(2, 6, 3, 120, 240));
 
-        $this->addLeftSystem(new ScatterPulsar(1, 4, 2, 180, 300));
-        $this->addLeftSystem(new QuadPulsar(3, 10, 4, 240, 360));
-        $this->addLeftSystem(new Thruster(3, 13, 0, 5, 3));
+        $this->addLeftSystem(18, new ScatterPulsar(1, 4, 2, 180, 300));
+        $this->addLeftSystem(19, new QuadPulsar(3, 10, 4, 240, 360));
+        $this->addLeftSystem(20, new Thruster(3, 13, 0, 5, 3));
 
-        $this->addRightSystem(new ScatterPulsar(1, 4, 2, 60, 180));
-        $this->addRightSystem(new QuadPulsar(3, 10, 4, 0, 120));
-        $this->addRightSystem(new Thruster(3, 13, 0, 5, 4));
+        $this->addRightSystem(21, new ScatterPulsar(1, 4, 2, 60, 180));
+        $this->addRightSystem(22, new QuadPulsar(3, 10, 4, 0, 120));
+        $this->addRightSystem(23, new Thruster(3, 13, 0, 5, 4));
 
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure( 4, 33));
-        $this->addAftSystem(new Structure( 4, 33));
-        $this->addLeftSystem(new Structure( 4, 39));
-        $this->addRightSystem(new Structure( 4, 39));
-        $this->addPrimarySystem(new Structure( 5, 40));
+        $this->addFrontSystem(24, new Structure( 4, 33));
+        $this->addAftSystem(25, new Structure( 4, 33));
+        $this->addLeftSystem(26, new Structure( 4, 39));
+        $this->addRightSystem(27, new Structure( 4, 39));
+        $this->addPrimarySystem(29, new Structure( 5, 40));
         
         $this->hitChart = array(
                 0=> array(

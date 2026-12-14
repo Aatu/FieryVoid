@@ -27,25 +27,25 @@ class Kabrik extends MediumShip{
         $this->pivotcost = 1;
 	$this->iniativebonus = 60;
 
-        $this->addPrimarySystem(new Reactor(4, 10, 0, 0));
-        $this->addPrimarySystem(new CnC(5, 8, 0, 0));
-        $this->addPrimarySystem(new Scanner(4, 8, 4, 6));
-        $this->addPrimarySystem(new Engine(4, 7, 0, 7, 2));
-	$this->addPrimarySystem(new Hangar(3, 7, 2));
-	$this->addPrimarySystem(new GraviticThruster(4, 8, 0, 4, 3));
-	$this->addPrimarySystem(new GraviticThruster(4, 8, 0, 4, 4));
+        $this->addPrimarySystem(0, new Reactor(4, 10, 0, 0));
+        $this->addPrimarySystem(1, new CnC(5, 8, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(4, 8, 4, 6));
+        $this->addPrimarySystem(3, new Engine(4, 7, 0, 7, 2));
+	$this->addPrimarySystem(4, new Hangar(3, 7, 2));
+	$this->addPrimarySystem(5, new GraviticThruster(4, 8, 0, 4, 3));
+	$this->addPrimarySystem(6, new GraviticThruster(4, 8, 0, 4, 4));
 		
-        $this->addFrontSystem(new GraviticBolt(3, 5, 2, 240, 60));
-        $this->addFrontSystem(new GraviticBolt(3, 5, 2, 300, 120));
-        $this->addFrontSystem(new GraviticCannon(3, 6, 5, 270, 90));
-        $this->addFrontSystem(new GraviticThruster(4, 6, 0, 2, 1));
-        $this->addFrontSystem(new GraviticThruster(4, 6, 0, 2, 1));
+        $this->addFrontSystem(7, new GraviticBolt(3, 5, 2, 240, 60));
+        $this->addFrontSystem(8, new GraviticBolt(3, 5, 2, 300, 120));
+        $this->addFrontSystem(9, new GraviticCannon(3, 6, 5, 270, 90));
+        $this->addFrontSystem(10, new GraviticThruster(4, 6, 0, 2, 1));
+        $this->addFrontSystem(11, new GraviticThruster(4, 6, 0, 2, 1));
         
-        $this->addAftSystem(new GraviticBolt(3, 5, 2, 90, 270));
-        $this->addAftSystem(new GraviticBolt(3, 5, 2, 90, 270));
-        $this->addAftSystem(new GraviticThruster(4, 15, 0, 7, 2));
+        $this->addAftSystem(12, new GraviticBolt(3, 5, 2, 90, 270));
+        $this->addAftSystem(13, new GraviticBolt(3, 5, 2, 90, 270));
+        $this->addAftSystem(14, new GraviticThruster(4, 15, 0, 7, 2));
 		
-        $this->addPrimarySystem(new Structure( 4, 48));
+        $this->addPrimarySystem(16, new Structure( 4, 48));
 		
 		$this->hitChart = array(
 			0=> array(

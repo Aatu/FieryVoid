@@ -33,14 +33,14 @@ class ZShadowXonn extends VreeCapital{
 		$this->imagePath = "img/ships/XonnShadow.png";
 		$this->canvasSize = 240;
 
-		$this->addPrimarySystem(new Reactor(6, 25, 0, 0));
-		$this->addPrimarySystem(new Hangar(6, 3, 3));
-		$this->addPrimarySystem(new CnC(7, 16, 0, 0));
+		$this->addPrimarySystem(0, new Reactor(6, 25, 0, 0));
+		$this->addPrimarySystem(1, new Hangar(6, 3, 3));
+		$this->addPrimarySystem(2, new CnC(7, 16, 0, 0));
 		$scanner = new Scanner(6, 18, 9, 10);   
 		$scanner->markImproved();
-        $this->addPrimarySystem($scanner);
-        $this->addPrimarySystem(new Engine(6, 18, 0, 10, 3));
-		$this->addPrimarySystem(new JumpEngine(7, 16, 6, 24));
+        $this->addPrimarySystem(3, $scanner);
+        $this->addPrimarySystem(4, new Engine(6, 18, 0, 10, 3));
+		$this->addPrimarySystem(5, new JumpEngine(7, 16, 6, 24));
 		//Turret mounts: the two weapons sharing a turret have their fire linked, so their targets must
 		//be within 60 degrees of each other (they are 360-degree mounts, so weapon arcs can't express
 		//this). The group tag doubles as the turret's display name shown in the system window.
@@ -52,7 +52,7 @@ class ZShadowXonn extends VreeCapital{
 		$turretShredderA->linkedFiringGroup = 'Turret 1';
 		$turretShredderA->linkedFiringSpread = 60;
 		$turretShredderA->setArcRestriction(330, 30);
-		$this->addPrimarySystem($turretShredderA);
+		$this->addPrimarySystem(6, $turretShredderA);
 
 		$turretShredderB = new AntimatterShredder(4, 0, 0, 0, 360);
 		$turretShredderB->linkedFiringGroup = 'Turret 2';
@@ -64,137 +64,137 @@ class ZShadowXonn extends VreeCapital{
 		$turretCannonA->linkedFiringGroup = 'Turret 1';
 		$turretCannonA->linkedFiringSpread = 60;
 		$turretCannonA->setArcRestriction(330, 30);		
-        $this->addPrimarySystem($turretCannonA);
+        $this->addPrimarySystem(7, $turretCannonA);
 
 		$cannon = new MolecularSlicerBeamL(4, 0, 0, 0, 360);
 		$cannon->repairPriority = 6; //pool with heavy guns, let light ones take damage first
 		$cannon->setArcRestriction(330, 30);
-		$this->addPrimarySystem($cannon);		
+		$this->addPrimarySystem(8, $cannon);		
 
 		$turretCannonB = new MultiphasedCutter(4, 0, 0, 0, 360);
 		$turretCannonB->repairPriority = 6; //pool with heavy guns, let light ones take damage first
 		$turretCannonB->linkedFiringGroup = 'Turret 2';
 		$turretCannonB->linkedFiringSpread = 60;
 		$turretCannonB->setArcRestriction(330, 30);
-		$this->addPrimarySystem($turretCannonB);		
+		$this->addPrimarySystem(9, $turretCannonB);		
     						
 
      
         $diffuser = new EnergyDiffuser(4, 13, 3, 300, 60);//($armour, $maxhealth, $dissipation, $startArc, $endArc)
           $tendril=new DiffuserTendril(12,'L');//absorbtion capacity,side
           $diffuser->addTendril($tendril);
-          $this->addFrontSystem($tendril);
+          $this->addFrontSystem(10, $tendril);
           $tendril=new DiffuserTendril(12,'R');//absorbtion capacity,side
           $diffuser->addTendril($tendril);
-          $this->addFrontSystem($tendril);
-        $this->addFrontSystem($diffuser);	
+          $this->addFrontSystem(11, $tendril);
+        $this->addFrontSystem(12, $diffuser);	
 
         $thrust = new GraviticThruster(5, 20, 0, 10, 1);
 		$thrust->startArc = 300;
 		$thrust->endArc = 60;
-		$this->addFrontSystem($thrust);
+		$this->addFrontSystem(13, $thrust);
 		$weapon = new MultiphasedCutterL(3, 0, 0, 300, 60);
 		$weapon->addTag("Weapon");
-		$this->addFrontSystem($weapon);	
+		$this->addFrontSystem(14, $weapon);	
 		$weapon = new MultiphasedCutterL(3, 0, 0, 300, 60);
 		$weapon->addTag("Weapon");
-		$this->addFrontSystem($weapon);	
+		$this->addFrontSystem(15, $weapon);	
 		 
     
         $diffuser = new EnergyDiffuser(4, 13, 3, 120, 240);//($armour, $maxhealth, $dissipation, $startArc, $endArc)
           $tendril=new DiffuserTendril(12,'L');//absorbtion capacity,side
           $diffuser->addTendril($tendril);
-          $this->addAftSystem($tendril);
+          $this->addAftSystem(16, $tendril);
           $tendril=new DiffuserTendril(12,'R');//absorbtion capacity,side
           $diffuser->addTendril($tendril);
-          $this->addAftSystem($tendril);
-        $this->addAftSystem($diffuser);		
+          $this->addAftSystem(17, $tendril);
+        $this->addAftSystem(18, $diffuser);		
         $thrust = new GraviticThruster(5, 20, 0, 10, 2);
 		$thrust->startArc = 120;
 		$thrust->endArc = 240;
-		$this->addAftSystem($thrust);   
+		$this->addAftSystem(19, $thrust);   
 		$weapon = new MultiphasedCutterL(3, 0, 0, 120, 240);
 		$weapon->addTag("Weapon");
-		$this->addAftSystem($weapon);	
+		$this->addAftSystem(20, $weapon);	
 		$weapon = new MultiphasedCutterL(3, 0, 0, 120, 240);
 		$weapon->addTag("Weapon");
-		$this->addAftSystem($weapon);	
+		$this->addAftSystem(21, $weapon);	
     
     
         $diffuser = new EnergyDiffuser(4, 13, 3, 240, 360);//($armour, $maxhealth, $dissipation, $startArc, $endArc)
           $tendril=new DiffuserTendril(12,'L');//absorbtion capacity,side
           $diffuser->addTendril($tendril);
-          $this->addLeftFrontSystem($tendril);
+          $this->addLeftFrontSystem(22, $tendril);
           $tendril=new DiffuserTendril(12,'L');//absorbtion capacity,side
           $diffuser->addTendril($tendril);
-          $this->addLeftFrontSystem($tendril);
-        $this->addLeftFrontSystem($diffuser);	
+          $this->addLeftFrontSystem(23, $tendril);
+        $this->addLeftFrontSystem(24, $diffuser);	
 		$weapon = new MultiphasedCutterL(3, 0, 0, 240, 360);
 		$weapon->addTag("Weapon");
-		$this->addLeftFrontSystem($weapon);	
+		$this->addLeftFrontSystem(25, $weapon);	
 		$weapon = new MultiphasedCutterL(3, 0, 0, 240, 360);
 		$weapon->addTag("Weapon");
-		$this->addLeftFrontSystem($weapon);	
+		$this->addLeftFrontSystem(26, $weapon);	
 		
 				
 				
         $diffuser = new EnergyDiffuser(4, 13, 3, 180, 300);//($armour, $maxhealth, $dissipation, $startArc, $endArc)
           $tendril=new DiffuserTendril(12,'L');//absorbtion capacity,side
           $diffuser->addTendril($tendril);
-          $this->addLeftAftSystem($tendril);
+          $this->addLeftAftSystem(27, $tendril);
           $tendril=new DiffuserTendril(12,'L');//absorbtion capacity,side
           $diffuser->addTendril($tendril);
-          $this->addLeftAftSystem($tendril);
-        $this->addLeftAftSystem($diffuser);	
+          $this->addLeftAftSystem(28, $tendril);
+        $this->addLeftAftSystem(29, $diffuser);	
 
 		$thrust = new GraviticThruster(5, 20, 0, 10, 3);
 		$thrust->startArc = 240;
 		$thrust->endArc = 300;
 		$thrust->overkillArcStructures = array(31, 32); //overkill spills to whichever Port quarter is in arc
-		$this->addLeftSystem($thrust);
+		$this->addLeftSystem(30, $thrust);
 		$weapon = new MultiphasedCutterL(3, 0, 0, 180, 300);
 		//$weapon->addTag("Weapon");
-		$this->addLeftAftSystem($weapon);
+		$this->addLeftAftSystem(31, $weapon);
 		$weapon = new MultiphasedCutterL(3, 0, 0, 180, 300);
 		//$weapon->addTag("Weapon");
-		$this->addLeftAftSystem($weapon);	
+		$this->addLeftAftSystem(32, $weapon);	
     
         $diffuser = new EnergyDiffuser(4, 13, 3, 0, 120);//($armour, $maxhealth, $dissipation, $startArc, $endArc)
           $tendril=new DiffuserTendril(12,'R');//absorbtion capacity,side
           $diffuser->addTendril($tendril);
-          $this->addRightFrontSystem($tendril);
+          $this->addRightFrontSystem(33, $tendril);
           $tendril=new DiffuserTendril(12,'R');//absorbtion capacity,side
           $diffuser->addTendril($tendril);
-          $this->addRightFrontSystem($tendril);
-        $this->addRightFrontSystem($diffuser);	
+          $this->addRightFrontSystem(34, $tendril);
+        $this->addRightFrontSystem(35, $diffuser);	
 		
 		$weapon = new MultiphasedCutterL(3, 0, 0, 0, 120);
 		//$weapon->addTag("Weapon");
-		$this->addRightFrontSystem($weapon);
+		$this->addRightFrontSystem(36, $weapon);
 		$weapon = new MultiphasedCutterL(3, 0, 0, 0, 120);
 		//$weapon->addTag("Weapon");
-		$this->addRightFrontSystem($weapon);
+		$this->addRightFrontSystem(37, $weapon);
 				
 				
         $diffuser = new EnergyDiffuser(4, 13, 3, 60, 180);//($armour, $maxhealth, $dissipation, $startArc, $endArc)
           $tendril=new DiffuserTendril(12,'R');//absorbtion capacity,side
           $diffuser->addTendril($tendril);
-          $this->addRightAftSystem($tendril);
+          $this->addRightAftSystem(38, $tendril);
           $tendril=new DiffuserTendril(12,'R');//absorbtion capacity,side
           $diffuser->addTendril($tendril);
-          $this->addRightAftSystem($tendril);
-        $this->addRightAftSystem($diffuser);	
+          $this->addRightAftSystem(39, $tendril);
+        $this->addRightAftSystem(40, $diffuser);	
 		$thrust = new GraviticThruster(5, 20, 0, 10, 4);
 		$thrust->startArc = 60;
 		$thrust->endArc = 120;
 		$thrust->overkillArcStructures = array(41, 42); //overkill spills to whichever Stbd quarter is in arc
-		$this->addRightSystem($thrust);		
+		$this->addRightSystem(41, $thrust);		
 		$weapon = new MultiphasedCutterL(3, 0, 0, 60, 180);
 		//$weapon->addTag("Weapon");
-		$this->addRightAftSystem($weapon);
+		$this->addRightAftSystem(42, $weapon);
 		$weapon = new MultiphasedCutterL(3, 0, 0, 60, 180);
 		//$weapon->addTag("Weapon");
-		$this->addRightAftSystem($weapon);
+		$this->addRightAftSystem(43, $weapon);
 		
 	
 		$structArmor = 5;
@@ -204,39 +204,39 @@ class ZShadowXonn extends VreeCapital{
 		$struct->addTag("Outer Structure");
 		$struct->startArc = 300;
 		$struct->endArc = 60;
-        $this->addFrontSystem($struct);
+        $this->addFrontSystem(44, $struct);
 		
 		$struct = new Structure( $structArmor, $structHP, true);
 		$struct->addTag("Outer Structure");
 		$struct->startArc = 120;
 		$struct->endArc = 240;
-        $this->addAftSystem($struct);
+        $this->addAftSystem(45, $struct);
 		
 		$struct = new Structure( $structArmor, $structHP, true);
 		$struct->addTag("Outer Structure");
 		$struct->startArc = 240;
 		$struct->endArc = 0;
-        $this->addLeftFrontSystem($struct);
+        $this->addLeftFrontSystem(46, $struct);
 		
 		$struct = new Structure( $structArmor, $structHP, true);
 		$struct->addTag("Outer Structure");
 		$struct->startArc = 180;
 		$struct->endArc = 300;
-        $this->addLeftAftSystem($struct);
+        $this->addLeftAftSystem(47, $struct);
 		
 		$struct = new Structure( $structArmor, $structHP, true);
 		$struct->addTag("Outer Structure");
 		$struct->startArc = 0;
 		$struct->endArc = 120;
-        $this->addRightFrontSystem($struct);
+        $this->addRightFrontSystem(48, $struct);
 		
 		$struct = new Structure( $structArmor, $structHP, true);
 		$struct->addTag("Outer Structure");
 		$struct->startArc = 60;
 		$struct->endArc = 180;
-        $this->addRightAftSystem($struct);  
+        $this->addRightAftSystem(49, $struct);  
 	
-        $this->addPrimarySystem(new Structure( 6, 60));
+        $this->addPrimarySystem(51, new Structure( 6, 60));
 	    
 	//d20 hit chart
         $this->hitChart = array(

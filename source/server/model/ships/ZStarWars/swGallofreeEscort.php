@@ -29,30 +29,30 @@ class swGallofreeEscort extends LCV{
 	$this->pivotcost = 1;
 	$this->iniativebonus = 10 *5;
   
-	$this->addFrontSystem(new InvulnerableThruster(99, 99, 0, 99, 1)); //unhitable and with unlimited thrust allowance
-	$this->addAftSystem(new InvulnerableThruster(99, 99, 0, 99, 3)); //unhitable and with unlimited thrust allowance
-	$this->addAftSystem(new InvulnerableThruster(99, 99, 0, 99, 2)); //unhitable and with unlimited thrust allowance
-	$this->addAftSystem(new InvulnerableThruster(99, 99, 0, 99, 4)); //unhitable and with unlimited thrust allowance
+	$this->addFrontSystem(0, new InvulnerableThruster(99, 99, 0, 99, 1)); //unhitable and with unlimited thrust allowance
+	$this->addAftSystem(1, new InvulnerableThruster(99, 99, 0, 99, 3)); //unhitable and with unlimited thrust allowance
+	$this->addAftSystem(2, new InvulnerableThruster(99, 99, 0, 99, 2)); //unhitable and with unlimited thrust allowance
+	$this->addAftSystem(3, new InvulnerableThruster(99, 99, 0, 99, 4)); //unhitable and with unlimited thrust allowance
   
-	$this->addPrimarySystem(new Reactor(3, 14, 0, 0));
-	$this->addPrimarySystem(new CnC(99, 99, 0, 0)); //C&C should be unhittable anyway
-        $this->addPrimarySystem(new SWScanner(2, 9, 3, 3));
-	$this->addPrimarySystem(new Engine(3, 8, 0, 6, 1));
-	$this->addPrimarySystem(new CargoBay(1, 40));
+	$this->addPrimarySystem(4, new Reactor(3, 14, 0, 0));
+	$this->addPrimarySystem(5, new CnC(99, 99, 0, 0)); //C&C should be unhittable anyway
+        $this->addPrimarySystem(6, new SWScanner(2, 9, 3, 3));
+	$this->addPrimarySystem(7, new Engine(3, 8, 0, 6, 1));
+	$this->addPrimarySystem(8, new CargoBay(1, 40));
 	$hyperdrive = new JumpEngine(2, 6, 3, 12);
 	$hyperdrive->displayName = 'Hyperdrive';
 	$hyperdrive->markLegacy(); //JUMP_POINTS_PLAN.md section 9 - this setting jumps by boost, not by vortex
-	$this->addPrimarySystem($hyperdrive);
-	$this->addPrimarySystem(new SWRayShield(2,6,1,1,0,360)); //$armour, $maxhealth, $powerReq, $shieldFactor, $startArc, $endArc
-	$this->addPrimarySystem(new SWMediumLaser(1, 180, 360, 2)); //armor, arc and number of weapon in common housing: structure and power data are calculated!
-	$this->addPrimarySystem(new SWMediumLaser(1, 0, 180, 2));
-	$this->addPrimarySystem(new SWLightLaser(0, 0, 360, 2));
-	$this->addPrimarySystem(new SWLightLaser(0, 0, 360, 2));
-	$this->addPrimarySystem(new SWLightLaser(0, 0, 360, 2));
-	$this->addPrimarySystem(new SWLightLaser(0, 0, 360, 2));
+	$this->addPrimarySystem(9, $hyperdrive);
+	$this->addPrimarySystem(10, new SWRayShield(2,6,1,1,0,360)); //$armour, $maxhealth, $powerReq, $shieldFactor, $startArc, $endArc
+	$this->addPrimarySystem(11, new SWMediumLaser(1, 180, 360, 2)); //armor, arc and number of weapon in common housing: structure and power data are calculated!
+	$this->addPrimarySystem(12, new SWMediumLaser(1, 0, 180, 2));
+	$this->addPrimarySystem(13, new SWLightLaser(0, 0, 360, 2));
+	$this->addPrimarySystem(14, new SWLightLaser(0, 0, 360, 2));
+	$this->addPrimarySystem(15, new SWLightLaser(0, 0, 360, 2));
+	$this->addPrimarySystem(16, new SWLightLaser(0, 0, 360, 2));
 
  
-	$this->addPrimarySystem(new Structure( 2, 28));
+	$this->addPrimarySystem(18, new Structure( 2, 28));
   
         $this->hitChart = array(
         		0=> array( //should never be actually used, but must be present

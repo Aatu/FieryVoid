@@ -26,34 +26,34 @@ class BloodSwordScythe extends HeavyCombatVessel{
         $this->pivotcost = 2;
         $this->iniativebonus = 40;
          
-        $this->addPrimarySystem(new Reactor(4, 16, 0, 0));
-        $this->addPrimarySystem(new CnC(4, 12, 0, 0));
-        $this->addPrimarySystem(new Scanner(4, 12, 2, 5));
-        $this->addPrimarySystem(new Engine(4, 16, 0, 9, 3));
-        $this->addPrimarySystem(new Hangar(3, 8, 6));
-        $this->addPrimarySystem(new Thruster(3, 13, 0, 3, 3));
-        $this->addPrimarySystem(new Thruster(3, 13, 0, 3, 4));
+        $this->addPrimarySystem(0, new Reactor(4, 16, 0, 0));
+        $this->addPrimarySystem(1, new CnC(4, 12, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(4, 12, 2, 5));
+        $this->addPrimarySystem(3, new Engine(4, 16, 0, 9, 3));
+        $this->addPrimarySystem(4, new Hangar(3, 8, 6));
+        $this->addPrimarySystem(5, new Thruster(3, 13, 0, 3, 3));
+        $this->addPrimarySystem(6, new Thruster(3, 13, 0, 3, 4));
       
-        $this->addFrontSystem(new Thruster(3, 8, 0, 3, 1));
-        $this->addFrontSystem(new Thruster(3, 8, 0, 3, 1));
-		$this->addFrontSystem(new MediumPlasma(3, 5, 3, 240, 360));
-		$this->addFrontSystem(new MediumPlasma(3, 5, 3, 300, 60));
-		$this->addFrontSystem(new MediumPlasma(3, 5, 3, 0, 120));
-		$this->addFrontSystem(new EWLaserBolt(2, 4, 2, 240, 60));
-		$this->addFrontSystem(new EWLaserBolt(2, 4, 2, 300, 120));
+        $this->addFrontSystem(7, new Thruster(3, 8, 0, 3, 1));
+        $this->addFrontSystem(8, new Thruster(3, 8, 0, 3, 1));
+		$this->addFrontSystem(9, new MediumPlasma(3, 5, 3, 240, 360));
+		$this->addFrontSystem(10, new MediumPlasma(3, 5, 3, 300, 60));
+		$this->addFrontSystem(11, new MediumPlasma(3, 5, 3, 0, 120));
+		$this->addFrontSystem(12, new EWLaserBolt(2, 4, 2, 240, 60));
+		$this->addFrontSystem(13, new EWLaserBolt(2, 4, 2, 300, 120));
                 
-        $this->addAftSystem(new Thruster(2, 6, 0, 2, 2));
-        $this->addAftSystem(new Thruster(3, 15, 0, 5, 2));
-        $this->addAftSystem(new Thruster(2, 6, 0, 2, 2));
-        $this->addAftSystem(new EWLaserBolt(2, 4, 2, 90, 270));
-        $this->addAftSystem(new EWLaserBolt(2, 4, 2, 90, 270));
-		$this->addAftSystem(new CargoBay(2, 30));
-		$this->addAftSystem(new CargoBay(2, 30));
+        $this->addAftSystem(14, new Thruster(2, 6, 0, 2, 2));
+        $this->addAftSystem(15, new Thruster(3, 15, 0, 5, 2));
+        $this->addAftSystem(16, new Thruster(2, 6, 0, 2, 2));
+        $this->addAftSystem(17, new EWLaserBolt(2, 4, 2, 90, 270));
+        $this->addAftSystem(18, new EWLaserBolt(2, 4, 2, 90, 270));
+		$this->addAftSystem(19, new CargoBay(2, 30));
+		$this->addAftSystem(20, new CargoBay(2, 30));
         
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure( 3, 40));
-        $this->addAftSystem(new Structure( 3, 40));
-        $this->addPrimarySystem(new Structure( 4, 40));
+        $this->addFrontSystem(21, new Structure( 3, 40));
+        $this->addAftSystem(22, new Structure( 3, 40));
+        $this->addPrimarySystem(24, new Structure( 4, 40));
 		
         $this->hitChart = array(
             0=> array(

@@ -26,32 +26,32 @@ class ChoukaPenitentPatrolShip extends MediumShip{
    		$this->enhancementOptionsEnabled[] = 'ELT_MRN'; //To enable Elite Marines enhancement
 		$this->enhancementOptionsEnabled[] = 'EXT_MRN'; //To enable extra Marines enhancement
         
-		$this->addPrimarySystem(new Reactor(4, 13, 0, 0));
-        $this->addPrimarySystem(new CnC(4, 8, 0, 0));
-        $this->addPrimarySystem(new Scanner(4, 12, 5, 5));
-        $this->addPrimarySystem(new Engine(4, 13, 0, 8, 4));
-        $this->addPrimarySystem(new Hangar(3, 2, 2));
-		$this->addPrimarySystem(new Quarters(3, 16));
-		$this->addPrimarySystem(new CargoBay(3, 15));
-        $this->addPrimarySystem(new Thruster(3, 10, 0, 4, 3));
-        $this->addPrimarySystem(new Thruster(3, 10, 0, 4, 4));        
+		$this->addPrimarySystem(0, new Reactor(4, 13, 0, 0));
+        $this->addPrimarySystem(1, new CnC(4, 8, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(4, 12, 5, 5));
+        $this->addPrimarySystem(3, new Engine(4, 13, 0, 8, 4));
+        $this->addPrimarySystem(4, new Hangar(3, 2, 2));
+		$this->addPrimarySystem(5, new Quarters(3, 16));
+		$this->addPrimarySystem(6, new CargoBay(3, 15));
+        $this->addPrimarySystem(7, new Thruster(3, 10, 0, 4, 3));
+        $this->addPrimarySystem(8, new Thruster(3, 10, 0, 4, 4));        
         
-		$this->addFrontSystem(new EWGraviticTractingRod(3, 10, 6, 300, 60));
-		$this->addFrontSystem(new GrapplingClaw(2, 0, 0, 300, 60, 8, false));
-		$this->addFrontSystem(new GrapplingClaw(2, 0, 0, 300, 60, 8, false));
-        $this->addFrontSystem(new HeavyPlasma(3, 8, 5, 300, 60));	
-		$this->addFrontSystem(new EWPointPlasmaGun(2, 3, 2, 180, 360));
-		$this->addFrontSystem(new EWPointPlasmaGun(2, 3, 2, 180, 360));
-		$this->addFrontSystem(new EWPointPlasmaGun(2, 3, 2, 0, 180));
-		$this->addFrontSystem(new EWPointPlasmaGun(2, 3, 2, 0, 180));
-        $this->addFrontSystem(new Thruster(3, 8, 0, 3, 1));
-        $this->addFrontSystem(new Thruster(3, 8, 0, 3, 1));
+		$this->addFrontSystem(9, new EWGraviticTractingRod(3, 10, 6, 300, 60));
+		$this->addFrontSystem(10, new GrapplingClaw(2, 0, 0, 300, 60, 8, false));
+		$this->addFrontSystem(11, new GrapplingClaw(2, 0, 0, 300, 60, 8, false));
+        $this->addFrontSystem(12, new HeavyPlasma(3, 8, 5, 300, 60));	
+		$this->addFrontSystem(13, new EWPointPlasmaGun(2, 3, 2, 180, 360));
+		$this->addFrontSystem(14, new EWPointPlasmaGun(2, 3, 2, 180, 360));
+		$this->addFrontSystem(15, new EWPointPlasmaGun(2, 3, 2, 0, 180));
+		$this->addFrontSystem(16, new EWPointPlasmaGun(2, 3, 2, 0, 180));
+        $this->addFrontSystem(17, new Thruster(3, 8, 0, 3, 1));
+        $this->addFrontSystem(18, new Thruster(3, 8, 0, 3, 1));
 	    
-		$this->addAftSystem(new EWHeavyPointPlasmaGun(2, 7, 3, 180, 360));
-		$this->addAftSystem(new EWHeavyPointPlasmaGun(2, 7, 3, 0, 180));
-        $this->addAftSystem(new Thruster(3, 18, 0, 8, 2));    
+		$this->addAftSystem(19, new EWHeavyPointPlasmaGun(2, 7, 3, 180, 360));
+		$this->addAftSystem(20, new EWHeavyPointPlasmaGun(2, 7, 3, 0, 180));
+        $this->addAftSystem(21, new Thruster(3, 18, 0, 8, 2));    
        
-        $this->addPrimarySystem(new Structure(4, 64));
+        $this->addPrimarySystem(23, new Structure(4, 64));
 
 	//d20 hit chart
 	$this->hitChart = array(

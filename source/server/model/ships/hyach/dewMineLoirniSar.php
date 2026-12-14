@@ -37,16 +37,16 @@ class dewMineLoirniSar extends Mine{
 			unset($this->enhancementOptionsEnabled[$mmIndex]);
 		}        
 
-        $this->addPrimarySystem(new OSATCnC(0, 1, 0, 0));
-        $this->addPrimarySystem(new MagGravReactorTechnical(0, 1, 0, 4));
-        $this->addPrimarySystem(new mineStealth(0, 1, 1));
-        $this->addPrimarySystem(new MineControllerDEW(0, 1, 0, 12, 5)); //$armour, $maxhealth, $powerReq, $startArc, $endArc, $range/output, $accuracy 
-        $this->addPrimarySystem(new BlastLaser(0, 1, 1, 0, 360));        
-        $this->addPrimarySystem(new Maser(0, 1, 1, 0, 360));
-        $this->addPrimarySystem(new Maser(0, 1, 1, 0, 360));        
+        $this->addPrimarySystem(0, new OSATCnC(0, 1, 0, 0));
+        $this->addPrimarySystem(1, new MagGravReactorTechnical(0, 1, 0, 4));
+        $this->addPrimarySystem(2, new mineStealth(0, 1, 1));
+        $this->addPrimarySystem(3, new MineControllerDEW(0, 1, 0, 12, 5)); //$armour, $maxhealth, $powerReq, $startArc, $endArc, $range/output, $accuracy 
+        $this->addPrimarySystem(4, new BlastLaser(0, 1, 1, 0, 360));        
+        $this->addPrimarySystem(5, new Maser(0, 1, 1, 0, 360));
+        $this->addPrimarySystem(6, new Maser(0, 1, 1, 0, 360));        
         
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addPrimarySystem(new Structure(2, 18));
+        $this->addPrimarySystem(8, new Structure(2, 18));
         
         	//d20 hit chart
         $this->hitChart = array(

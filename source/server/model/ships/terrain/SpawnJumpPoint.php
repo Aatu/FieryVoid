@@ -115,13 +115,13 @@ class SpawnJumpPoint extends Terrain{
 
         //OSATCnC for the same reason every other terrain file carries one ("Required for some
         //checks" - asteroidSNew): a unit with no C&C at all trips isDisabled() and friends.
-        $this->addPrimarySystem(new OSATCnC(0, 1, 0, 0));
+        $this->addPrimarySystem(0, new OSATCnC(0, 1, 0, 0));
 
         //INDESTRUCTIBLE primary Structure. Nothing can shoot the vortex away: Structure's
         //isIndestructible flag clears the 'destroyed' marker in criticalPhaseEffects every turn, so
         //BaseShip::isDestroyed (which asks only about primary Structure) never returns true. The
         //vortex leaves the board by $removed / $removedTurn when it closes - Stage 5 - not by damage.
-        $this->addPrimarySystem(new Structure(0, 1, true));
+        $this->addPrimarySystem(2, new Structure(0, 1, true));
 
         //d20 hit chart - everything resolves onto the indestructible Structure, so a shot at the
         //vortex is a wasted shot rather than an error.

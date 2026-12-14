@@ -22,39 +22,39 @@ class Talafat extends BaseShip{
 		
 		$this->enhancementOptionsEnabled[] = 'MARK_FERV'; //To activate Religious Fervor attributes.   		
         
-        $this->addPrimarySystem(new Reactor(4, 18, 0, 0));
-        $this->addPrimarySystem(new CnC(4, 12, 0, 0));
-        $this->addPrimarySystem(new ElintScanner(4, 24, 6, 11));
-        $this->addPrimarySystem(new Engine(4, 16, 0, 9, 3));
-        $this->addPrimarySystem(new Hangar(4, 8));
+        $this->addPrimarySystem(0, new Reactor(4, 18, 0, 0));
+        $this->addPrimarySystem(1, new CnC(4, 12, 0, 0));
+        $this->addPrimarySystem(2, new ElintScanner(4, 24, 6, 11));
+        $this->addPrimarySystem(3, new Engine(4, 16, 0, 9, 3));
+        $this->addPrimarySystem(4, new Hangar(4, 8));
         
-        $this->addFrontSystem(new Thruster(3, 10, 0, 3, 1));
-        $this->addFrontSystem(new Thruster(3, 10, 0, 3, 1));
-        $this->addFrontSystem(new ScatterGun(3, 0, 0, 240, 60));
-        $this->addFrontSystem(new ScatterGun(3, 0, 0, 300, 120));
-        $this->addFrontSystem(new StunBeam(3, 0, 0, 300, 60));
+        $this->addFrontSystem(5, new Thruster(3, 10, 0, 3, 1));
+        $this->addFrontSystem(6, new Thruster(3, 10, 0, 3, 1));
+        $this->addFrontSystem(7, new ScatterGun(3, 0, 0, 240, 60));
+        $this->addFrontSystem(8, new ScatterGun(3, 0, 0, 300, 120));
+        $this->addFrontSystem(9, new StunBeam(3, 0, 0, 300, 60));
         
-        $this->addAftSystem(new Thruster(3, 8, 0, 3, 2));
-        $this->addAftSystem(new Thruster(3, 8, 0, 3, 2));
-        $this->addAftSystem(new Thruster(3, 8, 0, 3, 2));
-        $this->addAftSystem(new ScatterGun(2, 8, 3, 120, 300));
-        $this->addAftSystem(new ScatterGun(2, 8, 3, 60, 240));
-        $this->addAftSystem(new JumpEngine(4, 16, 4, 24));
+        $this->addAftSystem(10, new Thruster(3, 8, 0, 3, 2));
+        $this->addAftSystem(11, new Thruster(3, 8, 0, 3, 2));
+        $this->addAftSystem(12, new Thruster(3, 8, 0, 3, 2));
+        $this->addAftSystem(13, new ScatterGun(2, 8, 3, 120, 300));
+        $this->addAftSystem(14, new ScatterGun(2, 8, 3, 60, 240));
+        $this->addAftSystem(15, new JumpEngine(4, 16, 4, 24));
         
-		$this->addLeftSystem(new ScatterGun(2, 0, 0, 180, 360));
-        $this->addLeftSystem(new Thruster(3, 13, 0, 4, 3));
-        $this->addLeftSystem(new StunBeam(3, 0, 0, 240, 360));
+		$this->addLeftSystem(16, new ScatterGun(2, 0, 0, 180, 360));
+        $this->addLeftSystem(17, new Thruster(3, 13, 0, 4, 3));
+        $this->addLeftSystem(18, new StunBeam(3, 0, 0, 240, 360));
         
-        $this->addRightSystem(new ScatterGun(2, 0, 0, 0, 180));
-        $this->addRightSystem(new Thruster(3, 13, 0, 4, 4));
-        $this->addRightSystem(new StunBeam(3, 0, 0, 0, 120));
+        $this->addRightSystem(19, new ScatterGun(2, 0, 0, 0, 180));
+        $this->addRightSystem(20, new Thruster(3, 13, 0, 4, 4));
+        $this->addRightSystem(21, new StunBeam(3, 0, 0, 0, 120));
         
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure( 4, 60));
-        $this->addAftSystem(new Structure( 4, 44));
-        $this->addLeftSystem(new Structure( 4, 60));
-        $this->addRightSystem(new Structure( 4, 60));
-        $this->addPrimarySystem(new Structure( 4, 48));
+        $this->addFrontSystem(22, new Structure( 4, 60));
+        $this->addAftSystem(23, new Structure( 4, 44));
+        $this->addLeftSystem(24, new Structure( 4, 60));
+        $this->addRightSystem(25, new Structure( 4, 60));
+        $this->addPrimarySystem(27, new Structure( 4, 48));
     
         $this->hitChart = array(
             0=> array(

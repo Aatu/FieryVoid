@@ -25,51 +25,51 @@ class Enlightenment1712 extends BaseShip{
         $this->rollcost = 3;
         $this->pivotcost = 3;
         
-        $this->addPrimarySystem(new Reactor(5, 30, 0, 0));
-        $this->addPrimarySystem(new CnC(5, 25, 0, 0));
-        $this->addPrimarySystem(new Scanner(5, 25, 4, 6));
-        $this->addPrimarySystem(new Engine(5, 25, 0, 8, 4));
-        $this->addPrimarySystem(new Hangar(4, 15));
-        $this->addPrimarySystem(new ReloadRack(6, 9));
-        $this->addPrimarySystem(new CargoBay(4, 24));
+        $this->addPrimarySystem(0, new Reactor(5, 30, 0, 0));
+        $this->addPrimarySystem(1, new CnC(5, 25, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(5, 25, 4, 6));
+        $this->addPrimarySystem(3, new Engine(5, 25, 0, 8, 4));
+        $this->addPrimarySystem(4, new Hangar(4, 15));
+        $this->addPrimarySystem(5, new ReloadRack(6, 9));
+        $this->addPrimarySystem(6, new CargoBay(4, 24));
               
-        $this->addFrontSystem(new LaserLance(2, 6, 4, 240, 60));
-        $this->addFrontSystem(new LaserLance(2, 6, 4, 300, 120));
-        $this->addFrontSystem(new OrieniGatlingRG(1, 4, 1, 240, 120));
-        $this->addFrontSystem(new OrieniGatlingRG(1, 4, 1, 240, 120));
-        $this->addFrontSystem(new Thruster(2, 15, 0, 2, 1));
-        $this->addFrontSystem(new Thruster(2, 15, 0, 2, 1));
-        $this->addFrontSystem(new Thruster(2, 15, 0, 2, 1));  
+        $this->addFrontSystem(7, new LaserLance(2, 6, 4, 240, 60));
+        $this->addFrontSystem(8, new LaserLance(2, 6, 4, 300, 120));
+        $this->addFrontSystem(9, new OrieniGatlingRG(1, 4, 1, 240, 120));
+        $this->addFrontSystem(10, new OrieniGatlingRG(1, 4, 1, 240, 120));
+        $this->addFrontSystem(11, new Thruster(2, 15, 0, 2, 1));
+        $this->addFrontSystem(12, new Thruster(2, 15, 0, 2, 1));
+        $this->addFrontSystem(13, new Thruster(2, 15, 0, 2, 1));  
 	    
-        $this->addAftSystem(new OrieniGatlingRG(1, 4, 1, 60, 300));
-        $this->addAftSystem(new OrieniGatlingRG(1, 4, 1, 60, 300));
-        $this->addAftSystem(new Thruster(2, 12, 0, 2, 2));
-        $this->addAftSystem(new Thruster(2, 12, 0, 2, 2));
-        $this->addAftSystem(new Thruster(2, 12, 0, 2, 2));
-        $this->addAftSystem(new Thruster(2, 12, 0, 2, 2));
+        $this->addAftSystem(14, new OrieniGatlingRG(1, 4, 1, 60, 300));
+        $this->addAftSystem(15, new OrieniGatlingRG(1, 4, 1, 60, 300));
+        $this->addAftSystem(16, new Thruster(2, 12, 0, 2, 2));
+        $this->addAftSystem(17, new Thruster(2, 12, 0, 2, 2));
+        $this->addAftSystem(18, new Thruster(2, 12, 0, 2, 2));
+        $this->addAftSystem(19, new Thruster(2, 12, 0, 2, 2));
 		
-        $this->addLeftSystem(new SoMissileRack(3, 6, 0, 240, 360));
-        $this->addLeftSystem(new SoMissileRack(3, 6, 0, 180, 300));
-        $this->addLeftSystem(new OrieniGatlingRG(1, 4, 1, 180, 360));
-        $this->addLeftSystem(new OrieniGatlingRG(1, 4, 1, 180, 360));
-        $this->addLeftSystem(new Hangar(3, 14));        
-        $this->addLeftSystem(new CargoBay(2, 30));    
-        $this->addLeftSystem(new Thruster(4, 20, 0, 6, 3));
+        $this->addLeftSystem(20, new SoMissileRack(3, 6, 0, 240, 360));
+        $this->addLeftSystem(21, new SoMissileRack(3, 6, 0, 180, 300));
+        $this->addLeftSystem(22, new OrieniGatlingRG(1, 4, 1, 180, 360));
+        $this->addLeftSystem(23, new OrieniGatlingRG(1, 4, 1, 180, 360));
+        $this->addLeftSystem(24, new Hangar(3, 14));        
+        $this->addLeftSystem(25, new CargoBay(2, 30));    
+        $this->addLeftSystem(26, new Thruster(4, 20, 0, 6, 3));
 	    
-        $this->addRightSystem(new SoMissileRack(3, 6, 0, 0, 120));
-        $this->addRightSystem(new SoMissileRack(3, 6, 0, 60, 180));
-        $this->addRightSystem(new OrieniGatlingRG(1, 4, 1, 0, 180));
-        $this->addRightSystem(new OrieniGatlingRG(1, 4, 1, 0, 180));
-        $this->addRightSystem(new Hangar(3, 14));        
-        $this->addRightSystem(new CargoBay(2, 30));    
-        $this->addRightSystem(new Thruster(4, 20, 0, 6, 4));
+        $this->addRightSystem(27, new SoMissileRack(3, 6, 0, 0, 120));
+        $this->addRightSystem(28, new SoMissileRack(3, 6, 0, 60, 180));
+        $this->addRightSystem(29, new OrieniGatlingRG(1, 4, 1, 0, 180));
+        $this->addRightSystem(30, new OrieniGatlingRG(1, 4, 1, 0, 180));
+        $this->addRightSystem(31, new Hangar(3, 14));        
+        $this->addRightSystem(32, new CargoBay(2, 30));    
+        $this->addRightSystem(33, new Thruster(4, 20, 0, 6, 4));
 	    
 		//structures
-        $this->addFrontSystem(new Structure(4, 51));
-        $this->addAftSystem(new Structure(4, 54));
-        $this->addLeftSystem(new Structure(4, 60));
-        $this->addRightSystem(new Structure(4, 60));
-        $this->addPrimarySystem(new Structure(5, 48));
+        $this->addFrontSystem(34, new Structure(4, 51));
+        $this->addAftSystem(35, new Structure(4, 54));
+        $this->addLeftSystem(36, new Structure(4, 60));
+        $this->addRightSystem(37, new Structure(4, 60));
+        $this->addPrimarySystem(39, new Structure(5, 48));
         
 	    
 	//d20 hit chart

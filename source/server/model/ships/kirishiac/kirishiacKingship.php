@@ -39,56 +39,56 @@ class kirishiacKingship extends BaseShip{
 		Enhancements::nonstandardEnhancementSet($this, 'KirshiacShip');            
 
 
-        $this->addPrimarySystem(new Reactor(7, 35, 0, -30));
-        $this->addPrimarySystem(new CnC(8, 24, 0, 0));
+        $this->addPrimarySystem(0, new Reactor(7, 35, 0, -30));
+        $this->addPrimarySystem(1, new CnC(8, 24, 0, 0));
 		$scanner = new Scanner(7, 24, 0, 14);
 		$scanner->markAdvanced();
-		$this->addPrimarySystem($scanner);			
-        $this->addPrimarySystem(new Engine(7, 25, 0, 12, 4));
-        $this->addPrimarySystem((new JumpEngine(8, 25, 6, 8))->markAncient());
-        $this->addPrimarySystem(new SelfRepair(7, 12, 6)); //armor, structure, output
+		$this->addPrimarySystem(2, $scanner);			
+        $this->addPrimarySystem(3, new Engine(7, 25, 0, 12, 4));
+        $this->addPrimarySystem(4, (new JumpEngine(8, 25, 6, 8))->markAncient());
+        $this->addPrimarySystem(5, new SelfRepair(7, 12, 6)); //armor, structure, output
 
-		$this->addFrontSystem(new HypergravitonBlaster(7, 30, 15, 240, 360));
-		$this->addFrontSystem(new HypergravitonBlaster(7, 30, 15, 300, 60));
-        $this->addFrontSystem(new GraviticThruster(7, 15, 0, 4, 1));
-        $this->addFrontSystem(new GraviticThruster(7, 15, 0, 4, 1));
+		$this->addFrontSystem(6, new HypergravitonBlaster(7, 30, 15, 240, 360));
+		$this->addFrontSystem(7, new HypergravitonBlaster(7, 30, 15, 300, 60));
+        $this->addFrontSystem(8, new GraviticThruster(7, 15, 0, 4, 1));
+        $this->addFrontSystem(9, new GraviticThruster(7, 15, 0, 4, 1));
 
 		$beamC = new AntigravityBeam(6, 6, 3, 90, 270, 'C');
 		$orbitalC = new KirishiacOrbital(6, 18, 'C', 'C', -7, $orbitalHitChart);
 		$orbitalC->addOrbitalWeapon($beamC);
-		$this->addAftSystem($beamC);
-		$this->addAftSystem($orbitalC);        
+		$this->addAftSystem(10, $beamC);
+		$this->addAftSystem(11, $orbitalC);        
 
-		$this->addAftSystem(new HypergravitonBlaster(7, 30, 15, 120, 240));
-		$this->addAftSystem(new HypergravitonBlaster(7, 30, 15, 60, 180));
-        $this->addAftSystem(new GraviticThruster(7, 15, 0, 4, 2));
-        $this->addAftSystem(new GraviticThruster(7, 15, 0, 4, 2));
-        $this->addAftSystem(new GraviticThruster(7, 15, 0, 4, 2));
+		$this->addAftSystem(12, new HypergravitonBlaster(7, 30, 15, 120, 240));
+		$this->addAftSystem(13, new HypergravitonBlaster(7, 30, 15, 60, 180));
+        $this->addAftSystem(14, new GraviticThruster(7, 15, 0, 4, 2));
+        $this->addAftSystem(15, new GraviticThruster(7, 15, 0, 4, 2));
+        $this->addAftSystem(16, new GraviticThruster(7, 15, 0, 4, 2));
 
 		$orbitalA = new KirishiacOrbital(6, 18, 'L', 'A', -7, $orbitalHitChart);
 		$beamA = new AntigravityBeam(6, 6, 3, 150, 330, 'A');
 		$orbitalA->addOrbitalWeapon($beamA);
-		$this->addLeftSystem($orbitalA);
-		$this->addLeftSystem($beamA);
+		$this->addLeftSystem(17, $orbitalA);
+		$this->addLeftSystem(18, $beamA);
 
-		$this->addLeftSystem(new HypergravitonBlaster(7, 30, 15, 180, 300));
-        $this->addLeftSystem(new GraviticThruster(7, 25, 0, 7, 3));
+		$this->addLeftSystem(19, new HypergravitonBlaster(7, 30, 15, 180, 300));
+        $this->addLeftSystem(20, new GraviticThruster(7, 25, 0, 7, 3));
 
 		$orbitalB = new KirishiacOrbital(6, 18, 'R', 'B', -7, $orbitalHitChart);
 		$beamB = new AntigravityBeam(6, 6, 3, 330, 150, 'B');
 		$orbitalB->addOrbitalWeapon($beamB);
-		$this->addRightSystem($orbitalB);
-		$this->addRightSystem($beamB);
+		$this->addRightSystem(21, $orbitalB);
+		$this->addRightSystem(22, $beamB);
 
-		$this->addRightSystem(new HypergravitonBlaster(7, 30, 15, 0, 120));
-        $this->addRightSystem(new GraviticThruster(7, 25, 0, 7, 4));
+		$this->addRightSystem(23, new HypergravitonBlaster(7, 30, 15, 0, 120));
+        $this->addRightSystem(24, new GraviticThruster(7, 25, 0, 7, 4));
 
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure( 8, 78));  
-        $this->addAftSystem(new Structure( 8, 78));   
-        $this->addLeftSystem(new Structure( 8, 100));  
-        $this->addRightSystem(new Structure( 8, 100));  
-        $this->addPrimarySystem(new Structure( 8, 84));
+        $this->addFrontSystem(25, new Structure( 8, 78));  
+        $this->addAftSystem(26, new Structure( 8, 78));   
+        $this->addLeftSystem(27, new Structure( 8, 100));  
+        $this->addRightSystem(28, new Structure( 8, 100));  
+        $this->addPrimarySystem(30, new Structure( 8, 84));
 
         $this->hitChart = array(
             0=> array(

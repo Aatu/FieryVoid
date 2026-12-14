@@ -28,7 +28,7 @@ class TorellanAM extends BaseShip{
 
         //ammo magazine itself (AND its missile options)
         $ammoMagazine = new AmmoMagazine(40); //pass magazine capacity - 12 rounds per class-SO rack, 20 most other shipborne racks, 60 class-B rack and 80 Reload Rack
-        $this->addPrimarySystem($ammoMagazine); //fit to ship immediately
+        $this->addPrimarySystem(0, $ammoMagazine); //fit to ship immediately
         $ammoMagazine->addAmmoEntry(new AmmoMissileB(), 40); //add full load of basic missiles
 	    $this->enhancementOptionsEnabled[] = 'AMMO_A';//add enhancement options for other missiles - Class-A
 	    $this->enhancementOptionsEnabled[] = 'AMMO_C';//add enhancement options for other missiles - Class-C
@@ -42,48 +42,48 @@ class TorellanAM extends BaseShip{
 		$this->enhancementOptionsEnabled[] = 'AMMO_X';//add enhancement options for other missiles - Class-X
 		$this->enhancementOptionsEnabled[] = 'AMMO_Z';//add enhancement options for other missiles - Class-Z   					
         
-        $this->addPrimarySystem(new Reactor(4, 20, 0, 0));
-        $this->addPrimarySystem(new CnC(4, 16, 0, 0));
-        $this->addPrimarySystem(new Scanner(4, 16, 4, 8));
-        $this->addPrimarySystem(new Engine(4, 20, 0, 16, 4));
-        $this->addPrimarySystem(new JumpEngine(4, 15, 4, 36));
-        $this->addPrimarySystem(new Hangar(2, 2));
+        $this->addPrimarySystem(1, new Reactor(4, 20, 0, 0));
+        $this->addPrimarySystem(2, new CnC(4, 16, 0, 0));
+        $this->addPrimarySystem(3, new Scanner(4, 16, 4, 8));
+        $this->addPrimarySystem(4, new Engine(4, 20, 0, 16, 4));
+        $this->addPrimarySystem(5, new JumpEngine(4, 15, 4, 36));
+        $this->addPrimarySystem(6, new Hangar(2, 2));
             
-        $this->addFrontSystem(new Thruster(4, 10, 0, 3, 1));
-        $this->addFrontSystem(new Thruster(4, 10, 0, 3, 1));      
-        $this->addFrontSystem(new ParticleCannon(3, 8, 7, 300, 60)); 
-        $this->addFrontSystem(new ParticleCannon(3, 8, 7, 300, 60));
-        $this->addFrontSystem(new PlasmaProjector(3, 8, 5, 300, 60));
+        $this->addFrontSystem(7, new Thruster(4, 10, 0, 3, 1));
+        $this->addFrontSystem(8, new Thruster(4, 10, 0, 3, 1));      
+        $this->addFrontSystem(9, new ParticleCannon(3, 8, 7, 300, 60)); 
+        $this->addFrontSystem(10, new ParticleCannon(3, 8, 7, 300, 60));
+        $this->addFrontSystem(11, new PlasmaProjector(3, 8, 5, 300, 60));
 		
-        $this->addAftSystem(new AmmoMissileRackS(3, 0, 0, 180, 360, $ammoMagazine, false)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
-        $this->addAftSystem(new AmmoMissileRackS(3, 0, 0, 0, 180, $ammoMagazine, false)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
-        $this->addAftSystem(new ParticleCannon(3, 8, 7, 120, 240));
-        $this->addAftSystem(new Thruster(4, 10, 0, 4, 2));
-        $this->addAftSystem(new Thruster(4, 10, 0, 4, 2));
-        $this->addAftSystem(new Thruster(4, 10, 0, 4, 2));
-        $this->addAftSystem(new Thruster(4, 10, 0, 4, 2));       
+        $this->addAftSystem(12, new AmmoMissileRackS(3, 0, 0, 180, 360, $ammoMagazine, false)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
+        $this->addAftSystem(13, new AmmoMissileRackS(3, 0, 0, 0, 180, $ammoMagazine, false)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
+        $this->addAftSystem(14, new ParticleCannon(3, 8, 7, 120, 240));
+        $this->addAftSystem(15, new Thruster(4, 10, 0, 4, 2));
+        $this->addAftSystem(16, new Thruster(4, 10, 0, 4, 2));
+        $this->addAftSystem(17, new Thruster(4, 10, 0, 4, 2));
+        $this->addAftSystem(18, new Thruster(4, 10, 0, 4, 2));       
         
- 		$this->addLeftSystem(new PlasmaProjector(3, 8, 5, 300, 60));
-        $this->addLeftSystem(new TwinArray(2, 6, 2, 180, 360));
-        $this->addLeftSystem(new TwinArray(2, 6, 2, 180, 360));
-        $this->addLeftSystem(new TwinArray(2, 6, 2, 180, 360));        
-        $this->addLeftSystem(new Thruster(4, 10, 0, 3, 3));
-        $this->addLeftSystem(new Thruster(4, 10, 0, 3, 3));
-        $this->addLeftSystem(new Hangar(2, 6));
+ 		$this->addLeftSystem(19, new PlasmaProjector(3, 8, 5, 300, 60));
+        $this->addLeftSystem(20, new TwinArray(2, 6, 2, 180, 360));
+        $this->addLeftSystem(21, new TwinArray(2, 6, 2, 180, 360));
+        $this->addLeftSystem(22, new TwinArray(2, 6, 2, 180, 360));        
+        $this->addLeftSystem(23, new Thruster(4, 10, 0, 3, 3));
+        $this->addLeftSystem(24, new Thruster(4, 10, 0, 3, 3));
+        $this->addLeftSystem(25, new Hangar(2, 6));
 		
- 		$this->addRightSystem(new PlasmaProjector(3, 8, 5, 300, 60));
-        $this->addRightSystem(new TwinArray(2, 6, 2, 0, 180));
-        $this->addRightSystem(new TwinArray(2, 6, 2, 0, 180));
-        $this->addRightSystem(new TwinArray(2, 6, 2, 0, 180));        
-        $this->addRightSystem(new Thruster(4, 10, 0, 3, 4));
-        $this->addRightSystem(new Thruster(4, 10, 0, 3, 4));
-        $this->addRightSystem(new Hangar(2, 6));        
+ 		$this->addRightSystem(26, new PlasmaProjector(3, 8, 5, 300, 60));
+        $this->addRightSystem(27, new TwinArray(2, 6, 2, 0, 180));
+        $this->addRightSystem(28, new TwinArray(2, 6, 2, 0, 180));
+        $this->addRightSystem(29, new TwinArray(2, 6, 2, 0, 180));        
+        $this->addRightSystem(30, new Thruster(4, 10, 0, 3, 4));
+        $this->addRightSystem(31, new Thruster(4, 10, 0, 3, 4));
+        $this->addRightSystem(32, new Hangar(2, 6));        
 		
-        $this->addFrontSystem(new Structure(4, 48));
-        $this->addAftSystem(new Structure(4, 40));
-        $this->addLeftSystem(new Structure(4, 60));
-        $this->addRightSystem(new Structure(4, 60));
-        $this->addPrimarySystem(new Structure(4, 60));
+        $this->addFrontSystem(33, new Structure(4, 48));
+        $this->addAftSystem(34, new Structure(4, 40));
+        $this->addLeftSystem(35, new Structure(4, 60));
+        $this->addRightSystem(36, new Structure(4, 60));
+        $this->addPrimarySystem(38, new Structure(4, 60));
 		
 		$this->hitChart = array(
 			0=> array(

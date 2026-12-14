@@ -25,26 +25,26 @@ class SatyraMCVTest extends MediumShip{
         $this->pivotcost = 1;
         $this->iniativebonus = 6 *5;
 
-        $this->addPrimarySystem(new Reactor(3, 15, 0, -6));
-        $this->addPrimarySystem(new CnC(4, 12, 0, 0));
-        $this->addPrimarySystem(new Scanner(3, 12, 6, 4));
-        $this->addPrimarySystem(new Hangar(3, 1));
-		$this->addPrimarySystem(new Engine(4, 18, 0, 7, 3));
+        $this->addPrimarySystem(0, new Reactor(3, 15, 0, -6));
+        $this->addPrimarySystem(1, new CnC(4, 12, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(3, 12, 6, 4));
+        $this->addPrimarySystem(3, new Hangar(3, 1));
+		$this->addPrimarySystem(4, new Engine(4, 18, 0, 7, 3));
 		//Satyra ships are resistent to EM and laser weapons - reflected by this "shield" system
 		$armor = new SatyraShield(0,1,0,2,0,360); //$armour, $maxhealth, $powerReq, $shieldFactor, $startArc, $endArc
 			$armor->displayName = 'Durable Hull';
-			$this->addPrimarySystem($armor);
+			$this->addPrimarySystem(5, $armor);
 
-		$this->addFrontSystem(new MolecularDisruptor(3, 10, 8, 330, 30));
-		$this->addFrontSystem(new LaserArray(2, 10, 7, 270, 90));
+		$this->addFrontSystem(6, new MolecularDisruptor(3, 10, 8, 330, 30));
+		$this->addFrontSystem(7, new LaserArray(2, 10, 7, 270, 90));
 
 		//technical thrusters - unlimited, like for LCVs		
-		$this->addPrimarySystem(new InvulnerableThruster(99, 99, 0, 99, 3)); //unhitable and with unlimited thrust allowance
-		$this->addPrimarySystem(new InvulnerableThruster(99, 99, 0, 99, 1)); //unhitable and with unlimited thrust allowance
-		$this->addPrimarySystem(new InvulnerableThruster(99, 99, 0, 99, 2)); //unhitable and with unlimited thrust allowance
-		$this->addPrimarySystem(new InvulnerableThruster(99, 99, 0, 99, 4)); //unhitable and with unlimited thrust allowance   
+		$this->addPrimarySystem(8, new InvulnerableThruster(99, 99, 0, 99, 3)); //unhitable and with unlimited thrust allowance
+		$this->addPrimarySystem(9, new InvulnerableThruster(99, 99, 0, 99, 1)); //unhitable and with unlimited thrust allowance
+		$this->addPrimarySystem(10, new InvulnerableThruster(99, 99, 0, 99, 2)); //unhitable and with unlimited thrust allowance
+		$this->addPrimarySystem(11, new InvulnerableThruster(99, 99, 0, 99, 4)); //unhitable and with unlimited thrust allowance   
 
-        $this->addPrimarySystem(new Structure(4, 48));
+        $this->addPrimarySystem(13, new Structure(4, 48));
 
 	//d20 hit chart
 	$this->hitChart = array(

@@ -24,19 +24,19 @@ class Makar extends OSAT{
 
 		$this->enhancementOptionsEnabled[] = 'MARK_FERV'; //To activate Religious Fervor attributes.   
 
-        $this->addPrimarySystem(new OSATCnC(0, 1, 0, 0));
-        $this->addPrimarySystem(new Reactor(5, 9, 0, 0));
-        $this->addPrimarySystem(new Scanner(4, 9, 3, 6));   
-        $this->addAftSystem(new Thruster(4, 6, 0, 0, 2));
+        $this->addPrimarySystem(0, new OSATCnC(0, 1, 0, 0));
+        $this->addPrimarySystem(1, new Reactor(5, 9, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(4, 9, 3, 6));   
+        $this->addAftSystem(3, new Thruster(4, 6, 0, 0, 2));
         
-        $this->addFrontSystem(new PlasmaWaveTorpedo(3, 0, 0, 270, 90));
-        $this->addFrontSystem(new PlasmaWaveTorpedo(3, 0, 0, 270, 90));
-        $this->addFrontSystem(new HeavyPlasma(4, 8, 5, 300, 60));
-        $this->addAftSystem(new ScatterGun(3, 0, 0, 180, 360));
-        $this->addAftSystem(new ScatterGun(3, 0, 0, 0, 180));      
+        $this->addFrontSystem(4, new PlasmaWaveTorpedo(3, 0, 0, 270, 90));
+        $this->addFrontSystem(5, new PlasmaWaveTorpedo(3, 0, 0, 270, 90));
+        $this->addFrontSystem(6, new HeavyPlasma(4, 8, 5, 300, 60));
+        $this->addAftSystem(7, new ScatterGun(3, 0, 0, 180, 360));
+        $this->addAftSystem(8, new ScatterGun(3, 0, 0, 0, 180));      
                 
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addPrimarySystem(new Structure(5, 30));
+        $this->addPrimarySystem(10, new Structure(5, 30));
 
         //Block some enhancements for OSAT units when bought
         Enhancements::nonstandardEnhancementSet($this, 'OSAT');

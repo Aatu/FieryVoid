@@ -25,19 +25,19 @@ class SalbezRevTan extends OSAT{
         $this->pivotcost = 0;	
         $this->iniativebonus = 60;
 
-        $this->addPrimarySystem(new OSATCnC(0, 1, 0, 0));
-        $this->addPrimarySystem(new MediumLaser(3, 6, 5, 300, 60));
-        $this->addPrimarySystem(new NexusRangedSwarmTorpedo(3, 5, 2, 270, 90));
-        $this->addPrimarySystem(new NexusImprovedParticleBeam(2, 3, 1, 0, 360));
-        $this->addPrimarySystem(new NexusImprovedParticleBeam(2, 3, 1, 0, 360));
-        $this->addPrimarySystem(new NexusRangedSwarmTorpedo(3, 5, 2, 270, 90));
-        $this->addPrimarySystem(new MediumLaser(3, 6, 5, 300, 60));
-        $this->addPrimarySystem(new Reactor(4, 14, 0, 0));
-        $this->addPrimarySystem(new Scanner(4, 7, 3, 5));
-        $this->addPrimarySystem(new Thruster(3, 6, 0, 0, 2));
+        $this->addPrimarySystem(0, new OSATCnC(0, 1, 0, 0));
+        $this->addPrimarySystem(1, new MediumLaser(3, 6, 5, 300, 60));
+        $this->addPrimarySystem(2, new NexusRangedSwarmTorpedo(3, 5, 2, 270, 90));
+        $this->addPrimarySystem(3, new NexusImprovedParticleBeam(2, 3, 1, 0, 360));
+        $this->addPrimarySystem(4, new NexusImprovedParticleBeam(2, 3, 1, 0, 360));
+        $this->addPrimarySystem(5, new NexusRangedSwarmTorpedo(3, 5, 2, 270, 90));
+        $this->addPrimarySystem(6, new MediumLaser(3, 6, 5, 300, 60));
+        $this->addPrimarySystem(7, new Reactor(4, 14, 0, 0));
+        $this->addPrimarySystem(8, new Scanner(4, 7, 3, 5));
+        $this->addPrimarySystem(9, new Thruster(3, 6, 0, 0, 2));
                 
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addPrimarySystem(new Structure(4, 36));
+        $this->addPrimarySystem(11, new Structure(4, 36));
 
         //Block some enhancements for OSAT units when bought
         Enhancements::nonstandardEnhancementSet($this, 'OSAT');

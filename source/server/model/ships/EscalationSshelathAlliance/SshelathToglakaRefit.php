@@ -28,26 +28,26 @@ class SshelathToglakaRefit extends MediumShip{
         $this->pivotcost = 1;
         $this->iniativebonus = 60;
         
-        $this->addPrimarySystem(new Reactor(2, 8, 0, 0));
-        $this->addPrimarySystem(new CnC(3, 6, 0, 0));
-        $this->addPrimarySystem(new Scanner(3, 8, 2, 4));
-        $this->addPrimarySystem(new Engine(3, 9, 0, 6, 2));
-        $this->addPrimarySystem(new Hangar(2, 2, 1));
-        $this->addPrimarySystem(new Thruster(2, 8, 0, 3, 3));
-        $this->addPrimarySystem(new Thruster(2, 8, 0, 3, 4));        
+        $this->addPrimarySystem(0, new Reactor(2, 8, 0, 0));
+        $this->addPrimarySystem(1, new CnC(3, 6, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(3, 8, 2, 4));
+        $this->addPrimarySystem(3, new Engine(3, 9, 0, 6, 2));
+        $this->addPrimarySystem(4, new Hangar(2, 2, 1));
+        $this->addPrimarySystem(5, new Thruster(2, 8, 0, 3, 3));
+        $this->addPrimarySystem(6, new Thruster(2, 8, 0, 3, 4));        
         
 
-		$this->addFrontSystem(new EWLightGaussCannon(3, 6, 3, 300, 60));
-		$this->addFrontSystem(new EWLightGaussCannon(3, 6, 3, 300, 60));
-		$this->addFrontSystem(new LightParticleBeamShip(1, 2, 1, 270, 90));
-		$this->addFrontSystem(new LightParticleBeamShip(1, 2, 1, 270, 90));
-        $this->addFrontSystem(new Thruster(2, 10, 0, 3, 1));
+		$this->addFrontSystem(7, new EWLightGaussCannon(3, 6, 3, 300, 60));
+		$this->addFrontSystem(8, new EWLightGaussCannon(3, 6, 3, 300, 60));
+		$this->addFrontSystem(9, new LightParticleBeamShip(1, 2, 1, 270, 90));
+		$this->addFrontSystem(10, new LightParticleBeamShip(1, 2, 1, 270, 90));
+        $this->addFrontSystem(11, new Thruster(2, 10, 0, 3, 1));
 	    
-		$this->addAftSystem(new LightParticleBeamShip(1, 2, 1, 60, 300));
-        $this->addAftSystem(new Thruster(2, 8, 0, 3, 2));    
-        $this->addAftSystem(new Thruster(2, 8, 0, 3, 2));    
+		$this->addAftSystem(12, new LightParticleBeamShip(1, 2, 1, 60, 300));
+        $this->addAftSystem(13, new Thruster(2, 8, 0, 3, 2));    
+        $this->addAftSystem(14, new Thruster(2, 8, 0, 3, 2));    
        
-        $this->addPrimarySystem(new Structure(3, 33));
+        $this->addPrimarySystem(16, new Structure(3, 33));
 
 	//d20 hit chart
 	$this->hitChart = array(

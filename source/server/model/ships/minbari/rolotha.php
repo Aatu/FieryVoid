@@ -23,24 +23,24 @@ class Rolotha extends MediumShip{
 	    $this->isCombatUnit = false; //not a combat unit, it will never be present in a regular battlegroup
         //$this->fighters = array("flyers"=>2);
 
-        $this->addPrimarySystem(new Reactor(5, 17, 0, 4));
-        $this->addPrimarySystem(new CnC(3, 8, 0, 0));
-        $this->addPrimarySystem(new Scanner(5, 14, 4, 5));
-        $this->addPrimarySystem(new Engine(3, 11, 0, 8, 3));
-		$this->addPrimarySystem(new Hangar(4, 2, 2));
-		$this->addPrimarySystem(new GraviticThruster(4, 12, 0, 4, 3));
-		$this->addPrimarySystem(new GraviticThruster(4, 12, 0, 4, 4));
-		$this->addPrimarySystem(new TractorBeam(4, 10, 0, 0));
-		$this->addPrimarySystem(new CargoBay(2, 60));
-		$this->addPrimarySystem(new CargoBay(2, 60));
-		$this->addPrimarySystem(new FusionCannon(3, 8, 1, 180, 0));
-		$this->addPrimarySystem(new FusionCannon(3, 8, 1, 0, 180));
+        $this->addPrimarySystem(0, new Reactor(5, 17, 0, 4));
+        $this->addPrimarySystem(1, new CnC(3, 8, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(5, 14, 4, 5));
+        $this->addPrimarySystem(3, new Engine(3, 11, 0, 8, 3));
+		$this->addPrimarySystem(4, new Hangar(4, 2, 2));
+		$this->addPrimarySystem(5, new GraviticThruster(4, 12, 0, 4, 3));
+		$this->addPrimarySystem(6, new GraviticThruster(4, 12, 0, 4, 4));
+		$this->addPrimarySystem(7, new TractorBeam(4, 10, 0, 0));
+		$this->addPrimarySystem(8, new CargoBay(2, 60));
+		$this->addPrimarySystem(9, new CargoBay(2, 60));
+		$this->addPrimarySystem(10, new FusionCannon(3, 8, 1, 180, 0));
+		$this->addPrimarySystem(11, new FusionCannon(3, 8, 1, 0, 180));
 		
-        $this->addFrontSystem(new GraviticThruster(4, 14, 0, 6, 1));
+        $this->addFrontSystem(12, new GraviticThruster(4, 14, 0, 6, 1));
 
-        $this->addAftSystem(new GraviticThruster(4, 22, 0, 8, 2));
+        $this->addAftSystem(13, new GraviticThruster(4, 22, 0, 8, 2));
 
-        $this->addPrimarySystem(new Structure( 5, 45));
+        $this->addPrimarySystem(15, new Structure( 5, 45));
 		
 		$this->hitChart = array(
             0=> array(

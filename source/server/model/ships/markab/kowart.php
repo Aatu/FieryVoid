@@ -24,37 +24,37 @@ class Kowart extends BaseShip{
 		$this->fighters = array("medical shuttles"=>8);         
 		//actually a very, very special humanitarian ship - see Variants 3 for details
         
-        $this->addPrimarySystem(new Reactor(4, 15, 0, 0));
-        $this->addPrimarySystem(new CnC(4, 12, 0, 0));
-        $this->addPrimarySystem(new Scanner(4, 16, 6, 5));
-        $this->addPrimarySystem(new Engine(4, 18, 0, 10, 3));
-        $this->addPrimarySystem(new Hangar(4, 8, 2, 0, 'shuttles'));
+        $this->addPrimarySystem(0, new Reactor(4, 15, 0, 0));
+        $this->addPrimarySystem(1, new CnC(4, 12, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(4, 16, 6, 5));
+        $this->addPrimarySystem(3, new Engine(4, 18, 0, 10, 3));
+        $this->addPrimarySystem(4, new Hangar(4, 8, 2, 0, 'shuttles'));
         
-        $this->addFrontSystem(new Thruster(3, 10, 0, 3, 1));
-        $this->addFrontSystem(new Thruster(3, 10, 0, 3, 1));
-        $this->addFrontSystem(new ScatterGun(2, 0, 0, 270, 90));
-        $this->addFrontSystem(new CargoBay(3, 36));
-        $this->addFrontSystem(new Hangar(4, 4));
+        $this->addFrontSystem(5, new Thruster(3, 10, 0, 3, 1));
+        $this->addFrontSystem(6, new Thruster(3, 10, 0, 3, 1));
+        $this->addFrontSystem(7, new ScatterGun(2, 0, 0, 270, 90));
+        $this->addFrontSystem(8, new CargoBay(3, 36));
+        $this->addFrontSystem(9, new Hangar(4, 4));
         
-        $this->addAftSystem(new Thruster(3, 15, 0, 5, 2));
-        $this->addAftSystem(new Thruster(3, 15, 0, 5, 2));
-	$this->addAftSystem(new CargoBay(3, 16));
-	$this->addAftSystem(new CargoBay(3, 40));
-	$this->addAftSystem(new CargoBay(3, 16));
-	$this->addAftSystem(new ScatterGun(2, 0, 0, 90, 270));
+        $this->addAftSystem(10, new Thruster(3, 15, 0, 5, 2));
+        $this->addAftSystem(11, new Thruster(3, 15, 0, 5, 2));
+	$this->addAftSystem(12, new CargoBay(3, 16));
+	$this->addAftSystem(13, new CargoBay(3, 40));
+	$this->addAftSystem(14, new CargoBay(3, 16));
+	$this->addAftSystem(15, new ScatterGun(2, 0, 0, 90, 270));
 		
-	$this->addLeftSystem(new ScatterGun(2, 0, 0, 180, 60));
-        $this->addLeftSystem(new Thruster(3, 13, 0, 4, 3));
+	$this->addLeftSystem(16, new ScatterGun(2, 0, 0, 180, 60));
+        $this->addLeftSystem(17, new Thruster(3, 13, 0, 4, 3));
         
-        $this->addRightSystem(new ScatterGun(2, 0, 0, 300, 180));
-        $this->addRightSystem(new Thruster(3, 13, 0, 4, 4));
+        $this->addRightSystem(18, new ScatterGun(2, 0, 0, 300, 180));
+        $this->addRightSystem(19, new Thruster(3, 13, 0, 4, 4));
         
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure( 4, 48));
-        $this->addAftSystem(new Structure( 4, 40));
-        $this->addLeftSystem(new Structure( 4, 56));
-        $this->addRightSystem(new Structure( 4, 56));
-        $this->addPrimarySystem(new Structure( 4, 40));
+        $this->addFrontSystem(20, new Structure( 4, 48));
+        $this->addAftSystem(21, new Structure( 4, 40));
+        $this->addLeftSystem(22, new Structure( 4, 56));
+        $this->addRightSystem(23, new Structure( 4, 56));
+        $this->addPrimarySystem(25, new Structure( 4, 40));
     
         $this->hitChart = array(
             0=> array(

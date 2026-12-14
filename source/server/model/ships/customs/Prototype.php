@@ -34,107 +34,107 @@ class Prototype extends BaseShip{
 	    
 		$this->iniativebonus = 1*5; 
          
-        $this->addPrimarySystem(new Reactor(7, 36, 0, 0));
-        $this->addPrimarySystem(new CnC(8, 24, 0, 0));
+        $this->addPrimarySystem(0, new Reactor(7, 36, 0, 0));
+        $this->addPrimarySystem(1, new CnC(8, 24, 0, 0));
   //      $this->addPrimarySystem(new Scanner(6, 24, 5, 9));
 		$sensors = new Scanner(6, 24, 5, 9);
 		$sensors->markImproved();
-		$this->addPrimarySystem($sensors);        
-        $this->addPrimarySystem(new Engine(6, 28, 0, 10, 3));
-		$this->addPrimarySystem(new Hangar(6, 34));
-        $this->addPrimarySystem(new JumpEngine(6, 24, 3, 24));
+		$this->addPrimarySystem(2, $sensors);        
+        $this->addPrimarySystem(3, new Engine(6, 28, 0, 10, 3));
+		$this->addPrimarySystem(4, new Hangar(6, 34));
+        $this->addPrimarySystem(5, new JumpEngine(6, 24, 3, 24));
 	    
 		
 		
 		$diffuserPort = new EnergyDiffuser(5, 12, 4, 270, 0);//($armour, $maxhealth, $dissipation, $startArc, $endArc)
 		$tendril=new DiffuserTendril(20,'L');//absorbtion capacity,side
 		$diffuserPort->addTendril($tendril);
-		$this->addFrontSystem($tendril);
+		$this->addFrontSystem(6, $tendril);
 		$tendril=new DiffuserTendril(20,'L');//absorbtion capacity,side
 		$diffuserPort->addTendril($tendril);
-		$this->addFrontSystem($tendril);
-        $this->addFrontSystem($diffuserPort);		
+		$this->addFrontSystem(7, $tendril);
+        $this->addFrontSystem(8, $diffuserPort);		
 		
 		$diffuserStbd = new EnergyDiffuser(5, 12, 4, 0, 90);//($armour, $maxhealth, $dissipation, $startArc, $endArc)
 		$tendril=new DiffuserTendril(20,'R');//absorbtion capacity,side
 		$diffuserStbd->addTendril($tendril);
-		$this->addFrontSystem($tendril);
+		$this->addFrontSystem(9, $tendril);
 		$tendril=new DiffuserTendril(20,'R');//absorbtion capacity,side
 		$diffuserStbd->addTendril($tendril);
-		$this->addFrontSystem($tendril);
-        $this->addFrontSystem($diffuserStbd);
+		$this->addFrontSystem(10, $tendril);
+        $this->addFrontSystem(11, $diffuserStbd);
 		
-        $this->addFrontSystem(new Thruster(4, 15, 0, 5, 1));
-        $this->addFrontSystem(new Thruster(4, 15, 0, 5, 1));
-		$this->addFrontSystem(new MolecularSlicerBeamL(5, 0, 0, 300, 0));
-		$this->addFrontSystem(new MolecularSlicerBeamL(5, 0, 0, 330, 30));
-		$this->addFrontSystem(new MolecularSlicerBeamL(5, 0, 0, 0, 60));		
-		$this->addFrontSystem(new PhasingPulseCannonH(4, 0, 0, 300, 0));
-		$this->addFrontSystem(new PhasingPulseCannonH(4, 0, 0, 0, 60));
-        $this->addFrontSystem(new InterceptorMkII(2, 4, 2, 240, 60));
-        $this->addFrontSystem(new InterceptorMkII(2, 4, 2, 300, 120));
+        $this->addFrontSystem(12, new Thruster(4, 15, 0, 5, 1));
+        $this->addFrontSystem(13, new Thruster(4, 15, 0, 5, 1));
+		$this->addFrontSystem(14, new MolecularSlicerBeamL(5, 0, 0, 300, 0));
+		$this->addFrontSystem(15, new MolecularSlicerBeamL(5, 0, 0, 330, 30));
+		$this->addFrontSystem(16, new MolecularSlicerBeamL(5, 0, 0, 0, 60));		
+		$this->addFrontSystem(17, new PhasingPulseCannonH(4, 0, 0, 300, 0));
+		$this->addFrontSystem(18, new PhasingPulseCannonH(4, 0, 0, 0, 60));
+        $this->addFrontSystem(19, new InterceptorMkII(2, 4, 2, 240, 60));
+        $this->addFrontSystem(20, new InterceptorMkII(2, 4, 2, 300, 120));
 	    
 
-		$this->addAftSystem(new Thruster(4, 12, 0, 3, 2));
-		$this->addAftSystem(new Thruster(4, 12, 0, 3, 2));
-        $this->addAftSystem(new Thruster(3, 7, 0, 2, 2));
-		$this->addAftSystem(new Thruster(3, 7, 0, 2, 2));		
-        $this->addAftSystem(new Thruster(4, 12, 0, 3, 2));
-		$this->addAftSystem(new Thruster(4, 12, 0, 3, 2));
+		$this->addAftSystem(21, new Thruster(4, 12, 0, 3, 2));
+		$this->addAftSystem(22, new Thruster(4, 12, 0, 3, 2));
+        $this->addAftSystem(23, new Thruster(3, 7, 0, 2, 2));
+		$this->addAftSystem(24, new Thruster(3, 7, 0, 2, 2));		
+        $this->addAftSystem(25, new Thruster(4, 12, 0, 3, 2));
+		$this->addAftSystem(26, new Thruster(4, 12, 0, 3, 2));
 		
-		$this->addAftSystem(new MolecularSlicerBeamL(5, 0, 0, 150, 210));
-		$this->addAftSystem(new PhasingPulseCannonH(4, 0, 0, 180, 240));
-		$this->addAftSystem(new PhasingPulseCannonH(4, 0, 0, 120, 180));
-        $this->addAftSystem(new InterceptorMkII(2, 4, 2, 120, 300));
-        $this->addAftSystem(new InterceptorMkII(2, 4, 2, 60, 240));
+		$this->addAftSystem(27, new MolecularSlicerBeamL(5, 0, 0, 150, 210));
+		$this->addAftSystem(28, new PhasingPulseCannonH(4, 0, 0, 180, 240));
+		$this->addAftSystem(29, new PhasingPulseCannonH(4, 0, 0, 120, 180));
+        $this->addAftSystem(30, new InterceptorMkII(2, 4, 2, 120, 300));
+        $this->addAftSystem(31, new InterceptorMkII(2, 4, 2, 60, 240));
 				
 		$diffuserPort = new EnergyDiffuser(5, 12, 4, 180, 270);//($armour, $maxhealth, $dissipation, $startArc, $endArc)
 		$tendril=new DiffuserTendril(20,'L');//absorbtion capacity,side
 		$diffuserPort->addTendril($tendril);
-		$this->addAftSystem($tendril);
+		$this->addAftSystem(32, $tendril);
 		$tendril=new DiffuserTendril(20,'L');//absorbtion capacity,side
 		$diffuserPort->addTendril($tendril);
-		$this->addAftSystem($tendril);
-        $this->addAftSystem($diffuserPort);		
+		$this->addAftSystem(33, $tendril);
+        $this->addAftSystem(34, $diffuserPort);		
 		
 		$diffuserStbd = new EnergyDiffuser(5, 12, 4, 90, 180);//($armour, $maxhealth, $dissipation, $startArc, $endArc)
 		$tendril=new DiffuserTendril(20,'R');//absorbtion capacity,side
 		$diffuserStbd->addTendril($tendril);
-		$this->addAftSystem($tendril);
+		$this->addAftSystem(35, $tendril);
 		$tendril=new DiffuserTendril(20,'R');//absorbtion capacity,side
 		$diffuserStbd->addTendril($tendril);
-		$this->addAftSystem($tendril);
-        $this->addAftSystem($diffuserStbd);
+		$this->addAftSystem(36, $tendril);
+        $this->addAftSystem(37, $diffuserStbd);
 		
         
-		$this->addLeftSystem(new Thruster(5, 24, 0, 6, 3));
-        $this->addLeftSystem(new MultiphasedCutterL(3, 0, 0, 180, 0));
-        $this->addLeftSystem(new MultiphasedCutterL(3, 0, 0, 180, 0));
-        $this->addLeftSystem(new MultiphasedCutterL(3, 0, 0, 180, 0));
-        $this->addLeftSystem(new MultiphasedCutterL(3, 0, 0, 180, 0));
-        $this->addLeftSystem(new MultiphasedCutterL(3, 0, 0, 180, 0));
-        $this->addLeftSystem(new MultiphasedCutterL(3, 0, 0, 180, 0));
-        $this->addLeftSystem(new MultiphasedCutterL(3, 0, 0, 180, 0));
-        $this->addLeftSystem(new MultiphasedCutterL(3, 0, 0, 180, 0));
-        $this->addLeftSystem(new InterceptorMkII(2, 4, 2, 180, 0));
+		$this->addLeftSystem(38, new Thruster(5, 24, 0, 6, 3));
+        $this->addLeftSystem(39, new MultiphasedCutterL(3, 0, 0, 180, 0));
+        $this->addLeftSystem(40, new MultiphasedCutterL(3, 0, 0, 180, 0));
+        $this->addLeftSystem(41, new MultiphasedCutterL(3, 0, 0, 180, 0));
+        $this->addLeftSystem(42, new MultiphasedCutterL(3, 0, 0, 180, 0));
+        $this->addLeftSystem(43, new MultiphasedCutterL(3, 0, 0, 180, 0));
+        $this->addLeftSystem(44, new MultiphasedCutterL(3, 0, 0, 180, 0));
+        $this->addLeftSystem(45, new MultiphasedCutterL(3, 0, 0, 180, 0));
+        $this->addLeftSystem(46, new MultiphasedCutterL(3, 0, 0, 180, 0));
+        $this->addLeftSystem(47, new InterceptorMkII(2, 4, 2, 180, 0));
 	    
-        $this->addRightSystem(new Thruster(5, 24, 0, 6, 4));
-        $this->addRightSystem(new MultiphasedCutterL(3, 0, 0, 0, 180));
-        $this->addRightSystem(new MultiphasedCutterL(3, 0, 0, 0, 180));
-        $this->addRightSystem(new MultiphasedCutterL(3, 0, 0, 0, 180));
-        $this->addRightSystem(new MultiphasedCutterL(3, 0, 0, 0, 180));
-        $this->addRightSystem(new MultiphasedCutterL(3, 0, 0, 0, 180));
-        $this->addRightSystem(new MultiphasedCutterL(3, 0, 0, 0, 180));
-        $this->addRightSystem(new MultiphasedCutterL(3, 0, 0, 0, 180));
-        $this->addRightSystem(new MultiphasedCutterL(3, 0, 0, 0, 180));                
-        $this->addRightSystem(new InterceptorMkII(2, 4, 2, 0, 180));
+        $this->addRightSystem(48, new Thruster(5, 24, 0, 6, 4));
+        $this->addRightSystem(49, new MultiphasedCutterL(3, 0, 0, 0, 180));
+        $this->addRightSystem(50, new MultiphasedCutterL(3, 0, 0, 0, 180));
+        $this->addRightSystem(51, new MultiphasedCutterL(3, 0, 0, 0, 180));
+        $this->addRightSystem(52, new MultiphasedCutterL(3, 0, 0, 0, 180));
+        $this->addRightSystem(53, new MultiphasedCutterL(3, 0, 0, 0, 180));
+        $this->addRightSystem(54, new MultiphasedCutterL(3, 0, 0, 0, 180));
+        $this->addRightSystem(55, new MultiphasedCutterL(3, 0, 0, 0, 180));
+        $this->addRightSystem(56, new MultiphasedCutterL(3, 0, 0, 0, 180));                
+        $this->addRightSystem(57, new InterceptorMkII(2, 4, 2, 0, 180));
         
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure( 6, 72));
-        $this->addAftSystem(new Structure( 5, 60 ));
-        $this->addLeftSystem(new Structure( 5, 85));
-        $this->addRightSystem(new Structure( 5, 85));
-        $this->addPrimarySystem(new Structure( 6, 66));
+        $this->addFrontSystem(58, new Structure( 6, 72));
+        $this->addAftSystem(59, new Structure( 5, 60 ));
+        $this->addLeftSystem(60, new Structure( 5, 85));
+        $this->addRightSystem(61, new Structure( 5, 85));
+        $this->addPrimarySystem(63, new Structure( 6, 66));
 		
 		
 		$this->hitChart = array(

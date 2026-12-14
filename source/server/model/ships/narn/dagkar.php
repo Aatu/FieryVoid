@@ -26,41 +26,41 @@ class Dagkar extends MediumShip{
 		//$this->messageOP = array(2 => 'Taking more than 6 Energy Mines moves a fleet into Superior Tier.');           
 		$this->outOfTier = array('EMINE'=>6);
         
-        $this->addPrimarySystem(new Reactor(4, 18, 0, 0));
-        $this->addPrimarySystem(new CnC(5, 12, 0, 0));
-        $this->addPrimarySystem(new Scanner(4, 15, 3, 6));
-        $this->addPrimarySystem(new Engine(4, 16, 0, 10, 3));
-        $this->addPrimarySystem(new Hangar(4, 2, 1));
-        $this->addPrimarySystem(new Thruster(4, 13, 0, 4, 3));
-        $this->addPrimarySystem(new Thruster(4, 13, 0, 4, 4));
+        $this->addPrimarySystem(0, new Reactor(4, 18, 0, 0));
+        $this->addPrimarySystem(1, new CnC(5, 12, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(4, 15, 3, 6));
+        $this->addPrimarySystem(3, new Engine(4, 16, 0, 10, 3));
+        $this->addPrimarySystem(4, new Hangar(4, 2, 1));
+        $this->addPrimarySystem(5, new Thruster(4, 13, 0, 4, 3));
+        $this->addPrimarySystem(6, new Thruster(4, 13, 0, 4, 4));
         
 
         
         //front
-        $this->addFrontSystem(new Thruster(4, 10, 0, 3, 1));
-        $this->addFrontSystem(new Thruster(4, 10, 0, 3, 1));
+        $this->addFrontSystem(7, new Thruster(4, 10, 0, 3, 1));
+        $this->addFrontSystem(8, new Thruster(4, 10, 0, 3, 1));
 
-        $this->addFrontSystem(new EnergyMine(4, 5, 4, 300, 60));
-        $this->addFrontSystem(new EnergyMine(4, 5, 4, 300, 60));
-        $this->addFrontSystem(new EnergyMine(4, 5, 4, 300, 60));
-        $this->addFrontSystem(new EnergyMine(4, 5, 4, 300, 60));
-        $this->addFrontSystem(new EnergyMine(4, 5, 4, 300, 60));
-        $this->addFrontSystem(new EnergyMine(4, 5, 4, 300, 60));
-        $this->addFrontSystem(new IonTorpedo(4, 5, 4, 300, 60));
-        $this->addFrontSystem(new IonTorpedo(4, 5, 4, 300, 60));
-        $this->addFrontSystem(new IonTorpedo(4, 5, 4, 300, 60));
-        $this->addFrontSystem(new IonTorpedo(4, 5, 4, 300, 60));
-        $this->addFrontSystem(new IonTorpedo(4, 5, 4, 300, 60));
-        $this->addFrontSystem(new IonTorpedo(4, 5, 4, 300, 60));
+        $this->addFrontSystem(9, new EnergyMine(4, 5, 4, 300, 60));
+        $this->addFrontSystem(10, new EnergyMine(4, 5, 4, 300, 60));
+        $this->addFrontSystem(11, new EnergyMine(4, 5, 4, 300, 60));
+        $this->addFrontSystem(12, new EnergyMine(4, 5, 4, 300, 60));
+        $this->addFrontSystem(13, new EnergyMine(4, 5, 4, 300, 60));
+        $this->addFrontSystem(14, new EnergyMine(4, 5, 4, 300, 60));
+        $this->addFrontSystem(15, new IonTorpedo(4, 5, 4, 300, 60));
+        $this->addFrontSystem(16, new IonTorpedo(4, 5, 4, 300, 60));
+        $this->addFrontSystem(17, new IonTorpedo(4, 5, 4, 300, 60));
+        $this->addFrontSystem(18, new IonTorpedo(4, 5, 4, 300, 60));
+        $this->addFrontSystem(19, new IonTorpedo(4, 5, 4, 300, 60));
+        $this->addFrontSystem(20, new IonTorpedo(4, 5, 4, 300, 60));
         
         //aft
 
-        $this->addAftSystem(new Thruster(4, 10, 0, 5, 2));
-        $this->addAftSystem(new Thruster(4, 10, 0, 5, 2));
+        $this->addAftSystem(21, new Thruster(4, 10, 0, 5, 2));
+        $this->addAftSystem(22, new Thruster(4, 10, 0, 5, 2));
         
 
         //structures
-        $this->addPrimarySystem(new Structure(4, 55));
+        $this->addPrimarySystem(24, new Structure(4, 55));
         
 		
 		$this->hitChart = array(

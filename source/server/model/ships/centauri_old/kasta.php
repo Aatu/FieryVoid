@@ -25,43 +25,43 @@ class Kasta extends BaseShip{
         $this->occurence = "uncommon";
         
          
-        $this->addPrimarySystem(new Reactor(6, 16, 0, 4));
-        $this->addPrimarySystem(new CnC(6, 14, 0, 0));
-        $this->addPrimarySystem(new Scanner(5, 22, 4, 8));
-        $this->addPrimarySystem(new Engine(5, 18, 0, 9, 3));
-		$this->addPrimarySystem(new Hangar(4, 2, 2));		
+        $this->addPrimarySystem(0, new Reactor(6, 16, 0, 4));
+        $this->addPrimarySystem(1, new CnC(6, 14, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(5, 22, 4, 8));
+        $this->addPrimarySystem(3, new Engine(5, 18, 0, 9, 3));
+		$this->addPrimarySystem(4, new Hangar(4, 2, 2));		
         
-        $this->addFrontSystem(new Thruster(4, 10, 0, 4, 1));
-        $this->addFrontSystem(new Thruster(4, 10, 0, 4, 1));
-        $this->addFrontSystem(new Hangar(4, 12, 6));      
-        $this->addFrontSystem(new LightParticleBeamShip(2, 2, 1, 270, 90));   
-        $this->addFrontSystem(new LightParticleBeamShip(2, 2, 1, 270, 90));   
+        $this->addFrontSystem(5, new Thruster(4, 10, 0, 4, 1));
+        $this->addFrontSystem(6, new Thruster(4, 10, 0, 4, 1));
+        $this->addFrontSystem(7, new Hangar(4, 12, 6));      
+        $this->addFrontSystem(8, new LightParticleBeamShip(2, 2, 1, 270, 90));   
+        $this->addFrontSystem(9, new LightParticleBeamShip(2, 2, 1, 270, 90));   
 		
-        $this->addAftSystem(new Thruster(2, 10, 0, 3, 2));
-        $this->addAftSystem(new Thruster(3, 12, 0, 3, 2));
-        $this->addAftSystem(new Thruster(2, 10, 0, 3, 2));
-        $this->addAftSystem(new JumpEngine(5, 25, 3, 20));
+        $this->addAftSystem(10, new Thruster(2, 10, 0, 3, 2));
+        $this->addAftSystem(11, new Thruster(3, 12, 0, 3, 2));
+        $this->addAftSystem(12, new Thruster(2, 10, 0, 3, 2));
+        $this->addAftSystem(13, new JumpEngine(5, 25, 3, 20));
         
-	$this->addLeftSystem(new Thruster(4, 14, 0, 5, 3));
-        $this->addLeftSystem(new AssaultLaser(3, 6, 4, 300, 360));
-	$this->addLeftSystem(new LightParticleBeamShip(2, 2, 1, 180, 360));
-        $this->addLeftSystem(new LightParticleBeamShip(2, 2, 1, 180, 360));
-        $this->addLeftSystem(new LightParticleBeamShip(2, 2, 1, 180, 360));
+	$this->addLeftSystem(14, new Thruster(4, 14, 0, 5, 3));
+        $this->addLeftSystem(15, new AssaultLaser(3, 6, 4, 300, 360));
+	$this->addLeftSystem(16, new LightParticleBeamShip(2, 2, 1, 180, 360));
+        $this->addLeftSystem(17, new LightParticleBeamShip(2, 2, 1, 180, 360));
+        $this->addLeftSystem(18, new LightParticleBeamShip(2, 2, 1, 180, 360));
         		
-	$this->addRightSystem(new Thruster(4, 14, 0, 5, 4));
-        $this->addRightSystem(new AssaultLaser(3, 6, 4, 0, 60));
-        $this->addRightSystem(new LightParticleBeamShip(2, 2, 1, 0, 180));
-        $this->addRightSystem(new LightParticleBeamShip(2, 2, 1, 0, 180));
-        $this->addRightSystem(new LightParticleBeamShip(2, 2, 1, 0, 180));
+	$this->addRightSystem(19, new Thruster(4, 14, 0, 5, 4));
+        $this->addRightSystem(20, new AssaultLaser(3, 6, 4, 0, 60));
+        $this->addRightSystem(21, new LightParticleBeamShip(2, 2, 1, 0, 180));
+        $this->addRightSystem(22, new LightParticleBeamShip(2, 2, 1, 0, 180));
+        $this->addRightSystem(23, new LightParticleBeamShip(2, 2, 1, 0, 180));
 	
         
         
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure( 5, 38));
-        $this->addAftSystem(new Structure( 4, 36));
-        $this->addLeftSystem(new Structure( 4, 40));
-        $this->addRightSystem(new Structure( 4, 40));
-        $this->addPrimarySystem(new Structure( 5, 40));
+        $this->addFrontSystem(24, new Structure( 5, 38));
+        $this->addAftSystem(25, new Structure( 4, 36));
+        $this->addLeftSystem(26, new Structure( 4, 40));
+        $this->addRightSystem(27, new Structure( 4, 40));
+        $this->addPrimarySystem(29, new Structure( 5, 40));
 		
 	    
 	//d20 hit chart

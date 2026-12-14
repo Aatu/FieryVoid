@@ -22,26 +22,26 @@ class MitocJomic extends MediumShip{
         $this->pivotcost = 1;
         $this->iniativebonus = 13*5;
 
-		$this->addPrimarySystem(new Reactor(4, 11, 0, 0));
-		$this->addPrimarySystem(new CnC(5, 9, 0, 0));
-		$this->addPrimarySystem(new Scanner(4, 10, 4, 5));
-		$this->addPrimarySystem(new Engine(4, 11, 0, 6, 1));
-		$this->addPrimarySystem(new Hangar(3, 2,1));
-		$this->addPrimarySystem(new Thruster(4, 10, 0, 3, 3));
-		$this->addPrimarySystem(new Thruster(4, 10, 0, 3, 4));
+		$this->addPrimarySystem(0, new Reactor(4, 11, 0, 0));
+		$this->addPrimarySystem(1, new CnC(5, 9, 0, 0));
+		$this->addPrimarySystem(2, new Scanner(4, 10, 4, 5));
+		$this->addPrimarySystem(3, new Engine(4, 11, 0, 6, 1));
+		$this->addPrimarySystem(4, new Hangar(3, 2,1));
+		$this->addPrimarySystem(5, new Thruster(4, 10, 0, 3, 3));
+		$this->addPrimarySystem(6, new Thruster(4, 10, 0, 3, 4));
 
-        $this->addFrontSystem(new Thruster(4, 15, 0, 4, 1));
-		$this->addFrontSystem(new LightParticleCannon(2, 6, 5, 240, 360));
-		$this->addFrontSystem(new MediumPlasma(3, 5, 3, 300, 60));
-		$this->addFrontSystem(new MediumPlasma(3, 5, 3, 300, 60));
-		$this->addFrontSystem(new LightParticleCannon(2, 6, 5, 0, 120));
+        $this->addFrontSystem(7, new Thruster(4, 15, 0, 4, 1));
+		$this->addFrontSystem(8, new LightParticleCannon(2, 6, 5, 240, 360));
+		$this->addFrontSystem(9, new MediumPlasma(3, 5, 3, 300, 60));
+		$this->addFrontSystem(10, new MediumPlasma(3, 5, 3, 300, 60));
+		$this->addFrontSystem(11, new LightParticleCannon(2, 6, 5, 0, 120));
                 
-        $this->addAftSystem(new Thruster(4, 18, 0, 6, 2));
-        $this->addAftSystem(new LightParticleBeamShip(1, 2, 1, 180, 360));
-        $this->addAftSystem(new LightParticleBeamShip(1, 2, 1, 90, 270));
-        $this->addAftSystem(new LightParticleBeamShip(1, 2, 1, 0, 180));
+        $this->addAftSystem(12, new Thruster(4, 18, 0, 6, 2));
+        $this->addAftSystem(13, new LightParticleBeamShip(1, 2, 1, 180, 360));
+        $this->addAftSystem(14, new LightParticleBeamShip(1, 2, 1, 90, 270));
+        $this->addAftSystem(15, new LightParticleBeamShip(1, 2, 1, 0, 180));
  
-		$this->addPrimarySystem(new Structure(5, 44));
+		$this->addPrimarySystem(17, new Structure(5, 44));
  
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
 

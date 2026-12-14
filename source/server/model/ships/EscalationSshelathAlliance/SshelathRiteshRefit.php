@@ -27,21 +27,21 @@ class SshelathRiteshRefit extends OSAT{
 
         //ammo magazine itself (AND its missile options)
         $ammoMagazine = new AmmoMagazine(24); //pass magazine capacity - 60 rounds per launcher
-        $this->addPrimarySystem($ammoMagazine); //fit to ship immediately
+        $this->addPrimarySystem(0, $ammoMagazine); //fit to ship immediately
         $ammoMagazine->addAmmoEntry(new AmmoMissileB(), 24); //add full load of basic missiles
 
-        $this->addFrontSystem(new AmmoMissileRackSO(2, 0, 0, 270, 90, $ammoMagazine, true)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
-        $this->addFrontSystem(new AmmoMissileRackSO(2, 0, 0, 270, 90, $ammoMagazine, true)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
-		$this->addFrontSystem(new EWDefenseLaser(0, 2, 1, 0, 360));
-		$this->addFrontSystem(new EWDefenseLaser(0, 2, 1, 0, 360));
+        $this->addFrontSystem(1, new AmmoMissileRackSO(2, 0, 0, 270, 90, $ammoMagazine, true)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
+        $this->addFrontSystem(2, new AmmoMissileRackSO(2, 0, 0, 270, 90, $ammoMagazine, true)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
+		$this->addFrontSystem(3, new EWDefenseLaser(0, 2, 1, 0, 360));
+		$this->addFrontSystem(4, new EWDefenseLaser(0, 2, 1, 0, 360));
 	
-        $this->addPrimarySystem(new OSATCnC(0, 1, 0, 0));
-        $this->addPrimarySystem(new Reactor(2, 4, 0, 0));
-        $this->addPrimarySystem(new Scanner(2, 3, 1, 2)); 
+        $this->addPrimarySystem(5, new OSATCnC(0, 1, 0, 0));
+        $this->addPrimarySystem(6, new Reactor(2, 4, 0, 0));
+        $this->addPrimarySystem(7, new Scanner(2, 3, 1, 2)); 
         
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
         
-        $this->addPrimarySystem(new Structure(2, 20));
+        $this->addPrimarySystem(9, new Structure(2, 20));
 
         //Block some enhancements for OSAT units when bought
         Enhancements::nonstandardEnhancementSet($this, 'OSAT');

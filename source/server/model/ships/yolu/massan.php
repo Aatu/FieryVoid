@@ -25,25 +25,25 @@ class Massan extends MediumShip{
         $this->pivotcost = 2;
         $this->iniativebonus = 0;
 
-        $this->addPrimarySystem(new Reactor(5, 11, 0, 4));
-        $this->addPrimarySystem(new CnC(5, 8, 0, 0));
-        $this->addPrimarySystem(new Scanner(5, 12, 3, 5));
-        $this->addPrimarySystem(new Engine(5, 14, 0, 6, 3));
-        $this->addPrimarySystem(new Hangar(4, 2, 1));
-        $this->addPrimarySystem(new CargoBay(4, 100));
-        $this->addPrimarySystem(new GraviticThruster(4, 13, 0, 4, 3));
-        $this->addPrimarySystem(new GraviticThruster(4, 13, 0, 4, 4));
+        $this->addPrimarySystem(0, new Reactor(5, 11, 0, 4));
+        $this->addPrimarySystem(1, new CnC(5, 8, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(5, 12, 3, 5));
+        $this->addPrimarySystem(3, new Engine(5, 14, 0, 6, 3));
+        $this->addPrimarySystem(4, new Hangar(4, 2, 1));
+        $this->addPrimarySystem(5, new CargoBay(4, 100));
+        $this->addPrimarySystem(6, new GraviticThruster(4, 13, 0, 4, 3));
+        $this->addPrimarySystem(7, new GraviticThruster(4, 13, 0, 4, 4));
 
-        $this->addFrontSystem(new GraviticThruster(4, 12, 0, 5, 1));
-        $this->addFrontSystem(new FusionCannon(3, 8, 1, 180, 60));
-        $this->addFrontSystem(new FusionCannon(3, 8, 1, 300, 180));
+        $this->addFrontSystem(8, new GraviticThruster(4, 12, 0, 5, 1));
+        $this->addFrontSystem(9, new FusionCannon(3, 8, 1, 180, 60));
+        $this->addFrontSystem(10, new FusionCannon(3, 8, 1, 300, 180));
 
-        $this->addAftSystem(new GraviticThruster(4, 15, 0, 6, 2));
-        $this->addAftSystem(new CargoBay(4, 24));
-        $this->addAftSystem(new CargoBay(4, 24));
+        $this->addAftSystem(11, new GraviticThruster(4, 15, 0, 6, 2));
+        $this->addAftSystem(12, new CargoBay(4, 24));
+        $this->addAftSystem(13, new CargoBay(4, 24));
 
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addPrimarySystem(new Structure(4, 40));
+        $this->addPrimarySystem(15, new Structure(4, 40));
         
         $this->hitChart = array(
         		0=> array(

@@ -22,34 +22,34 @@ class Morshin extends HeavyCombatVessel{
         $this->iniativebonus = 35;
         $this->isd = 2022;
 
-        $this->addPrimarySystem(new Reactor(5, 20, 0, 2));
-        $this->addPrimarySystem(new CnC(5, 24, 0, 0));
-        $this->addPrimarySystem(new Scanner(5, 20, 4, 10));
-        $this->addPrimarySystem(new Engine(5, 20, 0, 10, 3));
-        $this->addPrimarySystem(new Hangar(4, 50, 12));
-        $this->addPrimarySystem(new GraviticThruster(4, 11, 0, 4, 3));
-        $this->addPrimarySystem(new GraviticThruster(4, 11, 0, 4, 4));
-        $this->addPrimarySystem(new Jammer(4, 8, 5));
+        $this->addPrimarySystem(0, new Reactor(5, 20, 0, 2));
+        $this->addPrimarySystem(1, new CnC(5, 24, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(5, 20, 4, 10));
+        $this->addPrimarySystem(3, new Engine(5, 20, 0, 10, 3));
+        $this->addPrimarySystem(4, new Hangar(4, 50, 12));
+        $this->addPrimarySystem(5, new GraviticThruster(4, 11, 0, 4, 3));
+        $this->addPrimarySystem(6, new GraviticThruster(4, 11, 0, 4, 4));
+        $this->addPrimarySystem(7, new Jammer(4, 8, 5));
 
-        $this->addFrontSystem(new ElectroPulseGun(2, 6, 3, 240, 0));
-        $this->addFrontSystem(new FusionCannon(3, 8, 1, 240, 0));
-        $this->addFrontSystem(new FusionCannon(3, 8, 1, 240, 0));
-        $this->addFrontSystem(new ElectroPulseGun(2, 6, 3, 300, 60));
-        $this->addFrontSystem(new GraviticThruster(4, 8, 0, 4, 1));
-        $this->addFrontSystem(new FusionCannon(3, 8, 1, 0, 120));
-        $this->addFrontSystem(new FusionCannon(3, 8, 1, 0, 120));
-        $this->addFrontSystem(new ElectroPulseGun(2, 6, 3, 0, 120));
+        $this->addFrontSystem(8, new ElectroPulseGun(2, 6, 3, 240, 0));
+        $this->addFrontSystem(9, new FusionCannon(3, 8, 1, 240, 0));
+        $this->addFrontSystem(10, new FusionCannon(3, 8, 1, 240, 0));
+        $this->addFrontSystem(11, new ElectroPulseGun(2, 6, 3, 300, 60));
+        $this->addFrontSystem(12, new GraviticThruster(4, 8, 0, 4, 1));
+        $this->addFrontSystem(13, new FusionCannon(3, 8, 1, 0, 120));
+        $this->addFrontSystem(14, new FusionCannon(3, 8, 1, 0, 120));
+        $this->addFrontSystem(15, new ElectroPulseGun(2, 6, 3, 0, 120));
 
-        $this->addAftSystem(new ElectroPulseGun(2, 6, 3, 180, 300));
-        $this->addAftSystem(new FusionCannon(3, 8, 1, 120, 240));
-        $this->addAftSystem(new GraviticThruster(4, 28, 0, 10, 2));
-        $this->addAftSystem(new FusionCannon(3, 8, 1, 120, 240));
-        $this->addAftSystem(new ElectroPulseGun(2, 6, 3, 60, 180));
+        $this->addAftSystem(16, new ElectroPulseGun(2, 6, 3, 180, 300));
+        $this->addAftSystem(17, new FusionCannon(3, 8, 1, 120, 240));
+        $this->addAftSystem(18, new GraviticThruster(4, 28, 0, 10, 2));
+        $this->addAftSystem(19, new FusionCannon(3, 8, 1, 120, 240));
+        $this->addAftSystem(20, new ElectroPulseGun(2, 6, 3, 60, 180));
 
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure( 5, 39));
-        $this->addAftSystem(new Structure( 4, 36));
-        $this->addPrimarySystem(new Structure( 5, 45));
+        $this->addFrontSystem(21, new Structure( 5, 39));
+        $this->addAftSystem(22, new Structure( 4, 36));
+        $this->addPrimarySystem(24, new Structure( 5, 45));
 		
 		$this->hitChart = array(
             0=> array(

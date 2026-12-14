@@ -25,18 +25,18 @@ class VelraxOSAT extends OSAT{
         $this->pivotcost = 0;	
         $this->iniativebonus = 60;
 
-        $this->addPrimarySystem(new OSATCnC(0, 1, 0, 0));
-        $this->addPrimarySystem(new NexusRangedPlasmaWave(3, 7, 4, 270, 90));
-        $this->addPrimarySystem(new NexusTwinIonGun(2, 4, 4, 180, 360));
-        $this->addPrimarySystem(new NexusHeavyLaserSpear(3, 6, 4, 300, 60));
-        $this->addPrimarySystem(new NexusTwinIonGun(2, 4, 4, 0, 180));
-        $this->addPrimarySystem(new NexusRangedPlasmaWave(3, 7, 4, 270, 90));
-        $this->addPrimarySystem(new Reactor(3, 12, 0, 0));
-        $this->addPrimarySystem(new Scanner(3, 10, 4, 5));
-        $this->addPrimarySystem(new Thruster(3, 8, 0, 0, 2));
+        $this->addPrimarySystem(0, new OSATCnC(0, 1, 0, 0));
+        $this->addPrimarySystem(1, new NexusRangedPlasmaWave(3, 7, 4, 270, 90));
+        $this->addPrimarySystem(2, new NexusTwinIonGun(2, 4, 4, 180, 360));
+        $this->addPrimarySystem(3, new NexusHeavyLaserSpear(3, 6, 4, 300, 60));
+        $this->addPrimarySystem(4, new NexusTwinIonGun(2, 4, 4, 0, 180));
+        $this->addPrimarySystem(5, new NexusRangedPlasmaWave(3, 7, 4, 270, 90));
+        $this->addPrimarySystem(6, new Reactor(3, 12, 0, 0));
+        $this->addPrimarySystem(7, new Scanner(3, 10, 4, 5));
+        $this->addPrimarySystem(8, new Thruster(3, 8, 0, 0, 2));
                 
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addPrimarySystem(new Structure(3, 30));
+        $this->addPrimarySystem(10, new Structure(3, 30));
 
         //Block some enhancements for OSAT units when bought
         Enhancements::nonstandardEnhancementSet($this, 'OSAT');

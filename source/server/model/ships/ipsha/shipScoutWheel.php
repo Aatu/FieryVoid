@@ -43,48 +43,48 @@ class ShipScoutWheel extends BaseShip{
         
 	    
 	    
-	$this->addPrimarySystem(new MagGravReactor(5, 25, 0, 42+9+4));//+Sensor+Jump Drive power
-	$this->addPrimarySystem(new CnC(5, 20, 0, 0));
-        $this->addPrimarySystem(new ElintScanner(5, 26, 9, 8));
-        $this->addPrimarySystem(new Engine(5, 30, 0, 6, 4));
-        $this->addPrimarySystem(new JumpEngine(5, 16, 4, 24));
-	$this->addPrimarySystem(new SparkField(4, 0, 0, 0, 360));	
-	$this->addPrimarySystem(new SparkField(4, 0, 0, 0, 360));
+	$this->addPrimarySystem(0, new MagGravReactor(5, 25, 0, 42+9+4));//+Sensor+Jump Drive power
+	$this->addPrimarySystem(1, new CnC(5, 20, 0, 0));
+        $this->addPrimarySystem(2, new ElintScanner(5, 26, 9, 8));
+        $this->addPrimarySystem(3, new Engine(5, 30, 0, 6, 4));
+        $this->addPrimarySystem(4, new JumpEngine(5, 16, 4, 24));
+	$this->addPrimarySystem(5, new SparkField(4, 0, 0, 0, 360));	
+	$this->addPrimarySystem(6, new SparkField(4, 0, 0, 0, 360));
         
       
-	$this->addFrontSystem(new SurgeCannon(3, 0, 0, 300, 60));
-        $this->addFrontSystem(new EmPulsar(3, 0, 0, 270, 90));
-	$this->addFrontSystem(new SurgeCannon(3, 0, 0, 300, 60));
-        $this->addFrontSystem(new MagGraviticThruster(4, 13, 0, 99, 1));
-        $this->addFrontSystem(new MagGraviticThruster(4, 13, 0, 99, 1));
+	$this->addFrontSystem(7, new SurgeCannon(3, 0, 0, 300, 60));
+        $this->addFrontSystem(8, new EmPulsar(3, 0, 0, 270, 90));
+	$this->addFrontSystem(9, new SurgeCannon(3, 0, 0, 300, 60));
+        $this->addFrontSystem(10, new MagGraviticThruster(4, 13, 0, 99, 1));
+        $this->addFrontSystem(11, new MagGraviticThruster(4, 13, 0, 99, 1));
 		
 	    
-	$this->addAftSystem(new SurgeCannon(3, 0, 0, 120, 240, true));
-        $this->addAftSystem(new EmPulsar(3, 0, 0, 90, 270));
-	$this->addAftSystem(new SurgeCannon(3, 0, 0, 120, 240, true));
-	$this->addAftSystem(new MagGraviticThruster(4, 13, 0, 99, 2));
-        $this->addAftSystem(new MagGraviticThruster(4, 13, 0, 99, 2));
+	$this->addAftSystem(12, new SurgeCannon(3, 0, 0, 120, 240, true));
+        $this->addAftSystem(13, new EmPulsar(3, 0, 0, 90, 270));
+	$this->addAftSystem(14, new SurgeCannon(3, 0, 0, 120, 240, true));
+	$this->addAftSystem(15, new MagGraviticThruster(4, 13, 0, 99, 2));
+        $this->addAftSystem(16, new MagGraviticThruster(4, 13, 0, 99, 2));
 	    
 	    
 
 
-	$this->addLeftSystem(new SurgeCannon(3, 0, 0, 210, 330));
-	$this->addLeftSystem(new SurgeCannon(3, 0, 0, 210, 330));
-        $this->addLeftSystem(new EmPulsar(3, 0, 0, 180, 360));
-	$this->addLeftSystem(new MagGraviticThruster(4, 15, 0, 99, 3));
+	$this->addLeftSystem(17, new SurgeCannon(3, 0, 0, 210, 330));
+	$this->addLeftSystem(18, new SurgeCannon(3, 0, 0, 210, 330));
+        $this->addLeftSystem(19, new EmPulsar(3, 0, 0, 180, 360));
+	$this->addLeftSystem(20, new MagGraviticThruster(4, 15, 0, 99, 3));
 		
 
-	$this->addRightSystem(new SurgeCannon(3, 0, 0, 30, 150));
-	$this->addRightSystem(new SurgeCannon(3, 0, 0, 30, 150));
-	$this->addRightSystem(new EmPulsar(3, 0, 0, 0, 180));
-        $this->addRightSystem(new MagGraviticThruster(4, 15, 0, 99, 4));
+	$this->addRightSystem(21, new SurgeCannon(3, 0, 0, 30, 150));
+	$this->addRightSystem(22, new SurgeCannon(3, 0, 0, 30, 150));
+	$this->addRightSystem(23, new EmPulsar(3, 0, 0, 0, 180));
+        $this->addRightSystem(24, new MagGraviticThruster(4, 15, 0, 99, 4));
 		
 		
-        $this->addFrontSystem(new Structure(5, 45));
-        $this->addAftSystem(new Structure(5, 45));
-        $this->addLeftSystem(new Structure(5, 60));
-        $this->addRightSystem(new Structure(5, 60));
-        $this->addPrimarySystem(new Structure(5, 64));
+        $this->addFrontSystem(25, new Structure(5, 45));
+        $this->addAftSystem(26, new Structure(5, 45));
+        $this->addLeftSystem(27, new Structure(5, 60));
+        $this->addRightSystem(28, new Structure(5, 60));
+        $this->addPrimarySystem(30, new Structure(5, 64));
 		
 		
 		$this->hitChart = array(

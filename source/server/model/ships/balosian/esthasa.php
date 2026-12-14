@@ -23,32 +23,32 @@ class Esthasa extends HeavyCombatVessel{
         $this->iniativebonus = 30;
         
          
-        $this->addPrimarySystem(new Reactor(6, 17, 0, 0));
-        $this->addPrimarySystem(new CnC(6, 12, 0, 0));
-        $this->addPrimarySystem(new Scanner(5, 12, 4, 6));
-        $this->addPrimarySystem(new Engine(5, 15, 0, 10, 3));
-        $this->addPrimarySystem(new Hangar(5, 7));
-        $this->addPrimarySystem(new Thruster(3, 10, 0, 4, 3));
-        $this->addPrimarySystem(new Thruster(3, 10, 0, 4, 4));
+        $this->addPrimarySystem(0, new Reactor(6, 17, 0, 0));
+        $this->addPrimarySystem(1, new CnC(6, 12, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(5, 12, 4, 6));
+        $this->addPrimarySystem(3, new Engine(5, 15, 0, 10, 3));
+        $this->addPrimarySystem(4, new Hangar(5, 7));
+        $this->addPrimarySystem(5, new Thruster(3, 10, 0, 4, 3));
+        $this->addPrimarySystem(6, new Thruster(3, 10, 0, 4, 4));
         
-        $this->addFrontSystem(new Thruster(4, 10, 0, 3, 1));
-        $this->addFrontSystem(new Thruster(4, 10, 0, 3, 1));
-        $this->addFrontSystem(new StdParticleBeam(3, 4, 1, 180, 60));
-        $this->addFrontSystem(new AssaultLaser(3, 6, 4, 300, 60));
-        $this->addFrontSystem(new StdParticleBeam(3, 4, 1, 300, 180));
-        $this->addFrontSystem(new IonCannon(4, 6, 4, 240, 0));
-        $this->addFrontSystem(new IonCannon(4, 6, 4, 0, 120));
+        $this->addFrontSystem(7, new Thruster(4, 10, 0, 3, 1));
+        $this->addFrontSystem(8, new Thruster(4, 10, 0, 3, 1));
+        $this->addFrontSystem(9, new StdParticleBeam(3, 4, 1, 180, 60));
+        $this->addFrontSystem(10, new AssaultLaser(3, 6, 4, 300, 60));
+        $this->addFrontSystem(11, new StdParticleBeam(3, 4, 1, 300, 180));
+        $this->addFrontSystem(12, new IonCannon(4, 6, 4, 240, 0));
+        $this->addFrontSystem(13, new IonCannon(4, 6, 4, 0, 120));
         
-        $this->addAftSystem(new IonCannon(4, 6, 4, 120, 240));
-        $this->addAftSystem(new Thruster(4, 14, 0, 5, 2));
-        $this->addAftSystem(new Thruster(4, 14, 0, 5, 2));
-        $this->addAftSystem(new StdParticleBeam(3, 4, 1, 120, 0));
-        $this->addAftSystem(new StdParticleBeam(3, 4, 1, 0, 240));
+        $this->addAftSystem(14, new IonCannon(4, 6, 4, 120, 240));
+        $this->addAftSystem(15, new Thruster(4, 14, 0, 5, 2));
+        $this->addAftSystem(16, new Thruster(4, 14, 0, 5, 2));
+        $this->addAftSystem(17, new StdParticleBeam(3, 4, 1, 120, 0));
+        $this->addAftSystem(18, new StdParticleBeam(3, 4, 1, 0, 240));
         
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure( 4, 60));
-        $this->addAftSystem(new Structure( 4, 60));
-        $this->addPrimarySystem(new Structure( 6, 46 ));
+        $this->addFrontSystem(19, new Structure( 4, 60));
+        $this->addAftSystem(20, new Structure( 4, 60));
+        $this->addPrimarySystem(22, new Structure( 6, 46 ));
 		
 		$this->hitChart = array(
             0=> array(

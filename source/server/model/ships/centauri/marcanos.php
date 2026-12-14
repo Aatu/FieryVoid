@@ -26,11 +26,11 @@ class marcanos extends SmallStarBaseFourSections{
 		$this->addLeftSystem(new Structure( 4, 90));
 		$this->addRightSystem(new Structure( 4, 90));
 		*/		
-		$this->addPrimarySystem(new Structure( 5, 100)); //needs to be called first for some reason - static call apparently fails fot the first time...
-		$this->addFrontSystem(Structure::createAsOuter(4, 90,270,90));
-		$this->addAftSystem(Structure::createAsOuter(4, 90, 90, 270));
-		$this->addLeftSystem(Structure::createAsOuter(4, 90, 180, 360));
-		$this->addRightSystem(Structure::createAsOuter(4, 90, 0, 180));
+		$this->addPrimarySystem(1, new Structure( 5, 100)); //needs to be called first for some reason - static call apparently fails fot the first time...
+		$this->addFrontSystem(2, Structure::createAsOuter(4, 90,270,90));
+		$this->addAftSystem(3, Structure::createAsOuter(4, 90, 90, 270));
+		$this->addLeftSystem(4, Structure::createAsOuter(4, 90, 180, 360));
+		$this->addRightSystem(5, Structure::createAsOuter(4, 90, 0, 180));
 		
 		
 		/*replaced by simpler version above
@@ -142,22 +142,22 @@ class marcanos extends SmallStarBaseFourSections{
 			),
 			*/
 		);
-		$this->addPrimarySystem(new Reactor(5, 28, 0, 0));
-		$this->addPrimarySystem(new CnC(5, 25, 0, 0)); 
-		$this->addPrimarySystem(new Scanner(5, 20, 3, 6));
-		$this->addPrimarySystem(new Scanner(5, 20, 3, 6));
-		$this->addPrimarySystem(new Hangar(5, 14));
-		$this->addPrimarySystem(new Hangar(5, 14));
-        	$this->addPrimarySystem(new TwinArray(5, 6, 2, 0, 360));
-        	$this->addPrimarySystem(new TwinArray(5, 6, 2, 0, 360));
-        	$this->addPrimarySystem(new TwinArray(5, 6, 2, 0, 360));
-        	$this->addPrimarySystem(new TwinArray(5, 6, 2, 0, 360));
+		$this->addPrimarySystem(6, new Reactor(5, 28, 0, 0));
+		$this->addPrimarySystem(7, new CnC(5, 25, 0, 0)); 
+		$this->addPrimarySystem(8, new Scanner(5, 20, 3, 6));
+		$this->addPrimarySystem(9, new Scanner(5, 20, 3, 6));
+		$this->addPrimarySystem(10, new Hangar(5, 14));
+		$this->addPrimarySystem(11, new Hangar(5, 14));
+        	$this->addPrimarySystem(12, new TwinArray(5, 6, 2, 0, 360));
+        	$this->addPrimarySystem(13, new TwinArray(5, 6, 2, 0, 360));
+        	$this->addPrimarySystem(14, new TwinArray(5, 6, 2, 0, 360));
+        	$this->addPrimarySystem(15, new TwinArray(5, 6, 2, 0, 360));
 
-		$this->addFrontSystem(new PlasmaAccelerator(4, 10, 5, 270, 90));
-        	$this->addFrontSystem(new TwinArray(4, 6, 2, 270, 90));
-        	$this->addFrontSystem(new TwinArray(4, 6, 2, 270, 90));
-        	$this->addFrontSystem(new TwinArray(4, 6, 2, 270, 90));
-        	$this->addFrontSystem(new TwinArray(4, 6, 2, 270, 90));
+		$this->addFrontSystem(16, new PlasmaAccelerator(4, 10, 5, 270, 90));
+        	$this->addFrontSystem(17, new TwinArray(4, 6, 2, 270, 90));
+        	$this->addFrontSystem(18, new TwinArray(4, 6, 2, 270, 90));
+        	$this->addFrontSystem(19, new TwinArray(4, 6, 2, 270, 90));
+        	$this->addFrontSystem(20, new TwinArray(4, 6, 2, 270, 90));
 			/*Cargo Bays and SubReactors need to have arc defined for TAG to work*/
 			/*
 			$this->addFrontSystem(new CargoBay(4, 24));
@@ -166,17 +166,17 @@ class marcanos extends SmallStarBaseFourSections{
 			$cargoBay = new CargoBay(4, 24);
 			$cargoBay->startArc = 270;
 			$cargoBay->endArc = 90;
-			$this->addFrontSystem($cargoBay);
+			$this->addFrontSystem(21, $cargoBay);
 			$subReactor = new SubReactorUniversal(4, 20, 0, 0);
 			$subReactor->startArc = 270;
 			$subReactor->endArc = 90;
-			$this->addFrontSystem($subReactor);
+			$this->addFrontSystem(22, $subReactor);
 
-		$this->addAftSystem(new PlasmaAccelerator(4, 10, 5, 90, 270));
-        	$this->addAftSystem(new TwinArray(4, 6, 2, 90, 270));
-        	$this->addAftSystem(new TwinArray(4, 6, 2, 90, 270));
-        	$this->addAftSystem(new TwinArray(4, 6, 2, 90, 270));
-            	$this->addAftSystem(new TwinArray(4, 6, 2, 90, 270));
+		$this->addAftSystem(23, new PlasmaAccelerator(4, 10, 5, 90, 270));
+        	$this->addAftSystem(24, new TwinArray(4, 6, 2, 90, 270));
+        	$this->addAftSystem(25, new TwinArray(4, 6, 2, 90, 270));
+        	$this->addAftSystem(26, new TwinArray(4, 6, 2, 90, 270));
+            	$this->addAftSystem(27, new TwinArray(4, 6, 2, 90, 270));
 			/*Cargo Bays and SubReactors need to have arc defined for TAG to work*/
 			/*
 		$this->addAftSystem(new CargoBay(4, 24));
@@ -185,17 +185,17 @@ class marcanos extends SmallStarBaseFourSections{
 			$cargoBay = new CargoBay(4, 24);
 			$cargoBay->startArc = 90;
 			$cargoBay->endArc = 270;
-			$this->addAftSystem($cargoBay);
+			$this->addAftSystem(28, $cargoBay);
 			$subReactor = new SubReactorUniversal(4, 20, 0, 0);
 			$subReactor->startArc = 90;
 			$subReactor->endArc = 270;
-			$this->addAftSystem($subReactor);
+			$this->addAftSystem(29, $subReactor);
 		
-		$this->addRightSystem(new PlasmaAccelerator(4, 10, 5, 0, 180));
-        	$this->addRightSystem(new TwinArray(4, 6, 2, 0, 180));
-        	$this->addRightSystem(new TwinArray(4, 6, 2, 0, 180));
-        	$this->addRightSystem(new TwinArray(4, 6, 2, 0, 180));
-        	$this->addRightSystem(new TwinArray(4, 6, 2, 0, 180));
+		$this->addRightSystem(30, new PlasmaAccelerator(4, 10, 5, 0, 180));
+        	$this->addRightSystem(31, new TwinArray(4, 6, 2, 0, 180));
+        	$this->addRightSystem(32, new TwinArray(4, 6, 2, 0, 180));
+        	$this->addRightSystem(33, new TwinArray(4, 6, 2, 0, 180));
+        	$this->addRightSystem(34, new TwinArray(4, 6, 2, 0, 180));
 			/*Cargo Bays and SubReactors need to have arc defined for TAG to work*/
 			/*
 		$this->addRightSystem(new CargoBay(4, 24));
@@ -204,17 +204,17 @@ class marcanos extends SmallStarBaseFourSections{
 			$cargoBay = new CargoBay(4, 24);
 			$cargoBay->startArc = 0;
 			$cargoBay->endArc = 180;
-			$this->addRightSystem($cargoBay);
+			$this->addRightSystem(35, $cargoBay);
 			$subReactor = new SubReactorUniversal(4, 20, 0, 0);
 			$subReactor->startArc = 0;
 			$subReactor->endArc = 180;
-			$this->addRightSystem($subReactor);
+			$this->addRightSystem(36, $subReactor);
 		
-		$this->addLeftSystem(new PlasmaAccelerator(4, 10, 5, 180, 360));
-        	$this->addLeftSystem(new TwinArray(4, 6, 2, 180, 360));
-        	$this->addLeftSystem(new TwinArray(4, 6, 2, 180, 360));
-        	$this->addLeftSystem(new TwinArray(4, 6, 2, 180, 360));
-        	$this->addLeftSystem(new TwinArray(4, 6, 2, 180, 360));
+		$this->addLeftSystem(37, new PlasmaAccelerator(4, 10, 5, 180, 360));
+        	$this->addLeftSystem(38, new TwinArray(4, 6, 2, 180, 360));
+        	$this->addLeftSystem(39, new TwinArray(4, 6, 2, 180, 360));
+        	$this->addLeftSystem(40, new TwinArray(4, 6, 2, 180, 360));
+        	$this->addLeftSystem(41, new TwinArray(4, 6, 2, 180, 360));
 			/*Cargo Bays and SubReactors need to have arc defined for TAG to work*/
 			/*
 		$this->addLeftSystem(new CargoBay(4, 24));
@@ -223,11 +223,11 @@ class marcanos extends SmallStarBaseFourSections{
 			$cargoBay = new CargoBay(4, 24);
 			$cargoBay->startArc = 180;
 			$cargoBay->endArc = 360;
-			$this->addLeftSystem($cargoBay);
+			$this->addLeftSystem(42, $cargoBay);
 			$subReactor = new SubReactorUniversal(4, 20, 0, 0);
 			$subReactor->startArc = 180;
 			$subReactor->endArc = 360;
-			$this->addLeftSystem($subReactor);
+			$this->addLeftSystem(43, $subReactor);
 		
 		
     }

@@ -27,35 +27,35 @@ class Altareus extends HeavyCombatVessel{
         $this->pivotcost = 3;
         $this->iniativebonus = 30;
          
-        $this->addPrimarySystem(new Reactor(6, 17, 0, 0));
-        $this->addPrimarySystem(new CnC(6, 12, 0, 0));
-        $this->addPrimarySystem(new Scanner(5, 16, 5, 8));
-        $this->addPrimarySystem(new Engine(5, 12, 0, 10, 3));
-        $this->addPrimarySystem(new Hangar(5, 14));
-        $this->addPrimarySystem(new Thruster(3, 10, 0, 4, 3));
-        $this->addPrimarySystem(new Thruster(3, 10, 0, 4, 4));
+        $this->addPrimarySystem(0, new Reactor(6, 17, 0, 0));
+        $this->addPrimarySystem(1, new CnC(6, 12, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(5, 16, 5, 8));
+        $this->addPrimarySystem(3, new Engine(5, 12, 0, 10, 3));
+        $this->addPrimarySystem(4, new Hangar(5, 14));
+        $this->addPrimarySystem(5, new Thruster(3, 10, 0, 4, 3));
+        $this->addPrimarySystem(6, new Thruster(3, 10, 0, 4, 4));
         
-        $this->addFrontSystem(new Thruster(4, 10, 0, 3, 1));
-        $this->addFrontSystem(new Thruster(4, 10, 0, 3, 1));
-        $this->addFrontSystem(new BallisticTorpedo(4, 5, 6, 300, 60));
-        $this->addFrontSystem(new HeavyParticleBeam(3, 6, 2, 270, 90));
+        $this->addFrontSystem(7, new Thruster(4, 10, 0, 3, 1));
+        $this->addFrontSystem(8, new Thruster(4, 10, 0, 3, 1));
+        $this->addFrontSystem(9, new BallisticTorpedo(4, 5, 6, 300, 60));
+        $this->addFrontSystem(10, new HeavyParticleBeam(3, 6, 2, 270, 90));
 		$LCVRail = new DockingCollar(3, 8);
 			$LCVRail->displayName = "LCV Rail";        
-			$this->addFrontSystem($LCVRail);
+			$this->addFrontSystem(11, $LCVRail);
    
-        $this->addAftSystem(new Thruster(4, 14, 0, 5, 2));
-        $this->addAftSystem(new Thruster(4, 14, 0, 5, 2));
-        $this->addAftSystem(new JumpEngine(3, 10, 3, 20));
-        $this->addAftSystem(new BallisticTorpedo(4, 5, 6, 120, 240));
-        $this->addAftSystem(new HeavyParticleBeam(3, 6, 2, 90, 270));
+        $this->addAftSystem(12, new Thruster(4, 14, 0, 5, 2));
+        $this->addAftSystem(13, new Thruster(4, 14, 0, 5, 2));
+        $this->addAftSystem(14, new JumpEngine(3, 10, 3, 20));
+        $this->addAftSystem(15, new BallisticTorpedo(4, 5, 6, 120, 240));
+        $this->addAftSystem(16, new HeavyParticleBeam(3, 6, 2, 90, 270));
 		$LCVRail = new DockingCollar(3, 8);
 			$LCVRail->displayName = "LCV Rail";        
-			$this->addAftSystem($LCVRail);
+			$this->addAftSystem(17, $LCVRail);
         
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure( 4, 50));
-        $this->addAftSystem(new Structure( 4, 50));
-        $this->addPrimarySystem(new Structure( 6, 40 ));
+        $this->addFrontSystem(18, new Structure( 4, 50));
+        $this->addAftSystem(19, new Structure( 4, 50));
+        $this->addPrimarySystem(21, new Structure( 6, 40 ));
         
             $this->hitChart = array(
                 0=> array(

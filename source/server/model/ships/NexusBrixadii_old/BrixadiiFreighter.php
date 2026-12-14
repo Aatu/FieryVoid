@@ -23,28 +23,28 @@ class BrixadiiFreighter extends MediumShip{
         $this->pivotcost = 999;
         $this->iniativebonus = -2*5;
          
-        $this->addPrimarySystem(new Reactor(2, 3, 0, 0));
-        $this->addPrimarySystem(new CnC(2, 3, 0, 0));
-        $this->addPrimarySystem(new Scanner(2, 9, 2, 2));
-        $this->addPrimarySystem(new Engine(2, 8, 0, 6, 4));
-        $this->addPrimarySystem(new Hangar(0, 2, 2));
-        $this->addPrimarySystem(new Thruster(2, 12, 0, 3, 3));
-        $this->addPrimarySystem(new Thruster(2, 12, 0, 3, 4));
+        $this->addPrimarySystem(0, new Reactor(2, 3, 0, 0));
+        $this->addPrimarySystem(1, new CnC(2, 3, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(2, 9, 2, 2));
+        $this->addPrimarySystem(3, new Engine(2, 8, 0, 6, 4));
+        $this->addPrimarySystem(4, new Hangar(0, 2, 2));
+        $this->addPrimarySystem(5, new Thruster(2, 12, 0, 3, 3));
+        $this->addPrimarySystem(6, new Thruster(2, 12, 0, 3, 4));
       
-        $this->addFrontSystem(new Thruster(2, 12, 0, 3, 1));
-        $this->addFrontSystem(new Thruster(2, 12, 0, 3, 1));
-		$this->addFrontSystem(new LightParticleProjector(2, 3, 1, 180, 60));
-		$this->addFrontSystem(new LightParticleProjector(2, 3, 1, 300, 180));
-        $this->addFrontSystem(new CargoBay(2, 40));
-        $this->addFrontSystem(new CargoBay(2, 40));
+        $this->addFrontSystem(7, new Thruster(2, 12, 0, 3, 1));
+        $this->addFrontSystem(8, new Thruster(2, 12, 0, 3, 1));
+		$this->addFrontSystem(9, new LightParticleProjector(2, 3, 1, 180, 60));
+		$this->addFrontSystem(10, new LightParticleProjector(2, 3, 1, 300, 180));
+        $this->addFrontSystem(11, new CargoBay(2, 40));
+        $this->addFrontSystem(12, new CargoBay(2, 40));
                 
-        $this->addAftSystem(new Thruster(2, 12, 0, 3, 2));
-        $this->addAftSystem(new Thruster(2, 12, 0, 3, 2));
-        $this->addAftSystem(new CargoBay(2, 40));
-        $this->addAftSystem(new CargoBay(2, 40));
+        $this->addAftSystem(13, new Thruster(2, 12, 0, 3, 2));
+        $this->addAftSystem(14, new Thruster(2, 12, 0, 3, 2));
+        $this->addAftSystem(15, new CargoBay(2, 40));
+        $this->addAftSystem(16, new CargoBay(2, 40));
         
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addPrimarySystem(new Structure( 3, 40));
+        $this->addPrimarySystem(18, new Structure( 3, 40));
         $this->hitChart = array(
             0=> array(
                     9 => "Thruster",

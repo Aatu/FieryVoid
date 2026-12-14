@@ -39,34 +39,34 @@ class QomYominAuxMinesweeper extends HeavyCombatVesselLeftRight{
 		//Qom Yomin manned units typically have a +33% to ram
 	    $hitBonus = 0; //there is no bonus to hit
 	    $rammingAttack = new RammingAttack(0, 0, 360, 130, $hitBonus, true, 0); //actual damage - NOT calculated, but designed (130)
-		$this->addPrimarySystem($rammingAttack);
+		$this->addPrimarySystem(0, $rammingAttack);
          
-        $this->addPrimarySystem(new Reactor(2, 18, 0, 6));
-        $this->addPrimarySystem(new CnC(2, 9, 0, 0));
-        $this->addPrimarySystem(new ELINTScanner(2, 10, 6, 6));
-		$this->addFrontSystem(new EWDualRocketLauncher(3, 6, 2, 300, 60));
-        $this->addPrimarySystem(new Engine(2, 13, 0, 5, 3));
-        $this->addAftSystem(new Thruster(1, 13, 0, 6, 1));
-        $this->addAftSystem(new Thruster(2, 15, 0, 8, 2));
+        $this->addPrimarySystem(1, new Reactor(2, 18, 0, 6));
+        $this->addPrimarySystem(2, new CnC(2, 9, 0, 0));
+        $this->addPrimarySystem(3, new ELINTScanner(2, 10, 6, 6));
+		$this->addFrontSystem(4, new EWDualRocketLauncher(3, 6, 2, 300, 60));
+        $this->addPrimarySystem(5, new Engine(2, 13, 0, 5, 3));
+        $this->addAftSystem(6, new Thruster(1, 13, 0, 6, 1));
+        $this->addAftSystem(7, new Thruster(2, 15, 0, 8, 2));
       
-        $this->addLeftSystem(new Thruster(2, 13, 0, 6, 3));
-		$this->addLeftSystem(new HKControlNode(3, 10, 2, 1));
-		$this->addLeftSystem(new NexusLightChargeCannon(1, 4, 1, 180, 360));
-		$this->addLeftSystem(new NexusLightChargeCannon(1, 4, 1, 180, 360));
-		$this->addLeftSystem(new NexusWaterCaster(1, 4, 1, 180, 360));
-		$this->addLeftSystem(new Hangar(1, 6, 6));
+        $this->addLeftSystem(8, new Thruster(2, 13, 0, 6, 3));
+		$this->addLeftSystem(9, new HKControlNode(3, 10, 2, 1));
+		$this->addLeftSystem(10, new NexusLightChargeCannon(1, 4, 1, 180, 360));
+		$this->addLeftSystem(11, new NexusLightChargeCannon(1, 4, 1, 180, 360));
+		$this->addLeftSystem(12, new NexusWaterCaster(1, 4, 1, 180, 360));
+		$this->addLeftSystem(13, new Hangar(1, 6, 6));
 		
-        $this->addRightSystem(new Thruster(2, 13, 0, 6, 4));
-		$this->addRightSystem(new HKControlNode(3, 10, 2, 1));
-		$this->addRightSystem(new NexusLightChargeCannon(1, 4, 1, 0, 180));
-		$this->addRightSystem(new NexusLightChargeCannon(1, 4, 1, 0, 180));
-		$this->addRightSystem(new NexusWaterCaster(1, 4, 1, 0, 180));
-		$this->addRightSystem(new Hangar(1, 6, 6));
+        $this->addRightSystem(14, new Thruster(2, 13, 0, 6, 4));
+		$this->addRightSystem(15, new HKControlNode(3, 10, 2, 1));
+		$this->addRightSystem(16, new NexusLightChargeCannon(1, 4, 1, 0, 180));
+		$this->addRightSystem(17, new NexusLightChargeCannon(1, 4, 1, 0, 180));
+		$this->addRightSystem(18, new NexusWaterCaster(1, 4, 1, 0, 180));
+		$this->addRightSystem(19, new Hangar(1, 6, 6));
         
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addLeftSystem(new Structure( 3, 35));
-        $this->addRightSystem(new Structure( 3, 35));
-        $this->addPrimarySystem(new Structure( 3, 30));
+        $this->addLeftSystem(20, new Structure( 3, 35));
+        $this->addRightSystem(21, new Structure( 3, 35));
+        $this->addPrimarySystem(22, new Structure( 3, 30));
 		
         $this->hitChart = array(
             0=> array(

@@ -28,24 +28,24 @@ class Hawk extends MediumShipLeftRight{
         $this->pivotcost = 2;
 		$this->iniativebonus = 30;
 
-		$this->addPrimarySystem(new CnC(4, 6, 0, 0));
-		$this->addFrontSystem(new LightParticleCannon(2, 6, 5, 300, 60));
-		$this->addAftSystem(new Thruster(2, 8, 0, 4, 1));
-		$this->addAftSystem(new Thruster(2, 11, 0, 6, 2));
-		$this->addPrimarySystem(new Scanner(4, 8, 3, 4));
-		$this->addPrimarySystem(new Engine(4, 10, 0, 6, 3));
-		$this->addPrimarySystem(new Hangar(2, 1, 1));
-		$this->addPrimarySystem(new Reactor(4, 8, 0, 0));
+		$this->addPrimarySystem(0, new CnC(4, 6, 0, 0));
+		$this->addFrontSystem(1, new LightParticleCannon(2, 6, 5, 300, 60));
+		$this->addAftSystem(2, new Thruster(2, 8, 0, 4, 1));
+		$this->addAftSystem(3, new Thruster(2, 11, 0, 6, 2));
+		$this->addPrimarySystem(4, new Scanner(4, 8, 3, 4));
+		$this->addPrimarySystem(5, new Engine(4, 10, 0, 6, 3));
+		$this->addPrimarySystem(6, new Hangar(2, 1, 1));
+		$this->addPrimarySystem(7, new Reactor(4, 8, 0, 0));
 		
-		$this->addLeftSystem(new Thruster(3, 8, 0, 2, 3));
-		$this->addLeftSystem(new StdParticleBeam(2, 4, 1, 240, 360));
-		$this->addLeftSystem(new CargoBay(3, 10));
+		$this->addLeftSystem(8, new Thruster(3, 8, 0, 2, 3));
+		$this->addLeftSystem(9, new StdParticleBeam(2, 4, 1, 240, 360));
+		$this->addLeftSystem(10, new CargoBay(3, 10));
 		
-		$this->addRightSystem(new Thruster(3, 8, 0, 2, 4));
-		$this->addRightSystem(new StdParticleBeam(2, 4, 1, 0, 120));
-		$this->addRightSystem(new CargoBay(3, 10));
+		$this->addRightSystem(11, new Thruster(3, 8, 0, 2, 4));
+		$this->addRightSystem(12, new StdParticleBeam(2, 4, 1, 0, 120));
+		$this->addRightSystem(13, new CargoBay(3, 10));
 		
-        $this->addPrimarySystem(new Structure( 3, 32));
+        $this->addPrimarySystem(15, new Structure( 3, 32));
         
         $this->hitChart = array (
         		0=> array (

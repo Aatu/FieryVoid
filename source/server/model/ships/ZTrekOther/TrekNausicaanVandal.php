@@ -28,55 +28,55 @@ class TrekNausicaanVandal extends MediumShip{
         $this->pivotcost = 2;
         $this->iniativebonus =  11 *5; 
 
-        $this->addPrimarySystem(new Reactor(3, 14, 0, 0));
-        $this->addPrimarySystem(new CnC(3, 9, 0, 0));
-        $this->addPrimarySystem(new Scanner(3, 10, 4, 4));
-        $this->addPrimarySystem(new Hangar(3, 7));
+        $this->addPrimarySystem(0, new Reactor(3, 14, 0, 0));
+        $this->addPrimarySystem(1, new CnC(3, 9, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(3, 10, 4, 4));
+        $this->addPrimarySystem(3, new Hangar(3, 7));
 	$impulseDrive = new TrekImpulseDrive(3,16,0,1,3); //Impulse Drive is an engine in its own right, in addition to serving as hub for Nacelle output: $armour, $maxhealth, $powerReq, $output, $boostEfficiency
 
 
 		$projection = new TrekShieldProjection(3, 12, 6, 270, 90, 'F');//parameters: $armor, $maxhealth, $rating, $arc from/to - F/A/L/R suggests whether to use left or right graphics
 			$projector = new TrekShieldProjector(2, 6, 1, 1, 270, 90, 'F'); //parameters: $armor, $maxhealth, $power used, $rating, $arc from/to - F/A/L/R suggests whether to use left or right graphics
 			$projection->addProjector($projector);
-			$this->addFrontSystem($projector);
+			$this->addFrontSystem(4, $projector);
 			$projector = new TrekShieldProjector(2, 6, 1, 1, 270, 90, 'F'); //parameters: $armor, $maxhealth, $power used, $rating, $arc from/to - F/A/L/R suggests whether to use left or right graphics
 			$projection->addProjector($projector);
-			$this->addFrontSystem($projector);
-		$this->addFrontSystem($projection);
-		$this->addFrontSystem(new PlasmaProjector(4, 8, 5, 300, 60));
-		$this->addFrontSystem(new EWDualRocketLauncher(3, 6, 2, 270, 90));
-		$this->addFrontSystem(new LtPlasmaProjector(2, 6, 3, 240, 120));
+			$this->addFrontSystem(5, $projector);
+		$this->addFrontSystem(6, $projection);
+		$this->addFrontSystem(7, new PlasmaProjector(4, 8, 5, 300, 60));
+		$this->addFrontSystem(8, new EWDualRocketLauncher(3, 6, 2, 270, 90));
+		$this->addFrontSystem(9, new LtPlasmaProjector(2, 6, 3, 240, 120));
 
-		$this->addAftSystem(new LtPlasmaProjector(2, 6, 3, 180, 360));
-		$this->addAftSystem(new LtPlasmaProjector(2, 6, 3, 0, 180));
-		$this->addAftSystem(new EWDualRocketLauncher(3, 6, 2, 240, 60));
-		$this->addAftSystem(new EWDualRocketLauncher(3, 6, 2, 300, 120));
+		$this->addAftSystem(10, new LtPlasmaProjector(2, 6, 3, 180, 360));
+		$this->addAftSystem(11, new LtPlasmaProjector(2, 6, 3, 0, 180));
+		$this->addAftSystem(12, new EWDualRocketLauncher(3, 6, 2, 240, 60));
+		$this->addAftSystem(13, new EWDualRocketLauncher(3, 6, 2, 300, 120));
 		$warpNacelle = new TrekWarpDrive(3, 15, 0, 4); //armor, structure, power usage, impulse output
 		$impulseDrive->addThruster($warpNacelle);
-		$this->addAftSystem($warpNacelle);
+		$this->addAftSystem(14, $warpNacelle);
 		$warpNacelle = new TrekWarpDrive(3, 15, 0, 4); //armor, structure, power usage, impulse output
 		$impulseDrive->addThruster($warpNacelle);
-		$this->addAftSystem($warpNacelle);
+		$this->addAftSystem(15, $warpNacelle);
 
 
 		$projection = new TrekShieldProjection(2, 12, 5, 90, 270, 'A');//parameters: $armor, $maxhealth, $rating, $arc from/to - F/A/L/R suggests whether to use left or right graphics
 			$projector = new TrekShieldProjector(2, 6, 1, 1, 90, 270, 'A'); //parameters: $armor, $maxhealth, $power used, $rating, $arc from/to - F/A/L/R suggests whether to use left or right graphics
 			$projection->addProjector($projector);
-			$this->addAftSystem($projector);
+			$this->addAftSystem(16, $projector);
 			$projector = new TrekShieldProjector(2, 6, 1, 1, 90, 270, 'A'); //parameters: $armor, $maxhealth, $power used, $rating, $arc from/to - F/A/L/R suggests whether to use left or right graphics
 			$projection->addProjector($projector);
-			$this->addAftSystem($projector);
-		$this->addAftSystem($projection);
+			$this->addAftSystem(17, $projector);
+		$this->addAftSystem(18, $projection);
 
 		
 		//technical thrusters - unlimited, like for LCVs		
-		$this->addFrontSystem(new InvulnerableThruster(99, 1, 0, 99, 1)); //unhitable and with unlimited thrust allowance
-		$this->addAftSystem(new InvulnerableThruster(99, 1, 0, 99, 2)); //unhitable and with unlimited thrust allowance   
-		$this->addPrimarySystem(new InvulnerableThruster(99, 1, 0, 99, 3)); //unhitable and with unlimited thrust allowance
-		$this->addPrimarySystem(new InvulnerableThruster(99, 1, 0, 99, 4)); //unhitable and with unlimited thrust allowance
-        $this->addPrimarySystem($impulseDrive);
+		$this->addFrontSystem(19, new InvulnerableThruster(99, 1, 0, 99, 1)); //unhitable and with unlimited thrust allowance
+		$this->addAftSystem(20, new InvulnerableThruster(99, 1, 0, 99, 2)); //unhitable and with unlimited thrust allowance   
+		$this->addPrimarySystem(21, new InvulnerableThruster(99, 1, 0, 99, 3)); //unhitable and with unlimited thrust allowance
+		$this->addPrimarySystem(22, new InvulnerableThruster(99, 1, 0, 99, 4)); //unhitable and with unlimited thrust allowance
+        $this->addPrimarySystem(23, $impulseDrive);
 
-        $this->addPrimarySystem(new Structure(3, 40));
+        $this->addPrimarySystem(25, new Structure(3, 40));
 
 	//d20 hit chart
 	$this->hitChart = array(

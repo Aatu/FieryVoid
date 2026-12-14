@@ -24,29 +24,29 @@ class Preyhawk extends HeavyCombatVesselLeftRight{
         $this->pivotcost = 2;
         $this->iniativebonus = 40;
 
-        $this->addPrimarySystem(new Reactor(5, 14, 0, 2));
-        $this->addPrimarySystem(new CnC(5, 8, 0, 0));
-        $this->addPrimarySystem(new Scanner(4, 13, 4, 8));
-        $this->addPrimarySystem(new Engine(5, 11, 0, 10, 2));
-        $this->addPrimarySystem(new Hangar(4, 2, 1));
-        $this->addFrontSystem(new ScatterPulsar(4, 4, 2, 300, 60));
-        $this->addAftSystem(new Thruster(4, 15, 0, 5, 1));
-        $this->addAftSystem(new Thruster(5, 21, 0, 10, 2));
+        $this->addPrimarySystem(0, new Reactor(5, 14, 0, 2));
+        $this->addPrimarySystem(1, new CnC(5, 8, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(4, 13, 4, 8));
+        $this->addPrimarySystem(3, new Engine(5, 11, 0, 10, 2));
+        $this->addPrimarySystem(4, new Hangar(4, 2, 1));
+        $this->addFrontSystem(5, new ScatterPulsar(4, 4, 2, 300, 60));
+        $this->addAftSystem(6, new Thruster(4, 15, 0, 5, 1));
+        $this->addAftSystem(7, new Thruster(5, 21, 0, 10, 2));
 
-        $this->addLeftSystem(new HeavyBolter(4, 10, 6, 240, 0));
-        $this->addLeftSystem(new QuadPulsar(4, 10, 4, 240, 0));
-        $this->addLeftSystem(new Thruster(4, 15, 0, 5, 3));
-        $this->addLeftSystem(new ScatterPulsar(4, 4, 2, 240, 60));
+        $this->addLeftSystem(8, new HeavyBolter(4, 10, 6, 240, 0));
+        $this->addLeftSystem(9, new QuadPulsar(4, 10, 4, 240, 0));
+        $this->addLeftSystem(10, new Thruster(4, 15, 0, 5, 3));
+        $this->addLeftSystem(11, new ScatterPulsar(4, 4, 2, 240, 60));
 
-        $this->addRightSystem(new HeavyBolter(4, 10, 6, 0, 120));
-        $this->addRightSystem(new QuadPulsar(4, 10, 4, 0, 120));
-        $this->addRightSystem(new Thruster(4, 15, 0, 5, 4));
-        $this->addRightSystem(new ScatterPulsar(4, 4, 2, 300, 120));
+        $this->addRightSystem(12, new HeavyBolter(4, 10, 6, 0, 120));
+        $this->addRightSystem(13, new QuadPulsar(4, 10, 4, 0, 120));
+        $this->addRightSystem(14, new Thruster(4, 15, 0, 5, 4));
+        $this->addRightSystem(15, new ScatterPulsar(4, 4, 2, 300, 120));
 
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addPrimarySystem(new Structure(6, 36));
-        $this->addLeftSystem(new Structure(5, 44));
-        $this->addRightSystem(new Structure(5, 44));
+        $this->addPrimarySystem(17, new Structure(6, 36));
+        $this->addLeftSystem(18, new Structure(5, 44));
+        $this->addRightSystem(19, new Structure(5, 44));
     
             $this->hitChart = array(
         		0=> array(

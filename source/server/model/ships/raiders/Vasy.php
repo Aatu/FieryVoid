@@ -27,38 +27,38 @@ class Vasy extends MediumShip{
         $this->gravitic = true;           
 
         
-        $this->addPrimarySystem(new Reactor(3, 10, 0, 0));
-        $this->addPrimarySystem(new CnC(3, 8, 0, 0));
-        $this->addPrimarySystem(new Scanner(3, 8, 6, 5));
-        $this->addPrimarySystem(new Engine(3, 9, 0, 6, 2));
-		$this->addPrimarySystem(new Hangar(3, 2));
-		$this->addPrimarySystem(new HeavyPlasma(2, 8, 5, 0, 360));			
+        $this->addPrimarySystem(0, new Reactor(3, 10, 0, 0));
+        $this->addPrimarySystem(1, new CnC(3, 8, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(3, 8, 6, 5));
+        $this->addPrimarySystem(3, new Engine(3, 9, 0, 6, 2));
+		$this->addPrimarySystem(4, new Hangar(3, 2));
+		$this->addPrimarySystem(5, new HeavyPlasma(2, 8, 5, 0, 360));			
 		$thrust = new GraviticThruster(3, 12, 0, 6, 3);
 		$thrust->startArc = 240;
 		$thrust->endArc = 300;
-		$this->addPrimarySystem($thrust);      
+		$this->addPrimarySystem(6, $thrust);      
         $thrust = new GraviticThruster(3, 12, 0, 6, 1);
 		$thrust->startArc = 300;
 		$thrust->endArc = 60;
-		$this->addPrimarySystem($thrust);
+		$this->addPrimarySystem(7, $thrust);
         $thrust = new GraviticThruster(3, 12, 0, 6, 2);
 		$thrust->startArc = 120;
 		$thrust->endArc = 240;
-		$this->addPrimarySystem($thrust); 
+		$this->addPrimarySystem(8, $thrust); 
         $thrust = new GraviticThruster(3, 12, 0, 6, 4);
 		$thrust->startArc = 60;
 		$thrust->endArc = 120;
-		$this->addPrimarySystem($thrust);  		
+		$this->addPrimarySystem(9, $thrust);  		
         		        
-        $this->addFrontSystem(new AntiprotonDefender(2, 0, 0, 240, 0));
-        $this->addFrontSystem(new AntiprotonDefender(2, 0, 0, 0, 120));
+        $this->addFrontSystem(10, new AntiprotonDefender(2, 0, 0, 240, 0));
+        $this->addFrontSystem(11, new AntiprotonDefender(2, 0, 0, 0, 120));
 
-        $this->addAftSystem(new AntiprotonDefender(2, 0, 0, 180, 300));
-        $this->addAftSystem(new AntiprotonDefender(2, 0, 0, 60, 180));        
+        $this->addAftSystem(12, new AntiprotonDefender(2, 0, 0, 180, 300));
+        $this->addAftSystem(13, new AntiprotonDefender(2, 0, 0, 60, 180));        
        
 
 		//structures
-        $this->addPrimarySystem(new Structure(3, 60));
+        $this->addPrimarySystem(15, new Structure(3, 60));
 		
 		$this->hitChart = array(
 			0=> array(

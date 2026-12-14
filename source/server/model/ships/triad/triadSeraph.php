@@ -34,30 +34,30 @@ class triadSeraph extends MediumShip{
 		/*Triad use their own enhancement set */		
 		Enhancements::nonstandardEnhancementSet($this, 'TriadShip');
 
-		$this->addPrimarySystem(new Reactor(8, 25, 0, 0));
-		$this->addPrimarySystem(new CnC(9, 12, 0, 0));
+		$this->addPrimarySystem(0, new Reactor(8, 25, 0, 0));
+		$this->addPrimarySystem(1, new CnC(9, 12, 0, 0));
 		$scanner = new Scanner(8, 20, 0, 13);
 			$scanner->markAdvanced();
-			$this->addPrimarySystem($scanner);			
-		$this->addPrimarySystem(new Engine(8, 15, 0, 12, 3));
-        $this->addPrimarySystem(new StructureSelfRepair(8, 12, 12)); //armor, structure, output
-        $this->addPrimarySystem(new SelfRepair(8, 9, 4)); //armor, structure, output
-        $this->addPrimarySystem(new FlareShielding(8, 9, 6, 4, 0, 360));	
-        $this->addPrimarySystem(new GraviticThruster(8, 15, 0, 5, 3)); 		
-        $this->addPrimarySystem(new GraviticThruster(8, 15, 0, 5, 4)); 				
+			$this->addPrimarySystem(2, $scanner);			
+		$this->addPrimarySystem(3, new Engine(8, 15, 0, 12, 3));
+        $this->addPrimarySystem(4, new StructureSelfRepair(8, 12, 12)); //armor, structure, output
+        $this->addPrimarySystem(5, new SelfRepair(8, 9, 4)); //armor, structure, output
+        $this->addPrimarySystem(6, new FlareShielding(8, 9, 6, 4, 0, 360));	
+        $this->addPrimarySystem(7, new GraviticThruster(8, 15, 0, 5, 3)); 		
+        $this->addPrimarySystem(8, new GraviticThruster(8, 15, 0, 5, 4)); 				
 
-		$this->addFrontSystem(new GraviticThruster(8, 8, 0, 2, 1));
-		$this->addFrontSystem(new GraviticThruster(8, 10, 0, 3, 1));
-		$this->addFrontSystem(new GraviticThruster(8, 8, 0, 2, 1));
-        $this->addFrontSystem(new PhotonicPrismBeam(8, 24, 8, 150, 30));	
-        $this->addFrontSystem(new PhotonicPrismBeam(8, 24, 8, 330, 210));	
+		$this->addFrontSystem(9, new GraviticThruster(8, 8, 0, 2, 1));
+		$this->addFrontSystem(10, new GraviticThruster(8, 10, 0, 3, 1));
+		$this->addFrontSystem(11, new GraviticThruster(8, 8, 0, 2, 1));
+        $this->addFrontSystem(12, new PhotonicPrismBeam(8, 24, 8, 150, 30));	
+        $this->addFrontSystem(13, new PhotonicPrismBeam(8, 24, 8, 330, 210));	
 
-		$this->addAftSystem(new GraviticThruster(8, 13, 0, 4, 2));
-		$this->addAftSystem(new GraviticThruster(8, 13, 0, 4, 2));
-		$this->addAftSystem(new GraviticThruster(8, 13, 0, 4, 2));
-		$this->addAftSystem((new JumpEngine(8, 15, 4, 10))->markAncient());        
+		$this->addAftSystem(14, new GraviticThruster(8, 13, 0, 4, 2));
+		$this->addAftSystem(15, new GraviticThruster(8, 13, 0, 4, 2));
+		$this->addAftSystem(16, new GraviticThruster(8, 13, 0, 4, 2));
+		$this->addAftSystem(17, (new JumpEngine(8, 15, 4, 10))->markAncient());        
 	
-        $this->addPrimarySystem(new Structure( 9, 75));
+        $this->addPrimarySystem(19, new Structure( 9, 75));
 		
 				$this->hitChart = array(
                 0=> array(

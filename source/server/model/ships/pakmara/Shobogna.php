@@ -23,28 +23,28 @@ class Shobogna extends MediumShip{
         $this->pivotcost = 1;
 		$this->iniativebonus = 11*5;
 		
-		$this->addPrimarySystem(new PakmaraCnC(3, 6, 0, 0));		
-        $this->addPrimarySystem(new Reactor(3, 10, 0, 0));
-        $this->addPrimarySystem(new Scanner(3, 6, 4, 5));
-        $this->addPrimarySystem(new Engine(3, 9, 0, 9, 2));
-        $this->addPrimarySystem(new Hangar(2, 2, 1));
-		$this->addPrimarySystem(new Thruster(3, 10, 0, 4, 3));
-		$this->addPrimarySystem(new Thruster(3, 10, 0, 4, 4));
-		$this->addPrimarySystem(new PakmaraPlasmaWeb(2, 4, 2, 0, 360));
-		$this->addPrimarySystem(new PlasmaBattery(2, 2, 0, 2));	
-		$this->addPrimarySystem(new CargoBay(2, 8, 0, 0));			
+		$this->addPrimarySystem(0, new PakmaraCnC(3, 6, 0, 0));		
+        $this->addPrimarySystem(1, new Reactor(3, 10, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(3, 6, 4, 5));
+        $this->addPrimarySystem(3, new Engine(3, 9, 0, 9, 2));
+        $this->addPrimarySystem(4, new Hangar(2, 2, 1));
+		$this->addPrimarySystem(5, new Thruster(3, 10, 0, 4, 3));
+		$this->addPrimarySystem(6, new Thruster(3, 10, 0, 4, 4));
+		$this->addPrimarySystem(7, new PakmaraPlasmaWeb(2, 4, 2, 0, 360));
+		$this->addPrimarySystem(8, new PlasmaBattery(2, 2, 0, 2));	
+		$this->addPrimarySystem(9, new CargoBay(2, 8, 0, 0));			
 		
-        $this->addFrontSystem(new Thruster(3, 10, 0, 4, 1));
-		$this->addFrontSystem(new MediumPlasma(2, 5, 3, 240, 60));
-		$this->addFrontSystem(new MediumPlasma(2, 5, 3, 300, 120));
+        $this->addFrontSystem(10, new Thruster(3, 10, 0, 4, 1));
+		$this->addFrontSystem(11, new MediumPlasma(2, 5, 3, 240, 60));
+		$this->addFrontSystem(12, new MediumPlasma(2, 5, 3, 300, 120));
 		
-        $this->addAftSystem(new Thruster(3, 5, 0, 3, 2));
-        $this->addAftSystem(new Thruster(3, 5, 0, 3, 2));
-        $this->addAftSystem(new Thruster(3, 5, 0, 3, 2));        
-		$this->addAftSystem(new MediumPlasma(2, 5, 3, 120, 300));	
-		$this->addAftSystem(new MediumPlasma(2, 5, 3, 60, 240));			
+        $this->addAftSystem(13, new Thruster(3, 5, 0, 3, 2));
+        $this->addAftSystem(14, new Thruster(3, 5, 0, 3, 2));
+        $this->addAftSystem(15, new Thruster(3, 5, 0, 3, 2));        
+		$this->addAftSystem(16, new MediumPlasma(2, 5, 3, 120, 300));	
+		$this->addAftSystem(17, new MediumPlasma(2, 5, 3, 60, 240));			
        
-        $this->addPrimarySystem(new Structure( 3, 35));
+        $this->addPrimarySystem(19, new Structure( 3, 35));
         
         $this->hitChart = array(
         		0=> array(

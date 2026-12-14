@@ -23,37 +23,37 @@ class Seffensa extends BaseShip{
         $this->pivotcost = 3;
         $this->iniativebonus = 10;
          
-        $this->addPrimarySystem(new Reactor(6, 22, 0, 0));
-        $this->addPrimarySystem(new CnC(6, 18, 0, 0));
-        $this->addPrimarySystem(new Scanner(6, 12, 4, 7));
-        $this->addPrimarySystem(new Engine(5, 20, 0, 12, 3));
-        $this->addPrimarySystem(new Hangar(6, 2, 1));
+        $this->addPrimarySystem(0, new Reactor(6, 22, 0, 0));
+        $this->addPrimarySystem(1, new CnC(6, 18, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(6, 12, 4, 7));
+        $this->addPrimarySystem(3, new Engine(5, 20, 0, 12, 3));
+        $this->addPrimarySystem(4, new Hangar(6, 2, 1));
 
-        $this->addFrontSystem(new StdParticleBeam(3, 4, 1, 180, 60));
-        $this->addFrontSystem(new StdParticleBeam(3, 4, 1, 180, 60));
-        $this->addFrontSystem(new StdParticleBeam(3, 4, 1, 300, 180));
-        $this->addFrontSystem(new StdParticleBeam(3, 4, 1, 300, 180));
-        $this->addFrontSystem(new Assaultlaser(4, 6, 4, 300, 60));
-        $this->addFrontSystem(new Thruster(5, 10, 0, 3, 1));
-        $this->addFrontSystem(new Thruster(5, 10, 0, 3, 1));
+        $this->addFrontSystem(5, new StdParticleBeam(3, 4, 1, 180, 60));
+        $this->addFrontSystem(6, new StdParticleBeam(3, 4, 1, 180, 60));
+        $this->addFrontSystem(7, new StdParticleBeam(3, 4, 1, 300, 180));
+        $this->addFrontSystem(8, new StdParticleBeam(3, 4, 1, 300, 180));
+        $this->addFrontSystem(9, new Assaultlaser(4, 6, 4, 300, 60));
+        $this->addFrontSystem(10, new Thruster(5, 10, 0, 3, 1));
+        $this->addFrontSystem(11, new Thruster(5, 10, 0, 3, 1));
 
-        $this->addAftSystem(new Thruster(4, 14, 0, 6, 2));
-        $this->addAftSystem(new Thruster(4, 14, 0, 6, 2));
+        $this->addAftSystem(12, new Thruster(4, 14, 0, 6, 2));
+        $this->addAftSystem(13, new Thruster(4, 14, 0, 6, 2));
 
-        $this->addLeftSystem(new Thruster(4, 15, 0, 5, 3));
-        $this->addLeftSystem(new AssaultLaser(4, 6, 4, 240, 0));
-        $this->addLeftSystem(new IonCannon(4, 6, 4, 240, 0));
+        $this->addLeftSystem(14, new Thruster(4, 15, 0, 5, 3));
+        $this->addLeftSystem(15, new AssaultLaser(4, 6, 4, 240, 0));
+        $this->addLeftSystem(16, new IonCannon(4, 6, 4, 240, 0));
 
-		$this->addRightSystem(new Thruster(4, 15, 0, 5, 4));
-        $this->addRightSystem(new AssaultLaser(4, 6, 4, 0, 120));
-        $this->addRightSystem(new IonCannon(4, 6, 4, 0, 120));
+		$this->addRightSystem(17, new Thruster(4, 15, 0, 5, 4));
+        $this->addRightSystem(18, new AssaultLaser(4, 6, 4, 0, 120));
+        $this->addRightSystem(19, new IonCannon(4, 6, 4, 0, 120));
         
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure( 5, 44));
-        $this->addAftSystem(new Structure( 4, 44));
-        $this->addLeftSystem(new Structure( 4, 56));
-        $this->addRightSystem(new Structure( 4, 56));
-        $this->addPrimarySystem(new Structure( 6, 44));
+        $this->addFrontSystem(20, new Structure( 5, 44));
+        $this->addAftSystem(21, new Structure( 4, 44));
+        $this->addLeftSystem(22, new Structure( 4, 56));
+        $this->addRightSystem(23, new Structure( 4, 56));
+        $this->addPrimarySystem(25, new Structure( 6, 44));
 		
 		$this->hitChart = array(
             0=> array(

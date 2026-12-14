@@ -31,53 +31,53 @@ class gaimVRaxas extends BaseShip{
 //		$this->advancedArmor = true;  			
 
 
-		$this->addPrimarySystem(new Reactor(5, 24, 0, 0));
-		$this->addPrimarySystem(new CnC(6, 16, 0, 0));
-		$this->addPrimarySystem(new Scanner(5, 16, 3, 6));
-		$this->addPrimarySystem(new Engine(5, 13, 0, 8, 4));
-        $this->addPrimarySystem(new SelfRepair(6, 9, 3)); //armor, structure, output		
-		$this->addPrimarySystem(new JumpEngine(4, 20, 5, 48));
-		$this->addPrimarySystem(new MolecularPulsar(3, 8, 2, 0, 360));
-		$this->addPrimarySystem(new MolecularPulsar(3, 8, 2, 0, 360));
+		$this->addPrimarySystem(0, new Reactor(5, 24, 0, 0));
+		$this->addPrimarySystem(1, new CnC(6, 16, 0, 0));
+		$this->addPrimarySystem(2, new Scanner(5, 16, 3, 6));
+		$this->addPrimarySystem(3, new Engine(5, 13, 0, 8, 4));
+        $this->addPrimarySystem(4, new SelfRepair(6, 9, 3)); //armor, structure, output		
+		$this->addPrimarySystem(5, new JumpEngine(4, 20, 5, 48));
+		$this->addPrimarySystem(6, new MolecularPulsar(3, 8, 2, 0, 360));
+		$this->addPrimarySystem(7, new MolecularPulsar(3, 8, 2, 0, 360));
  		$AAC = $this->createAdaptiveArmorController(3, 2, 0); //$AAtotal, $AApertype, $AApreallocated
-		$this->addPrimarySystem( $AAC );       		
+		$this->addPrimarySystem(8,  $AAC );       		
 
-		$this->addFrontSystem(new Thruster(4, 20, 0, 5, 1));
-		$this->addFrontSystem(new ImprovedNeutronLaser(4, 11, 7, 300, 60));
-		$this->addFrontSystem(new ImprovedNeutronLaser(4, 11, 7, 300, 60));
-		$this->addFrontSystem(new BoltAccelerator(4, 9, 7, 240, 60));
-		$this->addFrontSystem(new BoltAccelerator(4, 9, 7, 300, 120));				
+		$this->addFrontSystem(9, new Thruster(4, 20, 0, 5, 1));
+		$this->addFrontSystem(10, new ImprovedNeutronLaser(4, 11, 7, 300, 60));
+		$this->addFrontSystem(11, new ImprovedNeutronLaser(4, 11, 7, 300, 60));
+		$this->addFrontSystem(12, new BoltAccelerator(4, 9, 7, 240, 60));
+		$this->addFrontSystem(13, new BoltAccelerator(4, 9, 7, 300, 120));				
 //		$this->addFrontSystem(new Bulkhead(0, 2));
 //		$this->addFrontSystem(new Bulkhead(0, 2));
 
-		$this->addAftSystem(new Thruster(4, 20, 0, 5, 2));
-		$this->addAftSystem(new BoltAccelerator(4, 9, 5, 120, 240));
-		$this->addAftSystem(new BoltAccelerator(4, 9, 5, 120, 240));
-        $this->addAftSystem(new EMShield(4, 6, 0, 3, 120, 300));
-        $this->addAftSystem(new EMShield(4, 6, 0, 3, 60, 240));		
+		$this->addAftSystem(14, new Thruster(4, 20, 0, 5, 2));
+		$this->addAftSystem(15, new BoltAccelerator(4, 9, 5, 120, 240));
+		$this->addAftSystem(16, new BoltAccelerator(4, 9, 5, 120, 240));
+        $this->addAftSystem(17, new EMShield(4, 6, 0, 3, 120, 300));
+        $this->addAftSystem(18, new EMShield(4, 6, 0, 3, 60, 240));		
 //		$this->addAftSystem(new Bulkhead(0, 2));
 //		$this->addAftSystem(new Bulkhead(0, 2));
 			
 
-		$this->addLeftSystem(new Thruster(4, 15, 0, 3, 3));
-		$this->addLeftSystem(new MolecularPulsar(4, 8, 2, 180, 360));
-		$this->addLeftSystem(new MolecularPulsar(4, 8, 2, 180, 360));
-        $this->addLeftSystem(new EMShield(4, 6, 0, 3, 240, 60));			
+		$this->addLeftSystem(19, new Thruster(4, 15, 0, 3, 3));
+		$this->addLeftSystem(20, new MolecularPulsar(4, 8, 2, 180, 360));
+		$this->addLeftSystem(21, new MolecularPulsar(4, 8, 2, 180, 360));
+        $this->addLeftSystem(22, new EMShield(4, 6, 0, 3, 240, 60));			
 //		$this->addLeftSystem(new Bulkhead(0, 2));
 //		$this->addLeftSystem(new Bulkhead(0, 2));
 
-		$this->addRightSystem(new Thruster(4, 15, 0, 3, 4));
-		$this->addRightSystem(new MolecularPulsar(4, 8, 2, 0, 180));
-		$this->addRightSystem(new MolecularPulsar(4, 8, 2, 0, 180));
-        $this->addRightSystem(new EMShield(4, 6, 0, 3, 300, 120));		
+		$this->addRightSystem(23, new Thruster(4, 15, 0, 3, 4));
+		$this->addRightSystem(24, new MolecularPulsar(4, 8, 2, 0, 180));
+		$this->addRightSystem(25, new MolecularPulsar(4, 8, 2, 0, 180));
+        $this->addRightSystem(26, new EMShield(4, 6, 0, 3, 300, 120));		
 //		$this->addRightSystem(new Bulkhead(0, 2));
 //		$this->addRightSystem(new Bulkhead(0, 2));
         
-        $this->addFrontSystem(new Structure( 5, 56));
-        $this->addAftSystem(new Structure( 5, 44));
-        $this->addLeftSystem(new Structure( 6, 65));
-        $this->addRightSystem(new Structure( 6, 65));
-        $this->addPrimarySystem(new Structure( 6, 65));
+        $this->addFrontSystem(27, new Structure( 5, 56));
+        $this->addAftSystem(28, new Structure( 5, 44));
+        $this->addLeftSystem(29, new Structure( 6, 65));
+        $this->addRightSystem(30, new Structure( 6, 65));
+        $this->addPrimarySystem(32, new Structure( 6, 65));
 		
 		
 		$this->hitChart = array(

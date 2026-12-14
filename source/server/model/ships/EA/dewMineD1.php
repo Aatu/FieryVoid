@@ -29,14 +29,14 @@ class dewMineD1 extends Mine{
         //Block all enhancements for Mine units when bought
 		Enhancements::nonstandardEnhancementSet($this, 'Mines');	 
 
-        $this->addPrimarySystem(new OSATCnC(0, 1, 0, 0));
-        $this->addPrimarySystem(new MagGravReactorTechnical(0, 1, 0, 2));
-        $this->addPrimarySystem(new mineStealth(0, 1, 1));
-        $this->addPrimarySystem(new MineControllerDEW(0, 1, 0, 6, 8, false, array('Fighters'))); //$armour, $maxhealth, $powerReq, $startArc, $endArc, $range/output, $accuracy, ballistic, target types 
-        $this->addPrimarySystem(new InterceptorMkI(0, 1, 1, 0, 360, true));
+        $this->addPrimarySystem(0, new OSATCnC(0, 1, 0, 0));
+        $this->addPrimarySystem(1, new MagGravReactorTechnical(0, 1, 0, 2));
+        $this->addPrimarySystem(2, new mineStealth(0, 1, 1));
+        $this->addPrimarySystem(3, new MineControllerDEW(0, 1, 0, 6, 8, false, array('Fighters'))); //$armour, $maxhealth, $powerReq, $startArc, $endArc, $range/output, $accuracy, ballistic, target types 
+        $this->addPrimarySystem(4, new InterceptorMkI(0, 1, 1, 0, 360, true));
         
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addPrimarySystem(new Structure(2, 5));
+        $this->addPrimarySystem(6, new Structure(2, 5));
         
         	//d20 hit chart
         $this->hitChart = array(

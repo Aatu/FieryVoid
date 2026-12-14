@@ -26,24 +26,24 @@ class TlacranEarly extends MediumShip{
         $this->pivotcost = 3;
     	$this->iniativebonus = -4 * 5;
          
-        $this->addPrimarySystem(new Reactor(3, 8, 0, 0));
-        $this->addPrimarySystem(new Scanner(3, 8, 2, 2));
-        $this->addPrimarySystem(new Engine(3, 6, 0, 4, 3));        
-    	$this->addPrimarySystem(new Thruster(2, 9, 0, 2, 3));
-    	$this->addPrimarySystem(new Thruster(2, 9, 0, 2, 4));
+        $this->addPrimarySystem(0, new Reactor(3, 8, 0, 0));
+        $this->addPrimarySystem(1, new Scanner(3, 8, 2, 2));
+        $this->addPrimarySystem(2, new Engine(3, 6, 0, 4, 3));        
+    	$this->addPrimarySystem(3, new Thruster(2, 9, 0, 2, 3));
+    	$this->addPrimarySystem(4, new Thruster(2, 9, 0, 2, 4));
 		
-        $this->addFrontSystem(new CnC(3, 4, 0, 0));
-        $this->addFrontSystem(new Hangar(3, 1));
-        $this->addFrontSystem(new Thruster(2, 9, 0, 2, 1));
-        $this->addFrontSystem(new Thruster(2, 9, 0, 2, 1));
-        $this->addFrontSystem(new LightParticleBeamShip(1, 2, 1, 240, 360));
-        $this->addFrontSystem(new LightParticleBeamShip(1, 2, 1, 0, 120));		
+        $this->addFrontSystem(5, new CnC(3, 4, 0, 0));
+        $this->addFrontSystem(6, new Hangar(3, 1));
+        $this->addFrontSystem(7, new Thruster(2, 9, 0, 2, 1));
+        $this->addFrontSystem(8, new Thruster(2, 9, 0, 2, 1));
+        $this->addFrontSystem(9, new LightParticleBeamShip(1, 2, 1, 240, 360));
+        $this->addFrontSystem(10, new LightParticleBeamShip(1, 2, 1, 0, 120));		
 
-        $this->addAftSystem(new CargoBay(0, 160));
-        $this->addAftSystem(new Thruster(2, 9, 0, 2, 2));
-        $this->addAftSystem(new Thruster(2, 9, 0, 2, 2));
+        $this->addAftSystem(11, new CargoBay(0, 160));
+        $this->addAftSystem(12, new Thruster(2, 9, 0, 2, 2));
+        $this->addAftSystem(13, new Thruster(2, 9, 0, 2, 2));
 	
-        $this->addPrimarySystem(new Structure( 4, 46));
+        $this->addPrimarySystem(15, new Structure( 4, 46));
         
         $this->hitChart = array(
         		0=> array(

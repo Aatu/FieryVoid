@@ -31,37 +31,37 @@ class Uidace extends BaseShip{
         $this->pivotcost = 3;
         $this->iniativebonus = -5;
        
-        $this->addPrimarySystem(new Reactor(4, 20, 0, 0));
-        $this->addPrimarySystem(new CnC(4, 16, 0, 0));
-        $this->addPrimarySystem(new Scanner(4, 12, 6, 6));
-        $this->addPrimarySystem(new Engine(4, 14, 0, 10, 3));
-        $this->addPrimarySystem(new Hangar(4, 16, 6));
+        $this->addPrimarySystem(0, new Reactor(4, 20, 0, 0));
+        $this->addPrimarySystem(1, new CnC(4, 16, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(4, 12, 6, 6));
+        $this->addPrimarySystem(3, new Engine(4, 14, 0, 10, 3));
+        $this->addPrimarySystem(4, new Hangar(4, 16, 6));
   
-        $this->addFrontSystem(new Thruster(3, 10, 0, 4, 1));
-        $this->addFrontSystem(new Thruster(3, 10, 0, 4, 1));
-        $this->addFrontSystem(new MediumBolter(2, 8, 4, 270, 90));
-        $this->addFrontSystem(new ScatterPulsar(2, 4, 2, 180, 360));
-        $this->addFrontSystem(new ScatterPulsar(2, 4, 2, 0, 180));
+        $this->addFrontSystem(5, new Thruster(3, 10, 0, 4, 1));
+        $this->addFrontSystem(6, new Thruster(3, 10, 0, 4, 1));
+        $this->addFrontSystem(7, new MediumBolter(2, 8, 4, 270, 90));
+        $this->addFrontSystem(8, new ScatterPulsar(2, 4, 2, 180, 360));
+        $this->addFrontSystem(9, new ScatterPulsar(2, 4, 2, 0, 180));
         
-        $this->addAftSystem(new Thruster(2, 13, 0, 5, 2));
-        $this->addAftSystem(new Thruster(2, 13, 0, 5, 2));
-        $this->addAftSystem(new ScatterPulsar(2, 4, 2, 180, 360));
-        $this->addAftSystem(new ScatterPulsar(2, 4, 2, 0, 180));
+        $this->addAftSystem(10, new Thruster(2, 13, 0, 5, 2));
+        $this->addAftSystem(11, new Thruster(2, 13, 0, 5, 2));
+        $this->addAftSystem(12, new ScatterPulsar(2, 4, 2, 180, 360));
+        $this->addAftSystem(13, new ScatterPulsar(2, 4, 2, 0, 180));
         
-		$this->addLeftSystem(new Thruster(4, 13, 0, 5, 3));
-		$this->addLeftSystem(new MediumLaser(3, 6, 5, 240, 0));
-		$this->addLeftSystem(new MediumPlasma(2, 5, 3, 180, 0));
+		$this->addLeftSystem(14, new Thruster(4, 13, 0, 5, 3));
+		$this->addLeftSystem(15, new MediumLaser(3, 6, 5, 240, 0));
+		$this->addLeftSystem(16, new MediumPlasma(2, 5, 3, 180, 0));
         
-		$this->addRightSystem(new Thruster(4, 13, 0, 5, 4));        
-		$this->addRightSystem(new MediumLaser(3, 6, 5, 0, 120));
-		$this->addRightSystem(new MediumPlasma(2, 5, 3, 0, 180));
+		$this->addRightSystem(17, new Thruster(4, 13, 0, 5, 4));        
+		$this->addRightSystem(18, new MediumLaser(3, 6, 5, 0, 120));
+		$this->addRightSystem(19, new MediumPlasma(2, 5, 3, 0, 180));
 		
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure( 4, 36));
-        $this->addAftSystem(new Structure( 2, 36));
-        $this->addLeftSystem(new Structure( 4, 40));
-        $this->addRightSystem(new Structure( 4, 40));
-        $this->addPrimarySystem(new Structure( 5, 30));
+        $this->addFrontSystem(20, new Structure( 4, 36));
+        $this->addAftSystem(21, new Structure( 2, 36));
+        $this->addLeftSystem(22, new Structure( 4, 40));
+        $this->addRightSystem(23, new Structure( 4, 40));
+        $this->addPrimarySystem(25, new Structure( 5, 30));
         
         $this->hitChart = array(
         		0=> array(

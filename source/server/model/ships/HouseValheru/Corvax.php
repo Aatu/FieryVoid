@@ -32,34 +32,34 @@ class Corvax extends BaseShip{
         
         $this->iniativebonus = 3 * 5;
          
-        $this->addPrimarySystem(new Reactor(6, 16, 0, 0));
-        $this->addPrimarySystem(new CnC(6, 16, 0, 0));
-        $this->addPrimarySystem(new ElintScanner(6, 20, 7, 13));
-        $this->addPrimarySystem(new Engine(6, 16, 0, 8, 3));
-		$this->addPrimarySystem(new Hangar(6, 8, 6));
-		$this->addPrimarySystem(new GuardianArray(5, 4, 2, 0, 360));
+        $this->addPrimarySystem(0, new Reactor(6, 16, 0, 0));
+        $this->addPrimarySystem(1, new CnC(6, 16, 0, 0));
+        $this->addPrimarySystem(2, new ElintScanner(6, 20, 7, 13));
+        $this->addPrimarySystem(3, new Engine(6, 16, 0, 8, 3));
+		$this->addPrimarySystem(4, new Hangar(6, 8, 6));
+		$this->addPrimarySystem(5, new GuardianArray(5, 4, 2, 0, 360));
         
-        $this->addFrontSystem(new TwinArray(3, 6, 2, 270, 90));
-        $this->addFrontSystem(new Thruster(5, 15, 0, 6, 1));
-		$this->addFrontSystem(new AssaultLaser(4, 6, 6, 315, 45));
+        $this->addFrontSystem(6, new TwinArray(3, 6, 2, 270, 90));
+        $this->addFrontSystem(7, new Thruster(5, 15, 0, 6, 1));
+		$this->addFrontSystem(8, new AssaultLaser(4, 6, 6, 315, 45));
 		
-        $this->addAftSystem(new TwinArray(3, 6, 2, 90, 270));
-		$this->addAftSystem(new JumpEngine(5, 18, 3, 16));
-        $this->addAftSystem(new Thruster(5, 10, 0, 4, 2));
-        $this->addAftSystem(new Thruster(5, 10, 0, 4, 2));
+        $this->addAftSystem(9, new TwinArray(3, 6, 2, 90, 270));
+		$this->addAftSystem(10, new JumpEngine(5, 18, 3, 16));
+        $this->addAftSystem(11, new Thruster(5, 10, 0, 4, 2));
+        $this->addAftSystem(12, new Thruster(5, 10, 0, 4, 2));
         
-		$this->addLeftSystem(new Thruster(5, 15, 0, 4, 3));
-		$this->addLeftSystem(new AssaultLaser(4, 6, 6, 225, 360));
+		$this->addLeftSystem(13, new Thruster(5, 15, 0, 4, 3));
+		$this->addLeftSystem(14, new AssaultLaser(4, 6, 6, 225, 360));
 		
-		$this->addRightSystem(new Thruster(5, 15, 0, 4, 4));
-		$this->addRightSystem(new AssaultLaser(4, 6, 6, 0, 135));        
+		$this->addRightSystem(15, new Thruster(5, 15, 0, 4, 4));
+		$this->addRightSystem(16, new AssaultLaser(4, 6, 6, 0, 135));        
         
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure( 5, 40));
-        $this->addAftSystem(new Structure( 5, 40));
-        $this->addLeftSystem(new Structure( 5, 40));
-        $this->addRightSystem(new Structure( 5, 40));
-        $this->addPrimarySystem(new Structure( 6, 39));
+        $this->addFrontSystem(17, new Structure( 5, 40));
+        $this->addAftSystem(18, new Structure( 5, 40));
+        $this->addLeftSystem(19, new Structure( 5, 40));
+        $this->addRightSystem(20, new Structure( 5, 40));
+        $this->addPrimarySystem(22, new Structure( 6, 39));
 
 	//d20 hit chart
         $this->hitChart = array(

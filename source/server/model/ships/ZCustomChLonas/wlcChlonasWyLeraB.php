@@ -24,23 +24,23 @@ class wlcChlonasWyLeraB extends OSAT{
         $this->pivotcost = 0;	
         $this->iniativebonus = 60;
 
-        $this->addPrimarySystem(new OSATCnC(0, 1, 0, 0));
-        $this->addPrimarySystem(new Reactor(4, 6, 0, 0));
-        $this->addPrimarySystem(new Scanner(4, 6, 2, 5)); 
+        $this->addPrimarySystem(0, new OSATCnC(0, 1, 0, 0));
+        $this->addPrimarySystem(1, new Reactor(4, 6, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(4, 6, 2, 5)); 
 		
-        $this->addAftSystem(new Thruster(3, 6, 0, 0, 2)); 
+        $this->addAftSystem(3, new Thruster(3, 6, 0, 0, 2)); 
 		
-        $this->addFrontSystem(new AssaultLaser(3, 6, 4, 300, 60));
-        $this->addFrontSystem(new MatterCannon(3, 7, 4, 180, 360));
-        $this->addFrontSystem(new MatterCannon(3, 7, 4, 0, 180));
-        $this->addFrontSystem(new LightParticleBeamShip(2, 2, 1, 180, 360));
-        $this->addFrontSystem(new LightParticleBeamShip(2, 2, 1, 180, 360));
-        $this->addFrontSystem(new LightParticleBeamShip(2, 2, 1, 0, 180));
-        $this->addFrontSystem(new LightParticleBeamShip(2, 2, 1, 0, 180));
+        $this->addFrontSystem(4, new AssaultLaser(3, 6, 4, 300, 60));
+        $this->addFrontSystem(5, new MatterCannon(3, 7, 4, 180, 360));
+        $this->addFrontSystem(6, new MatterCannon(3, 7, 4, 0, 180));
+        $this->addFrontSystem(7, new LightParticleBeamShip(2, 2, 1, 180, 360));
+        $this->addFrontSystem(8, new LightParticleBeamShip(2, 2, 1, 180, 360));
+        $this->addFrontSystem(9, new LightParticleBeamShip(2, 2, 1, 0, 180));
+        $this->addFrontSystem(10, new LightParticleBeamShip(2, 2, 1, 0, 180));
         
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
         
-        $this->addPrimarySystem(new Structure(4, 24));
+        $this->addPrimarySystem(12, new Structure(4, 24));
 
         //Block some enhancements for OSAT units when bought
         Enhancements::nonstandardEnhancementSet($this, 'OSAT');

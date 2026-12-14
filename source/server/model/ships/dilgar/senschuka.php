@@ -23,29 +23,29 @@ class Senschuka extends MediumShip{
         $this->pivotcost = 1;
         $this->iniativebonus = 65;
 
-        $this->addPrimarySystem(new Reactor(3, 12, 0, 0));
-        $this->addPrimarySystem(new CnC(3, 9, 0, 0));
-        $this->addPrimarySystem(new Scanner(3, 8, 3, 6));
-        $this->addPrimarySystem(new Engine(3, 7, 0, 4, 2));
-        $this->addPrimarySystem(new Hangar(2, 2, 1));
-        $this->addPrimarySystem(new Thruster(2, 8, 0, 3, 3));
-        $this->addPrimarySystem(new Thruster(2, 8, 0, 3, 4));
-        $this->addPrimarySystem(new PlasmaTorch(1, 4, 2, 180, 360));
-        $this->addPrimarySystem(new PlasmaTorch(1, 4, 2, 0, 180));
+        $this->addPrimarySystem(0, new Reactor(3, 12, 0, 0));
+        $this->addPrimarySystem(1, new CnC(3, 9, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(3, 8, 3, 6));
+        $this->addPrimarySystem(3, new Engine(3, 7, 0, 4, 2));
+        $this->addPrimarySystem(4, new Hangar(2, 2, 1));
+        $this->addPrimarySystem(5, new Thruster(2, 8, 0, 3, 3));
+        $this->addPrimarySystem(6, new Thruster(2, 8, 0, 3, 4));
+        $this->addPrimarySystem(7, new PlasmaTorch(1, 4, 2, 180, 360));
+        $this->addPrimarySystem(8, new PlasmaTorch(1, 4, 2, 0, 180));
 
-        $this->addFrontSystem(new Thruster(2, 10, 0, 4, 1));
-        $this->addFrontSystem(new LightBolter(1, 6, 2, 240, 60));
-        $this->addFrontSystem(new MediumBolter(2, 8, 4, 300, 60));
-        $this->addFrontSystem(new MediumBolter(2, 8, 4, 300, 60));
-        $this->addFrontSystem(new LightBolter(1, 6, 2, 300, 120));
+        $this->addFrontSystem(9, new Thruster(2, 10, 0, 4, 1));
+        $this->addFrontSystem(10, new LightBolter(1, 6, 2, 240, 60));
+        $this->addFrontSystem(11, new MediumBolter(2, 8, 4, 300, 60));
+        $this->addFrontSystem(12, new MediumBolter(2, 8, 4, 300, 60));
+        $this->addFrontSystem(13, new LightBolter(1, 6, 2, 300, 120));
 
-        $this->addAftSystem(new Thruster(2, 7, 0, 3, 2));
-        $this->addAftSystem(new Thruster(2, 7, 0, 3, 2));
-        $this->addAftSystem(new Engine(2, 5, 0, 2, 2));
-        $this->addAftSystem(new LightBolter(1, 6, 2, 120, 300));
-        $this->addAftSystem(new LightBolter(1, 6, 2, 60, 240));
+        $this->addAftSystem(14, new Thruster(2, 7, 0, 3, 2));
+        $this->addAftSystem(15, new Thruster(2, 7, 0, 3, 2));
+        $this->addAftSystem(16, new Engine(2, 5, 0, 2, 2));
+        $this->addAftSystem(17, new LightBolter(1, 6, 2, 120, 300));
+        $this->addAftSystem(18, new LightBolter(1, 6, 2, 60, 240));
 
-        $this->addPrimarySystem(new Structure( 3, 44));
+        $this->addPrimarySystem(20, new Structure( 3, 44));
         
         $this->hitChart = array(
                 0=> array(

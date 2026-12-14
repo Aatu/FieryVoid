@@ -26,29 +26,29 @@ class TethysAlpha extends MediumShip{
         $this->pivotcost = 1;
 		$this->iniativebonus = 60;
          
-        $this->addPrimarySystem(new Reactor(4, 8, 0, 0));
-        $this->addPrimarySystem(new CnC(4, 9, 0, 0));
-        $this->addPrimarySystem(new Scanner(3, 10, 2, 3));
-        $this->addPrimarySystem(new Engine(4, 11, 0, 6, 2));
-		$this->addPrimarySystem(new Hangar(4, 2, 2));
-		$this->addPrimarySystem(new Thruster(3, 7, 0, 3, 3));
-		$this->addPrimarySystem(new Thruster(3, 7, 0, 3, 4));
+        $this->addPrimarySystem(0, new Reactor(4, 8, 0, 0));
+        $this->addPrimarySystem(1, new CnC(4, 9, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(3, 10, 2, 3));
+        $this->addPrimarySystem(3, new Engine(4, 11, 0, 6, 2));
+		$this->addPrimarySystem(4, new Hangar(4, 2, 2));
+		$this->addPrimarySystem(5, new Thruster(3, 7, 0, 3, 3));
+		$this->addPrimarySystem(6, new Thruster(3, 7, 0, 3, 4));
 		
-        $this->addFrontSystem(new Thruster(3, 7, 0, 3, 1));
-        $this->addFrontSystem(new Thruster(3, 7, 0, 3, 1));
-        $this->addFrontSystem(new MedBlastCannon(3, 5, 2, 240, 360));
-        $this->addFrontSystem(new LtBlastCannon(1, 4, 1, 270, 90));
-        $this->addFrontSystem(new LtBlastCannon(1, 4, 1, 270, 90));
-        $this->addFrontSystem(new LtBlastCannon(1, 4, 1, 270, 90));
-        $this->addFrontSystem(new MedBlastCannon(3, 5, 2, 0, 120));
+        $this->addFrontSystem(7, new Thruster(3, 7, 0, 3, 1));
+        $this->addFrontSystem(8, new Thruster(3, 7, 0, 3, 1));
+        $this->addFrontSystem(9, new MedBlastCannon(3, 5, 2, 240, 360));
+        $this->addFrontSystem(10, new LtBlastCannon(1, 4, 1, 270, 90));
+        $this->addFrontSystem(11, new LtBlastCannon(1, 4, 1, 270, 90));
+        $this->addFrontSystem(12, new LtBlastCannon(1, 4, 1, 270, 90));
+        $this->addFrontSystem(13, new MedBlastCannon(3, 5, 2, 0, 120));
 		
-        $this->addAftSystem(new Thruster(4, 8, 0, 3, 2));
-        $this->addAftSystem(new Thruster(4, 8, 0, 3, 2));
-        $this->addAftSystem(new LtBlastCannon(1, 4, 1, 180, 360));
-        $this->addAftSystem(new LtBlastCannon(1, 4, 1, 90, 270));
-        $this->addAftSystem(new LtBlastCannon(1, 4, 1, 0, 180));
+        $this->addAftSystem(14, new Thruster(4, 8, 0, 3, 2));
+        $this->addAftSystem(15, new Thruster(4, 8, 0, 3, 2));
+        $this->addAftSystem(16, new LtBlastCannon(1, 4, 1, 180, 360));
+        $this->addAftSystem(17, new LtBlastCannon(1, 4, 1, 90, 270));
+        $this->addAftSystem(18, new LtBlastCannon(1, 4, 1, 0, 180));
 	
-        $this->addPrimarySystem(new Structure( 4, 38));
+        $this->addPrimarySystem(20, new Structure( 4, 38));
         
 		$this->hitChart = array(
                 0=> array(

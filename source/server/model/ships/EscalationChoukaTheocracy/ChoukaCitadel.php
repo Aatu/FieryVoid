@@ -26,7 +26,7 @@ class ChoukaCitadel extends StarBaseSixSections{
 
         //ammo magazine itself (AND its missile options)
         $ammoMagazine = new AmmoMagazine(320); //pass magazine capacity - 20 rounds per launcher, plus reload rack 80
-        $this->addPrimarySystem($ammoMagazine); //fit to ship immediately
+        $this->addPrimarySystem(0, $ammoMagazine); //fit to ship immediately
         $ammoMagazine->addAmmoEntry(new AmmoMissileB(), 320); //add full load of basic missiles
 	    $this->enhancementOptionsEnabled[] = 'AMMO_A';//add enhancement options for other missiles - Class-A
 	    $this->enhancementOptionsEnabled[] = 'AMMO_C';//add enhancement options for other missiles - Class-C
@@ -47,22 +47,23 @@ class ChoukaCitadel extends StarBaseSixSections{
 		$cnc = new CnC(5, 25, 0, 0);
 		$cnc->startArc = 0;
 		$cnc->endArc = 360;
-        $this->addPrimarySystem($cnc);
+        $this->addPrimarySystem(1, $cnc);
 		$cnc = new SecondaryCnC(5, 25, 0, 0);//all-around by default
-        $this->addPrimarySystem($cnc);
+        $this->addPrimarySystem(2, $cnc);
 
-		$this->addPrimarySystem(new Reactor(5, 30, 0, 0));
-		$this->addPrimarySystem(new Scanner(5, 20, 7, 7));
-		$this->addPrimarySystem(new Scanner(5, 20, 7, 7));
-		$this->addPrimarySystem(new Hangar(5, 21, 12));
-		$this->addPrimarySystem(new Hangar(5, 21, 12));
-		$this->addPrimarySystem(new SMissileRack(3, 6, 0, 0, 360, true));
-		$this->addPrimarySystem(new SMissileRack(3, 6, 0, 0, 360, true));
-		$this->addPrimarySystem(new SMissileRack(3, 6, 0, 0, 360, true));
-		$this->addPrimarySystem(new SMissileRack(3, 6, 0, 0, 360, true));
+		$this->addPrimarySystem(3, new Reactor(5, 30, 0, 0));
+		$this->addPrimarySystem(4, new Scanner(5, 20, 7, 7));
+		$this->addPrimarySystem(5, new Scanner(5, 20, 7, 7));
+		$this->addPrimarySystem(6, new Hangar(5, 21, 12));
+		$this->addPrimarySystem(7, new Hangar(5, 21, 12));
+		$this->addPrimarySystem(8, new SMissileRack(3, 6, 0, 0, 360, true));
+		$this->addPrimarySystem(9, new SMissileRack(3, 6, 0, 0, 360, true));
+		$this->addPrimarySystem(10, new SMissileRack(3, 6, 0, 0, 360, true));
+		$this->addPrimarySystem(11, new SMissileRack(3, 6, 0, 0, 360, true));
 
-		$this->addPrimarySystem(new Structure(5, 132));
+		$this->addPrimarySystem(13, new Structure(5, 132));
 
+		$systemId = 14; //the systems this loop adds take ids 14..79, in order
 		for ($i = 0; $i < sizeof($this->locations); $i++){
 
 			$min = (0 + ($i*60)) % 360;
@@ -96,7 +97,7 @@ class ChoukaCitadel extends StarBaseSixSections{
 			);
 
 			foreach ($systems as $system){
-				$this->addSystem($system, $loc);
+				$this->addSystem($systemId++, $system, $loc);
 			}
 		}
     }

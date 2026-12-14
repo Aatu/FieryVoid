@@ -35,14 +35,15 @@ class CircasianTaryn extends StarBaseSixSections{
 			),
 		);
 
-        $this->addPrimarySystem(new CnC(4, 25, 0, 0));
-		$this->addPrimarySystem(new Reactor(4, 22, 0, 0));
-		$this->addPrimarySystem(new Scanner(4, 16, 4, 6));
-		$this->addPrimarySystem(new Scanner(4, 16, 4, 6));
-		$this->addPrimarySystem(new CargoBay(4, 20));
+        $this->addPrimarySystem(0, new CnC(4, 25, 0, 0));
+		$this->addPrimarySystem(1, new Reactor(4, 22, 0, 0));
+		$this->addPrimarySystem(2, new Scanner(4, 16, 4, 6));
+		$this->addPrimarySystem(3, new Scanner(4, 16, 4, 6));
+		$this->addPrimarySystem(4, new CargoBay(4, 20));
 
-		$this->addPrimarySystem(new Structure(4, 96));
+		$this->addPrimarySystem(6, new Structure(4, 96));
 
+		$systemId = 7; //the systems this loop adds take ids 7..66, in order
 		for ($i = 0; $i < sizeof($this->locations); $i++){
 
 			$min = (0 + ($i*60)) % 360;
@@ -75,7 +76,7 @@ class CircasianTaryn extends StarBaseSixSections{
 			);
 
 			foreach ($systems as $system){
-				$this->addSystem($system, $loc);
+				$this->addSystem($systemId++, $system, $loc);
 			}
 		}
     }

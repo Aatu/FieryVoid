@@ -31,11 +31,11 @@ class TrekFederationDeltaFFBeta extends LCV{
 
 
 
-	$this->addPrimarySystem(new Reactor(3, 10, 0, 0));
-	$this->addPrimarySystem(new CnC(99, 1, 0, 0)); //C&C should be unhittable anyway
+	$this->addPrimarySystem(0, new Reactor(3, 10, 0, 0));
+	$this->addPrimarySystem(1, new CnC(99, 1, 0, 0)); //C&C should be unhittable anyway
 	    	$sensors = new Scanner(3, 12, 4, 3);
 		//$sensors->markLCV();//let's give Beta regular Sensors...
-		$this->addPrimarySystem($sensors);
+		$this->addPrimarySystem(2, $sensors);
 	$impulseDrive = new TrekImpulseDrive(3,10,0,0,2);
 
 /*
@@ -45,26 +45,26 @@ class TrekFederationDeltaFFBeta extends LCV{
 	*/		
 		$projection = new TrekShieldProjection(1, 6, 3, 0, 360, 'F');//parameters: $armor, $maxhealth, $rating, $arc from/to - F/A/L/R suggests whether to use left or right graphics
 			$projection->displayName = "Polarized Hull Plating";
-		$this->addPrimarySystem($projection);
+		$this->addPrimarySystem(3, $projection);
 		
-		$this->addFrontSystem(new TrekPhaseCannon(3, 6, 4, 180, 30));
-		$this->addFrontSystem(new TrekPhaseCannon(3, 6, 4, 330, 180));
+		$this->addFrontSystem(4, new TrekPhaseCannon(3, 6, 4, 180, 30));
+		$this->addFrontSystem(5, new TrekPhaseCannon(3, 6, 4, 330, 180));
 
 		$warpNacelle = new TrekWarpDrive(2, 10, 0, 3); //armor, structure, power usage, impulse output
 		$impulseDrive->addThruster($warpNacelle);
-		$this->addAftSystem($warpNacelle);
+		$this->addAftSystem(6, $warpNacelle);
 		$warpNacelle = new TrekWarpDrive(2, 10, 0, 3); //armor, structure, power usage, impulse output
 		$impulseDrive->addThruster($warpNacelle);
-		$this->addAftSystem($warpNacelle);
+		$this->addAftSystem(7, $warpNacelle);
 
 
-	$this->addFrontSystem(new InvulnerableThruster(99, 99, 0, 99, 1)); //unhitable and with unlimited thrust allowance
-	$this->addAftSystem(new InvulnerableThruster(99, 99, 0, 99, 3)); //unhitable and with unlimited thrust allowance
-	$this->addAftSystem(new InvulnerableThruster(99, 99, 0, 99, 2)); //unhitable and with unlimited thrust allowance
-	$this->addAftSystem(new InvulnerableThruster(99, 99, 0, 99, 4)); //unhitable and with unlimited thrust allowance
-        $this->addPrimarySystem($impulseDrive);
+	$this->addFrontSystem(8, new InvulnerableThruster(99, 99, 0, 99, 1)); //unhitable and with unlimited thrust allowance
+	$this->addAftSystem(9, new InvulnerableThruster(99, 99, 0, 99, 3)); //unhitable and with unlimited thrust allowance
+	$this->addAftSystem(10, new InvulnerableThruster(99, 99, 0, 99, 2)); //unhitable and with unlimited thrust allowance
+	$this->addAftSystem(11, new InvulnerableThruster(99, 99, 0, 99, 4)); //unhitable and with unlimited thrust allowance
+        $this->addPrimarySystem(12, $impulseDrive);
 
-        $this->addPrimarySystem(new Structure(3, 30));
+        $this->addPrimarySystem(14, new Structure(3, 30));
 
 	//d20 hit chart
 	$this->hitChart = array( //differences are deliberate

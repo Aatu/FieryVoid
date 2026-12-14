@@ -25,36 +25,36 @@ class Bidarka extends BaseShip{
 		$this->notes .= "<br> ";	
 		$this->unofficial = true;
         
-        $this->addPrimarySystem(new Reactor(4, 18, 0, 0));
-        $this->addPrimarySystem(new CnC(4, 12, 0, 0));
-        $this->addPrimarySystem(new Scanner(4, 16, 4, 5));
-        $this->addPrimarySystem(new Engine(4, 14, 0, 8, 3));
-        $this->addPrimarySystem(new Hangar(4, 8, 6));
+        $this->addPrimarySystem(0, new Reactor(4, 18, 0, 0));
+        $this->addPrimarySystem(1, new CnC(4, 12, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(4, 16, 4, 5));
+        $this->addPrimarySystem(3, new Engine(4, 14, 0, 8, 3));
+        $this->addPrimarySystem(4, new Hangar(4, 8, 6));
         
-        $this->addFrontSystem(new Thruster(3, 10, 0, 3, 1));
-        $this->addFrontSystem(new Thruster(3, 10, 0, 3, 1));
-        $this->addFrontSystem(new ParticleCannon(4, 8, 7, 300, 60));
-		$this->addFrontSystem(new ParticleCannon(4, 8, 7, 300, 60));
-        $this->addFrontSystem(new MediumPlasma(3, 5, 3, 240, 360));
-        $this->addFrontSystem(new MediumPlasma(3, 5, 3, 0, 120));
+        $this->addFrontSystem(5, new Thruster(3, 10, 0, 3, 1));
+        $this->addFrontSystem(6, new Thruster(3, 10, 0, 3, 1));
+        $this->addFrontSystem(7, new ParticleCannon(4, 8, 7, 300, 60));
+		$this->addFrontSystem(8, new ParticleCannon(4, 8, 7, 300, 60));
+        $this->addFrontSystem(9, new MediumPlasma(3, 5, 3, 240, 360));
+        $this->addFrontSystem(10, new MediumPlasma(3, 5, 3, 0, 120));
         
-        $this->addAftSystem(new Thruster(3, 13, 0, 4, 2));
-        $this->addAftSystem(new Thruster(3, 13, 0, 4, 2));
-        $this->addAftSystem(new StdParticleBeam(2, 4, 1, 120, 360));
-        $this->addAftSystem(new StdParticleBeam(2, 4, 1, 0, 240));
+        $this->addAftSystem(11, new Thruster(3, 13, 0, 4, 2));
+        $this->addAftSystem(12, new Thruster(3, 13, 0, 4, 2));
+        $this->addAftSystem(13, new StdParticleBeam(2, 4, 1, 120, 360));
+        $this->addAftSystem(14, new StdParticleBeam(2, 4, 1, 0, 240));
         
-		$this->addLeftSystem(new StdParticleBeam(2, 4, 1, 180, 60));
-        $this->addLeftSystem(new Thruster(3, 13, 0, 3, 3));
+		$this->addLeftSystem(15, new StdParticleBeam(2, 4, 1, 180, 60));
+        $this->addLeftSystem(16, new Thruster(3, 13, 0, 3, 3));
         
-        $this->addRightSystem(new StdParticleBeam(2, 4, 1, 300, 180));
-        $this->addRightSystem(new Thruster(3, 13, 0, 3, 4));
+        $this->addRightSystem(17, new StdParticleBeam(2, 4, 1, 300, 180));
+        $this->addRightSystem(18, new Thruster(3, 13, 0, 3, 4));
         
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure( 4, 48));
-        $this->addAftSystem(new Structure( 4, 40));
-        $this->addLeftSystem(new Structure( 4, 56));
-        $this->addRightSystem(new Structure( 4, 56));
-        $this->addPrimarySystem(new Structure( 4, 40));
+        $this->addFrontSystem(19, new Structure( 4, 48));
+        $this->addAftSystem(20, new Structure( 4, 40));
+        $this->addLeftSystem(21, new Structure( 4, 56));
+        $this->addRightSystem(22, new Structure( 4, 56));
+        $this->addPrimarySystem(24, new Structure( 4, 40));
     
         $this->hitChart = array(
             0=> array(

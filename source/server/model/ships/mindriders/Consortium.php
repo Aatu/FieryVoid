@@ -36,66 +36,66 @@ class Consortium extends MindriderHCV{
 		Enhancements::nonstandardEnhancementSet($this, 'MindriderShip');				     
 
 		      
-        $this->addPrimarySystem(new Reactor(6, 20, 0, 0));
+        $this->addPrimarySystem(0, new Reactor(6, 20, 0, 0));
 		$cnc = new CnC(7, 16, 0, 0);
 		$cnc->startArc = 0;
 		$cnc->endArc = 360;
-        $this->addPrimarySystem($cnc);
+        $this->addPrimarySystem(1, $cnc);
 		$cnc = new SecondaryCnC(7, 16, 0, 0);
 		$cnc->startArc = 0;
 		$cnc->endArc = 360;
-        $this->addPrimarySystem($cnc); 
+        $this->addPrimarySystem(2, $cnc); 
         
         $scanner = new ElintScanner(6, 24, 0, 10);
 		$scanner->markMindrider();
-		$this->addPrimarySystem($scanner);	        
-        $this->addPrimarySystem(new Engine(7, 15, 0, 10, 4));
-		$this->addPrimarySystem((new JumpEngine(7, 25, 8, 8))->markAncient()); 
-        $this->addPrimarySystem(new MindriderHangar(0, 1, 0, 0)); 	//technical system only		                	
-		$this->addPrimarySystem(new ThoughtShieldGenerator(6, 15, 6, 15)); //$armor, $maxhealth, $power used, output
-        $this->addPrimarySystem(new TelekineticCutter(6, 0, 0, 0, 360));	   	       
-        $this->addPrimarySystem(new TelekineticCutter(6, 0, 0, 0, 360));         
-        $this->addPrimarySystem(new TelekineticCutter(6, 0, 0, 0, 360)); 
-        $this->addPrimarySystem(new ShieldReinforcement(6, 20, 10, 0, 360, 0));//Armour, Health, Power, sArc, eArc, Output.     
+		$this->addPrimarySystem(3, $scanner);	        
+        $this->addPrimarySystem(4, new Engine(7, 15, 0, 10, 4));
+		$this->addPrimarySystem(5, (new JumpEngine(7, 25, 8, 8))->markAncient()); 
+        $this->addPrimarySystem(6, new MindriderHangar(0, 1, 0, 0)); 	//technical system only		                	
+		$this->addPrimarySystem(7, new ThoughtShieldGenerator(6, 15, 6, 15)); //$armor, $maxhealth, $power used, output
+        $this->addPrimarySystem(8, new TelekineticCutter(6, 0, 0, 0, 360));	   	       
+        $this->addPrimarySystem(9, new TelekineticCutter(6, 0, 0, 0, 360));         
+        $this->addPrimarySystem(10, new TelekineticCutter(6, 0, 0, 0, 360)); 
+        $this->addPrimarySystem(11, new ShieldReinforcement(6, 20, 10, 0, 360, 0));//Armour, Health, Power, sArc, eArc, Output.     
         
-        $this->addFrontSystem(new MindriderThruster(6, 30, 0, 10, 1));       
+        $this->addFrontSystem(12, new MindriderThruster(6, 30, 0, 10, 1));       
         
-		$this->addLeftSystem(new ThoughtShield(0, 30, 15, 240, 360, 'FP'));						
-		$this->addLeftSystem(new SelfRepair(6, 6, 3)); //armor, structure, output 
+		$this->addLeftSystem(13, new ThoughtShield(0, 30, 15, 240, 360, 'FP'));						
+		$this->addLeftSystem(14, new SelfRepair(6, 6, 3)); //armor, structure, output 
 		$tPulsar = new TriopticPulsar(6, 0, 0, 240, 60);
 		$tPulsar->addTag("Trioptic Pulsar");
-		$this->addLeftSystem($tPulsar);		
+		$this->addLeftSystem(15, $tPulsar);		
 		$tPulsar = new TriopticPulsar( 6, 0, 0, 240, 60);
 		$tPulsar->addTag("Trioptic Pulsar");
-		$this->addLeftSystem($tPulsar);		
-        $this->addLeftSystem(new MindriderThruster(6, 30, 0, 10, 3));         			
+		$this->addLeftSystem(16, $tPulsar);		
+        $this->addLeftSystem(17, new MindriderThruster(6, 30, 0, 10, 3));         			
 	
- 		$this->addAftSystem(new ThoughtShield(0, 30, 15, 120, 240, 'A'));  	
-		$this->addAftSystem(new SelfRepair(6, 6, 3)); //armor, structure, output 
+ 		$this->addAftSystem(18, new ThoughtShield(0, 30, 15, 120, 240, 'A'));  	
+		$this->addAftSystem(19, new SelfRepair(6, 6, 3)); //armor, structure, output 
 		$tPulsar = new TriopticPulsar(6, 0, 0, 90, 270);
 		$tPulsar->addTag("Trioptic Pulsar");
-		$this->addAftSystem($tPulsar);		
+		$this->addAftSystem(20, $tPulsar);		
 		$tPulsar = new TriopticPulsar( 6, 0, 0, 90, 270);
 		$tPulsar->addTag("Trioptic Pulsar"); 
-		$this->addAftSystem($tPulsar);		             
-        $this->addAftSystem(new MindriderThruster(6, 30, 0, 10, 2));                                                                       
+		$this->addAftSystem(21, $tPulsar);		             
+        $this->addAftSystem(22, new MindriderThruster(6, 30, 0, 10, 2));                                                                       
                	
-		$this->addRightSystem(new ThoughtShield(0, 30, 15, 0, 120, 'FS')); 		
-		$this->addRightSystem(new SelfRepair(6, 6, 3)); //armor, structure, output 
+		$this->addRightSystem(23, new ThoughtShield(0, 30, 15, 0, 120, 'FS')); 		
+		$this->addRightSystem(24, new SelfRepair(6, 6, 3)); //armor, structure, output 
 		$tPulsar = new TriopticPulsar(6, 0, 0, 300, 120);
 		$tPulsar->addTag("Trioptic Pulsar");
-		$this->addRightSystem($tPulsar);		
+		$this->addRightSystem(25, $tPulsar);		
 		$tPulsar = new TriopticPulsar(6, 0, 0, 300, 120);
 		$tPulsar->addTag("Trioptic Pulsar");
-		$this->addRightSystem($tPulsar);	         
-        $this->addRightSystem(new MindriderThruster(6, 30, 0, 10, 4));    			                  		                    
+		$this->addRightSystem(26, $tPulsar);	         
+        $this->addRightSystem(27, new MindriderThruster(6, 30, 0, 10, 4));    			                  		                    
 
               			          
 		//structures
-        $this->addAftSystem(new Structure(7, 88));
-        $this->addLeftSystem(new Structure(7, 88));
-        $this->addRightSystem(new Structure(7, 88));
-        $this->addPrimarySystem(new Structure(7, 60));
+        $this->addAftSystem(28, new Structure(7, 88));
+        $this->addLeftSystem(29, new Structure(7, 88));
+        $this->addRightSystem(30, new Structure(7, 88));
+        $this->addPrimarySystem(32, new Structure(7, 60));
 		
 
 		

@@ -30,45 +30,45 @@ class Dargarian extends BaseShip{
         $this->rollcost = 2;
         $this->pivotcost = 3;
 	    
-        $this->addPrimarySystem(new Reactor(6, 22, 0, 0));
-        $this->addPrimarySystem(new CnC(7, 18, 0, 0));
-        $this->addPrimarySystem(new Scanner(6, 20, 4, 9));
-        $this->addPrimarySystem(new Engine(6, 20, 0, 12, 2));
-		$this->addPrimarySystem(new Hangar(6, 7, 6));
-        $this->addPrimarySystem(new TwinArray(4, 6, 2, 90, 270));
+        $this->addPrimarySystem(0, new Reactor(6, 22, 0, 0));
+        $this->addPrimarySystem(1, new CnC(7, 18, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(6, 20, 4, 9));
+        $this->addPrimarySystem(3, new Engine(6, 20, 0, 12, 2));
+		$this->addPrimarySystem(4, new Hangar(6, 7, 6));
+        $this->addPrimarySystem(5, new TwinArray(4, 6, 2, 90, 270));
 		
 //      $this->addFrontSystem(new TwinArray(3, 6, 2, 270, 90));
 //      $this->addFrontSystem(new TwinArray(3, 6, 2, 270, 90));
 //		$this->addFrontSystem(new TwinArray(3, 6, 2, 270, 90));
-        $this->addFrontSystem(new HeavyParticleBeam(3, 6, 2, 270, 90));
-        $this->addFrontSystem(new HeavyParticleBeam(3, 6, 2, 270, 90));
-		$this->addFrontSystem(new HeavyParticleBeam(3, 6, 2, 270, 90));
-        $this->addFrontSystem(new HeavyArray(4, 8, 4, 300, 60));
-        $this->addFrontSystem(new Thruster(5, 10, 0, 3, 1));
-        $this->addFrontSystem(new Thruster(5, 10, 0, 3, 1));
+        $this->addFrontSystem(6, new HeavyParticleBeam(3, 6, 2, 270, 90));
+        $this->addFrontSystem(7, new HeavyParticleBeam(3, 6, 2, 270, 90));
+		$this->addFrontSystem(8, new HeavyParticleBeam(3, 6, 2, 270, 90));
+        $this->addFrontSystem(9, new HeavyArray(4, 8, 4, 300, 60));
+        $this->addFrontSystem(10, new Thruster(5, 10, 0, 3, 1));
+        $this->addFrontSystem(11, new Thruster(5, 10, 0, 3, 1));
 
-        $this->addAftSystem(new JumpEngine(5, 20, 3, 16));
-       	$this->addAftSystem(new TwinArray(3, 6, 2, 90, 270));
-        $this->addAftSystem(new Thruster(4, 8, 0, 3, 2));
-		$this->addAftSystem(new Thruster(5, 14, 0, 6, 2));
-        $this->addAftSystem(new Thruster(4, 8, 0, 3, 2));
+        $this->addAftSystem(12, new JumpEngine(5, 20, 3, 16));
+       	$this->addAftSystem(13, new TwinArray(3, 6, 2, 90, 270));
+        $this->addAftSystem(14, new Thruster(4, 8, 0, 3, 2));
+		$this->addAftSystem(15, new Thruster(5, 14, 0, 6, 2));
+        $this->addAftSystem(16, new Thruster(4, 8, 0, 3, 2));
         
-		$this->addLeftSystem(new HeavyArray(4, 8, 4, 240, 360));
+		$this->addLeftSystem(17, new HeavyArray(4, 8, 4, 240, 360));
 //		$this->addLeftSystem(new TwinArray(3, 6, 2, 180, 360));
-		$this->addLeftSystem(new HeavyParticleBeam(3, 6, 2, 180, 360));
-		$this->addLeftSystem(new Thruster(5, 15, 0, 5, 3));
+		$this->addLeftSystem(18, new HeavyParticleBeam(3, 6, 2, 180, 360));
+		$this->addLeftSystem(19, new Thruster(5, 15, 0, 5, 3));
 		
-		$this->addRightSystem(new HeavyArray(4, 8, 4, 0, 120));
+		$this->addRightSystem(20, new HeavyArray(4, 8, 4, 0, 120));
 //		$this->addRightSystem(new TwinArray(3, 6, 2, 0, 180));
-		$this->addRightSystem(new HeavyParticleBeam(3, 6, 2, 0, 180));
-		$this->addRightSystem(new Thruster(5, 15, 0, 5, 4));
+		$this->addRightSystem(21, new HeavyParticleBeam(3, 6, 2, 0, 180));
+		$this->addRightSystem(22, new Thruster(5, 15, 0, 5, 4));
         
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure( 5, 44));
-        $this->addAftSystem(new Structure( 5, 44));
-        $this->addLeftSystem(new Structure( 5, 52));
-        $this->addRightSystem(new Structure( 5, 52));
-        $this->addPrimarySystem(new Structure( 7, 39));
+        $this->addFrontSystem(23, new Structure( 5, 44));
+        $this->addAftSystem(24, new Structure( 5, 44));
+        $this->addLeftSystem(25, new Structure( 5, 52));
+        $this->addRightSystem(26, new Structure( 5, 52));
+        $this->addPrimarySystem(28, new Structure( 7, 39));
   
 	//d20 hit chart
         $this->hitChart = array(

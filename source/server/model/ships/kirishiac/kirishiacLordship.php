@@ -37,85 +37,85 @@ class kirishiacLordship extends BaseShip{
 		/*Kirishiac use their own enhancement set */		
 		Enhancements::nonstandardEnhancementSet($this, 'KirshiacShip');              
 
-        $this->addPrimarySystem(new Reactor(7, 35, 0, 0));
-        $this->addPrimarySystem(new CnC(8, 24, 0, 0));
+        $this->addPrimarySystem(0, new Reactor(7, 35, 0, 0));
+        $this->addPrimarySystem(1, new CnC(8, 24, 0, 0));
 		$scanner = new Scanner(7, 24, 0, 14);
 		$scanner->markAdvanced();
-		$this->addPrimarySystem($scanner);			
-        $this->addPrimarySystem(new Engine(7, 25, 0, 12, 4));
-        $this->addPrimarySystem((new JumpEngine(8, 25, 6, 8))->markAncient());
-        $this->addPrimarySystem(new SelfRepair(7, 12, 6)); //armor, structure, output
+		$this->addPrimarySystem(2, $scanner);			
+        $this->addPrimarySystem(3, new Engine(7, 25, 0, 12, 4));
+        $this->addPrimarySystem(4, (new JumpEngine(8, 25, 6, 8))->markAncient());
+        $this->addPrimarySystem(5, new SelfRepair(7, 12, 6)); //armor, structure, output
 
 
 		$orbitalA = new KirishiacOrbital(6, 18, 'L', 'A', -7, $orbitalHitChart);
 		$beamA = new AntigravityBeam(6, 6, 3, 270, 90, 'A');
 		$orbitalA->addOrbitalWeapon($beamA);
-		$this->addFrontSystem($orbitalA);
-		$this->addFrontSystem($beamA);
+		$this->addFrontSystem(6, $orbitalA);
+		$this->addFrontSystem(7, $beamA);
 
 		$orbitalB = new KirishiacOrbital(6, 18, 'R', 'B', -7, $orbitalHitChart);
 		$beamB = new AntigravityBeam(6, 6, 3, 270, 90, 'B');
 		$orbitalB->addOrbitalWeapon($beamB);
-		$this->addFrontSystem($orbitalB);
-		$this->addFrontSystem($beamB);
+		$this->addFrontSystem(8, $orbitalB);
+		$this->addFrontSystem(9, $beamB);
 
-        $this->addFrontSystem(new GraviticThruster(7, 15, 0, 4, 1));		
-        $this->addFrontSystem(new GraviticThruster(7, 15, 0, 4, 1));       
-		$this->addFrontSystem(new HypergravitonBlaster(7, 30, 15, 300, 60));
+        $this->addFrontSystem(10, new GraviticThruster(7, 15, 0, 4, 1));		
+        $this->addFrontSystem(11, new GraviticThruster(7, 15, 0, 4, 1));       
+		$this->addFrontSystem(12, new HypergravitonBlaster(7, 30, 15, 300, 60));
 
 		$orbitalG = new KirishiacOrbital(6, 18, 'R', 'G', -7, $orbitalHitChart);
 		$beamG = new AntigravityBeam(6, 6, 3, 90, 270, 'G');
 		$orbitalG->addOrbitalWeapon($beamG);
-		$this->addAftSystem($orbitalG);
-		$this->addAftSystem($beamG);
+		$this->addAftSystem(13, $orbitalG);
+		$this->addAftSystem(14, $beamG);
 
 		$orbitalH = new KirishiacOrbital(6, 18, 'L', 'H', -7, $orbitalHitChart);
 		$beamH = new AntigravityBeam(6, 6, 3, 90, 270, 'H');
 		$orbitalH->addOrbitalWeapon($beamH);
-		$this->addAftSystem($orbitalH);
-		$this->addAftSystem($beamH);
+		$this->addAftSystem(15, $orbitalH);
+		$this->addAftSystem(16, $beamH);
         
-        $this->addAftSystem(new GraviticThruster(7, 15, 0, 4, 2));	
-        $this->addAftSystem(new GraviticThruster(7, 15, 0, 4, 2));
-        $this->addAftSystem(new GraviticThruster(7, 15, 0, 4, 2));
+        $this->addAftSystem(17, new GraviticThruster(7, 15, 0, 4, 2));	
+        $this->addAftSystem(18, new GraviticThruster(7, 15, 0, 4, 2));
+        $this->addAftSystem(19, new GraviticThruster(7, 15, 0, 4, 2));
        
 		$beamC = new AntigravityBeam(6, 6, 3, 120, 300, 'C');
 		$orbitalC = new KirishiacOrbital(6, 18, 'R', 'C', -7, $orbitalHitChart);
 		$orbitalC->addOrbitalWeapon($beamC);
-		$this->addLeftSystem($beamC);
-		$this->addLeftSystem($orbitalC);
+		$this->addLeftSystem(20, $beamC);
+		$this->addLeftSystem(21, $orbitalC);
 
 		$beamD = new AntigravityBeam(6, 6, 3, 240, 60, 'D');
 		$orbitalD = new KirishiacOrbital(6, 18, 'L', 'D', -7, $orbitalHitChart);
 		$orbitalD->addOrbitalWeapon($beamD);
-		$this->addLeftSystem($beamD);
-		$this->addLeftSystem($orbitalD);
+		$this->addLeftSystem(22, $beamD);
+		$this->addLeftSystem(23, $orbitalD);
 
-        $this->addLeftSystem(new GraviticThruster(7, 25, 0, 7, 3));
+        $this->addLeftSystem(24, new GraviticThruster(7, 25, 0, 7, 3));
 
 		$beamE = new AntigravityBeam(6, 6, 3, 60, 240, 'E');
 		$orbitalE = new KirishiacOrbital(6, 18, 'L', 'E', -7, $orbitalHitChart);
 		$orbitalE->addOrbitalWeapon($beamE);
-		$this->addRightSystem($beamE);
-		$this->addRightSystem($orbitalE);
+		$this->addRightSystem(25, $beamE);
+		$this->addRightSystem(26, $orbitalE);
 
-        $this->addRightSystem(new GraviticThruster(7, 25, 0, 7, 4));
+        $this->addRightSystem(27, new GraviticThruster(7, 25, 0, 7, 4));
 
 		$beamF = new AntigravityBeam(6, 6, 3, 300, 120, 'F');
 		$orbitalF = new KirishiacOrbital(6, 18, 'R', 'F', -7, $orbitalHitChart);
 		$orbitalF->addOrbitalWeapon($beamF);
-		$this->addRightSystem($beamF);
-		$this->addRightSystem($orbitalF);
+		$this->addRightSystem(28, $beamF);
+		$this->addRightSystem(29, $orbitalF);
 
 
 
 
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure( 8, 72));  
-        $this->addAftSystem(new Structure( 8, 72));   
-        $this->addLeftSystem(new Structure( 8, 90));  
-        $this->addRightSystem(new Structure( 8, 90));  
-        $this->addPrimarySystem(new Structure( 8, 72));
+        $this->addFrontSystem(30, new Structure( 8, 72));  
+        $this->addAftSystem(31, new Structure( 8, 72));   
+        $this->addLeftSystem(32, new Structure( 8, 90));  
+        $this->addRightSystem(33, new Structure( 8, 90));  
+        $this->addPrimarySystem(35, new Structure( 8, 72));
         
 
         $this->hitChart = array(

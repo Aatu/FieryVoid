@@ -22,19 +22,19 @@ class DudromaB_early extends OSAT{
         $this->pivotcost = 0;	
         $this->iniativebonus = 60;
 
-        $this->addPrimarySystem(new OSATCnC(0, 1, 0, 0));
-        $this->addPrimarySystem(new Reactor(4, 6, 0, 0));
-        $this->addPrimarySystem(new Scanner(4, 6, 3, 5)); 
-        $this->addAftSystem(new Thruster(3, 4, 0, 0, 2)); 
+        $this->addPrimarySystem(0, new OSATCnC(0, 1, 0, 0));
+        $this->addPrimarySystem(1, new Reactor(4, 6, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(4, 6, 3, 5)); 
+        $this->addAftSystem(3, new Thruster(3, 4, 0, 0, 2)); 
 
-        $this->addFrontSystem(new ParticleCannon(3, 8, 7, 300, 60));
-        $this->addFrontSystem(new ParticleCannon(3, 8, 7, 300, 60));
-        $this->addFrontSystem(new StdParticleBeam(2, 4, 1, 180, 360));
-        $this->addFrontSystem(new StdParticleBeam(2, 4, 1, 0, 180));
+        $this->addFrontSystem(4, new ParticleCannon(3, 8, 7, 300, 60));
+        $this->addFrontSystem(5, new ParticleCannon(3, 8, 7, 300, 60));
+        $this->addFrontSystem(6, new StdParticleBeam(2, 4, 1, 180, 360));
+        $this->addFrontSystem(7, new StdParticleBeam(2, 4, 1, 0, 180));
         
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
         
-        $this->addPrimarySystem(new Structure(4, 28));
+        $this->addPrimarySystem(9, new Structure(4, 28));
 
         //Block some enhancements for OSAT units when bought
         Enhancements::nonstandardEnhancementSet($this, 'OSAT');

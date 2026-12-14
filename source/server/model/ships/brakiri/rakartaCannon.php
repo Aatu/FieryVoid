@@ -27,25 +27,25 @@ class RakartaCannon extends MediumShip{
 
 		$this->gravitic = true;
 
-		$this->addPrimarySystem(new Reactor(4, 12, 0, 1));
-		$this->addPrimarySystem(new CnC(5, 8, 0, 0));
-		$this->addPrimarySystem(new Scanner(4, 9, 5, 7));
-		$this->addPrimarySystem(new Engine(4, 9, 0, 10, 3));
-		$this->addPrimarySystem(new GraviticThruster(4, 10, 0, 5, 3));
-		$this->addPrimarySystem(new GraviticThruster(4, 10, 0, 5, 4));
+		$this->addPrimarySystem(0, new Reactor(4, 12, 0, 1));
+		$this->addPrimarySystem(1, new CnC(5, 8, 0, 0));
+		$this->addPrimarySystem(2, new Scanner(4, 9, 5, 7));
+		$this->addPrimarySystem(3, new Engine(4, 9, 0, 10, 3));
+		$this->addPrimarySystem(4, new GraviticThruster(4, 10, 0, 5, 3));
+		$this->addPrimarySystem(5, new GraviticThruster(4, 10, 0, 5, 4));
 
-		$this->addFrontSystem(new GraviticCannon(4, 6, 5, 240, 0));
-		$this->addFrontSystem(new GravitonPulsar(4, 5, 2, 180, 0));
-		$this->addFrontSystem(new GraviticThruster(4, 8, 0, 2, 1));
-		$this->addFrontSystem(new GraviticThruster(4, 8, 0, 2, 1));
-		$this->addFrontSystem(new GravitonPulsar(4, 5, 2, 0, 180));
-		$this->addFrontSystem(new GraviticCannon(4, 6, 5, 0, 120));
+		$this->addFrontSystem(6, new GraviticCannon(4, 6, 5, 240, 0));
+		$this->addFrontSystem(7, new GravitonPulsar(4, 5, 2, 180, 0));
+		$this->addFrontSystem(8, new GraviticThruster(4, 8, 0, 2, 1));
+		$this->addFrontSystem(9, new GraviticThruster(4, 8, 0, 2, 1));
+		$this->addFrontSystem(10, new GravitonPulsar(4, 5, 2, 0, 180));
+		$this->addFrontSystem(11, new GraviticCannon(4, 6, 5, 0, 120));
 
-		$this->addAftSystem(new GraviticThruster(4, 10, 0, 5, 2));
-		$this->addAftSystem(new GraviticThruster(4, 10, 0, 5, 2));
-		$this->addAftSystem(new Hangar(3, 1, 1));
+		$this->addAftSystem(12, new GraviticThruster(4, 10, 0, 5, 2));
+		$this->addAftSystem(13, new GraviticThruster(4, 10, 0, 5, 2));
+		$this->addAftSystem(14, new Hangar(3, 1, 1));
 
-		$this->addPrimarySystem(new Structure( 4, 50));
+		$this->addPrimarySystem(16, new Structure( 4, 50));
 
 		$this->hitChart = array(
 			0=> array(	

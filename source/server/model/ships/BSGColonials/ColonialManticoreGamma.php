@@ -28,37 +28,37 @@ class ColonialManticoreGamma extends MediumShip{
         $this->pivotcost = 3;
 		$this->iniativebonus = 65;
          
-        $this->addPrimarySystem(new Reactor(4, 12, 0, 0));
-        $this->addPrimarySystem(new CnC(4, 8, 0, 0));
-        $this->addPrimarySystem(new Scanner(4, 9, 5, 6));
-        $this->addPrimarySystem(new Engine(4, 16, 0, 8, 3));
-		$this->addPrimarySystem(new Hangar(4, 4));
-		$this->addPrimarySystem(new Thruster(4, 9, 0, 4, 3));
-		$this->addPrimarySystem(new Thruster(4, 9, 0, 4, 4));        
-		$this->addPrimarySystem(new RapidGatling(5, 4, 1, 0, 360));
+        $this->addPrimarySystem(0, new Reactor(4, 12, 0, 0));
+        $this->addPrimarySystem(1, new CnC(4, 8, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(4, 9, 5, 6));
+        $this->addPrimarySystem(3, new Engine(4, 16, 0, 8, 3));
+		$this->addPrimarySystem(4, new Hangar(4, 4));
+		$this->addPrimarySystem(5, new Thruster(4, 9, 0, 4, 3));
+		$this->addPrimarySystem(6, new Thruster(4, 9, 0, 4, 4));        
+		$this->addPrimarySystem(7, new RapidGatling(5, 4, 1, 0, 360));
 		$hyperdrive = new JumpEngine(4, 12, 6, 20);
 			$hyperdrive->displayName = 'Hyperdrive';
 			$hyperdrive->markLegacy(); //JUMP_POINTS_PLAN.md section 9 - this setting jumps by boost, not by vortex
-			$this->addPrimarySystem($hyperdrive);
+			$this->addPrimarySystem(8, $hyperdrive);
 
-        $this->addFrontSystem(new RapidGatling(3, 4, 1, 270, 90));
-		$this->addFrontSystem(new RapidGatling(3, 4, 1, 270, 90));
-		$this->addFrontSystem(new RapidGatling(3, 4, 1, 270, 90));
-		$this->addFrontSystem(new BSGFlakBattery(3, 6, 2, 270, 90));
-        $this->addFrontSystem(new Thruster(5, 10, 0, 3, 1));
-        $this->addFrontSystem(new Thruster(5, 10, 0, 3, 1));
-		$this->addFrontSystem(new Bulkhead(0, 3));
-        $this->addFrontSystem(new Bulkhead(0, 3));
+        $this->addFrontSystem(9, new RapidGatling(3, 4, 1, 270, 90));
+		$this->addFrontSystem(10, new RapidGatling(3, 4, 1, 270, 90));
+		$this->addFrontSystem(11, new RapidGatling(3, 4, 1, 270, 90));
+		$this->addFrontSystem(12, new BSGFlakBattery(3, 6, 2, 270, 90));
+        $this->addFrontSystem(13, new Thruster(5, 10, 0, 3, 1));
+        $this->addFrontSystem(14, new Thruster(5, 10, 0, 3, 1));
+		$this->addFrontSystem(15, new Bulkhead(0, 3));
+        $this->addFrontSystem(16, new Bulkhead(0, 3));
 	
-		$this->addAftSystem(new RapidGatling(3, 4, 1, 90, 270));
-		$this->addAftSystem(new RapidGatling(3, 4, 1, 90, 270));
-		$this->addAftSystem(new RapidGatling(3, 4, 1, 90, 270));
-		$this->addAftSystem(new BSGFlakBattery(3, 6, 5, 90, 270));
-        $this->addAftSystem(new Thruster(3, 9, 0, 4, 2));    
-        $this->addAftSystem(new Thruster(3, 9, 0, 4, 2));    
-		$this->addAftSystem(new Bulkhead(0, 2));
+		$this->addAftSystem(17, new RapidGatling(3, 4, 1, 90, 270));
+		$this->addAftSystem(18, new RapidGatling(3, 4, 1, 90, 270));
+		$this->addAftSystem(19, new RapidGatling(3, 4, 1, 90, 270));
+		$this->addAftSystem(20, new BSGFlakBattery(3, 6, 5, 90, 270));
+        $this->addAftSystem(21, new Thruster(3, 9, 0, 4, 2));    
+        $this->addAftSystem(22, new Thruster(3, 9, 0, 4, 2));    
+		$this->addAftSystem(23, new Bulkhead(0, 2));
        
-        $this->addPrimarySystem(new Structure(4, 45));
+        $this->addPrimarySystem(25, new Structure(4, 45));
 
 		//d20 hit chart
 		$this->hitChart = array(

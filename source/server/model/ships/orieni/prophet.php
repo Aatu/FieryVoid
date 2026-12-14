@@ -26,64 +26,64 @@ class Prophet extends BaseShip{
         $this->rollcost = 4;
         $this->pivotcost = 3;
         
-        $this->addPrimarySystem(new Reactor(5, 34, 0, 0));
-        $this->addPrimarySystem(new CnC(6, 30, 0, 0));
-        $this->addPrimarySystem(new Scanner(5, 30, 4, 7));
-        $this->addPrimarySystem(new Engine(5, 30, 0, 8, 4));
-        $this->addPrimarySystem(new Hangar(5, 37, 12));
-        $this->addPrimarySystem(new JumpEngine(5, 40, 6, 25));
-        $this->addPrimarySystem(new HKControlNodeOrieni(5, 24, 3, 3));
+        $this->addPrimarySystem(0, new Reactor(5, 34, 0, 0));
+        $this->addPrimarySystem(1, new CnC(6, 30, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(5, 30, 4, 7));
+        $this->addPrimarySystem(3, new Engine(5, 30, 0, 8, 4));
+        $this->addPrimarySystem(4, new Hangar(5, 37, 12));
+        $this->addPrimarySystem(5, new JumpEngine(5, 40, 6, 25));
+        $this->addPrimarySystem(6, new HKControlNodeOrieni(5, 24, 3, 3));
         
-        $this->addFrontSystem(new SMissileRack(5, 6, 0, 270, 90));
-        $this->addFrontSystem(new SMissileRack(5, 6, 0, 270, 90));
-        $this->addFrontSystem(new HeavyGausscannon(4, 10, 4, 270, 90));
-        $this->addFrontSystem(new RapidGatling(2, 4, 1, 240, 120));
-        $this->addFrontSystem(new RapidGatling(2, 4, 1, 240, 120));
-        $this->addFrontSystem(new RapidGatling(2, 4, 1, 240, 120));
-        $this->addFrontSystem(new CargoBay(2, 25));
-        $this->addFrontSystem(new Thruster(3, 15, 0, 2, 1));
-        $this->addFrontSystem(new Thruster(3, 15, 0, 2, 1));
-        $this->addFrontSystem(new Thruster(3, 15, 0, 2, 1));
+        $this->addFrontSystem(7, new SMissileRack(5, 6, 0, 270, 90));
+        $this->addFrontSystem(8, new SMissileRack(5, 6, 0, 270, 90));
+        $this->addFrontSystem(9, new HeavyGausscannon(4, 10, 4, 270, 90));
+        $this->addFrontSystem(10, new RapidGatling(2, 4, 1, 240, 120));
+        $this->addFrontSystem(11, new RapidGatling(2, 4, 1, 240, 120));
+        $this->addFrontSystem(12, new RapidGatling(2, 4, 1, 240, 120));
+        $this->addFrontSystem(13, new CargoBay(2, 25));
+        $this->addFrontSystem(14, new Thruster(3, 15, 0, 2, 1));
+        $this->addFrontSystem(15, new Thruster(3, 15, 0, 2, 1));
+        $this->addFrontSystem(16, new Thruster(3, 15, 0, 2, 1));
 
-        $this->addAftSystem(new SMissileRack(5, 6, 0, 90, 270));
-        $this->addAftSystem(new HeavyGausscannon(2, 10, 4, 90, 270));
-        $this->addAftSystem(new RapidGatling(1, 4, 1, 60, 300));
-        $this->addAftSystem(new RapidGatling(1, 4, 1, 60, 300));
-        $this->addAftSystem(new RapidGatling(1, 4, 1, 60, 300));
-        $this->addAftSystem(new CargoBay(2, 25));
-        $this->addAftSystem(new Thruster(3, 15, 0, 2, 2));
-        $this->addAftSystem(new Thruster(3, 15, 0, 2, 2));
-        $this->addAftSystem(new Thruster(3, 15, 0, 2, 2));
-        $this->addAftSystem(new Thruster(3, 15, 0, 2, 2));
+        $this->addAftSystem(17, new SMissileRack(5, 6, 0, 90, 270));
+        $this->addAftSystem(18, new HeavyGausscannon(2, 10, 4, 90, 270));
+        $this->addAftSystem(19, new RapidGatling(1, 4, 1, 60, 300));
+        $this->addAftSystem(20, new RapidGatling(1, 4, 1, 60, 300));
+        $this->addAftSystem(21, new RapidGatling(1, 4, 1, 60, 300));
+        $this->addAftSystem(22, new CargoBay(2, 25));
+        $this->addAftSystem(23, new Thruster(3, 15, 0, 2, 2));
+        $this->addAftSystem(24, new Thruster(3, 15, 0, 2, 2));
+        $this->addAftSystem(25, new Thruster(3, 15, 0, 2, 2));
+        $this->addAftSystem(26, new Thruster(3, 15, 0, 2, 2));
 		
-        $this->addLeftSystem(new SMissileRack(5, 6, 0, 240, 60));
-        $this->addLeftSystem(new HeavyGausscannon(3, 10, 4, 180, 360));
-        $this->addLeftSystem(new HeavyLaserLance(3, 6, 4, 180, 360));
-        $this->addLeftSystem(new HeavyLaserLance(3, 6, 4, 180, 360));
-        $this->addLeftSystem(new RapidGatling(2, 4, 1, 180, 360));
-        $this->addLeftSystem(new RapidGatling(2, 4, 1, 180, 360));
-        $this->addLeftSystem(new RapidGatling(2, 4, 1, 180, 360));
-        $this->addLeftSystem(new CargoBay(2, 25));
-        $this->addLeftSystem(new Thruster(4, 25, 0, 6, 3));
+        $this->addLeftSystem(27, new SMissileRack(5, 6, 0, 240, 60));
+        $this->addLeftSystem(28, new HeavyGausscannon(3, 10, 4, 180, 360));
+        $this->addLeftSystem(29, new HeavyLaserLance(3, 6, 4, 180, 360));
+        $this->addLeftSystem(30, new HeavyLaserLance(3, 6, 4, 180, 360));
+        $this->addLeftSystem(31, new RapidGatling(2, 4, 1, 180, 360));
+        $this->addLeftSystem(32, new RapidGatling(2, 4, 1, 180, 360));
+        $this->addLeftSystem(33, new RapidGatling(2, 4, 1, 180, 360));
+        $this->addLeftSystem(34, new CargoBay(2, 25));
+        $this->addLeftSystem(35, new Thruster(4, 25, 0, 6, 3));
 
 
-        $this->addRightSystem(new SMissileRack(5, 6, 0, 300, 120));
-        $this->addRightSystem(new HeavyGausscannon(3, 10, 4, 0, 180));
-        $this->addRightSystem(new HeavyLaserLance(3, 6, 4, 0, 180));
-        $this->addRightSystem(new HeavyLaserLance(3, 6, 4, 0, 180));
-        $this->addRightSystem(new RapidGatling(2, 4, 1, 0, 180));
-        $this->addRightSystem(new RapidGatling(2, 4, 1, 0, 180));
-        $this->addRightSystem(new RapidGatling(2, 4, 1, 0, 180));
-        $this->addRightSystem(new CargoBay(2, 25));
-        $this->addRightSystem(new Thruster(4, 25, 0, 6, 4));
+        $this->addRightSystem(36, new SMissileRack(5, 6, 0, 300, 120));
+        $this->addRightSystem(37, new HeavyGausscannon(3, 10, 4, 0, 180));
+        $this->addRightSystem(38, new HeavyLaserLance(3, 6, 4, 0, 180));
+        $this->addRightSystem(39, new HeavyLaserLance(3, 6, 4, 0, 180));
+        $this->addRightSystem(40, new RapidGatling(2, 4, 1, 0, 180));
+        $this->addRightSystem(41, new RapidGatling(2, 4, 1, 0, 180));
+        $this->addRightSystem(42, new RapidGatling(2, 4, 1, 0, 180));
+        $this->addRightSystem(43, new CargoBay(2, 25));
+        $this->addRightSystem(44, new Thruster(4, 25, 0, 6, 4));
 
 
 		//structures
-        $this->addFrontSystem(new Structure(4, 60));
-        $this->addAftSystem(new Structure(4, 60));
-        $this->addLeftSystem(new Structure(4, 68));
-        $this->addRightSystem(new Structure(4, 68));
-        $this->addPrimarySystem(new Structure(5, 60));
+        $this->addFrontSystem(45, new Structure(4, 60));
+        $this->addAftSystem(46, new Structure(4, 60));
+        $this->addLeftSystem(47, new Structure(4, 68));
+        $this->addRightSystem(48, new Structure(4, 68));
+        $this->addPrimarySystem(50, new Structure(5, 60));
         
         
         

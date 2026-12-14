@@ -26,95 +26,95 @@ class VelraxCommandBase extends SmallStarBaseFourSections{
 		$this->forwardDefense = 18;
 		$this->sideDefense = 18;
 
-		$this->addPrimarySystem(new Reactor(4, 35, 0, 0));
-		$this->addPrimarySystem(new CnC(4, 24, 0, 0));
-		$this->addPrimarySystem(new Scanner(4, 16, 6, 5));
-		$this->addPrimarySystem(new Scanner(4, 16, 6, 5));
-		$this->addPrimarySystem(new Hangar(4, 6, 3));
-		$this->addPrimarySystem(new CargoBay(4, 21));
-		$this->addPrimarySystem(new NexusStableDart(4, 4, 1, 0, 360));
-		$this->addPrimarySystem(new NexusStableDart(4, 4, 1, 0, 360));
-		$this->addPrimarySystem(new NexusStableDart(4, 4, 1, 0, 360));
+		$this->addPrimarySystem(0, new Reactor(4, 35, 0, 0));
+		$this->addPrimarySystem(1, new CnC(4, 24, 0, 0));
+		$this->addPrimarySystem(2, new Scanner(4, 16, 6, 5));
+		$this->addPrimarySystem(3, new Scanner(4, 16, 6, 5));
+		$this->addPrimarySystem(4, new Hangar(4, 6, 3));
+		$this->addPrimarySystem(5, new CargoBay(4, 21));
+		$this->addPrimarySystem(6, new NexusStableDart(4, 4, 1, 0, 360));
+		$this->addPrimarySystem(7, new NexusStableDart(4, 4, 1, 0, 360));
+		$this->addPrimarySystem(8, new NexusStableDart(4, 4, 1, 0, 360));
 		
-		$this->addFrontSystem(new NexusHeavyLaserSpear(3, 6, 4, 270, 90));
-		$this->addFrontSystem(new NexusRangedPlasmaWave(3, 7, 4, 270, 90));
-		$this->addFrontSystem(new NexusTwinIonGun(3, 4, 4, 270, 90));
-		$this->addFrontSystem(new NexusTwinIonGun(3, 4, 4, 270, 90));
+		$this->addFrontSystem(9, new NexusHeavyLaserSpear(3, 6, 4, 270, 90));
+		$this->addFrontSystem(10, new NexusRangedPlasmaWave(3, 7, 4, 270, 90));
+		$this->addFrontSystem(11, new NexusTwinIonGun(3, 4, 4, 270, 90));
+		$this->addFrontSystem(12, new NexusTwinIonGun(3, 4, 4, 270, 90));
 		//$this->addFrontSystem(new Hangar(3, 9));
 		//$this->addFrontSystem(new CargoBay(3, 24));
 
 			$cargoBay = new CargoBay(3, 24);
 			$cargoBay->startArc = 270;
 			$cargoBay->endArc = 90;
-			$this->addFrontSystem($cargoBay);
+			$this->addFrontSystem(13, $cargoBay);
 			$hangar = new Hangar(3, 9, 6);
 			$hangar->startArc = 270;
 			$hangar->endArc = 90;
-			$this->addFrontSystem($hangar);
+			$this->addFrontSystem(14, $hangar);
 			$catapult = new Catapult(3, 6);
 			$catapult->startArc = 90;
 			$catapult->endArc = 270;
-			$this->addFrontSystem($catapult);
+			$this->addFrontSystem(15, $catapult);
 
-		$this->addAftSystem(new NexusHeavyLaserSpear(3, 6, 4, 90, 270));
-		$this->addAftSystem(new NexusRangedPlasmaWave(3, 7, 4, 90, 270));
-		$this->addAftSystem(new NexusTwinIonGun(3, 4, 4, 90, 270));
-		$this->addAftSystem(new NexusTwinIonGun(3, 4, 4, 90, 270));
+		$this->addAftSystem(16, new NexusHeavyLaserSpear(3, 6, 4, 90, 270));
+		$this->addAftSystem(17, new NexusRangedPlasmaWave(3, 7, 4, 90, 270));
+		$this->addAftSystem(18, new NexusTwinIonGun(3, 4, 4, 90, 270));
+		$this->addAftSystem(19, new NexusTwinIonGun(3, 4, 4, 90, 270));
 		//$this->addAftSystem(new Hangar(3, 6));
 		//$this->addAftSystem(new CargoBay(3, 24));
 					
 			$cargoBay = new CargoBay(3, 24);
 			$cargoBay->startArc = 90;
 			$cargoBay->endArc = 270;
-			$this->addAftSystem($cargoBay);
+			$this->addAftSystem(20, $cargoBay);
 			$hangar = new Hangar(3, 9, 6);
 			$hangar->startArc = 90;
 			$hangar->endArc = 270;
-			$this->addAftSystem($hangar);
+			$this->addAftSystem(21, $hangar);
 			$catapult = new Catapult(3, 6);
 			$catapult->startArc = 90;
 			$catapult->endArc = 270;
-			$this->addAftSystem($catapult);
+			$this->addAftSystem(22, $catapult);
 
-		$this->addLeftSystem(new NexusHeavyLaserSpear(3, 6, 4, 180, 360));
-		$this->addLeftSystem(new NexusRangedPlasmaWave(3, 7, 4, 180, 360));
-		$this->addLeftSystem(new NexusTwinIonGun(3, 4, 4, 180, 360));
-		$this->addLeftSystem(new NexusTwinIonGun(3, 4, 4, 180, 360));
+		$this->addLeftSystem(23, new NexusHeavyLaserSpear(3, 6, 4, 180, 360));
+		$this->addLeftSystem(24, new NexusRangedPlasmaWave(3, 7, 4, 180, 360));
+		$this->addLeftSystem(25, new NexusTwinIonGun(3, 4, 4, 180, 360));
+		$this->addLeftSystem(26, new NexusTwinIonGun(3, 4, 4, 180, 360));
 		//$this->addLeftSystem(new Hangar(3, 6));
 		//$this->addLeftSystem(new CargoBay(3, 24));
 						
 			$cargoBay = new CargoBay(3, 24);
 			$cargoBay->startArc = 180;
 			$cargoBay->endArc = 360;
-			$this->addLeftSystem($cargoBay);
+			$this->addLeftSystem(27, $cargoBay);
 			$hangar = new Hangar(3, 9, 6);
 			$hangar->startArc = 180;
 			$hangar->endArc = 360;
-			$this->addLeftSystem($hangar);
+			$this->addLeftSystem(28, $hangar);
 			$catapult = new Catapult(3, 6);
 			$catapult->startArc = 180;
 			$catapult->endArc = 360;
-			$this->addLeftSystem($catapult);
+			$this->addLeftSystem(29, $catapult);
 					
-		$this->addRightSystem(new NexusHeavyLaserSpear(3, 6, 4, 0, 180));
-		$this->addRightSystem(new NexusRangedPlasmaWave(3, 7, 4, 0, 180));
-		$this->addRightSystem(new NexusTwinIonGun(3, 4, 4, 0, 180));
-		$this->addRightSystem(new NexusTwinIonGun(3, 4, 4, 0, 180));
+		$this->addRightSystem(30, new NexusHeavyLaserSpear(3, 6, 4, 0, 180));
+		$this->addRightSystem(31, new NexusRangedPlasmaWave(3, 7, 4, 0, 180));
+		$this->addRightSystem(32, new NexusTwinIonGun(3, 4, 4, 0, 180));
+		$this->addRightSystem(33, new NexusTwinIonGun(3, 4, 4, 0, 180));
 		//$this->addRightSystem(new Hangar(3, 6));
 		//$this->addRightSystem(new CargoBay(3, 24));
 
 			$cargoBay = new CargoBay(3, 24);
 			$cargoBay->startArc = 0;
 			$cargoBay->endArc = 180;
-			$this->addRightSystem($cargoBay);
+			$this->addRightSystem(34, $cargoBay);
 			$hangar = new Hangar(3, 9, 6);
 			$hangar->startArc = 0;
 			$hangar->endArc = 180;
-			$this->addRightSystem($hangar);
+			$this->addRightSystem(35, $hangar);
 			$catapult = new Catapult(3, 6);
 			$catapult->startArc = 0;
 			$catapult->endArc = 180;
-			$this->addRightSystem($catapult);
+			$this->addRightSystem(36, $catapult);
 				
 		/*replaced by TAGed versions!		
 		$this->addFrontSystem(new Structure( 3, 70));
@@ -123,11 +123,11 @@ class VelraxCommandBase extends SmallStarBaseFourSections{
 		$this->addRightSystem(new Structure( 3, 70));
 		$this->addPrimarySystem(new Structure( 4, 86));
 		*/
-		$this->addPrimarySystem(new Structure( 4, 86));//needs to be called first for some reason - static call apparently fails for the first time...
-		$this->addFrontSystem(Structure::createAsOuter(3, 70, 270,90));
-		$this->addAftSystem(Structure::createAsOuter(3, 70, 90, 270));
-		$this->addLeftSystem(Structure::createAsOuter(3, 70, 180, 360));
-		$this->addRightSystem(Structure::createAsOuter(3, 70, 0, 180));	
+		$this->addPrimarySystem(38, new Structure( 4, 86));//needs to be called first for some reason - static call apparently fails for the first time...
+		$this->addFrontSystem(39, Structure::createAsOuter(3, 70, 270,90));
+		$this->addAftSystem(40, Structure::createAsOuter(3, 70, 90, 270));
+		$this->addLeftSystem(41, Structure::createAsOuter(3, 70, 180, 360));
+		$this->addRightSystem(42, Structure::createAsOuter(3, 70, 0, 180));	
 									
 		$this->hitChart = array(			
 			0=> array(

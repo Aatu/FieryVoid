@@ -22,17 +22,17 @@ class ShodromaOSAT extends OSAT{
         $this->pivotcost = 0;	
         $this->iniativebonus = 65;
         
-        $this->addPrimarySystem(new OSATCnC(0, 1, 0, 0));        
-        $this->addPrimarySystem(new Reactor(4, 9, 0, 0));
-        $this->addPrimarySystem(new Scanner(4, 7, 3, 6)); 
-        $this->addAftSystem(new Thruster(3, 4, 0, 0, 2)); 
-        $this->addFrontSystem(new HvyParticleCannon(4, 12, 9, 300, 60));
-        $this->addFrontSystem(new StdParticleBeam(2, 4, 1, 180, 360));
-        $this->addFrontSystem(new StdParticleBeam(2, 4, 1, 0, 180));
+        $this->addPrimarySystem(0, new OSATCnC(0, 1, 0, 0));        
+        $this->addPrimarySystem(1, new Reactor(4, 9, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(4, 7, 3, 6)); 
+        $this->addAftSystem(3, new Thruster(3, 4, 0, 0, 2)); 
+        $this->addFrontSystem(4, new HvyParticleCannon(4, 12, 9, 300, 60));
+        $this->addFrontSystem(5, new StdParticleBeam(2, 4, 1, 180, 360));
+        $this->addFrontSystem(6, new StdParticleBeam(2, 4, 1, 0, 180));
         
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
         
-        $this->addPrimarySystem(new Structure(4, 40));
+        $this->addPrimarySystem(8, new Structure(4, 40));
 
         //Block some enhancements for OSAT units when bought
         Enhancements::nonstandardEnhancementSet($this, 'OSAT');

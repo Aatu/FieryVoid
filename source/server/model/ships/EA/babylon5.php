@@ -27,101 +27,101 @@ class Babylon5 extends StarBaseSixSections{
 
 		$this->locations = array(41, 42, 2, 32, 31, 1);
 
-		$this->addPrimarySystem(new Reactor(4, 20, 0, 0));
-		$this->addPrimarySystem(new CnC(4, 27, 0, 0)); 
-		$this->addPrimarySystem(new Scanner(4, 20, 4, 7));
-		$this->addPrimarySystem(new Scanner(4, 20, 4, 7));
-		$this->addPrimarySystem(new Hangar(4, 26, 12, 0, 'fighters'));
-		$this->addPrimarySystem(new CargoBay(4, 25));
+		$this->addPrimarySystem(0, new Reactor(4, 20, 0, 0));
+		$this->addPrimarySystem(1, new CnC(4, 27, 0, 0)); 
+		$this->addPrimarySystem(2, new Scanner(4, 20, 4, 7));
+		$this->addPrimarySystem(3, new Scanner(4, 20, 4, 7));
+		$this->addPrimarySystem(4, new Hangar(4, 26, 12, 0, 'fighters'));
+		$this->addPrimarySystem(5, new CargoBay(4, 25));
 
 		//$this->addFrontSystem(new Hangar(3, 8));
 		//$this->addFrontSystem(new CargoBay(3, 25));
 		//$this->addFrontSystem(new SubReactorUniversal(3, 18, 0, 0));
-		$this->addFrontSystem(new InterceptorMkI(3, 4, 1, 300, 60));
-		$this->addFrontSystem(new StdParticleBeam(3, 4, 1, 300, 60));
+		$this->addFrontSystem(6, new InterceptorMkI(3, 4, 1, 300, 60));
+		$this->addFrontSystem(7, new StdParticleBeam(3, 4, 1, 300, 60));
 
 			$hangar = new Hangar(3, 8, 1, 0, 'shuttles');
 			$hangar->startArc = 300;
 			$hangar->endArc = 60;
-			$this->addFrontSystem($hangar);		
+			$this->addFrontSystem(8, $hangar);		
 			$cargoBay = new CargoBay(3, 25);
 			$cargoBay->startArc = 300;
 			$cargoBay->endArc = 60;
-			$this->addFrontSystem($cargoBay);
+			$this->addFrontSystem(9, $cargoBay);
 			$subReactor = new SubReactorUniversal(3, 18, 0, 0);
 			$subReactor->startArc = 300;
 			$subReactor->endArc = 60;
-			$this->addFrontSystem($subReactor);		
+			$this->addFrontSystem(10, $subReactor);		
 
         //$this->addAftSystem(new CargoBay(3, 25));
         //$this->addAftSystem(new SubReactorUniversal(3, 18, 0, 0));
-        $this->addAftSystem(new InterceptorMkI(3, 4, 1, 120, 240));
-        $this->addAftSystem(new StdParticleBeam(3, 4, 1, 120, 240));
+        $this->addAftSystem(11, new InterceptorMkI(3, 4, 1, 120, 240));
+        $this->addAftSystem(12, new StdParticleBeam(3, 4, 1, 120, 240));
 
 			$cargoBay = new CargoBay(3, 25);
 			$cargoBay->startArc = 120;
 			$cargoBay->endArc = 240;
-			$this->addAftSystem($cargoBay);
+			$this->addAftSystem(13, $cargoBay);
 			$subReactor = new SubReactorUniversal(3, 18, 0, 0);
 			$subReactor->startArc = 120;
 			$subReactor->endArc = 240;
-			$this->addAftSystem($subReactor);			
+			$this->addAftSystem(14, $subReactor);			
 
 		//$this->addLeftFrontSystem(new SubReactorUniversal(3, 18, 0, 0));
 		//$this->addLeftFrontSystem(new CargoBay(3, 25));
-		$this->addLeftFrontSystem(new InterceptorMkI(3, 4, 1, 240, 360));
-		$this->addLeftFrontSystem(new QuadParticleBeam(3, 8, 4, 240, 360));
+		$this->addLeftFrontSystem(15, new InterceptorMkI(3, 4, 1, 240, 360));
+		$this->addLeftFrontSystem(16, new QuadParticleBeam(3, 8, 4, 240, 360));
 
 			$cargoBay = new CargoBay(3, 25);
 			$cargoBay->startArc = 240;
 			$cargoBay->endArc = 360;
-			$this->addLeftFrontSystem($cargoBay);
+			$this->addLeftFrontSystem(17, $cargoBay);
 			$subReactor = new SubReactorUniversal(3, 18, 0, 0);
 			$subReactor->startArc = 240;
 			$subReactor->endArc = 360;
-			$this->addLeftFrontSystem($subReactor);
+			$this->addLeftFrontSystem(18, $subReactor);
 
 		//$this->addLeftAftSystem(new SubReactorUniversal(3, 18, 0, 0));
 		//$this->addLeftAftSystem(new CargoBay(3, 25));
-		$this->addLeftAftSystem(new InterceptorMkI(3, 4, 1, 180, 300));
-		$this->addLeftAftSystem(new QuadParticleBeam(3, 8, 4, 180, 300));
+		$this->addLeftAftSystem(19, new InterceptorMkI(3, 4, 1, 180, 300));
+		$this->addLeftAftSystem(20, new QuadParticleBeam(3, 8, 4, 180, 300));
 
 			$cargoBay = new CargoBay(3, 25);
 			$cargoBay->startArc = 180;
 			$cargoBay->endArc = 300;
-			$this->addLeftAftSystem($cargoBay);
+			$this->addLeftAftSystem(21, $cargoBay);
 			$subReactor = new SubReactorUniversal(3, 18, 0, 0);
 			$subReactor->startArc = 180;
 			$subReactor->endArc = 300;
-			$this->addLeftAftSystem($subReactor);
+			$this->addLeftAftSystem(22, $subReactor);
 
 		//$this->addRightFrontSystem(new SubReactorUniversal(3, 18, 0, 0));
 		//$this->addRightFrontSystem(new CargoBay(3, 25));
-		$this->addRightFrontSystem(new InterceptorMkI(3, 4, 1, 0, 120));
-		$this->addRightFrontSystem(new QuadParticleBeam(3, 8, 4, 0, 120));
+		$this->addRightFrontSystem(23, new InterceptorMkI(3, 4, 1, 0, 120));
+		$this->addRightFrontSystem(24, new QuadParticleBeam(3, 8, 4, 0, 120));
 
 			$cargoBay = new CargoBay(3, 25);
 			$cargoBay->startArc = 0;
 			$cargoBay->endArc = 120;
-			$this->addRightFrontSystem($cargoBay);
+			$this->addRightFrontSystem(25, $cargoBay);
 			$subReactor = new SubReactorUniversal(3, 18, 0, 0);
 			$subReactor->startArc = 0;
 			$subReactor->endArc = 120;
-			$this->addRightFrontSystem($subReactor);
+			$this->addRightFrontSystem(26, $subReactor);
 
 		//$this->addRightAftSystem(new SubReactorUniversal(3, 18, 0, 0));
 		//$this->addRightAftSystem(new CargoBay(3, 25));
-		$this->addRightAftSystem(new InterceptorMkI(3, 4, 1, 60, 180));
-		$this->addRightAftSystem(new QuadParticleBeam(3, 8, 4, 60, 180));
+		$this->addRightAftSystem(27, new InterceptorMkI(3, 4, 1, 60, 180));
+		$this->addRightAftSystem(28, new QuadParticleBeam(3, 8, 4, 60, 180));
 
 			$cargoBay = new CargoBay(3, 25);
 			$cargoBay->startArc = 60;
 			$cargoBay->endArc = 180;
-			$this->addRightAftSystem($cargoBay);
+			$this->addRightAftSystem(29, $cargoBay);
 			$subReactor = new SubReactorUniversal(3, 18, 0, 0);
 			$subReactor->startArc = 60;
 			$subReactor->endArc = 180;
-			$this->addRightAftSystem($subReactor);
+			$this->addRightAftSystem(30, $subReactor);
 
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
 		/*replaced by TAGed versions!		
@@ -133,13 +133,13 @@ class Babylon5 extends StarBaseSixSections{
         $this->addRightAftSystem(new Structure( 3, 150));        
 		$this->addPrimarySystem(new Structure( 4, 180));
 		*/
-		$this->addPrimarySystem(new Structure( 4, 180));//needs to be called first for some reason - static call apparently fails for the first time...
-		$this->addFrontSystem(Structure::createAsOuter(3, 130, 300,60));
-		$this->addAftSystem(Structure::createAsOuter(3, 130, 120, 240));
-		$this->addLeftFrontSystem(Structure::createAsOuter(3, 150, 240, 360));
-		$this->addLeftAftSystem(Structure::createAsOuter(3, 150, 180, 300));
-		$this->addRightFrontSystem(Structure::createAsOuter(3, 150, 0, 120));
-		$this->addRightAftSystem(Structure::createAsOuter(3, 150, 60, 180));
+		$this->addPrimarySystem(32, new Structure( 4, 180));//needs to be called first for some reason - static call apparently fails for the first time...
+		$this->addFrontSystem(33, Structure::createAsOuter(3, 130, 300,60));
+		$this->addAftSystem(34, Structure::createAsOuter(3, 130, 120, 240));
+		$this->addLeftFrontSystem(35, Structure::createAsOuter(3, 150, 240, 360));
+		$this->addLeftAftSystem(36, Structure::createAsOuter(3, 150, 180, 300));
+		$this->addRightFrontSystem(37, Structure::createAsOuter(3, 150, 0, 120));
+		$this->addRightAftSystem(38, Structure::createAsOuter(3, 150, 60, 180));
 
 	//d20 hit chart
         $this->hitChart = array(

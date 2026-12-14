@@ -28,25 +28,25 @@ class MakarAmear extends MediumShip{
         $this->pivotcost = 1;
         $this->iniativebonus = 60;
          
-        $this->addPrimarySystem(new Reactor(4, 14, 0, 0));
-        $this->addPrimarySystem(new CnC(4, 16, 0, 0));
-        $this->addPrimarySystem(new Scanner(4, 16, 3, 5));
-        $this->addPrimarySystem(new Engine(4, 16, 0, 6, 3));
-        $this->addPrimarySystem(new Thruster(3, 13, 0, 4, 3));
-        $this->addPrimarySystem(new Thruster(3, 13, 0, 4, 4));   
+        $this->addPrimarySystem(0, new Reactor(4, 14, 0, 0));
+        $this->addPrimarySystem(1, new CnC(4, 16, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(4, 16, 3, 5));
+        $this->addPrimarySystem(3, new Engine(4, 16, 0, 6, 3));
+        $this->addPrimarySystem(4, new Thruster(3, 13, 0, 4, 3));
+        $this->addPrimarySystem(5, new Thruster(3, 13, 0, 4, 4));   
         
-		$this->addFrontSystem(new EWHeavyRocketLauncher(3, 6, 2, 300, 60));
-		$this->addFrontSystem(new EWHeavyRocketLauncher(3, 6, 2, 300, 60));
-        $this->addFrontSystem(new Thruster(3, 8, 0, 3, 1));
-        $this->addFrontSystem(new Thruster(3, 8, 0, 3, 1));
+		$this->addFrontSystem(6, new EWHeavyRocketLauncher(3, 6, 2, 300, 60));
+		$this->addFrontSystem(7, new EWHeavyRocketLauncher(3, 6, 2, 300, 60));
+        $this->addFrontSystem(8, new Thruster(3, 8, 0, 3, 1));
+        $this->addFrontSystem(9, new Thruster(3, 8, 0, 3, 1));
 	    
-		$this->addAftSystem(new NexusDefenseGun(3, 4, 1, 180, 360));
-		$this->addAftSystem(new PlasmaTorch(1, 4, 2, 180, 360));
-		$this->addAftSystem(new PlasmaTorch(1, 4, 2, 0, 180));
-		$this->addAftSystem(new NexusDefenseGun(3, 4, 1, 0, 180));
-        $this->addAftSystem(new Thruster(3, 20, 0, 6, 2));    
+		$this->addAftSystem(10, new NexusDefenseGun(3, 4, 1, 180, 360));
+		$this->addAftSystem(11, new PlasmaTorch(1, 4, 2, 180, 360));
+		$this->addAftSystem(12, new PlasmaTorch(1, 4, 2, 0, 180));
+		$this->addAftSystem(13, new NexusDefenseGun(3, 4, 1, 0, 180));
+        $this->addAftSystem(14, new Thruster(3, 20, 0, 6, 2));    
         
-        $this->addPrimarySystem(new Structure(4, 50));
+        $this->addPrimarySystem(16, new Structure(4, 50));
 
 	//d20 hit chart
 	$this->hitChart = array(

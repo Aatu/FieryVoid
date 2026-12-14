@@ -29,41 +29,41 @@ class Looter extends BaseShip{
         $this->pivotcost = 5;
         $this->iniativebonus = -5;
          
-        $this->addPrimarySystem(new Reactor(4, 16, 0, 0));
-        $this->addPrimarySystem(new CnC(5, 15, 0, 0));
-        $this->addPrimarySystem(new Scanner(4, 12, 3, 4));
-        $this->addPrimarySystem(new Hangar(3, 13, 6));
-		$this->addPrimarySystem(new JumpEngine(4, 12, 3, 40));
+        $this->addPrimarySystem(0, new Reactor(4, 16, 0, 0));
+        $this->addPrimarySystem(1, new CnC(5, 15, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(4, 12, 3, 4));
+        $this->addPrimarySystem(3, new Hangar(3, 13, 6));
+		$this->addPrimarySystem(4, new JumpEngine(4, 12, 3, 40));
 		
-        $this->addFrontSystem(new Thruster(3, 6, 0, 2, 1));
-        $this->addFrontSystem(new Thruster(3, 6, 0, 2, 1));
-        $this->addFrontSystem(new Thruster(3, 6, 0, 2, 1));
-		$this->addFrontSystem(new LightParticleCannon(2, 6, 5, 240, 60));
-		$this->addFrontSystem(new MediumPlasma(2, 5, 3, 240, 120));
-		$this->addFrontSystem(new LightParticleCannon(2, 6, 5, 300, 120));
+        $this->addFrontSystem(5, new Thruster(3, 6, 0, 2, 1));
+        $this->addFrontSystem(6, new Thruster(3, 6, 0, 2, 1));
+        $this->addFrontSystem(7, new Thruster(3, 6, 0, 2, 1));
+		$this->addFrontSystem(8, new LightParticleCannon(2, 6, 5, 240, 60));
+		$this->addFrontSystem(9, new MediumPlasma(2, 5, 3, 240, 120));
+		$this->addFrontSystem(10, new LightParticleCannon(2, 6, 5, 300, 120));
         
-        $this->addAftSystem(new Thruster(3, 10, 0, 3, 2));
-        $this->addAftSystem(new Thruster(3, 10, 0, 3, 2));
-        $this->addAftSystem(new Thruster(3, 10, 0, 3, 2));
-        $this->addAftSystem(new CargoBay(2, 15));
-        $this->addAftSystem(new CargoBay(2, 15));
-        $this->addAftSystem(new Engine(4, 14, 0, 9, 3));
-        $this->addAftSystem(new LightParticleCannon(2, 6, 5, 120, 240));
+        $this->addAftSystem(11, new Thruster(3, 10, 0, 3, 2));
+        $this->addAftSystem(12, new Thruster(3, 10, 0, 3, 2));
+        $this->addAftSystem(13, new Thruster(3, 10, 0, 3, 2));
+        $this->addAftSystem(14, new CargoBay(2, 15));
+        $this->addAftSystem(15, new CargoBay(2, 15));
+        $this->addAftSystem(16, new Engine(4, 14, 0, 9, 3));
+        $this->addAftSystem(17, new LightParticleCannon(2, 6, 5, 120, 240));
         
-        $this->addLeftSystem(new Thruster(3, 15, 0, 4, 3));
-		$this->addLeftSystem(new LightParticleCannon(2, 6, 5, 180, 360));
-		$this->addLeftSystem(new LightParticleBeamShip(2, 2, 1, 180, 360));
+        $this->addLeftSystem(18, new Thruster(3, 15, 0, 4, 3));
+		$this->addLeftSystem(19, new LightParticleCannon(2, 6, 5, 180, 360));
+		$this->addLeftSystem(20, new LightParticleBeamShip(2, 2, 1, 180, 360));
 		
-		$this->addRightSystem(new Thruster(3, 15, 0, 4, 4));
-        $this->addRightSystem(new LightParticleCannon(2, 6, 5, 0, 180));
-        $this->addRightSystem(new LightParticleBeamShip(2, 2, 1, 0, 180));
+		$this->addRightSystem(21, new Thruster(3, 15, 0, 4, 4));
+        $this->addRightSystem(22, new LightParticleCannon(2, 6, 5, 0, 180));
+        $this->addRightSystem(23, new LightParticleBeamShip(2, 2, 1, 0, 180));
         
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure( 3, 32));
-        $this->addAftSystem(new Structure( 3, 36));
-        $this->addLeftSystem(new Structure( 3, 30));
-        $this->addRightSystem(new Structure( 3, 30));
-        $this->addPrimarySystem(new Structure( 3, 36));
+        $this->addFrontSystem(24, new Structure( 3, 32));
+        $this->addAftSystem(25, new Structure( 3, 36));
+        $this->addLeftSystem(26, new Structure( 3, 30));
+        $this->addRightSystem(27, new Structure( 3, 30));
+        $this->addPrimarySystem(29, new Structure( 3, 36));
         
         $this->hitChart = array(
         		0=> array(

@@ -35,36 +35,36 @@ class Scribe extends MediumShip{
 		Enhancements::nonstandardEnhancementSet($this, 'WalkerShip');
 		
          
-		$this->addPrimarySystem(new Reactor(5, 10, 0, 0));//armor, structure, power req, output
-        $this->addPrimarySystem(new CnC(6, 8, 0, 0));
+		$this->addPrimarySystem(0, new Reactor(5, 10, 0, 0));//armor, structure, power req, output
+        $this->addPrimarySystem(1, new CnC(6, 8, 0, 0));
 		$scanner = new Scanner(6, 18, 0, 8);
 		$scanner->markAdvanced();
-		$this->addPrimarySystem($scanner);			
-		$this->addPrimarySystem(new Engine(6, 12, 0, 10, 2));
-        $this->addPrimarySystem(new SelfRepair(5, 3, 2)); //armor, structure, output
+		$this->addPrimarySystem(2, $scanner);			
+		$this->addPrimarySystem(3, new Engine(6, 12, 0, 10, 2));
+        $this->addPrimarySystem(4, new SelfRepair(5, 3, 2)); //armor, structure, output
 		$jumpEngine = new JumpEngine(6, 9, 8, 8);
 		$jumpEngine->markWalker(); //Stage 15: leaves at the END of the turn, untargetable while it waits, no failure roll
-		$this->addPrimarySystem($jumpEngine);
-		$this->addPrimarySystem(new GraviticThruster(6, 13, 0, 5, 3));
-		$this->addPrimarySystem(new GraviticThruster(6, 13, 0, 5, 4));		
+		$this->addPrimarySystem(5, $jumpEngine);
+		$this->addPrimarySystem(6, new GraviticThruster(6, 13, 0, 5, 3));
+		$this->addPrimarySystem(7, new GraviticThruster(6, 13, 0, 5, 4));		
 		
 		
-        $this->addFrontSystem(new GraviticThruster(6, 10, 0, 4, 1));
-        $this->addFrontSystem(new GraviticThruster(6, 10, 0, 4, 1));			       		
-		$this->addFrontSystem(new ChromaticPulseDriver(6, 0, 0, 240, 360));
-		$this->addFrontSystem(new ChromaticPulseDriver(6, 0, 0, 0, 120));
+        $this->addFrontSystem(8, new GraviticThruster(6, 10, 0, 4, 1));
+        $this->addFrontSystem(9, new GraviticThruster(6, 10, 0, 4, 1));			       		
+		$this->addFrontSystem(10, new ChromaticPulseDriver(6, 0, 0, 240, 360));
+		$this->addFrontSystem(11, new ChromaticPulseDriver(6, 0, 0, 0, 120));
 		//A sensor charge steers itself, so the transceiver has no firing arc to speak of - it is
 		//in the Front section for damage, not for coverage. WALKERS_OF_SIGMA_PLAN.md 3.9.
-		$this->addFrontSystem(new SensorChargeTransceiver(6, 0, 0, 300, 60));
+		$this->addFrontSystem(12, new SensorChargeTransceiver(6, 0, 0, 300, 60));
 
-		$this->addAftSystem(new EnergyDrainingNet(6, 0, 0));		
-		$this->addAftSystem(new GraviticThruster(6, 10, 0, 5, 2));
-		$this->addAftSystem(new GraviticThruster(6, 10, 0, 5, 2));
+		$this->addAftSystem(13, new EnergyDrainingNet(6, 0, 0));		
+		$this->addAftSystem(14, new GraviticThruster(6, 10, 0, 5, 2));
+		$this->addAftSystem(15, new GraviticThruster(6, 10, 0, 5, 2));
 
 				
 
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addPrimarySystem(new Structure( 6, 48 ));
+        $this->addPrimarySystem(17, new Structure( 6, 48 ));
 		
 	
 		$this->hitChart = array(

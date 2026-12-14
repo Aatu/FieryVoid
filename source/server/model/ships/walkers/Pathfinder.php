@@ -36,35 +36,35 @@ class Pathfinder extends MediumShip{
 		Enhancements::nonstandardEnhancementSet($this, 'WalkerShip');
 		
          
-		$this->addPrimarySystem(new Reactor(6, 12, 0, 0));//armor, structure, power req, output
-        $this->addPrimarySystem(new CnC(6, 12, 0, 0));
+		$this->addPrimarySystem(0, new Reactor(6, 12, 0, 0));//armor, structure, power req, output
+        $this->addPrimarySystem(1, new CnC(6, 12, 0, 0));
 		$scanner = new ElintScanner(6, 28, 0, 16);
 		$scanner->markAdvanced();
-		$this->addPrimarySystem($scanner);			
-		$this->addPrimarySystem(new Engine(5, 15, 0, 10, 3));		
-        $this->addPrimarySystem(new SelfRepair(6, 3, 2)); //armor, structure, output
+		$this->addPrimarySystem(2, $scanner);			
+		$this->addPrimarySystem(3, new Engine(5, 15, 0, 10, 3));		
+        $this->addPrimarySystem(4, new SelfRepair(6, 3, 2)); //armor, structure, output
 		$jumpEngine = new JumpEngine(6, 11, 9, 4);
 		$jumpEngine->markWalker(); //Stage 15: leaves at the END of the turn, untargetable while it waits, no failure roll
-		$this->addPrimarySystem($jumpEngine);
-		$this->addPrimarySystem(new GraviticThruster(6, 20, 0, 5, 3));
-		$this->addPrimarySystem(new GraviticThruster(6, 20, 0, 5, 4));		
+		$this->addPrimarySystem(5, $jumpEngine);
+		$this->addPrimarySystem(6, new GraviticThruster(6, 20, 0, 5, 3));
+		$this->addPrimarySystem(7, new GraviticThruster(6, 20, 0, 5, 4));		
 		
 		
-        $this->addFrontSystem(new GraviticThruster(6, 12, 0, 4, 1));
-        $this->addFrontSystem(new GraviticThruster(6, 12, 0, 4, 1));			       		
-		$this->addFrontSystem(new MediumLightningArray(6, 0, 0, 300, 60));
-		$this->addFrontSystem(new ChromaticPulseDriver(6, 0, 0, 300, 60));
-		$this->addFrontSystem(new EnergyDrainingMine(6, 0, 0, 300, 60));				
+        $this->addFrontSystem(8, new GraviticThruster(6, 12, 0, 4, 1));
+        $this->addFrontSystem(9, new GraviticThruster(6, 12, 0, 4, 1));			       		
+		$this->addFrontSystem(10, new MediumLightningArray(6, 0, 0, 300, 60));
+		$this->addFrontSystem(11, new ChromaticPulseDriver(6, 0, 0, 300, 60));
+		$this->addFrontSystem(12, new EnergyDrainingMine(6, 0, 0, 300, 60));				
 
-		$this->addAftSystem(new EnergyDrainingField(6, 24, 12, 2, true));
-        $this->addAftSystem(new Hangar(6, 6, 6)); //armor, structure, output				
-		$this->addAftSystem(new GraviticThruster(6, 12, 0, 5, 2));
-		$this->addAftSystem(new GraviticThruster(6, 12, 0, 5, 2));
+		$this->addAftSystem(13, new EnergyDrainingField(6, 24, 12, 2, true));
+        $this->addAftSystem(14, new Hangar(6, 6, 6)); //armor, structure, output				
+		$this->addAftSystem(15, new GraviticThruster(6, 12, 0, 5, 2));
+		$this->addAftSystem(16, new GraviticThruster(6, 12, 0, 5, 2));
 
 				
 
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addPrimarySystem(new Structure( 6, 84 ));
+        $this->addPrimarySystem(18, new Structure( 6, 84 ));
 		
 	
 		$this->hitChart = array(

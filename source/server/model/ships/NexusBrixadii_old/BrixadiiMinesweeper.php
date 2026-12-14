@@ -27,32 +27,32 @@ class BrixadiiMinesweeper extends MediumShip{
         $this->iniativebonus = 14*5;
         $this->minesweeperbonus = 2;
          
-        $this->addPrimarySystem(new Reactor(4, 9, 0, 0));
-        $this->addPrimarySystem(new CnC(4, 8, 0, 0));
-        $this->addPrimarySystem(new Scanner(3, 10, 4, 5));
-        $this->addPrimarySystem(new Engine(4, 9, 0, 9, 3));
-        $this->addPrimarySystem(new Hangar(1, 2, 2));
-        $this->addPrimarySystem(new Thruster(2, 7, 0, 3, 3));
-        $this->addPrimarySystem(new Thruster(2, 7, 0, 3, 3));
-        $this->addPrimarySystem(new Thruster(2, 7, 0, 3, 4));
-        $this->addPrimarySystem(new Thruster(2, 7, 0, 3, 4));
+        $this->addPrimarySystem(0, new Reactor(4, 9, 0, 0));
+        $this->addPrimarySystem(1, new CnC(4, 8, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(3, 10, 4, 5));
+        $this->addPrimarySystem(3, new Engine(4, 9, 0, 9, 3));
+        $this->addPrimarySystem(4, new Hangar(1, 2, 2));
+        $this->addPrimarySystem(5, new Thruster(2, 7, 0, 3, 3));
+        $this->addPrimarySystem(6, new Thruster(2, 7, 0, 3, 3));
+        $this->addPrimarySystem(7, new Thruster(2, 7, 0, 3, 4));
+        $this->addPrimarySystem(8, new Thruster(2, 7, 0, 3, 4));
       
-        $this->addFrontSystem(new Thruster(3, 8, 0, 3, 1));
-        $this->addFrontSystem(new Thruster(3, 8, 0, 3, 1));
-		$this->addFrontSystem(new LightParticleBeamShip(2, 2, 1, 240, 60));
-		$this->addFrontSystem(new NexusParticleBolter(2, 6, 2, 300, 60));
-		$this->addFrontSystem(new NexusParticleBolter(2, 6, 2, 300, 60));
-		$this->addFrontSystem(new NexusParticleBolter(2, 6, 2, 300, 60));
-		$this->addFrontSystem(new LightParticleBeamShip(2, 2, 1, 300, 120));
+        $this->addFrontSystem(9, new Thruster(3, 8, 0, 3, 1));
+        $this->addFrontSystem(10, new Thruster(3, 8, 0, 3, 1));
+		$this->addFrontSystem(11, new LightParticleBeamShip(2, 2, 1, 240, 60));
+		$this->addFrontSystem(12, new NexusParticleBolter(2, 6, 2, 300, 60));
+		$this->addFrontSystem(13, new NexusParticleBolter(2, 6, 2, 300, 60));
+		$this->addFrontSystem(14, new NexusParticleBolter(2, 6, 2, 300, 60));
+		$this->addFrontSystem(15, new LightParticleBeamShip(2, 2, 1, 300, 120));
                 
-        $this->addAftSystem(new Thruster(3, 14, 0, 4, 2));
-        $this->addAftSystem(new Thruster(3, 14, 0, 4, 2));
-        $this->addAftSystem(new LightParticleBeamShip(2, 2, 1, 120, 360));
-        $this->addAftSystem(new LightParticleBeamShip(2, 2, 1, 0, 240));
-		$this->addAftSystem(new NexusChaffLauncher(2, 2, 1, 0, 360));
+        $this->addAftSystem(16, new Thruster(3, 14, 0, 4, 2));
+        $this->addAftSystem(17, new Thruster(3, 14, 0, 4, 2));
+        $this->addAftSystem(18, new LightParticleBeamShip(2, 2, 1, 120, 360));
+        $this->addAftSystem(19, new LightParticleBeamShip(2, 2, 1, 0, 240));
+		$this->addAftSystem(20, new NexusChaffLauncher(2, 2, 1, 0, 360));
         
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addPrimarySystem(new Structure( 4, 40));
+        $this->addPrimarySystem(22, new Structure( 4, 40));
         $this->hitChart = array(
             0=> array(
                     9 => "Thruster",

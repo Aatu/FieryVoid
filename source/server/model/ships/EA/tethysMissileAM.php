@@ -27,7 +27,7 @@ class TethysMissileAM extends MediumShip{
 		
         //ammo magazine itself (AND its missile options)
         $ammoMagazine = new AmmoMagazine(60); //pass magazine capacity - 20 rounds per launcher
-        $this->addPrimarySystem($ammoMagazine); //fit to ship immediately
+        $this->addPrimarySystem(0, $ammoMagazine); //fit to ship immediately
         $ammoMagazine->addAmmoEntry(new AmmoMissileB(), 60); //add full load of basic missiles
 	    $this->enhancementOptionsEnabled[] = 'AMMO_A';//add enhancement options for other missiles - Class-A
 	    $this->enhancementOptionsEnabled[] = 'AMMO_C';//add enhancement options for other missiles - Class-C
@@ -42,29 +42,29 @@ class TethysMissileAM extends MediumShip{
 		$this->enhancementOptionsEnabled[] = 'AMMO_Z';//add enhancement options for other missiles - Class-Z           			
 		//frankly I don't see a glorified police ship getting full special missile selection, but... glorified police ships tend to be quite powerful in this game :)
 
-		$this->addPrimarySystem(new Reactor(4, 13, 0, 3));
-		$this->addPrimarySystem(new CnC(4, 9, 0, 0));
-		$this->addPrimarySystem(new Scanner(4, 10, 3, 5));
-		$this->addPrimarySystem(new Engine(4, 11, 0, 8, 3));
-		$this->addPrimarySystem(new Hangar(4, 2, 2));
-		$this->addPrimarySystem(new Thruster(3, 13, 0, 4, 3));
-		$this->addPrimarySystem(new Thruster(3, 13, 0, 4, 4));
+		$this->addPrimarySystem(1, new Reactor(4, 13, 0, 3));
+		$this->addPrimarySystem(2, new CnC(4, 9, 0, 0));
+		$this->addPrimarySystem(3, new Scanner(4, 10, 3, 5));
+		$this->addPrimarySystem(4, new Engine(4, 11, 0, 8, 3));
+		$this->addPrimarySystem(5, new Hangar(4, 2, 2));
+		$this->addPrimarySystem(6, new Thruster(3, 13, 0, 4, 3));
+		$this->addPrimarySystem(7, new Thruster(3, 13, 0, 4, 4));
 		
-        $this->addFrontSystem(new Thruster(3, 7, 0, 3, 1));
-        $this->addFrontSystem(new Thruster(3, 7, 0, 3, 1));
-        $this->addFrontSystem(new AmmoMissileRackS(3, 0, 0, 180, 0, $ammoMagazine, false)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
-        $this->addFrontSystem(new AmmoMissileRackS(3, 0, 0, 0, 180, $ammoMagazine, false)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
-        $this->addFrontSystem(new StdParticleBeam(2, 4, 1, 270, 90));
-        $this->addFrontSystem(new InterceptorMkI(2, 4, 1, 270, 90));
+        $this->addFrontSystem(8, new Thruster(3, 7, 0, 3, 1));
+        $this->addFrontSystem(9, new Thruster(3, 7, 0, 3, 1));
+        $this->addFrontSystem(10, new AmmoMissileRackS(3, 0, 0, 180, 0, $ammoMagazine, false)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
+        $this->addFrontSystem(11, new AmmoMissileRackS(3, 0, 0, 0, 180, $ammoMagazine, false)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
+        $this->addFrontSystem(12, new StdParticleBeam(2, 4, 1, 270, 90));
+        $this->addFrontSystem(13, new InterceptorMkI(2, 4, 1, 270, 90));
 		
-        $this->addAftSystem(new Thruster(4, 8, 0, 4, 2));
-        $this->addAftSystem(new Thruster(4, 8, 0, 4, 2));
-        $this->addAftSystem(new AmmoMissileRackS(2, 0, 0, 90, 270, $ammoMagazine, false)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
-        $this->addAftSystem(new StdParticleBeam(2, 4, 1, 180, 0));
-        $this->addAftSystem(new StdParticleBeam(2, 4, 1, 0, 180));
-        $this->addAftSystem(new InterceptorMkI(2, 4, 1, 90, 270));
+        $this->addAftSystem(14, new Thruster(4, 8, 0, 4, 2));
+        $this->addAftSystem(15, new Thruster(4, 8, 0, 4, 2));
+        $this->addAftSystem(16, new AmmoMissileRackS(2, 0, 0, 90, 270, $ammoMagazine, false)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
+        $this->addAftSystem(17, new StdParticleBeam(2, 4, 1, 180, 0));
+        $this->addAftSystem(18, new StdParticleBeam(2, 4, 1, 0, 180));
+        $this->addAftSystem(19, new InterceptorMkI(2, 4, 1, 90, 270));
 	
-        $this->addPrimarySystem(new Structure( 4, 38));
+        $this->addPrimarySystem(21, new Structure( 4, 38));
 		
 		
 		

@@ -27,60 +27,60 @@ class Adira extends BaseShip{
         $this->rollcost = 5;
         $this->pivotcost = 5;
          
-        $this->addPrimarySystem(new Reactor(8, 35, 0, 0));
-        $this->addPrimarySystem(new CnC(8, 25, 0, 0));
-        $this->addPrimarySystem(new Scanner(8, 24, 6, 12));
-        $this->addPrimarySystem(new Engine(7, 26, 0, 10, 5));
-		$this->addPrimarySystem(new Hangar(7, 38, 12));
-		$this->addPrimarySystem(new GuardianArray(0, 4, 2, 0, 360));
+        $this->addPrimarySystem(0, new Reactor(8, 35, 0, 0));
+        $this->addPrimarySystem(1, new CnC(8, 25, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(8, 24, 6, 12));
+        $this->addPrimarySystem(3, new Engine(7, 26, 0, 10, 5));
+		$this->addPrimarySystem(4, new Hangar(7, 38, 12));
+		$this->addPrimarySystem(5, new GuardianArray(0, 4, 2, 0, 360));
         
-        $this->addFrontSystem(new MatterCannon(4, 7, 4, 240, 360));
-        $this->addFrontSystem(new MatterCannon(4, 7, 4, 240, 360));
-		$this->addFrontSystem(new TwinArray(3, 6, 2, 240, 60));
-		$this->addFrontSystem(new TwinArray(3, 6, 2, 240, 60));
-		$this->addFrontSystem(new TwinArray(3, 6, 2, 240, 60));
-        $this->addFrontSystem(new TwinArray(3, 6, 2, 300, 120));
-		$this->addFrontSystem(new TwinArray(3, 6, 2, 300, 120));
-		$this->addFrontSystem(new TwinArray(3, 6, 2, 300, 120));
-		$this->addFrontSystem(new MatterCannon(4, 7, 4, 0, 120));
-		$this->addFrontSystem(new MatterCannon(4, 7, 4, 0, 120));
-		$this->addFrontSystem(new Thruster(6, 15, 0, 3, 1));
-		$this->addFrontSystem(new Thruster(6, 20, 0, 4, 1));
-        $this->addFrontSystem(new Thruster(6, 15, 0, 3, 1));
+        $this->addFrontSystem(6, new MatterCannon(4, 7, 4, 240, 360));
+        $this->addFrontSystem(7, new MatterCannon(4, 7, 4, 240, 360));
+		$this->addFrontSystem(8, new TwinArray(3, 6, 2, 240, 60));
+		$this->addFrontSystem(9, new TwinArray(3, 6, 2, 240, 60));
+		$this->addFrontSystem(10, new TwinArray(3, 6, 2, 240, 60));
+        $this->addFrontSystem(11, new TwinArray(3, 6, 2, 300, 120));
+		$this->addFrontSystem(12, new TwinArray(3, 6, 2, 300, 120));
+		$this->addFrontSystem(13, new TwinArray(3, 6, 2, 300, 120));
+		$this->addFrontSystem(14, new MatterCannon(4, 7, 4, 0, 120));
+		$this->addFrontSystem(15, new MatterCannon(4, 7, 4, 0, 120));
+		$this->addFrontSystem(16, new Thruster(6, 15, 0, 3, 1));
+		$this->addFrontSystem(17, new Thruster(6, 20, 0, 4, 1));
+        $this->addFrontSystem(18, new Thruster(6, 15, 0, 3, 1));
     
-		$this->addAftSystem(new BattleLaser(4, 6, 6, 180, 300));
-        $this->addAftSystem(new MatterCannon(4, 7, 4, 180, 300));
-		$this->addAftSystem(new TwinArray(3, 6, 2, 120, 300));
-		$this->addAftSystem(new TwinArray(3, 6, 2, 60, 240));
-		$this->addAftSystem(new MatterCannon(4, 7, 4, 60, 180));
-		$this->addAftSystem(new BattleLaser(4, 6, 6, 60, 180)); 
-		$this->addAftSystem(new JumpEngine(6, 32, 4, 14)); 
-        $this->addAftSystem(new Thruster(5, 16, 0, 3, 2));
-        $this->addAftSystem(new Thruster(5, 18, 0, 4, 2));
-        $this->addAftSystem(new Thruster(5, 16, 0, 3, 2));
+		$this->addAftSystem(19, new BattleLaser(4, 6, 6, 180, 300));
+        $this->addAftSystem(20, new MatterCannon(4, 7, 4, 180, 300));
+		$this->addAftSystem(21, new TwinArray(3, 6, 2, 120, 300));
+		$this->addAftSystem(22, new TwinArray(3, 6, 2, 60, 240));
+		$this->addAftSystem(23, new MatterCannon(4, 7, 4, 60, 180));
+		$this->addAftSystem(24, new BattleLaser(4, 6, 6, 60, 180)); 
+		$this->addAftSystem(25, new JumpEngine(6, 32, 4, 14)); 
+        $this->addAftSystem(26, new Thruster(5, 16, 0, 3, 2));
+        $this->addAftSystem(27, new Thruster(5, 18, 0, 4, 2));
+        $this->addAftSystem(28, new Thruster(5, 16, 0, 3, 2));
 		
-		$this->addLeftSystem(new BattleLaser(4, 6, 6, 240, 360));
-		$this->addLeftSystem(new BattleLaser(4, 6, 6, 240, 360));
-		$this->addLeftSystem(new MatterCannon(4, 7, 4, 240, 360));
-		$this->addLeftSystem(new TwinArray(3, 6, 2, 180, 360));
-		$this->addLeftSystem(new TwinArray(3, 6, 2, 180, 360));
-		$this->addLeftSystem(new TwinArray(3, 6, 2, 180, 360));
-		$this->addLeftSystem(new Thruster(5, 20, 0, 6, 3));
+		$this->addLeftSystem(29, new BattleLaser(4, 6, 6, 240, 360));
+		$this->addLeftSystem(30, new BattleLaser(4, 6, 6, 240, 360));
+		$this->addLeftSystem(31, new MatterCannon(4, 7, 4, 240, 360));
+		$this->addLeftSystem(32, new TwinArray(3, 6, 2, 180, 360));
+		$this->addLeftSystem(33, new TwinArray(3, 6, 2, 180, 360));
+		$this->addLeftSystem(34, new TwinArray(3, 6, 2, 180, 360));
+		$this->addLeftSystem(35, new Thruster(5, 20, 0, 6, 3));
 
-		$this->addRightSystem(new BattleLaser(4, 6, 6, 0, 120));
-		$this->addRightSystem(new BattleLaser(4, 6, 6, 0, 120));
-		$this->addRightSystem(new MatterCannon(4, 7, 4, 0, 120));
-		$this->addRightSystem(new TwinArray(3, 6, 2, 0, 180));
-		$this->addRightSystem(new TwinArray(3, 6, 2, 0, 180));
-		$this->addRightSystem(new TwinArray(3, 6, 2, 0, 180));
-		$this->addRightSystem(new Thruster(5, 20, 0, 6, 4));
+		$this->addRightSystem(36, new BattleLaser(4, 6, 6, 0, 120));
+		$this->addRightSystem(37, new BattleLaser(4, 6, 6, 0, 120));
+		$this->addRightSystem(38, new MatterCannon(4, 7, 4, 0, 120));
+		$this->addRightSystem(39, new TwinArray(3, 6, 2, 0, 180));
+		$this->addRightSystem(40, new TwinArray(3, 6, 2, 0, 180));
+		$this->addRightSystem(41, new TwinArray(3, 6, 2, 0, 180));
+		$this->addRightSystem(42, new Thruster(5, 20, 0, 6, 4));
         
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure( 6, 88));
-        $this->addAftSystem(new Structure( 5, 76));
-        $this->addLeftSystem(new Structure( 5, 80));
-        $this->addRightSystem(new Structure( 5, 80));
-        $this->addPrimarySystem(new Structure( 8, 80));
+        $this->addFrontSystem(43, new Structure( 6, 88));
+        $this->addAftSystem(44, new Structure( 5, 76));
+        $this->addLeftSystem(45, new Structure( 5, 80));
+        $this->addRightSystem(46, new Structure( 5, 80));
+        $this->addPrimarySystem(48, new Structure( 8, 80));
 
 	//d20 hit chart
         $this->hitChart = array(

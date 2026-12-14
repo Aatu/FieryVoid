@@ -24,10 +24,10 @@ class FreeTraderPulsar extends LCV{
 	$this->occurence = "common";
 	    $this->isCombatUnit = false; //not a combat unit, it will never be present in a regular battlegroup
 	
-	$this->addFrontSystem(new InvulnerableThruster(99, 99, 0, 99, 1)); //unhitable and with unlimited thrust allowance
-	$this->addAftSystem(new InvulnerableThruster(99, 99, 0, 99, 3)); //unhitable and with unlimited thrust allowance
-	$this->addAftSystem(new InvulnerableThruster(99, 99, 0, 99, 2)); //unhitable and with unlimited thrust allowance
-	$this->addAftSystem(new InvulnerableThruster(99, 99, 0, 99, 4)); //unhitable and with unlimited thrust allowance
+	$this->addFrontSystem(0, new InvulnerableThruster(99, 99, 0, 99, 1)); //unhitable and with unlimited thrust allowance
+	$this->addAftSystem(1, new InvulnerableThruster(99, 99, 0, 99, 3)); //unhitable and with unlimited thrust allowance
+	$this->addAftSystem(2, new InvulnerableThruster(99, 99, 0, 99, 2)); //unhitable and with unlimited thrust allowance
+	$this->addAftSystem(3, new InvulnerableThruster(99, 99, 0, 99, 4)); //unhitable and with unlimited thrust allowance
 	
 	$cA = new CargoBay(2, 20);
 	$cB = new CargoBay(2, 10);
@@ -35,17 +35,17 @@ class FreeTraderPulsar extends LCV{
 	$cA->displayName = "Cargo Bay A";
 	$cB->displayName = "Cargo Bay B";
 	
-	$this->addPrimarySystem(new Reactor(4, 10, 0, 0));
-	$this->addPrimarySystem(new CnC(99, 99, 0, 0)); //C&C should be unhittable anyway
-	$this->addPrimarySystem(new Scanner(3, 8, 2, 2));
-	$this->addPrimarySystem(new Engine(3, 10, 0, 4, 1));
-	$this->addPrimarySystem($cA);
-	$this->addPrimarySystem($cB);
+	$this->addPrimarySystem(4, new Reactor(4, 10, 0, 0));
+	$this->addPrimarySystem(5, new CnC(99, 99, 0, 0)); //C&C should be unhittable anyway
+	$this->addPrimarySystem(6, new Scanner(3, 8, 2, 2));
+	$this->addPrimarySystem(7, new Engine(3, 10, 0, 4, 1));
+	$this->addPrimarySystem(8, $cA);
+	$this->addPrimarySystem(9, $cB);
 
-	$this->addPrimarySystem(new ScatterPulsar(2, 4, 2, 180, 360));
-	$this->addPrimarySystem(new PlasmaTorch(2, 4, 2, 300, 120));
+	$this->addPrimarySystem(10, new ScatterPulsar(2, 4, 2, 180, 360));
+	$this->addPrimarySystem(11, new PlasmaTorch(2, 4, 2, 300, 120));
 	
-	$this->addPrimarySystem(new Structure(4, 32));
+	$this->addPrimarySystem(13, new Structure(4, 32));
         $this->hitChart = array(
         		0=> array( //should never happen
         				20 => "Structure",

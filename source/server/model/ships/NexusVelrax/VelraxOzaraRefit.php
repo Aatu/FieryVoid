@@ -27,27 +27,27 @@ class VelraxOzaraRefit extends MediumShip{
         $this->pivotcost = 1;
         $this->iniativebonus = 60;
          
-        $this->addPrimarySystem(new Reactor(4, 8, 0, 0));
-        $this->addPrimarySystem(new CnC(4, 8, 0, 0));
-        $this->addPrimarySystem(new Scanner(4, 11, 4, 5));
-        $this->addPrimarySystem(new Engine(3, 9, 0, 10, 3));
-        $this->addPrimarySystem(new Thruster(2, 10, 0, 5, 3));
-        $this->addPrimarySystem(new Thruster(2, 10, 0, 5, 4));        
+        $this->addPrimarySystem(0, new Reactor(4, 8, 0, 0));
+        $this->addPrimarySystem(1, new CnC(4, 8, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(4, 11, 4, 5));
+        $this->addPrimarySystem(3, new Engine(3, 9, 0, 10, 3));
+        $this->addPrimarySystem(4, new Thruster(2, 10, 0, 5, 3));
+        $this->addPrimarySystem(5, new Thruster(2, 10, 0, 5, 4));        
         
-		$this->addFrontSystem(new DualIonBolter(2, 4, 4, 180, 60));
-		$this->addFrontSystem(new NexusIonBolter(2, 2, 2, 240, 60));
-		$this->addFrontSystem(new NexusStreakInterceptor(2, 4, 1, 270, 90));
-		$this->addFrontSystem(new NexusIonBolter(2, 2, 2, 300, 120));
-		$this->addFrontSystem(new DualIonBolter(2, 4, 4, 300, 180));
-        $this->addFrontSystem(new Thruster(2, 12, 0, 6, 1));
+		$this->addFrontSystem(6, new DualIonBolter(2, 4, 4, 180, 60));
+		$this->addFrontSystem(7, new NexusIonBolter(2, 2, 2, 240, 60));
+		$this->addFrontSystem(8, new NexusStreakInterceptor(2, 4, 1, 270, 90));
+		$this->addFrontSystem(9, new NexusIonBolter(2, 2, 2, 300, 120));
+		$this->addFrontSystem(10, new DualIonBolter(2, 4, 4, 300, 180));
+        $this->addFrontSystem(11, new Thruster(2, 12, 0, 6, 1));
 	    
-        $this->addAftSystem(new Thruster(2, 9, 0, 5, 2));    
-        $this->addAftSystem(new Thruster(2, 9, 0, 5, 2));    
-        $this->addAftSystem(new Hangar(1, 2, 2));
-		$this->addAftSystem(new NexusIonBolter(2, 2, 2, 120, 360));
-		$this->addAftSystem(new NexusIonBolter(2, 2, 2, 0, 240));
+        $this->addAftSystem(12, new Thruster(2, 9, 0, 5, 2));    
+        $this->addAftSystem(13, new Thruster(2, 9, 0, 5, 2));    
+        $this->addAftSystem(14, new Hangar(1, 2, 2));
+		$this->addAftSystem(15, new NexusIonBolter(2, 2, 2, 120, 360));
+		$this->addAftSystem(16, new NexusIonBolter(2, 2, 2, 0, 240));
        
-        $this->addPrimarySystem(new Structure(3, 40));
+        $this->addPrimarySystem(18, new Structure(3, 40));
 
 	//d20 hit chart
 	$this->hitChart = array(

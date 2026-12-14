@@ -28,7 +28,7 @@ class highguardAGCAM extends OSAT
 		
 		//ammo magazine itself (AND its missile options)
         $ammoMagazine = new AmmoMagazine(40); //pass magazine capacity - 12 rounds per class-SO rack, 20 most other shipborne racks, 60 class-B rack and 80 Reload Rack
-        $this->addPrimarySystem($ammoMagazine); //fit to ship immediately
+        $this->addPrimarySystem(0, $ammoMagazine); //fit to ship immediately
         $ammoMagazine->addAmmoEntry(new AmmoMissileB(), 40); //add full load of basic missiles
         $this->enhancementOptionsEnabled[] = 'AMMO_A';//add enhancement options for other missiles - Class-A
         $this->enhancementOptionsEnabled[] = 'AMMO_C';//add enhancement options for other missiles - Class-C        
@@ -37,18 +37,18 @@ class highguardAGCAM extends OSAT
         $this->enhancementOptionsEnabled[] = 'AMMO_L';//add enhancement options for other missiles - Class-L
 		//By the Book Orieni should have access to missie types: KK, B, A, H, L, C
 
-        $this->addPrimarySystem(new OSATCnC(0, 1, 0, 0));		
-		$this->addPrimarySystem(new Reactor(4, 6, 0, 0));
-		$this->addPrimarySystem(new Scanner(4, 4, 2, 7));
-		$this->addAftSystem(new Thruster(4, 4, 0, 0, 2));
-		$this->addFrontSystem(new AmmoMissileRackL(3, 0, 0, 270, 90, $ammoMagazine, true)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
-		$this->addFrontSystem(new AmmoMissileRackL(3, 0, 0, 270, 90, $ammoMagazine, true)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
-		$this->addFrontSystem(new ImpRapidGatling(2, 4, 2, 180, 360));
-		$this->addFrontSystem(new ImpRapidGatling(2, 4, 2, 0, 180));
+        $this->addPrimarySystem(1, new OSATCnC(0, 1, 0, 0));		
+		$this->addPrimarySystem(2, new Reactor(4, 6, 0, 0));
+		$this->addPrimarySystem(3, new Scanner(4, 4, 2, 7));
+		$this->addAftSystem(4, new Thruster(4, 4, 0, 0, 2));
+		$this->addFrontSystem(5, new AmmoMissileRackL(3, 0, 0, 270, 90, $ammoMagazine, true)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
+		$this->addFrontSystem(6, new AmmoMissileRackL(3, 0, 0, 270, 90, $ammoMagazine, true)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
+		$this->addFrontSystem(7, new ImpRapidGatling(2, 4, 2, 180, 360));
+		$this->addFrontSystem(8, new ImpRapidGatling(2, 4, 2, 0, 180));
 
 		//0:primary, 1:front, 2:rear, 3:left, 4:right;
 
-		$this->addPrimarySystem(new Structure(4, 20));
+		$this->addPrimarySystem(10, new Structure(4, 20));
 
 		//Block some enhancements for OSAT units when bought
 		Enhancements::nonstandardEnhancementSet($this, 'OSAT');

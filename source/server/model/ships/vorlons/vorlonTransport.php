@@ -34,34 +34,34 @@ class VorlonTransport extends MediumShip{
 		Enhancements::nonstandardEnhancementSet($this, 'VorlonShip');
 		
          
-        $this->addPrimarySystem(new MagGravReactorTechnical(99, 99, 0, 0));
-		$this->addPrimarySystem(new PowerCapacitor( 5, 16, 0, 8, true));//armor, structure, power req, output, has petals 
-        $this->addPrimarySystem(new CnC(5, 8, 0, 0));
+        $this->addPrimarySystem(0, new MagGravReactorTechnical(99, 99, 0, 0));
+		$this->addPrimarySystem(1, new PowerCapacitor( 5, 16, 0, 8, true));//armor, structure, power req, output, has petals 
+        $this->addPrimarySystem(2, new CnC(5, 8, 0, 0));
 		$scanner = new Scanner(5, 14, 0, 10);//Vorlon Scanners do not need power - base systems are included in zero hull running costs
 		$scanner->markAdvanced();
-		$this->addPrimarySystem($scanner);			
+		$this->addPrimarySystem(3, $scanner);			
 		//$this->addPrimarySystem(new Hangar(4, 2, 0)); //no Hangar, ship itself docks to bases and such
-		$this->addPrimarySystem(new Engine(5, 12, 0, 8, 2));
-        $this->addPrimarySystem(new SelfRepair(5, 3, 2)); //armor, structure, output
+		$this->addPrimarySystem(4, new Engine(5, 12, 0, 8, 2));
+        $this->addPrimarySystem(5, new SelfRepair(5, 3, 2)); //armor, structure, output
 		$AAC = $this->createAdaptiveArmorController(4, 2, 2); //$AAtotal, $AApertype, $AApreallocated
-		$this->addPrimarySystem( $AAC );
-        $this->addPrimarySystem(new GraviticThruster(5, 13, 0, 5, 3));
-        $this->addPrimarySystem(new GraviticThruster(5, 13, 0, 5, 4));
+		$this->addPrimarySystem(6,  $AAC );
+        $this->addPrimarySystem(7, new GraviticThruster(5, 13, 0, 5, 3));
+        $this->addPrimarySystem(8, new GraviticThruster(5, 13, 0, 5, 4));
 		
 		
-        $this->addFrontSystem(new VorlonDischargeGun(4, 0, 0, 240, 120));
-        $this->addFrontSystem(new EMShield(4, 6, 0, 3, 180, 0));
-        $this->addFrontSystem(new EMShield(4, 6, 0, 3, 0, 180));
-        $this->addFrontSystem(new GraviticThruster(5, 13, 0, 4, 1));
+        $this->addFrontSystem(9, new VorlonDischargeGun(4, 0, 0, 240, 120));
+        $this->addFrontSystem(10, new EMShield(4, 6, 0, 3, 180, 0));
+        $this->addFrontSystem(11, new EMShield(4, 6, 0, 3, 0, 180));
+        $this->addFrontSystem(12, new GraviticThruster(5, 13, 0, 4, 1));
 
-        $this->addAftSystem(new GraviticThruster(5, 5, 0, 2, 2));
-        $this->addAftSystem(new GraviticThruster(5, 5, 0, 2, 2));
-        $this->addAftSystem(new GraviticThruster(5, 5, 0, 2, 2));
-        $this->addAftSystem(new GraviticThruster(5, 5, 0, 2, 2));
+        $this->addAftSystem(13, new GraviticThruster(5, 5, 0, 2, 2));
+        $this->addAftSystem(14, new GraviticThruster(5, 5, 0, 2, 2));
+        $this->addAftSystem(15, new GraviticThruster(5, 5, 0, 2, 2));
+        $this->addAftSystem(16, new GraviticThruster(5, 5, 0, 2, 2));
 		
 
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addPrimarySystem(new Structure( 5, 80 ));
+        $this->addPrimarySystem(18, new Structure( 5, 80 ));
 		
 		
 	

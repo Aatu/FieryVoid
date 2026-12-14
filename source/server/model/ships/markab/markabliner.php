@@ -25,22 +25,22 @@ class MarkabLiner extends MediumShip{
         $this->pivotcost = 0;
 		$this->iniativebonus = -10;
          
-        $this->addPrimarySystem(new Reactor(3, 10, 0, 0));
-        $this->addPrimarySystem(new CnC(3, 8, 0, 0));
-        $this->addPrimarySystem(new Scanner(3, 10, 3, 3));
-        $this->addPrimarySystem(new Engine(3, 12, 0, 4, 2));
-		$this->addPrimarySystem(new Hangar(3, 4, 2));
-		$this->addPrimarySystem(new Thruster(3, 9, 0, 4, 3));
-		$this->addPrimarySystem(new Thruster(3, 9, 0, 4, 4));
-		$this->addPrimarySystem(new CargoBay(3, 36));
-		$this->addPrimarySystem(new CargoBay(3, 36));
+        $this->addPrimarySystem(0, new Reactor(3, 10, 0, 0));
+        $this->addPrimarySystem(1, new CnC(3, 8, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(3, 10, 3, 3));
+        $this->addPrimarySystem(3, new Engine(3, 12, 0, 4, 2));
+		$this->addPrimarySystem(4, new Hangar(3, 4, 2));
+		$this->addPrimarySystem(5, new Thruster(3, 9, 0, 4, 3));
+		$this->addPrimarySystem(6, new Thruster(3, 9, 0, 4, 4));
+		$this->addPrimarySystem(7, new CargoBay(3, 36));
+		$this->addPrimarySystem(8, new CargoBay(3, 36));
 		
-        $this->addFrontSystem(new Thruster(3, 9, 0, 4, 1));
+        $this->addFrontSystem(9, new Thruster(3, 9, 0, 4, 1));
         
-        $this->addAftSystem(new Thruster(3, 8, 0, 2, 2));
-        $this->addAftSystem(new Thruster(3, 8, 0, 2, 2));
+        $this->addAftSystem(10, new Thruster(3, 8, 0, 2, 2));
+        $this->addAftSystem(11, new Thruster(3, 8, 0, 2, 2));
         
-        $this->addPrimarySystem(new Structure( 3, 48));
+        $this->addPrimarySystem(13, new Structure( 3, 48));
         
 		$this->hitChart = array(
                 0=> array(

@@ -36,22 +36,22 @@ class OsatStarsphere extends OSAT{
         $this->iniativebonus = 60;
       
         
-    $this->addPrimarySystem(new OSATCnC(0, 1, 0, 0));    
-	$this->addPrimarySystem(new MagGravReactor(4, 12, 0, 14+2));
-	$this->addPrimarySystem(new Scanner(4, 7, 2, 5));
-	$this->addAftSystem(new MagGraviticThruster(3, 6, 0, 99, 2));    
-	$this->addPrimarySystem(new SparkField(2, 0, 0, 0, 360));   
-	$this->addFrontSystem(new SurgeCannon(3, 0, 0, 300, 60)); 
-	$this->addFrontSystem(new SurgeCannon(3, 0, 0, 300, 60)); 
-	$this->addFrontSystem(new SurgeCannon(3, 0, 0, 300, 60)); 
-	$this->addFrontSystem(new SurgeCannon(3, 0, 0, 300, 60)); 
+    $this->addPrimarySystem(0, new OSATCnC(0, 1, 0, 0));    
+	$this->addPrimarySystem(1, new MagGravReactor(4, 12, 0, 14+2));
+	$this->addPrimarySystem(2, new Scanner(4, 7, 2, 5));
+	$this->addAftSystem(3, new MagGraviticThruster(3, 6, 0, 99, 2));    
+	$this->addPrimarySystem(4, new SparkField(2, 0, 0, 0, 360));   
+	$this->addFrontSystem(5, new SurgeCannon(3, 0, 0, 300, 60)); 
+	$this->addFrontSystem(6, new SurgeCannon(3, 0, 0, 300, 60)); 
+	$this->addFrontSystem(7, new SurgeCannon(3, 0, 0, 300, 60)); 
+	$this->addFrontSystem(8, new SurgeCannon(3, 0, 0, 300, 60)); 
 	    
       
       
       
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
         
-        $this->addPrimarySystem(new Structure(4, 26));
+        $this->addPrimarySystem(10, new Structure(4, 26));
 
         //Block some enhancements for OSAT units when bought
         Enhancements::nonstandardEnhancementSet($this, 'OSAT');

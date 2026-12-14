@@ -23,27 +23,27 @@ class SalbezDrevnan extends MediumShip{
 //        $this->pivotcost = 2;
         $this->iniativebonus = 65;
          
-        $this->addPrimarySystem(new Reactor(4, 8, 0, 0));
-        $this->addPrimarySystem(new CnC(4, 5, 0, 0));
-        $this->addPrimarySystem(new Scanner(3, 6, 3, 5));
-        $this->addPrimarySystem(new Engine(3, 9, 0, 9, 4));
-		$this->addPrimarySystem(new LightLaser(0, 4, 3, 0, 360));
-        $this->addPrimarySystem(new Thruster(2, 8, 0, 5, 3));
-        $this->addPrimarySystem(new Thruster(2, 8, 0, 5, 4));        
-        $this->addPrimarySystem(new Hangar(0, 4, 4));
+        $this->addPrimarySystem(0, new Reactor(4, 8, 0, 0));
+        $this->addPrimarySystem(1, new CnC(4, 5, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(3, 6, 3, 5));
+        $this->addPrimarySystem(3, new Engine(3, 9, 0, 9, 4));
+		$this->addPrimarySystem(4, new LightLaser(0, 4, 3, 0, 360));
+        $this->addPrimarySystem(5, new Thruster(2, 8, 0, 5, 3));
+        $this->addPrimarySystem(6, new Thruster(2, 8, 0, 5, 4));        
+        $this->addPrimarySystem(7, new Hangar(0, 4, 4));
         
-		$this->addFrontSystem(new LightParticleBeamShip(2, 2, 1, 180, 60));
-		$this->addFrontSystem(new LightParticleBeamShip(2, 2, 1, 240, 120));
-		$this->addFrontSystem(new LightParticleBeamShip(2, 2, 1, 300, 180));
-        $this->addFrontSystem(new Thruster(2, 6, 0, 4, 1));
+		$this->addFrontSystem(8, new LightParticleBeamShip(2, 2, 1, 180, 60));
+		$this->addFrontSystem(9, new LightParticleBeamShip(2, 2, 1, 240, 120));
+		$this->addFrontSystem(10, new LightParticleBeamShip(2, 2, 1, 300, 180));
+        $this->addFrontSystem(11, new Thruster(2, 6, 0, 4, 1));
 	    
-		$this->addAftSystem(new LightParticleBeamShip(2, 2, 1, 180, 60));
-		$this->addAftSystem(new LightParticleBeamShip(2, 2, 1, 90, 270));
-		$this->addAftSystem(new LightParticleBeamShip(2, 2, 1, 300, 180));
-        $this->addAftSystem(new Thruster(2, 6, 0, 4, 2));    
-        $this->addAftSystem(new Thruster(2, 6, 0, 4, 2));    
+		$this->addAftSystem(12, new LightParticleBeamShip(2, 2, 1, 180, 60));
+		$this->addAftSystem(13, new LightParticleBeamShip(2, 2, 1, 90, 270));
+		$this->addAftSystem(14, new LightParticleBeamShip(2, 2, 1, 300, 180));
+        $this->addAftSystem(15, new Thruster(2, 6, 0, 4, 2));    
+        $this->addAftSystem(16, new Thruster(2, 6, 0, 4, 2));    
        
-        $this->addPrimarySystem(new Structure(3, 36));
+        $this->addPrimarySystem(18, new Structure(3, 36));
 
 	//d20 hit chart
 	$this->hitChart = array(

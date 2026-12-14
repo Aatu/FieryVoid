@@ -25,26 +25,26 @@ class Penguin extends HeavyCombatVesselLeftRight{
         $this->pivotcost = 3;
         $this->iniativebonus = 30;
 
-        $this->addPrimarySystem(new Reactor(5, 10, 0, 0));
-        $this->addPrimarySystem(new CnC(5, 6, 0, 0));
-        $this->addPrimarySystem(new Scanner(4, 10, 3, 5));
-        $this->addPrimarySystem(new Engine(4, 10, 0, 6, 3));
-        $this->addPrimarySystem(new Hangar(3, 7, 2));
-        $this->addFrontSystem(new StdParticleBeam(2, 4, 1, 240, 60));
-        $this->addFrontSystem(new StdParticleBeam(2, 4, 1, 300, 120));
-        $this->addAftSystem(new Thruster(3, 10, 0, 4, 1));
-        $this->addAftSystem(new Thruster(4, 16, 0, 6, 2));
+        $this->addPrimarySystem(0, new Reactor(5, 10, 0, 0));
+        $this->addPrimarySystem(1, new CnC(5, 6, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(4, 10, 3, 5));
+        $this->addPrimarySystem(3, new Engine(4, 10, 0, 6, 3));
+        $this->addPrimarySystem(4, new Hangar(3, 7, 2));
+        $this->addFrontSystem(5, new StdParticleBeam(2, 4, 1, 240, 60));
+        $this->addFrontSystem(6, new StdParticleBeam(2, 4, 1, 300, 120));
+        $this->addAftSystem(7, new Thruster(3, 10, 0, 4, 1));
+        $this->addAftSystem(8, new Thruster(4, 16, 0, 6, 2));
 
-        $this->addLeftSystem(new RepeaterGun(2, 6, 4, 240, 360));
-        $this->addLeftSystem(new Thruster(4, 11, 0, 3, 3));
+        $this->addLeftSystem(9, new RepeaterGun(2, 6, 4, 240, 360));
+        $this->addLeftSystem(10, new Thruster(4, 11, 0, 3, 3));
 
-        $this->addRightSystem(new RepeaterGun(2, 6, 4, 0, 120));
-        $this->addRightSystem(new Thruster(4, 11, 0, 3, 4));
+        $this->addRightSystem(11, new RepeaterGun(2, 6, 4, 0, 120));
+        $this->addRightSystem(12, new Thruster(4, 11, 0, 3, 4));
 
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addPrimarySystem(new Structure(4, 30));
-        $this->addLeftSystem(new Structure(4, 42));
-        $this->addRightSystem(new Structure(4, 42));
+        $this->addPrimarySystem(14, new Structure(4, 30));
+        $this->addLeftSystem(15, new Structure(4, 42));
+        $this->addRightSystem(16, new Structure(4, 42));
     
         $this->hitChart = array(
         		0=> array(

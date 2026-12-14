@@ -27,34 +27,34 @@ class gaimRalla extends MediumShip{
         $this->pivotcost = 999;
 		$this->iniativebonus = 0;
 		
-        $this->addPrimarySystem(new Reactor(4, 9, 0, 4));
-        $this->addPrimarySystem(new Scanner(4, 12, 4, 5));
-		$this->addPrimarySystem(new CnC(4, 9, 0, 0));
-        $this->addPrimarySystem(new Hangar(3, 2, 1));
-        $this->addPrimarySystem(new Engine(3, 12, 0, 6, 3));
-		$this->addPrimarySystem(new Thruster(3, 10, 0, 3, 3));
-		$this->addPrimarySystem(new Thruster(3, 10, 0, 3, 4));
-		$this->addPrimarySystem(new LightPulse(2, 4, 2, 0, 360));
+        $this->addPrimarySystem(0, new Reactor(4, 9, 0, 4));
+        $this->addPrimarySystem(1, new Scanner(4, 12, 4, 5));
+		$this->addPrimarySystem(2, new CnC(4, 9, 0, 0));
+        $this->addPrimarySystem(3, new Hangar(3, 2, 1));
+        $this->addPrimarySystem(4, new Engine(3, 12, 0, 6, 3));
+		$this->addPrimarySystem(5, new Thruster(3, 10, 0, 3, 3));
+		$this->addPrimarySystem(6, new Thruster(3, 10, 0, 3, 4));
+		$this->addPrimarySystem(7, new LightPulse(2, 4, 2, 0, 360));
 		
-        $this->addFrontSystem(new Thruster(3, 8, 0, 6, 1));
-        $this->addFrontSystem(new LightPulse(2, 4, 2, 180, 60));
-        $this->addFrontSystem(new LightPulse(2, 4, 2, 300, 180));
+        $this->addFrontSystem(8, new Thruster(3, 8, 0, 6, 1));
+        $this->addFrontSystem(9, new LightPulse(2, 4, 2, 180, 60));
+        $this->addFrontSystem(10, new LightPulse(2, 4, 2, 300, 180));
         //$this->addFrontSystem(new Hangar(0, 6));
         //$this->addFrontSystem(new Hangar(0, 6));
-		$this->addFrontSystem(new Hangar(0, 6, 6, 0, 'fighters', array(), false, array('gaimReskaFighter'))); //Reska-only bay
-		$this->addFrontSystem(new Hangar(0, 6, 6, 0, 'fighters', array(), false, array('gaimReskaFighter'))); //Reska-only bay				
-		$this->addFrontSystem(new MediumPulse(3, 6, 3, 300, 60));
-		$this->addFrontSystem(new MediumPulse(3, 6, 3, 300, 60));
-		$this->addFrontSystem(new Bulkhead(0, 3));
+		$this->addFrontSystem(11, new Hangar(0, 6, 6, 0, 'fighters', array(), false, array('gaimReskaFighter'))); //Reska-only bay
+		$this->addFrontSystem(12, new Hangar(0, 6, 6, 0, 'fighters', array(), false, array('gaimReskaFighter'))); //Reska-only bay				
+		$this->addFrontSystem(13, new MediumPulse(3, 6, 3, 300, 60));
+		$this->addFrontSystem(14, new MediumPulse(3, 6, 3, 300, 60));
+		$this->addFrontSystem(15, new Bulkhead(0, 3));
 		
-        $this->addAftSystem(new Thruster(3, 12, 0, 6, 2));
-        $this->addAftSystem(new LightPulse(2, 4, 2, 120, 360));
-        $this->addAftSystem(new LightPulse(2, 4, 2, 0, 240));
-		$this->addAftSystem(new CargoBay(2, 20));
-		$this->addAftSystem(new CargoBay(2, 20));
-		$this->addAftSystem(new Bulkhead(0, 3));
+        $this->addAftSystem(16, new Thruster(3, 12, 0, 6, 2));
+        $this->addAftSystem(17, new LightPulse(2, 4, 2, 120, 360));
+        $this->addAftSystem(18, new LightPulse(2, 4, 2, 0, 240));
+		$this->addAftSystem(19, new CargoBay(2, 20));
+		$this->addAftSystem(20, new CargoBay(2, 20));
+		$this->addAftSystem(21, new Bulkhead(0, 3));
        
-        $this->addPrimarySystem(new Structure( 4, 56));
+        $this->addPrimarySystem(23, new Structure( 4, 56));
         
         $this->hitChart = array(
         		0=> array(

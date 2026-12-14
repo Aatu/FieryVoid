@@ -27,43 +27,43 @@ class SshelathDanesti extends BaseShip{
         $this->pivotcost = 2;
         $this->iniativebonus = 0;
         
-        $this->addPrimarySystem(new Reactor(5, 20, 0, 0));
-        $this->addPrimarySystem(new CnC(6, 16, 0, 0));
-        $this->addPrimarySystem(new Scanner(5, 15, 4, 8));
-        $this->addPrimarySystem(new Engine(5, 18, 0, 12, 4));
-		$this->addPrimarySystem(new Hangar(5, 8, 6));
+        $this->addPrimarySystem(0, new Reactor(5, 20, 0, 0));
+        $this->addPrimarySystem(1, new CnC(6, 16, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(5, 15, 4, 8));
+        $this->addPrimarySystem(3, new Engine(5, 18, 0, 12, 4));
+		$this->addPrimarySystem(4, new Hangar(5, 8, 6));
    
-        $this->addFrontSystem(new Thruster(3, 8, 0, 3, 1));
-        $this->addFrontSystem(new Thruster(3, 8, 0, 3, 1));
-        $this->addFrontSystem(new Thruster(3, 8, 0, 3, 1));
-        $this->addFrontSystem(new LaserCutter(3, 6, 4, 300, 60));
-        $this->addFrontSystem(new LaserCutter(3, 6, 4, 300, 60));
-        $this->addFrontSystem(new EWElectronPolarizer(3, 8, 5, 300, 60));
-        $this->addFrontSystem(new EWElectronPolarizer(3, 8, 5, 300, 60));
+        $this->addFrontSystem(5, new Thruster(3, 8, 0, 3, 1));
+        $this->addFrontSystem(6, new Thruster(3, 8, 0, 3, 1));
+        $this->addFrontSystem(7, new Thruster(3, 8, 0, 3, 1));
+        $this->addFrontSystem(8, new LaserCutter(3, 6, 4, 300, 60));
+        $this->addFrontSystem(9, new LaserCutter(3, 6, 4, 300, 60));
+        $this->addFrontSystem(10, new EWElectronPolarizer(3, 8, 5, 300, 60));
+        $this->addFrontSystem(11, new EWElectronPolarizer(3, 8, 5, 300, 60));
 
-        $this->addAftSystem(new Thruster(3, 12, 0, 3, 2));
-        $this->addAftSystem(new Thruster(4, 15, 0, 6, 2));
-        $this->addAftSystem(new Thruster(3, 12, 0, 3, 2));
-		$this->addAftSystem(new EWGatlingLaser(2, 7, 4, 90, 270));
-		$this->addAftSystem(new EWGatlingLaser(2, 7, 4, 90, 270));
-		$this->addAftSystem(new EWGatlingLaser(2, 7, 4, 90, 270));
-		$this->addAftSystem(new EWGatlingLaser(2, 7, 4, 90, 270));
-		$this->addAftSystem(new JumpEngine(4, 15, 5, 32));
+        $this->addAftSystem(12, new Thruster(3, 12, 0, 3, 2));
+        $this->addAftSystem(13, new Thruster(4, 15, 0, 6, 2));
+        $this->addAftSystem(14, new Thruster(3, 12, 0, 3, 2));
+		$this->addAftSystem(15, new EWGatlingLaser(2, 7, 4, 90, 270));
+		$this->addAftSystem(16, new EWGatlingLaser(2, 7, 4, 90, 270));
+		$this->addAftSystem(17, new EWGatlingLaser(2, 7, 4, 90, 270));
+		$this->addAftSystem(18, new EWGatlingLaser(2, 7, 4, 90, 270));
+		$this->addAftSystem(19, new JumpEngine(4, 15, 5, 32));
 
-		$this->addLeftSystem(new EWGatlingLaser(2, 7, 4, 270, 90));
-		$this->addLeftSystem(new EWGatlingLaser(2, 7, 4, 270, 90));
-        $this->addLeftSystem(new Thruster(3, 15, 0, 5, 3));
+		$this->addLeftSystem(20, new EWGatlingLaser(2, 7, 4, 270, 90));
+		$this->addLeftSystem(21, new EWGatlingLaser(2, 7, 4, 270, 90));
+        $this->addLeftSystem(22, new Thruster(3, 15, 0, 5, 3));
 
-		$this->addRightSystem(new EWGatlingLaser(2, 7, 4, 270, 90));
-		$this->addRightSystem(new EWGatlingLaser(2, 7, 4, 270, 90));
-        $this->addRightSystem(new Thruster(3, 15, 0, 5, 4));
+		$this->addRightSystem(23, new EWGatlingLaser(2, 7, 4, 270, 90));
+		$this->addRightSystem(24, new EWGatlingLaser(2, 7, 4, 270, 90));
+        $this->addRightSystem(25, new Thruster(3, 15, 0, 5, 4));
 
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure(4, 48));
-        $this->addAftSystem(new Structure(4, 48));
-        $this->addLeftSystem(new Structure(4, 50));
-        $this->addRightSystem(new Structure(4, 50));
-        $this->addPrimarySystem(new Structure(5, 60));
+        $this->addFrontSystem(26, new Structure(4, 48));
+        $this->addAftSystem(27, new Structure(4, 48));
+        $this->addLeftSystem(28, new Structure(4, 50));
+        $this->addRightSystem(29, new Structure(4, 50));
+        $this->addPrimarySystem(31, new Structure(5, 60));
 		
 		$this->hitChart = array(
 			0=> array(

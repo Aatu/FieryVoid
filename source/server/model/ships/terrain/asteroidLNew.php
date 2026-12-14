@@ -34,10 +34,10 @@ class asteroidLNew  extends Terrain{
         //Block all enhancements for Terrain units when bought
 		Enhancements::nonstandardEnhancementSet($this, 'Terrain');
                  
-        $this->addPrimarySystem(new OSATCnC(10, 1, 0, 0)); //Required for some checks.
+        $this->addPrimarySystem(0, new OSATCnC(10, 1, 0, 0)); //Required for some checks.
         //$this->addPrimarySystem(new MagGravReactorTechnical(10, 1000, 0, 0)); //Required for some checks.
 
-        $this->addPrimarySystem(new Structure(8,  900));
+        $this->addPrimarySystem(2, new Structure(8,  900));
 
         $this->hitChart = array(
                 0=> array(

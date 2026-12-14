@@ -36,42 +36,42 @@ class systemDestroyer extends HeavyCombatVessel{
 		/*The System use their own enhancement set */		
 		Enhancements::nonstandardEnhancementSet($this, 'SystemShip');
          
-		$this->addPrimarySystem(new Reactor(5, 14, 0, 0));
-		$this->addPrimarySystem(new CnC(6, 12, 0, 0));
+		$this->addPrimarySystem(0, new Reactor(5, 14, 0, 0));
+		$this->addPrimarySystem(1, new CnC(6, 12, 0, 0));
 		$scanner = new Scanner(6, 22, 0, 10);
 			$scanner->markAdvanced();
-			$this->addPrimarySystem($scanner);			
-		$this->addPrimarySystem(new Engine(5, 12, 0, 10, 4));
-		$this->addPrimarySystem(new Hangar(5, 2, 2));
-		$this->addPrimarySystem(new ThirdspaceShieldGenerator(6, 12, 0, 20, 3, 6)); //$armor, $maxhealth, $power used, output, maxBoost, boostEfficiency
-        $this->addPrimarySystem(new SelfRepair(6, 8, 4)); //armor, structure, output
-		$this->addPrimarySystem(new GraviticThruster(5, 20, 0, 8, 3));
-		$this->addPrimarySystem(new GraviticThruster(5, 20, 0, 8, 4));
+			$this->addPrimarySystem(2, $scanner);			
+		$this->addPrimarySystem(3, new Engine(5, 12, 0, 10, 4));
+		$this->addPrimarySystem(4, new Hangar(5, 2, 2));
+		$this->addPrimarySystem(5, new ThirdspaceShieldGenerator(6, 12, 0, 20, 3, 6)); //$armor, $maxhealth, $power used, output, maxBoost, boostEfficiency
+        $this->addPrimarySystem(6, new SelfRepair(6, 8, 4)); //armor, structure, output
+		$this->addPrimarySystem(7, new GraviticThruster(5, 20, 0, 8, 3));
+		$this->addPrimarySystem(8, new GraviticThruster(5, 20, 0, 8, 4));
 
-		$this->addFrontSystem(new GraviticThruster(5, 10, 0, 5, 1));
-		$this->addFrontSystem(new GraviticThruster(5, 10, 0, 5, 1));
-        $this->addFrontSystem(new FusionBomb(5, 9, 5, 240, 120));
-        $this->addFrontSystem(new HvySeekerTorp(5, 8, 6, 240, 60));
-        $this->addFrontSystem(new HvySeekerTorp(5, 8, 6, 240, 60));
-        $this->addFrontSystem(new HvySeekerTorp(5, 8, 6, 300, 120));
-        $this->addFrontSystem(new HvySeekerTorp(5, 8, 6, 300, 120));
-        $this->addFrontSystem(new PlasmaArray(5, 8, 4, 270, 90));
-		$this->addFrontSystem(new ThirdspaceShield(0, 100, 50, 270, 90, 'F'));	
+		$this->addFrontSystem(9, new GraviticThruster(5, 10, 0, 5, 1));
+		$this->addFrontSystem(10, new GraviticThruster(5, 10, 0, 5, 1));
+        $this->addFrontSystem(11, new FusionBomb(5, 9, 5, 240, 120));
+        $this->addFrontSystem(12, new HvySeekerTorp(5, 8, 6, 240, 60));
+        $this->addFrontSystem(13, new HvySeekerTorp(5, 8, 6, 240, 60));
+        $this->addFrontSystem(14, new HvySeekerTorp(5, 8, 6, 300, 120));
+        $this->addFrontSystem(15, new HvySeekerTorp(5, 8, 6, 300, 120));
+        $this->addFrontSystem(16, new PlasmaArray(5, 8, 4, 270, 90));
+		$this->addFrontSystem(17, new ThirdspaceShield(0, 100, 50, 270, 90, 'F'));	
 
-		$this->addAftSystem(new GraviticThruster(5, 18, 0, 5, 2));
-		$this->addAftSystem(new GraviticThruster(5, 18, 0, 5, 2));
+		$this->addAftSystem(18, new GraviticThruster(5, 18, 0, 5, 2));
+		$this->addAftSystem(19, new GraviticThruster(5, 18, 0, 5, 2));
 
 
-        $this->addAftSystem(new HvySeekerTorp(5, 8, 6, 90, 270));
-        $this->addAftSystem(new HvySeekerTorp(5, 8, 6, 90, 270));
-		$this->addAftSystem(new ThirdspaceShield(0, 100, 50, 90, 270, 'A'));		
-		$this->addAftSystem((new JumpEngine(6, 15, 6, 12))->markLegacy()); //HYPERSPACE_IMPROVEMENTS_PLAN.md 10 A2 - out of B5 jump-point mechanics (Stage H4)   
-        $this->addAftSystem(new PlasmaArray(5, 8, 4, 90, 270));
+        $this->addAftSystem(20, new HvySeekerTorp(5, 8, 6, 90, 270));
+        $this->addAftSystem(21, new HvySeekerTorp(5, 8, 6, 90, 270));
+		$this->addAftSystem(22, new ThirdspaceShield(0, 100, 50, 90, 270, 'A'));		
+		$this->addAftSystem(23, (new JumpEngine(6, 15, 6, 12))->markLegacy()); //HYPERSPACE_IMPROVEMENTS_PLAN.md 10 A2 - out of B5 jump-point mechanics (Stage H4)   
+        $this->addAftSystem(24, new PlasmaArray(5, 8, 4, 90, 270));
     
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure( 6, 55));
-        $this->addAftSystem(new Structure( 6, 50));
-        $this->addPrimarySystem(new Structure( 6, 50));
+        $this->addFrontSystem(25, new Structure( 6, 55));
+        $this->addAftSystem(26, new Structure( 6, 50));
+        $this->addPrimarySystem(28, new Structure( 6, 50));
         
         $this->hitChart = array(
                 0=> array(

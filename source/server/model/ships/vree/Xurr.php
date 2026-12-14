@@ -29,47 +29,47 @@ class Xurr extends VreeCapital{
 		$this->imagePath = "img/ships/VreeXorr.png";
 		$this->canvasSize = 200;
 
-		$this->addPrimarySystem(new Reactor(5, 15, 0, 3));
-		$this->addPrimarySystem(new Hangar(5, 1, 1));
-		$this->addPrimarySystem(new CnC(5, 12, 0, 0));
-		$this->addPrimarySystem(new Scanner(5, 12, 9, 8));
-        $this->addPrimarySystem(new Engine(5, 12, 0, 8, 2));			
+		$this->addPrimarySystem(0, new Reactor(5, 15, 0, 3));
+		$this->addPrimarySystem(1, new Hangar(5, 1, 1));
+		$this->addPrimarySystem(2, new CnC(5, 12, 0, 0));
+		$this->addPrimarySystem(3, new Scanner(5, 12, 9, 8));
+        $this->addPrimarySystem(4, new Engine(5, 12, 0, 8, 2));			
 		//setArcRestriction: every primary-mounted Vree weapon can JAM. Whenever it is damaged it rolls
 		//a separate d20 (17+) and locks to the forward 330..30. See Weapon::testArcRestriction.
 		$converter = new AntimatterConverter(3, 7, 5, 0, 360);
 		$converter->setArcRestriction(330, 30);
-		$this->addPrimarySystem($converter);
+		$this->addPrimarySystem(5, $converter);
 		$converter = new AntimatterConverter(3, 7, 5, 0, 360);
 		$converter->setArcRestriction(330, 30);
-		$this->addPrimarySystem($converter);
+		$this->addPrimarySystem(6, $converter);
 
         $thrust = new GraviticThruster(4, 14, 0, 8, 1);
 		$thrust->startArc = 300;
 		$thrust->endArc = 60;
-		$this->addFrontSystem($thrust);
+		$this->addFrontSystem(7, $thrust);
 		
         $thrust = new GraviticThruster(4, 14, 0, 8, 2);
 		$thrust->startArc = 120;
 		$thrust->endArc = 240;
-		$this->addAftSystem($thrust);
+		$this->addAftSystem(8, $thrust);
         
-		$this->addLeftFrontSystem(new AntiprotonGun(3, 0, 0, 240, 360));
+		$this->addLeftFrontSystem(9, new AntiprotonGun(3, 0, 0, 240, 360));
 				
 		$thrust = new GraviticThruster(4, 14, 0, 8, 3);
 		$thrust->startArc = 240;
 		$thrust->endArc = 300;
 		$thrust->overkillArcStructures = array(31, 32); //overkill spills to whichever Port quarter is in arc
-		$this->addLeftSystem($thrust);
-		$this->addLeftAftSystem(new AntiprotonGun(3, 0, 0, 180, 300));
+		$this->addLeftSystem(10, $thrust);
+		$this->addLeftAftSystem(11, new AntiprotonGun(3, 0, 0, 180, 300));
 		
-		$this->addRightFrontSystem(new AntiprotonGun(3, 0, 0, 0, 120));			
+		$this->addRightFrontSystem(12, new AntiprotonGun(3, 0, 0, 0, 120));			
 
 		$thrust = new GraviticThruster(4, 14, 0, 8, 4);
 		$thrust->startArc = 60;
 		$thrust->endArc = 120;
 		$thrust->overkillArcStructures = array(41, 42); //overkill spills to whichever Stbd quarter is in arc
-		$this->addRightSystem($thrust);
-		$this->addRightAftSystem(new AntiprotonGun(3, 0, 0, 60, 180));	
+		$this->addRightSystem(13, $thrust);
+		$this->addRightAftSystem(14, new AntiprotonGun(3, 0, 0, 60, 180));	
        
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
 		/*remade for Tags!
@@ -87,39 +87,39 @@ class Xurr extends VreeCapital{
 		$struct->addTag("Outer Structure");
 		$struct->startArc = 300;
 		$struct->endArc = 60;
-        $this->addFrontSystem($struct);
+        $this->addFrontSystem(15, $struct);
 		
 		$struct = new Structure( $structArmor, $structHP, true);
 		$struct->addTag("Outer Structure");
 		$struct->startArc = 120;
 		$struct->endArc = 240;
-        $this->addAftSystem($struct);
+        $this->addAftSystem(16, $struct);
 		
 		$struct = new Structure( $structArmor, $structHP, true);
 		$struct->addTag("Outer Structure");
 		$struct->startArc = 240;
 		$struct->endArc = 0;
-        $this->addLeftFrontSystem($struct);
+        $this->addLeftFrontSystem(17, $struct);
 		
 		$struct = new Structure( $structArmor, $structHP, true);
 		$struct->addTag("Outer Structure");
 		$struct->startArc = 180;
 		$struct->endArc = 300;
-        $this->addLeftAftSystem($struct);
+        $this->addLeftAftSystem(18, $struct);
 		
 		$struct = new Structure( $structArmor, $structHP, true);
 		$struct->addTag("Outer Structure");
 		$struct->startArc = 0;
 		$struct->endArc = 120;
-        $this->addRightFrontSystem($struct);
+        $this->addRightFrontSystem(19, $struct);
 		
 		$struct = new Structure( $structArmor, $structHP, true);
 		$struct->addTag("Outer Structure");
 		$struct->startArc = 60;
 		$struct->endArc = 180;
-        $this->addRightAftSystem($struct);  
+        $this->addRightAftSystem(20, $struct);  
 		
-        $this->addPrimarySystem(new Structure( 5, 40));
+        $this->addPrimarySystem(22, new Structure( 5, 40));
 	    
 	//d20 hit chart
         $this->hitChart = array(

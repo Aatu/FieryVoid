@@ -43,54 +43,54 @@ class ShipCarrierCubeHvy extends BaseShip{
 	    
 	    
        
-	$this->addPrimarySystem(new MagGravReactor(4, 25, 0, 36+4));
-	$this->addPrimarySystem(new CnC(4, 20, 0, 0));
-        $this->addPrimarySystem(new Scanner(4, 14, 4, 7));
-        $this->addPrimarySystem(new Engine(4, 30, 0, 6, 4));
+	$this->addPrimarySystem(0, new MagGravReactor(4, 25, 0, 36+4));
+	$this->addPrimarySystem(1, new CnC(4, 20, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(4, 14, 4, 7));
+        $this->addPrimarySystem(3, new Engine(4, 30, 0, 6, 4));
         //$this->addPrimarySystem(new Hangar(4, 6));
-	$this->addPrimarySystem(new SparkField(4, 0, 0, 0, 360));	
-	$this->addPrimarySystem(new SparkField(4, 0, 0, 0, 360));
+	$this->addPrimarySystem(4, new SparkField(4, 0, 0, 0, 360));	
+	$this->addPrimarySystem(5, new SparkField(4, 0, 0, 0, 360));
         
       
-	$this->addFrontSystem(new ResonanceGenerator(4, 0, 0, 270, 360));
-        $this->addFrontSystem(new EmPulsar(3, 0, 0, 270, 90));
-	$this->addFrontSystem(new EmPulsar(3, 0, 0, 270, 90));
-	$this->addFrontSystem(new ResonanceGenerator(4, 0, 0, 0, 90));
-        $this->addFrontSystem(new MagGraviticThruster(4, 13, 0, 99, 1));
-        $this->addFrontSystem(new MagGraviticThruster(4, 13, 0, 99, 1));
+	$this->addFrontSystem(6, new ResonanceGenerator(4, 0, 0, 270, 360));
+        $this->addFrontSystem(7, new EmPulsar(3, 0, 0, 270, 90));
+	$this->addFrontSystem(8, new EmPulsar(3, 0, 0, 270, 90));
+	$this->addFrontSystem(9, new ResonanceGenerator(4, 0, 0, 0, 90));
+        $this->addFrontSystem(10, new MagGraviticThruster(4, 13, 0, 99, 1));
+        $this->addFrontSystem(11, new MagGraviticThruster(4, 13, 0, 99, 1));
 		
 	    
-	$this->addAftSystem(new ResonanceGenerator(4, 0, 0, 180, 270, true));
-        $this->addAftSystem(new EmPulsar(3, 0, 0, 90, 270));
-	$this->addAftSystem(new EmPulsar(3, 0, 0, 90, 270));
-	$this->addAftSystem(new ResonanceGenerator(4, 0, 0, 90, 180, true));
-        $this->addAftSystem(new MagGraviticThruster(4, 15, 0, 99, 2));
-        $this->addAftSystem(new MagGraviticThruster(4, 15, 0, 99, 2)); 
+	$this->addAftSystem(12, new ResonanceGenerator(4, 0, 0, 180, 270, true));
+        $this->addAftSystem(13, new EmPulsar(3, 0, 0, 90, 270));
+	$this->addAftSystem(14, new EmPulsar(3, 0, 0, 90, 270));
+	$this->addAftSystem(15, new ResonanceGenerator(4, 0, 0, 90, 180, true));
+        $this->addAftSystem(16, new MagGraviticThruster(4, 15, 0, 99, 2));
+        $this->addAftSystem(17, new MagGraviticThruster(4, 15, 0, 99, 2)); 
 	    
 	    
-	$this->addLeftSystem(new EmPulsar(3, 0, 0, 210, 330));
-	$this->addLeftSystem(new EmPulsar(3, 0, 0, 210, 330));
-	$this->addLeftSystem(new MagGraviticThruster(4, 15, 0, 99, 3));
+	$this->addLeftSystem(18, new EmPulsar(3, 0, 0, 210, 330));
+	$this->addLeftSystem(19, new EmPulsar(3, 0, 0, 210, 330));
+	$this->addLeftSystem(20, new MagGraviticThruster(4, 15, 0, 99, 3));
 	//$this->addLeftSystem(new Hangar(4, 18));
 		$hangar1 = new Hangar(4, 18);
 		$hangar1->directions = array(0, 3); 
-		$this->addLeftSystem($hangar1);		
+		$this->addLeftSystem(21, $hangar1);		
 	    
-	$this->addRightSystem(new EmPulsar(3, 0, 0, 30, 150));
-	$this->addRightSystem(new EmPulsar(3, 0, 0, 30, 150));	    
-        $this->addRightSystem(new MagGraviticThruster(4, 15, 0, 99, 4));
+	$this->addRightSystem(22, new EmPulsar(3, 0, 0, 30, 150));
+	$this->addRightSystem(23, new EmPulsar(3, 0, 0, 30, 150));	    
+        $this->addRightSystem(24, new MagGraviticThruster(4, 15, 0, 99, 4));
 	//$this->addRightSystem(new Hangar(4, 18));
 		$hangar2 = new Hangar(4, 18);
 		$hangar2->directions = array(0, 3); 
-		$this->addRightSystem($hangar2);		 	
+		$this->addRightSystem(25, $hangar2);		 	
 	    
 		
 		
-        $this->addFrontSystem(new Structure(4, 45));
-        $this->addAftSystem(new Structure(4, 45));
-        $this->addLeftSystem(new Structure(4, 60));
-        $this->addRightSystem(new Structure(4, 60));
-        $this->addPrimarySystem(new Structure(4, 60));
+        $this->addFrontSystem(26, new Structure(4, 45));
+        $this->addAftSystem(27, new Structure(4, 45));
+        $this->addLeftSystem(28, new Structure(4, 60));
+        $this->addRightSystem(29, new Structure(4, 60));
+        $this->addPrimarySystem(31, new Structure(4, 60));
 		
 		
 		$this->hitChart = array(

@@ -27,22 +27,22 @@ class CircasianRolassa extends HeavyCombatVessel{
         $this->iniativebonus = 6*5;
         
          
-        $this->addPrimarySystem(new Reactor(3, 10, 0, 0));
-        $this->addPrimarySystem(new CnC(4, 8, 0, 0));
-        $this->addPrimarySystem(new Scanner(3, 8, 2, 4));
-        $this->addPrimarySystem(new Engine(3, 9, 0, 8, 2));
-        $this->addPrimarySystem(new Thruster(2, 10, 0, 3, 3));
-        $this->addPrimarySystem(new Thruster(2, 10, 0, 3, 4));
+        $this->addPrimarySystem(0, new Reactor(3, 10, 0, 0));
+        $this->addPrimarySystem(1, new CnC(4, 8, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(3, 8, 2, 4));
+        $this->addPrimarySystem(3, new Engine(3, 9, 0, 8, 2));
+        $this->addPrimarySystem(4, new Thruster(2, 10, 0, 3, 3));
+        $this->addPrimarySystem(5, new Thruster(2, 10, 0, 3, 4));
       
-        $this->addFrontSystem(new Thruster(2, 8, 0, 2, 1));
-        $this->addFrontSystem(new Thruster(2, 8, 0, 2, 1));
-        $this->addFrontSystem(new Hangar(3, 8, 6));
-		$this->addFrontSystem(new EWRocketLauncher(1, 4, 1, 240, 360));
-		$this->addFrontSystem(new EWRocketLauncher(1, 4, 1, 240, 360));
-		$this->addFrontSystem(new EWRocketLauncher(1, 4, 1, 0, 120));
-		$this->addFrontSystem(new EWRocketLauncher(1, 4, 1, 0, 120));
-		$this->addFrontSystem(new DockingCollar(3, 8));
-		$this->addFrontSystem(new DockingCollar(3, 8));
+        $this->addFrontSystem(6, new Thruster(2, 8, 0, 2, 1));
+        $this->addFrontSystem(7, new Thruster(2, 8, 0, 2, 1));
+        $this->addFrontSystem(8, new Hangar(3, 8, 6));
+		$this->addFrontSystem(9, new EWRocketLauncher(1, 4, 1, 240, 360));
+		$this->addFrontSystem(10, new EWRocketLauncher(1, 4, 1, 240, 360));
+		$this->addFrontSystem(11, new EWRocketLauncher(1, 4, 1, 0, 120));
+		$this->addFrontSystem(12, new EWRocketLauncher(1, 4, 1, 0, 120));
+		$this->addFrontSystem(13, new DockingCollar(3, 8));
+		$this->addFrontSystem(14, new DockingCollar(3, 8));
 //        $LCVRail = new Catapult(3, 8);
 //        $LCVRail->displayName = "LCV Rail";
 //        $this->addFrontSystem($LCVRail);
@@ -50,16 +50,16 @@ class CircasianRolassa extends HeavyCombatVessel{
 //        $LCVRail->displayName = "LCV Rail";
 //		$this->addFrontSystem($LCVRail);		
 		                
-        $this->addAftSystem(new Thruster(2, 15, 0, 8, 2));
-        $this->addAftSystem(new LightLaser(1, 4, 3, 180, 360));
-        $this->addAftSystem(new LightLaser(1, 4, 3, 180, 360));
-        $this->addAftSystem(new LightLaser(1, 4, 3, 0, 180));
-        $this->addAftSystem(new LightLaser(1, 4, 3, 0, 180));
+        $this->addAftSystem(15, new Thruster(2, 15, 0, 8, 2));
+        $this->addAftSystem(16, new LightLaser(1, 4, 3, 180, 360));
+        $this->addAftSystem(17, new LightLaser(1, 4, 3, 180, 360));
+        $this->addAftSystem(18, new LightLaser(1, 4, 3, 0, 180));
+        $this->addAftSystem(19, new LightLaser(1, 4, 3, 0, 180));
         
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure( 3, 36));
-        $this->addAftSystem(new Structure( 3, 36));
-        $this->addPrimarySystem(new Structure( 3, 36));
+        $this->addFrontSystem(20, new Structure( 3, 36));
+        $this->addAftSystem(21, new Structure( 3, 36));
+        $this->addPrimarySystem(23, new Structure( 3, 36));
 		
         $this->hitChart = array(
             0=> array(

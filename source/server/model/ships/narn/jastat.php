@@ -45,22 +45,22 @@ class JaStat extends StarBaseFiveSections{
 		$cnc = new CnC(6, 25, 0, 0);
 		$cnc->startArc = 0;
 		$cnc->endArc = 360;
-        $this->addPrimarySystem($cnc);
+        $this->addPrimarySystem(0, $cnc);
 		$cnc = new SecondaryCnC(6, 25, 0, 0);//all-around by default
-        $this->addPrimarySystem($cnc);
+        $this->addPrimarySystem(1, $cnc);
 		
-		$this->addPrimarySystem(new Scanner(6, 28, 4, 8));
-		$this->addPrimarySystem(new Scanner(6, 28, 4, 8));
-		$this->addPrimarySystem(new Reactor(6, 25, 0, 0));
-		$this->addPrimarySystem(new PulsarMine(6, 0, 0, 0, 360));
-		$this->addPrimarySystem(new PulsarMine(6, 0, 0, 0, 360));
-		$this->addPrimarySystem(new EnergyMine(6, 5, 4, 0, 360));
-		$this->addPrimarySystem(new EnergyMine(6, 5, 4, 0, 360));
-		$this->addPrimarySystem(new EnergyMine(6, 5, 4, 0, 360));
-		$this->addPrimarySystem(new EnergyMine(6, 5, 4, 0, 360));
-		$this->addPrimarySystem(new EnergyMine(6, 5, 4, 0, 360));
+		$this->addPrimarySystem(2, new Scanner(6, 28, 4, 8));
+		$this->addPrimarySystem(3, new Scanner(6, 28, 4, 8));
+		$this->addPrimarySystem(4, new Reactor(6, 25, 0, 0));
+		$this->addPrimarySystem(5, new PulsarMine(6, 0, 0, 0, 360));
+		$this->addPrimarySystem(6, new PulsarMine(6, 0, 0, 0, 360));
+		$this->addPrimarySystem(7, new EnergyMine(6, 5, 4, 0, 360));
+		$this->addPrimarySystem(8, new EnergyMine(6, 5, 4, 0, 360));
+		$this->addPrimarySystem(9, new EnergyMine(6, 5, 4, 0, 360));
+		$this->addPrimarySystem(10, new EnergyMine(6, 5, 4, 0, 360));
+		$this->addPrimarySystem(11, new EnergyMine(6, 5, 4, 0, 360));
 
-		$this->addPrimarySystem(new Structure(6, 155));
+		$this->addPrimarySystem(13, new Structure(6, 155));
 
 
 		//each outer section's arc - as StarBaseFiveSections::getLocations (the Primary, location 0, is all-round)
@@ -72,6 +72,7 @@ class JaStat extends StarBaseFiveSections{
 			31 => array(240, 30),
 		);
 
+		$systemId = 14; //the systems this loop adds take ids 14..73, in order
 		for ($i = 0; $i < sizeof($this->locations); $i++){
 
 			$min = $sectionArcs[$this->locations[$i]][0];
@@ -121,7 +122,7 @@ class JaStat extends StarBaseFiveSections{
 			);
 
 			foreach ($systems as $system){
-				$this->addSystem($system, $loc);
+				$this->addSystem($systemId++, $system, $loc);
 			}
 		}
     }

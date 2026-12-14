@@ -27,39 +27,39 @@ class TorataDartocCA extends BaseShip{
 		$this->pivotcost = 3;
 		$this->iniativebonus = 0;
 
-		$this->addPrimarySystem(new Reactor(5, 18, 0, 0));
-		$this->addPrimarySystem(new CnC(5, 16, 0, 0));
-		$this->addPrimarySystem(new Scanner(5, 18, 6, 8));
-		$this->addPrimarySystem(new Engine(5, 20, 0, 12, 3));
-		$this->addPrimarySystem(new JumpEngine(5, 16, 4, 27));
-		$this->addPrimarySystem(new Hangar(5, 2, 1));
+		$this->addPrimarySystem(0, new Reactor(5, 18, 0, 0));
+		$this->addPrimarySystem(1, new CnC(5, 16, 0, 0));
+		$this->addPrimarySystem(2, new Scanner(5, 18, 6, 8));
+		$this->addPrimarySystem(3, new Engine(5, 20, 0, 12, 3));
+		$this->addPrimarySystem(4, new JumpEngine(5, 16, 4, 27));
+		$this->addPrimarySystem(5, new Hangar(5, 2, 1));
 		
-		$this->addFrontSystem(new LaserAccelerator(4, 7, 6, 300, 60));
-		$this->addFrontSystem(new PentagonArray(3, 8, 5, 270, 90));
-		$this->addFrontSystem(new Thruster(4, 8, 0, 3, 1));
-		$this->addFrontSystem(new Thruster(4, 8, 0, 3, 1));
-		$this->addFrontSystem(new Thruster(4, 8, 0, 3, 1));
+		$this->addFrontSystem(6, new LaserAccelerator(4, 7, 6, 300, 60));
+		$this->addFrontSystem(7, new PentagonArray(3, 8, 5, 270, 90));
+		$this->addFrontSystem(8, new Thruster(4, 8, 0, 3, 1));
+		$this->addFrontSystem(9, new Thruster(4, 8, 0, 3, 1));
+		$this->addFrontSystem(10, new Thruster(4, 8, 0, 3, 1));
 		
-		$this->addAftSystem(new PentagonArray(3, 8, 5, 90, 270));
-		$this->addAftSystem(new Thruster(4, 10, 0, 3, 2));
-		$this->addAftSystem(new Thruster(4, 10, 0, 3, 2));
-		$this->addAftSystem(new Thruster(4, 10, 0, 3, 2));
-		$this->addAftSystem(new Thruster(4, 10, 0, 3, 2));
+		$this->addAftSystem(11, new PentagonArray(3, 8, 5, 90, 270));
+		$this->addAftSystem(12, new Thruster(4, 10, 0, 3, 2));
+		$this->addAftSystem(13, new Thruster(4, 10, 0, 3, 2));
+		$this->addAftSystem(14, new Thruster(4, 10, 0, 3, 2));
+		$this->addAftSystem(15, new Thruster(4, 10, 0, 3, 2));
 
-		$this->addLeftSystem(new LaserAccelerator(4, 7, 6, 270, 60));
-		$this->addLeftSystem(new Hangar(4, 6, 6)); //for a flight of fighters
-		$this->addLeftSystem(new Thruster(3, 15, 0, 6, 3));
+		$this->addLeftSystem(16, new LaserAccelerator(4, 7, 6, 270, 60));
+		$this->addLeftSystem(17, new Hangar(4, 6, 6)); //for a flight of fighters
+		$this->addLeftSystem(18, new Thruster(3, 15, 0, 6, 3));
 
-		$this->addRightSystem(new LaserAccelerator(4, 7, 6, 300, 90));
-		$this->addRightSystem(new Hangar(4, 6, 6));//for a flight of fighters
-		$this->addRightSystem(new Thruster(3, 15, 0, 6, 4));
+		$this->addRightSystem(19, new LaserAccelerator(4, 7, 6, 300, 90));
+		$this->addRightSystem(20, new Hangar(4, 6, 6));//for a flight of fighters
+		$this->addRightSystem(21, new Thruster(3, 15, 0, 6, 4));
 
 		//0:primary, 1:front, 2:rear, 3:left, 4:right;
-		$this->addFrontSystem(new Structure(4, 48));
-		$this->addAftSystem(new Structure(4, 48));
-		$this->addLeftSystem(new Structure(5, 48));
-		$this->addRightSystem(new Structure(5, 48));
-		$this->addPrimarySystem(new Structure(5, 50));
+		$this->addFrontSystem(22, new Structure(4, 48));
+		$this->addAftSystem(23, new Structure(4, 48));
+		$this->addLeftSystem(24, new Structure(5, 48));
+		$this->addRightSystem(25, new Structure(5, 48));
+		$this->addPrimarySystem(27, new Structure(5, 50));
 
 		$this->hitChart = array(
 			0=> array(

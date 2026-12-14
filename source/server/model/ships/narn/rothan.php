@@ -21,35 +21,35 @@ class Rothan extends HeavyCombatVessel{
         $this->pivotcost = 3;
         $this->iniativebonus = 40;
                  
-        $this->addPrimarySystem(new Reactor(5, 13, 0, -2));
-        $this->addPrimarySystem(new CnC(5, 12, 0, 0));
-        $this->addPrimarySystem(new Scanner(5, 18, 3, 7));
-        $this->addPrimarySystem(new Engine(5, 16, 0, 12, 2));
-        $this->addPrimarySystem(new Hangar(4, 2, 2));
-        $this->addPrimarySystem(new Thruster(4, 15, 0, 4, 3));
-        $this->addPrimarySystem(new Thruster(4, 15, 0, 4, 4));
+        $this->addPrimarySystem(0, new Reactor(5, 13, 0, -2));
+        $this->addPrimarySystem(1, new CnC(5, 12, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(5, 18, 3, 7));
+        $this->addPrimarySystem(3, new Engine(5, 16, 0, 12, 2));
+        $this->addPrimarySystem(4, new Hangar(4, 2, 2));
+        $this->addPrimarySystem(5, new Thruster(4, 15, 0, 4, 3));
+        $this->addPrimarySystem(6, new Thruster(4, 15, 0, 4, 4));
         
-        $this->addFrontSystem(new Thruster(4, 8, 0, 3, 1));
-        $this->addFrontSystem(new Thruster(4, 8, 0, 3, 1));
-        $this->addFrontSystem(new Thruster(4, 8, 0, 3, 1));
-        $this->addFrontSystem(new TwinArray(3, 6, 2, 240, 60));
-        $this->addFrontSystem(new TwinArray(3, 6, 2, 300, 120));
-        $this->addFrontSystem(new HeavyPlasma(5, 8, 5, 300, 60));
-        $this->addFrontSystem(new HeavyPlasma(5, 8, 5, 300, 60));
+        $this->addFrontSystem(7, new Thruster(4, 8, 0, 3, 1));
+        $this->addFrontSystem(8, new Thruster(4, 8, 0, 3, 1));
+        $this->addFrontSystem(9, new Thruster(4, 8, 0, 3, 1));
+        $this->addFrontSystem(10, new TwinArray(3, 6, 2, 240, 60));
+        $this->addFrontSystem(11, new TwinArray(3, 6, 2, 300, 120));
+        $this->addFrontSystem(12, new HeavyPlasma(5, 8, 5, 300, 60));
+        $this->addFrontSystem(13, new HeavyPlasma(5, 8, 5, 300, 60));
         
-        $this->addAftSystem(new Thruster(4, 6, 0, 3, 2));
-        $this->addAftSystem(new Thruster(4, 6, 0, 3, 2));
-        $this->addAftSystem(new Thruster(4, 6, 0, 3, 2));
-        $this->addAftSystem(new Thruster(4, 6, 0, 3, 2));
-        $this->addAftSystem(new LightPlasma(3, 4, 2, 120, 300));
-        $this->addAftSystem(new LightPlasma(3, 4, 2, 60, 240));
-        $this->addAftSystem(new TwinArray(3, 6, 2, 120, 300));
-        $this->addAftSystem(new TwinArray(3, 6, 2, 60, 240));
+        $this->addAftSystem(14, new Thruster(4, 6, 0, 3, 2));
+        $this->addAftSystem(15, new Thruster(4, 6, 0, 3, 2));
+        $this->addAftSystem(16, new Thruster(4, 6, 0, 3, 2));
+        $this->addAftSystem(17, new Thruster(4, 6, 0, 3, 2));
+        $this->addAftSystem(18, new LightPlasma(3, 4, 2, 120, 300));
+        $this->addAftSystem(19, new LightPlasma(3, 4, 2, 60, 240));
+        $this->addAftSystem(20, new TwinArray(3, 6, 2, 120, 300));
+        $this->addAftSystem(21, new TwinArray(3, 6, 2, 60, 240));
         
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure( 4, 50));
-        $this->addAftSystem(new Structure( 4, 50));
-        $this->addPrimarySystem(new Structure( 5, 34));
+        $this->addFrontSystem(22, new Structure( 4, 50));
+        $this->addAftSystem(23, new Structure( 4, 50));
+        $this->addPrimarySystem(25, new Structure( 5, 34));
 		
 		$this->hitChart = array(
 			0=> array(

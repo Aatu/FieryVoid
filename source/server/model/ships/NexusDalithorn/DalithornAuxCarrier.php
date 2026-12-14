@@ -32,34 +32,34 @@ class DalithornAuxCarrier extends MediumShip{
 		//Need this to boost the ramming factor to account for the barge
 	    $hitBonus = 0; //there is no bonus to hit
 	    $rammingAttack = new RammingAttack(0, 0, 360, 65, $hitBonus, true, 0); //actual damage - NOT calculated, but designed (130)
-		$this->addPrimarySystem($rammingAttack);
+		$this->addPrimarySystem(0, $rammingAttack);
 
-        $this->addPrimarySystem(new Reactor(2, 6, 0, 0));
-        $this->addPrimarySystem(new CnC(3, 8, 0, 0));
-        $this->addPrimarySystem(new Scanner(2, 6, 2, 4));
-        $this->addPrimarySystem(new Engine(2, 16, 0, 8, 4));
-        $this->addPrimarySystem(new Hangar(1, 1, 1));
-		$this->addPrimarySystem(new NexusAutocannon(1, 4, 1, 0, 360));
-		$this->addPrimarySystem(new Catapult(1, 6));
-        $this->addPrimarySystem(new Thruster(1, 15, 0, 6, 3));
-        $this->addPrimarySystem(new Thruster(1, 15, 0, 6, 4));        
+        $this->addPrimarySystem(1, new Reactor(2, 6, 0, 0));
+        $this->addPrimarySystem(2, new CnC(3, 8, 0, 0));
+        $this->addPrimarySystem(3, new Scanner(2, 6, 2, 4));
+        $this->addPrimarySystem(4, new Engine(2, 16, 0, 8, 4));
+        $this->addPrimarySystem(5, new Hangar(1, 1, 1));
+		$this->addPrimarySystem(6, new NexusAutocannon(1, 4, 1, 0, 360));
+		$this->addPrimarySystem(7, new Catapult(1, 6));
+        $this->addPrimarySystem(8, new Thruster(1, 15, 0, 6, 3));
+        $this->addPrimarySystem(9, new Thruster(1, 15, 0, 6, 4));        
         
-        $this->addFrontSystem(new Thruster(2, 13, 0, 4, 1));
-        $this->addFrontSystem(new Thruster(2, 13, 0, 4, 1));
-		$this->addFrontSystem(new CargoBay(1, 25));
-		$this->addFrontSystem(new Catapult(1, 6));
-		$this->addFrontSystem(new Catapult(1, 6));
-		$this->addFrontSystem(new Catapult(1, 6));
+        $this->addFrontSystem(10, new Thruster(2, 13, 0, 4, 1));
+        $this->addFrontSystem(11, new Thruster(2, 13, 0, 4, 1));
+		$this->addFrontSystem(12, new CargoBay(1, 25));
+		$this->addFrontSystem(13, new Catapult(1, 6));
+		$this->addFrontSystem(14, new Catapult(1, 6));
+		$this->addFrontSystem(15, new Catapult(1, 6));
 	    
-        $this->addAftSystem(new Thruster(1, 10, 0, 2, 2));    
-        $this->addAftSystem(new Thruster(2, 13, 0, 4, 2));    
-        $this->addAftSystem(new Thruster(1, 10, 0, 2, 2));    
-		$this->addAftSystem(new CargoBay(1, 25));
-		$this->addAftSystem(new Quarters(1, 16));
-		$this->addAftSystem(new Catapult(1, 6));
-		$this->addAftSystem(new Catapult(1, 6));
+        $this->addAftSystem(16, new Thruster(1, 10, 0, 2, 2));    
+        $this->addAftSystem(17, new Thruster(2, 13, 0, 4, 2));    
+        $this->addAftSystem(18, new Thruster(1, 10, 0, 2, 2));    
+		$this->addAftSystem(19, new CargoBay(1, 25));
+		$this->addAftSystem(20, new Quarters(1, 16));
+		$this->addAftSystem(21, new Catapult(1, 6));
+		$this->addAftSystem(22, new Catapult(1, 6));
        
-        $this->addPrimarySystem(new Structure(2, 37));
+        $this->addPrimarySystem(23, new Structure(2, 37));
 
 	//d20 hit chart
 	$this->hitChart = array(

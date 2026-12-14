@@ -36,31 +36,32 @@ class HyachUtaraTor extends StarBaseSixSections{
 			),
 		);
 
-		$this->addPrimarySystem(new Reactor(6, 45, 0, 0));
+		$this->addPrimarySystem(0, new Reactor(6, 45, 0, 0));
 //        $this->addPrimarySystem(new CnC(6, 72, 0, 0));
 			$cnc = new CnC(6, 36, 0, 0);
 			$cnc->startArc = 0;
 			$cnc->endArc = 360;
-        $this->addPrimarySystem($cnc);
+        $this->addPrimarySystem(1, $cnc);
 			$cnc = new SecondaryCnC(6, 36, 0, 0);//all-around by default
-			$this->addPrimarySystem($cnc);		
+			$this->addPrimarySystem(2, $cnc);		
 			
 		$sensors = new Scanner(6, 36, 6, 12);
 			$sensors->markHyach();
-			$this->addPrimarySystem($sensors); 
+			$this->addPrimarySystem(3, $sensors); 
 		$sensors = new Scanner(6, 36, 6, 12);
 			$sensors->markHyach();
-			$this->addPrimarySystem($sensors); 
+			$this->addPrimarySystem(4, $sensors); 
 			
-		$this->addPrimarySystem(new Interdictor(6, 4, 1, 0, 360));
-		$this->addPrimarySystem(new Interdictor(6, 4, 1, 0, 360));
-		$this->addPrimarySystem(new HyachComputer(6, 28, 0, 4));//$armour, $maxhealth, $powerReq, $output			
+		$this->addPrimarySystem(5, new Interdictor(6, 4, 1, 0, 360));
+		$this->addPrimarySystem(6, new Interdictor(6, 4, 1, 0, 360));
+		$this->addPrimarySystem(7, new HyachComputer(6, 28, 0, 4));//$armour, $maxhealth, $powerReq, $output			
 		$HyachSpecialists = $this->createHyachSpecialists(6); //$specTotal Should be 6 for base, but just setting it to max available (even tho they can't all be used by a base, it means it can get past error message on Turn 1)
-			$this->addPrimarySystem( $HyachSpecialists );	
+			$this->addPrimarySystem(8,  $HyachSpecialists );	
 
 
-		$this->addPrimarySystem(new Structure( 6, 186));
+		$this->addPrimarySystem(10, new Structure( 6, 186));
 
+		$systemId = 11; //the systems this loop adds take ids 11..100, in order
 		for ($i = 0; $i < sizeof($this->locations); $i++){
 
 			$min = (0 + ($i*60)) % 360;
@@ -113,7 +114,7 @@ class HyachUtaraTor extends StarBaseSixSections{
 			);
 
 			foreach ($systems as $system){
-				$this->addSystem($system, $loc);
+				$this->addSystem($systemId++, $system, $loc);
 			}
 		}
     }

@@ -23,25 +23,25 @@ class ChoukaRaiderWrathWarship extends MediumShip{
         $this->pivotcost = 4;
         $this->iniativebonus = 60;
          
-        $this->addPrimarySystem(new Reactor(3, 12, 0, 0));
-        $this->addPrimarySystem(new CnC(3, 5, 0, 0));
-        $this->addPrimarySystem(new Scanner(2, 6, 3, 3));
-        $this->addPrimarySystem(new Engine(3, 9, 0, 6, 5));
-        $this->addPrimarySystem(new Hangar(2, 2, 2));
-        $this->addPrimarySystem(new Thruster(1, 8, 0, 4, 3));
-        $this->addPrimarySystem(new Thruster(1, 8, 0, 4, 4));     
+        $this->addPrimarySystem(0, new Reactor(3, 12, 0, 0));
+        $this->addPrimarySystem(1, new CnC(3, 5, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(2, 6, 3, 3));
+        $this->addPrimarySystem(3, new Engine(3, 9, 0, 6, 5));
+        $this->addPrimarySystem(4, new Hangar(2, 2, 2));
+        $this->addPrimarySystem(5, new Thruster(1, 8, 0, 4, 3));
+        $this->addPrimarySystem(6, new Thruster(1, 8, 0, 4, 4));     
         
-		$this->addFrontSystem(new MediumPlasma(1, 5, 3, 240, 360));
-		$this->addFrontSystem(new MediumPlasma(1, 5, 3, 0, 120));
-        $this->addFrontSystem(new Thruster(2, 8, 0, 4, 1));
+		$this->addFrontSystem(7, new MediumPlasma(1, 5, 3, 240, 360));
+		$this->addFrontSystem(8, new MediumPlasma(1, 5, 3, 0, 120));
+        $this->addFrontSystem(9, new Thruster(2, 8, 0, 4, 1));
 	    
-		$this->addAftSystem(new LightPlasma(1, 4, 2, 120, 240));
-        $this->addAftSystem(new Thruster(2, 6, 0, 2, 2));    
-        $this->addAftSystem(new Thruster(2, 6, 0, 2, 2));    
-        $this->addAftSystem(new Thruster(2, 6, 0, 2, 2));    
-        $this->addAftSystem(new Thruster(2, 6, 0, 2, 2));    
+		$this->addAftSystem(10, new LightPlasma(1, 4, 2, 120, 240));
+        $this->addAftSystem(11, new Thruster(2, 6, 0, 2, 2));    
+        $this->addAftSystem(12, new Thruster(2, 6, 0, 2, 2));    
+        $this->addAftSystem(13, new Thruster(2, 6, 0, 2, 2));    
+        $this->addAftSystem(14, new Thruster(2, 6, 0, 2, 2));    
        
-        $this->addPrimarySystem(new Structure(3, 42));
+        $this->addPrimarySystem(16, new Structure(3, 42));
 
 	//d20 hit chart
 	$this->hitChart = array(

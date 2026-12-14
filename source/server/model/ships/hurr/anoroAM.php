@@ -29,7 +29,7 @@ class anoroAM extends HeavyCombatVessel{
 		
         //ammo magazine itself (AND its missile options)
         $ammoMagazine = new AmmoMagazine(20); //pass magazine capacity - 12 rounds per class-SO rack, 20 most other shipborne racks, 60 class-B rack and 80 Reload Rack
-        $this->addPrimarySystem($ammoMagazine); //fit to ship immediately
+        $this->addPrimarySystem(0, $ammoMagazine); //fit to ship immediately
         $ammoMagazine->addAmmoEntry(new AmmoMissileB(), 20); //add full load of basic missiles
         $this->enhancementOptionsEnabled[] = 'AMMO_L';//add enhancement options for other missiles - Class-L
         $this->enhancementOptionsEnabled[] = 'AMMO_H';//add enhancement options for other missiles - Class-H
@@ -41,28 +41,28 @@ class anoroAM extends HeavyCombatVessel{
 		
 		
         
-        $this->addPrimarySystem(new Reactor(4, 15, 0, 0));
-        $this->addPrimarySystem(new CnC(5, 16, 0, 0));
-        $this->addPrimarySystem(new Scanner(4, 12, 4, 4));
-        $this->addPrimarySystem(new Thruster(3, 8, 0, 3, 3));
-        $this->addPrimarySystem(new Thruster(3, 8, 0, 3, 4));
-	$this->addPrimarySystem(new Hangar(2, 8, 2));
+        $this->addPrimarySystem(1, new Reactor(4, 15, 0, 0));
+        $this->addPrimarySystem(2, new CnC(5, 16, 0, 0));
+        $this->addPrimarySystem(3, new Scanner(4, 12, 4, 4));
+        $this->addPrimarySystem(4, new Thruster(3, 8, 0, 3, 3));
+        $this->addPrimarySystem(5, new Thruster(3, 8, 0, 3, 4));
+	$this->addPrimarySystem(6, new Hangar(2, 8, 2));
         
-        $this->addFrontSystem(new Thruster(3, 8, 0, 3, 1));
-        $this->addFrontSystem(new Thruster(3, 8, 0, 3, 1));
-	$this->addFrontSystem(new StdParticleBeam(2, 4, 1, 270, 90));
-	$this->addFrontSystem(new StdParticleBeam(2, 4, 1, 270, 90));
-		$this->addFrontSystem(new AmmoMissileRackS(3, 0, 0, 300, 60, $ammoMagazine, false)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
+        $this->addFrontSystem(7, new Thruster(3, 8, 0, 3, 1));
+        $this->addFrontSystem(8, new Thruster(3, 8, 0, 3, 1));
+	$this->addFrontSystem(9, new StdParticleBeam(2, 4, 1, 270, 90));
+	$this->addFrontSystem(10, new StdParticleBeam(2, 4, 1, 270, 90));
+		$this->addFrontSystem(11, new AmmoMissileRackS(3, 0, 0, 300, 60, $ammoMagazine, false)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
         
-        $this->addAftSystem(new Thruster(3, 16, 0, 6, 2));
-	$this->addAftSystem(new Engine(4, 15, 0, 6, 5));
-        $this->addAftSystem(new StdParticleBeam(2, 4, 1, 90, 270));
-        $this->addAftSystem(new StdParticleBeam(2, 4, 1, 90, 270));
+        $this->addAftSystem(12, new Thruster(3, 16, 0, 6, 2));
+	$this->addAftSystem(13, new Engine(4, 15, 0, 6, 5));
+        $this->addAftSystem(14, new StdParticleBeam(2, 4, 1, 90, 270));
+        $this->addAftSystem(15, new StdParticleBeam(2, 4, 1, 90, 270));
         
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure( 5, 42));
-        $this->addPrimarySystem(new Structure( 5, 45));
-        $this->addAftSystem(new Structure( 5, 50));
+        $this->addFrontSystem(16, new Structure( 5, 42));
+        $this->addPrimarySystem(18, new Structure( 5, 45));
+        $this->addAftSystem(19, new Structure( 5, 50));
         
         $this->hitChart = array(
         	0=> array(

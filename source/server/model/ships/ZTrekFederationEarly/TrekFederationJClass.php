@@ -45,35 +45,35 @@ class TrekFederationJClass extends MediumShip{
 		$cD->displayName = "Cargo Container D";
 		$cE->displayName = "Cargo Container E";
 
-        $this->addPrimarySystem(new Reactor(3, 6, 0, 2));
-        $this->addPrimarySystem(new CnC(3, 6, 0, 0));
-        $this->addPrimarySystem(new Scanner(3, 6, 3, 2));
+        $this->addPrimarySystem(0, new Reactor(3, 6, 0, 2));
+        $this->addPrimarySystem(1, new CnC(3, 6, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(3, 6, 3, 2));
 	$impulseDrive = new TrekImpulseDrive(3,15,0,0,2);
-        $this->addPrimarySystem(new Hangar(2, 1));
-	$this->addPrimarySystem(new TrekPlasmaBurst(2, 4, 2, 0, 360));
+        $this->addPrimarySystem(3, new Hangar(2, 1));
+	$this->addPrimarySystem(4, new TrekPlasmaBurst(2, 4, 2, 0, 360));
 
-        $this->addFrontSystem($cA);
-        $this->addFrontSystem($cB);
-        $this->addFrontSystem($cC);
+        $this->addFrontSystem(5, $cA);
+        $this->addFrontSystem(6, $cB);
+        $this->addFrontSystem(7, $cC);
 	    
 		$warpNacelle = new TrekWarpDrive(2, 8, 0, 3); //armor, structure, power usage, impulse output
 		$impulseDrive->addThruster($warpNacelle);
-		$this->addAftSystem($warpNacelle);
+		$this->addAftSystem(8, $warpNacelle);
 		$warpNacelle = new TrekWarpDrive(2, 8, 0, 3); //armor, structure, power usage, impulse output
 		$impulseDrive->addThruster($warpNacelle);
-		$this->addAftSystem($warpNacelle);
+		$this->addAftSystem(9, $warpNacelle);
 
-        $this->addAftSystem($cD);
-        $this->addAftSystem($cE);
+        $this->addAftSystem(10, $cD);
+        $this->addAftSystem(11, $cE);
 
 		//technical thrusters - unlimited, like for LCVs		
-		$this->addPrimarySystem(new InvulnerableThruster(99, 1, 0, 99, 3)); //unhitable and with unlimited thrust allowance
-		$this->addPrimarySystem(new InvulnerableThruster(99, 1, 0, 99, 1)); //unhitable and with unlimited thrust allowance
-		$this->addPrimarySystem(new InvulnerableThruster(99, 1, 0, 99, 2)); //unhitable and with unlimited thrust allowance
-		$this->addPrimarySystem(new InvulnerableThruster(99, 1, 0, 99, 4)); //unhitable and with unlimited thrust allowance   
-        $this->addPrimarySystem($impulseDrive);
+		$this->addPrimarySystem(12, new InvulnerableThruster(99, 1, 0, 99, 3)); //unhitable and with unlimited thrust allowance
+		$this->addPrimarySystem(13, new InvulnerableThruster(99, 1, 0, 99, 1)); //unhitable and with unlimited thrust allowance
+		$this->addPrimarySystem(14, new InvulnerableThruster(99, 1, 0, 99, 2)); //unhitable and with unlimited thrust allowance
+		$this->addPrimarySystem(15, new InvulnerableThruster(99, 1, 0, 99, 4)); //unhitable and with unlimited thrust allowance   
+        $this->addPrimarySystem(16, $impulseDrive);
 
-        $this->addPrimarySystem(new Structure(2, 30));
+        $this->addPrimarySystem(18, new Structure(2, 30));
 
 	//d20 hit chart
 	$this->hitChart = array(

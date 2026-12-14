@@ -40,19 +40,19 @@ class dewMineValor extends Mine{
         
 	    //ammo magazine itself (AND its missile options)
 	    $ammoMagazine = new AmmoMagazine(3); //pass magazine capacity 
-	    $this->addPrimarySystem($ammoMagazine); //fit to ship immediately
+	    $this->addPrimarySystem(0, $ammoMagazine); //fit to ship immediately
 	    $ammoMagazine->addAmmoEntry(new AmmoMissileB(), 6); //add full load of basic missiles                 
 
 	    $this->enhancementOptionsEnabled[] = 'AMMO_H';//add enhancement options for other missiles - Class-H        
 
-        $this->addPrimarySystem(new OSATCnC(0, 1, 0, 0));
-        $this->addPrimarySystem(new MagGravReactorTechnical(0, 1, 0, 1));
-        $this->addPrimarySystem(new mineStealth(0, 1, 1));
-        $this->addPrimarySystem(new MineControllerDEW(0, 1, 0, 20, 2, true)); //$armour, $maxhealth, $powerReq, $startArc, $endArc, $range/output, $accuracy 
-        $this->addPrimarySystem(new AmmoMissileRackSO(0, 1, 0, 0, 360, $ammoMagazine, false));
+        $this->addPrimarySystem(1, new OSATCnC(0, 1, 0, 0));
+        $this->addPrimarySystem(2, new MagGravReactorTechnical(0, 1, 0, 1));
+        $this->addPrimarySystem(3, new mineStealth(0, 1, 1));
+        $this->addPrimarySystem(4, new MineControllerDEW(0, 1, 0, 20, 2, true)); //$armour, $maxhealth, $powerReq, $startArc, $endArc, $range/output, $accuracy 
+        $this->addPrimarySystem(5, new AmmoMissileRackSO(0, 1, 0, 0, 360, $ammoMagazine, false));
         
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addPrimarySystem(new Structure(0, 6));
+        $this->addPrimarySystem(7, new Structure(0, 6));
         
         	//d20 hit chart
         $this->hitChart = array(

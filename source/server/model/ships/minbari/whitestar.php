@@ -26,36 +26,36 @@ class WhiteStar extends MediumShip{
         $this->limited = 33;
 		$this->notes = "Unlimited deployment in IA service.";
 
-        $this->addPrimarySystem(new Reactor(5, 20, 0, -7));
-        $this->addPrimarySystem(new CnC(5, 16, 0, 0));
-        $this->addPrimarySystem(new Scanner(5, 15, 3, 10));
-        $this->addPrimarySystem(new Engine(5, 15, 0, 12, 2));
-        $this->addPrimarySystem(new Hangar(4, 2));
-        $this->addPrimarySystem(new GraviticThruster(4, 12, 0, 5, 3));
-        $this->addPrimarySystem(new GraviticThruster(4, 12, 0, 5, 4));
-        $this->addPrimarySystem(new EMShield(3, 6, 0, 2, 180, 360));
-        $this->addPrimarySystem(new EMShield(3, 6, 0, 2, 0, 180));
-        $this->addPrimarySystem(new TractorBeam(4, 4, 0, 0));
-        $this->addPrimarySystem(new Jammer(4, 8, 7));
+        $this->addPrimarySystem(0, new Reactor(5, 20, 0, -7));
+        $this->addPrimarySystem(1, new CnC(5, 16, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(5, 15, 3, 10));
+        $this->addPrimarySystem(3, new Engine(5, 15, 0, 12, 2));
+        $this->addPrimarySystem(4, new Hangar(4, 2));
+        $this->addPrimarySystem(5, new GraviticThruster(4, 12, 0, 5, 3));
+        $this->addPrimarySystem(6, new GraviticThruster(4, 12, 0, 5, 4));
+        $this->addPrimarySystem(7, new EMShield(3, 6, 0, 2, 180, 360));
+        $this->addPrimarySystem(8, new EMShield(3, 6, 0, 2, 0, 180));
+        $this->addPrimarySystem(9, new TractorBeam(4, 4, 0, 0));
+        $this->addPrimarySystem(10, new Jammer(4, 8, 7));
 		
 		$AAC = $this->createAdaptiveArmorController(3, 1, 0); //$AAtotal, $AApertype, $AApreallocated
-		$this->addPrimarySystem( $AAC );
+		$this->addPrimarySystem(11,  $AAC );
 		
 
-        $this->addFrontSystem(new MolecularPulsar(4, 8, 2, 300, 60));
-        $this->addFrontSystem(new MolecularPulsar(4, 8, 2, 300, 60));
-        $this->addFrontSystem(new GraviticThruster(4, 8, 0, 4, 1));
-        $this->addFrontSystem(new ImprovedNeutronLaser(4, 11, 7, 330, 30));
-        $this->addFrontSystem(new GraviticThruster(4, 8, 0, 4, 1));
-        $this->addFrontSystem(new MolecularPulsar(4, 8, 2, 300, 60));
-        $this->addFrontSystem(new MolecularPulsar(4, 8, 2, 300, 60));
+        $this->addFrontSystem(12, new MolecularPulsar(4, 8, 2, 300, 60));
+        $this->addFrontSystem(13, new MolecularPulsar(4, 8, 2, 300, 60));
+        $this->addFrontSystem(14, new GraviticThruster(4, 8, 0, 4, 1));
+        $this->addFrontSystem(15, new ImprovedNeutronLaser(4, 11, 7, 330, 30));
+        $this->addFrontSystem(16, new GraviticThruster(4, 8, 0, 4, 1));
+        $this->addFrontSystem(17, new MolecularPulsar(4, 8, 2, 300, 60));
+        $this->addFrontSystem(18, new MolecularPulsar(4, 8, 2, 300, 60));
 
-        $this->addAftSystem(new GraviticThruster(4, 10, 0, 4, 2));
-        $this->addAftSystem(new GraviticThruster(4, 12, 0, 4, 2));
-        $this->addAftSystem(new JumpEngine(5, 20, 4, 24));
-        $this->addAftSystem(new GraviticThruster(4, 10, 0, 4, 2));
+        $this->addAftSystem(19, new GraviticThruster(4, 10, 0, 4, 2));
+        $this->addAftSystem(20, new GraviticThruster(4, 12, 0, 4, 2));
+        $this->addAftSystem(21, new JumpEngine(5, 20, 4, 24));
+        $this->addAftSystem(22, new GraviticThruster(4, 10, 0, 4, 2));
 
-        $this->addPrimarySystem(new Structure( 5, 48));
+        $this->addPrimarySystem(24, new Structure( 5, 48));
         
 	//d20 hit chart
 	$this->hitChart = array(

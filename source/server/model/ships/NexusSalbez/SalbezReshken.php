@@ -32,48 +32,48 @@ class SalbezReshken extends BaseShip{
         $this->pivotcost = 3;
         $this->iniativebonus = 0;
         
-        $this->addPrimarySystem(new Reactor(5, 22, 0, 0));
-        $this->addPrimarySystem(new CnC(5, 30, 0, 0));
-        $this->addPrimarySystem(new Scanner(4, 16, 5, 7));
-        $this->addPrimarySystem(new Engine(4, 18, 0, 8, 3));
-		$this->addPrimarySystem(new Hangar(2, 8, 6));
+        $this->addPrimarySystem(0, new Reactor(5, 22, 0, 0));
+        $this->addPrimarySystem(1, new CnC(5, 30, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(4, 16, 5, 7));
+        $this->addPrimarySystem(3, new Engine(4, 18, 0, 8, 3));
+		$this->addPrimarySystem(4, new Hangar(2, 8, 6));
 		
-        $this->addFrontSystem(new Thruster(3, 10, 0, 3, 1));
-        $this->addFrontSystem(new Thruster(3, 10, 0, 3, 1));
-		$this->addFrontSystem(new MediumLaser(3, 6, 5, 300, 360));
-		$this->addFrontSystem(new MediumLaser(3, 6, 5, 0, 60));
-        $this->addFrontSystem(new NexusSwarmTorpedo(3, 5, 2, 300, 60));
-		$this->addFrontSystem(new NexusImprovedParticleBeam(2, 3, 3, 270, 90));
-		$this->addFrontSystem(new NexusImprovedParticleBeam(2, 3, 3, 270, 90));
+        $this->addFrontSystem(5, new Thruster(3, 10, 0, 3, 1));
+        $this->addFrontSystem(6, new Thruster(3, 10, 0, 3, 1));
+		$this->addFrontSystem(7, new MediumLaser(3, 6, 5, 300, 360));
+		$this->addFrontSystem(8, new MediumLaser(3, 6, 5, 0, 60));
+        $this->addFrontSystem(9, new NexusSwarmTorpedo(3, 5, 2, 300, 60));
+		$this->addFrontSystem(10, new NexusImprovedParticleBeam(2, 3, 3, 270, 90));
+		$this->addFrontSystem(11, new NexusImprovedParticleBeam(2, 3, 3, 270, 90));
 
-        $this->addAftSystem(new Thruster(3, 10, 0, 2, 2));
-        $this->addAftSystem(new Thruster(3, 10, 0, 2, 2));
-        $this->addAftSystem(new Thruster(3, 10, 0, 2, 2));
-        $this->addAftSystem(new Thruster(3, 10, 0, 2, 2));
-		$this->addAftSystem(new LightLaser(3, 4, 3, 90, 270));
-		$this->addAftSystem(new LightLaser(3, 4, 3, 90, 270));
-		$this->addAftSystem(new JumpEngine(4, 15, 4, 36));
+        $this->addAftSystem(12, new Thruster(3, 10, 0, 2, 2));
+        $this->addAftSystem(13, new Thruster(3, 10, 0, 2, 2));
+        $this->addAftSystem(14, new Thruster(3, 10, 0, 2, 2));
+        $this->addAftSystem(15, new Thruster(3, 10, 0, 2, 2));
+		$this->addAftSystem(16, new LightLaser(3, 4, 3, 90, 270));
+		$this->addAftSystem(17, new LightLaser(3, 4, 3, 90, 270));
+		$this->addAftSystem(18, new JumpEngine(4, 15, 4, 36));
 
-        $this->addLeftSystem(new MediumLaser(3, 6, 5, 240, 360));
-        $this->addLeftSystem(new NexusSwarmTorpedo(3, 5, 2, 240, 360));
-		$this->addLeftSystem(new NexusImprovedParticleBeam(2, 3, 1, 240, 60));
-		$this->addLeftSystem(new NexusImprovedParticleBeam(2, 3, 1, 240, 60));
-		$this->addLeftSystem(new NexusImprovedParticleBeam(2, 3, 1, 120, 300));
-        $this->addLeftSystem(new Thruster(3, 15, 0, 4, 3));
+        $this->addLeftSystem(19, new MediumLaser(3, 6, 5, 240, 360));
+        $this->addLeftSystem(20, new NexusSwarmTorpedo(3, 5, 2, 240, 360));
+		$this->addLeftSystem(21, new NexusImprovedParticleBeam(2, 3, 1, 240, 60));
+		$this->addLeftSystem(22, new NexusImprovedParticleBeam(2, 3, 1, 240, 60));
+		$this->addLeftSystem(23, new NexusImprovedParticleBeam(2, 3, 1, 120, 300));
+        $this->addLeftSystem(24, new Thruster(3, 15, 0, 4, 3));
 
-        $this->addRightSystem(new MediumLaser(3, 6, 5, 0, 120));
-        $this->addRightSystem(new NexusSwarmTorpedo(3, 5, 2, 0, 120));
-		$this->addRightSystem(new NexusImprovedParticleBeam(2, 3, 1, 300, 120));
-		$this->addRightSystem(new NexusImprovedParticleBeam(2, 3, 1, 300, 120));
-		$this->addRightSystem(new NexusImprovedParticleBeam(2, 3, 1, 60, 240));
-        $this->addRightSystem(new Thruster(3, 15, 0, 4, 4));
+        $this->addRightSystem(25, new MediumLaser(3, 6, 5, 0, 120));
+        $this->addRightSystem(26, new NexusSwarmTorpedo(3, 5, 2, 0, 120));
+		$this->addRightSystem(27, new NexusImprovedParticleBeam(2, 3, 1, 300, 120));
+		$this->addRightSystem(28, new NexusImprovedParticleBeam(2, 3, 1, 300, 120));
+		$this->addRightSystem(29, new NexusImprovedParticleBeam(2, 3, 1, 60, 240));
+        $this->addRightSystem(30, new Thruster(3, 15, 0, 4, 4));
 
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure(4, 40));
-        $this->addAftSystem(new Structure(4, 40));
-        $this->addLeftSystem(new Structure(4, 40));
-        $this->addRightSystem(new Structure(4, 40));
-        $this->addPrimarySystem(new Structure(5, 40));
+        $this->addFrontSystem(31, new Structure(4, 40));
+        $this->addAftSystem(32, new Structure(4, 40));
+        $this->addLeftSystem(33, new Structure(4, 40));
+        $this->addRightSystem(34, new Structure(4, 40));
+        $this->addPrimarySystem(36, new Structure(5, 40));
 		
 		$this->hitChart = array(
 			0=> array(

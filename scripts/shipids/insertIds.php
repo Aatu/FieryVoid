@@ -57,7 +57,7 @@ foreach ($byFile as $file => $changes) {
             list($first, $last) = $payload;
             $new = preg_replace(ADD_CALL, '${1}$systemId++, ', $lines[$i], 1, $count);
             $for = null;
-            for ($j = $i - 1; $j >= 0 && $j >= $i - 80; $j--) {
+            for ($j = $i - 1; $j >= 0 && $j >= $i - 200; $j--) {
                 if (preg_match('/^(\s*)for\s*\(/', $lines[$j], $m)) { $for = $j; break; }
             }
             if ($for === null) { $refused[] = "$file:$line (no for loop above)"; $ok = false; break; }

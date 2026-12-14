@@ -25,34 +25,34 @@ class Peregrine extends BaseShipNoAft{
         $this->pivotcost = 3;
         $this->iniativebonus = 10;
         
-        $this->addPrimarySystem(new Reactor(5, 18, 0, 2));
-        $this->addPrimarySystem(new CnC(5, 15, 0, 0));
-        $this->addPrimarySystem(new Scanner(4, 16, 4, 7));
-        $this->addPrimarySystem(new Engine(4, 15, 0, 8, 3));
-        $this->addPrimarySystem(new Hangar(3, 13));
-        $this->addAftSystem(new JumpEngine(4, 12, 3, 38));
-        $this->addAftSystem(new Thruster(4, 12, 0, 4, 2));
-	      $this->addAftSystem(new Thruster(4, 12, 0, 4, 2));
+        $this->addPrimarySystem(0, new Reactor(5, 18, 0, 2));
+        $this->addPrimarySystem(1, new CnC(5, 15, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(4, 16, 4, 7));
+        $this->addPrimarySystem(3, new Engine(4, 15, 0, 8, 3));
+        $this->addPrimarySystem(4, new Hangar(3, 13));
+        $this->addAftSystem(5, new JumpEngine(4, 12, 3, 38));
+        $this->addAftSystem(6, new Thruster(4, 12, 0, 4, 2));
+	      $this->addAftSystem(7, new Thruster(4, 12, 0, 4, 2));
   
-        $this->addFrontSystem(new ParticleCannon(3, 8, 7, 300, 60));
-        $this->addFrontSystem(new StdParticleBeam(3, 4, 1, 240, 120));
-        $this->addFrontSystem(new ParticleCannon(3, 8, 7, 300, 60));
-        $this->addFrontSystem(new Thruster(3, 8, 0, 3, 1));
-        $this->addFrontSystem(new Thruster(3, 8, 0, 3, 1));
+        $this->addFrontSystem(8, new ParticleCannon(3, 8, 7, 300, 60));
+        $this->addFrontSystem(9, new StdParticleBeam(3, 4, 1, 240, 120));
+        $this->addFrontSystem(10, new ParticleCannon(3, 8, 7, 300, 60));
+        $this->addFrontSystem(11, new Thruster(3, 8, 0, 3, 1));
+        $this->addFrontSystem(12, new Thruster(3, 8, 0, 3, 1));
         
-        $this->addLeftSystem(new StdParticleBeam(3, 4, 1, 180, 0));
-        $this->addLeftSystem(new RepeaterGun(2, 6, 4, 240, 60));
-        $this->addLeftSystem(new Thruster(4, 16, 0, 4, 3));
+        $this->addLeftSystem(13, new StdParticleBeam(3, 4, 1, 180, 0));
+        $this->addLeftSystem(14, new RepeaterGun(2, 6, 4, 240, 60));
+        $this->addLeftSystem(15, new Thruster(4, 16, 0, 4, 3));
 	    
-        $this->addRightSystem(new StdParticleBeam(3, 4, 1, 0, 180));
-        $this->addRightSystem(new RepeaterGun(2, 6, 4, 300, 120));
-        $this->addRightSystem(new Thruster(4, 16, 0, 4, 4));
+        $this->addRightSystem(16, new StdParticleBeam(3, 4, 1, 0, 180));
+        $this->addRightSystem(17, new RepeaterGun(2, 6, 4, 300, 120));
+        $this->addRightSystem(18, new Thruster(4, 16, 0, 4, 4));
         
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addPrimarySystem(new Structure(5, 44));
-        $this->addLeftSystem(new Structure(4, 40));
-        $this->addRightSystem(new Structure(4, 40));
-        $this->addFrontSystem(new Structure(4, 40));
+        $this->addPrimarySystem(20, new Structure(5, 44));
+        $this->addLeftSystem(21, new Structure(4, 40));
+        $this->addRightSystem(22, new Structure(4, 40));
+        $this->addFrontSystem(23, new Structure(4, 40));
     
         $this->hitChart = array(
         		0=> array(

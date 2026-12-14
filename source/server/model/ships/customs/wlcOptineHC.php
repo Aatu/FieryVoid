@@ -26,44 +26,44 @@ class wlcOptineHC extends BaseShip{
 		$this->rollcost = 3;
 		$this->pivotcost = 4;
 
-		$this->addPrimarySystem(new Reactor(6, 25, 0, 0));
-		$this->addPrimarySystem(new CnC(6, 16, 0, 0));
-		$this->addPrimarySystem(new Scanner(6, 23, 4, 8));
-		$this->addPrimarySystem(new Engine(5, 20, 0, 10, 3));
-		$this->addPrimarySystem(new Hangar(4, 2));
+		$this->addPrimarySystem(0, new Reactor(6, 25, 0, 0));
+		$this->addPrimarySystem(1, new CnC(6, 16, 0, 0));
+		$this->addPrimarySystem(2, new Scanner(6, 23, 4, 8));
+		$this->addPrimarySystem(3, new Engine(5, 20, 0, 10, 3));
+		$this->addPrimarySystem(4, new Hangar(4, 2));
 
-		$this->addFrontSystem(new Thruster(4, 10, 0, 4, 1));
-		$this->addFrontSystem(new Thruster(4, 10, 0, 4, 1));
-		$this->addFrontSystem(new Hangar(4, 12));
-		$this->addFrontSystem(new AssaultLaser(3, 6, 4, 300, 60));
-		$this->addFrontSystem(new ImperialLaser(3, 8, 5, 300, 60));
-		$this->addFrontSystem(new ImperialLaser(3, 8, 5, 300, 60));
-		$this->addFrontSystem(new TwinArray(3, 6, 2, 240, 60));
-		$this->addFrontSystem(new TwinArray(3, 6, 2, 300, 120));
+		$this->addFrontSystem(5, new Thruster(4, 10, 0, 4, 1));
+		$this->addFrontSystem(6, new Thruster(4, 10, 0, 4, 1));
+		$this->addFrontSystem(7, new Hangar(4, 12));
+		$this->addFrontSystem(8, new AssaultLaser(3, 6, 4, 300, 60));
+		$this->addFrontSystem(9, new ImperialLaser(3, 8, 5, 300, 60));
+		$this->addFrontSystem(10, new ImperialLaser(3, 8, 5, 300, 60));
+		$this->addFrontSystem(11, new TwinArray(3, 6, 2, 240, 60));
+		$this->addFrontSystem(12, new TwinArray(3, 6, 2, 300, 120));
 
-		$this->addAftSystem(new Thruster(4, 10, 0, 3, 2));
-		$this->addAftSystem(new Thruster(4, 12, 0, 4, 2));
-		$this->addAftSystem(new Thruster(4, 10, 0, 3, 2));
-		$this->addAftSystem(new JumpEngine(5, 20, 3, 20));
-		$this->addAftSystem(new AssaultLaser(3, 6, 4, 180, 300));
-		$this->addAftSystem(new AssaultLaser(3, 6, 4, 60, 180));
-		$this->addAftSystem(new TwinArray(3, 6, 2, 120, 0));
-		$this->addAftSystem(new TwinArray(3, 6, 2, 0, 240));
+		$this->addAftSystem(13, new Thruster(4, 10, 0, 3, 2));
+		$this->addAftSystem(14, new Thruster(4, 12, 0, 4, 2));
+		$this->addAftSystem(15, new Thruster(4, 10, 0, 3, 2));
+		$this->addAftSystem(16, new JumpEngine(5, 20, 3, 20));
+		$this->addAftSystem(17, new AssaultLaser(3, 6, 4, 180, 300));
+		$this->addAftSystem(18, new AssaultLaser(3, 6, 4, 60, 180));
+		$this->addAftSystem(19, new TwinArray(3, 6, 2, 120, 0));
+		$this->addAftSystem(20, new TwinArray(3, 6, 2, 0, 240));
 
-		$this->addLeftSystem(new Thruster(4, 14, 0, 5, 3));
-		$this->addLeftSystem(new ImperialLaser(3, 8, 5, 300, 0));
-		$this->addLeftSystem(new TwinArray(3, 6, 2, 180, 0));
+		$this->addLeftSystem(21, new Thruster(4, 14, 0, 5, 3));
+		$this->addLeftSystem(22, new ImperialLaser(3, 8, 5, 300, 0));
+		$this->addLeftSystem(23, new TwinArray(3, 6, 2, 180, 0));
 
-		$this->addRightSystem(new Thruster(4, 14, 0, 5, 4));
-		$this->addRightSystem(new ImperialLaser(3, 8, 5, 0, 60));
-		$this->addRightSystem(new TwinArray(3, 6, 2, 0, 180));
+		$this->addRightSystem(24, new Thruster(4, 14, 0, 5, 4));
+		$this->addRightSystem(25, new ImperialLaser(3, 8, 5, 0, 60));
+		$this->addRightSystem(26, new TwinArray(3, 6, 2, 0, 180));
 
 		//0:primary, 1:front, 2:rear, 3:left, 4:right;
-		$this->addFrontSystem(new Structure( 5, 38));
-		$this->addAftSystem(new Structure( 4, 35));
-		$this->addLeftSystem(new Structure( 4, 51));
-		$this->addRightSystem(new Structure( 4, 51));
-		$this->addPrimarySystem(new Structure( 6, 55));
+		$this->addFrontSystem(27, new Structure( 5, 38));
+		$this->addAftSystem(28, new Structure( 4, 35));
+		$this->addLeftSystem(29, new Structure( 4, 51));
+		$this->addRightSystem(30, new Structure( 4, 51));
+		$this->addPrimarySystem(32, new Structure( 6, 55));
 
 
 		   
