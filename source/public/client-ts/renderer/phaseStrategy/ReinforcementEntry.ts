@@ -149,9 +149,27 @@ export function createReinforcementEntry() {
        $checkDestroyed is what separates them: canOpen is offering a gesture and must not offer one
        through a wrecked drive, while every later resolution re-reads the engine off a fresh ship
        object and only wants the same system back. (Pre-battle damage can destroy a Jump Engine
-       before turn 1, so "destroyed" is reachable on a unit that has never been shot at.) */
+       before turn 1, so "destroyed" is reachable on a unit that has never been shot at.)
+
+       ⭐ A FIGHTER FLIGHT'S DRIVE IS ONE LEVEL DOWN, ON ITS CRAFT (Mapmaker probes). ship.systems on a
+       flight are the craft, so the loop below found nothing there and a Mapmaker reinforcement was never
+       offered as an opener (player report, confirmed in game 7076, 2026-12-14). The flight's ONE engine is
+       the first craft's - the sample fighter, systems[1], alive or not - as weaponManager.getFlightJumpEngine
+       and the server's FighterFlight::getFlightJumpEngine answer; Firing::validateVortexDeclaration re-points
+       the order there whichever craft it names. No destroyed test: a craft's subsystem is never destroyed on
+       its own (the craft dies whole), and isMine has already asked whether the flight is. */
     function arrivalEngineOf(ship: Ship, checkDestroyed?: boolean) {
         if (!ship || !ship.systems) return null;
+
+        if (ship.flight) {
+            for (const craft of valuesOf(ship.systems)) {
+                if (!craft || !craft.systems) continue;
+                for (const s of valuesOf(craft.systems)) {
+                    if (s && s.name === 'jumpEngine') return s;
+                }
+            }
+            return null;
+        }
 
         for (const s of valuesOf(ship.systems)) {
             if (!s || s.name !== 'jumpEngine') continue;

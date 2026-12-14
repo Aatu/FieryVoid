@@ -1452,6 +1452,18 @@ reaches it accepts exactly that difference, named in a header comment, and still
   from logPanel.css (`.grouped-EMStorm` #78cdff, `.grouped-Dust` #c4a070); a ship's-fire kind (Defensive web) is coloured
   inline in its shooters' team colour (`combatLog.groupedHeaderStyle`), neutral when both sides fired. Server: Dust orders
   no longer carry the "DUST! Unit moved through dust..." pubnotes (both the Dust Zone and the per-hex Dust Field path).
+- **2026-12-14, a Mapmaker flight opens its own way in (`ReinforcementEntry.ts` `arrivalEngineOf`; player report, game 7076):**
+  a fighter flight whose craft carry a Jump Engine (Walker Mapmaker probes) is now an opener in Manage Reinforcements. Legacy
+  walked `ship.systems`, which on a flight are the CRAFT, so `canOpen` answered false and a Mapmaker reinforcement could never
+  enter. The flight's engine is the first craft's (the sample fighter, as `weaponManager.getFlightJumpEngine` and the server's
+  `FighterFlight::getFlightJumpEngine` answer); a local descent, no new collaborator call. Server halves fixed the same day:
+  `InitialOrdersGamePhase::collectExitOpeners` (the manifest's opener sweep had the same `->systems` hole) and
+  `JumpEngine::isJumpOutBoost` (a flight-mounted drive answered "jumping" with NO boost, so every Mapmaker left at the end of
+  each Fire phase). Tests: `reinforcement.compare` main scenario unchanged and still compared whole (its flights carry no
+  craft); a second, TS-only case drives a Mapmaker flight through button -> hex -> facing -> manifest -> withdraw, checks the
+  edge shapes (a hole, a craft without systems, an empty flight) and pins legacy's old `false`. One deliberate break (flight
+  branch off) caught. Server: new `tests/replay/mapmakerHyperspaceHarness.php` (25, both directions, deliberate break caught).
+  No browser run.
 
 ## From the retired plan (2026-12-03)
 

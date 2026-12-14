@@ -14,6 +14,12 @@
  * kind (a normal opener with hangar picks and evictions, a legacy opener's fit-or-refuse, a gate, a held
  * exit, an empty one), plus every exported reader with several argument variants. Each step compares its
  * result, the DOM and the fleet's booking state; the recorder log is compared whole.
+ *
+ * ONE KNOWN, DELIBERATE DIFFERENCE (2026-12-14, TYPESCRIPT_CLIENT_LOG.md): a FIGHTER FLIGHT whose craft carry
+ * a Jump Engine (Walker Mapmaker probes) is an opener in TS and is not in legacy - legacy's arrivalEngineOf
+ * walked ship.systems, which on a flight are the craft, so a Mapmaker reinforcement could never open its own
+ * way in. The main scenario's fleet has no such flight (its flights carry no craft), so it is compared whole
+ * and unchanged; the second test below drives the flight case on the TS side and pins legacy's old answer.
  */
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { loadPortedFiles } from '../../source/public/client-ts/publish';
@@ -415,6 +421,90 @@ describe('ReinforcementEntry', () => {
             for (const key of Object.keys(legacyResult)) {
                 expect(tsResult[key], `scenario part "${key}"`).toEqual(legacyResult[key]);
             }
+        } finally {
+            Object.assign(window, saved);
+            $.fx.off = false;
+        }
+    });
+
+    /* The deliberate difference (see the header): a Mapmaker flight in hyperspace opens its own way in. Its
+       drives sit one level down, one per craft; the flight's ONE engine is the first craft's (the sample
+       fighter, systems[1]), which is what the server normalises every flight declaration onto. */
+    it('offers a Mapmaker flight as an opener and declares its exit on the sample craft\'s drive (TS only)', () => {
+        const $ = (window as Any).$;
+        $.fx.off = true;
+        const engine = (id: number) => ({ id, name: 'jumpEngine', fireOrders: [] as Any[], defaultShots: 1 });
+        const craft = (id: number, gun: number, drive: number) => ({ id, name: 'fighter', systems: { [gun]: { id: gun, name: 'lightChromaticPulsar' }, [drive]: engine(drive) } });
+        const r = { reinforcement: true, arrivalTurn: null, userid: 1 };
+        const mapmakerFleet = () => [
+            { id: 31, name: 'Mapmakers', shipClass: 'Mapmaker Sensor Probes', phpclass: 'MapmakerProbes', ...r, flight: true, legacyDrive: true, movement: [{ turn: 2, speed: 5 }],
+                systems: { 1: craft(1, 2, 5), 7: craft(7, 8, 11), 13: craft(13, 14, 17) } },
+            // CONTROL: a flight whose craft carry no drive is a passenger, never an opener.
+            { id: 32, name: 'Starfuries', shipClass: 'Starfury', phpclass: 'Starfury', ...r, flight: true, movement: [{ turn: 2, speed: 8 }],
+                systems: { 1: { id: 1, name: 'fighter', systems: { 2: { id: 2, name: 'particleGun' } } } } }
+        ];
+        const fresh = (): State => ({ allowed: true, blockAll: false, capture: { onConfirm: null }, replaced: false });
+
+        // Legacy's answer, pinned: the bug this difference fixes.
+        document.body.innerHTML = DOM;
+        const legacyShips = mapmakerFleet();
+        const lw = world([], fresh(), legacyShips);
+        const legacy: LegacyWorld = createLegacyWorld([FILE], { document, $, jQuery: $, ...lw.globals });
+        expect(legacy.ReinforcementEntry.canOpen(legacyShips[0])).toBe(false);
+        document.body.innerHTML = DOM;
+
+        const ships = mapmakerFleet();
+        const [mm, fighters] = ships as Any[];
+        const sampleDrive = mm.systems[1].systems[5];
+        const state = fresh();
+        const tw = world([], state, ships);
+        const saved: Record<string, unknown> = {};
+        for (const key of Object.keys(tw.globals)) saved[key] = (window as Any)[key];
+        Object.assign(window, tw.globals);
+        try {
+            loadPortedFiles([FILE], window);
+            const RE = (window as Any).ReinforcementEntry;
+
+            expect(RE.canOpen(mm)).toBe(true);
+            expect(RE.jumpEngineOf(mm)).toBe(sampleDrive);
+            expect(RE.canOpen(fighters)).toBe(false);
+            expect(RE.jumpEngineOf(fighters)).toBe(null);
+            expect(RE.isOffered()).toBe(true);
+            // Edge values the flight branch must tolerate: a hole, a craft without systems, an empty flight.
+            expect(RE.canOpen({ id: 40, flight: true, systems: { 1: null, 7: { id: 7 } } })).toBe(false);
+            expect(RE.canOpen({ id: 41, flight: true, systems: [] })).toBe(false);
+            expect(RE.jumpEngineOf({ id: 42, flight: true, systems: [null, { id: 1, systems: [null, engine(3)] }] })).toEqual(engine(3));
+
+            // The whole gesture. The flight is the ONLY opener and holds nothing yet, so the button goes
+            // straight to the hex pick (the menu's one-row shortcut) - then the hex, then the facing.
+            RE.onButtonClicked();
+            expect(RE.isActive()).toBe(true);
+            RE.onMapClick({ button: 0, hex: { q: 3, r: -2 } });
+            state.capture.onConfirm!(2);
+
+            expect(sampleDrive.fireOrders).toEqual([expect.objectContaining({
+                type: 'ballistic', shooterid: 31, targetid: -1, weaponid: 5, turn: 3, firingMode: 3, x: 3, y: -2, damageclass: 'jumpexit'
+            })]);
+            expect(mm.systems[7].systems[11].fireOrders).toEqual([]);
+            expect(mm.arrivalVia).toBe(31);
+            expect(RE.declarations().map((d: Any) => d.ship.id)).toEqual([31]);
+            // The Jump Manifest opens on its own speed row (a Mapmaker carries nobody), and confirms.
+            expect($('.reinforcementDialog').length).toBe(1);
+            $('.reinforcementDialog .confirmok').trigger('click');
+            expect($('.reinforcementDialog').length).toBe(0);
+            expect(mm.arrivalVia).toBe(31);
+
+            // Now it holds a declaration, the button opens the menu; withdrawing takes the order and the
+            // self-booking both. The drive-less flight is never a row there.
+            RE.onButtonClicked();
+            expect($(`input[name='reinforcementOpener'][value='31']`).length).toBe(1);
+            expect($(`input[name='reinforcementOpener'][value='32']`).length).toBe(0);
+            $(`input[name='reinforcementOpener'][value='31']`).prop('checked', true).trigger('change');
+            $('.reinforcementDialog .confirmok').trigger('click');
+            expect(sampleDrive.fireOrders).toEqual([]);
+            expect(mm.arrivalVia).toBe(null);
+            expect(RE.declarations()).toEqual([]);
+            $('.reinforcementDialog .confirmcancel').trigger('click');
         } finally {
             Object.assign(window, saved);
             $.fx.off = false;
