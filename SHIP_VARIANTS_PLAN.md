@@ -201,8 +201,7 @@ blueprint as `phpclass + '#' + variantVersionId`; the server sends those bluepri
 
 ## Open questions for the review
 
-1. **Permissions**: a new `player_permission` table (as drafted), or reuse `accesslevel` (e.g. 3 =
-   may make variants)? The table keeps admin and variant-maker separate and is easy to extend.
+1. ~~Permissions~~: **decided 2026-12-14: the `player_permission` table** (not `accesslevel`).
 2. **Saved fleets**: a saved fleet with an older version of a variant: load the version it was saved
    with, or the variant's latest?
 3. **Faction**: a variant stays in its base class's faction (as drafted), or may it be listed under a
