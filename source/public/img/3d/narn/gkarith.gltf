@@ -221,7 +221,7 @@
 		{
 			"bufferView":0,
 			"componentType":5126,
-			"count":11891,
+			"count":11895,
 			"max":[
 				13.27754020690918,
 				21.738563537597656,
@@ -237,19 +237,19 @@
 		{
 			"bufferView":1,
 			"componentType":5126,
-			"count":11891,
+			"count":11895,
 			"type":"VEC3"
 		},
 		{
 			"bufferView":2,
 			"componentType":5126,
-			"count":11891,
+			"count":11895,
 			"type":"VEC2"
 		},
 		{
 			"bufferView":3,
 			"componentType":5123,
-			"count":34023,
+			"count":34059,
 			"type":"SCALAR"
 		},
 		{
@@ -392,122 +392,122 @@
 	"bufferViews":[
 		{
 			"buffer":0,
-			"byteLength":142692,
+			"byteLength":142740,
 			"byteOffset":0,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":142692,
-			"byteOffset":142692,
+			"byteLength":142740,
+			"byteOffset":142740,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":95128,
-			"byteOffset":285384,
+			"byteLength":95160,
+			"byteOffset":285480,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":68046,
-			"byteOffset":380512,
+			"byteLength":68118,
+			"byteOffset":380640,
 			"target":34963
 		},
 		{
 			"buffer":0,
 			"byteLength":66000,
-			"byteOffset":448560,
+			"byteOffset":448760,
 			"target":34962
 		},
 		{
 			"buffer":0,
 			"byteLength":66000,
-			"byteOffset":514560,
+			"byteOffset":514760,
 			"target":34962
 		},
 		{
 			"buffer":0,
 			"byteLength":44000,
-			"byteOffset":580560,
+			"byteOffset":580760,
 			"target":34962
 		},
 		{
 			"buffer":0,
 			"byteLength":24144,
-			"byteOffset":624560,
+			"byteOffset":624760,
 			"target":34963
 		},
 		{
 			"buffer":0,
 			"byteLength":12216,
-			"byteOffset":648704,
+			"byteOffset":648904,
 			"target":34962
 		},
 		{
 			"buffer":0,
 			"byteLength":12216,
-			"byteOffset":660920,
+			"byteOffset":661120,
 			"target":34962
 		},
 		{
 			"buffer":0,
 			"byteLength":8144,
-			"byteOffset":673136,
+			"byteOffset":673336,
 			"target":34962
 		},
 		{
 			"buffer":0,
 			"byteLength":5388,
-			"byteOffset":681280,
+			"byteOffset":681480,
 			"target":34963
 		},
 		{
 			"buffer":0,
 			"byteLength":6264,
-			"byteOffset":686668,
+			"byteOffset":686868,
 			"target":34962
 		},
 		{
 			"buffer":0,
 			"byteLength":6264,
-			"byteOffset":692932,
+			"byteOffset":693132,
 			"target":34962
 		},
 		{
 			"buffer":0,
 			"byteLength":4176,
-			"byteOffset":699196,
+			"byteOffset":699396,
 			"target":34962
 		},
 		{
 			"buffer":0,
 			"byteLength":3156,
-			"byteOffset":703372,
+			"byteOffset":703572,
 			"target":34963
 		},
 		{
 			"buffer":0,
 			"byteLength":1728,
-			"byteOffset":706528,
+			"byteOffset":706728,
 			"target":34962
 		},
 		{
 			"buffer":0,
 			"byteLength":1728,
-			"byteOffset":708256,
+			"byteOffset":708456,
 			"target":34962
 		},
 		{
 			"buffer":0,
 			"byteLength":1152,
-			"byteOffset":709984,
+			"byteOffset":710184,
 			"target":34962
 		},
 		{
 			"buffer":0,
 			"byteLength":432,
-			"byteOffset":711136,
+			"byteOffset":711336,
 			"target":34963
 		}
 	],
@@ -519,7 +519,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":711568,
+			"byteLength":711768,
 			"uri":"gkarith.bin"
 		}
 	]

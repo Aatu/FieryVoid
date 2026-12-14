@@ -214,6 +214,11 @@
                 -0.52,
                 -0.9
             ]
+        },
+        "decal": {
+            "Narn symbols": {
+                "symbol": 9
+            }
         }
     },
     "Centurion": {
@@ -1008,6 +1013,16 @@
             ]
         }
     },
+    "Shokos": {
+        "model": "img/3d/narn/shokos.gltf",
+        "scale": 0.6,
+        "height": 25
+    },
+    "Shokov": {
+        "model": "img/3d/narn/shokos.gltf",
+        "scale": 0.6,
+        "height": 25
+    },
     "Sitara": {
         "model": "img/3d/centauri/sentri.glb",
         "scale": 0.11,
@@ -1296,7 +1311,8 @@
                     "clear": false,
                     "grid": 10,
                     "symbol": 3,
-                    "colour": "#0d7619"
+                    "colour": "#0d7619",
+                    "opacity": 1
                 }
             },
             "player": {
@@ -1431,5 +1447,10 @@
                 -2.4
             ]
         }
+    },
+    "zzunoffShovok": {
+        "model": "img/3d/narn/shokos.gltf",
+        "scale": 0.6,
+        "height": 25
     }
 }
