@@ -2402,7 +2402,7 @@ class Manager{
             self::initDBManager();
             $starttime = time();
 
-            if (!$shipsAreBuilt) $ships = self::getShipsFromJSON($ships);
+            if (!$shipsAreBuilt) $ships = self::getShipsFromJSON($ships, $gameid);
 
             if (sizeof($ships)==0)
 				throw new Exception("Gamedata missing");
@@ -3021,7 +3021,9 @@ class Manager{
         self::$dbManager->submitIniative($gamedata->id, $gamedata->turn, $gamedata->ships);
     }
     
-    private static function getShipsFromJSON($json) {
+    /* $gameid: the ships posted are that game's, so its variant ships are rebuilt as the version stored
+       for them (SHIP_VARIANTS_PLAN.md step 4), whatever the post says. */
+    private static function getShipsFromJSON($json, $gameid = null) {
 
         // Defensive: if input is already an array, skip json_decode
         if (is_array($json)) {
@@ -3032,7 +3034,8 @@ class Manager{
 
         //The per-ship body lives in ShipPayload, so a browser POST, the CPU opponent and any
         //server-made fleet all build their ships with the same code (TACTICAL_AI_PLAN.md 3.2).
-        return ShipPayload::buildShips($array);
+        $variants = ($gameid !== null) ? self::$dbManager->getShipVariantVersionsByShip($gameid) : array();
+        return ShipPayload::buildShips($array, $variants);
     }
   
     public static function insertIndividualNote($note){                

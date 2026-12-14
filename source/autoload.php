@@ -3080,6 +3080,7 @@ spl_autoload_register(
                 'shiptetraship' => '/server/model/ships/ipsha/shipTetraship.php',
                 'shipvariant' => '/server/model/ships/ShipVariant.php',
                 'shipvariantexception' => '/server/model/ships/ShipVariant.php',
+                'shipvariantstore' => '/server/controller/ShipVariantStore.php',
                 'shipwarsphere' => '/server/model/ships/ipsha/shipWarsphere.php',
                 'shipyard' => '/server/model/ships/civilians/Shipyard.php',
                 'shipyardnew' => '/server/model/ships/terrain/shipyardNew.php',

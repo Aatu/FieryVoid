@@ -65,6 +65,28 @@ class ShipVariant
         return $variant->errors;
     }
 
+    /** A game's ship: the plain PHP class when $version is null, else the variant version
+        (['id' => version id, 'definition' => array]), which must be a variant of $phpclass. */
+    public static function construct($phpclass, $version, ...$constructorArgs) {
+        if ($version === null) return new $phpclass(...$constructorArgs);
+        if (($version['definition']['base'] ?? null) !== $phpclass) {
+            throw new ShipVariantException(array("version {$version['id']} is not a variant of $phpclass"));
+        }
+        $ship = self::build($version['definition'], ...$constructorArgs);
+        $ship->variantVersionId = (int)$version['id'];
+        $ship->variantDefinition = $version['definition'];
+        return $ship;
+    }
+
+    /** Ship id => version, for the variant ships among $ships (as ShipPayload::buildShips takes it). */
+    public static function versionsOf($ships) {
+        $out = array();
+        foreach ($ships as $ship) {
+            if ($ship->variantVersionId !== null) $out[(int)$ship->id] = array('id' => $ship->variantVersionId, 'definition' => $ship->variantDefinition);
+        }
+        return $out;
+    }
+
     public static function isLocked($className) {
         foreach (self::LOCKED_CLASSES as $locked) {
             if (strcasecmp($className, $locked) === 0 || is_subclass_of($className, $locked)) return true;

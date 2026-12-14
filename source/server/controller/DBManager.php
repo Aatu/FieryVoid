@@ -3168,7 +3168,7 @@ class DBManager
 
         $stmt = $this->connection->prepare(
             "SELECT
-                id, playerid, name, phpclass, slot, enhvalue, reinforcement, arrivalturn, arrivalvia
+                id, playerid, name, phpclass, slot, enhvalue, reinforcement, arrivalturn, arrivalvia, variantversionid
             FROM
                 tac_ship
             WHERE
@@ -3178,10 +3178,12 @@ class DBManager
 
         if ($stmt) {
             $stmt->bind_param('i', $id);
-            $stmt->bind_result($id, $playerid, $name, $phpclass, $slot, $enhvalue, $reinforcement, $arrivalturn, $arrivalvia);
+            $stmt->bind_result($id, $playerid, $name, $phpclass, $slot, $enhvalue, $reinforcement, $arrivalturn, $arrivalvia, $versionid);
             $stmt->execute();
+            $stmt->store_result(); //the variant query below needs the connection while this is open
             while ($stmt->fetch()) {
-                $ship = new $phpclass($id, $playerid, $name, $slot);
+                $versions = $versionid ? $this->getShipVariantVersions(array($versionid)) : array();
+                $ship = ShipVariant::construct($phpclass, $versionid ? $this->variantVersionOrFail($versions, $versionid) : null, $id, $playerid, $name, $slot);
 				//(float): mysqli hands a DECIMAL back as a STRING, and this value is
 				//json_encoded to the client, where `pointCost + pointCostEnh` would then
 				//CONCATENATE instead of adding. See db/fractionalEnhancementValue.sql.
@@ -3211,9 +3213,10 @@ class DBManager
         //$starttime = time();
         $ships = array();
 
+        $versions = $this->getShipVariantVersionsForGame($gamedata->id); //ship variants (SHIP_VARIANTS_PLAN.md), read once
         $stmt = $this->connection->prepare(
             "SELECT
-                id, playerid, name, phpclass, slot, enhvalue, reinforcement, arrivalturn, arrivalvia
+                id, playerid, name, phpclass, slot, enhvalue, reinforcement, arrivalturn, arrivalvia, variantversionid
             FROM
                 tac_ship
             WHERE
@@ -3223,10 +3226,10 @@ class DBManager
 
         if ($stmt) {
             $stmt->bind_param('i', $gamedata->id);
-            $stmt->bind_result($id, $playerid, $name, $phpclass, $slot, $enhvalue, $reinforcement, $arrivalturn, $arrivalvia);
+            $stmt->bind_result($id, $playerid, $name, $phpclass, $slot, $enhvalue, $reinforcement, $arrivalturn, $arrivalvia, $versionid);
             $stmt->execute();
             while ($stmt->fetch()) {
-                $ship = new $phpclass($id, $playerid, $name, $slot);
+                $ship = ShipVariant::construct($phpclass, $versionid ? $this->variantVersionOrFail($versions, $versionid) : null, $id, $playerid, $name, $slot);
 				//(float): mysqli hands a DECIMAL back as a STRING, and this value is
 				//json_encoded to the client, where `pointCost + pointCostEnh` would then
 				//CONCATENATE instead of adding. See db/fractionalEnhancementValue.sql.
@@ -6044,6 +6047,137 @@ public function setLastTimeChatChecked($userid, $gameid)
     }
 
     //The game's own row, light: no ships, no slots. Null when there is no such game.
+    // ------------------------------------------------------------------ ship variants (SHIP_VARIANTS_PLAN.md step 4)
+    /* Versions are only ever INSERTED: nothing here updates or deletes a ship_variant_version row, since
+       games keep building their ships from them. */
+
+    /** Version id => ['id', 'variant_id', 'owner_id', 'version_no', 'definition' (decoded)], for the given ids. */
+    public function getShipVariantVersions(array $ids)
+    {
+        $ids = array_values(array_unique(array_filter(array_map('intval', $ids), function ($id) { return $id > 0; })));
+        if (!$ids) return array();
+        return $this->variantVersionRows(
+            "SELECT v.id, v.variant_id, s.owner_id, v.version_no, v.definition FROM ship_variant_version v
+             JOIN ship_variant s ON s.id = v.variant_id WHERE v.id IN (" . implode(',', $ids) . ")");
+    }
+
+    /** The versions a game's ships were bought as, by version id. */
+    public function getShipVariantVersionsForGame($gameid)
+    {
+        return $this->variantVersionRows(
+            "SELECT DISTINCT v.id, v.variant_id, s.owner_id, v.version_no, v.definition FROM tac_ship t
+             JOIN ship_variant_version v ON v.id = t.variantversionid JOIN ship_variant s ON s.id = v.variant_id
+             WHERE t.tacgameid = " . (int)$gameid);
+    }
+
+    /** Ship id => its version (as getShipVariantVersions gives it), for a game's variant ships only. */
+    public function getShipVariantVersionsByShip($gameid)
+    {
+        $versions = $this->getShipVariantVersionsForGame($gameid);
+        $byShip = array();
+        foreach ($this->query("SELECT id, variantversionid FROM tac_ship WHERE tacgameid = " . (int)$gameid . " AND variantversionid IS NOT NULL") as $row) {
+            $byShip[(int)$row->id] = $this->variantVersionOrFail($versions, (int)$row->variantversionid);
+        }
+        return $byShip;
+    }
+
+    private function variantVersionRows($sql)
+    {
+        $out = array();
+        foreach ($this->query($sql) as $row) {
+            $out[(int)$row->id] = array('id' => (int)$row->id, 'variant_id' => (int)$row->variant_id, 'owner_id' => (int)$row->owner_id,
+                'version_no' => (int)$row->version_no, 'definition' => json_decode($row->definition, true));
+        }
+        return $out;
+    }
+
+    /* A ship row names a version that is gone or unreadable: the game cannot be built as it was bought,
+       so say so rather than build another ship under its id. */
+    private function variantVersionOrFail(array $versions, $versionid)
+    {
+        if (!isset($versions[(int)$versionid]) || !is_array($versions[(int)$versionid]['definition'])) {
+            throw new Exception("Ship variant version $versionid is missing or unreadable.");
+        }
+        return $versions[(int)$versionid];
+    }
+
+    /** One variant's row, or null. */
+    public function getShipVariant($variantId)
+    {
+        $rows = $this->query("SELECT id, base_class, name, owner_id, latest_version_id, broken, deleted FROM ship_variant WHERE id = " . (int)$variantId);
+        if (!$rows) return null;
+        $r = $rows[0];
+        return array('id' => (int)$r->id, 'base_class' => $r->base_class, 'name' => $r->name, 'owner_id' => (int)$r->owner_id,
+            'latest_version_id' => $r->latest_version_id === null ? null : (int)$r->latest_version_id,
+            'broken' => $r->broken, 'deleted' => (bool)$r->deleted);
+    }
+
+    /** A player's variants (not deleted), as getShipVariant gives them, oldest first. */
+    public function getShipVariantsOwnedBy($playerId)
+    {
+        $out = array();
+        foreach ($this->query("SELECT id FROM ship_variant WHERE deleted = 0 AND owner_id = " . (int)$playerId . " ORDER BY id") as $row) {
+            $out[] = $this->getShipVariant((int)$row->id);
+        }
+        return $out;
+    }
+
+    /** Every version's definition of a variant, by version_no. */
+    public function getShipVariantDefinitions($variantId)
+    {
+        $out = array();
+        foreach ($this->query("SELECT version_no, definition, def_hash FROM ship_variant_version WHERE variant_id = " . (int)$variantId . " ORDER BY version_no") as $row) {
+            $out[(int)$row->version_no] = array('definition' => json_decode($row->definition, true), 'hash' => $row->def_hash);
+        }
+        return $out;
+    }
+
+    public function insertShipVariant($ownerId, $baseClass, $name)
+    {
+        $stmt = $this->connection->prepare("INSERT INTO ship_variant (base_class, name, owner_id) VALUES (?, ?, ?)");
+        if (!$stmt) throw new Exception("insertShipVariant: prepare failed: " . $this->connection->error);
+        $stmt->bind_param('ssi', $baseClass, $name, $ownerId);
+        if (!$stmt->execute()) throw new Exception("insertShipVariant: " . $stmt->error);
+        $id = $stmt->insert_id;
+        $stmt->close();
+        return $id;
+    }
+
+    /** A new version (the next version_no) and the variant's latest_version_id moved to it; returns its id.
+        Run inside a transaction: the variant row is locked while the number is taken. */
+    public function insertShipVariantVersion($variantId, $playerId, $json, $hash, $note)
+    {
+        $variantId = (int)$variantId;
+        $this->query("SELECT id FROM ship_variant WHERE id = $variantId FOR UPDATE");
+        $rows = $this->query("SELECT COALESCE(MAX(version_no), 0) + 1 AS n FROM ship_variant_version WHERE variant_id = $variantId");
+        $no = (int)$rows[0]->n;
+        $stmt = $this->connection->prepare("INSERT INTO ship_variant_version (variant_id, version_no, definition, def_hash, created_by, note) VALUES (?, ?, ?, ?, ?, ?)");
+        if (!$stmt) throw new Exception("insertShipVariantVersion: prepare failed: " . $this->connection->error);
+        $stmt->bind_param('iissis', $variantId, $no, $json, $hash, $playerId, $note);
+        if (!$stmt->execute()) throw new Exception("insertShipVariantVersion: " . $stmt->error);
+        $id = $stmt->insert_id;
+        $stmt->close();
+        $this->update("UPDATE ship_variant SET latest_version_id = " . (int)$id . " WHERE id = $variantId");
+        return $id;
+    }
+
+    public function hasPlayerPermission($playerId, $permission)
+    {
+        $stmt = $this->connection->prepare("SELECT 1 FROM player_permission WHERE player_id = ? AND permission = ?");
+        $stmt->bind_param('is', $playerId, $permission);
+        $stmt->execute();
+        $stmt->store_result();
+        $has = $stmt->num_rows > 0;
+        $stmt->close();
+        return $has;
+    }
+
+    public function getPlayerAccessLevel($playerId)
+    {
+        $rows = $this->query("SELECT accesslevel FROM player WHERE id = " . (int)$playerId);
+        return $rows ? (int)$rows[0]->accesslevel : null;
+    }
+
     public function getGameRowLight($gameid)
     {
         $rows = $this->query("SELECT id, turn, phase, activeship, status, creator, rules FROM tac_game WHERE id = " . (int)$gameid);

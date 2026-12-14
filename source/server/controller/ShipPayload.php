@@ -36,14 +36,17 @@ class ShipPayload
             && is_subclass_of($className, 'BaseShip');
     }
 
-    /** The whole posted list -> ships keyed by id (or a unique key where the entry has none). */
-    public static function buildShips($array)
+    /** The whole posted list -> ships keyed by id (or a unique key where the entry has none).
+        $variantsByShip: ship id => the variant version the GAME says that ship is (DBManager::
+        getShipVariantVersionsByShip, or the loaded gamedata's ships: ShipVariant::versionsOf) - never the
+        client's word, so a post cannot swap a ship's systems. A ship not in it is built as its plain class. */
+    public static function buildShips($array, array $variantsByShip = array())
     {
         $ships = array();
         if (!is_array($array)) return $ships;
 
         foreach ($array as $value) {
-            $ship = self::buildShip($value);
+            $ship = self::buildShip($value, $variantsByShip);
             if ($ship === null) continue;
 
             $ships[$value["id"] ?? uniqid('ship_')] = $ship; //Apply a unique entry, as it seemed Loaded Fleets were overwriting a single ship sometimes.
@@ -53,7 +56,7 @@ class ShipPayload
     }
 
     /** One posted entry -> its ship, or null when the entry names no class. */
-    public static function buildShip($value)
+    public static function buildShip($value, array $variantsByShip = array())
     {
         $movements = array();
         if (isset($value["movement"]) && is_array($value["movement"])) {
@@ -114,7 +117,9 @@ class ShipPayload
         if (!self::isShipClass($className)) throw new Exception("Unknown unit class."); //see isShipClass
 
         /** @var BaseShip $ship */
-        $ship = new $className(
+        $ship = ShipVariant::construct(
+            $className,
+            $variantsByShip[(int)($value["id"] ?? -1)] ?? null, //a ship variant: its systems as the game's version has them
             $value["id"] ?? -1,
             $value["userid"] ?? -1,
             $value["name"] ?? "Unnamed",

@@ -102,7 +102,20 @@ systems and ships that are hard to express are locked.
 
 ---
 
-# Step 4: database schema (DRAFT for review, 2026-12-14)
+# Step 4: database schema (agreed 2026-12-14)
+
+**4a done (2026-12-14)**: `db/shipVariants.sql` (and `db/emptyDatabase.sql`); `ShipVariantStore` (create,
+save: permission or admin, owner only, `ShipVariant::check`, same definition = no new version, retired
+`add` ids, 64 KB / 50 variants / 500 versions); `DBManager` reads (`getShipVariantVersions`,
+`...ForGame`, `...ByShip`, `getShipVariant`, ...) and inserts versions only. Games build a ship with
+`variantversionid` through `ShipVariant::construct` (getTacShips, getShipByIdFromDB; a missing version
+or one of another class is an error). Posted orders (`Manager::getShipsFromJSON` with the game id) and
+the CPU player's (`AIOrderBuilder::build`, from the loaded gamedata) rebuild a variant ship from the
+version the GAME stores, never from the post. `stripForJson` sends `variantVersionId`. Test:
+`tests/server/shipVariantStore.php` (local database; makes and deletes its own rows; mutation-checked).
+**4b next**: buying a variant (lobby pool, posted version id checked: the buyer's or the game creator's
+latest version; `tac_ship.variantversionid` written; the CPU slot's fleet), saved fleets (the
+placeholder rule), and the client's per-variant static data.
 
 **Scope (decided 2026-12-14)**: a player's own variants, and the game creator's. When player A creates a
 game and B joins, A can buy A's variants, and B can buy B's own and A's; the opponent sees and fights
