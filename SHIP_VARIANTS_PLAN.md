@@ -20,7 +20,7 @@ systems and ships that are hard to express are locked.
     ship:   { forwardDefense: 14, hitChart: {...}, pointCost: 520 },
     remove: [12],
     change: { 9: { args: [2, 4, 2, 240, 60] } },
-    add:    [ { id: 41, location: 1, class: "LightPulse", args: [2, 4, 2, 270, 90] } ] }
+    add:    [ { id: 500, location: 1, class: "LightPulse", args: [2, 4, 2, 270, 90] } ] }
   ```
 
 - **Applied while the PHP constructor runs**, through a hook in `addSystem(id, system, loc)`: a removed
@@ -28,6 +28,27 @@ systems and ships that are hard to express are locked.
   `new $class(...$args)` before it is registered, added systems are appended after the constructor
   with ids that only ever grow and are never reused, and ship values are set after the constructor.
   Game load (enhancements, damage, power, ...) and `onConstructed` then run exactly as today.
+- **Override operations, each explicit about ids** (a wrong id is an error, never a silent overwrite):
+
+  | op | id must | effect |
+  |---|---|---|
+  | `remove: [id]` | exist in the base | system not added |
+  | `change: {id: {args}}` | exist in the base | same class, new constructor arguments |
+  | `replace: {id: {class, args, location?}}` | exist in the base | another system under the same id (keeps its 3D position); location kept unless given |
+  | `add: [{id, class, args, location}]` | be new: not in the base, not in the variant range used before | appended after the constructor |
+
+  Also errors: two operations on one id (`remove` + `replace`, `change` + `replace`, ...), an `add` id
+  equal to a removed one (use `replace`), and any operation on a locked system.
+- **Variant-added ids get their own range, 500-999** (below the sub-weapon ids at 1000+). Base classes
+  use 0-499. Official PHP ships are not frozen, so if `add` used the next free id, melkorium adding a
+  system to the base class later would collide with it and break every game using the variant. Ids are
+  never reused within a variant's versions, so a removed added system's id stays retired.
+- **When the base class changes under a variant** (an upstream edit): a `remove` of an id the base no
+  longer has is ignored (already gone); a `change` or `replace` of a missing id, or a missing class, is
+  an error. The editor checks every variant against the current classes, and lists broken variants so
+  their owners can fix them; a broken variant cannot be bought.
+- **All checks run when saving** (the editor shows them) and again when building. A build-time error
+  should therefore only come from an upstream change.
 - **Locked systems**: anything not buildable from its constructor arguments alone (ammo magazines and
   their racks, Shadow bio-drives and bio-thrusters, diffusers and tendrils, Star Trek impulse drives and
   nacelles, projections and projectors, Structures). They stay as the class built them.
@@ -77,7 +98,7 @@ Out of scope, unchanged:
   stay as they are. Decision for later: explicit ids for craft templates when flights get variants.
 - **Sub-weapon ids** of duo/dual weapons and missile racks (`1000 + id*10 + i`, `dualWeapon.php`,
   `duoWeapon.php`, `missile.php`): derived from the parent id, so they follow automatically. A new
-  guard: top-level ids must stay below 1000 so they cannot collide with these.
+  guard: top-level ids must stay below 1000 so they cannot collide with these; class code uses 0-499, variants 500-999.
 - **Mounted/orbital systems** (`addMountedSystem`, `addOrbitalSystem`, `addTendril`, `addThruster`,
   `addProjector`): links between systems, not ids.
 - **Post-constructor systems**: `addEnhancementSystem` (Extra Tendrils) takes the next free id
@@ -95,7 +116,7 @@ protected function nextSystemId()                         // max id + 1 (0 when 
 ```
 
 `addSystem` checks, and throws on failure (a ship that throws is caught by checkShipData's `construct`):
-- `$id` is an int, `0 <= $id < 1000`, not already used on this ship;
+- `$id` is an int, `0 <= $id < 500` (500-999 are for variants), not already used on this ship;
 - **step 1 only**: `$id === sizeof($this->systems)` (positional, so behaviour is identical).
 
 **Transition form**, for upstream work written the old way (melkorium's branch, new ships):
