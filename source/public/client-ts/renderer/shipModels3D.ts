@@ -39,6 +39,7 @@ import { fighterOverlayAlpha, overlayAlpha, setOverlayColour, type OverlaySource
 import { applyColours, modelMaterials, ownMaterials } from './modelColours';
 import { applyCamo } from './modelCamo';
 import { applyDamage, damageKey, damageShows, sparkTime } from './modelDamage';
+import { applyPearl, pearlShapeKey, seedPearls, updatePearls, type PearlSettings } from './modelPearl';
 import { modelDamageOf } from './modelDamageState';
 import { rollOf } from './modelRoll';
 import { DEFAULT_MODEL_SCALE, type ModelSettings, ShipModelCatalog, shipModelCatalog, type SpinSettings } from './shipModelCatalog';
@@ -172,7 +173,8 @@ interface Hull { key: object; sprite: HullSprite; parent: Object3D; fighter: boo
 /**
  * A ship's settings with its player's customization on top (playerEditable.ts: the lobby's Appearance; the server let
  * through only what ships.json lets a player set): its own material colours over the class's, and its symbols' fields
- * over a shown symbol's (a symbol the class hides stays hidden; a number outside the sheet is left out).
+ * over a shown symbol's (a symbol the class hides stays hidden; a number outside the sheet is left out), and its pearl
+ * skin's colours over the class's (a nose or a layer the class does not have stays without).
  */
 export function withCustomization(settings: ModelSettings | null, given: ShipCustomization | null | undefined): ModelSettings | null {
     if (!settings || !given) return settings;
@@ -189,7 +191,23 @@ export function withCustomization(settings: ModelSettings | null, given: ShipCus
             ...(fields.clear !== undefined ? { clear: fields.clear } : {})
         };
     }
-    return { ...settings, materials: { ...settings.materials, ...customization.materials }, decal };
+    // a pearl skin's colours (modelPearl.ts): its nose's (if it has one), its blotch layers' by index
+    const pearl = { ...settings.pearl };
+    for (const [name, fields] of Object.entries(customization.decal ?? {})) {
+        const shown = pearl[name];
+        if (!shown || (fields.pearlNose === undefined && fields.pearlBlotches === undefined)) continue;
+        pearl[name] = {
+            ...shown,
+            nose: shown.nose && fields.pearlNose ? { ...shown.nose, colour: fields.pearlNose } : shown.nose,
+            blotches: shown.blotches.map((b, i) => ({ ...b, colour: fields.pearlBlotches?.[String(i)] ?? b.colour }))
+        };
+    }
+    return { ...settings, materials: { ...settings.materials, ...customization.materials }, decal, pearl };
+}
+
+/** A hull's seed for its camo and its pearl blotches: its ship's (camoSeed), a fighter's place in its flight after it. */
+function pearlSeed(icon: ModelledIcon, hull: Hull): string {
+    return camoSeed(icon.ship) + (hull.fighter ? '/' + (icon.fighterSprites ?? []).indexOf(hull.sprite) : '');
 }
 
 export function camoSeed(ship: ModelledIcon['ship']): string {
@@ -714,7 +732,8 @@ export class ShipModels3D {
             + (hull.fighter ? '' : damageKey(modelDamageOf(icon)));
         const shown = hull.fighter ? undefined : modelDamageOf(icon);
         const damage = damageShows(shown) ? shown : null;
-        const path = asteroid ? settings!.path + '@' + asteroidLook.version : settings ? settings.path + look : undefined;
+        // which materials are pearl and their blotch layers (modelPearl.ts) too: compiled in; the rest changes in place
+        const path = asteroid ? settings!.path + '@' + asteroidLook.version : settings ? settings.path + look + '|pearl:' + pearlShapeKey(settings.pearl) : undefined;
         if (holder && holder.userData.path !== path) {
             // the class's model was changed (or taken away): the image until the new one is in
             hull.parent.remove(holder);
@@ -725,9 +744,11 @@ export class ShipModels3D {
         if (!settings) return undefined;
         if (view3D && !holder) {
             const model = asteroid ? this.asteroid(icon, asteroid, settings.height, hull.sprite.uniforms?.overlayColor?.value)
-                : this.coloured(settings.path, settings.materials, settings.palette, hull.sprite.uniforms?.overlayColor?.value, hull.fighter, damage !== null);
+                : this.coloured(settings.path, settings.materials, settings.palette, hull.sprite.uniforms?.overlayColor?.value, hull.fighter, damage !== null, settings.pearl);
             if (model) {
                 holder = asteroid ? holdProcedural(model) : fitModel(model.clone(true), imageWidthOf(icon), DEFAULT_MODEL_SCALE);
+                // the ship's own pearl materials (modelPearl.ts), its blotches by its seed: before the damage's copies
+                if (!asteroid) seedPearls(holder, pearlSeed(icon, hull));
                 if (damage && !asteroid) {
                     const size = (holder.userData.modelBox as Box3).getSize(new Vector3());
                     applyDamage(holder, damage, camoSeed(icon.ship), Math.max(size.x, size.y, 1e-6), settings.spin?.node);
@@ -741,13 +762,20 @@ export class ShipModels3D {
         if (!holder) return undefined;
         // the camo (modelCamo.ts): each ship's own, laid again after any change to the settings (the editor)
         if (!asteroid) {
-            const seed = camoSeed(icon.ship) + (hull.fighter ? '/' + (icon.fighterSprites ?? []).indexOf(hull.sprite) : '');
+            // the pearl materials' settings (modelPearl.ts), changed in place (the editor)
+            const pearlKey = JSON.stringify(settings.pearl ?? {});
+            if (holder.userData.pearlKey !== pearlKey) {
+                updatePearls(holder, settings.pearl ?? {});
+                holder.userData.pearlKey = pearlKey;
+            }
+            const seed = pearlSeed(icon, hull);
             // texts (modelText.ts): the ship's name, the player's own free texts
             const own: Record<string, string> = {};
             for (const [name, fields] of Object.entries(parseCustomization(icon.ship.customization).decal ?? {})) if (fields.text !== undefined) own[name] = fields.text;
             // the editor's ship has no name: its class's for a preview
             const camoKey = this.catalog.version + '|' + seed + '|' + (icon.ship.name ?? '') + '|' + JSON.stringify(own);
             if (holder.userData.camoKey !== camoKey) {
+                seedPearls(holder, seed); // a new name: the blotches move too
                 fadeModel(holder, 1, null); // back to the shared materials first (the fade copies again below)
                 applyCamo(holder, settings.camo, seed, settings.decal,
                     { settings: settings.text ?? {}, shipName: icon.ship.name || (icon.ship as { shipClass?: string }).shipClass, own, requestRender: this.onLoaded });
@@ -945,21 +973,24 @@ export class ShipModels3D {
      * (sharing its materials). The loaded .glb itself is
      * never drawn, so its materials stay as the file has them.
      */
-    private coloured(path: string, materials: Record<string, string>, palette: Record<string, string>, side?: Color, fighter = false, own = false): Object3D | null {
+    private coloured(path: string, materials: Record<string, string>, palette: Record<string, string>, side?: Color, fighter = false, own = false,
+        pearl: Readonly<Record<string, PearlSettings>> = {}): Object3D | null {
         const model = this.get(path);
         if (!model) return null;
         if (own) {
             // a damaged ship's (modelDamage.ts): materials of its own, for its soot's uniforms
             const copy = ownMaterials(model);
+            applyPearl(copy, pearl); // its pearl materials (modelPearl.ts): before its colours
             applyColours(copy, materials, palette);
             for (const material of modelMaterials(copy)) if (side) setOverlayColour(material, side);
             return copy;
         }
         const sideKey = side ? side.getHexString() : '';
-        const key = path + JSON.stringify(Object.entries(materials).sort()) + JSON.stringify(Object.entries(palette).sort()) + sideKey + (fighter ? '/fighter' : '');
+        const key = path + JSON.stringify(Object.entries(materials).sort()) + JSON.stringify(Object.entries(palette).sort()) + sideKey + (fighter ? '/fighter' : '') + JSON.stringify(pearl);
         let copy = this.colouredModels.get(key);
         if (!copy) {
             copy = ownMaterials(model);
+            applyPearl(copy, pearl);
             applyColours(copy, materials, palette);
             for (const material of modelMaterials(copy)) {
                 if (side) setOverlayColour(material, side);

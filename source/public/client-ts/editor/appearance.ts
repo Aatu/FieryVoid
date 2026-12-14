@@ -1,6 +1,7 @@
 // The player's Appearance window (shipEditor.php?appearance=<phpclass>&faction=<faction>, opened by the lobby in an
 // iframe over the fleet list: lobbyAppearance.ts). Shows one ship and only what ships.json lets a player set
-// (playerEditable.ts): material colours, a symbol's number, colour and transparent background, and a free text (its hull number). No ship list, nothing
+// (playerEditable.ts): material colours, a symbol's number, colour and transparent background, a free text (its hull number), and a pearl
+// skin's nose and blotch colours (modelPearl.ts). No ship list, nothing
 // saved here: Done hands the customization to the lobby (postMessage), which keeps it on the ship until the fleet is
 // readied (or saved). Each change is drawn as the game draws it: the shown ship carries the customization
 // (shipModels3D.ts withCustomization).
@@ -13,6 +14,7 @@ import { shipModelCatalog } from '../renderer/shipModelCatalog';
 import { modelColourOf, modelMaterials } from '../renderer/modelColours';
 import { customizationEmpty, isPlayerEditable, parseCustomization, PLAYER_DECAL_FIELDS, type DecalCustomization, type PlayerDecalField, type ShipCustomization } from '../renderer/playerEditable';
 import type { DecalSettings } from '../renderer/modelDecal';
+import type { PearlSettings } from '../renderer/modelPearl';
 
 export const APPEARANCE_MESSAGE = 'fv-appearance';
 
@@ -174,6 +176,37 @@ export async function startAppearance(phpclass: string, faction: string): Promis
         refresh();
     };
 
+    /** A pearl skin's colours (modelPearl.ts): its nose's, each blotch layer's; the class's own each row's default. */
+    const pearlRows = (name: string, own: PearlSettings) => {
+        list.append(element('div', { className: 'se-appearance-heading', textContent: name }));
+        const setBlotch = (index: string, colour: string | null) => {
+            const blotches = { ...customization.decal?.[name]?.pearlBlotches };
+            if (colour === null) delete blotches[index];
+            else blotches[index] = colour;
+            setDecal(name, 'pearlBlotches', Object.keys(blotches).length ? blotches : null);
+        };
+        const colourField = (label: string, base: string, value: () => string | undefined, set: (colour: string | null) => void) => {
+            const input = element('input', { type: 'color', value: value() ?? base });
+            const refresh = row(label, [input], () => value() !== undefined, () => {
+                set(null);
+                input.value = base;
+            }, `The ship's own: ${base}`);
+            input.addEventListener('input', () => {
+                const colour = input.value.toLowerCase();
+                set(colour === base ? null : colour);
+                refresh();
+            });
+            refresh();
+        };
+        if (own.nose && editable(name, 'pearlNose')) {
+            colourField('Nose colour', own.nose.colour, () => customization.decal?.[name]?.pearlNose, (colour) => setDecal(name, 'pearlNose', colour));
+        }
+        if (editable(name, 'pearlBlotches')) {
+            own.blotches.forEach((b, i) => colourField(own.blotches.length > 1 ? `Blotches ${i + 1}` : 'Blotches', b.colour,
+                () => customization.decal?.[name]?.pearlBlotches?.[String(i)], (colour) => setBlotch(String(i), colour)));
+        }
+    };
+
     // the list, once, from the first model in (a change builds the model again: onModel comes again)
     let listed = false;
     view.onModel = (model: Object3D | null) => {
@@ -186,14 +219,18 @@ export async function startAppearance(phpclass: string, faction: string): Promis
         }
         for (const [name, colour] of [...colours].sort(([a], [b]) => a.localeCompare(b))) colourRow(name, colour);
         const symbols = Object.entries(settings.decal)
-            .filter((pair): pair is [string, DecalSettings] => pair[1] !== null && PLAYER_DECAL_FIELDS.some((field) => field !== 'text' && editable(pair[0], field)))
+            .filter((pair): pair is [string, DecalSettings] => pair[1] !== null && PLAYER_DECAL_FIELDS.some((field) => (field === 'symbol' || field === 'colour' || field === 'clear') && editable(pair[0], field)))
             .sort(([a], [b]) => a.localeCompare(b));
         for (const [name, own] of symbols) symbolRows(name, own);
         const texts = Object.entries(settings.text ?? {})
             .filter((pair): pair is [string, TextSettings] => pair[1]?.source === 'free' && editable(pair[0], 'text'))
             .sort(([a], [b]) => a.localeCompare(b));
         for (const [name, own] of texts) textRow(name, own);
-        status.textContent = colours.size || symbols.length || texts.length ? '' : 'Nothing on this ship can be changed yet.';
+        const pearls = Object.entries(settings.pearl)
+            .filter(([name, own]) => (own.nose && editable(name, 'pearlNose')) || (own.blotches.length > 0 && editable(name, 'pearlBlotches')))
+            .sort(([a], [b]) => a.localeCompare(b));
+        for (const [name, own] of pearls) pearlRows(name, own);
+        status.textContent = colours.size || symbols.length || texts.length || pearls.length ? '' : 'Nothing on this ship can be changed yet.';
     };
     status.textContent = 'Loading the model…';
     view.show({ ...ship, faction, ...(name ? { name } : {}) });

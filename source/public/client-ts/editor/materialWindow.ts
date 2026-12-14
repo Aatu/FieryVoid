@@ -13,9 +13,11 @@ import { DECAL_GRID_LIMITS, DECAL_OPACITY_LIMITS, resolveDecalFields, type Decal
 import { playerButton, type MaterialColour, type PlayerToggle } from './materialColours';
 import { PLAYER_DECAL_FIELDS } from '../renderer/playerEditable';
 import { TEXT_FONTS, TEXT_LIMITS, cleanText, resolveTextFields, type TextOverrides } from '../renderer/modelText';
+import type { PearlOverrides } from '../renderer/modelPearl';
+import { pearlFields } from './pearlFields';
 
 /** A level's own fields of a material's settings: each left out takes the level under it. */
-export interface MaterialSettings { camo: CamoOverrides; decal: DecalOverrides; text: TextOverrides }
+export interface MaterialSettings { camo: CamoOverrides; decal: DecalOverrides; text: TextOverrides; pearl: PearlOverrides }
 
 export interface MaterialWindowOptions {
     name: string;
@@ -78,8 +80,9 @@ export function materialWindow() {
     const textFlip = $<HTMLInputElement>('seTextFlip');
     textFont.replaceChildren(...TEXT_FONTS.map((font) => Object.assign(document.createElement('option'), { value: font.name, textContent: font.name })));
     textText.maxLength = 5;
+    const pearl = pearlFields($('sePearlBody'));
     let options: MaterialWindowOptions | null = null;
-    let own: MaterialSettings = { camo: {}, decal: {}, text: {} };
+    let own: MaterialSettings = { camo: {}, decal: {}, text: {}, pearl: {} };
 
     /** A field's use-default button, in its input's label. */
     const defaultButton = (input: HTMLElement, reset: () => void) => {
@@ -123,7 +126,8 @@ export function materialWindow() {
     // each player-settable field's player-editable button (playerEditable.ts), in its label (the base colour's: no
     // field); for the open material
     const playerFieldInputs = { symbol, colour: colourOn, clear, text: textText };
-    const playerButtons = [undefined, ...PLAYER_DECAL_FIELDS].map((field) => {
+    // (the pearl skin's: its own section's, pearlFields.ts)
+    const playerButtons = [undefined, ...PLAYER_DECAL_FIELDS.filter((field) => field !== 'pearlNose' && field !== 'pearlBlotches')].map((field) => {
         const button = playerButton('', {
             state: (_, f) => options?.player?.state(options.name, f) ?? { editable: false, own: false },
             toggle: (_, f) => {
@@ -286,6 +290,13 @@ export function materialWindow() {
         $('seMaterialWindowFields').hidden = !given.hasTexture;
         $('seMaterialWindowHelp').textContent = given.help;
         reroll.hidden = !given.reroll;
+        // the pearl skin (pearlFields.ts): its own fields, sent with the rest
+        pearl.show(own.pearl, given.under.pearl, given.underName, (fields) => {
+            own = { ...own, pearl: fields };
+            options?.change(structuredClone(own));
+        }, given.player ? {
+            name: given.name, toggle: { ...given.player, toggle: (name, field) => { given.player!.toggle(name, field); given.playerChanged?.(); } }
+        } : undefined);
         panel.hidden = false;
         openSections();
         fill();
@@ -296,7 +307,10 @@ export function materialWindow() {
     };
 
     /** Shows the open material's fields again (its marks changed elsewhere: the colour list's player button). */
-    const refresh = () => fill();
+    const refresh = () => {
+        fill();
+        pearl.refreshPlayer();
+    };
 
     return { open, close, refresh, get openFor() { return options?.name ?? null; } };
 }

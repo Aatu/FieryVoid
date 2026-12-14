@@ -1031,6 +1031,11 @@
         "scale": 0.11,
         "height": 25
     },
+    "Sharlin": {
+        "model": "img/3d/minbari/sharlin.gltf",
+        "scale": 1,
+        "height": 70
+    },
     "ShoKar": {
         "model": "img/3d/narn/shokar.gltf",
         "scale": 0.7,
@@ -1317,6 +1322,45 @@
                 "decal": {
                     "Ship number": {
                         "text": true
+                    }
+                }
+            }
+        },
+        "Minbari Federation": {
+            "pearl": {
+                "Minbari base": {
+                    "blotches": {
+                        "0": {
+                            "size": 26.1,
+                            "softness": 0.16,
+                            "strength": 0.45
+                        },
+                        "1": {
+                            "cover": 0.45,
+                            "size": 17.1,
+                            "softness": 0.16,
+                            "strength": 0.3
+                        }
+                    },
+                    "layers": 2,
+                    "noseColour": "#3b0550",
+                    "noseLength": 1,
+                    "noseStrength": 1,
+                    "on": true
+                }
+            },
+            "materials": {
+                "Minbari base": "#97b9ff",
+                "Minbari grey": "#040a3d"
+            },
+            "player": {
+                "materials": {
+                    "Minbari base": true
+                },
+                "decal": {
+                    "Minbari base": {
+                        "pearlNose": true,
+                        "pearlBlotches": true
                     }
                 }
             }

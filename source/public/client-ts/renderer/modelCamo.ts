@@ -69,7 +69,7 @@ export function camoActive(settings: CamoSettings | undefined): settings is Camo
 }
 
 /** A number 0..1 from text, always the same for the same text (FNV-1a, then mixed). */
-function hashUnit(text: string): number {
+export function hashUnit(text: string): number {
     let h = 2166136261;
     for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619);
     h ^= h >>> 15; h = Math.imul(h, 2246822507); h ^= h >>> 13; h = Math.imul(h, 3266489909); h ^= h >>> 16;

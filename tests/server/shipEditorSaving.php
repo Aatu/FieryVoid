@@ -158,6 +158,46 @@ $ship(array('phpclass' => 'Primus', 'model' => 'img/3d/narn/gquan.glb', 'scale' 
 check('ship: another class\'s ids 0, 1 stay a map', strpos(file_get_contents($catalog), '"0": [') !== false);
 $ship(array_merge($good, array('systems' => array())));
 check('ship: no systems, no systems key', !isset(json_decode(file_get_contents($catalog), true)['Gquan']['systems']));
+// pearl fields (client-ts/renderer/modelPearl.ts PearlOverrides): each optional, checked, colours lower case, by name;
+// not sent kept; none, no key; a faction's too
+$pearl = array('on' => true, 'tint' => 0.4, 'noseColour' => '#0A1450', 'layers' => 2,
+    'blotches' => array('1' => array('size' => 10, 'colour' => '#1A1D5E')));
+foreach (array(
+    'not a map' => 'pearl',
+    'an unknown field' => array('Hull' => array('glow' => 1)),
+    'tint over 1' => array('Hull' => array('tint' => 1.5)),
+    'tint as text' => array('Hull' => array('tint' => '0.5')),
+    'on as a number' => array('Hull' => array('on' => 1)),
+    'a bad nose colour' => array('Hull' => array('noseColour' => 'blue')),
+    'five layers' => array('Hull' => array('layers' => 5)),
+    'half a layer' => array('Hull' => array('layers' => 1.5)),
+    'a layer index 4' => array('Hull' => array('blotches' => array('4' => array('size' => 10)))),
+    'a layer field unknown' => array('Hull' => array('blotches' => array('0' => array('glow' => 1)))),
+    'a layer size 0' => array('Hull' => array('blotches' => array('0' => array('size' => 0)))),
+    'an empty name' => array('' => $pearl),
+) as $what => $given) {
+    check('ship: refuses pearl: ' . $what, $ship(array_merge($good, array('pearl' => $given)))[0] === 400);
+}
+list($status) = $ship(array_merge($good, array('pearl' => array('Hull' => $pearl, 'Fin' => array('on' => false), 'Empty' => array()))));
+$written = file_get_contents($catalog);
+$saved = json_decode($written, true)['Gquan'];
+check('ship: writes the pearl fields by name, colours lower case, empty ones left out', $status === 200 && array_keys($saved['pearl']) === array('Fin', 'Hull')
+    && $saved['pearl']['Hull']['noseColour'] === '#0a1450' && $saved['pearl']['Hull']['blotches'] === array('1' => array('colour' => '#1a1d5e', 'size' => 10))
+    && $saved['pearl']['Fin'] === array('on' => false));
+$ship(array_merge($good, array('pearl' => array('Hull' => array('blotches' => array('0' => array('size' => 3)))))));
+check('ship: a pearl\'s layer 0 alone stays a map', strpos(file_get_contents($catalog), '"0": {') !== false);
+$ship(array_merge($good, array('pearl' => array('Hull' => $pearl))));
+$ship($good);
+check('ship: pearl not sent is kept', isset(json_decode(file_get_contents($catalog), true)['Gquan']['pearl']['Hull']));
+$ship(array_merge($good, array('pearl' => null)));
+check('ship: no pearl, no pearl key', !isset(json_decode(file_get_contents($catalog), true)['Gquan']['pearl']));
+list($status) = ShipEditorSaving::saveFaction($public, array('faction' => 'Narn Regime', 'palette' => array(), 'pearl' => array('Hull' => $pearl)));
+$factions = json_decode(file_get_contents($catalog), true)['_factions'];
+check('faction: writes its pearl fields', $status === 200 && $factions['Narn Regime']['pearl']['Hull']['layers'] === 2);
+check('faction: refuses a bad pearl', ShipEditorSaving::saveFaction($public, array('faction' => 'Narn Regime', 'palette' => array(), 'pearl' => array('Hull' => array('tint' => 2))))[0] === 400);
+ShipEditorSaving::saveFaction($public, array('faction' => 'Narn Regime', 'palette' => array(), 'pearl' => null));
+$factions = json_decode(file_get_contents($catalog), true)['_factions'] ?? array();
+check('faction: no pearl, no pearl key', !isset($factions['Narn Regime']['pearl']));
 $ship(array_merge($good, array('systems' => array('3' => array(4, 5, 6)))));
 $ship(array('phpclass' => 'Gquan', 'model' => null));
 check('ship: no model takes the systems away', !isset(json_decode(file_get_contents($catalog), true)['Gquan']['systems']));

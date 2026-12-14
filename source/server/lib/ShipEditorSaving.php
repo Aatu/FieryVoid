@@ -109,6 +109,11 @@ class ShipEditorSaving
                 list($error, $text) = self::text($input['text']);
                 if ($error) return array(400, array('error' => $error));
             }
+            $pearlSent = array_key_exists('pearl', $input);
+            if ($pearlSent) {
+                list($error, $pearl) = self::pearl($input['pearl']);
+                if ($error) return array(400, array('error' => $error));
+            }
             $playerSent = array_key_exists('player', $input);
             if ($playerSent) {
                 list($error, $player) = self::player($input['player']);
@@ -136,7 +141,7 @@ class ShipEditorSaving
         } else if ($model === null && !$modelSent && $asteroidsSent) {
             // the look alone: the entry's model settings kept
         } else if ($model === null) {
-            unset($entry['model'], $entry['scale'], $entry['height'], $entry['materials'], $entry['spin'], $entry['systems'], $entry['launch'], $entry['dock'], $entry['camo'], $entry['decal'], $entry['text'], $entry['player']);
+            unset($entry['model'], $entry['scale'], $entry['height'], $entry['materials'], $entry['spin'], $entry['systems'], $entry['launch'], $entry['dock'], $entry['camo'], $entry['decal'], $entry['text'], $entry['pearl'], $entry['player']);
         } else {
             foreach ($paths as $pathKey => $settings) {
                 if ($settings) $entry[$pathKey] = $settings;
@@ -164,6 +169,10 @@ class ShipEditorSaving
             if ($textSent) {
                 if ($text) $entry['text'] = $text;
                 else unset($entry['text']);
+            }
+            if ($pearlSent) {
+                if ($pearl) $entry['pearl'] = $pearl;
+                else unset($entry['pearl']);
             }
             if ($playerSent) {
                 if ($player) $entry['player'] = $player;
@@ -233,6 +242,11 @@ class ShipEditorSaving
             list($error, $text) = self::text($input['text']);
             if ($error) return array(400, array('error' => $error));
         }
+        $pearlSent = array_key_exists('pearl', $input);
+        if ($pearlSent) {
+            list($error, $pearl) = self::pearl($input['pearl']);
+            if ($error) return array(400, array('error' => $error));
+        }
 
         $file = $publicDir . '/' . self::CATALOG;
         $catalog = array();
@@ -257,6 +271,10 @@ class ShipEditorSaving
         if ($textSent) {
             if ($text) $own['text'] = $text;
             else unset($own['text']);
+        }
+        if ($pearlSent) {
+            if ($pearl) $own['pearl'] = $pearl;
+            else unset($own['pearl']);
         }
         if ($playerSent) {
             if ($player) $own['player'] = $player;
@@ -540,8 +558,100 @@ class ShipEditorSaving
         return array(null, $texts);
     }
 
+    /** The pearl fields' ranges (client-ts/renderer/modelPearl.ts PEARL_LIMITS). */
+    const PEARL_LIMITS = array('iridescence' => array(0, 1), 'filmMin' => array(0, 2000), 'filmMax' => array(0, 2000), 'tint' => array(0, 1),
+        'swirls' => array(0.1, 50), 'roughness' => array(0, 1), 'reflections' => array(0, 50), 'noseLength' => array(0, 1), 'noseStrength' => array(0, 1),
+        'layers' => array(0, 4), 'size' => array(0.1, 200), 'cover' => array(0, 1), 'softness' => array(0, 0.5), 'strength' => array(0, 1));
+
+    /** Whether $value is a number in the pearl limit $limit. */
+    private static function pearlNumber($value, $limit)
+    {
+        list($min, $max) = self::PEARL_LIMITS[$limit];
+        return (is_int($value) || is_float($value)) && is_finite($value) && $value >= $min && $value <= $max;
+    }
+
+    /**
+     * Checks a level's pearl fields { name: { on, iridescence, filmMin, filmMax, tint, swirls, roughness, reflections, nose,
+     * noseColour, noseLength, noseStrength, layers, blotches: { "0".."3": { colour, size, cover, softness, strength } } } },
+     * each optional (client-ts/renderer/modelPearl.ts PearlOverrides): array(error or null, the fields sorted by name;
+     * none: an empty array). null is none.
+     */
+    private static function pearl($given)
+    {
+        if ($given === null) return array(null, array());
+        if (!is_array($given) || count($given) > self::MAX_MATERIALS) {
+            return array('Pearl must be a list of at most ' . self::MAX_MATERIALS . ' materials.', null);
+        }
+        $hex = '/^#[0-9a-fA-F]{6}$/';
+        $pearls = array();
+        foreach ($given as $name => $settings) {
+            if (!is_string($name) || $name === '' || strlen($name) > self::MAX_NAME) return array('Bad material name.', null);
+            if (!is_array($settings)) return array('Pearl of ' . $name . ' must be { on, iridescence, ... }, each optional.', null);
+            $out = array();
+            foreach ($settings as $field => $value) {
+                $bad = 'Pearl ' . $field . ' of ' . $name . ' ';
+                switch ($field) {
+                    case 'on': case 'nose':
+                        if (!is_bool($value)) return array($bad . 'must be true or false.', null);
+                        break;
+                    case 'noseColour':
+                        if (!is_string($value) || !preg_match($hex, $value)) return array($bad . 'must be #rrggbb.', null);
+                        $value = strtolower($value);
+                        break;
+                    case 'layers':
+                        if (!is_int($value) || !self::pearlNumber($value, 'layers')) return array($bad . 'must be a whole number from 0 to 4.', null);
+                        break;
+                    case 'iridescence': case 'filmMin': case 'filmMax': case 'tint': case 'swirls': case 'roughness': case 'reflections':
+                    case 'noseLength': case 'noseStrength':
+                        if (!self::pearlNumber($value, $field)) {
+                            list($min, $max) = self::PEARL_LIMITS[$field];
+                            return array($bad . 'must be from ' . $min . ' to ' . $max . '.', null);
+                        }
+                        break;
+                    case 'blotches':
+                        if (!is_array($value)) return array($bad . 'must be { "0".."3": { colour, size, cover, softness, strength } }.', null);
+                        $layers = array();
+                        foreach ($value as $index => $layer) {
+                            if (!in_array((string)$index, array('0', '1', '2', '3'), true) || !is_array($layer)) {
+                                return array($bad . 'must be { "0".."3": { colour, size, cover, softness, strength } }.', null);
+                            }
+                            $fields = array();
+                            foreach ($layer as $f => $v) {
+                                if ($f === 'colour') {
+                                    if (!is_string($v) || !preg_match($hex, $v)) return array($bad . $index . ' colour must be #rrggbb.', null);
+                                    $v = strtolower($v);
+                                } else if (in_array($f, array('size', 'cover', 'softness', 'strength'), true)) {
+                                    if (!self::pearlNumber($v, $f)) {
+                                        list($min, $max) = self::PEARL_LIMITS[$f];
+                                        return array($bad . $index . ' ' . $f . ' must be from ' . $min . ' to ' . $max . '.', null);
+                                    }
+                                } else {
+                                    return array('A blotch layer has no ' . $f . '.', null);
+                                }
+                                $fields[$f] = $v;
+                            }
+                            ksort($fields);
+                            if ($fields) $layers[(string)$index] = $fields;
+                        }
+                        ksort($layers);
+                        if (!$layers) continue 2;
+                        // an object even for layer 0 alone (JSON_FORCE_OBJECT would reach the whole file)
+                        $value = (object)$layers;
+                        break;
+                    default:
+                        return array('A pearl material has no ' . $field . '.', null);
+                }
+                $out[$field] = $value;
+            }
+            ksort($out);
+            if ($out) $pearls[$name] = $out;
+        }
+        ksort($pearls);
+        return array(null, $pearls);
+    }
+
     /** The symbol fields a player can be let set (ShipCustomization; client-ts/renderer/playerEditable.ts). */
-    const PLAYER_DECAL_FIELDS = array('symbol', 'colour', 'clear', 'text');
+    const PLAYER_DECAL_FIELDS = array('symbol', 'colour', 'clear', 'text', 'pearlNose', 'pearlBlotches');
 
     /**
      * Checks player-editable marks { materials: { name: boolean }, decal: { name: { symbol|colour|clear: boolean } } }

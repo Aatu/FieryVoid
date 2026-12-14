@@ -12,6 +12,7 @@ import { colourSwatch, playerSummaryButton, playerToggleOf, type MaterialColour 
 import type { PlayerEditable } from '../renderer/playerEditable';
 import { camoActive, resolveCamo, type CamoOverrides } from '../renderer/modelCamo';
 import { resolveDecal, type DecalOverrides } from '../renderer/modelDecal';
+import { resolvePearl, type PearlOverrides } from '../renderer/modelPearl';
 
 /** A material of the faction's models: its name, the model's own colour (the first model's), the classes giving their own. */
 export interface PaletteMaterial { name: string; modelColour: string; ownBy: string[]; hasTexture: boolean }
@@ -38,11 +39,12 @@ const asText = (palette: Record<string, string>, camo: Record<string, CamoOverri
 
 /** Sends a faction's palette and camo defaults to shipEditorSave.php, which writes them into img/3d/ships.json. */
 export async function postPalette(faction: string, palette: Record<string, string>, camo: Record<string, CamoOverrides> = {},
-    decal: Record<string, DecalOverrides> = {}, player: PlayerEditable = {}, text: Record<string, TextOverrides> = {}): Promise<SaveResult> {
+    decal: Record<string, DecalOverrides> = {}, player: PlayerEditable = {}, text: Record<string, TextOverrides> = {},
+    pearl: Record<string, PearlOverrides> = {}): Promise<SaveResult> {
     try {
         const response = await fetch('shipEditorSave.php', {
             method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ faction, palette, camo, decal, player, text })
+            body: JSON.stringify({ faction, palette, camo, decal, player, text, pearl })
         });
         const body = await response.json().catch(() => ({})) as { error?: string; file?: string };
         if (!response.ok) return { ok: false, message: body.error ?? `Not saved (${response.status})` };
@@ -74,9 +76,10 @@ export function editPalette(options: {
     saveButton.hidden = !canSave;
     let root: Object3D | null = null;
     const state = () => asText(catalog.palette(faction), catalog.factionCamo(faction)) + JSON.stringify(Object.entries(catalog.factionDecals(faction)).sort(([a], [b]) => a.localeCompare(b)))
-        + JSON.stringify(catalog.factionPlayer(faction)) + JSON.stringify(catalog.factionTexts(faction));
+        + JSON.stringify(catalog.factionPlayer(faction)) + JSON.stringify(catalog.factionTexts(faction)) + JSON.stringify(catalog.factionPearls(faction));
     /** A material's tag in the list: what the faction sets on it. */
-    const tagText = (name: string) => [camoActive(resolveCamo(catalog.factionCamo(faction)[name])) ? 'pattern' : '', resolveDecal(catalog.factionDecals(faction)[name]) ? 'symbol' : '', resolveText(catalog.factionTexts(faction)[name]) ? 'text' : ''].filter(Boolean).join(' ');
+    const tagText = (name: string) => [camoActive(resolveCamo(catalog.factionCamo(faction)[name])) ? 'pattern' : '', resolveDecal(catalog.factionDecals(faction)[name]) ? 'symbol' : '', resolveText(catalog.factionTexts(faction)[name]) ? 'text' : '',
+        resolvePearl(undefined, catalog.factionPearls(faction)[name]) ? 'pearl' : ''].filter(Boolean).join(' ');
     let saved = state();
     const materialEditor = materialWindow();
 
@@ -111,15 +114,17 @@ export function editPalette(options: {
             own: {
                 camo: catalog.factionCamo(faction)[material.name] ?? {},
                 decal: catalog.factionDecals(faction)[material.name] ?? {},
-                text: catalog.factionTexts(faction)[material.name] ?? {}
+                text: catalog.factionTexts(faction)[material.name] ?? {},
+                pearl: catalog.factionPearls(faction)[material.name] ?? {}
             },
-            under: { camo: {}, decal: {}, text: {} },
+            under: { camo: {}, decal: {}, text: {}, pearl: {} },
             underName: 'the default',
             player: playerToggle,
             change: (settings) => {
                 catalog.setFactionCamo(faction, material.name, settings.camo);
                 catalog.setFactionDecal(faction, material.name, settings.decal);
                 catalog.setFactionText(faction, material.name, settings.text);
+                catalog.setFactionPearl(faction, material.name, settings.pearl);
                 tag.textContent = tagText(material.name);
                 setStatus(state() === saved ? '' : 'Not saved');
                 view.requestRender();
@@ -182,7 +187,7 @@ export function editPalette(options: {
             if (state() === saved) return setStatus('Nothing to save');
             saveButton.disabled = true;
             setStatus('Saving…');
-            const result = await save(faction, palette, camo, decal, catalog.factionPlayer(faction), catalog.factionTexts(faction));
+            const result = await save(faction, palette, camo, decal, catalog.factionPlayer(faction), catalog.factionTexts(faction), catalog.factionPearls(faction));
             if (result.ok) saved = state();
             saveButton.disabled = false;
             setStatus(result.message, !result.ok);

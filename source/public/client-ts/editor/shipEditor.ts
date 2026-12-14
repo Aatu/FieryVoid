@@ -525,11 +525,12 @@ export async function startShipEditor(): Promise<void> {
         materialEditor.open({
             name,
             hasTexture: Boolean((material as ColouredMaterial & { map?: unknown }).map),
-            own: { camo: { ...entry?.camo?.[name] }, decal: { ...entry?.decal?.[name] }, text: { ...entry?.text?.[name] } },
+            own: { camo: { ...entry?.camo?.[name] }, decal: { ...entry?.decal?.[name] }, text: { ...entry?.text?.[name] }, pearl: structuredClone(entry?.pearl?.[name] ?? {}) },
             under: {
                 camo: shipModelCatalog.factionCamo(current.faction)[name] ?? {},
                 decal: shipModelCatalog.factionDecals(current.faction)[name] ?? {},
-                text: shipModelCatalog.factionTexts(current.faction)[name] ?? {}
+                text: shipModelCatalog.factionTexts(current.faction)[name] ?? {},
+                pearl: shipModelCatalog.factionPearls(current.faction)[name] ?? {}
             },
             underName: 'the faction\'s',
             change: (settings) => {
@@ -543,6 +544,10 @@ export async function startShipEditor(): Promise<void> {
                 if (!Object.keys(settings.text).length) delete text[name];
                 if (Object.keys(text).length) entry.text = text;
                 else delete entry.text;
+                const pearl = { ...entry.pearl, [name]: settings.pearl };
+                if (!Object.keys(settings.pearl).length) delete pearl[name];
+                if (Object.keys(pearl).length) entry.pearl = pearl;
+                else delete entry.pearl;
                 if (Object.keys(camo).length) entry.camo = camo;
                 else delete entry.camo;
                 if (Object.keys(decal).length) entry.decal = decal;
@@ -615,10 +620,10 @@ export async function startShipEditor(): Promise<void> {
         showTab(dockTab.classList.contains('is-active'));
     });
     $('seHangarClose').addEventListener('click', () => { hangarPanel.hidden = true; });
-    // the main panel (#seModel) steps aside while System locations or Hangar operations is open, back when they close
+    // the main panel (#seModel) steps aside while System locations, Hangar operations or a material's window is open, back when they close
     const modelAside = $('seModel');
     const asteroids = editAsteroids({ view, canSave: editorPage.editorCanSave === true });
-    const sidePanels = [$('seSystem'), hangarPanel, $('seAsteroids')];
+    const sidePanels = [$('seSystem'), hangarPanel, $('seAsteroids'), $('seMaterialWindow')];
     const syncModelAside = () => modelAside.classList.toggle('is-away', sidePanels.some((panel) => !panel.hidden));
     const watcher = new MutationObserver(syncModelAside);
     for (const panel of sidePanels) watcher.observe(panel, { attributes: true, attributeFilter: ['hidden'] });

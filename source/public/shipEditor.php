@@ -353,6 +353,12 @@ $appearance = isset($_GET['appearance'], $_GET['faction']) && is_string($_GET['a
             <p class="se-help">Free text: at most 5 characters; players may write their own where allowed (👤). Stroke width, spacing: of the letters' height; margin: of the stencil's. Opacity: 1 solid, 0 gone. Mirror or turn the text if the stencil's UVs run the other way.</p>
             </details>
         </div>
+        <!-- Pearl skin (renderer/modelPearl.ts): the ship class's own; its fields made by editor/pearlFields.ts -->
+        <div id="sePearlFields">
+            <details class="se-mw-section" data-section="pearl"><summary>Pearl skin</summary>
+            <div id="sePearlBody"></div>
+            </details>
+        </div>
         <p id="seMaterialWindowHelp" class="se-help"></p>
     </aside>
     <div id="shipWindowsReact" style="position:fixed; inset:0; pointer-events:none; z-index:10001;"></div>

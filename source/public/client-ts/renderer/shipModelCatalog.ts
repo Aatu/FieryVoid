@@ -47,6 +47,7 @@ import { parseColours } from './modelColours';
 import { parseCamo, resolveCamo, type CamoOverrides, type CamoSettings } from './modelCamo';
 import { parsePlayerEditable, type PlayerEditable } from './playerEditable';
 import { parseTexts, resolveText, type TextOverrides, type TextSettings } from './modelText';
+import { parsePearls, resolvePearl, type PearlOverrides, type PearlSettings } from './modelPearl';
 import { parseDecals, resolveDecal, type DecalOverrides, type DecalSettings } from './modelDecal';
 import { ASTEROID_CLASSES, asteroidPath, setAsteroidLook, setClassLook } from './asteroids3D';
 
@@ -139,13 +140,15 @@ export function parseLaunch(given: unknown): Partial<LaunchSettings> | null {
 
 export interface ShipModelEntry {
     model: string; scale?: number; height?: number; materials?: Record<string, string>; spin?: SpinSettings;
-    systems?: SystemPositionsEntry; camo?: Record<string, CamoOverrides>; decal?: Record<string, DecalOverrides>; text?: Record<string, TextOverrides>; player?: PlayerEditable; launch?: Partial<LaunchSettings>; dock?: Partial<LaunchSettings>; [more: string]: unknown
+    systems?: SystemPositionsEntry; camo?: Record<string, CamoOverrides>; decal?: Record<string, DecalOverrides>; text?: Record<string, TextOverrides>; pearl?: Record<string, PearlOverrides>; player?: PlayerEditable; launch?: Partial<LaunchSettings>; dock?: Partial<LaunchSettings>; [more: string]: unknown
 }
 /** materials: the class's own colours; palette: its faction's (under the class's own). */
 /** camo, decal: the pattern and symbol by material as they apply (the class's fields over the faction's over the defaults). */
 export interface ModelSettings {
     path: string; scale: number; height: number; materials: Record<string, string>; palette: Record<string, string>;
-    camo: Record<string, CamoSettings>; decal: Record<string, DecalSettings | null>; text: Record<string, TextSettings | null>; spin: SpinSettings | null
+    camo: Record<string, CamoSettings>; decal: Record<string, DecalSettings | null>; text: Record<string, TextSettings | null>; spin: SpinSettings | null;
+    /** The pearl materials' settings (modelPearl.ts), by name: the class's fields over the faction's over the defaults; only those on. */
+    pearl: Record<string, PearlSettings>;
 }
 
 /** Most turns a minute a spin may have (either way). */
@@ -203,6 +206,11 @@ export function parseCatalog(json: unknown): Record<string, ShipModelEntry> {
             if (Object.keys(texts).length) entry.text = texts;
             else delete entry.text;
         }
+        if (entry.pearl !== undefined) {
+            const pearl = parsePearls(entry.pearl);
+            if (Object.keys(pearl).length) entry.pearl = pearl;
+            else delete entry.pearl;
+        }
         if (entry.player !== undefined) {
             const player = parsePlayerEditable(entry.player);
             if (player) entry.player = player;
@@ -243,6 +251,8 @@ export class ShipModelCatalog {
     private factionDecalSets: Record<string, Record<string, DecalOverrides>> = {};
     /** The factions' text defaults ("_factions"' text: modelText.ts). */
     private factionTextSets: Record<string, Record<string, TextOverrides>> = {};
+    /** The factions' pearl defaults ("_factions"' pearl: modelPearl.ts). */
+    private factionPearlSets: Record<string, Record<string, PearlOverrides>> = {};
     /** The factions' player-editable marks ("_factions"' player: playerEditable.ts). */
     private factionPlayers: Record<string, PlayerEditable> = {};
     /** Counts every change (the 3D view lays the camo again on a change: ShipModels3D). */
@@ -263,12 +273,15 @@ export class ShipModelCatalog {
                 this.factionCamos = parseFactionCamo((json as Record<string, unknown> | null)?.[FACTIONS_ENTRY]);
                 this.factionDecalSets = parseFactionDecals((json as Record<string, unknown> | null)?.[FACTIONS_ENTRY]);
                 this.factionTextSets = {};
+                this.factionPearlSets = {};
                 this.factionPlayers = {};
                 const factions = (json as Record<string, unknown> | null)?.[FACTIONS_ENTRY];
                 if (factions && typeof factions === 'object') {
                     for (const [name, entry] of Object.entries(factions as Record<string, { player?: unknown } | null>)) {
                         const texts = parseTexts((entry as { text?: unknown } | null)?.text);
                         if (Object.keys(texts).length) this.factionTextSets[name] = texts;
+                        const pearls = parsePearls((entry as { pearl?: unknown } | null)?.pearl);
+                        if (Object.keys(pearls).length) this.factionPearlSets[name] = pearls;
                         const player = parsePlayerEditable(entry?.player);
                         if (player) this.factionPlayers[name] = player;
                     }
@@ -300,7 +313,8 @@ export class ShipModelCatalog {
         return {
             path: entry.model, scale: entry.scale ?? DEFAULT_MODEL_SCALE, height: entry.height ?? DEFAULT_MODEL_HEIGHT,
             materials: { ...entry.materials }, palette: this.palette(faction),
-            ...this.textureSettings(entry, faction), spin: entry.spin ? { ...entry.spin } : null
+            ...this.textureSettings(entry, faction), spin: entry.spin ? { ...entry.spin } : null,
+            pearl: this.pearlSettings(entry, faction)
         };
     }
 
@@ -331,6 +345,31 @@ export class ShipModelCatalog {
             text[name] = resolveText(factionTexts[name], entry.text?.[name]);
         }
         return { camo, decal, text };
+    }
+
+    /** The pearl materials as they apply (the class's fields over the faction's over the defaults), only those on. */
+    private pearlSettings(entry: ShipModelEntry, faction: string | undefined): Record<string, PearlSettings> {
+        const factionPearls = this.factionPearls(faction), pearl: Record<string, PearlSettings> = {};
+        for (const name of new Set([...Object.keys(factionPearls), ...Object.keys(entry.pearl ?? {})])) {
+            const settings = resolvePearl(factionPearls[name], entry.pearl?.[name]);
+            if (settings) pearl[name] = settings;
+        }
+        return pearl;
+    }
+
+    /** A faction's pearl fields (a copy), by material name; none: {}. */
+    factionPearls(faction: string | undefined): Record<string, PearlOverrides> {
+        return structuredClone(faction ? this.factionPearlSets[faction] ?? {} : {});
+    }
+
+    /** The showcase's change to a faction's pearl fields for a material (null or empty: none). */
+    setFactionPearl(faction: string, material: string, settings: PearlOverrides | null): void {
+        const pearls = this.factionPearls(faction);
+        if (settings && Object.keys(settings).length) pearls[material] = structuredClone(settings);
+        else delete pearls[material];
+        if (Object.keys(pearls).length) this.factionPearlSets[faction] = pearls;
+        else delete this.factionPearlSets[faction];
+        this.version++;
     }
 
     /** A faction's player-editable marks (a copy); none: {}. */

@@ -98,12 +98,29 @@ class ShipCustomization
             if (!is_string($name) || $name === '' || strlen($name) > self::MAX_NAME) return array('Bad material name.', null);
             if (!is_array($fields)) return array('The symbol of ' . $name . ' must be { symbol, colour, clear }.', null);
             foreach ($fields as $field => $value) {
-                if (!in_array($field, array('symbol', 'colour', 'clear', 'text'), true)) return array('A symbol has no ' . $field . ' a player can set.', null);
+                if (!in_array($field, ShipEditorSaving::PLAYER_DECAL_FIELDS, true)) return array('A symbol has no ' . $field . ' a player can set.', null);
                 if (!self::decalFieldAllowed($phpclass, $faction, $name, $field)) return array('The symbol ' . $field . ' of ' . $name . ' is not player-editable on this ship.', null);
                 if ($field === 'symbol' && (!is_int($value) || $value < 0 || $value > self::MAX_SYMBOL)) return array('Symbol of ' . $name . ' must be 0..' . self::MAX_SYMBOL . '.', null);
                 if ($field === 'colour' && (!is_string($value) || !preg_match('/^#[0-9a-fA-F]{6}$/', $value))) return array('Symbol colour of ' . $name . ' must be #rrggbb.', null);
                 if ($field === 'clear' && !is_bool($value)) return array('Transparent background of ' . $name . ' must be true or false.', null);
                 if ($field === 'text' && !ShipEditorSaving::freeText($value)) return array('Text of ' . $name . ' must be at most ' . ShipEditorSaving::TEXT_MAX . ' characters.', null);
+                // a pearl skin's colours (client-ts/renderer/modelPearl.ts): the nose's; the blotch layers' by index 0..3
+                if ($field === 'pearlNose') {
+                    if (!is_string($value) || !preg_match('/^#[0-9a-fA-F]{6}$/', $value)) return array('Nose colour of ' . $name . ' must be #rrggbb.', null);
+                    $value = strtolower($value);
+                }
+                if ($field === 'pearlBlotches') {
+                    if (!is_array($value) || !$value) return array('Blotch colours of ' . $name . ' must be { "0".."3": "#rrggbb" }.', null);
+                    $colours = array();
+                    foreach ($value as $index => $colour) {
+                        if (!in_array((string)$index, array('0', '1', '2', '3'), true) || !is_string($colour) || !preg_match('/^#[0-9a-fA-F]{6}$/', $colour)) {
+                            return array('Blotch colours of ' . $name . ' must be { "0".."3": "#rrggbb" }.', null);
+                        }
+                        $colours[(string)$index] = strtolower($colour);
+                    }
+                    ksort($colours);
+                    $value = (object)$colours; // an object even for layer 0 alone
+                }
                 $out['decal'][$name][$field] = $field === 'colour' ? strtolower($value) : $value;
             }
             if (isset($out['decal'][$name])) ksort($out['decal'][$name]);

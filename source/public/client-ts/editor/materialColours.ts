@@ -76,7 +76,8 @@ export function playerToggleOf(get: () => PlayerEditable | undefined, set: (mark
     };
 }
 
-const FIELD_WORDS: Record<PlayerDecalField, string> = { symbol: 'which symbol', colour: 'the symbol\'s colour', clear: 'the symbol\'s transparent background', text: 'the free text' };
+const FIELD_WORDS: Record<PlayerDecalField, string> = { symbol: 'which symbol', colour: 'the symbol\'s colour', clear: 'the symbol\'s transparent background', text: 'the free text',
+    pearlNose: 'the pearl skin\'s nose colour', pearlBlotches: 'the pearl skin\'s blotch colours' };
 
 /** A player-editable button: lit when a player may set it (refresh: after the marks change elsewhere). */
 export function playerButton(name: string, toggle: PlayerToggle, field?: PlayerDecalField): HTMLButtonElement & { refresh(): void } {
@@ -107,7 +108,13 @@ export function editColours(view: { requestRender(): void }, onChange: (material
     let model: Object3D | null = null;
     const refreshers: (() => void)[] = [];
 
-    const rowFor = (material: ColouredMaterial) => {
+    // a material's name may be on several materials (modelPearl.ts: each part its own copy): listed once, set on all
+    const sameNamed = (material: ColouredMaterial): ColouredMaterial[] =>
+        model && material.name ? modelMaterials(model).filter((m) => m.name === material.name) : [material];
+    const rowFor = (given: ColouredMaterial) => {
+        // the shown model's (the model may be built again: a pearl skin's change)
+        const current = () => sameNamed(given)[0] ?? given;
+        const material = given;
         const row = document.createElement('div');
         row.className = 'se-material';
         const name = document.createElement('span');
@@ -120,10 +127,10 @@ export function editColours(view: { requestRender(): void }, onChange: (material
             summary?.refresh();
         };
         const colour: MaterialColour = {
-            value: () => colourOf(material),
-            own: () => colourOf(material) !== defaultColourOf(material),
+            value: () => colourOf(current()),
+            own: () => colourOf(current()) !== defaultColourOf(current()),
             set: (value) => {
-                material.color.set(value ?? defaultColourOf(material));
+                for (const m of sameNamed(given)) m.color.set(value ?? defaultColourOf(m));
                 if (model) onChange(changedColours(model));
                 view.requestRender();
                 refresh();
@@ -154,7 +161,12 @@ export function editColours(view: { requestRender(): void }, onChange: (material
         list.textContent = '';
         refreshers.length = 0;
         if (!loaded) return;
-        for (const material of modelMaterials(loaded)) list.append(rowFor(material));
+        const names = new Set<string>();
+        for (const material of modelMaterials(loaded)) {
+            if (material.name && names.has(material.name)) continue;
+            names.add(material.name);
+            list.append(rowFor(material));
+        }
     };
 
     return { setModel, refresh: refreshAll };

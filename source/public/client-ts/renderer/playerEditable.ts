@@ -7,12 +7,13 @@
 //
 // - materials: the material colours a player may set;
 // - decal: the symbol fields (renderer/modelDecal.ts) a player may set, by material: which symbol, its colour, and
-//   whether its background is transparent; and text: a text material's free text (renderer/modelText.ts).
+//   whether its background is transparent; and text: a text material's free text (renderer/modelText.ts); and a pearl
+//   material's (renderer/modelPearl.ts) nose colour (pearlNose) and its blotch layers' colours (pearlBlotches).
 // The server checks a customization against the same marks (ShipCustomization::allowed*).
 import { cleanText } from './modelText';
 
 /** The symbol fields a player can be let set. */
-export const PLAYER_DECAL_FIELDS = ['symbol', 'colour', 'clear', 'text'] as const;
+export const PLAYER_DECAL_FIELDS = ['symbol', 'colour', 'clear', 'text', 'pearlNose', 'pearlBlotches'] as const;
 export type PlayerDecalField = typeof PLAYER_DECAL_FIELDS[number];
 
 /** A level's player-editable marks: true (a player may set it) or false (may not); left out: the level under it's. */
@@ -81,8 +82,11 @@ export function materialPlayerEditable(name: string, faction: PlayerEditable | u
     return isPlayerEditable(name, undefined, faction, own);
 }
 
-/** A player's settings of one material's symbol (which, its colour, its background cleared) or its free text (modelText.ts). */
-export interface DecalCustomization { symbol?: number; colour?: string; clear?: boolean; text?: string }
+/**
+ * A player's settings of one material's symbol (which, its colour, its background cleared), its free text (modelText.ts)
+ * or its pearl skin's colours (modelPearl.ts: the nose's, the blotch layers' by index "0".."3").
+ */
+export interface DecalCustomization { symbol?: number; colour?: string; clear?: boolean; text?: string; pearlNose?: string; pearlBlotches?: Record<string, string> }
 
 /** A player's customization of one ship (sent with the ship, ShipCustomization.php): material colours, symbols. */
 export interface ShipCustomization { materials?: Record<string, string>; decal?: Record<string, DecalCustomization> }
@@ -107,6 +111,15 @@ export function parseCustomization(given: unknown): ShipCustomization {
             if (typeof fields.colour === 'string' && /^#[0-9a-f]{6}$/i.test(fields.colour)) own.colour = fields.colour.toLowerCase();
             if (typeof fields.clear === 'boolean') own.clear = fields.clear;
             if (typeof fields.text === 'string') own.text = cleanText(fields.text);
+            if (typeof fields.pearlNose === 'string' && /^#[0-9a-f]{6}$/i.test(fields.pearlNose)) own.pearlNose = fields.pearlNose.toLowerCase();
+            // by layer index (the server may store layer "0" alone as a list)
+            if (fields.pearlBlotches && typeof fields.pearlBlotches === 'object') {
+                const blotches: Record<string, string> = {};
+                for (const [index, colour] of Object.entries(fields.pearlBlotches as Record<string, unknown>)) {
+                    if (/^[0-3]$/.test(index) && typeof colour === 'string' && /^#[0-9a-f]{6}$/i.test(colour)) blotches[index] = colour.toLowerCase();
+                }
+                if (Object.keys(blotches).length) own.pearlBlotches = blotches;
+            }
             if (Object.keys(own).length) decal[name] = own;
         }
         if (Object.keys(decal).length) out.decal = decal;
