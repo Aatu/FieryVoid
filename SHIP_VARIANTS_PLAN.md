@@ -102,6 +102,112 @@ systems and ships that are hard to express are locked.
 
 ---
 
+# Step 4: database schema (DRAFT for review, 2026-12-14)
+
+Nothing here is applied yet. Migration file when agreed: `db/shipVariants.sql` (plus the same tables in
+`db/emptyDatabase.sql`), InnoDB, utf8mb4.
+
+## What exists
+
+- `player.accesslevel`: 1 by default, 5 = admin (`changeUser.php`), kept in `$_SESSION["access"]`. No
+  other permission system.
+- Games build ships from `tac_ship.phpclass` (`DBManager` getShips/getTacShips: `new $phpclass(...)`),
+  saved fleets from `tac_saved_ship.phpclass`, posted fleets through `ShipPayload::buildShip` /
+  `Manager::getSavedShipsFromJSON`.
+- The client takes each ship's static data (systems' names, stats, arcs) from `staticShips[faction][phpclass]`
+  (`gamedata.mergeStaticShips`, the generated `static/json` bundles).
+
+## Tables
+
+```sql
+-- A variant: its identity, owner and which version is official. Never deleted (games keep using its
+-- versions); "deleted" only hides it from the owner's list and the lobby.
+CREATE TABLE `ship_variant` (
+  `id`                  int(11)      NOT NULL AUTO_INCREMENT,
+  `base_class`          varchar(45)  NOT NULL,           -- the PHP class, as in tac_ship.phpclass
+  `name`                varchar(100) NOT NULL,           -- shown in the lobby: "G'Karith Refit"
+  `owner_id`            int(11)      NOT NULL,           -- player.id
+  `latest_version_id`   int(11)      DEFAULT NULL,       -- what the owner plays and edits
+  `official_version_id` int(11)      DEFAULT NULL,       -- set by an admin; what everyone else buys
+  `promoted_by`         int(11)      DEFAULT NULL,
+  `promoted_at`         datetime     DEFAULT NULL,
+  `broken`              varchar(500) DEFAULT NULL,       -- the latest check's errors after a base class change; NULL = fine
+  `deleted`             tinyint(1)   NOT NULL DEFAULT 0,
+  `created_at`          datetime     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `owner` (`owner_id`),
+  KEY `official` (`official_version_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Every save: an immutable version. Rows are only ever inserted (no UPDATE or DELETE in the code).
+CREATE TABLE `ship_variant_version` (
+  `id`          int(11)      NOT NULL AUTO_INCREMENT,  -- what a game stores
+  `variant_id`  int(11)      NOT NULL,
+  `version_no`  int(11)      NOT NULL,                 -- 1, 2, 3... within the variant
+  `definition`  mediumtext   NOT NULL,                 -- the JSON ShipVariant takes; checked before insert
+  `def_hash`    char(64)     NOT NULL,                 -- sha256 of the definition: a save that changes nothing adds no version
+  `created_by`  int(11)      NOT NULL,
+  `created_at`  datetime     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `note`        varchar(255) DEFAULT NULL,             -- the owner's change note
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `variant_no` (`variant_id`, `version_no`),
+  CONSTRAINT `fk_version_variant` FOREIGN KEY (`variant_id`) REFERENCES `ship_variant` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Permissions by name, so making variants does not need a new accesslevel number.
+CREATE TABLE `player_permission` (
+  `player_id`  int(11)     NOT NULL,
+  `permission` varchar(32) NOT NULL,                  -- 'make_variants'
+  `granted_by` int(11)     NOT NULL,
+  `granted_at` datetime    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`player_id`, `permission`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- The game snapshot: a ship bought as a variant records the version. phpclass stays the base class, so
+-- everything that reads phpclass (stats, the AI, faction checks) keeps working.
+ALTER TABLE `tac_ship`       ADD COLUMN `variantversionid` int(11) DEFAULT NULL;
+ALTER TABLE `tac_saved_ship` ADD COLUMN `variantversionid` int(11) DEFAULT NULL;
+```
+
+## Rules the server keeps
+
+- **Building**: a ship row with `variantversionid` is built with `ShipVariant::build(definition, id,
+  playerid, name, slot)`, otherwise `new $phpclass(...)` as today. Versions are read once per request
+  (one query for all the game's version ids) and cached. The version's `base` must equal the row's
+  `phpclass`.
+- **Who may make**: the `make_variants` permission or accesslevel 5. **Promote**: accesslevel 5 only;
+  promoting sets `official_version_id` to a chosen version (normally the latest). The owner's later saves
+  do not change the official version until an admin promotes again.
+- **Who may buy**: the owner, any version of their own variants; everyone else, `official_version_id`
+  only. Checked when the fleet is submitted (the posted fleet names the version id), not trusted from
+  the client. A variant marked `broken` cannot be bought.
+- **Saving a version**: the definition must pass `ShipVariant::check()`; `add` ids must not reuse an id
+  that an earlier version of the same variant added and a later one dropped (read from the old
+  versions); limits: 64 KB per definition, 50 variants per player, 500 versions per variant.
+- **Base class changes**: a script (and the editor on open) re-checks every variant's latest and
+  official versions and writes `broken`. Running games are not checked: they keep their version, and
+  only an error in building it (a removed class) would stop them, as for any PHP ship today.
+
+## The client
+
+The ship's static data comes from `staticShips[faction][phpclass]`, which for a variant is the WRONG
+ship. Proposed: a variant ship's gamedata names its `variantVersionId`, and the client keys its
+blueprint as `phpclass + '#' + variantVersionId`; the server sends those blueprints with the gamedata
+(and the lobby fetches them for the buy list) through the existing `mergeStaticShips`. Details in step 4b.
+
+## Open questions for the review
+
+1. **Official variants**: a flag on the owner's variant (as drafted: `official_version_id`), or does
+   promotion copy it into an admin-owned variant, so the owner can no longer affect it at all?
+2. **Playtesting with others**: may only the owner buy an unofficial variant (as drafted), or also players
+   the owner names (a `ship_variant_tester` table), or anyone in a game the owner created?
+3. **Permissions**: a new `player_permission` table (as drafted), or reuse `accesslevel` (e.g. 3 =
+   may make variants)? The table keeps admin and variant-maker separate and is easy to extend.
+4. **Faction**: a variant stays in its base class's faction (as drafted). Should it be allowed to set
+   another faction (a "custom" faction for test ships)?
+
+---
+
 # Step 1: explicit system ids
 
 **Status: done (2026-12-14), branch `server-shipeditor`.** Results at the end of this section.
