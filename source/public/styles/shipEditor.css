@@ -778,6 +778,10 @@ body.se-variant-mode #shipWindowsReact [data-ship-window] {
   color: #ff8a80;
 }
 .se-variant-chart-location h4 {
+  /* a fixed height: the ↺ that shows on a changed section must not push the bands down */
+  display: flex;
+  align-items: center;
+  height: 18px;
   margin: 8px 0 2px;
   font-size: 12px;
 }
@@ -790,9 +794,11 @@ body.se-variant-mode #shipWindowsReact [data-ship-window] {
   align-items: center;
   gap: 4px;
   margin: 2px 0;
+  min-height: 24px;
   max-width: 520px;
   padding-left: 4px;
   border-left: 2px solid transparent;
+  box-sizing: border-box;
 }
 .se-variant-chart-row.is-changed {
   border-left-color: var(--fv-accent);
