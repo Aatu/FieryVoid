@@ -108,6 +108,7 @@ class ShipVariant
             elseif ($why === null && ($where = $variant->findReference($ship, $system)) !== null) $why = "the ship class links it from $where";
             $systems[] = array(
                 'id' => $id, 'class' => $class, 'name' => $system->displayName ?? $system->name ?? $class,
+                'hitChartName' => $system->hitChartName ?? null, //the hit chart may name it by this too (getSystemsByNameLoc)
                 'location' => $loc, 'args' => $args, 'params' => self::paramsOf($class), 'locked' => $why,
             );
         }
@@ -130,6 +131,17 @@ class ShipVariant
             $out[$reflection->getName()] = self::paramsOf($reflection->getName());
         }
         ksort($out);
+        return $out;
+    }
+
+    /** The names a hit chart can use for a system of each class systemClasses() lists: [displayName, hitChartName|null]
+        as the class declares them (getSystemsByNameLoc matches either). */
+    public static function systemClassNames() {
+        $out = array();
+        foreach (array_keys(self::systemClasses()) as $class) {
+            $d = (new ReflectionClass($class))->getDefaultProperties();
+            $out[$class] = array($d['displayName'], $d['hitChartName'] ?? null);
+        }
         return $out;
     }
 

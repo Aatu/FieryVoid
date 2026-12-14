@@ -2,11 +2,13 @@
 // make ship variants (window.editorCanMakeVariants): the shown class's systems with their constructor
 // arguments, to remove, change, replace (another class under the same id) or add systems, and its ship
 // values; Check asks the server for every problem; Save makes a new variant or a new version of the one
-// picked. The draft and the definition it makes are variantModel.ts; the server's side is
-// shipVariantEdit.php (ShipVariantStore::editorRequest). Hit chart editing: step 5c.
+// picked. The hit chart: each location's rows (highest roll, system name), names offered from the systems
+// there. A variant the server finds broken against today's classes is marked in the list, and picking it
+// shows its problems. The draft and the definition it makes are variantModel.ts; the server's side is
+// shipVariantEdit.php (ShipVariantStore::editorRequest).
 import {
     SHIP_VALUE_KINDS, VariantDraft, formatArg, parseArg, startArgs,
-    type DescribedShip, type DescribedSystem, type VariantDefinition, type VariantParam,
+    type ClassNames, type DescribedShip, type HitChart, type DescribedSystem, type VariantDefinition, type VariantParam,
 } from './variantModel';
 
 /** A request to shipVariantEdit.php: the HTTP status and the JSON reply. */
@@ -24,7 +26,7 @@ export const postVariantRequest: VariantRequest = async (action, body = {}) => {
 };
 
 /** One of the player's variants, as "mine" lists it. */
-export interface MyVariant { id: number; name: string; base: string; broken: string | null; latestVersionId: number | null; versions: number; definition: VariantDefinition | null }
+export interface MyVariant { id: number; name: string; base: string; problems: string[]; latestVersionId: number | null; versions: number; definition: VariantDefinition | null }
 
 /** Hull locations by number, as the game names them. */
 const LOCATION_NAMES: Readonly<Record<number, string>> = { 0: 'Primary', 1: 'Front', 2: 'Aft', 3: 'Left', 4: 'Right', 31: 'Front left', 32: 'Front right', 41: 'Aft left', 42: 'Aft right' };
@@ -83,6 +85,7 @@ export function editVariant({ root, request = postVariantRequest }: VariantPanel
     let draft: VariantDraft | null = null;
     let mine: MyVariant[] | null = null;
     let classes: Record<string, VariantParam[]> | null = null;
+    let classNames: ClassNames = {};
     let picked: MyVariant | null = null; //null: a new variant
     let name = '';
     let note = '';
@@ -121,14 +124,18 @@ export function editVariant({ root, request = postVariantRequest }: VariantPanel
         name = variant ? variant.name : '';
         note = '';
         draft = new VariantDraft(described, variant?.definition ?? null);
-        messages = [];
+        //a broken variant: what today's classes find wrong with it, to fix and save
+        messages = variant?.problems.length ? variant.problems.map((text) => ({ text, error: true })) : [];
         render();
+        //the class names the hit chart's name lists need, for replaced and added systems
+        if (variant?.definition?.add?.length || variant?.definition?.replace) void ensureClasses().then(() => renderChart());
     }
 
     async function ensureClasses() {
         if (classes) return classes;
         const r = await request('classes');
         classes = r.status === 200 ? (r.body.classes as Record<string, VariantParam[]>) : {};
+        classNames = r.status === 200 ? ((r.body.names ?? {}) as ClassNames) : {};
         return classes;
     }
 
@@ -143,7 +150,7 @@ export function editVariant({ root, request = postVariantRequest }: VariantPanel
         const select = el('select', 'se-variant-pick');
         select.append(new Option('New variant', ''));
         for (const v of (mine ?? []).filter((x) => x.base === described!.base)) {
-            select.append(new Option(`${v.name} (v${v.versions})${v.broken ? ' - broken' : ''}`, String(v.id)));
+            select.append(new Option(`${v.name} (v${v.versions})${v.problems.length ? ' - broken' : ''}`, String(v.id)));
         }
         select.value = picked ? String(picked.id) : '';
         select.addEventListener('change', () => pick((mine ?? []).find((v) => String(v.id) === select.value) ?? null));
@@ -185,6 +192,8 @@ export function editVariant({ root, request = postVariantRequest }: VariantPanel
             body.append(group);
         }
         body.append(addRow());
+        body.append(el('h3', 'se-variant-title', 'Hit chart'), chartBox);
+        renderChart();
 
         const noteInput = el('input', 'se-variant-note');
         noteInput.placeholder = 'Note for this version (optional)';
@@ -192,6 +201,64 @@ export function editVariant({ root, request = postVariantRequest }: VariantPanel
         noteInput.addEventListener('input', () => { note = noteInput.value; });
         body.append(noteInput, el('div', 'se-variant-buttons'));
         body.lastElementChild!.append(button('Check', () => void check()), button(picked ? 'Save version' : 'Save new variant', () => void save(), 'se-save'));
+    }
+
+    const chartBox = el('div', 'se-variant-chart');
+
+    /** The hit chart: per location its rows (highest roll, name); any change rewrites the draft's chart. */
+    function renderChart() {
+        chartBox.textContent = '';
+        if (!draft) return;
+        const d = draft;
+        const chart = d.chart();
+        const write = (next: HitChart) => { d.setChart(next); renderChart(); };
+        for (const [loc, rows] of Object.entries(chart)) {
+            const group = el('div', 'se-variant-chart-location');
+            group.dataset.location = loc;
+            group.append(el('h4', '', locationName(Number(loc))));
+            const listId = `seVariantChartNames${loc}`;
+            const list = el('datalist');
+            list.id = listId;
+            for (const n of d.chartNames(Number(loc), classNames)) list.append(new Option(n, n));
+            group.append(list);
+            const entries = Object.entries(rows).sort((a, b) => Number(a[0]) - Number(b[0]));
+            entries.forEach(([roll, name], i) => {
+                const row = el('div', 'se-variant-chart-row');
+                const rollInput = el('input', 'se-variant-roll');
+                rollInput.type = 'number'; rollInput.min = '1'; rollInput.max = '20';
+                rollInput.value = roll;
+                rollInput.title = 'Highest roll that hits this';
+                const nameInput = el('input', 'se-variant-chart-name');
+                nameInput.value = name;
+                nameInput.setAttribute('list', listId);
+                const rewrite = (drop = false) => {
+                    const next: HitChart = { ...chart, [loc]: {} };
+                    entries.forEach(([r, n], j) => {
+                        if (j === i) {
+                            if (!drop && rollInput.value.trim() !== '') next[loc]![String(Number(rollInput.value))] = nameInput.value;
+                        } else next[loc]![r] = n;
+                    });
+                    write(next);
+                };
+                rollInput.addEventListener('change', () => rewrite());
+                nameInput.addEventListener('change', () => rewrite());
+                row.append(rollInput, nameInput, button('×', () => rewrite(true), 'se-small se-variant-chart-drop'));
+                group.append(row);
+            });
+            group.append(button('+ row', () => {
+                //a new row at the first free roll below 20 (or 20 when the location has none)
+                let roll = 20;
+                while (roll > 1 && rows[String(roll)] !== undefined) roll--;
+                write({ ...chart, [loc]: { ...rows, [String(roll)]: 'Structure' } });
+            }));
+            chartBox.append(group);
+        }
+        const warnings = d.chartWarnings(classNames);
+        if (warnings.length) chartBox.append(el('p', 'se-help se-variant-warning', 'Names no system there: ' + warnings.map((w) => {
+            const [loc, ...name] = w.split(': ');
+            return `${locationName(Number(loc))}: ${name.join(': ')}`;
+        }).join(', ')));
+        chartBox.append(button("Use the class's hit chart", () => { d.resetChart(); renderChart(); }));
     }
 
     function systemRow(s: DescribedSystem): HTMLElement {
@@ -210,7 +277,7 @@ export function editVariant({ root, request = postVariantRequest }: VariantPanel
             return row;
         }
         if (state === 'removed') {
-            row.append(button('Restore', () => { d.restore(s.id); row.replaceWith(systemRow(s)); }));
+            row.append(button('Restore', () => { d.restore(s.id); row.replaceWith(systemRow(s)); renderChart(); }));
             return row;
         }
         if (state === 'replaced') {
@@ -227,11 +294,12 @@ export function editVariant({ root, request = postVariantRequest }: VariantPanel
             }));
         }
         const actions = el('div', 'se-variant-actions');
-        actions.append(button('Remove', () => { d.remove(s.id); row.replaceWith(systemRow(s)); }));
-        if (state !== 'kept') actions.append(button('Undo', () => { d.restore(s.id); row.replaceWith(systemRow(s)); }));
+        actions.append(button('Remove', () => { d.remove(s.id); row.replaceWith(systemRow(s)); renderChart(); }));
+        if (state !== 'kept') actions.append(button('Undo', () => { d.restore(s.id); row.replaceWith(systemRow(s)); renderChart(); }));
         actions.append(button('Replace…', () => void classPicker(actions, (cls, params) => {
             d.replace(s.id, cls, startArgs(params));
             row.replaceWith(systemRow(s));
+            renderChart();
         })));
         row.append(actions);
         return row;
@@ -249,7 +317,7 @@ export function editVariant({ root, request = postVariantRequest }: VariantPanel
             row.insertBefore(argFields(c[a.class] ?? [], a.args, (args) => d.setAdded(id, args)), row.lastElementChild);
         });
         const actions = el('div', 'se-variant-actions');
-        actions.append(button('Remove', () => { d.dropAdded(id); row.remove(); }));
+        actions.append(button('Remove', () => { d.dropAdded(id); row.remove(); renderChart(); }));
         row.append(actions);
         return row;
     }

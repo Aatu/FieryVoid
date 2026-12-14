@@ -133,7 +133,21 @@ systems and ships that are hard to express are locked.
      DOM against a fake server; mutation-checked). **Not checked in a browser**: the local site serves
      the main checkout. Not yet: a 3D/ship-window preview of the draft (the check reply carries the
      built ship as `blueprint`, unused so far).
-   - **5c**: hit chart editing, and listing broken variants to their owners.
+   - **5c - done (2026-12-14).** **Hit chart**: the panel lists each location's rows (highest roll, name),
+     to rename, drop, add ("+ row") or reset to the class's chart. The name fields offer the names that
+     resolve there in the draft: Structure, Primary off the primary section, the systems there by
+     displayName/hitChartName (replaced and added ones by their class's names, which "classes" now
+     returns as `names`). A warning lists entries that name nothing there, except the class's own broken
+     entries (the server's rule) and `loc:name`/`TAG:` entries. `VariantDraft.chart/setChart/resetChart/
+     chartNames/chartWarnings`; a chart set back to the class's is not written. **Broken variants**:
+     `ShipVariantStore::recheck()` checks a variant's latest version against today's classes and records
+     the problems in `ship_variant.broken` (null = fine). The editor's "mine" rechecks every variant it
+     lists and returns `problems`; a broken one is marked in the panel's list, and picking it shows the
+     problems to fix. Saving a version that passes clears the flag. After a deploy that changes classes,
+     run `scripts/shipvariants/checkShipVariants.php` (all variants; exit 1 if any is broken; env
+     FV_DB_* for local Docker). The lobby already leaves broken variants out. Tests:
+     `tests/client/variantEditor.test.ts`, `tests/server/shipVariantStore.php` (mutation-checked).
+     **Not checked in a browser** (the local site serves the main checkout).
 
 ---
 

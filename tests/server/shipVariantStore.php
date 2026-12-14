@@ -237,6 +237,29 @@ check('editor save: a new version', $st === 200 && $r['version'] !== $made2['ver
 list($st, $r) = $ask($B, array('action' => 'save', 'variant' => $made2['variant'], 'definition' => $v1));
 check("editor save: another's variant is refused with the reason", $st === 422 && strpos(implode(';', $r['errors']), 'only its owner') !== false);
 check('editor: a request without a definition is refused', $ask($A, array('action' => 'check'))[0] === 422);
+list($st, $r) = $ask($A, array('action' => 'classes'));
+check('editor classes: parameters, and the names a hit chart can use', $st === 200 && $r['classes']['LightPulse'][0]['name'] === 'armour'
+    && $r['names']['LightPulse'][0] === (new LightPulse(1, 1, 1, 0, 0))->displayName);
+
+// ------------------------------------------------------------------ broken variants (step 5c)
+//a version that no longer checks out (as after an upstream change of its base class): written past the checks
+$bad = array('base' => 'Gkarith', 'change' => array(99 => array('args' => array(4, 12, 0, 5, 1))));
+$badJson = json_encode($bad);
+$db->insertShipVariantVersion($made2['variant'], $A, $badJson, hash('sha256', $badJson), null);
+list($st, $r) = $ask($A, array('action' => 'mine'));
+$m = array_column($r['variants'], null, 'id');
+check('mine rechecks: a variant whose latest version fails lists its problems', count($m[$made2['variant']]['problems']) === 1
+    && strpos($m[$made2['variant']]['problems'][0], 'has no system 99') !== false && $m[$made['variant']]['problems'] === array());
+check('... and records it as broken', strpos((string)$db->getShipVariant($made2['variant'])['broken'], 'has no system 99') !== false
+    && $db->getShipVariant($made['variant'])['broken'] === null);
+mysqli_query($raw, "UPDATE tac_game SET status = 'LOBBY' WHERE id = " . GAME);
+$offered = Manager::getShipVariantBlueprints(GAME, $A)['buyable'][ShipVariantStore::POOL];
+check('a broken variant is not offered in the lobby', !array_filter(array_keys($offered), function ($k) use ($db, $made2) {
+    return $k === ShipVariantStore::blueprintKey('Gkarith', $db->getShipVariant($made2['variant'])['latest_version_id']); }) && count($offered) > 0);
+$store->save($A, $made2['variant'], $v2);
+check('saving a fixed version clears it', $db->getShipVariant($made2['variant'])['broken'] === null);
+$store->recheck($db->getShipVariant($made2['variant']));
+check('recheck of a fine variant leaves it fine', $db->getShipVariant($made2['variant'])['broken'] === null);
 
 echo $failed ? "\n$failed check(s) FAILED\n" : "\nall checks passed\n";
 exit($failed ? 1 : 0);

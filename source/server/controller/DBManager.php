@@ -6159,6 +6159,25 @@ public function setLastTimeChatChecked($userid, $gameid)
 
     /** A new version (the next version_no) and the variant's latest_version_id moved to it; returns its id.
         Run inside a transaction: the variant row is locked while the number is taken. */
+    /** Marks a variant broken (its latest version's problems, as text) or fine (null). */
+    public function setShipVariantBroken($variantId, $problems)
+    {
+        $stmt = $this->connection->prepare("UPDATE ship_variant SET broken = ? WHERE id = ?");
+        if (!$stmt) throw new Exception("setShipVariantBroken: prepare failed: " . $this->connection->error);
+        $variantId = (int)$variantId;
+        $stmt->bind_param('si', $problems, $variantId);
+        $stmt->execute();
+        $stmt->close();
+    }
+
+    /** Every variant that is not deleted, as getShipVariant gives them. */
+    public function getAllShipVariants()
+    {
+        $out = array();
+        foreach ($this->query("SELECT id FROM ship_variant WHERE deleted = 0 ORDER BY id") as $row) $out[] = $this->getShipVariant((int)$row->id);
+        return $out;
+    }
+
     public function insertShipVariantVersion($variantId, $playerId, $json, $hash, $note)
     {
         $variantId = (int)$variantId;

@@ -53,6 +53,18 @@ class ShipVariantStore
         return array('variant' => $variantId, 'version' => $versionId);
     }
 
+    /** Checks a variant's latest version against today's classes and records the result in `broken`
+        (SHIP_VARIANTS_PLAN.md: a broken variant cannot be bought until its owner saves a fixed version).
+        Returns the problems (none: an empty array). */
+    public function recheck(array $variant)
+    {
+        $versions = $this->db->getShipVariantDefinitions($variant['id']);
+        $problems = $versions ? ShipVariant::check(end($versions)['definition']) : array('it has no version');
+        $text = $problems ? mb_substr(implode('; ', $problems), 0, 500) : null;
+        if ($text !== $variant['broken']) $this->db->setShipVariantBroken($variant['id'], $text);
+        return $problems;
+    }
+
     /** A new version of the player's own variant; returns its id (the latest's when nothing changed). */
     public function save($playerId, $variantId, array $definition, $note = null)
     {
@@ -65,11 +77,15 @@ class ShipVariantStore
         $versions = $this->db->getShipVariantDefinitions($variantId);
         $this->refuseUnless(count($versions) < self::MAX_VERSIONS_PER_VARIANT, 'this variant has ' . self::MAX_VERSIONS_PER_VARIANT . ' versions already');
         $json = $this->checkedJson($definition, $versions);
-        if ($versions && end($versions)['hash'] === hash('sha256', $json)) return $variant['latest_version_id'];
+        if ($versions && end($versions)['hash'] === hash('sha256', $json)) {
+            if ($variant['broken'] !== null) $this->db->setShipVariantBroken($variantId, null); //it checks out now
+            return $variant['latest_version_id'];
+        }
 
         $this->db->startTransaction();
         try {
             $versionId = $this->db->insertShipVariantVersion($variantId, (int)$playerId, $json, hash('sha256', $json), $this->cleanNote($note));
+            if ($variant['broken'] !== null) $this->db->setShipVariantBroken($variantId, null); //the new version passed every check
             $this->db->endTransaction(false, true);
         } catch (\Throwable $e) {
             $this->db->endTransaction(true);
@@ -83,7 +99,8 @@ class ShipVariantStore
          describe {phpclass}                 a class as the editor shows it (ShipVariant::describe)
          classes                             the system classes it offers to add (ShipVariant::systemClasses)
          check    {definition, name?}        every problem, and the ship it builds as the lobby would list it
-         mine                                the player's variants, each with its latest definition
+         mine                                the player's variants, each with its latest definition and its problems
+                                             against today's classes (rechecked: `broken` updated)
          create   {name, definition, note?}  a new variant: {variant, version}
          save     {variant, definition, note?}  a new version of one: {version} */
     public function editorRequest($playerId, $input)
@@ -100,7 +117,7 @@ class ShipVariantStore
                     }
                     return array(200, ShipVariant::describe($class));
                 case 'classes':
-                    return array(200, array('classes' => self::cachedSystemClasses()));
+                    return array(200, self::cachedSystemClasses());
                 case 'check':
                     $definition = $this->definitionOf($input);
                     $errors = ShipVariant::check($definition);
@@ -114,7 +131,8 @@ class ShipVariantStore
                     $out = array();
                     foreach ($this->db->getShipVariantsOwnedBy($playerId) as $v) {
                         $versions = $this->db->getShipVariantDefinitions($v['id']);
-                        $out[] = array('id' => $v['id'], 'name' => $v['name'], 'base' => $v['base_class'], 'broken' => $v['broken'],
+                        $problems = $this->recheck($v);
+                        $out[] = array('id' => $v['id'], 'name' => $v['name'], 'base' => $v['base_class'], 'problems' => $problems,
                             'latestVersionId' => $v['latest_version_id'], 'versions' => count($versions),
                             'definition' => $versions ? end($versions)['definition'] : null);
                     }
@@ -135,12 +153,12 @@ class ShipVariantStore
     private static function cachedSystemClasses()
     {
         $apcu = function_exists('apcu_fetch') && function_exists('apcu_store') && filter_var(ini_get('apc.enabled'), FILTER_VALIDATE_BOOLEAN);
-        $key = (method_exists('Manager', 'getCachePrefix') ? Manager::getCachePrefix() : '') . 'shipVariantSystemClasses';
+        $key = (method_exists('Manager', 'getCachePrefix') ? Manager::getCachePrefix() : '') . 'shipVariantSystemClasses2';
         if ($apcu) {
             $hit = apcu_fetch($key, $ok);
-            if ($ok && is_array($hit)) return $hit;
+            if ($ok && is_array($hit) && isset($hit['classes'])) return $hit;
         }
-        $classes = ShipVariant::systemClasses();
+        $classes = array('classes' => ShipVariant::systemClasses(), 'names' => ShipVariant::systemClassNames());
         if ($apcu) apcu_store($key, $classes, 6 * 3600);
         return $classes;
     }

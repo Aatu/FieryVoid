@@ -10,7 +10,7 @@ export interface VariantParam { name: string; default?: unknown }
 
 /** A class's system as describe() gives it. `locked`: why a variant may not touch it, or null. */
 export interface DescribedSystem {
-    id: number; class: string; name: string; location: number;
+    id: number; class: string; name: string; hitChartName?: string | null; location: number;
     args: unknown[] | null; params: VariantParam[]; locked: string | null;
 }
 
@@ -33,6 +33,24 @@ export interface VariantDefinition {
     change?: Record<string, { args: unknown[] }>;
     replace?: Record<string, ReplacedSystem>;
     add?: AddedSystem[];
+}
+
+/** A hit chart: location -> highest roll (1..20) -> the system name a hit there finds. */
+export type HitChart = Record<string, Record<string, string>>;
+
+/** A system class's names a hit chart can use: [displayName, hitChartName | null] ("classes" reply's `names`). */
+export type ClassNames = Record<string, [string, string | null]>;
+
+/** A hit chart as PHP's JSON gives it (a list when the locations are 0..n, else an object), keyed by location. */
+export function normalizeChart(raw: unknown): HitChart {
+    const out: HitChart = {};
+    if (!raw || typeof raw !== 'object') return out;
+    for (const [loc, rows] of Object.entries(raw as Record<string, unknown>)) {
+        if (!rows || typeof rows !== 'object') continue;
+        out[loc] = {};
+        for (const [roll, name] of Object.entries(rows as Record<string, unknown>)) out[loc]![roll] = String(name);
+    }
+    return out;
 }
 
 /** Ids a variant's added systems take (ShipClasses MAX_CLASS_SYSTEM_ID + 1 .. MAX_SYSTEM_ID). */
@@ -77,8 +95,8 @@ export class VariantDraft {
     private replaced = new Map<number, ReplacedSystem>();
     private added: AddedSystem[] = [];
     private values: Record<string, unknown> = {};
-    /** The hit chart as the loaded definition had it (edited in step 5c): carried over as it is. */
-    private hitChart: unknown = undefined;
+    /** The draft's own hit chart; undefined: the class's. */
+    private hitChart: HitChart | undefined = undefined;
 
     constructor(described: DescribedShip, definition?: VariantDefinition | null) {
         this.described = described;
@@ -88,7 +106,7 @@ export class VariantDraft {
         for (const [id, r] of Object.entries(definition.replace ?? {})) this.replaced.set(Number(id), r);
         this.added = (definition.add ?? []).map((a) => ({ ...a }));
         for (const [name, value] of Object.entries(definition.ship ?? {})) {
-            if (name === 'hitChart') this.hitChart = value;
+            if (name === 'hitChart') this.hitChart = normalizeChart(value);
             else this.values[name] = value;
         }
     }
@@ -183,6 +201,54 @@ export class VariantDraft {
         if (!(name in SHIP_VALUE_KINDS)) throw new Error(`${name} is not a ship value a variant sets`);
         if (same(value, this.described.ship[name])) delete this.values[name];
         else this.values[name] = value;
+    }
+
+    /** The hit chart in the draft (the class's when not set). */
+    chart(): HitChart {
+        return this.hitChart ?? normalizeChart(this.described.ship.hitChart);
+    }
+
+    /** Sets the hit chart; the class's own chart clears it. */
+    setChart(chart: HitChart): void {
+        this.hitChart = same(normalizeChart(chart), normalizeChart(this.described.ship.hitChart)) ? undefined : normalizeChart(chart);
+    }
+
+    resetChart(): void { this.hitChart = undefined; }
+
+    /** The names a hit chart entry at a location can use: the systems there in the draft (removed ones out,
+     *  replacements and added ones by their class's names), Structure, and Primary off the primary section. */
+    chartNames(loc: number, classNames: ClassNames = {}): string[] {
+        const names: string[] = ['Structure'];
+        if (loc !== 0) names.push('Primary');
+        const push = (...n: (string | null | undefined)[]) => { for (const x of n) if (x) names.push(x); };
+        for (const s of this.described.systems) {
+            const r = this.replaced.get(s.id);
+            const at = r?.location ?? s.location;
+            if (at !== loc || this.removed.has(s.id)) continue;
+            if (r) push(...(classNames[r.class] ?? [r.class]));
+            else push(s.name, s.hitChartName);
+        }
+        for (const a of this.added) if (a.location === loc) push(...(classNames[a.class] ?? [a.class]));
+        return [...new Set(names)];
+    }
+
+    /** Hit chart entries that name nothing at their location, as "2: Thruster" - a hint; the server's check is
+     *  the judge. Like it, an entry the class's own chart has there and cannot resolve either is let be
+     *  (already broken in the class), and loc:name and TAG: entries are left to it. */
+    chartWarnings(classNames: ClassNames = {}): string[] {
+        const out: string[] = [];
+        const plain = new VariantDraft(this.described);
+        const classChart = plain.chart();
+        for (const [loc, rows] of Object.entries(this.chart())) {
+            const inClassChart = new Set(Object.values(classChart[loc] ?? {}).map((n) => n.toLowerCase()));
+            const known = new Set(this.chartNames(Number(loc), classNames).map((n) => n.toLowerCase()));
+            const knownInClass = new Set(plain.chartNames(Number(loc)).map((n) => n.toLowerCase()));
+            for (const name of new Set(Object.values(rows))) {
+                if (name.includes(':') || known.has(name.toLowerCase()) || (inClassChart.has(name.toLowerCase()) && !knownInClass.has(name.toLowerCase()))) continue;
+                out.push(`${loc}: ${name}`);
+            }
+        }
+        return out;
     }
 
     /** The definition, as shipVariantEdit.php check / create / save take it. */

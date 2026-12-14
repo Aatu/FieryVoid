@@ -5,20 +5,23 @@
  * The server side is tests/server/shipVariants.php and shipVariantStore.php.
  */
 import { describe, expect, it } from 'vitest';
-import { VariantDraft, formatArg, parseArg, startArgs, type DescribedShip } from '../../source/public/client-ts/editor/variantModel';
+import { VariantDraft, formatArg, normalizeChart, parseArg, startArgs, type DescribedShip } from '../../source/public/client-ts/editor/variantModel';
 import { argFields, editVariant, type VariantRequest } from '../../source/public/client-ts/editor/variantPanel';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 
 const THRUSTER = [{ name: 'armour' }, { name: 'maxhealth' }, { name: 'powerReq' }, { name: 'output' }, { name: 'direction' }, { name: 'thrustused', default: 0 }];
+const NAMES = { LightPulse: ['Light Pulse Cannon', null], MediumPulse: ['Medium Pulse Cannon', null], Thruster: ['Thruster', null] };
 const PULSE = [{ name: 'armour' }, { name: 'maxhealth' }, { name: 'powerReq' }, { name: 'startArc' }, { name: 'endArc' }];
 
 /** A G'Karith in short, as describe() gives it. */
 function gkarith(): DescribedShip {
     return {
         base: 'Gkarith', faction: 'Narn Regime',
-        ship: { shipClass: "G'Karith Patrol Cruiser", pointCost: 500, forwardDefense: 15, sideDefense: 16, turncost: 0.66, hitChart: [] },
+        ship: { shipClass: "G'Karith Patrol Cruiser", pointCost: 500, forwardDefense: 15, sideDefense: 16, turncost: 0.66,
+            //as PHP's JSON gives it: a list of locations, each roll -> name
+            hitChart: [{ 8: 'Structure', 20: 'C&C' }, { 6: 'Thruster', 10: 'Light Pulse Cannon', 18: 'Structure', 20: 'Primary' }, { 10: 'Thruster', 20: 'Structure' }] },
         locations: [0, 1, 2],
         systems: [
             { id: 7, class: 'LightPulse', name: 'Light Pulse Cannon', location: 1, args: [2, 4, 2, 270, 90], params: PULSE, locked: null },
@@ -89,11 +92,12 @@ describe('VariantDraft: the definition', () => {
 
     it('a loaded definition round-trips, the hit chart carried over as it is', () => {
         const def = {
-            base: 'Gkarith', ship: { pointCost: 520, hitChart: [{ 20: 'Structure' }] }, remove: [12],
+            base: 'Gkarith', ship: { pointCost: 520, hitChart: { 0: { 20: 'Structure' } } }, remove: [12],
             change: { 9: { args: [4, 12, 0, 5, 1] } }, add: [{ id: 503, class: 'LightPulse', args: [2, 4, 2, 0, 90], location: 2 }],
         };
         const d = new VariantDraft(gkarith(), def);
-        expect(d.definition()).toEqual(def);
+        expect(d.definition()).toEqual({ ...def, ship: { pointCost: 520, hitChart: { 0: { 20: 'Structure' } } } });
+        expect(JSON.parse(JSON.stringify(d.definition()))).toEqual(JSON.parse(JSON.stringify(def)));
         expect(d.add('Thruster', [1, 2, 0, 1, 1], 1)).toBe(504); //after the highest added id
         expect(d.value('pointCost')).toBe(520);
         expect(d.value('sideDefense')).toBe(16);
@@ -142,7 +146,7 @@ describe('the panel: what the player does, as requests', () => {
             log.push({ action, body });
             if (action === 'describe') return { status: 200, body: gkarith() as Any };
             if (action === 'mine') return { status: 200, body: { variants: mine } };
-            if (action === 'classes') return { status: 200, body: { classes: { LightPulse: PULSE, Thruster: THRUSTER } } };
+            if (action === 'classes') return { status: 200, body: { classes: { LightPulse: PULSE, Thruster: THRUSTER, MediumPulse: PULSE }, names: NAMES } };
             if (action === 'check') return { status: 200, body: { errors: (body as Any).definition.remove?.includes(9) ? ['remove 9: a problem'] : [], blueprint: null } };
             if (action === 'create') return { status: 200, body: { variant: 77, version: 1 } };
             if (action === 'save') return { status: 200, body: { version: 2 } };
@@ -221,8 +225,8 @@ describe('the panel: what the player does, as requests', () => {
     });
 
     it("picking one of the player's variants loads it; Save version saves to it", async () => {
-        const mine = [{ id: 5, name: 'Old refit', base: 'Gkarith', broken: null, latestVersionId: 40, versions: 3, definition: { base: 'Gkarith', remove: [12] } },
-            { id: 6, name: 'Other ship', base: 'Bintak', broken: null, latestVersionId: 41, versions: 1, definition: { base: 'Bintak' } }];
+        const mine = [{ id: 5, name: 'Old refit', base: 'Gkarith', problems: [], latestVersionId: 40, versions: 3, definition: { base: 'Gkarith', remove: [12] } },
+            { id: 6, name: 'Other ship', base: 'Bintak', problems: [], latestVersionId: 41, versions: 1, definition: { base: 'Bintak' } }];
         const { root, p, log } = await panel(mine);
         const pick = root.querySelector<HTMLSelectElement>('.se-variant-pick')!;
         expect([...pick.options].map((o) => o.value)).toEqual(['', '5']); //only this class's
@@ -234,4 +238,75 @@ describe('the panel: what the player does, as requests', () => {
         await flush();
         expect(log.find((l) => l.action === 'save')!.body).toEqual({ variant: 5, definition: { base: 'Gkarith', remove: [12] }, note: '' });
     });
+
+    it('a broken variant: marked in the list, its problems shown when picked', async () => {
+        const mine = [{ id: 5, name: 'Old refit', base: 'Gkarith', problems: ['change 99: the ship has no system 99'], latestVersionId: 40, versions: 3,
+            definition: { base: 'Gkarith', change: { 99: { args: [1] } } } }];
+        const { root } = await panel(mine);
+        const pick = root.querySelector<HTMLSelectElement>('.se-variant-pick')!;
+        expect(pick.options[1]!.textContent).toMatch(/broken/);
+        pick.value = '5';
+        pick.dispatchEvent(new Event('change'));
+        expect([...root.querySelectorAll('.se-variant-error')].map((e) => e.textContent)).toEqual(['change 99: the ship has no system 99']);
+    });
+
+    it('the hit chart: a row renamed, one dropped, one added - written to the definition', async () => {
+        const { root, p } = await panel();
+        const front = () => root.querySelector<HTMLElement>('.se-variant-chart-location[data-location="1"]')!;
+        const names = () => [...front().querySelectorAll<HTMLInputElement>('.se-variant-chart-name')].map((i) => i.value);
+        expect(names()).toEqual(['Thruster', 'Light Pulse Cannon', 'Structure', 'Primary']);
+        expect([...front().querySelectorAll('datalist option')].map((o) => (o as HTMLOptionElement).value))
+            .toEqual(['Structure', 'Primary', 'Light Pulse Cannon', 'Thruster']);
+        const name = front().querySelectorAll<HTMLInputElement>('.se-variant-chart-name')[1]!;
+        name.value = 'Thruster';
+        name.dispatchEvent(new Event('change'));
+        expect(p.draft()!.definition().ship!.hitChart).toEqual({ ...normalizeChart(gkarith().ship.hitChart), 1: { 6: 'Thruster', 10: 'Thruster', 18: 'Structure', 20: 'Primary' } });
+        click(root, '×', '.se-variant-chart-location[data-location="1"] .se-variant-chart-row:nth-of-type(1)');
+        expect(Object.keys(p.draft()!.chart()['1']!)).toEqual(['10', '18', '20']);
+        click(root, '+ row', '.se-variant-chart-location[data-location="2"]');
+        expect(p.draft()!.chart()['2']).toEqual({ 10: 'Thruster', 19: 'Structure', 20: 'Structure' });
+        click(root, "Use the class's hit chart");
+        expect(p.draft()!.definition()).toEqual({ base: 'Gkarith' });
+    });
+
+    it('removing a system the chart names: a warning under the chart', async () => {
+        const { root } = await panel();
+        expect(root.querySelector('.se-variant-warning')).toBeNull();
+        click(root, 'Remove', '.se-variant-system[data-id="7"]');
+        expect(root.querySelector('.se-variant-warning')!.textContent).toBe('Names no system there: Front: Light Pulse Cannon');
+    });
 });
+
+describe('VariantDraft: the hit chart', () => {
+    it("the class's chart until set; set back to it, nothing written", () => {
+        const d = new VariantDraft(gkarith());
+        expect(d.chart()['1']).toEqual({ 6: 'Thruster', 10: 'Light Pulse Cannon', 18: 'Structure', 20: 'Primary' });
+        const edited = { ...d.chart(), 2: { 20: 'Structure' } };
+        d.setChart(edited);
+        expect(d.definition().ship!.hitChart).toEqual(edited);
+        d.setChart(normalizeChart(gkarith().ship.hitChart));
+        expect(d.definition()).toEqual({ base: 'Gkarith' });
+    });
+
+    it('chartNames: the systems at a location in the draft, by their names', () => {
+        const d = new VariantDraft(gkarith());
+        d.remove(9);
+        d.replace(7, 'MediumPulse', [3, 6, 3, 270, 90]);
+        d.add('LightPulse', [2, 4, 2, 0, 90], 1);
+        d.replace(12, 'Thruster', [4, 16, 0, 6, 2], 1); //moved to the front
+        expect(d.chartNames(1, NAMES as Any)).toEqual(['Structure', 'Primary', 'Medium Pulse Cannon', 'Thruster', 'Light Pulse Cannon']);
+        expect(d.chartNames(2, NAMES as Any)).toEqual(['Structure', 'Primary']);
+        expect(d.chartNames(0)).toEqual(['Structure']);
+    });
+
+    it("chartWarnings: entries naming nothing there; loc:name and TAG: entries are the server's to judge", () => {
+        const d = new VariantDraft(gkarith());
+        d.remove(12);
+        expect(d.chartWarnings()).toEqual(['2: Thruster']); //C&C (location 0) names nothing in the class either: let be
+        d.setChart({ ...d.chart(), 2: { 10: '1:Thruster', 20: 'TAG:Weapon' } });
+        expect(d.chartWarnings()).toEqual([]);
+        d.setChart({ ...d.chart(), 2: { 20: 'Warp Core' } }); //a new name nothing has, here or in the class: warned
+        expect(d.chartWarnings()).toEqual(['2: Warp Core']);
+    });
+});
+

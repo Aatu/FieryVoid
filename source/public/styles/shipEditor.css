@@ -673,3 +673,21 @@ a.se-showcase-ship {
 .se-variant-error {
   color: #ff8a80;
 }
+.se-variant-chart-location h4 {
+  margin: 8px 0 2px;
+  font-size: 12px;
+}
+.se-variant-chart-row {
+  display: flex;
+  gap: 4px;
+  margin: 2px 0;
+}
+.se-variant-roll {
+  width: 48px;
+}
+.se-variant-chart-name {
+  flex: 1;
+}
+.se-variant-warning {
+  color: #ffcc80;
+}

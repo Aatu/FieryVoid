@@ -3067,6 +3067,13 @@ class Manager{
                                      versions, not deleted or broken); only while the game is in its lobby
          inGame:  { faction: {...} } - every version the game's ships were bought as, filed under the base
                                      class's faction, so the game's ships find their data */
+    /** The database manager, for command-line scripts (scripts/shipvariants/checkShipVariants.php). */
+    public static function getDbManagerForScripts()
+    {
+        self::initDBManager();
+        return self::$dbManager;
+    }
+
     /** Whether a player may make ship variants (the ship editor shows its Ship variant panel). */
     public static function canMakeVariants($playerId)
     {
