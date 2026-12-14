@@ -344,6 +344,7 @@ return {
         //now all fire entries...either own or incoming!
         if(window.declarations.GlobalDisplay=='Source'){ //by source - display fire dished out by self!  
  	  for (let sysNo = 0; sysNo < getSystemArray(ship).length; sysNo++){
+            if (getSystemAt(ship, sysNo) === undefined) continue; // a gap in the system ids
             let systemsTab = new Array();
             if (!ship.flight){ //actual ship system
 	      systemsTab = [getSystemAt(ship, sysNo)];
@@ -352,6 +353,7 @@ return {
 	      systemsTab = new Array(); //if fighter does not exist, this will be just left empty
 	      if (getSystemAt(ship, sysNo)){ //such fighter exists
 			for (let subSysNo = 0;subSysNo<getSystemArray(getSystemAt(ship, sysNo)).length;subSysNo++){
+			  if (getSystemAt(getSystemAt(ship, sysNo), subSysNo) === undefined) continue; // a gap in the system ids
 			  if ( getSystemAt(getSystemAt(ship, sysNo), subSysNo)) {  
 			    systemsTab.push(getSystemAt(getSystemAt(ship, sysNo), subSysNo)); //creating table with actual systems only...
 			  }
@@ -418,6 +420,7 @@ return {
 	  for (const srcShip of window.gamedata.ships || []){
             if (srcShip.team != ship.team) { //enemy units only!		    
 		  for (let sysNo = 0; sysNo < getSystemArray(srcShip).length; sysNo++){
+		    if (getSystemAt(srcShip, sysNo) === undefined) continue; // a gap in the system ids
 		    let systemsTab = new Array();
 		    if (!srcShip.flight){ //actual ship system
 		      systemsTab = [getSystemAt(srcShip, sysNo)];
@@ -426,6 +429,7 @@ return {
 		      systemsTab = new Array(); //if fighter does not exist, this will be just left empty
 		      if (getSystemAt(srcShip, sysNo)){ //such fighter exists
 			for (let subSysNo = 0;subSysNo<getSystemArray(getSystemAt(srcShip, sysNo)).length;subSysNo++){
+			  if (getSystemAt(getSystemAt(srcShip, sysNo), subSysNo) === undefined) continue; // a gap in the system ids
 			  if ( getSystemAt(getSystemAt(srcShip, sysNo), subSysNo)) {  
 			    systemsTab.push(getSystemAt(getSystemAt(srcShip, sysNo), subSysNo)); //creating table with actual systems only...
 			  }

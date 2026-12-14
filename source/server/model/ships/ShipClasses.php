@@ -2604,8 +2604,11 @@ class BaseShip {
        TRANSITION FORM: the old calls without an id - addFrontSystem($system), addSystem($system, $loc) -
        still work and take nextSystemId(). checkShipData reports them (check "implicitid", via $systemLog).
 
-       STEP 1 ONLY: an explicit id must also be the next position (sizeof), which is exactly the id the
-       old code gave, so behaviour is unchanged while the ship files are rewritten. Step 2 drops that. */
+       GAPS ARE FINE: when a system is taken out of a ship, the others keep their ids and the removed id
+       is never given to another system (saved games still hold rows for it). But each id must be HIGHER
+       than the one added before it, so the order the systems are added in - which the server iterates
+       in - is also id order, which is what the client iterates in: with a gap the systems reach it as a
+       JSON object, and JavaScript walks an object's integer keys in ascending order. */
     const MAX_CLASS_SYSTEM_ID = 499;
     const MAX_SYSTEM_ID = 999;
 
@@ -2643,9 +2646,9 @@ class BaseShip {
             if (isset($this->systems[$i])) {
                 throw new InvalidArgumentException(get_class($this) . ": system id $i is used twice");
             }
-            if ($i !== sizeof($this->systems)) { //step 1 only, see above
-                throw new InvalidArgumentException(get_class($this) . ": system id $i, but it is system number "
-                    . sizeof($this->systems) . " - ids must keep their old (positional) values");
+            if (!empty($this->systems) && $i < $this->nextSystemId()) {
+                throw new InvalidArgumentException(get_class($this) . ": system id $i comes after id "
+                    . ($this->nextSystemId() - 1) . " - add systems in rising id order (gaps are fine)");
             }
         }
         if (self::$systemLog !== null) $this->logSystem($i, $system, $loc, !is_object($idOrSystem));

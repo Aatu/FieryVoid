@@ -57,6 +57,7 @@ export function createSpecialClasses(target: Window) {
 
     		let orders = [];
     		for (let i = 0; i < getSystemArray(ship).length; i++) {
+    			if (getSystemAt(ship, i) === undefined) continue; // a gap in the system ids
     			let weapon = getSystemAt(ship, i);
     			if (!weapon || !weapon.combinesProngs || !weapon.fireOrders || weapon.fireOrders.length === 0) continue;
     			for (const fire of items(weapon.fireOrders)) {

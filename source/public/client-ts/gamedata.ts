@@ -1286,6 +1286,7 @@ return {
                     let fired = 0;
                     let hasReadyLaunchers = false;
                     for (let i = 0; i < getSystemArray(ship).length; i++) {
+                        if (getSystemAt(ship, i) === undefined) continue; // a gap in the system ids
                         let currWeapon = getSystemAt(ship, i) as Weapon; // any system, read as a weapon (the checks pick the weapons)
                         /* The Jump Engine is a BALLISTIC hex-target weapon (JUMP_POINTS_PLAN.md
                            section 3.1) but it is not a launcher, and "you have not assigned any
@@ -1315,8 +1316,10 @@ return {
                     let didNotSetAA = false;
                     let hasReadyLaunchers = false;
                     for (let i = 0; i < getSystemArray(ship).length; i++) {
+                        if (getSystemAt(ship, i) === undefined) continue; // a gap in the system ids
                         if (typeof getSystemAt(ship, i) != "undefined") {
                             for (let j = 0; j < getSystemArray(getSystemAt(ship, i)).length; j++) {
+                                if (getSystemAt(getSystemAt(ship, i), j) === undefined) continue; // a gap in the system ids
                                 if (typeof getSystemAt(getSystemAt(ship, i), j) != "undefined") {
                                     let currWeapon = getSystemAt(getSystemAt(ship, i), j) as Weapon; // a craft's system, read as a weapon (the checks pick the weapons)
                                     if ((fired == 0) && currWeapon.ballistic) { //only ballistic weapons are of interest now
@@ -1606,6 +1609,7 @@ return {
                 let hasShotsLeft = false; //For split shot weapons that might not have used al their shots.
                 if (!ship.flight) {
                     for (let i = 0; i < getSystemArray(ship).length; i++) {
+                        if (getSystemAt(ship, i) === undefined) continue; // a gap in the system ids
                         let currWeapon = getSystemAt(ship, i) as Weapon; // any system, read as a weapon (the checks pick the weapons)
                         if (currWeapon.preFires) {
                             if (!currWeapon.ballistic && currWeapon.weapon && (currWeapon.displayName != "Ramming Attack")) { //ballistic weapons ore of no interest now
@@ -1632,8 +1636,10 @@ return {
                     }
                 } else if (ship.flight) {
                     for (let i = 0; i < getSystemArray(ship).length; i++) {
+                        if (getSystemAt(ship, i) === undefined) continue; // a gap in the system ids
                         if (typeof getSystemAt(ship, i) != "undefined") {
                             for (let j = 0; j < getSystemArray(getSystemAt(ship, i)).length; j++) {
+                                if (getSystemAt(getSystemAt(ship, i), j) === undefined) continue; // a gap in the system ids
                                 if (typeof getSystemAt(getSystemAt(ship, i), j) != "undefined") {
                                     let currWeapon = getSystemAt(getSystemAt(ship, i), j) as Weapon; // a craft's system, read as a weapon (the checks pick the weapons)
                                     if (currWeapon.preFires) {
@@ -1718,6 +1724,7 @@ return {
 
                 if (!ship.flight) {
                     for (let i = 0; i < getSystemArray(ship).length; i++) {
+                        if (getSystemAt(ship, i) === undefined) continue; // a gap in the system ids
                         let currWeapon = getSystemAt(ship, i) as Weapon; // any system, read as a weapon (the checks pick the weapons)
                         if (currWeapon.preFires) continue;
                         if (!currWeapon.ballistic && currWeapon.weapon && (currWeapon.displayName != "Ramming Attack")) { //ballistic weapons ore of no interest now
@@ -1743,8 +1750,10 @@ return {
                     }
                 } else if (ship.flight) {
                     for (let i = 0; i < getSystemArray(ship).length; i++) {
+                        if (getSystemAt(ship, i) === undefined) continue; // a gap in the system ids
                         if (typeof getSystemAt(ship, i) != "undefined") {
                             for (let j = 0; j < getSystemArray(getSystemAt(ship, i)).length; j++) {
+                                if (getSystemAt(getSystemAt(ship, i), j) === undefined) continue; // a gap in the system ids
                                 if (typeof getSystemAt(getSystemAt(ship, i), j) != "undefined") {
                                     let currWeapon = getSystemAt(getSystemAt(ship, i), j) as Weapon; // a craft's system, read as a weapon (the checks pick the weapons)
                                     if (!currWeapon.ballistic && currWeapon.weapon && (currWeapon.displayName != "Ramming Attack")) { //ballistic weapons ore of no interest now

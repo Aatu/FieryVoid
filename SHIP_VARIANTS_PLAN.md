@@ -63,10 +63,19 @@ systems and ships that are hard to express are locked.
 ## Steps
 
 1. **Explicit system ids** (this document, below).
-2. **Id helpers**: replace code that assumes ids are `0..n-1`. Note: `stripForJson` does
-   `array_map(..., $this->systems)`, which keeps keys, so a gap in the ids turns the JSON `systems`
-   array into an object. The wire format must stay an array (`array_values`), and the client must look
-   systems up by `id`, not by index (about 38 index uses in `client-ts`).
+2. **Gaps in the ids** - **done (2026-12-14)**. `addSystem` takes any rising id (gaps allowed; rising
+   so that the server's order, the order of adding, is the client's order, ascending integer keys).
+   The wire format did NOT need to change: with a gap the systems reach the client as an id-keyed JSON
+   object, which the client already handled for flights (craft ids start at 1), and its model keeps
+   them in an Array keyed by id (`systems[system.id]`). The server reads posted systems by key
+   (`ShipPayload`, the holes `JSON.stringify` writes as null are skipped) and found no positional code.
+   On the client, the loops that would meet a hole as `undefined` were fixed: 24 `for...of` over
+   `getSystemArray()` in `lobbyEnhancements.ts` now use `systemList()` (the array itself when it has no
+   holes, else a copy without them), and 29 counted loops `for (i < getSystemArray(x).length)` skip
+   `getSystemAt(x, i) === undefined`. `.forEach`/`.filter`/`.some`/`.find` and `for...in` skip holes by
+   themselves. Tests: `tests/server/systemIdGaps.php` (construction, id rules, gamedata and lobby JSON,
+   a posted ship with nulls) and `tests/client/systemIdGaps.test.ts`; one recording changed
+   (`movement.thrust`: an OSAT fixture with a hole no longer throws in the turn-delay check).
 3. **The `addSystem` hook and variant builder**, with the test "an empty variant builds exactly the PHP
    ship" for every class.
 4. **Variant tables, versions, permissions, game snapshot** (tac_ship stores the variant version id).

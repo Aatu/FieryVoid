@@ -3447,13 +3447,16 @@ export function createBaseSystemsClasses(target: Window) {
 
         		if (otherShip.flight) {
         			for (let iFtr = 0; iFtr < getSystemArray(otherShip).length; iFtr++) {
+        				if (getSystemAt(otherShip, iFtr) === undefined) continue; // a gap in the system ids
         				let ftr = getSystemAt(otherShip, iFtr);
         				if (ftr) for (let iSys = 0; iSys < getSystemArray(ftr).length; iSys++) {
+        					if (getSystemAt(ftr, iSys) === undefined) continue; // a gap in the system ids
         					collectWeaponClasses(getSystemAt(ftr, iSys));
         				}
         			}
         		} else {
         			for (let iSys2 = 0; iSys2 < getSystemArray(otherShip).length; iSys2++) {
+        				if (getSystemAt(otherShip, iSys2) === undefined) continue; // a gap in the system ids
         				collectWeaponClasses(getSystemAt(otherShip, iSys2));
         			}
         		}

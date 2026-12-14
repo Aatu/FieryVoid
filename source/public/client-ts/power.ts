@@ -502,6 +502,7 @@ export function createShipPower() {
 			let batteryPowerAvailable = 0;
 			//Calculate battery power available (find all batteries that are not destroyed, sum up their contents)
 			for (let i = 0; i < getSystemArray(ship).length; i++) {
+				if (getSystemAt(ship, i) === undefined) continue; // a gap in the system ids
 				let currBattery = getSystemAt(ship, i);
 				if (currBattery.name == "PlasmaBattery" && !(window.shipManager.systems.isDestroyed(ship, currBattery))) { //only Plasma Batteries which are not destroyed are of interest 
 					batteryPowerAvailable += window.shipManager.systems.getOutput(ship, currBattery);
@@ -511,6 +512,7 @@ export function createShipPower() {
 			let batteryPowerRequired = 0;
 			//Calculate battery power required (find all Plasma Webs that are firing offensively without being boosted)			
 			for (let i = 0; i < getSystemArray(ship).length; i++) {
+				if (getSystemAt(ship, i) === undefined) continue; // a gap in the system ids
 				let currWeb = getSystemAt(ship, i);
 				if (currWeb.name == "PakmaraPlasmaWeb") { //only Plasma Webs  are of interest 
 					for (const currFireOrder of items(currWeb.fireOrders)) {
@@ -534,6 +536,7 @@ export function createShipPower() {
 		let power = 0;
 
 		for (let i = 0; i < getSystemArray(ship).length; i++) {
+			if (getSystemAt(ship, i) === undefined) continue; // a gap in the system ids
 			if (getSystemAt(ship, i).location == loc) {
 				if (!getSystemAt(ship, i).destroyed) {
 					power += getSystemAt(ship, i).powerReq;
@@ -752,6 +755,7 @@ export function createShipPower() {
 		window.shipManager.power.dockedPowerWalk = true;
 		try {
 			for (let s = 0; s < getSystemArray(carrier).length; s++) {
+				if (getSystemAt(carrier, s) === undefined) continue; // a gap in the system ids
 				let bay = getSystemAt(carrier, s);
 				if (!bay || !bay.sharesDockedPower || !bay.isDockingBay) continue;
 				/* ⭐ EITHER LIST, and an OUTSIDE VIEWER gets the second one (plan 3.16b, user
@@ -1025,6 +1029,7 @@ export function createShipPower() {
 		let scanner: ShipSystem[] = [];
 
 		for (let i = 0; i < getSystemArray(ship).length; i++) {
+			if (getSystemAt(ship, i) === undefined) continue; // a gap in the system ids
 			let sys = getSystemAt(ship, i);
 
 			if (sys.isScanner()) {
@@ -1371,6 +1376,7 @@ export function createShipPower() {
 		let array: ShipSystem[] = [];
 
 		for (let i = 0; i < getSystemArray(ship).length; i++) {
+			if (getSystemAt(ship, i) === undefined) continue; // a gap in the system ids
 			if (system.name === getSystemAt(ship, i).name) {
 				//if (system.weapon) { //make this work for non-weapons too
 				array.push(getSystemAt(ship, i));
@@ -1501,6 +1507,7 @@ export function createShipPower() {
 		let array: ShipSystem[] = [];
 
 		for (let i = 0; i < getSystemArray(ship).length; i++) {
+			if (getSystemAt(ship, i) === undefined) continue; // a gap in the system ids
 			if (system.name === getSystemAt(ship, i).name) {
 				//if (system.weapon) { //make this work for non-weapons too
 				array.push(getSystemAt(ship, i));
