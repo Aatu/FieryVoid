@@ -597,11 +597,14 @@ body.se-variant-mode #background,
 body.se-variant-mode aside:not(#seVariant) {
   display: none !important;
 }
+/* docked top right, zoomed from that corner (its own UI scale, or less when the page is narrow: shipEditor.ts) */
 body.se-variant-mode #shipWindowsReact [data-ship-window] {
   left: auto !important;
   right: 16px !important;
   top: 12px !important;
-  max-height: calc(100vh - 24px);
+  transform-origin: right top !important;
+  transform: scale(var(--se-variant-ship-scale, 1)) !important;
+  max-height: calc((100vh - 24px) / var(--se-variant-ship-scale, 1)) !important;
   overflow-y: auto;
 }
 .se-variant-columns {

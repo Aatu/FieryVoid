@@ -6,7 +6,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { VariantDraft, formatArg, normalizeChart, parseArg, startArgs, type DescribedShip } from '../../source/public/client-ts/editor/variantModel';
-import { argFields, editVariant, type VariantRequest } from '../../source/public/client-ts/editor/variantPanel';
+import { MIN_SHIP_WINDOW_SCALE, VARIANT_FORM_ROOM, argFields, editVariant, fitShipWindow, type VariantRequest } from '../../source/public/client-ts/editor/variantPanel';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -382,3 +382,17 @@ describe('VariantDraft: the hit chart', () => {
     });
 });
 
+
+describe('fitShipWindow: the docked ship window beside the form', () => {
+    it('its own zoom when there is room; the column as wide as the zoomed window', () => {
+        expect(fitShipWindow(484, 1.75, 2560)).toEqual({ scale: 1.75, column: Math.ceil(484 * 1.75) + 24 });
+        expect(fitShipWindow(484, 1, 1920)).toEqual({ scale: 1, column: 508 });
+    });
+    it('shrunk to leave the form its room on a narrower page, never below the floor', () => {
+        const fit = fitShipWindow(484, 1.75, 1400);
+        expect(fit.scale).toBeCloseTo((1400 - VARIANT_FORM_ROOM) / 484);
+        expect(fit.column - 24 + VARIANT_FORM_ROOM).toBeLessThanOrEqual(1401);
+        expect(fitShipWindow(484, 1.75, 700).scale).toBe(MIN_SHIP_WINDOW_SCALE);
+        expect(fitShipWindow(484, 0.5, 700).scale).toBe(0.5); //never zoomed above its own
+    });
+});

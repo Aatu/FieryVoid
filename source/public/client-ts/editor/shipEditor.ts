@@ -37,7 +37,7 @@ import type { ColouredMaterial } from '../renderer/modelColours';
 import { editShipModel } from './shipModelPanel';
 import { editAsteroids } from './asteroidPanel';
 import { editLaunch } from './launchPanel';
-import { editVariant } from './variantPanel';
+import { editVariant, fitShipWindow } from './variantPanel';
 import { shipModelCatalog } from '../renderer/shipModelCatalog';
 import { SystemMarker, SystemPositions, catalogStore, systemKey, systemLabel, type PickedSystem, type Position } from './systemPositions';
 import { FACTION_GROUP_ORDER, createGamelobby, factionPickerEntry, type FactionGroupName, type FactionPickerEntry } from '../gamelobby';
@@ -622,6 +622,17 @@ export async function startShipEditor(): Promise<void> {
     // Ship variant (#seVariant, variantPanel.ts): only on the page of a player allowed to make variants. Full
     // screen; the draft's ship (as the server builds it) in the lobby's ship window, whose clicked systems it picks
     const variantRoot = document.getElementById('seVariant');
+    /* The docked ship window, zoomed (its UI scale, as its inline transform) from its top-right corner: shrunk
+       if it would leave the form too little room, and the form's right column made as wide as it is. */
+    const fitVariantShipWindow = () => {
+        const shipWindow = document.querySelector<HTMLElement>('#shipWindowsReact [data-ship-window]');
+        if (!shipWindow || !variantRoot || variantRoot.hidden) return;
+        const own = Number(/scale\(([\d.]+)\)/.exec(shipWindow.style.transform)?.[1] ?? 1) || 1;
+        const fit = fitShipWindow(shipWindow.offsetWidth, own, window.innerWidth);
+        document.body.style.setProperty('--se-variant-ship-scale', String(fit.scale));
+        variantRoot.style.setProperty('--se-variant-ship-width', `${fit.column}px`);
+    };
+    window.addEventListener('resize', fitVariantShipWindow);
     const variantShipWindow = {
         show(blueprint: Record<string, unknown>) {
             const gamedata = page.gamedata, manager = page.shipWindowManagerReact as { open?(ship: unknown): void; closeAll(): void } | undefined;
@@ -632,10 +643,7 @@ export async function startShipEditor(): Promise<void> {
             manager.closeAll();
             manager.open(new ShipClass({ id: -1, userid: 0, team: 1, ...blueprint }));
             //the form's right column as wide as the docked window, so the two never overlap
-            requestAnimationFrame(() => {
-                const shipWindow = document.querySelector<HTMLElement>('#shipWindowsReact [data-ship-window]');
-                if (shipWindow && variantRoot) variantRoot.style.setProperty('--se-variant-ship-width', `${shipWindow.offsetWidth + 24}px`);
-            });
+            requestAnimationFrame(fitVariantShipWindow);
         },
         close() { page.shipWindowManagerReact?.closeAll(); },
     };

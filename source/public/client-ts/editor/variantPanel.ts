@@ -80,6 +80,20 @@ export function argFields(params: readonly VariantParam[], args: readonly unknow
     return box;
 }
 
+/** Room the variant editor keeps beside the ship window: its list column, the form at its narrowest, the gaps
+ *  and the page's padding (shipEditor.css .se-variant-columns). */
+export const VARIANT_FORM_ROOM = 220 + 360 + 2 * 16 + 2 * 16 + 24;
+/** The smallest zoom the ship window is shrunk to; below it the window covers the form instead. */
+export const MIN_SHIP_WINDOW_SCALE = 0.6;
+
+/** The docked ship window's zoom and the right column it needs: the window's own zoom (its UI scale), shrunk
+ *  only as far as it takes to leave the form its room in a `viewport`-wide page. */
+export function fitShipWindow(width: number, ownScale: number, viewport: number): { scale: number; column: number } {
+    const fits = (viewport - VARIANT_FORM_ROOM) / width;
+    const scale = Math.max(Math.min(ownScale, fits), Math.min(ownScale, MIN_SHIP_WINDOW_SCALE));
+    return { scale, column: Math.ceil(width * scale) + 24 };
+}
+
 /** Where the draft's ship is shown: the ship window, given the ship the server built (a lobby blueprint). */
 export interface VariantShipWindow {
     show(blueprint: Record<string, unknown>): void;
