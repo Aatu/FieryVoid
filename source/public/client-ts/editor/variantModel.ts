@@ -8,10 +8,11 @@
 /** One constructor parameter: its name, and its default when it is optional. */
 export interface VariantParam { name: string; default?: unknown }
 
-/** A class's system as describe() gives it. `locked`: why a variant may not touch it, or null. */
+/** A class's system as describe() gives it. `locked`: why a variant may not touch it, or null. `changeOnly`: its
+ *  arguments may change, but it may not be removed or replaced (a section's Structure; ShipVariant::CHANGE_ONLY_CLASSES). */
 export interface DescribedSystem {
     id: number; class: string; name: string; hitChartName?: string | null; location: number;
-    args: unknown[] | null; params: VariantParam[]; locked: string | null;
+    args: unknown[] | null; params: VariantParam[]; locked: string | null; changeOnly?: boolean;
 }
 
 /** describe()'s reply: the class's ship values, hull locations and systems. */
@@ -130,15 +131,17 @@ export class VariantDraft {
 
     replacementOf(id: number): ReplacedSystem | undefined { return this.replaced.get(id); }
 
-    private editable(id: number): DescribedSystem {
+    /** `whole`: removing or replacing it, which a change-only system refuses. */
+    private editable(id: number, whole = false): DescribedSystem {
         const s = this.system(id);
         if (!s) throw new Error(`no system ${id}`);
         if (s.locked !== null) throw new Error(`system ${id} is locked: ${s.locked}`);
+        if (whole && s.changeOnly) throw new Error(`system ${id} may only be changed`);
         return s;
     }
 
     remove(id: number): void {
-        this.editable(id);
+        this.editable(id, true);
         this.changed.delete(id);
         this.replaced.delete(id);
         this.removed.add(id);
@@ -162,7 +165,7 @@ export class VariantDraft {
 
     /** Another system under a class system's id; location only when it moves. */
     replace(id: number, cls: string, args: unknown[], location?: number): void {
-        const s = this.editable(id);
+        const s = this.editable(id, true);
         this.removed.delete(id);
         this.changed.delete(id);
         const r: ReplacedSystem = { class: cls, args: [...args] };

@@ -77,7 +77,7 @@ refused('another player saves it', function () use ($store, $B, $made, $v2) { $s
 refused('a version on another base class', function () use ($store, $A, $made) { $store->save($A, $made['variant'], array('base' => 'Bintak')); }, 'must be based on Gkarith');
 refused('an invalid definition (every problem listed)', function () use ($store, $A, $made) {
     $store->save($A, $made['variant'], array('base' => 'Gkarith', 'remove' => array(23), 'change' => array(99 => array('args' => array(1)))));
-}, 'locked');
+}, 'may only be changed; change 99');
 refused('an empty name', function () use ($store, $A, $v1) { $store->create($A, '  ', $v1); }, 'needs a name');
 refused('a definition over 64 KB', function () use ($store, $A, $made) {
     $big = array('base' => 'Gkarith', 'ship' => array('shipClass' => 'x'));

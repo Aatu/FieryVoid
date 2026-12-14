@@ -53,6 +53,18 @@ class ShipVariant
     private $madeWith;            // system => the arguments of `new Class(...)`, as made (onNewSystem)
     private $describing = null;   // describe(): id => [system, location, its state when added, arguments]
 
+    /** Locked classes a variant may still CHANGE - new arguments, same class - but not remove, replace or add
+        (the class itself only, not its subclasses). A section's Structure: the game takes each section's first
+        Structure as its own (getStructureSystem), and adding the primary one adds the Ramming Attack, so the
+        sections keep theirs; their armour and boxes are plain arguments. An outer Structure
+        (Structure::createAsOuter: arcs and tag set after construction) stays locked: it does not rebuild. */
+    const CHANGE_ONLY_CLASSES = array('Structure');
+
+    public static function isChangeOnly($className) {
+        foreach (self::CHANGE_ONLY_CLASSES as $c) if (strcasecmp($className, $c) === 0) return true;
+        return false;
+    }
+
     private function __construct(array $def) { $this->def = $def; $this->madeWith = new SplObjectStorage(); }
 
     /** The ship this variant describes. Throws ShipVariantException with every problem found. */
@@ -110,6 +122,7 @@ class ShipVariant
                 'id' => $id, 'class' => $class, 'name' => $system->displayName ?? $system->name ?? $class,
                 'hitChartName' => $system->hitChartName ?? null, //the hit chart may name it by this too (getSystemsByNameLoc)
                 'location' => $loc, 'args' => $args, 'params' => self::paramsOf($class), 'locked' => $why,
+                'changeOnly' => $why === null && self::isChangeOnly($class),
             );
         }
         $values = array();
@@ -214,7 +227,7 @@ class ShipVariant
         if ($this->describing !== null) {
             // every system as if changed to its own arguments: the class's system is kept aside, untouched by
             // the mounting, and a copy is mounted, so afterwards describe() checks it as a change would
-            $why = self::isLocked(get_class($system)) ? 'its kind of system is locked' : $this->notRebuildable($system);
+            $why = self::isLocked(get_class($system)) && !self::isChangeOnly(get_class($system)) ? 'its kind of system is locked' : $this->notRebuildable($system);
             $this->describing[$id] = array($system, $loc, self::stateOf($system), $this->madeWith[$system] ?? null, $why);
             if ($why !== null) return array($system, $loc);
             $copy = $this->scratchCopy($system);
@@ -224,8 +237,8 @@ class ShipVariant
         $op = $this->opFor($id);
         if ($op === null) return array($system, $loc);
 
-        if (self::isLocked(get_class($system))) {
-            $this->error("$op $id: " . get_class($system) . ' is locked');
+        if (self::isLocked(get_class($system)) && !($op === 'change' && self::isChangeOnly(get_class($system)))) {
+            $this->error("$op $id: " . get_class($system) . (self::isChangeOnly(get_class($system)) ? ' may only be changed' : ' is locked'));
             return array($system, $loc);
         }
         $this->originals[$id] = array($system, self::stateOf($system), $op);
@@ -235,7 +248,7 @@ class ShipVariant
             return array($system, $loc);
         }
         if ($op === 'change') {
-            $new = $this->makeSystem("change $id", get_class($system), $this->def['change'][$id]['args']);
+            $new = $this->makeSystem("change $id", get_class($system), $this->def['change'][$id]['args'], true);
             if ($new !== null) foreach (self::KEPT_ON_CHANGE as $name) $new->$name = $system->$name;
         } else {
             $spec = $this->def['replace'][$id];
@@ -346,8 +359,9 @@ class ShipVariant
     }
 
     /** `new $class(...$args)`, or null with an error. */
-    private function makeSystem($what, $class, array $args) {
-        if (!$this->checkSystemClass($what, $class, $args)) return null;
+    /** $changing: a change (same class) - a change-only class may be made. */
+    private function makeSystem($what, $class, array $args, $changing = false) {
+        if (!$this->checkSystemClass($what, $class, $args, $changing)) return null;
         try {
             return new $class(...$args);
         } catch (\Throwable $e) {
@@ -356,7 +370,7 @@ class ShipVariant
         }
     }
 
-    private function checkSystemClass($what, $class, $args) {
+    private function checkSystemClass($what, $class, $args, $changing = false) {
         if (!is_string($class) || !preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/', $class) || !class_exists($class)
             || !is_subclass_of($class, 'ShipSystem')) {
             $this->error("$what: " . var_export($class, true) . ' is not a ship system class');
@@ -364,7 +378,7 @@ class ShipVariant
         }
         $reflection = new ReflectionClass($class);
         if ($reflection->isAbstract()) { $this->error("$what: $class is abstract"); return false; }
-        if (self::isLocked($class)) { $this->error("$what: $class is locked"); return false; }
+        if (self::isLocked($class) && !($changing && self::isChangeOnly($class))) { $this->error("$what: $class is locked"); return false; }
         $constructor = $reflection->getConstructor();
         $min = $constructor ? $constructor->getNumberOfRequiredParameters() : 0;
         $max = !$constructor ? 0 : ($constructor->isVariadic() ? PHP_INT_MAX : $constructor->getNumberOfParameters());

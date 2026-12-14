@@ -27,7 +27,8 @@ function gkarith(): DescribedShip {
             { id: 7, class: 'LightPulse', name: 'Light Pulse Cannon', location: 1, args: [2, 4, 2, 270, 90], params: PULSE, locked: null },
             { id: 9, class: 'Thruster', name: 'Thruster', location: 1, args: [4, 10, 0, 4, 1], params: THRUSTER, locked: null },
             { id: 12, class: 'Thruster', name: 'Thruster', location: 2, args: [4, 16, 0, 6, 2], params: THRUSTER, locked: null },
-            { id: 23, class: 'Structure', name: 'Structure', location: 1, args: [5, 54], params: [{ name: 'armour' }, { name: 'maxhealth' }], locked: 'its kind of system is locked' },
+            { id: 23, class: 'Structure', name: 'Structure', location: 1, args: [5, 54], params: [{ name: 'armour' }, { name: 'maxhealth' }, { name: 'isIndestructible', default: false }], locked: null, changeOnly: true },
+            { id: 27, class: 'RammingAttack', name: 'Ramming Attack', location: 0, args: [0, 0, 360, 0, 0], params: [], locked: 'its kind of system is locked' },
         ],
     };
 }
@@ -85,9 +86,18 @@ describe('VariantDraft: the definition', () => {
 
     it('a locked system cannot be touched; unknown values cannot be set', () => {
         const d = new VariantDraft(gkarith());
-        expect(() => d.remove(23)).toThrow(/locked/);
-        expect(() => d.setArgs(23, [5, 60])).toThrow(/locked/);
+        expect(() => d.remove(27)).toThrow(/locked/);
+        expect(() => d.setArgs(27, [0, 0, 360, 0, 1])).toThrow(/locked/);
         expect(() => d.setValue('faction', 'Mine')).toThrow(/not a ship value/);
+    });
+
+    it('a change-only system (a Structure): new arguments, but no remove or replace', () => {
+        const d = new VariantDraft(gkarith());
+        d.setArgs(23, [6, 60]);
+        expect(d.definition().change).toEqual({ 23: { args: [6, 60] } });
+        expect(() => d.remove(23)).toThrow(/may only be changed/);
+        expect(() => d.replace(23, 'LightPulse', [2, 4, 2, 0, 120])).toThrow(/may only be changed/);
+        expect(d.stateOf(23)).toBe('changed');
     });
 
     it('a loaded definition round-trips, the hit chart carried over as it is', () => {
@@ -182,8 +192,19 @@ describe('the panel: what the player does, as requests', () => {
         expect(log.map((l) => l.action).slice(0, 2)).toEqual(['mine', 'describe']);
         expect(log[1]!.body).toEqual({ phpclass: 'Gkarith' });
         expect(field(root, 9, 1).value).toBe('10');
-        expect(root.querySelector('.se-variant-system[data-id="23"]')!.classList.contains('is-locked')).toBe(true);
-        expect(root.querySelector('.se-variant-system[data-id="23"] input')).toBeNull();
+        expect(root.querySelector('.se-variant-system[data-id="27"]')!.classList.contains('is-locked')).toBe(true);
+        expect(root.querySelector('.se-variant-system[data-id="27"] input')).toBeNull();
+    });
+
+    it('a Structure row: armour and boxes to edit, no Remove or Replace', async () => {
+        const { root } = await panel();
+        const row = root.querySelector('.se-variant-system[data-id="23"]')!;
+        expect(row.classList.contains('is-locked')).toBe(false);
+        expect(field(root, 23, 1).value).toBe('54');
+        const buttons = [...row.querySelectorAll('button')].map((b) => b.textContent);
+        expect(buttons).not.toContain('Remove');
+        expect(buttons).not.toContain('Replace…');
+        expect(buttons).not.toContain('Restore');
     });
 
     it('edits, then Save new variant: create with the name and the definition', async () => {
@@ -368,7 +389,7 @@ describe('VariantDraft: the hit chart', () => {
         d.replace(12, 'Thruster', [4, 16, 0, 6, 2], 1); //moved to the front
         expect(d.chartNames(1, NAMES as Any)).toEqual(['Structure', 'Primary', 'Medium Pulse Cannon', 'Thruster', 'Light Pulse Cannon']);
         expect(d.chartNames(2, NAMES as Any)).toEqual(['Structure', 'Primary']);
-        expect(d.chartNames(0)).toEqual(['Structure']);
+        expect(d.chartNames(0)).toEqual(['Structure', 'Ramming Attack']);
     });
 
     it("chartWarnings: entries naming nothing there; loc:name and TAG: entries are the server's to judge", () => {

@@ -51,7 +51,10 @@ systems and ships that are hard to express are locked.
   should therefore only come from an upstream change.
 - **Locked systems**: anything not buildable from its constructor arguments alone (ammo magazines and
   their racks, Shadow bio-drives and bio-thrusters, diffusers and tendrils, Star Trek impulse drives and
-  nacelles, projections and projectors, Structures). They stay as the class built them.
+  nacelles, projections and projectors). They stay as the class built them. A section's **Structure** may
+  be changed (armour and boxes: `CHANGE_ONLY_CLASSES`) but not removed, replaced or added: the game takes
+  each section's first Structure as its own, and the primary one brings the Ramming Attack. An outer
+  Structure (`createAsOuter`) does not rebuild from its arguments, so it stays locked (2026-12-14).
 - **Versions**: every save is a new immutable version. A game records the variant version each ship was
   bought with, so a running game never changes when the variant is edited.
 - **Official PHP ships are not frozen** (accepted): an upstream edit of a PHP class still reaches running

@@ -101,6 +101,11 @@ foreach ($plain->systems as $id => $s) {
 }
 check('every other system is exactly as in the PHP ship', $untouched);
 check('the whole-state comparison sees the changes (a variant ship is not the PHP ship)', !same($plain, $ship));
+$structured = build(array('base' => 'Gkarith', 'change' => array(23 => array('args' => array(6, 60)), 28 => array('args' => array(7, 44)))));
+check('change of a Structure: new armour and boxes, same id and section', $structured->systems[23] instanceof Structure && $structured->systems[23]->armour === 6
+    && $structured->systems[23]->maxhealth === 60 && $structured->systems[23]->location === 1 && $structured->getStructureSystem(1) === $structured->systems[23]);
+check('change of the primary Structure: still one Ramming Attack, under its id', $structured->systems[28]->maxhealth === 44 && $structured->getStructureSystem(0) === $structured->systems[28]
+    && count(array_filter($structured->systems, function ($s) { return $s instanceof RammingAttack; })) === 1 && $structured->systems[27] instanceof RammingAttack);
 check('a valid variant: check() finds nothing', ShipVariant::check(array('base' => 'Gkarith', 'remove' => array(12))) === array());
 check('remove of an id the class no longer has is fine (already gone)', ShipVariant::check(array('base' => 'Gkarith', 'remove' => array(200))) === array());
 $moved = build(array('base' => 'Gkarith', 'replace' => array(7 => array('class' => 'LightPulse', 'args' => array(2, 4, 2, 0, 120), 'location' => 4))));
@@ -133,7 +138,9 @@ refuses('an id outside the class range', array('base' => 'Gkarith', 'remove' => 
 refuses('an id not an int', array('base' => 'Gkarith', 'remove' => array('9')), 'not a ship class system id');
 refuses('change of a missing id', array('base' => 'Gkarith', 'change' => array(99 => array('args' => array(4, 12, 0, 5, 1)))), 'has no system 99');
 refuses('replace of a missing id', array('base' => 'Gkarith', 'replace' => array(99 => array('class' => 'LightPulse', 'args' => array(2, 4, 2, 0, 90)))), 'has no system 99');
-refuses('remove of a Structure (locked)', array('base' => 'Gkarith', 'remove' => array(23)), 'locked');
+refuses('remove of a Structure (change only)', array('base' => 'Gkarith', 'remove' => array(23)), 'Structure may only be changed');
+refuses('replace of a Structure (change only)', array('base' => 'Gkarith', 'replace' => array(23 => array('class' => 'LightPulse', 'args' => array(2, 4, 2, 0, 120)))), 'Structure may only be changed');
+refuses('replace of a system by a Structure', array('base' => 'Gkarith', 'replace' => array(7 => array('class' => 'Structure', 'args' => array(4, 40)))), 'Structure is locked');
 refuses('change of the Ramming Attack (locked)', array('base' => 'Gkarith', 'change' => array(27 => array('args' => array(0, 0, 360, 0, 0)))), 'locked');
 refuses('add of a locked class', array('base' => 'Gkarith', 'add' => array(array('id' => 500, 'class' => 'Structure', 'args' => array(4, 40), 'location' => 1))), 'locked');
 refuses('add id in the class range', array('base' => 'Gkarith', 'add' => array(array('id' => 499, 'class' => 'LightPulse', 'args' => array(2, 4, 2, 0, 90), 'location' => 1))), 'is not in 500..999');
@@ -172,7 +179,11 @@ check('describe: every system, by id', array_keys($byId) === array_keys($plain->
 check('describe: the arguments a system was made with (thruster 9)', $byId[9]['class'] === 'Thruster' && $byId[9]['args'] === array(4, 10, 0, 4, 1) && $byId[9]['location'] === 1);
 check('describe: constructor parameter names and defaults', array_column($byId[9]['params'], 'name') === array('armour', 'maxhealth', 'powerReq', 'output', 'direction', 'thrustused')
     && $byId[9]['params'][5]['default'] === 0 && !array_key_exists('default', $byId[9]['params'][0]));
-check('describe: a Structure is locked, a weapon is not', $byId[23]['locked'] !== null && $byId[7]['locked'] === null);
+check('describe: a Structure may only be changed, a weapon is free', $byId[23]['locked'] === null && $byId[23]['changeOnly'] === true
+    && $byId[7]['locked'] === null && $byId[7]['changeOnly'] === false && $byId[27]['locked'] !== null && $byId[27]['changeOnly'] === false);
+$outer = array_values(array_filter(ShipVariant::describe('HyachUtaraTor')['systems'], function ($s) { return $s['class'] === 'Structure' && $s['location'] !== 0; }));
+check('describe: an outer Structure (arcs and tag set after construction) stays locked', count($outer) > 0
+    && count(array_filter($outer, function ($s) { return $s['locked'] === null || $s['changeOnly']; })) === 0, json_encode(array_column($outer, 'locked')));
 check('describe: ship values and hull locations', $d['ship']['forwardDefense'] === 15 && $d['ship']['pointCost'] === 500 && $d['locations'] == array(0, 1, 4, 2, 3) && $d['faction'] === $plain->faction);
 $t = array(); foreach (ShipVariant::describe('VariantTestShip')['systems'] as $s) $t[$s['id']] = $s['locked'];
 check('describe: the class-code locks (linked, changed after, set before) and the free ones',
@@ -206,6 +217,20 @@ if (in_array('--all', $argv, true)) {
     }
     check("every ship class ($total; $unstable not the same twice, $failedBuild do not build): an empty variant is the PHP ship",
         !$differ && $total > 2000, implode(', ', array_slice($differ, 0, 10)));
+
+    // every Structure describe() offers to change takes its own arguments back (an outer one must show as locked)
+    $structures = 0; $lockedStructures = 0; $bad = array();
+    foreach (shipClassList() as $class => $file) {
+        if (is_a($class, 'FighterFlight', true)) continue;
+        try { $described = ShipVariant::describe($class); } catch (\Throwable $e) { continue; }
+        $change = array();
+        foreach ($described['systems'] as $s) {
+            if ($s['class'] !== 'Structure') continue;
+            if ($s['changeOnly']) { $structures++; $change[$s['id']] = array('args' => $s['args']); } else $lockedStructures++;
+        }
+        if ($change && ($errors = ShipVariant::check(array('base' => $class, 'change' => $change))) !== array()) $bad[] = "$class: " . $errors[0];
+    }
+    check("every changeable Structure ($structures; $lockedStructures locked) changes to its own arguments", !$bad && $structures > 5000, implode('; ', array_slice($bad, 0, 5)));
 }
 
 echo $failed ? "\n$failed check(s) FAILED\n" : "\nall checks passed\n";

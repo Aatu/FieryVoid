@@ -384,14 +384,15 @@ export function editVariant({ root, request = postVariantRequest, shipWindow, re
             }));
         }
         const actions = el('div', 'se-variant-actions');
-        actions.append(button('Remove', () => { d.remove(s.id); row.replaceWith(systemRow(s)); renderChart(); }));
+        if (!s.changeOnly) actions.append(button('Remove', () => { d.remove(s.id); row.replaceWith(systemRow(s)); renderChart(); }));
         if (state !== 'kept') actions.append(button('Undo', () => { d.restore(s.id); row.replaceWith(systemRow(s)); renderChart(); }));
-        actions.append(button('Replace…', () => void classPicker(actions, (cls, params) => {
+        if (!s.changeOnly) actions.append(button('Replace…', () => void classPicker(actions, (cls, params) => {
             d.replace(s.id, cls, startArgs(params));
             row.replaceWith(systemRow(s));
             renderChart();
         })));
-        row.append(actions);
+        else title.append(el('span', 'se-help', ' (armour and boxes only)'));
+        if (actions.childElementCount) row.append(actions);
         return row;
     }
 
