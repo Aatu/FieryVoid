@@ -33,44 +33,44 @@ class gaimTixTyk extends HeavyCombatVesselLeftRight{
         $this->addPrimarySystem(new Scattergun(4, 8, 3, 0, 360));        
 		
         //$this->addFrontSystem(new PacketTorpedo(4, 0, 0, 300, 60));		
-        $this->addFrontSystem(new Thruster(4, 10, 0, 3, 1));
-        $this->addFrontSystem(new Thruster(4, 10, 0, 3, 1));   
+        $this->addFrontSystem(new Thruster(5, 9, 0, 3, 1));
+        $this->addFrontSystem(new Thruster(5, 9, 0, 3, 1));   
 
         $this->addAftSystem(new Thruster(4, 12, 0, 4, 2));
         $this->addAftSystem(new Thruster(4, 12, 0, 4, 2));        
-        $this->addAftSystem(new TwinArray(3, 6, 2, 90, 270));
-		$this->addAftSystem(new JumpEngine(3, 10, 3, 20));        
+        $this->addAftSystem(new TwinArray(4, 6, 2, 0, 360));
+//		$this->addAftSystem(new JumpEngine(3, 10, 3, 20));        
 
-        $this->addLeftSystem(new PacketTorpedo(4, 0, 0, 240, 30));         
-        $this->addLeftSystem(new BattleLaser(4, 6, 6, 210, 330, 60, 120));       		
+        $this->addLeftSystem(new PacketTorpedo(5, 6, 5, 240, 90));         
+        $this->addLeftSystem(new BattleLaser(5, 6, 6, 210, 330, 60, 120));       		
         //$this->addLeftSystem(new GaimPhotonBomb(4, 0, 0, 180, 360));  
-        $this->addLeftSystem(new TwinArray(3, 6, 2, 240, 60));
-        $this->addLeftSystem(new Thruster(4, 15, 0, 4, 3));
+        $this->addLeftSystem(new TwinArray(4, 6, 2, 180, 60));
+        $this->addLeftSystem(new Thruster(5, 15, 0, 5, 3));
 		$this->addLeftSystem(new Bulkhead(0, 4));
 
 //        $this->addRightSystem(new PacketTorpedo(4, 6, 5, 300, 60));
         $this->addRightSystem(new AssaultLaser(4, 6, 4, 300, 120));
         $this->addRightSystem(new AssaultLaser(4, 6, 4, 60, 240));		
-        $this->addRightSystem(new PacketTorpedo(4, 0, 0, 330, 120));
+//        $this->addRightSystem(new PacketTorpedo(4, 0, 0, 330, 120));
         //$this->addRightSystem(new GaimPhotonBomb(4, 0, 0, 0, 180)); 
-        $this->addRightSystem(new TwinArray(3, 6, 2, 300, 120));
-        $this->addRightSystem(new Thruster(4, 15, 0, 4, 4));
+        $this->addRightSystem(new TwinArray(4, 6, 2, 300, 180));
+        $this->addRightSystem(new Thruster(5, 15, 0, 5, 4));
 		$this->addRightSystem(new Bulkhead(0, 4));
 
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addPrimarySystem(new Structure(5, 32));
-        $this->addLeftSystem(new Structure(5, 52));
-        $this->addRightSystem(new Structure(5, 52));
+        $this->addPrimarySystem(new Structure(6, 30));
+        $this->addLeftSystem(new Structure(5, 48));
+        $this->addRightSystem(new Structure(5, 48));
 		
 		$this->hitChart = array(
 			0=> array(
-					7 => "Structure",
-                    8 => "Scattergun", 
-					9 => "2:Twin Array",
-					11 => "1:Thruster",
-					13 => "2:Thruster",
-					16 => "Hangar",                    
-					17 => "Scanner",
+					6 => "Structure",
+                    7 => "Scattergun", 
+					8 => "2:Twin Array",
+					10 => "1:Thruster",
+					11 => "2:Thruster",
+					12 => "Hangar",                    
+					15 => "Scanner",
 					18 => "Engine",
 					19 => "Reactor",
 					20 => "C&C",
@@ -85,8 +85,8 @@ class gaimTixTyk extends HeavyCombatVesselLeftRight{
 			),
 			4=> array(
 					4 => "Thruster",
-					6 => "Assault Laser",
-					8 => "Packet Torpedo",
+					7 => "Assault Laser",
+					8 => "3:Packet Torpedo",
 					10 => "Twin Array",				
 					19 => "Structure",
 					20 => "Primary",

@@ -17,7 +17,7 @@ class VelraxSevashCarrierRail extends MediumShip{
 	    $this->isd = 2062;
 
 	    $this->notes = 'Atmospheric Capable.';
-        $this->fighters = array("light"=>6);
+        $this->fighters = array("normal"=>6);
         
         $this->forwardDefense = 11;
         $this->sideDefense = 13;

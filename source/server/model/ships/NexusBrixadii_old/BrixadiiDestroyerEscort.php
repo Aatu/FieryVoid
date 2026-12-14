@@ -37,11 +37,13 @@ class BrixadiiDestroyerEscort extends HeavyCombatVessel{
       
         $this->addFrontSystem(new Thruster(3, 10, 0, 3, 1));
         $this->addFrontSystem(new Thruster(3, 10, 0, 3, 1));
-		$this->addFrontSystem(new LightParticleBeamShip(2, 2, 1, 240, 60));
-		$this->addFrontSystem(new LightParticleBeamShip(2, 2, 1, 300, 120));
+		$this->addFrontSystem(new LightParticleBeamShip(2, 2, 1, 180, 60));
         $this->addFrontSystem(new NexusParticleBolter(3, 6, 2, 240, 60));
+		$this->addFrontSystem(new NexusKineticBoxLauncher(0, 4, 0, 240, 60));
+        $this->addFrontSystem(new NexusParticleBolter(3, 6, 2, 270, 90));
+		$this->addFrontSystem(new NexusKineticBoxLauncher(0, 4, 0, 300, 120));
         $this->addFrontSystem(new NexusParticleBolter(3, 6, 2, 300, 120));
-		$this->addFrontSystem(new NexusAntifighterLauncher(0, 6, 0, 270, 90));
+		$this->addFrontSystem(new LightParticleBeamShip(2, 2, 1, 300, 180));
                 
         $this->addAftSystem(new Thruster(3, 14, 0, 4, 2));
         $this->addAftSystem(new Thruster(3, 14, 0, 4, 2));
@@ -49,6 +51,7 @@ class BrixadiiDestroyerEscort extends HeavyCombatVessel{
 		$this->addAftSystem(new LightParticleBeamShip(2, 2, 1, 180, 360));
 		$this->addAftSystem(new LightParticleBeamShip(2, 2, 1, 0, 180));
 		$this->addAftSystem(new LightParticleBeamShip(2, 2, 1, 0, 240));
+		$this->addAftSystem(new NexusChaffLauncher(2, 2, 1, 0, 360));
 		$this->addAftSystem(new NexusChaffLauncher(2, 2, 1, 0, 360));
         
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
@@ -70,7 +73,7 @@ class BrixadiiDestroyerEscort extends HeavyCombatVessel{
                     5 => "Thruster",
                     7 => "Light Particle Beam",
                     10 => "Particle Bolter",
-					12 => "Anti-fighter Launcher",
+					12 => "Kinetic Box Launcher",
 					18 => "Structure",
                     20 => "Primary",
             ),

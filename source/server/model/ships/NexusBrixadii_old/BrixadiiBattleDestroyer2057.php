@@ -49,7 +49,7 @@ class BrixadiiBattleDestroyer2057 extends HeavyCombatVessel{
         $this->addAftSystem(new NexusParticleBolter(2, 6, 2, 180, 360));
         $this->addAftSystem(new NexusParticleBolter(2, 6, 2, 0, 180));
         $this->addAftSystem(new LightParticleBeamShip(1, 2, 1, 0, 180));
-		$this->addAftSystem(new NexusChaffLauncher(2, 2, 0, 0, 360));
+		$this->addAftSystem(new NexusChaffLauncher(2, 2, 1, 0, 360));
         
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
         $this->addFrontSystem(new Structure( 3, 50));
