@@ -183,8 +183,9 @@ ALTER TABLE `tac_saved_ship` ADD COLUMN `variantversionid` int(11) DEFAULT NULL;
   latest version of a variant owned by the buyer or the creator), not trusted from the client. A
   variant marked `broken` cannot be bought. Other players see a variant only in games it was bought
   into or offered in.
-- **Saved fleets**: a saved fleet keeps the version id; loading it offers the variant's latest version
-  if the version is old (or the saved one? see the open questions).
+- **Saved fleets**: a saved fleet keeps the version id (`tac_saved_ship.variantversionid`). What loading
+  it does with an old version is NOT decided (see the open questions); until then, a saved fleet with a
+  variant that is not at its latest version does not load that ship and says why.
 - **Saving a version**: the definition must pass `ShipVariant::check()`; `add` ids must not reuse an id
   that an earlier version of the same variant added and a later one dropped (read from the old
   versions); limits: 64 KB per definition, 50 variants per player, 500 versions per variant.
@@ -202,8 +203,10 @@ blueprint as `phpclass + '#' + variantVersionId`; the server sends those bluepri
 ## Open questions for the review
 
 1. ~~Permissions~~: **decided 2026-12-14: the `player_permission` table** (not `accesslevel`).
-2. **Saved fleets**: a saved fleet with an older version of a variant: load the version it was saved
-   with, or the variant's latest?
+2. **Saved fleets - DEFERRED, decide later.** A saved fleet holding an older version of a variant: the
+   latest version may cost more points (or change in other ways), so the fleet may no longer fit the
+   game's points or rules; but the old version is no longer what the owner offers either. Options to
+   weigh then: load the saved version; load the latest and re-check points; ask the player.
 3. **Faction**: a variant stays in its base class's faction (as drafted), or may it be listed under a
    "custom" faction?
 
