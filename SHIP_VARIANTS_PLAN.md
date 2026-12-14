@@ -104,8 +104,9 @@ systems and ships that are hard to express are locked.
 
 # Step 4: database schema (DRAFT for review, 2026-12-14)
 
-**Scope (decided 2026-12-14)**: a player's own variants only. When players A and B start a game, each can
-buy their own variants; the opponent sees and fights them like any ship. Promoting to official, sharing
+**Scope (decided 2026-12-14)**: a player's own variants, and the game creator's. When player A creates a
+game and B joins, A can buy A's variants, and B can buy B's own and A's; the opponent sees and fights
+them like any ship. (The game creator is `tac_game.creator`.) Promoting to official, sharing
 with other players and publishing are left out for now (to be designed later; the tables leave room).
 
 Nothing here is applied yet. Migration file when agreed: `db/shipVariants.sql` (plus the same tables in
@@ -176,10 +177,12 @@ ALTER TABLE `tac_saved_ship` ADD COLUMN `variantversionid` int(11) DEFAULT NULL;
   (one query for all the game's version ids) and cached. The version's `base` must equal the row's
   `phpclass`.
 - **Who may make**: the `make_variants` permission or accesslevel 5.
-- **Who may buy**: the owner only, the latest version of their own variant (the lobby offers each
-  player their own variants, in the base class's faction). Checked when the fleet is submitted (the
-  posted fleet names the version id), not trusted from the client. A variant marked `broken` cannot be
-  bought. Other players see it only in the games it was bought into.
+- **Who may buy**: in a game, a player may buy the latest version of their own variants and of the
+  game creator's (`tac_game.creator`). The lobby offers both, in the base class's faction, marked by
+  owner. Checked when the fleet is submitted (the posted fleet names the version id; it must be the
+  latest version of a variant owned by the buyer or the creator), not trusted from the client. A
+  variant marked `broken` cannot be bought. Other players see a variant only in games it was bought
+  into or offered in.
 - **Saved fleets**: a saved fleet keeps the version id; loading it offers the variant's latest version
   if the version is old (or the saved one? see the open questions).
 - **Saving a version**: the definition must pass `ShipVariant::check()`; `add` ids must not reuse an id
