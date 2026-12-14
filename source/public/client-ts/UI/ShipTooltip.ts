@@ -1214,12 +1214,16 @@ export function createShipTooltip(): ShipTooltipConstructor {
     }
 
     //Scout Penetration: both profiles -1 against every shot (FIGHTER_MISSIONS_PLAN.md §3.5); the printed profile stays in the title
+    //Jinking: -1 a level, as weaponManager.calculateBaseHitChange takes it off a shot at a jinking unit (a flight; a ship
+    //only with a jinking limit) - left out there without a shooter, so taken off here; the exceptions that hang on the
+    //shooter (a fighter's direct fire in the same hex, a weapon that ignores jinking) are the hit chance's
     function buildDefence(ship: Ship): CardDefence {
         let missionProfile = (ship.flight && window.fighterMissions) ? window.fighterMissions.profileModifier(ship) : 0;
+        let jink = (ship.flight || ship.jinkinglimit > 0) ? Number(window.shipManager.movement.getJinking(ship)) || 0 : 0;
         //Amended because Mindrider Constrained EW can create over 2 decimal places! DK - 20.7.24
-        let fDef = window.weaponManager.calculateBaseHitChange(ship, Number(ship.forwardDefense) + missionProfile) * 5;
+        let fDef = window.weaponManager.calculateBaseHitChange(ship, Number(ship.forwardDefense) + missionProfile - jink) * 5;
         fDef = parseFloat(fDef.toFixed(2));
-        let sDef = window.weaponManager.calculateBaseHitChange(ship, Number(ship.sideDefense) + missionProfile) * 5;
+        let sDef = window.weaponManager.calculateBaseHitChange(ship, Number(ship.sideDefense) + missionProfile - jink) * 5;
         sDef = parseFloat(sDef.toFixed(2));
         return { fwd: fDef, side: sDef, baseFwd: ship.forwardDefense * 5, baseSide: ship.sideDefense * 5 };
     }
