@@ -94,6 +94,27 @@ export function fitShipWindow(width: number, ownScale: number, viewport: number)
     return { scale, column: Math.ceil(width * scale) + 24 };
 }
 
+/** A system's icon as the ship window draws it (SystemIcon.tsx getBackgroundImage): its iconPath, else a thruster's
+ *  by its direction, else its name. `system`: the system in a blueprint the server built. */
+export function systemIconPath(system: { name?: unknown; iconPath?: unknown; direction?: unknown }): string | null {
+    if (typeof system.iconPath === 'string' && system.iconPath) return `./img/systemicons/${system.iconPath}`;
+    if (typeof system.name !== 'string' || !system.name) return null;
+    if (system.name === 'thruster') return `./img/systemicons/thruster${String(system.direction)}.png`;
+    return `./img/systemicons/${system.name}.png`;
+}
+
+/** Each system's icon, by id, in a blueprint the server built. */
+export function blueprintIcons(blueprint: Record<string, unknown>): Map<number, string> {
+    const out = new Map<number, string>();
+    const systems = blueprint.systems;
+    if (!systems || typeof systems !== 'object') return out;
+    for (const system of Object.values(systems as Record<string, Record<string, unknown>>)) {
+        const path = system && typeof system === 'object' ? systemIconPath(system) : null;
+        if (path !== null && typeof system.id === 'number') out.set(system.id, path);
+    }
+    return out;
+}
+
 /** Where the draft's ship is shown: the ship window, given the ship the server built (a lobby blueprint). */
 export interface VariantShipWindow {
     show(blueprint: Record<string, unknown>): void;
@@ -143,6 +164,23 @@ export function editVariant({ root, request = postVariantRequest, shipWindow, re
     root.addEventListener('change', scheduleRecheck);
     root.addEventListener('click', (e) => { if ((e.target as Element | null)?.closest?.('button')) scheduleRecheck(); });
 
+    /** The icons of the last ship the server built from the draft, by system id; shown at the front of each row. */
+    let icons = new Map<number, string>();
+    function iconFor(id: number): HTMLElement {
+        const icon = el('span', 'se-variant-icon');
+        icon.dataset.icon = String(id);
+        setIcon(icon);
+        return icon;
+    }
+    function setIcon(icon: HTMLElement): void {
+        const path = icons.get(Number(icon.dataset.icon));
+        const smart = path && window.AssetManager?.getSmartImagePath ? window.AssetManager.getSmartImagePath(path) : path;
+        icon.style.backgroundImage = smart ? `url("${smart}")` : '';
+    }
+    function showIcons(): void {
+        for (const icon of root.querySelectorAll<HTMLElement>('.se-variant-icon')) setIcon(icon);
+    }
+
     /** Checks the draft if it changed since the last check: its problems shown, its ship in the window. */
     async function recheck(): Promise<void> {
         if (!draft || root.hidden) return;
@@ -157,7 +195,11 @@ export function editVariant({ root, request = postVariantRequest, shipWindow, re
             messages = [...errors.map((text) => ({ text, error: true })), { text: SHOWS_LAST, error: false }];
         } else {
             messages = messages.filter((m) => !m.error && m.text !== SHOWS_LAST); //a "Saved." stays
-            if (r.body.blueprint && shipWindow) shipWindow.show(r.body.blueprint as Record<string, unknown>);
+            if (r.body.blueprint) {
+                icons = blueprintIcons(r.body.blueprint as Record<string, unknown>);
+                showIcons();
+                shipWindow?.show(r.body.blueprint as Record<string, unknown>);
+            }
         }
         renderStatus();
     }
@@ -359,7 +401,7 @@ export function editVariant({ root, request = postVariantRequest, shipWindow, re
         row.classList.add('is-' + state);
         const title = el('div', 'se-variant-system-name');
         title.append(el('strong', '', `${s.id} ${s.name}`), el('span', 'se-help', ' ' + s.class));
-        row.append(title);
+        row.append(iconFor(s.id), title);
         if (s.locked !== null) {
             row.classList.add('is-locked');
             row.title = 'Locked: ' + s.locked;
@@ -403,7 +445,7 @@ export function editVariant({ root, request = postVariantRequest, shipWindow, re
         row.dataset.id = String(id);
         const title = el('div', 'se-variant-system-name');
         title.append(el('strong', '', `${id} ${a.class}`), el('span', 'se-help', ' added'));
-        row.append(title);
+        row.append(iconFor(id), title);
         void ensureClasses().then((c) => {
             row.insertBefore(argFields(c[a.class] ?? [], a.args, (args) => d.setAdded(id, args)), row.lastElementChild);
         });

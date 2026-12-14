@@ -6,7 +6,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { VariantDraft, formatArg, normalizeChart, parseArg, startArgs, type DescribedShip } from '../../source/public/client-ts/editor/variantModel';
-import { MIN_SHIP_WINDOW_SCALE, VARIANT_FORM_ROOM, argFields, editVariant, fitShipWindow, type VariantRequest } from '../../source/public/client-ts/editor/variantPanel';
+import { MIN_SHIP_WINDOW_SCALE, VARIANT_FORM_ROOM, argFields, blueprintIcons, editVariant, fitShipWindow, systemIconPath, type VariantRequest } from '../../source/public/client-ts/editor/variantPanel';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -148,6 +148,17 @@ describe('arguments as typed', () => {
     });
 });
 
+describe('systemIconPath: the ship window\'s icon rule', () => {
+    it('iconPath first, a thruster by its direction, else the name; nothing without a name', () => {
+        expect(systemIconPath({ name: 'thruster', direction: 3, iconPath: 'thrusterX.png' })).toBe('./img/systemicons/thrusterX.png');
+        expect(systemIconPath({ name: 'thruster', direction: 3 })).toBe('./img/systemicons/thruster3.png');
+        expect(systemIconPath({ name: 'heavyLaser' })).toBe('./img/systemicons/heavyLaser.png');
+        expect(systemIconPath({})).toBeNull();
+        expect([...blueprintIcons({ systems: { 4: { id: 4, name: 'scanner' }, 5: { id: 5 } } })]).toEqual([[4, './img/systemicons/scanner.png']]);
+        expect(blueprintIcons({}).size).toBe(0);
+    });
+});
+
 describe('the panel: what the player does, as requests', () => {
     /** A fake shipVariantEdit.php: answers from fixtures and logs each request. */
     function server(mine: Any[] = []) {
@@ -161,7 +172,9 @@ describe('the panel: what the player does, as requests', () => {
                 const def = (body as Any).definition;
                 const bad = def.remove?.includes(9);
                 //the ship as the server builds it: here only what tells drafts apart
-                return { status: 200, body: { errors: bad ? ['remove 9: a problem'] : [], blueprint: bad ? null : { phpclass: def.base, shipClass: (body as Any).name, definition: def } } };
+                const systems: Any = { 7: { id: 7, name: 'lightPulse' }, 9: { id: 9, name: 'thruster', direction: 1 }, 23: { id: 23, name: 'structure', iconPath: 'structure2.png' } };
+                for (const a of def.add ?? []) systems[a.id] = { id: a.id, name: 'heavyLaser' };
+                return { status: 200, body: { errors: bad ? ['remove 9: a problem'] : [], blueprint: bad ? null : { phpclass: def.base, shipClass: (body as Any).name, definition: def, systems } } };
             }
             if (action === 'create') return { status: 200, body: { variant: 77, version: 1 } };
             if (action === 'save') return { status: 200, body: { version: 2 } };
@@ -332,6 +345,22 @@ describe('the panel: what the player does, as requests', () => {
         await settle();
         expect(log.filter((l) => l.action === 'check').length).toBe(checks + 2);
         expect(root.querySelector('.se-variant-status')!.textContent).toBe('No problems found.');
+    });
+
+    it('each row starts with its system\'s icon, from the ship the server built (added systems too)', async () => {
+        const { root, p } = await panel();
+        const icon = (id: number) => (root.querySelector(`.se-variant-system[data-id="${id}"] .se-variant-icon`) as HTMLElement).style.backgroundImage;
+        expect(icon(7)).toBe('url("./img/systemicons/lightPulse.png")');
+        expect(icon(9)).toBe('url("./img/systemicons/thruster1.png")');
+        expect(icon(12)).toBe(''); //not in the built ship: none
+        root.querySelector<HTMLSelectElement>('.se-variant-add-location')!.value = '1';
+        click(root, 'Add…', '.se-variant-add');
+        await flush();
+        root.querySelector<HTMLInputElement>('.se-variant-classes input')!.value = 'LightPulse';
+        click(root, 'OK', '.se-variant-classes');
+        await settle();
+        expect(p.draft()!.definition().add?.[0]?.id).toBe(500);
+        expect(icon(500)).toBe('url("./img/systemicons/heavyLaser.png")');
     });
 
     it('a system clicked in the ship window: its row marked', async () => {

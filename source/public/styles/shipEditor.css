@@ -709,8 +709,19 @@ body.se-variant-mode #shipWindowsReact [data-ship-window] {
 .se-variant-arg.is-changed input {
   border-color: var(--fv-accent);
 }
+/* the system's icon at the front of its row, as the ship window draws it (variantPanel.ts iconFor) */
+.se-variant-icon {
+  position: absolute;
+  left: 6px;
+  top: 6px;
+  width: 32px;
+  height: 32px;
+  background: center / contain no-repeat;
+}
 .se-variant-system {
-  padding: 4px 6px;
+  position: relative;
+  padding: 4px 6px 4px 46px;
+  min-height: 44px;
   margin: 3px 0;
   border-left: 2px solid transparent;
   background: rgba(255, 255, 255, 0.03);
