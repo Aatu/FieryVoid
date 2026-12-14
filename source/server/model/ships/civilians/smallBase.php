@@ -96,7 +96,7 @@ class smallBase extends SmallStarBaseFourSections{
 			$cargoBay = new CargoBay(2, 36);
 			$cargoBay->startArc = 270;
 			$cargoBay->endArc = 90;
-			$this->addFrontSystem(system: $cargoBay);
+			$this->addFrontSystem($cargoBay);
 			$hangar = new Hangar(2, 1, 1);
 			$hangar->startArc = 270;
 			$hangar->endArc = 90;
@@ -110,7 +110,7 @@ class smallBase extends SmallStarBaseFourSections{
 			$cargoBay = new CargoBay(2, 36);
 			$cargoBay->startArc = 90;
 			$cargoBay->endArc = 270;
-			$this->addAftSystem(system: $cargoBay);
+			$this->addAftSystem($cargoBay);
 			$hangar = new Hangar(2, 1);
 			$hangar->startArc = 90;
 			$hangar->endArc = 270;
@@ -124,7 +124,7 @@ class smallBase extends SmallStarBaseFourSections{
 			$cargoBay = new CargoBay(2, 36);
 			$cargoBay->startArc = 0;
 			$cargoBay->endArc = 180;
-			$this->addRightSystem(system: $cargoBay);
+			$this->addRightSystem($cargoBay);
 			$hangar = new Hangar(2, 1);
 			$hangar->startArc = 0;
 			$hangar->endArc = 180;
@@ -138,7 +138,7 @@ class smallBase extends SmallStarBaseFourSections{
 			$cargoBay = new CargoBay(2, 36);
 			$cargoBay->startArc = 180;
 			$cargoBay->endArc = 360;
-			$this->addLeftSystem(system: $cargoBay);
+			$this->addLeftSystem($cargoBay);
 			$hangar = new Hangar(2, 1);
 			$hangar->startArc = 180;
 			$hangar->endArc = 360;

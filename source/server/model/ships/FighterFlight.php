@@ -637,7 +637,7 @@ class FighterFlight extends BaseShip
         }
     }
 
-    protected function addSystem($fighter, $loc = null)
+    protected function addSystem($fighter, $loc = null, $unused = null) //3rd: BaseShip::addSystem($id, $system, $loc)
     {
         $fighter->setUnit($this);
         $fighter->id = $this->autoid;
