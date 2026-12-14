@@ -178,8 +178,8 @@ ALTER TABLE `tac_saved_ship` ADD COLUMN `variantversionid` int(11) DEFAULT NULL;
   `phpclass`.
 - **Who may make**: the `make_variants` permission or accesslevel 5.
 - **Who may buy**: in a game, a player may buy the latest version of their own variants and of the
-  game creator's (`tac_game.creator`). The lobby offers both, in the base class's faction, marked by
-  owner. Checked when the fleet is submitted (the posted fleet names the version id; it must be the
+  game creator's (`tac_game.creator`). The lobby offers both in one separate faction pool for variants
+  (its own entry in the faction list, not under the base class's faction), marked by owner. Checked when the fleet is submitted (the posted fleet names the version id; it must be the
   latest version of a variant owned by the buyer or the creator), not trusted from the client. A
   variant marked `broken` cannot be bought. Other players see a variant only in games it was bought
   into or offered in.
@@ -207,8 +207,10 @@ blueprint as `phpclass + '#' + variantVersionId`; the server sends those bluepri
    latest version may cost more points (or change in other ways), so the fleet may no longer fit the
    game's points or rules; but the old version is no longer what the owner offers either. Options to
    weigh then: load the saved version; load the latest and re-check points; ask the player.
-3. **Faction**: a variant stays in its base class's faction (as drafted), or may it be listed under a
-   "custom" faction?
+3. ~~Faction~~: **decided 2026-12-14: all variants are listed in one separate faction pool** in the
+   lobby (name to pick, e.g. "Ship Variants"), not under their base class's faction. The ship itself
+   keeps its base class's `faction` value, so faction-based rules (officers, faction checks) work as for
+   the base ship. Later: promoting a ship from that pool into a real faction.
 
 Later (out of scope now): promotion to official, sharing with other players, publishing.
 
