@@ -1,7 +1,8 @@
 # Builds the client bundles and packs what a server needs into one zip.
 #
-# - every push to master / DouglasChanges / 3d-renderer, and a manual run: the zip is kept as the run's artifact (30 days);
-# - a pushed tag v* (e.g. v2026.12.15): the zip is also attached to a GitHub Release of that name.
+# Run by hand only: Actions > Release package > Run workflow, pick the branch to build (the list shows every
+# branch; the one picked must have this file). The zip is kept as the run's artifact (30 days). Fill in
+# "release tag" (e.g. v2026.12.15) to also make a GitHub Release of that name at the built commit, with the zip.
 #
 # The bundles are always built here from yarn.lock (three 0.187.0 etc.), so a server never has to run yarn: unzip
 # over the site root. The zip holds source/ (with a fresh client-ts/dist) and the root PHP the server runs; it leaves
@@ -10,13 +11,15 @@
 name: Release package
 
 on:
-  push:
-    branches: [master, DouglasChanges, 3d-renderer]
-    tags: ['v*']
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Release tag (optional, e.g. v2026.12.15): also publish the zip as a GitHub Release'
+        required: false
+        default: ''
 
 permissions:
-  contents: write # creating a Release on a tag
+  contents: write # creating a Release
 
 concurrency:
   group: release-${{ github.ref }}
@@ -72,8 +75,9 @@ jobs:
           path: ${{ steps.pack.outputs.name }}.zip
           retention-days: 30
 
-      - name: Release (tags only)
-        if: startsWith(github.ref, 'refs/tags/v')
+      - name: Release (when a tag was given)
+        if: inputs.release_tag != ''
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" "${{ steps.pack.outputs.name }}.zip" --generate-notes --title "$GITHUB_REF_NAME"
+          TAG: ${{ inputs.release_tag }}
+        run: gh release create "$TAG" "${{ steps.pack.outputs.name }}.zip" --target "$GITHUB_SHA" --generate-notes --title "$TAG"
