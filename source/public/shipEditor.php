@@ -175,6 +175,7 @@ $appearance = isset($_GET['appearance'], $_GET['faction']) && is_string($_GET['a
             </div>
             <button type="button" id="seSystemCentre" class="se-small">To model centre</button>
         </div>
+        <button type="button" id="seSystemShowAll" class="se-small">Show all system locations</button>
         <p class="se-help">Model coordinates, as in Blender (Z up). The faint sphere shows through the hull, for systems inside the ship.</p>
     </aside>
 

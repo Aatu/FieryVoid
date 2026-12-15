@@ -7,7 +7,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { Box3, BoxGeometry, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, Object3D, Vector3 } from 'three';
 import {
-    MARKER_HIDDEN_OPACITY, MARKER_SIZE, SystemMarker, SystemPositions, catalogStore, modelCentre, systemKey, systemLabel
+    MARKER_HIDDEN_OPACITY, MARKER_SIZE, SystemMarker, SystemPositions, catalogStore, modelCentre, systemKey, systemLabel, SystemIconOverlay, systemIconUrl, OVERLAY_ICON_PIXELS
 } from '../../source/public/client-ts/editor/systemPositions';
 import { selectSystems } from '../../source/public/client-ts/editor/shipEditor';
 import { ShipModels3D, type ModelledIcon } from '../../source/public/client-ts/renderer/shipModels3D';
@@ -125,6 +125,38 @@ describe('ShipModels3D.modelOf', () => {
     });
 });
 
+describe('SystemIconOverlay', () => {
+    it('picks the ship window\'s picture: iconPath, a thruster\'s direction, else the name', () => {
+        expect(systemIconUrl({ id: 1, name: 'hangar', iconPath: 'bigHangar.png' })).toBe('./img/systemicons/bigHangar.png');
+        expect(systemIconUrl({ id: 2, name: 'thruster', direction: 3 })).toBe('./img/systemicons/thruster3.png');
+        expect(systemIconUrl({ id: 3, name: 'twinArray' })).toBe('./img/systemicons/twinArray.png');
+    });
+
+    it('puts each icon at its point of the model in the world, over everything, at a fixed size on screen', () => {
+        const overlay = new SystemIconOverlay();
+        const model = new Object3D();
+        model.position.set(100, 0, 0);
+        model.scale.set(2, 2, 0.5);
+        overlay.set([{ system: { id: 5, name: 'twinArray' }, position: { x: 1, y: 2, z: 4 } }]);
+        overlay.place(model, 600);
+        const sprite = overlay.root.children[0] as import('three').Sprite;
+        // under the model, at its point: in the world where the model puts that point
+        expect(overlay.root.parent).toBe(model);
+        expect(sprite.getWorldPosition(new Vector3()).toArray()).toEqual([102, 4, 2]);
+        expect(sprite.material.depthTest).toBe(false);
+        expect(sprite.material.sizeAttenuation).toBe(false);
+        // the model's scale divided out: the same size on screen whatever the model's
+        const size = OVERLAY_ICON_PIXELS / 600 * 2 * Math.tan(Math.PI / 8);
+        expect(sprite.getWorldScale(new Vector3()).x).toBeCloseTo(size);
+        expect(sprite.getWorldScale(new Vector3()).y).toBeCloseTo(size);
+        expect(overlay.root.visible).toBe(true);
+        overlay.place(null, 600);
+        expect(overlay.root.visible).toBe(false);
+        overlay.set(null);
+        expect(overlay.root.children).toHaveLength(0);
+    });
+});
+
 describe('selectSystems', () => {
     afterEach(() => { document.body.innerHTML = ''; });
 
@@ -132,12 +164,13 @@ describe('selectSystems', () => {
         document.body.innerHTML = `
             <div id="shipWindowsReact"><div id="icon5"><span id="inner5"></span></div><div id="icon6"></div></div>
             <aside id="seSystem" hidden><button id="seSystemClose"></button><strong id="seSystemName"></strong>
-            <div id="seSystemFields"><input id="seSystemX"><input id="seSystemY"><input id="seSystemZ"><button id="seSystemCentre"></button></div></aside>`;
+            <div id="seSystemFields"><input id="seSystemX"><input id="seSystemY"><input id="seSystemZ"><button id="seSystemCentre"></button></div><button id="seSystemShowAll"></button></aside>`;
         const markers: unknown[] = [];
         const lobbyEvents: string[] = [];
         let updates = 0;
         let closed = 0;
-        const view = { setMarker: (p: unknown) => markers.push(p), modelBox: () => box };
+        const icons: unknown[] = [];
+        const view = { setMarker: (p: unknown) => markers.push(p), modelBox: () => box, setSystemIcons: (s: unknown) => icons.push(s) };
         const host = {
             uiEvents: { handler: ((name: string) => { lobbyEvents.push(name); }) as ((name: string, payload?: unknown) => void) | null, setHandler(h: (name: string, payload?: unknown) => void) { this.handler = h; } },
             weaponManager: { isSelectedWeapon: (_s: unknown) => false },
@@ -149,7 +182,7 @@ describe('selectSystems', () => {
         const $ = (id: string) => document.getElementById(id)!;
         const hover = (system: object, element: Element) => host.uiEvents.handler!('SystemMouseOver', { system, element });
         const click = (id: string) => $(id).dispatchEvent(new MouseEvent('click', { bubbles: true }));
-        return { systems, host, markers, lobbyEvents, updates: () => updates, closed: () => closed, twin, other, $, hover, click };
+        return { systems, host, markers, icons, lobbyEvents, updates: () => updates, closed: () => closed, twin, other, $, hover, click };
     }
 
     it('selects the system clicked in the window: its name, x y z from the model centre, the marker', () => {
@@ -218,6 +251,38 @@ describe('selectSystems', () => {
         expect(p.$('seSystem').hidden).toBe(true);
         expect(p.markers.at(-1)).toBeNull();
         expect(p.host.weaponManager.isSelectedWeapon(p.twin)).toBe(false);
+    });
+
+    it('shows every placed system\'s icon, follows a typed position, and hides them on close or another ship', () => {
+        const p = page();
+        const ship = { phpclass: 'Primus', shipClass: 'P', systems: [
+            { id: 5, name: 'twinArray', location: 1 }, { id: 6, name: 'twinArray', location: 1 }, { id: 7, name: 'hangar', location: 0, iconPath: 'hangar.png' }] };
+        p.systems.setShip(ship);
+        p.systems.positions.set('Primus', 5, { x: 1, y: 2, z: 3 });
+        p.systems.positions.set('Primus', 7, { x: 0, y: -4, z: 0 });
+        p.systems.open();
+        const button = p.$('seSystemShowAll');
+        expect(button.textContent).toBe('Show all system locations');
+        button.click();
+        expect(button.textContent).toBe('Hide system locations');
+        // only the placed ones: 6 has no position
+        expect(p.icons.at(-1)).toEqual([
+            { system: ship.systems[0], position: { x: 1, y: 2, z: 3 } },
+            { system: ship.systems[2], position: { x: 0, y: -4, z: 0 } }]);
+        // typing a position moves its icon
+        p.hover(p.twin, p.$('icon5'));
+        p.click('icon5');
+        const x = p.$('seSystemX') as HTMLInputElement;
+        x.value = '9';
+        x.dispatchEvent(new Event('input'));
+        expect((p.icons.at(-1) as { position: unknown }[])[0]!.position).toEqual({ x: 9, y: 2, z: 3 });
+        button.click();
+        expect(p.icons.at(-1)).toBeNull();
+        expect(button.textContent).toBe('Show all system locations');
+        button.click();
+        p.$('seSystemClose').click();
+        expect(p.icons.at(-1)).toBeNull();
+        expect(button.textContent).toBe('Show all system locations');
     });
 
     it('selects nothing until opened, and its X closes the panel and the ship window, keeping the positions', () => {

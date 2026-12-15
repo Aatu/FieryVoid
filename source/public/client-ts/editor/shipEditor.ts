@@ -38,7 +38,7 @@ import { editShipModel } from './shipModelPanel';
 import { editAsteroids } from './asteroidPanel';
 import { editLaunch } from './launchPanel';
 import { shipModelCatalog } from '../renderer/shipModelCatalog';
-import { SystemMarker, SystemPositions, catalogStore, systemKey, systemLabel, type PickedSystem, type Position } from './systemPositions';
+import { SystemIconOverlay, SystemMarker, SystemPositions, catalogStore, systemKey, systemLabel, type PickedSystem, type PlacedSystem, type Position } from './systemPositions';
 import { FACTION_GROUP_ORDER, createGamelobby, factionPickerEntry, type FactionGroupName, type FactionPickerEntry } from '../gamelobby';
 
 /** As the game's 3D view: the board's z pressed to this (webglScene BOARD_Z_SCALE_3D). */
@@ -60,7 +60,7 @@ const GRID_OPACITY = 0.12;
 const SKY_FRAME_MS = 33;
 
 /** What the editor reads of a ship's system: a hangar's launch direction(s) too (0..5, hex sides from the ship's facing). */
-export interface EditorSystem { id: number; name?: string; displayName?: string; direction?: number; directions?: number[] }
+export interface EditorSystem { id: number; name?: string; displayName?: string; location?: number; iconPath?: string | null; direction?: number; directions?: number[] }
 
 /** What the editor reads of a ship from the lobby's ship data. */
 export interface EditorShip {
@@ -197,6 +197,8 @@ export class ShipEditorView {
     private icon: ModelledIcon | null = null;
     private readonly marker = new SystemMarker();
     private markerAt: Position | null = null;
+    /** "Show all system locations": the placed systems' icons over the ship. */
+    private readonly systemIcons = new SystemIconOverlay(() => this.requestRender());
     /** Called when the shown ship's model is in, or replaced, or gone (null): the editor's colours panel. */
     onModel: ((model: Object3D | null) => void) | null = null;
     private reportedModel: Object3D | null = null;
@@ -311,6 +313,12 @@ export class ShipEditorView {
         this.requestRender();
     }
 
+    /** The placed systems' ship-window icons over the ship (null: none). */
+    setSystemIcons(systems: readonly PlacedSystem[] | null): void {
+        this.systemIcons.set(systems);
+        this.requestRender();
+    }
+
     /** The shown ship's model extent in its own frame; null until it is loaded (or with no model). */
     modelBox(): Box3 | null {
         return this.icon && this.models ? this.models.modelOf(this.icon)?.box ?? null : null;
@@ -347,6 +355,7 @@ export class ShipEditorView {
             this.onModel?.(this.reportedModel);
         }
         this.marker.place(shown, this.markerAt);
+        this.systemIcons.place(shown?.model ?? null, height);
         this.scene.updateMatrixWorld();
         assignDrawOrder(this.scene, BOARD_Z_SCALE, true);
         const autoUpdate = this.scene.matrixWorldAutoUpdate;
@@ -760,7 +769,7 @@ interface SelectionPage {
  * passed on to the lobby's handler, which shows the system's info), and a click inside that icon
  * selects it.
  */
-export function selectSystems(view: Pick<ShipEditorView, 'setMarker' | 'modelBox'>, page: SelectionPage, positions = new SystemPositions()) {
+export function selectSystems(view: Pick<ShipEditorView, 'setMarker' | 'modelBox' | 'setSystemIcons'>, page: SelectionPage, positions = new SystemPositions()) {
     const panel = document.getElementById('seSystem');
     const label = document.getElementById('seSystemName');
     const fields = document.getElementById('seSystemFields');
@@ -772,6 +781,28 @@ export function selectSystems(view: Pick<ShipEditorView, 'setMarker' | 'modelBox
     let hovered: { system: PickedSystem; element: Element } | null = null;
 
     const refreshWindow = () => page.shipWindowManagerReact?.update();
+    /** "Show all system locations": each placed system's icon over the ship, kept up to date while on. */
+    const showAll = document.getElementById('seSystemShowAll') as HTMLButtonElement | null;
+    let showingAll = false;
+    const refreshIcons = () => {
+        if (showAll) {
+            showAll.textContent = showingAll ? 'Hide system locations' : 'Show all system locations';
+            showAll.classList.toggle('is-active', showingAll);
+        }
+        if (!showingAll || !ship) {
+            view.setSystemIcons(null);
+            return;
+        }
+        const list = Object.values(ship.systems ?? {}) as PickedSystem[];
+        view.setSystemIcons(list.flatMap((system) => {
+            const position = positions.get(ship!.phpclass, system.id);
+            return position ? [{ system, position }] : [];
+        }));
+    };
+    showAll?.addEventListener('click', () => {
+        showingAll = !showingAll;
+        refreshIcons();
+    });
     const show = (position: Position | null) => {
         if (panel) panel.hidden = !isOpen;
         if (fields) fields.hidden = !selected;
@@ -820,6 +851,7 @@ export function selectSystems(view: Pick<ShipEditorView, 'setMarker' | 'modelBox
         const position = { x: x!, y: y!, z: z! };
         positions.set(selected.phpclass, selected.system.id, position);
         view.setMarker(position);
+        if (showingAll) refreshIcons();
     }));
     document.getElementById('seSystemCentre')?.addEventListener('click', () => {
         const box = view.modelBox();
@@ -827,6 +859,7 @@ export function selectSystems(view: Pick<ShipEditorView, 'setMarker' | 'modelBox
         const centre = box.getCenter(new Vector3());
         positions.set(selected.phpclass, selected.system.id, { x: centre.x, y: centre.y, z: centre.z });
         show(positions.get(selected.phpclass, selected.system.id)!);
+        if (showingAll) refreshIcons();
     });
 
     /** Back to the ship alone: nothing selected, the panel and the ship window closed. */
@@ -834,6 +867,8 @@ export function selectSystems(view: Pick<ShipEditorView, 'setMarker' | 'modelBox
         const wasOpen = isOpen;
         isOpen = false;
         selected = null;
+        showingAll = false;
+        refreshIcons();
         show(null);
         if (wasOpen) page.shipWindowManagerReact?.closeAll?.();
         refreshWindow();

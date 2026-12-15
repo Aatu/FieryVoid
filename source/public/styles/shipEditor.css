@@ -225,6 +225,16 @@ a.se-showcase-ship {
   cursor: pointer;
 }
 
+/* "Show all system locations" (#seSystemShowAll): under the fields, lit while the icons show. */
+#seSystemShowAll {
+  display: block;
+}
+
+#seSystemShowAll.is-active {
+  border-color: var(--fv-accent, #9fd4ff);
+  color: var(--fv-accent, #9fd4ff);
+}
+
 /* The model panel (#seModel): model, scale, height and material colours; bottom right, under the system panel. */
 .se-materials {
   position: absolute;

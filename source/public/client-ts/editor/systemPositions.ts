@@ -10,13 +10,14 @@
 // Kept in the class's img/3d/ships.json entry ("systems": { id: [x, y, z] }, shipModelCatalog.ts) and
 // saved with the model panel's Save. A system is kept once its position is set (typed, or "To model
 // centre"); one only looked at starts at the model's centre and is not kept.
-import { Box3, Mesh, MeshBasicMaterial, Object3D, SphereGeometry, Vector3 } from 'three';
+import { Box3, CanvasTexture, MathUtils, Mesh, MeshBasicMaterial, Object3D, SphereGeometry, Sprite, SpriteMaterial, SRGBColorSpace, Vector3 } from 'three';
+import { FOV } from '../renderer/cameraRig3D';
 import type { ShipModelCatalog, SystemPositionsEntry } from '../renderer/shipModelCatalog';
 
 export interface Position { x: number; y: number; z: number }
 
 /** What the editor reads of a ship-window system (the lobby's Ship systems). */
-export interface PickedSystem { id: number | string; name?: string; displayName?: string; location?: number }
+export interface PickedSystem { id: number | string; name?: string; displayName?: string; location?: number; iconPath?: string | null; direction?: number }
 
 /** The marker's radius, as a share of the model's longest side. */
 export const MARKER_SIZE = 0.02;
@@ -136,5 +137,102 @@ export class SystemMarker {
         this.root.scale.setScalar(Math.max(size.x, size.y, size.z) * MARKER_SIZE);
         this.root.position.set(position.x, position.y, position.z);
         this.root.visible = true;
+    }
+}
+
+/** The overlay's icons, in pixels on screen whatever the zoom. */
+export const OVERLAY_ICON_PIXELS = 30;
+/** Drawn after the marker. */
+const OVERLAY_LAYER = 3;
+
+/** A system's ship-window icon (SystemIcon.tsx getBackgroundImage): its iconPath, a thruster's by direction, else its name's. */
+export function systemIconUrl(system: PickedSystem): string {
+    const path = system.name === 'thruster' && !system.iconPath ? `./img/systemicons/thruster${system.direction}.png`
+        : system.iconPath ? `./img/systemicons/${system.iconPath}` : `./img/systemicons/${system.name}.png`;
+    return window.AssetManager?.getSmartImagePath(path) ?? path;
+}
+
+/** A system and where it is on the model (its own frame). */
+export interface PlacedSystem { system: PickedSystem; position: Position }
+
+/**
+ * "Show all system locations": each placed system's ship-window icon at its point on the model, drawn
+ * over the ship (no depth test) at a fixed size on screen, to see at a glance that the systems sit
+ * where they should. Under the model, as the marker (the model frame is drawn its own way: a point
+ * worked out in world space lands off the hull); the model's scale, which a sprite takes on, is divided out.
+ */
+export class SystemIconOverlay {
+    readonly root = new Object3D();
+    private placed: Sprite[] = [];
+    private readonly textures = new Map<string, CanvasTexture>();
+
+    constructor(private readonly onLoaded: () => void = () => { }) {
+        this.root.name = 'systemIcons';
+        this.root.visible = false;
+    }
+
+    /** Shows these systems' icons (none: hidden). */
+    set(systems: readonly PlacedSystem[] | null): void {
+        for (const sprite of this.placed) {
+            sprite.material.dispose();
+            this.root.remove(sprite);
+        }
+        this.placed = (systems ?? []).map(({ system, position }) => {
+            const sprite = new Sprite(new SpriteMaterial({ map: this.texture(systemIconUrl(system)), depthTest: false, depthWrite: false, transparent: true, sizeAttenuation: false }));
+            sprite.name = `systemIcon#${system.id}`;
+            sprite.userData.renderLayer = OVERLAY_LAYER;
+            sprite.userData.solid3D = true; // keeps its own (no) depth test (drawOrder.ts)
+            sprite.position.set(position.x, position.y, position.z);
+            this.root.add(sprite);
+            return sprite;
+        });
+        this.root.visible = this.placed.length > 0;
+    }
+
+    /** At the model's points (none: hidden); viewHeight: the view's height in pixels. */
+    place(model: Object3D | null, viewHeight: number): void {
+        if (!model || !this.placed.length) {
+            this.root.visible = false;
+            return;
+        }
+        if (this.root.parent !== model) model.add(this.root);
+        this.root.visible = true;
+        model.updateWorldMatrix(true, false);
+        const world = model.getWorldScale(new Vector3());
+        // a sprite without size attenuation: its scale is a share of the view's height times 2 tan(fov / 2)
+        const scale = OVERLAY_ICON_PIXELS / Math.max(1, viewHeight) * 2 * Math.tan(MathUtils.degToRad(FOV) / 2);
+        for (const sprite of this.placed) sprite.scale.set(scale / (world.x || 1), scale / (world.y || 1), 1);
+    }
+
+    /** The icon as the ship window draws it: on black, in a light frame. One texture per picture. */
+    private texture(url: string): CanvasTexture {
+        let texture = this.textures.get(url);
+        if (texture) return texture;
+        const size = 64;
+        const canvas = document.createElement('canvas');
+        canvas.width = canvas.height = size;
+        const context = canvas.getContext('2d');
+        texture = new CanvasTexture(canvas);
+        texture.colorSpace = SRGBColorSpace;
+        this.textures.set(url, texture);
+        if (!context) return texture; // no 2D canvas (tests): a blank icon
+        const frame = () => {
+            context.fillStyle = '#000';
+            context.fillRect(2, 2, size - 4, size - 4);
+            context.strokeStyle = '#9fd4ff';
+            context.lineWidth = 4;
+            context.strokeRect(2, 2, size - 4, size - 4);
+        };
+        frame();
+        const loaded = texture;
+        const image = new Image();
+        image.onload = () => {
+            frame();
+            context.drawImage(image, 5, 5, size - 10, size - 10);
+            loaded.needsUpdate = true;
+            this.onLoaded();
+        };
+        image.src = url;
+        return texture;
     }
 }
