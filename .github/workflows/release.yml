@@ -43,7 +43,10 @@ jobs:
         run: yarn typecheck
 
       - name: Client tests
-        run: yarn test
+        # the runner has 7 GB: movement.thrust ran out of Node's default heap there with 3 workers (2026-12-15)
+        env:
+          NODE_OPTIONS: --max-old-space-size=3072
+        run: yarn test --maxWorkers=2
 
       - name: Build the bundles
         run: yarn build
