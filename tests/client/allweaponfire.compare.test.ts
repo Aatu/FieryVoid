@@ -240,7 +240,7 @@ describe('AllWeaponFireAgainstShipAnimation', () => {
         // not one group after another.
         const W = window as unknown as PageGlobals;
         const { entries, icons } = buildFire(W);
-        const container = { getByShip: (ship: { id: number }) => icons[ship.id] ?? icons[10] };
+        const container = { getByShip: (ship: { id: number }) => icons[ship.id] ?? icons[10], getArray: () => Object.values(icons) }; // getArray: the cinematic replay looks for terrain (clearShot.ts) - none here
         const scene = { add: () => { }, remove: () => { } };
         const logTimes: number[][] = [[], []];
         const movementAnimations = { 1: { getPositionAndFacingAtTime: () => ({ position: { x: -300, y: 0 } }) }, 10: { getPositionAndFacingAtTime: () => ({ position: { x: 0, y: 0 } }) } };

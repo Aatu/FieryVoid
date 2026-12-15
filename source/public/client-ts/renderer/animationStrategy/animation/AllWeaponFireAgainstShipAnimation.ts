@@ -26,6 +26,7 @@ import type { DisplayedDamage, FireOrder, IncomingFire } from '../../../types/en
 import { firstOf, itemAt, lastOf, valueAt } from '../../../model/accessors';
 import type { ShipIconContainer } from '../../icon/ShipIconContainer';
 import type { ShipIcon } from '../../icon/ShipIcon';
+import { clearStartTime, lineBlocked, type BlockingCircle } from './clearShot';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -175,6 +176,10 @@ export function createAllWeaponFireAgainstShipAnimation(Animation: AnimationCons
                 const durations = group.map(function (this: AllWeaponFireAgainstShipAnimation, fire: IncomingFire) {
                     const ballistic = simultaneous && fire.weapon.ballistic && opts.ballisticSpread !== undefined;
                     extraTime = simultaneous ? Math.random() * (ballistic ? opts.ballisticSpread! : spread) : extraTime + Math.random() * 100 + 300;
+                    // TS only (3d-renderer): fired during the movement, a shot may cross a moon or an asteroid that is
+                    // between the two ships at that moment - then another moment of its spread with a clear line
+                    // (clearShot.ts). No random draw is added: the stream is as it was.
+                    if (simultaneous && !ballistic) extraTime = clearStartTime(extraTime, spread, (at) => shotClear.call(this, fire, at));
                     return buildFireAnimations.call(this, fire, extraTime) + extraTime;
                 }, this);
 
@@ -769,6 +774,49 @@ export function createAllWeaponFireAgainstShipAnimation(Animation: AnimationCons
         }
 
         return unique;
+    }
+
+    /** How long after its start a shot's line is checked again (ms): a bolt is still on its way while the ships move. */
+    const CLEAR_SHOT_FLIGHT_MS = 400;
+
+    /** The cinematic replay: is a shot started `extra` ms into this animation clear of terrain, at its start and a moment later? */
+    function shotClear(this: AllWeaponFireAgainstShipAnimation, fire: IncomingFire, extra: number): boolean {
+        const shooter = this.shipIconContainer.getByShip(fire.shooter);
+        if (!shooter) return true;
+        const start = this.time + this.duration + extra;
+        return [start, start + CLEAR_SHOT_FLIGHT_MS].every((at) => !lineBlocked(
+            getShipPositionAtTime.call(this, shooter, at), getShipPositionAtTime.call(this, this.shipIcon, at), terrainCircles.call(this, at, [shooter, this.shipIcon])));
+    }
+
+    /** Where the board's line-of-sight-blocking terrain is at `at` (game units), as circles over its hexes: a moon's (or any round terrain's)
+     *  Huge radius, a multi-hex asteroid's hexOffsets turned to its facing (weaponManager.getVortexHexBlock's footprint),
+     *  moved along with the unit if it drifts. The shooter and the target are left out (shooting at an asteroid). */
+    function terrainCircles(this: AllWeaponFireAgainstShipAnimation, at: number, leaveOut: ShipIcon[]): BlockingCircle[] {
+        const circles: BlockingCircle[] = [];
+        const hex = coordinateConverter.getHexDistance();
+        // only what blocks line of sight: the server's blocked hexes (moons, asteroids; not dust clouds or meteor swarms)
+        const blocked = new Set((window.gamedata?.blockedHexes || []).map((h: { q: number; r: number }) => h.q + ',' + h.r));
+        if (blocked.size === 0) return circles;
+        for (const icon of this.shipIconContainer.getArray()) {
+            const ship = icon.ship as Ship;
+            if (!ship || leaveOut.includes(icon) || !window.gamedata.isTerrain(ship.shipSizeClass, ship.userid)) continue;
+            if (window.shipManager.isDestroyed(ship)) continue;
+            const at0 = window.shipManager.getShipPosition(ship);
+            if (!blocked.has(at0.q + ',' + at0.r)) continue;
+            const now = getShipPositionAtTime.call(this, icon, at);
+            if (ship.hexOffsets && ship.hexOffsets.length > 0) {
+                const position = window.shipManager.getShipPosition(ship);
+                const home = coordinateConverter.fromHexToGame(position);
+                const facing = window.shipManager.movement.getLastCommitedMove(ship)?.facing || 0;
+                for (const h of [position, ...ship.hexOffsets.map((offset) => mathlib.getRotatedHex(position, offset, facing))]) {
+                    const centre = coordinateConverter.fromHexToGame(h);
+                    circles.push({ x: now.x + centre.x - home.x, y: now.y + centre.y - home.y, r: hex / 2 });
+                }
+            } else {
+                circles.push({ x: now.x, y: now.y, r: hex * ((ship.Huge || 0) + 0.5) });
+            }
+        }
+        return circles;
     }
 
     function getShipPositionAtTime(this: AllWeaponFireAgainstShipAnimation, icon: ShipIcon, time: number): Point {
