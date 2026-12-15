@@ -3171,6 +3171,7 @@ return {
 	randomFleetOffered: function randomFleetOffered() {
 		let faction = window.gamedata.storeFaction;
 		if (!faction) return false;
+		if (window.gamedata.NEVER_COMPOSED_FACTIONS.indexOf(faction) !== -1) return false; //plan 10.17: FleetComposer refuses it (Civilians)
 		let node = window.gamedata.storeFactionNode(faction, true); //its blueprints are what the units are bought from
 		if (!node || node.getAttribute("data-state") !== "loaded") return false;
 		let slot = window.playerManager ? window.playerManager.getSlotById(window.gamedata.selectedSlot) : null;
@@ -4171,6 +4172,13 @@ return {
 			return;
 		}
 		let faction = window.gamedata.cpuComposeFaction();
+		/* Plan 10.17: the Store's faction is one FleetComposer never composes (Civilians) - refused as the server would refuse it
+		   (Manager::autoComposeCpuSlot), not composed. Not in cpuComposeBlock: the creator's own Ready asks that with THEIR Store
+		   faction, and composes a drawn one (never a listed faction). */
+		if (faction && window.gamedata.NEVER_COMPOSED_FACTIONS.indexOf(faction) !== -1) {
+			(window.confirm as typeof confirm).error("This CPU player has no fleet yet. " + faction + " fleets are never auto-composed - buy this fleet by hand.", function () { });
+			return;
+		}
 		(window.confirm as typeof confirm).confirm("This CPU player has no fleet yet. Auto-compose one and ready it?"
 			+ '<span class="prebattle-note">It gets a plain ' + (faction ? faction + " " : "") + "fleet for its points"
 			+ (Number(slot.points) > 0 ? "" : " (3,500 in an Unlimited Points game)") + ", built to pass the"
@@ -4208,6 +4216,11 @@ return {
 		GraviticMine: ["Gravitic Mine", "unit"],
 		IonFieldGenerator: ["Ion Field Generator", "unit"]
 	},
+
+	/* Plan 10.17 (the user, 2026-12-15: Civilians a CPU faction "but never include this faction in the FleetComposer"): factions
+	   FleetComposer never composes - no Pick Random Fleet (randomFleetOffered), no auto-compose from a CPU slot's Ready (offerAutoCompose).
+	   ⚠️ MIRROR PAIR with AIConfig::NEVER_COMPOSED_FACTIONS (source/server/ai/AIConfig.php): change one, change both (nonCombatHarness C3). */
+	NEVER_COMPOSED_FACTIONS: ["Civilians"] as string[],
 
 	/* Why a CPU player cannot field a unit of this blueprint for a system the AI does not use yet, or null - the page's half of
 	   AIConfig::missingSystemBlock (same rules, same wording): a flight whose craft carry a system marked "flight" (a boarding craft);

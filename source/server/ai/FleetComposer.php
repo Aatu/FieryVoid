@@ -46,7 +46,8 @@ class FleetComposer
     /* A faction for a CPU slot nobody chose one for: one of AIConfig::READY_FACTIONS, drawn from $seed. */
     public static function factionFor($seed)
     {
-        $factions = array_values(AIConfig::READY_FACTIONS);
+        //never a faction FleetComposer does not compose (plan 10.17) - listed at the end of READY_FACTIONS, so every seed draws as before
+        $factions = array_values(array_diff(AIConfig::READY_FACTIONS, AIConfig::NEVER_COMPOSED_FACTIONS));
         $rng = self::rng((int)$seed * 31 + 7);
         return $factions[$rng(count($factions))];
     }
@@ -61,9 +62,11 @@ class FleetComposer
                   or traded, never returned. A rule they already break is left as it is - nothing is added that makes it worse
                   (baseline()). None by default: the AI's fleet, exactly as before.
          'cpu'    true (default): leave out what a CPU player cannot field (AIConfig::cpuUnitBlock); false for a human player's slot.
-       Throws when the faction has no catalogue. */
+       Throws when the faction has no catalogue, or is one FleetComposer never composes (AIConfig::NEVER_COMPOSED_FACTIONS, plan 10.17). */
     public static function compose($faction, $points, $isd = null, $seed = 1, array $options = array())
     {
+        if (in_array($faction, AIConfig::NEVER_COMPOSED_FACTIONS, true))
+            throw new Exception($faction . ' fleets are never auto-composed - buy this fleet by hand.');
         $points = max(0, (int)$points);
         $isd = ($isd === null || $isd === '' || (int)$isd <= 0) ? null : (int)$isd;
         $fixed = array_values(isset($options['fixed']) && is_array($options['fixed']) ? $options['fixed'] : array());

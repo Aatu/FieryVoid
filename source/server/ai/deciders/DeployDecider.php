@@ -41,8 +41,11 @@ class DeployDecider
             }
 
             $unitIds = array();
+            $rear = array(); //plan 10.17: the slot's non-combatants stand behind the line (the skill 'nonCombat')
             foreach (FleetDeployer::eligibleUnits($gamedata, $botId, $slot->slot) as $unit) {
-                if (!isset($docked[(int)$unit->id])) $unitIds[] = (int)$unit->id;
+                if (isset($docked[(int)$unit->id])) continue;
+                $unitIds[] = (int)$unit->id;
+                if ($view->skill('nonCombat') && NonCombatant::is($unit)) $rear[] = (int)$unit->id;
             }
             $anchors = FleetDeployer::maxGroups($gamedata, $botId, $slot->slot, $unitIds);
 
@@ -52,6 +55,7 @@ class DeployDecider
 
             $options = array('groups' => $groups, 'seed' => $seed, 'unitIds' => $unitIds);
             if (count($occupied) > 0) $options['occupied'] = $occupied;
+            if (count($rear) > 0) $options['rear'] = $rear;
             //stage T9: spread out against an enemy carrying an area-effect weapon (the skill 'aoeSpread' - Normal and Hard)
             if ($view->skill('aoeSpread') && self::aoeThreat($gamedata, $slot->team)) $options['spread'] = AIConfig::AOE_SPACING;
             $plan = (count($unitIds) > 0) ? FleetDeployer::plan($gamedata, $botId, $slot->slot, $options) : array();

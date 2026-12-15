@@ -156,10 +156,10 @@ $defaultGameName = ucfirst($playerName) . "'s Game";
       <h3>Latest Updates</h3>
       <ul class="updates-list">
         <!--<li style="--update-colour: #e05b52;"><span class="update-title">Merry Christmas from Fiery Void!</span></li>-->
-        <li><span class="update-title">Single Player Mode</span>Wanna practise that weird fleet composition against a CPU opponent, now you can!  See 'Playing Against the CPU' FAQ for details.</li>
+        <li><span class="update-title">3D Rendering</span> [TEXT FROM AAVA].</li>          
+        <li><span class="update-title">CPU Players</span>The new CPU players contiunue to get new abilities, now they can use Bases, OSATs and non-combatants.  See 'Playing Against the CPU' FAQ for details.</li>
         <li><span class="update-title">New Client</span>Fiery’s Voids client has been converted to TypeScript thanks to Aava representing a huge modernization of the codebase.</li>             
-        <li><span class="update-title">New CPU Factions</span>Grome Autocracy, Kor-Lyan Kingdoms and Vree Conglomerate added to roster of CPU opponents.</li>                   
-        <li><span class="update-title">New Terrain</span>Space just got a little bit more hazardous with Nebulas, Electromagnetic Storms, Gravity Wells and drifting Asteroids / Meteors.</li>                                                                         
+        <li><span class="update-title">Random Fleet Picker</span>After picking a faction in gamelobby you can now populate your fleet randomly using teh new 'Pick a Random Fleet' button.</li>                                                                                           
         <li><span class="update-title">General Fixes</span>Many other small bug fixes/updates. Thanks for the reports!</li>
       </ul>
     </div>

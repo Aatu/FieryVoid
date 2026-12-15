@@ -708,6 +708,7 @@
 "NexusKineticBoxLauncher: function NexusKineticBoxLauncher",
 "NexusRangedKineticBoxLauncher: function NexusRangedKineticBoxLauncher",
 "NexusAdvKineticBoxLauncher: function NexusAdvKineticBoxLauncher",
+"NexusChaffLauncherOrig: function NexusChaffLauncherOrig",
 "NexusChaffLauncher: function NexusChaffLauncher",
 "NexusLightDefenseGun: function NexusLightDefenseGun",
 "NexusParticleProjectorFtr: function NexusParticleProjectorFtr",

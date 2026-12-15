@@ -512,8 +512,8 @@ describe('client/UI/ShipTooltip', () => {
         }
         const html = steps.map((e) => e[3][0] as string);
         const shown = steps.map((e) => (e[3][0] as string) + JSON.stringify(e[2]));
-        for (const chip of ['Detected', 'Undetected', 'Deploying', 'Evasion', 'Pivoting', 'Has rolled', 'Rolling', 'Half-phased', 'Turn delay', 'Skin dancing', 'Jumping', 'Abducted', 'Attached to', 'Being boarded',
-            'Just launched', 'Hangar operations', 'Arrival scatter', 'Firing ', 'Navigator', 'Agile', 'OB ', 'Ini ', 'Uncontrolled', 'Energy drained', 'Rotating', 'Command node', 'Patrol', '(Teams: ']) {
+        for (const chip of ['Detected', 'Undetected', 'Deploying', 'Jinking', 'Pivoting', 'Has rolled', 'Rolling', 'Half-phased', 'Turn delay', 'Skin dancing', 'Jumping', 'Abducted', 'Attached to', 'Being boarded',
+            'Just launched', 'Hangar operations', 'Scatter (', 'Firing ', 'Navigator', 'Agile', 'OB ', 'Ini ', 'Uncontrolled', 'Energy drained', 'Rotating', 'Command node', 'Patrol', '(Teams: ']) {
             soft(`chip ${chip}`, shown.filter((h) => h.includes(chip)).length, 3);
         }
         soft('crit value', html.filter((h) => h.includes('fv-shipcard__crit"') || h.includes('fv-shipcard__cv--crit')).length, 20);

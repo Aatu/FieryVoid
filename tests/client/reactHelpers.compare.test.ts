@@ -102,6 +102,37 @@ describe('helpers/besideWindow and placeTooltip', () => {
         expect(results.filter((r: Any) => r.left === 8 || r.top === 8).length).toBeGreaterThan(50);
         await expectRecordedForAll('reactHelpers.placeTooltip', inputs, (args) => T.place.default(...args));
     });
+
+    it('placeTooltip opens the card on the icon\'s right unless there is no room there (TS only)', () => {
+        const view = { width: 1600, height: 900 };
+        const win = { left: 100, top: 100, right: 1500, bottom: 800 };
+        const size = { width: 300, height: 250 };
+        const at = (left: number) => ({ left, right: left + 30, top: 150, bottom: 180 });
+        // the window's right half (legacy opened leftward here) and left half alike: on the right
+        expect(T.place.default(at(1200), win, size, view)).toEqual({ left: 1234, top: 150 });
+        expect(T.place.default(at(400), win, size, view)).toEqual({ left: 434, top: 150 });
+        // exactly room on the right (right edge at view - EDGE); the screen edge may eat the GAP; then one px onto the icon: on the left
+        expect(T.place.default(at(1258), win, size, view)).toEqual({ left: 1292, top: 150 });
+        expect(T.place.default(at(1262), win, size, view)).toEqual({ left: 1292, top: 150 });
+        expect(T.place.default(at(1263), win, size, view)).toEqual({ left: 959, top: 150 });
+        // no window: the same
+        expect(T.place.default(at(1200), null, size, view)).toEqual({ left: 1234, top: 150 });
+    });
+
+    it('placeTooltip top-aligns the card with the icon unless that runs off the screen (TS only)', () => {
+        const view = { width: 1600, height: 900 };
+        const win = { left: 100, top: 100, right: 700, bottom: 800 };
+        const size = { width: 300, height: 250 };
+        const at = (top: number) => ({ left: 200, right: 230, top, bottom: top + 30 });
+        // upper half and lower half of the window alike: top on the icon's top
+        expect(T.place.default(at(150), win, size, view)).toEqual({ left: 234, top: 150 });
+        expect(T.place.default(at(600), win, size, view)).toEqual({ left: 234, top: 600 });
+        // no room below (600 + 250 > 900 - 8 is false at 600; at 700 it is true): bottom on the icon's bottom
+        expect(T.place.default(at(700), win, size, view)).toEqual({ left: 234, top: 730 - 250 });
+        // exactly fits
+        expect(T.place.default(at(642), win, size, view)).toEqual({ left: 234, top: 642 });
+        expect(T.place.default(at(643), win, size, view)).toEqual({ left: 234, top: 673 - 250 });
+    });
 });
 
 // ── Hit chart ─────────────────────────────────────────────────────────────────────────────────

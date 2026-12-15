@@ -62,6 +62,7 @@ class BaseDefence
     public static function role(AIView $view, $unit)
     {
         if (self::$assigning || ShipMover::staticKind($unit) !== null || !self::active($view)) return null;
+        if (NonCombatant::of($view, $unit)) return null; //plan 10.17: a non-combatant shelters by its own rule - no guard or attack leash
         if ($unit instanceof FighterFlight) return 'attack';
         $id = (int)$unit->id;
         if (!isset(self::$roles[$id])) {

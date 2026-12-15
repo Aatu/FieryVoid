@@ -202,5 +202,40 @@ describe('Pick Random Fleet (TS-only)', () => {
             gd.selectedSlot = null;
             expect(gd.randomFleetOffered()).toBe(false);
         });
+        //plan 10.17: FleetComposer never composes Civilians (AIConfig::NEVER_COMPOSED_FACTIONS)
+        it('not for a faction FleetComposer never composes (Civilians)', () => {
+            const { gd } = setUp();
+            expect(gd.NEVER_COMPOSED_FACTIONS).toEqual(['Civilians']);
+            document.querySelector('.lb-store-faction')!.setAttribute('data-faction', 'Civilians');
+            gd.storeFaction = 'Civilians';
+            expect(gd.randomFleetOffered()).toBe(false);
+        });
+    });
+
+    //plan 10.17: the Ready on an empty CPU slot whose Store faction is Civilians is refused with the server's text, never composed
+    describe('offerAutoCompose (never composed)', () => {
+        function offer(faction: string): { errors: string[]; confirms: number; composed: number } {
+            const { gd, slots } = setUp();
+            const w = window as Any;
+            const seen = { errors: [] as string[], confirms: 0, composed: 0 };
+            w.confirm.error = (text: string) => { seen.errors.push(text); };
+            w.confirm.confirm = () => { seen.confirms++; };
+            gd.cpuFactions = ['Earth Alliance', 'Civilians'];
+            gd.storeFaction = faction;
+            gd.autoComposeCpuSlots = () => { seen.composed++; };
+            gd.offerAutoCompose(slots[2]);
+            return seen;
+        }
+        it('Civilians: refused with the exact text, no compose offered', () => {
+            const seen = offer('Civilians');
+            expect(seen.errors).toEqual(['This CPU player has no fleet yet. Civilians fleets are never auto-composed - buy this fleet by hand.']);
+            expect(seen.confirms).toBe(0);
+            expect(seen.composed).toBe(0);
+        });
+        it('another CPU faction: offered as before', () => {
+            const seen = offer('Earth Alliance');
+            expect(seen.errors).toEqual([]);
+            expect(seen.confirms).toBe(1);
+        });
     });
 });

@@ -149,5 +149,5 @@
 {"ok":["call","shipManager.systems.getDefaultShuttles",["#u1"]]},
 {"ok":["call","gamedata.getShipByType",["TinashiAlpha"]]},
 {"ok":["call","shipManager.systems.getDefaultShuttles",["#u2"]]},
-{"rest":77,"sha256":"d1859481aee48e015bb39e25cb7a64ff5f5209bceb036e0d1a896960e2da63a9"}
+{"rest":77,"sha256":"0589493638f53a37e33a498dbca9eaf2107120e17ca4402a45b6ccb946b8cf7b"}
 ]
