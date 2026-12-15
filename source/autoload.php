@@ -2403,6 +2403,7 @@ spl_autoload_register(
                 'nightowlupgr' => '/server/model/ships/drazi_old/nightowlUpgr.php',
                 'nitratha' => '/server/model/ships/dilgar/nitratha.php',
                 'nollita' => '/server/model/ships/corillani/Nollita.php',
+                'noncombatant' => '/server/ai/NonCombatant.php',
                 'norekam' => '/server/model/ships/hurr/norekAM.php',
                 'norgath' => '/server/model/ships/minbari/norgath.php',
                 'norsca' => '/server/model/ships/cascor/norsca.php',

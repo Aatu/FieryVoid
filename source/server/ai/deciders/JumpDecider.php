@@ -121,10 +121,13 @@ class JumpDecider
     /* Why this ship should leave, or null when it fights on - the user's three cases (see the header). */
     public static function reason(AIView $view, $ship, array $enemies)
     {
-        if (count(Posture::usableGuns($view, $ship)) == 0) return 'no usable weapon';
-        //(stage T9, M2 - the user, 2026-11-24: over AIConfig::JUMP_REACH_TURNS, not this turn alone - on turn 1 of a 42x30 game slow
-        //short-ranged carriers 34 hexes off "could not get back" and jumped out, their HK control nodes with them)
-        if (!Posture::canFight($view, $ship, $enemies, AIConfig::JUMP_REACH_TURNS)) return 'cannot get back into the fight';
+        //plan 10.17: a NON-COMBATANT is not there to fight - having no gun, or no way back into the fight, is no reason for it to leave
+        if (!NonCombatant::of($view, $ship)) {
+            if (count(Posture::usableGuns($view, $ship)) == 0) return 'no usable weapon';
+            //(stage T9, M2 - the user, 2026-11-24: over AIConfig::JUMP_REACH_TURNS, not this turn alone - on turn 1 of a 42x30 game slow
+            //short-ranged carriers 34 hexes off "could not get back" and jumped out, their HK control nodes with them)
+            if (!Posture::canFight($view, $ship, $enemies, AIConfig::JUMP_REACH_TURNS)) return 'cannot get back into the fight';
+        }
 
         /* Only a ship already "so damaged" (AIConfig::JUMP_DAMAGED_SHARE): its PRIMARY structure - the boxes whose loss destroys it -
            down to that share. A sound one fights on, whatever could be thrown at it; so does one that has lost the section facing

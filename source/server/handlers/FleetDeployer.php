@@ -15,7 +15,8 @@
  *
  *      depth +1   fighter flights, a screen in front
  *      depth  0   the line: anchors in the centre, then HCVs, medium ships, LCVs outward
- *      depth -1   dedicated carriers and ELINT ships, behind the centre
+ *      depth -1   dedicated carriers and ELINT ships, behind the centre - and the units the caller names 'rear' (the CPU's
+ *                 non-combatants, plan 10.17), which never stand on the line nor anchor a group while another hull can
  *      depth -2.. whatever did not fit on the line
  *
  * LEGALITY. Every hex returned satisfies DeploymentGamePhase::validateDeploymentArea (the rule
@@ -92,7 +93,9 @@ class FleetDeployer
                    not yet committed: list of array('q', 'r', 'flight' => bool)
          seed      varies the layout; default 0
          spread    (stage T9 - the CPU against area-effect weapons, DeployDecider) the least distance wanted between two units: the line,
-                   the screen and the ranks that far apart where the zone has room; default 0, the standard layout (Auto-Deploy) */
+                   the screen and the ranks that far apart where the zone has room; default 0, the standard layout (Auto-Deploy)
+         rear      (plan 10.17 - the CPU's non-combatants, DeployDecider) unit ids that go with the support rank, behind the line, and
+                   anchor a group only when every hull is one of them; default none (Auto-Deploy) */
     public static function plan(TacGamedata $gamedata, $playerid, $slotid, array $options = array())
     {
         $slot = $gamedata->getSlotById($slotid);
@@ -104,7 +107,9 @@ class FleetDeployer
         $seed = isset($options['seed']) ? abs((int)$options['seed']) : 0;
         //stage T9: the least distance wanted between any two units (the CPU against area-effect weapons - DeployDecider); 0 = the standard layout
         $spread = isset($options['spread']) ? max(0, (int)$options['spread']) : 0;
-        $anchors = self::anchors($units);
+        $rear = array();
+        foreach (isset($options['rear']) ? (array)$options['rear'] : array() as $id) $rear[(int)$id] = true;
+        $anchors = self::anchors($units, $rear);
         $groupCount = max(1, min(count($anchors), isset($options['groups']) ? (int)$options['groups'] : 1));
 
         $groups = self::dealIntoGroups($units, $anchors, $groupCount);
@@ -125,7 +130,7 @@ class FleetDeployer
             $centre = (int)round(-$frame['length'] / 2 + $span * ($index + 0.5));
             list($hullSpeed, $flightSpeed) = self::commonSpeeds($group['units']);
 
-            foreach (self::formation($group, $roomy, $mirror, $seed, $spread) as $place) {
+            foreach (self::formation($group, $roomy, $mirror, $seed, $spread, $rear) as $place) {
                 list($ship, $lateral, $depth) = $place;
                 $hex = self::hexAt($frame, $centre + $lateral, $depth * $depthStep);
                 $hex = self::nearestAcceptable($gamedata, $ship, $hex, $slot, $board);
@@ -234,11 +239,16 @@ class FleetDeployer
     }
 
     /* The hulls battlegroups form round: Capital and Enormous ones, or - a fleet without any - the
-       hulls of the largest size class it has. A fleet of flights alone is one group. */
-    private static function anchors(array $units)
+       hulls of the largest size class it has. A fleet of flights alone is one group. $rear (plan()'s option, id => true): those hulls
+       anchor nothing while the fleet has another hull. */
+    private static function anchors(array $units, array $rear = array())
     {
         $hulls = array_values(array_filter($units, function ($ship) { return !self::isFlight($ship); }));
         if (count($hulls) == 0) return array_slice(self::byValue($units), 0, 1);
+        if (count($rear) > 0) {
+            $front = array_values(array_filter($hulls, function ($ship) use ($rear) { return !isset($rear[(int)$ship->id]); }));
+            if (count($front) > 0) $hulls = $front;
+        }
 
         $largest = max(array_map(function ($ship) { return (int)$ship->shipSizeClass; }, $hulls));
         $size = min(3, $largest);
@@ -291,7 +301,8 @@ class FleetDeployer
        $room is how many hexes of the long axis the group has to itself. */
     /* $spread (stage T9): the least distance wanted between neighbours on the line and in the screen - kept while the group's room holds
        them, else the standard spacing (0 = the standard layout). */
-    private static function formation(array $group, $room, $mirror, $seed = 0, $spread = 0)
+    /* $rear (plan()'s option, id => true): those hulls go with the support rank, never on the line - the group's lead too. */
+    private static function formation(array $group, $room, $mirror, $seed = 0, $spread = 0, array $rear = array())
     {
         $line = array();
         $support = array();
@@ -299,7 +310,7 @@ class FleetDeployer
 
         foreach ($group['units'] as $ship) {
             if (self::isFlight($ship)) $screen[] = $ship;
-            else if ($ship->id !== $group['lead'] && self::isSupport($ship)) $support[] = $ship;
+            else if (isset($rear[(int)$ship->id]) || ($ship->id !== $group['lead'] && self::isSupport($ship))) $support[] = $ship;
             else $line[] = $ship;
         }
 
