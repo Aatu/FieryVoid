@@ -6,6 +6,8 @@
 // legacy source with types added, `var` -> `let`, and the client globals it names read from window at call
 // time. The generated interface lists its fields and methods; tightening those types is later work.
 import { mathlib } from '../../mathlib';
+import { Box3 } from 'three';
+import { flatOverlayMatrix, matrix3dCss } from '../flatOverlay';
 import type { VortexFacingPending } from '../../UI/vortexFacing';
 import type { HexCoord, Point } from '../../types/geometry';
 import type { Offset } from '../../model/hexagon/Offset';
@@ -1533,7 +1535,17 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
         let heading = mathlib.hexFacingToAngle(this.movementUI.icon.getLastMovement().heading);
         // TS only (3d-renderer): the 3D camera turns and tilts the board, so the UI turns to where the
         // ship points on screen (2D: the heading itself, as legacy)
-        if (window.webglScene?.view3D === true) heading = screenHeading(this.coordinateConverter, gamePosition, heading);
+        if (window.webglScene?.view3D === true) {
+            // and it lies flat on the board, just over the ship's model (flatOverlay.ts); drawn over the scene, so in front of it
+            const camera = this.coordinateConverter.camera;
+            const flat = camera ? flatOverlayMatrix(camera, this.coordinateConverter.width, this.coordinateConverter.height,
+                gamePosition, modelTop(this.movementUI.icon) + FLAT_UI_CLEARANCE * this.coordinateConverter.getHexDistance(), heading) : null;
+            heading = screenHeading(this.coordinateConverter, gamePosition, heading);
+            if (flat) {
+                window.UI.shipMovement.reposition(pos, heading, matrix3dCss(flat));
+                return true;
+            }
+        }
 
         window.UI.shipMovement.reposition(pos, heading);
 
@@ -2304,6 +2316,17 @@ const SCREEN_HEADING_AHEAD = 10;
  * just ahead of it along the heading, both projected through the converter's camera. In 2D this is
  * the heading again; in 3D it follows the camera's turn and tilt.
  */
+/** The flat movement UI's height over the top of the ship's model, in hexes (positionMovementUI). */
+const FLAT_UI_CLEARANCE = 0.1;
+
+/** The top of a ship's 3D model (world z; 0 without a model). */
+function modelTop(icon: ShipIcon): number {
+    const shown = window.webglScene?.shipModels?.modelOf(icon as never);
+    if (!shown) return 0;
+    const top = new Box3().setFromObject(shown.model).max.z;
+    return Number.isFinite(top) ? Math.max(0, top) : 0;
+}
+
 export function screenHeading(converter: { fromGameToViewPort(pos: { x: number; y: number }): { x: number; y: number } }, position: { x: number; y: number }, heading: number): number {
     const radians = heading * Math.PI / 180;
     // game y is up, the screen's down: a clockwise heading is -y in game units

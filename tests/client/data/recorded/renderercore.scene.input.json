@@ -119,5 +119,5 @@
 {"ok":["call","StarField#3.render",[]]},
 {"ok":["step","frame",{"ok":[0.82805,0.5,4]}]},
 {"ok":["raf","fn:bound "]},
-{"rest":1643,"sha256":"ff9cce8761cb1a347b4f6f881fd72fbc6cc1bb8ff35f1eb139d9e8d73efccab2"}
+{"rest":1645,"sha256":"3ba576bf8d0acda8955aa76ec406bbc8a038a50750d273e9262ad576e62da181"}
 ]

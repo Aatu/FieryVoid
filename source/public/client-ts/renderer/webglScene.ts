@@ -590,6 +590,9 @@ export class webglScene {
         this.renderer.setSize(window.innerWidth, window.innerHeight);
         this.rig3D?.resize(this.width, this.height);
         this.coordinateConverter.onResize(window.innerWidth, window.innerHeight);
+        // TS only: the board moved on screen, so what follows it (the movement UI, the ship card, the thrust ring) is put
+        // back over its ship - as after a scroll. Legacy left them where they were until the next scroll or zoom.
+        this.phaseDirector?.relayEvent('ScrollEvent', this.camera.position);
         // TS: legacy threw the starfield away here (its own was switched off). This one, and the 3D
         // sky it draws, follow the new size on their next frame (StarField.draw); thrown away, the
         // sky was gone until the page reloaded.
