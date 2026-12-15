@@ -48,8 +48,8 @@ class BrixadiiDestroyerEscort extends HeavyCombatVessel{
         $this->addAftSystem(new Thruster(3, 14, 0, 4, 2));
         $this->addAftSystem(new Thruster(3, 14, 0, 4, 2));
 		$this->addAftSystem(new LightParticleBeamShip(2, 2, 1, 120, 360));
-		$this->addAftSystem(new LightParticleBeamShip(2, 2, 1, 180, 360));
-		$this->addAftSystem(new LightParticleBeamShip(2, 2, 1, 0, 180));
+		$this->addAftSystem(new NexusParticleBolter(3, 6, 2, 180, 360));
+		$this->addAftSystem(new NexusParticleBolter(3, 6, 2, 0, 180));
 		$this->addAftSystem(new LightParticleBeamShip(2, 2, 1, 0, 240));
 		$this->addAftSystem(new NexusChaffLauncher(2, 2, 1, 0, 360));
 		$this->addAftSystem(new NexusChaffLauncher(2, 2, 1, 0, 360));
@@ -80,7 +80,8 @@ class BrixadiiDestroyerEscort extends HeavyCombatVessel{
             2=> array(
                     6 => "Thruster",
 					7 => "Chaff Launcher",
-					11 => "Light Particle Beam",
+					9 => "Light Particle Beam",
+					11 => "Particle Bolter",
                     18 => "Structure",
                     20 => "Primary",
             ),
