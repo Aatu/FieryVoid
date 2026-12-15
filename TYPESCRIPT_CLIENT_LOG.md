@@ -1464,6 +1464,14 @@ reaches it accepts exactly that difference, named in a header comment, and still
   edge shapes (a hole, a craft without systems, an empty flight) and pins legacy's old `false`. One deliberate break (flight
   branch off) caught. Server: new `tests/replay/mapmakerHyperspaceHarness.php` (25, both directions, deliberate break caught).
   No browser run.
+- **2026-12-14, system card placement (`helpers/placeTooltip.ts`; user request):** beside the icon, the card's top now sits on
+  the icon's top wherever the icon is in the ship window; only when that would run off the bottom of the screen (less than
+  `EDGE` left) does its bottom sit on the icon's bottom. Legacy flipped to bottom-alignment whenever the icon was in the
+  window's lower half. Second request the same day: the card opens on the icon's RIGHT first, on its left only when the
+  right has no room (the screen clamp would push it onto the icon); legacy took the side facing the window's middle.
+  `reactHelpers.compare` still compares the inputs where both rules agree (icon in the window's upper-left quarter,
+  top-aligned card fits) and gains two TS-only cases pinning the new rules (both halves, the overflow flip, the exact-fit
+  and squeezed-gap boundaries, no window); restoring either old rule fails them. No browser run.
 
 ## From the retired plan (2026-12-03)
 

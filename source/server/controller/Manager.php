@@ -2286,7 +2286,11 @@ class Manager{
             $scenario = self::$dbManager->getGameScenario($gameid);
             $isd = isset($scenario['inServiceDate']) ? (int)$scenario['inServiceDate'] : null;
             $seed = $gameid * 31 + $slotid;
-            $factions = array_values(AIConfig::READY_FACTIONS);
+            /* Plan 10.17: a faction FleetComposer never composes (Civilians) is refused when asked for, and never a fallback.
+               ⚠️ MIRROR of gamedata.cpuComposeBlock (gamelobby.ts). */
+            if (in_array($faction, AIConfig::NEVER_COMPOSED_FACTIONS, true))
+                throw new Exception($faction . ' fleets are never auto-composed - buy this fleet by hand.');
+            $factions = array_values(array_diff(AIConfig::READY_FACTIONS, AIConfig::NEVER_COMPOSED_FACTIONS));
             $first = in_array($faction, $factions, true) ? $faction : FleetComposer::factionFor($seed);
             $order = array_merge(array($first), array_values(array_diff($factions, array($first))));
 

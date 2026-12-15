@@ -309,6 +309,11 @@ class EWDecider
             if (!($enemy instanceof FighterFlight) && empty($enemy->mine)) $noShips = false;
         }
         $ccewCap = (($fighterHeavy && ($antiFighter > 0 || $noShips)) || ($plain > 0 && 2 * $antiFighter >= $plain)) ? PHP_INT_MAX : AIConfig::EW_CCEW_CAP;
+        /* NON-COMBATANTS TURTLE (plan 10.17): a non-combatant with an escort of its team on the board is not there to fight - it locks no
+           enemy past EW_TURTLE_LOCK and keeps CCEW to the deterrent's point, as a missile ship does below; the rest is DEW. Alone it
+           allocates as any ship (cornered, it may have to fight). */
+        $sheltered = NonCombatant::of($view, $ship) && !NonCombatant::alone($view);
+        if ($sheltered) $ccewCap = min($ccewCap, 1);
 
         /* CLOSE ENGAGEMENT (user ruling, 2026-11-19): an enemy within EW_CLOSE_RANGE gets a soft lock at most, and with an
            enemy SHIP that close at least EW_CLOSE_MIN_DEW of the points stay in DEW. (An LCV has the page's own rule.) */
@@ -396,7 +401,7 @@ class EWDecider
             $ccewOk = $deterrent && $canShootFighters && $view->skill('ccewDeterrent');
             if ($half > 0 && $ccewOk) $easy['CCEW'] = 1;
             $rest = $half - $easy['CCEW'];
-            if ($rest > 0 && count($lockable) > 0) $easy['OEW'][(int)$lockable[0]->id] = $rest;
+            if ($rest > 0 && count($lockable) > 0) $easy['OEW'][(int)$lockable[0]->id] = $sheltered ? min($rest, AIConfig::EW_TURTLE_LOCK) : $rest;
             else if ($rest > 0 && $ccewOk) $easy['CCEW'] += min($rest, $ccewCap - $easy['CCEW']);
             $easy['DEW'] = $points - $easy['CCEW'] - array_sum($easy['OEW']);
             if ($elint === null) return $easy;
@@ -486,8 +491,9 @@ class EWDecider
         /* MISSILE SHIPS TURTLE (the user's tester, 2026-11-26, live game 7857 - the Apollo: "missile ships should 'turtle' with high DEW
            at Normal and Hard - missiles don't benefit from OEW"; Weapon::$useOEW is false on every missile). A ship most of whose fire
            is in weapons that use no OEW (missileShip) locks no enemy past EW_TURTLE_LOCK and keeps CCEW to the deterrent's point: the
-           rest is DEW. (The skill 'missileTurtle'; after the jammer's lifts, which it overrules.) */
-        if ($view->skill('missileTurtle') && self::missileShip($view, $ship)) {
+           rest is DEW. (The skill 'missileTurtle'; after the jammer's lifts, which it overrules.) A sheltered non-combatant (above) as well. */
+        $turtle = ($view->skill('missileTurtle') && self::missileShip($view, $ship)) || $sheltered;
+        if ($turtle) {
             foreach ($enemies as $enemy) {
                 $id = (int)$enemy->id;
                 $caps[$id] = isset($caps[$id]) ? min($caps[$id], AIConfig::EW_TURTLE_LOCK) : AIConfig::EW_TURTLE_LOCK;
@@ -503,7 +509,7 @@ class EWDecider
                Stealth), the better kept - a tie to SUPPORT, where an idle point may still go to Detect Stealth. The SOEW package needs
                the friends that lock each enemy ship the ELINT may lock (not at close range, where a lock stays soft; not a missile ship
                turtling). */
-            $state['elint']['packages'] = self::packages($state, $lockable, $close, $view->skill('missileTurtle') && self::missileShip($view, $ship));
+            $state['elint']['packages'] = self::packages($state, $lockable, $close, $turtle);
             $blanket = self::climb($state, $alloc, $current, $lockable, $caps, $step, $minDew, $ccewLimit, 'blanket', $pageMinDew);
             $support = self::climb($state, $alloc, $current, $lockable, $caps, $step, $minDew, $ccewLimit, 'support', $pageMinDew);
             if ($blanket[1] > $support[1]) {

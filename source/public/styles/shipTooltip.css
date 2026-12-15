@@ -750,6 +750,16 @@
     filter: grayscale(1) brightness(0.55);
 }
 
+/* A Defence profile JINKING has lowered (user, 2026-12-14; ShipTooltip buildDefence) is drawn in the
+   Jinking chip's accent - BOTH numbers (user, 2026-12-14), the one facing away from the selected unit
+   too: it outranks the facing dim (same specificity, later), which still shows in its lighter weight.
+   The crit orange, placed after it, wins on the bright number when both apply. */
+.fv-shipcard .fv-shipcard__cv--jink,
+.fv-shipcard .fv-shipcard__cv--jink .fv-shipcard__def,
+.fv-shipcard .fv-shipcard__cv--jink .fv-shipcard__def--hot {
+    color: var(--fv-accent);
+}
+
 /* A stat a CRITICAL has changed (user request 2026-11-16; ShipTooltip.js critStats) - Ini Mod, Thrust,
    Defence, DEW - is drawn in the critical orange, as the system card draws its own (SystemCard $crit).
    It replaces the value's BRIGHT colour only: a Defence number dimmed for facing away from the selected

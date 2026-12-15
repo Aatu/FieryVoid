@@ -242,8 +242,13 @@ class ShipDecider
             $timing['cut'] ? sprintf('; OUT OF TIME (%.1f s): %d end states found, %d judged this turn, %d whole', $timing['seconds'], $timing['plans'], $timing['judgedNow'], $timing['judgedNext']) : '')
             . (!empty($j['ram']) && $j['ram'] > 0 ? sprintf('; RAMMING (%s): worth %.0f', ($context['ram'] !== null && $context['ram']->designedToRam) ? 'designed to ram' : 'last resort, Desperate rule', $j['ram']) : '')
             . ($grappled ? sprintf('; GRAPPLING %s (section %s): worth %.0f', $grappled->name, var_export($j['grappleSection'], true), $j['grapple']) : '') //M1/M14
-            //plan 10.16: what the ship was closing to - its fighting range, the distance it was pulled to, the fleet's line
-            . ($context['approach'] !== null ? sprintf('; range %d%s, pull to %d (%s)', $context['approach']['range'],
+            //plan 10.17: a non-combatant's posture - sheltering by an escort, alone and fleeing, or cornered (then scored as a warship)
+            . ($context['nonCombat'] !== null ? (!empty($context['nonCombat']['cornered']) ? '; non-combatant: CORNERED, fights'
+                : ($context['nonCombat']['alone'] ? sprintf('; non-combatant: alone, fleeing (%d hexes off)', $j['away'])
+                    : sprintf('; non-combatant: sheltering (escort %d hexes, %d closer)', $j['escort'], $j['closer']))) : '')
+            //plan 10.16: what the ship was closing to - its fighting range, the distance it was pulled to, the fleet's line (not a sheltering
+            //or fleeing non-combatant's: it is worked out, for a cornered one, but not followed)
+            . (($context['approach'] !== null && ($context['nonCombat'] === null || !empty($context['nonCombat']['cornered']))) ? sprintf('; range %d%s, pull to %d (%s)', $context['approach']['range'],
                 ($context['approach']['lock'] <= 0) ? ' (no lock)' : (($context['approach']['lock'] > $context['approach']['held']) ? sprintf(' (lock %d assumed)', $context['approach']['lock']) : ''), $context['approach']['target'],
                 ($context['approach']['line'] === null) ? 'no line' : 'line ' . $context['approach']['line']) : '')
             //G3: the base defence - the ship's role, how far from the nearest base it ends, its leash
@@ -273,8 +278,22 @@ class ShipDecider
        terms, in hexes of the ship's own value: closing on the nearest enemy (always - enough to bring
        a ship in where the fire is slight, too little to buy a bad trade), formation, speed and
        manoeuvres; then the board. */
-    private static function score(array $j, $hexValue, $dangerWeight = AIConfig::MOVE_DANGER_WEIGHT, $closingWeight = 1.0)
+    private static function score(array $j, array $context)
     {
+        $hexValue = $context['hexValue'];
+        $dangerWeight = $context['dangerWeight'];
+        $closingWeight = $context['closingWeight'];
+        /* Plan 10.17 - a NON-COMBATANT (NonCombatant) not cornered: the enemy's fire at it, counted NONCOMBAT_DANGER_SHARE times a warship's,
+           the hexes it keeps from the nearest enemy (a reward) and those it strays past its escort's radius (a cost); shaping and the board as
+           for any ship. Its own fire, launches, closing, the pull to a fighting range, rams and grapples are not counted: its guns never draw
+           it towards a shot. Cornered (judgeAll) it is scored as a warship. */
+        $nonCombat = isset($context['nonCombat']) ? $context['nonCombat'] : null;
+        if ($nonCombat !== null && empty($nonCombat['cornered'])) {
+            return -AIConfig::NONCOMBAT_DANGER_SHARE * $dangerWeight * ($j['danger'] + AIConfig::MOVE_NEXT_TURN_WEIGHT * $j['nextDanger'])
+                + $hexValue * (AIConfig::NONCOMBAT_FLEE_PER_HEX * $j['away'] - AIConfig::NONCOMBAT_SHELTER_PER_HEX * $j['shelter']
+                    - AIConfig::NONCOMBAT_CLOSING_PER_HEX * $j['closer'] - $j['shaping'])
+                - $j['hazard'];
+        }
         if (!empty($j['committed'])) $dangerWeight *= AIConfig::MOVE_COMMITTED_DANGER; //(2026-11-26) see fireTerms
         return $j['offence'] + AIConfig::MOVE_LAUNCH_WEIGHT * $j['launch'] - $dangerWeight * $j['danger']
             + AIConfig::MOVE_NEXT_TURN_WEIGHT * ($j['nextOffence'] - $dangerWeight * $j['nextDanger'])
@@ -439,12 +458,12 @@ class ShipDecider
        candidate: what comes back is the plans judged whole, by index, in the search's order (so the plainest wins a tie).
        $clock: null, or array(this turn's deadline, next turn's) in AIConfig::cpuSeconds() - each pass judges at least one plan;
        $counts gets 'judgedNow' and 'cut'. */
-    private static function judgeAll(AIView $view, $ship, array $plans, array $context, array &$fire, Hazards $hazards, OffsetCoordinate $start, $clock = null, array &$counts = array())
+    private static function judgeAll(AIView $view, $ship, array $plans, array &$context, array &$fire, Hazards $hazards, OffsetCoordinate $start, $clock = null, array &$counts = array())
     {
         $cap = self::nextTurnCap();
         $cut = false;
         $judgedNow = 0;
-        $judged = $view->atFireTime(function () use ($view, $ship, $plans, $context, &$fire, $hazards, $start, $clock, $cap, &$cut, &$judgedNow) {
+        $judged = $view->atFireTime(function () use ($view, $ship, $plans, &$context, &$fire, $hazards, $start, $clock, $cap, &$cut, &$judgedNow) {
             $now = array();
             foreach ($plans as $index => $plan) {
                 if ($clock !== null && count($now) > 0 && AIConfig::cpuSeconds() > $clock[0]) {
@@ -452,9 +471,22 @@ class ShipDecider
                     break;
                 }
                 $now[$index] = self::judgeNow($view, $ship, $plan, $context, $fire, $hazards, $start);
-                $now[$index]['score'] = self::score($now[$index], $context['hexValue'], $context['dangerWeight'], $context['closingWeight']);
+                $now[$index]['score'] = self::score($now[$index], $context);
             }
             $judgedNow = count($now);
+
+            /* Plan 10.17 - CORNERED (the user's ruling, option A): a non-combatant that is ALONE (its team has no warship left) and ARMED,
+               where every plan of this pass ends with some enemy fire reaching it, fights - its plans are scored as a warship's. Decided
+               once a decision (the variants' judging reads it). An unarmed one keeps fleeing. */
+            if ($context['nonCombat'] !== null && $context['nonCombat']['cornered'] === null) {
+                $cornered = $context['nonCombat']['alone'] && $context['nonCombat']['armed'] && count($now) > 0;
+                foreach ($now as $j) {
+                    if (!$cornered) break;
+                    if ($j['danger'] <= 0) $cornered = false;
+                }
+                $context['nonCombat']['cornered'] = $cornered;
+                if ($cornered) foreach ($now as $index => $j) $now[$index]['score'] = self::score($j, $context);
+            }
 
             uasort($now, function ($a, $b) { return $b['score'] <=> $a['score']; }); //stable: the plainest first among equals
             //stage T6d: a plan that rams (rows() takes one when there is one) is always judged whole - first, whatever its score
@@ -473,7 +505,7 @@ class ShipDecider
             ksort($out);
             return $out;
         }, array((int)$ship->id));
-        foreach ($judged as $index => $j) $judged[$index]['score'] = self::score($j, $context['hexValue'], $context['dangerWeight'], $context['closingWeight']);
+        foreach ($judged as $index => $j) $judged[$index]['score'] = self::score($j, $context);
         $counts['judgedNow'] = (isset($counts['judgedNow']) ? $counts['judgedNow'] : 0) + $judgedNow;
         if ($cut) $counts['cut'] = true;
         return $judged;
@@ -790,8 +822,25 @@ class ShipDecider
             }
         }
 
+        /* Plan 10.17 - a NON-COMBATANT (NonCombatant::of): where its escorts should stand at the Fire phase (NonCombatant::escortHex), alone
+           or not, armed or not (Posture::usableGuns), the enemy units it keeps away from (every one but a mine - flights hunt freighters),
+           and 'cornered' - null until judgeAll decides it. Everything else is worked out as for a warship, so a cornered one is one. */
+        $nonCombat = null;
+        if (NonCombatant::of($view, $ship)) {
+            $escorts = array();
+            foreach (NonCombatant::escorts($view) as $escort) $escorts[] = NonCombatant::escortHex($view, $escort, $ship);
+            $threats = array();
+            foreach ($enemies as $e) {
+                if (empty($e['unit']->mine)) $threats[] = $e['unit'];
+            }
+            $nonCombat = array('escorts' => $escorts, 'alone' => count($escorts) == 0, 'armed' => count(Posture::usableGuns($view, $ship)) > 0,
+                'threats' => $threats, 'cornered' => null,
+                'from' => $ship->getHexPos()); //where it starts the turn: what its own move closes on the enemy is measured from here (judgeNow 'closer')
+        }
+
         $now = $mover->state(); //before any order: a pivot or roll carried over from last turn (stage T5e)
         return array('guns' => array_values($guns), 'launchers' => array_values($launchers), 'enemies' => $enemies, 'friends' => $friends, 'quarry' => $quarry,
+            'nonCombat' => $nonCombat, //plan 10.17
             'ram' => $ram, 'ramTargets' => $ramTargets, 'pulsars' => $pulsars,
             'grapple' => $grapple, //M1/M14: array('boarders' => its claws' mounts, 'quarry' => enemy index => unit) or null
             'health' => $view->healthLeft($ship), 'worth' => $view->value($ship) / $view->healthLeft($ship), 'comfort' => $comfort,
@@ -1007,7 +1056,32 @@ class ShipDecider
         }
         if (!empty($plan['freed'])) $shaping -= $plan['freed'];
 
+        /* Plan 10.17 - a non-combatant's terms: hexes from its end to the nearest enemy unit where the Fire phase should find it (judgeAll
+           runs inside AIView::atFireTime) - 'away'; to the nearest escort's hex - 'escort' (-1 alone); and past NONCOMBAT_ESCORT_RADIUS -
+           'shelter' (0 alone); and, escorted, the hexes its own move brings it nearer that enemy than its start hex is - 'closer' (the
+           anti-goal: it never closes on the enemy while it has an escort). All 0 for any other ship. */
+        $away = 0;
+        $escort = -1;
+        $shelter = 0;
+        $closer = 0;
+        if ($context['nonCombat'] !== null) {
+            $away = PHP_INT_MAX;
+            $awayFrom = PHP_INT_MAX;
+            foreach ($context['nonCombat']['threats'] as $threat) {
+                $away = min($away, (int)$plan['position']->distanceTo($threat->getHexPos()));
+                $awayFrom = min($awayFrom, (int)$context['nonCombat']['from']->distanceTo($threat->getHexPos()));
+            }
+            if ($away === PHP_INT_MAX) $away = 0;
+            foreach ($context['nonCombat']['escorts'] as $hex) {
+                $d = (int)$plan['position']->distanceTo($hex);
+                if ($escort < 0 || $d < $escort) $escort = $d;
+            }
+            if ($escort >= 0) $shelter = max(0, $escort - AIConfig::NONCOMBAT_ESCORT_RADIUS);
+            if ($escort >= 0 && $awayFrom !== PHP_INT_MAX) $closer = max(0, $awayFrom - $away);
+        }
+
         return array('offence' => $terms['offence'], 'launch' => $terms['launch'], 'danger' => $terms['danger'], 'ram' => $ram, 'committed' => $terms['committed'],
+            'away' => $away, 'escort' => $escort, 'shelter' => $shelter, 'closer' => $closer, //plan 10.17
             'grapple' => $grapple, 'grappleTarget' => $grappleTarget, 'grappleSection' => $grappleSection, //M1/M14
             'nextOffence' => 0, 'nextDanger' => 0, 'shaping' => $shaping, 'approach' => $approach, 'leash' => $leashOver, 'nearestShip' => $terms['nearestShip'],
             'nearest' => $terms['nearest'], 'closing' => $terms['nearest'], 'ceiling' => $ceiling,
@@ -1517,6 +1591,7 @@ class ShipDecider
         foreach ($view->myUnits() as $unit) {
             if ($unit instanceof FighterFlight || !empty($unit->base) || !empty($unit->smallBase) || !empty($unit->osat) || !empty($unit->mine)) continue;
             if ($unit->isTerrain() || $unit->isDestroyed()) continue;
+            if (NonCombatant::of($view, $unit)) continue; //plan 10.17: warships never wait for a freighter, nor does one set the line
             $value = $view->value($unit);
             if ($value <= 0) continue;
             /* a kind of unit ShipMover plots - never ShipMover::forShip, which refuses a ship that already has its orders this turn: every

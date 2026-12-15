@@ -165,6 +165,22 @@ class AIConfig
        MOVE_COST_SLOW, twice a hex of that) a hex beyond a leash costs more than a point of speed under the floor, so a ship slows or turns
        inside it rather than run on out; a real shot still pays for stepping out */
     const BASE_LEASH_PER_HEX = 7.5;
+    /* NON-COMBATANTS (plan 10.17, plans/NONCOMBATANTS_DESIGN.md, approved 2026-12-15; the skill 'nonCombat' - NonCombatant): a ship with
+       isCombatUnit false scores its plans by SHELTER and FLIGHT, not by its fire. Each hex its end lies beyond NONCOMBAT_ESCORT_RADIUS from
+       the nearest of its team's warships costs NONCOMBAT_SHELTER_PER_HEX hexes (as BASE_LEASH_PER_HEX holds a guard); each hex from the
+       nearest enemy is worth NONCOMBAT_FLEE_PER_HEX hexes (MOVE_CLOSING_PER_HEX turned round); the enemy's fire at it counts
+       NONCOMBAT_DANGER_SHARE times what it does for a warship of the level. The figures are my calls, to be set by self-play. */
+    const NONCOMBAT_ESCORT_RADIUS = 6;
+    const NONCOMBAT_SHELTER_PER_HEX = 7.5;
+    const NONCOMBAT_FLEE_PER_HEX = 1.0;
+    const NONCOMBAT_DANGER_SHARE = 2.0;
+    /* (2026-12-15, self-play S1: freighters at speed 2-3 chased escorts that charged the enemy - the shelter outbid the flight 7.5 to 1 - the
+       escort 20-30 hexes ahead and the enemy brought from 37 hexes to 15) the design's anti-goal "never closes on the enemy while it has an
+       escort": each hex its OWN move brings it nearer the nearest enemy (where the Fire phase should find it) costs this many hexes while
+       it is escorted - more than a hex of shelter, a hex of flight and a point of the speed floor together (7.5 + 1 + MOVE_COST_SLOW 5),
+       with room for the formation's pull: a hex of shelter gained straight towards the enemy never pays; one gained sideways or backwards
+       still does, and a ship that cannot help closing (its speed, its thrust) closes as little as it can. */
+    const NONCOMBAT_CLOSING_PER_HEX = 20.0;
     /* TURN SHORTENING (user, 2026-11-19: "an important ability used by most players ... rarely overthrusting to do so";
        and "always useful (since any delay carries over to next turn as well) if you have the spare thrust on that turn,
        and you won't exceed thruster ratings" - by default for Normal and Hard, Easy may skip it) has no weight of its own.
@@ -450,7 +466,9 @@ class AIConfig
        gates". The Kor-Lyan Kingdoms joined 2026-12-06 after W7 (the Proximity Laser) and W9 (the Limpet Bore Torpedo's called shots) - the
        user: "At the end of W9 if KL is now playable please update AI config"; their mine launchers idle by D4, Grappling Claws by M14.
        The Grome Autocracy joined 2026-12-06 after W6 (the rail guns' shells drawn from the magazine - FireDecider's shell ledger; the
-       Targeting Arrays aimed at the guns' target - TargetingArrayDecider) - the user: "enabled the Grome faction when it's built". */
+       Targeting Arrays aimed at the guns' target - TargetingArrayDecider) - the user: "enabled the Grome faction when it's built".
+       The Civilians joined 2026-12-15 with plan 10.17 (non-combatants - the user: "activate Civilian factions as a viable CPU faction
+       (but never include this faction in the FleetComposer)"), lifting D5 for them: bought by hand only (NEVER_COMPOSED_FACTIONS). */
     const READY_FACTIONS = array('Earth Alliance', 'Raiders', 'Dilgar Imperium', 'Minbari Federation', 'Narn Regime', 'Centauri Republic',
         'Centauri Republic (WotCR)', 'Earth Alliance (Early)', 'Orieni Imperium',
         //League of Non-Aligned Worlds
@@ -468,7 +486,14 @@ class AIConfig
         'Alacan Republic', 'Balosian Underdwellers', 'Belt Alliance', 'Corillani Theocracy', 'Deneth Tribes', 'Descari Committees', 'Llort',
         'Markab Theocracy', 'Minbari Protectorate', 'Rogolon Dynasty', 'Small Races', 'Usuuth Coalition', 'Yolu Confederation',
         //Other Factions
-        'Streib');
+        'Streib',
+        'Civilians'); //2026-12-15 with plan 10.17 (non-combatants) - never composed (NEVER_COMPOSED_FACTIONS); keep it LAST (factionFor's draws)
+
+    /* Plan 10.17 (the user, 2026-12-15: Civilians a CPU faction "but never include this faction in the FleetComposer"): factions a CPU
+       player may field but FleetComposer never composes - compose() refuses them, factionFor() never draws them, Manager::autoComposeCpuSlot
+       neither falls back to one nor composes one asked for. A player buys such a fleet by hand.
+       ⚠️ MIRROR PAIR with gamelobby.ts NEVER_COMPOSED_FACTIONS (cpuComposeBlock, randomFleetOffered) - nonCombatHarness C3 compares them. */
+    const NEVER_COMPOSED_FACTIONS = array('Civilians');
 
     /* Why a CPU player cannot field $unit (a ship or a blueprint), or null when it can: its faction is not on READY_FACTIONS, or it is
        a kind of unit ShipMover never plots for (ShipMover::unsupportedHullReason - "Hide any ships that are currently listed in
@@ -707,28 +732,32 @@ class AIConfig
          baseDefence    THE BASE DEFENCE (plan 10.10, "G3 - bases and OSATs" - BaseDefence): with a live base of the bot on the board, the
                         long-ranged fleet ships guard it (leashed within BASE_GUARD_RADIUS) and the rest attack (within BASE_ATTACK_RADIUS),
                         the fleet line counted per group. Normal and Hard (the user: "Normal and Hard should probably split their fleets");
-                        Easy "can just move towards enemy"; legacy off */
+                        Easy "can just move towards enemy"; legacy off
+         nonCombat      NON-COMBATANTS (plan 10.17 - NonCombatant): a ship with isCombatUnit false shelters by its team's warships, flees
+                        when it has none, never closes for a shot, and fights only CORNERED AND ALONE (armed); turtles its EW while escorted;
+                        deploys in the rear rank; no fleet line, base role or last-resort ram. Every level (the user: the same posture at
+                        Easy, Normal and Hard); legacy off */
     const SKILLS = array(
         'easy' => array('sectionHealth' => false, 'ccewDeterrent' => true, 'closeLocks' => false, 'mediumLocks' => false, 'noFlightOEW' => true, 'simpleEW' => true, 'focus' => 0.0, 'heavyFocus' => false,
             'pulsePremium' => false, 'shortening' => false, 'unmovedDanger' => 0.5, 'overspeed' => 0.5, 'engageSpeed' => true, 'ballisticFloor' => false,
             'flightDanger' => 0.75, 'jink' => 'max', 'manoeuvres' => 'none', 'noise' => 10.0, 'coverageGoals' => 0,
             'pileOn' => 0.0, 'support' => 0.0, 'fleetFocus' => 0.0, 'bestReply' => false, 'shipDanger' => 0.75, 'powerBoost' => false, 'extendedTurns' => false, 'forecast' => 'none',
-            'interceptorBoost' => false, 'ram' => false, 'splitShots' => false, 'aoeSpread' => false, 'torpedoTargets' => 1, 'torpedoFlightVolley' => 3, 'gravityNets' => true, 'pulsarCharge' => true, 'netAllies' => false, 'graviticShifters' => true, 'shiftAllies' => false, 'powerReach' => false, 'missileTurtle' => false, 'committed' => true, 'chargeTiming' => 'none', 'elint' => true, 'elintDisrupt' => false, 'elintJam' => false, 'elintStealth' => false, 'combine' => 'ship', 'combatPivots' => true, 'enemyPivots' => false, 'jumpFlights' => false, 'thrustReserve' => false, 'pacing' => false, 'approach' => false, 'shipsFirst' => false, 'baseDefence' => false),
+            'interceptorBoost' => false, 'ram' => false, 'splitShots' => false, 'aoeSpread' => false, 'torpedoTargets' => 1, 'torpedoFlightVolley' => 3, 'gravityNets' => true, 'pulsarCharge' => true, 'netAllies' => false, 'graviticShifters' => true, 'shiftAllies' => false, 'powerReach' => false, 'missileTurtle' => false, 'committed' => true, 'chargeTiming' => 'none', 'elint' => true, 'elintDisrupt' => false, 'elintJam' => false, 'elintStealth' => false, 'combine' => 'ship', 'combatPivots' => true, 'enemyPivots' => false, 'jumpFlights' => false, 'thrustReserve' => false, 'pacing' => false, 'approach' => false, 'shipsFirst' => false, 'baseDefence' => false, 'nonCombat' => true),
         'normal' => array('sectionHealth' => true, 'ccewDeterrent' => true, 'closeLocks' => true, 'mediumLocks' => true, 'noFlightOEW' => true, 'simpleEW' => false, 'focus' => 1.0, 'heavyFocus' => true,
             'pulsePremium' => true, 'shortening' => true, 'unmovedDanger' => 1.0, 'overspeed' => 1.0, 'engageSpeed' => true, 'ballisticFloor' => true,
             'flightDanger' => 1.5, 'jink' => 'max', 'manoeuvres' => 'swap', 'noise' => 0.0, 'coverageGoals' => 4,
             'pileOn' => 0.0, 'support' => 0.0, 'fleetFocus' => 0.0, 'bestReply' => false, 'shipDanger' => 0.75, 'powerBoost' => false, 'extendedTurns' => false, 'forecast' => 'turn',
-            'interceptorBoost' => false, 'ram' => true, 'splitShots' => false, 'aoeSpread' => true, 'torpedoTargets' => 1, 'torpedoFlightVolley' => 3, 'gravityNets' => true, 'pulsarCharge' => true, 'netAllies' => false, 'graviticShifters' => true, 'shiftAllies' => false, 'powerReach' => true, 'missileTurtle' => true, 'committed' => true, 'chargeTiming' => 'step', 'elint' => true, 'elintDisrupt' => false, 'elintJam' => false, 'elintStealth' => false, 'combine' => 'ship', 'combatPivots' => true, 'enemyPivots' => true, 'jumpFlights' => true, 'thrustReserve' => true, 'pacing' => true, 'approach' => true, 'shipsFirst' => true, 'baseDefence' => true),
+            'interceptorBoost' => false, 'ram' => true, 'splitShots' => false, 'aoeSpread' => true, 'torpedoTargets' => 1, 'torpedoFlightVolley' => 3, 'gravityNets' => true, 'pulsarCharge' => true, 'netAllies' => false, 'graviticShifters' => true, 'shiftAllies' => false, 'powerReach' => true, 'missileTurtle' => true, 'committed' => true, 'chargeTiming' => 'step', 'elint' => true, 'elintDisrupt' => false, 'elintJam' => false, 'elintStealth' => false, 'combine' => 'ship', 'combatPivots' => true, 'enemyPivots' => true, 'jumpFlights' => true, 'thrustReserve' => true, 'pacing' => true, 'approach' => true, 'shipsFirst' => true, 'baseDefence' => true, 'nonCombat' => true),
         'hard' => array('sectionHealth' => true, 'ccewDeterrent' => true, 'closeLocks' => true, 'mediumLocks' => true, 'noFlightOEW' => true, 'simpleEW' => false, 'focus' => 1.0, 'heavyFocus' => true,
             'pulsePremium' => true, 'shortening' => true, 'unmovedDanger' => 1.0, 'overspeed' => 1.0, 'engageSpeed' => true, 'ballisticFloor' => true,
             'flightDanger' => 3.0, 'jink' => 'any', 'manoeuvres' => 'all', 'noise' => 0.0, 'coverageGoals' => 12,
             'pileOn' => 1.0, 'support' => 2.0, 'fleetFocus' => 0.5, 'bestReply' => false, 'shipDanger' => 0.75, 'powerBoost' => true, 'extendedTurns' => true, 'forecast' => 'full',
-            'interceptorBoost' => true, 'ram' => true, 'splitShots' => true, 'aoeSpread' => true, 'torpedoTargets' => 2, 'torpedoFlightVolley' => 6, 'gravityNets' => true, 'pulsarCharge' => true, 'netAllies' => true, 'graviticShifters' => true, 'shiftAllies' => true, 'powerReach' => true, 'missileTurtle' => true, 'committed' => true, 'chargeTiming' => 'full', 'elint' => true, 'elintDisrupt' => true, 'elintJam' => true, 'elintStealth' => true, 'combine' => 'near', 'combatPivots' => true, 'enemyPivots' => true, 'jumpFlights' => true, 'thrustReserve' => true, 'pacing' => true, 'approach' => true, 'shipsFirst' => true, 'baseDefence' => true),
+            'interceptorBoost' => true, 'ram' => true, 'splitShots' => true, 'aoeSpread' => true, 'torpedoTargets' => 2, 'torpedoFlightVolley' => 6, 'gravityNets' => true, 'pulsarCharge' => true, 'netAllies' => true, 'graviticShifters' => true, 'shiftAllies' => true, 'powerReach' => true, 'missileTurtle' => true, 'committed' => true, 'chargeTiming' => 'full', 'elint' => true, 'elintDisrupt' => true, 'elintJam' => true, 'elintStealth' => true, 'combine' => 'near', 'combatPivots' => true, 'enemyPivots' => true, 'jumpFlights' => true, 'thrustReserve' => true, 'pacing' => true, 'approach' => true, 'shipsFirst' => true, 'baseDefence' => true, 'nonCombat' => true),
         'legacy' => array('sectionHealth' => false, 'ccewDeterrent' => true, 'closeLocks' => false, 'mediumLocks' => false, 'noFlightOEW' => false, 'simpleEW' => false, 'focus' => 1.0, 'heavyFocus' => true,
             'pulsePremium' => true, 'shortening' => true, 'unmovedDanger' => 1.0, 'overspeed' => 1.0, 'engageSpeed' => false, 'ballisticFloor' => true,
             'flightDanger' => 0.75, 'jink' => 'max', 'manoeuvres' => 'swap', 'noise' => 0.0, 'coverageGoals' => 0,
             'pileOn' => 0.0, 'support' => 0.0, 'fleetFocus' => 0.0, 'bestReply' => false, 'shipDanger' => 0.75, 'powerBoost' => false, 'extendedTurns' => false, 'forecast' => 'none',
-            'interceptorBoost' => false, 'ram' => false, 'splitShots' => false, 'aoeSpread' => false, 'torpedoTargets' => 1, 'torpedoFlightVolley' => 3, 'gravityNets' => false, 'pulsarCharge' => false, 'netAllies' => false, 'graviticShifters' => false, 'shiftAllies' => false, 'powerReach' => false, 'missileTurtle' => false, 'committed' => false, 'chargeTiming' => 'none', 'elint' => false, 'elintDisrupt' => false, 'elintJam' => false, 'elintStealth' => false, 'combine' => 'none', 'combatPivots' => false, 'enemyPivots' => false, 'jumpFlights' => false, 'thrustReserve' => false, 'pacing' => false, 'approach' => false, 'shipsFirst' => false, 'baseDefence' => false)
+            'interceptorBoost' => false, 'ram' => false, 'splitShots' => false, 'aoeSpread' => false, 'torpedoTargets' => 1, 'torpedoFlightVolley' => 3, 'gravityNets' => false, 'pulsarCharge' => false, 'netAllies' => false, 'graviticShifters' => false, 'shiftAllies' => false, 'powerReach' => false, 'missileTurtle' => false, 'committed' => false, 'chargeTiming' => 'none', 'elint' => false, 'elintDisrupt' => false, 'elintJam' => false, 'elintStealth' => false, 'combine' => 'none', 'combatPivots' => false, 'enemyPivots' => false, 'jumpFlights' => false, 'thrustReserve' => false, 'pacing' => false, 'approach' => false, 'shipsFirst' => false, 'baseDefence' => false, 'nonCombat' => false)
     );
 
     /* POWER MANAGEMENT (skill 'powerBoost', stage T5f-4). A gun "reaches" an enemy when, with the units as close as both could

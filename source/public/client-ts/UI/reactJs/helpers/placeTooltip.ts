@@ -5,16 +5,16 @@
  * is pointer-events: none, so lying over the window's other icons costs nothing but the view of them.
  *
  * In order, the first place that does not cover the icon itself (after being clamped to the screen) wins:
- *   1. BESIDE the icon, on the side facing the middle of the ship window - so the card stays over the window rather
- *      than the map - level with the icon: its top on the icon's top when the icon is in the window's upper half,
- *      its bottom on the icon's bottom in the lower half (it grows towards the window's middle).
- *   2. Beside the icon on the other side.
+ *   1. BESIDE the icon, on its RIGHT (user request 2026-12-14; until then the side facing the ship window's middle) -
+ *      level with the icon: its top on the icon's top, wherever the icon is in the window (user request
+ *      2026-12-14); only when that would run off the bottom of the screen, its bottom on the icon's bottom.
+ *   2. Beside the icon on its left, when the right has no room on the screen (the clamp would push the card onto it).
  *   3. BELOW or ABOVE the icon, towards the window's middle first, in line with it: its left on the icon's left in
  *      the window's left half, its right on the icon's right in the right half.
  * Nothing fits (a card opened wide on a small screen): of those places, the one that covers least of the icon.
  *
  * No window (an icon outside one): the same rule with the screen in its place. `windowBox` only says which way
- * is "towards the middle"; it is never avoided any more.
+ * is "towards the middle" for step 3; it is never avoided any more.
  *
  * All boxes are viewport rectangles (getBoundingClientRect). Returns { left, top } in px.
  */
@@ -56,14 +56,16 @@ export default function placeTooltip(iconBox: Box, windowBox: Box | null | undef
     const rightward = iconMiddleX <= (frame.left + frame.right) / 2;  //the window's middle is to the icon's right
     const downward = iconMiddleY <= (frame.top + frame.bottom) / 2;   //...and below it
 
-    const level = downward ? iconBox.top : iconBox.bottom - height;
+    //beside the icon: its top on the icon's top, unless that runs off the bottom of the screen (a weapon-list icon low
+    //down) - then its bottom on the icon's bottom (user request 2026-12-14; until then it flipped at the window's middle)
+    const level = iconBox.top + height <= view.height - EDGE ? iconBox.top : iconBox.bottom - height;
     const inLine = rightward ? iconBox.left : iconBox.right - width;
     const right: Place = { left: iconBox.right + GAP, top: level };
     const left: Place = { left: iconBox.left - GAP - width, top: level };
     const below: Place = { left: inLine, top: iconBox.bottom + GAP };
     const above: Place = { left: inLine, top: iconBox.top - GAP - height };
 
-    const places = rightward ? [right, left] : [left, right];
+    const places = [right, left];   //right first, wherever the icon is (user request 2026-12-14)
     if (downward) places.push(below, above);
     else places.push(above, below);
 

@@ -46,13 +46,13 @@ export interface CardMovement {
     thrustLeft: number; thrustFull: number; pivot: Ship['pivotcost']; roll: Ship['rollcost']; accel: Ship['accelcost']; combatPivot: number | null;
 }
 export interface CardIni { order: number; total: number; base: Ship['iniativebonus']; mod: number }
-export interface CardDefence { fwd: number; side: number; baseFwd: number; baseSide: number }
+export interface CardDefence { fwd: number; side: number; baseFwd: number; baseSide: number; jink: number }
 export interface CardFacing { label: string; fwd: boolean; side: boolean }
 export interface CritStats { ini: boolean; thrust: boolean; defence: boolean; dew: boolean }
 export interface CardEwRow { type: string; value: number; crit?: boolean }
 export interface CardCell {
     key: string; label: string; value?: string; dim?: string; crit?: boolean; title?: string;
-    fwd?: number; side?: number; baseFwd?: number; baseSide?: number; hot?: CardFacing | null; // the defence cell
+    fwd?: number; side?: number; baseFwd?: number; baseSide?: number; hot?: CardFacing | null; jink?: boolean; // the defence cell
 }
 export interface CardSpecItem { label: string; value: unknown; title?: string; crit?: boolean; base?: number | null; color?: string }
 export interface CardSection { key: string; title: string; fold: string; spec: CardSpecItem[] }
@@ -921,7 +921,7 @@ export function createShipTooltip(): ShipTooltipConstructor {
         }
 
         let rollPivotModifier = 0;
-        if (jinking > 0) chip(chips, 'Evasion ' + MINUS + jinking, 'accent', { title: 'Evasion: ' + MINUS + jinking + ' to hit' }); //Ships can jink too now - DK Oct 2025
+        if (jinking > 0) chip(chips, 'Jinking ' + MINUS + jinking, 'accent', { title: 'Jinking: ' + MINUS + jinking + ' to hit' }); //Ships can jink too now - DK Oct 2025
         if (window.shipManager.movement.isPivoting(ship) !== 'no') chip(chips, 'Pivoting', 'caution');
         if (ship.agile && (!ship.flight)) {
             if (window.shipManager.movement.hasRolled(ship)) {
@@ -1137,7 +1137,7 @@ export function createShipTooltip(): ShipTooltipConstructor {
            the unit just DID, not damage. The figure is the server's own (getArrivalIniPenalty). */
         let arrivalIni = window.shipManager.getArrivalIniPenalty(ship);
         if (arrivalIni !== 0) {
-            chip(chips, 'Arrival scatter (' + signed(arrivalIni) + ' Ini)', 'benign');
+            chip(chips, 'Scatter (' + signed(arrivalIni) + ' Ini)', 'benign');
         }
         /* Triad Command Node (TRIAD_ADVANCED_FEATURES_PLAN.md §4, §9) - the +10 and the swap, for the node and
            its partner. A notice like the others (user request 2026-10-09); the total it produces is in the INI
@@ -1224,12 +1224,18 @@ export function createShipTooltip(): ShipTooltipConstructor {
     //Scout Penetration: both profiles -1 against every shot (FIGHTER_MISSIONS_PLAN.md §3.5); the printed profile stays in the title
     function buildDefence(ship: Ship): CardDefence {
         let missionProfile = (ship.flight && window.fighterMissions) ? window.fighterMissions.profileModifier(ship) : 0;
+        /* Jinking lowers the profile as DEW does (user, 2026-12-14), drawn in the Jinking chip's colour.
+           calculateBaseHitChange only counts it for a given shooter (with no shooter it answers 0), so
+           it is taken off here - ⚠️ the same gate as its own (a flight, or a unit with a jinking limit).
+           The shot-specific exceptions (same-hex direct fire from a non-jinking flight, ignoreJinking
+           weapons) are left to the targeting tooltip. */
+        let jink = (ship.flight || ship.jinkinglimit > 0) ? window.shipManager.movement.getJinking(ship) : 0;
         //Amended because Mindrider Constrained EW can create over 2 decimal places! DK - 20.7.24
-        let fDef = window.weaponManager.calculateBaseHitChange(ship, Number(ship.forwardDefense) + missionProfile) * 5;
+        let fDef = window.weaponManager.calculateBaseHitChange(ship, Number(ship.forwardDefense) + missionProfile - jink) * 5;
         fDef = parseFloat(fDef.toFixed(2));
-        let sDef = window.weaponManager.calculateBaseHitChange(ship, Number(ship.sideDefense) + missionProfile) * 5;
+        let sDef = window.weaponManager.calculateBaseHitChange(ship, Number(ship.sideDefense) + missionProfile - jink) * 5;
         sDef = parseFloat(sDef.toFixed(2));
-        return { fwd: fDef, side: sDef, baseFwd: ship.forwardDefense * 5, baseSide: ship.sideDefense * 5 };
+        return { fwd: fDef, side: sDef, baseFwd: ship.forwardDefense * 5, baseSide: ship.sideDefense * 5, jink: jink * 5 };
     }
 
     /* The facing (Stage 3): which of the target's sections faces the selected unit, from the same
@@ -1484,7 +1490,9 @@ export function createShipTooltip(): ShipTooltipConstructor {
             baseFwd: defence.baseFwd, baseSide: defence.baseSide,
             hot: (model.rel && model.rel.facing) ? model.rel.facing : null,
             crit: !!critHit.defence,
+            jink: defence.jink > 0,
             title: 'Defence fwd ' + defence.fwd + '% (base ' + defence.baseFwd + '), side ' + defence.side + '% (base ' + defence.baseSide + ')'
+                + (defence.jink > 0 ? ' - lowered ' + defence.jink + ' by jinking' : '')
                 + (critHit.defence ? ' - profile raised by a critical' : '')
         } : { key: 'defence', label: 'Defence', value: '—' };
 
@@ -1708,6 +1716,8 @@ export function createShipTooltip(): ShipTooltipConstructor {
         element.append(window.jQuery('<div class="fv-shipcard__cl"></div>').text(cell.label));
         //a critical changed it: the value in the crit orange (critStats; shipTooltip.css .fv-shipcard__cv--crit)
         let value = window.jQuery('<div class="fv-shipcard__cv"></div>').toggleClass('fv-shipcard__cv--crit', !!cell.crit);
+        //jinking lowered it: the Jinking chip's colour (shipTooltip.css .fv-shipcard__cv--jink)
+        if (cell.jink) value.addClass('fv-shipcard__cv--jink');
         if (cell.key === 'defence' && cell.fwd !== undefined) {
             //F · S, the number on the facing side bright (Stage 3) - both on a boundary
             let hot = cell.hot;

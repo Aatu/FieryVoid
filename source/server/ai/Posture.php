@@ -39,16 +39,26 @@ class Posture
         $able = 0;
         $units = 0;
         $base = false;
+        $nonCombatants = 0;
         foreach ($view->myUnits() as $unit) {
             if (!empty($unit->mine)) continue;
             $units++;
             $own += $view->value($unit);
             if (count($enemies) > 0 && self::canFight($view, $unit, $enemies)) $able++;
             if (ShipMover::staticKind($unit) === 'base' && !$unit->isDestroyed()) $base = true;
+            if (NonCombatant::of($view, $unit)) $nonCombatants++;
+        }
+        /* Plan 10.17: 'escorted' - every unit of the bot is a non-combatant and a TEAMMATE (another player) still has a warship on the board:
+           the convoy holds while its escort fights (surrender()). */
+        $escorted = false;
+        if ($units > 0 && $nonCombatants == $units) {
+            foreach (NonCombatant::escorts($view) as $escort) {
+                if ((int)$escort->userid !== (int)$view->botId) $escorted = true;
+            }
         }
 
         return self::$last = array('fight' => $able > 0, 'able' => $able, 'units' => $units, 'seen' => count($enemies), 'own' => $own, 'enemy' => $enemyValue,
-            'base' => $base);
+            'base' => $base, 'escorted' => $escorted);
     }
 
     /* Should the side surrender now? $assessment from assess(); $run = how many turns in a row, ending LAST turn, it could not fight.
@@ -58,6 +68,7 @@ class Posture
     public static function surrender(array $assessment, $turn, $run)
     {
         if (!empty($assessment['base'])) return false;
+        if (!empty($assessment['escorted'])) return false; //plan 10.17: a convoy whose escort is a teammate's - it holds while the escort fights
         if ((int)$turn < AIConfig::SURRENDER_EARLIEST_TURN) return false;
         if ($assessment['seen'] == 0 || $assessment['fight']) return false;
         if ($assessment['own'] >= $assessment['enemy']) return false;
@@ -219,6 +230,7 @@ class Posture
            Hunter-Killers, a flight, when the bot flies them) "can and should always Ram, and can ignore the normal conditions for making
            a ramming attack" - at every level, the Desperate rule or not, armed and whole. */
         if ($ram->designedToRam) return $ram;
+        if (NonCombatant::of($view, $unit)) return null; //plan 10.17: a non-combatant never rams as a last resort
 
         if (!$view->skill('ram')) return null;
         if (!self::desperate($view->gamedata, $unit->team)) return null;
