@@ -1,0 +1,83 @@
+# Builds the client bundles and packs what a server needs into one zip.
+#
+# Run by hand only: Actions > Release package > Run workflow, pick the branch to build (the list shows every
+# branch; the one picked must have this file). The zip is kept as the run's artifact (30 days). Fill in
+# "release tag" (e.g. v2026.12.15) to also make a GitHub Release of that name at the built commit, with the zip.
+#
+# The bundles are always built here from yarn.lock (three 0.187.0 etc.), so a server never has to run yarn: unzip
+# over the site root. The zip holds source/ (with a fresh client-ts/dist) and the root PHP the server runs; it leaves
+# out what each server keeps for itself: source/server/varconfig.php (its DB settings), source/logs/, the generated
+# public/static/ and the .webp images mass_optimizer.php makes. So unzip without deleting files that are not in it.
+name: Release package
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Release tag (optional, e.g. v2026.12.15): also publish the zip as a GitHub Release'
+        required: false
+        default: ''
+
+permissions:
+  contents: write # creating a Release
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  package:
+    # Apple Silicon, as the recordings were made on: some recorded sweeps hash trig results, whose last bit
+    # differs on Linux x64 (mathlib, shipicon failed there, 2026-12-15)
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: yarn
+
+      - name: Install (exactly yarn.lock)
+        run: yarn install --frozen-lockfile
+
+      - name: Typecheck
+        run: yarn typecheck
+
+      - name: Client tests
+        # the runner (3 cores, 7 GB) is several times slower than a dev machine: movement.thrust ran out of the
+        # default heap with 3 workers and took over the 20 s test limit (2026-12-15)
+        env:
+          NODE_OPTIONS: --max-old-space-size=3072
+        run: yarn test --maxWorkers=2 --testTimeout=120000
+
+      - name: Build the bundles
+        run: yarn build
+
+      - name: Check the build has three r187
+        # the Minbari pearl shader needs three r187's diffuseContribution (an older three broke the test server, 2026-12-15)
+        run: grep -q diffuseContribution source/public/client-ts/dist/chunks/*.js
+
+      - name: Pack
+        id: pack
+        run: |
+          name="fieryvoid-${GITHUB_REF_NAME//\//-}-${GITHUB_SHA::9}"
+          printf 'commit %s\nref %s\nbuilt %s\n' "$GITHUB_SHA" "$GITHUB_REF_NAME" "$(date -u +%FT%TZ)" > source/BUILD_INFO.txt
+          zip -qr "$name.zip" source autoload.php generateStaticShipFile.php generateStaticShipFileWeb.php \
+            -x 'source/server/varconfig.php*' 'source/logs/*' 'source/public/static/*' '*.DS_Store'
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          ls -l "$name.zip"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.pack.outputs.name }}
+          path: ${{ steps.pack.outputs.name }}.zip
+          retention-days: 30
+
+      - name: Release (when a tag was given)
+        if: inputs.release_tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.release_tag }}
+        run: gh release create "$TAG" "${{ steps.pack.outputs.name }}.zip" --target "$GITHUB_SHA" --generate-notes --title "$TAG"
