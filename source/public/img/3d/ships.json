@@ -31,6 +31,11 @@
             ]
         }
     },
+    "ApolloAM": {
+        "model": "img/3d/ea/apollo.gltf",
+        "scale": 1,
+        "height": 25
+    },
     "ArtemisAlpha": {
         "model": "img/3d/ea/artemis.gltf",
         "scale": 0.6,
@@ -49,6 +54,11 @@
     "ArtemisGamma": {
         "model": "img/3d/ea/artemis.gltf",
         "scale": 0.6,
+        "height": 25
+    },
+    "Ashinta": {
+        "model": "img/3d/minbari/tinashi.gltf",
+        "scale": 1,
         "height": 25
     },
     "AuroraStarfury": {
@@ -397,6 +407,21 @@
             "centauri-hull": "#b13333"
         }
     },
+    "Esharan": {
+        "model": "img/3d/minbari/tinashi.gltf",
+        "scale": 1,
+        "height": 25
+    },
+    "FlyerAssault": {
+        "model": "img/3d/minbari/flyer.gltf",
+        "scale": 0.15,
+        "height": 25
+    },
+    "FlyerCombat": {
+        "model": "img/3d/minbari/flyer.gltf",
+        "scale": 0.15,
+        "height": 25
+    },
     "Frazi": {
         "model": "img/3d/narn/frazi.gltf",
         "scale": 0.15,
@@ -710,6 +735,16 @@
         "scale": 0.7,
         "height": 25
     },
+    "Leshath": {
+        "model": "img/3d/minbari/tigara.gltf",
+        "scale": 1,
+        "height": 50
+    },
+    "Letann": {
+        "model": "img/3d/minbari/tinashi.gltf",
+        "scale": 1,
+        "height": 25
+    },
     "Maximus": {
         "model": "img/3d/centauri/maximus.gltf",
         "scale": 0.6,
@@ -730,6 +765,11 @@
         "materials": {
             "centauri-hull": "#303b59"
         }
+    },
+    "Nial": {
+        "model": "img/3d/minbari/nial.gltf",
+        "scale": 0.1,
+        "height": 25
     },
     "NovaStarfury": {
         "model": "img/3d/ea/aurora.gltf",
@@ -1031,6 +1071,21 @@
         "scale": 0.11,
         "height": 25
     },
+    "Shantavi": {
+        "model": "img/3d/minbari/tinashi.gltf",
+        "scale": 1,
+        "height": 25
+    },
+    "Sharaal": {
+        "model": "img/3d/minbari/sharlin.gltf",
+        "scale": 1,
+        "height": 70
+    },
+    "Shargoti": {
+        "model": "img/3d/minbari/sharlin.gltf",
+        "scale": 1,
+        "height": 70
+    },
     "Sharlin": {
         "model": "img/3d/minbari/sharlin.gltf",
         "scale": 1,
@@ -1072,6 +1127,16 @@
                 -4
             ]
         }
+    },
+    "ShaveenPatrolCutter": {
+        "model": "img/3d/minbari/shaveen.gltf",
+        "scale": 0.9,
+        "height": 25
+    },
+    "ShaveenPoliceLeader": {
+        "model": "img/3d/minbari/shaveen.gltf",
+        "scale": 0.9,
+        "height": 25
     },
     "ShoKar": {
         "model": "img/3d/narn/shokar.gltf",
@@ -1120,6 +1185,36 @@
         "materials": {
             "Narn fighter": "#b93622"
         }
+    },
+    "Tethys": {
+        "model": "img/3d/ea/tethys.gltf",
+        "scale": 0.5,
+        "height": 25
+    },
+    "TethysCarrier": {
+        "model": "img/3d/ea/tethys.gltf",
+        "scale": 0.5,
+        "height": 25
+    },
+    "TethysLaser": {
+        "model": "img/3d/ea/tethys.gltf",
+        "scale": 0.5,
+        "height": 25
+    },
+    "TethysMissileAM": {
+        "model": "img/3d/ea/tethys.gltf",
+        "scale": 0.5,
+        "height": 25
+    },
+    "TethysPlasma": {
+        "model": "img/3d/ea/tethys.gltf",
+        "scale": 0.5,
+        "height": 25
+    },
+    "TethysPolice": {
+        "model": "img/3d/ea/tethys.gltf",
+        "scale": 0.5,
+        "height": 25
     },
     "Thentus": {
         "model": "img/3d/narn/thentus.gltf",
@@ -1179,9 +1274,51 @@
             "Material.002": "#000000"
         }
     },
+    "Tigara": {
+        "model": "img/3d/minbari/tigara.gltf",
+        "scale": 1,
+        "height": 50
+    },
+    "Tigarin": {
+        "model": "img/3d/minbari/tigara.gltf",
+        "scale": 1,
+        "height": 50
+    },
+    "Tinashi": {
+        "model": "img/3d/minbari/tinashi.gltf",
+        "scale": 1,
+        "height": 45,
+        "systems": {
+            "12": [
+                0,
+                25,
+                0.44
+            ],
+            "17": [
+                -5,
+                0.29,
+                0.44
+            ],
+            "21": [
+                5,
+                0.29,
+                0.44
+            ]
+        }
+    },
+    "Tishat": {
+        "model": "img/3d/minbari/tishat.gltf",
+        "scale": 0.1,
+        "height": 25
+    },
     "Tnorr": {
         "model": "img/3d/narn/trakk.gltf",
         "scale": 0.6,
+        "height": 25
+    },
+    "Torotha": {
+        "model": "img/3d/minbari/torotha.gltf",
+        "scale": 0.8,
         "height": 25
     },
     "Trakk": {
@@ -1191,6 +1328,16 @@
         "materials": {
             "Narn striped hull": "#7f2a19"
         }
+    },
+    "Trolata": {
+        "model": "img/3d/minbari/troligan.gltf",
+        "scale": 0.9,
+        "height": 25
+    },
+    "Troligan": {
+        "model": "img/3d/minbari/troligan.gltf",
+        "scale": 0.9,
+        "height": 25
     },
     "Vakar": {
         "model": "img/3d/narn/varnic.gltf",
@@ -1285,7 +1432,34 @@
     "WhiteStar": {
         "model": "img/3d/minbari/ws.gltf",
         "scale": 1,
-        "height": 25
+        "height": 25,
+        "systems": {
+            "12": [
+                -7,
+                5,
+                2
+            ],
+            "13": [
+                -2,
+                14,
+                3.01
+            ],
+            "15": [
+                0,
+                15,
+                3.01
+            ],
+            "17": [
+                2,
+                14,
+                3.01
+            ],
+            "18": [
+                7,
+                5,
+                2
+            ]
+        }
     },
     "_default": {
         "launch": {
@@ -1445,6 +1619,11 @@
             }
         }
     },
+    "apolloStrikeAM": {
+        "model": "img/3d/ea/apollo.gltf",
+        "scale": 1,
+        "height": 25
+    },
     "asteroidLNew": {
         "asteroids": {
             "bumps": 0.45
@@ -1480,11 +1659,11 @@
         }
     },
     "omegaGamma": {
-        "model": "img/3d/ea/omega.gltf",
+        "model": "img/3d/ea/omegacommand.gltf",
         "scale": 1,
         "height": 25,
         "spin": {
-            "node": "omega-rotating",
+            "node": "omega-rotating002",
             "axis": "y",
             "rpm": -2
         },
@@ -1493,6 +1672,43 @@
                 0,
                 30,
                 -0.17
+            ]
+        }
+    },
+    "upgTorotha": {
+        "model": "img/3d/minbari/torotha.gltf",
+        "scale": 0.8,
+        "height": 25
+    },
+    "wlcAshinar": {
+        "model": "img/3d/minbari/tinashi.gltf",
+        "scale": 1,
+        "height": 25
+    },
+    "wlcTigata": {
+        "model": "img/3d/minbari/tigara.gltf",
+        "scale": 1,
+        "height": 50
+    },
+    "wlcTinshara": {
+        "model": "img/3d/minbari/tinashi.gltf",
+        "scale": 1,
+        "height": 35,
+        "systems": {
+            "11": [
+                0,
+                25,
+                0.44
+            ],
+            "16": [
+                -5,
+                0.29,
+                0.44
+            ],
+            "20": [
+                5,
+                0.29,
+                0.44
             ]
         }
     },
