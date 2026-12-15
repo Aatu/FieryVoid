@@ -143,6 +143,8 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
         fireSpread?: number | null;
         /** The simultaneous replay: how long after the movement starts the last ballistic may be launched (ms; buildAnimations). */
         ballisticSpread?: number | null;
+        /** The simultaneous replay: when the movement ends (replay time, ms) - every shot's line is clear then (clearShot.ts). */
+        movementEndTime?: number | null;
         isDone(): boolean;
         toFiringPhase(): this;
         toMovementPhase(): this;
@@ -277,6 +279,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
         // set before the pre-fire, whose plain shots (no forced move after them: a Pulsar Mine) go with the rest
         if (this.type === ReplayAnimationStrategy.type.PHASE) {
             this.fireSpread = Math.max(SIMULTANEOUS_FIRE_SPREAD, FIRE_DURING_MOVE_SHARE * (movementEnd - this.movementPhaseStartTime));
+            this.movementEndTime = movementEnd;
         }
         time = settle(animateWeaponPreFire.call(this, time, logAnimation, grouped));
         let fireEnd: number;
@@ -286,6 +289,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
             fireEnd = Math.max(time, settle(animateWeaponFire.call(this, this.movementPhaseStartTime, logAnimation, grouped)));
             this.fireSpread = null;
             this.ballisticSpread = null;
+            this.movementEndTime = null;
         } else {
             fireEnd = settle(animateWeaponFire.call(this, time, logAnimation, grouped));
         }
@@ -976,7 +980,8 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
                     },
                     shiftedTo: pulledTo,
                     simultaneous: this.type === ReplayAnimationStrategy.type.PHASE,
-                    simultaneousSpread: withFire ? this.fireSpread! : undefined
+                    simultaneousSpread: withFire ? this.fireSpread! : undefined,
+                    movementEndTime: withFire ? this.movementEndTime ?? undefined : undefined
                 }
             );
 
@@ -1136,6 +1141,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
                     damageIndex: damageIndex,
                     simultaneous: this.type === ReplayAnimationStrategy.type.PHASE,
                     simultaneousSpread: this.fireSpread ?? undefined,
+                    movementEndTime: this.movementEndTime ?? undefined,
                     ballisticSpread: this.ballisticSpread ?? undefined,
                     fireOrderFilter: function (fire: IncomingFire) {
                         // a self-destruct is the ship's destruction (animateShipDestruction), not a shot; a ship's jump out and
@@ -1257,6 +1263,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
                         skipCamera: true, //one shared pan for the whole volley, above
                         simultaneous: this.type === ReplayAnimationStrategy.type.PHASE,
                         simultaneousSpread: this.fireSpread ?? undefined,
+                    movementEndTime: this.movementEndTime ?? undefined,
                         ballisticSpread: this.ballisticSpread ?? undefined,
                         fireOrderFilter: function (fire: IncomingFire) {
                             return volley.orderIds.has(String(fire.id));

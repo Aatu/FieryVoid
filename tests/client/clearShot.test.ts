@@ -39,13 +39,15 @@ describe('clearStartTime', () => {
         expect(clearStartTime(650, 1000, (t) => t < 200 || t > 700)).toBeCloseTo(1000 * 17 / 24);
     });
 
-    it('keeps its own moment when none is clear', () => {
+    it('takes the end of the movement when none is clear, else keeps its own moment', () => {
+        expect(clearStartTime(333, 1000, () => false, 1333)).toBe(1333);
         expect(clearStartTime(333, 1000, () => false)).toBe(333);
+        expect(clearStartTime(333, 1000, (t) => t === 0, 1333)).toBe(0); // a clear moment in the spread comes first
     });
 
     it('tries the whole spread, ends included', () => {
         const tried: number[] = [];
-        clearStartTime(500, 1200, (t) => { tried.push(t); return false; }, 4);
+        clearStartTime(500, 1200, (t) => { tried.push(t); return false; }, undefined, 4);
         expect(tried[0]).toBe(500);
         expect([...tried.slice(1)].sort((a, b) => a - b)).toEqual([0, 300, 600, 900, 1200]);
     });

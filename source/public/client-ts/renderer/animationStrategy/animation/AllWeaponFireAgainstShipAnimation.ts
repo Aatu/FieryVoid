@@ -66,6 +66,9 @@ interface FireOpts {
     simultaneousSpread?: number;
     /** simultaneous: the ballistics' spread instead (launched early); each leaves from its shooter as it is then, not its launch hex. */
     ballisticSpread?: number;
+    /** simultaneous: when the movement ends (replay time, ms): a shot blocked by terrain all through its spread starts then -
+     *  the end positions are the ones the fire was declared from, so its line of sight is clear (clearShot.ts). */
+    movementEndTime?: number;
 }
 
 /** The simultaneous replay: a laser beam's duration (ms; LaserEffect's default 2000), its fades unchanged. */
@@ -179,7 +182,10 @@ export function createAllWeaponFireAgainstShipAnimation(Animation: AnimationCons
                     // TS only (3d-renderer): fired during the movement, a shot may cross a moon or an asteroid that is
                     // between the two ships at that moment - then another moment of its spread with a clear line
                     // (clearShot.ts). No random draw is added: the stream is as it was.
-                    if (simultaneous && !ballistic) extraTime = clearStartTime(extraTime, spread, (at) => shotClear.call(this, fire, at));
+                    if (simultaneous && !ballistic) {
+                        const atEnd = opts.movementEndTime !== undefined ? Math.max(0, opts.movementEndTime - (this.time + this.duration)) : undefined;
+                        extraTime = clearStartTime(extraTime, spread, (at) => shotClear.call(this, fire, at), atEnd);
+                    }
                     return buildFireAnimations.call(this, fire, extraTime) + extraTime;
                 }, this);
 
