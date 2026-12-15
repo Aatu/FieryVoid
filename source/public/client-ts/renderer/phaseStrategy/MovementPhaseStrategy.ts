@@ -4,7 +4,7 @@
 // its prototype from PhaseStrategy's while loading, so the loader passes that in; everywhere else the
 // legacy code named PhaseStrategy at call time, so those uses read window.PhaseStrategy. Ported by the
 // checked mechanical conversion (TYPESCRIPT_CLIENT_LOG.md, batch 13).
-import type { PhaseStrategy, PhaseStrategyConstructor } from './PhaseStrategy';
+import { screenHeading, type PhaseStrategy, type PhaseStrategyConstructor } from './PhaseStrategy';
 import type { Ship } from '../../model/ship';
 import type { GameData } from '../../types/gamedata';
 import type { BoardPayload, ShipPayload } from '../../types/events';
@@ -23,6 +23,8 @@ export interface MovementPhaseStrategy extends PhaseStrategy {
     refreshNotMovedMarkers(): void;
     onAssignThrust(payload: AssignThrustPayload): void;
     repositionThrustUi(): boolean;
+    /** The thrust ring was last turned for the 3D view (repositionThrustUi). */
+    thrustRingTurned?: boolean;
     selectActiveShip(): void;
     highlightUnmovedShips(): void;
 }
@@ -259,11 +261,12 @@ export function createMovementPhaseStrategy(BasePhaseStrategy: PhaseStrategyCons
         this.shipThrustUIState = {
             ship: ship,
             position: window.coordinateConverter.fromGameToViewPort(icon.getPosition()),
-            rotation: icon.getFacing(),
+            rotation: thrustRingRotation(icon),
             totalRequired: payload.totalRequired,
             remainginRequired: payload.remainginRequired,
             movement: payload.movement
         };
+        this.thrustRingTurned = window.webglScene?.view3D === true;
 
         this.uiManager.showShipThrustUI(this.shipThrustUIState);
     }
@@ -275,6 +278,20 @@ export function createMovementPhaseStrategy(BasePhaseStrategy: PhaseStrategyCons
 
         let icon = this.shipIconContainer.getByShip(this.shipThrustUIState.ship);
         let position = window.coordinateConverter.fromGameToViewPort(icon.getPosition());
+
+        // TS only (3d-renderer): a turn of the 3D camera turns the ship on screen, so the ring turns with it (the
+        // panel is drawn again: its labels turn back upright by the same angle). In 2D the ring keeps the facing it
+        // opened with, as legacy - once back from 3D, it is set to the ship's facing again.
+        const in3D = window.webglScene?.view3D === true;
+        if (in3D || this.thrustRingTurned) {
+            const rotation = thrustRingRotation(icon);
+            this.thrustRingTurned = in3D;
+            if (Math.round(rotation) !== Math.round(this.shipThrustUIState.rotation)) {
+                this.shipThrustUIState = { ...this.shipThrustUIState, position, rotation };
+                this.uiManager.showShipThrustUI(this.shipThrustUIState);
+            }
+        }
+
         let container = window.jQuery("#thrustUIContainer").css({ left: position.x + 'px', top: position.y + 'px' })[0];
 
         //Tells the React panel (shipThrust/ShipThrust.js, THRUST_RELAYOUT_EVENT) that it has moved:
@@ -283,6 +300,15 @@ export function createMovementPhaseStrategy(BasePhaseStrategy: PhaseStrategyCons
         if (container) container.dispatchEvent(new CustomEvent('fv-thrust-relayout'));
 
         return true;
+    }
+
+    /* The thrust ring's turn (ShipThrust's rotation: minus its CSS rotate() degrees, as the icon's facing is). In 2D the
+       ship's facing, as legacy; in 3D where its bow points on screen, which follows the camera's turn and tilt (TS only,
+       3d-renderer: the rear thrusters must sit at the ship's rear whichever way the board is seen). */
+    function thrustRingRotation(icon: ShipIcon): number {
+        const facing = icon.getFacing();
+        if (window.webglScene?.view3D !== true) return facing;
+        return -screenHeading(window.coordinateConverter, icon.getPosition(), -facing);
     }
 
     function isMovementReady(gamedata: GameData) {
