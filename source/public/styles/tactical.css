@@ -2395,9 +2395,17 @@ body {
     backdrop-filter: blur(6px);
 }
 
+/* STICKY to the top of the drawer (user request 2026-12-15), as #iniGuiActions is to its bottom: a long list
+   scrolls under the header. It covers the drawer's 8px top padding too (top: -8px with a matching negative margin
+   and padding of its own: a sticky box stops at the content edge), on the drawer's fill over a solid base. */
 #iniGui .topicDiv {
-    padding: 0 6px 6px;
+    position: sticky;
+    top: -8px;
+    z-index: 1;
+    margin-top: -8px;
+    padding: 8px 6px 6px;
     border-bottom: 1px solid var(--fv-line-scs);
+    background: linear-gradient(var(--fv-chrome-scs), var(--fv-chrome-scs)), #04161c;
 }
 
 #iniTopic {
