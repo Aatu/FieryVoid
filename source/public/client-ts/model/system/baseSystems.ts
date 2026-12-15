@@ -3213,7 +3213,7 @@ export function createBaseSystemsClasses(target: Window) {
         	let deployTurn = 1;
         	if (window.gamedata.gamephase == -2) {//Buying phase
         		let currSlot = window.playerManager.getSlotById(window.gamedata.selectedSlot);
-        		deployTurn = currSlot.depavailable;
+        		if (currSlot) deployTurn = currSlot.depavailable; // no slot: the ship editor's ship window (turn 1)
         	} else {
         		let currSlot = 0;
         		for (const checkShip of Object.values(window.gamedata.ships || [])) {

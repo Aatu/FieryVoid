@@ -1034,7 +1034,44 @@
     "Sharlin": {
         "model": "img/3d/minbari/sharlin.gltf",
         "scale": 1,
-        "height": 70
+        "height": 70,
+        "systems": {
+            "5": [
+                0,
+                15,
+                -3
+            ],
+            "11": [
+                0,
+                30,
+                3.27
+            ],
+            "13": [
+                0,
+                30,
+                3.27
+            ],
+            "19": [
+                -5,
+                -38,
+                5
+            ],
+            "21": [
+                5,
+                -38,
+                5
+            ],
+            "24": [
+                -6,
+                15,
+                -4
+            ],
+            "31": [
+                6,
+                15,
+                -4
+            ]
+        }
     },
     "ShoKar": {
         "model": "img/3d/narn/shokar.gltf",
@@ -1245,6 +1282,11 @@
         "scale": 0.4,
         "height": 25
     },
+    "WhiteStar": {
+        "model": "img/3d/minbari/ws.gltf",
+        "scale": 1,
+        "height": 25
+    },
     "_default": {
         "launch": {
             "run": 30,
@@ -1329,19 +1371,19 @@
         "Minbari Federation": {
             "pearl": {
                 "Minbari base": {
-                    "blotches": {
-                        "0": {
+                    "blotches": [
+                        {
                             "size": 26.1,
                             "softness": 0.16,
                             "strength": 0.45
                         },
-                        "1": {
+                        {
                             "cover": 0.45,
                             "size": 17.1,
                             "softness": 0.16,
                             "strength": 0.3
                         }
-                    },
+                    ],
                     "layers": 2,
                     "noseColour": "#3b0550",
                     "noseLength": 1,
@@ -1350,7 +1392,6 @@
                 }
             },
             "materials": {
-                "Minbari base": "#97b9ff",
                 "Minbari grey": "#040a3d"
             },
             "player": {
