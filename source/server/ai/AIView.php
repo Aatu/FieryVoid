@@ -1872,11 +1872,11 @@ class AIView
         try {
             if ($target instanceof FighterFlight) {
                 $sample = $target->getSampleFighter();
-                if ($sample) $armour = self::armourAgainst($weapon, $sample, $target, $unit);
+                if ($sample) $armour = self::armourAgainst($weapon, $sample, $target, $unit, $this->turn);
             } else {
                 $structure = $target->getStructureSystem((int)$hitLoc);
                 if ($structure) {
-                    $armour = self::armourAgainst($weapon, $structure, $target, $unit);
+                    $armour = self::armourAgainst($weapon, $structure, $target, $unit, $this->turn);
                     $pierced = $follow ? $armour : $this->piercedBefore($weapon, $structure);
                     if ($pierced > 0) $armour = $structure->hardAdvancedArmor ? max(floor($structure->armour / 2), $armour - $pierced) : max(0, $armour - $pierced);
                 }
@@ -1929,14 +1929,17 @@ class AIView
        weapon's CLASS rules - asked of the weapon itself (Weapon::applyAdvancedArmor): Plasma ignores half of it (rounded in its favour) and
        Matter all of it, unless the system has Advanced Armor, whose own rules replace them (Matter treats it as 2 less, ballistics as 2 more,
        Flash doubles a hardened one...) - then the adaptive part, which no class rule touches. Until 2026-11-29 the bot took the armour whole,
-       so every plasma and matter gun was under-priced. Not claimed, as before: the Armor Reduced critical and a weapon's own armour rules
-       (its getSystemArmourBase - the Maser, the molecular weapons...). */
-    private static function armourAgainst(Weapon $weapon, $system, $target, $shooter)
+       so every plasma and matter gun was under-priced. The Armor Reduced critical (2026-12-15 - the user: it "was still not covered by damage
+       prediction"): a point off the system's own armour for each one in force on $turn, never below 0, before the class rules - as
+       Weapon::getSystemArmourBase takes it (fireRulesHarness Z). Not claimed, as before: a weapon's own armour rules (its getSystemArmourBase -
+       the Maser, the molecular weapons...). */
+    private static function armourAgainst(Weapon $weapon, $system, $target, $shooter, $turn)
     {
         if (self::$classRules === null) {
             self::$classRules = Closure::bind(static function (Weapon $weapon, $system, $armour) { return $weapon->applyAdvancedArmor($system, $armour); }, null, Weapon::class);
         }
-        $armour = (self::$classRules)($weapon, $system, max(0, $system->getArmourBase($target, $shooter, $weapon->weaponClass)));
+        $base = $system->getArmourBase($target, $shooter, $weapon->weaponClass) - $system->hasCritical('ArmorReduced', $turn);
+        $armour = (self::$classRules)($weapon, $system, max(0, $base));
         return $armour + $system->getArmourAdaptive($target, $shooter, $weapon->weaponClass);
     }
     private static $classRules = null; //armourAgainst's way in to the protected Weapon::applyAdvancedArmor
