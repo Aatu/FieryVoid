@@ -213,21 +213,24 @@ export async function startAppearance(phpclass: string, faction: string): Promis
         if (!model || listed) return;
         listed = true;
         const colours = new Map<string, string>();
+        // symbols, texts and pearls only for the model's own materials: a faction's settings name materials not every
+        // model has (the Earth Alliance's "Ship number": not on the Apollo)
+        const inModel = new Set(modelMaterials(model).map((material) => material.name));
         for (const material of modelMaterials(model)) {
             if (!material.name || colours.has(material.name) || !editable(material.name)) continue;
             colours.set(material.name, settings.materials[material.name] ?? settings.palette[material.name] ?? modelColourOf(material));
         }
         for (const [name, colour] of [...colours].sort(([a], [b]) => a.localeCompare(b))) colourRow(name, colour);
         const symbols = Object.entries(settings.decal)
-            .filter((pair): pair is [string, DecalSettings] => pair[1] !== null && PLAYER_DECAL_FIELDS.some((field) => (field === 'symbol' || field === 'colour' || field === 'clear') && editable(pair[0], field)))
+            .filter((pair): pair is [string, DecalSettings] => pair[1] !== null && inModel.has(pair[0]) && PLAYER_DECAL_FIELDS.some((field) => (field === 'symbol' || field === 'colour' || field === 'clear') && editable(pair[0], field)))
             .sort(([a], [b]) => a.localeCompare(b));
         for (const [name, own] of symbols) symbolRows(name, own);
         const texts = Object.entries(settings.text ?? {})
-            .filter((pair): pair is [string, TextSettings] => pair[1]?.source === 'free' && editable(pair[0], 'text'))
+            .filter((pair): pair is [string, TextSettings] => pair[1]?.source === 'free' && inModel.has(pair[0]) && editable(pair[0], 'text'))
             .sort(([a], [b]) => a.localeCompare(b));
         for (const [name, own] of texts) textRow(name, own);
         const pearls = Object.entries(settings.pearl)
-            .filter(([name, own]) => (own.nose && editable(name, 'pearlNose')) || (own.blotches.length > 0 && editable(name, 'pearlBlotches')))
+            .filter(([name, own]) => inModel.has(name) && ((own.nose && editable(name, 'pearlNose')) || (own.blotches.length > 0 && editable(name, 'pearlBlotches'))))
             .sort(([a], [b]) => a.localeCompare(b));
         for (const [name, own] of pearls) pearlRows(name, own);
         status.textContent = colours.size || symbols.length || texts.length || pearls.length ? '' : 'Nothing on this ship can be changed yet.';
