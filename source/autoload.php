@@ -2266,6 +2266,7 @@ spl_autoload_register(
                 'nexusautogun' => '/server/model/weapons/customNexus.php',
                 'nexusbolttorpedo' => '/server/model/weapons/customNexus.php',
                 'nexuschafflauncher' => '/server/model/weapons/customNexus.php',
+                'nexuschafflauncherorig' => '/server/model/weapons/customNexus.php',
                 'nexuschargecannon' => '/server/model/weapons/customNexus.php',
                 'nexuschargedplasmagun' => '/server/model/weapons/customNexus.php',
                 'nexuscids' => '/server/model/weapons/customNexus.php',

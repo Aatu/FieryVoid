@@ -1791,6 +1791,7 @@ if (ballistic.damageclass === 'Sweeping' || ballistic.damageclass === 'HPC-subor
 				'Anti-Fighter Sand Caster': { type: 'hexYellow', text: 'Sand', color: '#787800' },
 				'Asteroid Salvo': { type: 'hexWhite', text: 'Asteroid Salvo', color: '#ffffff' },  // GTS for Asteroid Salvo
 				'Basic Mine': { type: 'hexRed', text: 'Basic', color: '#e6140a' },				
+				'Chaff Launcher': { type: 'hexGreen', text: 'Chaff', color: '#787800' }, // GTS for Nexus chaff launcher update
 				'Clockwise': { type: 'hexPurple', text: 'Singularity Mine', color: '#7f00ff' }, // GTS for Singularity Mine
 				'Defensive Plasma Web': { type: 'hexGreen', color: '', color: '#787800' },								
 				'Defensive Sand Caster': { type: 'hexYellow', color: '', color: '#787800' },
@@ -2227,6 +2228,7 @@ if (ballistic.damageclass === 'Sweeping' || ballistic.damageclass === 'HPC-subor
 				'Defensive Plasma Web': 'green',
 				'Anti-Fighter Plasma Web': 'green',
 				'Transverse Jump': 'blue',
+				'Chaff Launcher': 'green',
 				'Gravitic Mine': 'green'
 			};
 

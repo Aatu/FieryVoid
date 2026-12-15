@@ -1905,6 +1905,7 @@ if (ballistic.damageclass === 'Sweeping' || ballistic.damageclass === 'HPC-subor
 				'Anti-Fighter Sand Caster': { type: 'hexYellow', text: 'Sand', color: '#787800' },
 				'Asteroid Salvo': { type: 'hexWhite', text: 'Asteroid Salvo', color: '#ffffff' },  // GTS for Asteroid Salvo
 				'Basic Mine': { type: 'hexRed', text: 'Basic', color: '#e6140a' },				
+				'Chaff Launcher': { type: 'hexGreen', text: 'Chaff', color: '#787800' }, // GTS for Nexus chaff launcher update
 				'Clockwise': { type: 'hexPurple', text: 'Singularity Mine', color: '#7f00ff' }, // GTS for Singularity Mine
 				'Defensive Plasma Web': { type: 'hexGreen', color: '#787800' }, // legacy: `color: '', color: '#787800'` - the later key wins								
 				'Defensive Sand Caster': { type: 'hexYellow', color: '#787800' }, // likewise
@@ -1929,6 +1930,7 @@ if (ballistic.damageclass === 'Sweeping' || ballistic.damageclass === 'HPC-subor
 				'Thought Wave': { type: 'hexPurple', text: 'Thought Wave', color: '#bc3782' },				
 				'Transverse Jump': { type: 'hexBlue', text: 'Transverse Jump', color: '#787800' },
 				'Warp Jump': { type: 'hexBlue', text: 'Warp Jump', color: '#787800' },	
+				'Water Caster': { type: 'hexBlue', text: 'Water', color: '#00b8e6' },	
 				'Z - Antimine': { type: 'hexRed', text: 'Antimine', color: '#e6140a' },						
 			};
 
@@ -2343,6 +2345,8 @@ if (ballistic.damageclass === 'Sweeping' || ballistic.damageclass === 'HPC-subor
 				'Defensive Plasma Web': 'green',
 				'Anti-Fighter Plasma Web': 'green',
 				'Transverse Jump': 'blue',
+				'Chaff Launcher': 'green',
+				'Water Caster': 'blue',
 				'Gravitic Mine': 'green'
 			};
 
