@@ -189,7 +189,7 @@ return {
 
         /* ⭐ THE MOVEMENT BUTTONS' COLOURS (the SVG art in movementIcons.ts). Every button has a dark outline (iconOutline): the light
            fills stand out on space, the green selection marker and dark hulls, the outline on light hulls. The numbers written over the
-           move arrow, jink and contraction are black (tactical.css); the blue hover glow is there too. Any CSS colour string works. */
+           move arrow, jink and contraction are black (tactical.css); so is the hover (a lighter shade). Any CSS colour string works. */
         iconColour: "#ffc94a",
         iconOutline: "#101418",
         //a pivot or roll under way (the Stop Pivoting / Stop Rolling buttons)

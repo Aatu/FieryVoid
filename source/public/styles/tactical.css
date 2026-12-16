@@ -136,11 +136,11 @@ body {
     position: relative;
 }
 
-/* A movement icon under the mouse glows blue (on the icon's box, so it does not fight the filters the
-   Charge / Minesweeping / Redline icons set on their canvases). The icons' own colour is
-   UI.shipMovement.iconColour (shipMovement.ts). */
+/* A movement icon under the mouse turns a lighter shade of its own colour (amber to pale amber): less colour, more light. The
+   dark outline stays dark. On the icon's box, so it does not fight the filters the Charge / Minesweeping / Redline icons set on
+   their canvases. The icons' colours are UI.shipMovement's knobs (shipMovement.ts). */
 #shipMovementUI .movement-icon:hover {
-    filter: drop-shadow(0 0 2px #3ea0ff) drop-shadow(0 0 4px #3ea0ff);
+    filter: saturate(0.5) brightness(1.2);
 }
 
 /* An Expert Warrior's Charge icon while it waits for the enemy unit to be clicked (OFFICERS_PLAN.md Stage 28): its glow pulses.
