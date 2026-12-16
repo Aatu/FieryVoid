@@ -28,7 +28,7 @@
 //   (a wing darkens the hull behind it) and ships shadow each other. One shadow map follows the
 //   camera and covers the view, so its detail keeps pace with the zoom; the board itself (unlit)
 //   takes no shadows.
-import { AmbientLight, Box3, type Color, DirectionalLight, Group, MathUtils, Matrix4, Object3D, PCFShadowMap, PMREMGenerator, Quaternion, Raycaster, Vector2, Vector3 } from 'three';
+import { AmbientLight, Box3, type Color, DirectionalLight, FrontSide, Group, MathUtils, Matrix4, Object3D, PCFShadowMap, PMREMGenerator, Quaternion, Raycaster, Vector2, Vector3 } from 'three';
 import type { Material, Mesh, PerspectiveCamera, Scene, Texture, WebGLRenderer } from 'three';
 import { MODEL_LAYER } from './drawOrder';
 import { sampleSkyTint, skyIsGas } from './backgroundTint';
@@ -362,6 +362,13 @@ export function fitModel(model: Object3D, imageWidth: number, modelScale = DEFAU
     holder.userData.modelBox = box.clone();
     holder.add(turn);
     prepareParts(holder);
+    // one-sided: Blender exports every material double-sided (its Backface Culling is off by default), so the back
+    // faces of the symbol decals, set just above the hull, showed through and fought with it. Set here, on the loaded
+    // model: the ships' clones and coloured copies take it with them.
+    holder.traverse((object) => {
+        const material = (object as Mesh).material as Material | Material[] | undefined;
+        for (const m of Array.isArray(material) ? material : material ? [material] : []) m.side = FrontSide;
+    });
     return holder;
 }
 
