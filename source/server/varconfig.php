@@ -58,21 +58,6 @@ $feature_beta_testers = array(
 // Validated working 2026-06-13 on the live test server (see arch_gamedata_polling_cache memory).
 //if (!defined('FV_APCU_DEBUG')) define('FV_APCU_DEBUG', false);
 
-//Marcin - new public server (fieryvoid.eu/game/) configuration
-/*
-$database_name='u253336_b5cgm';
-$database_user='u253336_admin';
-$database_password='Kiiski!php8';
-$database_host ='sql-005.webh.cloud';
-$secret_phrase='molecular pulsar'; 
-*/
-
-//Marcin - new test server (fieryvoid.eu/testInstance/) configuration
-/*
-$database_name='u253336_b5cgm_test';
-$database_user='u253336_admin';
-$database_password='Kiiski!php8';
-$database_host ='sql-005.webh.cloud';
-$secret_phrase='molecular pulsar'; 
-*/
+// The servers' own settings (fieryvoid.eu/game/, fieryvoid.eu/testInstance/) are never kept here: this is
+// a public repo. They live in the instance files the loader at the top reads.
 ?>
