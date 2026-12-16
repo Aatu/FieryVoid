@@ -1,9 +1,10 @@
 <?php
-/* The deploy's unpacker (.github/workflows/release.yml, job deploy-test). Never part of the site: the workflow
+/* The deploy's unpacker (scripts/fv-server.sh deploy, run by the GitHub workflows). Never part of the site: the deploy
    uploads it with package.zip and token.php into a fresh, randomly named folder inside the instance
    (e.g. testInstance/fv-deploy-<random>/), POSTs to it once and deletes the folder after.
 
-   It unpacks package.zip over its parent folder - the instance - and nothing else:
+   It unpacks package.zip over its parent folder - the instance - and nothing else, and only when the instance's
+   own config (varconfig.<instance folder>.php, next to the instance folder) exists:
      1. answers only a POST whose X-Deploy-Token header hashes (sha256) to the hash in token.php, which it
         deletes on that first use;
      2. checks every name in the zip (no absolute paths, no "..", no backslashes) and unpacks into
@@ -63,6 +64,13 @@ set_time_limit(600);
 
 $moved = 0;
 try {
+    // the deployed source/server/varconfig.php reads the instance's secrets from this file (its loader): without
+    // it the site would run on the repo's local defaults, so change nothing
+    $instanceConfig = dirname($instance) . '/varconfig.' . basename($instance) . '.php';
+    if (!is_file($instanceConfig)) {
+        throw new RuntimeException('varconfig.' . basename($instance) . '.php is not next to the instance folder: create it first'
+            . ' (the instance\'s own varconfig.php lines), then deploy again');
+    }
     if (!class_exists('ZipArchive')) throw new RuntimeException('this PHP has no ZipArchive (the zip extension)');
     $zip = new ZipArchive();
     if ($zip->open($zipPath) !== true) fail('cannot open package.zip');

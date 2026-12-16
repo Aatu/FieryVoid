@@ -1,0 +1,157 @@
+# Puts an earlier production release back on production (fieryvoid.eu/game): the zip of a GitHub Release that
+# promote-production.yml made (production-<date>-<time>), deployed the same way.
+#
+# Run by hand only: Actions > Revert production > Run workflow (from master), type "production". Leave
+# "release" empty to go back one release: to the one before the release production runs now (each run goes one
+# further back), or name a production-... release to go to exactly that one.
+#   1. Job "What would change" finds the release, and writes the run's summary: the commits being taken back,
+#      and any db/ files changed in them - a revert does NOT undo database changes, so check those first.
+#   2. Job "Deploy" waits for an approver of the GitHub environment "Production", deploys the release's zip with
+#      scripts/fv-server.sh and checks that production now runs its commit.
+# Like any deploy it deletes nothing: files only the newer release had stay on the server, unused.
+name: Revert production
+
+on:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: 'Release to go back to (e.g. production-2026-12-20-1530). Empty = the one before the current release'
+        required: false
+        default: ''
+      confirm:
+        description: 'Type production to confirm'
+        required: true
+        default: ''
+
+permissions:
+  contents: read
+
+# one production change at a time (shared with promote-production.yml), never cut off halfway
+concurrency:
+  group: production
+  cancel-in-progress: false
+
+env:
+  PRODUCTION_URL: https://fieryvoid.eu/game/
+
+jobs:
+  plan:
+    name: What would change
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      tag: ${{ steps.find.outputs.tag }}
+      commit: ${{ steps.find.outputs.commit }}
+    steps:
+      - name: Confirmed
+        env:
+          CONFIRM: ${{ inputs.confirm }}
+        run: |
+          if [ "$CONFIRM" != production ]; then echo "::error::Type production in the confirm box to revert."; exit 1; fi
+
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # the commits being taken back
+
+      - name: The release to go back to
+        id: find
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WANTED: ${{ inputs.release }}
+        run: |
+          prod_commit=$(bash scripts/fv-server.sh commit "$PRODUCTION_URL")
+          # the production releases, newest first, as "tag commit" (the commit is in each release's notes)
+          gh release list -R "$GITHUB_REPOSITORY" --limit 200 --json tagName,createdAt \
+            --jq '[.[] | select(.tagName | startswith("production-"))] | sort_by(.createdAt) | reverse | .[].tagName' > tags.txt
+          : > releases.txt
+          while read -r t; do
+            c=$(gh release view "$t" -R "$GITHUB_REPOSITORY" --json body --jq .body | sed -nE 's/^Commit: ([0-9a-f]{40})\r?$/\1/p' | head -1)
+            [ -n "$c" ] && echo "$t $c" >> releases.txt
+          done < tags.txt
+          echo "Production releases (newest first):"; cat releases.txt
+
+          if [ -n "$WANTED" ]; then
+            line=$(awk -v t="$WANTED" '$1 == t' releases.txt)
+            if [ -z "$line" ]; then echo "::error::There is no production release $WANTED (the list above)."; exit 1; fi
+          else
+            if [ -z "$prod_commit" ]; then echo "::error::Production has no build stamp, so the release before it is unknown: name the release to go back to."; exit 1; fi
+            # the first release of the current commit, then the next older one with a different commit
+            line=$(awk -v c="$prod_commit" 'found && $2 != c { print; exit } $2 == c { found = 1 }' releases.txt)
+            if ! awk -v c="$prod_commit" '$2 == c { f = 1 } END { exit !f }' releases.txt; then
+              echo "::error::Production runs $prod_commit, which no production release has (deployed by hand?): name the release to go back to."; exit 1
+            fi
+            if [ -z "$line" ]; then echo "::error::There is no production release older than the one production runs."; exit 1; fi
+          fi
+          read -r tag commit <<< "$line"
+          if [ "$commit" = "$prod_commit" ]; then echo "::error::Production already runs $commit ($tag)."; exit 1; fi
+          gh release view "$tag" -R "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' | grep -q '^fieryvoid-.*\.zip$' \
+            || { echo "::error::Release $tag has no fieryvoid-*.zip."; exit 1; }
+
+          {
+            echo "## Revert production"
+            echo
+            echo "- Going back to: \`$tag\` (\`$commit\`)"
+            echo "- Production runs now: ${prod_commit:+\`$prod_commit\`}${prod_commit:-no build stamp}"
+            echo
+            if [ -n "$prod_commit" ] && git cat-file -e "$prod_commit^{commit}" 2>/dev/null; then
+              echo "### Commits taken back"
+              echo '```'
+              git log --oneline --no-decorate "$commit..$prod_commit" | cut -c1-120 | head -200
+              echo '```'
+              db=$(git diff --name-only "$commit" "$prod_commit" -- db/)
+              if [ -n "$db" ]; then
+                echo "### :warning: Database changes are NOT undone"
+                echo "These db/ files changed in the commits taken back. The production database keeps those changes; check that the older code works with them before approving:"
+                echo '```'; echo "$db"; echo '```'
+              else
+                echo "No db/ files changed in them."
+              fi
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+          cat "$GITHUB_STEP_SUMMARY"
+
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+
+  deploy:
+    name: Deploy
+    needs: plan
+    runs-on: ubuntu-latest
+    environment: Production
+    timeout-minutes: 20
+    env:
+      FTP_HOST: web-005.webh.cloud
+      # relative to the FTP user's home folder (the server's /)
+      SERVER_DIR: www/u253336.webh.me/game/
+      TAG: ${{ needs.plan.outputs.tag }}
+      COMMIT: ${{ needs.plan.outputs.commit }}
+    steps:
+      - name: From the repo, the varconfig.php that loads the server's instance file, and the deploy scripts
+        uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            source/server/varconfig.php
+            scripts/deploy-extract.php
+            scripts/fv-server.sh
+          sparse-checkout-cone-mode: false
+          path: repo
+
+      - name: The release's zip
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download "$TAG" -R "$GITHUB_REPOSITORY" --pattern 'fieryvoid-*.zip' --dir package
+
+      - name: Deploy to production
+        env:
+          FTP_USERNAME: ${{ secrets.FTP_USER }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          zip=$(ls package/fieryvoid-*.zip)
+          unzip -p "$zip" source/BUILD_INFO.txt | grep -qx "commit $COMMIT"
+          bash repo/scripts/fv-server.sh deploy "$zip" "$SERVER_DIR" "$PRODUCTION_URL" repo
+
+      - name: Production runs it
+        run: |
+          now=$(bash repo/scripts/fv-server.sh commit "$PRODUCTION_URL")
+          if [ "$now" != "$COMMIT" ]; then echo "::error::Production's build stamp says $now after the deploy, not $COMMIT."; exit 1; fi
+          echo "Production is back on $TAG ($COMMIT)." >> "$GITHUB_STEP_SUMMARY"

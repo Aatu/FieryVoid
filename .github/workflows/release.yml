@@ -13,18 +13,17 @@
 # each server keeps for itself: source/server/varconfig.php (its secrets), source/logs/ and the .webp images
 # mass_optimizer.php makes. So unzip without deleting files that are not in it.
 #
-# The test deploy (job "deploy-test"):
+# The test deploy (job "deploy-test", by scripts/fv-server.sh deploy):
 #   - needs the GitHub environment "Test Server" with the secrets FTP_USERNAME and FTP_PASSWORD;
-#   - refuses to run unless /www/u253336.webh.me/varconfig.testInstance.php is on the server: the repo's
-#     source/server/varconfig.php, which this deploy adds to the zip, loads the secrets from there;
+#   - changes nothing unless /www/u253336.webh.me/varconfig.testInstance.php is on the server: the repo's
+#     source/server/varconfig.php, which the deploy adds to the zip, loads the secrets from there;
 #   - uploads the zip as one file, not file by file (about 0.6 s a file over this server's FTP: a full upload
-#     took over an hour), with scripts/deploy-extract.php and a one-time key's hash into a new, randomly named
-#     folder inside the instance (testInstance/fv-deploy-<random>/), then POSTs the key to that script, which
-#     unpacks the zip over the instance (see the script). The folder is deleted after, whatever happened;
+#     took over an hour), and has scripts/deploy-extract.php unpack it over the instance (see the scripts);
 #   - like unzipping by hand it deletes nothing: the server's own files (logs, .webp images, its varconfig)
 #     stay, and so do files the repo no longer has;
 #   - leaves the .webp images to mass_optimizer.php: run it on the test server after new artwork.
-# Production (/www/u253336.webh.me/game) is not deployed from here.
+# Production (/www/u253336.webh.me/game) is never deployed from here: promote-production.yml copies what the test
+# instance runs there, and revert-production.yml puts an earlier production release back.
 name: Release package
 
 on:
@@ -164,29 +163,15 @@ jobs:
       # relative to the FTP user's home folder, which is the server's /; the site's folders are in
       # /www/u253336.webh.me/ (game, testInstance, varconfig.php, varconfig.testInstance.php)
       SERVER_DIR: www/u253336.webh.me/testInstance/
-      INSTANCE_CONFIG: www/u253336.webh.me/varconfig.testInstance.php
       # the web address of SERVER_DIR
       SITE_URL: https://fieryvoid.eu/testInstance/
     steps:
-      - name: The test instance's config is on the server
-        env:
-          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
-          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
-        run: |
-          # the listing's lines end in CRLF (FTP's ASCII mode)
-          listing=$(printf 'user = "%s:%s"\n' "$FTP_USERNAME" "$FTP_PASSWORD" \
-            | curl -sS --ssl-reqd -K - --list-only "ftp://$FTP_HOST/$(dirname "$INSTANCE_CONFIG")/" | tr -d '\r')
-          if ! grep -qxF "$(basename "$INSTANCE_CONFIG")" <<< "$listing"; then
-            echo "The listing of $(dirname "$INSTANCE_CONFIG")/:"; echo "$listing"
-            echo "::error::$INSTANCE_CONFIG is not on the server. The deployed source/server/varconfig.php reads the test instance's secrets from it: create it first (the test instance's lines of varconfig.php next to it)."
-            exit 1
-          fi
-
       - name: This run's package
         if: inputs.package_run == ''
         uses: actions/download-artifact@v8
         with:
           name: ${{ needs.package.outputs.name }}
+          path: package
 
       - name: The package of run ${{ inputs.package_run }}
         if: inputs.package_run != ''
@@ -196,70 +181,24 @@ jobs:
           github-token: ${{ github.token }}
           pattern: fieryvoid-*
           merge-multiple: true
+          path: package
 
-      - name: From the repo, the varconfig.php that loads the server's instance file, and the unpacker
+      - name: From the repo, the varconfig.php that loads the server's instance file, and the deploy scripts
         uses: actions/checkout@v7
         with:
           sparse-checkout: |
             source/server/varconfig.php
             scripts/deploy-extract.php
+            scripts/fv-server.sh
           sparse-checkout-cone-mode: false
           path: repo
 
-      - name: The zip to deploy (the package, with the repo's varconfig.php)
-        run: |
-          zips=(fieryvoid-*.zip)
-          if [ "${#zips[@]}" -ne 1 ] || [ ! -f "${zips[0]}" ]; then echo "::error::expected one package zip, found: ${zips[*]}"; exit 1; fi
-          cp "${zips[0]}" deploy.zip
-          (cd repo && zip -q ../deploy.zip source/server/varconfig.php)
-          unzip -p deploy.zip source/BUILD_INFO.txt
-          ls -l deploy.zip
-
-      - name: The deploy's folder, key and script
-        run: |
-          dir="fv-deploy-$(openssl rand -hex 12)"
-          key=$(openssl rand -hex 32)
-          echo "::add-mask::$key"
-          mkdir upload
-          printf "<?php return array('hash' => '%s');\n" "$(printf %s "$key" | sha256sum | cut -d' ' -f1)" > upload/token.php
-          cp repo/scripts/deploy-extract.php upload/deploy.php
-          echo "DEPLOY_DIR=$dir" >> "$GITHUB_ENV"
-          echo "DEPLOY_KEY=$key" >> "$GITHUB_ENV"
-
-      - name: Upload the zip
+      # the unpacker refuses (and changes nothing) unless varconfig.testInstance.php is next to the instance folder
+      - name: Deploy to the test instance
         env:
           FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
         run: |
-          printf 'user = "%s:%s"\n' "$FTP_USERNAME" "$FTP_PASSWORD" > "$RUNNER_TEMP/ftp.cfg"
-          up() { curl -sS --ssl-reqd -K "$RUNNER_TEMP/ftp.cfg" --ftp-create-dirs --retry 3 -T "$1" "ftp://$FTP_HOST/$SERVER_DIR$DEPLOY_DIR/$2"; }
-          # the script last: it is only there once everything it needs is
-          up deploy.zip package.zip
-          up upload/token.php token.php
-          up upload/deploy.php deploy.php
-
-      - name: Unpack it over the instance
-        run: |
-          # fieryvoid.eu sends only its own certificate, not the intermediate that signed it (home.pl / Certum):
-          # browsers fetch that themselves, curl does not. So fetch it from the address in the certificate, check
-          # it against the system's roots (an http download: never trust it unchecked), and add it to them.
-          host=$(sed -E 's#^https://([^/]+)/.*#\1#' <<< "$SITE_URL")
-          echo | openssl s_client -connect "$host:443" -servername "$host" 2>/dev/null | openssl x509 > leaf.pem
-          issuer=$(openssl x509 -in leaf.pem -noout -text | sed -nE 's/.*CA Issuers - URI:(http[^ ]+).*/\1/p' | head -1)
-          curl -sS --max-time 30 "$issuer" -o issuer.cer
-          openssl x509 -inform DER -in issuer.cer -out issuer.pem 2>/dev/null || openssl x509 -in issuer.cer -out issuer.pem
-          openssl verify -CAfile /etc/ssl/certs/ca-certificates.crt issuer.pem
-          cat /etc/ssl/certs/ca-certificates.crt issuer.pem > ca.pem
-          status=$(curl -sS --cacert ca.pem --max-time 600 -o answer.json -w '%{http_code}' -X POST -H "X-Deploy-Token: $DEPLOY_KEY" "$SITE_URL$DEPLOY_DIR/deploy.php")
-          echo "HTTP $status"; cat answer.json; echo
-          test "$status" = 200 && jq -e '.ok == true' answer.json > /dev/null
-
-      - name: Remove the deploy's folder
-        if: always()
-        run: |
-          test -f "$RUNNER_TEMP/ftp.cfg" || exit 0
-          d="$SERVER_DIR$DEPLOY_DIR"
-          # the * lets each go on when that file is already gone (the script removes the zip and the key itself)
-          curl -sS --ssl-reqd -K "$RUNNER_TEMP/ftp.cfg" -o /dev/null \
-            -Q "*DELE $d/deploy.php" -Q "*DELE $d/token.php" -Q "*DELE $d/package.zip" -Q "*RMD $d" "ftp://$FTP_HOST/"
-          rm -f "$RUNNER_TEMP/ftp.cfg"
+          zips=(package/fieryvoid-*.zip)
+          if [ "${#zips[@]}" -ne 1 ] || [ ! -f "${zips[0]}" ]; then echo "::error::expected one package zip, found: ${zips[*]}"; exit 1; fi
+          bash repo/scripts/fv-server.sh deploy "${zips[0]}" "$SERVER_DIR" "$SITE_URL" repo
