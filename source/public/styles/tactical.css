@@ -468,6 +468,9 @@ body {
     /* dark on the icon art, which is UI.shipMovement.iconColour (shipMovement.ts) */
     color: black;
     font-weight: bold;
+    /* the platform UI face (tokens.css), not the browser's default serif; digits of one width */
+    font-family: var(--fv-ui, Arial, sans-serif);
+    font-variant-numeric: tabular-nums;
     top: -10px;
 }
 

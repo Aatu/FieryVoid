@@ -74,7 +74,8 @@ function art(path: string, c: MovementIconColours, fill?: string | null): string
     let main = fill || c.iconColour;
     switch (path) {
         case "img/move.png":
-            return svg(80, c.iconOutline, [{ colour: main, body: `<path d="M8 29 L42 29 L42 13 L73 40 L42 67 L42 51 L8 51 Z"/>` }]);
+            //a thick shaft: the remaining speed is written on it
+            return svg(80, c.iconOutline, [{ colour: main, body: `<path d="M4 25 L44 25 L44 6 L77 40 L44 74 L44 55 L4 55 Z"/>` }]);
         case "img/plus.png":
         case "img/minus.png": {
             let sign = path === "img/plus.png"
