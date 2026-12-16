@@ -164,6 +164,7 @@ export function createShipTooltip(): ShipTooltipConstructor {
        (The chip itself takes it from shipTooltip.css .fv-shipcard__chip--suppressed.) */
     let EDF_PURPLE = '#d250ff';
 
+    let WEAPON_ROWS = 6;   // the weapon strip's icons per column
     let EDGE = 8;          // viewport clamp inset, the picker's EDGE_MARGIN
     let DRAG_SLOP = 3;     // px of movement before a press on the head becomes a drag
     let MINUS = '−';  // a real minus sign: "−15", not "-15", in every chip and cell
@@ -369,7 +370,6 @@ export function createShipTooltip(): ShipTooltipConstructor {
         reveal.call(this);
         alignEwRows.call(this);
         alignSide(this.element[0]);
-        layoutWeapons.call(this);
         this.place();
     };
 
@@ -666,7 +666,6 @@ export function createShipTooltip(): ShipTooltipConstructor {
 
         //A docked card re-derives its place (its caret follows the new height); any other keeps it.
         alignEwRows.call(this);
-        layoutWeapons.call(this);
         if (this.dock) this.place(); else this.keepInView();
     };
 
@@ -790,19 +789,11 @@ export function createShipTooltip(): ShipTooltipConstructor {
         layoutWeapons.call(this);
     }
 
-    /* As many rows as fit beside the card, then another column. Needs the card laid out: show() runs it again. */
+    /* Six to a column (user 2026-12-16), then another column; fewer than six, one column of that many. */
     function layoutWeapons(this: ShipTooltip) {
         let strip = this.element.children('.fv-shipcard__weapons')[0] as HTMLElement | undefined;
         if (!strip) return;
-        let count = strip.children.length;
-        let card = this.cardElement && this.cardElement[0];
-        let cardHeight = card ? card.getBoundingClientRect().height : 0;
-        let first = strip.children[0] as HTMLElement | undefined;
-        let itemHeight = first ? first.getBoundingClientRect().height : 0;
-        //the strip starts level with the card's head rule; the gap between icons is 4px
-        let room = cardHeight - (strip.getBoundingClientRect().top - (card ? card.getBoundingClientRect().top : 0));
-        let rows = itemHeight > 0 && room > 0 ? Math.max(1, Math.floor((room + 4) / (itemHeight + 4))) : count;
-        strip.style.setProperty('--tt-weapon-rows', String(Math.min(count, Math.max(rows, Math.ceil(count / 4)))));
+        strip.style.setProperty('--tt-weapon-rows', String(Math.min(strip.children.length, WEAPON_ROWS)));
     }
 
     // =========================================================================
