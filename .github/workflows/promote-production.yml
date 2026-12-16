@@ -3,7 +3,7 @@
 # for this one.
 #
 # Run by hand only: Actions > Promote test to production > Run workflow (from master), type "production".
-#   1. Job "What would go out" reads which commit each instance runs (their source/BUILD_INFO.txt), finds the
+#   1. Job "What would go out" reads which commit each instance runs (source/public/buildinfo.php), finds the
 #      package that test runs among the runs' artifacts (kept 30 days: an older one means deploy to test again),
 #      and writes the run's summary: the commits going out, and any changed db/ files, whose SQL must be applied
 #      to the production database BEFORE approving.
@@ -65,7 +65,7 @@ jobs:
         run: |
           test_commit=$(bash scripts/fv-server.sh commit "$TEST_URL")
           prod_commit=$(bash scripts/fv-server.sh commit "$PRODUCTION_URL")
-          if [ -z "$test_commit" ]; then echo "::error::The test instance has no build stamp (source/BUILD_INFO.txt): deploy to it with Release package first."; exit 1; fi
+          if [ -z "$test_commit" ]; then echo "::error::The test instance has no build stamp (source/public/buildinfo.php): deploy to it with Release package first."; exit 1; fi
           if [ "$test_commit" = "$prod_commit" ]; then echo "::error::Production already runs $test_commit, the same as the test instance."; exit 1; fi
 
           sha9=${test_commit::9}

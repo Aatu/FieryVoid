@@ -1,9 +1,10 @@
 <?php
 /* The deploy's unpacker (scripts/fv-server.sh deploy, run by the GitHub workflows). Never part of the site: the deploy
-   uploads it with package.zip and token.php into a fresh, randomly named folder inside the instance
-   (e.g. testInstance/fv-deploy-<random>/), POSTs to it once and deletes the folder after.
+   uploads it with package.zip and token.php into a fresh, randomly named folder in the instance's source/public
+   (e.g. testInstance/source/public/fv-deploy-<random>/: production serves nothing outside source/public), POSTs
+   to it once and deletes the folder after.
 
-   It unpacks package.zip over its parent folder - the instance - and nothing else, and only when the instance's
+   It unpacks package.zip over the instance (three folders up) and nothing else, and only when the instance's
    own config (varconfig.<instance folder>.php, next to the instance folder) exists:
      1. answers only a POST whose X-Deploy-Token header hashes (sha256) to the hash in token.php, which it
         deletes on that first use;
@@ -45,12 +46,15 @@ function removeTree(string $dir): void
 }
 
 $here = __DIR__;
-$instance = dirname(__DIR__);
+$instance = dirname(__DIR__, 3);
 $tokenFile = $here . '/token.php';
 $zipPath = $here . '/package.zip';
 $staging = $here . '/staging';
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' || !is_file($tokenFile)) answer(404, array('ok' => false));
+if (basename(dirname(__DIR__)) !== 'public' || basename(dirname(__DIR__, 2)) !== 'source') {
+    answer(500, array('ok' => false, 'error' => 'deploy.php must be in a folder in the instance\'s source/public'));
+}
 $config = require $tokenFile;
 $token = $_SERVER['HTTP_X_DEPLOY_TOKEN'] ?? '';
 if (!is_array($config) || !is_string($config['hash'] ?? null) || !is_string($token) || $token === ''

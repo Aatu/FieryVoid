@@ -3,13 +3,14 @@
 # revert-production.yml): one place for how an instance of fieryvoid.eu is read and deployed.
 #
 #   fv-server.sh commit SITE_URL
-#       Prints the commit of the build an instance runs (its source/BUILD_INFO.txt), or nothing when it has no
-#       build stamp (deployed by hand). SITE_URL is the instance's web address, ending in /.
+#       Prints the commit of the build an instance runs (its source/BUILD_INFO.txt, through
+#       source/public/buildinfo.php), or nothing when it has no build stamp (deployed by hand). SITE_URL is the
+#       instance's web address, ending in /.
 #   fv-server.sh deploy PACKAGE_ZIP SERVER_DIR SITE_URL REPO_DIR
 #       Deploys a package zip (the "package" job's artifact) over an instance: adds REPO_DIR's
 #       source/server/varconfig.php (the loader of the server's own instance config), uploads the zip as one
-#       file with scripts/deploy-extract.php and a one-time key's hash into a new, randomly named folder inside
-#       the instance, POSTs the key to the script, which unpacks the zip over the instance (see that script),
+#       file with scripts/deploy-extract.php and a one-time key's hash into a new, randomly named folder in the
+#       instance's source/public/ (production serves nothing outside it over the web), POSTs the key to the script, which unpacks the zip over the instance (see that script),
 #       and removes the folder, whatever happened. SERVER_DIR is the instance's folder on the FTP server,
 #       relative to the FTP user's home and ending in /. Needs FTP_HOST, FTP_USERNAME and FTP_PASSWORD.
 #
@@ -41,7 +42,7 @@ site_commit() { # SITE_URL
     local ca
     ca=$(ca_bundle "$1")
     # an instance with no stamp answers with the host's error page, so take only a well-formed commit line
-    curl -sS --cacert "$ca" --max-time 30 "${1}source/BUILD_INFO.txt" | sed -nE 's/^commit ([0-9a-f]{40})\r?$/\1/p' | head -1
+    curl -sS --cacert "$ca" --max-time 30 "${1}source/public/buildinfo.php" | sed -nE 's/^commit ([0-9a-f]{40})\r?$/\1/p' | head -1
 }
 
 cleanup() {
@@ -72,7 +73,7 @@ deploy() { # PACKAGE_ZIP SERVER_DIR SITE_URL REPO_DIR
     cp "$repo/scripts/deploy-extract.php" "$work/deploy.php"
 
     printf 'user = "%s:%s"\n' "$FTP_USERNAME" "$FTP_PASSWORD" > "$ftp_cfg"
-    remote_dir="$server_dir$dir"
+    remote_dir="${server_dir}source/public/$dir"
     up() { curl -sS --ssl-reqd -K "$ftp_cfg" --ftp-create-dirs --retry 3 -T "$1" "ftp://$FTP_HOST/$remote_dir/$2"; }
     # the script last: it is only there once everything it needs is
     up "$work/deploy.zip" package.zip
@@ -81,7 +82,7 @@ deploy() { # PACKAGE_ZIP SERVER_DIR SITE_URL REPO_DIR
 
     ca=$(ca_bundle "$site_url")
     status=$(curl -sS --cacert "$ca" --max-time 600 -o "$work/answer.json" -w '%{http_code}' -X POST \
-        -H "X-Deploy-Token: $key" "$site_url$dir/deploy.php")
+        -H "X-Deploy-Token: $key" "${site_url}source/public/$dir/deploy.php")
     echo "HTTP $status"; cat "$work/answer.json"; echo
     test "$status" = 200 && jq -e '.ok == true' "$work/answer.json" > /dev/null
 }
