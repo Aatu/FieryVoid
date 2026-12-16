@@ -103,6 +103,13 @@ class AssetLoader {
                 $mtime = max($mtime, filemtime($full));
             }
         }
+        // The CI deploy's stamp (source/BUILD_INFO.txt, written by .github/workflows/release.yml): that
+        // deploy uploads only the files that changed, so a server-only patch leaves the entry files
+        // above untouched - the stamp is new on every deploy, so the caches still turn over.
+        $stamp = dirname(__DIR__, 2) . '/BUILD_INFO.txt';
+        if (file_exists($stamp)) {
+            $mtime = max($mtime, filemtime($stamp));
+        }
 
         $deployVersion = 'v' . $mtime;
         return $deployVersion;
