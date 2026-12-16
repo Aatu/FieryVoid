@@ -2249,3 +2249,66 @@
     cursor: default;
     touch-action: auto;
 }
+
+/* The WEAPON STRIP (shipTooltipWeapons.ts, user 2026-12-16): the selected ship's weapons that can fire at the
+   unit, floating beside the pinned card - no panel of its own. A click fires the weapon at the unit; one already
+   firing at it (orange, the ship window's firing colour) is withdrawn. Rows: ShipTooltip.ts layoutWeapons. */
+.shipNameContainer .fv-shipcard__weapons {
+    flex: none;
+    display: grid;
+    grid-auto-flow: column;
+    grid-template-rows: repeat(var(--tt-weapon-rows, 8), auto);
+    gap: 4px;
+    margin-left: 8px;
+    margin-top: var(--tt-side-drop, 33px);
+    zoom: var(--tt-zoom);
+}
+
+.fv-shipcard .fv-shipcard__weapon {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1px;
+    width: 42px;
+    padding: 3px 2px 2px;
+    background: rgba(8, 12, 18, 0.82);
+    border: 1px solid #496791;
+    border-radius: 4px;
+    color: var(--fv-text);
+    font: inherit;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+}
+
+.fv-shipcard .fv-shipcard__weapon:hover {
+    border-color: #8fb4e0;
+    background: rgba(30, 44, 62, 0.9);
+}
+
+.fv-shipcard .fv-shipcard__weapon--firing {
+    border-color: #eb5c15;
+    background: rgba(224, 111, 1, 0.45);
+}
+
+.fv-shipcard .fv-shipcard__weapon--firing:hover {
+    background: rgba(224, 111, 1, 0.65);
+}
+
+.fv-shipcard .fv-shipcard__weapon--elsewhere {
+    border-style: dashed;
+    border-color: #eb5c15;
+}
+
+.fv-shipcard .fv-shipcard__weaponicon {
+    display: block;
+    width: 32px;
+    height: 32px;
+    background-size: cover;
+}
+
+.fv-shipcard .fv-shipcard__weaponhit {
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+}

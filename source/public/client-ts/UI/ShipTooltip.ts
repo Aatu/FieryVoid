@@ -26,6 +26,7 @@
  */
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
+import { renderWeaponStrip } from './shipTooltipWeapons';
 import type { Ship } from '../model/ship';
 import type { CriticalEntry, FireOrder } from '../types/entries';
 import { firstElement, valueAt, valuesOf } from '../model/accessors';
@@ -368,6 +369,7 @@ export function createShipTooltip(): ShipTooltipConstructor {
         reveal.call(this);
         alignEwRows.call(this);
         alignSide(this.element[0]);
+        layoutWeapons.call(this);
         this.place();
     };
 
@@ -664,6 +666,7 @@ export function createShipTooltip(): ShipTooltipConstructor {
 
         //A docked card re-derives its place (its caret follows the new height); any other keeps it.
         alignEwRows.call(this);
+        layoutWeapons.call(this);
         if (this.dock) this.place(); else this.keepInView();
     };
 
@@ -771,6 +774,35 @@ export function createShipTooltip(): ShipTooltipConstructor {
         if (this.menu) {
             renderActions.call(this);
         }
+        renderWeapons.call(this, ship);
+    }
+
+    /* The weapon strip (shipTooltipWeapons.ts): the selected ship's weapons that can fire at this unit, beside
+       the pinned card - after the ORDERS panel, so that panel stays flush with the card. Rebuilt with the card. */
+    function renderWeapons(this: ShipTooltip, ship: Ship) {
+        this.element.children('.fv-shipcard__weapons').remove();
+        if (!this.menu || this.inSheet || !this.selectedShip) return;
+        let strip = renderWeaponStrip(this.selectedShip, ship, () => {
+            if (document.body.contains(this.element[0] as HTMLElement)) this.update(ship, this.selectedShip);
+        });
+        if (!strip) return;
+        this.element.append(strip);
+        layoutWeapons.call(this);
+    }
+
+    /* As many rows as fit beside the card, then another column. Needs the card laid out: show() runs it again. */
+    function layoutWeapons(this: ShipTooltip) {
+        let strip = this.element.children('.fv-shipcard__weapons')[0] as HTMLElement | undefined;
+        if (!strip) return;
+        let count = strip.children.length;
+        let card = this.cardElement && this.cardElement[0];
+        let cardHeight = card ? card.getBoundingClientRect().height : 0;
+        let first = strip.children[0] as HTMLElement | undefined;
+        let itemHeight = first ? first.getBoundingClientRect().height : 0;
+        //the strip starts level with the card's head rule; the gap between icons is 4px
+        let room = cardHeight - (strip.getBoundingClientRect().top - (card ? card.getBoundingClientRect().top : 0));
+        let rows = itemHeight > 0 && room > 0 ? Math.max(1, Math.floor((room + 4) / (itemHeight + 4))) : count;
+        strip.style.setProperty('--tt-weapon-rows', String(Math.min(count, Math.max(rows, Math.ceil(count / 4)))));
     }
 
     // =========================================================================

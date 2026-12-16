@@ -1,0 +1,174 @@
+/* The WEAPON STRIP (user, 2026-12-16): the selected ship's weapons that can fire at the unit on a pinned
+   card, drawn as their system icons in a column beside the card, each with its hit chance. A click on an
+   icon declares that weapon's fire at the unit at once - no selecting in the ship window first - and a
+   click on one already firing at it withdraws the order.
+
+   Which weapons: the ones weaponManager.targetShip would declare against the unit if it were the only one
+   selected, read through the same helpers (arc, range, line of sight, phase, fire control, hit chance) and
+   selectWeapon's refusals (unloaded, offline, auto-fire only, out of ammo...). A weapon already firing at
+   this unit is shown whatever the rest says, so its order can be withdrawn here. The rest of targetShip's
+   rules (skin dancing, boarding attachment, linked firing, ramming) still speak when the icon is clicked:
+   the click IS targetShip. Ships only: a flight's guns are one per craft and are fired from its list. */
+
+import type { Ship } from '../model/ship';
+import type { ShipSystem, Weapon } from '../model/shipSystem';
+import { getSystemArray, valuesOf } from '../model/accessors';
+
+export interface StripWeapon {
+    weapon: Weapon;
+    /** the hit chance against the unit, in % (a ballistic may show 0 or less: it launches anyway) */
+    chance: number;
+    /** firing at this unit already; `elsewhere`: at another target or a hex */
+    firing: boolean;
+    elsewhere: boolean;
+}
+
+function phaseAllows(weapon: Weapon): boolean {
+    let phase = Number(window.gamedata.gamephase);
+    if (weapon.ballistic) return phase === 1;
+    if (weapon.preFires) return phase === 5;
+    return phase === 3;
+}
+
+function orderAt(ship: Ship, weapon: Weapon, target: Ship): 'here' | 'elsewhere' | null {
+    let found: 'here' | 'elsewhere' | null = null;
+    for (const fire of valuesOf(weapon.fireOrders)) {
+        if (!fire || fire.turn != window.gamedata.turn || fire.rolled) continue;
+        if (String(fire.type || '').toLowerCase().indexOf('intercept') !== -1) continue;
+        if (window.weaponManager.isMeteorDefenceOrder(fire)) continue;
+        if (fire.targetid == target.id) return 'here';
+        found = 'elsewhere';
+    }
+    return found;
+}
+
+/** Whether the shooter may declare fire at the target at all (targetShip's opening refusals). */
+function canShootAt(shooter: Ship, target: Ship): boolean {
+    if (!shooter || !target || shooter.flight) return false;
+    if (!window.gamedata.isMyShip(shooter) || window.gamedata.isMyOrTeamOneShip(target)) return false;
+    if (window.shipManager.isDestroyed(shooter) || window.shipManager.isDisabled(shooter)) return false;
+    if (shooter.mine && target.mine) return false;
+    if (target.Huge > 0) return false; //only an abduction may take it, and that is the drive's own flow
+    if (!window.shipManager.isTargetable(target)) return false;
+    if (window.weaponManager.isHidden(shooter)) return false;
+    if (window.shipManager.movement.isUncontrolled(shooter)) return false;
+    let phase = Number(window.gamedata.gamephase);
+    return phase === 1 || phase === 3 || phase === 5;
+}
+
+/** Whether the weapon could be declared against the target now, on its own. */
+function canFire(shooter: Ship, target: Ship, weapon: Weapon, losBlocked: boolean): boolean {
+    if (window.shipManager.systems.isDestroyed(shooter, weapon)) return false;
+    if (!window.weaponManager.isLoaded(weapon)) return false;
+    if (window.shipManager.power.isOffline(shooter, weapon)) return false;
+    if (weapon.stowed && weapon.stowedArcStart == null) return false;
+    if (weapon.autoFireOnly || weapon.hextarget || weapon.canOnlyCalledShot) return false;
+    if (weapon.ramProw && weapon.ballistic) return false;
+    if (weapon.weaponClass == 'Support') return false;
+    if (!phaseAllows(weapon)) return false;
+    if (typeof weapon.isSpentLocked === 'function' && weapon.isSpentLocked()) return false;
+    if (window.weaponManager.hasMeteorDefence(shooter, weapon)) return false;
+    if (!weapon.isRammingAttack && (window.shipManager.movement.isJumpFireForbidden(shooter) || window.shipManager.isDockingRider(shooter))) return false;
+    if (window.nebula && window.nebula.isActive() && window.nebula.isEmDisabled(shooter, weapon, weapon.firingMode)) return false;
+    if (window.weaponManager.checkOutOfAmmo(shooter, weapon, true)) return false;
+    if (losBlocked && !weapon.ignoresLoS) return false;
+    //the attachment rules: an attached ship fires only boarding actions at its host; nobody fires at its own pod
+    if (shooter.hasAttached && shooter.hasAttached[target.id] !== undefined) return false;
+    if (shooter.attached && shooter.attached[target.id] !== undefined && !weapon.isBoardingAction) return false;
+    //fire control by the target's size
+    if (target.flight) {
+        if (weapon.fireControl[0] === null) return false;
+    } else if (target.shipSizeClass < 2) {
+        if (weapon.fireControl[1] === null && !(target.mine && weapon.canShootMines)) return false;
+    } else if (weapon.fireControl[2] === null) return false;
+    if (!window.weaponManager.isOnWeaponArc(shooter, target, weapon)) return false;
+    if (!window.weaponManager.checkIsInRange(shooter, target, weapon)) return false;
+    return true;
+}
+
+function hitChance(shooter: Ship, target: Ship, weapon: Weapon): number {
+    try {
+        return window.weaponManager.calculateHitChange(shooter, target, weapon, -1).hitChance;
+    } catch (e) {
+        return NaN;
+    }
+}
+
+/** The shooter's weapons for the strip, in the ship's system order. Empty when it may not fire at the target. */
+export function stripWeapons(shooter: Ship, target: Ship): StripWeapon[] {
+    if (!canShootAt(shooter, target)) return [];
+    let blocked = window.gamedata.blockedHexes;
+    let losBlocked = false;
+    if (blocked && blocked.length > 0) {
+        losBlocked = window.mathlib.isLoSBlocked(window.shipManager.getShipPosition(shooter), window.shipManager.getShipPosition(target), blocked);
+    }
+    let list: StripWeapon[] = [];
+    for (const system of getSystemArray(shooter)) {
+        if (!system || !system.weapon) continue;
+        let weapon = system as Weapon;
+        let order = orderAt(shooter, weapon, target);
+        if (order !== 'here' && !canFire(shooter, target, weapon, losBlocked)) continue;
+        let chance = hitChance(shooter, target, weapon);
+        if (order !== 'here' && !weapon.ballistic && !(chance >= 1)) continue; //targetShip declares nothing below 1%
+        list.push({ weapon: weapon, chance: chance, firing: order === 'here', elsewhere: order === 'elsewhere' });
+    }
+    return list;
+}
+
+/** The click: withdraw the weapon's order at the target, or declare it - targetShip with this weapon
+    alone selected, the player's own selection put back afterwards. */
+export function toggleStripWeapon(shooter: Ship, target: Ship, weapon: Weapon): void {
+    if (orderAt(shooter, weapon, target) === 'here' && !weapon.canSplitShots) {
+        window.weaponManager.removeFiringOrder(shooter, weapon);
+        window.webglScene.customEvent('SystemDataChanged', { ship: shooter, system: weapon });
+        window.gamedata.shipStatusChanged(shooter);
+        return;
+    }
+    let selection = window.gamedata.selectedSystems;
+    let saved = selection.slice();
+    selection.length = 0;
+    selection.push(weapon);
+    window.weaponManager.targetShip(shooter, target);
+    //a split weapon with shots left stays selected (targetShip's own rule); the rest of the selection comes back
+    let keep = selection.includes(weapon);
+    selection.length = 0;
+    for (const w of saved) if (w !== weapon) selection.push(w);
+    if (keep) selection.push(weapon);
+    window.webglScene.customEvent('SystemDataChanged', { ship: shooter, system: weapon });
+}
+
+function iconUrl(system: ShipSystem): string {
+    let path = system.iconPath ? system.iconPath : system.name + '.png';
+    return window.AssetManager.getSmartImagePath('./img/systemicons/' + path);
+}
+
+function chanceText(chance: number): string {
+    return isFinite(chance) ? Math.round(chance) + '%' : '';
+}
+
+/** Builds the strip's element (empty when there is nothing to show). */
+export function renderWeaponStrip(shooter: Ship, target: Ship, onChanged: () => void): JQuery<HTMLElement> | null {
+    let weapons = stripWeapons(shooter, target);
+    if (!weapons.length) return null;
+    let $ = window.jQuery;
+    let strip = $('<div class="fv-shipcard__weapons"></div>');
+    for (const entry of weapons) {
+        let weapon = entry.weapon;
+        let title = weapon.displayName + (entry.firing ? ' - firing at this unit (click to withdraw)'
+            : entry.elsewhere ? ' - firing at another target (click to fire here instead)' : ' - click to fire');
+        let button = $('<button type="button" class="fv-shipcard__weapon"></button>')
+            .attr('title', title)
+            .toggleClass('fv-shipcard__weapon--firing', entry.firing)
+            .toggleClass('fv-shipcard__weapon--elsewhere', entry.elsewhere);
+        button.append($('<span class="fv-shipcard__weaponicon"></span>').css('background-image', 'url("' + iconUrl(weapon) + '")'));
+        button.append($('<span class="fv-shipcard__weaponhit"></span>').text(chanceText(entry.chance)));
+        button.on('click', function (e: JQuery.TriggeredEvent) {
+            e.preventDefault();
+            e.stopPropagation();
+            toggleStripWeapon(shooter, target, weapon);
+            onChanged();
+        });
+        strip.append(button);
+    }
+    return strip;
+}
