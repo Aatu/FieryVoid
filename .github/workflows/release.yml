@@ -94,7 +94,7 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.4'
-          extensions: brotli
+          # no brotli extension: on this Mac runner it builds for ~14 minutes. The .br files come from Node below.
           tools: composer
 
       - name: Class map (phpab)
@@ -107,8 +107,16 @@ jobs:
       - name: Static ship files
         # source/public/static/json/<faction>.json and .json.br, as generateStaticShipFileWeb.php makes them on a
         # server. Every .json needs its .br: a server keeps an old .br, and the lobby would serve that stale one.
+        # Without PHP's brotli extension the generator makes no .br, so Node makes them, with the generator's own
+        # settings (ShipCompactor::precompressBrotli: quality 9, text mode).
         run: |
           php -d memory_limit=1G generateStaticShipFile.php > static-ships.log || { tail -40 static-ships.log; exit 1; }
+          node -e '
+            const fs = require("fs"), zlib = require("zlib"), dir = "source/public/static/json/";
+            for (const f of fs.readdirSync(dir).filter((f) => f.endsWith(".json"))) {
+              const params = { [zlib.constants.BROTLI_PARAM_QUALITY]: 9, [zlib.constants.BROTLI_PARAM_MODE]: zlib.constants.BROTLI_MODE_TEXT };
+              fs.writeFileSync(dir + f + ".br", zlib.brotliCompressSync(fs.readFileSync(dir + f), { params }));
+            }'
           json=$(ls source/public/static/json/*.json | wc -l); br=$(ls source/public/static/json/*.json.br | wc -l)
           echo "$json faction files, $br .br"
           test "$json" -gt 0 && test "$json" -eq "$br"
