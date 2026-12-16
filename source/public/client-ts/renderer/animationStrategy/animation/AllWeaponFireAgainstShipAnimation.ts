@@ -237,7 +237,7 @@ export function createAllWeaponFireAgainstShipAnimation(Animation: AnimationCons
         const grouped: Record<string, IncomingFire[]> = {};
 
         incomingFire.forEach(function (fire) {
-            const key = fire.shooter.id + "-" + fire.weapon.constructor.name + "-" + fire.firingMode + '-' + fire.fireOrder.calledid //split called shots as well! (ts-client-fixes: legacy read fire.calledid, which an IncomingFire does not have, so they never split)
+            const key = fire.shooter.id + "-" + fire.weapon.constructor.name + "-" + fire.firingMode + '-' // called shots stay with the rest of the weapon's shots: grouped by the target ship, not the called system (user, 2026-12-16; legacy's split read an empty fire.calledid and never ran)
                 + window.combatLog.logKindKey(fire.fireOrder, fire.shooter); //and log lines of different kinds - see combatLog.STANDALONE_LOG_KINDS
             if (grouped[key]) {
                 grouped[key].push(fire);

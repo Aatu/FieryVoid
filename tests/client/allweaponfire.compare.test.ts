@@ -78,8 +78,8 @@ function buildFire(C: PageGlobals) {
         { id: 109, shooter: enemy, weapon: pull, firingMode: 0, fireOrder: fo(1, { damageclass: 'graviticPull' }), shots: 2, hits: 2, damagesCaused: [sys(21, false)] },
         { id: 110, shooter: ally, weapon: fighter, firingMode: 0, fireOrder: fo(1, {}), shots: 3, hits: 1, damagesCaused: [{ system: new GenericSystem(22, undefined, 'Fighter 2'), destroyed: false }] },
         { id: 111, shooter: enemy, weapon: weapon(FighterGun, { priority: 1 }), firingMode: 0, fireOrder: fo(1, { damageclass: 'graviticShear' }), shots: 1, hits: 1, damagesCaused: [] },
-        // Same shooter, weapon and mode as 101/102 - only the called shot differs, so only calledid splits it off
-        // (the order's calledid: an incoming-fire record has none of its own - ts-client-fixes typesHoles).
+        // Same shooter, weapon and mode as 101/102, a called shot: it stays in their group (grouped by target ship, not
+        // the called system - user, 2026-12-16).
         { id: 112, shooter: enemy, weapon: beam, firingMode: 1, fireOrder: fo(5, { calledid: 7 }), shots: 1, hits: 1, damagesCaused: [] },
         // A ballistic laser at a moving target: its aim point depends on the launch-hex time rule.
         { id: 113, shooter: enemy, weapon: weapon(LaserCannon, { animation: 'laser', ballistic: true }), firingMode: 0, fireOrder: fo(7, {}), shots: 1, hits: 1, damagesCaused: [] }

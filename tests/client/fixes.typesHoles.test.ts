@@ -5,8 +5,9 @@
  *   so it threw after the error and the decrease stood. It now passes the weapon's own ship.
  * - CustomPhaseSweeper's constructor function was named CustomLtPhaseDisruptor (a copy-paste slip), so its .name - which
  *   the replay groups fire by - was another class's.
- * - AllWeaponFireAgainstShipAnimation.groupByShipAndWeapon keyed on fire.calledid, which an incoming-fire record does
- *   not have (the order has it), so called and uncalled shots of one weapon were never split in the replay.
+ * - AllWeaponFireAgainstShipAnimation.groupByShipAndWeapon: called and uncalled shots of one weapon stay in ONE group
+ *   (the replay groups by the target ship, not the called system - user, 2026-12-16). Legacy meant to split them but read
+ *   an empty fire.calledid, so it never did; the TS fix that made it split (2026-12-04) is undone.
  * As the other fixes.* tests: the TS answers as intended where legacy was wrong, and as recorded elsewhere
  * (data/recorded/fixes.typesHoles.*.json, recorded while it still answered as the patched legacy).
  */
@@ -110,7 +111,7 @@ describe('AllWeaponFireAgainstShipAnimation.groupByShipAndWeapon', () => {
         return anim.incomingFire.map((g: Array<{ id: number }>) => g.map((e) => e.id));
     };
 
-    it('called shots get their own group per called system (raw legacy merged them all)', () => {
+    it('called shots stay in the weapon\'s group, whatever system they call', () => {
         document.body.innerHTML = ['effectVertexShader', 'effectFragmentShader', 'starVertexShader', 'starFragmentShader'].map((id) => `<script type="x-shader" id="${id}"></script>`).join('');
         const w = window as Any;
         const keys = ['THREE', ...Object.keys(globals())];
@@ -120,7 +121,7 @@ describe('AllWeaponFireAgainstShipAnimation.groupByShipAndWeapon', () => {
             Object.assign(window, globals());
             loadPortedFiles(FILES, window);
             const tsGroups = groups(window);
-            expect(tsGroups).toEqual([[1, 2], [3], [4]]);
+            expect(tsGroups).toEqual([[1, 2, 3, 4]]);
         } finally {
             for (const k of keys) { if (before[k] === undefined) delete w[k]; else w[k] = before[k]; }
             document.body.innerHTML = '';
