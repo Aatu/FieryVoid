@@ -232,7 +232,17 @@ jobs:
 
       - name: Unpack it over the instance
         run: |
-          status=$(curl -sS --max-time 600 -o answer.json -w '%{http_code}' -X POST -H "X-Deploy-Token: $DEPLOY_KEY" "$SITE_URL$DEPLOY_DIR/deploy.php")
+          # fieryvoid.eu sends only its own certificate, not the intermediate that signed it (home.pl / Certum):
+          # browsers fetch that themselves, curl does not. So fetch it from the address in the certificate, check
+          # it against the system's roots (an http download: never trust it unchecked), and add it to them.
+          host=$(sed -E 's#^https://([^/]+)/.*#\1#' <<< "$SITE_URL")
+          echo | openssl s_client -connect "$host:443" -servername "$host" 2>/dev/null | openssl x509 > leaf.pem
+          issuer=$(openssl x509 -in leaf.pem -noout -text | sed -nE 's/.*CA Issuers - URI:(http[^ ]+).*/\1/p' | head -1)
+          curl -sS --max-time 30 "$issuer" -o issuer.cer
+          openssl x509 -inform DER -in issuer.cer -out issuer.pem 2>/dev/null || openssl x509 -in issuer.cer -out issuer.pem
+          openssl verify -CAfile /etc/ssl/certs/ca-certificates.crt issuer.pem
+          cat /etc/ssl/certs/ca-certificates.crt issuer.pem > ca.pem
+          status=$(curl -sS --cacert ca.pem --max-time 600 -o answer.json -w '%{http_code}' -X POST -H "X-Deploy-Token: $DEPLOY_KEY" "$SITE_URL$DEPLOY_DIR/deploy.php")
           echo "HTTP $status"; cat answer.json; echo
           test "$status" = 200 && jq -e '.ok == true' answer.json > /dev/null
 
