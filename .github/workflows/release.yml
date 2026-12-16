@@ -20,6 +20,8 @@
 #   - uploads only the files that changed since its last deploy (FTP-Deploy-Action's state file,
 #     www/u253336.webh.me/testInstance/.ftp-deploy-sync-state.json) and deletes only files it uploaded itself, so files
 #     only the server has (logs, .webp images, the old repo leftovers) are never touched;
+#   - "Full upload" deletes that state file first, so every file is sent again: the reset after someone
+#     changed files on the server by hand (the normal upload would not notice those). It still deletes nothing;
 #   - leaves the .webp images to mass_optimizer.php: run it on the test server after new artwork.
 # Production (/www/u253336.webh.me/game) is not deployed from here.
 name: Release package
@@ -40,6 +42,11 @@ on:
         description: 'Deploy the package of this earlier run (its ID, from its URL) instead of building again'
         required: false
         default: ''
+      full_upload:
+        description: 'Full upload: send every file again, overwriting any changed on the server by hand'
+        type: boolean
+        required: false
+        default: false
 permissions:
   contents: write # creating a Release
   actions: read # downloading an earlier run's package
@@ -188,6 +195,18 @@ jobs:
           unzip -q "${zips[0]}" -d site
           cp repo/source/server/varconfig.php site/source/server/varconfig.php
           cat site/source/BUILD_INFO.txt
+
+      - name: Full upload (forget what was uploaded before)
+        # the upload compares the package with its state file, not with the files on the server: without the
+        # state file it sends every file again. The leading * lets the delete fail when there is no state file.
+        if: inputs.full_upload
+        env:
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          printf 'user = "%s:%s"\n' "$FTP_USERNAME" "$FTP_PASSWORD" \
+            | curl -sS --ssl-reqd -K - -o /dev/null -Q "*DELE ${SERVER_DIR}.ftp-deploy-sync-state.json" "ftp://$FTP_HOST/"
+          echo "state file removed: every file of the package will be uploaded"
 
       - name: Upload the changed files
         # v4.4.0, pinned by its commit: this step holds the FTP password
