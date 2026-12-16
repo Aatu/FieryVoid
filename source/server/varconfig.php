@@ -1,6 +1,6 @@
 <?php
 // On a server: the instance's own config, kept next to the instance's folder and never deployed -
-// /www/varconfig.testInstance.php for /www/testInstance (later /www/varconfig.game.php for /www/game).
+// varconfig.testInstance.php next to the testInstance folder (later varconfig.game.php next to game).
 // When it exists it replaces everything below. Plain require, not _once: a file that loads this one
 // inside a function needs the variables set again in its own scope. (Docker does not use this file:
 // its image links source/server/varconfig.php to docker/php/varconfig.php.)
