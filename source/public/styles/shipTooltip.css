@@ -2260,7 +2260,7 @@
     grid-template-rows: repeat(var(--tt-weapon-rows, 8), auto);
     gap: 4px;
     margin-left: 8px;
-    margin-top: var(--tt-side-drop, 33px);
+    margin-top: 0; /* level with the card's top (user 2026-12-16) */
     zoom: var(--tt-zoom);
 }
 
