@@ -119,5 +119,5 @@
 {"ok":["touchstart","preventDefault"]},
 {"ok":["call","CC.fromViewPortToGame",[{"x":295,"y":193}]]},
 {"ok":["step","tap start",{}]},
-{"rest":141,"sha256":"c3713508daf1e81b0b636ae78f05e5d1f9572d9068a9a299c80e185f96e4d9d7"}
+{"rest":141,"sha256":"66a729c701b20ff4aa97b5ddbd0568dffdaa528059e8e6a7741a89d70931a174"}
 ]

@@ -17,7 +17,7 @@ import { createFakeRenderer } from './support/fakeThree';
 import { loadJQuery, type PageGlobals } from './support/pageGlobals';
 import { forInKeys, outcome, toPlain } from './support/plain';
 import { installCanvasRecorder } from './support/recordingContext';
-import { expectRecorded, expectRecordedForAll } from './support/recorded';
+import { expectRecorded, expectRecordedForAll, stableNumbers } from './support/recorded';
 
 const NEEDED = /mathlib|hexagon\/|HexagonMath|lib\/coordinateConverter|AbstractCanvas|graphics|texture\/HexagonTexture|renderer\/sprite\/|HexRegion|icon\/BallisticIconContainer\.js$/;
 const FILES = Object.keys(ported.game).filter((file) => NEEDED.test(file) && !DROPPED_FILES.includes(file));
@@ -306,7 +306,7 @@ function scenario(C: PageGlobals, log: unknown[], state: State, ships: Any[], or
 /** For the recording: each snapshot's icons and lines with their small fields written out and each big one (sprites,
  *  meshes) as a short SHA-256, so the many snapshots stay readable in a small file. */
 function compactSnaps(parts: Record<string, unknown>): Record<string, unknown> {
-    const short = (v: unknown) => { const json = JSON.stringify(v) ?? 'undefined'; return json.length < 120 ? v : '~sha256:' + createHash('sha256').update(json).digest('hex').slice(0, 16); };
+    const short = (v: unknown) => { const json = JSON.stringify(v, stableNumbers) ?? 'undefined'; return json.length < 120 ? v : '~sha256:' + createHash('sha256').update(json).digest('hex').slice(0, 16); };
     const entry = (e: Any) => (e && typeof e === 'object' ? Object.fromEntries(Object.entries(e).map(([k, v]) => [k, short(v)])) : e);
     return Object.fromEntries(Object.entries(parts).map(([key, v]: [string, Any]) => [key,
         key.startsWith('snap') || key === 'afterUpdate' ? { ...v, icons: v.icons.map(entry), lines: v.lines.map(entry) } : v]));

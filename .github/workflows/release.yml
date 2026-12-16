@@ -59,9 +59,9 @@ jobs:
     concurrency:
       group: release-${{ github.ref }}
       cancel-in-progress: true
-    # Apple Silicon, as the recordings were made on: some recorded sweeps hash trig results, whose last bit
-    # differs on Linux x64 (mathlib, shipicon failed there, 2026-12-15)
-    runs-on: macos-latest
+    # any machine: the recordings round their numbers (tests/client/support/recorded.ts stableNumber), so the last-bit
+    # differences in trig between Apple Silicon and x64 no longer matter
+    runs-on: ubuntu-latest
     timeout-minutes: 30
     outputs:
       name: ${{ steps.pack.outputs.name }}
@@ -82,11 +82,11 @@ jobs:
       - name: Client tests
         # TEMPORARY: the skip_tests input is only for trying out the deploy; remove it with this line
         if: ${{ !inputs.skip_tests }}
-        # the runner (3 cores, 7 GB) is several times slower than a dev machine: movement.thrust ran out of the
-        # default heap with 3 workers and took over the 20 s test limit (2026-12-15)
+        # a runner is several times slower than a dev machine: movement.thrust ran out of the default heap and took
+        # over the 20 s test limit (2026-12-15). Linux runners have 4 cores and 16 GB: 3 workers of 3 GB.
         env:
           NODE_OPTIONS: --max-old-space-size=3072
-        run: yarn test --maxWorkers=2 --testTimeout=120000
+        run: yarn test --maxWorkers=3 --testTimeout=120000
 
       - name: Build the bundles
         run: yarn build
@@ -94,7 +94,7 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.4'
-          # no brotli extension: on this Mac runner it builds for ~14 minutes. The .br files come from Node below.
+          # no brotli extension (on a Mac runner it built for ~14 minutes): the .br files come from Node below
           tools: composer
 
       - name: Class map (phpab)

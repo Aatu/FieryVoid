@@ -14,7 +14,7 @@ import { createFakeRenderer } from './support/fakeThree';
 import { loadJQuery, type PageGlobals } from './support/pageGlobals';
 import { forInKeys, outcome, toPlain } from './support/plain';
 import { installCanvasRecorder } from './support/recordingContext';
-import { expectRecorded, expectRecordedForAll } from './support/recorded';
+import { expectRecorded, expectRecordedForAll, stableNumbers } from './support/recorded';
 
 const NEEDED = /mathlib|hexagon\/|HexagonMath|AbstractCanvas|graphics|renderer\/sprite\/|HexRegion|icon\/(ShipIcon|FlightIcon)\.js$/;
 const FILES = Object.keys(ported.game).filter((file) => NEEDED.test(file) && !DROPPED_FILES.includes(file));
@@ -450,7 +450,7 @@ function scenario(C: PageGlobals, log: unknown[], state: State) {
  *  SHA-256 (the big mesh dumps: arcs, BDEW, the icons in full; their THREE calls are written out in shipicon.three). */
 function writtenOrDigested(parts: Record<string, unknown>, limit: number): Record<string, unknown> {
     return Object.fromEntries(Object.entries(parts).map(([key, value]) => {
-        const json = JSON.stringify(value) ?? 'undefined';
+        const json = JSON.stringify(value, stableNumbers) ?? 'undefined';
         return [key, json.length < limit ? value : { bytes: json.length, sha256: createHash('sha256').update(json).digest('hex') }];
     }));
 }

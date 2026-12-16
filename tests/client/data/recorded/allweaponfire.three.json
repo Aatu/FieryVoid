@@ -26,7 +26,7 @@
 {"ok":["setUsage",11,["DynamicDrawUsage"]]},
 {"ok":["setAttribute",4,["timeTextureData",{"id":11,"kind":"Float32BufferAttribute","args":[{"typedArray":"Float32Array","length":18000,"digest":-1153692137},3],"array":{"typedArray":"Float32Array","length":18000,"digest":-1153692137},"itemSize":3,"needsUpdate":true}]]},
 {"ok":["setDrawRange",4,[0,6000]]},
-{"ok":["new","ShaderMaterial",12,[{"uniforms":{"gameTime":{"type":"f","value":12000},"zoomLevel":{"type":"f","value":0.8333333333333334},"spriteTexture":{"type":"t","value":{"id":2,"kind":"CanvasTexture","args":["loaded"],"repeat":{"__class":"Vec","x":1,"y":1,"z":0},"offset":{"__class":"Vec","x":0,"y":0,"z":0},"colorSpace":"SRGBColorSpace"}}},"vertexShader":"/* effectVertexShader */","fragmentShader":"/* effectFragmentShader */","transparent":true,"blending":"AdditiveBlending"}]]},
+{"ok":["new","ShaderMaterial",12,[{"uniforms":{"gameTime":{"type":"f","value":12000},"zoomLevel":{"type":"f","value":0.833333333},"spriteTexture":{"type":"t","value":{"id":2,"kind":"CanvasTexture","args":["loaded"],"repeat":{"__class":"Vec","x":1,"y":1,"z":0},"offset":{"__class":"Vec","x":0,"y":0,"z":0},"colorSpace":"SRGBColorSpace"}}},"vertexShader":"/* effectVertexShader */","fragmentShader":"/* effectFragmentShader */","transparent":true,"blending":"AdditiveBlending"}]]},
 {"ok":["new","Color",13,[0,0,0]]},
 {"ok":["new","Color",14,[0,0,0]]},
 {"ok":["new","Color",15,[0,0,0]]},
@@ -2699,5 +2699,5 @@
 {"ok":["new","Color",2682,[0,0,0]]},
 {"ok":["new","Color",2683,[0,0,0]]},
 {"ok":["new","Color",2684,[0,0,0]]},
-{"rest":5443,"sha256":"69f2dffc6b9c71b07f65e036012147e73d1f41f066d5e0a71cb90a52cd3f152d"}
+{"rest":5443,"sha256":"de99118710f2da2ae27a24b5e9d6808e4ec3b96c8e086c34a45b57499865a49c"}
 ]

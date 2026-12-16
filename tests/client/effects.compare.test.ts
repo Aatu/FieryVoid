@@ -13,7 +13,7 @@ import { DROPPED_FILES, loadPortedFiles } from '../../source/public/client-ts/pu
 import { createFakeRenderer } from './support/fakeThree';
 import { loadJQuery, loadSeedRandom, type PageGlobals } from './support/pageGlobals';
 import { toPlain } from './support/plain';
-import { expectRecorded, expectRecordedForAll } from './support/recorded';
+import { expectRecorded, expectRecordedForAll, stableNumbers } from './support/recorded';
 import { installCanvasRecorder } from './support/recordingContext';
 
 const NEEDED = /mathlib|hexagon\/|HexagonMath|AbstractCanvas|coordinateConverter|sprite\/(LineSprite|TextSprite)|animationStrategy\/animation\//;
@@ -167,7 +167,7 @@ afterEach(() => {
 /** For the recording: the shared particle pool once, its buffers and reservations as size and SHA-256 (an effect
  *  holding that same pool says so), so the scenario's parts stay readable in a small file. */
 function forRecording(parts: Record<string, unknown>): Record<string, unknown> {
-    const digest = (v: unknown) => { const json = JSON.stringify(v); return { length: json.length, sha256: createHash('sha256').update(json).digest('hex') }; };
+    const digest = (v: unknown) => { const json = JSON.stringify(v, stableNumbers); return { length: json.length, sha256: createHash('sha256').update(json).digest('hex') }; };
     const pool = JSON.stringify((parts.pool as Record<string, unknown>).emitterContainer);
     const effect = (e: Record<string, unknown>) => (JSON.stringify(e.emitterContainer) === pool ? { ...e, emitterContainer: '~the pool' } : e);
     const out: Record<string, unknown> = { ...parts };

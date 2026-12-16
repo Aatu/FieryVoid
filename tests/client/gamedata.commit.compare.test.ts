@@ -25,7 +25,7 @@ import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { createGamedata } from '../../source/public/client-ts/gamedata';
 import { loadJQuery } from './support/pageGlobals';
-import { expectRecorded, expectRecordedForAll } from './support/recorded';
+import { expectRecorded, expectRecordedForAll, stableNumbers } from './support/recorded';
 import { forInKeys, outcome, toPlain } from './support/plain';
 import { createRecorder, summarise } from './support/recorder';
 import { createRandom } from './support/random';
@@ -35,7 +35,7 @@ type Any = any;
 
 /** A SHA-256 of a seed's whole result (plain data; undefined kept as "~undefined"), for results too big to write out. */
 function sha256Of(result: unknown): string {
-    return createHash('sha256').update(JSON.stringify(result, (_k, v) => (v === undefined ? '~undefined' : v))).digest('hex');
+    return createHash('sha256').update(JSON.stringify(result, (k, v) => (v === undefined ? '~undefined' : stableNumbers(k, v)))).digest('hex');
 }
 type Rand = ReturnType<typeof createRandom>;
 

@@ -10,8 +10,25 @@ import { createHash } from 'node:crypto';
 import { expect } from 'vitest';
 import { outcome } from './plain';
 
+/**
+ * A number as recordings keep it, the same on every machine: a decimal to 9 significant digits, and below 1e-9 as 0.
+ * The trig and square roots behind many results can differ in the last bit between processors (Apple Silicon against
+ * x64 Linux or Windows, found 2026-12-15), and a recording that hashes thousands of numbers caught every such bit.
+ * Integers, NaN and the infinities are kept as they are; any real change moves a result far more than this.
+ */
+export function stableNumber(v: number): number {
+    if (!Number.isFinite(v) || Number.isInteger(v)) return v;
+    if (Math.abs(v) < 1e-9) return 0;
+    return Number(v.toPrecision(9));
+}
+
+/** A JSON.stringify replacer: every number as stableNumber. For a test's own hashes and sizes of results. */
+export function stableNumbers(_key: string, v: unknown): unknown {
+    return typeof v === 'number' ? stableNumber(v) : v;
+}
+
 /** JSON keeps no undefined, NaN, Infinity or -0: they are written as tagged strings, so a recording tells them apart
- *  (a property set to undefined is kept as "~undefined", a missing one is absent). */
+ *  (a property set to undefined is kept as "~undefined", a missing one is absent). Other numbers as stableNumber. */
 function special(_key: string, v: unknown): unknown {
     if (v === undefined) return '~undefined';
     if (typeof v === 'number') {
@@ -19,6 +36,7 @@ function special(_key: string, v: unknown): unknown {
         if (v === Infinity) return '~Infinity';
         if (v === -Infinity) return '~-Infinity';
         if (Object.is(v, -0)) return '~-0';
+        return stableNumber(v);
     }
     if (typeof v === 'bigint') return '~' + String(v) + 'n';
     return v;

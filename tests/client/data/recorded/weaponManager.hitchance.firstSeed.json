@@ -299,5 +299,5 @@
 {"ok":["step","getShotInterceptRefusal",[{},{},{}],{"ok":"Unknown shot"},true]},
 {"ok":["step","getShotInterceptRefusal",[{"fireOrders":[],"systems":[]},{"fireOrders":[],"weapon":true}],{"ok":"Unknown shot"},true]},
 {"ok":["step","ammoAvailableForIntercept",[],{"ok":true},true]},
-{"rest":50620,"sha256":"f102d109ae66e036fcc78246ea3de81971e9e6fe549ed2bece0b4fc87084d7b3"}
+{"rest":50620,"sha256":"cb261c35bb4cdc322098f2cf7f8a11b6b01051cc1995cdb7f0ebc818f4916776"}
 ]
