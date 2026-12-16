@@ -233,7 +233,8 @@ export class webglScene {
         _step('receiveGamedata (ship icons)');
         // the player's default view (Player Settings): a game opens in 3D if they chose it
         if ((window.Settings?.settings as { DefaultView?: string } | undefined)?.DefaultView === '3d') this.setView3D(true);
-        this.starField = new window.StarField(this);
+        // WebGL 1 (threeWebgl1.ts): no star canvas, it draws with the latest three
+        this.starField = window.fvWebgl1 ? NO_STARS : new window.StarField(this);
         // Seed the render budget so the opening (synchronous) scene paints before
         // the loop idles. Asynchronously-loaded ship icon textures self-trigger a
         // render when they resolve (see webglSprite), so this only needs to cover
@@ -363,7 +364,7 @@ export class webglScene {
         // the world matrices, so update them here and let renderer.render skip its own update.
         // In 3D the board is pressed flat and drawn without depth testing, in that same order.
         // the jump vortices: cones in place of their flat art (not with a test's stand-in renderer)
-        if (typeof this.renderer.getDrawingBufferSize === 'function') {
+        if (typeof this.renderer.getDrawingBufferSize === 'function' && !window.fvWebgl1) {
             (this.jumpCones ??= new JumpVortexCones()).sync((this.phaseDirector.shipIconContainer?.getArray() ?? []) as never);
         }
         if (this.shipModels) {
@@ -415,6 +416,8 @@ export class webglScene {
     /** Switches between the 2D view and the 3D view (step 2a). The 3D camera starts tilted, north up. */
     setView3D(on: boolean): void {
         if (!this.initialized || Boolean(this.view3D) === on) return;
+        // WebGL 1 (threeWebgl1.ts): the 3D view needs the latest three, which needs WebGL 2
+        if (on && window.fvWebgl1) return;
         if (on && !this.rig3D) this.rig3D = new CameraRig3D(this.width, this.height);
         if (on && !this.shipModels) {
             this.shipModels = new ShipModels3D(() => this.requestRender(), this.renderer);
@@ -807,6 +810,9 @@ type Object3DLike = { traverse(callback: (object: unknown) => void): void };
  * The scene's dust cloud (dust3D.ts), built the first time it is asked for in a game with a dust zone
  * (gamedata.rules.dustZone: its hexes as [r, first q, last q] spans, or coverage 100 for the whole board).
  */
+/** The star field's stand-in on WebGL 1 (threeWebgl1.ts): the plain map picture, no stars. */
+const NO_STARS = { render() {}, cleanUp() {}, setShown: () => false, visible: () => false } as unknown as StarField;
+
 function dustCloud(scene: webglScene): DustCloud3D | null {
     if (scene.dust3D !== undefined) return scene.dust3D;
     const zone = window.gamedata?.rules?.dustZone as { coverage?: string | number; spans?: [number, number, number][] } | undefined;
@@ -836,31 +842,26 @@ function hasWebGLContext(type: string): boolean {
     }
 }
 
-// The notice for a browser that cannot create the renderer. Before it existed, such a
-// player saw a blank page and an error in the console. It stays up because the game
-// cannot run without the map. The WebGL 2 / WebGL 1 probe goes in the details line:
-// three r163+ asks for WebGL 2 only, and r160 falls back to WebGL 1
-// (LIBRARY_UPGRADES_PLAN.md §4.4).
+// The notice for a browser that cannot create the renderer: the game's error dialog (confirm.error), whose OK
+// goes back to the games list - the page load stops at the renderer, so there is no game behind it. The
+// WebGL 2 / WebGL 1 probe goes in the details line: game.php loads three r162 (threeWebgl1.ts) where there
+// is no WebGL 2, so reaching here means neither worked (or WebGL 2 was there and the renderer still failed).
 function showWebGLUnavailable(error: { message?: string } | null | undefined): void {
-    const jQuery = window.jQuery;
     const yesNo = function (ok: boolean) { return ok ? 'available' : 'unavailable'; };
+    const escape = (text: string) => text.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
     const details = (error && error.message ? error.message + ' ' : '')
         + '(WebGL 2: ' + yesNo(hasWebGLContext('webgl2'))
-        + ', WebGL 1: ' + yesNo(hasWebGLContext('webgl')) + ')';
-
-    const notice = jQuery('<div id="webglUnavailable" role="alert"></div>');
-    jQuery('<h2></h2>').text('The game map can\'t be displayed').appendTo(notice);
-    jQuery('<p></p>').text('This browser couldn\'t start WebGL, the graphics system Fiery Void uses to draw the map.').appendTo(notice);
-    jQuery('<p></p>').text('Things to try:').appendTo(notice);
-    const tips = jQuery('<ul></ul>').appendTo(notice);
-    jQuery('<li></li>').text('Turn on hardware acceleration in your browser settings, then restart the browser.').appendTo(tips);
-    jQuery('<li></li>').text('Update your graphics drivers.').appendTo(tips);
-    jQuery('<li></li>').text('Try a different browser.').appendTo(tips);
-    jQuery('<p></p>').append(jQuery('<a href="games.php"></a>').text('Back to games')).appendTo(notice);
-    jQuery('<p class="details"></p>').text(details).appendTo(notice);
-
-    jQuery('#webglUnavailable').remove();
-    notice.appendTo(document.body);
+        + ', WebGL 1: ' + yesNo(hasWebGLContext('webgl'))
+        + (window.fvWebgl1 ? ', the WebGL 1 board' : '') + ')';
+    window.confirm.error('<b>The game map can\'t be displayed.</b><br>'
+        + 'This browser couldn\'t start WebGL, the graphics system Fiery Void uses to draw the map. Things to try:'
+        + '<ul><li>Turn on hardware acceleration in your browser settings, then restart the browser.</li>'
+        + '<li>Update your graphics drivers.</li>'
+        + '<li>Try a different browser.</li></ul>'
+        + 'OK goes back to the games list.'
+        + '<span class="details">' + escape(details) + '</span>',
+        function () { window.location.href = 'games.php'; });
+    window.jQuery('.confirm.error').last().addClass('webglUnavailable');
 }
 
 // True when the key event originates from an editable field, so global

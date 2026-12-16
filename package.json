@@ -16,7 +16,8 @@
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
     "styled-components": "^6.1.8",
-    "three": "0.187.0"
+    "three": "0.187.0",
+    "three-webgl1": "npm:three@0.162.0"
   },
   "devDependencies": {
     "@types/jquery": "^4.0.1",

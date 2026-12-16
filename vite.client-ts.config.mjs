@@ -72,7 +72,9 @@ export default defineConfig({
             input: {
                 game: path.join(root, 'entry/game.ts'),
                 lobby: path.join(root, 'entry/lobby.ts'),
-                shipEditor: path.join(root, 'entry/shipEditor.ts')
+                shipEditor: path.join(root, 'entry/shipEditor.ts'),
+                // three r162 for the 2D board on devices without WebGL 2 (threeWebgl1.ts); game.php loads it only there
+                threeWebgl1: path.join(root, 'threeWebgl1.ts')
             },
             output: {
                 // Keep function and class `name`s through minification. Legacy code reads them

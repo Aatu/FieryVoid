@@ -6,8 +6,11 @@
 // (the 3D view) imports from 'three' directly.
 //
 // Named imports only, so tree-shaking keeps the bundle to what is listed. Keep the list in step with
-// ThreeShimSymbol in legacyGlobals.d.ts. Must be the entry's first import: some ported files build
-// THREE objects while loading.
+// ThreeShimSymbol in legacyGlobals.d.ts and with threeWebgl1.ts. Must be the entry's first import: some ported
+// files build THREE objects while loading.
+//
+// On a device without WebGL 2, game.php has already run threeWebgl1.ts (three r162, window.fvWebgl1): its
+// window.THREE stays, so the 2D board renders through WebGL 1.
 import {
     Color, Vector2, Vector3, Matrix4, Plane, Triangle,
     Object3D, Group, Scene, Mesh, Line, LineSegments, Sprite, Points,
@@ -26,7 +29,7 @@ import {
     AlwaysStencilFunc, EqualStencilFunc, ReplaceStencilOp
 } from 'three';
 
-window.THREE = {
+if (!window.fvWebgl1) window.THREE = {
     Color, Vector2, Vector3, Matrix4, Plane, Triangle,
     Object3D, Group, Scene, Mesh, Line, LineSegments, Sprite, Points,
     OrthographicCamera,

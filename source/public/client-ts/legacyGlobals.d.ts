@@ -46,6 +46,8 @@ declare global {
         LosSprite: LegacyAny;
         /** client-ts/threeGlobal.ts (latest three): only the symbols it installs, so one it lacks is a type error. */
         THREE: ThreeShim;
+        /** threeWebgl1.ts: no WebGL 2, so window.THREE is three r162 (WebGL 1) and the 3D view is off. */
+        fvWebgl1?: boolean;
         /** jQuery 4 (client/lib/jquery-4.0.0.min.js), loaded synchronously before everything. */
         $: JQueryStatic;
         jQuery: JQueryStatic;

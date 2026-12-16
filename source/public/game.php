@@ -27,7 +27,15 @@ header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
 
 
 	$t1 = microtime(true);
-	$serverdataJSON = Manager::getTacGamedataJSON($gameid, $thisplayer, null, 0, -1, true);
+	if (defined('FV_EFFECTS_TEST')) {
+		// effectsTest.php: the made-up game with one of each weapon effect, watched as a spectator
+		require_once __DIR__ . '/../server/lib/EffectsTestScenario.php';
+		$gameid = EffectsTestScenario::GAME_ID;
+		$thisplayer = -1;
+		$serverdataJSON = EffectsTestScenario::json();
+	} else {
+		$serverdataJSON = Manager::getTacGamedataJSON($gameid, $thisplayer, null, 0, -1, true);
+	}
     $time_getTacGamedataJSON = microtime(true) - $t1;
     $error = 'null';
     $serverdata = null;
@@ -269,7 +277,30 @@ header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
     </script>
 <!--	<script src="client/helper.js"></script>-->
     <!-- The client (client-ts/, built by Vite into client-ts/dist). A module script: it runs after the page is
-         parsed, in document order with the deferred scripts. It also carries the React UI (UIManager). -->
+         parsed, in document order with the deferred scripts. It also carries the React UI (UIManager).
+         A device without WebGL 2 (or ?webgl1=1, for testing) first gets three r162 (threeWebgl1.ts), the last three
+         with a WebGL 1 fallback, as window.THREE: the 2D board runs on it and the 3D view stays off. -->
+    <script>
+        (function () {
+            var webgl2 = false;
+            if (/[?&]webgl1=1(&|$)/.test(location.search)) {
+                // testing: the page behaves as on a device without WebGL 2, so nothing can reach for it
+                var getContext = HTMLCanvasElement.prototype.getContext;
+                HTMLCanvasElement.prototype.getContext = function (type) {
+                    return type === 'webgl2' ? null : getContext.apply(this, arguments);
+                };
+            } else {
+                try {
+                    var gl = document.createElement('canvas').getContext('webgl2');
+                    webgl2 = Boolean(gl);
+                    var lose = gl && gl.getExtension('WEBGL_lose_context');
+                    if (lose) lose.loseContext(); // give the test context back at once (browsers cap live contexts)
+                } catch (e) { webgl2 = false; }
+            }
+            // parser-inserted, so it runs before game.js below, in document order, like any module script
+            if (!webgl2) document.write('<script type="module" src="<?php echo AssetLoader::getAssetUrl('client-ts/dist/threeWebgl1.js'); ?>"><\/script>');
+        })();
+    </script>
     <script type="module" src="<?php echo AssetLoader::getAssetUrl('client-ts/dist/game.js'); ?>"></script>
 </head>
 

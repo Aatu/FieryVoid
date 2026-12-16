@@ -125,20 +125,22 @@ export class VortexLifecycle {
 
     render(_now?: number, total?: number): void {
         const cones = pageCones();
-        if (!cones || typeof total !== 'number') return;
+        // WebGL 1 (threeWebgl1.ts): no cones, the vortex keeps its flat art; a collapsing one still goes once shut
+        if ((!cones && !window.fvWebgl1) || typeof total !== 'number') return;
         const elapsed = total - this.time;
         if (elapsed < 0) {
             this.showIcon();
-            cones.endLifecycle(this.id); // not yet: the vortex as it was
+            cones?.endLifecycle(this.id); // not yet: the vortex as it was
             return;
         }
         if (this.closing && elapsed >= GATE_CLOSE_MS) {
             // shut: its icon (the facing arrow) goes; once the flash has died, the cone too (its icon hidden, no cone of its own)
             if (this.icon && !this.hidIcon) { this.icon.hide(); this.hidIcon = true; }
-            if (elapsed >= COLLAPSING_MS) { cones.endLifecycle(this.id); return; }
+            if (elapsed >= COLLAPSING_MS) { cones?.endLifecycle(this.id); return; }
         } else {
             this.showIcon();
         }
+        if (!cones) return;
         const cycleTime = this.closing
             ? Math.min(GATE_OPEN_MS + GATE_HOLD_MS + elapsed, GATE_OPEN_MS + GATE_HOLD_MS + GATE_CLOSE_MS + GATE_REST_MS - BALL_LEAD_MS - 1)
             : Math.min(elapsed - BALL_LEAD_MS, GATE_OPEN_MS + GATE_HOLD_MS / 2);

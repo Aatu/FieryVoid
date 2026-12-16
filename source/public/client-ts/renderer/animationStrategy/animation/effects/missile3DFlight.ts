@@ -100,7 +100,8 @@ export function renderMissile3D(effect: MissileFlight, total: number, page: Orig
     const state = states.get(effect);
     if (!state) return;
     const view3D = page?.view3D === true;
-    const scene = view3D || MISSILE_3D_IN_2D ? page?.scene as Object3D | undefined : undefined;
+    // not on WebGL 1 (threeWebgl1.ts): the missile is built with the latest three, the board renders with r162
+    const scene = view3D || (MISSILE_3D_IN_2D && !window.fvWebgl1) ? page?.scene as Object3D | undefined : undefined;
     if (!scene || !page) {
         if (state.in3D) {
             state.in3D = false;

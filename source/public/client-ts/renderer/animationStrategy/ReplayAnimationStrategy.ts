@@ -1454,9 +1454,10 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
                which is already in the list - but render() is where the audio fires, and nothing
                calls render() on an object the strategy is not holding. ShipJumpPoint now inherits
                Animation so it survives the update/cleanUp sweeps that come with membership. */
-            // the sound only; the burning cone opens or closes instead of the swirl (jumpVortex3D.ts)
+            // the sound only; the burning cone opens or closes instead of the swirl (jumpVortex3D.ts) - on WebGL 1
+            // (threeWebgl1.ts) there are no cones, so the swirl too
             let effect = new window.ShipJumpPoint(this.emitterContainer,
-                { time: time, position: position, playSound: true, noSwirl: true });
+                { time: time, position: position, playSound: true, noSwirl: !window.fvWebgl1 });
             this.animations.push(effect);
             const heading = -mathlib.degreeToRadian(mathlib.hexFacingToAngle(move.facing));
             const lifecycle = new VortexLifecycle(time, String(vortex.id),

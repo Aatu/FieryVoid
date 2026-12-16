@@ -143,6 +143,9 @@ function hexGridMaterial(hexSize: number): ShaderMaterial {
         depthWrite: false
     });
     material.opacity = HEX_OPACITY;
+    // WebGL 1 (threeWebgl1.ts, three r162): dFdx/dFdy need OES_standard_derivatives; WebGL 2 has them built in
+    // and the latest three no longer knows the flag
+    if (window.fvWebgl1) (material.extensions as unknown as { derivatives: boolean }).derivatives = true;
     material.onBeforeRender = () => { material.uniforms.opacity!.value = material.opacity; };
     return material;
 }

@@ -105,7 +105,8 @@ class EwButtons extends React.Component<object, EwButtonsState> {
 
     /** Only a board that has a 3D view gets the button (the TS webglScene; not legacy's). */
     has3DView(): boolean {
-        return typeof window.webglScene?.setView3D === "function";
+        // not on WebGL 1 (threeWebgl1.ts): the 3D view needs WebGL 2
+        return typeof window.webglScene?.setView3D === "function" && !window.fvWebgl1;
     }
 
     externalToggleLoS() {

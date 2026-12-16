@@ -12,7 +12,7 @@
  * Bound-method names are normalised ("bound bar" -> "bound "), as when compared with legacy, whose
  * `Foo.prototype.bar = function () {}` methods had no name. Nothing in the client reads method names.
  */
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { loadPortedFiles } from '../../source/public/client-ts/publish';
 import type { PageGlobals } from './support/pageGlobals';
 import { forInKeys, outcome, toPlain } from './support/plain';
@@ -55,7 +55,7 @@ interface Env {
 function makeJQuery(env: Env) {
     const chain = (label: string) => {
         const o: Any = {};
-        for (const m of ['text', 'appendTo', 'append', 'addClass', 'remove', 'css', 'resize', 'on']) {
+        for (const m of ['text', 'appendTo', 'append', 'addClass', 'remove', 'css', 'resize', 'on', 'last']) {
             o[m] = (...a: unknown[]) => { env.log.push([`${label}.${m}`, sum(a)]); return o; };
         }
         o.width = () => { env.log.push([`${label}.width`]); return env.state.pageWidth; };
@@ -122,6 +122,7 @@ function makeEnv(state: Any, extra: (env: Env, rec: ReturnType<typeof createReco
         performance: { now: () => (clock += 2.5) },
         THREE: rec('THREE'),
         jQuery: makeJQuery(env),
+        confirm: { error: (msg: string, callback: Any) => env.log.push(['confirm.error', msg, sum(callback)]) },
         $: rec('$'),
         Settings: { matchEvent: (e: Any) => (e.key === ' ' ? 'TogglePlayPause' : 'Key:' + e.key) },
         StarField: rec('StarField'),
@@ -201,8 +202,9 @@ afterEach(() => {
     document.body.innerHTML = '';
 });
 
-beforeAll(() => {
-    // jsdom has no canvas contexts; both worlds share this document, so one stub covers both.
+beforeEach(() => {
+    // jsdom has no canvas contexts; both worlds share this document, so one stub covers both. Before each
+    // test, not once: afterEach's restoreAllMocks takes it away (it was there for the first test only).
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(((type: string) => (type === 'webgl' ? {} : null)) as never);
 });
 
@@ -534,6 +536,7 @@ describe('webglScene', () => {
             init(W, env, env.globals.__rec as Any);
             env.log.push(['final', plain({ ...W.webglScene, element: null })]);
         }, (_env, rec) => ({ __rec: rec }));
+        expect(count(log, (e) => e[0] === 'confirm.error')).toBe(1); // the game's error dialog, once
         expect(has(log, 'webglUnavailable')).toBeGreaterThan(0);
         expect(has(log, 'Error creating WebGL context')).toBeGreaterThan(0);
     });
