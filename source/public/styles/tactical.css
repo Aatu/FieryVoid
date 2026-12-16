@@ -465,8 +465,9 @@ body {
 #shipMovementUI .centercontainer .value {
     z-index: 100;
     display: inline;
-    color: white;
-    opacity: 0.7;
+    /* dark on the icon art, which is UI.shipMovement.iconColour (shipMovement.ts) */
+    color: black;
+    font-weight: bold;
     top: -10px;
 }
 
