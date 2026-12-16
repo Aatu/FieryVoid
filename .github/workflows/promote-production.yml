@@ -13,7 +13,7 @@
 #      production runs, and what revert-production.yml puts back.
 #
 # Needs the GitHub environment "Production" (required reviewers; deployment branches: master) with the secrets
-# FTP_USER and FTP_PASSWORD, and /www/u253336.webh.me/varconfig.game.php on the server (the deploy changes
+# FTP_USERNAME and FTP_PASSWORD, and /www/u253336.webh.me/varconfig.game.php on the server (the deploy changes
 # nothing without it). The database is never touched.
 name: Promote test to production
 
@@ -152,7 +152,7 @@ jobs:
 
       - name: Deploy to production
         env:
-          FTP_USERNAME: ${{ secrets.FTP_USER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
         run: |
           zip=$(ls package/fieryvoid-*.zip)

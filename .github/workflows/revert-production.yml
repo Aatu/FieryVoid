@@ -143,7 +143,7 @@ jobs:
 
       - name: Deploy to production
         env:
-          FTP_USERNAME: ${{ secrets.FTP_USER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
         run: |
           zip=$(ls package/fieryvoid-*.zip)
