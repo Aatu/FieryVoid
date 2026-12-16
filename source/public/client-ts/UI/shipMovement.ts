@@ -26,6 +26,7 @@ type ShipMovementUIInit = { [K in keyof ShipMovementUI]?: ShipMovementUI[K] | nu
 
 export interface ShipMovementUI {
     iconColour: string;
+    plusMinusColour: string;
     extendedTurnColour: string;
     extendedTurnOpacity: number;
     minesweepIcon: string;
@@ -183,7 +184,7 @@ const latestImage = new WeakMap<CanvasRenderingContext2D, HTMLImageElement>();
 /* The movement icons whose art is the old one-colour green: drawUIimage paints them in iconColour unless the caller tints them
    itself. Art of other colours (the active pivot / roll in teal, the emergency roll's red mark, cancel, gravitic turns...) keeps its own. */
 const greenArt = new Set([
-    "img/move.png", "img/plus.png", "img/minus.png", "img/turnleft.png", "img/turnright.png",
+    "img/move.png", "img/turnleft.png", "img/turnright.png",
     "img/turnIntoPivotLeft.png", "img/turnIntoPivotRight.png", "img/pivotleft.png", "img/pivotright.png",
     "img/rotate.png", "img/rotateleft.png", "img/rotateright.png", "img/jink.png", "img/HalfPhase.png",
     "img/contraction.png", "img/chargeIcon.png",
@@ -195,6 +196,8 @@ return {
         /* ⭐ THE MOVEMENT ICONS' COLOUR: the one-colour art (greenArt) is painted in this, for contrast against the board, the ships
            and the green selection marker. Their blue hover glow is in tactical.css (#shipMovementUI .movement-icon:hover). */
         iconColour: "#e8eef4",
+        //...and the plus and minus (speed, jink, contraction), in a colour of their own so they stand apart from the arrows
+        plusMinusColour: "#f5c04a",
 
         /* ⭐ THE EXTENDED-TURN ARROW COLOUR (EXTENDED_TURNS_PLAN.md §5.1). Both the Begin and the Complete
            Extended Turn icons are the turn arrows' own art painted in this colour; change it here.
@@ -1355,6 +1358,7 @@ return {
             if (canvas) latestImage.set(canvas, img); //getCanvas is null for an unknown id (drawUIElement)
 
             if (!tint && greenArt.has(path)) tint = window.UI.shipMovement.iconColour;
+            else if (!tint && (path === "img/plus.png" || path === "img/minus.png")) tint = window.UI.shipMovement.plusMinusColour;
 
             window.$(img).on("load", function () {
                 if (canvas && latestImage.get(canvas) !== img) return; //a later draw of this canvas is under way
