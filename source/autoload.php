@@ -1180,6 +1180,7 @@ spl_autoload_register(
                 'edfthrustdrain' => '/server/model/cricialClasses.php',
                 'edjdabduction' => '/server/handlers/EdjdAbduction.php',
                 'ednpowerdoubled' => '/server/model/cricialClasses.php',
+                'effectstestscenario' => '/server/lib/EffectsTestScenario.php',
                 'egret' => '/server/model/ships/drazi_old/egret.php',
                 'egret1939' => '/server/model/ships/drazi_old/egret1939.php',
                 'ekosa' => '/server/model/ships/customs/EkosA.php',
