@@ -195,7 +195,7 @@ return {
         //a pivot or roll under way (the Stop Pivoting / Stop Rolling buttons)
         iconActiveColour: "#b8f060",
         //the plus and minus (speed, jink, contraction): the filled circle, and the sign in it
-        plusMinusColour: "#8fd3ff",
+        plusMinusColour: "#ffc94a",
         plusMinusSignColour: "#101418",
         graviticColour: "#d0a8ff",
         detachColour: "#5fc8e8",
