@@ -11,6 +11,7 @@ import type { ShipMovementCallbacks } from '../ShipMovementCallbacks';
 import type { ChargeState, GravRotateState, RedlineState } from '../movement';
 import type { MinesweepModeState } from '../mineSweep';
 import type { WarLeaderState } from '../officers';
+import { movementIconUrl, type MovementIconColours } from './movementIcons';
 
 type El = JQuery<HTMLElement>;
 
@@ -24,9 +25,7 @@ export type ArtOverlay = (canvas: CanvasRenderingContext2D, box: number) => void
 /** What createUI's literal holds: the same members, any of them still missing or null. */
 type ShipMovementUIInit = { [K in keyof ShipMovementUI]?: ShipMovementUI[K] | null };
 
-export interface ShipMovementUI {
-    iconColour: string;
-    plusMinusColour: string;
+export interface ShipMovementUI extends MovementIconColours {
     extendedTurnColour: string;
     extendedTurnOpacity: number;
     minesweepIcon: string;
@@ -181,23 +180,27 @@ export function createUI(): { shipMovement: ShipMovementUI } {
 /* The image each canvas drew last: a load that fires after a later draw of the same canvas began paints nothing (legacy let a late
    image from an earlier draw paint over the later one). */
 const latestImage = new WeakMap<CanvasRenderingContext2D, HTMLImageElement>();
-/* The movement icons whose art is the old one-colour green: drawUIimage paints them in iconColour unless the caller tints them
-   itself. Art of other colours (the active pivot / roll in teal, the emergency roll's red mark, cancel, gravitic turns...) keeps its own. */
-const greenArt = new Set([
-    "img/move.png", "img/turnleft.png", "img/turnright.png",
-    "img/turnIntoPivotLeft.png", "img/turnIntoPivotRight.png", "img/pivotleft.png", "img/pivotright.png",
-    "img/rotate.png", "img/rotateleft.png", "img/rotateright.png", "img/jink.png", "img/HalfPhase.png",
-    "img/contraction.png", "img/chargeIcon.png",
-]);
+/* PNG art still in the movement icons' old one-colour green (the movement buttons themselves are SVG - movementIcons.ts):
+   drawUIimage paints it in iconColour unless the caller tints it itself. */
+const greenArt = new Set(["img/chargeIcon.png"]);
 return {
 
     shipMovement: {
 
-        /* ⭐ THE MOVEMENT ICONS' COLOUR: the one-colour art (greenArt) is painted in this, for contrast against the board, the ships
-           and the green selection marker. Their blue hover glow is in tactical.css (#shipMovementUI .movement-icon:hover). */
-        iconColour: "#e8eef4",
-        //...and the plus and minus (speed, jink, contraction), in a colour of their own so they stand apart from the arrows
-        plusMinusColour: "#f5c04a",
+        /* ⭐ THE MOVEMENT BUTTONS' COLOURS (the SVG art in movementIcons.ts). Every button has a dark outline (iconOutline): the light
+           fills stand out on space, the green selection marker and dark hulls, the outline on light hulls. The numbers written over the
+           move arrow, jink and contraction are black (tactical.css); the blue hover glow is there too. Any CSS colour string works. */
+        iconColour: "#ffc94a",
+        iconOutline: "#101418",
+        //a pivot or roll under way (the Stop Pivoting / Stop Rolling buttons)
+        iconActiveColour: "#b8f060",
+        //the plus and minus (speed, jink, contraction): the filled circle, and the sign in it
+        plusMinusColour: "#8fd3ff",
+        plusMinusSignColour: "#101418",
+        graviticColour: "#d0a8ff",
+        detachColour: "#5fc8e8",
+        cancelColour: "#ff5a4a",
+        emergencyMarkColour: "#ff4a3a",
 
         /* ⭐ THE EXTENDED-TURN ARROW COLOUR (EXTENDED_TURNS_PLAN.md §5.1). Both the Begin and the Complete
            Extended Turn icons are the turn arrows' own art painted in this colour; change it here.
@@ -1354,11 +1357,12 @@ return {
         // after (optional): function (canvas, box) drawing over the finished art (the Charge icon's crosshair).
         drawUIimage: function drawUIimage(canvas: CanvasRenderingContext2D, path: string, s: number, angle: number, box: number, tint?: string | null, after?: ArtOverlay | null) {
             let img = new Image();
-            img.src = path;
+            //the movement buttons are SVG in the knobs' colours; a tint becomes the SVG's main colour, so it keeps its outline
+            let svg = movementIconUrl(path, window.UI.shipMovement, tint);
+            if (svg) tint = null;
+            else if (!tint && greenArt.has(path)) tint = window.UI.shipMovement.iconColour;
+            img.src = svg || path;
             if (canvas) latestImage.set(canvas, img); //getCanvas is null for an unknown id (drawUIElement)
-
-            if (!tint && greenArt.has(path)) tint = window.UI.shipMovement.iconColour;
-            else if (!tint && (path === "img/plus.png" || path === "img/minus.png")) tint = window.UI.shipMovement.plusMinusColour;
 
             window.$(img).on("load", function () {
                 if (canvas && latestImage.get(canvas) !== img) return; //a later draw of this canvas is under way
