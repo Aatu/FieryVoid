@@ -359,8 +359,13 @@ function makeCollaborators(fx: Fixture, spec: Spec, C: Ctors) {
 const GLOBAL_KEYS = ['shipManager', 'gamedata', 'weaponManager', 'officers', 'webglScene', 'mineSweep', 'moveLock', 'ThoughtShield', 'hexagon', 'mathlib',
     'nebula', 'savedOrders', 'confirm', 'damageManager', 'fighterMissions'];
 
+/** canThrustersPay / hasThrustersFor's requirements, in turn: each direction alone, a turn's any + rear + side, the lot, and nothing. */
+const THRUSTER_REQS: number[][] = [[0, 2, 0, 0, 0], [0, 0, 2, 0, 0], [0, 0, 0, 2, 0], [0, 0, 0, 0, 2], [1, 0, 2, 2, 0], [1, 0, 2, 0, 2], [0, 1, 1, 1, 1],
+    [0, 0, 6, 0, 0], [3, 0, 0, 0, 0], [0, 0, 0, 0, 0]];
+let thrusterReqTurn = 0;
+
 const MUTATING = new Set(['adjustTurnDelay', 'changeSpeed', 'updateAssignThrust', 'doneAssignThrust', 'cancelAssignThrustEvent', 'cancelAssignThrust', 'assignThrust',
-    'wouldAcceptThrust', 'unAssignThrust', 'doTurn', 'doNormalTurn', 'doGraviticTurn', 'doBeginExtendedTurn', 'withoutLastMove', 'setExtendedTurn', 'canPayRequirement',
+    'wouldAcceptThrust', 'unAssignThrust', 'doTurn', 'doNormalTurn', 'doGraviticTurn', 'doBeginExtendedTurn', 'withoutLastMove', 'setExtendedTurn', 'canPayRequirement', 'canThrustersPay',
     'doCompleteExtendedTurn', 'doForcedExtendedTurnCancel', 'autoAssignThrust', 'revertAutoThrust']);
 
 /** The methods under test: adjustTurnDelay to the end of the file, in legacy order. */
@@ -370,6 +375,7 @@ function myMethods(M: Any): string[] {
 }
 
 function runSteps(M: Any, fx: Fixture, spec: Spec, env: Env, G: Any) {
+    thrusterReqTurn = 0; //each run walks THRUSTER_REQS from the start, whatever ran before it
     const R = createRandom(spec.seed * 7 + 3);
     const gd = G.gamedata;
     const ships = fx.ships;
@@ -450,6 +456,13 @@ function runSteps(M: Any, fx: Fixture, spec: Spec, env: Env, G: Any) {
         step('directionNoFromName', [R.pick(DIRS)]);
         step('getAttachedFacingOffset', [R.pick<Any>([1, 2, 3, 4, 31, 32, 41, 42, 0, 5, '3', '41', null])]);
         if (ship.movement.length && !ship.flight) step('canPayRequirement', [ship, R.chance(0.6) ? turnReq(R, R.chance(0.5)) : [R.int(0, 3), R.int(0, 2), R.int(0, 4), R.int(0, 3), R.int(0, 3)]]);
+        if (ship.movement.length) {
+            //the manoeuvre icons' thruster tests (canTurn, canSlip, canChangeSpeed...) - flights and OSATs too, which pay through no thruster.
+            //Requirements from a fixed cycle, not R: drawing here would reshuffle every later step of the seed.
+            const req = THRUSTER_REQS[thrusterReqTurn++ % THRUSTER_REQS.length]!.slice();
+            step('canThrustersPay', [ship, req]);
+            step('hasThrustersFor', [ship, req]);
+        }
         if (ship.movement.length) step('withoutLastMove', [ship, R.chance(0.45) ? () => M.canTurn(ship, R.chance(0.5)) : R.chance(0.9) ? () => M.getRemainingEngineThrust(ship) : () => { throw new Error('inside'); }]);
     };
 
@@ -671,13 +684,13 @@ describe('client/movement.js (shipManager.movement), adjustTurnDelay to the end'
             console.info([...msgs].sort((x, y) => y[1] - x[1]).slice(0, 40).map(([k, n]) => `THROW ${n} ${k}`).join('\n'));
         }
         const mine = testedMethods;
-        expect(mine.length).toBe(76);
+        expect(mine.length).toBe(78);
         const RARE: Record<string, number> = { doGraviticTurn: 100, doNormalTurn: 150, adjustTurnDelay: 150, cancelAssignThrustEvent: 60, revertAutoThrust: 150, setExtendedTurn: 150,
             doBeginExtendedTurn: 200, doCompleteExtendedTurn: 200, doForcedExtendedTurnCancel: 200, changeSpeed: 200, doTurn: 300, updateAssignThrust: 150, cancelAssignThrust: 150,
             doneAssignThrust: 300, autoAssignThrust: 150, getShipsNegativeThrust: 300, unAssignThrust: 400 };
         for (const m of mine) expect.soft(stats.get(m)?.n ?? 0, `${m} calls`).toBeGreaterThanOrEqual(RARE[m] ?? 1000);
         const BOOLEAN = ['hasNegativeThrust', 'wouldAcceptThrust', 'isGoingBackwards', 'hasTurned', 'canTurn', 'canGraviticTurn', 'isExtendedTurnStart', 'isExtendedTurnCompletion',
-            'isExtendedTurnOutstanding', 'extendedTurnForbids', 'qualifiesForExtendedTurn', 'canBeginExtendedTurn', 'hasEngineShortedSince', 'canPayRequirement', 'canCompleteExtendedTurn',
+            'isExtendedTurnOutstanding', 'extendedTurnForbids', 'qualifiesForExtendedTurn', 'canBeginExtendedTurn', 'hasEngineShortedSince', 'canPayRequirement', 'canThrustersPay', 'hasThrustersFor', 'canCompleteExtendedTurn',
             'isTurn', 'isOutOfAlignment', 'isPivotedPort', 'isPivotedStbd', 'assignThrust', 'unAssignThrust', 'doBeginExtendedTurn', 'setExtendedTurn', 'doCompleteExtendedTurn',
             'doForcedExtendedTurnCancel'];
         for (const m of BOOLEAN) {

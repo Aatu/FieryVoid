@@ -335,6 +335,20 @@ export function createShipMovement() {
 
 
     deleteSpeedChange: function deleteSpeedChange(ship: Ship, accel?: boolean) {
+        if (!window.shipManager.movement.findUndoableSpeedChange(ship, accel)) return false;
+        // adjust the current turn delay if the new speed changes the turn delay
+        let oldspeed = window.shipManager.movement.getSpeed(ship);
+        //console.log("I am going to delete ", movement)
+        window.shipManager.movement.revertAutoThrust(ship);
+        ship.movement.splice(ship.movement.length - 1, 1);
+        let speed = window.shipManager.movement.getSpeed(ship);
+        //                            shipManager.movement.adjustTurnDelay(ship, oldspeed, speed);
+        ship.currentturndelay = window.shipManager.movement.calculateCurrentTurndelay(ship);
+        return true;
+    },
+
+    /* Would this arrow take back a speed change ordered this turn (deleteSpeedChange), rather than order a new one? */
+    findUndoableSpeedChange: function findUndoableSpeedChange(ship: Ship, accel?: boolean) {
         //It removes the LAST row whichever speed change it matched, so that is the row to test (T13).
         if (window.shipManager.movement.isLastMoveFinal(ship)) return false;
         let curheading = window.shipManager.movement.getLastCommitedMove(ship).heading;
@@ -345,16 +359,6 @@ export function createShipMovement() {
             //removed the ship's last row (that very row, when it was the only one) instead of changing speed with a second engine.
             if (movement.preturn || movement.forced) continue;
             if (movement.value != (accel as unknown) && movement.heading == curheading || movement.value == (accel as unknown) && movement.heading != curheading) { // TYPE-ODDITY: loose compare of the 0 / 1 value with the boolean accel
-                // adjust the current turn delay if the new speed changes the turn delay
-                let oldspeed = window.shipManager.movement.getSpeed(ship);
-                //console.log("I am going to delete ", movement)
-                window.shipManager.movement.revertAutoThrust(ship);
-                ship.movement.splice(ship.movement.length - 1, 1);
-                let speed = window.shipManager.movement.getSpeed(ship);
-                //                            shipManager.movement.adjustTurnDelay(ship, oldspeed, speed);
-                ship.currentturndelay = window.shipManager.movement.calculateCurrentTurndelay(ship);
-
-
                 return true;
             }
         }
@@ -1277,7 +1281,28 @@ export function createShipMovement() {
         }
         if (window.shipManager.movement.getRemainingEngineThrust(ship) == 0) return false;
         if (window.shipManager.movement.getRemainingMovement(ship) < 1) return false;
+        //the side thrusters it needs must still be there to carry it
+        if (!window.shipManager.movement.canThrustersPay(ship, window.shipManager.movement.getSlipRequirement(ship, right))) return false;
         return true;
+    },
+
+    /* A ship's sideslip: speed / 5 (rounded up) through the thrusters on the side away from the slip - a slip to starboard needs
+       the port thrusters. A flight's slip costs 1 of its engine thrust. (canSlip, doSlip) */
+    getSlipRequirement: function getSlipRequirement(ship: Ship, right?: boolean) {
+        let slipcost = Math.ceil(window.shipManager.movement.getSpeed(ship) / 5);
+        if (ship.flight) slipcost = 1;
+        let requiredThrust: ThrustArray = Array(null, null, null, null, null);
+        if (ship.flight) {
+            requiredThrust[0] = slipcost;
+        } else {
+            let reqThrusterName = "stbd";
+            if (right) { //slip to Stbd requres Port thruster
+                reqThrusterName = "port";
+            }
+            let requiredThruster = window.shipManager.movement.thrusterDirectionRequired(ship, reqThrusterName, false, true);
+            requiredThrust[requiredThruster] = slipcost;
+        }
+        return requiredThrust;
     },
 
     doSlip: function doSlip(ship: Ship, right?: boolean) {
@@ -1292,25 +1317,14 @@ export function createShipMovement() {
 
         //var isPivoting = shipManager.movement.isPivoting(ship);
 
-        let slipcost = Math.ceil(window.shipManager.movement.getSpeed(ship) / 5);
-        if (ship.flight) slipcost = 1;
-
-        let requiredThrust: ThrustArray = Array(null, null, null, null, null);
+        let requiredThrust: ThrustArray = window.shipManager.movement.getSlipRequirement(ship, right);
 
         let commit = false;
         let assignedThrust = Array();
 
         if (ship.flight) {
             commit = true;
-            requiredThrust[0] = slipcost;
-            assignedThrust[0] = slipcost;
-        } else {
-            let reqThrusterName = "stbd";
-            if (name == "slipright") { //slip to Stbd requres Port thruster
-                reqThrusterName = "port";
-            }
-            let requiredThruster = window.shipManager.movement.thrusterDirectionRequired(ship, reqThrusterName, false, true);
-            requiredThrust[requiredThruster] = slipcost;
+            assignedThrust[0] = requiredThrust[0];
         }
 
         ship.movement[ship.movement.length] = {
@@ -2376,6 +2390,14 @@ export function createShipMovement() {
             return false;
         }
 
+        //...and can the thrusters left carry it? Asked as doIntoPivotTurn asks it: without a Mindrider's thruster rules
+        let hasMindrider = ship.hasOwnProperty('mindrider');
+        let mindrider = ship.mindrider;
+        if (hasMindrider) ship.mindrider = false;
+        let intoPivotThrust: ThrustArray = window.shipManager.movement.calculateRequiredThrust(ship, right);
+        if (hasMindrider) ship.mindrider = mindrider; //put back as it was
+        if (!window.shipManager.movement.canThrustersPay(ship, intoPivotThrust)) return false;
+
         let step = right ? -1 : 1;
         //if (mathlib.addToHexFacing(step, facing) === heading || mathlib.addToHexFacing(step, facing) === reverseheading) returnVal = true;
         if (window.mathlib.addToHexFacing(step, facing) === heading || window.mathlib.addToHexFacing(step, facing) === reverseheading) return true;
@@ -2602,7 +2624,33 @@ export function createShipMovement() {
         //ship cannot accelerate if it's not aligned OR pivoting    
         if (window.shipManager.movement.isOutOfAlignment(ship) || window.shipManager.movement.isPivoting(ship) != "no") return false;
 
-        return true;
+        return window.shipManager.movement.speedChangeThrustersPay(ship, accel);
+    },
+
+    /* Can the thrusters left carry this speed change - main for acceleration, retro for deceleration (the other way round going
+       backwards)? A click that takes back the opposite change (deleteSpeedChange) pays nothing, so it always can. */
+    speedChangeThrustersPay: function speedChangeThrustersPay(ship: Ship, accel?: boolean) {
+        if (window.shipManager.movement.findUndoableSpeedChange(ship, accel)) return true;
+        return window.shipManager.movement.canThrustersPay(ship, window.shipManager.movement.getSpeedChangeRequirement(ship, accel));
+    },
+
+    /* A ship's speed change: getSpeedChangeCost through the main thrusters to accelerate, the retro ones to decelerate (swapped when
+       going backwards - thrusterDirectionRequired). A flight's is paid from its engine thrust. Counted before the row is added.
+       (canChangeSpeed, changeSpeed) */
+    getSpeedChangeRequirement: function getSpeedChangeRequirement(ship: Ship, accel?: boolean) {
+        let requiredThrust: ThrustArray = Array(null, null, null, null, null);
+        let speedChangeCost = window.shipManager.movement.getSpeedChangeCost(ship);
+        if (ship.flight) {
+            requiredThrust[0] = speedChangeCost;
+        } else {
+            let reqThrusterName = "main";
+            if (!accel) { //!accel means it's deceleration instead
+                reqThrusterName = "retro";
+            }
+            let requiredThruster = window.shipManager.movement.thrusterDirectionRequired(ship, reqThrusterName, true);
+            requiredThrust[requiredThruster] = speedChangeCost;
+        }
+        return requiredThrust;
     },
 
     adjustTurnDelay: function adjustTurnDelay(ship: Ship, oldspeed: number, newspeed: number) {
@@ -2680,18 +2728,10 @@ export function createShipMovement() {
 
         let commit = false;
         let assignedThrust = Array();
-        let speedChangeCost = window.shipManager.movement.getSpeedChangeCost(ship); //counted BEFORE this row is added
+        requiredThrust = window.shipManager.movement.getSpeedChangeRequirement(ship, accel); //counted BEFORE this row is added
         if (ship.flight) {
             commit = true;
-            requiredThrust[0] = speedChangeCost;
-            assignedThrust[0] = speedChangeCost;
-        } else {
-            let reqThrusterName = "main";
-            if (!accel) { //!accel means it's deceleration instead
-                reqThrusterName = "retro";
-            }
-            let requiredThruster = window.shipManager.movement.thrusterDirectionRequired(ship, reqThrusterName, true);
-            requiredThrust[requiredThruster] = speedChangeCost;
+            assignedThrust[0] = requiredThrust[0];
         }
 
         let lm = window.shipManager.movement.getLastCommitedMove(ship);
@@ -3413,6 +3453,11 @@ export function createShipMovement() {
             return false;
         }
 
+        //...and the thrusters left must carry it: with the port thrusters gone there is no turn to starboard
+        if (!ignoreThrustCost && !window.shipManager.movement.canThrustersPay(ship, window.shipManager.movement.calculateRequiredThrust(ship, right))) {
+            return false;
+        }
+
         return true;
     },
 
@@ -3707,7 +3752,10 @@ export function createShipMovement() {
         //A single 60° turn (D7): the delay must be satisfied outright - no agile snap exception.
         if (window.shipManager.movement.calculateCurrentTurndelay(ship) > 0) return false;
 
-        let cost = window.shipManager.movement.getExtendedTurnCost(window.shipManager.movement.calculateRequiredThrust(ship, right));
+        let fullTurn: ThrustArray = window.shipManager.movement.calculateRequiredThrust(ship, right);
+        //never with no thruster left on a side the turn needs: it could not be completed either
+        if (!window.shipManager.movement.hasThrustersFor(ship, fullTurn)) return false;
+        let cost = window.shipManager.movement.getExtendedTurnCost(fullTurn);
         if (cost < 2) return false; //D3
         return window.shipManager.movement.getRemainingEngineThrust(ship) >= window.shipManager.movement.getExtendedTurnMinimum(cost);
     },
@@ -3884,6 +3932,30 @@ export function createShipMovement() {
        clean one could have saved - and spliced out again in a `finally` (T13): a throw must never
        leave a phantom uncommitted row behind to block the Commit button. assignThrust never touches
        thruster.channeled (only autoAssignThrust does), so the splice is all the cleanup needed. */
+    /* ⭐ CAN THE THRUSTERS LEFT PAY FOR IT? A manoeuvre's icon on the map is hidden when they cannot - a turn to starboard with the
+       port thrusters gone, say: the thrust panel would open on a requirement no click could meet. canPayRequirement's dry run, so
+       the overthrust ceiling and the engine thrust left count too. Flights and OSATs pay from the engine alone, through no thruster.
+       (canTurn, canTurnIntoPivot, canSlip, canChangeSpeed) */
+    canThrustersPay: function canThrustersPay(ship: Ship, requiredThrust: ThrustArray) {
+        if (ship.flight || ship.osat) return true;
+        return window.shipManager.movement.canPayRequirement(ship, requiredThrust);
+    },
+
+    /* Is there a thruster left facing each way requiredThrust asks for (retro, main, port, stbd)? Not whether they can carry it all
+       now: an extended turn is begun exactly when they cannot - but never when one of the directions has no thruster left at all. */
+    hasThrustersFor: function hasThrustersFor(ship: Ship, requiredThrust: ThrustArray) {
+        if (ship.flight || ship.osat) return true;
+        for (let direction = 1; direction <= 4; direction++) {
+            if (!((requiredThrust[direction] as number) > 0)) continue;
+            let found = false;
+            for (const system of valuesOf(ship.systems)) {
+                if (system && system.name == "thruster" && system.direction == direction && !window.shipManager.systems.isDestroyed(ship, system)) found = true;
+            }
+            if (!found) return false;
+        }
+        return true;
+    },
+
     canPayRequirement: function canPayRequirement(ship: Ship, requiredThrust: ThrustArray) {
         let lastMovement = getLastMove(ship);
         let row = {

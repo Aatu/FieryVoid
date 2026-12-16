@@ -364,12 +364,12 @@ const GLOBAL_KEYS = ['shipManager', 'gamedata', 'confirm', 'savedOrders', 'offic
 
 const RANGE = ['getTurnCost', 'getTurnDelayCost', 'getSpeedChangeCost', 'getDockedLcvTurnSurcharge', 'getCrewTurnDelayModifier', 'getQuartermasterTurnDelay',
     'applyCrewTurnDelay', 'isManeuverBlockedByAttachment', 'deploy', 'doDeploymentTurn', 'doDeploymentAccel', 'isMovementReady', 'isUncontrolled',
-    'checkHasUncommitted', 'hasDeletableMovements', 'isLastMoveFinal', 'canCancelMove', 'deleteMove', 'deleteSpeedChange', 'canJink', 'getFreeJinkRows',
+    'checkHasUncommitted', 'hasDeletableMovements', 'isLastMoveFinal', 'canCancelMove', 'deleteMove', 'deleteSpeedChange', 'findUndoableSpeedChange', 'canJink', 'getFreeJinkRows',
     'jinkThrust', 'nextJinkIsFree', 'jinkLevelCost', 'getJinking', 'getForcedJinking', 'doJink', 'canRoll', 'canEmergencyRoll', 'doRoll', 'doEmergencyRoll',
     'isRolling', 'isRollingForIcon', 'isRolled', 'hasRolled', 'canMove', 'doMove', 'doMoveFully', 'isJumpVortex', 'isJumpVortexExit', 'isPhaseInVortex',
     'isLegacyJumpEngine', 'isLegacyOpener', 'getLegacyRideHost', 'getJumpingOutEngine', 'isJumpFireForbidden', 'isAnyJumpVortex', 'getVortexInHex',
     'getVortexHeldBy', 'getArrivalVortex', 'getExitHeldBy', 'getMaintainableExitHeldBy', 'getArrivalFacing', 'getVortexEntryDirection', 'getEntryDirection',
-    'getUsableVortex', 'hasJumpedOut', 'hasCommittedJumpOut', 'canJumpOut', 'doJumpOut', 'canDetach', 'doDetach', 'canSlip', 'doSlip', 'canRotate',
+    'getUsableVortex', 'hasJumpedOut', 'hasCommittedJumpOut', 'canJumpOut', 'doJumpOut', 'canDetach', 'doDetach', 'canSlip', 'getSlipRequirement', 'doSlip', 'canRotate',
     'pickRotation', 'setRotation', 'doRotate', 'isEndingPivot', 'canPivot', 'hasTurnedIntoPivot', 'countCombatPivot', 'isFiringPhaseMove'];
 
 const MUTATORS = ['deploy', 'doDeploymentTurn', 'doDeploymentAccel', 'deleteMove', 'deleteSpeedChange', 'doJink', 'doRoll', 'doEmergencyRoll', 'doMove',
@@ -423,7 +423,8 @@ function runSteps(M: Any, fx: Fixture, spec: Spec, env: Env, G: Any) {
                     'getUsableVortex', 'hasJumpedOut', 'hasCommittedJumpOut', 'canJumpOut', 'canDetach', 'canRotate', 'hasTurnedIntoPivot', 'countCombatPivot']) step(m, [ship]);
                 for (const td of [0, 1, 4, 10, 11, 20, '3', -1]) { step('getQuartermasterTurnDelay', [ship, td]); step('applyCrewTurnDelay', [ship, td]); }
                 for (const a of [1, -1, 0, 2]) step('canJink', [ship, a]);
-                for (const right of [true, false]) { step('canSlip', [ship, right]); step('canPivot', [ship, right]); step('isEndingPivot', [ship, right]); }
+                for (const right of [true, false]) { step('canSlip', [ship, right]); step('getSlipRequirement', [ship, right]); step('canPivot', [ship, right]); step('isEndingPivot', [ship, right]); }
+                for (const accel of [true, false, 1, 0]) step('findUndoableSpeedChange', [ship, accel]);
                 for (const mv of ship.movement) { step('jinkThrust', [mv]); step('isFiringPhaseMove', [mv]); }
                 const lp = ship.movement.length ? ship.movement[ship.movement.length - 1].position : { q: 0, r: 0 };
                 step('getVortexInHex', [lp]);
@@ -559,7 +560,7 @@ describe('client/movement.js (window.shipManager.movement): orders, getTurnCost.
         const ts = runTs(spec);
         await expectRecorded(ts.shape, 'movement.orders.shape');
         const plain = (ts.shape as Any).plain;
-        expect((ts.shape as Any).keys.length).toBe(209);
+        expect((ts.shape as Any).keys.length).toBe(215);
         expect(plain.ANTICIPATED_TURN).toBe('anticipate');
         expect(plain.GRAV_ROTATE).toBe('gravRotate');
         expect(plain.CHARGE).toBe('charge');
@@ -616,7 +617,7 @@ describe('client/movement.js (window.shipManager.movement): orders, getTurnCost.
         const BOOLEAN = ['isManeuverBlockedByAttachment', 'isMovementReady', 'isUncontrolled', 'checkHasUncommitted', 'hasDeletableMovements', 'isLastMoveFinal',
             'canCancelMove', 'canJink', 'nextJinkIsFree', 'canRoll', 'canEmergencyRoll', 'isRolling', 'isRollingForIcon', 'isRolled', 'hasRolled', 'canMove',
             'isJumpVortex', 'isJumpVortexExit', 'isPhaseInVortex', 'isLegacyJumpEngine', 'isLegacyOpener', 'isJumpFireForbidden', 'isAnyJumpVortex', 'hasJumpedOut',
-            'hasCommittedJumpOut', 'canJumpOut', 'canDetach', 'canSlip', 'isEndingPivot', 'canPivot', 'hasTurnedIntoPivot', 'isFiringPhaseMove', 'deleteSpeedChange', 'doJumpOut'];
+            'hasCommittedJumpOut', 'canJumpOut', 'canDetach', 'canSlip', 'isEndingPivot', 'canPivot', 'hasTurnedIntoPivot', 'isFiringPhaseMove', 'deleteSpeedChange', 'findUndoableSpeedChange', 'doJumpOut'];
         for (const m of BOOLEAN) {
             expect.soft(stats.get(m)!.t, `${m} true`).toBeGreaterThanOrEqual(10);
             expect.soft(stats.get(m)!.f, `${m} false`).toBeGreaterThanOrEqual(10);

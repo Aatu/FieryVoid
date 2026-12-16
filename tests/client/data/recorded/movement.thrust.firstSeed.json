@@ -199,5 +199,5 @@
 {"ok":["gamedata.isTerrain",["~undefined","~undefined"]]},
 {"ok":["step","hasNegativeThrust",[{"movement":["…"],"systems":[],"attached":{}},"main",true,true],{"ok":false},true]},
 {"ok":["gamedata.isTerrain",["~undefined","~undefined"]]},
-{"rest":82003,"sha256":"89e2ff9ed9261610d08dd297d601e96effbe57d7a58425f73bfcc7084b6c0b55"}
+{"rest":93478,"sha256":"adaae9e9bf78771518568dfd0ebe66aacaf4b0fe7168948b1ed8a2595dfe9ff5"}
 ]
