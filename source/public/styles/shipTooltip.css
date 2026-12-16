@@ -2251,7 +2251,7 @@
 }
 
 /* The WEAPON STRIP (shipTooltipWeapons.ts, user 2026-12-16): the selected ship's weapons that can fire at the
-   unit, floating beside the pinned card - no box, just the symbol and its hit chance (user 2026-12-16). A click
+   unit, floating beside the pinned card - a dark tile with no border, the symbol and its hit chance (user 2026-12-16). A click
    fires the weapon at the unit; one already firing at it (lit orange, the ship window's firing colour) is withdrawn. Rows: ShipTooltip.ts layoutWeapons. */
 .shipNameContainer .fv-shipcard__weapons {
     flex: none;
@@ -2271,16 +2271,20 @@
     gap: 1px;
     width: 42px;
     padding: 3px 2px 2px;
-    background: none;
+    background: rgba(8, 12, 18, 0.82);
     border: 0;
+    border-radius: 4px;
     color: var(--fv-text);
     font: inherit;
     cursor: pointer;
-    /* the hit chance stays readable on the map with no box behind it */
-    text-shadow: 0 0 3px #000, 0 0 2px #000;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
 }
 
-/* No box: the symbol itself shows the state. Hover brightens it; firing at this unit lights it in the
+.fv-shipcard .fv-shipcard__weapon:hover {
+    background: rgba(30, 44, 62, 0.9);
+}
+
+/* No border: the symbol itself shows the state. Hover brightens it; firing at this unit lights it in the
    ship window's firing orange; firing elsewhere gives it a faint orange edge. */
 .fv-shipcard .fv-shipcard__weapon:hover .fv-shipcard__weaponicon {
     filter: brightness(1.3) drop-shadow(0 0 3px rgba(255, 255, 255, 0.6));
