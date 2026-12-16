@@ -42,6 +42,11 @@ on:
         description: 'Deploy the package of this earlier run (its ID, from its URL) instead of building again'
         required: false
         default: ''
+      skip_tests:
+        description: 'Skip the client tests (temporary, while the deploy is being tried out)'
+        type: boolean
+        required: false
+        default: false
       full_upload:
         description: 'Full upload: send every file again, overwriting any changed on the server by hand'
         type: boolean
@@ -79,6 +84,8 @@ jobs:
         run: yarn typecheck
 
       - name: Client tests
+        # TEMPORARY: the skip_tests input is only for trying out the deploy; remove it with this line
+        if: ${{ !inputs.skip_tests }}
         # the runner (3 cores, 7 GB) is several times slower than a dev machine: movement.thrust ran out of the
         # default heap with 3 workers and took over the 20 s test limit (2026-12-15)
         env:
