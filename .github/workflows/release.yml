@@ -16,12 +16,13 @@
 # The test deploy (job "deploy-test"):
 #   - needs the GitHub environment "Test Server" with the secrets FTP_USERNAME and FTP_PASSWORD;
 #   - refuses to run unless /www/u253336.webh.me/varconfig.testInstance.php is on the server: the repo's
-#     source/server/varconfig.php, which this deploy uploads, loads the secrets from there;
-#   - uploads only the files that changed since its last deploy (FTP-Deploy-Action's state file,
-#     www/u253336.webh.me/testInstance/.ftp-deploy-sync-state.json) and deletes only files it uploaded itself, so files
-#     only the server has (logs, .webp images, the old repo leftovers) are never touched;
-#   - "Full upload" deletes that state file first, so every file is sent again: the reset after someone
-#     changed files on the server by hand (the normal upload would not notice those). It still deletes nothing;
+#     source/server/varconfig.php, which this deploy adds to the zip, loads the secrets from there;
+#   - uploads the zip as one file, not file by file (about 0.6 s a file over this server's FTP: a full upload
+#     took over an hour), with scripts/deploy-extract.php and a one-time key's hash into a new, randomly named
+#     folder inside the instance (testInstance/fv-deploy-<random>/), then POSTs the key to that script, which
+#     unpacks the zip over the instance (see the script). The folder is deleted after, whatever happened;
+#   - like unzipping by hand it deletes nothing: the server's own files (logs, .webp images, its varconfig)
+#     stay, and so do files the repo no longer has;
 #   - leaves the .webp images to mass_optimizer.php: run it on the test server after new artwork.
 # Production (/www/u253336.webh.me/game) is not deployed from here.
 name: Release package
@@ -44,11 +45,6 @@ on:
         default: ''
       skip_tests:
         description: 'Skip the client tests (temporary, while the deploy is being tried out)'
-        type: boolean
-        required: false
-        default: false
-      full_upload:
-        description: 'Full upload: send every file again, overwriting any changed on the server by hand'
         type: boolean
         required: false
         default: false
@@ -150,7 +146,7 @@ jobs:
     if: ${{ !cancelled() && inputs.deploy_test && (needs.package.result == 'success' || (inputs.package_run != '' && needs.package.result == 'skipped')) }}
     runs-on: ubuntu-latest
     environment: Test Server
-    timeout-minutes: 60
+    timeout-minutes: 20
     # one deploy at a time, and never cut off halfway: a newer one waits for it
     concurrency:
       group: deploy-test
@@ -161,6 +157,8 @@ jobs:
       # /www/u253336.webh.me/ (game, testInstance, varconfig.php, varconfig.testInstance.php)
       SERVER_DIR: www/u253336.webh.me/testInstance/
       INSTANCE_CONFIG: www/u253336.webh.me/varconfig.testInstance.php
+      # the web address of SERVER_DIR
+      SITE_URL: https://fieryvoid.eu/testInstance/
     steps:
       - name: The test instance's config is on the server
         env:
@@ -191,42 +189,59 @@ jobs:
           pattern: fieryvoid-*
           merge-multiple: true
 
-      - name: The repo's varconfig.php (it loads the server's instance file)
+      - name: From the repo, the varconfig.php that loads the server's instance file, and the unpacker
         uses: actions/checkout@v7
         with:
-          sparse-checkout: source/server/varconfig.php
+          sparse-checkout: |
+            source/server/varconfig.php
+            scripts/deploy-extract.php
           sparse-checkout-cone-mode: false
           path: repo
 
-      - name: Unpack
+      - name: The zip to deploy (the package, with the repo's varconfig.php)
         run: |
           zips=(fieryvoid-*.zip)
           if [ "${#zips[@]}" -ne 1 ] || [ ! -f "${zips[0]}" ]; then echo "::error::expected one package zip, found: ${zips[*]}"; exit 1; fi
-          mkdir site
-          unzip -q "${zips[0]}" -d site
-          cp repo/source/server/varconfig.php site/source/server/varconfig.php
-          cat site/source/BUILD_INFO.txt
+          cp "${zips[0]}" deploy.zip
+          (cd repo && zip -q ../deploy.zip source/server/varconfig.php)
+          unzip -p deploy.zip source/BUILD_INFO.txt
+          ls -l deploy.zip
 
-      - name: Full upload (forget what was uploaded before)
-        # the upload compares the package with its state file, not with the files on the server: without the
-        # state file it sends every file again. The leading * lets the delete fail when there is no state file.
-        if: inputs.full_upload
+      - name: The deploy's folder, key and script
+        run: |
+          dir="fv-deploy-$(openssl rand -hex 12)"
+          key=$(openssl rand -hex 32)
+          echo "::add-mask::$key"
+          mkdir upload
+          printf "<?php return array('hash' => '%s');\n" "$(printf %s "$key" | sha256sum | cut -d' ' -f1)" > upload/token.php
+          cp repo/scripts/deploy-extract.php upload/deploy.php
+          echo "DEPLOY_DIR=$dir" >> "$GITHUB_ENV"
+          echo "DEPLOY_KEY=$key" >> "$GITHUB_ENV"
+
+      - name: Upload the zip
         env:
           FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
         run: |
-          printf 'user = "%s:%s"\n' "$FTP_USERNAME" "$FTP_PASSWORD" \
-            | curl -sS --ssl-reqd -K - -o /dev/null -Q "*DELE ${SERVER_DIR}.ftp-deploy-sync-state.json" "ftp://$FTP_HOST/"
-          echo "state file removed: every file of the package will be uploaded"
+          printf 'user = "%s:%s"\n' "$FTP_USERNAME" "$FTP_PASSWORD" > "$RUNNER_TEMP/ftp.cfg"
+          up() { curl -sS --ssl-reqd -K "$RUNNER_TEMP/ftp.cfg" --ftp-create-dirs --retry 3 -T "$1" "ftp://$FTP_HOST/$SERVER_DIR$DEPLOY_DIR/$2"; }
+          # the script last: it is only there once everything it needs is
+          up deploy.zip package.zip
+          up upload/token.php token.php
+          up upload/deploy.php deploy.php
 
-      - name: Upload the changed files
-        # v4.4.0, pinned by its commit: this step holds the FTP password
-        uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287
-        with:
-          server: ${{ env.FTP_HOST }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          protocol: ftps
-          port: 21
-          local-dir: ./site/
-          server-dir: ${{ env.SERVER_DIR }}
+      - name: Unpack it over the instance
+        run: |
+          status=$(curl -sS --max-time 600 -o answer.json -w '%{http_code}' -X POST -H "X-Deploy-Token: $DEPLOY_KEY" "$SITE_URL$DEPLOY_DIR/deploy.php")
+          echo "HTTP $status"; cat answer.json; echo
+          test "$status" = 200 && jq -e '.ok == true' answer.json > /dev/null
+
+      - name: Remove the deploy's folder
+        if: always()
+        run: |
+          test -f "$RUNNER_TEMP/ftp.cfg" || exit 0
+          d="$SERVER_DIR$DEPLOY_DIR"
+          # the * lets each go on when that file is already gone (the script removes the zip and the key itself)
+          curl -sS --ssl-reqd -K "$RUNNER_TEMP/ftp.cfg" -o /dev/null \
+            -Q "*DELE $d/deploy.php" -Q "*DELE $d/token.php" -Q "*DELE $d/package.zip" -Q "*RMD $d" "ftp://$FTP_HOST/"
+          rm -f "$RUNNER_TEMP/ftp.cfg"
