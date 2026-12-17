@@ -2299,8 +2299,18 @@
     color: #ff9a4a;
 }
 
+/* Firing at another target (user 2026-12-17): the symbol in grey, without the ship window's number; the hit chance
+   below it stays. Hover lifts it a little; a click still moves the order here. */
 .fv-shipcard .fv-shipcard__weapon--elsewhere .fv-shipcard__weaponicon {
-    filter: drop-shadow(0 0 2px rgba(235, 92, 21, 0.7));
+    filter: grayscale(1) brightness(0.75);
+}
+
+.fv-shipcard .fv-shipcard__weapon--elsewhere:hover .fv-shipcard__weaponicon {
+    filter: grayscale(1) brightness(1);
+}
+
+.fv-shipcard .fv-shipcard__weapon--elsewhere .fv-shipcard__weapontext {
+    display: none;
 }
 
 .fv-shipcard .fv-shipcard__weaponicon {
