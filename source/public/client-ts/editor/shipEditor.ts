@@ -39,7 +39,7 @@ import { editAsteroids } from './asteroidPanel';
 import { editLaunch } from './launchPanel';
 import { shipModelCatalog } from '../renderer/shipModelCatalog';
 import { SystemIconOverlay, SystemMarker, SystemPositions, catalogStore, systemKey, systemLabel, type PickedSystem, type PlacedSystem, type Position } from './systemPositions';
-import { FACTION_GROUP_ORDER, createGamelobby, factionPickerEntry, type FactionGroupName, type FactionPickerEntry } from '../gamelobby';
+import { FACTION_GROUP_ORDER, createGamelobby, factionPickerEntry, isCustomShip, type FactionGroupName, type FactionPickerEntry } from '../gamelobby';
 
 /** As the game's 3D view: the board's z pressed to this (webglScene BOARD_Z_SCALE_3D). */
 export const BOARD_Z_SCALE = 1e-3;
@@ -74,6 +74,8 @@ export interface EditorShip {
     pointCost?: number;
     /** A fighter flight. */
     flight?: boolean;
+    /** true: a custom ship (its name yellow in an official faction's list, as the lobby's Store); 'S' and others: not. */
+    unofficial?: boolean | string;
     /** Its systems, by id (the launch panel reads the hangars). */
     systems?: Record<string, EditorSystem> | EditorSystem[];
 }
@@ -672,6 +674,7 @@ export async function startShipEditor(): Promise<void> {
         const list = $('seShipList');
         list.textContent = '';
         const hasModel = (phpclass: string) => Boolean(shipModelCatalog.settingsFor(phpclass));
+        const customFaction = factionPickerEntry(faction, lobby.getPowerRating(faction)).isCustom;
         for (const ship of shipRows(ships, modelOnly.checked, hasModel)) {
             const button = row(ship.shipClass, hasModel(ship.phpclass) ? '3D' : '', false, () => {
                 list.querySelectorAll('.is-current').forEach((n) => n.classList.remove('is-current'));
@@ -679,6 +682,7 @@ export async function startShipEditor(): Promise<void> {
                 showShip(ship);
             });
             button.classList.toggle('is-current', ship === current);
+            button.classList.toggle('se-ship--custom', isCustomShip(ship, customFaction));
             list.append(button);
         }
         if (!list.childElementCount) list.append(element('p', 'lb-picker-empty', 'No ships with a 3D model.'));

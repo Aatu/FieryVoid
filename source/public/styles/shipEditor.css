@@ -584,3 +584,8 @@ a.se-showcase-ship {
   height: 20px;
   padding: 0;
 }
+
+/* A custom ship in an official faction's ship list: the yellow of the lobby Store's .highlight-custom-ship. */
+.se-ship--custom .lb-faction-name {
+    color: var(--fv-warn);
+}

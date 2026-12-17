@@ -9,7 +9,7 @@ import {
     DRAG_TILT_PER_PIXEL, DRAG_TURN_PER_PIXEL, ROTATE_KEYS, ZOOM_MAX, ZOOM_MIN, dragTurn, wheelZoomTarget, zoomGlide
 } from '../../source/public/client-ts/renderer/cameraInput3D';
 import { CameraRig3D } from '../../source/public/client-ts/renderer/cameraRig3D';
-import { FACTION_GROUP_ORDER, factionPickerEntry } from '../../source/public/client-ts/gamelobby';
+import { FACTION_GROUP_ORDER, factionPickerEntry, isCustomShip } from '../../source/public/client-ts/gamelobby';
 import {
     boardPointAt, groupFactions, hexGridPositions, lobbyShipWindow, shipRows, shipsFromReply, type EditorShip, type LobbyShipWindowHost
 } from '../../source/public/client-ts/editor/shipEditor';
@@ -46,6 +46,14 @@ describe('factionPickerEntry (the lobby picker\'s grouping, shared with the edit
         expect(factionPickerEntry('D', 'Tier 3; Minor faction').group).toBe('Minor Factions');
         expect(factionPickerEntry('E', 'Tier Ancients').group).toBe('Ancients');
         expect(factionPickerEntry('F', '')).toMatchObject({ group: 'Other Factions', tier: 'Unknown' });
+    });
+    it('isCustomShip: unofficial === true in an official faction only (the Store\'s and the editor\'s yellow names)', () => {
+        expect(isCustomShip({ unofficial: true }, false)).toBe(true);
+        expect(isCustomShip({ unofficial: true })).toBe(true);
+        expect(isCustomShip({ unofficial: true }, true)).toBe(false);
+        expect(isCustomShip({ unofficial: 'S' }, false)).toBe(false);
+        expect(isCustomShip({ unofficial: false }, false)).toBe(false);
+        expect(isCustomShip({}, false)).toBe(false);
     });
 });
 

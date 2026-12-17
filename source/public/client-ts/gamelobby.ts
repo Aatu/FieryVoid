@@ -78,6 +78,12 @@ export function factionPickerEntry(faction: string, powerRating: string): Factio
 	return { faction, powerRating, isCustom, tier, group };
 }
 
+/** A CUSTOM ship in an OFFICIAL faction (unofficial === true, not 'S'): the Store and the ship editor
+ *  show its name yellow. A custom faction's own ships are not marked (the whole faction is custom). */
+export function isCustomShip(ship: { unofficial?: unknown }, isCustomFaction?: boolean): boolean {
+	return !isCustomFaction && ship.unofficial === true;
+}
+
 type ShipSnapshot = Omit<ReturnType<ReturnType<typeof createConfirm>['snapshotShip']>, 'enhancementOptions'> & Pick<ShipBlueprint, 'enhancementOptions'>;
 
 // Lexical (`let`/`const`) globals of gamelobby.php's inline script: not window properties, so read bare, as legacy did.
@@ -3802,8 +3808,8 @@ return {
 		//"Custom" for the Store's Show Custom = a CUSTOM ship in an OFFICIAL faction (the ones it
 		//highlights). A custom faction's own ships always show: the Faction Picker's Show Custom,
 		//a separate setting, is what let it be picked (Stage 5).
-		let isCustomShip = !isCustomFaction && ship.unofficial === true;
-		let customShipHighlight = isCustomShip ? ' highlight-custom-ship' : '';
+		const customShip = isCustomShip(ship, isCustomFaction);
+		let customShipHighlight = customShip ? ' highlight-custom-ship' : '';
 		let pointCostFull: number | string = ship.pointCost; // a display string for flights
 		if (ship.flight && (ship.maxFlightSize != 1)) pointCostFull = pointCostFull + ' (' + pointCostFull / 6 + ' ea.)';//for fighters: display price per craft, too!
 		let sizeTag = isFighter ? this.getFighterSizeTag(ship) : '';
@@ -3812,7 +3818,7 @@ return {
 		//the full-flight price shown in the row, not the per-craft one). data-cpu: a CPU player could fly
 		//it (stage T7, cpuHullBlock; stage T9, the missing systems - cpuBlueprintBlock) - the filter hides the rest while a CPU
 		//player's slot is selected.
-		let h = window.$('<div oncontextmenu="return false;" class="ship lb-ship ' + rowClass + '" data-shipclass="' + ship.phpclass + '" data-custom="' + isCustomShip
+		let h = window.$('<div oncontextmenu="return false;" class="ship lb-ship ' + rowClass + '" data-shipclass="' + ship.phpclass + '" data-custom="' + customShip
 			+ '" data-isd="' + ship.isd + '" data-cost="' + ship.pointCost + '" data-cpu="' + (window.gamedata.cpuBlueprintBlock(ship) === null) + '">'
 			+ '<span class="lb-ship-name"><span class="shiptype' + customShipHighlight + '">' + this.prepareClassName(ship) + '</span>'
 			+ (sizeTag ? ' <span class="fightersize">' + sizeTag + '</span>' : '') + (shipModelCatalog.settingsFor(ship.phpclass) ? MODEL_TAG : '') + '</span>'
