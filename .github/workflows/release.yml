@@ -23,8 +23,9 @@
 #   - like unzipping by hand it deletes nothing: the server's own files (logs, .webp images, its varconfig)
 #     stay, and so do files the repo no longer has;
 #   - leaves the .webp images to mass_optimizer.php: run it on the test server after new artwork.
-# To add another test instance: its folder and varconfig.<folder>.php in /www/u253336.webh.me/, and the folder's
-# name in the "deploy_to" options below.
+# To add another test instance, in /www/u253336.webh.me/: its folder, varconfig.<folder>.php, and in .htaccess a line
+# `RewriteRule ^<folder>/ - [L]` next to testInstance's (that file sends every other path into game/source/public/,
+# so without it fieryvoid.eu/<folder>/ is a 404 and the deploy fails); then the folder's name in "deploy_to" below.
 # Production (/www/u253336.webh.me/game) is never deployed from here: promote-production.yml copies what the test
 # instance runs there, and revert-production.yml puts an earlier production release back.
 name: Release package
