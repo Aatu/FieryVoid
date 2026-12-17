@@ -116,6 +116,8 @@ class MoveDecider
                 . ($f['jumpAsked'] > 0 || $f['jumping'] > 0 ? '; ' . $f['jumping'] . ' jumping an enemy flight from astern (' . $f['jumpFound'] . ' of ' . $f['jumpAsked'] . ' approaches reached)' : '')
                 . ($f['threatened'] > 0 ? '; ' . $f['reserving'] . ' of ' . $f['threatened'] . ' flights that enemy flights yet to move could jump kept thrust for ' . $f['kept'] . ' combat pivots' : '')
                 . ($f['held'] > 0 ? '; ' . $f['held'] . ' moving before the enemy ship nearest them, held by the fleet line' : '') //plan 10.16
+                . ($f['wing'] > 0 ? '; wing: ' . $f['wing'] . ' going in together (sharing fire with ' . $f['sharers'] . ' units)' : '') //plan 10.18
+                . ($f['pressed'] > 0 ? sprintf('; %d pressed by idle turns (danger weight %.2f-%.2f)', $f['pressed'], $f['pressLow'], $f['pressHigh']) : '') //plan 10.18
                 . ($f['leashed'] > 0 ? '; ' . $f['leashed'] . ' on the attack leash (' . AIConfig::BASE_ATTACK_RADIUS . ' hexes from the base)' : '') //G3
                 . ($f['forced'] > 0 ? '; ' . $f['forced'] . ' MUST FIRE this turn (no shot for ' . (AIConfig::FLIGHT_MAX_IDLE_TURNS - 1) . ' turns, the side down to its fighters)' : '');
         }

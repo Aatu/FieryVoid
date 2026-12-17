@@ -61,10 +61,12 @@ class FlightDecider
     //that end in one, in from astern or a rear quarter. G4d: 'threatened' - flights enemy flights yet to move could jump, 'reserving' - of
     //them, those that kept thrust for a combat pivot or more, 'kept' - the pivots kept. Plan 10.16: 'held' - held by the fleet line. G3:
     //'leashed' - flights on the base defence's attack leash. M1/M14: 'board' - pod flights with a quarry to board, 'boardIn' - of them, those
-    //that end in a quarry's hex to board it)
+    //that end in a quarry's hex to board it. Plan 10.18: 'wing' - decisions whose wing holds the flight and another, 'sharers' - the most
+    //units such a decision shared the enemy's fire with; 'pressed' - flights whose danger weight their idle turns lowered, 'pressLow' /
+    //'pressHigh' - the lowest and highest such weight)
     public static $last = array('strike' => 0, 'intercept' => 0, 'escort' => 0, 'jinking' => 0, 'searched' => 0, 'found' => 0, 'forced' => 0, 'hunt' => 0, 'ramming' => 0,
         'home' => 0, 'docking' => 0, 'jumpAsked' => 0, 'jumpFound' => 0, 'jumping' => 0,
-            'threatened' => 0, 'reserving' => 0, 'kept' => 0, 'held' => 0, 'leashed' => 0, 'board' => 0, 'boardIn' => 0);
+            'threatened' => 0, 'reserving' => 0, 'kept' => 0, 'held' => 0, 'leashed' => 0, 'board' => 0, 'boardIn' => 0, 'wing' => 0, 'sharers' => 0, 'pressed' => 0, 'pressLow' => 0, 'pressHigh' => 0);
 
     //Stage T6g: what a place where a flight that must fire cannot is marked down by - more than any other term can make up.
     const MUST = 1.0e6;
@@ -75,7 +77,7 @@ class FlightDecider
     {
         self::$last = array('strike' => 0, 'intercept' => 0, 'escort' => 0, 'jinking' => 0, 'searched' => 0, 'found' => 0, 'forced' => 0, 'hunt' => 0, 'ramming' => 0,
             'home' => 0, 'docking' => 0, 'jumpAsked' => 0, 'jumpFound' => 0, 'jumping' => 0,
-            'threatened' => 0, 'reserving' => 0, 'kept' => 0, 'held' => 0, 'leashed' => 0, 'board' => 0, 'boardIn' => 0);
+            'threatened' => 0, 'reserving' => 0, 'kept' => 0, 'held' => 0, 'leashed' => 0, 'board' => 0, 'boardIn' => 0, 'wing' => 0, 'sharers' => 0, 'pressed' => 0, 'pressLow' => 0, 'pressHigh' => 0);
     }
 
     //For the harness and scratch checks only: set to an array and rows() appends its six best places, terms and all.
@@ -109,7 +111,20 @@ class FlightDecider
         $plans = $mover->enumerate(AIConfig::FLIGHT_PLANS, $searchEnd);
         if (count($plans) == 0) return MoveDecider::choose($mover, $hazards->blocked, $hazards->bounds);
 
+        //plan 10.18 (the skill 'pressure'): its first turn in reach since its last shot, before context() prices its idle turns
+        Posture::noteReach($view, $flight);
         $context = self::context($view, $flight, $mover);
+        if ($context['pressure'] < 1) {
+            self::$last['pressLow'] = (self::$last['pressed'] == 0) ? $context['dangerWeight'] : min(self::$last['pressLow'], $context['dangerWeight']);
+            self::$last['pressHigh'] = max(self::$last['pressHigh'], $context['dangerWeight']);
+            self::$last['pressed']++;
+        }
+        //plan 10.18 (the skill 'wing'): the enemy's fire shared with the rest of the bot's side - before the searches, which judge with it
+        FlightWing::prepare($view, $flight, $context);
+        if ($context['wing'] !== null && isset($context['wing']['in'][(int)$flight->id]) && count($context['wing']['in']) > 1) {
+            self::$last['wing']++;
+            self::$last['sharers'] = max(self::$last['sharers'], $context['sharers']);
+        }
         $start = $flight->getHexPos();
 
         //Stage T5f-2: the places around the targets the enemy's guns cover least, which the plainest-first search never reaches.
@@ -321,7 +336,7 @@ class FlightDecider
         if (is_array(self::$trace)) {
             uasort($scores, function ($a, $b) { return $b[0] <=> $a[0]; });
             foreach (array_slice($scores, 0, 6, true) as $place => $t) {
-                self::$trace[] = sprintf('  %8.1f  %-16s fire %.0f danger %.0f hazard %.0f short %d beyond %d', $t[0], $place, $t[1]['offence'], $t[1]['danger'], $t[1]['hazard'], $t[1]['short'], $t[1]['beyondFleet'])
+                self::$trace[] = sprintf('  %8.1f  %-16s fire %.0f danger %.0f (alone %.0f) hazard %.0f short %d beyond %d', $t[0], $place, $t[1]['offence'], $t[1]['danger'], $t[1]['dangerAlone'], $t[1]['hazard'], $t[1]['short'], $t[1]['beyondFleet'])
                     . ($reserveOn ? sprintf(' reserve %.0f (%d pivots)', $t[1]['reserve'], $t[1]['pivots']) : '')
                     . ($context['board'] !== null ? sprintf(' board %.0f (unit %s section %s) beyondBoard %d near %d', $t[1]['board'], var_export($t[1]['boardTarget'], true), var_export($t[1]['boardSection'], true), $t[1]['beyondBoard'], $t[1]['boardNear']) : '');
             }
@@ -518,8 +533,8 @@ class FlightDecider
         return false;
     }
 
-    //Every hex within $radius of $center, $center included.
-    private static function around(OffsetCoordinate $center, $radius)
+    //Every hex within $radius of $center, $center included. (Plan 10.18: public - FlightWing::places gives the wing the coverage search's places.)
+    public static function around(OffsetCoordinate $center, $radius)
     {
         $seen = array($center->q . ',' . $center->r => $center);
         $frontier = array($center);
@@ -797,6 +812,8 @@ class FlightDecider
         //(home() asks Posture::usableGuns itself: gunGroups still lists a gatling whose rounds are spent)
         //(M1/M14: nor a pod flight with marines and a quarry - its marines are no gun, so usableGuns calls it dry)
         $home = (!$hunting && $board === null) ? HangarDecider::home($view, $flight) : null;
+        //plan 10.18 (the skill 'pressure'): bolder for each turn it could have attacked and did not (Posture::pressure - 1 without the skill)
+        $pressure = Posture::pressure($view, $flight);
         return array('guns' => $guns, 'enemies' => $enemies, 'closing' => $closing, 'nearest' => $nearest, 'chase' => $chase, 'engage' => $engage,
             'lastStand' => $lastStand, 'mustShoot' => $lastStand && isset(Posture::$mustShoot[(int)$flight->id]),
             //stage T9, M2: the ram (one craft's - they are all alike), how many craft can ram, and the quarry's ids
@@ -808,7 +825,7 @@ class FlightDecider
             'board' => $board,
             'mission' => ($home !== null) ? 'home' : ($hunting ? 'hunt' : (($board !== null) ? 'board' : (count($raiders) > 0 ? 'intercept' : 'strike'))), 'health' => $health, 'worth' => $view->value($flight) / $health,
             //the level's skills (stage T5f): what the flight's own losses count for, an enemy yet to move, staying together
-            'dangerWeight' => (float)$view->skill('flightDanger'), 'unmovedDanger' => (float)$view->skill('unmovedDanger'), 'support' => $support,
+            'dangerWeight' => (float)$view->skill('flightDanger') * $pressure, 'pressure' => $pressure, 'unmovedDanger' => (float)$view->skill('unmovedDanger'), 'support' => $support,
             //G4d: the enemy flights yet to move that could jump it, its guns' gain per pivot kept, a combat pivot's cost
             'threats' => $threats, 'gains' => $gains, 'pivotCost' => $pivotCost, 'fullPivots' => $fullPivots,
             //plan 10.16: the nearest an enemy ship may be where it ends (null: free), the enemy ships, and what a hex nearer costs
@@ -914,8 +931,9 @@ class FlightDecider
     }
 
     /* The flight's guns that will fire this turn, by kind: a flight's fighters carry the same guns,
-       so one of each is asked and counted for all. array(array('weapon', 'count')). */
-    private static function gunGroups(AIView $view, $flight)
+       so one of each is asked and counted for all. array(array('weapon', 'count')). (Plan 10.18: public - FlightWing prices the wing's
+       other members with it.) */
+    public static function gunGroups(AIView $view, $flight)
     {
         $groups = array();
         foreach ($view->mounts($flight) as $mount) {
@@ -927,6 +945,60 @@ class FlightDecider
             $groups[$key]['count']++;
         }
         return array_values($groups);
+    }
+
+    /* judge()'s offence (plan 10.18: public - FlightWing prices the wing's members with it): gun index => enemy index => expected damage,
+       $flight's gun groups ($guns, gunGroups) at each of $enemies (context()'s) from where it stands now, at $jink levels of jinking - each
+       gun in range, line of fire clear ($outward: enemy index => clearLine from the flight; a gun that ignores it fires anyway) and on its
+       arc, times its count, fire at an enemy yet to move at MOVE_UNMOVED_OFFENCE. Each pair priced once a flight, hex and jinking level
+       ($arcFree) - this facing asks only the arcs: estimate() with the arc is exactly onArc ? the arc-free answer : 0; its range test asked
+       first, the cheaper. */
+    public static function gunDamage(AIView $view, $flight, array $guns, array $enemies, array $outward, $jink)
+    {
+        $damage = array();
+        $from = $flight->getHexPos();
+        $hexKey = $flight->id . '|' . $from->q . ',' . $from->r . '|' . (int)$jink;
+        foreach ($guns as $g => $gun) {
+            foreach ($enemies as $e => $enemy) {
+                if (!$gun['weapon']->ignoresLoS && !$outward[$e]) continue;
+                if ($gun['weapon']->range != 0 && $from->distanceTo($enemy['unit']->getHexPos()) > $gun['weapon']->range) continue;
+                if (!$view->onArc($flight, $gun['weapon'], $enemy['unit'])) continue;
+                if (!isset(self::$arcFree[$hexKey][$g][$e])) self::$arcFree[$hexKey][$g][$e] = (float)$view->estimate($flight, $gun['weapon'], $enemy['unit'], false);
+                $d = self::$arcFree[$hexKey][$g][$e] * $gun['count'] * ($enemy['moved'] ? 1 : AIConfig::MOVE_UNMOVED_OFFENCE);
+                if ($d > 0) $damage[$g][$e] = $d;
+            }
+        }
+        return $damage;
+    }
+
+    /* judge()'s danger, before it is summed (plan 10.18: public - FlightWing asks it of every unit of the side): the enemy's fire at $unit (a
+       flight or a ship) where it stands now - list of array('e' => enemy index in $enemies (context()'s), 'k' => the gun kind's index in the
+       enemy's 'arced' list (moved: a flight moving after it knows which guns bear) or 'any' list (yet to move: every gun), 'one' => one gun's
+       expected damage, 'count' => its guns, 'moved'). An enemy flight with combat pivots in hand (G4b, 'pivots') is one entry, 'k' 'pivots':
+       its best facing's fire (CombatPivotDecider::danger), count 1. $inward: enemy index => clearLine from the enemy to $unit (a gun that
+       ignores it fires anyway). Entries with no damage are left out. */
+    public static function incoming(AIView $view, $unit, array $enemies, array $inward)
+    {
+        $out = array();
+        foreach ($enemies as $e => $enemy) {
+            $list = $enemy['moved'] ? $enemy['arced'] : $enemy['any'];
+            if (!empty($enemy['pivots'])) {
+                $kinds = array();
+                foreach ($list as $kind) {
+                    if (!$inward[$e] && !$kind['weapon']->ignoresLoS) continue;
+                    $kinds[] = $kind;
+                }
+                $one = CombatPivotDecider::danger($view, $enemy['unit'], $kinds, $unit, $enemy['pivots']);
+                if ($one > 0) $out[] = array('e' => $e, 'k' => 'pivots', 'one' => $one, 'count' => 1, 'moved' => $enemy['moved']);
+                continue;
+            }
+            foreach ($list as $k => $kind) {
+                if (!$inward[$e] && !$kind['weapon']->ignoresLoS) continue;
+                $one = $view->estimate($enemy['unit'], $kind['weapon'], $unit, $enemy['moved']);
+                if ($one > 0) $out[] = array('e' => $e, 'k' => $k, 'one' => $one, 'count' => $kind['count'], 'moved' => $enemy['moved']);
+            }
+        }
+        return $out;
     }
 
     //How far the flight can bring its guns this turn: its fastest plan's hexes and its longest gun.
@@ -958,22 +1030,10 @@ class FlightDecider
                 $inward[$e] = $view->clearLine($enemy['unit'], $flight);
             }
 
-            //offence: each kind of gun at every enemy, then given out as ShipDecider gives a ship's guns
-            $damage = array();
+            //offence: each kind of gun at every enemy (gunDamage), then given out as ShipDecider gives a ship's guns
+            $damage = self::gunDamage($view, $flight, $context['guns'], $context['enemies'], $outward, $jink);
             $short = PHP_INT_MAX;
-            //(each pair priced once a hex and jinking level - $arcFree - and this facing asks only the arcs: estimate() with the arc is
-            //exactly onArc ? the arc-free answer : 0; its range test asked first, the cheaper)
-            $hexKey = $plan['position']->q . ',' . $plan['position']->r . '|' . (int)$jink;
-            $from = $flight->getHexPos();
-            foreach ($context['guns'] as $g => $gun) {
-                foreach ($context['enemies'] as $e => $enemy) {
-                    if (!$gun['weapon']->ignoresLoS && !$outward[$e]) continue;
-                    if ($gun['weapon']->range != 0 && $from->distanceTo($enemy['unit']->getHexPos()) > $gun['weapon']->range) continue;
-                    if (!$view->onArc($flight, $gun['weapon'], $enemy['unit'])) continue;
-                    if (!isset(self::$arcFree[$hexKey][$g][$e])) self::$arcFree[$hexKey][$g][$e] = (float)$view->estimate($flight, $gun['weapon'], $enemy['unit'], false);
-                    $d = self::$arcFree[$hexKey][$g][$e] * $gun['count'] * ($enemy['moved'] ? 1 : AIConfig::MOVE_UNMOVED_OFFENCE);
-                    if ($d > 0) $damage[$g][$e] = $d;
-                }
+            foreach ($context['guns'] as $gun) {
                 foreach ($context['closing'] as $target) $short = min($short, max(0, $flight->getHexPos()->distanceTo($target->getHexPos()) - (float)$gun['weapon']->range));
             }
             if (count($context['guns']) == 0) {
@@ -1044,22 +1104,11 @@ class FlightDecider
                 }
             }
 
-            //danger: an enemy that has moved from its arcs (a flight from the best facing its combat pivots reach - G4b); one yet to move with every gun
-            $incoming = array();
-            foreach ($context['enemies'] as $e => $enemy) {
-                $kinds = array();
-                foreach ($enemy['moved'] ? $enemy['arced'] : $enemy['any'] as $kind) {
-                    if (!$inward[$e] && !$kind['weapon']->ignoresLoS) continue;
-                    $kinds[] = $kind;
-                }
-                $d = 0;
-                if (!empty($enemy['pivots'])) {
-                    $d = CombatPivotDecider::danger($view, $enemy['unit'], $kinds, $flight, $enemy['pivots']);
-                } else {
-                    foreach ($kinds as $kind) $d += $view->estimate($enemy['unit'], $kind['weapon'], $flight, $enemy['moved']) * $kind['count'];
-                }
-                if ($d > 0) $incoming[] = array($d * ($enemy['moved'] ? 1 : $context['unmovedDanger']), 1.0);
-            }
+            /* danger: an enemy that has moved from its arcs (a flight from the best facing its combat pivots reach - G4b); one yet to move with
+               every gun (incoming) - each gun's fire shared with the rest of the bot's side (plan 10.18, FlightWing::danger: $context['absorb'],
+               which FlightWing::prepare fills - empty, as with the skill 'wing' off, the share is 1 and the danger today's) */
+            $incoming = self::incoming($view, $flight, $context['enemies'], $inward);
+            $danger = FlightWing::danger($incoming, isset($context['absorb']) ? $context['absorb'] : array(), $context['worth'], $context['health'], $context['unmovedDanger']);
 
             //escort: how far beyond the fleet; mutual support (Hard): how far from the nearest other flight of the bot
             $fleet = PHP_INT_MAX;
@@ -1138,7 +1187,7 @@ class FlightDecider
             if ($before !== null) array_pop($flight->movement);
         }
 
-        return array('offence' => ShipDecider::removed($damage, $targets), 'danger' => ShipDecider::lost($incoming, $context['health'], $context['worth']),
+        return array('offence' => ShipDecider::removed($damage, $targets), 'danger' => $danger['shared'], 'dangerAlone' => $danger['alone'], //plan 10.18
             'short' => ($short === PHP_INT_MAX) ? 0 : $short, 'beyondFleet' => ($fleet === PHP_INT_MAX) ? 0 : max(0, $fleet - AIConfig::FLIGHT_ESCORT_RANGE),
             'apart' => ($wing === PHP_INT_MAX) ? 0 : max(0, $wing - AIConfig::FLIGHT_SUPPORT_RANGE),
             'hazard' => $board['total'], 'shoots' => $shoots, 'fast' => max(0, (int)$plan['speed'] - $context['chase']),
