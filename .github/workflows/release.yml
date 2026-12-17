@@ -1,5 +1,5 @@
 # Builds the client bundles and the static ship files and packs what a server needs into one zip, and can deploy
-# that zip to a test instance (fieryvoid.eu/testInstance or fieryvoid.eu/testTwo) over FTP.
+# that zip to a test instance (fieryvoid.eu/testInstance, testTwo or testThree) over FTP.
 #
 # Run by hand only, never on a push: Actions > Release package > Run workflow, pick the branch to build (the list shows every branch; the one
 # picked must have this file). The zip is kept as the run's artifact (30 days). Fill in "release tag" (e.g.
@@ -44,6 +44,7 @@ on:
           - none
           - testInstance
           - testTwo
+          - testThree
         required: false
         default: none
       package_run:
@@ -170,7 +171,7 @@ jobs:
     env:
       FTP_HOST: web-005.webh.cloud
       # relative to the FTP user's home folder, which is the server's /; the site's folders are in
-      # /www/u253336.webh.me/ (game, testInstance, testTwo, varconfig.<each>.php)
+      # /www/u253336.webh.me/ (game, testInstance, testTwo, testThree, varconfig.<each>.php)
       SERVER_DIR: www/u253336.webh.me/${{ inputs.deploy_to }}/
       # the web address of SERVER_DIR
       SITE_URL: https://fieryvoid.eu/${{ inputs.deploy_to }}/
