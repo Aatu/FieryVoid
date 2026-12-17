@@ -2369,8 +2369,7 @@ body {
 }
 
 /* ---- PHASE BAR, reworked (user request 2026-12-17) ------------------------------------------------------------
-   The top-left bar: a TURN n badge, the phase name, the moving ship (dim), and the turn's steps with this one lit
-   (PhaseStrategy setPhaseHeader / phaseTrack). Commit is a labelled green button with a tick, Save a quiet icon
+   The top-left bar: a TURN n badge, the phase name and the moving ship (dim) (PhaseStrategy setPhaseHeader). Commit is a labelled green button with a tick, Save a quiet icon
    button left of it - both SVG, the old ok.png / save.png no longer used here (.ok elsewhere keeps its PNG). The
    button cell is a flex item at the bar's end now instead of sitting absolutely in a padding reservation, so the
    reservation (45px, 80px with Save) is gone. Last in the file so it outranks the small-screen rules above. */
@@ -2418,37 +2417,6 @@ body {
     color: var(--fv-text-dim);
 }
 
-#phaseheader .phasetrack {
-    display: flex;
-    align-items: center;
-    flex-shrink: 0;
-    margin-left: 14px;
-    font-family: var(--fv-ui);
-    font-size: 11px;
-    letter-spacing: 0.04em;
-    color: var(--fv-text-dim);
-    white-space: nowrap;
-}
-
-#phaseheader .phasetrack:empty {
-    display: none;
-}
-
-#phaseheader .fv-phasestep {
-    opacity: 0.7;
-}
-
-#phaseheader .fv-phasestep--now {
-    opacity: 1;
-    color: var(--fv-accent);
-    font-weight: 700;
-}
-
-#phaseheader .fv-phasesep {
-    margin: 0 5px;
-    opacity: 0.5;
-}
-
 #phaseheader .uitable {
     position: static;
     transform: none;
@@ -2488,12 +2456,12 @@ body {
     background-color: #3aa85d;
 }
 
-/* Save: a quiet icon button - a down arrow into a tray. */
+/* Save: a quiet icon button - a floppy disk. */
 #phaseheader .save {
     width: 26px;
     height: 26px;
     border-radius: 6px;
-    background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%238ca5c0' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 2.5v7M5 6.8L8 9.8l3-3'/%3E%3Cpath d='M2.5 10v2.5a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1V10'/%3E%3C/svg%3E") no-repeat center / 17px 17px;
+    background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%238ca5c0' stroke-width='1.5' stroke-linejoin='round'%3E%3Cpath d='M2.5 3.5a1 1 0 0 1 1-1h7.6l2.4 2.4v7.6a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1z'/%3E%3Cpath d='M5 2.5v3.2h5V2.5'/%3E%3Crect x='4.5' y='8.5' width='7' height='5'/%3E%3C/svg%3E") no-repeat center / 17px 17px;
     cursor: pointer;
 }
 
@@ -2527,7 +2495,7 @@ body {
     text-shadow: none;
 }
 
-/* Small screens (the two breakpoints above): no turn track, the badge as the number alone, Commit as its tick alone,
+/* Small screens (the two breakpoints above): the badge as the number alone, Commit as its tick alone,
    smaller type. */
 @media only screen and (max-width: 765px), only screen and (max-height: 500px) and (orientation: landscape) {
     #phaseheader,
@@ -2544,7 +2512,6 @@ body {
         padding: 1px 5px;
     }
 
-    #phaseheader .phasetrack,
     #phaseheader .fv-turnword {
         display: none;
     }

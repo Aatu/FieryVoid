@@ -310,7 +310,7 @@ header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
 
 <div id="topcontainer">
     <div id="phaseheader" class="roundedright">
-        <span class="turn value"></span><span class="phase value"></span><span class="activeship value"></span><span class="phasetrack"></span><span class="waiting value"></span><span class="finished value">GAME OVER</span><span class="notlogged value">NOT LOGGED IN</span>
+        <span class="turn value"></span><span class="phase value"></span><span class="activeship value"></span><span class="waiting value"></span><span class="finished value">GAME OVER</span><span class="notlogged value">NOT LOGGED IN</span>
         <table class="uitable">
             <tr>
             <!-- Save Orders (SAVE_ORDERS_PLAN.md §1.5): shown and hidden with the tick by
