@@ -305,8 +305,9 @@
                       bar also clears the open order of battle (262px wide, from 45px down);
      766-1220px       DOCKED: the top bar's place (the phase header is hidden during a replay), as tall as the
                       HUD buttons, flush into the top edge, in the room #topcontainer leaves left of them;
-     561-765px        docked at the small bar height, full words still;
-     560px and under  docked and compact: the turn number alone, short phase labels (data-short: Mov / Fire,
+     546-765px        docked at the small bar height, full words still;
+     466-545px        the same with the turn number alone and short phase labels;
+     465px and under  docked and compact: the turn number alone, short phase labels (data-short: Mov / Fire,
                       Start / End), small icons; under 375px no speed controls (it keeps its last setting). */
 #replayUI.active .replay-active {
     transform: translateX(max(calc(8px - 50vw), min(-50%, calc(50vw - var(--fv-hud-strip) - 16px - 100%))));
@@ -442,7 +443,33 @@
     }
 }
 
-@media only screen and (max-width: 560px) {
+/* 466-545px: the middle size still, its icons full size, but the turn number alone and the short phase labels -
+   the compact size only where the window really squeezes it (user 2026-12-17). */
+@media only screen and (max-width: 545px) {
+    #replayUI.active .replay-active .replay-phases button {
+        font-size: 0;
+    }
+
+    #replayUI.active .replay-active .replay-phases button::after {
+        content: attr(data-short);
+        font-size: 10px;
+    }
+
+    #replayUI .selected-replay .fv-turnword {
+        display: none;
+    }
+
+    /* the turn number alone, centred in room for two digits (turns never reach three) */
+    #replayUI .selected-replay {
+        box-sizing: border-box;
+        width: 22px;
+        padding: 0;
+        text-align: center;
+        font-variant-numeric: tabular-nums;
+    }
+}
+
+@media only screen and (max-width: 465px) {
     #replayUI .replay-group {
         padding: 0 1px;
     }
