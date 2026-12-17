@@ -2318,7 +2318,8 @@
 }
 
 /* The ship window icon's number (load / recharge, shots...) over the strip icon, as in the ship window (user
-   2026-12-17): same font and shadow as SystemIcon's SystemText, at the icon's foot. */
+   2026-12-17): same font, shadow and PLACE as SystemIcon's SystemText - a box the icon's width and its height less
+   the ship window's health bar strip, the number at the box's foot, centred. */
 .fv-shipcard .fv-shipcard__weaponicon {
     position: relative;
 }
@@ -2326,13 +2327,17 @@
 .fv-shipcard .fv-shipcard__weapontext {
     position: absolute;
     left: 0;
-    right: 0;
-    bottom: 1px;
+    top: 0;
+    width: 100%;
+    height: calc(100% - 7.5px); /* SystemText's 6.5px, plus the 1px border the ship window's icon has and this one has not */
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
     color: white;
     font-family: tahoma;
     font-size: 10px;
-    line-height: 1;
-    text-align: center;
+    font-weight: normal;
+    line-height: normal;
     text-shadow: black 0 0 6px, black 0 0 6px;
     pointer-events: none;
 }
