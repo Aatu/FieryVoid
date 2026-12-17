@@ -1888,13 +1888,200 @@ class AIView
         if ($target instanceof FighterFlight) return self::craftCapped($weapon, $target, $average, $armour);
 
         if ($weapon->damageType === 'Raking') {
-            //armour comes off every rake
-            $rake = max(1, (int)$weapon->getRakeSize());
-            $rakes = max(1, (int)ceil($average / $rake));
-            return max(0.5, $average - $armour * $rakes);
+            //each system's armour once a shot, on the section's hit chart (rakeArmour; the structure's alone, once, if the chart can't be read)
+            return max(0.5, $average - $this->rakeArmour($weapon, $unit, $target, (int)$hitLoc, $average, $follow, $armour));
         }
 
         return max(0.5, $average - $armour);
+    }
+
+    /* The armour one raking hit of $average at $target's section $hitLoc pays, in the engine's way (the user, 2026-12-15 - until then the bot
+       took the section Structure's armour off EVERY rake: a Heavy Laser at an Omega's front priced 12 a hit, the engine's 27). Weapon::damage
+       splits the hit into rakes (getRakeSize, the last the remainder); each rake rolls the section's hit chart (rakeChart - getHitSystemByTable);
+       doDamage pays a system's armour ONCE a shot ($fireOrder->armorIgnored, by system id) - hardened Advanced Armor half its armour again on
+       every repeat rake (intended - the user: "more effective against all Raking"); a rake under a system's armour pierces only what it pays;
+       a rake that destroys a system goes on into its Structure (getOverkillSystem - a section Structure into the primary one), and a later
+       rake at a name with nothing left alive meets the section's Structure. Expected, rake by rake, each system's state as chances -
+       destroyed, or alive with so much health left and armour pierced - so two, three, more rakes into one system, and a Structure that
+       dies part-way spilling into the primary, go as the engine's do. Its armour is armourAgainst's (class rules, Armor Reduced) less what
+       a sustained sequence pierced (piercedBefore - any system now, the notes name it), the section Structure's all of it for $follow.
+       Not modelled: in-arc / thruster-side / reloading preferences among systems of one name; damage lost past a destroyed primary
+       Structure (FireDecider caps a shot at the target's health left); a rake size getDamage sets (customPhaseDisruptor, PentagonArray:
+       getRakeSize reads their least); a weapon's own armour rule or damage loop (molecular, Hypergraviton - armourAgainst's limits).
+       $fallback (the section Structure's armour, once) when there is no hit chart to read. Remembered for the view's life (rakePaid).
+       fireRulesHarness AA (and M3): within 10% of the engine's own shots, AA7 within 4%. */
+    private function rakeArmour(Weapon $weapon, $unit, $target, $hitLoc, $average, $follow, $fallback)
+    {
+        try {
+            $read = $this->rakeChart($target, $hitLoc, $unit, !empty($weapon->noPrimaryHits));
+            if ($read === null) return $fallback;
+            list($chart, $groups, $chartKey) = $read;
+            //the same answer for the view's life: a ship's armour does not ask where the shooter stands (the chart's key holds the bearing a TAG line does)
+            $memo = $chartKey . '|' . spl_object_id($weapon) . ':' . (int)$weapon->firingMode . ':' . round($average, 6) . ':' . ($follow ? 1 : 0)
+                . ':' . ($weapon->isOverloadingOnTurn($this->turn) ? 1 : 0);
+            if (array_key_exists($memo, $this->rakePaid)) return $this->rakePaid[$memo];
+            $section = $target->getStructureSystem($hitLoc);
+            $armour = array();
+            $again = array();
+            foreach ($chart as $id => $entry) {
+                $system = $entry['system'];
+                $a = self::armourAgainst($weapon, $system, $target, $unit, $this->turn);
+                $pierced = ($follow && $system === $section) ? $a : $this->piercedBefore($weapon, $system);
+                if ($pierced > 0) $a = $system->hardAdvancedArmor ? max(floor($system->armour / 2), $a - $pierced) : max(0, $a - $pierced);
+                $armour[$id] = $a;
+                $again[$id] = $system->hardAdvancedArmor ? floor($system->armour / 2) : 0;
+            }
+            $rake = max(1, (int)$weapon->getRakeSize());
+            /* Each system's state, as chances: destroyed, or alive with so much health left and so much armour pierced (doDamage's armorIgnored -
+               what it paid; untouched: the whole of it to pay, the first time). A rake rolls a chart line - a group, the systems of one name - and
+               lands on one of its LIVE systems alike, each one's chance of being alive weighed separately; on the line's Structure ('none') when
+               every one is destroyed. What reaches a live system pays what armour is left of it (hardened Advanced Armor: half its armour again,
+               every time after the first); a destroyed system sends the rest on into its Structure, a destroyed Structure what reaches it, whole
+               - systems first, then section Structures, then the primary one, the same rake. */
+            $dead = array();
+            $live = array(); //system id => key => array(health left, armour pierced, hit before, chance)
+            $order = array();
+            foreach ($chart as $id => $entry) {
+                $dead[$id] = 0.0;
+                $live[$id] = array('new' => array($entry['health'], 0, false, 1.0));
+                $order[$id] = ($entry['system'] instanceof Structure) ? ($entry['sink'] === null ? 2 : 1) : 0;
+            }
+            asort($order);
+            $paid = 0;
+            for ($left = $average; $left > 1e-9; $left -= $rake) {
+                $r = min($rake, $left);
+                $arrive = array(); //system id => list of array(amount, chance a state of it is reached by, the destroyed state too)
+                foreach ($groups as $group) {
+                    $allDead = 1.0;
+                    $alive = 0.0;
+                    foreach ($group['ids'] as $id) {
+                        $allDead *= $dead[$id];
+                        $alive += 1 - $dead[$id];
+                    }
+                    if ($alive > 1e-12) foreach ($group['ids'] as $id) $arrive[$id][] = array($r, $group['p'] * (1 - $allDead) / $alive, false);
+                    if ($group['none'] !== null && $allDead > 0) $arrive[$group['none']][] = array($r, $group['p'] * $allDead, true);
+                }
+                foreach ($order as $id => $depth) {
+                    if (!isset($arrive[$id])) continue;
+                    $sink = $chart[$id]['sink'];
+                    $hardened = !empty($chart[$id]['system']->hardAdvancedArmor);
+                    $was = $live[$id]; //as the rake starts: its arrivals are one rake's different ways, each from the same state
+                    $now = $was;
+                    $killed = 0;
+                    foreach ($arrive[$id] as $one) {
+                        list($m, $c, $whole) = $one;
+                        foreach ($was as $key => $s) {
+                            list($health, $pierced, $hit, $q) = $s;
+                            $x = $c * $q;
+                            if ($x <= 0) continue;
+                            $pay = ($hit && $hardened) ? min($m, $again[$id]) : min($m, max(0, $armour[$id] - $pierced));
+                            $paid += $x * $pay;
+                            $now[$key][3] -= $x;
+                            if ($m - $pay >= $health) {
+                                $killed += $x;
+                                if ($sink !== null && $m - $pay - $health > 0) $arrive[$sink][] = array($m - $pay - $health, $x, true);
+                                continue;
+                            }
+                            $to = round($health - $m + $pay, 3) . '|' . round($pierced + $pay, 3);
+                            if (!isset($now[$to])) $now[$to] = array($health - $m + $pay, $pierced + $pay, true, 0.0);
+                            $now[$to][3] += $x;
+                        }
+                        if ($whole && $sink !== null && $dead[$id] > 0) $arrive[$sink][] = array($m, $c * $dead[$id], true); //destroyed: on whole
+                    }
+                    foreach ($now as $key => $s) if ($s[3] < 1e-9) unset($now[$key]);
+                    $live[$id] = $now;
+                    $dead[$id] += $killed;
+                }
+            }
+            return $this->rakePaid[$memo] = $paid;
+        } catch (Throwable $e) {
+            return $fallback;
+        }
+    }
+
+    /* Where a rake at $target's section $loc lands - the engine's getHitSystemByTable, every roll of the d20 at once: system id =>
+       array('system', 'p' (its share of a rake), 'sink' (the Structure its overkill goes on into - null for a Structure), 'health'
+       (left)). 'Primary' sends that share to the primary chart (to the section Structure for a noPrimaryHits
+       weapon); a name with nothing alive, or a roll past the chart's last, to the section Structure; a destroyed Structure to the primary
+       one; a name's live systems share alike. null when the unit has no hit chart (getHitSystemByDice) - rakeArmour falls back. Remembered
+       per unit and section for the view (with the shooter's bearing only for a chart naming a TAG). */
+    private function rakeChart($target, $loc, $unit, $noPrimary)
+    {
+        if (!isset($target->hitChart[0]) || !isset($target->hitChart[$loc])) return null;
+        $tagged = false;
+        foreach (array($loc, 0) as $l) foreach ($target->hitChart[$l] as $name) if (strpos((string)$name, ':') !== false) $tagged = true;
+        $bearing = $tagged ? $target->getBearingOnUnit($unit) : 0;
+        $key = (int)$target->id . ':' . (int)$loc . ':' . ($noPrimary ? 1 : 0) . ($tagged ? ':' . round($bearing) : '');
+        if (!array_key_exists($key, $this->rakeCharts)) {
+            $chart = array();
+            $groups = array();
+            $this->chartInto($target, (int)$loc, 1.0, $bearing, $noPrimary, $chart, $groups);
+            $this->rakeCharts[$key] = array($chart, array_values($groups), $key);
+        }
+        return $this->rakeCharts[$key];
+    }
+    private $rakeCharts = array();
+    private $rakePaid = array(); //rakeArmour's answers
+
+    private function chartInto($target, $loc, $share, $bearing, $noPrimary, array &$chart, array &$groups)
+    {
+        $rolls = $target->hitChart[$loc];
+        ksort($rolls);
+        $from = 0;
+        $structure = $target->getStructureSystem($loc);
+        foreach ($rolls as $roll => $name) {
+            $p = $share * ((int)$roll - $from) / 20;
+            $from = (int)$roll;
+            if ($p <= 0) continue;
+            if ($name == 'Primary') { //the engine's own test (getHitSystemByTable)
+                if ($noPrimary || (int)$loc === 0) self::chartLine($target, array($structure), null, $p, $chart, $groups);
+                else $this->chartInto($target, 0, $p, $bearing, $noPrimary, $chart, $groups);
+                continue;
+            }
+            $found = $target->getSystemsByNameLoc($name, $loc, $bearing, false);
+            if (count($found) === 0) self::chartLine($target, array($structure), null, $p, $chart, $groups);
+            else self::chartLine($target, $found, $structure, $p, $chart, $groups);
+        }
+        if ($from < 20) self::chartLine($target, array($structure), null, $share * (20 - $from) / 20, $chart, $groups);
+    }
+
+    /* One chart line: its live $systems, alike, and where it goes once they are all destroyed - $none, the section's Structure (getHitSystemByTable
+       finds no live system of the name), or a Structure's own overkill on (null). Lines with the same systems add up. */
+    private static function chartLine($target, array $systems, $none, $p, array &$chart, array &$groups)
+    {
+        $ids = array();
+        foreach ($systems as $system) {
+            $id = self::chartAdd($target, $system, $chart);
+            if ($id !== null) $ids[] = $id;
+        }
+        if (count($ids) === 0) return;
+        $noneId = ($none === null) ? $chart[$ids[0]]['sink'] : self::chartAdd($target, $none, $chart);
+        if (count($ids) === 1 && $noneId === $ids[0]) $noneId = $chart[$ids[0]]['sink']; //a dead section Structure read as the primary
+        sort($ids);
+        $key = implode(',', $ids) . '>' . $noneId;
+        if (!isset($groups[$key])) $groups[$key] = array('ids' => $ids, 'none' => $noneId, 'p' => 0);
+        $groups[$key]['p'] += $p;
+    }
+
+    /* $system into the chart (a destroyed Structure read as the primary one, getOverkillSystem), with the Structure its overkill goes on into
+       ('sink' - a section Structure's the primary one, the primary's none) - its id, null for none. */
+    private static function chartAdd($target, $system, array &$chart)
+    {
+        if ($system === null) return null;
+        if ($system instanceof Structure) {
+            $primary = $target->getStructureSystem(0);
+            if ($system->isDestroyed() || $system->getRemainingHealth() <= 0) $system = $primary; //overkill to the primary
+            if ($system === null) return null;
+            //a section Structure destroyed in the shot overkills to the primary one (getOverkillSystem)
+            $sink = ($primary !== null && $primary !== $system && !$primary->isDestroyed() && $primary->getRemainingHealth() > 0) ? $primary : null;
+        } else {
+            $sink = $target->getStructureSystem($system->getStructureLocation());
+            if ($sink === null || $sink->isDestroyed() || $sink->getRemainingHealth() <= 0) $sink = $target->getStructureSystem(0);
+        }
+        $sinkId = ($sink === null) ? null : self::chartAdd($target, $sink, $chart);
+        $id = (int)$system->id;
+        if (!isset($chart[$id])) $chart[$id] = array('system' => $system, 'sink' => $sinkId, 'health' => $system->getRemainingHealth());
+        return $id;
     }
 
     /* What one hit takes off a flight (the user, 2026-12-10: "capping fighter damage at the craft's remaining structure ... except for weapons
