@@ -95,6 +95,8 @@ export interface ShipTooltip {
     inSheet: boolean;
     dragged: boolean;
     verticalSide: 'below' | 'above' | null;
+    /** keepInView's push: where the card was (`from`) and where it was put (`at`) - see keepInView */
+    kept?: { fromLeft: number; fromTop: number; atLeft: number; atTop: number } | null;
     dockSide: 'left' | 'right' | null;
     caretElement: JQuery<HTMLElement> | null;
     cardElement: JQuery<HTMLElement>;
@@ -576,11 +578,24 @@ export function createShipTooltip(): ShipTooltipConstructor {
         let node = this.element[0] as HTMLElement; // the root built from HTML, always there
         if (!node.offsetWidth || !node.offsetHeight || !node.getBoundingClientRect) return;
         let rect = node.getBoundingClientRect();
-        let left = clamp(rect.left, EDGE, window.innerWidth - node.offsetWidth - EDGE);
-        let top = clamp(rect.top, EDGE, window.innerHeight - node.offsetHeight - EDGE);
+        /* A push is undone when the card shrinks back (user 2026-12-17): declaring fire from the weapon strip grows
+           the card for a moment (the targeting rows), which pushed it up off the bottom edge - and it stayed up, so
+           the next icon was no longer under the pointer. So the place it was pushed FROM is remembered, and while
+           the card still sits where the push put it (nothing else - a drag, place(), the picker - moved it since),
+           the clamp starts from there again. */
+        let base = { left: rect.left, top: rect.top };
+        let kept = this.kept;
+        if (kept && Math.abs(rect.left - kept.atLeft) < 1 && Math.abs(rect.top - kept.atTop) < 1) {
+            base = { left: kept.fromLeft, top: kept.fromTop };
+        }
+        let left = clamp(base.left, EDGE, window.innerWidth - node.offsetWidth - EDGE);
+        let top = clamp(base.top, EDGE, window.innerHeight - node.offsetHeight - EDGE);
         if (left !== rect.left || top !== rect.top) {
             this.element.css({ left: left + 'px', top: top + 'px' });
         }
+        this.kept = (left !== base.left || top !== base.top)
+            ? { fromLeft: base.left, fromTop: base.top, atLeft: left, atTop: top }
+            : null;
     };
 
     /* The picker this card was docked beside is closing (SelectFromShips.destroy): drop the dock and
