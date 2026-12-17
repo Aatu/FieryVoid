@@ -1089,7 +1089,7 @@ body {
     margin: auto;
     margin-top: 10px;
     width: 95%;
-    border-radius: 15px;
+    border-radius: 0;   /* squared with the drawer (user trial 2026-12-17; was 15px) */
     border: 1px solid #496791;
     font-family: arial;
     font-size: 10px;
@@ -2559,4 +2559,23 @@ body {
     body:not(:has([data-hud="surrender"])) [data-hud="lobby"] {
         right: 60px;
     }
+}
+
+/* The drawer's arrow in the turn badge's colour (user 2026-12-17). The pullIn / pullOut PNGs are green art; their
+   alpha is used as a MASK and the colour fills it - object-position moves the green pixels out of the box, the
+   background shows through the mask. Same shape, same swap on open / close (gamedata.ts sets the src). */
+#iniSlider {
+    object-position: -9999px 0;
+    background-color: var(--fv-text-dim);
+    -webkit-mask: url(../img/pullIn.png) center / contain no-repeat;
+    mask: url(../img/pullIn.png) center / contain no-repeat;
+}
+
+#backDiv.closed #iniSlider {
+    -webkit-mask-image: url(../img/pullOut.png);
+    mask-image: url(../img/pullOut.png);
+}
+
+#backDiv:hover #iniSlider {
+    background-color: var(--fv-text);
 }
