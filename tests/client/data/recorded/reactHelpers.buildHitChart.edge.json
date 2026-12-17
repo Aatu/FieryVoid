@@ -1,0 +1,4 @@
+[
+{"threw":"TypeError: Cannot read properties of undefined (reading 'hitChart')"},
+{"threw":"TypeError: Cannot read properties of null (reading 'hitChart')"}
+]

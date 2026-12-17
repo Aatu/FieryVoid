@@ -1,0 +1,10 @@
+{
+"id": 9,
+"name": "Flight",
+"flight": true,
+"systems": [{"id":1,"name":"craft","systems":[{"id":100,"name":"ammoMagazine","output":2,"data":{"Special":"Technical system.<br>Total rounds: 2/12<br> - Basic Missile: 0<br>- Dummy Missile: 2"}}]}],
+"enhancementOptions": [["AMMO_DUM","AMMO_DUM name",2,10,1,0]],
+"enhancementsApplied": true,
+"enhancementTooltip": "AMMO_DUM name (2)",
+"fdumEnh": true
+}

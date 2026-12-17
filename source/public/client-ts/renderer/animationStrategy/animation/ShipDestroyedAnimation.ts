@@ -2,13 +2,20 @@
 // window.ShipDestroyedAnimation). Camera pan, ship explosion, sound and fade-out for a destroyed
 // ship. CameraPositionAnimation, FireAnimationHelper, ShipExplosion, gamedata and
 // applyReplayPlaybackRate are read from window at call time.
-import { coordinateConverter } from '../../../lib/coordinateConverter';
 import { inheritLegacyConstructor, legacyPrototype } from '../../../legacyCompat';
-import type { Point } from '../../../types/geometry';
 import type { ThreeObject } from '../../../types/three';
 import type { AnimationConstructor, MovementAnimations, ReplayPiece } from './Animation';
 import type { ShipIcon } from '../../icon/ShipIcon';
-import { lastOf } from '../../../model/accessors';
+import { getShipPositionAfterFiring } from './FireAnimationHelper';
+import { updateShipFadeOut } from './shipFadeOut';
+import { ShipExplosion3D, TOGETHER_SPREAD } from '../../shipExplosion3D';
+import type { ModelOwner } from '../../shipModels3D';
+
+/** The cinematic replay's destruction: the ship starts fading this long (ms) after its final blast, and the animation lasts this long. */
+const CINEMATIC_FADE_DELAY = 100;
+/** The cinematic replay: how long (ms) the ship takes to fade out. */
+const CINEMATIC_FADE_DURATION = 150;
+const CINEMATIC_DURATION = 2000;
 
 export function createShipDestroyedAnimation(Animation: AnimationConstructor) {
 
@@ -28,13 +35,19 @@ export function createShipDestroyedAnimation(Animation: AnimationConstructor) {
         declare movementAnimations: MovementAnimations;
         declare duration: number;
         declare explosion: InstanceType<Window['ShipExplosion']>;
+        /** 3D: the explosion on top of the ship's model (shipExplosion3D.ts), instead of the 2D one. */
+        declare explosion3D: ShipExplosion3D | null;
 
-        constructor(time: number, shipIcon: ShipIcon, emitterContainer: ThreeObject, movementAnimations: MovementAnimations) {
+        /** The cinematic replay: the final blast at `time` and the small ones with it (not before it), the ship fading with them. */
+        declare finalOnly: boolean;
+
+        constructor(time: number, shipIcon: ShipIcon, emitterContainer: ThreeObject, movementAnimations: MovementAnimations, finalOnly = false) {
             super();
             this.time = time;
             this.shipIcon = shipIcon;
-            this.fadeoutTime = time + 2100;
-            this.fadeoutDuration = 500;
+            if (finalOnly) this.finalOnly = true;
+            this.fadeoutTime = time + (finalOnly ? CINEMATIC_FADE_DELAY : 2100);
+            this.fadeoutDuration = finalOnly ? CINEMATIC_FADE_DURATION : 500;
             this.currentOpacity = 1.0;
 
             this.animations = [];
@@ -43,10 +56,10 @@ export function createShipDestroyedAnimation(Animation: AnimationConstructor) {
             this.emitterContainer = emitterContainer;
             this.movementAnimations = movementAnimations;
 
-            const cameraAnimation = new window.CameraPositionAnimation(getDestroyedPosition(this.shipIcon, this.time, this.movementAnimations), this.time);
+            const cameraAnimation = new window.CameraPositionAnimation(getShipPositionAfterFiring(this.shipIcon, this.time, this.movementAnimations), this.time);
 
             this.animations.push(cameraAnimation);
-            this.duration = 4000; // match explosion duration
+            this.duration = finalOnly ? CINEMATIC_DURATION : 4000; // match explosion duration
         }
 
         override render(now: number, total: number, last: number, delta: number, zoom: unknown, back?: unknown, paused?: unknown): void {
@@ -56,14 +69,31 @@ export function createShipDestroyedAnimation(Animation: AnimationConstructor) {
             if (!this.explosionTriggered && t >= this.time) {
                 this.explosionTriggered = true;
 
-                const position = getDestroyedPosition(this.shipIcon, this.time, this.movementAnimations);
+                const position = getShipPositionAfterFiring(this.shipIcon, this.time, this.movementAnimations);
 
                 // --- Trigger explosion visuals ---
-                this.explosion = new window.ShipExplosion(this.emitterContainer, {
-                    time: this.time,
-                    position: position
-                });
+                this.explosion3D = ShipExplosion3D.create(this.emitterContainer.scene, this.shipIcon as unknown as ModelOwner, this.time, undefined, undefined, this.finalOnly === true);
+                if (!this.explosion3D && this.finalOnly) {
+                    // 2D, the cinematic replay: ShipExplosion's blasts, all now (the small ones within TOGETHER_SPREAD)
+                    new window.Explosion(this.emitterContainer, { size: 80, position, type: "gas", time: this.time });
+                    new window.Explosion(this.emitterContainer, { size: 200, position, type: "glow", time: this.time });
+                    let amount = Math.round(Math.random() * 5) + 2;
+                    while (amount--) {
+                        new window.Explosion(this.emitterContainer, {
+                            size: (Math.random() * 2 + 1) * 12,
+                            position: { x: position.x + Math.random() * 30 - 15, y: position.y + Math.random() * 30 - 15 },
+                            type: ["gas", "pillar"][Math.round(Math.random() * 2)],
+                            time: this.time + Math.random() * TOGETHER_SPREAD
+                        });
+                    }
+                } else if (!this.explosion3D) {
+                    this.explosion = new window.ShipExplosion(this.emitterContainer, {
+                        time: this.time,
+                        position: position
+                    });
+                }
             }
+            this.explosion3D?.render(now, total, last, delta, zoom);
 
             // --- Trigger explosion sound (only if not paused or reversing) ---
             if (!this.soundTriggered && t >= this.time && window.gamedata.playAudio && !paused && !back) {
@@ -71,20 +101,7 @@ export function createShipDestroyedAnimation(Animation: AnimationConstructor) {
                 ShipDestroyedAnimation.playExplosionSound();
             }
 
-            // --- Fadeout ---
-            let opacity: number;
-            if (t > this.fadeoutTime && t < this.fadeoutTime + this.fadeoutDuration) {
-                opacity = 1 - (t - this.fadeoutTime) / this.fadeoutDuration;
-            } else if (t < this.fadeoutTime) {
-                opacity = 1;
-            } else {
-                opacity = 0;
-            }
-
-            if (this.currentOpacity !== opacity) {
-                this.currentOpacity = opacity;
-                this.shipIcon.setOpacity(opacity);
-            }
+            updateShipFadeOut(this, t);
         }
 
         getDuration(): number {
@@ -92,6 +109,7 @@ export function createShipDestroyedAnimation(Animation: AnimationConstructor) {
         }
 
         override cleanUp(): void {
+            this.explosion3D?.cleanUp();
             this.shipIcon.setOpacity(1);
         }
     }
@@ -115,18 +133,6 @@ export function createShipDestroyedAnimation(Animation: AnimationConstructor) {
 
     inheritLegacyConstructor(ShipDestroyedAnimation);
     legacyPrototype(ShipDestroyedAnimation, ['render', 'getDuration', 'cleanUp']);
-
-    /* The replay plays every destruction AFTER the firing, so a ship a forced move shifted this turn (a Pre-Firing
-       shift, a Gravity Well's pull) blows up where that left it. The movement animation alone stops where its own
-       movement ended - which put a unit dragged into a well exploding one hex short of it. Same rule as
-       AllWeaponFireAgainstShipAnimation's Firing-phase position. */
-    function getDestroyedPosition(shipIcon: ShipIcon, time: number, movementAnimations: MovementAnimations): Point {
-        if (shipIcon.preFireMovements && shipIcon.preFireMovements.length > 0) {
-            const lastMove = lastOf(shipIcon.preFireMovements);
-            return coordinateConverter.fromHexToGame(lastMove.position);
-        }
-        return window.FireAnimationHelper.getShipPositionAtTime(shipIcon, time, movementAnimations);
-    }
 
     return ShipDestroyedAnimation;
 }

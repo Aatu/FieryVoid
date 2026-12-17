@@ -573,7 +573,8 @@ return {
         let amount = 0;
         for (const entry of ship.EW || []) {
             if (entry.turn != window.gamedata.turn) continue;
-            if ((entry.type == "OEW") || (entry.type == "CCEW" && entry.amount > 0)) amount++;
+            //JAM counts as an offensive target for DIST too, as the server's getOEWTargetNum (ShipClasses.php)
+            if ((entry.type == "OEW") || (entry.type == "JAM") || (entry.type == "CCEW" && entry.amount > 0)) amount++;
         }
         return amount;
     },
@@ -997,6 +998,8 @@ return {
             entry.amount += (3 + mod);
         } else if (entry.type == "SOEW") {
             return;
+        } else if (!entry || typeof entry !== 'object') {
+            return; // ts-client-fixes: another type string (or "" from an emptied row) has no entry to add to; legacy threw on `.amount++`
         } else {
             entry.amount++;
         }
@@ -1020,6 +1023,7 @@ return {
         if (entry == "CCEW" || entry == "BDEW") {
             return;
         }
+        if (!entry || typeof entry !== 'object') return; // ts-client-fixes: a type string or "" (an emptied row) has nothing to take back; legacy threw on `.amount -=`
 
         let mod = 0;
         if (window.shipManager.hasSpecialAbility(ship, "ConstrainedEW")) mod += 1;//Mindrider ships have less efficient ELINT abilities - DK 19.07.24.
@@ -1036,7 +1040,7 @@ return {
         entry.amount -= amount;
         if (entry.amount < 1) {
             let i = window.$.inArray(entry, ship.EW);
-            ship.EW.splice(i, 1);
+            if (i >= 0) ship.EW.splice(i, 1); // ts-client-fixes: an entry no longer in ship.EW gave -1, and splice(-1, 1) removed the LAST row
             e.data("EW", "");
         }
         window.webglScene.customEvent("ShipEwChanged", { ship: ship });
@@ -1308,7 +1312,7 @@ return {
         let num = window.ew.getNumOfOffensiveTargets(ship);
         if (num > 0) return amount / num;
 
-        return amount;
+        return 0; //no offensive target to disrupt: 0, as the server's EW::getDistruptionEW
     },
 
     /* ============================================================================================

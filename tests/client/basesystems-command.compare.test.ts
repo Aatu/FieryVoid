@@ -1,5 +1,5 @@
 /**
- * Legacy vs TS: the command, detection and carrier logic of baseSystems.js, driven through realistic states.
+ * TS, against recordings of what legacy answered: the command, detection and carrier logic of baseSystems.js, driven through realistic states.
  * The generic class-file harness (classfiles.compare.test.ts) calls every method with random arguments and never
  * reaches these functions' real logic, so here each family gets a fleet built the way the server sends it (systems
  * an array indexed from 0, the fields stripForJson publishes) and a seeded sequence of the calls the page makes:
@@ -14,14 +14,15 @@
  *   - JumpEngine: abduction orders (targeting, power level, remove, continue, the static continueAbductions);
  *   - Stealth / MineStealth: detection and reveal answers across phases and viewers.
  *
- * Both worlds come from support/classFiles.ts (model + class files); the collaborators are replaced by logging stubs
- * answering from a seeded hash of the call, so results, thrown errors, call logs and state compare step by step.
+ * The TS world comes from support/classFiles.ts (model + class files); the collaborators are replaced by logging stubs
+ * answering from a seeded hash of the call, so results, thrown errors, call logs and state are recorded step by step.
  */
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { digest, legacyClassWorld, tsClassWorld } from './support/classFiles';
+import { digest, tsClassWorld } from './support/classFiles';
 import { outcome as plainOutcome, toPlain } from './support/plain';
 import { createRandom } from './support/random';
+import { expectRecordedForAll } from './support/recorded';
 import { summarise } from './support/recorder';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -31,6 +32,7 @@ type Rand = ReturnType<typeof createRandom>;
 const FILE = 'client/model/system/baseSystems.js';
 const EXTRA = ['client/model/system/defensive.js'];
 const SEEDS = 80;
+const SHOWN = 2; // seeds written out per family (the rest as a digest): ~100 KB in all
 const FAMILIES = ['elint', 'cncMarines', 'cncTriad', 'hangar', 'jump', 'stealth'] as const;
 
 type Stats = Record<string, number>;
@@ -129,15 +131,13 @@ function install(c: Ctx, game: Game): void {
     if (game.fighterMissions) W.fighterMissions = { iniativeModifier: fn('fighterMissions.iniativeModifier', (ship) => [0, 0, 0, -60, 5][h('fm', [ship]) % 5]) };
 }
 
-function withWorlds(seed: number, run: (c: Ctx) => void, stats?: Stats): { legacy: unknown[]; ts: unknown[] } {
-    const L = legacyClassWorld(seed, [FILE], EXTRA);
-    const lc: Ctx = { W: L.W, log: L.log, seed, gd: null, trace: [] };
-    run(lc);
+function tsRun(seed: number, run: (c: Ctx) => void, stats?: Stats): unknown[] {
     const T = tsClassWorld(seed, [FILE], EXTRA);
     const tc: Ctx = { W: T.W, log: T.log, seed, gd: null, trace: [], stats };
     try { run(tc); } finally { delete T.W.officers; delete T.W.fighterMissions; T.restore(); }
-    return { legacy: toPlain(lc.trace) as unknown[], ts: toPlain(tc.trace) as unknown[] };
+    return toPlain(tc.trace) as unknown[];
 }
+
 
 const clone = <T>(v: T): T => (v === undefined ? v : JSON.parse(JSON.stringify(v)));
 
@@ -574,14 +574,15 @@ for (const family of FAMILIES) {
     describe(`baseSystems.js ${family}`, () => {
         const stats: Stats = {};
         let steps = 0;
-        for (let seed = 1; seed <= SEEDS; seed++) {
-            it(`seed ${seed}: same results, errors, calls and state, step by step`, () => {
-                const { legacy, ts } = withWorlds(seed, SCENARIOS[family](seed), stats);
-                steps += legacy.length;
-                expect(ts.length).toBe(legacy.length);
-                for (let i = 0; i < legacy.length; i++) expect(ts[i], `step ${i}`).toEqual(legacy[i]);
-            });
-        }
+        it('every seed: results, errors, calls and state, step by step', async () => {
+            const traces: unknown[][] = [];
+            for (let seed = 1; seed <= SEEDS; seed++) {
+                const ts = tsRun(seed, SCENARIOS[family](seed), stats);
+                traces.push(ts);
+                steps += ts.length;
+            }
+            await expectRecordedForAll(`basesystems-command.${family}`, traces, (t) => t, SHOWN);
+        });
         it('guards: the scenarios reached the branches, with both outcomes', () => {
             if (process.env.BASESYSTEMS_STATS) fs.appendFileSync(process.env.BASESYSTEMS_STATS, `${family} ${steps} ${JSON.stringify(stats)}\n`);
             expect(steps).toBeGreaterThan(SEEDS * 5);

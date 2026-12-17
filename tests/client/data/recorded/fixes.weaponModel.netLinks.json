@@ -1,0 +1,6 @@
+[
+{"ok":{"result":{"ok":[]},"refusals":[]}},
+{"ok":{"result":{"ok":[]},"refusals":[]}},
+{"ok":{"result":{"ok":[]},"refusals":[]}},
+{"ok":{"result":{"ok":[{"q":1,"r":0,"team":1,"shipId":1},{"q":2,"r":0,"team":1,"shipId":1}]},"refusals":[]}}
+]

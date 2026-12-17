@@ -9,7 +9,7 @@
  */
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { loadPortedFiles } from '../../source/public/client-ts/publish';
-import { loadJQuery, loadSeedRandom } from './support/legacyWorld';
+import { loadJQuery, loadSeedRandom } from './support/pageGlobals';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;

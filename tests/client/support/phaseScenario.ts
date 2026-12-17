@@ -1,13 +1,12 @@
 /**
- * The phase-strategy comparison harness (TYPESCRIPT_CLIENT_LOG.md, batches 13 and 14), shared by
+ * The phase-strategy harness (TYPESCRIPT_CLIENT_LOG.md, batches 13 and 14), shared by
  * phase.compare.test.ts and deployment.compare.test.ts: a fleet fixture, a recorder world for every
  * still-legacy collaborator, the payload variants, and the scenario that drives one strategy through
  * construct / activate / every handler / every method / update / done / deactivate. An `Extension`
  * adds answers, gamedata fields, globals and extra scenario steps for a particular strategy.
  */
 import { vi } from 'vitest';
-import { loadPortedFiles } from '../../../source/public/client-ts/publish';
-import { createLegacyWorld, type LegacyWorld } from './legacyWorld';
+import type { PageGlobals } from './pageGlobals';
 import { forInKeys, outcome, toPlain } from './plain';
 import { createRecorder, summarise } from './recorder';
 
@@ -21,8 +20,8 @@ export interface Extension {
     answers?: (ships: Any[], state: State) => Record<string, unknown>;
     gamedata?: (ships: Any[]) => object;
     globals?: (make: (path: string) => Any, log: unknown[]) => Record<string, unknown>;
-    before?: (C: LegacyWorld, w: Any, out: Record<string, unknown>) => void;
-    after?: (C: LegacyWorld, w: Any, out: Record<string, unknown>) => void;
+    before?: (C: PageGlobals, w: Any, out: Record<string, unknown>) => void;
+    after?: (C: PageGlobals, w: Any, out: Record<string, unknown>) => void;
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -171,7 +170,7 @@ export function payloads(ships: Any[]) {
     return [p1, p2, p3, p4];
 }
 
-export function scenario(C: LegacyWorld, w: ReturnType<typeof world>, log: unknown[], state: State, ships: Any[], STRATEGIES: string[], PHASE: Record<string, number>, ext_: Extension = {}) {
+export function scenario(C: PageGlobals, w: ReturnType<typeof world>, log: unknown[], state: State, ships: Any[], STRATEGIES: string[], PHASE: Record<string, number>, ext_: Extension = {}) {
     const out: Record<string, unknown> = {};
     if (ext_.before) ext_.before(C, w, out);
     out.statics = toPlain([
@@ -234,48 +233,4 @@ export function scenario(C: LegacyWorld, w: ReturnType<typeof world>, log: unkno
     }
     if (ext_.after) ext_.after(C, w, out);
     return out;
-}
-
-/**
- * Run the scenario over the given strategies in both worlds - the legacy files in a sandbox, then the TS
- * ports published on window - with fake timers, the same DOM and the same fixture. Returns both results
- * (the recorder log under `log`). Call inside a test that restores timers and mocks afterwards.
- */
-export function compareStrategies(FILES: string[], STRATEGIES: string[], PHASE: Record<string, number>, ext_: Extension = {}) {
-    vi.useFakeTimers();
-    vi.setSystemTime(1_700_000_000_000);
-    const state: State = { hex: false, vortexOpen: true, gateOpen: false, coarse: false };
-
-    document.body.innerHTML = DOM;
-    const legacyLog: unknown[] = [];
-    const legacyShips = fleet();
-    ext_.ships?.(legacyShips);
-    const lw = world(legacyLog, state, legacyShips, ext_);
-    const legacy = createLegacyWorld(FILES, {
-        document, $: window.$, jQuery: window.$, Date, CustomEvent: window.CustomEvent,
-        setTimeout: (...a: Parameters<typeof setTimeout>) => setTimeout(...a), clearTimeout: (id: number) => clearTimeout(id),
-        setInterval: (...a: Parameters<typeof setInterval>) => setInterval(...a), clearInterval: (id: number) => clearInterval(id),
-        dispatchEvent: (event: Event) => { legacyLog.push(['dispatchEvent', event.type]); return true; },
-        console: { log: (...a: unknown[]) => legacyLog.push(['console.log', String(a[0])]), warn: (...a: unknown[]) => legacyLog.push(['console.warn', String(a[0])]), error: (...a: unknown[]) => legacyLog.push(['console.error', String(a[0])]) },
-        ...lw.globals
-    });
-    const legacyResult: Record<string, unknown> = scenario(legacy, lw, legacyLog, state, legacyShips, STRATEGIES, PHASE, ext_);
-    legacyResult.log = toPlain(legacyLog);
-
-    vi.setSystemTime(1_700_000_000_000);
-    document.body.innerHTML = DOM;
-    const tsLog: unknown[] = [];
-    const tsShips = fleet();
-    ext_.ships?.(tsShips);
-    const tw = world(tsLog, state, tsShips, ext_);
-    Object.assign(window, tw.globals);
-    vi.spyOn(window, 'dispatchEvent').mockImplementation((event: Event) => { tsLog.push(['dispatchEvent', event.type]); return true; });
-    vi.spyOn(console, 'log').mockImplementation((...a: unknown[]) => { tsLog.push(['console.log', String(a[0])]); });
-    vi.spyOn(console, 'warn').mockImplementation((...a: unknown[]) => { tsLog.push(['console.warn', String(a[0])]); });
-    vi.spyOn(console, 'error').mockImplementation((...a: unknown[]) => { tsLog.push(['console.error', String(a[0])]); });
-    loadPortedFiles(FILES, window);
-    const tsResult: Record<string, unknown> = scenario(window as unknown as LegacyWorld, tw, tsLog, state, tsShips, STRATEGIES, PHASE, ext_);
-    tsResult.log = toPlain(tsLog);
-
-    return { legacyResult, tsResult };
 }

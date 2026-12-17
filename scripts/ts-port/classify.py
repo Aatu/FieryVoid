@@ -133,7 +133,7 @@ def plan_block(b, lines):
     b['superComment'] = pc.group(4) or ''
     if pc.group(2) != b['baseName']:
         # --other-parent (classes batch 13): these parents' constructors only call Weapon (Torpedo: Ballistic, which only
-        # calls Weapon), so calling one and inheriting another runs the same constructor; tests/client/classParents.test.ts guards it.
+        # calls Weapon), so calling one and inheriting another runs the same constructor; (ts-client-fixes fixed the 11 such weapons; fixes.parents.test.ts checks none are left.)
         if OTHER_PARENT and pc.group(2).replace('window.', '') in WEAPON_ONLY_PARENTS:
             b['superComment'] = f' // legacy calls {pc.group(2).replace("window.", "")} here (same constructor, classParents.test.ts){b["superComment"]}'
         else:

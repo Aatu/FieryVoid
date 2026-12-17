@@ -1,18 +1,20 @@
 /**
- * Legacy vs TS: Animation and the particle system (ParticleEmitterContainer, BaseParticle,
- * StarParticle, ParticleEmitter, StarParticleEmitter, ParticleAnimation). Each world gets its own
- * recording fake THREE; particle buffers are compared by digest; randomness goes through the real
- * vendored seedrandom in both worlds, so seeded colours must match exactly.
+ * Animation and the particle system (ParticleEmitterContainer, BaseParticle, ParticleEmitter, ParticleAnimation; the
+ * starfield's StarParticle / StarParticleEmitter are dropped from the TS client, see publish.ts DROPPED_GLOBALS),
+ * against a recorded run (data/recorded/particles.scenario.json, recorded while still compared with the legacy client,
+ * so it holds what legacy did, plus two TS-only emitter details: the pixelRatio uniform and userData.raiseIn3D).
+ * A recording fake THREE; randomness goes through the real vendored seedrandom, so seeded colours are exact.
  */
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { loadPortedFiles } from '../../source/public/client-ts/publish';
 import { createFakeRenderer } from './support/fakeThree';
-import { createLegacyWorld, loadSeedRandom, runInWorld, type LegacyWorld } from './support/legacyWorld';
+import { loadSeedRandom, type PageGlobals } from './support/pageGlobals';
 import { forInKeys, outcome, toPlain } from './support/plain';
+import { expectRecorded } from './support/recorded';
 
 const A = 'client/renderer/animationStrategy/animation/';
-const FILES = ['Animation', 'ParticleEmitterContainer', 'BaseParticle', 'StarParticle', 'ParticleEmitter', 'StarParticleEmitter', 'ParticleAnimation'].map((n) => `${A}${n}.js`);
-const SHADERS = ['effectVertexShader', 'effectFragmentShader', 'starVertexShader', 'starFragmentShader']
+const FILES = ['Animation', 'ParticleEmitterContainer', 'BaseParticle', 'ParticleEmitter', 'ParticleAnimation'].map((n) => `${A}${n}.js`);
+const SHADERS = ['effectVertexShader', 'effectFragmentShader']
     .map((id) => `<script type="x-shader" id="${id}">/* ${id} */</script>`).join('');
 
 let realRandom: () => number;
@@ -28,7 +30,7 @@ afterEach(() => {
 });
 
 /** The scenario, run identically in each world. */
-function scenario(C: LegacyWorld, seed: (s: unknown) => void, log: unknown[]) {
+function scenario(C: PageGlobals, seed: (s: unknown) => void, log: unknown[]) {
     const out: Record<string, unknown> = {};
     const scene = { added: [] as unknown[], removed: [] as unknown[], add(o: { id: number }) { this.added.push(o.id); }, remove(o: { id: number }) { this.removed.push(o.id); } };
 
@@ -58,15 +60,6 @@ function scenario(C: LegacyWorld, seed: (s: unknown) => void, log: unknown[]) {
     out.emitter = { emitter: toPlain(emitter), defaultFree: defaultEmitter.free.length, defaultPosition: toPlain(defaultEmitter.mesh.position), doneCalls, particleIndex: particle.index, free: emitter.free.slice(-5) };
     emitter.cleanUp();
 
-    const stars = new C.StarParticleEmitter(scene, 12);
-    const star = stars.getParticle();
-    star.setPosition({ x: 3, y: 4, z: 5 }).setParallaxFactor(0.25).setSineFrequency(120).setSineAmplitude(0.4).setColor({ r: 1, g: 1, b: 1 });
-    stars.render(1, 3, 3, 4, 2);  // zoom 2: leaves the projection alone
-    const matrixAtZoom2 = toPlain(stars.particleMaterial.uniforms.customMatrix.value);
-    stars.render(1, 2, 3, 4, 1);  // zoom 1: rebuilds the camera projection
-    out.stars = { stars: toPlain(stars), matrixAtZoom2 };
-    stars.cleanUp();
-
     // Container: a pool that grows when its emitters run out.
     const container = new C.ParticleEmitterContainer(scene, 3);
     const owner1 = { name: 'a1' }, owner2 = { name: 'a2' };
@@ -87,7 +80,7 @@ function scenario(C: LegacyWorld, seed: (s: unknown) => void, log: unknown[]) {
     const zeroSeed = new C.ParticleAnimation(container, 0);
     out.particleAnimation = { pa: toPlain(pa), colours: toPlain(colours), fixed: toPlain(fixed), unseeded: unseeded.seed, zeroSeed: zeroSeed.seed, keys: forInKeys(pa) };
 
-    out.shapes = Object.fromEntries(['Animation', 'ParticleEmitterContainer', 'BaseParticle', 'StarParticle', 'ParticleEmitter', 'StarParticleEmitter', 'ParticleAnimation']
+    out.shapes = Object.fromEntries(['Animation', 'ParticleEmitterContainer', 'BaseParticle', 'ParticleEmitter', 'ParticleAnimation']
         .map((name) => [name, { name: C[name].name, protoKeys: Object.keys(C[name].prototype), ownConstructor: Object.prototype.hasOwnProperty.call(C[name].prototype, 'constructor') }]));
     out.scene = { added: scene.added, removed: scene.removed };
     out.log = toPlain(log);
@@ -95,31 +88,26 @@ function scenario(C: LegacyWorld, seed: (s: unknown) => void, log: unknown[]) {
 }
 
 describe('Animation and the particle system', () => {
-    it('build the same buffers, objects and seeded colours as the legacy files', () => {
+    it('build the recorded buffers, objects and seeded colours', async () => {
         document.body.innerHTML = SHADERS;
-
-        const legacyFake = createFakeRenderer();
-        const legacy = createLegacyWorld(['client/lib/seedRandom.js', 'client/mathlib.js', ...FILES], {
-            THREE: legacyFake.THREE, document, webglScene: { width: 1280, height: 806 }
-        });
-        const legacyResult = scenario(legacy, (s) => runInWorld(legacy, `Math.seedrandom(${JSON.stringify(s)})`), legacyFake.log);
 
         const tsFake = createFakeRenderer();
         window.THREE = tsFake.THREE as unknown as typeof window.THREE;
         window.webglScene = { width: 1280, height: 806 } as unknown as Window['webglScene'];
-        const target = {} as LegacyWorld;
+        const target = {} as PageGlobals;
         loadPortedFiles(FILES, target as unknown as Window);
-        (window as unknown as LegacyWorld).ParticleEmitter = target.ParticleEmitter; // the container's default, read from window
+        (window as unknown as PageGlobals).ParticleEmitter = target.ParticleEmitter; // the container's default, read from window
         const tsResult = scenario(target, (s) => (Math as unknown as { seedrandom(s: unknown): void }).seedrandom(s), tsFake.log);
+        await expectRecorded(tsResult, 'particles.scenario');
 
-        expect((legacyResult.log as unknown[]).length).toBeGreaterThan(50); // guard: it really built things
-        for (const key of Object.keys(legacyResult)) {
-            expect(tsResult[key], `scenario part "${key}"`).toEqual(legacyResult[key]);
-        }
+        expect((tsResult.log as unknown[]).length).toBeGreaterThan(50); // guard: it really built things
+        // TS-only: the pixelRatio uniform (effect particles scaled by the pixel ratio) and the 3D-view mark are there.
+        expect(JSON.stringify(tsResult.emitter)).toContain('"pixelRatio"');
+        expect(JSON.stringify(tsResult.emitter)).toContain('"raiseIn3D":true');
     });
 
     it('Animation stays callable the legacy way (Base.call(this)) - an ES class would throw', () => {
-        const target = {} as LegacyWorld;
+        const target = {} as PageGlobals;
         window.THREE = createFakeRenderer().THREE as unknown as typeof window.THREE;
         loadPortedFiles([FILES[0]!], target as unknown as Window);
         const self: Record<string, unknown> = {};

@@ -57,12 +57,12 @@ export function createParticleClasses(target: Window) {
 
                 if (system) {
                     //check if weapon is eligible for called shot!
-                    if (!legacyBareGlobal('weaponManager').canWeaponCall(legacyBareGlobal('weapon'))) continue;
+                    if (!legacyBareGlobal('weaponManager').canWeaponCall(this)) continue;
 
                     // When the system is a subsystem, make all damage go through
                     // the parent.
                     while (system.parentId > 0) {
-                        system = window.shipManager.systems.getSystem(legacyBareGlobal('ship'), system.parentId) as ShipSystem; // TYPE-ODDITY: assumes the parent system exists
+                        system = window.shipManager.systems.getSystem(target, system.parentId) as ShipSystem; // ts-client-fixes: the called system is the target's (legacy read an undeclared `ship`, as weaponManager names the target) // TYPE-ODDITY: assumes the parent system exists
                     }
 
                     calledid = system.id;
@@ -138,12 +138,12 @@ export function createParticleClasses(target: Window) {
 
                 if (system) {
                     //check if weapon is eligible for called shot!
-                    if (!legacyBareGlobal('weaponManager').canWeaponCall(legacyBareGlobal('weapon'))) continue;
+                    if (!legacyBareGlobal('weaponManager').canWeaponCall(this)) continue;
 
                     // When the system is a subsystem, make all damage go through
                     // the parent.
                     while (system.parentId > 0) {
-                        system = window.shipManager.systems.getSystem(legacyBareGlobal('ship'), system.parentId) as ShipSystem; // TYPE-ODDITY: assumes the parent system exists
+                        system = window.shipManager.systems.getSystem(target, system.parentId) as ShipSystem; // ts-client-fixes: the called system is the target's (legacy read an undeclared `ship`, as weaponManager names the target) // TYPE-ODDITY: assumes the parent system exists
                     }
 
                     calledid = system.id;
@@ -211,12 +211,12 @@ export function createParticleClasses(target: Window) {
 
                 if (system) {
                     //check if weapon is eligible for called shot!
-                    if (!legacyBareGlobal('weaponManager').canWeaponCall(legacyBareGlobal('weapon'))) continue;
+                    if (!legacyBareGlobal('weaponManager').canWeaponCall(this)) continue;
 
                     // When the system is a subsystem, make all damage go through
                     // the parent.
                     while (system.parentId > 0) {
-                        system = window.shipManager.systems.getSystem(legacyBareGlobal('ship'), system.parentId) as ShipSystem; // TYPE-ODDITY: assumes the parent system exists
+                        system = window.shipManager.systems.getSystem(target, system.parentId) as ShipSystem; // ts-client-fixes: the called system is the target's (legacy read an undeclared `ship`, as weaponManager names the target) // TYPE-ODDITY: assumes the parent system exists
                     }
 
                     calledid = system.id;
@@ -306,12 +306,12 @@ export function createParticleClasses(target: Window) {
 
                 if (system) {
                     //check if weapon is eligible for called shot!
-                    if (!legacyBareGlobal('weaponManager').canWeaponCall(legacyBareGlobal('weapon'))) continue;
+                    if (!legacyBareGlobal('weaponManager').canWeaponCall(this)) continue;
 
                     // When the system is a subsystem, make all damage go through
                     // the parent.
                     while (system.parentId > 0) {
-                        system = window.shipManager.systems.getSystem(legacyBareGlobal('ship'), system.parentId) as ShipSystem; // TYPE-ODDITY: assumes the parent system exists
+                        system = window.shipManager.systems.getSystem(target, system.parentId) as ShipSystem; // ts-client-fixes: the called system is the target's (legacy read an undeclared `ship`, as weaponManager names the target) // TYPE-ODDITY: assumes the parent system exists
                     }
 
                     calledid = system.id;
@@ -544,12 +544,12 @@ export function createParticleClasses(target: Window) {
 
                 if (system) {
                     //check if weapon is eligible for called shot!
-                    if (!legacyBareGlobal('weaponManager').canWeaponCall(legacyBareGlobal('weapon'))) continue;
+                    if (!legacyBareGlobal('weaponManager').canWeaponCall(this)) continue;
 
                     // When the system is a subsystem, make all damage go through
                     // the parent.
                     while (system.parentId > 0) {
-                        system = window.shipManager.systems.getSystem(legacyBareGlobal('ship'), system.parentId) as ShipSystem; // TYPE-ODDITY: assumes the parent system exists
+                        system = window.shipManager.systems.getSystem(target, system.parentId) as ShipSystem; // ts-client-fixes: the called system is the target's (legacy read an undeclared `ship`, as weaponManager names the target) // TYPE-ODDITY: assumes the parent system exists
                     }
 
                     calledid = system.id;
@@ -1120,12 +1120,12 @@ export function createParticleClasses(target: Window) {
 
                 if (system) {
                     //check if weapon is eligible for called shot!
-                    if (!legacyBareGlobal('weaponManager').canWeaponCall(legacyBareGlobal('weapon'))) continue;
+                    if (!legacyBareGlobal('weaponManager').canWeaponCall(this)) continue;
 
                     // When the system is a subsystem, make all damage go through
                     // the parent.
                     while (system.parentId > 0) {
-                        system = window.shipManager.systems.getSystem(legacyBareGlobal('ship'), system.parentId) as ShipSystem; // TYPE-ODDITY: assumes the parent system exists
+                        system = window.shipManager.systems.getSystem(target, system.parentId) as ShipSystem; // ts-client-fixes: the called system is the target's (legacy read an undeclared `ship`, as weaponManager names the target) // TYPE-ODDITY: assumes the parent system exists
                     }
 
                     calledid = system.id;

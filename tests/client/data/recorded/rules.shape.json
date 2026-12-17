@@ -1,0 +1,6 @@
+{
+"simultaneousMovementRule": ["getShipCategoryIndex","isActiveMovementShip","getMovementGroup","isNotYetMovedShip"],
+"damageManager": ["getDamage","getTurnDestroyed"],
+"playerManager": ["isOccupiedSlot","getPlayerInSlot","isInGame","getSlotById"],
+"gameInfoManager": ["prepare"]
+}

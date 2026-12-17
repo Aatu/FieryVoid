@@ -164,14 +164,21 @@ export interface ShipMovementUI {
     pivotArrowTint(element: El, redline: boolean, plain: string): string | undefined;
     turnArrowTint(element: El, snap: boolean, plain: string): string | undefined;
     drawChargeReticle: ArtOverlay;
-    reposition(position: Point, heading: number): void;
+    /** transform (3D view): a CSS transform laying the UI flat on the board (flatOverlay.ts) in place of rotate(heading); heading then turns only the figures. */
+    reposition(position: Point, heading: number, transform?: string): void;
     drawUIimage(canvas: CanvasRenderingContext2D, path: string, s: number, angle: number, box: number, tint?: string | null, after?: ArtOverlay | null): void;
     drawUIElement(e: El, x: number, y: number, s: number, dis: number, angle: number, path: string, canvasid: string, shipHeading: number, hit?: number, tint?: string | null, after?: ArtOverlay | null): void;
     hide(): void;
     show(): void;
 }
 
+/** The flat transform reposition last set on the movement UI (3D view), so a change of it alone redraws. */
+const flatTransform = new WeakMap<HTMLElement, string | undefined>();
+
 export function createUI(): { shipMovement: ShipMovementUI } {
+/* The image each canvas drew last: a load that fires after a later draw of the same canvas began paints nothing (legacy let a late
+   image from an earlier draw paint over the later one). */
+const latestImage = new WeakMap<CanvasRenderingContext2D, HTMLImageElement>();
 return {
 
     shipMovement: {
@@ -749,7 +756,7 @@ return {
 
             //GRAVTIC TURN RIGHT
             let graviticTurnRight = window.UI.shipMovement.graviticTurnRightElement;
-            if (window.shipManager.movement.canGraviticTurn(ship, false)) {
+            if (window.shipManager.movement.canGraviticTurn(ship, true)) {
                 window.UI.shipMovement.drawUIElement(graviticTurnRight, pos.x, pos.y, s, dis * 1.4, angle, "img/graviticTurnRight1.png", "graviticTurnRightCanvas", shipHeading);
             } else {
                 graviticTurnRight.hide();
@@ -1291,16 +1298,23 @@ return {
             canvas.restore();
         },
 
-        reposition: function reposition(position: Point, heading: number) {
+        reposition: function reposition(position: Point, heading: number, transform?: string) {
             let element = window.UI.shipMovement.uiElement;
 
             let currentPosition = window.UI.shipMovement.currentPosition;
 
-            if (currentPosition && currentPosition.x === position.x && currentPosition.y === position.y && window.UI.shipMovement.currentHeading === heading) {
+            if (currentPosition && currentPosition.x === position.x && currentPosition.y === position.y && window.UI.shipMovement.currentHeading === heading
+                && flatTransform.get(element[0]!) === transform) {
                 return;
             }
+            flatTransform.set(element[0]!, transform);
 
-            element.css("top", position.y + "px").css("left", position.x + "px").css("transform", "rotate(" + heading + "deg)");
+            if (transform) {
+                // 3D view (TS only): flat on the board - the transform places it, from the viewport's corner
+                element.css("top", "0px").css("left", "0px").css("transform-origin", "0 0").css("transform", transform);
+            } else {
+                element.css("transform-origin", "").css("top", position.y + "px").css("left", position.x + "px").css("transform", "rotate(" + heading + "deg)");
+            }
             window.jQuery(".speedvalue.value").css("transform", "rotate(" + -heading + "deg)").css("display", "block");
 
             //align jinking value with player:
@@ -1325,8 +1339,10 @@ return {
         drawUIimage: function drawUIimage(canvas: CanvasRenderingContext2D, path: string, s: number, angle: number, box: number, tint?: string | null, after?: ArtOverlay | null) {
             let img = new Image();
             img.src = path;
+            if (canvas) latestImage.set(canvas, img); //getCanvas is null for an unknown id (drawUIElement)
 
             window.$(img).on("load", function () {
+                if (canvas && latestImage.get(canvas) !== img) return; //a later draw of this canvas is under way
                 window.graphics.clearSmallCanvas(canvas);
                 window.graphics.drawAndRotate(canvas, box, box, s * 2, s * 2, angle, img);
                 if (tint) {

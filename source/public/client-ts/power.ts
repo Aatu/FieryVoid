@@ -514,7 +514,7 @@ export function createShipPower() {
 				let currWeb = getSystemAt(ship, i);
 				if (currWeb.name == "PakmaraPlasmaWeb") { //only Plasma Webs  are of interest 
 					for (const currFireOrder of items(currWeb.fireOrders)) {
-						if (((currFireOrder.firingMode as Any) == "2") && (window.shipManager.power.getBoost(currWeb) == 0)) { // TYPE-ODDITY: a number compared to a string
+						if ((currFireOrder.firingMode == 2) && (window.shipManager.power.getBoost(currWeb) == 0)) { // ts-client-fixes: firingMode is a number (serverNumbers.ts); legacy compared with "2"
 							batteryPowerRequired += 1;
 						}
 					}
@@ -556,9 +556,10 @@ export function createShipPower() {
 		array.sort(function (a, b) {
 			if (a.location < b.location) {
 				return -1;
-			} else {
+			} else if (a.location > b.location) {
 				return 1;
 			}
+			return 0; // ts-client-fixes: equal locations answered 1 both ways, so their order was left to the browser's sort
 		});
 
 		return array;
@@ -966,12 +967,13 @@ export function createShipPower() {
 			}
 		}
 
-		for (let i in system.power) {
+		// ts-client-fixes: from the end, so a removal doesn't skip the entry after it (legacy spliced while looping forward)
+		for (const i of Object.keys(system.power).reverse()) {
 			let power = itemAt(system.power, i);
 			if (power.turn != window.gamedata.turn) continue;
 
 			if (power.type == 1) {
-				system.power.splice(i as unknown as number, 1); // a for...in key (a string); splice converts it
+				system.power.splice(Number(i), 1);
 				//				return;
 			}
 		}
@@ -983,7 +985,7 @@ export function createShipPower() {
 			if (power.turn != window.gamedata.turn) continue;
 
 			if (power.type == 2) {
-				boost += power.amount;
+				boost += Number(power.amount); // ts-client-fixes: a string amount concatenated ("1" + "2" = "12")
 			}
 		}
 
@@ -996,7 +998,7 @@ export function createShipPower() {
 			if (power.turn != turn) continue;
 
 			if (power.type == 2) {
-				boost += power.amount;
+				boost += Number(power.amount); // ts-client-fixes: a string amount concatenated ("1" + "2" = "12")
 			}
 		}
 

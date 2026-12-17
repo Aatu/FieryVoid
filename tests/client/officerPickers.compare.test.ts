@@ -1,5 +1,6 @@
 /**
- * Legacy vs TS: the five officer picker popovers, client/UI/fighterMissionPicker.js (window.FighterMissionPicker),
+ * Recorded results (data/recorded/officerPickers.*.json, recorded while still compared with the legacy client, so
+ * they hold what legacy answered): the five officer picker popovers, client/UI/fighterMissionPicker.js (window.FighterMissionPicker),
  * analystPicker.js (AnalystPicker), electricianPicker.js (ElectricianPicker), luckyPicker.js (LuckyPicker) and
  * warLeaderPicker.js (WarLeaderPicker).
  *
@@ -27,10 +28,10 @@ import { createElectricianPicker } from '../../source/public/client-ts/UI/electr
 import { createFighterMissionPicker } from '../../source/public/client-ts/UI/fighterMissionPicker';
 import { createLuckyPicker } from '../../source/public/client-ts/UI/luckyPicker';
 import { createWarLeaderPicker } from '../../source/public/client-ts/UI/warLeaderPicker';
-import { createLegacyWorld } from './support/legacyWorld';
 import { outcome, toPlain } from './support/plain';
 import { createRandom } from './support/random';
 import { summarise } from './support/recorder';
+import { expectRecorded, expectRecordedForAll } from './support/recorded';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -380,19 +381,6 @@ function drive(world: World, fx: Fixture, seed: number, steps: number): Snap[] {
 interface Result { snaps: Snap[]; log: unknown[]; stats: Record<string, number>; shape: unknown }
 const shapeOf = (P: Record<PName, Any>) => NAMES.map((n) => Object.keys(P[n]).map((k) => [k, typeof P[n][k], P[n][k].length]));
 
-function runLegacy(seed: number, steps: number): Result {
-    const env: Env = { log: [], stats: {} };
-    active = env;
-    document.body.innerHTML = '';
-    const fx = makeFixture(seed);
-    const C = makeCollaborators(fx);
-    const W = createLegacyWorld(FILES, { ...C, document });
-    const P = Object.fromEntries(NAMES.map((n) => [n, W[n]])) as Record<PName, Any>;
-    const snaps = drive({ P, set: (k, v) => { W[k] = v; } }, fx, seed, steps);
-    document.body.innerHTML = '';
-    return { snaps, log: env.log, stats: env.stats, shape: shapeOf(P) };
-}
-
 function runTs(seed: number, steps: number): Result {
     const env: Env = { log: [], stats: {} };
     active = env;
@@ -422,21 +410,21 @@ const STEPS = 120;
 const totals: Record<string, number> = {};
 
 describe('client/UI officer pickers (fighterMission, analyst, electrician, lucky, warLeader)', () => {
-    it('publish the same members', () => {
-        const legacy = runLegacy(1, 0), ts = runTs(1, 0);
-        expect(toPlain(ts.shape)).toEqual(toPlain(legacy.shape));
+    it('publish the same members', async () => {
+        const ts = runTs(1, 0);
+        await expectRecorded(toPlain(ts.shape), 'officerPickers.shape');
     });
 
-    it.each(SEEDS)('seed %i: same results, DOM, open state, calls and fixture state after every step', (seed) => {
-        const legacy = runLegacy(seed, STEPS);
-        const ts = runTs(seed, STEPS);
-        const n = Math.min(legacy.snaps.length, ts.snaps.length);
-        for (let i = 0; i < n; i++) expect(toPlain(ts.snaps[i]), `step ${i}`).toEqual(toPlain(legacy.snaps[i]));
-        expect(ts.snaps.length).toBe(legacy.snaps.length);
-        ts.log.forEach((entry, i) => expect([i, entry]).toEqual([i, legacy.log[i]]));
-        expect(ts.log.length).toBe(legacy.log.length);
-        for (const [k, v] of Object.entries(legacy.stats)) totals[k] = (totals[k] ?? 0) + v;
-        totals.calls = (totals.calls ?? 0) + legacy.log.length;
+    it('every seed: results, DOM, open state, calls and fixture state after every step', async () => {
+        await expectRecordedForAll('officerPickers.seeds', SEEDS, (seed) => {
+            const ts = runTs(seed, STEPS);
+            for (const [k, v] of Object.entries(ts.stats)) totals[k] = (totals[k] ?? 0) + v;
+            totals.calls = (totals.calls ?? 0) + ts.log.length;
+            return { snaps: toPlain(ts.snaps), log: ts.log };
+        }, 0); // a seed is far too big to write out: digests
+        // One seed written out for readable diffs (its first steps, then its log; the rest as a digest).
+        const first = runTs(SEEDS[0]!, STEPS);
+        await expectRecordedForAll('officerPickers.firstSeed', [...(toPlain(first.snaps) as unknown[]), ...first.log], (e) => e, 20);
     });
 
     it('guards: opens of every picker, refusals, row clicks, choices, closes, onDone, few throws', () => {

@@ -1,0 +1,22 @@
+{
+"id": 7,
+"name": "Mines",
+"flight": false,
+"signature": 8,
+"detectedSignature": 8,
+"mineType": "DEW",
+"systems": [{"id":1,"name":"structure","armour":3,"data":{}},{"id":2,"name":"ProximityMine","minDamage":12,"maxDamage":14,"data":{"Damage":"12-14"}},{"id":3,"name":"CaptorMine","minDamage":10,"maxDamage":10,"range":4,"data":{"Damage":10,"Range":4}},{"id":4,"name":"ammoMagazine","output":8,"data":{"Special":"Technical system.<br>Total rounds: 8/32<br> - Vedas-A: 3<br>- Antimine Missile: 2<br>- Vedas-B: 2<br>- Vedas-C: 1"}}],
+"enhancementOptions": [["GUNSIGHT","GUNSIGHT name",1,10,1,0],["MINE_ACC","MINE_ACC name",1,10,1,0],["MINE_ARM","MINE_ARM name",1,10,1,0],["MINE_DMG","MINE_DMG name",2,10,1,0],["MINE_RANG","MINE_RANG name",1,10,1,0],["MINE_SIGN","MINE_SIGN name",3,10,1,0],["AMMO_Z","AMMO_Z name",2,10,1,0],["MINE_AML","MINE_AML name",3,10,1,0],["MINE_BML","MINE_BML name",2,10,1,0],["MINE_CML","MINE_CML name",1,10,1,0]],
+"enhancementsApplied": true,
+"enhancementTooltip": "GUNSIGHT name<br>MINE_ACC name<br>MINE_ARM name<br>MINE_DMG name (2)<br>MINE_RANG name<br>MINE_SIGN name (3)<br>AMMO_Z name (2)<br>MINE_AML name (3)<br>MINE_BML name (2)<br>MINE_CML name",
+"ammoZEnh": true,
+"gunsightEnh": true,
+"mineAccEnh": true,
+"ammoAMLEnh": true,
+"mineArmEnh": true,
+"ammoBMLEnh": true,
+"ammoCMLEnh": true,
+"mineDmgEnh": true,
+"mineRangEnh": true,
+"mineSignEnh": true
+}

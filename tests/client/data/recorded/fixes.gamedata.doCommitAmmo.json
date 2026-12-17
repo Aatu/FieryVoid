@@ -1,0 +1,10 @@
+[
+["phase 5, all fine",{"result":{"ok":"~undefined"},"log":["submit"]}],
+["phase 5, ship overdraws",{"result":{"ok":false},"log":["error The following units are trying to fire more ordnance than available (see Ammunition Magazine):<br><span class=\"ship-name clickable\" data-shipid=\"1\">U1 (C)</span><br>You need to reduce number of shots (or change mode) before you can commit the turn."]}],
+["phase 5, flight overdraws",{"result":{"ok":false},"log":["error The following units are trying to fire more ordnance than available (see Ammunition Magazine):<br><span class=\"ship-name clickable\" data-shipid=\"2\">U2 (C)</span><br>You need to reduce number of shots (or change mode) before you can commit the turn."]}],
+["phase 5, no magazines",{"result":{"ok":"~undefined"},"log":["submit"]}],
+["phase 3, all fine",{"result":{"ok":"~undefined"},"log":["submit"]}],
+["phase 3, ship overdraws",{"result":{"ok":false},"log":["error The following units are trying to fire more ordnance than available (see Ammunition Magazine):<br><span class=\"ship-name clickable\" data-shipid=\"1\">U1 (C)</span><br>You need to reduce number of shots (or change mode) before you can commit the turn."]}],
+["phase 3, flight overdraws",{"result":{"ok":false},"log":["error The following units are trying to fire more ordnance than available (see Ammunition Magazine):<br><span class=\"ship-name clickable\" data-shipid=\"2\">U2 (C)</span><br>You need to reduce number of shots (or change mode) before you can commit the turn."]}],
+["phase 3, no magazines",{"result":{"ok":"~undefined"},"log":["submit"]}]
+]

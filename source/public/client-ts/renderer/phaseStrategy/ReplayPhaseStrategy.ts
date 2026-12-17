@@ -4,6 +4,7 @@
 // its prototype from PhaseStrategy's while loading, so the loader passes that in; everywhere else the
 // legacy code named PhaseStrategy at call time, so those uses read window.PhaseStrategy. Ported by the
 // checked mechanical conversion (TYPESCRIPT_CLIENT_LOG.md, batch 13).
+import { addCinematicButton, replaySettings, showBallisticMarkers, showCinematicHidden } from '../replaySettings';
 import type { EWIconContainer, PhaseStrategy, PhaseStrategyConstructor } from './PhaseStrategy';
 import type { GameData } from '../../types/gamedata';
 import type { Ship } from '../../model/ship';
@@ -37,6 +38,10 @@ export interface ReplayPhaseStrategy extends PhaseStrategy {
     setSelectShip(ship: Ship | null, payload?: BoardPayload): void; // TYPE-ODDITY: empty body; activate calls it with null
     onTogglePlayPause(payload: KeyPayload): void;
     onToggleSound(payload: KeyPayload): void;
+    /** The cinematic replay went on from a finished turn (chainNext): the next turn plays as soon as it is built. */
+    chaining: boolean;
+    /** The next turn's replay data, asked for while a cinematic turn plays. */
+    prefetched: { turn: number; data: Promise<unknown> } | null;
 }
 
 export interface ReplayPhaseStrategyConstructor {
@@ -60,13 +65,16 @@ export function createReplayPhaseStrategy(BasePhaseStrategy: PhaseStrategyConstr
         // Replay playback speed, shared by both Play and Rewind. Adjusted by the
         // −/+ Speed buttons (clamped to the REPLAY_SPEEDS range); persists across
         // play/pause/direction changes so the user's chosen speed sticks for the
-        // whole replay.
-        this.replaySpeed = 1;
+        // whole replay. The simultaneous replay starts at SIMULTANEOUS_SPEED.
+        this.replaySpeed = defaultSpeed();
 
         // Direction the spacebar resumes in. AnimationStrategy.pause() discards
         // goingBack, so we remember the last running direction here: spacebar
         // pause records it, spacebar play replays in it (defaults to forward).
         this.lastDirectionForward = true;
+
+        this.chaining = false;
+        this.prefetched = null;
     } as unknown as ReplayPhaseStrategyConstructor;
 
     ReplayPhaseStrategy.prototype = Object.create(BasePhaseStrategy.prototype);
@@ -109,6 +117,8 @@ export function createReplayPhaseStrategy(BasePhaseStrategy: PhaseStrategyConstr
         // For in-turn replays, consumeGamedata above re-uses the existing icons via
         // updateBallisticIcon and so never re-shows them — re-show them explicitly here.
         this.ballisticIconContainer.show();
+        showBallisticMarkers(this.ballisticIconContainer); // not in the simultaneous replay
+        showCinematicHidden(this.shipIconContainer, this.ballisticIconContainer); // the jump points' arrows, the area weapons' areas
 
         activatePause.call(this);
 
@@ -156,6 +166,7 @@ export function createReplayPhaseStrategy(BasePhaseStrategy: PhaseStrategyConstr
     ReplayPhaseStrategy.prototype.deactivate = function (this: ReplayPhaseStrategy) {
         window.PhaseStrategy.prototype.deactivate.call(this, true);
         window.gamedata.replay = false;
+        showCinematicHidden(this.shipIconContainer, this.ballisticIconContainer); // back for the game
         /* '', NOT 'block'. The bar is display:flex in the stylesheet, and so is the
            container this line used to target - a literal 'block' would have left the element
            in normal flow rather than restoring the rule, quietly breaking the flex column
@@ -227,12 +238,19 @@ export function createReplayPhaseStrategy(BasePhaseStrategy: PhaseStrategyConstr
             toFiringPhase: toFiringPhase.bind(this)
         }).activate();
         this.replayUI.setSpeed(this.replaySpeed);
+        // the "Simultaneous" box beside the controls (replaySettings.ts): switching it replays the turn in the new mode
+        addCinematicButton(() => replayTurnAgain.call(this));
     };
 
     ReplayPhaseStrategy.prototype.render = function (this: ReplayPhaseStrategy, coordinateConverter: CoordinateConverter, scene: Scene, zoom: number) {
         window.PhaseStrategy.prototype.render.call(this, coordinateConverter, scene, zoom);
 
         if (this.animationStrategy && this.animationStrategy.isDone && this.animationStrategy.isDone()) {
+            // the cinematic replay: a turn played to its end goes on to the next (not one paused there, or rewound)
+            if (replaySettings.simultaneous && !this.loading && !this.animationStrategy.isPaused() && !this.animationStrategy.goingBack) {
+                chainNext.call(this);
+                return;
+            }
             activatePause.call(this);
         }
     };
@@ -276,7 +294,9 @@ export function createReplayPhaseStrategy(BasePhaseStrategy: PhaseStrategyConstr
     }
 
     function toFiringPhase(this: ReplayPhaseStrategy) {
-        this.animationStrategy.toFiringPhase();
+        // the cinematic replay: "End" - the end of the turn (movement and fire play together there)
+        if (replaySettings.simultaneous && typeof this.animationStrategy.endTime === 'number') this.animationStrategy.goToTime(this.animationStrategy.endTime);
+        else this.animationStrategy.toFiringPhase();
         resetAudio.call(this);
         window.combatLog.critsShown = {}; //Empty crits shown array
         window.combatLog.critAnimations = {}; //Empty crit animations shown array
@@ -398,9 +418,18 @@ export function createReplayPhaseStrategy(BasePhaseStrategy: PhaseStrategyConstr
             //without needing the user to tab away and back.
             this.allBallistics = window.weaponManager.getAllFireOrdersForAllShipsForTurn(this.gamedata.turn, 'ballistic');
             this.ballisticIconContainer.consumeGamedata(this.gamedata, this.shipIconContainer, this.allBallistics);
+            showBallisticMarkers(this.ballisticIconContainer);
+            showCinematicHidden(this.shipIconContainer, this.ballisticIconContainer); // the jump points' arrows, the area weapons' areas
             this.changeAnimationStrategy(new window.ReplayAnimationStrategy(this.gamedata, this.shipIconContainer, window.webglScene.scene,
-                window.ReplayAnimationStrategy.type.INFORMATIVE, this.ballisticIconContainer)); //the container: drifting terrain's hexes follow it
+                replaySettings.simultaneous ? window.ReplayAnimationStrategy.type.PHASE : window.ReplayAnimationStrategy.type.INFORMATIVE,
+                this.ballisticIconContainer)); //the container: drifting terrain's hexes follow it
             this.replayUI.setTurn(this.replayTurn);
+            // the cinematic replay: the next turn asked for while this one plays; went on to from the last, it plays
+            if (replaySettings.simultaneous) {
+                if (this.chaining) startChainedTurn.call(this);
+                prefetchNext.call(this);
+            }
+            this.chaining = false;
         } else {
             if (!this.animationStrategy) {
                 this.changeAnimationStrategy(new window.IdleAnimationStrategy(this.shipIconContainer, this.gamedata.turn));
@@ -436,6 +465,8 @@ export function createReplayPhaseStrategy(BasePhaseStrategy: PhaseStrategyConstr
     // slowest→fastest; 1× is the default. Both Play and Rewind use the chosen
     // rate (multiplier <1 slows playback, >1 speeds it up).
     let REPLAY_SPEEDS = [0.25, 0.5, 1, 2, 4, 8];
+    /** The simultaneous replay's starting speed (one of REPLAY_SPEEDS). */
+    const SIMULTANEOUS_SPEED = 0.5;
 
     // Play (forward=true) and Rewind (forward=false). Both run at the current
     // replaySpeed; speedMultiplier 1 is identical to the old play()/back().
@@ -566,7 +597,27 @@ export function createReplayPhaseStrategy(BasePhaseStrategy: PhaseStrategyConstr
         requestReplayGamedata.call(this);
     }
 
-    // Changing the replayed turn must wipe both combat-log surfaces: the printed
+    // The Cinematic button switched: the same turn again, built in the new mode (as a turn step does).
+    function replayTurnAgain(this: ReplayPhaseStrategy) {
+        if (this.loading) {
+            return;
+        }
+
+        clearCombatLogs();
+        this.lastDirectionForward = true;
+        // the mode's own default speed (the player can change it as before)
+        this.replaySpeed = defaultSpeed();
+        this.replayUI.setSpeed(this.replaySpeed);
+        activatePause.call(this);
+        requestReplayGamedata.call(this);
+    }
+
+    /** The replay's starting speed: SIMULTANEOUS_SPEED in the simultaneous replay, else 1. */
+    function defaultSpeed(): number {
+        return replaySettings.simultaneous ? SIMULTANEOUS_SPEED : 1;
+    }
+
+        // Changing the replayed turn must wipe both combat-log surfaces: the printed
     // log (#LogActual via showCurrent) and the live replay messages (.logentry in
     // #log via onTurnStart). Otherwise the previous turn's entries linger and the
     // new turn's replay log renders over the top of them.
@@ -592,7 +643,9 @@ export function createReplayPhaseStrategy(BasePhaseStrategy: PhaseStrategyConstr
                 gamedata.parseServerData(data); 
                 //New section called at this point so that ballisticIcons can be rendered during Replay - DK 10/24  
                 this.allBallistics = weaponManager.getAllFireOrdersForAllShipsForTurn(gamedata.turn, 'ballistic');		
-                this.ballisticIconContainer.consumeGamedata(this.gamedata, this.shipIconContainer, this.allBallistics);         		
+                this.ballisticIconContainer.consumeGamedata(this.gamedata, this.shipIconContainer, this.allBallistics);
+                showBallisticMarkers(this.ballisticIconContainer);
+                showCinematicHidden(this.shipIconContainer, this.ballisticIconContainer); // the jump points' arrows, the area weapons' areas
                 stopLoading.call(this);
             }.bind(this),
             error: ajaxInterface.errorAjax
@@ -629,6 +682,22 @@ export function createReplayPhaseStrategy(BasePhaseStrategy: PhaseStrategyConstr
     function requestReplayGamedata(this: ReplayPhaseStrategy) {
         startLoading.call(this);
 
+        // "All turns": this turn's data asked for while the turn before it played
+        const prefetched = this.prefetched;
+        this.prefetched = null;
+        if (prefetched && prefetched.turn === this.replayTurn) {
+            const turn = this.replayTurn;
+            prefetched.data.then((data) => {
+                if (turn !== this.replayTurn) return; // moved on meanwhile
+                applyReplayData.call(this, data);
+                stopLoading.call(this);
+            }, () => {
+                stopLoading.call(this);
+                if (turn === this.replayTurn) requestReplayGamedata.call(this); // asked again, the usual way
+            });
+            return;
+        }
+
         window.ajaxInterface.ajaxWithRetry({
             type: 'GET',
             url: 'replay.php',
@@ -639,25 +708,68 @@ export function createReplayPhaseStrategy(BasePhaseStrategy: PhaseStrategyConstr
                 time: new Date().getTime()
             },
             success: function (this: ReplayPhaseStrategy, data: Any) {
-                window.gamedata.parseServerData(data);
-                window.gamedata.replay = true;
-                // New section so ballisticIcons render during Replay
-                this.allBallistics = window.weaponManager.getAllFireOrdersForAllShipsForTurn(
-                    window.gamedata.turn,
-                    'ballistic'
-                );
-
-                this.ballisticIconContainer.consumeGamedata(
-                    this.gamedata,
-                    this.shipIconContainer,
-                    this.allBallistics
-                );
+                applyReplayData.call(this, data);
             }.bind(this),
             error: window.ajaxInterface.errorAjax,
             complete: function (this: ReplayPhaseStrategy) {
                 stopLoading.call(this);
             }.bind(this)
         });
+    }
+
+    /** A turn's replay data (replay.php) taken in: the board and the ballistics set to it. */
+    function applyReplayData(this: ReplayPhaseStrategy, data: Any) {
+        window.gamedata.parseServerData(data);
+        window.gamedata.replay = true;
+        // New section so ballisticIcons render during Replay
+        this.allBallistics = window.weaponManager.getAllFireOrdersForAllShipsForTurn(
+            window.gamedata.turn,
+            'ballistic'
+        );
+
+        this.ballisticIconContainer.consumeGamedata(
+            this.gamedata,
+            this.shipIconContainer,
+            this.allBallistics
+        );
+        showBallisticMarkers(this.ballisticIconContainer);
+        showCinematicHidden(this.shipIconContainer, this.ballisticIconContainer); // the jump points' arrows, the area weapons' areas
+    }
+
+    /* THE CINEMATIC REPLAY GOES ON THROUGH THE TURNS: each turn played to its end goes on to the next (render ->
+       chainNext) and plays without pausing, the combat log adding on rather than clearing; the next turn's data is
+       asked for as soon as a turn is built (prefetchNext), so it is there when the turn ends. After the last turn it
+       stops, as a turn does. The step-by-step replay stops at each turn's end, as before. */
+
+    /** A chained turn is built: it plays, and the next one is asked for. */
+    function startChainedTurn(this: ReplayPhaseStrategy) {
+        this.lastDirectionForward = true;
+        this.animationStrategy.fastSeek(this.replaySpeed, true);
+        syncPlayPause.call(this);
+    }
+
+    function prefetchNext(this: ReplayPhaseStrategy) {
+        const turn = this.replayTurn + 1;
+        if (turn > getInitialReplayTurn.call(this) || this.prefetched?.turn === turn) return;
+        const query = new URLSearchParams({ turn: String(turn), gameid: String(this.gamedata.gameid), time: String(Date.now()) });
+        const data = fetch('replay.php?' + query.toString(), { credentials: 'same-origin' }).then((r) => {
+            if (!r.ok) throw new Error('replay.php ' + r.status);
+            return r.json();
+        });
+        data.catch(() => undefined); // a failure is handled where it is used (asked again then)
+        this.prefetched = { turn, data };
+    }
+
+    /** A cinematic turn has ended: on to the next, playing, or, after the last, paused there. */
+    function chainNext(this: ReplayPhaseStrategy) {
+        if (this.replayTurn >= getInitialReplayTurn.call(this)) {
+            activatePause.call(this);
+            return;
+        }
+        this.replayTurn++;
+        this.chaining = true;
+        activatePause.call(this);
+        requestReplayGamedata.call(this);
     }
 
     function requestPlayableGamedata(this: ReplayPhaseStrategy) {

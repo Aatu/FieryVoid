@@ -1,0 +1,17 @@
+[
+["HyachComputer","",["Beta","Gamma","Gamma"]],
+["HyachComputer","Alpha",["Beta","Gamma","Gamma"]],
+["HyachComputer","Beta",["Gamma","Alpha","Alpha"]],
+["HyachComputer","Gamma",["Alpha","Beta","Beta"]],
+["HyachComputer","Nowhere",["Alpha","Beta","Beta"]],
+["HyachSpecialists","",["Beta","Gamma","Gamma"]],
+["HyachSpecialists","Alpha",["Beta","Gamma","Gamma"]],
+["HyachSpecialists","Beta",["Gamma","Alpha","Alpha"]],
+["HyachSpecialists","Gamma",["Alpha","Beta","Beta"]],
+["HyachSpecialists","Nowhere",["Alpha","Beta","Beta"]],
+["ThirdspaceShieldGenerator","",["Beta","Gamma","Gamma"]],
+["ThirdspaceShieldGenerator","Alpha",["Beta","Gamma","Gamma"]],
+["ThirdspaceShieldGenerator","Beta",["Gamma","Alpha","Alpha"]],
+["ThirdspaceShieldGenerator","Gamma",["Alpha","Beta","Beta"]],
+["ThirdspaceShieldGenerator","Nowhere",["Alpha","Beta","Beta"]]
+]

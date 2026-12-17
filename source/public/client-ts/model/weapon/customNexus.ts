@@ -31,6 +31,13 @@ export function createCustomNexusClasses(target: Window) {
     legacyPrototype(NexusAdvKineticBoxLauncher, ['constructor']);
 
 
+    class NexusChaffLauncherOrig extends target.Weapon {
+        constructor(json: WeaponData, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(NexusChaffLauncherOrig, ['constructor']);
+
     class NexusChaffLauncher extends target.Weapon {
         constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
@@ -87,9 +94,9 @@ export function createCustomNexusClasses(target: Window) {
     }
     legacyPrototype(NexusLightProjectorArray, ['constructor']);
 
-    class NexusParticleBolter extends target.Weapon {
+    class NexusParticleBolter extends target.Particle {
         constructor(json: WeaponData, ship: Ship) {
-            super(json, ship); // legacy calls Particle here (same constructor, classParents.test.ts)
+            super(json, ship); // ts-client-fixes: Particle (legacy called one parent and inherited another)
         }
     }
     legacyPrototype(NexusParticleBolter, ['constructor']);
@@ -1145,16 +1152,16 @@ export function createCustomNexusClasses(target: Window) {
     }
     legacyPrototype(NexusWaterCaster, ['constructor']);
 
-    class NexusLtEnhPlasmaFtr extends target.Weapon {
+    class NexusLtEnhPlasmaFtr extends target.Plasma {
         constructor(json: WeaponData, ship: Ship) {
-            super(json, ship); // legacy calls Plasma here (same constructor, classParents.test.ts)
+            super(json, ship); // ts-client-fixes: Plasma (legacy called one parent and inherited another)
         }
     }
     legacyPrototype(NexusLtEnhPlasmaFtr, ['constructor']);
 
-    class NexusSmallXrayLaser extends target.Weapon {
+    class NexusSmallXrayLaser extends target.Laser {
         constructor(json: WeaponData, ship: Ship) {
-            super(json, ship); // legacy calls Plasma here (same constructor, classParents.test.ts)
+            super(json, ship); // ts-client-fixes: Laser (legacy called one parent and inherited another)
         }
     }
     legacyPrototype(NexusSmallXrayLaser, ['constructor']);
@@ -1355,12 +1362,8 @@ export function createCustomNexusClasses(target: Window) {
     AmmoMissileRackD.prototype = Object.create(Ballistic.prototype);
     AmmoMissileRackD.prototype.constructor = AmmoMissileRackD;
     */
-    class LaserArray extends target.Weapon {
-        constructor(json: WeaponData, ship: Ship) {
-            super(json, ship);
-        }
-    }
-    legacyPrototype(LaserArray, ['constructor']);
+    // ts-client-fixes: legacy also defines LaserArray here; customDevelopment.js (identical, loaded after this file on
+    // both pages) wins, so this copy was dead and is gone.
 
     class TestGun1 extends target.Weapon {
         constructor(json: WeaponData, ship: Ship) {
@@ -1411,5 +1414,5 @@ export function createCustomNexusClasses(target: Window) {
     }
     legacyPrototype(TestGun7, ['constructor']);
 
-    return { NexusKineticBoxLauncher, NexusRangedKineticBoxLauncher, NexusAdvKineticBoxLauncher, NexusChaffLauncher, NexusLightDefenseGun, NexusParticleProjectorFtr, NexusParticleProjectorLight, NexusParticleProjectorHeavy, NexusParticleAgitator, NexusProjectorArray, NexusLightProjectorArray, NexusParticleBolter, NexusGasGun, NexusCIDS, NexusRCIDS, NexusACIDS, NexusAutocannon, NexusAutocannonFtr, NexusDualParticleBeam, NexusCoilgun, NexusHeavyCoilgun, NexusDualSlugCannon, NexusAssaultCannon, NexusAssaultCannonBattery, NexusHeavyAssaultCannon, NexusHeavyAssaultCannonBattery, NexusDualXRayLaser, NexusFletchletteGun, NexusHeavyChemicalLaser, NexusHeavyFletchletteGun, NexusHeavyLaserCutter, NexusHeavyParticleArray, NexusHeavyPlasmaGun, NexusHeavyXRayLaser, NexusImpactor, NexusImprovedParticleBeam, NexusInterceptLaser, NexusIonBeam, NexusLargeRocket, NexusLightAssaultCannon, NexusMedAssaultCannon, NexusLightAssaultCannonBattery, NexusLightChemicalLaser, NexusLightCoilgun, NexusLightGasGun, NexusLightGasGunFtr, NexusLightGaussCannon, NexusLightLaserCutter, NexusLightMatterGun, NexusLightParticleArray, NexusLightPlasmaGun, NexusXRayLaser, NexusLightXRayLaser, NexusMatterGun, NexusMediumAttackLaser, NexusLightAttackLaser, NexusMediumChemicalLaser, NexusMedChemicalLaserFtr, NexusMediumPlasmaGun, NexusMicroCannon, NexusMinigun, NexusMinigunFtr, NexusMiniRocket, NexusParticleArray, NexusParticleBolt, NexusPlasmaBombRack, NexusPointDefenseLaser, NexusShatterGun, NexusShatterGunFtr, NexusSpiker, NexusStandardRocket, NexusTwinBolt, NexusTwinParticleBeam, NexusTwinXRayLaser, NexusUltralightRailgun, NexusDartInterceptor, NexusStableDart, NexusStreakInterceptor, NexusStableStreak, NexusGatlingParticleArray, NexusLightBurstBeam, NexusEarlyRocket, NexusSmallEarlyRocket, NexusLargeEarlyRocket, NexusSwarmTorpedo, NexusRangedSwarmTorpedo, NexusHeavySwarmTorpedo, NexusInterceptorArray, NexusDualInterceptLaser, NexusLargeDefenseLaser, NexusAutocannonDefender, NexusLightChargeCannon, NexusChargeCannon, NexusProtector, NexusHeavyPlasmaCharge, LightGatlingGun, NexusFighterArray, NexusMauler, AmmoMag, NexusLightMagGun, NexusHeavyChargedPlasmaGun, NexusChargedPlasmaGun, NexusLaserSpear, NexusHeavyLaserSpear, NexusIonGun, NexusTwinIonGun, NexusLightIonGun, NexusLightIonBolter, NexusIonBolter, NexusDefensePulsar, NexusEarlyPlasmaWave, NexusRangedEarlyPlasmaWave, NexusRangedPlasmaWave, NexusParticleGrid, NexusParticleGridFtr, NexusIndustrialLaser, NexusBoltTorpedo, NexusRangedBoltTorpedo, NexusLightIndustrialLaser, NexusLightSentryGun, NexusMedSentryGun, NexusHeavySentryGun, NexusAutogun, NexusLaserMissile, NexusHeavyLaserMissile, NexusFighterTorpedoLauncher, NexusLtPlasmaTorpedo, NexusHeavyEnhPlasma, NexusMedEnhPlasma, NexusLightEnhPlasma, TestGun, TestGun2, LightParticleBeamFtr, HvyParticleGunFtr, StdParticleBeamFtr, TwinArrayFtr, TAFtr8, MedPlasmaCannonFtr, MatterCannonFtr, MCFtr8, BattleLaserFtr, GatlingGunFtr, NexusTestBlaster, NexusAntifighterLauncher, NexusDefenseGun, NexusWaterCaster, NexusLtEnhPlasmaFtr, NexusSmallXrayLaser, NexusPlasmaCharge, NexusPlasmaChargeThrust, NexusRAMLauncher, NexusLightMaser, NexusHeavyMaser, NexusLightRadCannon, LtPlasmaCannonFtr, NexusRailgunAccelerator, NexusSandCaster, MultiDefenseLauncher, LaserArray, TestGun1, TestGun2a, TestGun3, TestGun4, TestGun5, TestGun6, TestGun7 };
+    return { NexusKineticBoxLauncher, NexusRangedKineticBoxLauncher, NexusAdvKineticBoxLauncher, NexusChaffLauncherOrig, NexusChaffLauncher, NexusLightDefenseGun, NexusParticleProjectorFtr, NexusParticleProjectorLight, NexusParticleProjectorHeavy, NexusParticleAgitator, NexusProjectorArray, NexusLightProjectorArray, NexusParticleBolter, NexusGasGun, NexusCIDS, NexusRCIDS, NexusACIDS, NexusAutocannon, NexusAutocannonFtr, NexusDualParticleBeam, NexusCoilgun, NexusHeavyCoilgun, NexusDualSlugCannon, NexusAssaultCannon, NexusAssaultCannonBattery, NexusHeavyAssaultCannon, NexusHeavyAssaultCannonBattery, NexusDualXRayLaser, NexusFletchletteGun, NexusHeavyChemicalLaser, NexusHeavyFletchletteGun, NexusHeavyLaserCutter, NexusHeavyParticleArray, NexusHeavyPlasmaGun, NexusHeavyXRayLaser, NexusImpactor, NexusImprovedParticleBeam, NexusInterceptLaser, NexusIonBeam, NexusLargeRocket, NexusLightAssaultCannon, NexusMedAssaultCannon, NexusLightAssaultCannonBattery, NexusLightChemicalLaser, NexusLightCoilgun, NexusLightGasGun, NexusLightGasGunFtr, NexusLightGaussCannon, NexusLightLaserCutter, NexusLightMatterGun, NexusLightParticleArray, NexusLightPlasmaGun, NexusXRayLaser, NexusLightXRayLaser, NexusMatterGun, NexusMediumAttackLaser, NexusLightAttackLaser, NexusMediumChemicalLaser, NexusMedChemicalLaserFtr, NexusMediumPlasmaGun, NexusMicroCannon, NexusMinigun, NexusMinigunFtr, NexusMiniRocket, NexusParticleArray, NexusParticleBolt, NexusPlasmaBombRack, NexusPointDefenseLaser, NexusShatterGun, NexusShatterGunFtr, NexusSpiker, NexusStandardRocket, NexusTwinBolt, NexusTwinParticleBeam, NexusTwinXRayLaser, NexusUltralightRailgun, NexusDartInterceptor, NexusStableDart, NexusStreakInterceptor, NexusStableStreak, NexusGatlingParticleArray, NexusLightBurstBeam, NexusEarlyRocket, NexusSmallEarlyRocket, NexusLargeEarlyRocket, NexusSwarmTorpedo, NexusRangedSwarmTorpedo, NexusHeavySwarmTorpedo, NexusInterceptorArray, NexusDualInterceptLaser, NexusLargeDefenseLaser, NexusAutocannonDefender, NexusLightChargeCannon, NexusChargeCannon, NexusProtector, NexusHeavyPlasmaCharge, LightGatlingGun, NexusFighterArray, NexusMauler, AmmoMag, NexusLightMagGun, NexusHeavyChargedPlasmaGun, NexusChargedPlasmaGun, NexusLaserSpear, NexusHeavyLaserSpear, NexusIonGun, NexusTwinIonGun, NexusLightIonGun, NexusLightIonBolter, NexusIonBolter, NexusDefensePulsar, NexusEarlyPlasmaWave, NexusRangedEarlyPlasmaWave, NexusRangedPlasmaWave, NexusParticleGrid, NexusParticleGridFtr, NexusIndustrialLaser, NexusBoltTorpedo, NexusRangedBoltTorpedo, NexusLightIndustrialLaser, NexusLightSentryGun, NexusMedSentryGun, NexusHeavySentryGun, NexusAutogun, NexusLaserMissile, NexusHeavyLaserMissile, NexusFighterTorpedoLauncher, NexusLtPlasmaTorpedo, NexusHeavyEnhPlasma, NexusMedEnhPlasma, NexusLightEnhPlasma, TestGun, TestGun2, LightParticleBeamFtr, HvyParticleGunFtr, StdParticleBeamFtr, TwinArrayFtr, TAFtr8, MedPlasmaCannonFtr, MatterCannonFtr, MCFtr8, BattleLaserFtr, GatlingGunFtr, NexusTestBlaster, NexusAntifighterLauncher, NexusDefenseGun, NexusWaterCaster, NexusLtEnhPlasmaFtr, NexusSmallXrayLaser, NexusPlasmaCharge, NexusPlasmaChargeThrust, NexusRAMLauncher, NexusLightMaser, NexusHeavyMaser, NexusLightRadCannon, LtPlasmaCannonFtr, NexusRailgunAccelerator, NexusSandCaster, MultiDefenseLauncher, TestGun1, TestGun2a, TestGun3, TestGun4, TestGun5, TestGun6, TestGun7 };
 }

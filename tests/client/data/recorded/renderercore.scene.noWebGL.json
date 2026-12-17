@@ -1,0 +1,20 @@
+[
+{"ok":["new","THREE.Scene",[]]},
+{"ok":["$","$(#pagecontainer)"]},
+{"ok":["$(#pagecontainer).width"]},
+{"ok":["$","$(#pagecontainer)"]},
+{"ok":["$(#pagecontainer).height"]},
+{"ok":["call","CC.init",[800,600]]},
+{"ok":["call","PD.init",["<CC>","<THREE.Scene#1>"]]},
+{"ok":["new","THREE.OrthographicCamera",[-400,400,300,-300,-1000,1000]]},
+{"ok":["camera",[-400,400,300,-300,-1000,1000]]},
+{"ok":["new","THREE.Vector3",[0,0,500]]},
+{"ok":["call","CC.setCamera",[{"position":{"x":0,"y":0},"updateProjectionMatrix":"fn:anonymous","setPosition":"<THREE.Vector3#2>"}]]},
+{"ok":["new","THREE.WebGLRenderer",[{"alpha":true,"antialias":true,"stencil":true}]]},
+{"ok":["confirm.error","<b>The game map can't be displayed.</b><br>This browser couldn't start WebGL, the graphics system Fiery Void uses to draw the map. Things to try:<ul><li>Turn on hardware acceleration in your browser settings, then restart the browser.</li><li>Update your graphics drivers.</li><li>Try a different browser.</li></ul>OK goes back to the games list.<span class=\"details\">Error creating WebGL context. (WebGL 2: unavailable, WebGL 1: available)</span>","fn:anonymous"]},
+{"ok":["$","$(.confirm.error)"]},
+{"ok":["$(.confirm.error).last",[]]},
+{"ok":["$(.confirm.error).addClass",["webglUnavailable"]]},
+{"ok":["step","init",{"threw":"Error: Error creating WebGL context."}]},
+{"ok":["final",{"scene":"[function [THREE.Scene#1.name]]","camera":{"position":{"x":0,"y":0},"updateProjectionMatrix":"[function ]","setPosition":"[function [THREE.Vector3#2.name]]"},"hexGridRenderer":"[function [HG.name]]","phaseDirector":"[function [PD.name]]","coordinateConverter":"[function [CC.name]]","starField":null,"width":800,"height":600,"element":null,"initialized":false,"zoom":1,"zoomTarget":1,"draggingStartPosition":null,"lastDraggingPosition":null,"dragging":false,"draggingDistanceTreshold":20,"distanceDragged":0,"lastPinchDistance":null,"lastTouchMove":null,"framesToRender":0,"renderBurst":4}]}
+]

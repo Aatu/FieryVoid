@@ -41,10 +41,10 @@ class BrixadiiPoliceFrigateBase extends LCV{
 			$this->addPrimarySystem($sensors);
 		$this->addPrimarySystem(new Engine(3, 10, 0, 6, 3));
 
-		$this->addFrontSystem(new LightParticleProjector(2, 3, 1, 240, 60));
+		$this->addFrontSystem(new LightParticleProjector(2, 3, 1, 180, 60));
 		$this->addFrontSystem(new ParticleProjector(2, 6, 1, 300, 60));
 		$this->addFrontSystem(new ParticleProjector(2, 6, 1, 300, 60));
-		$this->addFrontSystem(new LightParticleProjector(2, 3, 1, 300, 120));
+		$this->addFrontSystem(new LightParticleProjector(2, 3, 1, 300, 180));
 	    
         $this->addPrimarySystem(new Structure(3, 27));
 	    

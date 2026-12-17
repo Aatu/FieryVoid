@@ -1,0 +1,18 @@
+[
+{"ok":["step","pos",{"ok":{"x":0,"y":0}}]},
+{"ok":["step","speed",{"ok":1}]},
+{"ok":["step","onZoom 4",{}]},
+{"ok":["step","onZoom none",{}]},
+{"ok":["step","speed",{"ok":0.25}]},
+{"ok":["step","stopped",{}]},
+{"ok":["captured","fn:bound "]},
+{"ok":["step","capture",{}]},
+{"ok":["step","captured scroll",{}]},
+{"ok":["step","release",{}]},
+{"ok":["step","scroll",{}]},
+{"ok":["step","pos",{"ok":{"x":-1,"y":9}}]},
+{"ok":["step","scrollTo no dispatch",{"threw":"TypeError: this.dispatch is not a function"}]},
+{"ok":["dispatch",{"x":11,"y":21}]},
+{"ok":["step","scrollTo",{}]},
+{"ok":["final",{"__class":"Scrolling","position":{"x":11,"y":21},"scrollingSpeed":1,"zoom":4,"dispatch":"[function ]"}]}
+]

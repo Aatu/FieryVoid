@@ -1,8 +1,9 @@
 /**
- * React UI (Phase 4): shipWindow/ShipNotesPanel and shipWindow/ShipWindowEw, legacy .js vs .tsx.
+ * React UI (Phase 4): shipWindow/ShipNotesPanel and shipWindow/ShipWindowEw (.tsx) against recorded results
+ * (data/recorded/reactShipNotesEw.*.json, recorded while still compared with the legacy .js).
  *
- * ShipNotesPanel (read-only): the datasheet rail (Flight Stats, Hangar Capacity through the real buildComplement of
- * each world, Notes with the metadata lines and the custom flag, Enhancements with the officers' line), plus the named
+ * ShipNotesPanel (read-only): the datasheet rail (Flight Stats, Hangar Capacity through the real buildComplement,
+ * Notes with the metadata lines and the custom flag, Enhancements with the officers' line), plus the named
  * exports ManoeuvreStats (blueprint and live figures, framed and bare), EnhancementsPanel, officerSummaryLine and the
  * StatsIcon glyph. Each piece renders inside its own error boundary so one crash does not hide the others.
  *
@@ -16,11 +17,10 @@
 import * as React from 'react';
 import { StyleSheetManager } from 'styled-components';
 import { afterAll, describe, expect, it, vi } from 'vitest';
-import LegacyNotes, * as LegacyNotesModule from 'legacyReact/shipWindow/ShipNotesPanel';
 import TsNotes, * as TsNotesModule from '../../source/public/client-ts/UI/reactJs/shipWindow/ShipNotesPanel';
-import LegacyEw, * as LegacyEwModule from 'legacyReact/shipWindow/ShipWindowEw';
 import TsEw, * as TsEwModule from '../../source/public/client-ts/UI/reactJs/shipWindow/ShipWindowEw';
 import { createRandom } from './support/random';
+import { expectRecorded, expectRecordedForAll } from './support/recorded';
 import { runComponent, snapshotText, type ComponentRun, type ComponentScenario, type LogEntry, type Step, type WorldTools } from './support/reactHarness';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -79,13 +79,22 @@ class Boundary extends React.Component<{ name: string; children?: React.ReactNod
     }
 }
 
-function expectSameRuns(seedLabel: string, expected: ComponentRun, actual: ComponentRun) {
-    expect(actual.errors, `${seedLabel}: errors`).toEqual(expected.errors);
-    expect(actual.calls, `${seedLabel}: outgoing calls`).toEqual(expected.calls);
-    expect(actual.snapshots.length).toBe(expected.snapshots.length);
-    expected.snapshots.forEach((snapshot, i) => {
-        expect(actual.snapshots[i]?.dom, `${seedLabel}: DOM after ${snapshot.label}`).toEqual(snapshot.dom);
-    });
+/** What a run's recording holds. */
+const view = (run: ComponentRun) => ({
+    errors: run.errors,
+    calls: run.calls,
+    snapshots: run.snapshots.map((x) => ({ label: x.label, dom: x.dom ?? null }))
+});
+
+/** Every seed's TS run against its recording (`shown` seeds written out, the rest as a digest). */
+async function recordRuns(name: string, seeds: number, Component: React.ComponentType<Any>, scenarioOf: (seed: number) => ComponentScenario, shown: number): Promise<ComponentRun[]> {
+    const runs: ComponentRun[] = [];
+    await expectRecordedForAll(name, Array.from({ length: seeds }, (_, i) => i + 1), (seed) => {
+        const run = runComponent(Component, scenarioOf(seed));
+        runs.push(run);
+        return view(run);
+    }, shown);
+    return runs;
 }
 
 // ══ ShipNotesPanel ══════════════════════════════════════════════════════════════════════════════
@@ -236,7 +245,9 @@ function notesView(M: Any) {
         return inHost(React.createElement('div', null, ...parts));
     };
 }
-const LegacyNotesView = notesView(LegacyNotesModule);
+/** Seeds written out (the rest as a digest). */
+const NOTES_SHOWN = 10;
+const EW_SHOWN = 6;
 const TsNotesView = notesView(TsNotesModule);
 
 function notesScenario(seed: number): ComponentScenario {
@@ -252,22 +263,14 @@ function notesScenario(seed: number): ComponentScenario {
 }
 
 describe('ShipNotesPanel: rail, ManoeuvreStats, EnhancementsPanel, officerSummaryLine', () => {
-    it('exports the same names', () => {
-        expect(Object.keys(TsNotesModule).sort()).toEqual(Object.keys(LegacyNotesModule).sort());
+    it('export names (recorded)', async () => {
         expect(TsNotes).toBeTypeOf('function');
-        expect(LegacyNotes).toBeTypeOf('function');
+        await expectRecorded(Object.keys(TsNotesModule).sort(), 'reactShipNotesEw.notesExports');
     });
 
-    it('matches legacy on 1,500 seeded ships, managers and officers', async () => {
-        const seeds = Number(process.env.NOTES_SEEDS ?? 1500);
-        const runs: ComponentRun[] = [];
-        for (let seed = 1; seed <= seeds; seed++) {
-            const s = notesScenario(seed);
-            const expected = runComponent(LegacyNotesView, s);
-            const actual = runComponent(TsNotesView, s);
-            expectSameRuns(`notes seed ${seed}`, expected, actual);
-            runs.push(expected);
-        }
+    it('1,500 seeded ships, managers and officers', async () => {
+        const seeds = 1500;
+        const runs = await recordRuns('reactShipNotesEw.notes', seeds, TsNotesView, notesScenario, NOTES_SHOWN);
         const doms = runs.map((r) => JSON.stringify(r.snapshots[0]?.dom ?? null));
         const texts = runs.map((r) => snapshotText(r.snapshots[0]?.dom));
         const count = (xs: string[], s: string) => xs.filter((x) => x.includes(s)).length;
@@ -362,7 +365,6 @@ function ewWrapped(Component: React.ComponentType<Any>): React.ComponentType<Any
         return inHost(React.createElement('div', handlers, React.createElement(Component, props)));
     };
 }
-const LegacyEwWrapped = ewWrapped(LegacyEw);
 const TsEwWrapped = ewWrapped(TsEw);
 
 const panelOf = (c: HTMLElement) => c.firstElementChild?.firstElementChild as HTMLElement | null;
@@ -409,20 +411,13 @@ function ewScenario(seed: number): ComponentScenario {
 }
 
 describe('ShipWindowEw: rows, target and range hovers, clicks and unmount', () => {
-    it('exports the same names', () => {
-        expect(Object.keys(TsEwModule).sort()).toEqual(Object.keys(LegacyEwModule).sort());
+    it('export names (recorded)', async () => {
+        await expectRecorded(Object.keys(TsEwModule).sort(), 'reactShipNotesEw.ewExports');
     });
 
-    it('matches legacy on 2,000 seeded ships, EW entries, manager answers and pointer sequences', async () => {
-        const seeds = Number(process.env.EW_SEEDS ?? 2000);
-        const runs: ComponentRun[] = [];
-        for (let seed = 1; seed <= seeds; seed++) {
-            const s = ewScenario(seed);
-            const expected = runComponent(LegacyEwWrapped, s);
-            const actual = runComponent(TsEwWrapped, s);
-            expectSameRuns(`ew seed ${seed}`, expected, actual);
-            runs.push(expected);
-        }
+    it('2,000 seeded ships, EW entries, manager answers and pointer sequences', async () => {
+        const seeds = 2000;
+        const runs = await recordRuns('reactShipNotesEw.ew', seeds, TsEwWrapped, ewScenario, EW_SHOWN);
         const doms = runs.map((r) => JSON.stringify(r.snapshots[0]?.dom ?? null));
         const texts = runs.map((r) => snapshotText(r.snapshots[0]?.dom));
         const count = (xs: string[], s: string) => xs.filter((x) => x.includes(s)).length;
@@ -452,17 +447,15 @@ describe('ShipWindowEw: rows, target and range hovers, clicks and unmount', () =
         (globalThis as Any).__ewGuards = guards;
     });
 
-    it('publishes the same window.EW_LABEL_COLORS on load', async () => {
+    it('publishes window.EW_LABEL_COLORS on load (recorded)', async () => {
         const read = async (path: string) => {
             delete (window as Any).EW_LABEL_COLORS;
             vi.resetModules();
             await import(path);
             return (window as Any).EW_LABEL_COLORS;
         };
-        const legacy = await read('legacyReact/shipWindow/ShipWindowEw');
         const ts = await read('../../source/public/client-ts/UI/reactJs/shipWindow/ShipWindowEw');
-        expect(Object.keys(legacy ?? {}).length).toBeGreaterThan(10);
-        expect(ts).toEqual(legacy);
-        expect(Object.keys(ts)).toEqual(Object.keys(legacy));
+        expect(Object.keys(ts ?? {}).length).toBeGreaterThan(10);
+        await expectRecorded(Object.entries(ts), 'reactShipNotesEw.labelColors');
     });
 });

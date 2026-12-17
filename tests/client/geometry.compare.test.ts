@@ -1,58 +1,60 @@
 /**
- * Legacy vs TS: hexagon.Offset, hexagon.Cube, HexagonMath and coordinateConverter.
- * The legacy files are the reference (.claude/skills/ts-port/SKILL.md section 4).
+ * hexagon.Offset, hexagon.Cube, HexagonMath and coordinateConverter against recorded results
+ * (data/recorded/geometry.*.json, recorded while still compared with the legacy client, so they hold what legacy answered).
  */
 import { beforeAll, describe, expect, it } from 'vitest';
 import { coordinateConverter } from '../../source/public/client-ts/lib/coordinateConverter';
 import { HexagonMath } from '../../source/public/client-ts/lib/HexagonMath';
 import { Cube } from '../../source/public/client-ts/model/hexagon/Cube';
 import { Offset } from '../../source/public/client-ts/model/hexagon/Offset';
-import { expectSameForAll, generate } from './support/compare';
-import { createLegacyWorld, type LegacyWorld } from './support/legacyWorld';
+import { generate } from './support/compare';
+import type { PageGlobals } from './support/pageGlobals';
 import { forInKeys } from './support/plain';
+import { expectRecorded, expectRecordedForAll } from './support/recorded';
 import { createRandom } from './support/random';
 
-const FILES = [
-    'client/lib/HexagonMath.js',
-    'client/lib/coordinateConverter.js',
-    'client/mathlib.js',
-    'client/model/hexagon/Offset.js',
-    'client/model/hexagon/Cube.js'
-];
 const HEX_SIZE = 50; // game.php's inline Config
 
-let legacy: LegacyWorld;
 const ts = { hexagon: { Offset, Cube }, HexagonMath, coordinateConverter };
 
 /** Same converter state in both worlds. */
 function setUpConverters(width: number, height: number, camera: { x: number; y: number }, zoom: number): void {
-    for (const world of [legacy, ts]) {
+    for (const world of [ts]) {
         world.coordinateConverter.init(width, height);
         world.coordinateConverter.onCameraMoved({ ...camera });
         world.coordinateConverter.onZoom(zoom);
     }
 }
 
+/** The TS converter's additions for the 3D view (step 1a); null camera = the legacy arithmetic. */
+const CAMERA_KEYS = ['camera', 'setCamera', 'getGameUnitsPerPixel'];
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function withoutCamera(state: Record<string, any>) {
+    expect(state.camera ?? null).toBeNull();
+    delete state.camera;
+    return state;
+}
+
 beforeAll(() => {
-    legacy = createLegacyWorld(FILES, { Config: { HEX_SIZE } });
     window.Config = { HEX_SIZE };
     setUpConverters(1600, 900, { x: 120.5, y: -340 }, 1.25);
 });
 
 describe('object shape seen by legacy code', () => {
-    it('instances and prototypes enumerate the same keys in the same order', () => {
-        expect(forInKeys(new ts.hexagon.Offset(3, -2))).toEqual(forInKeys(new legacy.hexagon.Offset(3, -2)));
-        expect(forInKeys(new ts.hexagon.Cube(1, -3, 2))).toEqual(forInKeys(new legacy.hexagon.Cube(1, -3, 2)));
-        expect(forInKeys(ts.HexagonMath)).toEqual(forInKeys(legacy.HexagonMath));
-        expect(forInKeys(ts.coordinateConverter)).toEqual(forInKeys(legacy.coordinateConverter));
+    it('instances and prototypes enumerate the same keys in the same order', async () => {
+        const tsKeys = forInKeys(ts.coordinateConverter);
+        await expectRecorded({
+            offset: forInKeys(new ts.hexagon.Offset(3, -2)),
+            cube: forInKeys(new ts.hexagon.Cube(1, -3, 2)),
+            hexagonMath: forInKeys(ts.HexagonMath),
+            coordinateConverter: tsKeys.filter((k: string) => !CAMERA_KEYS.includes(k)),
+            cubeJson: JSON.stringify(new ts.hexagon.Cube(1.23456, -1.23456, 0)),
+            cubePrecision: ts.hexagon.Cube.PRECISION,
+            cubeStatics: Object.keys(ts.hexagon.Cube)
+        }, 'geometry.shape');
+        // TS-only (3D view step 1a, tests/client/coordinateConverterCamera.test.ts): the camera field and two methods.
+        expect(tsKeys.filter((k: string) => CAMERA_KEYS.includes(k)).sort()).toEqual([...CAMERA_KEYS].sort());
         expect(Object.keys(new ts.hexagon.Offset(1, 2))).toEqual(['q', 'r']);
-        expect(JSON.stringify(new ts.hexagon.Cube(1.23456, -1.23456, 0))).toEqual(JSON.stringify(new legacy.hexagon.Cube(1.23456, -1.23456, 0)));
-    });
-
-    it('constructors and statics match', () => {
-        expect(typeof ts.hexagon.Offset).toBe(typeof legacy.hexagon.Offset);
-        expect(ts.hexagon.Cube.PRECISION).toBe(legacy.hexagon.Cube.PRECISION);
-        expect(Object.keys(ts.hexagon.Cube)).toEqual(Object.keys(legacy.hexagon.Cube));
     });
 });
 
@@ -60,8 +62,8 @@ describe('hexagon.Offset', () => {
     const rnd = createRandom(1001);
     const hexes = generate(1500, () => rnd.hex(40));
 
-    it('neighbours, add, equals, toCube, distanceTo', () => {
-        const run = (world: LegacyWorld) => (h: { q: number; r: number }) => {
+    it('neighbours, add, equals, toCube, distanceTo', async () => {
+        const run = (world: PageGlobals) => (h: { q: number; r: number }) => {
             const a = new world.hexagon.Offset(h.q, h.r);
             const b = new world.hexagon.Offset({ q: h.r, r: h.q });
             return {
@@ -73,16 +75,16 @@ describe('hexagon.Offset', () => {
                 distance: a.distanceTo(b)
             };
         };
-        expectSameForAll('Offset', hexes, run(legacy), run(ts));
+        await expectRecordedForAll('geometry.offset', hexes, run(ts));
     });
 
-    it('non-integer and odd inputs behave the same', () => {
+    it('non-integer and odd inputs behave the same', async () => {
         const odd = [{ q: 0.5, r: 1 }, { q: 2, r: 1.5 }, { q: -0, r: 0 }, { q: NaN, r: 2 }, { q: 3, r: -1 }];
-        const run = (world: LegacyWorld) => (h: { q: number; r: number }) => {
+        const run = (world: PageGlobals) => (h: { q: number; r: number }) => {
             const a = new world.hexagon.Offset(h.q, h.r);
             return { a, neighbours: a.getNeighbours(), cube: a.toCube() };
         };
-        expectSameForAll('Offset odd', odd, run(legacy), run(ts));
+        await expectRecordedForAll('geometry.offsetOdd', odd, run(ts));
     });
 });
 
@@ -96,8 +98,8 @@ describe('hexagon.Cube', () => {
         return { x, y, z, scale: rnd.pick([0, 1, 2, -1, 0.5, 1.37]), dir: rnd.int(-1, 6) };
     });
 
-    it('construction, rounding and arithmetic', () => {
-        const run = (world: LegacyWorld) => (t: (typeof triples)[number]) => {
+    it('construction, rounding and arithmetic', async () => {
+        const run = (world: PageGlobals) => (t: (typeof triples)[number]) => {
             const C = world.hexagon.Cube;
             const c = new C(t.x, t.y, t.z);
             const r = c.round();
@@ -114,7 +116,7 @@ describe('hexagon.Cube', () => {
                 fmt: c._formatNumber(t.x * 1.000001)
             };
         };
-        expectSameForAll('Cube', triples, run(legacy), run(ts));
+        await expectRecordedForAll('geometry.cube', triples, run(ts));
     });
 });
 
@@ -122,8 +124,8 @@ describe('HexagonMath', () => {
     const sizes = [undefined, 0, 1, 25, 50, 73.5, -10];
     const counts = [0, 1, 2, 3, 10, 31, 64];
 
-    it('every method with default and explicit hex sizes', () => {
-        const run = (world: LegacyWorld) => (size: number | undefined) => {
+    it('every method with default and explicit hex sizes', async () => {
+        const run = (world: PageGlobals) => (size: number | undefined) => {
             const m = world.HexagonMath;
             return {
                 h: m.getHexHeight(size), w: m.getHexWidth(size), row: m.getHexRowHeight(size),
@@ -132,7 +134,7 @@ describe('HexagonMath', () => {
                 gw: counts.map((n) => m.getGridWidth(n)), gh: counts.map((n) => m.getGridHeight(n))
             };
         };
-        expectSameForAll('HexagonMath', sizes, run(legacy), run(ts));
+        await expectRecordedForAll('geometry.hexagonMath', sizes, run(ts));
     });
 });
 
@@ -140,8 +142,8 @@ describe('coordinateConverter', () => {
     const rnd = createRandom(1003);
     const cases = generate(2000, () => ({ p: rnd.point(), h: rnd.hex(40), cube: rnd.chance(0.3) }));
 
-    it('hex <-> game <-> viewport conversions', () => {
-        const run = (world: LegacyWorld) => (c: (typeof cases)[number]) => {
+    it('hex <-> game <-> viewport conversions', async () => {
+        const run = (world: PageGlobals) => (c: (typeof cases)[number]) => {
             const cc = world.coordinateConverter;
             const offset = new world.hexagon.Offset(c.h.q, c.h.r);
             const hexInput = c.cube ? offset.toCube() : offset;
@@ -154,32 +156,34 @@ describe('coordinateConverter', () => {
                 g2vp: cc.fromGameToViewPort(c.p)
             };
         };
-        expectSameForAll('coordinateConverter', cases, run(legacy), run(ts));
+        await expectRecordedForAll('geometry.coordinateConverter', cases, run(ts));
     });
 
-    it('state changes and derived sizes', () => {
+    it('state changes and derived sizes', async () => {
         const steps = [
             { width: 800, height: 600, camera: { x: 0, y: 0 }, zoom: 1 },
             { width: 1920, height: 1080, camera: { x: -500.25, y: 220 }, zoom: 0.5 },
             { width: 375, height: 812, camera: { x: 12, y: 13 }, zoom: 3.75 }
         ];
+        const states: unknown[] = [];
         for (const step of steps) {
             setUpConverters(step.width, step.height, step.camera, step.zoom);
-            for (const world of [legacy, ts]) world.coordinateConverter.onResize(step.width + 1, step.height - 1);
-            const read = (world: LegacyWorld) => ({
-                state: { ...world.coordinateConverter },
+            for (const world of [ts]) world.coordinateConverter.onResize(step.width + 1, step.height - 1);
+            const read = (world: PageGlobals) => ({
+                state: withoutCamera({ ...world.coordinateConverter }),
                 h: world.coordinateConverter.getHexHeightViewport(),
                 w: world.coordinateConverter.getHexWidthViewport(),
                 d: world.coordinateConverter.getHexDistance()
             });
-            expect(JSON.parse(JSON.stringify(read(ts)))).toEqual(JSON.parse(JSON.stringify(read(legacy))));
+            states.push(JSON.parse(JSON.stringify(read(ts))));
         }
+        await expectRecorded(states, 'geometry.converterState');
         setUpConverters(1600, 900, { x: 120.5, y: -340 }, 1.25);
     });
 
-    it('rejects bad input the same way', () => {
+    it('rejects bad input the same way', async () => {
         const bad = [undefined, null, 5, 'x'];
-        const run = (world: LegacyWorld) => (v: unknown) => world.coordinateConverter.fromHexToGame(v);
-        expectSameForAll('fromHexToGame bad input', bad, run(legacy), run(ts));
+        const run = (world: PageGlobals) => (v: unknown) => world.coordinateConverter.fromHexToGame(v);
+        await expectRecordedForAll('geometry.badInput', bad, run(ts));
     });
 });

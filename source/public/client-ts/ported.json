@@ -1,5 +1,5 @@
 {
-    "_comment": "Legacy files that have a TS version, per page, IN THE PAGE'S SCRIPT ORDER, with the globals each one defined. With the tsClient switch on, the page leaves these files out of the legacy bundle (bundle-legacy.js ts-mode variants, and the ?debug script lists via ClientSelector), and the TS entry runs each file's loader in publish.ts instead, in this order. tests/client/ported.test.ts checks both sides. See .claude/skills/ts-port/SKILL.md.",
+    "_comment": "The legacy client's files, per page, IN THE OLD PAGE'S SCRIPT ORDER, with the globals each one defined. The TS entry runs each file's loader in publish.ts in this order, which publishes the same globals; the legacy client itself was retired in 2026-12 (a frozen copy for the tests is in tests/client/legacy). tests/client/ported.test.ts checks the loaders against the frozen files. See .claude/skills/ts-port/SKILL.md.",
     "game": {
         "client/lib/graphics.js": [
             "graphics"
@@ -276,6 +276,7 @@
         "client/model/EdfNetLinks.js": [
             "EdfNetLinks"
         ],
+        "client/lib/seedRandom.js": [],
         "client/ajaxInterface.js": ["ajaxInterface"],
         "client/nebula.js": [
             "nebula"
@@ -920,6 +921,7 @@
             "NexusKineticBoxLauncher",
             "NexusRangedKineticBoxLauncher",
             "NexusAdvKineticBoxLauncher",
+            "NexusChaffLauncherOrig",
             "NexusChaffLauncher",
             "NexusLightDefenseGun",
             "NexusParticleProjectorFtr",
@@ -1075,7 +1077,6 @@
             "NexusRailgunAccelerator",
             "NexusSandCaster",
             "MultiDefenseLauncher",
-            "LaserArray",
             "TestGun1",
             "TestGun2a",
             "TestGun3",
@@ -1135,6 +1136,7 @@
             "EWHvyEMLaser"
         ],
         "client/model/weapon/customDevelopment.js": [
+            "LaserArray",
             "PlasmaSiegeCannon",
             "ImpHeavyLaser",
             "DirectEMine",
@@ -1884,6 +1886,7 @@
             "NexusKineticBoxLauncher",
             "NexusRangedKineticBoxLauncher",
             "NexusAdvKineticBoxLauncher",
+            "NexusChaffLauncherOrig",
             "NexusChaffLauncher",
             "NexusLightDefenseGun",
             "NexusParticleProjectorFtr",
@@ -2039,7 +2042,6 @@
             "NexusRailgunAccelerator",
             "NexusSandCaster",
             "MultiDefenseLauncher",
-            "LaserArray",
             "TestGun1",
             "TestGun2a",
             "TestGun3",
@@ -2049,6 +2051,7 @@
             "TestGun7"
         ],
         "client/model/weapon/customDevelopment.js": [
+            "LaserArray",
             "PlasmaSiegeCannon",
             "ImpHeavyLaser",
             "DirectEMine",

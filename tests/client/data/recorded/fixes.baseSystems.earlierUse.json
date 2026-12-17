@@ -1,0 +1,14 @@
+[
+["Engine",1,{"can":{"ok":false},"state":{"engines":[12,9],"reactor":10,"turncost":0.66,"turndelaycost":0.5,"defence":[15,17],"used":1}}],
+["Engine",2,{"can":{"ok":false},"state":{"engines":[12,9],"reactor":10,"turncost":0.66,"turndelaycost":0.5,"defence":[15,17],"used":1}}],
+["Engine",3,{"can":{"ok":false},"state":{"engines":[12,9],"reactor":10,"turncost":0.66,"turndelaycost":0.5,"defence":[15,17],"used":1}}],
+["Maneuvering",1,{"can":{"ok":false},"state":{"engines":[12,9],"reactor":10,"turncost":0.66,"turndelaycost":0.5,"defence":[15,17],"used":1}}],
+["Maneuvering",2,{"can":{"ok":false},"state":{"engines":[12,9],"reactor":10,"turncost":0.66,"turndelaycost":0.5,"defence":[15,17],"used":1}}],
+["Maneuvering",3,{"can":{"ok":false},"state":{"engines":[12,9],"reactor":10,"turncost":0.66,"turndelaycost":0.5,"defence":[15,17],"used":1}}],
+["Defence",1,{"can":{"ok":false},"state":{"engines":[12,9],"reactor":10,"turncost":0.66,"turndelaycost":0.5,"defence":[15,17],"used":1}}],
+["Defence",2,{"can":{"ok":false},"state":{"engines":[12,9],"reactor":10,"turncost":0.66,"turndelaycost":0.5,"defence":[15,17],"used":1}}],
+["Defence",3,{"can":{"ok":false},"state":{"engines":[12,9],"reactor":10,"turncost":0.66,"turndelaycost":0.5,"defence":[15,17],"used":1}}],
+["Power",1,{"can":{"ok":false},"state":{"engines":[12,9],"reactor":10,"turncost":0.66,"turndelaycost":0.5,"defence":[15,17],"used":1}}],
+["Power",2,{"can":{"ok":false},"state":{"engines":[12,9],"reactor":10,"turncost":0.66,"turndelaycost":0.5,"defence":[15,17],"used":1}}],
+["Power",3,{"can":{"ok":false},"state":{"engines":[12,9],"reactor":10,"turncost":0.66,"turndelaycost":0.5,"defence":[15,17],"used":1}}]
+]

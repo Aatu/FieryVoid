@@ -1,0 +1,7 @@
+{
+"name": "HexPicker",
+"length": 4,
+"keys": ["show","reposition","destroy","close","rowPayload","onCardDocked","onCardGone","showList","addEntryElement","update","refresh","captureBox","reflow","positionSelf","activateShip","placeTooltipClear","endTouchPreview","cancelLongPress","navigables","focusables"],
+"plain": {"show":"[function ]","reposition":"[function ]","destroy":"[function ]","close":"[function ]","rowPayload":"[function ]","onCardDocked":"[function ]","onCardGone":"[function ]","showList":"[function ]","addEntryElement":"[function ]","update":"[function ]","refresh":"[function ]","captureBox":"[function ]","reflow":"[function ]","positionSelf":"[function ]","activateShip":"[function ]","placeTooltipClear":"[function ]","endTouchPreview":"[function ]","cancelLongPress":"[function ]","navigables":"[function ]","focusables":"[function ]"},
+"own": []
+}

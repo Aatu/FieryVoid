@@ -3,14 +3,15 @@
 // shooter and weapon, in resolution order, with a camera pan, log entries, projectiles, explosions,
 // floating destroyed/critical texts and sounds.
 //
-// ⚠️ RANDOMNESS ORDER IS BEHAVIOUR. It re-seeds the shared stream (Math.seedrandom(fire.id)) per
-// fire and again in getShotTargetVariance, and draws from it in between; the port keeps every
+// ⚠️ RANDOMNESS ORDER IS BEHAVIOUR. It re-seeds the shared stream (Math.seedrandom(fire.id)) once per
+// fire (getShotTargetVariance no longer re-seeds: ts-client-fixes), and draws from it in between; the port keeps every
 // Math.random / Math.seedrandom call in the legacy order. Shots are grouped by
 // weapon.constructor.name, so class names matter (see keepNames in vite.client-ts.config.mjs).
 //
 // weaponManager, shipManager, combatLog, Structure (a legacy system class), the effects,
 // CameraPositionAnimation, FireAnimationHelper, gamedata and applyReplayPlaybackRate are read from
 // window at call time. Oddities kept as they behave are listed in TYPESCRIPT_CLIENT_REFACTOR.md.
+import { emitterMeshes, raiseMeshes } from '../../weaponOrigin3D';
 import { coordinateConverter } from '../../../lib/coordinateConverter';
 import { inheritLegacyConstructor, legacyPrototype } from '../../../legacyCompat';
 import { mathlib } from '../../../mathlib';
@@ -25,6 +26,7 @@ import type { DisplayedDamage, FireOrder, IncomingFire } from '../../../types/en
 import { firstOf, itemAt, lastOf, valueAt } from '../../../model/accessors';
 import type { ShipIconContainer } from '../../icon/ShipIconContainer';
 import type { ShipIcon } from '../../icon/ShipIcon';
+import { clearStartTime, lineBlocked, type BlockingCircle } from './clearShot';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -59,7 +61,24 @@ interface FireOpts {
     skipLog?: boolean;
     damageIndex?: DamageIndex;
     shiftedTo?: Record<string, { position: HexPosition }> | null;
+    simultaneous?: boolean;
+    /** simultaneous: the shots start at random within this long (ms) of the animation's time; default SIMULTANEOUS_FIRE_SPREAD. */
+    simultaneousSpread?: number;
+    /** simultaneous: the ballistics' spread instead (launched early); each leaves from its shooter as it is then, not its launch hex. */
+    ballisticSpread?: number;
+    /** simultaneous: when the movement ends (replay time, ms): a shot blocked by terrain all through its spread starts then -
+     *  the end positions are the ones the fire was declared from, so its line of sight is clear (clearShot.ts). */
+    movementEndTime?: number;
 }
+
+/** The simultaneous replay: a laser beam's duration (ms; LaserEffect's default 2000), its fades unchanged. */
+const CINEMATIC_LASER_DURATION = 1000;
+
+/** The simultaneous replay's animations (their options): kept off the animation, whose own fields the comparison tests read. */
+const cinematic = new WeakMap<object, FireOpts>();
+
+/** The simultaneous replay: every shot at the ship starts within this long of the others (ms), at random. */
+export const SIMULTANEOUS_FIRE_SPREAD = 600;
 
 export function createAllWeaponFireAgainstShipAnimation(Animation: AnimationConstructor) {
 
@@ -79,6 +98,9 @@ export function createAllWeaponFireAgainstShipAnimation(Animation: AnimationCons
      *   shiftedTo       - Pre-Firing only: ship id -> {position} for units a forced move has already
      *                     shifted earlier in the replay (a Gravity Well's pull, ReplayAnimationStrategy
      *                     Pass 0). They are drawn there, not where their own movement ended.
+     *   simultaneous    - the simultaneous replay (replaySettings.ts): every shooter's weapons fire at
+     *                     about the same time (each at random within SIMULTANEOUS_FIRE_SPREAD of the
+     *                     start), not one shooter and weapon after another.
      */
     class AllWeaponFireAgainstShipAnimation extends Animation {
         declare gamedata: GameData;
@@ -140,6 +162,10 @@ export function createAllWeaponFireAgainstShipAnimation(Animation: AnimationCons
                 this.duration += cameraAnimation.getDuration();
             }
 
+            const simultaneous = Boolean(opts.simultaneous);
+            if (simultaneous) cinematic.set(this, opts);
+            const spread = opts.simultaneousSpread ?? SIMULTANEOUS_FIRE_SPREAD;
+            let together = 0; // simultaneous: the longest group, all starting at once
             this.incomingFire.forEach(function (this: AllWeaponFireAgainstShipAnimation, group: IncomingFire[]) {
 
                 let extraTime = 0;
@@ -151,17 +177,28 @@ export function createAllWeaponFireAgainstShipAnimation(Animation: AnimationCons
                 }
 
                 const durations = group.map(function (this: AllWeaponFireAgainstShipAnimation, fire: IncomingFire) {
-                    extraTime += Math.random() * 100 + 300;
+                    const ballistic = simultaneous && fire.weapon.ballistic && opts.ballisticSpread !== undefined;
+                    extraTime = simultaneous ? Math.random() * (ballistic ? opts.ballisticSpread! : spread) : extraTime + Math.random() * 100 + 300;
+                    // TS only (3d-renderer): fired during the movement, a shot may cross a moon or an asteroid that is
+                    // between the two ships at that moment - then another moment of its spread with a clear line
+                    // (clearShot.ts). No random draw is added: the stream is as it was.
+                    if (simultaneous && !ballistic) {
+                        const atEnd = opts.movementEndTime !== undefined ? Math.max(0, opts.movementEndTime - (this.time + this.duration)) : undefined;
+                        extraTime = clearStartTime(extraTime, spread, (at) => shotClear.call(this, fire, at), atEnd);
+                    }
                     return buildFireAnimations.call(this, fire, extraTime) + extraTime;
                 }, this);
 
-                this.duration += durations.reduce(function (longest, current) {
+                const longest = durations.reduce(function (longest, current) {
                     if (current > longest) {
                         return current;
                     }
                     return longest;
                 }, 0);
+                if (simultaneous) together = Math.max(together, longest);
+                else this.duration += longest;
             }, this);
+            this.duration += together;
 
             this.duration += 1000;
         }
@@ -186,16 +223,21 @@ export function createAllWeaponFireAgainstShipAnimation(Animation: AnimationCons
         getSectionLosses(): SectionLoss[] {
             return this.systemDestroyedEffect ? this.systemDestroyedEffect.getSectionLosses() : [];
         }
+
+        //[{ shipId, systemId, time }] for every fighter this animation shows destroyed.
+        getCraftLosses(): ReturnType<SystemDestroyedEffect['getCraftLosses']> {
+            return this.systemDestroyedEffect ? this.systemDestroyedEffect.getCraftLosses() : [];
+        }
     }
 
     inheritLegacyConstructor(AllWeaponFireAgainstShipAnimation);
-    legacyPrototype(AllWeaponFireAgainstShipAnimation, ['render', 'getDuration', 'cleanUp', 'getSectionLosses']);
+    legacyPrototype(AllWeaponFireAgainstShipAnimation, ['render', 'getDuration', 'cleanUp', 'getSectionLosses', 'getCraftLosses']);
 
     function groupByShipAndWeapon(incomingFire: IncomingFire[]): IncomingFire[][] {
         const grouped: Record<string, IncomingFire[]> = {};
 
         incomingFire.forEach(function (fire) {
-            const key = fire.shooter.id + "-" + fire.weapon.constructor.name + "-" + fire.firingMode + '-' + (fire as Any).calledid //split called shots as well! TYPE-ODDITY: an IncomingFire has no calledid (always undefined; its fireOrder has one)
+            const key = fire.shooter.id + "-" + fire.weapon.constructor.name + "-" + fire.firingMode + '-' + fire.fireOrder.calledid //split called shots as well! (ts-client-fixes: legacy read fire.calledid, which an IncomingFire does not have, so they never split)
                 + window.combatLog.logKindKey(fire.fireOrder, fire.shooter); //and log lines of different kinds - see combatLog.STANDALONE_LOG_KINDS
             if (grouped[key]) {
                 grouped[key].push(fire);
@@ -308,6 +350,10 @@ export function createAllWeaponFireAgainstShipAnimation(Animation: AnimationCons
         return duration;
     }
 
+    /** The damage classes of a ship's own events (see buildAnimation), and the time each takes in the replay (ms). */
+    const SELF_EVENTS = new Set(['HyperspaceJump', 'JumpVortex', 'JumpVortexExit', 'JumpFailure', 'ContainmentBreach', 'SelfDestruct']);
+    const SELF_EVENT_MS = 500;
+
     function buildAnimation(this: AllWeaponFireAgainstShipAnimation, incomingFire: IncomingFire, hit: boolean, time: number, shotsFired: number, damage?: number, damagedNames?: DestroyedName[], critNames?: CritName[]) {
         const THREE = window.THREE;
         const gamedata = window.gamedata;
@@ -315,6 +361,16 @@ export function createAllWeaponFireAgainstShipAnimation(Animation: AnimationCons
 
         const startTime = this.time + this.duration + time;
         const weapon = incomingFire.weapon;
+
+        // a ship's own event recorded as a fire order of its RammingAttack system (a "trail": a missile):
+        // its jump, its vortex opening, a reactor breach, a self-destruct. No shot: only the names of
+        // what it destroyed float up (the jump, the vortex and the blast have their own animations)
+        if (SELF_EVENTS.has(String(incomingFire.fireOrder.damageclass))) {
+            if (hit && damagedNames && this.systemDestroyedEffect) {
+                this.systemDestroyedEffect.add(getShipPositionAtTime.call(this, this.shipIcon, startTime), damagedNames, startTime);
+            }
+            return { render: function () {}, getDuration: function () { return SELF_EVENT_MS; }, cleanUp: function () {} };
+        }
 
         //Some multi-mode weapons needs their current values adjusted, so borrowing some code from changeFiringMode()
         if (!mathlib.arrayIsEmpty(weapon.animationExplosionScaleArray)) weapon.animationExplosionScale = weapon.animationExplosionScaleArray[incomingFire.firingMode];
@@ -325,7 +381,9 @@ export function createAllWeaponFireAgainstShipAnimation(Animation: AnimationCons
         void (weapon.animationColorArray[incomingFire.firingMode] || weapon.animationColor);
         let startLocationTime = startTime;
         let fromLaunchHex = false;
-        if (weapon.ballistic && (!weapon.hasSpecialLaunchHexCalculation && incomingFire.fireOrder.targetid !== incomingFire.fireOrder.shooterid)) {//Some weapons target own ship e.g. Shield Reinforcement)) {
+        // the simultaneous replay launches ballistics during the movement, from the shooter as it is then
+        const launchedLive = cinematic.get(this)?.ballisticSpread !== undefined;
+        if (weapon.ballistic && !launchedLive && (!weapon.hasSpecialLaunchHexCalculation && incomingFire.fireOrder.targetid !== incomingFire.fireOrder.shooterid)) {//Some weapons target own ship e.g. Shield Reinforcement)) {
             startLocationTime = 0;
             fromLaunchHex = true;
         }
@@ -333,7 +391,10 @@ export function createAllWeaponFireAgainstShipAnimation(Animation: AnimationCons
         let weaponOrigin;
         if (weapon.hasSpecialLaunchHexCalculation) {	//Weapons like proximity laser use a paired launcher weapon to originate the shot from somewhere OTHER than shooter.
             weaponOrigin = coordinateConverter.fromHexToGame(new Offset(firstOf(weapon.fireOrders).x as number, firstOf(weapon.fireOrders).y as number));//First fire order for Prox. laser is hextargeted, use this as origin.
-        } else if (weapon.specialPosNoLauncher && (weapon.fireOrders as Any).targetid != -1) { //BL Launcher - So that Mine comes from hex it lands in. (⚠️ fireOrders is an array: always true - see the plan)
+        } else if (weapon.specialPosNoLauncher && incomingFire.fireOrder.targetid != -1) { //BL Launcher - So that Mine comes from hex it lands in.
+            // ts-client-fixes: the order being animated, as the server's BallisticMineLauncher::getFiringHex (missile.php) -
+            // only the mine's attack (targetid != -1) leaves from the landing hex. Legacy read targetid off the fireOrders ARRAY
+            // (undefined != -1: always true).
             weaponOrigin = coordinateConverter.fromHexToGame(new Offset(firstOf(weapon.fireOrders).x as number, firstOf(weapon.fireOrders).y as number));
         } else if (shipManager.isHiddenUnit(incomingFire.shooter)) {
             //The Dust Zone's unit is parked far off the map; the dust is all round the unit it struck. From the
@@ -435,6 +496,11 @@ export function createAllWeaponFireAgainstShipAnimation(Animation: AnimationCons
             };
         }
 
+        // 3D (BoltEffect, bolt3DFlight.ts): from the weapon's point on the shooter's model to the hit on the
+        // target's - at a damaged system with a position, structure never (a structure hit is anywhere on the hull)
+        const hitSystems = incomingFire.damagesCaused.filter((d) => !isStructure(d.system)).map((d) => d.system.id);
+        const bolt3D = { shooterIcon: this.shipIconContainer.getByShip(incomingFire.shooter), weaponId: weapon.id, targetIcon: this.shipIcon, hitSystems };
+
         switch (animationType) {
             case "laser": {
                 const _laser = new window.LaserEffect(weapon, weaponOrigin, this.shipIconContainer.getByShip(incomingFire.shooter), getShipPositionAtTime.call(this, this.shipIcon, startLocationTime), this.scene, {
@@ -445,16 +511,31 @@ export function createAllWeaponFireAgainstShipAnimation(Animation: AnimationCons
                     damage: damage,
                     damagedNames: damagedNames,
                     critNames: critNames,
-                    systemDestroyedEffect: this.systemDestroyedEffect
+                    systemDestroyedEffect: this.systemDestroyedEffect,
+                    // 3D: the hit lands on the target's model (weaponOrigin3D.ts ModelImpact), at a damaged
+                    // system with a position - structure never: a structure hit is anywhere on the hull
+                    targetIcon: this.shipIcon,
+                    hitSystems,
+                    // the simultaneous replay: the beam lasts half as long (its fades as they are)
+                    ...(cinematic.has(this) ? { duration: CINEMATIC_LASER_DURATION } : {})
                 });
+                const sparksAt = getShipPositionAtTime.call(this, this.shipIcon, startTime);
                 const _laserSparks = hit ? new window.ImpactSparksEffect(this.scene, {
-                    position: getShipPositionAtTime.call(this, this.shipIcon, startTime),
+                    position: sparksAt,
                     color: color,
                     time: startTime
                 }) : null;
+                let sparksRaised = false;
                 return {
                     render: function (now: number, total: number, last: number, delta: number, zoom: unknown, back: unknown, paused: unknown) {
                         _laser.render(now, total, last, delta, zoom, back, paused);
+                        // 3D: the sparks go where the beam meets the hull (their particles sit at sparksAt)
+                        const impact = _laser.impactAt;
+                        if (_laserSparks && (impact || sparksRaised)) {
+                            sparksRaised = Boolean(impact);
+                            _laserSparks.emitterContainer.setPosition(impact ? { x: impact.x - sparksAt.x, y: impact.y - sparksAt.y, z: impact.z } : { x: 0, y: 0 });
+                            raiseMeshes(emitterMeshes(_laserSparks.emitterContainer), sparksRaised);
+                        }
                         if (_laserSparks) _laserSparks.render(now, total, last, delta, zoom, back, paused);
                     },
                     getDuration: function () { return _laser.getDuration(); },
@@ -527,7 +608,8 @@ export function createAllWeaponFireAgainstShipAnimation(Animation: AnimationCons
                     time: startTime,
                     damagedNames: damagedNames,
                     critNames: critNames,
-                    systemDestroyedEffect: this.systemDestroyedEffect
+                    systemDestroyedEffect: this.systemDestroyedEffect,
+                    ...bolt3D // 3D (torpedo3D.ts): from and to the models
                 });
             //case "beam": //Marcin Sawicki: to me, beam would be the same as laser - calling this animation "bolt" instead! No actual in game change, "beam" will still lead here by "default" option
             case "bolt":
@@ -542,7 +624,8 @@ export function createAllWeaponFireAgainstShipAnimation(Animation: AnimationCons
                     damagedNames: damagedNames,
                     critNames: critNames,
                     hasParticle: hasParticle,
-                    systemDestroyedEffect: this.systemDestroyedEffect
+                    systemDestroyedEffect: this.systemDestroyedEffect,
+                    ...bolt3D
                 });
             case "trail":
                 return new window.MissileEffect(this.particleEmitterContainer, {
@@ -556,7 +639,10 @@ export function createAllWeaponFireAgainstShipAnimation(Animation: AnimationCons
                     damagedNames: damagedNames,
                     critNames: critNames,
                     hasParticle: hasParticle,
-                    systemDestroyedEffect: this.systemDestroyedEffect
+                    systemDestroyedEffect: this.systemDestroyedEffect,
+                    // 3D (missile3DFlight.ts): from and to the models; where the target will be when it arrives
+                    ...bolt3D,
+                    targetAt: (at: number) => getShipPositionAtTime.call(this, this.shipIcon, at)
                 });
             default:
                 return new window.BoltEffect(this.particleEmitterContainer, {
@@ -570,7 +656,8 @@ export function createAllWeaponFireAgainstShipAnimation(Animation: AnimationCons
                     damagedNames: damagedNames,
                     critNames: critNames,
                     hasParticle: hasParticle,
-                    systemDestroyedEffect: this.systemDestroyedEffect
+                    systemDestroyedEffect: this.systemDestroyedEffect,
+                    ...bolt3D
                 });
         }
     }
@@ -585,7 +672,8 @@ export function createAllWeaponFireAgainstShipAnimation(Animation: AnimationCons
             .map((damage) => ({
                 name: window.shipManager.systems.getDisplayName(damage.system),
                 structure: isStructure(damage.system),
-                section: getLostSection(damage, incomingFire)
+                section: getLostSection(damage, incomingFire),
+                craft: getLostCraft(damage, incomingFire)
             }));
     }
 
@@ -600,6 +688,13 @@ export function createAllWeaponFireAgainstShipAnimation(Animation: AnimationCons
             shipId: damage.system.ship ? damage.system.ship.id : incomingFire.fireOrder.targetid,
             location: damage.system.location
         };
+    }
+
+    /* A destroyed fighter of a flight: tagged like a section, so the replay fades it out when its text pops. */
+    function getLostCraft(damage: DisplayedDamage, incomingFire: IncomingFire): { shipId: unknown; systemId: unknown } | null {
+        const ship = (damage.system.ship ?? window.gamedata.getShip(incomingFire.fireOrder.targetid)) as { id?: unknown; flight?: unknown } | null | undefined;
+        if (!ship || !ship.flight) return null;
+        return { shipId: ship.id, systemId: damage.system.id };
     }
 
     function getSystemNamesCriticals(incomingFire: IncomingFire): CritName[] {
@@ -687,6 +782,49 @@ export function createAllWeaponFireAgainstShipAnimation(Animation: AnimationCons
         return unique;
     }
 
+    /** How long after its start a shot's line is checked again (ms): a bolt is still on its way while the ships move. */
+    const CLEAR_SHOT_FLIGHT_MS = 400;
+
+    /** The cinematic replay: is a shot started `extra` ms into this animation clear of terrain, at its start and a moment later? */
+    function shotClear(this: AllWeaponFireAgainstShipAnimation, fire: IncomingFire, extra: number): boolean {
+        const shooter = this.shipIconContainer.getByShip(fire.shooter);
+        if (!shooter) return true;
+        const start = this.time + this.duration + extra;
+        return [start, start + CLEAR_SHOT_FLIGHT_MS].every((at) => !lineBlocked(
+            getShipPositionAtTime.call(this, shooter, at), getShipPositionAtTime.call(this, this.shipIcon, at), terrainCircles.call(this, at, [shooter, this.shipIcon])));
+    }
+
+    /** Where the board's line-of-sight-blocking terrain is at `at` (game units), as circles over its hexes: a moon's (or any round terrain's)
+     *  Huge radius, a multi-hex asteroid's hexOffsets turned to its facing (weaponManager.getVortexHexBlock's footprint),
+     *  moved along with the unit if it drifts. The shooter and the target are left out (shooting at an asteroid). */
+    function terrainCircles(this: AllWeaponFireAgainstShipAnimation, at: number, leaveOut: ShipIcon[]): BlockingCircle[] {
+        const circles: BlockingCircle[] = [];
+        const hex = coordinateConverter.getHexDistance();
+        // only what blocks line of sight: the server's blocked hexes (moons, asteroids; not dust clouds or meteor swarms)
+        const blocked = new Set((window.gamedata?.blockedHexes || []).map((h: { q: number; r: number }) => h.q + ',' + h.r));
+        if (blocked.size === 0) return circles;
+        for (const icon of this.shipIconContainer.getArray()) {
+            const ship = icon.ship as Ship;
+            if (!ship || leaveOut.includes(icon) || !window.gamedata.isTerrain(ship.shipSizeClass, ship.userid)) continue;
+            if (window.shipManager.isDestroyed(ship)) continue;
+            const at0 = window.shipManager.getShipPosition(ship);
+            if (!blocked.has(at0.q + ',' + at0.r)) continue;
+            const now = getShipPositionAtTime.call(this, icon, at);
+            if (ship.hexOffsets && ship.hexOffsets.length > 0) {
+                const position = window.shipManager.getShipPosition(ship);
+                const home = coordinateConverter.fromHexToGame(position);
+                const facing = window.shipManager.movement.getLastCommitedMove(ship)?.facing || 0;
+                for (const h of [position, ...ship.hexOffsets.map((offset) => mathlib.getRotatedHex(position, offset, facing))]) {
+                    const centre = coordinateConverter.fromHexToGame(h);
+                    circles.push({ x: now.x + centre.x - home.x, y: now.y + centre.y - home.y, r: hex / 2 });
+                }
+            } else {
+                circles.push({ x: now.x, y: now.y, r: hex * ((ship.Huge || 0) + 0.5) });
+            }
+        }
+        return circles;
+    }
+
     function getShipPositionAtTime(this: AllWeaponFireAgainstShipAnimation, icon: ShipIcon, time: number): Point {
         if (!this.prefire && icon.preFireMovements && icon.preFireMovements.length > 0) {
             const lastMove = lastOf(icon.preFireMovements);
@@ -698,10 +836,11 @@ export function createAllWeaponFireAgainstShipAnimation(Animation: AnimationCons
         return window.FireAnimationHelper.getShipPositionAtTime(icon, time, this.movementAnimations);
     }
 
-    // ⚠️ Re-seeds the shared stream with the fire's id on every call (see the note at the top).
+    // ts-client-fixes: draws from the stream buildFireAnimations seeded with the fire's id. Legacy re-seeded it here on every
+    // call, so every shot of a volley got the same scatter (only stretched by shotsFired); a replay of the same fire still
+    // scatters the same way, as the seed is per fire.
     function getShotTargetVariance(target: Point, incomingFire: IncomingFire, shotsFired: number): Point {
-
-        seedrandom(incomingFire.id);
+        void incomingFire; // kept in the signature: every caller passes it
 
         const start = {
             x: target.x + Math.random() * 30 - 15,

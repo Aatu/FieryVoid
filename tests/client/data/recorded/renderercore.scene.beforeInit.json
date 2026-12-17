@@ -1,0 +1,10 @@
+[
+{"ok":["step","customEvent",{}]},
+{"ok":["step","moveCamera",{}]},
+{"ok":["step","moveCameraTo",{}]},
+{"ok":["step","zoomCamera",{}]},
+{"ok":["step","receiveGamedata",{}]},
+{"ok":["step","onWindowResize",{}]},
+{"ok":["step","relay through uiEvents",{}]},
+{"ok":["final",{"__class":"webglScene","scene":null,"camera":null,"hexGridRenderer":null,"phaseDirector":null,"coordinateConverter":null,"starField":null,"width":null,"height":null,"element":null,"initialized":false,"zoom":2.5,"zoomTarget":1,"draggingStartPosition":null,"lastDraggingPosition":null,"dragging":false,"draggingDistanceTreshold":20,"distanceDragged":0,"lastPinchDistance":null,"lastTouchMove":null,"framesToRender":0,"renderBurst":4}]}
+]

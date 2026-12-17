@@ -5,6 +5,7 @@
 // the shared shader material, read from the page's <script id="spriteVertexShader"> tags) and
 // returns the class. The game page's loader calls it once (publish.ts); tests call it per world.
 import { legacyPrototype } from '../../legacyCompat';
+import { hideMesh, showMesh } from './meshSprite';
 import { mathlib } from '../../mathlib';
 import type { SpriteSize, ThreeObject } from '../../types/three';
 
@@ -52,13 +53,11 @@ export function createWebglSprite() {
         }
 
         hide(): this {
-            this.mesh.visible = false;
-            return this;
+            return hideMesh(this);
         }
 
         show(): this {
-            this.mesh.visible = true;
-            return this;
+            return showMesh(this);
         }
 
         setPosition(pos: { x: number; y: number }): this {

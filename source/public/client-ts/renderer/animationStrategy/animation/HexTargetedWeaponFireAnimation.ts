@@ -8,7 +8,7 @@
 // weapon class) are read from window at call time.
 //
 // Faithful oddities (see TYPESCRIPT_CLIENT_REFACTOR.md): it cycles weapon.changeFiringMode() until
-// the fired mode is current (mutating the weapon, and looping forever if it never matches), and
+// the fired mode is current (bounded, and the weapon's own mode is restored once the shot is built), and
 // its no-projectile colour is `new THREE.Color((0 / 255, 0 / 255, 0 / 255))` - a comma expression.
 import { coordinateConverter } from '../../../lib/coordinateConverter';
 import { Offset } from '../../../model/hexagon/Offset';
@@ -28,6 +28,8 @@ type LogAnimation = InstanceType<Window['LogAnimation']>;
 export interface HexTargetedFireOpts {
     skipCamera?: boolean;
     skipLog?: boolean;
+    /** The simultaneous replay: every shot launched at random within this many ms of the start (each from its shooter as it is then). */
+    launchSpread?: number;
 }
 
 export interface HexTargetedWeaponFireAnimation extends Animation {
@@ -48,6 +50,9 @@ export interface HexTargetedWeaponFireAnimationConstructor {
     prototype: HexTargetedWeaponFireAnimation;
 }
 
+/** The simultaneous replay's animations: the spread their shots are launched within (kept off the animation, whose own fields the comparison tests read). */
+const launchSpreads = new WeakMap<object, number>();
+
 export function createHexTargetedWeaponFireAnimation(Animation: AnimationConstructor): HexTargetedWeaponFireAnimationConstructor {
 
     const HexTargetedWeaponFireAnimation = function HexTargetedWeaponFireAnimation(this: HexTargetedWeaponFireAnimation, time: number, movementAnimations: MovementAnimations, shipIconContainer: ShipIconContainer, turn: number, particleEmitterContainer: ThreeObject, logAnimation: LogAnimation, fires?: HexTargetedFire[], opts?: HexTargetedFireOpts) {
@@ -65,6 +70,20 @@ export function createHexTargetedWeaponFireAnimation(Animation: AnimationConstru
         // 🔧 Use the provided fires (per ship) if given, else fall back to global.
         this.allFire = fires || window.weaponManager.getAllHexTargetedBallistics();
 
+        const launchSpread = options.launchSpread;
+        if (launchSpread !== undefined) {
+            // the simultaneous replay: every shot launched at random within launchSpread of the start, together
+            // rather than one after another, each from its shooter as it is then (buildAnimation)
+            launchSpreads.set(this, launchSpread);
+            let longest = 0;
+            this.allFire.forEach(function (this: HexTargetedWeaponFireAnimation, fire: HexTargetedFire) {
+                const at = this.time + Math.random() * launchSpread;
+                if (!options.skipLog) this.logAnimation.addLogEntryFire(fire.fireOrder, at);
+                longest = Math.max(longest, at - this.time + buildAnimation.call(this, fire, at, options));
+            }, this);
+            this.duration = longest;
+            return;
+        }
         this.allFire.forEach(function (this: HexTargetedWeaponFireAnimation, fire: HexTargetedFire) {
             if (!options.skipLog) this.logAnimation.addLogEntryFire(fire.fireOrder, this.time + this.duration);
             this.duration += buildAnimation.call(this, fire, this.duration + this.time, options);
@@ -95,10 +114,17 @@ export function createHexTargetedWeaponFireAnimation(Animation: AnimationConstru
         const weapon = fire.weapon;
         const shooter = fire.shooter;
         if (window.shipManager.shouldBeHidden(shooter)) return 0;
+        // no shot at all (a jump engine opening a vortex: the vortex forming is its own animation)
+        if (weapon.animation === 'none') return 0;
 
         const icon = this.shipIconContainer.getByShip(shooter);
-        const startPosition = window.FireAnimationHelper.getShipPositionForFiring(icon, time, this.movementAnimations, weapon, this.turn, fire.fireOrder);
-        let endPosition = coordinateConverter.fromHexToGame(new Offset(fire.fireOrder.x as number, fire.fireOrder.y as number));
+        // the simultaneous replay launches a ballistic from its shooter as it is then, not from its launch hex
+        const startPosition = launchSpreads.has(this) && weapon.ballistic
+            ? window.FireAnimationHelper.getShipPositionAtTime(icon, time, this.movementAnimations)
+            : window.FireAnimationHelper.getShipPositionForFiring(icon, time, this.movementAnimations, weapon, this.turn, fire.fireOrder);
+        // ts-client-fixes: a null x skips the conversion (new Offset(null, y) threw on null.q, crashing the replay) and reaches the guard below.
+        let endPosition = fire.fireOrder.x === null ? null
+            : coordinateConverter.fromHexToGame(new Offset(fire.fireOrder.x as number, fire.fireOrder.y as number));
 
         // Guard: some fire orders (e.g. CaptorMine) store null for x/y because they are
         // not truly hex-targeted. Fall back to startPosition — the mine fires at a target
@@ -112,8 +138,14 @@ export function createHexTargetedWeaponFireAnimation(Animation: AnimationConstru
         if (!endPosition || isNaN(endPosition.x) || isNaN(endPosition.y)) return 0;
 
         const modeIteration = fire.fireOrder.firingMode; //change weapons data to reflect mode actually used - DK - 6 Jan 24
+        // ts-client-fixes: the cycle below switches the LIVE weapon into the fired mode so its per-mode data (animation, colour,
+        // explosion size, noProjectile) is read for this shot; it goes back to the mode it was in once the shot is built.
+        const modeBefore = weapon.firingMode;
         if (modeIteration != weapon.firingMode) {
-            while (modeIteration != weapon.firingMode) { //will loop until correct mode is found
+            // ts-client-fixes: bounded by one full cycle of the declared modes, as combatLog's copy of this loop already is.
+            // Legacy looped until the mode matched, freezing the replay when it never did (a mode the weapon doesn't declare).
+            let modeGuard = weapon.firingModes ? Object.keys(weapon.firingModes).length : 1;
+            while (modeIteration != weapon.firingMode && modeGuard-- > 0) { //will loop until correct mode is found
                 weapon.changeFiringMode();
             }
         }
@@ -162,7 +194,10 @@ export function createHexTargetedWeaponFireAnimation(Animation: AnimationConstru
                     color: color,
                     hit: hit,
                     damage: 0,
-                    time: time
+                    time: time,
+                    // 3D (torpedo3D.ts): from the weapon on the shooter's model to the hex
+                    shooterIcon: icon,
+                    weaponId: weapon.id
                 });
                 break;
         }
@@ -181,6 +216,11 @@ export function createHexTargetedWeaponFireAnimation(Animation: AnimationConstru
             this.animations.push(explosion);
             duration += 1000;
         }
+
+        // ts-client-fixes: every value the effects need is copied into them above; put the weapon back in its own mode
+        // (same bounded cycle), so replaying the live turn no longer leaves the player's weapon in the fired mode.
+        let restoreGuard = weapon.firingModes ? Object.keys(weapon.firingModes).length : 1;
+        while (modeBefore != weapon.firingMode && restoreGuard-- > 0) weapon.changeFiringMode();
 
         return duration;
     }

@@ -1,0 +1,13 @@
+[
+{"ok":{"result":{"ok":"~undefined"},"log":[["ctx","lineWidth=",141.065211],["ctx","beginPath",[]],["ctx","arc",[279.515018,168.104463,1,0,6.28318531,true]],["ctx","closePath",[]],["ctx","stroke",[]]]}},
+{"ok":{"result":{"ok":"~undefined"},"log":[["ctx","lineWidth=",214.468613],["ctx","beginPath",[]],["ctx","arc",[6.71297992,291.021448,1,0,6.28318531,true]],["ctx","closePath",[]],["ctx","stroke",[]]]}},
+{"ok":{"result":{"ok":"~undefined"},"log":[["ctx","lineWidth=",105.269048],["ctx","beginPath",[]],["ctx","arc",[-130.864866,-269.126705,1,0,6.28318531,true]],["ctx","closePath",[]],["ctx","stroke",[]]]}},
+{"ok":{"result":{"ok":"~undefined"},"log":[["ctx","lineWidth=",128.491033],["ctx","beginPath",[]],["ctx","arc",[-51.1471055,-211.709908,1,0,6.28318531,true]],["ctx","closePath",[]],["ctx","stroke",[]]]}},
+{"ok":{"result":{"ok":"~undefined"},"log":[["ctx","lineWidth=",-15.1076201],["ctx","beginPath",[]],["ctx","arc",[188.373084,-186.388433,1,0,6.28318531,true]],["ctx","closePath",[]],["ctx","stroke",[]]]}},
+{"ok":{"result":{"ok":"~undefined"},"log":[["ctx","lineWidth=",-171.998869],["ctx","beginPath",[]],["ctx","arc",[57.7840517,83.0920744,1,0,6.28318531,true]],["ctx","closePath",[]],["ctx","stroke",[]]]}},
+{"ok":{"result":{"ok":"~undefined"},"log":[["ctx","lineWidth=",-229.529585],["ctx","beginPath",[]],["ctx","arc",[281.168226,222.949947,1,0,6.28318531,true]],["ctx","closePath",[]],["ctx","stroke",[]]]}},
+{"ok":{"result":{"ok":"~undefined"},"log":[["ctx","lineWidth=",114.075217],["ctx","beginPath",[]],["ctx","arc",[44.0528645,282.020123,1,0,6.28318531,true]],["ctx","closePath",[]],["ctx","stroke",[]]]}},
+{"ok":{"result":{"ok":"~undefined"},"log":[["ctx","lineWidth=",44.4422042],["ctx","beginPath",[]],["ctx","arc",[270.686088,-170.007434,1,0,6.28318531,true]],["ctx","closePath",[]],["ctx","stroke",[]]]}},
+{"ok":{"result":{"ok":"~undefined"},"log":[["ctx","lineWidth=",7.61879585],["ctx","beginPath",[]],["ctx","arc",[153.977234,292.78761,1,0,6.28318531,true]],["ctx","closePath",[]],["ctx","stroke",[]]]}},
+{"rest":290,"sha256":"403f488978434f6a79ca7d83b3268b04589d9da76cd08c54d436ede60b61e5e4"}
+]

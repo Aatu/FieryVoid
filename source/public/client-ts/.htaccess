@@ -1,0 +1,8 @@
+# The built client (dist/) is cached for a year and never re-checked, like the *.bundle.js rule in
+# public/.htaccess: the chunks have hashed names, and the entries (game.js, lobby.js, shipEditor.js)
+# are loaded with AssetLoader's ?v=mtime, and import only hashed chunks. Only dist/ holds .js files.
+<FilesMatch "\.js$">
+  <IfModule mod_headers.c>
+    Header set Cache-Control "max-age=31536000, public, immutable"
+  </IfModule>
+</FilesMatch>

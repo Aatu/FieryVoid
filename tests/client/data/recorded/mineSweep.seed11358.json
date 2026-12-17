@@ -1,0 +1,6 @@
+[
+{"ok":["gamedata.getShip",["21"]]},
+{"ok":["gamedata.getMyActiveShips",[]]},
+{"ok":["step","onStrategyActivated",[{"gameid":4242,"turn":2,"gamephase":2,"replay":false,"waiting":false,"thisplayer":1,"ships":["…","…","…","…"],"team":1,"getShip":"fn:gamedata.getShip","getMyActiveShips":"fn:gamedata.getMyActiveShips","getPlayerTeam":"fn:gamedata.getPlayerTeam"},"~undefined"],{"ok":"~undefined"}]},
+{"rest":1832,"sha256":"0bf3393282bdc8552e8984cdb5547e3465633b99c8da16f3755a9dadcf4e6d2a"}
+]

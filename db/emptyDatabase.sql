@@ -433,6 +433,19 @@ CREATE TABLE `tac_ship` (
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
+-- Table structure for table `tac_ship_customization` (db/shipCustomization.sql)
+--
+
+DROP TABLE IF EXISTS `tac_ship_customization`;
+CREATE TABLE `tac_ship_customization` (
+  `shipid` int(11) NOT NULL,
+  `gameid` int(11) NOT NULL,
+  `customization` text NOT NULL,
+  PRIMARY KEY (`shipid`),
+  KEY `gameid` (`gameid`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+
+--
 -- Table structure for table `tac_shipmovement`
 --
 
@@ -641,6 +654,22 @@ CREATE TABLE `tac_saved_enh` (
   CONSTRAINT `fk_enh_list`
     FOREIGN KEY (`listid`) REFERENCES `tac_saved_list` (`id`)
     ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci;
+
+
+--
+-- Table structure for table `tac_saved_customization` (db/shipCustomization.sql)
+--
+
+DROP TABLE IF EXISTS `tac_saved_customization`;
+CREATE TABLE `tac_saved_customization` (
+  `shipid` int(11) NOT NULL,
+  `listid` int(11) NOT NULL,
+  `customization` text NOT NULL,
+  PRIMARY KEY (`shipid`),
+  KEY `idx_listid` (`listid`),
+  CONSTRAINT `fk_custom_ship` FOREIGN KEY (`shipid`) REFERENCES `tac_saved_ship` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_custom_list` FOREIGN KEY (`listid`) REFERENCES `tac_saved_list` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci;
 
 

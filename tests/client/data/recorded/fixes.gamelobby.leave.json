@@ -1,0 +1,7 @@
+[
+[[{"slot":1,"playerid":7,"lastphase":-3}],{"location":"gamelobby.php?gameid=3&leave=true","errors":[]}],
+[[{"slot":1,"playerid":7,"lastphase":-3},{"slot":2,"playerid":7,"lastphase":-3}],{"location":"gamelobby.php?gameid=3&leave=true","errors":[]}],
+[[{"slot":1,"playerid":7,"lastphase":-2},{"slot":2,"playerid":7,"lastphase":-3}],{"location":"gamelobby.php?gameid=3","errors":["You have already confirmed a fleet for this game, you cannot now leave!"]}],
+[[{"slot":1,"playerid":7,"lastphase":-1}],{"location":"gamelobby.php?gameid=3","errors":["You have already confirmed a fleet for this game, you cannot now leave!"]}],
+[[],{"location":"gamelobby.php?gameid=3","errors":[]}]
+]

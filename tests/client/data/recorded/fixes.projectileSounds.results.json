@@ -1,0 +1,6 @@
+[
+{"name":"BoltEffect","launch":false,"impact":false,"warns":[["Bolt launch sound failed:","TypeError"],["Bolt impact sound failed:","TypeError"],["Bolt launch sound failed:","TypeError"],["Bolt impact sound failed:","TypeError"]]},
+{"name":"MissileEffect","launch":false,"impact":false,"warns":[["Missile launch sound failed:","TypeError"],["Missile impact sound failed:","TypeError"],["Missile launch sound failed:","TypeError"],["Missile impact sound failed:","TypeError"]]},
+{"name":"TorpedoEffect","launch":false,"impact":false,"warns":[["Torpedo launch sound failed:","TypeError"],["Torpedo explosion sound failed:","TypeError"],["Torpedo launch sound failed:","TypeError"],["Torpedo explosion sound failed:","TypeError"]]},
+{"name":"BlinkEffect","launch":false,"impact":false,"warns":[["Blink launch sound failed:","TypeError"],["Blink launch sound failed:","TypeError"]]}
+]

@@ -4607,8 +4607,16 @@ class Hangar extends ShipSystem{
 		});
 
 		$launchTurns     = array(); //unit id => turn of its latest launch from THIS hangar
+		$launchedFrom    = array(); //unit id => that turn, when the latest was a launch (not an escape)
 		$deployDockTurns = array(); //unit id => turn it was deploy-start docked into THIS hangar
+		$dockedTurns     = array(); //flight id => turn it (or some of its craft) docked into THIS hangar - the replay's docking animation
 		foreach ($this->individualNotes as $note){
+			//a fighter flight docking here ('<flight id>:<phpclass>:<count>[:partial]'; not a ship, an LCV or a failure)
+			if ($note->notekey === 'hangarDockEvent'){
+				$parts = explode(':', (string)$note->notevalue);
+				if ((int)$parts[0] > 0 && isset($parts[1]) && $parts[1] !== 'SHIP' && $parts[1] !== 'LCV') $dockedTurns[(int)$parts[0]] = (int)$note->turn;
+				continue;
+			}
 			if ($note->notekey === 'hangarLaunchEvent' || $note->notekey === 'hangarEscapeEvent'
 				|| $note->notekey === 'hangarDeployStartEvent'){
 				//Replay visibility, applied below. Every successful note's value LEADS with the
@@ -4616,7 +4624,12 @@ class Hangar extends ShipSystem{
 				$unitId = (int)$note->notevalue;
 				if ($unitId > 0){
 					if ($note->notekey === 'hangarDeployStartEvent') $deployDockTurns[$unitId] = (int)$note->turn;
-					else $launchTurns[$unitId] = (int)$note->turn;
+					else {
+						$launchTurns[$unitId] = (int)$note->turn;
+						//the replay's launch animation (BaseShip::$hangarLaunchFrom): a real launch only, not an escape
+						if ($note->notekey === 'hangarLaunchEvent') $launchedFrom[$unitId] = (int)$note->turn;
+						else unset($launchedFrom[$unitId]);
+					}
 					//Stage 28: a real launch only (an escape from a destroyed carrier is no launch) - its first turn
 					if ($note->notekey === 'hangarLaunchEvent' && !isset($this->launchedUnits[$unitId])) $this->launchedUnits[$unitId] = (int)$note->turn;
 				}
@@ -4804,6 +4817,19 @@ class Hangar extends ShipSystem{
 			if ($onBoard) continue;
 			if ($launched->hangarLaunchTurn === null || $launchTurn > $launched->hangarLaunchTurn) {
 				$launched->hangarLaunchTurn = $launchTurn;
+				$unit = $this->getUnit();
+				$launched->hangarLaunchFrom = (isset($launchedFrom[$unitId]) && $unit)
+					? array('carrier' => (int)$unit->id, 'hangar' => (int)$this->id) : null;
+			}
+		}
+
+		//the replay's docking animation (BaseShip::$hangarDockInto): the latest dock wins across bays
+		foreach ($dockedTurns as $unitId => $dockTurn) {
+			$docked = $gamedata->getShipById($unitId);
+			$unit = $this->getUnit();
+			if (!$docked || !$unit) continue;
+			if ($docked->hangarDockInto === null || $dockTurn > $docked->hangarDockInto['turn']) {
+				$docked->hangarDockInto = array('carrier' => (int)$unit->id, 'hangar' => (int)$this->id, 'turn' => $dockTurn);
 			}
 		}
 

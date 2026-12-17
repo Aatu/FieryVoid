@@ -1,0 +1,6 @@
+[
+[4,false,{"thrown":"","sub":"4","main":"1","split":true}],
+[6,false,{"thrown":"","sub":"6","main":"1","split":true}],
+[9,true,{"thrown":"","sub":"~undefined","main":"0","split":false}],
+[3,true,{"thrown":"","sub":"~undefined","main":"0","split":false}]
+]

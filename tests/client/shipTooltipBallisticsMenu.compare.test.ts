@@ -1,8 +1,9 @@
 /**
- * Legacy vs TS: client/UI/ShipTooltipBallisticsMenu.js (window.ShipTooltipBallisticsMenu, the INCOMING list on the
- * ship card) against its port, UI/ShipTooltipBallisticsMenu.ts.
+ * client/UI/ShipTooltipBallisticsMenu (window.ShipTooltipBallisticsMenu, the INCOMING list on the ship card), the
+ * TS port UI/ShipTooltipBallisticsMenu.ts, against recorded runs (data/recorded/shipTooltipBallisticsMenu.*.json,
+ * recorded while still compared with the legacy .js, so they hold what legacy did).
  *
- * Each world gets its own copy of one seeded fixture: target ships, shooters (one sometimes with no ship icon), weapons
+ * Each run gets its own copy of one seeded fixture: target ships, shooters (one sometimes with no ship icon), weapons
  * with firing modes and the optional per-weapon hooks (mode/display name, shot count, dice text, Offensive Dice with
  * set damage, split hit-chance), and ballistic fire orders against each target (string and number ids, chance or only
  * needed, ballistic or normal, homing launch hexes, matching or mismatched weaponid/shooterid, identical shots that
@@ -19,10 +20,10 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { loadPortedFiles } from '../../source/public/client-ts/publish';
-import { createLegacyWorld } from './support/legacyWorld';
 import { outcome } from './support/plain';
 import { createRandom } from './support/random';
 import { createRecorder, summarise } from './support/recorder';
+import { expectRecordedForAll } from './support/recorded';
 import { type Any, deepPlain, installLayout, jq, uninstallLayout } from './support/shipTooltipScenario';
 
 beforeAll(installLayout);
@@ -290,19 +291,8 @@ function drive(Menu: Any, fx: Fixture, C: ReturnType<typeof collaborators>, env:
     jq('.bcard').remove();
 }
 
-// ---- The two worlds ----
+// ---- The TS world ----
 const GLOBAL_KEYS = ['ShipTooltipBallisticsMenu', 'gamedata', 'shipManager', 'weaponManager'];
-
-function runLegacy(spec: Spec): Env {
-    const env: Env = { log: [], stats: {} };
-    active = env;
-    const fx = makeFixture(spec.seed);
-    prepare();
-    const C = collaborators(fx, env);
-    const W = createLegacyWorld(['client/UI/ShipTooltipBallisticsMenu.js'], { ...C.globals, $: jq, jQuery: jq, document });
-    drive(W.ShipTooltipBallisticsMenu, fx, C, env, spec);
-    return env;
-}
 
 function runTs(spec: Spec): Env {
     const env: Env = { log: [], stats: {} };
@@ -327,17 +317,27 @@ function runTs(spec: Spec): Env {
     }
 }
 
+/** How many of `items`, written out whole, fit in `budget` bytes of JSON (at least `min`). */
+function fitting(items: readonly unknown[], budget: number, min = 0): number {
+    let used = 0, n = 0;
+    for (const item of items) {
+        used += (JSON.stringify(item) ?? '').length + 2;
+        if (used > budget && n >= min) break;
+        n++;
+    }
+    return n;
+}
+
 const SPECS: Spec[] = Array.from({ length: Number(process.env.BM_N || 14) }, (_, i) => ({ seed: 4101 + i * 53, rounds: 160 }));
 
 describe('client/UI/ShipTooltipBallisticsMenu.js', () => {
-    describe.each(SPECS.map((s) => [`seed ${s.seed}`, s] as const))('%s', (_label, spec) => {
-        it('gives the same results, DOM, hover tooltip, menu fields, fixture state and call log', () => {
-            const legacy = runLegacy(spec);
-            const ts = runTs(spec);
-            ts.log.forEach((entry, i) => expect([i, entry]).toEqual([i, legacy.log[i]]));
-            expect(ts.log.length).toBe(legacy.log.length);
-        });
-    });
+    it('every seed: results, DOM, hover tooltip, menu fields, fixture state and call log', async () => {
+        // a seed's log is far too big to write out: all seeds as a digest, and the first seed's log written out as far
+        // as ~100 KB goes (the rest of it as a digest)
+        await expectRecordedForAll('shipTooltipBallisticsMenu.seeds', SPECS, (spec) => runTs(spec).log, 0);
+        const first = runTs(SPECS[0]!).log;
+        await expectRecordedForAll('shipTooltipBallisticsMenu.firstSeed', first, (e) => e, fitting(first, 100_000, 1));
+    }, 120_000);
 
     it('guards: rows, groups opened, interception offered / refused / declared, hovers, few throws', () => {
         const total: Record<string, number> = {};
@@ -345,7 +345,7 @@ describe('client/UI/ShipTooltipBallisticsMenu.js', () => {
         let steps = 0;
         let throws = 0;
         for (const spec of SPECS) {
-            const r = runLegacy(spec);
+            const r = runTs(spec);
             for (const [k, v] of Object.entries(r.stats)) total[k] = (total[k] ?? 0) + v;
             for (const e of r.log as Any[]) {
                 if (e[0] === 'step') { steps++; if ('threw' in e[2]) throws++; } else { const k = e[0] === 'call' ? e[1] : e[0]; calls[k] = (calls[k] ?? 0) + 1; }

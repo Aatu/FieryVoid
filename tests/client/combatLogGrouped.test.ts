@@ -13,7 +13,7 @@ import { resolve } from 'node:path';
 import { createCombatLog } from '../../source/public/client-ts/combatLog';
 import { mathlib } from '../../source/public/client-ts/mathlib';
 import { GROUPED_REPLAY_KINDS } from '../../source/public/client-ts/groupedReplayKinds';
-import { loadJQuery } from './support/legacyWorld';
+import { loadJQuery } from './support/pageGlobals';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;

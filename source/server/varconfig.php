@@ -1,4 +1,16 @@
 <?php
+// On a server: the instance's own config, kept next to the instance's folder and never deployed -
+// varconfig.testInstance.php next to the testInstance folder (later varconfig.game.php next to game).
+// When it exists it replaces everything below. Plain require, not _once: a file that loads this one
+// inside a function needs the variables set again in its own scope. (Docker does not use this file:
+// its image links source/server/varconfig.php to docker/php/varconfig.php.)
+$fvInstanceConfig = dirname(__DIR__, 3) . '/varconfig.' . basename(dirname(__DIR__, 2)) . '.php';
+if (@is_file($fvInstanceConfig)) {
+    require $fvInstanceConfig;
+    return;
+}
+
+// No instance file (a local checkout, the CI build): the defaults below.
 //original configuration
 $database_name='B5CGM';
 $database_user='aatu';
@@ -46,21 +58,6 @@ $feature_beta_testers = array(
 // Validated working 2026-06-13 on the live test server (see arch_gamedata_polling_cache memory).
 //if (!defined('FV_APCU_DEBUG')) define('FV_APCU_DEBUG', false);
 
-//Marcin - new public server (fieryvoid.eu/game/) configuration
-/*
-$database_name='u253336_b5cgm';
-$database_user='u253336_admin';
-$database_password='Kiiski!php8';
-$database_host ='sql-005.webh.cloud';
-$secret_phrase='molecular pulsar'; 
-*/
-
-//Marcin - new test server (fieryvoid.eu/testInstance/) configuration
-/*
-$database_name='u253336_b5cgm_test';
-$database_user='u253336_admin';
-$database_password='Kiiski!php8';
-$database_host ='sql-005.webh.cloud';
-$secret_phrase='molecular pulsar'; 
-*/
+// The servers' own settings (fieryvoid.eu/game/, fieryvoid.eu/testInstance/) are never kept here: this is
+// a public repo. They live in the instance files the loader at the top reads.
 ?>

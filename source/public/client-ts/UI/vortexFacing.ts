@@ -75,6 +75,7 @@ return {
     gamePosition: null,
     currentPosition: null,
     lastActionTime: 0,
+    lastActionKey: null as string | null, // which button lastActionTime belongs to (swallowDoubleEvent)
 
     BUTTON_SIZE: 40,
     currentDistance: null,
@@ -135,31 +136,34 @@ return {
        facing STEPS, so a touch that fires touchstart and then a synthetic click 300ms later would
        turn twice per tap. The movement UI tolerates that (its callbacks are idempotent-ish and it
        redraws from ship state); this control cannot, so it swallows a second action inside 350ms. */
-    swallowDoubleEvent: function swallowDoubleEvent() {
+    /* ts-client-fixes: KEYED PER BUTTON, as gateSignal's guard is. One shared stamp also swallowed
+       the NEXT button's first press, so a turn followed quickly by Ok did nothing. */
+    swallowDoubleEvent: function swallowDoubleEvent(key: string) {
         let now = new Date().getTime();
-        if (now - window.UI.vortexFacing.lastActionTime < 350) return true;
+        if (key === window.UI.vortexFacing.lastActionKey && now - window.UI.vortexFacing.lastActionTime < 350) return true;
         window.UI.vortexFacing.lastActionTime = now;
+        window.UI.vortexFacing.lastActionKey = key;
         return false;
     },
 
     turnLeftCallback: function turnLeftCallback(e: JQuery.TriggeredEvent) {
         e.preventDefault();
         e.stopPropagation();
-        if (window.UI.vortexFacing.swallowDoubleEvent()) return;
+        if (window.UI.vortexFacing.swallowDoubleEvent("left")) return;
         window.UI.vortexFacing.turn(-1);
     },
 
     turnRightCallback: function turnRightCallback(e: JQuery.TriggeredEvent) {
         e.preventDefault();
         e.stopPropagation();
-        if (window.UI.vortexFacing.swallowDoubleEvent()) return;
+        if (window.UI.vortexFacing.swallowDoubleEvent("right")) return;
         window.UI.vortexFacing.turn(1);
     },
 
     confirmCallback: function confirmCallback(e: JQuery.TriggeredEvent) {
         e.preventDefault();
         e.stopPropagation();
-        if (window.UI.vortexFacing.swallowDoubleEvent()) return;
+        if (window.UI.vortexFacing.swallowDoubleEvent("confirm")) return;
         window.UI.vortexFacing.confirm();
     },
 

@@ -2,6 +2,7 @@
 // A text label drawn to a canvas texture on a plane. Standalone: not a webglSprite.
 import { abstractCanvas } from '../../lib/AbstractCanvas';
 import { legacyPrototype } from '../../legacyCompat';
+import { hideMesh, setMeshPositionWithZ, showMesh } from './meshSprite';
 import type { Point } from '../../types/geometry';
 import type { ThreeObject } from '../../types/three';
 
@@ -67,13 +68,11 @@ export function createTextSprite() {
         }
 
         hide(): this {
-            this.mesh.visible = false;
-            return this;
+            return hideMesh(this);
         }
 
         show(): this {
-            this.mesh.visible = true;
-            return this;
+            return showMesh(this);
         }
 
         setOpacity(opacity: number): void {
@@ -81,10 +80,7 @@ export function createTextSprite() {
         }
 
         setPosition(pos: Point): this {
-            this.mesh.position.x = pos.x;
-            this.mesh.position.y = pos.y;
-            this.mesh.position.z = this.z;
-            return this;
+            return setMeshPositionWithZ(this, pos);
         }
 
         destroy(): void {

@@ -750,7 +750,7 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
                         if (parseInt(o.flightId, 10) === ownFlightId) return;   //own queue reclaimable
                         let f = window.gamedata.getShip(o.flightId);
                         if (!f || categoryForFlight(f).toLowerCase().trim() !== cat) return;
-                        used += parseInt(o.count || f.flightSize || 1, 10);
+                        used += parseInt(o.count || 0, 10);   //a count-0 order lands nothing: the server refuses it (HangarOps::canShipReceive, "invalid count")
                     });
                 }
             });
@@ -815,7 +815,7 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
     //   - shipTooltipFireMenu's hasReceivableFlights condition (boolean gate)
     //   - confirm.hangarRecover (full row data with hangar dropdown options)
     target.findEligibleFlightsForDocking = function (carrier: Ship) {
-        let out: { flight: Ship; hangars: HangarCapacity[]; combinedFit: boolean }[] = [];
+        let out: { flight: Ship; hangars: HangarCapacity[]; combinedFit: boolean; redlineExcess: number }[] = [];
         if (!carrier || !Array.isArray(carrier.systems)) return out;
         if (carrier.flight) return out;
         if (window.shipManager.isDestroyed(carrier)) return out;
@@ -840,7 +840,10 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
 
             let thrust = parseInt(flight.freethrust || 0, 10);
             if (window.officers) thrust += window.officers.redlineThrustBonus(flight); //a Redline Pilot's afterburners count (OFFICERS_PLAN.md Stage 32)
-            if (Math.abs(parseInt(fMove.speed, 10) - cSpeed) > thrust) continue;
+            /* Beyond the thrust only a Redline Pilot's landing, as the per-flight Dock path (findEligibleCarriersForDock) and the server
+               (HangarOps::canApproachCarrier, Officers::redlineLandingHolds); the dialog spells out the crash risk from redlineExcess. */
+            let redlineExcess = Math.max(0, Math.abs(parseInt(fMove.speed, 10) - cSpeed) - thrust);
+            if (redlineExcess > 0 && !(window.officers && window.officers.mayRedlineLand(flight))) continue;
 
             // Heading is gated per-hangar inside collectReceivingHangarsForRecover:
             // ordinary hangars require flight heading == carrier heading; catapults
@@ -853,7 +856,7 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
             let hangars = collectReceivingHangarsForRecover(carrier, flight);
             if (hangars.length === 0 && !hangars.combinedFit) continue;
 
-            out.push({ flight: flight, hangars: hangars, combinedFit: hangars.combinedFit });
+            out.push({ flight: flight, hangars: hangars, combinedFit: hangars.combinedFit, redlineExcess: redlineExcess });
         }
         return out;
 
@@ -1042,7 +1045,7 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
                         if (parseInt(o.flightId, 10) === ownFlightId) return;
                         let f = window.gamedata.getShip(o.flightId);
                         if (!f || categoryForFlightRecover(f).toLowerCase().trim() !== cat) return;
-                        used += parseInt(o.count || f.flightSize || 1, 10);
+                        used += parseInt(o.count || 0, 10);   //a count-0 order lands nothing: the server refuses it (HangarOps::canShipReceive, "invalid count")
                     });
                 }
             });

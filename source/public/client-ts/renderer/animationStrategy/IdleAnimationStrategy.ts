@@ -5,6 +5,7 @@
 // A class (it calls its parent first). Its legacy prototype is `Object.create(AnimationStrategy.
 // prototype)` with no constructor reset, so an instance's `constructor` is AnimationStrategy.
 // shipManager, ShipIcon and FlightIcon are read from window at call time.
+import { noteRoll } from '../modelRoll';
 import { inheritLegacyConstructor, legacyPrototype } from '../../legacyCompat';
 import { AnimationStrategy } from './AnimationStrategy';
 import type { Ship } from '../../model/ship';
@@ -44,6 +45,7 @@ export class IdleAnimationStrategy extends AnimationStrategy {
                 icon.hideDestroyedFighters();
             } else {
                 icon.setLostSections(window.ShipIcon.getLostSections(ship)); //torn-off sections on the hull art
+                noteRoll(icon, null); //the 3D model rolled as the game has it, not as a replay left it (modelRoll.ts)
             }
         }, this);
         return this;

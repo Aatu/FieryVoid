@@ -1,0 +1,6 @@
+[
+{"ok":["step","N.isActive",[],{"ok":false}]},
+{"ok":["step","N.isActive",[null],{"ok":false}]},
+{"ok":["step","N.isActive",["~undefined","~undefined"],{"ok":false}]},
+{"rest":6594,"sha256":"9113ff23ef0119ac06681c15cc278b8a58edfa0c5065f119702e5281f9e2baff"}
+]

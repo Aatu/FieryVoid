@@ -1,0 +1,5 @@
+{
+"beside": ["EDGE_MARGIN","MENU_WIDTH","default"],
+"place": ["EDGE","GAP","default"],
+"constants": [300,8,8]
+}

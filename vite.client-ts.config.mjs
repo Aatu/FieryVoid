@@ -1,38 +1,80 @@
 import { defineConfig } from 'vite';
+import fs from 'fs';
 import path from 'path';
 
-// Build for the TypeScript client (.claude/skills/ts-port/SKILL.md). Separate from vite.config.mjs,
-// which builds the legacy React UI bundle in UMD library mode.
+// Build for the client (.claude/skills/ts-port/SKILL.md): `yarn build` / `yarn watch`. The legacy JS
+// client and its builds (bundle-legacy.js, the UI.bundle.js React build, the three shim) were retired
+// in 2026-12.
 //
-// Output is plain ES modules, one per page, loaded with <script type="module"> by game.php and
-// gamelobby.php. Module scripts run in document order with the page's other deferred scripts,
-// so the TS entry can be placed before the legacy bundle. Code shared by both pages goes into
-// chunks/ with hashed names, so the browser cache stays correct across deploys.
+// Output is plain ES modules, one per page, loaded with <script type="module"> by game.php,
+// gamelobby.php and shipEditor.php. Code shared by the pages goes into chunks/ with hashed names, so
+// the browser cache stays correct across deploys.
 //
-// The built files are committed, like the other bundles, because deploys copy source/ as-is.
+// The built .js files are committed, because deploys copy source/ as-is; the source maps are not
+// (.gitignore).
 const root = path.resolve(import.meta.dirname, 'source/public/client-ts');
+const outDir = path.join(root, 'dist');
+
+/**
+ * dist/ is not emptied before a build (emptyOutDir: false): the Docker PHP container serves a copy of the repo that
+ * docker/php/start.sh keeps in step by inotify + rsync, and on macOS it can miss files written right after a wipe -
+ * it copied the deleted manifest.json but not the new one, and game.php failed (AssetLoader reads it). So each
+ * build (and each `yarn watch:ts` rebuild) overwrites its files in place, then deletes what it did not write (old
+ * hashed chunks), then rewrites manifest.json once more a moment later: a last change, so the container syncs
+ * again after everything is written.
+ */
+function replaceOutput() {
+    let written = new Set();
+    return {
+        name: 'fv:replace-output',
+        writeBundle(_options, bundle) {
+            written = new Set(Object.keys(bundle).map((file) => path.join(outDir, file)));
+        },
+        closeBundle() {
+            const prune = (dir) => {
+                for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+                    const file = path.join(dir, entry.name);
+                    if (entry.isDirectory()) prune(file);
+                    else if (!written.has(file)) fs.rmSync(file);
+                }
+            };
+            if (written.size && fs.existsSync(outDir)) prune(outDir);
+            const manifest = path.join(outDir, 'manifest.json');
+            setTimeout(() => {
+                if (fs.existsSync(manifest)) fs.writeFileSync(manifest, fs.readFileSync(manifest));
+            }, 1500);
+        }
+    };
+}
 
 export default defineConfig({
-    // The React UI (Phase 4) is fully ported since React batch 12: the entries import
-    // client-ts/UI/reactJs/UI.tsx, so no legacy React file (.js with JSX) is in this build, and the
-    // fv:jsx-in-js / fv:legacy-react plugins (scripts/vite-react.mjs) are only used by the legacy
-    // UI.bundle.js build and the tests. reactSwap.test.ts checks that every legacy React file has a twin.
+    // URLs of emitted files (the sky's removeStars worker) relative to the script that loads them (dist/...), not
+    // the site root: the pages are served from source/public (and on the test server from a sub-folder)
+    base: './',
+    // The React UI is all TS: the entries import client-ts/UI/reactJs/UI.tsx (no legacy .js-with-JSX files remain).
     oxc: { jsx: { runtime: 'automatic' } },
     define: {
         'process.env.NODE_ENV': JSON.stringify('production'),
-        // As in vite.config.mjs (the legacy UI.bundle.js build): some libraries read process.env.
+        // Some libraries read process.env.
         'process.env': {}
     },
+    plugins: [replaceOutput()],
     build: {
-        outDir: path.join(root, 'dist'),
-        emptyOutDir: true,
+        outDir,
+        emptyOutDir: false, // replaceOutput() clears what this build did not write
         target: 'es2022',
         sourcemap: true,
         modulePreload: false,
+        // dist/manifest.json: which chunks each entry imports. AssetLoader::modulePreloadTags() reads it so the
+        // pages can start downloading the big chunks with the entry, instead of a round trip later.
+        manifest: 'manifest.json',
         rolldownOptions: {
             input: {
                 game: path.join(root, 'entry/game.ts'),
-                lobby: path.join(root, 'entry/lobby.ts')
+                lobby: path.join(root, 'entry/lobby.ts'),
+                shipEditor: path.join(root, 'entry/shipEditor.ts'),
+                // three r162 for the 2D board on devices without WebGL 2 (threeWebgl1.ts); game.php loads it only there
+                threeWebgl1: path.join(root, 'threeWebgl1.ts')
             },
             output: {
                 // Keep function and class `name`s through minification. Legacy code reads them

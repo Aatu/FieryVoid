@@ -1,0 +1,9 @@
+{
+"offset": ["q","r","neighbours","getNeighbours","add","equals","getNeighbourAtDirection","distanceTo","toCube"],
+"cube": ["x","y","z","round","_validate","neighbours","getNeighbours","moveToDirection","add","subtract","scale","distanceTo","equals","getFacing","toOffset","toString","_formatNumber"],
+"hexagonMath": ["getHexHeight","getHexWidth","getHexRowHeight","getTextureHeight","getTextureWidth","getHexA","getHexB","getGridWidth","getGridHeight"],
+"coordinateConverter": ["hexlenght","width","height","cameraPosition","zoom","init","onResize","onCameraMoved","onZoom","fromHexToViewport","getHexHeightViewport","getHexWidthViewport","getHexDistance","fromGameToHex","fromHexToGame","fromViewPortToGame","fromGameToViewPort"],
+"cubeJson": "{\"x\":1.2346,\"y\":-1.2346,\"z\":0}",
+"cubePrecision": 4,
+"cubeStatics": ["PRECISION"]
+}

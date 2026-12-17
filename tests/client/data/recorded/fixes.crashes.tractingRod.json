@@ -1,0 +1,7 @@
+[
+["out of range",{"r":{"ok":false},"log":[["getShip",3],["getShipPosition",3]]}],
+[false,[],{"r":{"ok":true},"log":[["getShip",3],["getShipPosition",3],["isLoSBlocked",0,2,0]]}],
+[true,[{"q":1,"r":1}],{"r":{"ok":false},"log":[["getShip",3],["getShipPosition",3],["isLoSBlocked",0,2,1]]}],
+[false,[{"q":2,"r":1}],{"r":{"ok":false},"log":[["getShip",3],["getShipPosition",3],["isLoSBlocked",0,2,1]]}],
+[false,[{"q":5,"r":5}],{"r":{"ok":true},"log":[["getShip",3],["getShipPosition",3],["isLoSBlocked",0,2,1]]}]
+]

@@ -1,0 +1,5 @@
+{
+"keys": ["BRIEF_LINES","FULL_RULES_SYSTEMS","boldSegments","briefCount","parseRulesText","rulesBlocks","showsAllRules"],
+"BRIEF_LINES": 3,
+"FULL_RULES_SYSTEMS": ["ammoMagazine"]
+}

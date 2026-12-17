@@ -1,15 +1,16 @@
 /**
- * Legacy vs TS: the ported system and weapon class files (batch 21 on), through the shared harness in
+ * The system and weapon class files (TS, against recordings of what legacy answered), through the shared harness in
  * support/classFiles.ts: prototype shapes, ships built through Ship + SystemFactory, every class constructed
  * and every own prototype method called with arguments chosen by parameter name, call logs and state.
  *
- * To add a ported class file: add it to FILES with the still-legacy class files it needs at call time.
+ * To add a class file: add it to FILES with the other class files it needs at call time.
  * CLASSFILE_STATS=<file> writes the guard numbers.
  */
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { classFileScenario, legacyClassWorld, newStats, tsClassWorld, type ClassFileStats } from './support/classFiles';
+import { classFileScenario, newStats, tsClassWorld, type ClassFileStats } from './support/classFiles';
 import { toPlain } from './support/plain';
+import { expectRecordedForAll } from './support/recorded';
 
 const FILES: Record<string, string[]> = {
     'client/model/system/baseSystems.js': ['client/model/system/defensive.js'],
@@ -64,20 +65,36 @@ const dropAcceptedInheritedStatics = (shapes: unknown) => {
 };
 const allStats: Record<string, ClassFileStats> = {};
 
+/** The recording's inputs: seed 1's parts one entry each ([part, index or key, item]) and then every seed whole; the
+ *  first ~5 KB of seed 1's entries (a list of plain values is one entry) are written out (a readable diff), everything else is in the digest. */
+const READABLE_BYTES = 5000;
+function withReadableFirstSeed(results: Record<string, unknown>[]): [unknown[], (e: unknown) => unknown, number] {
+    const entries: unknown[] = [];
+    for (const [part, value] of Object.entries(results[0]!)) {
+        if (Array.isArray(value) && value.some((item) => item && typeof item === 'object')) value.forEach((item, i) => entries.push([part, i, item]));
+        else if (value && typeof value === 'object' && !Array.isArray(value)) for (const [k, v] of Object.entries(value)) entries.push([part, k, v]);
+        else entries.push([part, value]);
+    }
+    let shown = 0;
+    for (let bytes = 0; shown < entries.length && (shown === 0 || bytes + (JSON.stringify(entries[shown]) ?? '').length <= READABLE_BYTES); shown++) bytes += (JSON.stringify(entries[shown]) ?? '').length;
+    return [[...entries, ...results], (e) => e, shown];
+}
+
 for (const [file, extra] of Object.entries(FILES)) {
     describe(file, () => {
         const stats = (allStats[file] = newStats());
-        for (let seed = 1; seed <= SEEDS; seed++) {
-            it(`seed ${seed}: same classes, construction, method results, calls and state`, () => {
-                const L = legacyClassWorld(seed, [file], extra);
-                const legacy = classFileScenario(L, file, seed);
+        it('every seed: classes, construction, method results, calls and state', async () => {
+            const results: Record<string, unknown>[] = [];
+            for (let seed = 1; seed <= SEEDS; seed++) {
                 const T = tsClassWorld(seed, [file], extra);
                 let ts: Record<string, unknown>;
                 try { ts = classFileScenario(T, file, seed, stats); } finally { T.restore(); }
                 dropAcceptedInheritedStatics(ts.shapes);
-                for (const key of Object.keys(legacy)) expect(toPlain(ts[key]), key).toEqual(toPlain(legacy[key]));
-            });
-        }
+                const plain = Object.fromEntries(Object.keys(ts).map((key) => [key, toPlain(ts[key])]));
+                results.push(plain);
+            }
+            await expectRecordedForAll(`classfiles.${file.replace(/^.*\//, '').replace(/\.js$/, '')}`, ...withReadableFirstSeed(results));
+        }, 120_000);
         it('guards: every method ran, most without throwing, and talked to its collaborators', () => {
             const s = stats;
             if (process.env.CLASSFILE_STATS) {

@@ -1,0 +1,6 @@
+{
+"result": {"ok":"~undefined"},
+"selected": [11],
+"events": ["WeaponSelected","SystemDataChanged"],
+"errors": []
+}

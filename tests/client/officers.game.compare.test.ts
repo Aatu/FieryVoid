@@ -1,5 +1,6 @@
 /**
- * Legacy vs TS: client/officers.js (window.officers), the SECOND half - every member from summaryLine on (legacy
+ * client/officers.js (window.officers) against recorded results (data/recorded/officers.game.*.json, recorded while
+ * still compared with the legacy client, so they hold what legacy answered), the SECOND half - every member from summaryLine on (legacy
  * lines ~2198-4327): the Ballistic Officer and Quartermaster previews, the Graviton Controller, the Redline Pilot
  * (its clip: Math.random, fetch, URL.createObjectURL, requestIdleCallback / setTimeout, the <video> and its fades),
  * the Evangelist / War Leader prices and orders, the Analyst, the Electrician's shunt, the Lucky Captain, flight
@@ -25,15 +26,15 @@
  * parameter name from realistic pools (description strings like "12-24", "on a 17+ (d20)", fire-control
  * triples, ELINT and Rad Cannon sentences), changes phase / turn / officers' state between calls, fires timers,
  * idle callbacks and fade callbacks. Results (including thrown errors), call logs, timers, the DOM, the object's
- * state and the touched ships after each step, every ship every 25 steps and at the end must match.
+ * state and the touched ships after each step, every ship every 25 steps and at the end are recorded.
  */
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { loadPortedFiles } from '../../source/public/client-ts/publish';
-import { createLegacyWorld, runInWorld, type LegacyWorld } from './support/legacyWorld';
 import { forInKeys, outcome, toPlain } from './support/plain';
 import { summarise } from './support/recorder';
 import { createRandom } from './support/random';
+import { expectRecorded, expectRecordedForAll } from './support/recorded';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -49,18 +50,28 @@ const fn = (name: string, impl: (...a: Any[]) => unknown) =>
 
 /* ------------------------------------------------------------------ the registry and the member list, read once */
 
-const PROBE: LegacyWorld = createLegacyWorld(['client/officers.js'], {});
-const REG: Any[] = toPlain(PROBE.officers.REGISTRY) as Any[];
-const ALL_KEYS: string[] = Object.keys(PROBE.officers);
+/** The TS officers object, read once the same way (loaded onto window, which is then put back). */
+function probeTs(): Any {
+    const w = window as Any;
+    const had = Object.getOwnPropertyDescriptor(w, 'officers');
+    loadPortedFiles(['client/officers.js'], window);
+    const officers = w.officers;
+    if (had) Object.defineProperty(w, 'officers', had); else delete w.officers;
+    return officers;
+}
+const PROBE: Any = probeTs();
+const REG: Any[] = toPlain(PROBE.REGISTRY) as Any[];
+const ALL_KEYS: string[] = Object.keys(PROBE);
 const AREA_KEYS = ALL_KEYS.slice(ALL_KEYS.indexOf('summaryLine'));
 const PARAMS: Record<string, string[]> = {};
 for (const k of AREA_KEYS) {
-    const v = PROBE.officers[k];
+    const v = PROBE[k];
     if (typeof v !== 'function') continue;
     const m = /^function\s*[\w$]*\s*\(([^)]*)\)/.exec(String(v));
     PARAMS[k] = m && m[1]!.trim() ? m[1]!.split(',').map((s) => s.trim()) : [];
 }
 const METHODS = Object.keys(PARAMS);
+
 
 const SHIP_IDS = REG.filter((o) => !o.flight && !o.placed).map((o) => o.id as string);
 const PLACED_IDS = REG.filter((o) => o.placed).map((o) => o.id as string);
@@ -828,8 +839,8 @@ const GLOBAL_KEYS = ['gamedata', 'shipManager', 'ew', 'mathlib', 'systemEnhancem
 interface Result { log: unknown[]; stats: Stats; shape: unknown }
 const distinct = new Map<string, Set<string>>();
 
-/** Math.random, URL's statics and the <video>'s play/pause for one run, both worlds from the same answers. */
-function withPage<T>(spec: Spec, C: Collab, setLegacyRandom: ((f: () => number) => void) | null, f: () => T): T {
+/** Math.random, URL's statics and the <video>'s play/pause for one run, from the seed's answers. */
+function withPage<T>(spec: Spec, C: Collab, f: () => T): T {
     const R = createRandom(spec.seed * 31 + 1);
     const random = fn('Math.random', () => R.next()) as () => number;
     const savedRandom = Math.random;
@@ -839,7 +850,7 @@ function withPage<T>(spec: Spec, C: Collab, setLegacyRandom: ((f: () => number) 
     const savedMedia = [proto.play, proto.pause];
     document.getElementById('redlineClip')?.remove();
     try {
-        if (setLegacyRandom) setLegacyRandom(random); else Math.random = random;
+        Math.random = random;
         U.createObjectURL = C.URLfake.createObjectURL;
         U.revokeObjectURL = C.URLfake.revokeObjectURL;
         proto.play = C.play;
@@ -851,19 +862,6 @@ function withPage<T>(spec: Spec, C: Collab, setLegacyRandom: ((f: () => number) 
         [proto.play, proto.pause] = savedMedia;
         document.getElementById('redlineClip')?.remove();
     }
-}
-
-function runLegacy(spec: Spec): Result {
-    const env: Env = { log: [], stats: {} };
-    active = env;
-    const fx = makeFixture(spec);
-    const C = makeCollaborators(fx, spec);
-    const W = createLegacyWorld(['client/officers.js'], { ...C.globals, document, URL: C.URLfake });
-    const shape = { keys: forInKeys(W.officers), plain: toPlain(W.officers) };
-    const world: World = { M: W.officers, get: (k) => W[k] };
-    withPage(spec, C, (r) => { W.__random = r; runInWorld(W, 'Math.random = function () { return __random(); };'); },
-        () => runSteps(world, fx, spec, C, env));
-    return { log: env.log, stats: env.stats, shape };
 }
 
 function runTs(spec: Spec): Result {
@@ -884,7 +882,7 @@ function runTs(spec: Spec): Result {
         loadPortedFiles(['client/officers.js'], window);
         const shape = { keys: forInKeys(w.officers), plain: toPlain(w.officers) };
         const world: World = { M: w.officers, get: (k) => w[k] };
-        withPage(spec, C, null, () => runSteps(world, fx, spec, C, env));
+        withPage(spec, C, () => runSteps(world, fx, spec, C, env));
         return { log: env.log, stats: env.stats, shape };
     } finally {
         for (const k of GLOBAL_KEYS) {
@@ -906,40 +904,24 @@ const SPECS: Spec[] = Array.from({ length: Number(process.env.OFG_N || 80) }, (_
 
 const total: Stats = {};
 
-/* A known port difference (reported): where legacy reads a global BARE with no guard (systemEnhancements in refitTryCost,
-   shipManager in mayRedlineLand / shuntAllowed, gamedata in redlineBurnFeedback / playRedlineClip), the port reads window.X,
-   so with that global absent legacy throws a ReferenceError and the port a TypeError. Only that pair is accepted. */
-const ABSENT = /^ReferenceError: (systemEnhancements|shipManager|gamedata) is not defined$/;
-function knownDifference(tsEntry: unknown, legacyEntry: unknown): unknown {
-    const t = tsEntry as Any, l = legacyEntry as Any;
-    if (!Array.isArray(t) || !Array.isArray(l) || t[0] !== 'step' || l[0] !== 'step' || t[1] !== l[1]) return tsEntry;
-    if (!t[3] || !l[3] || !('threw' in t[3]) || !('threw' in l[3])) return tsEntry;
-    if (ABSENT.test(l[3].threw) && /^TypeError: Cannot read properties of undefined \(reading '\w+'\)$/.test(t[3].threw)) {
-        total.knownAbsentGlobal = (total.knownAbsentGlobal ?? 0) + 1;
-        return [t[0], t[1], t[2], l[3]];
-    }
-    return tsEntry;
-}
-
 describe('client/officers.js second half (window.officers, summaryLine on)', () => {
-    it('publishes the same members, in the same order, with the same values', () => {
-        const legacy = runLegacy({ ...SPECS[0]!, seed: 1 });
+    it('publishes the same members, in the same order, with the same values', async () => {
         const ts = runTs({ ...SPECS[0]!, seed: 1 });
-        expect(ts.shape).toEqual(legacy.shape);
+        await expectRecorded(ts.shape, 'officers.game.shape');
         expect(AREA_KEYS.length).toBeGreaterThan(200);
         expect(METHODS.length).toBeGreaterThan(180);
     });
 
-    describe.each(SPECS.map((s) => [`seed ${s.seed} sm:${s.sm}${s.sysEnh ? '' : ' no-sysEnh'}`, s] as const))('%s', (_label, spec) => {
-        it('gives the same results, call logs, timers, DOM and state after every step', () => {
-            const legacy = runLegacy(spec);
+    it('every seed: results, call logs, timers, DOM and state after every step', async () => {
+        await expectRecordedForAll('officers.game.seeds', SPECS, (spec) => {
             const ts = runTs(spec);
-            expect(ts.log.length).toBe(legacy.log.length);
-            ts.log.forEach((entry, i) => expect([i, knownDifference(entry, legacy.log[i])]).toEqual([i, legacy.log[i]]));
-            for (const [k, v] of Object.entries(legacy.stats)) total[k] = (total[k] ?? 0) + v;
-            total.steps = (total.steps ?? 0) + (legacy.log as Any[]).filter((e) => e[0] === 'step').length;
-            total.logEntries = (total.logEntries ?? 0) + legacy.log.length;
-        });
+            for (const [k, v] of Object.entries(ts.stats)) total[k] = (total[k] ?? 0) + v;
+            total.steps = (total.steps ?? 0) + (ts.log as Any[]).filter((e) => e[0] === 'step').length;
+            total.logEntries = (total.logEntries ?? 0) + ts.log.length;
+            return ts.log;
+        }, 0); // a seed is far too big to write out: digests
+        // One seed's log written out for readable diffs (its first entries; the rest of it as a digest).
+        await expectRecordedForAll('officers.game.firstSeed', runTs(SPECS[0]!).log, (e) => e, 50);
     });
 
     it('guards: every member called, most with several different outcomes, the text rewriters rewrite, timers and clips run', () => {
@@ -956,7 +938,7 @@ describe('client/officers.js second half (window.officers, summaryLine on)', () 
         const MIN: Record<string, number> = {
             'rewrote:Damage': 190, 'rewrote:Special': 35, 'rewrote:Range': 14, 'rewrote:Fire control (fighter/med/cap)': 38, 'rewrote:Turret Mount': 10,
             'rewrote:Tail Gun': 15, 'rewrote:Bonus Fire Control Points (BFCP)': 6, 'rewrote:Elite': 1, 'rewrote:Ammunition': 1,
-            timersFired: 360, fadesDone: 360, idleRun: 18, notices: 220, knownAbsentGlobal: 1, steps: 60000
+            timersFired: 360, fadesDone: 360, idleRun: 18, notices: 220, steps: 60000
         };
         for (const [k, n] of Object.entries(MIN)) expect.soft(total[k] ?? 0, k).toBeGreaterThanOrEqual(n);
         expect.soft(total.throws ?? 0, 'throws').toBeLessThan((total.steps ?? 0) / 8);

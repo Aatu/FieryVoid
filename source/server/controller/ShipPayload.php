@@ -164,6 +164,8 @@ class ShipPayload
            written to tac_saved_ship and thrown away without ever entering a TacGamedata, so
            neither turn accessor can be reached. These ships do enter one. */
         $ship->reinforcementClaim = !empty($value["reinforcement"]);
+        //the player's customization of its look, as sent: checked against ships.json when stored (ShipCustomization)
+        $ship->customization = isset($value["customization"]) && is_array($value["customization"]) ? $value["customization"] : null;
 
         /* THE MANIFEST (REINFORCEMENTS_PLAN.md §3.5, Stage 5) - the ONE reinforcement field a
            client is trusted to send in a live game, and even then only as a claim.

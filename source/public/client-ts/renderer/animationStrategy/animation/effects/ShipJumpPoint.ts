@@ -27,7 +27,8 @@ export function createShipJumpPoint(Animation: AnimationConstructor) {
         declare playedSound: boolean;
         declare soundVolume: number;
 
-        constructor(emitterContainer: ThreeObject, args?: { time?: number; position: { x: number; y: number }; playSound?: unknown; soundVolume?: number }) {
+        /** args.noSwirl: the sound only, no particles (a replay's vortex forming or collapsing draws the burning cone instead: jumpVortex3D.ts). */
+        constructor(emitterContainer: ThreeObject, args?: { time?: number; position: { x: number; y: number }; playSound?: unknown; soundVolume?: number; noSwirl?: boolean }) {
             super();
 
             if (!args) {
@@ -48,6 +49,7 @@ export function createShipJumpPoint(Animation: AnimationConstructor) {
                 ShipJumpPoint.cachedAudio = new Audio("client/renderer/animationStrategy/animation/sound/ShipJumpAudio.mp3");
             }
 
+            if (args.noSwirl) return;
             const Explosion = window.Explosion;
 
             // Swirl effect

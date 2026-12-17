@@ -2126,7 +2126,10 @@ public function getFullStartLoading()
                so it comes off with the crit deductions. ⚠️ MIRROR PAIR with weaponManager.computeOEW's stormOB (JS). */
             if (TacGamedata::$emStormPresent) $OBcrit += (int)$firstFighter->sumCriticalParam("EMStormOffensive", $gamedata->turn);
             $mdew = $shooter->getEWByType("Detect Mines", $gamedata->turn); //-1 OB for each point of Mine Detect
-            $effectiveOB = $effectiveOB - $OBcrit - ($mdew * 2); //Every point of mdew costs 2 OB
+            //Every point of mdew costs 2 OB - 1 for a minesweeping flight ($minesweeper, e.g. Minesweeping Shuttles; user ruling 2026-12-03).
+            //⚠️ MIRROR PAIR with weaponManager.computeOEW (JS) and the OB shown by SystemInfo / ShipInfo.
+            $mdewCost = !empty($shooter->minesweeper) ? 1 : 2;
+            $effectiveOB = $effectiveOB - $OBcrit - ($mdew * $mdewCost);
             
             //if ($OBcrit > 0) {
             $effectiveOB = max(0, $effectiveOB); //cannot bring OB below 0!

@@ -559,7 +559,7 @@ export function createShipMovement() {
             type: "roll",
             position: lm.position,
             xOffset: lm.xOffset,
-            yOffset: lm.xOffset,
+            yOffset: lm.yOffset, // ts-client-fixes: legacy wrote lm.xOffset
             facing: lm.facing,
             heading: lm.heading,
             speed: lm.speed,
@@ -591,7 +591,7 @@ export function createShipMovement() {
             type: "roll",
             position: lm.position,
             xOffset: lm.xOffset,
-            yOffset: lm.xOffset,
+            yOffset: lm.yOffset, // ts-client-fixes: legacy wrote lm.xOffset
             facing: lm.facing,
             heading: lm.heading,
             speed: lm.speed,
@@ -1446,7 +1446,7 @@ export function createShipMovement() {
         if (hasTurnedIntoPivot && !ship.agile) return false;//New check to see if ship has ended a pivot this turn by turning into it DK 09.24
         if (hasPivoted.right && isPivoting != "right" && right && !ship.agile) return false;
         if (hasPivoted.left && isPivoting != "left" && !right && !ship.agile) return false;
-        if (right && isPivoting == "left" || !right && isPivoting == "right" && !ship.agile) {
+        if ((right && isPivoting == "left" || !right && isPivoting == "right") && !ship.agile) { // ts-client-fixes: agile ships may start the opposite pivot either way (legacy precedence exempted only right-pivoting ones; user ruling 2026-12-03)
             return false;
         }
         //		if (!shipManager.movement.hasJustTurnedIntoPivot(ship)){ //don't look at thrust available for pivot cancelling IF previous maneuver is turn into pivot. No longer needed.
@@ -3435,7 +3435,7 @@ export function createShipMovement() {
         let chargeSnap = window.shipManager.movement.isChargeSnap(ship); //asked before the row is added (Stage 28)
         let requiredThrust: ThrustArray = window.shipManager.movement.calculateRequiredThrust(ship, right);
         if (ship.osat && (!ship.flight)) {
-            requiredThrust = 0 as unknown as ThrustArray; // TYPE-ODDITY: an OSAT turn stores 0, not an array (for...in over it reads nothing)
+            requiredThrust = [] as unknown as ThrustArray; // ts-client-fixes: an OSAT turn needs no thrust; legacy stored 0 (a number), and thrust calculations over the row threw on .slice
         }
 
         let lastMovement = getLastMove(ship);
@@ -3462,7 +3462,9 @@ export function createShipMovement() {
 
         if (ship.flight || ship.osat) {
             commit = true;
-            assignedThrust[0] = requiredThrust[0];
+            //ts-client-fixes: an OSAT's turn costs nothing (requiredThrust []), so nothing is assigned; legacy wrote
+            //assignedThrust[0] = undefined, which made getRemainingEngineThrust NaN for the rest of the turn
+            if (ship.flight) assignedThrust[0] = requiredThrust[0];
         }
 
         ship.movement[ship.movement.length] = {
@@ -4323,7 +4325,14 @@ export function createShipMovement() {
     }, //endof function calculateThrustStillReq
 
 
-    calculateTurndelayAtMove: function calculateTurndelayAtMove(ship: Ship, setMoveNo: number) { //array of moves, ID of move for which delay should be counted
+    /* ts-client-fixes: `memo` (move index -> answer, one per top-level call) stops the exponential recursion. Every speed change
+       on the way down asked for the delay one move earlier, and each of those asked again for every speed change below it, so
+       the work doubled per speed change (a long move list froze the page). Within one call nothing the answer depends on
+       changes, so the memoised answer is the one the recursion would have computed. */
+    calculateTurndelayAtMove: function calculateTurndelayAtMove(ship: Ship, setMoveNo: number, memo?: Map<number, number>) { //array of moves, ID of move for which delay should be counted
+        if (!(memo instanceof Map)) memo = new Map(); // only the recursion passes one; anything else a caller adds is ignored, as legacy ignored it
+        let known = memo.get(setMoveNo);
+        if (known !== undefined) return known;
         let didTurn = false;
         let turndelay = 0;
         if (setMoveNo >= 0) {
@@ -4346,7 +4355,7 @@ export function createShipMovement() {
             let movement = ship.movement[moveNo]!; // walks down from the caller's move index
             if ((movement.type == "move" || movement.type == "slipright" || movement.type == "slipleft")) movesDone++;
             if (movement.type == "speedchange") {//speed change - check if delay was satisfied at that point (which means a single move back)!
-                let turndelayThen = window.shipManager.movement.calculateTurndelayAtMove(ship, moveNo - 1);
+                let turndelayThen = window.shipManager.movement.calculateTurndelayAtMove(ship, moveNo - 1, memo);
                 if (turndelayThen == 0) { //if then was 0, it can't be more now as there were no turns between!
                     turndelay = 0;
                     break;
@@ -4374,6 +4383,7 @@ export function createShipMovement() {
             turndelay = turndelay - movesDone;//required delay minus satisfied delay
         }
         turndelay = Math.max(0, turndelay);//cannot be <0		
+        memo.set(setMoveNo, turndelay);
         return turndelay;
     }, //endof calculateTurndelayAtMove
 

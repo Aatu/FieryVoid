@@ -1,0 +1,12 @@
+[
+"buildRegion",
+"buildRegionFromHexes",
+"buildFill",
+"buildOutline",
+"buildRibbon",
+"buildOverlay",
+"getSignedArea",
+"isPointInLoop",
+"offsetToCube",
+"dispose"
+]

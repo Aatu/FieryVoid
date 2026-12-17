@@ -1,21 +1,28 @@
 /**
- * Legacy vs TS: BallisticIconContainer (renderer/icon/). The sprites, HexRegion, HexagonMath,
- * AbstractCanvas and mathlib are the real files of each world; gamedata, shipManager,
- * weaponManager, the ship icons, the icon container and the coordinate converter are identical
- * recording stubs in both. One long scenario: three rounds of consumeGamedata (live, firing phase,
+ * BallisticIconContainer (renderer/icon/) against recordings (data/recorded/ballistic.*.json). The sprites, HexRegion,
+ * HexagonMath, AbstractCanvas and mathlib are the real TS files; gamedata, shipManager, weaponManager, the ship icons,
+ * the icon container and the coordinate converter are recording stubs. One long scenario: three rounds of consumeGamedata (live, firing phase,
  * replay) over a fleet of ballistics, terrain, board features and markers, then every public
  * method that refreshes, hides, shows, zooms or toggles them.
+ * The parts in ballistic.parts were verified against the legacy client in the same run (the TS-only member
+ * refreshSceneObjects, 5bced4ec3, left out of that comparison). ballistic.snap1, .three and .log were recorded from
+ * the TS (BallisticIconContainer changed by the 3D terrain commits e8122a31a, ce6bace13, ee255f8ca, 54d58b786);
+ * never verified against legacy.
  */
+import { createHash } from 'node:crypto';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import ported from '../../source/public/client-ts/ported.json';
-import { loadPortedFiles } from '../../source/public/client-ts/publish';
+import { DROPPED_FILES, loadPortedFiles } from '../../source/public/client-ts/publish';
 import { createFakeRenderer } from './support/fakeThree';
-import { createLegacyWorld, loadJQuery, type LegacyWorld } from './support/legacyWorld';
+import { loadJQuery, type PageGlobals } from './support/pageGlobals';
 import { forInKeys, outcome, toPlain } from './support/plain';
 import { installCanvasRecorder } from './support/recordingContext';
+import { expectRecorded, expectRecordedForAll, stableNumbers } from './support/recorded';
 
 const NEEDED = /mathlib|hexagon\/|HexagonMath|lib\/coordinateConverter|AbstractCanvas|graphics|texture\/HexagonTexture|renderer\/sprite\/|HexRegion|icon\/BallisticIconContainer\.js$/;
-const FILES = Object.keys(ported.game).filter((file) => NEEDED.test(file));
+const FILES = Object.keys(ported.game).filter((file) => NEEDED.test(file) && !DROPPED_FILES.includes(file));
+const THREE_SHOWN = 100;
+const LOG_SHOWN = 200;
 const SHADERS = '<script id="spriteVertexShader">v</script><script id="spriteFragmentShader">f</script>';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -110,7 +117,7 @@ function stubs(log: unknown[], state: State, ships: Any[], orders: { list: Any[]
 }
 
 /** A converter on the 86.6 x 75 offset grid (null in, null out, so a missing move doesn't throw). */
-function converter(C: LegacyWorld) {
+function converter(C: PageGlobals) {
     return {
         getHexDistance: () => 86.6,
         fromHexToGame: (hex: Any) => (hex ? { x: hex.q * 86.6 + (hex.r & 1) * 43.3, y: hex.r * 75 } : null),
@@ -119,7 +126,7 @@ function converter(C: LegacyWorld) {
 }
 
 /** Ship icons and the container the code asks for them: positions from each ship's own moves. */
-function icons(C: LegacyWorld, ships: Any[]) {
+function icons(C: PageGlobals, ships: Any[]) {
     const THREE = C.THREE;
     const map = new Map<number, Any>();
     for (const ship of ships) {
@@ -176,7 +183,7 @@ function liveOrders() {
     ];
 }
 
-function scenario(C: LegacyWorld, log: unknown[], state: State, ships: Any[], orders: { list: Any[] }) {
+function scenario(C: PageGlobals, log: unknown[], state: State, ships: Any[], orders: { list: Any[] }) {
     const THREE = C.THREE;
     const scene = new THREE.Object3D();
     const container = icons(C, ships);
@@ -296,6 +303,31 @@ function scenario(C: LegacyWorld, log: unknown[], state: State, ships: Any[], or
     return out;
 }
 
+/** For the recording: each snapshot's icons and lines with their small fields written out and each big one (sprites,
+ *  meshes) as a short SHA-256, so the many snapshots stay readable in a small file. */
+function compactSnaps(parts: Record<string, unknown>): Record<string, unknown> {
+    const short = (v: unknown) => { const json = JSON.stringify(v, stableNumbers) ?? 'undefined'; return json.length < 120 ? v : '~sha256:' + createHash('sha256').update(json).digest('hex').slice(0, 16); };
+    const entry = (e: Any) => (e && typeof e === 'object' ? Object.fromEntries(Object.entries(e).map(([k, v]) => [k, short(v)])) : e);
+    return Object.fromEntries(Object.entries(parts).map(([key, v]: [string, Any]) => [key,
+        key.startsWith('snap') || key === 'afterUpdate' ? { ...v, icons: v.icons.map(entry), lines: v.lines.map(entry) } : v]));
+}
+
+/** For the recording: a real THREE texture (the dust zone's edge-fade alphaMap, ee255f8ca) carries random uuids. */
+function noUuids(v: unknown): unknown {
+    if (Array.isArray(v)) return v.map(noUuids);
+    if (!v || typeof v !== 'object') return v;
+    return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, k === 'uuid' && typeof x === 'string' ? '~uuid' : noUuids(x)]));
+}
+
+/** The fake THREE has no Object3D.traverse, which the TS container uses (e8122a31a: terrain drawn through the 3D
+ *  models): as THREE's, this object and then every descendant, depth first. */
+function withTraverse(fake: ReturnType<typeof createFakeRenderer>) {
+    const base = Object.getPrototypeOf((fake.THREE as Any).Object3D.prototype);
+    const visit = (o: Any, cb: (o: Any) => void) => { cb(o); for (const c of o.children ?? []) visit(c, cb); };
+    base.traverse = function traverse(this: Any, cb: (o: Any) => void) { visit(this, cb); };
+    return fake;
+}
+
 beforeAll(() => {
     loadJQuery();
 });
@@ -307,11 +339,11 @@ afterEach(() => {
 });
 
 describe('BallisticIconContainer', () => {
-    it('behaves like the legacy one', () => {
+    it('behaves as recorded', async () => {
         const fresh = (): State => ({ phase: 2, turn: 3, team: 1, reinforcements: true, highlight: null });
         vi.useFakeTimers(); // the sprites' texture queues start on a timer; nothing here waits for them
 
-        const run = (log: unknown[], fake: ReturnType<typeof createFakeRenderer>, makeWorld: (globals: Any) => LegacyWorld) => {
+        const run = (log: unknown[], fake: ReturnType<typeof createFakeRenderer>, makeWorld: (globals: Any) => PageGlobals) => {
             document.body.innerHTML = SHADERS;
             installCanvasRecorder(log);
             const state = fresh();
@@ -325,31 +357,33 @@ describe('BallisticIconContainer', () => {
             return result;
         };
 
-        const legacyLog: unknown[] = [];
-        const legacyFake = createFakeRenderer();
-        const legacyResult = run(legacyLog, legacyFake, (globals) => createLegacyWorld(FILES,
-            { THREE: legacyFake.THREE, document, $: window.$, jQuery: window.$, setTimeout: (...args: Parameters<typeof setTimeout>) => setTimeout(...args), ...globals }));
-
         const tsLog: unknown[] = [];
-        const tsFake = createFakeRenderer();
+        const tsFake = withTraverse(createFakeRenderer());
         const tsResult = run(tsLog, tsFake, (globals) => {
             window.THREE = tsFake.THREE as unknown as typeof window.THREE;
             Object.assign(window, globals);
             loadPortedFiles(FILES, window);
-            return window as unknown as LegacyWorld;
+            return window as unknown as PageGlobals;
         });
 
         // Guards: every round ran to the end, and reached the board features and the line colours.
-        for (const round of ['r1', 'r2', 'r3', 'r3again', 'r5']) expect(legacyResult[round], round).toEqual({ ok: undefined });
-        const keys = new Set((legacyResult.snap1 as Any).objects.map((o: Any[]) => String(o[0]).split(':')[0]));
+        for (const round of ['r1', 'r2', 'r3', 'r3again', 'r5']) expect(tsResult[round], round).toEqual({ ok: undefined });
+        const keys = new Set((tsResult.snap1 as Any).objects.map((o: Any[]) => String(o[0]).split(':')[0]));
         for (const kind of ['terrain', 'dustzone', 'nebula', 'edfnet', 'sct', 'sctray', 'sctmark', 'sctfig', 'reinforcement', 'jumpexit', 'jumpexitArrow', 'jumppointArrow', 'splash']) expect(keys, kind).toContain(kind);
-        expect((legacyResult.snap2 as Any).objects.map((o: Any[]) => o[0])).toContain('emstorm');
+        expect((tsResult.snap2 as Any).objects.map((o: Any[]) => o[0])).toContain('emstorm');
         // Ballistic line colours (the ArrowHelper's colour argument): every getLineColorByType branch but the fallback.
-        const colours = new Set((legacyFake.log as Any[]).filter((e) => e[0] === 'new' && e[1] === 'ArrowHelper').map((e) => e[3][3]));
+        const colours = new Set((tsFake.log as Any[]).filter((e) => e[0] === 'new' && e[1] === 'ArrowHelper').map((e) => e[3][3]));
         expect([...colours].sort()).toEqual(['rgba(0, 179, 0)', 'rgba(0,184,230)', 'rgba(204, 51, 255)', 'rgba(230,20,10)', 'rgba(250,153,53)', 'rgba(255, 255, 0)', 'rgba(255, 255, 255)']);
 
-        for (const key of Object.keys(legacyResult)) {
-            expect(tsResult[key], `scenario part "${key}"`).toEqual(legacyResult[key]);
-        }
+        expect(tsResult.keys).toEqual(expect.arrayContaining(['refreshSceneObjects'])); // TS-only: the cinematic replay's refresh, 5bced4ec3
+
+        const { snap1, three, log, ...parts } = tsResult;
+        await expectRecorded(compactSnaps(noUuids(parts) as Record<string, unknown>), 'ballistic.parts');
+        // recorded from the TS (BallisticIconContainer changed by the 3D terrain commits e8122a31a, ce6bace13, ee255f8ca,
+        // 54d58b786); never verified against legacy
+        await expectRecorded(compactSnaps(noUuids({ snap1 }) as Record<string, unknown>), 'ballistic.snap1');
+        await expectRecordedForAll('ballistic.three', three as unknown[], noUuids, THREE_SHOWN);
+        await expectRecordedForAll('ballistic.log', log as unknown[], noUuids, LOG_SHOWN);
+
     });
 });

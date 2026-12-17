@@ -1,0 +1,5 @@
+[
+[null,{"result":{"ok":"~undefined"},"log":["parse null"],"waiting":true,"submiting":false}],
+[{"error":"bad"},{"result":{"ok":"~undefined"},"log":["exception bad"],"waiting":false,"submiting":false}],
+[{"id":5},{"result":{"ok":"~undefined"},"log":["parse {\"id\":5}"],"waiting":true,"submiting":false}]
+]

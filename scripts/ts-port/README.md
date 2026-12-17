@@ -158,7 +158,7 @@ parser (`rolldown/parseAst`): syntax only, the compiler is the check afterwards.
    it after receivers get typed (session 29: 70 of 124).
 
 28. `python3 scripts/ts-port/classify.py FILE.ts [--dry] [--from N --to M] [--other-parent]` (classes pilot B) - turns a flat class file's constructor
-   `--from/--to` (batch 10): only the globals whose header line is in that 1-based range convert; a class an out-of-range function `.call`s stays a function. `--other-parent` (batch 13): a global that calls Pulse/Particle/Plasma/Laser/Torpedo/Ballistic/Weapon but inherits another of them extends the inherited one (same constructor; `classParents.test.ts` guards it). `.call` callers in legacy files with a client-ts twin are ignored. The rest:
+   `--from/--to` (batch 10): only the globals whose header line is in that 1-based range convert; a class an out-of-range function `.call`s stays a function. `--other-parent` (batch 13): a global that calls Pulse/Particle/Plasma/Laser/Torpedo/Ballistic/Weapon but inherits another of them extends the inherited one (same constructor). On ts-client-fixes those 11 weapons were made to call and inherit one parent (`fixes.parents.test.ts`), and `classParents.test.ts` was retired. `.call` callers in legacy files with a client-ts twin are ignored. The rest:
    functions (flat.py shape: `const X: Any = function X(...) { P.call(this, ...); ... }`, `Object.create`, assigned
    methods, one-line statics) into `class X extends P { constructor(...) { super(...); ... } m() {...} }` +
    `legacyPrototype(X, ['constructor', ...methods])` + statics after the class (`declare static`). Since classes

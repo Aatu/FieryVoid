@@ -9,6 +9,7 @@ import { mathlib } from '../../../mathlib';
 import type { Point } from '../../../types/geometry';
 import type { ThreeObject } from '../../../types/three';
 import type { AnimationConstructor } from './Animation';
+import { replaySettings } from '../../replaySettings';
 
 export function createCameraPositionAnimation(Animation: AnimationConstructor) {
 
@@ -20,6 +21,11 @@ export function createCameraPositionAnimation(Animation: AnimationConstructor) {
         declare duration: number;
         declare startPosition: Point | null;
         declare curve: ThreeObject;
+        /** Where this pan last put the camera, and the replay time it did so at. */
+        declare placed: Point | null;
+        declare placedAt: number | null;
+        /** The player moved the camera during this pan: it leaves the camera alone (until the replay goes back before it). */
+        declare overridden: boolean;
 
         constructor(position: Point, time: number, endTime?: number) {
             super();
@@ -35,7 +41,16 @@ export function createCameraPositionAnimation(Animation: AnimationConstructor) {
                 this.endTime = 300;
             }
 
+            // the simultaneous replay (replaySettings.ts) leaves the camera to the player: no pan, no time
+            if (replaySettings.simultaneous) {
+                this.duration = 0;
+                this.endTime = 0;
+            }
+
             this.startPosition = null;
+            this.placed = null;
+            this.placedAt = null;
+            this.overridden = false;
 
             this.curve = new THREE.CubicBezierCurve(new THREE.Vector2(0, 0), new THREE.Vector2(0.5, 0.0), new THREE.Vector2(0.5, 1), new THREE.Vector2(1, 1));
         }
@@ -59,6 +74,15 @@ export function createCameraPositionAnimation(Animation: AnimationConstructor) {
         }
 
         const t = total as number;
+        if (t <= this.time) this.overridden = false; // the replay back before the pan: it pans again
+        const camera = window.webglScene.camera.position;
+        // the player moved the camera since this pan last placed it: theirs from here on
+        if (this.placed && (Math.abs(camera.x - this.placed.x) > 0.5 || Math.abs(camera.y - this.placed.y) > 0.5)) {
+            this.overridden = true;
+            this.placed = null;
+        }
+        // the replay paused (its time standing still): the camera is left alone, so the player can move it
+        if (this.overridden || t === this.placedAt) return;
         if (t > this.time && t < this.time + this.duration && !paused) {
             if (this.startPosition === null) {
                 this.startPosition = {
@@ -72,8 +96,12 @@ export function createCameraPositionAnimation(Animation: AnimationConstructor) {
             const position = mathlib.getPointBetween(this.startPosition, this.position, point, true);
 
             doMove(position);
+            this.placed = { x: camera.x, y: camera.y };
+            this.placedAt = t;
         } else {
             this.startPosition = null;
+            this.placed = null;
+            this.placedAt = null;
         }
     }
 

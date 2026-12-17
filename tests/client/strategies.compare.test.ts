@@ -1,8 +1,8 @@
 /**
- * Legacy vs TS: AnimationStrategy, IdleAnimationStrategy and ReplayAnimationStrategy
- * (renderer/animationStrategy/). The strategies and the game's Animation are the real files of
- * each world. The animation classes the replay drives (compared on their own elsewhere) are
- * identical RECORDING stubs here, so what is compared is the strategy's own logic: which animations
+ * AnimationStrategy, IdleAnimationStrategy and ReplayAnimationStrategy (renderer/animationStrategy/), against recorded
+ * results (data/recorded/strategies.*.json, recorded while still compared with the legacy client). The strategies and
+ * the game's Animation are the real files. The animation classes the replay drives (tested on their own elsewhere) are
+ * RECORDING stubs here, so what is recorded is the strategy's own logic: which animations
  * it builds, with which arguments, at which times, in which order - and its three real helper
  * animations and section-loss renderer, played through a mocked clock.
  *
@@ -11,12 +11,13 @@
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import ported from '../../source/public/client-ts/ported.json';
-import { loadPortedFiles } from '../../source/public/client-ts/publish';
-import { createLegacyWorld, type LegacyWorld } from './support/legacyWorld';
+import { DROPPED_FILES, loadPortedFiles } from '../../source/public/client-ts/publish';
+import { expectRecorded, expectRecordedForAll } from './support/recorded';
+import type { PageGlobals } from './support/pageGlobals';
 import { forInKeys, outcome, toPlain } from './support/plain';
 
 const NEEDED = /mathlib|hexagon\/|animationStrategy\/(AnimationStrategy|IdleAnimationStrategy|ReplayAnimationStrategy)\.js$|animation\/Animation\.js$/;
-const FILES = Object.keys(ported.game).filter((file) => NEEDED.test(file));
+const FILES = Object.keys(ported.game).filter((file) => NEEDED.test(file) && !DROPPED_FILES.includes(file));
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -27,7 +28,7 @@ BrowserAnimation.prototype.builtinPlay = function () { return 'built-in'; };
 
 const TURN = 5;
 
-/** Identical recording stubs: the animation classes and the still-legacy managers. */
+/** Recording stubs: the animation classes and the managers. */
 function stubs(log: unknown[]) {
     const gamedata: Any = {
         turn: TURN, ships: [] as Any[],
@@ -80,6 +81,7 @@ function stubs(log: unknown[]) {
             filter: options.fireOrderFilter ? sample.filter(options.fireOrderFilter).map((f) => f.id) : null,
             shiftedTo: options.shiftedTo ? toPlain(options.shiftedTo) : null, skipCamera: options.skipCamera ?? null, damageIndex: options.damageIndex ?? null
         } : null]);
+        if (options?.simultaneous) self.simultaneous = true; // TS-only (the simultaneous replay): absent otherwise, as legacy
         self.losses = (ship.shotOff ?? []).map((l: Any) => ({ shipId: ship.id, location: l.location, time: time + l.after }));
     });
     AllWeaponFireAgainstShipAnimation.prototype.getSectionLosses = function () { return this.losses; };
@@ -116,6 +118,7 @@ function stubs(log: unknown[]) {
             isDetected: (s: Any) => !!s.detected,
             movement: {
                 isAnyJumpVortex: (s: Any) => !!s.vortex,
+                isJumpVortexExit: (s: Any) => !!s.vortexExit,
                 getLastCommitedMove: (s: Any) => (s.movement ?? []).filter((m: Any) => m.commit !== false).pop() ?? null
             },
             systems: {
@@ -205,7 +208,7 @@ function icons(log: unknown[], ships: Any[]) {
 }
 
 function describeAnimation(a: Any) {
-    if (a.kind) return { kind: a.kind, rec: toPlain(a.rec), time: a.time ?? null, duration: a.duration, cameraFollow: a.cameraFollow ?? null };
+    if (a.kind) return { kind: a.kind, rec: toPlain(a.rec), time: a.time ?? null, duration: a.duration, cameraFollow: a.cameraFollow ?? null, simultaneous: a.simultaneous ?? null };
     return {
         ctor: a.constructor && a.constructor.name, builtin: typeof a.builtinPlay === 'function',
         keys: forInKeys(a).filter((k) => !['builtinPlay'].includes(k)),
@@ -213,7 +216,7 @@ function describeAnimation(a: Any) {
     };
 }
 
-function scenario(C: LegacyWorld, log: unknown[]) {
+function scenario(C: PageGlobals, log: unknown[]) {
     const out: Record<string, unknown> = {};
 
     // ---- the base strategy: clock, controls, rate, the removeAnimation quirk ----
@@ -314,34 +317,79 @@ afterEach(() => {
 });
 
 describe('animation strategies', () => {
-    it('build and play the same timelines as the legacy ones', () => {
+    it('build and play the recorded timelines', async () => {
         vi.useFakeTimers();
         Object.defineProperty(document, 'hidden', { value: false, configurable: true });
-
-        const legacyLog: unknown[] = [];
-        const legacy = createLegacyWorld(FILES, { document, Date, ...stubs(legacyLog) });
-        const legacyResult = scenario(legacy, legacyLog);
-        legacyResult.log = toPlain(legacyLog);
 
         const tsLog: unknown[] = [];
         Object.assign(window, stubs(tsLog));
         loadPortedFiles(FILES, window);
-        const tsResult = scenario(window as unknown as LegacyWorld, tsLog);
+        const tsResult = scenario(window as unknown as PageGlobals, tsLog);
         tsResult.log = toPlain(tsLog);
 
         // Guards: the replay reached every kind of animation and the helpers really played.
-        const kinds = new Set((legacyResult.informativeAnimations as Any[]).map((a) => a.kind ?? a.ctor));
+        const kinds = new Set((tsResult.informativeAnimations as Any[]).map((a) => a.kind ?? a.ctor));
         for (const kind of ['ParticleEmitterContainer', 'LogAnimation', 'ShipMovementAnimation', 'Camera', 'AllWeaponFire', 'HexFire', 'ShipJumpPoint', 'ShipJump', 'ShipDestroyed']) expect(kinds, kind).toContain(kind);
         // The real helpers (pre-fire moves, drifts, synced pods); the section-loss renderer is a plain object.
-        const helpers = (legacyResult.informativeAnimations as Any[]).filter((a) => !a.kind && a.ctor !== 'Object');
-        expect((legacyResult.informativeAnimations as Any[]).some((a) => a.ctor === 'Object')).toBe(true);
+        // (TS-only: the vortices' VortexLifecycle is a helper of its own, not built on the browser's Animation.)
+        const helpers = (tsResult.informativeAnimations as Any[]).filter((a) => !a.kind && a.ctor !== 'Object' && a.ctor !== 'VortexLifecycle');
+        expect((tsResult.informativeAnimations as Any[]).some((a) => a.ctor === 'Object')).toBe(true);
         expect(helpers.length).toBeGreaterThan(5);
         expect(helpers.every((a) => a.builtin)).toBe(true); // the built-in Animation's prototype, as on the page
-        const calls = new Set((legacyLog as Any[]).map((e) => e[0]));
+        const calls = new Set((tsLog as Any[]).map((e) => e[0]));
         for (const call of ['icon.setPosition', 'icon.setFacing', 'icon.setHeading', 'placeTerrain', 'icon.setLostSections', 'icon.hideFighters', 'logDestroyed', 'shipPositionAtTime', 'playbackRate=']) expect(calls, call).toContain(call);
 
-        for (const key of Object.keys(legacyResult)) {
-            expect(tsResult[key], `scenario part "${key}"`).toEqual(legacyResult[key]);
+        // TS-only: the PHASE replay is the simultaneous one (renderer/replaySettings.ts) - each step waits for the
+        // last animation of the one before (phaseEnd), which legacy's PHASE never did. Checked on its own, below.
+        const isPhasePart = (key: string) => key.startsWith('phase');
+        const withoutPhaseRun = (log: unknown) => {
+            const out: unknown[] = [];
+            let inPhase = false;
+            for (const entry of log as Any[]) {
+                if (Array.isArray(entry) && entry[0] === '--- replay') inPhase = entry[1] === 'phase';
+                if (!inPhase) out.push(entry);
+            }
+            return out;
+        };
+        // Parts the TS changed on purpose (the replay's timeline: eased moves and turns, jumps and vortices in the
+        // movement, hangar launches, fighter fades) were recorded as TS answers; the rest (strategies.parts) as legacy answered.
+        const RECORDED = ['informativeTimes', 'informativeAnimations', 'informativeFiring', 'informativeEnd',
+            'defaultTimes', 'defaultAnimations', 'defaultFiring', 'defaultEnd', 'log'];
+        const parts: Record<string, unknown> = {};
+        for (const key of Object.keys(tsResult)) {
+            if (isPhasePart(key)) continue;
+            if (RECORDED.includes(key)) {
+                // the log (~10,000 entries): the first 2,300 written out, the rest digested
+                if (key === 'log') await expectRecordedForAll('strategies.log', withoutPhaseRun(tsResult.log), (e) => e, 2300);
+                else await expectRecorded(tsResult[key], `strategies.${key}`);
+                continue;
+            }
+            parts[key] = tsResult[key];
         }
+        await expectRecorded(parts, 'strategies.parts');
+
+        // The simultaneous (PHASE) replay: every move starts together; the firing phase starts when the last move ends,
+        // but ships fire while they move (2f4e1d2f9): a shot starts from the movement's start to 75% of the way through it
+        // (FIRE_DURING_MOVE_SHARE), or at the firing phase; the replay ends after the last animation.
+        const [moveStart, fireStart, endTime] = tsResult.phaseTimes as [number, number, number];
+        const timed = (tsResult.phaseAnimations as Any[]).filter((a) => a.kind && typeof a.time === 'number');
+        const moves = timed.filter((a) => a.kind === 'ShipMovementAnimation');
+        expect(moves.length).toBeGreaterThan(2);
+        expect(new Set(moves.map((a) => a.time)).size).toBe(1);
+        expect(moves.every((a) => a.cameraFollow === false)).toBe(true);
+        const moveEnd = Math.max(...moves.map((a) => a.time + a.duration));
+        expect(moveStart).toBe(0);
+        expect(fireStart).toBeGreaterThanOrEqual(moveEnd);
+        expect(fireStart).toBeGreaterThan(0); // legacy's PHASE fired at 0 (its phaseTimes were [0, 0, 4400]), before the moves ended
+        const fires = timed.filter((a) => a.kind === 'AllWeaponFire');
+        expect(fires.length).toBeGreaterThan(0);
+        expect(fires.every((a) => a.time >= moveStart && (a.time >= fireStart || a.time <= moveStart + 0.75 * (moveEnd - moveStart)))).toBe(true);
+        expect(fires.some((a) => a.time < moveEnd)).toBe(true);
+        // ... each target's shots all at about the same time (AllWeaponFireAgainstShipAnimation's simultaneous)
+        expect(fires.filter((a) => a.simultaneous !== true).map((a) => [a.rec[0], a.rec[8], a.time])).toEqual([]);
+        const informative = (tsResult.informativeAnimations as Any[] | undefined) ?? [];
+        expect(informative.filter((a) => a.kind === 'AllWeaponFire').length).toBeGreaterThan(0);
+        expect(informative.some((a) => a.simultaneous === true)).toBe(false);
+        expect(endTime).toBeGreaterThanOrEqual(Math.max(...timed.map((a) => a.time + a.duration)));
     });
 });

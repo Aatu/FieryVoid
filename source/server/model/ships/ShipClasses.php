@@ -17,6 +17,7 @@ class BaseShip {
 	public $customFighter = array(); //array for fighters with special hangar requirements - see Balvarix/Rutarian for usage
     public $hitChart = array();
     public $notes = '';//notes to be displayed on fleet selection screen
+    public $customization = null; //the player's customization of its look (ShipCustomization.php; tac_ship_customization), sent to the client
 	public $unofficial = false; //false - official AoG design; true - custom design; 'S' - semi-custom - design that isn't quite official (and so is appropriately marked), but enjoys similar status in Fiery Void
 
     public $occurence = "common";
@@ -56,6 +57,13 @@ class BaseShip {
        Hangar::onIndividualNotesLoaded from the launch/escape notes, never persisted; read only by
        shipManager.shouldBeHidden and ReplayAnimationStrategy, in replay. */
     public $hangarLaunchTurn = null;
+    /* ...and the carrier and bay it came out of on that turn ({carrier: ship id, hangar: system id}), for
+       the replay's launch animation (hangarLaunch3D.ts); null for an escape. Set with hangarLaunchTurn. */
+    public $hangarLaunchFrom = null;
+    /* A fighter flight that docked (all or some of its craft) into a carrier's hangar: {carrier: ship id, hangar:
+       system id, turn}, the latest dock. Set per LOAD by Hangar::onIndividualNotesLoaded from the hangarDockEvent
+       notes, never persisted; read by the replay's docking animation (hangarLaunch3D.ts HangarDock). */
+    public $hangarDockInto = null;
     /* JUMP_POINTS_PLAN.md Stage 4 x Hangar Ops: this unit was sitting in a carrier's hangar when
        that carrier left through a jump vortex, so it is in hyperspace too. Set per LOAD by
        TacGamedata::markJumpedDockedFlights (never persisted - it is derived from the carrier), and
@@ -964,6 +972,8 @@ class BaseShip {
         $strippedShip->movement = $this->movement;
         $strippedShip->faction = $this->faction;
         $strippedShip->phpclass = $this->phpclass;
+        //the player's customization of its look (ShipCustomization.php), drawn over its class's (renderer/shipModels3D.ts)
+        if ($this->customization) $strippedShip->customization = $this->customization;
         //LCV Rails: the client dock/recover UI gates on hangarRequired === 'LCVs'
         //to route a whole-LCV dock down the LCV-rail path. Only emitted when set
         //(empty for ordinary ships) to keep the payload lean.
@@ -979,6 +989,8 @@ class BaseShip {
             if ($this->removedTurn !== null) $strippedShip->removedTurn = $this->removedTurn;
         }
         if ($this->hangarLaunchTurn !== null) $strippedShip->hangarLaunchTurn = $this->hangarLaunchTurn; //only on a launched unit
+        if ($this->hangarLaunchFrom !== null) $strippedShip->hangarLaunchFrom = $this->hangarLaunchFrom;
+        if ($this->hangarDockInto !== null) $strippedShip->hangarDockInto = $this->hangarDockInto;
         //Emitted only when true, so every other unit's payload is byte-identical to before (the
         //fleet list reads a plain falsy on anything that did not leave inside a carrier).
         if ($this->jumpedWithCarrier) $strippedShip->jumpedWithCarrier = true;

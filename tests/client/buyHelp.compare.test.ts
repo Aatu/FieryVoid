@@ -1,9 +1,9 @@
 /**
- * Legacy vs TS: client/buyHelp.js (window.buyHelp, the buy dialog's "?" texts by enhancement id).
+ * client/buyHelp.js (window.buyHelp, the buy dialog's "?" texts by enhancement id) against recorded results
+ * (data/recorded/buyHelp.*.json, recorded while still compared with the legacy client, so they hold what legacy answered).
  *
- * The legacy file runs in a sandbox; the port is published onto the real jsdom window by loadPortedFiles (it
- * reads window.officers and window.buyHelp is only reached through `this`). officers is a hand-made fake per
- * world, built from the same seed: absent, null, or an object whose get() answers an officer (with or without a
+ * The port is published onto the real jsdom window by loadPortedFiles (it reads window.officers and window.buyHelp
+ * is only reached through `this`). officers is a hand-made fake, built from the seed: absent, null, or an object whose get() answers an officer (with or without a
  * summary), a falsy value, or throws; every get() call is logged.
  *
  * Seeded steps: textOf with every known id, SHELL_H/M/L + suffix forms (and near misses), unknown ids, inherited
@@ -13,11 +13,12 @@
  * the result or error, and the whole buyHelp object as plain data.
  */
 import { describe, expect, it } from 'vitest';
+import { createBuyHelp } from '../../source/public/client-ts/buyHelp';
 import { loadPortedFiles } from '../../source/public/client-ts/publish';
-import { createLegacyWorld } from './support/legacyWorld';
 import { forInKeys, outcome, toPlain } from './support/plain';
 import { createRandom } from './support/random';
-import { ABSENT, legacyPageWorld, tsPageWorld, type PageWorld } from './support/pageWorlds';
+import { expectRecorded, expectRecordedForAll } from './support/recorded';
+import { ABSENT, tsPageWorld, type PageWorld } from './support/pageWorlds';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -26,8 +27,8 @@ type Rand = ReturnType<typeof createRandom>;
 
 let log: unknown[] = [];
 
-/** The legacy TEXT keys, read once from a throwaway legacy world. */
-const KNOWN: string[] = Object.keys(createLegacyWorld(['client/buyHelp.js']).buyHelp.TEXT);
+/** The TEXT keys, read once from a throwaway buyHelp. */
+const KNOWN: string[] = Object.keys(createBuyHelp().TEXT);
 
 const SHELLS = ['SHELL_HBSC', 'SHELL_MFLH', 'SHELL_LSCT', 'SHELL_HHVY', 'SHELL_MLR', 'SHELL_LULR', 'SHELL_XBSC', 'SHELL_HXYZ',
     'SHELL_H', 'SHELL_BSC', 'xSHELL_HBSC', 'SHELL_HBSCX', 'SHELL_HLRX', 'SHELL_hBSC', 'SHELL_HMBSC'];
@@ -107,19 +108,15 @@ function runSteps(world: PageWorld, seed: number) {
 
 interface Run { log: unknown[]; shape: unknown }
 
-function run(kind: 'legacy' | 'ts', seed: number): Run {
+function run(seed: number): Run {
     log = [];
     const R = createRandom(seed);
     const officers = makeOfficers(R);
     let world: PageWorld | undefined;
     try {
-        if (kind === 'legacy') {
-            world = legacyPageWorld(createLegacyWorld(['client/buyHelp.js']));
-        } else {
-            world = tsPageWorld();
-            world.set('buyHelp', ABSENT);
-            loadPortedFiles(['client/buyHelp.js'], window);
-        }
+        world = tsPageWorld();
+        world.set('buyHelp', ABSENT);
+        loadPortedFiles(['client/buyHelp.js'], window);
         world.set('officers', officers);
         const shape = { keys: forInKeys(world.g.buyHelp), textKeys: forInKeys(world.g.buyHelp.TEXT), plain: toPlain(world.g.buyHelp) };
         runSteps(world, seed);
@@ -132,26 +129,25 @@ function run(kind: 'legacy' | 'ts', seed: number): Run {
 const SEEDS = Array.from({ length: 30 }, (_, i) => 211 + i * 53);
 
 describe('client/buyHelp.js (window.buyHelp)', () => {
-    it('publishes the same members and texts', () => {
-        const legacy = run('legacy', SEEDS[0]!);
-        const ts = run('ts', SEEDS[0]!);
-        expect(ts.shape).toEqual(legacy.shape);
-        expect((legacy.shape as Any).keys).toEqual(['TEXT', 'textOf']);
+    it('publishes its members and texts', async () => {
+        const ts = run(SEEDS[0]!);
+        await expectRecorded(ts.shape, 'buyHelp.shape');
+        expect((ts.shape as Any).keys).toEqual(['TEXT', 'textOf']);
         expect(KNOWN.length).toBeGreaterThan(90);
     });
 
-    describe.each(SEEDS.map((s) => [`seed ${s}`, s] as const))('%s', (_label, seed) => {
-        it('gives the same results, officer lookups and final object', () => {
-            const legacy = run('legacy', seed);
-            const ts = run('ts', seed);
-            expect(ts.log.length).toBe(legacy.log.length);
-            ts.log.forEach((entry, i) => expect([i, entry]).toEqual([i, legacy.log[i]]));
-        });
+    it('every seed: results, officer lookups and final object', async () => {
+        // A seed's log is ~850 KB (the whole buyHelp after every step): all seeds as a digest, and the first seed's
+        // steps written out without that object, for readable diffs.
+        await expectRecordedForAll('buyHelp.seeds', SEEDS, (seed) => run(seed).log, 0);
+        const first = run(SEEDS[0]!).log.map((e) => (Array.isArray(e) && e[0] === 'step' ? e.slice(0, 3) : e));
+        await expectRecorded(first, 'buyHelp.firstSeedSteps');
     });
+
 
     it('guards: every branch is reached and few steps throw', () => {
         const all: Any[] = [];
-        for (const seed of SEEDS) all.push(...run('legacy', seed).log);
+        for (const seed of SEEDS) all.push(...run(seed).log);
         const steps = all.filter((e) => e[0] === 'step');
         const oks = steps.filter((e) => 'ok' in e[2]);
         const c: Record<string, number> = {};

@@ -43,9 +43,9 @@ class BrixadiiPoliceEscort extends LCV{
 			$this->addPrimarySystem($sensors);
 		$this->addPrimarySystem(new Engine(3, 10, 0, 6, 3));
 
-		$this->addFrontSystem(new ScatterPulsar(2, 4, 2, 240, 60));
+		$this->addFrontSystem(new ScatterPulsar(2, 4, 2, 180, 60));
 		$this->addFrontSystem(new ScatterPulsar(2, 4, 2, 270, 90));
-		$this->addFrontSystem(new ScatterPulsar(2, 4, 2, 300, 120));
+		$this->addFrontSystem(new ScatterPulsar(2, 4, 2, 300, 180));
 	    
         $this->addPrimarySystem(new Structure(4, 27));
 	    

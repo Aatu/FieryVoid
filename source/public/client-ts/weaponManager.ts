@@ -3,10 +3,8 @@
 // One object literal, as in the legacy file, same keys and order; createWeaponManager() builds a fresh one per
 // load. Collaborators are read from window at call time. The file also defined two top-level helpers for the
 // hit-chance tooltip (_showHitChanceTooltip/_hideHitChanceTooltip), exported here and published as globals.
-// Deliberate, commented changes: targetShip's and setSelfIntercept's loop `var weapon` (read after the loop /
-// re-declared as the loop's own key) are one `let` before the loop; `ballistics.updateList()` reads a global that
-// no longer exists, through legacyBareGlobal, so it still throws a ReferenceError.
-import { legacyBareGlobal } from './legacyCompat';
+// Deliberate, commented changes: targetShip's and setSelfIntercept's loop `var weapon` (re-declared as the loop's
+// own key) are one `let` before the loop. ts-client-fixes changed behaviour where marked "ts-client-fixes".
 import type { Ship } from './model/ship';
 import type { HexCoord } from './types/geometry';
 import type { PhpMap } from './types/ship';
@@ -146,7 +144,7 @@ return {
 
     cancelFire: function cancelFire(ship: Ship, system: Weapon) {
         window.weaponManager.removeFiringOrder(ship, system);
-        legacyBareGlobal('ballistics').updateList(); //no such global any more: legacy throws a ReferenceError here
+        // ts-client-fixes: legacy called ballistics.updateList() here, a global that no longer exists (it threw, so shipStatusChanged never ran)
         window.gamedata.shipStatusChanged(ship);
     },
 
@@ -194,7 +192,7 @@ return {
         return !!fire && fire.damageclass === 'HomingMissile';
     },
 
-    checkConflictingFireOrder: function checkConflictingFireOrder(ship: Ship, weapon: Weapon, alert?: boolean | typeof window.alert) { // TYPE-ODDITY: selectWeapon passes the global alert function (always truthy)
+    checkConflictingFireOrder: function checkConflictingFireOrder(ship: Ship, weapon: Weapon, alert?: boolean) {
         let p: Ship | Fighter = ship; // the ship, or a flight's craft carrying the weapon
         if (ship.flight) {
             p = window.shipManager.systems.getFighterBySystem(ship, weapon.id) as Fighter; // TYPE-ODDITY: undefined when no craft carries it (p.systems then throws)
@@ -550,7 +548,7 @@ return {
             return;
         }
 
-        if (window.weaponManager.checkConflictingFireOrder(ship, weapon, alert)) {
+        if (window.weaponManager.checkConflictingFireOrder(ship, weapon, true)) { //legacy passes the global window.alert here: a truthy flag, so the conflict is reported
             return;
         }
 
@@ -613,19 +611,7 @@ return {
         if (window.weaponManager.hasMeteorDefence(ship, weapon)) return;
 
 
-        if (ship.shipSizeClass < 0) {
-            for (let i = 0; i < getSystemArray(ship).length; i++) {
-                for (let b = 0; i < (ship.systems as Any).systems; b++) { // TYPE-ODDITY: compares i with undefined, never runs (refactor list)
-                    if (getSystemAt(getSystemAt(ship, i), b).weapon) {
-                        window.gamedata.selectedSystems.push(getSystemAt(getSystemAt(ship, i), b).weapon as Any); // TYPE-ODDITY: pushes the craft system's `weapon` flag, not a weapon (the loop never runs)
-                        window.webglScene.customEvent('WeaponSelected', {
-                            ship: ship,
-                            weapon: getSystemAt(getSystemAt(ship, i), b).weapon
-                        });
-                    }
-                }
-            }
-        }
+        //(legacy has a flight-only loop here that tests `i < ship.systems.systems` - undefined, so it never ran: removed)
         //⚠️ ORDER MATTERS, TWICE OVER.
         //
         //`WeaponSelected` goes FIRST because the phase strategies answer it by switching the
@@ -846,8 +832,8 @@ return {
             let podLocation = parseInt(ship.attached[hostId!]);
             if (!isNaN(podLocation) && podLocation !== 0) {
                 let hostShip = window.gamedata.getShip(hostId);
-                let hostSections = window.weaponManager.getShipHittingSide(selectedShip, hostShip);
                 if (hostShip) {
+                    let hostSections = window.weaponManager.getShipHittingSide(selectedShip, hostShip);
                     if (!hostSections.includes(podLocation)) {
                         attachedUnitHidden = true; // Pod is attached to a side not facing the shooter
                     }
@@ -2120,7 +2106,10 @@ return {
             let OBcrit = window.shipManager.criticals.hasCritical(firstFighter, "tmpsensordown");
             //an EM storm's 1d3, capped when rolled (EM_STORM_PLAN.md #2) - ⚠️ MIRROR PAIR with the EMStormOffensive term in Weapon::calculateHitBase
             if (window.emStorm && window.emStorm.isActive()) OBcrit += window.emStorm.offensivePenalty(shooter);
-            let mdew = window.ew.getDetectMEW(shooter);
+            //the RAW Detect Mines amount, as the server's getEWByType (getDetectMEW adds minesweeperbonus, which the server's flight path does not)
+            let mdew = window.ew.getDetectMEW(shooter) - (shooter.minesweeperbonus || 0);
+            //each point costs 2 OB, 1 for a minesweeping flight (user ruling 2026-12-03) - ⚠️ MIRROR PAIR with $mdewCost in Weapon::calculateHitBase
+            let mdewCost = shooter.minesweeper ? 1 : 2;
             /* ⭐⭐ WALKERS OF SIGMA-957 (WALKERS_OF_SIGMA_PLAN.md 3.11/3.13c) - THE FLIGHT'S OWN
                OEW, and the two ways a fighter weapon may use it. MIRROR PAIR with the
                `$shooter instanceof FighterFlight` branch of Weapon::calculateHitBase (PHP).
@@ -2159,7 +2148,7 @@ return {
             //an Expert Electrician's shunted power: OB for this turn's DIRECT fire, before the crit / mine deductions (OFFICERS_PLAN.md Stage 36) -
             //⚠️ MIRROR PAIR with Officers::shuntOb in Weapon::calculateHitBase
             if (!weapon.ballistic && window.officers) baseOB += window.officers.shuntOb(shooter);
-            let effectiveOB = Math.max(0, baseOB - OBcrit - (mdew * 2));
+            let effectiveOB = Math.max(0, baseOB - OBcrit - (mdew * mdewCost));
 
             if (weapon.ballistic) {
                 //A ballistic's bonus is a CONDITIONAL GRANT, not a lock, and flight OEW plays no
@@ -2278,7 +2267,6 @@ return {
         }
 
         let firecontrol = (fcIndexOverride != null) ? weapon.fireControl[fcIndexOverride] : window.weaponManager.getFireControl(target, weapon);
-        if (target.mine && weapon.canShootMines) weapon.fireControl[1] = -4; //preserved as-is from old code; mutates next-call FC
         /* An officer the player has just ordered to move (OFFICERS_PLAN.md Stage 10) serves nowhere this turn: the server
            drops his +1 once the move is committed, so the preview drops it now. 0 for every ordinary weapon. */
         if (firecontrol !== null && firecontrol !== undefined && window.officers) firecontrol -= window.officers.pendingMoveFireControl(shooter, weapon);
@@ -2500,7 +2488,8 @@ return {
 
         if (target.mine) {
             let mdew = window.ew.getDetectMEW(shooter);
-            let mineBonusActual = Math.max(0, (mdew + shooter.minesweeperbonus) - distance - (target.signature as number)); // a mine (checked above) carries it
+            //getDetectMEW already includes minesweeperbonus: the server's Detect Mines amount + minesweeperbonus, once (weapon.php calculateHitBase)
+            let mineBonusActual = Math.max(0, mdew - distance - (target.signature as number)); // a mine (checked above) carries it
             if (mineBonusActual !== 0) otherDetail.push({ label: 'Mine Detection', value: mineBonusActual });
         }
 
@@ -2670,17 +2659,18 @@ return {
         //getHitSectionProfilePos($launchPos), the single largest term in the goal. Getting it from
         //the shooter for a homing re-attack is what made the preview disagree.
         let defence = 0;
-        let distance: Any = 0; // a toFixed string once set, compared with numbers below
+        //a NUMBER (rounded to 2 places): a toFixed string concatenated in Antimatter's `distance + 3*crits` (ReducedRangeAntimatter), as the server's never does
+        let distance = 0;
         let sPosTarget: Any = null; // an Offset for ballistics, null for direct fire (TYPE-ODDITY: the null goes on to params typed Offset | undefined)
         let sPosLaunch: Any = null; // the same
         if (weapon.ballistic) {
             sPosLaunch = window.weaponManager.getFiringHex(shooter, weapon, fireOrder);
             sPosTarget = window.shipManager.getShipPosition(target);
             defence = window.weaponManager.getShipDefenceValuePos(sPosLaunch, target);
-            distance = sPosLaunch.distanceTo(sPosTarget).toFixed(2);
+            distance = Number(sPosLaunch.distanceTo(sPosTarget).toFixed(2));
         } else {
             defence = window.weaponManager.getShipDefenceValue(shooter, target);
-            distance = window.mathlib.getDistanceBetweenShipsInHex(shooter, target).toFixed(2);
+            distance = Number(window.mathlib.getDistanceBetweenShipsInHex(shooter, target).toFixed(2));
         }
 
         //called shot at a system with a flat target profile ("targeted as if they were fighters" -
@@ -2758,7 +2748,13 @@ return {
                  + shotMods.calledShot
                  + shotMods.otherTotal
                  - edfPenalty;
-        let hitChance = window.weaponManager.goalToPercent(goal);
+        /* A mine-capable defensive weapon (Interceptor, Guardian Array, Sentinel) at a Mine: -20% straight off the hit
+           chance, after the d20 total is turned into a percentage - its fire control (usually null, counted as 0) is
+           left as it is. ⚠️ MIRROR PAIR with `if($targetShip instanceof Mine) $fireOrder->needed -= 20;` in
+           InterceptorMkI/GuardianArray::calculateHitBase (defensive.php). Legacy instead wrote fireControl[1] = -4 into
+           the weapon, so its first preview had no penalty and every later one at any small target had FC -4. */
+        let minePenalty = (target.mine && weapon.canShootMines) ? 20 : 0;
+        let hitChance = window.weaponManager.goalToPercent(goal) - minePenalty;
 
         //Build modifier list (zeros omitted)
         let modifiers: HitChanceModifier[] = [];
@@ -2786,9 +2782,10 @@ return {
         pushIfNonZero('edfPenalty',       'Energy Draining Field', -edfPenalty);
         pushIfNonZero('other',            'Other',             shotMods.otherTotal);
 
-        //Dev-mode invariant: breakdown sum must reproduce hitChance
+        //Dev-mode invariant: breakdown sum must reproduce hitChance (the mine row is a whole -20%, taken after rounding)
         let sumCheck = modifiers.reduce(function (s, m) { return s + m.value; }, 0);
-        if (window.weaponManager.goalToPercent(sumCheck) !== hitChance) {
+        pushIfNonZero('mineTarget',       'Defensive Weapon vs Mine', -minePenalty / 5);
+        if (window.weaponManager.goalToPercent(sumCheck) - minePenalty !== hitChance) {
             console.warn('calculateHitChange breakdown sum mismatch', { sumCheck: sumCheck, hitChance: hitChance, goal: goal });
         }
 
@@ -4251,7 +4248,7 @@ return {
            afterTargetingPass hook below the loop. Collected before any `continue` so a weapon that
            declared nothing at all still gets to say why. */
         let passHooks: Weapon[] = [];
-        let weapon: Weapon | undefined; // assigned in the loop. Legacy declared it with var inside the loop; the ram warning after the loop reads the last one
+        let weapon: Weapon | undefined; // assigned in the loop (legacy: a var inside the loop)
         for (weapon of window.gamedata.selectedSystems) {
 
             if (typeof weapon.afterTargetingPass === 'function') passHooks.push(weapon);
@@ -4324,7 +4321,11 @@ return {
                 debug && console.log("trying to fire in wrong phase for ballistic weapon");
                 continue;
             }
-            if (!weapon.ballistic && window.gamedata.gamephase != 3 && (weapon.preFires && window.gamedata.gamephase != 5)) {
+            //The selection rule's phases (SystemIcon click, selectAllWeapons, onModeClicked): a normal weapon in
+            //Firing (3), a pre-firing one in Pre-Firing (5); the ballistic test above holds Initial Orders (1). Legacy
+            //only refused a pre-firing weapon outside 3/5. An abduction drive declares in Initial Orders, as it selects.
+            if (!weapon.ballistic && !(window.gamedata.gamephase == 3 && !weapon.preFires) && !(window.gamedata.gamephase == 5 && weapon.preFires)
+                && !(typeof weapon.canSelectForAbduction === 'function' && weapon.canSelectForAbduction(selectedShip))) {
                 debug && console.log("trying to fire in wrong phase for normal weapon");
                 continue;
             }
@@ -4533,7 +4534,8 @@ return {
 
         //Add new warning for when people ignore tooltip and try to ram when they possibly shouldn't - DK 10/24
         //No warning for ships designed to ram or if desperate rules apply!
-        if ((weapon as Weapon).isRammingAttack && !(weapon as Weapon).designedToRam) { // TYPE-ODDITY: undefined (throws) if nothing was selected
+        // ts-client-fixes: legacy read the loop's LAST selected weapon (and threw with none selected); now any weapon that took an order
+        if (toUnselect.some((w) => w.isRammingAttack && !w.designedToRam)) {
             // No warning for ships designed to ram or if desperate rules apply
             if (window.gamedata.rules.desperate === undefined ||
                 (window.gamedata.rules.desperate !== ship.team && window.gamedata.rules.desperate !== -1)) {
@@ -4655,7 +4657,8 @@ return {
             if (weapon.ballistic && window.gamedata.gamephase != 1) {
                 continue;
             }
-            if (!weapon.ballistic && window.gamedata.gamephase != 3 && (weapon.preFires && window.gamedata.gamephase != 5)) { //
+            //The selection rule's phases, as in targetShip: a normal weapon in 3, a pre-firing one in 5 (ballistic: 1, above).
+            if (!weapon.ballistic && !(window.gamedata.gamephase == 3 && !weapon.preFires) && !(window.gamedata.gamephase == 5 && weapon.preFires)) {
                 continue;
             }
 
@@ -6210,15 +6213,15 @@ return {
 
     isHidden: function isHidden(ship: Ship) {
         if (ship.faction == "Torvalus Speculators") {
-            let shadingField = window.shipManager.systems.getSystemByName(ship, "ShadingField") as ShipSystem; // TYPE-ODDITY: assumes every Torvalus ship has one
-            if (shadingField.active) {
+            let shadingField = window.shipManager.systems.getSystemByName(ship, "ShadingField");
+            if (shadingField && shadingField.active) { // ts-client-fixes: the Black Dagger has an AlphaShadingField only, and legacy threw on every fire click
                 return true; //Shading Field active this turn, ship cannot fire.   If one Field active on fighters, all should be.
             }
         }
 
         if (window.shipManager.hasSpecialAbility(ship, "Cloaking")) {
-            let cloakingDevice = window.shipManager.systems.getSystemByName(ship, "CloakingDevice") as ShipSystem; // TYPE-ODDITY: assumes a Cloaking ship has one
-            if (cloakingDevice.active) {
+            let cloakingDevice = window.shipManager.systems.getSystemByName(ship, "CloakingDevice");
+            if (cloakingDevice && cloakingDevice.active) { // ts-client-fixes: guarded as the Shading Field
                 //var html = "You cannot fire weapons on a turn when your Cloaking Device was active.";
                 //(window.confirm as typeof confirm).warning(html);
                 return true; //Cloaking Device active this turn, ship cannot fire.

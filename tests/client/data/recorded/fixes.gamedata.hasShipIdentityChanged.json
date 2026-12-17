@@ -1,0 +1,7 @@
+[
+[[{"id":1,"phpclass":"Hyperion","faction":"EA"},{"id":2,"phpclass":"Primus","faction":"Centauri"}],{"ok":false}],
+[[null,{"id":1,"phpclass":"Hyperion","faction":"EA"},{"id":2,"phpclass":"Primus","faction":"Centauri"}],{"ok":false}],
+[[{"id":1,"phpclass":"Hyperion","faction":"EA"},null,{"id":2,"phpclass":"Primus","faction":"Centauri"}],{"ok":false}],
+[[{"id":2,"phpclass":"Primus","faction":"Centauri"},{"id":1,"phpclass":"Hyperion","faction":"EA"}],{"ok":false}],
+[[{"id":3,"phpclass":"X","faction":"Y"}],{"ok":false}]
+]

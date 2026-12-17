@@ -725,6 +725,11 @@ public function addMoons($gameData, $dbManager, $smallCount, $mediumCount, $larg
                             $savedShip = $ship;
                         }
 
+                        //the player's customization of its look (the lobby's Appearance): only what ships.json lets a
+                        //player set, else dropped (ShipCustomization::forStoring) - a look never stops a fleet readying
+                        $customization = ShipCustomization::forStoring($ship);
+                        if ($customization !== null) $dbManager->submitShipCustomization($gameData->id, $id, $customization);
+
                         //unit enhancements
                         foreach($ship->enhancementOptions as $enhancementEntry){ //ID,readableName,numberTaken,limit,price,priceStep
                             $enhID = $enhancementEntry[0];

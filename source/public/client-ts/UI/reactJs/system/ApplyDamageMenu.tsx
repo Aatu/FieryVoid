@@ -435,7 +435,9 @@ class ApplyDamageMenu extends Component<ApplyDamageMenuProps> {
                         $ink={SECTION_INK.damage}
                         title="Repair"
                         disabled={destroyed || remaining >= system.maxhealth}
-                        onClick={() => this.step(1)}
+                        // ts-client-fixes: a styled div, so `disabled` only greys it - Repair on a destroyed system still
+                        // brought it back at 1, bypassing the health the Destroy box remembers. Untick Destroy instead.
+                        onClick={() => { if (!destroyed) this.step(1); }}
                     >+</ActionButton>
                     {/* No Destroy for a reactor - the ship would arrive already dead. The
                         label is kept (greyed, explained on hover) rather than removed, so

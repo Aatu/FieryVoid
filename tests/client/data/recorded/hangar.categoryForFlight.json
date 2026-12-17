@@ -1,0 +1,23 @@
+[
+{"ok":"medium"},
+{"ok":"assault shuttles"},
+{"ok":"psi drones"},
+{"ok":"medium"},
+{"ok":"medium"},
+{"ok":"cargo shuttles"},
+{"ok":"psi drones"},
+{"ok":"medium"},
+{"ok":"light"},
+{"ok":"medical shuttles"},
+{"ok":"cargo shuttles"},
+{"ok":"Assault Shuttles"},
+{"ok":"Wraith Wing"},
+{"ok":"LCVs"},
+{"ok":"cargo shuttles"},
+{"threw":"TypeError: Cannot read properties of undefined (reading 'hangarRequired')"},
+{"ok":"medical shuttles"},
+{"ok":"breaching pods"},
+{"ok":"psi drones"},
+{"ok":"shuttles"},
+{"rest":3980,"sha256":"f9bfb903bf23eeb1ca2c762412895eb7c908db1476b939068a0596222e54ec52"}
+]

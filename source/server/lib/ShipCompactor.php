@@ -28,11 +28,10 @@ class ShipCompactor
      *
      * ⭐ THE GREP IS THE WHOLE TEST — re-run it before adding to this list, and before trusting it.
      *   grep -rlw --exclude-dir=static -- '<key>' source/public
-     * The tree searched is source/public in full: the client JS, the React sources under
-     * client/UI/reactJs, the three BUILT bundles (game.legacy, gamelobby.legacy, UI.bundle — a
-     * bundle can only contain what its sources contain, but they are cheap insurance against a
-     * source file that is no longer wired up) and every .php page that emits inline JS. A hit
-     * anywhere means the key stays.
+     * The tree searched is source/public in full: the client (client-ts, sources and built dist),
+     * the few legacy scripts other pages still load (client/) and every .php page that emits
+     * inline JS. A hit anywhere means the key stays. (The list was compiled 2026-08 against the
+     * legacy client, retired 2026-12; the TS client is its port, so the result holds.)
      *
      * TWO TRAPS THE NAIVE GREP FALLS INTO, both hit while compiling this list:
      *  1. WORD BOUNDARIES MATTER (-w). A plain substring grep for `useOEW` matches

@@ -1346,7 +1346,7 @@ return {
             + '</div>');
 
         let cancel = function () {
-            window.$(".confirm").remove();
+            e.remove(); // ts-client-fixes: this dialog only (legacy removed every .confirm, e.g. the error its own callback had just put up)
         };
         window.$(".confirmcancel", e).on("click", cancel);
         window.$(".buyDialogClose", e).on("click", cancel);
@@ -2267,11 +2267,11 @@ return {
                 includeDamage: showDamage ? window.$(".loadFleetDamage", e).is(":checked") : true,
                 includeCriticals: showCrits ? window.$(".loadFleetCrits", e).is(":checked") : true
             };
-            window.$(".confirm").remove();
+            e.remove(); // ts-client-fixes: this dialog only (legacy removed every .confirm, e.g. the error its own callback had just put up)
             callback(choices);
         });
         window.$(".confirmcancel", e).on("click", function () {
-            window.$(".confirm").remove();
+            e.remove(); // ts-client-fixes: this dialog only (legacy removed every .confirm, e.g. the error its own callback had just put up)
         });
 
         let a = e.appendTo("body");
@@ -2328,7 +2328,7 @@ return {
 
         window.$(".confirmok", e).on("click", callback);
         window.$(".confirmcancel", e).on("click", function () {
-            window.$(".confirm").remove();
+            e.remove(); // ts-client-fixes: this dialog only (legacy removed every .confirm, e.g. the error its own callback had just put up)
         });
 
         let a = e.appendTo("body");
@@ -2351,10 +2351,12 @@ return {
         //$('<div class="message"><span>Name your new '+ship.shipClass+'</span></div>').prependTo(e);
 
 
-        window.$(".confirmok", e).on("click", callback as ClickHandler); // TYPE-ODDITY: undefined when the caller passes none (jQuery then binds nothing)
+        // ts-client-fixes: the dialog closes BEFORE the callback runs, as confirm's OK does (legacy ran the callback first, so a
+        // callback that threw left the error up, its OK re-running the throwing callback)
         window.$(".confirmok", e).on("click", function () {
-            window.$(".confirm").remove();
+            e.remove(); // ts-client-fixes: this dialog only (legacy removed every .confirm, e.g. the error its own callback had just put up)
         });
+        window.$(".confirmok", e).on("click", callback as ClickHandler); // TYPE-ODDITY: undefined when the caller passes none (jQuery then binds nothing)
         window.$(".confirmcancel", e).remove();
         let a = e.appendTo("body");
         a.fadeIn(250);
@@ -2370,11 +2372,11 @@ return {
 
         window.$(".ok", e).on("click", callback);
         window.$(".confirmok", e).on("click", function () {
-            window.$(".confirm").remove();
+            e.remove(); // ts-client-fixes: this dialog only (legacy removed every .confirm, e.g. the error its own callback had just put up)
         });
         window.$(".confirmok", e).on("click", callback);
         window.$(".confirmcancel", e).on("click", function () {
-            window.$(".confirm").remove();
+            e.remove(); // ts-client-fixes: this dialog only (legacy removed every .confirm, e.g. the error its own callback had just put up)
             if (cancelCallback) cancelCallback();
         });
         window.$(".ok", e).css("left", "45%");
@@ -2406,13 +2408,13 @@ return {
         });
 
         window.$(".confirmokoption", e).on("click", function () {
-            window.$(".confirm").remove();
+            e.remove(); // ts-client-fixes: this dialog only (legacy removed every .confirm, e.g. the error its own callback had just put up)
         });
         window.$(".confirmokoption", e).on("click", function () {
             callback(true);
         });
         window.$(".confirmcanceloption", e).on("click", function () {
-            window.$(".confirm").remove();
+            e.remove(); // ts-client-fixes: this dialog only (legacy removed every .confirm, e.g. the error its own callback had just put up)
         });
         window.$(".confirmcanceloption", e).on("click", function () {
             callback(false);
@@ -2428,14 +2430,14 @@ return {
 
         window.$(".ok", e).on("click", callbackCommit);
         window.$(".confirmok", e).on("click", function () {
-            window.$(".confirm").remove();
+            e.remove(); // ts-client-fixes: this dialog only (legacy removed every .confirm, e.g. the error its own callback had just put up)
         });
         window.$(".confirmok", e).on("click", callbackCommit);
         window.$(".confirmcancel", e).on("click", function () {
-            window.$(".confirm").remove();
+            e.remove(); // ts-client-fixes: this dialog only (legacy removed every .confirm, e.g. the error its own callback had just put up)
         });
         window.$(".surrender", e).on("click", function () {
-            window.$(".confirm").remove();
+            e.remove(); // ts-client-fixes: this dialog only (legacy removed every .confirm, e.g. the error its own callback had just put up)
         });
         window.$(".surrender", e).on("click", callbackSurrender);
         window.$(".ok", e).css("left", "45%");
@@ -2737,11 +2739,11 @@ return {
             });
 
             callback(results);
-            window.$(".confirm").remove();
+            e.remove(); // ts-client-fixes: this dialog only (legacy removed every .confirm, e.g. the error its own callback had just put up)
         });
 
         window.$(".confirmcancel", e).on("click", function () {
-            window.$(".confirm").remove();
+            e.remove(); // ts-client-fixes: this dialog only (legacy removed every .confirm, e.g. the error its own callback had just put up)
         });
 
         let a = e.appendTo("body");
@@ -2863,10 +2865,10 @@ return {
                     left -= d;
                 }
             });
-            window.$(".confirm").remove();
+            e.remove(); // ts-client-fixes: this dialog only (legacy removed every .confirm, e.g. the error its own callback had just put up)
             if (dice.length > 0) callback(dice);
         });
-        window.$(".confirmcancel", e).on("click", function () { window.$(".confirm").remove(); });
+        window.$(".confirmcancel", e).on("click", function () { e.remove(); });
 
         e.appendTo("body").fadeIn(250);
         (rows[0] as HpcShotRow).input.trigger("focus").trigger("select"); // the first row is added above (addRow)
@@ -4355,6 +4357,17 @@ return {
                 }
                 if (limit === 0 && rd.splitActive && rd.$splitChk) rd.$splitChk.prop('checked', false).trigger('change');
                 if (rowTotal(rd) > limit) {
+                    // ts-client-fixes: a Split row's total is its sub-inputs' sum (rowTotal), so trim them too, the last flight
+                    // first; clamping only the main input left the row over its limit and updateBudgets / refitBayConflicts
+                    // called each other until the stack ran out
+                    if (rd.splitActive && rd.splitInputs) {
+                        let over = rowTotal(rd) - limit;
+                        for (let j = rd.splitInputs.length - 1; j >= 0 && over > 0; j--) {
+                            const $sub = rd.splitInputs[j] as JQuery<HTMLElement>;
+                            const sv = parseInt(String($sub.val() || 0), 10);
+                            if (sv > 0) { const cut = Math.min(sv, over); $sub.val(sv - cut); over -= cut; }
+                        }
+                    }
                     rd.$input.val(limit);
                     rd.lastVal = limit;
                     clamped = true;
@@ -4457,9 +4470,9 @@ return {
             bayLaunchSection.commit();
 
             if (typeof window.refreshFiringHangarTooltips === 'function') window.refreshFiringHangarTooltips();
-            window.$(".confirm").remove();
+            e.remove(); // ts-client-fixes: this dialog only (legacy removed every .confirm, e.g. the error its own callback had just put up)
         });
-        window.$(".confirmcancel", e).on("click", function () { window.$(".confirm").remove(); });
+        window.$(".confirmcancel", e).on("click", function () { e.remove(); });
         e.appendTo("body").fadeIn(250);
     },
 
@@ -4637,10 +4650,10 @@ return {
                 });
                 if (sizes.length === 0) { (window.confirm as unknown as ConfirmSelf).warning("Choose at least one fighter to launch."); return; }
             }
-            window.$(".confirm").remove();
+            e.remove(); // ts-client-fixes: this dialog only (legacy removed every .confirm, e.g. the error its own callback had just put up)
             callback({ sizes: sizes });
         });
-        window.$(".confirmcancel", e).on("click", function () { window.$(".confirm").remove(); });
+        window.$(".confirmcancel", e).on("click", function () { e.remove(); });
 
         e.appendTo("body").fadeIn(250);
     },
@@ -4913,7 +4926,7 @@ return {
         if (!carrier) return;
         if (typeof window.findEligibleFlightsForDocking !== 'function') return;
 
-        let eligibleEntries: (Omit<ReturnType<Window['findEligibleFlightsForDocking']>[number], 'combinedFit'> & { combinedFit?: boolean; stale?: boolean })[] = window.findEligibleFlightsForDocking(carrier); // stale: a queued flight no longer in the hex, added below without combinedFit
+        let eligibleEntries: (Omit<ReturnType<Window['findEligibleFlightsForDocking']>[number], 'combinedFit' | 'redlineExcess'> & { combinedFit?: boolean; redlineExcess?: number; stale?: boolean })[] = window.findEligibleFlightsForDocking(carrier); // stale: a queued flight no longer in the hex, added below without combinedFit
 
         // Shared pure helpers (canonical bodies in hangarShared.js). Stage 16:
         // isDockHangar treats a Catapult as a dock-capable hangar that holds
@@ -5203,6 +5216,14 @@ return {
             if ($hangarPick) $hangarPick.on('change', recomputeCapacity);
             container.append(row);
             rowData.push(row);
+            /* OFFICERS_PLAN.md Stage 32: a flight beyond its thrust is offered only for a Redline Pilot's landing (findEligibleFlightsForDocking) -
+               the risk spelt out as in the per-flight Dock dialog, as the server rolls it once firing resolves. A stale row has no excess. */
+            let excess = parseInt(entry.redlineExcess, 10) || 0;
+            if (excess > 0) {
+                window.$('<div class="multi-value-row" style="font-style:italic;padding-bottom:4px;color:#ffb070;"><span>Redline landing of ' + flight.name + ' on ' + carrier.name + ': ' + excess
+                    + ' beyond the flight\'s thrust - a d20 of 1-' + Math.min(excess, 20) + ' crashes the Redline Pilot\'s fighter into it, and the rest break off.</span></div>')
+                    .appendTo(container);
+            }
         });
 
         if (rowData.length === 0) {

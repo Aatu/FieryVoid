@@ -272,6 +272,10 @@ class QuadPulsar extends Pulse{
     class GatlingPulseCannon extends Weapon{  //this is NOT a Pulse weapon at all...
         public $name = "gatlingPulseCannon";
         public $displayName = "Gatling Pulse Cannon";
+        //its animation: the old block below was commented out (2021, "weapon animation scaling") with nothing put back,
+        //so the base Weapon's "none" and black (0,0,0) were drawn - a black bolt (2026-12-15)
+        public $animation = "bolt";
+        public $animationColor = array(190, 75, 20);
 	    /*
         public $animation = "beam";
         public $animationWidth = 4;

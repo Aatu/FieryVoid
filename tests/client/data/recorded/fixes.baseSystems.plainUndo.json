@@ -1,0 +1,8 @@
+{
+"engines": [12,20],
+"reactor": 10,
+"turncost": 0.66,
+"turndelaycost": 0.5,
+"defence": [15,17],
+"used": 0
+}

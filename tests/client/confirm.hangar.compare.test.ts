@@ -1,15 +1,15 @@
 /**
- * Legacy vs TS: client/UI/confirm.js, part C (legacy line 3750 to the end): hangarLaunchNoSplit, shadowFighterBomb,
+ * Recorded results (data/recorded/confirm.hangar.*.json, recorded while still compared with the legacy client, so they
+ * hold what legacy answered): client/UI/confirm.js, part C (legacy line 3750 to the end): hangarLaunchNoSplit, shadowFighterBomb,
  * hangarDock, hangarRecover, hangarDeployDockCarrierPicker, lcvDeployDockCarrierPicker, hangarDeployDock and
  * hBlasterTransferList.
  *
- * confirm.js is loaded for real in a sandbox (legacy) and createConfirm() builds the TS object; each world publishes
- * its own object as that world's `confirm` (the dialogs call themselves as `confirm.`/`window.confirm.`). The section
- * builders of other parts (append{Lcv,BayShip}{Launch,Recover,DeployDock}Section) are replaced in both worlds by the
- * same logging fakes (seeded count / overflow / selected bays; their refit() asks the dialog's fighterClaim, and a
+ * createConfirm() builds the object, published as window.confirm (the dialogs call themselves as `confirm.`/
+ * `window.confirm.`). The section builders of other parts (append{Lcv,BayShip}{Launch,Recover,DeployDock}Section) are
+ * replaced by logging fakes (seeded count / overflow / selected bays; their refit() asks the dialog's fighterClaim, and a
  * step can toggle a bay and fire the dialog's onChange). warning and setDialogRowBlocked stay real.
  *
- * Collaborators answer from each world's own copy of the same seeded fixture, logging every call: gamedata (ships,
+ * Collaborators answer from a copy of the seeded fixture, logging every call: gamedata (ships,
  * getShip, isEnemy, isDefaultShuttleEntry), shipManager (systems.isDestroyed, criticals.isCutOffFighter, isDestroyed -
  * absent in some seeds), weaponManager (calculateHitChange, isOnWeaponArc; absent in some seeds: the bare-global
  * ReferenceError path), mathlib (hexFacingToAngle, getDistanceBetweenShipsInHex), the REAL ported HangarShared
@@ -26,7 +26,8 @@
 import { describe, expect, it } from 'vitest';
 import { createConfirm } from '../../source/public/client-ts/UI/confirm';
 import { createHangarShared } from '../../source/public/client-ts/hangarShared';
-import { createLegacyWorld, loadJQuery } from './support/legacyWorld';
+import { loadJQuery } from './support/pageGlobals';
+import { expectRecorded, expectRecordedForAll } from './support/recorded';
 import { outcome, toPlain } from './support/plain';
 import { summarise } from './support/recorder';
 import { createRandom } from './support/random';
@@ -180,7 +181,8 @@ function makeFixture(seed: number, roomy = false) {
         const noRecover = R.chance(0.25);
         tables.recover[c.id] = flights.filter(() => !noRecover && R.chance(0.6)).map((f) => ({
             flight: f, hangars: dockHangars(c).filter((h: Any) => R.chance(0.45) && (!(h.isCatapult || h.name === 'catapult') || R.chance(0.2))).map((h: Any) => ({ hangar: h, capacity: R.pick([1, 3, 6, 12]) })),
-            combinedFit: R.chance(0.6)
+            combinedFit: R.chance(0.6),
+            redlineExcess: ([undefined, 0, 3, 25, '2'] as Any[])[(f.id + c.id) % 5] // not drawn from R: keeps every seeded fixture as it was
         }));
         const noPending = R.chance(0.3);
         tables.pending[c.id] = flights.filter(() => !noPending && R.chance(0.5));
@@ -208,9 +210,9 @@ function installSections(C: Any, spec: Spec, ws: WorldState) {
         const lcv = kind.startsWith('Lcv');
         const sec: Any = {
             count: h % 2 === 0 ? 0 : h % 5,
-            // A split row clamped by refitBayConflicts keeps its sub-inputs' total, so updateBudgets and
-            // refitBayConflicts call each other until the stack runs out (legacy too); the depth differs
-            // between the worlds, so stop it at the same call in both.
+            // A split row clamped by refitBayConflicts kept its sub-inputs' total, so updateBudgets and
+            // refitBayConflicts called each other until the stack ran out (fixed: fixes.confirm.test.ts); kept as a
+            // guard so a runaway stops at the same call in both worlds.
             selectedBayIds: fn('section.selectedBayIds', () => {
                 if (++ws.perStep > 200) throw new Error('runaway refit loop');
                 return { ...selected };
@@ -459,21 +461,6 @@ function runSteps(C: Any, fx: Fixture, spec: Spec, env: Env, ws: WorldState) {
 interface Result { log: unknown[]; shape: unknown }
 const shapeOf = (C: Any) => MY_KEYS.map((k) => [k, typeof C[k], C[k] && C[k].name, C[k] && C[k].length]);
 
-function runLegacy(spec: Spec): Result {
-    const fx = makeFixture(spec.seed, spec.roomy);
-    const env: Env = { log: [] };
-    active = env;
-    document.body.innerHTML = '';
-    const ws: WorldState = { sections: [], calls: 0, perStep: 0 };
-    let W: Any = null;
-    const globals = makeGlobals(fx, spec, (name) => { delete W[name]; });
-    W = createLegacyWorld(['client/UI/confirm.js'], { ...globals, $, jQuery: $, document });
-    const shape = shapeOf(W.confirm);
-    installSections(W.confirm, spec, ws);
-    runSteps(W.confirm, fx, spec, env, ws);
-    return { log: env.log, shape };
-}
-
 const GLOBAL_KEYS = ['gamedata', 'shipManager', 'weaponManager', 'mathlib', 'HangarShared', 'alert', 'lcvRailLabel', 'findEligibleCarriersForDock',
     'findEligibleFlightsForDocking', 'flightRegeneratesWhileDocked', 'flightFullRosterCount', 'hangarUsedBoxesOnBay', 'refreshFiringHangarTooltips',
     'isLCVRailSystem', 'refreshDeploymentUIForDeployStart', 'selectShipInDeploymentPhase', 'DeploymentDock', 'confirm'];
@@ -511,24 +498,21 @@ const SPECS: Spec[] = Array.from({ length: 60 }, (_, i) => ({
 }));
 
 describe('client/UI/confirm.js part C (hangar launch / dock / recover / deploy-dock dialogs, Fighter Bomb, Blaster transfer list)', () => {
-    it('publishes the same members with the same names and arities', () => {
-        const legacy = runLegacy(SPECS[0]!);
+    it('publishes the same members with the same names and arities', async () => {
         const ts = runTs(SPECS[0]!);
-        expect(ts.shape).toEqual(legacy.shape);
-        expect((legacy.shape as Any[]).every((s: Any) => s[1] === 'function')).toBe(true);
+        await expectRecorded(ts.shape, 'confirm.hangar.shape');
+        expect((ts.shape as Any[]).every((s: Any) => s[1] === 'function')).toBe(true);
     });
 
-    describe.each(SPECS.map((s) => [`seed ${s.seed}${s.roomy ? ' roomy' : ''} (wm ${s.wm}, helpers ${s.helpers}, finders ${s.finders}, dd ${s.dd}, sm.isDestroyed ${s.smIsDestroyed})`, s] as const))('%s', (_label, spec) => {
-        it('gives the same results, call logs, DOM and hangar orders after every step', () => {
-            const legacy = runLegacy(spec);
-            const ts = runTs(spec);
-            for (let i = 0; i < Math.max(ts.log.length, legacy.log.length); i++) expect([i, ts.log[i]]).toEqual([i, legacy.log[i]]);
-        });
+    it('every seed: results, call logs, DOM and hangar orders after every step', async () => {
+        await expectRecordedForAll('confirm.hangar.seeds', SPECS, (spec) => runTs(spec).log, 0); // a seed is far too big to write out: digests
+        // One seed's log written out for readable diffs (its first entries; the rest as a digest).
+        await expectRecordedForAll('confirm.hangar.firstSeed', runTs(SPECS[0]!).log, (e) => e, 100);
     });
 
     it('guards: every dialog, branch and interaction is reached, and opens mostly do not throw', () => {
         const all: Any[] = [];
-        for (const spec of SPECS) all.push(...runLegacy(spec).log);
+        for (const spec of SPECS) all.push(...runTs(spec).log);
         const steps = all.filter((e) => e[0] === 'step');
         const htmls = steps.map((e) => e[3] as string);
         const count = (pred: (e: Any) => boolean) => all.filter(pred).length;

@@ -1,0 +1,6 @@
+[
+[{"hangar":{"id":101,"name":"hangar","maxhealth":12,"hangarType":"normal","pendingDeployStartOrders":[{"flightId":2,"count":1}],"refreshHangarTooltip":"[function ]"},"capacity":11}],
+[{"hangar":{"id":101,"name":"hangar","maxhealth":12,"hangarType":"normal","pendingDeployStartOrders":[{"flightId":2,"count":1}],"refreshHangarTooltip":"[function ]"},"count":3}],
+[{"hangar":{"id":102,"name":"hangar","maxhealth":12,"hangarType":"psi drones","pendingDeployStartOrders":[{"flightId":4,"count":1}]},"capacity":11},{"hangar":{"id":101,"name":"hangar","maxhealth":12,"hangarType":"normal","pendingDeployStartOrders":[{"flightId":2,"count":1}],"refreshHangarTooltip":"[function ]"},"capacity":11}],
+[{"hangar":{"id":102,"name":"hangar","maxhealth":12,"hangarType":"psi drones","pendingDeployStartOrders":[{"flightId":4,"count":1}]},"count":3}]
+]

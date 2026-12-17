@@ -13,6 +13,9 @@
 // Oddities kept as they are: see TYPESCRIPT_CLIENT_REFACTOR.md.
 import { legacyBareGlobal } from '../../legacyCompat';
 import { mathlib } from '../../mathlib';
+import { cinematicReplay } from '../replaySettings';
+import { getNebulaCanvas, getStormCanvas, NEBULA_LAYERS } from '../terrain/nebulaPainting';
+import { edgeFadeTexture } from '../dust3D';
 import type { ThreeObject } from '../../types/three';
 import type { HexCoord, Point } from '../../types/geometry';
 import type { Ship } from '../../model/ship';
@@ -53,6 +56,9 @@ export interface BallisticLineIcon {
     isFriendly: boolean;
 }
 
+/** What a ballistic's line draws (getBallisticLine): from, to, colour, and whether it is a friendly line. */
+interface BallisticLine { start: Point; end: Point; color: string; isFriendly: boolean }
+
 /** A leg between two hexes (a Sensor Charge course leg, a line-chain segment); `length` in hexes, when known. */
 interface HexSegment { from: HexCoord; to: HexCoord; length?: number }
 
@@ -68,6 +74,7 @@ export interface BallisticIconContainer {
     hexNumbersGenerated: boolean;
     sceneObjects: Map<string, SceneEntry>;
     iconsVisible: boolean;
+    refreshSceneObjects(): void;
     friendlyLinesVisible: boolean;
     enemyLinesVisible: boolean;
     hexNumberMesh?: ThreeObject;
@@ -257,8 +264,6 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 		}
 
 		generateBallisticLines.call(this);
-
-		generateBallisticLines.call(this);
 		generateTerrainHexes.call(this, gamedata);
 		generateDustZone.call(this, gamedata);
 		generateNebula.call(this, gamedata);
@@ -326,8 +331,15 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 	}
 
 	function isSceneObjectVisible(this: BallisticIconContainer, object: ThreeObject) {
-		return this.iconsVisible && !(object.userData.fullBoard && isMapBackgroundOff());
+		return this.iconsVisible && !(object.userData.fullBoard && isMapBackgroundOff())
+			&& !(object.userData.cinematicHidden && cinematicReplay()) //an area weapon's area, a jump point's arrow, terrain's hexes: not in the cinematic replay
+			&& !(object.userData.flatOnly && window.webglScene?.view3D); //the nebula: the sky in 3D
 	}
+
+	//The regions' visibility again (the cinematic replay switched on or off: replaySettings.showBallisticMarkers).
+	BallisticIconContainer.prototype.refreshSceneObjects = function (this: BallisticIconContainer) {
+		this.sceneObjects.forEach(entry => entry.object.visible = isSceneObjectVisible.call(this, entry.object));
+	};
 
 	//EwButtons.setBackground, through webglScene.customEvent (which requests the frame).
 	BallisticIconContainer.prototype.onMapBackgroundSet = function (this: BallisticIconContainer) {
@@ -501,6 +513,10 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 			//position + facing fix the footprint, so an unmoved moon is never rebuilt
 			const overlay = syncSceneObject.call(this, TERRAIN_KEY_PREFIX + ship.id, `${position.q},${position.r}|${facing}|${hexes.length}`, () => {
 				const overlay = buildHexRegionOverlay.call(this, position, hexes, 'hexWhite', dim);
+				//3D: drawn through the models, as the hex grid - a moon's hexes cut through it (drawOrder.ts)
+				overlay?.traverse((object: { userData: Record<string, unknown> }) => { object.userData.throughModels3D = true; });
+				//not in the cinematic replay: the moons and rocks show where they are (isSceneObjectVisible)
+				if (overlay) overlay.userData.cinematicHidden = true;
 
 				return overlay && { object: overlay, release: window.HexRegion.dispose };
 			});
@@ -565,6 +581,7 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 	const DUST_ZONE_Z = -600;
 	const DUST_ZONE_RIM = 0xc8a46e;          //sand, a shade brighter than the dust itself
 	const DUST_ZONE_RIM_OPACITY = 0.25;
+const DUST_EDGE_FADE = 70;               //game units: the dust thins to nothing over this, inside its outer hexes
 	const DUST_TEXTURE_SIZE = 1024;
 	const DUST_GRID_HEXES = 199;             //webglHexGridRenderer's HEX_COUNT_WIDTH / HEIGHT: the whole board
 	//tile: hexes one texture tile spans. Incommensurate scales and angles, so the two repeats never coincide.
@@ -685,8 +702,8 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 		return mesh;
 	}
 
-	//Dust in part of the map: the hexes as one region (HexRegion), filled with dust and edged with a faint rim.
-	function buildClumpDust(this: BallisticIconContainer, spans: DustSpan[]) {
+	//A dust clump's hexes as one region (HexRegion): its outline loops and its centre hex, or null if it has none.
+	function dustRegion(this: BallisticIconContainer, spans: DustSpan[]) {
 		const hexes: HexCoord[] = [];
 		spans.forEach((span: DustSpan) => {
 			for (let q = span[1]; q <= span[2]; q++) hexes.push({ q: q, r: span[0] });
@@ -695,17 +712,48 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 
 		const centre = hexes[Math.floor(hexes.length / 2)] as HexCoord; // hexes is not empty (checked above)
 		const loops = window.HexRegion.buildRegionFromHexes(centre, hexes, this.coordinateConverter.getHexDistance());
-		if (!loops.length) return null;
+		return loops.length ? { loops, centre, hexes } : null;
+	}
+
+	//Dust in part of the map: the hexes as one region, filled with dust. Its rim is its own object (buildClumpRim).
+	function buildClumpDust(this: BallisticIconContainer, spans: DustSpan[]) {
+		const region = dustRegion.call(this, spans);
+		if (!region) return null;
+		const { loops, centre } = region;
 
 		//HexRegion's fill is only borrowed for its geometry - holes and all - and painted with the dust instead.
 		const fill = window.HexRegion.buildFill(loops, 0xffffff, 1);
 		fill.material.dispose();
 		const mesh = buildLayeredMesh.call(this, DUST_LOOK, fill.geometry);
-		mesh.add(window.HexRegion.buildOutline(loops, DUST_ZONE_RIM, DUST_ZONE_RIM_OPACITY, getHexSpriteStrokeWidth()));
 
 		const position = this.coordinateConverter.fromHexToGame(new window.hexagon.Offset(centre.q, centre.r));
 		mesh.position.set(position.x, position.y, DUST_ZONE_Z);
+
+		//its edge fades to nothing (dust3D's edgeFadeTexture, as every layer's alphaMap): no hex edges to see
+		const local = region.hexes.map((hex: HexCoord) => {
+			const at = this.coordinateConverter.fromHexToGame(new window.hexagon.Offset(hex.q, hex.r));
+			return { x: at.x - position.x, y: at.y - position.y };
+		});
+		const fade = edgeFadeTexture(local, window.Config.HEX_SIZE, DUST_EDGE_FADE);
+		mesh.traverse((object: ThreeObject) => {
+			if (!object.material) return;
+			object.material.alphaMap = fade;
+			object.material.needsUpdate = true;
+		});
+		mesh.userData.edgeFade = fade; //freed with the mesh (generateDustZone's release)
 		return mesh;
+	}
+
+	/* A dust clump's faint rim, its own object so the cinematic replay can leave it out (userData.cinematicHidden)
+	   while the dust stays. Just over the dust, as it was when it was the dust's child. */
+	function buildClumpRim(this: BallisticIconContainer, spans: DustSpan[]) {
+		const region = dustRegion.call(this, spans);
+		if (!region) return null;
+		const rim = window.HexRegion.buildOutline(region.loops, DUST_ZONE_RIM, DUST_ZONE_RIM_OPACITY, getHexSpriteStrokeWidth());
+		const position = this.coordinateConverter.fromHexToGame(new window.hexagon.Offset(region.centre.q, region.centre.r));
+		rim.position.set(position.x, position.y, DUST_ZONE_Z + 0.01);
+		rim.userData.cinematicHidden = true;
+		return rim;
 	}
 
 	function generateDustZone(this: BallisticIconContainer, gamedata: GameData) {
@@ -718,8 +766,15 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 
 		syncSceneObject.call(this, DUST_ZONE_KEY, full ? 'full' : 'spans:' + spans.length, () => {
 			const mesh = full ? buildBoardPlane.call(this, DUST_LOOK, DUST_ZONE_Z) : buildClumpDust.call(this, spans);
-			return mesh && { object: mesh, release: window.HexRegion.dispose }; //geometry and material only: the texture is shared
+			//geometry and material (the dust texture is shared), and the clump's own edge fade
+			return mesh && { object: mesh, release: (object: ThreeObject) => { window.HexRegion.dispose(object); object.userData.edgeFade?.dispose(); } };
 		});
+		if (!full) {
+			syncSceneObject.call(this, DUST_ZONE_KEY + ':rim', 'spans:' + spans.length, () => {
+				const rim = buildClumpRim.call(this, spans);
+				return rim && { object: rim, release: window.HexRegion.dispose };
+			});
+		}
 	}
 
 	/* THE NEBULA (server: NebulaRule, NEBULA_PLAN.md) - gamedata.rules.nebula. It fills the whole map, so it
@@ -734,191 +789,36 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 	   lobby, in the same colours. */
 	const NEBULA_KEY = 'nebula';
 	const NEBULA_Z = -650;
-	const NEBULA_TEXTURE_SIZE = 1024;
-	const NEBULA_LAYERS = [
-		{ tile: 26, rotation: 0.35, opacity: 0.6 },
-		{ tile: 41.3, rotation: 2.2, opacity: 0.45 }
-	];
-	const NEBULA_HUES = [[150, 90, 220], [205, 95, 200], [70, 175, 200], [95, 105, 235]]; //violet, magenta, teal, blue
-
-	let nebulaCanvas: HTMLCanvasElement | null = null;
 	const nebulaTextures: ThreeObject[] = [];
 	const NEBULA_LOOK = { layers: NEBULA_LAYERS, textures: nebulaTextures, getCanvas: getNebulaCanvas };
-
-	/* The gas, on a transparent tile that repeats seamlessly: every shape is drawn again one tile over in
-	   every direction, so whatever crosses an edge comes back in on the other side. A shape is a radial glow
-	   squashed to `stretch` of its width along its own angle - round for a bank, thin for a filament. */
-	function getNebulaCanvas() {
-		if (nebulaCanvas) return nebulaCanvas;
-
-		const size = NEBULA_TEXTURE_SIZE;
-		const canvas = window.AbstractCanvas.create(size, size);
-		const context = canvas.getContext('2d')!;
-		let seed = 52711;
-		const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647; //the same nebula every load
-
-		const glow = (x: number, y: number, radius: number, stretch: number, angle: number, rgb: number[], alpha: number) => {
-			for (let dx = -size; dx <= size; dx += size) {
-				for (let dy = -size; dy <= size; dy += size) {
-					context.save();
-					context.translate(x + dx, y + dy);
-					context.rotate(angle);
-					context.scale(1, stretch);
-					const gradient = context.createRadialGradient(0, 0, 0, 0, 0, radius);
-					gradient.addColorStop(0, 'rgba(' + rgb.join(',') + ',' + alpha + ')');
-					gradient.addColorStop(1, 'rgba(' + rgb.join(',') + ',0)');
-					context.fillStyle = gradient;
-					context.fillRect(-radius, -radius, radius * 2, radius * 2);
-					context.restore();
-				}
-			}
-		};
-		const hue = () => NEBULA_HUES[Math.floor(random() * NEBULA_HUES.length)] as number[]; // random() < 1
-
-		//A faint violet veil, so no part of the map is clear of it, then the banks at every scale.
-		context.fillStyle = 'rgba(110,80,180,0.07)';
-		context.fillRect(0, 0, size, size);
-		for (let i = 0; i < 90; i++) {
-			glow(random() * size, random() * size, 80 + Math.pow(random(), 1.4) * 360, 0.5 + random() * 0.5,
-				random() * Math.PI, hue(), 0.04 + random() * 0.09);
-		}
-		//Darker lanes between them, for structure.
-		for (let i = 0; i < 25; i++) {
-			glow(random() * size, random() * size, 60 + random() * 160, 0.3 + random() * 0.5,
-				random() * Math.PI, [12, 8, 28], 0.08 + random() * 0.08);
-		}
-		//Bright filaments.
-		for (let i = 0; i < 60; i++) {
-			const rgb = hue()!.map(c => Math.min(255, c + 40));
-			glow(random() * size, random() * size, 60 + random() * 160, 0.12 + random() * 0.18,
-				random() * Math.PI, rgb, 0.06 + random() * 0.08);
-		}
-		//Embedded stars.
-		for (let i = 0; i < 160; i++) {
-			context.fillStyle = 'rgba(255,240,255,' + (0.25 + random() * 0.5) + ')';
-			context.fillRect(Math.floor(random() * size), Math.floor(random() * size), 1 + Math.round(random()), 1 + Math.round(random()));
-		}
-
-		nebulaCanvas = canvas;
-		return nebulaCanvas;
-	}
 
 	function generateNebula(this: BallisticIconContainer, gamedata: GameData) {
 		if (!(gamedata.rules && gamedata.rules.nebula)) return;
 
 		syncSceneObject.call(this, NEBULA_KEY, 'full', () => {
-			return { object: buildBoardPlane.call(this, NEBULA_LOOK, NEBULA_Z), release: window.HexRegion.dispose }; //the texture is shared
+			const plane = buildBoardPlane.call(this, NEBULA_LOOK, NEBULA_Z);
+			plane.userData.flatOnly = true; //in 3D the nebula is the sky (SkyDome.setNebula), not a plane on the board
+			return { object: plane, release: window.HexRegion.dispose }; //the texture is shared
 		});
 	}
 
-	/* THE ELECTROMAGNETIC STORM (server: EMStormRule, EM_STORM_PLAN.md R4) - gamedata.rules.emStorm. The whole map, so
-	   one board plane like the nebula's, painted with its own look: a cold blue haze, faint ionised banks and forked
-	   arcs of lightning frozen mid-crackle, with a few bright nodes where they branch. Two layers at incommensurate
-	   scales and angles, so the repeat never shows (DUST_LAYERS' note).
-
-	   ABOVE the nebula (-650) and the dust (-600) - it is weather in them - and below the hex grid (-500). STATIC: the
-	   render loop's idle gating is untouched (user ruling R4). A whole-board plane, so it goes with the map background.
-	   mapPreview.EM_STORM_ARCS is its flat stand-in in Create Game and the lobby, in the same blue. */
+	/* THE ELECTROMAGNETIC STORM (server: EMStormRule, EM_STORM_PLAN.md R4) - gamedata.rules.emStorm. The whole map: the
+	   nebula's painting in blues (nebulaPainting.getStormCanvas), one board plane in the nebula's two layers - in 2D only;
+	   in 3D it is the sky (SkyDome.setNebula), lightning in it (skyLightning.ts).
+	   ABOVE the nebula (-650) and the dust (-600) - it is weather in them - and below the hex grid (-500). A whole-board
+	   plane, so it goes with the map background. mapPreview.EM_STORM_ARCS is its flat stand-in in Create Game and the lobby. */
 	const EM_STORM_KEY = 'emstorm';
 	const EM_STORM_Z = -575;
-	const EM_STORM_TEXTURE_SIZE = 1024;
-	const EM_STORM_LAYERS = [
-		{ tile: 23, rotation: 0.6, opacity: 0.45 },
-		{ tile: 37.7, rotation: 2.6, opacity: 0.3 }
-	];
-
-	let emStormCanvas: HTMLCanvasElement | null = null;
 	const emStormTextures: ThreeObject[] = [];
-	const EM_STORM_LOOK = { layers: EM_STORM_LAYERS, textures: emStormTextures, getCanvas: getEMStormCanvas };
-
-	/* On a transparent tile that repeats seamlessly (every shape drawn again one tile over in each direction). A bolt is
-	   a random walk that keeps its heading within a cone and forks now and then, stroked three times - a wide faint
-	   glow, a mid halo, a thin near-white core. */
-	function getEMStormCanvas() {
-		if (emStormCanvas) return emStormCanvas;
-
-		const size = EM_STORM_TEXTURE_SIZE;
-		const canvas = window.AbstractCanvas.create(size, size);
-		const context = canvas.getContext('2d')!;
-		let seed = 77213;
-		const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647; //the same storm every load
-
-		const wrapped = (draw: () => void) => {
-			for (let dx = -size; dx <= size; dx += size) {
-				for (let dy = -size; dy <= size; dy += size) {
-					context.save();
-					context.translate(dx, dy);
-					draw();
-					context.restore();
-				}
-			}
-		};
-
-		//A faint blue veil, then ionised banks of haze.
-		context.fillStyle = 'rgba(80,150,230,0.05)';
-		context.fillRect(0, 0, size, size);
-		for (let i = 0; i < 40; i++) {
-			const x = random() * size, y = random() * size, radius = 90 + random() * 280, alpha = 0.03 + random() * 0.05;
-			wrapped(() => {
-				const gradient = context.createRadialGradient(x, y, 0, x, y, radius);
-				gradient.addColorStop(0, 'rgba(110,190,255,' + alpha + ')');
-				gradient.addColorStop(1, 'rgba(110,190,255,0)');
-				context.fillStyle = gradient;
-				context.fillRect(x - radius, y - radius, radius * 2, radius * 2);
-			});
-		}
-
-		//The bolts: each a list of segments, gathered first so its three strokes trace the same path.
-		const bolt = (x: number, y: number, heading: number, length: number, depth: number, segments: { points: [number, number][]; depth: number }[]) => {
-			const points: [number, number][] = [[x, y]];
-			for (let s = 0; s < length; s++) {
-				heading += (random() - 0.5) * 1.1;
-				x += Math.cos(heading) * (14 + random() * 18);
-				y += Math.sin(heading) * (14 + random() * 18);
-				points.push([x, y]);
-				if (depth < 2 && random() < 0.12) bolt(x, y, heading + (random() < 0.5 ? -1 : 1) * (0.5 + random() * 0.6), Math.floor(length * 0.5), depth + 1, segments);
-			}
-			segments.push({ points: points, depth: depth });
-		};
-		const bolts: { points: [number, number][]; depth: number }[] = [];
-		for (let i = 0; i < 9; i++) bolt(random() * size, random() * size, random() * Math.PI * 2, 10 + Math.floor(random() * 12), 0, bolts);
-
-		const strokes: [number, string][] = [[9, 'rgba(90,170,255,0.06)'], [3.5, 'rgba(140,210,255,0.18)'], [1.2, 'rgba(225,245,255,0.55)']];
-		strokes.forEach(([width, colour]) => {
-			bolts.forEach(segment => {
-				wrapped(() => {
-					context.beginPath();
-					segment.points.forEach((p: [number, number], i: number) => i === 0 ? context.moveTo(p[0], p[1]) : context.lineTo(p[0], p[1]));
-					context.lineWidth = width / (1 + segment.depth * 0.6);
-					context.lineJoin = 'round';
-					context.lineCap = 'round';
-					context.strokeStyle = colour;
-					context.stroke();
-				});
-			});
-		});
-
-		//Bright nodes where charge gathers.
-		for (let i = 0; i < 30; i++) {
-			const x = random() * size, y = random() * size, radius = 6 + random() * 14;
-			wrapped(() => {
-				const gradient = context.createRadialGradient(x, y, 0, x, y, radius);
-				gradient.addColorStop(0, 'rgba(230,248,255,0.5)');
-				gradient.addColorStop(1, 'rgba(140,210,255,0)');
-				context.fillStyle = gradient;
-				context.fillRect(x - radius, y - radius, radius * 2, radius * 2);
-			});
-		}
-
-		emStormCanvas = canvas;
-		return emStormCanvas;
-	}
+	const EM_STORM_LOOK = { layers: NEBULA_LAYERS, textures: emStormTextures, getCanvas: getStormCanvas };
 
 	function generateEMStorm(this: BallisticIconContainer, gamedata: GameData) {
 		if (!(gamedata.rules && gamedata.rules.emStorm)) return;
 
 		syncSceneObject.call(this, EM_STORM_KEY, 'full', () => {
-			return { object: buildBoardPlane.call(this, EM_STORM_LOOK, EM_STORM_Z), release: window.HexRegion.dispose }; //the texture is shared
+			const plane = buildBoardPlane.call(this, EM_STORM_LOOK, EM_STORM_Z);
+			plane.userData.flatOnly = true; //in 3D the storm's gas is the sky (SkyDome.setNebula)
+			return { object: plane, release: window.HexRegion.dispose }; //the texture is shared
 		});
 	}
 
@@ -1485,6 +1385,11 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 			.filter((ship: Ship) => !window.shipManager.isDestroyed(ship) && !ship.removed)
 			.filter((ship: Ship) => !ship.pendingDeployDock && !ship.pendingLcvDeployDock)
 			.filter((ship: Ship) => ship.spawned === undefined || ship.spawned === -1) //spawns never pre-place
+			/* A unit that comes in WITH another (arrivalVia: the opener it claimed - a carrier jumping in with it
+			   aboard, a held exit, a gate) opens no jump point of its own: the opener's marker is the one. Without
+			   this a flight arriving in its carrier's hangar (game 4558: the Hyperion's Aurora flight) marked its
+			   LAUNCH hex - its committed deploy move, where the carrier lets it out - as a second jump point. */
+			.filter((ship: Ship) => !(Number((ship as { arrivalVia?: number | null }).arrivalVia) > 0))
 			.forEach((ship: Ship) => {
 				const move = getCommittedDeployMove(ship);
 				if (!move) return;
@@ -1579,6 +1484,7 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 				sprite.setPosition(this.coordinateConverter.fromHexToGame(hex));
 				sprite.setFacing(-mathlib.hexFacingToAngle(facing));
 				sprite.setOpacity(VORTEX_ARROW_OPACITY);
+				sprite.mesh.userData.cinematicHidden = true; //a jump point's arrow: not in the cinematic replay
 
 				return { object: sprite.mesh, release: () => releaseSprite(sprite) };
 			});
@@ -1660,6 +1566,7 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 				sprite.setPosition(this.coordinateConverter.fromHexToGame(hex));
 				sprite.setFacing(-mathlib.hexFacingToAngle(facing));
 				sprite.setOpacity(label ? 1 : VORTEX_ARROW_OPACITY);
+				sprite.mesh.userData.cinematicHidden = true; //a jump point's arrow: not in the cinematic replay
 
 				return { object: sprite.mesh, release: () => releaseSprite(sprite) };
 			});
@@ -1714,7 +1621,11 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 		const hexes = [{ q: centreHex.q, r: centreHex.r }].concat(mathlib.getNeighbouringHexes(centreHex, size));
 
 		syncSceneObject.call(this, 'splash:' + id, `${centreHex.q},${centreHex.r}|${size}|${type}`, () => {
-			const overlay = buildHexRegionOverlay.call(this, centreHex, hexes, type, SPLASH_REGION_DIM);			
+			const overlay = buildHexRegionOverlay.call(this, centreHex, hexes, type, SPLASH_REGION_DIM);
+			if (overlay) { //every area (mines, Ion Storm, Jammer, Flare...) is left out of the cinematic replay
+				overlay.userData.cinematicHidden = true;
+				overlay.visible = isSceneObjectVisible.call(this, overlay);
+			}
 		/*// GTS_Triad
 		syncSceneObject.call(this, 'splash:' + id, `${centreHex.q},${centreHex.r}|${size}|${type}|${gamedata.gamephase}`, () => {			const overlay = buildHexRegionOverlay.call(this, centreHex, hexes, type, SPLASH_REGION_DIM);
 		*/ //Restoring old version above for now, which you'd accidentally deleted part of btw - DK
@@ -1905,6 +1816,7 @@ if (ballistic.damageclass === 'Sweeping' || ballistic.damageclass === 'HPC-subor
 				'Anti-Fighter Sand Caster': { type: 'hexYellow', text: 'Sand', color: '#787800' },
 				'Asteroid Salvo': { type: 'hexWhite', text: 'Asteroid Salvo', color: '#ffffff' },  // GTS for Asteroid Salvo
 				'Basic Mine': { type: 'hexRed', text: 'Basic', color: '#e6140a' },				
+				'Chaff Launcher': { type: 'hexGreen', text: 'Chaff', color: '#787800' }, // GTS for Nexus chaff launcher update
 				'Clockwise': { type: 'hexPurple', text: 'Singularity Mine', color: '#7f00ff' }, // GTS for Singularity Mine
 				'Defensive Plasma Web': { type: 'hexGreen', color: '#787800' }, // legacy: `color: '', color: '#787800'` - the later key wins								
 				'Defensive Sand Caster': { type: 'hexYellow', color: '#787800' }, // likewise
@@ -1929,6 +1841,7 @@ if (ballistic.damageclass === 'Sweeping' || ballistic.damageclass === 'HPC-subor
 				'Thought Wave': { type: 'hexPurple', text: 'Thought Wave', color: '#bc3782' },				
 				'Transverse Jump': { type: 'hexBlue', text: 'Transverse Jump', color: '#787800' },
 				'Warp Jump': { type: 'hexBlue', text: 'Warp Jump', color: '#787800' },	
+				'Water Caster': { type: 'hexBlue', text: 'Water', color: '#00b8e6' },	
 				'Z - Antimine': { type: 'hexRed', text: 'Antimine', color: '#e6140a' },						
 			};
 
@@ -2240,24 +2153,27 @@ if (ballistic.damageclass === 'Sweeping' || ballistic.damageclass === 'HPC-subor
 
 		if (icon && !['PersistentEffect', 'Split'].includes(ballistic.notes)) {
 			if (replay) {
-				createBallisticLineIcon.call(this, ballistic, iconContainer, turn, this.scene, true);
+				refreshBallisticLineIcon.call(this, icon, ballistic, iconContainer, turn, true);
 			} else {
 				updateBallisticLineIcon.call(this, icon, ballistic, iconContainer, turn);
 			}
 		} else if (ballistic.notes !== 'PersistentEffect' && ballistic.damageclass !== 'PersistentEffectPlasma') {
-			createBallisticLineIcon.call(this, ballistic, iconContainer, turn, this.scene, replay);
+			if (icon) refreshBallisticLineIcon.call(this, icon, ballistic, iconContainer, turn, replay); //a 'Split' order: redrawn in full every time
+			else createBallisticLineIcon.call(this, ballistic, iconContainer, turn, this.scene, replay);
 		}
 	}
 
 
-	//To create ballistic lines between launches and targets.
-	function createBallisticLineIcon(this: BallisticIconContainer, ballistic: FireOrder, iconContainer: ShipIconContainer, turn: number, scene: ThreeObject, replay = false) {
-		//if(ballistic.damageclass == 'Targeter') return;		
-		if (ballistic.targetid === -1 && ballistic.x == "null" && ballistic.y == "null") return; // Skip creation of enemy hidden weapons, can cause visual bugs.	
+	/* The line a ballistic draws - launch point, target point, colour, and whose it is - or null for
+	   no line. Shared by createBallisticLineIcon and refreshBallisticLineIcon, so a line refreshed in
+	   place is exactly the line a fresh build would draw. */
+	function getBallisticLine(this: BallisticIconContainer, ballistic: FireOrder, iconContainer: ShipIconContainer, turn: number, replay = false): BallisticLine | null {
+		//if(ballistic.damageclass == 'Targeter') return;
+		if (ballistic.targetid === -1 && ballistic.x == "null" && ballistic.y == "null") return null; // Skip creation of enemy hidden weapons, can cause visual bugs.	
 
 		const shooterIcon = iconContainer.getById(ballistic.shooterid);
 		const targetIcon = iconContainer.getById(ballistic.targetid);
-		if (!shooterIcon) return;
+		if (!shooterIcon) return null;
 
 		let shooter = shooterIcon.ship;
 		let weapon = window.shipManager.systems.getSystem(shooter, ballistic.weaponid) as Weapon | null;
@@ -2266,12 +2182,12 @@ if (ballistic.damageclass === 'Sweeping' || ballistic.damageclass === 'HPC-subor
 		// If this is an Antimine hex shot, skip if there's a follow-on mine shot
 		if (modeName === 'Z - Antimine' && ballistic.targetid === -1) {
 			if (weapon && weapon.fireOrders && weapon.fireOrders.some((order: FireOrder) => order.targetid !== -1 && order.turn === turn)) {
-				return;
+				return null;
 			}
 		}
 
 		if (replay && weapon) {
-			if (weapon.alwaysHideFireOrders && window.gamedata.getPlayerTeam() !== shooter.team) return;
+			if (weapon.alwaysHideFireOrders && window.gamedata.getPlayerTeam() !== shooter.team) return null;
 		}
 		// Get launch position (may be overwritten later)
 		let launchPosition = this.coordinateConverter.fromHexToGame(shooterIcon.getFirstMovementOnTurn(turn)?.position);
@@ -2314,7 +2230,7 @@ if (ballistic.damageclass === 'Sweeping' || ballistic.damageclass === 'HPC-subor
 			launchPosition.y === targetPosition.y &&
 			(launchPosition as Point & { z?: number }).z === (targetPosition as Point & { z?: number }).z // TYPE-ODDITY: fromHexToGame gives no z, so this compares undefined === undefined
 		)) {
-			return;
+			return null;
 		}
 
 		// Determine line color type
@@ -2343,6 +2259,8 @@ if (ballistic.damageclass === 'Sweeping' || ballistic.damageclass === 'HPC-subor
 				'Defensive Plasma Web': 'green',
 				'Anti-Fighter Plasma Web': 'green',
 				'Transverse Jump': 'blue',
+				'Chaff Launcher': 'green',
+				'Water Caster': 'blue',
 				'Gravitic Mine': 'green'
 			};
 
@@ -2389,54 +2307,94 @@ if (ballistic.damageclass === 'Sweeping' || ballistic.damageclass === 'HPC-subor
 			}
 		}
 
-		const lineSprite = new window.BallisticLineSprite(
-			launchPosition,
-			targetPosition,
+		return { start: launchPosition, end: targetPosition, color: getLineColorByType(type), isFriendly: window.gamedata.isMyOrTeamOneShip(shooter) };
+	}
+
+	function newBallisticLineSprite(this: BallisticIconContainer, line: BallisticLine) {
+		return new window.BallisticLineSprite(
+			line.start,
+			line.end,
 			3 * this.zoomScale,
 			-5, // Render above terrain but below ships
-			getLineColorByType(type),
+			line.color,
 			0.5
 		);
+	}
 
-		const isFriendly = window.gamedata.isMyOrTeamOneShip(shooter);
+	// Control line visibility based on explicit toggle state
+	function applyLineVisibility(this: BallisticIconContainer, lineIcon: BallisticLineIcon) {
+		const shouldBeVisible = lineIcon.isFriendly ? this.friendlyLinesVisible : this.enemyLinesVisible;
+		if (shouldBeVisible) {
+			lineIcon.lineSprite.show();
+		} else {
+			lineIcon.lineSprite.hide();
+		}
+		lineIcon.lineSprite.isVisible = shouldBeVisible;
+	}
 
-		this.ballisticLineIcons.push({
+	//To create ballistic lines between launches and targets.
+	function createBallisticLineIcon(this: BallisticIconContainer, ballistic: FireOrder, iconContainer: ShipIconContainer, turn: number, scene: ThreeObject, replay = false) {
+		const line = getBallisticLine.call(this, ballistic, iconContainer, turn, replay);
+		if (!line) return;
+
+		const lineSprite = newBallisticLineSprite.call(this, line);
+
+		const lineIcon: BallisticLineIcon = {
 			id: ballistic.id,
 			shooterId: ballistic.shooterid,
 			targetId: ballistic.targetid,
 			lineSprite: lineSprite,
 			used: true,
-			isFriendly: isFriendly
-		});
+			isFriendly: line.isFriendly
+		};
+		this.ballisticLineIcons.push(lineIcon);
 
 		scene.add(lineSprite.mesh);
 
-		// Control line visibility based on explicit toggle state
-		const currentIcon = this.ballisticLineIcons.find(icon => icon.id === ballistic.id);
-		if (currentIcon) {
-			const shouldBeVisible = isFriendly ? this.friendlyLinesVisible : this.enemyLinesVisible;
-			if (shouldBeVisible) {
-				currentIcon.lineSprite.show();
-			} else {
-				currentIcon.lineSprite.hide();
-			}
-			currentIcon.lineSprite.isVisible = shouldBeVisible;
-		}
+		applyLineVisibility.call(this, lineIcon);
 	}
 
+	/* ONE ICON PER LINE, REFRESHED IN PLACE (ts-client-fixes). This used to destroy the sprite and push
+	   a SECOND icon for the same order on every refresh, leaving the first in the list with a
+	   destroyed sprite (still marked used, so it was never swept, and it was the one the next refresh
+	   found). Now the line's data is worked out exactly as a fresh build would, and the icon keeps
+	   its sprite when nothing it draws changed; otherwise the sprite alone is swapped for a new one
+	   (BallisticLineSprite bakes its arrows in the constructor - there is nothing to move). No line
+	   any more: the icon goes, as the old rebuild drew nothing for it either. */
+	function refreshBallisticLineIcon(this: BallisticIconContainer, lineIcon: BallisticLineIcon, ballistic: FireOrder, iconContainer: ShipIconContainer, turn: number, replay = false) {
+		const line = getBallisticLine.call(this, ballistic, iconContainer, turn, replay);
+
+		if (!line) {
+			this.scene.remove(lineIcon.lineSprite.mesh);
+			lineIcon.lineSprite.destroy();
+			this.ballisticLineIcons = this.ballisticLineIcons.filter(icon => icon !== lineIcon);
+			return;
+		}
+
+		lineIcon.used = true;
+		lineIcon.shooterId = ballistic.shooterid;
+		lineIcon.targetId = ballistic.targetid;
+		lineIcon.isFriendly = line.isFriendly;
+
+		const sprite = lineIcon.lineSprite;
+		if (!sameLinePoint(sprite.start, line.start) || !sameLinePoint(sprite.end, line.end) || sprite.color !== line.color || sprite.width !== 3 * this.zoomScale) {
+			this.scene.remove(sprite.mesh);
+			sprite.destroy();
+			lineIcon.lineSprite = newBallisticLineSprite.call(this, line);
+			this.scene.add(lineIcon.lineSprite.mesh);
+		}
+		//Shown or hidden by generateBallisticLines, which consumeGamedata - the only caller - runs next.
+	}
+
+	function sameLinePoint(a: Point & { z?: number }, b: Point & { z?: number }) {
+		return a.x === b.x && a.y === b.y && a.z === b.z;
+	}
 
 	function updateBallisticLineIcon(this: BallisticIconContainer, lineIcon: BallisticLineIcon, ballistic: FireOrder, iconContainer: ShipIconContainer, turn: number) {
 		lineIcon.used = true;
 		if (ballistic.targetid === -1) return;
 
-		const wasVisible = lineIcon.lineSprite.isVisible;
-		lineIcon.lineSprite.destroy();
-		this.scene.remove(lineIcon.lineSprite.mesh);
-
-		createBallisticLineIcon.call(this, ballistic, iconContainer, window.gamedata.turn, this.scene);
-
-		lineIcon.lineSprite[wasVisible ? 'show' : 'hide']();
-		lineIcon.lineSprite.isVisible = wasVisible;
+		refreshBallisticLineIcon.call(this, lineIcon, ballistic, iconContainer, window.gamedata.turn);
 	}
 
 

@@ -67,10 +67,12 @@ type AmmoPost = Record<string, number>;
 type Officers = Window['officers'];
 /** A ship row of the save-fleet POST (constructSavedShips) and the gamedata.php POST (construcGamedata), built field by field;
     the optional fields are sent only when set. */
+import type { ShipCustomization } from './renderer/playerEditable';
+
 interface ShipRowPost {
     phpclass: Ship['phpclass']; userid: Ship['userid']; team: Ship['team']; id: Ship['id']; name: Ship['name'];
     pointCostEnh: Ship['pointCostEnh']; pointCostEnh2: Ship['pointCostEnh2']; slot?: Ship['slot'];
-    bulkBuy?: number; reinforcement?: true; systems: SystemRowsPost; movement?: MovementEntry[]; EW?: EWEntry[];
+    bulkBuy?: number; reinforcement?: true; customization?: ShipCustomization; systems: SystemRowsPost; movement?: MovementEntry[]; EW?: EWEntry[];
     flightSize?: number; enhancementOptions?: Ship['enhancementOptions']; preBattleDamage?: PreBattleDamage;
     systemEnhancements?: Ship['systemEnhancements']; officerTransfers?: ReturnType<Officers['transferClaims']>;
     analystScan?: NonNullable<ReturnType<Officers['analystClaim']>>; electricianShunt?: NonNullable<ReturnType<Officers['shuntClaim']>>;
@@ -108,6 +110,10 @@ return {
     debounceDelayGames: 300,
 
     // Fleet selection
+    // ts-client-fixes: faction loads have their own busy flag. Legacy shared `submiting` with polls and submits: a faction
+    // picked while a poll ran was parked in nextFaction and never sent (the Store said "Loading ships…" for good), and a
+    // faction load refused a Ready / fleet save and cleared a poll's flag on completion.
+    submitingFaction: false,
     currentFaction: null as string | null,
     nextFaction: null as PendingFactionRequest | null,
     lastClickTime: {} as Record<string, number>,
@@ -155,7 +161,7 @@ return {
         }
         this.lastClickTime[factionRequest] = now;
 
-        if (this.submiting) {
+        if (this.submitingFaction) { // ts-client-fixes: own flag (see submitingFaction)
             this.nextFaction = { factionRequest, callback, errorCallback };
             return;
         }
@@ -188,13 +194,13 @@ return {
         // Validate faction before sending request
         if (!factionRequest) {
             console.warn('_sendRequest called with empty faction, ignoring');
-            this.submiting = false;
+            this.submitingFaction = false;
             return;
         }
 
         this.currentFaction = factionRequest;
         this.nextFaction = null;
-        this.submiting = true;
+        this.submitingFaction = true;
 
         // Cache-bust per faction: append the static JSON file's version (mtime,
         // emitted into window.factionVersions by gamelobby.php) to the URL. A new
@@ -265,7 +271,7 @@ return {
 
             complete: () => {
                 this.currentFaction = null;
-                this.submiting = false;
+                this.submitingFaction = false;
 
                 if (this.nextFaction) {
                     const { factionRequest: nextF, callback: nextCb, errorCallback: nextErr } = this.nextFaction;
@@ -307,8 +313,8 @@ return {
             ...options,
 
             success: function (data: unknown, textStatus: JQuery.Ajax.SuccessTextStatus, xhr: JQuery.jqXHR) {
-                if (options.success) options.success(data, textStatus, xhr);
-                deferred.resolve(data, textStatus, xhr);
+                // ts-client-fixes: try/finally, so a throwing handler still releases the request queue (legacy: every later request waited for good)
+                try { if (options.success) options.success(data, textStatus, xhr); } finally { deferred.resolve(data, textStatus, xhr); }
             },
 
             error: function (xhr: JQuery.jqXHR, textStatus: JQuery.Ajax.ErrorTextStatus, errorThrown: string) {
@@ -335,8 +341,7 @@ return {
                 }
 
                 // Final failure - call error handler and release slot
-                if (options.error) options.error(xhr, textStatus, errorThrown);
-                deferred.reject(xhr, textStatus, errorThrown);
+                try { if (options.error) options.error(xhr, textStatus, errorThrown); } finally { deferred.reject(xhr, textStatus, errorThrown); } // ts-client-fixes: as success
             },
 
             complete: function (xhr: JQuery.jqXHR, status: JQuery.Ajax.TextStatus) {
@@ -421,7 +426,16 @@ return {
         window.ajaxInterface.showBlockingOverlay();
 
         // ✅ Build the payload using your existing function
-        const gd = window.ajaxInterface.construcGamedata();
+        let gd: ReturnType<typeof window.ajaxInterface.construcGamedata>;
+        try {
+            gd = window.ajaxInterface.construcGamedata();
+        } catch (e) { // ts-client-fixes: legacy left the blocking overlay up and `submiting` set for good
+            window.ajaxInterface.submiting = false;
+            window.ajaxInterface.hideBlockingOverlay();
+            // @ts-expect-error -- exception takes a callback as legacy passes it
+            (window.confirm as typeof confirm).exception({ error: "Could not send your orders: " + String(e) }, function () { });
+            return;
+        }
 
         // ✅ Force ships into a proper JSON string
         if (typeof gd.ships !== 'string') {
@@ -807,6 +821,8 @@ return {
             } as ShipRowPost; // systems is set just below
 
             if (ship.bulkBuy !== undefined) newShip.bulkBuy = ship.bulkBuy;
+            //the player's customization of its look (lobbyAppearance.ts): sent on Ready / saved with the fleet; the server checks it
+            if (ship.customization) newShip.customization = ship.customization;
             //A regrouped set of live mines is bought back as one bulk of that many.
             if (members.length > 1) newShip.bulkBuy = members.length;
 
@@ -1169,6 +1185,8 @@ return {
             } as ShipRowPost; // systems is set just below
 
             if (ship.bulkBuy !== undefined) newShip.bulkBuy = ship.bulkBuy;
+            //the player's customization of its look (lobbyAppearance.ts): sent on Ready / saved with the fleet; the server checks it
+            if (ship.customization) newShip.customization = ship.customization;
 
             newShip.movement = Array();
             newShip.EW = Array();
@@ -1581,7 +1599,7 @@ return {
 
     successSubmit: function successSubmit(data: ServerReply) {
         window.ajaxInterface.submiting = false;
-        if (data.error) {
+        if (data && data.error) { // ts-client-fixes: a null reply threw; parseServerData ignores it and polling carries on
             // @ts-expect-error -- legacy passes an extra argument
             (window.confirm as typeof confirm).exception(data, function () { });
             window.gamedata.waiting = false;

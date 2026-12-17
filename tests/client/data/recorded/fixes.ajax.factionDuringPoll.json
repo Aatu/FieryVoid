@@ -1,0 +1,8 @@
+{
+"pollBusy": true,
+"afterClick": {"urls":["gamedata.php GET","gamelobbyloader.php POST"],"submiting":true,"parked":false},
+"afterPoll": {"urls":["gamedata.php GET","gamelobbyloader.php POST"],"submiting":false},
+"got": ["ships Narn"],
+"submiting": false,
+"log": ["parseServerData"]
+}

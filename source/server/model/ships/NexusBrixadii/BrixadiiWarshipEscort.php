@@ -31,37 +31,37 @@ class BrixadiiWarshipEscort extends BaseShipNoAft{
         $this->addPrimarySystem(new Scanner(4, 16, 5, 6));
         $this->addPrimarySystem(new Engine(4, 18, 0, 10, 4));
 		$this->addPrimarySystem(new Hangar(2, 4, 4));
-		$this->addPrimarySystem(new NexusChaffLauncher(2, 2, 1, 0, 360));
-		$this->addPrimarySystem(new NexusChaffLauncher(2, 2, 1, 0, 360));
+		$this->addAftSystem(new NexusChaffLauncher(2, 2, 1, 0, 360));
+		$this->addAftSystem(new NexusChaffLauncher(2, 2, 1, 0, 360));
 		$this->addAftSystem(new Thruster(4, 15, 0, 5, 2));
 		$this->addAftSystem(new Thruster(4, 15, 0, 5, 2));
 
         $this->addFrontSystem(new Thruster(3, 14, 0, 5, 1));
         $this->addFrontSystem(new Thruster(3, 14, 0, 5, 1));
-		$this->addFrontSystem(new EnergyPulsar(3, 6, 3, 240, 60));
-		$this->addFrontSystem(new EnergyPulsar(3, 6, 3, 240, 60));
-		$this->addFrontSystem(new ScatterPulsar(2, 4, 2, 270, 90));
-		$this->addFrontSystem(new ScatterPulsar(2, 4, 2, 270, 90));
-		$this->addFrontSystem(new EnergyPulsar(3, 6, 3, 300, 120));
-		$this->addFrontSystem(new EnergyPulsar(3, 6, 3, 300, 120));
+		$this->addFrontSystem(new LightBolter(3, 6, 2, 240, 60));
+		$this->addFrontSystem(new LightBolter(3, 6, 2, 240, 60));
+		$this->addFrontSystem(new ScatterPulsar(2, 4, 2, 240, 120));
+		$this->addFrontSystem(new ScatterPulsar(2, 4, 2, 240, 120));
+		$this->addFrontSystem(new LightBolter(3, 6, 2, 300, 120));
+		$this->addFrontSystem(new LightBolter(3, 6, 2, 300, 120));
         
 		$this->addLeftSystem(new Thruster(3, 10, 0, 4, 3));
 		$this->addLeftSystem(new Thruster(3, 10, 0, 4, 3));
-		$this->addLeftSystem(new NexusAntifighterLauncher(1, 6, 0, 0, 360));
-		$this->addLeftSystem(new ScatterPulsar(2, 4, 2, 180, 360));
-		$this->addLeftSystem(new ScatterPulsar(2, 4, 2, 180, 360));
-		$this->addLeftSystem(new EnergyPulsar(3, 6, 3, 180, 360));
+		$this->addLeftSystem(new NexusAntifighterLauncher(1, 4, 0, 180, 360));
+		$this->addLeftSystem(new NexusAntifighterLauncher(1, 4, 0, 180, 360));
+		$this->addLeftSystem(new ScatterPulsar(2, 4, 2, 120, 360));
+		$this->addLeftSystem(new LightBolter(3, 6, 2, 180, 360));
+		$this->addLeftSystem(new LightBolter(3, 6, 2, 180, 360));
 		$this->addLeftSystem(new NexusChaffLauncher(1, 2, 1, 180, 360));
-		$this->addLeftSystem(new AegisSensorPod(0, 0, 0, 0, 360, 3));
 		
 		$this->addRightSystem(new Thruster(3, 10, 0, 4, 4));
 		$this->addRightSystem(new Thruster(3, 10, 0, 4, 4));
-		$this->addRightSystem(new NexusAntifighterLauncher(1, 6, 0, 0, 180));
-		$this->addRightSystem(new ScatterPulsar(2, 4, 2, 0, 180));
-		$this->addRightSystem(new ScatterPulsar(2, 4, 2, 0, 180));
-		$this->addRightSystem(new EnergyPulsar(3, 6, 3, 0, 180));
+		$this->addRightSystem(new NexusAntifighterLauncher(1, 4, 0, 0, 180));
+		$this->addRightSystem(new NexusAntifighterLauncher(1, 4, 0, 0, 180));
+		$this->addRightSystem(new ScatterPulsar(2, 4, 2, 0, 240));
+		$this->addRightSystem(new LightBolter(3, 6, 2, 0, 180));
+		$this->addRightSystem(new LightBolter(3, 6, 2, 0, 180));
 		$this->addRightSystem(new NexusChaffLauncher(1, 2, 1, 0, 180));
-		$this->addRightSystem(new AegisSensorPod(0, 0, 0, 0, 360, 3));
         
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
         $this->addFrontSystem(new Structure( 5, 55));
@@ -72,7 +72,7 @@ class BrixadiiWarshipEscort extends BaseShipNoAft{
         $this->hitChart = array(
             0=> array(
                     8 => "Structure",
-                    10 => "Chaff Launcher",
+                    10 => "2:Chaff Launcher",
                     12 => "2:Thruster",
 					14 => "Scanner",
                     16 => "Engine",
@@ -82,27 +82,25 @@ class BrixadiiWarshipEscort extends BaseShipNoAft{
             ),
             1=> array(
                     5 => "Thruster",
-					8 => "Energy Pulsar",
+					8 => "Light Bolter",
 					10 => "Scatter Pulsar",
 					18 => "Structure",
                     20 => "Primary",
             ),
             3=> array(
                     3 => "Thruster",
-					5 => "Aegis Sensor Pod",
-					7 => "Scatter Pulsar",
-					9 => "Energy Pulsar",
-					10 => "Chaff Launcher",
+					5 => "Scatter Pulsar",
+					8 => "Light Bolter",
+					9 => "Chaff Launcher",
 					11 => "Anti-fighter Launcher",
                     18 => "Structure",
                     20 => "Primary",
 			),
             4=> array(
                     3 => "Thruster",
-					5 => "Aegis Sensor Pod",
-					7 => "Scatter Pulsar",
-					9 => "Energy Pulsar",
-					10 => "Chaff Launcher",
+					5 => "Scatter Pulsar",
+					8 => "Light Bolter",
+					9 => "Chaff Launcher",
 					11 => "Anti-fighter Launcher",
                     18 => "Structure",
                     20 => "Primary",

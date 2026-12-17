@@ -247,48 +247,18 @@ releases.)
 
 
 
-# Game.php and gamelobby.php js bundling:
+# Client build (client-ts):
 
-I created a scripts/bundle-legacy.js script that bundles the ~130 legacy JavaScript files into a single file (game.legacy.bundle.js). I also updated game.php to load this bundle by default, which should drastically reduce HTTP requests and eliminate the HTTP/2 errors. You can still load individual scripts for debugging by adding &debug=1 to the URL. I updated package.json to include this in your build process (using yarn).
+(from 10.12.2026) The browser client is the TypeScript client in `source/public/client-ts/`. The old JavaScript client (`source/public/client/`, the legacy bundles, the React `UI.bundle.js` and the THREE shim) was retired; only the few scripts the other pages still use (create game, games list, profile: `createGame.js`, `ladder.js`, `docViewer.js`...), jQuery, `assetManager.js`, `lobbyStubs.js` and the sounds are left in `source/public/client/`. All client changes go into `client-ts/`.
 
-Because I've set up the build script to read game.php directly, you don't need to do anything special to maintain the bundle list!
+- `yarn build` builds the client into `client-ts/dist/` (one file per page plus shared chunks with hashed names, and `manifest.json`, which the pages read to preload the chunks).
+- `yarn watch` rebuilds on every change while you work.
+- `yarn test` runs the client tests (`tests/client/`); `yarn typecheck` the TypeScript checks.
 
-How to add new files:
+Commit the built `.js` files and `manifest.json` in `client-ts/dist/` (deploys copy `source/` as it is). The `.map` files are not committed (`.gitignore`); they are for local debugging only. `.gitattributes` keeps `client-ts/` in LF line endings on every checkout, so a build on Windows produces the same files as anywhere else.
 
-Just add your new script tag to game.php inside the if ($debug) block (where all the others are).
-Run yarn build.
-The script will automatically find your new file in game.php and bake it into the bundle.
+The deploy stamp (`AssetLoader::getDeployVersion()`, which clears the gamedata and image caches after a deploy) comes from the built entry files `client-ts/dist/game.js`, `lobby.js` and `shipEditor.js`, so they must be rebuilt and deployed with every client change.
 
-How to rebuild:
-
-Since I added the legacy build to your main build script in package.json, just running yarn build (or npm run build) will handle everything for you. It builds your vite app AND rebuilds this legacy bundle in one go.
-I've updated the walkthrough with these instructions for future reference.
-
-How to edit client side now:
-
-You'll need to run yarn watch:legacy in FV folder when editing client files now, similar to how we run yarn watch when editing React files.
-
-When uploading your branch to gitHub it's best not to include these files, as they will need to be regenerated anyway for the branch being deployed live and it makes merging easier not to have several versions of the bundles.
-
-Minification (from 3.6.2026):
-The bundler now depends on esbuild to minify the legacy bundles (a devDependency in its own right since Vite 8, which no longer brings esbuild along - a normal yarn install covers it), and yarn watch:legacy intentionally produces un-minified output for debuggability while yarn build minifies.
-
-
-
-# THREE.js bundle (three.shim.bundle.js) — when to rebuild:
-
-(from 10.6.2026) THREE.js is no longer shipped as the full ~670KB vendored three.min.js. Instead, `scripts/build-three-shim.js` builds a slimmed, tree-shaken bundle (`client/lib/three.shim.bundle.js`, ~500KB) that contains ONLY the THREE features FV actually uses. It's installed onto the global `window.THREE` exactly like before, so none of the legacy client code had to change.
-
-The important thing for devs: the shim only includes the THREE classes/constants currently in use. The full list of what's included is the `import { ... } from 'three'` block at the top of `source/public/client/lib/three-global-shim.src.js` — that's your reference for "is this already available?".
-
-When you DO need to rebuild the THREE bundle:
-- You used a `THREE.Something` that has never been used in FV before (e.g. adding `THREE.Points` for a new particle effect). Add it in TWO places in `three-global-shim.src.js` — the `import { ... }` list AND the object that's assigned to `window.THREE` — then run `yarn build:three` (or any full `yarn build`). Until you do, that symbol will be `undefined` at runtime (it's a runtime error, NOT a build error — so test the feature in-game).
-- Someone bumps the `three` version in package.json (a separate, larger effort — re-test all weapon/FX visuals if so).
-
-When you do NOT need to rebuild it (i.e. almost all the time):
-- Normal work — ships, weapons, systems, game rules, tooltips, React UI, and any renderer/effect code that only uses THREE features already in the list — does NOT touch the THREE bundle. Just rebuild the legacy/UI bundle as usual (`yarn watch:legacy` / `yarn build`).
-
-When in doubt: just run `yarn build`. It runs all three steps in order (THREE shim → Vite/React → legacy bundle), so you can never end up with a stale THREE bundle by running the full build. The standalone `yarn build:three` is only there to save time when you KNOW the THREE bundle is the only thing that changed.
 
 
 # Replay regression harness (tests/replay):

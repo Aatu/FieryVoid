@@ -56,7 +56,7 @@
 				$isLocal = true; // or false, depending on your intention
 			} else {
 				$serverName = $_SERVER['SERVER_NAME'] ?? '';
-				$isLocal = in_array($serverName, ['localhost', '127.0.0.1']);
+				$isLocal = in_array($serverName, ['localhost', '127.0.0.1', 'fieryvoid.docker']); //fieryvoid.docker: the local Docker nginx's server_name
 			}
 			if (!$isLocal && $cacheFile !== null && file_exists($cacheFile) && (time() - filemtime($cacheFile)) < $cacheMaxAge) {
 				$cached = @unserialize(file_get_contents($cacheFile));
@@ -150,7 +150,7 @@
 				$isLocal = true; // or false, depending on your intention
 			} else {
 				$serverName = $_SERVER['SERVER_NAME'] ?? '';
-				$isLocal = in_array($serverName, ['localhost', '127.0.0.1']);
+				$isLocal = in_array($serverName, ['localhost', '127.0.0.1', 'fieryvoid.docker']); //fieryvoid.docker: the local Docker nginx's server_name
 			}
 			if (!$isLocal && $cacheFile !== null && file_exists($cacheFile) && (time() - filemtime($cacheFile)) < $cacheMaxAge) {
 				$cached = @unserialize(file_get_contents($cacheFile));

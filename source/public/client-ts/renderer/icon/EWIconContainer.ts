@@ -60,13 +60,7 @@ export function createEWIconContainer() {
 
             gamedata.ships.forEach(function (this: EWIconContainer, ship: Ship) {
                 gamedata.ships.forEach(function (this: EWIconContainer, target: Ship) {
-
-                    createOrUpdateOEW.call(this, ship, target, ew.getOffensiveEW(ship, target));
-                    createOrUpdateOEW.call(this, ship, target, ew.getOffensiveEW(ship, target, "DIST"), "DIST");
-                    createOrUpdateOEW.call(this, ship, target, ew.getOffensiveEW(ship, target, "SDEW"), "SDEW");
-                    createOrUpdateOEW.call(this, ship, target, ew.getOffensiveEW(ship, target, "SOEW"), "SOEW");
-                    createOrUpdateOEW.call(this, ship, target, ew.getOffensiveEW(ship, target, "JAM"), "JAM");
-
+                    createOrUpdateAllOEW.call(this, ew, ship, target);
                 }, this);
             }, this);
 
@@ -93,11 +87,7 @@ export function createEWIconContainer() {
             });
 
             window.gamedata.ships.forEach(function (this: EWIconContainer, target: Ship) {
-                createOrUpdateOEW.call(this, ship, target, ew.getOffensiveEW(ship, target));
-                createOrUpdateOEW.call(this, ship, target, ew.getOffensiveEW(ship, target, "DIST"), "DIST");
-                createOrUpdateOEW.call(this, ship, target, ew.getOffensiveEW(ship, target, "SDEW"), "SDEW");
-                createOrUpdateOEW.call(this, ship, target, ew.getOffensiveEW(ship, target, "SOEW"), "SOEW");
-                createOrUpdateOEW.call(this, ship, target, ew.getOffensiveEW(ship, target, "JAM"), "JAM");
+                createOrUpdateAllOEW.call(this, ew, ship, target);
             }, this);
 
             this.ewIcons = this.ewIcons.filter(function (this: EWIconContainer, icon: EWIcon) {
@@ -186,12 +176,13 @@ export function createEWIconContainer() {
             const zoom = payload.zoom;
             if (zoom <= 0.5) {
                 this.zoomScale = 2 * zoom;
-                this.ewIcons.forEach(function (this: EWIconContainer, icon: EWIcon) {
-                    icon.sprite.setLineWidth(getOEWLineWidth.call(this, icon.amount));
-                }, this);
             } else {
                 this.zoomScale = 1;
             }
+            // ts-client-fixes: rescaled in both branches - zooming back in past 0.5 left the lines at the zoomed-out width.
+            this.ewIcons.forEach(function (this: EWIconContainer, icon: EWIcon) {
+                icon.sprite.setLineWidth(getOEWLineWidth.call(this, icon.amount));
+            }, this);
         }
     }
 
@@ -199,6 +190,16 @@ export function createEWIconContainer() {
         'consumeGamedata', 'updateForShip', 'hide', 'showForShip', 'showByShip', 'highlightForTarget',
         'onEwTargetHighlight', 'onEvent', 'onZoomEvent'
     ]);
+
+    // The line types, in the order their lines are created. The first (OEW) is asked for with no
+    // type, as legacy did; ew.getOffensiveEW and createOrUpdateOEW both default it to "OEW".
+    const OEW_TYPES = [undefined, "DIST", "SDEW", "SOEW", "JAM"] as const;
+
+    function createOrUpdateAllOEW(this: EWIconContainer, ew: Window['ew'], ship: Ship, target: Ship): void {
+        OEW_TYPES.forEach(function (this: EWIconContainer, type) {
+            createOrUpdateOEW.call(this, ship, target, ew.getOffensiveEW(ship, target, type), type);
+        }, this);
+    }
 
     function createOrUpdateOEW(this: EWIconContainer, ship: Ship, target: Ship, amount: number, type?: string): void {
         if (amount === 0) {

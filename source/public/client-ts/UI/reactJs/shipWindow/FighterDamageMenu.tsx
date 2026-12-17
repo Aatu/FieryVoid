@@ -232,7 +232,7 @@ class FighterDamageMenu extends Component<FighterDamageMenuProps> {
         const { ship } = this.props;
         const max = this.maxHealth();
 
-        let remaining = parseInt(value, 10);
+        let remaining = Math.trunc(value); //a number already: parseInt would read a long typed value's exponent form (1e+22 -> 1)
         if (isNaN(remaining)) remaining = max;
         //Floors at 1: a fighter reduced to nothing is not in the flight at all, which is
         //said by lowering flightSize, not by a wreck with 0 structure.

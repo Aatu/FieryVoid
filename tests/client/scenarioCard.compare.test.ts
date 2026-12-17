@@ -1,23 +1,25 @@
 /**
- * Legacy vs TS: client/UI/scenarioCard.js (window.scenarioCard: the scenario JSON's FIELDS / VERSION contract,
- * storedKeys, normalise, factValue, render, ruleChips, renderRuleChips, escapeHtml).
+ * client/UI/scenarioCard.js (window.scenarioCard: the scenario JSON's FIELDS / VERSION contract, storedKeys,
+ * normalise, factValue, render, ruleChips, renderRuleChips, escapeHtml), against recorded results
+ * (data/recorded/scenarioCard.*.json: the first seeds written out, the rest as a digest), recorded while still
+ * compared with the legacy client.
  *
- * The legacy file runs in a sandbox; the port is published onto the real jsdom window by loadPortedFiles (it
- * reads its own members back as window.scenarioCard.*). The module is pure, so each seed simply feeds both
- * worlds the same generated inputs and compares every result or error: raw scenarios as JSON strings, parsed
+ * The TS file is published onto the real jsdom window by loadPortedFiles (it reads its own members back as
+ * window.scenarioCard.*). The module is pure, so each seed feeds it generated inputs and records every result
+ * or error: raw scenarios as JSON strings, parsed
  * objects, invalid JSON, blanks, arrays and primitives; every stored key with option values, odd values
  * (numbers, booleans, objects, padded, "None", "Other" with and without its custom text, "Up to X points" with
  * and without points, HTML specials), v missing / old / junk, extra keys; render options; rules objects for
  * ruleChips (every rule, moons, dust and meteors, drift, dust zone, terrain maps, counts as strings and junk)
  * with its options; renderRuleChips on real and hand-made chip lists; escapeHtml on odd values. Some seeds
- * also change the published VERSION or FIELDS first, which both sides must read back through the global.
+ * also change the published VERSION or FIELDS first, which it must read back through the global.
  */
 import { describe, expect, it } from 'vitest';
 import { loadPortedFiles } from '../../source/public/client-ts/publish';
-import { createLegacyWorld } from './support/legacyWorld';
 import { forInKeys, outcome, toPlain } from './support/plain';
 import { createRandom } from './support/random';
-import { ABSENT, legacyPageWorld, tsPageWorld, type PageWorld } from './support/pageWorlds';
+import { expectRecorded, expectRecordedForAll } from './support/recorded';
+import { ABSENT, tsPageWorld, type PageWorld } from './support/pageWorlds';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -159,16 +161,12 @@ function runSteps(world: PageWorld, seed: number): unknown[] {
     return log;
 }
 
-function run(kind: 'legacy' | 'ts', seed: number): Run {
+function run(seed: number): Run {
     let world: PageWorld | undefined;
     try {
-        if (kind === 'legacy') {
-            world = legacyPageWorld(createLegacyWorld(['client/UI/scenarioCard.js']));
-        } else {
-            world = tsPageWorld();
-            world.set('scenarioCard', ABSENT);
-            loadPortedFiles(['client/UI/scenarioCard.js'], window);
-        }
+        world = tsPageWorld();
+        world.set('scenarioCard', ABSENT);
+        loadPortedFiles(['client/UI/scenarioCard.js'], window);
         const sc = world.g.scenarioCard;
         const shape = { keys: forInKeys(sc), plain: toPlain(sc), fieldKeys: sc.FIELDS.map((f: Any) => forInKeys(f)) };
         return { log: runSteps(world, seed), shape };
@@ -180,26 +178,20 @@ function run(kind: 'legacy' | 'ts', seed: number): Run {
 const SEEDS = Array.from({ length: 60 }, (_, i) => 211 + i * 37);
 
 describe('client/UI/scenarioCard.js (window.scenarioCard)', () => {
-    it('publishes the same members, FIELDS and VERSION', () => {
-        const legacy = run('legacy', SEEDS[0]!);
-        const ts = run('ts', SEEDS[0]!);
-        expect(ts.shape).toEqual(legacy.shape);
-        expect((legacy.shape as Any).keys.length).toBe(9);
-        expect((legacy.shape as Any).fieldKeys.length).toBe(8);
+    it('publishes the same members, FIELDS and VERSION', async () => {
+        const ts = run(SEEDS[0]!);
+        await expectRecorded(ts.shape, 'scenarioCard.shape');
+        expect((ts.shape as Any).keys.length).toBe(9);
+        expect((ts.shape as Any).fieldKeys.length).toBe(8);
     });
 
-    describe.each(SEEDS.map((s) => [`seed ${s}`, s] as const))('%s', (_label, seed) => {
-        it('gives the same results and errors', () => {
-            const legacy = run('legacy', seed);
-            const ts = run('ts', seed);
-            expect(ts.log.length).toBe(legacy.log.length);
-            ts.log.forEach((entry, i) => expect([i, entry]).toEqual([i, legacy.log[i]]));
-        });
+    it('every seed: results and errors', async () => {
+        await expectRecordedForAll('scenarioCard.seeds', SEEDS, (seed) => run(seed).log, 10); // the first 10 seeds written out, the rest as a digest
     });
 
     it('guards: the inputs reach the branches that matter and mostly do not throw', () => {
         const all: Any[] = [];
-        for (const seed of SEEDS) all.push(...run('legacy', seed).log.filter((e: Any) => Array.isArray(e[0])));
+        for (const seed of SEEDS) all.push(...run(seed).log.filter((e: Any) => Array.isArray(e[0])));
         const of = (k: string) => all.filter((e) => e[0][0] === k);
         const oks = (k: string) => of(k).filter((e) => 'ok' in e[1]).map((e) => e[1].ok);
         const c: Record<string, number> = {};

@@ -1,0 +1,5 @@
+[
+{"flight":false,"systems":[],"toHitBonus":1,"iniativebonus":20,"forwardDefense":13,"sideDefense":15,"enhancementOptions":[["MARK_FERV","MARK_FERV name",0,10,1,0]],"enhancementsApplied":true,"enhancementTooltip":""},
+{"flight":false,"systems":[],"toHitBonus":2,"iniativebonus":30,"forwardDefense":15,"sideDefense":17,"enhancementOptions":[["MARK_FERV","MARK_FERV name",1,10,1,0]],"enhancementsApplied":true,"enhancementTooltip":"MARK_FERV name","fervEnh":true},
+{"flight":false,"systems":[],"toHitBonus":3,"iniativebonus":40,"forwardDefense":17,"sideDefense":19,"enhancementOptions":[["MARK_FERV","MARK_FERV name",2,10,1,0]],"enhancementsApplied":true,"enhancementTooltip":"MARK_FERV name (2)","fervEnh":true}
+]

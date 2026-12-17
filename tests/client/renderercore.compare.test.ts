@@ -1,20 +1,23 @@
 /**
- * Legacy vs TS: the renderer core (batch 15): webglScene, PhaseDirector, the two hex grid renderers,
- * webglScrolling, webglZooming, Animation.js and ShipWindowManager.
+ * The renderer core (batch 15): webglScene, PhaseDirector, the two hex grid renderers, webglScrolling, webglZooming,
+ * Animation.js and ShipWindowManager, against recorded logs (data/recorded/renderercore.*.json: the first 120 entries
+ * of each log written out, the rest as a digest). Recorded while still compared with the legacy client; the TS-only
+ * calls (the camera handed to the coordinate converter, the draw order, the endless grid's followCamera, the 3D
+ * models' sync, the grid's shader material, the grid drawn through the models e8122a31a, a resize keeping the
+ * starfield) are in the recordings as the TS makes them.
  *
- * Each scenario runs the same steps in both worlds against per-world fakes built from the same
- * state (recorders for THREE and the still-legacy collaborators, hand-written jQuery / element /
- * event fakes that log every call), and compares the logs entry by entry plus the final state.
+ * Each scenario runs its steps against fakes (recorders for THREE and the other collaborators, hand-written
+ * jQuery / element / event fakes that log every call), and the log, final state included, is recorded.
  *
- * One known, deliberate difference is normalised away: legacy `Foo.prototype.bar = function () {}`
- * methods have an empty `name`, class methods are named, so `this.bar.bind(this)` is "bound " in
- * legacy and "bound bar" in TS. Nothing in the client reads method names.
+ * Bound-method names are normalised ("bound bar" -> "bound "), as when compared with legacy, whose
+ * `Foo.prototype.bar = function () {}` methods had no name. Nothing in the client reads method names.
  */
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { loadPortedFiles } from '../../source/public/client-ts/publish';
-import { createLegacyWorld, type LegacyWorld } from './support/legacyWorld';
+import type { PageGlobals } from './support/pageGlobals';
 import { forInKeys, outcome, toPlain } from './support/plain';
 import { createRecorder, summarise } from './support/recorder';
+import { expectRecordedForAll } from './support/recorded';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -52,7 +55,7 @@ interface Env {
 function makeJQuery(env: Env) {
     const chain = (label: string) => {
         const o: Any = {};
-        for (const m of ['text', 'appendTo', 'append', 'addClass', 'remove', 'css', 'resize', 'on']) {
+        for (const m of ['text', 'appendTo', 'append', 'addClass', 'remove', 'css', 'resize', 'on', 'last']) {
             o[m] = (...a: unknown[]) => { env.log.push([`${label}.${m}`, sum(a)]); return o; };
         }
         o.width = () => { env.log.push([`${label}.width`]); return env.state.pageWidth; };
@@ -119,6 +122,7 @@ function makeEnv(state: Any, extra: (env: Env, rec: ReturnType<typeof createReco
         performance: { now: () => (clock += 2.5) },
         THREE: rec('THREE'),
         jQuery: makeJQuery(env),
+        confirm: { error: (msg: string, callback: Any) => env.log.push(['confirm.error', msg, sum(callback)]) },
         $: rec('$'),
         Settings: { matchEvent: (e: Any) => (e.key === ' ' ? 'TogglePlayPause' : 'Key:' + e.key) },
         StarField: rec('StarField'),
@@ -129,6 +133,7 @@ function makeEnv(state: Any, extra: (env: Env, rec: ReturnType<typeof createReco
             getGridWidth: (n: number) => n * 86.6, getGridHeight: (n: number) => n * 75
         },
         HexagonTexture: rec('HexagonTexture'),
+        Config: { HEX_SIZE: 50 },
         BoxSprite: rec('BoxSprite'),
         graphics: rec('graphics'),
         ...extra(env, rec)
@@ -137,30 +142,12 @@ function makeEnv(state: Any, extra: (env: Env, rec: ReturnType<typeof createReco
     return env;
 }
 
-/** Globals the page provides on window that the legacy sandbox needs explicitly. */
-function windowLike(state: Any) {
-    return {
-        location: { search: state.search || '' },
-        devicePixelRatio: window.devicePixelRatio,
-        innerWidth: window.innerWidth,
-        innerHeight: window.innerHeight,
-        document
-    };
-}
-
 /** Bare globals the TS code resolves on globalThis; patched only while its steps run. */
 const BARE = ['console', 'requestAnimationFrame', 'setTimeout', 'clearTimeout', 'navigator', 'performance'];
 
-function runLegacy(state: Any, steps: (W: LegacyWorld, env: Env) => void, extra?: Parameters<typeof makeEnv>[1]): Env {
+function runTs(state: Any, steps: (W: PageGlobals, env: Env) => void, extra?: Parameters<typeof makeEnv>[1]): Env {
     const env = makeEnv(state, extra);
-    const W = createLegacyWorld(FILES, { ...windowLike(state), ...env.globals });
-    steps(W, env);
-    return env;
-}
-
-function runTs(state: Any, steps: (W: LegacyWorld, env: Env) => void, extra?: Parameters<typeof makeEnv>[1]): Env {
-    const env = makeEnv(state, extra);
-    const W = window as unknown as LegacyWorld;
+    const W = window as unknown as PageGlobals;
     const saved = new Map<string, PropertyDescriptor | undefined>();
     const patch = (obj: Any, key: string, value: unknown, tag: string) => {
         saved.set(tag + key, Object.getOwnPropertyDescriptor(obj, key));
@@ -188,12 +175,18 @@ function runTs(state: Any, steps: (W: LegacyWorld, env: Env) => void, extra?: Pa
     return env;
 }
 
-function compare(state: () => Any, steps: (W: LegacyWorld, env: Env) => void, extra?: Parameters<typeof makeEnv>[1]) {
-    const legacy = runLegacy(state(), steps, extra);
+/** Methods the TS added (left out of the shape lists, as when compared with legacy): webglScene's 3D view (step 2a, tests/client/cameraRig3D.test.ts) and the endless grid's followCamera. */
+const TS_ONLY_METHODS = ['setView3D', 'cameraChanged', 'turnByFingers', 'followCamera'];
+
+/** A label as a recording name's part. */
+const slug = (label: string) => label.replace(/"(\w+)"/g, 'string $1').replace(/[^A-Za-z0-9-]+/g, '_').replace(/^_|_$/g, '');
+
+/** Run the steps on the TS files and check the log against its recording; returns the log. */
+async function compare(name: string, state: () => Any, steps: (W: PageGlobals, env: Env) => void, extra?: Parameters<typeof makeEnv>[1]) {
     const ts = runTs(state(), steps, extra);
-    expect(ts.log.length).toBe(legacy.log.length);
-    ts.log.forEach((entry, i) => expect([i, entry]).toEqual([i, legacy.log[i]]));
-    return legacy.log;
+    // the first 120 entries written out, the rest of a long log as a digest (support/recorded.ts)
+    await expectRecordedForAll(`renderercore.${name}`, ts.log, (e) => e, 120);
+    return ts.log;
 }
 
 /** Record a step's result (or thrown error) in the log. */
@@ -209,21 +202,32 @@ afterEach(() => {
     document.body.innerHTML = '';
 });
 
-beforeAll(() => {
-    // jsdom has no canvas contexts; both worlds share this document, so one stub covers both.
+beforeEach(() => {
+    // jsdom has no canvas contexts; both worlds share this document, so one stub covers both. Before each
+    // test, not once: afterEach's restoreAllMocks takes it away (it was there for the first test only).
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(((type: string) => (type === 'webgl' ? {} : null)) as never);
 });
 
 describe('loading', () => {
-    it('defines the same globals with the same shapes', () => {
-        const shape = (W: LegacyWorld, env: Env) => {
+    it('the TS has the 3D view and endless-grid methods left out of the comparisons', async () => {
+        const ts = runTs({ gamedata: {} }, (W, env) => {
+            for (const k of ['setView3D', 'cameraChanged', 'turnByFingers']) env.log.push([k, typeof W.webglScene[k]]);
+            env.log.push(['followCamera', typeof W.webglHexGridRenderer.prototype.followCamera]);
+        });
+        expect(ts.log).toEqual(TS_ONLY_METHODS.map((k) => [k, 'function']));
+    });
+
+    it('defines the same globals with the same shapes', async () => {
+        const shape = (W: PageGlobals, env: Env) => {
             for (const name of ['webglHexGridRenderer', 'canvasHexGridRenderer', 'phaseDirector', 'ShipWindowManager', 'animation']) {
                 const C = W[name];
                 env.log.push([name, typeof C, C.name, C.length, Object.keys(C), forInKeys(C.prototype), Object.getOwnPropertyNames(C.prototype)]);
             }
+            // webglScene's 3D view methods (step 2a) are TS-only; checked to exist, then left out.
+            const keys = (name: string) => forInKeys(W[name]).filter((k: string) => !TS_ONLY_METHODS.includes(k));
             for (const name of ['webglScene', 'webglSrcolling', 'webglZooming']) {
-                env.log.push([name, plain(W[name]), forInKeys(W[name]), W[name].constructor.name]);
-                for (const key of forInKeys(W[name])) {
+                env.log.push([name, plain(W[name]), keys(name), W[name].constructor.name]);
+                for (const key of keys(name)) {
                     if (typeof W[name][key] === 'function') env.log.push([name, key, W[name][key].length]);
                 }
             }
@@ -231,7 +235,7 @@ describe('loading', () => {
             step(env, 'new animation', () => new W.animation());
             env.log.push(['handler set', typeof W.uiEvents.handler]);
         };
-        const log = compare(() => ({ gamedata: {} }), shape);
+        const log = await compare('shapes', () => ({ gamedata: {} }), shape);
         expect(log.length).toBeGreaterThan(40);
     });
 });
@@ -256,8 +260,8 @@ describe('ShipWindowManager', () => {
     ];
 
     for (const [label, gamedata] of gamedatas) {
-        it(`opens, replaces and closes windows per side (${label})`, () => {
-            const log = compare(() => ({ gamedata }), (W, env) => {
+        it(`opens, replaces and closes windows per side (${label})`, async () => {
+            const log = await compare(`shipWindowManager.${slug(label)}`, () => ({ gamedata }), (W, env) => {
                 const ui = { renderShipWindows: (a: Any) => env.log.push(['render', a.ships.map((s: Any) => s.id)]) };
                 for (const s of ships) step(env, `isLeftSide ${s.id}`, () => W.ShipWindowManager.isLeftSide(s));
                 const m = new W.ShipWindowManager(ui);
@@ -282,8 +286,8 @@ describe('ShipWindowManager', () => {
 });
 
 describe('Animation', () => {
-    it('is the same empty constructor', () => {
-        compare(() => ({}), (W, env) => {
+    it('is the same empty constructor', async () => {
+        await compare('animation', () => ({}), (W, env) => {
             env.log.push([W.animation.name, W.animation.length, Object.keys(W.animation), Object.getOwnPropertyNames(W.animation.prototype)]);
             step(env, 'turningspeed', () => W.animation.turningspeed);
         });
@@ -293,10 +297,13 @@ describe('Animation', () => {
 describe('webglHexGridRenderer', () => {
     const spaces = [undefined, '', '-1x-1', '-1x12', '20x30', '21x10', '7x-1', 'x5', '12x'];
     for (const gamespace of spaces) {
-        it(`renders the grid and game space (${String(gamespace)})`, () => {
-            const log = compare(() => ({ gamedata: { gamespace } }), (W, env) => {
+        it(`renders the grid and game space (${String(gamespace)})`, async () => {
+            const log = await compare(`hexGrid.${slug(String(gamespace)) || 'empty'}`, () => ({ gamedata: { gamespace } }), (W, env) => {
                 const r = new W.webglHexGridRenderer('GRAPHICS');
                 env.log.push(['fresh', plain(r), forInKeys(r)]);
+                // The TS grid is endless (4599 hexes, following the camera; fixes.endlessHexGrid.test.ts).
+                // Recorded at legacy's size: legacy had no gridHexCount.
+                r.gridHexCount = 199;
                 step(env, 'onZoom before render', () => r.onZoom(2));
                 step(env, 'renderHexGrid', () => r.renderHexGrid({ add: (o: unknown) => env.log.push(['scene.add', sum(o)]) }, 0.1, 7));
                 for (const z of [0.05, 0.5, 1, 1.0001, 2, 4.5, 7, 9]) {
@@ -309,7 +316,7 @@ describe('webglHexGridRenderer', () => {
                 env.log.push(['final', plain({ min: r.minZoom, max: r.maxZoom, hexSize: r.hexSize, graphics: r.graphics })]);
             });
             expect(has(log, 'BoxSprite') > 0).toBe(gamespace === '20x30' || gamespace === '21x10' || gamespace === 'x5' || gamespace === '12x');
-            expect(has(log, 'getHexGridTexture')).toBeGreaterThan(0);
+            expect(has(log, '"new","THREE.ShaderMaterial"')).toBeGreaterThan(0); // the grid's lines (legacy drew a getHexGridTexture canvas)
         });
     }
 });
@@ -322,8 +329,8 @@ describe('canvasHexGridRenderer', () => {
         ['string phase', { hexgrid: { hexWidth: () => 55, hexHeight: () => 20 }, gamephase: '-1', scrollY: 3 }]
     ];
     for (const [label, c] of cases) {
-        it(`draws the same hexagons and labels (${label})`, () => {
-            const log = compare(() => ({ hexgrid: c.hexgrid }), (W, env) => {
+        it(`draws the same hexagons and labels (${label})`, async () => {
+            const log = await compare(`canvasGrid.${slug(label)}`, () => ({ hexgrid: c.hexgrid }), (W, env) => {
                 const hexgrid = { hexlinecolor: '#abc', hexlinewidth: 2, hexWidth: () => 30, hexHeight: () => 25, hexlenght: 20 };
                 const gamedata = { gamephase: c.gamephase, zoom: 1.5, gamewidth: 130, gameheight: 95, scroll: { x: 3, y: c.scrollY }, scrollOffset: { x: 4, y: 6 } };
                 const G = { drawHexagon: (...a: unknown[]) => env.log.push(['drawHexagon', sum(a.slice(1))]) };
@@ -339,8 +346,8 @@ describe('canvasHexGridRenderer', () => {
 });
 
 describe('webglSrcolling', () => {
-    it('scrolls, captures and fails to dispatch the same way', () => {
-        compare(() => ({}), (W, env) => {
+    it('scrolls, captures and fails to dispatch the same way', async () => {
+        await compare('scrolling', () => ({}), (W, env) => {
             const s = W.webglSrcolling;
             step(env, 'pos', () => s.getCurrentPosition());
             step(env, 'speed', () => s.getScrollingSpeed());
@@ -363,8 +370,8 @@ describe('webglSrcolling', () => {
 });
 
 describe('webglZooming', () => {
-    it('zooms, animates, binds the wheel and cancels events the same way', () => {
-        const log = compare(() => ({}), (W, env) => {
+    it('zooms, animates, binds the wheel and cancels events the same way', async () => {
+        const log = await compare('zooming', () => ({}), (W, env) => {
             const z = W.webglZooming;
             step(env, 'zoom', () => z.getCurrentZoom());
             step(env, 'dispatchZoom without dispatcher', () => z.dispatchZoom(0.5));
@@ -422,8 +429,8 @@ describe('PhaseDirector', () => {
     ];
 
     for (const [label, mods] of moduleSets) {
-        it(`picks, updates and swaps strategies (${label})`, () => {
-            const log = compare(() => ({ animating: 'yes' }), (W, env) => {
+        it(`picks, updates and swaps strategies (${label})`, async () => {
+            const log = await compare(`phaseDirector.${slug(label)}`, () => ({ animating: 'yes' }), (W, env) => {
                 const pd = new W.phaseDirector('GFX');
                 env.log.push(['fresh', plain(pd), forInKeys(pd)]);
                 step(env, 'relay before init', () => pd.relayEvent('X', {}));
@@ -481,7 +488,7 @@ describe('PhaseDirector', () => {
 describe('webglScene', () => {
     const pd = (rec: Any) => rec('PD');
 
-    function init(W: LegacyWorld, env: Env, rec: Any) {
+    function init(W: PageGlobals, env: Env, rec: Any) {
         const el = makeElement(env);
         step(env, 'init', () => W.webglScene.init('#webgl', el, rec('HG'), pd(rec), { label: 'G' }, rec('CC')));
     }
@@ -491,8 +498,8 @@ describe('webglScene', () => {
     const mouse = (env: Env, type: string, x: number, y: number, extra: Any = {}) =>
         makeEvent(env, type, { type, pageX: x, pageY: y, button: 0, originalEvent: {}, ...extra });
 
-    it('does nothing but remember the zoom before init', () => {
-        compare(() => ({ gamedata: {} }), (W, env) => {
+    it('does nothing but remember the zoom before init', async () => {
+        await compare('scene.beforeInit', () => ({ gamedata: {} }), (W, env) => {
             const s = W.webglScene;
             step(env, 'customEvent', () => s.customEvent('A', {}));
             step(env, 'moveCamera', () => s.moveCamera({ x: 1, y: 2 }));
@@ -506,8 +513,8 @@ describe('webglScene', () => {
     });
 
     for (const search of ['', '?perf=1']) {
-        it(`init builds the scene and paints, then idles (${search || 'no perf'})`, () => {
-            const log = compare(() => ({ gamedata: {}, search, pageWidth: 1600, pageHeight: 900, animating: false }), (W, env) => {
+        it(`init builds the scene and paints, then idles (${search || 'no perf'})`, async () => {
+            const log = await compare(`scene.init.${search ? 'perf' : 'noPerf'}`, () => ({ gamedata: {}, search, pageWidth: 1600, pageHeight: 900, animating: false }), (W, env) => {
                 init(W, env, env.globals.__rec as Any);
                 const s = W.webglScene;
                 for (let i = 0; i < 6; i++) step(env, `render ${i}`, () => { s.render(); return s.framesToRender; });
@@ -524,17 +531,18 @@ describe('webglScene', () => {
         });
     }
 
-    it('shows the WebGL notice and rethrows when the renderer cannot start', () => {
-        const log = compare(() => ({ gamedata: {}, noWebGL: true, pageWidth: 800, pageHeight: 600 }), (W, env) => {
+    it('shows the WebGL notice and rethrows when the renderer cannot start', async () => {
+        const log = await compare('scene.noWebGL', () => ({ gamedata: {}, noWebGL: true, pageWidth: 800, pageHeight: 600 }), (W, env) => {
             init(W, env, env.globals.__rec as Any);
             env.log.push(['final', plain({ ...W.webglScene, element: null })]);
         }, (_env, rec) => ({ __rec: rec }));
+        expect(count(log, (e) => e[0] === 'confirm.error')).toBe(1); // the game's error dialog, once
         expect(has(log, 'webglUnavailable')).toBeGreaterThan(0);
         expect(has(log, 'Error creating WebGL context')).toBeGreaterThan(0);
     });
 
-    it('turns mouse, wheel, key and UI input into the same camera moves and events', () => {
-        const log = compare(() => ({ gamedata: { showLoS: false }, pageWidth: 1600, pageHeight: 900, animating: false }), (W, env) => {
+    it('turns mouse, wheel, key and UI input into the same camera moves and events', async () => {
+        const log = await compare('scene.input', () => ({ gamedata: { showLoS: false }, pageWidth: 1600, pageHeight: 900, animating: false }), (W, env) => {
             init(W, env, env.globals.__rec as Any);
             const s = W.webglScene;
             const frames = (n: number) => { for (let i = 0; i < n; i++) step(env, 'frame', () => { s.render(); return [s.zoom, s.zoomTarget, s.framesToRender]; }); };
@@ -595,8 +603,8 @@ describe('webglScene', () => {
         expect(count(log, (e) => e[0] === 'keydown' && e[1] === 'preventDefault')).toBe(3);
     });
 
-    it('handles long-press, drag, LoS move and pinch on touch screens the same way', () => {
-        const log = compare(() => ({ gamedata: { showLoS: false }, pageWidth: 1600, pageHeight: 900, animating: false }), (W, env) => {
+    it('handles long-press, drag, LoS move and pinch on touch screens the same way', async () => {
+        const log = await compare('scene.touch', () => ({ gamedata: { showLoS: false }, pageWidth: 1600, pageHeight: 900, animating: false }), (W, env) => {
             init(W, env, env.globals.__rec as Any);
             const s = W.webglScene;
             const fire = () => { for (const [id, fn] of [...env.timers]) { env.timers.delete(id); fn(); } };

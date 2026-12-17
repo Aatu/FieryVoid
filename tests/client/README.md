@@ -1,30 +1,30 @@
 # Client tests
 
-The TypeScript client (`source/public/client-ts/`) is tested against the legacy client (`source/public/client/`): legacy is the reference, and a comparison test checks that the TS code does the same, on data (never screenshots). Run them all with `yarn test`, or one file with `yarn vitest run tests/client/<name>.compare.test.ts`.
+The TypeScript client (`source/public/client-ts/`) is tested on data (never screenshots) against **recorded results** (`tests/client/data/recorded/`). Run them all with `yarn test`, or one file with `yarn vitest run tests/client/<name>.compare.test.ts`.
 
-## Comparison tests
-- **Two worlds:**
-  - Legacy side: `createLegacyWorld(files, globals)` (`support/legacyWorld.ts`) runs the real legacy files in a `vm` sandbox, with jQuery and seedrandom.
-  - TS side: `loadPortedFiles(files, window)`.
-  - Both get the same seeded inputs (`support/random.ts`), and results are compared with `outcome()`/`toPlain()` (`support/plain.ts`), thrown errors, `for...in` keys and function names included.
-- **Collaborators that aren't under test:** a recorder per world (`support/recorder.ts`, a proxy that logs every call) built from the same `answers`, sharing the real jQuery and jsdom DOM.
-- **Comparing the logs:** `expectSameLog(ts.log, legacy.log, POLICY)` (`support/compare.ts`) compares them through a policy, boundary mode by default:
-  - Lookups (`QUERY_VERBS`: get*/is*/has*/can*/..., plus named pure helpers) are inputs and are dropped.
-  - Everything else (actions, every `set`) is compared in order.
-  - So a test still passes if the TS code calls different internal functions with the same results: a typo-fix rename doesn't fail it.
-  - Because lookups are dropped, the outcome has to be visible elsewhere: each step's result, the touched state after each step, the final fixture, the DOM.
-  - `FV_LOG_MODE=strict` compares whole logs.
-- **Public surface:** tests drive and compare what code outside the file calls by name (`PUBLIC` lists, e.g. `power.compare.test.ts`), not every prototype key.
+History: the tests were written as comparison tests against the legacy client (legacy was the reference, the TS code had to do the same). When the legacy client was retired (2026-12) every test was converted to recordings of what the comparison answered, and the frozen legacy copy (`tests/client/legacy/`) was deleted. File names (`*.compare.test.ts`) and the seeded scenarios are unchanged.
+
+## Recordings
+- `support/recorded.ts`:
+  - `expectRecorded(value, name)`: the value against `data/recorded/<name>.json`, one array entry (or object key) per line.
+  - `expectRecordedForAll(name, inputs, fn, shown)`: a sweep; the first `shown` outcomes written out, the rest as a count and a SHA-256.
+- **After a deliberate change** that alters a recorded answer: `npx vitest run tests/client/<file> --update` (the flag AFTER the file, so only that file's recordings are rewritten), then read the diff of `data/recorded/` before committing. If only a digest changed, raise `shown` for a run to see where.
+- In CI (`CI=1`) a missing recording fails instead of being written.
+
+## How the scenarios are built
+- **The TS world:** `loadPortedFiles(files, window)` publishes the ported files on the test's window, as the page does; `support/pageGlobals.ts` loads the page's jQuery and seedrandom.
+- **Seeded inputs** (`support/random.ts`); results go through `outcome()`/`toPlain()` (`support/plain.ts`), thrown errors, `for...in` keys and function names included.
+- **Collaborators that aren't under test:** recorders (`support/recorder.ts`, a proxy that logs every call) built from `answers`, on the real jQuery and jsdom DOM.
+- **Public surface:** tests drive what code outside the file calls by name (`PUBLIC` lists, e.g. `power.compare.test.ts`), not every prototype key.
 - **Guards** keep a scenario from going vacuous: enough log entries, key branches reached, both true and false answers.
 - **Other helpers:**
-  - `support/compare.ts`: `expectSameForAll`, `generate`;
   - `support/fakeThree.ts`, `support/recordingContext.ts`: the renderer;
   - `support/phaseScenario.ts`: phase strategies;
-  - `support/reactHarness.ts`: React components (`expectSameComponent(Legacy, Ts, scenario)`; example `reactSettings.compare.test.ts`);
-  - `support/classFiles.ts`: the system/weapon class files, listed in `classfiles.compare.test.ts`.
+  - `support/reactHarness.ts`: React components (`runComponent`);
+  - `support/classFiles.ts`: the system/weapon class files, listed in `classfiles.compare.test.ts` (their global names in `data/classFileNames.json`, read from the legacy files before they were deleted).
 - **Setup the game always does:** e.g. `coordinateConverter.init(1600, 900)`, without which every hex maps to (0,0).
 
-What they're for: the tests rarely found port bugs. They guard upstream syncs (a legacy change fails its test until it's ported) and refactors (a TS change that alters behaviour fails). A bug copied faithfully from legacy passes, so play-testing is still needed.
+What they're for: they guard refactors (a TS change that alters behaviour fails). A bug the recording captured passes, so play-testing is still needed.
 
 ## Mutation checks: does a test actually bite?
 Plant a small deliberate bug in the TS code, run the test, and see whether it fails:
@@ -37,11 +37,11 @@ How it was used:
 - **Less useful as routine:** in the types sessions nearly every mutation was caught, and the same session wrote both the code and the mutations.
 
 Tools:
-- `scripts/ts-port/mutate.mjs tests/client/mutations/X.compare.json [--mode boundary|strict|both] [--only text]` runs a saved list (`tests/client/mutations/`).
+- `scripts/ts-port/mutate.mjs tests/client/mutations/X.compare.json [--mode boundary|strict|both] [--only text]` runs a saved list (`tests/client/mutations/`); strict mode sets `FV_LOG_MODE=strict` (`support/recorder.ts`).
 - Each mutation is applied alone, only that test file is run, and the file is restored and checked afterwards.
 - Kinds of mutation:
   - `bug` must be caught;
   - `refactor` is an internal-only change (a rename, an inlined helper) that must pass in boundary mode;
   - `equivalent` is a record only.
-- A mutation that can make legacy loop forever can't be run, because a synchronous hang can't be timed out.
+- A mutation that can make the code loop forever can't be run, because a synchronous hang can't be timed out.
 - If every mutation misses, check the run with a deliberate throw first.

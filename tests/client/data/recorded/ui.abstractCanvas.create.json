@@ -1,0 +1,6 @@
+[
+{"ok":{"html":"<canvas width=\"10\" height=\"20\" style=\"position: absolute; top: 100px; right: 100px; border: 1px solid red; z-index: 1000; background-color: black;\"></canvas>","tag":"CANVAS","body":""}},
+{"ok":{"html":"<canvas width=\"128\" height=\"128\" style=\"position: absolute; top: 100px; right: 100px; border: 1px solid red; z-index: 1000; background-color: black;\"></canvas>","tag":"CANVAS","body":""}},
+{"ok":{"html":"<canvas width=\"64\" height=\"32\" style=\"position: absolute; top: 100px; right: 100px; border: 1px solid red; z-index: 1000; background-color: black;\"></canvas>","tag":"CANVAS","body":"<canvas width=\"64\" height=\"32\" style=\"position: absolute; top: 100px; right: 100px; border: 1px solid red; z-index: 1000; background-color: black;\"></canvas>"}},
+{"ok":{"html":"<canvas width=\"7\" height=\"9\" style=\"position: absolute; top: 100px; right: 100px; border: 1px solid red; z-index: 1000; background-color: black;\"></canvas>","tag":"CANVAS","body":"<canvas width=\"7\" height=\"9\" style=\"position: absolute; top: 100px; right: 100px; border: 1px solid red; z-index: 1000; background-color: black;\"></canvas>"}}
+]

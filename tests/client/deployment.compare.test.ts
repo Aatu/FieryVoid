@@ -1,5 +1,6 @@
 /**
- * Legacy vs TS: DeploymentPhaseStrategy (client/renderer/phaseStrategy/DeploymentPhaseStrategy.js), with
+ * Recorded results (data/recorded/deployment.*.json, recorded while still compared with the legacy client, so they
+ * hold what legacy answered): DeploymentPhaseStrategy (client/renderer/phaseStrategy/DeploymentPhaseStrategy.js), with
  * the three window.validate… globals it defines while loading.
  *
  * It runs through the same harness as the other phase strategies (support/phaseScenario.ts: every
@@ -10,28 +11,25 @@
  * the LCV, bay and arrival-flight dock picks, shift-click stacking, double-click selection, and a grid
  * sweep of the validate… globals for every kind of unit.
  *
- * Known, deliberate differences (TS-only, user 2026-12-12; TYPESCRIPT_CLIENT_LOG.md), normalised away:
- * - selectShip's carrier button is "Hangar" (launchFighters icon) where legacy had "Deploy Flights in Hangar"
- *   (recoverFlights), and it asks DeploymentDock.shipHasUndockableDeployDocks rather than
- *   shipHasOpenableDockDialog. The fixture answers both alike (carrier 1), and the legacy log's button is
- *   rewritten to the TS one before the logs are compared.
- * - a flight clicked onto a ship opens the picker only when DeploymentDock.carrierAcceptsFlightDeployDock
- *   says that ship would take it. The fixture answers it with legacy's own test (any ship of mine), so
- *   both take the same branches here; the TS rule is tested in deploymentDockUndock.test.ts.
+ * TS-only rules (user 2026-12-12; TYPESCRIPT_CLIENT_LOG.md), in the recording since melkorium's DouglasChanges merge:
+ * - selectShip's carrier button is "Hangar" (launchFighters icon), asked of DeploymentDock.shipHasUndockableDeployDocks;
+ * - a flight clicked onto a ship opens the picker only when DeploymentDock.carrierAcceptsFlightDeployDock says that
+ *   ship would take it (the fixture: any ship of mine; `noRoom`: none). The rule itself: deploymentDockUndock.test.ts.
  */
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { DROPPED_FILES, loadPortedFiles } from '../../source/public/client-ts/publish';
 import ported from '../../source/public/client-ts/ported.json';
-import { loadJQuery, type LegacyWorld } from './support/legacyWorld';
-import { compareStrategies, type Extension } from './support/phaseScenario';
+import { loadJQuery, type PageGlobals } from './support/pageGlobals';
+import { DOM, fleet, scenario, world, type Extension, type State } from './support/phaseScenario';
 import { outcome, toPlain } from './support/plain';
 import { compareView, QUERY_VERBS, recorderPath, summarise, type LogPolicy } from './support/recorder';
-import { expectSameLog } from './support/compare';
+import { expectRecorded, expectRecordedForAll } from './support/recorded';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 
 const NEEDED = /mathlib|hexagon\/|lib\/HexagonMath|lib\/coordinateConverter|SimultaneousMovementRule|phaseStrategy\/(PhaseStrategy|DeploymentPhaseStrategy)\.js$/;
-const FILES = Object.keys(ported.game).filter((file) => NEEDED.test(file));
+const FILES = Object.keys(ported.game).filter((file) => NEEDED.test(file) && !DROPPED_FILES.includes(file));
 const STRATEGIES = ['DeploymentPhaseStrategy'];
 const PHASE = { DeploymentPhaseStrategy: -1 };
 const TURN = 3;
@@ -113,10 +111,10 @@ const extension = (variant: { toDeploy: boolean; wave: boolean; noRoom?: boolean
         THREE: make('THREE') // the LoS ruler draws with it
         };
     },
-    before(C: LegacyWorld) {
+    before(C: PageGlobals) {
         C.coordinateConverter.init(1600, 900); // the game always does; hex positions need the hex size
     },
-    after(C: LegacyWorld, w: Any, out) {
+    after(C: PageGlobals, w: Any, out) {
         const ships: Any[] = w.gamedata.ships;
         const byId = (id: number) => ships.find((s) => s.id === id);
         w.gamedata.showLoS = false; // the generic pass's LoS toggles leave it on
@@ -232,70 +230,91 @@ const POLICY: LogPolicy = {
         'shipManager.movement.chargePickingFor', 'officers.warLeaderMarks', 'EdfNetLinks.resolve', 'matchMedia',
         'DeploymentDock.shipHasOpenableDockDialog', 'DeploymentDock.carrierAcceptsLcvDeployDock',
         'DeploymentDock.carrierAcceptsBayShipDeployDock', 'DeploymentDock.arrivesOnSameTurn',
-        'DeploymentDock.shipHasUndockableDeployDocks', 'DeploymentDock.carrierAcceptsFlightDeployDock'] // TS-only (see the header)
+        'DeploymentDock.shipHasUndockableDeployDocks', 'DeploymentDock.carrierAcceptsFlightDeployDock']
 };
 
-/** The legacy log with its carrier button renamed to the TS one (see the header); everything else untouched. */
-function asTsHangarButton(log: unknown[]): unknown[] {
-    return log.map((entry) => {
-        if (!Array.isArray(entry) || entry[0] !== 'call' || !/^ShipTooltipMenu#\d+\.addLeadingButton$/.test(String(entry[1]))) return entry;
-        const args = entry[2] as unknown[];
-        if (!Array.isArray(args) || args[0] !== 'recoverFlights' || args[3] !== 'Deploy Flights in Hangar') return entry;
-        return [entry[0], entry[1], ['launchFighters', args[1], args[2], 'Hangar'], ...entry.slice(3)];
-    });
+/** The scenario's parts without the log, the grid and mine sweeps written one character per cell
+ *  (1 / 0 true / false, t / f { ok: true / false }, anything else as [JSON]), so they fit the recording. */
+function compactParts(result: Record<string, unknown>): Record<string, unknown> {
+    const cell = (g: Any) => (g === true ? '1' : g === false ? '0' : g?.ok === true && Object.keys(g).length === 1 ? 't'
+        : g?.ok === false && Object.keys(g).length === 1 ? 'f' : `[${JSON.stringify(g)}]`);
+    const out = Object.fromEntries(Object.entries(result).filter(([k]) => k !== 'log'));
+    for (const key of ['grid', 'mines']) out[key] = (out[key] as Any[]).map(cell).join('');
+    return out;
+}
+
+/** The TS ports published on window, driven through phaseScenario's scenario: the recorder world, console and dispatchEvent recorded into the log. */
+function runTs(ext_: Extension): Record<string, unknown> {
+    vi.useFakeTimers();
+    vi.setSystemTime(1_700_000_000_000);
+    const state: State = { hex: false, vortexOpen: true, gateOpen: false, coarse: false };
+    document.body.innerHTML = DOM;
+    const log: unknown[] = [];
+    const ships = fleet();
+    ext_.ships?.(ships);
+    const w = world(log, state, ships, ext_);
+    Object.assign(window, w.globals);
+    vi.spyOn(window, 'dispatchEvent').mockImplementation((event: Event) => { log.push(['dispatchEvent', event.type]); return true; });
+    vi.spyOn(console, 'log').mockImplementation((...a: unknown[]) => { log.push(['console.log', String(a[0])]); });
+    vi.spyOn(console, 'warn').mockImplementation((...a: unknown[]) => { log.push(['console.warn', String(a[0])]); });
+    vi.spyOn(console, 'error').mockImplementation((...a: unknown[]) => { log.push(['console.error', String(a[0])]); });
+    loadPortedFiles(FILES, window);
+    const result: Record<string, unknown> = scenario(window as unknown as PageGlobals, w, log, state, ships, STRATEGIES, PHASE, ext_);
+    result.log = toPlain(log);
+    return result;
 }
 
 describe('DeploymentPhaseStrategy', () => {
-    it.each([[true, false], [false, false], [true, true]])('makes exactly the calls the legacy one makes (ships to deploy: %s, wave only: %s)', (toDeploy, wave) => {
-        const { legacyResult, tsResult } = compareStrategies(FILES, STRATEGIES, PHASE, extension({ toDeploy, wave }));
+    it.each([[true, false], [false, false], [true, true]])('makes the recorded calls (ships to deploy: %s, wave only: %s)', async (toDeploy, wave) => {
+        const tsResult = runTs(extension({ toDeploy, wave }));
 
         // Guards: it activated, went deep, and the targeted steps and the grid reached both answers.
-        expect(legacyResult['DeploymentPhaseStrategy:activate']).toEqual({ ok: true });
-        expect((legacyResult.log as unknown[]).length).toBeGreaterThan(1000);
-        const steps = legacyResult.steps as Any[];
+        expect(tsResult['DeploymentPhaseStrategy:activate']).toEqual({ ok: true });
+        expect((tsResult.log as unknown[]).length).toBeGreaterThan(1000);
+        const steps = tsResult.steps as Any[];
         expect(steps.filter((s) => s[1].threw).length, JSON.stringify(steps.filter((s) => s[1].threw))).toBeLessThan(steps.length / 4);
         expect(steps.filter((s) => s[0].startsWith('hex') && s[1].ok === true).length).toBeGreaterThan(wave ? 0 : 3); // in the wave, most of mine were placed turns ago
         expect(steps.filter((s) => s[0].startsWith('hex') && s[1].ok === false).length).toBeGreaterThan(3);
-        const grid = legacyResult.grid as Any[];
+        const grid = tsResult.grid as Any[];
         expect(grid.filter((g) => g === true || g?.ok === true).length).toBeGreaterThan(100);
         expect(grid.filter((g) => g === false || g?.ok === false).length).toBeGreaterThan(100);
 
         // The boundary view keeps the strategy's actions on the scene (icons, zones, menus, docking orders).
-        const kept = compareView(legacyResult.log as unknown[], { ...POLICY, mode: 'boundary' }) as Any[];
+        const kept = compareView(tsResult.log as unknown[], { ...POLICY, mode: 'boundary' }) as Any[];
         expect(kept.length).toBeGreaterThan(1000);
         for (const path of ['shipManager.movement.deploy', 'zone1.show', 'DeploymentDock.queueDeployStartDock', 'webglScene.requestRender']) {
             expect(kept.filter((e) => e[1] === path || String(e[1]).replace(/\d+/, '1') === path).length, path).toBeGreaterThan(0);
         }
 
-        for (const key of Object.keys(legacyResult)) {
-            if (key === 'log') expectSameLog(tsResult.log as unknown[], asTsHangarButton(legacyResult.log as unknown[]), POLICY, 'call log');
-            else expect(tsResult[key], `scenario part "${key}"`).toEqual(legacyResult[key]);
-        }
+        const name = `deployment.${toDeploy ? 'toDeploy' : 'none'}${wave ? 'Wave' : ''}`;
+        await expectRecorded(compactParts(tsResult), `${name}.parts`);
+        await expectRecordedForAll(`${name}.log`, compareView(tsResult.log as unknown[], { ...POLICY, mode: 'boundary' }), (e) => e, 150);
     });
 
     /* The TS-only rules themselves (user 2026-12-12), with DeploymentDock saying no carrier has room and none
-       holds anything: a flight clicked onto one of my ships SELECTS that ship where legacy opened the picker,
-       and no "Hangar" button is added where legacy added "Deploy Flights in Hangar". Every other step must
-       still end with the same selection and the same result. */
+       holds anything: a flight clicked onto one of my ships SELECTS that ship where, with room, the picker opens
+       (the flight stays selected), and no "Hangar" button is added. Every other step ends as it does with room. */
     it('selects a ship with no room instead of opening the picker, and hides the Hangar button (TS-only)', () => {
-        const { legacyResult, tsResult } = compareStrategies(FILES, STRATEGIES, PHASE, extension({ toDeploy: true, wave: false, noRoom: true }));
-        const legacySteps = legacyResult.steps as Any[];
-        const tsSteps = tsResult.steps as Any[];
-        expect(tsSteps.map((s) => s[0])).toEqual(legacySteps.map((s) => s[0]));
+        const roomResult = runTs(extension({ toDeploy: true, wave: false }));
+        vi.restoreAllMocks();
+        const noRoomResult = runTs(extension({ toDeploy: true, wave: false, noRoom: true }));
+        const roomSteps = roomResult.steps as Any[];
+        const noRoomSteps = noRoomResult.steps as Any[];
+        expect(noRoomSteps.map((s) => s[0])).toEqual(roomSteps.map((s) => s[0]));
 
-        const differing = tsSteps.filter((s, i) => JSON.stringify(s) !== JSON.stringify(legacySteps[i])).map((s) => s[0]);
+        const differing = noRoomSteps.filter((s, i) => JSON.stringify(s) !== JSON.stringify(roomSteps[i])).map((s) => s[0]);
         // 13 is a flight placed this phase, 16 an arriving flight on its doorway; 15 and 1 are ships of mine placed
         // this phase, so selectable: the click picks them.
         expect(differing).toEqual(['room ship 13->15 false', 'room ship 13->15 true', 'room ship 16->1']);
         for (const label of differing) {
             const [, sel, target] = /ship (\d+)->(\d+)/.exec(label)!.map(Number);
-            const i = tsSteps.findIndex((s) => s[0] === label);
-            expect(legacySteps[i][2], `${label}: legacy keeps the flight selected (the picker opened)`).toBe(sel);
-            expect(tsSteps[i][2], `${label}: TS selects the clicked ship`).toBe(target);
+            const i = noRoomSteps.findIndex((s) => s[0] === label);
+            expect(roomSteps[i][2], `${label}: with room the flight stays selected (the picker opened)`).toBe(sel);
+            expect(noRoomSteps[i][2], `${label}: with no room the clicked ship is selected`).toBe(target);
         }
 
         const buttons = (log: unknown[]) => log.filter((e) => Array.isArray(e) && e[0] === 'call' && /\.addLeadingButton$/.test(String(e[1]))).map((e) => (e as Any)[2][0]);
-        expect(buttons(legacyResult.log as unknown[])).toContain('recoverFlights');
-        expect(buttons(tsResult.log as unknown[])).not.toContain('launchFighters');
+        expect(buttons(roomResult.log as unknown[])).toContain('launchFighters');
+        expect(buttons(noRoomResult.log as unknown[])).not.toContain('launchFighters');
     });
 });

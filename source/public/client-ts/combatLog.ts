@@ -142,6 +142,7 @@ return {
 
     logDestroyedShip: function logDestroyedShip(ship: Ship, jumped?: boolean) {
 
+        // a jump heads HYPERSPACE:, in the leaving yellow, as the other hyperspace lines (logFireOrders)
         let html = '<div class="logentry"><span class="destroyed">';
 
         // When the name is only a number, it might not be interpreted as a string.
@@ -149,13 +150,13 @@ return {
         // Make certain the name is a string.
         if (typeof ship.name == 'string' || (ship.name as Any) instanceof String) {
             if (jumped) {
-                html += '<span class="shiplink" data-id="' + ship.id + '" >' + (ship.name as Any).toUpperCase() + '</span> <span style="color: #cc8500; font-weight: bold;">HAS JUMPED TO HYPERSPACE</span></span>';
+                html += '<span class="logheader hyperspace leaving">HYPERSPACE: </span>' + '<span class="shiplink" data-id="' + ship.id + '" >' + (ship.name as Any).toUpperCase() + '</span> <span style="color: #cc8500; font-weight: bold;">HAS JUMPED TO HYPERSPACE</span></span>';
             } else {
                 html += '<span class="shiplink" data-id="' + ship.id + '" >' + ship.name.toUpperCase() + '</span> IS DESTROYED</span>';
             }
         } else {
-            if (jumped) {
-                html += '<span class="shiplink" data-id="' + ship.id + '" >' + (ship.name as Any).toUpperCase() + '</span> <span style="color: #cc8500; font-weight: bold;">HAS JUMPED TO HYPERSPACE</span></span>';
+            if (jumped) { // ts-client-fixes: String() - a numeric name has no toUpperCase (legacy threw here, in the branch meant for it)
+                html += '<span class="logheader hyperspace leaving">HYPERSPACE: </span>' + '<span class="shiplink" data-id="' + ship.id + '" >' + String(ship.name).toUpperCase() + '</span> <span style="color: #cc8500; font-weight: bold;">HAS JUMPED TO HYPERSPACE</span></span>';
             } else {
                 html += '<span class="shiplink" data-id="' + ship.id + '" >' + ship.name + '</span> IS DESTROYED</span>';
             }
@@ -166,6 +167,20 @@ return {
         window.combatLog.scrollLiveToBottom();
         return element;
 
+    },
+
+    /** "HANGAR OPERATIONS: <carrier> launched <flight> (6x Frazi)" - the replay's launch (ReplayAnimationStrategy.animateHangarLaunches). */
+    logHangarLaunch: function logHangarLaunch(carrier: Ship, flight: Ship) {
+        const craft = Object.values(flight.systems ?? {}) as { displayName?: string; destroyed?: boolean }[];
+        const name = craft[0]?.displayName ?? flight.shipClass;
+        const count = craft.filter((c) => !c.destroyed).length || craft.length;
+        const html = '<div class="logentry" style="' + window.combatLog.logRailStyle(carrier) + '">'
+            + '<span class="logheader hangar" style="' + window.gamedata.getShipLogColorCss(carrier) + '">HANGAR OPERATIONS: </span>'
+            + '<span class="shiplink" data-id="' + carrier.id + '" >' + carrier.name + '</span> launched '
+            + '<span class="shiplink" data-id="' + flight.id + '" >' + flight.name + '</span> (' + count + 'x ' + name + ')</div>';
+        const element = window.$(html).appendTo("#logLive");
+        window.combatLog.scrollLiveToBottom();
+        return element;
     },
 
     /* #logLive is the box that actually scrolls. This used to be
@@ -268,6 +283,13 @@ return {
         let rollsTooltipTextParts: string[] = [];
         let shotIndex = 1;
 
+        // ts-client-fixes: the loop below switches the LIVE weapon into each order's mode to print it; every weapon goes back to
+        // the mode it was in once the header is written (printing a past turn re-armed the player's weapon in that turn's mode)
+        const modesBefore = new Map<Any, Any>();
+        const restoreModes = () => modesBefore.forEach(function (mode: Any, w: Any) {
+            let guard = w.firingModes ? Object.keys(w.firingModes).length : 1;
+            while (mode != w.firingMode && guard-- > 0) w.changeFiringMode();
+        });
         let fire: Any, weapon: Any; // fire: a FireOrder, weapon: a Weapon, both assigned in the loop (definite-assignment analysis can't follow). Legacy declared both with var inside the loop and reads them after it
         for (let a in orders) {
 
@@ -285,6 +307,7 @@ return {
             //declared modes is a complete bound: if it has not matched after one full cycle, it
             //never will.
             if (!weapon) continue;
+            if (!modesBefore.has(weapon)) modesBefore.set(weapon, weapon.firingMode); // ts-client-fixes: put back below
             let modeIteration = fire.firingMode; //change weapons data to reflect mode actually used
             if (modeIteration != weapon.firingMode) {
                 let modeGuard = weapon.firingModes ? Object.keys(weapon.firingModes).length : 1;
@@ -482,6 +505,7 @@ return {
         // say, so drop them rather than print a bare "FIRE: <terrain>" line. The replay path calls
         // this one group at a time, so it is that path these empties would otherwise show up in.
         if (shortText && !notes && damages.length === 0 && fire.damageclass === "TerrainCrash") {
+            restoreModes();
             return null;
         }
 
@@ -496,7 +520,8 @@ return {
             }
         }
 
-        html += '<span class="notes"> ' + fire.notes + '</span>';
+        html += '<span class="notes"> ' + (fire.notes ?? '') + '</span>'; // ts-client-fixes: a missing note printed "undefined"
+        restoreModes();
         //  html += damagehtml;
         html += '</span>';
 
@@ -654,7 +679,8 @@ return {
 
                 if (fire.damageclass == "HyperspaceJump") continue; //Do not show damage to Primary Structure when jumping to Hyperspace. 
 
-                damageList += '<li><span class="shiplink victim" data-id="' + ship.id + '" >' + victim.name + '</span> damaged for ' + totaldam + ' (total armour mitigation: ' + armour + ').</li>';
+                // ts-client-fixes: the victim's id (legacy linked the shooter)
+                damageList += '<li><span class="shiplink victim" data-id="' + victim.id + '" >' + victim.name + '</span> damaged for ' + totaldam + ' (total armour mitigation: ' + armour + ').</li>';
                 damageRows++;
 
                 if (shieldAbsorbed > 0) {
@@ -1111,7 +1137,8 @@ return {
             if (fire.type === "meteorDefence") return;
 
             const ship = window.gamedata.getShip(fire.shooterid);
-            const weapon = window.shipManager.systems.getSystem(ship, fire.weaponid) as Weapon; // TYPE-ODDITY: assumes the fire order's weapon exists (null would throw)
+            const weapon = (ship ? window.shipManager.systems.getSystem(ship, fire.weaponid) : null) as Weapon | null;
+            if (!weapon) return; // ts-client-fixes: an order whose shooter or weapon is unknown is skipped (legacy threw, losing the whole turn's log)
             const key = `${fire.shooterid}-${weapon.constructor.name}-${fire.firingMode}-${fire.targetid}` + window.combatLog.logKindKey(fire, ship);
 
             grouped[key] = grouped[key] || [];

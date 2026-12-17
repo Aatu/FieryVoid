@@ -1,5 +1,5 @@
 /**
- * Legacy vs TS: three baseSystems.js paths the generic class-file test (classfiles.compare.test.ts, random
+ * Three baseSystems.js paths (TS, against recordings of what legacy answered) the generic class-file test (classfiles.compare.test.ts, random
  * arguments) does not reach, written when types holes 66-67 rewrote their loops (mutation checks missed them):
  *   - JumpEngine.onBoostIncrease / onBoostDecrease: on a ship, the jump withdraws every fire order of its weapons;
  *     on a fighter flight, the boost is mirrored onto the other craft's drives (mirrorFlightBoost,
@@ -8,13 +8,14 @@
  *   - MineControllerDEW.getMineWeapons / buildWeaponLabels / getCurrWeaponId / ensureMultiAllocatedShape:
  *     numbered labels for same-named weapons, and the flat -> per-weapon ranges conversion.
  *
- * Both worlds come from support/classFiles.ts. Collaborators are scripted from per-seed tables and log their
- * calls; after every step the outcome, the calls and the state of every system of every unit are compared.
+ * The TS world comes from support/classFiles.ts. Collaborators are scripted from per-seed tables and log their
+ * calls; after every step the outcome, the calls and the state of every system of every unit are recorded.
  */
 import { describe, expect, it } from 'vitest';
-import { digest, instanceState, legacyClassWorld, tsClassWorld, type ClassWorld } from './support/classFiles';
+import { digest, instanceState, tsClassWorld, type ClassWorld } from './support/classFiles';
 import { outcome, toPlain } from './support/plain';
 import { createRandom } from './support/random';
+import { expectRecordedForAll } from './support/recorded';
 import { summarise } from './support/recorder';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -212,21 +213,16 @@ function run(world: ClassWorld, seed: number, stats?: Map<string, number>): Reco
 
 describe('baseSystems.js: JumpEngine boost hooks, AdaptiveArmorController.canIncreaseAnything, MineControllerDEW weapons and ranges', () => {
     const stats = new Map<string, number>();
-    for (let seed = 1; seed <= SEEDS; seed++) {
-        it(`seed ${seed}: same results, calls and unit state after every step`, () => {
-            const L = legacyClassWorld(seed, [FILE]);
-            const legacy = run(L, seed);
+    it('every seed: results, calls and unit state after every step', async () => {
+        const all: Record<string, unknown[]>[] = [];
+        for (let seed = 1; seed <= SEEDS; seed++) {
             const T = tsClassWorld(seed, [FILE]);
             let ts: Record<string, unknown[]>;
             try { ts = run(T, seed, stats); } finally { T.restore(); }
-            for (const name of Object.keys(SCENARIOS)) {
-                const a = toPlain(ts[name]) as unknown[], b = toPlain(legacy[name]) as unknown[];
-                const i = a.findIndex((s, j) => JSON.stringify(s) !== JSON.stringify(b[j]));
-                if (i >= 0) expect(a[i], `${name} step ${i} (${(b[i] as Any)?.[0]})`).toEqual(b[i]);
-                expect(a.length, name).toBe(b.length);
-            }
-        });
-    }
+            all.push(toPlain(ts) as Record<string, unknown[]>);
+        }
+        await expectRecordedForAll('basesystems-loops.seeds', all, (r) => r, 1); // a seed is 50-120 KB: the first written out, the rest as a digest
+    });
     it('guards: every path is reached', () => {
         const s = (k: string) => stats.get(k) ?? 0;
         if (process.env.LOOPS_STATS) console.log(JSON.stringify(Object.fromEntries([...stats].sort()), null, 1));

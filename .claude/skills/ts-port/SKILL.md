@@ -1,13 +1,21 @@
 ---
 name: ts-port
-description: How FieryVoid's TypeScript client (source/public/client-ts/, branch aava-new-client) was built and how it works - the ?client=ts switch, ported.json/publish.ts, the comparison tests against the legacy client, the conversion and typing tools, browser parity checks and the local test data. Use when working on the TS client: porting an upstream legacy change, refactoring, typing, writing or fixing a *.compare.test.ts, or checking the TS client against legacy.
+description: How FieryVoid's TypeScript client (source/public/client-ts/) was built and how it works (it replaced the legacy client, retired 2026-12-10) - ported.json/publish.ts, the comparison tests against the legacy client, the conversion and typing tools, browser parity checks and the local test data. Use when working on the TS client: porting an upstream legacy change, refactoring, typing, writing or fixing a *.compare.test.ts, or checking the TS client against legacy.
 ---
 
 # The TypeScript client: how it works and how it was built
 
 This describes what was done and how. It sets one rule (code changes must be tested, under Types); everything else about how to work now is decided in each brief. History, batch by batch, is in `TYPESCRIPT_CLIENT_LOG.md` (grep it, don't read it whole).
 
-## Where things stand (2026-12-03)
+## Retired legacy client (2026-12-10)
+The legacy client is gone from the site: no `?client=` switch, no `ClientSelector`, no legacy or ts-mode bundles, no `UI.bundle.js` or THREE shim builds. melkorium makes all client changes in `client-ts/`, so there are no upstream legacy changes to port any more. `source/public/client/` keeps only what other pages load (create game, games list, profile), jQuery, `assetManager.js`, `lobbyStubs.js` and the sounds.
+- **Tests run against recordings.** The frozen legacy copy (`tests/client/legacy/`) and the legacy halves of the harnesses are gone (2026-12-12): every client test checks the TS answers against `tests/client/data/recorded/<name>.json`, recorded while the tests still compared with the (patched) legacy client. Helpers in `support/recorded.ts`: `expectRecorded(value, name)` and `expectRecordedForAll(name, inputs, fn, shown = 50)` (the first `shown` outcomes written out, the rest as a count and a SHA-256). Write no new comparison tests. See `tests/client/README.md`.
+- **Updating a recording after a deliberate change:** `npx vitest run tests/client/<file> --update` (the flag AFTER the file: `-u <file>` takes the file as its value and updates the whole suite), then read the diff of `data/recorded/` and check `CI=1 npx vitest run tests/client/<file>`. Keep recordings small (aim under ~150 KB): fewer `shown` cases for big outcomes, never fewer inputs. Code that reads the clock or formats dates runs under fake timers at a fixed time with UTC formatting (`withFixedClock` in `savedOrders.compare.test.ts`).
+- History: tests were converted file by file (record next to the legacy comparison, verify, then strip the legacy side); `TYPESCRIPT_CLIENT_LOG.md` has the details.
+- `ported.json` is now only the TS load order per page (the old pages' script order); `publish.ts` runs the loaders in that order.
+- The sections below describe the port as it was done; read "legacy is the reference" as history.
+
+## Where things stood (2026-12-03)
 - The whole legacy client (`source/public/client/`, game and lobby pages, React UI included) has a TypeScript twin in `source/public/client-ts/`, at the same paths with the same names. The port was 1:1 (bugs included) so that the comparison tests could prove sameness.
 - The weapon/system classes are real ES classes (see "Classes" below).
 - Types: about 520 `Any` left in code (count: `git grep -wo Any -- '*.ts' '*.tsx' ':!types/' ':!dist/' | wc -l` from `client-ts`, or `python3 scripts/ts-port/any-audit.py` for a categorised, code-only count). It started at 12,735.
@@ -20,7 +28,7 @@ This describes what was done and how. It sets one rule (code changes must be tes
 | `TYPESCRIPT_CLIENT_REFACTOR.md` | Dubious legacy code found while porting and typing (likely bugs, dead code, refactor ideas), recorded rather than fixed in the port. |
 | `TYPESCRIPT_CLIENT_TYPES.md` | Type oddities (mixed value types, sentinels, usage vs real JSON, casts), each with a matching `// TYPE-ODDITY:` comment in the code. |
 | `scripts/ts-port/README.md` | The conversion, typing and mutation tools. |
-| `tests/client/README.md` | The comparison tests and how mutation checks are used on them. |
+| `tests/client/README.md` | The client tests (recorded results), updating a recording, and how mutation checks are used on them. |
 
 ## Architecture
 - **The switch:** `source/server/lib/ClientSelector.php`, called by `game.php` and `gamelobby.php`. The TS client is the default (since 2026-12-03); `?client=legacy` switches to the legacy client on any server, a one-year `fv_client` cookie remembers the choice, and `?client=ts` switches back.
@@ -28,7 +36,7 @@ This describes what was done and how. It sets one rule (code changes must be tes
 - **`ported.json` and `publish.ts`:** `ported.json` lists, per page and in the page's script order, the legacy files that have a TS version and the globals each defines. `publish.ts` puts those globals on `window`, repeating what loading the legacy file did (load-time side effects included), so code that still reaches for globals (PHP inline scripts, HTML attributes, other files) keeps working. `legacyGlobals.d.ts` declares globals that come from elsewhere.
 - **Load order:** the TS entry runs before the legacy bundle, so ported code touches other globals only inside functions, never while loading. A file whose load-time work needs `THREE` (absent on the lobby) is a factory run by the game loader.
 - **Build:** `vite.client-ts.config.mjs` (`yarn build:ts`), one entry per page (`client-ts/entry/game.ts`, `client-ts/entry/lobby.ts`), output in `client-ts/dist/` with hashed chunks. Built output is committed (deploys copy `source/` as is), as are the ts-mode legacy bundles. `yarn build` rebuilds everything; the normal legacy bundles must come out unchanged.
-- **React UI:** each legacy `client/UI/reactJs/X.js` has a twin `client-ts/UI/reactJs/X.tsx` at the same path; the twin's existence is the switch (`scripts/vite-react.mjs`, checked by `reactSwap.test.ts`, which also fails when upstream adds a legacy React file with no twin). The tests' legacy side imports legacy React files as `legacyReact/<path>`.
+- **React UI:** each legacy `client/UI/reactJs/X.js` got a twin `client-ts/UI/reactJs/X.tsx` at the same path; the TS entries import `client-ts/UI/reactJs/UI.tsx`. (The legacy->TS file swap, `scripts/vite-react.mjs` and `reactSwap.test.ts`, was removed with the legacy client.)
 - **`model/accessors.ts`:** pure helpers (`lastOf`, `itemAt`, `valueAt`, `countOf`, `getLastMove`...) used instead of `!` on index reads. They return exactly what the index read returned. They're the one kind of real `import` between client files.
 
 ## Classes
@@ -82,7 +90,7 @@ This describes what was done and how. It sets one rule (code changes must be tes
 - **Commands:** `yarn typecheck`, `yarn test` and `yarn build`. Node is in `~/.local/node/bin`.
 - **Known flake:** `reactFighterIcon` can time out in a full run and passes alone.
 - **Browser parity:**
-  - Start the Docker app (`docker compose up -d`, http://localhost; on macOS `docker` may be `/Applications/Docker.app/Contents/Resources/bin/docker`).
+  - Start the Docker app (`docker compose up -d`, http://localhost; on macOS `docker` may be `/Applications/Docker.app/Contents/Resources/bin/docker`). Logins, test games and how to play turns from page JS: the local-games skill.
   - Open `game.php?gameid=<id>&client=ts`, run a JS battery that drives the code against the page's real objects and returns a JSON digest, keep it in localStorage, then repeat with `&client=legacy` and diff.
   - Expected differences: wall-clock timestamps, legacy bundle-renamed function names (`LineSprite2`), and errors naming a minified local.
 - **Browser parity traps:**

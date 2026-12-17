@@ -477,6 +477,69 @@ class DBManager
 
 	/* $enhvalue: what the row cost - kept for officer rows only (Manager::submitSavedFleet), NULL otherwise.
 	   ⚠️ Needs db/savedOfficerPrice.sql. */
+	/* A saved fleet ship's customization (tac_saved_customization): $json already validated (ShipCustomization::forStoring). */
+	public function submitSavedCustomization($listid, $shipid, $json)
+	{
+		$listid = (int)$listid;
+		$shipid = (int)$shipid;
+		$stmt = $this->connection->prepare("INSERT INTO `tac_saved_customization` (shipid, listid, customization) VALUES (?, ?, ?)");
+		if (!$stmt) throw new Exception("DBManager:submitSavedCustomization, prepare failed: " . $this->connection->error);
+		$stmt->bind_param('iis', $shipid, $listid, $json);
+		$ok = $stmt->execute();
+		$error = $stmt->error;
+		$stmt->close();
+		if (!$ok) throw new Exception("DBManager:submitSavedCustomization, write failed: " . $error);
+	}
+
+	/* A ship's player customization (ShipCustomization.php; db/shipCustomization.sql): $json already validated
+	   (ShipCustomization::forStoring / ::validate), null clears it. Prepared: the JSON holds the player's text. */
+	public function submitShipCustomization($gameid, $shipid, $json)
+	{
+		$gameid = (int)$gameid;
+		$shipid = (int)$shipid;
+		$stmt = $json === null
+			? $this->connection->prepare("DELETE FROM `tac_ship_customization` WHERE shipid = ?")
+			: $this->connection->prepare("REPLACE INTO `tac_ship_customization` (shipid, gameid, customization) VALUES (?, ?, ?)");
+		if (!$stmt) throw new Exception("DBManager:submitShipCustomization, prepare failed: " . $this->connection->error);
+		if ($json === null) $stmt->bind_param('i', $shipid);
+		else $stmt->bind_param('iis', $shipid, $gameid, $json);
+		$ok = $stmt->execute();
+		$error = $stmt->error;
+		$stmt->close();
+		if (!$ok) throw new Exception("DBManager:submitShipCustomization, write failed: " . $error);
+	}
+
+	/* The game's ships' customizations onto them ($ship->customization, sent to the client), from tac_ship_customization. */
+	public function getCustomizationsForShips($gamedata)
+	{
+		$stmt = $this->connection->prepare("SELECT shipid, customization FROM `tac_ship_customization` WHERE gameid = ?");
+		if (!$stmt) return; // no table yet (db/shipCustomization.sql not run): no customizations
+		$gameid = (int)$gamedata->id;
+		$stmt->bind_param('i', $gameid);
+		$stmt->bind_result($shipid, $customization);
+		$stmt->execute();
+		while ($stmt->fetch()) {
+			$ship = $gamedata->getShipById((int)$shipid);
+			$decoded = json_decode((string)$customization, true);
+			if ($ship && is_array($decoded)) $ship->customization = $decoded;
+		}
+		$stmt->close();
+	}
+
+	/* A ship's owner, game and class (saveShipCustomization.php), or null. */
+	public function getShipOwnership($shipid)
+	{
+		$stmt = $this->connection->prepare("SELECT playerid, tacgameid, phpclass FROM `tac_ship` WHERE id = ?");
+		if (!$stmt) return null;
+		$shipid = (int)$shipid;
+		$stmt->bind_param('i', $shipid);
+		$stmt->bind_result($playerid, $gameid, $phpclass);
+		$stmt->execute();
+		$found = $stmt->fetch() ? array('playerid' => (int)$playerid, 'gameid' => (int)$gameid, 'phpclass' => $phpclass) : null;
+		$stmt->close();
+		return $found;
+	}
+
 	/* ⛔ SECURITY (2026-12-03) - PREPARED, for the same reason as submitEnhancement: saveFleet.php hands
 	   over the client's enhancementOptions, and $enhid / $numbertaken were spliced in unescaped.
 	   mysqli binds a PHP null as SQL NULL whatever the type letter says, so a null $enhvalue still
@@ -671,6 +734,21 @@ class DBManager
                 $ships[] = $ship;
             }
             $stmt->close();
+        }
+
+        //each ship's look (tac_saved_customization; ShipCustomization.php), onto it: rides the payload as a public property
+        $stmt = $this->connection->prepare("SELECT shipid, customization FROM `tac_saved_customization` WHERE listid = ?");
+        if ($stmt) {
+            $listid = (int)$listid;
+            $stmt->bind_param('i', $listid);
+            $stmt->bind_result($customShipId, $customization);
+            $stmt->execute();
+            $byShip = array();
+            while ($stmt->fetch()) $byShip[(int)$customShipId] = json_decode((string)$customization, true);
+            $stmt->close();
+            foreach ($ships as $ship) {
+                if (isset($byShip[(int)$ship->id]) && is_array($byShip[(int)$ship->id])) $ship->customization = $byShip[(int)$ship->id];
+            }
         }
 
         return $ships;
@@ -3167,6 +3245,7 @@ class DBManager
         }
 
         $gamedata->setShips($ships);
+        $this->getCustomizationsForShips($gamedata);
 
         if ($allData) {
             $this->getFlightSize($gamedata);

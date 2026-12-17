@@ -1,0 +1,4 @@
+{
+"doRoll": {"roll":{"id":-1,"type":"roll","position":{"q":1,"r":2},"xOffset":11,"yOffset":-7,"facing":2,"heading":3,"speed":5,"animating":false,"animated":true,"animationtics":0,"requiredThrust":[2,0,0,0,0],"assignedThrust":[],"commit":false,"preturn":false,"at_initiative":4,"turn":6,"forced":false,"value":"thisTurn"},"rolling":true},
+"doEmergencyRoll": {"roll":{"id":-1,"type":"roll","position":{"q":1,"r":2},"xOffset":11,"yOffset":-7,"facing":2,"heading":3,"speed":5,"animating":false,"animated":true,"animationtics":0,"requiredThrust":[2,0,0,0,0],"assignedThrust":[],"commit":false,"preturn":false,"at_initiative":4,"turn":6,"forced":false,"value":"emergencyRoll"},"rolling":true}
+}

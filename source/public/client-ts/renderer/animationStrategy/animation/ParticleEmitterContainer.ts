@@ -16,7 +16,8 @@ export interface ParticleEmitterContainer extends Animation {
     emitterClass: new (scene: ThreeObject, amount?: number, args?: object) => ThreeObject;
     emitterArgs: object;
     getParticle(animation?: unknown): ThreeObject;
-    setPosition(pos: { x: number; y: number }): void;
+    /** z: 3D, up off the board (a hit on a ship's model); without it, the emitters' own z (back from a raised one). */
+    setPosition(pos: { x: number; y: number; z?: number }): void;
 }
 
 export interface ParticleEmitterContainerConstructor {
@@ -68,10 +69,18 @@ export function createParticleEmitterContainer(Animation: AnimationConstructor):
         this.emitters = [];
     };
 
-    ParticleEmitterContainer.prototype.setPosition = function (this: ParticleEmitterContainer, pos: { x: number; y: number }): void {
+    ParticleEmitterContainer.prototype.setPosition = function (this: ParticleEmitterContainer, pos: { x: number; y: number; z?: number }): void {
         this.emitters.forEach(function (emitter) {
-            emitter.emitter.mesh.position.x = pos.x;
-            emitter.emitter.mesh.position.y = pos.y;
+            const mesh = emitter.emitter.mesh;
+            mesh.position.x = pos.x;
+            mesh.position.y = pos.y;
+            if (pos.z !== undefined) {
+                if (mesh.userData.flatZ === undefined) mesh.userData.flatZ = mesh.position.z;
+                mesh.position.z = pos.z;
+            } else if (mesh.userData?.flatZ !== undefined) {
+                mesh.position.z = mesh.userData.flatZ;
+                delete mesh.userData.flatZ;
+            }
         });
     };
 

@@ -173,6 +173,7 @@ export function createAutoDeploy() {
         });
         //Shuffle keeps the panel open, so the player can press it until a layout suits them.
         document.getElementById('autoDeployShuffle')!.addEventListener('click', function () {
+            if (_busy) return; //a press while a plan is out would count the seed and drop the request, skipping a layout
             let groups = groupsInput ? (parseInt(groupsInput.value, 10) || 1) : 1;
             _shuffleSeed++;
             _request(groups, true, _shuffleSeed);

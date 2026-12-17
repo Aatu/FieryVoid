@@ -623,7 +623,7 @@ export function createLobbyEnhancements() {
 
 					case 'MARK_FERV':
 						if (!ship.fervEnh) {
-							//ship.toHitBonus += enhCount;
+							ship.toHitBonus += enhCount; //ts-client-fixes: as the server (Enhancements.php MARK_FERV), +1 per level, ship-level
 							ship.iniativebonus += enhCount * 10;
 							ship.forwardDefense += enhCount * 2;
 							ship.sideDefense += enhCount * 2;
@@ -1055,13 +1055,13 @@ export function createLobbyEnhancements() {
 
 						case 'MINE_AML': //Chouka Mine Launcher Vedas-A Mine -- GTS													
 							if (!ship.ammoAMLEnh) {
-								//May need a different method as Basic entry already exists in Special data.
+								//ts-client-fixes: the server's own name (AmmoVedasA), not "Basic Mine" - the three Vedas mines overwrote one line
 								let special = ammoMagazine.data["Special"];
-								if (special.includes("- Basic Mine: ")) {
-									special = special.replace(/(- Basic Mine: )\d+/, `$1${enhCount}`);
+								if (special.includes("- Vedas-A: ")) {
+									special = special.replace(/(- Vedas-A: )\d+/, `$1${enhCount}`);
 									ammoMagazine.data["Special"] = special;
 								} else {
-									ammoMagazine.data["Special"] += "<br>- Basic Mine: " + enhCount;
+									ammoMagazine.data["Special"] += "<br>- Vedas-A: " + enhCount;
 								}
 								totalRounds += enhCount;
 							}
@@ -1072,11 +1072,11 @@ export function createLobbyEnhancements() {
 							if (!ship.ammoBMLEnh) {
 								//May need a different method as Basic entry already exists in Special data.
 								let special = ammoMagazine.data["Special"];
-								if (special.includes("- Basic Mine: ")) {
-									special = special.replace(/(- Basic Mine: )\d+/, `$1${enhCount}`);
+								if (special.includes("- Vedas-B: ")) {
+									special = special.replace(/(- Vedas-B: )\d+/, `$1${enhCount}`);
 									ammoMagazine.data["Special"] = special;
 								} else {
-									ammoMagazine.data["Special"] += "<br>- Basic Mine: " + enhCount;
+									ammoMagazine.data["Special"] += "<br>- Vedas-B: " + enhCount;
 								}
 								totalRounds += enhCount;
 							}
@@ -1087,11 +1087,11 @@ export function createLobbyEnhancements() {
 							if (!ship.ammoCMLEnh) {
 								//May need a different method as Basic entry already exists in Special data.
 								let special = ammoMagazine.data["Special"];
-								if (special.includes("- Basic Mine: ")) {
-									special = special.replace(/(- Basic Mine: )\d+/, `$1${enhCount}`);
+								if (special.includes("- Vedas-C: ")) {
+									special = special.replace(/(- Vedas-C: )\d+/, `$1${enhCount}`);
 									ammoMagazine.data["Special"] = special;
 								} else {
-									ammoMagazine.data["Special"] += "<br>- Basic Mine: " + enhCount;
+									ammoMagazine.data["Special"] += "<br>- Vedas-C: " + enhCount;
 								}
 								totalRounds += enhCount;
 							}
@@ -1526,10 +1526,10 @@ export function createLobbyEnhancements() {
 										} else {
 											sys.data["Special"] += "<br>- Basic Missile: " + enhCount;
 										}
-										totalRounds += enhCount;
 									}
 								});
 							});
+							totalRounds += enhCount; //once: each magazine gets these rounds (was summed over every magazine, then added to each)
 						}
 						flight.fbEnh = true;
 						break;
@@ -1540,10 +1540,10 @@ export function createLobbyEnhancements() {
 								getSystemArray(ftr).forEach((sys: ShipSystem) => {
 									if (sys.name == "ammoMagazine") {
 										sys.data["Special"] += "<br>- Heavy Missile: " + enhCount;
-										totalRounds += enhCount;
 									}
 								});
 							});
+							totalRounds += enhCount; //once: each magazine gets these rounds (was summed over every magazine, then added to each)
 						}
 						flight.fhEnh = true;
 						break;
@@ -1554,10 +1554,10 @@ export function createLobbyEnhancements() {
 								getSystemArray(ftr).forEach((sys: ShipSystem) => {
 									if (sys.name == "ammoMagazine") {
 										sys.data["Special"] += "<br>- Long Range Missile: " + enhCount;
-										totalRounds += enhCount;
 									}
 								});
 							});
+							totalRounds += enhCount; //once: each magazine gets these rounds (was summed over every magazine, then added to each)
 						}
 						flight.flEnh = true;
 						break;
@@ -1574,10 +1574,10 @@ export function createLobbyEnhancements() {
 										} else {
 											sys.data["Special"] += "<br>- Dogfight Missile: " + enhCount;
 										}
-										totalRounds += enhCount;
 									}
 								});
 							});
+							totalRounds += enhCount; //once: each magazine gets these rounds (was summed over every magazine, then added to each)
 						}
 						flight.fyEnh = true;
 						break;
@@ -1588,10 +1588,10 @@ export function createLobbyEnhancements() {
 								getSystemArray(ftr).forEach((sys: ShipSystem) => {
 									if (sys.name == "ammoMagazine") {
 										sys.data["Special"] += "<br>- Dropout Missile: " + enhCount;
-										totalRounds += enhCount;
 									}
 								});
 							});
+							totalRounds += enhCount; //once: each magazine gets these rounds (was summed over every magazine, then added to each)
 						}
 						flight.fdEnh = true;
 						break;
@@ -1602,10 +1602,10 @@ export function createLobbyEnhancements() {
 								getSystemArray(ftr).forEach((sys: ShipSystem) => {
 									if (sys.name == "ammoMagazine") {
 										sys.data["Special"] += "<br>- Dummy Missile: " + enhCount;
-										totalRounds += enhCount;
 									}
 								});
 							});
+							totalRounds += enhCount; //once: each magazine gets these rounds (was summed over every magazine, then added to each)
 						}
 						flight.fdumEnh = true;
 						break;
@@ -1686,6 +1686,10 @@ export function createLobbyEnhancements() {
 					ship.exMrnEnhShip = false;
 					break;
 
+				case 'GUNSIGHT'://ts-client-fixes: was never reset, so it was not re-applied after an edit
+					ship.gunsightEnh = false;
+					break;
+
 				case 'HANG_F'://Hangar Conversion to Fighter slot, no actual need to change anything here.
 					ship.hangFEnh = false;
 					break;
@@ -1760,6 +1764,28 @@ export function createLobbyEnhancements() {
 
 				case 'MARK_FERV':
 					ship.fervEnh = false;
+					break;
+
+				//ts-client-fixes: the mine enhancements were never reset, so an edit (systems and signature
+				//back to the blueprint's) lost them
+				case 'MINE_ACC':
+					ship.mineAccEnh = false;
+					break;
+
+				case 'MINE_ARM':
+					ship.mineArmEnh = false;
+					break;
+
+				case 'MINE_DMG':
+					ship.mineDmgEnh = false;
+					break;
+
+				case 'MINE_RANG':
+					ship.mineRangEnh = false;
+					break;
+
+				case 'MINE_SIGN':
+					ship.mineSignEnh = false;
 					break;
 
 				case 'POOR_CREW':
@@ -1877,6 +1903,10 @@ export function createLobbyEnhancements() {
 						ship.ammoXEnh = false;
 						break;
 
+					case 'AMMO_Z': //Antimine Missile (ts-client-fixes: was never reset)
+						ship.ammoZEnh = false;
+						break;
+
 					case 'MINE_BLB': //Ballistic Launcher Basic Mine										
 						ship.ammoBLBEnh = false;
 						break;
@@ -1895,6 +1925,19 @@ export function createLobbyEnhancements() {
 
 					case 'MINE_MLW': //Abbai Mine Launcher Wide-Ranged Mine						
 						ship.ammoMLWEnh = false;
+						break;
+
+					//ts-client-fixes: the Chouka mines were never reset
+					case 'MINE_AML': //Chouka Mine Launcher Vedas-A Mine -- GTS
+						ship.ammoAMLEnh = false;
+						break;
+
+					case 'MINE_BML': //Chouka Mine Launcher Vedas-B Mine -- GTS
+						ship.ammoBMLEnh = false;
+						break;
+
+					case 'MINE_CML': //Chouka Mine Launcher Vedas-C Mine -- GTS
+						ship.ammoCMLEnh = false;
 						break;
 
 					//AMMO TYPES FOR DIRECT FIRE WEAPONS					
@@ -2050,6 +2093,10 @@ export function createLobbyEnhancements() {
 
 				case 'AMMO_FD': //Dropout Fighter Missile
 					flight.fdEnh = false;
+					break;
+
+				case 'AMMO_DUM': //Dummy Fighter Missile (ts-client-fixes: was never reset)
+					flight.fdumEnh = false;
 					break;
 
 			}//end of swtich function

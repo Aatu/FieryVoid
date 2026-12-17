@@ -1,0 +1,586 @@
+/* Ship editor (shipEditor.php): the 3D view fills the page, the menu sits on its left. The menu's
+   rows and groups are the lobby's Faction Picker (gameLobby.css .lb-*). */
+html, body.se-page {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: #000;
+  color: var(--fv-text);
+  font-family: var(--fv-body, sans-serif);
+}
+
+/* As in the game (tactical.css #background): the map picture, dimmed well down. */
+#background {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  filter: brightness(0.2);
+}
+
+.se-view {
+  position: absolute;
+  inset: 0;
+}
+.se-view canvas {
+  display: block;
+}
+
+.se-panel {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  bottom: 12px;
+  width: 320px;
+  display: flex;
+  flex-direction: column;
+  background: rgba(8, 14, 24, 0.88);
+  border: 1px solid var(--fv-rule);
+  border-radius: 4px;
+  z-index: 1;
+}
+.se-head {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 10px 14px 6px;
+}
+.se-head h1 {
+  margin: 0;
+  font-family: var(--fv-display);
+  font-size: 14px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--fv-accent);
+}
+.se-back {
+  font-size: 12px;
+  color: var(--fv-text-dim);
+}
+.se-step {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.se-step[hidden] {
+  display: none;
+}
+.se-step .lb-picker-search {
+  padding: 4px 10px;
+}
+.se-step .lb-input {
+  width: 100%;
+  box-sizing: border-box;
+}
+.se-list {
+  flex: 1 1 auto;
+}
+.se-crumb {
+  margin: 4px 10px;
+  padding: 6px 8px;
+  text-align: left;
+  font-family: var(--fv-display);
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--fv-accent);
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--fv-rule);
+  cursor: pointer;
+}
+/* The picked faction and, beside it, the showcase (its 3D ships in formation, showcase.ts). */
+.se-crumb-row {
+  display: flex;
+  align-items: center;
+  margin: 4px 10px;
+  border-bottom: 1px solid var(--fv-rule);
+}
+.se-crumb-row .se-crumb {
+  flex: 1 1 auto;
+  margin: 0;
+  border-bottom: 0;
+}
+.se-crumb-row .se-showcase {
+  margin: 0;
+}
+.se-crumb-row .se-showcase:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.se-showcase-faction {
+  cursor: default;
+}
+.se-showcase-list {
+  overflow-y: auto;
+}
+a.se-showcase-ship {
+  box-sizing: border-box;
+  text-decoration: none;
+}
+.se-check {
+  margin: 4px 18px;
+  font-size: 12px;
+  color: var(--fv-text-dim);
+}
+.se-foot {
+  padding: 10px 14px;
+  border-top: 1px solid var(--fv-rule);
+  font-size: 12px;
+}
+.se-info {
+  margin-bottom: 8px;
+  word-break: break-all;
+}
+.se-info strong {
+  font-size: 14px;
+  color: var(--fv-accent);
+}
+.se-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--fv-text-dim);
+}
+.se-help {
+  margin: 8px 0 0;
+  color: var(--fv-text-dim);
+}
+
+/* The selected system's position (#seSystem): top right, clear of the ship window (docked left). */
+.se-system {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 240px;
+  padding: 10px 14px;
+  background: rgba(8, 14, 24, 0.88);
+  border: 1px solid var(--fv-rule);
+  border-radius: 4px;
+  font-size: 12px;
+  z-index: 10002; /* over the ship windows (#shipWindowsReact, 10001), under the system info (20000) */
+}
+.se-close {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  padding: 0 4px;
+  font-size: 18px;
+  line-height: 1;
+  color: var(--fv-text-dim);
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+.se-close:hover {
+  color: var(--fv-text);
+}
+.se-manage {
+  margin-top: 10px;
+}
+.se-system[hidden],
+#seSystemFields[hidden] {
+  display: none;
+}
+.se-system-head {
+  margin-bottom: 8px;
+}
+.se-system-label {
+  display: block;
+  color: var(--fv-text-dim);
+}
+.se-system-head strong {
+  font-size: 14px;
+  color: var(--fv-accent);
+}
+.se-xyz {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.se-xyz label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--fv-display);
+  color: var(--fv-accent);
+}
+.se-xyz input {
+  flex: 1;
+  min-width: 0;
+  padding: 4px 6px;
+  color: var(--fv-text);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--fv-rule);
+  border-radius: 2px;
+}
+.se-small {
+  margin-top: 8px;
+  padding: 4px 8px;
+  font-size: 11px;
+  color: var(--fv-text);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--fv-rule);
+  border-radius: 2px;
+  cursor: pointer;
+}
+
+/* "Show all system locations" (#seSystemShowAll): under the fields, lit while the icons show. */
+#seSystemShowAll {
+  display: block;
+}
+
+#seSystemShowAll.is-active {
+  border-color: var(--fv-accent, #9fd4ff);
+  color: var(--fv-accent, #9fd4ff);
+}
+
+/* The model panel (#seModel): model, scale, height and material colours; bottom right, under the system panel. */
+.se-materials {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  width: 280px;
+  max-height: 60vh;
+  display: flex;
+  flex-direction: column;
+  padding: 10px 14px;
+  background: rgba(8, 14, 24, 0.88);
+  border: 1px solid var(--fv-rule);
+  border-radius: 4px;
+  font-size: 12px;
+  z-index: 10002;
+}
+.se-materials[hidden] {
+  display: none;
+}
+.se-material-list {
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.se-material {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.se-material input[type="color"] {
+  width: 32px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid var(--fv-rule);
+  background: none;
+  cursor: pointer;
+}
+.se-material-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.se-material .se-small {
+  margin-top: 0;
+}
+.se-material .se-small:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.se-save {
+  margin-top: 10px;
+  padding: 6px 10px;
+  font-family: var(--fv-display);
+  color: var(--fv-text);
+  background: rgba(120, 180, 255, 0.15);
+  border: 1px solid var(--fv-accent);
+  border-radius: 2px;
+  cursor: pointer;
+}
+.se-save[hidden] {
+  display: none;
+}
+.se-save-status {
+  margin-top: 6px;
+  min-height: 1em;
+  color: var(--fv-text-dim);
+}
+.se-save-status.is-error {
+  color: #ff7a7a;
+}
+.se-materials .se-field select {
+  flex: 1;
+  min-width: 0;
+}
+.se-model-size {
+  margin-top: 8px;
+}
+.se-model-spin {
+  margin-top: 6px;
+}
+.se-xyz select {
+  flex: 1;
+  min-width: 0;
+  padding: 3px 4px;
+  color: var(--fv-text);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--fv-rule);
+  border-radius: 2px;
+}
+.se-materials-head {
+  margin-top: 10px;
+}
+#seMaterials {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+#seMaterials[hidden] {
+  display: none;
+}
+
+/* The hangar launch panel (#seLaunch): top right. */
+.se-launch {
+  width: 270px;
+  max-height: calc(100vh - 24px);
+  overflow-y: auto;
+}
+.se-launch-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 10px;
+  margin: 8px 0;
+}
+.se-launch-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--fv-text-dim);
+}
+.se-launch-grid input,
+.se-launch-grid select {
+  width: 100%;
+  padding: 3px 4px;
+  color: var(--fv-text);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--fv-rule);
+  border-radius: 2px;
+}
+.se-launch-grid input.is-own {
+  border-color: var(--fv-accent);
+}
+.se-launch-grid input:disabled {
+  opacity: 0.4;
+}
+.se-launch .se-field select {
+  flex: 1;
+  min-width: 0;
+}
+.se-asteroid-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 8px 0 10px;
+}
+.se-asteroid-fields label {
+  display: grid;
+  grid-template-columns: 78px 1fr 38px;
+  align-items: center;
+  gap: 6px;
+  color: var(--fv-text-dim);
+}
+.se-asteroid-fields input[type=range] {
+  width: 100%;
+}
+.se-asteroid-fields label.is-own {
+  color: var(--fv-accent);
+}
+.se-asteroid-fields output {
+  text-align: right;
+  color: var(--fv-text);
+}
+.se-launch .se-small + .se-small {
+  margin-left: 6px;
+}
+
+/* The main panel (#seModel) out of the way while System locations or Hangar operations is open (shipEditor.ts). */
+.se-materials.is-away {
+  display: none;
+}
+
+/* Hangar operations' tabs: Launch / Docking (#seHangar). */
+.se-tabs {
+  display: flex;
+  gap: 4px;
+  margin: 6px 0 8px;
+  border-bottom: 1px solid var(--fv-rule);
+}
+.se-tab {
+  flex: 1;
+  padding: 5px 8px;
+  color: var(--fv-text-dim);
+  background: none;
+  border: 1px solid transparent;
+  border-bottom: none;
+  border-radius: 2px 2px 0 0;
+  cursor: pointer;
+}
+.se-tab:hover {
+  color: var(--fv-text);
+}
+.se-tab.is-active {
+  color: var(--fv-text);
+  background: rgba(255, 255, 255, 0.06);
+  border-color: var(--fv-rule);
+}
+
+/* A material's window (#seMaterialWindow, editor/materialWindow.ts): over the right panels' top. */
+.se-material-window {
+  z-index: 10003;
+  /* as wide as the left panel; the model panel steps aside while it is open (shipEditor.ts), as for Hangar operations */
+  width: 320px;
+  /* taller than the screen with a texture's fields and the text's: scrolls */
+  max-height: calc(100vh - 24px);
+  overflow-y: auto;
+  box-sizing: border-box;
+}
+.se-mw-section {
+  border-top: 1px solid var(--fv-rule);
+  padding: 4px 0;
+}
+.se-mw-section > summary {
+  cursor: pointer;
+  color: var(--fv-text-dim);
+  padding: 4px 0;
+  user-select: none;
+}
+.se-mw-section[open] > summary {
+  color: var(--fv-accent);
+}
+.se-material-window .se-check {
+  display: block;
+  margin: 6px 0;
+}
+/* a field's use-default button: always there, live on a field set at this level (the ship's own, the faction's in the showcase) */
+.se-material-window .se-mw-default {
+  margin-left: 6px;
+  padding: 0 5px;
+  border: 1px solid var(--fv-rule);
+  border-radius: 2px;
+  background: none;
+  color: var(--fv-accent, #7fb3ff);
+  font-size: 11px;
+  line-height: 16px;
+  cursor: pointer;
+  vertical-align: middle;
+}
+.se-material-window .se-mw-default:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.se-material-window .se-mw-set {
+  color: var(--fv-text);
+  font-weight: 600;
+}
+.se-material-window .se-xyz {
+  margin-top: 6px;
+}
+/* a material's name opens its window */
+.se-material-name.is-link {
+  cursor: pointer;
+}
+.se-material-name.is-link:hover {
+  color: var(--fv-accent);
+  text-decoration: underline;
+}
+.se-camo-tag {
+  margin-left: 4px;
+  font-size: 10px;
+  color: var(--fv-accent);
+}
+.se-material-window [hidden] {
+  display: none;
+}
+/* the symbol's colour picker sits in its checkbox's line */
+.se-material-window input[type="color"] {
+  width: 32px;
+  height: 20px;
+  margin-left: 6px;
+  padding: 0;
+  vertical-align: middle;
+  border: 1px solid var(--fv-rule);
+  background: none;
+}
+/* a material's player-editable toggle (editor/materialColours.ts playerButton): lit when players may set the colour;
+   underlined when the mark is this level's own (else the faction's) */
+.se-player-toggle {
+  margin-left: 4px;
+  padding: 0 3px;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  background: none;
+  font-size: 12px;
+  line-height: 16px;
+  cursor: pointer;
+  opacity: 0.3;
+  filter: grayscale(1);
+}
+.se-player-toggle.is-on {
+  opacity: 1;
+  filter: none;
+}
+.se-player-toggle.is-own {
+  border-color: var(--fv-rule);
+}
+/* a player's Appearance window (shipEditor.php?appearance=, editor/appearance.ts), in the lobby's iframe */
+.se-appearance {
+  display: block;
+}
+.se-appearance .se-system-head strong {
+  margin-left: 6px;
+}
+.se-appearance-buttons {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  align-items: center;
+  margin-top: 8px;
+}
+.se-appearance-buttons .se-save {
+  margin: 0;
+}
+.se-appearance-heading {
+  margin: 8px 0 2px;
+  font-weight: bold;
+}
+.se-appearance-number {
+  width: 56px;
+}
+.se-appearance .se-material .se-check {
+  margin: 0;
+}
+/* a colour list row's swatch (editor/materialColours.ts colourSwatch): the colour, opening the material's window */
+.se-swatch {
+  width: 32px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid var(--fv-rule, #556);
+  border-radius: 2px;
+  cursor: pointer;
+  flex: none;
+}
+.se-swatch:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+.se-player-toggle:disabled {
+  cursor: default;
+}
+.se-mw-colour-row {
+  margin-bottom: 6px;
+}
+.se-material-window .se-mw-colour input[type="color"] {
+  width: 36px;
+  height: 20px;
+  padding: 0;
+}

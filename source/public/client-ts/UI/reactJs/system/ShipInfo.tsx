@@ -238,7 +238,8 @@ class ShipInfo extends React.Component<ShipInfoProps> {
 				{ship.flight && isRevealed && <Entry key={reactKey++}><Header>Initiative: </Header>{window.officers ? window.officers.displayIniativeBonus(ship) : ship.iniativebonus}</Entry>}
 				{ship.flight && isRevealed && <Entry key={reactKey++}><Header>Thrust: </Header>{(window.officers ? window.officers.displayStat(ship, 'freethrust') : ship.freethrust) + shuntThrust}{shuntThrust > 0 ? ' (+' + shuntThrust + ' shunted)' : ''}</Entry>}
 				{ship.flight && isRevealed && <Entry key={reactKey++}><Header>Turn Cost: </Header>{ship.turncost}</Entry>}										
-				{ship.flight && isRevealed && ship.turndelay && <Entry key={reactKey++}><Header>Turn Delay: </Header>{ship.turndelaycost}</Entry>}											
+				{/* ts-client-fixes: !! - a flight with turndelay 0 (Circasian fighters) printed a stray "0" */}
+				{ship.flight && isRevealed && !!ship.turndelay && <Entry key={reactKey++}><Header>Turn Delay: </Header>{ship.turndelaycost}</Entry>}											
 				{ship.flight && isRevealed && <Entry key={reactKey++}>&nbsp;</Entry>}
 
 				{crits.flight.length > 0 && <Entry key={reactKey++}><CritHeading>CRITICALS (WHOLE FLIGHT):</CritHeading>&nbsp;</Entry>}

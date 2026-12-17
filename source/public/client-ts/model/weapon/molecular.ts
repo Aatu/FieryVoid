@@ -929,7 +929,7 @@ export function createMolecularClasses(target: Window) {
         			// When the system is a subsystem, make all damage go through
         			// the parent.
         			while (system.parentId > 0) {
-        				system = window.shipManager.systems.getSystem(legacyBareGlobal('ship'), system.parentId) as ShipSystem; // TYPE-ODDITY: assumes the parent system exists
+        				system = window.shipManager.systems.getSystem(target, system.parentId) as ShipSystem; // ts-client-fixes: the called system is the target's (legacy read an undeclared `ship`, as weaponManager names the target) // TYPE-ODDITY: assumes the parent system exists
         			}
 
         			calledid = system.id;

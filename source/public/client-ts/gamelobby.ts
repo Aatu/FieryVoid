@@ -3,6 +3,7 @@
 type Any = any;
 
 import { legacyBareGlobal } from './legacyCompat';
+import { shipModelCatalog } from './renderer/shipModelCatalog';
 import type { Ship, ShipBlueprint } from './model/ship';
 import type { Fighter, ShipSystem } from './model/shipSystem';
 import type { UiEventHandler } from './uiEventRelay';
@@ -12,6 +13,7 @@ import type { EnhancementOption, RemovedEnhancement } from './types/enhancements
 import type { PreBattleContents } from './types/preBattleDamage';
 import type { LoadFleetOptions, LoadFleetReply, RandomFleetReply, RandomFleetRequest, RandomFleetUnit, SavedFleetRow } from './ajaxInterface';
 import type { createConfirm } from './UI/confirm';
+import { openAppearance } from './lobbyAppearance';
 import { firstElement, getSystemArray, getSystemAt, itemAt, lastOf, valueAt, valuesOf } from './model/accessors';
 
 // The lobby's own gamedata (types/gamedata.ts): shadows the global's TYPE only; no JS is emitted.
@@ -49,8 +51,32 @@ interface ShipHangarProfile { id: number | string; name: string; bpLimit: number
 interface FighterReportRow { label: string; ftr: number; hangar: number; disclaimer: string }
 // enhancementOptions: row-by-row slice() copies, so the rows keep the blueprint's tuple shape (map/slice widen it in the type).
 // A faction picker row's data (parseFactions).
-type FactionGroupName = "Major Factions" | "League of Non-Aligned Worlds" | "Minor Factions" | "Ancients" | "Other Factions" | "Custom Factions";
-interface FactionPickerEntry { faction: string; powerRating: string; isCustom: boolean; tier: string }
+export type FactionGroupName = "Major Factions" | "League of Non-Aligned Worlds" | "Minor Factions" | "Ancients" | "Other Factions" | "Custom Factions";
+export interface FactionPickerEntry { faction: string; powerRating: string; isCustom: boolean; tier: string; group: FactionGroupName }
+/** The picker's groups, in the order it lists them. */
+export const FACTION_GROUP_ORDER: FactionGroupName[] = ["Major Factions", "League of Non-Aligned Worlds", "Minor Factions", "Ancients", "Other Factions", "Custom Factions"];
+
+/**
+ * A faction's picker row data from its power rating (getPowerRating): its group and tier. Every
+ * CUSTOM faction is a Custom Faction (user, Stage 5) - Drakh, Thirdspace, Barada, Ch'Lonas and
+ * Custom Ships too, whatever group their power rating also names. Their tier still comes from the
+ * rating, for the tier filter. The rest: Minor > Major > League > Ancients > Other. Also used by the
+ * ship editor (editor/shipEditor.ts).
+ */
+export function factionPickerEntry(faction: string, powerRating: string): FactionPickerEntry {
+	const lowerPower = powerRating.toLowerCase();
+	const isCustom = lowerPower.includes("custom");
+	let group: FactionGroupName = "Other Factions";
+	if (isCustom) group = "Custom Factions";
+	else if (lowerPower.includes("minor")) group = "Minor Factions";
+	else if (lowerPower.includes("major")) group = "Major Factions";
+	else if (lowerPower.includes("league")) group = "League of Non-Aligned Worlds";
+	else if (lowerPower.includes("ancients")) group = "Ancients";
+	else if (lowerPower.includes("other")) group = "Other Factions";
+	const tierMatch = powerRating.match(/Tier\s*([123]|Ancients|Other)/i);
+	const tier = tierMatch ? "Tier " + tierMatch[1] : "Unknown";
+	return { faction, powerRating, isCustom, tier, group };
+}
 
 type ShipSnapshot = Omit<ReturnType<ReturnType<typeof createConfirm>['snapshotShip']>, 'enhancementOptions'> & Pick<ShipBlueprint, 'enhancementOptions'>;
 
@@ -534,7 +560,7 @@ return {
 		return window.gamedata.fleetCost(ship, ship.id) <= maxPoints;
 	},
 
-	/* ⭐ Has the selected slot's fleet been READIED? `lastphase >= "-2"` is the one test for
+	/* ⭐ Has the selected slot's fleet been READIED? `lastphase >= -2` is the one test for
 	   that, and it is what every buy/edit/remove path already refuses on ("You have already
 	   confirmed your fleet"). Stated here so the React damage editors can ask the same
 	   question instead of re-deriving it.
@@ -551,7 +577,7 @@ return {
 		if (typeof window.playerManager === 'undefined' || !window.playerManager) return false;
 
 		let slot = window.playerManager.getSlotById(window.gamedata.selectedSlot);
-		return Boolean(slot) && (slot.lastphase as number | string) >= "-2" /* TYPE-ODDITY: compared to a string (text order if lastphase is ever a string) */;
+		return Boolean(slot) && slot.lastphase >= -2;
 	},
 
 	/* ── REINFORCEMENTS (REINFORCEMENTS_PLAN.md §4 Stage 1) ─────────────────────────────
@@ -983,6 +1009,7 @@ return {
 			link('showship', 'Details / Options') +
 			sep + link('editship', 'Edit') +
 			sep + link('copyship', 'Copy') +
+			sep + link('appearanceship', 'Appearance', 'Choose this ship\'s colours') +
 			reinforce +
 			sep + link('remove', 'Remove') + '</div>';
 	},
@@ -2586,6 +2613,17 @@ return {
 		   parseServerData at page load, long before anything can be bought, so the handler is
 		   always in place by the time a row exists - and binding it only here means a row added
 		   by updateFleet cannot end up with two handlers and toggle twice. */
+		//The Appearance link (editor/appearance.ts): delegated only, as the re-flag link below
+		window.$("#fleet").off("click", ".appearanceship").on("click", ".appearanceship", function (this: HTMLElement, e) {
+			let id = window.$(this).closest(".ship").data("shipindex");
+			for (const ship of Object.values(window.gamedata.ships || [])) {
+				if (ship.id == id) {
+					openAppearance(ship);
+					break;
+				}
+			}
+		});
+
 		window.$("#fleet").off("click", ".reinforcetoggle").on("click", ".reinforcetoggle", function (this: HTMLElement, e) {
 			window.gamedata.toggleReinforcement(window.$(this).closest(".ship").data("shipindex"));
 		});
@@ -2763,26 +2801,8 @@ return {
 		};
 
 		for (let faction of jsonFactions) {
-			const powerRating = window.gamedata.getPowerRating(faction);
-			const lowerPower = powerRating.toLowerCase();
-			const isCustom = lowerPower.includes("custom");
-
-			// Every CUSTOM faction is a Custom Faction (user, Stage 5) - Drakh, Thirdspace, Barada,
-			// Ch'Lonas and Custom Ships too, whatever group their power rating also names. Their
-			// tier still comes from the rating, for the tier filter. The rest: Minor > Major >
-			// League > Ancients > Other.
-			let groupName: FactionGroupName = "Other Factions";
-			if (isCustom) groupName = "Custom Factions";
-			else if (lowerPower.includes("minor")) groupName = "Minor Factions";
-			else if (lowerPower.includes("major")) groupName = "Major Factions";
-			else if (lowerPower.includes("league")) groupName = "League of Non-Aligned Worlds";
-			else if (lowerPower.includes("ancients")) groupName = "Ancients";
-			else if (lowerPower.includes("other")) groupName = "Other Factions";
-
-			const tierMatch = powerRating.match(/Tier\s*([123]|Ancients|Other)/i);
-			const tier = tierMatch ? "Tier " + tierMatch[1] : "Unknown";
-
-			groups[groupName].push({ faction, powerRating, isCustom, tier });
+			const entry = factionPickerEntry(faction, window.gamedata.getPowerRating(faction));
+			groups[entry.group].push(entry);
 		}
 
 		//A faction row: a button, so it is reachable and pickable from the keyboard.
@@ -2813,7 +2833,7 @@ return {
 		};
 
 		// ✅ Fixed order of groups
-		const groupOrder: FactionGroupName[] = ["Major Factions", "League of Non-Aligned Worlds", "Minor Factions", "Ancients", "Other Factions", "Custom Factions"];
+		const groupOrder = FACTION_GROUP_ORDER;
 
 		for (let groupName of groupOrder) {
 			const entries = groups[groupName];
@@ -3647,7 +3667,7 @@ return {
 			total++;
 			if (window.playerManager.isOccupiedSlot(slot)) {
 				filled++;
-				if ((slot.lastphase as number | string) >= "-2" /* TYPE-ODDITY: compared to a string (text order if lastphase is ever a string) */) ready++;
+				if (slot.lastphase >= -2) ready++;
 			}
 		}
 		window.$("#lbTeamsMeta").text(filled + " / " + total + " filled" + (ready ? " · " + ready + " ready" : ""));
@@ -3792,10 +3812,10 @@ return {
 		//the full-flight price shown in the row, not the per-craft one). data-cpu: a CPU player could fly
 		//it (stage T7, cpuHullBlock; stage T9, the missing systems - cpuBlueprintBlock) - the filter hides the rest while a CPU
 		//player's slot is selected.
-		let h = window.$('<div oncontextmenu="return false;" class="ship lb-ship ' + rowClass + '" data-custom="' + isCustomShip
+		let h = window.$('<div oncontextmenu="return false;" class="ship lb-ship ' + rowClass + '" data-shipclass="' + ship.phpclass + '" data-custom="' + isCustomShip
 			+ '" data-isd="' + ship.isd + '" data-cost="' + ship.pointCost + '" data-cpu="' + (window.gamedata.cpuBlueprintBlock(ship) === null) + '">'
 			+ '<span class="lb-ship-name"><span class="shiptype' + customShipHighlight + '">' + this.prepareClassName(ship) + '</span>'
-			+ (sizeTag ? ' <span class="fightersize">' + sizeTag + '</span>' : '') + '</span>'
+			+ (sizeTag ? ' <span class="fightersize">' + sizeTag + '</span>' : '') + (shipModelCatalog.settingsFor(ship.phpclass) ? MODEL_TAG : '') + '</span>'
 			+ '<span class="lb-ship-cost">' + pointCostFull + '</span>'
 			+ '<span class="lb-ship-links"><button type="button" class="lb-linkbtn addship">Add to fleet</button>'
 			+ '<span class="lb-ship-sep" aria-hidden="true">·</span>'
@@ -3803,6 +3823,8 @@ return {
 
 		let buyHandler = window.gamedata.isBulkRow(ship) ? this.buyBulk.bind(this, ship.phpclass) : this.buyShip.bind(this, ship.phpclass);
 		window.$(".addship", h).on("click", buyHandler);
+		// rows built before img/3d/ships.json is in get their tag when it comes (markModelRows)
+		if (!shipModelCatalog.loaded) shipModelCatalog.load().then(markModelRows);
 		window.$(".showship", h).on("click", window.gamedata.onShipContextMenu.bind(this, ship.phpclass, faction, detailsId, false));
 		return h;
 	},
@@ -4299,7 +4321,7 @@ return {
 				slotElement.toggleClass("lb-slot--cpu", window.gamedata.isCpuSlot(slot));
 				//if() $(".selectslot", slotElement).hide();
 
-				if ((slot.lastphase as number | string) >= "-2" /* TYPE-ODDITY: compared to a string (text order if lastphase is ever a string) */) {
+				if (slot.lastphase >= -2) {
 					slotElement.addClass("ready");
 				}
 
@@ -4345,7 +4367,7 @@ return {
 
 		// block if player already has confirmed fleet (in any slot)
 		for (const checkSlot of Object.values(window.gamedata.slots || {})) { //check all slots
-			if ((checkSlot.lastphase as number | string) >= "-2" /* TYPE-ODDITY: compared to a string (text order if lastphase is ever a string) */) { //this slot has ready fleet
+			if (checkSlot.lastphase >= -2) { //this slot has ready fleet
 				let player = window.playerManager.getPlayerInSlot(checkSlot);
 				if (player.id == window.gamedata.thisplayer && checkSlot.team !== newSlot.team) { //Player has a readied slot in another team
 					(window.confirm as typeof confirm).error("You've confirmed a fleet for this game, you cannot change teams now!", function () { });
@@ -4367,7 +4389,7 @@ return {
 		let slotFull = window.playerManager.getSlotById(slotid);
 
 		//block if player already has confirmed fleet (in this slot)
-		if ((slotFull.lastphase as number | string) >= "-2" /* TYPE-ODDITY: compared to a string (text order if lastphase is ever a string) */) {
+		if (slotFull.lastphase >= -2) {
 			(window.confirm as typeof confirm).error("You have already confirmed your fleet for this slot!", function () { });
 			return;
 		}
@@ -4409,7 +4431,8 @@ return {
 
 		let slotid = window.gamedata.selectedSlot;
 		let selectedSlot = window.playerManager.getSlotById(slotid);
-		if ((selectedSlot.lastphase as number | string) >= "-2" /* TYPE-ODDITY: compared to a string (text order if lastphase is ever a string) */) {
+		if (!selectedSlot) return false; //ts-client-fixes: no slot selected (e.g. after Leave Slot) - nothing to buy into; was a TypeError
+		if (selectedSlot.lastphase >= -2) {
 			(window.confirm as typeof confirm).error("This slot has already bought a fleet!", function () { });
 			return false;
 		}
@@ -4731,7 +4754,8 @@ return {
 
 		let slotid = window.gamedata.selectedSlot;
 		let selectedSlot = window.playerManager.getSlotById(slotid);
-		if ((selectedSlot.lastphase as number | string) >= "-2" /* TYPE-ODDITY: compared to a string (text order if lastphase is ever a string) */) {
+		if (!selectedSlot) return false; //ts-client-fixes: no slot selected (e.g. after Leave Slot) - nothing to buy into; was a TypeError
+		if (selectedSlot.lastphase >= -2) {
 			(window.confirm as typeof confirm).error("This slot has already bought a fleet!", function () { });
 			return false;
 		}
@@ -4863,7 +4887,8 @@ return {
 
 		let slotid = window.gamedata.selectedSlot;
 		let selectedSlot = window.playerManager.getSlotById(slotid);
-		if ((selectedSlot.lastphase as number | string) >= "-2" /* TYPE-ODDITY: compared to a string (text order if lastphase is ever a string) */) {
+		if (!selectedSlot) return false; //ts-client-fixes: no slot selected (e.g. after Leave Slot) - nothing to buy into; was a TypeError
+		if (selectedSlot.lastphase >= -2) {
 			(window.confirm as typeof confirm).error("You have already readied your fleet!", function () { });
 			return false;
 		}
@@ -5120,7 +5145,8 @@ return {
 	editShip: function editShip(ship: ShipBlueprint) {
 		let slotid = window.gamedata.selectedSlot;
 		let selectedSlot = window.playerManager.getSlotById(slotid);
-		if ((selectedSlot.lastphase as number | string) >= "-2" /* TYPE-ODDITY: compared to a string (text order if lastphase is ever a string) */) {
+		if (!selectedSlot) return false; //ts-client-fixes: no slot selected (e.g. after Leave Slot) - nothing to buy into; was a TypeError
+		if (selectedSlot.lastphase >= -2) {
 			(window.confirm as typeof confirm).error("You have already readied your fleet!", function () { });
 			return false;
 		}
@@ -5458,7 +5484,7 @@ return {
 		let slotElement = window.$('.slot.slotid_' + selectedSlot.slot);
 		let forCpu = window.gamedata.isCpuSlot(selectedSlot); //the creator readying a CPU player's fleet
 
-		if ((selectedSlot.lastphase as number | string) >= "-2" /* TYPE-ODDITY: compared to a string (text order if lastphase is ever a string) */) {
+		if (selectedSlot.lastphase >= -2) {
 			(window.confirm as typeof confirm).error(forCpu ? "This CPU player's fleet is already confirmed!" : "You have already confirmed your fleet for this game!", function () { });
 			return;
 		}
@@ -5542,13 +5568,15 @@ return {
 			let mySlots = window.gamedata.getMySlots();
 			for (let i in mySlots) {
 				let slot = itemAt(mySlots, i);
-				if ((slot.lastphase as number | string) >= "-2" /* TYPE-ODDITY: compared to a string (text order if lastphase is ever a string) */) {
+				if (slot.lastphase >= -2) {
 					(window.confirm as typeof confirm).error("You have already confirmed a fleet for this game, you cannot now leave!", function () { });
 					return;
-				} else {
-					(window as Navigable).location = "gamelobby.php?gameid=" + window.gamedata.gameid + "&leave=true";
 				}
 			}
+			//ts-client-fixes: navigate only once EVERY slot of mine is checked - it went inside the loop, so an unready first
+			//slot sent the page away (the server's leave drops all my slots) even when a later slot had a confirmed fleet.
+			//Still not at all when I hold no slot, as before.
+			if (mySlots.length > 0) (window as Navigable).location = "gamelobby.php?gameid=" + window.gamedata.gameid + "&leave=true";
 		} else {
 			(window as Navigable).location = "gamelobby.php?gameid=" + window.gamedata.gameid + "&leave=true";
 		}
@@ -7506,4 +7534,16 @@ export function registerGamelobbyBootstrap(): void {
 		window.officers.cancelPick();
 	});
     });
+}
+
+/** The Store's "3D" tag on a class with a 3D model in img/3d/ships.json (the ship editor's list tag, lb-faction-tag). */
+const MODEL_TAG = ' <span class="lb-faction-tag lb-ship-3d" title="Has a 3D model">3D</span>';
+
+/** Tags the Store rows of classes with a model that have no tag yet (rows built before the catalog was in). */
+function markModelRows(): void {
+	document.querySelectorAll<HTMLElement>('.lb-ship[data-shipclass]').forEach((row) => {
+		const name = row.querySelector('.lb-ship-name');
+		if (!name || name.querySelector('.lb-ship-3d') || !shipModelCatalog.settingsFor(row.dataset.shipclass)) return;
+		name.insertAdjacentHTML('beforeend', MODEL_TAG);
+	});
 }

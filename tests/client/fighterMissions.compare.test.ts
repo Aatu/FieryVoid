@@ -1,26 +1,26 @@
 /**
- * Legacy vs TS: client/fighterMissions.js (window.fighterMissions).
+ * client/fighterMissions.js (window.fighterMissions) against recorded results (data/recorded/fighterMissions.*.json,
+ * recorded while still compared with the legacy client, so they hold what legacy answered).
  *
- * Only fighterMissions.js is loaded for real; it calls itself through `this`, so each world uses its own
- * object. Its collaborators are still legacy: gamedata (turn, gamephase, waiting, ships, getShip, isMyShip,
- * isTerrain), shipManager (getTurnDeployed, isDestroyed, getShipPosition, movement.getPositionAtStartOfTurn)
- * and mathlib.getDistanceBetweenShipsInHex. Each world gets the SAME small logging stubs that answer from
- * fields on its own copy of the seeded fixture (positions are objects with logging distanceTo / equals), so
- * the call logs compare entry by entry.
+ * Only fighterMissions.js is loaded for real; it calls itself through `this`. Its collaborators are stubs:
+ * gamedata (turn, gamephase, waiting, ships, getShip, isMyShip, isTerrain), shipManager (getTurnDeployed,
+ * isDestroyed, getShipPosition, movement.getPositionAtStartOfTurn) and mathlib.getDistanceBetweenShipsInHex:
+ * small logging stubs that answer from fields on a copy of the seeded fixture (positions are objects with
+ * logging distanceTo / equals), so the call logs are recorded entry by entry.
  *
  * The fixture varies the mission history (dated before, on and after the turn, numeric and string turns,
  * free and paid entries, unknown missions, broken `h`), the owner's pending pick, the arrival turn
  * (deployment and hangar launch), the phase, `waiting`, teams, terrain, mines and destroyed units. The run
  * calls every method on every ship over several turns, edge arguments, and a random sequence of
  * setPending / clearPending and phase changes; results (with thrown errors), call logs and the final
- * ship state must all match.
+ * ship state are recorded.
  */
 import { describe, expect, it } from 'vitest';
 import { createFighterMissions } from '../../source/public/client-ts/fighterMissions';
-import { createLegacyWorld } from './support/legacyWorld';
 import { forInKeys, outcome, toPlain } from './support/plain';
 import { summarise } from './support/recorder';
 import { createRandom } from './support/random';
+import { expectRecorded, expectRecordedForAll } from './support/recorded';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -198,16 +198,6 @@ function shape(FM: Any) {
 
 interface Result { log: unknown[]; state: unknown; shape: unknown }
 
-function runLegacy(seed: number): Result {
-    const fx = makeFixture(seed);
-    const env: Env = { log: [] };
-    active = env;
-    const W = createLegacyWorld(['client/fighterMissions.js'], makeGlobals(fx));
-    const sh = shape(W.fighterMissions);
-    runSteps(W.fighterMissions, fx, seed, env);
-    return { log: env.log, state: stateOf(fx), shape: sh };
-}
-
 function runTs(seed: number): Result {
     const fx = makeFixture(seed);
     const env: Env = { log: [] };
@@ -229,26 +219,24 @@ function runTs(seed: number): Result {
 const SEEDS = Array.from({ length: 60 }, (_, i) => 41 + i * 17);
 
 describe('client/fighterMissions.js (window.fighterMissions)', () => {
-    it('publishes the same members, in the same order, with the same names', () => {
-        const legacy = runLegacy(1);
+    it('publishes the same members, in the same order, with the same names', async () => {
         const ts = runTs(1);
-        expect(ts.shape).toEqual(legacy.shape);
-        expect((legacy.shape as Any).keys.length).toBe(41);
+        await expectRecorded(ts.shape, 'fighterMissions.shape');
+        expect((ts.shape as Any).keys.length).toBe(41);
     });
 
-    describe.each(SEEDS.map((s) => [`seed ${s}`, s] as const))('%s', (_label, seed) => {
-        it('gives the same results, call logs and final ship state', () => {
-            const legacy = runLegacy(seed);
+    it('every seed: results, call logs and final ship state', async () => {
+        // A seed's log is big: all seeds only as a digest.
+        await expectRecordedForAll('fighterMissions.seeds', SEEDS, (seed) => {
             const ts = runTs(seed);
-            expect(ts.log.length).toBe(legacy.log.length);
-            ts.log.forEach((entry, i) => expect([i, entry]).toEqual([i, legacy.log[i]]));
-            expect(ts.state).toEqual(legacy.state);
-        });
+            return { log: ts.log, state: ts.state };
+        }, 0);
     });
+
 
     it('guards: methods are called often, reach several answers, and mostly do not throw', () => {
         const all: Any[] = [];
-        for (const seed of SEEDS) all.push(...runLegacy(seed).log);
+        for (const seed of SEEDS) all.push(...runTs(seed).log);
         const steps = all.filter((e) => e[0] === 'step');
         const of = (m: string) => steps.filter((e) => e[1] === m);
         const oks = (m: string) => of(m).filter((e) => 'ok' in e[3]).map((e) => e[3].ok);

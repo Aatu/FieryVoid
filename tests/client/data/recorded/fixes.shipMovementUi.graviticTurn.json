@@ -1,0 +1,6 @@
+[
+{"ok":{"result":{"ok":true},"asked":[false,true],"left":false,"right":false}},
+{"ok":{"result":{"ok":true},"asked":[false,true],"left":true,"right":false}},
+{"ok":{"result":{"ok":true},"asked":[false,true],"left":false,"right":true}},
+{"ok":{"result":{"ok":true},"asked":[false,true],"left":true,"right":true}}
+]

@@ -1,10 +1,11 @@
 /**
- * React UI (Phase 4): SelfRepairList, the Self Repair priority queue, legacy .js vs .tsx, through the component
- * harness (support/reactHarness.ts).
+ * React UI (Phase 4): SelfRepairList, the Self Repair priority queue (.tsx) against recorded runs (data/recorded/reactSelfRepairList.*.json, recorded while still compared
+ * with the legacy .js, so they hold what legacy did), through the
+ * component harness (support/reactHarness.ts).
  *
- * The Self Repair systems are the REAL legacy class (model core + baseSystems.js, run once in a vm sandbox), so
+ * The Self Repair systems are the REAL class (the ported model core + baseSystems.js, loaded once), so
  * setOverride writes priorityChanges exactly as the game does (-1 included: it is stored, and read as "no
- * override"). Every other system is a real ShipSystem. Each world builds its own ships from the same seed: the
+ * override"). Every other system is a real ShipSystem. Each run builds its own ships from the seed: the
  * carrier with structures, damaged / destroyed systems, criticals (array or PHP map, turn / oneturn / turnend /
  * repairPriority edge values), privateRepairOnly systems, docking bays and several Self Repairs (one restricted,
  * one servicing docked units), and the docked ships (gamedata.getShip). shipManager.systems answers from the
@@ -13,21 +14,21 @@
  * The menu re-renders the way the game does it: webglScene.customEvent('SystemDataChanged') re-renders the host
  * (a wrapper around the menu), so componentDidUpdate's input sync and the previous-order tie-break run.
  *
- * Compared: the rendered DOM after every step, the calls that leave the menu (setOverride on every Self Repair,
+ * Recorded: the rendered DOM after every step, the calls that leave the menu (setOverride on every Self Repair,
  * logged from the prototype with the key's type; webglScene.customEvent; requestAnimationFrame /
  * cancelAnimationFrame; window pointer listeners added / removed; whether a dispatched event's default was
  * prevented), the priorityChanges of every Self Repair after every step, and the errors React reports.
  *
  * jsdom has no layout: the geometry is stubbed from the DOM as in reactSystemMenusD (rows 20px high, the list at
- * y=100, 100px tall), the same in both worlds. requestAnimationFrame queues and runs only on a 'frame' step.
+ * y=100, 100px tall). requestAnimationFrame queues and runs only on a 'frame' step.
  */
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as React from 'react';
-import LegacyList from 'legacyReact/system/SelfRepairList';
 import TsList from '../../source/public/client-ts/UI/reactJs/system/SelfRepairList';
 import { MODEL_FILES } from './support/classFiles';
-import { createLegacyWorld } from './support/legacyWorld';
+import { loadPortedFiles } from '../../source/public/client-ts/publish';
 import { createRandom } from './support/random';
+import { expectRecordedForAll } from './support/recorded';
 import {
     changeValue, click, runComponent, snapshotText,
     type ComponentRun, type ComponentScenario, type Step, type WorldTools
@@ -39,7 +40,7 @@ type Rand = ReturnType<typeof createRandom>;
 
 const SEEDS = 140;
 
-// ── The legacy class world ──────────────────────────────────────────────────────────────────────
+// ── The class world ──────────────────────────────────────────────────────────────────────
 
 let W: Any;
 
@@ -61,7 +62,8 @@ const ctx = (): Ctx => {
 const log = (...entry: unknown[]) => ctx().tools.log.push(entry);
 
 beforeAll(() => {
-    W = createLegacyWorld([...MODEL_FILES, 'client/model/weapon/antimatter.js', 'client/model/system/baseSystems.js']);
+    W = {};
+    loadPortedFiles([...MODEL_FILES, 'client/model/system/baseSystems.js', 'client/model/weapon/antimatter.js'], W);
     const original = W.SelfRepair.prototype.setOverride;
     W.SelfRepair.prototype.setOverride = function (this: Any, key: unknown, value: unknown) {
         current?.tools.log.push(['call', `${this.ship?.id}/${this.id}.setOverride`, key, typeof key, value]);
@@ -103,7 +105,6 @@ function hosted(Inner: React.ComponentType<Any>) {
         }
     };
 }
-const LegacyHost = hosted(LegacyList);
 const TsHost = hosted(TsList);
 
 // ── State, events, comparison ──────────────────────────────────────────────────────────────────
@@ -131,17 +132,55 @@ function dedupeClasses(node: unknown): unknown {
     return { ...n, attrs, ...(n.children ? { children: n.children.map(dedupeClasses) } : {}) };
 }
 
-/** expectSameComponent, allowing the TS port's `window.X` in an error text where legacy says `X`. */
-function expectSame(scenario: ComponentScenario): ComponentRun {
-    const expected = runComponent(LegacyHost, scenario);
+/** A TS run, taken for the current test's recording (error texts without the TS port's `window.`, as the legacy
+ *  comparison compared them: legacy said bare `X`). */
+function runRecorded(scenario: ComponentScenario): ComponentRun {
     const actual = runComponent(TsHost, scenario);
-    expect(actual.errors.map((e) => e.replace(/\bwindow\./g, '')), `${scenario.label}: errors`).toEqual(expected.errors);
-    expect(actual.calls, `${scenario.label}: outgoing calls`).toEqual(expected.calls);
-    expect(actual.snapshots.map((s) => s.label)).toEqual(expected.snapshots.map((s) => s.label));
-    expected.snapshots.forEach((snapshot, i) => {
-        expect(dedupeClasses(actual.snapshots[i]?.dom), `${scenario.label}: DOM after ${snapshot.label}`).toEqual(dedupeClasses(snapshot.dom));
+    taken.push({
+        errors: actual.errors.map((e) => e.replace(/\bwindow\./g, '')), calls: actual.calls,
+        snapshots: actual.snapshots.map((s) => ({ label: s.label, dom: dedupeClasses(s.dom) }))
     });
-    return expected;
+    return actual;
+}
+
+// ── Recordings ──────────────────────────────────────────────────────────────────────────────────
+
+type RecordedRun = { errors: string[]; calls: unknown[]; snapshots: Array<{ label: string; dom: unknown }> };
+
+/** The TS runs of the current test (errors, outgoing calls, DOM after each step: what the legacy comparison compared),
+ *  recorded once it ends as `reactSelfRepairList.<describe>` (the describe's later tests get `.2`, `.3`... by position). */
+const taken: RecordedRun[] = [];
+afterEach(async (ctx) => {
+    const runs = taken.splice(0);
+    if (!runs.length) return;
+    const suite = ctx.task.suite!;
+    const index = suite.tasks.indexOf(ctx.task);
+    const base = `reactSelfRepairList.${suite.name.replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '')}`;
+    await recordRuns(index === 0 ? base : `${base}.${index + 1}`, runs);
+});
+
+/** How many of `items`, written out whole, fit in `budget` bytes of JSON (at least `min`); a recording takes that many
+ *  written out and the rest as a count and a digest. */
+function fitting(items: readonly unknown[], budget: number, min = 0): number {
+    let used = 0, n = 0;
+    for (const item of items) {
+        used += (JSON.stringify(item) ?? '').length + 2;
+        if (used > budget && n >= min) break;
+        n++;
+    }
+    return n;
+}
+
+/** Recorded runs: every TS run in `<name>.seeds` (as many written out whole as fit in `budget`, the rest as a digest);
+ *  when not even the first fits, `<name>.firstSeed` writes out the first run's snapshots, calls and errors line by
+ *  line, as far as `budget` goes, so a change there shows as a readable diff. */
+async function recordRuns(name: string, runs: readonly RecordedRun[], budget = 25_000): Promise<void> {
+    const shown = fitting(runs, budget);
+    await expectRecordedForAll(`${name}.seeds`, runs, (r) => r, shown);
+    if (shown > 0) return;
+    const r = runs[0]!;
+    const lines = [...r.snapshots, ...r.calls.map((call) => ({ call })), { errors: r.errors }];
+    await expectRecordedForAll(`${name}.firstSeed`, lines, (e) => e, fitting(lines, budget, 1));
 }
 
 function textNodes(dom: unknown): string[] {
@@ -527,7 +566,7 @@ describe('SelfRepairList', () => {
         const counts: Record<string, number> = {};
         const add = (k: string, n = 1) => { counts[k] = (counts[k] ?? 0) + n; };
         for (let seed = 0; seed < SEEDS; seed++) {
-            const run = expectSame({
+            const run = runRecorded({
                 label: `queue ${seed}`, setup: randomSetup(9300 + seed), steps: randomSteps(93_000 + seed),
                 rerender: (_tools, first) => ({ ...first.props, readOnly: seed % 3 === 0 ? !first.props.readOnly : first.props.readOnly })
             });
@@ -609,7 +648,7 @@ describe('SelfRepairList', () => {
                 if (S.chance(0.3)) steps.push(frameStep());
                 steps.push(withState('up', () => fire(window, pointer('pointerup', { pointerId: 1 }))));
             }
-            const run = expectSame({ label: `drop ${seed}`, setup: plainSetup(9400 + seed, n), steps });
+            const run = runRecorded({ label: `drop ${seed}`, setup: plainSetup(9400 + seed, n), steps });
             // what each drop did: read the indicator from the DOM after the move, the writes after the up
             for (let i = 1; i < run.snapshots.length; i++) {
                 if (!run.snapshots[i]!.label.startsWith('move')) continue;
@@ -658,7 +697,7 @@ describe('SelfRepairList', () => {
                 withState('blur', () => { (document.activeElement as HTMLElement | null)?.blur?.(); }),
                 withState('bump', () => ctx().bump?.())
             ];
-            const run = expectSame({ label: `sync ${seed}`, setup: plainSetup(9500 + seed, 3 + (seed % 3)), steps });
+            const run = runRecorded({ label: `sync ${seed}`, setup: plainSetup(9500 + seed, 3 + (seed % 3)), steps });
             const at = (label: string, nth = 0) => inputValues(run.snapshots.filter((s) => s.label === label)[nth]!.dom);
             // not focused: a negative entry is synced straight back to the queue's value
             expect(at('type -2')).not.toContain('-2');
@@ -690,7 +729,7 @@ describe('SelfRepairList', () => {
             const steps = seed % 2 === 0
                 ? [down, move(LIST_TOP + LIST_H - 15), scroll(1000), frame, frame, up]
                 : [down, move(LIST_TOP + LIST_H - 15), frame, frame, move(LIST_TOP + 10), scroll(0), frame, up];
-            expectSame({ label: `scroll ${seed}`, setup: plainSetup(9600 + seed, 9), steps });
+            runRecorded({ label: `scroll ${seed}`, setup: plainSetup(9600 + seed, 9), steps });
         }
         expect(frames).toBeGreaterThanOrEqual(6);
     });

@@ -178,8 +178,7 @@ export class AnimationStrategy {
     // `toRemove` (see TYPESCRIPT_CLIENT_REFACTOR.md). Ported as it behaves.
     removeAnimation(toRemove: StrategyAnimation & { deactivate(): void }): void {
         this.animations = this.animations.filter(function (animation) {
-            // eslint-disable-next-line no-self-compare
-            return animation !== animation;
+            return animation !== toRemove; // ts-client-fixes: legacy compared animation with itself (removed every animation)
         });
 
         toRemove.deactivate();

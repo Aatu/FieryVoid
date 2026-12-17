@@ -1,0 +1,13 @@
+[
+{"ok":{"result":{"ok":"~undefined"},"log":[["ctx","clearRect",[0,0,639,525]]]}},
+{"ok":{"result":{"ok":"~undefined"},"log":[["ctx","clearRect",[0,0,41,120]]]}},
+{"ok":{"result":{"ok":"~undefined"},"log":[["ctx","clearRect",[0,0,0,123]]]}},
+{"ok":{"result":{"ok":"~undefined"},"log":[["ctx","clearRect",[0,0,614,123]]]}},
+{"ok":{"result":{"ok":"~undefined"},"log":[["ctx","clearRect",[0,0,759,787]]]}},
+{"ok":{"result":{"ok":"~undefined"},"log":[["ctx","clearRect",[0,0,511,567]]]}},
+{"ok":{"result":{"ok":"~undefined"},"log":[["ctx","clearRect",[0,0,339,30]]]}},
+{"ok":{"result":{"ok":"~undefined"},"log":[["ctx","clearRect",[0,0,228,156]]]}},
+{"ok":{"result":{"ok":"~undefined"},"log":[["ctx","clearRect",[0,0,376,644]]]}},
+{"ok":{"result":{"ok":"~undefined"},"log":[["ctx","clearRect",[0,0,183,584]]]}},
+{"rest":290,"sha256":"f953e58b5c5bd54f4e91d8b330b2c29ff4225dbcae0673abcdf45c204d67955e"}
+]

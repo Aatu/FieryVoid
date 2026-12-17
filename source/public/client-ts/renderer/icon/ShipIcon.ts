@@ -13,7 +13,9 @@
 // THREE while loading, which the lobby (no THREE) must never do. gamedata, shipManager, ew,
 // weaponManager, damageManager, UI, gameOptions, the sprites, HexRegion and coordinateConverter
 // are read from window at call time. Oddities kept as they are: see TYPESCRIPT_CLIENT_REFACTOR.md.
+import { noteLostArcs } from '../modelDamageState';
 import { mathlib } from '../../mathlib';
+import { cinematicReplay } from '../replaySettings';
 import type { Point } from '../../types/geometry';
 import type { ColorRepresentation, ThreeObject } from '../../types/three';
 import type { Ship } from '../../model/ship';
@@ -775,6 +777,7 @@ export function createShipIcon(): ShipIconConstructor {
             let arrowSize = window.HexagonMath.getHexHeight() * ShipIcon.FACING_ARROW_SCALE;
             this.facingArrowSprite = new window.webglSprite(ship.facingArrow, { width: arrowSize, height: arrowSize }, 2);
             this.facingArrowSprite.setOpacity(ShipIcon.FACING_ARROW_OPACITY);
+            this.facingArrowSprite.mesh.visible = !cinematicReplay(); // not in the cinematic replay (replaySettings.showCinematicHidden)
             this.mesh.add(this.facingArrowSprite.mesh);
         }
 
@@ -1068,14 +1071,12 @@ export function createShipIcon(): ShipIconConstructor {
         return null;
     };
 
-    // ⚠️ `i` is a for...in key, a STRING, so `i + 1` CONCATENATES ("2" + 1 = "21") and the next move
-    // is never found: this returns null (or a far-off move once there are 21+ of them). Ported as it
-    // behaves; see TYPESCRIPT_CLIENT_REFACTOR.md.
+    // ts-client-fixes: legacy added 1 to the for...in key, a STRING ("2" + 1 = "21"), so the next move was never found.
     ShipIcon.prototype.getMovementAfter = function (this: ShipIcon, move: IconPosition) {
         for (let i in this.movements) {
             if (this.movements[i] === move) {
-                if (itemAt(this.movements, i + 1)) {
-                    return itemAt(this.movements, i + 1);
+                if (itemAt(this.movements, Number(i) + 1)) {
+                    return itemAt(this.movements, Number(i) + 1);
                 }
                 return null;
             }
@@ -2167,6 +2168,7 @@ export function createShipIcon(): ShipIconConstructor {
         let key = sections.map(function (s: SectionArc) { return s.location + '@' + Math.round(s.start) + '-' + Math.round(s.end); }).join(',');
         if (key === this.lostSectionsKey) return;
         this.lostSectionsKey = key;
+        noteLostArcs(this, sections, Boolean(window.shipManager.movement.isRolled(ship))); //the 3D model's damage (modelDamageState.ts)
 
         let sprite = this.shipSprite;
         if (sections.length === 0) {

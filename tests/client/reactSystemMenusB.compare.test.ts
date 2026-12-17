@@ -1,34 +1,29 @@
 /**
  * React UI, system menus B (Phase 4): HyachSpecialistsList, HyachComputerList, AdaptiveArmorList,
- * ProximityMineSettingsList and MineSettingsList, legacy .js vs .tsx, through the component harness
- * (support/reactHarness.ts).
+ * ProximityMineSettingsList and MineSettingsList (.tsx) against recorded runs (data/recorded/reactSystemMenusB.*.json, recorded while still compared
+ * with the legacy .js, so they hold what legacy did), through the component harness (support/reactHarness.ts).
  *
- * The systems are the REAL legacy classes (model core + baseSystems.js + aoe.js, run once in a vm sandbox):
+ * The systems are the REAL classes (the ported model core + baseSystems.js + aoe.js, loaded once):
  * HyachSpecialists, HyachComputer, AdaptiveArmorController, ProximityMine, CaptorMine and MineControllerDEW.
- * Each world builds its own ships from the same seed; the class methods read the sandbox's globals, which each
- * world's setup points at that world's gamedata / shipManager / officers / webglScene (the menus read the same
- * objects from the jsdom window).
+ * Each run builds its own ships from the seed; the class methods and the menus read the run's gamedata /
+ * shipManager / officers / webglScene from the jsdom window.
  *
- * Compared: the rendered DOM after every step, the calls that leave the menu (the systems' do* actions and
+ * Recorded: the rendered DOM after every step, the calls that leave the menu (the systems' do* actions and
  * setCurrWeaponId - logged from the prototypes, so propagation across gamedata.ships shows -, webglScene.customEvent,
  * console.warn safety breaks), the state of every ship and system after every step, and the errors React reports.
  * Render-time questions (canIncrease..., setCurr*Type to ask them) are not outcomes; where they leave the cursor is (state).
  */
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as React from 'react';
-import LegacySpecialists from 'legacyReact/system/HyachSpecialistsList';
-import LegacyComputer from 'legacyReact/system/HyachComputerList';
-import LegacyArmor from 'legacyReact/system/AdaptiveArmorList';
-import LegacyProximity from 'legacyReact/system/ProximityMineSettingsList';
-import LegacyMines from 'legacyReact/system/MineSettingsList';
 import TsSpecialists from '../../source/public/client-ts/UI/reactJs/system/HyachSpecialistsList';
 import TsComputer from '../../source/public/client-ts/UI/reactJs/system/HyachComputerList';
 import TsArmor from '../../source/public/client-ts/UI/reactJs/system/AdaptiveArmorList';
 import TsProximity from '../../source/public/client-ts/UI/reactJs/system/ProximityMineSettingsList';
 import TsMines from '../../source/public/client-ts/UI/reactJs/system/MineSettingsList';
 import { MODEL_FILES, digest } from './support/classFiles';
-import { createLegacyWorld } from './support/legacyWorld';
+import { loadPortedFiles } from '../../source/public/client-ts/publish';
 import { createRandom } from './support/random';
+import { expectRecordedForAll } from './support/recorded';
 import {
     click, runComponent, snapshotText,
     type ComponentRun, type ComponentScenario, type Step, type WorldTools
@@ -41,7 +36,7 @@ type Rand = ReturnType<typeof createRandom>;
 const SEEDS = 40;
 const ME = 1;
 
-// ── The legacy class world (shared by both menus' worlds: the systems are the model, not what is tested) ──
+// ── The class world (the ported classes: the systems are the model, not what is tested) ──
 
 let W: Any;
 
@@ -67,7 +62,8 @@ const LOGGED: Record<string, string[]> = {
 };
 
 beforeAll(() => {
-    W = createLegacyWorld([...MODEL_FILES, 'client/model/system/baseSystems.js', 'client/model/weapon/antimatter.js', 'client/model/weapon/aoe.js']);
+    W = window; // the ported classes look each other up on window (instanceof, base classes), as on the page
+    loadPortedFiles([...MODEL_FILES, 'client/model/system/baseSystems.js', 'client/model/weapon/aoe.js', 'client/model/weapon/antimatter.js'], W);
     for (const [cls, methods] of Object.entries(LOGGED)) {
         const proto = W[cls].prototype;
         for (const m of methods) {
@@ -204,20 +200,58 @@ const rowClick = (row: number, button: number): ((c: HTMLElement) => void) => (c
     if (target) click(target);
 };
 
-/** expectSameComponent, allowing the TS port's `window.X` in an error text where legacy says `X`. */
-function expectSame(legacy: React.ComponentType<Any>, ts: React.ComponentType<Any>, scenario: ComponentScenario): ComponentRun {
-    const expected = runComponent(legacy, scenario);
+/** A TS run, taken for the current test's recording (error texts without the TS port's `window.`, as the legacy
+ *  comparison compared them: legacy said bare `X`). */
+function runRecorded(ts: React.ComponentType<Any>, scenario: ComponentScenario): ComponentRun {
     const actual = runComponent(ts, scenario);
-    expect(actual.errors.map((e) => e.replace(/\bwindow\./g, '')), `${scenario.label}: errors`).toEqual(expected.errors);
-    expect(actual.calls, `${scenario.label}: outgoing calls`).toEqual(expected.calls);
-    expect(actual.snapshots.map((s) => s.label)).toEqual(expected.snapshots.map((s) => s.label));
-    expected.snapshots.forEach((snapshot, i) => {
-        expect(actual.snapshots[i]?.dom, `${scenario.label}: DOM after ${snapshot.label}`).toEqual(snapshot.dom);
+    taken.push({
+        errors: actual.errors.map((e) => e.replace(/\bwindow\./g, '')), calls: actual.calls,
+        snapshots: actual.snapshots.map((s) => ({ label: s.label, dom: s.dom }))
     });
-    return expected;
+    return actual;
 }
 
-/** Guard counters from a (legacy) run. */
+// ── Recordings ──────────────────────────────────────────────────────────────────────────────────
+
+type RecordedRun = { errors: string[]; calls: unknown[]; snapshots: Array<{ label: string; dom: unknown }> };
+
+/** The TS runs of the current test (errors, outgoing calls, DOM after each step: what the legacy comparison compared),
+ *  recorded once it ends as `reactSystemMenusB.<describe>` (the describe's later tests get `.2`, `.3`... by position). */
+const taken: RecordedRun[] = [];
+afterEach(async (ctx) => {
+    const runs = taken.splice(0);
+    if (!runs.length) return;
+    const suite = ctx.task.suite!;
+    const index = suite.tasks.indexOf(ctx.task);
+    const base = `reactSystemMenusB.${suite.name.replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '')}`;
+    await recordRuns(index === 0 ? base : `${base}.${index + 1}`, runs);
+});
+
+/** How many of `items`, written out whole, fit in `budget` bytes of JSON (at least `min`); a recording takes that many
+ *  written out and the rest as a count and a digest. */
+function fitting(items: readonly unknown[], budget: number, min = 0): number {
+    let used = 0, n = 0;
+    for (const item of items) {
+        used += (JSON.stringify(item) ?? '').length + 2;
+        if (used > budget && n >= min) break;
+        n++;
+    }
+    return n;
+}
+
+/** Recorded runs: every TS run in `<name>.seeds` (as many written out whole as fit in `budget`, the rest as a digest);
+ *  when not even the first fits, `<name>.firstSeed` writes out the first run's snapshots, calls and errors line by
+ *  line, as far as `budget` goes, so a change there shows as a readable diff. */
+async function recordRuns(name: string, runs: readonly RecordedRun[], budget = 25_000): Promise<void> {
+    const shown = fitting(runs, budget);
+    await expectRecordedForAll(`${name}.seeds`, runs, (r) => r, shown);
+    if (shown > 0) return;
+    const r = runs[0]!;
+    const lines = [...r.snapshots, ...r.calls.map((call) => ({ call })), { errors: r.errors }];
+    await expectRecordedForAll(`${name}.firstSeed`, lines, (e) => e, fitting(lines, budget, 1));
+}
+
+/** Guard counters from a run. */
 function tally(run: ComponentRun, counts: Record<string, number>, mainTag: string) {
     const add = (k: string, n = 1) => { counts[k] = (counts[k] ?? 0) + n; };
     for (const entry of run.calls) {
@@ -300,7 +334,7 @@ describe('HyachSpecialistsList', () => {
                 const button = S.int(0, 1);
                 steps.push(withState(`click ${row}/${button}`, rowClick(row, button)));
             }
-            const run = expectSame(LegacySpecialists, TsSpecialists, { label: `specialists ${seed}`, setup: specialistsSetup(5100 + seed), steps, outgoing });
+            const run = runRecorded(TsSpecialists, { label: `specialists ${seed}`, setup: specialistsSetup(5100 + seed), steps, outgoing });
             const text = tally(run, counts, '1/7');
             if (text.includes('Specialists Selected')) texts.deploy++;
             if (text.includes('Specialists Used')) texts.inGame++;
@@ -384,7 +418,7 @@ describe('HyachComputerList', () => {
                 const button = S.pick([0, 2, 2, 3, 3]);
                 steps.push(withState(`click ${row}/${button}`, rowClick(row, button)));
             }
-            const run = expectSame(LegacyComputer, TsComputer, { label: `computer ${seed}`, setup: computerSetup(6100 + seed), steps, outgoing });
+            const run = runRecorded(TsComputer, { label: `computer ${seed}`, setup: computerSetup(6100 + seed), steps, outgoing });
             const text = tally(run, counts, '1/4');
             if (text.includes('Computer Specialist')) texts.reshuffle++;
             if (text.includes('Expert Software Engineer')) texts.hold++;
@@ -466,7 +500,7 @@ describe('AdaptiveArmorList', () => {
                 const button = S.pick([0, 2, 2, 2, 3, 3]);
                 steps.push(withState(`click ${row}/${button}`, rowClick(row, button)));
             }
-            const run = expectSame(LegacyArmor, TsArmor, { label: `armor ${seed}`, setup: armorSetup(7100 + seed), steps, outgoing });
+            const run = runRecorded(TsArmor, { label: `armor ${seed}`, setup: armorSetup(7100 + seed), steps, outgoing });
             const text = tally(run, counts, '1/3');
             if (text.includes('No armor types available')) texts.empty++;
             if (!text.replace(/\|/g, "")) texts.nullRender++;
@@ -535,7 +569,7 @@ describe('ProximityMineSettingsList', () => {
                 const button = S.pick([1, 1, 2]);
                 steps.push(withState(`click ${row}/${button}`, rowClick(row, button)));
             }
-            const run = expectSame(LegacyProximity, TsProximity, { label: `proximity ${seed}`, setup: proximitySetup(8100 + seed), steps, outgoing });
+            const run = runRecorded(TsProximity, { label: `proximity ${seed}`, setup: proximitySetup(8100 + seed), steps, outgoing });
             const text = tally(run, counts, '1/2');
             if (text.includes('YES')) texts.yes++;
             if (text.includes('NO')) texts.no++;
@@ -646,7 +680,7 @@ describe('MineSettingsList', () => {
                     : what === 'wheelUp' ? wheel(row, -S.int(1, 120)) : what === 'wheelDown' ? wheel(row, S.pick([0, 53])) : arrow(what === 'prev' ? 'Previous weapon' : 'Next weapon');
                 steps.push(withState(`${what} ${row}`, run));
             }
-            const run = expectSame(LegacyMines, TsMines, { label: `mines ${seed}`, setup: minesSetup(9100 + seed), steps, outgoing });
+            const run = runRecorded(TsMines, { label: `mines ${seed}`, setup: minesSetup(9100 + seed), steps, outgoing });
             const text = tally(run, counts, '1/2');
             if (text.includes('N/A')) texts.na++;
             if (text.includes('Set Mine Range')) texts.flatHeader++;
@@ -671,18 +705,18 @@ describe('MineSettingsList', () => {
 });
 
 describe('no system, or one without its data', () => {
-    it('every menu renders nothing (and asks nothing) in both worlds', () => {
-        const pairs: Array<[string, React.ComponentType<Any>, React.ComponentType<Any>, Any[]]> = [
-            ['specialists', LegacySpecialists, TsSpecialists, [undefined, null]],
-            ['computer', LegacyComputer, TsComputer, [undefined, { allocatedBFCP: undefined }]],
-            ['armor', LegacyArmor, TsArmor, [undefined, { availableAA: undefined }]],
-            ['proximity', LegacyProximity, TsProximity, [undefined, null]],
-            ['mines', LegacyMines, TsMines, [undefined, { range: 0 }, { range: 0, rangeSetting: 0 }]]
+    it('every menu renders nothing (and asks nothing)', () => {
+        const pairs: Array<[string, React.ComponentType<Any>, Any[]]> = [
+            ['specialists', TsSpecialists, [undefined, null]],
+            ['computer', TsComputer, [undefined, { allocatedBFCP: undefined }]],
+            ['armor', TsArmor, [undefined, { availableAA: undefined }]],
+            ['proximity', TsProximity, [undefined, null]],
+            ['mines', TsMines, [undefined, { range: 0 }, { range: 0, rangeSetting: 0 }]]
         ];
         let runs = 0;
-        for (const [name, legacy, ts, systems] of pairs) {
+        for (const [name, ts, systems] of pairs) {
             for (const system of systems) {
-                const run = expectSame(legacy, ts, {
+                const run = runRecorded(ts, {
                     label: `${name} ${JSON.stringify(system)}`,
                     setup: (tools) => { current = { tools, ships: [] }; return { props: { ship: { id: 1 }, system }, globals: install(current, { turn: 1, phase: 1 }) }; }
                 });

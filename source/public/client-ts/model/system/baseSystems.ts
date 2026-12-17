@@ -182,22 +182,28 @@ export function createBaseSystemsClasses(target: Window) {
     	return null;
     };
 
-    //The other units of this ship's fleet - same player, same slot (one player may hold several slots).
+    //The units of this ship's fleet, the ship itself included (as ElintScanner::getJealousElintQuota counts) - same
+    //player, same slot (one player may hold several slots).
     ElintScanner.getFleetShips = function (ship: Ship) {
     	return window.gamedata.ships.filter(function (other) {
     		return other.userid == ship.userid && other.slot == ship.slot;
     	});
     };
 
-    //ceil(N/4), N = the fleet's live, deployed ships with an intact Jealous array. Mirrors
-    //ElintScanner::getJealousElintQuota, which is what the server enforces.
+    //ceil(N/4), N = the fleet's live, deployed ships with at least one intact Jealous array (any of them, not only
+    //the first: getJealousArray's). Mirrors ElintScanner::getJealousElintQuota, which is what the server enforces.
     ElintScanner.getJealousQuota = function (ship: Ship) {
     	let count = 0;
     	ElintScanner.getFleetShips(ship).forEach(function (other: Ship) {
     		if (window.shipManager.isDestroyed(other)) return;
     		if (window.shipManager.getTurnDeployed(other) > window.gamedata.turn) return;
-    		let array = ElintScanner.getJealousArray(other);
-    		if (array && !window.shipManager.systems.isDestroyed(other, array)) count++;
+    		if (other.flight || !other.systems) return;
+    		for (const system of valuesOf(other.systems)) {
+    			if (system instanceof ElintScanner && system.isJealousElint() && !window.shipManager.systems.isDestroyed(other, system)) {
+    				count++;
+    				return;
+    			}
+    		}
     	});
     	return Math.ceil(count / 4);
     };
@@ -3207,7 +3213,7 @@ export function createBaseSystemsClasses(target: Window) {
         	let deployTurn = 1;
         	if (window.gamedata.gamephase == -2) {//Buying phase
         		let currSlot = window.playerManager.getSlotById(window.gamedata.selectedSlot);
-        		deployTurn = currSlot.depavailable;
+        		if (currSlot) deployTurn = currSlot.depavailable; // no slot: the ship editor's ship window (turn 1)
         	} else {
         		let currSlot = 0;
         		for (const checkShip of Object.values(window.gamedata.ships || [])) {
@@ -3534,7 +3540,7 @@ export function createBaseSystemsClasses(target: Window) {
         			break; //loop
         		}
         	}
-        	if (currId >= classes.length) currId = 0;
+        	if (currId < 0 || currId >= classes.length) currId = 0; // ts-client-fixes: not in the list -> the first (legacy: classes[-1], undefined)
         	this.currClass = classes[currId] as string;
         	return this.currClass;
         }
@@ -3714,11 +3720,14 @@ export function createBaseSystemsClasses(target: Window) {
         	let toReturn = false;
         	let startingFrom = this.getCurrClass(); //so we know where we should stop checking
         	let lookingAt = startingFrom;
+        	let seen = [startingFrom]; // ts-client-fixes: a class met again ends the round (legacy never ended when the start was not in the list)
         	do {
         		if (this.canIncrease()) {
         			toReturn = true;
         		} else {
         			lookingAt = this.nextCurrClass();
+        			if (seen.includes(lookingAt)) break;
+        			seen.push(lookingAt);
         		}
         	} while ((toReturn != true) && (lookingAt != startingFrom));
         	return toReturn;
@@ -3743,6 +3752,8 @@ export function createBaseSystemsClasses(target: Window) {
         declare specDecreased: Record<string, boolean>; // by specialist name ([] when empty)
         declare specIncreased: Record<string, boolean>; // by specialist name ([] when empty)
         declare specPertype: number;
+        declare specBoost?: Record<string, { systemId: number; boost: number }>; // client-set by doUse: the engine it boosted and by how much, by type (Engine, Maneuvering)
+        declare specDelayCost?: number; // client-set by a Maneuvering doUse: the ship's turndelaycost before it
         declare specTotal: number;
         declare specTotal_used: number;
         constructor(json: ShipSystemData, ship: Ship) {
@@ -3796,7 +3807,7 @@ export function createBaseSystemsClasses(target: Window) {
         			}
         		}
         	}
-        	if (currId >= classes.length) currId = 0;
+        	if (currId < 0 || currId >= classes.length) currId = 0; // ts-client-fixes: not in the list -> the first (legacy: classes[-1], undefined)
         	this.specCurrClass = classes[currId];
 
 
@@ -3912,6 +3923,9 @@ export function createBaseSystemsClasses(target: Window) {
         	if (!reuse && !this.availableSpec[this.specCurrClass]) return false; //Not selected, can't increase or decrease on Turn 1.
         	if (!reuse && countOf(this.availableSpec, this.specCurrClass) < 1) return false; //Not selected, can't increase or decrease on Turn 1.
 
+        	//Only a use this page's own doUse made this phase can be undone (user ruling): the server's specAllocatedCount also
+        	//counts a use committed in an earlier phase of the turn, and the server never sends currAllocatedSpec.
+        	if (this.currAllocatedSpec[this.specCurrClass] !== 'allocated') return false;
         	if (countOf(this.specAllocatedCount, this.specCurrClass) > 0) return true;	//If it's been increased, you can decrease.
 
         	return false;
@@ -4002,9 +4016,10 @@ export function createBaseSystemsClasses(target: Window) {
         			}
 
         			if (strongestSystem && strongestValue > 0) {
-        				strongestSystem.baseOutput1 = strongestSystem.output; //Save for any potential reversal				
-        				let specialistBoost = Math.floor(strongestSystem.baseOutput1 * 0.25);
+        				let specialistBoost = Math.floor(strongestSystem.output * 0.25);
         				strongestSystem.output += specialistBoost;
+        				if (!this.specBoost) this.specBoost = {};
+        				this.specBoost[this.specCurrClass] = { systemId: strongestSystem.id, boost: specialistBoost }; //what doDecrease gives back
         			}
         			break;
 
@@ -4020,11 +4035,13 @@ export function createBaseSystemsClasses(target: Window) {
         			}
 
         			if (strongestSystem && strongestValue > 0) {
-        				strongestSystem.baseOutput2 = strongestSystem.output; //Save for any potential reversal				
-        				let specialistBoost = Math.floor(strongestSystem.baseOutput2 * 0.1);
+        				let specialistBoost = Math.floor(strongestSystem.output * 0.1);
         				strongestSystem.output += specialistBoost;
+        				if (!this.specBoost) this.specBoost = {};
+        				this.specBoost[this.specCurrClass] = { systemId: strongestSystem.id, boost: specialistBoost }; //what doDecrease gives back
         			}
 
+        			this.specDelayCost = ship.turndelaycost; //what doDecrease gives back
         			ship.turncost = Math.round(ship.turncost * 100) / 100;
         			ship.turndelaycost = Math.round(ship.turndelaycost * 100) / 100;
 
@@ -4102,6 +4119,17 @@ export function createBaseSystemsClasses(target: Window) {
 
         }
 
+        /* The Engine / Maneuvering undo: the engine doUse boosted, by exactly that boost - not the "strongest" engine again
+           (after the boost it may be another one) nor a boost recomputed from an output saved only by doUse. */
+        undoEngineBoost(type: string) {
+        	let saved = this.specBoost ? this.specBoost[type] : undefined;
+        	if (!saved) return;
+        	delete this.specBoost![type];
+        	for (const system of valuesOf(this.ship.systems)) {
+        		if (system.id === saved.systemId) system.output -= saved.boost;
+        	}
+        }
+
         doDecrease() { //decrease Specialist allocation in current phase.
         	this.getCurrClass();
         	if (this.specCurrClass == '') return false; //this would mean there are no Specialist classes whatsover!
@@ -4114,7 +4142,6 @@ export function createBaseSystemsClasses(target: Window) {
         	if (!this.isSecondUse(this.specCurrClass)) this.specTotal_used--; //Stage 26, as doUse
         	let ship = this.ship;
 
-        	let strongestSystem: Any, strongestValue: Any; // legacy `var`s re-declared in several cases: one variable each
         	switch (this.specCurrClass) {
         		case 'Computer'://Make front-end changes to Computer Output
         			for (const system of valuesOf(ship.systems)) {
@@ -4139,47 +4166,20 @@ export function createBaseSystemsClasses(target: Window) {
         			break;
 
         		case 'Engine':
-        			strongestSystem = null;
-        			strongestValue = -1;
-
-        			for (const system of valuesOf(ship.systems)) {
-        				if (system instanceof Engine && system.output > strongestValue) {
-        					strongestValue = system.output;
-        					strongestSystem = system;
-        				}
-        			}
-
-        			if (strongestSystem && strongestValue > 0) {
-        				let specialistBoost = Math.floor(strongestSystem.baseOutput1 * 0.25);
-        				strongestSystem.output -= specialistBoost; //Revert to saved value in memory
-        			}
+        			this.undoEngineBoost(this.specCurrClass); //exactly the engine and boost doUse gave
         			break;
 
         		case 'Maneuvering':
-        			strongestSystem = null;
-        			strongestValue = -1;
-
-        			for (const system of valuesOf(ship.systems)) {
-        				if (system instanceof Engine && system.output > strongestValue) {
-        					strongestValue = system.output;
-        					strongestSystem = system;
-        				}
-        			}
-
-        			if (strongestSystem && strongestValue > 0) {
-        				let specialistBoost = Math.floor(strongestSystem.baseOutput2 * 0.1);
-        				strongestSystem.output -= specialistBoost;
-        			}
+        			this.undoEngineBoost(this.specCurrClass); //exactly the engine and boost doUse gave
 
         			ship.turncost = Math.round(ship.turncost * 100) / 100;
         			ship.turndelaycost = Math.round(ship.turndelaycost * 100) / 100;
 
         			if (window.officers) ship.turncost = window.officers.turnCostLevelUp(ship.turncost); //undo the one-level step
 
-        			if (ship.turndelaycost == 0.25) ship.turndelaycost = 0.5;
-        			if (ship.turndelaycost == 0.33) ship.turndelaycost = 0.66;
-        			if (ship.turndelaycost == 0.5) ship.turndelaycost = 1;
-        			if (ship.turndelaycost == 0.75) ship.turndelaycost = 1.5;
+        			//the delay cost doUse found (a table back up sent 0.5 to 1 through its 0.25 step, and 0.25 / 0.33, which doUse leaves, up)
+        			if (this.specDelayCost !== undefined) ship.turndelaycost = this.specDelayCost;
+        			delete this.specDelayCost;
 
         			break;
 
@@ -4344,11 +4344,14 @@ export function createBaseSystemsClasses(target: Window) {
         	let toReturn = false;
         	let startingFrom = this.getCurrClass(); //so we know where we should stop checking
         	let lookingAt = startingFrom;
+        	let seen = [startingFrom]; // ts-client-fixes: a class met again ends the round (legacy never ended when the start was not in the list)
         	do {
         		if (this.canSelect()) {
         			toReturn = true;
         		} else {
         			lookingAt = this.nextCurrClass();
+        			if (seen.includes(lookingAt)) break;
+        			seen.push(lookingAt);
         		}
         	} while ((toReturn != true) && (lookingAt != startingFrom));
         	return toReturn;
@@ -4367,7 +4370,7 @@ export function createBaseSystemsClasses(target: Window) {
        Deployment (Stage 6) keeps the PICKS instead - `selected`, code 1, the Deployment commit refuses
        without them - and replays doSelect() behind canSelect() the same way. */
     HyachSpecialists.prototype.draftStatePhases = [-1, 1, 2, 3];
-    legacyPrototype(HyachSpecialists, ['constructor', 'getCurrClass', 'nextCurrClass', 'prevCurrClass', 'canSelect', 'canUnselect', 'canUse', 'canDecrease', 'isSecondUse', 'doSelect', 'doUnselect', 'doUse', 'doDecrease', 'refreshData', 'doIndividualNotesTransfer', 'draftStatePhases', 'getDraftState', 'applyDraftState', 'canSelectAnything']);
+    legacyPrototype(HyachSpecialists, ['constructor', 'getCurrClass', 'nextCurrClass', 'prevCurrClass', 'canSelect', 'canUnselect', 'canUse', 'canDecrease', 'isSecondUse', 'doSelect', 'doUnselect', 'doUse', 'undoEngineBoost', 'doDecrease', 'refreshData', 'doIndividualNotesTransfer', 'draftStatePhases', 'getDraftState', 'applyDraftState', 'canSelectAnything']);
     //endof HyachSpecialists
 
 
@@ -4436,6 +4439,10 @@ export function createBaseSystemsClasses(target: Window) {
         getNextSystem() { //gets system ID of next damaged system
         	if (this.currentlyDisplayedSystem != -2) { //-2 means there's no point looking
         		let count = (this.ship.systems as ShipSystem[]).length; // a ship's systems array
+        		// ts-client-fixes: an index at or past the end (the ship's systems changed under it) counts as nothing displayed.
+        		// Legacy kept it as the start, which the wrap-around (back to 0 at count) never meets again: with nothing damaged
+        		// the page froze. With something damaged the scan order is the same either way (from system 0).
+        		if (this.currentlyDisplayedSystem >= count) this.currentlyDisplayedSystem = -1;
         		let searchID = this.currentlyDisplayedSystem;
         		let startID = searchID;
         		if (startID < 0) { //search up to last system in this case!
@@ -4908,8 +4915,8 @@ export function createBaseSystemsClasses(target: Window) {
         			break; //loop
         		}
         	}
-        	if (currId >= classes.length) currId = 0;
-        	this.presetCurrClass = classes[currId] as string; // TYPE-ODDITY: undefined when the current preset is not in the list (classes[-1]), as legacy
+        	if (currId < 0 || currId >= classes.length) currId = 0; // ts-client-fixes: not in the list -> the first (legacy: classes[-1], undefined)
+        	this.presetCurrClass = classes[currId] as string;
         	return this.presetCurrClass;
         }
 
@@ -4965,12 +4972,15 @@ export function createBaseSystemsClasses(target: Window) {
         		if (system instanceof window.ThirdspaceShield) {
         			if (window.shipManager.systems.isDestroyed(ship, system)) continue; // Shield is destroyed.			
         			totalShieldPool += system.currentHealth; // Add each shield's current health to the overall pool of shield energy.
-        			system.currentHealth = 0;
-        			shieldsAvailable.push(system);
+        			shieldsAvailable.push(system); // ts-client-fixes: zeroed below, once the energy is sure to be redistributed
         		}
         	}
 
         	totalShieldPool += this.storedCapacity;//Add anything currently in Generator.
+        	// ts-client-fixes: legacy zeroed every shield and the Generator before this check (and, in doPreset, before
+        	// the destroyed-priority-shield return), so with at most one live shield the energy was lost
+        	if (!(totalShieldPool > 0 && shieldsAvailable.length > 1)) return;
+        	for (const shield of shieldsAvailable) shield.currentHealth = 0;
         	this.storedCapacity = 0;
 
         	// Now distribute accordingly!
@@ -5044,12 +5054,15 @@ export function createBaseSystemsClasses(target: Window) {
         			if (system.side == reinforceLocation && window.shipManager.systems.isDestroyed(ship, system)) return; // Priority Shield is destroyed, cannot reinforce!				
         			if (window.shipManager.systems.isDestroyed(ship, system)) continue; //Non-priority Shield is destroyed.			
         			totalShieldPool += system.currentHealth; // Add each shield's current health to the overall pool of shield energy.
-        			system.currentHealth = 0;
-        			shieldsAvailable.push(system);
+        			shieldsAvailable.push(system); // ts-client-fixes: zeroed below, once the energy is sure to be redistributed
         		}
         	}
 
         	totalShieldPool += this.storedCapacity;//Add anything currently in Generator.
+        	// ts-client-fixes: legacy zeroed every shield and the Generator before this check (and, in doPreset, before
+        	// the destroyed-priority-shield return), so with at most one live shield the energy was lost
+        	if (!(totalShieldPool > 0 && shieldsAvailable.length > 1)) return;
+        	for (const shield of shieldsAvailable) shield.currentHealth = 0;
         	this.storedCapacity = 0;
 
         	// Now distribute accordingly!
@@ -5064,7 +5077,12 @@ export function createBaseSystemsClasses(target: Window) {
         			let prioritisedAmount = amountEachShield * 3;
         			let remainingShieldPool = 0;
 
-        			if (amountEachShield < 1 && totalShieldPool < noOfShieldsToCharge) {
+        			// ts-client-fixes: legacy broke only on `totalShieldPool < noOfShieldsToCharge`. With an even share of 0 and a pool of
+        			// n to n+1, a pass that marks the priority shield lets the next one share by n - but with no priority shield left to
+        			// mark (none on the preset's side, a preset not in the side map, or it is already full) nothing ever changed and the
+        			// loop never ended. Break there too; the loop below hands the rest out one point at a time.
+        			let priorityStillToMark = !priorityShieldFound && shieldsToCharge.some(shield => shield.side == reinforceLocation);
+        			if (amountEachShield < 1 && (totalShieldPool < noOfShieldsToCharge || !priorityStillToMark)) {
         				// If the remaining energy is too small to be meaningfully distributed, break the loop
         				break;
         			}
@@ -5097,13 +5115,25 @@ export function createBaseSystemsClasses(target: Window) {
 
         		// Distribute any remaining energy (if totalShieldPool is less than the number of shields)
         		if (totalShieldPool > 0) {
-        			for (let j = 0; j < shieldsToCharge.length; j++) {
-        				let shield = shieldsToCharge[j];
+        			for (const shield of shieldsToCharge) {
         				let amountToAdd = Math.min(1, totalShieldPool); // Distribute 1 unit at a time
         				shield.currentHealth += amountToAdd;
         				totalShieldPool -= amountToAdd;
         				if (totalShieldPool <= 0) break;
         			}
+        		}
+        		// ts-client-fixes: what one pass leaves (only when the break above stopped with no priority shield to mark, the pool
+        		// between n and n + 2) goes out a point at a time to the shields with room, until the pool or the room runs out.
+        		while (totalShieldPool > 0) {
+        			let gave = false;
+        			for (const shield of shieldsToCharge) {
+        				if (shield.currentHealth >= shield.maxhealth) continue;
+        				shield.currentHealth += 1;
+        				totalShieldPool -= 1;
+        				gave = true;
+        				if (totalShieldPool <= 0) break;
+        			}
+        			if (!gave) break;
         		}
         	}
         }
@@ -5950,7 +5980,6 @@ export function createBaseSystemsClasses(target: Window) {
 
     // GTS_Triad
     class StructureSelfRepair extends target.ShipSystem {
-        declare getRemainingHealth: () => number; // TYPE-ODDITY: never assigned on the system (only shipManager.systems has it): getCurrentMaxRepairPoints would throw
         declare outputDisplay: string | number;
         declare outputDoubled?: boolean;
         declare repairOrder: number[]; // structure system ids, player priority first; the constructor sets [] when absent
@@ -5970,7 +5999,7 @@ export function createBaseSystemsClasses(target: Window) {
 
         /* getCurrentMaxRepairPoints: remaining health * 10, mirrors PHP side */
         getCurrentMaxRepairPoints() {
-            return this.getRemainingHealth() * 10;
+            return window.shipManager.systems.getRemainingHealth(this) * 10; // ts-client-fixes: legacy called this.getRemainingHealth(), which systems don't have (threw)
         }
 
         /* Set a new repair order (array of structure system IDs, highest priority first).

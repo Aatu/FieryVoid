@@ -1,0 +1,6 @@
+{
+"menu": ["ActionButton","CritSectionHeader","DamageSectionHeader","EnhSectionHeader","MENU_CHROME","MenuHeader","MenuHint","MenuLabelText","MenuRow","MenuRowLabel","OfficerSectionHeader","SECTION_INK","SectionBody","SectionDivider","ValueInput"],
+"act": ["ActionButton","Container","Controls","Header","Label","Note","Row"],
+"MENU_CHROME": {"bg":"linear-gradient(180deg, rgb(27, 45, 62), rgb(18, 32, 45))","line":"#2a6b8f","radius":"6px","shadow":"0 8px 28px rgba(0, 0, 0, 0.6)","titleBg":"linear-gradient(180deg, rgb(54, 79, 110), rgb(36, 57, 80))","title":"#c6e2ff","text":"#deebff","dim":"#8ca5c0","btnBg":"#081420","btnText":"#deebff","well":"#000000","focus":"#8bcaf2"},
+"SECTION_INK": {"enh":{"rail":"#8a6d3b","bar":"#c39a52","wash":"rgba(169, 128, 56, 0.30)","title":"#e8cf93","btnBg":"#292114","btnText":"#e8cf93"},"damage":{"rail":"#2f7f92","bar":"#4cb8d0","wash":"rgba(58, 159, 181, 0.26)","title":"#e0f5fa","btnBg":"#0f262d","btnText":"#b6e3ee"},"crit":{"rail":"#a85c33","bar":"#dd7643","wash":"rgba(168, 92, 51, 0.34)","title":"#ffe8dc","btnBg":"#291914","btnText":"#eab99e"},"officer":{"rail":"#5d79a8","bar":"#90b1ee","wash":"rgba(144, 177, 238, 0.24)","title":"#ffffff","btnBg":"#141b29","btnText":"#b8cdf2"}}
+}

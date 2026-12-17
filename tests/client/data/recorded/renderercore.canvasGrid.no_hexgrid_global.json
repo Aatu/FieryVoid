@@ -1,0 +1,10 @@
+[
+{"ok":["fresh",{"__class":"canvasHexGridRenderer","hexgrid":{"hexlinecolor":"#abc","hexlinewidth":2,"hexWidth":"[function hexWidth]","hexHeight":"[function hexHeight]","hexlenght":20},"gamedata":{"gamephase":2,"zoom":1.5,"gamewidth":130,"gameheight":95,"scroll":{"x":3,"y":0},"scrollOffset":{"x":4,"y":6}},"graphics":{"drawHexagon":"[function drawHexagon]"},"deployment":{"drawDeploymentAreas":"[function drawDeploymentAreas]"}},["hexgrid","gamedata","graphics","deployment","renderHexGridOnCanvas"]]},
+{"ok":["call","graphics.getCanvas",["cid"]]},
+{"ok":["call","ctx.save",[]]},
+{"ok":["call","graphics.clearCanvas",["cid"]]},
+{"ok":["set","ctx.fillStyle","#abc"]},
+{"ok":["set","ctx.strokeStyle","#abc"]},
+{"ok":["set","ctx.lineWidth",2]},
+{"ok":["step","renderHexGridOnCanvas",{"threw":"ReferenceError: hexgrid is not defined"}]}
+]

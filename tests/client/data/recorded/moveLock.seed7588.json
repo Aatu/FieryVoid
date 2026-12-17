@@ -1,0 +1,4 @@
+[
+{"ok":["$.ajax",{"type":"POST","url":"gravRotate.php","contentType":"application/json; charset=utf-8","dataType":"json","data":"{\"gameid\":55,\"turn\":4,\"shipid\":999,\"moves\":\"[]\"}","timeout":15000},"{\"gameid\":55,\"turn\":4,\"shipid\":999,\"moves\":\"[]\"}"]},
+{"rest":500,"sha256":"f579448d359120b73166bdf673c0a39a5c4e4d988ebc838c4c9a465a16ba6f3d"}
+]

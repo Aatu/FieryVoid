@@ -1,5 +1,6 @@
 /**
- * Legacy vs TS: MineDeployment (the Deploy Minefield drag mode) and AutoDeploy (the Auto-Deploy
+ * Recorded results (data/recorded/minedeploy.*.json, recorded while still compared with the legacy client, so they
+ * hold what legacy answered): MineDeployment (the Deploy Minefield drag mode) and AutoDeploy (the Auto-Deploy
  * button), from client/renderer/phaseStrategy/. Both are singleton modules that talk to the page:
  * pointer events on #pagecontainer, dialogs and toasts in the DOM, gamedata / shipManager /
  * the active phase strategy, and (AutoDeploy) one $.ajax request per plan.
@@ -13,10 +14,11 @@
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { loadPortedFiles } from '../../source/public/client-ts/publish';
-import { createLegacyWorld, runInWorld, type LegacyWorld } from './support/legacyWorld';
+import { type PageGlobals } from './support/pageGlobals';
 import { toPlain, outcome } from './support/plain';
 import { createRandom } from './support/random';
 import { createRecorder, summarise } from './support/recorder';
+import { expectRecorded, expectRecordedForAll } from './support/recorded';
 
 const FILES = ['client/renderer/phaseStrategy/MineDeployment.js', 'client/renderer/phaseStrategy/AutoDeploy.js'];
 const DOM = '<div id="pagecontainer"><canvas id="board"></canvas></div><div id="iniGui"><button id="mineDeployBtn">Mines</button></div>';
@@ -133,7 +135,7 @@ function fire(target: Element, type: string, props: Record<string, unknown> = {}
     return event.defaultPrevented;
 }
 
-function mineScenario(C: LegacyWorld, w: World, log: unknown[], setGlobal: SetGlobal) {
+function mineScenario(C: PageGlobals, w: World, log: unknown[], setGlobal: SetGlobal) {
     const out: Record<string, unknown> = {};
     const MD = C.MineDeployment;
     const steps: unknown[] = [];
@@ -236,7 +238,7 @@ function mineScenario(C: LegacyWorld, w: World, log: unknown[], setGlobal: SetGl
     return out;
 }
 
-function autoScenario(C: LegacyWorld, w: World, log: unknown[], setGlobal: SetGlobal) {
+function autoScenario(C: PageGlobals, w: World, log: unknown[], setGlobal: SetGlobal) {
     const out: Record<string, unknown> = {};
     const AD = C.AutoDeploy;
     const steps: unknown[] = [];
@@ -336,23 +338,6 @@ function autoScenario(C: LegacyWorld, w: World, log: unknown[], setGlobal: SetGl
     return out;
 }
 
-function runLegacy() {
-    document.body.innerHTML = '';
-    const log: unknown[] = [];
-    setupDom(log);
-    const w = world(log);
-    const legacy = createLegacyWorld(FILES, {
-        document,
-        setTimeout: (...a: Parameters<typeof setTimeout>) => setTimeout(...a), clearTimeout: (id: number) => clearTimeout(id),
-        console: { log: (...a: unknown[]) => log.push(['console.log', String(a[0])]), warn: (...a: unknown[]) => log.push(['console.warn', String(a[0])]), error: (...a: unknown[]) => log.push(['console.error', String(a[0])]) },
-        ...w.globals
-    });
-    legacy.__random = createRandom(4242).next;
-    runInWorld(legacy, 'Math.random = function () { return __random(); };');
-    const setGlobal: SetGlobal = (name, value) => { legacy[name] = value; };
-    return finish(legacy, w, log, setGlobal);
-}
-
 function runTs() {
     document.body.innerHTML = '';
     const log: unknown[] = [];
@@ -367,13 +352,13 @@ function runTs() {
     loadPortedFiles(FILES, window);
     const setGlobal: SetGlobal = (name, value) => { (window as Any)[name] = value; };
     try {
-        return finish(window as unknown as LegacyWorld, w, log, setGlobal);
+        return finish(window as unknown as PageGlobals, w, log, setGlobal);
     } finally {
         Object.assign(window, saved);
     }
 }
 
-function finish(C: LegacyWorld, w: World, log: unknown[], setGlobal: SetGlobal) {
+function finish(C: PageGlobals, w: World, log: unknown[], setGlobal: SetGlobal) {
     // A listener that throws is reported to window, not to the dispatcher: catch it into the log.
     const onError = (event: ErrorEvent) => { log.push(['listener threw', String(event.message).replace(/__vite_ssr_import_\d+__\./g, '')]); event.preventDefault(); };
     window.addEventListener('error', onError);
@@ -396,18 +381,15 @@ afterEach(() => {
 });
 
 describe('MineDeployment and AutoDeploy', () => {
-    it('make the same calls, DOM and placements as the legacy ones, step for step', () => {
+    it('make the recorded calls, DOM and placements, step for step', async () => {
         vi.useFakeTimers();
-        const legacy = runLegacy();
-        vi.clearAllTimers();
-        vi.restoreAllMocks();
         const ts = runTs();
 
         // Guards: the scenario reached every branch it means to.
-        const log = legacy.log;
+        const log = ts.log;
         const calls = (name: string) => log.filter((e: Any) => e[0] === 'call' && e[1] === name).length;
         const entries = (tag: string) => log.filter((e: Any) => e[0] === tag).length;
-        const html = JSON.stringify([legacy.mine.steps, legacy.auto.steps]);
+        const html = JSON.stringify([ts.mine.steps, ts.auto.steps]);
         expect(log.length).toBeGreaterThan(3000);
         expect(entries('listener threw')).toBe(0);
         expect(calls('shipManager.movement.deploy')).toBeGreaterThan(50);
@@ -421,16 +403,12 @@ describe('MineDeployment and AutoDeploy', () => {
             expect(html, text).toContain(text);
         }
         // Stacking happened: six mines into the two-hex area, both hexes used.
-        const stacked = (legacy.mine.stacked as string[]).filter((p) => /@[01],0$/.test(p));
+        const stacked = (ts.mine.stacked as string[]).filter((p) => /@[01],0$/.test(p));
         expect(stacked.length).toBe(6);
         expect(new Set(stacked.map((p) => p.split('@')[1])).size).toBe(2);
 
-        for (const part of ['mine', 'auto'] as const) {
-            for (const key of Object.keys(legacy[part])) {
-                expect(toPlain((ts[part] as Any)[key]), `${part}: ${key}`).toEqual(toPlain((legacy[part] as Any)[key]));
-            }
-        }
-        expect(ts.log.length).toBe(log.length);
-        ts.log.forEach((entry, index) => expect(entry, `log entry ${index}`).toEqual(log[index]));
+        await expectRecorded(toPlain(ts.mine), 'minedeploy.mine');
+        await expectRecorded(toPlain(ts.auto), 'minedeploy.auto');
+        await expectRecordedForAll('minedeploy.log', ts.log, (e) => e, 1000);
     });
 });

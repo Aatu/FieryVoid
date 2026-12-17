@@ -14,6 +14,7 @@ import type { ThreeObject, Vector2 } from '../../../types/three';
 import type { Animation, AnimationConstructor } from './Animation';
 import type { IconMovement, MovementEntry } from '../../../types/entries';
 import { firstOf } from '../../../model/accessors';
+import { noteRoll, rollInTurn } from '../../modelRoll';
 import type { ShipIconContainer } from '../../icon/ShipIconContainer';
 import type { ShipIcon } from '../../icon/ShipIcon';
 import type { Offset } from '../../../model/hexagon/Offset';
@@ -36,7 +37,15 @@ interface HexAnimation {
     headingStartAngle: number;
     headingEndAngle: number;
     length: number;
+    /** Its share of the move's time: its length, or for a turn in place (no length) PIVOT_SPAN_PER_DEGREE per degree turned. */
+    span: number;
 }
+
+/** A turn in place takes as long as moving this far per degree (a 60 degree pivot: about half a hex). */
+export const PIVOT_SPAN_PER_DEGREE = 0.7;
+/** A turn starts this much of the move (game units, as span) before its hex step, and ends this much after it. */
+export const TURN_LEAD = 45;
+export const TURN_TRAIL = 15;
 
 interface TurnData { turnAngle: number; startAngle: number; endAngle: number }
 
@@ -48,6 +57,8 @@ export interface ShipMovementAnimation extends Animation {
     hasPriorSyncedAnimation: boolean;
     hexAnimations: HexAnimation[];
     totalCurveLength: number;
+    /** The hex animations' spans added up: what the move's time is shared out by. */
+    totalSpan: number;
     duration: number;
     time: number;
     turnCurve: ThreeObject;
@@ -77,6 +88,7 @@ export function createShipMovementAnimation(Animation: AnimationConstructor): Sh
         this.hasPriorSyncedAnimation = shipIcon.hasPriorSyncedAnimation || false;
         this.hexAnimations = buildCurves.call(this, this.shipIcon, this.turn);
         this.totalCurveLength = calculateTotalCurveLength(this.hexAnimations);
+        this.totalSpan = this.hexAnimations.reduce(function (total, animation) { return total + animation.span; }, 0);
         this.duration = 5000;
         this.time = 0;
 
@@ -84,7 +96,8 @@ export function createShipMovementAnimation(Animation: AnimationConstructor): Sh
         // THREE construction sequence).
         this.turnCurve = new THREE.CubicBezierCurve(new THREE.Vector2(0, 0), new THREE.Vector2(0.75, 0), new THREE.Vector2(0, 0.75), new THREE.Vector2(1, 1));
 
-        this.turnCurve = new THREE.CubicBezierCurve(new THREE.Vector2(0, 0), new THREE.Vector2(0.25, 0.25), new THREE.Vector2(0.75, 0.75), new THREE.Vector2(1, 1));
+        // A turn within a hex eases in and out (the legacy curve, (0.25, 0.25) and (0.75, 0.75), turned evenly).
+        this.turnCurve = new THREE.CubicBezierCurve(new THREE.Vector2(0, 0), new THREE.Vector2(0.42, 0), new THREE.Vector2(0.58, 1), new THREE.Vector2(1, 1));
 
         this.endPause = 0;
         this.cameraFollow = true;
@@ -111,6 +124,13 @@ export function createShipMovementAnimation(Animation: AnimationConstructor): Sh
         }
 
         const positionAndFacing = this.getPositionAndFacingAtTime(t);
+
+        // 3D: the model rolled as the turn opened; one that rolls this turn turns over through its move, eased (modelRoll.ts)
+        const roll = rollInTurn(this.shipIcon.ship, this.turn);
+        {
+            const progress = this.duration > 0 ? Math.min(Math.max((t - this.time) / this.duration, 0), 1) : (t >= this.time ? 1 : 0);
+            noteRoll(this.shipIcon, (roll.start ? Math.PI : 0) + (roll.flips ? Math.PI * easeInOut(progress) : 0));
+        }
 
         this.shipIcon.setPosition(positionAndFacing.position);
         this.shipIcon.setFacing(-positionAndFacing.facing);
@@ -143,17 +163,19 @@ export function createShipMovementAnimation(Animation: AnimationConstructor): Sh
             totalDone = 0;
         }
 
+        // The whole move eases in and out: the ship gathers speed and slows to a stop (legacy: even speed)
+        totalDone = easeInOut(totalDone);
+
         const animationAndCompletition = findAnimation.call(this, totalDone);
         const animation = animationAndCompletition.animation!;
         const done = animationAndCompletition.done;
 
-        const turnPercent = this.turnCurve.getPoint(done).y;
         const position = animation.curve.getPoint(done);
-        const turnAngle = animation.turnAngle * turnPercent;
-        const facing = mathlib.addToDirection(animation.startAngle, turnAngle);
-
-        const headingTurnAngle = animation.headingTurnAngle * turnPercent;
-        const heading = mathlib.addToDirection(animation.headingStartAngle, headingTurnAngle);
+        // Turns follow the whole move, not only their hex step: each starts TURN_LEAD before its step and ends
+        // TURN_TRAIL after it, eased in and out; overlapping turns add up (legacy: within the step, turnCurve).
+        const along = this.totalSpan * totalDone;
+        const facing = mathlib.addToDirection(this.hexAnimations[0]!.startAngle, turnedBy(this.hexAnimations, along, this.totalSpan, 'turnAngle'));
+        const heading = mathlib.addToDirection(this.hexAnimations[0]!.headingStartAngle, turnedBy(this.hexAnimations, along, this.totalSpan, 'headingTurnAngle'));
 
         return { position: position, facing: facing, heading: heading };
     };
@@ -183,19 +205,43 @@ export function createShipMovementAnimation(Animation: AnimationConstructor): Sh
         this.time = time;
     };
 
+    /** How far (degrees) the steps' turns have gone when the move is `along` (span) through; each eased over its widened window. */
+    function turnedBy(steps: HexAnimation[], along: number, total: number, key: 'turnAngle' | 'headingTurnAngle'): number {
+        let turned = 0;
+        let stepStart = 0;
+        for (const step of steps) {
+            const stepEnd = stepStart + step.span;
+            const angle = step[key];
+            if (angle) {
+                const from = Math.max(0, stepStart - TURN_LEAD);
+                const to = Math.min(total, stepEnd + TURN_TRAIL);
+                const progress = to > from ? Math.min(1, Math.max(0, (along - from) / (to - from))) : (along >= stepEnd ? 1 : 0);
+                turned += angle * easeInOut(progress);
+            }
+            stepStart = stepEnd;
+        }
+        return turned;
+    }
+
+    /** Sine ease-in-out of a 0..1 progress. */
+    function easeInOut(progress: number): number {
+        return 0.5 - 0.5 * Math.cos(Math.PI * progress);
+    }
+
     function findAnimation(this: ShipMovementAnimation, totalDone: number): { animation: HexAnimation | null; done: number } {
-        let length = this.totalCurveLength * totalDone;
+        // shared out by span, so a turn in place takes time too (legacy: by length, a pivot took none)
+        let length = this.totalSpan * totalDone;
         const result: { animation: HexAnimation | null; done: number } = {
             animation: null,
             done: 0
         };
 
         const current = this.hexAnimations.find(function (animation) {
-            if (length <= animation.length) {
+            if (length <= animation.span) {
                 return true;
             }
 
-            length -= animation.length;
+            length -= animation.span;
             return false;
         });
 
@@ -206,13 +252,13 @@ export function createShipMovementAnimation(Animation: AnimationConstructor): Sh
         }
 
         // --- FIX: handle zero-length animations safely ---
-        if (current.length <= 0) {
+        if (current.span <= 0) {
             result.animation = current;
             result.done = 0;     // A zero-length animation is always "at the start"
             return result;
         }
 
-        const done = length / current.length;
+        const done = length / current.span;
         result.animation = current;
         result.done = isFinite(done) ? done : 0;
         return result;
@@ -300,6 +346,7 @@ export function createShipMovementAnimation(Animation: AnimationConstructor): Sh
 
             const turnData = calculateTurn(start, move);
             const headingTurnData = calculateHeadingTurn(start, move);
+            const length = calculateCurveLength(curve);
 
             return {
                 move: move,
@@ -310,7 +357,8 @@ export function createShipMovementAnimation(Animation: AnimationConstructor): Sh
                 headingTurnAngle: headingTurnData.turnAngle,
                 headingStartAngle: headingTurnData.startAngle,
                 headingEndAngle: headingTurnData.endAngle,
-                length: calculateCurveLength(curve)
+                length: length,
+                span: length > 0 ? length : PIVOT_SPAN_PER_DEGREE * Math.max(Math.abs(turnData.turnAngle), Math.abs(headingTurnData.turnAngle))
             };
         }, this);
     }

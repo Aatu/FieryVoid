@@ -569,7 +569,10 @@ return {
 
             let GroupProportion = (rawTotalMineCost > 0) ? (combinedBaseValue / rawTotalMineCost) : 0;
             let finalGroupBaseValue = Math.round((combinedBaseValue + (100 * GroupProportion)) * surchargeMultiplier);
-            let finalGroupCurrValue = Math.round(finalGroupBaseValue * (firstMine.combatValue !== undefined ? firstMine.combatValue : 100) / 100);
+            //ts-client-fixes (user ruling): the row shows the premium-inclusive price the lobby charges
+            //(gamedata.fleetCost), and its current value keeps the GROUP's own damaged/total ratio - not
+            //the first mine's combatValue - so the rows sum to the header.
+            let finalGroupCurrValue = (combinedBaseValue > 0) ? Math.round(finalGroupBaseValue * combinedCurrValue / combinedBaseValue) : 0;
 
             totalBaseValue += finalGroupBaseValue;
             totalCurrValue += finalGroupCurrValue;
@@ -584,7 +587,7 @@ return {
             fleetlistline.attr("data-sort-class", String(mineClass).toLowerCase());
             fleetlistline.attr("data-sort-type", "mine");
             fleetlistline.attr("data-sort-ini", parseFloat(window.shipManager.getIniativeOrder(firstMine)) || 0);
-            fleetlistline.attr("data-sort-value", combinedCurrValue);
+            fleetlistline.attr("data-sort-value", finalGroupCurrValue);
 
             fleetlistline.html(
                 "<span>" +
@@ -592,7 +595,7 @@ return {
                 "<span class='shipclass'>" + mineClass + "</span>" +
                 "<span class='shiptype'>" + shiptype + "</span>" +
                 "<span class='initiative'>" + window.shipManager.getIniativeOrder(firstMine) + "</span>" +
-                "<span class='value'>" + combinedCurrValue + '/' + combinedBaseValue + "CP</span>" +
+                "<span class='value'>" + finalGroupCurrValue + '/' + finalGroupBaseValue + "CP</span>" +
                 "<span class='shipstatus'></span></span>"
             );
 
