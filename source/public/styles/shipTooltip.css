@@ -2290,9 +2290,12 @@
     filter: brightness(1.3) drop-shadow(0 0 3px rgba(255, 255, 255, 0.6));
 }
 
+/* Firing at this unit: the ship window's firing orange behind the symbol (SystemIcon's #e06f01), no glow - the glow
+   blurred the symbol's outline (user 2026-12-17). */
 .fv-shipcard .fv-shipcard__weapon--firing .fv-shipcard__weaponicon,
 .fv-shipcard .fv-shipcard__weapon--firing:hover .fv-shipcard__weaponicon {
-    filter: brightness(1.25) drop-shadow(0 0 2px #ff7a1a) drop-shadow(0 0 6px #eb5c15);
+    background-color: #e06f01;
+    filter: none;
 }
 
 .fv-shipcard .fv-shipcard__weapon--firing .fv-shipcard__weaponhit {
