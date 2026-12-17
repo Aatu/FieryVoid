@@ -313,16 +313,14 @@
     transform: translateX(max(calc(8px - 50vw), min(-50%, calc(50vw - var(--fv-hud-strip) - 16px - 100%))));
 }
 
-/* DOCKED, the bar FILLS the room left of the HUD buttons (user 2026-12-17): #topcontainer takes the whole of its
-   reservation while a replay runs, and the groups share out the spare width, so the dividers spread rather than
-   the bar ending short. On small screens, with no Surrender button (there never is one in a replay) the buttons
-   close up on the corner (tactical.css) and the room grows by that slot: 3 x 25 + 2 x 5 + 2 = 87px. */
-@media only screen and (max-width: 1220px),
+/* SMALL SIZES ONLY (765px and under, short landscape): the bar FILLS the room left of the HUD buttons (user
+   2026-12-17) - #topcontainer takes the whole of its reservation while a replay runs, and the groups share out the
+   spare width, so the dividers spread rather than the bar ending short. The full-height docked size (766-1220px)
+   keeps its own width (user: "at intermediate size the ui should NOT fill all the space"). With no Surrender
+   button (there never is one in a replay) the buttons close up on the corner (tactical.css) and the room grows
+   by that slot: 3 x 25 + 2 x 5 + 2 = 87px. */
+@media only screen and (max-width: 765px),
        only screen and (max-height: 500px) and (orientation: landscape) {
-    body:has(#replayUI.active) #topcontainer {
-        width: calc(100% - var(--fv-hud-strip) - 10px);
-    }
-
     #replayUI.active {
         flex: 1 1 auto;
     }
