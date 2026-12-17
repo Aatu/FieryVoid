@@ -457,8 +457,8 @@
     }
 
     #replayUI.active .replay-active button.replay-icon {
-        width: 19px;
-        min-width: 19px;
+        width: 18px;
+        min-width: 18px;
     }
 
     #replayUI.active .replay-active button#deactivateReplay {
@@ -474,19 +474,19 @@
 
     #replayUI.active .replay-active .speed-control button#slower,
     #replayUI.active .replay-active .speed-control button#faster {
-        width: 14px;
-        min-width: 14px;
+        width: 13px;
+        min-width: 13px;
         font-size: 14px;
     }
 
     #replayUI .speed-control .rate {
         font-size: 10px;
-        min-width: 1.9em;
+        min-width: 1.7em;
     }
 
     /* the short label in place of the word */
     #replayUI.active .replay-active .replay-phases button {
-        padding: 0 2px;
+        padding: 0 1px;
         font-size: 0;
         letter-spacing: 0.02em;
     }
@@ -498,6 +498,15 @@
 
     #replayUI .selected-replay .fv-turnword {
         display: none;
+    }
+
+    /* the turn number alone, centred in room for two digits (turns never reach three) */
+    #replayUI .selected-replay {
+        box-sizing: border-box;
+        width: 20px;
+        padding: 0;
+        text-align: center;
+        font-variant-numeric: tabular-nums;
     }
 }
 
