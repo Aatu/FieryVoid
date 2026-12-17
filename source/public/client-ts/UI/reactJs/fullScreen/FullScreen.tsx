@@ -72,7 +72,7 @@ class FullScreen extends React.Component {
     }
     override render() {
         return (
-            <MainButton onClick={this.fullScreen.bind(this)} title="Full screen">
+            <MainButton onClick={this.fullScreen.bind(this)} title="Full screen" data-hud="fullscreen">
                 <FullScreenIcon />
             </MainButton>
         );

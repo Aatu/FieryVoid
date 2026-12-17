@@ -2546,3 +2546,17 @@ body {
         font-size: 11px;
     }
 }
+
+/* No Surrender button (a replay, a spectator, a finished game): on small screens Back to Lobby and Full Screen
+   close up on the settings button in the corner instead of leaving its slot empty (user 2026-12-17). The
+   data-hud attributes are on the React buttons (BackToLobby / FullScreen / Surrender .tsx); the offsets are
+   theme.hud.btnSmall + gapSmall (25 + 5). */
+@media only screen and (max-width: 765px), only screen and (max-height: 500px) and (orientation: landscape) {
+    body:not(:has([data-hud="surrender"])) [data-hud="fullscreen"] {
+        right: 30px;
+    }
+
+    body:not(:has([data-hud="surrender"])) [data-hud="lobby"] {
+        right: 60px;
+    }
+}

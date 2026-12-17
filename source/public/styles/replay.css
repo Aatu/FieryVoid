@@ -305,12 +305,53 @@
                       bar also clears the open order of battle (262px wide, from 45px down);
      766-1220px       DOCKED: the top bar's place (the phase header is hidden during a replay), as tall as the
                       HUD buttons, flush into the top edge, in the room #topcontainer leaves left of them;
-     546-765px        docked at the small bar height, full words still;
-     466-545px        the same with the turn number alone and short phase labels;
-     465px and under  docked and compact: the turn number alone, short phase labels (data-short: Mov / Fire,
-                      Start / End), small icons; under 375px no speed controls (it keeps its last setting). */
+     520-765px        docked at the small bar height, full words still;
+     440-519px        the same with the turn number alone and short phase labels;
+     439px and under  docked and compact: the turn number alone, short phase labels (data-short: Mov / Fire,
+                      Start / End), small icons; under 350px no speed controls (it keeps its last setting). */
 #replayUI.active .replay-active {
     transform: translateX(max(calc(8px - 50vw), min(-50%, calc(50vw - var(--fv-hud-strip) - 16px - 100%))));
+}
+
+/* DOCKED, the bar FILLS the room left of the HUD buttons (user 2026-12-17): #topcontainer takes the whole of its
+   reservation while a replay runs, and the groups share out the spare width, so the dividers spread rather than
+   the bar ending short. On small screens, with no Surrender button (there never is one in a replay) the buttons
+   close up on the corner (tactical.css) and the room grows by that slot: 3 x 25 + 2 x 5 + 2 = 87px. */
+@media only screen and (max-width: 1220px),
+       only screen and (max-height: 500px) and (orientation: landscape) {
+    body:has(#replayUI.active) #topcontainer {
+        width: calc(100% - var(--fv-hud-strip) - 10px);
+    }
+
+    #replayUI.active {
+        flex: 1 1 auto;
+    }
+
+    #replayUI.active .replay-active {
+        width: 100%;
+    }
+
+    #replayUI.active .replay-bar {
+        width: 100%;
+    }
+
+    #replayUI.active .replay-group {
+        flex: 1 1 auto;
+        justify-content: center;
+    }
+}
+
+@media only screen and (max-width: 765px),
+       only screen and (max-height: 500px) and (orientation: landscape) {
+    body:has(#replayUI.active) #topcontainer {
+        width: calc(100% - var(--fv-hud-strip-small) - 10px);
+        max-width: calc(100% - var(--fv-hud-strip-small) - 10px);
+    }
+
+    body:has(#replayUI.active):not(:has([data-hud="surrender"])) #topcontainer {
+        width: calc(100% - 87px - 10px);
+        max-width: calc(100% - 87px - 10px);
+    }
 }
 
 @media only screen and (max-width: 1220px),
@@ -443,9 +484,9 @@
     }
 }
 
-/* 466-545px: the middle size still, its icons full size, but the turn number alone and the short phase labels -
+/* 440-519px: the middle size still, its icons full size, but the turn number alone and the short phase labels -
    the compact size only where the window really squeezes it (user 2026-12-17). */
-@media only screen and (max-width: 545px) {
+@media only screen and (max-width: 519px) {
     #replayUI.active .replay-active .replay-phases button {
         font-size: 0;
     }
@@ -469,7 +510,7 @@
     }
 }
 
-@media only screen and (max-width: 465px) {
+@media only screen and (max-width: 439px) {
     #replayUI .replay-group {
         padding: 0 1px;
     }
@@ -537,7 +578,7 @@
     }
 }
 
-@media only screen and (max-width: 374px) {
+@media only screen and (max-width: 349px) {
     #replayUI .replay-speed {
         display: none;
     }

@@ -24,7 +24,7 @@ const LobbyIcon = () => (
 class BackToLobby extends React.Component {
     override render() {
         return (
-            <MainButton as="a" href="games.php" title="Back to Lobby">
+            <MainButton as="a" href="games.php" title="Back to Lobby" data-hud="lobby">
                 <LobbyIcon />
             </MainButton>
         );

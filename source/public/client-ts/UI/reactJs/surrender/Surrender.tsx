@@ -54,7 +54,7 @@ class Surrender extends React.Component<object, { available: boolean }> {
            own canvas HIGH, which is exactly the "icon too high" symptom. A bare src would have
            left that stale everywhere but a hard refresh. */
         return (
-            <MainButton onClick={this.surrender} title="Surrender">
+            <MainButton onClick={this.surrender} title="Surrender" data-hud="surrender">
                 <img src={iconPath()} alt="" />
             </MainButton>
         );
