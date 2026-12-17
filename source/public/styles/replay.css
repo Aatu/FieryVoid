@@ -300,33 +300,80 @@
     color: var(--fv-text-dim);
 }
 
-/* MEDIUM SCREENS: the bar stays centred, but never under the top-right HUD buttons - it slides left when centring
-   would put its right edge under them (the translate's min()), and never past the left edge (its max()). Below
-   1000px wide it also sheds the Resume word and the phase buttons' width, so it fits the room left of the buttons. */
+/* FOUR SIZES (user 2026-12-17), like the turn bar it replaces:
+     over 1220px      floating, centred under the top edge (above) - kept from sliding under the HUD buttons; from 1220px the centred
+                      bar also clears the open order of battle (262px wide, from 45px down);
+     766-1220px       DOCKED: the top bar's place (the phase header is hidden during a replay), as tall as the
+                      HUD buttons, flush into the top edge, in the room #topcontainer leaves left of them;
+     561-765px        docked at the small bar height, full words still;
+     560px and under  docked and compact: the turn number alone, short phase labels (data-short: Mov / Fire,
+                      Start / End), small icons; under 375px no speed controls (it keeps its last setting). */
 #replayUI.active .replay-active {
     transform: translateX(max(calc(8px - 50vw), min(-50%, calc(50vw - var(--fv-hud-strip) - 16px - 100%))));
 }
 
-@media only screen and (max-width: 1000px) {
+@media only screen and (max-width: 1220px),
+       only screen and (max-height: 500px) and (orientation: landscape) {
+    #replayUI.active {
+        margin-left: 0;
+        min-width: 0;
+        flex-shrink: 1;
+    }
+
+    #replayUI.active .replay-active {
+        position: static;
+        transform: none;
+        box-sizing: border-box;
+        height: var(--fv-hud-bar);
+        max-width: 100%;
+        padding: 0 4px 0 8px; /* the box starts 4px off screen (#topcontainer) */
+        border-top: none;
+        border-radius: var(--fv-radius-chrome);
+        box-shadow: 5px 5px 10px var(--fv-overlay);
+        justify-content: center;
+        overflow: hidden;
+    }
+
+    #replayUI .replay-group {
+        padding: 0 4px;
+    }
+
+    #replayUI.active .replay-active button {
+        height: 28px;
+        min-width: 28px;
+        padding: 0 6px;
+        font-size: 11px;
+    }
+
+    #replayUI.active .replay-active button.replay-icon {
+        width: 28px;
+    }
+
+    #replayUI .replay-svg {
+        width: 18px;
+        height: 18px;
+    }
+
+    #replayUI.active .replay-active .replay-phases button {
+        min-width: 0;
+        height: 24px;
+        padding: 0 8px;
+    }
+
+    #replayUI .selected-replay {
+        font-size: 12px;
+    }
+
     #replayUI.active .replay-active button#deactivateReplay {
         padding: 0;
-        width: 34px;
+        width: 28px;
     }
 
     #replayUI.active .replay-active button#deactivateReplay span {
         display: none;
     }
-
-    #replayUI.active .replay-active .replay-phases button {
-        min-width: 0;
-    }
 }
 
-/* SMALL SCREENS: phones, and short landscape phones (a phone held sideways reports a WIDTH above 765px).
-   The bar takes the top bar's place (user 2026-12-17): the phase header is hidden during a replay, so it is the
-   first box in #topcontainer, as tall as the HUD buttons, flush into the top edge, in the room #topcontainer
-   leaves left of them - one compact row: the turn number, the transport, the speed, short phase labels
-   (data-short: Mov / Fire, Start / End), the cinematic switch and the exit icon. */
 @media only screen and (max-width: 765px),
        only screen and (max-height: 500px) and (orientation: landscape) {
     #replayUI {
@@ -340,37 +387,73 @@
         margin: 0 3px;
     }
 
-    #replayUI.active {
-        margin-left: 0;
-        min-width: 0;
-        flex-shrink: 1;
-    }
-
     #replayUI.active .replay-active {
-        position: static;
-        transform: none;
-        box-sizing: border-box;
         height: var(--fv-hud-bar-small);
-        max-width: 100%;
-        padding: 0 1px 0 7px; /* the box starts 4px off screen (#topcontainer) */
-        border-top: none;
-        border-radius: var(--fv-radius-chrome);
-        justify-content: center;
-        overflow: hidden;
+        padding: 0 2px 0 7px;
     }
 
     #replayUI .replay-group {
-        padding: 0 1px;
+        padding: 0 3px;
         gap: 0;
     }
 
     #replayUI.active .replay-active button {
         height: 22px;
-        min-width: 20px;
-        padding: 0 3px;
+        min-width: 22px;
+        padding: 0 4px;
         border-radius: 5px;
         font-size: 10px;
         gap: 0;
+    }
+
+    #replayUI.active .replay-active button.replay-icon,
+    #replayUI.active .replay-active button#deactivateReplay {
+        width: 22px;
+        min-width: 22px;
+    }
+
+    #replayUI .replay-svg,
+    #replayUI.active .replay-active button#deactivateReplay .replay-svg {
+        width: 16px;
+        height: 16px;
+    }
+
+    #replayUI.active .replay-active .speed-control button#slower,
+    #replayUI.active .replay-active .speed-control button#faster {
+        width: 18px;
+        min-width: 18px;
+        font-size: 15px;
+    }
+
+    #replayUI .speed-control .rate {
+        font-size: 11px;
+        min-width: 2.4em;
+    }
+
+    #replayUI.active .replay-active .replay-phases button {
+        height: 20px;
+        padding: 0 6px;
+        font-size: 10px;
+    }
+
+    #replayUI .selected-replay {
+        font-size: 11px;
+        padding: 0 2px;
+    }
+}
+
+@media only screen and (max-width: 560px) {
+    #replayUI .replay-group {
+        padding: 0 1px;
+    }
+
+    #replayUI.active .replay-active {
+        padding: 0 1px 0 7px;
+    }
+
+    #replayUI.active .replay-active button {
+        min-width: 20px;
+        padding: 0 3px;
     }
 
     #replayUI.active .replay-active button.replay-icon {
@@ -378,7 +461,13 @@
         min-width: 19px;
     }
 
-    #replayUI .replay-svg {
+    #replayUI.active .replay-active button#deactivateReplay {
+        width: 20px;
+        min-width: 20px;
+    }
+
+    #replayUI .replay-svg,
+    #replayUI.active .replay-active button#deactivateReplay .replay-svg {
         width: 15px;
         height: 15px;
     }
@@ -397,8 +486,6 @@
 
     /* the short label in place of the word */
     #replayUI.active .replay-active .replay-phases button {
-        min-width: 0;
-        height: 20px;
         padding: 0 2px;
         font-size: 0;
         letter-spacing: 0.02em;
@@ -409,31 +496,11 @@
         font-size: 9px;
     }
 
-    #replayUI .selected-replay {
-        font-size: 11px;
-        padding: 0 2px;
-    }
-
     #replayUI .selected-replay .fv-turnword {
-        display: none;
-    }
-
-    #replayUI.active .replay-active button#deactivateReplay {
-        padding: 0;
-        width: 20px;
-    }
-
-    #replayUI.active .replay-active button#deactivateReplay .replay-svg {
-        width: 15px;
-        height: 15px;
-    }
-
-    #replayUI.active .replay-active button#deactivateReplay span {
         display: none;
     }
 }
 
-/* NARROWER THAN 375px (360px Androids and below): no room for the speed as well - it stays at its last setting. */
 @media only screen and (max-width: 374px) {
     #replayUI .replay-speed {
         display: none;
