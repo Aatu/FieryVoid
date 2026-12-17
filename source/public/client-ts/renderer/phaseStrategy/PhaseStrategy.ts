@@ -1842,6 +1842,18 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
         });
     }
 
+    /* The turn's steps for the phase bar, this one lit: Initial › Move › Fire, with Pre-fire between the last two
+       only while it is the phase (the server runs it only for a player with a pre-firing unit, so it is not a step
+       every turn has). Empty outside those phases (deployment, final orders). */
+    function phaseTrack(phase: number): string {
+        let steps: [number, string][] = [[1, 'Initial'], [2, 'Move']];
+        if (phase === 5) steps.push([5, 'Pre-fire']);
+        steps.push([3, 'Fire']);
+        if (!steps.some((step) => step[0] === phase)) return '';
+        return steps.map((step) => '<span class="fv-phasestep' + (step[0] === phase ? ' fv-phasestep--now' : '') + '">' + step[1] + '</span>')
+            .join('<span class="fv-phasesep">›</span>');
+    }
+
     PhaseStrategy.prototype.setPhaseHeader = function (this: PhaseStrategy, name: string | false, shipName: string | undefined) {
 
         if (name === false) {
@@ -1853,9 +1865,14 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
             shipName = "";
         }
 
-        window.$("#phaseheader .turn.value").html("TURN: " + this.gamedata.turn + ",");
-        window.$("#phaseheader .phase.value").html(name);
+        //The bar (user 2026-12-17): a TURN n badge, the phase name, the moving ship, and the turn's steps with this
+        //one lit (phaseTrack). The trailing colon of "MOVEMENT:"-style names is the old one-line layout's.
+        window.$("#phaseheader .turn.value").html('<span class="fv-turnword">TURN </span>' + Number(this.gamedata.turn)); //the word goes on small screens (tactical.css)
+        window.$("#phaseheader .phase.value").html(String(name).replace(/:\s*$/, ""));
         window.$("#phaseheader .activeship.value").html(shipName);
+        //game.php carries the span; a page served before it did gets one here
+        if (!window.$("#phaseheader .phasetrack").length) window.$("#phaseheader .activeship.value").after('<span class="phasetrack"></span>');
+        window.$("#phaseheader .phasetrack").html(phaseTrack(Number(this.gamedata.gamephase)));
         window.$("#phaseheader").show();
     };
 

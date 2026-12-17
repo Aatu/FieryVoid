@@ -2367,3 +2367,209 @@ html,
 body {
     overscroll-behavior-x: none;
 }
+
+/* ---- PHASE BAR, reworked (user request 2026-12-17) ------------------------------------------------------------
+   The top-left bar: a TURN n badge, the phase name, the moving ship (dim), and the turn's steps with this one lit
+   (PhaseStrategy setPhaseHeader / phaseTrack). Commit is a labelled green button with a tick, Save a quiet icon
+   button left of it - both SVG, the old ok.png / save.png no longer used here (.ok elsewhere keeps its PNG). The
+   button cell is a flex item at the bar's end now instead of sitting absolutely in a padding reservation, so the
+   reservation (45px, 80px with Save) is gone. Last in the file so it outranks the small-screen rules above. */
+#phaseheader {
+    padding-left: 6px;
+    padding-right: 6px;
+    gap: 0;
+}
+
+#phaseheader.fv-save-shown {
+    padding-right: 6px;
+}
+
+#phaseheader .value {
+    font-family: var(--fv-ui);
+    font-size: 14px;
+    text-shadow: none;
+}
+
+#phaseheader .value:empty {
+    display: none;
+}
+
+#phaseheader .value.turn {
+    margin-left: 2px;
+    padding: 2px 7px;
+    border: 1px solid var(--fv-line-scs);
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--fv-text-dim);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    font-variant-numeric: tabular-nums;
+}
+
+#phaseheader .value.phase {
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--fv-text-bright);
+}
+
+#phaseheader .value.activeship {
+    margin-left: 8px;
+    color: var(--fv-text-dim);
+}
+
+#phaseheader .phasetrack {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    margin-left: 14px;
+    font-family: var(--fv-ui);
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    color: var(--fv-text-dim);
+    white-space: nowrap;
+}
+
+#phaseheader .phasetrack:empty {
+    display: none;
+}
+
+#phaseheader .fv-phasestep {
+    opacity: 0.7;
+}
+
+#phaseheader .fv-phasestep--now {
+    opacity: 1;
+    color: var(--fv-accent);
+    font-weight: 700;
+}
+
+#phaseheader .fv-phasesep {
+    margin: 0 5px;
+    opacity: 0.5;
+}
+
+#phaseheader .uitable {
+    position: static;
+    transform: none;
+    margin-left: auto;
+    padding-left: 12px;
+    flex-shrink: 0;
+    border-collapse: collapse;
+}
+
+#phaseheader .uitable td {
+    padding: 0 0 0 6px;
+}
+
+/* Commit: the turn's main action. The label is CSS, so the element (and every `.committurn .ok` caller) stays. */
+#phaseheader .ok {
+    display: flex;
+    align-items: center;
+    width: auto;
+    height: 26px;
+    padding: 0 12px 0 28px;
+    border-radius: 13px;
+    background: #2f8f4e url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.2 3.2L13 4.8' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat 9px center / 15px 15px;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.15);
+    color: #fff;
+    font-family: var(--fv-ui);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    cursor: pointer;
+}
+
+#phaseheader .ok::after {
+    content: "Commit";
+}
+
+#phaseheader .ok:hover {
+    background-color: #3aa85d;
+}
+
+/* Save: a quiet icon button - a down arrow into a tray. */
+#phaseheader .save {
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+    background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%238ca5c0' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 2.5v7M5 6.8L8 9.8l3-3'/%3E%3Cpath d='M2.5 10v2.5a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1V10'/%3E%3C/svg%3E") no-repeat center / 17px 17px;
+    cursor: pointer;
+}
+
+#phaseheader .save:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+#phaseheader .cancel {
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+    background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23ff6a5a' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M4 4l8 8M12 4l-8 8'/%3E%3C/svg%3E") no-repeat center / 15px 15px;
+    cursor: pointer;
+}
+
+#phaseheader .cancel:hover {
+    background-color: rgba(255, 90, 74, 0.15);
+}
+
+/* Replay: the same type as the bar beside it. */
+#replayUI.inactive button {
+    font-family: var(--fv-ui);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-shadow: none;
+}
+
+#replayUI.inactive button:hover {
+    color: var(--fv-accent);
+    text-shadow: none;
+}
+
+/* Small screens (the two breakpoints above): no turn track, the badge as the number alone, Commit as its tick alone,
+   smaller type. */
+@media only screen and (max-width: 765px), only screen and (max-height: 500px) and (orientation: landscape) {
+    #phaseheader,
+    #phaseheader.fv-save-shown {
+        padding-right: 4px;
+    }
+
+    #phaseheader .value {
+        font-size: 12px;
+    }
+
+    #phaseheader .value.turn {
+        font-size: 10px;
+        padding: 1px 5px;
+    }
+
+    #phaseheader .phasetrack,
+    #phaseheader .fv-turnword {
+        display: none;
+    }
+
+    #phaseheader .ok {
+        width: 30px;
+        height: 20px;
+        padding: 0;
+        border-radius: 10px;
+        background-position: center;
+        background-size: 13px 13px;
+    }
+
+    #phaseheader .ok::after {
+        content: none;
+    }
+
+    #phaseheader .save,
+    #phaseheader .cancel {
+        width: 20px;
+        height: 20px;
+        background-size: 14px 14px;
+    }
+
+    #replayUI.inactive button {
+        font-size: 11px;
+    }
+}
