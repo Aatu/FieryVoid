@@ -1,8 +1,9 @@
-# Copies what the test instance (fieryvoid.eu/testInstance) runs to production (fieryvoid.eu/game): the same
-# package zip, built once and tried on test first. Nothing is picked here, so a test deploy can never be mistaken
-# for this one.
+# Copies what a test instance (fieryvoid.eu/testInstance, testTwo or testThree) runs to production
+# (fieryvoid.eu/game): the same package zip, built once and tried on test first. Only the instance is picked here,
+# not a build, so a test deploy can never be mistaken for this one.
 #
-# Run by hand only: Actions > Promote test to production > Run workflow (from master), type "production".
+# Run by hand only: Actions > Promote test to production > Run workflow (from master), pick the test instance
+# in "from", type "production".
 #   1. Job "What would go out" reads which commit each instance runs (source/public/buildinfo.php), finds the
 #      package that test runs among the runs' artifacts (kept 30 days: an older one means deploy to test again),
 #      and writes the run's summary: the commits going out, and any changed db/ files, whose SQL must be applied
@@ -20,6 +21,14 @@ name: Promote test to production
 on:
   workflow_dispatch:
     inputs:
+      from:
+        description: 'The test instance whose build goes to production'
+        type: choice
+        options:
+          - testInstance
+          - testTwo
+          - testThree
+        default: testInstance
       confirm:
         description: 'Type production to confirm'
         required: true
@@ -35,7 +44,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  TEST_URL: https://fieryvoid.eu/testInstance/
+  TEST_URL: https://fieryvoid.eu/${{ inputs.from }}/
   PRODUCTION_URL: https://fieryvoid.eu/game/
 
 jobs:
@@ -65,21 +74,21 @@ jobs:
         run: |
           test_commit=$(bash scripts/fv-server.sh commit "$TEST_URL")
           prod_commit=$(bash scripts/fv-server.sh commit "$PRODUCTION_URL")
-          if [ -z "$test_commit" ]; then echo "::error::The test instance has no build stamp (source/public/buildinfo.php): deploy to it with Release package first."; exit 1; fi
-          if [ "$test_commit" = "$prod_commit" ]; then echo "::error::Production already runs $test_commit, the same as the test instance."; exit 1; fi
+          if [ -z "$test_commit" ]; then echo "::error::${{ inputs.from }} has no build stamp (source/public/buildinfo.php): deploy to it with Release package first."; exit 1; fi
+          if [ "$test_commit" = "$prod_commit" ]; then echo "::error::Production already runs $test_commit, the same as ${{ inputs.from }}."; exit 1; fi
 
           sha9=${test_commit::9}
           found=$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100" \
             --jq ".artifacts[] | select(.expired | not) | select(.name | startswith(\"fieryvoid-\") and endswith(\"-$sha9\")) | \"\(.created_at) \(.workflow_run.id) \(.name)\"" \
             | sort -r | head -1)
           if [ -z "$found" ]; then
-            echo "::error::No package of $test_commit is left (artifacts are kept 30 days). Run Release package with \"deploy to the test instance\" again, check the test instance, then promote."
+            echo "::error::No package of $test_commit is left (artifacts are kept 30 days). Run Release package with \"deploy to\" ${{ inputs.from }} again, check it, then promote."
             exit 1
           fi
           read -r _ run_id artifact <<< "$found"
 
           {
-            echo "## Promote test to production"
+            echo "## Promote ${{ inputs.from }} to production"
             echo
             echo "- Going out: \`$test_commit\` (package \`$artifact\`, run $run_id)"
             echo "- Replacing: ${prod_commit:+\`$prod_commit\`}${prod_commit:-production has no build stamp (deployed by hand): everything is new to it}"
@@ -91,7 +100,7 @@ jobs:
             echo
             if [ -n "$prod_commit" ] && git cat-file -e "$prod_commit^{commit}" 2>/dev/null; then
               if git merge-base --is-ancestor "$test_commit" "$prod_commit"; then
-                echo "::error::The test instance runs an OLDER commit than production. To go back, use Revert production."
+                echo "::error::${{ inputs.from }} runs an OLDER commit than production. To go back, use Revert production."
                 exit 1
               fi
               echo "### Commits going out"
@@ -138,10 +147,10 @@ jobs:
           sparse-checkout-cone-mode: false
           path: repo
 
-      - name: The test instance still runs the same commit
+      - name: ${{ inputs.from }} still runs the same commit
         run: |
           now=$(bash repo/scripts/fv-server.sh commit "$TEST_URL")
-          if [ "$now" != "$COMMIT" ]; then echo "::error::The test instance now runs $now, not $COMMIT: it was deployed again while this waited. Start the promote again."; exit 1; fi
+          if [ "$now" != "$COMMIT" ]; then echo "::error::${{ inputs.from }} now runs $now, not $COMMIT: it was deployed again while this waited. Start the promote again."; exit 1; fi
 
       - uses: actions/download-artifact@v8
         with:
@@ -169,8 +178,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           tag="production-$(date -u +%Y-%m-%d-%H%M)"
-          notes=$(printf 'Promoted from the test instance to production (fieryvoid.eu/game).\n\nCommit: %s\nRun: %s/%s/actions/runs/%s\n' \
-            "$COMMIT" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID")
+          notes=$(printf 'Promoted from %s to production (fieryvoid.eu/game).\n\nCommit: %s\nRun: %s/%s/actions/runs/%s\n' \
+            "${{ inputs.from }}" "$COMMIT" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID")
           gh release create "$tag" package/fieryvoid-*.zip -R "$GITHUB_REPOSITORY" --target "$COMMIT" \
             --title "Production $(date -u '+%Y-%m-%d %H:%M') UTC" --notes "$notes"
           echo "Production release: $tag" >> "$GITHUB_STEP_SUMMARY"
