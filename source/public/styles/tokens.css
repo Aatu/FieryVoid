@@ -162,7 +162,7 @@
      corners, and that curve is what makes them read as sliding out rather than as
      docked chrome. User decision 2026-07-30. It is deliberately its own token so a
      future retune of --fv-radius-chrome cannot sweep it up by accident. */
-  --fv-radius-drawer: 0px;            /* #iniGui + #backDiv, right-hand corners - squared, user trial 2026-12-17 (was 10px) */
+  --fv-radius-drawer: 10px;           /* #iniGui + #backDiv, right-hand corners    */
 
   /* ── Scrollbars ────────────────────────────────────────────────────────────
      The "site-standard scrollbar" is currently copy-pasted six times with four
