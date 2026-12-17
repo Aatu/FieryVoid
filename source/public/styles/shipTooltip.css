@@ -2290,12 +2290,26 @@
     filter: brightness(1.3) drop-shadow(0 0 3px rgba(255, 255, 255, 0.6));
 }
 
-/* Firing at this unit: the ship window's firing orange behind the symbol (SystemIcon's #e06f01), no glow - the glow
-   blurred the symbol's outline (user 2026-12-17). */
+/* Firing at this unit: the SYMBOL in the ship window's firing orange (#e06f01), as a flat silhouette - no glow, no
+   orange tile (user 2026-12-17). The picture is hidden and a ::before cut to its shape (the icon as a mask, from
+   --fv-weapon-icon) is filled orange; on a pseudo-element, so the number on the icon is not masked away. */
 .fv-shipcard .fv-shipcard__weapon--firing .fv-shipcard__weaponicon,
 .fv-shipcard .fv-shipcard__weapon--firing:hover .fv-shipcard__weaponicon {
-    background-color: #e06f01;
+    background-image: none !important;
     filter: none;
+}
+
+.fv-shipcard .fv-shipcard__weapon--firing .fv-shipcard__weaponicon::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-color: #e06f01;
+    -webkit-mask: var(--fv-weapon-icon) center / cover no-repeat;
+    mask: var(--fv-weapon-icon) center / cover no-repeat;
+}
+
+.fv-shipcard .fv-shipcard__weapon--firing:hover .fv-shipcard__weaponicon::before {
+    background-color: #ff8a1f;
 }
 
 .fv-shipcard .fv-shipcard__weapon--firing .fv-shipcard__weaponhit {

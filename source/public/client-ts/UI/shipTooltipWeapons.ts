@@ -189,7 +189,11 @@ export function renderWeaponStrip(shooter: Ship, target: Ship, onChanged: () => 
             .attr('data-weapon-id', String(weapon.id))
             .toggleClass('fv-shipcard__weapon--firing', entry.firing)
             .toggleClass('fv-shipcard__weapon--elsewhere', entry.elsewhere);
-        let icon = $('<span class="fv-shipcard__weaponicon"></span>').css('background-image', 'url("' + iconUrl(weapon) + '")');
+        //the url twice: as the picture, and as --fv-weapon-icon for the firing state's orange silhouette (shipTooltip.css)
+        let url = 'url("' + iconUrl(weapon) + '")';
+        let icon = $('<span class="fv-shipcard__weaponicon"></span>').css('background-image', url);
+        //absolute: a url() in a custom property resolves against the STYLESHEET that uses it (styles/), not the page
+        (icon[0] as HTMLElement).style.setProperty('--fv-weapon-icon', 'url("' + new URL(iconUrl(weapon), document.baseURI).href + '")');
         icon.append($('<span class="fv-shipcard__weapontext"></span>').text(iconText(shooter, weapon)));
         button.append(icon);
         button.append($('<span class="fv-shipcard__weaponhit"></span>').text(chanceText(entry.chance)));
