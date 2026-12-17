@@ -88,8 +88,8 @@ export function createReplayUI(): ReplayUIConstructor {
         + '                </span>\n'
         + '            </div>\n'
         + '            <div class="replay-group replay-phases">\n'
-        + '                <button id="toMovement" title="To the movement">Movement</button>\n'
-        + '                <button id="toFiring" title="To the firing">Firing</button>\n'
+        + '                <button id="toMovement" title="To the movement" data-short="Mov">Movement</button>\n'
+        + '                <button id="toFiring" title="To the firing" data-short="Fire">Firing</button>\n'
         + '            </div>\n'
         + '            <div class="replay-group replay-mode"></div>\n'
         + '            <div class="replay-group replay-exit">\n'
@@ -165,7 +165,7 @@ export function createReplayUI(): ReplayUIConstructor {
     };
 
     ReplayUI.prototype.setTurn = function (this: ReplayUI, turn: number) {
-        window.jQuery("#replayUI .selected-replay", this.element).html('Turn ' + turn);
+        window.jQuery("#replayUI .selected-replay", this.element).html('<span class="fv-turnword">Turn </span>' + turn); //the word goes on phones (replay.css)
     };
 
     // Pause appears in place of whichever direction is currently running: the

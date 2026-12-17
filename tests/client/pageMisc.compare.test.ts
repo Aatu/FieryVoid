@@ -360,7 +360,7 @@ describe('guards: the page-file scenarios reach the branches that matter', () =>
             pausePlay: steps.filter((e) => /id="playPause" class="[^"]*\bactive\b[^"]*" title="Pause"/.test(e[3])).length,
             pauseBack: steps.filter((e) => /id="back" class="[^"]*\bactive\b[^"]*" title="Pause"/.test(e[3])).length,
             speedActive: steps.filter((e) => /speed-control active/.test(e[3])).length,
-            turn: steps.filter((e) => /selected-replay">Turn /.test(e[3])).length
+            turn: steps.filter((e) => /selected-replay"><span class="fv-turnword">Turn <\/span>/.test(e[3])).length
         };
         // eslint-disable-next-line no-console
         if (process.env.PM_GUARDS) console.log('replay', JSON.stringify(c));

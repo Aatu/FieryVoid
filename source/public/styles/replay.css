@@ -300,9 +300,33 @@
     color: var(--fv-text-dim);
 }
 
-/* SMALL SCREENS: phones (portrait), short landscape phones (a phone held sideways reports a WIDTH above 765px).
-   The bar drops just below the top row of HUD buttons (home, full screen, settings), in one compact row; the
-   order of battle's arrow (left) and the side column of buttons (right) stay clear. */
+/* MEDIUM SCREENS: the bar stays centred, but never under the top-right HUD buttons - it slides left when centring
+   would put its right edge under them (the translate's min()), and never past the left edge (its max()). Below
+   1000px wide it also sheds the Resume word and the phase buttons' width, so it fits the room left of the buttons. */
+#replayUI.active .replay-active {
+    transform: translateX(max(calc(8px - 50vw), min(-50%, calc(50vw - var(--fv-hud-strip) - 16px - 100%))));
+}
+
+@media only screen and (max-width: 1000px) {
+    #replayUI.active .replay-active button#deactivateReplay {
+        padding: 0;
+        width: 34px;
+    }
+
+    #replayUI.active .replay-active button#deactivateReplay span {
+        display: none;
+    }
+
+    #replayUI.active .replay-active .replay-phases button {
+        min-width: 0;
+    }
+}
+
+/* SMALL SCREENS: phones, and short landscape phones (a phone held sideways reports a WIDTH above 765px).
+   The bar takes the top bar's place (user 2026-12-17): the phase header is hidden during a replay, so it is the
+   first box in #topcontainer, as tall as the HUD buttons, flush into the top edge, in the room #topcontainer
+   leaves left of them - one compact row: the turn number, the transport, the speed, short phase labels
+   (data-short: Mov / Fire, Start / End), the cinematic switch and the exit icon. */
 @media only screen and (max-width: 765px),
        only screen and (max-height: 500px) and (orientation: landscape) {
     #replayUI {
@@ -316,49 +340,73 @@
         margin: 0 3px;
     }
 
+    #replayUI.active {
+        margin-left: 0;
+        min-width: 0;
+        flex-shrink: 1;
+    }
+
     #replayUI.active .replay-active {
-        top: calc(var(--fv-hud-bar-small, 26px) + 6px);
-        padding: 3px;
-        border-radius: 10px;
-        max-width: calc(100vw - 96px);
+        position: static;
+        transform: none;
+        box-sizing: border-box;
+        height: var(--fv-hud-bar-small);
+        max-width: 100%;
+        padding: 0 1px 0 7px; /* the box starts 4px off screen (#topcontainer) */
+        border-top: none;
+        border-radius: var(--fv-radius-chrome);
+        justify-content: center;
+        overflow: hidden;
     }
 
     #replayUI .replay-group {
-        padding: 0 3px;
+        padding: 0 1px;
         gap: 0;
     }
 
     #replayUI.active .replay-active button {
-        height: 30px;
-        min-width: 30px;
-        padding: 0 6px;
-        font-size: 11px;
+        height: 22px;
+        min-width: 20px;
+        padding: 0 3px;
+        border-radius: 5px;
+        font-size: 10px;
+        gap: 0;
     }
 
     #replayUI.active .replay-active button.replay-icon {
-        width: 30px;
+        width: 19px;
+        min-width: 19px;
     }
 
     #replayUI .replay-svg {
-        width: 18px;
-        height: 18px;
+        width: 15px;
+        height: 15px;
     }
 
     #replayUI.active .replay-active .speed-control button#slower,
     #replayUI.active .replay-active .speed-control button#faster {
-        width: 24px;
-        min-width: 24px;
-        font-size: 16px;
+        width: 14px;
+        min-width: 14px;
+        font-size: 14px;
     }
 
     #replayUI .speed-control .rate {
-        font-size: 11px;
-        min-width: 2.8em;
+        font-size: 10px;
+        min-width: 1.9em;
     }
 
+    /* the short label in place of the word */
     #replayUI.active .replay-active .replay-phases button {
-        min-width: 44px;
-        height: 26px;
+        min-width: 0;
+        height: 20px;
+        padding: 0 2px;
+        font-size: 0;
+        letter-spacing: 0.02em;
+    }
+
+    #replayUI.active .replay-active .replay-phases button::after {
+        content: attr(data-short);
+        font-size: 9px;
     }
 
     #replayUI .selected-replay {
@@ -366,10 +414,18 @@
         padding: 0 2px;
     }
 
-    /* just the icon: the word costs a phone too much room */
+    #replayUI .selected-replay .fv-turnword {
+        display: none;
+    }
+
     #replayUI.active .replay-active button#deactivateReplay {
         padding: 0;
-        width: 30px;
+        width: 20px;
+    }
+
+    #replayUI.active .replay-active button#deactivateReplay .replay-svg {
+        width: 15px;
+        height: 15px;
     }
 
     #replayUI.active .replay-active button#deactivateReplay span {
@@ -377,102 +433,9 @@
     }
 }
 
-/* NARROW PHONES (portrait): two tidy rows rather than a wrap -
-       ⏮ ◀ ▶ ⏭    🎞  ⏏
-       T4  − 1× +  START·END
-   no dividers (a wrapped row would start with one), each part centred in its cell; the bar centred in the
-   room between the order of battle's arrow (left, ~57px) and the side column of buttons (right, ~26px). */
-@media only screen and (max-width: 560px) {
-    #replayUI .replay-bar {
-        display: grid;
-        grid-template-columns: repeat(4, auto);
-        grid-template-areas:
-            "transport transport mode exit"
-            "turn speed phases phases";
-        align-items: center;
-        justify-items: center;
-        justify-content: center;
-        row-gap: 3px;
-    }
-
-    #replayUI .replay-group + .replay-group {
-        border-left: none;
-    }
-
-    #replayUI.active .replay-active {
-        left: calc(50vw + 16px);
-        max-width: calc(100vw - 100px);
-    }
-
-    #replayUI .replay-turn { grid-area: turn; }
-    #replayUI .replay-transport { grid-area: transport; }
-    #replayUI .replay-speed { grid-area: speed; }
-    #replayUI .replay-phases { grid-area: phases; }
-    #replayUI .replay-mode { grid-area: mode; }
-    #replayUI .replay-exit { grid-area: exit; }
-}
-
-/* SHORT LANDSCAPE PHONES: the HUD buttons are at the far right here, so the bar stays at the very top - but the
-   order of battle panel opens at the left from just under it, so the bar sits right of centre, clear of it. */
-@media only screen and (max-height: 500px) and (orientation: landscape) {
-    #replayUI.active .replay-active {
-        top: 4px;
-        left: calc(50vw + 48px);
-        max-width: calc(100vw - 330px);
-    }
-}
-
-/* WITH THE ORDER OF BATTLE OPEN on a portrait screen (#iniGui, 200px wide here, its tab out to ~216px): the bar
-   moves right of it instead of under it. Room for the two-row grid from ~500px wide; below that (phones) the bar
-   stands as a narrow column -
-       ⏮ ◀ ▶ ⏭
-       − 1× +
-       START·END
-       T4  🎞  ⏏                                                                        */
-@media only screen and (max-width: 765px) and (orientation: portrait),
-       only screen and (max-width: 765px) and (min-height: 501px) {
-    body:has(#iniGui:not(.closed)) #replayUI.active .replay-active {
-        left: 222px;
-        transform: none;
-        max-width: calc(100vw - 250px);
-    }
-
-    body:has(#iniGui:not(.closed)) #replayUI .replay-bar {
-        display: grid;
-        grid-template-columns: repeat(4, auto);
-        grid-template-areas:
-            "transport transport mode exit"
-            "turn speed phases phases";
-        align-items: center;
-        justify-items: center;
-        justify-content: center;
-        row-gap: 3px;
-    }
-
-    body:has(#iniGui:not(.closed)) #replayUI .replay-group + .replay-group {
-        border-left: none;
-    }
-
-    body:has(#iniGui:not(.closed)) #replayUI .replay-turn { grid-area: turn; }
-    body:has(#iniGui:not(.closed)) #replayUI .replay-transport { grid-area: transport; }
-    body:has(#iniGui:not(.closed)) #replayUI .replay-speed { grid-area: speed; }
-    body:has(#iniGui:not(.closed)) #replayUI .replay-phases { grid-area: phases; }
-    body:has(#iniGui:not(.closed)) #replayUI .replay-mode { grid-area: mode; }
-    body:has(#iniGui:not(.closed)) #replayUI .replay-exit { grid-area: exit; }
-}
-
-@media only screen and (max-width: 499px) {
-    body:has(#iniGui:not(.closed)) #replayUI .replay-bar {
-        grid-template-columns: repeat(3, auto);
-        grid-template-areas:
-            "transport transport transport"
-            "speed speed speed"
-            "phases phases phases"
-            "turn mode exit";
-    }
-
-    body:has(#iniGui:not(.closed)) #replayUI.active .replay-active button.replay-icon {
-        width: 28px;
-        min-width: 28px;
+/* NARROWER THAN 375px (360px Androids and below): no room for the speed as well - it stays at its last setting. */
+@media only screen and (max-width: 374px) {
+    #replayUI .replay-speed {
+        display: none;
     }
 }

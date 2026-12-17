@@ -72,10 +72,12 @@ export function labelPhaseButtons(): void {
     if (movement) {
         movement.textContent = cinematic ? 'Start' : 'Movement';
         movement.setAttribute('title', cinematic ? 'To the start of the turn' : 'To the movement');
+        movement.setAttribute('data-short', cinematic ? 'Start' : 'Mov'); //the phone bar's label (replay.css)
     }
     if (firing) {
         firing.textContent = cinematic ? 'End' : 'Firing';
         firing.setAttribute('title', cinematic ? 'To the end of the turn' : 'To the firing');
+        firing.setAttribute('data-short', cinematic ? 'End' : 'Fire');
     }
 }
 
