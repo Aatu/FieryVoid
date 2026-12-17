@@ -149,8 +149,10 @@
      deliberately the width of ALL FOUR even though Surrender hides itself outside a live
      game, because a reservation that changed with the button count would make the bar
      jump. Retune theme.hud.btn* or gap* and these two follow. */
-  --fv-hud-bar: 36px;                 /* theme.hud.btn 45px + 1px bottom border    */
-  --fv-hud-bar-small: 25px;           /* theme.hud.btnSmall 30px + 1px             */
+  /* btn + the 1px bottom border: the buttons are content-box, so they measure 37 / 26 (user 2026-12-17: the
+     bar and Replay were 1px short of them at 36 / 25) */
+  --fv-hud-bar: 37px;                 /* theme.hud.btn 36px + 1px bottom border    */
+  --fv-hud-bar-small: 26px;           /* theme.hud.btnSmall 25px + 1px             */
   --fv-hud-strip: 176px;              /* (36 x 4) + (10 x 3) + 2                   */
   --fv-hud-strip-small: 117px;        /* (25 x 4) + (5 x 3) + 2                    */
 
