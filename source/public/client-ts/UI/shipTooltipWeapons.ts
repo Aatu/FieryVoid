@@ -13,6 +13,7 @@
 import type { Ship } from '../model/ship';
 import type { ShipSystem, Weapon } from '../model/shipSystem';
 import { getSystemArray, valuesOf } from '../model/accessors';
+import { getText as systemIconText, type IconSystem } from './reactJs/system/SystemIcon';
 
 export interface StripWeapon {
     weapon: Weapon;
@@ -146,6 +147,32 @@ function chanceText(chance: number): string {
     return isFinite(chance) ? Math.round(chance) + '%' : '';
 }
 
+/** The number the ship window's icon shows for the weapon (load/recharge, shots, called-shot mark...). */
+function iconText(shooter: Ship, weapon: Weapon): string {
+    try {
+        let text = systemIconText(shooter, weapon as unknown as IconSystem); // a Weapon is a ShipSystem; IconSystem only adds optional hooks
+        return text === undefined || text === null ? '' : String(text);
+    } catch (e) {
+        return '';
+    }
+}
+
+/* Hovering an icon raises the same system card as the ship window's icon (and draws the weapon's arc):
+   the SystemMouseOver / SystemMouseOut events SystemIcon relays (user 2026-12-17). */
+function relayOver(shooter: Ship, weapon: Weapon, element: HTMLElement): void {
+    window.uiEvents.relay('SystemMouseOver', {
+        ship: shooter,
+        system: window.shipManager.systems.initializeSystem(weapon),
+        element: element,
+        showInfo: true
+    });
+}
+
+function relayOut(): void {
+    // @ts-expect-error -- legacy relays without a payload (as SystemIcon does)
+    window.uiEvents.relay('SystemMouseOut');
+}
+
 /** Builds the strip's element (empty when there is nothing to show). */
 export function renderWeaponStrip(shooter: Ship, target: Ship, onChanged: () => void): JQuery<HTMLElement> | null {
     let weapons = stripWeapons(shooter, target);
@@ -154,19 +181,37 @@ export function renderWeaponStrip(shooter: Ship, target: Ship, onChanged: () => 
     let strip = $('<div class="fv-shipcard__weapons"></div>');
     for (const entry of weapons) {
         let weapon = entry.weapon;
-        let title = weapon.displayName + (entry.firing ? ' - firing at this unit (click to withdraw)'
+        //aria-label, not title: the hover card replaces the browser's tooltip
+        let label = weapon.displayName + (entry.firing ? ' - firing at this unit (click to withdraw)'
             : entry.elsewhere ? ' - firing at another target (click to fire here instead)' : ' - click to fire');
         let button = $('<button type="button" class="fv-shipcard__weapon"></button>')
-            .attr('title', title)
+            .attr('aria-label', label)
+            .attr('data-weapon-id', String(weapon.id))
             .toggleClass('fv-shipcard__weapon--firing', entry.firing)
             .toggleClass('fv-shipcard__weapon--elsewhere', entry.elsewhere);
-        button.append($('<span class="fv-shipcard__weaponicon"></span>').css('background-image', 'url("' + iconUrl(weapon) + '")'));
+        let icon = $('<span class="fv-shipcard__weaponicon"></span>').css('background-image', 'url("' + iconUrl(weapon) + '")');
+        icon.append($('<span class="fv-shipcard__weapontext"></span>').text(iconText(shooter, weapon)));
+        button.append(icon);
         button.append($('<span class="fv-shipcard__weaponhit"></span>').text(chanceText(entry.chance)));
+        button.on('mouseenter', function (this: HTMLElement) {
+            relayOver(shooter, weapon, this);
+        });
+        button.on('mouseleave', function () {
+            relayOut();
+        });
         button.on('click', function (e: JQuery.TriggeredEvent) {
             e.preventDefault();
             e.stopPropagation();
             toggleStripWeapon(shooter, target, weapon);
             onChanged();
+            //the card was rebuilt (and may have moved): show the system card again on the icon now under the pointer
+            //(:hover is not updated until the pointer moves), or close it when no icon is there
+            let under = document.elementFromPoint(Number(e.clientX), Number(e.clientY));
+            let again = under ? under.closest('.fv-shipcard__weapon') as HTMLElement | null : null;
+            let id = again ? Number(again.getAttribute('data-weapon-id')) : NaN;
+            let system = isFinite(id) ? getSystemArray(shooter).find(w => w && w.id == id) : undefined;
+            if (again && system) relayOver(shooter, system as Weapon, again);
+            else relayOut();
         });
         strip.append(button);
     }

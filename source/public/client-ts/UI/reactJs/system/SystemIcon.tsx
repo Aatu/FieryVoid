@@ -890,7 +890,8 @@ const hasBorderHighlight = (ship: Ship, system: IconSystem) => window.shipManage
 
 const isSelected = (system: IconSystem) => window.weaponManager.isSelectedWeapon(system as Weapon) // weaponManager types it Weapon; legacy asks it of any system
 
-const getText = (ship: Ship, system: IconSystem) => {
+/* Exported for the weapon strip beside the pinned ship card (shipTooltipWeapons.ts), which shows the same number. */
+export const getText = (ship: Ship, system: IconSystem) => {
     /*some systems have very specific visual output, rather than generic. The
       undefined/null guard matters in the LOBBY: game.php's inline staticShips carry
       outputDisplay for every system, but the lobby's default-stripped faction JSONs

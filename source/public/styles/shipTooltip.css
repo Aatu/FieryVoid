@@ -2316,3 +2316,23 @@
     line-height: 1.1;
     font-variant-numeric: tabular-nums;
 }
+
+/* The ship window icon's number (load / recharge, shots...) over the strip icon, as in the ship window (user
+   2026-12-17): same font and shadow as SystemIcon's SystemText, at the icon's foot. */
+.fv-shipcard .fv-shipcard__weaponicon {
+    position: relative;
+}
+
+.fv-shipcard .fv-shipcard__weapontext {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 1px;
+    color: white;
+    font-family: tahoma;
+    font-size: 10px;
+    line-height: 1;
+    text-align: center;
+    text-shadow: black 0 0 6px, black 0 0 6px;
+    pointer-events: none;
+}
