@@ -2406,7 +2406,10 @@ body {
     font-variant-numeric: tabular-nums;
 }
 
+/* The phase name is never cut (user 2026-12-17): the moving ship's name gives way first (ellipsis), and on small
+   screens it and the word "ORDERS" go. */
 #phaseheader .value.phase {
+    flex-shrink: 0;
     font-weight: 600;
     letter-spacing: 0.04em;
     color: var(--fv-text-bright);
@@ -2495,7 +2498,8 @@ body {
     text-shadow: none;
 }
 
-/* Small screens (the two breakpoints above): the badge as the number alone, Commit as its tick alone,
+/* Small screens (the two breakpoints above): the badge as the number alone, the phase without "ORDERS", no ship
+   name (the selected ship shows elsewhere), Commit as its tick alone,
    smaller type. */
 @media only screen and (max-width: 765px), only screen and (max-height: 500px) and (orientation: landscape) {
     #phaseheader,
@@ -2512,7 +2516,9 @@ body {
         padding: 1px 5px;
     }
 
-    #phaseheader .fv-turnword {
+    #phaseheader .fv-turnword,
+    #phaseheader .fv-phaseword,
+    #phaseheader .value.activeship {
         display: none;
     }
 

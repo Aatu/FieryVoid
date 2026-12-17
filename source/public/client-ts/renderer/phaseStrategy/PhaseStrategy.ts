@@ -1855,7 +1855,8 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
 
         //The bar (user 2026-12-17): a TURN n badge, the phase name and the moving ship. The trailing colon of "MOVEMENT:"-style names is the old one-line layout's.
         window.$("#phaseheader .turn.value").html('<span class="fv-turnword">TURN </span>' + Number(this.gamedata.turn)); //the word goes on small screens (tactical.css)
-        window.$("#phaseheader .phase.value").html(String(name).replace(/:\s*$/, ""));
+        //" ORDERS" in its own span: small screens drop it (tactical.css), and the moving ship's name, before the phase shortens
+        window.$("#phaseheader .phase.value").html(String(name).replace(/:\s*$/, "").replace(/(\s+ORDERS)$/i, '<span class="fv-phaseword">$1</span>'));
         window.$("#phaseheader .activeship.value").html(shipName);
         window.$("#phaseheader").show();
     };
