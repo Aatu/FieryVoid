@@ -2,8 +2,7 @@
 # that zip to a test instance (fieryvoid.eu/testInstance, testTwo or testThree) over FTP.
 #
 # Run by hand only, never on a push: Actions > Release package > Run workflow, pick the branch to build (the list shows every branch; the one
-# picked must have this file). The zip is kept as the run's artifact (30 days). Fill in "release tag" (e.g.
-# v2026.12.15) to also make a GitHub Release of that name at the built commit, with the zip. Pick a test instance in
+# picked must have this file). The zip is kept as the run's artifact (30 days). Pick a test instance in
 # "deploy to" to deploy the picked branch there too; with "package run" also filled in, the build is skipped and
 # that earlier run's zip is deployed instead (the server's varconfig.php loader still comes from the picked branch).
 #
@@ -33,10 +32,6 @@ name: Release package
 on:
   workflow_dispatch:
     inputs:
-      release_tag:
-        description: 'Release tag (optional, e.g. v2026.12.15): also publish the zip as a GitHub Release'
-        required: false
-        default: ''
       deploy_to:
         description: 'Deploy to a test instance (fieryvoid.eu/<instance>)'
         type: choice
@@ -57,7 +52,7 @@ on:
         required: false
         default: false
 permissions:
-  contents: write # creating a Release
+  contents: read
   actions: read # downloading an earlier run's package
 
 jobs:
@@ -148,13 +143,6 @@ jobs:
           name: ${{ steps.pack.outputs.name }}
           path: ${{ steps.pack.outputs.name }}.zip
           retention-days: 30
-
-      - name: Release (when a tag was given)
-        if: inputs.release_tag != ''
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ inputs.release_tag }}
-        run: gh release create "$TAG" "${{ steps.pack.outputs.name }}.zip" --target "$GITHUB_SHA" --generate-notes --title "$TAG"
 
   deploy-test:
     name: Deploy to ${{ inputs.deploy_to }}
