@@ -316,6 +316,16 @@ class AIConfig
        weapon's floors are this many points higher: Medium Pulse (2 turns) 35%, Heavy Pulse (3 turns) 44%. A pulse gun that
        loads in one turn loses nothing by firing and keeps FIRE_MIN_CHANCE. */
     const FIRE_PULSE_PREMIUM = 10;
+    /* ANTI-SHIP GUNS (the user, 2026-12-17, option C - self-play game 7148: a Tigara's Molecular Disruptors, 4 turns and -4 against
+       fighters, fired at a Thunderbolt flight while an EA ship was still on the board; "Unless there were no enemy ships left I cannot see a
+       scenario where a human player would do this"). A slow shot (more than a turn of loading) whose fire control against fighters is
+       this or worse takes no flight while the enemy has any ship on the board (FireDecider::shipsFirst, ShipDecider::shipsFirst - the skill
+       'shipsFirst'). The Minbari bot's CCEW cancels a -4 (50-70% at 1-3 hexes), so the hit-chance floors alone let such shots through.
+       -2 (the user, 2026-12-17: "the Heavy Pulse Cannon is a good example of where it sometimes might make sense"): 117 weapon classes,
+       the plasmas and most lasers among them; the 19 at -1 (Heavy Pulse, Heavy Bolter, Heavy Particle Projector, Quad Pulsar...) keep
+       ruling B. -1 would count every negative one (136), -4 only the worst (the Molecular Disruptor, Heavy Laser, the plasmas and the rest
+       at -4 or below). */
+    const FIRE_ANTI_SHIP_FIGHTER_FC = -2;
     /* Holding a slow weapon for next turn (FireDecider::holdSlow). The same target is priced again
        where both units will be if they fly straight on; the weapon waits when
        now < next x FIRE_HOLD_CONFIDENCE x (1 - 1 / loading time) - a turn of waiting costs a
@@ -739,7 +749,9 @@ class AIConfig
                         and Hard (the plan, accepted 2026-12-10); Easy keeps its old pace; legacy off
          shipsFirst     SLOW GUNS ARE FOR SHIPS (the user's notes on test game 4037, 2026-12-10, ruled "B" - FireDecider::shipsFirst): a slow
                         shot (more than a turn of loading) at a FLIGHT is offered only while its gun has no ship shot over its floor this
-                        turn. Normal and Hard (the defaults of the pacing skill); Easy fires at whatever scores best; legacy off
+                        turn - and an ANTI-SHIP one (fighter fire control FIRE_ANTI_SHIP_FIGHTER_FC or worse; the user, 2026-12-17,
+                        option C) at none while the enemy has any ship on the board. Normal and Hard (the defaults of the pacing skill);
+                        Easy fires at whatever scores best; legacy off
          baseDefence    THE BASE DEFENCE (plan 10.10, "G3 - bases and OSATs" - BaseDefence): with a live base of the bot on the board, the
                         long-ranged fleet ships guard it (leashed within BASE_GUARD_RADIUS) and the rest attack (within BASE_ATTACK_RADIUS),
                         the fleet line counted per group. Normal and Hard (the user: "Normal and Hard should probably split their fleets");

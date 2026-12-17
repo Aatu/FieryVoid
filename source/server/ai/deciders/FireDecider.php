@@ -933,32 +933,49 @@ class FireDecider
        over the Hyperion at 50%. After holdCharge (an accelerator's shot spends its marked charge). Each shot is judged in ITS mode - the
        loading time and the pulse premium are the mode's: a Medium Bolt-Pulse Array's Bolt shot at a ship asks 25%, its Pulse shot 35%
        (fireHarness, AthenaAM #3) - and the weapon is left in the mode it was in. Empties those options (by reference); returns how many
-       guns lost a flight shot. */
+       guns lost a flight shot.
+       ANTI-SHIP GUNS (the user, 2026-12-17, option C - self-play game 7148, a Tigara's Molecular Disruptors at a Thunderbolt flight with an
+       EA ship still on the board, out of their arc): a slow shot at a flight whose gun is antiShip() in that mode is dropped while the
+       enemy has ANY ship on the board (ShipDecider::enemyShips - flights, mines and terrain are no ships), ship shot this turn or not. */
     private static function shipsFirst(AIView $view, array &$guns)
     {
         if (!$view->skill('shipsFirst')) return 0;
         $gamedata = $view->gamedata;
         $premium = $view->skill('pulsePremium');
+        $enemyShips = count(ShipDecider::enemyShips($view)) > 0;
         $kept = 0;
         foreach ($guns as $index => $gun) {
             $weapon = $gun['weapon'];
             $was = (int)$weapon->firingMode;
             $shipShot = false;
             $flights = array();
+            $forShips = array(); //option C: the flights an anti-ship shot is dropped at whatever the gun's ship shots
             foreach ($gun['options'] as $targetId => $shot) {
                 self::inShotMode($weapon, $shot);
                 if ($gamedata->getShipById($targetId) instanceof FighterFlight) {
-                    if (self::spends($weapon, $shot) > 1) $flights[] = $targetId;
+                    if (self::spends($weapon, $shot) <= 1) continue;
+                    if ($enemyShips && self::antiShip($weapon)) $forShips[] = $targetId;
+                    else $flights[] = $targetId;
                 } else if ($shot['damage'] > 0 && $shot['chance'] >= self::minimumChance($weapon, false, $premium, self::spends($weapon, $shot))) {
                     $shipShot = true;
                 }
             }
             if ((int)$weapon->firingMode !== $was) $weapon->changeFiringMode($was);
-            if (!$shipShot || count($flights) == 0) continue;
-            foreach ($flights as $targetId) unset($guns[$index]['options'][$targetId]);
+            if ($shipShot) $forShips = array_merge($forShips, $flights);
+            if (count($forShips) == 0) continue;
+            foreach ($forShips as $targetId) unset($guns[$index]['options'][$targetId]);
             $kept++;
         }
         return $kept;
+    }
+
+    /* Is $weapon an ANTI-SHIP gun in the mode it is in (option C - shipsFirst; the user, 2026-12-17): its fire control against fighters
+       AIConfig::FIRE_ANTI_SHIP_FIGHTER_FC or worse, as the unit carries it (enhancements and officers counted - what the page shows). Null (it
+       cannot fire at a fighter at all) is not. Slowness is the caller's to ask (spends(), or the movement's 'slow'). */
+    public static function antiShip(Weapon $weapon)
+    {
+        $fc = isset($weapon->fireControl[0]) ? $weapon->fireControl[0] : null;
+        return $fc !== null && (int)$fc <= AIConfig::FIRE_ANTI_SHIP_FIGHTER_FC;
     }
 
     /* What a plan is worth (stage T9 - Hard's split against the whole weapons): each target's planned damage (its volley, interception

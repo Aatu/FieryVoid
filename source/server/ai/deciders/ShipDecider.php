@@ -1730,11 +1730,14 @@ class ShipDecider
        damage, as fireTerms and nextTerms build it) holds an enemy SHIP at its floor or better (FireDecider::minimumChance) loses its FLIGHT
        entries: the Fire phase offers it no flight then, so a place is worth no more for turning a heavy gun onto fighters it would not fire
        at. Where it has no ship shot that good, the flights stay - it takes them then. The chance is the real formula's, arcs left out (the
-       rows are those the arc holds), cached as the committed test's ($arcFreeChance, by $hexKey). */
+       rows are those the arc holds), cached as the committed test's ($arcFreeChance, by $hexKey).
+       Option C (the user, 2026-12-17 - FireDecider::shipsFirst): an ANTI-SHIP gun kind (FireDecider::antiShip, in the mode it is in) loses its
+       flight entries while the enemy has any ship on the board (enemyShips - asked only when such a row holds a flight), ship entry or not. */
     private static function shipsFirst(AIView $view, $ship, array $context, array &$damage, $hexKey)
     {
         if (!$view->skill('shipsFirst')) return;
         $premium = $view->skill('pulsePremium');
+        $enemyShips = null;
         foreach ($damage as $index => $row) {
             if (!is_int($index) || empty($context['guns'][$index]['slow'])) continue;
             $weapon = $context['guns'][$index]['weapon'];
@@ -1749,6 +1752,10 @@ class ShipDecider
                 if ($shipShot || $d <= 0) continue;
                 if (!isset(self::$arcFreeChance[$hexKey][$index][$e])) self::$arcFreeChance[$hexKey][$index][$e] = (float)$view->chanceOf($ship, $weapon, $unit, false);
                 if (self::$arcFreeChance[$hexKey][$index][$e] >= FireDecider::minimumChance($weapon, false, $premium)) $shipShot = true;
+            }
+            if (!$shipShot && count($flights) > 0 && FireDecider::antiShip($weapon)) {
+                if ($enemyShips === null) $enemyShips = count(self::enemyShips($view)) > 0;
+                $shipShot = $enemyShips;
             }
             if ($shipShot) foreach ($flights as $e) unset($damage[$index][$e]);
         }
