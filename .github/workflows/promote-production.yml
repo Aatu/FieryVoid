@@ -6,8 +6,9 @@
 # in "from", type "production".
 #   1. Job "What would go out" reads which commit each instance runs (source/public/buildinfo.php), finds the
 #      package that test runs among the runs' artifacts (kept 30 days: an older one means deploy to test again),
-#      and writes the run's summary: the commits going out, and any changed db/ files, whose SQL must be applied
-#      to the production database BEFORE approving.
+#      and writes the run's summary: the commits going out, and the db/ files that changed between them, for
+#      information only: db/ also holds old production dumps kept for bug hunts, so a file listed there is not
+#      necessarily an update for production. Database updates are applied by hand.
 #   2. Job "Deploy" waits for an approver of the GitHub environment "Production" (read the summary first), checks
 #      that test still runs the same commit, deploys the zip with scripts/fv-server.sh, checks that production
 #      now runs it, and makes a GitHub Release production-<date>-<time> with the zip: the record of what
@@ -109,11 +110,11 @@ jobs:
               echo '```'
               db=$(git diff --name-only "$prod_commit" "$test_commit" -- db/)
               if [ -n "$db" ]; then
-                echo "### :warning: Database changes"
-                echo "Apply these to the **production** database before approving:"
+                echo "### db/ files changed"
+                echo "For information: db/ also holds old dumps kept for bug hunts, so not every file here is a production update."
                 echo '```'; echo "$db"; echo '```'
               else
-                echo "No db/ files changed. (SQL run by hand on the test database is not seen here.)"
+                echo "No db/ files changed."
               fi
             else
               echo "Production's commit is unknown here, so the commits going out and the db/ changes cannot be listed."
