@@ -10,6 +10,8 @@
  * replies beside it. Stops when the game reaches Initial Orders of the turn <turns> after the one it started in.
  * FV_CPU_LEVEL: the deciders' level (default normal; hard also boosts power and interceptors).
  * <keep>: carry on a recording that stopped early, keeping its first <keep> steps (the game must be where they left it).
+ * FV_LOBBY_FLEETS: a JSON file {userid: [lobby entries, as the lobby posts them]}; a game still in its LOBBY is then bought
+ * first: each player's fleet is one submit step (the lobby's Ready, BuyingGamePhase::process), then every player polls.
  */
 require_once __DIR__ . '/bootstrap.php';
 
@@ -73,6 +75,21 @@ function decide(TacGamedata $gd, $p)
 
 for ($guard = 0; $guard < 300; $guard++) {
     $game = $plain->getGameRowLight($gameid);
+    if ($game['status'] === 'LOBBY' && getenv('FV_LOBBY_FLEETS')) {
+        $fleets = json_decode(file_get_contents(getenv('FV_LOBBY_FLEETS')), true);
+        $bought = false;
+        foreach ($players as $p) {
+            $gd = $plain->getTacGamedata($p, $gameid);
+            if ($gd->status !== 'LOBBY' || $gd->hasAlreadySubmitted($p) || empty($fleets[$p])) continue;
+            runStep(['do' => 'submit', 'userid' => $p, 'turn' => (int)$gd->turn, 'phase' => (int)$gd->phase, 'activeship' => $gd->activeship,
+                'status' => '', 'ships' => json_encode($fleets[$p], JSON_UNESCAPED_SLASHES | JSON_PRESERVE_ZERO_FRACTION)]);
+            foreach ($players as $q) runStep(['do' => 'poll', 'userid' => $q]);
+            $bought = true;
+            unset($gd);
+        }
+        if (!$bought) { echo "lobby: nobody left to buy and the game did not start\n"; break; }
+        continue;
+    }
     if ($game['status'] !== 'ACTIVE') break;
     if ((int)$game['turn'] >= $stopTurn && (int)$game['phase'] == 1) break;
 
