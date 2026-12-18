@@ -514,3 +514,32 @@ Where the value comes from, as far as the callers show; not fixed. The int|strin
 - Accepted (made-up argument): LightBallisticTorpedo built with fireControl 1; the real caller passes an array.
 - Original bug, not changed: `dualWeapon::setDamages` and `duoWeapon::setDamages` pass the undefined `$damage`
   instead of `$damages` to the sub-weapons. Nothing calls them.
+
+## Batch 22: unknown-receiver rule, ShipSystem::$damage
+
+- Re-collect (/tmp/fvtypes22, 9,714 functions, 11,763 properties, 64,885 write sites ran), `--check` 0, static rule 0.
+- `ShipSystem::$damage` (and Fighter's redeclaration) now `array`: the batch-21 hand type on setDamages() removed the
+  last blocker. `$armour` and `$output` stay untyped, and would even with every site resolved: their evidence is 4 kinds
+  (`$armour` int|float|array|null, `$output` int|float|string|null), over the 3-member limit. The sites besides:
+  `$armour` Enhancements.php:2964 / baseSystems.php:2101 (reads / `+=` on a foreach value of unknown class);
+  `$output` Enhancements.php:3185 (`$AActrl->AAtotal`, a property ShipSystem does not have, read through
+  getSystemByName's ShipSystem) and customTrek.php:106 (`$this->baseOutput`, written `int|array`, evidence int only).
+- Unknown-receiver rule (assign.php familyMayTake, apply.php join; README): a site that ran counts only for the
+  families it wrote, now also in the evidence join; a site that never ran counts only for families whose runtime
+  evidence shares a kind group (scalar / bool / array / object) with its static kinds. Measured with `ST_NO_UR=1` on
+  the same tree and evidence: 0 more types. The unknown-receiver sites that block are of unknown KIND (untyped call,
+  local, property read), never ran, so neither their site evidence nor a kind group can place them; e.g.
+  ShipClasses.php:1191 `$disguised->name = $this->getChameleonMaskedName(..)` (a stdClass from stripForJson, but some
+  stripForJson override has no evidence, so the receiver stays unknown) blocks `ShipSystem::$name` (811 declarations).
+- `--check --unevidenced --wide`: only the known $tohitPenalty / $damagePenalty oscillators (12, not stripped) and
+  the setDamages hand type (ST_SKIP).
+- touchcheck.php (new): the written types against touched.json.gz: 0 contradictions over 1,892 targets.
+- Gates: five suites, ai-driver 0 not ok, static ship generation (to /tmp) clean. Smoke (48 games, 993000+): 0 typing
+  errors (7 games stayed in the lobby: random fleet too expensive, smoke input; 3 finished).
+- Counts: params 5,922 -> 5,922, returns 1,841 -> 1,841, properties 3,863 -> 3,861 (of 28,025 / 12,355 / 14,078:
+  78.9% / 85.1% / 72.6%).
+- What blocks 95%: no evidence (2,613 of 12,327 methods never ran in any suite: their params and returns stay
+  untyped by policy), and property families blocked by never-ran writes of unknown kind (blocker report: property
+  reads 1,488 declarations, unknown receiver + untyped call 956, unknown locals 696, fireControl's by-ref argument
+  at Enhancements.php:4444 596). Next lever: evidence for never-run code (record games that reach it, or let the
+  static rule infer an own method's return from its body when it has no evidence).

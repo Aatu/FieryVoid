@@ -104,6 +104,14 @@ literal default as evidence when its family has runtime evidence. DBManager is s
 reflection). `ST_BLOCKERS=<file>` on an apply run writes the blocker report (untyped property families by cause and
 by blocking site, weighted by declarations). Not covered: foreach / list() targets, receivers with side effects.
 
+Batch 22 (unknown-receiver rule): a write through a receiver of unknown class no longer counts for every family of
+that name. A site that ran joins and judges only the families its write-site evidence wrote (as before for judging; now
+also for the evidence join in apply.php). A site that never ran, with static kinds K, joins and blocks only the
+families whose runtime evidence shares a kind group with K (scalar = int/float/numeric string/string, bool, array,
+object; null aside); a family with no runtime evidence, and a write of only null or of unknown kind, still count for
+all. `ST_NO_UR=1` turns the rule off (to measure it). `touchcheck.php` checks the written types against the touch
+test's recorded kinds (check only, never evidence).
+
 Batch 14: a local passed to an own call is unknown only when some own declaration of that name takes that position
 by reference; `new`, `parent::`, `self::` and `X::` calls resolve without the overrides below; foreach values and array
 reads take the sampled element kinds (types.json propElems / returnElems / paramElems). `ST_MEM=1` prints the static

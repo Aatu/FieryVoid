@@ -387,7 +387,7 @@ foreach ($static->props as $id => $list) {
             $treeOf[$lc] = [$tl, array_fill_keys($tl, true)];
         }
         foreach ($list as [$kinds, $w]) {
-            if ($c === '*') { // an unknown receiver (batch 22): only into the families it wrote when it ran, or could write
+            if ($c === '*' && !getenv('ST_NO_UR')) { // an unknown receiver (batch 22): only into the families it wrote when it ran, or could write
                 $sk = $static->siteKinds($w, $name, $treeOf[$lc][1]);
                 if ($sk === [] || ($sk === null && !$static->familyMayTake($treeOf[$lc][0], $name, $kinds))) continue;
             }

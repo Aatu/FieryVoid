@@ -744,7 +744,7 @@ final class StAssign
         evidence, and a write of only null (or of unknown kind), could be any. */
     public function familyMayTake(array $tree, string $name, ?array $kinds): bool
     {
-        if ($kinds === null || !($kg = self::kindGroups($kinds))) return true;
+        if (getenv('ST_NO_UR') || $kinds === null || !($kg = self::kindGroups($kinds))) return true; // ST_NO_UR=1: the rule off (to measure it)
         $seen = false;
         foreach ($tree as $lc) {
             $ev = $GLOBALS['pev0'][($this->classes[$lc]['name'] ?? '') . '::$' . $name] ?? null;
