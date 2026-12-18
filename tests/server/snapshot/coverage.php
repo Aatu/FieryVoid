@@ -4,6 +4,7 @@
  *
  *   php tests/server/snapshot/coverage.php           the table and the weapon classes that never appear
  *   php tests/server/snapshot/coverage.php --json    the same as JSON
+ *   php tests/server/snapshot/coverage.php <game>... only those games
  *
  * Per class: fire orders (normal / ballistic / intercept ...), shots fired and hit (the resolved orders), hits it
  * dealt (damage rows from its orders), damage taken, systems destroyed, criticals taken (and their kinds).
@@ -76,6 +77,8 @@ function covAdd($class, $what, $n = 1)
 
 $games = [];
 foreach (glob(__DIR__ . '/games/*/steps.json') as $f) $games[] = basename(dirname($f));
+$only = array_values(array_filter(array_slice($argv, 1), fn($a) => $a[0] !== '-'));
+if ($only) $games = array_values(array_intersect($games, $only));
 
 foreach ($games as $game) {
     $dir = snapshotGameDir($game);
@@ -151,17 +154,52 @@ foreach ($m[1] as $lower) {
     } catch (Throwable $e) {
     }
 }
+//only the weapon classes some ship or flight class mounts: the class snapshots (classes/*.json.gz) list every built
+//system's class under "derived". This leaves out base and helper classes no ship carries (Ammo, AmmoMag ...).
+$mounted = [];
+$walk = function ($x) use (&$walk, &$mounted) {
+    if (!is_array($x)) return;
+    if (isset($x['class']) && is_string($x['class'])) $mounted[$x['class']] = true;
+    foreach ($x as $v) if (is_array($v)) $walk($v);
+};
+foreach (glob(__DIR__ . '/classes/*.json.gz') as $file) {
+    foreach (snapshotReadJson($file)['classes'] ?? [] as $entry) {
+        if (is_array($entry)) $walk($entry['derived'] ?? null);
+    }
+}
+$unmounted = [];
+if ($mounted) {
+    foreach (array_keys($allWeapons) as $cls) {
+        if (!isset($mounted[$cls])) { $unmounted[] = $cls; unset($allWeapons[$cls]); }
+    }
+}
+sort($unmounted);
 $fired = [];
 foreach ($stats as $cls => $s) {
     if (isset($allWeapons[$cls]) && (($s['resolved'] ?? 0) > 0 || array_filter(array_keys($s), fn($k) => str_starts_with($k, 'order:')))) $fired[$cls] = true;
 }
-$missing = array_keys(array_diff_key($allWeapons, $fired));
+//the generated firing test (firing.php, firing/*.json.gz): a weapon class counts when one of its modes resolved a fire order
+$generated = [];
+foreach (glob(__DIR__ . '/firing/*.json.gz') as $file) {
+    foreach (snapshotReadJson($file) as $cls => $entry) {
+        foreach ($entry['modes'] ?? [] as $r) {
+            foreach ($r['orders'] ?? [] as $o) {
+                if (str_starts_with((string)$o['weapon'], "shooter:$cls#") && (int)$o['rolled'] > 0 && isset($allWeapons[$cls])) $generated[$cls] = true;
+            }
+        }
+    }
+}
+$missingGames = array_keys(array_diff_key($allWeapons, $fired));
+sort($missingGames);
+$missing = array_keys(array_diff_key($allWeapons, $fired, $generated));
 sort($missing);
 ksort($stats);
 
 if ($asJson) {
     echo json_encode(['games' => $games, 'classes' => $stats, 'criticals' => $critKinds,
-        'weapons' => ['known' => count($allWeapons), 'exercised' => array_keys($fired), 'missing' => $missing]],
+        'weapons' => ['known' => count($allWeapons), 'exercised' => array_keys($fired), 'generated' => array_keys($generated),
+            'missingFromGames' => $missingGames, 'missing' => $missing,
+            'unmounted' => $unmounted]],
         JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n";
     exit(0);
 }
@@ -186,5 +224,9 @@ foreach ($stats as $cls => $s) {
     }
     echo '  ' . implode(', ', $extra) . "\n";
 }
-printf("\nWeapon classes exercised: %d of %d\n", count($fired), count($allWeapons));
-echo 'Never fired (' . count($missing) . "):\n" . wordwrap(implode(' ', $missing), 118) . "\n";
+printf("\nWeapon classes exercised by the games: %d of %d (those some ship or flight class mounts; %d other Weapon classes no class mounts are left out)\n",
+    count($fired), count($allWeapons), count($unmounted));
+printf("Fired by the generated firing test (firing.php, a fire order resolved with a roll): %d; by either: %d of %d\n",
+    count($generated), count($fired + $generated), count($allWeapons));
+echo 'Never fired in a game (' . count($missingGames) . "):\n" . wordwrap(implode(' ', $missingGames), 118) . "\n";
+echo 'Never fired at all (' . count($missing) . "):\n" . wordwrap(implode(' ', $missing), 118) . "\n";

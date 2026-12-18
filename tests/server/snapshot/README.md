@@ -12,8 +12,8 @@ In the PHP container, from the repository root (the host checkout is mounted at 
     docker exec -w /usr/src/current fieryvoid-php-1 php tests/server/snapshot/run.php
 
 `run.php <name>` runs one game. Exit 0 when every step matches. Steps are independent (each replays its own tape), so
-run.php runs 8 at a time (`-jN` to change it): the four games (157 steps) take about 2.3 seconds. The fixtures are
-about 3.5 MB.
+run.php runs 8 at a time (`-jN` to change it): the twelve games (277 steps) take about 4 seconds. The fixtures are
+about 5.7 MB.
 
 A failure names the step and the first difference: either a statement the server sent to the database that is not
 the recorded one (the SQL and its values, side by side), or a path in the reply that differs.
@@ -41,7 +41,9 @@ the recorded one (the SQL and its values, side by side), or a path in the reply 
 
 Reads the tapes and snapshots (replays nothing) and lists, per weapon or system class, the fire orders it made, the
 shots and hits, interceptions, damage dealt and taken, systems destroyed and criticals (by kind); then the weapon
-classes that never fired in any game, to aim the next recordings.
+classes that never fired in any game, to aim the next recordings. Name games to report only those. The weapon classes counted are the ones some
+ship or flight class mounts (read from the class snapshots, `classes/`), so base and helper classes no ship carries
+(Ammo, AmmoMag, TestGun ...) are left out of the "never fired" list.
 
 ## Update the snapshots
 
@@ -72,6 +74,14 @@ It stops at Initial Orders of the turn `turns` (default 1) after the one the gam
 | game4506-turn3-fighters | 4506 "Fighter Mission Test" (210 4 Starfury flights + Omega vs 211 3 Frazi flights + Gorith), turn 3 -> 5 | Fighters moving and dogfighting (StdParticleBeam, PairedParticleGun), fighters destroyed and dropping out, LaunchedThisTurn, hangar crits |
 | game4553-turn5-fire | 4553 (3 Narn: Frazi flights, Bin'Tak, G'Quan, Varnic vs CPU 229 Centauri: Sentri flights, Primus, Demos, Talvan), turn 5 Firing -> turn 7 | Direct fire at close range with hits (Heavy Array, Twin Array, Heavy Pulse, Heavy Plasma, Matter Cannon, Plasma Accelerator), ballistics, interception, structure and system damage, systems destroyed, criticals (thrusters, reactor, engine, weapons) |
 | game4548-turn5 | 4548 "Test" (melkorium 210 vs TutorialAccount 211), turn 5 -> 6 | Initial Orders (power, EW, ballistic launches), Movement (ramming), Pre-Firing (dust zone), Firing (ballistic hits, interception, damage, a system destroyed), turn change (initiative, Deployment skipped) |
+| game4069-thirdspace | 4069 "Thirdspace / Mindriders", turn 9 -> 10 | Psionic Lance, Heavy Psionic Lance, Psionic Concentrator, Psionic Torpedo, Telekinetic Cutter, Trioptic Pulsar, Ultra Pulse Cannon, Psychic Field, Shield Reinforcement; diffuser tendrils, thought shields, many criticals |
+| game4256-vree | 4256 "Vree Turrets" (56 units incl. asteroids), turn 4 Movement -> 5 | Large Movement phase, Gatling Pulse Cannon, Antiproton Gun (the antimatter weapons did not fire) |
+| game4312-shadow-vorlon | 4312 "Shadow and Vorlon Jumps", turn 2 -> 3 | Vorlon Lightning Cannon, Phasing Pulse Cannon, Multiphased Cutter, ramming |
+| game4447-mines | 4447 "Mine Detection", turn 1 Movement -> 2 | Captor Mine, Battle Laser, Matter Cannon |
+| game4451-missiles | 4451 "Missile Test", turn 1 Movement -> 2 | Missile racks L and LH (Apollo), Frazi fighters |
+| game4486-plasma | 4486 "Plasma Test", turn 2 -> 3 | Medium, Heavy and Mega Plasma, Pak'ma'ra Plasma Web, Fuser, Particle Cannon, Twin Array, missile rack S |
+| game4491-ion | 4491 "Ion Test", turn 4 -> 5 | Ion Cannon, Ion Torpedo, Dual Ion Bolter, Ionic Laser, Rad Cannon, MagGun, Energy Mine, Heavy Laser, Light Pulse |
+| game4514-brakiri | 4514 "Grav Officer Test", turn 3 -> 4 | Graviton Beam and Pulsar, Gravitic Bolt, Fusion Cannon, Heavy Fusion Cannon, Fusion Agitator, Molecular Disruptor and Flayer |
 
 ## Class snapshots (every ship class)
 
@@ -98,3 +108,32 @@ A run takes about 5 seconds; the snapshots (`classes/<faction dir>.json.gz`, one
   every class that has it. `--update` checks that the packed form unpacks to what was built.
 - **Known failures**: a file whose class cannot be loaded is stored as `no class <name>` (10 today: `_old` copies
   and files whose class has another name), as the server's own loaders skip them too.
+
+## Generated firing test (every mounted weapon class)
+
+The games fire only the weapons in them. `firing.php` makes every weapon class some ship or flight class mounts fire
+once in each firing mode, also with no database:
+
+    docker exec -w /usr/src/current fieryvoid-php-1 php tests/server/snapshot/firing.php            compare
+    docker exec -w /usr/src/current fieryvoid-php-1 php tests/server/snapshot/firing.php --update   rewrite
+    docker exec -w /usr/src/current fieryvoid-php-1 php tests/server/snapshot/firing.php Laser      classes whose name contains Laser
+    docker exec -w /usr/src/current fieryvoid-php-1 php tests/server/snapshot/firing.php --list     weapon -> carrier, no firing
+
+- **The game**: built in memory as `DBManager::getTacShips` builds one: the weapon's smallest carrier class (from the
+  class snapshots; a ship or flight rather than a mine) against an EA Omega 2 hexes east (1 for range under 2), the
+  shooter turned so the target is in arc, start/deploy movement, OEW 2, initiative, the fire order on the weapon,
+  `TacGamedata::onConstructed`. Ballistic modes are `ballistic` orders; hex-targeted modes fire at the Omega's hex,
+  with a second Omega on the next hex.
+- **The resolution**: the Firing phase's own steps, `Firing::prepareFiring`, `Firing::fireWeapons`,
+  `Criticals::setCriticals` (FireGamePhase::advance without its database reads and writes). Manager's DBManager is
+  a null connection (SELECTs answer nothing, writes are kept in the snapshot).
+- **Dice**: seeded per weapon, mode and attempt; a mode that does no damage is retried with up to 4 seeds.
+- **Snapshot** (`firing/<weapon file>.json.gz`, one per weapons/ or systems/ file): per weapon and mode the fire
+  orders after resolution (needed, rolled, shots, hits, notes), damage entries, criticals and the state of every
+  damaged system. A throwing mode is stored as its error. About 1 s, 70 KB.
+- **Not yet**: ProximityLaserNew (two orders: a Targeter hex order, then the laser). Fired but without a real effect:
+  the fighter missile and torpedo launchers (no ammunition: a loadout is bought as an enhancement), Mass Driver
+  (needs an Enormous target), combined Photonic Prism Beam modes and Vorlon Lightning modes 2+ (several guns
+  combine), the jump and warp drives and similar specials (no to-hit roll).
+
+`coverage.php` counts the weapon classes this test fires next to the games'.
