@@ -30,7 +30,7 @@ tests/server/snapshot/touch/accepted.json, the baseline is what we know and acce
   are allowed (the types list what the client reads). Ship and system roots are Partial: each is half of what the
   client merges (blueprint + compacted server JSON), so only the types of fields that are sent are checked.
 - **Check** (`check.mjs`, ajv, pinned): gamedata root, each ship, each system (a craft, `fighter: true`, as
-  FighterData, its weapons as systems). `PhpMap<T>` accepts `[]` (PHP's empty array; the type says so). Groups:
+  FighterData, its weapons as systems). `PhpMap<T>` also accepts a list of T (a PHP array keyed 0..n, `[]` when empty) and `PhpObject<T>` also `[]` (types/ship.ts says so). Groups:
   root + path with indexes, ids and "q,r" keys as `*`, + what arrived.
 
 ## Mutation check

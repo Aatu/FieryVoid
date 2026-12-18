@@ -36,7 +36,7 @@ export function createParticleClasses(target: Window) {
                 delete this.data["Shots Remaining"];
             }
 
-            if (this.startArcArray.length > 0) { //More than one arc e.g. Battlecruiser
+            if ((this.startArcArray.length ?? 0) > 0) { // an object (keyed by mode) has no length: skipped, as before //More than one arc e.g. Battlecruiser
                 this.data["Arc"] = this.startArcArray[0] + "..." + this.endArcArray[0] + ", " + this.startArcArray[1] + "..." + this.endArcArray[1];
             }
 

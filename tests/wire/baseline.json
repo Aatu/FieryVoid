@@ -1,19 +1,5 @@
 {
- "system.animationColorArray: got empty array": 23812,
- "system.animationArray: got empty array": 22676,
- "gamedata.rules: got empty array": 5616,
- "ship.hitChart: got array": 2080,
- "ship.structures: got array": 1102,
- "system.maxDamageArray: got empty array": 270,
- "system.minDamageArray: got empty array": 270,
- "system.dmgEquationArray: got empty array": 198,
- "system.maxXArray: got empty array": 198,
- "system.rngNoPenaltyArray: got empty array": 198,
- "system.rngNormalPenaltyArray: got empty array": 198,
- "system.specAllocatedCount: got empty array": 14,
  "ship.movement.*.requiredThrust: got int": 7,
- "system.endArcArray: got object": 7,
- "system.startArcArray: got object": 7,
  "system.id: got null": 3,
  "ship.movement.*.assignedThrust: got object": 2
 }

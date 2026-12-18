@@ -35,7 +35,7 @@ export interface ShipSystemData {
     detectedNew?: number[] | boolean; // stealth/cloak systems: likewise, this turn
     fireControlIndexOverride?: number | null; // a called system's fire-control index (weaponManager; checked != null)
     noJumpPointAnimation?: boolean; // jump engines of a few factions
-    specAllocatedCount?: Record<string, number>; // Hyach specialists: count per specialist type
+    specAllocatedCount?: PhpMap<number>; // Hyach specialists: count per specialist type
     targetProfile?: number | null; // a called system's flat defence profile (Kirishiac Orbital; checked != null)
     repairOrder?: number[]; // StructureSelfRepair only: structure system ids in the player's repair priority (read guarded by its constructor)
     bombHangarIndex?: number | null; // bombs and their launchers (multi-bay hangars); read guarded through system- and weapon-named variables
@@ -96,7 +96,7 @@ export interface ShipSystemData {
     damagePenalty?: number;
     sysEnhBase?: SysEnhBase; // lobby, client-set: systemEnhancements.rememberBase's stash (its BASE_KEY)
     damageType?: string;
-    damageTypeArray?: Record<string, Any>;
+    damageTypeArray?: PhpMap<Any>;
     data: Any;
     defaultShots?: number;
     defensiveType?: string;
@@ -114,7 +114,7 @@ export interface ShipSystemData {
     extraoverloadshots?: number;
     fighter?: boolean;
     fireControl?: Any[]; // kept: null entries (a size class it cannot target) feed arithmetic and ~15 index reads; a later session
-    fireControlArray?: Record<string, Any>;
+    fireControlArray?: PhpMap<Any>;
     fireOrders: FireOrder[];
     firingMode?: number;
     fixedFireControlModes?: number[];
@@ -129,7 +129,7 @@ export interface ShipSystemData {
     id: number;
     initializeOnLoad?: boolean;
     intercept?: number;
-    interceptArray?: Record<string, Any>;
+    interceptArray?: PhpMap<Any>;
     isCatapult?: boolean;
     isDockingBay?: boolean;
     isLCVRail?: boolean;
@@ -143,17 +143,17 @@ export interface ShipSystemData {
     launchedThisTurn?: number;
     linkedFiringGroup: string; // linked weapons only; read in linked branches without a guard
     loadingtime?: number;
-    loadingtimeArray?: Record<string, Any>;
+    loadingtimeArray?: PhpMap<Any>;
     location: number;
     maxBoostLevel: null | number;
     maxDamage: number | null; // weapons (and mines); null on a few systems (jump engines)
-    maxDamageArray?: Record<string, Any>;
+    maxDamageArray?: PhpMap<Any>;
     maxVariableShots?: number | null;
     maxhealth: number;
     minDamage: number | null; // likewise
-    minDamageArray?: Record<string, Any>;
+    minDamageArray?: PhpMap<Any>;
     mineSet?: boolean;
-    missileArray: Record<string, Any>; // missile launchers only; read in their branches without a guard
+    missileArray: PhpMap<Any>; // missile launchers only; read in their branches without a guard
     multiModeSplit?: boolean;
     name: string;
     output: number;
@@ -192,7 +192,7 @@ export interface ShipSystemData {
     walkerJump?: boolean;
     weapon?: boolean;
     weaponClass?: string;
-    weaponClassArray?: Record<string, Any>;
+    weaponClassArray?: PhpMap<Any>;
     wideBeamFitted?: boolean;
 
     // read by generic code, defined only by some system classes
@@ -237,14 +237,14 @@ export interface ShipSystemData {
 export interface WeaponData extends ShipSystemData {
     doInterceptDegradation?: boolean; // server (ShipCompactor): a ballistic intercepted with degradation
     noInterceptDegradation?: boolean; // server (ShipCompactor)
-    rangePenaltyArray: Record<string, Any>; // set by the Weapon constructor when the server omits it ([])
-    rangeArray: Record<string, Any>; // set by the Weapon constructor when the server omits it ([])
-    fireControlArray: Record<string, Any>; // set by the Weapon constructor when the server omits it ([])
+    rangePenaltyArray: PhpMap<Any>; // set by the Weapon constructor when the server omits it ([])
+    rangeArray: PhpMap<Any>; // set by the Weapon constructor when the server omits it ([])
+    fireControlArray: PhpMap<Any>; // set by the Weapon constructor when the server omits it ([])
     sustainedTarget: Record<string, Any>; // set by the Weapon constructor when the server omits it ([])
-    extraoverloadshotsArray: Record<string, Any>; // set by the Weapon constructor when the server omits it ([])
+    extraoverloadshotsArray: PhpMap<Any>; // set by the Weapon constructor when the server omits it ([])
     extraoverloadshots: number; // set by the Weapon constructor when the server omits it (0)
     overloadshots: number; // set by the Weapon constructor when the server omits it (0)
-    turnsloadedArray: Record<string, Any>; // set by the Weapon constructor when the server omits it ([])
+    turnsloadedArray: PhpMap<Any>; // set by the Weapon constructor when the server omits it ([])
     // optional on ShipSystemData, present on every weapon in the data
     damageType: string;
     defaultShots: number;
@@ -253,10 +253,10 @@ export interface WeaponData extends ShipSystemData {
     intercept: number;
     loadingtime: number;
     maxDamage: number | null;
-    maxDamageArray: Record<string, Any>; // set by the Weapon constructor when the server omits it ([])
+    maxDamageArray: PhpMap<Any>; // set by the Weapon constructor when the server omits it ([])
     maxVariableShots: number | null;
     minDamage: number | null;
-    minDamageArray: Record<string, Any>; // set by the Weapon constructor when the server omits it ([])
+    minDamageArray: PhpMap<Any>; // set by the Weapon constructor when the server omits it ([])
     parentId: number;
     range: number;
     shots: number;
@@ -265,11 +265,11 @@ export interface WeaponData extends ShipSystemData {
     // weapon-only fields
     alwaysHideFireOrders?: boolean;
     animation: string;
-    animationArray: Record<string, Any>;
+    animationArray: PhpMap<Any>;
     animationColor: number[];
-    animationColorArray: Record<string, Any>;
+    animationColorArray: PhpMap<Any>;
     animationExplosionScale: number;
-    animationExplosionScaleArray: Record<string, Any>;
+    animationExplosionScaleArray: PhpMap<Any>;
     arcDisplayRange: number; // TYPE-ODDITY: absent on most weapons; compared `> 0` without a guard (undefined -> false)
     autoFireOnly?: boolean;
     autoHit?: boolean;
@@ -284,7 +284,7 @@ export interface WeaponData extends ShipSystemData {
     designedToRam?: boolean;
     distanceRange: number;
     doubleRangeIfNoLock?: boolean;
-    endArcArray: number[];
+    endArcArray: PhpMap<number>; // by firing mode (BSG: keyed from 1, so an object); a list for multi-arc weapons
     factionAge: number;
     firingModes: Record<string, Any>;
     freeintercept?: boolean;
@@ -300,7 +300,7 @@ export interface WeaponData extends ShipSystemData {
     maxAmount?: number;
     noLockPenalty?: boolean;
     noProjectile?: boolean;
-    noProjectileArray?: Record<string, Any>;
+    noProjectileArray?: PhpMap<Any>;
     normalload: number;
     overloadturns: number; // set by the Weapon constructor when the server omits it (0)
     overrideCallingRestrictions?: boolean;
@@ -312,7 +312,7 @@ export interface WeaponData extends ShipSystemData {
     specialPosNoLauncher?: boolean;
     specialRangeCalculation?: boolean;
     splitArcs?: boolean;
-    startArcArray: number[];
+    startArcArray: PhpMap<number>; // by firing mode (BSG: keyed from 1, so an object); a list for multi-arc weapons
     stowedArcStart?: number;
     targetsImmobile?: boolean;
     turnsloaded: number | null; // null until loaded (Weapon::$turnsloaded = null)
@@ -328,46 +328,46 @@ export interface WeaponData extends ShipSystemData {
     usesCustomInterceptAllocation?: boolean; // set true by some subclasses
     volleyAnimation?: boolean; // set true by some subclasses
     // used by Weapon.prototype's own methods (through this): per-mode arrays and the values copied out of them
-    autoFireOnlyArray?: Record<string, Any>; // map:24
+    autoFireOnlyArray?: PhpMap<Any>; // map:24
     autoHitArray?: Any; // provisional: set per firing mode by updateFiringModeData
-    ballisticInterceptArray?: Record<string, Any>; // map:2333
-    calledShotModArray?: Record<string, Any>; // map:2333
-    canSplitShotsArray?: Record<string, Any>; // map:1784
-    canTargetAlliesArray?: Record<string, Any>; // map:60
-    defaultShotsArray?: Record<string, Any>; // map:670
-    distanceRangeArray?: Record<string, Any>; // map:2333
+    ballisticInterceptArray?: PhpMap<Any>; // map:2333
+    calledShotModArray?: PhpMap<Any>; // map:2333
+    canSplitShotsArray?: PhpMap<Any>; // map:1784
+    canTargetAlliesArray?: PhpMap<Any>; // map:60
+    defaultShotsArray?: PhpMap<Any>; // map:670
+    distanceRangeArray?: PhpMap<Any>; // map:2333
     dmgEquation?: string; // str:164
-    dmgEquationArray?: Record<string, Any>; // map:16; array:148
+    dmgEquationArray?: PhpMap<Any>; // map:16; array:148
     doNotIntercept?: boolean; // bool:3696
-    doNotInterceptArray?: Record<string, Any>; // map:2333
+    doNotInterceptArray?: PhpMap<Any>; // map:2333
     grouping?: Any; // provisional: set per firing mode by updateFiringModeData
-    groupingArray?: Record<string, Any>; // map:176
-    gunsArray?: Record<string, Any>; // map:308
-    hextargetArray?: Record<string, Any>; // map:2373
+    groupingArray?: PhpMap<Any>; // map:176
+    gunsArray?: PhpMap<Any>; // map:308
+    hextargetArray?: PhpMap<Any>; // map:2373
     hidetarget?: boolean; // bool:349
-    hidetargetArray?: Record<string, Any>; // map:2333
-    ignoreAllEWArray?: Record<string, Any>; // map:16
-    ignoreJinkingArray?: Record<string, Any>; // map:16
+    hidetargetArray?: PhpMap<Any>; // map:2333
+    ignoreAllEWArray?: PhpMap<Any>; // map:16
+    ignoreJinkingArray?: PhpMap<Any>; // map:16
     maxX?: number; // int:164
-    maxXArray?: Record<string, Any>; // map:16; array:148
-    noLockPenaltyArray?: Record<string, Any>; // map:2355
+    maxXArray?: PhpMap<Any>; // map:16; array:148
+    noLockPenaltyArray?: PhpMap<Any>; // map:2355
     priority: number; // int:11515
     priorityAF: number; // int:11515
-    priorityAFArray: Record<string, Any>; // map:13506
-    priorityArray?: Record<string, Any>; // map:3170
+    priorityAFArray: PhpMap<Any>; // map:13506
+    priorityArray?: PhpMap<Any>; // map:3170
     raking: number; // int:11515
-    rakingArray?: Record<string, Any>; // map:94
+    rakingArray?: PhpMap<Any>; // map:94
     rangeDamagePenalty?: Any; // provisional: set per firing mode by updateFiringModeData
     rangeDamagePenaltyArray?: Any; // provisional: set per firing mode by updateFiringModeData
     rngNoPenalty?: number; // int:164
-    rngNoPenaltyArray?: Record<string, Any>; // map:16; array:148
+    rngNoPenaltyArray?: PhpMap<Any>; // map:16; array:148
     rngNormalPenalty?: number; // int:164
-    rngNormalPenaltyArray?: Record<string, Any>; // map:16; array:148
+    rngNormalPenaltyArray?: PhpMap<Any>; // map:16; array:148
     shotsArray?: Any; // provisional: set per firing mode by updateFiringModeData
-    specialHitChanceCalculationArray?: Record<string, Any>; // map:2333
-    specialRangeCalculationArray?: Record<string, Any>; // map:2333
+    specialHitChanceCalculationArray?: PhpMap<Any>; // map:2333
+    specialRangeCalculationArray?: PhpMap<Any>; // map:2333
     uninterceptable?: boolean; // bool:1994
-    uninterceptableArray?: Record<string, Any>; // map:2385
+    uninterceptableArray?: PhpMap<Any>; // map:2385
 }
 
 /** A fighter craft: one member of a flight. */

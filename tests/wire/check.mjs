@@ -23,10 +23,12 @@ if (!existsSync(corpus)) {
 }
 const schema = JSON.parse(readFileSync(path.join(root, 'tools/wire/wire.schema.json'), 'utf8'));
 
-// PhpMap<T> (types/ship.ts) arrives as [] when empty (json_encode of an empty PHP array); the type comment says so
-// and every reader copes (indexing [] gives undefined). Accepted here, so the list shows only the other mismatches.
+// PhpMap<T> (types/ship.ts) is a PHP array: json_encode sends a list when its keys are 0..n ([] when empty) and an
+// object otherwise; the type comment says so and the readers index it either way. PhpObject<T> (a PHP array with
+// named keys) is an object, or [] when empty.
 for (const [name, def] of Object.entries(schema.definitions)) {
-    if (name.startsWith('PhpMap<')) schema.definitions[name] = { anyOf: [def, { type: 'array', maxItems: 0 }] };
+    if (name.startsWith('PhpMap<')) schema.definitions[name] = { anyOf: [def, { type: 'array', items: def.additionalProperties ?? {} }] };
+    if (name.startsWith('PhpObject<')) schema.definitions[name] = { anyOf: [def, { type: 'array', maxItems: 0 }] };
 }
 schema.$id = 'wire';
 const ajv = new Ajv({ allErrors: true, strict: false });

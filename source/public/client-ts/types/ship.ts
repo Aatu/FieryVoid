@@ -27,7 +27,15 @@ import { valuesOf } from '../model/accessors';
  */
 // TYPE-ODDITY: these arrive as `[]` when empty (PHP json_encode of an empty array); indexing that by id gives
 // undefined just as an empty object would, so the client never notices.
+// A PHP array keyed 0..n (a firing mode's figures, a hit chart by location) arrives as a JSON list; indexing it by
+// number reads the same as the object would.
 export type PhpMap<T> = Record<string, T>;
+
+/**
+ * A PHP associative array with named keys (gamedata.rules): an object, or `[]` when it is empty. Typed as the
+ * object; on `[]` every field read is undefined, which the readers take as "not set".
+ */
+export type PhpObject<T> = T;
 
 /** One outer section of a ship (`outerSections[]`): its location, its arc and whether called shots may aim at it. */
 export interface OuterSection {

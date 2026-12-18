@@ -72,8 +72,9 @@ class ShipPayload
                     $move["value"] ?? 0,
                     $move["at_initiative"] ?? false
                 );
-                $movement->requiredThrust = $move["requiredThrust"] ?? 0;
-                $movement->assignedThrust = $move["assignedThrust"] ?? 0;
+                //Defaults as MovementOrder's own (a posted move without them used to become int 0)
+                $movement->requiredThrust = $move["requiredThrust"] ?? array(0, 0, 0, 0, 0);
+                $movement->assignedThrust = $move["assignedThrust"] ?? array();
                 //Carry the 'forced' flag through the POST (Gravitic Augmenter free jinks are
                 //marked forced=true). submitMovement skips forced moves so they never persist -
                 //they are re-added transiently every load. Without this whitelist the flag is
