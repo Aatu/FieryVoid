@@ -3,13 +3,15 @@ declare(strict_types=1);
 // Counts what the strict-types conversion still has to do across source/server, leaving out the
 // per-faction ship data directories (source/server/model/ships/<faction>/), but keeping the
 // ship base classes directly in model/ships (ShipClasses.php, FighterFlight.php, ...).
-// Usage: php scripts/untyped-count.php [--files] [path ...]
+// Usage: php scripts/untyped-count.php [--files] [--all] [path ...]
 //   --files  also lists per-file counts (worst first)
+//   --all    includes the per-faction ship data directories
 //   path     count only these files / directories instead of source/server
 $root = dirname(__DIR__);
 $args = array_slice($argv, 1);
 $perFile = in_array('--files', $args, true);
-$paths = array_values(array_filter($args, fn($a) => $a !== '--files'));
+$all = in_array('--all', $args, true);
+$paths = array_values(array_filter($args, fn($a) => $a !== '--files' && $a !== '--all'));
 if ($paths === []) $paths = [$root . '/source/server'];
 
 $files = [];
@@ -19,7 +21,7 @@ foreach ($paths as $p) {
     foreach ($it as $f) {
         if ($f->getExtension() !== 'php') continue;
         $path = $f->getPathname();
-        if (preg_match('#/source/server/model/ships/[^/]+/#', $path)) continue; // faction data
+        if (!$all && preg_match('#/source/server/model/ships/[^/]+/#', $path)) continue; // faction data
         $files[] = $path;
     }
 }

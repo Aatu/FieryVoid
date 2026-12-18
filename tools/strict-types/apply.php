@@ -266,6 +266,24 @@ function terminates(array $stmts): bool
 
 $fev = $db['functions'];
 $pev = $db['properties'];
+$wev = $db['writes'] ?? []; // write-site evidence: "source/server/..php:line" => ["Class::$prop" => kinds] (TypeRec::w)
+/* A redeclaration no run instantiated holds its default until a write changes it, and every write is judged by the
+   static rule or its write-site evidence: so its literal default is its evidence, when its family has runtime evidence. */
+foreach ($classes as $lc => $c) {
+    foreach ($c['props'] as $name => $p) {
+        if ($p->isStatic() || count($p->props) !== 1 || isset($pev[$c['name'] . '::$' . $name])) continue;
+        $dk = defaultKind($p->props[0]->default);
+        if ($dk === false) continue;
+        $anc = ancestors($classes, $lc);
+        $root = $anc ? end($anc) : $lc;
+        foreach (array_merge([$root], descendants($children, $root)) as $a) {
+            if (isset($classes[$a]['props'][$name]) && !empty($pev[$classes[$a]['name'] . '::$' . $name])) {
+                $pev[$c['name'] . '::$' . $name] = [$dk ?? 'null' => 0];
+                break;
+            }
+        }
+    }
+}
 require __DIR__ . '/assign.php';
 for ($pass = 0; $pass < 2; $pass++) { // the second pass infers with the joined evidence (a parameter made int|float by a call site)
 $static = new StAssign($classes, $children, $fev, $asts);
@@ -351,7 +369,7 @@ $retPlan = function (string $id) use (&$retPlan, &$retMemo, $decl, $declOf, $cla
 
 $edits = []; // file => [[pos, len, text]]
 $stats = ['params' => 0, 'returns' => 0, 'void' => 0, 'props' => 0];
-$report = [];
+$report = []; $blockers = []; // "root::$prop" => [[site|null, cause], ...] (ST_BLOCKERS)
 $noReturnType = ['__construct', '__destruct', '__clone'];
 
 foreach ($decl as $id => $d) {
@@ -459,6 +477,7 @@ foreach ($classes as $lc => $c) {
     if (!$isTarget($c['file'])) continue;
     foreach ($c['props'] as $name => $p) {
         if ($p->type !== null || $p->isStatic() || count($p->props) !== 1) continue;
+        if ($lc === 'dbmanager') continue; // the snapshot tests set $connection by reflection (a TapeConnection)
         $family = [];
         $anc = ancestors($classes, $lc);
         $root = $anc ? end($anc) : $lc; // the whole hierarchy: siblings' redeclarations must match the parent's type too
@@ -466,18 +485,24 @@ foreach ($classes as $lc => $c) {
             if (isset($classes[$a]['props'][$name])) $family[$a] = $classes[$a]['props'][$name];
         }
         $kinds = []; $ok = true;
+        $famId = "$root::\$$name";
         foreach ($family as $a => $fp) {
             $ev = $pev[$classes[$a]['name'] . '::$' . $name] ?? null;
-            if ($ev === null || !$isTarget($classes[$a]['file']) || $fp->type !== null || $fp->isStatic() || count($fp->props) !== 1) { $ok = false; break; }
+            if ($ev === null || !$isTarget($classes[$a]['file']) || $fp->type !== null || $fp->isStatic() || count($fp->props) !== 1) {
+                $ok = false;
+                $blockers[$famId] ??= [[null, $ev === null ? 'no evidence (' . $classes[$a]['name'] . ')' : ($fp->type !== null ? 'redeclaration typed already' : 'not in targets / static / grouped')]];
+                break;
+            }
             $dk = defaultKind($fp->props[0]->default);
-            if ($dk === false) { $ok = false; break; }
+            if ($dk === false) { $ok = false; $blockers[$famId] ??= [[null, 'non-literal default']]; break; }
             $kinds[$dk ?? 'null'] = 1;
             foreach ($ev as $k => $n) $kinds[$k] = 1;
         }
         if (!$ok || !isset($family[$lc])) continue;
         $t = typeFor($classes, $kinds);
-        if ($t === null) continue;
+        if ($t === null) { $blockers[$famId] ??= [[null, 'no type for kinds ' . implode(',', array_keys($kinds))]]; continue; }
         if ($sp = $static->propProblems($lc, $name, $t)) { // an assignment of unknown kind, or a dynamic name
+            $blockers[$famId] ??= $static->propProblems($lc, $name, $t, true);
             $report[] = "untyped {$c['name']}::\$$name ($t): static: " . implode('; ', array_slice($sp, 0, 3));
             continue;
         }
@@ -502,6 +527,33 @@ foreach ($edits as $file => $e) {
     if (!$dry) file_put_contents($file, $new);
 }
 if ($reportFile) file_put_contents($reportFile, implode("\n", $report) . "\n");
+if ($bf = getenv('ST_BLOCKERS')) { // the blocker report: what keeps untyped property families untyped
+    $byCause = []; $bySite = []; $siteCause = []; $declOf = [];
+    foreach ($blockers as $fam => $list) {
+        $causes = [];
+        foreach ($list as [$w, $cause]) {
+            $cc = preg_replace(['/^(evidence|kinds|unknown receiver:) .*/', '/^no evidence .*/', '/^no type for kinds .*/'], ['$1 does not fit', 'no evidence for a redeclaration', 'no type for the kinds'], $cause);
+            $causes[$cc] = 1;
+            if ($w !== null) { $bySite[$w][$fam] = 1; $siteCause[$w][$cc] = 1; }
+        }
+        [$rl, $pn] = explode('::$', $fam);
+        $nDecl = 0;
+        foreach (array_merge([$rl], descendants($children, $rl)) as $d) if (isset($classes[$d]['props'][$pn]) && $classes[$d]['props'][$pn]->type === null) $nDecl++;
+        $declOf[$fam] = $nDecl;
+        foreach ($causes as $cc => $_) { $byCause[$cc][0] = ($byCause[$cc][0] ?? 0) + 1; $byCause[$cc][1] = ($byCause[$cc][1] ?? 0) + $nDecl; }
+    }
+    uasort($byCause, fn($a, $b) => $b[1] <=> $a[1]);
+    $wt = fn($fams) => array_sum(array_map(fn($f) => $declOf[$f], array_keys($fams)));
+    uasort($bySite, fn($a, $b) => $wt($b) <=> $wt($a));
+    $o = [count($blockers) . " untyped property families, " . array_sum($declOf) . " untyped declarations\n-- per cause: families, declarations (a family can have several causes):"];
+    foreach ($byCause as $cc => [$n, $nd]) $o[] = sprintf("%6d %6d  %s", $n, $nd, $cc);
+    $o[] = "-- sites blocking the most declarations: declarations, families:";
+    foreach (array_slice($bySite, 0, 80, true) as $w => $fams) $o[] = sprintf("%6d %4d  %-58s %s  e.g. %s", $wt($fams), count($fams), $w, implode('/', array_keys($siteCause[$w])), implode(' ', array_slice(array_keys($fams), 0, 4)));
+    $o[] = "-- families by declarations:";
+    arsort($declOf);
+    foreach (array_slice($declOf, 0, 40, true) as $f => $n) $o[] = sprintf("%6d  %s: %s", $n, $f, implode('; ', array_map(fn($x) => ($x[0] ?? '') . ' ' . $x[1], array_slice($blockers[$f], 0, 3))));
+    file_put_contents($bf, implode("\n", $o) . "\n");
+}
 if (getenv("ST_DUMP")) { foreach ($static->dynamic as $c => $w) echo "dynamic-name writes on $c: ", implode(" ", array_unique($w)), "\n"; } // ST_DUMP=1: where the dynamic-name rule bites
 printf("%d of %d methods in the targets were called by the tests; typed %d params, %d returns, %d void, %d properties%s\n",
     $withEv, $members, $stats['params'], $stats['returns'], $stats['void'], $stats['props'], $dry ? ' (dry run)' : '');

@@ -75,5 +75,18 @@ apply.php and `--check` also read every assignment in source/server (header of a
   Strip + re-apply until `--check` shows 0 (a strip of a family can change what the next run infers).
 `ST_DUMP=1` prints the dynamic-name writes the rule found.
 
+## Write-site evidence (2026-12-18)
+
+instrument.php also wraps every property write in source/server (`=`, compound ops, `=&`, `++`/`--`, element writes,
+calls passing a property to a by-reference parameter of a built-in or of an own function that has one, and dynamic
+names `$this->$n`) as `\TypeRec::w('<file>:<line>', <write>, fn() => [<receiver>, <name>])`; the recorder reads the
+property after the write by reflection and counts its kind under the site and the property's declaring class
+(types.json "writes"; merge.php also adds them to "properties"). The static rule then judges a site of unknown kind,
+on an unknown receiver or with a dynamic name by what it wrote into the family when it ran (a site that ran but never
+wrote the family does not count); a site that never ran still blocks. A redeclaration no run instantiated takes its
+literal default as evidence when its family has runtime evidence. DBManager is skipped (the tests set $connection by
+reflection). `ST_BLOCKERS=<file>` on an apply run writes the blocker report (untyped property families by cause and
+by blocking site, weighted by declarations). Not covered: foreach / list() targets, receivers with side effects.
+
 Then: `php -l` the files, run the four suites, the static ship generation, and commit only when all are green. A
 TypeError there means the evidence missed a path: record a game that reaches it, or leave the member untyped.

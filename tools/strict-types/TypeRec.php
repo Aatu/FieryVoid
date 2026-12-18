@@ -25,13 +25,18 @@ final class TypeRec
         return 'other';
     }
 
-    /** Entry of $key with the declared parameters' values (null for a parameter not instrumented). */
-    public static function a(string $key, ?object $self, array $args): void
+    private static function reg(): void
     {
         if (!self::$registered) {
             self::$registered = true;
             register_shutdown_function([self::class, 'dump']);
         }
+    }
+
+    /** Entry of $key with the declared parameters' values (null for a parameter not instrumented). */
+    public static function a(string $key, ?object $self, array $args): void
+    {
+        self::reg();
         $e = &self::$f[$key];
         if ($e === null) $e = ['c' => 0, 'p' => [], 'r' => []];
         $e['c']++;
@@ -55,6 +60,36 @@ final class TypeRec
         return $v;
     }
 
+    /** @var array<string, array<string, array<string,int>>> write-site evidence: site => "DeclaringClass::$prop" => kinds */
+    public static array $w = [];
+    /** @var array<string, ReflectionProperty|false> */
+    private static array $rp = [];
+
+    /** A write to a property at $site (instrument.php wraps the whole write expression): $v is the expression's value,
+        returned unchanged; $recv gives [object, property name] again, so the property's value after the write is read
+        (compound ops, ++/--, element writes and by-reference calls included). */
+    public static function w(string $site, mixed $v, \Closure $recv): mixed
+    {
+        self::reg();
+        self::$w[$site] ??= [];
+        try {
+            [$o, $n] = $recv();
+            if (!is_object($o) || !is_string($n)) return $v;
+            $k = get_class($o) . '::' . $n;
+            if (!isset(self::$rp[$k])) {
+                $rc = new ReflectionClass($o);
+                self::$rp[$k] = $rc->hasProperty($n) && !$rc->getProperty($n)->isStatic() ? $rc->getProperty($n) : false;
+            }
+            $rp = self::$rp[$k];
+            if ($rp === false || !$rp->isInitialized($o)) return $v;
+            $pid = $rp->getDeclaringClass()->getName() . '::$' . $n;
+            $t = self::t($rp->getValue($o));
+            self::$w[$site][$pid][$t] = (self::$w[$site][$pid][$t] ?? 0) + 1;
+        } catch (\Throwable $e) {
+        }
+        return $v;
+    }
+
     public static function dump(): void
     {
         $props = [];
@@ -71,6 +106,6 @@ final class TypeRec
         $dir = getenv('FV_TYPEREC_OUT') ?: '/tmp/fvtypes/out';
         if (!is_dir($dir)) @mkdir($dir, 0777, true);
         @file_put_contents($dir . '/' . getmypid() . '-' . bin2hex(random_bytes(4)) . '.json',
-            json_encode(['f' => self::$f, 'p' => $props]));
+            json_encode(['f' => self::$f, 'p' => $props, 'w' => self::$w]));
     }
 }

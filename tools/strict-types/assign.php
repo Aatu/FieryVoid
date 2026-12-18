@@ -77,6 +77,25 @@ final class StAssign
         foreach ($asts as $file => $ast) $this->walk($ast, null, null, $file);
     }
 
+    public static function rel(string $file): string
+    {
+        $i = strpos($file, '/source/server/');
+        return $i === false ? basename($file) : substr($file, $i + 1);
+    }
+
+    /** Why a value's kind is unknown (the blocker report): array read, untyped call, ... */
+    private static function cause(?Expr $e): string
+    {
+        while ($e instanceof Expr\Ternary || $e instanceof Expr\BinaryOp\Coalesce) $e = $e instanceof Expr\Ternary ? $e->else : $e->right;
+        return match (true) {
+            $e instanceof Expr\ArrayDimFetch => 'array read',
+            $e instanceof Expr\FuncCall, $e instanceof Expr\MethodCall, $e instanceof Expr\StaticCall, $e instanceof Expr\NullsafeMethodCall => 'untyped call',
+            $e instanceof Expr\Variable => 'local of unknown kind',
+            $e instanceof Expr\PropertyFetch, $e instanceof Expr\NullsafePropertyFetch, $e instanceof Expr\StaticPropertyFetch => 'property read',
+            default => 'other expression',
+        };
+    }
+
     public static function typeText(Node $t): string
     {
         if ($t instanceof Node\NullableType) return '?' . self::typeText($t->type);
@@ -112,7 +131,7 @@ final class StAssign
             $fn = $n;
             if ($n instanceof Node\Stmt\Function_) $class = null;
         }
-        $where = basename($file) . ':' . $n->getStartLine();
+        $where = self::rel($file) . ':' . $n->getStartLine(); // the site key of the write-site evidence (instrument.php)
         $ctx = [$class, $fn];
         if ($n instanceof Expr\Assign || $n instanceof Expr\AssignOp || $n instanceof Expr\AssignRef) {
             $this->target($n->var, $n, $ctx, $where);
@@ -157,13 +176,13 @@ final class StAssign
         return $out;
     }
 
-    private function add(array $cls, ?string $name, ?array $kinds, string $where, Expr $rhs = null): void
+    private function add(array $cls, ?string $name, ?array $kinds, string $where, string $cause = ''): void
     {
         if ($name === null) {
             foreach ($cls as $c) $this->dynamic[$c][] = $where;
             return;
         }
-        foreach ($cls as $c) $this->props["$c::$name"][] = [$kinds, $where];
+        foreach ($cls as $c) $this->props["$c::$name"][] = [$kinds, $where, $kinds === null ? $cause : ''];
     }
 
     private function target(Expr $t, ?Expr $op, array $ctx, string $where): void
@@ -187,10 +206,10 @@ final class StAssign
         }
         if ($elem && $name === null) return; // element write through a dynamic name: keeps the kind (Officers::addPiercingMode writes only into arrays it checked)
         if ($elem) { $this->add($cls, $name, ['array' => 1], $where); return; }
-        if ($op === null || $op instanceof Expr\AssignRef) { $this->add($cls, $name, null, $where); return; }
+        if ($op === null || $op instanceof Expr\AssignRef) { $this->add($cls, $name, null, $where, $op ? 'by-ref' : 'foreach/list target'); return; }
         if ($op instanceof Expr\Assign) {
             if ($name === null && self::sameNameCopy($fetch->name, $op->expr)) return;
-            $this->add($cls, $name, $this->kinds($op->expr, $ctx, false), $where);
+            $this->add($cls, $name, $this->kinds($op->expr, $ctx, false), $where, self::cause($op->expr));
             return;
         }
         // compound: the current value's kinds (the property's own type, or the evidence of the class) with the operand
@@ -205,7 +224,7 @@ final class StAssign
             $k = $cur === null ? null : $cur;
             if ($k !== null && isset($k['null'])) $k['int'] = 1;
         }
-        $this->add($cls, $name, $k, $where);
+        $this->add($cls, $name, $k, $where, 'compound op on unknown');
     }
 
     private function currentKinds(array $cls, ?string $name): ?array
@@ -274,7 +293,7 @@ final class StAssign
             }
             if ($byRef !== false && ($p = $this->propOf($a->value, $ctx)) !== null && $p[0]) {
                 $arrayFn = is_string($byRef) && (str_starts_with($byRef, 'array_') || in_array($byRef, ['sort', 'rsort', 'usort', 'uasort', 'uksort', 'ksort', 'krsort', 'asort', 'arsort', 'shuffle', 'natsort', 'natcasesort'], true));
-                $this->add($p[0], $p[1], $arrayFn || $p[2] ? ['array' => 1] : null, $where);
+                $this->add($p[0], $p[1], $arrayFn || $p[2] ? ['array' => 1] : null, $where, 'by-ref argument');
             }
         }
     }
@@ -584,20 +603,49 @@ final class StAssign
         return $found;
     }
 
-    /** Problems of a property type under the static rule: list of "where: kinds" ([] = fine). */
-    public function propProblems(string $lc, string $name, string $type): array
+    /** Kinds the write-site evidence recorded at $where for property $name of any class in $tree (lc set);
+        null when the site never ran, [] when it ran but never wrote this family. */
+    private function siteKinds(string $where, string $name, array $tree): ?array
+    {
+        $ev = $GLOBALS['wev'][$where] ?? null;
+        if ($ev === null) return null;
+        $out = [];
+        foreach ($ev as $pid => $kinds) {
+            [$c, $p] = explode('::$', $pid, 2);
+            if ($p === $name && isset($tree[strtolower($c)])) $out += $kinds;
+        }
+        return $out;
+    }
+
+    /** Problems of a property type under the static rule: list of "where: kinds" ([] = fine). A write site of unknown
+        kind, on an unknown receiver or with a dynamic name is judged by its write-site evidence when it ran. */
+    public function propProblems(string $lc, string $name, string $type, bool $causes = false): array
     {
         $anc = ancestors($this->classes, $lc);
         $root = $anc ? end($anc) : $lc;
         $tree = array_merge([$root], descendants($this->children, $root));
+        $treeSet = array_fill_keys($tree, true);
         $out = [];
+        $fits = function (array $kinds) use ($type): bool {
+            foreach (array_keys($kinds) as $kk) if (!stAccepts($this->classes, $type, $kk)) return false;
+            return true;
+        };
         foreach (array_merge($tree, ['*']) as $c) {
-            foreach ($this->dynamic[$c] ?? [] as $w) $out[] = "$w: dynamic name";
-            foreach ($this->props["$c::$name"] ?? [] as [$kinds, $w]) {
-                if ($kinds === null) { $out[] = "$w: unknown"; continue; }
-                foreach (array_keys($kinds) as $kk) {
-                    if (!stAccepts($this->classes, $type, $kk)) { $out[] = "$w: " . implode(',', array_keys($kinds)); break; }
+            foreach (array_unique($this->dynamic[$c] ?? []) as $w) {
+                $sk = $this->siteKinds($w, $name, $treeSet);
+                if ($sk === null) { $out[] = $causes ? [$w, 'dynamic name'] : "$w: dynamic name"; continue; }
+                if (!$fits($sk)) $out[] = $causes ? [$w, 'evidence ' . implode(',', array_keys($sk))] : "$w: dynamic name, seen " . implode(',', array_keys($sk));
+            }
+            foreach ($this->props["$c::$name"] ?? [] as [$kinds, $w, $cause]) {
+                if ($kinds === null || $c === '*') {
+                    $sk = $this->siteKinds($w, $name, $treeSet);
+                    if ($sk !== null) { // the site ran: what it wrote into this family (nothing: it writes other classes)
+                        if (!$sk) continue;
+                        $kinds = ($kinds ?? []) + $sk;
+                    }
                 }
+                if ($kinds === null) { $out[] = $causes ? [$w, $c === '*' ? "unknown receiver, $cause" : $cause] : "$w: unknown"; continue; }
+                if (!$fits($kinds)) $out[] = $causes ? [$w, ($c === '*' ? 'unknown receiver: ' : 'kinds: ') . implode(',', array_keys($kinds))] : "$w: " . implode(',', array_keys($kinds));
             }
         }
         return $out;
