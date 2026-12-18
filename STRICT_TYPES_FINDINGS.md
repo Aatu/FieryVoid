@@ -35,3 +35,32 @@ Progress is counted by `php scripts/untyped-count.php` (add `--files` for a per-
 - Not PHP: the file has no `<?php` tag and holds notes / pseudo-code (`public doFillSectionListWithStruct(...)`,
   `= ?;`). It is not in the autoload classmap and nothing includes it. Not converted; candidate for removal (the
   user decides).
+
+### ships/ShipClasses.php (return types only so far; parameters and properties not started)
+- 134 native return types added (60 void, plus bool/int/array/nullable class types), taken from the aava-php-docblocks
+  @return tags, only for methods whose name is declared nowhere else in source/server (so no override had to change).
+  The skip rule is by name, so it is conservative: unrelated classes with a same-named method also block it.
+- `declare(strict_types=1)` is on. The 4 replays and the class test are green, but they exercise only part of the
+  file: built-in calls with a numeric string (abs, round, max on DB values) on unexercised paths would now throw.
+  Worth a coverage check (tests/server/snapshot/coverage.php) before trusting it fully.
+- Return types left off on purpose (docblock type not honest at runtime, or the value may be a DB numeric string):
+  - `getSystemsByName()` returns null on one path though documented array; `doGetAttachSectionBearing()` too.
+  - `getSystemProtectingFromDamage()` documented ShipSystem|null but returns `-array_sum(...)` / `array_sum(...)`
+    numbers on some paths (likely bug or overloaded meaning).
+  - `isDisabled()` returns `1` / `-1` (documented bool): a bool return type would change the value.
+  - `getSpeed()`, `getLastTurnMoved()` return MovementOrder speed / turn, which may be numeric strings from the DB.
+  - `getEWbyType()`, `getOEWTargetNum()`, `getAllOffensiveEW()`, `getAllEWExceptDEW()` sum EW amounts (DB values).
+  - `getTurnDeployed()`, `getTurnPlaced()`, `getHitSection*()` / `getAttachSection()` location and profile results,
+    `getCommonIniModifiers()` (EdfExposure scale may be float), `getReinforcementArrivalIniModifier()`,
+    `clampChameleonFiringMode()`, `isElint()` (returns getSpecialAbilityValue, mixed), `hasPreFireWeaponsReady()`,
+    `isChameleonDisguisedFrom()`, `getVariableDamage()`, `getEffectiveForward/SideDefense()`,
+    `getArrivalOrderClaim()`, and the bool-property getters `isSkinDancer()`, `getCommandControl()`,
+    `getAdvancedArmor()`, `getHardAdvancedArmor()`, `getEMHardened()` (faction files may set 0/1).
+  - Docblock types `mixed`, `int|float|null`, `string|null` and methods with overrides outside the file
+    (stripForJson 194, onIndividualNotesLoaded 63, generateIndividualNotes 56, getInitiativebonus 49,
+    onConstructed 30, getDamageMod 14, ...) are still to do; those need the overrides typed in the same commit.
+
+## Test harness notes
+- Static ship generation (generateStaticShipFile.php) writes into source/public/static; to keep source/public
+  untouched it was run from a copy in the container's /tmp with its output paths sed-ed to /tmp/fvstatic and
+  `__DIR__` pointed at the worktree. It runs clean (92 JSON files, no warnings).
