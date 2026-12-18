@@ -33,7 +33,7 @@
 		protected array $possibleCriticals = array(14 => "ReducedRangeAntimatter", 19 => "ReducedDamageAntimatter", 25 => array("ReducedRangeAntimatter", "ReducedDamageAntimatter"));
 		
 		
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
 			$this->addTag('Weapon'); //needed to properly allocate hits on Vree ships, where most of these weapons are used
         }
@@ -68,7 +68,7 @@
 		}		
 		
 		//changing of Antimatter-specific attributes
-		public function changeFiringMode(int|string|null $newMode): void
+		public function changeFiringMode($newMode): void
 		{ //change parameters with mode change
 			parent::changeFiringMode($newMode);
 			$i = $this->firingMode;
@@ -129,7 +129,7 @@
         public string $animation = "bolt";
         public int|float $animationExplosionScale = 0.75;
 		
-        public $priority = 2; //fire early due to potential Flash damage
+        public int $priority = 2; //fire early due to potential Flash damage
         public $loadingtime = 3;
         public $fireControl = array(-6, 4, 4); // fighters, <=mediums, <=capitals 
 		
@@ -152,7 +152,7 @@
 		);	    
         
         
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
@@ -171,7 +171,7 @@ class AntiprotonGun extends AntimatterWeapon{
         public $name = "AntiprotonGun";
         public int|string|null $displayName = "Antiproton Gun";
 		public $iconPath = "AntiprotonGun.png";
-        public $priority = 6; //X+12 easily qualifies for heavy Standard weapon
+        public int $priority = 6; //X+12 easily qualifies for heavy Standard weapon
         public int|float $animationExplosionScale = 0.4;
 
         public $intercept = 2;
@@ -188,7 +188,7 @@ class AntiprotonGun extends AntimatterWeapon{
 		
 	
         
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
 			if ( $maxhealth == 0 ) $maxhealth = 8;
             if ( $powerReq == 0 ) $powerReq = 4;            
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -214,7 +214,7 @@ class AntiprotonGun extends AntimatterWeapon{
         public int|float $animationExplosionScale = 0.5;
 		public int|float $repairPriority = 6;//heavy AM weapons get a bit higher priority - this will be relevant for allocating hits by TAG, too
 		
-        public $priority = 7; //that's heavy Raking hit!
+        public int $priority = 7; //that's heavy Raking hit!
 		public array $priorityArray = array(1=>7, 2=>2); //heavy Raking in primary mode, Piercing in alternate mode
         public $raking = 10;
         public $loadingtime = 3;
@@ -233,10 +233,10 @@ class AntiprotonGun extends AntimatterWeapon{
 		public int $maxX = 20; //maximum value of X
 		public string $dmgEquation = '2X+16'; //to be able to automatically incorporate this into weapon description
 
-        public $fireControlArray = array( 1=>array(-2, 3, 5), 2=>array(null,-1, 1) ); // fighters, <mediums, <capitals 
+        public array $fireControlArray = array( 1=>array(-2, 3, 5), 2=>array(null,-1, 1) ); // fighters, <mediums, <capitals 
 		
         
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
 			if ( $maxhealth == 0 ) $maxhealth = 9;
             if ( $powerReq == 0 ) $powerReq = 8;            
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -258,7 +258,7 @@ class AntiprotonGun extends AntimatterWeapon{
         public $name = "AntiprotonDefender";
         public int|string|null $displayName = "Antiproton Defender";
 		public $iconPath = "AntiprotonDefender.png";
-        public $priority = 5; //that's Standard Medium hit!
+        public int $priority = 5; //that's Standard Medium hit!
         public int|float $animationExplosionScale = 0.3;
 
         public $intercept = 3;
@@ -274,7 +274,7 @@ class AntiprotonGun extends AntimatterWeapon{
         public $fireControl = array(4, 2, 2); // fighters, <mediums, <capitals 
 		
         
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
 			if ( $maxhealth == 0 ) $maxhealth = 4;
             if ( $powerReq == 0 ) $powerReq = 3;            
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -303,7 +303,7 @@ class AntiprotonGun extends AntimatterWeapon{
         //public $projectilespeed = 12;
         //public $animationWidth = 7;
         //public $trailLength = 7;
-        public $priority = 5;
+        public int $priority = 5;
 		public int|float $repairPriority = 6;//heavy AM weapons get a bit higher priority - this will be relevant for allocating hits by TAG, too
         
         public bool $ballistic = true;
@@ -321,7 +321,7 @@ class AntiprotonGun extends AntimatterWeapon{
         public $fireControl = array(-2, 2, 4); // fighters, <mediums, <capitals 
 		
         
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
 			if ( $maxhealth == 0 ) $maxhealth = 6;
             if ( $powerReq == 0 ) $powerReq = 7;            
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -349,7 +349,7 @@ class AntiprotonGun extends AntimatterWeapon{
 		//public $animationWidth = 2;
 		//public $trailLength = 10;
 
-		public $priority = 4;
+		public int $priority = 4;
 
 		public $loadingtime = 1;
 		public $shots = 2;
@@ -361,7 +361,7 @@ class AntiprotonGun extends AntimatterWeapon{
 		public string $damageType = "Standard"; 
 		public string $weaponClass = "Antimatter"; 
 
-		function __construct(int|array $startArc, int|float $endArc, int|float $nrOfShots = 2){ 
+		function __construct(int $startArc, int $endArc, int $nrOfShots = 2){ 
 			$this->shots = $nrOfShots;
 			$this->defaultShots = $nrOfShots;  
             $this->intercept = $nrOfShots;	      
@@ -390,7 +390,7 @@ class AntiprotonGun extends AntimatterWeapon{
         public string $animation = "bolt";
         public int|float $animationExplosionScale = 0.35; //this is borderline heavy weapon in its own right...               
         public $loadingtime = 2;
-		public $priority = 6;
+		public int $priority = 6;
 		public $shots = 1;		
             
         public int|float $rangePenalty = 2;
@@ -399,7 +399,7 @@ class AntiprotonGun extends AntimatterWeapon{
 		public string $damageType = "Standard"; 
 		public string $weaponClass = "Antimatter"; 
 
-        function __construct(int|array $startArc, int|float $endArc, int|float $shots = 1){
+        function __construct(int $startArc, int $endArc, int $shots = 1){
             $this->shots = $shots;
             $this->defaultShots = $shots;
             $this->intercept = $shots;	
@@ -422,7 +422,7 @@ class AntiprotonGun extends AntimatterWeapon{
         public string $animation = "bolt";
         public int|float $animationExplosionScale = 0.35; //this is borderline heavy weapon in its own right...                
         public $loadingtime = 2;
-		public $priority = 6;
+		public int $priority = 6;
 		public $shots = 1;		
             
         public int|float $rangePenalty = 2;
@@ -508,7 +508,7 @@ class AntiprotonGun extends AntimatterWeapon{
 		
 		public int|float $repairPriority = 6;//heavy AM weapons get a bit higher priority - this will be relevant for allocating hits by TAG, too 
 		
-        public $priority = 2; 
+        public int $priority = 2; 
 		public array $priorityArray = array(1=>2, 2=>7, 3=>2); //Shredder affects every unit in range, while Piercing affects all sections in its path - both should be fired very early
         public $raking = 10;
         public $loadingtime = 3;
@@ -544,7 +544,7 @@ class AntiprotonGun extends AntimatterWeapon{
         public bool $ignoreJinking = true; //Shredder completely ignores jinking when calculating hit chance 
 		public array $ignoreJinkingArray = array(1=>true, 2=>false, 3=>false); 
 		
-        public $fireControlArray = array( 1=>array(0,0,0), 2=>array(-2, 3, 5), 3=>array(null,-1, 1) ); // fighters, <mediums, <capitals 
+        public array $fireControlArray = array( 1=>array(0,0,0), 2=>array(-2, 3, 5), 3=>array(null,-1, 1) ); // fighters, <mediums, <capitals 
 		//the Shredder mode has its own hit calculation: its 0/0/0 is never raised - no Gunsights, Gunner, Turret Officer or any other (Weapon::hasFixedFireControl)
 		protected array $fixedFireControlModes = array(1);
 		
@@ -579,7 +579,7 @@ class AntiprotonGun extends AntimatterWeapon{
 			$this->data["Special"] .= '<br>Can also fire as an Antimatter Cannon.';
         }
         
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
 			if ( $maxhealth == 0 ) $maxhealth = 10;
             if ( $powerReq == 0 ) $powerReq = 8;            
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -765,7 +765,7 @@ class AntiprotonGun extends AntimatterWeapon{
 
 		public int $factionAge = 4;//Ancient weapon, which sometimes has consequences!
 		
-        public $priority = 2; 
+        public int $priority = 2; 
         public $loadingtime = 1;
 		public int|float $rangePenalty = 0.33; //-1/hex base penalty
         
@@ -782,7 +782,7 @@ class AntiprotonGun extends AntimatterWeapon{
 
         public $fireControl = array(5, 5, 5); // fighters, <mediums, <capitals 
         
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
 			if ( $maxhealth == 0 ) $maxhealth = 20;
             if ( $powerReq == 0 ) $powerReq = 8;            
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -810,7 +810,7 @@ class AntiprotonGun extends AntimatterWeapon{
 
 		public int $factionAge = 4;//Ancient weapon, which sometimes has consequences!
 		
-        public $priority = 8; //that's heavy Raking hit!
+        public int $priority = 8; //that's heavy Raking hit!
 		public array $priorityArray = array(1=>8, 2=>2); //heavy Raking in primary mode, Piercing in alternate mode
         public $raking = 20;
         public $loadingtime = 2;
@@ -829,10 +829,10 @@ class AntiprotonGun extends AntimatterWeapon{
 		public int $maxX = 999; //maximum value of X
 		public string $dmgEquation = '4X+20'; //to be able to automatically incorporate this into weapon description
 
-        public $fireControlArray = array( 1=>array(0, 4, 5), 2=>array(null,0, 1) ); // fighters, <mediums, <capitals 
+        public array $fireControlArray = array( 1=>array(0, 4, 5), 2=>array(null,0, 1) ); // fighters, <mediums, <capitals 
 		
         
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
 			if ( $maxhealth == 0 ) $maxhealth = 12;
             if ( $powerReq == 0 ) $powerReq = 4;            
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);

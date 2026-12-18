@@ -1663,7 +1663,7 @@ class AIView
     /* Read ($restore null) or put back a target's section bookkeeping for one shooter:
        array(had a cached section, that section, the expected-damage table). Both live on BaseShip,
        one protected and one private, hence the bound closure. */
-    private static function bookkeeping(BaseShip $target, int $shooterId, ?array $restore = null): array
+    private static function bookkeeping(BaseShip $target, ?int $shooterId, ?array $restore = null): array
     {
         $access = function ($shooterId, $restore) {
             if ($restore === null) {
@@ -2625,7 +2625,7 @@ class AIView
     }
 
     //Does the page price $weapon at $target in $mode at 0 for its sustained sequence (sustainedTargets): another unit, or another mode?
-    public function sustainRefuses(Weapon $weapon, BaseShip $target, int $mode): bool
+    public function sustainRefuses(Weapon $weapon, BaseShip $target, ?int $mode): bool
     {
         $kept = $this->sustainedTargets($weapon);
         if (count($kept) == 0) return false;

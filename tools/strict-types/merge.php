@@ -2,11 +2,13 @@
 /* Sums the recorder's per-process dumps into one types database:  php merge.php <dump dir> <types.json>
  * {"functions": {"Class::method": {"calls": n, "params": [{"int": n, "numstr": n, ...}, ...], "return": {...}}},
  *  "properties": {"Class::$prop": {"int": n, ...}},
+ *  "propElems": {"Class::$prop": {"int": 1, "ShipSystem": 1, ...}} (element kinds of array values, sampled: the first 16
+ *  elements, objects lifted to their root class; likewise "paramElems" [i => kinds] and "returnElems" per function),
  *  "writes": {"source/server/<file>:<line>": {"DeclaringClass::$prop": {"int": n, ...}}}}  (write-site evidence; its
  *  kinds also join "properties")
  * Type names: int, float, string (not numeric), numstr (numeric string), bool, null, array, other, or a class name. */
 [$self, $dir, $outFile] = $argv + [null, null, null];
-$f = []; $p = []; $w = [];
+$f = []; $p = []; $w = []; $pe = [];
 foreach (glob("$dir/*.json") as $file) {
     $d = json_decode(file_get_contents($file), true);
     foreach ($d['f'] as $k => $e) {
@@ -15,9 +17,12 @@ foreach (glob("$dir/*.json") as $file) {
         $t['calls'] += $e['c'];
         foreach ($e['p'] as $i => $types) foreach ($types as $ty => $n) $t['params'][$i][$ty] = ($t['params'][$i][$ty] ?? 0) + $n;
         foreach ($e['r'] as $ty => $n) $t['return'][$ty] = ($t['return'][$ty] ?? 0) + $n;
+        foreach ($e['pe'] ?? [] as $i => $types) foreach ($types as $ty => $_) $t['paramElems'][$i][$ty] = 1;
+        foreach ($e['re'] ?? [] as $ty => $_) $t['returnElems'][$ty] = 1;
         unset($t);
     }
     foreach ($d['p'] as $k => $types) foreach ($types as $ty => $n) $p[$k][$ty] = ($p[$k][$ty] ?? 0) + $n;
+    foreach ($d['pe'] ?? [] as $k => $types) foreach ($types as $ty => $_) $pe[$k][$ty] = 1;
     foreach ($d['w'] ?? [] as $site => $props) {
         $w[$site] ??= [];
         foreach ($props as $k => $types) foreach ($types as $ty => $n) {
@@ -26,6 +31,6 @@ foreach (glob("$dir/*.json") as $file) {
         }
     }
 }
-ksort($f); ksort($p); ksort($w);
-file_put_contents($outFile, json_encode(['functions' => $f, 'properties' => $p, 'writes' => $w], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+ksort($f); ksort($p); ksort($w); ksort($pe);
+file_put_contents($outFile, json_encode(['functions' => $f, 'properties' => $p, 'writes' => $w, 'propElems' => $pe], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
 echo count($f) . " functions and " . count($p) . " properties observed, " . count($w) . " property write sites ran\n";

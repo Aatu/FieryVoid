@@ -2289,7 +2289,7 @@ class Enhancements{
 	   division - so an exact answer is never pushed up a point by a float (1000/15 x 0.75 is
 	   50.000000000000007 in floats).
 	   ⚠️ The lobby never recomputes it: the buy dialog reads the list from the offer tuple (index 8). */
-	public static function profileCoatingPrices(int $unitCost, int $forwardDefense, int $sideDefense): ?array{
+	public static function profileCoatingPrices(int|float $unitCost, int|float $forwardDefense, int|float $sideDefense): ?array{
 		$sumHalves = (int)round(($forwardDefense + $sideDefense) * 2);
 		if($sumHalves <= 0) return null;
 		$cents = max(0, (int)round($unitCost * 100));

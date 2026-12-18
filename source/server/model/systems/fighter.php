@@ -1,11 +1,11 @@
 <?php
 	class Fighter extends ShipSystem{
 		public ?int $flightid = null;
-		public $location = 0;
-		public $id;
+		public ?int $location = 0;
+		public $id = null;
 		public $armour;
-		public $maxhealth;
-		public $powerReq;
+		public int|float|null $maxhealth = null;
+		public ?int $powerReq = null;
 		public $output;
 		public $name;
 		public int|string|null $displayName = null;
@@ -13,7 +13,7 @@
 		public int|float $outputMod = 0;
 		public int|bool $boostable = false;
 		public $power = array();
-		public $data = array();
+		public array $data = array();
 		public array $critData = array();
 		public bool $fighter = true;
 		public array $systems = array();
@@ -75,7 +75,7 @@
 		public array $criticals = array();
 		
 		
-		function __construct(int|string|array|null $name, int|float|array $armour, int|float $maxhealth, int $flight){
+		function __construct(?string $name, array $armour, int $maxhealth, ?int $flight){
 			parent::__construct($armour, $maxhealth, 0, 0 );
 
                     $this->name = $name;
@@ -97,7 +97,7 @@
 		   Private, like the other two: nothing here reaches the client (BaseShip already sends the
 		   finished combatValue) and a public property would be written into every fighter of every
 		   static blueprint. */
-		private $preJumpValue = 0;
+		private int|float|string|null $preJumpValue = 0;
 
 		public function getCVBeforeJump(){
 			return $this->preJumpValue;
@@ -240,7 +240,7 @@
             return null;
         }
         
-        public function isDisengaged(int|string|bool $turn){
+        public function isDisengaged($turn){
             if ($this->hasCritical("DisengagedFighter", $turn))
 				return true;
         }
@@ -251,14 +251,14 @@
          * but distinct so the flight window can render DOCKED separately
          * from DISENGAGED, and the replay audit trail isn't ambiguous.
          */
-        public function isDocked(int|string|bool|null $turn){
+        public function isDocked($turn){
             if ($this->hasCritical("DockedFighter", $turn))
 				return true;
         }
 
         /* Hangar Ops Stage 21.7: left this (docked) flight via a partial launch —
          * now on its own "- Split" row. Gone from this flight, like docked/disengaged. */
-        public function isSplitLaunched(int|string|bool|null $turn){
+        public function isSplitLaunched($turn){
             if ($this->hasCritical("SplitLaunchedFighter", $turn))
 				return true;
         }
@@ -341,7 +341,7 @@ public function setSystemDataWindow(int|string|null $turn): void{
 	}
 		
 		
-		public function isOfflineOnTurn(int|string|null $turn = null): bool{
+		public function isOfflineOnTurn(int|float|string|null $turn = null): bool{
 			return false;
 		}
 		

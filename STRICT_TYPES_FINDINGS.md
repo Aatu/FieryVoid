@@ -334,3 +334,37 @@ Where the value comes from, as far as the callers show; not fixed. The int|strin
   firing.php:1946 (672, 5; `$fire->priority = $weapon->priority`, unknown receiver), the `$loadingtime` copies in
   customTrek / supportWeapons and baseSystems.php:7919 (643), Shuttle.php:1157 (618, `$iconPath`), the `$fireControl`
   writes in ammo.php:19 (array,null,int), PowerDecider and Enhancements (596).
+
+## Batch 14: receiver and local inference (assign.php)
+
+- Ran vs never ran: a write site of unknown kind or on an unknown receiver is judged by its write-site evidence whenever
+  that site key has any (siteKinds), so every remaining "unknown ..." blocker is a site with no recorded write. Checked the
+  top ones against types.json: firing.php:1946 is the `priorityAF` branch (a FighterFlight target in preparePreFiring; its
+  sibling :1941 ran and is judged), :2224/:2229 never ran, BoostDecider.php:231 (refresh) never ran, BuyingGamePhase.php:706/722
+  (bulk copies) and ShipClasses.php:1189 never ran. No site that ran still blocked: no key bug.
+- By-reference: own functions and methods that take a parameter by reference are precomputed by name and position
+  (byRefPos); only those (and dynamic callee names) make a local passed to them unknown. The narrow rule ($sure, params
+  and returns) keeps the old reading: resolving more locals there widened the joined evidence and strip + re-apply
+  oscillated (500+ params per round).
+- Call resolution: overrides below the class count only for `$obj->m()` and `static::m()`; `new X`, `parent::`,
+  `self::`, `X::` run the implementation found upwards. `parent::__construct(...)` in every ship file was fanned out to
+  all ~2,750 ship constructors (12.8M call-site entries); now 0.35M, apply 47 s / 2.6 GB -> 25 s / 2.25 GB peak.
+  Call sites on an unknown receiver are kept once per method name (sureStar), not copied to every method of that name.
+  apply.php frees the previous pass's StAssign before building the next.
+- Element kinds: the recorder samples array elements (first 16, objects lifted to their root class) in param, return
+  and property evidence (types.json paramElems / returnElems / propElems). A foreach value variable and an array read
+  `$a[..]` take the element kinds of a property read on a resolved receiver (every declaration up and below the class,
+  all array-only evidence) or of an own call's return. Key variables and by-ref foreach stay unknown.
+- Gains (dry runs on the fresh evidence, typed tree at batch 13): old assign 15 properties pending; with by-ref +339
+  (and 28 params); with element kinds +1,017. After strip + re-apply to 0 contradicted / 0 static failures:
+  `--all` params 6,110 -> 6,105, returns 1,932 -> 1,931, properties 5,513 -> 4,504.
+- ST_SKIP: DamageEntry/FireOrder/IndividualNote::$turn (oscillators: typed int|string|null, ~200 params reading
+  `->turn` then read float; they stay as the loop left them, not re-typed).
+- `$fireControl` (ammo.php:19): the evidence at the site is array only; the static kinds are null|array because
+  `$fireControl` defaults to null and the `!= null` guard is not modelled. The family still has PowerDecider.php:505
+  (`$entry['boosted']['fireControl']`, unknown receiver, never ran). Left untyped.
+- Blockers now (families, declarations): property read 42/2,109; unknown receiver + local of unknown kind 37/1,564;
+  local of unknown kind 27/1,357; unknown receiver + array read 31/987; unknown receiver + untyped call 23/958;
+  by-ref argument 1/596; foreach/list target 6/226. Top sites: BuyingGamePhase.php:706/722 and ShipClasses.php:1191
+  (`->name`, 863), BoostDecider.php:231 (782, now a resolved receiver; the value `$copy->$name` is an untyped call's
+  result), the `$loadingtime` copies (643), Shuttle.php:1157 (617), `$fireControl` (596).

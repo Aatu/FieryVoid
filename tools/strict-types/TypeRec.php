@@ -25,6 +25,25 @@ final class TypeRec
         return 'other';
     }
 
+    /** @var array<string, string> class => its root class (element kinds are lifted to it) */
+    private static array $root = [];
+
+    /** Element kinds of an array, sampled (the first 16 elements; objects lifted to their root class): kind => 1. */
+    public static function el(array $v): array
+    {
+        $out = [];
+        $n = 0;
+        foreach ($v as $x) {
+            if (++$n > 16) break;
+            if (is_object($x)) {
+                $c = get_class($x);
+                if (!isset(self::$root[$c])) { $r = $c; while (($p = get_parent_class($r)) !== false) $r = $p; self::$root[$c] = $r; }
+                $out[self::$root[$c]] = 1;
+            } else $out[self::t($x)] = 1;
+        }
+        return $out;
+    }
+
     private static function reg(): void
     {
         if (!self::$registered) {
@@ -43,6 +62,7 @@ final class TypeRec
         foreach ($args as $i => $v) {
             $t = self::t($v);
             $e['p'][$i][$t] = ($e['p'][$i][$t] ?? 0) + 1;
+            if ($t === 'array') foreach (self::el($v) as $k => $_) $e['pe'][$i][$k] = 1;
         }
         if ($self !== null) {
             $id = spl_object_id($self);
@@ -57,6 +77,7 @@ final class TypeRec
         if ($e === null) $e = ['c' => 0, 'p' => [], 'r' => []];
         $t = self::t($v);
         $e['r'][$t] = ($e['r'][$t] ?? 0) + 1;
+        if ($t === 'array') foreach (self::el($v) as $k => $_) $e['re'][$k] = 1;
         return $v;
     }
 
@@ -92,7 +113,7 @@ final class TypeRec
 
     public static function dump(): void
     {
-        $props = [];
+        $props = []; $pel = [];
         foreach (self::$objs as $o) {
             $ro = new ReflectionObject($o);
             foreach ($ro->getProperties() as $p) {
@@ -101,11 +122,12 @@ final class TypeRec
                 $key = $p->getDeclaringClass()->getName() . '::$' . $p->getName();
                 $t = self::t($p->getValue($o));
                 $props[$key][$t] = ($props[$key][$t] ?? 0) + 1;
+                if ($t === 'array') foreach (self::el($p->getValue($o)) as $k => $_) $pel[$key][$k] = 1;
             }
         }
         $dir = getenv('FV_TYPEREC_OUT') ?: '/tmp/fvtypes/out';
         if (!is_dir($dir)) @mkdir($dir, 0777, true);
         @file_put_contents($dir . '/' . getmypid() . '-' . bin2hex(random_bytes(4)) . '.json',
-            json_encode(['f' => self::$f, 'p' => $props, 'w' => self::$w]));
+            json_encode(['f' => self::$f, 'p' => $props, 'pe' => $pel, 'w' => self::$w]));
     }
 }

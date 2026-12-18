@@ -246,7 +246,7 @@ class FighterMissions
 	/* The shooter's offensive bonus for this shot, BEFORE the tmpsensordown / Detect Mines deductions (D5). "Ship" = any
 	   unit that is not a flight. Asked behind TacGamedata::$fighterMissionsPresent from Weapon::calculateHitBase.
 	   ⚠️ MIRROR PAIR with fighterMissions.adjustOffensiveBonus, in weaponManager.computeOEW. */
-	public static function adjustOffensiveBonus(BaseShip $shooter, BaseShip $target, ShipSystem $weapon, int $turn, int $ob){
+	public static function adjustOffensiveBonus(BaseShip $shooter, BaseShip $target, ShipSystem $weapon, int|float|string|null $turn, int $ob){
 		$state = self::missionOn($shooter, $turn);
 		$atFlight = ($target instanceof FighterFlight);
 		switch ($state['m']){
@@ -263,7 +263,7 @@ class FighterMissions
 	}
 
 	//Scout Penetration: both of the TARGET flight's profiles -1. ⚠️ MIRROR PAIR with fighterMissions.profileModifier.
-	public static function profileModifier(BaseShip $target, int $turn): int{
+	public static function profileModifier(BaseShip $target, int|float|string|null $turn): int{
 		if (!($target instanceof FighterFlight)) return 0;
 		$state = self::missionOn($target, $turn);
 		return ($state['m'] === 'SCOUT') ? self::SCOUT_PROFILE : 0;
@@ -322,7 +322,7 @@ class FighterMissions
 	/* TacGamedata::deleteHiddenData, phase 1, for a unit that is not the viewer's (the EW rule's own test): a pick made
 	   in the Initial Orders still open reaches opponents only once the phase closes, as EW does. Live path only - a
 	   replay of a past turn shows everything, correctly. Edits the load being built for this viewer, never resolved. */
-	public static function hideCurrentTurnChoice(BaseShip $flight, int|string|null $turn): void{
+	public static function hideCurrentTurnChoice(BaseShip $flight, int|float|string|null $turn): void{
 		if (!($flight instanceof FighterFlight)) return;
 		$flight->dropFighterMissionsOn((int)$turn);
 	}

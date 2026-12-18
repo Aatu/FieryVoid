@@ -12,12 +12,12 @@
 
         public $loadingtime = 1;
         public $guns = 4;
-        public $priority = 4;
+        public int $priority = 4;
 
         public int|float $rangePenalty = 2;
         public $fireControl = array(5, 3, 3); // fighters, <mediums, <capitals
 
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
 		if ( $maxhealth == 0 ) $maxhealth = 10;
 		if ( $powerReq == 0 ) $powerReq = 7;
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -41,13 +41,13 @@ class SatyraShield extends Shield implements DefensiveSystem{
     public int|string|null $displayName = "Satyra Armor";
     public $iconPath = "satyraShieldTechnical.png";
     public int|bool $boostable = false; //$this->boostEfficiency and $this->maxBoostLevel in __construct() 
-    public int|float|string $baseOutput = 0; //base output, before boost
+    public int|array $baseOutput = 0; //base output, before boost
 	public bool $isPrimaryTargetable = false; //can this system be targeted by called shot if it's on PRIMARY?	
 	public bool $isTargetable = false; //cannot be targeted ever!
 	protected bool $doCountForCombatValue = false; //don't count when estimating remaining combat value
 
 	
-    function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $shieldFactor, int $startArc, int $endArc){
+    function __construct(int $armour, int $maxhealth, int $powerReq, int $shieldFactor, int $startArc, int $endArc){
         // shieldfactor is handled as output.
         parent::__construct($armour, $maxhealth, $powerReq, $shieldFactor, $startArc, $endArc);
 	$this->baseOutput = $shieldFactor;
@@ -98,7 +98,7 @@ class TestGun extends Weapon{
         public int|float $animationWidth = 4;
         public int $trailLength = 10;
         public $loadingtime = 1;
-        public $priority = 5;
+        public int $priority = 5;
         public $intercept = 2;
 
         public int|float $rangePenalty = 0.25; //-1/4 hexes
@@ -139,7 +139,7 @@ class TestGun2 extends Weapon{
         public int|float $animationWidth = 4;
         public int $trailLength = 10;
         public $loadingtime = 1;
-        public $priority = 5;
+        public int $priority = 5;
         public $intercept = 2;
 
         public int|float $rangePenalty = 0.25; //-1/4 hexes
@@ -182,13 +182,13 @@ class PlasmaSiegeCannon extends Weapon {
 	public array $loadingtimeArray = array(1=>4, 2=>4);  //mode 1 should be the one with longest loading time
 	public array $rangePenaltyArray = array(1=>0.33, 2=>0.25);
 	public array $rangeDamagePenaltyArray = array(1=>0.25, 2=>0.25);
-	public $fireControlArray = array(1=>array(null, 2, 4), 2=>array(null, 3, 5));
+	public array $fireControlArray = array(1=>array(null, 2, 4), 2=>array(null, 3, 5));
 	
 	public array $firingModes = array(1=>'Heavy Plasma Projector', 2=>'Siege Cannon');
 	public array $damageTypeArray = array(1=>'Raking', 2=>'Flash');
 	public array $weaponClassArray = array(1=>'Plasma', 2=>'Plasma');
 	
-	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
+	function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
 			if ( $maxhealth == 0 ) $maxhealth = 11;
 			if ( $powerReq == 0 ) $powerReq = 8;
 			parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -290,14 +290,14 @@ class PlasmaSiegeCannon extends Weapon {
         public $overloadturns = 2;
         public int $extraoverloadshots = 2;
         public $overloadshots = 2;
-        public $priority = 8;
+        public int $priority = 8;
 
         public $raking = 10;
         
         public int|float $rangePenalty = 0.33;
         public $fireControl = array(-4, 2, 3); // fighters, <mediums, <capitals 
     
-	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
+	function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
 			if ( $maxhealth == 0 ) $maxhealth = 9;
 			if ( $powerReq == 0 ) $powerReq = 8;
 			parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -313,7 +313,7 @@ class PlasmaSiegeCannon extends Weapon {
             $this->data["Special"] .= "This weapon is always in sustained mode.";
 		}
 
-        public function isOverloadingOnTurn(int|string|null $turn = null): bool{
+        public function isOverloadingOnTurn(int|float|string|null $turn = null): bool{
             return true;
         }
         
@@ -389,12 +389,12 @@ class DirectEMine extends Weapon{
         public string $animation = "ball";
         public array $animationColor = array(141, 240, 255);
 		
-        public $priority = 1;
+        public int $priority = 1;
 
     	public string $weaponClass = "Plasma"; 
         public string $damageType = "Flash"; 
         
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
 		        //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ) $maxhealth = 5;
             if ( $powerReq == 0 ) $powerReq = 4;
@@ -595,7 +595,7 @@ class AncientAntimatter extends Weapon{
 		
 		public int $factionAge = 3;//Ancient weapon, which sometimes has consequences!
 		
-        public $priority = 6;
+        public int $priority = 6;
         
         function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -629,7 +629,7 @@ class AncientBurstBeam extends Weapon{
 	public int $factionAge = 3;//Ancient weapon, which sometimes has consequences!
 		        
 	public $loadingtime = 1;
-	public $priority = 10; //as antiship weapon, going last
+	public int $priority = 10; //as antiship weapon, going last
 	public array $priorityAFArray = array(1=>2); //as antifighter weapon, going very early
 			
 	public int|float $rangePenalty = 2;
@@ -752,7 +752,7 @@ class AncientBurstBeam extends Weapon{
         public $animationWidth = 10;
         public $trailLength = 25;
 	*/
-        public $priority = 7;
+        public int $priority = 7;
         public array $priorityArray = array(1=>7, 2=>2); //Piercing shots go early, to do damage while sections aren't detroyed yet!
 
 		public int $factionAge = 3;//Ancient weapon, which sometimes has consequences!
@@ -767,7 +767,7 @@ class AncientBurstBeam extends Weapon{
 
         public int|float $rangePenalty = 1;
 
-        public $fireControlArray = array( 1=>array(-4, 2, 4), 2=>array(null, -2, 0) ); //Raking and Piercing mode, respectively - Piercing adds -4!
+        public array $fireControlArray = array( 1=>array(-4, 2, 4), 2=>array(null, -2, 0) ); //Raking and Piercing mode, respectively - Piercing adds -4!
         //public $fireControl = $this->fireControlArray[1];  // fighters, <mediums, <capitals
         //private $damagebonus = 30;
 
@@ -835,7 +835,7 @@ class AncientShockCannon extends Weapon{
         public $animationExplosionScale = 0.15;
         public $trailLength = 30;
 	*/
-		public $priority = 4; //as antiship weapon, going early - actual damage is only to systems, and with armor ignoring it's worth dealing - but also as armor ignoring should let actual very light weapons go first
+		public int $priority = 4; //as antiship weapon, going early - actual damage is only to systems, and with armor ignoring it's worth dealing - but also as armor ignoring should let actual very light weapons go first
 		public array $priorityAFArray = array(1=>2); //as antifighter weapon, going very early - instant dropout
 
 		public int $factionAge = 3;//Ancient weapon, which sometimes has consequences!
@@ -949,13 +949,13 @@ class AncientPlasmaArc extends PlasmaStream {
     public $iconPath = "EWPlasmaArc.png";
 	
 	public string $animation = "laser";
-	public $priority = 1; //early, due to armor reduction effect
+	public int $priority = 1; //early, due to armor reduction effect
     public $loadingtime = 1;
 		public int $factionAge = 3;//Ancient weapon, which sometimes has consequences!
 
     public array $priorityArray = array(1=>7, 2=>2); //Piercing shots go early, to do damage while sections aren't detroyed yet!
 		        
-	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
+	function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
 		if ( $maxhealth == 0 ) $maxhealth = 5;
 		if ( $powerReq == 0 ) $powerReq = 4;
 		parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -995,7 +995,7 @@ class AncientPlasmaArc extends PlasmaStream {
         public int $extraoverloadshots = 2;
         public $overloadshots = 2;
         public $loadingtime = 2;
-        public $priority = 8;
+        public int $priority = 8;
 
         public int|float $rangePenalty = 0.5;
         public $fireControl = array(2, 3, 4); // fighters, <mediums, <capitals
@@ -1208,7 +1208,7 @@ class NeutronBlaster extends Weapon{
 	public $alreadyConsidered = false;
 	
 	public $loadingtime = 1;
-	public $normalload = 3; //lets $turnsloaded climb as high as 3, so Mode 3's 3-turn cooldown can be checked
+	public int $normalload = 3; //lets $turnsloaded climb as high as 3, so Mode 3's 3-turn cooldown can be checked
 	
 	public bool $uninterceptable = true; //Neutron Blaster is uninterceptable
 	public $intercept = 3; //intercept rating -3
@@ -1226,12 +1226,12 @@ class NeutronBlaster extends Weapon{
 		3 => "3-Blasters",
 	);
 	
-	public $priority = 6; 
+	public int $priority = 6; 
 	public array $priorityArray = array(1=>4, 2=>7, 3=>8); 
     public int|float $rangePenalty = 0.5; 
 	public array $rangePenaltyArray = array(1=>0.5, 2=>0.33, 3=>0.25);
 	public $fireControl = array(6, 1, 1); // fighters, <=mediums, <=capitals 
-	public $fireControlArray = array( 1=>array(6, 4, 2), 2=>array(4,4,4), 3=>array(null,6,6)); 
+	public array $fireControlArray = array( 1=>array(6, 4, 2), 2=>array(4,4,4), 3=>array(null,6,6)); 
  
 	//number of blasters required to fire per mode (mode 2 needs 2 combined, mode 3 needs 3 combined)
 	public array $blastersRequiredArray = array( 1=>1, 2=>2, 3=>3 );
@@ -1240,14 +1240,14 @@ class NeutronBlaster extends Weapon{
 	public array $damageTypeArray = array( 1=>"Standard", 2=>"Raking", 3=>"Raking");
 	public string $weaponClass = "Electromagnetic"; //(first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!
 	public array $weaponClassArray = array(1=>'Electromagnetic', 2=>'Electromagnetic', 3=>'Electromagnetic');
-    public $canSplitShots = false; //not a real "split" - only used to route Modes 2/3 through doMultipleFireOrders, where the combine readiness gate lives
+    public bool $canSplitShots = false; //not a real "split" - only used to route Modes 2/3 through doMultipleFireOrders, where the combine readiness gate lives
     public array $canSplitShotsArray = array(1=>false, 2=>true, 3=>true );          
 	
 	//rake size array
 	public $raking = 15;//more in higher modes
 	public array $rakingArray = array( 1=>10, 2=>15, 3=>20 );
 	
-	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc )
+	function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc )
 	{
 		//maxhealth and power reqirement are fixed; left option to override with hand-written values
 		if ( $maxhealth == 0 ){
@@ -1443,7 +1443,7 @@ class NeutronBlasterFtr extends Weapon{
 	
 		public array $loadingtimeArray = array(1=>3, 2=>2, 3=>1); //mode 1 should be the one with longest loading time
 		public array $rangePenaltyArray = array(1=>1, 2=>1.5, 3=>2);
-		public $fireControlArray = array( 1=>array(null, 0, 0), 2=>array(-2, 0, 0), 3=>array(0, 0, 0) ); // fighters, <mediums, <capitals 
+		public array $fireControlArray = array( 1=>array(null, 0, 0), 2=>array(-2, 0, 0), 3=>array(0, 0, 0) ); // fighters, <mediums, <capitals 
 	
 		public array $firingModes = array(1=>'Heavy', 2=>'Medium', 3=>'Rapid');
 		public array $damageTypeArray = array(1=>'Standard', 2=>'Standard', 3=>'Standard'); //indicates that this weapon does damage in Pulse mode
@@ -1451,7 +1451,7 @@ class NeutronBlasterFtr extends Weapon{
 	
 		public $intercept = 2; //technically only Pulse Cannon can intercept, but entire weapon is fired anyway - so it affects visuals only, and mode 1 should be the one with interception for technical reasons
 	
-        function __construct(int|array $startArc, int|float $endArc){
+        function __construct(int $startArc, int $endArc){
             parent::__construct(0, 1, 0, $startArc, $endArc);
         }
 	
@@ -1516,16 +1516,16 @@ class NeutronBeam extends Laser{
         public array $animationColor = array(98, 127, 82); 
         
         public $loadingtime = 2;
-		public $normalload = 3;
+		public int $normalload = 3;
 		public $raking = 15;
-		public $priority = 8; //heavy Raking	
+		public int $priority = 8; //heavy Raking	
 
 		public int $factionAge = 3; //Ancient
 		
         public int|float $rangePenalty = 0.33; //-1 per 3 hexes
         public $fireControl = array(0, 3, 6);
 
-		function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){ //maxhealth and power reqirement are fixed; left option to override with hand-written values
+		function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){ //maxhealth and power reqirement are fixed; left option to override with hand-written values
 			if ( $maxhealth == 0 ) $maxhealth = 14;
 			if ( $powerReq == 0 ) $powerReq = 8;
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -1602,7 +1602,7 @@ class NeutronCannon extends Laser{
         public string $animation = "laser";
         public array $animationColor = array(98, 127, 82);
 		public $raking = 15;
-        public $priority = 8;		
+        public int $priority = 8;		
 
 		public int $factionAge = 3; //Ancient
 
@@ -1613,7 +1613,7 @@ class NeutronCannon extends Laser{
 
 	    public string $weaponClass = "Electromagnetic"; 
 
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
             //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ){
                 $maxhealth = 12;
@@ -1637,7 +1637,7 @@ class HvyNeutronCannon extends Laser{
         public string $animation = "laser";
         public array $animationColor = array(98, 127, 82);
 		public $raking = 20;
-        public $priority = 8;		
+        public int $priority = 8;		
 
 		public int $factionAge = 3; //Ancient
 
@@ -1648,7 +1648,7 @@ class HvyNeutronCannon extends Laser{
 
 	    public string $weaponClass = "Electromagnetic"; 
 
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
             //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ){
                 $maxhealth = 15;
@@ -1676,7 +1676,7 @@ class PlasmaArray extends Plasma{
         public int|float $animationWidth = 5;
     	public int|float $animationExplosionScale = 0.30;
     	public int $trailLength = 20;
-        public $priority = 5;		
+        public int $priority = 5;		
     	public int|float $rangeDamagePenalty = 0.5;
         public $guns = 2;
 
@@ -1689,7 +1689,7 @@ class PlasmaArray extends Plasma{
         public int|float $rangePenalty = 0.5;
         public $fireControl = array(6, 4, 3); // fighters, <=mediums, <=capitals 
 
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
             //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ){
                 $maxhealth = 8;
@@ -1730,9 +1730,9 @@ class PlasmaArray extends Plasma{
         public int $projectilespeed = 11;
         public int|float $animationWidth = 10;
         public int $trailLength = 10;
-        public $priority = 1; //Flash! should strike first (?)
+        public int $priority = 1; //Flash! should strike first (?)
         
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
             //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ){
                 $maxhealth = 9;
@@ -1785,9 +1785,9 @@ class PlasmaArray extends Plasma{
         public int $projectilespeed = 11;
         public int|float $animationWidth = 10;
         public int $trailLength = 10;
-        public $priority = 4; 
+        public int $priority = 4; 
         
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
             //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ){
                 $maxhealth = 6;
@@ -1836,9 +1836,9 @@ class PlasmaArray extends Plasma{
         public int $projectilespeed = 11;
         public int|float $animationWidth = 10;
         public int $trailLength = 10;
-        public $priority = 4; 
+        public int $priority = 4; 
         
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
             //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ){
                 $maxhealth = 8;
@@ -1878,7 +1878,7 @@ class PlasmaBolt extends Plasma{
         public int|float $animationWidth = 5;
     	public int|float $animationExplosionScale = 0.30;
     	public int $trailLength = 20;
-        public $priority = 5;		
+        public int $priority = 5;		
     	public int|float $rangeDamagePenalty = 1;
 
         public $intercept = 1;
@@ -1888,7 +1888,7 @@ class PlasmaBolt extends Plasma{
         public int|float $rangePenalty = 1;
         public $fireControl = array(3, 3, 3); // fighters, <=mediums, <=capitals 
 
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
             //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ){
                 $maxhealth = 5;
@@ -1920,13 +1920,13 @@ class LaserCannonLance extends Raking{
 	
         public array $loadingtimeArray = array(1=>4, 2=>3); //mode 1 should be the one with longest loading time
         public array $rangePenaltyArray = array(1=>0.33, 2=>0.5);
-        public $fireControlArray = array( 1=>array(-4, 2, 3), 2=>array(-3, 2, 3) ); 
+        public array $fireControlArray = array( 1=>array(-4, 2, 3), 2=>array(-3, 2, 3) ); 
 	
 		public array $weaponClassArray = array(1=>'Laser', 2=>'Laser');
 		public array $firingModes = array(1=>'Heavy Laser', 2=>'Medium Laser');
 		public array $damageTypeArray = array(1=>'Raking', 2=>'Raking'); 
 
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc)
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc)
         {
 			//maxhealth and power reqirement are fixed; left option to override with hand-written values
 			if ( $maxhealth == 0 ){

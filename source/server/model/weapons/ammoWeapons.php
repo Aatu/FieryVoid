@@ -12,7 +12,7 @@ class AmmoDirectWeapon extends Weapon{
     
     public array $animationColor = array(50, 50, 50);
     public $firingMode = 1;
-    public $priority = 6;
+    public int $priority = 6;
     
     public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
     public string $weaponClass = "Particle"; //MANDATORY (first letter upcase) weapon class - overrides $this->data["Weapon type"] if set! 
@@ -23,7 +23,7 @@ class AmmoDirectWeapon extends Weapon{
 	
 	public array $firingModes = array(); //equals to available ammo
 	public array $damageTypeArray = array(); //indicates that this weapon does damage in Pulse mode
-    public $fireControlArray = array(); // fighters, <mediums, <capitals ; INCLUDES MISSILE WARHEAD (and FC if present)! as effectively it is the same and simpler
+    public array $fireControlArray = array(); // fighters, <mediums, <capitals ; INCLUDES MISSILE WARHEAD (and FC if present)! as effectively it is the same and simpler
 
 	protected array $ammoClassesArray = array();//FILLED IN CONSTRUCTOR! classes representing POTENTIALLY available ammo - so firing modes are always shown in the same order
 
@@ -45,7 +45,7 @@ class AmmoDirectWeapon extends Weapon{
 	public array $rangePenaltyArray = array(); 		
 		
     //ATYPICAL constructor: takes ammo magazine class and (optionally) information about being fitted to stable platform
-	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc, $magazine, bool $base=false)
+	function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc, ShipSystem $magazine, bool $base=false)
 	{
 		//VERY IMPORTANT: fill $ammoClassesArray (cannot be done as constants!
 		//classes representing POTENTIALLY available ammo - so firing modes are always shown in the same order
@@ -278,13 +278,13 @@ class AmmoHeavyRailGun extends AmmoDirectWeapon{
     public $iconPath = "HeavyRailgun.png";    
     public array $animationColor = array(250, 250, 190);
 	
-    public $priority = 9;
+    public int $priority = 9;
     public $loadingtime = 4;
 
     public int|float $rangePenalty = 0.33;
 	protected array $basicFC = array(-3, 2, 2); // fighters, <mediums, <capitals
 	
-	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc, $magazine)
+	function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc, ShipSystem $magazine)
 	{
 		if ( $maxhealth == 0 ) $maxhealth = 12;
             	if ( $powerReq == 0 ) $powerReq = 9;
@@ -321,13 +321,13 @@ class AmmoMediumRailGun extends AmmoDirectWeapon{
     public $iconPath = "Railgun.png";    
     public array $animationColor = array(250, 250, 190);
     	
-    public $priority = 9;
+    public int $priority = 9;
     public $loadingtime = 3;
 
     public int|float $rangePenalty = 0.5;
 	protected array $basicFC = array(-3, 2, 2); // fighters, <mediums, <capitals
 	
-	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc, $magazine)
+	function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc, ShipSystem $magazine)
 	{
 		if ( $maxhealth == 0 ) $maxhealth = 9;
             	if ( $powerReq == 0 ) $powerReq = 6;
@@ -363,13 +363,13 @@ class AmmoLightRailGun extends AmmoDirectWeapon{
     public $iconPath = "LightRailgun.png";    
     public array $animationColor = array(250, 250, 190);	
     
-    public $priority = 5;
+    public int $priority = 5;
     public $loadingtime = 2;
 
     public int|float $rangePenalty = 1;
 	protected array $basicFC = array(3, 2, 0); // fighters, <mediums, <capitals
 	
-	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc, $magazine)
+	function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc, ShipSystem $magazine)
 	{
 		if ( $maxhealth == 0 ) $maxhealth = 6;
             	if ( $powerReq == 0 ) $powerReq = 3;
@@ -412,15 +412,15 @@ class AmmoTemplateDirectWeapons{
 	public int $enhancementPrice = 1;//price per missile
 	
 	public array $fireControlMod = array(0, 0, 0); //MODIFIER for weapon fire control!
-	public $minDamage = 0;
-	public $maxDamage = 0;	
+	public int $minDamage = 0;
+	public int $maxDamage = 0;	
 	public string $damageType = 'Standard';//mode of dealing damage
 	public string $weaponClass = 'Particle';//weapon class
-	public $priority = 1;
+	public int $priority = 1;
 	public bool $noOverkill = false;
 
     //Adding Pulse variables
-	public $maxpulses = 0;
+	public int $maxpulses = 0;
     public int $grouping = 0;		
    
     public string $animation = "bolt";
@@ -471,11 +471,11 @@ class AmmoHShellBasic extends AmmoTemplateDirectWeapons{
 	public int $enhancementPrice = 1;//officially 0, but if it was 0 then there would be no reason not to load it
 	
 	public array $fireControlMod = array(0, 0, 0); //MODIFIER for weapon fire control!
-	public $minDamage = 12;
-	public $maxDamage = 57;	
+	public int $minDamage = 12;
+	public int $maxDamage = 57;	
 	public string $damageType = 'Standard';//mode of dealing damage
 	public string $weaponClass = 'Matter';//weapon class
-	public $priority = 9;
+	public int $priority = 9;
 	public bool $noOverkill = true;  
     public int|float $rangePenalty = 0.33;
     public string $animation = "bolt";
@@ -506,11 +506,11 @@ class AmmoMShellBasic extends AmmoTemplateDirectWeapons{
 	public int $enhancementPrice = 1;//officially 0, but if it was 0 then there would be no reason not to load it
 	
 	public array $fireControlMod = array(0, 0, 0); //MODIFIER for weapon fire control!
-	public $minDamage = 6;
-	public $maxDamage = 33;	
+	public int $minDamage = 6;
+	public int $maxDamage = 33;	
 	public string $damageType = 'Standard';//mode of dealing damage
 	public string $weaponClass = 'Matter';//weapon class
-	public $priority = 9;
+	public int $priority = 9;
 	public bool $noOverkill = true;  
     public int|float $rangePenalty = 0.5;
     public string $animation = "bolt";
@@ -541,11 +541,11 @@ class AmmoLShellBasic extends AmmoTemplateDirectWeapons{
 	public int $enhancementPrice = 1;//officially 0, but if it was 0 then there would be no reason not to load it
 	
 	public array $fireControlMod = array(0, 0, 0); //MODIFIER for weapon fire control!
-	public $minDamage = 6;
-	public $maxDamage = 15;	
+	public int $minDamage = 6;
+	public int $maxDamage = 15;	
 	public string $damageType = 'Standard';//mode of dealing damage
 	public string $weaponClass = 'Matter';//weapon class
-	public $priority = 5;
+	public int $priority = 5;
 	public bool $noOverkill = true;  
     public int|float $rangePenalty = 1;
     public string $animation = "bolt";
@@ -576,11 +576,11 @@ class AmmoHShellFlash extends AmmoTemplateDirectWeapons{
 	public int $enhancementPrice = 10;
 	
 	public array $fireControlMod = array(0, 0, 0); //MODIFIER for weapon fire control!
-	public $minDamage = 12;
-	public $maxDamage = 57;	
+	public int $minDamage = 12;
+	public int $maxDamage = 57;	
 	public string $damageType = 'Flash';//mode of dealing damage
 	public string $weaponClass = 'Plasma';//weapon class
-	public $priority = 9;
+	public int $priority = 9;
 	public bool $noOverkill = false;  
     public int|float $rangePenalty = 0.33;
     public string $animation = "bolt";
@@ -611,11 +611,11 @@ class AmmoMShellFlash extends AmmoTemplateDirectWeapons{
 	public int $enhancementPrice = 6;
 	
 	public array $fireControlMod = array(0, 0, 0); //MODIFIER for weapon fire control!
-	public $minDamage = 6;
-	public $maxDamage = 33;	
+	public int $minDamage = 6;
+	public int $maxDamage = 33;	
 	public string $damageType = 'Flash';//mode of dealing damage
 	public string $weaponClass = 'Plasma';//weapon class
-	public $priority = 9;
+	public int $priority = 9;
 	public bool $noOverkill = false;  
     public int|float $rangePenalty = 0.5;
     public string $animation = "bolt";
@@ -646,11 +646,11 @@ class AmmoLShellFlash extends AmmoTemplateDirectWeapons{
 	public int $enhancementPrice = 3;
 	
 	public array $fireControlMod = array(0, 0, 0); //MODIFIER for weapon fire control!
-	public $minDamage = 6;
-	public $maxDamage = 15;	
+	public int $minDamage = 6;
+	public int $maxDamage = 15;	
 	public string $damageType = 'Flash';//mode of dealing damage
 	public string $weaponClass = 'Plasma';//weapon class
-	public $priority = 5;
+	public int $priority = 5;
 	public bool $noOverkill = false;  
     public int|float $rangePenalty = 1;
     public string $animation = "bolt";
@@ -681,18 +681,18 @@ class AmmoHShellScatter extends AmmoTemplateDirectWeapons{
 	public int $enhancementPrice = 10;
 	
 	public array $fireControlMod = array(-2, -2, -2); //MODIFIER for weapon fire control!
-	public $minDamage = 12;
-	public $maxDamage = 57;	
+	public int $minDamage = 12;
+	public int $maxDamage = 57;	
 	public string $damageType = 'Pulse';//mode of dealing damage
 	public string $weaponClass = 'Matter';//weapon class
-	public $priority = 9;
+	public int $priority = 9;
 	public bool $noOverkill = true;  
     public int|float $rangePenalty = 0.33;
     public string $animation = "bolt";
     public int|float $animationExplosionScale = 0.4; //0 means it will be set automatically by standard constructor, based on average damage yield    
 
     //Adding Pulse variables
-	public $maxpulses = 4; //
+	public int $maxpulses = 4; //
     public int $grouping = 25;
 	
     function __construct(){}
@@ -739,18 +739,18 @@ class AmmoMShellScatter extends AmmoTemplateDirectWeapons{
 	public int $enhancementPrice = 5;
 	
 	public array $fireControlMod = array(-2, -2, -2); //MODIFIER for weapon fire control!
-	public $minDamage = 6;
-	public $maxDamage = 33;	
+	public int $minDamage = 6;
+	public int $maxDamage = 33;	
 	public string $damageType = 'Pulse';//mode of dealing damage
 	public string $weaponClass = 'Matter';//weapon class
-	public $priority = 9;
+	public int $priority = 9;
 	public bool $noOverkill = true;  
     public int|float $rangePenalty = 0.5;
     public string $animation = "bolt";
     public int|float $animationExplosionScale = 0.3; //0 means it will be set automatically by standard constructor, based on average damage yield    
 
     //Adding Pulse variables
-	public $maxpulses = 4; //
+	public int $maxpulses = 4; //
     public int $grouping = 25;
 	
     function __construct(){}
@@ -797,18 +797,18 @@ class AmmoLShellScatter extends AmmoTemplateDirectWeapons{
 	public int $enhancementPrice = 2;
 	
 	public array $fireControlMod = array(-2, -2, -2); //MODIFIER for weapon fire control!
-	public $minDamage = 6;
-	public $maxDamage = 15;	
+	public int $minDamage = 6;
+	public int $maxDamage = 15;	
 	public string $damageType = 'Pulse';//mode of dealing damage
 	public string $weaponClass = 'Matter';//weapon class
-	public $priority = 5;
+	public int $priority = 5;
 	public bool $noOverkill = true;  
     public int|float $rangePenalty = 1;
     public string $animation = "bolt";
     public int|float $animationExplosionScale = 0.2; //0 means it will be set automatically by standard constructor, based on average damage yield    
 
     //Adding Pulse variables
-	public $maxpulses = 4; //
+	public int $maxpulses = 4; //
     public int $grouping = 25;
 	
     function __construct(){}
@@ -856,11 +856,11 @@ class AmmoHShellHeavy extends AmmoTemplateDirectWeapons{
 	public int $enhancementPrice = 18;
 	
 	public array $fireControlMod = array(0, 0, 0); //MODIFIER for weapon fire control!
-	public $minDamage = 27;
-	public $maxDamage = 72;	
+	public int $minDamage = 27;
+	public int $maxDamage = 72;	
 	public string $damageType = 'Standard';//mode of dealing damage
 	public string $weaponClass = 'Matter';//weapon class
-	public $priority = 9;
+	public int $priority = 9;
 	public bool $noOverkill = true;  
     public int|float $rangePenalty = 0.33;
     public string $animation = "bolt";
@@ -891,11 +891,11 @@ class AmmoMShellHeavy extends AmmoTemplateDirectWeapons{
 	public int $enhancementPrice = 12;
 	
 	public array $fireControlMod = array(0, 0, 0); //MODIFIER for weapon fire control!
-	public $minDamage = 16;
-	public $maxDamage = 43;	
+	public int $minDamage = 16;
+	public int $maxDamage = 43;	
 	public string $damageType = 'Standard';//mode of dealing damage
 	public string $weaponClass = 'Matter';//weapon class
-	public $priority = 9;
+	public int $priority = 9;
 	public bool $noOverkill = true;  
     public int|float $rangePenalty = 0.5;
     public string $animation = "bolt";
@@ -926,11 +926,11 @@ class AmmoLShellHeavy extends AmmoTemplateDirectWeapons{
 	public int $enhancementPrice = 6;
 	
 	public array $fireControlMod = array(0, 0, 0); //MODIFIER for weapon fire control!
-	public $minDamage = 11;
-	public $maxDamage = 20;	
+	public int $minDamage = 11;
+	public int $maxDamage = 20;	
 	public string $damageType = 'Standard';//mode of dealing damage
 	public string $weaponClass = 'Matter';//weapon class
-	public $priority = 6;
+	public int $priority = 6;
 	public bool $noOverkill = true;  
     public int|float $rangePenalty = 1;
     public string $animation = "bolt";
@@ -961,11 +961,11 @@ class AmmoHShellLRange extends AmmoTemplateDirectWeapons{
 	public int $enhancementPrice = 4;
 	
 	public array $fireControlMod = array(0, 0, 0); //MODIFIER for weapon fire control!
-	public $minDamage = 6;
-	public $maxDamage = 33;	
+	public int $minDamage = 6;
+	public int $maxDamage = 33;	
 	public string $damageType = 'Standard';//mode of dealing damage
 	public string $weaponClass = 'Matter';//weapon class
-	public $priority = 9;
+	public int $priority = 9;
 	public bool $noOverkill = true;  
     public int|float $rangePenalty = 0.25;
     public string $animation = "bolt";
@@ -996,11 +996,11 @@ class AmmoMShellLRange extends AmmoTemplateDirectWeapons{
 	public int $enhancementPrice = 2;
 	
 	public array $fireControlMod = array(0, 0, 0); //MODIFIER for weapon fire control!
-	public $minDamage = 6;
-	public $maxDamage = 15;	
+	public int $minDamage = 6;
+	public int $maxDamage = 15;	
 	public string $damageType = 'Standard';//mode of dealing damage
 	public string $weaponClass = 'Matter';//weapon class
-	public $priority = 5;
+	public int $priority = 5;
 	public bool $noOverkill = true;  
     public int|float $rangePenalty = 0.33;
     public string $animation = "bolt";
@@ -1031,11 +1031,11 @@ class AmmoHShellULRange extends AmmoTemplateDirectWeapons{
 	public int $enhancementPrice = 6;
 	
 	public array $fireControlMod = array(0, 0, 0); //MODIFIER for weapon fire control!
-	public $minDamage = 6;
-	public $maxDamage = 15;	
+	public int $minDamage = 6;
+	public int $maxDamage = 15;	
 	public string $damageType = 'Standard';//mode of dealing damage
 	public string $weaponClass = 'Matter';//weapon class
-	public $priority = 8;
+	public int $priority = 8;
 	public bool $noOverkill = true;  
     public int|float $rangePenalty = 0.2;
     public string $animation = "bolt";

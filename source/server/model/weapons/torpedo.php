@@ -9,7 +9,7 @@
 		
         public string $animation = "torpedo";
         
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
+        function __construct(int $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
        
@@ -61,9 +61,9 @@
 		*/
 		
 		
-        public $priority = 6;
+        public int $priority = 6;
         
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc, int|float|string $loadingTime = 2){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc, int $loadingTime = 2){
             $this->loadingtime = $loadingTime; //The mine version has loading time of 3.            
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
@@ -84,7 +84,7 @@
         public $loadingtime = 1;
         public $shots = 6;
         public $defaultShots = 1;
-        public $normalload = 6;
+        public int $normalload = 6;
         
         public $fireControl = array(0, 3, 4); // fighters, <mediums, <capitals 
         
@@ -93,7 +93,7 @@
         public array $animationColor = array(141, 240, 255); //the trail colour; without it the effect was the Weapon default black
         public int|float $animationExplosionScale = 0.3; //1.5 times the 0.2 its average damage (11) would give
 
-        public $priority = 5;
+        public int $priority = 5;
 
 		//Saturation Mode (ships only): torpedoes fired at the same ship are merged into ONE fire order
 		//by beforeFiringOrderResolution, then resolved as a single Pulse-type volley - one to-hit roll,
@@ -105,12 +105,12 @@
         public $maxpulses = 6; //upper bound (matches max held torpedoes); real per-order cap set in fire()
         public array $maxpulsesArray = array();
 
-		public $canSplitShots = true;
+		public bool $canSplitShots = true;
     	public int $calledShotMod = 0; //Cannot make called shots against ships anyway, but shouldn't get modifier when we specificy specific fighters
 //        public $canChangeShots = true; //No longer needed.
 
 
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
 
         }
@@ -144,7 +144,7 @@
 			return floor(($needed - $rolled) / $this->grouping);
 		}
 
-		public function rollPulses(int|string $turn, int|float $needed, int $rolled): int|float{
+		public function rollPulses(int|float|string|null $turn, int|float $needed, int $rolled): int|float{
 			$pulses = $this->getPulses($turn);
 			$pulses += $this->getExtraPulses($needed, $rolled);
 			$pulses = min($pulses, $this->maxpulses); //no more than torpedoes fired at this target
@@ -153,7 +153,7 @@
 		}
 
       
-        public function firedOnTurn(int|float|string|null $turn): int{  
+        public function firedOnTurn(int|float|string|null $turn): int|float{  
         	$totalShots = 0; //Counter for shots this turns          
             foreach ($this->fireOrders as $fire){
                 if ($fire->weaponid == $this->id && $fire->turn == $turn){
@@ -310,14 +310,14 @@
         public $loadingtime = 1;
         public $shots = 9;
         public $defaultShots = 1;
-        public $normalload = 9;
+        public int $normalload = 9;
         public int|float $grouping = 15; //+1 per 15%        
         public $fireControl = array(3, 4, 5); // fighters, <mediums, <capitals
 
         public array $trailColor = array(141, 240, 255);
         public string $animation = "trail";
 
-        public $priority = 5;
+        public int $priority = 5;
 
 		//Pulse machinery (damageType='Pulse', getPulses/getExtraPulses/rollPulses) is inherited from
 		//BallisticTorpedo. Unlike BallisticTorpedo, this launcher ALWAYS saturates - fighter flights get
@@ -325,7 +325,7 @@
 		//It also holds more torpedoes (9 vs 6).
         public $maxpulses = 9; //upper bound (matches max held torpedoes); real per-order cap set in fire()
 
-		public $canSplitShots = true;
+		public bool $canSplitShots = true;
     	public int $calledShotMod = 0; //Cannot make called shots against ships anyway, but shouldn't get modifier when we specificy specific fighters
 
 		private int|float|string|null $pairing = null;	//Which Heavy Orbital is it paired with? (null on standalone mounts)
@@ -333,7 +333,7 @@
 		private int $rolledMod = 0; //Captures reduction of damage reduction per torpedo 
 		public string $weaponClass = "Gravitic";
 
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc, int|float|string|null $pairing = null){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc, ?string $pairing = null){
             $this->pairing = $pairing;
             if ($pairing !== null) $this->displayName = 'Phased Gravitic Torpedo ' . $pairing;
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -559,10 +559,10 @@
         public $animationWidth = 10;
         public $trailLength = 10;
 		*/
-        public $priority = 1; //Flash! should strike first 
+        public int $priority = 1; //Flash! should strike first 
          
         
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
             //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ){
                 $maxhealth = 7;
@@ -620,9 +620,9 @@
         public $animationWidth = 11;
         public $trailLength = 16;
 		*/
-        public $priority = 6; //heavy Standard
+        public int $priority = 6; //heavy Standard
         
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
             //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ){
                 $maxhealth = 6;
@@ -684,7 +684,7 @@ class PsionicTorpedo extends Torpedo{ //Powerful Thirdspace weapon that detonate
         public string $damageType = "Standard";     
                 
         public $fireControl = array(null, 4, 5); // fighters, <mediums, <capitals 
-        public $priority = 1; //Flash! should strike first 
+        public int $priority = 1; //Flash! should strike first 
         
 		private static $alreadyAffected = array();         
         
@@ -696,7 +696,7 @@ class PsionicTorpedo extends Torpedo{ //Powerful Thirdspace weapon that detonate
         
 		public int|float $repairPriority = 5;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired                 
         
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
             //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ){
                 $maxhealth = 9;
@@ -794,7 +794,7 @@ class PsionicTorpedo extends Torpedo{ //Powerful Thirdspace weapon that detonate
 		    $this->data["Special"] .= "<br>+2 to critical rolls.";
 		}
 
-        private function getExtraDamagebyBoostlevel(int|string|null $turn): int{
+        private function getExtraDamagebyBoostlevel(int|float|string|null $turn): int{
             $add = 0;
             switch($this->getBoostLevel($turn)){
                 case 1:
@@ -811,7 +811,7 @@ class PsionicTorpedo extends Torpedo{ //Powerful Thirdspace weapon that detonate
             return $add;
         }
 
-         private function getBoostLevel(int|string|null $turn): int{
+         private function getBoostLevel(int|float|string|null $turn): int|float{
             $boostLevel = 0;
             foreach ($this->power as $i){
                 if ($i->turn != $turn){
@@ -888,7 +888,7 @@ class LimpetBoreTorpedo extends Torpedo{
         public $fireControl = array(null, 2, 4);
 	    
 		public bool $noOverkill = true; //Matter weapon
-		public $priority = 9; //Matter weapon
+		public int $priority = 9; //Matter weapon
 		    
 
 		public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
@@ -899,7 +899,7 @@ class LimpetBoreTorpedo extends Torpedo{
 		protected bool $canOnlyCalledShot = true;//Front End: To block it from targeting ships, only systems.		
 
 			 
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
 		        //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ) $maxhealth = 5;
             if ( $powerReq == 0 ) $powerReq = 3;
@@ -1079,7 +1079,7 @@ class LimpetBoreTorpedoBase extends LimpetBoreTorpedo{
         public string $damageType = "Standard"; 
 
 		public $loadingtime = 1;
-		public $normalload = 2;        
+		public int $normalload = 2;        
 		public bool $hidetarget = true;
 		
 		public $firingMode = 1;	
@@ -1094,7 +1094,7 @@ class LimpetBoreTorpedoBase extends LimpetBoreTorpedo{
         public array $animationColor = array(130, 170, 255);
 
 		private bool $firedInRapidMode = false; //was this weapon fired in rapid mode (this turn)?
-        public $priority = 6; //heavy Standard
+        public int $priority = 6; //heavy Standard
         
         function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
             //maxhealth and power reqirement are fixed; left option to override with hand-written values

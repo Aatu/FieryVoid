@@ -309,7 +309,7 @@ class PlasmaWebDecider
     }
 
     //Is the web boosted this turn (an Anti-Fighter web that draws no battery: shipManager.power.getBoost)?
-    public static function boosted(Weapon $web, int $turn): bool
+    public static function boosted(Weapon $web, ?int $turn): bool
     {
         foreach ($web->power as $power) {
             if ((int)$power->turn === (int)$turn && (int)$power->type === 2 && (int)$power->amount > 0) return true;
@@ -319,7 +319,7 @@ class PlasmaWebDecider
 
     /* The plan as the entries' systems: unit id => weapon id => array('id', 'fireOrders') - an order a gun, as weaponManager.targetHex
        builds it ('normal', no unit, the hex in x / y). */
-    public static function systems(array $plan, int|string|null $turn): array
+    public static function systems(array $plan, int|float|string|null $turn): array
     {
         $out = array();
         foreach ($plan as $p) {

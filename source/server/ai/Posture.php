@@ -242,7 +242,7 @@ class Posture
     }
 
     //Does the game's Desperate rule cover $team? Its value is one team, or -1 for every team (Create Game's Desperate Rules box).
-    public static function desperate(TacGamedata $gamedata, int $team): bool
+    public static function desperate(TacGamedata $gamedata, ?int $team): bool
     {
         $rule = $gamedata->rules->getRuleByName('desperate');
         if ($rule === null) return false;

@@ -1165,7 +1165,7 @@ class PowerDecider
        its batteries at its first commit - no Anti-Fighter Plasma Web could draw on them (PlasmaWebDecider). PowerDecider makes no other
        decision on such a ship (understands()), so its balance is the page's as the ship is loaded - the rows plan() switched off
        included. battery id => charge; empty for a ship with none, a base (the page balances one its own way) or no reactor. */
-    public static function batteries(BaseShip $ship, string $turn): array
+    public static function batteries(BaseShip $ship, int|float|string|null $turn): array
     {
         if (!empty($ship->base) || !empty($ship->smallBase) || $ship instanceof FighterFlight) return array();
         $batteries = array();

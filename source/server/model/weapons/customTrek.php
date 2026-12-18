@@ -17,7 +17,7 @@ class TrekWarpDrive extends JumpEngine{
         24=>"OutputReduced2"
 	);
 	
-    function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $output){
+    function __construct(int $armour, int $maxhealth, int $powerReq, int $output){
         parent::__construct($armour, $maxhealth, $powerReq, $output);
 			$this->output = $output; //as JumpEngine doesn't show output really...
 
@@ -66,7 +66,7 @@ class TrekImpulseDrive extends Engine{
     public bool $isPrimaryTargetable = false;
     //public $boostable = false;//CAN boost!
     public ?string $outputType = "thrust";
-	public int|float|string $baseOutput = 0;
+	public int|array $baseOutput = 0;
 	
 	private array $warpDrives = array();
 	
@@ -83,7 +83,7 @@ class TrekImpulseDrive extends Engine{
     );
 	
     
-    function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $output, int $boostEfficiency){
+    function __construct(int $armour, int $maxhealth, int $powerReq, int $output, int $boostEfficiency){
         parent::__construct($armour, $maxhealth, $powerReq, $output, $boostEfficiency ); //($armour, $maxhealth, $powerReq, $output, $boostEfficiency
 		$this->baseOutput = $output;
     }
@@ -159,7 +159,7 @@ class TrekLtPhaseCannon extends TrekPhaserBase{
         public $raking = 6;
         
         public $intercept = 2;
-		public $priority = 8; //light Raking		
+		public int $priority = 8; //light Raking		
 		public int $priorityAF = 8; //light Standard
 		
         public $loadingtime = 1;
@@ -171,7 +171,7 @@ class TrekLtPhaseCannon extends TrekPhaserBase{
 		public string $weaponClass = "Particle";
 		public array $firingModes = array( 1 => "Raking");
 
-		function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){ //maxhealth and power reqirement are fixed; left option to override with hand-written values
+		function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){ //maxhealth and power reqirement are fixed; left option to override with hand-written values
 			if ( $maxhealth == 0 ) $maxhealth = 4;
 			if ( $powerReq == 0 ) $powerReq = 2;
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -202,11 +202,11 @@ class TrekPhaseCannon extends TrekPhaserBase{
         public $raking = 8;
         
         public $intercept = 2;
-		public $priority = 7; //heavy Raking - they are light Raking technically, but among Federation weapons they're heavier ones
+		public int $priority = 7; //heavy Raking - they are light Raking technically, but among Federation weapons they're heavier ones
 		public int $priorityAF = 6; //count as moderately strong vs fighters
 		
         public $loadingtime = 1;
-		public $normalload = 2;
+		public int $normalload = 2;
 		
         public int|float $rangePenalty = 0.5;
         public $fireControl = array(2, 2, 2);
@@ -215,11 +215,11 @@ class TrekPhaseCannon extends TrekPhaserBase{
 		public string $weaponClass = "Particle";
 		public array $firingModes = array( 1 => "Raking");
 
-	 	public function getInterceptRating(int|string|null $turn): int{
+	 	public function getInterceptRating(int|float|string|null $turn): int{
 			return 2;
 		}
 
-		function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){ //maxhealth and power reqirement are fixed; left option to override with hand-written values
+		function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){ //maxhealth and power reqirement are fixed; left option to override with hand-written values
 			if ( $maxhealth == 0 ) $maxhealth = 6;
 			if ( $powerReq == 0 ) $powerReq = 4;
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -293,11 +293,11 @@ class TrekHvyPhaseCannon extends TrekPhaserBase{
         public $raking = 10;
         
         public $intercept = 1;
-		public $priority = 6; //technically light Raking, but they're heaviest Raking guns that early Federation has - and stand out in the context of Federation fleet  		
+		public int $priority = 6; //technically light Raking, but they're heaviest Raking guns that early Federation has - and stand out in the context of Federation fleet  		
 		public int $priorityAF = 5; //count as strong vs fighters
 		
         public $loadingtime = 2;
-		public $normalload = 3;
+		public int $normalload = 3;
 		
         public int|float $rangePenalty = 0.33;
         public $fireControl = array(0, 2, 3);
@@ -306,7 +306,7 @@ class TrekHvyPhaseCannon extends TrekPhaserBase{
 		public string $weaponClass = "Particle";
 		public array $firingModes = array( 1 => "Raking");
 
-		function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){ //maxhealth and power reqirement are fixed; left option to override with hand-written values
+		function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){ //maxhealth and power reqirement are fixed; left option to override with hand-written values
 			if ( $maxhealth == 0 ) $maxhealth = 8;
 			if ( $powerReq == 0 ) $powerReq = 5;
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -379,7 +379,7 @@ class TrekPhasedPulseCannon extends Pulse{ //NOT TrekPhaserBase!
         public array $animationColor = array(225, 0, 0);	
         
         public $intercept = 2;
-		public $priority = 3; //very light Standard
+		public int $priority = 3; //very light Standard
 		
         public $loadingtime = 1;
 		
@@ -396,7 +396,7 @@ class TrekPhasedPulseCannon extends Pulse{ //NOT TrekPhaserBase!
 		protected int $useDie = 5; //die used for base number of hits
 		
 
-		function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int|float $endArc){ //maxhealth and power reqirement are fixed; left option to override with hand-written values
+		function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){ //maxhealth and power reqirement are fixed; left option to override with hand-written values
 			if ( $maxhealth == 0 ) $maxhealth = 5;
 			if ( $powerReq == 0 ) $powerReq = 2;
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -414,7 +414,7 @@ class TrekPhasedPulseAccelerator extends Pulse{ //NOT TrekPhaserBase!
         public array $animationColor = array(225, 0, 0);	
         
         public $intercept = 2;
-		public $priority = 4; //light Standard
+		public int $priority = 4; //light Standard
 		public array $priorityArray = array(1=>4,2=>3); //light to very light Standard
 		
         public $loadingtime = 2;
@@ -434,7 +434,7 @@ class TrekPhasedPulseAccelerator extends Pulse{ //NOT TrekPhaserBase!
 		protected int $useDie = 5; //die used for base number of hits
 		
 
-		function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int|float $endArc){ //maxhealth and power reqirement are fixed; left option to override with hand-written values
+		function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){ //maxhealth and power reqirement are fixed; left option to override with hand-written values
 			if ( $maxhealth == 0 ) $maxhealth = 7;
 			if ( $powerReq == 0 ) $powerReq = 4;
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -470,11 +470,11 @@ class TrekPhaser extends TrekPhaserBase{
         public $raking = 10;
         
         public $intercept = 2;
-	    public $priority = 7; //heavy Raking - they are light Raking technically, but among Federation weapons they're heavier ones
+	    public int $priority = 7; //heavy Raking - they are light Raking technically, but among Federation weapons they're heavier ones
 		public int $priorityAF = 6; //count as moderately strong vs fighters
 		
         public $loadingtime = 1;
-		public $normalload = 2;
+		public int $normalload = 2;
 		
         public int|float $rangePenalty = 0.5;
         public $fireControl = array(3, 3, 3);
@@ -483,11 +483,11 @@ class TrekPhaser extends TrekPhaserBase{
 		public string $weaponClass = "Particle";
 		public array $firingModes = array( 1 => "Raking");
 
-	 	public function getInterceptRating(int|string|null $turn): int{
+	 	public function getInterceptRating(int|float|string|null $turn): int{
 			return 2;
 		}
 
-		function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){ //maxhealth and power reqirement are fixed; left option to override with hand-written values
+		function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){ //maxhealth and power reqirement are fixed; left option to override with hand-written values
 			if ( $maxhealth == 0 ) $maxhealth = 7;
 			if ( $powerReq == 0 ) $powerReq = 5;
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -565,7 +565,7 @@ class TrekPhaserLance extends TrekPhaserBase{
         public $raking = 10;
         
         public $intercept = 2;
-		public $priority = 7; //technically light Raking, but borderline - and they're by far heaviest weapons that Federation has - hence 'heavy Raking' status
+		public int $priority = 7; //technically light Raking, but borderline - and they're by far heaviest weapons that Federation has - hence 'heavy Raking' status
 		public array $priorityArray = array(1=>6, 2=>7);		
 		public int $priorityAF = 3; //Lances are very heavy vs fighers, Phasers high end mediums
 		public array $priorityAFArray = array(1=>3, 2=>6);		
@@ -574,7 +574,7 @@ class TrekPhaserLance extends TrekPhaserBase{
     	public array $gunsArray = array(1=>1, 2=>2); //one Lance, but two Beam shots!
 		
         public array $rangePenaltyArray = array(1=>0.33, 2=>0.5);
-        public $fireControlArray = array( 1=>array(0, 4, 4), 2=>array(2, 3, 3) ); 
+        public array $fireControlArray = array( 1=>array(0, 4, 4), 2=>array(2, 3, 3) ); 
 	
 
         public string $damageType = "Raking";
@@ -586,11 +586,11 @@ class TrekPhaserLance extends TrekPhaserBase{
 		
 		
 
-	 	public function getInterceptRating(int|string|null $turn): int{
+	 	public function getInterceptRating(int|float|string|null $turn): int{
 			return 2;
 		}
 
-		function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){ //maxhealth and power reqirement are fixed; left option to override with hand-written values
+		function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){ //maxhealth and power reqirement are fixed; left option to override with hand-written values
 			if ( $maxhealth == 0 ) $maxhealth = 10;
 			if ( $powerReq == 0 ) $powerReq = 8;
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -653,7 +653,7 @@ class TrekLightPhaser extends TrekPhaserBase{
         public $raking = 8;
         
         public $intercept = 2;
-		public $priority = 8; //light Raking	
+		public int $priority = 8; //light Raking	
 		public int $priorityAF = 8; //...light Standard vs fighters
 		
         public $loadingtime = 1;
@@ -665,7 +665,7 @@ class TrekLightPhaser extends TrekPhaserBase{
 		public string $weaponClass = "Particle";
 		public $firingMode = "Raking";
 
-		function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){ //maxhealth and power reqirement are fixed; left option to override with hand-written values
+		function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){ //maxhealth and power reqirement are fixed; left option to override with hand-written values
 			if ( $maxhealth == 0 ) $maxhealth = 4;
 			if ( $powerReq == 0 ) $powerReq = 2;
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -689,7 +689,7 @@ class TrekLightPhaserLance extends TrekPhaserBase{
         public $raking = 8;
         
         public $intercept = 2;
-		public $priority = 7; //light Raking... but they still stand out among Federation weapons, at least in Lance mode	
+		public int $priority = 7; //light Raking... but they still stand out among Federation weapons, at least in Lance mode	
 		public array $priorityArray = array(1=>7, 2=>8); 
     	public array $gunsArray = array(1=>1, 2=>2); //one Lance, but two Beam shots!
 		public int $priorityAF = 7;
@@ -698,7 +698,7 @@ class TrekLightPhaserLance extends TrekPhaserBase{
         public $loadingtime = 1;
 		
         public array $rangePenaltyArray = array(1=>1.0, 2=>1.0);
-        public $fireControlArray = array( 1=>array(3, 3, 3), 2=>array(4, 3, 2) ); 
+        public array $fireControlArray = array( 1=>array(3, 3, 3), 2=>array(4, 3, 2) ); 
 
         public string $damageType = "Raking";
 		public array $damageTypeArray = array(1=>'Raking', 2=>'Raking'); 
@@ -707,11 +707,11 @@ class TrekLightPhaserLance extends TrekPhaserBase{
 		public array $firingModes = array( 1 => "Lance", 2=> "Dual Phasers");
 		public $firingMode = 1;
 
-	 	public function getInterceptRating(int|string|null $turn): int{
+	 	public function getInterceptRating(int|float|string|null $turn): int{
 			return 2;
 		}
 
-		function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){ //maxhealth and power reqirement are fixed; left option to override with hand-written values
+		function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){ //maxhealth and power reqirement are fixed; left option to override with hand-written values
 			if ( $maxhealth == 0 ) $maxhealth = 6;
 			if ( $powerReq == 0 ) $powerReq = 4;
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -779,7 +779,7 @@ class TrekLightPhaserLance extends TrekPhaserBase{
         public $intercept = 0;
         public $loadingtime = 1;
         public $addedDice;
-        public $priority = 6;
+        public int $priority = 6;
 
         public int|bool $boostable = true;
         public $boostEfficiency = 1;
@@ -808,7 +808,7 @@ class TrekLightPhaserLance extends TrekPhaserBase{
             $this->data["Boostlevel"] = $boost;
         }
 
-        private function getExtraDicebyBoostlevel(int|string|null $turn): int{
+        private function getExtraDicebyBoostlevel(int|float|string|null $turn): int{
             $add = 0;
             switch($this->getBoostLevel($turn)){
                 case 1:
@@ -820,7 +820,7 @@ class TrekLightPhaserLance extends TrekPhaserBase{
             return $add;
         }
 
-         private function getBoostLevel(?int $turn): int{
+         private function getBoostLevel(?int $turn): int|float{
             $boostLevel = 0;
             foreach ($this->power as $i){
                 if ($i->turn != $turn){
@@ -895,13 +895,13 @@ class TrekSpatialTorp extends Torpedo{
         public int|float $rangePenalty = 0;
         public $fireControl = array(1, 1, 1); // fighters, <mediums, <capitals; INCLUDES BOTH LAUNCHER AND MISSILE DATA!
 	    
-	public $priority = 4; //light Standard weapon
+	public int $priority = 4; //light Standard weapon
 	    
 	public $firingMode = 'Ballistic'; //firing mode - just a name essentially
 	public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
     	public string $weaponClass = "Ballistic"; //should be Ballistic and Matter, but FV does not allow that. Instead decrease advanced armor encountered by 2 points (if any) (usually system does that, but it will account for Ballistic and not Matter)
 	 
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
 		        //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ) $maxhealth = 6;
             if ( $powerReq == 0 ) $powerReq = 1;
@@ -949,13 +949,13 @@ class TrekPhotonicTorp extends Torpedo{
         public int|float $rangePenalty = 0;
         public $fireControl = array(1, 1, 1); // fighters, <mediums, <capitals; INCLUDES BOTH LAUNCHER AND MISSILE DATA!
 	    
-	public $priority = 4; //Standard weapon
+	public int $priority = 4; //Standard weapon
 	    
 	public $firingMode = 'Ballistic'; //firing mode - just a name essentially
 	public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
     	public string $weaponClass = "Ballistic"; //should be Ballistic and Matter, but FV does not allow that. Instead decrease advanced armor encountered by 2 points (if any) (usually system does that, but it will account for Ballistic and not Matter)
 	 
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
 		        //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ) $maxhealth = 6;
             if ( $powerReq == 0 ) $powerReq = 1;
@@ -1003,13 +1003,13 @@ class TrekPhotonTorp extends Torpedo{
         public int|float $rangePenalty = 0;
         public $fireControl = array(1, 1, 2); // fighters, <mediums, <capitals; INCLUDES BOTH LAUNCHER AND MISSILE DATA!
 	    
-	public $priority = 5; //Standard Medium weapon; maybe even heavy...
+	public int $priority = 5; //Standard Medium weapon; maybe even heavy...
 	    
 	public $firingMode = 'Ballistic'; //firing mode - just a name essentially
 	public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
     	public string $weaponClass = "Ballistic"; //should be Ballistic and Matter, but FV does not allow that. Instead decrease advanced armor encountered by 2 points (if any) (usually system does that, but it will account for Ballistic and not Matter)
 	 
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
 		        //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ) $maxhealth = 6;
             if ( $powerReq == 0 ) $powerReq = 1;
@@ -1045,7 +1045,7 @@ class HvyPlasmaProjector extends Raking{
 	public array $animationColor = array(75, 250, 90);
         //public $animationExplosionScale = 0.5; 
 	
-	public $priority = 7; //heavy Raking weapon
+	public int $priority = 7; //heavy Raking weapon
 
 	public int|float $rangeDamagePenalty = 0.25;
 	public $loadingtime = 4;
@@ -1090,7 +1090,7 @@ class LtPlasmaProjector extends Raking{
 	public array $animationColor = array(75, 250, 90);
         //public $animationExplosionScale = 0.3;
 	
-	public $priority = 5;
+	public int $priority = 5;
 
 	public int|float $rangeDamagePenalty = 0.5;
 	public $loadingtime = 2;
@@ -1102,7 +1102,7 @@ class LtPlasmaProjector extends Raking{
 	public string $weaponClass = "Plasma";	
 	public array $firingModes = array(1 => "Raking");
 
-	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
+	function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
 			if ( $maxhealth == 0 ) $maxhealth = 6;
 			if ( $powerReq == 0 ) $powerReq = 3;
 			parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -1151,7 +1151,7 @@ public bool $canOffLine = true;
 	private array $projectorList = array();
 	
     
-    function __construct(int|array $armor, int|float $maxhealth, int|float $rating, int $startArc, int $endArc, string $side = 'F'){ //parameters: $armor, $maxhealth, $rating, $arc from/to - F/A/L/R suggests whether to use left or right graphics
+    function __construct(int $armor, int $maxhealth, int $rating, int $startArc, int $endArc, string $side = 'F'){ //parameters: $armor, $maxhealth, $rating, $arc from/to - F/A/L/R suggests whether to use left or right graphics
 		$this->iconPath = 'TrekShieldProjection' . $side . '.png';
 		parent::__construct($armor, $maxhealth, 0, $rating, $startArc, $endArc);
 		$this->output=$rating;//output is displayed anyway, make it show something useful... in this case - number of points absorbed per hit
@@ -1327,7 +1327,7 @@ class TrekShieldProjector  extends Shield implements DefensiveSystem { //defensi
     public $iconPath = "TrekShieldProjectorF.png"; //overridden anyway - to indicate proper direction
     public int|bool $boostable = true; //$this->boostEfficiency and $this->maxBoostLevel in __construct()  
 	public $boostEfficiency = 1; //flat boost cost of 1 Power per 1 additional point of shielding regained
-    public int|float|string $baseOutput = 0; //base output, before boost
+    public int|array $baseOutput = 0; //base output, before boost
     
 	
     protected array $possibleCriticals = array(
@@ -1337,7 +1337,7 @@ class TrekShieldProjector  extends Shield implements DefensiveSystem { //defensi
 	public int|float $repairPriority = 7;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
 
     
-    function __construct(int|array $armor, int|float $maxhealth, int|float $power, int $rating, int $startArc, int $endArc, string $side = 'F'){ //parameters: $armor, $maxhealth, $power used, $rating, $arc from/to - F/A/L/R suggests whether to use left or right graphics
+    function __construct(int $armor, int $maxhealth, int $power, int $rating, int $startArc, int $endArc, string $side = 'F'){ //parameters: $armor, $maxhealth, $power used, $rating, $arc from/to - F/A/L/R suggests whether to use left or right graphics
 		$this->iconPath = 'TrekShieldProjector' . $side . '.png';
 		parent::__construct($armor, $maxhealth, $power, $rating, $startArc, $endArc);
 		$this->baseOutput = $rating;
@@ -1361,13 +1361,13 @@ class TrekShieldProjector  extends Shield implements DefensiveSystem { //defensi
 		$this->data["Special"] .= "<br>Can be boosted.";
 	}	
 	
-    public function getOutputOnTurn(int $turn): int|float{
+    public function getOutputOnTurn(int|float|string|null $turn): int{
         $output = $this->getOutput() + $this->getBoostLevel($turn);
         return $output;
     }
 	
 	
-	private function getBoostLevel(int $turn): int{
+	private function getBoostLevel(int $turn): int|float{
 		$boostLevel = 0;
 		foreach ($this->power as $i){
 				if ($i->turn != $turn) continue;
@@ -1397,7 +1397,7 @@ class TrekShieldFtr extends ShipSystem{
 
 
 
-    function __construct(int|array $armor,int|float $maxhealth, int|float $rating, int $recharge){ 
+    function __construct(int $armor,int $maxhealth, int $rating, int $recharge){ 
 		parent::__construct($armor, $maxhealth, 0, 360);
 		$this->recharge = $recharge;
 		$this->output=$rating;//output is displayed anyway, make it show something useful...
@@ -1590,7 +1590,7 @@ class TrekShieldFtr extends ShipSystem{
         public $loadingtime = 1;
         public $shots = 2;
         public $defaultShots = 2;
-		public $priority = 3; //correct for d6+2 and lighter
+		public int $priority = 3; //correct for d6+2 and lighter
 
         public int|float $rangePenalty = 2;
         public $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
@@ -1599,7 +1599,7 @@ class TrekShieldFtr extends ShipSystem{
         public string $damageType = "Standard"; 
         public string $weaponClass = "Particle";         
 
-        function __construct(int|array $startArc, int|float $endArc, int|float $damagebonus, int $nrOfShots, int|string $nameBase = 'Phaser'){ //just so it can be easily renamed to eg. Phase Cannon
+        function __construct(int $startArc, int $endArc, int $damagebonus, int $nrOfShots, string $nameBase = 'Phaser'){ //just so it can be easily renamed to eg. Phase Cannon
             $this->damagebonus = $damagebonus;
             $this->defaultShots = $nrOfShots;
             $this->shots = $nrOfShots;
@@ -1652,7 +1652,7 @@ class TrekShieldFtr extends ShipSystem{
         public $raking = 6;
         public $shots = 2;
         public $defaultShots = 2;
-		public $priority = 8; //Raking weapon
+		public int $priority = 8; //Raking weapon
         public $intercept = 2;
 
         public int|float $rangePenalty = 1.5; //-3 per 2 hexes
@@ -1662,7 +1662,7 @@ class TrekShieldFtr extends ShipSystem{
         public string $damageType = "Standard"; 
         public string $weaponClass = "Particle";         
 
-        function __construct(int|array $startArc, int|float $endArc, int|float $damagebonus, int $nrOfShots, int $raking, int|float|string $nameBase = 'Phaser'){ //just so it can be easily renamed to eg. Phase Cannon
+        function __construct(int $startArc, int $endArc, int $damagebonus, int $nrOfShots, int $raking, string $nameBase = 'Phaser'){ //just so it can be easily renamed to eg. Phase Cannon
             $this->damagebonus = $damagebonus;
             $this->defaultShots = $nrOfShots;
             $this->shots = $nrOfShots;
@@ -1737,7 +1737,7 @@ class TrekFtrPhotonTorpedo extends FighterMissileRack
     public $firingMode = 1;
     public int|array $maxAmount = 0;
     protected int $distanceRangeMod = 0;
-    public $priority = 5; //priority: strong fighter weapon (similar damage output to basic fighter missiles)
+    public int $priority = 5; //priority: strong fighter weapon (similar damage output to basic fighter missiles)
 
 
     public string $animation = "torpedo";
@@ -1748,7 +1748,7 @@ class TrekFtrPhotonTorpedo extends FighterMissileRack
         1 => "PhotonTorpedo"
     );
     
-    function __construct(int|array $maxAmount, int|float $startArc, int|float $endArc){
+    function __construct(int $maxAmount, int $startArc, int $endArc){
         parent::__construct($maxAmount, $startArc, $endArc);
         
         $ammo = new TrekFtrPhotonTorpedoAmmo($startArc, $endArc, $this->fireControl);
@@ -1772,7 +1772,7 @@ class TrekFtrPhotonTorpedoAmmo extends MissileFB
     public $range = 10;
     public int $distanceRange = 18;
     public int|float $hitChanceMod = 0;
-    public $priority = 5;
+    public int $priority = 5;
     public $iconPath = "TrekPhotonicTorpedo.png";
 	
 	 //data below is overridden for some reason :(
@@ -1780,7 +1780,7 @@ class TrekFtrPhotonTorpedoAmmo extends MissileFB
     public string $animation = "torpedo";
         public array $animationColor = array(255, 188, 0); //same as Photon Torpedo line
     
-    function __construct(int|array $startArc, int|float $endArc, int|float|array|null $fireControl = null){
+    function __construct(int $startArc, int $endArc, ?array $fireControl = null){
         parent::__construct($startArc, $endArc, $fireControl);
     }
 
@@ -1801,7 +1801,7 @@ class TrekFtrPhotonTorpedoAmmo extends MissileFB
 /* - permanent power shortages like SWIon weapons*/
 class TrekIon extends Weapon{
     public $name = "trekion";
-    public $priority = 10; //Ions usually fire last, to take advantage of induced criticals
+    public int $priority = 10; //Ions usually fire last, to take advantage of induced criticals
  
     public string $weaponClass = "SWIon"; //weapon class
     public string $damageType = "Standard"; //and this should remain!
@@ -1854,7 +1854,7 @@ class TrekIon extends Weapon{
 	
 	
 	//cause immediate but temporary power shortage
-	protected function causeTemporaryShortage(BaseShip $ship,int $currTurn, int $turns, int $count): void{ //target ship, current turn, how long critical should last, how many criticals should be applied
+	protected function causeTemporaryShortage(BaseShip $ship,int|float|string|null $currTurn, int $turns, int $count): void{ //target ship, current turn, how long critical should last, how many criticals should be applied
 		if ($ship->advancedArmor) return;
 //		if ($system->hardAdvancedArmor) return;  // Hardened Advanced Armor - GTS
 		
@@ -1875,11 +1875,11 @@ class TrekFighterDisablerBase extends TrekIon{
 	 
     public bool $exclusive = false; //can be always overridden in particular fighter!
     public bool $isLinked = true; //indicates that this is linked weapon
-    public $priority = 10;	//always at the end of the queue, due to extra dropout effect
+    public int $priority = 10;	//always at the end of the queue, due to extra dropout effect
     protected $damagebonus = 0;
 	
 	
-	function __construct(int|array $startArc, int|float $endArc, int|float $damagebonus, int $nrOfShots){
+	function __construct(int $startArc, int $endArc, int $damagebonus, int $nrOfShots){
 		$this->damagebonus = $damagebonus;
 		$this->intercept = 0;
 		
@@ -1978,7 +1978,7 @@ class TrekShipDisablerBase extends TrekIon{
     /*StarTrek shipborne Ion weapon*/
     public $name = "TrekShipDisablerBase";
 	 
-    public $priority = 10;	//always at the end of the queue, due to extra dropout/critical effect and reduced actual damage	
+    public int $priority = 10;	//always at the end of the queue, due to extra dropout/critical effect and reduced actual damage	
 } //end of class TrekShipDisablerBase
 
 
@@ -1991,7 +1991,7 @@ class TrekLightDisabler extends TrekShipDisablerBase{
     public int|float $rangePenalty = 2; //-2/hex
     public $fireControl = array(0, 2, 2); // fighters, <mediums, <capitals
    	
-	function __construct(int|array $armor, int|float $startArc, int|float $endArc, int $nrOfShots){ //armor, arc and number of weapon in common housing: structure and power data are calculated!
+	function __construct(int $armor, int $startArc, int $endArc, int $nrOfShots){ //armor, arc and number of weapon in common housing: structure and power data are calculated!
 		//appropriate icon (number of barrels)...
 		$nr = min(4, $nrOfShots); //images are not unlimited
 		$this->iconPath = "starwars/mjsIonLight".$nr.".png";
@@ -2048,7 +2048,7 @@ class TrekMediumDisabler extends TrekShipDisablerBase{
     public int|float $rangePenalty = 1; //-1/hex
     public $fireControl = array(1, 3, 3); // fighters, <mediums, <capitals
    	
-	function __construct(int|array $armor, int|float $startArc, int|float $endArc, int $nrOfShots){ //armor, arc and number of weapon in common housing: structure and power data are calculated!
+	function __construct(int $armor, int $startArc, int $endArc, int $nrOfShots){ //armor, arc and number of weapon in common housing: structure and power data are calculated!
 		//appropriate icon (number of barrels)...
 		$nr = min(4, $nrOfShots); //images are not unlimited
 		$this->iconPath = "starwars/mjsIonMedium".$nr.".png";
@@ -2108,7 +2108,7 @@ class CloakingDevice extends ShipSystem implements SpecialAbility{
 	protected bool $active = false; //To track in Front End whether system was ever activate this turn during Deployment/PreOrders.		
 //	public $isCloaked = false;
 		
-	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $output){
+	function __construct(int $armour, int $maxhealth, int $powerReq, int $output){
 		parent::__construct($armour, $maxhealth, $powerReq, $output);
 	}	
 
@@ -2413,7 +2413,7 @@ class TrekEarlyDisruptor extends Pulse{
         public $loadingtime = 2;
         public $intercept = 2;
         public bool $ballisticIntercept = true;
-        public $priority = 5;
+        public int $priority = 5;
 
     	public string $damageType = "Pulse"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
     	public string $weaponClass = "Molecular"; //MANDATORY (first letter upcase) weapon class - overrides $this->data["Weapon type"] if set! 
@@ -2421,7 +2421,7 @@ class TrekEarlyDisruptor extends Pulse{
         public int|float $rangePenalty = 0.5;
         public $fireControl = array(2, 3, 3); // fighters, <mediums, <capitals
 
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int|float $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
 			//maxhealth and power reqirement are fixed; left option to override with hand-written values
 			if ( $maxhealth == 0 ){
 				$maxhealth = 6;
@@ -2450,7 +2450,7 @@ class TrekLightDisruptorArray extends Weapon{
         public $raking = 8;
         
         public $intercept = 2;
-		public $priority = 6; //technically light Raking, but borderline - and they're by far heaviest weapons that Federation has - hence 'heavy Raking' status
+		public int $priority = 6; //technically light Raking, but borderline - and they're by far heaviest weapons that Federation has - hence 'heavy Raking' status
 		public array $priorityArray = array(1=>6, 2=>6);		
 		public int $priorityAF = 4; //both Lance and full Phaser are treated as heavy vs fighters
 		
@@ -2458,7 +2458,7 @@ class TrekLightDisruptorArray extends Weapon{
     	public array $gunsArray = array(1=>3, 2=>1); //three individual shots, can combine into one
 		
         public array $rangePenaltyArray = array(1=>1.33, 2=>1.33);
-        public $fireControlArray = array( 1=>array(3, 2, 2), 2=>array(3, 2, 2) ); 
+        public array $fireControlArray = array( 1=>array(3, 2, 2), 2=>array(3, 2, 2) ); 
 
         public string $damageType = "Raking";
 		public array $damageTypeArray = array(1=>'Raking', 2=>'Raking'); 
@@ -2467,11 +2467,11 @@ class TrekLightDisruptorArray extends Weapon{
 		public array $firingModes = array( 1 => "Multiple", 2=> "Combined");
 		public $firingMode = 1;
 
-	 	public function getInterceptRating(int|string|null $turn): int{
+	 	public function getInterceptRating(int|float|string|null $turn): int{
 			return 2;
 		}
 
-		function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){ //maxhealth and power reqirement are fixed; left option to override with hand-written values
+		function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){ //maxhealth and power reqirement are fixed; left option to override with hand-written values
 			if ( $maxhealth == 0 ) $maxhealth = 6;
 			if ( $powerReq == 0 ) $powerReq = 3;
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -2540,7 +2540,7 @@ class TrekLightDisruptor extends Pulse{
        
         public $loadingtime = 1;
         public $intercept = 2;
-		public $priority = 4; //light Raking	
+		public int $priority = 4; //light Raking	
 		public int $priorityAF = 5; //...Standard vs fighters
 
     	public string $damageType = "Pulse"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
@@ -2575,7 +2575,7 @@ class TrekLightDisruptor extends Pulse{
             $this->data["Special"] .= '<br>Structure armor unaffected.';
         }
         
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int|float $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
 			//maxhealth and power reqirement are fixed; left option to override with hand-written values
 			if ( $maxhealth == 0 ){
 				$maxhealth = 6;
@@ -2607,7 +2607,7 @@ class TrekEarlyLightDisruptor extends Pulse{
        
         public $loadingtime = 1;
         public $intercept = 2;
-		public $priority = 4; //light 	
+		public int $priority = 4; //light 	
 		public int $priorityAF = 5; //...Standard vs fighters
 
     	public string $damageType = "Pulse"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
@@ -2625,7 +2625,7 @@ class TrekEarlyLightDisruptor extends Pulse{
             } 
         }
         
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int|float $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
 			//maxhealth and power reqirement are fixed; left option to override with hand-written values
 			if ( $maxhealth == 0 ){
 				$maxhealth = 4;
@@ -2665,7 +2665,7 @@ class TrekMedDisruptor extends Pulse{
 
         public bool $ballisticIntercept = true;
         public $intercept = 2;
-		public $priority = 5; //light Raking	
+		public int $priority = 5; //light Raking	
 		public int $priorityAF = 5; //...Standard vs fighters
 
     	public string $damageType = "Pulse"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
@@ -2722,7 +2722,7 @@ class TrekMedDisruptor extends Pulse{
             $this->data["Special"] .= '<br>If 12 or more damage strike the facing structure, the facing structure armor loses 1 point.';
         }
 
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int|float $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
 			//maxhealth and power reqirement are fixed; left option to override with hand-written values
 			if ( $maxhealth == 0 ){
 				$maxhealth = 8;
@@ -2762,7 +2762,7 @@ class TrekEarlyMedDisruptor extends Pulse{
 
         public bool $ballisticIntercept = true;
         public $intercept = 2;
-		public $priority = 5; //light Raking	
+		public int $priority = 5; //light Raking	
 		public int $priorityAF = 5; //...Standard vs fighters
 
     	public string $damageType = "Pulse"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
@@ -2797,7 +2797,7 @@ class TrekEarlyMedDisruptor extends Pulse{
             $this->data["Special"] .= '<br>Structure armor unaffected.';
         }
 
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int|float $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
 			//maxhealth and power reqirement are fixed; left option to override with hand-written values
 			if ( $maxhealth == 0 ){
 				$maxhealth = 6;
@@ -2825,7 +2825,7 @@ class TrekDisruptorCannon extends TrekDisruptorBase {
 
 		public int|float $postArmorTotal = 0;
         
-		public $priority = 7; //light Raking		
+		public int $priority = 7; //light Raking		
 		public int $priorityAF = 3; //Standard
 		
         public $loadingtime = 2;
@@ -2850,7 +2850,7 @@ class TrekDisruptorCannon extends TrekDisruptorBase {
 			$this->data["Special"] .= "If 12 or more damage breach shields and armor, the facing structure block loses 1 point of armor.";
         }
 
-		function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){ //maxhealth and power reqirement are fixed; left option to override with hand-written values
+		function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){ //maxhealth and power reqirement are fixed; left option to override with hand-written values
 			if ( $maxhealth == 0 ) $maxhealth = 8;
 			if ( $powerReq == 0 ) $powerReq = 6;
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -2908,7 +2908,7 @@ class TrekDisruptorCannon extends TrekDisruptorBase {
         public string $animation = "torpedo";
         public array $animationColor = array(142, 252, 13);
 
-        public $priority = 5; //heavy Standard
+        public int $priority = 5; //heavy Standard
 
 		public int|float $postArmorTotal = 0;
 
@@ -2916,7 +2916,7 @@ class TrekDisruptorCannon extends TrekDisruptorBase {
 
 		private bool $alreadyReduced = false;  //we only want the disruptor to reduce the structure armor once per shot
 
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
             //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ){
                 $maxhealth = 10;
@@ -3008,7 +3008,7 @@ class CombatTransporter extends Weapon{
 	public $loadingtime = 1;
 
 	public bool $noOverkill = true;
-	public $priority = 9;
+	public int $priority = 9;
 	
 	public bool $uninterceptable = true; 
 	public $doNotIntercept = true;			
@@ -3365,7 +3365,7 @@ class MicroJumpSystem extends Weapon implements SpecialAbility{
 	public bool $hidetarget = false;
 	public bool $uninterceptable = true; //although I don't think a weapon exists that could intercept it...
 	public $doNotIntercept = true; //although I don't think a weapon exists that could intercept it...
-	public $priority = 1;
+	public int $priority = 1;
 	
 	public $range = 0;
 	public $loadingtime = 4;
@@ -3386,7 +3386,7 @@ class MicroJumpSystem extends Weapon implements SpecialAbility{
 	private int $baseLoadingTime = 4; //Can be altered by a IncreasedRecharge1 critical, so we need to remember it's base value.
     public bool $ignoresLoS = false; //I assume we're not warping thru Terrain.
 
-    function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc, int|float|string $range, int $loading){
+    function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc, int $range, int $loading){
 		if ( $maxhealth == 0 ) $maxhealth = 9; //Set these as you like.
         if ( $powerReq == 0 ) $powerReq = 0;                           
         parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -3946,17 +3946,17 @@ class TrekPhaserKelly extends TrekPhaserBase{
         public $raking = 10;
         
         public $intercept = 2;
-	    public $priority = 6; //heavy Raking - they are light Raking technically, but among Federation weapons they're heavier ones
+	    public int $priority = 6; //heavy Raking - they are light Raking technically, but among Federation weapons they're heavier ones
 		public int $priorityAF = 6; //count as moderately strong vs fighters
 		
         public $loadingtime = 1;
-		public $normalload = 2;
+		public int $normalload = 2;
 		public $guns = 0;		
 		public array $gunsArray = array( 1 => 0, 2=> 0);		
         public int|float $rangePenalty = 0.3; //1.5 per hex.
         public array $rangePenaltyArray = array(1=> 0.3, 2=> 1);		
         public $fireControl = array(3, 3, 3);
-        public $fireControlArray = array(1=> array(3, 3, 3), 2=> array(6, 2, 0));		
+        public array $fireControlArray = array(1=> array(3, 3, 3), 2=> array(6, 2, 0));		
 
         public string $damageType = "Raking";
 		public array $damageTypeArray = array( 1 => "Raking", 2=> "Standard");		
@@ -3969,7 +3969,7 @@ class TrekPhaserKelly extends TrekPhaserBase{
         public $boostEfficiency = 0;
         public ?int $maxBoostLevel = 3;		
 
-		function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc, int|float|string $guns = 2){ //maxhealth and power reqirement are fixed; left option to override with hand-written values
+		function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc, int $guns = 2){ //maxhealth and power reqirement are fixed; left option to override with hand-written values
 			if ( $maxhealth == 0 ) $maxhealth = 7;
 			if ( $powerReq == 0 ) $powerReq = 5;
 			$this->guns = $guns;
@@ -3979,7 +3979,7 @@ class TrekPhaserKelly extends TrekPhaserBase{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-	 	public function getInterceptRating(int|string|null $turn): int{
+	 	public function getInterceptRating(int|float|string|null $turn): int{
 			return 2;
 		}
 
@@ -3996,7 +3996,7 @@ class TrekPhaserKelly extends TrekPhaserBase{
 				$this->data["Boostlevel"] = $boost;				
 			}
 	
-        private function getExtraDicebyBoostlevel(int|string|null $turn): int{
+        private function getExtraDicebyBoostlevel(int|float|string|null $turn): int{
             $add = 0;
             switch($this->getBoostLevel($turn)){
                 case 1:
@@ -4023,7 +4023,7 @@ class TrekPhaserKelly extends TrekPhaserBase{
             return $add;
         }
 
-         private function getBoostLevel(int $turn): int{
+         private function getBoostLevel(int $turn): int|float{
             $boostLevel = 0;
             foreach ($this->power as $i){
                 if ($i->turn != $turn){
@@ -4122,11 +4122,11 @@ class TrekPhaserKellyType7 extends TrekPhaserBase{
         public $raking = 10;
         
         public $intercept = 2;
-	    public $priority = 6; //heavy Raking - they are light Raking technically, but among Federation weapons they're heavier ones
+	    public int $priority = 6; //heavy Raking - they are light Raking technically, but among Federation weapons they're heavier ones
 		public int $priorityAF = 6; //count as moderately strong vs fighters
 		
         public $loadingtime = 2;
-		public $normalload = 0;
+		public int $normalload = 0;
 		public $guns = 1; //One gun, two shots.		
 		public array $gunsArray = array( 1 => 1, 2=> 1);	
 		public $shots = 0;	
@@ -4134,7 +4134,7 @@ class TrekPhaserKellyType7 extends TrekPhaserBase{
         public int|float $rangePenalty = 0.3; //1.5 per hex.
         public array $rangePenaltyArray = array(1=> 0.3, 2=> 0.3);		
         public $fireControl = array(3, 3, 3);
-        public $fireControlArray = array(1=> array(3, 3, 3), 2=> array(3, 3, 3));		
+        public array $fireControlArray = array(1=> array(3, 3, 3), 2=> array(3, 3, 3));		
 
         public string $damageType = "Raking";
 		public array $damageTypeArray = array( 1 => "Raking", 2=> "Raking");		
@@ -4154,7 +4154,7 @@ class TrekPhaserKellyType7 extends TrekPhaserBase{
         public $boostEfficiency = 0;
         public ?int $maxBoostLevel = 3;			
 
-		function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc, int|float|string $shots = 2){ //maxhealth and power reqirement are fixed; left option to override with hand-written values
+		function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc, int $shots = 2){ //maxhealth and power reqirement are fixed; left option to override with hand-written values
 			if ( $maxhealth == 0 ) $maxhealth = 7;
 			if ( $powerReq == 0 ) $powerReq = 5;
 			$this->shots = $shots;
@@ -4163,7 +4163,7 @@ class TrekPhaserKellyType7 extends TrekPhaserBase{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function isOverloadingOnTurn(int|string|null $turn = null): bool{
+        public function isOverloadingOnTurn(int|float|string|null $turn = null): bool{
             return true;
         }
 
@@ -4369,7 +4369,7 @@ class TrekPhaserKellyType7 extends TrekPhaserBase{
             return $add;
         }
 
-         private function getBoostLevel(int $turn): int{
+         private function getBoostLevel(int $turn): int|float{
             $boostLevel = 0;
             foreach ($this->power as $i){
                 if ($i->turn != $turn){
@@ -4428,7 +4428,7 @@ class TrekPhaserKellyType4 extends LinkedWeapon{
 		public string $animation = "trail";
 		public array $trailColor = array(255, 163, 26);	
         public $loadingtime = 1;
-		public $normalload = 2;
+		public int $normalload = 2;
 		
         public array $loadingtimeArray = array(1=>1, 2=>2);
 		public $shots = 2;
@@ -4444,7 +4444,7 @@ class TrekPhaserKellyType4 extends LinkedWeapon{
 		public string $damageType = "Raking";
 		public string $weaponClass = "Particle";  
 
-		function __construct(int|array $startArc, int|float $endArc, int|float $nrOfShots = 2){
+		function __construct(int $startArc, int $endArc, int $nrOfShots = 2){
 			$this->defaultShots = $nrOfShots;
 			$this->shots = $nrOfShots;
 			$this->intercept = $nrOfShots;
@@ -4517,7 +4517,7 @@ class TrekPhotonTorpKelly extends TrekPhotonTorp{
         public int|float $rangePenalty = 0;
         public $fireControl = array(1, 1, 2); // fighters, <mediums, <capitals; INCLUDES BOTH LAUNCHER AND MISSILE DATA!
 	    
-		public $priority = 5; //Standard Medium weapon; maybe even heavy...
+		public int $priority = 5; //Standard Medium weapon; maybe even heavy...
 	    
 		public $firingMode = 'Ballistic'; //firing mode - just a name essentially
 		public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
@@ -4554,11 +4554,11 @@ class TrekPhotonTorpMultiKelly extends Torpedo{
         public $loadingtime = 1;
         public $shots = 3;
         public $defaultShots = 1;
-        public $normalload = 3;
+        public int $normalload = 3;
         public int|float $rangePenalty = 0;
         public $fireControl = array(1, 1, 2); // fighters, <mediums, <capitals;
 	    
-		public $priority = 5; //Standard Medium weapon; maybe even heavy...
+		public int $priority = 5; //Standard Medium weapon; maybe even heavy...
 	    
 		public $firingMode = 'Torpedo'; //firing mode - just a name essentially        
         public array $animationColor = array(51, 204, 255);       
@@ -4575,11 +4575,11 @@ class TrekPhotonTorpMultiKelly extends Torpedo{
         public $maxpulses = 3; //upper bound (matches max held torpedoes); real per-order cap set in fire()
         public array $maxpulsesArray = array();
 
-		public $canSplitShots = true;
+		public bool $canSplitShots = true;
     	public int $calledShotMod = 0; //Cannot make called shots against ships anyway, but shouldn't get modifier when we specificy specific fighters
 
 
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
 		        //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ) $maxhealth = 6;
             if ( $powerReq == 0 ) $powerReq = 1;
@@ -4615,7 +4615,7 @@ class TrekPhotonTorpMultiKelly extends Torpedo{
 			return floor(($needed - $rolled) / $this->grouping);
 		}
 
-		public function rollPulses(int $turn, int|float $needed, int $rolled): int{
+		public function rollPulses(int|float|string|null $turn, int|float $needed, int $rolled): int{
 			$pulses = $this->getPulses($turn);
 			$pulses += $this->getExtraPulses($needed, $rolled);
 			$pulses = min($pulses, $this->maxpulses); //no more than torpedoes fired at this target
@@ -4793,7 +4793,7 @@ class TrekPhotonTorpMultiKelly extends Torpedo{
     );
 	
     
-    function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $output, int $boostEfficiency){
+    function __construct(int $armour, int $maxhealth, int $powerReq, int $output, int $boostEfficiency){
         parent::__construct($armour, $maxhealth, $powerReq, $output, $boostEfficiency ); //($armour, $maxhealth, $powerReq, $output, $boostEfficiency
 		//$this->baseOutput = $output;
     }
@@ -4849,7 +4849,7 @@ class MicroJumpSystemKelly extends Weapon implements SpecialAbility{
 	public bool $hidetarget = false;
 	public bool $uninterceptable = true; //although I don't think a weapon exists that could intercept it...
 	public $doNotIntercept = true; //although I don't think a weapon exists that could intercept it...
-	public $priority = 1;
+	public int $priority = 1;
 	
 	public $range = 0;
 	public $loadingtime = 4;
@@ -4870,7 +4870,7 @@ class MicroJumpSystemKelly extends Weapon implements SpecialAbility{
 	private int $baseLoadingTime = 4; //Can be altered by a IncreasedRecharge1 critical, so we need to remember it's base value.
     public bool $ignoresLoS = false; //I assume we're not warping thru Terrain.
 
-    function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc, int|float|string $range, int $loading){
+    function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc, int $range, int $loading){
 		if ( $maxhealth == 0 ) $maxhealth = 9; //Set these as you like.
         if ( $powerReq == 0 ) $powerReq = 0;                           
         parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -5277,7 +5277,7 @@ class NacelleKelly extends JumpEngine{
         24=>"OutputReduced2"
 	);
 	
-    function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $output){
+    function __construct(int $armour, int $maxhealth, int $powerReq, int $output){
         parent::__construct($armour, $maxhealth, $powerReq, $output);
 			$this->output = $output; //as JumpEngine doesn't show output really...
 

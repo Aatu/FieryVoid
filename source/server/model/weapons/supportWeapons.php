@@ -12,7 +12,7 @@ class AbbaiShieldProjector extends Weapon implements DefensiveSystem{
 
 	public bool $uninterceptable = true; 
 	public $doNotIntercept = true;
-	public $priority = 1;
+	public int $priority = 1;
 		
     public bool $useOEW = false;	
 	public bool $noLockPenalty = false;	        
@@ -31,7 +31,7 @@ class AbbaiShieldProjector extends Weapon implements DefensiveSystem{
 		
     //defensive system
     public $startArc = 0;
-    public $endArc = 0;
+    public ?int $endArc = 0;
     public bool $defensiveSystem = true;
     public int|float|string $tohitPenalty = 0;
     public int|float|string $damagePenalty = 0;
@@ -52,7 +52,7 @@ class AbbaiShieldProjector extends Weapon implements DefensiveSystem{
 	private static $shieldProjected = array();	//To track and prevent multiple Shield Projectors applying to same target.	
 	 
 	 
-    function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc, int|float|string $shieldFactor){
+    function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc, int $shieldFactor){
 		if ( $maxhealth == 0 ) $maxhealth = 9;
         if ( $powerReq == 0 ) $powerReq = 0;                           
         parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -229,7 +229,7 @@ class ShieldReinforcement extends Weapon{
 
 	public bool $uninterceptable = true; 
 	public $doNotIntercept = true;
-	public $priority = 1;
+	public int $priority = 1;
 		
     public bool $useOEW = false;	
 	public bool $noLockPenalty = false;	        
@@ -269,7 +269,7 @@ class ShieldReinforcement extends Weapon{
 	private static $shieldReinforced = array();	//To track and prevent multiple Shield Projectors applying to same target.	
 	 
 	 
-    function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc, int|float|string $shieldFactor){
+    function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc, int $shieldFactor){
 		if ( $maxhealth == 0 ) $maxhealth = 9;
         if ( $powerReq == 0 ) $powerReq = 0;                           
         parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -507,7 +507,7 @@ class ShadeModulator extends Weapon{
 
 	public bool $uninterceptable = true; 
 	public $doNotIntercept = true;
-	public $priority = 1;
+	public int $priority = 1;
 		
     public bool $useOEW = false;	
 	public bool $noLockPenalty = false;	        
@@ -549,14 +549,14 @@ class ShadeModulator extends Weapon{
 
 	public $hextarget = true;
 	public $hextargetArray = array(1 => true, 2=> false, 3=> true, 4=> false);
-	public $canSplitShots = true;	
+	public bool $canSplitShots = true;	
 	protected bool $multiModeSplit = true;
 
 	//These private variables are used to track fire orders, and firings to prevent Combat Log spam
 	private	array $orderThisTurn = array(); //For Combat Logs entries
 	private array $firedAlready = array(); //Prevent multiple firings at same ship for same mode.	 
 	 
-    function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc, int|float|string $output){
+    function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc, int $output){
 		if ( $maxhealth == 0 ) $maxhealth = 9;
         if ( $powerReq == 0 ) $powerReq = 0;                           
         parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -772,7 +772,7 @@ class TransverseDrive extends Weapon implements SpecialAbility, DefensiveSystem{
 	public bool $hidetarget = false;
 	public bool $uninterceptable = true; //although I don't think a weapon exists that could intercept it...
 	public $doNotIntercept = true; //although I don't think a weapon exists that could intercept it...
-	public $priority = 1;
+	public int $priority = 1;
 	public int $factionAge = 3;//Ancient weapon, which sometimes has consequences!
 	
 	public $range = 3;
@@ -1337,7 +1337,7 @@ class GraviticAugmenter extends Weapon  implements SpecialAbility{
 	public int|bool|null $specialAbilityValue = true; //so it is actually recognized as special ability!  
 	public bool $uninterceptable = true; 
 	public $doNotIntercept = true;
-	public $priority = 1;
+	public int $priority = 1;
 		
     public bool $useOEW = false;
     public array $useOEWArray = array(1=> false, 2=>false, 3=>true);
@@ -1403,7 +1403,7 @@ class GraviticAugmenter extends Weapon  implements SpecialAbility{
 		self::$alreadyShifted = array();
 	}
 
-    function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc, int|float|string|null $pairing = null){
+    function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc, ?string $pairing = null){
 		if ( $maxhealth == 0 ) $maxhealth = 12;
         if ( $powerReq == 0 ) $powerReq = 7;
         parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -1797,7 +1797,7 @@ class FlareGenerator extends Weapon implements DefensiveSystem {
 
     //360 degree arc - set at construction
     public $startArc = 0;
-    public $endArc = 0;
+    public ?int $endArc = 0;
 
     public $firingMode = 1;
     public array $firingModes = array(
@@ -1838,7 +1838,7 @@ class FlareGenerator extends Weapon implements DefensiveSystem {
     //Defensive system flag
     public bool $defensiveSystem = true;
 
-    function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc) {
+    function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc) {
         if ($maxhealth == 0) $maxhealth = 12;
         if ($powerReq == 0) $powerReq = 6;
         //360 degree arc

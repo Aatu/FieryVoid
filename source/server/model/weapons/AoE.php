@@ -7,7 +7,7 @@ class AoE extends Weapon
 	public $hextarget = true;
     public $fireControl = array(null, null, null); // fighters, <mediums, <capitals     
 
-    function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc)
+    function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc)
     {
         parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
     }
@@ -163,7 +163,7 @@ public function calculateHit($gamedata, $fireOrder){
         public bool $hidetarget = true;
         
         public bool $flashDamage = true;
-        public $priority = 1;
+        public int $priority = 1;
         
             
         public string $animation = "ball";
@@ -183,7 +183,7 @@ public function calculateHit($gamedata, $fireOrder){
 
         	    
 	    
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc, int|float|string $loadingTime = 2, int $range = 50){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc, int $loadingTime = 2, int $range = 50){
 		//maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ) $maxhealth = 5;
             if ( $powerReq == 0 ) $powerReq = 4;
@@ -231,7 +231,7 @@ class LightEnergyMine extends AoE{
         public bool $hidetarget = true;
         
         public bool $flashDamage = true;
-        public $priority = 1;
+        public int $priority = 1;
         
         public string $animation = "ball";
         public array $animationColor = array(141, 240, 255);
@@ -243,7 +243,7 @@ class LightEnergyMine extends AoE{
 
         
 
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
 		//maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ) $maxhealth = 3;
             if ( $powerReq == 0 ) $powerReq = 3;
@@ -292,7 +292,7 @@ class CaptorMine extends Weapon{
     public string $damageType = 'Standard';//mode of dealing damage
     public $doNotIntercept = false; //for attacks that are not subject to interception at all - like fields and ramming
     public bool $uninterceptable = false;
-    public $priority = 6;
+    public int $priority = 6;
     public int $priorityAF = 5;
     public array $firingModes = array(1 => "Captor");
     public string $weaponClass = "Ballistic";
@@ -308,7 +308,7 @@ class CaptorMine extends Weapon{
     public array $setRanges = array(); //Ranges allocated for given ship type     
     public bool $mineSet = false; //For front end, to confirm mine ranges have been manually set.
 
-    function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc, int|float|string $range, int $accuracy, int $diceType, int $dice, int $damageBonus){
+    function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc, int $range, int $accuracy, int $diceType, int $dice, int $damageBonus){
 	//maxhealth and power reqirement are fixed; left option to override with hand-written values
         if ( $maxhealth == 0 ) $maxhealth = 1;
         if ( $powerReq == 0 ) $powerReq = 0;
@@ -606,7 +606,7 @@ class ProximityMine extends Weapon implements SpecialAbility{
     public array $fireControlMod = array(0, 0, 0); //MODIFIER for weapon fire control!        
     public string $damageType = 'Standard';//mode of dealing damage
     public string $weaponClass = 'Ballistic';//weapon class
-    public $priority = 6;
+    public int $priority = 6;
     public int $priorityAF = 5;
     public array $firingModes = array(1 => "Proximity");
     public $range = 0;
@@ -624,7 +624,7 @@ class ProximityMine extends Weapon implements SpecialAbility{
 
 
 
-    function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc, int|float|string $range, int $diceType, int $dice, int $damageBonus){
+    function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc, int $range, int $diceType, int $dice, int $damageBonus){
 	//maxhealth and power reqirement are fixed; left option to override with hand-written values
         if ( $maxhealth == 0 ) $maxhealth = 1;
         if ( $powerReq == 0 ) $powerReq = 0;
@@ -1101,7 +1101,7 @@ class EnergyDrainingMine extends AoE {
     public bool $ballistic  = true;
     public $hextarget  = true;
     public bool $hidetarget = true;                //as EnergyMine: the aim point is not shown to the enemy
-    public $priority   = 1;                   //resolves with the rest of the mine family
+    public int $priority   = 1;                   //resolves with the rest of the mine family
     public $intercept  = 0;                   //hextarget weapons are uninterceptable anyway
 
     /* STORAGE (BallisticTorpedo pattern). loadingtime 1 == "one held mine is a loaded weapon";
@@ -1109,12 +1109,12 @@ class EnergyDrainingMine extends AoE {
        number - see $reloadInterval - because raising loadingtime would mean a crippled launcher
        needed two mines in store before it counted as loaded at all. */
     public $loadingtime = 1;
-    public $normalload  = 3;
+    public int $normalload  = 3;
     public $shots        = 3;                 //overwritten per instance in onConstructed()
     public $defaultShots = 1;                 //one mine per declared shot
     public $guns         = 1;
 
-    public $canSplitShots    = true;          //"the full complement need not be launched"
+    public bool $canSplitShots    = true;          //"the full complement need not be launched"
     public int $maxVariableShots = 3;             //client hint; the server clamps against turnsloaded
 
     public array $firingModes = array(1 => "Energy Draining Mine");
@@ -1159,7 +1159,7 @@ class EnergyDrainingMine extends AoE {
 
     /* PLACEHOLDER STATS (WALKERS_OF_SIGMA_PLAN.md D4) - health and power are guesses until the
        control sheet lands. 0 for either takes these, as every other Walker weapon does. */
-    function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
+    function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
         if ($maxhealth == 0) $maxhealth = 12;
         if ($powerReq  == 0) $powerReq  = 5;
         parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);

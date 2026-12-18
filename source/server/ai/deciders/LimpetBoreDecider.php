@@ -221,7 +221,7 @@ class LimpetBoreDecider
 
     /* Has $system a Limpet on it already - a LimpetBore critical (attached, still trying) or a LimpetBoreTravelling one (crossing the hull)
        that has not run out? (Both are shown in the ship window: nothing the page hides.) */
-    public static function attached(ShipSystem $system, int $turn): bool
+    public static function attached(ShipSystem $system, ?int $turn): bool
     {
         foreach ($system->criticals as $critical) {
             if ($critical->phpclass !== 'LimpetBore' && $critical->phpclass !== 'LimpetBoreTravelling') continue;
@@ -232,7 +232,7 @@ class LimpetBoreDecider
 
     /* The plan as the entries' systems: unit id => weapon id => array('id', 'fireOrders') - the page's one order (targetShip's plain
        loop, the system clicked): 'ballistic', at the ship, calledid the gun, the weapon's mode and shots, its damage class. */
-    public static function systems(array $plan, string $turn): array
+    public static function systems(array $plan, int|float|string|null $turn): array
     {
         $out = array();
         foreach ($plan as $p) {

@@ -90,5 +90,10 @@ literal default as evidence when its family has runtime evidence. DBManager is s
 reflection). `ST_BLOCKERS=<file>` on an apply run writes the blocker report (untyped property families by cause and
 by blocking site, weighted by declarations). Not covered: foreach / list() targets, receivers with side effects.
 
+Batch 14: a local passed to an own call is unknown only when some own declaration of that name takes that position
+by reference; `new`, `parent::`, `self::` and `X::` calls resolve without the overrides below; foreach values and array
+reads take the sampled element kinds (types.json propElems / returnElems / paramElems). `ST_MEM=1` prints the static
+pass's memory and call-site counts.
+
 Then: `php -l` the files, run the four suites, the static ship generation, and commit only when all are green. A
 TypeError there means the evidence missed a path: record a game that reaches it, or leave the member untyped.

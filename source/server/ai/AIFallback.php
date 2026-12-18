@@ -223,7 +223,7 @@ class AIFallback
     /* W1 (the user, 2026-11-27): the page will not commit a ship with more active shields than its shield generator holds
        (ship.js checkShieldGenerator - PowerDecider::shields' rule). The plain answer: the lowest system ids keep their shields
        up to the generator's capacity, every other one is switched off. No ranking - this is the retry, not a decision. */
-    private static function shieldRows(BaseShip $ship, string $turn): array
+    private static function shieldRows(BaseShip $ship, int|float|string|null $turn): array
     {
         $active = PowerDecider::activeShields($ship, $turn);
         $capacity = PowerDecider::shieldCapacity($ship, $turn);
@@ -242,7 +242,7 @@ class AIFallback
        reactor or the C&C), switched off until the balance is 0 or more - outer sections' systems first in SYSTEM ID order, then
        the PRIMARY section's (deficitOrder). Only on a ship whose balance
        PowerDecider answers for (understands(): no base, capacitor or boost) and never on a mine - as PowerDecider::plan(). */
-    private static function deficitRows(BaseShip $ship, string $turn): array
+    private static function deficitRows(BaseShip $ship, int|float|string|null $turn): array
     {
         if (!empty($ship->mine) || !PowerDecider::understands($ship, $turn)) return array();
         $balance = PowerDecider::balance($ship, $turn);

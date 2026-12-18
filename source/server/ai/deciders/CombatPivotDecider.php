@@ -117,7 +117,7 @@ class CombatPivotDecider
     /* movement.js getRemainingEngineThrust for a flight: its free thrust (as published - getEffectiveFreeThrust, the nebula and an EDF drain
        taken off) less what this turn's rows paid (Engine Shorted's preturn push aside). A Redline Pilot's afterburners and an Expert
        Electrician's shunt, which add to it on the page, are left out: the bot never counts on them. */
-    public static function thrustLeft(BaseShip $flight, int $turn): int
+    public static function thrustLeft(BaseShip $flight, ?int $turn): int
     {
         $left = (int)$flight->getEffectiveFreeThrust($turn);
         foreach ($flight->movement as $move) {
@@ -135,7 +135,7 @@ class CombatPivotDecider
     }
 
     //How many pivots the flight's thrust left buys, never more than MOST.
-    private static function buys(BaseShip $flight, int $turn): int
+    private static function buys(BaseShip $flight, ?int $turn): int
     {
         $cost = self::cost($flight, $turn);
         if ($cost <= 0) return self::MOST;

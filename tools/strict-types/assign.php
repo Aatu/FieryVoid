@@ -60,10 +60,16 @@ final class StAssign
     public array $dynamic = [];
     /** "Key#r" => list of [kinds, where] (sure kinds) and "Key#p<i>" => same, for call sites */
     public array $sure = [];
+    /** "mlc#p<i>" => list of [kinds, where]: call sites on an unknown receiver, which count for every method of that name
+        (kept once here, not copied to every such method: that was 12.8M entries and 2.5 GB) */
+    public array $sureStar = [];
     private array $typeOf = [];   // "lc::$prop" => native type text (any: original or written)
     private array $retOf = [];    // "lc::mlc" => native return type text
     private array $byName = [];   // mlc => [class lc, ...]
     private array $fnCtx = [];
+    /** mlc (own function or method name, '__construct' for `new`) => [position => true, '*' => true for a by-reference variadic]:
+        the parameters some own declaration of that name takes by reference (a call to one passes that argument by reference) */
+    private array $byRefPos = [];
 
     public function __construct(private array $classes, private array $children, private array $fev, array $asts)
     {
@@ -72,8 +78,10 @@ final class StAssign
             foreach ($c['methods'] as $mlc => [$m]) {
                 $this->byName[$mlc][] = $lc;
                 if ($m->returnType !== null) $this->retOf["$lc::$mlc"] = self::typeText($m->returnType);
+                foreach ($m->params as $i => $p) if ($p->byRef) $this->byRefPos[$mlc][$p->variadic ? '*' : $i] = true;
             }
         }
+        foreach ($GLOBALS['funcs'] as [, $node]) foreach ($node->params as $i => $p) if ($p->byRef) $this->byRefPos[strtolower($node->name->toString())][$p->variadic ? '*' : $i] = true;
         foreach ($asts as $file => $ast) $this->walk($ast, null, null, $file);
     }
 
@@ -282,7 +290,10 @@ final class StAssign
         foreach ($c->args as $i => $a) {
             if (!$a instanceof Node\Arg || $a->unpack) continue;
             $byRef = false;
-            foreach ($targets as [$kind, $node, $key]) {
+            $pair = false; // [sure kinds, where], computed once per argument and shared by every target (memory)
+            $starName = null;
+            foreach ($targets as $target) {
+                [$kind, $node, $key] = $target;
                 if ($kind === 'internal') {
                     $params = $node->getParameters();
                     $rp = $params[$i] ?? (($last = end($params)) && $last->isVariadic() ? $last : null);
@@ -291,10 +302,18 @@ final class StAssign
                     $p = $node->params[$i] ?? null;
                     if ($p && $p->byRef) $byRef = true;
                     if ($p && !$p->byRef && $key !== null) {
-                        $k = $this->kinds($a->value, $ctx, true);
-                        if ($k !== null) $this->sure["$key#p$i"][] = [$k, $where];
+                        if (!empty($target[4])) { // fanned out from an unknown receiver: recorded once by name below
+                            $starName = strtolower($node->name->toString());
+                            continue;
+                        }
+                        if ($pair === false) { $k = $this->kinds($a->value, $ctx, true); $pair = $k === null ? null : [$k, $where]; }
+                        if ($pair !== null) $this->sure["$key#p$i"][] = $pair;
                     }
                 }
+            }
+            if ($starName !== null) {
+                if ($pair === false) { $k = $this->kinds($a->value, $ctx, true); $pair = $k === null ? null : [$k, $where]; }
+                if ($pair !== null) $this->sureStar["$starName#p$i"][] = $pair;
             }
             if ($byRef !== false && ($p = $this->propOf($a->value, $ctx)) !== null && $p[0]) {
                 $arrayFn = is_string($byRef) && (str_starts_with($byRef, 'array_') || in_array($byRef, ['sort', 'rsort', 'usort', 'uasort', 'uksort', 'ksort', 'krsort', 'asort', 'arsort', 'shuffle', 'natsort', 'natcasesort'], true));
@@ -331,17 +350,21 @@ final class StAssign
                 $cls = $this->classesOf($c->var, $ctx);
             }
         }
+        // late binding (overrides below the class can run) only for `$obj->m()` and `static::m()`; `new X`, `parent::m()`,
+        // `self::m()` and `X::m()` run exactly the implementation found upwards (fanning `parent::__construct` out to every
+        // ship class was 11k call-site entries per ship file)
+        $virtual = !$c instanceof Expr\New_ && (!$c instanceof Expr\StaticCall || strtolower($c->class->toString()) === 'static');
         $out = [];
         foreach ($cls as $lc) {
             if ($lc === '*') {
-                foreach ($this->byName[$mlc] ?? [] as $o) $out[] = $this->own($o, $mlc);
+                foreach ($this->byName[$mlc] ?? [] as $o) $out[] = $this->own($o, $mlc) + [4 => true];
                 continue;
             }
             if (!isset($this->classes[$lc])) continue;
             foreach (array_merge([$lc], ancestors($this->classes, $lc)) as $a) {
                 if (isset($this->classes[$a]['methods'][$mlc])) { $out[] = $this->own($a, $mlc); break; }
             }
-            foreach (descendants($this->children, $lc) as $d) if (isset($this->classes[$d]['methods'][$mlc])) $out[] = $this->own($d, $mlc);
+            if ($virtual) foreach (descendants($this->children, $lc) as $d) if (isset($this->classes[$d]['methods'][$mlc])) $out[] = $this->own($d, $mlc);
         }
         return $out;
     }
@@ -471,6 +494,7 @@ final class StAssign
             if ($e instanceof Expr\NullsafePropertyFetch) $out['null'] = 1;
             return $out ?: null;
         }
+        if ($e instanceof Expr\ArrayDimFetch && $e->dim !== null) return $this->elemKinds($e->var, $ctx, $sure, $depth + 1);
         if ($e instanceof Expr\FuncCall || $e instanceof Expr\MethodCall || $e instanceof Expr\StaticCall || $e instanceof Expr\NullsafeMethodCall) {
             if ($e instanceof Expr\FuncCall && $e->name instanceof Node\Name) {
                 $n = strtolower($e->name->toString());
@@ -504,6 +528,46 @@ final class StAssign
             }
             if ($e instanceof Expr\NullsafeMethodCall) $out['null'] = 1;
             return $out;
+        }
+        return null;
+    }
+
+    /** Element kinds of an array expression, from the sampled element evidence (types.json propElems, returnElems):
+        a property read on a resolved receiver or an own call; null when unknown. */
+    private function elemKinds(Expr $e, array $ctx, bool $sure, int $depth): ?array
+    {
+        if ($sure) return null; // sampled evidence: what may be there, not what certainly is
+        $arrayOnly = fn(?array $k) => $k !== null && !array_diff(array_keys($k), ['array', 'null']);
+        if (($e instanceof Expr\PropertyFetch || $e instanceof Expr\NullsafePropertyFetch) && $e->name instanceof Node\Identifier) {
+            $name = $e->name->toString();
+            $out = [];
+            foreach ($this->classesOf($e->var, $ctx) as $c) {
+                if ($c === '*') return null;
+                // the object may be the class or any subclass: every declaration of the property up and below it
+                $seen = false;
+                foreach (array_merge([$c], ancestors($this->classes, $c), descendants($this->children, $c)) as $a) {
+                    if (!isset($this->classes[$a]['props'][$name])) continue;
+                    $pid = $this->classes[$a]['name'] . '::$' . $name;
+                    if (!$arrayOnly($GLOBALS['pev'][$pid] ?? null)) return null;
+                    $el = $GLOBALS['pelev'][$pid] ?? null;
+                    if ($el === null) continue; // never held a non-empty array
+                    $out += $el; $seen = true;
+                }
+                if (!$seen) return null;
+            }
+            return $out ?: null;
+        }
+        if ($e instanceof Expr\MethodCall || $e instanceof Expr\StaticCall || $e instanceof Expr\FuncCall) {
+            $targets = $this->resolve($e, $ctx);
+            if (!$targets) return null;
+            $out = [];
+            foreach ($targets as $t) {
+                if ($t[0] !== 'own' || $t[2] === null) return null;
+                $ev = $this->fev[$t[2]] ?? null;
+                if ($ev === null || !$arrayOnly($ev['return'] ?? null)) return null;
+                $out += $ev['returnElems'] ?? [];
+            }
+            return $out ?: null;
         }
         return null;
     }
@@ -561,7 +625,10 @@ final class StAssign
             } elseif (($n instanceof Expr\ArrayDimFetch) && $isVar($n->var)) {
                 $out['array'] = 1; // $x[] = ... (also reads; harmless: the kinds only grow)
             } elseif ($n instanceof Node\Stmt\Foreach_ && ($isVar($n->valueVar) || ($n->keyVar && $isVar($n->keyVar)))) {
-                $ok = false; return;
+                if ($n->byRef || !$isVar($n->valueVar)) { $ok = false; return; } // a key variable: left unknown
+                $x = $this->elemKinds($n->expr, $ctx, $sure, $depth + 1); // the element kinds of what it walks
+                if ($x === null) { $ok = false; return; }
+                $out += $x;
             } elseif ($n instanceof Node\Stmt\Global_ || $n instanceof Node\Stmt\Static_) {
                 foreach ($n instanceof Node\Stmt\Global_ ? $n->vars : $n->vars as $v) if (($v instanceof Expr\Variable && $v->name === $name) || ($v instanceof Node\StaticVar && $v->var->name === $name)) { $ok = false; return; }
             } elseif ($n instanceof Expr\Assign && ($n->var instanceof Expr\List_ || $n->var instanceof Expr\Array_)) {
@@ -573,21 +640,22 @@ final class StAssign
         };
         $walk($fn->getStmts() ?? []);
         // a variable passed to a by-reference parameter of a built-in (preg_match's $m, ...) can take anything
-        if ($ok) $ok = !$this->passedByRef($fn, $name);
+        if ($ok) $ok = !$this->passedByRef($fn, $name, $sure);
         $res = $ok && $out ? $out : null;
         $this->fnCtx[$id] = $res;
         return $res;
     }
 
-    private function passedByRef($fn, string $name): bool
+    private function passedByRef($fn, string $name, bool $sure): bool
     {
         $found = false;
-        $walk = function ($n) use (&$walk, &$found, $name) {
+        $walk = function ($n) use (&$walk, &$found, $name, $sure) {
             if ($found) return;
             if (is_array($n)) { foreach ($n as $x) $walk($x); return; }
             if (!$n instanceof Node) return;
             if ($n instanceof Node\FunctionLike || $n instanceof Node\Stmt\ClassLike) return;
-            if ($n instanceof Expr\FuncCall || $n instanceof Expr\MethodCall || $n instanceof Expr\StaticCall) {
+            if ($n instanceof Expr\FuncCall || $n instanceof Expr\MethodCall || $n instanceof Expr\StaticCall
+                || $n instanceof Expr\NullsafeMethodCall || $n instanceof Expr\New_) {
                 foreach ($n->args as $i => $a) {
                     if (!$a instanceof Node\Arg || !$a->value instanceof Expr\Variable || $a->value->name !== $name) continue;
                     if ($n instanceof Expr\FuncCall && $n->name instanceof Node\Name && function_exists($n->name->toString())) {
@@ -599,7 +667,14 @@ final class StAssign
                             continue;
                         }
                     }
-                    $found = true; // an own function or method: may take it by reference
+                    // an own function or method: by reference only when some own declaration of that name takes this
+                    // position by reference (the precomputed byRefPos); a dynamic name or callee may be anything
+                    $callee = $n instanceof Expr\New_ ? ($n->class instanceof Node\Name ? '__construct' : null)
+                        : (($n->name instanceof Node\Identifier || $n->name instanceof Node\Name) ? strtolower($n->name->toString()) : null);
+                    // ($sure, the narrow rule for parameters and returns, keeps the old reading: any own call may take it
+                    // by reference; resolving more locals there widened the joined evidence and the strip + re-apply
+                    // loop stopped converging)
+                    if ($sure || $callee === null || isset($this->byRefPos[$callee][$i]) || isset($this->byRefPos[$callee]['*'])) $found = true;
                 }
             }
             foreach ($n->getSubNodeNames() as $s) $walk($n->$s);
@@ -649,7 +724,7 @@ final class StAssign
                         $kinds = ($kinds ?? []) + $sk;
                     }
                 }
-                if ($kinds === null) { $out[] = $causes ? [$w, $c === '*' ? "unknown receiver, $cause" : $cause] : "$w: unknown"; continue; }
+                if ($kinds === null) { $out[] = $causes ? [$w, ($c === '*' ? "unknown receiver, $cause" : $cause) . (isset($GLOBALS['wev'][$w]) ? ' (ran)' : '')] : "$w: unknown"; continue; }
                 if (!$fits($kinds)) $out[] = $causes ? [$w, ($c === '*' ? 'unknown receiver: ' : 'kinds: ') . implode(',', array_keys($kinds))] : "$w: " . implode(',', array_keys($kinds));
             }
         }
@@ -660,7 +735,8 @@ final class StAssign
     public function sureProblems(string $id, string $type): array
     {
         $out = [];
-        foreach ($this->sure[$id] ?? [] as [$kinds, $w]) {
+        $star = preg_match('/::([^:#]+)#(p\d+)$/', $id, $mm) ? ($this->sureStar[strtolower($mm[1]) . '#' . $mm[2]] ?? []) : [];
+        foreach (array_merge($this->sure[$id] ?? [], $star) as [$kinds, $w]) {
             foreach (array_keys($kinds) as $kk) {
                 if ($kk !== 'float' && $kk !== 'null') continue; // the narrow rule: a float or a null the type does not take
                 if (!stAccepts($this->classes, $type, $kk)) { $out[] = "$w: " . implode(',', array_keys($kinds)); break; }

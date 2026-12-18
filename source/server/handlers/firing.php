@@ -2425,7 +2425,7 @@ public static function firePreFiringWeapons(TacGamedata $gamedata): void{
 
     /* Is $ship being taken out of the battle this turn by a drive that forbids it to fire? Empty in
        virtually every game: one power scan of the unit's jump engines, and nothing more. */
-    private static function isJumpingUnarmed(BaseShip $ship, int|string|null $turn): bool
+    private static function isJumpingUnarmed(BaseShip $ship, int|float|string|null $turn): bool
     {
         $engine = JumpEngine::getUnitJumpingEngine($ship, $turn);
         return $engine !== null && $engine->forbidsFireWhileJumping();

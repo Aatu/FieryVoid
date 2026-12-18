@@ -216,7 +216,7 @@
 		   Runs beside clampFlightEw for the same reason that one exists: EW::validateEW() returns
 		   true unconditionally, so a submission is otherwise trusted wholesale. The client refuses
 		   the allocation and hides the buttons; this is what makes it a rule. */
-		public static function stripDockingRiderEw(BaseShip $ship, TacGamedata $gamedata, string $turn): void{
+		public static function stripDockingRiderEw(BaseShip $ship, TacGamedata $gamedata, int|float|string|null $turn): void{
 			if (!$gamedata) return;
 
 			$riders = self::collectDockingRiderIds($gamedata);
@@ -254,7 +254,7 @@
 			return $ids;
 		}
 
-		public static function clampFlightEw(BaseShip $ship, string $turn): void{
+		public static function clampFlightEw(BaseShip $ship, int|float|string|null $turn): void{
 			if (!($ship instanceof FighterFlight)) return;
 
 			$remaining = self::getFlightEwCapacity($ship);
@@ -659,7 +659,7 @@
 		   Initial Orders skipped straight to Firing (nothing to activate) never sees phase 5 at all,
 		   so gating on 5 alone would silently deny the allowance in exactly the games where a player
 		   has fewest units left. ⚠️ MIRROR PAIR with ew.isLateEwPhase (JS). */
-		public static function isLateEwPhase(int $phase): bool{
+		public static function isLateEwPhase(?int $phase): bool{
 			return ((int)$phase === 5 || (int)$phase === 3);
 		}
 

@@ -98,7 +98,7 @@ class JumpDecider
     /* The ship's jump engine that can open a jump point now, or null - see the header. A flight's engines are one level down and a
        flight never jumps here. $ownRowsAside: one switched off this turn only by the bot's own power rows still counts (a deficit sheds
        the jump engine first - plan() keeps it on with PowerDecider::keepOn); forced off by a critical, never. */
-    public static function engine(BaseShip $ship, int $turn, bool $ownRowsAside = false): ?ShipSystem
+    public static function engine(BaseShip $ship, ?int $turn, bool $ownRowsAside = false): ?ShipSystem
     {
         foreach (JumpEngine::getUnitJumpEngines($ship) as $engine) {
             if ($engine->isLegacyJump() || $engine->isGateJump()) continue;

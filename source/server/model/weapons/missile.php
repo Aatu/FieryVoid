@@ -10,7 +10,7 @@ class MissileLauncher extends Weapon{
     public int $distanceRange = 0;
     public $firingMode = 1;
     public int|float $rangeMod = 0;
-    public $priority = 6;
+    public int $priority = 6;
     public array $hits = array();
 
     public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
@@ -27,7 +27,7 @@ class MissileLauncher extends Weapon{
     
     public array $missileArray = array();
     
-    function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc, $base=false){
+    function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc, bool $base=false){
         parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
 
 		//Stabilized missiles should have triple the range, not double - Geoffrey (06 September 2021)
@@ -110,7 +110,7 @@ class MissileLauncher extends Weapon{
         parent::setSystemDataWindow($turn);
     }
     
-    public function getWeaponHitChanceMod(int|string $turn): int
+    public function getWeaponHitChanceMod(int|float|string|null $turn): int
     {
         $ammo = $this->missileArray[$this->firingMode];
         return $ammo->hitChanceMod;
@@ -374,7 +374,7 @@ class FighterMissileRack extends MissileLauncher
     public $trailLength = 60;
 	*/
     //protected $distanceRangeMod = 0;
-    public $priority = 5; //large fighter weapon
+    public int $priority = 5; //large fighter weapon
 
     public $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals 
     
@@ -382,7 +382,7 @@ class FighterMissileRack extends MissileLauncher
         1 => "FB"
     );
     
-    function __construct(int|array $maxAmount, int|float $startArc, int|float $endArc){
+    function __construct(int $maxAmount, int $startArc, int $endArc){
         parent::__construct(0, 0, 0, $startArc, $endArc);
         $MissileFB = new MissileFB($startArc, $endArc, $this->fireControl);
         $this->missileArray = array(
@@ -466,7 +466,7 @@ class FighterMissileRack extends MissileLauncher
     }    
     
     /*here: copy missile data to launcher itself!*/
-    public function changeFiringMode(int|string|null $newMode): void{ //change parameters with mode change
+    public function changeFiringMode($newMode): void{ //change parameters with mode change
         parent::changeFiringMode($newMode);
         if(isset($this->missileArray[$newMode])){  //it might not be set in the beginning!
             $ammo = $this->missileArray[$newMode];
@@ -582,7 +582,7 @@ class FighterTorpedoLauncher extends FighterMissileRack
     public $firingMode = 1;
     public int|array $maxAmount = 0;
     protected int $distanceRangeMod = 0;
-    public $priority = 4; //priority: typical fighter weapon (correct for Light Ballistic Torpedo's 2d6)
+    public int $priority = 4; //priority: typical fighter weapon (correct for Light Ballistic Torpedo's 2d6)
 
 
     public string $animation = "torpedo";
@@ -593,7 +593,7 @@ class FighterTorpedoLauncher extends FighterMissileRack
         1 => "LBT"
     );
     
-    function __construct(int|array $maxAmount, int|float $startArc, int|float $endArc){
+    function __construct(int $maxAmount, int $startArc, int $endArc){
         parent::__construct($maxAmount, $startArc, $endArc);
         
         $LBTorp = new LightBallisticTorpedo($startArc, $endArc, $this->fireControl);
@@ -630,7 +630,7 @@ class ReloadRack extends Weapon //ShipSystem
 		protected array $possibleCriticals = array(); //Reload Rack does not suffer any criticals (barring catastrophic explosion)
 		
 	
-    function __construct(int|array $armour, int|float $maxhealth){
+    function __construct(int $armour, int $maxhealth){
         //parent::__construct($armour, $maxhealth, 0, 0); //that's for extending ShipSystem
         parent::__construct($armour, $maxhealth, 0, 0, 0);//that's for extending Weapon
 		
@@ -714,7 +714,7 @@ class MultiMissileLauncher extends Weapon{
     public int $distanceRange = 60;
     public $firingMode = 1;
     public int|float $rangeMod = 0;
-    public $priority = 6;
+    public int $priority = 6;
     public array $hits = array();
     public $loadingtime = 2;
     public $iconPath = "missile1.png";    
@@ -727,13 +727,13 @@ class MultiMissileLauncher extends Weapon{
 	
 	public array $firingModes = array(1=>'Basic', 2=>'LongRange', 3=>'Heavy', 4=>'Flash', 5=>'Piercing', 6=>'AntiFighter'); //equals to available missiles; data is basic - if launcher is special, constructor will modify it
 	public array $damageTypeArray = array(1=>'Standard', 2=>'Standard', 3=>'Standard', 4=>'Flash', 5=>'Piercing', 1=>'Standard'); //indicates that this weapon does damage in Pulse mode
-    public $fireControlArray = array( 1=>array(6, 6, 6), 2=>array(6,6,6), 3=>array(3,6,6), 4=>array(6,6,6), 5=>array(3,6,6), 6=>array(9,6,6) ); // fighters, <mediums, <capitals ; INCLUDES MISSILE WARHEAD (and FC if present)! as effectively it is the same and simpler
+    public array $fireControlArray = array( 1=>array(6, 6, 6), 2=>array(6,6,6), 3=>array(3,6,6), 4=>array(6,6,6), 5=>array(3,6,6), 6=>array(9,6,6) ); // fighters, <mediums, <capitals ; INCLUDES MISSILE WARHEAD (and FC if present)! as effectively it is the same and simpler
     //typical (class-S) launcher is FC 3/3/3 and warhead +3 - which would mean 6/6/6!
     public $rangeArray = array(1=>20, 2=>30, 3=>10, 4=>20, 5=>20, 6=>15); 
 	public array $distanceRangeArray = array(1=>60, 2=>90, 3=>30, 4=>60, 5=>60, 6=>45); 
     
     /*ATYPICAL constructor: doesn't take health and power usage, but takes desired launcher type - and does appropriate modifications*/
-        function __construct(int|array $armour, int|float|string $launcherType, int|float $startArc, int $endArc, int|bool $base=false)
+        function __construct(int $armour, string $launcherType, int $startArc, int $endArc, bool $base=false)
         {
 		switch($launcherType){ //modifications dependent on launcher type...
 			case 'SO': //standard old: lesser FC, holds less missiles (= lesser crit potential!)
@@ -966,7 +966,7 @@ class MultiBombRack extends Weapon{
     public int $distanceRange = 60;
     public $firingMode = 1;
     public int|float $rangeMod = 0;
-    public $priority = 6;
+    public int $priority = 6;
     public array $hits = array();
     public $loadingtime = 2;
     public $iconPath = "bombRack.png";    
@@ -978,7 +978,7 @@ class MultiBombRack extends Weapon{
 	
 	public array $firingModes = array(1=>'Basic', 2=>'Flash'); //equals to available missiles; data is basic - if launcher is special, constructor will modify it
 	public array $damageTypeArray = array(1=>'Standard', 2=>'Flash'); //indicates that this weapon does damage in Pulse mode
-    public $fireControlArray = array( 1=>array(4, 5, 6), 2=>array(4, 5, 6) ); // fighters, <mediums, <capitals ; INCLUDES MISSILE WARHEAD (and FC if present)! as effectively it is the same and simpler
+    public array $fireControlArray = array( 1=>array(4, 5, 6), 2=>array(4, 5, 6) ); // fighters, <mediums, <capitals ; INCLUDES MISSILE WARHEAD (and FC if present)! as effectively it is the same and simpler
     public $rangeArray = array(1=>20, 2=>20); //distanceRange remains fixed, as it's improbable that anyone gets out of missile range and this would need more coding
     //typical (class-S) launcher is FC 3/3/3 and warhead +3 - which would mean 6/6/6!
     
@@ -1141,7 +1141,7 @@ class AmmoMissileRackS extends Weapon{
     public $range = 20;
     public int $distanceRange = 60;
     public $firingMode = 1;
-    public $priority = 6;
+    public int $priority = 6;
     public $loadingtime = 2;
 	public int $normaload = 2;    
 	private array $dpArray = array(); //array of damage penalties for all modes! - filled automatically
@@ -1166,7 +1166,7 @@ class AmmoMissileRackS extends Weapon{
 	
 	public array $firingModes = array(); //equals to available missiles
 	public array $damageTypeArray = array(); //indicates that this weapon does damage in Pulse mode
-    public $fireControlArray = array(); // fighters, <mediums, <capitals ; INCLUDES MISSILE WARHEAD (and FC if present)! as effectively it is the same and simpler
+    public array $fireControlArray = array(); // fighters, <mediums, <capitals ; INCLUDES MISSILE WARHEAD (and FC if present)! as effectively it is the same and simpler
     //typical (class-S) launcher is FC 3/3/3 and warhead +3 - which would mean 6/6/6!
     public $rangeArray = array(); 
 	public array $distanceRangeArray = array(); 
@@ -1201,7 +1201,7 @@ class AmmoMissileRackS extends Weapon{
 	public bool $noLockPenalty = false;
 	public array $noLockPenaltyArray = array();		
 //Extra variables for HARM Missile	
-	public $specialHitChanceCalculation = false;
+	public bool $specialHitChanceCalculation = false;
 	public array $specialHitChanceCalculationArray = array();			
 //Extra for Interceptor missiles
 	public $intercept = 0;	//Adding Intercept variables for Interceptor missiles	
@@ -1224,7 +1224,7 @@ class AmmoMissileRackS extends Weapon{
 	public array $mineRangeArray = array();	
 		
     /*ATYPICAL constructor: takes ammo magazine class and (optionally) information about being fitted to stable platform*/
-	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc, $magazine, bool $base=false)
+	function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc, ShipSystem $magazine, bool $base=false)
 	{
 		//VERY IMPORTANT: fill $ammoClassesArray (cannot be done as constants!
 		//classes representing POTENTIALLY available ammo - so firing modes are always shown in the same order
@@ -2118,7 +2118,7 @@ class AmmoMissileRackL extends AmmoMissileRackS{
     public $range = 30;
     public int $distanceRange = 70;
     public $firingMode = 1;
-    public $priority = 6;
+    public int $priority = 6;
     public $loadingtime = 2; 
      
     
@@ -2130,7 +2130,7 @@ class AmmoMissileRackL extends AmmoMissileRackS{
     protected int $rackExplosionDamage = 75; //how much damage will this weapon do in case of catastrophic explosion
     protected int $rackExplosionThreshold = 20; //how high roll is needed for rack explosion   
 	
-	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc, $magazine, bool $base=false)
+	function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc, ShipSystem $magazine, bool $base=false)
 	{
 		if ( $maxhealth == 0 ) $maxhealth = 6;
             	if ( $powerReq == 0 ) $powerReq = 0;					
@@ -2151,7 +2151,7 @@ class AmmoMissileRackLH extends AmmoMissileRackS{
     public $range = 30;
     public int $distanceRange = 70;
     public $firingMode = 1;
-    public $priority = 6;
+    public int $priority = 6;
     public $loadingtime = 1;
 	//basic launcher data, before being modified by actual missiles
 	protected array $basicFC=array(4,4,4);
@@ -2161,7 +2161,7 @@ class AmmoMissileRackLH extends AmmoMissileRackS{
     protected int $rackExplosionDamage = 0; //how much damage will this weapon do in case of catastrophic explosion
     protected int $rackExplosionThreshold = 21; //how high roll is needed for rack explosion        
 	
-	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc, $magazine, bool $base=false)
+	function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc, ShipSystem $magazine, bool $base=false)
 	{
 		if ( $maxhealth == 0 ) $maxhealth = 8;
             	if ( $powerReq == 0 ) $powerReq = 0;
@@ -2183,7 +2183,7 @@ class AmmoMissileRackB extends AmmoMissileRackS{
     public $range = 30;
     public int $distanceRange = 70;
     public $firingMode = 1;
-    public $priority = 6;
+    public int $priority = 6;
     public $loadingtime = 1;
 	//basic launcher data, before being modified by actual missiles
 	protected array $basicFC=array(3,3,3);
@@ -2193,7 +2193,7 @@ class AmmoMissileRackB extends AmmoMissileRackS{
     protected int $rackExplosionDamage = 0; //how much damage will this weapon do in case of catastrophic explosion
     protected int $rackExplosionThreshold = 21; //how high roll is needed for rack explosion         
 	
-	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc, $magazine, bool $base=false)
+	function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc, ShipSystem $magazine, bool $base=false)
 	{
 		if ( $maxhealth == 0 ) $maxhealth = 9;
             	if ( $powerReq == 0 ) $powerReq = 0;
@@ -2215,7 +2215,7 @@ class AmmoMissileRackR extends AmmoMissileRackS{
     public $range = 20;
     public int $distanceRange = 60;
     public $firingMode = 1;
-    public $priority = 6;
+    public int $priority = 6;
     public $loadingtime = 1;
 	//basic launcher data, before being modified by actual missiles
 	protected array $basicFC=array(3,3,3);
@@ -2225,7 +2225,7 @@ class AmmoMissileRackR extends AmmoMissileRackS{
     protected int $rackExplosionDamage = 75; //how much damage will this weapon do in case of catastrophic explosion
     protected int $rackExplosionThreshold = 19; //how high roll is needed for rack explosion          
 	
-	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc, $magazine, bool $base=false)
+	function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc, ShipSystem $magazine, bool $base=false)
 	{
 		if ( $maxhealth == 0 ) $maxhealth = 6;
             	if ( $powerReq == 0 ) $powerReq = 0;					
@@ -2248,7 +2248,7 @@ class AmmoMissileRackSO extends AmmoMissileRackS{
     public $range = 20;
     public int $distanceRange = 60;
     public $firingMode = 1;
-    public $priority = 6;
+    public int $priority = 6;
     public $loadingtime = 2;
 	//basic launcher data, before being modified by actual missiles
 	protected array $basicFC=array(2,2,2);
@@ -2258,7 +2258,7 @@ class AmmoMissileRackSO extends AmmoMissileRackS{
     protected int $rackExplosionDamage = 45; //how much damage will this weapon do in case of catastrophic explosion (Class-SO launcher has smaller magazine than Class-S)
     protected int $rackExplosionThreshold = 20; //how high roll is needed for rack explosion  
 
-	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc, $magazine, bool $base=false)
+	function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc, ShipSystem $magazine, bool $base=false)
 	{
 		if ( $maxhealth == 0 ) $maxhealth = 6;
             	if ( $powerReq == 0 ) $powerReq = 0;			
@@ -2279,7 +2279,7 @@ class AmmoMissileRackO extends AmmoMissileRackS{
     public $range = 20;
     public int $distanceRange = 60;
     public $firingMode = 1;
-    public $priority = 6;
+    public int $priority = 6;
     public $loadingtime = 3;
 	//basic launcher data, before being modified by actual missiles
 	protected array $basicFC=array(2,2,2);
@@ -2289,7 +2289,7 @@ class AmmoMissileRackO extends AmmoMissileRackS{
     protected int $rackExplosionDamage = 30; //how much damage will this weapon do in case of catastrophic explosion (Class-O launcher has smaller magazine than Class-S)
     protected int $rackExplosionThreshold = 20; //how high roll is needed for rack explosion          
 	
-	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc, $magazine, bool $base=false)
+	function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc, ShipSystem $magazine, bool $base=false)
 	{
 		if ( $maxhealth == 0 ) $maxhealth = 6;
             	if ( $powerReq == 0 ) $powerReq = 0;					
@@ -2312,7 +2312,7 @@ class AmmoMissileRackA extends AmmoMissileRackS{
     public $range = 20; //antifighter missile itself will reduce it - this way the same missile fits all racks
     public int $distanceRange = 60;
     public $firingMode = 1;
-    public $priority = 6;
+    public int $priority = 6;
     public $loadingtime = 1;
 	//basic launcher data, before being modified by actual missiles
 	protected array $basicFC=array(4,0,0);
@@ -2324,7 +2324,7 @@ class AmmoMissileRackA extends AmmoMissileRackS{
     
 	public bool $canModesIntercept = false;	//A-Racks can't have Interceptor Missiles          
 	
-	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc, $magazine, bool $base=false)
+	function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc, ShipSystem $magazine, bool $base=false)
 	{
 		if ( $maxhealth == 0 ) $maxhealth = 6;
 		if ( $powerReq == 0 ) $powerReq = 0;
@@ -2349,7 +2349,7 @@ class AmmoMissileRackD extends AmmoMissileRackS{
     public $range = 20; //antifighter missile itself will reduce it - this way the same missile fits all racks
     public int $distanceRange = 60;
     public $firingMode = 1;
-    public $priority = 6;
+    public int $priority = 6;
     public $loadingtime = 1;
 	//basic launcher data, before being modified by actual missiles
 	protected array $basicFC=array(3, 3, 3);
@@ -2363,7 +2363,7 @@ class AmmoMissileRackD extends AmmoMissileRackS{
     protected int $rackExplosionThreshold = 20; //how high roll is needed for rack explosion  
                     
 	
-	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc, $magazine, bool $base=false)
+	function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc, ShipSystem $magazine, bool $base=false)
 	{
 		if ( $maxhealth == 0 ) $maxhealth = 6;
 		if ( $powerReq == 0 ) $powerReq = 0;
@@ -2409,7 +2409,7 @@ class AmmoMissileRackG extends AmmoMissileRackS{
     public $range = 25;
     public int $distanceRange = 65;
     public $firingMode = 1;
-    public $priority = 6;
+    public int $priority = 6;
     public $loadingtime = 2; 
 
     public bool $useOEW = true;
@@ -2440,9 +2440,9 @@ class AmmoMissileRackTriad extends AmmoMissileRackS {
 
 	public int $factionAge = 3;//Ancient weapon, which sometimes has consequences!
 
-    public $priority = 6;
+    public int $priority = 6;
     public $loadingtime = 1;
-    public $powerReq = 0; // power is handled via boost mechanism (6 power per boost-mode shot)
+    public ?int $powerReq = 0; // power is handled via boost mechanism (6 power per boost-mode shot)
 
     protected array $basicFC = array(3, 5, 5);
     protected int $rackExplosionDamage = 0;
@@ -2454,7 +2454,7 @@ class AmmoMissileRackTriad extends AmmoMissileRackS {
     public array $powerReqArray = array();
     public ?int $boostModeIndex = null;
 
-    function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc, $magazine, bool $base = false) {
+    function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc, ShipSystem $magazine, bool $base = false) {
         if ($maxhealth == 0) $maxhealth = 6;
         parent::__construct($armour, $maxhealth, 0, $startArc, $endArc, $magazine, $base);
     }
@@ -2505,7 +2505,7 @@ class AmmoMissileRackTriad extends AmmoMissileRackS {
         $this->powerReqArray[$nextMode]                   = 6; // for display purposes only
     }
 
-    public function changeFiringMode(int|string|null $newMode): void {
+    public function changeFiringMode($newMode): void {
         parent::changeFiringMode($newMode);
         if ($this->boostModeIndex !== null && $newMode == $this->boostModeIndex) {
             $this->powerReq = 6;
@@ -2581,7 +2581,7 @@ class AmmoBombRack extends AmmoMissileRackS{
     public $range = 20;
     public int $distanceRange = 60;
     public $firingMode = 1;
-    public $priority = 6;
+    public int $priority = 6;
     public $loadingtime = 2;
 	//basic launcher data, before being modified by actual missiles
 	protected array $basicFC=array(1,2,3);
@@ -2593,7 +2593,7 @@ class AmmoBombRack extends AmmoMissileRackS{
     
  	public bool $canModesIntercept = false;	//Bomb Racks should never be able to intercept.           
 	
-	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc, $magazine, bool $base=false)
+	function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc, ShipSystem $magazine, bool $base=false)
 	{
 		if ( $maxhealth == 0 ) $maxhealth = 6;
 		if ( $powerReq == 0 ) $powerReq = 0;
@@ -2622,7 +2622,7 @@ class AmmoFighterRack extends AmmoMissileRackS{
     public $range = 10;
     public int $distanceRange = 30;
     public $firingMode = 1;
-    public $priority = 6;
+    public int $priority = 6;
     public $loadingtime = 1;
 	//basic launcher data, before being modified by actual missiles
 	protected array $basicFC=array(0,0,0);
@@ -2634,7 +2634,7 @@ class AmmoFighterRack extends AmmoMissileRackS{
     
 	public bool $canModesIntercept = false;	//Fighter Racks can't have Interceptor Missiles             
 	
-	function __construct(int|array $startArc, int|float $endArc, int|float|ShipSystem $magazine, int|bool $base=false) //fighter-sized OSATs might benefit from being stable!
+	function __construct(int $startArc, int $endArc, ShipSystem $magazine, bool $base=false) //fighter-sized OSATs might benefit from being stable!
 	{		
 		//reset missile availability! (Parent is a shipborne launcher with different set of available missiles)
 		if(!$this->availableAmmoAlreadySet){
@@ -2662,9 +2662,9 @@ class AmmoMissileRackF extends AmmoMissileRackS {
 	    public int $distanceRange = 75;
 	    public $firingMode = 1;
 
-		public $priority = 6; 		
+		public int $priority = 6; 		
 		public $loadingtime = 1;
-		public $normalload = 2;
+		public int $normalload = 2;
 		
 		public array $basicFC=array(3,3,3);
 		public int $basicRange = 35;
@@ -2677,7 +2677,7 @@ class AmmoMissileRackF extends AmmoMissileRackS {
 		private bool $firedInLongRangeMode = false;//was this weapon fired in Long Range mode this turn?
 		private bool $noHexTargeting = false;		
 
-		function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc, $magazine, bool $base=false)
+		function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc, ShipSystem $magazine, bool $base=false)
 		{
 		if ( $maxhealth == 0 ) $maxhealth = 6;
             	if ( $powerReq == 0 ) $powerReq = 0;					
@@ -2892,7 +2892,7 @@ class BallisticMineLauncher extends AmmoMissileRackS{
     public $range = 30;
     public int $distanceRange = 60;
     public $firingMode = 1;
-    public $priority = 6;
+    public int $priority = 6;
     public $loadingtime = 2;
 	public $hextarget = true;
 	public bool $hidetarget = true;	     
@@ -2915,7 +2915,7 @@ class BallisticMineLauncher extends AmmoMissileRackS{
 	
 
 
-	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc, $magazine, bool $base=false)
+	function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc, ShipSystem $magazine, bool $base=false)
 	{
 		if ( $maxhealth == 0 ) $maxhealth = 7;
             	if ( $powerReq == 0 ) $powerReq = 4;
@@ -3279,7 +3279,7 @@ class AbbaiMineLauncher extends BallisticMineLauncher{
 	protected int $basicRange = 20;
 	protected int $basicDistanceRange = 40; //Just so scattering past 30 hexes doesn't cause an issue.
 	
-	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc, $magazine, bool $base=false)
+	function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc, ShipSystem $magazine, bool $base=false)
 	{
 		if ( $maxhealth == 0 ) $maxhealth = 6;
             	if ( $powerReq == 0 ) $powerReq = 3;

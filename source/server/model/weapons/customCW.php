@@ -14,7 +14,7 @@
         public int|float $animationWidth = 6;
 //        public $animationWidth2 = 0.3;
 		public int $trailLength = 18;
-        public $priority = 7;
+        public int $priority = 7;
         public $loadingtime = 2;
         public $intercept = 1;
         
@@ -31,7 +31,7 @@
 			$this->data["Special"] = 'Uninterceptable and can intercept.'; 
 		}
     
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
 	    //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ){
                 $maxhealth = 6;
@@ -62,7 +62,7 @@
 //        public $animationWidth2 = 0.3;
         public int $projectilespeed = 20;
 		public int $trailLength = 18;
-        public $priority = 7;
+        public int $priority = 7;
         public $loadingtime = 1;
         public $intercept = 1;
         
@@ -79,7 +79,7 @@
 			$this->data["Special"] = 'Uninterceptable and can intercept.'; 
 		}
     
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
 	    //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ){
                 $maxhealth = 8;
@@ -109,7 +109,7 @@
         public int|float $animationWidth = 6;
 //        public $animationWidth2 = 0.3;
 		public int $trailLength = 18;
-        public $priority = 7;
+        public int $priority = 7;
         public $loadingtime = 1;
 		public $guns = 2;
         
@@ -156,7 +156,7 @@
         public int|float $animationWidth = 6;
 //        public $animationWidth2 = 0.3;
 		public int $trailLength = 18;
-        public $priority = 6;
+        public int $priority = 6;
         public $loadingtime = 2;
         public $intercept = 1;
         
@@ -173,7 +173,7 @@
 			$this->data["Special"] = 'Uninterceptable and can intercept.'; 
 		}
     
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
 	    //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ){
                 $maxhealth = 4;
@@ -204,7 +204,7 @@
         public int|float $animationWidth = 6;
 //        public $animationWidth2 = 0.3;
 		public int $trailLength = 18;
-        public $priority = 6;
+        public int $priority = 6;
         public $loadingtime = 1;
         public $intercept = 1;
         
@@ -221,7 +221,7 @@
 			$this->data["Special"] = 'Uninterceptable and can intercept.'; 
 		}
     
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
 	    //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ){
                 $maxhealth = 6;
@@ -252,7 +252,7 @@
         public int|float $animationWidth = 6;
 //        public $animationWidth2 = 0.3;
 		public int $trailLength = 18;
-        public $priority = 6;
+        public int $priority = 6;
         public $loadingtime = 1;
         public $intercept = 1;
 		public $guns = 2;
@@ -270,7 +270,7 @@
 			$this->data["Special"] = 'Uninterceptable and can intercept.'; 
 		}
     
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
 	    //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ){
                 $maxhealth = 8;
@@ -301,7 +301,7 @@
         public int|float $animationWidth = 6;
 //        public $animationWidth2 = 0.3;
 		public int $trailLength = 18;
-        public $priority = 5;
+        public int $priority = 5;
         public $loadingtime = 2;
         public $intercept = 1;
         
@@ -318,7 +318,7 @@
 			$this->data["Special"] = 'Uninterceptable and can intercept.'; 
 		}
     
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
 	    //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ){
                 $maxhealth = 2;
@@ -349,7 +349,7 @@
         public int|float $animationWidth = 5;
 //        public $animationWidth2 = 0.3;
 		public int $trailLength = 18;
-        public $priority = 6;
+        public int $priority = 6;
         public $loadingtime = 1;
         public $intercept = 1;
         
@@ -366,7 +366,7 @@
 			$this->data["Special"] = 'Uninterceptable and can intercept.'; 
 		}
     
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
 	    //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ){
                 $maxhealth = 4;
@@ -397,7 +397,7 @@
         public int|float $animationWidth = 6;
 //        public $animationWidth2 = 0.3;
 		public int $trailLength = 18;
-        public $priority = 5;
+        public int $priority = 5;
         public $loadingtime = 1;
         public $intercept = 1;
 		public $guns = 2;
@@ -415,7 +415,7 @@
 			$this->data["Special"] = 'Uninterceptable and can intercept.'; 
 		}
     
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
 	    //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ){
                 $maxhealth = 6;
@@ -446,7 +446,7 @@
         public int|float $animationWidth = 6;
 //        public $animationWidth2 = 0.3;
 		public int $trailLength = 18;
-        public $priority = 4;
+        public int $priority = 4;
         public $loadingtime = 1;
         public $intercept = 2;
         
@@ -463,7 +463,7 @@
 			$this->data["Special"] = 'Uninterceptable and can intercept.'; 
 		}
     
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
 	    //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ){
                 $maxhealth = 4;
@@ -502,13 +502,13 @@ class CWConcussionMissile extends Torpedo{
         public int|float $rangePenalty = 0;
         public $fireControl = array(null, 1, 3); // fighters, <mediums, <capitals; INCLUDES BOTH LAUNCHER AND MISSILE DATA!
 	    
-	public $priority = 7; //Standard weapon
+	public int $priority = 7; //Standard weapon
 	    
 	public $firingMode = 'Ballistic'; //firing mode - just a name essentially
 	public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
     	public string $weaponClass = "Ballistic"; //should be Ballistic and Matter, but FV does not allow that. Instead decrease advanced armor encountered by 2 points (if any) (usually system does that, but it will account for Ballistic and not Matter)
 	 
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
 		        //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ) $maxhealth = 6;
             if ( $powerReq == 0 ) $powerReq = 0;
@@ -548,13 +548,13 @@ class CWProtonTorpedo extends Torpedo{
         public int|float $rangePenalty = 0;
         public $fireControl = array(null, 1, 3); // fighters, <mediums, <capitals; INCLUDES BOTH LAUNCHER AND MISSILE DATA!
 	    
-	public $priority = 7; //Standard weapon
+	public int $priority = 7; //Standard weapon
 	    
 	public $firingMode = 'Ballistic'; //firing mode - just a name essentially
 	public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
     	public string $weaponClass = "Ballistic"; //should be Ballistic and Matter, but FV does not allow that. Instead decrease advanced armor encountered by 2 points (if any) (usually system does that, but it will account for Ballistic and not Matter)
 	 
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
 		        //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ) $maxhealth = 5;
             if ( $powerReq == 0 ) $powerReq = 3;
@@ -592,7 +592,7 @@ class CWIonCannon extends Weapon{
 //	public $noOverkill = true;
 		        
 	public $loadingtime = 2;
-	public $priority = 10; //as antiship weapon, going last
+	public int $priority = 10; //as antiship weapon, going last
 	public array $priorityAFArray = array(1=>3); //as antifighter weapon, going early
 			
 	public int|float $rangePenalty = 1;
@@ -690,7 +690,7 @@ class CWHeavyIonCannon extends Weapon{
 //	public $noOverkill = true;
 		        
 	public $loadingtime = 3;
-	public $priority = 10; //as antiship weapon, going last
+	public int $priority = 10; //as antiship weapon, going last
 	public array $priorityAFArray = array(1=>3); //as antifighter weapon, going early
 			
 	public int|float $rangePenalty = 0.66;
@@ -754,7 +754,7 @@ class CWHeavyIonCannon extends Weapon{
 		}
 	}		
 
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
 		        //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ) $maxhealth = 8;
             if ( $powerReq == 0 ) $powerReq = 4;
@@ -868,7 +868,7 @@ class CWShield extends Shield implements DefensiveSystem{
         public $intercept = 2;
 		public bool $ballisticIntercept = true;
 		
-        public $priority = 3;
+        public int $priority = 3;
 
         public $loadingtime = 1;
         public $shots = 2;
@@ -881,7 +881,7 @@ class CWShield extends Shield implements DefensiveSystem{
         public string $weaponClass = "Laser"; 
         private $damagebonus = 0;
         
-        function __construct(int|array $startArc, int|float $endArc, int|float $damagebonus, int $nrOfShots = 2){
+        function __construct(int $startArc, int $endArc, int $damagebonus, int $nrOfShots = 2){
             $this->damagebonus = $damagebonus;
             $this->defaultShots = $nrOfShots;
             $this->shots = $nrOfShots;
@@ -926,7 +926,7 @@ class CWFighterTorpedoLauncher extends FighterMissileRack
     public int|array $maxAmount = 0;
     protected int $distanceRangeMod = 0;
 	public string $weaponClass = "Standard";
-    public $priority = 4; //priority: typical fighter weapon (correct for Light Ballistic Torpedo's 2d6)
+    public int $priority = 4; //priority: typical fighter weapon (correct for Light Ballistic Torpedo's 2d6)
 
     public $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals 
     
@@ -934,7 +934,7 @@ class CWFighterTorpedoLauncher extends FighterMissileRack
         1 => "FCM"
     );
     
-    function __construct(int|array $maxAmount, int|float $startArc, int|float $endArc){
+    function __construct(int $maxAmount, int $startArc, int $endArc){
         parent::__construct($maxAmount, $startArc, $endArc);
         
         $FCM = new CWConcussionFtr($startArc, $endArc, $this->fireControl);
@@ -961,11 +961,11 @@ class CWConcussionFtr extends MissileFB
     public $range = 6;
     public int $distanceRange = 18;
     public int|float $hitChanceMod = 0;
-    public $priority = 3;
+    public int $priority = 3;
 	public string $damageType = "Standard";
 	public string $weaponClass = "Standard";
 	
-    function __construct(int|array $startArc, int|float $endArc, int|float|array|null $fireControl=null){
+    function __construct(int $startArc, int $endArc, ?array $fireControl=null){
         parent::__construct($startArc, $endArc, $fireControl);
     }
 
@@ -987,7 +987,7 @@ class CWFighterProtonLauncher extends FighterMissileRack
     public int|array $maxAmount = 0;
     protected int $distanceRangeMod = 0;
 	public string $weaponClass = "Standard";
-    public $priority = 4; //priority: typical fighter weapon (correct for Light Ballistic Torpedo's 2d6)
+    public int $priority = 4; //priority: typical fighter weapon (correct for Light Ballistic Torpedo's 2d6)
 
     public $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals 
     
@@ -995,7 +995,7 @@ class CWFighterProtonLauncher extends FighterMissileRack
         1 => "FPT"
     );
     
-    function __construct(int|array $maxAmount, int|float $startArc, int|float $endArc){
+    function __construct(int $maxAmount, int $startArc, int $endArc){
         parent::__construct($maxAmount, $startArc, $endArc);
         
         $FPT = new CWProtonFtr($startArc, $endArc, $this->fireControl);
@@ -1021,11 +1021,11 @@ class CWProtonFtr extends MissileFB
     public $range = 10;
     public int $distanceRange = 30;
     public int|float $hitChanceMod = 0;
-    public $priority = 3;
+    public int $priority = 3;
 	public string $damageType = "Standard";
 	public string $weaponClass = "Standard";
 	
-    function __construct(int|array $startArc, int|float $endArc, int|float|array|null $fireControl=null){
+    function __construct(int $startArc, int $endArc, ?array $fireControl=null){
         parent::__construct($startArc, $endArc, $fireControl);
     }
 

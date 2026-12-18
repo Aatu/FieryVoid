@@ -840,7 +840,7 @@ class Manager{
         }
     }
     
-    public static function getTacGamedata(int $gameid, int $userid, int $turn, int $phase, int|array $activeship){
+    public static function getTacGamedata(?int $gameid, int|string|null $userid, int $turn, int $phase, int|array $activeship){
     
 	    if (!is_numeric($gameid) || (!is_numeric($userid) &&  $userid !== null) || ($turn !== null && !is_numeric($turn)) || !is_numeric($phase) )
             return null;
@@ -886,7 +886,7 @@ class Manager{
         }
     }
     
-    public static function updateAmmoInfo(int $shipid, int $systemid, int|string|null $gameid, int|string|null $firingmode, int|float|string $ammoAmount, int|string|null $turn): void{		
+    public static function updateAmmoInfo(?int $shipid, int $systemid, int|string|null $gameid, int|string|null $firingmode, int|float $ammoAmount, int|float|string|null $turn): void{		
 		//as there is no separate ammo tracks - assume always first mode is used for ammo tracking purposes
         //self::$dbManager->submitAmmo($shipid, $systemid, $gameid, $firingmode, $ammoAmount, $turn);
 		self::$dbManager->submitAmmo($shipid, $systemid, $gameid, 1, $ammoAmount, $turn);

@@ -286,7 +286,7 @@ class BoostDecider
     // ------------------------------------------------------------------ the Spark Field (every level - PowerDecider::sparkFields)
 
     //$ship's Spark Fields a decision is made for: whole and not forced off by the game (the deficit's own "off" rows do not count).
-    public static function sparkFields(BaseShip $ship, int $turn): array
+    public static function sparkFields(BaseShip $ship, ?int $turn): array
     {
         $list = array();
         foreach ($ship->systems as $system) {

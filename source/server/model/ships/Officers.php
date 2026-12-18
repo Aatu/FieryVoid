@@ -6228,7 +6228,7 @@ class Officers{
 	   ballistics included, stacking with the pivot's and the roll's -3 as they stack. Only the server writes the row (MoveLock drops
 	   any other), so he need not still serve. Behind $officersPresent. ⚠️ MIRROR PAIR with the "Gravitic Rotation" line of
 	   weaponManager.computeShotModifiers (JS). */
-	public static function rotationPenalty(BaseShip $ship, string $turn): int{
+	public static function rotationPenalty(BaseShip $ship, int|float|string|null $turn): int{
 		return Movement::hasGravRotated($ship, $turn) ? self::GRAV_ROTATION_PENALTY : 0;
 	}
 
@@ -6351,7 +6351,7 @@ class Officers{
 	   cool off": the turn after a burn, whatever becomes of him - no turn, slip, pivot, speed change, jink or burn in the Movement phase
 	   (validateRedline), no combat pivot or Evade in the Firing phase (Movement::validateMovement) - user ruling 2026-10-25: everything.
 	   ⚠️ MIRROR PAIR with shipManager.movement.isRedlineCooling (JS). */
-	public static function isCoolingDown(BaseShip $flight, int|string $turn): bool{
+	public static function isCoolingDown(BaseShip $flight, int|float|string|null $turn): bool{
 		return ($flight instanceof FighterFlight) && Movement::hasRedlined($flight, (int)$turn - 1);
 	}
 

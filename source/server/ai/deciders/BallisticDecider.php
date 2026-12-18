@@ -406,7 +406,7 @@ class BallisticDecider
     /* The plan as what goes on each unit's entry: unit id => the entry's 'systems' rows to add.
        A ship: its launchers' fire orders, and one mode name per launch on its magazine. A flight:
        the same, nested under each fighter (the shape FireDecider::entries posts). */
-    public static function systems(array $plan, string $turn): array
+    public static function systems(array $plan, int|float|string|null $turn): array
     {
         $out = array();
         foreach ($plan as $shot) {

@@ -12,7 +12,7 @@ class SystemData
     public ?int $shipid = null;
     public int|string|null $gameid = null;
     public int|string|null $turn = null;
-    public $data = Array();
+    public array $data = Array();
 
     public function __construct(int $systemid, int $subsystem, ?int $shipid, int|string $gameid, int|string $turn)
     {
@@ -39,12 +39,12 @@ class SystemData
         return $data;
     }
 
-    public static function initSystemData(int|string $currentTurn, int|string $currentGameId): void {
+    public static function initSystemData(int|float|string|null $currentTurn, int|string|null $currentGameId): void {
         self::$currentTurn = $currentTurn;
         self::$currentGameId = $currentGameId;
     }
 
-    public static function addDataForSystem(int $systemid, int $subsystem, ?int $shipid, string $data, $turn = null): void
+    public static function addDataForSystem(?int $systemid, int $subsystem, ?int $shipid, string $data, $turn = null): void
     {
         if (self::$currentTurn === null || self::$currentGameId === null) {
             throw new Exception("Systemdata is not initialized");

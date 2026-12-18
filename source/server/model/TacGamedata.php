@@ -109,8 +109,8 @@ class TacGamedata {
       reaches a payload.*/
     private array $mineLaunchOrders = array();
 
-    public $id;
-    public int|string|null $turn = null;
+    public int|string|null $id = null;
+    public int|float|string|null $turn = null;
     public ?int $phase = null;
     public int|array|null $activeship = null;
     public $name;
@@ -163,7 +163,7 @@ class TacGamedata {
        ⚠️ A new gamedata-LEVEL field reaches the client ONLY if gamedata.js parseServerData()
        copies it BY NAME. Publishing it here is half the job; see arch_gamedata_named_key_copy,
        and section 3.4's record of the day the whole CPD client half was dead for that reason. */
-    public $edfHexes = null;
+    public ?array $edfHexes = null;
     /* Walkers of Sigma-957 (Stage 4c): WHICH unit projects the field over each hex - "q,r" =>
        array(shipId => team). The twin of $edfHexes above, built in the same loop, and the ONLY
        thing that can answer "who is draining this ship" once $edfHexes has collapsed its own
@@ -173,7 +173,7 @@ class TacGamedata {
        tells a viewer that SOME enemy field covers a hex, which is all the targeting penalty
        needs, while this names the hull - and a Walker sitting outside anybody's scanner range
        would be announced by its own field's footprint. EdfExposure is the only reader. */
-    public $edfSources = null;
+    public ?array $edfSources = null;
     /* Walkers of Sigma-957 (Stage 7): the hexes an Energy Draining NET contributes - its own hex
        plus every corridor and fill hex EdfNetLinks produced - as a flat list of {q, r}.
 
@@ -256,13 +256,13 @@ class TacGamedata {
         }
     }
 
-    public function setTurn(int|string $turn): void
+    public function setTurn(int|float|string $turn): void
     {
         self::$currentTurn = $turn;
         $this->turn = $turn;
     }
     
-    public function setActiveship(int|array $activeship): void
+    public function setActiveship(int|array|null $activeship): void
     {
         $this->activeship = $activeship;
     }
@@ -827,7 +827,7 @@ class TacGamedata {
     
     
     
-    public function hasAlreadySubmitted(int $userid, $slotid = null): bool{
+    public function hasAlreadySubmitted(?int $userid, ?int $slotid = null): bool{
         $slots = $this->getSlotsByPlayerId($userid, $slotid);
         
         foreach ($slots as $slot)
@@ -892,7 +892,7 @@ class TacGamedata {
     }
     
     //New check at end fo firing phase to see f we run Deployment Phase next turn as a Pre-Turn ORders phase for systems like Shading Field
-    public function checkDeploymentPhaseForPlayer(int $playerId): bool{
+    public function checkDeploymentPhaseForPlayer(?int $playerId): bool{
         foreach($this->ships as $ship){
             if(!$ship->canPreOrder) continue; //Can't pre-Order, filters out irreleveant ships and Terrain            
             if ($ship->userid != $playerId) continue; //Not players ship
@@ -932,7 +932,7 @@ class TacGamedata {
      * @param $id
      * @return BaseShip|null
      */
-    public function getShipById(?int $id): ?BaseShip{
+    public function getShipById(int|string|null $id): ?BaseShip{
         
         if (isset($this->shipsById[$id]))
             return $this->shipsById[$id];
@@ -2671,7 +2671,7 @@ if ($ship->Enormous && !($ship instanceof spawnMeteoroid) && !($ship instanceof 
        $edfSources records the same hex the other way round - shipId => team - so the drain
        resolver can name the hull doing the draining. Two flat maps rather than one nested one
        because only the first is published. */
-    private static function addEdfHex(&$edfHexes, &$edfSources, int $q, int $r, int $team, int $shipId): void{
+    private static function addEdfHex(&$edfHexes, &$edfSources, ?int $q, ?int $r, int $team, ?int $shipId): void{
         $key = $q . ',' . $r;
         if (!isset($edfHexes[$key])) $edfHexes[$key] = array('teams' => array());
         $edfHexes[$key]['teams'][$team] = 1;
@@ -2833,7 +2833,7 @@ if ($ship->Enormous && !($ship instanceof spawnMeteoroid) && !($ship instanceof 
     } //endof function enormousHexes    
            
 
-    public function getMinTurnDeployedSlot(int $slotid, int $depavailable): int {
+    public function getMinTurnDeployedSlot(?int $slotid, int $depavailable): int {
         //Check for any bases/OSATs/Terrain, these will mean players still needs to Deploy even if slot->depavailable is set for a higher turn.        
         foreach ($this->ships as $ship) {
             if ($ship->slot != $slotid) {
@@ -2932,7 +2932,7 @@ if ($ship->Enormous && !($ship instanceof spawnMeteoroid) && !($ship instanceof 
        Cheapest tests first - it runs in FireGamePhase's slot loop every turn - and getSystemByName, never
        getHyachSpecialists(), which reads a property only Hyach hulls declare. Asked of $servergamedata, whose
        arrival turns stampExitManifests has just written. */
-    public function hasArrivingSpecialistChoices(int $slotid, int $turn): bool {
+    public function hasArrivingSpecialistChoices(?int $slotid, int|float $turn): bool {
         foreach ($this->ships as $ship) {
             if ($ship->slot != $slotid) continue;
             if (!$ship->reinforcement) continue;

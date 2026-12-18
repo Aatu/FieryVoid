@@ -27,7 +27,7 @@ class BSGHypergun extends Pulse{
         public $loadingtime = 1;
         public $intercept = 2;
 		public bool $ballisticIntercept = true;
-        public $priority = 5; 
+        public int $priority = 5; 
         
         public int|float $rangePenalty = 2;
         public $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
@@ -75,14 +75,14 @@ class BSGLtKineticEnergyWeapon extends Pulse{
         public $loadingtime = 1;
         public $intercept = 2;
 		public bool $ballisticIntercept = true;
-        public $priority = 3; 
+        public int $priority = 3; 
         
         public int|float $rangePenalty = 2;
         public $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
         
 //        public $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
 
-		function __construct(int|array $startArc, int|float $endArc, int|float $nrOfShots = 1){
+		function __construct(int $startArc, int $endArc, int $nrOfShots = 1){
             $this->defaultShots = $nrOfShots;
             $this->shots = $nrOfShots;
             parent::__construct(0, 1, 0, $startArc, $endArc);
@@ -117,14 +117,14 @@ class BSGKineticEnergyWeapon extends Pulse{
         public $loadingtime = 1;
         public $intercept = 2;
 		public bool $ballisticIntercept = true;
-        public $priority = 3; 
+        public int $priority = 3; 
         
         public int|float $rangePenalty = 2;
         public $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
         
 //        public $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
 
-		function __construct(int|array $startArc, int|float $endArc, int|float $nrOfShots = 1){
+		function __construct(int $startArc, int $endArc, int $nrOfShots = 1){
             $this->defaultShots = $nrOfShots;
             $this->shots = $nrOfShots;
             parent::__construct(0, 1, 0, $startArc, $endArc);
@@ -156,14 +156,14 @@ class BSGHvyKineticEnergyWeapon extends Pulse{
 		public $maxpulses = 3;
         
         public $loadingtime = 2;
-        public $priority = 4; 
+        public int $priority = 4; 
         
         public int|float $rangePenalty = 1;
         public $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
         
 //        public $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
 
-		function __construct(int|array $startArc, int|float $endArc, int|float $nrOfShots = 1){
+		function __construct(int $startArc, int $endArc, int $nrOfShots = 1){
             $this->defaultShots = $nrOfShots;
             $this->shots = $nrOfShots;
             parent::__construct(0, 1, 0, $startArc, $endArc);
@@ -194,7 +194,7 @@ class BSGMarineAssault extends Weapon{
 		public bool $exclusive = true;
 
         public $loadingtime = 2;
-        public $priority = 2; 
+        public int $priority = 2; 
 
 		public function setSystemDataWindow(int|string|null $turn): void{
 			parent::setSystemDataWindow($turn);
@@ -213,7 +213,7 @@ class BSGMarineAssault extends Weapon{
         public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
         public string $weaponClass = "Matter";
 
-	function __construct(int|array $startArc, int|float $endArc, int|float $nrOfShots = 1){
+	function __construct(int $startArc, int $endArc, int $nrOfShots = 1){
             $this->defaultShots = $nrOfShots;
             $this->shots = $nrOfShots;
             parent::__construct(0, 1, 0, $startArc, $endArc);
@@ -242,7 +242,7 @@ class BSGCenturions extends Weapon{
 		public bool $exclusive = true;
 
         public $loadingtime = 2;
-        public $priority = 2; 
+        public int $priority = 2; 
 
 		public function setSystemDataWindow(int|string|null $turn): void{
 			parent::setSystemDataWindow($turn);
@@ -261,7 +261,7 @@ class BSGCenturions extends Weapon{
         public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
         public string $weaponClass = "Matter";
 
-	function __construct(int|array $startArc, int|float $endArc, int|float $nrOfShots = 1){
+	function __construct(int $startArc, int $endArc, int $nrOfShots = 1){
             $this->defaultShots = $nrOfShots;
             $this->shots = $nrOfShots;
             parent::__construct(0, 1, 0, $startArc, $endArc);
@@ -306,12 +306,12 @@ class BSGCenturions extends Weapon{
 
         public int|float $rangePenalty = 1; //
         public $fireControl = array(6, null, null); // fighters, <mediums, <capitals
-        public $priority = 1; //Flash 
+        public int $priority = 1; //Flash 
 
         public string $damageType = "Flash"; 
         public string $weaponClass = "Matter";
 
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
 			if ( $maxhealth == 0 ) $maxhealth = 6;
             if ( $powerReq == 0 ) $powerReq = 2;            
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -358,7 +358,7 @@ class BSGCenturions extends Weapon{
         public int|float $animationExplosionScale = 0.15;
 		public int $rof = 3;
 
-        public $priority = 6;
+        public int $priority = 6;
 		public int|float $grouping = 25; //+1/5
         public $maxpulses = 6;
 		protected int $useDie = 6; //die used for base number of hits
@@ -377,7 +377,7 @@ class BSGCenturions extends Weapon{
 //		public $damageType = "Pulse";
 		public string $weaponClass = "Matter";
         
-	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int|float $endArc){
+	function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
 		//maxhealth and power reqirement are fixed; left option to override with hand-written values
 		if ( $maxhealth == 0 ){
 		    $maxhealth = 9;
@@ -411,7 +411,7 @@ class BSGCenturions extends Weapon{
         public int|float $animationExplosionScale = 0.10;
 		public int $rof = 3;
 
-        public $priority = 6;
+        public int $priority = 6;
 		public int|float $grouping = 25; //+1/5
         public $maxpulses = 5;
 		protected int $useDie = 5; //die used for base number of hits
@@ -430,7 +430,7 @@ class BSGCenturions extends Weapon{
 //		public $damageType = "Pulse";
 		public string $weaponClass = "Matter";
         
-	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int|float $endArc){
+	function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
 		//maxhealth and power reqirement are fixed; left option to override with hand-written values
 		if ( $maxhealth == 0 ){
 		    $maxhealth = 7;
@@ -474,7 +474,7 @@ class BSGCenturions extends Weapon{
 
         public int|float $rangePenalty = 2; //-2/hex
         public $fireControl = array(5, 4, 3); // fighters, <mediums, <capitals
-        public $priority = 1; //Flash 
+        public int $priority = 1; //Flash 
 
         public string $damageType = "Flash"; 
         public string $weaponClass = "Matter";
@@ -583,7 +583,7 @@ mode and can still intercept for friendly units.*/
 	
         public array $loadingtimeArray = array(1=>1, 2=>1); //mode 1 should be the one with longest loading time
         public array $rangePenaltyArray = array(1=>0, 2=>2);
-        public $fireControlArray = array( 1=>array(50, 50, 50), 2=>array(5, 4, 3) ); // fighters, <mediums, <capitals 
+        public array $fireControlArray = array( 1=>array(50, 50, 50), 2=>array(5, 4, 3) ); // fighters, <mediums, <capitals 
 	
 		public array $firingModes = array(1=>'Intercept', 2=>'Offensive-mode');
 		public array $damageTypeArray = array(1=>'Standard', 2=>'Flash'); //indicates that this weapon does damage in Pulse mode
@@ -733,7 +733,7 @@ class SensorSpearFtr extends Weapon{
     public $name = "SensorSpearFtr";
     public int|string|null $displayName = "DRADIS Jammer";
 	
-    public $priority = 10; //let's fire last, order not all that important here!
+    public int $priority = 10; //let's fire last, order not all that important here!
     public $loadingtime = 2;
     public int|float $rangePenalty = 1; //-1/ hex
     public $intercept = 0;
@@ -751,7 +751,7 @@ class SensorSpearFtr extends Weapon{
         public int|float $animationWidth2 = 0.5;
 		private $damagebonus = 0; 
 
-        function __construct(int|array $startArc, int|float $endArc, int|float $damagebonus, int $nrOfShots = 1){
+        function __construct(int $startArc, int $endArc, int $damagebonus, int $nrOfShots = 1){
             $this->damagebonus = $damagebonus;
             $this->defaultShots = $nrOfShots;
             $this->shots = $nrOfShots;
@@ -811,7 +811,7 @@ class SensorSpikeFtr extends Weapon{
     public $name = "SensorSpikeFtr";
     public int|string|null $displayName = "DRADIS Jammer";
 	
-    public $priority = 10; //let's fire last, order not all that important here!
+    public int $priority = 10; //let's fire last, order not all that important here!
     public $loadingtime = 2;
     public int|float $rangePenalty = 1; //-1/ hex
     public $intercept = 0;
@@ -829,7 +829,7 @@ class SensorSpikeFtr extends Weapon{
         public int|float $animationWidth2 = 0.5;
 		private $damagebonus = 0; 
 
-        function __construct(int|array $startArc, int|float $endArc, int|float $damagebonus, int $nrOfShots = 1){
+        function __construct(int $startArc, int $endArc, int $damagebonus, int $nrOfShots = 1){
             $this->damagebonus = $damagebonus;
             $this->defaultShots = $nrOfShots;
             $this->shots = $nrOfShots;
@@ -889,7 +889,7 @@ class CommJammerFtr extends Weapon{
     public $name = "CommJammerFtr";
     public int|string|null $displayName = "Comm Jammer";
 	
-    public $priority = 10; //let's fire last, order not all that important here!
+    public int $priority = 10; //let's fire last, order not all that important here!
     public $loadingtime = 3;
     public int|float $rangePenalty = 1; //-1/hex
     public $intercept = 0;
@@ -909,7 +909,7 @@ class CommJammerFtr extends Weapon{
         public int|float $animationWidth = 10;
         public int|float $animationWidth2 = 0.5;
 
-        function __construct(int|array $startArc, int|float $endArc, int|float $damagebonus, int $nrOfShots = 1){
+        function __construct(int $startArc, int $endArc, int $damagebonus, int $nrOfShots = 1){
             $this->damagebonus = $damagebonus;
             $this->defaultShots = $nrOfShots;
             $this->shots = $nrOfShots;
@@ -992,11 +992,11 @@ class BSGMedScattergun extends Pulse{
 	
 	public int|float $rangePenalty = 2;
 	
-	public $priority = 4;
+	public int $priority = 4;
 
 	
     
-	function __construct(int|array $startArc, int|float $endArc){//more than a single emplacement not supported!
+	function __construct(int $startArc, int $endArc){//more than a single emplacement not supported!
 		$this->maxpulses = 4;
 		$this->defaultShots = 2;	
 						
@@ -1010,7 +1010,7 @@ class BSGMedScattergun extends Pulse{
 	}
 	
     
-	public function rollPulses(int|string $turn, int|float $needed, int $rolled): int{
+	public function rollPulses(int|float|string|null $turn, int|float $needed, int $rolled): int{
 		$pulses = $this->getPulses($turn); //$this->useDie usually
 		//$pulses+= $this->getExtraPulses($needed, $rolled); //no grouping bonus for this weapon
 		return $pulses;
@@ -1034,7 +1034,7 @@ class FlakBlast extends Weapon{
 //		public $hextarget = true;
 		
 		public bool $flashDamage = true;
-		public $priority = 1;
+		public int $priority = 1;
 			
         public string $animation = "ball";
         public array $trailColor = array(30, 140, 60);
@@ -1143,12 +1143,12 @@ class BSGLtKineticEnergyWeaponVA extends Pulse{
         public $loadingtime = 1;
         public $intercept = 2;
 		public bool $ballisticIntercept = true; //can intercept ballistic weapons only
-        public $priority = 3; 
+        public int $priority = 3; 
 		private $damagebonus = 0; 
         
         public int|float $rangePenalty = 2; //-2/hex
         public $fireControl = array(-1, 0, 0); // fighters, <mediums, <capitals
-	public $fireControlArray = array(1=>array(-1, 0, 0), 2=>array(1, 0, 0));
+	public array $fireControlArray = array(1=>array(-1, 0, 0), 2=>array(1, 0, 0));
 
 	
 	
@@ -1171,7 +1171,7 @@ class BSGLtKineticEnergyWeaponVA extends Pulse{
 		$this->data["Special"] .= "<br>Can intercept ballistic weapons only."; 
 	}
 	
-	function __construct(int|array $startNarrowArc, int|float $endNarrowArc, int|float $widen, int $damagebonus, int|float $nrOfShots){ //narower arc (from/to), difference between narrow and wide arc, damage bonus, number of shots
+	function __construct(int $startNarrowArc, int $endNarrowArc, int $widen, int $damagebonus, int $nrOfShots){ //narower arc (from/to), difference between narrow and wide arc, damage bonus, number of shots
 		$this->maxpulses = $nrOfShots;
 		$this->defaultShots = $nrOfShots;
 		$this->intercept = $nrOfShots; 
@@ -1222,12 +1222,12 @@ class BSGHypergunVA extends Pulse{
         public $loadingtime = 1;
         public $intercept = 2;
 		public bool $ballisticIntercept = true; //can intercept ballistic weapons only
-        public $priority = 5; 
+        public int $priority = 5; 
 		private $damagebonus = 0; 
         
         public int|float $rangePenalty = 2; //-2/hex
         public $fireControl = array(-1, 0, 0); // fighters, <mediums, <capitals
-		public $fireControlArray = array(1=>array(-1, 0, 0), 2=>array(1, 0, 0)); 
+		public array $fireControlArray = array(1=>array(-1, 0, 0), 2=>array(1, 0, 0)); 
 	
 	
         public array $firingModes = array(
@@ -1249,7 +1249,7 @@ class BSGHypergunVA extends Pulse{
 		$this->data["Special"] .= "<br>Can intercept ballistic weapons only."; 
 	}
 	
-	function __construct(int|array $startNarrowArc, int|float $endNarrowArc, int|float $widen, int $damagebonus, int|float $nrOfShots){ //narower arc (from/to), difference between narrow and wide arc, damage bonus, number of shots
+	function __construct(int $startNarrowArc, int $endNarrowArc, int $widen, int $damagebonus, int $nrOfShots){ //narower arc (from/to), difference between narrow and wide arc, damage bonus, number of shots
 		$this->maxpulses = $nrOfShots;
 		$this->defaultShots = $nrOfShots;
 		$this->intercept = $nrOfShots; 
@@ -1292,9 +1292,9 @@ class BSGHypergunVA extends Pulse{
         public string $animation = "torpedo";
         public array $animationColor = array(30, 170, 255);
 		
-        public $priority = 4;
+        public int $priority = 4;
         
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
             if ( $maxhealth == 0 ) $maxhealth = 3;
             if ( $powerReq == 0 ) $powerReq = 2;
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -1320,9 +1320,9 @@ class BSGHypergunVA extends Pulse{
         public string $animation = "torpedo";
         public array $animationColor = array(30, 170, 255);
 		
-        public $priority = 6;
+        public int $priority = 6;
         
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
 		        //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ) $maxhealth = 5;
             if ( $powerReq == 0 ) $powerReq = 4;
@@ -1349,9 +1349,9 @@ class BSGHypergunVA extends Pulse{
         public string $animation = "torpedo";
         public array $animationColor = array(30, 170, 255);
 		
-        public $priority = 7;
+        public int $priority = 7;
         
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
 		        //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ) $maxhealth = 7;
             if ( $powerReq == 0 ) $powerReq = 6;
@@ -1378,7 +1378,7 @@ class BSGHypergunVA extends Pulse{
         public $range = 10;
         public array $loadingtimeArray = array(1=>1, 2=>1, 3=>1);
         
-        public $fireControlArray = array(1=>array(3, 1, 0), 2=>array(3, 1, 0), 3=>array(3, 1, 0)); // fighters, <mediums, <capitals
+        public array $fireControlArray = array(1=>array(3, 1, 0), 2=>array(3, 1, 0), 3=>array(3, 1, 0)); // fighters, <mediums, <capitals
         
         public string $animation = "torpedo";
         public array $animationColor = array(30, 170, 255);
@@ -1523,7 +1523,7 @@ class BSGHypergunVA extends Pulse{
 //        public $loadingtimeArray = array(1=>2, 2=>2);
         
 //        public $fireControl = array(1, 2, 2); // fighters, <mediums, <capitals 
-        public $fireControlArray = array(1=>array(1, 2, 2), 2=>array(1, 2, 2), 3=>array(1, 2, 2)); // fighters, <mediums, <capitals
+        public array $fireControlArray = array(1=>array(1, 2, 2), 2=>array(1, 2, 2), 3=>array(1, 2, 2)); // fighters, <mediums, <capitals
 //        public $fireControlArray = array(1=>array(1, 2, 2), 2=>array(1, 2, 2)); // fighters, <mediums, <capitals
         
         public string $animation = "torpedo";
@@ -1552,7 +1552,7 @@ class BSGHypergunVA extends Pulse{
 			$this->data["Special"] .= "<br>Does not affect units protected by Advanced Armor.";
 		}
         
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
 		        //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ) $maxhealth = 5;
             if ( $powerReq == 0 ) $powerReq = 4;
@@ -1692,7 +1692,7 @@ class BSGHypergunVA extends Pulse{
         public $range = 50;
         public array $loadingtimeArray = array(1=>3, 2=>3, 3=>3);
         
-        public $fireControlArray = array(1=>array(-4, 1, 3), 2=>array(-4, 1, 3), 3=>array(-4, 1, 3)); // fighters, <mediums, <capitals
+        public array $fireControlArray = array(1=>array(-4, 1, 3), 2=>array(-4, 1, 3), 3=>array(-4, 1, 3)); // fighters, <mediums, <capitals
         
         public string $animation = "torpedo";
         public array $animationColor = array(30, 170, 255);
@@ -1876,7 +1876,7 @@ class BSGHypergunVA extends Pulse{
 		public int $projectilespeed = 18;
 		public int|float $animationExplosionScale = 0.1;
 
-        public $priority = 10; //No damage, have it hit last
+        public int $priority = 10; //No damage, have it hit last
 	
         function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
             //maxhealth and power reqirement are fixed; left option to override with hand-written values
@@ -1893,7 +1893,7 @@ class BSGHypergunVA extends Pulse{
 		public $rangeArray = array(1=>30, 2=>30, 3=>30);
 		public array $distanceRangeArray = array(1=>60, 2=>60, 3=>60);
 		public array $damageTypeArray = array(1=>'Standard', 2=>'Standard', 3=>'Standard');
-		public $fireControlArray = array(1=>array(3, 3, 3), 2=>array(3, 3, 3), 3=>array(3, 3, 3));
+		public array $fireControlArray = array(1=>array(3, 3, 3), 2=>array(3, 3, 3), 3=>array(3, 3, 3));
 		public array $weaponClassArray = array(1=>'Electromagnetic', 2=>'Electromagnetic', 3=>'Electromagnetic');
 		public array $firingModes = array(1=>'Sensor', 2=>'Initiative', 3=>'Power');
 		

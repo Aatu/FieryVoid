@@ -69,7 +69,7 @@ class DeployDecider
        cover other AoE weapons) are present and deploy in a more spread out way"): does a unit of another team carry a weapon of
        AIConfig::AOE_WEAPONS - a ship's, or a fighter's? A fleet's make-up is on every player's screen (its ships and their systems), so
        no mask is broken by asking. */
-    public static function aoeThreat(TacGamedata $gamedata, int $team): bool
+    public static function aoeThreat(TacGamedata $gamedata, ?int $team): bool
     {
         foreach ($gamedata->ships as $unit) {
             if ($unit->team == $team || $unit->isDestroyed() || $unit->isTerrain()) continue;

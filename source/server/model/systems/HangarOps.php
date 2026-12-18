@@ -4741,7 +4741,7 @@ class HangarOps {
 	 * sites need no rewrite; future re-gating (e.g. a per-feature flag in
 	 * varconfig.php) can be plumbed back through here.
 	 */
-	public static function isFlowEnabled(int|string $gameid): bool{
+	public static function isFlowEnabled(int|string|null $gameid): bool{
 		return true;
 	}
 

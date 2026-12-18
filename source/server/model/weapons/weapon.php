@@ -9,7 +9,7 @@ class Weapon extends ShipSystem
 
     public $name = null;
     public int|string|null $displayName = "";
-    public $priority = 1; //array may be skipped, in which case this variable value will be used for all modes
+    public int $priority = 1; //array may be skipped, in which case this variable value will be used for all modes
     public array $priorityArray = array();
     public int $priorityAF = 0; //array must be set explicitly - otherwise it will be generated, ignoring this variable! 
     public array $priorityAFArray = array();
@@ -52,7 +52,7 @@ class Weapon extends ShipSystem
     public array $rangePenaltyArray = array();
     public bool $specialRangeCalculation = false; //set to true if weapon should use its own range calculation IN FRONT END (server side range calculation is in weapon class anyway)
     public array $specialRangeCalculationArray = array(); //set to true if weapon should use its own range calculation IN FRONT END (server side range calculation is in weapon class anyway)    
-    public $specialHitChanceCalculation = false; //set to true for HARM missiles to allow front-end to show correct hitchance.
+    public bool $specialHitChanceCalculation = false; //set to true for HARM missiles to allow front-end to show correct hitchance.
   	public array $specialHitChanceCalculationArray = array();
     public int|float $rangeDamagePenalty = 0;
     public array $rangeDamagePenaltyArray = array();
@@ -64,7 +64,7 @@ class Weapon extends ShipSystem
     public int $distanceRange = 0;
     public array $distanceRangeArray = array();
     public $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
-    public $fireControlArray = array();
+    public array $fireControlArray = array();
     public bool $isModified = false; //generic "this system was changed mid-game, force it to serialize" flag (e.g. Gravitic Augmenter Mode 1 alters fireControl); each class decides WHAT to send in stripForJson.
 
 
@@ -77,7 +77,7 @@ class Weapon extends ShipSystem
     public $turnsloaded = null;
     public $turnsloadedArray = array();
 	public int $maxVariableShots = 0; //For front end to know how many shots weapon CAN fire for variable-shot weapons. 	  
-	public $canSplitShots = false; //For Front end to allow weapons to target different enemies in same firing round. 
+	public bool $canSplitShots = false; //For Front end to allow weapons to target different enemies in same firing round. 
 	public array $canSplitShotsArray = array(); 
     protected bool $multiModeSplit = false; //If you want the Front End to see this, pass it in strpForJson() in weapon :)
     /*this mount has 2 or more arcs LIVE AT ONCE, listed in startArcArray/endArcArray (see the
@@ -88,7 +88,7 @@ class Weapon extends ShipSystem
     public bool $splitArcs = false;
     public bool $overloadable = false;
 
-    public $normalload = 0;
+    public int $normalload = 0;
     /* "This weapon deliberately opens the battle with LESS than getNormalLoad()" - set by the
        classes that override getStartLoading() to seed a partial charge, and read only by
        getStartLoadingForShip() below, which is what lets the Wanderer's copies ignore it (3.10e).
@@ -671,7 +671,7 @@ class Weapon extends ShipSystem
         return $this->calledShotMod;
     }
 
-    protected function getWeaponHitChanceMod(int|string $turn): int|float
+    protected function getWeaponHitChanceMod(int|float|string|null $turn): int|float
     {
         return 0;
     }
@@ -978,7 +978,7 @@ class Weapon extends ShipSystem
     }
 	
 	/*mode of fire used - needed to determine whether fire can be sustained*/
-    public function firedUsingMode(int|float $turn): int|bool
+    public function firedUsingMode(int|float $turn)
     {
         foreach ($this->fireOrders as $fire) {
             if ($fire->type != "selfIntercept" && $fire->weaponid == $this->id && $fire->turn == $turn) {
@@ -990,7 +990,7 @@ class Weapon extends ShipSystem
         return false;
     }
 	
-    public function firedOffensivelyOnTurn(int|string|null $turn): bool
+    public function firedOffensivelyOnTurn(int|float|string|null $turn): bool
     {
         //if ($this instanceof DualWeapon && isset($this->turnsFired[$turn])) return true;
         foreach ($this->fireOrders as $fire) {
@@ -1005,7 +1005,7 @@ class Weapon extends ShipSystem
     /* This weapon's Meteor Defence declaration for $turn, or null (METEOR_DEFENCE_PLAN.md). A declared
        weapon is committed for the WHOLE turn, whether or not a meteor ever arrives (D1): it may not fire
        or intercept, and firedOnTurn() already counts the declaration, so it also loses its charge (D4). */
-    public function getMeteorDefenceOrder(int|string|null $turn)
+    public function getMeteorDefenceOrder(int|float|string|null $turn)
     {
         foreach ($this->fireOrders as $fire) {
             if ($fire->type === 'meteorDefence' && $fire->turn == $turn) return $fire;
@@ -1479,7 +1479,7 @@ public function getFullStartLoading(): WeaponLoading
 	} //endof function getLoadingBeforeCurrentShot
 	*/
 	
-    public function beforeTurn(BaseShip $ship, int|string|null $turn, ?int $phase): void
+    public function beforeTurn(?BaseShip $ship, int|float|string|null $turn, ?int $phase): void
     {
         parent::beforeTurn($ship, $turn, $phase);
     }
@@ -1678,7 +1678,7 @@ public function getFullStartLoading(): WeaponLoading
        (user ruling 2026-10-21: the Badger, the Rogolon Vostor, a Navigator bought on an ARC). An Expert Tailgunner serving that
        turn waives the penalty; a tail gun without one gains Officers::TAILGUNNER_BONUS instead, "with that gun only", and a
        penalised one fired alone gains nothing (user ruling). ⚠️ MIRROR PAIR with weaponManager.getTailGunMod (JS). */
-    public function getTailGunMod(BaseShip $flight, int|string $turn): int|float{
+    public function getTailGunMod(BaseShip $flight, int|float|string|null $turn): int|float{
         if (!$this->tailGun || !($flight instanceof FighterFlight)) return 0;
         $penalised = !$flight->hasNavigator;
         if (TacGamedata::$officersPresent && Officers::hasTailgunner($flight, $turn)) return $penalised ? 0 : Officers::TAILGUNNER_BONUS;
@@ -2587,7 +2587,7 @@ public function getFullStartLoading(): WeaponLoading
     */
 
 
-    public function getInterceptRating(int|string|null $turn)
+    public function getInterceptRating(int|float|string|null $turn)
     {
         return $this->intercept;
     }
@@ -3655,7 +3655,7 @@ full Advanced Armor effects (by rules) for reference:
     /*allow changing of basic parameters for different firing modes...
         called in method fire()
     */
-    public function changeFiringMode(int|string|null $newMode): void
+    public function changeFiringMode($newMode): void
     { //change parameters with mode change
         //to display correctly in GUI, shipSystem.js changeFiringMode function also needs to be redefined
         $this->firingMode = $newMode;
@@ -3805,7 +3805,7 @@ class checkForSelfInterceptFire
     //turn change (and across the multi-turn advanceGameState loop).
     private static $fired = array();
 
-    public static function setFired(?int $shipid, ?int $weaponid, string $turn): void
+    public static function setFired(?int $shipid, ?int $weaponid, int|float|string|null $turn): void
     {
         checkForSelfInterceptFire::$fired[] = array('shipid' => $shipid, 'weaponid' => $weaponid, 'turn' => $turn);
     }

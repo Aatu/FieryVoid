@@ -10,9 +10,9 @@ class Ammo extends Weapon
     public $range = 0;
     public int $distanceRange = 0;
     public int|float $hitChanceMod = 0;
-    public $priority = 4;
+    public int $priority = 4;
     
-    function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc, $fireControl = null){
+    function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc, ?array $fireControl = null){
         parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         
         if($fireControl != null){
@@ -75,9 +75,9 @@ class MissileB extends Ammo
     public int $distanceRange = 60;
     public int|float $hitChanceMod = 3;
     //public $ballistic = true;
-    public $priority = 6;
+    public int $priority = 6;
 
-    function __construct(int|array $startArc, int|float $endArc, int|float|array|null $fireControl = null){
+    function __construct(int $startArc, int $endArc, ?array $fireControl = null){
         parent::__construct(0, 0, 0, $startArc, $endArc, $fireControl);
     }
 
@@ -126,9 +126,9 @@ class MissileFB extends Ammo
     public int $distanceRange = 30;
     public int|float $hitChanceMod = 3;
     //public $ballistic = true;
-    public $priority = 4;
+    public int $priority = 4;
     
-    function __construct(int|array $startArc, int|float $endArc, int|float|array|null $fireControl = null){
+    function __construct(int $startArc, int $endArc, ?array $fireControl = null){
         parent::__construct(0, 0, 0, $startArc, $endArc, $fireControl);
     }
 
@@ -148,9 +148,9 @@ class MissileFY extends MissileFB
     public $damage = 6;
     public $range = 8;
     public int $distanceRange = 16;
-    public $priority = 3;
+    public int $priority = 3;
     
-    function __construct(int|array $startArc, int|float $endArc, int|float|array|null $fireControl = null){
+    function __construct(int $startArc, int $endArc, $fireControl = null){
         parent::__construct($startArc, $endArc, $fireControl);
     }
 
@@ -173,9 +173,9 @@ class LightBallisticTorpedo extends MissileFB
     public $range = 25;
     public int $distanceRange = 25;
     public int|float $hitChanceMod = 0;
-    public $priority = 3;
+    public int $priority = 3;
     
-    function __construct(int|array $startArc, int|float $endArc, int|float|array|null $fireControl){
+    function __construct(int $startArc, int $endArc, array $fireControl){
         parent::__construct($startArc, $endArc, $fireControl);
     }
 
@@ -197,9 +197,9 @@ class LightIonTorpedo extends MissileFB
     public $range = 20;
     public int $distanceRange = 20;
     public int|float $hitChanceMod = 0;
-    public $priority = 4;
+    public int $priority = 4;
     
-    function __construct(int|array $startArc, int|float $endArc, int|float|array|null $fireControl = null){
+    function __construct(int $startArc, int $endArc, $fireControl = null){
         parent::__construct($startArc, $endArc, $fireControl);
     }
 

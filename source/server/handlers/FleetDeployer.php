@@ -48,7 +48,7 @@ class FleetDeployer
 
     /* The units of $playerid in slot $slotid that plan() would place. $unitIds (optional) narrows
        them to the listed ship ids - the page sends the ones it wants placed. */
-    public static function eligibleUnits(TacGamedata $gamedata, int $playerid, int $slotid, ?array $unitIds = null): array
+    public static function eligibleUnits(TacGamedata $gamedata, int $playerid, ?int $slotid, ?array $unitIds = null): array
     {
         $wanted = null;
         if (is_array($unitIds)) {
@@ -80,7 +80,7 @@ class FleetDeployer
     }
 
     //How many battlegroups this slot's fleet can form: its anchors (see the header). At least 1.
-    public static function maxGroups(TacGamedata $gamedata, int $playerid, int $slotid, ?array $unitIds = null): int
+    public static function maxGroups(TacGamedata $gamedata, int $playerid, ?int $slotid, ?array $unitIds = null): int
     {
         return max(1, count(self::anchors(self::eligibleUnits($gamedata, $playerid, $slotid, $unitIds))));
     }
@@ -96,7 +96,7 @@ class FleetDeployer
                    the screen and the ranks that far apart where the zone has room; default 0, the standard layout (Auto-Deploy)
          rear      (plan 10.17 - the CPU's non-combatants, DeployDecider) unit ids that go with the support rank, behind the line, and
                    anchor a group only when every hull is one of them; default none (Auto-Deploy) */
-    public static function plan(TacGamedata $gamedata, int $playerid, int $slotid, array $options = array()): array
+    public static function plan(TacGamedata $gamedata, int $playerid, ?int $slotid, array $options = array()): array
     {
         $slot = $gamedata->getSlotById($slotid);
         if (!$slot) return array();
@@ -531,7 +531,7 @@ class FleetDeployer
         return $hexes;
     }
 
-    private static function committedDeployRow(BaseShip $ship, string $turn)
+    private static function committedDeployRow(BaseShip $ship, int|float|string|null $turn)
     {
         foreach ($ship->movement as $move) {
             if ($move->type == 'deploy' && $move->turn == $turn) return $move;

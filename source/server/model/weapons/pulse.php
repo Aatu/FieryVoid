@@ -5,7 +5,7 @@ class Pulse extends Weapon{
         public $maxpulses = 6;
         public array $maxpulsesArray = array();
         public int $rof = 4;
-        public $priority = 5;
+        public int $priority = 5;
 	public string $damageType = 'Pulse'; //indicates that this weapon does damage in Pulse mode
     	public string $weaponClass = "Particle"; //(first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!	
 	protected int $useDie = 5; //die used for base number of hits
@@ -15,7 +15,7 @@ class Pulse extends Weapon{
         public string $animation = "bolt";
         public array $animationColor = array(190, 75, 20);
 	
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int|float $endArc){
+        function __construct(int $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int|float $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
@@ -39,7 +39,7 @@ class Pulse extends Weapon{
             return floor(($needed - $rolled) / ($this->grouping));
         }
 	
-	public function rollPulses(int|string $turn, int|float $needed, int $rolled): int|float{
+	public function rollPulses(int|float|string|null $turn, int|float $needed, int $rolled): int|float{
 		$pulses = $this->getPulses($turn);
 		$pulses+= $this->getExtraPulses($needed, $rolled);
 		$pulses=min($pulses,$this->maxpulses);
@@ -68,7 +68,7 @@ class EnergyPulsar extends Pulse{
         public int $rof = 2;
         public int|float $grouping = 25;
         public $maxpulses = 3;
-        public $priority = 4;
+        public int $priority = 4;
 	protected int $useDie = 2; //die used for base number of hits	
 
         public $loadingtime = 2;
@@ -79,7 +79,7 @@ class EnergyPulsar extends Pulse{
         public $intercept = 1;
 
 	
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int|float $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 	
@@ -111,12 +111,12 @@ class ScatterPulsar extends Pulse{
         
         public $loadingtime = 1;
         public $intercept = 2;
-        public $priority = 3;
+        public int $priority = 3;
         
         public int|float $rangePenalty = 2;
         public $fireControl = array(3, 2, 1); // fighters, <mediums, <capitals
         
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int|float $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
@@ -135,12 +135,12 @@ class ScatterPulsarFtr extends Pulse{
         
         public $loadingtime = 1;
         public $intercept = 2;
-        public $priority = 3;
+        public int $priority = 3;
         
         public int|float $rangePenalty = 2;
         public $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
         
-		function __construct(int|array $startArc, int|float $endArc, int|float $nrOfShots = 1){
+		function __construct(int $startArc, int $endArc, int $nrOfShots = 1){
             $this->defaultShots = $nrOfShots;
             $this->shots = $nrOfShots;
             parent::__construct(0, 1, 0, $startArc, $endArc);
@@ -163,7 +163,7 @@ class QuadPulsar extends Pulse{
 	public int $rof = 3;
         public int|float $grouping = 25;
         public $maxpulses = 4;
-        public $priority = 6;
+        public int $priority = 6;
 	protected int $useDie = 3; //die used for base number of hits	
         
         public $loadingtime = 3;
@@ -171,7 +171,7 @@ class QuadPulsar extends Pulse{
         public int|float $rangePenalty = 0.33;
         public $fireControl = array(-1, 3, 3); // fighters, <mediums, <capitals 
         
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int|float $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
@@ -197,14 +197,14 @@ class QuadPulsar extends Pulse{
 */
 	    
         public $loadingtime = 1;
-        public $priority = 3;
+        public int $priority = 3;
         
         public int|float $rangePenalty = 2;
         public $fireControl = array(4, 3, 3); // fighters, <mediums, <capitals 
         
         public $intercept = 2;
 
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int|float $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
@@ -225,7 +225,7 @@ class QuadPulsar extends Pulse{
         */
 	    
         public $loadingtime = 2;
-        public $priority = 4;
+        public int $priority = 4;
         
         public int|float $rangePenalty = 1;
         public $fireControl = array(1, 3, 4); // fighters, <mediums, <capitals 
@@ -234,7 +234,7 @@ class QuadPulsar extends Pulse{
         
         
 
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int|float $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
@@ -253,7 +253,7 @@ class QuadPulsar extends Pulse{
         public $animationExplosionScale = 0.20;
         public $rof = 2;
 	*/
-        public $priority = 6;
+        public int $priority = 6;
         public $intercept = 1;
         
         public $loadingtime = 3;
@@ -261,7 +261,7 @@ class QuadPulsar extends Pulse{
         public int|float $rangePenalty = 0.5;
         public $fireControl = array(-1, 3, 4); // fighters, <mediums, <capitals 
         
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int|float $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
@@ -289,14 +289,14 @@ class QuadPulsar extends Pulse{
         public $intercept = 2;
         
         public $loadingtime = 1;
-	public $priority = 6;//VERY large fighter weapon
+	public int $priority = 6;//VERY large fighter weapon
         
         public int|float $rangePenalty = 2;
         public $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals 
         public string $damageType = "Standard";
         public string $weaponClass = "Particle"; 
 
-        function __construct(int|array $startArc, int|float $endArc){
+        function __construct(int $startArc, int $endArc){
             parent::__construct(0, 1, 0, $startArc, $endArc);
         }
         
@@ -330,11 +330,11 @@ class QuadPulsar extends Pulse{
 	*/
         public $maxpulses = 7;
         public int|float $grouping = 15;
-        public $priority = 4;
+        public int $priority = 4;
         public $intercept = 2;
 
         public $loadingtime = 1;
-    	public $normalload = 2;
+    	public int $normalload = 2;
 
         public int|float $rangePenalty = 1;
         public $fireControl = array(2, 3, 4); // fighters, <mediums, <capitals
@@ -342,7 +342,7 @@ class QuadPulsar extends Pulse{
 	    public string $damageType = "Pulse"; 
 	    public string $weaponClass = "Molecular"; 
 	    
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int|float $endArc)
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc)
         {
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
@@ -408,7 +408,7 @@ class QuadPulsar extends Pulse{
         public $animationWidth = 2;
         public $trailLength = 10;
 	*/
-		public $priority = 3;
+		public int $priority = 3;
 
         public $intercept = 2;
 
@@ -423,7 +423,7 @@ class QuadPulsar extends Pulse{
 	    public string $damageType = "Standard"; 
 	    public string $weaponClass = "Particle"; 
 
-        function __construct(int|array $startArc, int|float $endArc, int|float $damagebonus, int $nrOfShots = 2){
+        function __construct(int $startArc, int $endArc, int $damagebonus, int $nrOfShots = 2){
             $this->damagebonus = $damagebonus;
             $this->defaultShots = $nrOfShots;
             $this->shots = $nrOfShots;
@@ -467,12 +467,12 @@ class QuadPulsar extends Pulse{
         public $maxpulses = 3;
         public int|float $grouping = 0;
         public $loadingtime = 2;
-        public $normalload = 2;
+        public int $normalload = 2;
 		public array $firingModes = array(
 			1 => "Normal",
             2 => "Split"
 		);
-        public $priority = 5; //medium standard shots - if called shots are used, they should be prioritized independently of base weapon priority
+        public int $priority = 5; //medium standard shots - if called shots are used, they should be prioritized independently of base weapon priority
         
         public int $calledShotMod = -4; //instead of usual -8
 	    
@@ -483,11 +483,11 @@ class QuadPulsar extends Pulse{
 	    
 	    public string $damageType = "Standard"; 
 	    public string $weaponClass = "Particle"; 
-        public $canSplitShots = false;        
+        public bool $canSplitShots = false;        
         public array $canSplitShotsArray = array(1 => false, 2 => true);
-        public $specialHitChanceCalculation = true;
+        public bool $specialHitChanceCalculation = true;
 	    
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc)
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc)
         {
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
@@ -547,8 +547,8 @@ class QuadPulsar extends Pulse{
 		public $guns = 1; //multiplied to d6 at firing
 	     
         public $loadingtime = 1;
-        public $normalload = 1;	    
-        public $priority = 3; //very light weapon
+        public int $normalload = 1;	    
+        public int $priority = 3; //very light weapon
         	    
         public $intercept = 2; //as it should be, but here they CAN combine vs same shot!
 	    
@@ -562,7 +562,7 @@ class QuadPulsar extends Pulse{
 	    private bool $multiplied = false;
 	    private array $alreadyIntercepted = array();
 	    
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc)
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc)
         {
 		//maxhealth and power reqirement are fixed; left option to override with hand-written values
 		if ( $maxhealth == 0 ) $maxhealth = 8;
@@ -652,13 +652,13 @@ class LightScattergun extends ScatterGun{
 	
 	public $intercept = 1;	
 	public int|float $rangePenalty = 2; //-2/hex	
-	public $priority = 4;
+	public int $priority = 4;
     public $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
 	//temporary private variables
 	private bool $multiplied = false;
 	private array $alreadyIntercepted = array();
 	
-	function __construct(int|array $startArc, int|float $endArc){//more than a single emplacement not supported!
+	function __construct(int $startArc, int $endArc){//more than a single emplacement not supported!
 		$this->defaultShots = 1;
         $this->shots = 1;							
 		parent::__construct(0, 1, 0, $startArc, $endArc);
@@ -718,7 +718,7 @@ class LightScattergun extends ScatterGun{
         public int $rof = 3; //used for threat estimation at interception
 	public $intercept = 1;
 	    
-        public $priority = 3;	    
+        public int $priority = 3;	    
 	public int|float $grouping = 25; //+1/5
         public $maxpulses = 4;
 	protected int $useDie = 3; //die used for base number of hits
@@ -742,7 +742,7 @@ class LightScattergun extends ScatterGun{
         public $projectilespeed = 12;
         public $animationExplosionScale = 0.10;
 */
-        public $priority = 3;
+        public int $priority = 3;
 	    
         public int|float $grouping = 25; //+1/5
         public $maxpulses = 4;
@@ -753,7 +753,7 @@ class LightScattergun extends ScatterGun{
         public int|float $rangePenalty = 1; //-1/hex
         public $fireControl = array(0, 1, 2); // fighters, <mediums, <capitals 
 	    
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int|float $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
 			//maxhealth and power reqirement are fixed; left option to override with hand-written values
 			if ( $maxhealth == 0 ){
 				$maxhealth = 4;
@@ -778,7 +778,7 @@ class LightScattergun extends ScatterGun{
         public $projectilespeed = 12;
         public $animationExplosionScale = 0.10;
 */
-        public $priority = 4;
+        public int $priority = 4;
 	    
         public int|float $grouping = 25; //+1/5
         public $maxpulses = 5;
@@ -789,7 +789,7 @@ class LightScattergun extends ScatterGun{
         public int|float $rangePenalty = 0.5; //-1/2hex
         public $fireControl = array(0, 2, 3); // fighters, <mediums, <capitals 
         
-	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int|float $endArc){
+	function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
 		//maxhealth and power reqirement are fixed; left option to override with hand-written values
 		if ( $maxhealth == 0 ){
 		    $maxhealth = 5;
@@ -815,7 +815,7 @@ class LightScattergun extends ScatterGun{
         public $animationExplosionScale = 0.15;
 */
 	    
-        public $priority = 5;
+        public int $priority = 5;
 		public int|float $grouping = 25; //+1/5
         public $maxpulses = 6;
 		protected int $useDie = 6; //die used for base number of hits
@@ -825,7 +825,7 @@ class LightScattergun extends ScatterGun{
         public int|float $rangePenalty = 0.33; //-1/3hex
         public $fireControl = array(0, 3, 4); // fighters, <mediums, <capitals 
         
-	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int|float $endArc){
+	function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
 		//maxhealth and power reqirement are fixed; left option to override with hand-written values
 		if ( $maxhealth == 0 ){
 		    $maxhealth = 6;
@@ -857,10 +857,10 @@ class PulseAccelerator extends Pulse{
 	public int $rof = 2;
 	public $maxpulses = 4;
 	public int|float $grouping = 25;
-	public $priority = 5; 
+	public int $priority = 5; 
 
 	public $loadingtime = 1;
-	public $normalload = 3;
+	public int $normalload = 3;
 
 	public int|float $rangePenalty = 0.33; //-1/3 hexes
 	public $fireControl = array(1, 3, 4);
@@ -868,7 +868,7 @@ class PulseAccelerator extends Pulse{
 	public string $damageType = "Pulse";
 	public string $weaponClass = "Particle";
 
-	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int|float $endArc)
+	function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc)
 	{ //maxhealth and power reqirement are fixed; left option to override with hand-written values
 		if ( $maxhealth == 0 ) $maxhealth = 9;
 		if ( $powerReq == 0 ) $powerReq = 4;
@@ -940,14 +940,14 @@ class PulseAccelerator extends Pulse{
 		protected int $useDie = 5; //die used for base number of hits
         
         public $loadingtime = 2;
-        public $priority = 5;
+        public int $priority = 5;
         
         public int|float $rangePenalty = 1; //-1/hex
         public $fireControl = array(2, 4, 6); // fighters, <mediums, <capitals 
         
         public $intercept = 3;
 
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int|float $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
 			//maxhealth and power reqirement are fixed; left option to override with hand-written values
 			if ( $maxhealth == 0 ) $maxhealth = 7;
 			if ( $powerReq == 0 ) $powerReq = 4;
@@ -1004,14 +1004,14 @@ class PulseAccelerator extends Pulse{
         */
 	
         public $loadingtime = 3;
-        public $priority = 6;
+        public int $priority = 6;
         
         public int|float $rangePenalty = 0.5; //-1/2hexes
         public $fireControl = array(2, 4, 6); // fighters, <mediums, <capitals 
         
         public $intercept = 2;
 
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int|float $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
 			//maxhealth and power reqirement are fixed; left option to override with hand-written values
 			if ( $maxhealth == 0 ) $maxhealth = 9;
 			if ( $powerReq == 0 ) $powerReq = 5;
@@ -1035,9 +1035,9 @@ class PulseAccelerator extends Pulse{
         public $maxpulses = 3;
         public int|float $grouping = 0;
         public $loadingtime = 1;
-        public $normalload = 1;
+        public int $normalload = 1;
 	    
-        public $priority = 4;    
+        public int $priority = 4;    
         public $intercept = 2; //should be 3, but then intercept should be like a Pulse weapon - just once... call this a compromise!
 	    
         public int|float $rangePenalty = 0.5;
@@ -1046,7 +1046,7 @@ class PulseAccelerator extends Pulse{
 	    public string $damageType = "Pulse"; 
 	    public string $weaponClass = "Particle"; 
 	    
-		function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int|float $endArc){
+		function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
 			if ( $maxhealth == 0 ) $maxhealth = 6;
 			if ( $powerReq == 0 ) $powerReq = 3;
 			parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -1097,13 +1097,13 @@ class UltraPulseCannon extends Pulse{
     public array $maxpulsesArray = array(1=>6, 2=>9, 3=>12);	    
     public int $rof = 4;
 	public array $rofArray = array(1=>4, 2=>5, 3=>6);      
-    public $priority = 7;
+    public int $priority = 7;
     public array $priorityArray = array(1=>7, 2=>6, 3=>4);    
 	public string $damageType = 'Pulse'; //indicates that this weapon does damage in Pulse mode
     public string $weaponClass = "Particle"; //(first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!
 	public $intercept = 6; //intercept rating -1
     public $loadingtime = 1;
-    public $normalload = 1;
+    public int $normalload = 1;
     public int|float $rangePenalty = 0.25;    
     public array $rangePenaltyArray = array(1=>0.25, 2=>0.33, 3=>0.5);   	      
     	
@@ -1118,9 +1118,9 @@ class UltraPulseCannon extends Pulse{
 		
 
     public $fireControl = array(4, 6, 8); // fighters, <mediums, <capitals 
-    public $fireControlArray = array( 1=>array(4, 6, 8), 2=>array(6, 6, 6), 3=>array(8, 6, 4));    
+    public array $fireControlArray = array( 1=>array(4, 6, 8), 2=>array(6, 6, 6), 3=>array(8, 6, 4));    
 	
-	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int|float $endArc){
+	function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
 		if ( $maxhealth == 0 ) $maxhealth = 28;
 		if ( $powerReq == 0 ) $powerReq = 12;
 		parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -1143,7 +1143,7 @@ class UltraPulseCannon extends Pulse{
          return floor(($needed - $rolled) / ($this->grouping));
     }
 	
-	public function rollPulses(int|string $turn, int|float $needed, int $rolled): int|float{
+	public function rollPulses(int|float|string|null $turn, int|float $needed, int $rolled): int|float{
 		$pulses = $this->getPulses($turn);
 		$pulses+= $this->getExtraPulses($needed, $rolled);
 		$pulses=min($pulses,$this->maxpulses);
@@ -1213,7 +1213,7 @@ class VolleyLaser extends Pulse{
         public string $animation = "bolt"; 	
 	
         public bool $uninterceptable = true;
-        public $priority = 6;
+        public int $priority = 6;
 
         public int|float $grouping = 15;
         public $maxpulses = 6;
@@ -1225,7 +1225,7 @@ class VolleyLaser extends Pulse{
         public $intercept = 3;        
 	    public string $weaponClass = "Laser"; 
    
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int|float $endArc)
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc)
         {
         //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ){
@@ -1344,8 +1344,8 @@ class ChromaticPulseDriver extends Pulse {
     public array $damageTypeArray = array(1 => "Pulse", 2 => "Standard");
 
     public $loadingtime = 1;                 //may fire from one turn of charge...
-    public $normalload  = 2;                 //...but keeps charging to a heavier profile
-    public $priority    = 5;                 //UNCONFIRMED - the inherited Pulse default
+    public int $normalload  = 2;                 //...but keeps charging to a heavier profile
+    public int $priority    = 5;                 //UNCONFIRMED - the inherited Pulse default
 
     /* Identical on both charge rows of the control sheet - read the class comment before moving
        any of these into $chargeProfile. */
@@ -1369,7 +1369,7 @@ class ChromaticPulseDriver extends Pulse {
     const NOTE_KEY = "CPDSCAN";              //notekey is varchar(40); this fits, a faction may not
     const SCAN_POINTS_PER_HIT = 1;           //one point of adaptation per scanning hit
 
-    function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int|float $endArc){
+    function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
         if ($maxhealth == 0) $maxhealth = 15;  
         if ($powerReq  == 0) $powerReq  = 6;   
         parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -1434,7 +1434,7 @@ class ChromaticPulseDriver extends Pulse {
     /* Same shape as Pulse::rollPulses, but clamped against the ROW's ceiling rather than against
        whatever $this->maxpulses happens to be holding - so the cap is right even if something
        resolves a shot before applyChargeProfile() has run. */
-    public function rollPulses(int|string $turn, int|float $needed, int $rolled): int{
+    public function rollPulses(int|float|string|null $turn, int|float $needed, int $rolled): int{
         $row     = $this->getChargeRow();
         $pulses  = $this->getPulses($turn);
         $pulses += $this->getExtraPulses($needed, $rolled);

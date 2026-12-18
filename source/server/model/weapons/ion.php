@@ -15,7 +15,7 @@ class IonBolt extends Weapon{
     public $trailLength = 20;
     */
 	
-    public $priority = 6; //very heavy fighter weapon... even if borderline!
+    public int $priority = 6; //very heavy fighter weapon... even if borderline!
 
     public $loadingtime = 2;
     public $shots = 1;
@@ -27,7 +27,7 @@ class IonBolt extends Weapon{
     public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
     public string $weaponClass = "Ion"; //MANDATORY (first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!
 
-    function __construct(int|array $startArc, int|float $endArc){
+    function __construct(int $startArc, int $endArc){
         parent::__construct(0, 1, 0, $startArc, $endArc);
 
     }    
@@ -52,7 +52,7 @@ class IonCannon extends Raking{
     public $trailLength = 24;
     */
 	
-    public $priority = 8; //light Raking weapon
+    public int $priority = 8; //light Raking weapon
     
     public $intercept = 1;
     public $loadingtime = 2;
@@ -66,7 +66,7 @@ class IonCannon extends Raking{
 
         public array $firingModes = array( 1 => "Raking");  
     
-    function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc)
+    function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc)
     {
         parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
     }
@@ -90,7 +90,7 @@ class ImprovedIonCannon extends Raking{
     */
 	
     public $intercept = 1;
-    public $priority = 8;
+    public int $priority = 8;
 
     public $loadingtime = 2;
     public $shots = 1;
@@ -103,7 +103,7 @@ class ImprovedIonCannon extends Raking{
 
         public array $firingModes = array( 1 => "Raking");
     
-    function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc)
+    function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc)
     {
         parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
     }
@@ -130,7 +130,7 @@ class ImprovedIonCannon extends Raking{
         public $animationWidth2 = 0.2;
         */
 	    
-        public $priority = 3; //rather light weapons!
+        public int $priority = 3; //rather light weapons!
         public $intercept = 0; //Lasers cannot intercept!
         public $loadingtime = 1;
         public $shots = 2;
@@ -141,7 +141,7 @@ class ImprovedIonCannon extends Raking{
         public string $damageType = "Standard"; 
         public string $weaponClass = "Ion"; 
         
-        function __construct(int|array $startArc, int|float $endArc, int|float $nrOfShots = 2){
+        function __construct(int $startArc, int $endArc, int $nrOfShots = 2){
             $this->defaultShots = $nrOfShots;
             $this->shots = $nrOfShots;
             //$this->intercept = $nrOfShots; //Lasers cannot intercept!
@@ -188,7 +188,7 @@ class ImprovedIonCannon extends Raking{
         public $animationWidth2 = 0.2;
         */
 	    
-        public $priority = 5; //rather heavy weapons!
+        public int $priority = 5; //rather heavy weapons!
         public $intercept = 0; //Lasers cannot intercept!
         public $loadingtime = 2; //RoF 1/2turns
         public $shots = 2;
@@ -200,7 +200,7 @@ class ImprovedIonCannon extends Raking{
         public string $damageType = "Standard"; 
         public string $weaponClass = "Ion"; 
         
-        function __construct(int|array $startArc, int|float $endArc, int|float $nrOfShots = 2){
+        function __construct(int $startArc, int $endArc, int $nrOfShots = 2){
             $this->defaultShots = $nrOfShots;
             $this->shots = $nrOfShots;
             //$this->intercept = $nrOfShots; //Lasers cannot intercept!
@@ -243,7 +243,7 @@ class ImprovedIonCannon extends Raking{
         public $animationWidth2 = 0.3;
 	*/
 	
-        public $priority = 8; //light Raking
+        public int $priority = 8; //light Raking
         public $loadingtime = 2;
         public $raking = 10;
         
@@ -253,7 +253,7 @@ class ImprovedIonCannon extends Raking{
         public string $damageType = "Raking"; 
         public string $weaponClass = "Ion"; 
     
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
             //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ) $maxhealth = 6;
             if ( $powerReq == 0 ) $powerReq = 4;
@@ -293,7 +293,7 @@ class ImprovedIonCannon extends Raking{
         public $trailLength = 3;
         */
 	    
-        public $priority = 3; //damage output 8 is very light
+        public int $priority = 3; //damage output 8 is very light
         public $loadingtime = 1;
         public $intercept = 2;
         public int|float $rangePenalty = 1;
@@ -303,7 +303,7 @@ class ImprovedIonCannon extends Raking{
         public string $weaponClass = "Ion"; 
         
         public $fireControl = array(2, 2, 2); // fighters, <mediums, <capitals
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
             //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ) $maxhealth = 4;
             if ( $powerReq == 0 ) $powerReq = 4;

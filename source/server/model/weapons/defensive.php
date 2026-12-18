@@ -10,7 +10,7 @@
         public $iconPath = "interceptor.png";
         public array $animationColor = array(30, 170, 255);
         //public $animationExplosionScale = 0.15;
-        public $priority = 4;
+        public int $priority = 4;
 
         public int|float $animationWidth = 1;
             
@@ -60,7 +60,7 @@
             return 0;
         }
 
-         protected function getBoostLevel(int|string $turn): int{
+         protected function getBoostLevel(int|float|string|null $turn): int|float{
             $boostLevel = 0;
             foreach ($this->power as $i){
                 if ($i->turn != $turn){
@@ -105,7 +105,7 @@
             parent::setSystemDataWindow($turn);
         }
 
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc, $mine = false){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc, bool $mine = false){
             parent::__construct(
                 $armour, $maxhealth, $powerReq, $startArc, $endArc, $this->output);
 			if($mine) $this->onMine = true;	
@@ -159,7 +159,7 @@
     class InterceptorPrototype extends InterceptorMkI{
         public $name = "interceptorPrototype";
         public int|string|null $displayName = "Interceptor Prototype";
-        public $priority = 3;
+        public int $priority = 3;
         
         public $output = 2;
         public $intercept = 2;
@@ -190,7 +190,7 @@
         public string $animation = "bolt"; //originally Laser, but bolt seems more appropriate
         public array $animationColor = array(30, 170, 255);
         //public $animationExplosionScale = 0.15;
-        public $priority = 4;
+        public int $priority = 4;
             
         public $intercept = 3;
              
@@ -205,7 +205,7 @@
         public string $weaponClass = "Particle";
 		protected bool $canShootMines = true; //marker to let weapons that normally can't shoot MCVs to shoot mines.        
         
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
@@ -263,7 +263,7 @@
             $this->data["Special"] = "Can intercept fire directed at other ships, as long as Sentinel Defense is between firing unit and target and has firing unit in arc.";
         }
 
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
@@ -286,7 +286,7 @@
         public int|float $animationExplosionScale = 0.15; //irrelevant with no offensive mode...
 	    
 	    
-        public $priority = 1; //will never fire anyway except defensively, purely a defensive system
+        public int $priority = 1; //will never fire anyway except defensively, purely a defensive system
             
         public $intercept = 3;
              
@@ -315,7 +315,7 @@
 	);
 	    
 	    
-        private function getBoostLevel(int|string $turn): int{
+        private function getBoostLevel(int|string $turn): int|float{
             $boostLevel = 0;
             foreach ($this->power as $i){
                     if ($i->turn != $turn) continue;
@@ -326,7 +326,7 @@
             return $boostLevel;
         }
 	            
-        public function getInterceptRating(int|string|null $turn): int{
+        public function getInterceptRating(int|float|string|null $turn): int{
             $ir = 3 + $this->getBoostLevel($turn);
             return $ir;
         }
@@ -374,7 +374,7 @@
 			}
         }
           
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
 	    if ($maxhealth == 0) $maxhealth = 6;
 	    if ($powerReq == 0) $powerReq = 2;
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc, $this->output);
@@ -415,7 +415,7 @@
         public $loadingtime = 1;
         public $guns = 2; //2 separate shots; can be boosted
 		public $iconPath = "emWaveDisruptor.png";
-		public $priority = 2; //important for AF fire only, but priority 2 stays 2
+		public int $priority = 2; //important for AF fire only, but priority 2 stays 2
         
         public int|float $rangePenalty = 2;
         public $fireControl = array(4, null, null); // fighters, <mediums, <capitals 
@@ -423,7 +423,7 @@
     public string $damageType = "Standard"; 
     public string $weaponClass = "Electromagnetic";
         
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 	    
@@ -440,7 +440,7 @@
         public function setMaxDamage(): void{     $this->maxDamage = 0;      }
 
 
-        protected function getBoostLevel(int $turn): int{
+        protected function getBoostLevel(int $turn): int|float{
             $boostLevel = 0;
             foreach ($this->power as $i){
                     if ($i->turn != $turn)
@@ -487,7 +487,7 @@
         public bool $freeinterceptspecial = true; //has own custom routine for deciding whether third party interception is legal
 
         public $loadingtime = 1;
-        public $priority = 1; //will never fire anyway except defensively, purely a defensive system
+        public int $priority = 1; //will never fire anyway except defensively, purely a defensive system
 		public bool $autoFireOnly = true; //this weapon cannot be fired by player
 
         public int|float $rangePenalty = 2; //irrelevant
@@ -510,7 +510,7 @@
             $this->data["Special"] .= "<br>Only one interdictor can be applied to any incoming shot, including ballistics.";
         }
                 
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
 		        //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ) $maxhealth = 4;
             if ( $powerReq == 0 ) $powerReq = 1;
@@ -580,7 +580,7 @@
         public bool $freeinterceptspecial = true; //has own custom routine for deciding whether third party interception is legal
 
         public $loadingtime = 1;
-        public $priority = 1; //will never fire anyway except defensively, purely a defensive system
+        public int $priority = 1; //will never fire anyway except defensively, purely a defensive system
 		public bool $autoFireOnly = true; //this weapon cannot be fired by player
 
         public int|float $rangePenalty = 2; //irrelevant
@@ -594,7 +594,7 @@
         
 		private array $flightIntercepted = array(); //To track when weapon intercept fighter direct fire and may be able to intercept more.
 
-		function __construct(int|array $startArc, int|float $endArc, int|float $nrOfShots = 1){
+		function __construct(int $startArc, int $endArc, int $nrOfShots = 1){
             $this->defaultShots = $nrOfShots;
             $this->shots = $nrOfShots;
             parent::__construct(0, 1, 0, $startArc, $endArc);
@@ -699,13 +699,13 @@ class FtrShield extends Shield implements DefensiveSystem{
     public int|string|null $displayName = "Shield";
     public $iconPath = "shield.png";
     public int|bool $boostable = false;
-    public int|float|string $baseOutput = 0; //base output, before boost
+    public int|array $baseOutput = 0; //base output, before boost
 		
  	protected array $possibleCriticals = array( //irrelevant for fighter system
             16=>"OutputReduced1"
 	);
 	
-    function __construct(int|array $shieldFactor, int|float $startArc, int|float $endArc){
+    function __construct(int $shieldFactor, int $startArc, int $endArc){
         // shieldfactor is handled as output.
         parent::__construct(0, 1, 0, $shieldFactor, $startArc, $endArc);
 		$this->baseOutput = $shieldFactor;
@@ -828,7 +828,7 @@ class HeavyInterceptorBattery extends InterceptorMkI{
         public $name = "HeavyInterceptorBattery";
         public int|string|null $displayName = "Heavy Interceptor Battery";
         public $iconPath = "HeavyInterceptor.png";        
-        public $priority = 6; //that's heavy weapon damage output!
+        public int $priority = 6; //that's heavy weapon damage output!
         
         public $output = 4;
         public $intercept = 4;
@@ -876,13 +876,13 @@ class ThirdspaceShield extends Shield implements DefensiveSystem { //defensive v
 		
 		protected bool $doCountForCombatValue = false;//To ignore projection for combat value calculations
 		public int|float $baseRating = 0; //effective rating; lowered by phasing crits in onConstructed()
-		public int $blueprintRating = 0; //original rating from the blueprint, before any phasing reduction
+		public int|float $blueprintRating = 0; //original rating from the blueprint, before any phasing reduction
 		public $changeThisTurn = 0;	//When shields moved around, change it tracked here to be made into Damage Entry.
 		public int|float $currentHealth = 0; //Value for front-end when moving shield power around.
 		public int|string $side = '';//Required for prioritising a shield using Generator Presets.
 		protected bool $survivesStructureDestruction = true;
 
-	    function __construct(int|array $armor, int|float $startHealth, int|float $rating, int $startArc, int $endArc, string $side = 'F'){ //parameters: $armor, $startHealth, $Rating, $arc from/to - F/A/L/R suggests whether to use left or right graphics
+	    function __construct(int $armor, int $startHealth, int $rating, int $startArc, int $endArc, string $side = 'F'){ //parameters: $armor, $startHealth, $Rating, $arc from/to - F/A/L/R suggests whether to use left or right graphics
 			$this->iconPath = 'ThirdspaceShield' . $side . '.png';
 			parent::__construct($armor, $startHealth, 0, $rating, $startArc, $endArc);
 			$this->blueprintRating = $rating; //pristine; phasing reduction derived from crits
@@ -903,7 +903,7 @@ class ThirdspaceShield extends Shield implements DefensiveSystem { //defensive v
 		//double-counts. The ThirdspaceShieldGenerator regens each shield only UP TO $shield->baseRating,
 		//so lowering baseRating here caps future regeneration at the reduced rating (excess in the pool
 		//is not dissipated - it drains as the shield absorbs damage).
-		public function getEffectiveBaseRating(int|string|null $turn = null): int{
+		public function getEffectiveBaseRating(int|float|string|null $turn = null): int{
 			return max(0, $this->blueprintRating - $this->getRatingReduction($turn));
 		}
 
@@ -955,7 +955,7 @@ class ThirdspaceShield extends Shield implements DefensiveSystem { //defensive v
 			return $this->getTotalDamage();
 		}
 
-		public function setShields(BaseShip $ship,int|string|null $turn, ?int $phase, int $value): void{
+		public function setShields(BaseShip $ship,int|float|string|null $turn, ?int $phase, int $value): void{
 			$damageEntry = new DamageEntry(-1, $ship->id, -1, $turn, $this->id, $value, 0, 0, -1, false, false, "SetShield!", "ThirdspaceShield");
 			if($phase == 4) $damageEntry->updated = true; //Don't duplicate a damage save in PreFiring phase.
 			$this->damage[] = $damageEntry;
@@ -1188,13 +1188,13 @@ class ThoughtShield extends Shield implements DefensiveSystem {
 		public int|float $currentHealth = 0; //Value for front-end when moving shield power around.
 		public int|string $side = '';//Required for prioritising a shield using Generator Presets.
 		public int|float $baseRating = 0; //Will be set when contructed.
-		public int|float|string $defenceMod = 0;	//To allow shield to be reinfored and act as an EM shield as well.
+		public $defenceMod = 0;	//To allow shield to be reinfored and act as an EM shield as well.
 		protected bool $survivesStructureDestruction = true;	
 	    
-		public int $blueprintRating = 0;     //original rating from the blueprint, before any phasing reduction
-		public int $blueprintMaxhealth = 0;  //original max capacity from the blueprint, before any phasing reduction
+		public int|float $blueprintRating = 0;     //original rating from the blueprint, before any phasing reduction
+		public int|float|null $blueprintMaxhealth = 0;  //original max capacity from the blueprint, before any phasing reduction
 
-	    function __construct(int|array $armor, int|float $startHealth, int|float $rating, int $startArc, int $endArc, string $side = 'F'){ //parameters: $armor, $startHealth, $Rating, $arc from/to - F/A/L/R suggests whether to use left or right graphics
+	    function __construct(int $armor, int $startHealth, int $rating, int $startArc, int $endArc, string $side = 'F'){ //parameters: $armor, $startHealth, $Rating, $arc from/to - F/A/L/R suggests whether to use left or right graphics
 			$this->iconPath = 'ThirdspaceShield' . $side . '.png';
 			parent::__construct($armor, $startHealth, 0, $rating, $startArc, $endArc);
 			//rating not currently used.
@@ -1217,7 +1217,7 @@ class ThoughtShield extends Shield implements DefensiveSystem {
 		//(NOT the possibly already-reduced baseRating) so it never double-counts and so criticalPhaseEffects
 		//and onConstructed always agree. Same-turn hits count too (crit turn <= current), so this turn's
 		//regen already reflects a torpedo that hit this turn.
-		public function getEffectiveBaseRating(int|string|null $turn = null): int{
+		public function getEffectiveBaseRating(int|float|string|null $turn = null): int{
 			return max(0, $this->blueprintRating - $this->getRatingReduction($turn));
 		}
 
@@ -1305,7 +1305,7 @@ class ThoughtShield extends Shield implements DefensiveSystem {
 			$this->damage[] = $damageEntry;
 		}
 
-		public function setShields(BaseShip $ship,int|string|null $turn, ?int $phase, int $adjustment): void{//On Turn 1, reduce shields to their correct starting amount.
+		public function setShields(BaseShip $ship,int|float|string|null $turn, ?int $phase, int $adjustment): void{//On Turn 1, reduce shields to their correct starting amount.
 			//For Mind's Eye, need to adjust on Turn 1 if Contraction is used to change shields.
 			$mindriderEngine = $ship->getSystemByName("MindriderEngine");			    
 			if($mindriderEngine) $adjustment -= $mindriderEngine->contraction;		

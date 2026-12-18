@@ -70,6 +70,8 @@ const ST_SKIP = [
     'ballistic::__construct' => [3],
     'rammingattack::getterrainhexesat' => [2],
     'ammomagazine::$remainingammo' => true,
+    'damageentry::$turn' => true, 'fireorder::$turn' => true, 'individualnote::$turn' => true, // batch 14: typed, ~200 int|string|null
+                                                                                             // params reading ->turn read float
 ];
 function stItem(Stmt\Property $p, string $name): Node\PropertyItem
 {
@@ -315,6 +317,7 @@ function terminates(array $stmts): bool
 
 $fev = $db['functions'];
 $pev = $db['properties'];
+$pelev = $db['propElems'] ?? []; // sampled element kinds of array properties (assign.php: foreach values, array reads)
 $wev = $db['writes'] ?? []; // write-site evidence: "source/server/..php:line" => ["Class::$prop" => kinds] (TypeRec::w)
 /* A redeclaration no run instantiated holds its default until a write changes it, and every write is judged by the
    static rule or its write-site evidence: so its literal default is its evidence, when its family has runtime evidence. */
@@ -337,7 +340,10 @@ require __DIR__ . '/assign.php';
 for ($pass = 0; $pass < 2; $pass++) { // the second pass infers with the joined evidence (a parameter made int|float by a call site);
     // more passes do not converge (batch 11: 4 passes took 4 minutes and spread kinds from unresolved receivers)
 $before = [$fev, $pev];
+$static = null; // the previous pass's object freed first: two alive at once doubled the peak memory
 $static = new StAssign($classes, $children, $fev, $asts);
+if (getenv('ST_MEM')) fwrite(STDERR, sprintf("pass %d: %d MB, %d sure ids, %d sure entries, %d by name, %d prop ids\n", $pass, memory_get_usage(true) >> 20, count($static->sure), array_sum(array_map('count', $static->sure)), array_sum(array_map('count', $static->sureStar)), count($static->props)));
+if (getenv('ST_MEM') && $pass === 0) { $c = array_map('count', $static->sure); arsort($c); foreach (array_slice($c, 0, 8, true) as $i => $n) fwrite(STDERR, "  $n $i\n"); $ws = []; foreach ($static->sure as $l) foreach ($l as [, $w]) $ws[$w] = ($ws[$w] ?? 0) + 1; arsort($ws); foreach (array_slice($ws, 0, 8, true) as $i => $n) fwrite(STDERR, "  $n $i\n"); }
 /* What the code shows for sure joins the evidence where there is evidence already (never creates it): a `return
    round(..)` or an argument `$x / 2` makes the member int|float; a property's assigned kinds likewise. */
 foreach ($static->sure as $id => $list) {
@@ -346,6 +352,17 @@ foreach ($static->sure as $id => $list) {
     foreach ($list as [$kinds]) {
         if ($mm[2] === 'r') { if (!empty($fev[$mm[1]]['return'])) foreach ($kinds as $k => $_) $fev[$mm[1]]['return'][$k] ??= 0; }
         elseif (!empty($fev[$mm[1]]['params'][(int)$mm[3]])) foreach ($kinds as $k => $_) $fev[$mm[1]]['params'][(int)$mm[3]][$k] ??= 0;
+    }
+}
+if ($static->sureStar) { // call sites on an unknown receiver: every method of that name
+    $keysByName = [];
+    foreach (array_keys($fev) as $fk) if (($cp = strrpos($fk, '::')) !== false) $keysByName[strtolower(substr($fk, $cp + 2))][] = $fk;
+    foreach ($static->sureStar as $sid => $list) {
+        [$mlc, $pi] = explode('#p', $sid);
+        foreach ($keysByName[$mlc] ?? [] as $fk) {
+            if (empty($fev[$fk]['params'][(int)$pi])) continue;
+            foreach ($list as [$kinds]) foreach ($kinds as $k => $_) $fev[$fk]['params'][(int)$pi][$k] ??= 0;
+        }
     }
 }
 foreach ($static->props as $id => $list) {

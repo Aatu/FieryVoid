@@ -885,7 +885,7 @@ class ShipDecider
     }
 
     //A movement row at the plan's end, standing in for one of its manoeuvres while the engine is asked about its fire.
-    private static function marker(string $type, ?MovementOrder $last, int $turn, bool $preturn = false): MovementOrder
+    private static function marker(string $type, MovementOrder $last, ?int $turn, bool $preturn = false): MovementOrder
     {
         return new MovementOrder(-1, $type, new OffsetCoordinate($last->position), 0, 0, (int)$last->speed, (int)$last->heading, (int)$last->facing, $preturn, $turn, 0, 0);
     }
@@ -1584,7 +1584,7 @@ class ShipDecider
        2026-12-10: the fleet does not wait for a ship that can no longer manoeuvre). Unit id => array('unit', 'value' - AIView::value). Worked
        out once a view and kept on it (AIView::$fleet - MoveDecider's view is one activation's); the reaches are measured anew each time
        (fleetLine). */
-    public static function fleetTable(AIView $view): array
+    public static function fleetTable(AIView $view): ?array
     {
         if ($view->fleet !== null) return $view->fleet;
         $table = array();

@@ -218,7 +218,7 @@
 			return in_array($phpclass, self::$crossFactionDisguises, true);
 		}
 
-		public static function getDisguiseCandidates(string $faction, ?string $excludePhpclass = null): array{
+		public static function getDisguiseCandidates(?string $faction, ?string $excludePhpclass = null): array{
 			static $memo = array(); //per-request; the underlying construction is the expensive part
 
 			$key = (string)$faction;
