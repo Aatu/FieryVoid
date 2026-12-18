@@ -107,3 +107,43 @@ function stApplyEdits(string $src, array $edits): string
     foreach ($edits as [$pos, $len, $text]) $src = substr($src, 0, $pos) . $text . substr($src, $pos + $len);
     return $src;
 }
+
+/** Native types declared in $ast, by id: "Key#p<i>", "Key#r" (Key as stKey) and "Class::$prop" =>
+    [start, end] byte range to delete to remove the type (a return type with its colon). */
+function stDeclaredTypes(array $ast, array $tokens): array
+{
+    $out = [];
+    stEachFunction($ast, function ($class, $fn) use (&$out, $tokens) {
+        $key = stKey($class, $fn);
+        if ($key === null) return;
+        foreach ($fn->getParams() as $i => $p) {
+            if ($p->type === null) continue;
+            $end = $p->type->getEndFilePos() + 1;
+            $out["$key#p$i"] = [$p->type->getStartFilePos(), $end];
+        }
+        if ($fn->getReturnType() !== null) $out["$key#r"] = [stParamsClose($tokens, $fn) + 1, $fn->getReturnType()->getEndFilePos() + 1];
+    });
+    $walk = function ($n) use (&$walk, &$out) {
+        if (is_array($n)) { foreach ($n as $x) $walk($x); return; }
+        if (!$n instanceof Node) return;
+        if ($n instanceof Node\Stmt\ClassLike && $n->name !== null) {
+            foreach ($n->getProperties() as $p) {
+                if ($p->type === null || count($p->props) !== 1) continue;
+                $out[$n->name->toString() . '::$' . $p->props[0]->name->toString()] = [$p->type->getStartFilePos(), $p->type->getEndFilePos() + 1];
+            }
+        }
+        foreach ($n->getSubNodeNames() as $s) $walk($n->$s);
+    };
+    $walk($ast);
+    return $out;
+}
+
+/** Ids of the native types file $rel (relative to the repository root) has under $baseDir, a copy of the repository
+    at the commit before the conversion started (base.sh); null when the file is not there. */
+function stBaseTypes(string $baseDir, string $rel): ?array
+{
+    $f = rtrim($baseDir, '/') . '/' . ltrim($rel, '/');
+    if (!is_file($f)) return null;
+    try { $ast = stParser()->parse(file_get_contents($f)); } catch (Throwable $e) { return null; }
+    return stDeclaredTypes($ast, stParser()->getTokens());
+}

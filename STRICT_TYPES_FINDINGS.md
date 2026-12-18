@@ -79,3 +79,31 @@ Progress is counted by `php scripts/untyped-count.php` (add `--files` for a per-
 - `int|string` evidence (DB values leaking as numeric strings) in these files: `$turn` of isDestroyed,
   getAllFireOrders, getLastTurnMovement, isHitSectionAmbiguous; the `iniative` and `spawned` properties; and others
   in /tmp/fvtypes/report.txt of a run. Each is a candidate for an `(int)` at the source before Phase B.
+
+## Batch 3: firing evidence, types corrected
+
+- collect.sh now also runs firing.php (every mounted weapon class fired in memory). Evidence: 8,466 of the 12,345
+  instrumented functions and methods of source/server (faction files included) were called.
+- What was wrong: the batch 2 evidence (two suites + static generation) never saw OffsetCoordinate positions,
+  int turns, float initiative and a null analyst claim, which the new games and firing.php reach. `apply.php --check`
+  found 26 contradicted types of the 581 the conversion had written and could judge (120 have no evidence; they are
+  mostly batch 1 docblock return types and stay as they are):
+  - `$turn` typed `string` (12 methods: getDEW, getOEW, getOEWTargetNum, getEWbyType, getDamageMod, getHitChanceMod,
+    getDisguisedDEWFor, checkIsValidAffectingSystem, getSystemProtectingFromDamage, onConstructed, ...): ints arrive
+    too. The coercion turned int turns into strings silently. Now `int|string`.
+  - `getHitSection`, `getHitSectionPos`, `isHitSectionAmbiguousPos` `$turn` typed `int`: numeric strings arrive.
+  - `getBearingOnPos($pos)` `array` and `getSystemProtectingFromDamage($pos)` `?array`: OffsetCoordinate arrives
+    (the firing test's hex-targeted modes). Now untyped / `array|OffsetCoordinate|null`.
+  - `getStructureSystem(int $location)`: an array arrives (some caller passes a location list). Now `int|array`.
+  - `getAnalystScanClaim(): array` (batch 1, docblock): returns null. Now untyped.
+  - `getDamageMod(): int`, `getHitChanceMod(): int`: floats returned. `calculateCombatValue(): int|float`: a numeric
+    string returned (now `int|float|string`). `$iniativeadded`, `$unmodifiedIniative`: floats.
+  - `OffsetCoordinate::moveToDirection(int $steps)` (batch 1, by hand): a float arrives. Now `int|float`.
+- Why the tooling made them: the recorder saw only coerced values for members already typed, and nothing stopped a
+  wrong type from being kept. Fixed: instrument.php strips from the instrumented copy every type that is not in the
+  pre-conversion source (base.sh), so evidence is always raw; `apply.php --check [--strip]` judges the written types
+  against it and strips contradicted ones over the whole hierarchy; the applier then writes them again. The applier
+  also adds return kinds that show in the code (`return -array_sum(..)`, casts, comparisons, concatenation) to the
+  observed ones, not just literals.
+- SystemData: now typed from evidence (`$systemid`, `$subsystem`, `$shipid` int; `$gameid`, `$turn` int|string). The
+  batch 1 worry (coercion changing the SQL tape) does not apply: int|string keeps the value as it is.

@@ -13,11 +13,21 @@
  *     union of its own and its ancestors' evidence, so children are never narrower than parents;
  *   - returns: the method and every override below it must have evidence (or all be void); each gets the union of
  *     its subtree, so children are never wider; a body that can end without a return value is not typed;
- *     literal return values in the bodies (return null; return false;) are added even when not observed;
+ *     return values whose kind shows in the code (return null; return -array_sum(..); return $a . $b; ...) are
+ *     added even when not observed (exprKinds);
  *     void when no declaration in the subtree returns a value;
  *   - properties: every redeclaration in the hierarchy gets the same type; all must be observed and edited in the
  *     same run; a declaration without a default gets `= null` and a nullable type (same value as before);
  *   - by-reference and variadic parameters, defaults that are not literals, and members already typed are left alone.
+ *
+ *   php apply.php <repo root> <types.json> --check [--strip] <file or dir> ...
+ *
+ * Checks the native types the conversion wrote (those not in tools/strict-types/base, see base.sh) against the
+ * evidence: a type contradicts it when an observed kind is not literally one of its members (a numeric string for
+ * int, an int for float, null for a non-nullable type, an object not of the named class or a subclass; only `mixed`
+ * takes everything). Members with no evidence are counted, not judged. With --strip the contradicted types are
+ * removed, together with every conversion-written type of the same method (parameters and return) or property in
+ * the whole class hierarchy, so that a normal run afterwards writes them again consistently from the evidence.
  */
 require __DIR__ . '/lib.php';
 
@@ -28,10 +38,12 @@ use PhpParser\Node\Stmt;
 $args = array_slice($argv, 1);
 $repo = realpath(array_shift($args));
 $db = json_decode(file_get_contents(array_shift($args)), true);
-$dry = false; $reportFile = null; $targets = [];
+$dry = false; $reportFile = null; $targets = []; $check = false; $strip = false;
 for ($i = 0; $i < count($args); $i++) {
     if ($args[$i] === '--dry') $dry = true;
     elseif ($args[$i] === '--report') $reportFile = $args[++$i];
+    elseif ($args[$i] === '--check') $check = true;
+    elseif ($args[$i] === '--strip') $strip = true;
     else $targets[] = realpath($args[$i]);
 }
 $isTarget = function (string $file) use ($targets): bool {
@@ -151,6 +163,34 @@ function defaultKind(?Expr $e)
     return false;
 }
 
+/** Kinds a return expression can have that are clear from its form alone (literals, arithmetic, casts, numeric
+    built-ins, comparisons, concatenation); [] when it cannot be told without running it. */
+function exprKinds(Expr $e): array
+{
+    $dk = defaultKind($e);
+    if ($dk !== false && $dk !== null) return [$dk];
+    if ($e instanceof Expr\UnaryMinus || $e instanceof Expr\UnaryPlus) return ['int', 'float'];
+    if ($e instanceof Expr\BinaryOp\Plus || $e instanceof Expr\BinaryOp\Minus || $e instanceof Expr\BinaryOp\Mul
+        || $e instanceof Expr\BinaryOp\Div || $e instanceof Expr\BinaryOp\Mod || $e instanceof Expr\BinaryOp\Pow) return ['int', 'float'];
+    if ($e instanceof Expr\BinaryOp\Concat || $e instanceof Expr\Cast\String_ || $e instanceof Node\Scalar\InterpolatedString) return ['string'];
+    if ($e instanceof Expr\Cast\Int_) return ['int'];
+    if ($e instanceof Expr\Cast\Double) return ['float'];
+    if ($e instanceof Expr\Cast\Bool_ || $e instanceof Expr\BooleanNot || $e instanceof Expr\BinaryOp\Identical
+        || $e instanceof Expr\BinaryOp\NotIdentical || $e instanceof Expr\BinaryOp\Equal || $e instanceof Expr\BinaryOp\NotEqual
+        || $e instanceof Expr\BinaryOp\Smaller || $e instanceof Expr\BinaryOp\SmallerOrEqual || $e instanceof Expr\BinaryOp\Greater
+        || $e instanceof Expr\BinaryOp\GreaterOrEqual || $e instanceof Expr\BinaryOp\BooleanAnd || $e instanceof Expr\BinaryOp\BooleanOr
+        || $e instanceof Expr\Instanceof_) return ['bool'];
+    if ($e instanceof Expr\Cast\Array_) return ['array'];
+    if ($e instanceof Expr\FuncCall && $e->name instanceof Node\Name) {
+        switch (strtolower($e->name->toString())) {
+            case 'count': case 'intval': case 'strlen': return ['int'];
+            case 'floor': case 'ceil': case 'floatval': return ['float'];
+            case 'array_sum': case 'abs': case 'round': return ['int', 'float'];
+        }
+    }
+    return [];
+}
+
 /** True when the statement list always ends in return/throw/exit. */
 function terminates(array $stmts): bool
 {
@@ -167,6 +207,7 @@ function terminates(array $stmts): bool
 }
 
 $fev = $db['functions'];
+if ($check) { require __DIR__ . '/check.php'; exit(0); }
 $pev = $db['properties'];
 
 /* ---- per method: what each declaration could take on its own ---- */
@@ -219,9 +260,8 @@ $retPlan = function (string $id) use (&$retPlan, &$retMemo, $decl, $declOf, $cla
     }
     if ($voids || !$d['retOk'] || empty($d['ev']['return'])) return false;
     foreach ($d['ev']['return'] as $k => $c) $kinds[$k] = 1;
-    foreach (stOwnReturns($d['node']) as $r) { // literal returns on paths the tests did not take (return null; ...)
-        $lk = defaultKind($r->expr);
-        if ($lk !== false && $lk !== null) $kinds[$lk] = 1;
+    foreach (stOwnReturns($d['node']) as $r) { // returns on paths the tests did not take (return null; return -array_sum(..); ...)
+        foreach (exprKinds($r->expr) as $lk) $kinds[$lk] = 1;
     }
     $type = typeFor($classes, $kinds);
     if ($type === null) return false;

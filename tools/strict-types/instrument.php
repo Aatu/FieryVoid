@@ -7,6 +7,9 @@
  *   - on the line of the opening brace: \TypeRec::a('<key>', $this or null, [$param1, $param2, ...]);
  *   - every `return expr;` of its own body becomes `return \TypeRec::r('<key>', expr);`
  *     (not in functions that return by reference or are generators).
+ * Native types that source/server did not have before the conversion (tools/strict-types/base, from base.sh) are
+ * removed from the copy, so the recorder sees the values as the callers pass them (not coerced by the types written
+ * so far) and a type the evidence contradicts does not stop the run.
  * <copy root>/source/autoload.php is the real one with TypeRec.php required first. The snapshot test scripts are
  * copied (their __DIR__ must be in the copy) and their fixture directories are symlinked to the real ones.
  */
@@ -23,7 +26,9 @@ $rm($copy);
 mkdir("$copy/source", 0777, true);
 mkdir("$copy/tests/server/snapshot", 0777, true);
 
-$fns = 0; $rets = 0; $failed = [];
+$baseDir = __DIR__ . '/base';
+if (!is_dir("$baseDir/source/server")) { fwrite(STDERR, "run tools/strict-types/base.sh first (on the host)\n"); exit(2); }
+$fns = 0; $rets = 0; $stripped = 0; $failed = [];
 foreach (stServerFiles($repo) as $file) {
     $rel = substr($file, strlen($repo));
     $src = file_get_contents($file);
@@ -50,6 +55,13 @@ foreach (stServerFiles($repo) as $file) {
                 $rets++;
             }
         });
+        $base = stBaseTypes($baseDir, $rel) ?? [];
+        foreach (stDeclaredTypes($ast, $tokens) as $id => [$from, $to]) {
+            if (isset($base[$id])) continue;
+            while ($to < strlen($src) && $src[$to] === ' ') $to++;
+            $edits[] = [$from, $to - $from, ''];
+            $stripped++;
+        }
         $out = stApplyEdits($src, $edits);
     } catch (Throwable $e) {
         $failed[] = "$rel: " . $e->getMessage();
@@ -85,5 +97,5 @@ foreach (scandir("$repo/tests/server/snapshot") as $e) {
 }
 symlink("$repo/docker", "$copy/docker");
 
-echo "instrumented $fns functions, $rets returns\n";
+echo "instrumented $fns functions, $rets returns; stripped $stripped native types written by the conversion\n";
 foreach ($failed as $f) echo "not instrumented (parse error): $f\n";

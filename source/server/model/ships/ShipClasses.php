@@ -27,9 +27,9 @@ class BaseShip {
     public $turncost, $turndelaycost, $accelcost, $rollcost, $pivotcost;
     public int|float $currentturndelay = 0;
     public int|string $iniative = "N/A";
-    public ?int $unmodifiedIniative = null;
+    public int|float|null $unmodifiedIniative = null;
     public int $iniativebonus = 0;
-    public int $iniativeadded = 0; //Initiative bonus difference - compared to base bonus! Just for display to player.
+    public int|float $iniativeadded = 0; //Initiative bonus difference - compared to base bonus! Just for display to player.
     public bool $gravitic = false;
     public ?string $phpclass = null;
     public $forwardDefense, $sideDefense;
@@ -399,7 +399,7 @@ class BaseShip {
 			return $this->hardAdvancedArmor;
 		}
 
-		public function getEMHardened(){
+		public function getEMHardened(): bool{
 			return $this->EMHardened;    
 	    }
 
@@ -588,7 +588,7 @@ class BaseShip {
       			- everything else - 1
 	 		- this basically means that point value is primarily derived from structure and weapons, with other systems being counted a little or not at all - but completely disabling relevant abilities will be counted extra)
 	*/
-	public function calculateCombatValue(): int|float {
+	public function calculateCombatValue(): int|float|string{
 		$effectiveValue = 100;
 		$overallModifier = 1;
 
@@ -881,7 +881,7 @@ class BaseShip {
 	} //endOf function calculateCombatValueOld
 
 
-    public function isLoSBlocked($shooterPos, $targetPos, $gamedata) {
+    public function isLoSBlocked(OffsetCoordinate $shooterPos, OffsetCoordinate $targetPos, TacGamedata $gamedata): bool {
         //$blockedHexes = $gamedata->getBlockedHexes();
 		$blockedHexes = $gamedata->blockedHexes; //Just do this once outside loop	        
 
@@ -1658,7 +1658,7 @@ class BaseShip {
     	} //end of doDilgarInitiativeBonus  
     */        
     
-        private function doPakmaraInitiativeBonus($gamedata): int|float{
+        private function doPakmaraInitiativeBonus(TacGamedata $gamedata): int|float{
         	
 	        $mod = 0;
 			$alivePakShips = 0;
@@ -1679,7 +1679,7 @@ class BaseShip {
     	} //end of doPakmaraInitiativeBonus    
 
 
-        private function doPolarenInitiativeBonus($gamedata): int|float{
+        private function doPolarenInitiativeBonus(TacGamedata $gamedata): int|float{
         	
 	        $mod = 0;
 			$alivePolarenShips = 0;
@@ -1841,7 +1841,7 @@ class BaseShip {
 
 
 
-    public function onConstructed(string $turn, int $phase, TacGamedata $gamedata)
+    public function onConstructed(int|string $turn, int $phase, TacGamedata $gamedata)
     {	    
 		//OFFICERS_PLAN.md D2 - officers' posts are picked BEFORE any enhancement moves an output
 		Officers::pickPosts($this);
@@ -1937,7 +1937,7 @@ class BaseShip {
 
 	/* one OffKilled note, on the post he died at (null: wherever he is - a test's shorthand). A note written
 	   twice simply lists twice: Officers::apply takes the earliest turn that matches him. */
-	public function recordOfficerKill($officerId, $turn, $post = null): void{
+	public function recordOfficerKill(string $officerId, int $turn, ?int $post = null): void{
 		$this->officerKills[] = array('id' => (string)$officerId, 'turn' => (int)$turn, 'post' => ($post === null) ? null : (int)$post);
 	}
 
@@ -1982,7 +1982,7 @@ class BaseShip {
 
 	//one OffUsed note (Stage 10), or an ability spent in this request: the officer at $post on $turn spent $ability
 	//- naming $unit, a War Leader's wrath or center of glory (Stage 34)
-	public function recordOfficerUse($officerId, $post, $ability, $turn, $unit = null): void{
+	public function recordOfficerUse(string $officerId, int $post, string $ability, int $turn, $unit = null): void{
 		$use = array('id' => (string)$officerId, 'post' => (int)$post, 'ability' => (string)$ability, 'turn' => (int)$turn);
 		if ($unit !== null) $use['unit'] = (int)$unit;
 		$this->officerUses[] = $use;
@@ -2016,7 +2016,7 @@ class BaseShip {
 	}
 
 	//Stage 35: the scan a POST of Initial Orders asks for (Manager::getShipsFromJSON) - RAW, a claim
-	public function getAnalystScanClaim(): array{
+	public function getAnalystScanClaim(){
 		return $this->analystScanClaim;
 	}
 
@@ -2439,7 +2439,7 @@ class BaseShip {
 	  Consequence worth knowing: disguising as a smaller-sensor hull genuinely costs defensive EW,
 	  and a larger-sensor hull genuinely gains it. That is the same bargain D4 already strikes on the
 	  defence profile - the enemy resolves against the ship they believe they are shooting at.*/
-	public function getDisguisedDEWFor(BaseShip $shooter, string $turn)
+	public function getDisguisedDEWFor(BaseShip $shooter, int|string $turn)
 	{
 		if (!TacGamedata::$chameleonPresent) return null;
 		if ($shooter === null) return null;
@@ -2539,7 +2539,7 @@ class BaseShip {
 		return $css->isDisguisedFrom($team, TacGamedata::$currentTurn);
 	}
 
-    public function checkStealth($gamedata): void
+    public function checkStealth(TacGamedata $gamedata): void
     {        
         //Check Torvalus at start of Initial Orders and end of Movement 
         if($this->faction == "Torvalus Speculators"){
@@ -2563,7 +2563,7 @@ class BaseShip {
         return;
     }   
     
-    public function hasPreFireWeaponsReady($gamedata)
+    public function hasPreFireWeaponsReady(TacGamedata $gamedata): bool
     {         
         $readyToFire = false;
         foreach($this->systems as $system){
@@ -3065,7 +3065,7 @@ class BaseShip {
 
 	//get systems by tag - anywhere on a ship, BUT only ones with arc covering indicated direction of impact
 	//if there are differences - prioritize systems with lowest repair priority!
-    public function getSystemsByTag($tag, $bearing, $acceptDestroyed = false): array{ /*get list of required systems on a particular location*/
+    public function getSystemsByTag(string $tag, int|float $bearing, bool $acceptDestroyed = false): array{ /*get list of required systems on a particular location*/
         /*'destroyed' means either destroyed as of PREVIOUS turn, OR reduced to health 0*/
 		$minUndestroyedPriority = 99; //lowest priority of undestroyed system found
 		$undestroyedExists = false; //does an undestroyed system actually exist?
@@ -3120,7 +3120,7 @@ class BaseShip {
 
 	//defensive system that can affect damage dealing - only one (best) such system will be called
 	//call overridden by FighterFlight to get only systems on a fighter actually hit
-	public function getSystemProtectingFromDamage(BaseShip $shooter, ?array $pos, string $turn, ShipSystem $weapon, ShipSystem $systemhit, int|float $expectedDmg, bool $damageWasDealt = false, bool $isUnderShield = false){ //$systemhit actually used by fighter flight
+	public function getSystemProtectingFromDamage(BaseShip $shooter, array|OffsetCoordinate|null $pos, int|string $turn, ShipSystem $weapon, ShipSystem $systemhit, int|float $expectedDmg, bool $damageWasDealt = false, bool $isUnderShield = false): ?ShipSystem{ //$systemhit actually used by fighter flight
 		$chosenSystem = null;
 		$chosenValue=0;
 		if($this instanceOf FighterFlight){ //only subsystems of a particular fighter
@@ -3207,7 +3207,7 @@ class BaseShip {
 	*/
 	
 
-    public function getHitChanceMod(BaseShip $shooter, ?OffsetCoordinate $pos, string $turn, ShipSystem $weapon): int{
+    public function getHitChanceMod(BaseShip $shooter, ?OffsetCoordinate $pos, int|string $turn, ShipSystem $weapon): int|float{
         if ($pos !== null) {
             $pos = Mathlib::hexCoToPixel($pos);
         }
@@ -3242,7 +3242,7 @@ class BaseShip {
         return (-array_sum($affectingSystems));
     }
 
-    public function getDamageMod(BaseShip $shooter, ?OffsetCoordinate $pos, string $turn, ShipSystem $weapon): int{
+    public function getDamageMod(BaseShip $shooter, ?OffsetCoordinate $pos, int|string $turn, ShipSystem $weapon): int|float{
         if ($pos !== null) {
             $pos = Mathlib::hexCoToPixel($pos);
         }
@@ -3266,7 +3266,7 @@ class BaseShip {
         return array_sum($affectingSystems);
     }
 
-    private function checkIsValidAffectingSystem(ShipSystem $system, BaseShip $shooter, ?array $pos, string $turn, ShipSystem $weapon): bool{
+    private function checkIsValidAffectingSystem(ShipSystem $system, BaseShip $shooter, ?array $pos, int|string $turn, ShipSystem $weapon): bool{
         if (!($system instanceof DefensiveSystem)) return false; //this isn't a defensive system at all
 
         //If the system was destroyed last turn continue
@@ -3382,7 +3382,7 @@ class BaseShip {
         return $dragged ? $movedPos : $pos;
     }
 
-    public function getEWbyType(string $type, string $turn, $target = null): int{
+    public function getEWbyType(string $type, int|string $turn, ?BaseShip $target = null): int{
         foreach ($this->EW as $EW)
         {
             if ($EW->turn != $turn)
@@ -3400,7 +3400,7 @@ class BaseShip {
 
     }
 
-    public function getDEW(string $turn): int{
+    public function getDEW(int|string $turn): int{
 
         foreach ($this->EW as $EW){
             if ($EW->type == "DEW" && $EW->turn == $turn)
@@ -3411,7 +3411,7 @@ class BaseShip {
 
     }
 
-    public function getBlanketDEW($turn){
+    public function getBlanketDEW(string $turn): int{
         foreach ($this->EW as $EW){
             if ($EW->type == "BDEW" && $EW->turn == $turn)
                 return $EW->amount;
@@ -3420,7 +3420,7 @@ class BaseShip {
         return 0;
     }
 
-    public function getOEW(BaseShip $target, string $turn): int{
+    public function getOEW(BaseShip $target, int|string $turn): int{
 	$totalAmount = 0;
         if ($target instanceof FighterFlight){
             foreach ($this->EW as $EW){
@@ -3480,7 +3480,7 @@ class BaseShip {
         return $totalAmount;
     }
 
-    public function getOEWTargetNum(string $turn): int{
+    public function getOEWTargetNum(int|string $turn): int{
         $amount = 0;
         foreach ($this->EW as $EW){
             //JAM (Hunter-Killer Jamming) counts as OEW for the purpose of disrupting ELINT (DIST):
@@ -3578,7 +3578,7 @@ public function getAllEWExceptDEW($turn){
         return $jumped && ($totalDamage < $primaryStruct->maxhealth);
     }
 
-    public function getStructureSystem(int $location){
+    public function getStructureSystem(int|array $location){
         /* TACTICAL_AI_PLAN.md stage T8: a plain location number is answered from a table of the hull's Structures (the first of
            each location, as the walk below finds it) - asked thousands of times a CPU decision, it walked every system each time.
            Rebuilt whenever the number of systems changes; anything but an int keeps the walk and its loose comparison. */
@@ -3602,7 +3602,7 @@ public function getAllEWExceptDEW($turn){
     }
 
     //getStructureSystem as it always was: the first Structure whose location == $location, else the primary's.
-    private function getStructureSystemByWalk($location): ?Structure{
+    private function getStructureSystemByWalk(array $location): ?Structure{
         foreach ($this->systems as $system){
             if ($system instanceof Structure  && $system->location == $location){
                 return $system;
@@ -3855,7 +3855,7 @@ public function getAllEWExceptDEW($turn){
     }
 
 
-    public function getBearingOnPos(array $pos): float{ //returns relative angle from this unit to indicated coordinates
+    public function getBearingOnPos(array|OffsetCoordinate $pos){ //returns relative angle from this unit to indicated coordinates
         $tf = $this->getFacingAngle(); //ship facing
         $compassHeading = mathlib::getCompassHeadingOfPos($this, $pos); //absolute bearing
         $relativeBearing =  Mathlib::addToDirection($compassHeading, -$tf);//relative bearing
@@ -4018,7 +4018,7 @@ public function getAllEWExceptDEW($turn){
         }
     }
 
-    public function isHitSectionAmbiguousPos(array $pos, int $turn): bool{ //for a shot from indicated position - would there be choice of target section?
+    public function isHitSectionAmbiguousPos(array $pos, int|string $turn): bool{ //for a shot from indicated position - would there be choice of target section?
         $locs = $this->getLocations();
         $relativeBearing =  $this->getBearingOnPos($pos);
         $valid = array();
@@ -4157,7 +4157,7 @@ public function getAllEWExceptDEW($turn){
         }
         return $foundLocation;
     }
-    public function getHitSection(BaseShip $shooter, int $turn, bool $returnDestroyed = false): int{ //returns value - location! DO NOT USE FOR BALLISTICS!
+    public function getHitSection(BaseShip $shooter, int|string $turn, bool $returnDestroyed = false): int{ //returns value - location! DO NOT USE FOR BALLISTICS!
         $foundLocation = 0;
 		/*19.12.2024: set up Vree hit locations like for anyone else; but clear them after shot (separate call from firing routine!)*/
         if(isset($this->activeHitLocations[$shooter->id]) /*&& ($this->VreeHitLocations != true)*/){		
@@ -4197,7 +4197,7 @@ public function getAllEWExceptDEW($turn){
        Shares activeHitLocations with getHitSection, so a boarder's section and its own gunfire
        agree exactly as two shots from one shooter already do, and so both fire orders of a
        two-pod flight resolve to one section. */
-    public function getAttachSection($shooter, $turn){
+    public function getAttachSection(BaseShip $shooter, int $turn): int{
         if (!isset($this->activeHitLocations[$shooter->id])){
             $pick = $this->doGetAttachSectionBearing($this->getBearingOnUnit($shooter));
             if ($pick !== null) $this->activeHitLocations[$shooter->id] = $pick;
@@ -4210,7 +4210,7 @@ public function getAllEWExceptDEW($turn){
 
     //Section whose arc is centred nearest $relativeBearing; null if none contains the bearing
     //or if two different sections are equally centred on it. See getAttachSection.
-    protected function doGetAttachSectionBearing($relativeBearing){
+    protected function doGetAttachSectionBearing(int|float $relativeBearing): ?array{
         $best = null;
         $bestDist = null;
         $tied = false;
@@ -4242,7 +4242,7 @@ public function getAllEWExceptDEW($turn){
         return $filled[0];
     }
 
-    public function getHitSectionPos(array $pos, int $turn, bool $returnDestroyed = false): int{ //returns value - location! THIS IS FOR BALLISTICS!
+    public function getHitSectionPos(array $pos, int|string $turn, bool $returnDestroyed = false): int{ //returns value - location! THIS IS FOR BALLISTICS!
         $foundLocation = 0;
         $loc = $this->doGetHitSectionPos($pos); //finds array with relevant data!
         $foundLocation = $loc["loc"];
@@ -4295,7 +4295,7 @@ public function getAllEWExceptDEW($turn){
     }
 
 
-    public function getHitSystem(BaseShip $shooter, FireOrder $fireOrder, ShipSystem $weapon, TacGamedata $gamedata, ?int $location = null, $sourceOverride = null){
+    public function getHitSystem(BaseShip $shooter, FireOrder $fireOrder, ShipSystem $weapon, TacGamedata $gamedata, ?int $location = null, ?array $sourceOverride = null){
         /*if something has to choose system by firing position, use getHitSystemPos instead*/
         /*$sourceOverride (pixel coords) forces a synthetic source for in-arc system filtering - used by Piercing 3rd-part*/
         if (isset($this->hitChart[0])){
@@ -4312,7 +4312,7 @@ public function getAllEWExceptDEW($turn){
 
 
 
-    public function getHitSystemByTable(BaseShip $shooter, FireOrder $fire, ShipSystem $weapon, int $location, $sourceOverride = null): ?ShipSystem{
+    public function getHitSystemByTable(BaseShip $shooter, FireOrder $fire, ShipSystem $weapon, int $location, ?array $sourceOverride = null): ?ShipSystem{
         /*DOES NOT take care of overkill!!! returns section structure if no system can be hit, whether that section is still alive or not*/
         /*$sourceOverride (pixel coords) forces synthetic source - used by Piercing 3rd-part to filter exit-side systems*/
         $system = null;
@@ -5026,7 +5026,7 @@ class OSAT extends MediumShip{
     public bool $osat = true;
     public int $canvasSize = 100;  
 
-    public function isDisabled(){
+    public function isDisabled(): bool{
         return false;
     }
 
@@ -5059,7 +5059,7 @@ class Mine extends OSAT{
     public bool $multiSettings = false;
 
 
-    public function isDisabled(){
+    public function isDisabled(): bool{
         return false;
     }
 
@@ -5071,7 +5071,7 @@ class Mine extends OSAT{
         $this->commandControl = $setting;
     }
 
-    public function getCommandControl(){
+    public function getCommandControl(): bool{
         return $this->commandControl;
     }
 
@@ -5100,7 +5100,7 @@ class Mine extends OSAT{
         return $locs;
     }
 
-    public function stripForJson() {
+    public function stripForJson(): stdClass {
         $strippedShip = parent::stripForJson();
         $strippedShip->forwardDefense = $this->getEffectiveForwardDefense();
         $strippedShip->sideDefense    = $this->getEffectiveSideDefense();

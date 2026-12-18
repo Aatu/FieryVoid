@@ -61,7 +61,7 @@ class OffsetCoordinate
         );
     }
 
-    public function moveToDirection(int $direction, int $steps = 1): OffsetCoordinate {
+    public function moveToDirection(int $direction, int|float $steps = 1): OffsetCoordinate {
         $asCube = $this->toCube();
 
         while($steps--) {

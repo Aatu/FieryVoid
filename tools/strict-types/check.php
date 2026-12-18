@@ -1,0 +1,109 @@
+<?php
+/* apply.php --check [--strip]: included by apply.php after it has read source/server (uses its $classes, $children,
+   $files, $repo, $fev, $pev, $isTarget, $strip, $dry). See the header of apply.php. */
+
+use PhpParser\Node;
+
+$pev = $db['properties'];
+$baseDir = __DIR__ . '/base';
+if (!is_dir("$baseDir/source/server")) { fwrite(STDERR, "run tools/strict-types/base.sh first (on the host)\n"); exit(2); }
+
+/** True when $kind (an observed kind) is one of the members of the native type $type. */
+function stAccepts(array $classes, string $type, string $kind): bool
+{
+    $type = trim(ltrim(trim($type), ':'));
+    $members = [];
+    if (str_starts_with($type, '?')) { $members['null'] = 1; $type = substr($type, 1); }
+    foreach (explode('|', $type) as $m) $members[strtolower(ltrim(trim($m), '\\'))] = 1;
+    if (isset($members['mixed'])) return true;
+    switch ($kind) {
+        case 'int': return isset($members['int']);
+        case 'float': return isset($members['float']);
+        case 'string': case 'numstr': return isset($members['string']);
+        case 'bool': return isset($members['bool']);
+        case 'null': return isset($members['null']);
+        case 'array': return isset($members['array']) || isset($members['iterable']);
+        case 'other': return false;
+    }
+    if (isset($members['object']) || isset($members['self']) || isset($members['static'])) return true;
+    $lc = strtolower($kind);
+    $line = array_merge([$lc], isset($classes[$lc]) ? ancestors($classes, $lc) : []);
+    foreach ($line as $a) {
+        if (isset($members[$a])) return true;
+        foreach ($classes[$a]['ext'] ?? [] as $i) if (isset($members[strtolower($i)])) return true;
+    }
+    foreach (array_keys($members) as $m) if (class_exists($kind, false) && is_a($kind, $m, true)) return true;
+    return false;
+}
+
+$written = []; // file => [id => [from, to, type text]]  (types the conversion wrote, all of source/server)
+foreach ($files as $file => [$src, $tokens]) {
+    $rel = substr($file, strlen($repo));
+    if (is_file($baseDir . $rel) && file_get_contents($baseDir . $rel) === $src) continue; // unchanged: nothing written
+    $ast = stParser()->parse($src);
+    $own = stDeclaredTypes($ast, stParser()->getTokens()); // before stBaseTypes, which parses again
+    $base = stBaseTypes($baseDir, $rel) ?? [];
+    foreach ($own as $id => [$from, $to]) {
+        if (!isset($base[$id])) $written[$file][$id] = [$from, $to, substr($src, $from, $to - $from)];
+    }
+}
+
+$bad = [];        // "lc::mlc" or "lc::$prop" => true
+$lines = []; $judged = 0; $noEv = 0;
+foreach ($written as $file => $ids) {
+    if (!$isTarget($file)) continue;
+    foreach ($ids as $id => [, , $type]) {
+        if (preg_match('/^(.*)::\$(\w+)$/', $id, $mm)) {
+            $kinds = $pev[$id] ?? null; $what = "prop   $id";
+            $fam = strtolower($mm[1]) . '::$' . $mm[2];
+        } else {
+            preg_match('/^(.*?)::(\w+)#(p(\d+)|r)$/', $id, $mm);
+            $ev = $fev["$mm[1]::$mm[2]"] ?? null;
+            $kinds = $ev === null ? null : ($mm[3] === 'r' ? $ev['return'] : ($ev['params'][(int)$mm[4]] ?? null));
+            if ($ev !== null && $mm[3] === 'r' && trim(ltrim(trim($type), ':')) === 'void') $kinds = $ev['return'] ?: null;
+            $what = ($mm[3] === 'r' ? 'return ' : 'param  ') . $id;
+            $fam = strtolower($mm[1]) . '::' . strtolower($mm[2]);
+        }
+        if (!$kinds) { $noEv++; continue; }
+        $judged++;
+        $wrong = array_values(array_filter(array_keys($kinds), fn($k) => !stAccepts($classes, $type, $k)));
+        if (!$wrong) continue;
+        $lines[] = sprintf("%-70s %-28s seen %s", $what, trim(ltrim(trim($type), ':')), implode(',', array_keys($kinds)));
+        $bad[$fam] = true;
+    }
+}
+sort($lines);
+echo implode("\n", $lines), ($lines ? "\n" : '');
+printf("%d conversion-written types in the targets checked against evidence, %d contradicted, %d without evidence\n",
+    $judged, count($lines), $noEv);
+if (!$strip || !$bad) return;
+
+/* strip: the contradicted members over their whole hierarchy */
+$famIds = []; // file => [id => true]
+foreach (array_keys($bad) as $fam) {
+    $isProp = str_contains($fam, '::$');
+    [$lc, $member] = $isProp ? explode('::$', $fam) : explode('::', $fam);
+    if (!isset($classes[$lc])) continue;
+    $anc = ancestors($classes, $lc);
+    $root = $anc ? end($anc) : $lc;
+    foreach (array_merge([$root], descendants($children, $root)) as $c) {
+        $name = $classes[$c]['name'];
+        foreach ($written[$classes[$c]['file']] ?? [] as $id => $r) {
+            $hit = $isProp ? $id === "$name::\$$member"
+                           : preg_match('/^' . preg_quote($name, '/') . '::(\w+)#/', $id, $m2) && strtolower($m2[1]) === $member;
+            if ($hit) $famIds[$classes[$c]['file']][$id] = $r;
+        }
+    }
+}
+$n = 0;
+foreach ($famIds as $file => $ids) {
+    $src = $files[$file][0];
+    $edits = [];
+    foreach ($ids as $id => [$from, $to]) {
+        while ($to < strlen($src) && $src[$to] === ' ') $to++;
+        $edits[] = [$from, $to - $from, ''];
+        $n++;
+    }
+    if (!$dry) file_put_contents($file, stApplyEdits($src, $edits));
+}
+printf("stripped %d types in %d files%s\n", $n, count($famIds), $dry ? ' (dry run)' : '');

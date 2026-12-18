@@ -5,6 +5,7 @@ Evidence-driven native types for source/server (Phase A: coercive mode, no `decl
 ## Setup (once, on the host)
 
     sh tools/strict-types/install.sh      # nikic/php-parser into tools/strict-types/vendor (gitignored)
+    sh tools/strict-types/base.sh         # source/server before the conversion into tools/strict-types/base (gitignored)
 
 ## Collect (in the container, ~30 s)
 
@@ -12,9 +13,11 @@ Evidence-driven native types for source/server (Phase A: coercive mode, no `decl
 
 `instrument.php` builds an instrumented copy of the server in /tmp/fvtypes/root (the real source is not touched):
 every function and method calls `TypeRec::a()` on entry with its parameters, and every `return expr;` goes through
-`TypeRec::r()`. Edits are on the same line, so line numbers are kept. Objects a method ran on are held to the end
-of the process and their declared properties are read then. Both snapshot suites (run.php, classes.php) and the
-static ship generation (every class with the enhancement offer lists on) run against the copy and must stay green.
+`TypeRec::r()`. Edits are on the same line, so line numbers are kept. Every native type the conversion has written so far (not in
+`base/`) is removed from the copy, so the evidence is the callers' raw values, not values coerced by earlier types, and a
+wrong type does not stop the run. Objects a method ran on are held to the end
+of the process and their declared properties are read then. The three snapshot suites (run.php, classes.php, firing.php) and
+the static ship generation (every class with the enhancement offer lists on) run against the copy and must stay green.
 `merge.php` sums the per-process dumps into types.json: per `Class::method` the call count, the kinds seen per
 parameter and returned; per `Class::$prop` the kinds seen. Kinds: int, float, string, numstr (numeric string),
 bool, null, array, or a class name.
@@ -30,5 +33,14 @@ lifted to their root class; more than 3 members stays untyped); parameter types 
 observed and in the same run, return types every override below; properties the same type in every redeclaration
 of the hierarchy, with a default (a missing one becomes an explicit `= null`); defaults never change.
 
-Then: `php -l` the files, run both suites, the static ship generation, and commit only when all are green. A
+## Check the types already written
+
+    docker exec -w /usr/src/current fieryvoid-php-1 php -d memory_limit=-1 tools/strict-types/apply.php . /tmp/fvtypes/types.json \
+        --check [--strip] source/server
+
+Lists every type the conversion wrote that fresh evidence contradicts (an observed kind not literally in the type).
+`--strip` removes those, with all conversion-written types of the same method or property across its class hierarchy;
+then a normal apply run on the files writes them again from the evidence. Do this after every re-collect.
+
+Then: `php -l` the files, run the three suites, the static ship generation, and commit only when all are green. A
 TypeError there means the evidence missed a path: record a game that reaches it, or leave the member untyped.
