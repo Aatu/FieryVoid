@@ -224,3 +224,20 @@ Where the value comes from, as far as the callers show; not fixed. The int|strin
 - Weapon::getIncomingPos was typed `: array` with a `return null` (weapon.php:1740): stripped by the rule.
 - All four suites pass against the base tree (FV_SNAPSHOT_ROOT) and the typed tree; static generation, ai-driver
   (0 not ok), php -l green. Untyped: params 11,006 -> 8,031; returns 2,775 -> 2,599; properties 12,200 -> 12,571.
+
+## Batch 9: faction files in the run
+
+- One apply run over all of source/server, faction files included. apply.php: constructors are exempt from the
+  ancestor rule (PHP does not check a constructor against its parent's), so they get their own evidence only; that
+  typed 2,747 faction constructors (`int $id, int $userid, string $name, int $slot`) and the weapon constructors'
+  arc/output parameters. Commits: the run's non-constructor changes (non-faction files plus the 439 faction files
+  in the populate / getInitiativebonus / property families) first, then the constructor-only faction files in four
+  alphabetical commits (independent of each other).
+- Oscillating under strip + re-apply, left untyped with their families: Mathlib::addToHexFacing `$0`,
+  MovementOrder __construct params 6-7, Ballistic __construct param 3, AIOrderBuilder::move 3-4,
+  GravityWells::getPullPath 2, RammingAttack::getTerrainHexesAt 2 (the static rule reads int|float at a call site
+  only while the family is untyped), AmmoMagazine::$remainingAmmo (assignments of unknown kind).
+- --strip no longer eats the space after a return type (strip + re-apply had made `) {` into `): int{`).
+- Untyped (scripts/untyped-count.php, faction files excluded): params 8,031 -> 6,781; returns 2,599 -> 2,037;
+  properties 12,571 -> 12,555. With faction files: params 19,102 -> 6,889; returns 3,060 -> 2,046; properties
+  12,604 -> 12,557.
