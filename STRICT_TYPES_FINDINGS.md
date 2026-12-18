@@ -405,3 +405,38 @@ Where the value comes from, as far as the callers show; not fixed. The int|strin
   Fixed at the source with an (int) cast, as Manager::insertSingleShip already does; snapshots equal on both trees.
 - Fresh collect, whole-tree apply, one strip (386 types, 19 static param failures: nulls at call sites) + re-apply, then
   stable: 0 contradicted, 0 static failures. `--all`: params 6,105 -> 5,934, returns 1,931 -> 1,840, properties 4,504 -> 3,874.
+
+## Batch 17: Phase B step 2, declare(strict_types=1) per file
+
+- Decision rule (tools/strict-types/strict.php): the recorder now keeps the scalar argument kinds of every call into an own
+  function per CALLER file (types.json callerArgs; '-' for callbacks from built-ins, which stay coercive). A file is safe
+  when, against the typed tree's native types, no recorded call from it passes a scalar its parameter takes only by
+  coercion, no function declared in it returned one, no property write in it stored one, and PHPStan 2.3.7 level 5
+  (php-docblocks vendor, run over the files WITH the declare, so it checks them strictly) reports no scalar-to-scalar
+  argument error for a built-in in it. Files none of whose functions ran are left out.
+- Result: evidence shows no coercing call, return or write anywhere (expected: Phase A types are unions of the same
+  evidence). PHPStan found one real case: customEscalation.php:2001/2009 `json_encode("...", true)` (bool to the int
+  $flags; TypeError under strict). Its other built-in findings were callback / array mismatches (usort closures
+  returning float, json_decode of an array in DBManager:3658/3823), the same in both modes, so not counted.
+- Strict: 3 -> 2,872 files (Phase 8, ai 13, ai/deciders 17, controller 4, handlers 15, lib 10, model 17, model/ships
+  7, model/systems 4, model/weapons 28, source/server 2, faction files 2,744 + the 3 before). Gates green.
+- Not strict: customEscalation.php (above); no evidence (46: random_compat polyfill 10, rule classes, ChatMessage,
+  BlueprintCache, Debug, EffectsTestScenario, PollInstrument, ShipEditorSaving, EdfNetLinks, ElintModules, some ai /
+  controller files, CylonBasestar_old, sabreFtr, lacannaReev); no leading `<?php` line (BOM / blank first line):
+  CylonBasestar.php, wlcChlonasTekKashi.php, haltona.php.
+- Risk not covered: built-in calls PHPStan cannot see (mixed values from untyped members: about 5,900 params and 3,900
+  properties are still untyped) and code no test runs.
+- `$damage` / `$armour` / `$output` (the clone question): assign.php already resolves `clone X` to X's kinds. The cause
+  was the element read: Ammo extends Weapon extends ShipSystem and redeclares `$damage` (the warhead value, int), so
+  ShipSystem::$damage is one family with Ammo's and `$this->damage[0]` had no element kinds; `$synthetic` was an
+  unknown receiver and `$synthetic->damage = $sumDamage` joined int|float into EVERY `damage` family (DamageEntry,
+  Ammo ...). elemKinds now lets an int / float / null redeclaration contribute null, so the site resolves to
+  DamageEntry (ST_TRACE=<prop> prints every static write of that name). `$strippedSystem` is a stdClass and was already
+  skipped. Still untyped: ShipSystem::$damage (family with Ammo: array and int; setDamages() at ShipSystem.php:1327 and
+  the dualWeapon / duoWeapon copies never run), `$armour` (Enhancements.php:2964, baseSystems.php:2101 unknown kind),
+  `$output` (Enhancements.php:3185 reads a property of an unknown receiver; baseSystems.php:16516 writes numeric
+  strings). Note: an unknown-receiver site's kinds join every family of that name (apply.php, the props join), also
+  when its write-site evidence shows which family it wrote; judging those by siteKinds would stop the pollution
+  (DamageEntry::$damage carries `array` from it).
+- A re-apply wrote only the known $tohitPenalty / $damagePenalty oscillators (reverted). Counts unchanged: params
+  5,924, returns 1,840, properties 3,893.

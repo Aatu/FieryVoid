@@ -97,3 +97,13 @@ pass's memory and call-site counts.
 
 Then: `php -l` the files, run the four suites, the static ship generation, and commit only when all are green. A
 TypeError there means the evidence missed a path: record a game that reaches it, or leave the member untyped.
+
+## Phase B: strict_types per file (strict.php, 2026-12-18)
+
+    docker exec -w /usr/src/current fieryvoid-php-1 php -d memory_limit=-1 tools/strict-types/strict.php . /tmp/fvtypes/types.json \
+        [--phpstan phpstan.json] [--list] [--add source/server/...]
+
+Per file: safe when no recorded call from it (types.json callerArgs), return in it or property write in it needs a
+coercion for the current native types, and the PHPStan JSON (a level 5 run with the declare already added) has no
+scalar argument error for a built-in in it. --add puts `declare(strict_types=1);` on the `<?php` line of the safe
+files (line numbers kept). Strict files that the evidence now contradicts are listed as STRICT WITH COERCION.

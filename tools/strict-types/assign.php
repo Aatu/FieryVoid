@@ -190,6 +190,7 @@ final class StAssign
             foreach ($cls as $c) $this->dynamic[$c][] = $where;
             return;
         }
+        if (($tr = getenv('ST_TRACE')) && $tr === $name) fwrite(STDERR, "ST_TRACE $where " . implode(',', $cls) . ' <- ' . ($kinds === null ? "unknown ($cause)" : implode(',', array_keys($kinds))) . "\n");
         foreach ($cls as $c) $this->props["$c::$name"][] = [$kinds, $where, $kinds === null ? $cause : ''];
     }
 
@@ -548,7 +549,11 @@ final class StAssign
                 foreach (array_merge([$c], ancestors($this->classes, $c), descendants($this->children, $c)) as $a) {
                     if (!isset($this->classes[$a]['props'][$name])) continue;
                     $pid = $this->classes[$a]['name'] . '::$' . $name;
-                    if (!$arrayOnly($GLOBALS['pev'][$pid] ?? null)) return null;
+                    $ev = $GLOBALS['pev'][$pid] ?? null;
+                    // a redeclaration that holds only int / float / null (Ammo::$damage, the warhead value, below
+                    // ShipSystem::$damage, the DamageEntry list): reading an element of it gives null, not an element
+                    if ($ev !== null && !array_diff(array_keys($ev), ['int', 'float', 'null'])) { $out['null'] = 1; $seen = true; continue; }
+                    if (!$arrayOnly($ev)) return null;
                     $el = $GLOBALS['pelev'][$pid] ?? null;
                     if ($el === null) continue; // never held a non-empty array
                     $out += $el; $seen = true;
