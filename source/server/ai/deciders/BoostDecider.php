@@ -31,7 +31,7 @@ class BoostDecider
 {
     /* A Gravitic Bolt's / Graviton Pulsar's / Gravitic Cutter's getNormalLoad is its loading time PLUS its boost levels (an old rule of
        longer recharges, a cooldown since 2020 - "NO +1 turn"): it charges nothing past its loading time. */
-    public static function loadQuirk(Weapon $weapon)
+    public static function loadQuirk(Weapon $weapon): bool
     {
         if (!isset(AIConfig::BOOST_WEAPONS[get_class($weapon)])) return false;
         return (int)$weapon->getNormalLoad() === (int)$weapon->getLoadingTime() + (int)$weapon->maxBoostLevel;
@@ -42,7 +42,7 @@ class BoostDecider
     /* $ship's weapons worth boosting this turn: a list of array('weapon', 'levels', 'gain', 'price', 'gains' => level => gain above 0, 'unit'
        => the price of a level) - 'levels' / 'gain' / 'price' the weapon's best level (expected damage, net of what the cooldown loses), the
        best gain for its power first; PowerDecider::boost buys the best level it can pay for. $enemies: the visible enemy units. */
-    public static function weaponOptions(AIView $view, $ship, array $enemies)
+    public static function weaponOptions(AIView $view, BaseShip $ship, array $enemies): array
     {
         $turn = $view->turn;
         $lock = (int)floor(EWDecider::points($ship, $turn) * AIConfig::BOOST_OEW_SHARE);
@@ -235,7 +235,7 @@ class BoostDecider
     // ------------------------------------------------------------------ the Plasma Batteries (Hard - PowerDecider::boost)
 
     //What $ship's Plasma Batteries hold, as the page reads them (shipManager.systems.getOutput of each that stands).
-    public static function batteryCharge($ship)
+    public static function batteryCharge(BaseShip $ship): int
     {
         $charge = 0;
         foreach ($ship->systems as $system) {
@@ -247,7 +247,7 @@ class BoostDecider
     /* The charge a boost must leave in $ship's batteries (the user, 2026-11-28: "Keep what webs need"): a point for each Plasma Web of the
        ship that could fire Anti-Fighter this turn - whole, switched on, loaded, and an enemy flight that could come within its Anti-Fighter
        range (AIView::webRange, mode 2), both moving as far as they can - no more than the batteries hold. 0 on a ship without a battery. */
-    public static function webReserve(AIView $view, $ship, array $enemies)
+    public static function webReserve(AIView $view, BaseShip $ship, array $enemies): int
     {
         $charge = self::batteryCharge($ship);
         if ($charge <= 0) return 0;
@@ -271,7 +271,7 @@ class BoostDecider
     /* power.js checkBoostValid, for a level of $scanner to be clicked when $levels are already bought and the ship's balance stands at
        $surplus: on a Pak'ma'ra ship with charge in its batteries the reactor's surplus WITHOUT that charge must pay the scanner's rating
        (as boosted so far) plus one - "Power from Plasma Batteries cannot be used to boost sensors". */
-    public static function scannerBoostValid($ship, $scanner, $turn, $levels, $surplus)
+    public static function scannerBoostValid(BaseShip $ship, ShipSystem $scanner, int $turn, int $levels, int $surplus): bool
     {
         if ($ship->faction !== "Pak'ma'ra Confederacy") return true;
         $battery = self::batteryCharge($ship);

@@ -73,7 +73,7 @@ class SatyraShield extends Shield implements DefensiveSystem{
         return $output;
     }
 	
-    public function setSystemDataWindow(int|string $turn): void{
+    public function setSystemDataWindow(int|string|null $turn): void{
 		parent::setSystemDataWindow($turn);
 		//$this->output = $this->baseOutput + $this->getBoostLevel($turn); //handled in front end
 		$this->data["Basic Strength"] = $this->baseOutput;    
@@ -194,7 +194,7 @@ class PlasmaSiegeCannon extends Weapon {
 			parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
 	}
 
-	public function setSystemDataWindow(int|string $turn): void{
+	public function setSystemDataWindow(int|string|null $turn): void{
 		parent::setSystemDataWindow($turn);
 			if (!isset($this->data["Special"])) {
 				$this->data["Special"] = '';
@@ -303,7 +303,7 @@ class PlasmaSiegeCannon extends Weapon {
 			parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
 	}
 
-        public function setSystemDataWindow(int|string $turn): void{			
+        public function setSystemDataWindow(int|string|null $turn): void{			
             parent::setSystemDataWindow($turn);        
 			if (!isset($this->data["Special"])) {
 				$this->data["Special"] = '';
@@ -401,7 +401,7 @@ class DirectEMine extends Weapon{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-		public function setSystemDataWindow(int|string $turn): void{
+		public function setSystemDataWindow(int|string|null $turn): void{
 			parent::setSystemDataWindow($turn);
 			if (!isset($this->data["Special"])) {
 				$this->data["Special"] = '';
@@ -1259,7 +1259,7 @@ class NeutronBlaster extends Weapon{
 		parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
 	}
  
-	public function setSystemDataWindow(int|string $turn): void{
+	public function setSystemDataWindow(int|string|null $turn): void{
 		parent::setSystemDataWindow($turn);   
 		if (!isset($this->data["Special"])) {
 			$this->data["Special"] = '';
@@ -1455,7 +1455,7 @@ class NeutronBlasterFtr extends Weapon{
             parent::__construct(0, 1, 0, $startArc, $endArc);
         }
 	
-        public function setSystemDataWindow(int|string $turn): void{
+        public function setSystemDataWindow(int|string|null $turn): void{
 			parent::setSystemDataWindow($turn);
 			$this->data["Special"] = 'Can fire in three modes depending on the turns charged. ';
 			$this->data["Special"] .= "<br>Rapid Fire: 1 turn, 2 shots of 1d6+6 damage, -2 per hex";  
@@ -1533,7 +1533,7 @@ class NeutronBeam extends Laser{
 
 	    public string $weaponClass = "Electromagnetic"; 
 	    
-		public function setSystemDataWindow(int|string $turn): void{
+		public function setSystemDataWindow(int|string|null $turn): void{
 			parent::setSystemDataWindow($turn); 
 			if (!isset($this->data["Special"])) {
 				$this->data["Special"] = '';
@@ -1713,7 +1713,7 @@ class PlasmaArray extends Plasma{
         public $displayName = "Fusion Bomb";
         public $iconPath = "EWNuclearTorpedo.png";
         public $range = 10;
-        public $distanceRange = 20;
+        public int $distanceRange = 20;
         public $loadingtime = 3;
 
 		public int $factionAge = 3; //Ancient
@@ -1745,7 +1745,7 @@ class PlasmaArray extends Plasma{
         
 	    //ignores half armor (as a Plasma weapon should!) - now handled by standard routines
     	
-		public function setSystemDataWindow(int|string $turn): void{
+		public function setSystemDataWindow(int|string|null $turn): void{
 			parent::setSystemDataWindow($turn);
 			if (!isset($this->data["Special"])) {
 				$this->data["Special"] = '';
@@ -1768,7 +1768,7 @@ class PlasmaArray extends Plasma{
         public $displayName = "Seeker Torpedo";
         public $iconPath = "TrekPhotonicTorpedo.png";
         public $range = 50;
-        public $distanceRange = 65;
+        public int $distanceRange = 65;
         public $loadingtime = 2;
 
 		public int $factionAge = 3; //Ancient
@@ -1798,7 +1798,7 @@ class PlasmaArray extends Plasma{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-		public function setSystemDataWindow(int|string $turn): void{
+		public function setSystemDataWindow(int|string|null $turn): void{
 			parent::setSystemDataWindow($turn);
 			if (!isset($this->data["Special"])) {
 				$this->data["Special"] = '';
@@ -1819,7 +1819,7 @@ class PlasmaArray extends Plasma{
         public $displayName = "Heavy Seeker Torpedo";
         public $iconPath = "HvySeekerTorp.png";
         public $range = 60;
-        public $distanceRange = 75;
+        public int $distanceRange = 75;
         public $loadingtime = 2;
 
 		public int $factionAge = 3; //Ancient
@@ -1849,7 +1849,7 @@ class PlasmaArray extends Plasma{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-		public function setSystemDataWindow(int|string $turn): void{
+		public function setSystemDataWindow(int|string|null $turn): void{
 			parent::setSystemDataWindow($turn);
 			if (!isset($this->data["Special"])) {
 				$this->data["Special"] = '';
@@ -1938,7 +1938,7 @@ class LaserCannonLance extends Raking{
 			parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 	
-        public function setSystemDataWindow(int|string $turn): void{
+        public function setSystemDataWindow(int|string|null $turn): void{
 			parent::setSystemDataWindow($turn);
 			$this->data["Special"] = 'Can fire as either a Heavy Laser or two Medium Laser Cannons.';
         }

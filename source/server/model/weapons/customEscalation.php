@@ -38,7 +38,7 @@ class EWParticleLance extends Raking{
 			parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 	
-        public function setSystemDataWindow(int|string $turn): void{
+        public function setSystemDataWindow(int|string|null $turn): void{
 			parent::setSystemDataWindow($turn);
 			$this->data["Special"] = 'Can fire as either a Particle Lance or two Particle Cannons.';
         }
@@ -285,7 +285,7 @@ class EWGatlingLaser extends Pulse{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function setSystemDataWindow(int|string $turn): void{
+        public function setSystemDataWindow(int|string|null $turn): void{
             parent::setSystemDataWindow($turn);
             $this->data["Special"] .= "<br>Uninterceptable";
         }
@@ -330,7 +330,7 @@ class EWHeavyGatlingLaser extends Pulse{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function setSystemDataWindow(int|string $turn): void{
+        public function setSystemDataWindow(int|string|null $turn): void{
             parent::setSystemDataWindow($turn);
             $this->data["Special"] .= "<br>Uninterceptable";
         }
@@ -389,7 +389,7 @@ class EWHeavyGatlingLaser extends Pulse{
             parent::__construct(0, 1, 0, $startArc, $endArc);
         }
 
-        public function setSystemDataWindow(int|string $turn): void{
+        public function setSystemDataWindow(int|string|null $turn): void{
 			parent::setSystemDataWindow($turn);
 			$this->data["Special"] = 'Laser. Uninterceptable. Able to intercept.';
         }
@@ -453,7 +453,7 @@ class EWHeavyGatlingLaser extends Pulse{
             parent::__construct(0, 1, 0, $startArc, $endArc);
         }
 
-        public function setSystemDataWindow(int|string $turn): void{
+        public function setSystemDataWindow(int|string|null $turn): void{
 			parent::setSystemDataWindow($turn);
 			$this->data["Special"] = 'Laser. Uninterceptable. Able to intercept ballistics.';
         }
@@ -658,7 +658,7 @@ class EWHeavyGatlingLaser extends Pulse{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-		public function setSystemDataWindow(int|string $turn): void{
+		public function setSystemDataWindow(int|string|null $turn): void{
             parent::setSystemDataWindow($turn);
             $this->data["Special"] = "Uninterceptable.";
         }
@@ -705,7 +705,7 @@ class EWHeavyGatlingLaser extends Pulse{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-		public function setSystemDataWindow(int|string $turn): void{
+		public function setSystemDataWindow(int|string|null $turn): void{
             parent::setSystemDataWindow($turn);
             $this->data["Special"] = "Uninterceptable.";
         }
@@ -746,7 +746,7 @@ class EWHeavyGatlingLaser extends Pulse{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 		
-		public function setSystemDataWindow(int|string $turn): void{
+		public function setSystemDataWindow(int|string|null $turn): void{
 		parent::setSystemDataWindow($turn);
 			$this->data["Special"] = 'Uninterceptable and can intercept.'; 
 		}
@@ -787,7 +787,7 @@ class EWHeavyGatlingLaser extends Pulse{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 		
-		public function setSystemDataWindow(int|string $turn): void{
+		public function setSystemDataWindow(int|string|null $turn): void{
 		parent::setSystemDataWindow($turn);
 			$this->data["Special"] = 'Uninterceptable and can intercept.'; 
 		}
@@ -910,7 +910,7 @@ class EWHeavyGatlingLaser extends Pulse{
             parent::__construct(0, 1, 0, $startArc, $endArc);
         }
 
-        public function setSystemDataWindow(int|string $turn): void{
+        public function setSystemDataWindow(int|string|null $turn): void{
 			parent::setSystemDataWindow($turn);
 			$this->data["Special"] = 'Plasma weapon: loses 1 damage per hex of distance. Ignores half of armor.';
         }
@@ -968,7 +968,7 @@ class EWHeavyGatlingLaser extends Pulse{
             parent::__construct(0, 1, 0, $startArc, $endArc);
         }
 
-        public function setSystemDataWindow(int|string $turn): void{
+        public function setSystemDataWindow(int|string|null $turn): void{
             parent::setSystemDataWindow($turn);
         }
 
@@ -1120,7 +1120,7 @@ class EWPlasmaMine extends Plasma{
 
         public bool $ballistic = true; //missile
         public $range = 30;
-        public $distanceRange = 30;
+        public int $distanceRange = 30;
         
         public $loadingtime = 3; // 1 turn
         public int|float $rangePenalty = 0;
@@ -1189,7 +1189,7 @@ class EWOMissileRack extends MissileLauncher
     public $name = "EWOMissileRack";
     public $displayName = "Class-O Missile Rack";
     public $range = 20;
-    public $distanceRange = 60;
+    public int $distanceRange = 60;
     public $loadingtime = 3;
     public $iconPath = "missile1.png";
 
@@ -1238,7 +1238,7 @@ class EWRocketLauncher extends Torpedo{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-        public function setSystemDataWindow(int|string $turn): void{
+        public function setSystemDataWindow(int|string|null $turn): void{
             parent::setSystemDataWindow($turn);
 			$this->data["Special"] = 'Benefits from offensive EW.';			
         }
@@ -1288,7 +1288,7 @@ class EWRangedRocketLauncher extends Torpedo{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-        public function setSystemDataWindow(int|string $turn): void{
+        public function setSystemDataWindow(int|string|null $turn): void{
             parent::setSystemDataWindow($turn);
 			$this->data["Special"] = 'Benefits from offensive EW.';			
         }
@@ -1337,7 +1337,7 @@ class EWDualRocketLauncher extends Torpedo{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-        public function setSystemDataWindow(int|string $turn): void{
+        public function setSystemDataWindow(int|string|null $turn): void{
             parent::setSystemDataWindow($turn);
 			$this->data["Special"] = 'Benefits from offensive EW.';			
         }
@@ -1386,7 +1386,7 @@ class EWRangedDualRocketLauncher extends Torpedo{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 	    
-        public function setSystemDataWindow(int|string $turn): void{
+        public function setSystemDataWindow(int|string|null $turn): void{
             parent::setSystemDataWindow($turn);
 			$this->data["Special"] = 'Benefits from offensive EW.';			
         }
@@ -1434,7 +1434,7 @@ class EWHeavyRocketLauncher extends Torpedo{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-        public function setSystemDataWindow(int|string $turn): void{
+        public function setSystemDataWindow(int|string|null $turn): void{
             parent::setSystemDataWindow($turn);
 			$this->data["Special"] = 'Benefits from offensive EW.';			
         }
@@ -1493,7 +1493,7 @@ class EWRangedDualHeavyRocketLauncher extends Torpedo{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 	    
-        public function setSystemDataWindow(int|string $turn): void{
+        public function setSystemDataWindow(int|string|null $turn): void{
             parent::setSystemDataWindow($turn);
 			$this->data["Special"] = 'Benefits from offensive EW.';			
         }
@@ -1551,7 +1551,7 @@ class EWLightPlasmaMine extends MissileFB
 	public $damage = 10;
     public $amount = 0;
     public $range = 15;
-    public $distanceRange = 15;
+    public int $distanceRange = 15;
     public int|float $hitChanceMod = 0;
     public $priority = 3;
 	public string $damageType = "Standard";
@@ -1607,7 +1607,7 @@ class EWLightPlasmaMine extends MissileFB
         
 	    //ignores half armor (as a Plasma weapon should!) - now handled by standard routines
     	
-		public function setSystemDataWindow(int|string $turn): void{
+		public function setSystemDataWindow(int|string|null $turn): void{
 			parent::setSystemDataWindow($turn);
 			if (!isset($this->data["Special"])) {
 				$this->data["Special"] = '';
@@ -1658,7 +1658,7 @@ class EWLightPlasmaMine extends MissileFB
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-		public function setSystemDataWindow(int|string $turn): void{
+		public function setSystemDataWindow(int|string|null $turn): void{
 			parent::setSystemDataWindow($turn);
 			if (!isset($this->data["Special"])) {
 				$this->data["Special"] = '';
@@ -1746,7 +1746,7 @@ class EWPulseTorpedo extends Pulse{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function setSystemDataWindow(int|string $turn): void{            
+        public function setSystemDataWindow(int|string|null $turn): void{            
             parent::setSystemDataWindow($turn);
 //            $this->data["Pulses"] = 'D2';            
 //			$this->data["Special"] .= '<br>Max 4 pulse. +1 per 25%';			
@@ -1820,7 +1820,7 @@ class EWGraviticTractingRod extends Weapon implements SpecialAbility {
         TractingRodHandler::addTractingRod($this);//so all Targeting Array are accessible together.
     }
 
-     public function setSystemDataWindow(int|string $turn): void{
+     public function setSystemDataWindow(int|string|null $turn): void{
         $this->data["Special"] = "Move Distance: each Tracting Rod rolls D3 at the start of Pre-Firing for its max movement range - shown on mouse over and in the targeting overlay.";
         $this->data["Special"] .= "<br>Only ONE Tracting Rod may affect a ship per turn, though more may be fired at it.";
         $this->data["Special"] .= "<br>Standard (S) mode: the rod with the largest Move Distance takes priority.";
@@ -2068,7 +2068,7 @@ class TractingRodHandler {
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-		public function setSystemDataWindow(int|string $turn): void{
+		public function setSystemDataWindow(int|string|null $turn): void{
 			parent::setSystemDataWindow($turn);
 			$this->data["Special"] = "Ignores armor and deactivates power using systems.";
 			$this->data["Special"] .= "<br>+4 to criticals and +2 to dropout rolls";
@@ -2158,7 +2158,7 @@ class TractingRodHandler {
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-		public function setSystemDataWindow(int|string $turn): void{
+		public function setSystemDataWindow(int|string|null $turn): void{
 			parent::setSystemDataWindow($turn);
 			$this->data["Special"] = "+3 to criticals and +2 to dropout rolls";
 		}
@@ -2271,7 +2271,7 @@ class ChoukaMineLauncher extends BallisticMineLauncher{
     ];
 	
     public $range = 30;
-    public $distanceRange = 60;   
+    public int $distanceRange = 60;   
     
 	//basic launcher data, before being modified by actual missiles
 	protected array $basicFC=array(0,0,0);
@@ -2295,7 +2295,7 @@ class ChoukaMineLauncher extends BallisticMineLauncher{
 		parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc, $magazine, $base); //Parent routines take care of the rest
 	}   
 	
-	public function setSystemDataWindow(int|string $turn): void{
+	public function setSystemDataWindow(int|string|null $turn): void{
 		parent::setSystemDataWindow($turn);
 		$this->data["Range"] = $this->range; //Don't need to display distanceRange like Missile Racks do :)
 		$this->data["Special"] = 'Available firing modes depend on ammo, tracked in Ammo Magazine system.';
@@ -2496,7 +2496,7 @@ class EWFlakBattery extends Weapon {
         $this->maxDamageArray[$this->firingMode] = $this->maxDamage;
     }
 
-    public function setSystemDataWindow(int|string $turn): void {
+    public function setSystemDataWindow(int|string|null $turn): void {
         parent::setSystemDataWindow($turn);
         if (!isset($this->data["Special"])) {
             $this->data["Special"] = '';
@@ -2547,7 +2547,7 @@ class EWFlakBattery extends Weapon {
 		    parent::onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder);	            
 		} //endof function onDamagedSystem
 
-    public function setSystemDataWindow(int|string $turn): void {
+    public function setSystemDataWindow(int|string|null $turn): void {
         parent::setSystemDataWindow($turn);
         if (!isset($this->data["Special"])) {
             $this->data["Special"] = '';
@@ -2594,7 +2594,7 @@ class EWFlakBattery extends Weapon {
 		    parent::onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder);	            
 		} //endof function onDamagedSystem
 
-    public function setSystemDataWindow(int|string $turn): void {
+    public function setSystemDataWindow(int|string|null $turn): void {
         parent::setSystemDataWindow($turn);
         if (!isset($this->data["Special"])) {
             $this->data["Special"] = '';

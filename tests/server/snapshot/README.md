@@ -62,7 +62,9 @@ advancing. Every player is played by the CPU opponent's deciders (the same order
 
     docker exec -w /usr/src/current fieryvoid-php-1 php tests/server/snapshot/record.php <name> <gameid> [turns] [seed]
 
-It stops at Initial Orders of the turn `turns` (default 1) after the one the game is in. Commit
+It stops at Initial Orders of the turn `turns` (default 1) after the one the game is in. `FV_CPU_LEVEL=hard` plays the
+deciders at another level (stored in scenario.json). For the strict-types conversion, record against the pre-typing tree:
+`FV_SNAPSHOT_ROOT=<repo>/tools/strict-types/base` (the Docker config is read from this checkout). Commit
 `games/<name>/` whole. To record a game again later the game has to be back where it was: restore it from a dump
 (tests/client/data) first.
 
@@ -82,6 +84,10 @@ It stops at Initial Orders of the turn `turns` (default 1) after the one the gam
 | game4486-plasma | 4486 "Plasma Test", turn 2 -> 3 | Medium, Heavy and Mega Plasma, Pak'ma'ra Plasma Web, Fuser, Particle Cannon, Twin Array, missile rack S |
 | game4491-ion | 4491 "Ion Test", turn 4 -> 5 | Ion Cannon, Ion Torpedo, Dual Ion Bolter, Ionic Laser, Rad Cannon, MagGun, Energy Mine, Heavy Laser, Light Pulse |
 | game4514-brakiri | 4514 "Grav Officer Test", turn 3 -> 4 | Graviton Beam and Pulsar, Gravitic Bolt, Fusion Cannon, Heavy Fusion Cannon, Fusion Agitator, Molecular Disruptor and Flayer |
+| game990006-nebula | 990006 "ST Nebula KorLyan Orieni" (made by the server's own createGame / lobby submit, fleets by FleetComposer), turn 1 Deployment -> 3, CPU level hard | Nebula and Gravity Well rules (the well's pre-firing ramming), Kor-Lyan missile racks, Limpet Bore, Proximity Laser, Orieni Gatlings, Templar fighters |
+| game990008-emstorm | 990008 "ST EMStorm" (Torata vs Gaim), turn 1 Deployment -> 3, hard | EM Storm and asteroids rules |
+| game990010-officers | 990010 "ST Officers" (Cascor vs Grome, each unit with an officer and two enhancements), turn 1 Deployment -> 3 | Officers (Ion Technician, Matter Weapons Expert), Improved Reactor / Engine |
+| game990011-minors | 990011 "ST Minors" (Abbai vs Markab, officers and enhancements), turn 1 Deployment -> 3 | Moons rule, Laser Technician, Technician |
 
 ## Class snapshots (every ship class)
 

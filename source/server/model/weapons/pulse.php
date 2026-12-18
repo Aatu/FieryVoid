@@ -19,7 +19,7 @@ class Pulse extends Weapon{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function setSystemDataWindow(int|string $turn): void{     
+        public function setSystemDataWindow(int|string|null $turn): void{     
             parent::setSystemDataWindow($turn);
 			$this->data["Special"] = 'Pulse mode: D'.$this->useDie;
 			if($this->fixedBonusPulses > 0){
@@ -83,7 +83,7 @@ class EnergyPulsar extends Pulse{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 	
-        public function setSystemDataWindow(int|string $turn): void{            
+        public function setSystemDataWindow(int|string|null $turn): void{            
             parent::setSystemDataWindow($turn);
             //$this->data["Pulses"] = 'D 2';
         }
@@ -175,7 +175,7 @@ class QuadPulsar extends Pulse{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function setSystemDataWindow(int|string $turn): void{            
+        public function setSystemDataWindow(int|string|null $turn): void{            
             parent::setSystemDataWindow($turn);
             //$this->data["Pulses"] = 'D 3';            
         }
@@ -300,7 +300,7 @@ class QuadPulsar extends Pulse{
             parent::__construct(0, 1, 0, $startArc, $endArc);
         }
         
-        public function setSystemDataWindow(int|string $turn): void{
+        public function setSystemDataWindow(int|string|null $turn): void{
             parent::setSystemDataWindow($turn);
         }
 
@@ -362,7 +362,7 @@ class QuadPulsar extends Pulse{
             }		
 		}
         
-        public function setSystemDataWindow(int|string $turn): void{
+        public function setSystemDataWindow(int|string|null $turn): void{
 			parent::setSystemDataWindow($turn);
 			$this->data["Special"] = 'Fully armed: d5 +1/15 %, max. 7 pulses';
 			$this->data["Special"] .= '<br>1 turn: d3 pulses, no volley count bonus';
@@ -443,7 +443,7 @@ class QuadPulsar extends Pulse{
 
         }
 
-        public function setSystemDataWindow(int|string $turn): void{
+        public function setSystemDataWindow(int|string|null $turn): void{
             parent::setSystemDataWindow($turn);
         }
 
@@ -493,7 +493,7 @@ class QuadPulsar extends Pulse{
         }
         
 	    
-        public function setSystemDataWindow(int|string $turn): void{            
+        public function setSystemDataWindow(int|string|null $turn): void{            
             parent::setSystemDataWindow($turn);		
             $this->data["Special"] = "Fires three shots.";
             $this->data["Special"] .= "<br>Can use 'Split' Firing Mode to target shots separately, but all shots must be against the same unit.";		    
@@ -571,7 +571,7 @@ class QuadPulsar extends Pulse{
         }
         
 	    
-        public function setSystemDataWindow(int|string $turn): void{            
+        public function setSystemDataWindow(int|string|null $turn): void{            
             parent::setSystemDataWindow($turn);		
 			$this->data["Special"] = "Fires d6 separate shots (actual number rolled at firing resolution).";
 			$this->data["Special"] .= "<br>When fired defensively, a single Scattergun cannot engage the same incoming shot twice (even ballistic one).";
@@ -605,7 +605,7 @@ class QuadPulsar extends Pulse{
 	} //endof function beforeFiringOrderResolution
         
 	    /*return 0 if given fire order was already intercepted by this weapon - this should prevent such assignment*/
-	public function getInterceptionMod($gamedata, $intercepted)
+	public function getInterceptionMod(TacGamedata $gamedata, FireOrder $intercepted): int
 	{
 		$wasIntercepted = false;
 		$interceptMod = 0;
@@ -620,7 +620,7 @@ class QuadPulsar extends Pulse{
 	}//endof  getInterceptionMod
         
 	//on weapon being ordered to intercept - note which shot (fireorder, actually) was intercepted!
-	public function fireDefensively($gamedata, $interceptedWeapon): void
+	public function fireDefensively(TacGamedata $gamedata, FireOrder $interceptedWeapon): void
 	{
 		parent::fireDefensively($gamedata, $interceptedWeapon);
 		$this->alreadyIntercepted[] = $interceptedWeapon;
@@ -664,7 +664,7 @@ class LightScattergun extends ScatterGun{
 		parent::__construct(0, 1, 0, $startArc, $endArc);
 	}    
 		
-	public function setSystemDataWindow(int|string $turn): void{
+	public function setSystemDataWindow(int|string|null $turn): void{
 		parent::setSystemDataWindow($turn);
 			$this->data["Special"] = "Fires d3 separate shots (actual number rolled at firing resolution).";
 			$this->data["Special"] .= "<br>When fired defensively, a single Scattergun cannot engage the same incoming shot twice (even ballistic one).";
@@ -900,7 +900,7 @@ class PulseAccelerator extends Pulse{
 		}
 	}
 
-	public function setSystemDataWindow(int|string $turn): void{
+	public function setSystemDataWindow(int|string|null $turn): void{
 		parent::setSystemDataWindow($turn);
 		$this->data["Special"] = 'Volley count bonus: +1/25% . Number of pulses varies with loading time:';
 		$this->data["Special"] .= '<br>1 turn: 1 base hit, max. 2 hits';
@@ -975,7 +975,7 @@ class PulseAccelerator extends Pulse{
 			return $toReturn; 		
 		}	
 
-        public function setSystemDataWindow(int|string $turn): void{    
+        public function setSystemDataWindow(int|string|null $turn): void{    
             parent::setSystemDataWindow($turn);      
             if (!isset($this->data["Special"])) {
                 $this->data["Special"] = '';
@@ -1053,7 +1053,7 @@ class PulseAccelerator extends Pulse{
 		}
         
 	    
-        public function setSystemDataWindow(int|string $turn): void{            
+        public function setSystemDataWindow(int|string|null $turn): void{            
             parent::setSystemDataWindow($turn);		
 		$this->data["Special"] = "Always fires three pulses.";
         }
@@ -1126,7 +1126,7 @@ class UltraPulseCannon extends Pulse{
 		parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
 	}
 
-	public function setSystemDataWindow(int|string $turn): void{
+	public function setSystemDataWindow(int|string|null $turn): void{
 		parent::setSystemDataWindow($turn);
 		$this->data["Special"] = 'Pulse characterstics vary depending on Firing Mode:';
 		$this->data["Special"] .= '<br> - HEAVY: 24 Damage, D3 Pulses, 20% grouping, Max. Pulses: 6';
@@ -1238,7 +1238,7 @@ class VolleyLaser extends Pulse{
         }
 		
 		
-        public function setSystemDataWindow(int|string $turn): void
+        public function setSystemDataWindow(int|string|null $turn): void
         {
             parent::setSystemDataWindow($turn);
 			if (!isset($this->data["Special"])) {
@@ -1592,7 +1592,7 @@ class ChromaticPulseDriver extends Pulse {
 
     /* -- Display --------------------------------------------------------------------------- */
 
-    public function setSystemDataWindow(int|string $turn): void{
+    public function setSystemDataWindow(int|string|null $turn): void{
         $this->applyChargeProfile();
         /* A scan is ONE shot. Set before the parent call so the per-mode loop inside
            Weapon::setSystemDataWindow picks it up, and republished in stripForJson so the live

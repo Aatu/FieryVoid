@@ -113,7 +113,7 @@ class FighterMissions
 	     entry dated $turn, !free  -> CHANGING: no mission effects, -60 Ini, the new mission from $turn + 1
 	     otherwise                 -> that entry's mission (and key ship, for CSP)
 	   Returns array('m' => id, 'k' => key ship id or 0, 'changing' => bool, 'to' => the mission being changed to). */
-	public static function missionOn(?BaseShip $flight, int $turn): array{
+	public static function missionOn(?BaseShip $flight, ?int $turn): array{
 		$e = ($flight instanceof FighterFlight) ? self::latest($flight, $turn) : null;
 		if ($e === null) return array('m' => 'NONE', 'k' => 0, 'changing' => false, 'to' => null);
 		if ($e['t'] === (int)$turn && !$e['f']) return array('m' => 'NONE', 'k' => 0, 'changing' => true, 'to' => $e['m']);

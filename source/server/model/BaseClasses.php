@@ -167,11 +167,11 @@ class MovementOrder{
     public $requiredThrust = array(0, 0, 0, 0, 0); //0:any, 1:front, 2:rear, 3:left, 4:right;
     public $assignedThrust = array();
     public bool $commit = true;
-    public $turn = null;
+    public ?int $turn = null;
     public bool $forced = false;
     
     
-    function __construct($id, $type, OffsetCoordinate $position, $xOffset, $yOffset, $speed, $heading, $facing, $pre, $turn, $value, $at_initiative){
+    function __construct(?int $id, string $type, OffsetCoordinate $position, int $xOffset, int $yOffset, int|float $speed, $heading, $facing, int|bool $pre, int|string|null $turn, int|float|string $value, int $at_initiative){
         $this->id = (int)$id;
         $this->position = $position;
         $this->type = $type;
@@ -247,7 +247,7 @@ class DamageEntry{
 	public int|bool|null $undestroyed = null;//for self-repair - add ability to restore sdestroyed system to function
     public ?string $damageclass = null;
     
-    function __construct(int $id, ?int $shipid, int|string|null $gameid, int|string $turn, ?int $systemid, int|float $damage, int|float $armour, int $shields, ?int $fireorderid, int|bool $destroyed, int|bool $undestroyed, string $pubnotes, ?string $damageclass = null, ?int $shooterid = null, ?int $weaponid = null){
+    function __construct(int $id, ?int $shipid, int|string|null $gameid, int|string|null $turn, ?int $systemid, int|float $damage, int|float $armour, int $shields, ?int $fireorderid, int|bool $destroyed, int|bool $undestroyed, string $pubnotes, ?string $damageclass = null, ?int $shooterid = null, ?int $weaponid = null){
         $this->id = $id;
         $this->shipid = $shipid;
         $this->gameid = $gameid;
@@ -274,7 +274,7 @@ class EWentry{
     
     public $id, $shipid, $turn, $type, $amount, $targetid;
     
-    function __construct(int $id, ?int $shipid, int $turn, string $type, int $amount, int $targetid){
+    function __construct(int $id, ?int $shipid, ?int $turn, string $type, int $amount, int $targetid){
          $this->id = $id;
          $this->shipid = $shipid;
          $this->turn = $turn;
@@ -333,7 +333,7 @@ class FireOrder{
         ?int $targetid, 
         ?int $weaponid, 
         int $calledid, 
-        int|string $turn, 
+        int|string|null $turn, 
         int|string $firingmode, 
         int|float $needed = 0, 
         int $rolled = 0, 
@@ -391,7 +391,7 @@ class PowerManagementEntry{
 class Ballistic{
     public $fireOrderId, $position, $id, $facing, $targetposition, $targetid, $shooterid, $weaponid, $shots;
         
-    function __construct($id, $fireid, $position, $facing, $targetpos, $targetid, $shooterid, $weaponid, $shots){
+    function __construct(int $id, int $fireid, array $position, $facing, ?array $targetpos, int $targetid, int $shooterid, int $weaponid, int $shots){
         $this->id = (int)$id;
         $this->fireOrderId = (int)$fireid;
         $this->facing = (int)$facing;

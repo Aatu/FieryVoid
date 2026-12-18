@@ -3448,7 +3448,7 @@ class Enhancements{
 		/*modifies data for stripForJSON method of ship 
 	     - for modifications that do require such additional modification (most do not! Essentially ship attributes do, system modifications do not or are handled separately)
 	   */
-	   private static function addShipEnhancementsForJSON($ship, $strippedShip){
+	   private static function addShipEnhancementsForJSON(BaseShip $ship, stdClass $strippedShip): stdClass{
 		   	foreach($ship->enhancementOptions as $entry){ //ID,readableName,numberTaken,limit,price,priceStep
 				$enhID = $entry[0];
 				$enhCount = $entry[2];
@@ -3543,7 +3543,7 @@ class Enhancements{
 	   
 	  /*modifies data for stripForJSON method of unit - splitting into separate methods for fighter and ship
 	  */
-	  public static function addUnitEnhancementsForJSON($ship, $strippedShip){
+	  public static function addUnitEnhancementsForJSON(BaseShip $ship, stdClass $strippedShip): stdClass{
 		if($ship instanceof FighterFlight){
 			$strippedShip = Enhancements::addFighterEnhancementsForJSON($ship, $strippedShip);
 		}else{
@@ -4061,7 +4061,7 @@ class Enhancements{
 	   above it stay public, exactly as they always were.
 	   ⚠️ This hides the LABEL, not the fact - §6.3 still applies. Several of the enhanced stat
 	   values must reach the enemy for their own hit-chance and damage previews to be right. */
-	public static function stripSystemEnhancementSummary($tooltip){
+	public static function stripSystemEnhancementSummary(string $tooltip): string{
 		if($tooltip === '' || strpos($tooltip, self::SYS_ENH_SUMMARY_PREFIX) === false) return $tooltip;
 		$kept = array();
 		foreach(explode('<br>', $tooltip) as $line){
@@ -4176,7 +4176,7 @@ class Enhancements{
 
 	/* Would this system be OFFERED this one enhancement? systemEnhancementsFor's question for a single id -
 	   Officers::pickPlacedPosts asks it of every bought officer row, so a doctored row buys nothing. */
-	public static function systemEnhancementOffered($ship, $system, $enhID){
+	public static function systemEnhancementOffered(BaseShip $ship, ShipSystem $system, string $enhID): bool{
 		if(!isset(self::$systemEnhancementRegistry[$enhID])) return false;
 		return in_array($enhID, self::systemEnhancementsFor($ship, $system), true);
 	}

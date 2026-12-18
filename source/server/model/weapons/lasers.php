@@ -13,7 +13,7 @@
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-		public function setSystemDataWindow(int|string $turn): void{
+		public function setSystemDataWindow(int|string|null $turn): void{
 			parent::setSystemDataWindow($turn);
 			if ($this->raking != 10) {//inform about non-standard rake size
 				$this->data["Special"] = "Does ".$this->raking." damage per rake.";
@@ -27,7 +27,7 @@
     class Laser extends Raking{
         public bool $uninterceptable = true;
 				
-		public function setSystemDataWindow(int|string $turn): void{
+		public function setSystemDataWindow(int|string|null $turn): void{
 			parent::setSystemDataWindow($turn);
             if (!isset($this->data["Special"])) {
                 $this->data["Special"] = '';
@@ -369,7 +369,7 @@
 			return $strippedSystem;
 		}	            
 
-		public function setSystemDataWindow(int|string $turn): void{
+		public function setSystemDataWindow(int|string|null $turn): void{
 		parent::setSystemDataWindow($turn);
 			$this->data["Special"] = 'Uninterceptable.';
 			$this->data["Special"] .= '<br>Can also fire in Piercing Mode.';			
@@ -498,7 +498,7 @@
                 parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
             }
 
-            public function setSystemDataWindow(int|string $turn): void{
+            public function setSystemDataWindow(int|string|null $turn): void{
             parent::setSystemDataWindow($turn);
                 $this->data["Special"] = 'Uninterceptable.';
                 $this->data["Special"] .= '<br>Can also fire in Piercing Mode.';
@@ -715,7 +715,7 @@
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-		public function setSystemDataWindow(int|string $turn): void{
+		public function setSystemDataWindow(int|string|null $turn): void{
 		parent::setSystemDataWindow($turn);
 			$this->data["Special"] = 'Uninterceptable.';
 			$this->data["Special"] .= '<br>Can also fire in Piercing Mode.';
@@ -942,7 +942,7 @@
             }
 
 
-            public function setSystemDataWindow(int|string $turn): void{
+            public function setSystemDataWindow(int|string|null $turn): void{
             parent::setSystemDataWindow($turn);
                 $this->data["Special"] = 'Uninterceptable. Can fire in Piercing mode.';
 				$this->data["Special"] .= "<br>" . $this->raking . "-point rakes.";
@@ -990,7 +990,7 @@
             }
 
 
-            public function setSystemDataWindow(int|string $turn): void{
+            public function setSystemDataWindow(int|string|null $turn): void{
             parent::setSystemDataWindow($turn);
                 $this->data["Special"] = 'Uninterceptable. Can fire in Piercing mode.';
 				$this->data["Special"] .= "<br>" . $this->raking . "-point rakes.";
@@ -1138,7 +1138,7 @@ class CustomStrikeLaser extends Weapon{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 		
-        public function setSystemDataWindow(int|string $turn): void
+        public function setSystemDataWindow(int|string|null $turn): void
         {
             parent::setSystemDataWindow($turn);
 			if (!isset($this->data["Special"])) {
@@ -1220,7 +1220,7 @@ class CustomStrikeLaser extends Weapon{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 		
-		public function setSystemDataWindow(int|string $turn): void{
+		public function setSystemDataWindow(int|string|null $turn): void{
 		parent::setSystemDataWindow($turn);
 			$this->data["Special"] = 'Uninterceptable.'; 
 			$this->data["Special"] .= '<br>Cannot penetrate to PRIMARY when hitting outer section.';
@@ -1266,7 +1266,7 @@ class CustomStrikeLaser extends Weapon{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 		
-		public function setSystemDataWindow(int|string $turn): void{
+		public function setSystemDataWindow(int|string|null $turn): void{
 		parent::setSystemDataWindow($turn);
 			$this->data["Special"] = 'Uninterceptable.';
 			$this->data["Special"] .= '<br>Cannot penetrate to PRIMARY when hitting outer section.';
@@ -1396,7 +1396,7 @@ class LaserAccelerator extends Laser{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 	    
-		public function setSystemDataWindow(int|string $turn): void{
+		public function setSystemDataWindow(int|string|null $turn): void{
 			parent::setSystemDataWindow($turn); 
 			if (!isset($this->data["Special"])) {
 				$this->data["Special"] = '';
@@ -1514,7 +1514,7 @@ class LaserAccelerator extends Laser{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function setSystemDataWindow(int|string $turn): void{
+        public function setSystemDataWindow(int|string|null $turn): void{
             //$this->data["Special"] = '<br>Armor counts as double.';
             $this->data["Special"] = "<br>Armor is doubled, and damage from turn of firing doubled for criticals/dropout rolls.";
             $this->data["Special"] .= "<br>Forces a critical roll even if armor is not penetrated.";
@@ -1764,7 +1764,7 @@ class LaserAccelerator extends Laser{
         public string $damageType = "Standard";
         public string $weaponClass = "Laser"; 
 
-		public function setSystemDataWindow(int|string $turn): void{
+		public function setSystemDataWindow(int|string|null $turn): void{
 		parent::setSystemDataWindow($turn);
 			$this->data["Special"] = 'Uninterceptable.'; 
 			$this->data["Special"] .= '<br>Cannot penetrate to PRIMARY when hitting outer section.';
@@ -1799,7 +1799,7 @@ class LaserAccelerator extends Laser{
         public $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals 
 
 
-		public function setSystemDataWindow(int|string $turn): void{
+		public function setSystemDataWindow(int|string|null $turn): void{
 		parent::setSystemDataWindow($turn);
 			$this->data["Special"] = 'Uninterceptable.'; 
 		}
@@ -1823,7 +1823,7 @@ class UnreliableBattleLaser extends BattleLaser{
 
 	protected $misfire2;
 
-    public function setSystemDataWindow(int|string $turn): void{
+    public function setSystemDataWindow(int|string|null $turn): void{
 		parent::setSystemDataWindow($turn);
 		$this->data["Special"] .= "<br>This Battle Laser is prone to misfires."; 
 		$this->data["Special"] .= "<br>10% chance of misfire and doing no damage."; 
@@ -1913,7 +1913,7 @@ class PhotonicPrismBeam extends Weapon {
 		parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
 	}
 
-	public function setSystemDataWindow(int|string $turn): void {
+	public function setSystemDataWindow(int|string|null $turn): void {
 		parent::setSystemDataWindow($turn);
 		if (!isset($this->data["Special"])) {
 			$this->data["Special"] = '';
@@ -2062,7 +2062,7 @@ class PhotonicPrismBeam extends Weapon {
             parent::__construct(0, 1, 0, $startArc, $endArc);
         }
 	
-        public function setSystemDataWindow(int|string $turn): void{
+        public function setSystemDataWindow(int|string|null $turn): void{
             parent::setSystemDataWindow($turn);
             $this->data["Special"] = "May fire 3 basic shots or combined into one more powerful shot:";
             $this->data["Special"] .= "<br> Individual shots: 1d10+4 damage, -10/hex";

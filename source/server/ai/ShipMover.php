@@ -110,7 +110,7 @@ class ShipMover
     const DIR_STBD = 4;
 
     private ?BaseShip $ship = null;
-    private $turn = null;
+    private ?int $turn = null;
     private ?int $atInitiative = null;
 
     /* Every movement row the ship was loaded with, then the ones plotted here - plain arrays in
@@ -125,7 +125,7 @@ class ShipMover
     //id => array('id', 'direction', 'output', 'half', 'fti', 'dead')
     private array $thrusters = array();
 
-    private $engineThrust = 0;      //the turn's thrust before any of this turn's rows are paid
+    private int $engineThrust = 0;      //the turn's thrust before any of this turn's rows are paid
     private int $engineBoost = 0;       //...of which this turn's engine boost (a Hard bot's power, stage T5f-4): gone next turn
     private bool $adrift = false;
     private bool $engineDestroyed = false;
@@ -714,7 +714,7 @@ class ShipMover
 
     /* The engine's thrust for a turn as next turn should have it: this turn's, without this turn's engine boost (stage T5f-5 - what an
        extended turn begun now must leave owed at most, or the page cancels it next turn for want of thrust). A judgement aid. */
-    public function thrustNextTurn()
+    public function thrustNextTurn(): int
     {
         return max(0, $this->engineThrust - $this->engineBoost);
     }
@@ -1006,7 +1006,7 @@ class ShipMover
     }
 
     //The plainest-first search of enumerate() and enumerateOverthrust(): $queue's movers, and every mover they lead to, until done.
-    private function search(SplPriorityQueue $queue, array &$plans, array &$seen, &$serial, int $limit, int|float $deadline, ?array &$seeds): void
+    private function search(SplPriorityQueue $queue, array &$plans, array &$seen, &$serial, int $limit, int|float|null $deadline, ?array &$seeds): void
     {
         $expanded = 0;
         while (!$queue->isEmpty() && count($plans) < $limit && $expanded < $limit * 12) {
@@ -1272,7 +1272,7 @@ class ShipMover
        advances (Movement::setPreturnMovementStatusForShip: isPivoting*, isRolling - which flips rolled - and isRolled, from this turn's
        end), then the page's forced pivot. Split out of extendedPayableNextTurn (its cancel test asks it) for G1 (2026-11-27): Hard's
        accelerator timing forecasts an enemy's NEXT move from it (forNextTurn). */
-    public function nextTurnMover()
+    public function nextTurnMover(): ShipMover
     {
         $pivoting = $this->isPivoting();
         $rolling = $this->isRolling();
@@ -1305,7 +1305,7 @@ class ShipMover
        page's activation played on it (the forced pivot, then an owed extended turn it can no longer complete cancelled). Null for a
        unit ShipMover never plots (unsupportedHullReason), or one riding another (a host moves since M1/M14 Task 7, its riders with it),
        destroyed or off the board. A forecast's tool, never a plan to submit: no row of it is ever posted. */
-    public static function forNextTurn($ship, TacGamedata $gamedata)
+    public static function forNextTurn(BaseShip $ship, TacGamedata $gamedata): ?ShipMover
     {
         if (self::unsupportedHullReason($ship) !== null || !empty($ship->attached)) return null;
         if ($ship->isDestroyed() || !$ship->getLastMovement()) return null;
@@ -2434,7 +2434,7 @@ class ShipMover
     }
 
     //getExtendedTurnStart: this turn's begin row, or null
-    private function extendedStart()
+    private function extendedStart(): ?array
     {
         for ($i = $this->turnStart, $n = count($this->rows); $i < $n; $i++) {
             $row = $this->rows[$i];
@@ -2917,7 +2917,7 @@ class ShipMover
 
     /* An extended turn's BEGIN (doBeginExtendedTurn / setExtendedTurn): never paid in full - a quarter of the whole at least, a point
        short of it at most (D2, D3) - and its value the snapshot of what that payment leaves owed, by role. */
-    private function takePostedBegin($index)
+    private function takePostedBegin(int $index): bool
     {
         $differs = $this->differsFromPosted($index, false);
         if ($differs !== null) return $this->judgedRefusal($differs, 'geometry');

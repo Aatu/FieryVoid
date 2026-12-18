@@ -1,0 +1,308 @@
+[
+    {
+        "do": "submit",
+        "userid": 3,
+        "turn": 1,
+        "phase": -1,
+        "activeship": -1,
+        "status": "",
+        "ships": "[{\"phpclass\":\"TorataHeltakaCLogPods\",\"userid\":3,\"team\":1,\"slot\":1,\"id\":878277,\"name\":\"Heltaka Logistics Cruiser (w/Cargo Pods) 1 0\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[{\"id\":-1,\"type\":\"deploy\",\"position\":{\"q\":-9,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":0,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false}],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"TorataAtlacCRV\",\"userid\":3,\"team\":1,\"slot\":1,\"id\":878278,\"name\":\"Atlac Corvette 1 1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[{\"id\":-1,\"type\":\"deploy\",\"position\":{\"q\":-9,\"r\":-2},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":0,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false}],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]}]"
+    },
+    {
+        "do": "poll",
+        "userid": 3
+    },
+    {
+        "do": "poll",
+        "userid": 4
+    },
+    {
+        "do": "submit",
+        "userid": 4,
+        "turn": 1,
+        "phase": -1,
+        "activeship": -1,
+        "status": "",
+        "ships": "[{\"phpclass\":\"gaimTracha\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878284,\"name\":\"Tracha Troop Transport 1 1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[{\"id\":-1,\"type\":\"deploy\",\"position\":{\"q\":9,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":0,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false}],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"gaimMoor\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878283,\"name\":\"Moor Torpedo Destroyer 1 0\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[{\"id\":-1,\"type\":\"deploy\",\"position\":{\"q\":9,\"r\":-2},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":0,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false}],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]}]"
+    },
+    {
+        "do": "poll",
+        "userid": 3
+    },
+    {
+        "do": "poll",
+        "userid": 4
+    },
+    {
+        "do": "submit",
+        "userid": 3,
+        "turn": 1,
+        "phase": 1,
+        "activeship": -1,
+        "status": "",
+        "ships": "[{\"phpclass\":\"TorataHeltakaCLogPods\",\"userid\":3,\"team\":1,\"slot\":1,\"id\":878277,\"name\":\"Heltaka Logistics Cruiser (w/Cargo Pods) 1 0\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[{\"shipid\":878277,\"turn\":1,\"type\":\"OEW\",\"amount\":2,\"targetid\":878284},{\"shipid\":878277,\"turn\":1,\"type\":\"DEW\",\"amount\":2,\"targetid\":-1}],\"systems\":{\"7\":{\"id\":7,\"power\":[{\"id\":null,\"shipid\":878277,\"systemid\":7,\"type\":1,\"turn\":1,\"amount\":0}]},\"3\":{\"id\":3,\"power\":[{\"id\":null,\"shipid\":878277,\"systemid\":3,\"type\":2,\"turn\":1,\"amount\":1}]}},\"enhancementOptions\":[]},{\"phpclass\":\"TorataAtlacCRV\",\"userid\":3,\"team\":1,\"slot\":1,\"id\":878278,\"name\":\"Atlac Corvette 1 1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[{\"shipid\":878278,\"turn\":1,\"type\":\"OEW\",\"amount\":1,\"targetid\":878284},{\"shipid\":878278,\"turn\":1,\"type\":\"DEW\",\"amount\":2,\"targetid\":-1}],\"systems\":{\"7\":{\"id\":7,\"power\":[{\"id\":null,\"shipid\":878278,\"systemid\":7,\"type\":1,\"turn\":1,\"amount\":0}]},\"8\":{\"id\":8,\"power\":[{\"id\":null,\"shipid\":878278,\"systemid\":8,\"type\":1,\"turn\":1,\"amount\":0}]},\"9\":{\"id\":9,\"power\":[{\"id\":null,\"shipid\":878278,\"systemid\":9,\"type\":1,\"turn\":1,\"amount\":0}]}},\"enhancementOptions\":[]}]"
+    },
+    {
+        "do": "poll",
+        "userid": 3
+    },
+    {
+        "do": "poll",
+        "userid": 4
+    },
+    {
+        "do": "submit",
+        "userid": 4,
+        "turn": 1,
+        "phase": 1,
+        "activeship": -1,
+        "status": "",
+        "ships": "[{\"phpclass\":\"gaimTracha\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878284,\"name\":\"Tracha Troop Transport 1 1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[{\"shipid\":878284,\"turn\":1,\"type\":\"DEW\",\"amount\":5,\"targetid\":-1}],\"systems\":{\"5\":{\"id\":5,\"power\":[{\"id\":null,\"shipid\":878284,\"systemid\":5,\"type\":1,\"turn\":1,\"amount\":0}]},\"10\":{\"id\":10,\"fireOrders\":[{\"id\":-1,\"type\":\"ballistic\",\"shooterid\":878284,\"targetid\":878277,\"weaponid\":10,\"calledid\":-1,\"turn\":1,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"ballistic\"}]},\"14\":{\"id\":14,\"fireOrders\":[{\"id\":-1,\"type\":\"ballistic\",\"shooterid\":878284,\"targetid\":878277,\"weaponid\":14,\"calledid\":-1,\"turn\":1,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"ballistic\"}]}},\"enhancementOptions\":[]},{\"phpclass\":\"gaimMoor\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878283,\"name\":\"Moor Torpedo Destroyer 1 0\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[{\"shipid\":878283,\"turn\":1,\"type\":\"DEW\",\"amount\":2,\"targetid\":-1}],\"systems\":{\"21\":{\"id\":21,\"power\":[{\"id\":null,\"shipid\":878283,\"systemid\":21,\"type\":1,\"turn\":1,\"amount\":0}]},\"13\":{\"id\":13,\"fireOrders\":[{\"id\":-1,\"type\":\"ballistic\",\"shooterid\":878283,\"targetid\":878277,\"weaponid\":13,\"calledid\":-1,\"turn\":1,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"ballistic\"}]},\"14\":{\"id\":14,\"fireOrders\":[{\"id\":-1,\"type\":\"ballistic\",\"shooterid\":878283,\"targetid\":878277,\"weaponid\":14,\"calledid\":-1,\"turn\":1,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"ballistic\"}]},\"15\":{\"id\":15,\"fireOrders\":[{\"id\":-1,\"type\":\"ballistic\",\"shooterid\":878283,\"targetid\":878277,\"weaponid\":15,\"calledid\":-1,\"turn\":1,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"ballistic\"}]}},\"enhancementOptions\":[]}]"
+    },
+    {
+        "do": "poll",
+        "userid": 3
+    },
+    {
+        "do": "poll",
+        "userid": 4
+    },
+    {
+        "do": "submit",
+        "userid": 4,
+        "turn": 1,
+        "phase": 2,
+        "activeship": 878284,
+        "status": "",
+        "ships": "[{\"phpclass\":\"gaimTracha\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878284,\"name\":\"Tracha Troop Transport 1 1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[{\"id\":-1,\"type\":\"turnleft\",\"position\":{\"q\":9,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":2,\"facing\":2,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[0,null,2,null,2],\"assignedThrust\":[null,null,null,null,null,null,null,null,null,1,null,null,2,1],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":9,\"r\":-1},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":2,\"facing\":2,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":8,\"r\":-2},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":2,\"facing\":2,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":8,\"r\":-3},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":2,\"facing\":2,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":7,\"r\":-4},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":2,\"facing\":2,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":7,\"r\":-5},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":2,\"facing\":2,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false}],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"gaimMoor\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878283,\"name\":\"Moor Torpedo Destroyer 1 0\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]}]"
+    },
+    {
+        "do": "poll",
+        "userid": 3
+    },
+    {
+        "do": "poll",
+        "userid": 4
+    },
+    {
+        "do": "submit",
+        "userid": 3,
+        "turn": 1,
+        "phase": 2,
+        "activeship": 878277,
+        "status": "",
+        "ships": "[{\"phpclass\":\"TorataHeltakaCLogPods\",\"userid\":3,\"team\":1,\"slot\":1,\"id\":878277,\"name\":\"Heltaka Logistics Cruiser (w/Cargo Pods) 1 0\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":-8,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":2,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":-7,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":2,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":-6,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":2,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":-5,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":2,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"turnright\",\"position\":{\"q\":-5,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":1,\"facing\":1,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":2,\"requiredThrust\":[1,null,3,3,null],\"assignedThrust\":[null,null,null,null,null,null,null,null,null,1,null,null,null,null,2,2,null,3,null,3],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":-4,\"r\":-1},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":1,\"facing\":1,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":2,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false}],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"TorataAtlacCRV\",\"userid\":3,\"team\":1,\"slot\":1,\"id\":878278,\"name\":\"Atlac Corvette 1 1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]}]"
+    },
+    {
+        "do": "poll",
+        "userid": 3
+    },
+    {
+        "do": "poll",
+        "userid": 4
+    },
+    {
+        "do": "submit",
+        "userid": 4,
+        "turn": 1,
+        "phase": 2,
+        "activeship": 878283,
+        "status": "",
+        "ships": "[{\"phpclass\":\"gaimTracha\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878284,\"name\":\"Tracha Troop Transport 1 1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"gaimMoor\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878283,\"name\":\"Moor Torpedo Destroyer 1 0\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":8,\"r\":-2},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":3,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":7,\"r\":-2},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":3,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":6,\"r\":-2},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":3,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":5,\"r\":-2},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":3,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"turnright\",\"position\":{\"q\":5,\"r\":-2},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":4,\"facing\":4,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":3,\"requiredThrust\":[0,null,2,2,null],\"assignedThrust\":[null,null,null,null,null,2,1,null,null,null,null,null,null,null,null,null,2,1],\"forced\":false},{\"id\":-1,\"type\":\"slipright\",\"position\":{\"q\":6,\"r\":-1},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":4,\"facing\":4,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":3,\"requiredThrust\":[null,null,null,1,null],\"assignedThrust\":[null,null,null,null,null,1],\"forced\":false}],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]}]"
+    },
+    {
+        "do": "poll",
+        "userid": 3
+    },
+    {
+        "do": "poll",
+        "userid": 4
+    },
+    {
+        "do": "submit",
+        "userid": 3,
+        "turn": 1,
+        "phase": 2,
+        "activeship": 878278,
+        "status": "",
+        "ships": "[{\"phpclass\":\"TorataHeltakaCLogPods\",\"userid\":3,\"team\":1,\"slot\":1,\"id\":878277,\"name\":\"Heltaka Logistics Cruiser (w/Cargo Pods) 1 0\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"TorataAtlacCRV\",\"userid\":3,\"team\":1,\"slot\":1,\"id\":878278,\"name\":\"Atlac Corvette 1 1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":-8,\"r\":-2},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":4,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":-7,\"r\":-2},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":4,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":-6,\"r\":-2},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":4,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":-5,\"r\":-2},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":4,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":-4,\"r\":-2},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":4,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"extendTurnLeft\",\"position\":{\"q\":-4,\"r\":-2},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":1,\"value\":\"{\\\"any\\\":0,\\\"rear\\\":0,\\\"side\\\":1}\",\"at_initiative\":4,\"requiredThrust\":[0,null,2,null,2],\"assignedThrust\":[null,null,null,null,null,null,1,null,null,null,null,null,null,null,2],\"forced\":false}],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]}]"
+    },
+    {
+        "do": "poll",
+        "userid": 3
+    },
+    {
+        "do": "poll",
+        "userid": 4
+    },
+    {
+        "do": "submit",
+        "userid": 3,
+        "turn": 1,
+        "phase": 3,
+        "activeship": -1,
+        "status": "",
+        "ships": "[{\"phpclass\":\"TorataHeltakaCLogPods\",\"userid\":3,\"team\":1,\"slot\":1,\"id\":878277,\"name\":\"Heltaka Logistics Cruiser (w/Cargo Pods) 1 0\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"TorataAtlacCRV\",\"userid\":3,\"team\":1,\"slot\":1,\"id\":878278,\"name\":\"Atlac Corvette 1 1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":{\"12\":{\"id\":12,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":878278,\"targetid\":878283,\"weaponid\":12,\"calledid\":-1,\"turn\":1,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"particle\"}]},\"13\":{\"id\":13,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":878278,\"targetid\":878283,\"weaponid\":13,\"calledid\":-1,\"turn\":1,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"particle\"}]}},\"enhancementOptions\":[]}]"
+    },
+    {
+        "do": "poll",
+        "userid": 3
+    },
+    {
+        "do": "poll",
+        "userid": 4
+    },
+    {
+        "do": "submit",
+        "userid": 4,
+        "turn": 1,
+        "phase": 3,
+        "activeship": -1,
+        "status": "",
+        "ships": "[{\"phpclass\":\"gaimTracha\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878284,\"name\":\"Tracha Troop Transport 1 1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"gaimMoor\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878283,\"name\":\"Moor Torpedo Destroyer 1 0\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]}]"
+    },
+    {
+        "do": "poll",
+        "userid": 3
+    },
+    {
+        "do": "poll",
+        "userid": 4
+    },
+    {
+        "do": "submit",
+        "userid": 3,
+        "turn": 2,
+        "phase": 1,
+        "activeship": -1,
+        "status": "",
+        "ships": "[{\"phpclass\":\"TorataHeltakaCLogPods\",\"userid\":3,\"team\":1,\"slot\":1,\"id\":878277,\"name\":\"Heltaka Logistics Cruiser (w/Cargo Pods) 1 0\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[{\"shipid\":878277,\"turn\":2,\"type\":\"OEW\",\"amount\":1,\"targetid\":878284},{\"shipid\":878277,\"turn\":2,\"type\":\"OEW\",\"amount\":2,\"targetid\":878283},{\"shipid\":878277,\"turn\":2,\"type\":\"DEW\",\"amount\":3,\"targetid\":-1}],\"systems\":{\"13\":{\"id\":13,\"power\":[{\"id\":null,\"shipid\":878277,\"systemid\":13,\"type\":1,\"turn\":2,\"amount\":0}]}},\"enhancementOptions\":[]},{\"phpclass\":\"TorataAtlacCRV\",\"userid\":3,\"team\":1,\"slot\":1,\"id\":878278,\"name\":\"Atlac Corvette 1 1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[{\"shipid\":878278,\"turn\":2,\"type\":\"DEW\",\"amount\":0,\"targetid\":-1}],\"systems\":[],\"enhancementOptions\":[]}]"
+    },
+    {
+        "do": "poll",
+        "userid": 3
+    },
+    {
+        "do": "poll",
+        "userid": 4
+    },
+    {
+        "do": "submit",
+        "userid": 4,
+        "turn": 2,
+        "phase": 1,
+        "activeship": -1,
+        "status": "",
+        "ships": "[{\"phpclass\":\"gaimTracha\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878284,\"name\":\"Tracha Troop Transport 1 1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[{\"shipid\":878284,\"turn\":2,\"type\":\"DEW\",\"amount\":1,\"targetid\":-1}],\"systems\":{\"10\":{\"id\":10,\"power\":[{\"id\":null,\"shipid\":878284,\"systemid\":10,\"type\":1,\"turn\":2,\"amount\":0}]},\"3\":{\"id\":3,\"power\":[{\"id\":null,\"shipid\":878284,\"systemid\":3,\"type\":2,\"turn\":2,\"amount\":1}]}},\"enhancementOptions\":[]},{\"phpclass\":\"gaimMoor\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878283,\"name\":\"Moor Torpedo Destroyer 1 0\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[{\"shipid\":878283,\"turn\":2,\"type\":\"DEW\",\"amount\":1,\"targetid\":-1}],\"systems\":{\"13\":{\"id\":13,\"power\":[{\"id\":null,\"shipid\":878283,\"systemid\":13,\"type\":1,\"turn\":2,\"amount\":0}]},\"3\":{\"id\":3,\"power\":[{\"id\":null,\"shipid\":878283,\"systemid\":3,\"type\":2,\"turn\":2,\"amount\":1}]},\"12\":{\"id\":12,\"fireOrders\":[{\"id\":-1,\"type\":\"ballistic\",\"shooterid\":878283,\"targetid\":878278,\"weaponid\":12,\"calledid\":-1,\"turn\":2,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"ballistic\"}]},\"11\":{\"id\":11,\"fireOrders\":[{\"id\":-1,\"type\":\"ballistic\",\"shooterid\":878283,\"targetid\":878278,\"weaponid\":11,\"calledid\":-1,\"turn\":2,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"ballistic\"}]}},\"enhancementOptions\":[]}]"
+    },
+    {
+        "do": "poll",
+        "userid": 3
+    },
+    {
+        "do": "poll",
+        "userid": 4
+    },
+    {
+        "do": "submit",
+        "userid": 3,
+        "turn": 2,
+        "phase": 2,
+        "activeship": 878277,
+        "status": "",
+        "ships": "[{\"phpclass\":\"TorataHeltakaCLogPods\",\"userid\":3,\"team\":1,\"slot\":1,\"id\":878277,\"name\":\"Heltaka Logistics Cruiser (w/Cargo Pods) 1 0\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[{\"id\":-1,\"type\":\"speedchange\",\"position\":{\"q\":-4,\"r\":-1},\"xOffset\":0,\"yOffset\":0,\"speed\":4,\"heading\":1,\"facing\":1,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[null,4,null,null,null],\"assignedThrust\":[null,null,null,null,null,null,null,null,null,2,1,1],\"forced\":false},{\"id\":-1,\"type\":\"speedchange\",\"position\":{\"q\":-4,\"r\":-1},\"xOffset\":0,\"yOffset\":0,\"speed\":3,\"heading\":1,\"facing\":1,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[null,4,null,null,null],\"assignedThrust\":[null,null,null,null,null,null,null,null,null,1,1,2],\"forced\":false},{\"id\":-1,\"type\":\"slipleft\",\"position\":{\"q\":-3,\"r\":-1},\"xOffset\":0,\"yOffset\":0,\"speed\":3,\"heading\":1,\"facing\":1,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[null,null,null,null,1],\"assignedThrust\":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,1],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":-3,\"r\":-2},\"xOffset\":0,\"yOffset\":0,\"speed\":3,\"heading\":1,\"facing\":1,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"slipleft\",\"position\":{\"q\":-2,\"r\":-2},\"xOffset\":0,\"yOffset\":0,\"speed\":3,\"heading\":1,\"facing\":1,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[null,null,null,null,1],\"assignedThrust\":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,1],\"forced\":false}],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"TorataAtlacCRV\",\"userid\":3,\"team\":1,\"slot\":1,\"id\":878278,\"name\":\"Atlac Corvette 1 1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]}]"
+    },
+    {
+        "do": "poll",
+        "userid": 3
+    },
+    {
+        "do": "poll",
+        "userid": 4
+    },
+    {
+        "do": "submit",
+        "userid": 4,
+        "turn": 2,
+        "phase": 2,
+        "activeship": 878284,
+        "status": "",
+        "ships": "[{\"phpclass\":\"gaimTracha\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878284,\"name\":\"Tracha Troop Transport 1 1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[{\"id\":-1,\"type\":\"turnright\",\"position\":{\"q\":7,\"r\":-5},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":2,\"requiredThrust\":[0,null,2,2,null],\"assignedThrust\":[null,null,null,null,null,null,null,null,2,1,null,null,null,1],\"forced\":false},{\"id\":-1,\"type\":\"slipright\",\"position\":{\"q\":6,\"r\":-4},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":2,\"requiredThrust\":[null,null,null,1,null],\"assignedThrust\":[null,null,null,null,null,null,null,null,1],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":5,\"r\":-4},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":2,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"slipright\",\"position\":{\"q\":5,\"r\":-3},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":2,\"requiredThrust\":[null,null,null,1,null],\"assignedThrust\":[null,null,null,null,null,null,null,null,1],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":4,\"r\":-3},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":2,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"slipright\",\"position\":{\"q\":3,\"r\":-2},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":2,\"requiredThrust\":[null,null,null,1,null],\"assignedThrust\":[null,null,null,null,null,null,null,null,1],\"forced\":false},{\"id\":-1,\"type\":\"turnleft\",\"position\":{\"q\":3,\"r\":-2},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":2,\"facing\":2,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":2,\"requiredThrust\":[0,null,2,null,2],\"assignedThrust\":[null,null,null,null,null,null,null,null,null,1,null,null,2,1],\"forced\":false}],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"gaimMoor\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878283,\"name\":\"Moor Torpedo Destroyer 1 0\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]}]"
+    },
+    {
+        "do": "poll",
+        "userid": 3
+    },
+    {
+        "do": "poll",
+        "userid": 4
+    },
+    {
+        "do": "submit",
+        "userid": 4,
+        "turn": 2,
+        "phase": 2,
+        "activeship": 878283,
+        "status": "",
+        "ships": "[{\"phpclass\":\"gaimTracha\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878284,\"name\":\"Tracha Troop Transport 1 1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"gaimMoor\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878283,\"name\":\"Moor Torpedo Destroyer 1 0\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":5,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":4,\"facing\":4,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":3,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":5,\"r\":1},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":4,\"facing\":4,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":3,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":4,\"r\":2},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":4,\"facing\":4,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":3,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"turnleft\",\"position\":{\"q\":4,\"r\":2},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":3,\"requiredThrust\":[0,null,2,null,2],\"assignedThrust\":[null,null,null,null,null,1,2,null,null,null,null,null,null,null,null,null,2,1],\"forced\":false},{\"id\":-1,\"type\":\"slipright\",\"position\":{\"q\":4,\"r\":3},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":3,\"requiredThrust\":[null,null,null,1,null],\"assignedThrust\":[null,null,null,null,null,1],\"forced\":false},{\"id\":-1,\"type\":\"turnleft\",\"position\":{\"q\":4,\"r\":3},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":2,\"facing\":2,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":3,\"requiredThrust\":[0,null,2,null,2],\"assignedThrust\":[null,null,null,null,null,null,2,null,null,null,null,null,null,null,null,null,1,1],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":3,\"r\":2},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":2,\"facing\":2,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":3,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false}],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]}]"
+    },
+    {
+        "do": "poll",
+        "userid": 3
+    },
+    {
+        "do": "poll",
+        "userid": 4
+    },
+    {
+        "do": "submit",
+        "userid": 3,
+        "turn": 2,
+        "phase": 2,
+        "activeship": 878278,
+        "status": "",
+        "ships": "[{\"phpclass\":\"TorataHeltakaCLogPods\",\"userid\":3,\"team\":1,\"slot\":1,\"id\":878277,\"name\":\"Heltaka Logistics Cruiser (w/Cargo Pods) 1 0\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"TorataAtlacCRV\",\"userid\":3,\"team\":1,\"slot\":1,\"id\":878278,\"name\":\"Atlac Corvette 1 1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[{\"id\":-1,\"type\":\"turnleft\",\"position\":{\"q\":-4,\"r\":-2},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":5,\"facing\":5,\"preturn\":false,\"turn\":2,\"value\":\"extendedTurn\",\"at_initiative\":4,\"requiredThrust\":[0,null,0,null,1],\"assignedThrust\":[null,null,null,null,null,null,1,null,null,null,null,null,null,null,1],\"forced\":false},{\"id\":-1,\"type\":\"slipright\",\"position\":{\"q\":-3,\"r\":-2},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":5,\"facing\":5,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":4,\"requiredThrust\":[null,null,null,1,null],\"assignedThrust\":[null,null,null,null,null,1],\"forced\":false},{\"id\":-1,\"type\":\"turnright\",\"position\":{\"q\":-3,\"r\":-2},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":4,\"requiredThrust\":[0,null,2,2,null],\"assignedThrust\":[null,null,null,null,null,2,null,null,null,null,null,null,null,null,2],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":-2,\"r\":-2},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":4,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":-1,\"r\":-2},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":4,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":0,\"r\":-2},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":4,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":1,\"r\":-2},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":4,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"extendTurnRight\",\"position\":{\"q\":1,\"r\":-2},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":2,\"value\":\"{\\\"any\\\":0,\\\"rear\\\":1,\\\"side\\\":2}\",\"at_initiative\":4,\"requiredThrust\":[0,null,2,2,null],\"assignedThrust\":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,1],\"forced\":false}],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]}]"
+    },
+    {
+        "do": "poll",
+        "userid": 3
+    },
+    {
+        "do": "poll",
+        "userid": 4
+    },
+    {
+        "do": "submit",
+        "userid": 3,
+        "turn": 2,
+        "phase": 3,
+        "activeship": -1,
+        "status": "",
+        "ships": "[{\"phpclass\":\"TorataHeltakaCLogPods\",\"userid\":3,\"team\":1,\"slot\":1,\"id\":878277,\"name\":\"Heltaka Logistics Cruiser (w/Cargo Pods) 1 0\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":{\"6\":{\"id\":6,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":878277,\"targetid\":878284,\"weaponid\":6,\"calledid\":-1,\"turn\":2,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"plasma\"}]},\"7\":{\"id\":7,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":878277,\"targetid\":878284,\"weaponid\":7,\"calledid\":-1,\"turn\":2,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"particle\"}]},\"8\":{\"id\":8,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":878277,\"targetid\":878284,\"weaponid\":8,\"calledid\":-1,\"turn\":2,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"particle\"}]},\"12\":{\"id\":12,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":878277,\"targetid\":878284,\"weaponid\":12,\"calledid\":-1,\"turn\":2,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"particle\"}]}},\"enhancementOptions\":[]},{\"phpclass\":\"TorataAtlacCRV\",\"userid\":3,\"team\":1,\"slot\":1,\"id\":878278,\"name\":\"Atlac Corvette 1 1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":{\"12\":{\"id\":12,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":878278,\"targetid\":878284,\"weaponid\":12,\"calledid\":-1,\"turn\":2,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"particle\"}]},\"7\":{\"id\":7,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":878278,\"targetid\":878284,\"weaponid\":7,\"calledid\":-1,\"turn\":2,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"particle\"}]},\"8\":{\"id\":8,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":878278,\"targetid\":878284,\"weaponid\":8,\"calledid\":-1,\"turn\":2,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"particle\"}]},\"9\":{\"id\":9,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":878278,\"targetid\":878284,\"weaponid\":9,\"calledid\":-1,\"turn\":2,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"particle\"}]},\"10\":{\"id\":10,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":878278,\"targetid\":878284,\"weaponid\":10,\"calledid\":-1,\"turn\":2,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"particle\"}]}},\"enhancementOptions\":[]}]"
+    },
+    {
+        "do": "poll",
+        "userid": 3
+    },
+    {
+        "do": "poll",
+        "userid": 4
+    },
+    {
+        "do": "submit",
+        "userid": 4,
+        "turn": 2,
+        "phase": 3,
+        "activeship": -1,
+        "status": "",
+        "ships": "[{\"phpclass\":\"gaimTracha\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878284,\"name\":\"Tracha Troop Transport 1 1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":{\"5\":{\"id\":5,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":878284,\"targetid\":878278,\"weaponid\":5,\"calledid\":-1,\"turn\":2,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"particle\"}]},\"6\":{\"id\":6,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":878284,\"targetid\":878278,\"weaponid\":6,\"calledid\":-1,\"turn\":2,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"particle\"}]}},\"enhancementOptions\":[]},{\"phpclass\":\"gaimMoor\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878283,\"name\":\"Moor Torpedo Destroyer 1 0\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]}]"
+    },
+    {
+        "do": "poll",
+        "userid": 3
+    },
+    {
+        "do": "poll",
+        "userid": 4
+    }
+]

@@ -1397,7 +1397,7 @@ public function setParentFighter(ShipSystem $fighter): void {
 	    
 	
     
-    public function setSystemDataWindow(int|string $turn): void{
+    public function setSystemDataWindow(int|string|null $turn): void{
 		//now with advent of self repair - system ID might get important...
 		$this->data["ID"] = $this->id;
 		

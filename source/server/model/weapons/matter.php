@@ -23,7 +23,7 @@
         }
 	*/
 
-        public function setSystemDataWindow(int|string $turn): void
+        public function setSystemDataWindow(int|string|null $turn): void
         {
             //$this->data["Weapon type"] = "Matter";
             //$this->data["Damage type"] = "Standard";
@@ -168,7 +168,7 @@
         public int|float $rangePenalty = 0.17;
         public $fireControl = array(null, null, 2); // fighters, <mediums, <capitals 
 
-	    public function setSystemDataWindow(int|string $turn): void{ 
+	    public function setSystemDataWindow(int|string|null $turn): void{ 
 		parent::setSystemDataWindow($turn);
 		if (!isset($this->data["Special"])) {
 			$this->data["Special"] = '';
@@ -310,7 +310,7 @@
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 	    
-        public function setSystemDataWindow(int|string $turn): void{
+        public function setSystemDataWindow(int|string|null $turn): void{
             parent::setSystemDataWindow($turn);
 			if (!isset($this->data["Special"])) {
 				$this->data["Special"] = '';
@@ -393,7 +393,7 @@
             return $strippedSystem;
         }        
 	    
-        public function setSystemDataWindow(int|string $turn): void{
+        public function setSystemDataWindow(int|string|null $turn): void{
             parent::setSystemDataWindow($turn);
             $this->data["Special"] = "Ignores armor, does not overkill.";
             $this->data["Special"] .= "<br>Can intercept ballistic weapons only.";
@@ -473,7 +473,7 @@
             return $strippedSystem;
         }        
 	    
-        public function setSystemDataWindow(int|string $turn): void{
+        public function setSystemDataWindow(int|string|null $turn): void{
             parent::setSystemDataWindow($turn);
             $this->data["Special"] = "Ignores armor, does not overkill.";
             $this->data["Special"] .= "<br>Can intercept ballistic weapons only.";
@@ -573,7 +573,7 @@ class GromeFlakCannon extends Weapon{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
     }
 
-	public function setSystemDataWindow(int|string $turn): void{
+	public function setSystemDataWindow(int|string|null $turn): void{
 		parent::setSystemDataWindow($turn);
 			$this->data["Special"] = "Intercepts all shots from an enemy ship automatically if not fired.";
 			$this->data["Special"] .= "<br>Will also automatically intercept for friendly units. Must have friendly and enemy unit in arc and have friendly unit within 5 hexes.";
@@ -661,7 +661,7 @@ class GromeFlakCannon extends Weapon{
 	}//endof function canFreeInterceptShot
 
 
-	public function getInterceptionMod($gamedata, $fireOrder){
+	public function getInterceptionMod(TacGamedata $gamedata, FireOrder $fireOrder): int|float{
 		
 		$interceptMod = parent::getInterceptionMod($gamedata, $fireOrder);
 
@@ -675,7 +675,7 @@ class GromeFlakCannon extends Weapon{
 	
 	
 	//on weapon being ordered to intercept - note which shot (fireorder, actually) was intercepted and intercept others at same target!
-	public function fireDefensively($gamedata, $intercepted): void //Gamedata and a fireOrder passed.
+	public function fireDefensively(TacGamedata $gamedata, FireOrder $intercepted): void //Gamedata and a fireOrder passed.
 	{		
         $shooter = $gamedata->getShipById($intercepted->shooterid);
 		$ship = $this->getUnit();      					
@@ -791,7 +791,7 @@ class SlugCannon extends LinkedWeapon{
             return $strippedSystem;
         }
 	    
-        public function setSystemDataWindow(int|string $turn): void{
+        public function setSystemDataWindow(int|string|null $turn): void{
             parent::setSystemDataWindow($turn);
             $this->data["Special"] = "Ignores armor, does not overkill.";
             $this->data["Special"] .= "<br>Can intercept ballistic weapons only.";
@@ -852,7 +852,7 @@ class UnreliableMatterCannon extends MatterCannon{
 
 	protected $misfire1;
 
-    public function setSystemDataWindow(int|string $turn): void{
+    public function setSystemDataWindow(int|string|null $turn): void{
 		parent::setSystemDataWindow($turn);
 		$this->data["Special"] .= "<br>This Matter Cannon is prone to misfires."; 
 		$this->data["Special"] .= "<br>10% chance of misfire and doing no damage."; 
@@ -1020,7 +1020,7 @@ private function findThisFighter() {
 }
 
 
-public function setSystemDataWindow(int|string $turn): void{
+public function setSystemDataWindow(int|string|null $turn): void{
     $thisFighter = $this->getParentFighter();
     if ($thisFighter !== null) {
         $this->lastCalculatedDamage = $thisFighter->getRemainingHealth();
@@ -1153,7 +1153,7 @@ class MatterBolt extends Weapon {
         parent::__construct(0, 0, $powerReq, $startArc, $endArc);
     }
 
-    public function setSystemDataWindow(int|string $turn): void {
+    public function setSystemDataWindow(int|string|null $turn): void {
         parent::setSystemDataWindow($turn);
         if (!isset($this->data["Special"])) {
             $this->data["Special"] = '';

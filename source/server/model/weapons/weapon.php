@@ -61,7 +61,7 @@ class Weapon extends ShipSystem
     private $rp = 0; //range penalty - number of crits ! effect is reflected on $range anyway, no need to hold an array
     public $range = 0;
     public $rangeArray = array();
-    public $distanceRange = 0;
+    public int $distanceRange = 0;
     public array $distanceRangeArray = array();
     public $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
     public $fireControlArray = array();
@@ -329,7 +329,7 @@ class Weapon extends ShipSystem
     }
 
     //may nothing raise this firing mode's fire control ($fixedFireControlModes)? ⚠️ MIRROR PAIR with the client's fixedFireControlModes readers
-    public function hasFixedFireControl($mode){
+    public function hasFixedFireControl(int $mode): bool{
         return in_array((int)$mode, $this->fixedFireControlModes, true);
     }
 
@@ -965,7 +965,7 @@ class Weapon extends ShipSystem
     }//endof  getInterceptionMod
 
 
-    public function firedOnTurn(int|float|string $turn)
+    public function firedOnTurn(int|float|string|null $turn)
     {
         foreach ($this->fireOrders as $fire) {
             if ($fire->type != "selfIntercept" && $fire->weaponid == $this->id && $fire->turn == $turn) {
@@ -1021,7 +1021,7 @@ class Weapon extends ShipSystem
         return number_format(($fc * 5), 0);
     }
 
-    public function setSystemDataWindow(int|string $turn): void
+    public function setSystemDataWindow(int|string|null $turn): void
     {			
 		//re-create damage arrays, so they reflect loading time...
 		foreach ($this->firingModes as $i => $modeName) {
@@ -3354,7 +3354,7 @@ throw new Exception("getSystemArmourAdaptive! $ss");	*/
 
     /*returns modified damage, NOT damage modifier*/
     /*this is different function that getDamageMod of unit!*/
-    protected function getDamageMod(int|float|null $damage, ?BaseShip $shooter, int|BaseShip $target, OffsetCoordinate|ShipSystem|null $pos, TacGamedata $gamedata)
+    protected function getDamageMod(int|float|null $damage, ?BaseShip $shooter, int|BaseShip|null $target, OffsetCoordinate|ShipSystem|null $pos, TacGamedata $gamedata)
     {               
         $damage = $damage - $damage * $this->dp; //$dp is fraction of shot that gets wasted!
 

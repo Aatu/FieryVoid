@@ -1548,7 +1548,7 @@ class Officers{
 	}
 
 	//a placed officer who is one to a TURRET, not only one to a system (Stage 22) - keepPlacedRows, mayMoveTo, the sanitiser's notice
-	public static function isPerTurret($id){
+	public static function isPerTurret(string $id): bool{
 		return !empty(self::$registry[$id]['perTurret']);
 	}
 
@@ -1770,7 +1770,7 @@ class Officers{
 	       officer holds nobody's post;
 	     - a `perTurret` officer (Stage 22): nor a turret another of him holds, on the same terms - between the guns of
 	       his own turret he may move. */
-	private static function mayMoveTo($ship, array $list, $i, $target, $m){
+	private static function mayMoveTo(BaseShip $ship, array $list, int $i, ShipSystem $target, int $m): ?string{
 		$entry = $list[$i];
 		$stay = self::stayOn($entry, $m);
 		if ($stay === null || empty(self::$registry[$stay['id']]['movable'])) return null;
@@ -1803,7 +1803,7 @@ class Officers{
 	   OFF_MWE at the C&C, OFF_MWEW in a weapon) - or null when $system cannot host him. A placed officer needs
 	   the per-system offer he could be BOUGHT on (the lobby's own test, so a move goes where a purchase could);
 	   a ship-level one his own post. (The Religious Leader moves from his C&C as OFF_RELIP, his placed twin - Stage 15.) */
-	private static function postAs($ship, $id, $system){
+	private static function postAs(BaseShip $ship, string $id, ShipSystem $system): ?string{
 		$kind = self::rulesId($id);
 		foreach (self::$registry as $candidate => $officer){
 			if (empty($officer['movable']) || self::rulesId($candidate) !== $kind) continue;
@@ -2079,7 +2079,7 @@ class Officers{
 		return array(array('id' => $entry['id'], 'post' => (int)$entry['post'], 'from' => null, 'to' => null));
 	}
 
-	private static function stayOn(array $entry, $turn){
+	private static function stayOn(array $entry, int $turn): ?array{
 		foreach (self::staysOf($entry) as $stay){
 			if (self::within($turn, $stay)) return $stay;
 		}
@@ -2117,7 +2117,7 @@ class Officers{
 
 	/* Every post he could be moved to this turn (the payload's `targets`, own team only): mayMoveTo over the
 	   ship's systems. Empty while he cannot move at all. */
-	private static function moveTargets($ship, array $list, $i, $turn){
+	private static function moveTargets(BaseShip $ship, array $list, int $i, int $turn): array{
 		$out = array();
 		if (empty(self::$registry[$list[$i]['id']]['movable']) || !self::serves($list[$i], $turn)) return $out;
 		foreach ($ship->systems as $system){
@@ -2407,7 +2407,7 @@ class Officers{
 	   array straight over fireControl, so a bump to the scalar alone is gone at the first mode switch
 	   (the Gunsights trap, §3.1). isModified makes weapon::stripForJson send both, and the client
 	   rebuilds the tooltip's fire control line from them (shipManager.systems.initializeSystem). */
-	private static function applyMatterExpert($ship, $entry, $turn): void{
+	private static function applyMatterExpert(BaseShip $ship, array $entry, int $turn): void{
 		foreach ($ship->systems as $system){
 			if (!($system instanceof Weapon) || !self::isMatterWeapon($system)) continue;
 			if (self::servesOn($ship, 'OFF_GUN', $system, $turn)) continue; //the Gunner's replace his (user ruling 2026-10-16)
@@ -2416,7 +2416,7 @@ class Officers{
 	}
 
 	//+1 on every non-null fire control of a weapon's Matter modes, live and per mode (applyMatterExpert's rule) - never a fixed one
-	private static function raiseMatterModes($system): void{
+	private static function raiseMatterModes(ShipSystem $system): void{
 		if (!empty($system->fireControlArray) && is_array($system->fireControlArray)){
 			foreach ($system->fireControlArray as $mode => $fc){
 				if (is_array($fc) && self::isMatterMode($system, $mode) && !$system->hasFixedFireControl($mode)) $system->fireControlArray[$mode] = self::bumpFireControl($fc);
@@ -2429,7 +2429,7 @@ class Officers{
 	/* Matter Weapons Expert: +1 damage, read by Weapon::getBonusDamage for a shot in a Matter mode - from
 	   the C&C on every Matter weapon but one a Gunner serves on (his own damage bonus replaces it, user
 	   ruling 2026-10-16), or from inside THIS weapon (OFF_MWEW). */
-	public static function matterDamageBonus($ship, $weapon){
+	public static function matterDamageBonus(BaseShip $ship, ShipSystem $weapon): int{
 		$turn = TacGamedata::$currentTurn;
 		if (self::servesOn($ship, 'OFF_MWEW', $weapon, $turn)) return 1;
 		if (!self::isActive($ship, 'OFF_MWE', $turn)) return 0;
@@ -2744,14 +2744,14 @@ class Officers{
 	}
 
 	//a mode missing from weaponClassArray keeps the weapon's own class, as changeFiringMode leaves it
-	private static function isMatterMode($weapon, $mode){
+	private static function isMatterMode(ShipSystem $weapon, int $mode): bool{
 		$class = isset($weapon->weaponClassArray[$mode]) ? $weapon->weaponClassArray[$mode] : $weapon->weaponClass;
 		return $class === 'Matter';
 	}
 
 	/* +1 to every NON-NULL entry. null means "cannot target this size class" and must stay null:
 	   null + 1 is 1 in PHP (Enhancements::sysEnhBumpFireControl's warning). */
-	private static function bumpFireControl($fireControl, $step = 1){
+	private static function bumpFireControl(array $fireControl, int $step = 1): array{
 		if (!is_array($fireControl)) return $fireControl;
 		foreach ($fireControl as $i => $fc){
 			if ($fc !== null) $fireControl[$i] = (int)$fc + (int)$step;

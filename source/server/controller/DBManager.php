@@ -29,7 +29,7 @@ class DBManager
     }
 
 
-    private function DBEscape(?string $string): string
+    private function DBEscape(int|string|null $string): string
     {
 
         return $this->connection->real_escape_string((String)$string);
@@ -367,7 +367,7 @@ class DBManager
         $stmt->close();
     }
 
-    public function submitAmmo(int $shipid, int $systemid, int $gameid, int $firingMode, int $ammoAmount, int $turn): void
+    public function submitAmmo(int $shipid, int $systemid, int|string $gameid, int $firingMode, int $ammoAmount, int|string $turn): void
     {
         $stmt = $this->connection->prepare("
             INSERT INTO 
@@ -1659,7 +1659,7 @@ class DBManager
 
     }
 
-    public function submitFireorders(string $gameid, array $fireOrders, string $turn, int $phase): void
+    public function submitFireorders(int|string|null $gameid, array $fireOrders, int|string $turn, int $phase): void
     {
 
         foreach ($fireOrders as $fire) {

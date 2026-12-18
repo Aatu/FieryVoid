@@ -107,7 +107,7 @@ class CombatPivotDecider
 
     /* movement.js getCombatPivotCost: 1.5 x the flight's pivot cost, rounded up - half that, rounded up, under a serving Expert Coordinator
        (officers.combatPivotCost - CLIENT ONLY: the server recomputes no thrust, so the row carries the cost). */
-    public static function cost(BaseShip $flight, int $turn): int
+    public static function cost(BaseShip $flight, ?int $turn): int
     {
         $cost = (int)ceil((int)$flight->pivotcost * 1.5);
         if (TacGamedata::$officersPresent && Officers::isActive($flight, 'OFF_COOR', $turn)) $cost = (int)ceil($cost / 2);

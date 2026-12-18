@@ -136,7 +136,7 @@ class EnemyForecast
        the same measure as predict() - its loaded guns' fire on the bot's units, which stand a turn straight on (AIView::ahead). A row
        dated this turn, as ahead()'s are (AIView::ahead($work, $rows) stands the enemy on it). Null for a flight, a mine, a hull
        ShipMover does not plot, and any it throws on - straight on, for the caller. */
-    public static function nextTurn(AIView $view, $enemy, Hazards $hazards)
+    public static function nextTurn(AIView $view, BaseShip $enemy, Hazards $hazards): ?MovementOrder
     {
         if ($enemy instanceof FighterFlight || !empty($enemy->mine)) return null;
         try {
@@ -227,7 +227,7 @@ class EnemyForecast
         return $plans;
     }
 
-    private static function endKey(array $plan)
+    private static function endKey(array $plan): string
     {
         return $plan['position']->q . ',' . $plan['position']->r . ',' . $plan['heading'] . ',' . $plan['facing'] . ',' . $plan['speed'];
     }

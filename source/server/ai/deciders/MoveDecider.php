@@ -174,7 +174,7 @@ class MoveDecider
        nearly finish where the units stand - every heavy gun's expected damage at it, arcs not asked (facings change in
        Movement), over what finishing it takes, no more than all of it, times what it is worth. As damage goes in, the same
        target scores higher, so the choice holds from turn to turn. Null when no heavy gun reaches an enemy ship. */
-    private static function focusTarget(AIView $view)
+    private static function focusTarget(AIView $view): ?int
     {
         $heavy = array();
         foreach ($view->myUnits() as $unit) {

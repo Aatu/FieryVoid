@@ -592,7 +592,7 @@ class PowerDecider
        times the enemy fire that can reach the ship from inside its arc this turn (shieldThreats - the bearing as the units stand,
        measured as the engine measures it: BaseShip::getBearingOnUnit, the arc test of checkIsValidAffectingSystem); tie = the same
        with each enemy's worth over its distance, for when no fire reaches; then the later system first. */
-    private static function rankShields(AIView $view, $ship, array $shields)
+    private static function rankShields(AIView $view, BaseShip $ship, array $shields): array
     {
         $threats = self::shieldThreats($view, $ship);
         $rows = array();
@@ -619,7 +619,7 @@ class PowerDecider
        later, and a launch is made from where the enemy stands now), the fire it could put on the ship this turn, and its worth over
        its distance. The fire is replan()'s LIKELY case: the two closing at the speeds they have now, no EW lock, every loaded plain
        gun's estimate with no arc asked (a facing changes in Movement); plus each loaded launcher's launch estimate from where it stands. */
-    private static function shieldThreats(AIView $view, $ship)
+    private static function shieldThreats(AIView $view, BaseShip $ship): array
     {
         $turn = $view->turn;
         $threats = array();
@@ -664,7 +664,7 @@ class PowerDecider
     /* The shield generator a boost would go on (the one shieldCapacity() reads), or null: alive, switched on, boostable, not boosted
        yet this turn, and at a price the port knows (boostPrice - its boostEfficiency is its power need, power.js countBoostPowerUsed).
        The page's plus button: canBoost (not switched off) and no maxBoostLevel (hasMaxBoost is false). */
-    private static function generatorBoostable($ship, $turn)
+    private static function generatorBoostable(BaseShip $ship, int $turn)
     {
         $found = null;
         foreach ($ship->systems as $system) {
@@ -676,7 +676,7 @@ class PowerDecider
     }
 
     //shipManager.power.getBoost: the boost levels of $system's rows of this turn.
-    private static function boostLevels($system, $turn)
+    private static function boostLevels(ShipSystem $system, int|string $turn): int
     {
         $levels = 0;
         foreach ($system->power as $power) {
@@ -866,7 +866,7 @@ class PowerDecider
     /* The one-turn guns of $ship that may pay for a boost, least useful first: on, loaded in a turn, ones the page's Off button
        allows (canOffline), reaching no enemy this turn - and not among the interceptors kept for the enemy's shots (the best
        intercept ratings, one per shot). A gun with ammunition, a compound gun or one with a firing order is left alone. */
-    private static function idle(AIView $view, $ship, array $reach)
+    private static function idle(AIView $view, BaseShip $ship, array $reach): array
     {
         $turn = $view->turn;
         $guns = array();
@@ -934,7 +934,7 @@ class PowerDecider
     }
 
     //Does the enemy have a unit a Mass Driver could hit (MassDriver::calculateHitBase): an Enormous one that is a base or stands at speed 0?
-    private static function immobileTarget(AIView $view)
+    private static function immobileTarget(AIView $view): bool
     {
         foreach ($view->enemies() as $enemy) {
             if (empty($enemy->Enormous)) continue;
@@ -948,7 +948,7 @@ class PowerDecider
        in the comparison, at 0, and when it comes first the page offers no boost at all), when every EW system of the ship is
        an ordinary Scanner or ELINT Scanner (their price and limit are ported - any other is left alone); 'engine' - an ordinary
        Engine, switched on, the cheapest a level. A destroyed or switched-off system is never the one boosted. */
-    private static function boostable($ship, $turn, $kind)
+    private static function boostable(BaseShip $ship, int $turn, string $kind): ?ShipSystem
     {
         $best = null;
         $bestKey = null;
@@ -976,7 +976,7 @@ class PowerDecider
     /* What ONE more boost level costs when $levels are bought - power.js countBoostPowerUsed: 'output+1' costs the rating plus
        the level (output+1, output+2, ...), a number that much a level - or null for a price the port does not know. The
        efficiency and rating are the page's (the payload's, which an Advanced Engine Module or an officer may have changed). */
-    public static function boostPrice($system, $levels)
+    public static function boostPrice(ShipSystem $system, int $levels): int|float|null
     {
         $sent = $system->stripForJson();
         $efficiency = isset($sent->boostEfficiency) ? $sent->boostEfficiency : $system->boostEfficiency;
@@ -988,7 +988,7 @@ class PowerDecider
 
     /* The most boost levels the page's plus button allows (power.js clickPlus: a limit only where hasMaxBoost() says so - a
        Scanner when its maxBoostLevel is above 0; an Engine never). */
-    private static function boostLimit($system)
+    private static function boostLimit(ShipSystem $system): int
     {
         if ($system instanceof Scanner) {
             $sent = $system->stripForJson();
@@ -1132,7 +1132,7 @@ class PowerDecider
 
     /* W11 - power.js countBoostPowerUsed: what $system's boost of this turn costs - 'output+1' the rating plus each level (output+1,
        output+2, ...), a number that much a level (0 for a free boost: an Interceptor, a reactor's overload); anything else 0. */
-    public static function boostUsed($system, $turn)
+    public static function boostUsed(ShipSystem $system, int|string $turn): int|float
     {
         $levels = AIView::boostLevel($system, $turn);
         if ($levels <= 0 || $system->isDestroyed()) return 0;

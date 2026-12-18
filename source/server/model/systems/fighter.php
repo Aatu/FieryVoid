@@ -283,7 +283,7 @@
 		$this->systems[] = $system;
         }
 
-public function setSystemDataWindow(int|string $turn): void{
+public function setSystemDataWindow(int|string|null $turn): void{
     parent::setSystemDataWindow($turn);			
     foreach ($this->systems as $system){
         $system->setSystemDataWindow($turn);	

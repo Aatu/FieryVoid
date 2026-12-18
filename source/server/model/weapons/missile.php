@@ -7,7 +7,7 @@ class MissileLauncher extends Weapon{
     public string $animation = "trail";
     public array $animationColor = array(50, 50, 50);
 	
-    public $distanceRange = 0;
+    public int $distanceRange = 0;
     public $firingMode = 1;
     public int|float $rangeMod = 0;
     public $priority = 6;
@@ -101,7 +101,7 @@ class MissileLauncher extends Weapon{
         return $strippedSystem;
     }
     
-    public function setSystemDataWindow(int|string $turn): void{
+    public function setSystemDataWindow(int|string|null $turn): void{
         //$this->data["Weapon type"] = "Ballistic";
         //$this->data["Damage type"] = "Standard";
         $this->data["Ammo"] = "Basic missile";
@@ -186,7 +186,7 @@ class SMissileRack extends MissileLauncher{
     public $name = "sMissileRack";
     public $displayName = "Class-S Missile Rack";
     public $range = 20;
-    public $distanceRange = 60;
+    public int $distanceRange = 60;
     public $loadingtime = 2;
     public $iconPath = "missile1.png";
 
@@ -205,7 +205,7 @@ class RMissileRack extends MissileLauncher{
     public $name = "rMissileRack";
     public $displayName = "Class-R Missile Rack";
     public $range = 20;
-    public $distanceRange = 60;
+    public int $distanceRange = 60;
     public $loadingtime = 1;
     public $iconPath = "missile2.png";
 
@@ -226,7 +226,7 @@ class SoMissileRack extends MissileLauncher
     public $name = "soMissileRack";
     public $displayName = "Class-SO Missile Rack";
     public $range = 20;
-    public $distanceRange = 60;
+    public int $distanceRange = 60;
     public $loadingtime = 2;
     public $iconPath = "missile1.png";
 
@@ -245,7 +245,7 @@ class LMissileRack extends MissileLauncher
     public $name = "lMissileRack";
     public $displayName = "Class-L Missile Rack";
     public $range = 30;
-    public $distanceRange = 70;
+    public int $distanceRange = 70;
     public $loadingtime = 2;
     public $iconPath = "missile1.png";
     public int|float $rangeMod = 10;
@@ -267,7 +267,7 @@ class LHMissileRack extends MissileLauncher
     public $name = "lHMissileRack";
     public $displayName = "Class-LH Missile Rack";
     public $range = 30;
-    public $distanceRange = 70;
+    public int $distanceRange = 70;
     public $loadingtime = 1;
     public $iconPath = "missile2.png";
     public int|float $rangeMod = 10;
@@ -291,7 +291,7 @@ class BMissileRack extends MissileLauncher {
     public $name = "bMissileRack";
     public $displayName = "Class-B Missile Rack";
     public $range = 20;
-    public $distanceRange = 60;
+    public int $distanceRange = 60;
     public $loadingtime = 1;
     public $iconPath = "missile3.png";
     public int|float $rangeMod = 10;
@@ -316,7 +316,7 @@ class AMissileRack extends MissileLauncher{
     public $displayName = "Class-A Missile Rack";
     public $range = 15;
 	public int|float $rangeMod = -5;
-    public $distanceRange = 45;
+    public int $distanceRange = 45;
     public $loadingtime = 1;
     public $iconPath = "missile1.png";
 	
@@ -339,7 +339,7 @@ class BombRack extends MissileLauncher
     public $name = "BombRack";
     public $displayName = "Bomb Rack";
     public $range = 20;
-    public $distanceRange = 60;
+    public int $distanceRange = 60;
     public $loadingtime = 2;
     public $iconPath = "bombRack.png";
     
@@ -391,7 +391,7 @@ class FighterMissileRack extends MissileLauncher
         $this->maxAmount = $maxAmount;
     }
     
-    public function setSystemDataWindow(int|string $turn): void
+    public function setSystemDataWindow(int|string|null $turn): void
     {
         parent::setSystemDataWindow($turn);
 
@@ -711,7 +711,7 @@ class MultiMissileLauncher extends Weapon{
     public $trailLength = 100;
 	*/
     public $range = 20;
-    public $distanceRange = 60;
+    public int $distanceRange = 60;
     public $firingMode = 1;
     public int|float $rangeMod = 0;
     public $priority = 6;
@@ -874,7 +874,7 @@ class MultiMissileLauncher extends Weapon{
 		$this->maxDamageArray[$this->firingMode] = $this->maxDamage;
 	}
     
-	public function setSystemDataWindow(int|string $turn): void{
+	public function setSystemDataWindow(int|string|null $turn): void{
 		$this->data["Range"] = $this->range . '/' . $this->distanceRange;
 		$this->data["Special"] = 'Multiple munitions, no ammo limits. May explode when damaged.';
 		$this->data["Special"] .= '<br>Munitions besides Basic:';
@@ -963,7 +963,7 @@ class MultiBombRack extends Weapon{
     public $trailLength = 100;
 	*/
     public $range = 20;
-    public $distanceRange = 60;
+    public int $distanceRange = 60;
     public $firingMode = 1;
     public int|float $rangeMod = 0;
     public $priority = 6;
@@ -1139,7 +1139,7 @@ class AmmoMissileRackS extends Weapon{
     public string $animation = "trail";
     public array $animationColor = array(50, 50, 50);
     public $range = 20;
-    public $distanceRange = 60;
+    public int $distanceRange = 60;
     public $firingMode = 1;
     public $priority = 6;
     public $loadingtime = 2;
@@ -1270,7 +1270,7 @@ class AmmoMissileRackS extends Weapon{
         return $this->ammoMagazine;
     }	
 	
-	public function setSystemDataWindow(int|string $turn): void{
+	public function setSystemDataWindow(int|string|null $turn): void{
 		parent::setSystemDataWindow($turn);
 		
 		$this->data["Special"] = 'Available firing modes depend on ammo bought as unit enhancements. Ammunition available is tracked by central Ammunition Magazine system.';
@@ -1623,7 +1623,7 @@ class AmmoMissileRackS extends Weapon{
 	   only thing standing between a loaded launcher and an automatic intercept.
 	   ====================================================================================== */
 	//can intercept only if Magazine holds enough ammo of correct type...
-	public function canInterceptAtAll($gd, $fire, $shooter, $target, $interceptingShip, $firingweapon)
+	public function canInterceptAtAll(TacGamedata $gd, FireOrder $fire, ?BaseShip $shooter, BaseShip $target, BaseShip $interceptingShip, ?ShipSystem $firingweapon): bool
 	{
 		$ammoIsAvailable = false;
     	$modeName = $this->firingModes[$this->firingMode];	
@@ -1635,7 +1635,7 @@ class AmmoMissileRackS extends Weapon{
 		return $ammoIsAvailable;
 	}
 
-	public function fireDefensively($gamedata, $interceptedWeapon): void//Note that a missile has been used when launcher is fired defensively.
+	public function fireDefensively(TacGamedata $gamedata, FireOrder $interceptedWeapon): void//Note that a missile has been used when launcher is fired defensively.
 	{
 		$magazine =  $this->getAmmoMagazine();
     	$modeName = $this->firingModes[$this->firingMode];
@@ -1860,7 +1860,7 @@ class AmmoMissileRackS extends Weapon{
 	  Written as a filter-and-delegate rather than a copy of the parent's body so it cannot drift
 	  from it, and short-circuits on the count comparison for every launcher with nothing in flight
 	  (i.e. all of them, in almost every game).*/
-	public function firedOnTurn(int|float|string $turn): bool
+	public function firedOnTurn(int|float|string|null $turn): bool
 	{
 		$allOrders = $this->fireOrders;
 		$realOrders = array();
@@ -2116,7 +2116,7 @@ class AmmoMissileRackL extends AmmoMissileRackS{
     public $iconPath = "missile1.png";    
 	
     public $range = 30;
-    public $distanceRange = 70;
+    public int $distanceRange = 70;
     public $firingMode = 1;
     public $priority = 6;
     public $loadingtime = 2; 
@@ -2149,7 +2149,7 @@ class AmmoMissileRackLH extends AmmoMissileRackS{
     public $iconPath = "missile2.png";    
 	
     public $range = 30;
-    public $distanceRange = 70;
+    public int $distanceRange = 70;
     public $firingMode = 1;
     public $priority = 6;
     public $loadingtime = 1;
@@ -2181,7 +2181,7 @@ class AmmoMissileRackB extends AmmoMissileRackS{
     public $iconPath = "missile3.png";    
 	
     public $range = 30;
-    public $distanceRange = 70;
+    public int $distanceRange = 70;
     public $firingMode = 1;
     public $priority = 6;
     public $loadingtime = 1;
@@ -2213,7 +2213,7 @@ class AmmoMissileRackR extends AmmoMissileRackS{
     public $iconPath = "missile2.png";    
 	
     public $range = 20;
-    public $distanceRange = 60;
+    public int $distanceRange = 60;
     public $firingMode = 1;
     public $priority = 6;
     public $loadingtime = 1;
@@ -2246,7 +2246,7 @@ class AmmoMissileRackSO extends AmmoMissileRackS{
     public $iconPath = "missile1.png";    
 	
     public $range = 20;
-    public $distanceRange = 60;
+    public int $distanceRange = 60;
     public $firingMode = 1;
     public $priority = 6;
     public $loadingtime = 2;
@@ -2277,7 +2277,7 @@ class AmmoMissileRackO extends AmmoMissileRackS{
     public $iconPath = "missile1.png";    
 	
     public $range = 20;
-    public $distanceRange = 60;
+    public int $distanceRange = 60;
     public $firingMode = 1;
     public $priority = 6;
     public $loadingtime = 3;
@@ -2310,7 +2310,7 @@ class AmmoMissileRackA extends AmmoMissileRackS{
     public $iconPath = "missile2.png";    
 	
     public $range = 20; //antifighter missile itself will reduce it - this way the same missile fits all racks
-    public $distanceRange = 60;
+    public int $distanceRange = 60;
     public $firingMode = 1;
     public $priority = 6;
     public $loadingtime = 1;
@@ -2347,7 +2347,7 @@ class AmmoMissileRackD extends AmmoMissileRackS{
     public $iconPath = "ClassDMissileRack.png";    
 
     public $range = 20; //antifighter missile itself will reduce it - this way the same missile fits all racks
-    public $distanceRange = 60;
+    public int $distanceRange = 60;
     public $firingMode = 1;
     public $priority = 6;
     public $loadingtime = 1;
@@ -2381,7 +2381,7 @@ class AmmoMissileRackD extends AmmoMissileRackS{
 		parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc, $magazine, $base); //Parent routines take care of the rest
 	}
 	
-	public function setSystemDataWindow(int|string $turn): void{
+	public function setSystemDataWindow(int|string|null $turn): void{
 		parent::setSystemDataWindow($turn);
 		
 		$this->data["Special"] = 'Available firing modes depend on ammo bought as unit enhancements. Ammunition available is tracked by central Ammunition Magazine system.';
@@ -2407,7 +2407,7 @@ class AmmoMissileRackG extends AmmoMissileRackS{
     public $iconPath = "missile1.png";    
 
     public $range = 25;
-    public $distanceRange = 65;
+    public int $distanceRange = 65;
     public $firingMode = 1;
     public $priority = 6;
     public $loadingtime = 2; 
@@ -2523,7 +2523,7 @@ class AmmoMissileRackTriad extends AmmoMissileRackS {
         return parent::getDamage($fireOrder);
     }
 
-    public function setSystemDataWindow(int|string $turn): void {
+    public function setSystemDataWindow(int|string|null $turn): void {
         parent::setSystemDataWindow($turn);
         $this->data["Special"] .= "<br>Extra Power mode: spend 6 power to generate and fire a basic missile without consuming rack ammunition.";
         $this->data["Special"] .= "<br>All other modes fire from the magazine at no power cost. Launch range for all modes is doubled.";
@@ -2579,7 +2579,7 @@ class AmmoBombRack extends AmmoMissileRackS{
     public $iconPath = "bombRack.png";    
 	
     public $range = 20;
-    public $distanceRange = 60;
+    public int $distanceRange = 60;
     public $firingMode = 1;
     public $priority = 6;
     public $loadingtime = 2;
@@ -2620,7 +2620,7 @@ class AmmoFighterRack extends AmmoMissileRackS{
     public $iconPath = "fighterMissile.png";
 	
     public $range = 10;
-    public $distanceRange = 30;
+    public int $distanceRange = 30;
     public $firingMode = 1;
     public $priority = 6;
     public $loadingtime = 1;
@@ -2659,7 +2659,7 @@ class AmmoMissileRackF extends AmmoMissileRackS {
         public $iconPath = "ClassFMissileRack.png";
 
 	    public $range = 35;
-	    public $distanceRange = 75;
+	    public int $distanceRange = 75;
 	    public $firingMode = 1;
 
 		public $priority = 6; 		
@@ -2684,7 +2684,7 @@ class AmmoMissileRackF extends AmmoMissileRackS {
 		parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc, $magazine, $base); //Parent routines take care of the rest
 		}
 
-        public function setSystemDataWindow(int|string $turn): void{	
+        public function setSystemDataWindow(int|string|null $turn): void{	
 		$this->recalculateFireControl(); //necessary for correct  data outside of firing.	
 		parent::setSystemDataWindow($turn);	
 			$this->data["Special"] .= '<br>Fully loaded: Normal mode (20 hex range before modifiers), or Long Range (+15 hexes, reduced Fire Control).';
@@ -2890,7 +2890,7 @@ class BallisticMineLauncher extends AmmoMissileRackS{
     ];
 	
     public $range = 30;
-    public $distanceRange = 60;
+    public int $distanceRange = 60;
     public $firingMode = 1;
     public $priority = 6;
     public $loadingtime = 2;
@@ -3237,7 +3237,7 @@ class BallisticMineLauncher extends AmmoMissileRackS{
 		}	
 	}	
 	
-	public function setSystemDataWindow(int|string $turn): void{
+	public function setSystemDataWindow(int|string|null $turn): void{
 		parent::setSystemDataWindow($turn);
 		$this->data["Range"] = $this->range; //Don't need to display distanceRange like Missile Racks do :)
 		$this->data["Special"] = 'Available firing modes depend on ammo, tracked in the Ammo Magazine.';
@@ -3272,7 +3272,7 @@ class AbbaiMineLauncher extends BallisticMineLauncher{
     ];
 	
     public $range = 20;
-    public $distanceRange = 40;   
+    public int $distanceRange = 40;   
     
 	//basic launcher data, before being modified by actual missiles
 	protected array $basicFC=array(0,0,0);
@@ -3296,7 +3296,7 @@ class AbbaiMineLauncher extends BallisticMineLauncher{
 	}   
 
 	
-	public function setSystemDataWindow(int|string $turn): void{
+	public function setSystemDataWindow(int|string|null $turn): void{
 		parent::setSystemDataWindow($turn);
 		$this->data["Range"] = $this->range; //Don't need to display distanceRange like Missile Racks do :)
 		$this->data["Special"] = 'Available firing modes depend on ammo, tracked in Ammo Magazine system.';

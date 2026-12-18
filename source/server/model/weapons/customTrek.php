@@ -41,7 +41,7 @@ class TrekWarpDrive extends JumpEngine{
 		$this->markLegacy(false);
     }
 
-     public function setSystemDataWindow(int|string $turn): void{
+     public function setSystemDataWindow(int|string|null $turn): void{
 		parent::setSystemDataWindow($turn);
 		/* Deliberately REPLACES the parent's text rather than appending to it - a nacelle is its own
 		   thing and the generic engine wording does not describe it. The jump instruction is
@@ -93,7 +93,7 @@ class TrekImpulseDrive extends Engine{
 	}
 	
 	
-	public function setSystemDataWindow(int|string $turn): void{
+	public function setSystemDataWindow(int|string|null $turn): void{
 		//$this->output = $this->getOutput();	
 		parent::setSystemDataWindow($turn); 	
 		$this->output = $this->getOutput();	
@@ -225,7 +225,7 @@ class TrekPhaseCannon extends TrekPhaserBase{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function setSystemDataWindow(int|string $turn): void{
+        public function setSystemDataWindow(int|string|null $turn): void{
 			parent::setSystemDataWindow($turn);   
 		if (!isset($this->data["Special"])) {
 			$this->data["Special"] = '';
@@ -312,7 +312,7 @@ class TrekHvyPhaseCannon extends TrekPhaserBase{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function setSystemDataWindow(int|string $turn): void{
+        public function setSystemDataWindow(int|string|null $turn): void{
 			parent::setSystemDataWindow($turn);   
 		if (!isset($this->data["Special"])) {
 			$this->data["Special"] = '';
@@ -441,7 +441,7 @@ class TrekPhasedPulseAccelerator extends Pulse{ //NOT TrekPhaserBase!
         }
 			
 		
-		public function setSystemDataWindow(int|string $turn): void{
+		public function setSystemDataWindow(int|string|null $turn): void{
 			parent::setSystemDataWindow($turn);
 				$this->data["Special"] .= "Can fire as lighter weapon after 1 turn of charging.";
 		}
@@ -493,7 +493,7 @@ class TrekPhaser extends TrekPhaserBase{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function setSystemDataWindow(int|string $turn): void{
+        public function setSystemDataWindow(int|string|null $turn): void{
 			parent::setSystemDataWindow($turn);   
 		if (!isset($this->data["Special"])) {
 			$this->data["Special"] = '';
@@ -596,7 +596,7 @@ class TrekPhaserLance extends TrekPhaserBase{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function setSystemDataWindow(int|string $turn): void{
+        public function setSystemDataWindow(int|string|null $turn): void{
 			parent::setSystemDataWindow($turn);   
 			if (!isset($this->data["Special"])) {
 				$this->data["Special"] = '';
@@ -717,7 +717,7 @@ class TrekLightPhaserLance extends TrekPhaserBase{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function setSystemDataWindow(int|string $turn): void{
+        public function setSystemDataWindow(int|string|null $turn): void{
 			parent::setSystemDataWindow($turn);   
 			if (!isset($this->data["Special"])) {
 				$this->data["Special"] = '';
@@ -796,7 +796,7 @@ class TrekLightPhaserLance extends TrekPhaserBase{
         public string $damageType = "Standard"; 
         public string $weaponClass = "Plasma"; 
 
-        public function setSystemDataWindow(int|string $turn): void{
+        public function setSystemDataWindow(int|string|null $turn): void{
             $boost = $this->getExtraDicebyBoostlevel($turn);            
             parent::setSystemDataWindow($turn);
             if (!isset($this->data["Special"])) {
@@ -808,7 +808,7 @@ class TrekLightPhaserLance extends TrekPhaserBase{
             $this->data["Boostlevel"] = $boost;
         }
 
-        private function getExtraDicebyBoostlevel(int|string $turn): int{
+        private function getExtraDicebyBoostlevel(int|string|null $turn): int{
             $add = 0;
             switch($this->getBoostLevel($turn)){
                 case 1:
@@ -888,7 +888,7 @@ class TrekSpatialTorp extends Torpedo{
         public bool $useOEW = true; //torpedo
         public bool $ballistic = true; //missile
         public $range = 12;
-		public $distanceRange = 18;
+		public int $distanceRange = 18;
 		
         
         public $loadingtime = 2; // 1 turn
@@ -908,7 +908,7 @@ class TrekSpatialTorp extends Torpedo{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-        public function setSystemDataWindow(int|string $turn): void{
+        public function setSystemDataWindow(int|string|null $turn): void{
             parent::setSystemDataWindow($turn); 
 			if (!isset($this->data["Special"])) {
 				$this->data["Special"] = '';
@@ -943,7 +943,7 @@ class TrekPhotonicTorp extends Torpedo{
         public bool $useOEW = true; //torpedo
         public bool $ballistic = true; //missile
         public $range = 15;
-		public $distanceRange = 25;
+		public int $distanceRange = 25;
         
         public $loadingtime = 2; // 1 turn
         public int|float $rangePenalty = 0;
@@ -962,7 +962,7 @@ class TrekPhotonicTorp extends Torpedo{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-        public function setSystemDataWindow(int|string $turn): void{
+        public function setSystemDataWindow(int|string|null $turn): void{
             parent::setSystemDataWindow($turn);
 			if (!isset($this->data["Special"])) {
 				$this->data["Special"] = '';
@@ -997,7 +997,7 @@ class TrekPhotonTorp extends Torpedo{
         public bool $useOEW = true; //torpedo
         public bool $ballistic = true; //missile
         public $range = 20;
-		public $distanceRange = 30;
+		public int $distanceRange = 30;
         
         public $loadingtime = 2; // 1 turn
         public int|float $rangePenalty = 0;
@@ -1016,7 +1016,7 @@ class TrekPhotonTorp extends Torpedo{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-        public function setSystemDataWindow(int|string $turn): void{
+        public function setSystemDataWindow(int|string|null $turn): void{
             parent::setSystemDataWindow($turn);
 			if (!isset($this->data["Special"])) {
 				$this->data["Special"] = '';
@@ -1108,7 +1108,7 @@ class LtPlasmaProjector extends Raking{
 			parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
 	}
 
-	public function setSystemDataWindow(int|string $turn): void{
+	public function setSystemDataWindow(int|string|null $turn): void{
 		parent::setSystemDataWindow($turn);
 			if (!isset($this->data["Special"])) {
 				$this->data["Special"] = '';
@@ -1171,7 +1171,7 @@ public bool $canOffLine = true;
     }
 	
 
-	public function setSystemDataWindow(int|string $turn): void{
+	public function setSystemDataWindow(int|string|null $turn): void{
 		parent::setSystemDataWindow($turn);  
 		/*		
 		if (!isset($this->data["Special"])) {
@@ -1355,7 +1355,7 @@ class TrekShieldProjector  extends Shield implements DefensiveSystem { //defensi
         return false;
     }
 
-	public function setSystemDataWindow(int|string $turn): void{
+	public function setSystemDataWindow(int|string|null $turn): void{
 		parent::setSystemDataWindow($turn); 
 		$this->data["Special"] = "Shield projector - replenishes structure of appropriate Shield Projection by Projector's rating at end of turn.";
 		$this->data["Special"] .= "<br>Can be boosted.";
@@ -1405,7 +1405,7 @@ class TrekShieldFtr extends ShipSystem{
 	}
 
     
-	public function setSystemDataWindow(int|string $turn): void{
+	public function setSystemDataWindow(int|string|null $turn): void{
 		//add information about damage stored - ships do have visual reminder about it, but fighters do not!
 		parent::setSystemDataWindow($turn); 
 		
@@ -1629,7 +1629,7 @@ class TrekShieldFtr extends ShipSystem{
             parent::__construct(0, 1, 0, $startArc, $endArc);
         }
 
-        public function setSystemDataWindow(int|string $turn): void{
+        public function setSystemDataWindow(int|string|null $turn): void{
             parent::setSystemDataWindow($turn);
         }
 
@@ -1680,7 +1680,7 @@ class TrekShieldFtr extends ShipSystem{
             parent::__construct(0, 1, 0, $startArc, $endArc);
         }
 
-        public function setSystemDataWindow(int|string $turn): void{
+        public function setSystemDataWindow(int|string|null $turn): void{
             parent::setSystemDataWindow($turn);
         }
 
@@ -1770,7 +1770,7 @@ class TrekFtrPhotonTorpedoAmmo extends MissileFB
     //public $damage = 10;
     public $amount = 0;
     public $range = 10;
-    public $distanceRange = 18;
+    public int $distanceRange = 18;
     public int|float $hitChanceMod = 0;
     public $priority = 5;
     public $iconPath = "TrekPhotonicTorpedo.png";
@@ -1810,7 +1810,7 @@ class TrekIon extends Weapon{
     public array $animationColor =  array( 80, 150, 250); //scale is derived from damage
 	
 	
-    public function setSystemDataWindow(int|string $turn): void{
+    public function setSystemDataWindow(int|string|null $turn): void{
       parent::setSystemDataWindow($turn);
 		if (!isset($this->data["Special"])) {
 			$this->data["Special"] = '';
@@ -1911,7 +1911,7 @@ class TrekEarlyFighterDisabler extends TrekFighterDisablerBase{
     public int|float $rangePenalty = 3; //-3/hex - very short range
     public $fireControl = array(-1, 0, 0); // fighters, <mediums, <capitals
 	
-    public function setSystemDataWindow(int|string $turn): void{
+    public function setSystemDataWindow(int|string|null $turn): void{
       parent::setSystemDataWindow($turn);
 		if (!isset($this->data["Special"])) {
 			$this->data["Special"] = '';
@@ -1947,7 +1947,7 @@ class TrekFighterDisabler extends TrekFighterDisablerBase{
     public int|float $rangePenalty = 2; //-2/hex 
     public $fireControl = array(0, 1, 1); // fighters, <mediums, <capitals
 	
-    public function setSystemDataWindow(int|string $turn): void{
+    public function setSystemDataWindow(int|string|null $turn): void{
       parent::setSystemDataWindow($turn);
 		if (!isset($this->data["Special"])) {
 			$this->data["Special"] = '';
@@ -2011,7 +2011,7 @@ class TrekLightDisabler extends TrekShipDisablerBase{
 		parent::__construct($armor, $maxhealth, $powerReq, $startArc, $endArc); 
 	}    
 		
-    public function setSystemDataWindow(int|string $turn): void{
+    public function setSystemDataWindow(int|string|null $turn): void{
       parent::setSystemDataWindow($turn);
 		if (!isset($this->data["Special"])) {
 			$this->data["Special"] = '';
@@ -2068,7 +2068,7 @@ class TrekMediumDisabler extends TrekShipDisablerBase{
 		parent::__construct($armor, $maxhealth, $powerReq, $startArc, $endArc); 
 	}    
 		
-    public function setSystemDataWindow(int|string $turn): void{
+    public function setSystemDataWindow(int|string|null $turn): void{
       parent::setSystemDataWindow($turn);
 		if (!isset($this->data["Special"])) {
 			$this->data["Special"] = '';
@@ -2129,7 +2129,7 @@ class CloakingDevice extends ShipSystem implements SpecialAbility{
 	}	
 */
 
-	public function setSystemDataWindow(int|string $turn): void{
+	public function setSystemDataWindow(int|string|null $turn): void{
 		parent::setSystemDataWindow($turn);
 		if (!isset($this->data["Special"])) {
 			$this->data["Special"] = '';
@@ -2477,7 +2477,7 @@ class TrekLightDisruptorArray extends Weapon{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function setSystemDataWindow(int|string $turn): void{
+        public function setSystemDataWindow(int|string|null $turn): void{
 			parent::setSystemDataWindow($turn);   
 			if (!isset($this->data["Special"])) {
 				$this->data["Special"] = '';
@@ -2564,7 +2564,7 @@ class TrekLightDisruptor extends Pulse{
 			}
 		}
 
-        public function setSystemDataWindow(int|string $turn): void{
+        public function setSystemDataWindow(int|string|null $turn): void{
             parent::setSystemDataWindow($turn);
             if (!isset($this->data["Special"])) {
                 $this->data["Special"] = '';
@@ -2616,7 +2616,7 @@ class TrekEarlyLightDisruptor extends Pulse{
         public int|float $rangePenalty = 1.32;
         public $fireControl = array(3, 2, 2); // fighters, <mediums, <capitals
 
-        public function setSystemDataWindow(int|string $turn): void{
+        public function setSystemDataWindow(int|string|null $turn): void{
             parent::setSystemDataWindow($turn);
             if (!isset($this->data["Special"])) {
                 $this->data["Special"] = '';
@@ -2711,7 +2711,7 @@ class TrekMedDisruptor extends Pulse{
 			}
 		}
 
-        public function setSystemDataWindow(int|string $turn): void{
+        public function setSystemDataWindow(int|string|null $turn): void{
             parent::setSystemDataWindow($turn);
             if (!isset($this->data["Special"])) {
                 $this->data["Special"] = '';
@@ -2786,7 +2786,7 @@ class TrekEarlyMedDisruptor extends Pulse{
 			}
 		}
 
-        public function setSystemDataWindow(int|string $turn): void{
+        public function setSystemDataWindow(int|string|null $turn): void{
             parent::setSystemDataWindow($turn);
             if (!isset($this->data["Special"])) {
                 $this->data["Special"] = '';
@@ -2840,7 +2840,7 @@ class TrekDisruptorCannon extends TrekDisruptorBase {
 		public string $weaponClass = "Molecular";
 		public array $firingModes = array( 1 => "Raking");
 
-       public function setSystemDataWindow(int|string $turn): void{
+       public function setSystemDataWindow(int|string|null $turn): void{
             parent::setSystemDataWindow($turn);
             if (!isset($this->data["Special"])) {
                 $this->data["Special"] = '';
@@ -2895,7 +2895,7 @@ class TrekDisruptorCannon extends TrekDisruptorBase {
         public $displayName = "Klingon Launcher";
         public $iconPath = "TrekKlingonLauncher.png";
         public $range = 25;  
-		public $distanceRange = 40;
+		public int $distanceRange = 40;
         public $loadingtime = 2;
 		public bool $specialRangeCalculation = true; //to inform front end that it should use weapon-specific range penalty calculation - such a method should be present in .js!
         
@@ -2927,7 +2927,7 @@ class TrekDisruptorCannon extends TrekDisruptorBase {
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
             	
-	public function setSystemDataWindow(int|string $turn): void{
+	public function setSystemDataWindow(int|string|null $turn): void{
 		parent::setSystemDataWindow($turn);
 		if (!isset($this->data["Special"])) {
 			$this->data["Special"] = '';
@@ -3754,7 +3754,7 @@ class MicroJumpSystem extends Weapon implements SpecialAbility{
 	}	
 */
 
-	public function setSystemDataWindow(int|string $turn): void{
+	public function setSystemDataWindow(int|string|null $turn): void{
 		parent::setSystemDataWindow($turn);
 		if (!isset($this->data["Special"])) {
 			$this->data["Special"] = '';
@@ -3814,7 +3814,7 @@ public $name = "TrekShieldProjection";
     }
 	
 
-	public function setSystemDataWindow(int|string $turn): void{
+	public function setSystemDataWindow(int|string|null $turn): void{
 		parent::setSystemDataWindow($turn);  
 
 		$absorb = $this->output - $this->armour;
@@ -3983,7 +3983,7 @@ class TrekPhaserKelly extends TrekPhaserBase{
 			return 2;
 		}
 
-        public function setSystemDataWindow(int|string $turn): void{
+        public function setSystemDataWindow(int|string|null $turn): void{
             $boost = $this->getExtraDicebyBoostlevel($turn); 			
             parent::setSystemDataWindow($turn);			
 			if (!isset($this->data["Special"])) {
@@ -3996,7 +3996,7 @@ class TrekPhaserKelly extends TrekPhaserBase{
 				$this->data["Boostlevel"] = $boost;				
 			}
 	
-        private function getExtraDicebyBoostlevel(int|string $turn): int{
+        private function getExtraDicebyBoostlevel(int|string|null $turn): int{
             $add = 0;
             switch($this->getBoostLevel($turn)){
                 case 1:
@@ -4325,7 +4325,7 @@ class TrekPhaserKellyType7 extends TrekPhaserBase{
 			return false;    
 		}       		
 
-        public function setSystemDataWindow(int|string $turn): void{
+        public function setSystemDataWindow(int|string|null $turn): void{
             $boost = $this->getExtraDicebyBoostlevel($turn); 			
             parent::setSystemDataWindow($turn);			
 			if (!isset($this->data["Special"])) {
@@ -4451,7 +4451,7 @@ class TrekPhaserKellyType4 extends LinkedWeapon{
 			parent::__construct(0, 1, 0, $startArc, $endArc);
 		}	
 
-		public function setSystemDataWindow(int|string $turn): void{
+		public function setSystemDataWindow(int|string|null $turn): void{
 			parent::setSystemDataWindow($turn);   
 			$this->data["Special"] = "Can fire accelerated after 1 turn of recharge";  
 			$this->data["Special"] .= "<br>REMINDER: as an accelerator weapon, it will not be used for interception unless specifically ordered to do so!"; 
@@ -4511,7 +4511,7 @@ class TrekPhotonTorpKelly extends TrekPhotonTorp{
         public $displayName = "Photon Torpedo";
 		public $iconPath = "TrekPhotonicTorpedo.png";
         public $range = 40;
-		public $distanceRange = 60;
+		public int $distanceRange = 60;
         
         public $loadingtime = 2; // 1 turn
         public int|float $rangePenalty = 0;
@@ -4550,7 +4550,7 @@ class TrekPhotonTorpMultiKelly extends Torpedo{
         public $displayName = "Photon Launcher";
 		public $iconPath = "TrekPhotonicTorpedo.png";
         public $range = 20;
-		public $distanceRange = 40;
+		public int $distanceRange = 40;
         public $loadingtime = 1;
         public $shots = 3;
         public $defaultShots = 1;
@@ -4738,7 +4738,7 @@ class TrekPhotonTorpMultiKelly extends Torpedo{
 		}//endof beforeFiringOrderResolution()
 		
 
-		public function setSystemDataWindow(int|string $turn): void{
+		public function setSystemDataWindow(int|string|null $turn): void{
 			parent::setSystemDataWindow($turn);
 			if (!isset($this->data["Special"])) {
 				$this->data["Special"] = '';
@@ -4803,7 +4803,7 @@ class TrekPhotonTorpMultiKelly extends Torpedo{
 	}
 	*/
 	
-	public function setSystemDataWindow(int|string $turn): void{
+	public function setSystemDataWindow(int|string|null $turn): void{
 		parent::setSystemDataWindow($turn); 	
 		//$this->output = $this->getOutput();	
 		$this->data["Efficiency"] = $this->boostEfficiency;
@@ -5238,7 +5238,7 @@ class MicroJumpSystemKelly extends Weapon implements SpecialAbility{
 	}	
 */
 
-	public function setSystemDataWindow(int|string $turn): void{
+	public function setSystemDataWindow(int|string|null $turn): void{
 		parent::setSystemDataWindow($turn);
 		if (!isset($this->data["Special"])) {
 			$this->data["Special"] = '';
@@ -5301,7 +5301,7 @@ class NacelleKelly extends JumpEngine{
 		$this->markLegacy(false);
     }
 
-     public function setSystemDataWindow(int|string $turn): void{
+     public function setSystemDataWindow(int|string|null $turn): void{
 		parent::setSystemDataWindow($turn);
 		/* Deliberately REPLACES the parent's text rather than appending to it - a nacelle is its own
 		   thing and the generic engine wording does not describe it. The jump instruction is

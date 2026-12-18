@@ -13,7 +13,7 @@ class AoE extends Weapon
     }
 
 
-	public function setSystemDataWindow(int|string $turn): void{
+	public function setSystemDataWindow(int|string|null $turn): void{
 		parent::setSystemDataWindow($turn); 
 		if (!isset($this->data["Special"])) {
 			$this->data["Special"] = '';
@@ -143,7 +143,7 @@ public function calculateHit($gamedata, $fireOrder){
     }
 
     //only half damage vs Enormous units...
-    public function getDamageMod(int|float|null $damage, ?BaseShip $shooter, int|BaseShip $target, OffsetCoordinate|ShipSystem|null $sourceHex, TacGamedata $gamedata): int|float
+    public function getDamageMod(int|float|null $damage, ?BaseShip $shooter, int|BaseShip|null $target, OffsetCoordinate|ShipSystem|null $sourceHex, TacGamedata $gamedata): int|float
     {
         $modifiedDmg = parent::getDamageMod($damage, $shooter, $target, $sourceHex, $gamedata);
         if ($target->Enormous || $target->osat) $modifiedDmg = floor($modifiedDmg / 2);
@@ -192,7 +192,7 @@ public function calculateHit($gamedata, $fireOrder){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-    public function setSystemDataWindow(int|string $turn): void
+    public function setSystemDataWindow(int|string|null $turn): void
     {
         parent::setSystemDataWindow($turn);
         $this->data["Weapon type"] = "Ballistic";
@@ -250,7 +250,7 @@ class LightEnergyMine extends AoE{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-    public function setSystemDataWindow(int|string $turn): void
+    public function setSystemDataWindow(int|string|null $turn): void
     {
         parent::setSystemDataWindow($turn);
         $this->data["Weapon type"] = "Ballistic";
@@ -297,7 +297,7 @@ class CaptorMine extends Weapon{
     public array $firingModes = array(1 => "Captor");
     public string $weaponClass = "Ballistic";
     public $range = 0;
-    public $distanceRange = 60; //So that shots don't cancel if target moves far away after triggering a mine.    
+    public int $distanceRange = 60; //So that shots don't cancel if target moves far away after triggering a mine.    
     private int $diceType = 1; //What type of dice are used.
     private int $dice = 1; //How many damage dice are there
     protected int|float $damageBonus = 0; //What is flat damage bonus
@@ -328,7 +328,7 @@ class CaptorMine extends Weapon{
         $this->damageBonus += $add;             
     }
 
-    public function setSystemDataWindow(int|string $turn): void{
+    public function setSystemDataWindow(int|string|null $turn): void{
             parent::setSystemDataWindow($turn);
             $this->data["Range"] = $this->range;       
             foreach($this->allocatedRanges as $shipType=>$range){
@@ -610,7 +610,7 @@ class ProximityMine extends Weapon implements SpecialAbility{
     public int $priorityAF = 5;
     public array $firingModes = array(1 => "Proximity");
     public $range = 0;
-    public $distanceRange = 10; //So that shots don't cancel if target moves far away after triggering a mine.    
+    public int $distanceRange = 10; //So that shots don't cancel if target moves far away after triggering a mine.    
     private int $diceType = 1; //What type of dice are used.
     private int $dice = 1; //How many damage dice are there
     protected int|float $damageBonus = 0; //What is flat damage bonus
@@ -647,7 +647,7 @@ class ProximityMine extends Weapon implements SpecialAbility{
         $this->damageBonus += $add;             
     }
 
-    public function setSystemDataWindow(int|string $turn): void{
+    public function setSystemDataWindow(int|string|null $turn): void{
             parent::setSystemDataWindow($turn);
             $this->data["Range"] = $this->range;
             foreach($this->allocatedShipTypes as $shipType=>$range){
@@ -1417,7 +1417,7 @@ class EnergyDrainingMine extends AoE {
     public function setMinDamage(): void        { $this->minDamage = 0; }
     public function setMaxDamage(): void        { $this->maxDamage = 0; }
 
-    public function setSystemDataWindow(int|string $turn): void
+    public function setSystemDataWindow(int|string|null $turn): void
     {
         parent::setSystemDataWindow($turn);
 

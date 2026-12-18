@@ -893,7 +893,7 @@ class ShipDecider
     /* For next turn's terms after a roll was started (stage T5e): the ship as it will be once the roll completed at the turn
        change - its sides swapped (Movement::isRolled: an isRolled row in its latest turn; a row of a later turn ends being
        rolled; an agile hull's every roll row swaps them). Stood at the end of whatever the ship's last row is. */
-    private static function sidesSwapped($ship, $turn, $agile)
+    private static function sidesSwapped(BaseShip $ship, int $turn, bool $agile): MovementOrder
     {
         $last = $ship->getLastMovement();
         if ($agile) return self::marker('roll', $last, $turn + 1);

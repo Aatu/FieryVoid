@@ -12,7 +12,7 @@
    TacGamedata::__construct assigns from this rule. The client reads gamedata.rules.emStorm. */
 class EMStormRule implements JsonSerializable {
 
-    public function getRuleName() {
+    public function getRuleName(): string {
         return 'emStorm';
     }
 

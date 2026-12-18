@@ -2464,7 +2464,7 @@ class Manager{
         }
     }
 
-    private static function submitForPlayer(int $gameid, int $userid, int $turn, int $phase, int|array $activeship, string $ships, string $status, int $slotid, bool $shipsAreBuilt){
+    private static function submitForPlayer(int $gameid, int $userid, int $turn, int $phase, int|array $activeship, array|string $ships, string $status, int $slotid, bool $shipsAreBuilt){
         try {
 
             //    file_put_contents('/tmp/fierylog', "Gameid: $gameid submitTacGamedata ships:". var_export($ships, true) ."\n\n", FILE_APPEND);

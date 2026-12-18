@@ -38,7 +38,7 @@
 			$this->addTag('Weapon'); //needed to properly allocate hits on Vree ships, where most of these weapons are used
         }
 		
-        public function setSystemDataWindow(int|string $turn): void{
+        public function setSystemDataWindow(int|string|null $turn): void{
             parent::setSystemDataWindow($turn);
 			$this->data["Range brackets"] = 'No penalty up to ' . $this->rngNoPenalty . ' / Normal penalty up to ' . $this->rngNormalPenalty . ' / Double thereafter ' ;
 			$this->data["X-dependent damage"] = $this->dmgEquation . ' ( max X = ' . $this->maxX . ')';
@@ -431,7 +431,7 @@ class AntiprotonGun extends AntimatterWeapon{
 		public string $damageType = "Standard"; 
 		public string $weaponClass = "Antimatter"; 
 
-        public function setSystemDataWindow(int|string $turn): void{
+        public function setSystemDataWindow(int|string|null $turn): void{
             parent::setSystemDataWindow($turn);
 			if (!isset($this->data["Special"])) {
 				$this->data["Special"] = '';
@@ -564,7 +564,7 @@ class AntiprotonGun extends AntimatterWeapon{
 		private static $engagedFor = null; //WeakReference to that gamedata (a dropped game leaves nothing behind)
 		private static $engagedTurn = null;
 		
-        public function setSystemDataWindow(int|string $turn): void{
+        public function setSystemDataWindow(int|string|null $turn): void{
             parent::setSystemDataWindow($turn);
 			if (!isset($this->data["Special"])) {
 				$this->data["Special"] = '';

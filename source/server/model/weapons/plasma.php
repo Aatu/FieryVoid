@@ -11,7 +11,7 @@ class Plasma extends Weapon{
 	    parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
 	}
 	
-	public function setSystemDataWindow(int|string $turn): void{
+	public function setSystemDataWindow(int|string|null $turn): void{
 		parent::setSystemDataWindow($turn);
 		if ($this->rangeDamagePenalty <> 0){
 			$this->data["Special"] = "Does less damage over distance (".$this->rangeDamagePenalty." per hex).<br>";
@@ -56,7 +56,7 @@ class Plasma extends Weapon{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 	    
-	public function setSystemDataWindow(int|string $turn): void{
+	public function setSystemDataWindow(int|string|null $turn): void{
 		parent::setSystemDataWindow($turn);   
 		if (!isset($this->data["Special"])) {
 			$this->data["Special"] = '';
@@ -153,7 +153,7 @@ class MagGun extends Plasma{
 		parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
 	}
 	
-	public function setSystemDataWindow(int|string $turn): void{
+	public function setSystemDataWindow(int|string|null $turn): void{
 		parent::setSystemDataWindow($turn);
 	}
 		
@@ -287,7 +287,7 @@ class PlasmaTorch extends Plasma{
         public function setMinDamage(): void{     $this->minDamage = 12 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 30 ;      }
 
-		public function setSystemDataWindow(int|string $turn): void{
+		public function setSystemDataWindow(int|string|null $turn): void{
 			parent::setSystemDataWindow($turn);
 			if (!isset($this->data["Special"])) {
 				$this->data["Special"] = '';
@@ -363,7 +363,7 @@ class PairedPlasmaBlaster extends LinkedWeapon{
 		parent::__construct(0, 1, 0, $startArc, $endArc);
 	}
 	
-	public function setSystemDataWindow(int|string $turn): void{    
+	public function setSystemDataWindow(int|string|null $turn): void{    
 		parent::setSystemDataWindow($turn);
 		if (!isset($this->data["Special"])) {
 			$this->data["Special"] = '';
@@ -442,7 +442,7 @@ class RogolonLtPlasmaGun extends LinkedWeapon{
             parent::__construct(0, 1, 0, $startArc, $endArc);
         }      
 
-        public function setSystemDataWindow(int|string $turn): void{    
+        public function setSystemDataWindow(int|string|null $turn): void{    
             parent::setSystemDataWindow($turn);
 			if (!isset($this->data["Special"])) {
 				$this->data["Special"] = '';
@@ -486,7 +486,7 @@ class RogolonLtPlasmaCannon extends LinkedWeapon{
             parent::__construct(0, 1, 0, $startArc, $endArc);
         }
 
-        public function setSystemDataWindow(int|string $turn): void{    
+        public function setSystemDataWindow(int|string|null $turn): void{    
             parent::setSystemDataWindow($turn);
 			if (!isset($this->data["Special"])) {
 				$this->data["Special"] = '';
@@ -537,7 +537,7 @@ class LightPlasmaAccelerator extends LinkedWeapon{
 		}	
 
 
-		public function setSystemDataWindow(int|string $turn): void{
+		public function setSystemDataWindow(int|string|null $turn): void{
 			parent::setSystemDataWindow($turn);   
 			$this->data["Special"] = "If not fired for one turn, can fire a charged shot:";  
 			$this->data["Special"] .= "<br> - Standard: 1d6+3"; 
@@ -616,7 +616,7 @@ class HeavyPlasmaBolter extends Plasma{
 				parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
 		}
 
-	protected function getDamageMod(int|float|null $damage, ?BaseShip $shooter, int|BaseShip $target, OffsetCoordinate|ShipSystem|null $pos, TacGamedata $gamedata): int|float
+	protected function getDamageMod(int|float|null $damage, ?BaseShip $shooter, int|BaseShip|null $target, OffsetCoordinate|ShipSystem|null $pos, TacGamedata $gamedata): int|float
 	{
 		parent::getDamageMod($damage, $shooter, $target, $pos, $gamedata);
 					if ($pos != null) {
@@ -637,7 +637,7 @@ class HeavyPlasmaBolter extends Plasma{
       			 return $damage;
 	}		
 	
-		public function setSystemDataWindow(int|string $turn): void{
+		public function setSystemDataWindow(int|string|null $turn): void{
 			parent::setSystemDataWindow($turn);
 			$this->data["Special"] = "No range damage penalty up to a distance of 15 hexes.";
 			$this->data["Special"] .= "<br>After 15 hexes, damage reduced by 1 point per 3 hexes.";
@@ -672,7 +672,7 @@ class MediumPlasmaBolter extends Plasma{
 				parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
 		}
 
-	protected function getDamageMod(int|float|null $damage, ?BaseShip $shooter, int|BaseShip $target, OffsetCoordinate|ShipSystem|null $pos, TacGamedata $gamedata): int|float
+	protected function getDamageMod(int|float|null $damage, ?BaseShip $shooter, int|BaseShip|null $target, OffsetCoordinate|ShipSystem|null $pos, TacGamedata $gamedata): int|float
 	{
 		parent::getDamageMod($damage, $shooter, $target, $pos, $gamedata);
 					if ($pos != null) {
@@ -693,7 +693,7 @@ class MediumPlasmaBolter extends Plasma{
       			 return $damage;
 	}		
 	
-		public function setSystemDataWindow(int|string $turn): void{
+		public function setSystemDataWindow(int|string|null $turn): void{
 			parent::setSystemDataWindow($turn);
 			$this->data["Special"] = "No range damage penalty up to a distance of 10 hexes.";
 			$this->data["Special"] .= "<br>After 10 hexes, damage reduced by 1 point per 2 hexes.";
@@ -726,7 +726,7 @@ class LightPlasmaBolter extends Plasma{
 				parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
 		}
 
-	protected function getDamageMod(int|float|null $damage, ?BaseShip $shooter, int|BaseShip $target, OffsetCoordinate|ShipSystem|null $pos, TacGamedata $gamedata): int|float
+	protected function getDamageMod(int|float|null $damage, ?BaseShip $shooter, int|BaseShip|null $target, OffsetCoordinate|ShipSystem|null $pos, TacGamedata $gamedata): int|float
 	{
 		parent::getDamageMod($damage, $shooter, $target, $pos, $gamedata);
 					if ($pos != null) {
@@ -747,7 +747,7 @@ class LightPlasmaBolter extends Plasma{
       			 return $damage;
 	}		
 	
-		public function setSystemDataWindow(int|string $turn): void{
+		public function setSystemDataWindow(int|string|null $turn): void{
 			parent::setSystemDataWindow($turn);
 			$this->data["Special"] = "No range damage penalty up to a distance of 5 hexes.";
 			$this->data["Special"] .= "<br>After 5 hexes, damage reduced by 1 point per hex.";
@@ -790,7 +790,7 @@ class LightPlasmaBolterFighter extends LinkedWeapon{
 		}	
 
 
-	protected function getDamageMod(int|float|null $damage, ?BaseShip $shooter, int|BaseShip $target, OffsetCoordinate|ShipSystem|null $pos, TacGamedata $gamedata): int|float
+	protected function getDamageMod(int|float|null $damage, ?BaseShip $shooter, int|BaseShip|null $target, OffsetCoordinate|ShipSystem|null $pos, TacGamedata $gamedata): int|float
 	{
 		parent::getDamageMod($damage, $shooter, $target, $pos, $gamedata);
 					if ($pos != null) {
@@ -811,7 +811,7 @@ class LightPlasmaBolterFighter extends LinkedWeapon{
       			 return $damage;
 	}		
 
-		public function setSystemDataWindow(int|string $turn): void{
+		public function setSystemDataWindow(int|string|null $turn): void{
 			parent::setSystemDataWindow($turn);
 			$this->data["Special"] = "No range damage penalty up to a distance of 3 hexes.";
 			$this->data["Special"] .= "<br>After 3 hexes, damage reduced by 1 point per hex.";
@@ -855,7 +855,7 @@ class DualPlasmaCannon extends Plasma{
 			parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 	
-        public function setSystemDataWindow(int|string $turn): void{
+        public function setSystemDataWindow(int|string|null $turn): void{
 			parent::setSystemDataWindow($turn);
 			$this->data["Special"] = 'Can fire as either a Dual Plasma Cannon or two Medium Plasma Cannons.';
 			$this->data["Special"] .= "<br>Does less damage over distance (".$this->rangeDamagePenalty." per hex).";
@@ -949,7 +949,7 @@ class PlasmaProjector extends Raking{
 			parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
 	}
 
-	public function setSystemDataWindow(int|string $turn): void{
+	public function setSystemDataWindow(int|string|null $turn): void{
 		parent::setSystemDataWindow($turn);
 			$this->data["Special"] = "Damage reduced by 1 points per 4 hexes.";
 			$this->data["Special"] .= "<br>Does damage in raking mode (8)";
@@ -1113,7 +1113,7 @@ class Fuser extends Plasma{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 		
-	public function setSystemDataWindow(int|string $turn): void{
+	public function setSystemDataWindow(int|string|null $turn): void{
 			parent::setSystemDataWindow($turn);
 		}
 	
@@ -1148,7 +1148,7 @@ class RangedFuser extends Plasma{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 		
-	public function setSystemDataWindow(int|string $turn): void{
+	public function setSystemDataWindow(int|string|null $turn): void{
 			parent::setSystemDataWindow($turn);
 		}
 	
@@ -1626,7 +1626,7 @@ class PakmaraPlasmaWeb extends Weapon implements DefensiveSystem{
 	}//endof AOEdamage()
 	
 		
-        public function setSystemDataWindow(int|string $turn): void{
+        public function setSystemDataWindow(int|string|null $turn): void{
             parent::setSystemDataWindow($turn);
 			if (!isset($this->data["Special"])) {
 				$this->data["Special"] = '';
@@ -1950,7 +1950,7 @@ class HyperplasmaCutter extends Weapon{
 		parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
 	}
 
-	public function setSystemDataWindow(int|string $turn): void{
+	public function setSystemDataWindow(int|string|null $turn): void{
 		parent::setSystemDataWindow($turn);
 		if (!isset($this->data["Special"])) {
 			$this->data["Special"] = '';
@@ -2332,7 +2332,7 @@ class HyperplasmaMatrix extends Weapon {
         parent::__construct(array(0), 1, 0, $startArc, $endArc);
     }
 
-    public function setSystemDataWindow(int|string $turn): void {
+    public function setSystemDataWindow(int|string|null $turn): void {
         parent::setSystemDataWindow($turn);
         $this->data["Special"]  = "Plasma class, Flash mode. Fighter flight fires as a single combined weapon.";
         $this->data["Special"] .= "<br>Damage: 2d6+12 base + 2d6 per additional surviving fighter in the flight.";
@@ -2514,7 +2514,7 @@ class PlasmaDriver extends Pulse{
 			parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
 		}
 
-		public function setSystemDataWindow(int|string $turn): void{
+		public function setSystemDataWindow(int|string|null $turn): void{
 			parent::setSystemDataWindow($turn);   
 			if (!isset($this->data["Special"])) {
 				$this->data["Special"] = '';
@@ -2564,7 +2564,7 @@ class FuserArray extends Plasma{
         parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
     }
 		
-        public function setSystemDataWindow(int|string $turn): void{			
+        public function setSystemDataWindow(int|string|null $turn): void{			
             parent::setSystemDataWindow($turn);   
             $this->data["Special"] = "Can use 'Split' Firing Mode to target different enemy units.";
         }

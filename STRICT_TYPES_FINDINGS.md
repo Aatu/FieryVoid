@@ -295,3 +295,22 @@ Where the value comes from, as far as the callers show; not fixed. The int|strin
   `$loadingtime = $x->loadingtime` copies. Each needs a recorded game (or a test) that reaches it.
 - Optional, not done: foreach value inference (a `foreach ($arr as $v)` where `$arr` has a known element kind from
   evidence); the remaining gaps of receiver inference are foreach values and array-element reads.
+
+## Batch 12: new AI-vs-AI recordings, oscillator skip list
+
+- Four new games, made through the server's own code (Manager::createGame, takeSlot, the lobby's fleet submit, fleets
+  by FleetComposer; a scratch script, not committed) and recorded from turn 1 Deployment to turn 3 against the
+  pre-typing tree (record.php with FV_SNAPSHOT_ROOT=tools/strict-types/base; FV_CPU_LEVEL picks the deciders' level):
+  game990006-nebula (Nebula + Gravity Well, Kor-Lyan vs Orieni, hard), game990008-emstorm (EM Storm + asteroids,
+  Torata vs Gaim, hard), game990010-officers (Cascor vs Grome with officers and enhancements), game990011-minors
+  (Moons, Abbai vs Markab with officers). 195 steps, ~2.4 MB, run.php 5.4 s for all 16 games.
+- Typing regressions the new games caught: BaseShip::getHitSystem / getHitSystemByTable `$weapon` typed ShipSystem,
+  but EMStorm.php:238 passes a stdClass (fixed by strip + re-apply from the new evidence). Found by reading:
+  Manager::submitForPlayer `string $ships`, but submitShipsForPlayer (the CPU path, autoComposeCpuSlot, AIDriver)
+  passes the built ship array - widened to array|string by hand (no test reaches the CPU submit path yet).
+- apply.php ST_SKIP: the oscillators are never written again (AIOrderBuilder::move, GravityWells::getPullPath,
+  Mathlib::addToHexFacing whole; MovementOrder::__construct 6-7, Ballistic::__construct 3,
+  RammingAttack::getTerrainHexesAt 2; AmmoMagazine::$remainingAmmo).
+- Methods with evidence 9,427 -> 9,566 of 12,353. `--all`: params 6,362 -> 6,107, returns 2,045 -> 1,934,
+  properties 6,522 -> 6,438.
+- Leftover empty LOBBY games from setup attempts: 990005, 990007, 990009 (harmless).

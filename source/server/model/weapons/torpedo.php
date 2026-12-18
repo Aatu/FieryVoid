@@ -33,7 +33,7 @@
 		
        
         
-        public function setSystemDataWindow(int|string $turn): void{
+        public function setSystemDataWindow(int|string|null $turn): void{
             parent::setSystemDataWindow($turn);
         }
 
@@ -153,7 +153,7 @@
 		}
 
       
-        public function firedOnTurn(int|float|string $turn): int{  
+        public function firedOnTurn(int|float|string|null $turn): int{  
         	$totalShots = 0; //Counter for shots this turns          
             foreach ($this->fireOrders as $fire){
                 if ($fire->weaponid == $this->id && $fire->turn == $turn){
@@ -267,7 +267,7 @@
 		}//endof beforeFiringOrderResolution()
 		
 
-		public function setSystemDataWindow(int|string $turn): void{
+		public function setSystemDataWindow(int|string|null $turn): void{
 			parent::setSystemDataWindow($turn);
 			if (!isset($this->data["Special"])) {
 				$this->data["Special"] = '';
@@ -395,7 +395,7 @@
 			parent::calculateHitBase($gamedata, $fireOrder);
 		}
 
-		public function setSystemDataWindow(int|string $turn): void{
+		public function setSystemDataWindow(int|string|null $turn): void{
 			//parent (BallisticTorpedo) already appends the Saturation-Mode + fighter-targeting lines;
 			//only add the paired-Orbital specifics here.
 			parent::setSystemDataWindow($turn);
@@ -575,7 +575,7 @@
         
 	    //ignores half armor (as a Plasma weapon should!) - now handled by standard routines
     	
-		public function setSystemDataWindow(int|string $turn): void{
+		public function setSystemDataWindow(int|string|null $turn): void{
 			parent::setSystemDataWindow($turn);
 			if (!isset($this->data["Special"])) {
 				$this->data["Special"] = '';
@@ -633,7 +633,7 @@
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
             	
-	public function setSystemDataWindow(int|string $turn): void{
+	public function setSystemDataWindow(int|string|null $turn): void{
 		parent::setSystemDataWindow($turn);
 		if (!isset($this->data["Special"])) {
 			$this->data["Special"] = '';
@@ -776,7 +776,7 @@ class PsionicTorpedo extends Torpedo{ //Powerful Thirdspace weapon that detonate
 			
 	} //endof function onDamagedSystem	
     	
-		public function setSystemDataWindow(int|string $turn): void{
+		public function setSystemDataWindow(int|string|null $turn): void{
 			parent::setSystemDataWindow($turn);
 			if (!isset($this->data["Special"])) {
 				$this->data["Special"] = '';
@@ -794,7 +794,7 @@ class PsionicTorpedo extends Torpedo{ //Powerful Thirdspace weapon that detonate
 		    $this->data["Special"] .= "<br>+2 to critical rolls.";
 		}
 
-        private function getExtraDamagebyBoostlevel(int|string $turn): int{
+        private function getExtraDamagebyBoostlevel(int|string|null $turn): int{
             $add = 0;
             switch($this->getBoostLevel($turn)){
                 case 1:
@@ -876,7 +876,7 @@ class LimpetBoreTorpedo extends Torpedo{
         public bool $useOEW = true; 
         public bool $ballistic = true;
         public $range = 30;
-        public $distanceRange = 30;
+        public int $distanceRange = 30;
         public $ammunition = 5; //limited number of shots
 
 		public bool $noPrimaryHits = true; //cannot hit PRIMARY from outer table
@@ -906,7 +906,7 @@ class LimpetBoreTorpedo extends Torpedo{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }     
 	    
-        public function setSystemDataWindow(int|string $turn): void{
+        public function setSystemDataWindow(int|string|null $turn): void{
             parent::setSystemDataWindow($turn);
             $this->data["Special"] = "Ballistic weapon for Called Shots ONLY, with no Called Shot penalty. Can target any system, even one not facing the firing ship.";
             $this->data["Special"] .= "<br>On a hit it attaches to the target system and tries to damage it next turn by adding a critical effect. A system on another section takes extra turn(s) to reach.";
@@ -1059,7 +1059,7 @@ class LimpetBoreTorpedoBase extends LimpetBoreTorpedo{
         public $displayName = "Limpet Bore Torpedo";
  
         public $range = 60;
-        public $distanceRange = 60;
+        public int $distanceRange = 60;
         public $ammunition = 10; //limited number of shots.  Should be 15 with two reload phases every 5 shots, so we'll settle for just 10
         
         public $loadingtime = 1; 

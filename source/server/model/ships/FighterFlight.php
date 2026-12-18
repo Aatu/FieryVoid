@@ -536,7 +536,7 @@ class FighterFlight extends BaseShip
 
     /*redefinition - as defensive systems will be on actual fighters*/
     /*assuming all fighters are equal, it's enough to get system from first fighter, whether it's alive or not!*/
-    public function getDamageMod(BaseShip $shooter, ?OffsetCoordinate $pos, int|string $turn, ShipSystem $weapon): int
+    public function getDamageMod(BaseShip $shooter, ?OffsetCoordinate $pos, int|string|null $turn, ShipSystem $weapon): int
     {
         if ($pos !== null) {
             $pos = Mathlib::hexCoToPixel($pos);
@@ -827,7 +827,7 @@ class FighterFlight extends BaseShip
     }
 
 
-    public function getHitSystem(BaseShip $shooter, FireOrder $fire, ShipSystem $weapon, TacGamedata $gamedata, ?int $location = null, ?array $sourceOverride = null)
+    public function getHitSystem(BaseShip $shooter, FireOrder $fire, ShipSystem|stdClass $weapon, TacGamedata $gamedata, ?int $location = null, ?array $sourceOverride = null)
     {
         //$sourceOverride is unused for fighter flights (no directional armor by section), accepted for parent signature parity
         $skipStandard = false;
@@ -955,7 +955,7 @@ class FighterFlight extends BaseShip
     }//endof function 
 
 
-    public function getAllFireOrders(int|string $turn = -1): array
+    public function getAllFireOrders(int|string|null $turn = -1): array
     {
         $orders = array();
 

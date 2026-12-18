@@ -595,7 +595,7 @@ class LimpetBore extends Critical{
 	//Used by the Limpet Bore Torpedo
     public ?string $description = "Limpet Bore attached to system"; 
 	public int|float $repairPriority = 0;//Can't repair.'       
-    function __construct($id, $shipid, $systemid, $phpclass, $turn, $turnend = 0){
+    function __construct(int $id, int $shipid, int $systemid, string $phpclass, int $turn, int $turnend = 0){
 		if($turnend == 0) $turnend = $turn + 4;    	
             parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend, true );
     }
@@ -613,7 +613,7 @@ class LimpetBoreTravelling extends Critical{
 class MayOverheat extends Critical { 
     public ?string $description = "May overheat";
     public int|float $repairPriority = 0; // Can't repair.
-    public function __construct($id, $shipid, $systemid, $phpclass, $turn, $turnend = 0) {
+    public function __construct(int $id, int $shipid, int $systemid, string $phpclass, int|string $turn, int $turnend = 0) {
         // Always pass $forInfo as true for this crit
         parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend, true);
     }
@@ -812,7 +812,7 @@ class EMStormSensors extends Critical{
     public ?string $description = "EM storm: sensors reduced";
     public bool $oneturn = true;
     public int|float $repairPriority = 0; //nothing to repair - it lapses on its own
-    function __construct($id, $shipid, $systemid, $phpclass, $turn, $turnend = 0, $forInfo = false, $param = null){
+    function __construct(int $id, int $shipid, int $systemid, string $phpclass, int $turn, int $turnend = 0, bool $forInfo = false, ?int $param = null){
         parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend, $forInfo, $param);
         if ($param !== null) $this->description = "EM storm: sensors -" . (int)$param;
     }
@@ -823,7 +823,7 @@ class EMStormPower extends Critical{
     public ?string $description = "EM storm: power reduced";
     public bool $oneturn = true;
     public int|float $repairPriority = 0;
-    function __construct($id, $shipid, $systemid, $phpclass, $turn, $turnend = 0, $forInfo = false, $param = null){
+    function __construct(int $id, int $shipid, int $systemid, string $phpclass, int $turn, int $turnend = 0, bool $forInfo = false, ?int $param = null){
         parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend, $forInfo, $param);
         if ($param !== null) $this->description = "EM storm: power -" . (int)$param;
     }
@@ -837,7 +837,7 @@ class EMStormInitiative extends Critical{
     public ?string $description = "EM storm: initiative reduced";
     public bool $oneturn = true;
     public int|float $repairPriority = 0;
-    function __construct($id, $shipid, $systemid, $phpclass, $turn, $turnend = 0, $forInfo = false, $param = null){
+    function __construct(int $id, int $shipid, int $systemid, string $phpclass, int $turn, int $turnend = 0, bool $forInfo = false, ?int $param = null){
         parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend, $forInfo, $param);
         if ($param !== null) $this->description = "EM storm: initiative -" . ((int)$param * 5);
     }

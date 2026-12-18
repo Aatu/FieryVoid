@@ -30,7 +30,7 @@ class AIView
     public ?TacGamedata $gamedata = null;
     public ?int $botId = null;
     public $team = null;
-    public $turn = null;
+    public ?int $turn = null;
     /* Which weapons are being aimed: ballistic ones in Initial Orders (stage T4 - the page takes
        a ballistic launch in that phase and no other), direct fire in every other phase. */
     public bool $ballistics = false;
@@ -74,7 +74,7 @@ class AIView
     public $level = AIConfig::DEFAULT_LEVEL;
     private int $seed = 0;
     //The enemy unit id the fleet's heavy guns go for this Movement phase (stage T5f-3, the skill 'fleetFocus'), or null.
-    public $focus = null;
+    public ?int $focus = null;
     //Plan 10.16: the bot's ships that move with the fleet, worked out once for this view (ShipDecider::fleetTable) - null until asked.
     public ?array $fleet = null;
 
@@ -600,7 +600,7 @@ class AIView
     /* The magazine a shell-fed gun draws from AS THE PAGE FINDS IT - the first system of its unit named 'ammoMagazine'
        (weaponManager.getMagazineFireableAmmo; doVerifyAmmoUsage counts each of a ship's magazines against all its guns, and a hull
        carries one). Null for any other weapon, or a unit with none. */
-    public function shellMagazine(Weapon $weapon)
+    public function shellMagazine(Weapon $weapon): ?ShipSystem
     {
         if (!self::shellFed($weapon)) return null;
         $unit = $weapon->getUnit();
@@ -612,13 +612,13 @@ class AIView
     }
 
     //The name of the shell a shell-fed gun fires in $mode (its mode name: the magazine counts by it), or null.
-    public static function shellName(Weapon $weapon, $mode)
+    public static function shellName(Weapon $weapon, int $mode): ?string
     {
         return isset($weapon->firingModes[(int)$mode]) ? (string)$weapon->firingModes[(int)$mode] : null;
     }
 
     //The shells of $mode's kind the gun's magazine still holds (AmmoMagazine.ammoCountArray), 0 for none or no magazine.
-    public function shells(Weapon $weapon, $mode)
+    public function shells(Weapon $weapon, int $mode): int
     {
         $magazine = $this->shellMagazine($weapon);
         $name = self::shellName($weapon, $mode);
@@ -629,7 +629,7 @@ class AIView
     /* The page's own count (weaponManager.getMagazineFireableAmmo): the shells of every FIREABLE mode of the gun (isFireableMode - a mode
        whose fire control is null against every size never fires), summed; null when its unit has no magazine (the page then calls it
        never out). checkOutOfAmmo refuses to select the gun at 0. */
-    public function shellsLeft(Weapon $weapon)
+    public function shellsLeft(Weapon $weapon): ?int
     {
         if ($this->shellMagazine($weapon) === null) return null;
         $total = 0;
@@ -641,7 +641,7 @@ class AIView
     }
 
     //weaponManager.isFireableMode: a mode whose fire control is null against all three sizes of unit can never fire (no entry: fireable).
-    private static function fireableMode(Weapon $weapon, $mode)
+    private static function fireableMode(Weapon $weapon, int $mode): bool
     {
         $fc = isset($weapon->fireControlArray[$mode]) ? $weapon->fireControlArray[$mode] : null;
         if (!is_array($fc)) return true;
@@ -653,7 +653,7 @@ class AIView
        stripForJson - and some have a default here that means nothing (Weapon::$specialArcs is
        true on every weapon). So: a public property is read as it is; anything else counts only
        if the weapon's payload carries it. */
-    private function flag(Weapon $weapon, string $name): bool|array|null
+    private function flag(Weapon $weapon, string $name): int|bool|array|null
     {
         $key = spl_object_id($weapon);
         if (!isset($this->sent[$key])) $this->sent[$key] = array(get_object_vars($weapon), null);
@@ -887,7 +887,7 @@ class AIView
     }
 
     //A Plasma Web's range in $mode as the page has it (webShot): the mode's, and for Anti-Fighter a ReducedRangeValue critical's 2 off (at least 1).
-    public static function webRange(Weapon $web, int $mode, int $turn): int
+    public static function webRange(Weapon $web, int $mode, ?int $turn): int
     {
         $range = isset($web->rangeArray[(int)$mode]) ? (int)$web->rangeArray[(int)$mode] : (int)$web->range;
         if ((int)$mode !== 2) return $range;
@@ -909,7 +909,7 @@ class AIView
        shot of ammunition left (checkOutOfAmmo) and no order this turn; the hex inside its arc, a clear line from where the unit stands (a
        blocked one ENDS the click), within its range of 30 from it. Null when it cannot; else the order's array('mode', 'shots',
        'damageclass' => 'Targeter'). */
-    public function laserHex($unit, Weapon $laser, OffsetCoordinate $hex)
+    public function laserHex(BaseShip $unit, Weapon $laser, OffsetCoordinate $hex): ?array
     {
         if (!$this->ballistics || !($laser instanceof ProximityLaserNew) || !$laser->hextarget) return null;
         if ($this->unitBlock($unit) !== null) return null;
@@ -931,7 +931,7 @@ class AIView
        what the page previews; $at (an OffsetCoordinate) prices it where the target is guessed to END instead - the decider's question.
        Null when the page would make no order; else array('mode', 'chance', 'damage', 'shots' => 1, 'damageclass' => 'Laser', 'distance' -
        from the hex). The Targeter order is taken off the weapon again, and the target put back. */
-    public function laserShot($unit, Weapon $laser, OffsetCoordinate $hex, $target, ?OffsetCoordinate $at = null)
+    public function laserShot(BaseShip $unit, Weapon $laser, OffsetCoordinate $hex, BaseShip $target, ?OffsetCoordinate $at = null)
     {
         $targeter = $this->laserHex($unit, $laser, $hex);
         if ($targeter === null) return null;
@@ -980,7 +980,7 @@ class AIView
     }
 
     //onEdge() for a shot from a HEX (the Proximity Laser's): is the hex exactly on a line between two of the target's sections?
-    public function onEdgeFrom(OffsetCoordinate $hex, $target)
+    public function onEdgeFrom(OffsetCoordinate $hex, BaseShip $target): bool
     {
         return fmod((float)$target->getBearingOnPos(Mathlib::hexCoToPixel($hex)), 30) == 0;
     }
@@ -995,7 +995,7 @@ class AIView
        state (stateBlock) with rounds left (checkOutOfAmmo: 5 a weapon, `ammunition`).
        Null when the page would make no such order (why: limpetWhy()); else shot()'s array, priced with the call (price(): 'damage' 0 - the
        engine's on a hit - and 'calledSystem'). The weapon is left in its mode. Remembered for the view. */
-    public function limpetShot($unit, Weapon $weapon, $target, $system)
+    public function limpetShot(BaseShip $unit, Weapon $weapon, BaseShip $target, ShipSystem $system): ?array
     {
         $key = 'limpet:' . $unit->id . ':' . $weapon->id . ':' . $target->id . ':' . $system->id;
         if (!array_key_exists($key, $this->shots)) {
@@ -1011,7 +1011,7 @@ class AIView
     }
 
     //Why a Limpet Bore launcher cannot launch at all this turn ('mode' outside Initial Orders, stateBlock's reasons, 'out of ammunition'), or null.
-    public function limpetBlock($unit, Weapon $weapon)
+    public function limpetBlock(BaseShip $unit, Weapon $weapon): ?string
     {
         if (!$this->ballistics || !($weapon instanceof LimpetBoreTorpedo)) return 'mode';
         $state = $this->stateBlock($unit, $weapon);
@@ -1103,7 +1103,7 @@ class AIView
        targetable at all (isTargetable), on an OUTER section or a primary-targetable one, whatever side of the ship faces the shooter; and
        what the click needs - a system still standing (SystemIcon), on a ship. A subsystem (a dual / duo weapon's - parentId) the page
        would call through its parent: the bot never names one. */
-    public static function limpetCallable($target, $system)
+    public static function limpetCallable(BaseShip $target, ShipSystem $system): bool
     {
         if ($target instanceof FighterFlight || !($system instanceof ShipSystem) || $system->isDestroyed()) return false;
         if (isset($system->parentId) && (int)$system->parentId > 0) return false;
@@ -1415,7 +1415,7 @@ class AIView
        Stage T9: a rollScaled weapon's hit is worth less at the lower need (rollDamage: perHit moved by the drop in its mean - armour as
        it was, a Raking one's rakes as they were); a shot with 'pulses' (a torpedo volley, one order to the server when 'merged') lands
        that many at most. */
-    public function damageAfter(array $shot, Weapon $weapon, int $intercept): int|float
+    public function damageAfter(array $shot, Weapon $weapon, int|float $intercept): int|float
     {
         if ((int)$weapon->firingMode !== (int)$shot['mode']) $weapon->changeFiringMode((int)$shot['mode']);
         $chance = $shot['chance'] - $intercept;
@@ -1816,7 +1816,7 @@ class AIView
        and would read the next estimate as a broken chain). ⚠️ The rule's "a miss ends the chain" is NOT in the engine for an unsplit
        Repeater (nothing marks a miss - fire() resets the marker and the loop only ever finds the sequence intact), so each shot rolls on
        its own; only the Particle Repeater's split shots (Gunsights) break on a miss. Priced as the engine fires, not as the rule reads. */
-    private function atChance(Weapon $weapon, int|float $perShot, int $chance, ?int $pulses = null, ?int $needed = null, $chain = null): int|float
+    private function atChance(Weapon $weapon, int|float $perShot, int|float $chance, ?int $pulses = null, ?int $needed = null, $chain = null): int|float
     {
         $expected = 0;
         if ($weapon->damageType === 'Pulse') {
@@ -1933,7 +1933,7 @@ class AIView
        prediction"): a point off the system's own armour for each one in force on $turn, never below 0, before the class rules - as
        Weapon::getSystemArmourBase takes it (fireRulesHarness Z). Not claimed, as before: a weapon's own armour rules (its getSystemArmourBase -
        the Maser, the molecular weapons...). */
-    private static function armourAgainst(Weapon $weapon, ShipSystem $system, BaseShip $target, BaseShip $shooter, int $turn): int|float
+    private static function armourAgainst(Weapon $weapon, ShipSystem $system, BaseShip $target, BaseShip $shooter, ?int $turn): int|float
     {
         if (self::$classRules === null) {
             self::$classRules = Closure::bind(static function (Weapon $weapon, $system, $armour) { return $weapon->applyAdvancedArmor($system, $armour); }, null, Weapon::class);
@@ -1973,7 +1973,7 @@ class AIView
        against the engine's 1.16), and an accelerator's charge levels (the Molecular Pulsar's d3 then d5) much closer than they are.
        $pulses (stage T9, M8 - a Ballistic Torpedo volley): its own count, 1 a hit and one more a `grouping`, $pulses at most (the
        torpedo's getPulses is 1). Remembered per weapon state and need (pulseModel). */
-    private function expectedPulses(Weapon $weapon, ?int $chance, ?int $pulses = null): int|float
+    private function expectedPulses(Weapon $weapon, int|float|null $chance, ?int $pulses = null): int|float
     {
         if ($pulses !== null) return self::plainPulses($weapon, $chance, max(1, (int)$pulses));
 
@@ -2305,7 +2305,7 @@ class AIView
        last row of the turn before it as the launch hex), the arc as the shooter stands, the hit formula with the EW on the board. A torpedo
        launcher holding $held is priced as the volley the bot would send (torpedoCap). $los: ask the page's line-of-sight test too (the
        launch-now estimate does; the next-turn one never did). */
-    private function launchValue(BaseShip $shooter, Weapon $weapon, BaseShip $target, int $turn, int $held, bool $los): int|float
+    private function launchValue(BaseShip $shooter, Weapon $weapon, BaseShip $target, ?int $turn, int $held, bool $los): int|float
     {
         if (TacGamedata::$officersPresent && $weapon->damageType === 'Piercing') return 0;
 
@@ -2411,7 +2411,7 @@ class AIView
     /* estimate(), shared out over the sections of $target its hits should land on (the hit table's entries, weighted as estimate()
        weighs them): section location => expected damage. Empty where estimate() finds no shot. G1: what a doomed section has coming
        (FireDecider::lastShots). */
-    public function sectionEstimate($shooter, Weapon $weapon, $target, $needArc = true)
+    public function sectionEstimate(BaseShip $shooter, Weapon $weapon, BaseShip $target, bool $needArc = true): array
     {
         $found = $this->hitAnswers($shooter, $weapon, $target, $needArc);
         if ($found === null) return array();
@@ -2521,7 +2521,7 @@ class AIView
     // ------------------------------------------------------------------ W11: boosts
 
     /* W11 - the boost levels $system carries on $turn (shipManager.power.getBoost: its type-2 rows of the turn, summed). */
-    public static function boostLevel($system, $turn)
+    public static function boostLevel(ShipSystem $system, int|string|null $turn): int
     {
         $levels = 0;
         foreach ($system->power as $power) {
@@ -2533,7 +2533,7 @@ class AIView
     /* W11 - how many shots a Repeater (Particle Repeater, Repeater Gun) fires at $target this turn, when boosted past one - as its own
        fire() sets them: 1 + its boost, and the Particle Repeater's extra shots only with an OEW lock of the shooter's on the target
        ("providing you have a OEW lock"). Null for every other weapon, and for a Repeater firing its one plain shot. */
-    public static function chainShots(Weapon $weapon, BaseShip $unit, BaseShip $target, int $turn)
+    public static function chainShots(Weapon $weapon, BaseShip $unit, BaseShip $target, ?int $turn)
     {
         if (!($weapon instanceof ParticleRepeater) && !($weapon instanceof RepeaterGun)) return null;
         $shots = 1 + self::boostLevel($weapon, $turn);
@@ -3262,7 +3262,7 @@ class AIView
     /* A unit one turn straight on from where it stands, as a movement row - or null for one that
        will not move. The guess a player makes about a board he cannot see yet, and what a bot's
        own ships do unless something is in the way (MoveDecider). */
-    public static function straightOn(BaseShip $unit, int $turn): ?MovementOrder
+    public static function straightOn(BaseShip $unit, ?int $turn): ?MovementOrder
     {
         $last = $unit->getLastMovement();
         if (!$last || (int)$last->speed <= 0) return null;

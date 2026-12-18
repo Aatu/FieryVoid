@@ -55,7 +55,7 @@ class SWRayShield extends Shield implements DefensiveSystem{
         return $output;
     }
 	
-    public function setSystemDataWindow(int|string $turn): void{
+    public function setSystemDataWindow(int|string|null $turn): void{
 		parent::setSystemDataWindow($turn);
 		//$this->output = $this->baseOutput + $this->getBoostLevel($turn); //handled in front end
 		$this->data["Basic Strength"] = $this->baseOutput;    
@@ -107,7 +107,7 @@ class SWFtrBallisticLauncher extends FighterMissileRack //this is generic launch
 	public $maxpulses = 0;
 	
     
-    public function setSystemDataWindow(int|string $turn): void{
+    public function setSystemDataWindow(int|string|null $turn): void{
 	parent::setSystemDataWindow($turn);
 	    $this->data["Special"] = 'Spread mode: 0..1 +1/'. $this->grouping."%, max. ".$this->maxpulses." missiles.";
 		$this->data["Special"] .= '<br>Minimum of 1 missile.';
@@ -230,7 +230,7 @@ class SWDirectWeapon extends Pulse{
 		parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
 	}    
 	
-        public function setSystemDataWindow(int|string $turn): void{
+        public function setSystemDataWindow(int|string|null $turn): void{
 		parent::setSystemDataWindow($turn);
 			$this->data["Special"] = 'Burst mode: 0..1 +1/'. $this->grouping."%, max. ".$this->maxpulses." pulses";
 			$this->data["Special"] .= '<br>Minimum of 1 pulse.';
@@ -353,7 +353,7 @@ class SWBallisticWeapon extends Torpedo{
 	}    
 	
 	
-        public function setSystemDataWindow(int|string $turn): void{
+        public function setSystemDataWindow(int|string|null $turn): void{
 	    $this->data["Special"] = 'Spread mode: 0..1 +1/'. $this->grouping."%, max. ".$this->maxpulses." missiles";
 		$this->data["Special"] .= '<br>Minimum of 1 missile.';
 		$this->data["Special"] .= '<br>Cannot penetrate to PRIMARY when hitting outer section.';
@@ -404,7 +404,7 @@ class SWIon extends SWDirectWeapon{
     public array $animationColor =  array( 80, 150, 250); //scale is derived from damage
 	
 	
-    public function setSystemDataWindow(int|string $turn): void{
+    public function setSystemDataWindow(int|string|null $turn): void{
       parent::setSystemDataWindow($turn);
 		if (!isset($this->data["Special"])) {
 			$this->data["Special"] = '';
@@ -597,7 +597,7 @@ class SWFtrProtonTorpedo extends SWFtrMissile //this is AMMO for SWFtrProtonTorp
     public $damage = 11;
     public $amount = 0;
     public $range = 8;
-    public $distanceRange = 16;
+    public int $distanceRange = 16;
     public int|float $hitChanceMod = 0;
     public $priority = 2;
 	public string $damageType = 'Pulse'; 
@@ -648,7 +648,7 @@ class SWFtrConcMissile extends SWFtrMissile //this is AMMO for SWFtrConcMissileL
     public $damage = 6;
     public $amount = 0;
     public $range = 6;
-    public $distanceRange = 18;
+    public int $distanceRange = 18;
     public int|float $hitChanceMod = 0;
     public $priority = 2;
 	public string $damageType = 'Pulse'; 
@@ -1114,7 +1114,7 @@ class SWCapitalConcussion extends SWBallisticWeapon{
         public $name = "SWCapitalConcussion";
         public $displayName = "Capital Concussion Missile";
         public $range = 16;
-	public $distanceRange = 24;
+	public int $distanceRange = 24;
         public $loadingtime = 3;
         
         public $fireControl = array(-6, -1, 0); // fighters, <mediums, <capitals 
@@ -1141,7 +1141,7 @@ class SWCapitalProton extends SWBallisticWeapon{
         public $name = "SWCapitalProton";
         public $displayName = "Capital Proton Torpedo";
         public $range = 20;
-	public $distanceRange = 30;
+	public int $distanceRange = 30;
         public $loadingtime = 3;
         
         public $fireControl = array(-8, 0, 1); // fighters, <mediums, <capitals 
@@ -1171,7 +1171,7 @@ class SWAntifighterConcussion extends SWBallisticWeapon{
         public $name = "SWAntifighterConcussion";
         public $displayName = "Antifighter Missile";
         public $range = 9; //better than fighter-launched version - assume shipborne sensors can hand-off to the missile at greater range
-	public $distanceRange = 18;
+	public int $distanceRange = 18;
         public $loadingtime = 1;
 	public $priority = 3;
 	
@@ -1218,7 +1218,7 @@ class SWTractorBeam extends SWDirectWeapon{
             14=>"ReducedRange"
 	);
 	
-    public function setSystemDataWindow(int|string $turn): void{
+    public function setSystemDataWindow(int|string|null $turn): void{
       parent::setSystemDataWindow($turn);
 		if (!isset($this->data["Special"])) {
 			$this->data["Special"] = '';

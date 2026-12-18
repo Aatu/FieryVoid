@@ -8,7 +8,7 @@ class Ammo extends Weapon
     //public $surCharge = 0;
     public $damage = 0; // is Warhead value
     public $range = 0;
-    public $distanceRange = 0;
+    public int $distanceRange = 0;
     public int|float $hitChanceMod = 0;
     public $priority = 4;
     
@@ -72,7 +72,7 @@ class MissileB extends Ammo
     public $damage = 20;
     public $amount = 0;
     public $range = 20;
-    public $distanceRange = 60;
+    public int $distanceRange = 60;
     public int|float $hitChanceMod = 3;
     //public $ballistic = true;
     public $priority = 6;
@@ -123,7 +123,7 @@ class MissileFB extends Ammo
     public $damage = 10;
     //public $amount = 0;
     public $range = 10;
-    public $distanceRange = 30;
+    public int $distanceRange = 30;
     public int|float $hitChanceMod = 3;
     //public $ballistic = true;
     public $priority = 4;
@@ -147,7 +147,7 @@ class MissileFY extends MissileFB
     public int|float $cost = 2;
     public $damage = 6;
     public $range = 8;
-    public $distanceRange = 16;
+    public int $distanceRange = 16;
     public $priority = 3;
     
     function __construct(int|array $startArc, int|float $endArc, int|float|array|null $fireControl = null){
@@ -171,7 +171,7 @@ class LightBallisticTorpedo extends MissileFB
     public $damage = 10;
     public $amount = 0;
     public $range = 25;
-    public $distanceRange = 25;
+    public int $distanceRange = 25;
     public int|float $hitChanceMod = 0;
     public $priority = 3;
     
@@ -195,7 +195,7 @@ class LightIonTorpedo extends MissileFB
     public $damage = 10;
     public $amount = 0;
     public $range = 20;
-    public $distanceRange = 20;
+    public int $distanceRange = 20;
     public int|float $hitChanceMod = 0;
     public $priority = 4;
     

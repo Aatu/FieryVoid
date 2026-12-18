@@ -863,7 +863,7 @@
         }
 
         /* Total thrust a requirement asks for (C in the plan). */
-        private static function getExtendedTurnCost($requiredThrust){
+        private static function getExtendedTurnCost(array $requiredThrust): int{
             $cost = 0;
             if (!is_array($requiredThrust)) return 0;
             foreach ($requiredThrust as $req){
@@ -881,7 +881,7 @@
          * ⚠️ RAW thrust (T3): the server ignores HalfEfficiency and FirstThrustIgnored, so it counts at
          * least as much paid as the client did, and its remainder is never larger than an honest
          * client's. That is why every check built on this one is a LOWER bound. */
-        private static function getExtendedTurnRawRemainder($ship, $begin){
+        private static function getExtendedTurnRawRemainder(BaseShip $ship, MovementOrder $begin): array{
             if (!is_array($begin->requiredThrust) || !is_array($begin->assignedThrust)){
                 return array('any' => 0, 'rear' => 0, 'side' => 0);
             }
@@ -1277,7 +1277,7 @@
             return false;
         }
 		
-        public static function getJinking(BaseShip $ship, int|string $turn): int{
+        public static function getJinking(BaseShip $ship, int|string|null $turn): int{
 			$jinking = 0;
 			
 			foreach ($ship->movement as $move){
@@ -1292,7 +1292,7 @@
             return $jinking;
 		}    
 		
-		public static function getCombatPivots(BaseShip $ship, int|string $turn): int{
+		public static function getCombatPivots(BaseShip $ship, int|string|null $turn): int{
 			$pivots = 0;
 			
 			foreach ($ship->movement as $move){

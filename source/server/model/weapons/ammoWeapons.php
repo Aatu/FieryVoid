@@ -86,7 +86,7 @@ class AmmoDirectWeapon extends Weapon{
         return $this->ammoMagazine;
     }	
 	
-	public function setSystemDataWindow(int|string $turn): void{
+	public function setSystemDataWindow(int|string|null $turn): void{
 		parent::setSystemDataWindow($turn);
 		
 		$this->data["Special"] = 'Available firing modes depend on ammo bought as unit enhancements. Ammunition available is tracked by central Ammunition Magazine system.';
@@ -303,7 +303,7 @@ class AmmoHeavyRailGun extends AmmoDirectWeapon{
 		parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc, $magazine); //Parent routines take care of the rest
 	}
 	
-        public function setSystemDataWindow(int|string $turn): void{		
+        public function setSystemDataWindow(int|string|null $turn): void{		
 		parent::setSystemDataWindow($turn);	
 			$this->data["Special"] .= '<br>Shell types:';
 			$this->data["Special"] .= "<br> - Flash: Plasma damage, Flash mode.";
@@ -345,7 +345,7 @@ class AmmoMediumRailGun extends AmmoDirectWeapon{
 		parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc, $magazine); //Parent routines take care of the rest
 	}
 	
-        public function setSystemDataWindow(int|string $turn): void{		
+        public function setSystemDataWindow(int|string|null $turn): void{		
 		parent::setSystemDataWindow($turn);	
 			$this->data["Special"] .= '<br>Can fire different shells, effects are outlined below:';
 			$this->data["Special"] .= "<br>  - Flash: Deals Plasma damage in Flash mode."; 
@@ -387,7 +387,7 @@ class AmmoLightRailGun extends AmmoDirectWeapon{
 		parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc, $magazine); //Parent routines take care of the rest
 	}
 	
-        public function setSystemDataWindow(int|string $turn): void{		
+        public function setSystemDataWindow(int|string|null $turn): void{		
 		parent::setSystemDataWindow($turn);	
 			$this->data["Special"] .= '<br>Can fire different shells, effects are outlined below:';
 			$this->data["Special"] .= "<br>  - Flash: Deals Plasma damage in Flash mode."; 

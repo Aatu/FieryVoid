@@ -13,7 +13,7 @@ class BaseShip {
     public $EW = array();
     public array $structures = [];
     public array $locations = [];
-    public $fighters = array();
+    public array $fighters = array();
 	public array $customFighter = array(); //array for fighters with special hangar requirements - see Balvarix/Rutarian for usage
     public array $hitChart = array();
     public $notes = '';//notes to be displayed on fleet selection screen
@@ -161,7 +161,7 @@ class BaseShip {
 	//eg. Pak'ma'ra and Orieni capital ships (combat ones) do have cargo bays, while eg. Emperor's transport or Grey Sharlin (non-combat ships) do not
 	//by core definition, combat ship is one that is intended to be present in fleet sent into combat zone.
 
-	public $toHitBonus = 0; //Used to increase hit chance of all weapons fired by a ship e.g. Elite Crew / Markab enhancements.		
+	public int|float $toHitBonus = 0; //Used to increase hit chance of all weapons fired by a ship e.g. Elite Crew / Markab enhancements.		
     public $critRollMod = 0; //penalty to critical damage roll: positive means crit is more likely, negative less likely (for all systems)
 
 	/* ⭐ ELITE / POOR CREW - HOW MANY LEVELS OF CREW QUALITY THIS HULL BOUGHT.
@@ -339,7 +339,7 @@ class BaseShip {
 		public $enhancementOptions = array(); //ID,readableName,numberTaken,limit,price,priceStep
 		public array $enhancementOptionsEnabled = array(); //enabled non-standard options - just IDs
 		public array $enhancementOptionsDisabled = array(); //disabled standard options - jsut IDs
-		public $enhancementTooltip = ""; //to be displayed with ship name / class
+		public string $enhancementTooltip = ""; //to be displayed with ship name / class
 
 		/* PER-SYSTEM enhancements (WEAPON_ENHANCEMENTS_PLAN.md §3.1). A SEPARATE array from
 		   enhancementOptions on purpose (D2): confirm.js renders one buy-dialog row per
@@ -3242,7 +3242,7 @@ class BaseShip {
         return (-array_sum($affectingSystems));
     }
 
-    public function getDamageMod(BaseShip $shooter, ?OffsetCoordinate $pos, int|string $turn, ShipSystem $weapon): int|float{
+    public function getDamageMod(BaseShip $shooter, ?OffsetCoordinate $pos, int|string|null $turn, ShipSystem $weapon): int|float{
         if ($pos !== null) {
             $pos = Mathlib::hexCoToPixel($pos);
         }
@@ -3295,7 +3295,7 @@ class BaseShip {
     }
 
 
-    public function getLastTurnMovement(int|float|string $turn): MovementOrder{
+    public function getLastTurnMovement(int|float|string|null $turn): MovementOrder{
         /*new code - returns last move of turn previous to indicated*/
         $trgtTurn = $turn - 1;
         $movement =  null;
@@ -4157,7 +4157,7 @@ public function getAllEWExceptDEW(int|string $turn): int{
         }
         return $foundLocation;
     }
-    public function getHitSection(BaseShip $shooter, int|string $turn, bool $returnDestroyed = false): int{ //returns value - location! DO NOT USE FOR BALLISTICS!
+    public function getHitSection(BaseShip $shooter, int|string|null $turn, bool $returnDestroyed = false): int{ //returns value - location! DO NOT USE FOR BALLISTICS!
         $foundLocation = 0;
 		/*19.12.2024: set up Vree hit locations like for anyone else; but clear them after shot (separate call from firing routine!)*/
         if(isset($this->activeHitLocations[$shooter->id]) /*&& ($this->VreeHitLocations != true)*/){		
@@ -4295,7 +4295,7 @@ public function getAllEWExceptDEW(int|string $turn): int{
     }
 
 
-    public function getHitSystem(BaseShip $shooter, FireOrder $fireOrder, ShipSystem $weapon, TacGamedata $gamedata, ?int $location = null, ?array $sourceOverride = null){
+    public function getHitSystem(BaseShip $shooter, FireOrder $fireOrder, ShipSystem|stdClass $weapon, TacGamedata $gamedata, ?int $location = null, ?array $sourceOverride = null){
         /*if something has to choose system by firing position, use getHitSystemPos instead*/
         /*$sourceOverride (pixel coords) forces a synthetic source for in-arc system filtering - used by Piercing 3rd-part*/
         if (isset($this->hitChart[0])){
@@ -4312,7 +4312,7 @@ public function getAllEWExceptDEW(int|string $turn): int{
 
 
 
-    public function getHitSystemByTable(BaseShip $shooter, FireOrder $fire, ShipSystem $weapon, int $location, ?array $sourceOverride = null): ?ShipSystem{
+    public function getHitSystemByTable(BaseShip $shooter, FireOrder $fire, ShipSystem|stdClass $weapon, int $location, ?array $sourceOverride = null): ShipSystem{
         /*DOES NOT take care of overkill!!! returns section structure if no system can be hit, whether that section is still alive or not*/
         /*$sourceOverride (pixel coords) forces synthetic source - used by Piercing 3rd-part to filter exit-side systems*/
         $system = null;
@@ -4748,7 +4748,7 @@ public function getAllEWExceptDEW(int|string $turn): int{
             return true; //should never reach here
         }
         
-        public function getAllFireOrders(int|string $turn = -1): array
+        public function getAllFireOrders(int|string|null $turn = -1): array
         {	
             $orders = array();
             
@@ -5051,7 +5051,7 @@ class Mine extends OSAT{
     public string $mineType = ''; //Captor, DEW or Proximity
     public $signature = 0;
     public bool $activated = false;
-    public $detectedSignature = 0; //Adjusted signature for detected DEW mines, also seves as a way to identift these type of mines.
+    public int|float $detectedSignature = 0; //Adjusted signature for detected DEW mines, also seves as a way to identift these type of mines.
     public $spawned = -1; //To denote the turn a unit was spawned by DURING the game, e.g. doesn't count for CPV etc, show in Replay prior to it spawning
     public bool $canPreOrder = true;//Needed to set ranges for spawned Mines in Pre-Turn phase.
     protected int $variableDamage = 0; //Amount by which mine set damage can vary, looked for in Enhancements

@@ -516,7 +516,7 @@ class FleetDeployer
     }
 
     //Every hex a terrain unit covers (BuyingGamePhase places them by the same footprint).
-    private static function terrainHexes($ship)
+    private static function terrainHexes(BaseShip $ship): array
     {
         $centre = $ship->getHexPos();
         $hexes = array($centre);

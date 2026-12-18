@@ -92,7 +92,7 @@
 		}// end of function calculateHitBase 
 
 
-        public function setSystemDataWindow(int|string $turn): void{
+        public function setSystemDataWindow(int|string|null $turn): void{
             //$this->data["Weapon type"] = "Particle";
             //$this->data["Damage type"] = "Standard";
             if($this->getBoostLevel($turn) > 0 || $this->onMine){ //Boosted i.e. switched to Offeensive Mode this turn.
@@ -143,7 +143,7 @@
 	        }        
 		} //endof function beforeFiringOrderResolution
                         
-        public function setSystemDataWindow(int|string $turn): void{
+        public function setSystemDataWindow(int|string|null $turn): void{
         	parent::setSystemDataWindow($turn);
             if($this->getBoostLevel($turn) > 0){           	
             	$this->fireControl = array(8, null, null); //To allow Offensive firing.       	
@@ -164,7 +164,7 @@
         public $output = 2;
         public $intercept = 2;
                 
-        public function setSystemDataWindow(int|string $turn): void{
+        public function setSystemDataWindow(int|string|null $turn): void{
             parent::setSystemDataWindow($turn);
             if($this->getBoostLevel($turn) > 0){ //Boosted i.e. switched to Offeensive Mode this turn.
             	$this->fireControl = array(6, null, null); //To allow Offensive firing.       	
@@ -218,7 +218,7 @@
 					
 		}// end of function calculateHitBase 
 
-        public function setSystemDataWindow(int|string $turn): void{
+        public function setSystemDataWindow(int|string|null $turn): void{
             parent::setSystemDataWindow($turn);
             $this->data["Special"] = "Can intercept fire directed at other ships, as long as Guardian is between firing unit and target and has firing unit in arc.";
             $this->data["Special"] .= "Can fire offensively at Mines, but has -20% to hit.";			
@@ -258,7 +258,7 @@
         public $fireControl = array(null, null, null); // fighters, <mediums, <capitals 
 		protected bool $canShootMines = true; //marker to let weapons that normally can't shoot MCVs to shoot mines.   		
 
-        public function setSystemDataWindow(int|string $turn): void{
+        public function setSystemDataWindow(int|string|null $turn): void{
             parent::setSystemDataWindow($turn);
             $this->data["Special"] = "Can intercept fire directed at other ships, as long as Sentinel Defense is between firing unit and target and has firing unit in arc.";
         }
@@ -315,7 +315,7 @@
 	);
 	    
 	    
-        private function getBoostLevel(int $turn): int{
+        private function getBoostLevel(int|string $turn): int{
             $boostLevel = 0;
             foreach ($this->power as $i){
                     if ($i->turn != $turn) continue;
@@ -338,7 +338,7 @@
             $this->intercept = $this->getInterceptRating($turn);
             $this->output = $this->getOutput();
         }
-        public function getDefensiveHitChangeMod($target, $shooter, $pos, $turn, $weapon){
+        public function getDefensiveHitChangeMod($target, $shooter, $pos, $turn, $weapon): int{
             if ($this->isDestroyed($turn-1) || $this->isOfflineOnTurn($turn)) return 0;
             //now it affects everything, as per rules :)
             //if (!($shooter instanceof FighterFlight)) return 0;//affects fighters only!
@@ -346,18 +346,18 @@
             $output -= $this->outputMod;
             return $output;
         }
-        public function getDefensiveDamageMod($target, $shooter, $pos, $turn, $weapon){
+        public function getDefensiveDamageMod($target, $shooter, $pos, $turn, $weapon): int{
             //no effect on actual damage
             return 0;
         }
 	    
-        public function getDefensiveType()
+        public function getDefensiveType(): string
         {
             return "Impeder";
         }
 	    
   
-        public function setSystemDataWindow(int|string $turn): void{
+        public function setSystemDataWindow(int|string|null $turn): void{
 			$this->data["Boostlevel"] = $this->getBoostLevel($turn);
             $this->data["Special"] = "Can intercept uninterceptable weapons.";
             $this->data["Special"] .= "<br>Can be boosted for increased intercept rating (5% per step, up to +" . $this->maxBoostLevel . " steps).";
@@ -428,7 +428,7 @@
         }
 	    
 
-        public function setSystemDataWindow(int|string $turn): void{
+        public function setSystemDataWindow(int|string|null $turn): void{
 	    $this->guns = 2+$this->getBoostLevel($turn);
             parent::setSystemDataWindow($turn);
             $this->data["Special"] = "Intercept / Dropout";
@@ -504,7 +504,7 @@
             16=>"ForcedOfflineOneTurn"
 		);
 
-		public function setSystemDataWindow(int|string $turn): void{
+		public function setSystemDataWindow(int|string|null $turn): void{
             parent::setSystemDataWindow($turn);
             $this->data["Special"] = "May intercept for friendly units. Must have friendly and enemy unit in arc and have friendly unit within 5 hexes.";
             $this->data["Special"] .= "<br>Only one interdictor can be applied to any incoming shot, including ballistics.";
@@ -600,7 +600,7 @@
             parent::__construct(0, 1, 0, $startArc, $endArc);
         }
 
-		public function setSystemDataWindow(int|string $turn): void{
+		public function setSystemDataWindow(int|string|null $turn): void{
             parent::setSystemDataWindow($turn);
             $this->data["Special"] = "May intercept for friendly units. Must have friendly and enemy unit in arc and have friendly unit within 3 hexes.";
             $this->data["Special"] .= "<br>Only one interdictor can be applied to any incoming shot, including ballistics.";
@@ -729,7 +729,7 @@ class FtrShield extends Shield implements DefensiveSystem{
 	    return $this->output;
     }
 	
-    public function setSystemDataWindow(int|string $turn): void{
+    public function setSystemDataWindow(int|string|null $turn): void{
 		parent::setSystemDataWindow($turn);
 		$this->data["Basic Strength"] = $this->output;      
 		if (!array_key_exists ( "Special" , $this->data )) {
@@ -810,7 +810,7 @@ class FtrGravShield extends FtrShield{
         $this->individualNotes = array();
     }
 
-    public function setSystemDataWindow(int|string $turn): void{
+    public function setSystemDataWindow(int|string|null $turn): void{
         parent::setSystemDataWindow($turn);
         $this->data["Special"] .= "<br>May be toggled off during Initial Orders to gain +2 Thrust; whilst off the shield provides no defensive benefit.";
     }
@@ -842,7 +842,7 @@ class HeavyInterceptorBattery extends InterceptorMkI{
 	        }        
 		} //endof function beforeFiringOrderResolution
                                  
-        public function setSystemDataWindow(int|string $turn): void{
+        public function setSystemDataWindow(int|string|null $turn): void{
             parent::setSystemDataWindow($turn);
             if($this->getBoostLevel($turn) > 0){ //Boosted i.e. switched to Offeensive Mode this turn.
             	$this->fireControl = array(10, null, null); //To allow Offensive firing.       	
@@ -934,7 +934,7 @@ class ThirdspaceShield extends Shield implements DefensiveSystem { //defensive v
 	    }
 		
 
-		public function setSystemDataWindow(int|string $turn): void{
+		public function setSystemDataWindow(int|string|null $turn): void{
 			parent::setSystemDataWindow($turn);  
 			$this->data["Special"] = "Absorbs damage from incoming shots in its arc, up to its capacity, before the ship is damaged.";
 			$this->data["Special"] .= "<br>Cannot be flown under, and does not reduce enemy damage or hit chance.";
@@ -1272,7 +1272,7 @@ class ThoughtShield extends Shield implements DefensiveSystem {
 		}
 	   		
 
-		public function setSystemDataWindow(int|string $turn): void{
+		public function setSystemDataWindow(int|string|null $turn): void{
 			parent::setSystemDataWindow($turn);  
 			$this->data["Special"] = "Defensive system which absorbs damage from incoming shots within its arc.";
 			$this->data["Special"] .= "<br>Can absorb up to its maximum capacity before allowing damage to ship.";		

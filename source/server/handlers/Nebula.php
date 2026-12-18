@@ -32,7 +32,7 @@ class Nebula {
        (KS 12.5.14) - and only an advanced race's ship may use an EM weapon in one. Ancient and Primordial
        alike (user). ⚠️ ASK THE UNIT, NEVER THE WEAPON: a weapon's own factionAge is always 1, because only
        ship classes set it. */
-    public static function isAdvanced($unit){
+    public static function isAdvanced(BaseShip $unit): bool{
         return $unit !== null && (int)$unit->factionAge >= 3;
     }
 
@@ -49,7 +49,7 @@ class Nebula {
        Runs once per ship per gamedata load (each load builds its ships afresh). A FighterFlight's systems
        are its fighters - neither thrusters nor shields - so a flight passes straight through; its thrust is
        FighterFlight::getEffectiveFreeThrust's. */
-    public static function applyToShip($ship): void{
+    public static function applyToShip(BaseShip $ship): void{
         $advanced = self::isAdvanced($ship);
         foreach ($ship->systems as $system){
             //"All thruster ratings are reduced by 1" - every Thruster class (gravitic, mag-grav, Mindrider...).
@@ -63,13 +63,13 @@ class Nebula {
     }
 
     //A fighter flight's or shuttle's thrust rating: 1 less, unless it is an advanced race's.
-    public static function thrustPenalty($unit){
+    public static function thrustPenalty(BaseShip $unit): int{
         return self::isAdvanced($unit) ? 0 : 1;
     }
 
     //"Jinking requires 2 thrust per level, not 1 thrust" - unless it is an advanced race's. A multiplier, so a
     //jinking SHIP (jinkinglimit > 0, which pays its pivot cost a level) pays double too.
-    public static function jinkCostMultiplier($unit){
+    public static function jinkCostMultiplier(?BaseShip $unit): int{
         return self::isAdvanced($unit) ? 1 : 2;
     }
 
@@ -77,14 +77,14 @@ class Nebula {
        A bonus halves rounding DOWN (user ruling D4, revised after play-test game 4545: +3 -> +1, +1 -> 0); a
        penalty doubles; 0 stays 0, and null - "cannot fire at this size of target" - stays null.
        ⚠️ MIRROR PAIR with nebula.fireControl (JS). */
-    public static function fireControl($fc){
+    public static function fireControl(int $fc): int|float|null{
         if ($fc === null) return null;
         if ($fc > 0) return (int)floor($fc / 2);
         return $fc * 2;
     }
 
     //"...offensive bonuses for shuttles/fighters are cut in half": rounding DOWN (D4, revised). ⚠️ MIRROR PAIR with nebula.offensiveBonus (JS).
-    public static function offensiveBonus($ob){
+    public static function offensiveBonus(int $ob): int{
         if ($ob <= 0) return $ob;
         return (int)floor($ob / 2);
     }
@@ -97,7 +97,7 @@ class Nebula {
        getInterceptRating() where the rating is SPENT, never off the stored $intercept: fifteen classes
        override getInterceptRating with a figure of their own (boost levels, a Trek phaser's flat 2, a
        Particle Impeder's 3 + boost) and never read the property. Never below 0. */
-    public static function interceptRating($rating){
+    public static function interceptRating(int $rating): int{
         return max(0, $rating - 1);
     }
 
@@ -105,7 +105,7 @@ class Nebula {
        the missile racks (user ruling D3): the MissileLauncher family, the multi-launchers and every ammo rack
        (fighter and bomb racks included) - but not torpedoes, and not BallisticMineLauncher, which is an ammo
        rack that lays mines. FighterTorpedoLauncher is a FighterMissileRack by class and a torpedo by rule. */
-    public static function isMissile($weapon){
+    public static function isMissile(ShipSystem $weapon): bool{
         if ($weapon instanceof BallisticMineLauncher || $weapon instanceof FighterTorpedoLauncher) return false;
         return $weapon instanceof MissileLauncher
             || $weapon instanceof MultiMissileLauncher
@@ -116,7 +116,7 @@ class Nebula {
     /* Halved, dropping fractions - the Kitchen Sink's own worked example of a halved missile range (5.12, a
        jammer halving launch range): "a missile with a normal launch range of 15 hexes could not be launched
        ... until the ship reached a range of 7 hexes". 0 means unlimited and stays 0. */
-    public static function missileRange($range){
+    public static function missileRange(int|float $range): int|float{
         if ($range <= 0) return $range;
         return (int)floor($range / 2);
     }
@@ -125,7 +125,7 @@ class Nebula {
        and every mode's - and the tooltip's "Range" line to match. The weapon's own arrays are never touched (an
        ammo rack rebuilds them from its ammo on every magazine change); Weapon::isInDistanceRange halves at the
        one server read instead. */
-    public static function missileRangesForJson($weapon, $stripped): void{
+    public static function missileRangesForJson(ShipSystem $weapon, stdClass $stripped): void{
         $halve = array(self::class, 'missileRange');
         $stripped->range = self::missileRange($weapon->range);
         $stripped->distanceRange = self::missileRange($weapon->distanceRange);
@@ -142,7 +142,7 @@ class Nebula {
     /* "Electromagnetic weapons do not function unless mounted on advanced race ships." Asked of the MODE a
        shot is fired in - three BSG guided missiles carry EM and non-EM modes side by side, and only their EM
        ones are switched off. $mode null = the weapon's current mode. */
-    public static function isEmDisabled($weapon, $mode = null){
+    public static function isEmDisabled(ShipSystem $weapon, ?int $mode = null): bool{
         $class = $weapon->weaponClass;
         if ($mode !== null && isset($weapon->weaponClassArray[$mode])) $class = $weapon->weaponClassArray[$mode];
         if ($class !== 'Electromagnetic') return false;

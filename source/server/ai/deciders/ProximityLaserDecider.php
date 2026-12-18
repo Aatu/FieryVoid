@@ -90,7 +90,7 @@ class ProximityLaserDecider
     /* The hex the laser should fire at $target from, guessed to end at $at: the legal hex within PROXIMITY_HEX_RINGS of it whose shot
        is worth most there, the nearest to $at among equals, then the first in ring order. array('hex', 'targeter', 'shot'), or null
        when no hex near it gives a shot at all. */
-    public static function bestHex(AIView $view, $unit, Weapon $laser, $target, OffsetCoordinate $at)
+    public static function bestHex(AIView $view, BaseShip $unit, Weapon $laser, BaseShip $target, OffsetCoordinate $at): ?array
     {
         $best = null;
         foreach (self::rings($at, AIConfig::PROXIMITY_HEX_RINGS) as $hex) {
@@ -105,7 +105,7 @@ class ProximityLaserDecider
     }
 
     //Every hex within $radius of $centre, ring by ring - the centre first, then each ring in its walk.
-    private static function rings(OffsetCoordinate $centre, $radius)
+    private static function rings(OffsetCoordinate $centre, int $radius): array
     {
         $hexes = array($centre->q . ',' . $centre->r => $centre);
         $frontier = array($centre);

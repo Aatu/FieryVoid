@@ -16,7 +16,7 @@
    creating POST said. */
 class NebulaRule implements JsonSerializable {
 
-    public function getRuleName() {
+    public function getRuleName(): string {
         return 'nebula';
     }
 

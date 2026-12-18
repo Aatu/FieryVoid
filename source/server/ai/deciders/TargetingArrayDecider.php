@@ -115,13 +115,13 @@ class TargetingArrayDecider
 
     /* The array's output as TargetingArrayHandler reads it: GromeTargetingArray::getOutput, its rating as built - that override skips
        ShipSystem's outputMod, so an OutputReduced critical lowers no array's bonus on the server, nor here. Never below 0. */
-    public static function output(GromeTargetingArray $weapon)
+    public static function output(GromeTargetingArray $weapon): int
     {
         return max(0, (int)$weapon->getOutput());
     }
 
     //Does $array (on $unit) help a shot by $shooter (TargetingArrayHandler::getHitBonus): its own ship's, or an escort array's ship of its team within 5 hexes?
-    public static function helps(AIView $view, $unit, GromeTargetingArray $array, $shooter)
+    public static function helps(AIView $view, BaseShip $unit, GromeTargetingArray $array, BaseShip $shooter): bool
     {
         if ($shooter instanceof FighterFlight) return false;
         if ((int)$shooter->id === (int)$unit->id) return true;
@@ -129,7 +129,7 @@ class TargetingArrayDecider
     }
 
     //The outputs of the arrays $placed at a target that help a shot by $shooter.
-    private static function outputsFor(AIView $view, $shooter, array $placed)
+    private static function outputsFor(AIView $view, BaseShip $shooter, array $placed): array
     {
         $outputs = array();
         foreach ($placed as $one) {
@@ -139,7 +139,7 @@ class TargetingArrayDecider
     }
 
     //TargetingArrayHandler::sortByOutput: best first, each one point less than the one before (never below 0), summed - in d20 points.
-    public static function points(array $outputs)
+    public static function points(array $outputs): int
     {
         rsort($outputs);
         $sum = 0;
@@ -150,7 +150,7 @@ class TargetingArrayDecider
     /* What $array adds at a target: over the planned shots there ($shots) by the shooters it helps, each shot's damage x the chance it
        gains / its chance - the gain the d20 points it adds to those of the arrays already there ($placed) that help the same shooter,
        5% each, never past 100. */
-    private static function gain(AIView $view, array $array, array $shots, array $placed)
+    private static function gain(AIView $view, array $array, array $shots, array $placed): int|float
     {
         $gain = 0.0;
         $output = self::output($array['weapon']);

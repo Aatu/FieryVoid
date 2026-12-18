@@ -673,7 +673,7 @@ class FireDecider
     }
 
     //Can $gun's magazine still give $orders shells for a shot in $mode (the kind, and the room)?
-    private static function shellLeft(array $shells, array $gun, $mode, $orders = 1)
+    private static function shellLeft(array $shells, array $gun, int $mode, int $orders = 1): bool
     {
         $entry = $shells[spl_object_id($gun['magazine'])];
         $name = AIView::shellName($gun['weapon'], $mode);
@@ -683,7 +683,7 @@ class FireDecider
     }
 
     //The shells a planned shot fires leave the ledger (an order a gun: one shell each). True: done.
-    private static function drawShell(array &$shells, array $gun, array $shot)
+    private static function drawShell(array &$shells, array $gun, array $shot): bool
     {
         $key = spl_object_id($gun['magazine']);
         $name = AIView::shellName($gun['weapon'], (int)$shot['mode']);
@@ -697,7 +697,7 @@ class FireDecider
        best shot left at that target in a shell still there - its other modes, the same tests as when the options were made (the gun's
        floor, the edge rule, modeRank) - or loses that target; the floor holdSlow set (the weapon's loading time: a shell changes no
        reload) carries over. What a changed shot adds to its target's volley is judged again. */
-    private static function reshell(AIView $view, array &$guns, array $shells, AmmoMagazine $magazine, array &$added, $skip): void
+    private static function reshell(AIView $view, array &$guns, array $shells, AmmoMagazine $magazine, array &$added, int $skip): void
     {
         foreach (array_keys($guns) as $index) {
             if ($index === $skip || $guns[$index]['magazine'] !== $magazine) continue;
@@ -731,7 +731,7 @@ class FireDecider
     }
 
     //For tac_ai_log: the shells the plan draws, by kind.
-    private static function shellLine(array $shells)
+    private static function shellLine(array $shells): string
     {
         $drawn = array();
         foreach ($shells as $entry) {
@@ -834,7 +834,7 @@ class FireDecider
        interceptors are given out over the whole volley (InterceptModel - as the greedy pick's test: chance x what it does / its damage),
        the one furthest below goes. Null when fewer than two hold; else array('members', 'adds' - what they add to the volley, 'shares' -
        gun index => what each does in it). */
-    private static function stableVolley(AIView $view, InterceptModel $model, array $guns, array $volley, $targetId, array $members, array $shells)
+    private static function stableVolley(AIView $view, InterceptModel $model, array $guns, array $volley, int $targetId, array $members, array $shells): ?array
     {
         $target = $view->gamedata->getShipById($targetId);
         uasort($members, function ($a, $b) { return $b['damage'] <=> $a['damage']; });
@@ -993,7 +993,7 @@ class FireDecider
        target the whole weapon had a shot at. The greedy pick then gives each gun the target it does most for - a second gun goes
        elsewhere when its first target is dead on paper, or is not fired at all when it would add nothing. mergeSplits() puts the
        weapon back together. Returns how many weapons were split up. */
-    private static function splitGuns(AIView $view, array &$guns)
+    private static function splitGuns(AIView $view, array &$guns): int
     {
         $count = 0;
         foreach (array_keys($guns) as $index) {
@@ -1687,7 +1687,7 @@ class FireDecider
     /* Hard's escape test (holdCharge, inside ahead()): what $weapon fired at $charge does to $target with the gun's ARC asked, $unit where
        ahead() stood it (a turn straight on) facing as it does or turned one hex side either way - the best of the three. A player keeps his
        guns on the target he closes with (holdSlow's convention); one turn's worth of it is all the bot claims. */
-    private static function turnedValue(AIView $view, $unit, Weapon $weapon, $target, $charge)
+    private static function turnedValue(AIView $view, BaseShip $unit, Weapon $weapon, BaseShip $target, int $charge): int|float
     {
         $last = $unit->getLastMovement();
         if (!$last || !$last->position) return $view->chargeValue($unit, $weapon, $target, $charge, true);
@@ -1753,7 +1753,7 @@ class FireDecider
        measure - or jumping out / surrendering")? Per ship, remembered in $cache (lastShots). A flight's craft never: JumpDecider asks
        no flight, and every gun of a flight could be the target of every enemy gun at once. (A surrendering side is one that can damage
        nobody - Posture: it has no shot to take.) */
-    private static function lastShot(AIView $view, $unit, Weapon $weapon, array &$cache)
+    private static function lastShot(AIView $view, BaseShip $unit, Weapon $weapon, array &$cache): bool
     {
         if ($unit instanceof FighterFlight) return false;
         $id = (int)$unit->id;
@@ -1768,7 +1768,7 @@ class FireDecider
        jump point of its own on the board (JumpDecider::pending - it is going), 'doomed' => its primary structure down to
        AIConfig::JUMP_DAMAGED_SHARE and the fire at least what is left of it from any side (healthLeft), 'sections' => location => a
        section down to that share with at least its structure coming at it - whatever it carries goes with it). */
-    public static function lastShots(AIView $view, $ship)
+    public static function lastShots(AIView $view, BaseShip $ship): array
     {
         $state = array('leaving' => JumpDecider::pending($view, $ship) !== null, 'doomed' => false, 'sections' => array());
         $incoming = array();
@@ -1807,7 +1807,7 @@ class FireDecider
        AIConfig::FIRE_FINISH_CHANCE to hit, and what a hit should do ($value - what the shot should do - over its chance) at least what is
        left of the target from the shooter's side (healthLeft) or of the section it hits; at a flight, one hit (the shot's 'perHit') at
        least the weakest craft has left - a hit takes one craft. */
-    private static function finishes(AIView $view, $unit, $target, array $shot, $value)
+    private static function finishes(AIView $view, BaseShip $unit, BaseShip $target, array $shot, int|float $value): bool
     {
         $chance = (int)$shot['chance'];
         if ($chance < AIConfig::FIRE_FINISH_CHANCE || $value <= 0) return false;
