@@ -135,6 +135,21 @@ Progress is counted by `php scripts/untyped-count.php` (add `--files` for a per-
   - Kept as proven: chameleonArcCovers, claimSystemEnhancementMount, getCrewQuality, getProfileCoatingFacing,
     isBulkBought, isDestroyedByDamage, isHull, replaceEnhancementSystem, CubeCoordinate equals, subtract.
 
+## Batch 6: Phase and model (factions excluded), one commit each, applier only, nothing dropped
+
+- Phase: 1 param (the phase classes implement the project's own Phase interface, whose untyped declarations block
+  the rest). model/*.php: 456 params, 60 returns, 43 void, 77 properties. model/systems: 690 params, 195 returns,
+  273 void, 427 properties. model/weapons: 1627 params, 801 returns, 2264 void, 645 properties.
+- After each: re-collect, `--check --unevidenced` (0 contradicted, only the 10 proven returns unevidenced),
+  the three suites, `php -l` and the static generation: all green, so nothing was dropped.
+- Evidence reach (methods called by the tests / methods in the files): model/systems 622 / 1113 (56%),
+  model/weapons 3533 / 4828 (73%), model/*.php 192 / 344, Phase 20 / 39.
+- Untyped (scripts/untyped-count.php) before -> after: params 14,601 -> 11,827; missing returns 7,486 -> 3,850;
+  properties 13,858 -> 12,709.
+- Still open: override families that reach into model/ships/<faction>/ (stripForJson, onConstructed,
+  generateIndividualNotes, ...) stay untyped until the faction files are in the same run, and every override needs
+  evidence; the Phase interface (own interfaces are skipped by the applier).
+
 ## int|string members (numeric strings next to ints), for an (int) at the source before Phase B
 
 Where the value comes from, as far as the callers show; not fixed. The int|string type keeps each value as it is.
@@ -154,6 +169,21 @@ Where the value comes from, as far as the callers show; not fixed. The int|strin
   DiscordNotifier recordWaiting saw only strings for `$gameid` (typed `string`).
 - DiscordNotifier recordWaiting `$playerid`: DB slot rows (strings) vs the session user id (int).
 - BaseShip::$spawned: -1 default, the spawn turn from the DB row as a string.
+- Batch 6, `$turn` again (same source): the Critical constructor and all its subclasses, DamageEntry, FireOrder,
+  MovementOrder, DisengagedFighter, TacGamedata setTurn; in systems/weapons setSystemDataWindow (37 classes),
+  shieldInteractionDamage, getInterceptRating, getPulses, rollPulses, getBoostLevel (some `|null`), onConstructed,
+  getWeaponHitChanceMod, getExtraDicebyBoostlevel, firedOnTurn, isOfflineOnTurn, isOverloading(OnTurn),
+  isDestroyed / isDocked / isDisengaged / isSplitLaunched / sumCriticalParam (`|bool`), hasCritical, setCritical,
+  getFireOrders, getMaxPulses, getCurDamage, getAoE and about 15 more single members (see the apply reports).
+- Batch 6, other DB row values: TacGamedata __construct `$id`, `$phase`, `$points`, `$creator`, setPhase, setId
+  (game row); PlayerSlot `$depx`, `$depy` (slot row); WeaponLoading __construct, all six (tac_weapon_loading row);
+  IndividualNote `$gameid`, `$notekey`, `$notevalue`; FireOrder `$x`, `$y` (`|null`, hex target from the row);
+  HangarOps isFlowEnabled `$gameid`.
+- Batch 6, saved system state read back from notes or rows: PowerCapacitor setPowerHeld `$newValue` and
+  `$powerCurr`, PlasmaBattery `$powerCurr` and getOutput(), JumpEngine `$vortexCloseTurn`,
+  ShieldReinforcement `$reinforceAmount`, ShipSystem getArmourAdaptive() and Weapon getSystemArmourAdaptive().
+- Batch 6, faction data: KirishiacOrbital / Light / Heavy __construct `$pairing` (faction files pass both);
+  Fighter __construct `$name` is int|string|array.
 - Not DB leaks (sentinels or faction data, need a decision rather than a cast): `$iniative` ("N/A" until
   initiative is rolled), `$isd` (faction files write in-service dates both as ints and as strings),
   getSystemsByNameLoc `$location` (Officers::sideReach passes '1').
