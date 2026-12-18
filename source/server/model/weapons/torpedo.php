@@ -33,7 +33,7 @@
 		
        
         
-        public function setSystemDataWindow($turn){
+        public function setSystemDataWindow($turn): void{
             parent::setSystemDataWindow($turn);
         }
 
@@ -68,9 +68,9 @@
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-        public function getDamage($fireOrder){        return 15;   }
-        public function setMinDamage(){     $this->minDamage = 15; /*- $this->dp;*/      }
-        public function setMaxDamage(){     $this->maxDamage = 15 ;/*- $this->dp;*/      }
+        public function getDamage($fireOrder): int{        return 15;   }
+        public function setMinDamage(): void{     $this->minDamage = 15; /*- $this->dp;*/      }
+        public function setMaxDamage(): void{     $this->maxDamage = 15 ;/*- $this->dp;*/      }
     
     }//endof class IonTorpedo
 
@@ -103,9 +103,9 @@
         public $damageType = 'Pulse';
         public $grouping = 20; //+1 per 20%
         public $maxpulses = 6; //upper bound (matches max held torpedoes); real per-order cap set in fire()
-        public $maxpulsesArray = array();
+        public array $maxpulsesArray = array();
 
-		public $canSplitShots = true;
+		public bool $canSplitShots = true;
     	public $calledShotMod = 0; //Cannot make called shots against ships anyway, but shouldn't get modifier when we specificy specific fighters
 //        public $canChangeShots = true; //No longer needed.
 
@@ -121,7 +121,7 @@
 		interception for the whole volley. Fighters: torpedoes are aimed one-per-fighter (own calledid),
 		so resolve those in plain Standard mode - each torpedo is its own hit on its own fighter, no
 		saturation bonus.*/
-		public function fire($gamedata, $fireOrder){
+		public function fire(TacGamedata $gamedata, FireOrder $fireOrder): void{
 			$target = $gamedata->getShipById($fireOrder->targetid);
 			if ($target instanceof FighterFlight){ //individual targeting - one torpedo, one fighter
 				$savedType = $this->damageType;
@@ -135,16 +135,16 @@
 		}
 
 		//base number of torpedoes that land on a hit: the shot hit at all, so at least one
-		protected function getPulses($turn){
+		protected function getPulses(int|string $turn): int{
 			return 1;
 		}
 
 		//every $grouping (=3) points the shot beats its needed number lands an extra torpedo
-		protected function getExtraPulses($needed, $rolled){
+		protected function getExtraPulses(int|float $needed, int $rolled): int|float{
 			return floor(($needed - $rolled) / $this->grouping);
 		}
 
-		public function rollPulses($turn, $needed, $rolled){
+		public function rollPulses(int|string $turn, int|float $needed, int $rolled): int|float{
 			$pulses = $this->getPulses($turn);
 			$pulses += $this->getExtraPulses($needed, $rolled);
 			$pulses = min($pulses, $this->maxpulses); //no more than torpedoes fired at this target
@@ -153,7 +153,7 @@
 		}
 
       
-        public function firedOnTurn($turn){  
+        public function firedOnTurn(int|string $turn): int{  
         	$totalShots = 0; //Counter for shots this turns          
             foreach ($this->fireOrders as $fire){
                 if ($fire->weaponid == $this->id && $fire->turn == $turn){
@@ -163,7 +163,7 @@
             return $totalShots;
         }
         
-        public function calculateLoading(TacGamedata $gamedata)
+        public function calculateLoading(TacGamedata $gamedata): WeaponLoading
         {
             $loading = new WeaponLoading($this->turnsloaded, 0, 0, 0, $this->getLoadingTime(), $this->firingMode);
             $shotsfired = $this->firedOnTurn(TacGamedata::$currentTurn);
@@ -196,7 +196,7 @@
         }//endof calculateLoading()
 
 
-		public function beforeFiringOrderResolution($gamedata) {
+		public function beforeFiringOrderResolution($gamedata): void {
 		    $turn = $gamedata->turn; // Assume $turn is accessible from $gamedata
 		    $shipOrders = [];
 		    $fighterOrders = [];
@@ -267,7 +267,7 @@
 		}//endof beforeFiringOrderResolution()
 		
 
-		public function setSystemDataWindow($turn){
+		public function setSystemDataWindow($turn): void{
 			parent::setSystemDataWindow($turn);
 			if (!isset($this->data["Special"])) {
 				$this->data["Special"] = '';
@@ -281,14 +281,14 @@
 		}
 	
 	        
-        public function onConstructed($ship, $turn, $phase){
+        public function onConstructed($ship, $turn, $phase): void{
             parent::onConstructed($ship, $turn, $phase);
             $this->shots = $this->turnsloaded;
         }        
         
-        public function getDamage($fireOrder){        return Dice::d(10,2);   }
-        public function setMinDamage(){     $this->minDamage = 2;   }
-        public function setMaxDamage(){     $this->maxDamage = 20;     }
+        public function getDamage($fireOrder): int{        return Dice::d(10,2);   }
+        public function setMinDamage(): void{     $this->minDamage = 2;   }
+        public function setMaxDamage(): void{     $this->maxDamage = 20;     }
     
 		public function stripForJson()
 		{
@@ -325,12 +325,12 @@
 		//It also holds more torpedoes (9 vs 6).
         public $maxpulses = 9; //upper bound (matches max held torpedoes); real per-order cap set in fire()
 
-		public $canSplitShots = true;
+		public bool $canSplitShots = true;
     	public $calledShotMod = 0; //Cannot make called shots against ships anyway, but shouldn't get modifier when we specificy specific fighters
 
 		private $pairing = null;	//Which Heavy Orbital is it paired with? (null on standalone mounts)
 		public $linkedOrbital = null; //set by KirishiacOrbital::addOrbitalWeapon - null on standalone mounts
-		private $rolledMod = 0; //Captures reduction of damage reduction per torpedo 
+		private int $rolledMod = 0; //Captures reduction of damage reduction per torpedo 
 		public $weaponClass = "Gravitic";
 
         function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc, $pairing = null){
@@ -344,7 +344,7 @@
 		one-per-fighter). So merge ALL torpedoes aimed at the same target - ship OR flight - into one
 		fire order, summing shots, and leave calledid = -1 so a flight is hit by the standard Pulse
 		distribution (getHitSystem picks fighters as a normal pulse would).*/
-		public function beforeFiringOrderResolution($gamedata) {
+		public function beforeFiringOrderResolution($gamedata): void {
 			$turn = $gamedata->turn;
 			$mergedOrders = [];
 			foreach ($this->fireOrders as $fire) {
@@ -363,7 +363,7 @@
 		/*Always a saturation volley - no fighter->Standard branch. The merged order carries every
 		torpedo aimed at this target; cap the pulse count at that and let Weapon::fire() do the single
 		to-hit roll and single interception.*/
-		public function fire($gamedata, $fireOrder){
+		public function fire(TacGamedata $gamedata, FireOrder $fireOrder): void{
 			$this->rolledMod = 0; //reset each shot.			
 			$this->maxpulses = max(1, (int)$fireOrder->shots); //this order's torpedo count is the cap
 			Weapon::fire($gamedata, $fireOrder);
@@ -384,7 +384,7 @@
 
 		/*a Heavy Orbital's launcher normally stays OPERATIONAL while docked (with its stowed arcs);
 		this guard only fires if a paired launcher was never given stowed arcs in the blueprint*/
-		public function calculateHitBase($gamedata, $fireOrder){
+		public function calculateHitBase($gamedata, $fireOrder): void{
 			if ($this->stowed && $this->stowedArcStart === null){
 				$fireOrder->needed = 0;
 				$fireOrder->shotshit = 0;
@@ -395,7 +395,7 @@
 			parent::calculateHitBase($gamedata, $fireOrder);
 		}
 
-		public function setSystemDataWindow($turn){
+		public function setSystemDataWindow($turn): void{
 			//parent (BallisticTorpedo) already appends the Saturation-Mode + fighter-targeting lines;
 			//only add the paired-Orbital specifics here.
 			parent::setSystemDataWindow($turn);
@@ -415,7 +415,7 @@
 		absorbed). Banking now happens once per torpedo in getFinalDamage(), against the single shield
 		that actually absorbs/reduces. Here we only REPORT the shield's current reduction - which already
 		reflects the crit just banked (getDefensiveDamageMod sums the params), so return it unchanged.*/
-		public function shieldInteractionDamage($target, $shooter, $pos, $turn, $shield, $mod) {
+		public function shieldInteractionDamage(BaseShip $target, BaseShip $shooter, ?array $pos, int|string $turn, ShipSystem $shield, int|float $mod): int {
 			// younger races: absorption ignored entirely (house rule: EMShields still work)
 			if ($target->factionAge <= 2 && !$shield instanceof EMShield) return 0;
 			return $mod;
@@ -424,7 +424,7 @@
 		/*Bank the per-torpedo phasing crit ONCE, on the single shield that actually protects this hit,
 		then let the normal damage flow run (it re-reads the crit live, so this shot's reduction already
 		reflects it). Runs once per pulse.*/
-		protected function getFinalDamage($shooter, $target, $pos, $gamedata, $fireOrder)
+		protected function getFinalDamage(BaseShip $shooter, BaseShip $target, ?OffsetCoordinate $pos, TacGamedata $gamedata, FireOrder $fireOrder): int|float
 		{
 			/*A flight keeps its shields on the individual craft (eg. the System Drone's Shield Projection),
 			and the craft that takes this pulse is only picked later, inside damage(). So a flight is phased
@@ -436,7 +436,7 @@
 		/*Flights only: the hit craft is known here, so phase THAT craft's shield (once per pulse - a flight
 		takes no overkill, so doDamage is not re-entered for the same hit). Skipped for a craft that is
 		already gone, as the pulse deals nothing to it.*/
-		protected function doDamage($target, $shooter, $system, $damage, $fireOrder, $pos, $gamedata, $damageWasDealt, $location = null)
+		protected function doDamage(BaseShip $target, BaseShip $shooter, ShipSystem $system, int|float $damage, FireOrder $fireOrder, array|OffsetCoordinate|null $pos, TacGamedata $gamedata, int|bool $damageWasDealt, ?int $location = null): void
 		{
 			if (($target instanceof FighterFlight) && ($system instanceof Fighter) && ($system->getRemainingHealth() > 0)){
 				$this->applyPhasing($target, $shooter, $pos, $gamedata, $system);
@@ -446,7 +446,7 @@
 
 		//Pick the one shield this hit will actually use and bank a single rolled crit on it.
 		//$craft = the individual fighter hit (flights only); null for ships.
-		private function applyPhasing($target, $shooter, $pos, $gamedata, $craft = null){
+		private function applyPhasing(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate $pos, TacGamedata $gamedata, ?ShipSystem $craft = null): void{
 			$turn = $gamedata->turn;
 
 			$shield = $this->getPhasingShield($target, $shooter, $pos, $turn, $craft);
@@ -465,7 +465,7 @@
 
 		//The single shield that protects this hit: the capacity-pool absorber if any (Thought/Thirdspace),
 		//otherwise the in-arc EM Shield with the greatest current damage reduction. Null if none applies.
-		private function getPhasingShield($target, $shooter, $pos, $turn, $craft = null){
+		private function getPhasingShield(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate $pos, int $turn, ?ShipSystem $craft = null){
 			//Younger races: the torpedo IGNORES non-EM shield absorption entirely (rules) - so it never
 			//phases a capacity-pool projection shield on a younger-race ship; only EM Shields (house rule)
 			//are still affected. (In practice projection shields only appear on Primordial/Ancient hulls.)
@@ -501,7 +501,7 @@
 
 		//Banks ONE permanent DamageReductionReduced critical carrying $amount in its param (not $amount
 		//separate crits). No crit is added if $amount <= 0 (the shield is already phased to zero).
-		private function bankReduction($shield, $target, $amount){
+		private function bankReduction($shield, $target, $amount): void{
 			$amount = (int)$amount;
 			if ($amount <= 0) return; //already reduced to 0 - do not apply any further crits
 			$crit = new DamageReductionReduced(-1, $target->id, $shield->id, 'DamageReductionReduced', TacGamedata::$currentTurn, 0, false, $amount);
@@ -509,9 +509,9 @@
 			$shield->criticals[] = $crit;
 		}
 
-        public function getDamage($fireOrder){        return Dice::d(10,2);   }
-        public function setMinDamage(){     $this->minDamage = 2;   } 
-        public function setMaxDamage(){     $this->maxDamage = 20;     }
+        public function getDamage($fireOrder): int{        return Dice::d(10,2);   }
+        public function setMinDamage(): void{     $this->minDamage = 2;   } 
+        public function setMaxDamage(): void{     $this->maxDamage = 20;     }
     
 		public function stripForJson()
 		{
@@ -575,7 +575,7 @@
         
 	    //ignores half armor (as a Plasma weapon should!) - now handled by standard routines
     	
-		public function setSystemDataWindow($turn){
+		public function setSystemDataWindow($turn): void{
 			parent::setSystemDataWindow($turn);
 			if (!isset($this->data["Special"])) {
 				$this->data["Special"] = '';
@@ -587,9 +587,9 @@
 		}
         
         
-        public function getDamage($fireOrder){        return Dice::d(10, 3);   }
-        public function setMinDamage(){     $this->minDamage = 3;      }
-        public function setMaxDamage(){     $this->maxDamage = 30;      } 
+        public function getDamage($fireOrder): int{        return Dice::d(10, 3);   }
+        public function setMinDamage(): void{     $this->minDamage = 3;      }
+        public function setMaxDamage(): void{     $this->maxDamage = 30;      } 
     
     }//endof class PlasmaWaveTorpedo
 
@@ -633,7 +633,7 @@
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
             	
-	public function setSystemDataWindow($turn){
+	public function setSystemDataWindow($turn): void{
 		parent::setSystemDataWindow($turn);
 		if (!isset($this->data["Special"])) {
 			$this->data["Special"] = '';
@@ -656,15 +656,15 @@
 			$notes = "shooter: " . $pos->q . "," . $pos->r . " target: " . $targetPos->q . "," . $targetPos->r . " dis: $dis, rangePenalty: $rangePenalty";
 			return Array("rp" => $rangePenalty, "notes" => $notes);
 	    }*/
-		public function calculateRangePenalty($distance){
+		public function calculateRangePenalty(int|float $distance): int|float{
 			$rangePenalty = 0;//base penalty
 			$rangePenalty += $this->rangePenalty * max(0,$distance-10); //everything above 10 hexes receives range penalty
 			return $rangePenalty;
 		}
         
-        public function getDamage($fireOrder){        return Dice::d(10, 2)+10;    }
-        public function setMinDamage(){     $this->minDamage = 12;      }
-        public function setMaxDamage(){     $this->maxDamage = 30;      }
+        public function getDamage($fireOrder): int|float{        return Dice::d(10, 2)+10;    }
+        public function setMinDamage(): void{     $this->minDamage = 12;      }
+        public function setMaxDamage(): void{     $this->maxDamage = 30;      }
     
     }//endof class PacketTorpedo
 
@@ -708,7 +708,7 @@ class PsionicTorpedo extends Torpedo{ //Powerful Thirdspace weapon that detonate
         }	
 		
 		//Ignores armor, nasty for flash damage on fighters.
-		public function getSystemArmourBase($target, $system, $gamedata, $fireOrder, $pos=null){
+		public function getSystemArmourBase(BaseShip $target, ShipSystem $system, TacGamedata $gamedata, FireOrder $fireOrder, array|OffsetCoordinate|null $pos=null): int|float{
 		if (($system->advancedArmor) && (!$system->hardAdvancedArmor)){ //Negates Advanced armor's +2 bonus against ballistics and reduces by a further 2. No impact on hardened advanced armor
             $armour = parent::getSystemArmourBase($target, $system, $gamedata, $fireOrder, $pos);
             $armour = $armour-4;
@@ -721,7 +721,7 @@ class PsionicTorpedo extends Torpedo{ //Powerful Thirdspace weapon that detonate
         }
 	}    	
 
-	protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){ //really no matter what exactly was hit!
+	protected function onDamagedSystem(BaseShip $ship, ShipSystem $system, int|float $damage, int|float $armour, TacGamedata $gamedata, FireOrder $fireOrder): void{ //really no matter what exactly was hit!
 		parent::onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder);			
 		//Weapon has hit, so apply+1 to crit roll, +1 to dropout roll to the damge elements
 		$mod = 2;
@@ -776,7 +776,7 @@ class PsionicTorpedo extends Torpedo{ //Powerful Thirdspace weapon that detonate
 			
 	} //endof function onDamagedSystem	
     	
-		public function setSystemDataWindow($turn){
+		public function setSystemDataWindow($turn): void{
 			parent::setSystemDataWindow($turn);
 			if (!isset($this->data["Special"])) {
 				$this->data["Special"] = '';
@@ -794,7 +794,7 @@ class PsionicTorpedo extends Torpedo{ //Powerful Thirdspace weapon that detonate
 		    $this->data["Special"] .= "<br>+2 to critical rolls.";
 		}
 
-        private function getExtraDamagebyBoostlevel($turn){
+        private function getExtraDamagebyBoostlevel(int $turn): int{
             $add = 0;
             switch($this->getBoostLevel($turn)){
                 case 1:
@@ -811,7 +811,7 @@ class PsionicTorpedo extends Torpedo{ //Powerful Thirdspace weapon that detonate
             return $add;
         }
 
-         private function getBoostLevel($turn){
+         private function getBoostLevel(int|string|null $turn): int{
             $boostLevel = 0;
             foreach ($this->power as $i){
                 if ($i->turn != $turn){
@@ -824,13 +824,13 @@ class PsionicTorpedo extends Torpedo{ //Powerful Thirdspace weapon that detonate
             return $boostLevel;
         }
         
-        public function getDamage($fireOrder){
+        public function getDamage($fireOrder): int{
             $add = $this->getExtraDamagebyBoostlevel($fireOrder->turn);
             $dmg = Dice::d(10,1) + 12 + $add ;
             return $dmg;
         }
 
-        public function getAvgDamage(){
+        public function getAvgDamage(): int|float{
             $this->setMinDamage();
             $this->setMaxDamage();
 
@@ -840,19 +840,19 @@ class PsionicTorpedo extends Torpedo{ //Powerful Thirdspace weapon that detonate
             return $avg;
         }
 
-        public function setMinDamage(){
+        public function setMinDamage(): void{
             $turn = TacGamedata::$currentTurn;
             $boost = $this->getBoostLevel($turn);
             $this->minDamage = 13 + ($boost * 4);
         }   
 
-        public function setMaxDamage(){
+        public function setMaxDamage(): void{
             $turn = TacGamedata::$currentTurn;
             $boost = $this->getBoostLevel($turn);
             $this->maxDamage = 22 + ($boost * 4); 
 		}
 
-	public function stripForJson(){
+	public function stripForJson(): stdClass{
 		$strippedSystem = parent::stripForJson();
 		$strippedSystem->ewBoosted = $this->ewBoosted;													
 		return $strippedSystem;
@@ -894,9 +894,9 @@ class LimpetBoreTorpedo extends Torpedo{
 		public $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
 	    public $weaponClass = "Matter"; //should be Ballistic and Matter, but FV does not allow that. Instead decrease advanced armor encountered by 2 points (if any) (usually system does that, but it will account for Ballistic and not Matter)
 
-		protected $overrideCallingRestrictions = true;//Front End: To allow this as a ballistic weapon to make called shots.
-		protected $canTargetAllExtSections = true; //Front End: Allow this weapon to target any system on external sections of target ship.  Keep separate from above in case useful at a later point.
-		protected $canOnlyCalledShot = true;//Front End: To block it from targeting ships, only systems.		
+		protected bool $overrideCallingRestrictions = true;//Front End: To allow this as a ballistic weapon to make called shots.
+		protected bool $canTargetAllExtSections = true; //Front End: Allow this weapon to target any system on external sections of target ship.  Keep separate from above in case useful at a later point.
+		protected bool $canOnlyCalledShot = true;//Front End: To block it from targeting ships, only systems.		
 
 			 
         function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
@@ -906,7 +906,7 @@ class LimpetBoreTorpedo extends Torpedo{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }     
 	    
-        public function setSystemDataWindow($turn){
+        public function setSystemDataWindow($turn): void{
             parent::setSystemDataWindow($turn);
             $this->data["Special"] = "Ballistic weapon for Called Shots ONLY, with no Called Shot penalty. Can target any system, even one not facing the firing ship.";
             $this->data["Special"] .= "<br>On a hit it attaches to the target system and tries to damage it next turn by adding a critical effect. A system on another section takes extra turn(s) to reach.";
@@ -916,19 +916,19 @@ class LimpetBoreTorpedo extends Torpedo{
         }
         
 
-        public function setAmmo($firingMode, $amount){
+        public function setAmmo($firingMode, $amount): void{
             $this->ammunition = $amount;
         }
         
         
-       public function fire($gamedata, $fireOrder){ //note ammo usage
+       public function fire(TacGamedata $gamedata, FireOrder $fireOrder): void{ //note ammo usage
             parent::fire($gamedata, $fireOrder);
             $this->ammunition--;
             Manager::updateAmmoInfo($fireOrder->shooterid, $this->id, $gamedata->id, $this->firingMode, $this->ammunition, $gamedata->turn);
         }
 
 
-	protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){ //really no matter what exactly was hit!
+	protected function onDamagedSystem(BaseShip $ship, ShipSystem $system, int|float $damage, int|float $armour, TacGamedata $gamedata, FireOrder $fireOrder): void{ //really no matter what exactly was hit!
 		
 		if ($system->advancedArmor) {//no effect on Advanced Armor	
 			$fireOrder->pubnotes .= "<br> Limpet Bore cannot attach to advanced armor.";				
@@ -1033,13 +1033,13 @@ class LimpetBoreTorpedo extends Torpedo{
 	}//endof onDamagedSystem() 	
 		
 		
-    public function getDamage($fireOrder){ //Damage is handled in criticalPhaseEffects() once Limpet Bore attaches.
+    public function getDamage($fireOrder): int{ //Damage is handled in criticalPhaseEffects() once Limpet Bore attaches.
             return 0;
     }
     
     
-    public function setMinDamage(){     $this->minDamage = 12;      } //However, keep these values for intercept calculations.
-    public function setMaxDamage(){     $this->maxDamage = 30;      }
+    public function setMinDamage(): void{     $this->minDamage = 12;      } //However, keep these values for intercept calculations.
+    public function setMaxDamage(): void{     $this->maxDamage = 30;      }
 
     public function stripForJson() {
             $strippedSystem = parent::stripForJson();    
@@ -1107,7 +1107,7 @@ class LimpetBoreTorpedoBase extends LimpetBoreTorpedo{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
             	
-	public function setSystemDataWindow($turn){
+	public function setSystemDataWindow($turn): void{
 		parent::setSystemDataWindow($turn);
 		if (!isset($this->data["Special"])) {
 			$this->data["Special"] = '';
@@ -1120,14 +1120,14 @@ class LimpetBoreTorpedoBase extends LimpetBoreTorpedo{
 	}
         
 		
-	private function nullFireControl() {//Extra function needed to null Fire Control values across ALL ammo types in recalculateFireControl.
+	private function nullFireControl(): void {//Extra function needed to null Fire Control values across ALL ammo types in recalculateFireControl.
 			$this->fireControl = array(null,null,null);//I need this method if launched has NO ammo modes.
 			$this->fireControlArray = array();		
 	}		
 
 	
 	// This method generates additional non-standard information in the form of individual system notes
-	 public function generateIndividualNotes($gameData, $dbManager){ //dbManager is necessary for Initial phase only
+	 public function generateIndividualNotes($gameData, $dbManager): void{ //dbManager is necessary for Initial phase only
 			$ship = $this->getUnit();
 			switch($gameData->phase){								
 				case 1: //Initial phase 
@@ -1146,7 +1146,7 @@ class LimpetBoreTorpedoBase extends LimpetBoreTorpedo{
 	} //endof function generateIndividualNotes
 	
 	//act on notes just loaded - to be redefined by systems as necessary
-	public function onIndividualNotesLoaded($gamedata){
+	public function onIndividualNotesLoaded($gamedata): void{
 		foreach ($this->individualNotes as $currNote) 
 			if($currNote->turn == $gamedata->turn) if ($currNote->notevalue == 'R'){ //only current round matters!
 			$this->firedInRapidMode = true;			
@@ -1156,7 +1156,7 @@ class LimpetBoreTorpedoBase extends LimpetBoreTorpedo{
 	} //endof function onIndividualNotesLoaded
 	
 	
-	public function doIndividualNotesTransfer(){
+	public function doIndividualNotesTransfer(): void{
 		//data received in variable individualNotesTransfer, further functions will look for variable firedInRapidMode
 		if(is_array($this->individualNotesTransfer)) foreach($this->individualNotesTransfer as $entry) {
 			if ($entry == 'R') $this->firedInRapidMode = true;
@@ -1186,8 +1186,8 @@ class LimpetBoreTorpedoBase extends LimpetBoreTorpedo{
 	}
         
         public function getDamage($fireOrder){        return Dice::d(10, 2)+10;    }
-        public function setMinDamage(){     $this->minDamage = 12;      }
-        public function setMaxDamage(){     $this->maxDamage = 30;      }
+        public function setMinDamage(): void{     $this->minDamage = 12;      }
+        public function setMaxDamage(): void{     $this->maxDamage = 30;      }
     
     }//endof class FlexPacketTorpedo
     

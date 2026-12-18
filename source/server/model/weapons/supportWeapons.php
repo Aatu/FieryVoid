@@ -15,7 +15,7 @@ class AbbaiShieldProjector extends Weapon implements DefensiveSystem{
 	public $priority = 1;
 		
     public $useOEW = false;	
-	public $noLockPenalty = false;	        
+	public bool $noLockPenalty = false;	        
 		
 	public $loadingtime = 1;	
     public $fireControl = array(0, 0, 0); //No fire control per se, but gets automatic +3 points.		
@@ -46,8 +46,8 @@ class AbbaiShieldProjector extends Weapon implements DefensiveSystem{
 		);
 
 	protected $autoHit = true;//To show 100% hit chance in front end.
-	protected $canTargetAllies = true; //To allow front end to target allies.
-	private $outOfRange	= false; //To track when a target moves out of range by Firing phase.
+	protected bool $canTargetAllies = true; //To allow front end to target allies.
+	private bool $outOfRange	= false; //To track when a target moves out of range by Firing phase.
 		
 	private static $shieldProjected = array();	//To track and prevent multiple Shield Projectors applying to same target.	
 	 
@@ -232,7 +232,7 @@ class ShieldReinforcement extends Weapon{
 	public $priority = 1;
 		
     public $useOEW = false;	
-	public $noLockPenalty = false;	        
+	public bool $noLockPenalty = false;	        
 		
 	public $loadingtime = 1;	
     public $fireControl = array(0, 0, 0); //No fire control per se, but gets automatic +3 points.		
@@ -261,10 +261,10 @@ class ShieldReinforcement extends Weapon{
 		);
 
 	protected $autoHit = true;//To show 100% hit chance in front end.
-	protected $canTargetAllies = true; //To allow front end to target allies.
-	private $outOfRange	= false; //To track when a target moves out of range by Firing phase.
+	protected bool $canTargetAllies = true; //To allow front end to target allies.
+	private bool $outOfRange	= false; //To track when a target moves out of range by Firing phase.
 	
-	private $reinforceAmount = 0;//Updated by Notes so we know how much we're reinforcing ally.
+	private int|string $reinforceAmount = 0;//Updated by Notes so we know how much we're reinforcing ally.
 		
 	private static $shieldReinforced = array();	//To track and prevent multiple Shield Projectors applying to same target.	
 	 
@@ -282,16 +282,16 @@ class ShieldReinforcement extends Weapon{
     protected $possibleCriticals = array(
 	);
 
-	public function getOutput()
+	public function getOutput(): int
 	{
 		return $this->output;			
 	}
 
-	public function getCapacity(){
+	public function getCapacity(): int{
 		return $this->getRemainingHealth();
 	}
 		    		
-    public function setSystemDataWindow($turn){
+    public function setSystemDataWindow($turn): void{
         parent::setSystemDataWindow($turn);
 		$damageReduction = $this->output;
 		$profileReduction = $this->output *5;
@@ -302,7 +302,7 @@ class ShieldReinforcement extends Weapon{
 	}	
 
 
-	public function beforeFiringOrderResolution($gamedata)
+	public function beforeFiringOrderResolution($gamedata): void
 	{
 		if($this->isDestroyed($gamedata->turn)) return;
 		if($this->isOfflineOnTurn($gamedata->turn)) return;			
@@ -368,7 +368,7 @@ class ShieldReinforcement extends Weapon{
 	} // end of beforeFiringOrderResolution 
 
 
-	private function reinforceOwnShields($gamedata, $ship, $usedOutput){
+	private function reinforceOwnShields(TacGamedata $gamedata, BaseShip $ship, int $usedOutput): void{
 		//Then see what what is left over and reinforce this ship's shields.				
 		$remainingOutput = $this->getCapacity() - $usedOutput;//Deduct amount used on allies from total capacity (e.g. system health).  Front end checks shoudl stop this from being under 0.
 		$remainingOutput = max(0, $remainingOutput);
@@ -407,7 +407,7 @@ class ShieldReinforcement extends Weapon{
 
 	}//endof reinforceOwnShields()
 		
-	public function calculateHitBase($gamedata, $fireOrder)
+	public function calculateHitBase($gamedata, $fireOrder): void
 	{
 
 		if($this->outOfRange){
@@ -426,7 +426,7 @@ class ShieldReinforcement extends Weapon{
 			
 		
 	// this method generates additional non-standard information in the form of individual system notes, in this case: - Initial phase: check setting changes made by user, convert to notes.	
-	public function doIndividualNotesTransfer(){
+	public function doIndividualNotesTransfer(): void{
 	//data received in variable individualNotesTransfer. Denotes by how much player decided to reinfrocew ally shields.
 	    if (is_array($this->individualNotesTransfer) && isset($this->individualNotesTransfer[0])) { // Check if it's an array and the key exists
 	        $reinforceChange = $this->individualNotesTransfer[0];
@@ -437,7 +437,7 @@ class ShieldReinforcement extends Weapon{
 	}
 	
 		
-    public function generateIndividualNotes($gameData, $dbManager){ //dbManager is necessary for Initial phase only
+    public function generateIndividualNotes($gameData, $dbManager): void{ //dbManager is necessary for Initial phase only
 		$ship = $this->getUnit();
 		switch($gameData->phase){
 					
@@ -466,7 +466,7 @@ class ShieldReinforcement extends Weapon{
 	} //endof function generateIndividualNotes
 	
 
-	public function onIndividualNotesLoaded($gamedata)
+	public function onIndividualNotesLoaded($gamedata): void
 	{
 							
 	    foreach ($this->individualNotes as $currNote) {
@@ -480,11 +480,11 @@ class ShieldReinforcement extends Weapon{
 	}//endof onIndividualNotesLoaded	
 	
 			
-	public function getDamage($fireOrder){       return 0;   } //no actual damage
-	public function setMinDamage(){     $this->minDamage = 0 ;      }
-	public function setMaxDamage(){     $this->maxDamage = 0 ;      }
+	public function getDamage($fireOrder): int{       return 0;   } //no actual damage
+	public function setMinDamage(): void{     $this->minDamage = 0 ;      }
+	public function setMaxDamage(): void{     $this->maxDamage = 0 ;      }
 
-    public function stripForJson() {
+    public function stripForJson(): stdClass {
         $strippedSystem = parent::stripForJson();    
         $strippedSystem->autoHit = $this->autoHit; 
         $strippedSystem->canTargetAllies = $this->canTargetAllies;
@@ -510,7 +510,7 @@ class ShadeModulator extends Weapon{
 	public $priority = 1;
 		
     public $useOEW = false;	
-	public $noLockPenalty = false;	        
+	public bool $noLockPenalty = false;	        
 		
 	public $loadingtime = 1;	
     public $fireControl = array(0, 0, 0); //No fire control per se, but gets automatic +3 points.		
@@ -520,7 +520,7 @@ class ShadeModulator extends Weapon{
     public $animationColor = array(255, 255, 0);
 	public $animationColorArray = array(1=>array(0, 128, 0), 2=>array(0, 128, 0), 3=>array(255, 255, 0), 4=>array(255, 255, 0));
 	public $noProjectile = true; //Marker for front end to make projectile invisible for weapons that shouldn't have one.
-	public $noProjectileArray = array(1 => true, 2=> false, 3=> true, 4=> false); 	 		
+	public array $noProjectileArray = array(1 => true, 2=> false, 3=> true, 4=> false); 	 		
 	public $output = 0;
 	public $outputDisplay = ''; //if not empty - overrides default on-icon display text		
 	public $animationExplosionScale = 0.4; //single hex explosion
@@ -542,19 +542,19 @@ class ShadeModulator extends Weapon{
 	public $rangeArray = array(1 => 3, 2=> 5, 3=> 15, 4=> 20);	
     public $canOffLine = true;    
 	protected $autoHit = true;//To show 100% hit chance in front end.
-	public $autoFireOnly = true; //this weapon cannot manually fire by player at a target, just activated
-	public $autoFireOnlyArray = array(1 => true, 2=> false, 3=> true, 4=> false);	
-	protected $canTargetAllies = true; //To allow front end to target allies.
-	protected $canTargetAlliesArray = array(1 => false, 2=> true, 3=> false, 4=> true); //To allow front end to target allies.
+	public bool $autoFireOnly = true; //this weapon cannot manually fire by player at a target, just activated
+	public array $autoFireOnlyArray = array(1 => true, 2=> false, 3=> true, 4=> false);	
+	protected bool $canTargetAllies = true; //To allow front end to target allies.
+	protected array $canTargetAlliesArray = array(1 => false, 2=> true, 3=> false, 4=> true); //To allow front end to target allies.
 
 	public $hextarget = true;
 	public $hextargetArray = array(1 => true, 2=> false, 3=> true, 4=> false);
-	public $canSplitShots = true;	
-	protected $multiModeSplit = true;
+	public bool $canSplitShots = true;	
+	protected bool $multiModeSplit = true;
 
 	//These private variables are used to track fire orders, and firings to prevent Combat Log spam
-	private	$orderThisTurn = array(); //For Combat Logs entries
-	private $firedAlready = array(); //Prevent multiple firings at same ship for same mode.	 
+	private	array $orderThisTurn = array(); //For Combat Logs entries
+	private array $firedAlready = array(); //Prevent multiple firings at same ship for same mode.	 
 	 
     function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc, $output){
 		if ( $maxhealth == 0 ) $maxhealth = 9;
@@ -571,7 +571,7 @@ class ShadeModulator extends Weapon{
 		);
 
 		    		
-    public function setSystemDataWindow($turn){
+    public function setSystemDataWindow($turn): void{
         parent::setSystemDataWindow($turn);
 		$this->data["Special"] = "Four firing modes enhance the Shading Fields of Torvalus allies in the Firing Phase (capacity cost in brackets):";
 		$this->data["Special"] .= "<br> - Blanket Shield: +1 EM shield to allies within 3 hexes (4).";
@@ -582,7 +582,7 @@ class ShadeModulator extends Weapon{
 	}	
 
 
-	public function beforeFiringOrderResolution($gamedata)
+	public function beforeFiringOrderResolution($gamedata): void
 	{
 		if ($this->isDestroyed($gamedata->turn)) return;
 		if ($this->isOfflineOnTurn($gamedata->turn)) return;
@@ -679,7 +679,7 @@ class ShadeModulator extends Weapon{
 	} // end of beforeFiringOrderResolution 
 
 		
-	public function calculateHitBase($gamedata, $fireOrder)
+	public function calculateHitBase($gamedata, $fireOrder): void
 	{
 		$targetId = $fireOrder->targetid;
 		if (!isset($this->orderThisTurn[$targetId])) return; //Safety
@@ -714,7 +714,7 @@ class ShadeModulator extends Weapon{
 		}
 	}
 
-	public function fire($gamedata, $fireOrder)
+	public function fire(TacGamedata $gamedata, FireOrder $fireOrder): void
 	{
 		// Safety check: make sure array exists
 		if (!isset($this->firedAlready)) {
@@ -741,9 +741,9 @@ class ShadeModulator extends Weapon{
 		$this->firedAlready[$fireOrder->firingMode] = true;
 	}
 			
-	public function getDamage($fireOrder){       return 0;   } //no actual damage
-	public function setMinDamage(){     $this->minDamage = 0 ;      }
-	public function setMaxDamage(){     $this->maxDamage = 0 ;      }
+	public function getDamage($fireOrder): int{       return 0;   } //no actual damage
+	public function setMinDamage(): void{     $this->minDamage = 0 ;      }
+	public function setMaxDamage(): void{     $this->maxDamage = 0 ;      }
 
     public function stripForJson() {
         $strippedSystem = parent::stripForJson();    
@@ -788,11 +788,11 @@ class TransverseDrive extends Weapon implements SpecialAbility, DefensiveSystem{
 		1 => "Transverse Jump"
 	);
 	public $preFires = true;
-	protected $shootsStraight = true; //Denotes for Front End to use Line Arcs, not circles.
-	protected $specialArcs = true;	//Denotes for Front End to redirect to weapon specific function to get arcs.			
+	protected bool $shootsStraight = true; //Denotes for Front End to use Line Arcs, not circles.
+	protected bool $specialArcs = true;	//Denotes for Front End to redirect to weapon specific function to get arcs.			
 	public $repairPriority = 6;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
-	private $baseLoadingTime = 2; //Can be altered by a IncreasedRecharge1 critical, so we need to remember it's base value.
-    public $ignoresLoS = true;
+	private int $baseLoadingTime = 2; //Can be altered by a IncreasedRecharge1 critical, so we need to remember it's base value.
+    public bool $ignoresLoS = true;
 
 	public function onConstructed($ship, $turn, $phase){
 		parent::onConstructed($ship, $turn, $phase);
@@ -1340,9 +1340,9 @@ class GraviticAugmenter extends Weapon  implements SpecialAbility{
 	public $priority = 1;
 		
     public $useOEW = false;
-    public $useOEWArray = array(1=> false, 2=>false, 3=>true);
-	public $noLockPenalty = false;   				
-	public $noLockPenaltyArray = array(1=> false, 2=>false, 3=>true);        
+    public array $useOEWArray = array(1=> false, 2=>false, 3=>true);
+	public bool $noLockPenalty = false;   				
+	public array $noLockPenaltyArray = array(1=> false, 2=>false, 3=>true);        
 	public $loadingtime = 1;	
     public $fireControl = array(0, 5, 6); // fighters, <mediums, <capitals 	
 		
@@ -1350,7 +1350,7 @@ class GraviticAugmenter extends Weapon  implements SpecialAbility{
 	public $animationArray = array(1 => "ball", 2=> "bolt", 3=> "bolt");		
     public $animationColor = array(99, 255, 00);	
 	public $noProjectile = true; //Marker for front end to make projectile invisible for weapons that shouldn't have one.
-	public $noProjectileArray = array(1 => true, 2=> false, 3=> false); 	 		
+	public array $noProjectileArray = array(1 => true, 2=> false, 3=> false); 	 		
 	//public $output = 0;
 	//public $outputDisplay = ''; //if not empty - overrides default on-icon display text		
 	public $animationExplosionScale = 0.4; //single hex explosion
@@ -1372,10 +1372,10 @@ class GraviticAugmenter extends Weapon  implements SpecialAbility{
     public $canOffLine = true;    
 	protected $autoHit = true;//To show 100% hit chance in front end.
 	protected $autoHitArray = array(1 => true, 2=> true, 3=> false); //Mode 3 is a real roll, not auto-hit.
-	public $autoFireOnly = true; //this weapon cannot manually fire by player at a target, just activated
-	public $autoFireOnlyArray = array(1 => true, 2=> false, 3=> false);	
-	protected $canTargetAllies = false; //To allow front end to target allies.
-	protected $canTargetAlliesArray = array(1 => false, 2=> true, 3=> true); //To allow front end to target allies.
+	public bool $autoFireOnly = true; //this weapon cannot manually fire by player at a target, just activated
+	public array $autoFireOnlyArray = array(1 => true, 2=> false, 3=> false);	
+	protected bool $canTargetAllies = false; //To allow front end to target allies.
+	protected array $canTargetAlliesArray = array(1 => false, 2=> true, 3=> true); //To allow front end to target allies.
 
 	public $hextarget = true;
 	public $hextargetArray = array(1 => true, 2=> false, 3=> false);
@@ -1384,8 +1384,8 @@ class GraviticAugmenter extends Weapon  implements SpecialAbility{
 	//protected $multiModeSplit = true;
 
 	//Mode 3 rotation, read from fire-order notes in beforeFiringOrderResolution, applied in onDamagedSystem.
-	private $rotationDirection = 1; //1 = clockwise, 2 = anti-clockwise
-	private $rotationAmount = 1;    //1 = 60deg (one facing), 2 = 120deg (two facings)
+	private int $rotationDirection = 1; //1 = clockwise, 2 = anti-clockwise
+	private int $rotationAmount = 1;    //1 = 60deg (one facing), 2 = 120deg (two facings)
 	//Per-LOAD dedup guards (NOT per-request). A single gamedata build re-applies the Mode-2 buff
 	//and the Mode-3 shift to a target only once even when several Augmenters name it. These MUST be
 	//cleared at the start of every fresh gamedata load, because one HTTP request loads gamedata more
@@ -1791,7 +1791,7 @@ class FlareGenerator extends Weapon implements DefensiveSystem {
     public $animationExplosionType = "AoE";
     public $explosionColor = array(255, 255, 255);
     public $noProjectile = false;
-    public $noProjectileArray = array(1 => false, 2 => true);
+    public array $noProjectileArray = array(1 => false, 2 => true);
 
     public $loadingtime = 2;
 
@@ -1822,18 +1822,18 @@ class FlareGenerator extends Weapon implements DefensiveSystem {
     public $ballistic = false;
     public $preFires = false;
 
-    public $autoFireOnly = false;
-    public $autoFireOnlyArray = array(1 => false, 2 => true);
+    public bool $autoFireOnly = false;
+    public array $autoFireOnlyArray = array(1 => false, 2 => true);
 
     public $hextarget = false;
     public $hextargetArray = array(1 => false, 2 => true);
     public $hidetarget = false;
 
     //Passive EM shield strength (always-on when powered, not in Mode 2 flare turn)
-    private $passiveShieldStrength = 4;
+    private int $passiveShieldStrength = 4;
 
     //Tracks whether Mode 2 fired this turn - set from individualNotes
-    private $mode2FiredThisTurn = false;
+    private bool $mode2FiredThisTurn = false;
 
     //Defensive system flag
     public $defensiveSystem = true;

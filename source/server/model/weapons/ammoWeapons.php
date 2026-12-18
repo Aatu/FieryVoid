@@ -4,7 +4,7 @@ class AmmoDirectWeapon extends Weapon{
 	public $name = "AmmoDirectWeapon";
 	public $displayName = 'SOMEONE DID NOT OVERLOAD TEMPLATE WEAPON FULLY!'; //should never be shown ;)   
 			
-	public $checkAmmoMagazine = true;
+	public bool $checkAmmoMagazine = true;
     public $animation = "bolt";
     public $animationArray = array();
     public $animationExplosionScale = 0; //0 means it will be set automatically by standard constructor, based on average damage yield
@@ -25,9 +25,9 @@ class AmmoDirectWeapon extends Weapon{
 	public $damageTypeArray = array(); //indicates that this weapon does damage in Pulse mode
     public $fireControlArray = array(); // fighters, <mediums, <capitals ; INCLUDES MISSILE WARHEAD (and FC if present)! as effectively it is the same and simpler
 
-	protected $ammoClassesArray = array();//FILLED IN CONSTRUCTOR! classes representing POTENTIALLY available ammo - so firing modes are always shown in the same order
+	protected array $ammoClassesArray = array();//FILLED IN CONSTRUCTOR! classes representing POTENTIALLY available ammo - so firing modes are always shown in the same order
 
-	protected $availableAmmoAlreadySet = false;	
+	protected bool $availableAmmoAlreadySet = false;	
 	
 	private $ammoMagazine; //reference to ammo magazine
 	private $ammoClassesUsed = array();
@@ -37,7 +37,7 @@ class AmmoDirectWeapon extends Weapon{
     protected $noOverkillArray = array();	
 //Adding Pulse variables
 	public $maxpulses = 0;    
-	public $maxpulsesArray = array();
+	public array $maxpulsesArray = array();
     public $grouping = 0;
     public $groupingArray = array();		   		  
 //Extra variables Long Range
@@ -82,11 +82,11 @@ class AmmoDirectWeapon extends Weapon{
 	}
     
 
-    protected function getAmmoMagazine(){
+    protected function getAmmoMagazine(): ShipSystem{
         return $this->ammoMagazine;
     }	
 	
-	public function setSystemDataWindow($turn){
+	public function setSystemDataWindow($turn): void{
 		parent::setSystemDataWindow($turn);
 		
 		$this->data["Special"] = 'Available firing modes depend on ammo bought as unit enhancements. Ammunition available is tracked by central Ammunition Magazine system.';
@@ -94,7 +94,7 @@ class AmmoDirectWeapon extends Weapon{
 	
 	//prepare firing modes - in order as indicated by $ammoCLassesArray (so every time the order is the same and classes aren't mixed), but use only classes actually held by magazine (no matter the count - 0 rounds is fine) if magazine holds no ammo - still list first entry on the list (weapon has to have SOME data!)
 	
- 	public function recompileFiringModes(){
+ 	public function recompileFiringModes(): void{
 		//clear existing arrays
 		$this->firingModes = array(); //equals to available missiles
 		$this->damageTypeArray = array(); //indicates that this weapon does damage in Pulse mode
@@ -192,7 +192,7 @@ class AmmoDirectWeapon extends Weapon{
 	} 
 
 	//actually use getDamage() method of ammo!
-    public function getDamage($fireOrder)
+    public function getDamage($fireOrder): int
     {
 		$currAmmo = null;
         //find appropriate ammo
@@ -208,7 +208,7 @@ class AmmoDirectWeapon extends Weapon{
 		}
     }
 
-     public function fire($gamedata, $fireOrder)	//For Multiwarhead & Jammer missiles
+     public function fire(TacGamedata $gamedata, FireOrder $fireOrder): void	//For Multiwarhead & Jammer missiles
     {		
         parent::fire($gamedata, $fireOrder);
         
@@ -303,7 +303,7 @@ class AmmoHeavyRailGun extends AmmoDirectWeapon{
 		parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc, $magazine); //Parent routines take care of the rest
 	}
 	
-        public function setSystemDataWindow($turn){		
+        public function setSystemDataWindow($turn): void{		
 		parent::setSystemDataWindow($turn);	
 			$this->data["Special"] .= '<br>Shell types:';
 			$this->data["Special"] .= "<br> - Flash: Plasma damage, Flash mode.";
@@ -345,7 +345,7 @@ class AmmoMediumRailGun extends AmmoDirectWeapon{
 		parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc, $magazine); //Parent routines take care of the rest
 	}
 	
-        public function setSystemDataWindow($turn){		
+        public function setSystemDataWindow($turn): void{		
 		parent::setSystemDataWindow($turn);	
 			$this->data["Special"] .= '<br>Can fire different shells, effects are outlined below:';
 			$this->data["Special"] .= "<br>  - Flash: Deals Plasma damage in Flash mode."; 
@@ -387,7 +387,7 @@ class AmmoLightRailGun extends AmmoDirectWeapon{
 		parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc, $magazine); //Parent routines take care of the rest
 	}
 	
-        public function setSystemDataWindow($turn){		
+        public function setSystemDataWindow($turn): void{		
 		parent::setSystemDataWindow($turn);	
 			$this->data["Special"] .= '<br>Can fire different shells, effects are outlined below:';
 			$this->data["Special"] .= "<br>  - Flash: Deals Plasma damage in Flash mode."; 
@@ -420,11 +420,11 @@ class AmmoTemplateDirectWeapons{
 	public $noOverkill = false;
 
     //Adding Pulse variables
-	public $maxpulses = 0;
-    public $grouping = 0;		
+	public int $maxpulses = 0;
+    public int $grouping = 0;		
    
     public $animation = "bolt";
-    public $animationExplosionScale = 0; //0 means it will be set automatically by standard constructor, based on average damage yield    
+    public int|float $animationExplosionScale = 0; //0 means it will be set automatically by standard constructor, based on average damage yield    
 	public $rangePenalty = 0;
 	
     function __construct(){}
@@ -483,7 +483,7 @@ class AmmoHShellBasic extends AmmoTemplateDirectWeapons{
 	
     function __construct(){}
 	
-    public function getDamage($fireOrder) //actual function to be called, as with weapon!
+    public function getDamage($fireOrder): int|float //actual function to be called, as with weapon!
     {
         return Dice::d(10, 5)+7; 
     }		
@@ -518,7 +518,7 @@ class AmmoMShellBasic extends AmmoTemplateDirectWeapons{
 	
     function __construct(){}
 	
-    public function getDamage($fireOrder) //actual function to be called, as with weapon!
+    public function getDamage($fireOrder): int|float //actual function to be called, as with weapon!
     {
         return Dice::d(10, 3)+3; 
     }		
@@ -553,7 +553,7 @@ class AmmoLShellBasic extends AmmoTemplateDirectWeapons{
 	
     function __construct(){}
 	
-    public function getDamage($fireOrder) //actual function to be called, as with weapon!
+    public function getDamage($fireOrder): int|float //actual function to be called, as with weapon!
     {
         return Dice::d(10, 1)+5; 
     }		
@@ -593,7 +593,7 @@ class AmmoHShellFlash extends AmmoTemplateDirectWeapons{
         return Dice::d(10, 5)+7; 
     }		
 	
-	function getPrice($unit) //some ammo might have different price depending on unit being fitted!
+	function getPrice($unit): int //some ammo might have different price depending on unit being fitted!
 	{
 		return $this->enhancementPrice;
 	} 
@@ -628,7 +628,7 @@ class AmmoMShellFlash extends AmmoTemplateDirectWeapons{
         return Dice::d(10, 3)+3; 
     }		
 	
-	function getPrice($unit) //some ammo might have different price depending on unit being fitted!
+	function getPrice($unit): int //some ammo might have different price depending on unit being fitted!
 	{
 		return $this->enhancementPrice;
 	} 
@@ -663,7 +663,7 @@ class AmmoLShellFlash extends AmmoTemplateDirectWeapons{
         return Dice::d(10, 1)+5; 
     }		
 	
-	function getPrice($unit) //some ammo might have different price depending on unit being fitted!
+	function getPrice($unit): int //some ammo might have different price depending on unit being fitted!
 	{
 		return $this->enhancementPrice;
 	} 
@@ -689,11 +689,11 @@ class AmmoHShellScatter extends AmmoTemplateDirectWeapons{
 	public $noOverkill = true;  
     public $rangePenalty = 0.33;
     public $animation = "bolt";
-    public $animationExplosionScale = 0.4; //0 means it will be set automatically by standard constructor, based on average damage yield    
+    public int|float $animationExplosionScale = 0.4; //0 means it will be set automatically by standard constructor, based on average damage yield    
 
     //Adding Pulse variables
-	public $maxpulses = 4; //
-    public $grouping = 25;
+	public int $maxpulses = 4; //
+    public int $grouping = 25;
 	
     function __construct(){}
 	
@@ -702,7 +702,7 @@ class AmmoHShellScatter extends AmmoTemplateDirectWeapons{
         return Dice::d(10, 5)+7; 
     }		
 	
-	function getPrice($unit) //some ammo might have different price depending on unit being fitted!
+	function getPrice($unit): int //some ammo might have different price depending on unit being fitted!
 	{
 		return $this->enhancementPrice;
 	} 
@@ -747,11 +747,11 @@ class AmmoMShellScatter extends AmmoTemplateDirectWeapons{
 	public $noOverkill = true;  
     public $rangePenalty = 0.5;
     public $animation = "bolt";
-    public $animationExplosionScale = 0.3; //0 means it will be set automatically by standard constructor, based on average damage yield    
+    public int|float $animationExplosionScale = 0.3; //0 means it will be set automatically by standard constructor, based on average damage yield    
 
     //Adding Pulse variables
-	public $maxpulses = 4; //
-    public $grouping = 25;
+	public int $maxpulses = 4; //
+    public int $grouping = 25;
 	
     function __construct(){}
 	
@@ -760,7 +760,7 @@ class AmmoMShellScatter extends AmmoTemplateDirectWeapons{
         return Dice::d(10, 3)+3; 
     }		
 	
-	function getPrice($unit) //some ammo might have different price depending on unit being fitted!
+	function getPrice($unit): int //some ammo might have different price depending on unit being fitted!
 	{
 		return $this->enhancementPrice;
 	} 
@@ -805,11 +805,11 @@ class AmmoLShellScatter extends AmmoTemplateDirectWeapons{
 	public $noOverkill = true;  
     public $rangePenalty = 1;
     public $animation = "bolt";
-    public $animationExplosionScale = 0.2; //0 means it will be set automatically by standard constructor, based on average damage yield    
+    public int|float $animationExplosionScale = 0.2; //0 means it will be set automatically by standard constructor, based on average damage yield    
 
     //Adding Pulse variables
-	public $maxpulses = 4; //
-    public $grouping = 25;
+	public int $maxpulses = 4; //
+    public int $grouping = 25;
 	
     function __construct(){}
 	
@@ -818,7 +818,7 @@ class AmmoLShellScatter extends AmmoTemplateDirectWeapons{
         return Dice::d(10, 1)+5; 
     }		
 	
-	function getPrice($unit) //some ammo might have different price depending on unit being fitted!
+	function getPrice($unit): int //some ammo might have different price depending on unit being fitted!
 	{
 		return $this->enhancementPrice;
 	} 
@@ -873,7 +873,7 @@ class AmmoHShellHeavy extends AmmoTemplateDirectWeapons{
         return Dice::d(10, 5)+ 22; 
     }		
 	
-	function getPrice($unit) //some ammo might have different price depending on unit being fitted!
+	function getPrice($unit): int //some ammo might have different price depending on unit being fitted!
 	{
 		return $this->enhancementPrice;
 	} 
@@ -908,7 +908,7 @@ class AmmoMShellHeavy extends AmmoTemplateDirectWeapons{
         return Dice::d(10, 3)+13; 
     }		
 	
-	function getPrice($unit) //some ammo might have different price depending on unit being fitted!
+	function getPrice($unit): int //some ammo might have different price depending on unit being fitted!
 	{
 		return $this->enhancementPrice;
 	} 
@@ -943,7 +943,7 @@ class AmmoLShellHeavy extends AmmoTemplateDirectWeapons{
         return Dice::d(10, 1)+10; 
     }		
 	
-	function getPrice($unit) //some ammo might have different price depending on unit being fitted!
+	function getPrice($unit): int //some ammo might have different price depending on unit being fitted!
 	{
 		return $this->enhancementPrice;
 	} 
@@ -978,7 +978,7 @@ class AmmoHShellLRange extends AmmoTemplateDirectWeapons{
         return Dice::d(10, 3)+3; 
     }		
 	
-	function getPrice($unit) //some ammo might have different price depending on unit being fitted!
+	function getPrice($unit): int //some ammo might have different price depending on unit being fitted!
 	{
 		return $this->enhancementPrice;
 	} 
@@ -1013,7 +1013,7 @@ class AmmoMShellLRange extends AmmoTemplateDirectWeapons{
         return Dice::d(10, 1)+5; 
     }		
 	
-	function getPrice($unit) //some ammo might have different price depending on unit being fitted!
+	function getPrice($unit): int //some ammo might have different price depending on unit being fitted!
 	{
 		return $this->enhancementPrice;
 	} 
@@ -1048,7 +1048,7 @@ class AmmoHShellULRange extends AmmoTemplateDirectWeapons{
         return Dice::d(10, 1)+5; 
     }		
 	
-	function getPrice($unit) //some ammo might have different price depending on unit being fitted!
+	function getPrice($unit): int //some ammo might have different price depending on unit being fitted!
 	{
 		return $this->enhancementPrice;
 	} 

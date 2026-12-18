@@ -13,7 +13,7 @@ class AoE extends Weapon
     }
 
 
-	public function setSystemDataWindow($turn){
+	public function setSystemDataWindow($turn): void{
 		parent::setSystemDataWindow($turn); 
 		if (!isset($this->data["Special"])) {
 			$this->data["Special"] = '';
@@ -28,7 +28,7 @@ class AoE extends Weapon
         }
 	
 	
-    public function calculateHitBase($gamedata, $fireOrder)
+    public function calculateHitBase($gamedata, $fireOrder): void
     {
         $fireOrder->needed = round(100 - (100 * 0.25 * 0.4)); //chance of not hitting target hex: 25%; chance of dissipating: 40$ of that
         $fireOrder->updated = true;
@@ -44,7 +44,7 @@ public function calculateHit($gamedata, $fireOrder){
      * @param TacGamedata $gamedata
      * @param FireOrder $fireOrder
      */
-    public function fire($gamedata, $fireOrder)
+    public function fire(TacGamedata $gamedata, FireOrder $fireOrder): void
     { //sadly here it really has to be completely redefined... or at least I see no option to avoid this
         $this->changeFiringMode($fireOrder->firingMode);//changing firing mode may cause other changes, too!
         $shooter = $gamedata->getShipById($fireOrder->shooterid);
@@ -122,7 +122,7 @@ public function calculateHit($gamedata, $fireOrder){
     } //endof function fire
 
 
-    public function AOEdamage($target, $shooter, $fireOrder, $sourceHex, $damage, $gamedata)
+    public function AOEdamage(BaseShip $target, BaseShip $shooter, FireOrder $fireOrder, OffsetCoordinate $sourceHex, int $damage, TacGamedata $gamedata): void
     {
         if ($target->isDestroyed()) return; //no point allocating
         if ($target->mine) return; //Mines are not damaged by Proximity weapons.
@@ -143,7 +143,7 @@ public function calculateHit($gamedata, $fireOrder){
     }
 
     //only half damage vs Enormous units...
-    public function getDamageMod($damage, $shooter, $target, $sourceHex, $gamedata)
+    public function getDamageMod(int|float|null $damage, BaseShip $shooter, BaseShip $target, ?OffsetCoordinate $sourceHex, TacGamedata $gamedata): int|float
     {
         $modifiedDmg = parent::getDamageMod($damage, $shooter, $target, $sourceHex, $gamedata);
         if ($target->Enormous || $target->osat) $modifiedDmg = floor($modifiedDmg / 2);
@@ -192,7 +192,7 @@ public function calculateHit($gamedata, $fireOrder){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-    public function setSystemDataWindow($turn)
+    public function setSystemDataWindow($turn): void
     {
         parent::setSystemDataWindow($turn);
         $this->data["Weapon type"] = "Ballistic";
@@ -205,12 +205,12 @@ public function calculateHit($gamedata, $fireOrder){
     }
 
     //these are important, though!*/
-    public function setMinDamage()
+    public function setMinDamage(): void
     {
         $this->minDamage = 10;
     }
 
-    public function setMaxDamage()
+    public function setMaxDamage(): void
     {
         $this->maxDamage = 30;
     }
@@ -250,7 +250,7 @@ class LightEnergyMine extends AoE{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-    public function setSystemDataWindow($turn)
+    public function setSystemDataWindow($turn): void
     {
         parent::setSystemDataWindow($turn);
         $this->data["Weapon type"] = "Ballistic";
@@ -263,12 +263,12 @@ class LightEnergyMine extends AoE{
     }
 
     //these are important, though!*/
-    public function setMinDamage()
+    public function setMinDamage(): void
     {
         $this->minDamage = 5;
     }
 
-    public function setMaxDamage()
+    public function setMaxDamage(): void
     {
         $this->maxDamage = 10;
     }
@@ -293,16 +293,16 @@ class CaptorMine extends Weapon{
     public $doNotIntercept = false; //for attacks that are not subject to interception at all - like fields and ramming
     public $uninterceptable = false;
     public $priority = 6;
-    public $priorityAF = 5;
+    public int $priorityAF = 5;
     public $firingModes = array(1 => "Captor");
     public $weaponClass = "Ballistic";
     public $range = 0;
     public $distanceRange = 60; //So that shots don't cancel if target moves far away after triggering a mine.    
-    private $diceType = 1; //What type of dice are used.
-    private $dice = 1; //How many damage dice are there
-    protected $damageBonus = 0; //What is flat damage bonus
-    public $autoFireOnly = true; // for weapons that should never be fired manually 
-    public $canTargetAll = true;
+    private int $diceType = 1; //What type of dice are used.
+    private int $dice = 1; //How many damage dice are there
+    protected int $damageBonus = 0; //What is flat damage bonus
+    public bool $autoFireOnly = true; // for weapons that should never be fired manually 
+    public bool $canTargetAll = true;
 	public $currClass = '';//for front end.       
     public $allocatedRanges = array('Capitals-HCVs' => null, 'LCVs-MCVs' => null, 'Fighters' => null); //Ranges allocated for given ship type 
     public $setRanges = array(); //Ranges allocated for given ship type     
@@ -324,11 +324,11 @@ class CaptorMine extends Weapon{
         parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
     }
 
-    public function addToDamageBonus($add){
+    public function addToDamageBonus($add): void{
         $this->damageBonus += $add;             
     }
 
-    public function setSystemDataWindow($turn){
+    public function setSystemDataWindow($turn): void{
             parent::setSystemDataWindow($turn);
             $this->data["Range"] = $this->range;       
             foreach($this->allocatedRanges as $shipType=>$range){
@@ -340,7 +340,7 @@ class CaptorMine extends Weapon{
 	}	
 
 
-	public function doIndividualNotesTransfer(){
+	public function doIndividualNotesTransfer(): void{
 	    // Data received in variable individualNotesTransfer, further functions will look for it in currchangedSpec
 	    if (is_array($this->individualNotesTransfer)) {
          
@@ -352,7 +352,7 @@ class CaptorMine extends Weapon{
 	    $this->individualNotesTransfer = array(); // Empty, just in case
 	}	    
 
-    public function generateIndividualNotes($gameData, $dbManager){ //dbManager is necessary for Initial phase only
+    public function generateIndividualNotes($gameData, $dbManager): void{ //dbManager is necessary for Initial phase only
 		$ship = $this->getUnit();
            
 		switch($gameData->phase){
@@ -374,7 +374,7 @@ class CaptorMine extends Weapon{
 	} //endof function generateIndividualNotes
 	
 
-    public function onIndividualNotesLoaded($gamedata)
+    public function onIndividualNotesLoaded($gamedata): void
     {
         //Otherwise, what were the points set this turn at end of Initial Orders.
         foreach ($this->individualNotes as $currNote) {	    	
@@ -393,7 +393,7 @@ class CaptorMine extends Weapon{
     }//endof onIndividualNotesLoaded
 
 
-    public function beforeFiringOrderResolution($gamedata){
+    public function beforeFiringOrderResolution($gamedata): void{
         
         if($this->isOfflineOnTurn()) return; //Mine weapon deactivated.
 
@@ -475,7 +475,7 @@ class CaptorMine extends Weapon{
 
 	} //endof beforeFiringOrderResolution
 
-    private function destroyMine($mine, $gamedata){
+    private function destroyMine(BaseShip $mine, TacGamedata $gamedata): void{
         //Now create a damage order to destroy mine.
         $structure = $mine->getStructureSystem(0);            
 		$damageEntry = new DamageEntry(-1, $mine->id, -1, $gamedata->turn, $structure->id, 1, 0, 0, -1, true, false, "", "SelfDestruct");
@@ -484,12 +484,12 @@ class CaptorMine extends Weapon{
     }   
 
 
-	public function fire($gamedata, $fireOrder){    
+	public function fire(TacGamedata $gamedata, FireOrder $fireOrder): void{    
         $this->ballistic = true; //Mark as ballistic so fireOrder is processed.	 		
 		parent::fire($gamedata, $fireOrder);
 	}
 
-	private function checkForValidTargets($relevantUnits, $mine, $minePosition, $gamedata){
+	private function checkForValidTargets(array $relevantUnits, BaseShip $mine, OffsetCoordinate $minePosition, TacGamedata $gamedata): ?BaseShip{
 
         // Sort units by ascending initiative (lower value = moved first this turn).
         usort($relevantUnits, function($a, $b) {
@@ -530,7 +530,7 @@ class CaptorMine extends Weapon{
 	}//end of checkForValidTargets    
 
 
-	private function checkTargetConditions($minePosition, $targetPostion, $gamedata, $mine, $target){
+	private function checkTargetConditions(OffsetCoordinate $minePosition, OffsetCoordinate $targetPostion, TacGamedata $gamedata, BaseShip $mine, BaseShip $target): bool{
 		
 		$distance =	mathlib::getDistanceHex($minePosition, $targetPostion);//Compare starting positions.						
         $effectiveRange = $this->range; //Start with max range.
@@ -560,23 +560,23 @@ class CaptorMine extends Weapon{
 	}	
 
     //getDamage in itself depends on actually hit ship - this function is meaningless here, really!
-    public function getDamage($fireOrder)
+    public function getDamage($fireOrder): int|float
     {
         return Dice::d($this->diceType, $this->dice) + $this->damageBonus;
     }
 
     //these are important, though!*/
-    public function setMinDamage()
+    public function setMinDamage(): void
     {
         $this->minDamage = $this->dice + $this->damageBonus;
     }
 
-    public function setMaxDamage()
+    public function setMaxDamage(): void
     {
         $this->maxDamage = ($this->diceType * $this->dice) + $this->damageBonus ;
     }
 
-    public function stripForJson() {
+    public function stripForJson(): stdClass {
         $strippedSystem = parent::stripForJson();    
         $strippedSystem->allocatedRanges = $this->allocatedRanges;      			                             
         return $strippedSystem;
@@ -601,26 +601,26 @@ class ProximityMine extends Weapon implements SpecialAbility{
     public $preFires = false; //Will be marked true by Command Controller
     public $hextarget = false; //Actually yes.
     public $hidetarget = true;
-    public $canTargetAll = true;
+    public bool $canTargetAll = true;
     public $canOffLine = false;
-    public $fireControlMod = array(0, 0, 0); //MODIFIER for weapon fire control!        
+    public array $fireControlMod = array(0, 0, 0); //MODIFIER for weapon fire control!        
     public $damageType = 'Standard';//mode of dealing damage
     public $weaponClass = 'Ballistic';//weapon class
     public $priority = 6;
-    public $priorityAF = 5;
+    public int $priorityAF = 5;
     public $firingModes = array(1 => "Proximity");
     public $range = 0;
     public $distanceRange = 10; //So that shots don't cancel if target moves far away after triggering a mine.    
-    private $diceType = 1; //What type of dice are used.
-    private $dice = 1; //How many damage dice are there
-    protected $damageBonus = 0; //What is flat damage bonus
-    public $autoFireOnly = true; // for weapons that should never be fired manually 
+    private int $diceType = 1; //What type of dice are used.
+    private int $dice = 1; //How many damage dice are there
+    protected int $damageBonus = 0; //What is flat damage bonus
+    public bool $autoFireOnly = true; // for weapons that should never be fired manually 
 	public $currClass = '';//for front end.       
-    public $allocatedShipTypes = array('Capitals-HCVs' => true, 'LCVs-MCVs' => true, 'Fighters' => true); //Types allocated for ships to attack 
-    public $setShipTypes = array(); //Ranges allocated for given ship type from front end.    
+    public array $allocatedShipTypes = array('Capitals-HCVs' => true, 'LCVs-MCVs' => true, 'Fighters' => true); //Types allocated for ships to attack 
+    public array $setShipTypes = array(); //Ranges allocated for given ship type from front end.    
     public $mineSet = false; //For front end, to confirm mine ranges have been manually set.
     protected $autoHit = true;
-    public $potentialTargets = array(); //Tracks possible targets for Command Controller enhancement.
+    public array $potentialTargets = array(); //Tracks possible targets for Command Controller enhancement.
 
 
 
@@ -1114,8 +1114,8 @@ class EnergyDrainingMine extends AoE {
     public $defaultShots = 1;                 //one mine per declared shot
     public $guns         = 1;
 
-    public $canSplitShots    = true;          //"the full complement need not be launched"
-    public $maxVariableShots = 3;             //client hint; the server clamps against turnsloaded
+    public bool $canSplitShots    = true;          //"the full complement need not be launched"
+    public int $maxVariableShots = 3;             //client hint; the server clamps against turnsloaded
 
     public $firingModes = array(1 => "Energy Draining Mine");
 
@@ -1126,7 +1126,7 @@ class EnergyDrainingMine extends AoE {
     protected $possibleCriticals = array(20 => "IncreasedRecharge1");
 
     /* Turns between reloads at zero criticals. NOT $loadingtime - see the storage note above. */
-    protected $reloadInterval = 1;
+    protected int $reloadInterval = 1;
 
     /* ⭐⭐ PROBES THAT LANDED THIS REQUEST, WAITING TO BE FOLDED INTO THE EDF MAP.
      *
@@ -1167,7 +1167,7 @@ class EnergyDrainingMine extends AoE {
 
     /* ------------------------------------------------------------------ storage ------ */
 
-    public function onConstructed($ship, $turn, $phase){
+    public function onConstructed($ship, $turn, $phase): void{
         parent::onConstructed($ship, $turn, $phase);
         $this->shots = $this->turnsloaded; //mines held, not shots per gun
     }
@@ -1181,7 +1181,7 @@ class EnergyDrainingMine extends AoE {
 
     /* Turns between reloads, after criticals. One extra turn per IncreasedRecharge1, so one crit
        is "1 per 2 turns", two is "1 per 3", and so on - the rules' ladder verbatim. */
-    public function getReloadInterval(){
+    public function getReloadInterval(): int{
         return max(1, $this->reloadInterval + (int)$this->hasCritical("IncreasedRecharge1"));
     }
 
@@ -1263,7 +1263,7 @@ class EnergyDrainingMine extends AoE {
        75% on target, and 60% of the remaining 25% scatters instead of fizzling. = 90.
        ⚠️ No to-hit modifiers, exactly as AoE::calculateHitBase - a probe's scatter is not a
        gunnery roll, so fire control, range and the EDF penalty all sit this one out. */
-    public function calculateHitBase($gamedata, $fireOrder)
+    public function calculateHitBase($gamedata, $fireOrder): void
     {
         $fireOrder->needed = self::ON_TARGET_PCT
                            + (int)round((100 - self::ON_TARGET_PCT) * self::SCATTER_PCT / 100);
@@ -1283,7 +1283,7 @@ class EnergyDrainingMine extends AoE {
      *
      * ⚠️ NO DAMAGE IS DEALT ANYWHERE IN HERE. The orb is the entire effect.
      */
-    public function fire($gamedata, $fireOrder)
+    public function fire(TacGamedata $gamedata, FireOrder $fireOrder): void
     {
         $this->changeFiringMode($fireOrder->firingMode);
         $shooter = $gamedata->getShipById($fireOrder->shooterid);
@@ -1349,7 +1349,7 @@ class EnergyDrainingMine extends AoE {
        ⚠️ LAST_INSERT_ID comes back as a STRING; Manager::insertSingleShip casts it.
        PROTECTED, not private: fire() calls it through $this, and a private method is bound to THIS
        class - so a variant launcher (or a test double) could not replace it. */
-    protected function spawnFieldOrb($gamedata, $shooter, $hex)
+    protected function spawnFieldOrb(TacGamedata $gamedata, BaseShip $shooter, OffsetCoordinate $hex): void
     {
         $orb = new SpawnEnergyDrainingMine($gamedata->id, -5, "EDM" . $gamedata->turn, $shooter->slot);
 
@@ -1390,7 +1390,7 @@ class EnergyDrainingMine extends AoE {
      * whose only field is a probe that has just landed would otherwise never reach the resolver at
      * all (registerEdfField sets the static). Draining the queue makes it idempotent on its own;
      * registerEdfField is idempotent per hex too, so a second call changes nothing either way. */
-    public static function commitPendingFields($gamedata)
+    public static function commitPendingFields(TacGamedata $gamedata): void
     {
         if (empty(self::$pendingFields)) return;
 
@@ -1414,10 +1414,10 @@ class EnergyDrainingMine extends AoE {
 
     //No damage at all - the field is the effect. Both are read by setSystemDataWindow below.
     public function getDamage($fireOrder) { return 0; }
-    public function setMinDamage()        { $this->minDamage = 0; }
-    public function setMaxDamage()        { $this->maxDamage = 0; }
+    public function setMinDamage(): void        { $this->minDamage = 0; }
+    public function setMaxDamage(): void        { $this->maxDamage = 0; }
 
-    public function setSystemDataWindow($turn)
+    public function setSystemDataWindow($turn): void
     {
         parent::setSystemDataWindow($turn);
 

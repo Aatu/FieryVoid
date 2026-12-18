@@ -12,7 +12,7 @@ class SWRayShield extends Shield implements DefensiveSystem{
     public $displayName = "Ray Shield";
     public $iconPath = "shield.png";
     public $boostable = true; //$this->boostEfficiency and $this->maxBoostLevel in __construct() 
-    public $baseOutput = 0; //base output, before boost
+    public int $baseOutput = 0; //base output, before boost
 	
 	
  	protected $possibleCriticals = array( //different than usual B5Wars shield
@@ -107,7 +107,7 @@ class SWFtrBallisticLauncher extends FighterMissileRack //this is generic launch
 	public $maxpulses = 0;
 	
     
-    public function setSystemDataWindow($turn){
+    public function setSystemDataWindow($turn): void{
 	parent::setSystemDataWindow($turn);
 	    $this->data["Special"] = 'Spread mode: 0..1 +1/'. $this->grouping."%, max. ".$this->maxpulses." missiles.";
 		$this->data["Special"] .= '<br>Minimum of 1 missile.';
@@ -135,19 +135,19 @@ class SWFtrBallisticLauncher extends FighterMissileRack //this is generic launch
 	
 	
 	//needed as this is not based on Pulse class
-        protected function getPulses($turn)
+        protected function getPulses(int $turn): int
         {
             return Dice::d($this->useDie);
         }
 	
 	//needed as this is not based on Pulse class
-        protected function getExtraPulses($needed, $rolled)
+        protected function getExtraPulses(int|float $needed, int $rolled): int|float
         {
             return floor(($needed - $rolled) / ($this->grouping));
         }
 	
     
-	public function rollPulses($turn, $needed, $rolled){
+	public function rollPulses(int $turn, int|float $needed, int $rolled): int|float{
 		$pulses = $this->getPulses($turn); //$this->useDie usually
 		$pulses -= 1;
 		$pulses+= $this->getExtraPulses($needed, $rolled);
@@ -175,8 +175,8 @@ class SWFtrMissile extends MissileFB //generic class; this is AMMO for SWFtrProt
     }
 	
     public function getDamage($fireOrder=null){        return $this->damage;   }
-    public function setMinDamage(){     $this->minDamage = $this->damage;      }
-    public function setMaxDamage(){     $this->maxDamage = $this->damage;      }              
+    public function setMinDamage(): void{     $this->minDamage = $this->damage;      }
+    public function setMaxDamage(): void{     $this->maxDamage = $this->damage;      }              
 }//end of SWFtrMissile
 
 
@@ -199,7 +199,7 @@ class SWDirectWeapon extends Pulse{
         //public $animationExplosionScale = 0.15; //will be set dynamically anyway!
 	
 	protected $damagebonus = 0;
-	protected $damagebonusArray = array();
+	protected array $damagebonusArray = array();
     
 	function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc, $nrOfShots){
 		$this->maxpulses = $nrOfShots;
@@ -230,14 +230,14 @@ class SWDirectWeapon extends Pulse{
 		parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
 	}    
 	
-        public function setSystemDataWindow($turn){
+        public function setSystemDataWindow($turn): void{
 		parent::setSystemDataWindow($turn);
 			$this->data["Special"] = 'Burst mode: 0..1 +1/'. $this->grouping."%, max. ".$this->maxpulses." pulses";
 			$this->data["Special"] .= '<br>Minimum of 1 pulse.';
 			$this->data["Special"] .= '<br>Alternate firing mode: Salvo: single shot with increased damage but lowered FC (all weapons in battery fire together instead of sequentially).';
         }	
     
-	public function rollPulses($turn, $needed, $rolled){
+	public function rollPulses(int|string $turn, int|float $needed, int $rolled): int|float{
 		$pulses = $this->getPulses($turn); //$this->useDie usually
 		$pulses -= 1;
 		$pulses+= $this->getExtraPulses($needed, $rolled);
@@ -250,7 +250,7 @@ class SWDirectWeapon extends Pulse{
 	  to be called in create function where needed
 	  AFTER calling parent::__construct! (else variables like maxpulses may be not yet filled correctly
 	*/
-	public function addSalvoMode(){		
+	public function addSalvoMode(): void{		
 		if($this->defaultShots <2) return; //no point
 		$this->firingModes[2] = 'Salvo';
 		$this->animationExplosionScaleArray = array(1=>$this->animationExplosionScale, 2=>$this->animationExplosionScale); //will be recalculated in a moment anyway!
@@ -296,7 +296,7 @@ class SWDirectWeapon extends Pulse{
 	//public function setMinDamage(){     $this->minDamage = 1+$this->damagebonus ;      }
 	//public function setMaxDamage(){     $this->maxDamage = 6+$this->damagebonus ;      }
 	
-	public function changeFiringMode($newMode){ //do modify elements not present in usual weapons
+	public function changeFiringMode(int $newMode): void{ //do modify elements not present in usual weapons
 		parent::changeFiringMode($newMode);
 		if(isset($this->damagebonusArray[$newMode])) $this->damagebonus = $this->damagebonusArray[$newMode];
 	}
@@ -353,7 +353,7 @@ class SWBallisticWeapon extends Torpedo{
 	}    
 	
 	
-        public function setSystemDataWindow($turn){
+        public function setSystemDataWindow($turn): void{
 	    $this->data["Special"] = 'Spread mode: 0..1 +1/'. $this->grouping."%, max. ".$this->maxpulses." missiles";
 		$this->data["Special"] .= '<br>Minimum of 1 missile.';
 		$this->data["Special"] .= '<br>Cannot penetrate to PRIMARY when hitting outer section.';
@@ -363,18 +363,18 @@ class SWBallisticWeapon extends Torpedo{
 	
 	
 	//needed as this is not based on Pulse class
-        protected function getPulses($turn)
+        protected function getPulses(int $turn): int
         {
             return Dice::d($this->useDie);
         }
 	
 	//needed as this is not based on Pulse class
-        protected function getExtraPulses($needed, $rolled)
+        protected function getExtraPulses(int|float $needed, int $rolled): int|float
         {
             return floor(($needed - $rolled) / ($this->grouping));
         }
 	    
-	public function rollPulses($turn, $needed, $rolled){
+	public function rollPulses(int $turn, int|float $needed, int $rolled): int|float{
 		$pulses = $this->getPulses($turn); //$this->useDie usually
 		$pulses -= 1;
 		$pulses+= $this->getExtraPulses($needed, $rolled);
@@ -404,7 +404,7 @@ class SWIon extends SWDirectWeapon{
     public $animationColor =  array( 80, 150, 250); //scale is derived from damage
 	
 	
-    public function setSystemDataWindow($turn){
+    public function setSystemDataWindow($turn): void{
       parent::setSystemDataWindow($turn);
 		if (!isset($this->data["Special"])) {
 			$this->data["Special"] = '';
@@ -415,11 +415,11 @@ class SWIon extends SWDirectWeapon{
       $this->data["Special"] .= "<br>Increased chance of critical on systems damaged."; 
     }
 	
-	function dynamicScale($avgDmg, $multiplier = 1){ //Ion damage is small compared to weapon size - that's because of non-damaging effects involved; derive scale from larger damage yield - one that would be expected from comparable Laser weapon!
+	function dynamicScale(int $avgDmg, int|float $multiplier = 1){ //Ion damage is small compared to weapon size - that's because of non-damaging effects involved; derive scale from larger damage yield - one that would be expected from comparable Laser weapon!
 		return parent::dynamicScale($avgDmg,max(1.75,$multiplier)); //multiplier of no less than 1.75 
 	}
 	
-    protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){ //make vulnerable to next critical
+    protected function onDamagedSystem(BaseShip $ship, ShipSystem $system, int|float $damage, int|float $armour, TacGamedata $gamedata, FireOrder $fireOrder): void{ //make vulnerable to next critical
 	if ($system->advancedArmor) return;
 //	if ($system->hardAdvancedArmor) return; //no additional effect on Hardened Advanced Armor - GTS
       $dmg = $damage - $armour;
@@ -447,7 +447,7 @@ class SWIonHandler{
 	private static $turn = 0; //turn for which data is held
 
 	
-	public static function addDamage($targetUnit, $targetSystem, $dmgInflicted){
+	public static function addDamage(BaseShip $targetUnit, ShipSystem $targetSystem, int|float $dmgInflicted): void{
 		if($dmgInflicted<1) return;//no point if no damage was actually done
 		if($targetSystem->advancedArmor) return;//Advanced Armor prevents additional effects
 //		if ($targetSystem->hardAdvancedArmor) return; //no additional effect on Hardened Advanced Armor - GTS
@@ -513,9 +513,9 @@ class SWFighterLaser extends SWDirectWeapon{
 		$this->addSalvoMode();
 	}    
 	
-	public function getDamage($fireOrder){        return Dice::d(6)+$this->damagebonus;   }
-	public function setMinDamage(){     $this->minDamage = 1+$this->damagebonus ;      }
-	public function setMaxDamage(){     $this->maxDamage = 6+$this->damagebonus ;      }
+	public function getDamage($fireOrder): int|float{        return Dice::d(6)+$this->damagebonus;   }
+	public function setMinDamage(): void{     $this->minDamage = 1+$this->damagebonus ;      }
+	public function setMaxDamage(): void{     $this->maxDamage = 6+$this->damagebonus ;      }
 
 } //end of class SWFighterLaser
 
@@ -533,7 +533,7 @@ class SWFighterIon extends SWIon{
     public $fireControl = array(-3, -1, -1); // fighters, <mediums, <capitals
 
     public $exclusive = false; //can be always overridden in particular fighter!
-    public $isLinked = true; //indicates that this is linked weapon
+    public bool $isLinked = true; //indicates that this is linked weapon
     public $priority = 10;	//always at the end of the queue, due to extra dropot effect
     protected $damagebonus = 0;     	
 	
@@ -549,9 +549,9 @@ class SWFighterIon extends SWIon{
 		$this->addSalvoMode();
 	}    	  
     
-    public function getDamage($fireOrder){        return Dice::d(4)+$this->damagebonus;   }
-    public function setMinDamage(){     $this->minDamage = 1+$this->damagebonus ;      }
-    public function setMaxDamage(){     $this->maxDamage = 4+$this->damagebonus ;      }
+    public function getDamage($fireOrder): int|float{        return Dice::d(4)+$this->damagebonus;   }
+    public function setMinDamage(): void{     $this->minDamage = 1+$this->damagebonus ;      }
+    public function setMaxDamage(): void{     $this->maxDamage = 4+$this->damagebonus ;      }
 	
 } //end of class SWFighterIon
     
@@ -562,7 +562,7 @@ class SWFtrProtonTorpedoLauncher extends SWFtrBallisticLauncher //this is launch
 {
 	//proton torpedo launcher for fighters
     public $name = "SWFtrProtonTorpedo";
-    public $missileClass = "Torpedo";
+    public string $missileClass = "Torpedo";
     public $displayName = "Fighter Proton Torpedo";
 
     public $loadingtime = 1;
@@ -591,11 +591,11 @@ class SWFtrProtonTorpedoLauncher extends SWFtrBallisticLauncher //this is launch
 class SWFtrProtonTorpedo extends SWFtrMissile //this is AMMO for SWFtrProtonTorpedoLauncher
 {
     public $name = "SWFtrProtonTorpedo";
-    public $missileClass = "FtrTorpedo";
+    public string $missileClass = "FtrTorpedo";
     public $displayName = "Fighter Proton Torpedo";
     public $cost = 6;
     public $damage = 11;
-    public $amount = 0;
+    public int $amount = 0;
     public $range = 8;
     public $distanceRange = 16;
     public $hitChanceMod = 0;
@@ -607,9 +607,9 @@ class SWFtrProtonTorpedo extends SWFtrMissile //this is AMMO for SWFtrProtonTorp
         parent::__construct($startArc, $endArc, $noOfShots, $fireControl);
     }
 	
-    public function getDamage($fireOrder=null){        return $this->damage;   }
-    public function setMinDamage(){     $this->minDamage = $this->damage;      }
-    public function setMaxDamage(){     $this->maxDamage = $this->damage;      }              
+    public function getDamage($fireOrder=null): int{        return $this->damage;   }
+    public function setMinDamage(): void{     $this->minDamage = $this->damage;      }
+    public function setMaxDamage(): void{     $this->maxDamage = $this->damage;      }              
 }//end of SWFtrProtonTorpedo
 
 
@@ -617,7 +617,7 @@ class SWFtrProtonTorpedo extends SWFtrMissile //this is AMMO for SWFtrProtonTorp
 class SWFtrConcMissileLauncher extends SWFtrBallisticLauncher //this is launcher, which needs separate ammo
 {
     public $name = "SWFtrConcMissileLauncher";
-    public $missileClass = "FtrMissile";
+    public string $missileClass = "FtrMissile";
     public $displayName = "Fighter Concussion Missile";
     public $loadingtime = 1;
     public $rangeMod = 0;
@@ -642,11 +642,11 @@ class SWFtrConcMissileLauncher extends SWFtrBallisticLauncher //this is launcher
 class SWFtrConcMissile extends SWFtrMissile //this is AMMO for SWFtrConcMissileLauncher
 {
     public $name = "SWFtrConcMissile";
-    public $missileClass = "FtrMissile";
+    public string $missileClass = "FtrMissile";
     public $displayName = "Fighter Concussion Missile";
     public $cost = 2;
     public $damage = 6;
-    public $amount = 0;
+    public int $amount = 0;
     public $range = 6;
     public $distanceRange = 18;
     public $hitChanceMod = 0;
@@ -659,9 +659,9 @@ class SWFtrConcMissile extends SWFtrMissile //this is AMMO for SWFtrConcMissileL
         parent::__construct($startArc, $endArc, $noOfShots, $fireControl);
     }
 	
-    public function getDamage($fireOrder=null){        return $this->damage;   }
-    public function setMinDamage(){     $this->minDamage = $this->damage;      }
-    public function setMaxDamage(){     $this->maxDamage = $this->damage;      }              
+    public function getDamage($fireOrder=null): int{        return $this->damage;   }
+    public function setMinDamage(): void{     $this->minDamage = $this->damage;      }
+    public function setMaxDamage(): void{     $this->maxDamage = $this->damage;      }              
 }//end of SWFtrConcMissile
 
 
@@ -697,8 +697,8 @@ class SWLightLaser extends SWDirectWeapon{
 	}    
 	
 	public function getDamage($fireOrder){ return  Dice::d(6)+2 +$this->damagebonus;   }
-	public function setMinDamage(){     $this->minDamage = 3+$this->damagebonus ;      }
-	public function setMaxDamage(){     $this->maxDamage = 8+$this->damagebonus ;      }
+	public function setMinDamage(): void{     $this->minDamage = 3+$this->damagebonus ;      }
+	public function setMaxDamage(): void{     $this->maxDamage = 8+$this->damagebonus ;      }
 
 } //end of class SWLightLaser
 
@@ -727,8 +727,8 @@ class SWMediumLaser extends SWDirectWeapon{
 	}    
 	
 	public function getDamage($fireOrder){ return  Dice::d(6)+4 +$this->damagebonus;   }
-	public function setMinDamage(){     $this->minDamage = 5 +$this->damagebonus ;      }
-	public function setMaxDamage(){     $this->maxDamage = 10 +$this->damagebonus ;      }
+	public function setMinDamage(): void{     $this->minDamage = 5 +$this->damagebonus ;      }
+	public function setMaxDamage(): void{     $this->maxDamage = 10 +$this->damagebonus ;      }
 
 } //end of class SWMediumLaser
 
@@ -757,8 +757,8 @@ class SWHeavyLaser extends SWDirectWeapon{
 	}    
 	
 	public function getDamage($fireOrder){ return  Dice::d(8)+4 +$this->damagebonus;   }
-	public function setMinDamage(){     $this->minDamage = 5 +$this->damagebonus ;      }
-	public function setMaxDamage(){     $this->maxDamage = 12 +$this->damagebonus ;      }
+	public function setMinDamage(): void{     $this->minDamage = 5 +$this->damagebonus ;      }
+	public function setMaxDamage(): void{     $this->maxDamage = 12 +$this->damagebonus ;      }
 
 } //end of class SWHeavyLaser
 
@@ -787,9 +787,9 @@ class SWMediumLaserAF extends SWDirectWeapon{
 		$this->addSalvoMode();
 	}    
 	
-	public function getDamage($fireOrder){ return  Dice::d(6)+4 +$this->damagebonus;   }
-	public function setMinDamage(){     $this->minDamage = 5 +$this->damagebonus ;      }
-	public function setMaxDamage(){     $this->maxDamage = 10 +$this->damagebonus ;      }
+	public function getDamage($fireOrder): int|float{ return  Dice::d(6)+4 +$this->damagebonus;   }
+	public function setMinDamage(): void{     $this->minDamage = 5 +$this->damagebonus ;      }
+	public function setMaxDamage(): void{     $this->maxDamage = 10 +$this->damagebonus ;      }
 
 } //end of class SWMediumLaser
 
@@ -825,8 +825,8 @@ class SWLightTLaser extends SWDirectWeapon{
 	}    
 	
 	public function getDamage($fireOrder){ return  Dice::d(6)+6 +$this->damagebonus;   }
-	public function setMinDamage(){     $this->minDamage = 7+$this->damagebonus ;      }
-	public function setMaxDamage(){     $this->maxDamage = 12+$this->damagebonus ;      }
+	public function setMinDamage(): void{     $this->minDamage = 7+$this->damagebonus ;      }
+	public function setMaxDamage(): void{     $this->maxDamage = 12+$this->damagebonus ;      }
 
 } //end of class SWLightTLaser
 
@@ -856,9 +856,9 @@ class SWMediumTLaser extends SWDirectWeapon{
 		$this->addSalvoMode();
 	}    
 	
-	public function getDamage($fireOrder){ return  Dice::d(8)+6 +$this->damagebonus;   }
-	public function setMinDamage(){     $this->minDamage = 7+$this->damagebonus ;      }
-	public function setMaxDamage(){     $this->maxDamage = 14+$this->damagebonus ;      }
+	public function getDamage($fireOrder): int|float{ return  Dice::d(8)+6 +$this->damagebonus;   }
+	public function setMinDamage(): void{     $this->minDamage = 7+$this->damagebonus ;      }
+	public function setMaxDamage(): void{     $this->maxDamage = 14+$this->damagebonus ;      }
 
 } //end of class SWMediumTLaser
 
@@ -889,8 +889,8 @@ class SWHeavyTLaser extends SWDirectWeapon{
 	}    
 	
 	public function getDamage($fireOrder){ return  Dice::d(6,2)+7 +$this->damagebonus;   }
-	public function setMinDamage(){     $this->minDamage = 9+$this->damagebonus ;      }
-	public function setMaxDamage(){     $this->maxDamage = 19+$this->damagebonus ;      }
+	public function setMinDamage(): void{     $this->minDamage = 9+$this->damagebonus ;      }
+	public function setMaxDamage(): void{     $this->maxDamage = 19+$this->damagebonus ;      }
 
 } //end of class SWHeavyTLaser
 
@@ -921,9 +921,9 @@ class SWHeavyTLaserBattery extends SWDirectWeapon{
 		$this->addSalvoMode();
 	}    
 	
-	public function getDamage($fireOrder){ return  Dice::d(10,2)+7 +$this->damagebonus;   }
-	public function setMinDamage(){     $this->minDamage = 9+$this->damagebonus ;      }
-	public function setMaxDamage(){     $this->maxDamage = 27+$this->damagebonus ;      }
+	public function getDamage($fireOrder): int|float{ return  Dice::d(10,2)+7 +$this->damagebonus;   }
+	public function setMinDamage(): void{     $this->minDamage = 9+$this->damagebonus ;      }
+	public function setMaxDamage(): void{     $this->maxDamage = 27+$this->damagebonus ;      }
 
 } //end of class SWHeavyTLaserBattery
 
@@ -942,8 +942,8 @@ class SWLightLaserE extends SWLightLaser{
     public $fireControl = array(3, 2, 1); // fighters, <mediums, <capitals
 
 	public function getDamage($fireOrder){ return  Dice::d(6)+1 +$this->damagebonus;   }
-	public function setMinDamage(){     $this->minDamage = 2+$this->damagebonus ;      }
-	public function setMaxDamage(){     $this->maxDamage = 7+$this->damagebonus ;      }
+	public function setMinDamage(): void{     $this->minDamage = 2+$this->damagebonus ;      }
+	public function setMaxDamage(): void{     $this->maxDamage = 7+$this->damagebonus ;      }
 } //end of class SWLightLaserE
 class SWMediumLaserE extends SWMediumLaser{
     /*StarWars standard ship-mounted laser - an universal (if still very light) weapon
@@ -957,8 +957,8 @@ class SWMediumLaserE extends SWMediumLaser{
     public $fireControl = array(2, 2, 2); // fighters, <mediums, <capitals
 	
 	public function getDamage($fireOrder){ return  Dice::d(8)+2 +$this->damagebonus;   }
-	public function setMinDamage(){     $this->minDamage = 3 +$this->damagebonus ;      }
-	public function setMaxDamage(){     $this->maxDamage = 10 +$this->damagebonus ;      }
+	public function setMinDamage(): void{     $this->minDamage = 3 +$this->damagebonus ;      }
+	public function setMaxDamage(): void{     $this->maxDamage = 10 +$this->damagebonus ;      }
 } //end of class SWMediumLaserE
 class SWHeavyLaserE extends SWHeavyLaser{
     public $name = "SWHeavyLaserE";
@@ -970,8 +970,8 @@ class SWHeavyLaserE extends SWHeavyLaser{
     public $fireControl = array(0, 2, 2); // fighters, <mediums, <capitals
 
 	public function getDamage($fireOrder){ return  Dice::d(8)+3 +$this->damagebonus;   }
-	public function setMinDamage(){     $this->minDamage = 4 +$this->damagebonus ;      }
-	public function setMaxDamage(){     $this->maxDamage = 11 +$this->damagebonus ;      }
+	public function setMinDamage(): void{     $this->minDamage = 4 +$this->damagebonus ;      }
+	public function setMaxDamage(): void{     $this->maxDamage = 11 +$this->damagebonus ;      }
 } //end of class SWHeavyLaserE
 class SWLightTLaserE extends SWLightTLaser{
     public $name = "SWLightTLaserE";
@@ -983,8 +983,8 @@ class SWLightTLaserE extends SWLightTLaser{
     public $fireControl = array(-2, 2, 3); // fighters, <mediums, <capitals
 	
 	public function getDamage($fireOrder){ return  Dice::d(6)+5 +$this->damagebonus;   }
-	public function setMinDamage(){     $this->minDamage = 6+$this->damagebonus ;      }
-	public function setMaxDamage(){     $this->maxDamage = 11+$this->damagebonus ;      }
+	public function setMinDamage(): void{     $this->minDamage = 6+$this->damagebonus ;      }
+	public function setMaxDamage(): void{     $this->maxDamage = 11+$this->damagebonus ;      }
 } //end of class SWLightTLaserE
 class SWMediumTLaserE extends SWMediumTLaser{
     public $name = "SWMediumTLaserE";
@@ -995,9 +995,9 @@ class SWMediumTLaserE extends SWMediumTLaser{
     public $rangePenalty = 0.6;
     public $fireControl = array(-4, 1, 3); // fighters, <mediums, <capitals    
 	
-	public function getDamage($fireOrder){ return  Dice::d(8)+6 +$this->damagebonus;   }
-	public function setMinDamage(){     $this->minDamage = 7+$this->damagebonus ;      }
-	public function setMaxDamage(){     $this->maxDamage = 14+$this->damagebonus ;      }
+	public function getDamage($fireOrder): int|float{ return  Dice::d(8)+6 +$this->damagebonus;   }
+	public function setMinDamage(): void{     $this->minDamage = 7+$this->damagebonus ;      }
+	public function setMaxDamage(): void{     $this->maxDamage = 14+$this->damagebonus ;      }
 } //end of class SWMediumTLaser
 class SWHeavyTLaserE extends SWHeavyTLaser{
     public $name = "SWHeavyTLaserE";
@@ -1009,8 +1009,8 @@ class SWHeavyTLaserE extends SWHeavyTLaser{
     public $fireControl = array(-7, 0, 3); // fighters, <mediums, <capitals
    
 	public function getDamage($fireOrder){ return  Dice::d(6,2)+7 +$this->damagebonus;   }
-	public function setMinDamage(){     $this->minDamage = 9+$this->damagebonus ;      }
-	public function setMaxDamage(){     $this->maxDamage = 19+$this->damagebonus ;      }
+	public function setMinDamage(): void{     $this->minDamage = 9+$this->damagebonus ;      }
+	public function setMaxDamage(): void{     $this->maxDamage = 19+$this->damagebonus ;      }
 } //end of class SWHeavyTLaserE
 
 
@@ -1039,9 +1039,9 @@ class SWLightIon extends SWIon{
 		$this->addSalvoMode();
 	}    
 	
-	public function getDamage($fireOrder){ return  Dice::d(4)+4 +$this->damagebonus;   }
-	public function setMinDamage(){     $this->minDamage = 5+$this->damagebonus ;      }
-	public function setMaxDamage(){     $this->maxDamage = 8+$this->damagebonus ;      }
+	public function getDamage($fireOrder): int|float{ return  Dice::d(4)+4 +$this->damagebonus;   }
+	public function setMinDamage(): void{     $this->minDamage = 5+$this->damagebonus ;      }
+	public function setMaxDamage(): void{     $this->maxDamage = 8+$this->damagebonus ;      }
 
 } //end of class SWLightTIon
 
@@ -1069,9 +1069,9 @@ class SWMediumIon extends SWIon{
 		$this->addSalvoMode();
 	}    
 	
-	public function getDamage($fireOrder){ return  Dice::d(5)+5 +$this->damagebonus;   }
-	public function setMinDamage(){     $this->minDamage = 6+$this->damagebonus ;      }
-	public function setMaxDamage(){     $this->maxDamage = 10+$this->damagebonus ;      }
+	public function getDamage($fireOrder): int|float{ return  Dice::d(5)+5 +$this->damagebonus;   }
+	public function setMinDamage(): void{     $this->minDamage = 6+$this->damagebonus ;      }
+	public function setMaxDamage(): void{     $this->maxDamage = 10+$this->damagebonus ;      }
 
 } //end of class SWMediumTIon
 
@@ -1100,9 +1100,9 @@ class SWHeavyIon extends SWIon{
 		$this->addSalvoMode();
 	}    
 	
-	public function getDamage($fireOrder){ return  Dice::d(4,2)+5 +$this->damagebonus;   }
-	public function setMinDamage(){     $this->minDamage = 7+$this->damagebonus ;      }
-	public function setMaxDamage(){     $this->maxDamage = 15+$this->damagebonus ;      }
+	public function getDamage($fireOrder): int|float{ return  Dice::d(4,2)+5 +$this->damagebonus;   }
+	public function setMinDamage(): void{     $this->minDamage = 7+$this->damagebonus ;      }
+	public function setMaxDamage(): void{     $this->maxDamage = 15+$this->damagebonus ;      }
 
 } //end of class SWHeavyIon
 
@@ -1127,9 +1127,9 @@ class SWCapitalConcussion extends SWBallisticWeapon{
 		parent::__construct($armor, 6, 0.4, $startArc, $endArc, $nrOfShots); //maxhealth and powerReq for single gun mount!
 	}    
         
-        public function getDamage($fireOrder){        return 15;   }
-        public function setMinDamage(){     $this->minDamage = 15;      }
-        public function setMaxDamage(){     $this->maxDamage = 15 ;     }
+        public function getDamage($fireOrder): int{        return 15;   }
+        public function setMinDamage(): void{     $this->minDamage = 15;      }
+        public function setMaxDamage(): void{     $this->maxDamage = 15 ;     }
     
 }//endof class SWCapitalConcussion
 
@@ -1157,9 +1157,9 @@ class SWCapitalProton extends SWBallisticWeapon{
 		parent::__construct($armor, 7, 0.4, $startArc, $endArc, $noOfShots); //maxhealth and powerReq for single gun mount!
 	}    
         
-        public function getDamage($fireOrder){        return 18;   }
-        public function setMinDamage(){     $this->minDamage = 18;      }
-        public function setMaxDamage(){     $this->maxDamage = 18 ;     }
+        public function getDamage($fireOrder): int{        return 18;   }
+        public function setMinDamage(): void{     $this->minDamage = 18;      }
+        public function setMaxDamage(): void{     $this->maxDamage = 18 ;     }
     
 }//endof class SWCapitalProton
 
@@ -1185,9 +1185,9 @@ class SWAntifighterConcussion extends SWBallisticWeapon{
 		parent::__construct($armor, 3, 0.1, $startArc, $endArc, $nrOfShots); //maxhealth and powerReq for single gun mount!
 	}    
         
-        public function getDamage($fireOrder){        return 6;   }
-        public function setMinDamage(){     $this->minDamage = 6;      }
-        public function setMaxDamage(){     $this->maxDamage = 6 ;     }
+        public function getDamage($fireOrder): int{        return 6;   }
+        public function setMinDamage(): void{     $this->minDamage = 6;      }
+        public function setMaxDamage(): void{     $this->maxDamage = 6 ;     }
     
 }//endof class SWCapitalConcussion
 
@@ -1218,7 +1218,7 @@ class SWTractorBeam extends SWDirectWeapon{
             14=>"ReducedRange"
 	);
 	
-    public function setSystemDataWindow($turn){
+    public function setSystemDataWindow($turn): void{
       parent::setSystemDataWindow($turn);
 		if (!isset($this->data["Special"])) {
 			$this->data["Special"] = '';
@@ -1239,7 +1239,7 @@ class SWTractorBeam extends SWDirectWeapon{
 		//$this->addSalvoMode(); //no salvo mode for Tractor!
 	}    
 	
-	protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){ //target is held critical on PRIMARY Structure!
+	protected function onDamagedSystem(BaseShip $ship, ShipSystem $system, int|float $damage, int|float $armour, TacGamedata $gamedata, FireOrder $fireOrder): void{ //target is held critical on PRIMARY Structure!
 		//marked to C&C
 		$CnC = $ship->getSystemByName("CnC");
 		if($CnC){
@@ -1249,9 +1249,9 @@ class SWTractorBeam extends SWDirectWeapon{
 		}
 	}
 	
-	public function getDamage($fireOrder){ return  0;   }
-	public function setMinDamage(){   $this->minDamage =  0 ;      }
-	public function setMaxDamage(){   $this->maxDamage =  0 ;      }
+	public function getDamage($fireOrder): int{ return  0;   }
+	public function setMinDamage(): void{   $this->minDamage =  0 ;      }
+	public function setMaxDamage(): void{   $this->maxDamage =  0 ;      }
 } //end of class SWTractorBeam
 
 
@@ -1271,7 +1271,7 @@ class SWFighterASLaserR extends SWDirectWeapon{
     public $intercept = 0;
 
 	protected $damagebonus = 0;
-	protected $damagedice = 0;
+	protected int $damagedice = 0;
 
    
 	public $damageType = 'Raking'; //consistent with on-screen longer burst
@@ -1288,9 +1288,9 @@ class SWFighterASLaserR extends SWDirectWeapon{
 		//$this->addSalvoMode(); //no salvo mode
 	}    
 	
-	public function getDamage($fireOrder){        return Dice::d(6,$this->damagedice) + $this->damagebonus;   }
-	public function setMinDamage(){     $this->minDamage = $this->damagedice + $this->damagebonus ;      }
-	public function setMaxDamage(){     $this->maxDamage = 6 * $this->damagedice + $this->damagebonus ;      }
+	public function getDamage($fireOrder): int|float{        return Dice::d(6,$this->damagedice) + $this->damagebonus;   }
+	public function setMinDamage(): void{     $this->minDamage = $this->damagedice + $this->damagebonus ;      }
+	public function setMaxDamage(): void{     $this->maxDamage = 6 * $this->damagedice + $this->damagebonus ;      }
 
 } //end of class SWFighterLaserR
 
@@ -1311,7 +1311,7 @@ class SWFighterASLaser extends SWDirectWeapon{
     public $intercept = 0;
 
 	protected $damagebonus = 0;
-	protected $damagedice = 0;
+	protected int $damagedice = 0;
 
    
 	public $damageType = 'Standard'; //consistent with on-screen longer burst
@@ -1329,9 +1329,9 @@ class SWFighterASLaser extends SWDirectWeapon{
 		//$this->addSalvoMode(); //no salvo mode
 	}    
 	
-	public function getDamage($fireOrder){        return Dice::d(6,$this->damagedice) + $this->damagebonus;   }
-	public function setMinDamage(){     $this->minDamage = $this->damagedice + $this->damagebonus ;      }
-	public function setMaxDamage(){     $this->maxDamage = 6 * $this->damagedice + $this->damagebonus ;      }
+	public function getDamage($fireOrder): int|float{        return Dice::d(6,$this->damagedice) + $this->damagebonus;   }
+	public function setMinDamage(): void{     $this->minDamage = $this->damagedice + $this->damagebonus ;      }
+	public function setMaxDamage(): void{     $this->maxDamage = 6 * $this->damagedice + $this->damagebonus ;      }
 
 } //end of class SWFighterLaser
 

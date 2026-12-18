@@ -3,7 +3,7 @@
 class Ammo extends Weapon
 {
     public $ballistic = true;
-    public $amount = 0;
+    public int $amount = 0;
     public $cost = 0;
     //public $surCharge = 0;
     public $damage = 0; // is Warhead value
@@ -35,8 +35,8 @@ class Ammo extends Weapon
         return $this->damage;
     }
     
-    public function setMinDamage(){     $this->minDamage = $this->damage;      }
-    public function setMaxDamage(){     $this->maxDamage = $this->damage;      }    
+    public function setMinDamage(): void{     $this->minDamage = $this->damage;      }
+    public function setMaxDamage(): void{     $this->maxDamage = $this->damage;      }    
     
 	/*not used anywhere
     public function setRangeMod($rangeMod){
@@ -53,7 +53,7 @@ class Ammo extends Weapon
     */
         
     
-    public function setAmount($newAmount){
+    public function setAmount($newAmount): void{
         $this->amount = $newAmount;
     }
     
@@ -65,12 +65,12 @@ class Ammo extends Weapon
 class MissileB extends Ammo
 {
     public $name = "missileB";
-    public $missileClass = "B";
+    public string $missileClass = "B";
     public $displayName = "Basic Missile";
     public $cost = 0;
     //public $surCharge = 0;
     public $damage = 20;
-    public $amount = 0;
+    public int $amount = 0;
     public $range = 20;
     public $distanceRange = 60;
     public $hitChanceMod = 3;
@@ -81,7 +81,7 @@ class MissileB extends Ammo
         parent::__construct(0, 0, 0, $startArc, $endArc, $fireControl);
     }
 
-    public function setSystemDataWindow($turn)
+    public function setSystemDataWindow($turn): void
     {
         $this->data["Weapon type"] = "Missile";
         $this->data["Damage type"] = "Standard";
@@ -107,8 +107,8 @@ class MissileB extends Ammo
         return $this->damage;
     }
     
-    public function setMinDamage(){     $this->minDamage = $this->damage;      }
-    public function setMaxDamage(){     $this->maxDamage = $this->damage;      }    
+    public function setMinDamage(): void{     $this->minDamage = $this->damage;      }
+    public function setMaxDamage(): void{     $this->maxDamage = $this->damage;      }    
 }
 
 
@@ -116,7 +116,7 @@ class MissileB extends Ammo
 class MissileFB extends Ammo
 {
     public $name = "missileFB";
-    public $missileClass = "FB";
+    public string $missileClass = "FB";
     public $displayName = "Basic Fighter Missile";
     public $cost = 8;
     //public $surCharge = 0;
@@ -135,14 +135,14 @@ class MissileFB extends Ammo
     
     
     public function getDamage($fireOrder){        return 10;   }
-    public function setMinDamage(){     $this->minDamage = 10;      }
-    public function setMaxDamage(){     $this->maxDamage = 10;      }        
+    public function setMinDamage(): void{     $this->minDamage = 10;      }
+    public function setMaxDamage(): void{     $this->maxDamage = 10;      }        
 }
 
 class MissileFY extends MissileFB
 {
     public $name = "missileFY";
-    public $missileClass = "FY";
+    public string $missileClass = "FY";
     public $displayName = "Dogfight Missile";
     public $cost = 2;
     public $damage = 6;
@@ -154,9 +154,9 @@ class MissileFY extends MissileFB
         parent::__construct($startArc, $endArc, $fireControl);
     }
 
-    public function getDamage($fireOrder){  return 6;   }
-    public function setMinDamage(){     $this->minDamage = 6;      }
-    public function setMaxDamage(){     $this->maxDamage = 6;      }        
+    public function getDamage($fireOrder): int{  return 6;   }
+    public function setMinDamage(): void{     $this->minDamage = 6;      }
+    public function setMaxDamage(): void{     $this->maxDamage = 6;      }        
 }
 
 
@@ -164,12 +164,12 @@ class MissileFY extends MissileFB
 class LightBallisticTorpedo extends MissileFB
 {
     public $name = "lightBallisticTorpedo";
-    public $missileClass = "LBT";
+    public string $missileClass = "LBT";
     public $displayName = "Light Ballistic Torpedo";
     public $cost = 8;
     //public $surCharge = 0;
     public $damage = 10;
-    public $amount = 0;
+    public int $amount = 0;
     public $range = 25;
     public $distanceRange = 25;
     public $hitChanceMod = 0;
@@ -180,20 +180,20 @@ class LightBallisticTorpedo extends MissileFB
     }
 
     public function getDamage($fireOrder){        return Dice::d(6,2);   }
-    public function setMinDamage(){     $this->minDamage = 2;      }
-    public function setMaxDamage(){     $this->maxDamage = 12;      }        
+    public function setMinDamage(): void{     $this->minDamage = 2;      }
+    public function setMaxDamage(): void{     $this->maxDamage = 12;      }        
 }
 
 
 class LightIonTorpedo extends MissileFB
 {
     public $name = "lightIonTorpedo";
-    public $missileClass = "LIT";
+    public string $missileClass = "LIT";
     public $displayName = "Light Ion Torpedo";
     public $cost = 8;
     //public $surCharge = 0;
     public $damage = 10;
-    public $amount = 0;
+    public int $amount = 0;
     public $range = 20;
     public $distanceRange = 20;
     public $hitChanceMod = 0;
@@ -203,7 +203,7 @@ class LightIonTorpedo extends MissileFB
         parent::__construct($startArc, $endArc, $fireControl);
     }
 
-    public function getDamage($fireOrder){        return 10;   }
-    public function setMinDamage(){     $this->minDamage = 10;      }
-    public function setMaxDamage(){     $this->maxDamage = 10;      }        
+    public function getDamage($fireOrder): int{        return 10;   }
+    public function setMinDamage(): void{     $this->minDamage = 10;      }
+    public function setMaxDamage(): void{     $this->maxDamage = 10;      }        
 }

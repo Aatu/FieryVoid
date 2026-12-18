@@ -26,7 +26,7 @@
         public $weaponClass = "Laser";
         public $uninterceptable = true; // This is a laser
 
-		public function setSystemDataWindow($turn){
+		public function setSystemDataWindow($turn): void{
 		parent::setSystemDataWindow($turn);
 			$this->data["Special"] = 'Uninterceptable and can intercept.'; 
 		}
@@ -42,9 +42,9 @@
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-        public function getDamage($fireOrder){        return Dice::d(10, 2)+6;   }
-        public function setMinDamage(){     $this->minDamage = 8 ;      }
-        public function setMaxDamage(){     $this->maxDamage = 26 ;      }
+        public function getDamage($fireOrder): int|float{        return Dice::d(10, 2)+6;   }
+        public function setMinDamage(): void{     $this->minDamage = 8 ;      }
+        public function setMaxDamage(): void{     $this->maxDamage = 26 ;      }
     } //endof CWHeavyTurbolaser
 
 
@@ -74,7 +74,7 @@
         public $weaponClass = "Laser";
         public $uninterceptable = true; // This is a laser
 
-		public function setSystemDataWindow($turn){
+		public function setSystemDataWindow($turn): void{
 		parent::setSystemDataWindow($turn);
 			$this->data["Special"] = 'Uninterceptable and can intercept.'; 
 		}
@@ -90,9 +90,9 @@
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-        public function getDamage($fireOrder){        return Dice::d(10, 2)+6;   }
-        public function setMinDamage(){     $this->minDamage = 8 ;      }
-        public function setMaxDamage(){     $this->maxDamage = 26 ;      }
+        public function getDamage($fireOrder): int|float{        return Dice::d(10, 2)+6;   }
+        public function setMinDamage(): void{     $this->minDamage = 8 ;      }
+        public function setMaxDamage(): void{     $this->maxDamage = 26 ;      }
     } //endof CWTwinHeavyTurbolaser
 
 
@@ -121,7 +121,7 @@
         public $weaponClass = "Laser";
         public $uninterceptable = true; // This is a laser
 
-		public function setSystemDataWindow($turn){
+		public function setSystemDataWindow($turn): void{
 		parent::setSystemDataWindow($turn);
 			$this->data["Special"] = 'Uninterceptable and can intercept.'; 
 		}
@@ -138,8 +138,8 @@
         }
         
         public function getDamage($fireOrder){        return Dice::d(10, 2)+6;   }
-        public function setMinDamage(){     $this->minDamage = 8 ;      }
-        public function setMaxDamage(){     $this->maxDamage = 26 ;      }
+        public function setMinDamage(): void{     $this->minDamage = 8 ;      }
+        public function setMaxDamage(): void{     $this->maxDamage = 26 ;      }
     } //endof CWQuadHeavyTurbolaser
 
 
@@ -168,7 +168,7 @@
         public $weaponClass = "Laser";
         public $uninterceptable = true; // This is a laser
 
-		public function setSystemDataWindow($turn){
+		public function setSystemDataWindow($turn): void{
 		parent::setSystemDataWindow($turn);
 			$this->data["Special"] = 'Uninterceptable and can intercept.'; 
 		}
@@ -184,9 +184,9 @@
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-        public function getDamage($fireOrder){        return Dice::d(10, 1)+6;   }
-        public function setMinDamage(){     $this->minDamage = 7 ;      }
-        public function setMaxDamage(){     $this->maxDamage = 16 ;      }
+        public function getDamage($fireOrder): int|float{        return Dice::d(10, 1)+6;   }
+        public function setMinDamage(): void{     $this->minDamage = 7 ;      }
+        public function setMaxDamage(): void{     $this->maxDamage = 16 ;      }
 
     } //endof CWTurbolaser
 
@@ -216,7 +216,7 @@
         public $weaponClass = "Laser";
         public $uninterceptable = true; // This is a laser
 
-		public function setSystemDataWindow($turn){
+		public function setSystemDataWindow($turn): void{
 		parent::setSystemDataWindow($turn);
 			$this->data["Special"] = 'Uninterceptable and can intercept.'; 
 		}
@@ -232,9 +232,9 @@
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-        public function getDamage($fireOrder){        return Dice::d(10, 1)+6;   }
-        public function setMinDamage(){     $this->minDamage = 7 ;      }
-        public function setMaxDamage(){     $this->maxDamage = 16 ;      }
+        public function getDamage($fireOrder): int|float{        return Dice::d(10, 1)+6;   }
+        public function setMinDamage(): void{     $this->minDamage = 7 ;      }
+        public function setMaxDamage(): void{     $this->maxDamage = 16 ;      }
 
     } //endof CWTwinTurbolaser
 
@@ -265,7 +265,7 @@
         public $weaponClass = "Laser";
         public $uninterceptable = true; // This is a laser
 
-		public function setSystemDataWindow($turn){
+		public function setSystemDataWindow($turn): void{
 		parent::setSystemDataWindow($turn);
 			$this->data["Special"] = 'Uninterceptable and can intercept.'; 
 		}
@@ -281,9 +281,9 @@
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-        public function getDamage($fireOrder){        return Dice::d(10, 1)+6;   }
-        public function setMinDamage(){     $this->minDamage = 7 ;      }
-        public function setMaxDamage(){     $this->maxDamage = 16 ;      }
+        public function getDamage($fireOrder): int|float{        return Dice::d(10, 1)+6;   }
+        public function setMinDamage(): void{     $this->minDamage = 7 ;      }
+        public function setMaxDamage(): void{     $this->maxDamage = 16 ;      }
 
     } //endof CWQuadTurbolaser
 
@@ -313,7 +313,7 @@
         public $weaponClass = "Laser";
         public $uninterceptable = true; // This is a laser
 
-		public function setSystemDataWindow($turn){
+		public function setSystemDataWindow($turn): void{
 		parent::setSystemDataWindow($turn);
 			$this->data["Special"] = 'Uninterceptable and can intercept.'; 
 		}
@@ -329,9 +329,9 @@
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-        public function getDamage($fireOrder){        return Dice::d(10, 1)+4;   }
-        public function setMinDamage(){     $this->minDamage = 5 ;      }
-        public function setMaxDamage(){     $this->maxDamage = 14 ;      }
+        public function getDamage($fireOrder): int|float{        return Dice::d(10, 1)+4;   }
+        public function setMinDamage(): void{     $this->minDamage = 5 ;      }
+        public function setMaxDamage(): void{     $this->maxDamage = 14 ;      }
 
     } //endof CWLaserCannon
 
@@ -361,7 +361,7 @@
         public $weaponClass = "Laser";
         public $uninterceptable = true; // This is a laser
 
-		public function setSystemDataWindow($turn){
+		public function setSystemDataWindow($turn): void{
 		parent::setSystemDataWindow($turn);
 			$this->data["Special"] = 'Uninterceptable and can intercept.'; 
 		}
@@ -377,9 +377,9 @@
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-        public function getDamage($fireOrder){        return Dice::d(10, 1)+4;   }
-        public function setMinDamage(){     $this->minDamage = 5 ;      }
-        public function setMaxDamage(){     $this->maxDamage = 14 ;      }
+        public function getDamage($fireOrder): int|float{        return Dice::d(10, 1)+4;   }
+        public function setMinDamage(): void{     $this->minDamage = 5 ;      }
+        public function setMaxDamage(): void{     $this->maxDamage = 14 ;      }
 
     } //endof CWTwinLaserCannon
 
@@ -410,7 +410,7 @@
         public $weaponClass = "Laser";
         public $uninterceptable = true; // This is a laser
 
-		public function setSystemDataWindow($turn){
+		public function setSystemDataWindow($turn): void{
 		parent::setSystemDataWindow($turn);
 			$this->data["Special"] = 'Uninterceptable and can intercept.'; 
 		}
@@ -426,9 +426,9 @@
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-        public function getDamage($fireOrder){        return Dice::d(10, 1)+4;   }
-        public function setMinDamage(){     $this->minDamage = 5 ;      }
-        public function setMaxDamage(){     $this->maxDamage = 14 ;      }
+        public function getDamage($fireOrder): int|float{        return Dice::d(10, 1)+4;   }
+        public function setMinDamage(): void{     $this->minDamage = 5 ;      }
+        public function setMaxDamage(): void{     $this->maxDamage = 14 ;      }
 
     } //endof CWQuadLaserCannon
 
@@ -458,7 +458,7 @@
         public $weaponClass = "Laser";
         public $uninterceptable = true; // This is a laser
 
-		public function setSystemDataWindow($turn){
+		public function setSystemDataWindow($turn): void{
 		parent::setSystemDataWindow($turn);
 			$this->data["Special"] = 'Uninterceptable and can intercept.'; 
 		}
@@ -474,9 +474,9 @@
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-        public function getDamage($fireOrder){        return Dice::d(10, 1)+2;   }
-        public function setMinDamage(){     $this->minDamage = 3 ;      }
-        public function setMaxDamage(){     $this->maxDamage = 12 ;      }
+        public function getDamage($fireOrder): int|float{        return Dice::d(10, 1)+2;   }
+        public function setMinDamage(): void{     $this->minDamage = 3 ;      }
+        public function setMaxDamage(): void{     $this->maxDamage = 12 ;      }
 
     } //endof CWPointDefenseLaser
 
@@ -515,14 +515,14 @@ class CWConcussionMissile extends Torpedo{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-        public function setSystemDataWindow($turn){
+        public function setSystemDataWindow($turn): void{
             parent::setSystemDataWindow($turn);
 			$this->data["Special"] = 'Benefits from offensive EW.';			
         }
         
-        public function getDamage($fireOrder){        return 30;   }
-        public function setMinDamage(){     $this->minDamage = 30;      }
-        public function setMaxDamage(){     $this->maxDamage = 30;      }
+        public function getDamage($fireOrder): int{        return 30;   }
+        public function setMinDamage(): void{     $this->minDamage = 30;      }
+        public function setMaxDamage(): void{     $this->maxDamage = 30;      }
 
 }//endof CWConcussionMissile
 
@@ -561,14 +561,14 @@ class CWProtonTorpedo extends Torpedo{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-        public function setSystemDataWindow($turn){
+        public function setSystemDataWindow($turn): void{
             parent::setSystemDataWindow($turn);
 			$this->data["Special"] = 'Benefits from offensive EW.';			
         }
         
-        public function getDamage($fireOrder){        return 15;   }
-        public function setMinDamage(){     $this->minDamage = 15;      }
-        public function setMaxDamage(){     $this->maxDamage = 15;      }
+        public function getDamage($fireOrder): int{        return 15;   }
+        public function setMinDamage(): void{     $this->minDamage = 15;      }
+        public function setMaxDamage(): void{     $this->maxDamage = 15;      }
 
 }//endof CWConcussionMissile
 
@@ -601,7 +601,7 @@ class CWIonCannon extends Weapon{
 	public $damageType = "Standard"; //(first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
 	public $weaponClass = "Electromagnetic"; //(first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!
 
-	public function setSystemDataWindow($turn){
+	public function setSystemDataWindow($turn): void{
 		parent::setSystemDataWindow($turn);
 		if (!isset($this->data["Special"])) {
 			$this->data["Special"] = '';
@@ -629,7 +629,7 @@ class CWIonCannon extends Weapon{
 //	}
 	
 		
-	protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){
+	protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder): void{
 		$crit = null;
 		
 		if (!WeaponEM::isTargetEMResistant($ship,$system)){ //no effect at all vs Advanced Armor
@@ -665,8 +665,8 @@ class CWIonCannon extends Weapon{
         }
 		
     public function getDamage($fireOrder){        return Dice::d(10, 1)+6;   }
-	public function setMinDamage(){     $this->minDamage = 7;      }
-	public function setMaxDamage(){     $this->maxDamage = 16;      }
+	public function setMinDamage(): void{     $this->minDamage = 7;      }
+	public function setMaxDamage(): void{     $this->maxDamage = 16;      }
 
 }//endof class CWIonCannon
 
@@ -699,7 +699,7 @@ class CWHeavyIonCannon extends Weapon{
 	public $damageType = "Standard"; //(first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
 	public $weaponClass = "Electromagnetic"; //(first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!
 
-	public function setSystemDataWindow($turn){
+	public function setSystemDataWindow($turn): void{
 		parent::setSystemDataWindow($turn);
 		if (!isset($this->data["Special"])) {
 			$this->data["Special"] = '';
@@ -727,7 +727,7 @@ class CWHeavyIonCannon extends Weapon{
 //	}
 	
 		
-	protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){
+	protected function onDamagedSystem(BaseShip $ship, ShipSystem $system, int|float $damage, int|float $armour, TacGamedata $gamedata, FireOrder $fireOrder): void{
 		$crit = null;
 		
 		if (!WeaponEM::isTargetEMResistant($ship,$system)){ //no effect at all vs Advanced Armor
@@ -761,9 +761,9 @@ class CWHeavyIonCannon extends Weapon{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 		
-    public function getDamage($fireOrder){        return Dice::d(10, 2)+6;   }
-	public function setMinDamage(){     $this->minDamage = 8;      }
-	public function setMaxDamage(){     $this->maxDamage = 26;      }
+    public function getDamage($fireOrder): int|float{        return Dice::d(10, 2)+6;   }
+	public function setMinDamage(): void{     $this->minDamage = 8;      }
+	public function setMaxDamage(): void{     $this->maxDamage = 26;      }
 
 }//endof class CWHeavyIonCannon
 
@@ -901,14 +901,14 @@ class CWShield extends Shield implements DefensiveSystem{
             parent::__construct(0, 1, 0, $startArc, $endArc);
         }
 
-        public function setSystemDataWindow($turn){
+        public function setSystemDataWindow($turn): void{
 			parent::setSystemDataWindow($turn);
 			$this->data["Special"] = 'Laser. Uninterceptable. Able to intercept ballistics.';
         }
 
-        public function getDamage($fireOrder){        return Dice::d(6)+$this->damagebonus;   }
-        public function setMinDamage(){     $this->minDamage = 1+$this->damagebonus ;      }
-        public function setMaxDamage(){     $this->maxDamage = 6+$this->damagebonus ;      }
+        public function getDamage($fireOrder): int|float{        return Dice::d(6)+$this->damagebonus;   }
+        public function setMinDamage(): void{     $this->minDamage = 1+$this->damagebonus ;      }
+        public function setMaxDamage(): void{     $this->maxDamage = 6+$this->damagebonus ;      }
 
     }  // endof CWLaserCannonsFtr
 
@@ -924,7 +924,7 @@ class CWFighterTorpedoLauncher extends FighterMissileRack
     public $rangeMod = 0;
     public $firingMode = 1;
     public $maxAmount = 0;
-    protected $distanceRangeMod = 0;
+    protected int $distanceRangeMod = 0;
 	public $weaponClass = "Standard";
     public $priority = 4; //priority: typical fighter weapon (correct for Light Ballistic Torpedo's 2d6)
 
@@ -952,12 +952,12 @@ class CWFighterTorpedoLauncher extends FighterMissileRack
 class CWConcussionFtr extends MissileFB
 {
     public $name = "CWConcussionFtr";
-    public $missileClass = "FCM";
+    public string $missileClass = "FCM";
     public $displayName = "Fighter Concussion Missile";
     public $cost = 8;
     //public $surCharge = 0;
 	public $damage = 12;
-    public $amount = 0;
+    public int $amount = 0;
     public $range = 6;
     public $distanceRange = 18;
     public $hitChanceMod = 0;
@@ -969,9 +969,9 @@ class CWConcussionFtr extends MissileFB
         parent::__construct($startArc, $endArc, $fireControl);
     }
 
-    public function getDamage($fireOrder){        return 12;   }
-    public function setMinDamage(){     $this->minDamage = 12;      }
-    public function setMaxDamage(){     $this->maxDamage = 12;      }        
+    public function getDamage($fireOrder): int{        return 12;   }
+    public function setMinDamage(): void{     $this->minDamage = 12;      }
+    public function setMaxDamage(): void{     $this->maxDamage = 12;      }        
 	
 } // end CWConcussionFtr
 
@@ -985,7 +985,7 @@ class CWFighterProtonLauncher extends FighterMissileRack
     public $rangeMod = 0;
     public $firingMode = 1;
     public $maxAmount = 0;
-    protected $distanceRangeMod = 0;
+    protected int $distanceRangeMod = 0;
 	public $weaponClass = "Standard";
     public $priority = 4; //priority: typical fighter weapon (correct for Light Ballistic Torpedo's 2d6)
 
@@ -1012,12 +1012,12 @@ class CWFighterProtonLauncher extends FighterMissileRack
 class CWProtonFtr extends MissileFB
 {
     public $name = "CWProtonFtr";
-    public $missileClass = "FPT";
+    public string $missileClass = "FPT";
     public $displayName = "Fighter Proton Torpedo";
     public $cost = 8;
     //public $surCharge = 0;
 	public $damage = 10;
-    public $amount = 0;
+    public int $amount = 0;
     public $range = 10;
     public $distanceRange = 30;
     public $hitChanceMod = 0;
@@ -1029,9 +1029,9 @@ class CWProtonFtr extends MissileFB
         parent::__construct($startArc, $endArc, $fireControl);
     }
 
-    public function getDamage($fireOrder){        return 10;   }
-    public function setMinDamage(){     $this->minDamage = 10;      }
-    public function setMaxDamage(){     $this->maxDamage = 10;      }        
+    public function getDamage($fireOrder): int{        return 10;   }
+    public function setMinDamage(): void{     $this->minDamage = 10;      }
+    public function setMaxDamage(): void{     $this->maxDamage = 10;      }        
 	
 } // end CWProtonFtr
 

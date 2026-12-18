@@ -9,7 +9,7 @@
         //public $animationExplosionScale = 0.3;
         //public $trailLength = 5;
 		
-		public $doubleRangeIfNoLock = true; //if no lock-on is achieved - double the range instead of range penalty
+		public bool $doubleRangeIfNoLock = true; //if no lock-on is achieved - double the range instead of range penalty
 		public $specialRangeCalculation = true; //to inform front end that it should use weapon-specific range penalty calculation - such a method should be present in .js!
 		
 		public $damageType = "Standard";
@@ -17,13 +17,13 @@
 		public $firingMode = "Standard";
 		
 		public $rngNoPenalty = 1; //maximum range at which weapon suffers no penalty
-		public $rngNoPenaltyArray = array();
+		public array $rngNoPenaltyArray = array();
 		public $rngNormalPenalty = 2;//maximum range at which weapon suffers regular penalty
-		public $rngNormalPenaltyArray = array();
+		public array $rngNormalPenaltyArray = array();
 		public $maxX = 10; //maximum value of X
-		public $maxXArray = array(); //For Antimatter shredder	
+		public array $maxXArray = array(); //For Antimatter shredder	
 		public $dmgEquation = '2X+5'; //to be able to automatically incorporate this into weapon description
-		public $dmgEquationArray = array(); //For AntimatterShredder	
+		public array $dmgEquationArray = array(); //For AntimatterShredder	
 		//effect: 
 		// - for range up to $rngNoPenalty weapon suffers no penalty
 		// - for ranges higher than $rngNoPenalty up to $rngNormalPenalty weapon suffers regular range penalty
@@ -38,7 +38,7 @@
 			$this->addTag('Weapon'); //needed to properly allocate hits on Vree ships, where most of these weapons are used
         }
 		
-        public function setSystemDataWindow($turn){
+        public function setSystemDataWindow($turn): void{
             parent::setSystemDataWindow($turn);
 			$this->data["Range brackets"] = 'No penalty up to ' . $this->rngNoPenalty . ' / Normal penalty up to ' . $this->rngNormalPenalty . ' / Double thereafter ' ;
 			$this->data["X-dependent damage"] = $this->dmgEquation . ' ( max X = ' . $this->maxX . ')';
@@ -50,7 +50,7 @@
 			}			
         }
 		
-		public function getX($fireOrder){
+		public function getX(FireOrder $fireOrder): int|float{
 			$X = floor(($fireOrder->needed - $fireOrder->rolled)/5);
 			$X = min($this->maxX, $X);
 			//Damage Reduced: reduces X by 2 (no less than 0)			
@@ -59,7 +59,7 @@
 			return $X;
 		}
 		
-		public function calculateRangePenalty($distance){
+		public function calculateRangePenalty(int|float $distance): int|float{
 			$distanceEffective = $distance + 3*$this->hasCritical('ReducedRangeAntimatter');//account for range reduced critical(s) - increase effective range by 3
 			$rangePenalty = 0;//base penalty	
 			$rangePenalty += $this->rangePenalty * max(0,$distanceEffective-$this->rngNoPenalty); //regular range penalty
@@ -68,7 +68,7 @@
 		}		
 		
 		//changing of Antimatter-specific attributes
-		public function changeFiringMode($newMode)
+		public function changeFiringMode(int $newMode): void
 		{ //change parameters with mode change
 			parent::changeFiringMode($newMode);
 			$i = $this->firingMode;
@@ -156,14 +156,14 @@
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-       	public function getDamage($fireOrder){
+       	public function getDamage($fireOrder): int|float{
 			$X = $this->getX($fireOrder);
 			$damage = 4*$X + 2;
 			return $damage ;
 		}
 
-        public function setMinDamage(){     $this->minDamage = 2;      }
-        public function setMaxDamage(){     $this->maxDamage = 82;      } //actually this isn't maximum, but game needs _something_ to use in calculations - and this is good estimation of reasonable maximum (for X = 20)
+        public function setMinDamage(): void{     $this->minDamage = 2;      }
+        public function setMaxDamage(): void{     $this->maxDamage = 82;      } //actually this isn't maximum, but game needs _something_ to use in calculations - and this is good estimation of reasonable maximum (for X = 20)
     } //endof class AntimatterConverter
 
 
@@ -194,14 +194,14 @@ class AntiprotonGun extends AntimatterWeapon{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-       	public function getDamage($fireOrder){
+       	public function getDamage($fireOrder): int|float{
                 $X = $this->getX($fireOrder);
 				$damage = $X + 12;
 				return $damage ;
             }
 
-        public function setMinDamage(){     $this->minDamage = 12;      }
-        public function setMaxDamage(){     $this->maxDamage = 22;      }
+        public function setMinDamage(): void{     $this->minDamage = 12;      }
+        public function setMaxDamage(): void{     $this->maxDamage = 22;      }
 	
 	} //end of AntiprotonGun
 
@@ -242,14 +242,14 @@ class AntiprotonGun extends AntimatterWeapon{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-       	public function getDamage($fireOrder){
+       	public function getDamage($fireOrder): int|float{
                 $X = $this->getX($fireOrder);
 				$damage = (2* $X) + 16;
 				return $damage ;
             }
 
-        public function setMinDamage(){     $this->minDamage = 16;      }
-        public function setMaxDamage(){     $this->maxDamage = 56;      }
+        public function setMinDamage(): void{     $this->minDamage = 16;      }
+        public function setMaxDamage(): void{     $this->maxDamage = 56;      }
 	
 	} //end of class AntimatterCannon
 	
@@ -280,14 +280,14 @@ class AntiprotonGun extends AntimatterWeapon{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-       	public function getDamage($fireOrder){
+       	public function getDamage($fireOrder): int|float{
                 $X = $this->getX($fireOrder);
 				$damage = $X + 8;
 				return $damage ;
             }
 
-        public function setMinDamage(){     $this->minDamage = 8;      }
-        public function setMaxDamage(){     $this->maxDamage = 18;      }
+        public function setMinDamage(): void{     $this->minDamage = 8;      }
+        public function setMaxDamage(): void{     $this->maxDamage = 18;      }
 	
 	} //end of class AntiprotonDefender
 
@@ -327,14 +327,14 @@ class AntiprotonGun extends AntimatterWeapon{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-       	public function getDamage($fireOrder){
+       	public function getDamage($fireOrder): int|float{
                 $X = $this->getX($fireOrder);
 				$damage = $X + 8;
 				return $damage ;
             }
 
-        public function setMinDamage(){     $this->minDamage = 8;      }
-        public function setMaxDamage(){     $this->maxDamage = 20;      }
+        public function setMinDamage(): void{     $this->minDamage = 8;      }
+        public function setMaxDamage(): void{     $this->maxDamage = 20;      }
 	
 	} //end of class AntimatterTorpedo
 
@@ -376,9 +376,9 @@ class AntiprotonGun extends AntimatterWeapon{
 			parent::__construct(0, 1, 0, $startArc, $endArc);
 		}
 
-		public function getDamage($fireOrder){        return Dice::d(6, 2) - 1;   }
-		public function setMinDamage(){     $this->minDamage = 1 ;      }
-		public function setMaxDamage(){     $this->maxDamage = 11 ;      }
+		public function getDamage($fireOrder): int|float{        return Dice::d(6, 2) - 1;   }
+		public function setMinDamage(): void{     $this->minDamage = 1 ;      }
+		public function setMaxDamage(): void{     $this->maxDamage = 11 ;      }
 
 	}// end of class LightAntiprotonGun
 
@@ -408,9 +408,9 @@ class AntiprotonGun extends AntimatterWeapon{
         }   
 
         
-        public function getDamage($fireOrder){        return (Dice::d(10, 1) + 4) * 2;   }
-        public function setMinDamage(){     $this->minDamage = 10 ;      }
-        public function setMaxDamage(){     $this->maxDamage = 28 ;      }
+        public function getDamage($fireOrder): int|float{        return (Dice::d(10, 1) + 4) * 2;   }
+        public function setMinDamage(): void{     $this->minDamage = 10 ;      }
+        public function setMaxDamage(): void{     $this->maxDamage = 28 ;      }
 
 	}//end of class LtAntimatterCannon
 
@@ -431,7 +431,7 @@ class AntiprotonGun extends AntimatterWeapon{
 		public $damageType = "Standard"; 
 		public $weaponClass = "Antimatter"; 
 
-        public function setSystemDataWindow($turn){
+        public function setSystemDataWindow($turn): void{
             parent::setSystemDataWindow($turn);
 			if (!isset($this->data["Special"])) {
 				$this->data["Special"] = '';
@@ -441,7 +441,7 @@ class AntiprotonGun extends AntimatterWeapon{
 			$this->data["Special"] .= 'Unreliable.  Deals 2 damage to own ship every time it fires.';
         }		
 
-		public function criticalPhaseEffects($ship, $gamedata){
+		public function criticalPhaseEffects($ship, $gamedata): void{
 			parent::criticalPhaseEffects($ship, $gamedata);
 
 			//Unreliable: if this cannon fired this turn, the firing shuttle (the Fighter
@@ -485,9 +485,9 @@ class AntiprotonGun extends AntimatterWeapon{
 			$shuttle->damage[] = $dmg;
 		}
         
-        public function getDamage($fireOrder){        return (Dice::d(10, 1) + 4) * 2;   }
-        public function setMinDamage(){     $this->minDamage = 10 ;      }
-        public function setMaxDamage(){     $this->maxDamage = 28 ;      }
+        public function getDamage($fireOrder): int|float{        return (Dice::d(10, 1) + 4) * 2;   }
+        public function setMinDamage(): void{     $this->minDamage = 10 ;      }
+        public function setMaxDamage(): void{     $this->maxDamage = 28 ;      }
 
 	}//end of class LtAntimatterCannonUnreliable	
 
@@ -530,23 +530,23 @@ class AntiprotonGun extends AntimatterWeapon{
         public $damageTypeArray = array(1=> 'Standard', 2=>'Raking', 3=>'Piercing');
 		
 		public $rngNoPenalty = 11; //maximum range at which weapon suffers no penalty
-		public $rngNoPenaltyArray = array(1=>11,2=>10,3=>10); //Shredder can be targeted up to 10 hexes away, but can actually reach a hex further away
+		public array $rngNoPenaltyArray = array(1=>11,2=>10,3=>10); //Shredder can be targeted up to 10 hexes away, but can actually reach a hex further away
 		public $rngNormalPenalty = 11;//maximum range at which weapon suffers regular penalty
-		public $rngNormalPenaltyArray = array(1=>11,2=>20,3=>20);
+		public array $rngNormalPenaltyArray = array(1=>11,2=>20,3=>20);
 		public $maxX = 10; //maximum value of X
-		public $maxXArray = array(1=>10, 2=>20, 3=>20); //maximum value of X
+		public array $maxXArray = array(1=>10, 2=>20, 3=>20); //maximum value of X
 		public $dmgEquation = '2X+6'; //to be able to automatically incorporate this into weapon description
-		public $dmgEquationArray = array(1=>'2X+6', 2=>'2X+16', 3=>'2X+16'); //to be able to automatically incorporate this into weapon description
+		public array $dmgEquationArray = array(1=>'2X+6', 2=>'2X+16', 3=>'2X+16'); //to be able to automatically incorporate this into weapon description
 
 
-        public $ignoreAllEW = true; //Shredder completely ignores EW (and lock-ons)
-		public $ignoreAllEWArray = array(1=>true, 2=>false, 3=>false); 
-        public $ignoreJinking = true; //Shredder completely ignores jinking when calculating hit chance 
-		public $ignoreJinkingArray = array(1=>true, 2=>false, 3=>false); 
+        public bool $ignoreAllEW = true; //Shredder completely ignores EW (and lock-ons)
+		public array $ignoreAllEWArray = array(1=>true, 2=>false, 3=>false); 
+        public bool $ignoreJinking = true; //Shredder completely ignores jinking when calculating hit chance 
+		public array $ignoreJinkingArray = array(1=>true, 2=>false, 3=>false); 
 		
         public $fireControlArray = array( 1=>array(0,0,0), 2=>array(-2, 3, 5), 3=>array(null,-1, 1) ); // fighters, <mediums, <capitals 
 		//the Shredder mode has its own hit calculation: its 0/0/0 is never raised - no Gunsights, Gunner, Turret Officer or any other (Weapon::hasFixedFireControl)
-		protected $fixedFireControlModes = array(1);
+		protected array $fixedFireControlModes = array(1);
 		
 		
 		public $range = 10;
@@ -564,7 +564,7 @@ class AntiprotonGun extends AntimatterWeapon{
 		private static $engagedFor = null; //WeakReference to that gamedata (a dropped game leaves nothing behind)
 		private static $engagedTurn = null;
 		
-        public function setSystemDataWindow($turn){
+        public function setSystemDataWindow($turn): void{
             parent::setSystemDataWindow($turn);
 			if (!isset($this->data["Special"])) {
 				$this->data["Special"] = '';
@@ -585,7 +585,7 @@ class AntiprotonGun extends AntimatterWeapon{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-       	public function getDamage($fireOrder){
+       	public function getDamage($fireOrder): int|float{
 			$damage = 0;
 	        $X = $this->getX($fireOrder);
 			if($this->firingMode ==1){
@@ -598,7 +598,7 @@ class AntiprotonGun extends AntimatterWeapon{
 			return $damage ;
 		}
 
-        public function setMinDamage(){     
+        public function setMinDamage(): void{     
 			switch($this->firingMode){
 				case 1:
 					$this->minDamage = 6; //Shredder
@@ -608,7 +608,7 @@ class AntiprotonGun extends AntimatterWeapon{
 					break;	
 			}     
 		}
-        public function setMaxDamage(){    
+        public function setMaxDamage(): void{    
 			switch($this->firingMode){
 				case 1:
 					$this->maxDamage = 26; //Shredder
@@ -622,7 +622,7 @@ class AntiprotonGun extends AntimatterWeapon{
 		
 		
 		//find units in range, create attacks vs them - if this weapon is being fired in Shredder mode, that is!
-		public function beforeFiringOrderResolution($gamedata){
+		public function beforeFiringOrderResolution($gamedata): void{
 			//a new Fire resolution (another game load, or another turn): no unit engaged yet
 			if (AntimatterShredder::$engagedFor === null || AntimatterShredder::$engagedFor->get() !== $gamedata || AntimatterShredder::$engagedTurn !== (int)$gamedata->turn) {
 				AntimatterShredder::$alreadyEngaged = array();
@@ -676,7 +676,7 @@ class AntiprotonGun extends AntimatterWeapon{
 		
 
 		//1 attack on every fighter, d3 on MCV/HCVs, d6 on Caps, d6+3 on Enormous
-		private function prepareShredderOrders($shooter, $target, $gamedata, $fireOrder){
+		private function prepareShredderOrders(BaseShip $shooter, BaseShip $target, TacGamedata $gamedata, FireOrder $fireOrder): void{
 			$numberOfAttacks = 1;
 			if ($target instanceOf FighterFlight){ //fighter
 				$numberOfAttacks = 1;
@@ -717,7 +717,7 @@ class AntiprotonGun extends AntimatterWeapon{
 		}//endof function prepareShredderOrders
 
 		
-		public function calculateHitBase($gamedata, $fireOrder)
+		public function calculateHitBase($gamedata, $fireOrder): void
 		{
 			$this->changeFiringMode($fireOrder->firingMode);
 			if($this->firingMode ==1) { //Shredder
@@ -738,7 +738,7 @@ class AntiprotonGun extends AntimatterWeapon{
 			parent::calculateHitBase($gamedata, $fireOrder);
 		}		
 			
-		public function fire($gamedata, $fireOrder){
+		public function fire(TacGamedata $gamedata, FireOrder $fireOrder): void{
 			if(($this->firingMode == 1) && ($fireOrder->targetid == -1)) { //initial "tareting location" Shredder shot should not actually be resolved
 				return;
 			} else if(($this->firingMode ==1) &&($fireOrder->calledid >= 0)){ //in case of direct Shredder attack - skip it if target fighter is already destroyed!
@@ -788,14 +788,14 @@ class AntiprotonGun extends AntimatterWeapon{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-       	public function getDamage($fireOrder){
+       	public function getDamage($fireOrder): int|float{
                 $X = $this->getX($fireOrder);
 				$damage = (5* $X) + 10;
 				return $damage ;
             }
 
-        public function setMinDamage(){     $this->minDamage = 15;      }
-        public function setMaxDamage(){     $this->maxDamage = 135;      }
+        public function setMinDamage(): void{     $this->minDamage = 15;      }
+        public function setMaxDamage(): void{     $this->maxDamage = 135;      }
 	
 	} //end of class AntimatterWave	
 	
@@ -838,14 +838,14 @@ class AntiprotonGun extends AntimatterWeapon{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-       	public function getDamage($fireOrder){
+       	public function getDamage($fireOrder): int|float{
                 $X = $this->getX($fireOrder);
 				$damage = (4* $X) + 20;
 				return $damage ;
             }
 
-        public function setMinDamage(){     $this->minDamage = 20;      }
-        public function setMaxDamage(){     $this->maxDamage = 100;      }
+        public function setMinDamage(): void{     $this->minDamage = 20;      }
+        public function setMaxDamage(): void{     $this->maxDamage = 100;      }
 	
 	} //end of class AntimatterSlicer	
 	

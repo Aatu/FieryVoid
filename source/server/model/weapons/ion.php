@@ -32,9 +32,9 @@ class IonBolt extends Weapon{
 
     }    
 
-    public function getDamage($fireOrder){        return Dice::d(6, 3);  }
-    public function setMinDamage(){     $this->minDamage = 3 ;      }
-    public function setMaxDamage(){     $this->maxDamage = 18 ;      }
+    public function getDamage($fireOrder): int{        return Dice::d(6, 3);  }
+    public function setMinDamage(): void{     $this->minDamage = 3 ;      }
+    public function setMaxDamage(): void{     $this->maxDamage = 18 ;      }
 
 }
 
@@ -71,9 +71,9 @@ class IonCannon extends Raking{
         parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
     }
 
-    public function getDamage($fireOrder){        return Dice::d(10, 2)+10;  }
-    public function setMinDamage(){     $this->minDamage = 12 ;      }
-    public function setMaxDamage(){     $this->maxDamage = 30 ;      }
+    public function getDamage($fireOrder): int|float{        return Dice::d(10, 2)+10;  }
+    public function setMinDamage(): void{     $this->minDamage = 12 ;      }
+    public function setMaxDamage(): void{     $this->maxDamage = 30 ;      }
 }
 
 
@@ -108,9 +108,9 @@ class ImprovedIonCannon extends Raking{
         parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
     }
         
-    public function getDamage($fireOrder){        return Dice::d(10, 2)+15;  }
-    public function setMinDamage(){     $this->minDamage = 17 ;      }
-    public function setMaxDamage(){     $this->maxDamage = 35 ;      }
+    public function getDamage($fireOrder): int|float{        return Dice::d(10, 2)+15;  }
+    public function setMinDamage(): void{     $this->minDamage = 17 ;      }
+    public function setMaxDamage(): void{     $this->maxDamage = 35 ;      }
 }
 
 
@@ -155,7 +155,7 @@ class ImprovedIonCannon extends Raking{
             parent::__construct(0, 1, 0, $startArc, $endArc);
         }
         
-        public function setSystemDataWindow($turn){
+        public function setSystemDataWindow($turn): void{
             parent::setSystemDataWindow($turn);
             if (!isset($this->data["Special"])) {
                 $this->data["Special"] = '';
@@ -165,9 +165,9 @@ class ImprovedIonCannon extends Raking{
             $this->data["Special"] .= "Uninterceptable."; 
         }
         
-        public function getDamage($fireOrder){        return Dice::d(3,2)+2;   }
-        public function setMinDamage(){     $this->minDamage = 4 ;      }
-        public function setMaxDamage(){     $this->maxDamage = 8 ;      }
+        public function getDamage($fireOrder): int|float{        return Dice::d(3,2)+2;   }
+        public function setMinDamage(): void{     $this->minDamage = 4 ;      }
+        public function setMaxDamage(): void{     $this->maxDamage = 8 ;      }
     }
 
 
@@ -214,7 +214,7 @@ class ImprovedIonCannon extends Raking{
             parent::__construct(0, 1, 0, $startArc, $endArc);
         }
         
-        public function setSystemDataWindow($turn){
+        public function setSystemDataWindow($turn): void{
             parent::setSystemDataWindow($turn);
             if (!isset($this->data["Special"])) {
                 $this->data["Special"] = '';
@@ -224,9 +224,9 @@ class ImprovedIonCannon extends Raking{
             $this->data["Special"] .= "Uninterceptable."; 
         }
         
-        public function getDamage($fireOrder){        return Dice::d(3,3)+3;   }
-        public function setMinDamage(){     $this->minDamage = 6 ;      }
-        public function setMaxDamage(){     $this->maxDamage = 12 ;      }
+        public function getDamage($fireOrder): int|float{        return Dice::d(3,3)+3;   }
+        public function setMinDamage(): void{     $this->minDamage = 6 ;      }
+        public function setMaxDamage(): void{     $this->maxDamage = 12 ;      }
     }
 
 
@@ -260,7 +260,7 @@ class ImprovedIonCannon extends Raking{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-        public function setSystemDataWindow($turn){
+        public function setSystemDataWindow($turn): void{
             parent::setSystemDataWindow($turn);
             /* Laser class itself marks Uninterceptable
             if (!isset($this->data["Special"])) {
@@ -272,9 +272,9 @@ class ImprovedIonCannon extends Raking{
             */
         }
         
-        public function getDamage($fireOrder){        return Dice::d(10, 3)+8;   }
-        public function setMinDamage(){     $this->minDamage = 11 ;      }
-        public function setMaxDamage(){     $this->maxDamage = 38 ;      }    
+        public function getDamage($fireOrder): int|float{        return Dice::d(10, 3)+8;   }
+        public function setMinDamage(): void{     $this->minDamage = 11 ;      }
+        public function setMaxDamage(): void{     $this->maxDamage = 38 ;      }    
     }
 
 
@@ -310,9 +310,9 @@ class ImprovedIonCannon extends Raking{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-        public function getDamage($fireOrder){        return 8;   }
-        public function setMinDamage(){     $this->minDamage = 8 ;      }
-        public function setMaxDamage(){     $this->maxDamage = 8 ;      }
+        public function getDamage($fireOrder): int{        return 8;   }
+        public function setMinDamage(): void{     $this->minDamage = 8 ;      }
+        public function setMaxDamage(): void{     $this->maxDamage = 8 ;      }
     }
 
 
