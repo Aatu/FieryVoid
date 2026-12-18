@@ -94,10 +94,10 @@ class Tape
 /* What DBManager sees as $this->connection. */
 class TapeConnection
 {
-    public $insert_id = 0;
-    public $affected_rows = 0;
-    public $error = '';
-    public $errno = 0;
+    public string|int $insert_id = 0;
+    public string|int $affected_rows = 0;
+    public string $error = '';
+    public int $errno = 0;
     private $tape;
 
     public function __construct(Tape $tape)
@@ -109,18 +109,19 @@ class TapeConnection
     public function real() { return $this->tape->real; }
 
     /* mysqli_real_escape_string for a utf8 connection, done here so record and replay escape alike. */
-    public function real_escape_string($string)
+    public function real_escape_string(string $string): string
     {
-        return strtr((string)$string, ["\\" => "\\\\", "\0" => "\\0", "\n" => "\\n", "\r" => "\\r", "'" => "\\'", '"' => '\\"', "\x1a" => "\\Z"]);
+        return strtr($string, ["\\" => "\\\\", "\0" => "\\0", "\n" => "\\n", "\r" => "\\r", "'" => "\\'", '"' => '\\"', "\x1a" => "\\Z"]);
     }
 
-    public function prepare($sql)
+    public function prepare(string $query): TapeStatement|false
     {
-        return new TapeStatement($this, $sql);
+        return new TapeStatement($this, $query);
     }
 
-    public function query($sql)
+    public function query(string $query, int $result_mode = 0): TapeResult|bool
     {
+        $sql = $query;
         $tape = $this->tape;
         $event = $tape->next('query', $sql, [], function () use ($sql) {
             $answer = $this->real()->query($sql);
@@ -145,10 +146,10 @@ class TapeConnection
         return true;
     }
 
-    public function autocommit($on) { return $this->tx($on ? 'autocommit on' : 'autocommit off', function () use ($on) { $this->real()->autocommit($on); }); }
-    public function commit() { return $this->tx('commit', function () { $this->real()->commit(); }); }
-    public function rollback() { return $this->tx('rollback', function () { $this->real()->rollback(); }); }
-    public function close() { return true; }
+    public function autocommit(bool $enable): bool { $on = $enable; return $this->tx($on ? 'autocommit on' : 'autocommit off', function () use ($on) { $this->real()->autocommit($on); }); }
+    public function commit(int $flags = 0, ?string $name = null): bool { return $this->tx('commit', function () { $this->real()->commit(); }); }
+    public function rollback(int $flags = 0, ?string $name = null): bool { return $this->tx('rollback', function () { $this->real()->rollback(); }); }
+    public function close(): true { return true; }
 }
 
 /* fetch_object() over recorded rows: what DBManager::query() reads. Values stay strings, as mysqli gives them. */
@@ -156,7 +157,7 @@ class TapeResult
 {
     private $rows;
     public function __construct(array $rows) { $this->rows = $rows; }
-    public function fetch_object()
+    public function fetch_object(string $class = 'stdClass', array $constructor_args = []): object|false|null
     {
         $row = array_shift($this->rows);
         return $row === null ? null : (object)$row;
@@ -166,11 +167,11 @@ class TapeResult
 /* A prepared statement. The result set is fetched whole at execute(), so fetch() serves it in both modes. */
 class TapeStatement
 {
-    public $insert_id = 0;
-    public $affected_rows = 0;
-    public $num_rows = 0;
-    public $error = '';
-    public $errno = 0;
+    public string|int $insert_id = 0;
+    public string|int $affected_rows = 0;
+    public string|int $num_rows = 0;
+    public string $error = '';
+    public int $errno = 0;
     private $conn;
     private $sql;
     private $types = '';
@@ -184,7 +185,7 @@ class TapeStatement
         $this->sql = $sql;
     }
 
-    public function bind_param($types, &...$vars)
+    public function bind_param(string $types, mixed &...$vars): bool
     {
         $this->types = $types;
         $this->params = [];
@@ -192,14 +193,14 @@ class TapeStatement
         return true;
     }
 
-    public function bind_result(&...$vars)
+    public function bind_result(mixed &...$vars): bool
     {
         $this->out = [];
         foreach ($vars as $k => &$v) $this->out[$k] = &$v;
         return true;
     }
 
-    public function execute()
+    public function execute(?array $params = null): bool
     {
         $values = [];
         foreach ($this->params as $k => $v) $values[$k] = $v;
@@ -238,7 +239,7 @@ class TapeStatement
         return $event['ok'];
     }
 
-    public function fetch()
+    public function fetch(): ?bool
     {
         if (count($this->rows) === 0) return null;
         $row = array_shift($this->rows);
@@ -246,6 +247,6 @@ class TapeStatement
         return true;
     }
 
-    public function store_result() { return true; }
-    public function close() { return true; }
+    public function store_result(): bool { return true; }
+    public function close(): true { return true; }
 }

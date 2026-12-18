@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 mysqli_report(MYSQLI_REPORT_ERROR);
 
 class DBManager
@@ -1729,8 +1729,8 @@ class DBManager
                 continue;            
 
             $c = $this->connection;
-            $sql = "INSERT INTO `tac_fireorder` VALUES (null, '" . $c->real_escape_string($fire->type ?? '') . "', " . $fire->shooterid . ", " . $fire->targetid . ", " . $fire->weaponid . ", " . $fire->calledid . ", " . $fire->turn . ", "
-                . $fire->firingMode . ", " . $fire->needed . ", " . $fire->rolled . ", $gameid, '" . $c->real_escape_string($fire->notes ?? '') . "', " . $fire->shotshit . ", " . $fire->shots . ", '" . $c->real_escape_string($fire->pubnotes ?? '') . "', 0, '" . $c->real_escape_string($fire->x ?? '') . "', '" . $c->real_escape_string($fire->y ?? '') . "', '" . $c->real_escape_string($fire->damageclass ?? '') . "', '" . $c->real_escape_string($fire->resolutionOrder ?? '') . "')";
+            $sql = "INSERT INTO `tac_fireorder` VALUES (null, '" . $c->real_escape_string((string)($fire->type ?? '')) . "', " . $fire->shooterid . ", " . $fire->targetid . ", " . $fire->weaponid . ", " . $fire->calledid . ", " . $fire->turn . ", "
+                . $fire->firingMode . ", " . $fire->needed . ", " . $fire->rolled . ", $gameid, '" . $c->real_escape_string((string)($fire->notes ?? '')) . "', " . $fire->shotshit . ", " . $fire->shots . ", '" . $c->real_escape_string((string)($fire->pubnotes ?? '')) . "', 0, '" . $c->real_escape_string((string)($fire->x ?? '')) . "', '" . $c->real_escape_string((string)($fire->y ?? '')) . "', '" . $c->real_escape_string((string)($fire->damageclass ?? '')) . "', '" . $c->real_escape_string((string)($fire->resolutionOrder ?? '')) . "')";
 
             $this->update($sql);
         }
@@ -4403,8 +4403,8 @@ class DBManager
     public function submitSingleFireorder(?int $gameid, FireOrder $fireOrder): int
     {
             $c = $this->connection;
-            $sql = "INSERT INTO `tac_fireorder` VALUES (null, '" . $c->real_escape_string($fireOrder->type ?? '') . "', " . $fireOrder->shooterid . ", " . $fireOrder->targetid . ", " . $fireOrder->weaponid . ", " . $fireOrder->calledid . ", " . $fireOrder->turn . ", "
-                . $fireOrder->firingMode . ", " . $fireOrder->needed . ", " . $fireOrder->rolled . ", $gameid, '" . $c->real_escape_string($fireOrder->notes ?? '') . "', " . $fireOrder->shotshit . ", " . $fireOrder->shots . ", '" . $c->real_escape_string($fireOrder->pubnotes ?? '') . "', 0, '" . $c->real_escape_string($fireOrder->x ?? '') . "', '" . $c->real_escape_string($fireOrder->y ?? '') . "', '" . $c->real_escape_string($fireOrder->damageclass ?? '') . "', '" . $c->real_escape_string($fireOrder->resolutionOrder ?? '') . "')";
+            $sql = "INSERT INTO `tac_fireorder` VALUES (null, '" . $c->real_escape_string((string)($fireOrder->type ?? '')) . "', " . $fireOrder->shooterid . ", " . $fireOrder->targetid . ", " . $fireOrder->weaponid . ", " . $fireOrder->calledid . ", " . $fireOrder->turn . ", "
+                . $fireOrder->firingMode . ", " . $fireOrder->needed . ", " . $fireOrder->rolled . ", $gameid, '" . $c->real_escape_string((string)($fireOrder->notes ?? '')) . "', " . $fireOrder->shotshit . ", " . $fireOrder->shots . ", '" . $c->real_escape_string((string)($fireOrder->pubnotes ?? '')) . "', 0, '" . $c->real_escape_string((string)($fireOrder->x ?? '')) . "', '" . $c->real_escape_string((string)($fireOrder->y ?? '')) . "', '" . $c->real_escape_string((string)($fireOrder->damageclass ?? '')) . "', '" . $c->real_escape_string((string)($fireOrder->resolutionOrder ?? '')) . "')";
 
             $this->update($sql);
 
