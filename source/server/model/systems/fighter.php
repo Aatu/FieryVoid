@@ -9,7 +9,7 @@
 		public $output;
 		public $name;
 		public int|string|null $displayName = null;
-		public $damage = array();
+		public array $damage = array();
 		public int|float $outputMod = 0;
 		public int|bool $boostable = false;
 		public $power = array();

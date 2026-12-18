@@ -18,7 +18,7 @@ class ShipSystem {
     public ?string $outputType = null;
     public array $specialAbilities = array();
 	public int|bool|null $specialAbilityValue = null;
-    public $damage = array();
+    public array $damage = array();
     public int|float $outputMod = 0;
     public int|bool $boostable = false;
     public $boostEfficiency = null;

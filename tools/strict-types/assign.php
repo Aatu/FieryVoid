@@ -726,9 +726,38 @@ final class StAssign
         return $found;
     }
 
+    /** Kind groups for the unknown-receiver rule (batch 22): scalars (int, float, numeric string, string), bool, array,
+        object; null is left out (any property can hold one). */
+    private static function kindGroups(array $kinds): array
+    {
+        $g = [];
+        foreach (array_keys($kinds) as $k) {
+            if ($k === 'null') continue;
+            $g[match ($k) { 'int', 'float', 'numstr', 'string' => 'scalar', 'bool' => 'bool', 'array' => 'array', default => 'object' }] = 1;
+        }
+        return $g;
+    }
+
+    /** The unknown-receiver rule (batch 22): a write of kinds $kinds through a receiver of unknown class that never ran
+        can be a write into the family $tree (lc list) only when the family's runtime evidence shares a kind group with
+        it (an int written through an unknown `$x->damage` is not ShipSystem's array `damage`). Families with no runtime
+        evidence, and a write of only null (or of unknown kind), could be any. */
+    public function familyMayTake(array $tree, string $name, ?array $kinds): bool
+    {
+        if ($kinds === null || !($kg = self::kindGroups($kinds))) return true;
+        $seen = false;
+        foreach ($tree as $lc) {
+            $ev = $GLOBALS['pev0'][($this->classes[$lc]['name'] ?? '') . '::$' . $name] ?? null;
+            if (!$ev) continue;
+            $seen = true;
+            if (array_intersect_key(self::kindGroups($ev), $kg)) return true;
+        }
+        return !$seen;
+    }
+
     /** Kinds the write-site evidence recorded at $where for property $name of any class in $tree (lc set);
         null when the site never ran, [] when it ran but never wrote this family. */
-    private function siteKinds(string $where, string $name, array $tree): ?array
+    public function siteKinds(string $where, string $name, array $tree): ?array
     {
         $ev = $GLOBALS['wev'][$where] ?? null;
         if ($ev === null) return null;
@@ -765,7 +794,7 @@ final class StAssign
                     if ($sk !== null) { // the site ran: what it wrote into this family (nothing: it writes other classes)
                         if (!$sk) continue;
                         $kinds = ($kinds ?? []) + $sk;
-                    }
+                    } elseif ($c === '*' && !$this->familyMayTake($tree, $name, $kinds)) continue; // never ran, another family's kind
                 }
                 if ($kinds === null) { $out[] = $causes ? [$w, ($c === '*' ? "unknown receiver, $cause" : $cause) . (isset($GLOBALS['wev'][$w]) ? ' (ran)' : '')] : "$w: unknown"; continue; }
                 if (!$fits($kinds)) $out[] = $causes ? [$w, ($c === '*' ? 'unknown receiver: ' : 'kinds: ') . implode(',', array_keys($kinds))] : "$w: " . implode(',', array_keys($kinds));

@@ -326,6 +326,7 @@ function terminates(array $stmts): bool
 
 $fev = $db['functions'];
 $pev = $db['properties'];
+$pev0 = $pev; // the runtime evidence alone (the unknown-receiver rule, assign.php familyMayTake)
 $pelev = $db['propElems'] ?? []; // sampled element kinds of array properties (assign.php: foreach values, array reads)
 $wev = $db['writes'] ?? []; // write-site evidence: "source/server/..php:line" => ["Class::$prop" => kinds] (TypeRec::w)
 /* A redeclaration no run instantiated holds its default until a write changes it, and every write is judged by the
@@ -374,12 +375,24 @@ if ($static->sureStar) { // call sites on an unknown receiver: every method of t
         }
     }
 }
+$treeOf = []; // lc => [tree lc list, tree lc set] (the unknown-receiver rule below)
 foreach ($static->props as $id => $list) {
     [$c, $name] = explode('::', $id);
     foreach ($c === '*' ? array_keys($classes) : [$c] as $lc) {
         $pid = ($classes[$lc]['name'] ?? '') . '::$' . $name;
         if (!isset($pev[$pid])) continue;
-        foreach ($list as [$kinds]) foreach ($kinds ?? [] as $k => $_) $pev[$pid][$k] ??= 0;
+        if ($c === '*' && !isset($treeOf[$lc])) {
+            $anc = ancestors($classes, $lc);
+            $tl = array_merge([$anc ? end($anc) : $lc], descendants($children, $anc ? end($anc) : $lc));
+            $treeOf[$lc] = [$tl, array_fill_keys($tl, true)];
+        }
+        foreach ($list as [$kinds, $w]) {
+            if ($c === '*') { // an unknown receiver (batch 22): only into the families it wrote when it ran, or could write
+                $sk = $static->siteKinds($w, $name, $treeOf[$lc][1]);
+                if ($sk === [] || ($sk === null && !$static->familyMayTake($treeOf[$lc][0], $name, $kinds))) continue;
+            }
+            foreach ($kinds ?? [] as $k => $_) $pev[$pid][$k] ??= 0;
+        }
     }
 }
 if ($before === [$fev, $pev]) break;
