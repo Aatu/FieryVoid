@@ -159,3 +159,54 @@ reached by the in-memory firing test:
 | EWGraviticTractingRod (customEscalation.php, TractingRodHandler) | Same idea as the Gravity Net (pull/move of the hit ship by the largest movement potential) | as above |
 
 `coverage.php` counts the weapon classes this test fires next to the games'.
+
+## Gamedata snapshots (every ship class, as a client is sent it)
+
+`gamedata.php` runs every ship and flight class through the path a poll takes from loaded ships to the JSON sent to
+the client, with the individual-notes round trip, also with no database:
+
+    docker exec -w /usr/src/current fieryvoid-php-1 php tests/server/snapshot/gamedata.php            compare
+    docker exec -w /usr/src/current fieryvoid-php-1 php tests/server/snapshot/gamedata.php --update   rewrite (only the dirs named, if any)
+    docker exec -w /usr/src/current fieryvoid-php-1 php tests/server/snapshot/gamedata.php EA Narn    some faction dirs
+    docker exec -w /usr/src/current fieryvoid-php-1 php tests/server/snapshot/gamedata.php -v         every differing class (default 5 per dir)
+
+Faction dirs run in 8 processes (`-jN`; `-j1` inline): about 2.5 s, fixtures `gamedata/<faction dir>.json.gz` about
+1.2 MB. `FV_SNAPSHOT_TRACE=1` prints where a stored error was thrown.
+
+- **The game**: the class (ship 1, player 1) against an EA Omega (ship 2, player 2), slots, teams, initiative,
+  start/deploy movement, the empty enhancement row; then DBManager's own loaders `getCriticalsForShips`,
+  `getDamageForShips` and `getSystemDataForShips` (called by reflection, as getTacShips calls them) over a tape that
+  answers their SELECTs, and `TacGamedata::onConstructed`.
+- **The note request**: for each phase that writes notes (Deployment, Initial Orders, Movement, Pre-Firing, Firing, in
+  that order) every ship's `generateIndividualNotes` and then `saveIndividualNotes`, as the phases do; the
+  `tac_individual_notes` INSERTs are kept.
+- **The poll**: the game built again (turn 2, Initial Orders), the tape answering `tac_individual_notes` with those
+  notes as MySQL returns them (ints, and strings for the text columns), so `getSystemDataForShips` feeds them through
+  `addIndividualNote` and `onIndividualNotesLoaded`; then `prepareForPlayer`, `TacGamedata::stripForJson` and
+  `json_encode`, as `Manager::getTacGamedataJSON` does (without JSON_NUMERIC_CHECK, so int, float and numeric string
+  stay apart).
+- **Two games per class**: `fresh` (seen by its owner) and `damaged` (seen by the opponent; damage rows: every third
+  system half its health, every fifth one but structure and reactor destroyed, each half-damaged one the first
+  critical of its table).
+- **Snapshot**: the subject ship's stripped JSON, the notes it saved, and any other database write, packed per
+  faction as `classes.php` packs (`pack.php`).
+- **Not covered**: ShipCompactor (blueprints only, the static generation reaches it); `Manager::addCpuSlots`;
+  getFlightSize / FighterFlight::populate is skipped (BrixadiiGunSat, DalithornMicrosat and DalithornMicrosatRefit
+  throw in a flight craft's RammingAttack::stripForJson, getUnit() null; the same in the original code).
+
+## Against the original code
+
+`FV_SNAPSHOT_ROOT` points the suites at another tree with the same `source/` layout. The strict-types conversion
+records new snapshots from the code before any typing (`tools/strict-types/base.sh`; base.sh extracts only
+`source/server`, so add the autoloader: `git archive 8d3960b09 source/autoload.php | tar x -C tools/strict-types/base`):
+
+    docker exec -e FV_SNAPSHOT_ROOT=/usr/src/current/tools/strict-types/base -w /usr/src/current fieryvoid-php-1 \
+        php tests/server/snapshot/gamedata.php --update
+
+then compares the typed code with them; a difference is a typing regression. The gamedata snapshots were recorded
+this way. Known regressions they show (2026-12-18, from aava-php-strict-types 7f3fa389b):
+
+- `ShipSystem::$outputMod` typed `int`: `effectCriticals` adds `round(...)` (a float) and PartialBurnout's
+  `outputMod = -0.5`. With PartialBurnout on a system (Minbari, Sshelath Karaut) onConstructed throws ("Implicit
+  conversion from float -0.5 to int"); elsewhere a critical's percentage gives `outputMod` -12 instead of -12.0, and
+  0.0 (sent to the client before) is now 0 and dropped by `stripForJson`'s `!== 0`.
