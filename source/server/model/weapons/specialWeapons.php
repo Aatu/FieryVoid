@@ -2762,7 +2762,7 @@ $newFireOrder->notes = "loc:" . ($orderLocation ?: 1);
 		}
 	}	
 
-    public function getSkinDancingResult($shooter, $target, $gamedata): string {
+    public function getSkinDancingResult($shooter, $target, TacGamedata $gamedata): string {
 		if($this->designedToRam) return 'Invalid'; //Do full automatic ramming for these units e.g. HKs		
 		if(!empty($shooter->skinDancing)) return 'Success'; //Already skindancing.
 		//if($target->hasSpecialAbility("Attaches") && !$shooter instanceof Terrain) return 'Aborted';; //Assume that attachable ships are trying to attach so treat as aborted skindance, but not to Terrain.		
@@ -3606,7 +3606,7 @@ if($fireOrder->damageclass == 'MeteoroidCollision' || $fireOrder->damageclass ==
 		}
 	}
 
-	private function resolveMeteors($target, $shooter, $fireOrder, $pos, $gamedata): void{
+	private function resolveMeteors(BaseShip $target, BaseShip $shooter, FireOrder $fireOrder, ?OffsetCoordinate $pos, TacGamedata $gamedata): void{
 		$swarm = $this->unit;
 		$targetMove = $target->getLastMovement();
 		$targetSpeed = $targetMove ? $targetMove->speed : 1;
@@ -4530,7 +4530,7 @@ class VortexDisruptor extends Weapon{
 	 * ⚠️ AN ATTACHED POD HAS NO JUMP-OUT ORDER OF ITS OWN. Its movement rows are all type
 	 * 'attached' and mirror the host's, so resolveJumpOuts takes it out under the host's order and
 	 * it can only be found through $hasAttached - the same reasoning, and the same loop, as there. */
-	protected static function getDeparturesThrough($vortex, $gamedata)
+	protected static function getDeparturesThrough($vortex, TacGamedata $gamedata)
 	{
 		$groups = array();
 
@@ -4556,7 +4556,7 @@ class VortexDisruptor extends Weapon{
 	}
 
 	/* Did $unit leave the battle through THIS jump point on THIS turn? */
-	protected static function hasLeftThroughVortex($unit, $vortex, $gamedata): bool
+	protected static function hasLeftThroughVortex($unit, $vortex, TacGamedata $gamedata): bool
 	{
 		$order = Movement::getJumpOutOrder($unit->movement, $gamedata->turn);
 		if (!$order) return false;
@@ -4592,7 +4592,7 @@ class VortexDisruptor extends Weapon{
 	 * ⚠️ alwaysDeploysTurnOne() - a gate or base that wrongly carries the reinforcement flag
 	 * (a game bought before BuyingGamePhase refused it) is on the board and is not riding anything.
 	 * Same guard, same reason, as stampArrivingReinforcements. */
-	protected static function getArrivalsThrough($vortex, $gamedata)
+	protected static function getArrivalsThrough($vortex, TacGamedata $gamedata)
 	{
 		if ($vortex->vortexHolderId === null) return array();
 
@@ -4661,7 +4661,7 @@ class VortexDisruptor extends Weapon{
 	 * ⚠️ DISTANCE IS ZERO FOR AN ARRIVING REINFORCEMENT, and that is a real answer rather than
 	 * a missing one: it is in hyperspace, it has no hex, and it moved no distance to reach the
 	 * doorway. Its escape rides on the shot's margin alone. */
-	protected static function rollAncientEscape($unit, $fireOrder, $distance): bool
+	protected static function rollAncientEscape($unit, FireOrder $fireOrder, $distance): bool
 	{
 		if (!$unit || (int)$unit->factionAge < self::ANCIENT_FACTION_AGE) return false;
 
@@ -4680,7 +4680,7 @@ class VortexDisruptor extends Weapon{
 	 * rows and nothing else, so the last row BEFORE this turn is always present for a unit that has
 	 * been on the board - and the fallback (this turn's first row) covers one that arrived during
 	 * it. */
-	protected static function getApproachDistance($unit, OffsetCoordinate $vortexPos, $gamedata): int
+	protected static function getApproachDistance($unit, OffsetCoordinate $vortexPos, TacGamedata $gamedata): int
 	{
 		if (!$unit || !is_array($unit->movement) || empty($unit->movement)) return 0;
 
@@ -4722,7 +4722,7 @@ class VortexDisruptor extends Weapon{
 	 * fire order and hang the rows off it in the combat log (fireorderid is not known yet here).
 	 * ⚠️ damage pubnotes are interpolated into SQL unescaped by submitDamages - keep the text
 	 * free of apostrophes. */
-	protected function destroyInCollapse($unit, $gamedata, $shooter): void
+	protected function destroyInCollapse($unit, TacGamedata $gamedata, BaseShip $shooter): void
 	{
 		if ($unit instanceof FighterFlight){
 			foreach ($unit->systems as $craft){
@@ -4738,7 +4738,7 @@ class VortexDisruptor extends Weapon{
 		$this->addCollapseDamage($unit, $primaryStruct, $gamedata, $shooter);
 	}
 
-	protected function addCollapseDamage($unit, $system, $gamedata, $shooter): void
+	protected function addCollapseDamage($unit, $system, TacGamedata $gamedata, BaseShip $shooter): void
 	{
 		$damageEntry = new DamageEntry(
 			-1, $unit->id, -1, $gamedata->turn,
@@ -5203,7 +5203,7 @@ class ParticleConcentrator extends Raking{
 	   is more; just 1 for a weapon without the no-lock penalty or one that ignores EW.
 	   ⚠️ MIRROR of the base formula's $noLockPenalty / $jammerValue / $rngPenaltyMultiplier lines (a ship shooting - no fighter branch; a
 	   jinking target's jink, which competes with the jammer's share there, is not looked at). */
-	private function rangeMultiplier($gamedata, $ship, $target){
+	private function rangeMultiplier(?TacGamedata $gamedata, $ship, $target){
 		if ($this->ignoreAllEW || !$this->noLockPenalty) return 1;
 		$noLock = 1; //no OEW used: the base formula's $oew stays 0
 		if ($this->useOEW){
@@ -6783,7 +6783,7 @@ class VorlonLightningGunSplit extends Weapon{
 	/* An order that never rolls, deals no damage and draws no power. It keeps rolled = 0, so the
 	   combat log and replay (weaponManager.isResolvedFireOrder) skip it: a combined shot reads as the
 	   one leading shot. */
-	protected function makeTechnicalOrder($fireOrder, $notes): void{
+	protected function makeTechnicalOrder(FireOrder $fireOrder, string $notes): void{
 		$fireOrder->chosenLocation = 0;
 		$fireOrder->needed = 0;
 		$fireOrder->shots = 0;
@@ -8994,7 +8994,7 @@ class PulsarMine extends Weapon{
 	} 
 
 
-    public function beforePreFiringOrderResolution($gamedata): void{
+    public function beforePreFiringOrderResolution(TacGamedata $gamedata): void{
     	
     	if($this->isDestroyed($gamedata->turn)) return;//Pulsar Mine is destroyed
 		if($this->isOfflineOnTurn($gamedata->turn)) return; //Pulsar Mine is offline
@@ -9045,7 +9045,7 @@ class PulsarMine extends Weapon{
 	}
 	
 
-	private function checkTargetConditions($previousBearing, $shipPosition, $targetPostion, $shipfacing, $gamedata): bool{
+	private function checkTargetConditions($previousBearing, $shipPosition, $targetPostion, $shipfacing, TacGamedata $gamedata): bool{
 		
 		$distance =	mathlib::getDistanceHex($shipPosition, $targetPostion);//Compare starting positions.						
 		$targetBearing = 0;
@@ -9066,7 +9066,7 @@ class PulsarMine extends Weapon{
 	}	
 
 
-	private function checkForValidTargets($relevantShips, $thisShip, $gamedata){
+	private function checkForValidTargets($relevantShips, $thisShip, TacGamedata $gamedata){
     	$targetFighters = array();//Initialise array for fighters to be fired at.		
 
 		$shipStartLoc = $thisShip->getLastTurnMovement($gamedata->turn);
@@ -9128,7 +9128,7 @@ class PulsarMine extends Weapon{
 	}//end of checkForValidTargets
 
 
-	private function createFireOrders($targetFighters, $thisShip, $gamedata): void{
+	private function createFireOrders($targetFighters, $thisShip, TacGamedata $gamedata): void{
 		$attacksTotal = 18;
 		$currentShotNumber = 0;
 
@@ -9285,7 +9285,7 @@ class Marines extends Weapon implements SpecialAbility{
 	 * re-added on load via setEnhancementsFlight's EXT_MAR processing — matches
 	 * fire()'s saving convention.
 	 */
-	public function whileDocked($flight, $carrier, $hangar, $gamedata): void{
+	public function whileDocked($flight, BaseShip $carrier, ShipSystem $hangar, TacGamedata $gamedata): void{
 		if (!($flight instanceof FighterFlight)) return;
 		if ($this->isDestroyed($gamedata->turn)) return;
 		//getUnit() returns the FighterFlight on a Marines weapon (per
@@ -9441,7 +9441,7 @@ class Marines extends Weapon implements SpecialAbility{
 	 * section 0 IS the hull - getStructureSystem falls back to Primary for every location -
 	 * and nothing has to be destroyed to reach it.
 	 */
-	public static function getPrimaryPodCap($target, $turn){
+	public static function getPrimaryPodCap(BaseShip $target, $turn){
 		$exterior = 0;
 		$breached = 0;
 
@@ -9515,7 +9515,7 @@ class Marines extends Weapon implements SpecialAbility{
 
 	//Folds one occupant into the tally built by getSectionOccupancy. $location is the raw
 	//attachment location; the section key is resolved here.
-	private static function addSectionOccupant(&$occ, $target, $unit, $location): void{
+	private static function addSectionOccupant(&$occ, BaseShip $target, $unit, $location): void{
 		$section = Marines::resolveAttachSection($target, $location);
 		if (!isset($occ['sections'][$section])){
 			$occ['sections'][$section] = array('pods' => 0, 'claws' => 0, 'units' => 0);
@@ -10462,7 +10462,7 @@ class GrapplingClaw extends Weapon implements SpecialAbility{
 			
 	}		
 	
-	public function exchangeMarines($ship, $gamedata): void{	
+	public function exchangeMarines($ship, TacGamedata $gamedata): void{	
 		foreach ($this->damage as $damage ) {
 			if(($damage->turn == $gamedata->turn) && ($damage->destroyed)){ 
 				$currAmmo = $this->ammunition;//How many marines were left when weapon was destroyed.
@@ -11205,7 +11205,7 @@ class NeutronBurst extends Weapon {
     // -------------------------------------------------------------------------
     // Helper: get minimum capacitor firing cost for a given weapon system
     // -------------------------------------------------------------------------
-    private function getMinCapacitorCost($system) {
+    private function getMinCapacitorCost(ShipSystem $system) {
         // Weapons with powerRequiredArray: minimum is mode 1, power element
         if (isset($system->powerRequiredArray[1][1])) {
             return $system->powerRequiredArray[1][1];
@@ -11634,7 +11634,7 @@ public function calculateHitBase($gamedata, $fireOrder): void {
     // Rolls entry table and applies hits separately per section.
     // Mirrors ResonanceGenerator::beforeDamage pattern.
     // -------------------------------------------------------------------------
-    protected function beforeDamage($target, $shooter, $fireOrder, $pos, $gamedata): void {
+    protected function beforeDamage($target, $shooter, FireOrder $fireOrder, $pos, TacGamedata $gamedata): void {
         if ($fireOrder->damageclass !== 'SingularityCollision') {
             parent::beforeDamage($target, $shooter, $fireOrder, $pos, $gamedata);
             return;
@@ -11798,7 +11798,7 @@ class SingularityCore extends ShipSystem {
         return spawnSingularity::decodeSpinFromName($ship->name) ?? "CW";
     }
 
-public function generateIndividualNotes($gameData, $dbManager): void {
+public function generateIndividualNotes($gameData, ?DBManager $dbManager): void {
     $singularity = $this->getUnit();
     if (!$singularity || $singularity->isDestroyed()) return;
 
@@ -12371,7 +12371,7 @@ class spawnHyperspaceWaveform extends Terrain {
     public string $terrainCollisionType = 'WaveformCollision';
     public bool $Enormous  = true;
     public int|float|null $spawnTurn = 0;
-	public $updated   = false;
+	public bool $updated   = false;
 
 	public string $weaponClass = "Gravitic";
 
@@ -13242,7 +13242,7 @@ class LightningArray extends Weapon {
        Writes BOTH states, so that re-committing after un-arming is not stuck on a stale 1;
        onIndividualNotesLoaded takes the LAST note of the turn. Nothing is written at all unless the
        client sent a toggle state, so a game with no fitted array never touches the table. */
-    public function saveFirePhaseDeclaration($gamedata, $dbManager): void{
+    public function saveFirePhaseDeclaration(TacGamedata $gamedata, DBManager $dbManager): void{
         if ($this->wideBeamRequested === null) return;
 
         $ship = $this->getUnit();
@@ -13989,7 +13989,7 @@ class SensorChargeTransceiver extends Weapon {
     /* Can this transceiver RECEIVE a charge? Deliberately weaker than isReadyToFire(): receiving is
        not firing, so a transceiver still recharging - or one that has already sent its own charge
        this turn - is a perfectly good destination. Only a wrecked one is not. */
-    public function canReceiveCharge($turn): bool{
+    public function canReceiveCharge(int|float|null $turn): bool{
         return !$this->isDestroyed($turn);
     }
 
@@ -14187,7 +14187,7 @@ class SensorChargeTransceiver extends Weapon {
     /* The friendly ship standing on $hex with a transceiver able to take the charge, or null.
        Same TEAM rather than same player: "any other ship in the fleet" is a fleet question, and FV
        treats a team as one fleet everywhere else a friendly is asked for. */
-    protected static function findReceiver($gamedata, $shooter, OffsetCoordinate $hex, $turn): ?array{
+    protected static function findReceiver(TacGamedata $gamedata, $shooter, OffsetCoordinate $hex, int|float|null $turn): ?array{
         $wanted = self::hexKey($hex);
 
         foreach ($gamedata->ships as $ship){
@@ -14289,7 +14289,7 @@ class SensorChargeTransceiver extends Weapon {
 
        That automatic pick is unchanged and stays deterministic and replay-stable: capitals before
        small craft, bigger before smaller, then lowest id. */
-    protected static function pickTargetInHex($gamedata, $shooter, OffsetCoordinate $hex, $turn, $preferredId = null){
+    protected static function pickTargetInHex(TacGamedata $gamedata, $shooter, OffsetCoordinate $hex, $turn, $preferredId = null){
         $wanted = self::hexKey($hex);
         $best   = null;
 
@@ -14326,7 +14326,7 @@ class SensorChargeTransceiver extends Weapon {
        on one weapon, and DamageEntry copies $fireOrder->id at the moment damage is dealt. Left at
        -1 they would all share it, and DBManager::submitDamages' back-fill (same shooter + weapon +
        turn, first row, no ORDER BY) would file every hit against whichever row it found first. */
-    protected function createChargeShot($gamedata, $shooter, $target, OffsetCoordinate $hex){
+    protected function createChargeShot(TacGamedata $gamedata, $shooter, $target, OffsetCoordinate $hex){
         $order = new FireOrder(
             -1, "normal", $shooter->id, $target->id,
             $this->id, -1, $gamedata->turn, $this->firingMode,
@@ -14352,7 +14352,7 @@ class SensorChargeTransceiver extends Weapon {
        (weaponManager.isResolvedFireOrder is literally `Number(fire.rolled) > 0`), while $shots and
        $shotshit MUST stay 0 so the row can never steal a real shot's damage in submitDamages'
        back-fill. A non-zero rolled is ALSO what stops Firing::fire from passing this to fire(). */
-    protected function logChargeEvent($gamedata, $shooter, $subject, $text){
+    protected function logChargeEvent(TacGamedata $gamedata, $shooter, $subject, string $text){
         $order = new FireOrder(
             -1, "normal", $shooter->id, $subject->id,
             $this->id, -1, $gamedata->turn, $this->firingMode,
@@ -14382,7 +14382,7 @@ class SensorChargeTransceiver extends Weapon {
     /* "the SCT must take a point of damage, rolling critical hits as normal". The critical is NOT
        rolled here: this runs inside the Fire phase advance, and Criticals::setCriticals' first pass
        tests every system that isDamagedOnTurn() a moment later. */
-    protected function applyReceiverDamage($gamedata, $shooter, $outcome, $points, $logOrder): void{
+    protected function applyReceiverDamage(TacGamedata $gamedata, $shooter, $outcome, $points, $logOrder): void{
         $system = $outcome['receiverSystem'];
         $ship   = $outcome['receiver'];
 

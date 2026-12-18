@@ -138,7 +138,7 @@
 		}
 
 		//a prowed craft's ramming factor from its unprowed one: the prow's armour counts, and +50% (round up) when it rams or is rammed head-on
-		public static function ramProwFactor($factor, $headOn){
+		public static function ramProwFactor($factor, bool $headOn){
 			$factor += self::RAM_PROW_ARMOUR;
 			return $headOn ? (int)ceil($factor * 3 / 2) : $factor;
 		}

@@ -176,7 +176,7 @@ class GravityWells {
 
     /* Destroyed outright - a ship's primary structure, or every craft of a flight (which has no primary structure).
        Each entry names this weapon, so DBManager::submitDamages finds the collision order it belongs to. */
-    public static function destroyOutright($target, $weapon, $fireOrder, $gamedata): void{
+    public static function destroyOutright(BaseShip $target, ShipSystem $weapon, FireOrder $fireOrder, TacGamedata $gamedata): void{
         $shooterId = $weapon->getUnit()->id;
         $systems = array();
         if ($target instanceof FighterFlight) {

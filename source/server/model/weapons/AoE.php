@@ -143,7 +143,7 @@ public function calculateHit($gamedata, $fireOrder){
     }
 
     //only half damage vs Enormous units...
-    public function getDamageMod(int|float|null $damage, ?BaseShip $shooter, int|BaseShip|null $target, OffsetCoordinate|ShipSystem|null $sourceHex, TacGamedata $gamedata): int|float
+    public function getDamageMod(int|float|null $damage, ?BaseShip $shooter, int|float|BaseShip|null $target, OffsetCoordinate|ShipSystem|null $sourceHex, TacGamedata $gamedata): int|float
     {
         $modifiedDmg = parent::getDamageMod($damage, $shooter, $target, $sourceHex, $gamedata);
         if ($target->Enormous || $target->osat) $modifiedDmg = floor($modifiedDmg / 2);
@@ -944,7 +944,7 @@ class ProximityMine extends Weapon implements SpecialAbility{
 	}	
 
     //Called during movementPhase->advance() when mine has command controller enhancement.  Checks for ships in range and triggers PreFiring phase to manually target.
-	public function checkForPreFiringTargets($mine, $gamedata): bool{
+	public function checkForPreFiringTargets(BaseShip $mine, TacGamedata $gamedata): bool{
 		
         if ($mine->getTurnDeployed($gamedata) > $gamedata->turn) return false; // Not deployed yet
         if($mine->isDestroyed()) return false;

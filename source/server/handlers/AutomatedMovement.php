@@ -43,7 +43,7 @@ class AutomatedMovement
     /* A remoteControl flight is Uncontrolled this turn if its sample fighter carries an
      * Uncontrolled crit in effect now. The crit is a oneturn crit placed on turn T
      * (effect T+1); hasCritical's oneturn handling matches it on the effect turn. */
-    private static function isUncontrolled($flight, $gamedata): bool
+    private static function isUncontrolled($flight, ?TacGamedata $gamedata): bool
     {
         if (!($flight instanceof FighterFlight)) return false;
         $sample = $flight->getSampleFighter();
@@ -54,7 +54,7 @@ class AutomatedMovement
     /* Generate and SUBMIT this turn's movement for an automated unit. Returns the
      * MovementOrder array submitted (for the caller's in-memory sync), or null when the
      * unit has no prior movement to extrapolate from (shouldn't happen post-deployment). */
-    public static function generateAndSubmit($ship, $gamedata, $dbManager)
+    public static function generateAndSubmit($ship, $gamedata, DBManager $dbManager)
     {
         $intent = $ship->getAutomatedMovementIntent($gamedata);
 
@@ -743,7 +743,7 @@ class AutomatedMovement
 
     /* The nearest enemy ship sharing the flight's hex (range 0), or null. Same target
      * filters as findNearestEnemy; used so every fighter in the flight rams one ship. */
-    private static function firstCoLocatedEnemy($flight, $gamedata)
+    private static function firstCoLocatedEnemy($flight, TacGamedata $gamedata)
     {
         $best = null;
         $bestDist = PHP_INT_MAX;

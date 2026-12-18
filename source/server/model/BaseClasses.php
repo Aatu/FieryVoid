@@ -182,8 +182,8 @@ class MovementOrder{
     public ?OffsetCoordinate $position = null;
     public ?int $xOffset = null;
     public ?int $yOffset = null;
-    public $facing;
-    public $heading;
+    public ?int $facing = null;
+    public ?int $heading = null;
     public ?int $speed = null;
     public $value;
     public int|float|string|null $at_initiative = null;
@@ -276,8 +276,8 @@ class DamageEntry{
     public int|float|null $shields = null;
     public ?int $fireorderid = null;
     public int|bool|null $destroyed = null;
-    public $pubnotes = "";
-    public $updated = false;
+    public string|array|null $pubnotes = "";
+    public bool $updated = false;
     
     public $shooterid;
     public ?int $weaponid = null;//Marcin Sawicki: additional variables, usually useless, but needed to identify fire order whose ID is not known at the moment of dealing damage
@@ -433,11 +433,11 @@ class PowerManagementEntry{
     public int|string|null $type = null;
     public ?int $turn = null;
     public $amount;
-    public $updated = false;
+    public bool $updated = false;
     
     //types: 1:offline 2:boost, 3:overload
     
-    function __construct(int $id, ?int $shipid, ?int $systemid, int $type, int $turn, int $amount){
+    function __construct(int $id, ?int $shipid, ?int $systemid, int $type, int|float $turn, int $amount){
         $this->id = (int)$id;
         $this->shipid = (int)$shipid;
         $this->systemid = (int)$systemid;
@@ -454,7 +454,7 @@ class Ballistic{
     public ?int $fireOrderId = null;
     public ?array $position = null;
     public ?int $id = null;
-    public $facing;
+    public ?int $facing = null;
     public ?array $targetposition = null;
     public $targetid;
     public ?int $shooterid = null;

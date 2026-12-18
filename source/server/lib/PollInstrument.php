@@ -235,7 +235,7 @@ class PollInstrument
      * overwrite the other's higher figure. Bounded to 5 attempts because a diagnostic must
      * never be able to spin.
      */
-    private static function raise($key, $value): void
+    private static function raise(string $key, $value): void
     {
         for ($i = 0; $i < 5; $i++) {
             $cur = apcu_fetch($key);
@@ -249,7 +249,7 @@ class PollInstrument
     }
 
     /** Lower a stored minimum. The leak detector — see the header. */
-    private static function lower($key, $value): void
+    private static function lower(string $key, $value): void
     {
         for ($i = 0; $i < 5; $i++) {
             $cur = apcu_fetch($key);
@@ -263,7 +263,7 @@ class PollInstrument
     }
 
     /** Decrement without ever going negative — the hourly leak rebase can race with this. */
-    private static function dec($key): void
+    private static function dec(string $key): void
     {
         $v = apcu_fetch($key);
         if ($v !== false && (int)$v > 0) apcu_dec($key);

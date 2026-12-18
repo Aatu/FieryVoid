@@ -74,7 +74,7 @@ class CpdScanRegistry
        aggregators, the client publication - is gated on TacGamedata::$cpdAdaptationPresent, so a
        recorded point of adaptation is what makes all of it live. Deliberately not keyed on "is
        there a CPD on a hull": an unfired driver changes nothing and should cost nothing. */
-    public static function record($teamId, $faction, $points): void{
+    public static function record($teamId, $faction, int $points): void{
         if ($teamId === null || $faction === null || $faction === '') return;
         $points = (int)$points;
         if ($points <= 0) return;
@@ -134,7 +134,7 @@ class CpdScanRegistry
      * $target is the unit being shot at; $shooter is whoever is shooting. Both may be null or
      * team-less (terrain, mines, unslotted units), in which case nothing happens.
      */
-    public static function applyToShieldBucket(array $affectingSystems, $target, $shooter): array{
+    public static function applyToShieldBucket(array $affectingSystems, BaseShip $target, BaseShip $shooter): array{
         if (empty(self::$adaptation)) return $affectingSystems;             //free for every ordinary game
         if (!isset($affectingSystems[self::SHIELD_TYPE])) return $affectingSystems;
         if ($affectingSystems[self::SHIELD_TYPE] <= 0) return $affectingSystems;
@@ -168,7 +168,7 @@ class CpdScanRegistry
      * $target is the unit being shot at; $shooter is whoever is shooting. Either may be null or
      * team-less (terrain, mines, unslotted units), in which case nothing happens.
      */
-    public static function applyToCapacity($capacity, $target, $shooter){
+    public static function applyToCapacity(int|float $capacity, $target, ?BaseShip $shooter){
         if (empty(self::$adaptation)) return $capacity;                     //free for every ordinary game
         if ($capacity <= 0) return $capacity;
 
@@ -222,7 +222,7 @@ class CpdScanRegistry
      * The magnitude is the largest any single team holds against that race - with one Walker
      * fleet in play, which is the only case the rules produce, that is simply its total.
      */
-    public static function applyScanMarkers($gamedata): void{
+    public static function applyScanMarkers(TacGamedata $gamedata): void{
         if (empty(self::$adaptation)) return;
 
         //Largest holding per race, collapsed once rather than per ship.

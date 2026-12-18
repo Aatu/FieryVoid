@@ -41,7 +41,7 @@ class BSGHypergun extends Pulse{
             parent::__construct(0, 1, 0, $startArc, $endArc);
         }
 
-		public function setSystemDataWindow($turn): void{
+		public function setSystemDataWindow(int|float|null $turn): void{
 			parent::setSystemDataWindow($turn);
 			$this->data["Special"] .= "<br>Ignores armor, does not overkill.";
 		}
@@ -317,7 +317,7 @@ class BSGCenturions extends Weapon{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-		public function canFreeInterceptShot($gamedata, $fireOrder, $shooter, $target, $interceptingShip, $firingWeapon): bool{
+		public function canFreeInterceptShot(?TacGamedata $gamedata, FireOrder $fireOrder, $shooter, $target, $interceptingShip, $firingWeapon): bool{
 			//target must be within 5 hexes
 			$distance = mathlib::getDistanceHex($interceptingShip, $target);
 			if ($distance > 5) return false;
@@ -505,14 +505,14 @@ class BSGCenturions extends Weapon{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 		
-		public function setSystemDataWindow($turn): void{
+		public function setSystemDataWindow(int|float|null $turn): void{
 			parent::setSystemDataWindow($turn);
 			$this->data["Special"] = "Defensive Flak: -15 to hit on arc with active Flak Array.";
 			$this->data["Special"] .= "<br>Can intercept lasers.";
 			$this->data["Special"] .= "<br>May intercept for friendly units. Must have friendly and enemy unit in arc and have friendly unit within 5 hexes.";
 		}
 
-		public function canFreeInterceptShot($gamedata, $fireOrder, $shooter, $target, $interceptingShip, $firingWeapon): bool{
+		public function canFreeInterceptShot(?TacGamedata $gamedata, FireOrder $fireOrder, $shooter, $target, $interceptingShip, $firingWeapon): bool{
 			//target must be within 5 hexes
 			$distance = mathlib::getDistanceHex($interceptingShip, $target);
 			if ($distance > 5) return false;
@@ -595,7 +595,7 @@ mode and can still intercept for friendly units.*/
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-		public function setSystemDataWindow($turn): void{
+		public function setSystemDataWindow(int|float|null $turn): void{
 			parent::setSystemDataWindow($turn);
 			$this->data["Special"] = "Can intercept lasers. Fires twice.";
 			$this->data["Special"] .= "<br>Friendly intercept: friendly and enemy unit both in arc, friendly unit within 5 hexes. Engages individual shots only.";
@@ -671,7 +671,7 @@ mode and can still intercept for friendly units.*/
 
 		} //endof function fire
 			
-		public function canFreeInterceptShot($gamedata, $fireOrder, $shooter, $target, $interceptingShip, $firingWeapon): bool{
+		public function canFreeInterceptShot(?TacGamedata $gamedata, FireOrder $fireOrder, $shooter, $target, $interceptingShip, $firingWeapon): bool{
 			//target must be within 5 hexes
 			$distance = mathlib::getDistanceHex($interceptingShip, $target);
 			if ($distance > 5) return false;
@@ -1389,7 +1389,7 @@ class BSGHypergunVA extends Pulse{
         public array $damageTypeArray = array(1=>"Standard", 2=>"Standard", 3=>"Standard"); //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
         public array $weaponClassArray = array(1=>'Ballistic', 2=>'Electromagnetic', 3=>'Electromagnetic');
 
-		public function setSystemDataWindow($turn): void{
+		public function setSystemDataWindow(int|float|null $turn): void{
 			parent::setSystemDataWindow($turn);
 			$this->data["Special"] = "Standard: 10 damage, no other effect.";
 			$this->data["Special"] .= "<br>Disruption: -1d3 initiative to target.";
@@ -1407,7 +1407,7 @@ class BSGHypergunVA extends Pulse{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-	protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder): void{
+	protected function onDamagedSystem(BaseShip $ship, ShipSystem $system, $damage, $armour, TacGamedata $gamedata, FireOrder $fireOrder): void{
 		parent::onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder);			
 		switch($this->firingMode){
 			case 1:
@@ -1703,7 +1703,7 @@ class BSGHypergunVA extends Pulse{
         public array $damageTypeArray = array(1=>"Standard", 2=>"Standard", 3=>"Standard"); //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
         public array $weaponClassArray = array(1=>'Ballistic', 2=>'Electromagnetic', 3=>'Electromagnetic');
 
-		public function setSystemDataWindow($turn): void{
+		public function setSystemDataWindow(int|float|null $turn): void{
 			parent::setSystemDataWindow($turn);
 			$this->data["Special"] = "Standard: 20 damage, no other effect.";
 			$this->data["Special"] .= "<br>Disruption: -1d6 initiative and -1d6 sensors to target.";
@@ -1722,7 +1722,7 @@ class BSGHypergunVA extends Pulse{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-	protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder): void{
+	protected function onDamagedSystem(BaseShip $ship, ShipSystem $system, $damage, $armour, TacGamedata $gamedata, FireOrder $fireOrder): void{
 		parent::onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder);			
 		switch($this->firingMode){
 			case 1:
@@ -1897,7 +1897,7 @@ class BSGHypergunVA extends Pulse{
 		public array $weaponClassArray = array(1=>'Electromagnetic', 2=>'Electromagnetic', 3=>'Electromagnetic');
 		public array $firingModes = array(1=>'Sensor', 2=>'Initiative', 3=>'Power');
 		
-		public function setSystemDataWindow($turn): void{
+		public function setSystemDataWindow(int|float|null $turn): void{
 			parent::setSystemDataWindow($turn);
 			$this->data["Special"] = "Three modes of fire.";
 			$this->data["Special"] .= "<br>Anti-sensor, Initiative reduction, and Power reduction.";
@@ -1933,7 +1933,7 @@ class BSGHypergunVA extends Pulse{
 		}
 */
 
-	protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder): void{ //really no matter what exactly was hit!
+	protected function onDamagedSystem(BaseShip $ship, ShipSystem $system, $damage, $armour, TacGamedata $gamedata, FireOrder $fireOrder): void{ //really no matter what exactly was hit!
 		parent::onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder);		
 
 		if (WeaponEM::isTargetEMResistant($ship,$system)) return; //no effect on Advanced Armor

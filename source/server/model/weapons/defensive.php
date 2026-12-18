@@ -518,7 +518,7 @@
 //			InterdictorHandler::addInterdictor($this);//so all Interdictors are accessible together, and firing orders can be uniformly created
         }
 
-		public function canFreeInterceptShot($gamedata, $fireOrder, $shooter, $target, $interceptingShip, $firingWeapon): bool{
+		public function canFreeInterceptShot(?TacGamedata $gamedata, FireOrder $fireOrder, $shooter, $target, $interceptingShip, $firingWeapon): bool{
 			//target must be within 5 hexes
 			$distance = mathlib::getDistanceHex($interceptingShip, $target);
 			if ($distance > 5) return false;
@@ -608,7 +608,7 @@
             $this->data["Special"] .= "<br>Note - Automated intercept routines will often prioritise ship or missile fire, so aim Interdictor carefully to make full use of it against enemy fighter fire.";            
         }
 
-		public function canFreeInterceptShot($gamedata, $fireOrder, $shooter, $target, $interceptingShip, $firingWeapon): bool{
+		public function canFreeInterceptShot(?TacGamedata $gamedata, FireOrder $fireOrder, $shooter, $target, $interceptingShip, $firingWeapon): bool{
 			//target must be within 3 hexes
 			$distance = mathlib::getDistanceHex($interceptingShip, $target);
 			if ($distance > 3) return false;
@@ -626,7 +626,7 @@
 		}
 
 	//return 0 if given fire order was already intercepted by this weapon - this should prevent such assignment
-	public function getInterceptionMod($gamedata, $intercepted)
+	public function getInterceptionMod(TacGamedata $gamedata, $intercepted)
 	{
 		$wasIntercepted = false;	
 		$interceptMod = 0;
@@ -1016,7 +1016,7 @@ class ThirdspaceShield extends Shield implements DefensiveSystem { //defensive v
 			return $protectionValue;
 		}
 		//actual protection
-		public function doProtect($gamedata, $fireOrder, $target, $shooter, $weapon, $systemProtected, $effectiveDamage,$effectiveArmor): array{ //hook for actual effect of protection - return modified values of damage and armor that should be used in further calculations
+		public function doProtect(TacGamedata $gamedata, FireOrder $fireOrder, BaseShip $target, $shooter, ShipSystem $weapon, $systemProtected, $effectiveDamage,$effectiveArmor): array{ //hook for actual effect of protection - return modified values of damage and armor that should be used in further calculations
 			$returnValues=array('dmg'=>$effectiveDamage, 'armor'=>$effectiveArmor);
 			$damageToAbsorb=$effectiveDamage; //shield works BEFORE armor
 			$damageAbsorbed=0;
@@ -1292,7 +1292,7 @@ class ThoughtShield extends Shield implements DefensiveSystem {
 			return $this->getTotalDamage();
 		}
 
-		public function applyContraction($ship, $gamedata, $value): void{
+		public function applyContraction($ship, TacGamedata $gamedata, $value): void{
 			//Check if Contraction has already been applied this turn
 			foreach($this->damage as $damage){
 				if($damage->turn != $gamedata->turn) continue;
@@ -1332,7 +1332,7 @@ class ThoughtShield extends Shield implements DefensiveSystem {
 		//DORMANT - see checkShieldDeduction().
 		private bool $rakeShieldDedupe = false;
 
-		private function checkShieldDeduction($gamedata, $fireOrder){
+		private function checkShieldDeduction(TacGamedata $gamedata, FireOrder $fireOrder){
 			$deductShieldRating = true;
 			//how to check it's this turn?  Check damage entries for this turn instead, with Shooter and Weapon ids?
 
@@ -1377,7 +1377,7 @@ class ThoughtShield extends Shield implements DefensiveSystem {
 
 
 		//actual protection
-		public function doProtect($gamedata, $fireOrder, $target, $shooter, $weapon, $systemProtected, $effectiveDamage,$effectiveArmor): array{ //hook for actual effect of protection - return modified values of damage and armor that should be used in further calculations
+		public function doProtect(TacGamedata $gamedata, FireOrder $fireOrder, BaseShip $target, $shooter, ShipSystem $weapon, $systemProtected, $effectiveDamage,$effectiveArmor): array{ //hook for actual effect of protection - return modified values of damage and armor that should be used in further calculations
 			$returnValues=array('dmg'=>$effectiveDamage, 'armor'=>$effectiveArmor);
 			$damageToAbsorb=$effectiveDamage; //shield works BEFORE armor
 			$damageAbsorbed=0;

@@ -1284,7 +1284,7 @@ class Officers{
 	   price x count): 2 Expert Pilots on a 3-craft Aurora are ceil(114 x 3/6) = 57.
 	   Stage 24: an `unscaled` officer is his listed price, whatever the size (a Breaching Expert in his one pod).
 	   ⚠️ MIRROR PAIR with officers.flightCost. */
-	public static function flightPrice($flight, $id, $crafts, $count = 1){
+	public static function flightPrice(BaseShip $flight, string $id, $crafts, $count = 1){
 		$officer = self::$registry[$id];
 		if (!empty($officer['unscaled'])) return self::craftPrice($flight, self::pctFor($flight, $id)) * max(1, (int)$count);
 		$crafts = max(1, (int)$crafts);
@@ -1416,7 +1416,7 @@ class Officers{
 		return null;
 	}
 
-	private static function craftCount($flight){
+	private static function craftCount(BaseShip $flight){
 		$n = 0;
 		foreach ($flight->systems as $craft) if ($craft instanceof Fighter) $n++;
 		return $n;
@@ -1817,7 +1817,7 @@ class Officers{
 	}
 
 	//Stage 19: the officer he becomes on his own post ($registry `switchTo`), where the hull offers him there - or null
-	private static function switchAs($ship, $id, $system){
+	private static function switchAs(BaseShip $ship, $id, ShipSystem $system){
 		$to = isset(self::$registry[$id]['switchTo']) ? self::$registry[$id]['switchTo'] : null;
 		return ($to !== null && Enhancements::systemEnhancementOffered($ship, $system, $to)) ? $to : null;
 	}
@@ -2021,7 +2021,7 @@ class Officers{
 
 	/* Does this Targeter's entry cover $weapon? "All weapons attached to this block": the weapons in his block's location; on a
 	   single-block hull, his side's hit chart reach (sideReach) - his `side`, the first or the second. */
-	private static function targeterCovers($ship, array $entry, $weapon): bool{
+	private static function targeterCovers(BaseShip $ship, array $entry, $weapon): bool{
 		if (!($weapon instanceof Weapon) || $weapon instanceof JumpEngine) return false;
 		$post = $ship->getSystemById($entry['post']);
 		if ($post === null) return false;
@@ -2032,7 +2032,7 @@ class Officers{
 	}
 
 	//...every weapon he covers, by id: the payload's `covers` (own team only), so the client's preview copies no hit-chart rule
-	private static function coveredWeapons($ship, array $entry){
+	private static function coveredWeapons(BaseShip $ship, array $entry){
 		$ids = array();
 		foreach ($ship->systems as $system){
 			if (self::targeterCovers($ship, $entry, $system)) $ids[] = (int)$system->id;
@@ -2041,7 +2041,7 @@ class Officers{
 	}
 
 	//the Expert Targeter serving on $turn who covers $weapon, or null
-	private static function targeterFor($ship, $weapon, $turn){
+	private static function targeterFor(BaseShip $ship, ShipSystem $weapon, $turn){
 		foreach ($ship->getOfficers() as $entry){
 			if (self::rulesId($entry['id']) !== 'OFF_TARG' || !self::serves($entry, $turn)) continue;
 			if (self::targeterCovers($ship, $entry, $weapon)) return $entry;
@@ -2093,7 +2093,7 @@ class Officers{
 	/* InitialOrdersGamePhase::process: the moves a POST asked for ($claims - array(id, from, to) each, raw), checked
 	   against the LOADED ship (the POST-side copy has no officers) with the load's own rule, and each one that
 	   passes written as an OffTransfer note on his old post - read back at every later load (takeNote). */
-	public static function saveTransfers($ship, $claims, $gamedata): void{
+	public static function saveTransfers($ship, $claims, TacGamedata $gamedata): void{
 		if (!($ship instanceof BaseShip) || !is_array($claims)) return;
 		$list = $ship->getOfficers();
 		if (empty($list)) return;
@@ -2210,7 +2210,7 @@ class Officers{
 	   earliest damage row that destroyed it - or drops out - its DisengagedFighter critical, which is
 	   permanent and so loads every turn. ⚠️ NOT DockedFighter or SplitLaunchedFighter, although
 	   Fighter::isDestroyed() reports both as destroyed: a dock or a split launch never loses him. */
-	private static function craftLostTurn($craft){
+	private static function craftLostTurn(ShipSystem $craft){
 		$turn = self::firstDestroyedTurn($craft);
 		foreach ($craft->criticals as $critical){
 			if ($critical instanceof DisengagedFighter) $turn = self::earlier($turn, (int)$critical->turn);
@@ -2350,7 +2350,7 @@ class Officers{
 	}
 
 	//Expert Helmsman: -1 on the meteor impact chart's die - RammingAttack::resolveMeteors
-	public static function meteorChartModifier($ship): int{
+	public static function meteorChartModifier(BaseShip $ship): int{
 		return self::isActive($ship, 'OFF_HELM') ? -1 : 0;
 	}
 
@@ -2502,7 +2502,7 @@ class Officers{
 
 	/* Is this ability still his on $turn? Spent ON $turn still counts: that turn's shot is the one that spent it
 	   (so every order his gun fires that turn, and a replay of it, reads the same). */
-	private static function abilityOpen(array $entry, $ability, $turn): bool{
+	private static function abilityOpen(array $entry, string $ability, $turn): bool{
 		return !isset($entry['abilities'][$ability]) || (int)$entry['abilities'][$ability] >= (int)$turn;
 	}
 
@@ -2529,7 +2529,7 @@ class Officers{
 	/* Spend officer $i's $ability on $turn: in memory at once (a second order this request sees it) and as one OffUsed
 	   note on his post, written straight through - firing and the turn change run inside advance(). Once only.
 	   $unit (Stage 34): the unit the ability names (a War Leader's wrath or center of glory), kept on his entry as `units`. */
-	private static function spend($ship, $i, $ability, $turn, $gamedata, $unit = null): void{
+	private static function spend($ship, $i, $ability, $turn, $gamedata, ?int $unit = null): void{
 		$list = $ship->getOfficers();
 		if (isset($list[$i]['abilities'][$ability]) && (int)$list[$i]['abilities'][$ability] <= (int)$turn) return;
 		$list[$i]['abilities'][$ability] = (int)$turn;
@@ -2627,7 +2627,7 @@ class Officers{
 	   gamedata of its own - so its OffUsed note and its in-memory spend are both invisible here (game 4484: the
 	   faster reload went with a Piercing shot on turns 1 and 6). Interceptions spend neither. Stage 28: nor the called shots of a gun that made
 	   an Expert Warrior's precision strike that turn (gunnerShotBonus). */
-	private static function firingSpentAbility($ship, $weapon, array $entry, $fired, $gamedata): bool{
+	private static function firingSpentAbility(BaseShip $ship, ShipSystem $weapon, array $entry, $fired, TacGamedata $gamedata): bool{
 		$precision = self::precisionWeapon($ship, $weapon, $gamedata, $fired);
 		foreach ($weapon->fireOrders as $order){
 			if ((int)$order->turn !== (int)$fired || (int)$order->weaponid !== (int)$weapon->id) continue;
@@ -2835,7 +2835,7 @@ class Officers{
 	/* "Any initiative penalty produced by scatter is reduced by 20 for his unit only ... not an initiative
 	   bonus" - BaseShip::getReinforcementArrivalIniModifier caps the sum at 0. His own unit: a rider through
 	   his doorway keeps its full penalty, and a rider with an officer of its own has it reduced. */
-	public static function arrivalPenaltyRelief($unit, $turn): int{
+	public static function arrivalPenaltyRelief(BaseShip $unit, $turn): int{
 		return self::isActive($unit, 'OFF_JUMP', $turn) ? self::JUMP_INI_RELIEF : 0;
 	}
 
@@ -2846,7 +2846,7 @@ class Officers{
 	   (JS), which is keyed by each class's $name - officersHarness compares the two over every laser in the statics. */
 	private static $laserClassBonus = array('SpinalLaser' => 3, 'BlastLaser' => 2, 'ImprovedBlastLaser' => 2, 'LtBlastLaser' => 2);
 
-	public static function laserFlatBonus($weapon){
+	public static function laserFlatBonus(ShipSystem $weapon){
 		foreach (self::$laserClassBonus as $class => $bonus){
 			if ($weapon instanceof $class) return $bonus;
 		}
@@ -3162,14 +3162,14 @@ class Officers{
 
 	/* How much further he eases his ship's EM hardening: 1 while he serves - "a -3 penalty (not -2)" on an EM weapon's critical
 	   roll, and a forced shutdown resisted on "a 1 or 2" instead of a 1. WeaponEM asks it only for a hardened unit. */
-	public static function surgeHardening($ship): int{
+	public static function surgeHardening(BaseShip $ship): int{
 		if (!TacGamedata::$officersPresent) return 0;
 		return self::isActive($ship, 'OFF_SURG') ? self::SURGE_HARDENING : 0;
 	}
 
 	/* "Any spark field affecting the ship reduces its damage by 1 point" - SparkField::beforeDamage, on each hit a field (his
 	   fleet's, an enemy's or a mine's) scores on his ship; never below 0. */
-	public static function sparkFieldRelief($ship): int{
+	public static function sparkFieldRelief(BaseShip $ship): int{
 		return self::isActive($ship, 'OFF_SURG') ? self::SURGE_SPARK_RELIEF : 0;
 	}
 
@@ -3391,7 +3391,7 @@ class Officers{
 	}
 
 	//the Expert Turret Officer serving on $turn on $weapon's turret, or null
-	private static function turretOfficerFor($ship, $weapon, $turn){
+	private static function turretOfficerFor(BaseShip $ship, ShipSystem $weapon, int $turn){
 		$turret = self::turretKey($weapon);
 		if ($turret === null) return null;
 		foreach ($ship->getOfficers() as $entry){
@@ -3403,7 +3403,7 @@ class Officers{
 
 	/* -2 on the turret jam roll of a weapon on his turret - Weapon::testArcRestriction, behind $officersPresent. The jam is its own d20,
 	   not a critical roll, so his -1 on criticals is not added to it: "When rolling for the special turret jam critical, subtract 2". */
-	public static function turretJamRelief($ship, $weapon, $turn): int{
+	public static function turretJamRelief(BaseShip $ship, ShipSystem $weapon, $turn): int{
 		return (self::turretOfficerFor($ship, $weapon, (int)$turn) !== null) ? self::TURRET_JAM_RELIEF : 0;
 	}
 
@@ -3587,7 +3587,7 @@ class Officers{
 	}
 
 	//buy a ship-level officer row the hull offers: its count 1, as the buy dialog writes it (or the offer appended, on a list without it)
-	private static function buyShipLevelRow($ship, $id): void{
+	private static function buyShipLevelRow(BaseShip $ship, $id): void{
 		foreach ($ship->enhancementOptions as $i => $entry){
 			if (isset($entry[0]) && $entry[0] === $id){
 				$ship->enhancementOptions[$i][2] = 1;
@@ -3607,7 +3607,7 @@ class Officers{
 
 	/* The index of this ship's Political Officer if he may give his speech on $turn from the C&C $systemid - posted there, serving, and
 	   with it still his - or null. ⚠️ MIRROR PAIR with officers.canSpeak (JS). */
-	private static function speakerIndex($ship, $systemid, $turn){
+	private static function speakerIndex($ship, int $systemid, $turn){
 		foreach ($ship->getOfficers() as $i => $entry){
 			if ($entry['id'] !== 'OFF_POL' || (int)$entry['post'] !== (int)$systemid || !self::serves($entry, $turn)) continue;
 			return isset($entry['abilities']['speech']) ? null : $i;
@@ -3618,7 +3618,7 @@ class Officers{
 	/* FireGamePhase::process, through CnC::saveFirePhaseDeclaration: the speech a POST asked for on the C&C $cnc of a POST-side ship,
 	   checked on the LOADED ship (the POST-side copy has no officers) and spent - one OffUsed note on his post, read back at every
 	   later load (takeNote, resolveUses). A second order, from a re-commit or a doctored POST, finds it spent and writes nothing. */
-	public static function saveSpeech($cnc, $gamedata): void{
+	public static function saveSpeech(ShipSystem $cnc, TacGamedata $gamedata): void{
 		if (!TacGamedata::$officersPresent || !is_object($cnc)) return;
 		$postShip = $cnc->getUnit();
 		if (!$postShip) return;
@@ -3665,7 +3665,7 @@ class Officers{
 	/* May the player hold one of $computer's points back to the Firing phase on $turn - its Expert Software Engineer serving in it ("The
 	   player can leave this extra BFCP point unallocated until the Weapons Fire Step ..., recording it along with his weapons fire
 	   orders")? HyachComputer::settleFiringBFCP asks it. ⚠️ MIRROR PAIR with officers.holdsFiringBFCP (JS). */
-	public static function holdsFiringBFCP($ship, $computer, $turn): bool{
+	public static function holdsFiringBFCP(?BaseShip $ship, $computer, int|float $turn): bool{
 		if (!TacGamedata::$officersPresent || !is_object($ship) || !is_object($computer)) return false;
 		return self::servesOn($ship, 'OFF_SOFT', $computer, (int)$turn);
 	}
@@ -3697,7 +3697,7 @@ class Officers{
 	   Specialist has been used twice. Every use is one of the Specialists' own 'allocated' notes, read back at each load
 	   (HyachSpecialists::getUseTurns), so nothing new is stored. His team's payload carries the list (addForJson), which the client offers
 	   (officers.specialistReusable). ⚠️ The Specialists write their notes as the client sends them, unchecked - every use always has. */
-	public static function specialistReuse($ship, $turn){
+	public static function specialistReuse(BaseShip $ship, $turn){
 		if (!self::isActive($ship, 'OFF_SOFT', $turn)) return array();
 		$uses = self::softwareUses($ship);
 		if (self::reuseSpentTurn($uses) !== null) return array();
@@ -3718,7 +3718,7 @@ class Officers{
 	}
 
 	//each software Specialist this ship has used: type => its use turns, distinct and ascending
-	private static function softwareUses($ship){
+	private static function softwareUses(BaseShip $ship){
 		$uses = array();
 		foreach ($ship->systems as $system){
 			if (!($system instanceof HyachSpecialists)) continue;
@@ -3766,7 +3766,7 @@ class Officers{
 	/* Expert Evader, damage: 1 point off every hit on the flight on a turn it evades -
 	   FighterFlight::getDamageMod, the flight's defensive choke point (Weapon::getFinalDamage subtracts
 	   it), behind $officersPresent. No client mirror: no client damage preview exists. */
-	public static function evaderDamageReduction($flight, $turn): int{
+	public static function evaderDamageReduction($flight, int|float|null $turn): int{
 		return (self::isActive($flight, 'OFF_EVAD', $turn) && Movement::hasEvaded($flight, $turn)) ? 1 : 0;
 	}
 
@@ -3815,7 +3815,7 @@ class Officers{
 	   (SparkField::beforeDamage, behind $officersPresent). Firing = any of the flight's fire orders this turn but an
 	   interception ($notFiring), which spends neither benefit. Both are known when a field resolves: the movement was
 	   committed in phase 2, and the orders - ballistic launches from Initial Orders included - are in the firing gamedata. */
-	public static function pilotSparkRelief($flight, $turn){
+	public static function pilotSparkRelief(BaseShip $flight, $turn){
 		if (!($flight instanceof FighterFlight)) return 0;
 		$pilots = self::servingCount($flight, 'OFF_PILOT', $turn);
 		if ($pilots < 1) return 0;
@@ -3839,7 +3839,7 @@ class Officers{
 	}
 
 	//Does an Expert Tailgunner serve this flight on $turn - Weapon::getTailGunMod, behind $officersPresent. ⚠️ MIRROR PAIR with officers.hasTailgunner (JS).
-	public static function hasTailgunner($flight, $turn): bool{
+	public static function hasTailgunner(BaseShip $flight, int|float|null $turn): bool{
 		return self::isActive($flight, 'OFF_TAIL', $turn);
 	}
 
@@ -3897,7 +3897,7 @@ class Officers{
 	   note - and true, so the caller marks the party (BREACH_PARTY_KEY in its critical's param) and it rolls three on its first turn
 	   aboard (captureRolls), whatever becomes of him meanwhile. A delivery that fails spends nothing; nor does a Sabotage or a Rescue
 	   party. Behind $officersPresent. */
-	public static function spendCaptureAssault($flight, $weapon, $gamedata): bool{
+	public static function spendCaptureAssault($flight, $weapon, TacGamedata $gamedata): bool{
 		$turn = (int)$gamedata->turn;
 		$i = self::breachingExpertIndex($flight, $weapon, $turn);
 		if ($i === null) return false;
@@ -3910,7 +3910,7 @@ class Officers{
 	/* How many attack rolls a capture party makes this turn (ShipSystem::doCaptureMission): BREACH_CAPTURE_ROLLS on its first turn
 	   aboard - the turn its critical starts - when his (spendCaptureAssault), else one. The attack only: to the defenders it is still
 	   one attacker, eliminated by a single hit. */
-	public static function captureRolls($critical, $gamedata): int{
+	public static function captureRolls($critical, TacGamedata $gamedata): int{
 		if (!is_array($critical->param) || empty($critical->param[self::BREACH_PARTY_KEY])) return 1;
 		return ((int)$critical->turn === (int)$gamedata->turn) ? self::BREACH_CAPTURE_ROLLS : 1;
 	}
@@ -3922,7 +3922,7 @@ class Officers{
 	   plus 1 - 2 on a capital ship, 4 on a base or an enormous unit, doubled on an Assault hull - held to the assault shuttle, heavy (or
 	   "normal") and medium slots it has to host them (so none from a hull without). "His own ship's breaching pods" are as many as this (user ruling
 	   2026-10-23). Off the BLUEPRINT's slots: pickPosts asks before Enhancements converts any. ⚠️ MIRROR PAIR with officers.podAllowance (JS). */
-	public static function podAllowance($ship){
+	public static function podAllowance(BaseShip $ship){
 		$fighters = is_array($ship->fighters) ? $ship->fighters : array();
 		$racks = (int)($fighters['Breaching Pods'] ?? 0) + self::boughtCount($ship, 'HANG_BP');
 		$slots = (int)(($fighters['heavy'] ?? 0) ?: ($fighters['normal'] ?? 0)) + (int)($fighters['medium'] ?? 0) + (int)($fighters['assault shuttles'] ?? 0);
@@ -3945,13 +3945,13 @@ class Officers{
 	/* What his officers give a party from this pod's $craft on its d10s (lower is better for a boarder): -3 while an Expert Troop Leader
 	   serves in that very pod (his ship's 1 among it - user ruling 2026-10-23), else -1 while a Troop Leader aboard a ship counts the craft
 	   among his ship's pods (troopAidedCraft), else 0. */
-	private static function troopBonus($flight, $craft, $gamedata, $turn): int{
+	private static function troopBonus($flight, $craft, $gamedata, int $turn): int{
 		if (self::servingIndex($flight, 'OFF_TRPOD', $craft, $turn) !== null) return -self::TROOP_POD_BONUS;
 		return self::troopAidedCraft($flight, $craft, $gamedata, $turn) ? -self::TROOP_SHIP_POD_BONUS : 0;
 	}
 
 	//Marines::getDeliveryRollMod, behind $officersPresent: the delivery roll of a party from the pod carrying $weapon
-	public static function troopDeliveryMod($flight, $weapon, $gamedata): int{
+	public static function troopDeliveryMod($flight, ShipSystem $weapon, $gamedata): int{
 		if (!self::isBreachingPod($flight)) return 0;
 		$craft = $flight->getFighterBySystem($weapon->id);
 		return $craft ? self::troopBonus($flight, $craft, $gamedata, (int)$gamedata->turn) : 0;
@@ -3961,14 +3961,14 @@ class Officers{
 	   (TROOP_PARTY_KEY) - the only field a party carries from turn to turn - so its mission rolls and its end find that pod's officer, or
 	   its place among a Troop Leader ship's pods, again. Only where it could matter: a breaching pod of a player with a Troop Leader aboard
 	   any unit. Never sent (ShipSystem::stripForJson). */
-	public static function markTroopParty($critical, $flight, $weapon, $gamedata): void{
+	public static function markTroopParty($critical, $flight, $weapon, TacGamedata $gamedata): void{
 		if (!self::isBreachingPod($flight) || !is_array($critical->param) || !self::playerHasTroopLeader($gamedata, $flight->userid)) return;
 		$craft = $flight->getFighterBySystem($weapon->id);
 		if ($craft) $critical->param[self::TROOP_PARTY_KEY] = (int)$craft->id;
 	}
 
 	//does this player have an Expert Troop Leader aboard any unit of the game - whatever has become of him since
-	private static function playerHasTroopLeader($gamedata, $userid): bool{
+	private static function playerHasTroopLeader(TacGamedata $gamedata, $userid): bool{
 		foreach ($gamedata->ships as $ship){
 			if ($ship->userid != $userid) continue;
 			foreach ($ship->getOfficers() as $entry){
@@ -3980,13 +3980,13 @@ class Officers{
 
 	/* ShipSystem::getMarineRollMod - a Sabotage, Wreak Havoc or Rescue roll and every capture attack - behind $officersPresent: a marked
 	   party's bonus on this turn, from the pod it left. A pod's officer is lost with his pod; the party still finds its flight. */
-	public static function troopPartyRollMod($critical, $gamedata): int{
+	public static function troopPartyRollMod($critical, TacGamedata $gamedata): int{
 		$party = self::troopParty($critical, $gamedata);
 		return ($party === null) ? 0 : self::troopBonus($party[0], $party[1], $gamedata, (int)$gamedata->turn);
 	}
 
 	//a marked party's array(its flight, the craft it left), or null
-	private static function troopParty($critical, $gamedata): ?array{
+	private static function troopParty($critical, TacGamedata $gamedata): ?array{
 		if (!is_array($critical->param) || empty($critical->param[self::TROOP_PARTY_KEY]) || !isset($critical->param['id'])) return null;
 		$flight = $gamedata->getShipById((int)$critical->param['id']);
 		if (!($flight instanceof FighterFlight)) return null;
@@ -3995,7 +3995,7 @@ class Officers{
 	}
 
 	//Marines::onDamagedSystem, behind $officersPresent: a party from the pod carrying $weapon eliminated boarding (a delivery roll of 9+)
-	public static function troopDeliveryLost($flight, $weapon, $gamedata): void{
+	public static function troopDeliveryLost($flight, $weapon, TacGamedata $gamedata): void{
 		if (!($flight instanceof FighterFlight)) return;
 		$craft = $flight->getFighterBySystem($weapon->id);
 		if ($craft) self::troopEscape($flight, $craft, $gamedata, false);
@@ -4003,7 +4003,7 @@ class Officers{
 
 	/* ShipSystem's missions, behind $officersPresent: a marked party eliminated - by the defenders in capture combat, or on a Sabotage (4-5,
 	   9+), Rescue (3-4, "heavy casualties", its unit never back in a pod; 7+) or Wreak Havoc (9+) roll; $wreakHavoc for the last. */
-	public static function troopPartyLost($critical, $gamedata, $wreakHavoc = false): void{
+	public static function troopPartyLost($critical, TacGamedata $gamedata, bool $wreakHavoc = false): void{
 		$party = self::troopParty($critical, $gamedata);
 		if ($party !== null) self::troopEscape($party[0], $party[1], $gamedata, $wreakHavoc);
 	}
@@ -4013,7 +4013,7 @@ class Officers{
 	   The pod's serving Expert Troop Leader; killed is the kill rule's own record, one OffKilled note on his pod, written straight through
 	   (the delivery and the missions run inside advance()). He serves the rest of the turn he dies (D3), so a second party lost that turn
 	   finds him killed already and rolls nothing. No combat log line names him (D4). */
-	private static function troopEscape($flight, $craft, $gamedata, $wreakHavoc): void{
+	private static function troopEscape($flight, $craft, TacGamedata $gamedata, $wreakHavoc): void{
 		$turn = (int)$gamedata->turn;
 		$i = self::servingIndex($flight, 'OFF_TRPOD', $craft, $turn);
 		if ($i === null) return;
@@ -4032,7 +4032,7 @@ class Officers{
 	   bought in and the lobby lists it - craft by craft, on the map, in a hangar or lost: FIXED, so a lost pod's share passes to nobody
 	   (user rulings 2026-10-23). Several Troop Leader ships of one player add their allowances; one out of action takes his away.
 	   ⚠️ MIRROR PAIR with officers.troopAidedCraft (JS). */
-	public static function troopAidedCraft($flight, $craft, $gamedata, $turn): bool{
+	public static function troopAidedCraft($flight, $craft, $gamedata, int $turn): bool{
 		$allowance = 0;
 		foreach ($gamedata->ships as $ship){
 			if ($ship->userid != $flight->userid || $ship instanceof FighterFlight) continue;
@@ -4151,13 +4151,13 @@ class Officers{
 	   order (ties to the bonus, then the id). Simultaneous Movement: a whole bracket moves together (`iniative` IS the bracket), so only a unit
 	   of a LOWER bracket has moved - never one of his own, whatever a tie-break says (user, 2026-10-24).
 	   ⚠️ MIRROR PAIR with shipManager.movement.chargeBeaten (JS). */
-	private static function chargeBeaten($ship, $target, $gamedata): bool{
+	private static function chargeBeaten(BaseShip $ship, $target, TacGamedata $gamedata): bool{
 		if ($gamedata->rules && $gamedata->rules->hasRuleName('initiativeCategories')) return $ship->iniative > $target->iniative;
 		return BaseShip::hasBetterIniative($ship, $target);
 	}
 
 	//an enemy unit on the board - not his own team, not terrain
-	private static function chargeable($ship, $target): bool{
+	private static function chargeable(BaseShip $ship, $target): bool{
 		return $target && (int)$target->id !== (int)$ship->id && (int)$target->team !== (int)$ship->team && !$target->isTerrain();
 	}
 
@@ -4165,7 +4165,7 @@ class Officers{
 	   CHARGE_MIN_HEXES nearer the target where it ended its own move (it moved first). That and the initiative are the whole test (user
 	   ruling 2026-10-24, play test 4509): the ship may turn, pivot and slip as it needs to close, so the path is not judged - nor where his
 	   bow points. The charge row comes before his first step into a hex (validateCharge); one after it does not hold. */
-	private static function chargeRunHolds($ship, $target, $turn): bool{
+	private static function chargeRunHolds(BaseShip $ship, $target, $turn): bool{
 		$goal = self::positionOn($target, $turn);
 		if ($goal === null) return false;
 		$from = null;
@@ -4230,7 +4230,7 @@ class Officers{
 	   first it declared - never on a turn he charged or ordered his Supreme Anticipation ("cannot do more than one of them in a given turn").
 	   A standard called shot only, not one in a mode with a hit calculation of its own (bonusCall). The order, or null. ⚠️ MIRROR PAIR with
 	   officers.precisionWeapon (JS). */
-	private static function precisionShot($ship, $gamedata, $turn){
+	private static function precisionShot(BaseShip $ship, TacGamedata $gamedata, $turn){
 		if ($ship instanceof FighterFlight) return null;
 		$i = self::warriorIndex($ship, $turn);
 		if ($i === null) return null;
@@ -4274,7 +4274,7 @@ class Officers{
 
 	/* Is $weapon the one making his precision strike on $turn? An Expert Gunner's called-shot +3 is neither used nor spent on its called
 	   shots then (the Targeter's precedent - gunnerShotBonus, firingSpentAbility). */
-	private static function precisionWeapon($ship, $weapon, $gamedata, $turn): bool{
+	private static function precisionWeapon(BaseShip $ship, ShipSystem $weapon, TacGamedata $gamedata, $turn): bool{
 		$shot = self::precisionShot($ship, $gamedata, $turn);
 		return $shot !== null && (int)$shot->weaponid === (int)$weapon->id;
 	}
@@ -4283,7 +4283,7 @@ class Officers{
 	   his ship's tooltip, as the Political Officer's speech (the user's note) - FireGamePhase::process, through CnC::saveFirePhaseDeclaration,
 	   checked on the LOADED ship and spent: one OffUsed note, read back at every later load. A second order, a doctored POST, another
 	   player's ship or a turn he charged writes nothing. */
-	public static function saveAnticipation($cnc, $gamedata): void{
+	public static function saveAnticipation(ShipSystem $cnc, TacGamedata $gamedata): void{
 		if (!TacGamedata::$officersPresent || !is_object($cnc)) return;
 		$postShip = $cnc->getUnit();
 		if (!$postShip) return;
@@ -4296,7 +4296,7 @@ class Officers{
 
 	/* The index of this ship's Expert Warrior if he may order his Supreme Anticipation on $turn from the C&C $systemid - posted there, serving,
 	   not yet spent, and not on a turn he charged - or null. ⚠️ MIRROR PAIR with officers.canAnticipateSupreme (JS). */
-	private static function anticipatorIndex($ship, $systemid, $turn){
+	private static function anticipatorIndex($ship, int $systemid, $turn){
 		foreach ($ship->getOfficers() as $i => $entry){
 			if ($entry['id'] !== 'OFF_WARR' || (int)$entry['post'] !== (int)$systemid || !self::serves($entry, $turn)) continue;
 			if (isset($entry['abilities']['anticipation']) || Movement::getChargeRow($ship, $turn) !== null) return null;
@@ -4345,7 +4345,7 @@ class Officers{
 	}
 
 	//this turn's fire orders, by id => shooter id - for a damage row loaded from the database, which carries its fire order but not its shooter
-	private static function fireOrderShooters($gamedata, $turn){
+	private static function fireOrderShooters(TacGamedata $gamedata, $turn){
 		$out = array();
 		foreach ($gamedata->ships as $ship){
 			foreach ($ship->getAllFireOrders($turn) as $order) $out[(int)$order->id] = (int)$order->shooterid;
@@ -4438,7 +4438,7 @@ class Officers{
 	}
 
 	//TacGamedata::getShipById compares with === and a POSTed id is not an int on every path
-	private static function unitById($gamedata, $id){
+	private static function unitById(TacGamedata $gamedata, $id){
 		foreach ($gamedata->ships as $unit){
 			if ((int)$unit->id === (int)$id) return $unit;
 		}
@@ -4527,7 +4527,7 @@ class Officers{
 	   unit, or 'glory' on a unit of his fleet, $unitId (the War Leader icon's pick) - checked on the LOADED ship and spent, naming the unit (one
 	   OffUsed note, "id:ability:unit"). Refused: another player's ship, a C&C he is not posted in, an ability spent, any of his four used this
 	   turn, a unit the ability may not name (warLeaderNames). */
-	public static function saveWarLeaderPick($cnc, $gamedata, $ability, $unitId): void{
+	public static function saveWarLeaderPick(ShipSystem $cnc, TacGamedata $gamedata, $ability, $unitId): void{
 		if (!TacGamedata::$officersPresent || !is_object($cnc) || !in_array($ability, self::$unitAbilities, true)) return;
 		$postShip = $cnc->getUnit();
 		if (!$postShip) return;
@@ -4546,7 +4546,7 @@ class Officers{
 	/* May the War Leader of $ship name $unit with $ability on $turn: a unit on the board and in the fight (deployed, not destroyed, not terrain) -
 	   for his wrath "a single enemy unit" (another team's, flights included); for the center of glory "a single friendly unit" of his own fleet
 	   (user ruling 2026-10-29: his player's - his own ship and its flights included). ⚠️ MIRROR PAIR with officers.warLeaderNames (JS). */
-	private static function warLeaderNames($ship, $ability, $unit, $gamedata, $turn): bool{
+	private static function warLeaderNames($ship, $ability, $unit, TacGamedata $gamedata, $turn): bool{
 		if (!$unit || $unit->isTerrain() || $unit->isDestroyed() || !self::isOnField($unit, $gamedata, $turn)) return false;
 		if ($ability === 'wrath') return (int)$unit->team !== (int)$ship->team;
 		return self::fleetKey($unit) === self::fleetKey($ship);
@@ -4612,7 +4612,7 @@ class Officers{
 		return '<span class="shiplink" data-id="' . (int)$unit->id . '">' . $unit->name . '</span>';
 	}
 
-	private static function warLeaderSentence($ship, $entry, $ability, $gamedata): string{
+	private static function warLeaderSentence($ship, $entry, $ability, TacGamedata $gamedata): string{
 		$leader = 'The War Leader aboard ' . self::shipLink($ship);
 		if ($ability === 'taunt') return $leader . ' taunts the enemy, drawing their fire to his own ship.';
 		if ($ability === 'anticipate') return $leader . ' anticipates the enemy\'s every move.';
@@ -4684,7 +4684,7 @@ class Officers{
 	/* InitialOrdersGamePhase::process: the scan a POST asks for ($postShip's analystScan claim, {a: ability, t: target id}), checked against the
 	   RELOADED $ship (the POST-side copy has no officers) and the reloaded gamedata $gd, the lock-on against the POST's EW - and written as one
 	   OffScan note on his post, read back at every later load (takeNote). One a turn. Initial Orders are committed once, so nothing replaces it. */
-	public static function saveAnalystScan($ship, $postShip, $gamedata, $gd): void{
+	public static function saveAnalystScan($ship, $postShip, TacGamedata $gamedata, $gd): void{
 		if (!TacGamedata::$officersPresent || !$ship || !$postShip || $ship instanceof FighterFlight) return;
 		$claim = $postShip->getAnalystScanClaim();
 		if (!is_array($claim) || !isset($claim['a'], $claim['t']) || (int)$ship->userid !== (int)$gamedata->forPlayer) return;
@@ -4773,7 +4773,7 @@ class Officers{
 	//BaseShip::stripForJson, from the turn an Expert Analyst of the viewer's team scans its arming: the refits on every system of this ship
 	//(user, play tests 4524/4525: weapons first, then all of them) - never a placed officer's row, which his officers scan shows through the
 	//officer payload
-	public static function refitRows($ship){
+	public static function refitRows(BaseShip $ship){
 		$rows = array();
 		foreach ($ship->systemEnhancements as $row){
 			if (!is_array($row) || !isset($row[0], $row[6]) || strpos((string)$row[0], self::ID_PREFIX) === 0) continue;
@@ -4908,7 +4908,7 @@ class Officers{
 	   "luck:dodge" or "luck:escape") - checked on the LOADED ship (that phase's process is handed the authoritative gamedata) and ARMED, not spent:
 	   one OffLuck note, read back as firing resolves (takeNote). It is spent only if it fires (planLuckyRolls, luckyEscape); an armed feat that
 	   never fires stays his. Refused: another player's ship, a C&C he is not posted in, a feat spent or any feat used this turn, a second arm. */
-	public static function saveLuckyArm($cnc, $gamedata, $ability): void{
+	public static function saveLuckyArm(ShipSystem $cnc, TacGamedata $gamedata, $ability): void{
 		if (!TacGamedata::$officersPresent || !is_object($cnc) || !in_array($ability, self::$luckyArms, true)) return;
 		$postShip = $cnc->getUnit();
 		if (!$postShip) return;
@@ -4931,7 +4931,7 @@ class Officers{
 	   (relative to his current direction of motion)": every heading points at some edge, and an open map has none, so the edge is not tested -
 	   the arc is (user ruling 2026-10-31); a base has no direction of motion and never may. 'range' is the range to the nearest such enemy
 	   anywhere, null when there is none ("success is automatic"). No client mirror: his team is sent the answer (settleLuckyDisengage). */
-	public static function luckyDisengageState($ship, $gamedata): array{
+	public static function luckyDisengageState($ship, TacGamedata $gamedata): array{
 		if (!empty($ship->base)) return array('ok' => false, 'range' => null, 'why' => 'a base cannot disengage');
 		$move = $ship->getLastMovement();
 		$heading = $move ? (int)$move->heading * 60 : 0;
@@ -4950,7 +4950,7 @@ class Officers{
 
 	/* An enemy that counts against his disengaging: another team's unit on the board (deployed, not destroyed - never terrain or a mine), armed (a
 	   weapon that is no ram or jump drive, not destroyed), not disabled, and with line of sight to his ship (Enormous units block it). */
-	private static function isLuckyFoe($ship, $unit, $gamedata): bool{
+	private static function isLuckyFoe($ship, $unit, TacGamedata $gamedata): bool{
 		if ($unit === $ship || (int)$unit->team === (int)$ship->team || $unit->isTerrain() || !empty($unit->mine) || $unit->isDestroyed()) return false;
 		if (!self::isOnField($unit, $gamedata, (int)$gamedata->turn)) return false;
 		if (!($unit instanceof FighterFlight) && $unit->isDisabled()) return false; //BaseShip::isDisabled reads a flight's missing C&C as disabled
@@ -5143,7 +5143,7 @@ class Officers{
 	}
 
 	//an order that rolls a to-hit die at a unit this turn and has not rolled yet - not an interception, a declaration, a log line or a jump drive
-	private static function rollsAtUnit($fire, $weapon, $gamedata){
+	private static function rollsAtUnit($fire, $weapon, TacGamedata $gamedata){
 		if ((int)$fire->turn !== (int)$gamedata->turn || (int)$fire->rolled > 0) return false;
 		if ($fire->type === 'intercept' || $fire->type === 'selfIntercept' || $fire->type === 'prefiring') return false;
 		if (Firing::isDeclarationOnly($fire) || Firing::isHyperspaceLogOrder($fire)) return false;
@@ -5152,7 +5152,7 @@ class Officers{
 	}
 
 	//his ship's own shots this turn, as Firing::fireWeapons' ship pass gathers them (never the ram, resolved before it; a destroyed gun's only if ballistic), in resolution order
-	private static function luckyVolley($ship, $gamedata){
+	private static function luckyVolley($ship, TacGamedata $gamedata){
 		$orders = array();
 		foreach ($ship->getAllFireOrders($gamedata->turn) as $fire){
 			$weapon = $ship->getSystemById($fire->weaponid);
@@ -5165,7 +5165,7 @@ class Officers{
 	}
 
 	//every shot another team aims at $ship this turn - ships', fighters' and rams (a ram rolls its own to-hit die in Weapon::fire), in resolution order
-	private static function luckyIncoming($ship, $gamedata){
+	private static function luckyIncoming($ship, TacGamedata $gamedata){
 		$orders = array();
 		foreach ($gamedata->ships as $shooter){
 			if ((int)$shooter->team === (int)$ship->team) continue;
@@ -5205,7 +5205,7 @@ class Officers{
 	   and roll again. He is, however, stuck with whatever is rolled on the second attempt" - his volley's to-hit dice rolled; when the worth of the
 	   hits they score comes below LUCKY_REROLL_BELOW_PCT of the volley's expected worth (every die's chance times its hit's worth - luckyDice), every
 	   die is rolled again and the second set stands, the feat spent and told in the log. Otherwise the first set stands and the feat is still his. */
-	private static function planReroll($ship, $i, $gamedata, $turn): void{
+	private static function planReroll($ship, $i, TacGamedata $gamedata, $turn): void{
 		$plan = array();
 		foreach (self::luckyVolley($ship, $gamedata) as $fire){
 			list($needed, $worth) = self::luckyDice($ship->getSystemById($fire->weaponid), $fire);
@@ -5235,7 +5235,7 @@ class Officers{
 	/* Feat 2 as SURE SHOT, ARMED: one of his own dice altered "to any number desired" - his volley's to-hit dice rolled, and of its misses the one whose
 	   hit is worth most (luckyDice; the first to resolve on a tie) set to LUCKY_SURE_ROLL, a hit - "to guarantee the location of a called shot" a
 	   called shot among them. Spent, and told in the log, when that shot rolls (toHitRoll). A volley with no miss a 1 would turn leaves it his. */
-	private static function planSureShot($ship, $i, $gamedata, $turn): void{
+	private static function planSureShot($ship, $i, TacGamedata $gamedata, $turn): void{
 		$best = null;
 		foreach (self::luckyVolley($ship, $gamedata) as $fire){
 			list($needed, $worth) = self::luckyDice($ship->getSystemById($fire->weaponid), $fire);
@@ -5257,7 +5257,7 @@ class Officers{
 	   shooters' own luck (planLuckyRolls - a die not rolled ahead yet is rolled now). Of the hits, the one worth most (luckyDice; the first to resolve
 	   on a tie) is set to LUCKY_DODGE_ROLL, a miss - never one that needed that much anyway, nor a die another Lucky Captain's luck has changed already
 	   (a Sure Shot's: "alter one die roll" - each die once). Spent, and told in the log, when that shot rolls (toHitRoll); none hitting leaves it his. */
-	private static function planDodge($ship, $i, $gamedata, $turn, $rams): void{
+	private static function planDodge($ship, $i, TacGamedata $gamedata, $turn, $rams): void{
 		$best = null;
 		foreach (self::luckyIncoming($ship, $gamedata) as $fire){
 			$shooter = $gamedata->getShipById($fire->shooterid);
@@ -5279,7 +5279,7 @@ class Officers{
 	}
 
 	//a Sure Shot's or Dodge's die, as its shot rolls it: the feat spent and told
-	private static function spendAlteredDie(array $alter, $fireOrder): void{
+	private static function spendAlteredDie(array $alter, FireOrder $fireOrder): void{
 		$gamedata = self::$luckGamedata;
 		if ($gamedata === null) return;
 		$ship = $alter['ship'];
@@ -5319,7 +5319,7 @@ class Officers{
 	}
 
 	//is an officer of $ship serving in $system on $turn (a fighter officer never rolls a kill)
-	private static function officerServesIn($ship, $system, $turn): bool{
+	private static function officerServesIn(BaseShip $ship, ShipSystem $system, $turn): bool{
 		foreach ($ship->getOfficers() as $entry){
 			if ((int)$entry['post'] === (int)$system->id && !self::isFighterOfficer($entry['id']) && self::serves($entry, $turn)) return true;
 		}
@@ -5330,7 +5330,7 @@ class Officers{
 
 	//a Lucky Captain's line in the combat log: the War Leader's clothes - a log line on his ship's own RammingAttack, at itself, rolled 1, no shot
 	//([[howto_create_fire_orders]]); Firing::isHyperspaceLogOrder keeps one written as Initial Orders close out of the firing
-	private static function luckyLine($ship, $turn, $text): void{
+	private static function luckyLine($ship, $turn, string $text): void{
 		$ram = $ship->getSystemByName('RammingAttack');
 		if (!$ram) return;
 		$order = new FireOrder(-1, 'normal', $ship->id, $ship->id, $ram->id, -1, (int)$turn, 1, 0, 1, 0, 0, 0, 0, 0, self::LUCKY_LOG_CLASS, 10000);
@@ -5422,7 +5422,7 @@ class Officers{
 	   (damageReceivedOnTurn - which also counts pre-battle damage, as it does for Self Repair). A negative
 	   DamageEntry, as Self Repair writes, that never "undestroys". ⚠️ MIRROR of SelfRepair::
 	   criticalPhaseEffects' step 1, without its +10 for a destroyed system, which he may not touch. */
-	private static function repairBoxes($ship, $turn, $boxes): void{
+	private static function repairBoxes($ship, $turn, int $boxes): void{
 		$queue = array();
 		foreach ($ship->systems as $system){
 			if ($system->repairPriority < 1 || $system->isDestroyed($turn)) continue;
@@ -5480,7 +5480,7 @@ class Officers{
 			|| ($system instanceof Engine) || ($system instanceof Structure);
 	}
 
-	private static function saveSpent($ship): bool{
+	private static function saveSpent(BaseShip $ship): bool{
 		$saves = $ship->getOfficerSaves();
 		return isset($saves['OFF_SCAV']);
 	}
@@ -5609,7 +5609,7 @@ class Officers{
 	   Several Expert Pilots (Stage 18): every one whose craft leaves goes - their crafts first, so they land
 	   in the new row's first crafts, its row bought at their count, and one OffMoved note on each one's craft.
 	   Returns whether anyone moved. Their cost follows them through shareWithCraft, which the callers apply. */
-	public static function followFighter($source, $target, array &$crafts, $gamedata): bool{
+	public static function followFighter($source, $target, array &$crafts, TacGamedata $gamedata): bool{
 		if (!($source instanceof FighterFlight) || !($target instanceof FighterFlight)) return false;
 		$travelling = self::travellingOfficers($source, $crafts, $gamedata->turn);
 		if (empty($travelling)) return false;
@@ -5714,7 +5714,7 @@ class Officers{
 	}
 
 	//the picks the rows have used: every round bought of a type that may be picked, at most N
-	private static function ballisticPicksUsed($ship){
+	private static function ballisticPicksUsed(BaseShip $ship){
 		$types = self::paidPickTypes($ship);
 		$used = 0;
 		foreach ($ship->enhancementOptions as $entry){
@@ -5784,7 +5784,7 @@ class Officers{
 	}
 
 	//one more round on the unit's row for this offer - or the offer appended with a count of 1, on a list without it
-	private static function addAmmoRound($ship, array $offer): void{
+	private static function addAmmoRound(BaseShip $ship, array $offer): void{
 		foreach ($ship->enhancementOptions as $i => $entry){
 			if (isset($entry[0]) && $entry[0] === $offer[0]){
 				$ship->enhancementOptions[$i][2] = max(0, (int)$entry[2]) + 1;
@@ -6003,7 +6003,7 @@ class Officers{
 	/* What the hull's own offer of a ship-level row costs (the Improved Reactor, the Jump Accelerator) - off a fresh blueprint, never the
 	   client's row, whose price a POST-side ship carries as sent. One per class and request. */
 	private static $quartermasterOffers = array();
-	private static function quartermasterOfferPrice($ship, $id){
+	private static function quartermasterOfferPrice(BaseShip $ship, $id){
 		$class = get_class($ship);
 		if (!isset(self::$quartermasterOffers[$class])){
 			$blueprint = new $class(-1, -1, 'offers', -1);
@@ -6071,7 +6071,7 @@ class Officers{
 	}
 
 	//the systems that could take $id as his free refit at the commit: offered it, not destroyed, without it already (Hardened Armour: his kind)
-	private static function quartermasterSites($ship, $id, array $rows, array $destroyed){
+	private static function quartermasterSites(BaseShip $ship, $id, array $rows, array $destroyed){
 		$taken = array();
 		foreach ($rows as $row) if ((string)$row[0] === $id) $taken[(int)$row[6]] = true;
 		$sites = array();
@@ -6464,7 +6464,7 @@ class Officers{
 	   the carrier, an automatic hit ('TerrainCrash', as the failed attachments' rams - Firing::createFailedAttachRamOrders) whose return damage
 	   lands on his craft, persisted before it resolves so its damage links to it, and resolved now. The rest of the flight breaks off: the dock
 	   then finds no landing (redlineLandingHolds). */
-	private static function redlineCrash($carrier, $flight, $roll, $excess, $gamedata, $dbManager): void{
+	private static function redlineCrash($carrier, $flight, $roll, $excess, TacGamedata $gamedata, ?DBManager $dbManager): void{
 		$craft = self::redlineCrashCraft($flight, (int)$gamedata->turn);
 		if ($craft === null) return;
 		$ram = null;
@@ -6488,7 +6488,7 @@ class Officers{
 	/* "...and all other fighters in the fight break off": every dock order this turn naming the flight is withdrawn, from every hangar of every
 	   ship. Withdrawn, not left to the end-of-turn dock to refuse (it would - HangarOps::canApproachCarrier, on both dock paths): a refusal files a
 	   'Hangar dock failed' note, and a break-off is no failed dock. */
-	private static function breakOffDocks($flight, $gamedata): void{
+	private static function breakOffDocks($flight, TacGamedata $gamedata): void{
 		foreach ($gamedata->ships as $ship){
 			if ($ship instanceof FighterFlight) continue;
 			foreach ($ship->systems as $hangar){
@@ -6504,7 +6504,7 @@ class Officers{
 	/* A landing beyond the tolerance that holds: its roll in the combat log - a log line wearing a fire order's clothes ([[howto_create_fire_orders]]),
 	   HangarEscape's shape: on his craft's Ramming Attack, at its own flight, rolled = the d20, no shot, so no damage links to it. In
 	   weaponManager.doShortLogText, its sentence continues the "FIRE: <flight>" header with "'s"; in combatLog.STANDALONE_LOG_KINDS. */
-	private static function redlineLandingLog($carrier, $flight, $roll, $excess, $gamedata): void{
+	private static function redlineLandingLog($carrier, $flight, $roll, $excess, TacGamedata $gamedata): void{
 		$craft = self::redlineCrashCraft($flight, (int)$gamedata->turn);
 		if ($craft === null) return;
 		$ram = null;
@@ -6593,7 +6593,7 @@ class Officers{
 	   once he is lost, all shunting stops). Each of a weapon's shots is a gun, in the total and in the divisor alike: two of six Frazi's Particle
 	   Guns off = 44/12 -> 4 (confirmed by the user after play test 4526; FV switches a paired gun off whole - half of one is not offered, plan
 	   §9.43). 0 with nothing switched off. ⚠️ MIRROR PAIR with officers.shuntPoints (JS). */
-	public static function shuntPoints($flight, $turn): int{
+	public static function shuntPoints(BaseShip $flight, $turn): int{
 		if (self::electricianIndex($flight, $turn) === null) return 0;
 		$guns = 0;
 		$total = 0;

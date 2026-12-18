@@ -84,7 +84,7 @@ class NonCombatant
     /* Where $escort should stand at this turn's Fire phase, as $unit (the non-combatant deciding) sees it: where it ended, once it has
        moved (or was decided earlier in this activation - MoveDecider stands it there); else a turn straight on (AIView::straightOn - as
        atFireTime stands the bot's own units; a teammate's too here), or where it stands for one that will not move. */
-    public static function escortHex(AIView $view, $escort, $unit)
+    public static function escortHex(AIView $view, $escort, BaseShip $unit)
     {
         if ($view->hasMoved($escort, $unit)) return $escort->getHexPos();
         $row = AIView::straightOn($escort, $view->turn);

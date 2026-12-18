@@ -92,7 +92,7 @@ class EdjdAbduction
         }
     }
 
-    private static function resolveTarget($target, $declarations, $prior, $gamedata): void
+    private static function resolveTarget($target, $declarations, $prior, TacGamedata $gamedata): void
     {
         $turn = (int)$gamedata->turn;
 
@@ -203,7 +203,7 @@ class EdjdAbduction
        destroyed as a HyperspaceJump), which is the rule's "as if it had left the game of its own accord".
        Units stowed INSIDE it go with their carrier by the existing carrier-jump handling; attached ones
        have to be taken explicitly, exactly as Movement::resolveJumpOuts takes them. */
-    private static function abduct($target, $shooter, $gamedata): void
+    private static function abduct($target, $shooter, TacGamedata $gamedata): void
     {
         Movement::applyJumpOut($target, $gamedata,
             " is dragged into hyperspace by " . self::link($shooter) . "'s Extra-Dimensional Jump Drive.");
@@ -217,7 +217,7 @@ class EdjdAbduction
         }
     }
 
-    private static function writeNote($declaration, $target, $halves, $cost, $since, $anchor, $gamedata): void
+    private static function writeNote($declaration, $target, $halves, $cost, $since, bool $anchor, TacGamedata $gamedata): void
     {
         $engine = $declaration['engine'];
         $engine->addIndividualNote(new IndividualNote(
@@ -285,7 +285,7 @@ class EdjdAbduction
        intact (its own boxes and its section, this turn) and powered, and the unit is not jumping out -
        a Walker drive's boost IS its jump, and it cannot pour the same power into two things. Shared with
        JumpEngine::rollAbductionJumpFailure, which is what defines "active" for the detonation roll. */
-    public static function isDriveWorking($ship, $engine, $gamedata): bool
+    public static function isDriveWorking($ship, $engine, TacGamedata $gamedata): bool
     {
         $turn = (int)$gamedata->turn;
         if (!$ship || $ship instanceof FighterFlight) return false;
@@ -302,7 +302,7 @@ class EdjdAbduction
     /* Why a declaration is CANCELLED, or null: its drive was destroyed (its own boxes, or its section this
        turn) or is offline. A whole ship destroyed is not reported here - its wreck says enough - and a unit
        jumping out is simply not working (isDriveWorking), the client having withdrawn the order already. */
-    private static function getCancellationReason($ship, $engine, $gamedata): ?string
+    private static function getCancellationReason($ship, $engine, TacGamedata $gamedata): ?string
     {
         $turn = (int)$gamedata->turn;
         if (!$ship || $ship->isDestroyed()) return null;
@@ -320,7 +320,7 @@ class EdjdAbduction
        on terrain) and which is a real price, since a Walker's EW is a real budget. The field condition
        is where terrain actually differs, and the difference lives in isInConnectedField: a multi-hex
        unit needs its WHOLE footprint covered, not its centre hex. */
-    private static function getConditionBlock($ship, $target, $gamedata): ?string
+    private static function getConditionBlock($ship, $target, TacGamedata $gamedata): ?string
     {
         if (!self::isInConnectedField($ship, $target, $gamedata)){
             //"end its movement" is meaningless for a rock, and a moon fails this on ONE uncovered hex.
@@ -355,7 +355,7 @@ class EdjdAbduction
        the same answer as before for every single-hex target (the old early exit was an optimisation, not
        a rule) and the whole of the multi-hex rule for terrain. A footprint hex inside a DISCONNECTED field
        of the same team is still a miss: only popped hexes count, and only reachable hexes are popped. */
-    public static function isInConnectedField($ship, $target, $gamedata): bool
+    public static function isInConnectedField($ship, $target, TacGamedata $gamedata): bool
     {
         $hexes   = $gamedata->edfHexes;
         $sources = $gamedata->edfSources;

@@ -633,7 +633,7 @@ class Weapon extends ShipSystem
 	}
 
 	//when intercepting shot directed at another ship - can the weapon do it? (called if $freeintercept == true && $freeinterceptspecial == true)
-	public function canFreeInterceptShot($gd, $fire, $shooter, $target, $interceptingShip, $firingweapon): bool
+	public function canFreeInterceptShot(?TacGamedata $gd, FireOrder $fire, $shooter, $target, $interceptingShip, $firingweapon): bool
 	{
 		return false;
 	}
@@ -1254,7 +1254,7 @@ class Weapon extends ShipSystem
      * iterated nor serialised. */
     const FULLY_CHARGED_HULL_CLASSES = array('Wanderer');
 
-    public static function hullStartsFullyCharged($ship): bool
+    public static function hullStartsFullyCharged(BaseShip $ship): bool
     {
         if (!$ship || !isset($ship->phpclass)) return false;
         return in_array($ship->phpclass, self::FULLY_CHARGED_HULL_CLASSES, true);
@@ -1687,7 +1687,7 @@ public function getFullStartLoading(): WeaponLoading
         return -self::TAIL_GUN_PENALTY;
     }
 
-    protected function craftFiresOtherWeapon($flight, $turn): bool{
+    protected function craftFiresOtherWeapon(BaseShip $flight, int|float|null $turn): bool{
         $craft = $flight->getFighterBySystem($this->id);
         if ($craft === null) return false;
         foreach ($craft->systems as $system){
@@ -3065,7 +3065,7 @@ public function getFullStartLoading(): WeaponLoading
       damage() then allocates on the phantom and its own mirror is a no-op, since a phantom has no
       phantom of its own. Fire-order state is saved and restored exactly as the mirror does it, for
       the same reason: the order is one shared object that is later persisted.*/
-    protected function fireChameleonPhantomOnly($target, $shooter, $fireOrder, $pos, $gamedata): void{
+    protected function fireChameleonPhantomOnly($target, $shooter, FireOrder $fireOrder, $pos, TacGamedata $gamedata): void{
         $phantom = $target->chameleonPhantom;
         if ($phantom === null) return;          //no sheet built (POST-side rebuild): the shot simply misses
         if ($phantom->isDestroyed()) return;
@@ -3335,7 +3335,7 @@ throw new Exception("getSystemArmourAdaptive! $ss");	*/
        Bolters, the Nexus Enhanced Plasmas and Charged Plasma Guns, the Nexus Heavy Plasma Charge). A plasma shot from a
        ship with a serving Expert Plasma Scientist (OFFICERS_PLAN.md Stage 12) ignores its first two hexes - behind the
        static, so every other shot pays one read. */
-    protected function getRangeDamageDistance(BaseShip $shooter, OffsetCoordinate $sourcePos, BaseShip $target): int|float
+    protected function getRangeDamageDistance(BaseShip $shooter, OffsetCoordinate $sourcePos, int|float|BaseShip $target): int|float
     {
         $dis = mathlib::getDistanceHex($sourcePos, $target);
         if (TacGamedata::$officersPresent && $this->weaponClass === 'Plasma' && $shooter instanceof BaseShip) {
@@ -3355,7 +3355,7 @@ throw new Exception("getSystemArmourAdaptive! $ss");	*/
 
     /*returns modified damage, NOT damage modifier*/
     /*this is different function that getDamageMod of unit!*/
-    protected function getDamageMod(int|float|null $damage, ?BaseShip $shooter, int|BaseShip|null $target, OffsetCoordinate|ShipSystem|null $pos, TacGamedata $gamedata)
+    protected function getDamageMod(int|float|null $damage, ?BaseShip $shooter, int|float|BaseShip|null $target, OffsetCoordinate|ShipSystem|null $pos, TacGamedata $gamedata)
     {               
         $damage = $damage - $damage * $this->dp; //$dp is fraction of shot that gets wasted!
 
@@ -3609,7 +3609,7 @@ full Advanced Armor effects (by rules) for reference:
 	 * value EXCLUDES the EXT_AMMO bonus because setEnhancementsShip re-adds it
 	 * on every load, exactly as fire() persists it. No carrier ammo cost in
 	 * this first pass (matter-weapon rounds are free to replace). */
-	public function whileDocked($flight, $carrier, $hangar, $gamedata){
+	public function whileDocked($flight, BaseShip $carrier, ShipSystem $hangar, TacGamedata $gamedata){
 		if ((int)$this->reloadable <= 0) return;
 		if (!isset($this->ammunition)) return;
 		if ($this->isDestroyed($gamedata->turn)) return;

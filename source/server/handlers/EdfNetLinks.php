@@ -98,7 +98,7 @@ class EdfNetLinks
      *                           only: this method returns hexes, it does not add them.
      * @return array             array of array('q','r','team','shipId'), possibly empty.
      */
-    public static function resolve($gamedata, array $nets, array $edfHexes)
+    public static function resolve(TacGamedata $gamedata, array $nets, array $edfHexes)
     {
         self::$refusals = array();              //per-load, self-clearing - see the property
 
@@ -184,7 +184,7 @@ class EdfNetLinks
      * to-hit penalty off the published map, so "the corridor moved" reads as "the client's
      * predicted hit chance disagrees with the dice".
      */
-    private static function pickCorridor($gamedata, $a, $b, $team, array &$coverage, &$occupancy)
+    private static function pickCorridor(TacGamedata $gamedata, $a, $b, $team, array &$coverage, &$occupancy)
     {
         $candidates = self::corridorCandidates($a, $b);
         if (empty($candidates)) return array();          //adjacent or same hex: nothing between
@@ -460,7 +460,7 @@ class EdfNetLinks
        The same three exclusions setEdfHexes() applies to field SOURCES apply to the units this
        counts: a destroyed unit, one still in hyperspace and one with no position are not
        standing in any corridor. */
-    private static function buildOccupancy($gamedata)
+    private static function buildOccupancy(TacGamedata $gamedata)
     {
         $occupancy = array();
 

@@ -298,7 +298,7 @@ class Posture
        within reach: the largest size class (Enormous, capital, HCV, MCV, LCV) with a unit the flight could reach within
        AIConfig::RAM_QUARRY_TURNS turns (both flying their hardest - PowerDecider::maxMove), or the largest there is when none is that
        near. The units of that class; mines and terrain are never quarry. */
-    public static function ramQuarry($flight, array $enemies)
+    public static function ramQuarry(BaseShip $flight, array $enemies)
     {
         $ships = array();
         $flights = array();

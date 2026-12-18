@@ -121,7 +121,7 @@
         public string $weaponClass = "Laser";
         public bool $uninterceptable = true; // This is a laser
 
-		public function setSystemDataWindow($turn): void{
+		public function setSystemDataWindow(int|float|null $turn): void{
 		parent::setSystemDataWindow($turn);
 			$this->data["Special"] = 'Uninterceptable and can intercept.'; 
 		}
@@ -601,7 +601,7 @@ class CWIonCannon extends Weapon{
 	public string $damageType = "Standard"; //(first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
 	public string $weaponClass = "Electromagnetic"; //(first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!
 
-	public function setSystemDataWindow($turn): void{
+	public function setSystemDataWindow(int|float|null $turn): void{
 		parent::setSystemDataWindow($turn);
 		if (!isset($this->data["Special"])) {
 			$this->data["Special"] = '';
@@ -629,7 +629,7 @@ class CWIonCannon extends Weapon{
 //	}
 	
 		
-	protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder): void{
+	protected function onDamagedSystem(BaseShip $ship, ShipSystem $system, $damage, $armour, TacGamedata $gamedata, FireOrder $fireOrder): void{
 		$crit = null;
 		
 		if (!WeaponEM::isTargetEMResistant($ship,$system)){ //no effect at all vs Advanced Armor
@@ -816,7 +816,7 @@ class CWShield extends Shield implements DefensiveSystem{
         return $output;
     }
 	
-    public function setSystemDataWindow($turn): void{
+    public function setSystemDataWindow(int|float|null $turn): void{
 		parent::setSystemDataWindow($turn);
 		//$this->output = $this->baseOutput + $this->getBoostLevel($turn); //handled in front end
 //		$this->data["Basic Strength"] = $this->baseOutput;    

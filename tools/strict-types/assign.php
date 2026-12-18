@@ -59,7 +59,7 @@ function stAccepts(array $classes, string $type, string $kind): bool
    'keep' => true (the write cannot change the property's kind: a by-ref helper that only rewrites elements in place),
    'why' => one line. A hint that no longer matches a site is listed by apply.php (stale: the line moved). */
 const SITE_HINTS = [
-    'source/server/model/ships/ShipClasses.php:1191:name' => ['recv' => null, 'why' => "\$disguised is the stdClass BaseShip::stripForJson() builds for the phantom sheet, not a ship object"],
+    'source/server/model/ships/ShipClasses.php:1192:name' => ['recv' => null, 'why' => "\$disguised is the stdClass BaseShip::stripForJson() builds for the phantom sheet, not a ship object"],
     'source/server/ai/deciders/BoostDecider.php:231:minDamage' => ['keep' => true, 'why' => "same-named copy from AIView::boosted(), a clone of the same weapon"],
     'source/server/ai/deciders/BoostDecider.php:231:maxDamage' => ['keep' => true, 'why' => "same-named copy from AIView::boosted(), a clone of the same weapon"],
     'source/server/ai/deciders/BoostDecider.php:231:minDamageArray' => ['keep' => true, 'why' => "same-named copy from AIView::boosted(), a clone of the same weapon"],
@@ -110,6 +110,16 @@ final class StAssign
     /** mlc (own function or method name, '__construct' for `new`) => [position => true, '*' => true for a by-reference variadic]:
         the parameters some own declaration of that name takes by reference (a call to one passes that argument by reference) */
     private array $byRefPos = [];
+    /* Batch 24, parameter inference from call sites (inferParam): the call sites ([call node, ctx]), per own key the
+       sites whose resolution reaches it, per name the unknown-receiver sites (they reach every method of that name),
+       method names some call could not resolve, and every string literal (a method named in a string may be called
+       dynamically: callbacks, call_user_func, `self::$method()`). */
+    private array $callSites = [];
+    private array $argSites = [];
+    private array $argSitesStar = [];
+    private array $unresolvedName = [];
+    private array $strNames = [];
+    private ?array $externalNames = null;
 
     public function __construct(private array $classes, private array $children, private array $fev, array $asts)
     {
@@ -181,6 +191,7 @@ final class StAssign
         }
         $where = self::rel($file) . ':' . $n->getStartLine(); // the site key of the write-site evidence (instrument.php)
         $ctx = [$class, $fn];
+        if ($n instanceof Scalar\String_) { $v = strtolower(trim($n->value)); $this->strNames[$v] = true; if (($cp = strrpos($v, '::')) !== false) $this->strNames[substr($v, $cp + 2)] = true; }
         if ($n instanceof Expr\Assign || $n instanceof Expr\AssignOp || $n instanceof Expr\AssignRef) {
             $this->target($n->var, $n, $ctx, $where);
         } elseif ($n instanceof Expr\PreInc || $n instanceof Expr\PostInc || $n instanceof Expr\PreDec || $n instanceof Expr\PostDec) {
@@ -335,6 +346,20 @@ final class StAssign
     private function call(Expr $c, array $ctx, string $where): void
     {
         $targets = $this->resolve($c, $ctx);
+        if (!$c instanceof Expr\FuncCall) { // batch 24: sites for inferParam
+            $nm = $c instanceof Expr\New_ ? '__construct' : ($c->name instanceof Node\Identifier ? strtolower($c->name->toString()) : null);
+            if ($nm !== null) {
+                if (!$targets) $this->unresolvedName[$nm] = true;
+                $sid = count($this->callSites);
+                $this->callSites[] = [$c, $ctx];
+                $star = false;
+                foreach ($targets as $t) {
+                    if ($t[0] !== 'own' || $t[2] === null) continue;
+                    if (!empty($t[4])) $star = true; else $this->argSites[$t[2]][] = $sid;
+                }
+                if ($star) $this->argSitesStar[$nm][] = $sid;
+            }
+        }
         foreach ($c->args as $i => $a) {
             if (!$a instanceof Node\Arg || $a->unpack) continue;
             $byRef = false;
@@ -621,6 +646,56 @@ final class StAssign
         override that can run must have one) and built-ins with a declared return type; arithmetic, ternary, coalesce,
         match and clone over parts that are themselves certain. Null when any part is uncertain (locals, array reads,
         untyped calls, properties of other objects): the method stays untyped. */
+    /** Batch 24: the kinds a parameter of a method with no evidence takes, from its call sites: every site that can reach
+        it resolved (own resolution, overrides, unknown receivers by name) and its argument at $i certain
+        (certainKinds) at every one. Returns the kinds, or a skip reason (string). The default is added by the caller. */
+    public function inferParam(string $key, string $mlc, int $i, bool $hasDefault): array|string
+    {
+        if (str_starts_with($mlc, '__')) return 'constructor or magic method';
+        if (isset($this->strNames[$mlc])) return 'named in a string literal';
+        if ($this->externalNames === null) $this->externalNames = self::externalCallNames();
+        if (isset($this->externalNames[$mlc])) return 'called outside source/server';
+        if (isset($this->unresolvedName[$mlc])) return 'unresolved call site';
+        $sites = array_unique(array_merge($this->argSites[$key] ?? [], $this->argSitesStar[$mlc] ?? []));
+        if (!$sites) return 'no call site';
+        $out = [];
+        foreach ($sites as $sid) {
+            [$c, $ctx] = $this->callSites[$sid];
+            if ($c instanceof Expr\New_ || (!$c instanceof Expr\FuncCall && $c->isFirstClassCallable())) return 'dynamic call';
+            foreach ($c->args as $j => $a) {
+                if (!$a instanceof Node\Arg) return 'dynamic call';
+                if ($j <= $i && ($a->unpack || $a->name !== null)) return 'unpacked or named argument';
+            }
+            $a = $c->args[$i] ?? null;
+            if ($a === null) { if (!$hasDefault) return 'missing argument'; continue; }
+            $x = $this->certainKinds($a->value, $ctx);
+            if ($x === null) return 'uncertain argument';
+            $out += $x;
+        }
+        return $out ?: 'only defaults';
+    }
+
+    /** Method names called (`->m(` / `::m(`) or named in a string in the PHP outside source/server (source/public pages, scripts). */
+    private static function externalCallNames(): array
+    {
+        $root = dirname(__DIR__, 2) . '/source';
+        $out = [];
+        $it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS));
+        foreach ($it as $f) {
+            if ($f->getExtension() !== 'php' || str_starts_with($f->getPathname(), $root . '/server/')) continue;
+            $toks = token_get_all(file_get_contents($f->getPathname()));
+            $prev = null;
+            foreach ($toks as $t) {
+                if (!is_array($t)) { $prev = $t; continue; }
+                if ($t[0] === T_WHITESPACE || $t[0] === T_COMMENT || $t[0] === T_DOC_COMMENT) continue;
+                if ($t[0] === T_STRING && is_array($prev) && in_array($prev[0], [T_OBJECT_OPERATOR, T_NULLSAFE_OBJECT_OPERATOR, T_DOUBLE_COLON], true)) $out[strtolower($t[1])] = true;
+                if ($t[0] === T_CONSTANT_ENCAPSED_STRING) { $v = strtolower(trim(substr($t[1], 1, -1))); $out[$v] = true; if (($cp = strrpos($v, '::')) !== false) $out[substr($v, $cp + 2)] = true; }
+                $prev = $t;
+            }
+        }
+        return $out;
+    }
+
     public function certainKinds(?Expr $e, array $ctx, int $depth = 0): ?array
     {
         if ($e === null || $depth > 12) return null;

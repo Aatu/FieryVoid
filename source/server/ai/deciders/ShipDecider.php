@@ -389,7 +389,7 @@ class ShipDecider
        claims standing), at the facing nearest its heading in that puts a claw on arc to the quarry (AIView::onArc). ShipMover::
        enumerateToward, BOARD_AIMED_PLANS a goal; a goal the search already reached (the hex, the way in and the facing) is not asked again.
        $until (CPU seconds, null = no budget): nothing more is asked once this turn's judging time is spent. */
-    private static function grappleSearch(AIView $view, ShipMover $mover, $ship, array $context, array $plans, OffsetCoordinate $start, $until = null)
+    private static function grappleSearch(AIView $view, ShipMover $mover, BaseShip $ship, array $context, array $plans, OffsetCoordinate $start, $until = null)
     {
         $reached = array(); //"q,r<q,r|facing": each plan's end, the hex it came in from and its facing
         foreach ($plans as $plan) {
@@ -1805,7 +1805,7 @@ class ShipDecider
     /* Would $mine, on $ship where it stands now, attack a craft on $hex? PulsarMine::checkTargetConditions: within the mine's range (2),
        in its arc - the bearing taken as dead ahead (0) when the craft shares the ship's hex - and a clear line. (Public for
        tests/ai/gravityNetHarness.php, which holds it to the engine's own attacks.) */
-    public static function pulsarReaches(AIView $view, $ship, Weapon $mine, OffsetCoordinate $hex): bool
+    public static function pulsarReaches(AIView $view, BaseShip $ship, Weapon $mine, OffsetCoordinate $hex): bool
     {
         $from = $ship->getHexPos();
         $distance = $from->distanceTo($hex);

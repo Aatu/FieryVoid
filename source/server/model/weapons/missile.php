@@ -128,7 +128,7 @@ class MissileLauncher extends Weapon{
     }
 
     
-    public function testCritical($ship, $gamedata, $crits, $add = 0){ //add testing for ammo explosion!
+    public function testCritical($ship, TacGamedata $gamedata, $crits, $add = 0){ //add testing for ammo explosion!
         $explodes = false;
 
         $roll = Dice::d(20);
@@ -174,7 +174,7 @@ class MissileLauncher extends Weapon{
         }
     }
     
-    public function addMissileCritOnSelf($shipid, $phpclass, $gamedata): void{
+    public function addMissileCritOnSelf($shipid, string $phpclass, TacGamedata $gamedata): void{
         $crit = new $phpclass(-1, $shipid, $this->id, $phpclass, $gamedata->turn);
         $crit->updated = true;
         $this->criticals[] =  $crit;
@@ -500,7 +500,7 @@ class FighterMissileRack extends MissileLauncher
      * path fire() uses). The pool-spend side rides on Stage 15's hangarOrdReserve
      * note via drawReload's mutation on the primary hangar's $reloadPoolSpent.
      */
-    public function whileDocked($flight, $carrier, $hangar, $gamedata): void{
+    public function whileDocked($flight, BaseShip $carrier, ShipSystem $hangar, TacGamedata $gamedata): void{
         if (!($flight instanceof FighterFlight)) return;
         if ($this->isDestroyed($gamedata->turn)) return;
         //$this->getUnit() returns the FighterFlight, not the parent Fighter
@@ -900,7 +900,7 @@ class MultiMissileLauncher extends Weapon{
 	*/
     
     
-    public function testCritical($ship, $gamedata, $crits, $add = 0){ //add testing for ammo explosion!
+    public function testCritical($ship, TacGamedata $gamedata, $crits, $add = 0){ //add testing for ammo explosion!
         $explodes = false;
         $roll = Dice::d(20);
         if ($roll >= $this->rackExplosionThreshold) $explodes = true;
@@ -936,7 +936,7 @@ class MultiMissileLauncher extends Weapon{
         }
     }
     
-    public function addMissileCritOnSelf($shipid, $phpclass, $gamedata): void{
+    public function addMissileCritOnSelf($shipid, string $phpclass, TacGamedata $gamedata): void{
         $crit = new $phpclass(-1, $shipid, $this->id, $phpclass, $gamedata->turn);
         $crit->updated = true;
         $this->criticals[] =  $crit;
@@ -1059,7 +1059,7 @@ class MultiBombRack extends Weapon{
 		$this->maxDamageArray[$this->firingMode] = $this->maxDamage;
 	}
     
-	public function setSystemDataWindow($turn): void{
+	public function setSystemDataWindow(int|float|null $turn): void{
 		$this->data["Range"] = $this->range . '/' . $this->distanceRange;
 		$this->data["Special"] = 'Multiple munitions, no ammo limits. May explode when damaged.';
 		$this->data["Special"] .= '<br>Munitions besides Basic: Flash (damage in Flash mode).';
@@ -1067,7 +1067,7 @@ class MultiBombRack extends Weapon{
 		parent::setSystemDataWindow($turn);
         }
     
-    public function isInDistanceRange($shooter, $target, $fireOrder): bool{
+    public function isInDistanceRange($shooter, $target, FireOrder $fireOrder): bool{
         $movement = $shooter->getLastTurnMovement($fireOrder->turn);    
         if(mathlib::getDistanceHex($movement->position,  $target) > $this->distanceRange)
         {
@@ -1078,7 +1078,7 @@ class MultiBombRack extends Weapon{
     }
     
     
-    public function testCritical($ship, $gamedata, $crits, $add = 0){ //add testing for ammo explosion!
+    public function testCritical($ship, TacGamedata $gamedata, $crits, $add = 0){ //add testing for ammo explosion!
         $explodes = false;
         $roll = Dice::d(20);
         if ($roll >= $this->rackExplosionThreshold) $explodes = true;
@@ -1113,7 +1113,7 @@ class MultiBombRack extends Weapon{
         }
     }
     
-    public function addMissileCritOnSelf($shipid, $phpclass, $gamedata): void{
+    public function addMissileCritOnSelf($shipid, string $phpclass, TacGamedata $gamedata): void{
         $crit = new $phpclass(-1, $shipid, $this->id, $phpclass, $gamedata->turn);
         $crit->updated = true;
         $this->criticals[] =  $crit;
@@ -1901,7 +1901,7 @@ class AmmoMissileRackS extends Weapon{
 
 	  Returns the new row id, or 0 if the insert failed - in which case the note records 0 and the
 	  missile falls back to the in-memory rebuild plus persistHomingOrders, exactly as before.*/
-	protected function persistNextPassOrder($gamedata, $homing, $state)
+	protected function persistNextPassOrder(TacGamedata $gamedata, $homing, $state)
 	{
 		$nextTurn = (int)$gamedata->turn + 1;
 		$nextPass = $homing->buildReattackOrder($gamedata, $this, $state, $nextTurn);
@@ -3015,7 +3015,7 @@ class BallisticMineLauncher extends AmmoMissileRackS{
 	} //endof beforeFiringOrderResolution
 
 
-    public function createLoiteringMine($gamedata, $fireOrder, $shooter, $mineRange, $IFFSystem): void{
+    public function createLoiteringMine(TacGamedata $gamedata, $fireOrder, $shooter, $mineRange, $IFFSystem): void{
 		$mine = null;
 		switch($mineRange){ //We can discern mine type here by it's range.
 			case 2:
@@ -3133,7 +3133,7 @@ class BallisticMineLauncher extends AmmoMissileRackS{
 	}
 
 	
-	public function getClosestEnemyShip($gamedata, $mine, $pos, $maxRange = 0){
+	public function getClosestEnemyShip(TacGamedata $gamedata, $mine, $pos, $maxRange = 0){
 
 	    if ($pos instanceof BaseShip) {
 	        $pos = $pos->getHexPos();
@@ -3309,7 +3309,7 @@ class AbbaiMineLauncher extends BallisticMineLauncher{
 		$this->data["Special"] .= '<br>Mines: see Fiery Void FAQ.';
 	}	
 	
-    public function createLoiteringMine($gamedata, $fireOrder, $shooter, $mineRange, $IFFSystem): void{
+    public function createLoiteringMine(TacGamedata $gamedata, $fireOrder, $shooter, $mineRange, $IFFSystem): void{
 		$mine = null;
 		switch($mineRange){ //We can discern mine type here by it's range.
 			case 4:

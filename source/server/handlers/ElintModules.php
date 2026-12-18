@@ -107,7 +107,7 @@ class ElintModules{
 	   while it leaves module points unspent.
 	   ⚠️ MIRROR of ew.getElintAreaPointsReaching. Only for a ship WITH modules - callers test
 	   getElintModules() first. */
-	public static function areaPointsReaching($elint, $unit, $type, $gamedata){
+	public static function areaPointsReaching($elint, BaseShip $unit, string $type, TacGamedata $gamedata){
 		if ($unit === null) return 0;
 		if (!$elint->getEWbyType($type, $gamedata->turn)) return 0; //nothing of this type: no routing to run (every hit at a friendly asks)
 		$routing = self::route($elint, $gamedata);

@@ -33,11 +33,12 @@ class BaseShip {
     public int|float $currentturndelay = 0;
     public $iniative = "N/A";
     public $unmodifiedIniative = null;
-    public $iniativebonus = 0;
+    public int|float $iniativebonus = 0;
     public int|float $iniativeadded = 0; //Initiative bonus difference - compared to base bonus! Just for display to player.
     public bool $gravitic = false;
     public ?string $phpclass = null;
-    public $forwardDefense, $sideDefense;
+    public int|float|null $forwardDefense = null;
+    public int|float|null $sideDefense = null;
     public bool $destroyed = false;
     //public $deploysOnTurn = 1; //Default turn to deploy.
     public int|float $pointCost = 0;
@@ -51,9 +52,9 @@ class BaseShip {
 	   ⚠️ getPristinePointCost must peel all three. */
 	public $pointCostSysEnh = 0;
 	public int $combatValue = 100; //current combat value, as percentage of original
-    public $spawned = -1; //To denote if a unit was spawned by DURING the game, e.g. doesn't count for CPV etc, show in Replay prior to it spawning
+    public int|float|string|null $spawned = -1; //To denote if a unit was spawned by DURING the game, e.g. doesn't count for CPV etc, show in Replay prior to it spawning
     public bool $removed = false; //Hangar Ops (B5W §10.1): set when a flight has docked. Hides from board/target lists without triggering destruction; record stays in DB for replay history.
-    public $removedTurn = null; //Turn the ship docked into a hangar. Lets replay show the flight up to and including this turn.
+    public int|float|null $removedTurn = null; //Turn the ship docked into a hangar. Lets replay show the flight up to and including this turn.
     /* Hangar Ops: the turn this unit last came OUT of a carrier - a flight launched or escaping from a
        hangar, an LCV off its rail, a ship out of a Docking Bay. That resolves at the END of the turn
        (or during its Firing), so the unit was still aboard for the whole of it - but a replay of that
@@ -1978,7 +1979,7 @@ class BaseShip {
 	/* one OffTransfer note (Stage 10): the officer serving as $officerId at $from on $turn was ordered to $to.
 	   Officers::resolveTransfers replays them in turn order and drops any the rules refuse. $seq orders two
 	   notes of one turn (the note id). */
-	public function recordOfficerTransfer($officerId, $from, $to, $turn, $seq = 0): void{
+	public function recordOfficerTransfer($officerId, $from, int $to, $turn, int $seq = 0): void{
 		$this->officerTransfers[] = array('id' => (string)$officerId, 'from' => (int)$from, 'to' => (int)$to,
 			'turn' => (int)$turn, 'seq' => (int)$seq);
 	}
@@ -2009,7 +2010,7 @@ class BaseShip {
 		return $this->analystScans;
 	}
 
-	public function recordAnalystScan($turn, $ability, $targetId, $post): void{
+	public function recordAnalystScan($turn, $ability, int $targetId, $post): void{
 		$this->analystScans[] = array('turn' => (int)$turn, 'ability' => (string)$ability, 'target' => (int)$targetId, 'post' => (int)$post);
 	}
 
@@ -2045,7 +2046,7 @@ class BaseShip {
 		return $this->officerLaunchIni;
 	}
 
-	public function setOfficerLaunchIni($bonus): void{
+	public function setOfficerLaunchIni(int $bonus): void{
 		$this->officerLaunchIni = (int)$bonus;
 	}
 
@@ -2495,7 +2496,7 @@ class BaseShip {
 	  function of its damage list.
 
 	  The converse - the real ship dying first - is moot: destruction ends the deception anyway.*/
-	public function checkChameleonDivergentDestruction($gamedata): void
+	public function checkChameleonDivergentDestruction(TacGamedata $gamedata): void
 	{
 		if ($this->chameleonPhantom === null) return;
 		if ($this->isDestroyed()) return;                    //real ship dead: nothing left to protect
@@ -2523,7 +2524,7 @@ class BaseShip {
 	/*Reveal checkpoint, called from the Deployment and Movement advances. Gated twice over: the
 	  per-load TacGamedata::$chameleonPresent boolean means a game with no disguised ship never gets
 	  here at all, and isChameleonDisguised() means a Chameleon ship left on "None" doesn't either.*/
-	public function checkChameleonReveal($gamedata, $checkpoint = 'movement'): void
+	public function checkChameleonReveal($gamedata, string $checkpoint = 'movement'): void
 	{
 		if (empty($this->chameleonDisguiseClass)) return;
 		//NOT isChameleonDisguised(): a destroyed or offlined array drops the ChameleonSensors special
@@ -3777,7 +3778,7 @@ public function getAllEWExceptDEW(int|float|null $turn): int{
 	}
 
 	//Stage H6 - see $arrivalOrderClaim. Null speed / carrier = the POST did not say.
-	public function setArrivalOrderClaim($speed, $carrier): void{
+	public function setArrivalOrderClaim(int $speed, $carrier): void{
 		$this->arrivalOrderClaim = array(
 			'speed'   => ($speed === null) ? null : (int)$speed,
 			'carrier' => ($carrier === null) ? null : (int)$carrier,
@@ -4526,7 +4527,7 @@ public function getAllEWExceptDEW(int|float|null $turn): int{
     } //end of function getHitSystemByTable
 
 
-    public function getHitSystemByDice( $shooter, $fire, $weapon, $location, $sourceOverride = null){
+    public function getHitSystemByDice( $shooter, $fire, $weapon, ?int $location, $sourceOverride = null){
         /*same as by table, but prepare table out of available systems...*/
         /*$sourceOverride (pixel coords) forces synthetic source - used by Piercing 3rd-part to filter exit-side systems*/
         $system = null;
@@ -5059,7 +5060,7 @@ class Mine extends OSAT{
     public $signature = 0;
     public bool $activated = false;
     public int|float $detectedSignature = 0; //Adjusted signature for detected DEW mines, also seves as a way to identift these type of mines.
-    public $spawned = -1; //To denote the turn a unit was spawned by DURING the game, e.g. doesn't count for CPV etc, show in Replay prior to it spawning
+    public int|float|string|null $spawned = -1; //To denote the turn a unit was spawned by DURING the game, e.g. doesn't count for CPV etc, show in Replay prior to it spawning
     public bool $canPreOrder = true;//Needed to set ranges for spawned Mines in Pre-Turn phase.
     protected int $variableDamage = 0; //Amount by which mine set damage can vary, looked for in Enhancements
     protected $commandControl = false;
@@ -5085,11 +5086,11 @@ class Mine extends OSAT{
 
     //Mines: signature reduces effective defense (more visible = easier to hit).
     //Negative signature improves it (subtracting a negative). Floored at 0.
-    public function getEffectiveForwardDefense(): int{
+    public function getEffectiveForwardDefense(): int|float{
         return max(0, $this->forwardDefense - $this->signature);
     }
 
-    public function getEffectiveSideDefense(): int{
+    public function getEffectiveSideDefense(): int|float{
         return max(0, $this->sideDefense - $this->signature);
     }
 

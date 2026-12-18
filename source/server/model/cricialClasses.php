@@ -7,7 +7,7 @@ class Critical{
     public ?string $phpclass = null;
     public ?int $turn = null;
     public $param;
-    public $updated = false;
+    public bool $updated = false;
     public int|float $outputMod = 0;
     public int $outputModPercentage = 0; //if output is percentage-based rather than absolute
     public ?string $description = "";
@@ -137,7 +137,7 @@ class OutputReduced extends Critical{
     function __construct($id, $shipid, $systemid, $phpclass, $turn, $turnend = 0){
         parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend);
     }
-    function setParam($param): void{
+    function setParam(?int $param): void{
         parent::setParam($param);
     }
 }

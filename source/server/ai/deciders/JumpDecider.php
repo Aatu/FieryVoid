@@ -153,7 +153,7 @@ class JumpDecider
        turn to the crippled ship - but not bring both broadsides at once), with a BALANCED split of EW both ways: half the enemy's points
        locked on it, half the ship's own as DEW (neither side's EW for the turn is known yet; a full lock and no DEW called a fresh
        Omega facing one other "doomed"). */
-    private static function fireAt(AIView $view, $enemy, $ship)
+    private static function fireAt(AIView $view, $enemy, BaseShip $ship)
     {
         $points = ($enemy instanceof FighterFlight) ? 0 : (int)ceil(EWDecider::points($enemy, $view->turn) / 2);
         $dew = ($ship instanceof FighterFlight) ? 0 : (int)floor(EWDecider::points($ship, $view->turn) / 2);
@@ -178,7 +178,7 @@ class JumpDecider
     }
 
     //Has the ship a DEW row of this turn already (an EW decision made before this one)?
-    private static function hasDew($ship, $turn): bool
+    private static function hasDew(BaseShip $ship, $turn): bool
     {
         foreach ($ship->EW as $entry) {
             if ((int)$entry->turn === (int)$turn && $entry->type === 'DEW') return true;
@@ -266,7 +266,7 @@ class JumpDecider
     /* May $ship declare a jump point on $hex with its mouth facing $facing now? The page's tests (weaponManager.targetHex: the drive's
        range, line of sight; getVortexHexBlock) and the server's own (Firing::getVortexDeclarationBlock - the authority: no terrain, no
        Enormous unit, the drive charged, holding nothing, one declaration a ship), asked on a throwaway order. */
-    public static function legalSite(AIView $view, $ship, JumpEngine $engine, OffsetCoordinate $hex, $facing): bool
+    public static function legalSite(AIView $view, $ship, JumpEngine $engine, OffsetCoordinate $hex, int $facing): bool
     {
         $from = $ship->getHexPos();
         if ($from->distanceTo($hex) > (int)$engine->range) return false;
@@ -309,7 +309,7 @@ class JumpDecider
 
     /* The turn the jump point forms: the best plan that ends in its hex through its mouth (ShipDecider, filtered). Null when none does
        any more - the jump is off and the ship decides as usual. */
-    public static function approachRows(AIView $view, ShipMover $mover, $ship, Hazards $hazards, array $jump)
+    public static function approachRows(AIView $view, ShipMover $mover, BaseShip $ship, Hazards $hazards, array $jump)
     {
         $history = self::positions($ship->movement);
         ShipDecider::$planFilter = function (array $plan) use ($jump, $history) {

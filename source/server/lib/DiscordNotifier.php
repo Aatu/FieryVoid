@@ -40,7 +40,7 @@ class DiscordNotifier
 
     // The in-memory gamedata's status can lag a direct DB status write (e.g. the
     // surrender branch in submitTacGamedata) — callers flag such games explicitly.
-    public static function suppressGame($gameid): void
+    public static function suppressGame(int $gameid): void
     {
         self::$suppressed[$gameid] = true;
     }
@@ -134,7 +134,7 @@ class DiscordNotifier
         return $t !== false && (time() - $t) < $window;
     }
 
-    private static function buildMessage($gamedata, $gameid, $forChannel): string
+    private static function buildMessage(TacGamedata $gamedata, $gameid, bool $forChannel): string
     {
         global $game_base_url;
         $phaseNames = array(-2 => 'Fleet selection', -1 => 'Deployment', 1 => 'Initial orders',
@@ -203,14 +203,14 @@ class DiscordNotifier
     }
 
     // Authenticated bot REST call. Decoded object on 2xx, false otherwise.
-    private static function api($route, $body)
+    private static function api(string $route, array $body)
     {
         global $discord_bot_token;
         if (empty($discord_bot_token)) return false;
         return self::httpPostJson('https://discord.com/api/v10/' . $route, $body, $discord_bot_token);
     }
 
-    private static function postWebhook($content): bool
+    private static function postWebhook(string $content): bool
     {
         global $discord_webhook_url;
         if (empty($discord_webhook_url)) return false;
@@ -221,7 +221,7 @@ class DiscordNotifier
         )) !== false;
     }
 
-    private static function httpPostJson($url, $body, $botToken = null)
+    private static function httpPostJson($url, array $body, $botToken = null)
     {
         // $deadline is only armed inside flush(); test pings run without a budget.
         if (self::$deadline !== null && microtime(true) > self::$deadline) return false;

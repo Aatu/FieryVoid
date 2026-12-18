@@ -2063,7 +2063,7 @@ class GromeLgtRailgun extends Weapon{
 		parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function setSystemDataWindow($turn): void{
+        public function setSystemDataWindow(int|float|null $turn): void{
 			parent::setSystemDataWindow($turn);
 			$this->data["Special"] = 'The Light Railgun has four different shell options.';
 			$this->data["Special"] .= '<br>Standard (S): 1d10+5 dmg, -1/hex, +15/+10/+0, 1 per 2 turns.';
@@ -2193,7 +2193,7 @@ class GromeMedRailgun extends Weapon{
 			parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 	
-        public function setSystemDataWindow($turn): void{
+        public function setSystemDataWindow(int|float|null $turn): void{
 			parent::setSystemDataWindow($turn);
 			$this->data["Special"] = 'Five shell types, each firing once per 3 turns (damage, range penalty, fire control):';
 			$this->data["Special"] .= '<br> - Standard (S): 3d10+3, -1/2 hexes, -15/+10/+10.';
@@ -2337,7 +2337,7 @@ class GromeHvyRailgun extends Weapon{
 		parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 	
-        public function setSystemDataWindow($turn): void{
+        public function setSystemDataWindow(int|float|null $turn): void{
 			parent::setSystemDataWindow($turn);
 			$this->data["Special"] = 'Six shell types, each firing once per 4 turns (damage, range penalty, fire control):';
 			$this->data["Special"] .= '<br> - Standard (S): 5d10+7, -1/3 hexes, -15/+10/+10.';
@@ -2730,7 +2730,7 @@ class GromeHvyRailgun extends Weapon{
 			parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function setSystemDataWindow($turn): void{			
+        public function setSystemDataWindow(int|float|null $turn): void{			
             parent::setSystemDataWindow($turn);        
             $this->data["Special"] = "Can fire in two modes:";
             $this->data["Special"] .= "<br>  Razzle - Deals 12 damage in Flash mode to target, -5% to hit for enemy fighters.";
@@ -2739,7 +2739,7 @@ class GromeHvyRailgun extends Weapon{
             $this->data["Special"] .= "<br>Intercept rating is doubled against ballistics.";            
 		}
 
-	public function getInterceptionMod($gamedata, $fireOrder){
+	public function getInterceptionMod(TacGamedata $gamedata, $fireOrder){
 						
 		$interceptMod = parent::getInterceptionMod($gamedata, $fireOrder);		
 	    $shooter = $gamedata->getShipById($fireOrder->shooterid);
@@ -2821,7 +2821,7 @@ class GromeHvyRailgun extends Weapon{
     } //endof function fire	
 	
 
-	public function AOEdamage($target, $shooter, $fireOrder, $sourceHex, $damage, $gamedata): void
+	public function AOEdamage($target, $shooter, $fireOrder, $sourceHex, int $damage, $gamedata): void
 	{						
 		if ($target instanceOf FighterFlight) {
 			$firstFighter = $target->getSampleFighter(); //place effect on the first fighter, even if it's already destroyed - entire flight will be affected!
@@ -3273,7 +3273,7 @@ class OrieniFlakArray extends Weapon{
 			}
 	} //endof function fire
 			
-	public function canFreeInterceptShot($gamedata, $fireOrder, $shooter, $target, $interceptingShip, $firingWeapon): bool{
+	public function canFreeInterceptShot(?TacGamedata $gamedata, FireOrder $fireOrder, $shooter, $target, $interceptingShip, $firingWeapon): bool{
 			$distance = mathlib::getDistanceHex($interceptingShip, $target);
 			if ($distance > 5) return false;//target must be within 5 hexes			
 			if ($firingWeapon->uninterceptable) return false; //Cannot free intercept lasers etc.  Only matters for first shot.
@@ -3403,7 +3403,7 @@ class HvyGraviticBolt extends Gravitic
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
 		}
 
-        public function setSystemDataWindow($turn): void{
+        public function setSystemDataWindow(int|float|null $turn): void{
 	    $this->data["Special"] = "Standard power: 12 damage, intercept -5,  no cooldown";
 	    $this->data["Special"] .= "<br>Double power: 16 damage, intercept -10, cooldown 1 turns";
 	    $this->data["Special"] .= "<br>Triple power: 20 damage, intercept -15, cooldown 2 turns and forced critical";
@@ -3543,7 +3543,7 @@ class HvyGraviticBolt extends Gravitic
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
 		}
 	    
-        public function setSystemDataWindow($turn): void{
+        public function setSystemDataWindow(int|float|null $turn): void{
             parent::setSystemDataWindow($turn);
 			if (!isset($this->data["Special"])) {
 				$this->data["Special"] = '';
@@ -3624,7 +3624,7 @@ class HvyGraviticBolt extends Gravitic
 
         public int|float $intercept = 3;
 
-		public function setSystemDataWindow($turn): void{
+		public function setSystemDataWindow(int|float|null $turn): void{
             parent::setSystemDataWindow($turn);
             $this->data["Special"] = "May intercept for friendly units. Must have friendly and enemy unit in arc and have friendly unit within 3 hexes.";
             $this->data["Special"] .= "<br>Only one interdictor can be applied to any incoming shot, including ballistics.";
@@ -3709,7 +3709,7 @@ class HvyGraviticBolt extends Gravitic
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 	    
-        public function setSystemDataWindow($turn): void{
+        public function setSystemDataWindow(int|float|null $turn): void{
             parent::setSystemDataWindow($turn);
 			if (!isset($this->data["Special"])) {
 				$this->data["Special"] = '';
@@ -3743,7 +3743,7 @@ class HvyGraviticBolt extends Gravitic
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 	    
-        public function setSystemDataWindow($turn): void{
+        public function setSystemDataWindow(int|float|null $turn): void{
             parent::setSystemDataWindow($turn);
 			if (!isset($this->data["Special"])) {
 				$this->data["Special"] = '';

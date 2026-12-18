@@ -2810,7 +2810,7 @@ class MinorThoughtPulsar extends LinkedWeapon{
 			}
 	--- end OLD firing-mode preset distribution --- */
 
-	public function createNewFireOrder($ship, $target, $gamedata, $originalFireOrder): void{
+	public function createNewFireOrder($ship, $target, TacGamedata $gamedata, $originalFireOrder): void{
 		
 		$newFireOrder = new FireOrder(
 		    -1, "normal", $ship->id, $target->id,

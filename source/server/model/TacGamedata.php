@@ -1053,7 +1053,7 @@ class TacGamedata {
 	    }
 	}
 
-	public function getClosestEnemyMine($shooter, $pos, $maxRange = 0){
+	public function getClosestEnemyMine($shooter, $pos, int $maxRange = 0){
 
 	    if ($pos instanceof BaseShip) {
 	        $pos = $pos->getHexPos();

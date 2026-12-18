@@ -113,7 +113,7 @@ class TestGun extends Weapon{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-		public function setSystemDataWindow($turn): void{
+		public function setSystemDataWindow(int|float|null $turn): void{
             parent::setSystemDataWindow($turn);
             $this->data["Special"] = "Laser";
         }
@@ -155,7 +155,7 @@ class TestGun2 extends Weapon{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-		public function setSystemDataWindow($turn): void{
+		public function setSystemDataWindow(int|float|null $turn): void{
             parent::setSystemDataWindow($turn);
             $this->data["Special"] = "Electromagnetic";
         }
@@ -642,7 +642,7 @@ class AncientBurstBeam extends Weapon{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
        
-	public function setSystemDataWindow($turn): void{
+	public function setSystemDataWindow(int|float|null $turn): void{
 		parent::setSystemDataWindow($turn);
 		if (!isset($this->data["Special"])) {
 			$this->data["Special"] = '';
@@ -659,7 +659,7 @@ class AncientBurstBeam extends Weapon{
 	}	
 	
 	//Burst Beams ignore armor; advanced armor halves effect (due to weapon being Electromagnetic)
-	public function getSystemArmourBase($target, $system, $gamedata, $fireOrder, $pos = null){
+	public function getSystemArmourBase(BaseShip $target, ShipSystem $system, ?TacGamedata $gamedata, FireOrder $fireOrder, array|OffsetCoordinate|null $pos = null){
 		if (WeaponEM::isTargetEMResistant($target,$system)){
 			$returnArmour = parent::getSystemArmourBase($target, $system, $gamedata, $fireOrder, $pos);
 			$returnArmour = floor($returnArmour/2);
@@ -669,7 +669,7 @@ class AncientBurstBeam extends Weapon{
 		}
 	}
 	
-	protected function beforeDamage($target, $shooter, $fireOrder, $pos, $gamedata): void{ //if target is protected by EM shield, that shield is hit automatically
+	protected function beforeDamage($target, $shooter, FireOrder $fireOrder, $pos, TacGamedata $gamedata): void{ //if target is protected by EM shield, that shield is hit automatically
 		if($target instanceof FighterFlight){ //for fighters - regular allocation
 			parent::beforeDamage($target, $shooter, $fireOrder, $pos, $gamedata);
 			return;
@@ -700,7 +700,7 @@ class AncientBurstBeam extends Weapon{
 		}
 	}//endof function beforeDamage
 		
-	protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder): void{
+	protected function onDamagedSystem($ship, $system, $damage, $armour, TacGamedata $gamedata, FireOrder $fireOrder): void{
 		$crit = null;
 		
 		if (!WeaponEM::isTargetEMResistant($ship,$system)){ //no effect at all vs Advanced Armor
@@ -782,7 +782,7 @@ class AncientBurstBeam extends Weapon{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function setSystemDataWindow($turn): void{
+        public function setSystemDataWindow(int|float|null $turn): void{
             parent::setSystemDataWindow($turn);
 			if (!isset($this->data["Special"])) {
 				$this->data["Special"] = '';
@@ -792,7 +792,7 @@ class AncientBurstBeam extends Weapon{
             $this->data["Special"] .= "Reduces armor of facing structure.";
         }
 
-        protected function doDamage($target, $shooter, $system, $damage, $fireOrder, $pos, $gamedata, $damageWasDealt, $location = null): void{
+        protected function doDamage($target, BaseShip $shooter, $system, $damage, FireOrder $fireOrder, $pos, TacGamedata $gamedata, $damageWasDealt, $location = null): void{
             parent::doDamage($target, $shooter, $system, $damage, $fireOrder, $pos, $gamedata, $damageWasDealt, $location);
 			if ($system->advancedArmor) return; //advanced armor prevents effect 
 //			if ($system->hardAdvancedArmor) return; //hardened advanced armor prevents effect - GTS
@@ -853,7 +853,7 @@ class AncientShockCannon extends Weapon{
 		$this->animationExplosionScale = $this->dynamicScale(0,2);//scale weapon using double damage output - due to additional effects it seems appropriate
         }
 
-        public function setSystemDataWindow($turn): void{
+        public function setSystemDataWindow(int|float|null $turn): void{
             parent::setSystemDataWindow($turn); 
 				if (!isset($this->data["Special"])) {
 					$this->data["Special"] = '';
@@ -865,7 +865,7 @@ class AncientShockCannon extends Weapon{
         }
 
         //ignore armor; advanced armor halves effect (due to this weapon being Electromagnetic)
-        public function getSystemArmourBase($target, $system, $gamedata, $fireOrder, $pos = null){
+        public function getSystemArmourBase(BaseShip $target, ShipSystem $system, ?TacGamedata $gamedata, FireOrder $fireOrder, array|OffsetCoordinate|null $pos = null){
 			if (WeaponEM::isTargetEMResistant($target,$system)){
 				$returnArmour = parent::getSystemArmourBase($target, $system, $gamedata, $fireOrder, $pos);
 				$returnArmour = floor($returnArmour/2);
@@ -875,7 +875,7 @@ class AncientShockCannon extends Weapon{
 			}
 		}
 
-		public function beforeDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){
+		public function beforeDamagedSystem(BaseShip $ship, ShipSystem $system, $damage, $armour, TacGamedata $gamedata, FireOrder $fireOrder){
 			$dmgToReturn = $damage;
 			if ($system instanceof Structure){
 				$dmgToReturn = 0; //no Structure damage
@@ -919,7 +919,7 @@ class AncientShockCannon extends Weapon{
 			return $dmgToReturn;
 		}
 
-        public function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder): void{
+        public function onDamagedSystem(BaseShip $ship, ShipSystem $system, $damage, $armour, TacGamedata $gamedata, FireOrder $fireOrder): void{
 			//effects on Structure hits already handled by beforeDamagedSystem
 			if (!WeaponEM::isTargetEMResistant($ship,$system)){ //advanced armor prevents non-damaging EM effects
 				$crit = null;
@@ -1007,7 +1007,7 @@ class AncientPlasmaArc extends PlasmaStream {
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function setSystemDataWindow($turn): void{			
+        public function setSystemDataWindow(int|float|null $turn): void{			
             parent::setSystemDataWindow($turn);        
 			if (!isset($this->data["Special"])) {
 				$this->data["Special"] = '';
@@ -1039,7 +1039,7 @@ class AncientPlasmaArc extends PlasmaStream {
         }
  
 
-        public function generateIndividualNotes($gameData, $dbManager): void {
+        public function generateIndividualNotes($gameData, ?DBManager $dbManager): void {
             switch($gameData->phase) {
                 case 4: // Post-Firing phase
                     $firingOrders = $this->getFireOrders($gameData->turn); // Get fire orders for this turn
@@ -1120,7 +1120,7 @@ class AncientPlasmaArc extends PlasmaStream {
         } // end of function generateIndividualNotes
 
 
-        public function onIndividualNotesLoaded($gamedata): void
+        public function onIndividualNotesLoaded(TacGamedata $gamedata): void
         {
             // Process rearrangements made by player					
             foreach ($this->individualNotes as $currNote) {
@@ -1162,7 +1162,7 @@ class AncientPlasmaArc extends PlasmaStream {
         }    
 
         // Sustained shots only apply shield damage reduction once.
-        public function shieldInteractionDamage($target, $shooter, $pos, $turn, $shield, $mod) {
+        public function shieldInteractionDamage(BaseShip $target, BaseShip $shooter, $pos, int|float|null $turn, $shield, $mod) {
             $toReturn = max(0, $mod);
          
             // Ensure sustainedTarget is set and not an empty array before checking its keys

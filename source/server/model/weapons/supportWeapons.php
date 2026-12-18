@@ -30,8 +30,8 @@ class AbbaiShieldProjector extends Weapon implements DefensiveSystem{
 	public bool $ballistic = true; //Fires during Initial Orders
 		
     //defensive system
-    public ?int $startArc = 0;
-    public ?int $endArc = 0;
+    public $startArc = 0;
+    public $endArc = 0;
     public bool $defensiveSystem = true;
     public int|float|string|null $tohitPenalty = 0;
     public int|float|string|null $damagePenalty = 0;
@@ -1060,7 +1060,7 @@ class TransverseDrive extends Weapon implements SpecialAbility, DefensiveSystem{
 
 	}
 
-	private function checkForCollisions($ship, $transverseJump, $gamedata, $terrainPosition, $crashShip){
+	private function checkForCollisions(BaseShip $ship, $transverseJump, $gamedata, $terrainPosition, $crashShip){
 	    $collisiontargets = array(); // Initialize array
 		
 		if ($crashShip->Huge > 0) { //Terrain occupies more than just 1 hex!  Need to check all of its hexes.
@@ -1136,7 +1136,7 @@ class TransverseDrive extends Weapon implements SpecialAbility, DefensiveSystem{
 	}//end of checkForCollisions()		
 
 
-	private function getTempBearing($shipPosition, $asteroidPosition, $ship, $facing){
+	private function getTempBearing($shipPosition, $asteroidPosition, BaseShip $ship, $facing){
 		$relativeBearing = 0;	
 		$oPos = mathlib::hexCoToPixel($shipPosition);//Convert to pixel format		
 		$tPos = mathlib::hexCoToPixel($asteroidPosition); //Convert to pixel format
@@ -1154,7 +1154,7 @@ class TransverseDrive extends Weapon implements SpecialAbility, DefensiveSystem{
 	}
 
 
-	private function getCollisionLocation($relativeBearing, $target) {
+	private function getCollisionLocation($relativeBearing, BaseShip $target) {
 		foreach ($target->getLocations() as $location) {
 			$min = $location["min"];
 			$max = $location["max"];
@@ -1422,7 +1422,7 @@ class GraviticAugmenter extends Weapon  implements SpecialAbility{
 	/*paired-mount overkill: while the Orbital is deployed, excess damage passes into the
 	Orbital's structure; if the Orbital is already gone the excess is lost. Standalone
 	mounts behave normally. Mirrors AntigravityBeam::getOverkillDestination. */
-	public function getOverkillDestination($target): bool|ShipSystem|null{
+	public function getOverkillDestination(BaseShip $target): bool|ShipSystem|null{
 		if ($this->linkedOrbital === null) return null; //standalone mount - normal flow
 		if ($this->linkedOrbital->activeEffective) return null; //docked - Augmenter cannot be hit anyway
 		if ($this->linkedOrbital->isDestroyed() || ($this->linkedOrbital->getRemainingHealth() == 0)) return false; //orbital gone - overkill lost
@@ -1445,7 +1445,7 @@ class GraviticAugmenter extends Weapon  implements SpecialAbility{
 	 * (dir: 1=clockwise, 2=anti-clockwise; amt: 1=60deg, 2=120deg). calculateHitBase overwrites
 	 * the notes field with hit-resolution text, so we must read it here FIRST (this runs before
 	 * calculateHitBase) and stash it in private vars for onDamagedSystem to apply. */
-	public function beforePreFiringOrderResolution($gamedata): void
+	public function beforePreFiringOrderResolution(TacGamedata $gamedata): void
 	{
 		if ($this->isDestroyed($gamedata->turn)) return;
 		if ($this->isOfflineOnTurn($gamedata->turn)) return;
@@ -1522,7 +1522,7 @@ class GraviticAugmenter extends Weapon  implements SpecialAbility{
 	 * true if in arc + range and not terrain/mine/destroyed/not-yet-deployed. The per-weapon
 	 * FC mod (+/-3 for matter, +/-6 for any ballistic) is applied in applyMatterModToSystems.
 	 * Shared by the server effect (doMatterEnhancement). */
-	private function isShipInMatterAugmentRange($gamedata, $otherShip, $ship): bool{
+	private function isShipInMatterAugmentRange(TacGamedata $gamedata, $otherShip, $ship): bool{
 		if($otherShip->isTerrain()) return false;
 		if($otherShip->mine) return false;
 		if($otherShip->isDestroyed()) return false;
@@ -1536,7 +1536,7 @@ class GraviticAugmenter extends Weapon  implements SpecialAbility{
 		return true;
 	}
 
-	private function doMatterEnhancement($gamedata, $ship): void{
+	private function doMatterEnhancement(TacGamedata $gamedata, $ship): void{
 
 		//Check every ship in the Augmenter's arc and range; boost friendly matter weapons'
 		//fire control and degrade enemy matter weapons' fire control.
@@ -1587,7 +1587,7 @@ class GraviticAugmenter extends Weapon  implements SpecialAbility{
 	} //endof applyMatterModToSystems
 
 
-	private function doWarriorEnhancement($gamedata, $fireOrder): void{
+	private function doWarriorEnhancement(TacGamedata $gamedata, $fireOrder): void{
 		$warrior = $gamedata->getShipById($fireOrder->targetid);
 		if(!$warrior) return;
 
@@ -1796,8 +1796,8 @@ class FlareGenerator extends Weapon implements DefensiveSystem {
     public int|float|null $loadingtime = 2;
 
     //360 degree arc - set at construction
-    public ?int $startArc = 0;
-    public ?int $endArc = 0;
+    public $startArc = 0;
+    public $endArc = 0;
 
     public $firingMode = 1;
     public array $firingModes = array(

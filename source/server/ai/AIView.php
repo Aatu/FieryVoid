@@ -194,7 +194,7 @@ class AIView
 
     //weaponManager.isTargetInGrapplingClawBlindSpot (Weapon::isTargetInGrapplingClawBlindSpot): $target on the arc of a claw of $shooter
     //that holds a host (hostShipId), by its bearing from the shooter
-    public static function clawBlindSpot($shooter, $target): bool
+    public static function clawBlindSpot(BaseShip $shooter, $target): bool
     {
         if ($shooter instanceof FighterFlight || empty($shooter->attached)) return false;
         $bearing = null;
@@ -1056,7 +1056,7 @@ class AIView
         return isset($this->why[$key]) ? $this->why[$key] : null;
     }
 
-    private function boardWork($unit, Weapon $weapon, $target, $mode, $system)
+    private function boardWork($unit, Weapon $weapon, $target, int $mode, $system)
     {
         if ((int)$this->gamedata->phase !== 3 || $this->ballistics || !BoardingRules::isBoarder($weapon)) return $this->refuse('phase');
         if (($block = $this->unitBlock($unit)) !== null) return $this->refuse('unit: ' . $block);
@@ -1253,7 +1253,7 @@ class AIView
        (PulsarMine::checkForValidTargets) - one order a craft, called at it, up to 18 a mine (createFireOrders). Priced here as the engine
        will price that order; its range penalty is 0 and it ignores jinking, so where either unit stands does not change it. Range, arc
        and the 18 are the caller's (ShipDecider). 0 when the flight has no craft left or the shot cannot be priced. */
-    public function pulsarAttack($ship, Weapon $mine, $flight)
+    public function pulsarAttack(BaseShip $ship, Weapon $mine, $flight)
     {
         if (!($flight instanceof FighterFlight) || !isset($mine->fireControl[0])) return 0;
         $craft = null;
@@ -3122,7 +3122,7 @@ class AIView
        game's blocked hexes - the engine does not ask ignoresLoS here) and inside the weapon's live arc from it (relative bearing,
        Mathlib::isInArc) unless it shares the shooter's hex. Friend and foe alike; terrain left out (nothing of value is lost on a rock).
        Which of them another Shredder reaches first is the caller's (FireDecider: each unit once). A list of units. */
-    public function shredderEngages($unit, Weapon $weapon, OffsetCoordinate $hex)
+    public function shredderEngages(BaseShip $unit, Weapon $weapon, OffsetCoordinate $hex)
     {
         $out = array();
         $from = $unit->getHexPos();
@@ -3191,7 +3191,7 @@ class AIView
        array('bearing', 'target' => unit id or null for a hex)), as weaponManager.getLinkedFiringBlock lets a player? A weapon of no
        angular-spread link always may. A unit a mate aims at is always allowed (a hex never is - the page compares its bearing); any other
        aim must lie within the spread of every mate's, LINK_SPREAD_MARGIN inside it. */
-    public static function linkAllows(Weapon $weapon, $bearing, $targetId, array $aims): bool
+    public static function linkAllows(Weapon $weapon, $bearing, ?int $targetId, array $aims): bool
     {
         if ($weapon->linkedFiringGroup === null || $weapon->linkedFiringSpread === null) return true;
         $spread = (float)$weapon->linkedFiringSpread;

@@ -289,7 +289,7 @@ class DeploymentGamePhase implements Phase
      * ⚠️ COMPARE THE ORDINATES, never a distance. OffsetCoordinate::distanceTo returns a FLOAT
      * (CubeCoordinate rounds, and round() returns float in PHP), so `$d === 0` is false for a unit
      * standing exactly on the spot - the trap Stage 6 recorded and the shape of rule this is. */
-    private static function validateReinforcementArrival($gamedata, $ship, $move): bool {
+    private static function validateReinforcementArrival(TacGamedata $gamedata, BaseShip $ship, MovementOrder $move): bool {
         /* ⭐ A FIGHTER RIDING A LEGACY DRIVE HAS NO HEX OF ITS OWN (user ruling 2026-09-11). The drive
            phased its own ship in and opened no jump point, so the flight is aboard it: the client
            queues its deploy-start dock automatically and never places it. Only a stale or tampered POST

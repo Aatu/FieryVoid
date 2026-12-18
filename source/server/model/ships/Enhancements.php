@@ -2138,7 +2138,7 @@ class Enhancements{
 	  (usually the Port/Stbd sections, but front/aft on some customs), and matching a sibling is the
 	  only rule that is correct on all of them. That section doubles as the "side" for the one-per-
 	  side rule above.*/
-	private static function addExtraTendrils($ship, $enhCount): void{
+	private static function addExtraTendrils(BaseShip $ship, $enhCount): void{
 		$capacity = $enhCount * 5;
 
 		$bestRating = null;
@@ -2262,7 +2262,7 @@ class Enhancements{
 	/* A LOW_TRAIN row back to its roll (1-6), or 0 when its enhname names no result - the lobby's
 	   plain 'Low Crew Training' label, or a row never rolled. 0 means NO penalty. Never roll here:
 	   this runs on every load and must give the same answer every time. */
-	private static function lowCrewTrainingRoll($ship, $entry){
+	private static function lowCrewTrainingRoll(BaseShip $ship, $entry){
 		$stored = isset($entry[1]) ? (string)$entry[1] : '';
 		for($roll = 1; $roll <= 6; $roll++){
 			if(self::lowCrewTrainingLabel($ship, $roll) === $stored) return $roll;
@@ -2289,7 +2289,7 @@ class Enhancements{
 	   division - so an exact answer is never pushed up a point by a float (1000/15 x 0.75 is
 	   50.000000000000007 in floats).
 	   ⚠️ The lobby never recomputes it: the buy dialog reads the list from the offer tuple (index 8). */
-	public static function profileCoatingPrices(int|float $unitCost, int|float $forwardDefense, int|float $sideDefense): ?array{
+	public static function profileCoatingPrices(int|float $unitCost, int|float|null $forwardDefense, int|float|null $sideDefense): ?array{
 		$sumHalves = (int)round(($forwardDefense + $sideDefense) * 2);
 		if($sumHalves <= 0) return null;
 		$cents = max(0, (int)round($unitCost * 100));
@@ -2333,7 +2333,7 @@ class Enhancements{
 	  Prefer the NAME (it survives the list being rebuilt or reordered between sessions), fall back to
 	  the INDEX, and fall back to None rather than to an arbitrary ship if neither resolves - a choice
 	  that no longer exists must leave an ordinary working ship, not a randomly disguised one.*/
-	private static function resolveChameleonDisguise($ship, $entry){
+	private static function resolveChameleonDisguise(BaseShip $ship, $entry){
 		$byName = isset($entry[1]) ? (string)$entry[1] : '';
 		if(ShipLoader::isLegalDisguise($ship->faction, $byName, $ship->phpclass)) return $byName;
 
@@ -2351,7 +2351,7 @@ class Enhancements{
 	  BaseShip::getChameleonSensors(): this runs from BaseShip::onConstructed BEFORE the loop that
 	  fills the special-ability index that method reads, so the index is still empty here (the same
 	  trap a POST-side ship hits permanently).*/
-	private static function getChameleonSuite($ship){
+	private static function getChameleonSuite(BaseShip $ship){
 		foreach($ship->systems as $system){
 			if($system instanceof ChameleonSensors) return $system;
 		}
@@ -2542,7 +2542,7 @@ class Enhancements{
 	      Crew quarters the rate. Bays already at 1 or 0 are left alone - a CATAPULT is a
 	      single-craft rail with no output budget at all (see HangarOps::effectiveCapacity), and
 	      max(1, ceil(0/2)) would hand it a budget it never had. */
-	   private static function halveHangarRate($ship, $levels): void{
+	   private static function halveHangarRate(BaseShip $ship, $levels): void{
 		   $levels = (int)$levels;
 		   if ($levels <= 0) return;
 		   foreach ($ship->systems as $system){
@@ -2585,7 +2585,7 @@ class Enhancements{
 	          to-hit          +1 / -1        biggest Reactor    +2 / -2
 	          every Thruster  +1 / -1
 	      ⚠️ MIRROR PAIR with lobbyEnhancements.applyCrewStats (JS). */
-	   private static function applyCrewStats($ship, $step, $critMod): void{
+	   private static function applyCrewStats(BaseShip $ship, $step, $critMod): void{
 		   $ship->forwardDefense -= $step;
 		   $ship->sideDefense -= $step;
 		   $ship->iniativebonus += $step*5;
@@ -3355,7 +3355,7 @@ class Enhancements{
 		/*modifies data for stripForJSON method of fighter flight
 	     - for modifications that do require such additional modification (most do not! Essentially ship attributes do, system modifications do not or are handled separately)
 	   */
-	   private static function addFighterEnhancementsForJSON($ship, $strippedShip){
+	   private static function addFighterEnhancementsForJSON(BaseShip $ship, $strippedShip){
 		   	foreach($ship->enhancementOptions as $entry){ //ID,readableName,numberTaken,limit,price,priceStep
 				$enhID = $entry[0];
 				$enhCount = $entry[2];
@@ -4051,7 +4051,7 @@ class Enhancements{
 	   the lobby - so the lobby and the game agree. */
 	const SYS_ENH_SUMMARY_PREFIX = 'System Enhancements (';
 
-	public static function systemEnhancementSummaryLine($count): string{
+	public static function systemEnhancementSummaryLine(int $count): string{
 		return self::SYS_ENH_SUMMARY_PREFIX . $count . ')';
 	}
 
@@ -5090,7 +5090,7 @@ class Enhancements{
 	}
 
 	/* Points for buying $count levels: the sum of the per-level prices, NOT count x price. */
-	public static function systemEnhancementTotalPrice($ship, $system, $enhID, $count){
+	public static function systemEnhancementTotalPrice(BaseShip $ship, $system, $enhID, $count){
 		$total = 0;
 		for($i = 0; $i < (int)$count; $i++){
 			$total += self::systemEnhancementPrice($ship, $system, $enhID, $i);

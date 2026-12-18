@@ -616,7 +616,7 @@ class HeavyPlasmaBolter extends Plasma{
 				parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
 		}
 
-	protected function getDamageMod(int|float|null $damage, ?BaseShip $shooter, int|BaseShip|null $target, OffsetCoordinate|ShipSystem|null $pos, TacGamedata $gamedata): int|float
+	protected function getDamageMod(int|float|null $damage, ?BaseShip $shooter, int|float|BaseShip|null $target, OffsetCoordinate|ShipSystem|null $pos, TacGamedata $gamedata): int|float
 	{
 		parent::getDamageMod($damage, $shooter, $target, $pos, $gamedata);
 					if ($pos != null) {
@@ -672,7 +672,7 @@ class MediumPlasmaBolter extends Plasma{
 				parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
 		}
 
-	protected function getDamageMod(int|float|null $damage, ?BaseShip $shooter, int|BaseShip|null $target, OffsetCoordinate|ShipSystem|null $pos, TacGamedata $gamedata): int|float
+	protected function getDamageMod(int|float|null $damage, ?BaseShip $shooter, int|float|BaseShip|null $target, OffsetCoordinate|ShipSystem|null $pos, TacGamedata $gamedata): int|float
 	{
 		parent::getDamageMod($damage, $shooter, $target, $pos, $gamedata);
 					if ($pos != null) {
@@ -726,7 +726,7 @@ class LightPlasmaBolter extends Plasma{
 				parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
 		}
 
-	protected function getDamageMod(int|float|null $damage, ?BaseShip $shooter, int|BaseShip|null $target, OffsetCoordinate|ShipSystem|null $pos, TacGamedata $gamedata): int|float
+	protected function getDamageMod(int|float|null $damage, ?BaseShip $shooter, int|float|BaseShip|null $target, OffsetCoordinate|ShipSystem|null $pos, TacGamedata $gamedata): int|float
 	{
 		parent::getDamageMod($damage, $shooter, $target, $pos, $gamedata);
 					if ($pos != null) {
@@ -790,7 +790,7 @@ class LightPlasmaBolterFighter extends LinkedWeapon{
 		}	
 
 
-	protected function getDamageMod(int|float|null $damage, ?BaseShip $shooter, int|BaseShip|null $target, OffsetCoordinate|ShipSystem|null $pos, TacGamedata $gamedata): int|float
+	protected function getDamageMod(int|float|null $damage, ?BaseShip $shooter, int|float|BaseShip|null $target, OffsetCoordinate|ShipSystem|null $pos, TacGamedata $gamedata): int|float
 	{
 		parent::getDamageMod($damage, $shooter, $target, $pos, $gamedata);
 					if ($pos != null) {
@@ -1003,7 +1003,7 @@ class PlasmaBlast extends Weapon{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 		
-		public function setSystemDataWindow($turn): void{
+		public function setSystemDataWindow(int|float|null $turn): void{
             parent::setSystemDataWindow($turn);
             $this->data["Special"] = "Fired at hex (although You technically have to pick an unit). Will apply interception to all fire from target hex to Chaff-protected ship.";
             $this->data["Special"] .= "<br>Will affect uninterceptable weapons.";
@@ -1374,7 +1374,7 @@ class PakmaraPlasmaWeb extends Weapon implements DefensiveSystem{
 
 	   Firing::fire's attached-pod host spill is what keeps this from also damaging the host:
 	   this weapon opts out via $skipsAttachedHostHit, so the cloud burns the pod only. */
-	private function getHexTransitMovement($flight, $gamedata) {
+	private function getHexTransitMovement($flight, TacGamedata $gamedata) {
 	    if (empty($flight->attached)) return $flight->movement;
 
 	    $hostIds = array_keys($flight->attached);
@@ -1384,7 +1384,7 @@ class PakmaraPlasmaWeb extends Weapon implements DefensiveSystem{
 	}
 
 
-	private function checkForValidTargets($relevantShips, $cloudFireOrder, $gamedata) {
+	private function checkForValidTargets($relevantShips, $cloudFireOrder, TacGamedata $gamedata) {
 	    $targetFighters = array(); // Initialize array for fighters to be fired at.
 	    $plasmaPosition = array((string)$cloudFireOrder->x, (string)$cloudFireOrder->y); // Convert plasma cloud position to a string array.
 
@@ -1413,7 +1413,7 @@ class PakmaraPlasmaWeb extends Weapon implements DefensiveSystem{
 	} // end of checkForValidTargets
 
 
-	private function createFireOrders($targetFighters, $thisShip, $gamedata, $cloudFireOrder): void{
+	private function createFireOrders($targetFighters, $thisShip, TacGamedata $gamedata, $cloudFireOrder): void{
 
 		foreach ($targetFighters as $target) {
 
@@ -1586,7 +1586,7 @@ class PakmaraPlasmaWeb extends Weapon implements DefensiveSystem{
 	
 	//and now actual damage dealing for Offensive Mode - and we already know fighter is hit (fire()) doesn't pass anything else)
 	//source hex will be taken from firing unit, damage will be individually rolled for each fighter hit
-	public function AOEdamage($target, $shooter, $fireOrder, $gamedata): void{
+	public function AOEdamage($target, $shooter, FireOrder $fireOrder, TacGamedata $gamedata): void{
 
 		$coordinatesKey = $fireOrder->x . ',' . $fireOrder->y; // This will be the key for the array
 	
@@ -1875,7 +1875,7 @@ class HyperplasmaCutter extends Weapon{
 	   ⚠️ NOT "how many intercept orders exist", which is what this used to key on: every manual order is
 	   already in the array when the first one is credited, so each was paired with the wrong block, or
 	   with none and worth 0. */
-	public function getInterceptionMod($gamedata, $intercepted){
+	public function getInterceptionMod(TacGamedata $gamedata, $intercepted){
 		if ($this->overloadshots > 0) return 0;
 		if (!empty($this->sustainedTarget)) return 0;
 

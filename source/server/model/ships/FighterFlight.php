@@ -17,10 +17,11 @@ class FighterFlight extends BaseShip
     public $pivotcost = 1;
     public int|float $currentturndelay = 0;
     public $iniative = "N/A";
-    public $iniativebonus = 0;
+    public int|float $iniativebonus = 0;
     public bool $gravitic = false;
     public ?string $phpclass = null;
-    public $forwardDefense, $sideDefense;
+    public int|float|null $forwardDefense = null;
+    public int|float|null $sideDefense = null;
     public bool $destroyed = false;
     public int|float $pointCost = 0;
     public ?string $faction = null;
@@ -384,7 +385,7 @@ class FighterFlight extends BaseShip
 
     /* Adjusts the protected dropout bonus from outside the class (e.g. Gravitic Augmenter's
      * Warrior Enhancement applies -4). Negative values lower the dropout threshold. */
-    public function addDropOutBonus($amount): void
+    public function addDropOutBonus(int $amount): void
     {
         $this->dropOutBonus += $amount;
     }
@@ -394,7 +395,7 @@ class FighterFlight extends BaseShip
         return $this->specialDropout;
     }    
 
-    public function getDropOutBonusSpecial($gamedata)
+    public function getDropOutBonusSpecial(TacGamedata $gamedata)
     {
         $dropOutBonus = 0;
 

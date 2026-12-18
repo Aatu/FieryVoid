@@ -528,7 +528,7 @@ class ShipMover
         return $boost;
     }
 
-    private static function readProtected($object, $property)
+    private static function readProtected($object, string $property)
     {
         if (!property_exists($object, $property)) return 0;
         $reader = function () use ($property) { return $this->$property; };
@@ -2724,7 +2724,7 @@ class ShipMover
         return $verdict;
     }
 
-    private static function refusal(array $verdict, $index, $why): array
+    private static function refusal(array $verdict, $index, string $why): array
     {
         $verdict['refused'] = (int)$index;
         $verdict['reason'] = (string)$why;
@@ -3075,7 +3075,7 @@ class ShipMover
 
     /* canGraviticTurn / doGraviticTurn: a GRAVITIC FLIGHT out of alignment (or flying backwards) may turn with its facing kept off its
        heading - both step together (doNormalTurn(ship, right, true)); every other gate and the cost are an ordinary turn's (canTurn). */
-    private function graviticFlightTurn($right): bool
+    private function graviticFlightTurn(bool $right): bool
     {
         if (!$this->flight || !$this->gravitic) return false;
         if ($this->maneuverBlocked) return false; //M1/M14 Task 7: isManeuverBlockedByAttachment

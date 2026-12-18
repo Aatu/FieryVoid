@@ -375,7 +375,7 @@
 		the launcher is still hittable (docked sub-chart) but the orbital is part of the hull, so
 		overkill follows the normal ship flow (section = combined Structure). Standalone mounts
 		behave normally. Mirrors HypergravitonBeam::getOverkillDestination.*/
-		public function getOverkillDestination($target): bool|ShipSystem|null{
+		public function getOverkillDestination(BaseShip $target): bool|ShipSystem|null{
 			if ($this->linkedOrbital === null) return null; //standalone mount - normal flow
 			if ($this->linkedOrbital->activeEffective) return null; //docked - overkill returns to the ship (combined Structure)
 			if ($this->linkedOrbital->isDestroyed() || ($this->linkedOrbital->getRemainingHealth() == 0)) return false; //orbital gone - overkill lost
@@ -501,7 +501,7 @@
 
 		//Banks ONE permanent DamageReductionReduced critical carrying $amount in its param (not $amount
 		//separate crits). No crit is added if $amount <= 0 (the shield is already phased to zero).
-		private function bankReduction($shield, $target, $amount): void{
+		private function bankReduction($shield, BaseShip $target, $amount): void{
 			$amount = (int)$amount;
 			if ($amount <= 0) return; //already reduced to 0 - do not apply any further crits
 			$crit = new DamageReductionReduced(-1, $target->id, $shield->id, 'DamageReductionReduced', TacGamedata::$currentTurn, 0, false, $amount);
@@ -1107,7 +1107,7 @@ class LimpetBoreTorpedoBase extends LimpetBoreTorpedo{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
             	
-	public function setSystemDataWindow($turn): void{
+	public function setSystemDataWindow(int|float|null $turn): void{
 		parent::setSystemDataWindow($turn);
 		if (!isset($this->data["Special"])) {
 			$this->data["Special"] = '';
@@ -1127,7 +1127,7 @@ class LimpetBoreTorpedoBase extends LimpetBoreTorpedo{
 
 	
 	// This method generates additional non-standard information in the form of individual system notes
-	 public function generateIndividualNotes($gameData, $dbManager): void{ //dbManager is necessary for Initial phase only
+	 public function generateIndividualNotes($gameData, ?DBManager $dbManager): void{ //dbManager is necessary for Initial phase only
 			$ship = $this->getUnit();
 			switch($gameData->phase){								
 				case 1: //Initial phase 
@@ -1146,7 +1146,7 @@ class LimpetBoreTorpedoBase extends LimpetBoreTorpedo{
 	} //endof function generateIndividualNotes
 	
 	//act on notes just loaded - to be redefined by systems as necessary
-	public function onIndividualNotesLoaded($gamedata): void{
+	public function onIndividualNotesLoaded(TacGamedata $gamedata): void{
 		foreach ($this->individualNotes as $currNote) 
 			if($currNote->turn == $gamedata->turn) if ($currNote->notevalue == 'R'){ //only current round matters!
 			$this->firedInRapidMode = true;			

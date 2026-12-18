@@ -833,7 +833,7 @@ class EWHeavyGatlingLaser extends Pulse{
             return $strippedSystem;
         }
         
-        public function setSystemDataWindow($turn): void{
+        public function setSystemDataWindow(int|float|null $turn): void{
             parent::setSystemDataWindow($turn);
             $this->data["Special"] = "Uses ammunition.";
             $this->data["Ammunition"] = $this->ammunition;
@@ -1557,7 +1557,7 @@ class EWLightPlasmaMine extends MissileFB
 	public string $damageType = "Standard";
 	public string $weaponClass = "Plasma";
 	
-		public function setSystemDataWindow($turn): void{
+		public function setSystemDataWindow(int|float|null $turn): void{
 			parent::setSystemDataWindow($turn);
 			$this->data["Special"] = "Plasma. Ignores half of armor.";
 		}
@@ -1878,7 +1878,7 @@ class EWGraviticTractingRod extends Weapon implements SpecialAbility {
         }
     }  
 
-    private function doTractingRodMove($target, $graviticOrderID, $gamedata): void{
+    private function doTractingRodMove($target, $graviticOrderID, TacGamedata $gamedata): void{
         $allFireOrders = $this->getFireOrders($gamedata->turn);
         $tractingRodMovePosOrder = null; //var to hold grav net move position order, ie the hexTarget order.
         $tractingRodMovePos = null; //var to hold grav net move target hex.
@@ -1967,7 +1967,7 @@ class TractingRodHandler {
 		self::$tractingRods[] = $weapon;		
 	}
 
-    public static function getPrimaryTractingRodPerTarget($target){//returns the primary gravity net, highest priorty, highest movement and hitting grav net, per target
+    public static function getPrimaryTractingRodPerTarget(BaseShip $target){//returns the primary gravity net, highest priorty, highest movement and hitting grav net, per target
         $hittingTractingRodsOnTarget = self::getHittingTractingRodsOnTarget($target); //get all hitting gravity nets on the same target.
         $priorityTractingRods = self::getPriorityTractingRods($hittingTractingRodsOnTarget); //see if any priority mode grav nets exist
 
@@ -1979,7 +1979,7 @@ class TractingRodHandler {
         return $primaryTractingRod;
     }
 
-    private static function getHittingTractingRodsOnTarget($target){//get all gravity nets that target same target and hit.
+    private static function getHittingTractingRodsOnTarget(BaseShip $target){//get all gravity nets that target same target and hit.
         $hittingTractingRodsOnTarget = array();
         foreach(self::$tractingRods as $tractingRod){            
             foreach($tractingRod->fireOrders as $fireOrder){                
@@ -2309,7 +2309,7 @@ class ChoukaMineLauncher extends BallisticMineLauncher{
 		$this->data["Special"] .= '<br>Mines: see Fiery Void FAQ.';
 	}	
 	
-    public function createLoiteringMine($gamedata, $fireOrder, $shooter, $mineRange, $IFFSystem): void{
+    public function createLoiteringMine(TacGamedata $gamedata, $fireOrder, $shooter, $mineRange, $IFFSystem): void{
 		$mine = null;
 		switch($mineRange){ //We can discern mine type here by it's range.
 			case 8:
@@ -2466,7 +2466,7 @@ class EWFlakBattery extends Weapon {
         $fireOrder->updated = true;		
     }
 
-    public function AOEdamage($target, $shooter, $fireOrder, $gamedata): void {
+    public function AOEdamage($target, $shooter, FireOrder $fireOrder, TacGamedata $gamedata): void {
         if ($target->isDestroyed()) return;
             
         foreach ($target->systems as $fighter) {

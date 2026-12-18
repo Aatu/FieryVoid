@@ -339,7 +339,7 @@ class DBManager
      * when a partial launch carries a proportional share of a docked flight's
      * enhancement onto the launched K-flight — the docked remnant's stored value
      * must drop by that share so the two rows don't double-count it in fleetList. */
-    public function submitEnhValue($shipid, $enhValue): void
+    public function submitEnhValue($shipid, int $enhValue): void
     {
         $stmt = $this->connection->prepare("UPDATE `tac_ship` SET enhvalue = ? WHERE id = ?");
         //'d' — enhvalue is DECIMAL; see submitSavedShip.
@@ -943,7 +943,7 @@ class DBManager
        array hands it temporaries. It happens to work on current PHP, but it is exactly the
        kind of thing that changes between an 8.2 dev container and whatever lsphp the live
        server is on - and this path writes a player's fleet. */
-    private function executeBatchInsert($sql, $types, array $values, $context): void
+    private function executeBatchInsert(string $sql, $types, array $values, string $context): void
     {
         $stmt = $this->connection->prepare($sql);
         if (!$stmt) throw new Exception("DB error in $context (prepare): " . $this->connection->error);
@@ -3754,7 +3754,7 @@ class DBManager
         }
     }
 
-    private function getChameleonPhantomDamage(TacGamedata $gamedata, $phantoms, $fetchTurn): void
+    private function getChameleonPhantomDamage(TacGamedata $gamedata, $phantoms, int|float $fetchTurn): void
     {
         $stmt = $this->connection->prepare(
             "SELECT
@@ -3784,7 +3784,7 @@ class DBManager
         $stmt->close();
     }
 
-    private function getChameleonPhantomCriticals(TacGamedata $gamedata, $phantoms, $fetchTurn): void
+    private function getChameleonPhantomCriticals(TacGamedata $gamedata, $phantoms, int|float $fetchTurn): void
     {
         /*Phantoms take damage but roll no criticals of their own (D3c) - Criticals::setCriticals
           walks $gamedata->ships, which they are deliberately not in. This loader exists anyway so
@@ -4412,7 +4412,7 @@ class DBManager
     }
 
 
-	public function getFireOrdersForWeapon($gameid, $shooterid, $weaponid, $fetchTurn)
+	public function getFireOrdersForWeapon($gameid, $shooterid, ?int $weaponid, $fetchTurn)
 	{
 	    $fireOrders = []; // Initialize an array to store the results
 
@@ -4797,7 +4797,7 @@ class DBManager
         }
     }
 
-    public function updateGameStatus($gameid, $status): void
+    public function updateGameStatus(int $gameid, string $status): void
     {
         try {
             if ($stmt = $this->connection->prepare(
@@ -4818,7 +4818,7 @@ class DBManager
         }
     }
 
-    public function updateSlotSurrendered($gameid, $playerid, $surrendered): void
+    public function updateSlotSurrendered(int $gameid, int $playerid, $surrendered): void
     {
         try {
             if ($stmt = $this->connection->prepare(
@@ -5242,7 +5242,7 @@ class DBManager
 
     /* The player's draft row as ['turn', 'phase', 'savedat', 'orders'], or null when there is
        none. Whether it still applies (same turn and phase as the game) is the caller's call. */
-    public function getSavedOrders($gameid, $playerid)
+    public function getSavedOrders(int $gameid, int $playerid)
     {
         $row = null;
 
@@ -5355,7 +5355,7 @@ class DBManager
 
     /* This turn's rows for one player's units - game.php's restore data. Each is
        ['shipid', 'hexes' => [[q, r], ...], 'moves' => the stored JSON text]. */
-    public function getMineSweepsForPlayer($gameid, $turn, $playerid)
+    public function getMineSweepsForPlayer(int $gameid, int $turn, int $playerid)
     {
         $rows = array();
         $stmt = $this->connection->prepare(
@@ -5382,7 +5382,7 @@ class DBManager
     }
 
     /* Insert or overwrite a unit's row. $hexes, $moves and $found are JSON text. */
-    public function saveMineSweep($gameid, $turn, $shipid, $hexes, $moves, $found): void
+    public function saveMineSweep($gameid, $turn, $shipid, string|bool $hexes, string|bool $moves, string|bool $found): void
     {
         $stmt = $this->connection->prepare(
             "INSERT INTO tac_minesweep (gameid, turn, shipid, hexes, moves, found)
@@ -5424,7 +5424,7 @@ class DBManager
        ------------------------------------------------------------------------------------ */
 
     /* Insert or overwrite a unit's lock. $json is the rows' JSON text. */
-    public function saveMoveLock($gameid, $turn, $shipid, $json): void
+    public function saveMoveLock(int $gameid, int $turn, int $shipid, string|bool $json): void
     {
         $stmt = $this->connection->prepare(
             "INSERT INTO tac_systemdata (systemid, subsystem, gameid, shipid, data, turn)
@@ -5445,7 +5445,7 @@ class DBManager
     }
 
     /* One unit's lock this turn - the JSON text - or null. */
-    public function getMoveLock($gameid, $turn, $shipid)
+    public function getMoveLock(int $gameid, int $turn, int $shipid)
     {
         $out = null;
         $stmt = $this->connection->prepare("SELECT data FROM tac_systemdata WHERE gameid = ? AND turn = ? AND shipid = ? AND systemid = ? AND subsystem = ?");
@@ -5962,7 +5962,7 @@ public function setLastTimeChatChecked($userid, $gameid): void
         return ($result && sizeof($result) > 0);
     }
 
-    public function registerLadderResult($gameid, $playerid, $status): void
+    public function registerLadderResult(int $gameid, $playerid, string $status): void
     {
         $sql = "INSERT INTO tac_ladder_games (gameid, playerid, status) VALUES ($gameid, $playerid, '$status')";
         $this->insert($sql);
@@ -6055,7 +6055,7 @@ public function setLastTimeChatChecked($userid, $gameid): void
     }
 
     //Mark slot $slot as a CPU seat ($cpuJson = its settings) or as a human one again (null).
-    public function setSlotCpu($gameid, $slot, $cpuJson): void
+    public function setSlotCpu($gameid, $slot, string|bool|null $cpuJson): void
     {
         $stmt = $this->connection->prepare("UPDATE tac_playeringame SET cpu = ? WHERE gameid = ? AND slot = ?");
         if (!$stmt) throw new Exception("Prepare failed: " . $this->connection->error);
@@ -6167,7 +6167,7 @@ public function setLastTimeChatChecked($userid, $gameid): void
        that is an AI bug), 'fallback', 'decision', 'info'. Capped per game at $cap rows so a long
        game cannot grow the table without bound; a defect is still written past the cap, up to
        twice it, because it is the one kind somebody will come looking for. */
-    public function aiLog($gameid, $playerid, $turn, $phase, $kind, $message, $cap = 2000): void
+    public function aiLog($gameid, $playerid, $turn, $phase, string $kind, $message, int $cap = 2000): void
     {
         $rows = $this->query("SELECT COUNT(*) AS n FROM tac_ai_log WHERE gameid = " . (int)$gameid);
         $count = ($rows && count($rows) > 0) ? (int)$rows[0]->n : 0;

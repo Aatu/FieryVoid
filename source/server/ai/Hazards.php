@@ -154,7 +154,7 @@ class Hazards
 
     /* A drifting field: where it stands, the hexes its drift at the start of next turn would newly cover (each
        direction 25%), and every hex it may stand in next turn with the chance of it. */
-    private function addField($unit, $kind, OffsetCoordinate $hex, $heading, $facing, array $footprint): void
+    private function addField($unit, $kind, OffsetCoordinate $hex, int $heading, int $facing, array $footprint): void
     {
         $now = array();
         foreach ($footprint as $h) $now[$h->q . ',' . $h->r] = true;

@@ -384,7 +384,7 @@ class TacticalAI
         return null;
     }
 
-    private static function result($status, $error = null): array
+    private static function result(string $status, $error = null): array
     {
         return array('status' => $status, 'error' => $error);
     }

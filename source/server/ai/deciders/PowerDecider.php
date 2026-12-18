@@ -1121,7 +1121,7 @@ class PowerDecider
     }
 
     //G3 - power.js getPowerNeedForSection: the need of every system of the section that is not destroyed.
-    private static function sectionNeed($ship, $location)
+    private static function sectionNeed(BaseShip $ship, $location)
     {
         $need = 0;
         foreach ($ship->systems as $system) {

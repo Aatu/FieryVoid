@@ -455,7 +455,7 @@ class PreBattleDamage
     }
 
     /** How many mines this one lobby object stands for (bulkBuy, floored at 1). */
-    public static function mineCount($ship)
+    public static function mineCount(BaseShip $ship)
     {
         if (!$ship || empty($ship->mine)) return 0;
         $count = isset($ship->bulkBuy) ? (int)$ship->bulkBuy : 1;
@@ -549,7 +549,7 @@ class PreBattleDamage
      * $damageOnly caps the damage one point short of destruction and drops `k` - see the
      * fighter branch of sanitise() and isIndestructible above.
      */
-    private static function sanitiseEntry($entry, $maxhealth, $damageOnly = false, $noCriticals = false)
+    private static function sanitiseEntry($entry, $maxhealth, bool $damageOnly = false, bool $noCriticals = false)
     {
         if (!is_array($entry)) return null;
         if ($maxhealth < 1) return null;
@@ -998,7 +998,7 @@ class PreBattleDamage
      * param), but a picker still has to name them - so their label here is the wording
      * WITHOUT the number, which is exactly what the client shows beside the param ticker.
      */
-    public static function criticalCatalogueMeta($types)
+    public static function criticalCatalogueMeta(array $types)
     {
         $out = array();
         foreach ((array)$types as $type) {

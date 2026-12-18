@@ -495,7 +495,8 @@ function stTypeKinds(Node|string $t): ?array
    The nearest ancestor declaration must be typed or planned (its kinds join this one's: never narrower); a
    descendant already typed must take every member of the new type. Constructors: own evidence only. */
 $paramMemo = [];
-$paramPlan = function (string $id, int $i) use (&$paramPlan, &$paramMemo, $decl, $declOf, $classes, $children, $isTarget) {
+$paramInferred = []; $paramSkip = []; // batch 24: params inferred from call sites ("id#i" => type), skip reasons => count
+$paramPlan = function (string $id, int $i) use (&$paramPlan, &$paramMemo, &$paramInferred, &$paramSkip, $decl, $declOf, $classes, $children, $isTarget, $static) {
     if (array_key_exists("$id#$i", $paramMemo)) return $paramMemo["$id#$i"];
     $paramMemo["$id#$i"] = false;
     $d = $decl[$id];
@@ -507,10 +508,25 @@ $paramPlan = function (string $id, int $i) use (&$paramPlan, &$paramMemo, $decl,
         return $paramMemo["$id#$i"] = $k === null ? false : ['typed', $k];
     }
     $dk = defaultKind($p->default);
-    if ($dk === false || !$isTarget($d['file']) || $d['ev'] === null || $d['abstract'] || $d['iface'] || $d['external']
-        || empty($d['ev']['params'][$i]) || ifaceFamily($classes, $children, $lc, $mlc)) return false;
+    $infer = $d['ev'] === null && !getenv('ST_NO_PARAM_INFER'); // never ran (batch 24): from the call sites
+    if ($dk === false || !$isTarget($d['file']) || ($d['ev'] === null && !$infer) || $d['abstract'] || $d['iface'] || $d['external']
+        || (!$infer && empty($d['ev']['params'][$i])) || ifaceFamily($classes, $children, $lc, $mlc)) return false;
     $kinds = [];
-    foreach ($d['ev']['params'][$i] as $k => $n) $kinds[$k] = 1;
+    if ($infer) {
+        $x = $static->inferParam($classes[$lc]['methods'][$mlc][1], $mlc, $i, $p->default !== null);
+        if (is_string($x)) { $paramSkip[$x] = ($paramSkip[$x] ?? 0) + 1; return false; }
+        $kinds = $x;
+        /* A veto, never evidence: the touch test (tests/server/snapshot/touch) ran this method on the base tree with a
+           made-up argument of another kind and the base code ran fine with it; the type would make that a TypeError. */
+        static $touched = null;
+        $touched ??= json_decode(gzdecode(file_get_contents(dirname(__DIR__, 2) . '/tests/server/snapshot/touch/touched.json.gz')), true);
+        $tk = $touched[$classes[$lc]['name'] . '::' . $d['node']->name->toString()]['args'][$i] ?? null;
+        if ($tk !== null && !isset($kinds[$tk]) && !($tk === 'int' && isset($kinds['float'])) && !($tk === 'numstr' && isset($kinds['string']))
+            && !(isset($classes[strtolower($tk)]) && array_filter(array_keys($kinds), fn($k) => isset($classes[strtolower($k)]) && ($k === $tk || in_array(strtolower($k), ancestors($classes, strtolower($tk)), true))))) {
+            $paramSkip['touch test passed another kind'] = ($paramSkip['touch test passed another kind'] ?? 0) + 1;
+            return false;
+        }
+    } else foreach ($d['ev']['params'][$i] as $k => $n) $kinds[$k] = 1;
     if ($dk !== null) $kinds[$dk] = 1;
     if ($mlc !== '__construct') {
         foreach (ancestors($classes, $lc) as $a) {
@@ -540,6 +556,7 @@ $paramPlan = function (string $id, int $i) use (&$paramPlan, &$paramMemo, $decl,
             foreach (array_keys($members ?? []) as $k) if (!stAccepts($classes, StAssign::typeText($cp->type), $k)) return false;
         }
     }
+    if ($infer) $paramInferred["$id#$i"] = $t;
     return $paramMemo["$id#$i"] = ['new', $kinds, $t];
 };
 
@@ -558,7 +575,7 @@ foreach ($decl as $id => $d) {
     $desc = array_values(array_filter(array_map(fn($a) => $declOf($a, $mlc), descendants($children, $lc))));
 
     /* parameters (a family joined through an own interface: see the family pass below) */
-    if ($d['ev'] !== null && !ifaceFamily($classes, $children, $lc, $mlc)) {
+    if (($d['ev'] !== null || !getenv('ST_NO_PARAM_INFER')) && !ifaceFamily($classes, $children, $lc, $mlc)) {
         foreach ($m->params as $i => $p) {
             if ($p->type !== null) continue;
             $plan = $paramPlan($id, $i);
@@ -738,6 +755,11 @@ if ($bf = getenv('ST_BLOCKERS')) { // the blocker report: what keeps untyped pro
     file_put_contents($bf, implode("\n", $o) . "\n");
 }
 if (getenv("ST_DUMP")) { foreach ($static->dynamic as $c => $w) echo "dynamic-name writes on $c: ", implode(" ", array_unique($w)), "\n"; } // ST_DUMP=1: where the dynamic-name rule bites
+if ($paramInferred || $paramSkip) {
+    arsort($paramSkip);
+    fwrite(STDERR, count($paramInferred) . " params inferred from call sites (no evidence); skipped: " . implode(', ', array_map(fn($k, $v) => "$k $v", array_keys($paramSkip), $paramSkip)) . "\n");
+    if ($fl = getenv('ST_PARAM_INFER_LIST')) file_put_contents($fl, implode("\n", array_map(fn($k, $v) => "$k: $v", array_keys($paramInferred), $paramInferred)) . "\n");
+}
 if ($inferred) { fwrite(STDERR, count($inferred) . " return types inferred from the code (no evidence)\n"); if ($fl = getenv('ST_INFER_LIST')) file_put_contents($fl, implode("\n", array_map(fn($k, $v) => "$k: $v", array_keys($inferred), $inferred)) . "\n"); }
 printf("%d of %d methods in the targets were called by the tests; typed %d params, %d returns, %d void, %d properties%s\n",
     $withEv, $members, $stats['params'], $stats['returns'], $stats['void'], $stats['props'], $dry ? ' (dry run)' : '');

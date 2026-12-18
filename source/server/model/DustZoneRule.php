@@ -112,7 +112,7 @@ class DustZoneRule implements JsonSerializable {
        Hexes are taken only where the game draws the map box (webglHexGridRenderer): width hex-widths
        by height rows, centred on hex (0, 0) - and half a hex left of it on an even width. Odd rows sit
        half a hex left of even ones (Mathlib::hexCoToPixel). */
-    private static function growDustClump($gamespace, $fraction) {
+    private static function growDustClump($gamespace, int|float $fraction) {
         $width = $gamespace['width'];
         $height = $gamespace['height'];
         $target = (int)round($width * $height * $fraction);

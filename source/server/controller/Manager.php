@@ -2708,7 +2708,7 @@ class Manager{
        auto-completed for every later phase by the advance() of the phase before it - see
        DeploymentGamePhase, MovementGamePhase and PreFiringGamePhase, which all skip a slot whose
        `surrendered` is set. */
-    private static function completeSurrender(TacGamedata $gdS, $userid, $gameEnded): void
+    private static function completeSurrender(TacGamedata $gdS, int $userid, $gameEnded): void
     {
         /* Whether the activation is sitting on this player's ships has to be answered BEFORE the
            in-memory mirror below, which is precisely what makes their fleet invisible to
@@ -3134,7 +3134,7 @@ class Manager{
         self::touchGame($gameid); //the game's cached JSON is stale now
     }
 
-    public static function insertSingleShip(TacGamedata $gamedata, BaseShip $ship, int $userid): int{
+    public static function insertSingleShip(TacGamedata $gamedata, BaseShip $ship, ?int $userid): int{
 		//submitShip returns LAST_INSERT_ID() via mysqli_fetch_object, which yields a
 		//STRING. TacGamedata::getShipById compares $ship->id === $id with STRICT ===,
 		//so a string id on a freshly-spawned ship fails that lookup for the rest of the
@@ -3147,7 +3147,7 @@ class Manager{
 		return $id;
     }
     
-    public static function insertSingleEnhancement($gameData, $id, $enhID, $enhNo, $enhName): void{
+    public static function insertSingleEnhancement(TacGamedata $gameData, $id, $enhID, $enhNo, $enhName): void{
 		self::$dbManager->submitEnhancement($gameData->id, $id, $enhID, $enhNo, $enhName);
     }
 
@@ -3164,7 +3164,7 @@ class Manager{
                  
 
     //Used by Pakmara Plasma Web to retrieve fire orders in workflow and get most recent id etc
-    public static function retrieveFiringOrdersForWeapon($gamedata, $shooterid, $weaponid)
+    public static function retrieveFiringOrdersForWeapon(TacGamedata $gamedata, $shooterid, ?int $weaponid)
     {	
 		$fireOrders = self::$dbManager->getFireOrdersForWeapon($gamedata->id, $shooterid, $weaponid, $gamedata->turn);	
 		return $fireOrders;

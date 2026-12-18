@@ -38,7 +38,7 @@ class ShipCustomization
     }
 
     /** A mark of the class (its own, else its faction's), under a path in "player": array('materials', name) or array('decal', name, field). */
-    private static function mark($phpclass, $faction, $path)
+    private static function mark($phpclass, $faction, array $path)
     {
         $catalog = self::catalog();
         foreach (array(isset($catalog[$phpclass]['player']) ? $catalog[$phpclass]['player'] : null,

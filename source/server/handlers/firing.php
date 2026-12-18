@@ -179,7 +179,7 @@ class Firing
      * A legal declaration is also NORMALISED, so what is written is the server's reckoning rather than
      * the client's: the unit itself as target, nothing blocked yet, and ->shots = the weapon's guns in
      * the declared mode - every gun is committed (D5), and each can take one meteor (§1.3). */
-    private static function validateMeteorDefenceDeclaration($fire, $gamedata, $fireOrders): void
+    private static function validateMeteorDefenceDeclaration($fire, TacGamedata $gamedata, array $fireOrders): void
     {
         if ($gamedata->phase != 1) return;
         if ($fire->turn != $gamedata->turn) return;
@@ -211,7 +211,7 @@ class Firing
     /* The rules themselves (plan §1.1): null when the declaration is legal, else a short reason for the
      * log. The normal intercept identification - isValidInterceptor / validateManualIntercept - minus the
      * consent rule, because the declaration IS the consent. $guns is filled in on success. */
-    private static function getMeteorDefenceBlock($fire, $shooter, $weapon, $gamedata, $fireOrders, &$guns): ?string
+    private static function getMeteorDefenceBlock($fire, $shooter, $weapon, TacGamedata $gamedata, array $fireOrders, &$guns): ?string
     {
         if (!$shooter) return "shooterid does not resolve to a unit";
         if ($shooter->userid != $gamedata->forPlayer) return "unit does not belong to the submitting player";
@@ -274,7 +274,7 @@ class Firing
     /* D7 - Meteor Defence exists only while there is something to defend against: a Meteor Swarm, or
        the Triad's spawned meteoroids. Both carry $isMeteoroid, which is what makes a unit collide as a
        swarm in RammingAttack::beforePreFiringOrderResolution. */
-    public static function isMeteorSwarmPresent($gamedata): bool
+    public static function isMeteorSwarmPresent(TacGamedata $gamedata): bool
     {
         foreach ($gamedata->ships as $ship) {
             if (!empty($ship->isMeteoroid) && !$ship->isDestroyed()) return true;
@@ -314,7 +314,7 @@ class Firing
      * detachFireOrder is deliberately not called here for the same reason - it matches by object
      * identity and the $gd ship holds different objects. ->rejected is what carries: submitFireorders
      * skips any order flagged with it, which is exactly the caller that matters. */
-    private static function validateVortexDeclaration($fire, $weapon, $shooter, $gamedata, $fireOrders): void
+    private static function validateVortexDeclaration($fire, $weapon, $shooter, TacGamedata $gamedata, array $fireOrders): void
     {
         if (!$shooter) return;
         if ($gamedata->phase != 1) return;      //see above - only judge fresh declarations
@@ -1447,7 +1447,7 @@ class Firing
     Drops are logged and never surfaced to the player: the client-side predicate is meant to be strict
     enough that reaching a drop means a stale client blueprint or a hand-edited payload, not a
     legitimate order the player expected to work. */
-    private static function validateManualIntercept($gamedata, $fire, $shooter, $weapon, $ordersById, $acceptedPerWeapon)
+    private static function validateManualIntercept(TacGamedata $gamedata, $fire, $shooter, $weapon, $ordersById, $acceptedPerWeapon)
     {
         $reason = null;
         $intercepted = null;

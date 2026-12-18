@@ -641,7 +641,7 @@ class EWDecider
     }
 
     //(Stage T9, M8) What $ship's torpedo launchers would do to $enemy with $points of OEW on it (AIView::torpedoEstimate) - the one lock row alone.
-    private static function torpedoWorth(AIView $view, $ship, array $launchers, $enemy, array $base, $points)
+    private static function torpedoWorth(AIView $view, array|BaseShip $ship, array $launchers, $enemy, array $base, int $points)
     {
         $ship->EW = ($points > 0) ? array_merge($base, array(new EWentry(-1, $ship->id, $view->turn, 'OEW', $points, $enemy->id))) : $base;
         $worth = 0;

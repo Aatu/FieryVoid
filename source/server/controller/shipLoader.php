@@ -388,7 +388,7 @@
 		}
 		    
 		//New function to suppoort new method for how staticships are loaded to help with HTTP Protocol errors - DK Dec 2025
-		public static function getShipsByClass($classNames){
+		public static function getShipsByClass(array $classNames){
 			$ships = array();
             $classNames = array_unique($classNames);
 

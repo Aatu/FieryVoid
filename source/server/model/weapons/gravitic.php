@@ -1128,7 +1128,7 @@ class GravityNet extends Weapon implements SpecialAbility{
         }
     }  
 
-    private function doGravityNetMove($target, $graviticOrderID, $gamedata): void{
+    private function doGravityNetMove($target, $graviticOrderID, TacGamedata $gamedata): void{
         $allFireOrders = $this->getFireOrders($gamedata->turn);
         $gravNetMovePosOrder = null; //var to hold grav net move position order, ie the hexTarget order.
         //$gravNetMovePos = null; //var to hold grav net move target hex.
@@ -1213,7 +1213,7 @@ class GravityNetHandler{
 	   static list every Gravity Net joined when it was CONSTRUCTED, never emptied: every game load, AI view and lobby probe of the process
 	   added its nets, which kept their ships alive (a self-play process grew 13-27 MB a turn), and a target's nets were sought among all of
 	   them - an earlier load's could win the "largest move" and leave the resolving game's net with nothing to move (tests/ai/registryHarness.php B). */
-	private static function netsOf($gamedata){
+	private static function netsOf(TacGamedata $gamedata){
 		$nets = array();
 		foreach ($gamedata->ships as $ship){
 			foreach ($ship->systems as $system){
@@ -1223,7 +1223,7 @@ class GravityNetHandler{
 		return $nets;
 	}
 
-    public static function getPrimaryGravNetPerTarget($target, $gamedata){//returns the primary gravity net, highest priorty, highest movement and hitting grav net, per target - of the nets of $gamedata
+    public static function getPrimaryGravNetPerTarget($target, TacGamedata $gamedata){//returns the primary gravity net, highest priorty, highest movement and hitting grav net, per target - of the nets of $gamedata
         $hittingGravNetsOnTarget = self::getHittingGravNetsOnTarget($target, $gamedata); //get all hitting gravity nets on the same target.
         $priortyGravNets = self::getPriortyGravNets($hittingGravNetsOnTarget); //see if any priority mode grav nets exist
 
@@ -1235,7 +1235,7 @@ class GravityNetHandler{
         return $primaryGravityNet;
     }
 
-    private static function getHittingGravNetsOnTarget($target, $gamedata){//get all gravity nets that target same target and hit.
+    private static function getHittingGravNetsOnTarget($target, TacGamedata $gamedata){//get all gravity nets that target same target and hit.
         $hittingGravNetsOnTarget = array();
         foreach(self::netsOf($gamedata) as $gravityNet){
             foreach($gravityNet->fireOrders as $fireOrder){                
@@ -1306,7 +1306,7 @@ class HypergravitonBlaster extends Weapon {
 		public ?ShipSystem $linkedOrbital = null; //set by KirishiacOrbital::addOrbitalWeapon - null on standalone mounts
 
 		protected bool $thrustBoosted = true;//Variable Front End looks for to use thrust as boost. 
-	    protected $thrustPerBoost = 6; //Variable showing how much thrust is used per boost.
+	    protected int $thrustPerBoost = 6; //Variable showing how much thrust is used per boost.
 
         function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc, ?string $pairing = null)
         {
@@ -1322,14 +1322,14 @@ class HypergravitonBlaster extends Weapon {
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function setThrustPerBoost($setting): void{
+        public function setThrustPerBoost(int $setting): void{
             $this->thrustPerBoost = $setting;
         }
 
 		/*paired-weapon overkill (Kirishiac Citadel Heavy Orbitals) - as HypergravitonBeam: while the
 		orbital is deployed, excess damage passes into it; if the orbital is already gone the excess is
 		lost. Docked, overkill follows the normal ship flow. Standalone mounts behave normally.*/
-		public function getOverkillDestination($target): bool|ShipSystem|null{
+		public function getOverkillDestination(BaseShip $target): bool|ShipSystem|null{
 			if ($this->linkedOrbital === null) return null; //standalone mount - normal flow
 			if ($this->linkedOrbital->activeEffective) return null; //docked - overkill returns to the ship (combined Structure)
 			if ($this->linkedOrbital->isDestroyed() || ($this->linkedOrbital->getRemainingHealth() == 0)) return false; //orbital gone - overkill lost
@@ -1535,7 +1535,7 @@ class HypergravitonBlaster extends Weapon {
          * the first gets its own synthetic addToDB FireOrder so the combat log reads as a
          * sequence of distinct shots.
          */
-        protected function resolveRakingWithTransfer($shooter, $target, $fireOrder, $gamedata, $damageRemaining, $rakeSize): void
+        protected function resolveRakingWithTransfer($shooter, $target, FireOrder $fireOrder, $gamedata, $damageRemaining, $rakeSize): void
         {
             $queueIndex    = 0;
             $currentTarget = $target;
@@ -1638,7 +1638,7 @@ class HypergravitonBlaster extends Weapon {
          * reporting a structure-transfer opportunity (used to dump leftover damage when no
          * transfer is possible).
          */
-        protected function rakeOneVictim($shooter, $victim, $order, $gamedata, &$damageRemaining, $rakeSize, $noTransfer = false): string
+        protected function rakeOneVictim($shooter, $victim, $order, $gamedata, &$damageRemaining, $rakeSize, bool $noTransfer = false): string
         {
             if ($victim instanceof FighterFlight) {
                 //A flight reached as a transfer hop is never the volley's opening shot.
@@ -1783,7 +1783,7 @@ class HypergravitonBlaster extends Weapon {
         /* Creates and registers a synthetic addToDB fire order for a transfer victim, so the
          * transfer shot appears as its own line in the combat log. Hit chance is computed via
          * the standard calculateHitBase against the new target. */
-        protected function buildTransferFireOrder($shooter, $newTarget, $originalOrder, $gamedata)
+        protected function buildTransferFireOrder($shooter, $newTarget, FireOrder $originalOrder, $gamedata)
         {
             $transferOrder = new FireOrder(
                 -1, "normal", $shooter->id, $newTarget->id, $this->id, -1,
@@ -1960,7 +1960,7 @@ class HypergravitonBeam extends Weapon {
     	public string $weaponClass = "Gravitic";
 
 		protected bool $thrustBoosted = true;//Variable FRont End looks for to use thrust as boost.
-	    protected $thrustPerBoost = 4; //Variable showing how much thrust is used per boost.
+	    protected int $thrustPerBoost = 4; //Variable showing how much thrust is used per boost.
 
 		private int|float|string|null $pairing = null;	//Which Heavy Orbital is it paired with? (null on standalone mounts - Conqueror)
 		public ?ShipSystem $linkedOrbital = null; //set by KirishiacOrbital::addOrbitalWeapon - null on standalone mounts
@@ -1984,7 +1984,7 @@ class HypergravitonBeam extends Weapon {
 		the beam is still hittable (docked sub-chart) but the orbital is part of the hull, so
 		overkill follows the normal ship flow (section = combined Structure). Standalone mounts
 		(Conqueror) behave normally.*/
-		public function getOverkillDestination($target): bool|ShipSystem|null{
+		public function getOverkillDestination(BaseShip $target): bool|ShipSystem|null{
 			if ($this->linkedOrbital === null) return null; //standalone mount - normal flow
 			if ($this->linkedOrbital->activeEffective) return null; //docked - overkill returns to the ship (combined Structure)
 			if ($this->linkedOrbital->isDestroyed() || ($this->linkedOrbital->getRemainingHealth() == 0)) return false; //orbital gone - overkill lost
@@ -2122,7 +2122,7 @@ class MedAntigravityBeam extends Gravitic{
 		/*paired-beam overkill: while the Orbital is deployed, excess damage passes into the
 		Orbital's structure; if the Orbital is already gone the excess is lost. Standalone
 		mounts behave normally.*/
-		public function getOverkillDestination($target): bool|ShipSystem|null{
+		public function getOverkillDestination(BaseShip $target): bool|ShipSystem|null{
 			if ($this->linkedOrbital === null) return null; //standalone mount - normal flow
 			if ($this->linkedOrbital->activeEffective) return null; //docked - beam cannot be hit anyway
 			if ($this->linkedOrbital->isDestroyed() || ($this->linkedOrbital->getRemainingHealth() == 0)) return false; //orbital gone - overkill lost
@@ -2251,7 +2251,7 @@ class AntigravityBeam extends Gravitic{
 		/*paired-beam overkill: while the Orbital is deployed, excess damage passes into the
 		Orbital's structure; if the Orbital is already gone the excess is lost. Standalone
 		mounts (Mastership, Kingship) behave normally.*/
-		public function getOverkillDestination($target): bool|ShipSystem|null{
+		public function getOverkillDestination(BaseShip $target): bool|ShipSystem|null{
 			if ($this->linkedOrbital === null) return null; //standalone mount - normal flow
 			if ($this->linkedOrbital->activeEffective) return null; //docked - beam cannot be hit anyway
 			if ($this->linkedOrbital->isDestroyed() || ($this->linkedOrbital->getRemainingHealth() == 0)) return false; //orbital gone - overkill lost
@@ -2426,7 +2426,7 @@ class GraviticMine extends Weapon{
     } //endof function fire
 
 
-    public function beforePreFiringOrderResolution($gamedata): void{
+    public function beforePreFiringOrderResolution(TacGamedata $gamedata): void{
         if ($this->isDestroyed($gamedata->turn)) return;
         if ($this->isOfflineOnTurn($gamedata->turn)) return;
 
@@ -2570,7 +2570,7 @@ class GraviticMine extends Weapon{
     }
 
 
-    private function isImmuneTarget($unit, $gamedata): bool{
+    private function isImmuneTarget($unit, TacGamedata $gamedata): bool{
         if ($unit instanceof Terrain) return true;
         if ($unit instanceof Mine) return true;        
         if ($unit->base && $unit->Enormous) return true; // fixed bases throw off the field     
@@ -2580,7 +2580,7 @@ class GraviticMine extends Weapon{
         return false;
     }
 
-    private function isImmovableHex(OffsetCoordinate $hex, $gamedata): bool{
+    private function isImmovableHex(OffsetCoordinate $hex, TacGamedata $gamedata): bool{
         $here = $gamedata->getShipsInDistance($hex, 0);
         foreach ($here as $ship) {
             if ($ship instanceof Terrain) return true;
@@ -2605,7 +2605,7 @@ class GraviticMine extends Weapon{
         }
     }
 
-    private function pickMoveHex(OffsetCoordinate $unitPos, OffsetCoordinate $minePos, $gamedata){
+    private function pickMoveHex(OffsetCoordinate $unitPos, OffsetCoordinate $minePos, TacGamedata $gamedata){
         $currDist = $unitPos->distanceTo($minePos);
         //Debug::log("  pickMoveHex: unit=({$unitPos->q},{$unitPos->r}) mine=({$minePos->q},{$minePos->r}) currDist={$currDist}");
         if ($currDist <= 0) {
@@ -2627,7 +2627,7 @@ class GraviticMine extends Weapon{
         return $candidates[array_rand($candidates)];
     }
 
-    private function applyMovement($unit, OffsetCoordinate $newHex, $gamedata): void{
+    private function applyMovement($unit, OffsetCoordinate $newHex, TacGamedata $gamedata): void{
         $lastMove = $unit->getLastMovement();
         if ($lastMove === null) return;
 
@@ -2661,7 +2661,7 @@ class GraviticMine extends Weapon{
         GraviticMineHandler::$alreadyMovedTargetIds[$unit->id] = true;
     }
 
-    private function applyShearing($unit, OffsetCoordinate $unitPos, array $minesInRange, $gamedata): void{
+    private function applyShearing($unit, OffsetCoordinate $unitPos, array $minesInRange, TacGamedata $gamedata): void{
         $factor = $this->getShearingFactor($unit);
         //Debug::log("  applyShearing: unit={$unit->name} shearingFactor={$factor}");
         if ($factor <= 0) {
@@ -2755,7 +2755,7 @@ class GraviticMine extends Weapon{
         return HexZone::containsUnit($unitPos, $minePositions);
     }
 
-    public function getSystemArmourBase($target, $system, $gamedata, $fireOrder, $pos = null){
+    public function getSystemArmourBase(BaseShip $target, ShipSystem $system, ?TacGamedata $gamedata, FireOrder $fireOrder, array|OffsetCoordinate|null $pos = null){
         if ($fireOrder->damageclass === 'graviticShear') return 0; // Shearing ignores armor (Molecular Slicer pattern).
         return parent::getSystemArmourBase($target, $system, $gamedata, $fireOrder, $pos);
     }
@@ -2786,7 +2786,7 @@ class GraviticMineHandler {
     /* The Gravitic Mines of $gamedata's units, in its order. Until 2026-11-23 a static list every mine joined when it was CONSTRUCTED,
        never emptied: it kept every game load's ships alive and handed the resolver the mines of every load of the process (only the
        fire-order de-duplication below kept that harmless). tests/ai/registryHarness.php G. */
-    public static function getAllMines($gamedata){
+    public static function getAllMines(TacGamedata $gamedata){
         $mines = array();
         foreach ($gamedata->ships as $ship){
             foreach ($ship->systems as $system){

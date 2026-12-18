@@ -1127,7 +1127,7 @@ class FireDecider
     }
 
     //Are $members' units all more than 1 hex from every unit of the groups of their class planned at the same target in the same mode ($slot)?
-    private static function isolated(array $members, array $taken, $slot): bool
+    private static function isolated(array $members, array $taken, string $slot): bool
     {
         if (!isset($taken[$slot])) return true;
         foreach ($members as $member) {
@@ -1922,7 +1922,7 @@ class FireDecider
        AIView::estimate), as a throwaway order a gun; and every ballistic launched at the unit this turn that can be
        intercepted, the order itself. Fire is simultaneous, so whom each enemy gun will choose is not known: any gun that could
        is counted. A list of FireOrders. */
-    public static function interceptableIncoming(AIView $view, $unit)
+    public static function interceptableIncoming(AIView $view, BaseShip $unit)
     {
         $orders = array();
         foreach ($view->enemies() as $enemy) {

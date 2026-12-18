@@ -359,7 +359,7 @@ class BoardingRules
     /* The delivery roll's modifier (Marines / GrapplingClaw::getDeliveryRollMod) for a delivery to raw location $location: elite marines -1,
        a Narn / Gaim / Sshel'ath target +1 (pods), a Llort / Sshel'ath pod -1, a Yolu pod -2, Primary (not an OSAT) -1, the target's crew; and
        with $g, the pod's officers (read only - never a call that spends). */
-    public static function deliveryMod($shooter, Weapon $weapon, $target, $location, $g = null)
+    public static function deliveryMod($shooter, Weapon $weapon, $target, int $location, $g = null)
     {
         $mod = 0;
         if ($weapon instanceof Marines) {

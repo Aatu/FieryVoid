@@ -169,7 +169,7 @@ class FighterMissions
 	/* InitialOrdersGamePhase::process: what the POST asked for ($claim = array('m' => id, 'k' => key ship id), raw),
 	   checked against the RELOADED flight - the POST-side copy has no notes (arch_post_side_ship_reconstruction) - and
 	   written as one note when it is a real change. true = written. */
-	public static function saveClaim($flight, $claim, $gamedata): bool{
+	public static function saveClaim($flight, $claim, TacGamedata $gamedata): bool{
 		if (!($flight instanceof FighterFlight) || !is_array($claim)) return false;
 		$turn = (int)$gamedata->turn;
 		if ($flight->userid != $gamedata->forPlayer) return false;

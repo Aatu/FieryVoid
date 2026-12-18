@@ -339,7 +339,7 @@ class EffectsTestScenario
     }
 
     /** Turns a ship placed by ship() to face another way. */
-    private static function face($ship, $heading): void
+    private static function face($ship, int $heading): void
     {
         foreach ($ship->movement as $move) {
             $move->heading = $heading;

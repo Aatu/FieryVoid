@@ -511,7 +511,7 @@
          * marker, not yet enterable) and removedTurn = close turn + 1, the first turn it is gone -
          * so it stays usable for the whole of the turn it closes on, which is why the closed test
          * is >= and not >. */
-        public static function getOpenVortexInHex($gamedata, OffsetCoordinate $pos){
+        public static function getOpenVortexInHex(TacGamedata $gamedata, OffsetCoordinate $pos){
             foreach ($gamedata->ships as $unit){
                 if (!($unit instanceof SpawnJumpPoint)) continue;
                 /* REINFORCEMENTS_PLAN.md §2.6 - ONE-WAY. A blue exit can never be jumped out
@@ -586,7 +586,7 @@
          * The path is truncated at the jump-out order before the entry test, because that order
          * is where the unit's movement ENDS - anything a client appended after it is not part of
          * how the unit got there. */
-        public static function getJumpOutVortex($movement, $gamedata){
+        public static function getJumpOutVortex($movement, TacGamedata $gamedata){
             $order = self::getJumpOutOrder($movement, $gamedata->turn);
             if (!$order) return null;
 
@@ -731,7 +731,7 @@
          * function's exact contract - EdjdAbduction::abduct calls it rather than restating the three
          * records.
          */
-        public static function applyJumpOut($ship, $gamedata, $pubNotes): void{
+        public static function applyJumpOut($ship, TacGamedata $gamedata, string $pubNotes): void{
             $rammingSystem = $ship->getSystemByName("RammingAttack");
 
             if ($rammingSystem){
@@ -913,7 +913,7 @@
         /* Did anything happen to the ship's thrust between the begin and now that could make
            completion physically impossible? A thruster or engine destroyed, or any critical on
            one, from the begin turn onwards. Feeds the cancellation tripwire only. */
-        private static function hasThrustChangedSince($ship, $beginTurn): bool{
+        private static function hasThrustChangedSince(BaseShip $ship, $beginTurn): bool{
             foreach ($ship->systems as $system){
                 if (!($system instanceof Thruster) && !($system instanceof Engine)) continue;
 
@@ -928,7 +928,7 @@
         }
 
         /* Engine Shorted this turn: doStuckEngine writes a PRETURN speedchange (D9). */
-        private static function hasEngineShortedThisTurn($movement, $turn): bool{
+        private static function hasEngineShortedThisTurn($movement, int|float|null $turn): bool{
             if (!is_array($movement)) return false;
 
             foreach ($movement as $move){
@@ -940,7 +940,7 @@
 
         /* Keep $movement[0 .. $index-1] and rebuild the rest of the turn as straight moves, exactly
            as validateThrustPayment does for an underpaid manoeuvre. */
-        private static function truncateExtendedTurn($ship, $movement, $index, $turn){
+        private static function truncateExtendedTurn(BaseShip $ship, $movement, $index, int|float|null $turn){
             $kept = array_slice($movement, 0, $index);
             $hexesUsed = 0;
             foreach ($kept as $move){
@@ -1404,7 +1404,7 @@
 		   is 1, three to one side 3 (180 degrees), four to one side 4. Every flight is agile, so each combat pivot
 		   row is one 60-degree step in the direction it names (client doPivot). The Expert Coordinator's "full 180"
 		   (Officers::waivesCombatPivotPenalty). ⚠️ MIRROR PAIR with shipManager.movement.getCombatPivotRotation. */
-		public static function getCombatPivotRotation($ship, $turn): int|float{
+		public static function getCombatPivotRotation(BaseShip $ship, int|float|null $turn): int|float{
 			$net = 0;
 			foreach ($ship->movement as $move){
 				if ($move->value != "combatpivot" || $move->turn != $turn) continue;
@@ -1604,7 +1604,7 @@
             return $assignedarray;
         }
         
-        public static function hasSidesReversedForMovement($ship){
+        public static function hasSidesReversedForMovement(BaseShip $ship){
             $back = self::isGoingBackwards($ship);
             
             $reversed = (($back || self::isRolled($ship)) && !($back && self::isRolled($ship)));

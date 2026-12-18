@@ -276,7 +276,7 @@ private function getMoonsRules(string|array $rules): ?MoonsRule {
         if ($zone->isEmpty()) $this->removeRuleByName('dustZone');
     }
 
-    private function removeRuleByName($name): void {
+    private function removeRuleByName(string $name): void {
         $this->rules = array_values(array_filter($this->rules, function ($rule) use ($name) {
             return $rule->getRuleName() != $name;
         }));

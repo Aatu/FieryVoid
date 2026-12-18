@@ -94,7 +94,7 @@ class MissileB extends Ammo
         parent::__construct(0, 0, 0, $startArc, $endArc, $fireControl);
     }
 
-    public function setSystemDataWindow($turn): void
+    public function setSystemDataWindow(int|float|null $turn): void
     {
         $this->data["Weapon type"] = "Missile";
         $this->data["Damage type"] = "Standard";

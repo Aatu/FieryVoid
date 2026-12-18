@@ -58,5 +58,11 @@
    "game": "TypeError: LightBallisticTorpedo::__construct(): Argument #3 ($fireControl) must be of type array, int given"
   },
   "why": "made-up receiver: the test builds the torpedo with fireControl 1; the only real caller (missile.php:599) passes the launcher's fireControl array"
+ },
+ "model/weapons/customTrek.php TrekShieldFtr::doProtect": {
+  "entry": {
+   "e": "TypeError: TrekShieldFtr::doProtect(): Argument #3 ($target) must be of type BaseShip, array given"
+  },
+  "why": "made-up $target array (no evidence; the base tree threw on it too); the callers (ShipSystem.php:1870, particle.php) pass the target ship"
  }
 }

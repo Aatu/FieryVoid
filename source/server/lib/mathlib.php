@@ -23,7 +23,7 @@ class Mathlib{
         return sqrt(($end["x"]-$start["x"])*($end["x"]-$start["x"]) + ($end["y"]-$start["y"])*($end["y"]-$start["y"]));
     }
     
-    public static function getDistanceHex(BaseShip|OffsetCoordinate|null $start, BaseShip|OffsetCoordinate $end): int|float{
+    public static function getDistanceHex(BaseShip|OffsetCoordinate|null $start, $end): int|float{
         //print(self::$hexWidth);
         //var_dump($start);
         //var_dump($end);
