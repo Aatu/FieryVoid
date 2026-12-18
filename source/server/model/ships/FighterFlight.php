@@ -6,27 +6,27 @@ class FighterFlight extends BaseShip
     public $shipSizeClass = -1; //0:Light, 1:Medium, 2:Heavy, 3:Capital, 4:Enormous
     public $imagePath = "img/ships/null.png";
     public $iconPath, $shipClass;
-    public $systems = array();
-    public $agile = true;
+    public array $systems = array();
+    public bool $agile = true;
     public $turncost;
-    public $turndelay; 
+    public ?int $turndelay = null; 
     public $turndelaycost = 0;
     public $accelcost = 1;
     public $rollcost = 1;
     public $pivotcost = 1;
-    public $currentturndelay = 0;
-    public $iniative = "N/A";
-    public $iniativebonus = 0;
-    public $gravitic = false;
-    public $phpclass;
+    public int|float $currentturndelay = 0;
+    public int|string $iniative = "N/A";
+    public int $iniativebonus = 0;
+    public bool $gravitic = false;
+    public ?string $phpclass = null;
     public $forwardDefense, $sideDefense;
-    public $destroyed = false;
-    public $pointCost = 0;
-    public $faction = null;
-    public $flight = true;
-    public $hasNavigator = false;
-    public $superheavy = false;
-    public $flightSize = 1;
+    public bool $destroyed = false;
+    public int|float $pointCost = 0;
+    public ?string $faction = null;
+    public bool $flight = true;
+    public bool $hasNavigator = false;
+    public bool $superheavy = false;
+    public int $flightSize = 1;
     public $maxFlightSize = 0; //maximum size of flight; for single fighter that should be 1 (set in SUperHeavyFighter class)
 	//for regular flight of fighters that should be 0 (auto-choose, 12 for light fighters and 9 for others)
 	//or set explicitly; guidelines:
@@ -34,23 +34,23 @@ class FighterFlight extends BaseShip
 	//medium/heavy: 9
 	//particularly tough heavy (Pikitos, Tzymm): 6
 	//superheavy (implemented as flight): 3
-    protected $flightLeader = null;
+    protected ?ShipSystem $flightLeader = null;
 
     public $offensivebonus, $freethrust;
-    public $jinkinglimit = 0;
-	public $hangarRequired = 'fighters'; //if left 'fighters', will be classified based on Ini; fleet check only
-	public $noHangarRequired = false; //For Fleet Checker only    
-	public $unitSize = 1; //most fighters are taken one per slot - but some are not
+    public int $jinkinglimit = 0;
+	public string $hangarRequired = 'fighters'; //if left 'fighters', will be classified based on Ini; fleet check only
+	public bool $noHangarRequired = false; //For Fleet Checker only    
+	public int|float $unitSize = 1; //most fighters are taken one per slot - but some are not
 	//B5Wars example are some ultralight fighters, that can be carried two per hangar slot
 	//and some superheavies that can use hangars (eg. Vorlon SHF) but take more slots
 	//custom StarWars fighters are carried on squadron basis - allowing different squadron sizes for diffeerent craft
 	
-	public $customFtrName = ""; //to be filled if fighter has special hangar requirements - see Balvarix/Rutarian for usage
-	public $dockRegeneration = 0; //full turns spent docked after which the flight FULLY regenerates (destroyed craft
+	public string $customFtrName = ""; //to be filled if fighter has special hangar requirements - see Balvarix/Rutarian for usage
+	public int $dockRegeneration = 0; //full turns spent docked after which the flight FULLY regenerates (destroyed craft
 		//regrown, all damage healed) - Kirishiac Warrior projectiles (5). 0 = no regeneration. Launching before the
 		//dwell completes forfeits the regeneration entirely. See HangarOps::applyDockedRegeneration.
-	public $deploysInHangar = false; //Some fighters like HK's MUST deploy in Hangars
-    public $minesweeper = false;
+	public bool $deploysInHangar = false; //Some fighters like HK's MUST deploy in Hangars
+    public bool $minesweeper = false;
 	/* WALKERS OF SIGMA-957 (WALKERS_OF_SIGMA_PLAN.md 3.11, Stage 12) - MAPMAKER ELECTRONIC WARFARE.
 	   "Can use up to 3 OEW or DEW per turn, like a ship. Mapmakers are the only fighter unit that
 	   need this, so we should make sure it has a simple gate to prevent unnecessary work for all
@@ -71,37 +71,37 @@ class FighterFlight extends BaseShip
 	   detection on OEW and a Mapmaker spend its OEW pool on mine detection, in both directions and
 	   silently. EW::getFlightEwCapacity (handlers/EW.php) and ew.getFlightEwCapacity (ew.js) are
 	   the mirror pair that reads this one. */
-	public $ewCapacity = 0;
-	public $remoteControl = false; //true for remotely-controlled flights (Orieni Hunter-Killers); enables ELINT Jamming disruption.
+	public int $ewCapacity = 0;
+	public bool $remoteControl = false; //true for remotely-controlled flights (Orieni Hunter-Killers); enables ELINT Jamming disruption.
 		//Static blueprint property: travels to client via static-ship JSON, no stripForJson handling needed.
 
 
-    public $canvasSize = 200;
+    public int $canvasSize = 200;
 
-    public $fireOrders = array();
+    public array $fireOrders = array();
 
     //following values from DB
     public $id, $userid, $name;
     protected $campaignX, $campaignY; //Not used as far as I can tell, just null entries in db.  
-    public $rolled = false;
-    public $rolling = false;
-    public $team;
+    public bool $rolled = false;
+    public bool $rolling = false;
+    public ?int $team = null;
 
-    protected $dropOutBonus = 0;
-	protected $specialDropout = false; //Has special rules for dropout.
+    protected int $dropOutBonus = 0;
+	protected bool $specialDropout = false; //Has special rules for dropout.
 
 	/* FIGHTER_MISSIONS_PLAN.md §3.1 - the flight's mission history, one array('t' => turn, 'm' => mission id,
 	   'k' => CSP key ship id or 0, 'f' => free pick) per FtrMission note, read off the notes by DBManager's note
 	   loop (FighterMissions::takeNote); and what a POST of Initial Orders asked for (a claim, checked by
 	   FighterMissions::saveClaim against the reloaded flight). PROTECTED for $crewQuality's reason: a public empty
 	   default would put a dead key on every static blueprint. */
-	protected $fighterMissions = array();
+	protected array $fighterMissions = array();
 	protected $fighterMissionClaim = null;
 
 	/* OFFICERS_PLAN.md Stage 36 - an Expert Electrician's split of each turn's shunted power, turn => array('ob', 'thrust'), read off the OffShunt
 	   notes by DBManager's note loop (Officers::takeNote); and what a POST of Initial Orders asked for ({ob, thrust} - a claim, checked by
 	   Officers::saveElectricianShunt against the reloaded flight). PROTECTED for $crewQuality's reason. */
-	protected $electricianShunts = array();
+	protected array $electricianShunts = array();
 	protected $electricianClaim = null;
 
 	/* OFFICERS_PLAN.md Stage 35 (user's notes and ruling, 2026-10-29): a flight's missiles are hidden from the other teams until one of their
@@ -110,7 +110,7 @@ class FighterFlight extends BaseShip
 	   reaches range 4 or less to the fighter." - and known to that team from then on: the COUNT (ruled - the types stay hidden, as a ship
 	   magazine's), and how many are Dummies. $missileSightings is kind ('count' / 'dummy') => team => the first turn, off the MslSeen notes
 	   (takeMissileNote), written as each Movement phase ends (detectMissiles). PROTECTED for $crewQuality's reason. */
-	protected $missileSightings = array();
+	protected array $missileSightings = array();
 	const MISSILE_NOTE = 'MslSeen';       //tac_individual_notes.notekey: value "kind:team", on the flight's first craft
 	const MISSILE_SHIP_RANGE = 16;        //"from a range of 16 hexes for ships"
 	const MISSILE_FLIGHT_RANGE = 12;      //"or 12 hexes for fighters or shuttles"
@@ -118,9 +118,9 @@ class FighterFlight extends BaseShip
 	//the MISSILE racks of the fighter rack family, by exact class - never its torpedo launchers (user ruling 2026-10-29: missiles only)
 	private static $missileRacks = array('FighterMissileRack', 'SWFtrConcMissileLauncher');
 
-    public $movement = array();
+    public array $movement = array();
 
-    function __construct($id, $userid, $name, $slot)
+    function __construct(int $id, int $userid, string $name, int $slot)
     {
         $this->id = (int)$id;
         $this->userid = (int)$userid;
@@ -143,7 +143,7 @@ class FighterFlight extends BaseShip
 	/*calculates current combat value of the fighter flight, as a perentage of original value
 	current algorithm: active fighters are worth their full value (except when damaged over 50%, then they get 3/4), inactive are worth nothing
 	*/
-	public function calculateCombatValue() {
+	public function calculateCombatValue(): int|float {
 		/* JUMP_POINTS_PLAN.md Stage 6 - a flight that LEFT through a jump point keeps the value it
 		   had when it went, exactly as a hull does (BaseShip::calculateCombatValue has the same
 		   branch; this class overrides the whole method, so it needs its own). Without it the
@@ -176,7 +176,7 @@ class FighterFlight extends BaseShip
     //Generic "this flight was changed mid-game, force it to serialize" flag. Set true by
     //Gravitic Augmenter Mode 2 (Warrior Enhancement) so the buffed offensivebonus / freethrust
     /// dropOutBonus reach the client (they're normally blueprint-only values from staticShips).
-    public $isModified = false;
+    public bool $isModified = false;
 
     /* WALKERS OF SIGMA-957 - Energy Draining Field thrust drain on a FLIGHT
        (WALKERS_OF_SIGMA_PLAN.md 2.2 + decision D1). A flight has no Engine, so the drain crit
@@ -187,7 +187,7 @@ class FighterFlight extends BaseShip
        ⚠️ Gated on the sample fighter having criticals at all, so an ordinary flight pays one
        property read - NOT on TacGamedata::$edfPresent, because the field that caused the drain
        may already be destroyed while its last drain is still in effect. */
-    public function getEffectiveFreeThrust($turn = null){
+    public function getEffectiveFreeThrust($turn = null): int{
         /* ⚠️ sumCriticalParam() defaults to the current turn on === false, NOT on null, so a null
            passed straight through makes every turn comparison fail and the drain silently reads 0.
            Resolve it here. (The test that caught this asserted the PUBLISHED number, not the
@@ -201,7 +201,7 @@ class FighterFlight extends BaseShip
         return max(0, $thrust - (int)$sample->sumCriticalParam("EdfThrustDrain", $turn));
     }
 
-    public function stripForJson() {
+    public function stripForJson(): stdClass {
         $strippedShip = parent::stripForJson();
 
         $strippedShip->flightSize = $this->flightSize;
@@ -227,18 +227,18 @@ class FighterFlight extends BaseShip
         return $strippedShip;
     }
 
-    public function getFighterMissions(){
+    public function getFighterMissions(): array{
         return $this->fighterMissions;
     }
 
     //one FtrMission note (FighterMissions::takeNote), or a pick saved in this request (saveClaim)
-    public function recordFighterMission($turn, $mission, $key, $free){
+    public function recordFighterMission(int $turn, string $mission, int $key, bool $free): void{
         $this->fighterMissions[] = array('t' => (int)$turn, 'm' => (string)$mission, 'k' => (int)$key, 'f' => (bool)$free);
         TacGamedata::$fighterMissionsPresent = true;
     }
 
     //phase-1 masking for another player's view (FighterMissions::hideCurrentTurnChoice)
-    public function dropFighterMissionsOn($turn){
+    public function dropFighterMissionsOn(int $turn): void{
         $this->fighterMissions = array_values(array_filter($this->fighterMissions, function($entry) use ($turn){
             return $entry['t'] !== (int)$turn;
         }));
@@ -249,7 +249,7 @@ class FighterFlight extends BaseShip
     }
 
     //what a POST of Initial Orders asks for (Manager::getShipsFromJSON) - RAW, a claim; nothing trusts it unchecked
-    public function setFighterMissionClaim($claim){
+    public function setFighterMissionClaim($claim): void{
         $this->fighterMissionClaim = is_array($claim) ? $claim : null;
     }
 
@@ -258,7 +258,7 @@ class FighterFlight extends BaseShip
         return $this->electricianShunts;
     }
 
-    public function recordElectricianShunt($turn, $ob, $thrust){
+    public function recordElectricianShunt($turn, $ob, $thrust): void{
         $this->electricianShunts[(int)$turn] = array('ob' => (int)$ob, 'thrust' => (int)$thrust);
     }
 
@@ -267,19 +267,19 @@ class FighterFlight extends BaseShip
     }
 
     //what a POST of Initial Orders asks for (Manager::getShipsFromJSON) - RAW, a claim; nothing trusts it unchecked
-    public function setElectricianClaim($claim){
+    public function setElectricianClaim($claim): void{
         $this->electricianClaim = is_array($claim) ? $claim : null;
     }
 
     /* ------------------------------------------------------------------ missile detection (OFFICERS_PLAN.md Stage 35) */
 
     //is $system one of the fighter missile racks (a missileArray count) - never a torpedo launcher built on the same rack
-    public static function isMissileRack($system){
+    public static function isMissileRack(ShipSystem $system): bool{
         return is_object($system) && in_array(get_class($system), self::$missileRacks, true);
     }
 
     //does this flight carry missiles - a fighter magazine or a missile rack, read off its first craft (every craft is built alike)
-    public function carriesMissiles(){
+    public function carriesMissiles(): bool{
         foreach ($this->systems as $craft){
             foreach ($craft->systems as $system){
                 if ($system instanceof AmmoMagazine || self::isMissileRack($system)) return true;
@@ -290,7 +290,7 @@ class FighterFlight extends BaseShip
     }
 
     //one MslSeen note (takeMissileNote), or a sighting written in this request: the earliest turn wins
-    public function recordMissileSighting($kind, $team, $turn){
+    public function recordMissileSighting($kind, $team, $turn): void{
         $kind = (string)$kind;
         $team = (int)$team;
         if (!isset($this->missileSightings[$kind][$team]) || (int)$turn < $this->missileSightings[$kind][$team]) $this->missileSightings[$kind][$team] = (int)$turn;
@@ -318,7 +318,7 @@ class FighterFlight extends BaseShip
     }
 
     //DBManager's bulk note loop: a MslSeen note is recorded on the flight and never handed to its craft. true = taken.
-    public static function takeMissileNote($ship, $note){
+    public static function takeMissileNote(BaseShip $ship, IndividualNote $note): bool{
         if ($note->notekey !== self::MISSILE_NOTE) return false;
         $parts = explode(':', (string)$note->notevalue, 2);
         if ($ship instanceof FighterFlight && count($parts) === 2) $ship->recordMissileSighting($parts[0], (int)$parts[1], $note->turn);
@@ -329,7 +329,7 @@ class FighterFlight extends BaseShip
        board within 16 hexes (a ship, a base or an OSAT) or 12 (a fighter or a shuttle), and its Dummy Missiles told apart by a team with one
        within 4 - each written once, as one MslSeen note on its first craft, and known to that team for the rest of the game. Terrain and
        mines detect nothing. */
-    public static function detectMissiles($gamedata){
+    public static function detectMissiles(TacGamedata $gamedata): void{
         $turn = (int)$gamedata->turn;
         foreach ($gamedata->ships as $flight){
             if (!($flight instanceof FighterFlight) || !self::onTheBoard($flight, $gamedata) || !$flight->carriesMissiles()) continue;
@@ -356,14 +356,14 @@ class FighterFlight extends BaseShip
     }
 
     //a unit on the board this turn: deployed, and neither destroyed nor docked (isDestroyed covers a flight in a hangar)
-    private static function onTheBoard($unit, $gamedata){
+    private static function onTheBoard(BaseShip $unit, TacGamedata $gamedata): bool{
         return !$unit->isDestroyed() && $unit->getTurnDeployed($gamedata) <= (int)$gamedata->turn;
     }
 
     private $autoid = 1;
 
 
-    public function getInitiativebonus($gamedata)
+    public function getInitiativebonus(TacGamedata $gamedata)
     {
         $initiativeBonusRet = parent::getInitiativebonus($gamedata);
 
@@ -374,19 +374,19 @@ class FighterFlight extends BaseShip
         return $initiativeBonusRet;
     }
 
-    public function getDropOutBonus()
+    public function getDropOutBonus(): int
     {
         return $this->dropOutBonus;
     }
 
     /* Adjusts the protected dropout bonus from outside the class (e.g. Gravitic Augmenter's
      * Warrior Enhancement applies -4). Negative values lower the dropout threshold. */
-    public function addDropOutBonus($amount)
+    public function addDropOutBonus($amount): void
     {
         $this->dropOutBonus += $amount;
     }
 
-    public function getSpecialDropout()
+    public function getSpecialDropout(): bool
     {
         return $this->specialDropout;
     }    
@@ -428,7 +428,7 @@ class FighterFlight extends BaseShip
         return $dropOutBonus;
     }
 
-    public function getSystemById($id)
+    public function getSystemById(int $id): ?ShipSystem
     {
         foreach ($this->systems as $system) {
             if ($system->id == $id) {
@@ -446,7 +446,7 @@ class FighterFlight extends BaseShip
 
 
     /*returns a sample fighter, if one needs to review example of what's in flight*/
-    public function getSampleFighter()
+    public function getSampleFighter(): ShipSystem
     {
         return $this->systems[1];
     }
@@ -502,7 +502,7 @@ class FighterFlight extends BaseShip
      * damage left at least one craft alive - i.e. the flight was still flying when it jumped. A
      * flight shot to pieces and then handed a jump entry (which cannot happen, but the test should
      * not depend on that) reads as destroyed, exactly as a hull would. */
-    public function hasJumpedToHyperspace(){
+    public function hasJumpedToHyperspace(): bool{
         $jumped   = false;
         $survivor = false;
 
@@ -536,7 +536,7 @@ class FighterFlight extends BaseShip
 
     /*redefinition - as defensive systems will be on actual fighters*/
     /*assuming all fighters are equal, it's enough to get system from first fighter, whether it's alive or not!*/
-    public function getDamageMod($shooter, $pos, $turn, $weapon)
+    public function getDamageMod(BaseShip $shooter, ?OffsetCoordinate $pos, string $turn, ShipSystem $weapon): int
     {
         if ($pos !== null) {
             $pos = Mathlib::hexCoToPixel($pos);
@@ -568,7 +568,7 @@ class FighterFlight extends BaseShip
 
     /*redefinition - as defensive systems will be on actual fighters*/
     /*assuming all fighters are equal, it's enough to get system from first fighter, whether it's alive or not!*/
-    public function getHitChanceMod($shooter, $pos, $turn, $weapon)
+    public function getHitChanceMod(BaseShip $shooter, ?OffsetCoordinate $pos, string $turn, ShipSystem $weapon): int
     {
         if ($pos !== null) {
             $pos = Mathlib::hexCoToPixel($pos);
@@ -596,7 +596,7 @@ class FighterFlight extends BaseShip
 
     /*redefinition; for fighter, don't check whether system is destroyed - it doesn't matter as long as entire flight isn't!*/
     /*also, fighter systems don't get disabled :)*/
-    private function checkIsValidAffectingSystem($system, $shooter, $pos, $turn, $weapon)
+    private function checkIsValidAffectingSystem(ShipSystem $system, BaseShip $shooter, ?array $pos, string $turn, ShipSystem $weapon): bool
     {
         if (!($system instanceof DefensiveSystem)) return false; //this isn't a defensive system at all
 
@@ -619,7 +619,7 @@ class FighterFlight extends BaseShip
     }//endof function checkIsValidAffectingSystem
 
 
-    public function getSystemByName($name)
+    public function getSystemByName(string $name)
     {          
         foreach ($this->systems as $fighter) {
             foreach ($fighter->systems as $fs) {
@@ -628,7 +628,7 @@ class FighterFlight extends BaseShip
         }
     }
 
-    public function getFighterBySystem($id)
+    public function getFighterBySystem(int $id)
     {
         foreach ($this->systems as $fighter) {
             foreach ($fighter->systems as $fs) {
@@ -637,7 +637,7 @@ class FighterFlight extends BaseShip
         }
     }
 
-    protected function addSystem($fighter, $loc = null)
+    protected function addSystem(ShipSystem $fighter, ?int $loc = null): void
     {
         $fighter->setUnit($this);
         $fighter->id = $this->autoid;
@@ -680,7 +680,7 @@ class FighterFlight extends BaseShip
 
 	/*for fighter flights - notes must be saved for fighters themselves as well as their subsystems!*/
 	/*saves individual notes systems might have generated*/
-	public function saveIndividualNotes(DBManager $dbManager) {
+	public function saveIndividualNotes(DBManager $dbManager): void {
 		foreach ($this->systems as $fighter) if ($fighter->fighter){ //only for actual fighters - and then handle the rest as subsystems!
             $fighter->saveIndividualNotes($dbManager);
 				foreach ($fighter->systems as $subsystem){
@@ -690,7 +690,7 @@ class FighterFlight extends BaseShip
 	}
 	
 	/*calls systems to generate notes if necessary*/
-	public function generateIndividualNotes($gamedata, $dbManager) {
+	public function generateIndividualNotes(TacGamedata $gamedata, DBManager $dbManager): void {
 		foreach ($this->systems as $fighter) if ($fighter->fighter){ //only for actual fighters - and then handle the rest as subsystems!
             $fighter->generateIndividualNotes($gamedata, $dbManager);
 				foreach ($fighter->systems as $subsystem){
@@ -701,7 +701,7 @@ class FighterFlight extends BaseShip
 	
 	
 	/*calls systems to act on notes just loaded if necessary*/
-	public function onIndividualNotesLoaded($gamedata) {
+	public function onIndividualNotesLoaded(TacGamedata $gamedata): void {
 		foreach ($this->systems as $fighter) if ($fighter->fighter){ //only for actual fighters - and then handle the rest as subsystems!
             $fighter->onIndividualNotesLoaded($gamedata);
 			foreach ($fighter->systems as $subsystem){
@@ -729,7 +729,7 @@ class FighterFlight extends BaseShip
     }
     */
 
-    public function getDEW($turn)
+    public function getDEW(string $turn): int
     {
 
         foreach ($this->EW as $EW) {
@@ -741,7 +741,7 @@ class FighterFlight extends BaseShip
 
     }
 
-    public function getOEW($target, $turn)
+    public function getOEW(BaseShip $target, string $turn): int
     {
 
         foreach ($this->EW as $EW) {
@@ -752,7 +752,7 @@ class FighterFlight extends BaseShip
         return 0;
     }
 
-    public function getFacingAngle()
+    public function getFacingAngle(): int
     {
         //the last row, read directly (TACTICAL_AI_PLAN.md stage T8 - see BaseShip::getLastMovement); none: fails as it always did
         $movement = (is_array($this->movement) && !empty($this->movement)) ? $this->movement[array_key_last($this->movement)] : null;
@@ -770,7 +770,7 @@ class FighterFlight extends BaseShip
         return $countActive;
     }//endof function countActiveCraft
 
-    public function getLocations()
+    public function getLocations(): array
     {
         $locs = array();
         foreach ($this->systems as $fighter) {
@@ -786,13 +786,13 @@ class FighterFlight extends BaseShip
         return $locs;
     }
 
-    public function fillLocations($locs)
+    public function fillLocations(array $locs): array
     { //for fighters, armour and health are already defined by getLocations
         return $locs;
     }
 
 
-    public function getStructureSystem($location)
+    public function getStructureSystem(int $location)
     {
         return null;
     }
@@ -804,7 +804,7 @@ class FighterFlight extends BaseShip
 
     }
 
-    public function isDestroyed($turn = false)
+    public function isDestroyed(int|string|bool $turn = false): bool
     {
         //Hangar Ops Stage 7: a docked flight is "removed" — treat it as
         //destroyed for filtering purposes (target lists, fleet iteration,
@@ -821,13 +821,13 @@ class FighterFlight extends BaseShip
         return true;
     }
 
-    public function isPowerless()
+    public function isPowerless(): bool
     {
         return false;
     }
 
 
-    public function getHitSystem($shooter, $fire, $weapon, $gamedata, $location = null, $sourceOverride = null)
+    public function getHitSystem(BaseShip $shooter, FireOrder $fire, ShipSystem $weapon, TacGamedata $gamedata, ?int $location = null, $sourceOverride = null)
     {
         //$sourceOverride is unused for fighter flights (no directional armor by section), accepted for parent signature parity
         $skipStandard = false;
@@ -955,7 +955,7 @@ class FighterFlight extends BaseShip
     }//endof function 
 
 
-    public function getAllFireOrders($turn = -1)
+    public function getAllFireOrders(int|string $turn = -1): array
     {
         $orders = array();
 
@@ -984,7 +984,7 @@ class FighterFlight extends BaseShip
 
 
     /*always nothing to do for fighters*/
-    public function setExpectedDamage($hitLoc, $hitChance, $weapon, $shooter)
+    public function setExpectedDamage(int $hitLoc, int|float $hitChance, ShipSystem $weapon, BaseShip $shooter): void
     {
         return;
     }
@@ -1007,22 +1007,22 @@ class FighterFlight extends BaseShip
 
 class SuperHeavyFighter extends FighterFlight
 {
-    public $superheavy = true;
+    public bool $superheavy = true;
 	public $maxFlightSize = 1;
-    public $jinkinglimit = 4; //SHF standard
+    public int $jinkinglimit = 4; //SHF standard
 
-    function __construct($id, $userid, $name, $slot)
+    function __construct(int $id, int $userid, string $name, int $slot)
     {
         parent::__construct($id, $userid, $name, $slot);
     }
 }
 
 class MicroSAT extends SuperHeavyFighter{
-	public $osat = true;
+	public bool $osat = true;
 	public $accelcost = 100; //not supposed to actually move anywhere, may move/pivot normally
-    public $jinkinglimit = 4; //they are actually allowed to jink!!! Can't imagine how (without being able to seriously accelerate away), but sure useful in game
+    public int $jinkinglimit = 4; //they are actually allowed to jink!!! Can't imagine how (without being able to seriously accelerate away), but sure useful in game
 	
-	function __construct($id, $userid, $name, $slot)
+	function __construct(int $id, int $userid, string $name, int $slot)
     {
         parent::__construct($id, $userid, $name, $slot);
     }
@@ -1033,14 +1033,14 @@ class MineClass extends SuperHeavyFighter{
 //    public $shipSizeClass = 1; //0:Light, 1:Medium, 2:Heavy, 3:Capital, 4:Enormous
 	public $mine = true;
 	public $accelcost = 100; //not supposed to actually move anywhere, may move/pivot normally
-    public $jinkinglimit = 0; //they cannot jink
+    public int $jinkinglimit = 0; //they cannot jink
 
     public function getFireControlIndex()
     {
         return 1;
     }
 	
-	function __construct($id, $userid, $name, $slot)
+	function __construct(int $id, int $userid, string $name, int $slot)
     {
         parent::__construct($id, $userid, $name, $slot);
     }
