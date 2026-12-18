@@ -845,7 +845,7 @@ class TacGamedata {
         
     }
 
-	public function getSlotById(?int $id): ?PlayerSlot{
+	public function getSlotById(?int $id): ?PlayerSlot {
         
 		foreach ($this->slots as $slot) {
 			if ($slot->slot == $id) return $slot;
@@ -2768,7 +2768,7 @@ if ($ship->Enormous && !($ship instanceof spawnMeteoroid) && !($ship instanceof 
      * ⚠️ Gated by the caller on self::$edfPresent. The empty test here is a second line of
      * defence, not the gate.
      */
-    public function getEdfPenaltyHexes(OffsetCoordinate $fromPos, OffsetCoordinate $toPos, ?int $shooterTeam): int{
+    public function getEdfPenaltyHexes(OffsetCoordinate $fromPos, OffsetCoordinate $toPos, ?int $shooterTeam): int {
         if (empty($this->edfHexes)) return 0;
         if ($fromPos === null || $toPos === null) return 0;
 

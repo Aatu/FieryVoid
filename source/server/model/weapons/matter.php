@@ -1094,7 +1094,7 @@ public function onDamagedSystem(BaseShip $ship, ShipSystem $system, int|float $d
     }
 
 
-public function getDamage($fireOrder): int{
+public function getDamage($fireOrder): int {
     $gd = $this->gamedata;
     $target = $gd->getShipById($fireOrder->targetid);
 
@@ -1153,7 +1153,7 @@ class MatterBolt extends Weapon {
         parent::__construct(0, 0, $powerReq, $startArc, $endArc);
     }
 
-    public function setSystemDataWindow(int|string $turn): void{
+    public function setSystemDataWindow(int|string $turn): void {
         parent::setSystemDataWindow($turn);
         if (!isset($this->data["Special"])) {
             $this->data["Special"] = '';
@@ -1165,7 +1165,7 @@ class MatterBolt extends Weapon {
         $this->data["Special"] .= '<br>Offensive bonus equals number of alive fighters in the flight.';
     }
 
-    public function getDamage($fireOrder): int|float{
+    public function getDamage($fireOrder): int|float {
         return Dice::d(6, 3) + 2;
     }
 

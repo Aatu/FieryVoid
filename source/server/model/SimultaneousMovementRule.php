@@ -45,7 +45,7 @@ class SimultaneousMovementRule implements JsonSerializable {
 
     /* The category a raw initiative total falls into. Shared with anything that moves a total AFTER the
        roll - the Triad Command Node (CnC::applyTriadCommandNodes) - so it lands where a roll would. */
-    public function getIniativeCategory(int|float|null $iniative): int{
+    public function getIniativeCategory(int|float|null $iniative): int {
         //$newInitiative = 0;
         $newInitiative = $this->iniRangeMin;
 

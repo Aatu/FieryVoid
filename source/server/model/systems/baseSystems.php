@@ -4144,7 +4144,7 @@ class FlagBridge extends CnC implements SpecialAbility {
         return $totalBonus;
     }
 
-    public function setSystemDataWindow(int|string $turn): void{
+    public function setSystemDataWindow(int|string $turn): void {
         parent::setSystemDataWindow($turn);
         if (!isset($this->data["Special"])) {
             $this->data["Special"] = '';
@@ -11168,7 +11168,7 @@ class JumpEngine extends Weapon{
         return false;
 	}   	
 
-	public function getCVBeforeJump(): int|string{		
+	public function getCVBeforeJump(): int|string {		
         return $this->preJumpValue;
 	}   	
 

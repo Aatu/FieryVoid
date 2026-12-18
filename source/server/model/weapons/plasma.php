@@ -1237,7 +1237,7 @@ class PakmaraPlasmaWeb extends Weapon implements DefensiveSystem{
         return "Shield";
     }
     
-	public function getDefensiveHitChangeMod($target, $shooter, $pos, $turn, $weapon): int{
+	public function getDefensiveHitChangeMod($target, $shooter, $pos, $turn, $weapon): int {
 	    // Variable initialization
 	    $output = 0;
 	    $targetpos = null;
@@ -2332,7 +2332,7 @@ class HyperplasmaMatrix extends Weapon {
         parent::__construct(array(0), 1, 0, $startArc, $endArc);
     }
 
-    public function setSystemDataWindow(int|string $turn): void{
+    public function setSystemDataWindow(int|string $turn): void {
         parent::setSystemDataWindow($turn);
         $this->data["Special"]  = "Plasma class, Flash mode. Fighter flight fires as a single combined weapon.";
         $this->data["Special"] .= "<br>Damage: 2d6+12 base + 2d6 per additional surviving fighter in the flight.";
@@ -2356,7 +2356,7 @@ class HyperplasmaMatrix extends Weapon {
     // Damage = N * 2d6 + 12 where N = surviving fighters.
     // Uses damageDice captured in beforeFiringOrderResolution when available,
     // falls back to live count otherwise.
-    public function getDamage($fireOrder): int|float{
+    public function getDamage($fireOrder): int|float {
         if (isset($this->damageDice[$fireOrder->id])) {
             return Dice::d(6, $this->damageDice[$fireOrder->id]) + 12;
         }

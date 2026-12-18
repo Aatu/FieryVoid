@@ -960,7 +960,7 @@ class PulseAccelerator extends Pulse{
 		
 		
 		//ignores shields, unless EM or on Ancient+ ship
-		public function shieldInteractionDefense(BaseShip $target, BaseShip $shooter, ?array $pos, int|string $turn, ShipSystem $shield, int|float $mod): int|float{
+		public function shieldInteractionDefense(BaseShip $target, BaseShip $shooter, ?array $pos, int|string $turn, ShipSystem $shield, int|float $mod): int|float {
 			$toReturn = min(0,$mod);//negative "shielding" is usually a techincal system of some kind (Vorlon Petals?), do NOT ignore it
 			if ($target->factionAge>=3) $toReturn = $mod;
 			if ($shield instanceOf EMShield) $toReturn = $mod;
@@ -968,7 +968,7 @@ class PulseAccelerator extends Pulse{
 		}
 		
 		//ignores shields, unless EM or on Ancient+ ship
-		public function shieldInteractionDamage(BaseShip $target, BaseShip $shooter, ?array $pos, int|string $turn, ShipSystem $shield, int|float $mod): int|float{
+		public function shieldInteractionDamage(BaseShip $target, BaseShip $shooter, ?array $pos, int|string $turn, ShipSystem $shield, int|float $mod): int|float {
 			$toReturn = min(0,$mod);//negative "shielding" is usually a techincal system of some kind (Vorlon Petals?), do NOT ignore it
 			if ($target->factionAge>=3) $toReturn = $mod;
 			if ($shield instanceOf EMShield) $toReturn = $mod;

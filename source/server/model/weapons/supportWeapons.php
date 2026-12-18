@@ -1856,7 +1856,7 @@ class FlareGenerator extends Weapon implements DefensiveSystem {
         parent::calculateHitBase($gamedata, $fireOrder);
     }
 
-    public function setSystemDataWindow(int|string $turn): void{
+    public function setSystemDataWindow(int|string $turn): void {
         parent::setSystemDataWindow($turn);
         if (!isset($this->data["Special"])) {
             $this->data["Special"] = '';
@@ -1870,7 +1870,7 @@ class FlareGenerator extends Weapon implements DefensiveSystem {
         $this->data["Special"] .= "<br>Both modes share the 2-turn loading cycle.";
     }
 
-    public function getDamage($fireOrder): int|float{
+    public function getDamage($fireOrder): int|float {
         //Mode 1 only - Mode 2 damage is handled in fire()
         return Dice::d(10, 6) + 50;
     }

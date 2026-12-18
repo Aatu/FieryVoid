@@ -11182,7 +11182,7 @@ class NeutronBurst extends Weapon {
         $this->animationExplosionScale = $this->dynamicScale(0, 2);
     }
 
-    public function setSystemDataWindow(int|string $turn): void{
+    public function setSystemDataWindow(int|string $turn): void {
         parent::setSystemDataWindow($turn);
         $this->data["Special"]  = "Electromagnetic, Raking. Primordial - unaffected by advanced armor or EM resistance.";
         $this->data["Special"] .= "<br>Effect by system hit (needs at least 1 point of damage):";
@@ -11418,7 +11418,7 @@ class SingularityMine extends AoE {
         parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
     }
 
-    public function setSystemDataWindow(int|string $turn): void{
+    public function setSystemDataWindow(int|string $turn): void {
         parent::setSystemDataWindow($turn);
         $this->data["Special"]  = "Primordial Gravitic weapon. Ballistic hex-targeted mine.";
         $this->data["Special"] .= "<br>On detonation: all enemy units within 10 hexes take gravitic Flash damage = Ramming Factor / (5 x Range). Minimum range 1.";
@@ -12175,7 +12175,7 @@ class SpatialCutter extends Weapon {
         parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
     }
 
-    public function setSystemDataWindow(int|string $turn): void{
+    public function setSystemDataWindow(int|string $turn): void {
         parent::setSystemDataWindow($turn);
         $this->data["Special"] = "Gravitic class weapon. Raking 15. Requires lock-on to fire.";
         $this->data["Special"] .= "<br>Uninterceptable. Can intercept uninterceptable weapons.";
@@ -12184,7 +12184,7 @@ class SpatialCutter extends Weapon {
         $this->data["Special"] .= "<br>Units without advanced armor take double waveform damage.";
     }
 
-    public function getDamage($fireOrder): int|float{
+    public function getDamage($fireOrder): int|float {
         return Dice::d(10, 8) + 20;
     }
 
@@ -12474,7 +12474,7 @@ class AsteroidSalvo extends AoE {
         parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
     }
 
-    public function setSystemDataWindow(int|string $turn): void{
+    public function setSystemDataWindow(int|string $turn): void {
         parent::setSystemDataWindow($turn);
         //replaces the inherited AoE text: its single "nearby hexes" figure does not fit this weapon's 50/20/10
         $this->data["Special"]  = "Ballistic weapon targeted on a hex, not a unit.";

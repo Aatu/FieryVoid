@@ -138,7 +138,7 @@ foreach ($famIds as $file => $ids) {
     $src = $files[$file][0];
     $edits = [];
     foreach ($ids as $id => [$from, $to]) {
-        while ($to < strlen($src) && $src[$to] === ' ') $to++;
+        if (!str_ends_with($id, '#r')) while ($to < strlen($src) && $src[$to] === ' ') $to++; // a return type: keep the space before `{`
         $edits[] = [$from, $to - $from, ''];
         $n++;
     }

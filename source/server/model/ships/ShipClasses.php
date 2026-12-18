@@ -588,7 +588,7 @@ class BaseShip {
       			- everything else - 1
 	 		- this basically means that point value is primarily derived from structure and weapons, with other systems being counted a little or not at all - but completely disabling relevant abilities will be counted extra)
 	*/
-	public function calculateCombatValue(): int|float|string{
+	public function calculateCombatValue(): int|float|string {
 		$effectiveValue = 100;
 		$overallModifier = 1;
 

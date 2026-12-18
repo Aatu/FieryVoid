@@ -2505,7 +2505,7 @@ class AmmoMissileRackTriad extends AmmoMissileRackS {
         $this->powerReqArray[$nextMode]                   = 6; // for display purposes only
     }
 
-    public function changeFiringMode(int|string $newMode): void{
+    public function changeFiringMode(int|string $newMode): void {
         parent::changeFiringMode($newMode);
         if ($this->boostModeIndex !== null && $newMode == $this->boostModeIndex) {
             $this->powerReq = 6;
@@ -2516,14 +2516,14 @@ class AmmoMissileRackTriad extends AmmoMissileRackS {
         }
     }
 
-    public function getDamage($fireOrder): int{
+    public function getDamage($fireOrder): int {
         if ($this->boostModeIndex !== null && $fireOrder->firingMode == $this->boostModeIndex) {
             return 20;
         }
         return parent::getDamage($fireOrder);
     }
 
-    public function setSystemDataWindow(int|string $turn): void{
+    public function setSystemDataWindow(int|string $turn): void {
         parent::setSystemDataWindow($turn);
         $this->data["Special"] .= "<br>Extra Power mode: spend 6 power to generate and fire a basic missile without consuming rack ammunition.";
         $this->data["Special"] .= "<br>All other modes fire from the magazine at no power cost. Launch range for all modes is doubled.";
@@ -3203,7 +3203,7 @@ class BallisticMineLauncher extends AmmoMissileRackS{
 	}//endof fire
 
 
-	public function getFiringHex(?TacGamedata $gamedata, FireOrder $fireOrder): ?OffsetCoordinate{
+	public function getFiringHex(?TacGamedata $gamedata, FireOrder $fireOrder): ?OffsetCoordinate {
 
 		$launchPos = null;
 		$allFireOrders = $this->getFireOrders($gamedata->turn);

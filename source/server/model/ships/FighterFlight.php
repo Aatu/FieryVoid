@@ -143,7 +143,7 @@ class FighterFlight extends BaseShip
 	/*calculates current combat value of the fighter flight, as a perentage of original value
 	current algorithm: active fighters are worth their full value (except when damaged over 50%, then they get 3/4), inactive are worth nothing
 	*/
-	public function calculateCombatValue(): int|float{
+	public function calculateCombatValue(): int|float {
 		/* JUMP_POINTS_PLAN.md Stage 6 - a flight that LEFT through a jump point keeps the value it
 		   had when it went, exactly as a hull does (BaseShip::calculateCombatValue has the same
 		   branch; this class overrides the whole method, so it needs its own). Without it the

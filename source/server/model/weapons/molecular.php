@@ -1103,7 +1103,7 @@ class SuperHeavyMolecularDisruptor extends Raking
 
     }//endof  getInterceptionMod
 
-	public function getDamage($fireOrder): int|float{
+	public function getDamage($fireOrder): int|float {
         //Both numbers were parsed, clamped and stashed by beforeFiringOrderResolution.
         $damDice = isset($this->damageDice[$fireOrder->id]) ? $this->damageDice[$fireOrder->id] : 0;
 
