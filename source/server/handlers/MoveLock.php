@@ -34,7 +34,7 @@ class MoveLock
     const MAX_BYTES = 262144;
     const MAX_ROWS = 400;
 
-    public static function save(DBManager $dbManager, $gameid, $turn, $shipid, array $rows){
+    public static function save(DBManager $dbManager, $gameid, $turn, $shipid, array $rows): void{
         //Default flags (no JSON_NUMERIC_CHECK): the text is stored and given back as is.
         $dbManager->saveMoveLock((int)$gameid, (int)$turn, (int)$shipid, json_encode(array_values($rows)));
     }
@@ -45,7 +45,7 @@ class MoveLock
     }
 
     /* Every unit's lock this turn, by unit id - $playerid: only that player's units. */
-    public static function forTurn(DBManager $dbManager, $gameid, $turn, $playerid = null){
+    public static function forTurn(DBManager $dbManager, string $gameid, string $turn, $playerid = null): array{
         $out = array();
         foreach ($dbManager->getMoveLocks((int)$gameid, (int)$turn, $playerid === null ? null : (int)$playerid) as $shipid => $json){
             $rows = self::decode($json);
@@ -72,7 +72,7 @@ class MoveLock
         return $out;
     }
 
-    public static function isLockType($type){
+    public static function isLockType(string $type): bool{
         return in_array((string)$type, self::LOCK_TYPES, true);
     }
 
@@ -104,7 +104,7 @@ class MoveLock
 
     /* $rows without any lock-type row the server did not write: one is kept only among the first orders, as many as the lock
        holds ($lock null: none) - keepsLock has already checked those are the lock's own. */
-    public static function dropUnlocked($rows, $lock, $turn){
+    public static function dropUnlocked(array $rows, $lock, string $turn): array{
         $keep = ($lock === null) ? 0 : count(self::orders($lock, $turn));
         $out = array();
         $n = 0;
@@ -120,7 +120,7 @@ class MoveLock
     }
 
     /* Movement is over: no lock means anything now. Never throws: it runs inside the advance. */
-    public static function forgetGame(DBManager $dbManager, $gameid){
+    public static function forgetGame(DBManager $dbManager, string $gameid): void{
         try {
             $dbManager->deleteMoveLocks((int)$gameid);
         } catch (Throwable $e) {

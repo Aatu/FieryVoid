@@ -49,7 +49,7 @@ class Nebula {
        Runs once per ship per gamedata load (each load builds its ships afresh). A FighterFlight's systems
        are its fighters - neither thrusters nor shields - so a flight passes straight through; its thrust is
        FighterFlight::getEffectiveFreeThrust's. */
-    public static function applyToShip($ship){
+    public static function applyToShip($ship): void{
         $advanced = self::isAdvanced($ship);
         foreach ($ship->systems as $system){
             //"All thruster ratings are reduced by 1" - every Thruster class (gravitic, mag-grav, Mindrider...).
@@ -125,7 +125,7 @@ class Nebula {
        and every mode's - and the tooltip's "Range" line to match. The weapon's own arrays are never touched (an
        ammo rack rebuilds them from its ammo on every magazine change); Weapon::isInDistanceRange halves at the
        one server read instead. */
-    public static function missileRangesForJson($weapon, $stripped){
+    public static function missileRangesForJson($weapon, $stripped): void{
         $halve = array(self::class, 'missileRange');
         $stripped->range = self::missileRange($weapon->range);
         $stripped->distanceRange = self::missileRange($weapon->distanceRange);

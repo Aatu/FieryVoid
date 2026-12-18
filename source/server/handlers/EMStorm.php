@@ -44,7 +44,7 @@ class EMStorm
     /* ================================================================ the two sweeps ======= */
 
     //End of turn N (Criticals::setCriticals): every unit on the map, for turn N+1.
-    public static function resolveEndOfTurn($gamedata){
+    public static function resolveEndOfTurn($gamedata): void{
         $stamp = (int)$gamedata->turn;
         if (self::$resolvedTurn === $stamp) return;
         self::$resolvedTurn = $stamp;
@@ -62,7 +62,7 @@ class EMStorm
        made through a copy of it whose turn is T-1, so every crit the storm causes - its own, a blackout's, and those
        a forced critical roll produces - is stamped exactly as the end-of-turn sweep would have stamped it.
        Saves what it made: its criticals, and its log lines (phase 2: submitFireorders keeps only ballistics in 1). */
-    public static function resolveDeployment($gamedata, $dbManager){
+    public static function resolveDeployment($gamedata, $dbManager): void{
         $turn = (int)$gamedata->turn;
         $stamp = $turn - 1;
         $shifted = clone $gamedata; //shallow: the same ships, only `turn` differs
@@ -84,7 +84,7 @@ class EMStorm
     /* FireGamePhase::advance, straight after its own submitFireorders (so after reportForcedRolls has filled in the
        "+4" results): the end-of-turn sweep's log lines are filed under NEXT turn (logResult), and submitFireorders
        saves only the turn it is given - so this saves them, under that turn. Phase 3: a 'normal' order is kept there. */
-    public static function submitNextTurnLog($gamedata, $dbManager){
+    public static function submitNextTurnLog($gamedata, $dbManager): void{
         $next = (int)$gamedata->turn + 1;
         $orders = array();
         foreach ($gamedata->getNewFireOrders() as $order){
@@ -283,7 +283,7 @@ class EMStorm
        " - no critical". Criticals::setCriticals calls it straight after Pass 1 (which made the end-of-turn rolls), and
        before FireGamePhase saves the new fire orders; the Deployment sweep calls it per unit, having rolled already.
        The crits a roll added are the ones past the count recorded when it was forced. */
-    public static function reportForcedRolls(){
+    public static function reportForcedRolls(): void{
         foreach (self::$pendingRolls as $entry){
             if (!$entry['order']) continue; //a unit with no log host
             $names = array();
@@ -298,7 +298,7 @@ class EMStorm
 
     /* ForcedOfflineOneTurn stamped $stamp: isOfflineOnTurn() reports it on $stamp+1 only. Built directly rather than
        through addCritical(), which stamps the gamedata's turn and, on a Reactor, cascades a blackout. */
-    private static function forceOffline($unit, $system, $stamp){
+    private static function forceOffline($unit, $system, $stamp): void{
         $crit = new ForcedOfflineOneTurn(-1, $unit->id, $system->id, "ForcedOfflineOneTurn", $stamp);
         $crit->updated = true;
         $crit->newCrit = true;
@@ -392,7 +392,7 @@ class EMStorm
         return null;
     }
 
-    private static function addParamCrit($system, $unit, $phpclass, $amount, $stamp){
+    private static function addParamCrit($system, $unit, $phpclass, $amount, $stamp): void{
         $crit = new $phpclass(-1, $unit->id, $system->id, $phpclass, $stamp, 0, false, (int)$amount);
         $crit->updated = true;
         $crit->newCrit = true; //force save: a oneturn crit is not "for the current turn"

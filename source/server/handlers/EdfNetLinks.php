@@ -254,7 +254,7 @@ class EdfNetLinks
     /* One step of the enumeration: from $current, take every neighbour that is one hex CLOSER to
        $target and recurse. $remaining is the distance still to travel, so $remaining == 1 means
        the next step is the target itself and the corridor is complete. */
-    private static function walk($current, $target, $remaining, array $sofar, array &$paths)
+    private static function walk($current, $target, $remaining, array $sofar, array &$paths): void
     {
         if ($remaining <= 1) {
             $paths[] = $sofar;
@@ -311,7 +311,7 @@ class EdfNetLinks
      * whose Nets happen to be collinear, which a ring cannot be; the edge-walk stays because
      * containsUnit is shared code and must keep answering that case correctly for its other caller.
      */
-    private static function fillClosedAreas(array $teamNets, array $links, $team, array &$coverage, array &$added)
+    private static function fillClosedAreas(array $teamNets, array $links, $team, array &$coverage, array &$added): void
     {
         $count = count($teamNets);
         $seen = array();
@@ -443,7 +443,7 @@ class EdfNetLinks
     /* Record one hex for the caller AND mark it covered, so the next pair of Nets in this run
        sees it as existing field rather than as new. Idempotent: a hex this team already covers
        is dropped, which is what keeps two pairs sharing a corridor from adding it twice. */
-    private static function addHex(array &$added, array &$coverage, $hex, $team, $shipId)
+    private static function addHex(array &$added, array &$coverage, $hex, $team, $shipId): void
     {
         $key = $hex->q . ',' . $hex->r;
         if (isset($coverage[$key][$team])) return;
@@ -482,7 +482,7 @@ class EdfNetLinks
         return $occupancy;
     }
 
-    private static function sortHexes(array &$hexes)
+    private static function sortHexes(array &$hexes): void
     {
         usort($hexes, function($a, $b){
             if ($a->q != $b->q) return ($a->q < $b->q) ? -1 : 1;

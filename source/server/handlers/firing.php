@@ -19,7 +19,7 @@ class Firing
 
     /* $playerOrders = false for orders the SERVER made (InitialOrdersGamePhase's mine attacks - judged for every mine
        on the board, whoever owns it): Stage 5's fireProblems are a player's rules and are not asked of them. */
-    public static function validateFireOrders($fireOrders, $gamedata, $playerOrders = true)
+    public static function validateFireOrders(array $fireOrders, TacGamedata $gamedata, bool $playerOrders = true): bool
     {
         //Submit-time corruption guard. A stale client blueprint (out-of-date
         //staticShips for a phpclass) posts fire orders whose weaponid belongs to
@@ -179,7 +179,7 @@ class Firing
      * A legal declaration is also NORMALISED, so what is written is the server's reckoning rather than
      * the client's: the unit itself as target, nothing blocked yet, and ->shots = the weapon's guns in
      * the declared mode - every gun is committed (D5), and each can take one meteor (§1.3). */
-    private static function validateMeteorDefenceDeclaration($fire, $gamedata, $fireOrders)
+    private static function validateMeteorDefenceDeclaration($fire, $gamedata, $fireOrders): void
     {
         if ($gamedata->phase != 1) return;
         if ($fire->turn != $gamedata->turn) return;
@@ -284,7 +284,7 @@ class Firing
 
     /* Pre-Firing / Fire Phase: is this POSTed order from a weapon that declared Meteor Defence this
        turn? Asked of the DB copy of the weapon, which is the one carrying the declaration. */
-    private static function isFromMeteorDefenceWeapon($fire, $gamedata)
+    private static function isFromMeteorDefenceWeapon(FireOrder $fire, TacGamedata $gamedata): bool
     {
         if ($gamedata->phase != 3 && $gamedata->phase != 5) return false;
         if ($fire->turn != $gamedata->turn) return false;
@@ -314,7 +314,7 @@ class Firing
      * detachFireOrder is deliberately not called here for the same reason - it matches by object
      * identity and the $gd ship holds different objects. ->rejected is what carries: submitFireorders
      * skips any order flagged with it, which is exactly the caller that matters. */
-    private static function validateVortexDeclaration($fire, $weapon, $shooter, $gamedata, $fireOrders)
+    private static function validateVortexDeclaration($fire, $weapon, $shooter, $gamedata, $fireOrders): void
     {
         if (!$shooter) return;
         if ($gamedata->phase != 1) return;      //see above - only judge fresh declarations
@@ -833,7 +833,7 @@ class Firing
      * Uncontrolled is a oneturn crit on the sample fighter placed on turn T (effect T+1),
      * and hasCritical's oneturn handling matches it on the effect turn. Cheap-guarded on
      * remoteControl so ordinary ships short-circuit immediately. */
-    private static function isShooterUncontrolled($shooter, $gamedata)
+    private static function isShooterUncontrolled(BaseShip $shooter, TacGamedata $gamedata): bool
     {
         if (empty($shooter->remoteControl)) return false;
         if (!($shooter instanceof FighterFlight)) return false;
@@ -844,7 +844,7 @@ class Firing
 
     /* ORDER_VALIDATION_PLAN.md STAGE 5 - log every problem with a player's order; when enforcing, mark it rejected and
        detach it (D2) - submitFireorders skips a rejected order, and the rest of the submission carries on. */
-    private static function judgeFireLegality($gamedata, $fire, $shooter, Weapon $weapon, $fireOrders)
+    private static function judgeFireLegality(TacGamedata $gamedata, FireOrder $fire, BaseShip $shooter, Weapon $weapon, array $fireOrders): void
     {
         $problems = self::fireProblems($gamedata, $fire, $shooter, $weapon, is_array($fireOrders) ? $fireOrders : array());
         //STAGE 6 - arc and range (fireArcRangeNotes): enforced by default, like Stage 5 (D4); its own switch
@@ -888,7 +888,7 @@ class Firing
            Pulse weapon (the server fires it once whatever ->shots says). Neither cap on a weapon BOOSTED this turn.
        $sameWeaponOrders: the list being validated; the count uses this order's place among the judged orders on the
        same weapon. */
-    public static function fireProblems(TacGamedata $gd, $fire, BaseShip $shooter, Weapon $weapon, array $sameWeaponOrders): array
+    public static function fireProblems(TacGamedata $gd, FireOrder $fire, BaseShip $shooter, Weapon $weapon, array $sameWeaponOrders): array
     {
         $turn = (int)$gd->turn;
         $declared = self::DECLARED_TYPE[(int)$gd->phase] ?? null;
@@ -968,7 +968,7 @@ class Firing
        Asked only of the orders Stage 5 judges (this phase's declared type, this turn), at a UNIT, and not of a hex-
        targeted, splitting, activated (autoFireOnly) or specialArcs mode, a ram or a jump engine - their own flows aim
        them. */
-    public static function fireArcRangeNotes(TacGamedata $gd, $fire, BaseShip $shooter, Weapon $weapon): array
+    public static function fireArcRangeNotes(TacGamedata $gd, FireOrder $fire, BaseShip $shooter, Weapon $weapon): array
     {
         $turn = (int)$gd->turn;
         $declared = self::DECLARED_TYPE[(int)$gd->phase] ?? null;
@@ -1027,7 +1027,7 @@ class Firing
     }
 
     //On a flight, the craft carrying $weapon (null on a ship)
-    private static function craftOf(BaseShip $shooter, $weapon)
+    private static function craftOf(BaseShip $shooter, ShipSystem $weapon): ?ShipSystem
     {
         if (!($shooter instanceof FighterFlight)) return null;
         foreach ($shooter->systems as $craft) {
@@ -1040,7 +1040,7 @@ class Firing
      * on $ship that currently holds it. Used by validateFireOrders to drop a
      * corrupt order before submit. Matches by object identity, not weaponid,
      * because the whole point is that the order's weaponid is untrustworthy. */
-    private static function detachFireOrder($ship, $badFire)
+    private static function detachFireOrder($ship, $badFire): void
     {
         foreach ($ship->systems as $system) {
             self::spliceFireOrder($system, $badFire);
@@ -1052,7 +1052,7 @@ class Firing
         }
     }
 
-    private static function spliceFireOrder($system, $badFire)
+    private static function spliceFireOrder($system, $badFire): void
     {
         if (empty($system->fireOrders) || !is_array($system->fireOrders))
             return;
@@ -1068,7 +1068,7 @@ class Firing
 
     //compares weapons' capability as interceptor
     //if intercept rating is the same, faster-firing weapon would go first
-    public static function compareInterceptAbility($weaponA, $weaponB)
+    public static function compareInterceptAbility(ShipSystem $weaponA, ShipSystem $weaponB): int
     {
         if ($weaponA->intercept > $weaponB->intercept) {
             return -1;
@@ -1085,7 +1085,7 @@ class Firing
 
 
     /*gets all ready intercept-capable weapons that aren't otherwise assigned*/
-    public static function getUnassignedInterceptors($gamedata, $ship)
+    public static function getUnassignedInterceptors(TacGamedata $gamedata, BaseShip $ship): array
     {
         $currTurn = $gamedata->turn;
         $toReturn = array();
@@ -1172,7 +1172,7 @@ class Firing
 
     /* returns best possible shot to intercept (or null if none is available)
     */
-    public static function getBestInterception($gamedata, $currInterceptor, $incomingShots)
+    public static function getBestInterception(TacGamedata $gamedata, ShipSystem $currInterceptor, array $incomingShots): ?FireOrder
     {
         $bestInterception = null;
         $bestInterceptionVal = 0;
@@ -1259,7 +1259,7 @@ class Firing
     /*adds indicated weapon's capabilities to total interception variables
     	may create intercept order itself if needed
     */
-    public static function addToInterceptionTotal($gamedata, $intercepted, $interceptor, $prepareOrder = false)
+    public static function addToInterceptionTotal(TacGamedata $gamedata, FireOrder $intercepted, ShipSystem $interceptor, bool $prepareOrder = false): void
     {
         //update numbers appropriately
         $intercepted->totalIntercept += $interceptor->getInterceptionMod($gamedata, $intercepted);
@@ -1282,7 +1282,7 @@ class Firing
     /*Marcin Sawicki, October 2017: change approach: allocate interception fire before ANY fire is actually resolved!
         this allows for auto-intercepting ballistics, too.
     */
-    public static function automateIntercept($gamedata)
+    public static function automateIntercept(TacGamedata $gamedata): void
     { //automate allocation of intercept weapons
         //prepare list of all potential intercepts and all incoming fire
         $allInterceptWeapons = array();
@@ -1555,7 +1555,7 @@ class Firing
     } //endof function validateManualIntercept
 
 
-    private static function isValidInterceptor($gd, $weapon)
+    private static function isValidInterceptor(TacGamedata $gd, ShipSystem $weapon): bool
     {
         if (!($weapon instanceof Weapon)) return false;
         $weapon = $weapon->getWeaponForIntercept();
@@ -1667,7 +1667,7 @@ class Firing
     } //endof function isValidInterceptor
 
 
-    public static function doIntercept($gd, $ship, $intercepts)
+    public static function doIntercept($gd, $ship, $intercepts): void
     {
         //returns all valid interceptors as $intercepts
         if (sizeof($intercepts) == 0) {
@@ -1694,7 +1694,7 @@ class Firing
 
 
     /*would this be a legal interception?...*/
-    public static function isLegalIntercept($gd, $weapon, $fire)
+    public static function isLegalIntercept(TacGamedata $gd, ShipSystem $weapon, FireOrder $fire): bool
     {
         if ($fire->type == "intercept") {
             //Debug::log("Fire is intercept\n");
@@ -1881,7 +1881,7 @@ class Firing
     } //endof function isLegalIntercept
 
 
-    public static function preparePreFiring($gamedata){
+    public static function preparePreFiring(TacGamedata $gamedata): void{
 	//additional call for weapons needing extra preparation
         foreach ($gamedata->ships as $ship){
             if($ship instanceof FighterFlight){
@@ -1966,7 +1966,7 @@ class Firing
     }//endof function preparePreFiring
 
 
-public static function firePreFiringWeapons($gamedata){	
+public static function firePreFiringWeapons(TacGamedata $gamedata): void{	
         $rammingOrders  = array();
 
         //Ramming Orders first
@@ -2134,7 +2134,7 @@ public static function firePreFiringWeapons($gamedata){
      * Four gathers consult this: preparePreFiring / firePreFiringWeapons and prepareFiring /
      * fireWeapons. Matching on damageclass rather than on type keeps it independent of how the
      * order was submitted. */
-    public static function isHyperspaceLogOrder($fire){
+    public static function isHyperspaceLogOrder(FireOrder $fire): bool{
         return $fire->damageclass === 'HyperspaceJump'
             || $fire->damageclass === 'JumpFailure'
             || $fire->damageclass === 'JumpVortex'        //STAGE 6 - a YELLOW jump point opening or closing
@@ -2159,11 +2159,11 @@ public static function firePreFiringWeapons($gamedata){
      * roll to hit against its own ship and "fire". The same four gathers consult it as consult
      * isHyperspaceLogOrder, plus Firing::fire as the backstop. Its only reader is RammingAttack's
      * MeteoroidCollision branch, which finds it on the struck unit's weapons. */
-    public static function isDeclarationOnly($fire){
+    public static function isDeclarationOnly(FireOrder $fire): bool{
         return $fire->type === 'meteorDefence';
     }
 
-    public static function prepareFiring($gamedata, $dbManager = null){
+    public static function prepareFiring(TacGamedata $gamedata, ?DBManager $dbManager = null): void{
 	//additional call for weapons needing extra preparation
         foreach ($gamedata->ships as $ship){
             foreach ($ship->systems as $system){
@@ -2272,7 +2272,7 @@ public static function firePreFiringWeapons($gamedata){
           than a called shot at anything else.
 
       Behind the per-load gate, so an ordinary game does not walk its fire orders for this at all.*/
-    private static function withdrawChameleonCalledShots($gamedata)
+    private static function withdrawChameleonCalledShots(TacGamedata $gamedata): void
     {
         if (!TacGamedata::$chameleonPresent) return;
 
@@ -2307,7 +2307,7 @@ public static function firePreFiringWeapons($gamedata){
 	
 
     /* sorts firing orders*/
-    public static function compareFiringOrders($a, $b){
+    public static function compareFiringOrders(FireOrder $a, FireOrder $b): int|float{
 		/*
         if ($a->targetid !== $b->targetid){
             return $a->targetid - $b->targetid;
@@ -2358,7 +2358,7 @@ public static function firePreFiringWeapons($gamedata){
        Called from both prepareFiring and preparePreFiring, exactly like the chameleon withdrawal,
        because Pre-Firing runs its own resolution pass a phase earlier. Idempotent - a second pass
        finds the orders already detached. */
-    private static function withdrawSurrenderedFireOrders($gamedata)
+    private static function withdrawSurrenderedFireOrders(TacGamedata $gamedata): void
     {
         foreach ($gamedata->ships as $ship) {
             $slot = $gamedata->getSlotById($ship->slot);
@@ -2406,7 +2406,7 @@ public static function firePreFiringWeapons($gamedata){
        (arch_post_side_ship_reconstruction), which does not have this turn's power rows yet. The
        client refuses the selection and drops existing orders when the boost is set
        (JumpEngine.onBoostIncrease); this is what makes it a rule rather than a courtesy. */
-    private static function withdrawFireFromJumpingUnits($gamedata)
+    private static function withdrawFireFromJumpingUnits(TacGamedata $gamedata): void
     {
         foreach ($gamedata->ships as $ship) {
             if (!self::isJumpingUnarmed($ship, $gamedata->turn)) continue;
@@ -2425,7 +2425,7 @@ public static function firePreFiringWeapons($gamedata){
 
     /* Is $ship being taken out of the battle this turn by a drive that forbids it to fire? Empty in
        virtually every game: one power scan of the unit's jump engines, and nothing more. */
-    private static function isJumpingUnarmed($ship, $turn)
+    private static function isJumpingUnarmed(BaseShip $ship, int|string $turn): bool
     {
         $engine = JumpEngine::getUnitJumpingEngine($ship, $turn);
         return $engine !== null && $engine->forbidsFireWhileJumping();
@@ -2449,7 +2449,7 @@ public static function firePreFiringWeapons($gamedata){
        "am I riding anything"; here gamedata is loaded in full and the bay's shipsAttaching list is
        real. The client refuses the selection as well (weaponManager), which is what makes this a
        backstop rather than the only guard. */
-    private static function withdrawFireFromDockingRiders($gamedata)
+    private static function withdrawFireFromDockingRiders(TacGamedata $gamedata): void
     {
         foreach ($gamedata->ships as $ship) {
             if (empty($ship->attached)) continue;   //the cheap exit: empty on every unit, every game
@@ -2467,7 +2467,7 @@ public static function firePreFiringWeapons($gamedata){
         }
     }
 
-    private static function withdrawGroundedFighterFireOrders($gamedata)
+    private static function withdrawGroundedFighterFireOrders(TacGamedata $gamedata): void
     {
         foreach ($gamedata->ships as $ship) {
             if (!($ship instanceof FighterFlight)) continue;
@@ -2489,7 +2489,7 @@ public static function firePreFiringWeapons($gamedata){
 	/*actual firing of weapons in normal Firing Phase
 	Marcin Sawicki, October 2017: at this stage, assume all necessary calculations (hit chance, target section), and only raw rolling remains!
 	*/
-    public static function fireWeapons($gamedata, $dbManager = null){
+    public static function fireWeapons(TacGamedata $gamedata, ?DBManager $dbManager = null): void{
         $rammingOrders  = array();
 
         /* OFFICERS_PLAN.md Stage 37: a Lucky Captain's armed Dodge rolls ahead the to-hit dice of the rams at his ship, which resolve below, and picks
@@ -2771,7 +2771,7 @@ public static function firePreFiringWeapons($gamedata){
      *    (out of marines, drifted in) now rams a co-located Enormous unit too. That is the
      *    general auto-ram rule the blanket skip was hiding.
      */
-    public static function createFailedAttachRamOrders($gamedata, $dbManager = null)
+    public static function createFailedAttachRamOrders(TacGamedata $gamedata, ?DBManager $dbManager = null): void
     {
         foreach ($gamedata->ships as $shooter){
             if (!$shooter->hasSpecialAbility("Attaches")) continue;
@@ -2849,7 +2849,7 @@ public static function firePreFiringWeapons($gamedata){
 
     /* The RammingAttack a unit would ram with. A flight mounts one per FIGHTER (they are
        subsystems), so take the first live fighter's - the flight files a single order. */
-    private static function getRammingAttackSystem($shooter)
+    private static function getRammingAttackSystem(BaseShip $shooter): ?ShipSystem
     {
         if ($shooter instanceof FighterFlight){
             foreach ($shooter->systems as $fighter){
@@ -2865,7 +2865,7 @@ public static function firePreFiringWeapons($gamedata){
     }
 
 
-    private static function fire($ship, $fire, $gamedata)
+    private static function fire(BaseShip $ship, FireOrder $fire, TacGamedata $gamedata): void
     {
         if ($fire->turn != $gamedata->turn)
             return;

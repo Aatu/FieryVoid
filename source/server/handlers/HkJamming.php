@@ -35,7 +35,7 @@ class HkJamming
      * setCriticals were ever re-entered within a single request. */
     public static $alreadyResolved = false;
 
-    public static function resolveJamming($gamedata)
+    public static function resolveJamming(TacGamedata $gamedata): void
     {
         if (self::$alreadyResolved) return;
         self::$alreadyResolved = true;
@@ -49,7 +49,7 @@ class HkJamming
         }
     }
 
-    private static function resolveForFlight($flight, $gamedata)
+    private static function resolveForFlight($flight, $gamedata): void
     {
         //Total JAM aimed at this flight, summed across all enemy ELINTs that are
         //in range NOW (crit phase). EW entries already encode the EW-phase allocation;
@@ -86,7 +86,7 @@ class HkJamming
      * (systems[1] — flights have no CnC, and getCommonIniModifiers reads flight ini
      * crits from the sample fighter). DisengagedFighter drops the LAST still-live
      * craft so the flight shrinks from the tail, matching the spec. */
-    private static function applyTableResult($flight, $modified, $rawRoll, $totalJam, $gamedata)
+    private static function applyTableResult($flight, $modified, $rawRoll, $totalJam, $gamedata): void
     {
         $sample = $flight->getSampleFighter();
         if (!$sample) return;
@@ -137,7 +137,7 @@ class HkJamming
     /* Add a disruption crit to a fighter system, forced to persist via setCriticals'
      * normal getUpdatedCriticals sweep. turn = currentTurn; oneturn crits take effect
      * NEXT turn (hasCritical checks turn+1), matching the rules' "next turn" wording. */
-    private static function addCrit($system, $flight, $phpclass, $gamedata)
+    private static function addCrit($system, $flight, $phpclass, $gamedata): void
     {
         $crit = new $phpclass(-1, $flight->id, $system->id, $phpclass, $gamedata->turn);
         $crit->updated = true;
@@ -148,7 +148,7 @@ class HkJamming
     /* Drop the last still-active craft in the flight by applying a DisengagedFighter
      * crit (permanent — turnend 0). Mirrors how combat dropout / Hangar Ops disengage
      * fold a craft out of the flight (isDestroyed picks up DisengagedFighter). */
-    private static function dropLastLiveCraft($flight, $gamedata)
+    private static function dropLastLiveCraft($flight, $gamedata): void
     {
         //Iterate by VALUE (reversed) — $flight->systems may be sparsely keyed after
         //damage/dropout processing, so positional indexing (systems[count-1]) can hit
@@ -183,7 +183,7 @@ class HkJamming
         return $roll;
     }
 
-    private static function recordJammingRoll($flight, $sample, $roll, $gamedata)
+    private static function recordJammingRoll($flight, $sample, $roll, $gamedata): void
     {
         if (!$sample) return;
         $sample->jammingLoadedTurn  = (int)$gamedata->turn;
@@ -214,7 +214,7 @@ class HkJamming
      * shotshit>0 it would steal the ram self-destruct damage (it was wrongly showing 12/14
      * damage on the jamming line). shotshit=0 excludes it from that lookup, so the damage
      * attaches to the real ram order instead. pubnotes still displays regardless. */
-    private static function logResult($flight, $desc, $rawRoll, $modified, $totalJam, $gamedata)
+    private static function logResult($flight, $desc, $rawRoll, $modified, $totalJam, $gamedata): void
     {
         $rammingSystem = $flight->getSystemByName("RammingAttack");
         if (!$rammingSystem) return;

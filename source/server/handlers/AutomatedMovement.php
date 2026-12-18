@@ -32,7 +32,7 @@ class AutomatedMovement
      * than taken from player input. Cheap-guarded on remoteControl so ordinary units
      * short-circuit immediately (remoteControl is very rare). Extend the condition here
      * (not at call sites) as new automated-control sources are added. */
-    public static function isUnderAutomatedControl($ship, $gamedata)
+    public static function isUnderAutomatedControl(BaseShip $ship, TacGamedata $gamedata): bool
     {
         if (!empty($ship->remoteControl) && self::isUncontrolled($ship, $gamedata)) {
             return true;
@@ -526,7 +526,7 @@ class AutomatedMovement
     /* Rotate $heading toward $desiredDir by emitting up to 3 single-side turn orders,
      * paying turn cost from $turnThrust and stopping when out of thrust. Mutates $heading,
      * $facing, $turnThrust and appends to $moves (all by reference). */
-    private static function turnHeadingToward($desiredDir, $ship, $speed, $pos, &$heading, &$facing, &$turnThrust, &$moves, $gamedata, $iniative)
+    private static function turnHeadingToward($desiredDir, $ship, $speed, $pos, &$heading, &$facing, &$turnThrust, &$moves, $gamedata, $iniative): void
     {
         $guard = 0;
         while ($heading !== $desiredDir && $guard < 3) {
@@ -686,7 +686,7 @@ class AutomatedMovement
      * Player HKs ram via player-submitted fire orders; this is the no-player path.
      * Cheap-guarded on remoteControl so the scan skips ordinary ships immediately.
      * --------------------------------------------------------------------------- */
-    public static function createAutomatedRamOrders($gamedata, $dbManager = null)
+    public static function createAutomatedRamOrders(TacGamedata $gamedata, ?DBManager $dbManager = null): void
     {
         foreach ($gamedata->ships as $flight) {
             if (empty($flight->remoteControl)) continue;
