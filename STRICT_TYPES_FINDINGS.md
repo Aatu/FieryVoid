@@ -261,3 +261,37 @@ Where the value comes from, as far as the callers show; not fixed. The int|strin
   families (1,469 declarations: $displayName, $iconPath) have a grouped or static redeclaration.
 - Untyped (faction files excluded): params 6,781, returns 2,037 -> 2,036, properties 12,555 -> 6,520. With faction
   files (`--all`): params 6,889, returns 2,045, properties 12,557 -> 6,522.
+
+## Batch 11: child parameter widening
+
+- apply.php `$paramPlan`: a parameter is typed when its nearest ancestor declaration is typed already or gets a type in
+  the same run (the ancestor's kinds join the child's, so the child is never narrower; wider is legal), and no
+  descendant already typed would be narrower. Before, every ancestor had to be untyped-with-evidence in the same run,
+  so a family whose root was typed in an earlier batch never reached its children. One run over source/server typed
+  562 params (calculateHitBase, onIndividualNotesLoaded, getInitiativebonus, generateIndividualNotes,
+  beforeFiringOrderResolution, criticalPhaseEffects, fire, onDamagedSystem families and more); a second run adds
+  nothing but the oscillators below (stable).
+- Two inference passes. A 4-pass "fixpoint" was tried (865f4f91b): it does not converge, takes ~4 minutes, and
+  spreads kinds from unresolved receivers (AmmoDirectWeapon::$ammoMagazine, RammingAttack::$designedToRam got
+  int|float|numstr|string). Not kept.
+- The new types resolve more receivers: `$ship->id` (BaseShip::$id is ?int) now reaches Sabotage / CaptureShip /
+  RescueMission __construct, whose `$shipid` (and Sabotage `$systemid`) were widened to ?int by hand (what a strip +
+  re-apply writes).
+- Untyped (`--all`): params 6,889 -> 6,362; returns 2,045; properties 6,522.
+
+### Needs a test / later deep dive
+
+- Oscillators, left untyped: every apply run writes them from the evidence and the next `--check` contradicts them
+  (the static rule sees int|float or null at a call site only while the family is untyped). Fixing needs either a
+  cast at the source or a run that records the float: AIOrderBuilder::move (`$speed`/`$heading` from AIFallback.php:353),
+  GravityWells::getPullPath `$heading` (GravityWells.php:69), Mathlib::addToHexFacing `$facing` (movement.php,
+  gravitic.php), MovementOrder __construct params 6-7 (MovementGamePhase.php, ~19 sites), Ballistic __construct
+  param 3 (TacGamedata.php:427), RammingAttack::getTerrainHexesAt `$facing` (specialWeapons.php:2906),
+  AmmoMagazine::$remainingAmmo (baseSystems.php:18041 / 18071, assignments of unknown kind). Strip the whole set
+  again after any apply run over these files (`git checkout` of those signatures).
+- Property write sites that never ran in any recorded game, so they block their families: BoostDecider.php:231
+  (unknown receiver; no recorded game boosts through the CPU decider), firing.php:1946 (unknown receiver), the
+  `$fireControl` writes in PowerDecider / Officers / Enhancements, Nebula.php:130, the customTrek / supportWeapons
+  `$loadingtime = $x->loadingtime` copies. Each needs a recorded game (or a test) that reaches it.
+- Optional, not done: foreach value inference (a `foreach ($arr as $v)` where `$arr` has a known element kind from
+  evidence); the remaining gaps of receiver inference are foreach values and array-element reads.
