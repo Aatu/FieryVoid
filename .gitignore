@@ -30,6 +30,8 @@ nano*
 !.claude/skills/
 .claude/skills/*
 !.claude/skills/ts-port/
+# Each developer's personal Claude rules; the shared ones are in CLAUDE.md
+CLAUDE.local.md
 
 # Local-only Discord secrets for the docker dev container (never commit)
 docker/php/varconfig.local.php
