@@ -136,15 +136,22 @@ foreach (scandir($shipRoot) as $d) {
     if ($only && !in_array($d, $only, true)) continue;
     $dirs[] = $d;
 }
+/* The shuttles (model/ships/Shuttle.php, one file of ~116 classes, none in a faction dir): a carrier launches them by phpclass
+   (HangarOps), so a class the faction map does not name is built nowhere else. Snapshotted as the pseudo dir _shuttles. */
+if (!$only || in_array('_shuttles', $only, true)) $dirs[] = '_shuttles';
 
 $t0 = microtime(true);
 $classes = 0; $errors = []; $bad = 0; $fixtureBytes = 0;
 foreach ($dirs as $dir) {
-    $files = glob("$shipRoot/$dir/*.php");
-    sort($files, SORT_STRING);
+    if ($dir === '_shuttles') {
+        preg_match_all('/^class\s+(\w+)/m', file_get_contents("$shipRoot/Shuttle.php"), $m);
+        $names = $m[1];
+    } else {
+        $names = array_map(fn($f) => basename($f, '.php'), glob("$shipRoot/$dir/*.php"));
+    }
+    sort($names, SORT_STRING);
     $actual = [];
-    foreach ($files as $f) {
-        $name = basename($f, '.php');
+    foreach ($names as $name) {
         $actual[$name] = classSnapshotBuild($name);
         $classes++;
         if (isset($actual[$name]['error'])) $errors[] = "$dir/$name: " . $actual[$name]['error'];

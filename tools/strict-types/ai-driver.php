@@ -84,6 +84,21 @@ try {
     $fallback = AIFallback::orders($gd, $p);
     if ($entries !== null) AIOrderBuilder::build($entries);
     AIOrderBuilder::build($fallback);
+    /* Initial Orders of a game recorded below Hard: once more at Hard, over a fresh load (the deciders change the ships), so the
+       Hard-only power plans run too - PowerDecider's weapon boosts (BoostDecider::weaponOptions / refresh: the Brakiri game's
+       Gravitic Bolts and Pulsars) */
+    if ($phase == 1 && ($scenario['level'] ?? 'normal') !== 'hard') {
+        snapshotSeed($scenario['seed'] * 1000 + $index);
+        $tape = new LookupTape(snapshotReadJson(sprintf('%s/tape/%03d.json.gz', $dir, $index)));
+        Manager::setDBManager(snapshotDBManager(new TapeConnection($tape)));
+        $gd = Manager::getDBManager()->getTacGamedata($p, (int)$scenario['gameid']);
+        $seat = ['playerid' => $p, 'cpu' => ['level' => 'hard', 'seed' => 1]];
+        Posture::$mustShoot = [];
+        BaseDefence::$roles = [];
+        BaseDefence::reset();
+        TacticalAI::owes($gd, $p);
+        AIOrderBuilder::build(TacticalAI::initialOrders($gd, $p, $seat));
+    }
     echo "ok\n";
 } catch (Throwable $e) {
     echo "threw " . get_class($e) . ': ' . $e->getMessage() . ' (' . basename($e->getFile()) . ':' . $e->getLine() . ")\n";

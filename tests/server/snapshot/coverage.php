@@ -162,7 +162,7 @@ $walk = function ($x) use (&$walk, &$mounted) {
     if (isset($x['class']) && is_string($x['class'])) $mounted[$x['class']] = true;
     foreach ($x as $v) if (is_array($v)) $walk($v);
 };
-foreach (glob(__DIR__ . '/classes/*.json.gz') as $file) {
+foreach (glob(__DIR__ . '/classes/[!_]*.json.gz') as $file) {
     foreach (snapshotReadJson($file)['classes'] ?? [] as $entry) {
         if (is_array($entry)) $walk($entry['derived'] ?? null);
     }

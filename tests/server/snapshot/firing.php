@@ -16,7 +16,7 @@
  * reads and writes around them). A Manager DBManager over a null connection (every SELECT empty, every write logged)
  * stands by for code that reaches for it.
  *
- * The carrier of a weapon is the class with the fewest systems (from the class snapshots, classes/*.json.gz) that
+ * The carrier of a weapon is the class with the fewest systems (from the class snapshots, classes/*.json.gz but _shuttles) that
  * mounts it (a ship or flight rather than a mine when there is one); the target is an Omega (EA) at 2 hexes (1 when
  * the range is under 2), with the shooter turned so the target is in the weapon's arc and the highest initiative.
  * A ballistic mode is a 'ballistic' order; a hex-targeted mode fires at the target's hex, with a second Omega on the
@@ -61,7 +61,7 @@ class FiringNullTape extends Tape
 function firingCarriers()
 {
     $best = [];
-    foreach (glob(__DIR__ . '/classes/*.json.gz') as $file) {
+    foreach (glob(__DIR__ . '/classes/[!_]*.json.gz') as $file) {
         foreach (snapshotReadJson($file)['classes'] ?? [] as $name => $entry) {
             if (!isset($entry['derived']['systems'])) continue;
             $systems = $entry['derived']['systems'];
@@ -87,7 +87,7 @@ function firingMostMounted($weaponClass)
     static $counts = null;
     if ($counts === null) {
         $counts = [];
-        foreach (glob(__DIR__ . '/classes/*.json.gz') as $file) {
+        foreach (glob(__DIR__ . '/classes/[!_]*.json.gz') as $file) {
             foreach (snapshotReadJson($file)['classes'] ?? [] as $name => $entry) {
                 foreach ($entry['derived']['systems'] ?? [] as $s) {
                     if (isset($s['modes'])) $counts[$s['class'] ?? ''][$name] = ($counts[$s['class'] ?? ''][$name] ?? 0) + 1;
