@@ -130,10 +130,32 @@ once in each firing mode, also with no database:
 - **Dice**: seeded per weapon, mode and attempt; a mode that does no damage is retried with up to 4 seeds.
 - **Snapshot** (`firing/<weapon file>.json.gz`, one per weapons/ or systems/ file): per weapon and mode the fire
   orders after resolution (needed, rolled, shots, hits, notes), damage entries, criticals and the state of every
-  damaged system. A throwing mode is stored as its error. About 1 s, 70 KB.
+  damaged system. A throwing mode is stored as its error.
+- **Loadouts and special targets**: a fighter launcher (FighterMissileRack and its subclasses) gets a full rack of
+  the fired mode's missile, as tac_ammo gives it (`setAmmo`); MassDriver fires at an Explorer (speed 0, Enormous).
+- **At a fighter flight** (`firing/vsFlight/<file>.json.gz`, a second pass): every mode that names a unit and whose
+  fire control has a fighter value (`fireControl[0]` not null) fires again at an Aurora Starfury flight. A mode
+  that throws is stored as its error (GrapplingClaw, LightMolecularDisruptor, TrekFighterDisabler,
+  TrekMediumDisabler throw on a null system at a flight).
+- **Combined fire** (`firing/combined/<file>.json.gz`, a third pass): a mode refused alone ("not enough PPBs
+  combined", "weapon mis-declared": PhotonicPrismBeam 3-5, NeutronBlaster 2-3, VorlonLightningGun/2 2-6) fires from
+  the class mounting most of that gun, facing so the most are in arc, each ordered at the same target in the same
+  mode and held loaded 10 turns (NeutronBlaster::readyToCombine). The passes run in this order so the later ones
+  cannot change the earlier ones' results. About 1.3 s, 115 KB in all.
 - **Not yet**: ProximityLaserNew (two orders: a Targeter hex order, then the laser). Fired but without a real effect:
-  the fighter missile and torpedo launchers (no ammunition: a loadout is bought as an enhancement), Mass Driver
-  (needs an Enormous target), combined Photonic Prism Beam modes and Vorlon Lightning modes 2+ (several guns
-  combine), the jump and warp drives and similar specials (no to-hit roll).
+  MedLightningArrayFtr ("array not charged"), ShadowFighterBomb (no fighters to launch), SensorChargeTransceiver
+  (its hex shot takes the "Null target shot" path), the pure interceptors (SentinelPointDefense: fire control all
+  null; HeavyInterceptorBattery: fighters only when boosted in Initial Orders), the jump and warp drives and
+  similar specials (no to-hit roll). Interception is not run (only the games exercise it).
+
+### Not covered by tests
+
+Weapons whose firing and hit roll are snapshotted, but whose follow-up effect is resolved elsewhere and is not
+reached by the in-memory firing test:
+
+| Weapon | Effect | A test would need |
+|---|---|---|
+| GravityNet (gravitic.php) | Fired in Pre-Firing; a hit lets the firing player move the target ship (D6 hexes, "Ship has been forced to move by a Gravity Net"); only one net moves a ship per turn | the Pre-Firing phase with the net's order, the move declared for the target, then the movement resolved; a recorded game is easiest |
+| EWGraviticTractingRod (customEscalation.php, TractingRodHandler) | Same idea as the Gravity Net (pull/move of the hit ship by the largest movement potential) | as above |
 
 `coverage.php` counts the weapon classes this test fires next to the games'.
