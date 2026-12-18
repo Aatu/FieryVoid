@@ -207,6 +207,49 @@ Faction dirs run in 8 processes (`-jN`; `-j1` inline): about 2.5 s, fixtures `ga
   getFlightSize / FighterFlight::populate is skipped (BrixadiiGunSat, DalithornMicrosat and DalithornMicrosatRefit
   throw in a flight craft's RammingAttack::stripForJson, getUnit() null; the same in the original code).
 
+## Touch test (methods nothing else reaches)
+
+The CPU does not use every weapon or ability, so some methods are called by no suite. `touch.php` calls each of them
+once with made-up but plausible arguments, so a later bug there is at least on record:
+
+    docker exec -w /usr/src/current fieryvoid-php-1 php tests/server/snapshot/touch.php              compare
+    docker exec -w /usr/src/current fieryvoid-php-1 php tests/server/snapshot/touch.php Officers.php Weapon::   some targets
+    docker exec -e FV_SNAPSHOT_ROOT=/usr/src/current/tools/strict-types/base -w /usr/src/current fieryvoid-php-1 \
+        php tests/server/snapshot/touch.php --update                                                   record (base tree)
+
+About 9 s (8 worker processes, `-jN`), fixtures `touch/` about 150 KB. `-v` shows every difference, `--strict` also fails a
+target that threw before and now throws another error.
+
+- **Targets** (`touch/targets.json.gz`, made by `touch-targets.php <base tree> <types.json>` from a fresh collect, e.g.
+  `FV_WORK=/tmp/fvtypes-touch sh tools/strict-types/collect.sh /tmp/fvtypes-touch/types.json`): every method or
+  function in source/server with no evidence (2,626 on 2026-12-18), read from the base tree. 328 are skipped, with the
+  reason in the file: database / locks / files / network (DBManager, Manager, Chat/Help/PhaseManager, BlueprintCache,
+  Debug, DiscordNotifier, ShipEditorSaving, EffectsTestScenario, MaintenanceGate, PollInstrument, AssetLoader, locks/,
+  the random_compat polyfill), bodies with exit / file writes / apcu writes / sleep / sessions / headers / processes,
+  names with db / sql / save / insert, abstract methods, the cache-key methods (deploy version), and two that read
+  outside source/server or the process's memory. 2,298 are run.
+- **Receiver and arguments**: a ship method runs on its class built in a firing.php-style game (that class against an
+  EA Omega, movement, OEW, a fire order, enhancement systems, onConstructed; Manager's DBManager a null connection);
+  a system or weapon method on the instance inside its smallest carrier (from `classes/`), or built from its constructor
+  recipe and mounted on an Omega when no class mounts it; other classes are built from their constructor recipe (else
+  without the constructor); an inherited method runs on the nearest concrete class that does not override it.
+  Arguments, per parameter: the commonest kind seen for the same position in the method's family, else for the same
+  parameter name anywhere, else the base tree's declared type, else a name hint, else int 1; object kinds are the
+  game's ship 1 / ship 2 / gamedata / fire order / weapon / system / a DamageEntry / a MovementOrder / an
+  OffsetCoordinate; optional parameters are left to their defaults.
+- **Snapshot** (`touch/<source dir>.json.gz`): the return value (objects as `@Class#id`, arrays to a depth and
+  size, int / float / numeric string apart), or the exception (paths made relative), the receiver's scalar properties
+  the call changed, the number of database writes, or the fatal error when the worker died (CPU time limit 10 s or
+  memory: the next target runs in a new process). Dice seeded per target.
+- **Comparison**: a target that returned on the base tree and throws now is a `REGRESSION`; one that threw on both
+  with another message is counted, not failed (typed parameters turn a bad made-up argument's Error into a TypeError);
+  `touch/accepted.json` lists the typed tree's results that come from a made-up argument a real caller never passes
+  (each with why).
+- **Not type evidence.** The arguments are made up, so the test is NOT part of collect.sh. `touch/touched.json.gz`
+  (written by `--update`) lists, for each target that did not throw on the base tree, the argument kinds passed and the
+  returned kind: a later batch can CHECK written types against it (a kind the type does not take, where the base code
+  ran fine, is a contradiction worth a look), never create types from it.
+
 ## Against the original code
 
 `FV_SNAPSHOT_ROOT` points the suites at another tree with the same `source/` layout. The strict-types conversion
