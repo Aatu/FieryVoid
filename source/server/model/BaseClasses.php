@@ -9,7 +9,7 @@ class WeaponLoading
     public int|float|null $loadingtime = null;
     public ?int $firingmode = null;
     
-    public function __construct(int|string $loading, int|string|null $extrashots, int|string|null $loadedammo, int|string|null $overloading, int|float|string|null $loadingtime = 0, int|string|null $firingmode = 1)
+    public function __construct(int|string|null $loading, int|string|null $extrashots, int|string|null $loadedammo, int|string|null $overloading, int|float|string|null $loadingtime = 0, int|string|null $firingmode = 1)
     {
         $this->loading = (int)$loading;
         $this->extrashots = (int)$extrashots;
@@ -132,9 +132,9 @@ class PlayerSlot {
     public array $formingExits = array();
 
     function __construct(
-        int $playerid, int $slot, int $team, int $lastturn, int $lastphase, string $name, int $points,
+        ?int $playerid, int $slot, int $team, int $lastturn, int $lastphase, string $name, int $points,
         int|string $depx, int|string $depy, string $deptype, int $depwidth, int $depheight, int $depavailable,
-        string $playername, int|bool $waiting, $surrendered
+        ?string $playername, int|bool $waiting, $surrendered
     ) {
         $this->playerid = $playerid;
         $this->slot = $slot;
@@ -273,7 +273,7 @@ class DamageEntry{
     public ?int $systemid = null;
     public int|float|array|null $damage = null;
     public int|float|null $armour = null;
-    public ?int $shields = null;
+    public int|float|null $shields = null;
     public ?int $fireorderid = null;
     public int|bool|null $destroyed = null;
     public $pubnotes = "";
@@ -284,7 +284,7 @@ class DamageEntry{
 	public int|bool|null $undestroyed = null;//for self-repair - add ability to restore sdestroyed system to function
     public ?string $damageclass = null;
     
-    function __construct(int $id, ?int $shipid, ?int $gameid, int|float|string|null $turn, ?int $systemid, int|float|null $damage, int|float $armour, int $shields, ?int $fireorderid, int|bool $destroyed, int|bool $undestroyed, string $pubnotes, ?string $damageclass = null, ?int $shooterid = null, ?int $weaponid = null){
+    function __construct(int $id, ?int $shipid, ?int $gameid, int|float|string|null $turn, ?int $systemid, int|float|null $damage, int|float $armour, int|float $shields, ?int $fireorderid, int|bool $destroyed, int|bool $undestroyed, string $pubnotes, ?string $damageclass = null, ?int $shooterid = null, ?int $weaponid = null){
         $this->id = $id;
         $this->shipid = $shipid;
         $this->gameid = $gameid;

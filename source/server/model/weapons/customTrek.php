@@ -1203,7 +1203,7 @@ public bool $canOffLine = true;
 		return $this->getRemainingHealth();
 	}
 	
-	public function getUsedCapacity(): int{
+	public function getUsedCapacity(): int|float{
 		return $this->getTotalDamage();
 	}
 	
@@ -3831,7 +3831,7 @@ public $name = "TrekShieldProjection";
 		return $this->getRemainingHealth();
 	}
 	
-	public function getUsedCapacity(): int{
+	public function getUsedCapacity(): int|float{
 		return $this->getTotalDamage();
 	}
 	

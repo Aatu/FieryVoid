@@ -2881,7 +2881,7 @@ class Officers{
 	   hits in the order they resolve - each pulse of a pulse laser, each gun's shot - until spent; what no hit can
 	   take is lost. A hit on a Chameleon simulacrum alone (Weapon::fireChameleonPhantomOnly) is shown what a real
 	   hit would get but spends nothing: the real hull was not hit, and a phantom sheet must read like a real one. */
-	public static function laserBoostDamage(BaseShip $ship, ShipSystem $weapon, int $rolled, BaseShip $target, FireOrder $fireOrder): int{
+	public static function laserBoostDamage(BaseShip $ship, ShipSystem $weapon, int|float $rolled, BaseShip $target, FireOrder $fireOrder): int{
 		if ($weapon->weaponClass !== 'Laser') return 0;
 		$turn = (int)$fireOrder->turn;
 		if (!self::isActive($ship, 'OFF_LASR', $turn)) return 0;
@@ -3118,7 +3118,7 @@ class Officers{
 	   it (user ruling). Never on a hit whose roll is 0 - the Electro-Pulse Gun, Stun Beam, Gravity Net and Molecular Flayer
 	   roll no damage, their effect is something else - nor on a ram, which is no weapon fired. Behind $officersPresent.
 	   ⚠️ MIRROR PAIR with officers.religiousDamageBonus (JS), which raises the owner's Damage lines. */
-	public static function religiousDamageBonus(BaseShip $ship, ShipSystem $weapon, int $rolled): int{
+	public static function religiousDamageBonus(BaseShip $ship, ShipSystem $weapon, int|float $rolled): int{
 		if ($rolled <= 0 || $weapon instanceof RammingAttack) return 0;
 		foreach ($ship->getOfficers() as $entry){
 			if (self::rulesId($entry['id']) !== 'OFF_RELI') continue; //at his C&C, or anywhere else as OFF_RELIP (Stage 15)
@@ -3153,7 +3153,7 @@ class Officers{
 	   it too (user ruling 2026-10-18). Never on a hit whose roll is 0 (the Burst Beams and Electro-Pulse Gun roll none - their
 	   effect is something else; a Spark Field boosted down to 0 stays 0), the Religious Leader's rule. Behind $officersPresent.
 	   ⚠️ MIRROR PAIR with officers.surgeDamageBonus (JS), which raises the owner's Damage lines. */
-	public static function surgeDamageBonus(BaseShip $ship, ShipSystem $weapon, int $rolled): int|float{
+	public static function surgeDamageBonus(BaseShip $ship, ShipSystem $weapon, int|float $rolled): int|float{
 		if ($rolled <= 0 || $weapon->weaponClass !== 'Electromagnetic') return 0;
 		if (!self::isActive($ship, 'OFF_SURG')) return 0;
 		if ($weapon instanceof SurgeCannon) return max(1, (int)$weapon->firingMode) * self::SURGE_DAMAGE;
@@ -3222,7 +3222,7 @@ class Officers{
 	   Ion Bolter's two guns. Never on a roll of 0: the Rad Cannon's own rules "supersede the above benefit" (improvesRadCannon), and
 	   the Ion Field Generator deals none - their effect is something else. Behind $officersPresent.
 	   ⚠️ MIRROR PAIR with officers.ionDamageBonus (JS), which raises the owner's Damage lines. */
-	public static function ionFlatBonus(BaseShip $ship, ShipSystem $weapon, int $rolled): int{
+	public static function ionFlatBonus(BaseShip $ship, ShipSystem $weapon, int|float $rolled): int{
 		if ($rolled <= 0 || !self::isIonShot($weapon) || !self::scoresFlat($weapon)) return 0;
 		return self::ionServesFor($ship, $weapon) ? self::ION_FLAT_BONUS : 0;
 	}
@@ -6209,7 +6209,7 @@ class Officers{
 	   every Raking gravitic weapon). The fired mode's class and damage type are the weapon's own once changeFiringMode has run. Never
 	   on a hit whose roll is 0 (the Religious Leader's rule). Behind $officersPresent.
 	   ⚠️ MIRROR PAIR with officers.gravitonBeamBonus (JS), which raises the owner's Damage lines. */
-	public static function gravitonBeamBonus(BaseShip $ship, ShipSystem $weapon, int $rolled): int{
+	public static function gravitonBeamBonus(BaseShip $ship, ShipSystem $weapon, int|float $rolled): int{
 		if ($rolled <= 0 || $weapon->weaponClass !== 'Gravitic' || $weapon->damageType !== 'Raking') return 0;
 		return self::isActive($ship, 'OFF_GRAV') ? self::GRAV_BEAM_DAMAGE : 0;
 	}

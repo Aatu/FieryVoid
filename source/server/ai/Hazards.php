@@ -113,7 +113,7 @@ class Hazards
 
     /* The fixed costs (stage T1b's MoveDecider::hazard): a blocked hex entered, ending off the map, and the straight
        continuation - into a blocked hex (a drifting asteroid by the chance it is there) or off the map. 0 = clear. */
-    public function board(array $path, OffsetCoordinate $end, array $continuation): int
+    public function board(array $path, OffsetCoordinate $end, array $continuation): int|float
     {
         $score = 0;
         $outside = 0; //(2026-11-26) 'Cannot leave map at all': the hexes of the move off the map
@@ -199,7 +199,7 @@ class Hazards
     }
 
     //The chance that a drifting field of $kind stands on one of $hexes next turn: per field, the chances of the hexes it may take there.
-    private function chanceOn(array $hexes, string $kind): int
+    private function chanceOn(array $hexes, string $kind): int|float
     {
         if (count($this->fields) == 0) return 0;
         $keys = array();

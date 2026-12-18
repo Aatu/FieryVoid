@@ -153,7 +153,7 @@ class Mathlib{
         return ($d > 180) ? 360 - $d : $d;
     }
 
-    public static function isInArc(int|float $direction, ?int $start, ?int $end): bool{
+    public static function isInArc(int|float $direction, int|float|null $start, int|float|null $end): bool{
 
         if ($start == $end)
             return true;

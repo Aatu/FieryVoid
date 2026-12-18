@@ -1108,7 +1108,7 @@ class EWDecider
     /* G2: what SOEW adds to the friends it supports - each one's loaded guns, each at the enemy it does most to (an enemy that moves after
        the friend counting EW_MOVES_AFTER_WEIGHT, as the ship's own), with the support standing less without it (this ELINT's rows off).
        The engine gives SOEW only to a friend holding its own lock, so a friend's OEW is what it decided. $rows: the split standing. */
-    private static function fleetOffence(array &$state, array $alloc, int $locks, array $rows): int
+    private static function fleetOffence(array &$state, array $alloc, int $locks, array $rows): int|float
     {
         if (empty($alloc['SOEW'])) return 0;
         $view = $state['view'];

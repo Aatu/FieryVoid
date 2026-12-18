@@ -1,4 +1,4 @@
-<?php declare(strict_types=1);
+<?php
 mysqli_report(MYSQLI_REPORT_ERROR);
 
 class DBManager
