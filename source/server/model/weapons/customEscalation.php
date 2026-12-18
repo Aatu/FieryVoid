@@ -1979,7 +1979,7 @@ class TractingRodHandler {
         return $primaryTractingRod;
     }
 
-    private static function getHittingTractingRodsOnTarget(BaseShip $target){//get all gravity nets that target same target and hit.
+    private static function getHittingTractingRodsOnTarget(BaseShip $target): array{//get all gravity nets that target same target and hit.
         $hittingTractingRodsOnTarget = array();
         foreach(self::$tractingRods as $tractingRod){            
             foreach($tractingRod->fireOrders as $fireOrder){                
@@ -1996,7 +1996,7 @@ class TractingRodHandler {
         return $hittingTractingRodsOnTarget;
     }
 
-    private static function getPriorityTractingRods($tractingRods){//find all grav nets firing in Priority mode
+    private static function getPriorityTractingRods(array $tractingRods): array{//find all grav nets firing in Priority mode
         $priorityTractingRods = array();
 		Debug::log(json_encode("before loop", true));
         foreach($tractingRods as $tractingRod){ 
@@ -2010,7 +2010,7 @@ class TractingRodHandler {
         return $priorityTractingRods; 
     }
 
-	private static function getLargestMovement($tractingRods){ //get Gravity Net with largest movement potential
+	private static function getLargestMovement(array $tractingRods){ //get Gravity Net with largest movement potential
         $largestMovementValue = 0; //set inital movement range to 0;
         $largestTractingRod = null;        
         foreach($tractingRods as $tractingRod){ 

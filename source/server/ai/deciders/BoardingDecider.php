@@ -70,7 +70,7 @@ class BoardingDecider
     /* The enemy ships $unit may board: no flight, mine or terrain (BoardingRules::boardable), none destroyed or captured; pods: no Advanced
        Armour; claws: no factionAge > 2, and only a ship that has moved this turn with initiative strictly below the claw ship's (the ruling -
        the server refuses a higher one). (Enormous targets: the place decides - fireRows / the movement's checks.) */
-    public static function quarries(AIView $view, $unit)
+    public static function quarries(AIView $view, $unit): array
     {
         $claw = !($unit instanceof FighterFlight);
         $list = array();
@@ -156,7 +156,7 @@ class BoardingDecider
 
     /* The mission $unit's boarders should fly at $target, boarding at raw location $section (null: a tie, the server rolls):
        array('mode' => 1 Capture | 2 Sabotage, 'system' => the gun called (Sabotage) or null, 'value' => what it is worth). */
-    public static function mission(AIView $view, $unit, $target, $section, $boarders = null)
+    public static function mission(AIView $view, $unit, $target, $section, $boarders = null): ?array
     {
         if ($boarders === null) $boarders = self::boarders($view, $unit);
         $none = array('mode' => 1, 'system' => null, 'value' => 0.0);

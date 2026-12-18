@@ -69,7 +69,7 @@ class CubeCoordinate
         }
     }
 
-    public function getNeighbours(){
+    public function getNeighbours(): array{
         $neighbours = [];
         foreach (self::NEIGHBOURS as $neighbor) { //(a cube's neighbours do not depend on row parity - one table)
             $neighbours[] = $this->add(new CubeCoordinate($neighbor));

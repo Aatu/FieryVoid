@@ -1090,7 +1090,7 @@ class FireDecider
        mode $n): from each unit as the first, the other units within 1 hex of it and of every unit taken so far - the closest to the target
        first, as the engine fills a group - their mounts in the server's order until $n are found. A unit on an edge of the target is left
        out of a group of several units. Lists of $n mounts; one per first unit that finds them. */
-    private static function cliques(AIView $view, array $eligible, $target, $n)
+    private static function cliques(AIView $view, array $eligible, $target, $n): array
     {
         $byUnit = array();
         foreach ($eligible as $mount) {
@@ -1141,7 +1141,7 @@ class FireDecider
     /* Hard's split weapons put back together (splitGuns): a weapon whose every gun went to ONE target is ordered in its plain mode,
        exactly as Normal orders it (the page's Normal mode: one order a gun, all at that unit); any other is ordered in its split
        mode - for each target, one order for each gun sent there (the page: one click each). */
-    private static function mergeSplits(array $plan)
+    private static function mergeSplits(array $plan): array
     {
         $out = array();
         $groups = array();
@@ -1922,7 +1922,7 @@ class FireDecider
        AIView::estimate), as a throwaway order a gun; and every ballistic launched at the unit this turn that can be
        intercepted, the order itself. Fire is simultaneous, so whom each enemy gun will choose is not known: any gun that could
        is counted. A list of FireOrders. */
-    public static function interceptableIncoming(AIView $view, BaseShip $unit)
+    public static function interceptableIncoming(AIView $view, BaseShip $unit): array
     {
         $orders = array();
         foreach ($view->enemies() as $enemy) {

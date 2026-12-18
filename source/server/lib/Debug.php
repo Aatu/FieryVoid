@@ -145,7 +145,7 @@ class Debug
     /** The request as the log may keep it (ERROR_DISCLOSURE_PLAN.md Task 5): every key containing "pass", any case,
         at any depth - pass, passold, passnew, passnew2, password, gamePassword - becomes '[redacted]'. A login or
         password change that throws used to write the password to fieryvoid.log in clear. */
-    public static function redactRequest(array $request)
+    public static function redactRequest(array $request): array
     {
         $out = array();
         foreach ($request as $key => $value) {

@@ -104,7 +104,7 @@ class CpdScanRegistry
        is also what lets a defender see why their shields are reading low.
        ⚠️ Returns null rather than array() when there is nothing: an empty PHP array encodes as
        JSON `[]`, not `{}`, and the client indexes this by team id (plan trap 9). */
-    public static function publishAll(){
+    public static function publishAll(): ?stdClass{
         if (empty(self::$adaptation)) return null;
         $out = new stdClass();
         foreach (self::$adaptation as $teamId => $byFaction){
@@ -257,7 +257,7 @@ class CpdScanRegistry
     /* One system. Idempotent: a second call in the same request must not stack a second
        marker, because ShipSystem::setSystemDataWindow() counts criticals per class and a
        duplicate would read as "(2 x) Scanned by Walkers". */
-    private static function markSystem($ship, $system, $points, $turn): void{
+    private static function markSystem($ship, $system, $points, int $turn): void{
         if (!self::isShieldSystem($system)) return;
         foreach ($system->criticals as $existing){
             if ($existing->phpclass === "ScannedByWalkers") return;

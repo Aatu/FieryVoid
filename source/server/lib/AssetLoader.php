@@ -32,7 +32,7 @@ class AssetLoader {
      * @param string $entryFile The entry's file name in client-ts/dist ('game.js', 'lobby.js', 'shipEditor.js')
      * @return string
      */
-    public static function modulePreloadTags($entryFile) {
+    public static function modulePreloadTags($entryFile): string {
         $distDir = dirname(__DIR__, 2) . '/public/client-ts/dist/';
         $json = @file_get_contents($distDir . 'manifest.json');
         $manifest = $json === false ? null : json_decode($json, true);

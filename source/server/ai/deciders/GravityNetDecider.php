@@ -39,7 +39,7 @@ class GravityNetDecider
     public static $budget = AIConfig::GRAVNET_DECISION_SECONDS;
 
     //The bot's Pre-Firing entries, one per unit it owns. $seat is its DBManager::getCpuSeats row.
-    public static function orders(TacGamedata $gamedata, $botId, array $seat)
+    public static function orders(TacGamedata $gamedata, $botId, array $seat): array
     {
         $gamedata->prepareForPlayer(); //the mask a human in this seat plays behind; also fills what the page reads
         $view = new AIView($gamedata, $botId, AIConfig::seatLevel($seat), AIConfig::seatSeed($seat));
@@ -50,7 +50,7 @@ class GravityNetDecider
 
     /* The plan: a list of array('unit', 'net', 'target', 'hex' (OffsetCoordinate), 'chance' (percent), 'gain' (the trade the move buys,
        if it hits), 'added' (what the net adds to the plan, its chance and the nets before it counted)) - one row a net that fires. */
-    public static function plan(AIView $view)
+    public static function plan(AIView $view): array
     {
         self::$last = array('targets' => 0, 'hexes' => 0, 'cut' => false, 'seconds' => 0.0);
         if (!$view->skill('gravityNets')) return array();
@@ -150,7 +150,7 @@ class GravityNetDecider
     /* The bot's nets that can fire this Pre-Firing phase: array('unit', 'net', 'reach' (its Move Distance), 'rank'). 'rank' is the order
        the server prefers them in at one unit (GravityNetHandler::getLargestMovement - the largest Move Distance, then the first in the
        game's unit order and the ship's systems: the order netsOf walks). */
-    private static function nets(AIView $view)
+    private static function nets(AIView $view): array
     {
         $nets = array();
         $place = 0;
@@ -303,7 +303,7 @@ class GravityNetDecider
        unit's side (targetsFrom) - less the level's shipDanger times $target's own fire at the bot's units, shared out the same way, each
        unit's health and worth from $target's side. The other enemies' fire at the bot does not change with it, and is left out.
        (W10: the measure GraviticShifterDecider prices a TURNED unit by - its facing, not its hex, changed - a friend too: friendTrade.) */
-    public static function trade(AIView $view, array $board, $target)
+    public static function trade(AIView $view, array $board, $target): int|float
     {
         $id = (int)$target->id;
         $at = null;
@@ -349,7 +349,7 @@ class GravityNetDecider
        each enemy's health from its side), less shipDanger times EVERY enemy's fire at the friendly side, each enemy's guns shared out over
        the friendly units with this one where it now stands (each unit's health from that enemy's side). The other friends' fire does not
        change with it, and is left out. */
-    private static function friendTrade(AIView $view, array $board, $f, $unit)
+    private static function friendTrade(AIView $view, array $board, $f, $unit): int|float
     {
         $offence = 0.0;
         $guns = $board['own'][$f]['guns'];
@@ -384,7 +384,7 @@ class GravityNetDecider
     }
 
     //A plan as the entries AIOrderBuilder describes: every unit of the bot, the nets that fire with their two orders each.
-    public static function entries(AIView $view, array $plan)
+    public static function entries(AIView $view, array $plan): array
     {
         $systems = self::systems($plan, $view->turn);
         $entries = array();
@@ -401,7 +401,7 @@ class GravityNetDecider
     /* Unit id => net id => its system row: the two orders the page's two clicks make - GravityNet.doMultipleFireOrders (at the unit, one
        shot, 'gravitic', the note 'Split') and doMultipleHexFireOrders (at no unit, the hex in x / y, the net's shots, 'gravNetMoveHex', the
        note 'split'), both 'prefiring', in the net's S mode (1). */
-    public static function systems(array $plan, $turn)
+    public static function systems(array $plan, $turn): array
     {
         $out = array();
         foreach ($plan as $row) {

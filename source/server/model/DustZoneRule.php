@@ -27,7 +27,7 @@ class DustZoneRule implements JsonSerializable {
     public static $maxSpans = 4000;
 
     private int $coverage = 0;
-    private $spans = array();
+    private array $spans = array();
     private ?array $hexSet = null; //"q,r" => true, built from $spans on first ask
 
     function __construct(int $coverage, $spans = null) {
@@ -112,7 +112,7 @@ class DustZoneRule implements JsonSerializable {
        Hexes are taken only where the game draws the map box (webglHexGridRenderer): width hex-widths
        by height rows, centred on hex (0, 0) - and half a hex left of it on an even width. Odd rows sit
        half a hex left of even ones (Mathlib::hexCoToPixel). */
-    private static function growDustClump($gamespace, int|float $fraction) {
+    private static function growDustClump($gamespace, int|float $fraction): array {
         $width = $gamespace['width'];
         $height = $gamespace['height'];
         $target = (int)round($width * $height * $fraction);
@@ -180,7 +180,7 @@ class DustZoneRule implements JsonSerializable {
     }
 
     //"q,r" => [q, r] -> [[r, qFrom, qTo], ...], row by row, each row's runs left to right.
-    private static function toDustSpans($hexes) {
+    private static function toDustSpans(array $hexes): array {
         $rows = array();
         foreach ($hexes as $hex) $rows[$hex[1]][] = $hex[0];
         ksort($rows);

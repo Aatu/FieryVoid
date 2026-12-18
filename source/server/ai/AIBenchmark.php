@@ -78,7 +78,7 @@ class AIBenchmark
             'peakMB' => round(memory_get_peak_usage(true) / 1048576, 1), 'rssMB' => $rss, 'opcache' => function_exists('opcache_get_status') ? 'yes' : 'no');
     }
 
-    private static function row($type, OffsetCoordinate $pos, $speed, $heading, $preturn, $turn)
+    private static function row($type, OffsetCoordinate $pos, $speed, $heading, $preturn, $turn): MovementOrder
     {
         $move = new MovementOrder(-1, $type, new OffsetCoordinate($pos->q, $pos->r), 0, 0, $speed, $heading, $heading, $preturn, $turn, 0, 0);
         $move->requiredThrust = array(null, null, null, null, null);
@@ -114,7 +114,7 @@ class AIBenchmark
         return $unit;
     }
 
-    private static function board(array $classes, $distance, $seed, $phase)
+    private static function board(array $classes, $distance, $seed, $phase): TacGamedata
     {
         mt_srand($seed);
         $units = array();

@@ -139,7 +139,7 @@ class TacGamedata {
        low, so every team's entry is published rather than only the viewer's.
        ⚠️ NULL, never array(), when there is nothing - an empty PHP array encodes as JSON `[]` and
        the client indexes this like an object. */
-    public $cpdAdaptation = null;
+    public ?stdClass $cpdAdaptation = null;
     /* Walkers of Sigma-957 (WALKERS_OF_SIGMA_PLAN.md 2.1, Stage 4). Every hex covered by an
        Energy Draining Field, as { "q,r": { "teams": { <teamId>: 1 } } }.
 
@@ -1053,7 +1053,7 @@ class TacGamedata {
 	    }
 	}
 
-	public function getClosestEnemyMine($shooter, $pos, int $maxRange = 0){
+	public function getClosestEnemyMine($shooter, OffsetCoordinate $pos, int $maxRange = 0){
 
 	    if ($pos instanceof BaseShip) {
 	        $pos = $pos->getHexPos();
@@ -1303,7 +1303,7 @@ class TacGamedata {
         }
     }
 
-    private function maskChameleonFireOrdersOn($unit, $disguisedIds): void{
+    private function maskChameleonFireOrdersOn($unit, array $disguisedIds): void{
         foreach ($unit->systems as $system){
             foreach ($system->fireOrders as $fire){
                 $fire->chameleonFake = null; //transient resolution state, never serialised
@@ -1353,7 +1353,7 @@ class TacGamedata {
       for both thresholds: there the numbers are already true and it is the BREAKDOWN that leaks,
       since it carries the real weapon's fire control and range penalty. One definition of "which
       fragments survive" so the two masks cannot drift apart.*/
-    public static function buildChameleonFireOrderNotes($rawNotes, $fakeNeeded, $realNeeded){
+    public static function buildChameleonFireOrderNotes($rawNotes, $fakeNeeded, $realNeeded): string{
         $rawNotes = (string)$rawNotes;
         $notes = '';
         if (preg_match('/Interception: (\d+) sources:(\d+)/', $rawNotes, $m)){
@@ -2429,7 +2429,7 @@ private function setWaiting(): void {
 
     
     //Replaced by setBlockedHexes() below, but I've left in in case there's any calls I miss - DK 10.2.26
-    public function getBlockedHexes() {
+    public function getBlockedHexes(): array {
         $blockedHexes = [];
 
         foreach ($this->ships as $ship) {
@@ -2815,7 +2815,7 @@ if ($ship->Enormous && !($ship instanceof spawnMeteoroid) && !($ship instanceof 
 
 
     
-    public function getEnormousHexes() {
+    public function getEnormousHexes(): array {
         $enormousHexes = [];
         
         foreach ($this->ships as $ship) {
@@ -2857,7 +2857,7 @@ if ($ship->Enormous && !($ship instanceof spawnMeteoroid) && !($ship instanceof 
       resulting Jump Point markers give opponents a turn of warning; see BaseShip::getTurnPlaced.
       Bases/OSATs/Terrain in the slot still force a turn-1 deployment, exactly as above - they
       have to be placed manually before anything else happens.*/
-    public function getMinTurnPlacedSlot($slotid, $depavailable) {
+    public function getMinTurnPlacedSlot($slotid, $depavailable): int {
         $minTurnDeploy = $this->getMinTurnDeployedSlot($slotid, $depavailable);
         return ($minTurnDeploy > 1) ? ($minTurnDeploy - 1) : $minTurnDeploy;
     }

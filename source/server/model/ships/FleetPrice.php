@@ -297,7 +297,7 @@ class FleetPrice
     }
 
     //every round of the rows $wanted keeps, each at its own level's price, dearest first and a tie to the lower id
-    private static function rounds(array $rows, callable $wanted)
+    private static function rounds(array $rows, callable $wanted): array
     {
         $rounds = array();
         foreach ($rows as $row) {
@@ -416,7 +416,7 @@ class FleetPrice
 
     /* A client's own string (a posted enhancement id) as a refusal quotes it: the text goes into the page and the error log, so letters,
        digits, _ and - only, 24 at most (OrderGuard's word() rule). */
-    private static function word($text)
+    private static function word($text): string
     {
         $word = substr(preg_replace('/[^A-Za-z0-9_-]/', '', (string)$text), 0, 24);
         return ($word === '') ? '?' : $word;

@@ -62,7 +62,7 @@ class MoveLock
 
     /* The unit's own orders among $rows: this turn's rows that are neither the server's (preturn, or forced - an Augmenter's
        free jink is re-added at every load) - in order. Rows of any shape (a MovementOrder, or a row decoded from JSON). */
-    private static function orders($rows, $turn){
+    private static function orders($rows, $turn): array{
         $out = array();
         foreach ((array)$rows as $row){
             if (Movement::rowField($row, 'turn') != $turn) continue;

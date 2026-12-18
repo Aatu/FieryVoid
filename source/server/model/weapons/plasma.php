@@ -1384,7 +1384,7 @@ class PakmaraPlasmaWeb extends Weapon implements DefensiveSystem{
 	}
 
 
-	private function checkForValidTargets($relevantShips, $cloudFireOrder, TacGamedata $gamedata) {
+	private function checkForValidTargets($relevantShips, $cloudFireOrder, TacGamedata $gamedata): array {
 	    $targetFighters = array(); // Initialize array for fighters to be fired at.
 	    $plasmaPosition = array((string)$cloudFireOrder->x, (string)$cloudFireOrder->y); // Convert plasma cloud position to a string array.
 
@@ -1894,7 +1894,7 @@ class HyperplasmaCutter extends Weapon{
 	   A manual order stays in the list even at 0, because the totals loop credits it (and so moves
 	   $firedDefensivelyAlready on) whatever it is worth. An empty block is left out, because the
 	   automation never credits a 0 and every block behind it would be stranded. */
-	private function getDefensiveDiceSequence($turn){
+	private function getDefensiveDiceSequence($turn): array{
 		$ship = $this->getUnit();
 		$cutters = array();
 		if ($ship){

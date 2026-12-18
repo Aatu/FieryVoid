@@ -250,7 +250,7 @@ class NexusAdvKineticBoxLauncher extends Weapon{
             $this->data["Ammunition"] = $this->ammunition;
         }
         
-        public function getDamage($fireOrder){
+        public function getDamage($fireOrder): int{
             $dmg = 10;
             return $dmg;
        }
@@ -1632,7 +1632,7 @@ class NexusPlasmaChargeThrust extends Weapon {
         }
 
 
-        private function getExtraDicebyBoostlevel($turn){
+        private function getExtraDicebyBoostlevel($turn): int{
             $add = 0;
             switch($this->getBoostLevel($turn)){
                 case 1:
@@ -1702,13 +1702,13 @@ class NexusPlasmaChargeThrust extends Weapon {
                 $this->normalload = 1;
         }
 
-        public function getDamage($fireOrder){
+        public function getDamage($fireOrder): int|float{
             $add = $this->getExtraDicebyBoostlevel($fireOrder->turn);
             $dmg = Dice::d(10, (1 + $add)) + 10;
             return $dmg;
         }
 
-        public function getAvgDamage(){
+        public function getAvgDamage(): int|float{
             $this->setMinDamage();
             $this->setMaxDamage();
 
@@ -3026,7 +3026,7 @@ class NexusShatterGunFtr extends Weapon{
 	}//endof  getInterceptionMod
         
 	//on weapon being ordered to intercept - note which shot (fireorder, actually) was intercepted!
-	public function fireDefensively($gamedata, $interceptedWeapon): void
+	public function fireDefensively(?TacGamedata $gamedata, $interceptedWeapon): void
 	{
 		parent::fireDefensively($gamedata, $interceptedWeapon);
 		$this->alreadyIntercepted[] = $interceptedWeapon;
@@ -3144,7 +3144,7 @@ class NexusShatterGunFtr extends Weapon{
 	}//endof  getInterceptionMod
         
 	//on weapon being ordered to intercept - note which shot (fireorder, actually) was intercepted!
-	public function fireDefensively($gamedata, $interceptedWeapon): void
+	public function fireDefensively(?TacGamedata $gamedata, $interceptedWeapon): void
 	{
 		parent::fireDefensively($gamedata, $interceptedWeapon);
 		$this->alreadyIntercepted[] = $interceptedWeapon;
@@ -4610,7 +4610,7 @@ class NexusDualSlugCannon extends Matter{
             $this->data["Ammunition"] = $this->ammunition;
         }
 
-        public function getDamage($fireOrder){
+        public function getDamage($fireOrder): int{
             $dmg = 3;
             return $dmg;
        }
@@ -4672,7 +4672,7 @@ class NexusMicroCannon extends Matter{
             $this->data["Ammunition"] = $this->ammunition;
         }
 
-        public function getDamage($fireOrder){
+        public function getDamage($fireOrder): int{
             $dmg = 1;
             return $dmg;
        }
@@ -4970,7 +4970,7 @@ class NexusMatterGun extends Matter{
             Manager::updateAmmoInfo($fireOrder->shooterid, $this->id, $gamedata->id, $this->firingMode, $this->ammunition, $gamedata->turn);
         }
     
-        public function getDamage($fireOrder){
+        public function getDamage($fireOrder): int|float{
             $dmg = Dice::d(3, 1);
             return $dmg;
         }
@@ -6803,7 +6803,7 @@ class NexusChargedPlasmaGun extends Plasma{
 		parent::setSystemDataWindow($turn);		
 	}
 
-        private function getExtraDicebyBoostlevel($turn){
+        private function getExtraDicebyBoostlevel($turn): int{
             $add = 0;
             switch($this->getBoostLevel($turn)){
                 case 1:
@@ -6830,7 +6830,7 @@ class NexusChargedPlasmaGun extends Plasma{
 		} 
 	}
 
-         private function getBoostLevel($turn){
+         private function getBoostLevel($turn): int{
             $boostLevel = 0;
             foreach ($this->power as $i){
                 if ($i->turn != $turn){
@@ -6868,7 +6868,7 @@ class NexusChargedPlasmaGun extends Plasma{
 	}		
 
 // Code for adding extra dice of damage. Based on Fusion Agitator
-        public function getDamage($fireOrder){
+        public function getDamage($fireOrder): int|float{
             $add = $this->getExtraDicebyBoostlevel($fireOrder->turn);
             $dmg = Dice::d(10, (2 + $add))+4;
             return $dmg;
@@ -6879,7 +6879,7 @@ class NexusChargedPlasmaGun extends Plasma{
 			$this->applyCooldown($gamedata);
 		}
 
-        public function getAvgDamage(){
+        public function getAvgDamage(): int|float{
             $this->setMinDamage();
             $this->setMaxDamage();
 
@@ -6964,7 +6964,7 @@ class NexusHeavyChargedPlasmaGun extends Plasma{
 		parent::setSystemDataWindow($turn);		
 	}
 
-        private function getExtraDicebyBoostlevel($turn){
+        private function getExtraDicebyBoostlevel($turn): int{
             $add = 0;
             switch($this->getBoostLevel($turn)){
                 case 1:
@@ -7029,7 +7029,7 @@ class NexusHeavyChargedPlasmaGun extends Plasma{
 	}		
 
 // Code for adding extra dice of damage. Based on Fusion Agitator
-        public function getDamage($fireOrder){
+        public function getDamage($fireOrder): int|float{
             $add = $this->getExtraDicebyBoostlevel($fireOrder->turn);
             $dmg = Dice::d(10, (2 + $add))+4;
             return $dmg;
@@ -7040,7 +7040,7 @@ class NexusHeavyChargedPlasmaGun extends Plasma{
 			$this->applyCooldown($gamedata);
 		}
 
-        public function getAvgDamage(){
+        public function getAvgDamage(): int|float{
             $this->setMinDamage();
             $this->setMaxDamage();
 
@@ -8270,7 +8270,7 @@ public function getDefensiveType(): string
         return "Shield";
     }
     
-public function getDefensiveHitChangeMod($target, $shooter, $pos, $turn, $weapon){
+public function getDefensiveHitChangeMod($target, $shooter, $pos, $turn, $weapon): int{
 
 //variable initialization    	
           $output = 0;
@@ -8302,7 +8302,7 @@ public function getDefensiveHitChangeMod($target, $shooter, $pos, $turn, $weapon
 
 
 
-public function getDefensiveDamageMod($target, $shooter, $pos, $turn, $weapon){
+public function getDefensiveDamageMod($target, $shooter, $pos, $turn, $weapon): int{
 
 		//variable initialization
           $output = 0;
@@ -9351,7 +9351,7 @@ class NexusSandCaster extends Weapon{
 	}//endof function canFreeInterceptShot
 */
 
-	public function getInterceptionMod($gamedata, $fireOrder){
+	public function getInterceptionMod(?TacGamedata $gamedata, $fireOrder){
 		
 		$interceptMod = parent::getInterceptionMod($gamedata, $fireOrder);
 
@@ -9364,7 +9364,7 @@ class NexusSandCaster extends Weapon{
 	}
 	
 	//on weapon being ordered to intercept - note which shot (fireorder, actually) was intercepted and intercept others at same target!
-	public function fireDefensively($gamedata, $intercepted): void //Gamedata and a fireOrder passed.
+	public function fireDefensively(?TacGamedata $gamedata, $intercepted): void //Gamedata and a fireOrder passed.
 	{		
         $shooter = $gamedata->getShipById($intercepted->shooterid);
 		$ship = $this->getUnit();      					

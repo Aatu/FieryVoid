@@ -1125,7 +1125,7 @@ class AIView
        page would make no order; else array('chance' => percent, 'distance' => hexes). The chance is the engine's own (GravityNet::
        calculateHitBase: -15 at a gravitic or Ancient unit, a friend too; at a friend the bot holds no lock on, the no-lock penalty). Why
        it is null: why() is not kept for it - $this->refusal holds the last reason (netWhy()). */
-    public function netShot($unit, Weapon $net, $target, $allies = false)
+    public function netShot($unit, Weapon $net, $target, bool $allies = false)
     {
         $this->refusal = null;
         if ((int)$this->gamedata->phase !== 5 || !($net instanceof GravityNet) || $net->ballistic) return $this->refuse('mode');
@@ -1209,7 +1209,7 @@ class AIView
        Null when there is no order to make; else array('chance' => percent, 'distance' => hexes) - the mode does not change the chance.
        Why it is null: netWhy() (the same refusal: 'mode', 'unit', 'unloaded', 'ordered', 'target', 'fc', 'los', 'arc', 'range', 'edge',
        'chance'). */
-    public function shiftShot($unit, Weapon $shifter, $target, $allies = false)
+    public function shiftShot($unit, Weapon $shifter, $target, bool $allies = false)
     {
         $this->refusal = null;
         if ((int)$this->gamedata->phase !== 5 || !($shifter instanceof GraviticShifter) || $shifter->ballistic) return $this->refuse('mode');
@@ -3122,7 +3122,7 @@ class AIView
        game's blocked hexes - the engine does not ask ignoresLoS here) and inside the weapon's live arc from it (relative bearing,
        Mathlib::isInArc) unless it shares the shooter's hex. Friend and foe alike; terrain left out (nothing of value is lost on a rock).
        Which of them another Shredder reaches first is the caller's (FireDecider: each unit once). A list of units. */
-    public function shredderEngages(BaseShip $unit, Weapon $weapon, OffsetCoordinate $hex)
+    public function shredderEngages(BaseShip $unit, Weapon $weapon, OffsetCoordinate $hex): array
     {
         $out = array();
         $from = $unit->getHexPos();
@@ -3181,7 +3181,7 @@ class AIView
     }
 
     //weaponManager.getHeadingSeparation: the angle between two compass bearings, 0..180.
-    public static function headingSeparation($a, $b)
+    public static function headingSeparation($a, $b): int|float
     {
         $diff = fmod(abs((float)$a - (float)$b), 360);
         return ($diff > 180) ? 360 - $diff : $diff;

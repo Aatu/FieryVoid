@@ -379,7 +379,7 @@ class Posture
     }
 
     //The ids of the units with an order to fire in $entries - a gun's or a launcher's, on a ship or on one of a flight's fighters.
-    public static function firing(array $entries)
+    public static function firing(array $entries): array
     {
         $ids = array();
         foreach ($entries as $entry) {
@@ -400,7 +400,7 @@ class Posture
     /* The turn each of the bot's flights last fired (tac_ai_state 'shots'), brought up to date: $flights the ids of its flights on
        the board now (one gone is forgotten), $firing the units firing in this phase's orders. A flight not seen before counts from
        the turn before this one - its turns without a shot start now. */
-    public static function shots(array $shots, array $flights, array $firing, $turn)
+    public static function shots(array $shots, array $flights, array $firing, $turn): array
     {
         $out = array();
         foreach ($flights as $id) $out[(int)$id] = isset($shots[$id]) ? (int)$shots[$id] : (int)$turn - 1;
@@ -412,7 +412,7 @@ class Posture
 
     /* The flights that have fired nothing for FLIGHT_MAX_IDLE_TURNS - 1 turns: this turn must not be one more ("can't go three
        turns without firing a shot"). */
-    public static function mustShoot(array $shots, $turn)
+    public static function mustShoot(array $shots, $turn): array
     {
         $out = array();
         foreach ($shots as $id => $last) {

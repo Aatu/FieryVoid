@@ -406,7 +406,7 @@ class EdfNetLinks
 
        The bounding box is grown by one hex on every side because containsUnit() counts a hex the
        hull merely TOUCHES, which can be a hex whose centre lies outside the Nets' own extent. */
-    private static function areaCandidates(array $positions, $team, array &$coverage)
+    private static function areaCandidates(array $positions, $team, array &$coverage): ?array
     {
         $minQ = $maxQ = $positions[0]->q;
         $minR = $maxR = $positions[0]->r;
@@ -460,7 +460,7 @@ class EdfNetLinks
        The same three exclusions setEdfHexes() applies to field SOURCES apply to the units this
        counts: a destroyed unit, one still in hyperspace and one with no position are not
        standing in any corridor. */
-    private static function buildOccupancy(TacGamedata $gamedata)
+    private static function buildOccupancy(TacGamedata $gamedata): array
     {
         $occupancy = array();
 

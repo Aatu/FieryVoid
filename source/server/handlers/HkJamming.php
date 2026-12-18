@@ -86,7 +86,7 @@ class HkJamming
      * (systems[1] — flights have no CnC, and getCommonIniModifiers reads flight ini
      * crits from the sample fighter). DisengagedFighter drops the LAST still-live
      * craft so the flight shrinks from the tail, matching the spec. */
-    private static function applyTableResult($flight, $modified, $rawRoll, $totalJam, TacGamedata $gamedata): void
+    private static function applyTableResult($flight, $modified, int|float $rawRoll, $totalJam, TacGamedata $gamedata): void
     {
         $sample = $flight->getSampleFighter();
         if (!$sample) return;
@@ -125,7 +125,7 @@ class HkJamming
         self::logResult($flight, $desc, $rawRoll, $modified, $totalJam, $gamedata);
     }
 
-    private static function resultDescription($iniPenalties, $uncontrolled, $dropouts): string
+    private static function resultDescription(int $iniPenalties, bool $uncontrolled, int $dropouts): string
     {
         $parts = array();
         if ($iniPenalties > 0) $parts[] = (-5 * $iniPenalties) . " Initiative next turn";
@@ -167,7 +167,7 @@ class HkJamming
 
     /* ---- Replay-deterministic roll (mirrors HangarOps inadequate-roll FIFO) ---- */
 
-    private static function nextJammingRoll($flight, TacGamedata $gamedata)
+    private static function nextJammingRoll($flight, TacGamedata $gamedata): int|float
     {
         $sample = $flight->getSampleFighter();
         $turn = (int)$gamedata->turn;
@@ -183,7 +183,7 @@ class HkJamming
         return $roll;
     }
 
-    private static function recordJammingRoll($flight, $sample, $roll, TacGamedata $gamedata): void
+    private static function recordJammingRoll($flight, $sample, int|float $roll, TacGamedata $gamedata): void
     {
         if (!$sample) return;
         $sample->jammingLoadedTurn  = (int)$gamedata->turn;
@@ -214,7 +214,7 @@ class HkJamming
      * shotshit>0 it would steal the ram self-destruct damage (it was wrongly showing 12/14
      * damage on the jamming line). shotshit=0 excludes it from that lookup, so the damage
      * attaches to the real ram order instead. pubnotes still displays regardless. */
-    private static function logResult($flight, $desc, $rawRoll, $modified, $totalJam, TacGamedata $gamedata): void
+    private static function logResult($flight, $desc, int|float $rawRoll, $modified, $totalJam, TacGamedata $gamedata): void
     {
         $rammingSystem = $flight->getSystemByName("RammingAttack");
         if (!$rammingSystem) return;

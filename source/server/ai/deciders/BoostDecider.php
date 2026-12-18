@@ -176,7 +176,7 @@ class BoostDecider
 
     /* The enemy's interceptable shots that could reach $ship this turn, each its expected damage, largest first: every loaded plain gun
        that can be intercepted (FireDecider::interceptable), a gun at a time, the two closing at the speeds they have now. */
-    private static function incoming(AIView $view, $ship, array $enemies)
+    private static function incoming(AIView $view, $ship, array $enemies): array
     {
         $turn = $view->turn;
         $shots = array();

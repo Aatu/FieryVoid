@@ -66,7 +66,7 @@ class SatyraShield extends Shield implements DefensiveSystem{
         return false;
     }
 	
-    public function getDefensiveDamageMod($target, $shooter, $pos, $turn, $weapon){
+    public function getDefensiveDamageMod($target, $shooter, $pos, $turn, $weapon): int{
 		$output = 0;
 		//Affects only Antimatter, Laser, and Particle weapons
 		if($weapon->weaponClass == 'Laser' || $weapon->weaponClass == 'Electromagnetic') $output = 2;

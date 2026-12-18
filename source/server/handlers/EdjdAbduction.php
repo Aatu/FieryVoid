@@ -397,7 +397,7 @@ class EdjdAbduction
        all read it or mirror it), so this only keys what it returns.
        ⚠️ The centre is checked FIRST: getTerrainOccupiedHexes hands its centre hex to Mathlib on the
        irregular path, and a unit with no position at all would take it a null. */
-    private static function getFootprintKeys($target)
+    private static function getFootprintKeys($target): array
     {
         $keys = array();
         $pos = $target->getHexPos();

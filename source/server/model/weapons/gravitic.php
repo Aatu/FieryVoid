@@ -130,7 +130,7 @@
 	    
 	/* applying cooldown when firing defensively, too
 	*/
-	public function fireDefensively($gamedata, $interceptedWeapon): void
+	public function fireDefensively(?TacGamedata $gamedata, $interceptedWeapon): void
 	{
 		if ($this->firedDefensivelyAlready==0){ //in case of multiple interceptions during one turn - suffer backlash only once
 			$this->applyCooldown($gamedata);	
@@ -183,7 +183,7 @@ class GraviticBolt extends Gravitic
         public $boostEfficiency = 2;
         public ?int $maxBoostLevel = 2;
         public int|float|null $loadingtime = 1;
-        public $curDamage = 9;
+        public int $curDamage = 9;
         public int $priority = 4;
 		
         public int|float $rangePenalty = 1;
@@ -299,7 +299,7 @@ class GraviticBolt extends Gravitic
 	    
 	    /* applying cooldown when firing defensively, too
 	    */
-	    public function fireDefensively($gamedata, $interceptedWeapon): void
+	    public function fireDefensively(?TacGamedata $gamedata, $interceptedWeapon): void
 	    {
 		if ($this->firedDefensivelyAlready==0){ //in case of multiple interceptions during one turn - suffer backlash only once
 			$this->applyCooldown($gamedata);	
@@ -1213,7 +1213,7 @@ class GravityNetHandler{
 	   static list every Gravity Net joined when it was CONSTRUCTED, never emptied: every game load, AI view and lobby probe of the process
 	   added its nets, which kept their ships alive (a self-play process grew 13-27 MB a turn), and a target's nets were sought among all of
 	   them - an earlier load's could win the "largest move" and leave the resolving game's net with nothing to move (tests/ai/registryHarness.php B). */
-	private static function netsOf(TacGamedata $gamedata){
+	private static function netsOf(TacGamedata $gamedata): array{
 		$nets = array();
 		foreach ($gamedata->ships as $ship){
 			foreach ($ship->systems as $system){
@@ -1235,7 +1235,7 @@ class GravityNetHandler{
         return $primaryGravityNet;
     }
 
-    private static function getHittingGravNetsOnTarget($target, TacGamedata $gamedata){//get all gravity nets that target same target and hit.
+    private static function getHittingGravNetsOnTarget($target, TacGamedata $gamedata): array{//get all gravity nets that target same target and hit.
         $hittingGravNetsOnTarget = array();
         foreach(self::netsOf($gamedata) as $gravityNet){
             foreach($gravityNet->fireOrders as $fireOrder){                
@@ -1252,7 +1252,7 @@ class GravityNetHandler{
         return $hittingGravNetsOnTarget;
     }
 
-    private static function getPriortyGravNets($gravityNets){//find all grav nets firing in Priority mode
+    private static function getPriortyGravNets(array $gravityNets): array{//find all grav nets firing in Priority mode
         $priortyGravNets = array();
         foreach($gravityNets as $gravityNet){ 
             foreach($gravityNet->fireOrders as $fireOrder){                
@@ -1264,7 +1264,7 @@ class GravityNetHandler{
         return $priortyGravNets; 
     }
 
-	private static function getLargestMovement($gravityNets){ //get Gravity Net with largest movement potential
+	private static function getLargestMovement(array $gravityNets){ //get Gravity Net with largest movement potential
         $largestMovementValue = 0; //set inital movement range to 0;
         $largestGravityNet = null;        
         foreach($gravityNets as $gravityNet){ 
@@ -1535,7 +1535,7 @@ class HypergravitonBlaster extends Weapon {
          * the first gets its own synthetic addToDB FireOrder so the combat log reads as a
          * sequence of distinct shots.
          */
-        protected function resolveRakingWithTransfer($shooter, $target, FireOrder $fireOrder, $gamedata, $damageRemaining, $rakeSize): void
+        protected function resolveRakingWithTransfer($shooter, $target, FireOrder $fireOrder, $gamedata, $damageRemaining, int $rakeSize): void
         {
             $queueIndex    = 0;
             $currentTarget = $target;
@@ -1638,7 +1638,7 @@ class HypergravitonBlaster extends Weapon {
          * reporting a structure-transfer opportunity (used to dump leftover damage when no
          * transfer is possible).
          */
-        protected function rakeOneVictim($shooter, $victim, $order, $gamedata, &$damageRemaining, $rakeSize, bool $noTransfer = false): string
+        protected function rakeOneVictim($shooter, $victim, $order, $gamedata, &$damageRemaining, int $rakeSize, bool $noTransfer = false): string
         {
             if ($victim instanceof FighterFlight) {
                 //A flight reached as a transfer hop is never the volley's opening shot.
@@ -1783,7 +1783,7 @@ class HypergravitonBlaster extends Weapon {
         /* Creates and registers a synthetic addToDB fire order for a transfer victim, so the
          * transfer shot appears as its own line in the combat log. Hit chance is computed via
          * the standard calculateHitBase against the new target. */
-        protected function buildTransferFireOrder($shooter, $newTarget, FireOrder $originalOrder, $gamedata)
+        protected function buildTransferFireOrder($shooter, $newTarget, FireOrder $originalOrder, $gamedata): FireOrder
         {
             $transferOrder = new FireOrder(
                 -1, "normal", $shooter->id, $newTarget->id, $this->id, -1,
@@ -2736,7 +2736,7 @@ class GraviticMine extends Weapon{
         return round($relativeBearing);
     }
 
-    private function getHitLocation($relativeBearing, $target){
+    private function getHitLocation(int|float $relativeBearing, $target){
         if (!method_exists($target, 'getLocations')) return 0;
         foreach ($target->getLocations() as $location) {
             $min = $location["min"];
@@ -2786,7 +2786,7 @@ class GraviticMineHandler {
     /* The Gravitic Mines of $gamedata's units, in its order. Until 2026-11-23 a static list every mine joined when it was CONSTRUCTED,
        never emptied: it kept every game load's ships alive and handed the resolver the mines of every load of the process (only the
        fire-order de-duplication below kept that harmless). tests/ai/registryHarness.php G. */
-    public static function getAllMines(TacGamedata $gamedata){
+    public static function getAllMines(TacGamedata $gamedata): array{
         $mines = array();
         foreach ($gamedata->ships as $ship){
             foreach ($ship->systems as $system){

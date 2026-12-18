@@ -277,7 +277,7 @@ class PlasmaWebDecider
     }
 
     //The enemy flights standing on $hex.
-    private static function flightsAt(array $enemies, OffsetCoordinate $hex)
+    private static function flightsAt(array $enemies, OffsetCoordinate $hex): array
     {
         $list = array();
         foreach ($enemies as $enemy) {

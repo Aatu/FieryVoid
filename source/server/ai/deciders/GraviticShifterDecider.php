@@ -35,7 +35,7 @@ class GraviticShifterDecider
 
     /* The plan: a list of array('unit', 'shifter', 'target', 'mode' (1 clockwise, 2 anti-clockwise), 'chance' (percent), 'gain' (the
        trade the turn buys, if it hits), 'added' (gain times chance)) - one row a shifter that fires. */
-    public static function plan(AIView $view)
+    public static function plan(AIView $view): array
     {
         self::$last = array('targets' => 0, 'turns' => 0, 'cut' => false, 'seconds' => 0.0);
         if (!$view->skill('graviticShifters')) return array();
@@ -104,7 +104,7 @@ class GraviticShifterDecider
     }
 
     //The bot's Gravitic Shifters on the board, array('unit', 'weapon'), in the game's unit order and each ship's systems' (shiftShot judges each).
-    private static function shifters(AIView $view)
+    private static function shifters(AIView $view): array
     {
         $list = array();
         foreach ($view->myUnits() as $unit) {
@@ -148,7 +148,7 @@ class GraviticShifterDecider
 
     /* Unit id => shifter id => its system row: the one order the page's click makes (weaponManager.targetShip's plain loop - the
        weapon's one gun): 'prefiring', at the unit, in the turn's mode, the weapon's shots, damage class 'gravitic', no called shot. */
-    public static function systems(array $plan, $turn)
+    public static function systems(array $plan, $turn): array
     {
         $out = array();
         foreach ($plan as $row) {

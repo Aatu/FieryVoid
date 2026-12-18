@@ -133,7 +133,7 @@
 		}
 
 		//"the fighter must be the one doing the ramming, or else be rammed through its forward section"
-		public static function isRammedHeadOn($flight, $rammer): bool{
+		public static function isRammedHeadOn($flight, ?BaseShip $rammer): bool{
 			return ($flight instanceof FighterFlight) && ($rammer !== null) && self::isProwSection($flight->doGetHitSection($rammer));
 		}
 

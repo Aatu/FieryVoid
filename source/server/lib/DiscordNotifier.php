@@ -181,7 +181,7 @@ class DiscordNotifier
 
     // One-shot DM to a raw Discord ID (create channel + send, no caching).
     // Returns false on any failure, incl. 50007 when the user's DMs are closed.
-    private static function sendDmToId($discordId, $content): bool
+    private static function sendDmToId($discordId, string $content): bool
     {
         global $discord_bot_token;
         if (empty($discord_bot_token) || empty($discordId)) return false;

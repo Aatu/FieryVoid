@@ -3,8 +3,8 @@
 class ShipSystem {
     public bool $jsClass = false;
     public bool $destroyed = false;
-    public $startArc = null;
-    public $endArc = null;
+    public ?int $startArc = null;
+    public ?int $endArc = null;
     public ?int $location = null; //0:primary, 1:front, 2:rear, 3:left, 4:right;
     public ?int $id = null;
     public $armour;
@@ -674,7 +674,7 @@ public function setParentFighter(ShipSystem $fighter): void {
 	
 	}//endof getMarineRollMod	
 
-	public function initMarineMission($critical, BaseShip $ship, TacGamedata $gamedata, string $name, bool $checkCaptured = true) {
+	public function initMarineMission($critical, BaseShip $ship, TacGamedata $gamedata, string $name, bool $checkCaptured = true): ?FireOrder {
 		if ($checkCaptured) {
 			$cnc = $ship->getSystemByName("CnC");
 			if ($cnc) {
@@ -702,7 +702,7 @@ public function setParentFighter(ShipSystem $fighter): void {
 		return $newFireOrder;
 	}
 
-	public function endMarineMission($critical, TacGamedata $gamedata, $fireOrder = null, string $note = ""): void {
+	public function endMarineMission($critical, TacGamedata $gamedata, ?FireOrder $fireOrder = null, string $note = ""): void {
 		$critical->turnend = $gamedata->turn;
 		$critical->forceModify = true;
 		$critical->updated = true;
@@ -711,7 +711,7 @@ public function setParentFighter(ShipSystem $fighter): void {
 		}
 	}
 
-	public function applyMarineDamage(BaseShip $ship, TacGamedata $gamedata, $targetSystem, $damageAmount, $missionName, $fireOrder) {
+	public function applyMarineDamage(BaseShip $ship, TacGamedata $gamedata, $targetSystem, $damageAmount, $missionName, ?FireOrder $fireOrder): bool {
 		$maxDamage = $targetSystem->getRemainingHealth();
 		$damageCaused = min($damageAmount, $maxDamage);
 		$systemDestroyed = ($damageAmount >= $maxDamage);

@@ -4502,7 +4502,7 @@ class Enhancements{
 	   per Particle Repeater, each claimed at the 12 it cost inside the old whole-ship price, so
 	   Manager::loadSavedFleet moves exactly those points from the ship-level bucket to the system
 	   one and the fleet costs what it did. Purchase tuples, for sanitiseSystemEnhancements. */
-	public static function legacyRepeaterGunsightRows($ship){
+	public static function legacyRepeaterGunsightRows($ship): array{
 		$rows = array();
 		if(!is_object($ship) || empty($ship->systems)) return $rows;
 		foreach($ship->systems as $system){
@@ -5090,7 +5090,7 @@ class Enhancements{
 	}
 
 	/* Points for buying $count levels: the sum of the per-level prices, NOT count x price. */
-	public static function systemEnhancementTotalPrice(BaseShip $ship, $system, $enhID, $count){
+	public static function systemEnhancementTotalPrice(BaseShip $ship, $system, $enhID, $count): int{
 		$total = 0;
 		for($i = 0; $i < (int)$count; $i++){
 			$total += self::systemEnhancementPrice($ship, $system, $enhID, $i);

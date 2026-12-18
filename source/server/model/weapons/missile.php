@@ -1901,7 +1901,7 @@ class AmmoMissileRackS extends Weapon{
 
 	  Returns the new row id, or 0 if the insert failed - in which case the note records 0 and the
 	  missile falls back to the in-memory rebuild plus persistHomingOrders, exactly as before.*/
-	protected function persistNextPassOrder(TacGamedata $gamedata, $homing, $state)
+	protected function persistNextPassOrder(TacGamedata $gamedata, ?AmmoMissileTemplate $homing, $state): int
 	{
 		$nextTurn = (int)$gamedata->turn + 1;
 		$nextPass = $homing->buildReattackOrder($gamedata, $this, $state, $nextTurn);
@@ -3133,7 +3133,7 @@ class BallisticMineLauncher extends AmmoMissileRackS{
 	}
 
 	
-	public function getClosestEnemyShip(TacGamedata $gamedata, $mine, $pos, $maxRange = 0){
+	public function getClosestEnemyShip(TacGamedata $gamedata, $mine, OffsetCoordinate $pos, $maxRange = 0){
 
 	    if ($pos instanceof BaseShip) {
 	        $pos = $pos->getHexPos();

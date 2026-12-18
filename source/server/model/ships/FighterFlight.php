@@ -395,7 +395,7 @@ class FighterFlight extends BaseShip
         return $this->specialDropout;
     }    
 
-    public function getDropOutBonusSpecial(TacGamedata $gamedata)
+    public function getDropOutBonusSpecial(TacGamedata $gamedata): int
     {
         $dropOutBonus = 0;
 
@@ -973,7 +973,7 @@ class FighterFlight extends BaseShip
         return $orders;
     }
 	
-	public function getFighterFireOrders($craft, $turn = -1)
+	public function getFighterFireOrders($craft, $turn = -1): array
     {
         $orders = array();
 

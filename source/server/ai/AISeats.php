@@ -129,7 +129,7 @@ class AISeats
 
     /* Does this game have a CPU seat at all? Asked on every full gamedata request of every game
        while the feature is on, so the answer is kept in APCu; without APCu it is one indexed query. */
-    public static function gameHasCpu($gameid)
+    public static function gameHasCpu($gameid): bool
     {
         $gameid = (int)$gameid;
         $key = self::cacheKey($gameid);

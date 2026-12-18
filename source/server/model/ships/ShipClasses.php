@@ -17,7 +17,7 @@ class BaseShip {
     public array $fighters = array();
 	public array $customFighter = array(); //array for fighters with special hangar requirements - see Balvarix/Rutarian for usage
     public array $hitChart = array();
-    public $notes = '';//notes to be displayed on fleet selection screen
+    public string|array|null $notes = '';//notes to be displayed on fleet selection screen
     public $customization = null; //the player's customization of its look (ShipCustomization.php; tac_ship_customization), sent to the client
 	public string|bool $unofficial = false; //false - official AoG design; true - custom design; 'S' - semi-custom - design that isn't quite official (and so is appropriately marked), but enjoys similar status in Fiery Void
 
@@ -42,7 +42,7 @@ class BaseShip {
     public bool $destroyed = false;
     //public $deploysOnTurn = 1; //Default turn to deploy.
     public int|float $pointCost = 0;
-    public $pointCostEnh = 0; //points spent on enhanements (in addition to crafts' own price), DOES NOT include cost of items being only technically enhancements (special missiles, Navigators...)
+    public int|float $pointCostEnh = 0; //points spent on enhanements (in addition to crafts' own price), DOES NOT include cost of items being only technically enhancements (special missiles, Navigators...)
 	public int|float $pointCostEnh2 = 0; //points spent on non-enhancements - separation actuallly exists only at fleet selection, afterwards it will be always 0 with points added to $pointCostEnh
 	/* THIRD cost bucket - points spent on PER-SYSTEM enhancements (WEAPON_ENHANCEMENTS_PLAN.md D5).
 	   It cannot share either bucket above: readBulkPurchase and doEditShip REWRITE pointCostEnh and
@@ -1353,7 +1353,7 @@ class BaseShip {
 	  wrote, including their numbering: "Dargan Strike Cruiser #2" -> "Demos Heavy Warship #2", while
 	  "Lord Kiro's Revenge" is passed through untouched. shipClass is tried before phpclass because
 	  it is the longer, more specific string and consumes the shorter one.*/
-	private function getChameleonMaskedName($blueprint){
+	private function getChameleonMaskedName($blueprint): string|array|null{
 		$name = $this->name;
 		if ($name === null || $name === '') return $name;
 
@@ -1462,7 +1462,7 @@ class BaseShip {
 	  shot. Smaller than the two tells already accepted (D13 initiative, D3c no phantom criticals).
 
 	  Returns simulacrum weapon id => the real Weapon object it mirrors, same-class matches only.*/
-	private function getChameleonArmingMirror()
+	private function getChameleonArmingMirror(): array
 	{
 		$mirror = array();
 		$map = $this->getChameleonWeaponMap();
@@ -2313,7 +2313,7 @@ class BaseShip {
 	  BECAUSE the classes match and their loading curves are therefore identical.
 
 	  Keyed and valued by system id, not by object, so it survives the clone that stripForJson makes.*/
-	public function getChameleonWeaponMap()
+	public function getChameleonWeaponMap(): ?array
 	{
 		if ($this->chameleonWeaponMap !== null) return $this->chameleonWeaponMap;
 
@@ -4154,7 +4154,7 @@ public function getAllEWExceptDEW(int|float|null $turn): int{
 		return true;
 	}
 
-    public function getHitSectionChoice($shooter, $fireOrder, $weapon, $returnDestroyed = false){ //returns value - location! chooses method based on weapon and fire order!
+    public function getHitSectionChoice($shooter, $fireOrder, $weapon, $returnDestroyed = false): int{ //returns value - location! chooses method based on weapon and fire order!
         $foundLocation = 0;
         if($weapon->ballistic){
             $movement = $shooter->getLastTurnMovement($fireOrder->turn); //turn - 1?...
@@ -4262,7 +4262,7 @@ public function getAllEWExceptDEW(int|float|null $turn): int{
     }
 
 
-    public function getHitSectionProfileChoice($shooter, $fireOrder, $weapon){ //returns value - profile! chooses method based on weapon and fire order!
+    public function getHitSectionProfileChoice($shooter, $fireOrder, $weapon): int{ //returns value - profile! chooses method based on weapon and fire order!
         $foundProfile = 0;
         if($weapon->ballistic){
             $movement = $shooter->getLastTurnMovement($fireOrder->turn); //turn-1?...

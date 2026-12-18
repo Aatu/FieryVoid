@@ -1238,7 +1238,7 @@ public bool $canOffLine = true;
 		return $protectionValue;
 	}
 	//actual protection
-	public function doProtect(TacGamedata $gamedata, FireOrder $fireOrder, BaseShip $target, $shooter, ShipSystem $weapon, $systemProtected, $effectiveDamage,$effectiveArmor){ //hook for actual effect of protection - return modified values of damage and armor that should be used in further calculations
+	public function doProtect(TacGamedata $gamedata, FireOrder $fireOrder, BaseShip $target, $shooter, ShipSystem $weapon, $systemProtected, $effectiveDamage,$effectiveArmor): int|array{ //hook for actual effect of protection - return modified values of damage and armor that should be used in further calculations
 
 		$ship = $this->getUnit(); //GTS
 		if($ship->isCloaked) return 0; //shield is not active when cloaked    GTS
@@ -1482,7 +1482,7 @@ class TrekShieldFtr extends ShipSystem{
 		return $protectionValue;
 	}
 	//actual protection
-	public function doProtect(TacGamedata $gamedata, FireOrder $fireOrder, BaseShip $target, $shooter, ShipSystem $weapon, $systemProtected, $effectiveDamage,$effectiveArmor){ //hook for actual effect of protection - return modified values of damage and armor that should be used in further calculations
+	public function doProtect(TacGamedata $gamedata, FireOrder $fireOrder, BaseShip $target, $shooter, ShipSystem $weapon, $systemProtected, $effectiveDamage,$effectiveArmor): array{ //hook for actual effect of protection - return modified values of damage and armor that should be used in further calculations
 		$returnValues=array('dmg'=>$effectiveDamage, 'armor'=>$effectiveArmor);
 		$damageToAbsorb=$effectiveDamage; //shield works BEFORE armor
 		$damageAbsorbed=0;
@@ -2322,7 +2322,7 @@ class CloakingDevice extends ShipSystem implements SpecialAbility{
 		}
 
 
-		private function isDetected($ship, $gameData) {
+		private function isDetected(?BaseShip $ship, $gameData) {
 
 			// Check all enemy ships to see if any can detect this ship at end of turn
 			//$blockedHexes = $gameData->getBlockedHexes(); //Just do this once outside loop
@@ -3860,7 +3860,7 @@ public ?string $name = "TrekShieldProjection";
 		return $protectionValue;
 	}
 	//actual protection
-	public function doProtect(TacGamedata $gamedata, FireOrder $fireOrder, $target, $shooter, ShipSystem $weapon, $systemProtected, $effectiveDamage,$effectiveArmor){ //hook for actual effect of protection - return modified values of damage and armor that should be used in further calculations
+	public function doProtect(TacGamedata $gamedata, FireOrder $fireOrder, $target, $shooter, ShipSystem $weapon, $systemProtected, $effectiveDamage,$effectiveArmor): int|array{ //hook for actual effect of protection - return modified values of damage and armor that should be used in further calculations
 
 		$ship = $this->getUnit(); //GTS
 		if($ship->isCloaked) return 0; //shield is not active when cloaked    GTS
@@ -4634,7 +4634,7 @@ class TrekPhotonTorpMultiKelly extends Torpedo{
             return $totalShots;
         }
         
-        public function calculateLoading(TacGamedata $gamedata)
+        public function calculateLoading(TacGamedata $gamedata): WeaponLoading
         {
             $loading = new WeaponLoading($this->turnsloaded, 0, 0, 0, $this->getLoadingTime(), $this->firingMode);
             $shotsfired = $this->firedOnTurn(TacGamedata::$currentTurn);

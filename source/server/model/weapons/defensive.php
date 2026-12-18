@@ -660,7 +660,7 @@
 
         
 	//on weapon being ordered to intercept - note which shot (fireorder, actually) was intercepted!
-	public function fireDefensively($gamedata, $intercepted): void //Gamedata and a fireOrder passed.
+	public function fireDefensively(?TacGamedata $gamedata, $intercepted): void //Gamedata and a fireOrder passed.
 	{
 		parent::fireDefensively($gamedata, $intercepted);
 		FtrInterdictor::$alreadyIntercepted[] = $intercepted;
@@ -1292,7 +1292,7 @@ class ThoughtShield extends Shield implements DefensiveSystem {
 			return $this->getTotalDamage();
 		}
 
-		public function applyContraction($ship, TacGamedata $gamedata, $value): void{
+		public function applyContraction(?BaseShip $ship, TacGamedata $gamedata, $value): void{
 			//Check if Contraction has already been applied this turn
 			foreach($this->damage as $damage){
 				if($damage->turn != $gamedata->turn) continue;
@@ -1332,7 +1332,7 @@ class ThoughtShield extends Shield implements DefensiveSystem {
 		//DORMANT - see checkShieldDeduction().
 		private bool $rakeShieldDedupe = false;
 
-		private function checkShieldDeduction(TacGamedata $gamedata, FireOrder $fireOrder){
+		private function checkShieldDeduction(TacGamedata $gamedata, FireOrder $fireOrder): bool{
 			$deductShieldRating = true;
 			//how to check it's this turn?  Check damage entries for this turn instead, with Shooter and Weapon ids?
 

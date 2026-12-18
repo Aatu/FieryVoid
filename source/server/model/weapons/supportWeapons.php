@@ -30,8 +30,8 @@ class AbbaiShieldProjector extends Weapon implements DefensiveSystem{
 	public bool $ballistic = true; //Fires during Initial Orders
 		
     //defensive system
-    public $startArc = 0;
-    public $endArc = 0;
+    public ?int $startArc = 0;
+    public ?int $endArc = 0;
     public bool $defensiveSystem = true;
     public int|float|string|null $tohitPenalty = 0;
     public int|float|string|null $damagePenalty = 0;
@@ -1060,7 +1060,7 @@ class TransverseDrive extends Weapon implements SpecialAbility, DefensiveSystem{
 
 	}
 
-	private function checkForCollisions(BaseShip $ship, $transverseJump, $gamedata, $terrainPosition, $crashShip){
+	private function checkForCollisions(BaseShip $ship, MovementOrder $transverseJump, $gamedata, $terrainPosition, $crashShip): array{
 	    $collisiontargets = array(); // Initialize array
 		
 		if ($crashShip->Huge > 0) { //Terrain occupies more than just 1 hex!  Need to check all of its hexes.
@@ -1522,7 +1522,7 @@ class GraviticAugmenter extends Weapon  implements SpecialAbility{
 	 * true if in arc + range and not terrain/mine/destroyed/not-yet-deployed. The per-weapon
 	 * FC mod (+/-3 for matter, +/-6 for any ballistic) is applied in applyMatterModToSystems.
 	 * Shared by the server effect (doMatterEnhancement). */
-	private function isShipInMatterAugmentRange(TacGamedata $gamedata, $otherShip, $ship): bool{
+	private function isShipInMatterAugmentRange(TacGamedata $gamedata, $otherShip, ?BaseShip $ship): bool{
 		if($otherShip->isTerrain()) return false;
 		if($otherShip->mine) return false;
 		if($otherShip->isDestroyed()) return false;
@@ -1536,7 +1536,7 @@ class GraviticAugmenter extends Weapon  implements SpecialAbility{
 		return true;
 	}
 
-	private function doMatterEnhancement(TacGamedata $gamedata, $ship): void{
+	private function doMatterEnhancement(TacGamedata $gamedata, ?BaseShip $ship): void{
 
 		//Check every ship in the Augmenter's arc and range; boost friendly matter weapons'
 		//fire control and degrade enemy matter weapons' fire control.
@@ -1796,8 +1796,8 @@ class FlareGenerator extends Weapon implements DefensiveSystem {
     public int|float|null $loadingtime = 2;
 
     //360 degree arc - set at construction
-    public $startArc = 0;
-    public $endArc = 0;
+    public ?int $startArc = 0;
+    public ?int $endArc = 0;
 
     public $firingMode = 1;
     public array $firingModes = array(

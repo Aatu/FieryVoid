@@ -50,7 +50,7 @@ class ShipCustomization
     }
 
     /** The materials whose colour a player may set on the class: its own mark, else its faction's (true). */
-    public static function allowedMaterials($phpclass, $faction)
+    public static function allowedMaterials($phpclass, $faction): array
     {
         $catalog = self::catalog();
         $names = array();

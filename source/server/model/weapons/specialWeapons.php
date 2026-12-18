@@ -2236,7 +2236,7 @@ class EmPulsar extends Pulse{
 	 
 	/* applying cooldown when firing defensively, too
 	*/
-	public function fireDefensively($gamedata, $interceptedWeapon): void
+	public function fireDefensively(?TacGamedata $gamedata, $interceptedWeapon): void
 	{
 		if ($this->firedDefensivelyAlready==0){ //in case of multiple interceptions during one turn - suffer backlash only once
 			$trgtTurn = $gamedata->turn;
@@ -2424,7 +2424,7 @@ class SurgeBlaster extends Weapon{
 	
 	/* applying cooldown when firing defensively, too
 	*/
-	public function fireDefensively($gamedata, $interceptedWeapon): void
+	public function fireDefensively(?TacGamedata $gamedata, $interceptedWeapon): void
 	{
 		if ($this->firedDefensivelyAlready==0){ //in case of multiple interceptions during one turn - suffer backlash only once
 			$trgtTurn = $gamedata->turn;
@@ -2762,7 +2762,7 @@ $newFireOrder->notes = "loc:" . ($orderLocation ?: 1);
 		}
 	}	
 
-    public function getSkinDancingResult($shooter, $target, TacGamedata $gamedata): string {
+    public function getSkinDancingResult(?BaseShip $shooter, $target, TacGamedata $gamedata): string {
 		if($this->designedToRam) return 'Invalid'; //Do full automatic ramming for these units e.g. HKs		
 		if(!empty($shooter->skinDancing)) return 'Success'; //Already skindancing.
 		//if($target->hasSpecialAbility("Attaches") && !$shooter instanceof Terrain) return 'Aborted';; //Assume that attachable ships are trying to attach so treat as aborted skindance, but not to Terrain.		
@@ -3664,7 +3664,7 @@ if($fireOrder->damageclass == 'MeteoroidCollision' || $fireOrder->damageclass ==
 	   A gun spent pays as an interception does - fireDefensively() draws an Interceptor round (only for a
 	   gun actually used, D8) and applies any backlash critical; Pre-Firing saves both. Returns the damage
 	   the defenders could block, which may exceed the meteor's. */
-	private function defendAgainstMeteor($target, $meteorOrder, $meteorDamage, $gamedata){
+	private function defendAgainstMeteor($target, $meteorOrder, $meteorDamage, ?TacGamedata $gamedata){
 		if ($meteorDamage <= 0) return 0;
 		if (!preg_match('/brg:(\d+)/', $meteorOrder->notes, $m)) return 0; //no direction of motion recorded - nothing can be judged to cover it
 		$bearing = (int)$m[1];
@@ -4530,7 +4530,7 @@ class VortexDisruptor extends Weapon{
 	 * ⚠️ AN ATTACHED POD HAS NO JUMP-OUT ORDER OF ITS OWN. Its movement rows are all type
 	 * 'attached' and mirror the host's, so resolveJumpOuts takes it out under the host's order and
 	 * it can only be found through $hasAttached - the same reasoning, and the same loop, as there. */
-	protected static function getDeparturesThrough($vortex, TacGamedata $gamedata)
+	protected static function getDeparturesThrough($vortex, TacGamedata $gamedata): array
 	{
 		$groups = array();
 
@@ -4592,7 +4592,7 @@ class VortexDisruptor extends Weapon{
 	 * ⚠️ alwaysDeploysTurnOne() - a gate or base that wrongly carries the reinforcement flag
 	 * (a game bought before BuyingGamePhase refused it) is on the board and is not riding anything.
 	 * Same guard, same reason, as stampArrivingReinforcements. */
-	protected static function getArrivalsThrough($vortex, TacGamedata $gamedata)
+	protected static function getArrivalsThrough($vortex, TacGamedata $gamedata): array
 	{
 		if ($vortex->vortexHolderId === null) return array();
 
@@ -5392,7 +5392,7 @@ class VorlonDischargeGun extends Weapon{
 
 	/* drain power when firing defensively
 	*/
-	public function fireDefensively($gamedata, $interceptedWeapon): void
+	public function fireDefensively(?TacGamedata $gamedata, $interceptedWeapon): void
 	{
 		$capacitor = $this->unit->getSystemByName("PowerCapacitor");
 		if($capacitor){ //else something is wrong - weapon is put on a ship without Power Capacitor!
@@ -5402,7 +5402,7 @@ class VorlonDischargeGun extends Weapon{
 	}
 	
 	/*can intercept anything only if Capacitor holds enough Power...*/
-	public function canInterceptAtAll($gd, $fire, $shooter, $target, $interceptingShip, $firingweapon)
+	public function canInterceptAtAll(?TacGamedata $gd, $fire, $shooter, $target, $interceptingShip, $firingweapon): bool
 	{
 		$powerIsAvailable = false;
 		$capacitor = $this->unit->getSystemByName("PowerCapacitor");
@@ -5569,7 +5569,7 @@ class VorlonDischargePulsar extends Weapon{
 
 	/* drain power when firing defensively
 	*/
-	public function fireDefensively($gamedata, $interceptedWeapon): void
+	public function fireDefensively(?TacGamedata $gamedata, $interceptedWeapon): void
 	{
 		$capacitor = $this->unit->getSystemByName("PowerCapacitor");
 		if($capacitor){ //else something is wrong - weapon is put on a ship without Power Capacitor!
@@ -5579,7 +5579,7 @@ class VorlonDischargePulsar extends Weapon{
 	}
 	
 	/*can intercept anything only if Capacitor holds enough Power...*/
-	public function canInterceptAtAll($gd, $fire, $shooter, $target, $interceptingShip, $firingweapon)
+	public function canInterceptAtAll(?TacGamedata $gd, $fire, $shooter, $target, $interceptingShip, $firingweapon): bool
 	{
 		$powerIsAvailable = false;
 		$capacitor = $this->unit->getSystemByName("PowerCapacitor");
@@ -5892,7 +5892,7 @@ class VorlonLightningCannon extends Weapon{
 
 	/* drain power when firing defensively
 	*/
-	public function fireDefensively($gamedata, $interceptedWeapon): void
+	public function fireDefensively(?TacGamedata $gamedata, $interceptedWeapon): void
 	{
 		$capacitor = $this->unit->getSystemByName("PowerCapacitor");
 		if($capacitor){ //else something is wrong - weapon is put on a ship without Power Capacitor!
@@ -5902,7 +5902,7 @@ class VorlonLightningCannon extends Weapon{
 	}
 	
 	/*can intercept anything only if Capacitor holds enough Power...*/
-	public function canInterceptAtAll($gd, $fire, $shooter, $target, $interceptingShip, $firingweapon)
+	public function canInterceptAtAll(?TacGamedata $gd, $fire, $shooter, $target, $interceptingShip, $firingweapon): bool
 	{
 		$powerIsAvailable = false;
 		$capacitor = $this->unit->getSystemByName("PowerCapacitor");
@@ -6171,7 +6171,7 @@ class VorlonLightningGun extends Weapon{
 
 	/* drain power when firing defensively
 	*/
-	public function fireDefensively($gamedata, $interceptedWeapon): void
+	public function fireDefensively(?TacGamedata $gamedata, $interceptedWeapon): void
 	{
 		$capacitor = $this->unit->getSystemByName("PowerCapacitor");
 		if($capacitor){ //else something is wrong - weapon is put on a ship without Power Capacitor!
@@ -6181,7 +6181,7 @@ class VorlonLightningGun extends Weapon{
 	}
 	
 	/*can intercept anything only if Capacitor holds enough Power...*/
-	public function canInterceptAtAll($gd, $fire, $shooter, $target, $interceptingShip, $firingweapon)
+	public function canInterceptAtAll(?TacGamedata $gd, $fire, $shooter, $target, $interceptingShip, $firingweapon): bool
 	{
 		$powerIsAvailable = false;
 		$capacitor = $this->unit->getSystemByName("PowerCapacitor");
@@ -6509,7 +6509,7 @@ class VorlonLightningGun2 extends Weapon{
 
 	/* drain power when firing defensively
 	*/
-	public function fireDefensively($gamedata, $interceptedWeapon): void
+	public function fireDefensively(?TacGamedata $gamedata, $interceptedWeapon): void
 	{
 		$capacitor = $this->unit->getSystemByName("PowerCapacitor");
 		if($capacitor){ //else something is wrong - weapon is put on a ship without Power Capacitor!
@@ -6519,7 +6519,7 @@ class VorlonLightningGun2 extends Weapon{
 	}
 	
 	/*can intercept anything only if Capacitor holds enough Power...*/
-	public function canInterceptAtAll($gd, $fire, $shooter, $target, $interceptingShip, $firingweapon)
+	public function canInterceptAtAll(?TacGamedata $gd, $fire, $shooter, $target, $interceptingShip, $firingweapon): bool
 	{
 		$powerIsAvailable = false;
 		$capacitor = $this->unit->getSystemByName("PowerCapacitor");
@@ -6851,7 +6851,7 @@ class VorlonLightningGunSplit extends Weapon{
 
 	/* drain power when firing defensively
 	*/
-	public function fireDefensively($gamedata, $interceptedWeapon): void
+	public function fireDefensively(?TacGamedata $gamedata, $interceptedWeapon): void
 	{
 		$capacitor = $this->unit->getSystemByName("PowerCapacitor");
 		if($capacitor){ //else something is wrong - weapon is put on a ship without Power Capacitor!
@@ -6861,7 +6861,7 @@ class VorlonLightningGunSplit extends Weapon{
 	}
 
 	/*can intercept anything only if Capacitor holds enough Power...*/
-	public function canInterceptAtAll($gd, $fire, $shooter, $target, $interceptingShip, $firingweapon)
+	public function canInterceptAtAll(?TacGamedata $gd, $fire, $shooter, $target, $interceptingShip, $firingweapon): bool
 	{
 		$powerIsAvailable = false;
 		$capacitor = $this->unit->getSystemByName("PowerCapacitor");
@@ -7157,7 +7157,7 @@ class VorlonDischargeCannon extends Weapon{
 
 	/* drain power when firing defensively
 	*/
-	public function fireDefensively($gamedata, $interceptedWeapon): void
+	public function fireDefensively(?TacGamedata $gamedata, $interceptedWeapon): void
 	{
 		$capacitor = $this->unit->getSystemByName("PowerCapacitor");
 		if($capacitor){ //else something is wrong - weapon is put on a ship without Power Capacitor!
@@ -7167,7 +7167,7 @@ class VorlonDischargeCannon extends Weapon{
 	}
 	
 	/*can intercept anything only if Capacitor holds enough Power...*/
-	public function canInterceptAtAll($gd, $fire, $shooter, $target, $interceptingShip, $firingweapon)
+	public function canInterceptAtAll(?TacGamedata $gd, $fire, $shooter, $target, $interceptingShip, $firingweapon): bool
 	{
 		$powerIsAvailable = false;
 		$capacitor = $this->unit->getSystemByName("PowerCapacitor");
@@ -9066,7 +9066,7 @@ class PulsarMine extends Weapon{
 	}	
 
 
-	private function checkForValidTargets($relevantShips, $thisShip, TacGamedata $gamedata){
+	private function checkForValidTargets(array $relevantShips, ?BaseShip $thisShip, TacGamedata $gamedata): array{
     	$targetFighters = array();//Initialise array for fighters to be fired at.		
 
 		$shipStartLoc = $thisShip->getLastTurnMovement($gamedata->turn);
@@ -9128,7 +9128,7 @@ class PulsarMine extends Weapon{
 	}//end of checkForValidTargets
 
 
-	private function createFireOrders($targetFighters, $thisShip, TacGamedata $gamedata): void{
+	private function createFireOrders(array $targetFighters, ?BaseShip $thisShip, TacGamedata $gamedata): void{
 		$attacksTotal = 18;
 		$currentShotNumber = 0;
 
@@ -9441,7 +9441,7 @@ class Marines extends Weapon implements SpecialAbility{
 	 * section 0 IS the hull - getStructureSystem falls back to Primary for every location -
 	 * and nothing has to be destroyed to reach it.
 	 */
-	public static function getPrimaryPodCap(BaseShip $target, $turn){
+	public static function getPrimaryPodCap(BaseShip $target, $turn): int{
 		$exterior = 0;
 		$breached = 0;
 
@@ -9718,7 +9718,7 @@ class Marines extends Weapon implements SpecialAbility{
 		return true;
 	}//endof checkAttachedAmount()
 
-	public static function getAttachedPodCount($target, $gamedata, $skipId = -1){
+	public static function getAttachedPodCount($target, $gamedata, $skipId = -1): int{
 		$noOfPods = 0;//Initialise	
 
 		foreach ($target->hasAttached as $podID => $location){
@@ -14174,7 +14174,7 @@ class SensorChargeTransceiver extends Weapon {
        and it never has to assume that a hex direction and a compass heading are the same number.
        ⚠️ MIRROR PAIR with SensorChargeTransceiver.prototype.isLaunchBearingOnArc in special.js,
        which asks weaponManager.isPosOnWeaponArc the identical question about the identical hex. */
-    protected function isLaunchBearingOnArc($shooter, $bearing): bool{
+    protected function isLaunchBearingOnArc(?BaseShip $shooter, $bearing): bool{
         //A mount with no arc at all, or a full circle (isInArc's own start == end case).
         if (!is_int($this->startArc) || !is_int($this->endArc)) return true;
 
@@ -14187,7 +14187,7 @@ class SensorChargeTransceiver extends Weapon {
     /* The friendly ship standing on $hex with a transceiver able to take the charge, or null.
        Same TEAM rather than same player: "any other ship in the fleet" is a fleet question, and FV
        treats a team as one fleet everywhere else a friendly is asked for. */
-    protected static function findReceiver(TacGamedata $gamedata, $shooter, OffsetCoordinate $hex, int|float|null $turn): ?array{
+    protected static function findReceiver(TacGamedata $gamedata, ?BaseShip $shooter, OffsetCoordinate $hex, int|float|null $turn): ?array{
         $wanted = self::hexKey($hex);
 
         foreach ($gamedata->ships as $ship){
@@ -14289,7 +14289,7 @@ class SensorChargeTransceiver extends Weapon {
 
        That automatic pick is unchanged and stays deterministic and replay-stable: capitals before
        small craft, bigger before smaller, then lowest id. */
-    protected static function pickTargetInHex(TacGamedata $gamedata, $shooter, OffsetCoordinate $hex, $turn, $preferredId = null){
+    protected static function pickTargetInHex(TacGamedata $gamedata, ?BaseShip $shooter, OffsetCoordinate $hex, $turn, $preferredId = null){
         $wanted = self::hexKey($hex);
         $best   = null;
 
@@ -14326,7 +14326,7 @@ class SensorChargeTransceiver extends Weapon {
        on one weapon, and DamageEntry copies $fireOrder->id at the moment damage is dealt. Left at
        -1 they would all share it, and DBManager::submitDamages' back-fill (same shooter + weapon +
        turn, first row, no ORDER BY) would file every hit against whichever row it found first. */
-    protected function createChargeShot(TacGamedata $gamedata, $shooter, $target, OffsetCoordinate $hex){
+    protected function createChargeShot(TacGamedata $gamedata, ?BaseShip $shooter, $target, OffsetCoordinate $hex): FireOrder{
         $order = new FireOrder(
             -1, "normal", $shooter->id, $target->id,
             $this->id, -1, $gamedata->turn, $this->firingMode,
@@ -14352,7 +14352,7 @@ class SensorChargeTransceiver extends Weapon {
        (weaponManager.isResolvedFireOrder is literally `Number(fire.rolled) > 0`), while $shots and
        $shotshit MUST stay 0 so the row can never steal a real shot's damage in submitDamages'
        back-fill. A non-zero rolled is ALSO what stops Firing::fire from passing this to fire(). */
-    protected function logChargeEvent(TacGamedata $gamedata, $shooter, $subject, string $text){
+    protected function logChargeEvent(TacGamedata $gamedata, ?BaseShip $shooter, $subject, string $text): FireOrder{
         $order = new FireOrder(
             -1, "normal", $shooter->id, $subject->id,
             $this->id, -1, $gamedata->turn, $this->firingMode,
@@ -14382,7 +14382,7 @@ class SensorChargeTransceiver extends Weapon {
     /* "the SCT must take a point of damage, rolling critical hits as normal". The critical is NOT
        rolled here: this runs inside the Fire phase advance, and Criticals::setCriticals' first pass
        tests every system that isDamagedOnTurn() a moment later. */
-    protected function applyReceiverDamage(TacGamedata $gamedata, $shooter, $outcome, $points, $logOrder): void{
+    protected function applyReceiverDamage(TacGamedata $gamedata, ?BaseShip $shooter, ?array $outcome, int $points, FireOrder $logOrder): void{
         $system = $outcome['receiverSystem'];
         $ship   = $outcome['receiver'];
 

@@ -182,7 +182,7 @@ class HexZone
         return max(abs($ny), abs($nx * $s + $ny * 0.5), abs($nx * $s - $ny * 0.5));
     }
 
-    public static function pointToSegmentDistance($p, $a, $b): int|float{
+    public static function pointToSegmentDistance(array $p, $a, $b): int|float{
         $abx = $b['x'] - $a['x'];
         $aby = $b['y'] - $a['y'];
         $lenSq = $abx * $abx + $aby * $aby;
@@ -225,7 +225,7 @@ class HexZone
         return array_merge($lower, $upper);
     }
 
-    public static function pointInPolygon($p, array $polygon){
+    public static function pointInPolygon($p, array $polygon): bool{
         $n = count($polygon);
         if ($n < 3) return false;
         $inside = false;

@@ -286,7 +286,7 @@ class AIFallback
 
     /* deficitRows' order (the user, 2026-11-27): PRIMARY systems (location 0 - the scanner and the other core systems, which have
        the lowest ids) last; otherwise by system id. Public for ordersHarness, which checks the order. */
-    public static function deficitOrder($a, $b)
+    public static function deficitOrder($a, $b): int
     {
         $primaryA = ((int)$a->location === 0) ? 1 : 0;
         $primaryB = ((int)$b->location === 0) ? 1 : 0;

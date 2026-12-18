@@ -226,7 +226,7 @@ class MineSweep
 
     /* What a reply says about each mine just found: where it is, so the client can draw it (§1.4.5).
        Only mines the requesting team has now found - nothing else from the context leaves here. */
-    public static function describeFound(array $context, array $mineIds){
+    public static function describeFound(array $context, array $mineIds): array{
         $out = array();
         foreach ($context['mines'] as $mine){
             if (!in_array($mine['id'], $mineIds, true)) continue;

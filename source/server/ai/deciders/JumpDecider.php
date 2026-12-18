@@ -89,7 +89,7 @@ class JumpDecider
     }
 
     //The declaration of one plan() entry, as weaponManager.createJumpPointOrder builds it (mode = facing + 1, the hex in x / y).
-    public static function declaration($ship, array $jump, $turn)
+    public static function declaration($ship, array $jump, $turn): array
     {
         $engine = $jump['engine'];
         return AIOrderBuilder::jumpPoint($ship->id, $engine->id, $turn, $jump['facing'], $jump['hex'], (int)$engine->defaultShots, self::damageClass($engine));
@@ -379,7 +379,7 @@ class JumpDecider
     }
 
     //A unit's loaded movement as array('q', 'r'), oldest first.
-    private static function positions(array $movement)
+    private static function positions(array $movement): array
     {
         $out = array();
         foreach ($movement as $move) {
@@ -390,7 +390,7 @@ class JumpDecider
     }
 
     //Rows as AIOrderBuilder::move writes them, as array('q', 'r').
-    private static function rowPositions(array $rows)
+    private static function rowPositions(array $rows): array
     {
         $out = array();
         foreach ($rows as $row) $out[] = array('q' => (int)$row['position']['q'], 'r' => (int)$row['position']['r']);

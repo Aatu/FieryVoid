@@ -84,7 +84,7 @@ class AutomatedMovement
      * uncontrolled. Jinking costs 1 thrust per level; FV models each level as its own
      * "jink" MovementOrder with value 1 and requiredThrust/assignedThrust [1,0,0,0,0]
      * (mirrors movement.js doJink for flights). getJinking sums the value across them. */
-    private static function buildDriftMove($ship, $gamedata, $intent)
+    private static function buildDriftMove($ship, $gamedata, $intent): array
     {
         $lastMove = $ship->getLastMovement();
         if (!$lastMove) return array();
@@ -122,7 +122,7 @@ class AutomatedMovement
 
     /* Advance an OffsetCoordinate by $steps hexes along heading direction (0-5).
      * Returns a fresh OffsetCoordinate. $steps 0 returns an equivalent position. */
-    public static function advanceHex($position, $heading, $steps)
+    public static function advanceHex($position, $heading, int $steps)
     {
         $offset = ($position instanceof OffsetCoordinate) ? $position : new OffsetCoordinate($position);
         if ($steps <= 0) return new OffsetCoordinate($offset->q, $offset->r);
@@ -607,7 +607,7 @@ class AutomatedMovement
      * Returns [right, destPos] for the chosen slip (right = +1 slipright / -1 slipleft),
      * or null when no legal, terrain-clearing slip is available (or no thrust for it).
      * When both directions are open, prefers the one that ends nearer the target. */
-    private static function tryFindSlip($pos, $heading, $slipUsedDir, $lastWasSlip, $turnThrust, $target, $curDist, $gamedata)
+    private static function tryFindSlip($pos, $heading, $slipUsedDir, $lastWasSlip, $turnThrust, $target, $curDist, $gamedata): ?array
     {
         if ($turnThrust < 1) return null;  // flight slip costs 1 thrust
         if ($lastWasSlip)    return null;  // a 'move' must separate consecutive slips
@@ -640,7 +640,7 @@ class AutomatedMovement
 
     /* MovementOrder builders — keep the walk readable. All carry assignedThrust in slot 0
      * (flight thrust is undirected) so getRemainingEngineThrust accounts for them. */
-    private static function speedChangeOrder($pos, $speed, $heading, $facing, $delta, $gamedata, $iniative)
+    private static function speedChangeOrder($pos, $speed, $heading, $facing, $delta, $gamedata, $iniative): MovementOrder
     {
         $order = new MovementOrder(null, 'speedchange', $pos, 0, 0, $speed, $heading, $facing, false, $gamedata->turn, $delta, $iniative);
         $cost = abs($delta);
@@ -649,7 +649,7 @@ class AutomatedMovement
         return $order;
     }
 
-    private static function turnOrder($pos, $speed, $heading, $facing, $right, $cost, $gamedata, $iniative)
+    private static function turnOrder($pos, $speed, $heading, $facing, $right, $cost, $gamedata, $iniative): MovementOrder
     {
         $type = ($right > 0) ? 'turnright' : 'turnleft';
         $order = new MovementOrder(null, $type, $pos, 0, 0, $speed, $heading, $facing, false, $gamedata->turn, 0, $iniative);
@@ -663,7 +663,7 @@ class AutomatedMovement
         return new MovementOrder(null, 'move', $pos, 0, 0, $speed, $heading, $facing, false, $gamedata->turn, 0, $iniative);
     }
 
-    private static function slipOrder($pos, $speed, $heading, $facing, $right, $gamedata, $iniative)
+    private static function slipOrder($pos, $speed, $heading, $facing, $right, $gamedata, $iniative): MovementOrder
     {
         $type = ($right > 0) ? 'slipright' : 'slipleft';
         $order = new MovementOrder(null, $type, $pos, 0, 0, $speed, $heading, $facing, false, $gamedata->turn, 0, $iniative);

@@ -162,7 +162,7 @@
 		   REMAINDER rather than an allocation (which is what makes convertUnusedToDEW idempotent).
 		   ⚠️ "Detect Mines" rows are NOT counted. They come out of the flight's Offensive Bonus, which
 		   is the other pool - see FighterFlight::$ewCapacity. */
-		public static function getFlightEwLeft(BaseShip $ship, $turn){
+		public static function getFlightEwLeft(BaseShip $ship, $turn): int{
 			$capacity = self::getFlightEwCapacity($ship);
 			if ($capacity <= 0) return 0;
 
@@ -523,7 +523,7 @@
 		   floor(x + 1/4) - i.e. (quarters + 1) intdiv 4. Worked through:
 		     1 -> 4q -> 1      4 -> 16q -> 4      5 -> 18q -> 4      8 -> 24q -> 6
 		     9 -> 25q -> 6    10 -> 26q -> 6     11 -> 27q -> 7     12 -> 28q -> 7   */
-		public static function savedEwAllowanceFromDetectors($count): int{
+		public static function savedEwAllowanceFromDetectors(int $count): int{
 			$count = (int)$count;
 			if ($count <= 0) return 0;
 
@@ -539,7 +539,7 @@
 		/* How many of $detectors cover $position for $team. Split out from the ship question below
 		   because the rule asks it TWICE of the same unit - once at Initial Orders and once at the
 		   end of Movement - and the second position is not one a BaseShip can be asked for. */
-		public static function countEwDetectorsCovering($detectors, int $team, $position){
+		public static function countEwDetectorsCovering($detectors, int $team, $position): int{
 			if (empty($detectors) || $position === null) return 0;
 
 			$team = (int)$team;
@@ -760,7 +760,7 @@
 
 		   DEW is skipped on both sides: it is the pool, not an allocation, and submitLateEw() debits
 		   it itself rather than believing whatever the client sent. */
-		public static function diffLateEw($serverShip, $postShip, $turn){
+		public static function diffLateEw($serverShip, $postShip, $turn): array{
 			$stored = array();
 			foreach ($serverShip->EW as $entry){
 				if ($entry->turn != $turn) continue;

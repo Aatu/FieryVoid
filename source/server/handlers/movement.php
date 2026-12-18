@@ -276,7 +276,7 @@
          * ends. $anchor is the last move kept (its position/heading/facing/speed); $hexesUsed is
          * how many hexes the kept moves already covered. Returns $sanitised with the tail added.
          * Shared by validateThrustPayment and validateExtendedTurn (EXTENDED_TURNS_PLAN.md §2.4). */
-        private static function rebuildStraightTail($sanitised, $anchor, $hexesUsed, $turn){
+        private static function rebuildStraightTail($sanitised, $anchor, int $hexesUsed, int|float|null $turn){
             if ($anchor){
                 $speed   = (int)$anchor->speed;
                 $heading = (int)$anchor->heading;
@@ -442,7 +442,7 @@
          * 'row' => index of the row that entered it] - or null when the rows do not make such a path.
          *
          * Legality is NOT judged here (T22): the commit does that, as it always has. */
-        public static function readSweepPath(OffsetCoordinate $start, $rows, $turn){
+        public static function readSweepPath(OffsetCoordinate $start, $rows, $turn): ?array{
             if (!is_array($rows)) return null;
 
             $path = array();
@@ -1604,7 +1604,7 @@
             return $assignedarray;
         }
         
-        public static function hasSidesReversedForMovement(BaseShip $ship){
+        public static function hasSidesReversedForMovement(BaseShip $ship): bool{
             $back = self::isGoingBackwards($ship);
             
             $reversed = (($back || self::isRolled($ship)) && !($back && self::isRolled($ship)));
@@ -1954,7 +1954,7 @@
 
 		}//endof doStuckEngine()
 
-		public static function getAttachedFacingOffset($location) {
+		public static function getAttachedFacingOffset($location): int {
 			$locOffset = 0;
 			if ($location == 1) $locOffset = 3; // Forward section, pod faces Aft
 			else if ($location == 2) $locOffset = 0; // Aft section, pod faces Forward

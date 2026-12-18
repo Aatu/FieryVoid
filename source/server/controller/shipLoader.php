@@ -289,7 +289,7 @@
 			return true;
 		}
 
-		public static function getAllFactions(){
+		public static function getAllFactions(): array{
 			$names = self::getShipClassnames();
 			$factions = array();
 			$factionSet = array();
@@ -367,7 +367,7 @@
 			return $ships;
 		}
 		
-		public static function getAllFactionsStatic(){
+		public static function getAllFactionsStatic(): array{
 			$names = self::getShipClassnamesStatic();
 			$factions = array();
 			$factionSet = array();
@@ -388,7 +388,7 @@
 		}
 		    
 		//New function to suppoort new method for how staticships are loaded to help with HTTP Protocol errors - DK Dec 2025
-		public static function getShipsByClass(array $classNames){
+		public static function getShipsByClass(array $classNames): array{
 			$ships = array();
             $classNames = array_unique($classNames);
 

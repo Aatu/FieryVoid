@@ -298,7 +298,7 @@ class BuyingGamePhase implements Phase
 
     /* Every hex a terrain unit centred on $center with facing $h occupies: the centre, plus either
        its irregular hexOffsets turned to $h, or the full disc of radius Huge. */
-    private function getTerrainHexes($ship, $center, $h)
+    private function getTerrainHexes($ship, $center, $h): array
     {
         $hexes = [$center];
 
@@ -325,7 +325,7 @@ class BuyingGamePhase implements Phase
     /* The random Gravity Well's hex (GRAVITY_WELL_PLAN.md R4): inside the central ellipse the 25% Dust clump grows in -
        semi-axes a quarter of the map's width and height, so a quarter of its area - and at least 3 hexes from any
        terrain a map template has already placed. Failing that, the most open hex it tried. */
-    private function getGravityWellHex(array $space, $occupiedHexes)
+    private function getGravityWellHex(array $space, array $occupiedHexes)
     {
         $semiX = max(1, $space['width'] / 4);
         $semiY = max(1, $space['height'] / 4);
@@ -381,7 +381,7 @@ class BuyingGamePhase implements Phase
     /* TerrainLayoutRule: one unit per pre-placed entry (advance() puts each on its hex), unnumbered -
        each named as the random adders below name that class. Still returns the per-kind counts, so
        the numbered versions above and below can be switched back on without touching process(). */
-    public function addTerrainLayout(TacGamedata $gameData, DBManager $dbManager, $layoutRule, $slot)
+    public function addTerrainLayout(TacGamedata $gameData, DBManager $dbManager, $layoutRule, $slot): array
     {
         $names = array(
             'asteroidS' => 'Asteroids', 'asteroidM' => 'Asteroids', 'asteroidL' => 'Asteroids',

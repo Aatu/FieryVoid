@@ -880,7 +880,7 @@ class Weapon extends ShipSystem
     /* This weapon plus every other weapon sharing its turret - same non-null linkedFiringGroup on the
        same unit. An unlinked mount is a turret of one. Public for the Expert Turret Officer, who aids
        every weapon on his turret (Officers, Stage 22). */
-    public function getTurretMates($ship)
+    public function getTurretMates($ship): array
     {
         $mates = array($this);
         if ($this->linkedFiringGroup === null) return $mates;
@@ -2594,7 +2594,7 @@ public function getFullStartLoading(): WeaponLoading
     }
 
 
-    public function getNumberOfIntercepts($gamedata, $fireOrder)
+    public function getNumberOfIntercepts($gamedata, $fireOrder): int
     {
         $count = 0;
         foreach ($gamedata->ships as $ship) {

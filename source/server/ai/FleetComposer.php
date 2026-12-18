@@ -63,7 +63,7 @@ class FleetComposer
                   (baseline()). None by default: the AI's fleet, exactly as before.
          'cpu'    true (default): leave out what a CPU player cannot field (AIConfig::cpuUnitBlock); false for a human player's slot.
        Throws when the faction has no catalogue, or is one FleetComposer never composes (AIConfig::NEVER_COMPOSED_FACTIONS, plan 10.17). */
-    public static function compose($faction, $points, $isd = null, $seed = 1, array $options = array())
+    public static function compose($faction, $points, $isd = null, $seed = 1, array $options = array()): ?array
     {
         if (in_array($faction, AIConfig::NEVER_COMPOSED_FACTIONS, true))
             throw new Exception($faction . ' fleets are never auto-composed - buy this fleet by hand.');
@@ -330,7 +330,7 @@ class FleetComposer
        the composer's catalogue can break (it leaves out bases, OSATs, non-combat, custom and out-of-tier units, unique / special
        variants, special hangars and craft, enhancements and officers - and buys every flight at six, so none is small).
        tests/ai/fleetCheckOracle.js holds the real checker to it. */
-    public static function problems(array $units, $points)
+    public static function problems(array $units, $points): array
     {
         $problems = self::limitProblems($units, $points);
         if (!self::hasJump($units)) $problems[] = 'no jump engine (at least one is required)';
@@ -346,7 +346,7 @@ class FleetComposer
     //restricted unit needs, the per-hull limit and the uncommon and rare limits per hull and per fleet (gamelobby.js "Variant
     //restrictions": a hull's uncommon + rare within a third of it, its rare within a ninth; the fleet's uncommon within limitU - rare
     //not counted there - and its rare within half of limitU).
-    private static function limitProblems(array $units, $points)
+    private static function limitProblems(array $units, $points): array
     {
         $problems = array();
         foreach (array(10 => 0.1, 33 => 0.33, 50 => 0.5) as $bracket => $share) {
@@ -421,7 +421,7 @@ class FleetComposer
             'hkCapacity' => $hkCapacity, 'hkCraft' => $hkCraft, 'hkFlights' => $hkFlights, 'hkNodes' => $hkNodes);
     }
 
-    private static function hangarProblems(array $h)
+    private static function hangarProblems(array $h): array
     {
         $problems = array();
         $min = (int)ceil($h['available'] / 2);
@@ -448,7 +448,7 @@ class FleetComposer
         return ($points >= 3000) ? (int)ceil($points / 5000) : 0;
     }
 
-    private static function capitals(array $units)
+    private static function capitals(array $units): int
     {
         $count = 0;
         foreach ($units as $unit) if (!$unit['flight'] && $unit['size'] >= 3) $count++;
@@ -482,7 +482,7 @@ class FleetComposer
        flight's for six craft, as the catalogue prices it), 'limited', 'rarity' ('C' / 'U' / 'R'), 'size', 'flight', 'jump', 'hangar'
        (heavy / medium / light / ultralight boxes and their 'total'), 'craftSize', 'unitSize') - record().
        $cpu: leave out what a CPU player cannot field (cpuBlocked); false for a human player's slot (Pick Random Fleet). */
-    private static function catalogue($faction, $isd, $cpu = true)
+    private static function catalogue($faction, $isd, bool $cpu = true)
     {
         $key = $faction . '|' . (int)$isd . '|' . (int)$cpu;
         if (isset(self::$catalogues[$key])) return self::$catalogues[$key];
@@ -575,7 +575,7 @@ class FleetComposer
        Each is its class's record() from its faction's static file, whatever the catalogue would make of it, plus 'fixed', 'paid' (the
        cost) and a flight's 'craft' (its size); a class with no static entry still counts what it cost (opaqueRecord()). A name that is
        no ship class is skipped - it is never instantiated (ShipPayload::isShipClass). */
-    public static function fixedUnits(array $bought)
+    public static function fixedUnits(array $bought): array
     {
         $records = array();
         $entries = array(); //faction => phpclass => static entry (only the factions of what is bought)
@@ -711,7 +711,7 @@ class FleetComposer
        2026-11-23: "Prevent the AI FleetComposer from auto-picking any ships marked as custom"; a SEMI-custom 'S' design stays allowed,
        his ruling the same day - the Fleet Checker counts it as official, and every EA (Early) jump-engine hull is one).
        $cpu false (a human player's Pick Random Fleet): custom designs only. */
-    private static function cpuBlocked($phpclass, $cpu = true)
+    private static function cpuBlocked($phpclass, bool $cpu = true)
     {
         try {
             $unit = new $phpclass(-1, -1, 'composer', 0);

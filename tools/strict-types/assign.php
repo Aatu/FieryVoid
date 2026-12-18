@@ -52,48 +52,54 @@ function stAccepts(array $classes, string $type, string $kind): bool
     return false;
 }
 
-/* Hand-judged write sites (batch 23): "file:line:prop" => decision, read by StAssign::add() before the site is counted.
+/* Hand-judged write sites (batch 23): "file|Class::method|prop#n" => decision, read by StAssign::add() before the site is
+   counted. Batch 25: keyed by an anchor that survives line moves, the enclosing named method or function ('::fn' for a
+   function, '{main}' at file level) and the nth write to that property in it (in source order); 'line' is informational
+   (apply.php notes a hint whose site moved). `ST_HINT_KEYS=1` on an apply run prints every write site's key.
    A site the tooling cannot place (a never-ran write of unknown kind or on an unknown receiver) blocks a whole property
    family; a person reads the code and decides. Keys: 'recv' => own class lc or list of them (the receiver's class; null:
    a stdClass or another non-own object, the write counts for no family), 'kinds' => list of kinds the write stores,
    'keep' => true (the write cannot change the property's kind: a by-ref helper that only rewrites elements in place),
-   'why' => one line. A hint that no longer matches a site is listed by apply.php (stale: the line moved). */
+   'why' => one line. A hint that no longer matches a site is listed by apply.php (stale: renamed, or a write to the
+   same property was added above it in the method). */
 const SITE_HINTS = [
-    'source/server/model/ships/ShipClasses.php:1192:name' => ['recv' => null, 'why' => "\$disguised is the stdClass BaseShip::stripForJson() builds for the phantom sheet, not a ship object"],
-    'source/server/ai/deciders/BoostDecider.php:231:minDamage' => ['keep' => true, 'why' => "same-named copy from AIView::boosted(), a clone of the same weapon"],
-    'source/server/ai/deciders/BoostDecider.php:231:maxDamage' => ['keep' => true, 'why' => "same-named copy from AIView::boosted(), a clone of the same weapon"],
-    'source/server/ai/deciders/BoostDecider.php:231:minDamageArray' => ['keep' => true, 'why' => "same-named copy from AIView::boosted(), a clone of the same weapon"],
-    'source/server/ai/deciders/BoostDecider.php:231:maxDamageArray' => ['keep' => true, 'why' => "same-named copy from AIView::boosted(), a clone of the same weapon"],
-    'source/server/ai/deciders/BoostDecider.php:231:curDamage' => ['keep' => true, 'why' => "same-named copy from AIView::boosted(), a clone of the same weapon"],
-    'source/server/ai/deciders/BoostDecider.php:231:maxpulses' => ['keep' => true, 'why' => "same-named copy from AIView::boosted(), a clone of the same weapon"],
-    'source/server/ai/deciders/BoostDecider.php:231:defaultShots' => ['keep' => true, 'why' => "same-named copy from AIView::boosted(), a clone of the same weapon"],
-    'source/server/ai/deciders/BoostDecider.php:231:guns' => ['keep' => true, 'why' => "same-named copy from AIView::boosted(), a clone of the same weapon"],
-    'source/server/ai/deciders/BoostDecider.php:231:raking' => ['keep' => true, 'why' => "same-named copy from AIView::boosted(), a clone of the same weapon"],
-    'source/server/ai/deciders/BoostDecider.php:231:range' => ['keep' => true, 'why' => "same-named copy from AIView::boosted(), a clone of the same weapon"],
-    'source/server/ai/deciders/BoostDecider.php:231:intercept' => ['keep' => true, 'why' => "same-named copy from AIView::boosted(), a clone of the same weapon"],
-    'source/server/model/ships/Enhancements.php:4444:fireControl' => ['keep' => true, 'why' => "sysEnhBumpFireControl rewrites the elements of an array in place, leaves a non-array alone"],
-    'source/server/model/weapons/customTrek.php:3461:loadingtime' => ['kinds' => ['int', 'float', 'null'], 'why' => "setLoading's \$loading is a WeaponLoading: its typed int|float|null \$loadingtime"],
-    'source/server/model/weapons/customTrek.php:4945:loadingtime' => ['kinds' => ['int', 'float', 'null'], 'why' => "setLoading's \$loading is a WeaponLoading: its typed int|float|null \$loadingtime"],
-    'source/server/model/weapons/supportWeapons.php:847:loadingtime' => ['kinds' => ['int', 'float', 'null'], 'why' => "setLoading's \$loading is a WeaponLoading: its typed int|float|null \$loadingtime"],
-    'source/server/ai/AIView.php:1544:range' => ['keep' => true, 'why' => "list() restores the values read from the same four properties three lines up"],
-    'source/server/ai/AIView.php:1544:rangeArray' => ['keep' => true, 'why' => "list() restores the values read from the same four properties three lines up"],
-    'source/server/ai/AIView.php:1544:hextarget' => ['keep' => true, 'why' => "list() restores the values read from the same four properties three lines up"],
-    'source/server/ai/AIView.php:1544:hextargetArray' => ['keep' => true, 'why' => "list() restores the values read from the same four properties three lines up"],
-    'source/server/model/weapons/customNexus.php:3608:defaultShots' => ['kinds' => ['int'], 'why' => "NexusLightParticleArray \$nrOfShots: int default, no caller passes another"],
-    'source/server/model/weapons/customNexus.php:3609:shots' => ['kinds' => ['int'], 'why' => "NexusLightParticleArray \$nrOfShots: int default, no caller passes another"],
-    'source/server/model/weapons/customNexus.php:3610:intercept' => ['kinds' => ['int'], 'why' => "NexusLightParticleArray \$nrOfShots: int default, no caller passes another"],
-    'source/server/model/weapons/customNexus.php:4296:defaultShots' => ['kinds' => ['int'], 'why' => "NexusMauler \$nrOfShots: int default, the callers pass int literals"],
-    'source/server/model/weapons/customNexus.php:4297:shots' => ['kinds' => ['int'], 'why' => "NexusMauler \$nrOfShots: int default, the callers pass int literals"],
-    'source/server/model/weapons/customBSG.php:39:defaultShots' => ['kinds' => ['int'], 'why' => "BSGHypergun \$nrOfShots: int default, the one caller passes 4"],
-    'source/server/model/weapons/customBSG.php:40:shots' => ['kinds' => ['int'], 'why' => "BSGHypergun \$nrOfShots: int default, the one caller passes 4"],
-    'source/server/model/weapons/ammo.php:32:fireControl' => ['kinds' => ['array'], 'why' => "Ammo's ?array \$fireControl, inside if (\$fireControl != null): never null there"],
-    'source/server/model/systems/baseSystems.php:17583:range' => ['kinds' => ['int', 'float'], 'why' => "\$weaponMax = min(int, int|float \$this->rangeSetting)"],
+    'source/server/model/ships/ShipClasses.php|BaseShip::stripForJsonDisguised|name#1' => ['line' => 1192, 'recv' => null, 'why' => "\$disguised is the stdClass BaseShip::stripForJson() builds for the phantom sheet, not a ship object"],
+    'source/server/ai/deciders/BoostDecider.php|BoostDecider::refresh|minDamage#1' => ['line' => 231, 'keep' => true, 'why' => "same-named copy from AIView::boosted(), a clone of the same weapon"],
+    'source/server/ai/deciders/BoostDecider.php|BoostDecider::refresh|maxDamage#1' => ['line' => 231, 'keep' => true, 'why' => "same-named copy from AIView::boosted(), a clone of the same weapon"],
+    'source/server/ai/deciders/BoostDecider.php|BoostDecider::refresh|minDamageArray#1' => ['line' => 231, 'keep' => true, 'why' => "same-named copy from AIView::boosted(), a clone of the same weapon"],
+    'source/server/ai/deciders/BoostDecider.php|BoostDecider::refresh|maxDamageArray#1' => ['line' => 231, 'keep' => true, 'why' => "same-named copy from AIView::boosted(), a clone of the same weapon"],
+    'source/server/ai/deciders/BoostDecider.php|BoostDecider::refresh|curDamage#1' => ['line' => 231, 'keep' => true, 'why' => "same-named copy from AIView::boosted(), a clone of the same weapon"],
+    'source/server/ai/deciders/BoostDecider.php|BoostDecider::refresh|maxpulses#1' => ['line' => 231, 'keep' => true, 'why' => "same-named copy from AIView::boosted(), a clone of the same weapon"],
+    'source/server/ai/deciders/BoostDecider.php|BoostDecider::refresh|defaultShots#1' => ['line' => 231, 'keep' => true, 'why' => "same-named copy from AIView::boosted(), a clone of the same weapon"],
+    'source/server/ai/deciders/BoostDecider.php|BoostDecider::refresh|guns#1' => ['line' => 231, 'keep' => true, 'why' => "same-named copy from AIView::boosted(), a clone of the same weapon"],
+    'source/server/ai/deciders/BoostDecider.php|BoostDecider::refresh|raking#1' => ['line' => 231, 'keep' => true, 'why' => "same-named copy from AIView::boosted(), a clone of the same weapon"],
+    'source/server/ai/deciders/BoostDecider.php|BoostDecider::refresh|range#1' => ['line' => 231, 'keep' => true, 'why' => "same-named copy from AIView::boosted(), a clone of the same weapon"],
+    'source/server/ai/deciders/BoostDecider.php|BoostDecider::refresh|intercept#1' => ['line' => 231, 'keep' => true, 'why' => "same-named copy from AIView::boosted(), a clone of the same weapon"],
+    'source/server/model/ships/Enhancements.php|Enhancements::sysEnhApplyGSGT|fireControl#1' => ['line' => 4444, 'keep' => true, 'why' => "sysEnhBumpFireControl rewrites the elements of an array in place, leaves a non-array alone"],
+    'source/server/model/weapons/customTrek.php|MicroJumpSystem::setLoading|loadingtime#1' => ['line' => 3461, 'kinds' => ['int', 'float', 'null'], 'why' => "setLoading's \$loading is a WeaponLoading: its typed int|float|null \$loadingtime"],
+    'source/server/model/weapons/customTrek.php|MicroJumpSystemKelly::setLoading|loadingtime#1' => ['line' => 4945, 'kinds' => ['int', 'float', 'null'], 'why' => "setLoading's \$loading is a WeaponLoading: its typed int|float|null \$loadingtime"],
+    'source/server/model/weapons/supportWeapons.php|TransverseDrive::setLoading|loadingtime#1' => ['line' => 847, 'kinds' => ['int', 'float', 'null'], 'why' => "setLoading's \$loading is a WeaponLoading: its typed int|float|null \$loadingtime"],
+    'source/server/ai/AIView.php|AIView::engineHitBase|range#1' => ['line' => 1544, 'keep' => true, 'why' => "list() restores the values read from the same four properties three lines up"],
+    'source/server/ai/AIView.php|AIView::engineHitBase|rangeArray#1' => ['line' => 1544, 'keep' => true, 'why' => "list() restores the values read from the same four properties three lines up"],
+    'source/server/ai/AIView.php|AIView::engineHitBase|hextarget#1' => ['line' => 1544, 'keep' => true, 'why' => "list() restores the values read from the same four properties three lines up"],
+    'source/server/ai/AIView.php|AIView::engineHitBase|hextargetArray#1' => ['line' => 1544, 'keep' => true, 'why' => "list() restores the values read from the same four properties three lines up"],
+    'source/server/model/weapons/customNexus.php|NexusFighterArray::__construct|defaultShots#1' => ['line' => 3608, 'kinds' => ['int'], 'why' => "NexusLightParticleArray \$nrOfShots: int default, no caller passes another"],
+    'source/server/model/weapons/customNexus.php|NexusFighterArray::__construct|shots#1' => ['line' => 3609, 'kinds' => ['int'], 'why' => "NexusLightParticleArray \$nrOfShots: int default, no caller passes another"],
+    'source/server/model/weapons/customNexus.php|NexusFighterArray::__construct|intercept#1' => ['line' => 3610, 'kinds' => ['int'], 'why' => "NexusLightParticleArray \$nrOfShots: int default, no caller passes another"],
+    'source/server/model/weapons/customNexus.php|NexusMauler::__construct|defaultShots#1' => ['line' => 4296, 'kinds' => ['int'], 'why' => "NexusMauler \$nrOfShots: int default, the callers pass int literals"],
+    'source/server/model/weapons/customNexus.php|NexusMauler::__construct|shots#1' => ['line' => 4297, 'kinds' => ['int'], 'why' => "NexusMauler \$nrOfShots: int default, the callers pass int literals"],
+    'source/server/model/weapons/customBSG.php|BSGHypergun::__construct|defaultShots#1' => ['line' => 39, 'kinds' => ['int'], 'why' => "BSGHypergun \$nrOfShots: int default, the one caller passes 4"],
+    'source/server/model/weapons/customBSG.php|BSGHypergun::__construct|shots#1' => ['line' => 40, 'kinds' => ['int'], 'why' => "BSGHypergun \$nrOfShots: int default, the one caller passes 4"],
+    'source/server/model/weapons/ammo.php|Ammo::__construct|fireControl#1' => ['line' => 32, 'kinds' => ['array'], 'why' => "Ammo's ?array \$fireControl, inside if (\$fireControl != null): never null there"],
+    'source/server/model/systems/baseSystems.php|MineControllerDEW::onIndividualNotesLoaded|range#1' => ['line' => 17583, 'kinds' => ['int', 'float'], 'why' => "\$weaponMax = min(int, int|float \$this->rangeSetting)"],
 ];
 
 final class StAssign
 {
-    /** "file:line:prop" => true for every SITE_HINTS entry a write matched */
+    /** SITE_HINTS key => true for every entry a write matched */
     public static array $hintUsed = [];
+    private string $anchorFn = '{main}';   // the enclosing named function or method ("Class::method", "::function")
+    private array $anchorCount = [];       // "file|anchorFn|prop" => writes seen so far
     /** "lc::prop" or "*::prop" (any class) => list of [kinds|null, where] */
     public array $props = [];
     /** class lc => list of where: dynamic-name writes of unknown kind on that class family ('*' = unknown object) */
@@ -189,6 +195,13 @@ final class StAssign
             $fn = $n;
             if ($n instanceof Node\Stmt\Function_) $class = null;
         }
+        if ($n instanceof Node\Stmt\ClassMethod || $n instanceof Node\Stmt\Function_) { // the SITE_HINTS anchor (batch 25)
+            $prevAnchor = $this->anchorFn;
+            $this->anchorFn = ($n instanceof Node\Stmt\ClassMethod && $class !== null ? $this->classes[$class]['name'] : '') . '::' . $n->name->toString();
+            foreach ($n->getSubNodeNames() as $s) $this->walk($n->$s, $class, $fn, $file);
+            $this->anchorFn = $prevAnchor;
+            return;
+        }
         $where = self::rel($file) . ':' . $n->getStartLine(); // the site key of the write-site evidence (instrument.php)
         $ctx = [$class, $fn];
         if ($n instanceof Scalar\String_) { $v = strtolower(trim($n->value)); $this->strNames[$v] = true; if (($cp = strrpos($v, '::')) !== false) $this->strNames[substr($v, $cp + 2)] = true; }
@@ -237,8 +250,15 @@ final class StAssign
 
     private function add(array $cls, ?string $name, ?array $kinds, string $where, string $cause = ''): void
     {
-        if ($name !== null && ($h = SITE_HINTS["$where:$name"] ?? null) !== null) { // a hand-judged site (batch 23)
-            self::$hintUsed["$where:$name"] = true;
+        $hk = null;
+        if ($name !== null) { // the site's anchor (batch 25): file|Class::method|prop#nth write of that property in the method
+            $a = substr($where, 0, strrpos($where, ':')) . '|' . $this->anchorFn . '|' . $name;
+            $hk = "$a#" . ($this->anchorCount[$a] = ($this->anchorCount[$a] ?? 0) + 1);
+            if (getenv('ST_HINT_KEYS')) fwrite(STDERR, "ST_HINT_KEY $where:$name => $hk\n");
+        }
+        if ($hk !== null && ($h = SITE_HINTS[$hk] ?? null) !== null) { // a hand-judged site (batch 23)
+            if (!isset(self::$hintUsed[$hk]) && isset($h['line']) && $h['line'] !== (int)substr($where, strrpos($where, ':') + 1)) fwrite(STDERR, "SITE_HINTS: $hk moved from line {$h['line']} to $where (the hint still applies; update 'line')\n");
+            self::$hintUsed[$hk] = true;
             if (!empty($h['keep'])) return;                     // the write keeps the property's kind
             if (array_key_exists('recv', $h)) $cls = $h['recv'] === null ? [] : (array)$h['recv']; // null: not an own object
             if (isset($h['kinds'])) $kinds = array_fill_keys($h['kinds'], 1);
@@ -756,7 +776,7 @@ final class StAssign
                 if ($p->type === null || $p->byRef || $p->variadic || $this->writesVar($fn, $e->name)) return null;
                 return $this->kindsOfType(self::typeText($p->type));
             }
-            return null; // a local
+            return getenv('ST_NO_LOCALS') ? null : $this->certainLocal($e->name, $ctx, $depth); // a local (batch 25)
         }
         if ($e instanceof Expr\PropertyFetch && $e->var instanceof Expr\Variable && $e->var->name === 'this' && $class !== null
             && $e->name instanceof Node\Identifier) {
@@ -789,6 +809,193 @@ final class StAssign
             return $out ?: null;
         }
         return null;
+    }
+
+    /** Batch 25, certain locals: a local (not a parameter) is certain when the first top-level statement of the function
+        that mentions it is a plain `$x = <certain>;` (so it is defined on every path to a later use), every later write is
+        certain (`=`, compound ops over certain kinds, ++/--, `??=`, element writes on an array, a foreach value over a
+        literal array, list() from a literal array) and nothing writes it behind the rule's back: by reference (`=&`,
+        foreach by ref, an own or built-in by-reference parameter other than the in-place array built-ins on an array,
+        a closure's `use (&$x)`), `$$`, extract / compact / get_defined_vars / parse_str, global / static, unset, catch,
+        goto. The kinds are the union of all writes, to a fixed point (compound ops feed back). Null when uncertain. */
+    private array $localMemo = [];
+    private const ARRAY_INPLACE = ['sort', 'rsort', 'usort', 'uasort', 'uksort', 'ksort', 'krsort', 'asort', 'arsort', 'natsort',
+        'natcasesort', 'shuffle', 'array_push', 'array_pop', 'array_shift', 'array_unshift', 'array_splice', 'array_multisort', 'array_walk'];
+
+    private function certainLocal(string $name, array $ctx, int $depth): ?array
+    {
+        [, $fn] = $ctx;
+        if (in_array($name, ['GLOBALS', '_GET', '_POST', '_REQUEST', '_SESSION', '_SERVER', '_COOKIE', '_FILES', '_ENV', 'http_response_header'], true)) return null;
+        if ($fn instanceof Expr\Closure) foreach ($fn->uses as $u) if ($u->var->name === $name) return null;
+        $id = spl_object_id($fn) . "\$$name";
+        if (array_key_exists($id, $this->localMemo)) return $this->localMemo[$id] === 'busy' ? null : $this->localMemo[$id];
+        $this->localMemo[$id] = 'busy';
+        $res = $this->certainLocalScan($name, $ctx, $depth);
+        $this->localMemo[$id] = $res;
+        return $res;
+    }
+
+    private function certainLocalScan(string $name, array $ctx, int $depth): ?array
+    {
+        [, $fn] = $ctx;
+        $stmts = $fn->getStmts() ?? [];
+        $isVar = fn($v) => $v instanceof Expr\Variable && $v->name === $name;
+        $mentions = function ($n) use (&$mentions, $name): bool {
+            if (is_array($n)) { foreach ($n as $x) if ($mentions($x)) return true; return false; }
+            if (!$n instanceof Node) return false;
+            if ($n instanceof Expr\Variable && ($n->name === $name || !is_string($n->name))) return true;
+            if ($n instanceof Expr\Closure) { foreach ($n->uses as $u) if ($u->var->name === $name) return true; return false; }
+            if ($n instanceof Node\FunctionLike && !$n instanceof Expr\ArrowFunction || $n instanceof Node\Stmt\ClassLike) return false;
+            foreach ($n->getSubNodeNames() as $s) if ($mentions($n->$s)) return true;
+            return false;
+        };
+        // definite assignment: the first top-level statement mentioning it is `$x = <expr without $x>;`
+        $first = null;
+        foreach ($stmts as $s) {
+            if (!$mentions($s)) continue;
+            if ($s instanceof Node\Stmt\Expression && $s->expr instanceof Expr\Assign && $isVar($s->expr->var) && !$mentions($s->expr->expr)) $first = $s;
+            break;
+        }
+        if ($first === null) return null;
+        // the writes, and the uses that make it uncertain
+        $writes = [];
+        $bad = false;
+        $inList = function ($l) use (&$inList, $isVar): bool {
+            foreach ($l->items as $it) {
+                if ($it === null) continue;
+                if ($isVar($it->value)) return true;
+                if (($it->value instanceof Expr\List_ || $it->value instanceof Expr\Array_) && $inList($it->value)) return true;
+            }
+            return false;
+        };
+        $walk = function ($n) use (&$walk, &$writes, &$bad, $isVar, $name, $inList) {
+            if ($bad) return;
+            if (is_array($n)) { foreach ($n as $x) $walk($x); return; }
+            if (!$n instanceof Node) return;
+            if ($n instanceof Expr\Closure) { foreach ($n->uses as $u) if ($u->var->name === $name && $u->byRef) $bad = true; return; }
+            if ($n instanceof Node\FunctionLike && !$n instanceof Expr\ArrowFunction || $n instanceof Node\Stmt\ClassLike) return;
+            if ($n instanceof Expr\Variable && !is_string($n->name)) { $bad = true; return; }
+            if ($n instanceof Node\Stmt\Goto_) { $bad = true; return; }
+            if ($n instanceof Expr\Assign || $n instanceof Expr\AssignOp || $n instanceof Expr\PreInc || $n instanceof Expr\PostInc
+                || $n instanceof Expr\PreDec || $n instanceof Expr\PostDec) {
+                if ($isVar($n->var)) $writes[] = $n;
+                elseif ($n->var instanceof Expr\ArrayDimFetch) { $b = $n->var; while ($b instanceof Expr\ArrayDimFetch) $b = $b->var; if ($isVar($b)) $writes[] = ['elem']; }
+            }
+            if ($n instanceof Expr\AssignRef && ($isVar($n->var) || $isVar($n->expr))) { $bad = true; return; }
+            if ($n instanceof Expr\AssignRef && $n->expr instanceof Expr\ArrayDimFetch) { $b = $n->expr; while ($b instanceof Expr\ArrayDimFetch) $b = $b->var; if ($isVar($b)) { $bad = true; return; } }
+            if ($n instanceof Node\Stmt\Foreach_) {
+                if ($n->keyVar !== null && $isVar($n->keyVar)) { $bad = true; return; }
+                if ($isVar($n->valueVar)) { if ($n->byRef) { $bad = true; return; } $writes[] = ['foreach', $n->expr]; }
+                elseif (($n->valueVar instanceof Expr\List_ || $n->valueVar instanceof Expr\Array_) && $inList($n->valueVar)) { $bad = true; return; }
+            }
+            if ($n instanceof Expr\Assign && ($n->var instanceof Expr\List_ || $n->var instanceof Expr\Array_)) {
+                foreach ($n->var->items as $j => $it) {
+                    if ($it === null) continue;
+                    if ($it->value instanceof Expr\List_ || $it->value instanceof Expr\Array_) { if ($inList($it->value)) { $bad = true; return; } continue; }
+                    if (!$isVar($it->value)) continue;
+                    if ($it->byRef || $it->key !== null || !$n->expr instanceof Expr\Array_) { $bad = true; return; }
+                    $src = $n->expr->items[$j] ?? null;
+                    if ($src === null || $src->key !== null || $src->unpack || $src->byRef) { $bad = true; return; }
+                    $writes[] = ['list', $src->value];
+                }
+            }
+            if ($n instanceof Expr\List_ || $n instanceof Expr\Array_) foreach ($n->items as $it) if ($it && $it->byRef && $isVar($it->value)) { $bad = true; return; }
+            if ($n instanceof Node\Stmt\Global_ || $n instanceof Node\Stmt\Static_ || $n instanceof Node\Stmt\Unset_) {
+                foreach ($n->vars as $v) if ($isVar($v instanceof Node\StaticVar ? $v->var : $v)) { $bad = true; return; }
+            }
+            if ($n instanceof Node\Stmt\Catch_ && $n->var !== null && $isVar($n->var)) { $bad = true; return; }
+            if ($n instanceof Expr\FuncCall && $n->name instanceof Node\Name
+                && in_array(strtolower($n->name->toString()), ['extract', 'compact', 'get_defined_vars', 'parse_str', 'func_get_args'], true)) { $bad = true; return; }
+            foreach ($n->getSubNodeNames() as $s) $walk($n->$s);
+        };
+        $walk($stmts);
+        if ($bad) return null;
+        // by reference: built-ins (the in-place array ones only on an array, checked below) and own by-ref positions
+        $inplace = false;
+        $refWalk = function ($n) use (&$refWalk, &$bad, &$inplace, $isVar) {
+            if ($bad) return;
+            if (is_array($n)) { foreach ($n as $x) $refWalk($x); return; }
+            if (!$n instanceof Node) return;
+            if ($n instanceof Node\FunctionLike && !$n instanceof Expr\ArrowFunction || $n instanceof Node\Stmt\ClassLike) return;
+            if ($n instanceof Expr\FuncCall || $n instanceof Expr\MethodCall || $n instanceof Expr\StaticCall
+                || $n instanceof Expr\NullsafeMethodCall || $n instanceof Expr\New_) {
+                if (!$n instanceof Expr\New_ && $n->isFirstClassCallable()) { foreach ($n->getSubNodeNames() as $s) $refWalk($n->$s); return; }
+                foreach ($n->args as $i => $a) {
+                    if (!$a instanceof Node\Arg) { $bad = true; return; }
+                    if (!$isVar($a->value)) continue;
+                    if ($a->unpack) { $bad = true; return; }
+                    if ($n instanceof Expr\FuncCall && $n->name instanceof Node\Name && function_exists($n->name->toString())) {
+                        $rf = new ReflectionFunction($n->name->toString());
+                        if ($rf->isInternal()) {
+                            $ps = $rf->getParameters();
+                            $rp = $ps[$i] ?? (($l = end($ps)) && $l->isVariadic() ? $l : null);
+                            if ($rp && $rp->isPassedByReference()) {
+                                if ($i === 0 && in_array(strtolower($n->name->toString()), self::ARRAY_INPLACE, true)) $inplace = true;
+                                else { $bad = true; return; }
+                            }
+                            continue;
+                        }
+                    }
+                    $callee = $n instanceof Expr\New_ ? ($n->class instanceof Node\Name ? '__construct' : null)
+                        : (($n->name instanceof Node\Identifier || $n->name instanceof Node\Name) ? strtolower($n->name->toString()) : null);
+                    if ($callee === null || isset($this->byRefPos[$callee][$i]) || isset($this->byRefPos[$callee]['*'])) { $bad = true; return; }
+                }
+            }
+            foreach ($n->getSubNodeNames() as $s) $refWalk($n->$s);
+        };
+        $refWalk($stmts);
+        if ($bad) return null;
+        // the kinds, to a fixed point
+        $out = [];
+        for ($round = 0; $round < 6; $round++) {
+            $prev = $out;
+            foreach ($writes as $w) {
+                if (is_array($w)) {
+                    if ($w[0] === 'elem') { if (array_diff(array_keys($out), ['array', 'null'])) return null; $out['array'] = 1; continue; }
+                    if ($w[0] === 'list') { $x = $this->certainKinds($w[1], $ctx, $depth + 1); if ($x === null) return null; $out += $x; continue; }
+                    // foreach value: only over a literal array whose items are certain
+                    if (!$w[1] instanceof Expr\Array_) return null;
+                    foreach ($w[1]->items as $it) {
+                        if ($it === null || $it->unpack || $it->byRef) return null;
+                        $x = $this->certainKinds($it->value, $ctx, $depth + 1);
+                        if ($x === null) return null;
+                        $out += $x;
+                    }
+                    continue;
+                }
+                if ($w instanceof Expr\Assign) { $x = $this->certainKinds($w->expr, $ctx, $depth + 1); if ($x === null) return null; $out += $x; continue; }
+                if ($w instanceof Expr\PreInc || $w instanceof Expr\PostInc || $w instanceof Expr\PreDec || $w instanceof Expr\PostDec) {
+                    if (!$out) continue; // the first round may meet it before the assignments
+                    if (array_diff(array_keys($out), ['int', 'float', 'null'])) return null;
+                    if (isset($out['null'])) $out['int'] = 1; // null++ is 1 (null-- stays null)
+                    continue;
+                }
+                // compound ops
+                if ($w instanceof Expr\AssignOp\Concat) { $out['string'] = 1; continue; }
+                if ($w instanceof Expr\AssignOp\Coalesce) { $x = $this->certainKinds($w->expr, $ctx, $depth + 1); if ($x === null) return null; $out += $x; continue; }
+                $x = $this->certainKinds($w->expr, $ctx, $depth + 1);
+                if ($x === null) return null;
+                if (!$out) continue;
+                if ($w instanceof Expr\AssignOp\Plus || $w instanceof Expr\AssignOp\Minus || $w instanceof Expr\AssignOp\Mul
+                    || $w instanceof Expr\AssignOp\Div || $w instanceof Expr\AssignOp\Pow) {
+                    if (array_diff(array_keys($out), ['int', 'float']) || array_diff(array_keys($x), ['int', 'float'])) return null;
+                    $map = [Expr\AssignOp\Plus::class => Expr\BinaryOp\Plus::class, Expr\AssignOp\Minus::class => Expr\BinaryOp\Minus::class,
+                            Expr\AssignOp\Mul::class => Expr\BinaryOp\Mul::class, Expr\AssignOp\Div::class => Expr\BinaryOp\Div::class,
+                            Expr\AssignOp\Pow::class => Expr\BinaryOp\Pow::class];
+                    $r = self::arith($map[get_class($w)], $out, $x, true);
+                    if ($r === null) return null;
+                    $out += $r;
+                } elseif ($w instanceof Expr\AssignOp\Mod || $w instanceof Expr\AssignOp\BitwiseAnd || $w instanceof Expr\AssignOp\BitwiseOr
+                          || $w instanceof Expr\AssignOp\BitwiseXor || $w instanceof Expr\AssignOp\ShiftLeft || $w instanceof Expr\AssignOp\ShiftRight) {
+                    if (array_diff(array_keys($out), ['int', 'float']) || array_diff(array_keys($x), ['int', 'float'])) return null;
+                    $out['int'] = 1;
+                } else return null;
+            }
+            if ($inplace && array_diff(array_keys($out), ['array'])) return null;
+            if ($out === $prev) break;
+            if ($round === 5) return null;
+        }
+        return $out ?: null;
     }
 
     /** True when the function body writes the variable (assignment, ++/--, foreach / list target, by-reference use,

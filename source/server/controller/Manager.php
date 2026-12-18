@@ -468,7 +468,7 @@ class Manager{
         'victoryConditions', 'victoryCustom', 'additionalInfo'
     );
 
-    public static function cleanScenario($raw){
+    public static function cleanScenario($raw): string|bool|null{
         if (!is_array($raw)) return null;
 
         $clean = array('v' => 1);
@@ -492,7 +492,7 @@ class Manager{
     /* The submitted In-Service Date -> tac_game.in_service_date: a year of one to four digits, or
        null for no cutoff (blank, 0, anything else - and the Fleet Builder, which sends none). The
        lobby locks its ISD ship filter to it. CREATE_GAME_GAMELOBBY_REDESIGN_PLAN.md §3.2 / §4.4. */
-    public static function cleanInServiceDate($raw){
+    public static function cleanInServiceDate($raw): ?int{
         if (!is_scalar($raw) || is_bool($raw) || !preg_match('/^\s*(\d{1,4})\s*$/', (string)$raw, $match)) return null;
         $year = (int)$match[1];
         return ($year > 0) ? $year : null;
@@ -515,7 +515,7 @@ class Manager{
     /* The password as it is compared: trimmed - it is passed on by hand, and a space picked up in
        a copy and paste must not lock anybody out - and cut to 64 characters, and to bcrypt's 72
        bytes. Creation and entry both come through here, so a longer paste still matches. '' = none. */
-    public static function normaliseGamePassword($raw){
+    public static function normaliseGamePassword($raw): string{
         if (!is_string($raw)) return '';
         $password = mb_substr(trim($raw), 0, self::GAME_PASSWORD_MAX_LENGTH);
         while (strlen($password) > 72) $password = mb_substr($password, 0, -1);
@@ -610,7 +610,7 @@ class Manager{
         
     }
     
-    public static function getMapBackgrounds(){
+    public static function getMapBackgrounds(): array{
         $handle = opendir("img/maps/");
         $list = array();
         while (false !== ($entry = readdir($handle))) {
@@ -623,7 +623,7 @@ class Manager{
         return $list;
     }
     
-    public static function getAllFactions(){
+    public static function getAllFactions(): array{
     	return ShipLoader::getAllFactions();
     }
     
@@ -1646,7 +1646,7 @@ class Manager{
     }
 
 
-    private static function getSavedShipsFromJSON($json, $userid) {
+    private static function getSavedShipsFromJSON($json, $userid): array {
 
         $ships = array();
         $array = json_decode($json, true);
@@ -2205,7 +2205,7 @@ class Manager{
        ShipPayload::buildShips returns. Everything after the decode is one body, shared with the
        human path line for line: lock, transaction, surrender, the checks, process(), cache touch,
        notifications. Returns the same JSON text - '{}' or '{"error": ...}'. */
-    public static function submitShipsForPlayer($gameid, $userid, $turn, $phase, $activeship, array $ships, $status = '', $slotid = 0){
+    public static function submitShipsForPlayer($gameid, $userid, $turn, $phase, $activeship, array $ships, string $status = '', $slotid = 0){
         return self::submitForPlayer($gameid, $userid, $turn, $phase, $activeship, $ships, $status, $slotid, true);
     }
 
@@ -3151,7 +3151,7 @@ class Manager{
 		self::$dbManager->submitEnhancement($gameData->id, $id, $enhID, $enhNo, $enhName);
     }
 
-    public static function insertSingleFlightSize($gameid, $shipid, $flightSize): void{
+    public static function insertSingleFlightSize($gameid, int $shipid, $flightSize): void{
 		self::$dbManager->submitFlightSize($gameid, $shipid, $flightSize);
     }
 

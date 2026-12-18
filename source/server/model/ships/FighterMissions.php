@@ -91,7 +91,7 @@ class FighterMissions
 	}
 
 	//The flight's entry dated $turn exactly, or null. At most one per turn (saveClaim refuses a second).
-	public static function entryOn($flight, $turn){
+	public static function entryOn($flight, int $turn){
 		foreach ($flight->getFighterMissions() as $entry){
 			if ($entry['t'] === (int)$turn) return $entry;
 		}
@@ -121,7 +121,7 @@ class FighterMissions
 	}
 
 	//What the flight had SELECTED before $turn - the yardstick for "is this pick a change?": array('m', 'k')
-	public static function selectedBefore($flight, $turn): array{
+	public static function selectedBefore($flight, int $turn): array{
 		$e = self::latest($flight, $turn, true);
 		return ($e === null) ? array('m' => 'NONE', 'k' => 0) : array('m' => $e['m'], 'k' => $e['k']);
 	}

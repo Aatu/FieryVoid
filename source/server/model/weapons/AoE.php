@@ -1226,7 +1226,7 @@ class EnergyDrainingMine extends AoE {
        would guess: onAdvancingGamedata runs AFTER the phase advance has already set the NEXT
        phase, so `currentPhase == 1` means "we just left DEPLOYMENT" and `currentPhase == 2` means
        "we just left INITIAL ORDERS", which is exactly when ballistics are committed. */
-    public function calculateLoading(TacGamedata $gamedata)
+    public function calculateLoading(TacGamedata $gamedata): WeaponLoading
     {
         $loading = new WeaponLoading($this->turnsloaded, 0, 0, 0, $this->getLoadingTime(), $this->firingMode);
         $shotsfired = $this->firedOnTurn(TacGamedata::$currentTurn);

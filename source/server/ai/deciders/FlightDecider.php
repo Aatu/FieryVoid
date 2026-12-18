@@ -1195,7 +1195,7 @@ class FlightDecider
        quarry should stand at the Fire phase (where it has moved to, or the level's forecast / straight on): plans that END there
        when the flight can get there this turn (its speed and all its thrust - PowerDecider::maxMove), else plans that end as far
        along the way to it as that allows. ShipMover::enumerateToward, RAM_AIMED_PLANS a goal, any facing (a ram has no arc). */
-    private static function ramSearch(AIView $view, ShipMover $mover, BaseShip $flight, array $plans, array $context)
+    private static function ramSearch(AIView $view, ShipMover $mover, BaseShip $flight, array $plans, array $context): array
     {
         $reached = array();
         foreach ($plans as $plan) $reached[$plan['position']->q . ',' . $plan['position']->r] = true;
@@ -1236,7 +1236,7 @@ class FlightDecider
        chooses nothing); beyond its reach, the hex as far along the way to it as the flight can go. ShipMover::enumerateToward,
        BOARD_AIMED_PLANS a goal, any facing; a goal the searches already reached is not asked again. $until (CPU seconds, null = no
        budget): nothing more is asked once the flight's search time is spent. */
-    private static function boardSearch(AIView $view, ShipMover $mover, BaseShip $flight, array $plans, array $context, OffsetCoordinate $start, $until = null)
+    private static function boardSearch(AIView $view, ShipMover $mover, BaseShip $flight, array $plans, array $context, OffsetCoordinate $start, int|float|null $until = null): array
     {
         $reached = array(); //"q,r" and "q,r<q,r" (the hex it came in from) of each plan's end
         foreach ($plans as $plan) {

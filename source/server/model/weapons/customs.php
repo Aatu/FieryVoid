@@ -3290,7 +3290,7 @@ class OrieniFlakArray extends Weapon{
 			
 	}//endof function canFreeInterceptShot
 
-	public function getInterceptionMod($gamedata, $fireOrder){
+	public function getInterceptionMod(?TacGamedata $gamedata, $fireOrder){
 		
 		$interceptMod = parent::getInterceptionMod($gamedata, $fireOrder);
 
@@ -3303,7 +3303,7 @@ class OrieniFlakArray extends Weapon{
 	}
 	
 	//on weapon being ordered to intercept - note which shot (fireorder, actually) was intercepted and intercept others at same target!
-	public function fireDefensively($gamedata, $intercepted): void //Gamedata and a fireOrder passed.
+	public function fireDefensively(?TacGamedata $gamedata, $intercepted): void //Gamedata and a fireOrder passed.
 	{		
         $shooter = $gamedata->getShipById($intercepted->shooterid);
 		$ship = $this->getUnit();      					
@@ -3387,7 +3387,7 @@ class HvyGraviticBolt extends Gravitic
         public $boostEfficiency = 3;
         public ?int $maxBoostLevel = 2;
         public int|float|null $loadingtime = 2;
-        public $curDamage = 12;
+        public int $curDamage = 12;
         public int $priority = 5;
 		
         public int|float $rangePenalty = 0.5;
@@ -3442,7 +3442,7 @@ class HvyGraviticBolt extends Gravitic
             return $boostLevel;
         }
         
-        private function getCurDamage($turn){
+        private function getCurDamage($turn): int{
             $dam = 12;
             
             switch($this->getBoostLevel($turn)){
@@ -3503,7 +3503,7 @@ class HvyGraviticBolt extends Gravitic
 	    
 	    // applying cooldown when firing defensively, too
 
-	    public function fireDefensively($gamedata, $interceptedWeapon): void
+	    public function fireDefensively(?TacGamedata $gamedata, $interceptedWeapon): void
 	    {
 		if ($this->firedDefensivelyAlready==0){ //in case of multiple interceptions during one turn - suffer backlash only once
 			$this->applyCooldown($gamedata);	
@@ -3517,7 +3517,7 @@ class HvyGraviticBolt extends Gravitic
                 $this->normalload = 2;
         }
         
-        public function getDamage($fireOrder){        return $this->getCurDamage($fireOrder->turn);   }
+        public function getDamage($fireOrder): int{        return $this->getCurDamage($fireOrder->turn);   }
         public function setMinDamage(): void{  $this->minDamage = $this->curDamage ;      }
         public function setMaxDamage(): void{  $this->maxDamage = $this->curDamage ;      }
 

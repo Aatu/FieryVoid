@@ -369,7 +369,7 @@ class Firing
     /* The rules themselves (plan section 2.1). Returns null when the declaration is legal, or a
      * short reason for the log when it is not. Split out from the caller so the rule list reads as
      * a list. */
-    private static function getVortexDeclarationBlock($fire, $weapon, $shooter, $gamedata, $fireOrders)
+    private static function getVortexDeclarationBlock($fire, $weapon, $shooter, $gamedata, $fireOrders): ?string
     {
         /* ⭐ WALKERS_OF_SIGMA_PLAN.md §3.18 (Stage 20) - AN ABDUCTION IS NOT A VORTEX DECLARATION EITHER,
            and it has to be taken FIRST: it lives on a Walker drive, which is a legacy engine, and the
@@ -615,7 +615,7 @@ class Firing
      * ⚠️ NO RANGE, NO LINE OF SIGHT, NO OFFLINE TEST, NO CHARGE TEST. See the branch that calls
      * this for why each one is the wrong question rather than a missing rule.
      */
-    private static function getExitDeclarationBlock($fire, $weapon, $shooter, $gamedata, $fireOrders)
+    private static function getExitDeclarationBlock($fire, $weapon, $shooter, $gamedata, $fireOrders): ?string
     {
         //1. YOUR OWN UNIT. A gate is the one thing in this game a player may order without owning
         //   it, and an exit is not that - the opener's own drive holds the doorway open.

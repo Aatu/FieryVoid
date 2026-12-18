@@ -16,7 +16,7 @@ class AIDriver
     /* Let the bots of game $gameid play until none owes anything, the budget runs out, or the
        game stops. Returns the number of submissions accepted. Never throws: a bot's failure is
        logged and the request that carried it goes on. */
-    public static function run($gameid, $budgetSeconds = null)
+    public static function run($gameid, $budgetSeconds = null): int
     {
         if (!Features::reachable(AIConfig::FLAG)) return 0;
 
@@ -114,7 +114,7 @@ class AIDriver
         return apcu_fetch(self::pendingKey($gameid)) !== false;
     }
 
-    private static function setPending($gameid, $pending): void
+    private static function setPending($gameid, bool $pending): void
     {
         if (!function_exists('apcu_store')) return;
 

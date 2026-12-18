@@ -40,7 +40,7 @@ class MoveDecider
        Stage T8: $resume - unit id => rows decided by an earlier request in this same activation (stood where they go, not decided
        again); $deadline - a microtime() past which no further unit is begun once one has been decided in this call (null = none).
        Units are given CPU time out of the submission's AIConfig::MOVE_SUBMISSION_SECONDS as they come (ShipDecider::$share). */
-    public static function orders(TacGamedata $gamedata, int $botId, array $seat, array $resume = array(), $deadline = null): array
+    public static function orders(TacGamedata $gamedata, int $botId, array $seat, array $resume = array(), int|float|null $deadline = null): array
     {
         $gamedata->prepareForPlayer(); //the mask a human in this seat plays behind
         self::$lastSummary = null;

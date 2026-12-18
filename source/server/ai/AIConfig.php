@@ -501,7 +501,7 @@ class AIConfig
        blueprints; a drift shows as a refusal when the slot is readied, never as a CPU fleet the bot cannot fly.
        G3 (2026-12-11): a base and an OSAT (ShipMover::staticKind) may be fielded since - ShipMover::forStatic moves them; a MicroSAT,
        a mine, terrain and a Mindrider drive stay refused. (FleetComposer never BUYS one: its own catalogue filter, the user's ruling.) */
-    public static function cpuUnitBlock($unit)
+    public static function cpuUnitBlock($unit): ?string
     {
         if (!in_array($unit->faction, self::READY_FACTIONS, true)) return $unit->faction . ' is not a CPU faction yet';
         $hull = (ShipMover::staticKind($unit) !== null) ? null : ShipMover::unsupportedHullReason($unit);

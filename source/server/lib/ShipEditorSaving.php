@@ -710,7 +710,7 @@ class ShipEditorSaving
         return array(null, $materials);
     }
 
-    private static function write($file, $data): bool
+    private static function write(string $file, $data): bool
     {
         $json = json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n";
         return @file_put_contents($file, $json, LOCK_EX) !== false;

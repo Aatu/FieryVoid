@@ -870,7 +870,7 @@
         }
 	    
     //applying cooldown when firing defensively, too
-    public function fireDefensively($gamedata, $interceptedWeapon): void
+    public function fireDefensively(?TacGamedata $gamedata, $interceptedWeapon): void
     {
 		if ($this->firedDefensivelyAlready==0){ //in case of multiple interceptions during one turn - suffer backlash only once
 			$this->applyCooldown($gamedata);	
@@ -1007,7 +1007,7 @@
         
     /* applying cooldown when firing defensively, too
     */
-    public function fireDefensively($gamedata, $interceptedWeapon): void
+    public function fireDefensively(?TacGamedata $gamedata, $interceptedWeapon): void
     {
     	if ($this->firedDefensivelyAlready==0){ //in case of multiple interceptions during one turn - suffer backlash only once
 			$this->applyCooldown($gamedata);	
@@ -2810,7 +2810,7 @@ class MinorThoughtPulsar extends LinkedWeapon{
 			}
 	--- end OLD firing-mode preset distribution --- */
 
-	public function createNewFireOrder($ship, $target, TacGamedata $gamedata, $originalFireOrder): void{
+	public function createNewFireOrder(?BaseShip $ship, $target, TacGamedata $gamedata, $originalFireOrder): void{
 		
 		$newFireOrder = new FireOrder(
 		    -1, "normal", $ship->id, $target->id,

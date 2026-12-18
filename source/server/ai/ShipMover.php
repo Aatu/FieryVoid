@@ -626,7 +626,7 @@ class ShipMover
     /* What the PAGE would offer at this point, whatever this class can pay for: the answers of
        canChangeSpeed (one answer, it does not look at the direction), canTurn, canSlip and
        canMove. The harness compares these with the real client. */
-    public function clientOffers()
+    public function clientOffers(): array
     {
         if ($this->static !== null) { //G3: a base offers nothing; an OSAT its turns (canTurn's OSAT branch)
             $turn = ($this->static === 'osat') && $this->canTurn();
