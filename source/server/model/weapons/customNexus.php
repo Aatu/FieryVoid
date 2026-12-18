@@ -33,7 +33,7 @@
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
             	
-	public function setSystemDataWindow(?int $turn): void{
+	public function setSystemDataWindow(int|float|null $turn): void{
 		parent::setSystemDataWindow($turn);
 		if (!isset($this->data["Special"])) {
 			$this->data["Special"] = '';
@@ -102,7 +102,7 @@ class NexusKineticBoxLauncher extends Weapon{
         }
         
 	    
-        public function setSystemDataWindow(?int $turn): void{
+        public function setSystemDataWindow(int|float|null $turn): void{
             parent::setSystemDataWindow($turn);
             $this->data["Special"] = "Ignores armor, no overkill (Ballistic+Matter weapon).";
             $this->data["Special"] .= "<br>Does not benefit from Offensive EW.";
@@ -172,7 +172,7 @@ class NexusRangedKineticBoxLauncher extends Weapon{
         }
         
 	    
-        public function setSystemDataWindow(?int $turn): void{
+        public function setSystemDataWindow(int|float|null $turn): void{
             parent::setSystemDataWindow($turn);
             $this->data["Special"] = "Ignores armor, no overkill (Ballistic+Matter weapon).";
             $this->data["Special"] .= "<br>Does not benefit from Offensive EW.";
@@ -310,7 +310,7 @@ class NexusAntifighterLauncher extends Weapon{
             return $strippedSystem;
         }
 	    
-        public function setSystemDataWindow(?int $turn): void{
+        public function setSystemDataWindow(int|float|null $turn): void{
             parent::setSystemDataWindow($turn);
             $this->data["Special"] = "Benefits from offensive EW.";
             $this->data["Ammunition"] = $this->ammunition;
@@ -382,7 +382,7 @@ class NexusLaserMissile extends Laser{
             return $strippedSystem;
         }
 	    
-        public function setSystemDataWindow(?int $turn): void{
+        public function setSystemDataWindow(int|float|null $turn): void{
             parent::setSystemDataWindow($turn);
             $this->data["Special"] = "Bomb-pumped laser. Ballistic weapon that scores raking (8) damage.";
             $this->data["Special"] .= "<br>Long-range: 20 hex launch and 30 hex max range, 2d10+2 damage.";
@@ -485,7 +485,7 @@ class NexusHeavyLaserMissile extends Laser{
             return $strippedSystem;
         }
 	    
-        public function setSystemDataWindow(?int $turn): void{
+        public function setSystemDataWindow(int|float|null $turn): void{
             parent::setSystemDataWindow($turn);
             $this->data["Special"] = "Bomb-pumped laser. Ballistic weapon that scores raking (8) damage.";
             $this->data["Special"] .= "<br>Long-range: 50 hex launch and 60 hex max range, 2d10+2 damage.";
@@ -812,7 +812,7 @@ class NexusFighterTorpedoLauncher extends FighterMissileRack
     public ?string $iconPath = "fighterTorpedo.png";
     public int|float $rangeMod = 0;
     public $firingMode = 1;
-    public int|array $maxAmount = 0;
+    public int|float|array $maxAmount = 0;
     protected int $distanceRangeMod = 0;
 	public string $weaponClass = "Plasma";
     public int $priority = 4; //priority: typical fighter weapon (correct for Light Ballistic Torpedo's 2d6)
@@ -859,7 +859,7 @@ class NexusLtPlasmaTorpedo extends MissileFB
 			$this->data["Special"] = "Plasma. Ignores half of armor.";
 		}
     
-    function __construct(int $startArc, int $endArc, ?array $fireControl=null){
+    function __construct(int|float $startArc, int|float $endArc, ?array $fireControl=null){
         parent::__construct($startArc, $endArc, $fireControl);
     }
 
@@ -914,7 +914,7 @@ class NexusDartInterceptor extends Weapon{
             return $strippedSystem;
         }
 	    
-        public function setSystemDataWindow(?int $turn): void{
+        public function setSystemDataWindow(int|float|null $turn): void{
             parent::setSystemDataWindow($turn);
             $this->data["Ammunition"] = $this->ammunition;
 			$this->data["Special"] = '<br>Benefits from offensive EW.';			
@@ -982,7 +982,7 @@ class NexusStableDart extends Weapon{
             return $strippedSystem;
         }
 	    
-        public function setSystemDataWindow(?int $turn): void{
+        public function setSystemDataWindow(int|float|null $turn): void{
             parent::setSystemDataWindow($turn);
             $this->data["Ammunition"] = $this->ammunition;
 			$this->data["Special"] = '<br>Benefits from offensive EW.';			
@@ -1049,7 +1049,7 @@ class NexusStreakInterceptor extends Weapon{
             return $strippedSystem;
         }
 	    
-        public function setSystemDataWindow(?int $turn): void{
+        public function setSystemDataWindow(int|float|null $turn): void{
             parent::setSystemDataWindow($turn);
             $this->data["Ammunition"] = $this->ammunition;
 			$this->data["Special"] = '<br>Benefits from offensive EW.';			
@@ -1117,7 +1117,7 @@ class NexusStableStreak extends Weapon{
             return $strippedSystem;
         }
 	    
-        public function setSystemDataWindow(?int $turn): void{
+        public function setSystemDataWindow(int|float|null $turn): void{
             parent::setSystemDataWindow($turn);
             $this->data["Ammunition"] = $this->ammunition;
 			$this->data["Special"] = '<br>Benefits from offensive EW.';			
@@ -1389,7 +1389,7 @@ class NexusPlasmaCharge extends Weapon {
         }
 
 
-        public function setSystemDataWindow(?int $turn): void{
+        public function setSystemDataWindow(int|float|null $turn): void{
             $boost = $this->getExtraDicebyBoostlevel($turn);            
             parent::setSystemDataWindow($turn);
             if (!isset($this->data["Special"])) {
@@ -1544,7 +1544,7 @@ class NexusPlasmaCharge extends Weapon {
 //        public function setMaxDamage(){  $this->maxDamage = $this->curDamage ;      }
 
 
-        public function getDamage($fireOrder): int{
+        public function getDamage($fireOrder): int|float{
             $add = $this->getExtraDicebyBoostlevel($fireOrder->turn);
             $dmg = Dice::d(10, (1 + $add)) + 10;
             return $dmg;
@@ -1884,7 +1884,7 @@ class NexusBoltTorpedo extends Weapon{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-        public function setSystemDataWindow(?int $turn): void{
+        public function setSystemDataWindow(int|float|null $turn): void{
             parent::setSystemDataWindow($turn);
 			$this->data["Special"] = '<br>Benefits from offensive EW.';			
         }
@@ -1934,7 +1934,7 @@ class NexusRangedBoltTorpedo extends Weapon{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-        public function setSystemDataWindow(?int $turn): void{
+        public function setSystemDataWindow(int|float|null $turn): void{
             parent::setSystemDataWindow($turn);
 			$this->data["Special"] = '<br>Benefits from offensive EW.';			
         }
@@ -2000,7 +2000,7 @@ class NexusChaffLauncher extends Weapon{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 		
-		public function setSystemDataWindow(?int $turn): void{
+		public function setSystemDataWindow(int|float|null $turn): void{
             parent::setSystemDataWindow($turn);
             $this->data["Special"] = "Fired at hex. Will apply interception to all fire from target hex to chaff-protected ship.";
             $this->data["Special"] .= "<br>For Ballistic weapons, target hex from where shot was launched.";
@@ -2469,7 +2469,7 @@ class NexusShatterGun extends Weapon{
         public array $damageTypeArray = array(1=>"Pulse", 2=>"Standard"); //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
         public array $weaponClassArray = array(1=>'Matter', 2=>'Matter');
 
-		public function setSystemDataWindow(?int $turn): void{
+		public function setSystemDataWindow(int|float|null $turn): void{
 			parent::setSystemDataWindow($turn);
 			$this->data["Special"] = "Ignores armor, does not overkill.";
 			$this->data["Special"] .= "<br>Burst mode: 1d3 +1/25% pulses (max 4) of 3 damage.";
@@ -2530,15 +2530,15 @@ class NexusShatterGun extends Weapon{
 		}
 
 	//necessary for Pulse mode
-        protected function getPulses(int $turn): int
+        protected function getPulses(int|float $turn): int|float
         {
             return Dice::d(3);
         }
-        protected function getExtraPulses(int|float $needed, int $rolled): int|float
+        protected function getExtraPulses(int|float $needed, int|float $rolled): int|float
         {
             return floor(($needed - $rolled) / ($this->grouping));
         }
-	public function rollPulses(int|float|null $turn, int|float $needed, int $rolled): int|float{
+	public function rollPulses(int|float|null $turn, int|float $needed, int|float $rolled): int|float{
 		$pulses = $this->getPulses($turn);
 		$pulses+= $this->getExtraPulses($needed, $rolled);
 		$pulses=min($pulses,$this->maxpulses);
@@ -2587,7 +2587,7 @@ class NexusShatterGunFtr extends Weapon{
             parent::__construct(0, 1, 0, $startArc, $endArc);
         }
 
-		public function setSystemDataWindow(?int $turn): void{
+		public function setSystemDataWindow(int|float|null $turn): void{
 			parent::setSystemDataWindow($turn);
 			$this->data["Special"] = "Ignores armor, does not overkill.";
 			$this->data["Special"] .= "<br>Burst mode: 1d2 pulses of 3 damage.";
@@ -2666,7 +2666,7 @@ class NexusShatterGunFtr extends Weapon{
 		}
 
 	//necessary for Pulse mode
-        protected function getPulses(int $turn): int
+        protected function getPulses(int|float $turn): int|float
         {
             return Dice::d(2);
         }
@@ -2674,7 +2674,7 @@ class NexusShatterGunFtr extends Weapon{
         {
             return floor(($needed - $rolled) / ($this->grouping));
         }
-	public function rollPulses(int|float|null $turn, int|float $needed, int $rolled): int{
+	public function rollPulses(int|float|null $turn, int|float $needed, int|float $rolled): int|float{
 		$pulses = $this->getPulses($turn);
 //		$pulses+= $this->getExtraPulses($needed, $rolled);
 		$pulses=min($pulses,$this->maxpulses);
@@ -2747,7 +2747,7 @@ class NexusShatterGunFtr extends Weapon{
             return $strippedSystem;
         }
 
-        public function setSystemDataWindow(?int $turn): void{
+        public function setSystemDataWindow(int|float|null $turn): void{
             parent::setSystemDataWindow($turn);
             $this->data["Ammunition"] = $this->ammunition;
         }
@@ -2975,7 +2975,7 @@ class NexusShatterGunFtr extends Weapon{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 	    
-        public function setSystemDataWindow(?int $turn): void{            
+        public function setSystemDataWindow(int|float|null $turn): void{            
             parent::setSystemDataWindow($turn);		
 			$this->data["Special"] = "Fires 1d3+1 separate shots (actual number rolled at firing resolution).";
 			$this->data["Special"] .= "<br>When fired defensively, a single CIDS cannot engage the same incoming shot twice (even ballistic one).";
@@ -3094,7 +3094,7 @@ class NexusShatterGunFtr extends Weapon{
         }
         
 	    
-        public function setSystemDataWindow(?int $turn): void{            
+        public function setSystemDataWindow(int|float|null $turn): void{            
             parent::setSystemDataWindow($turn);		
 			$this->data["Special"] = "Fires 1d4+2 separate shots (actual number rolled at firing resolution).";
 			$this->data["Special"] .= "<br>When fired defensively, a single ACIDS cannot engage the same incoming shot twice (even ballistic one).";
@@ -3254,7 +3254,7 @@ class NexusAutocannonFtr extends Matter{
             return $strippedSystem;
         }
 
-        public function setSystemDataWindow(?int $turn): void{
+        public function setSystemDataWindow(int|float|null $turn): void{
             parent::setSystemDataWindow($turn);
             $this->data["Ammunition"] = $this->ammunition;
         }
@@ -3326,7 +3326,7 @@ class NexusAutogun extends Matter{
             parent::__construct(0, 1, 0, $startArc, $endArc);
         }
 
-        public function setSystemDataWindow(?int $turn): void{
+        public function setSystemDataWindow(int|float|null $turn): void{
             parent::setSystemDataWindow($turn);
             $this->data["Ammunition"] = $this->ammunition;
         }
@@ -3359,7 +3359,7 @@ class NexusAutogun extends Matter{
             Manager::updateAmmoInfo($fireOrder->shooterid, $this->id, $gamedata->id, $this->firingMode, $this->ammunition, $gamedata->turn);			
         }
 
-        public function getDamage($fireOrder): int{ return Dice::d(3, 2);   }
+        public function getDamage($fireOrder): int|float{ return Dice::d(3, 2);   }
         public function setMinDamage(): void{     $this->minDamage = 2 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 6 ;      }
 		
@@ -3394,7 +3394,7 @@ class NexusHeavySentryGun extends Matter{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function getDamage($fireOrder): int{ return Dice::d(6, 4);   }
+        public function getDamage($fireOrder): int|float{ return Dice::d(6, 4);   }
         public function setMinDamage(): void{     $this->minDamage = 4 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 24 ;      }
 		
@@ -3427,7 +3427,7 @@ class NexusMedSentryGun extends Matter{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function getDamage($fireOrder): int{ return Dice::d(6, 3);   }
+        public function getDamage($fireOrder): int|float{ return Dice::d(6, 3);   }
         public function setMinDamage(): void{     $this->minDamage = 3 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 18 ;      }
 		
@@ -3461,7 +3461,7 @@ class NexusLightSentryGun extends Matter{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function getDamage($fireOrder): int{ return Dice::d(6, 2);   }
+        public function getDamage($fireOrder): int|float{ return Dice::d(6, 2);   }
         public function setMinDamage(): void{     $this->minDamage = 2 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 12 ;      }
 		
@@ -3906,7 +3906,7 @@ class NexusMinigun extends Weapon{
         public array $damageTypeArray = array(1=>"Pulse", 2=>"Standard"); //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
         public array $weaponClassArray = array(1=>'Matter', 2=>'Matter');
 
-		public function setSystemDataWindow(?int $turn): void{
+		public function setSystemDataWindow(int|float|null $turn): void{
 			parent::setSystemDataWindow($turn);
 			$this->data["Special"] = "Ignores armor, does not overkill.";
 			$this->data["Special"] .= "<br>Burst mode: 1d5 +1/25% pulses (max 6) of 4 damage.";
@@ -3967,15 +3967,15 @@ class NexusMinigun extends Weapon{
 		}
 
 	//necessary for Pulse mode
-        protected function getPulses(int $turn): int
+        protected function getPulses(int|float $turn): int|float
         {
             return Dice::d(5);
         }
-        protected function getExtraPulses(int|float $needed, int $rolled): int|float
+        protected function getExtraPulses(int|float $needed, int|float $rolled): int|float
         {
             return floor(($needed - $rolled) / ($this->grouping));
         }
-	public function rollPulses(int|float|null $turn, int|float $needed, int $rolled): int|float{
+	public function rollPulses(int|float|null $turn, int|float $needed, int|float $rolled): int|float{
 		$pulses = $this->getPulses($turn);
 		$pulses+= $this->getExtraPulses($needed, $rolled);
 		$pulses=min($pulses,$this->maxpulses);
@@ -4023,7 +4023,7 @@ class NexusMinigunFtr extends Weapon{
             parent::__construct(0, 1, 0, $startArc, $endArc);
         }
 
-		public function setSystemDataWindow(?int $turn): void{
+		public function setSystemDataWindow(int|float|null $turn): void{
 			parent::setSystemDataWindow($turn);
 			$this->data["Special"] = "Ignores armor, does not overkill.";
 			$this->data["Special"] .= "<br>Burst mode: 1d3 pulses of 3 damage.";
@@ -4102,7 +4102,7 @@ class NexusMinigunFtr extends Weapon{
 		}
 
 	//necessary for Pulse mode
-        protected function getPulses(int $turn): int
+        protected function getPulses(int|float $turn): int|float
         {
             return Dice::d(3);
         }
@@ -4110,7 +4110,7 @@ class NexusMinigunFtr extends Weapon{
         {
             return floor(($needed - $rolled) / ($this->grouping));
         }
-	public function rollPulses(int|float|null $turn, int|float $needed, int $rolled): int{
+	public function rollPulses(int|float|null $turn, int|float $needed, int|float $rolled): int|float{
 		$pulses = $this->getPulses($turn);
 //		$pulses+= $this->getExtraPulses($needed, $rolled);
 		$pulses=min($pulses,$this->maxpulses);
@@ -4183,7 +4183,7 @@ class NexusAutocannonDefender extends Particle{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 		
-		public function setSystemDataWindow(?int $turn): void{
+		public function setSystemDataWindow(int|float|null $turn): void{
 			parent::setSystemDataWindow($turn);
 			$this->data["Special"] = "May intercept for friendly units. Must have friendly and enemy unit in arc and have friendly unit within 3 hexes.";
 			$this->data["Special"] .= "<br>Can intercept laser weapons.";
@@ -5287,7 +5287,7 @@ class NexusLightAssaultCannonBattery extends Weapon{
         public int|float $rangePenalty = 0.33; 
         public $fireControl = array(null, 1, 2); // fighters, <mediums, <capitals
 
-        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
+        function __construct(int|float $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc){
 		//maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ) $maxhealth = 8;
             if ( $powerReq == 0 ) $powerReq = 5;
@@ -5687,7 +5687,7 @@ class NexusHeavyAssaultCannonBattery extends Weapon{
             parent::__construct(0, 1, 0, $startArc, $endArc);
         }
 
-        public function setSystemDataWindow(?int $turn): void{
+        public function setSystemDataWindow(int|float|null $turn): void{
 			parent::setSystemDataWindow($turn);
 			$this->data["Special"] = 'Laser. Uninterceptable. Able to intercept.';
         }
@@ -5722,7 +5722,7 @@ class NexusHeavyAssaultCannonBattery extends Weapon{
 
         public bool $noOverkill = true;		
 
-        public function getSystemArmourBase(BaseShip $target, ShipSystem $system, TacGamedata $gamedata, FireOrder $fireOrder, array|OffsetCoordinate|null $pos=null): int{ //Maser treats armor as doubled
+        public function getSystemArmourBase(BaseShip $target, ShipSystem $system, TacGamedata $gamedata, FireOrder $fireOrder, array|OffsetCoordinate|null $pos=null): int|float{ //Maser treats armor as doubled
             $armour = parent::getSystemArmourBase($target, $system, $gamedata, $fireOrder, $pos);
             $armour = $armour * 2;
             $armour = max(0,$armour);
@@ -5740,7 +5740,7 @@ class NexusHeavyAssaultCannonBattery extends Weapon{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function setSystemDataWindow(?int $turn): void{
+        public function setSystemDataWindow(int|float|null $turn): void{
             $this->data["Special"] = "<br>Armor is doubled, and damage from turn of firing doubled for criticals/dropout rolls.";
             $this->data["Special"] .= "<br>Forces a critical roll even if armor is not penetrated.";
 			$this->data["Special"] .= "<br>Forces critical on any system or fighter hit, even if Maser does not penetrate armor.";
@@ -5979,7 +5979,7 @@ class NexusHeavyAssaultCannonBattery extends Weapon{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 		
-		public function setSystemDataWindow(?int $turn): void{
+		public function setSystemDataWindow(int|float|null $turn): void{
 		parent::setSystemDataWindow($turn);
 			$this->data["Special"] = 'Uninterceptable.'; 
 		}
@@ -6018,7 +6018,7 @@ class NexusHeavyAssaultCannonBattery extends Weapon{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 		
-		public function setSystemDataWindow(?int $turn): void{
+		public function setSystemDataWindow(int|float|null $turn): void{
 		parent::setSystemDataWindow($turn);
 			$this->data["Special"] = 'Uninterceptable.'; 
 		}
@@ -6154,7 +6154,7 @@ class NexusHeavyAssaultCannonBattery extends Weapon{
             parent::__construct(0, 1, 0, $startArc, $endArc);
         }
 
-		public function setSystemDataWindow(?int $turn): void{
+		public function setSystemDataWindow(int|float|null $turn): void{
 			parent::setSystemDataWindow($turn);
 			$this->data["Special"] = "Scores damage in raking (8).";
             $this->data["Ammunition"] = $this->ammunition;
@@ -6614,7 +6614,7 @@ class NexusLightMagGun extends Plasma{
 		parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
 	}
 	
-	public function setSystemDataWindow(?int $turn): void{
+	public function setSystemDataWindow(int|float|null $turn): void{
 		parent::setSystemDataWindow($turn);
 	}
 		
@@ -7208,7 +7208,7 @@ class NexusHeavyChargedPlasmaGun extends Plasma{
         
 	    //ignores half armor (as a Plasma weapon should!) - now handled by standard routines
     	
-		public function setSystemDataWindow(?int $turn): void{
+		public function setSystemDataWindow(int|float|null $turn): void{
 			parent::setSystemDataWindow($turn);
 			if (!isset($this->data["Special"])) {
 				$this->data["Special"] = '';
@@ -7218,7 +7218,7 @@ class NexusHeavyChargedPlasmaGun extends Plasma{
 			$this->data["Special"] .= "Ignores half of armor.";
 		}
         
-        public function getDamage($fireOrder): int{        return Dice::d(10, 3);   }
+        public function getDamage($fireOrder): int|float{        return Dice::d(10, 3);   }
         public function setMinDamage(): void{     $this->minDamage = 3;      }
         public function setMaxDamage(): void{     $this->maxDamage = 30;      }
     
@@ -7266,7 +7266,7 @@ class NexusHeavyEnhPlasma extends Plasma{
       			 return $damage;
 	}		
 	
-		public function setSystemDataWindow(?int $turn): void{
+		public function setSystemDataWindow(int|float|null $turn): void{
 			parent::setSystemDataWindow($turn);
 			$this->data["Special"] = "No range damage penalty up to a distance of 12 hexes.";
 			$this->data["Special"] .= "<br>After 12 hexes, damage reduced by 0.5 per hex.";
@@ -7323,7 +7323,7 @@ class NexusMedEnhPlasma extends Plasma{
       			 return $damage;
 	}		
 	
-		public function setSystemDataWindow(?int $turn): void{
+		public function setSystemDataWindow(int|float|null $turn): void{
 			parent::setSystemDataWindow($turn);
 			$this->data["Special"] = "No range damage penalty up to a distance of 7 hexes.";
 			$this->data["Special"] .= "<br>After 7 hexes, damage reduced by 0.66 per hex.";
@@ -7380,7 +7380,7 @@ class NexusLightEnhPlasma extends Plasma{
       			 return $damage;
 	}		
 	
-		public function setSystemDataWindow(?int $turn): void{
+		public function setSystemDataWindow(int|float|null $turn): void{
 			parent::setSystemDataWindow($turn);
 			$this->data["Special"] = "No range damage penalty up to a distance of 3 hexes.";
 			$this->data["Special"] .= "<br>After 3 hexes, damage reduced by 1 per hex.";
@@ -7444,7 +7444,7 @@ class NexusLtEnhPlasmaFtr extends LinkedWeapon{
       			 return $damage;
 	}		
 
-		public function setSystemDataWindow(?int $turn): void{
+		public function setSystemDataWindow(int|float|null $turn): void{
 			parent::setSystemDataWindow($turn);
 			$this->data["Special"] = "No range damage penalty up to a distance of 2 hexes.";
 			$this->data["Special"] .= "<br>After 2 hexes, damage reduced by 1 point per hex.";
@@ -7617,7 +7617,7 @@ class NexusLightIonGun extends LinkedWeapon {
             parent::__construct(0, 1, 0, $startArc, $endArc);
         }      
 
-         public function setSystemDataWindow(?int $turn): void{
+         public function setSystemDataWindow(int|float|null $turn): void{
             parent::setSystemDataWindow($turn);
         }
 
@@ -7703,7 +7703,7 @@ class NexusLightIonBolter extends LinkedWeapon {
             parent::__construct(0, 1, 0, $startArc, $endArc);
         }      
 
-         public function setSystemDataWindow(?int $turn): void{
+         public function setSystemDataWindow(int|float|null $turn): void{
             parent::setSystemDataWindow($turn);
         }
 
@@ -7758,7 +7758,7 @@ class NexusLightBurstBeam extends Weapon{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
        
-	public function setSystemDataWindow(?int $turn): void{
+	public function setSystemDataWindow(int|float|null $turn): void{
 		parent::setSystemDataWindow($turn);
 		if (!isset($this->data["Special"])) {
 			$this->data["Special"] = '';
@@ -7772,7 +7772,7 @@ class NexusLightBurstBeam extends Weapon{
 	}
 	
 	//Burst Beams ignore armor; advanced armor halves effect (due to weapon being Electromagnetic)
-	public function getSystemArmourBase(BaseShip $target, ShipSystem $system, TacGamedata $gamedata, FireOrder $fireOrder, array|OffsetCoordinate|null $pos = null): int{
+	public function getSystemArmourBase(BaseShip $target, ShipSystem $system, TacGamedata $gamedata, FireOrder $fireOrder, array|OffsetCoordinate|null $pos = null): int|float{
 		if (WeaponEM::isTargetEMResistant($target,$system)){
 			$returnArmour = parent::getSystemArmourBase($target, $system, $gamedata, $fireOrder, $pos);
 			$returnArmour = floor($returnArmour/2);
@@ -7882,14 +7882,14 @@ class NexusLightBurstBeam extends Weapon{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function setSystemDataWindow(?int $turn): void{
+        public function setSystemDataWindow(int|float|null $turn): void{
             $this->data["Special"] = 'Treats armor as if it was 1 point lower.';
             $this->data["Special"] .= '<br>+2 to all critical/dropout rolls made by system hit this turn.';
             parent::setSystemDataWindow($turn);
         }
 
 		//ignores 1 point of armor; advanced armor ignores this effect
-        public function getSystemArmourBase(BaseShip $target, ShipSystem $system, TacGamedata $gamedata, FireOrder $fireOrder, array|OffsetCoordinate|null $pos=null): int{ //standard part of armor - reduce by 1!
+        public function getSystemArmourBase(BaseShip $target, ShipSystem $system, TacGamedata $gamedata, FireOrder $fireOrder, array|OffsetCoordinate|null $pos=null): int|float{ //standard part of armor - reduce by 1!
 			if (WeaponEM::isTargetEMResistant($target,$system)){
 				return $armor;
 			}else{
@@ -8035,7 +8035,7 @@ class NexusSwarmTorpedo extends Pulse{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function setSystemDataWindow(?int $turn): void{            
+        public function setSystemDataWindow(int|float|null $turn): void{            
             parent::setSystemDataWindow($turn);
 //            $this->data["Pulses"] = 'D2';            
 //			$this->data["Special"] .= '<br>Max 4 pulse. +1 per 25%';			
@@ -8090,7 +8090,7 @@ class NexusRangedSwarmTorpedo extends Pulse{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function setSystemDataWindow(?int $turn): void{            
+        public function setSystemDataWindow(int|float|null $turn): void{            
             parent::setSystemDataWindow($turn);
 //            $this->data["Pulses"] = 'D2';            
 //			$this->data["Special"] .= '<br>Max 4 pulse. +1 per 25%';			
@@ -8224,8 +8224,8 @@ class NexusWaterCaster extends Weapon implements DefensiveSystem{
         public $loadingtime = 1;
         public $intercept = 0; 
 
-	    public $tohitPenalty = 0;
-	    public $damagePenalty = 0;        
+	    public int|float|string|null $tohitPenalty = 0;
+	    public int|float|string|null $damagePenalty = 0;        
          		
 		public $range = 100;
 ///        public $rangeArray = array(1=>100, 2=>3); //range is essentially unlimited for Defensive, but limited for Offensive.
@@ -8440,7 +8440,7 @@ public function getDefensiveDamageMod($target, $shooter, $pos, $turn, $weapon){
 		}
 */
 		
-        public function setSystemDataWindow(?int $turn): void{
+        public function setSystemDataWindow(int|float|null $turn): void{
             parent::setSystemDataWindow($turn);
 			if (!isset($this->data["Special"])) {
 				$this->data["Special"] = '';
@@ -8529,7 +8529,7 @@ class NexusLightRadCannon extends Weapon{
 		$this->animationExplosionScale = $this->dynamicScale(24);//scale weapon using Heavy Bolter damage output - this seems appropriate (effect is lesser but, let's say, encompassing, deserves recognition)
 	}
 	
-	public function setSystemDataWindow(?int $turn): void{
+	public function setSystemDataWindow(int|float|null $turn): void{
 		parent::setSystemDataWindow($turn);  
 		$this->data["Special"] = "Deals no damage except as below. Automatically hits shields if interposed.";
 		$this->data["Special"] .= "<br>Effect depends on system hit:";
@@ -8875,7 +8875,7 @@ class NexusLightRadCannon extends Weapon{
             return $strippedSystem;
         }
 
-        public function setSystemDataWindow(?int $turn): void{
+        public function setSystemDataWindow(int|float|null $turn): void{
             parent::setSystemDataWindow($turn);
             $this->data["Ammunition"] = $this->ammunition;
         }
@@ -8982,7 +8982,7 @@ class MedPlasmaCannonFtr extends LinkedWeapon{
             parent::__construct(0, 1, 0, $startArc, $endArc);
         }
 
-        public function setSystemDataWindow(?int $turn): void{    
+        public function setSystemDataWindow(int|float|null $turn): void{    
             parent::setSystemDataWindow($turn);
 			if (!isset($this->data["Special"])) {
 				$this->data["Special"] = '';
@@ -9116,7 +9116,7 @@ class BattleLaserFtr extends BattleLaser {
             return $strippedSystem;
         }
 	    
-        public function setSystemDataWindow(?int $turn): void{
+        public function setSystemDataWindow(int|float|null $turn): void{
             parent::setSystemDataWindow($turn);
 //            $this->data["Special"] = "Ignores armor, does not overkill.";
             $this->data["Special"] = "Can intercept ballistic weapons only.";
@@ -9170,7 +9170,7 @@ class BattleLaserFtr extends BattleLaser {
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 	    
-	public function setSystemDataWindow(?int $turn): void{
+	public function setSystemDataWindow(int|float|null $turn): void{
 		parent::setSystemDataWindow($turn);   
 		if (!isset($this->data["Special"])) {
 			$this->data["Special"] = '';
@@ -9270,7 +9270,7 @@ class NexusSandCaster extends Weapon{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
     }
 
-	public function setSystemDataWindow(?int $turn): void{
+	public function setSystemDataWindow(int|float|null $turn): void{
 		parent::setSystemDataWindow($turn);
 			$this->data["Special"] = "Intercepts all shots from an enemy ship automatically if not fired.";
 			$this->data["Special"] .= "<br>Can intercept uninterceptable weapons at 50% effectiveness.";			

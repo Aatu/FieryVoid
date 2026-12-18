@@ -1387,7 +1387,7 @@ class FireDecider
        slow weapon whose target is drawing away - nothing better is coming. $pulsePremium: the level's skill (stage T5f - Easy
        fires slow pulse weapons at the plain floors). $load (G1): the turns of loading the shot spends, when that is not the weapon's
        loading time - an accelerator's charge (holdCharge marks it): a Plasma Accelerator charged three turns spends three. */
-    public static function minimumChance(Weapon $weapon, bool $parting = false, bool $pulsePremium = true, ?int $load = null): int|float
+    public static function minimumChance(Weapon $weapon, bool $parting = false, int|float|bool $pulsePremium = true, ?int $load = null): int|float
     {
         $load = ($load !== null) ? (int)$load : (int)$weapon->getLoadingTime();
         if ($load <= 1) return AIConfig::FIRE_MIN_CHANCE;

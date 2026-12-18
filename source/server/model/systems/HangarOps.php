@@ -344,7 +344,7 @@ class HangarOps {
 	 * caller (capacity − declared − HANG_BP) — reused so this carrier's share never
 	 * exceeds it and the two stay in lockstep.
 	 */
-	public static function suppressDefaultShuttlesForArmed(BaseShip $ship, TacGamedata $gamedata, int $thisCarrierLeftover): int{
+	public static function suppressDefaultShuttlesForArmed(BaseShip $ship, TacGamedata $gamedata, int|float $thisCarrierLeftover): int|float{
 		if ($thisCarrierLeftover <= 0) return 0;
 		//POOR CREW cannot accommodate armed shuttles at all, so none of the fleet's purchases can
 		//have been meant for this carrier and none of its boxes may be taken to pay for them.
@@ -1000,7 +1000,7 @@ class HangarOps {
 	 * set (overflowHangars) so spillover also rounds out evenly — e.g. the EA
 	 * Babylon5 Refit fills its front shuttle bay to 8, then the remaining 4 shuttles
 	 * spread 2+2 across its two primary fighter bays instead of 4+0. */
-	public static function fairShareCap(array $hangars, int $remainingTotal): int{
+	public static function fairShareCap(array $hangars, int|float $remainingTotal): int{
 		$hangarsWithRoom = 0;
 		foreach (self::distributionHangars($hangars) as $h){
 			if ((int)$h->maxhealth - self::occupiedBoxes($h) > 0) $hangarsWithRoom++;
@@ -2799,7 +2799,7 @@ class HangarOps {
 	 * (its extra boxes are structural HP, and effectiveCapacity() is a flat 1),
 	 * so it counts craft 1:1. Without this a unitSize<1 superheavy could never
 	 * fit the catapult's single slot. */
-	public static function usageCountFor(ShipSystem $hangar, $ship = null): int{
+	public static function usageCountFor(ShipSystem $hangar, $ship = null): int|float{
 		$n = 0;
 		if (!is_array($hangar->hangarUsage)) return 0;
 		$isCatapult = !empty($hangar->isCatapult);
@@ -5002,7 +5002,7 @@ class HangarOps {
 	/* Distribute $k craft across $bays (each {hangar, boxes}) smallest-bay-first,
 	 * returning hangarId => craft drawn. Matches shrinkDockedEntry's drain order
 	 * and the client's live-budget display. */
-	private static function distributeCraftAcrossBays(array $bays, int $k, int $bpc): array{
+	private static function distributeCraftAcrossBays(array $bays, int $k, int|float $bpc): array{
 		//bpc may be fractional (ultralight, 0.5) — DON'T clamp to an int, or a bay's
 		//box→craft conversion (floor(boxes / bpc)) would halve an ultralight bay's
 		//capacity. Only guard a non-positive value.

@@ -444,7 +444,7 @@ class EdfExposure
         return false;
     }
 
-    private static function addParamCrit(ShipSystem $system, BaseShip $unit, string $phpclass, int $amount, TacGamedata $gamedata): void
+    private static function addParamCrit(ShipSystem $system, BaseShip $unit, string $phpclass, int|float $amount, TacGamedata $gamedata): void
     {
         $crit = new $phpclass(-1, $unit->id, $system->id, $phpclass, $gamedata->turn, 0, false, (int)$amount);
         $crit->updated = true;
@@ -471,7 +471,7 @@ class EdfExposure
 
     /* $die is explicit because the EW drain rolls d6 while the other three roll d10 -
        defaulting it would make the one exception the easy thing to forget. */
-    private static function roll(int $dice, $die = self::DIE): int
+    private static function roll(int $dice, $die = self::DIE): int|float
     {
         $total = 0;
         for ($i = 0; $i < $dice; $i++) $total += Dice::d($die);
@@ -510,7 +510,7 @@ class EdfExposure
        HkJamming passes its real d20 there and so has always printed; this resolver's rolls are all
        spent on the criticals, so it passes a 1 purely as the "this order resolved" marker.
        Nothing else reads it: the log prints pubnotes, and shots/shotshit stay 0. */
-    private static function logResult(BaseShip $unit, TacGamedata $gamedata, int $consecutive, int $thrust, int $power, int $ini, int $ew, int $dropouts, bool $blackout = false, ?BaseShip $source = null): void
+    private static function logResult(BaseShip $unit, TacGamedata $gamedata, int $consecutive, int|float $thrust, int|float $power, int|float $ini, int|float $ew, int $dropouts, bool $blackout = false, ?BaseShip $source = null): void
     {
         //The row hangs off the SHOOTER's weapon: the client resolves fire.weaponid on the
         //shooter (combatLog/getAllFireOrdersLog), so a weapon on the victim would never resolve.

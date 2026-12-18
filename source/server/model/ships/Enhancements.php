@@ -4318,7 +4318,7 @@ class Enhancements{
 	   maxDamage is 0 on many weapons - variable-damage ones carry maxDamageArray and support
 	   weapons genuinely deal none - so take the largest of both before applying the price floor.
 	   ⚠️ On a Pulse mode maxDamage is ONE pulse: a Heavy Pulse Cannon is 15 x 6 pulses = 90, not 15. */
-	private static function sysEnhMaxDamage(ShipSystem $system): int{
+	private static function sysEnhMaxDamage(ShipSystem $system): int|float{
 		$dmg = self::sysEnhVolleyDamage($system, isset($system->maxDamage) ? $system->maxDamage : 0, null);
 		if(!empty($system->maxDamageArray) && is_array($system->maxDamageArray)){
 			foreach($system->maxDamageArray as $mode => $d) $dmg = max($dmg, self::sysEnhVolleyDamage($system, $d, $mode));

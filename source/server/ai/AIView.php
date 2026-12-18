@@ -421,7 +421,7 @@ class AIView
     /* What one hit of a rollScaled() weapon does on average, before armour, when it needs $needed percent (interception already taken
        off - the figure Weapon::fire rolls against): the weapon's own getDamage over every d100 roll that hits, 1 to $needed (100 at most),
        in its current mode. A need over 100 hits on any roll and still raises X. Remembered per weapon, mode and need. */
-    private function rollDamage(Weapon $weapon, int $needed): int|float
+    private function rollDamage(Weapon $weapon, int|float $needed): int|float
     {
         $needed = (int)floor($needed);
         $key = spl_object_id($weapon) . ':' . (int)$weapon->firingMode . ':' . $needed;
@@ -1769,7 +1769,7 @@ class AIView
     }
 
     //mathlib.addToDirection, as the page has it.
-    private static function addToDirection(int|float $current, int $add): int|float
+    private static function addToDirection(int|float $current, int|float $add): int|float
     {
         $add = fmod($add, 360);
         if ($current + $add > 360) return $add - (360 - $current);
@@ -1997,7 +1997,7 @@ class AIView
     }
 
     //1 pulse a hit, +1 for each `grouping` the roll beats the need by, $max at most - the count before G1, kept for a torpedo volley.
-    private static function plainPulses(Weapon $weapon, int $chance, int $max): int|float
+    private static function plainPulses(Weapon $weapon, int|float $chance, int $max): int|float
     {
         $chance = max(0, min(100, $chance));
         $grouping = (float)$weapon->grouping;
@@ -2521,7 +2521,7 @@ class AIView
     // ------------------------------------------------------------------ W11: boosts
 
     /* W11 - the boost levels $system carries on $turn (shipManager.power.getBoost: its type-2 rows of the turn, summed). */
-    public static function boostLevel(ShipSystem $system, ?int $turn): int
+    public static function boostLevel(ShipSystem $system, int|float|null $turn): int
     {
         $levels = 0;
         foreach ($system->power as $power) {

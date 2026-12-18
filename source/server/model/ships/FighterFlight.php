@@ -539,7 +539,7 @@ class FighterFlight extends BaseShip
 
     /*redefinition - as defensive systems will be on actual fighters*/
     /*assuming all fighters are equal, it's enough to get system from first fighter, whether it's alive or not!*/
-    public function getDamageMod(BaseShip $shooter, ?OffsetCoordinate $pos, int|float|null $turn, ShipSystem $weapon): int
+    public function getDamageMod(BaseShip $shooter, ?OffsetCoordinate $pos, int|float|null $turn, ShipSystem $weapon): int|float
     {
         if ($pos !== null) {
             $pos = Mathlib::hexCoToPixel($pos);
@@ -599,7 +599,7 @@ class FighterFlight extends BaseShip
 
     /*redefinition; for fighter, don't check whether system is destroyed - it doesn't matter as long as entire flight isn't!*/
     /*also, fighter systems don't get disabled :)*/
-    private function checkIsValidAffectingSystem(ShipSystem $system, BaseShip $shooter, ?array $pos, int $turn, ShipSystem $weapon): bool
+    private function checkIsValidAffectingSystem(ShipSystem $system, BaseShip $shooter, ?array $pos, int|float $turn, ShipSystem $weapon): bool
     {
         if (!($system instanceof DefensiveSystem)) return false; //this isn't a defensive system at all
 
@@ -995,7 +995,7 @@ class FighterFlight extends BaseShip
 
     /*returns calculated ramming factor for fighter (so will never use explosive charge if, say, Delegor or HK is rammed instead of ramming itself!*/
     /*approximate raming factor as Structure + all Armors of example fighter (so always full ramming factor is used, not reduced by damage received) */
-    public function getRammingFactor(): int
+    public function getRammingFactor(): int|float
     {
         $dmg = 0;
         $ftr = $this->getSampleFighter();

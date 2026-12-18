@@ -184,7 +184,7 @@ class EMStorm
     }
 
     //"Medium ships are attacked once, heavy combat vessels 1d2 times, capital ships 1d3 times, and enormous units 1d6 times."
-    private static function attackCount(BaseShip $unit): int{
+    private static function attackCount(BaseShip $unit): int|float{
         if (!empty($unit->Enormous)) return Dice::d(6);
         $size = (int)$unit->shipSizeClass;
         if ($size <= 1) return 1;
@@ -392,7 +392,7 @@ class EMStorm
         return null;
     }
 
-    private static function addParamCrit(ShipSystem $system, BaseShip $unit, string $phpclass, int $amount, int $stamp): void{
+    private static function addParamCrit(ShipSystem $system, BaseShip $unit, string $phpclass, int|float $amount, int $stamp): void{
         $crit = new $phpclass(-1, $unit->id, $system->id, $phpclass, $stamp, 0, false, (int)$amount);
         $crit->updated = true;
         $crit->newCrit = true; //force save: a oneturn crit is not "for the current turn"

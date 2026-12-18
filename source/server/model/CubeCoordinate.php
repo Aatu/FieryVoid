@@ -77,7 +77,7 @@ class CubeCoordinate
         return $neighbours;
     }
 
-    public function moveToDirection(int $direction): CubeCoordinate {
+    public function moveToDirection(int|float $direction): CubeCoordinate {
         return $this->add(new CubeCoordinate(self::NEIGHBOURS[$direction]));
     }
 

@@ -28,7 +28,7 @@ class SWRayShield extends Shield implements DefensiveSystem{
 	$this->maxBoostLevel = min(2,$shieldFactor); //maximum of +2 effect, costs $powerReq each - but can't more than double shield!
     }
 	
-    public function onConstructed(BaseShip $ship, int $turn, int $phase): void{
+    public function onConstructed(BaseShip $ship, int|float $turn, int $phase): void{
         parent::onConstructed($ship, $turn, $phase);
 		$this->tohitPenalty = 0;
 		$this->damagePenalty = $this->getOutput();
@@ -55,7 +55,7 @@ class SWRayShield extends Shield implements DefensiveSystem{
         return $output;
     }
 	
-    public function setSystemDataWindow(int $turn): void{
+    public function setSystemDataWindow(int|float $turn): void{
 		parent::setSystemDataWindow($turn);
 		//$this->output = $this->baseOutput + $this->getBoostLevel($turn); //handled in front end
 		$this->data["Basic Strength"] = $this->baseOutput;    
@@ -93,7 +93,7 @@ class SWFtrBallisticLauncher extends FighterMissileRack //this is generic launch
     public $loadingtime = 1;
     public int|float $rangeMod = 0;
     public $firingMode = 1;
-    public int|array $maxAmount = 0;
+    public int|float|array $maxAmount = 0;
     public int $priority = 5;
     public array $firingModes = array( 1 => "Spread");  
         //public $animationExplosionScale = 0.25;
@@ -107,14 +107,14 @@ class SWFtrBallisticLauncher extends FighterMissileRack //this is generic launch
 	public $maxpulses = 0;
 	
     
-    public function setSystemDataWindow(?int $turn): void{
+    public function setSystemDataWindow(int|float|null $turn): void{
 	parent::setSystemDataWindow($turn);
 	    $this->data["Special"] = 'Spread mode: 0..1 +1/'. $this->grouping."%, max. ".$this->maxpulses." missiles.";
 		$this->data["Special"] .= '<br>Minimum of 1 missile.';
 		$this->data["Special"] .= '<br>Cannot penetrate to PRIMARY when hitting outer section.';
     }
 	
-    function __construct(int $maxAmount, int $startArc, int $endArc, int $nrOfShots){
+    function __construct(int|float $maxAmount, int|float $startArc, int|float $endArc, int|float $nrOfShots){
 	//number of barrels influences FC, too! +1/2 vs fighters, +1/3 vs ships
 	if($this->fireControl[0]!==null) $this->fireControl[0] += floor($nrOfShots/2);
 	if($this->fireControl[1]!==null) $this->fireControl[1] += floor($nrOfShots/3);
@@ -135,19 +135,19 @@ class SWFtrBallisticLauncher extends FighterMissileRack //this is generic launch
 	
 	
 	//needed as this is not based on Pulse class
-        protected function getPulses(int $turn): int
+        protected function getPulses(int|float $turn): int|float
         {
             return Dice::d($this->useDie);
         }
 	
 	//needed as this is not based on Pulse class
-        protected function getExtraPulses(int|float $needed, int $rolled): int|float
+        protected function getExtraPulses(int|float $needed, int|float $rolled): int|float
         {
             return floor(($needed - $rolled) / ($this->grouping));
         }
 	
     
-	public function rollPulses(int|float|null $turn, int|float $needed, int $rolled): int|float{
+	public function rollPulses(int|float|null $turn, int|float $needed, int|float $rolled): int|float{
 		$pulses = $this->getPulses($turn); //$this->useDie usually
 		$pulses -= 1;
 		$pulses+= $this->getExtraPulses($needed, $rolled);
@@ -168,7 +168,7 @@ class SWFtrMissile extends MissileFB //generic class; this is AMMO for SWFtrProt
     	public string $weaponClass = "Ballistic"; 
 	
 	
-    function __construct(int $startArc, int $endArc, int $noOfLaunchers, ?array $fireControl = null){
+    function __construct(int|float $startArc, int|float $endArc, int|float $noOfLaunchers, int|float|array|null $fireControl = null){
 	//number of linked launchers affects price!
 		$this->cost = ceil($this->cost * ($noOfLaunchers+1) *0.5); //first missile at full price, further ones at 50%! - equals to adding one launcher and discounting them all at 50%
         parent::__construct($startArc, $endArc, $fireControl);
@@ -201,7 +201,7 @@ class SWDirectWeapon extends Pulse{
 	protected $damagebonus = 0;
 	protected array $damagebonusArray = array();
     
-	function __construct(int $armour, int $maxhealth, int|float $powerReq, int $startArc, int $endArc, int $nrOfShots){
+	function __construct(int|float $armour, int $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc, int|float $nrOfShots){
 		$this->maxpulses = $nrOfShots;
 		$this->defaultShots = $nrOfShots;
 		//$this->intercept = $nrOfShots; //each weapon needs to calculate this by itself!
@@ -230,14 +230,14 @@ class SWDirectWeapon extends Pulse{
 		parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
 	}    
 	
-        public function setSystemDataWindow(?int $turn): void{
+        public function setSystemDataWindow(int|float|null $turn): void{
 		parent::setSystemDataWindow($turn);
 			$this->data["Special"] = 'Burst mode: 0..1 +1/'. $this->grouping."%, max. ".$this->maxpulses." pulses";
 			$this->data["Special"] .= '<br>Minimum of 1 pulse.';
 			$this->data["Special"] .= '<br>Alternate firing mode: Salvo: single shot with increased damage but lowered FC (all weapons in battery fire together instead of sequentially).';
         }	
     
-	public function rollPulses(int|float|null $turn, int|float $needed, int $rolled): int|float{
+	public function rollPulses(int|float|null $turn, int|float $needed, int|float $rolled): int|float{
 		$pulses = $this->getPulses($turn); //$this->useDie usually
 		$pulses -= 1;
 		$pulses+= $this->getExtraPulses($needed, $rolled);
@@ -325,7 +325,7 @@ class SWBallisticWeapon extends Torpedo{
         public array $animationColor = array(90, 170, 190);
 		
 	
-	function __construct(int $armour, int $maxhealth, int|float $powerReq, int $startArc, int $endArc, int $nrOfShots){
+	function __construct(int|float $armour, int $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc, int|float $nrOfShots){
 		$this->maxpulses = $nrOfShots;
 		$this->defaultShots = $nrOfShots;
 		//$this->intercept = $nrOfShots; //each weapon needs to calculate this by itself!
@@ -353,7 +353,7 @@ class SWBallisticWeapon extends Torpedo{
 	}    
 	
 	
-        public function setSystemDataWindow(?int $turn): void{
+        public function setSystemDataWindow(int|float|null $turn): void{
 	    $this->data["Special"] = 'Spread mode: 0..1 +1/'. $this->grouping."%, max. ".$this->maxpulses." missiles";
 		$this->data["Special"] .= '<br>Minimum of 1 missile.';
 		$this->data["Special"] .= '<br>Cannot penetrate to PRIMARY when hitting outer section.';
@@ -363,18 +363,18 @@ class SWBallisticWeapon extends Torpedo{
 	
 	
 	//needed as this is not based on Pulse class
-        protected function getPulses(int $turn): int
+        protected function getPulses(int|float $turn): int|float
         {
             return Dice::d($this->useDie);
         }
 	
 	//needed as this is not based on Pulse class
-        protected function getExtraPulses(int|float $needed, int $rolled): int|float
+        protected function getExtraPulses(int|float $needed, int|float $rolled): int|float
         {
             return floor(($needed - $rolled) / ($this->grouping));
         }
 	    
-	public function rollPulses(int|float|null $turn, int|float $needed, int $rolled): int|float{
+	public function rollPulses(int|float|null $turn, int|float $needed, int|float $rolled): int|float{
 		$pulses = $this->getPulses($turn); //$this->useDie usually
 		$pulses -= 1;
 		$pulses+= $this->getExtraPulses($needed, $rolled);
@@ -404,7 +404,7 @@ class SWIon extends SWDirectWeapon{
     public array $animationColor =  array( 80, 150, 250); //scale is derived from damage
 	
 	
-    public function setSystemDataWindow(?int $turn): void{
+    public function setSystemDataWindow(int|float|null $turn): void{
       parent::setSystemDataWindow($turn);
 		if (!isset($this->data["Special"])) {
 			$this->data["Special"] = '';
@@ -415,7 +415,7 @@ class SWIon extends SWDirectWeapon{
       $this->data["Special"] .= "<br>Increased chance of critical on systems damaged."; 
     }
 	
-	function dynamicScale(int $avgDmg, int|float $multiplier = 1){ //Ion damage is small compared to weapon size - that's because of non-damaging effects involved; derive scale from larger damage yield - one that would be expected from comparable Laser weapon!
+	function dynamicScale(int|float $avgDmg, int|float $multiplier = 1){ //Ion damage is small compared to weapon size - that's because of non-damaging effects involved; derive scale from larger damage yield - one that would be expected from comparable Laser weapon!
 		return parent::dynamicScale($avgDmg,max(1.75,$multiplier)); //multiplier of no less than 1.75 
 	}
 	
@@ -568,7 +568,7 @@ class SWFtrProtonTorpedoLauncher extends SWFtrBallisticLauncher //this is launch
     public $loadingtime = 1;
     public int|float $rangeMod = 0;
     public $firingMode = 1;
-    public int|array $maxAmount = 0;
+    public int|float|array $maxAmount = 0;
     public int $priority = 5;
     public $fireControl = array(-4, -1, 0); // fighters, <mediums, <capitals 
 	
@@ -603,11 +603,11 @@ class SWFtrProtonTorpedo extends SWFtrMissile //this is AMMO for SWFtrProtonTorp
 	public string $damageType = 'Pulse'; 
     	public string $weaponClass = "Ballistic"; 
 	
-    function __construct(int $startArc, int $endArc, int $noOfShots, ?array $fireControl = null){
+    function __construct(int|float $startArc, int|float $endArc, int|float $noOfShots, ?array $fireControl = null){
         parent::__construct($startArc, $endArc, $noOfShots, $fireControl);
     }
 	
-    public function getDamage($fireOrder=null): int|float|array{        return $this->damage;   }
+    public function getDamage($fireOrder=null): int|array{        return $this->damage;   }
     public function setMinDamage(): void{     $this->minDamage = $this->damage;      }
     public function setMaxDamage(): void{     $this->maxDamage = $this->damage;      }              
 }//end of SWFtrProtonTorpedo
@@ -622,7 +622,7 @@ class SWFtrConcMissileLauncher extends SWFtrBallisticLauncher //this is launcher
     public $loadingtime = 1;
     public int|float $rangeMod = 0;
     public $firingMode = 1;
-    public int|array $maxAmount = 0;
+    public int|float|array $maxAmount = 0;
     public int $priority = 3; //that's really light missile
     public $fireControl = array(2, 1, 0); // fighters, <mediums, <capitals 
         //public $animationExplosionScale = 0.15;
@@ -655,11 +655,11 @@ class SWFtrConcMissile extends SWFtrMissile //this is AMMO for SWFtrConcMissileL
     	public string $weaponClass = "Ballistic"; 
         //public $animationExplosionScale = 0.15;
 	
-    function __construct(int $startArc, int $endArc, int $noOfShots, ?array $fireControl = null){
+    function __construct(int|float $startArc, int|float $endArc, int|float $noOfShots, ?array $fireControl = null){
         parent::__construct($startArc, $endArc, $noOfShots, $fireControl);
     }
 	
-    public function getDamage($fireOrder=null): int|float|array{        return $this->damage;   }
+    public function getDamage($fireOrder=null): int|array{        return $this->damage;   }
     public function setMinDamage(): void{     $this->minDamage = $this->damage;      }
     public function setMaxDamage(): void{     $this->maxDamage = $this->damage;      }              
 }//end of SWFtrConcMissile
@@ -1218,7 +1218,7 @@ class SWTractorBeam extends SWDirectWeapon{
             14=>"ReducedRange"
 	);
 	
-    public function setSystemDataWindow(?int $turn): void{
+    public function setSystemDataWindow(int|float|null $turn): void{
       parent::setSystemDataWindow($turn);
 		if (!isset($this->data["Special"])) {
 			$this->data["Special"] = '';

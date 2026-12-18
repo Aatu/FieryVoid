@@ -470,7 +470,7 @@
 		   TacGamedata::setEdfHexes() records: in all but a handful of games NOTHING is an EWDetector,
 		   and `instanceof` is the cheapest question available - getHexPos(), isDestroyed() and
 		   isReinforcement() are not, and none is worth asking of a ship that carries no detector. */
-		public static function collectEwDetectors(TacGamedata $gamedata, ?int $turn = null): array{
+		public static function collectEwDetectors(TacGamedata $gamedata, int|float|null $turn = null): array{
 			if ($turn === null) $turn = $gamedata->turn;
 
 			$detectors = array();
@@ -593,7 +593,7 @@
 		/* Does this ship hold a committed DEW row for the turn? Distinguishes "no row yet" from
 		   "a row that reads 0", which getDEW() cannot - and the two mean opposite things to
 		   submitLateEw(). */
-		public static function hasCommittedDewRow(BaseShip $ship, int $turn): bool{
+		public static function hasCommittedDewRow(BaseShip $ship, int|float $turn): bool{
 			foreach ($ship->EW as $entry){
 				if ($entry->turn == $turn && $entry->type === "DEW") return true;
 			}
@@ -610,7 +610,7 @@
 		   "if a vessel declares that it is saving an EW point but ends its movement step out of
 		   range of the EW Detector, the point is lost": nothing declares, and the recomputation at
 		   the spending phase is the loss. */
-		public static function getDetectorAllowance(TacGamedata $gamedata, BaseShip $ship, ?array $detectors = null, ?int $turn = null): int|float{
+		public static function getDetectorAllowance(TacGamedata $gamedata, BaseShip $ship, ?array $detectors = null, int|float|null $turn = null): int|float{
 			if ($turn === null) $turn = $gamedata->turn;
 			if ($detectors === null) $detectors = self::collectEwDetectors($gamedata, $turn);
 			/* OFFICERS_PLAN.md Stage 3 - an EXPERT SCANNER aboard is the detectors' rule carried by the
@@ -641,7 +641,7 @@
 		/* HOW MANY EW POINTS THIS SHIP MAY ACTUALLY HOLD BACK - the ladder, clamped by the unspent
 		   pool. This is the number the ship window shows and the number submitLateEw() budgets to.
 		   ⚠️ MIRROR PAIR with ew.getSavedEwAllowance (JS). */
-		public static function getSavedEwAllowance(TacGamedata $gamedata, BaseShip $ship, ?array $detectors = null, ?int $turn = null): int{
+		public static function getSavedEwAllowance(TacGamedata $gamedata, BaseShip $ship, ?array $detectors = null, int|float|null $turn = null): int|float{
 			if ($turn === null) $turn = $gamedata->turn;
 
 			$allowance = self::getDetectorAllowance($gamedata, $ship, $detectors, $turn);

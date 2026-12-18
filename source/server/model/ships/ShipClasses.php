@@ -2077,7 +2077,7 @@ class BaseShip {
         return null;
     }
 
-    public function getSpecialAbilityValue(string $ability, ?array $args = null): int|bool
+    public function getSpecialAbilityValue(string $ability, ?array $args = null): int|float|bool
     {
         $system = $this->getSpecialAbilitySystem($ability);
         if ($system)
@@ -3273,7 +3273,7 @@ class BaseShip {
         return array_sum($affectingSystems);
     }
 
-    private function checkIsValidAffectingSystem(ShipSystem $system, BaseShip $shooter, ?array $pos, int $turn, ShipSystem $weapon): bool{
+    private function checkIsValidAffectingSystem(ShipSystem $system, BaseShip $shooter, ?array $pos, int|float $turn, ShipSystem $weapon): bool{
         if (!($system instanceof DefensiveSystem)) return false; //this isn't a defensive system at all
 
         //If the system was destroyed last turn continue
@@ -3427,7 +3427,7 @@ class BaseShip {
         return 0;
     }
 
-    public function getOEW(BaseShip $target, int|float|null $turn): int{
+    public function getOEW(BaseShip $target, int|float|null $turn): int|float{
 	$totalAmount = 0;
         if ($target instanceof FighterFlight){
             foreach ($this->EW as $EW){

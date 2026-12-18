@@ -77,7 +77,7 @@ class Nebula {
        A bonus halves rounding DOWN (user ruling D4, revised after play-test game 4545: +3 -> +1, +1 -> 0); a
        penalty doubles; 0 stays 0, and null - "cannot fire at this size of target" - stays null.
        ⚠️ MIRROR PAIR with nebula.fireControl (JS). */
-    public static function fireControl(int $fc): int|float|null{
+    public static function fireControl(int|float $fc): int|float|null{
         if ($fc === null) return null;
         if ($fc > 0) return (int)floor($fc / 2);
         return $fc * 2;
@@ -97,7 +97,7 @@ class Nebula {
        getInterceptRating() where the rating is SPENT, never off the stored $intercept: fifteen classes
        override getInterceptRating with a figure of their own (boost levels, a Trek phaser's flat 2, a
        Particle Impeder's 3 + boost) and never read the property. Never below 0. */
-    public static function interceptRating(int $rating): int{
+    public static function interceptRating(int|float $rating): int|float{
         return max(0, $rating - 1);
     }
 

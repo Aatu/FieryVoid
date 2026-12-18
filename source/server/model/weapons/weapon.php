@@ -374,7 +374,7 @@ class Weapon extends ShipSystem
 	public int|float $repairPriority = 5;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
     
 
-    function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc, int|float|string $output = 0)
+    function __construct(int|float|array $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc, int|float|string|null $output = 0)
     {
         parent::__construct($armour, $maxhealth, $powerReq, $output);
 
@@ -414,7 +414,7 @@ class Weapon extends ShipSystem
 	  $multiplier - additional modifier for damage calculation (will be used only if $avgDmg is 0
 	
 	*/
-	public function dynamicScale(int $avgDmg, int|float $multiplier = 1){
+	public function dynamicScale(int|float $avgDmg, int|float $multiplier = 1){
 		$toReturn = 0.15;		
 		if($avgDmg<=0){ //no damage passed - calculate average!
 			$avgDmg = $this->getAvgDamage() * $multiplier;
@@ -690,12 +690,12 @@ class Weapon extends ShipSystem
     }
 	
 	//reimplemented by weapons that have special interaction with shields - eg. SHadow Phasing Pulse Cannon line
-    public function shieldInteractionDefense(BaseShip $target, BaseShip $shooter, ?array $pos, int $turn, ShipSystem $shield, int|float $mod) {
+    public function shieldInteractionDefense(BaseShip $target, BaseShip $shooter, ?array $pos, int|float $turn, ShipSystem $shield, int|float $mod) {
 		return $mod; //default - just return shield value		
 	}
 	
 	//reimplemented by weapons that have special interaction with shields - eg. SHadow Phasing Pulse Cannon line
-    public function shieldInteractionDamage(BaseShip $target, BaseShip $shooter, ?array $pos, int $turn, ShipSystem $shield, int|float $mod) {
+    public function shieldInteractionDamage(BaseShip $target, BaseShip $shooter, ?array $pos, int|float $turn, ShipSystem $shield, int|float $mod) {
 		return $mod; //default - just return shield value		
 	}
 	
@@ -1021,7 +1021,7 @@ class Weapon extends ShipSystem
         return number_format(($fc * 5), 0);
     }
 
-    public function setSystemDataWindow(?int $turn): void
+    public function setSystemDataWindow(int|float|null $turn): void
     {			
 		//re-create damage arrays, so they reflect loading time...
 		foreach ($this->firingModes as $i => $modeName) {

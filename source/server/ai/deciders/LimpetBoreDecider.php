@@ -205,7 +205,7 @@ class LimpetBoreDecider
 
     /* The chance a Limpet's blast (2d10 + 10, armour ignored - ShipSystem::doLimpetBore) destroys a system with $left boxes: the blast
        destroys what it meets in full ("damageDealt >= maxDamage"). */
-    public static function killChance(int $left): int|float
+    public static function killChance(int|float $left): int|float
     {
         $need = (int)$left - 10; //what the 2d10 must reach
         if ($need <= 2) return 1.0;

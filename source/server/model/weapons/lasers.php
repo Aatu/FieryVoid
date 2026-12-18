@@ -9,11 +9,11 @@
         
         public array $firingModes = array( 1 => "Raking");
         
-        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
+        function __construct(int|float $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-		public function setSystemDataWindow(?int $turn): void{
+		public function setSystemDataWindow(int|float|null $turn): void{
 			parent::setSystemDataWindow($turn);
 			if ($this->raking != 10) {//inform about non-standard rake size
 				$this->data["Special"] = "Does ".$this->raking." damage per rake.";
@@ -27,7 +27,7 @@
     class Laser extends Raking{
         public bool $uninterceptable = true;
 				
-		public function setSystemDataWindow(?int $turn): void{
+		public function setSystemDataWindow(int|float|null $turn): void{
 			parent::setSystemDataWindow($turn);
             if (!isset($this->data["Special"])) {
                 $this->data["Special"] = '';
@@ -66,7 +66,7 @@
         private array $sustainedTarget = array(); //To track for next turn which ship was fired at in Sustained Mode and whether it was hit.
         private array $sustainedSystemsHit = array(); //For tracking systems that were hit and how much armour they should be reduced by following turn if hit again.         
     
-        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
+        function __construct(int|float $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 /*
@@ -221,7 +221,7 @@
         }    
 
         // Sustained shots only apply shield damage reduction once.
-        public function shieldInteractionDamage(BaseShip $target, BaseShip $shooter, ?array $pos, int $turn, ShipSystem $shield, int|float $mod): int|float {
+        public function shieldInteractionDamage(BaseShip $target, BaseShip $shooter, ?array $pos, int|float $turn, ShipSystem $shield, int|float $mod): int|float {
             $toReturn = max(0, $mod);
             
             // Ensure sustainedTarget is set and not an empty array before checking its keys
@@ -349,7 +349,7 @@
         }
 */
 
-		function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc, ?int $startArc2 = null, ?int $endArc2 = null){           			
+		function __construct(int $armour, int $maxhealth, int $powerReq, int|float $startArc, int|float $endArc, ?int $startArc2 = null, ?int $endArc2 = null){           			
             if ( $maxhealth == 0 ) $maxhealth = 6;
             if ( $powerReq == 0 ) $powerReq = 6;     
 
@@ -369,7 +369,7 @@
 			return $strippedSystem;
 		}	            
 
-		public function setSystemDataWindow(?int $turn): void{
+		public function setSystemDataWindow(int|float|null $turn): void{
 		parent::setSystemDataWindow($turn);
 			$this->data["Special"] = 'Uninterceptable.';
 			$this->data["Special"] .= '<br>Can also fire in Piercing Mode.';			
@@ -494,11 +494,11 @@
             private array $sustainedTarget = array(); //To track for next turn which ship was fired at in Sustained Mode and whether it was hit.
             private array $sustainedSystemsHit = array(); //For tracking systems that were hit and how much armour they should be reduced by following turn if hit again.             
 
-            function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
+            function __construct(int|float $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc){
                 parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
             }
 
-            public function setSystemDataWindow(?int $turn): void{
+            public function setSystemDataWindow(int|float|null $turn): void{
             parent::setSystemDataWindow($turn);
                 $this->data["Special"] = 'Uninterceptable.';
                 $this->data["Special"] .= '<br>Can also fire in Piercing Mode.';
@@ -652,7 +652,7 @@
             }    
 
             // Sustained shots only apply shield damage reduction once.
-            public function shieldInteractionDamage(BaseShip $target, BaseShip $shooter, ?array $pos, int $turn, ShipSystem $shield, int|float $mod): int|float {
+            public function shieldInteractionDamage(BaseShip $target, BaseShip $shooter, ?array $pos, int|float $turn, ShipSystem $shield, int|float $mod): int|float {
                 $toReturn = max(0, $mod);
                 
                 // Ensure sustainedTarget is set and not an empty array before checking its keys
@@ -715,7 +715,7 @@
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-		public function setSystemDataWindow(?int $turn): void{
+		public function setSystemDataWindow(int|float|null $turn): void{
 		parent::setSystemDataWindow($turn);
 			$this->data["Special"] = 'Uninterceptable.';
 			$this->data["Special"] .= '<br>Can also fire in Piercing Mode.';
@@ -873,7 +873,7 @@
         }    
 
         // Sustained shots only apply shield damage reduction once.
-        public function shieldInteractionDamage(BaseShip $target, BaseShip $shooter, ?array $pos, int $turn, ShipSystem $shield, int|float $mod): int|float {
+        public function shieldInteractionDamage(BaseShip $target, BaseShip $shooter, ?array $pos, int|float $turn, ShipSystem $shield, int|float $mod): int|float {
             $toReturn = max(0, $mod);
             
             // Ensure sustainedTarget is set and not an empty array before checking its keys
@@ -942,7 +942,7 @@
             }
 
 
-            public function setSystemDataWindow(?int $turn): void{
+            public function setSystemDataWindow(int|float|null $turn): void{
             parent::setSystemDataWindow($turn);
                 $this->data["Special"] = 'Uninterceptable. Can fire in Piercing mode.';
 				$this->data["Special"] .= "<br>" . $this->raking . "-point rakes.";
@@ -990,7 +990,7 @@
             }
 
 
-            public function setSystemDataWindow(?int $turn): void{
+            public function setSystemDataWindow(int|float|null $turn): void{
             parent::setSystemDataWindow($turn);
                 $this->data["Special"] = 'Uninterceptable. Can fire in Piercing mode.';
 				$this->data["Special"] .= "<br>" . $this->raking . "-point rakes.";
@@ -1032,7 +1032,7 @@
         public int|float $rangePenalty = 0.5;
         //public $fireControl = array(-5, 3, 3); // fighters, <mediums, <capitals
 
-        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
+        function __construct(int|float $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
@@ -1138,7 +1138,7 @@ class CustomStrikeLaser extends Weapon{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 		
-        public function setSystemDataWindow(?int $turn): void
+        public function setSystemDataWindow(int|float|null $turn): void
         {
             parent::setSystemDataWindow($turn);
 			if (!isset($this->data["Special"])) {
@@ -1220,7 +1220,7 @@ class CustomStrikeLaser extends Weapon{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 		
-		public function setSystemDataWindow(?int $turn): void{
+		public function setSystemDataWindow(int|float|null $turn): void{
 		parent::setSystemDataWindow($turn);
 			$this->data["Special"] = 'Uninterceptable.'; 
 			$this->data["Special"] .= '<br>Cannot penetrate to PRIMARY when hitting outer section.';
@@ -1266,7 +1266,7 @@ class CustomStrikeLaser extends Weapon{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 		
-		public function setSystemDataWindow(?int $turn): void{
+		public function setSystemDataWindow(int|float|null $turn): void{
 		parent::setSystemDataWindow($turn);
 			$this->data["Special"] = 'Uninterceptable.';
 			$this->data["Special"] .= '<br>Cannot penetrate to PRIMARY when hitting outer section.';
@@ -1396,7 +1396,7 @@ class LaserAccelerator extends Laser{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 	    
-		public function setSystemDataWindow(?int $turn): void{
+		public function setSystemDataWindow(int|float|null $turn): void{
 			parent::setSystemDataWindow($turn); 
 			if (!isset($this->data["Special"])) {
 				$this->data["Special"] = '';
@@ -1496,7 +1496,7 @@ class LaserAccelerator extends Laser{
 
         public bool $noOverkill = true;		
 
-        public function getSystemArmourBase(BaseShip $target, ShipSystem $system, TacGamedata $gamedata, FireOrder $fireOrder, array|OffsetCoordinate|null $pos=null): int{ //Maser treats armor as doubled
+        public function getSystemArmourBase(BaseShip $target, ShipSystem $system, TacGamedata $gamedata, FireOrder $fireOrder, array|OffsetCoordinate|null $pos=null): int|float{ //Maser treats armor as doubled
             $armour = parent::getSystemArmourBase($target, $system, $gamedata, $fireOrder, $pos);
             $armour = $armour * 2;
             $armour = max(0,$armour);
@@ -1514,7 +1514,7 @@ class LaserAccelerator extends Laser{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function setSystemDataWindow(?int $turn): void{
+        public function setSystemDataWindow(int|float|null $turn): void{
             //$this->data["Special"] = '<br>Armor counts as double.';
             $this->data["Special"] = "<br>Armor is doubled, and damage from turn of firing doubled for criticals/dropout rolls.";
             $this->data["Special"] .= "<br>Forces a critical roll even if armor is not penetrated.";
@@ -1715,7 +1715,7 @@ class LaserAccelerator extends Laser{
         }    
 
         // Sustained shots only apply shield damage reduction once.
-        public function shieldInteractionDamage(BaseShip $target, BaseShip $shooter, ?array $pos, int $turn, ShipSystem $shield, int|float $mod): int|float {
+        public function shieldInteractionDamage(BaseShip $target, BaseShip $shooter, ?array $pos, int|float $turn, ShipSystem $shield, int|float $mod): int|float {
             $toReturn = max(0, $mod);
             
             // Ensure sustainedTarget is set and not an empty array before checking its keys
@@ -1764,7 +1764,7 @@ class LaserAccelerator extends Laser{
         public string $damageType = "Standard";
         public string $weaponClass = "Laser"; 
 
-		public function setSystemDataWindow(?int $turn): void{
+		public function setSystemDataWindow(int|float|null $turn): void{
 		parent::setSystemDataWindow($turn);
 			$this->data["Special"] = 'Uninterceptable.'; 
 			$this->data["Special"] .= '<br>Cannot penetrate to PRIMARY when hitting outer section.';
@@ -1799,7 +1799,7 @@ class LaserAccelerator extends Laser{
         public $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals 
 
 
-		public function setSystemDataWindow(?int $turn): void{
+		public function setSystemDataWindow(int|float|null $turn): void{
 		parent::setSystemDataWindow($turn);
 			$this->data["Special"] = 'Uninterceptable.'; 
 		}
@@ -1823,7 +1823,7 @@ class UnreliableBattleLaser extends BattleLaser{
 
 	protected $misfire2;
 
-    public function setSystemDataWindow(?int $turn): void{
+    public function setSystemDataWindow(int|float|null $turn): void{
 		parent::setSystemDataWindow($turn);
 		$this->data["Special"] .= "<br>This Battle Laser is prone to misfires."; 
 		$this->data["Special"] .= "<br>10% chance of misfire and doing no damage."; 
@@ -1913,7 +1913,7 @@ class PhotonicPrismBeam extends Weapon {
 		parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
 	}
 
-	public function setSystemDataWindow(?int $turn): void {
+	public function setSystemDataWindow(int|float|null $turn): void {
 		parent::setSystemDataWindow($turn);
 		if (!isset($this->data["Special"])) {
 			$this->data["Special"] = '';
@@ -2062,7 +2062,7 @@ class PhotonicPrismBeam extends Weapon {
             parent::__construct(0, 1, 0, $startArc, $endArc);
         }
 	
-        public function setSystemDataWindow(?int $turn): void{
+        public function setSystemDataWindow(int|float|null $turn): void{
             parent::setSystemDataWindow($turn);
             $this->data["Special"] = "May fire 3 basic shots or combined into one more powerful shot:";
             $this->data["Special"] .= "<br> Individual shots: 1d10+4 damage, -10/hex";

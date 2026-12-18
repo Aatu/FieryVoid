@@ -244,7 +244,7 @@ public function setParentFighter(ShipSystem $fighter): void {
 
 
 
-    function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $output){
+    function __construct(int|float|array $armour, int|float $maxhealth, int|float $powerReq, int|float $output){
         $this->armour = $armour;
         $this->maxhealth = (int)$maxhealth;
         $this->powerReq = (int)$powerReq;
@@ -502,7 +502,7 @@ public function setParentFighter(ShipSystem $fighter): void {
 	}		
 	*/
 
-    public function onConstructed(BaseShip $ship, int $turn, int $phase): void{
+    public function onConstructed(BaseShip $ship, int|float $turn, int $phase): void{
         if($ship->getAdvancedArmor()==true){
             $this->advancedArmor = true;
         }
@@ -1405,7 +1405,7 @@ public function setParentFighter(ShipSystem $fighter): void {
 	    
 	
     
-    public function setSystemDataWindow(int $turn): void{
+    public function setSystemDataWindow(int|float $turn): void{
 		//now with advent of self repair - system ID might get important...
 		$this->data["ID"] = $this->id;
 		
@@ -1574,7 +1574,7 @@ public function setParentFighter(ShipSystem $fighter): void {
         return $total;
     }
 
-    public function getOutput(): int|float|string{        
+    public function getOutput(): int|float|string|null{        
         if ($this->isOfflineOnTurn())
             return 0;
         
@@ -1587,7 +1587,7 @@ public function setParentFighter(ShipSystem $fighter): void {
         return $output;
     }
 
-    public function getOutputWhenOffline(): int{        
+    public function getOutputWhenOffline(): int|float{        
         
         $output = $this->output;
         $output += $this->outputMod; //outputMod negative is negative in itself!

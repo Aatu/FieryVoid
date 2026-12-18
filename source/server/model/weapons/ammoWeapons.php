@@ -29,7 +29,7 @@ class AmmoDirectWeapon extends Weapon{
 
 	protected bool $availableAmmoAlreadySet = false;	
 	
-	private int|ShipSystem|null $ammoMagazine = null; //reference to ammo magazine
+	private int|float|ShipSystem|null $ammoMagazine = null; //reference to ammo magazine
 	private array $ammoClassesUsed = array();
 
 //Matter variables
@@ -45,7 +45,7 @@ class AmmoDirectWeapon extends Weapon{
 	public array $rangePenaltyArray = array(); 		
 		
     //ATYPICAL constructor: takes ammo magazine class and (optionally) information about being fitted to stable platform
-	function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc, ShipSystem $magazine, bool $base=false)
+	function __construct(int|float $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc, ShipSystem $magazine, bool $base=false)
 	{
 		//VERY IMPORTANT: fill $ammoClassesArray (cannot be done as constants!
 		//classes representing POTENTIALLY available ammo - so firing modes are always shown in the same order
@@ -82,11 +82,11 @@ class AmmoDirectWeapon extends Weapon{
 	}
     
 
-    protected function getAmmoMagazine(): int|ShipSystem|null{
+    protected function getAmmoMagazine(): int|float|ShipSystem|null{
         return $this->ammoMagazine;
     }	
 	
-	public function setSystemDataWindow(?int $turn): void{
+	public function setSystemDataWindow(int|float|null $turn): void{
 		parent::setSystemDataWindow($turn);
 		
 		$this->data["Special"] = 'Available firing modes depend on ammo bought as unit enhancements. Ammunition available is tracked by central Ammunition Magazine system.';
@@ -192,7 +192,7 @@ class AmmoDirectWeapon extends Weapon{
 	} 
 
 	//actually use getDamage() method of ammo!
-    public function getDamage($fireOrder): int
+    public function getDamage($fireOrder): int|float
     {
 		$currAmmo = null;
         //find appropriate ammo
@@ -303,7 +303,7 @@ class AmmoHeavyRailGun extends AmmoDirectWeapon{
 		parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc, $magazine); //Parent routines take care of the rest
 	}
 	
-        public function setSystemDataWindow(?int $turn): void{		
+        public function setSystemDataWindow(int|float|null $turn): void{		
 		parent::setSystemDataWindow($turn);	
 			$this->data["Special"] .= '<br>Shell types:';
 			$this->data["Special"] .= "<br> - Flash: Plasma damage, Flash mode.";
@@ -345,7 +345,7 @@ class AmmoMediumRailGun extends AmmoDirectWeapon{
 		parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc, $magazine); //Parent routines take care of the rest
 	}
 	
-        public function setSystemDataWindow(?int $turn): void{		
+        public function setSystemDataWindow(int|float|null $turn): void{		
 		parent::setSystemDataWindow($turn);	
 			$this->data["Special"] .= '<br>Can fire different shells, effects are outlined below:';
 			$this->data["Special"] .= "<br>  - Flash: Deals Plasma damage in Flash mode."; 
@@ -387,7 +387,7 @@ class AmmoLightRailGun extends AmmoDirectWeapon{
 		parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc, $magazine); //Parent routines take care of the rest
 	}
 	
-        public function setSystemDataWindow(?int $turn): void{		
+        public function setSystemDataWindow(int|float|null $turn): void{		
 		parent::setSystemDataWindow($turn);	
 			$this->data["Special"] .= '<br>Can fire different shells, effects are outlined below:';
 			$this->data["Special"] .= "<br>  - Flash: Deals Plasma damage in Flash mode."; 

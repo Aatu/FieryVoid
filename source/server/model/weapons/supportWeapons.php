@@ -33,8 +33,8 @@ class AbbaiShieldProjector extends Weapon implements DefensiveSystem{
     public ?int $startArc = 0;
     public ?int $endArc = 0;
     public bool $defensiveSystem = true;
-    public $tohitPenalty = 0;
-    public $damagePenalty = 0;
+    public int|float|string|null $tohitPenalty = 0;
+    public int|float|string|null $damagePenalty = 0;
     public int|float $rangePenalty = 0;
     public $range = 10; //Let it target double it's effective range.
     public bool $canOffLine = true;    
@@ -116,7 +116,7 @@ class AbbaiShieldProjector extends Weapon implements DefensiveSystem{
         return $output;
     }
 		    		
-    public function setSystemDataWindow(?int $turn): void{
+    public function setSystemDataWindow(int|float|null $turn): void{
         parent::setSystemDataWindow($turn);
 		$damageReduction = $this->output;
 		$profileReduction = $this->output *5;
@@ -291,7 +291,7 @@ class ShieldReinforcement extends Weapon{
 		return $this->getRemainingHealth();
 	}
 		    		
-    public function setSystemDataWindow(?int $turn): void{
+    public function setSystemDataWindow(int|float|null $turn): void{
         parent::setSystemDataWindow($turn);
 		$damageReduction = $this->output;
 		$profileReduction = $this->output *5;
@@ -368,7 +368,7 @@ class ShieldReinforcement extends Weapon{
 	} // end of beforeFiringOrderResolution 
 
 
-	private function reinforceOwnShields(TacGamedata $gamedata, BaseShip $ship, int $usedOutput): void{
+	private function reinforceOwnShields(TacGamedata $gamedata, BaseShip $ship, int|float $usedOutput): void{
 		//Then see what what is left over and reinforce this ship's shields.				
 		$remainingOutput = $this->getCapacity() - $usedOutput;//Deduct amount used on allies from total capacity (e.g. system health).  Front end checks shoudl stop this from being under 0.
 		$remainingOutput = max(0, $remainingOutput);
@@ -571,7 +571,7 @@ class ShadeModulator extends Weapon{
 		);
 
 		    		
-    public function setSystemDataWindow(?int $turn): void{
+    public function setSystemDataWindow(int|float|null $turn): void{
         parent::setSystemDataWindow($turn);
 		$this->data["Special"] = "Four firing modes enhance the Shading Fields of Torvalus allies in the Firing Phase (capacity cost in brackets):";
 		$this->data["Special"] .= "<br> - Blanket Shield: +1 EM shield to allies within 3 hexes (4).";
@@ -794,7 +794,7 @@ class TransverseDrive extends Weapon implements SpecialAbility, DefensiveSystem{
 	private int $baseLoadingTime = 2; //Can be altered by a IncreasedRecharge1 critical, so we need to remember it's base value.
     public bool $ignoresLoS = true;
 
-	public function onConstructed(BaseShip $ship, int $turn, int $phase): void{
+	public function onConstructed(BaseShip $ship, int|float $turn, int $phase): void{
 		parent::onConstructed($ship, $turn, $phase);
 	}
 
@@ -1241,7 +1241,7 @@ class TransverseDrive extends Weapon implements SpecialAbility, DefensiveSystem{
 	}
 
 
-     public function setSystemDataWindow(?int $turn): void{
+     public function setSystemDataWindow(int|float|null $turn): void{
         $this->data["Special"] = "Teleports up to 3 hexes in a straight line in Pre-Firing: select it and choose the destination hex.";
         $this->data["Special"] .= "<br>10% chance to deviate by +/- 60 degrees, and 10% that the jump fails (possibly causing a critical).";
         $this->data["Special"] .= "<br>A damaged Jump Drive can fail catastrophically, as when jumping to hyperspace.";
@@ -1429,7 +1429,7 @@ class GraviticAugmenter extends Weapon  implements SpecialAbility{
 		return $this->linkedOrbital;
 	}
 		    		
-    public function setSystemDataWindow(?int $turn): void{
+    public function setSystemDataWindow(int|float|null $turn): void{
         parent::setSystemDataWindow($turn);
 		$this->data["Special"] = "One firing mode per turn:";
 		$this->data["Special"] .= "<br> - Matter Weapon Enhancement (Initial Orders): friendly matter weapons in arc/range +15% fire control, ALL friendly ballistic weapons +30%; enemy matter/ballistic weapons degraded by the same. Cumulative.";
@@ -1856,7 +1856,7 @@ class FlareGenerator extends Weapon implements DefensiveSystem {
         parent::calculateHitBase($gamedata, $fireOrder);
     }
 
-    public function setSystemDataWindow(?int $turn): void {
+    public function setSystemDataWindow(int|float|null $turn): void {
         parent::setSystemDataWindow($turn);
         if (!isset($this->data["Special"])) {
             $this->data["Special"] = '';

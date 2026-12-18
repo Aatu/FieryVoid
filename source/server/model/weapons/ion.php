@@ -32,7 +32,7 @@ class IonBolt extends Weapon{
 
     }    
 
-    public function getDamage($fireOrder): int{        return Dice::d(6, 3);  }
+    public function getDamage($fireOrder): int|float{        return Dice::d(6, 3);  }
     public function setMinDamage(): void{     $this->minDamage = 3 ;      }
     public function setMaxDamage(): void{     $this->maxDamage = 18 ;      }
 
@@ -155,7 +155,7 @@ class ImprovedIonCannon extends Raking{
             parent::__construct(0, 1, 0, $startArc, $endArc);
         }
         
-        public function setSystemDataWindow(?int $turn): void{
+        public function setSystemDataWindow(int|float|null $turn): void{
             parent::setSystemDataWindow($turn);
             if (!isset($this->data["Special"])) {
                 $this->data["Special"] = '';
@@ -214,7 +214,7 @@ class ImprovedIonCannon extends Raking{
             parent::__construct(0, 1, 0, $startArc, $endArc);
         }
         
-        public function setSystemDataWindow(?int $turn): void{
+        public function setSystemDataWindow(int|float|null $turn): void{
             parent::setSystemDataWindow($turn);
             if (!isset($this->data["Special"])) {
                 $this->data["Special"] = '';
@@ -260,7 +260,7 @@ class ImprovedIonCannon extends Raking{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-        public function setSystemDataWindow(?int $turn): void{
+        public function setSystemDataWindow(int|float|null $turn): void{
             parent::setSystemDataWindow($turn);
             /* Laser class itself marks Uninterceptable
             if (!isset($this->data["Special"])) {

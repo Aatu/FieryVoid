@@ -1255,7 +1255,7 @@ class Officers{
 	}
 
 	/* ceil(pct% of ONE craft), in whole numbers: pointCost is for a standard flight (standardFlight). */
-	public static function craftPrice(BaseShip $flight, int $pct): int{
+	public static function craftPrice(BaseShip $flight, int|float $pct): int{
 		$hundredths = max(0, (int)round($flight->pointCost * 100));
 		$den = 100000 * self::standardFlight($flight);
 		return intdiv($hundredths * self::pctTenths($pct) + $den - 1, $den);
@@ -1613,7 +1613,7 @@ class Officers{
 	/* After the per-system onConstructed loop (structureSystem is filled there) and before
 	   iniativeadded is computed (D5). Replays the officers' moves (Stage 10), derives each officer's
 	   state, then applies the stat changes of every officer serving on $turn, in registry order. */
-	public static function apply(BaseShip $ship, int $turn): void{
+	public static function apply(BaseShip $ship, int|float $turn): void{
 		$list = $ship->getOfficers();
 		if (empty($list)) return;
 		$turn = (int)$turn;
@@ -1697,7 +1697,7 @@ class Officers{
 	   simultaneous fire simultaneous). Out at turn 0 is pre-battle damage: he never serves (§4.9).
 	   Stage 10: and not on a turn he spent moving to another post ("lose their abilities for the rest of
 	   that turn"). ⚠️ MIRROR PAIR with officers.serves (JS). */
-	private static function serves(array $entry, int $turn): bool{
+	private static function serves(array $entry, int|float $turn): bool{
 		if (!empty($entry['transit']) && in_array((int)$turn, $entry['transit'], true)) return false;
 		if ($entry['out'] === null) return true;
 		return ($entry['out'] >= 1) && ($entry['out'] >= (int)$turn);
@@ -1707,7 +1707,7 @@ class Officers{
 	   Leader's frenzy), from the turn after it happened, as his bonuses end then. Not pre-battle damage (out 0: he never came
 	   aboard for this battle), and not a fighter officer who went with his fighter ('moved' - he serves on, elsewhere).
 	   ⚠️ MIRROR PAIR with officers.isLost (JS). */
-	private static function isLost(array $entry, int $turn): bool{
+	private static function isLost(array $entry, int|float $turn): bool{
 		if ($entry['out'] === null || $entry['out'] < 1 || $entry['out'] >= (int)$turn) return false;
 		return $entry['how'] === 'disabled' || $entry['how'] === 'killed';
 	}
@@ -1724,7 +1724,7 @@ class Officers{
 	   on the turn of a move. Its id and post become those of the stay holding $turn - which is how the Matter
 	   Weapons Expert is OFF_MWE at the C&C and OFF_MWEW in a weapon. An order the rules refuse (mayMoveTo)
 	   moves nobody: the client offers only what they allow, and the server checks again before writing. */
-	private static function resolveTransfers(BaseShip $ship, array &$list, int $turn): void{
+	private static function resolveTransfers(BaseShip $ship, array &$list, int|float $turn): void{
 		foreach ($list as $i => $entry){
 			$list[$i]['stays'] = array(array('id' => $entry['id'], 'post' => (int)$entry['post'], 'from' => null, 'to' => null));
 		}
@@ -2079,14 +2079,14 @@ class Officers{
 		return array(array('id' => $entry['id'], 'post' => (int)$entry['post'], 'from' => null, 'to' => null));
 	}
 
-	private static function stayOn(array $entry, int $turn): ?array{
+	private static function stayOn(array $entry, int|float $turn): ?array{
 		foreach (self::staysOf($entry) as $stay){
 			if (self::within($turn, $stay)) return $stay;
 		}
 		return null;
 	}
 
-	private static function within(int $turn, array $stay): bool{
+	private static function within(int|float $turn, array $stay): bool{
 		return ($stay['from'] === null || (int)$turn >= $stay['from']) && ($stay['to'] === null || (int)$turn <= $stay['to']);
 	}
 
@@ -2160,7 +2160,7 @@ class Officers{
 
 	/* Is this officer aboard and serving on $turn (default: the turn this gamedata was loaded at)?
 	   On a hot path, ask behind TacGamedata::$officersPresent. */
-	public static function isActive(BaseShip $ship, string $id, ?int $turn = null): bool{
+	public static function isActive(BaseShip $ship, string $id, int|float|null $turn = null): bool{
 		if ($turn === null) $turn = TacGamedata::$currentTurn;
 		foreach ($ship->getOfficers() as $entry){
 			if ($entry['id'] === $id) return self::serves($entry, $turn);
@@ -2357,7 +2357,7 @@ class Officers{
 	/* Expert Scanner: the EW points he lets the ship hold back for the late window, ON TOP of the EW
 	   Detector ladder (user ruling 2026-10-10) - EW::getDetectorAllowance. The pool clamp, the window
 	   and the write are the detectors' own and need nothing. ⚠️ MIRROR PAIR with officers.savedEwBonus. */
-	public static function savedEwBonus(BaseShip $ship, ?int $turn = null): int|float{
+	public static function savedEwBonus(BaseShip $ship, int|float|null $turn = null): int|float{
 		$scanner = self::isActive($ship, 'OFF_SCAN', $turn) ? 1 : 0;
 		$turn = ($turn === null) ? TacGamedata::$currentTurn : $turn;
 		//Stage 34: an Expert War Leader who anticipated this turn holds back ALL his ship's EW (anticipationEwHold)
@@ -2616,7 +2616,7 @@ class Officers{
 		}
 	}
 
-	private static function spentOn(array $entry, string $ability, int $turn): bool{
+	private static function spentOn(array $entry, string $ability, int|float $turn): bool{
 		return isset($entry['abilities'][$ability]) && (int)$entry['abilities'][$ability] === (int)$turn;
 	}
 
@@ -2899,7 +2899,7 @@ class Officers{
 	}
 
 	//the power a system was boosted by on $turn: its type-2 power entries, as every boostable system counts them
-	private static function boostOn(ShipSystem $system, int $turn): int{
+	private static function boostOn(ShipSystem $system, int|float $turn): int{
 		$boost = 0;
 		foreach ($system->power as $power){
 			if ((int)$power->turn === (int)$turn && (int)$power->type === 2) $boost += (int)$power->amount;
@@ -3238,7 +3238,7 @@ class Officers{
 	   here. Rolled as written - his +1 per die, and Elite Crew's, are for the weapon's own dice. ONCE a turn, on the gun's first
 	   hit: every hit a weapon makes in a turn is resolved in one request on one weapon object (and no Cascor gun hits twice). A hit
 	   on a Chameleon simulacrum alone is rolled but spends nothing (the Laser Technician's rule). */
-	public static function ionBoostDamage(BaseShip $ship, ShipSystem $weapon, BaseShip $target, FireOrder $fireOrder): int{
+	public static function ionBoostDamage(BaseShip $ship, ShipSystem $weapon, BaseShip $target, FireOrder $fireOrder): int|float{
 		if (!self::isIonShot($weapon) || self::scoresFlat($weapon)) return 0;
 		$turn = (int)$fireOrder->turn;
 		if (!self::isActive($ship, 'OFF_ION', $turn)) return 0;
@@ -3451,7 +3451,7 @@ class Officers{
 	/* "When rolling for initiative, this officer's ship rolls the die twice. The player then selects the higher one" - the d100 of
 	   both initiative rolls (Manager::generateIniative and SimultaneousMovementRule::generateIniative), which run on the load of the
 	   turn being rolled for. The second die is thrown only for his ship, so every other ship's roll is the die it always was. */
-	public static function initiativeRoll(BaseShip $ship): int{
+	public static function initiativeRoll(BaseShip $ship): int|float{
 		$roll = Dice::d(100);
 		if (TacGamedata::$officersPresent && self::isActive($ship, 'OFF_ANTI')) $roll = max($roll, Dice::d(100));
 		return $roll;
@@ -3684,7 +3684,7 @@ class Officers{
 	   (round fractions up)": Stealth::isDetectedMovement - FV's one range test for detecting a stealth ship - hands over a detector's range
 	   and its distance and gets them back: a ship's distance SIGNATURE_MASK_HEXES longer, a flight's range halved, rounded up. Server only
 	   (the client's own range forecast is commented out). Behind $officersPresent. */
-	public static function maskSignature(BaseShip $ship, BaseShip $detector, int $detection, int|float $distance, int|float|null $turn): array{
+	public static function maskSignature(BaseShip $ship, BaseShip $detector, int|float $detection, int|float $distance, int|float|null $turn): array{
 		if (!self::isActive($ship, 'OFF_SOFT', $turn)) return array($detection, $distance);
 		if ($detector instanceof FighterFlight) return array((int)ceil($detection / 2), $distance);
 		return array($detection, $distance + self::SIGNATURE_MASK_HEXES);
@@ -4407,7 +4407,7 @@ class Officers{
 	private static $warLeaderAbilities = array('taunt', 'anticipate', 'wrath', 'glory');
 
 	//the index of this ship's Expert War Leader if he serves on $turn, or null
-	private static function warLeaderIndex(BaseShip $ship, int $turn): ?int{
+	private static function warLeaderIndex(BaseShip $ship, int|float $turn): ?int{
 		if ($ship instanceof FighterFlight) return null;
 		foreach ($ship->getOfficers() as $i => $entry){
 			if ($entry['id'] === 'OFF_WLEAD' && self::serves($entry, $turn)) return $i;
@@ -4426,7 +4426,7 @@ class Officers{
 	}
 
 	//Did the War Leader serving on $ship on $turn use $ability on it?
-	private static function warLeaderUsed(BaseShip $ship, string $ability, int $turn): bool{
+	private static function warLeaderUsed(BaseShip $ship, string $ability, int|float $turn): bool{
 		$i = self::warLeaderIndex($ship, $turn);
 		return $i !== null && self::spentOn($ship->getOfficers()[$i], $ability, $turn);
 	}
@@ -4519,7 +4519,7 @@ class Officers{
 	/* His anticipation's EW: "he can wait to determine his ship's (and only his ship's) EW until after his opponents have all announced their
 	   EW" - on the turn he anticipated, the Expert Scanner's late-EW allowance (the user's note) for ALL of it: EW::getSavedEwAllowance clamps
 	   this to what his ship left unspent in Initial Orders, which the Pre-Firing / Firing window may then place (savedEwBonus). */
-	private static function anticipationEwHold(BaseShip $ship, int $turn): int{
+	private static function anticipationEwHold(BaseShip $ship, int|float $turn): int{
 		return self::warLeaderUsed($ship, 'anticipate', $turn) ? self::WARLEADER_EW_HOLD : 0;
 	}
 
@@ -4829,7 +4829,7 @@ class Officers{
 	private static $luckGamedata = null;
 
 	//the index of his ship's Lucky Captain serving on $turn, or null (a C&C officer: never a flight's)
-	private static function luckyIndex(BaseShip $ship, int $turn){
+	private static function luckyIndex(BaseShip $ship, int|float $turn){
 		if ($ship instanceof FighterFlight) return null;
 		foreach ($ship->getOfficers() as $i => $entry){
 			if ($entry['id'] === 'OFF_LUCK' && self::serves($entry, $turn)) return $i;
@@ -4862,7 +4862,7 @@ class Officers{
 	}
 
 	//Did the Lucky Captain serving on $ship on $turn use $ability on it?
-	private static function luckyUsed(BaseShip $ship, string $ability, int $turn): bool{
+	private static function luckyUsed(BaseShip $ship, string $ability, int|float $turn): bool{
 		$i = self::luckyIndex($ship, $turn);
 		return $i !== null && self::spentOn($ship->getOfficers()[$i], $ability, $turn);
 	}
@@ -5103,7 +5103,7 @@ class Officers{
 	/* ⭐ THE TO-HIT d100 OF SHOT $shot OF $fireOrder - asked by every to-hit roll site at a unit (Weapon::fire, and the weapons that roll their own:
 	   the Vortex Disruptor, the Hypergraviton Blaster's first roll). The die planLuckyRolls rolled ahead for it when there is one, else a fresh
 	   Dice::d(100). A die a Sure Shot or Dodge changed spends that feat as it is used, and tells the log. */
-	public static function toHitRoll(FireOrder $fireOrder, int $shot = 0): int{
+	public static function toHitRoll(FireOrder $fireOrder, int $shot = 0): int|float{
 		if (empty(self::$luckRolls)) return Dice::d(100);
 		$key = spl_object_id($fireOrder);
 		if (!isset(self::$luckRolls[$key][$shot])) return Dice::d(100);
@@ -6610,7 +6610,7 @@ class Officers{
 	}
 
 	//his flight's split of $turn's points, array('ob', 'thrust'), or null - its OffShunt note: once written it stands, whatever becomes of him
-	private static function shuntOn(BaseShip $flight, int $turn){
+	private static function shuntOn(BaseShip $flight, int|float $turn){
 		if (!($flight instanceof FighterFlight)) return null;
 		$all = $flight->getElectricianShunts();
 		return isset($all[(int)$turn]) ? $all[(int)$turn] : null;

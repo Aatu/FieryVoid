@@ -289,14 +289,14 @@
 		$this->systems[] = $system;
         }
 
-public function setSystemDataWindow(int $turn): void{
+public function setSystemDataWindow(int|float $turn): void{
     parent::setSystemDataWindow($turn);			
     foreach ($this->systems as $system){
         $system->setSystemDataWindow($turn);	
     }
 }
 		
-		public function onConstructed(BaseShip $ship, int $turn, int $phase): void{
+		public function onConstructed(BaseShip $ship, int|float $turn, int $phase): void{
 			parent::onConstructed($ship, $turn, $phase);	
 			foreach ($this->systems as $system){
 				$system->onConstructed($ship, $turn, $phase);
@@ -402,7 +402,7 @@ throw new Exception("getArmourAdaptive (fighter)! $dmgClass $armour");
         }
     }
 
-    public function getRammingFactor(): int
+    public function getRammingFactor(): int|float
     {
         $dmg = 0;
         $dmg += $this->maxhealth;

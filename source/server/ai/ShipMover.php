@@ -429,7 +429,7 @@ class ShipMover
        manoeuvre"). From now on enumerate() also tries every turn of a SHIP with all the extra thrust it can take
        (SHORTEN_MAX - the page's own rule stops it at a delay of 1), so the search reaches the double turns only a
        shortened delay allows. Off by default: the T1b search is unchanged. A flight pays no extra for a turn. */
-    public function allowShortening(bool $on = true): ShipMover
+    public function allowShortening(int|float|bool $on = true): ShipMover
     {
         $this->shorten = (bool)$on;
         return $this;
@@ -720,7 +720,7 @@ class ShipMover
     }
 
     //How many more hexes the ship must travel before it may turn again (0 = it may turn now).
-    public function turnDelay(): int
+    public function turnDelay(): int|float
     {
         return $this->currentTurnDelay();
     }
@@ -2178,13 +2178,13 @@ class ShipMover
     // =============================================================== turn delay
 
     //calculateCurrentTurndelay
-    private function currentTurnDelay(): int
+    private function currentTurnDelay(): int|float
     {
         return $this->turnDelayAtRow(count($this->rows) - 1);
     }
 
     //calculateTurndelayAtMove: counted backwards from row $index to the last turn made
-    private function turnDelayAtRow(int $index): int
+    private function turnDelayAtRow(int $index): int|float
     {
         if ($index < 0) return 0;
 
@@ -2228,7 +2228,7 @@ class ShipMover
     }
 
     //applyCrewTurnDelay: Poor Crew always adds; Elite Crew shortens a delay that exists, never below 1
-    private function applyCrew(int $delay): int|float
+    private function applyCrew(int|float $delay): int|float
     {
         if ($this->crewMod == 0) return $delay;
         if ($this->crewMod > 0) return $delay + $this->crewMod;

@@ -381,6 +381,20 @@ final class StAssign
         return $a === null || $b === null ? null : $a + $b;
     }
 
+    /** Sure mode (batch 19): a value that may be a float is what breaks an int type, so an unknown part does not hide a
+        float-kinded one: when the union is unknown and some part may be a float, it gives int|float. */
+    private static function mayFloat(?array ...$parts): ?array
+    {
+        foreach ($parts as $p) if ($p !== null && isset($p['float'])) return ['int' => 1, 'float' => 1];
+        return null;
+    }
+
+    private function sureUnion(?array $a, ?array $b, bool $sure): ?array
+    {
+        $u = $this->union($a, $b);
+        return $u === null && $sure ? self::mayFloat($a, $b) : $u;
+    }
+
     /** Kinds of arithmetic on two kind sets ($sure: unknown operands give unknown, not int|float). */
     private static function arith(string $op, ?array $a, ?array $b, bool $sure): ?array
     {
@@ -389,6 +403,7 @@ final class StAssign
             if ($sure) {
                 $known = $a ?? $b;
                 if ($isDiv || ($known !== null && isset($known['float']) && count($known) === 1)) return ['float' => 1];
+                if ($known !== null && isset($known['float'])) return ['int' => 1, 'float' => 1]; // a float-kinded operand: may give a float
                 return null;
             }
             return ['int' => 1, 'float' => 1];
@@ -456,15 +471,16 @@ final class StAssign
             || $e instanceof Expr\BinaryOp\Div || $e instanceof Expr\BinaryOp\Pow) {
             return self::arith(get_class($e), $k($e->left), $k($e->right), $sure);
         }
-        if ($e instanceof Expr\Ternary) return $this->union($e->if === null ? $k($e->cond) : $k($e->if), $k($e->else));
+        if ($e instanceof Expr\Ternary) return $this->sureUnion($e->if === null ? $k($e->cond) : $k($e->if), $k($e->else), $sure);
         if ($e instanceof Expr\BinaryOp\Coalesce) {
             $l = $k($e->left);
             if ($l !== null) unset($l['null']);
-            return $this->union($l, $k($e->right));
+            return $this->sureUnion($l, $k($e->right), $sure);
         }
         if ($e instanceof Expr\Match_) {
-            $out = [];
-            foreach ($e->arms as $arm) { $x = $k($arm->body); if ($x === null) return null; $out += $x; }
+            $out = []; $unknown = false;
+            foreach ($e->arms as $arm) { $x = $k($arm->body); if ($x === null) { if (!$sure) return null; $unknown = true; continue; } $out += $x; }
+            if ($unknown) return self::mayFloat($out);
             return $out;
         }
         if ($e instanceof Expr\Assign || $e instanceof Expr\AssignRef) return $k($e->expr);
@@ -495,13 +511,18 @@ final class StAssign
             if ($e instanceof Expr\NullsafePropertyFetch) $out['null'] = 1;
             return $out ?: null;
         }
-        if ($e instanceof Expr\ArrayDimFetch && $e->dim !== null) return $this->elemKinds($e->var, $ctx, $sure, $depth + 1);
+        if ($e instanceof Expr\ArrayDimFetch && $e->dim !== null) {
+            if ($sure) return self::mayFloat($this->elemKinds($e->var, $ctx, false, $depth + 1)); // sampled: only a possible float counts
+            return $this->elemKinds($e->var, $ctx, $sure, $depth + 1);
+        }
         if ($e instanceof Expr\FuncCall || $e instanceof Expr\MethodCall || $e instanceof Expr\StaticCall || $e instanceof Expr\NullsafeMethodCall) {
             if ($e instanceof Expr\FuncCall && $e->name instanceof Node\Name) {
                 $n = strtolower($e->name->toString());
                 if (in_array($n, ['max', 'min'], true)) {
                     $out = [];
-                    foreach ($e->args as $a) { if (!$a instanceof Node\Arg || $a->unpack) return null; $x = $k($a->value); if ($x === null) return null; $out += $x; }
+                    $unknown = false;
+                    foreach ($e->args as $a) { if (!$a instanceof Node\Arg || $a->unpack) return null; $x = $k($a->value); if ($x === null) { if (!$sure) return null; $unknown = true; continue; } $out += $x; }
+                    if ($unknown) return self::mayFloat($out);
                     return $out ?: null;
                 }
                 if ($n === 'abs') { $x = $e->args ? $k($e->args[0]->value) : null; return $x === null ? ($sure ? null : ['int' => 1, 'float' => 1]) : self::arith('Minus', ['int' => 1], $x, $sure); }
@@ -509,14 +530,26 @@ final class StAssign
             $targets = $this->resolve($e, $ctx);
             if (!$targets) return null;
             $out = [];
+            $mayFloat = false; // sure mode: some target may return a float
             foreach ($targets as $t) {
                 if ($t[0] === 'internal') {
                     $rt = $t[1]->getReturnType();
                     if ($rt === null) return null;
                     $x = $this->kindsOfType((string)$rt);
-                    if ($sure && $x !== null && count($x) > 1) return null; // json_encode string|false: not for sure
+                    if ($sure && $x !== null && count($x) > 1) { // json_encode string|false: not for sure; array_sum int|float may be a float
+                        if (isset($x['float'])) $mayFloat = true; else return null;
+                        continue;
+                    }
                 } elseif ($sure) {
-                    return null; // an own method's type or evidence says what it may return, not what it certainly does
+                    // an own method's type or evidence says what it may return, not what it certainly does; only a
+                    // possible float counts (getDamage(): int|float into an int parameter)
+                    $lc = $t[3] ?? null;
+                    $mlc = strtolower($t[1]->name->toString());
+                    if ($lc !== null && isset($this->retOf["$lc::$mlc"])) $x = $this->kindsOfType($this->retOf["$lc::$mlc"]);
+                    elseif ($lc === null && $t[1]->returnType !== null) $x = $this->kindsOfType(self::typeText($t[1]->returnType));
+                    else $x = $this->fev[$t[2]]['return'] ?? null;
+                    if ($x !== null && isset($x['float'])) $mayFloat = true;
+                    continue;
                 } else {
                     $lc = $t[3] ?? null;
                     $mlc = strtolower($t[1]->name->toString());
@@ -527,6 +560,8 @@ final class StAssign
                 if ($x === null) return null;
                 $out += $x;
             }
+            if ($mayFloat) return ['int' => 1, 'float' => 1];
+            if ($sure && !$out) return null;
             if ($e instanceof Expr\NullsafeMethodCall) $out['null'] = 1;
             return $out;
         }
@@ -602,11 +637,12 @@ final class StAssign
                 }
                 if ($x !== null && $p->default !== null) { $d = $this->kinds($p->default, $ctx, $sure, $depth + 1); $x = $this->union($x, $d); }
             }
-            if ($x === null) { $ok = false; break; }
+            if ($x === null) { if ($sure) { $paramUnk = true; continue; } $ok = false; break; }
             $out += $x;
         }
         if ($ok && $fn instanceof Expr\Closure) foreach ($fn->uses as $u) if ($u->var->name === $name) $ok = false;
-        $walk = function ($n) use (&$walk, &$out, &$ok, $name, $ctx, $sure, $depth) {
+        $unk = $paramUnk ?? false; // sure mode: an assignment of unknown kind (the result is then only a possible float, or unknown)
+        $walk = function ($n) use (&$walk, &$out, &$ok, &$unk, $name, $ctx, $sure, $depth) {
             if (!$ok) return;
             if (is_array($n)) { foreach ($n as $x) $walk($x); return; }
             if (!$n instanceof Node) return;
@@ -614,16 +650,16 @@ final class StAssign
             $isVar = fn($v) => $v instanceof Expr\Variable && $v->name === $name;
             if ($n instanceof Expr\Assign && $isVar($n->var)) {
                 $x = $this->kinds($n->expr, $ctx, $sure, $depth + 1);
-                if ($x === null) { $ok = false; return; }
-                $out += $x;
+                if ($x === null) { if ($sure) $unk = true; else { $ok = false; return; } } // sure: keep looking for a float
+                else $out += $x;
             } elseif (($n instanceof Expr\AssignOp || $n instanceof Expr\AssignRef || $n instanceof Expr\PreInc || $n instanceof Expr\PostInc
                        || $n instanceof Expr\PreDec || $n instanceof Expr\PostDec) && $isVar($n->var)) {
                 if ($n instanceof Expr\AssignOp\Concat) $out['string'] = 1;
                 elseif ($n instanceof Expr\AssignOp\Plus || $n instanceof Expr\AssignOp\Minus || $n instanceof Expr\AssignOp\Mul
                         || $n instanceof Expr\AssignOp\Div || $n instanceof Expr\AssignOp\Pow) {
                     $x = self::arith(get_class($n), $out ?: null, $this->kinds($n->expr, $ctx, $sure, $depth + 1), $sure);
-                    if ($x === null) { $ok = false; return; }
-                    $out += $x;
+                    if ($x === null) { if ($sure) $unk = true; else { $ok = false; return; } }
+                    else $out += $x;
                 } elseif ($n instanceof Expr\PreInc || $n instanceof Expr\PostInc || $n instanceof Expr\PreDec || $n instanceof Expr\PostDec) {
                     if (isset($out['null'])) $out['int'] = 1;
                 } else { $ok = false; return; }
@@ -632,8 +668,9 @@ final class StAssign
             } elseif ($n instanceof Node\Stmt\Foreach_ && ($isVar($n->valueVar) || ($n->keyVar && $isVar($n->keyVar)))) {
                 if ($n->byRef || !$isVar($n->valueVar)) { $ok = false; return; } // a key variable: left unknown
                 $x = $this->elemKinds($n->expr, $ctx, $sure, $depth + 1); // the element kinds of what it walks
-                if ($x === null) { $ok = false; return; }
-                $out += $x;
+                if ($x === null && $sure && ($f = self::mayFloat($this->elemKinds($n->expr, $ctx, false, $depth + 1))) !== null) { $out += $f; $unk = true; }
+                elseif ($x === null) { if ($sure) $unk = true; else { $ok = false; return; } }
+                else $out += $x;
             } elseif ($n instanceof Node\Stmt\Global_ || $n instanceof Node\Stmt\Static_) {
                 foreach ($n instanceof Node\Stmt\Global_ ? $n->vars : $n->vars as $v) if (($v instanceof Expr\Variable && $v->name === $name) || ($v instanceof Node\StaticVar && $v->var->name === $name)) { $ok = false; return; }
             } elseif ($n instanceof Expr\Assign && ($n->var instanceof Expr\List_ || $n->var instanceof Expr\Array_)) {
@@ -646,7 +683,8 @@ final class StAssign
         $walk($fn->getStmts() ?? []);
         // a variable passed to a by-reference parameter of a built-in (preg_match's $m, ...) can take anything
         if ($ok) $ok = !$this->passedByRef($fn, $name, $sure);
-        $res = $ok && $out ? $out : null;
+        $res = $ok && !$unk && $out ? $out : null;
+        if ($res === null && $sure) $res = self::mayFloat($out); // some assignment may give a float, others unknown
         $this->fnCtx[$id] = $res;
         return $res;
     }

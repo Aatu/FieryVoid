@@ -1169,7 +1169,7 @@ class EWDecider
     /* G2 (Hard): what JAM should take off the enemy's Hunter-Killers (HkJamming: d20 + 1 for each point past the first, in the Critical
        phase after this turn's fire - 19+ Control Lost next turn, 21 one craft drops out, 22+ two): for each jammed flight, the chance of
        Control Lost x its ram threat next turn, plus the craft expected to drop out x one craft's threat. */
-    private static function jamWorth(array &$state, array $alloc): int
+    private static function jamWorth(array &$state, array $alloc): int|float
     {
         if (empty($alloc['JAM'])) return 0;
         $worth = 0;

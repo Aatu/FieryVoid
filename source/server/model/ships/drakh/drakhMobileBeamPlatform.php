@@ -93,7 +93,7 @@ class DrakhMobileBeamPlatform extends MediumShip{
     }
 	
 	
-        public function getInitiativebonus(TacGamedata $gamedata): int{
+        public function getInitiativebonus(TacGamedata $gamedata): int|float{
 	    $iniBonus = parent::getInitiativebonus($gamedata);
             //may be boosted by  Raider Controller...
 	    $iniBonus += DrakhRaiderController::getIniBonus($this, $gamedata);

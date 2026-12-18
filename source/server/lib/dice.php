@@ -46,7 +46,7 @@ require_once dirname(__DIR__) . '/lib/random_compat-2.0.2/lib/random.php';
 
         /* Every random_int() of the game rules goes through here (the dice below, hangar escapes): the one seam a test
            can seed. random_int itself cannot be seeded. */
-        public static function randomInt(int $min, int $max): int{
+        public static function randomInt(int $min, int|float $max): int{
             if (self::$seeded === true) return mt_rand($min, $max);
             return random_int($min, $max);
         }
@@ -70,7 +70,7 @@ require_once dirname(__DIR__) . '/lib/random_compat-2.0.2/lib/random.php';
             return $total;
         }
 
-        private static function roll(int $max, int $bonus): int{
+        private static function roll(int|float $max, int $bonus): int|float{
             $roll = self::randomInt(1, $max);
             //min(): the cap is the die's own face value, so a maxed die is never improved.
             if ($bonus > 0) $roll = min($max, $roll + $bonus);
@@ -81,7 +81,7 @@ require_once dirname(__DIR__) . '/lib/random_compat-2.0.2/lib/random.php';
         /* The dice of ONE damage roll, each already rolled (and raised by $perDieBonus): while $extraDie is set and there are two
            or more, one more die of $max is rolled - raised the same way - and the lowest of them all dropped. Returned in the
            order rolled, the extra die last, so a weapon keeping its dice as rakes keeps them in order. Unchanged otherwise. */
-        public static function keepBest(array $rolls, int $max): array{
+        public static function keepBest(array $rolls, int|float $max): array{
             if (self::$extraDie <= 0 || count($rolls) < 2) return $rolls;
             $rolls[] = self::roll($max, (int)self::$perDieBonus);
             unset($rolls[array_search(min($rolls), $rolls)]);

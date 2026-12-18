@@ -112,7 +112,7 @@ class BoostDecider
        null when no enemy gives it a GOOD plain shot (FireDecider::minimumChance). Each enemy is asked with both closing at the speeds they
        have now (PowerDecider::nearer), $lock points of the ship's OEW on it, and a target out of arc as the ship stands at
        AIConfig::BOOST_TURN_SHARE. */
-    private static function shotValues(AIView $view, BaseShip $ship, Weapon $weapon, array $enemies, int $limit, int $lock): array
+    private static function shotValues(AIView $view, BaseShip $ship, Weapon $weapon, array $enemies, int $limit, int $lock): int|float|array|null
     {
         $turn = $view->turn;
         $floor = FireDecider::minimumChance($weapon);
@@ -271,7 +271,7 @@ class BoostDecider
     /* power.js checkBoostValid, for a level of $scanner to be clicked when $levels are already bought and the ship's balance stands at
        $surplus: on a Pak'ma'ra ship with charge in its batteries the reactor's surplus WITHOUT that charge must pay the scanner's rating
        (as boosted so far) plus one - "Power from Plasma Batteries cannot be used to boost sensors". */
-    public static function scannerBoostValid(BaseShip $ship, ShipSystem $scanner, int $turn, int $levels, int $surplus): bool
+    public static function scannerBoostValid(BaseShip $ship, ShipSystem $scanner, int $turn, int $levels, int|float $surplus): bool
     {
         if ($ship->faction !== "Pak'ma'ra Confederacy") return true;
         $battery = self::batteryCharge($ship);

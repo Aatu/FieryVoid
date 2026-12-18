@@ -314,7 +314,7 @@ class ShipDecider
        the thrusters that must pay it); until then only the engine's total (thrustNextTurn), which let a ship with a side thruster
        lost begin and cancel the same turn every turn (self-play 6149, turns 10-35).
        Stage T5f-8: the search stops at $deadline (AIConfig::cpuSeconds) with the plainest plans found so far, and sets $cut. */
-    private static function candidates(ShipMover $mover, bool $shorten = true, bool $extended = false, int|float|null $deadline = null, &$cut = false): array
+    private static function candidates(ShipMover $mover, int|float|bool $shorten = true, bool $extended = false, int|float|null $deadline = null, &$cut = false): array
     {
         if ($mover->staticMode() !== null) return $mover->staticPlans(); //G3: an OSAT's reachable facings (a base's one plan)
         /* Stage T5e: a roll or pivot carried over from last turn may be STOPPED anywhere in the move (a non-gravitic hull

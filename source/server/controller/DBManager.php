@@ -405,7 +405,7 @@ class DBManager
         $stmt->close();
     }
 
-    public function submitAmmo(int $shipid, int $systemid, ?int $gameid, int $firingMode, int $ammoAmount, int $turn): void
+    public function submitAmmo(int $shipid, int $systemid, ?int $gameid, int $firingMode, int|float $ammoAmount, int|float $turn): void
     {
         $stmt = $this->connection->prepare("
             INSERT INTO 
@@ -3243,7 +3243,7 @@ class DBManager
 		$ship->arrivalVia    = ($arrivalvia  === null) ? null : (int)$arrivalvia;
 	}
 
-    public function getTacShips(TacGamedata $gamedata, int $turn, bool $allData = true): void
+    public function getTacShips(TacGamedata $gamedata, int|float $turn, bool $allData = true): void
     {
 
         //$starttime = time();
@@ -3396,7 +3396,7 @@ class DBManager
 */	
 
 
-    private function getIniativeForShips(TacGamedata $gamedata, int $fetchTurn): void
+    private function getIniativeForShips(TacGamedata $gamedata, int|float $fetchTurn): void
     {
         $stmt = $this->connection->prepare(
             "SELECT
@@ -3424,7 +3424,7 @@ class DBManager
     }//endof function getIniativeForShips
 	
 
-    private function getMovesForShips(TacGamedata $gamedata, int $fetchTurn): void
+    private function getMovesForShips(TacGamedata $gamedata, int|float $fetchTurn): void
     {
 
         $stmt = $this->connection->prepare("
@@ -3561,7 +3561,7 @@ class DBManager
     } //endof function getEnhencementsForShip
 	
 	
-    private function getEWForShips(TacGamedata $gamedata, int $fetchTurn): void
+    private function getEWForShips(TacGamedata $gamedata, int|float $fetchTurn): void
     {
 
         $stmt = $this->connection->prepare(
@@ -3596,7 +3596,7 @@ class DBManager
 
  
  
-    private function getDamageForShips(TacGamedata $gamedata, int $fetchTurn): void
+    private function getDamageForShips(TacGamedata $gamedata, int|float $fetchTurn): void
     {
         $damageStmt = $this->connection->prepare(
             "SELECT 
@@ -3628,7 +3628,7 @@ class DBManager
     }
 
 
-    private function getCriticalsForShips(TacGamedata $gamedata, int $fetchTurn): void
+    private function getCriticalsForShips(TacGamedata $gamedata, int|float $fetchTurn): void
     {
         $criticalStmt = $this->connection->prepare(
             "SELECT 
@@ -3727,7 +3727,7 @@ class DBManager
       records (1 offline, 2 boost, 3 overload), so no entries is the normal healthy state that every
       real ship on the board also has. Synthesising anything here would make the phantom the odd one
       out, which is the opposite of the intent.*/
-    private function getChameleonPhantoms(TacGamedata $gamedata, int $fetchTurn): void
+    private function getChameleonPhantoms(TacGamedata $gamedata, int|float $fetchTurn): void
     {
         if (!TacGamedata::$chameleonPresent) return;
 
@@ -3831,7 +3831,7 @@ class DBManager
         $stmt->close();
     }
 
-    private function getPowerForShips(TacGamedata $gamedata, int $fetchTurn): void
+    private function getPowerForShips(TacGamedata $gamedata, int|float $fetchTurn): void
     {
         $powerStmt = $this->connection->prepare(
             "SELECT
@@ -3860,7 +3860,7 @@ class DBManager
     }
 
 
-    public function getSystemDataForShips(TacGamedata $gamedata, int $fetchTurn): void
+    public function getSystemDataForShips(TacGamedata $gamedata, int|float $fetchTurn): void
     {
         // Optmization: Fetch ALL system data up to current turn, ordered by turn ASC.
         // We will then iterate and overwrite the data in a PHP array. 
@@ -4184,7 +4184,7 @@ class DBManager
     }
 
     // Optimized bulk fetcher
-	public function getIndividualNotesForGame(TacGamedata $gamedata, int $turn): array
+	public function getIndividualNotesForGame(TacGamedata $gamedata, int|float $turn): array
 	{
 		$toReturn = array(); // Map shipid -> array of Note objects
 		$stmt = $this->connection->prepare(
@@ -4298,7 +4298,7 @@ class DBManager
 
 
 
-    public function getFireOrdersForShips(TacGamedata $gamedata, int $fetchTurn): void
+    public function getFireOrdersForShips(TacGamedata $gamedata, int|float $fetchTurn): void
     {
         $stmt = $this->connection->prepare(
             "SELECT 
@@ -5335,7 +5335,7 @@ class DBManager
     }
 
     /* Every unit's final hexes this turn, by unit id - what a commit must keep. */
-    public function getMineSweepFinalHexes(int $gameid, int $turn): array
+    public function getMineSweepFinalHexes(int $gameid, int|float $turn): array
     {
         $out = array();
         $stmt = $this->connection->prepare("SELECT shipid, hexes FROM tac_minesweep WHERE gameid = ? AND turn = ?");

@@ -1362,7 +1362,7 @@
 		const GRAV_ROTATE = 'gravRotate';
 
 		//Did the ship rotate its gravitic drive this turn - the -3 to hit (Officers::rotationPenalty)
-		public static function hasGravRotated(BaseShip $ship, int $turn): bool{
+		public static function hasGravRotated(BaseShip $ship, int|float $turn): bool{
 			if (!$ship || !is_array($ship->movement)) return false;
 			foreach ($ship->movement as $move){
 				if ($move->turn == $turn && $move->type == self::GRAV_ROTATE) return true;
@@ -1851,7 +1851,7 @@
 		}//endof canAccelerate()		
 
 		//Called from doStuckEgine() below, which is called from setPreturnMovementStatus above :)
-		public static function sortThrustersAllocations(array $mainThrusters, int $maxThrust): array {
+		public static function sortThrustersAllocations(array $mainThrusters, int|float $maxThrust): array {
 		    $remainingThrust = $maxThrust; // Total thrust to allocate
 		    $allocations = []; // Array to store final thrust allocation
 
@@ -1899,7 +1899,7 @@
 		//Called from setPreturnMovementStatus above if conditions are met.
 		//$engines: the stuck Engine, or an array of them when more than one engine on the hull is stuck this turn.
 		//Only THEIR thrust is used - an engine that is not stuck contributes nothing here and stays the player's to spend.
-		public static function doStuckEngine(BaseShip $ship, array $engines, int $turn, MovementOrder $lastmove): ?MovementOrder {
+		public static function doStuckEngine(BaseShip $ship, array $engines, int|float $turn, MovementOrder $lastmove): ?MovementOrder {
 
 		    $newMovement = null;
 		    if (!is_array($engines)) $engines = array($engines);

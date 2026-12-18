@@ -196,7 +196,7 @@ class BSGMarineAssault extends Weapon{
         public $loadingtime = 2;
         public int $priority = 2; 
 
-		public function setSystemDataWindow(?int $turn): void{
+		public function setSystemDataWindow(int|float|null $turn): void{
 			parent::setSystemDataWindow($turn);
 			$this->data["Special"] = "Simulates marines attacking a system directly.";
 			$this->data["Special"] .= "<br>Must be in same hex as target.";
@@ -244,7 +244,7 @@ class BSGCenturions extends Weapon{
         public $loadingtime = 2;
         public int $priority = 2; 
 
-		public function setSystemDataWindow(?int $turn): void{
+		public function setSystemDataWindow(int|float|null $turn): void{
 			parent::setSystemDataWindow($turn);
 			$this->data["Special"] = "Simulates Centurions attacking a system directly.";
 			$this->data["Special"] .= "<br>Must be in same hex as target.";
@@ -298,7 +298,7 @@ class BSGCenturions extends Weapon{
 
 		public bool $canInterceptUninterceptable = true;
 
-		public function setSystemDataWindow(?int $turn): void{
+		public function setSystemDataWindow(int|float|null $turn): void{
 			parent::setSystemDataWindow($turn);
 			$this->data["Special"] = "Can intercept lasers.";
 			$this->data["Special"] .= "<br>May intercept for friendly units. Must have friendly and enemy unit in arc and have friendly unit within 5 hexes.";
@@ -368,7 +368,7 @@ class BSGCenturions extends Weapon{
         public int|float $rangePenalty = 0.33; //-1/3hex
         public $fireControl = array(null, 3, 4); // fighters, <mediums, <capitals 
 
-		public function setSystemDataWindow(?int $turn): void{
+		public function setSystemDataWindow(int|float|null $turn): void{
 			parent::setSystemDataWindow($turn);
 			$this->data["Special"] .= "<br>Ignores armor, does not overkill.";
 		}
@@ -421,7 +421,7 @@ class BSGCenturions extends Weapon{
         public int|float $rangePenalty = 0.5; //-1/3hex
         public $fireControl = array(null, 2, 3); // fighters, <mediums, <capitals 
 
-		public function setSystemDataWindow(?int $turn): void{
+		public function setSystemDataWindow(int|float|null $turn): void{
 			parent::setSystemDataWindow($turn);
 			$this->data["Special"] .= "<br>Ignores armor, does not overkill.";
 		}
@@ -763,7 +763,7 @@ class SensorSpearFtr extends Weapon{
             parent::__construct(0, 1, 0, $startArc, $endArc);
         }
 	
-    public function setSystemDataWindow(?int $turn): void{
+    public function setSystemDataWindow(int|float|null $turn): void{
 	      parent::setSystemDataWindow($turn);    
 	      $this->data["Special"] = "Does no damage, but weakens target's Sensors (-1d3) rating next turn";  
     }	
@@ -841,7 +841,7 @@ class SensorSpikeFtr extends Weapon{
             parent::__construct(0, 1, 0, $startArc, $endArc);
         }
 	
-    public function setSystemDataWindow(?int $turn): void{
+    public function setSystemDataWindow(int|float|null $turn): void{
 	      parent::setSystemDataWindow($turn);    
 	      $this->data["Special"] = "Does no damage, but weakens target's Sensors (-1d6) rating next turn";  
     }	
@@ -921,7 +921,7 @@ class CommJammerFtr extends Weapon{
             parent::__construct(0, 1, 0, $startArc, $endArc);
         }
 	
-    public function setSystemDataWindow(?int $turn): void{
+    public function setSystemDataWindow(int|float|null $turn): void{
 	      parent::setSystemDataWindow($turn);    
 	      $this->data["Special"] = "Does no damage, but weakens target's Initiative (-1d6) rating next turn.";  
     }	
@@ -1004,19 +1004,19 @@ class BSGMedScattergun extends Pulse{
 	}    
 	
 	
-	public function setSystemDataWindow(?int $turn): void{
+	public function setSystemDataWindow(int|float|null $turn): void{
 		parent::setSystemDataWindow($turn);
 		$this->data["Special"] = 'does always d4 pulses, no grouping bonus';
 	}
 	
     
-	public function rollPulses(int|float|null $turn, int|float $needed, int $rolled): int{
+	public function rollPulses(int|float|null $turn, int|float $needed, int|float $rolled): int|float{
 		$pulses = $this->getPulses($turn); //$this->useDie usually
 		//$pulses+= $this->getExtraPulses($needed, $rolled); //no grouping bonus for this weapon
 		return $pulses;
 	}	
 	
-	public function getDamage($fireOrder): int{        return Dice::d(6,2);   }
+	public function getDamage($fireOrder): int|float{        return Dice::d(6,2);   }
 	public function setMinDamage(): void{     $this->minDamage = 2 ;      }
 	public function setMaxDamage(): void{     $this->maxDamage = 12 ;      }
 } //end of class LightScattergun
@@ -1160,7 +1160,7 @@ class BSGLtKineticEnergyWeaponVA extends Pulse{
         public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
 	public string $weaponClass = "Particle";
 	
-    public function setSystemDataWindow(?int $turn): void{
+    public function setSystemDataWindow(int|float|null $turn): void{
 		parent::setSystemDataWindow($turn);
 		if (!isset($this->data["Special"])) {
 			$this->data["Special"] = '';
@@ -1238,7 +1238,7 @@ class BSGHypergunVA extends Pulse{
         public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
 	public string $weaponClass = "Matter";
 	
-    public function setSystemDataWindow(?int $turn): void{
+    public function setSystemDataWindow(int|float|null $turn): void{
 		parent::setSystemDataWindow($turn);
 		if (!isset($this->data["Special"])) {
 			$this->data["Special"] = '';
@@ -1540,7 +1540,7 @@ class BSGHypergunVA extends Pulse{
 //        public $damageTypeArray = array(1=>"Standard", 2=>"Standard"); //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
  //       public $weaponClassArray = array(1=>'Ballistic', 2=>'Electromagnetic');
 
-		public function setSystemDataWindow(?int $turn): void{
+		public function setSystemDataWindow(int|float|null $turn): void{
 			parent::setSystemDataWindow($turn);
 			$this->data["Special"] = "Standard: 15 damage, no other effect.";
 			$this->data["Special"] .= "<br>Disruption: -1d3 initiative and -1d3 sensors to target.";

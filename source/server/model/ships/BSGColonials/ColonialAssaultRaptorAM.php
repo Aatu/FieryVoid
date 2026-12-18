@@ -91,7 +91,7 @@ class ColonialAssaultRaptorAM extends FighterFlight{
 		}
     }
     
-    public function getInitiativebonus(TacGamedata $gamedata): int{
+    public function getInitiativebonus(TacGamedata $gamedata): int|float{
         $initiativeBonusRet = parent::getInitiativebonus($gamedata);
         
         if($gamedata->turn > 0 && $gamedata->phase >= 0 ){

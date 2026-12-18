@@ -9,7 +9,7 @@ class WeaponLoading
     public int|float|null $loadingtime = null;
     public ?int $firingmode = null;
     
-    public function __construct(int|string|null $loading, int|string|null $extrashots, int|string|null $loadedammo, int|string|null $overloading, int|float|string|null $loadingtime = 0, int|string|null $firingmode = 1)
+    public function __construct(int|float|string $loading, int|string|null $extrashots, int|string|null $loadedammo, int|float|string|null $overloading, int|float|string|null $loadingtime = 0, int|string|null $firingmode = 1)
     {
         $this->loading = (int)$loading;
         $this->extrashots = (int)$extrashots;
@@ -393,12 +393,12 @@ class FireOrder{
         int|float|string|null $turn, 
         $firingmode, 
         int|float $needed = 0, 
-        int $rolled = 0, 
+        int|float $rolled = 0, 
         int|float $shots = 1, 
         int $shotshit = 0, 
         int|float|null $intercepted = 0, 
-        int|string|null $x = 0, 
-        int|string|null $y =0,
+        int|float|string|null $x = 0, 
+        int|float|string|null $y =0,
         ?string $damageclass = null,
         int $resolutionOrder = -1
     ){

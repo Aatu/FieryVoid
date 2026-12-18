@@ -57,7 +57,7 @@ class Torushka extends FighterFlight{
         }
     }
 
-    public function getInitiativebonus(TacGamedata $gamedata): int{
+    public function getInitiativebonus(TacGamedata $gamedata): int|float{
         $initiativeBonusRet = parent::getInitiativebonus($gamedata);
         
         // Check if flightleader is still uninjured and alive

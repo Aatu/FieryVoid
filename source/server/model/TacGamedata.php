@@ -947,7 +947,7 @@ class TacGamedata {
         return null;
     }
     
-    public function getShipsInDistance(BaseShip|OffsetCoordinate $pos, int $dis = 0): array{
+    public function getShipsInDistance(BaseShip|OffsetCoordinate $pos, int|float $dis = 0): array{
 
         if ($pos instanceof BaseShip) {
             $pos = $pos->getHexPos();
