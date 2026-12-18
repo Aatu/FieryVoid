@@ -992,7 +992,7 @@ class FighterFlight extends BaseShip
 
     /*returns calculated ramming factor for fighter (so will never use explosive charge if, say, Delegor or HK is rammed instead of ramming itself!*/
     /*approximate raming factor as Structure + all Armors of example fighter (so always full ramming factor is used, not reduced by damage received) */
-    public function getRammingFactor()
+    public function getRammingFactor(): int
     {
         $dmg = 0;
         $ftr = $this->getSampleFighter();

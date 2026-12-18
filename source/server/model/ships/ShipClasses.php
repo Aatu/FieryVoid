@@ -3120,7 +3120,7 @@ class BaseShip {
 
 	//defensive system that can affect damage dealing - only one (best) such system will be called
 	//call overridden by FighterFlight to get only systems on a fighter actually hit
-	public function getSystemProtectingFromDamage(BaseShip $shooter, array|OffsetCoordinate|null $pos, int|string $turn, ShipSystem $weapon, ShipSystem $systemhit, int|float $expectedDmg, bool $damageWasDealt = false, bool $isUnderShield = false): ?ShipSystem{ //$systemhit actually used by fighter flight
+	public function getSystemProtectingFromDamage(BaseShip $shooter, array|OffsetCoordinate|null $pos, int|string $turn, ShipSystem $weapon, ShipSystem $systemhit, int|float $expectedDmg, int|bool $damageWasDealt = false, bool $isUnderShield = false): ?ShipSystem{ //$systemhit actually used by fighter flight
 		$chosenSystem = null;
 		$chosenValue=0;
 		if($this instanceOf FighterFlight){ //only subsystems of a particular fighter
@@ -3411,7 +3411,7 @@ class BaseShip {
 
     }
 
-    public function getBlanketDEW(string $turn): int{
+    public function getBlanketDEW(int|string $turn): int{
         foreach ($this->EW as $EW){
             if ($EW->type == "BDEW" && $EW->turn == $turn)
                 return $EW->amount;
@@ -4806,7 +4806,7 @@ public function getAllEWExceptDEW($turn){
 	    
 	    /*returns calculated ramming factor for ship (so will never use explosive charge if, say, Delegor or HK is rammed instead of ramming itself!*/
 	    /*approximate raming factor as full Structure of undestroyed sections *110% */
-	public function getRammingFactor(){
+	public function getRammingFactor(): int|float{
 		$structuretotal = 0;
 		$prevturn = max(0,TacGamedata::$currentTurn-1);
 		$activeStructures = $this->getSystemsByName("Structure",true);//list of all Structure blocks (check for being destroyed will come later)

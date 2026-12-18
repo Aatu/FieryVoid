@@ -232,7 +232,7 @@ class EdfExposure
      * statement about the TOTAL, so the roll is not repeated either. On the first turn of an
      * exposure they roll one die like everybody else.
      */
-    private static function accumulate(ShipSystem $system, string $phpclass, int $turn, bool $carry, bool $enormous, int $die): int|float
+    private static function accumulate(?ShipSystem $system, string $phpclass, int $turn, bool $carry, bool $enormous, int $die): int|float
     {
         if (!$system) return 0;
 
@@ -384,7 +384,7 @@ class EdfExposure
        ⚠️ It cannot be left to testCritical: that only runs on a craft DAMAGED this turn
        (criticals.php pass 1 gates on isDamagedOnTurn), so an untouched flight parked in a
        field would never roll at all. */
-    private static function rollDropouts($flight, $consecutive, $gamedata)
+    private static function rollDropouts(BaseShip $flight, int $consecutive, TacGamedata $gamedata): int
     {
         /* Unreachable today - a flight cannot be Enormous - but kept faithful: "limited to the
            first die and do not increase" leaves the BASE 2d10 standing and stops the escalation,
@@ -413,7 +413,7 @@ class EdfExposure
 
     /* The flight's own dropout modifier, taking the conditional per-faction variant into
        account exactly as Fighter::testCritical does (Torvalus and friends). */
-    private static function dropoutBonus($flight, $gamedata)
+    private static function dropoutBonus(BaseShip $flight, TacGamedata $gamedata): int
     {
         if (!method_exists($flight, 'getSpecialDropout')) return 0;
         if ($flight->getSpecialDropout()) return (int)$flight->getDropOutBonusSpecial($gamedata);

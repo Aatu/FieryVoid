@@ -44,7 +44,11 @@ for ($i = 0; $i < count($args); $i++) {
     elseif ($args[$i] === '--report') $reportFile = $args[++$i];
     elseif ($args[$i] === '--check') $check = true;
     elseif ($args[$i] === '--strip') $strip = true;
-    else $targets[] = realpath($args[$i]);
+    else {
+        $t = realpath($args[$i]);
+        if ($t === false) { fwrite(STDERR, "no such file or directory: {$args[$i]}\n"); exit(2); } // false would match every file
+        $targets[] = $t;
+    }
 }
 $isTarget = function (string $file) use ($targets): bool {
     foreach ($targets as $t) if ($file === $t || str_starts_with($file, $t . '/')) return true;
