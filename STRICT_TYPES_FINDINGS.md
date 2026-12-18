@@ -461,3 +461,20 @@ Where the value comes from, as far as the callers show; not fixed. The int|strin
   submit lock (later submits: "Failed to get player lock"; in one process, "Unrecognized phase '4'" after a broken Firing).
   array_diff(-1, [...]) at Manager.php:2635 when activeship is an array and the game's is an int (smoke input; fails on
   the base tree too, an internal function's array parameter).
+
+## Batch 19: tape signatures, possible floats, Manager catches, smoke until clean
+
+- Tape.php: TapeConnection / TapeStatement / TapeResult take mysqli's native signatures (checked with Reflection), so
+  the suites now fail on `real_escape_string(int)` from a strict caller (checked by removing the casts: run.php red).
+  DBManager.php is strict again, with `(string)` at the 14 fire-order real_escape_string arguments. The firing, gamedata
+  and ai-driver fakes are Tape subclasses behind the same TapeConnection, so they are faithful too.
+- assign.php narrow rule counts a possible float (README, batch 19). Fresh collect (/tmp/fvtypes19), --check flagged
+  ~1,600 params/returns, strip + re-apply x5 to 0 (3 ShipMover turn-delay returns/params widened by hand: an
+  oscillating chain). Net +1,176 float members in 91 files.
+- Manager.php: the 9 catch blocks that end a transaction or release a submit lock catch \Throwable (same bodies).
+  The other 25 (log-only or rethrow-only) are unchanged.
+- Smoke rounds (96 games each, ids 991000+): round 1 (before the float rule) 4 typing errors: Nebula::fireControl /
+  interceptRating float, AIView::rollDamage float, BoostDecider::shotValues null - all covered by the re-apply.
+  Round 2: 1 (WeaponLoading $loading null, a batch-18 hand fix lost to the strip; now on ST_SKIP). Rounds 3 and 4: 0.
+- Not typing: 12-17 games per round stay in the lobby because a random catalogue pick costs more than the points
+  ("Fleet too expensive", smoke input). Two games in round 1 "stuck" behind the Nebula TypeError (consequence).

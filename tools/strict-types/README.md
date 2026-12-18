@@ -77,6 +77,20 @@ apply.php and `--check` also read every assignment in source/server (header of a
   Strip + re-apply until `--check` shows 0 (a strip of a family can change what the next run infers).
 `ST_DUMP=1` prints the dynamic-name writes the rule found.
 
+Batch 19 (possible float): in the narrow rule a value that MAY be a float counts, since that is what breaks an int
+type in strict mode (and a lossy float-to-int is an error even in coercive mode): an own call whose native return type
+or return evidence has float, a sampled array element with float, an arithmetic operand that may be a float (with the
+other unknown), and ternary / coalesce / match / max / min / locals where one part may be a float and another is
+unknown all give int|float. Nulls stay narrow (only a certain null counts).
+
+Test stand-ins must have the built-ins' signatures: tests/server/snapshot/Tape.php's TapeConnection / TapeStatement /
+TapeResult declare mysqli's native parameter and return types (from Reflection), so a strict caller passing an int to
+real_escape_string fails in the suites as on a real connection. Every fake connection (firing, gamedata, ai-driver)
+is a Tape subclass under the same TapeConnection.
+
+Smoke-found types the recorded evidence never shows (WeaponLoading::__construct $loading null) are lost by a strip +
+re-apply of their method: put them on ST_SKIP (apply.php) and type them by hand.
+
 ## Write-site evidence (2026-12-18)
 
 instrument.php also wraps every property write in source/server (`=`, compound ops, `=&`, `++`/`--`, element writes,
