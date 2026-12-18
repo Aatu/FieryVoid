@@ -37,7 +37,7 @@ if (function_exists('apcu_store') && $playerid && isset($_GET['gameid'])) {
 // stale/absent key and the optimization silently stops working.
 if (function_exists('apcu_fetch') && isset($_GET['gameid']) && isset($_GET['last_time'])) {
     $prefix = Manager::getCachePrefix();
-    $gameid = $_GET['gameid'];
+    $gameid = (int)$_GET['gameid'];
     $serverTime = apcu_fetch("{$prefix}game_{$gameid}_last_update");
     // Treat "no newer data" with the same 1ms tolerance Manager uses when it
     // compares timestamps (Manager::getTacGamedataJSON: abs(ts - timestamp) < 0.001).
@@ -148,9 +148,9 @@ try {
         if (Features::reachable('cpuOpponent')) AIDriver::run($gameid);
 
     } elseif (isset($_GET["gameid"])) {
-        $gameid     = $_GET["gameid"];
-        $turn       = $_GET["turn"] ?? 0;
-        $phase      = $_GET["phase"] ?? 0;
+        $gameid     = (int)$_GET["gameid"];
+        $turn       = (int)($_GET["turn"] ?? 0);
+        $phase      = (int)($_GET["phase"] ?? 0);
         $activeship = $_GET["activeship"] ?? [];
         $force      = isset($_GET["force"]);
 

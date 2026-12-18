@@ -58,13 +58,51 @@ class DBManager
         $result = array();
 
         while ($row = $answer->fetch_object()) {
-            $result[] = $row;
+            $result[] = self::intColumns($row);
         }
 
         return $result;
     }
 
-    private function insert(string|array|ShipMover $sql): ?string
+    /* Phase B of the strict-types conversion (2026-12-18): integer columns are read as PHP ints.
+       Prepared statements already give ints (mysqlnd's binary protocol); query() uses the text protocol, where
+       every value is a string. MYSQLI_OPT_INT_AND_FLOAT_NATIVE would do the same on a live connection, but the
+       snapshot tapes replay query() rows as the strings that were recorded, with no column types, so the cast is
+       made here, after the fetch, by column name: the names below are int or tinyint in every table that has them
+       (information_schema, 2026-12-18; x, y, type, param and kind are varchar in some table and stay strings, as
+       do DECIMAL columns and computed columns such as COUNT(*) AS n). */
+    private const INT_COLUMNS = [
+            'accesslevel' => true, 'ammo' => true, 'amount' => true, 'armour' => true, 'arrivalturn' => true,
+            'arrivalvia' => true, 'at_initiative' => true, 'bulkbuy' => true, 'calledid' => true,
+            'campaigngameid' => true, 'campaignX' => true, 'campaignY' => true, 'created_by' => true,
+            'creator' => true, 'damage' => true, 'deleted' => true, 'depavailable' => true, 'depheight' => true,
+            'depwidth' => true, 'destroyed' => true, 'discord_verify_expires' => true, 'entry' => true,
+            'facing' => true, 'fireorderid' => true, 'firingmode' => true, 'flightsize' => true, 'gameid' => true,
+            'granted_by' => true, 'heading' => true, 'id' => true, 'in_service_date' => true, 'iniative' => true,
+            'intercepted' => true, 'is_cpu' => true, 'isPublic' => true, 'lastphase' => true, 'lastturn' => true,
+            'latest_version_id' => true, 'listid' => true, 'loggedat' => true, 'messageid' => true, 'needed' => true,
+            'nextpageid' => true, 'numbertaken' => true, 'owner_id' => true, 'phase' => true, 'player_id' => true,
+            'playerid' => true, 'points' => true, 'preturn' => true, 'rating' => true, 'ref' => true,
+            'reinforcement' => true, 'resolutionorder' => true, 'rolled' => true, 'rolling' => true,
+            'savedat' => true, 'shields' => true, 'shipid' => true, 'shooterid' => true, 'shots' => true,
+            'shotshit' => true, 'slot' => true, 'slots' => true, 'speed' => true, 'surrendered' => true,
+            'systemid' => true, 'tacgameid' => true, 'targetid' => true, 'teamid' => true, 'turn' => true,
+            'turnend' => true, 'undestroyed' => true, 'unmodified_iniative' => true, 'userid' => true,
+            'variant_id' => true, 'variantversionid' => true, 'version_no' => true, 'waiting' => true,
+            'weaponid' => true, 'xOffset' => true, 'yOffset' => true,
+    ];
+
+    private static function intColumns(object $row): object
+    {
+        foreach ($row as $name => $value) {
+            if (is_string($value) && isset(self::INT_COLUMNS[$name]) && preg_match('/^-?\d+$/', $value)) {
+                $row->$name = (int)$value;
+            }
+        }
+        return $row;
+    }
+
+    private function insert(string|array|ShipMover $sql): ?int
     {
 
 
@@ -79,7 +117,7 @@ class DBManager
 
     }
 
-    private function getLastInstertID(): ?string
+    private function getLastInstertID(): ?int
     {
         $sql = "select LAST_INSERT_ID() as id";
 
@@ -88,7 +126,7 @@ class DBManager
 
 
         while ($row = $answer->fetch_object()) {
-            return $row->id;
+            return $row->id === null ? null : (int)$row->id;
         }
 
         return null;
@@ -179,7 +217,7 @@ class DBManager
         return $games;
     }
 
-    public function submitShip(int|string|null $gameid, BaseShip $ship, ?int $userid): ?string
+    public function submitShip(int|string|null $gameid, BaseShip $ship, ?int $userid): ?int
     {
 		/*it turned out that empty ship name is plain problematic... force change it to SOMETHING!*/
 		if($ship->name == ''){

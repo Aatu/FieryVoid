@@ -211,7 +211,11 @@ Faction dirs run in 8 processes (`-jN`; `-j1` inline): about 2.5 s, fixtures `ga
 
 `FV_SNAPSHOT_ROOT` points the suites at another tree with the same `source/` layout. The strict-types conversion
 records new snapshots from the code before any typing (`tools/strict-types/base.sh`; base.sh extracts only
-`source/server`, so add the autoloader: `git archive 8d3960b09 source/autoload.php | tar x -C tools/strict-types/base`):
+`source/server`, so add the autoloader: `git archive 6bf6f02d4 source/autoload.php | tar x -C tools/strict-types/base`).
+Since Phase B (2026-12-18) the base is branch aava-php-base-casts, 6bf6f02d4: the original 8d3960b09 plus only the
+integer DB column casts (DBManager::query, LAST_INSERT_ID, the entry scripts' gameid / turn / phase). Re-recording
+all four suites from it changed no snapshot byte: the replies go through JSON_NUMERIC_CHECK and the tapes keep
+parameters as strings, so the casts show only inside the server (the evidence's int|string members):
 
     docker exec -e FV_SNAPSHOT_ROOT=/usr/src/current/tools/strict-types/base -w /usr/src/current fieryvoid-php-1 \
         php tests/server/snapshot/gamedata.php --update
