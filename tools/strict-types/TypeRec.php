@@ -59,10 +59,22 @@ final class TypeRec
         $e = &self::$f[$key];
         if ($e === null) $e = ['c' => 0, 'p' => [], 'r' => []];
         $e['c']++;
+        $cf = null;
         foreach ($args as $i => $v) {
             $t = self::t($v);
             $e['p'][$i][$t] = ($e['p'][$i][$t] ?? 0) + 1;
             if ($t === 'array') foreach (self::el($v) as $k => $_) $e['pe'][$i][$k] = 1;
+            elseif ($t === 'int' || $t === 'float' || $t === 'string' || $t === 'numstr' || $t === 'bool') {
+                // scalar argument kinds per CALLER file (strict_types is decided by the file a call is made from);
+                // a call from a built-in (callback) has no file: '-'
+                if ($cf === null) {
+                    $bt = debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 2);
+                    $file = $bt[1]['file'] ?? null;
+                    $cf = $file === null ? '-' : (($q = strpos($file, '/source/')) !== false ? substr($file, $q + 1)
+                        : (($q = strpos($file, '/tests/')) !== false ? substr($file, $q + 1) : basename($file)));
+                }
+                $e['cf'][$cf][$i][$t] = 1;
+            }
         }
         if ($self !== null) {
             $id = spl_object_id($self);
