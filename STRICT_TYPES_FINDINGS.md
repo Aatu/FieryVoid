@@ -150,6 +150,20 @@ Progress is counted by `php scripts/untyped-count.php` (add `--files` for a per-
   generateIndividualNotes, ...) stay untyped until the faction files are in the same run, and every override needs
   evidence; the Phase interface (own interfaces are skipped by the applier).
 
+## Batch 7: ai, own interfaces
+
+- ai/: evidence reach 95 / 930 methods (10%) before; tools/strict-types/ai-driver.php (collect only) plays the
+  deciders on the 93 recorded submit steps: 601 / 930 (65%). Typed 645 params, 546 returns, 46 void, 81
+  properties. Still unreached: AIDriver, AISeats, AIBenchmark, FleetComposer (game setup / DB driving), BoardingRules,
+  Gravity Net / Gravitic Shifter / Boost / Limpet deciders (no recorded game has those weapons or boarding).
+- The deciders' evidence contradicted 3 earlier types, stripped and re-applied: EW::getBlanketDEW / getSupportedDEW
+  return int|float (was int), Weapon::getMeteorDefenceOrder `$turn` int|string (was string).
+- Own interfaces (Phase, SpecialAbility, DefensiveSystem, EdfSource) are now part of the hierarchy; before, every
+  method of a class implementing one was skipped. Phase::advance got `: void` (all six phases agree); EdfSource
+  getEdfRadius / isEdfActive `?int $turn` with int / bool returns. Re-applied Phase, model/*.php, systems, weapons:
+  176 params, 124 returns, 358 void, 428 properties (mostly ShipSystem / Weapon members now unblocked).
+- Nothing dropped: three suites, ai-driver, `php -l`, static generation green; re-collect `--check` 0 contradicted.
+
 ## int|string members (numeric strings next to ints), for an (int) at the source before Phase B
 
 Where the value comes from, as far as the callers show; not fixed. The int|string type keeps each value as it is.

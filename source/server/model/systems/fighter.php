@@ -106,7 +106,7 @@
 		   rammed through its front (ramProwFactor). PROTECTED for $crewQuality's reason: a public default would put a dead
 		   key on every craft of every static blueprint. */
 		const RAM_PROW_ARMOUR = 2;
-		protected $ramProw = false;
+		protected bool $ramProw = false;
 
 		public function fitRamProw(): void{
 			$this->ramProw = true;

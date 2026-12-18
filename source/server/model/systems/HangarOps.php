@@ -4116,13 +4116,13 @@ class HangarOps {
 	/* Total reload points spent across this carrier's lifetime. Read from
 	 * the primary (first) hangar's $reloadPoolSpent field, which is
 	 * persisted via the hangarOrdReserve note in generateIndividualNotes. */
-	public static function reloadPoolSpent($carrier){
+	public static function reloadPoolSpent(BaseShip $carrier): int{
 		$primary = self::primaryHangar($carrier);
 		if (!$primary) return 0;
 		return max(0, (int)$primary->reloadPoolSpent);
 	}
 
-	public static function reloadPoolRemaining($carrier){
+	public static function reloadPoolRemaining(BaseShip $carrier): int{
 		return max(0, self::reloadPoolCapacity($carrier) - self::reloadPoolSpent($carrier));
 	}
 

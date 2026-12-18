@@ -860,7 +860,7 @@ class SuperHeavyMolecularDisruptor extends Raking
 		public bool $specialHitChanceCalculation	= true;	 //To update targeting tooltip in Front End               	
 
 		//Slicers are usually THE weapons of Shadow ships - hence higher repair priority
-		public $repairPriority = 6;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
+		public int $repairPriority = 6;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
         protected bool $overrideCallingRestrictions = true;
 
         /* --- Slicer damage allocation -------------------------------------------------

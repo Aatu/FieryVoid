@@ -1169,7 +1169,7 @@ class PakmaraPlasmaWeb extends Weapon implements DefensiveSystem{
     public $animation = "ball";
     public $animationColor = array(75, 250, 90);    	
     public $animationExplosionScale = 0.5;
-	public $noProjectile = true; //Marker for front end to make projectile invisible for weapons that shouldn't have one.  
+	public bool $noProjectile = true; //Marker for front end to make projectile invisible for weapons that shouldn't have one.  
 
     public $ballistic = false;
     public $hextarget = true;
@@ -1195,8 +1195,8 @@ class PakmaraPlasmaWeb extends Weapon implements DefensiveSystem{
     public $loadingtime = 1;
     public $intercept = 0; 
 
-	public $tohitPenalty = 0;
-	public $damagePenalty = 0;        
+	public int $tohitPenalty = 0;
+	public int $damagePenalty = 0;        
          		
 	public $range = 100;
     public $rangeArray = array(1=>100, 2=>3); //range is essentially unlimited for Defensive, but limited for Offensive.
@@ -1232,12 +1232,12 @@ class PakmaraPlasmaWeb extends Weapon implements DefensiveSystem{
     }
 
 	//Defensive system functions
-	public function getDefensiveType()
+	public function getDefensiveType(): string
     {
         return "Shield";
     }
     
-	public function getDefensiveHitChangeMod($target, $shooter, $pos, $turn, $weapon) {
+	public function getDefensiveHitChangeMod($target, $shooter, $pos, $turn, $weapon): int {
 	    // Variable initialization
 	    $output = 0;
 	    $targetpos = null;
@@ -1269,7 +1269,7 @@ class PakmaraPlasmaWeb extends Weapon implements DefensiveSystem{
 	} // End of getDefensiveHitChangeMod
 
 
-	public function getDefensiveDamageMod($target, $shooter, $pos, $turn, $weapon) {
+	public function getDefensiveDamageMod($target, $shooter, $pos, $turn, $weapon): int {
 
 	    // Variable initialization
 	    $output = 0;
@@ -1307,7 +1307,7 @@ class PakmaraPlasmaWeb extends Weapon implements DefensiveSystem{
 	} // End of getDefensiveDamageMod
 			
 
-    public function beforePreFiringOrderResolution($gamedata){
+    public function beforePreFiringOrderResolution($gamedata): void{
     	
 		//Start by checking for Ballistic fireOrder, if there isn't one there's no need to do anything!
 		$firingOrders = $this->getFireOrders($gamedata->turn);
@@ -1413,7 +1413,7 @@ class PakmaraPlasmaWeb extends Weapon implements DefensiveSystem{
 	} // end of checkForValidTargets
 
 
-	private function createFireOrders($targetFighters, $thisShip, $gamedata, $cloudFireOrder){
+	private function createFireOrders($targetFighters, $thisShip, $gamedata, $cloudFireOrder): void{
 
 		foreach ($targetFighters as $target) {
 
@@ -1478,7 +1478,7 @@ class PakmaraPlasmaWeb extends Weapon implements DefensiveSystem{
 	}//End of createFireOrders()	
 
 
-	public function calculateHitBase($gamedata, $fireOrder)
+	public function calculateHitBase($gamedata, $fireOrder): void
 	{
 		if($fireOrder->damageclass == 'PersistentEffectPlasma') return; //Don't resolve hit resolution for cloud markers or fighter hits.
 			
@@ -1504,7 +1504,7 @@ class PakmaraPlasmaWeb extends Weapon implements DefensiveSystem{
 	}		
 		
 		
-	public function fire($gamedata, $fireOrder){
+	public function fire($gamedata, $fireOrder): void{
 		/* Defensive fire is resolved again (plans/GROUPED_REPLAY_EFFECTS_PLAN.md, 2026-12-13): the replay now plays every
 		   Defensive web of the turn ONCE, together and without camera moves, and the combat log prints them as ONE entry -
 		   so they no longer clog the replay. It used to return here unresolved (rolled 0), which hid it from both.
@@ -1586,7 +1586,7 @@ class PakmaraPlasmaWeb extends Weapon implements DefensiveSystem{
 	
 	//and now actual damage dealing for Offensive Mode - and we already know fighter is hit (fire()) doesn't pass anything else)
 	//source hex will be taken from firing unit, damage will be individually rolled for each fighter hit
-	public function AOEdamage($target, $shooter, $fireOrder, $gamedata){
+	public function AOEdamage($target, $shooter, $fireOrder, $gamedata): void{
 
 		$coordinatesKey = $fireOrder->x . ',' . $fireOrder->y; // This will be the key for the array
 	
@@ -1626,7 +1626,7 @@ class PakmaraPlasmaWeb extends Weapon implements DefensiveSystem{
 	}//endof AOEdamage()
 	
 		
-        public function setSystemDataWindow($turn){
+        public function setSystemDataWindow($turn): void{
             parent::setSystemDataWindow($turn);
 			if (!isset($this->data["Special"])) {
 				$this->data["Special"] = '';
@@ -1641,7 +1641,7 @@ class PakmaraPlasmaWeb extends Weapon implements DefensiveSystem{
 	 }
 
 
-	private function getBoostLevel($turn){
+	private function getBoostLevel(int $turn): int{
 		$boostLevel = 0;
 		foreach ($this->power as $i){
 				if ($i->turn != $turn) continue;
@@ -1653,7 +1653,7 @@ class PakmaraPlasmaWeb extends Weapon implements DefensiveSystem{
 	}
 	
 
-   public function generateIndividualNotes($gameData, $dbManager){ //dbManager is necessary for Initial phase only
+   public function generateIndividualNotes($gameData, $dbManager): void{ //dbManager is necessary for Initial phase only
 		$ship = $this->getUnit();
 		
 		switch($gameData->phase){
@@ -1688,7 +1688,7 @@ class PakmaraPlasmaWeb extends Weapon implements DefensiveSystem{
 	} //endof function generateIndividualNotes
 	
 
-	public function onIndividualNotesLoaded($gamedata)
+	public function onIndividualNotesLoaded($gamedata): void
 	{
 	    $ship = $this->getUnit();
 	    $xCoordinate = null;
@@ -1766,7 +1766,7 @@ class PakmaraPlasmaWeb extends Weapon implements DefensiveSystem{
         	}
 		}
 
-		public function setMinDamage(){
+		public function setMinDamage(): void{
 				switch($this->firingMode){
 						case 1:
 								$this->minDamage = 0;
@@ -1778,7 +1778,7 @@ class PakmaraPlasmaWeb extends Weapon implements DefensiveSystem{
 				$this->minDamageArray[$this->firingMode] = $this->minDamage;
 		}							
 		
-		public function setMaxDamage(){
+		public function setMaxDamage(): void{
 				switch($this->firingMode){
 						case 1:
 								$this->maxDamage = 0;
@@ -1791,7 +1791,7 @@ class PakmaraPlasmaWeb extends Weapon implements DefensiveSystem{
 		}
 
 
-    public function stripForJson() {
+    public function stripForJson(): stdClass {
             $strippedSystem = parent::stripForJson();    
             $strippedSystem->autoHit = $this->autoHit;
 			$strippedSystem->noProjectile = $this->noProjectile;                                                   

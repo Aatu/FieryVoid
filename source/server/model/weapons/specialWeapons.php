@@ -1537,7 +1537,7 @@ class SparkField extends Weapon implements DefensiveSystem{
 		public $animationColor = array(165, 165, 255);
         public $animationExplosionScale = 2;
 //      public $animationExplosionType = "AoE";
-		public $noProjectile = true; //Marker for front end to make projectile invisible for weapons that shouldn't have one.          
+		public bool $noProjectile = true; //Marker for front end to make projectile invisible for weapons that shouldn't have one.          
         //public $explosionColor = array(165, 165, 255);
         //public $projectilespeed = 20;
         //public $animationWidth = 1;
@@ -1566,8 +1566,8 @@ class SparkField extends Weapon implements DefensiveSystem{
 	public $weaponClass = "Electromagnetic"; //(first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!
     	public $firingModes = array( 1 => "Spark Field"); //just a convenient name for firing mode
 	public $hextarget = true;
-	public $tohitPenalty = 0;
-	public $damagePenalty = 0;
+	public int $tohitPenalty = 0;
+	public int $damagePenalty = 0;
 	
 	protected array $targetList = array(); //weapon will hit units on this list rather than target from firing order; filled by SparkFieldHandler!
 	private int $damageMod = 0;
@@ -1578,16 +1578,16 @@ class SparkField extends Weapon implements DefensiveSystem{
 	
 	
 	
-	public function addTarget($newTarget){
+	public function addTarget(BaseShip $newTarget): void{
 		$this->targetList[] = $newTarget;
 	}
 	//(2026-11-28) emptied by the handler before it fills the list for a turn
-	public function resetTargets(){
+	public function resetTargets(): void{
 		$this->targetList = array();
 	}
 
 	
-	    public function setSystemDataWindow($turn){
+	    public function setSystemDataWindow($turn): void{
 		    $boostlevel = $this->getBoostLevel($turn);
 		    $this->minDamage = 2-$boostlevel;
 		    $this->maxDamage = 7-$boostlevel;
@@ -1613,14 +1613,14 @@ class SparkField extends Weapon implements DefensiveSystem{
 	
 	
 	
-	public function getAoE($turn){
+	public function getAoE(int $turn): int{
 		$boostlevel = $this->getBoostLevel($turn);
 		$aoe = $this->baseOutput +(2*$boostlevel);
 		return $aoe;
 	}
 	
 	
-	public function calculateHitBase($gamedata, $fireOrder){
+	public function calculateHitBase($gamedata, $fireOrder): void{
 		//parent::calculateHitBase($gamedata, $fireOrder);
 	        $fireOrder->updated = true;
 		$fireOrder->chosenLocation = 0;//so it's recalculated later every time! - as location chosen here is completely incorrect for target 
@@ -1629,7 +1629,7 @@ class SparkField extends Weapon implements DefensiveSystem{
 		$fireOrder->pubnotes = "<br>Spark Field damages all units within " . $range . " hexes.";
 	}
 	
-	public function fire($gamedata, $fireOrder){
+	public function fire($gamedata, $fireOrder): void{
 		//parent::fire($gamedata, $fireOrder);
 		//actually fire at units from target list - and fill fire order data appropriately
 		$shooter = $gamedata->getShipById($fireOrder->shooterid);
@@ -1646,11 +1646,11 @@ class SparkField extends Weapon implements DefensiveSystem{
 		$fireOrder->resolutionOrder = TacGamedata::$lastFiringResolutionNo;//mark order in which firing was handled!
 	}
 	
-	public function calculateBoostLevel($turn){
+	public function calculateBoostLevel(int $turn): void{
 		$this->boostlevel = $this->getBoostLevel($turn);
 	}
 	
-        private function getBoostLevel($turn){
+        private function getBoostLevel(int $turn): int{
             $boostLevel = 0;
             foreach ($this->power as $i){
                     if ($i->turn != $turn)
@@ -1664,7 +1664,7 @@ class SparkField extends Weapon implements DefensiveSystem{
 	
 	
 	//find units in range (other than self), create attacks vs them
-	public function beforeFiringOrderResolution($gamedata){
+	public function beforeFiringOrderResolution($gamedata): void{
 		$ship = $this->getUnit();
 		$deployTurn = $ship->getTurnDeployed($gamedata);		
 		if($deployTurn > $gamedata->turn) return;  //Ship not deployed yet, don't fire weapon!
@@ -1674,7 +1674,7 @@ class SparkField extends Weapon implements DefensiveSystem{
 	}
 	
 	
-	protected function beforeDamage($target, $shooter, $fireOrder, $pos, $gamedata){
+	protected function beforeDamage($target, $shooter, $fireOrder, $pos, $gamedata): void{
 		if (!($target instanceof FighterFlight)){ //ship - as usual
 			$damage = $this->getFinalDamage($shooter, $target, $pos, $gamedata, $fireOrder);
 			//an Expert Surge Officer aboard the target: "any spark field affecting the ship reduces its damage by 1 point" (OFFICERS_PLAN.md §9.22)
@@ -1695,7 +1695,7 @@ class SparkField extends Weapon implements DefensiveSystem{
 	}	
 
 
-	public function beforeDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){
+	public function beforeDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder): int|float{
 		$dmgToReturn = $damage;
 		if ($system instanceof Structure) $dmgToReturn = 0; //will not harm Structure!
 		return $dmgToReturn;
@@ -1720,7 +1720,7 @@ class SparkField extends Weapon implements DefensiveSystem{
 	}
 	
 	// ignore armor; advanced armor halves effect (due to weapon being Electromagnetic)
-	public function getSystemArmourBase($target, $system, $gamedata, $fireOrder, $pos = null){
+	public function getSystemArmourBase($target, $system, $gamedata, $fireOrder, $pos = null): int{
 		if ($system->advancedArmor){
 			$returnArmour = parent::getSystemArmourBase($target, $system, $gamedata, $fireOrder, $pos);
 			$returnArmour = floor($returnArmour/2);
@@ -1731,7 +1731,7 @@ class SparkField extends Weapon implements DefensiveSystem{
 	}
 	
 
-	public function onConstructed($ship, $turn, $phase){
+	public function onConstructed($ship, $turn, $phase): void{
 		parent::onConstructed($ship, $turn, $phase);
 		$this->tohitPenalty = $this->getOutput();
 		$this->damagePenalty = 0;
@@ -1749,7 +1749,7 @@ class SparkField extends Weapon implements DefensiveSystem{
 	{
 		return "SparkCurtain";
 	}    
-	public function getOutput(){
+	public function getOutput(): int{
 		$output = 0;
 		if($this->output == 0) return 0; //if base output is not enhanced this means there is no effect
 		foreach ($this->power as $power){
@@ -1762,17 +1762,17 @@ class SparkField extends Weapon implements DefensiveSystem{
 	}    
 	
 	
-	public function getDamage($fireOrder){        
+	public function getDamage($fireOrder): int{        
 		$damageRolled = Dice::d(6, 1)+1 + $this->damageMod; //damageMod is for Mine version, which is set at 1d6 and can't be boosted.
 		$boostlevel = $this->getBoostLevel($fireOrder->turn);
 		$damageRolled -= $boostlevel; //-1 per level of boost
 		$damageRolled = max(0,$damageRolled); //cannot do less than 0	
 		return $damageRolled;   
 	}
-        public function setMinDamage(){    
+        public function setMinDamage(): void{    
 		$this->minDamage = 2 + $this->damageMod ;	      		
 	}
-        public function setMaxDamage(){   
+        public function setMaxDamage(): void{   
 		$this->maxDamage = 7 + $this->damageMod ;	    
 	}	
 
@@ -2460,14 +2460,14 @@ class RammingAttack extends Weapon{
 	public $name = "RammingAttack";
 	public $displayName = "Ramming Attack";
 	public $iconPath = "RammingAttack.png";
-	public $isTargetable = false; //cannot be targeted ever!
-	protected $doCountForCombatValue = false; //don't count when estimating remaining combat value - this is an ability rather than actual system
+	public bool $isTargetable = false; //cannot be targeted ever!
+	protected bool $doCountForCombatValue = false; //don't count when estimating remaining combat value - this is an ability rather than actual system
 	
 	//animation irrelevant really (range 0), but needs to be fast!
 	public $animation = "trail";
 	public $animationColor =  array(1, 1, 1);
 	public $animationExplosionScale = 0.1; //very small bolt; explosion itself is scaled by damage done anyway!
-	public $noProjectile = true; //Marker for front end to make projectile invisible for weapons that shouldn't have one. 
+	public bool $noProjectile = true; //Marker for front end to make projectile invisible for weapons that shouldn't have one. 
 	/*
 	public $projectilespeed = 24;
 	public $animationWidth = 1;
@@ -4292,7 +4292,7 @@ class VortexDisruptor extends Weapon{
 
 
 	//in pickup play it's essentially a power source - and Shadows don't have all that much use for extra power. Very low repair priority,although maybe above Hangars ;)
-	public $repairPriority = 2;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
+	public int $repairPriority = 2;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
 
 
 	public function setSystemDataWindow($turn): void{
@@ -4803,7 +4803,7 @@ class ShadowFighterBomb extends Weapon{
 
 	// Auto-discovered by game.php to preload the flight blueprint into staticShips
 	// so the client has its full definition when the bomb spawns a flight mid-game.
-	public $spawnableClasses = array('ShadowMediumFighterFlight');
+	public array $spawnableClasses = array('ShadowMediumFighterFlight');
 
 	public $damageType = "Standard"; //irrelevant — bomb does no damage
 	public $weaponClass = "Ballistic";
@@ -4829,7 +4829,7 @@ class ShadowFighterBomb extends Weapon{
 	);
 
 	//Self-repair: a hangar-adjacent system, low priority (matches VortexDisruptor).
-	public $repairPriority = 2;
+	public int $repairPriority = 2;
 
 	//Stage S (multi-bay): which ShadowHangar this bomb serves. A carrier with SEVERAL
 	//arc-keyed bays (shadowRegenBaseBomb) gives each its own bomb; the bomb launches/drains
@@ -5928,7 +5928,7 @@ class VorlonLightningGun extends Weapon{
 	//plain displayName, which is why the Dreadnought's "31:Lightning Cannon" works and the Strike
 	//Cruiser's "31:Lightning Gun" did not. Same fix as the Kirishiac Orbital: a stable chart alias.
 	//The 'Lightning Gun' TAG added in the constructor is unaffected - TAG: entries keep working.
-	public $hitChartName = "Lightning Gun";
+	public ?string $hitChartName = "Lightning Gun";
 
 	public $animation = "laser";
 	public $animationColor = array(195, 235, 195);
@@ -5937,7 +5937,7 @@ class VorlonLightningGun extends Weapon{
 	public bool $isCombined = false;
 	public bool $alreadyConsidered = false;
 
-	private $pairing = null;
+	private ?string $pairing = null;
 	private ?ShipSystem $mirror= null;
 	
 	public $loadingtime = 1;
@@ -6277,14 +6277,14 @@ class VorlonLightningGun2 extends Weapon{
 	public $uninterceptable = true; //Lightning Cannon is uninterceptable
 	public $intercept = 4; //intercept rating -4
 
-	public $repairPriority = 0; // As a mirrored system, this should never be repaired
+	public int $repairPriority = 0; // As a mirrored system, this should never be repaired
 	
 		//Should never be targeted or counted for CV.	
-		protected $doCountForCombatValue = false;
-		public $isPrimaryTargetable = false; //can this system be targeted by called shot if it's on PRIMARY?	
-		public $isTargetable = false; //cannot be targeted ever!	
+		protected bool $doCountForCombatValue = false;
+		public bool $isPrimaryTargetable = false; //can this system be targeted by called shot if it's on PRIMARY?	
+		public bool $isTargetable = false; //cannot be targeted ever!	
 
-		private $pairing = null;	//Which lightning gun is it paired with?	
+		private ?string $pairing = null;	//Which lightning gun is it paired with?	
 		private ?ShipSystem $mirror= null;
 	
 	public $firingMode = 1;	
@@ -7221,7 +7221,7 @@ class PsychicField extends Weapon{ //Thirdspace weapons that operates similar to
     public $animation = "ball";
     public $animationColor = array(128, 0, 0);
     public $animationExplosionScale = 5; //Default
-	public $noProjectile = true; //Marker for front end to make projectile invisible for weapons that shouldn't have one.      
+	public bool $noProjectile = true; //Marker for front end to make projectile invisible for weapons that shouldn't have one.      
 	
 	public $boostable = true;
     public $boostEfficiency = 0;
@@ -7240,15 +7240,15 @@ class PsychicField extends Weapon{ //Thirdspace weapons that operates similar to
     public $fireControl = array(null, null, null); // fighters, <mediums, <capitals 
 	
 	public int $boostlevel = 0;
-    public $canOffLine = true;	
-	public $repairPriority = 3;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired	
+    public bool $canOffLine = true;	
+	public int $repairPriority = 3;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired	
 		
 	public $damageType = "Standard"; //(first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
 	public $weaponClass = "Psychic"; //(first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!
     public $firingModes = array( 1 => "Psychic Field"); //just a convenient name for firing mode
 	public $hextarget = true;
 	
-    protected $ewBoosted = true;	
+    protected bool $ewBoosted = true;	
 	
 	protected array $targetList = array(); //weapon will hit units on this list rather than target from firing order; filled by PsychicField handler!
 	private $alreadyEngaged = array();
@@ -7595,9 +7595,9 @@ class PsychicFieldHandler{
         
         public $uninterceptable = true;
         
-    	protected $ewBoosted = true;             
+    	protected bool $ewBoosted = true;             
         
-		public $repairPriority = 5;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired            
+		public int $repairPriority = 5;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired            
 
 
         public function setSystemDataWindow($turn): void{
@@ -7736,9 +7736,9 @@ class PsionicLance extends Raking{
         
         public $uninterceptable = true;
         
-    	protected $ewBoosted = true;          
+    	protected bool $ewBoosted = true;          
        
-		public $repairPriority = 5;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired                
+		public int $repairPriority = 5;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired                
 
 
         public function setSystemDataWindow($turn): void{
@@ -7885,7 +7885,7 @@ class PsionicConcentrator extends Weapon{
 	public bool $alreadyConsidered = false; //already considered - either being fired or combined
 	public bool $testRun = false;//testRun = true means hit chance is calculated nominal skipping concentration issues - for subordinate weapon to calculate average hit chance
 	
-	public $repairPriority = 4;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
+	public int $repairPriority = 4;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
 	public bool $canSplitShots = true; //Allows Firing Mode 1 to split shots.
 	public array $canSplitShotsArray = array(1=>false, 2=>false, 1=>false, 4=>true, 5=>true); 	
 
@@ -8030,7 +8030,7 @@ class PsionicConcentratorLight extends Weapon{
 	public bool $alreadyConsidered = false; //already considered - either being fired or combined
 	public bool $testRun = false;//testRun = true means hit chance is calculated nominal skipping concentration issues - for subordinate weapon to calculate average hit chance
 	
-	public $repairPriority = 4;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
+	public int $repairPriority = 4;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
 
     function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc)
         {
@@ -8624,7 +8624,7 @@ class GromeTargetingArray extends Weapon{
 		public $animationColor = array(250, 250, 250);
 		
 		public $output = 0;
-		public $outputDisplay = ''; //if not empty - overrides default on-icon display text
+		public int|string $outputDisplay = ''; //if not empty - overrides default on-icon display text
 		public bool $escortArray = false;//Can be marked during firing if Array can support nearby vessels.		
 		public $animationExplosionScale = 0.4; //single hex explosion
 		
@@ -8635,7 +8635,7 @@ class GromeTargetingArray extends Weapon{
 		);
 		protected $autoHit = true;//To show 100% hit chance in front end.
 			
-		public $repairPriority = 5;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
+		public int $repairPriority = 5;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
 	 
 		function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc, $output, $escort, $base)
 		{				
@@ -8753,8 +8753,8 @@ class AegisSensorPod extends Weapon implements SpecialAbility{
 		public $damageType = "Raking"; //irrelevant, really
 		public $weaponClass = "Particle";
 
-    	public $specialAbilities = array("BonusOEW"); //Front end looks for this.	
-		public $specialAbilityValue = true; //so it is actually recognized as special ability!
+    	public array $specialAbilities = array("BonusOEW"); //Front end looks for this.	
+		public int|bool|null $specialAbilityValue = true; //so it is actually recognized as special ability!
 
 		public $uninterceptable = true; 
 		public $doNotIntercept = true;
@@ -8770,18 +8770,18 @@ class AegisSensorPod extends Weapon implements SpecialAbility{
 		public $animationColor = array(250, 250, 250);
 		
 		public $output = 0;
-		public $outputDisplay = ''; //if not empty - overrides default on-icon display text
+		public int|string $outputDisplay = ''; //if not empty - overrides default on-icon display text
 		
 		public $animationExplosionScale = 0.4; //single hex explosion
 		
-		protected $calledShotBonus = 2;//Some systems, like Aegis Sensor Pod are easier to hit with called shots.		
+		protected int $calledShotBonus = 2;//Some systems, like Aegis Sensor Pod are easier to hit with called shots.		
 					
 		public $firingModes = array(
 			1 => "Targeting"
 		);
 		protected $autoHit = true;//To show 100% hit chance in front end.
 			
-		public $repairPriority = 5;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
+		public int $repairPriority = 5;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
 	 
 		function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc, $output)
 		{				
@@ -8800,7 +8800,7 @@ class AegisSensorPod extends Weapon implements SpecialAbility{
 			return $this->specialAbilityValue;
 		}
 		    		
-		public function setSystemDataWindow($turn){
+		public function setSystemDataWindow($turn): void{
 			parent::setSystemDataWindow($turn);      
 			$this->data["Special"] = "<br>Can only target fighters.";
 			$this->data["Special"] .= "Automatically hits, but scores no damage."; 
@@ -8814,7 +8814,7 @@ class AegisSensorPod extends Weapon implements SpecialAbility{
 			return $this->calledShotBonus;
 		}
 		
-		public function calculateHitBase($gamedata, $fireOrder)
+		public function calculateHitBase($gamedata, $fireOrder): void
 		{
 			$fireOrder->needed = 100; //always true
 			$fireOrder->updated = true;
@@ -8823,9 +8823,9 @@ class AegisSensorPod extends Weapon implements SpecialAbility{
 		}//endof calculateHitBase
 			
 	        	
-		public function getDamage($fireOrder){       return 0;   } //no actual damage
-		public function setMinDamage(){     $this->minDamage = 0 ;      }
-		public function setMaxDamage(){     $this->maxDamage = 0 ;      }
+		public function getDamage($fireOrder): int{       return 0;   } //no actual damage
+		public function setMinDamage(): void{     $this->minDamage = 0 ;      }
+		public function setMaxDamage(): void{     $this->maxDamage = 0 ;      }
 
         public function stripForJson() {
             $strippedSystem = parent::stripForJson();    
@@ -8967,7 +8967,7 @@ class PulsarMine extends Weapon{
     public int $priorityAF = 1;
     public $loadingtime = 1;
 	public bool $autoFireOnly = true; //this weapon cannot be fired by player
-	public $preFires = true;
+	public bool $preFires = true;
     public $useOEW = false;
 	public bool $noLockPenalty = false;
     public $calledShotMod = 0;
@@ -9200,7 +9200,7 @@ class Marines extends Weapon implements SpecialAbility{
 	public $animation = "trail";
 	public $animationColor = array(50, 50, 50);
 	public $animationWidth = 0.2;
-  	public $specialAbilities = array("Attaches");
+  	public array $specialAbilities = array("Attaches");
 	public $useOEW = false; 
 	public $range = 0.1;
 	public $ammunition = 2; //limited number of Marine contingents.
@@ -9244,7 +9244,7 @@ class Marines extends Weapon implements SpecialAbility{
 		return $this->specialAbilityValue;
 	}
 
-	public function setSystemDataWindow($turn){
+	public function setSystemDataWindow($turn): void{
 		parent::setSystemDataWindow($turn);  
 		$this->data["Marine Units"] = $this->ammunition;    
 		$this->data["Special"] = "Can attach to and board an enemy ship in the same hex.";
@@ -9262,7 +9262,7 @@ class Marines extends Weapon implements SpecialAbility{
 	}
 	
 
-	public function setAmmo($firingMode, $amount){
+	public function setAmmo($firingMode, $amount): void{
 		$this->ammunition = $amount;
 	}
 
@@ -9285,7 +9285,7 @@ class Marines extends Weapon implements SpecialAbility{
 	 * re-added on load via setEnhancementsFlight's EXT_MAR processing — matches
 	 * fire()'s saving convention.
 	 */
-	public function whileDocked($flight, $carrier, $hangar, $gamedata){
+	public function whileDocked($flight, $carrier, $hangar, $gamedata): void{
 		if (!($flight instanceof FighterFlight)) return;
 		if ($this->isDestroyed($gamedata->turn)) return;
 		//getUnit() returns the FighterFlight on a Marines weapon (per
@@ -9375,14 +9375,14 @@ class Marines extends Weapon implements SpecialAbility{
 
 	//Section key for an attachment: the location of the Structure that actually covers it.
 	//Null only if a hull has no Primary Structure at all, which should never happen.
-	public static function resolveAttachSection($target, $location){
+	public static function resolveAttachSection(BaseShip $target, int $location): int{
 		$struct = $target->getStructureSystem((int)$location);
 		return ($struct === null) ? 0 : (int)$struct->location;
 	}
 
 	//Slots this unit consumes on its section: live pods for a flight (every breaching-pod
 	//flight in the game is maxFlightSize 2), or the whole section for a claw ship.
-	public static function getAttachFootprint($unit){
+	public static function getAttachFootprint(BaseShip $unit): int{
 		if (!($unit instanceof FighterFlight)) return 1;
 
 		$live = 0;
@@ -9393,7 +9393,7 @@ class Marines extends Weapon implements SpecialAbility{
 	}
 
 	//An LCV or OSAT supports a single attached craft, full stop - pod flight or claw ship.
-	public static function isSingleAttachHull($target){
+	public static function isSingleAttachHull(BaseShip $target): bool{
 		return ($target->hangarRequired == 'LCVs' || $target instanceof OSAT);
 	}
 
@@ -9406,7 +9406,7 @@ class Marines extends Weapon implements SpecialAbility{
 	   shipSizeClass 3, so the old `shipSizeClass > 3 => 12` branch never fired - size class 4
 	   was never implemented - and they silently landed in the capital branch. Gating on the
 	   Enormous/base flags is what that branch was reaching for. */
-	public static function getHullPodCap($target){
+	public static function getHullPodCap(BaseShip $target){
 		if ($target->base || $target->Enormous) return 12;
 		if ($target->shipSizeClass >= 3) return 8;   //capital
 		if ($target->shipSizeClass == 2) return 4;   //HCV
@@ -9463,7 +9463,7 @@ class Marines extends Weapon implements SpecialAbility{
 	//Distinct Structure locations on the hull, Primary included - how many sections a
 	//boarding unit can attach to. Same walk the section caps use, so a derived total can
 	//never exceed what could physically attach.
-	public static function countAttachSections($target){
+	public static function countAttachSections(BaseShip $target): int{
 		$sections = array();
 		foreach ($target->systems as $system){
 			if ($system instanceof Structure) $sections[(int)$system->location] = true;
@@ -9484,7 +9484,7 @@ class Marines extends Weapon implements SpecialAbility{
 	 * never counts itself. Destroyed attached units are skipped: a dead claw ship must not
 	 * hold a section forever, and a wiped-out flight must not keep an LCV's only slot.
 	 */
-	public static function getSectionOccupancy($target, $gamedata, $skipId = -1){
+	public static function getSectionOccupancy(BaseShip $target, TacGamedata $gamedata, int $skipId = -1): array{
 		$occ = array(
 			'sections'     => array(),
 			'podTotal'     => 0,
@@ -9515,7 +9515,7 @@ class Marines extends Weapon implements SpecialAbility{
 
 	//Folds one occupant into the tally built by getSectionOccupancy. $location is the raw
 	//attachment location; the section key is resolved here.
-	private static function addSectionOccupant(&$occ, $target, $unit, $location){
+	private static function addSectionOccupant(&$occ, $target, $unit, $location): void{
 		$section = Marines::resolveAttachSection($target, $location);
 		if (!isset($occ['sections'][$section])){
 			$occ['sections'][$section] = array('pods' => 0, 'claws' => 0, 'units' => 0);
@@ -9561,7 +9561,7 @@ class Marines extends Weapon implements SpecialAbility{
 	 * 2-pod flight files one per pod and a claw ship one per Grappling Claw mount, while
 	 * hasAttached is keyed on the unit and getAttachFootprint already covers the whole unit.
 	 */
-	public static function getPendingAttachments($target, $gamedata, $skipId, $counted = array()){
+	public static function getPendingAttachments(BaseShip $target, TacGamedata $gamedata, int $skipId, array $counted = array()): array{
 		$pending = array();
 
 		foreach ($gamedata->ships as $ship){
@@ -9596,7 +9596,7 @@ class Marines extends Weapon implements SpecialAbility{
 	}
 
 	//Empty occupancy record, so callers never have to isset() a section that nothing holds.
-	public static function getSectionSlot($occ, $section){
+	public static function getSectionSlot(array $occ, int $section): array{
 		if (isset($occ['sections'][$section])) return $occ['sections'][$section];
 		return array('pods' => 0, 'claws' => 0, 'units' => 0);
 	}
@@ -9609,7 +9609,7 @@ class Marines extends Weapon implements SpecialAbility{
 	 * the pod model from it and ShipInfo labels it ("Port-Forward" etc.), so there is no
 	 * note-format change and no migration for games in flight.
 	 */
-	public static function isAttachBlocked($target, $gamedata, $shooter, $location, &$reason){
+	public static function isAttachBlocked(BaseShip $target, TacGamedata $gamedata, BaseShip $shooter, int $location, &$reason): bool{
 		$reason  = '';
 		$section = Marines::resolveAttachSection($target, $location);
 		$occ     = Marines::getSectionOccupancy($target, $gamedata, $shooter->id);
@@ -9695,7 +9695,7 @@ class Marines extends Weapon implements SpecialAbility{
 	//cannot allow 8 missions when only 6 pods can physically attach - then clamped to the
 	//same hull-wide class cap, so it cannot exceed what can attach in the other direction
 	//either. LCV/OSAT take one.
-	public static function getMissionCap($target){
+	public static function getMissionCap(BaseShip $target): int{
 		if (Marines::isSingleAttachHull($target)) return 1;
 
 		return min(2 * Marines::countAttachSections($target), Marines::getHullPodCap($target));
@@ -9705,7 +9705,7 @@ class Marines extends Weapon implements SpecialAbility{
 	//Per-section limits now live in Marines::isAttachBlocked, which both this and
 	//GrapplingClaw::checkAttachmentLimits call. Writes the specific refusal into pubnotes
 	//so the player is told WHICH rule stopped the attachment rather than a generic string.
-	private function checkAttachedAmount($target, $gamedata, $fireOrder){
+	private function checkAttachedAmount(BaseShip $target, TacGamedata $gamedata, FireOrder $fireOrder): bool{
 		$shooter = $gamedata->getShipById($fireOrder->shooterid);
 		if (!$shooter) return false;
 
@@ -9734,7 +9734,7 @@ class Marines extends Weapon implements SpecialAbility{
 		return $noOfPods;
 	}
 
-	public static function getNewMissionsThisTurn($target){
+	public static function getNewMissionsThisTurn(BaseShip $target): int{
 		$noOfMissions = 0;//Initialise
 
 		foreach (Marines::$boardedThisTurn as $boardedId) {//Check static variable for how many marines missions have boarded THIS turn.
@@ -9750,14 +9750,14 @@ class Marines extends Weapon implements SpecialAbility{
 	//Derived from the hull's section count (2 per section) rather than a size-class table,
 	//so it can never allow more missions than pods can physically attach - a Stormfalcon
 	//has 3 exterior sections, so 8 was always wrong for it.
-	private function checkMissionAmount($target, $gamedata, $fireOrder){
+	private function checkMissionAmount(BaseShip $target, TacGamedata $gamedata, FireOrder $fireOrder): bool{
 		$noOfMissions = Marines::getNewMissionsThisTurn($target);
 
 		return ($noOfMissions >= Marines::getMissionCap($target));
 	}//endof checkMissionAmount()
 
 
-	public function calculateHitBase($gamedata, $fireOrder)
+	public function calculateHitBase($gamedata, $fireOrder): void
 	{
 		//Needs it's own custom routine for hit chance.
 		$shooter = $gamedata->getShipById($fireOrder->shooterid);	
@@ -9837,7 +9837,7 @@ class Marines extends Weapon implements SpecialAbility{
 		
 	}//endof calculateHitBase
 	
-   public function fire($gamedata, $fireOrder){ //note ammo usage
+   public function fire($gamedata, $fireOrder): void{ //note ammo usage
 		parent::fire($gamedata, $fireOrder);
 
 		if($fireOrder->rolled <= $fireOrder->needed){//Only reduce ammo if Marines successfully boarded enemy ship.
@@ -9859,7 +9859,7 @@ class Marines extends Weapon implements SpecialAbility{
 					
 	}
 
-	public static function recordBoarding($targetId) {
+	public static function recordBoarding(int $targetId): void {
 	    Marines::$boardedThisTurn[] = $targetId;
 	}
 
@@ -9877,19 +9877,19 @@ class Marines extends Weapon implements SpecialAbility{
 	 * attachment limits (one grappling vessel on a medium ship or HCV, two on a capital, one per
 	 * section on a base) and by each claw's own ammunition.
 	 */
-	public static function recordClawBoarding($targetId) {
+	public static function recordClawBoarding(int $targetId): void {
 	    Marines::$clawBoardedThisTurn[] = $targetId;
 	}
 
 
 	/* Are these Marines Elite: the hull's or bought (eliteMarines), or - OFFICERS_PLAN.md Stage 24 - those of a pod a serving Breaching
 	   Expert is in (Officers::eliteMarines). Asked, never written into eliteMarines: its "Elite" tooltip line goes to every viewer. */
-	private function isElite($shooter, $gamedata){
+	private function isElite(BaseShip $shooter, TacGamedata $gamedata): bool{
 		if ($this->eliteMarines) return true;
 		return TacGamedata::$officersPresent && Officers::eliteMarines($shooter, $this, $gamedata->turn);
 	}
 
-	private function getDeliveryRollMod($shooter, $target, $gamedata, $fireOrder){
+	private function getDeliveryRollMod(BaseShip $shooter, BaseShip $target, TacGamedata $gamedata, FireOrder $fireOrder): int{
 		$rollMod = 0;
 		if($this->isElite($shooter, $gamedata)) $rollMod -= 1; //Elite Marines board more easily.
 
@@ -9920,7 +9920,7 @@ class Marines extends Weapon implements SpecialAbility{
 	}//endof getDeliveryRollMod
 	
 
-	protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){ //really no matter what exactly was hit!
+	protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder): void{ //really no matter what exactly was hit!
 
 		$shooter = $gamedata->getShipById($fireOrder->shooterid);
 		$target = $gamedata->getShipById($fireOrder->targetid);
@@ -10070,13 +10070,13 @@ class Marines extends Weapon implements SpecialAbility{
 	}//endof onDamagedSystem() 	
 	
 	
-	public function getDamage($fireOrder){ //Damage is handled in criticalPhaseEffects()
+	public function getDamage($fireOrder): int{ //Damage is handled in criticalPhaseEffects()
 		return 0;
 	}
 
 
-	public function setMinDamage(){     $this->minDamage = 0;      } //However, keep these values for intercept calculations.
-	public function setMaxDamage(){     $this->maxDamage = 0;      }
+	public function setMinDamage(): void{     $this->minDamage = 0;      } //However, keep these values for intercept calculations.
+	public function setMaxDamage(): void{     $this->maxDamage = 0;      }
 
 	public function stripForJson() {
 			$strippedSystem = parent::stripForJson();    
@@ -10104,7 +10104,7 @@ class GrapplingClaw extends Weapon implements SpecialAbility{
 	public $animation = "trail";
 	public $animationColor = array(50, 50, 50);
 	public $animationWidth = 0.2;
-  	public $specialAbilities = array("Attaches");  
+  	public array $specialAbilities = array("Attaches");  
 	public $useOEW = false; 
 	public $range = 0.1;
 
@@ -10150,7 +10150,7 @@ class GrapplingClaw extends Weapon implements SpecialAbility{
 	}
 
 	
-	public function setSystemDataWindow($turn){
+	public function setSystemDataWindow($turn): void{
 		parent::setSystemDataWindow($turn);   
 		$this->data["Marine Units"] = $this->ammunition;    		   
 		$this->data["Special"] = "Can attach to an enemy ship in the same hex and in arc, and deliver Marines.";
@@ -10169,7 +10169,7 @@ class GrapplingClaw extends Weapon implements SpecialAbility{
 	}
 
 
-	public function calculateHitBase($gamedata, $fireOrder)
+	public function calculateHitBase($gamedata, $fireOrder): void
 	{
 		//Needs it's own custom routine for hit chance.
 		$shooter = $gamedata->getShipById($fireOrder->shooterid);
@@ -10244,7 +10244,7 @@ class GrapplingClaw extends Weapon implements SpecialAbility{
 		
 	}//endof calculateHitBase
 
-   public function fire($gamedata, $fireOrder){ //note ammo usage
+   public function fire($gamedata, $fireOrder): void{ //note ammo usage
 		parent::fire($gamedata, $fireOrder);
 
 		if($fireOrder->rolled <= $fireOrder->needed){//Only reduce ammo if Marines successfully boarded enemy ship.
@@ -10272,7 +10272,7 @@ class GrapplingClaw extends Weapon implements SpecialAbility{
 	//(so an MCV's locations 1 and 2 are correctly the same section), and bases/Enormous
 	//units now get one claw per section instead of an opposite-ends test that could never
 	//match their locations and therefore accepted any two sections.
-	private function checkAttachmentLimits($target, $gamedata, $fireOrder){
+	private function checkAttachmentLimits(BaseShip $target, TacGamedata $gamedata, FireOrder $fireOrder): bool{
 		$shooter = $gamedata->getShipById($fireOrder->shooterid);
 		if (!$shooter) return false;
 
@@ -10287,7 +10287,7 @@ class GrapplingClaw extends Weapon implements SpecialAbility{
 
 
 
-	private function getDeliveryRollMod($shooter, $target, $gamedata, $fireOrder){
+	private function getDeliveryRollMod(BaseShip $shooter, BaseShip $target, TacGamedata $gamedata, FireOrder $fireOrder): int{
 		$rollMod = 0;
 		if($this->eliteMarines) $rollMod -= 1; //Elite Marines board more easily.
 						
@@ -10309,7 +10309,7 @@ class GrapplingClaw extends Weapon implements SpecialAbility{
         		
 	}//endof getDeliveryRollMod	
 	
-	protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){ //really no matter what exactly was hit!
+	protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder): void{ //really no matter what exactly was hit!
 
 		$shooter = $gamedata->getShipById($fireOrder->shooterid);
 		$target = $gamedata->getShipById($fireOrder->targetid);
@@ -10453,7 +10453,7 @@ class GrapplingClaw extends Weapon implements SpecialAbility{
 	}//endof onDamagedSystem() 		
 	
 
-	public function criticalPhaseEffects($ship, $gamedata){	
+	public function criticalPhaseEffects($ship, $gamedata): void{	
 		parent::criticalPhaseEffects($ship, $gamedata);//Call parent to apply effects like Limpet Bore.
 
 		foreach ($this->damage as $damage ) if(($damage->turn == $gamedata->turn) && ($damage->destroyed)){ 
@@ -10462,7 +10462,7 @@ class GrapplingClaw extends Weapon implements SpecialAbility{
 			
 	}		
 	
-	public function exchangeMarines($ship, $gamedata){	
+	public function exchangeMarines($ship, $gamedata): void{	
 		foreach ($this->damage as $damage ) {
 			if(($damage->turn == $gamedata->turn) && ($damage->destroyed)){ 
 				$currAmmo = $this->ammunition;//How many marines were left when weapon was destroyed.
@@ -10485,14 +10485,14 @@ class GrapplingClaw extends Weapon implements SpecialAbility{
 		}
 	}	
 
-	public function getDamage($fireOrder){ //Damage is handled in criticalPhaseEffects()
+	public function getDamage($fireOrder): int{ //Damage is handled in criticalPhaseEffects()
 		return 0;
 	}
 
-	public function setMinDamage(){     $this->minDamage = 0;      }
-	public function setMaxDamage(){     $this->maxDamage = 0;      }
+	public function setMinDamage(): void{     $this->minDamage = 0;      }
+	public function setMaxDamage(): void{     $this->maxDamage = 0;      }
 
-	private function sortNotes() {
+	private function sortNotes(): void {
 		usort($this->individualNotes, function($a, $b) {
 			// Compare by turn first
 			if ($a->turn == $b->turn) {
@@ -10503,7 +10503,7 @@ class GrapplingClaw extends Weapon implements SpecialAbility{
 		});
 	}
 
-	public function onIndividualNotesLoaded($gamedata)
+	public function onIndividualNotesLoaded($gamedata): void
 	{
 		//Sort notes by turn, and then phase so latest detection note is always last.
 		$this->sortNotes();
@@ -10558,7 +10558,7 @@ class SecondSight extends Weapon{
     public $animation = "ball";
     public $animationExplosionScale = 15;   
 	public $animationColor = array(204, 102, 0);
-	public $noProjectile = true; //Marker for front end to make projectile invisible for weapons that shouldn't have one.  		
+	public bool $noProjectile = true; //Marker for front end to make projectile invisible for weapons that shouldn't have one.  		
 
 	protected $autoHit = true;//To show 100% hit chance in front end.
    	//protected $noTargetHexIcon = true; //For Front End Hex icon display.
@@ -10733,7 +10733,7 @@ class ThoughtWave extends Plasma{
     public $animation = "ball";
     public $animationExplosionScale = 2;   
 	public $animationColor = array(188, 55, 130);
-	public $noProjectile = true; //Marker for front end to make projectile invisible for weapons that shouldn't have one.
+	public bool $noProjectile = true; //Marker for front end to make projectile invisible for weapons that shouldn't have one.
 	
 	public $firingModes = array(1=> "Thought Wave"); 	
 	public bool $autoFireOnly = true; //this weapon cannot manually fire by player at a target, just activated	
@@ -10971,7 +10971,7 @@ class PlanetCrackerBeam extends Weapon{
     protected $possibleCriticals = array();	
 	protected bool $shootsStraight = true; //Denotes for Front End to use Line Arcs, not circles.
 	protected bool $specialArcs = true;	//Denotes for Front End to redirect to weapon specific function to get arcs.			
-	public $repairPriority = 8;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
+	public int $repairPriority = 8;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
     public bool $ignoresLoS = true;	
 	
 	function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
@@ -11405,7 +11405,7 @@ class SingularityMine extends AoE {
     public $uninterceptable = true;
     public $doNotIntercept  = true;
 
-    public $spawnableClasses = array('spawnSingularity');
+    public array $spawnableClasses = array('spawnSingularity');
 
     public $firingModes = array(
         1 => "Clockwise",
@@ -12460,7 +12460,7 @@ class AsteroidSalvo extends AoE {
     public $explosionColor = array(150, 100, 50);
 
     //Classes that will be spawned on successful hit.
-    public $spawnableClasses = array(
+    public array $spawnableClasses = array(
         'spawnAsteroidSalvo',
         'spawnMeteoroid',
         'spawnDustField',
@@ -13915,7 +13915,7 @@ class SensorChargeTransceiver extends Weapon {
     public $defaultShots = 1;
     public int $maxVariableShots = 5;            //client hint: the manoeuvres plus the free first leg
     public $firingModes  = array(1 => "Sensor Charge");
-    public $hideFiringModeSelector = true;   //one mode; the selector would be a dead control
+    public bool $hideFiringModeSelector = true;   //one mode; the selector would be a dead control
 
     /* THE BOOST. $boostEfficiency is the EXTRA power one level costs - the trap recorded against
        the Energy Draining Field, where a declared 0 made the boost free. The rules price a level at

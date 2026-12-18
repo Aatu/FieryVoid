@@ -115,11 +115,55 @@ function externalHas(array $classes, string $lc, string $method): bool
             if (!class_exists($c['parent']) || method_exists($c['parent'], $method)) return true;
         }
         foreach ($c['ext'] as $i) {
-            if (isset($classes[strtolower($i)])) return true; // own interfaces: their declarations are untyped, keep away
+            if (isset($classes[strtolower($i)])) continue; // own interfaces: handled as part of the hierarchy (ifaceFamily)
             if (!interface_exists($i) || method_exists($i, $method)) return true;
         }
     }
     return false;
+}
+/** The project's own interfaces as part of the hierarchy. When $lc's tree (from its root class down) has a class
+    implementing an own interface that declares $mlc, the family is every class tree joined through such interfaces
+    (each interface's implementers, from their root classes down) plus the interfaces: lc names, interfaces included.
+    [] when no own interface declaring $mlc is involved (the ordinary rules apply). Parameters of a family all get
+    one type (the union of its declarations' evidence, all needed); an interface's return type is written only when
+    every class declaration of the family has the same one. */
+function ifaceFamily(array $classes, array $children, string $lc, string $mlc): array
+{
+    static $memo = [], $implementers = null;
+    if ($implementers === null) {
+        $implementers = [];
+        foreach ($classes as $c => $info) foreach ($info['ext'] as $i) $implementers[strtolower($i)][] = $c;
+    }
+    if (!isset($classes[$lc])) return [];
+    $rootOf = function (string $c) use ($classes): string { $a = ancestors($classes, $c); return $a ? end($a) : $c; };
+    if ($classes[$lc]['iface']) { // start from an interface: from its first implementer (or nothing)
+        $first = ($implementers[$lc] ?? [])[0] ?? null;
+        return $first === null || !isset($classes[$lc]['methods'][$mlc]) ? [] : ifaceFamily($classes, $children, $first, $mlc);
+    }
+    $start = $rootOf($lc);
+    if (isset($memo["$start::$mlc"])) return $memo["$start::$mlc"];
+    $roots = [$start => true]; $ifaces = []; $queue = [$start];
+    while ($queue) {
+        $r = array_pop($queue);
+        foreach (array_merge([$r], descendants($children, $r)) as $c) {
+            foreach ($classes[$c]['ext'] as $i) {
+                $il = strtolower($i);
+                if (!isset($classes[$il]) || !$classes[$il]['iface'] || !isset($classes[$il]['methods'][$mlc]) || isset($ifaces[$il])) continue;
+                $ifaces[$il] = true;
+                foreach ($implementers[$il] ?? [] as $d) {
+                    $dr = $rootOf($d);
+                    if (!isset($roots[$dr])) { $roots[$dr] = true; $queue[] = $dr; }
+                }
+            }
+        }
+    }
+    $out = [];
+    if ($ifaces) {
+        $out = array_keys($ifaces);
+        foreach (array_keys($roots) as $r) array_push($out, $r, ...descendants($children, $r));
+    }
+    foreach (array_keys($roots) as $r) $memo["$r::$mlc"] = $out;
+    return $out;
 }
 function rootClass(array $classes, string $name): string
 {
@@ -292,8 +336,8 @@ foreach ($decl as $id => $d) {
     $anc = array_values(array_filter(array_map(fn($a) => $declOf($a, $mlc), ancestors($classes, $lc))));
     $desc = array_values(array_filter(array_map(fn($a) => $declOf($a, $mlc), descendants($children, $lc))));
 
-    /* parameters */
-    if ($d['ev'] !== null) {
+    /* parameters (a family joined through an own interface: see the family pass below) */
+    if ($d['ev'] !== null && !ifaceFamily($classes, $children, $lc, $mlc)) {
         foreach ($m->params as $i => $p) {
             if ($p->type !== null || $p->byRef || $p->variadic) continue;
             $dk = defaultKind($p->default);
@@ -325,6 +369,63 @@ foreach ($decl as $id => $d) {
     $edits[$d['file']][] = [stParamsClose($tokens, $m) + 1, 0, ': ' . $type];
     $stats[$type === 'void' ? 'void' : 'returns']++;
     $report[] = "return {$m->name}@{$classes[$lc]['name']}: $type";
+}
+
+/* families joined through own interfaces: one parameter type for every declaration; the interface's return type
+   when all class declarations agree */
+$famDone = [];
+foreach ($decl as $id => $d) {
+    [$lc, $mlc] = explode('::', $id);
+    $fam = ifaceFamily($classes, $children, $lc, $mlc);
+    if (!$fam) continue;
+    $members = [];
+    foreach ($fam as $c) if (($x = $declOf($c, $mlc)) !== null) $members["$c::$mlc"] = $x;
+    ksort($members);
+    $fkey = implode(',', array_keys($members));
+    if (isset($famDone[$fkey])) continue;
+    $famDone[$fkey] = true;
+    $classMembers = array_filter($members, fn($x) => !$x['iface']);
+    $max = 0;
+    foreach ($members as $x) $max = max($max, count($x['node']->params));
+    for ($i = 0; $i < $max; $i++) {
+        $kinds = []; $ok = true; $untyped = [];
+        foreach ($members as $x) {
+            $p = $x['node']->params[$i] ?? null;
+            if ($p === null) continue;
+            if ($p->byRef || $p->variadic || !$isTarget($x['file']) || defaultKind($p->default) === false) { $ok = false; break; }
+            if ($p->type !== null) { $ok = false; break; } // already typed (by the code or a run): leave the family alone
+            if (!$x['iface']) {
+                if ($x['ev'] === null || $x['abstract'] || $x['external'] || empty($x['ev']['params'][$i])) { $ok = false; break; }
+                foreach ($x['ev']['params'][$i] as $k => $n) $kinds[$k] = 1;
+            }
+            if (($dk = defaultKind($p->default)) !== null) $kinds[$dk] = 1;
+            $untyped[] = [$x, $p];
+        }
+        if (!$ok || !$untyped) continue;
+        $t = typeFor($classes, $kinds);
+        if ($t === null) continue;
+        foreach ($untyped as [$x, $p]) {
+            $edits[$x['file']][] = [$p->getStartFilePos(), 0, $t . ' '];
+            $stats['params']++;
+            $report[] = "param  {$x['node']->name}@{$classes[$x['class']]['name']} \${$p->var->name}: $t (interface family)";
+        }
+    }
+    /* interface return: every class declaration of the family typed alike (they are typed above, per subtree) */
+    if (!$classMembers || in_array($mlc, $noReturnType, true)) continue;
+    $types = [];
+    foreach ($classMembers as $cid => $x) {
+        $t = $x['node']->returnType !== null ? false : $retPlan($cid);
+        $types[$t === false ? "\0" : $t] = true;
+    }
+    if (count($types) !== 1 || isset($types["\0"])) continue;
+    $t = array_key_first($types);
+    foreach ($members as $x) {
+        if (!$x['iface'] || $x['node']->returnType !== null || !$isTarget($x['file'])) continue;
+        $tokens = $files[$x['file']][1];
+        $edits[$x['file']][] = [stParamsClose($tokens, $x['node']) + 1, 0, ': ' . $t];
+        $stats[$t === 'void' ? 'void' : 'returns']++;
+        $report[] = "return {$x['node']->name}@{$classes[$x['class']]['name']}: $t (interface, all implementers agree)";
+    }
 }
 
 /* properties */

@@ -31,7 +31,16 @@ Edits only the given files and directories, by text insertion at the type positi
 of apply.php: only observed kinds (a float gives int|float; numeric strings plus ints give int|string; objects are
 lifted to their root class; more than 3 members stays untyped); parameter types need every ancestor declaration
 observed and in the same run, return types every override below; properties the same type in every redeclaration
-of the hierarchy, with a default (a missing one becomes an explicit `= null`); defaults never change.
+of the hierarchy, with a default (a missing one becomes an explicit `= null`); defaults never change. The project's
+own interfaces are part of the hierarchy (ifaceFamily): a method an own interface declares joins every implementer's
+class tree into one family; its parameters get one type, the union of all the family's evidence (every class
+declaration needs some), and the interface's return type is written only when every class declaration got the same
+one. `--check` judges an interface by its family's evidence, and `--strip` strips the whole family.
+
+`ai-driver.php` (run by collect.sh) gathers evidence for source/server/ai: the replays never run the CPU deciders,
+so it plays them again on every recorded submit step (the game loaded over the step's tape by lookup). Collect only,
+no snapshots. It also serves as a smoke check after typing ai/: `php tools/strict-types/ai-driver.php` should end
+with `0 not ok`. `reach.php <repo> <types.json> <paths>` lists the methods with evidence per file.
 
 ## Check the types already written
 

@@ -7,20 +7,20 @@ class ShipSystem {
     public ?int $location = null; //0:primary, 1:front, 2:rear, 3:left, 4:right;
     public $id, $armour, $maxhealth, $powerReq, $output, $name, $displayName;
     private $parentFighter = null; // reference to parent fighter for flight-based weapons -- GTS
-	public $outputDisplay = ''; //if not empty - overrides default on-icon display text
-    public $outputType = null;
-    public $specialAbilities = array();
-	public $specialAbilityValue = null;
+	public int|string $outputDisplay = ''; //if not empty - overrides default on-icon display text
+    public ?string $outputType = null;
+    public array $specialAbilities = array();
+	public int|bool|null $specialAbilityValue = null;
     public $damage = array();
     public int $outputMod = 0;
     public $boostable = false;
     public $boostEfficiency = null;
     public $maxBoostLevel = null;
 	//public $boostOtherPhases = array(); //To allow boosting in other Phases by listing phase numbers in this array. Not used anymore
-	public $preFires = false; //Denotes whether weapon fires in pre-firing phase on normal firing phase
+	public bool $preFires = false; //Denotes whether weapon fires in pre-firing phase on normal firing phase
     public array $power = array();
     public array $fireOrders = array();
-    public $canOffLine = false;
+    public bool $canOffLine = false;
 	public bool $fighter = false; //important for actual fighters
 
     public array $data = array();
@@ -56,10 +56,10 @@ class ShipSystem {
        stripForJson. The lobby gets them from systemCriticals.php. */
     protected array $preBattleCriticals = array('ArmorReduced');
 
-    public $primary = false; //is this a core system?
-    public $isPrimaryTargetable = false; //can this system be targeted by called shot if it's on PRIMARY?	
-    public $isTargetable = true; //false means it cannot be targeted at all by called shots! - good for technical systems :)
-    public $hitChartName = null; //optional alias matched by hit chart entries in addition to displayName (getSystemsByNameLoc) - lets per-instance displayNames ('Orbital A') coexist with a shared chart entry ('Kirishiac Orbital')
+    public bool $primary = false; //is this a core system?
+    public bool $isPrimaryTargetable = false; //can this system be targeted by called shot if it's on PRIMARY?	
+    public bool $isTargetable = true; //false means it cannot be targeted at all by called shots! - good for technical systems :)
+    public ?string $hitChartName = null; //optional alias matched by hit chart entries in addition to displayName (getSystemsByNameLoc) - lets per-instance displayNames ('Orbital A') coexist with a shared chart entry ('Kirishiac Orbital')
     public bool $hideInShipWindow = false; //if true, system is omitted from ship-window icon grid (technical-only systems with no gameplay interaction)
 
     public bool $forceCriticalRoll = false; //true forces critical roll even if no damage was done
@@ -76,7 +76,7 @@ class ShipSystem {
        every gamedata poll. The gamelobby's damage preview needs it on the STATIC blueprint
        only, and gets it there through getSurvivesStructureDestruction() +
        ShipCompactor::annotateSystems - never through live gamedata. */
-    protected $survivesStructureDestruction = false;
+    protected bool $survivesStructureDestruction = false;
 
     /* OFFICERS_PLAN.md §4.4 - this system's last critical roll as array(turn, total), written by
        testCritical and read by Officers::rollKills: an officer posted here is killed by the post's
@@ -180,7 +180,7 @@ class ShipSystem {
 	protected array $individualNotes = array();
 	public string|array $individualNotesTransfer = "";//variable for transferring individual notes from interface to server layer
 	
-	public $repairPriority = 4;//priority at which system is repaired (by self repair system); higher = sooner; 0 indicates that system cannot be repaired
+	public int $repairPriority = 4;//priority at which system is repaired (by self repair system); higher = sooner; 0 indicates that system cannot be repaired
 
 	/*additive: true means an UNRESTRICTED (whole-ship) Self Repair may NOT service this system - only a Self
 	Repair whose repairRestrictedTo list names it may. Used for a DEPLOYED Kirishiac Heavy Orbital (orbital,
@@ -188,7 +188,7 @@ class ShipSystem {
 	Default false = normal (any eligible SR may repair). Docked, the flag is cleared and the hull-wide SR resumes.*/
 	public bool $privateRepairOnly = false;
 
-	protected $doCountForCombatValue = true; //false means this system is skipped when evaluating ships' combat value!
+	protected bool $doCountForCombatValue = true; //false means this system is skipped when evaluating ships' combat value!
 	
 	protected array $tagList = array(); //tags for TAG hit chart entry; REMEMBER TAGS SHOULD BE MADE USING CAPITAL LETTERS!
 
@@ -205,9 +205,9 @@ class ShipSystem {
 	Weapon::getArcOverkillStructure.*/
 	public ?array $overkillArcStructures = null;
 
-	protected $calledShotBonus = 0;//Some systems, like Aegis Sensor Pod are easier to hit with called shots.
-	protected $active = false;	//Needs to be passed to front end in stripForJson.  Denotes a system being active for any number of purposes / show as boosted
-	protected $initializeOnLoad	= false; //Runs initialisationUpdate() immediately on page loading, useful for updating tooltips immediately.  Needs passed in strpForJson().
+	protected int $calledShotBonus = 0;//Some systems, like Aegis Sensor Pod are easier to hit with called shots.
+	protected bool $active = false;	//Needs to be passed to front end in stripForJson.  Denotes a system being active for any number of purposes / show as boosted
+	protected bool $initializeOnLoad	= false; //Runs initialisationUpdate() immediately on page loading, useful for updating tooltips immediately.  Needs passed in strpForJson().
 
 	/*A system MOUNTED BY AN ENHANCEMENT rather than by the hull's constructor (currently only
 	  Extra Tendrils - Enhancements::addEnhancementSystems, which sets this on everything it
@@ -1911,7 +1911,7 @@ public function setParentFighter(ShipSystem $fighter): void {
 	}
 		
 	//Safety fallback function, only applicable system is Torvalus Shading Field atm. 
-	public function checkStealthNextPhase($gamedata){				
+	public function checkStealthNextPhase($gamedata): void{				
 		return;				
 	}		
 

@@ -328,8 +328,8 @@
 		public bool $canSplitShots = true;
     	public $calledShotMod = 0; //Cannot make called shots against ships anyway, but shouldn't get modifier when we specificy specific fighters
 
-		private $pairing = null;	//Which Heavy Orbital is it paired with? (null on standalone mounts)
-		public $linkedOrbital = null; //set by KirishiacOrbital::addOrbitalWeapon - null on standalone mounts
+		private ?string $pairing = null;	//Which Heavy Orbital is it paired with? (null on standalone mounts)
+		public ?ShipSystem $linkedOrbital = null; //set by KirishiacOrbital::addOrbitalWeapon - null on standalone mounts
 		private int $rolledMod = 0; //Captures reduction of damage reduction per torpedo 
 		public $weaponClass = "Gravitic";
 
@@ -692,9 +692,9 @@ class PsionicTorpedo extends Torpedo{ //Powerful Thirdspace weapon that detonate
         public $boostEfficiency = 0;
         public $maxBoostLevel = 2; 
         
-    protected $ewBoosted = true;         
+    protected bool $ewBoosted = true;         
         
-		public $repairPriority = 5;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired                 
+		public int $repairPriority = 5;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired                 
         
         function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
             //maxhealth and power reqirement are fixed; left option to override with hand-written values

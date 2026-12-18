@@ -2,7 +2,7 @@
 
 class DeploymentGamePhase implements Phase
 {
-    public function advance(TacGamedata $gameData, DBManager $dbManager)
+    public function advance(TacGamedata $gameData, DBManager $dbManager): void
     {
         $gameData->setPhase(1);
 
@@ -49,7 +49,7 @@ class DeploymentGamePhase implements Phase
         }
     }
 
-    public function process(TacGamedata $gameData, DBManager $dbManager, Array $ships)
+    public function process(TacGamedata $gameData, DBManager $dbManager, Array $ships): void
     {
         //Stage 7: flights queued for hangar deploy-start dock skip the
         //"must have a deploy movement" check below — they don't get placed on
@@ -170,8 +170,8 @@ class DeploymentGamePhase implements Phase
      * $dbManager is deliberately UNTYPED, matching JumpEngine::spawnExitVortices - it is what
      * lets the Stage 7 harness drive this with a write-capturing stub and prove the release against
      * real recorded games with zero database writes. */
-    private static function releaseUnplacedReinforcements(TacGamedata $gamedata, $dbManager,
-                                                          array $dockedFlightIds = array())
+    private static function releaseUnplacedReinforcements(TacGamedata $gamedata, DBManager $dbManager,
+                                                          array $dockedFlightIds = array()): void
     {
         foreach ($gamedata->ships as $unit)
         {
@@ -199,7 +199,7 @@ class DeploymentGamePhase implements Phase
 
     //Public so that server code which CHOOSES a hex (the CPU opponent's deployment, TACTICAL_AI_PLAN.md
     //section 3.3) asks the same rule that later judges it, instead of keeping a copy of it.
-    public static function validateDeploymentArea($gamedata, $ship, $move){
+    public static function validateDeploymentArea(TacGamedata $gamedata, BaseShip $ship, MovementOrder $move): bool{
         if($ship->isTerrain()) return true; //When manually placing Terrain, they can go anywhere.
 
         /* REINFORCEMENTS_PLAN.md STAGE 7 - a unit coming out of hyperspace ignores its slot's
@@ -348,7 +348,7 @@ class DeploymentGamePhase implements Phase
         return true;
     }
 
-    private static function validateDeployment(TacGamedata $gamedata, $ships, array $dockedFlightIds = array())
+    private static function validateDeployment(TacGamedata $gamedata, array $ships, array $dockedFlightIds = array()): array
     {
         $shipIdMoves = array();
         foreach ($ships as $ship)

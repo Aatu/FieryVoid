@@ -81,6 +81,17 @@ foreach ($written as $file => $ids) {
         } else {
             preg_match('/^(.*?)::(\w+)#(p(\d+)|r)$/', $id, $mm);
             $ev = $fev["$mm[1]::$mm[2]"] ?? null;
+            if (!empty($classes[strtolower($mm[1])]['iface'])) { // an own interface: the evidence of its family's class declarations
+                $ev = null;
+                foreach (ifaceFamily($classes, $children, strtolower($mm[1]), strtolower($mm[2])) as $c) {
+                    if ($classes[$c]['iface'] || !isset($classes[$c]['methods'][strtolower($mm[2])])) continue;
+                    $e = $fev[$classes[$c]['methods'][strtolower($mm[2])][1]] ?? null;
+                    if ($e === null) continue;
+                    $ev ??= ['params' => [], 'return' => []];
+                    foreach ($e['params'] as $pi => $ks) foreach ($ks as $k => $n) $ev['params'][$pi][$k] = ($ev['params'][$pi][$k] ?? 0) + $n;
+                    foreach ($e['return'] as $k => $n) $ev['return'][$k] = ($ev['return'][$k] ?? 0) + $n;
+                }
+            }
             $kinds = $ev === null ? null : ($mm[3] === 'r' ? $ev['return'] : ($ev['params'][(int)$mm[4]] ?? null));
             if ($ev !== null && $mm[3] === 'r' && trim(ltrim(trim($type), ':')) === 'void') $kinds = $ev['return'] ?: null;
             $what = ($mm[3] === 'r' ? 'return ' : 'param  ') . $id;
@@ -128,7 +139,8 @@ foreach (array_keys($bad) as $fam) {
     if (!isset($classes[$lc])) continue;
     $anc = ancestors($classes, $lc);
     $root = $anc ? end($anc) : $lc;
-    foreach (array_merge([$root], descendants($children, $root)) as $c) {
+    $tree = $isProp ? [] : ifaceFamily($classes, $children, $lc, $member); // joined through an own interface: all of it
+    foreach ($tree ?: array_merge([$root], descendants($children, $root)) as $c) {
         $name = $classes[$c]['name'];
         foreach ($written[$classes[$c]['file']] ?? [] as $id => $r) {
             $hit = $isProp ? $id === "$name::\$$member"

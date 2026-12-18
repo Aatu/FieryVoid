@@ -3,11 +3,11 @@
 class Jammer extends ShipSystem implements SpecialAbility{    
     public $name = "jammer";
     public $displayName = "Jammer";
-    public $specialAbilities = array("Jammer");
-    public $primary = true;
+    public array $specialAbilities = array("Jammer");
+    public bool $primary = true;
 	
 	//Jammer is very important, being the primary defensive system!
-	public $repairPriority = 10;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
+	public int $repairPriority = 10;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
     
     protected $possibleCriticals = array(16=>"PartialBurnout", 23=>"SevereBurnout");
     
@@ -51,7 +51,7 @@ class Jammer extends ShipSystem implements SpecialAbility{
         return $jammerValue;
     }
 
-    public function setSystemDataWindow($turn){
+    public function setSystemDataWindow($turn): void{
         parent::setSystemDataWindow($turn);
         $this->data["Special"] = "Denies a hostile OEW-lock versus this ship.";
         $this->data["Special"] .= "<br>Doesn't work ws own faction (eg. Minbari Jammer won't work against hostile Minbari).";
@@ -62,16 +62,16 @@ class Jammer extends ShipSystem implements SpecialAbility{
 class Stealth extends ShipSystem implements SpecialAbility{    
     public $name = "stealth";
     public $displayName = "Stealth systems";
-    public $specialAbilities = array("Jammer", "Stealth");
-    public $primary = true;
-	public $detected = false; // Legacy fallback
-	public $detectedNew = array(); // Multi-team tracking array
+    public array $specialAbilities = array("Jammer", "Stealth");
+    public bool $primary = true;
+	public bool|array $detected = false; // Legacy fallback
+	public array $detectedNew = array(); // Multi-team tracking array
     
     function __construct($armour, $maxhealth, $powerReq){
         parent::__construct($armour, $maxhealth, $powerReq, 1);
     }
     
-    public function setSystemDataWindow($turn){
+    public function setSystemDataWindow($turn): void{
 			$unit = $this->getUnit();
 			if($unit instanceof FighterFlight){
             	$this->data["Special"] = "Jammer ability if targeted from over 5 hexes away.";
@@ -129,7 +129,7 @@ class Stealth extends ShipSystem implements SpecialAbility{
     }
 
 
-	public function generateIndividualNotes($gameData, $dbManager){ //dbManager is necessary for Initial phase only
+	public function generateIndividualNotes($gameData, $dbManager): void{ //dbManager is necessary for Initial phase only
         $ship = $this->getUnit();
 		if ($ship instanceof FighterFlight) return; //Fighter units don't need notes, they can't be invisible/detected.
 		if($ship->isDestroyed()) return; //No point generating new notes if ship destroyed.
@@ -174,7 +174,7 @@ class Stealth extends ShipSystem implements SpecialAbility{
     } //endof function generateIndividualNotes	
  	
 
-	public function onIndividualNotesLoaded($gamedata){
+	public function onIndividualNotesLoaded($gamedata): void{
 		//Sort notes by turn, and then phase so latest detection note is always last.
 		$this->sortNotes();
 		if (!is_array($this->detectedNew)) $this->detectedNew = array();
@@ -204,7 +204,7 @@ class Stealth extends ShipSystem implements SpecialAbility{
 	} //endof function onIndividualNotesLoaded
 
 
-	private function sortNotes() {
+	private function sortNotes(): void {
 		usort($this->individualNotes, function($a, $b) {
 			// Compare by turn first
 			if ($a->turn == $b->turn) {
@@ -410,7 +410,7 @@ class Stealth extends ShipSystem implements SpecialAbility{
 
 
 
-	public function criticalPhaseEffects($ship, $gamedata) {	
+	public function criticalPhaseEffects($ship, $gamedata): void {	
 
 		parent::criticalPhaseEffects($ship, $gamedata); // Call parent to apply base effects.
 	
@@ -475,18 +475,18 @@ class MineStealth extends ShipSystem implements SpecialAbility{
     public $name = "mineStealth";
     public $displayName = "Stealth System";
 	public $iconPath =  "stealth.png";
-	public $isTargetable = false; //cannot be targeted ever!	
-    public $specialAbilities = array("Stealth");
-    public $primary = true;
-	public $detected = array();
-	public $canOffLine = true;
+	public bool $isTargetable = false; //cannot be targeted ever!	
+    public array $specialAbilities = array("Stealth");
+    public bool $primary = true;
+	public bool|array $detected = array();
+	public bool $canOffLine = true;
 	protected array $revealInfo = array();
     
     function __construct($armour, $maxhealth, $powerReq){
         parent::__construct($armour, $maxhealth, $powerReq, 1);
     }
     
-    public function setSystemDataWindow($turn){
+    public function setSystemDataWindow($turn): void{
 			$ship = $this->getUnit();	
 			//$this->data["Special"] = "<br>Mine signature: " . $ship->signature;
             $this->data["Special"] = "<br>Ship is invisible to enemies until reveals itself by attacking or is detected.";
@@ -501,7 +501,7 @@ class MineStealth extends ShipSystem implements SpecialAbility{
     }
 
 
-	public function generateIndividualNotes($gameData, $dbManager){ //dbManager is necessary for Initial phase only
+	public function generateIndividualNotes($gameData, $dbManager): void{ //dbManager is necessary for Initial phase only
         $mine = $this->getUnit();
 		if (!$mine instanceof Mine) return; //This system is for mines only!
 		if($mine->isDestroyed()) return; //No point generating new notes if ship destroyed.
@@ -589,7 +589,7 @@ class MineStealth extends ShipSystem implements SpecialAbility{
     } //endof function generateIndividualNotes	
  	
 
-	public function onIndividualNotesLoaded($gamedata){
+	public function onIndividualNotesLoaded($gamedata): void{
 		//Sort notes by turn, and then phase so latest detection note is always last.
 		$this->sortNotes();
 		$mine = $this->getUnit();
@@ -623,7 +623,7 @@ class MineStealth extends ShipSystem implements SpecialAbility{
 	} //endof function onIndividualNotesLoaded
 
 
-	private function sortNotes() {
+	private function sortNotes(): void {
 		usort($this->individualNotes, function($a, $b) {
 			// Compare by turn first
 			if ($a->turn == $b->turn) {
@@ -678,7 +678,7 @@ class MineStealth extends ShipSystem implements SpecialAbility{
 
 	   The rule itself is in getDetectionRating and canDetectFrom below, shared with the start of
 	   Movement (InitialOrdersGamePhase::advance) and the live sweep (MineSweep). */
-	public function isMineDetectedMovement($mine, $gameData){
+	public function isMineDetectedMovement(BaseShip $mine, TacGamedata $gameData): array{
 
 		// Mines are stationary — their position is always their deploy-move position.
 		// We deliberately avoid getHexPos() because mines have no subsequent movement
@@ -721,7 +721,7 @@ class MineStealth extends ShipSystem implements SpecialAbility{
 	   - 0 for anything that cannot detect: terrain, mines, a destroyed or disabled unit, and a unit
 	     that is not on the board yet (the old end-of-move check tested such a unit at its 'start' or
 	     early-placed deploy row, so it could find mines from a hex it had never reached). */
-	public static function getDetectionRating($unit, $gameData){
+	public static function getDetectionRating(BaseShip $unit, TacGamedata $gameData): int{
 		if($unit instanceof Terrain) return 0;
 		if($unit instanceof Mine) return 0;
 		if($unit->isDestroyed()) return 0;
@@ -752,12 +752,12 @@ class MineStealth extends ShipSystem implements SpecialAbility{
 
 	/* Where a mine sits: its deploy row (null before it has one). Mines never move, and getHexPos()
 	   is avoided on purpose - see isMineDetectedMovement. */
-	public static function getMinePosition($mine){
+	public static function getMinePosition(BaseShip $mine): ?OffsetCoordinate{
 		$move = self::getMineDeployMove($mine);
 		return $move ? Movement::toOffset($move->position) : null;
 	}
 
-	public static function getMineDeployMove($mine){
+	public static function getMineDeployMove(BaseShip $mine): ?MovementOrder{
 		if (!is_array($mine->movement)) return null;
 		foreach ($mine->movement as $move) {
 			if ($move->type === 'deploy') return $move;
@@ -768,7 +768,7 @@ class MineStealth extends ShipSystem implements SpecialAbility{
 	/* MINE_DETECTION_PLAN.md §1.1: can a unit with Detect Mines rating $rating, standing in $pos,
 	   detect $mine? Its rating must beat distance + the mine's signature, and no terrain may block
 	   the line between them. */
-	public static function canDetectFrom($mine, $pos, $rating, $gameData){
+	public static function canDetectFrom(BaseShip $mine, OffsetCoordinate $pos, int $rating, TacGamedata $gameData): bool{
 		$minePos = self::getMinePosition($mine);
 		if ($minePos === null) return false;
 		return self::canDetectAt($minePos, $mine->signature, $pos, $rating, $gameData->blockedHexes);
@@ -776,7 +776,7 @@ class MineStealth extends ShipSystem implements SpecialAbility{
 
 	/* The same rule on plain values, for MineSweep's cached turn context, which holds no gamedata.
 	   Distance first: the line-of-sight test, the expensive part, only runs for a mine in range. */
-	public static function canDetectAt(OffsetCoordinate $minePos, $signature, OffsetCoordinate $pos, $rating, $blockedHexes){
+	public static function canDetectAt(OffsetCoordinate $minePos, int $signature, OffsetCoordinate $pos, int $rating, array $blockedHexes): bool{
 		$distance = mathlib::getDistanceHex($minePos, $pos);
 		if (!($rating > $distance + $signature)) return false;
 		if (!empty($blockedHexes) && Mathlib::isLoSBlocked($minePos, $pos, $blockedHexes)) return false; //LoS blocked
@@ -789,7 +789,7 @@ class MineStealth extends ShipSystem implements SpecialAbility{
 	   ships rebuilt from a POST. Called when Movement begins (InitialOrdersGamePhase::advance), after
 	   every movement commit (MovementGamePhase::process) and after the server moves units itself
 	   (MovementGamePhase::advance). Phase 2 must be set: the notes are dispatched on it. */
-	public static function checkMovementDetection($gameData, $dbManager){
+	public static function checkMovementDetection(TacGamedata $gameData, DBManager $dbManager): void{
 		foreach ($gameData->ships as $ship) {
 			if (!$ship->mine) continue;
 			$ship->generateIndividualNotes($gameData, $dbManager);
@@ -800,7 +800,7 @@ class MineStealth extends ShipSystem implements SpecialAbility{
 	/* Is there a mine on the board at all - deployed and not destroyed, anyone's? The gate for the
 	   start-of-Movement check. Deliberately NOT TacGamedata::$areMinesPresent, which only says
 	   whether the player the gamedata was loaded for has ENEMY mines (MINE_DETECTION_PLAN.md T3). */
-	public static function anyMineOnBoard($gameData){
+	public static function anyMineOnBoard(TacGamedata $gameData): bool{
 		foreach ($gameData->ships as $ship) {
 			if (!$ship instanceof Mine) continue;
 			if ($ship->isDestroyed()) continue;
@@ -811,7 +811,7 @@ class MineStealth extends ShipSystem implements SpecialAbility{
 	}
 
 	//Runs at end of Initial Orers and Firing Phases.
-	private function isMineDetectedFire($mine, $gameData) {
+	private function isMineDetectedFire(BaseShip $mine, TacGamedata $gameData) {
 
 		// If the ship has fired this turn, it is revealed
 		foreach($mine->systems as $weapon){ //Check for weapon fire.
@@ -829,7 +829,7 @@ class MineStealth extends ShipSystem implements SpecialAbility{
 
 	}
 	
-	public function markDetected($gameData, $mine) {
+	public function markDetected($gameData, $mine): void {
 
 			$enemyTeams = array();
 			$newindividualNotes = array();
@@ -856,7 +856,7 @@ class MineStealth extends ShipSystem implements SpecialAbility{
 			}												
 	}				
 
-	public function markRevealed($gameData, $mine) {
+	public function markRevealed($gameData, $mine): void {
 
 		$enemyTeams = array();
 		$newindividualNotes = array();
@@ -885,13 +885,13 @@ class MineStealth extends ShipSystem implements SpecialAbility{
 	}		
 
 
-	public function criticalPhaseEffects($ship, $gamedata) {	
+	public function criticalPhaseEffects($ship, $gamedata): void {	
 		parent::criticalPhaseEffects($ship, $gamedata); // Call parent to apply base effects.
 
 	}//endof function criticalPhaseEffects
 
 
-	public function stripForJson(){
+	public function stripForJson(): stdClass{
         $strippedSystem = parent::stripForJson();
         if (isset($this->detected) && !empty($this->detected)) {
             $strippedSystem->detected = $this->detected;
@@ -911,14 +911,14 @@ class Fighterimprsensors extends ShipSystem implements SpecialAbility{
     public $name = "fighterimprsensors";
     public $displayName = "Improved Sensors";
     public $iconPath = "scannerTechnical.png";
-    public $specialAbilities = array("ImprovedSensors");
-    public $primary = true;
+    public array $specialAbilities = array("ImprovedSensors");
+    public bool $primary = true;
     
     function __construct($armour, $maxhealth, $powerReq){
         parent::__construct($armour, $maxhealth, $powerReq, 1);
     }
     
-    public function setSystemDataWindow($turn){
+    public function setSystemDataWindow($turn): void{
 		$this->data["Special"] = "Halves effectiveness of enemy Jammer (not that of advanced races)."; //not that of advanced races
 	}
     
@@ -932,14 +932,14 @@ class Fighteradvsensors extends ShipSystem implements SpecialAbility{
     public $name = "Fighteradvsensors";
     public $displayName = "Advanced Sensors";
     public $iconPath = "scannerTechnical.png";
-    public $specialAbilities = array("AdvancedSensors");
-    public $primary = true;
+    public array $specialAbilities = array("AdvancedSensors");
+    public bool $primary = true;
     
     function __construct($armour, $maxhealth, $powerReq){
         parent::__construct($armour, $maxhealth, $powerReq, 1);
     }
     
-    public function setSystemDataWindow($turn){
+    public function setSystemDataWindow($turn): void{
 		$this->data["Special"] = "Ignores enemy Jammer."; //not that of advanced races
 		//$this->data["Special"] .= "<br>Ignores enemy BDEW and SDEW."; //not that of advanced races (skipped as fighters ignore it anyway
 		$this->data["Special"] .= "<br>Ignores any defensive systems lowering enemy profile (shields, EWeb...)."; //not that of advanced races
@@ -969,13 +969,13 @@ class Shield extends ShipSystem implements DefensiveSystem{
     public $endArc = 0;
     
     //defensive system
-    public $defensiveSystem = true;
-    public $tohitPenalty = 0;
-    public $damagePenalty = 0;
+    public bool $defensiveSystem = true;
+    public int $tohitPenalty = 0;
+    public int $damagePenalty = 0;
     public $rangePenalty = 0;
     public $range = 5;
 	
-	public $isPrimaryTargetable = true; //can this system be targeted by called shot if it's on PRIMARY?
+	public bool $isPrimaryTargetable = true; //can this system be targeted by called shot if it's on PRIMARY?
     
     protected $possibleCriticals = array(
             16=>"OutputReduced1",
@@ -990,7 +990,7 @@ class Shield extends ShipSystem implements DefensiveSystem{
         $this->endArc = (int)$endArc;
     }
     
-    public function setSystemDataWindow($turn){
+    public function setSystemDataWindow($turn): void{
         parent::setSystemDataWindow($turn);
 		$damageReduction = $this->output;
 		$profileReduction = $this->output *5;
@@ -999,13 +999,13 @@ class Shield extends ShipSystem implements DefensiveSystem{
 		$this->data["Special"] .= "<br>Typical ship shields are ignored by fighter direct fire at range 0 (fighters flying under shields)."; 
 	}
 	
-    public function onConstructed($ship, $turn, $phase){
+    public function onConstructed($ship, $turn, $phase): void{
         parent::onConstructed($ship, $turn, $phase);
 		$this->tohitPenalty = $this->getOutput();
 		$this->damagePenalty = $this->getOutput();
     }
     
-    private function checkIsFighterUnderShield($target, $shooter, $weapon){
+    private function checkIsFighterUnderShield(BaseShip $target, BaseShip $shooter, ShipSystem $weapon){
 	if(!($shooter instanceof FighterFlight)) return false; //only fighters may fly under shield!
 	if($weapon && $weapon->ballistic) return false; //fighter missiles may NOT fly under shield
         $dis = mathlib::getDistanceOfShipInHex($target, $shooter);
@@ -1015,7 +1015,7 @@ class Shield extends ShipSystem implements DefensiveSystem{
         return false;
     }
     
-    public function getDefensiveType()
+    public function getDefensiveType(): string
     {
         return "Shield";
     }
@@ -1034,7 +1034,7 @@ class Shield extends ShipSystem implements DefensiveSystem{
        sits on the per-shot damage path of every game in the database. Do NOT make it unconditional.
        ⚠️ Computed per shot and never stored: no DamageEntry, so the pool regenerates from its real
        remaining health and reads at full strength against every fleet that has not adapted. */
-    protected function getCapacityAgainstShooter($capacity, $shooter){
+    protected function getCapacityAgainstShooter(int|float $capacity, BaseShip $shooter): int|float{
         if (!TacGamedata::$cpdAdaptationPresent) return $capacity;
         return CpdScanRegistry::applyToCapacity($capacity, $this->getUnit(), $shooter);
     }
@@ -1076,7 +1076,7 @@ class EMShield extends Shield implements DefensiveSystem{
     public $name = "eMShield";
     public $displayName = "EM Shield";
     public $iconPath = "shield.png";
-    public $canOffLine = true; //usually You don't want to, but Burst Beam can force it...
+    public bool $canOffLine = true; //usually You don't want to, but Burst Beam can force it...
 
     function __construct($armour, $maxhealth, $powerReq, $shieldFactor, $startArc, $endArc){
         // shieldfactor is handled as output.
@@ -1113,7 +1113,7 @@ class EMShield extends Shield implements DefensiveSystem{
     /* POST-side rebuild (process()): the submitter's own non-advanced unit, in the two phases that take it. This
        rebuilt shield has no notes loaded (arch_post_side_ship_reconstruction), so the state it changes FROM is read
        off the server's own load of the same shield - and only a change is written. */
-    public function generateIndividualNotes($gameData, $dbManager){
+    public function generateIndividualNotes($gameData, $dbManager): void{
         parent::generateIndividualNotes($gameData, $dbManager);
         if (!TacGamedata::$emStormPresent) return;
         $phase = (int)$gameData->phase;
@@ -1134,7 +1134,7 @@ class EMShield extends Shield implements DefensiveSystem{
             $ship->id, $this->id, EMStorm::NOTE_KEY, $wanted ? "Storm Defence declared" : "Storm Defence withdrawn", $wanted ? 1 : 0);
     }
 
-    public function onIndividualNotesLoaded($gamedata){
+    public function onIndividualNotesLoaded($gamedata): void{
         if (TacGamedata::$emStormPresent){
             foreach ($this->individualNotes as $currNote){
                 if ($currNote->notekey == EMStorm::NOTE_KEY){
@@ -1146,7 +1146,7 @@ class EMShield extends Shield implements DefensiveSystem{
     }
 
     //Whether the standing order is in force now, for the client's button and icon (emStorm.isDeclared) - own side only (D13).
-    public function stripForJson(){
+    public function stripForJson(): stdClass{
         $strippedSystem = parent::stripForJson();
         if (TacGamedata::$emStormPresent && !empty($this->stormDefenceNotes) && $this->isRevealedToCurrentViewer()
             && $this->isStormDefenceActive(TacGamedata::$currentTurn, TacGamedata::$currentPhase)) {
@@ -1168,7 +1168,7 @@ class GraviticShield extends Shield implements DefensiveSystem{
     public $name = "graviticShield";
     public $displayName = "Gravitic Shield";
     public $iconPath = "shield.png";
-    public $canOffLine = true;
+    public bool $canOffLine = true;
 
     function __construct($armour, $maxhealth, $powerReq, $shieldFactor, $startArc, $endArc){
         // shieldfactor is handled as output.
@@ -1178,11 +1178,11 @@ class GraviticShield extends Shield implements DefensiveSystem{
 
 class ShieldGenerator extends ShipSystem{
 	//Shield Generator repair priority is above average!
-	public $repairPriority = 5;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
+	public int $repairPriority = 5;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
     
     public $name = "shieldGenerator";
     public $displayName = "Shield Generator";
-    public $primary = true;    
+    public bool $primary = true;    
     public $boostable = true;
 
     function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $output ){
@@ -1195,12 +1195,12 @@ class ShieldGenerator extends ShipSystem{
 class Reactor extends ShipSystem implements SpecialAbility {
     public $name = "reactor";
     public $displayName = "Reactor";
-    public $primary = true;
+    public bool $primary = true;
     public bool $fixedPower = false; //important for MagGrav reactors, but defined here!
-    public $outputType = "power";
+    public ?string $outputType = "power";
 	
 	//Reactor is very important, being the ship heart!
-	public $repairPriority = 10;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
+	public int $repairPriority = 10;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
     
 	
     public $boostable = true; //for reactor overload feature!
@@ -1224,7 +1224,7 @@ class Reactor extends ShipSystem implements SpecialAbility {
        The twin of Engine::getOutput() above; read that comment for why this is a summed param
        critical and not an $outputMod, and why the gate is the criticals array rather than
        TacGamedata::$edfPresent. */
-    public function getOutput(){
+    public function getOutput(): int{
         $output = parent::getOutput();
         if ($output > 0 && !empty($this->criticals)){
             $output = max(0, $output - (int)$this->sumCriticalParam("EdfPowerDrain"));
@@ -1236,7 +1236,7 @@ class Reactor extends ShipSystem implements SpecialAbility {
 
     /* ⚠️ edfDrain is EVERY one-turn drain on this reactor - the EDF's and an EM storm's (EM_STORM_PLAN.md #4) - since
        power.js subtracts it whatever its source. */
-    public function stripForJson(){
+    public function stripForJson(): stdClass{
         $strippedSystem = parent::stripForJson();
         if (!empty($this->criticals)){
             $drain = (int)$this->sumCriticalParam("EdfPowerDrain");
@@ -1245,7 +1245,7 @@ class Reactor extends ShipSystem implements SpecialAbility {
         }
         return $strippedSystem;
     }
-    public function addCritical($shipid, $phpclass, $gamedata) {
+    public function addCritical($shipid, $phpclass, $gamedata): void {
         if(strcmp($phpclass, "ForcedOfflineOneTurn") == 0){
             // This is the reactor. If it takes a ForcedOffLineForOneTurn,
             // propagate this crit to all systems that can be shut down.
@@ -1272,7 +1272,7 @@ class Reactor extends ShipSystem implements SpecialAbility {
     }
 	
 	
-    public function isOverloading($turn){
+    public function isOverloading(int|string $turn): bool{
         foreach ($this->power as $power){
             if ($power->turn == $turn && $power->type == 2){
                 return true;
@@ -1281,7 +1281,7 @@ class Reactor extends ShipSystem implements SpecialAbility {
         return false;
     }
 	
-    public function setSystemDataWindow($turn){
+    public function setSystemDataWindow($turn): void{
         parent::setSystemDataWindow($turn);     
 		if(!isset($this->data["Special"])){
 			$this->data["Special"] = '';
@@ -1291,7 +1291,7 @@ class Reactor extends ShipSystem implements SpecialAbility {
         $this->data["Special"] .= "Can be set to overload, self-destroying ship after Firing phase.";	     
     }
 	
-    public function markPowerFlux(){
+    public function markPowerFlux(): void{
         $this->specialAbilities[] = "ReactorFlux";
         $this->specialAbilityValue = true; //so it is actually recognized as special ability!
         if (!isset($this->data["Special"])) {
@@ -1307,7 +1307,7 @@ class Reactor extends ShipSystem implements SpecialAbility {
         return $this->specialAbilityValue;
     }
 
-	public function effectCriticals(){
+	public function effectCriticals(): void{
 		parent::effectCriticals();
 
 	if (TacGamedata::$currentPhase <= 1) { 
@@ -1319,7 +1319,7 @@ class Reactor extends ShipSystem implements SpecialAbility {
 		}
 	}	
 	
-	public function criticalPhaseEffects($ship, $gamedata) {	
+	public function criticalPhaseEffects($ship, $gamedata): void {	
 	
 		parent::criticalPhaseEffects($ship, $gamedata);//Call parent to apply effects like Limpet Bore.		
 		
@@ -1329,7 +1329,7 @@ class Reactor extends ShipSystem implements SpecialAbility {
 		$this->destroyShipOnDestruction($ship, $gamedata); //destroy ship on Reactor destruction
 	}//endof function criticalPhaseEffects
 
-	public function executeReactorFlux($ship, $gamedata) {		
+	public function executeReactorFlux(BaseShip $ship, TacGamedata $gamedata): void {		
 		if ($this->isDestroyed()) return; //no point if Reactor is actually destroyed already
 		$hasPowerFlux = $ship->hasSpecialAbility("ReactorFlux");
 		if ($hasPowerFlux) {
@@ -1363,7 +1363,7 @@ class Reactor extends ShipSystem implements SpecialAbility {
 	}	//endof function executeReactorFlux
 	
 	//in case of containment breach - roll whether reactor explodes
-	public function executeContainmentBreach($ship, $gamedata)
+	public function executeContainmentBreach(BaseShip $ship, TacGamedata $gamedata): void
     { 
 		if ($this->isDestroyed()) return; //no point if Reactor is actually destroyed already
 		if (!$this->hasCritical("ContainmentBreach")) return; //no Containment Breach, everything is fine
@@ -1408,7 +1408,7 @@ class Reactor extends ShipSystem implements SpecialAbility {
 	
 
 	//destroy PRIMARY section if Reactor is destroyed
-	public function destroyShipOnDestruction($ship, $gamedata)
+	public function destroyShipOnDestruction(BaseShip $ship, TacGamedata $gamedata): void
     {
 		if (!$this->isDestroyed()) return; //Reactor is not destroyed, no need to act
 		if ($this->unit->isDestroyed()) return; //entire ship is already destroyed, no need to act
@@ -1479,7 +1479,7 @@ class MagGravReactor extends Reactor{
 		$this->fixedPower = true;
 	}
 	
-	public function setSystemDataWindow($turn){
+	public function setSystemDataWindow($turn): void{
 		$this->data["Output"] = $this->output;
 		parent::setSystemDataWindow($turn);     
 		$this->data["Special"] .= "<br>Mag-Gravitic Reactor: provides fixed total power, regardless of destroyed systems.";
@@ -1491,11 +1491,11 @@ class MagGravReactor extends Reactor{
 class MagGravReactorTechnical extends MagGravReactor{
 /*Mag-Gravitic Reactor, but displayed in grey - as a technical system that cannot be damaged (Vorlons use it)
 */		
-	protected $doCountForCombatValue = false;
+	protected bool $doCountForCombatValue = false;
     public $iconPath = "reactorTechnical.png";
-	public $isTargetable = false; //cannot be targeted ever!	
+	public bool $isTargetable = false; //cannot be targeted ever!	
     public bool $hideInShipWindow = true; //if true, system is omitted from ship-window icon grid (technical-only systems with no gameplay interaction)	
-	public function setSystemDataWindow($turn){
+	public function setSystemDataWindow($turn): void{
 		$this->data["Output"] = $this->output;
 		parent::setSystemDataWindow($turn);     
 		$this->data["Special"] = "This system is here for technical purposes only. Cannot be damaged in any way.";
@@ -1527,7 +1527,7 @@ class AdvancedSingularityDrive extends Reactor{
 		$this->fixedPower = true;
 	}
 	
-	public function setSystemDataWindow($turn){
+	public function setSystemDataWindow($turn): void{
 		$this->data["Output"] = $this->output;
 		parent::setSystemDataWindow($turn);     
 		$this->data["Special"] .= "<br>Advanced Singularity Reactor: provides fixed total power, regardless of destroyed systems.";
@@ -1582,10 +1582,10 @@ class SubReactorUniversal extends ShipSystem{
 	public $name = "SubReactorUniversal";
     public $displayName = "Sub Reactor";
     public $iconPath = "reactor.png";
-    public $primary = true; //well, it's intended to be fitted on outer sections, but treated as core system
+    public bool $primary = true; //well, it's intended to be fitted on outer sections, but treated as core system
 	
 	//SubReactor is very important, though not as much as primary reactor itself!
-	public $repairPriority = 8;
+	public int $repairPriority = 8;
     	
     protected $possibleCriticals = array(
         11=>"OutputReduced1", 
@@ -1703,12 +1703,12 @@ class Engine extends ShipSystem implements SpecialAbility {
     public $name = "engine";
     public $displayName = "Engine";
     public ?int $thrustused = null;
-    public $primary = true;
+    public bool $primary = true;
     public $boostable = true;
-    public $outputType = "thrust";
+    public ?string $outputType = "thrust";
 	
 	//Engine  is fairly important, being a core system!
-	public $repairPriority = 7;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
+	public int $repairPriority = 7;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
     
     
     protected $possibleCriticals = array(
@@ -1725,7 +1725,7 @@ class Engine extends ShipSystem implements SpecialAbility {
         $this->boostEfficiency = (int)$boostEfficiency;
     }
 
-    public function setSystemDataWindow($turn){
+    public function setSystemDataWindow($turn): void{
 		parent::setSystemDataWindow($turn);
 		$this->data["Own thrust"] = $this->output;
     }
@@ -1744,7 +1744,7 @@ class Engine extends ShipSystem implements SpecialAbility {
     protected bool $advEngWatched = false;
     protected bool $advEngLostNote = false;
 
-    public function markAdvEngWatched(){
+    public function markAdvEngWatched(): void{
         $this->advEngWatched = true;
     }
 
@@ -1768,7 +1768,7 @@ class Engine extends ShipSystem implements SpecialAbility {
        critical away again (the Chameleon suite's 'firing' checkpoint makes the same argument).
        process() also calls this, on POST-side ships, in other phases; $advEngWatched is false there
        anyway. */
-    public function generateIndividualNotes($gamedata, $dbManager){
+    public function generateIndividualNotes($gamedata, $dbManager): void{
         parent::generateIndividualNotes($gamedata, $dbManager);
 
         if ((int)$gamedata->phase !== 4) return;
@@ -1789,7 +1789,7 @@ class Engine extends ShipSystem implements SpecialAbility {
 
     /* Notes load with turn <= the turn being viewed, so a replay of an earlier turn shows the module
        as it was then. */
-    public function onIndividualNotesLoaded($gamedata){
+    public function onIndividualNotesLoaded($gamedata): void{
         foreach ($this->individualNotes as $note){
             if ($note->notekey == 'AdvEngLost') $this->advEngLostNote = true;
         }
@@ -1806,7 +1806,7 @@ class Engine extends ShipSystem implements SpecialAbility {
        ⚠️ The gate is $this->criticals being non-empty, NOT TacGamedata::$edfPresent: a Walker's
        field can be destroyed while its last drain is still in effect, and an undamaged system's
        criticals array is empty anyway, so this costs nothing in an ordinary game. */
-    public function getOutput(){
+    public function getOutput(): int{
         $output = parent::getOutput();
         if ($output > 0 && !empty($this->criticals)){
             $output = max(0, $output - (int)$this->sumCriticalParam("EdfThrustDrain"));
@@ -1825,7 +1825,7 @@ class Engine extends ShipSystem implements SpecialAbility {
         }
         return $strippedSystem;
     }
-    public function markEngineFlux(){
+    public function markEngineFlux(): void{
         $this->specialAbilities[] = "EngineFlux";
         $this->specialAbilityValue = true; //so it is actually recognized as special ability!
         if (!isset($this->data["Special"])) {
@@ -1853,7 +1853,7 @@ class Engine extends ShipSystem implements SpecialAbility {
 		return $boostLevel;
 	}
 */
-	public function criticalPhaseEffects($ship, $gamedata) {
+	public function criticalPhaseEffects($ship, $gamedata): void {
 		
 		parent::criticalPhaseEffects($ship, $gamedata);//Call parent to apply effects like Limpet Bore.		
 
@@ -1893,7 +1893,7 @@ class Engine extends ShipSystem implements SpecialAbility {
 	}//endof criticalPhaseEffects
 
 
-	public function doEngineShorted($ship, $gamedata){
+	public function doEngineShorted(BaseShip $ship, TacGamedata $gamedata): void{
 
 		    $roll = Dice::d(20); // Roll the dice		    
 
@@ -1931,7 +1931,7 @@ class Engine extends ShipSystem implements SpecialAbility {
 	
 	}//endof doEngineShorted() 
     
-    protected function doStressDamageToHull($ship, $gamedata){
+    protected function doStressDamageToHull($ship, $gamedata): void{
     	
 	    // Get primary structure
 	    $primaryStructure = current(array_filter($ship->systems, function($system) {
@@ -1994,13 +1994,13 @@ class MindriderEngine extends Engine implements SpecialAbility{
     public $name = "engine";
 
 	public int $contraction = 0;
-	private $changeThisTurn = 0;
+	private int $changeThisTurn = 0;
     public ?int $thrustused = null;
-    public $primary = true;
+    public bool $primary = true;
     public $boostable = true;
-    public $outputType = "thrust";	
-    public $specialAbilities = array("MindriderEngine"); //Front end looks for this.
-	public $specialAbilityValue = true; //so it is actually recognized as special ability!    		
+    public ?string $outputType = "thrust";	
+    public array $specialAbilities = array("MindriderEngine"); //Front end looks for this.
+	public int|bool|null $specialAbilityValue = true; //so it is actually recognized as special ability!    		
 	// this method generates additional non-standard information in the form of individual system notes, in this case: - Initial phase: check setting changes made by user, convert to notes.	
 	
 	public function getSpecialAbilityValue($args)
@@ -2008,7 +2008,7 @@ class MindriderEngine extends Engine implements SpecialAbility{
 		return $this->specialAbilityValue;
 	}
 	
-	public function doIndividualNotesTransfer(){
+	public function doIndividualNotesTransfer(): void{
 
 		$contractionOnTurn = 0;	
 	    if (is_array($this->individualNotesTransfer) && isset($this->individualNotesTransfer[0])) { // Check if it's an array and the key exists
@@ -2022,7 +2022,7 @@ class MindriderEngine extends Engine implements SpecialAbility{
 	}
 	
 		
-    public function generateIndividualNotes($gameData, $dbManager){ //dbManager is necessary for Initial phase only
+    public function generateIndividualNotes($gameData, $dbManager): void{ //dbManager is necessary for Initial phase only
 		$ship = $this->getUnit();
 		switch($gameData->phase){
 					
@@ -2053,7 +2053,7 @@ class MindriderEngine extends Engine implements SpecialAbility{
 	} //endof function generateIndividualNotes
 	
 
-	public function onIndividualNotesLoaded($gamedata)
+	public function onIndividualNotesLoaded($gamedata): void
 	{
 
 		$ship = $this->getUnit();
@@ -2108,7 +2108,7 @@ class MindriderEngine extends Engine implements SpecialAbility{
 	}//endof onIndividualNotesLoaded
 
 
-    public function setSystemDataWindow($turn){
+    public function setSystemDataWindow($turn): void{
 	parent::setSystemDataWindow($turn);
 		$this->data["Contraction Level"] = $this->contraction;		       	     
 		$this->data["Special"] = "Allows Mind's Eye to Contract, improving its Thought Shields by 1 point and Defence Profiles by 5 points per level of Contraction.";
@@ -2118,7 +2118,7 @@ class MindriderEngine extends Engine implements SpecialAbility{
 
 
 	//always redefine $this->data, variable information goes there...
-	public function stripForJson(){
+	public function stripForJson(): stdClass{
         $strippedSystem = parent::stripForJson();
         $strippedSystem->data = $this->data;	        
         $strippedSystem->contraction = $this->contraction;
@@ -2132,13 +2132,13 @@ class MindriderEngine extends Engine implements SpecialAbility{
 class Scanner extends ShipSystem implements SpecialAbility{ //on its own Scanner does not implement anything in particular, but classes ovverriding it do!
     public $name = "scanner";
     public $displayName = "Scanner";
-    public $primary = true;
+    public bool $primary = true;
     public $boostable = true;
-    public $outputType = "EW";
+    public ?string $outputType = "EW";
   
 	//Scanner  is fairly important, being a core system!
-	public $repairPriority = 7;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
-    public $specialAbilityValue = false; //changed by modifications marking Improved/Advanced Sensors!
+	public int $repairPriority = 7;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
+    public int|bool|null $specialAbilityValue = false; //changed by modifications marking Improved/Advanced Sensors!
     
     protected $possibleCriticals = array(
         15=>"OutputReduced1",
@@ -2152,7 +2152,7 @@ class Scanner extends ShipSystem implements SpecialAbility{ //on its own Scanner
         $this->boostEfficiency = "output+1";
     }
     
-    public function getOutput(){
+    public function getOutput(): int{
         $output = parent::getOutput();
         if ($output === 0)
             return 0;
@@ -2205,7 +2205,7 @@ class Scanner extends ShipSystem implements SpecialAbility{ //on its own Scanner
 	
 	/*functions adding Advanced/Improved Sensors trait*/
 
-	public function markImproved(){		
+	public function markImproved(): void{		
 		$this->specialAbilities[] = "ImprovedSensors";	
 		$this->specialAbilityValue = true; //so it is actually recognized as special ability!		
 		if (!isset($this->data["Special"])) {
@@ -2215,7 +2215,7 @@ class Scanner extends ShipSystem implements SpecialAbility{ //on its own Scanner
 		}
 		$this->data["Special"] .= 'Improved Sensors - halve Jammer effectiveness (to hit penalty and launch range penalty)(not that of advanced races).'; //not that of advanced races
 	}
-	public function markAdvanced(){		
+	public function markAdvanced(): void{		
     	$this->specialAbilities[] = "AdvancedSensors";
 		$this->specialAbilityValue = true; //so it is actually recognized as special ability!
 		$this->boostEfficiency = 14; //Advanced Sensors are rarely lower than 13, so flat 14 boost cost is advantageous to output+1!
@@ -2230,7 +2230,7 @@ class Scanner extends ShipSystem implements SpecialAbility{ //on its own Scanner
 		$this->data["Special"] .= "<br>All of the above work as usual if operated by advanced races."; 
 	}		
 
-	public function markMindrider(){		
+	public function markMindrider(): void{		
     	$this->specialAbilities[] = "AdvancedSensors";
     	$this->specialAbilities[] = "ConstrainedEW";    	
 		$this->specialAbilityValue = true; //so it is actually recognized as special ability!
@@ -2246,7 +2246,7 @@ class Scanner extends ShipSystem implements SpecialAbility{ //on its own Scanner
 		$this->data["Special"] .= '<br>CONSTRAINED - All ELINT effects below each cost 1 extra EW.';//not that of advanced races		
 	}
 	
-	public function markThirdspace(){	
+	public function markThirdspace(): void{	
 		$this->iconPath = "Thirdspacescanner.png";			
     	$this->specialAbilities[] = "AdvancedSensors";
 		$this->specialAbilityValue = true; //so it is actually recognized as special ability!
@@ -2267,7 +2267,7 @@ class Scanner extends ShipSystem implements SpecialAbility{ //on its own Scanner
 	/*note: StarWarsSensors mark in itself doesn't do anything beyond being recognizable for ship description function
 		all actual effects are contained in attribute changes
 	*/
-	public function markStarWars(){		
+	public function markStarWars(): void{		
     	$this->specialAbilities[] = "StarWarsSensors";
 		$this->specialAbilityValue = true; //so it is actually recognized as special ability!
 		$this->maxBoostLevel = 2;
@@ -2279,7 +2279,7 @@ class Scanner extends ShipSystem implements SpecialAbility{ //on its own Scanner
 		$this->data["Special"] .= 'Star Wars Sensors - boostability limited to +2.';
 	}
 	
-	public function markAntiquated(){		
+	public function markAntiquated(): void{		
     	$this->specialAbilities[] = "AntiquatedSensors";
 		$this->specialAbilityValue = true; //so it is actually recognized as special ability!
 		$this->maxBoostLevel = 0;
@@ -2291,7 +2291,7 @@ class Scanner extends ShipSystem implements SpecialAbility{ //on its own Scanner
 		$this->data["Special"] .= 'Antiquated Sensors cannot be boosted.';
 	}
 
-    public function markHyach(){
+    public function markHyach(): void{
         $this->specialAbilities[] = "HyachSensors";
         $this->specialAbilityValue = true; //so it is actually recognized as special ability!
         if (!isset($this->data["Special"])) {
@@ -2319,7 +2319,7 @@ class Scanner extends ShipSystem implements SpecialAbility{ //on its own Scanner
 	This is Sensor trait rather than being strictly tied to hull size - while no larger units have it, of LCVs themselves only Young ones have it more or less universally.
 	More advanced factions usually do not, and for custom factions it's up to their creator.
 	*/
-	public function markLCV(){		
+	public function markLCV(): void{		
     		$this->specialAbilities[] = "LCVSensors";
 		if (!isset($this->data["Special"])) {
 			$this->data["Special"] = '';
@@ -2329,7 +2329,7 @@ class Scanner extends ShipSystem implements SpecialAbility{ //on its own Scanner
 		$this->data["Special"] .= 'LCV Sensors - up to 2 EW points may be allocated freely. All surplus can be allocated ONLY as OEW.';
 	}	
 
-    public function markSensorFlux(){
+    public function markSensorFlux(): void{
         $this->specialAbilities[] = "SensorFlux";
         $this->specialAbilityValue = true; //so it is actually recognized as special ability!
         if (!isset($this->data["Special"])) {
@@ -2345,7 +2345,7 @@ class Scanner extends ShipSystem implements SpecialAbility{ //on its own Scanner
 		return $this->specialAbilityValue;
 	}
 
-	public function criticalPhaseEffects($ship, $gamedata) {	
+	public function criticalPhaseEffects($ship, $gamedata): void {	
 	
 		parent::criticalPhaseEffects($ship, $gamedata);//Call parent to apply effects like Limpet Bore.		
 		
@@ -2387,7 +2387,7 @@ class Scanner extends ShipSystem implements SpecialAbility{ //on its own Scanner
 class ElintScanner extends Scanner implements SpecialAbility{
     public $name = "elintScanner";
     public $displayName = "ELINT Scanner";
-    public $specialAbilities = array("ELINT");
+    public array $specialAbilities = array("ELINT");
     public $iconPath = "elintArray.png";
 	//hit-chart alias (getSystemsByNameLoc matches displayName OR hitChartName): 26 hulls mount an
 	//ELINT array as their ONLY scanner and chart that band as plain "Scanner" - without the alias
@@ -2395,13 +2395,13 @@ class ElintScanner extends Scanner implements SpecialAbility{
 	//"ELINT Scanner" keep working (displayName still matches); baradaTomguScoutCruiser charts both
 	//names but at different locations, so they still resolve to the intended array each.
 	//NOTE: TAG: lookups (getSystemsByTag) do NOT consult hitChartName - use a tag for those.
-	public $hitChartName = "Scanner";
+	public ?string $hitChartName = "Scanner";
 
     function __construct($armour, $maxhealth, $powerReq, $output ){
         parent::__construct($armour, $maxhealth, $powerReq, $output );
     }
     
-    public function setSystemDataWindow($turn){
+    public function setSystemDataWindow($turn): void{
 	parent::setSystemDataWindow($turn);     
 	$boostability = $this->maxBoostLevel;		
 	if (!isset($this->data["Special"])) {
@@ -2422,7 +2422,7 @@ class ElintScanner extends Scanner implements SpecialAbility{
 	public function markAdvanced(){	parent::markImproved();	}
 	*/
 
-    public function markHyachELINT(){
+    public function markHyachELINT(): void{
         $this->specialAbilities[] = "HyachELINTSensors";
         $this->specialAbilityValue = true; //so it is actually recognized as special ability!
         if (!isset($this->data["Special"])) {
@@ -2460,7 +2460,7 @@ class ElintScanner extends Scanner implements SpecialAbility{
 	protected $jealousElintTurn = null; //latest turn this array was designated - read off its 'JealousELINT' note
 	private static $jealousDesignations = array(); //fleet key => designations accepted in THIS request
 
-	public function markJealous(){
+	public function markJealous(): void{
 		$this->specialAbilities[] = "JealousELINT";
 		$this->specialAbilityValue = true; //so it is actually recognized as special ability!
 		if (!isset($this->data["Special"])) {
@@ -2471,12 +2471,12 @@ class ElintScanner extends Scanner implements SpecialAbility{
 		$this->data["Special"] .= 'JEALOUS ELINT: works as an ELINT array only on a turn this ship is designated (ship tooltip, Initial Orders). One Jealous ELINT ship per four in the fleet, rounded up, may be designated each turn.';
 	}
 
-	public function isJealousElint(){
+	public function isJealousElint(): bool{
 		return in_array("JealousELINT", $this->specialAbilities, true);
 	}
 
 	//Is this array an ELINT on $turn? Always - unless it is a Jealous one that was not designated for it.
-	public function isElintOnTurn($turn){
+	public function isElintOnTurn(int $turn): bool{
 		if (!$this->isJealousElint()) return true;
 		return ($this->jealousElintTurn !== null && (int)$this->jealousElintTurn === (int)$turn);
 	}
@@ -2521,7 +2521,7 @@ class ElintScanner extends Scanner implements SpecialAbility{
 	   This is the POST-side rebuild, so it only writes what was asked - but the quota is counted on the
 	   SERVER's own load ($gameData) and enforced per request, first come first served, so a doctored
 	   client cannot designate more than ceil(N/4). Own ships only. */
-	public function generateIndividualNotes($gameData, $dbManager){
+	public function generateIndividualNotes($gameData, $dbManager): void{
 		if ((int)$gameData->phase !== 1) return;
 		if (!$this->isJealousElint()) return;
 		$transfer = $this->individualNotesTransfer;
@@ -2543,7 +2543,7 @@ class ElintScanner extends Scanner implements SpecialAbility{
 			$ship->id, $this->id, "JealousELINT", "Jealous ELINT designated", $gameData->turn);
 	}
 
-	public function onIndividualNotesLoaded($gamedata){
+	public function onIndividualNotesLoaded($gamedata): void{
 		foreach ($this->individualNotes as $currNote){
 			//notes arrive sorted by turn, so the last designation wins
 			if ($currNote->notekey == 'JealousELINT') $this->jealousElintTurn = (int)$currNote->turn;
@@ -2575,7 +2575,7 @@ class ElintScanner extends Scanner implements SpecialAbility{
 class ChameleonSensors extends ElintScanner implements SpecialAbility{
     public $name = "chameleonSensors";
     public $displayName = "Chameleon Sensors";
-    public $specialAbilities = array("ELINT", "ChameleonSensors");
+    public array $specialAbilities = array("ELINT", "ChameleonSensors");
     public $iconPath = "ChameleonSensors.png";
 	public bool $canOffline = true;
 
@@ -2583,7 +2583,7 @@ class ChameleonSensors extends ElintScanner implements SpecialAbility{
         parent::__construct($armour, $maxhealth, $powerReq, $output );
     }
 
-    public function setSystemDataWindow($turn){
+    public function setSystemDataWindow($turn): void{
 	//parent::setSystemDataWindow($turn);
 	if (!isset($this->data["Special"])) {
 		$this->data["Special"] = '';
@@ -2627,7 +2627,7 @@ class ChameleonSensors extends ElintScanner implements SpecialAbility{
 	  about a risk - "firing this gun reveals you" - and once every enemy team has seen through the
 	  disguise there is no risk left to describe, only a page of advice about a fiction. Same gate,
 	  and for the same reason, as the "Disguised as" line in the Enhancements block.*/
-	private function addChameleonWeaponBriefing(){
+	private function addChameleonWeaponBriefing(): void{
 		$ship = $this->getUnit();
 		if ($ship === null) return;
 		if (empty($ship->chameleonDisguiseClass)) return;
@@ -2693,7 +2693,7 @@ class ChameleonSensors extends ElintScanner implements SpecialAbility{
 	   stamped 'revealedNow' applies from the turn it was written; 'revealedNextTurn' applies only
 	   once the turn has rolled over, which is what the weapon-plausibility check (Stage 6) needs -
 	   it runs at the END of a turn, after the enemy has already watched the shot land.*/
-	public $active = true;              //is the suite projecting? (player toggle, D8)
+	public bool $active = true;              //is the suite projecting? (player toggle, D8)
 	public array $revealedTeams = array();    //teams this deception is broken against, permanently
 
 	public function isActivated(){
@@ -2752,7 +2752,7 @@ class ChameleonSensors extends ElintScanner implements SpecialAbility{
 	/*Write a reveal note for one team, unless that team already knows. $immediate picks the note key,
 	  and therefore whether it bites this turn or next. Notes are written straight to the DB because
 	  the reveal sweeps run inside phase advance(), outside the generateIndividualNotes/save pass.*/
-	private function revealTo($gamedata, $ship, $teamId, $immediate, $reason){
+	private function revealTo($gamedata, $ship, $teamId, $immediate, $reason): void{
 		if (in_array((int)$teamId, $this->revealedTeams, true)) return; //already revealed
 		$notekey = $immediate ? 'revealedNow' : 'revealedNextTurn';
 		//tac_individual_notes.notekey_human is varchar(40) and silently FATALS the whole submission
@@ -2769,7 +2769,7 @@ class ChameleonSensors extends ElintScanner implements SpecialAbility{
 	  manoeuvring and shooting is a worse tell than anything else in this plan, so the deception
 	  ends instead, immediately and for every enemy team. Called from BaseShip after a mirrored
 	  allocation (D3); the caller does the clamping, this writes the reveal.*/
-	public function revealOnDivergentDestruction($gamedata, $reason = 'Simulacrum destroyed'){
+	public function revealOnDivergentDestruction($gamedata, $reason = 'Simulacrum destroyed'): void{
 		$ship = $this->getUnit();
 		if ($ship === null) return;
 		foreach ($this->getEnemyTeams($gamedata, $ship) as $teamId){
@@ -2790,13 +2790,13 @@ class ChameleonSensors extends ElintScanner implements SpecialAbility{
 		return true;
 	}
 
-	private function addRevealedTeam($noteValue){
+	private function addRevealedTeam($noteValue): void{
 		if (strpos($noteValue, 'Team:') !== 0) return;
 		$teamId = (int) substr($noteValue, 5);
 		if (!in_array($teamId, $this->revealedTeams, true)) $this->revealedTeams[] = $teamId;
 	}
 
-	public function onIndividualNotesLoaded($gamedata){
+	public function onIndividualNotesLoaded($gamedata): void{
 		$this->sortNotes();
 
 		foreach ($this->individualNotes as $currNote){
@@ -2829,7 +2829,7 @@ class ChameleonSensors extends ElintScanner implements SpecialAbility{
 		return ($gamedata->phase == -1 && $note->turn == $gamedata->turn - 1);
 	}
 
-	private function sortNotes(){
+	private function sortNotes(): void{
 		usort($this->individualNotes, function($a, $b){
 			if ($a->turn == $b->turn) return ($a->phase < $b->phase) ? -1 : 1;
 			return ($a->turn < $b->turn) ? -1 : 1;
@@ -2875,7 +2875,7 @@ class ChameleonSensors extends ElintScanner implements SpecialAbility{
 	  load. This is plan trap 3 biting the one thing the plan said was safe to leave in process().
 	  The reveal checkpoints stay out of here for the same reason - they run from
 	  checkChameleonReveal(), off a real load.*/
-	public function generateIndividualNotes($gameData, $dbManager){
+	public function generateIndividualNotes($gameData, $dbManager): void{
 		$postShip = $this->getUnit();
 		if ($postShip === null) return;
 		if ($gameData->phase != 1) return;
@@ -2914,7 +2914,7 @@ class ChameleonSensors extends ElintScanner implements SpecialAbility{
 	   Timing is immediate: EW is hidden from everybody in phase 1 and public from phase 2 of this
 	   same turn, so a next-turn delay would leave the enemy staring for a full turn at evidence the
 	   game refuses to act on.*/
-	private function checkEWPlausibility($gameData, $ship){
+	private function checkEWPlausibility($gameData, $ship): void{
 		if (!$this->active) return;                       //not disguised, nothing to give away
 		if (empty($ship->chameleonDisguiseClass)) return;
 		if ($this->isDestroyed() || $this->isOfflineOnTurn()) return;
@@ -2973,7 +2973,7 @@ class ChameleonSensors extends ElintScanner implements SpecialAbility{
 	   'initial'    - ELINT/EW plausibility (D6c)
 	   'movement'   - proximity + thrust plausibility (D6b); the primary checkpoint
 	   'firing'     - shutdown only (this is where the array gets shot out)*/
-	public function checkChameleonReveal($gamedata, $checkpoint = 'movement'){
+	public function checkChameleonReveal($gamedata, $checkpoint = 'movement'): void{
 		$ship = $this->getUnit();
 		if ($ship === null) return;
 		if (empty($ship->chameleonDisguiseClass)) return;
@@ -3033,7 +3033,7 @@ class ChameleonSensors extends ElintScanner implements SpecialAbility{
 	   Reserves and destroyed units still count. This is a fleet-composition rule known before a shot
 	   is fired, not something the disguised ship can undo by killing the scout - and the reveal is
 	   permanent anyway, so excluding them would only create an ordering quirk on turn 1.*/
-	private function checkAncientSensors($gamedata, $ship){
+	private function checkAncientSensors($gamedata, $ship): void{
 		foreach ($gamedata->ships as $otherShip){
 			$teamId = (int)$otherShip->team;
 			if ($teamId == $ship->team) continue;
@@ -3048,7 +3048,7 @@ class ChameleonSensors extends ElintScanner implements SpecialAbility{
 	/*Close enough to look at it properly. Same shape as ShadingField::isDetected - hex range plus a
 	  line-of-sight test - but the range depends on who is looking: a fighter or shuttle has to be
 	  almost on top of the hull, a ship's sensors do it from 5.*/
-	private function checkProximity($gamedata, $ship){
+	private function checkProximity($gamedata, $ship): void{
 		$blockedHexes = $gamedata->blockedHexes;
 		$pos = $ship->getHexPos();
 
@@ -3080,7 +3080,7 @@ class ChameleonSensors extends ElintScanner implements SpecialAbility{
 
 	   abs() covers deceleration too: a hull that stops dead faster than a Demos could is just as
 	   damning as one that sprints.*/
-	private function checkThrustPlausibility($gamedata, $ship){
+	private function checkThrustPlausibility($gamedata, $ship): void{
 		/*TURN 1 IS CHECKED, and it has to be. FV deploys warships at speed 0 and the whole of a
 		  ship's opening burn is plotted in turn 1's Movement phase, paying real thrust - so turn 1
 		  is the single most likely turn for a hull to out-accelerate its simulacrum. The baseline is
@@ -3153,7 +3153,7 @@ class ChameleonSensors extends ElintScanner implements SpecialAbility{
 
 	   Runs off $servergamedata inside FireGamePhase::advance, after Firing::fireWeapons, so the
 	   orders are resolved and still in memory (they are not written until further down that method).*/
-	private function checkWeaponPlausibility($gamedata, $ship){
+	private function checkWeaponPlausibility($gamedata, $ship): void{
 		$blueprint = $ship->getChameleonBlueprint();
 		if ($blueprint === null) return;
 
@@ -3355,7 +3355,7 @@ class AntiquatedScanner extends Scanner {
 	$this->markAntiquated();
     }
 
-    public function markAntSensorFlux(){
+    public function markAntSensorFlux(): void{
         $this->specialAbilities[] = "AntiquatedSensorFlux";
         $this->specialAbilityValue = true; //so it is actually recognized as special ability!
         if (!isset($this->data["Special"])) {
@@ -3371,7 +3371,7 @@ class AntiquatedScanner extends Scanner {
 		return $this->specialAbilityValue;
 	}
 
-	public function criticalPhaseEffects($ship, $gamedata) {
+	public function criticalPhaseEffects($ship, $gamedata): void {
 		
 		parent::criticalPhaseEffects($ship, $gamedata);//Call parent to apply effects like Limpet Bore.			
 		
@@ -3419,11 +3419,11 @@ class AntiquatedScanner extends Scanner {
 class CnC extends ShipSystem implements SpecialAbility {
     public $name = "cnC";
     public $displayName = "C&C";
-    public $primary = true;
+    public bool $primary = true;
     private int|float $marines = 0;//Front end varibale to dispaly current marine count on ship.
 	
 	//C&C  is VERY important, although not as much as the reactor!
-	public $repairPriority = 9;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
+	public int $repairPriority = 9;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
 		protected array $preBattleCriticals = array(
 			'ShipDisabled');
     
@@ -3442,7 +3442,7 @@ class CnC extends ShipSystem implements SpecialAbility {
         parent::__construct($armour, $maxhealth, $powerReq, $output );
     }
 	
-    public function markCommsFlux(){
+    public function markCommsFlux(): void{
         $this->specialAbilities[] = "CommsFlux";
         $this->specialAbilityValue = true; //so it is actually recognized as special ability!
         if (!isset($this->data["Special"])) {
@@ -3470,7 +3470,7 @@ class CnC extends ShipSystem implements SpecialAbility {
 	protected $commandNodeSwap = null; //ship id it swaps initiative totals with on that turn, or null
 	private static $commandNodesThisRequest = array(); //fleet key => true, for one Initial Orders submission
 
-	public function addTriad(){
+	public function addTriad(): void{
 		$this->specialAbilities[] = "CommandNode";
 		$this->specialAbilityValue = true; //so it is actually recognized as special ability!
 		if (!isset($this->data["Special"])) {
@@ -3481,11 +3481,11 @@ class CnC extends ShipSystem implements SpecialAbility {
 		$this->data["Special"] .= 'Triad Command Node: once a turn, in Initial Orders, one Triad capital ship of the fleet may be nominated Command Node (ship tooltip). It may swap initiative rolls with another Triad capital ship of the fleet, and gains +2 initiative (+10) - which it keeps, swapped or not. Applied when Initial Orders close.';
 	}
 
-	public function isTriadNode(){
+	public function isTriadNode(): bool{
 		return in_array("CommandNode", $this->specialAbilities, true);
 	}
 
-	public function isCommandNodeOnTurn($turn){
+	public function isCommandNodeOnTurn(string $turn): bool{
 		return $this->commandNodeTurn !== null && (int)$this->commandNodeTurn === (int)$turn;
 	}
 
@@ -3495,7 +3495,7 @@ class CnC extends ShipSystem implements SpecialAbility {
 	   Officers::saveAnticipation. Stage 34: an Expert War Leader's wrath or center of glory, picked with his War Leader icon - "wrath:<unit id>" /
 	   "glory:<unit id>", Officers::saveWarLeaderPick. Stage 37: a Lucky Captain's Firing-phase feat, armed from his menu - "luck:<ability>",
 	   Officers::saveLuckyArm. */
-	public function saveFirePhaseDeclaration($gamedata, $dbManager){
+	public function saveFirePhaseDeclaration($gamedata, $dbManager): void{
 		$transfer = $this->individualNotesTransfer;
 		if (!is_array($transfer)) return;
 		$speech = in_array('speech', $transfer, true);
@@ -3518,7 +3518,7 @@ class CnC extends ShipSystem implements SpecialAbility {
 	   nominated ship's C&C. This is the POST-side rebuild, so it only writes what was asked; whether the
 	   partner is legal is judged when the note is applied, on the real load. Own ships only, and the
 	   first nomination of a fleet in a request wins. */
-	public function generateIndividualNotes($gameData, $dbManager){
+	public function generateIndividualNotes($gameData, $dbManager): void{
 		if ((int)$gameData->phase !== 1) return;
 		if (!$this->isTriadNode()) return;
 		$transfer = $this->individualNotesTransfer;
@@ -3550,7 +3550,7 @@ class CnC extends ShipSystem implements SpecialAbility {
 	   as Manager::generateIniative breaks the roll's own ties.
 
 	   Asked of the real getTacGamedata load: the nominations are on the C&Cs' loaded notes. */
-	public static function applyTriadCommandNodes(TacGamedata $gamedata, DBManager $dbManager){
+	public static function applyTriadCommandNodes(TacGamedata $gamedata, DBManager $dbManager): void{
 		$turn = (int)$gamedata->turn;
 		$rule = $gamedata->rules ? $gamedata->rules->getRuleByName('initiativeCategories') : null;
 		$fleetsDone = array();
@@ -3616,7 +3616,7 @@ class CnC extends ShipSystem implements SpecialAbility {
 	//Simultaneous: the raw total moves and the category follows it. Classic: the total moves, and so does the
 	//ini bonus unmodified_iniative records - the Command Node's +10 IS a bonus, and the row should say so.
 	//Public since FIGHTER_MISSIONS_PLAN.md §3.6: a fighter mission's -60 / +5 moves initiative the same way.
-	public static function shiftIniative($ship, $amount, $rule){
+	public static function shiftIniative(BaseShip $ship, int $amount, SimultaneousMovementRule $rule): void{
 		if ($rule){
 			$ship->unmodifiedIniative = (int)$ship->unmodifiedIniative + $amount;
 			$ship->iniative = $rule->getIniativeCategory($ship->unmodifiedIniative);
@@ -3630,7 +3630,7 @@ class CnC extends ShipSystem implements SpecialAbility {
 	//"Swap initiative totals" - as ROLLED, before the node's +10. Under simultaneous movement the raw totals
 	//travel with their categories; in a classic game unmodifiedIniative is each ship's own ini bonus and stays
 	//where it is.
-	private static function swapIniative($a, $b, $rule){
+	private static function swapIniative($a, $b, $rule): void{
 		$ini = $a->iniative;
 		$a->iniative = $b->iniative;
 		$b->iniative = $ini;
@@ -3643,7 +3643,7 @@ class CnC extends ShipSystem implements SpecialAbility {
 
 	//$step +1 wins a tie (the Command Node, a Combat Space Patrol), -1 loses it (a fighter mission change) -
 	//FIGHTER_MISSIONS_PLAN.md D4. Classic movement only; public for the same reason as shiftIniative.
-	public static function breakCommandNodeTies($gamedata, $changed, $step = 1){
+	public static function breakCommandNodeTies($gamedata, $changed, $step = 1): void{
 		foreach ($changed as $ship){
 			do {
 				$tied = false;
@@ -3659,7 +3659,7 @@ class CnC extends ShipSystem implements SpecialAbility {
 		}
 	}
 	
-	public function criticalPhaseEffects($ship, $gamedata) {
+	public function criticalPhaseEffects($ship, $gamedata): void {
 			
 		parent::criticalPhaseEffects($ship, $gamedata);//Call parent to apply effects like Limpet Bore.			
 
@@ -3779,7 +3779,7 @@ class CnC extends ShipSystem implements SpecialAbility {
 	}
 	
 	
-	public function setSystemDataWindow($turn){
+	public function setSystemDataWindow($turn): void{
 		parent::setSystemDataWindow($turn);
 		$ship = $this->getUnit();
 		$marineDefenders = $ship->howManyMarines();
@@ -3791,7 +3791,7 @@ class CnC extends ShipSystem implements SpecialAbility {
 		}
 	}
 
-        public function stripForJson() {//Need to send Marines to front-end so it updates count.
+        public function stripForJson(): stdClass {//Need to send Marines to front-end so it updates count.
             $strippedSystem = parent::stripForJson();    
             $strippedSystem->marines = $this->marines;                             
             /* Triad Command Node: this turn's nomination, for the client's tooltip and buttons. Masked
@@ -3805,7 +3805,7 @@ class CnC extends ShipSystem implements SpecialAbility {
             return $strippedSystem;
         }
 
-	public function onIndividualNotesLoaded($gamedata) {
+	public function onIndividualNotesLoaded($gamedata): void {
 		//parent::onIndividualNotesLoaded($gamedata);
 		$ship = $this->getUnit();
 		
@@ -3860,12 +3860,12 @@ class CnC extends ShipSystem implements SpecialAbility {
 
 class OSATCnC extends CnC{	//Special technical OSAT CnC system, so criticals effects can be applied to these units etc
     public $iconPath = "cnCtechnical.png";
-    public $isPrimaryTargetable = false;
-	public $isTargetable = false;   
-	public $doCountForCombatValue = false;  
+    public bool $isPrimaryTargetable = false;
+	public bool $isTargetable = false;   
+	public bool $doCountForCombatValue = false;  
 	public bool $hideInShipWindow = true;	 
 
-	public function setSystemDataWindow($turn){
+	public function setSystemDataWindow($turn): void{
 		parent::setSystemDataWindow($turn);     
 		if (!isset($this->data["Special"])) {
 			$this->data["Special"] = '';
@@ -3881,7 +3881,7 @@ class OSATCnC extends CnC{	//Special technical OSAT CnC system, so criticals eff
 */
 class ProtectedCnC extends CnC{
 	
-	public function setSystemDataWindow($turn){
+	public function setSystemDataWindow($turn): void{
 		parent::setSystemDataWindow($turn);     
 		if (!isset($this->data["Special"])) {
 			$this->data["Special"] = '';
@@ -3907,7 +3907,7 @@ class ProtectedCnC extends CnC{
 
 class ThirdspaceCnC extends CnC{
 	
-	public function setSystemDataWindow($turn){
+	public function setSystemDataWindow($turn): void{
 		parent::setSystemDataWindow($turn);     
 		if (!isset($this->data["Special"])) {
 			$this->data["Special"] = '';
@@ -3928,7 +3928,7 @@ class ThirdspaceCnC extends CnC{
 
 	
 class PakmaraCnC extends CnC{	
-	public function setSystemDataWindow($turn){
+	public function setSystemDataWindow($turn): void{
 		parent::setSystemDataWindow($turn);     
 		if (!isset($this->data["Special"])) {
 			$this->data["Special"] = '';
@@ -3967,7 +3967,7 @@ class PakmaraCnC extends CnC{
 class SecondaryCnC extends ShipSystem{	
     public $name = "SecondaryCnC";
     public $displayName = "Secondary C&C";
-    public $primary = true;
+    public bool $primary = true;
 	public $iconPath = "CnCSecondary.png";
 	
 	//make it all-around by default - potentially saves work, and the system is only usable with TAG anyway
@@ -4026,8 +4026,8 @@ class FlagBridge extends CnC implements SpecialAbility {
     
     public int $initiativeBonus = 1;
     public string $bonusType = 'Generic';
-	public $specialAbilities = array("FlagBridge");	
-	public $specialAbilityValue = 0;
+	public array $specialAbilities = array("FlagBridge");	
+	public int|bool|null $specialAbilityValue = 0;
 	
     public $range = 60;
     public bool $worksOnFighters = false;
@@ -4058,7 +4058,7 @@ class FlagBridge extends CnC implements SpecialAbility {
     }	
 
 
-    public static function getIniBonus($gamedata, $thisShip){
+    public static function getIniBonus(TacGamedata $gamedata, BaseShip $thisShip): int{
         $totalBonus = 0;
         $bonusesByType = array(); // Store highest bonus per type
 
@@ -4144,7 +4144,7 @@ class FlagBridge extends CnC implements SpecialAbility {
         return $totalBonus;
     }
 
-    public function setSystemDataWindow($turn) {
+    public function setSystemDataWindow($turn): void {
         parent::setSystemDataWindow($turn);
         if (!isset($this->data["Special"])) {
             $this->data["Special"] = '';
@@ -4187,7 +4187,7 @@ class CargoBay extends ShipSystem{
     public $displayName = "Cargo Bay";
     
 	//Cargo Bay is not important at all!
-	public $repairPriority = 1;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
+	public int $repairPriority = 1;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
     
     function __construct(int|array $armour, int|float $maxhealth){
         parent::__construct($armour, $maxhealth, 0, 0);
@@ -4200,7 +4200,7 @@ class Quarters extends ShipSystem{
     public $displayName = "Quarters";
     
 	//Quarters is not important at all!
-	public $repairPriority = 1;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
+	public int $repairPriority = 1;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
     
     function __construct(int|array $armour, int|float $maxhealth){
         parent::__construct($armour, $maxhealth, 0, 0);
@@ -4212,7 +4212,7 @@ class Magazine extends ShipSystem{
     public $displayName = "Magazine";
     
 	//Cargo Bay is not important at all!
-	public $repairPriority = 1;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
+	public int $repairPriority = 1;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
     
     function __construct(int|array $armour, int|float $maxhealth){
         parent::__construct($armour, $maxhealth, 0, 0);
@@ -4227,7 +4227,7 @@ class Thruster extends ShipSystem{
     public ?int $direction = null;
     public ?int $thrustused = null;
     public int $thrustwasted = 0;
-    public $isPrimaryTargetable = true; //can this system be targeted by called shot if it's on PRIMARY?	
+    public bool $isPrimaryTargetable = true; //can this system be targeted by called shot if it's on PRIMARY?	
     
     protected $possibleCriticals = array(15=>"FirstThrustIgnored", 20=>"HalfEfficiency", 25=>array("FirstThrustIgnored","HalfEfficiency"));
     
@@ -4264,10 +4264,10 @@ class Thruster extends ShipSystem{
 class InvulnerableThruster extends Thruster{
 	/*sometimes thruster is techically necessary, despite the fact that it shouldn't be there (eg. on LCVs)*/
 	/*this thruster will be almost impossible to damage :) (it should be out of hit table, too!)*/
-	public $isPrimaryTargetable = false; //can this system be targeted by called shot if it's on PRIMARY?
-	public $isTargetable = false; //cannot be targeted ever!
+	public bool $isPrimaryTargetable = false; //can this system be targeted by called shot if it's on PRIMARY?
+	public bool $isTargetable = false; //cannot be targeted ever!
 	public bool $hideInShipWindow = true; //purely technical (unlimited thrust, untargetable, no crits) → no icon needed in ship window
-	protected $doCountForCombatValue = false; //don't count when estimating remaining combat value
+	protected bool $doCountForCombatValue = false; //don't count when estimating remaining combat value
 	
     function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $output, $direction, $thrustused = 0 ){
 	    parent::__construct($armour, $maxhealth, $powerReq, $output, $direction, $thrustused );
@@ -4416,10 +4416,10 @@ class Hangar extends ShipSystem{
     public $name = "hangar";
     public $displayName = "Hangar";
     public array $squadrons = Array();
-    public $primary = false; //changed from true on 21.11 - let's not consider it a core system after all!
+    public bool $primary = false; //changed from true on 21.11 - let's not consider it a core system after all!
 
 	//Hangar is not important at all!
-	public $repairPriority = 1;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
+	public int $repairPriority = 1;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
 
 	// === Hangar Operations (B5W §10.1) ===
 	public string $hangarType = 'fighters';      //category key matching FighterFlight->hangarRequired and ship->fighters keys
@@ -4463,7 +4463,7 @@ class Hangar extends ShipSystem{
 	//hangar doesn't eject forward.
 	public array $directions = array();
 	public array $hangarUsage = array();        //list of stored craft records: [['phpclass'=>...,'name'=>...,'flightSize'=>N,'hangarType'=>...], ...]
-	public $spawnableClasses = array();   //FighterFlight phpclasses this hangar can launch (consumed by game.php blueprint preload)
+	public array $spawnableClasses = array();   //FighterFlight phpclasses this hangar can launch (consumed by game.php blueprint preload)
 	//$output is the SHARED launch+land budget per turn:
 	//(launchedThisTurn + landedThisTurn) <= $output. A 6-output hangar can launch 6,
 	//OR land 6, OR any split (4 launch + 2 land, etc.).
@@ -4544,7 +4544,7 @@ class Hangar extends ShipSystem{
 	//(consumed in the same order they were rolled). Mirrors railCritLoaded*.
 	public int $inadequateLoadedTurn  = 0;
 	public array $inadequateLoadedRolls = array();
-	private $pendingLaunchTransfer = null;//launch payload received from client via doIndividualNotesTransfer; consumed in generateIndividualNotes
+	private ?array $pendingLaunchTransfer = null;//launch payload received from client via doIndividualNotesTransfer; consumed in generateIndividualNotes
 	private $pendingDockTransfer = null;  //dock payload received from client via doIndividualNotesTransfer; consumed in generateIndividualNotes
 
 	// === LCV Rails (DockingCollar) — whole-ship dock state ===
@@ -5561,10 +5561,10 @@ class Hangar extends ShipSystem{
 class Catapult extends Hangar{
     public $name = "catapult";
     public $displayName = "Catapult";
-    public $primary = false; //changed from true on 21.11 - let's not consider it a core system after all!
+    public bool $primary = false; //changed from true on 21.11 - let's not consider it a core system after all!
 
 	//Catapult is not impotant at all!
-	public $repairPriority = 1;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
+	public int $repairPriority = 1;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
 
 	// === Hangar Ops Stage 16 ===
 	// A Catapult is a constrained Hangar: it holds exactly ONE superheavy
@@ -5617,16 +5617,16 @@ class Catapult extends Hangar{
 class FighterRail extends Hangar{
     public $name           = "fighterRail";
     public $displayName    = "Fighter Rail";
-    public $primary        = false;
-    public $repairPriority = 1;   //like Catapult — tactically unimportant to repair
+    public bool $primary        = false;
+    public int $repairPriority = 1;   //like Catapult — tactically unimportant to repair
 
     public bool $isRail = true;        //single discriminator, parallel to $isCatapult
 
     //Detached boxes: destroyed via structure hits/crits, never targeted directly.
     //Mirrors ConnectionStrut / AdaptiveArmorController, which exclude themselves
     //from the damage allocator. (The ship's hit chart also has no rail entry.)
-    public $isTargetable        = false;
-    public $isPrimaryTargetable = false;
+    public bool $isTargetable        = false;
+    public bool $isPrimaryTargetable = false;
 	public $iconPath = "FighterRail3.png";
 
     //Rail boxes are PART OF THE STRUCTURE BLOCK — their HP lives in the section's
@@ -5638,7 +5638,7 @@ class FighterRail extends Hangar{
     //calculateCombatValue via this flag (same mechanism ConnectionStrut uses).
     //The rail is destroyed only by the 1d20 whole-rail crit or by full structure
     //loss — never by independently soaking hits.
-    protected $doCountForCombatValue = false;
+    protected bool $doCountForCombatValue = false;
 
     //RAIL-4: replay-deterministic 1d20 rail crit. setCriticals re-runs on every
     //replay scrub and Dice::d is non-deterministic, so the rolled value for the
@@ -5728,8 +5728,8 @@ class FighterRail extends Hangar{
  */
 class ShadowHangar extends Hangar{
     public bool $isShadowHangar = true;   //single discriminator, parallel to $isCatapult / $isRail / $isLCVRail
-    public $isTargetable = false;
-    public $isPrimaryTargetable = false;
+    public bool $isTargetable = false;
+    public bool $isPrimaryTargetable = false;
     //Stage S (multi-bay): on a carrier with SEVERAL ShadowHangars each served by its
     //OWN Fighter Bomb (e.g. shadowRegenBaseBomb's 4 arc-keyed bays), this pairs the bay
     //to its bomb. A ShadowFighterBomb with a matching $bombHangarIndex draws/drains ONLY
@@ -5801,7 +5801,7 @@ class DockingCollar extends Hangar{
     public $displayName = "LCV Rail";
     public $iconPath = "DockingCollar.png";	
 
-	public $repairPriority = 1;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
+	public int $repairPriority = 1;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
 
     public bool $isLCVRail = true;   //single discriminator, parallel to $isCatapult / $isRail
 
@@ -6259,7 +6259,7 @@ class JumpEngine extends Weapon{
     public $name = "jumpEngine";
     public $displayName = "Jump Engine";
     public int $delay = 0;
-    public $primary = true;
+    public bool $primary = true;
 	//⚠️ lower-case "j": the file Stage 6 added is img/systemicons/jumpEngine1.png. This said
 	//"JumpEngine1.png" from Stage 6 until 2026-08-22 - which works on a Windows dev box and 404s on
 	//the live Linux server, the exact trap checkShipData's sysimage check exists to catch.
@@ -6333,13 +6333,13 @@ class JumpEngine extends Weapon{
        would write "hideFiringModeSelector":false into every weapon of every static blueprint, and
        plan section 8 measured what default values already cost that tree. Absent reads as
        undefined - falsy - on every other weapon, which is exactly the wanted answer. */
-    public $hideFiringModeSelector = true;
+    public bool $hideFiringModeSelector = true;
 
     /* A declaration, not a shot: there is nothing in flight to shoot down, and no projectile for
        the front end to fly from the ship to the hex. */
     public $doNotIntercept = true;
     public $uninterceptable = true;
-    public $noProjectile = true;
+    public bool $noProjectile = true;
 
     /* Doubles as the discriminator. weaponManager.targetHex stamps the fire order's damageclass
        from data["Weapon type"].toLowerCase(), so every vortex declaration carries damageclass
@@ -6354,7 +6354,7 @@ class JumpEngine extends Weapon{
        whole charge opening a jump point, and recharges from the turn AFTER that jump point
        closes: see getVortexRechargeLoad, which is what actually answers the question. */
     public $loadingtime = 1;
-    public $turnsloaded = 1;
+    public ?int $turnsloaded = 1;
 
     /* Weapon's chart (ReducedRange 14 / ReducedDamage 19) describes a gun, and neither penalty
        means anything on a system with no range and no damage. Keep ShipSystem's empty chart -
@@ -6376,7 +6376,7 @@ class JumpEngine extends Weapon{
        exactly what shipManager.movement.isJumpVortexExit tests. Leave it off and the phase-in
        doorway stops being recognised as a doorway at all: no arrival hex, and the wave has nowhere
        to stand. "Invisible" is a rendering rule, not an excuse to skip the blueprint. */
-    public $spawnableClasses = array('SpawnJumpPoint', 'SpawnJumpPointExit', 'SpawnJumpPointPhaseIn');
+    public array $spawnableClasses = array('SpawnJumpPoint', 'SpawnJumpPointExit', 'SpawnJumpPointPhaseIn');
 
     /* STAGE 3 - LIVE VORTEX STATE, rebuilt on every load by onIndividualNotesLoaded from the one
        IndividualNote this engine writes when it opens a vortex (see openVortex).
@@ -6661,7 +6661,7 @@ class JumpEngine extends Weapon{
     const CHARGE_BOOST_NOTE = 'ChargeBoost';
 
 	//JumpEngine tactically  is not important at all!
-	public $repairPriority = 6;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
+	public int $repairPriority = 6;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
 
 	private int $preJumpValue = 0; //Will be used to store ship's Combat Value at the moment it jumped.
     
@@ -11537,7 +11537,7 @@ class Structure extends ShipSystem{
 	public int $orbitalBump = 0; //portion of maxhealth contributed by docked Kirishiac Orbitals this load - excluded from combat value so a docked orbital's boxes aren't counted twice
 
 	//Structure is last to be repaired, except purely cosmetic systems like Hanngars
-	public $repairPriority = 2;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
+	public int $repairPriority = 2;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
 
     function __construct(int|array $armour, int|float $maxhealth, int|float|bool $isIndestructible = false){
         parent::__construct($armour, $maxhealth, 0, 0);
@@ -11648,13 +11648,13 @@ class Structure extends ShipSystem{
 class KirishiacOrbital extends ShipSystem{
 	public $name = "KirishiacOrbital";
 //    public $displayName = "Orbital";
-	public $primary = false;
-	public $repairPriority = 0; //DEPLOYED default: SelfRepair cannot reach a deployed orbital; docking makes it serviceable (priority 3, beam 6 - set on notes-load)
-	public $hitChartName = "Orbital"; //ship hit chart alias - displayName stays 'Orbital A'..'H' (getSystemsByNameLoc matches either)
+	public bool $primary = false;
+	public int $repairPriority = 0; //DEPLOYED default: SelfRepair cannot reach a deployed orbital; docking makes it serviceable (priority 3, beam 6 - set on notes-load)
+	public ?string $hitChartName = "Orbital"; //ship hit chart alias - displayName stays 'Orbital A'..'H' (getSystemsByNameLoc matches either)
 	public bool $hasSystemHitChart = true; //informational: orbital resolves hits on its own sub-chart (rolled in resolveSubHitChart)
 	public array $systemHitChart = array(); //sub-chart bands, ship-chart convention (highest d20 roll => band): 'Weapon' = paired beam, 'Self Repair' = attached repair system (Heavy), anything else = the orbital itself
 
-	private $pairing = null;
+	private ?string $pairing = null;
 	protected ?ShipSystem $pairedWeapon= null;
 	/* KIRISHIAC_ORBITAL_REFITS_PLAN.md D8 - EVERY system mounted on this orbital, the paired
 	   weapon (or the refit that replaced it) FIRST. Without a refit this is exactly
@@ -11670,7 +11670,7 @@ class KirishiacOrbital extends ShipSystem{
 	public bool $canRegenerate = true; //Heavy Orbitals are too large to regenerate - they carry their own Self Repair instead
 	public bool $subChartWhileDocked = false; //Heavy Orbitals: docked hits still roll the Orbital chart (weapon/self-repair bands strike those systems); standard orbitals fold every docked roll into the Structure block
 
-	protected $active = false; //true = DOCKED as last ORDERED (latest note, incl. an order given this firing phase); orbitals start deployed
+	protected bool $active = false; //true = DOCKED as last ORDERED (latest note, incl. an order given this firing phase); orbitals start deployed
 	public bool $activeEffective = false; //docked state in EFFECT this turn (a firing-phase order only kicks in next turn)
 	public int $turnsDocked = 0; //docked-turn ordinal of the current turn (0 while deployed; regeneration completes when it reaches 5)
 
@@ -12206,11 +12206,11 @@ structure merge, sub-chart and overkill rules, with these differences:
   only orbital-structure results divert to the combined Structure block.*/
 class KirishiacHeavyOrbital extends KirishiacOrbital{
 	public $name = "KirishiacHeavyOrbital";
-	public $hitChartName = "Heavy Orbital"; //ship hit chart alias (displayName is 'Heavy Orbital C' etc.)
+	public ?string $hitChartName = "Heavy Orbital"; //ship hit chart alias (displayName is 'Heavy Orbital C' etc.)
 	public int $targetProfile = 10;
 	public bool $canRegenerate = false;
 	public bool $subChartWhileDocked = true; //"any hits resolved to hitting the heavy weapon orbital use the heavy weapon orbital hit location chart as normal" - even docked; only structure results divert to the combined Structure
-	public $isPrimaryTargetable = true;
+	public bool $isPrimaryTargetable = true;
 
 	function __construct(int|array $armour, int|float $maxhealth, int|float|string $orientation, int|string $pairing, $profileAdjust, $systemHitChart){
 		if ( $maxhealth == 0 ) $maxhealth = 42;
@@ -12334,11 +12334,11 @@ class KirishiacAdvGravShield extends GraviticShield{
 	public $name = "KirishiacAdvGravShield";
 	public $displayName = "Adv. Gravitic Shield";
 	public $iconPath = "shield.png";
-	public $canOffLine = false; //draws no power (R13) - nothing to switch off
-	public $repairPriority = 0; //deployed default; the orbital sets it again on every load
-	public $linkedOrbital = null; //set by KirishiacOrbital (D9)
-	public $stowed = false; //declared for D9; never set - a shield generator is never stowed
-	private $pairing = null; //Which orbital is it paired with? (null on refit-mounted generators - forOrbital names them)
+	public bool $canOffLine = false; //draws no power (R13) - nothing to switch off
+	public int $repairPriority = 0; //deployed default; the orbital sets it again on every load
+	public ?ShipSystem $linkedOrbital = null; //set by KirishiacOrbital (D9)
+	public bool $stowed = false; //declared for D9; never set - a shield generator is never stowed
+	private ?string $pairing = null; //Which orbital is it paired with? (null on refit-mounted generators - forOrbital names them)
 
 	const ARMOUR = 2;    //R2
 	const STRUCTURE = 3; //R2 - the same for every generator, however many an orbital carries (A9)
@@ -12354,7 +12354,7 @@ class KirishiacAdvGravShield extends GraviticShield{
 	/*one generator for $orbital at shield rating $rating, covering $arcSource's arc - the mount it
 	replaces (R3), or the first generator for the appended second one. $ordinal 2 names the second
 	generator ("Adv. Gravitic Shield A2"). id and location are given by the ship when it is mounted.*/
-	public static function forOrbital($orbital, $arcSource, $rating, $ordinal = 1){
+	public static function forOrbital(ShipSystem $orbital, ShipSystem $arcSource, int $rating, int $ordinal = 1): ShipSystem{
 		$generator = new KirishiacAdvGravShield(self::ARMOUR, self::STRUCTURE, 0, (int)$rating, (int)$arcSource->startArc, (int)$arcSource->endArc);
 		$generator->displayName = 'Adv. Gravitic Shield ' . $orbital->getPairing() . (($ordinal > 1) ? $ordinal : '');
 		$generator->addedByEnhancement = true;
@@ -12372,11 +12372,11 @@ class KirishiacAdvGravShield extends GraviticShield{
 	/* The rating-dependent sentence lives in its OWN key, so the lobby preview (which builds the
 	   generator from a rating-1 template) can rewrite one line rather than parse "Special".
 	   ⚠️ MIRROR PAIR with systemEnhancements.agsRatingLine (JS). */
-	public static function ratingLine($rating){
+	public static function ratingLine(int $rating): string{
 		return $rating . " (incoming shots -" . ($rating * 5) . " to hit, -" . $rating . " damage)";
 	}
 
-	public function setSystemDataWindow($turn){
+	public function setSystemDataWindow($turn): void{
 		parent::setSystemDataWindow($turn);
 		$this->data["Shield rating"] = self::ratingLine($this->output);
 		$this->data["Special"] = "Requires no Shield Generator and works whether its orbital is deployed or docked.";
@@ -12411,14 +12411,14 @@ class KirishiacElintModule extends ShipSystem implements SpecialAbility{
 	public $name = "KirishiacElintModule";
 	public $displayName = "ELINT Sensor Module";
 	public $iconPath = "elintArray.png";
-	public $outputType = "ELINT";
-	public $specialAbilities = array("ELINT");
-	public $specialAbilityValue = true;
-	public $canOffLine = false; //switchable only while docked - the orbital sets it on every load (D9, D16)
-	public $repairPriority = 0; //deployed default; the orbital sets it again on every load
-	public $linkedOrbital = null; //set by KirishiacOrbital (D9)
-	public $stowed = false; //declared for D9; never set - the module works while docked (R11)
-	private $pairing = null; //Which orbital is it paired with? (null on refit-mounted modules - forOrbital names them)
+	public ?string $outputType = "ELINT";
+	public array $specialAbilities = array("ELINT");
+	public int|bool|null $specialAbilityValue = true;
+	public bool $canOffLine = false; //switchable only while docked - the orbital sets it on every load (D9, D16)
+	public int $repairPriority = 0; //deployed default; the orbital sets it again on every load
+	public ?ShipSystem $linkedOrbital = null; //set by KirishiacOrbital (D9)
+	public bool $stowed = false; //declared for D9; never set - the module works while docked (R11)
+	private ?string $pairing = null; //Which orbital is it paired with? (null on refit-mounted modules - forOrbital names them)
 
 	const ARMOUR = 6;     //R12
 	const STRUCTURE = 12; //R12
@@ -12441,7 +12441,7 @@ class KirishiacElintModule extends ShipSystem implements SpecialAbility{
 	}
 
 	//the module that replaces $replaced (a Gravitic Augmenter) on $orbital, in its arc (R3)
-	public static function forOrbital($orbital, $replaced){
+	public static function forOrbital(ShipSystem $orbital, ShipSystem $replaced): ShipSystem{
 		$module = new KirishiacElintModule(self::ARMOUR, self::STRUCTURE, self::POWER, self::RATING, $replaced->startArc, $replaced->endArc);
 		$module->displayName = 'ELINT Sensor Module ' . $orbital->getPairing();
 		$module->addedByEnhancement = true;
@@ -12456,7 +12456,7 @@ class KirishiacElintModule extends ShipSystem implements SpecialAbility{
 		return $this->specialAbilityValue;
 	}
 
-	public function onIndividualNotesLoaded($gamedata){
+	public function onIndividualNotesLoaded($gamedata): void{
 		foreach ($this->individualNotes as $note){
 			if ($note->notekey === 'ElintLost' && (int)$note->turn === (int)$gamedata->turn) $this->elintLostThisTurn += (int)$note->notevalue;
 		}
@@ -12488,7 +12488,7 @@ class KirishiacElintModule extends ShipSystem implements SpecialAbility{
 		return $this->linkedOrbital;
 	}
 
-	public function setSystemDataWindow($turn){
+	public function setSystemDataWindow($turn): void{
 		parent::setSystemDataWindow($turn);
 		$this->data["Special"] = "ELINT abilities toward units inside this module's arc only.";
 		$this->data["Special"] .= "<br>Its points are a separate pool for ELINT functions (SOEW, SDEW, BDEW, DIST, Detect Stealth, Jamming) toward units in arc.";
@@ -12663,7 +12663,7 @@ class DrakhRaiderController extends ShipSystem {
     public $iconPath = "hkControlNode.png";
     public $boostable = true;
     public $maxBoostLevel = 2;
-	public $primary = true;
+	public bool $primary = true;
 	
     //The controllers of this kind among $gamedata's units, in its order.
     private static function controllersOf(TacGamedata $gamedata): array{
@@ -12732,7 +12732,7 @@ Also, by rules HK link is vulnerable to ElInt activities - which is not modelled
 class HkControlNode extends ShipSystem{
     public $name = "hkControlNode";
     public $displayName = "HK Control Node";
-    public $primary = true;
+    public bool $primary = true;
     private static $fullIniPenalty = -50; //-10, times 5 d20->d100
 	
 	/* The HK flight CLASSES (lower case => true) that registered with addHKFlight - a class, never an object. Until 2026-11-23 static
@@ -12864,7 +12864,7 @@ class HkControlNodeOrieni extends ShipSystem{
 	//Display properties mirror HkControlNode so it looks/behaves identically to the player.
 	public $name = "hkControlNode";
 	public $displayName = "HK Control Node";
-	public $primary = true;
+	public bool $primary = true;
 
 	protected $possibleCriticals = array( //simplified from B5Wars! (same table as HkControlNode)
 		15=>"OutputReduced1",
@@ -13121,18 +13121,18 @@ class HkControlNodeOrieni extends ShipSystem{
 class HyachComputer extends ShipSystem implements SpecialAbility{
     public $name = "hyachComputer";
     public $displayName = "Computer";
-    public $primary = true; 
-	public $isPrimaryTargetable = false; //Check if inherited and remove?
-	public $isTargetable = true; //Check if inherited and remove?
+    public bool $primary = true; 
+	public bool $isPrimaryTargetable = false; //Check if inherited and remove?
+	public bool $isTargetable = true; //Check if inherited and remove?
     public $iconPath = "Computer.png";
-	protected $doCountForCombatValue = true; //Check if inherited and remove?
+	protected bool $doCountForCombatValue = true; //Check if inherited and remove?
 		
-    public $specialAbilities = array("HyachComputer"); //Front end looks for this.	
-	public $specialAbilityValue = true; //so it is actually recognized as special ability!    		
+    public array $specialAbilities = array("HyachComputer"); //Front end looks for this.	
+	public int|bool|null $specialAbilityValue = true; //so it is actually recognized as special ability!    		
 	
 	public int $BFCPtotal_used = 0;
 	public int $BFCPpertype = 2;//No category can be more than 2!
-	public $currClass = '';//for front end.
+	public string $currClass = '';//for front end.
 	
 	public array $allocatedBFCP = array('Fighter' => 0, 'MCV' => 0, 'Capital' => 0); //BFCP points allocated for given FC type
     
@@ -13162,7 +13162,7 @@ class HyachComputer extends ShipSystem implements SpecialAbility{
 	in this case: 
 	 - Initial phase: check setting changes made by user, convert to notes.
 	*/
-    public function generateIndividualNotes($gameData, $dbManager){ //dbManager is necessary for Initial phase only
+    public function generateIndividualNotes($gameData, $dbManager): void{ //dbManager is necessary for Initial phase only
 		$ship = $this->getUnit();
 		switch($gameData->phase){
 						
@@ -13199,7 +13199,7 @@ class HyachComputer extends ShipSystem implements SpecialAbility{
 	} //endof function generateIndividualNotes
 	
 
-public function onIndividualNotesLoaded($gamedata)
+public function onIndividualNotesLoaded($gamedata): void
 {
 	$firingId = -1;
 	switch($gamedata->phase){
@@ -13255,7 +13255,7 @@ public function onIndividualNotesLoaded($gamedata)
  }//endof onIndividualNotesLoaded
  
 	
-    public function setSystemDataWindow($turn){
+    public function setSystemDataWindow($turn): void{
         parent::setSystemDataWindow($turn);
 		$this->settleFiringBFCP($turn); //Stage 26: before output drops by the damage below - getBFCPAvailable reads it
         $this->output = $this->getBFCPAvailable(); //Adjust output based on damage taken, -1 point per 5 damage.
@@ -13295,7 +13295,7 @@ public function onIndividualNotesLoaded($gamedata)
         return $strippedSystem;
     }
 	
-	public function doIndividualNotesTransfer(){
+	public function doIndividualNotesTransfer(): void{
 		//data received in variable individualNotesTransfer, further functions will look for it in allocatedBFCP
 		//Stage 26: in the Firing phase a changed allocation comes as [FIRING_NOTE, one FC type per point] - kept for saveFirePhaseDeclaration
 		if (is_array($this->individualNotesTransfer) && isset($this->individualNotesTransfer[0]) && $this->individualNotesTransfer[0] === self::FIRING_NOTE) {
@@ -13308,7 +13308,7 @@ public function onIndividualNotesLoaded($gamedata)
 	   FC types comma separated ('none': no point at all). This is the POST-side rebuild, which has neither officers nor this turn's
 	   Specialists, so it writes what was asked, and settleFiringBFCP judges it on the loaded ship (the Wide-Beam Lightning Array's pattern). A
 	   re-commit writes again; the last note wins. Only this Computer's categories, and no more points than their caps hold. */
-	public function saveFirePhaseDeclaration($gamedata, $dbManager){
+	public function saveFirePhaseDeclaration($gamedata, $dbManager): void{
 		if ($this->firingRequested === null) return;
 		$ship = $this->getUnit();
 		if (!$ship) return;
@@ -13332,7 +13332,7 @@ public function onIndividualNotesLoaded($gamedata)
 	   Anything else leaves Initial Orders' standing whole. Judged on the LOADED ship, where both are known (the POST-side copy that wrote the
 	   note had neither), ONCE, on first use: the shots (getFCBonus), the tooltip (setSystemDataWindow) and the payload (stripForJson) all come
 	   after the load, officers included. ⚠️ MIRROR PAIR with HyachComputer.firingMode / canIncrease / canDecrease (JS). */
-	public function settleFiringBFCP($turn){
+	public function settleFiringBFCP(int $turn): void{
 		if ($this->firingSettled) return;
 		$this->firingSettled = true;
 		if ($this->firingBFCP === null) return;
@@ -13357,7 +13357,7 @@ public function onIndividualNotesLoaded($gamedata)
 
 	/* The points this Computer has to give: its output, less 1 per 5 boxes of damage (the rule setSystemDataWindow always applied) - but never
 	   an Expert Software Engineer's point, "lost only if the computer is completely destroyed" (Stage 26). */
-	public function getBFCPAvailable(){
+	public function getBFCPAvailable(): int|float{
 		$lostBFCP = floor(($this->maxhealth - $this->getRemainingHealth())/5);	//1 BFCP lost per 5 damage.
 		$available = $this->output - $lostBFCP;
 		if ($this->officerBFCP > 0) $available = max($this->officerBFCP, $available);
@@ -13366,31 +13366,31 @@ public function onIndividualNotesLoaded($gamedata)
 
 	/* Stage 26 - what a viewer is shown: the allocation the shots use, or, to an opponent while the Firing phase it was made in is still open,
 	   Initial Orders' - fire orders stay hidden until they resolve, and where the points went would point at the targets. */
-	private function shownBFCP(){
+	private function shownBFCP(): array{
 		if ($this->ioBFCP !== null && (int)TacGamedata::$currentPhase === 3 && !TacGamedata::$currentGameFinished && !$this->isRevealedToCurrentViewer()) {
 			return $this->ioBFCP;
 		}
 		return $this->allocatedBFCP;
 	}
 
-	private function shownBFCPTotal(){
+	private function shownBFCPTotal(): int{
 		$shown = $this->shownBFCP();
 		return ($shown === $this->allocatedBFCP) ? $this->BFCPtotal_used : array_sum($shown);
 	}
 
 	//an Expert Software Engineer's point (Officers::applySoftwareEngineer)
-	public function addOfficerBFCP($points){
+	public function addOfficerBFCP($points): void{
 		$this->officerBFCP += $points;
 		$this->output += $points;
 	}
 
 	//a Computer Specialist used this turn (HyachSpecialists): every point may be moved in the Firing phase
-	public function allowReshuffle(){
+	public function allowReshuffle(): void{
 		$this->reshuffleBFCP = true;
 	}
 
 	//returns FC bonus for allocated for a given ship classes / FC index
-	public function getFCBonus($FCIndex, $turn){
+	public function getFCBonus(int $FCIndex, int $turn): int{
 		$this->settleFiringBFCP($turn); //Stage 26: the Firing phase's allocation, where it stands
 	    if($this->isDestroyed($turn)) return 0;
 	    $FCvalue = 0;	    	
@@ -13409,13 +13409,13 @@ public function onIndividualNotesLoaded($gamedata)
 class HyachSpecialists extends ShipSystem implements SpecialAbility{
     public $name = "hyachSpecialists";
     public $displayName = "Specialists";
-    public $primary = true; 
-	public $isPrimaryTargetable = false;
-	public $isTargetable = false; //cannot be targeted ever!
+    public bool $primary = true; 
+	public bool $isPrimaryTargetable = false;
+	public bool $isTargetable = false; //cannot be targeted ever!
     public $iconPath = "Specialists.png";
-	protected $doCountForCombatValue = false; //don't count when estimating remaining combat value
-    public $specialAbilities = array("HyachSpecialists"); //Front end looks for this.
-	public $specialAbilityValue = true; //so it is actually recognized as special ability!    			
+	protected bool $doCountForCombatValue = false; //don't count when estimating remaining combat value
+    public array $specialAbilities = array("HyachSpecialists"); //Front end looks for this.
+	public int|bool|null $specialAbilityValue = true; //so it is actually recognized as special ability!    			
 	public int $specTotal = 0; //How many Specialists does this ship have.
 	public int $specTotalSelected = 0;	//How many Specialists have been selected.
 	public int $specTotal_used = 0; //How many Specialists have been used.
@@ -13472,7 +13472,7 @@ class HyachSpecialists extends ShipSystem implements SpecialAbility{
     } //endof function sortSystemsByRepairPriority
 
 
-	public function doIndividualNotesTransfer(){   
+	public function doIndividualNotesTransfer(): void{   
 	    // Example array from Front End:
 	    //     "Defence" => array(1, 2),
 	    //     "Engine" => array(1, 0)  );
@@ -13497,7 +13497,7 @@ class HyachSpecialists extends ShipSystem implements SpecialAbility{
 
 //	 this method generates additional non-standard informaction in the form of individual system notes in this case: 
 //	 - Initial phase: check setting changes made by user, convert to notes	
-    public function generateIndividualNotes($gameData, $dbManager){ //dbManager is necessary for Initial phase only
+    public function generateIndividualNotes($gameData, $dbManager): void{ //dbManager is necessary for Initial phase only
 		$this->doIndividualNotesTransfer();
 		$ship = $this->getUnit();	
 		
@@ -13559,7 +13559,7 @@ class HyachSpecialists extends ShipSystem implements SpecialAbility{
 	} //endof function generateIndividualNotes
 	
 //	act on notes just loaded - to be redefined by systems as necessary - fill $allocation table
-	public function onIndividualNotesLoaded($gamedata){
+	public function onIndividualNotesLoaded($gamedata): void{
 		foreach ($this->individualNotes as $currNote){ //assume ASCENDING sorting - so enact all changes as is
 			$explodedKey = explode ( ';' , $currNote->notekey ) ;//split into array: [area;value] where area denotes action, value - damage type (typically) 
 			
@@ -13873,7 +13873,7 @@ class HyachSpecialists extends ShipSystem implements SpecialAbility{
 	} //endof function onIndividualNotesLoaded
 
 	
-    public function setSystemDataWindow($turn){
+    public function setSystemDataWindow($turn): void{
         parent::setSystemDataWindow($turn);            
 		$this->data["Specialists"] =  $this->specTotal - $this->specTotal_used; 		
 		foreach($this->availableSpec as $specialistType=>$specValue){
@@ -13988,10 +13988,10 @@ class ConnectionStrut extends ShipSystem{
     public $displayName = "Connection Strut";
     public $iconPath = "connectionStrut.png";
     
-	protected $doCountForCombatValue = false; //false means this system is skipped when evaluating ships' combat value!
+	protected bool $doCountForCombatValue = false; //false means this system is skipped when evaluating ships' combat value!
     
 	//Connection Strut cannot be repaired!
-	public $repairPriority = 0;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
+	public int $repairPriority = 0;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
     
     function __construct(int|array $armour){
         parent::__construct($armour, 999, 0, 0);    
@@ -14055,18 +14055,18 @@ class ConnectionStrut extends ShipSystem{
 class AdaptiveArmorController extends ShipSystem{
     public $name = "adaptiveArmorController";
     public $displayName = "Adaptive Armor Controller";
-    public $primary = true; 
-	public $isPrimaryTargetable = false;
-	public $isTargetable = false; //cannot be targeted ever!
+    public bool $primary = true; 
+	public bool $isPrimaryTargetable = false;
+	public bool $isTargetable = false; //cannot be targeted ever!
     public $iconPath = "adaptiveArmorController.png";
-	protected $doCountForCombatValue = false; //don't count when estimating remaining combat value
+	protected bool $doCountForCombatValue = false; //don't count when estimating remaining combat value
 	
 	public int $AAtotal = 0;
 	public int $AAtotal_used = 0;
 	public int $AApertype = 0;
 	public int $AApreallocated = 0;
 	public int $AApreallocated_used = 0;
-	public $currClass = '';//for front end
+	public string $currClass = '';//for front end
 	
 	public array $allocatedAA = array(); //AA points allocated for given damage type
 	public array $availableAA = array(); //AA points available for allocation for given damage type
@@ -14369,14 +14369,14 @@ class AdaptiveArmorController extends ShipSystem{
 class DiffuserTendril extends ShipSystem{
     public $name = "DiffuserTendril";
     public $displayName = "Diffuser Tendril";
-    public $primary = true;
-	public $isPrimaryTargetable = false; //shouldn't be targetable at all, in fact!
-	public $isTargetable = false; //cannot be targeted ever!
+    public bool $primary = true;
+	public bool $isPrimaryTargetable = false; //shouldn't be targetable at all, in fact!
+	public bool $isTargetable = false; //cannot be targeted ever!
     public $iconPath = "EnergyDiffuserTendril.png";
-	protected $doCountForCombatValue = false; //don't count when estimating remaining combat value - in this case it's not a technical system, but still one that will regenerate by itself during combat
+	protected bool $doCountForCombatValue = false; //don't count when estimating remaining combat value - in this case it's not a technical system, but still one that will regenerate by itself during combat
     
 	//Diffuser Tendrils cannot be repaired at all!
-	public $repairPriority = 0;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
+	public int $repairPriority = 0;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
 
     
     function __construct(int|array $maxhealth, int|float|string $side = 'R'){ //everything is done in the diffuser, Tendrils basically just are! - L/R suggests whether to use left or right graphics
@@ -14449,11 +14449,11 @@ class DiffuserTendrilFtr extends DiffuserTendril{
     public $name = "DiffuserTendrilFtr";
     public $displayName = "Diffuser Tendril";
 	
-	private $usedCapacityTotal=0;
-	private $thisTurnEntries=array();
+	private int $usedCapacityTotal=0;
+	private array $thisTurnEntries=array();
     
 	//Diffuser Tendrils cannot be repaired at all!
-	public $repairPriority = 0;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
+	public int $repairPriority = 0;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
 
     
 	public function setSystemDataWindow(int|string $turn): void{
@@ -14546,13 +14546,13 @@ class EnergyDiffuser extends ShipSystem{
     public $name = "EnergyDiffuser";
     public $displayName = "Energy Diffuser";
     public $iconPath = "EnergyDiffuser.png";
-    public $primary = true;
-	public $isPrimaryTargetable = false; //like other core systems
+    public bool $primary = true;
+	public bool $isPrimaryTargetable = false; //like other core systems
 	public array $tendrils = array();//tendrils belonging to this Diffuser
 	
     
 	//EnergyDiffuser has very high repair priority, being the core defensive system!
-	public $repairPriority = 9;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
+	public int $repairPriority = 9;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
     
     protected $possibleCriticals = array(
 		11=>"TendrilDestroyed",
@@ -14784,7 +14784,7 @@ class SelfRepair extends ShipSystem{
 	public $name = "SelfRepair";
 	public $displayName = "Self Repair";
 	public $iconPath = "SelfRepair.png";
-    public $primary = true;
+    public bool $primary = true;
 	
 		
 	public $output = 0;
@@ -14800,7 +14800,7 @@ class SelfRepair extends ShipSystem{
 	rate while the orbital is docked. null/false = standard whole-ship Self Repair.*/
 	public $repairRestrictedTo = null; //array of system ids this system may service; null = no restriction
 	public bool $outputDoubled = false; //docked Heavy Orbital: internal self repair works at double rate
-	public $linkedOrbital = null; //set by KirishiacHeavyOrbital::addOrbitalSystem - null on standard mounts
+	public ?ShipSystem $linkedOrbital = null; //set by KirishiacHeavyOrbital::addOrbitalSystem - null on standard mounts
 
 	/*WALKERS_OF_SIGMA_PLAN.md 3.15 (Stage 17) - the Traveler's Docking Bay carries whole SHIPS, and
 	the Traveler's Self Repair services them. True ONLY on that one mount; every other Self Repair in
@@ -14814,7 +14814,7 @@ class SelfRepair extends ShipSystem{
       
 	
 	//SelfRepair itself is most important to be repaired - as it's the condition of further repairs being effected!
-	public $repairPriority = 10;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
+	public int $repairPriority = 10;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
 	
     public $boostable = false;
     public $maxBoostLevel = 0;
@@ -15384,7 +15384,7 @@ class ThirdspaceSelfRepair extends SelfRepair{
     public $maxBoostLevel = 3;
     public $boostEfficiency = 0;
     
-    protected $ewBoosted = true;   
+    protected bool $ewBoosted = true;   
 
 	function __construct(int|array $armour, int|float $maxhealth, int|float $output, $maxBoost = 0)
 	{
@@ -15415,9 +15415,9 @@ class BioThruster extends ShipSystem{
 	public $iconPath = "thrusterOmni.png";
     public $name = "BioThruster";
     public $displayName = "BioThruster";
-    public $isPrimaryTargetable = true; //can this system be targeted by called shot if it's on PRIMARY?
+    public bool $isPrimaryTargetable = true; //can this system be targeted by called shot if it's on PRIMARY?
 	//BioThrusters are fairly important!
-	public $repairPriority = 5;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
+	public int $repairPriority = 5;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
     	    
     protected $possibleCriticals = array(15=>"OutputReduced1", 24=>array("OutputReduced1","OutputReduced1"));//different than original
     
@@ -15444,10 +15444,10 @@ class BioDrive extends Engine{
 	public $iconPath = "engineTechnical.png";
     public $name = "engine";
     public $displayName = "Engine";
-    public $primary = true;
-    public $isPrimaryTargetable = false;
+    public bool $primary = true;
+    public bool $isPrimaryTargetable = false;
     public $boostable = false;//cannot boost BioDrive!
-    public $outputType = "thrust";
+    public ?string $outputType = "thrust";
 	
 	private array $bioThrusters = array();
 	
@@ -15458,12 +15458,12 @@ class BioDrive extends Engine{
         parent::__construct(0, 1, 0, 0, 0 ); //($armour, $maxhealth, $powerReq, $output, $boostEfficiency
     }
     
-	function addThruster($thruster){
+	function addThruster(ShipSystem $thruster): void{
 		if($thruster) $this->bioThrusters[] = $thruster;
 	}
 	
 	
-	public function setSystemDataWindow($turn){
+	public function setSystemDataWindow($turn): void{
 		$this->output = $this->getOutput();	
 		parent::setSystemDataWindow($turn); 	
 		$this->output = $this->getOutput();	
@@ -15474,7 +15474,7 @@ class BioDrive extends Engine{
 	}
 	
 	
-    public function getOutput(){
+    public function getOutput(): int{
         $output = 0;
 		//count thrust from BioThrusters
 		foreach($this->bioThrusters as $thruster){
@@ -15503,7 +15503,7 @@ class BioDrive extends Engine{
     } //endof function getOutput
 	
 	
-	public function stripForJson(){
+	public function stripForJson(): stdClass{
 		//$this->output = $this->getOutput();	
         $strippedSystem = parent::stripForJson();
         $strippedSystem->output = $this->getOutput();	
@@ -15522,11 +15522,11 @@ class BioDrive extends Engine{
 class ShadowPilot extends CnC{
     public $name = "cnC";
     public $displayName = "C&C";
-    public $primary = true;
+    public bool $primary = true;
 	public $iconPath = "ShadowPilot.png";
 	
 	//irrepairable!
-	public $repairPriority = 0;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
+	public int $repairPriority = 0;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
     
     
     protected $possibleCriticals = array(
@@ -15538,7 +15538,7 @@ class ShadowPilot extends CnC{
 	
 	
 	
-	public function setSystemDataWindow($turn){
+	public function setSystemDataWindow($turn): void{
 		parent::setSystemDataWindow($turn);
 /*deliberately skip inherited description		
 		if (!isset($this->data["Special"])) {
@@ -15552,7 +15552,7 @@ class ShadowPilot extends CnC{
 	}
 	
 	
-	public function criticalPhaseEffects($ship, $gamedata)
+	public function criticalPhaseEffects($ship, $gamedata): void
     { 
     
     	parent::criticalPhaseEffects($ship, $gamedata);//Call parent to apply effects like Limpet Bore (altho this would never effect AA ships, but other effects added later might....
@@ -15605,7 +15605,7 @@ class PhasingDrive extends JumpEngine{
     public $displayName = "Phasing Drive";
 
 	//JumpEngine enables half phasing, so I'm torn about priority... I'll increase to 2 over Jump Engine's 1
-	public $repairPriority = 2;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
+	public int $repairPriority = 2;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
 
     /* A SHADOW SHIP DOES NOT OPEN A B5 VORTEX - IT SIMPLY FADES OUT, and the replay has to say so
      * (user ruling 2026-08-25). The only client-side effect of this flag is that
@@ -15788,9 +15788,9 @@ class Bulkhead extends ShipSystem{
     public $name = "Bulkhead";
     public $displayName = "Bulkhead";
     public $iconPath = "bulkhead.png";
-	public $isTargetable = false; //cannot be targeted by called shots
+	public bool $isTargetable = false; //cannot be targeted by called shots
 	
-	public $repairPriority = 1;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
+	public int $repairPriority = 1;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
     
     protected $possibleCriticals = array( ); //no critical effect applicable	
 	protected int $boxesAdded = 0; //boxes beyond the blueprint's (an Expert Troop Leader's - Officers::applyTroopLeader), sent with maxhealth
@@ -15909,11 +15909,11 @@ actual power shenanigans are almost entirely in front end!
 class PowerCapacitor extends ShipSystem{ 
     public $name = "powerCapacitor";
     public $displayName = "Power Capacitor";
-    public $primary = true; 
-	public $isPrimaryTargetable = false;
+    public bool $primary = true; 
+	public bool $isPrimaryTargetable = false;
     public $iconPath = "PowerCapacitor.png";
 	
-	public $repairPriority = 10;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
+	public int $repairPriority = 10;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
     
 	//power held
 	public int|string $powerCurr = 0;
@@ -15927,7 +15927,7 @@ class PowerCapacitor extends ShipSystem{
     public $boostable = false; //changed to True if a given ship has Petals! 
     public $maxBoostLevel = 1;
     public $boostEfficiency = 0;
-	protected $active = false; //To track in Front End whether system was ever activate this turn during Deployment, since boost can be toggled during Firing Phase.
+	protected bool $active = false; //To track in Front End whether system was ever activate this turn during Deployment, since boost can be toggled during Firing Phase.
 	private bool $doubled = false; //Passed from Front End, to generate note to double Self Repair output at end of turn.		
 
 	/* HAS THIS TURN'S RECHARGE ALREADY BEEN BANKED? (HYPERSPACE_IMPROVEMENTS_PLAN.md Stage H3 follow-up,
@@ -16257,15 +16257,15 @@ class FtrPetals extends ShipSystem implements SpecialAbility{
 		public $name = "FtrPetals";
 		public $displayName = "Vorlon Petals";
 		public $iconPath = "PowerCapacitor.png";
-		public $specialAbilities = array("Petals");
-		public $specialAbilityValue = 1;		
-		public $primary = true;
-		public $detected = true;
+		public array $specialAbilities = array("Petals");
+		public int|bool|null $specialAbilityValue = 1;		
+		public bool $primary = true;
+		public bool|array $detected = true;
 		//defensive system
 		public $rangePenalty = 0;
-		protected $active = false; //To track in Front End whether system was ever activate this turn during Deployment, since boost can be toggled during Firing Phase.
+		protected bool $active = false; //To track in Front End whether system was ever activate this turn during Deployment, since boost can be toggled during Firing Phase.
 		public static $petalsDone = array();	
-		protected $initializeOnLoad	= true; //Runs initialisationUpdate() immediately on page loading, useful for updating tooltips immediately.  Needs passed in strpForJson().
+		protected bool $initializeOnLoad	= true; //Runs initialisationUpdate() immediately on page loading, useful for updating tooltips immediately.  Needs passed in strpForJson().
 		
 		function __construct($armour, $maxhealth, $powerReq, $output){
 			parent::__construct($armour, $maxhealth, $powerReq, $output);
@@ -16280,7 +16280,7 @@ class FtrPetals extends ShipSystem implements SpecialAbility{
 			return $this->active;
 		}
 
-		public function setSystemDataWindow($turn){
+		public function setSystemDataWindow($turn): void{
 			$this->data["Special"] = "Can be toggled open each turn during Initial Orders.";
 			$this->data["Special"] .= "<br>Whislt open Fighters gain +2 Thrust, however Defence Profiles are increase by 5% and their Side Armour is reduced by 2.";													
 		}	
@@ -16289,7 +16289,7 @@ class FtrPetals extends ShipSystem implements SpecialAbility{
 			return $this->specialAbilityValue;
 		}
 
-	public function doIndividualNotesTransfer(){
+	public function doIndividualNotesTransfer(): void{
 		//data received in variable individualNotesTransfer, further functions will look for it in currchangedAA
 		if(is_array($this->individualNotesTransfer)){			
 			foreach($this->individualNotesTransfer as $petalChange){			
@@ -16303,7 +16303,7 @@ class FtrPetals extends ShipSystem implements SpecialAbility{
 		$this->individualNotesTransfer = array(); //empty, just in case
 	}			
 
-    public function generateIndividualNotes($gameData, $dbManager){ //dbManager is necessary for Initial phase only
+    public function generateIndividualNotes($gameData, $dbManager): void{ //dbManager is necessary for Initial phase only
 		$this->doIndividualNotesTransfer();
 		$ship = $this->getUnit();	
 		
@@ -16321,7 +16321,7 @@ class FtrPetals extends ShipSystem implements SpecialAbility{
 		}	
 	}			
 
-	public function onIndividualNotesLoaded($gamedata){
+	public function onIndividualNotesLoaded($gamedata): void{
 		//Sort notes by turn, and then phase so latest detection note is always last.
 		foreach ($this->individualNotes as $currNote){ //Search all notes, they should be process in order so the latest event applies.
 			if($currNote->turn == $gamedata->turn){
@@ -16349,7 +16349,7 @@ class StructureTechnical extends ShipSystem{
     public $iconPath = "StructureTechnical.png";    
     
 	//Cannot be repaired
-	public $repairPriority = 0;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
+	public int $repairPriority = 0;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
  
      public function getArmourInvulnerable($target, $shooter, $dmgClass, $pos=null){ //this thruster should be invulnerable to anything...
 		$activeAA = 99;
@@ -16361,8 +16361,8 @@ class StructureTechnical extends ShipSystem{
 	$this->data["Special"] = "This system is here for technical purposes only. Cannot be damaged in any way.";
 	}  
 	
-	public $isPrimaryTargetable = false; //can this system be targeted by called shot if it's on PRIMARY?	
-	public $isTargetable = false; //cannot be targeted ever!
+	public bool $isPrimaryTargetable = false; //can this system be targeted by called shot if it's on PRIMARY?	
+	public bool $isTargetable = false; //cannot be targeted ever!
 	
    function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $output){
 	    parent::__construct(0, 1, 0, 0); //$armour, $maxhealth, $powerReq, $output
@@ -16390,7 +16390,7 @@ class PlasmaBattery extends ShipSystem{
  	public $name = "PlasmaBattery";
     public $displayName = "Plasma Battery";
 //    public $primary = true; 
-	public $isPrimaryTargetable = true;
+	public bool $isPrimaryTargetable = true;
     public $iconPath = "plasmabattery.png";
 
 	public int|string $powerCurr = 0;
@@ -16547,11 +16547,11 @@ class PlasmaBattery extends ShipSystem{
 class ThirdspaceShieldGenerator extends ShipSystem{
     public $name = "ThirdspaceShieldGenerator";
     public $displayName = "Shield Generator";
-    public $primary = true; //Check if inherited and remove?
-	public $isPrimaryTargetable = false; //Check if inherited and remove?
-	public $isTargetable = false; //Check if inherited and remove?
+    public bool $primary = true; //Check if inherited and remove?
+	public bool $isPrimaryTargetable = false; //Check if inherited and remove?
+	public bool $isTargetable = false; //Check if inherited and remove?
     public $iconPath = "ThirdspaceShieldGen.png";
-	protected $doCountForCombatValue = false; //Check if inherited and remove?
+	protected bool $doCountForCombatValue = false; //Check if inherited and remove?
 	
     public $boostable = true;	
     public $boostEfficiency = 0; //Advanced Sensors are rarely lower than 13, so flat 14 boost cost is advantageous to output+1!
@@ -16564,7 +16564,7 @@ class ThirdspaceShieldGenerator extends ShipSystem{
 	
 	private int $shieldCount = 0;
 
-	public $repairPriority = 9;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
+	public int $repairPriority = 9;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
     
     
     function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $output, $maxBoost = 0, $boostEfficiency = 0){ 
@@ -16724,18 +16724,18 @@ class ThirdspaceShieldGenerator extends ShipSystem{
 class ThoughtShieldGenerator extends ShipSystem{
     public $name = "ThoughtShieldGenerator";
     public $displayName = "Thought Shield";
-    public $primary = true; //Check if inherited and remove?
-	public $isPrimaryTargetable = false; //Check if inherited and remove?
-	public $isTargetable = false; //Check if inherited and remove?
+    public bool $primary = true; //Check if inherited and remove?
+	public bool $isPrimaryTargetable = false; //Check if inherited and remove?
+	public bool $isTargetable = false; //Check if inherited and remove?
     public $iconPath = "ThirdspaceShieldGen.png";
-	protected $doCountForCombatValue = false; //Check if inherited and remove?
+	protected bool $doCountForCombatValue = false; //Check if inherited and remove?
 
-    public $canOffLine = true;	
+    public bool $canOffLine = true;	
 	public int $storedCapacity = 0; 
 	public array $shieldPresets = array('Equalise');	
 	public string $presetCurrClass = '';//for front end, to display Preset types in tooltips.
 
-	public $repairPriority = 4;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
+	public int $repairPriority = 4;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
     
     
     function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $output){ 
@@ -16789,12 +16789,12 @@ class ThoughtShieldGenerator extends ShipSystem{
 class MindriderHangar extends ShipSystem{
     public $name = "MindriderHangar";
     public $displayName = "Hangar";
-    public $primary = true;
+    public bool $primary = true;
     public $iconPath = "Mindriderhangar.png";
     
-	public $isPrimaryTargetable = true; //true if hangar has capacity
-	public $isTargetable = true; //true if hangar has capacity
-	protected $doCountForCombatValue = true; //true if hangar has capacity  
+	public bool $isPrimaryTargetable = true; //true if hangar has capacity
+	public bool $isTargetable = true; //true if hangar has capacity
+	protected bool $doCountForCombatValue = true; //true if hangar has capacity  
 	
 	/* Until 2026-11-23 static lists of every hangar and Thought Projection flight CONSTRUCTED in the process, and a list of the teams
 	   checked - never emptied: they kept every game load's ships alive, and once a team was checked it never was again in that process
@@ -16990,17 +16990,17 @@ class MindriderHangar extends ShipSystem{
 	class ShadingField extends ShipSystem implements SpecialAbility, DefensiveSystem{    
 		public $name = "ShadingField";
 		public $displayName = "Shading Field";
-		public $specialAbilities = array("Jammer", "Stealth");
-		public $primary = true;
-		public $detected = true;
-		public $detectedNew = array(); // New multi-team array logic
+		public array $specialAbilities = array("Jammer", "Stealth");
+		public bool $primary = true;
+		public bool|array $detected = true;
+		public array $detectedNew = array(); // New multi-team array logic
 		//defensive system
-		public $defensiveSystem = true;
-		public $tohitPenalty = 0;
-		public $damagePenalty = 0;
+		public bool $defensiveSystem = true;
+		public int $tohitPenalty = 0;
+		public int $damagePenalty = 0;
 		public $rangePenalty = 0;
 		public $range = 5;
-		protected $active = false; //To track in Front End whether system was ever activate this turn during Deployment/PreOrders.				
+		protected bool $active = false; //To track in Front End whether system was ever activate this turn during Deployment/PreOrders.				
 		
 		function __construct($armour, $maxhealth, $powerReq, $shieldFactor, $startArc, $endArc){
 			// shieldfactor is handled as output.
@@ -17011,7 +17011,7 @@ class MindriderHangar extends ShipSystem{
 		}
 		
 
-		public function onConstructed($ship, $turn, $phase){
+		public function onConstructed($ship, $turn, $phase): void{
 			parent::onConstructed($ship, $turn, $phase);
 			$this->tohitPenalty = $this->getOutput();
 			$this->damagePenalty = $this->getOutput();
@@ -17057,7 +17057,7 @@ class MindriderHangar extends ShipSystem{
 			return $output;
 		}
 
-		public function setSystemDataWindow($turn){
+		public function setSystemDataWindow($turn): void{
 				/* Every other system calls this and the Shading Field did not, so its window carried no
 				   ID, no Arc, no "Power Used" and - the reason it was noticed - no $critData, which is
 				   what turns a critical's phpclass into readable text. A CPD scan marker landed here
@@ -17104,7 +17104,7 @@ class MindriderHangar extends ShipSystem{
 		}
 
 
-	public function doIndividualNotesTransfer(){
+	public function doIndividualNotesTransfer(): void{
 		//data received in variable individualNotesTransfer, further functions will look for it in currchangedAA
 		if(is_array($this->individualNotesTransfer)){			
 			foreach($this->individualNotesTransfer as $shadingChange){			
@@ -17118,7 +17118,7 @@ class MindriderHangar extends ShipSystem{
 		$this->individualNotesTransfer = array(); //empty, just in case
 	}			
 
-    public function generateIndividualNotes($gameData, $dbManager){ //dbManager is necessary for Initial phase only
+    public function generateIndividualNotes($gameData, $dbManager): void{ //dbManager is necessary for Initial phase only
 		$this->doIndividualNotesTransfer();
 		$ship = $this->getUnit();	
 		
@@ -17152,7 +17152,7 @@ class MindriderHangar extends ShipSystem{
 		}
 	}
 
-		public function onIndividualNotesLoaded($gamedata){
+		public function onIndividualNotesLoaded($gamedata): void{
 			//Sort notes by turn, and then phase so latest detection note is always last.
 			$this->sortNotes();
 			if (!is_array($this->detectedNew)) $this->detectedNew = array();
@@ -17193,7 +17193,7 @@ class MindriderHangar extends ShipSystem{
 		} //endof function onIndividualNotesLoaded
 
 
-		private function sortNotes() {
+		private function sortNotes(): void {
 			usort($this->individualNotes, function($a, $b) {
 				// Compare by turn first
 				if ($a->turn == $b->turn) {
@@ -17205,7 +17205,7 @@ class MindriderHangar extends ShipSystem{
 		}
 
 		//Called in Deployment->advance() and Movement->advance()				
-		public function checkStealthNextPhase($gamedata, $range = 15){				
+		public function checkStealthNextPhase($gamedata, $range = 15): void{				
 			$ship = $this->getUnit();
 			if($gamedata->phase == 1){ 
 				$noteHuman1 = 'D-detectedActive';
@@ -17332,8 +17332,8 @@ class AlphaShadingField extends EMShield implements SpecialAbility, DefensiveSys
     public $name = "AlphaShadingField";
     public $displayName = "Alpha Shading Field";
     public $iconPath = "ShadingField.png";
-    public $canOffLine = true;
-	public $specialAbilities = array("Jammer");			
+    public bool $canOffLine = true;
+	public array $specialAbilities = array("Jammer");			
 
     function __construct($armour, $maxhealth, $powerReq, $shieldFactor, $startArc, $endArc){
         // shieldfactor is handled as output.
@@ -17374,14 +17374,14 @@ class MineControllerDEW extends ShipSystem{
     public $name = "MineControllerDEW";
     public $displayName = "Mine Controller";
 	public $iconPath = "Computer.png";
-    public $outputType = "settings";	    
-    public $isTargetable = false; //cannot be targeted ever!
-	public $isPrimaryTargetable = false;        
+    public ?string $outputType = "settings";	    
+    public bool $isTargetable = false; //cannot be targeted ever!
+	public bool $isPrimaryTargetable = false;        
     public bool $canOffline = true;
-	public $currClass = '';//for front end.       
-    public $allocatedRanges = array('Capitals-HCVs' => null, 'LCVs-MCVs' => null, 'Fighters' => null); //Ranges allocated for given ship type. When multiTargetEnabled, becomes nested {weaponId: {shipType: range}}.
-    public $setRanges = array(); //Ranges allocated for given ship type
-    public $mineSet = false; //For front end, to confirm mine ranges have been manually set.
+	public string $currClass = '';//for front end.       
+    public array $allocatedRanges = array('Capitals-HCVs' => null, 'LCVs-MCVs' => null, 'Fighters' => null); //Ranges allocated for given ship type. When multiTargetEnabled, becomes nested {weaponId: {shipType: range}}.
+    public array $setRanges = array(); //Ranges allocated for given ship type
+    public bool $mineSet = false; //For front end, to confirm mine ranges have been manually set.
 	public int $rangeSetting = 0;
 	private int $accuracy = 0;
 	public bool $ballisticWeapon = false; //To mark if mine has ballistic weapons
@@ -17873,10 +17873,10 @@ class AmmoMagazine extends ShipSystem {
     public $name = "ammoMagazine";
     public $displayName = "Ammunition Magazine";
     public $iconPath = "AmmunitionMagazineTechnical.png";
-    public $primary = true;
-	public $isPrimaryTargetable = false; //shouldn't be targetable at all, in fact!
-	public $isTargetable = false; //cannot be targeted ever!
-	protected $doCountForCombatValue = false; //don't count when estimating remaining combat value
+    public bool $primary = true;
+	public bool $isPrimaryTargetable = false; //shouldn't be targetable at all, in fact!
+	public bool $isTargetable = false; //cannot be targeted ever!
+	protected bool $doCountForCombatValue = false; //don't count when estimating remaining combat value
 	
 	public int $capacity = 0;
 	public int $remainingAmmo = 0;
@@ -19985,7 +19985,7 @@ class StructureSelfRepair extends ShipSystem {
     public $name = "StructureSelfRepair";
     public $displayName = "Structure Self Repair";
     public $iconPath = "StructureSelfRepair.png";
-    public $primary = true;
+    public bool $primary = true;
 
     public $output = 0;
     public int $maxRepairPoints = 0;   // ceiling = maxhealth * 10 (undamaged)
@@ -19996,7 +19996,7 @@ class StructureSelfRepair extends ShipSystem {
        Empty = use default (destroyed first, then highest damage). Not persisted across turns. */
     public array $repairOrder = array();
 
-    public $repairPriority = 10;
+    public int $repairPriority = 10;
 
     public $boostable = false;
     public $maxBoostLevel = 0;
@@ -20508,8 +20508,8 @@ class CoopStructureSelfRepair extends StructureSelfRepair {
                          isEdfActive() is the authority on that.
    isEdfActive($turn)  - destroyed, offlined, or voluntarily deactivated all answer false. */
 interface EdfSource {
-    public function getEdfRadius($turn);
-    public function isEdfActive($turn);
+    public function getEdfRadius(?int $turn): int;
+    public function isEdfActive(?int $turn): bool;
 }
 
 
@@ -20547,9 +20547,9 @@ class EnergyDrainingField extends ShipSystem implements SpecialAbility, EdfSourc
     public $name = "EnergyDrainingField";
     public $displayName = "Energy Draining Field";
     public $iconPath = "EnergyDrainingField.png";
-    public $primary = true;
+    public bool $primary = true;
 
-    public $canOffLine = true;   //"the player may deactivate the field"
+    public bool $canOffLine = true;   //"the player may deactivate the field"
     public $boostEfficiency = 0; //OVERWRITTEN in the ctor with $powerReq - see the note there
     public $maxBoostLevel = 1;   //one step only: normal radius or boosted radius
 
@@ -20618,7 +20618,7 @@ class EnergyDrainingField extends ShipSystem implements SpecialAbility, EdfSourc
     /* Radius after criticals and boost. Never negative.
        Reads the CRIT COUNT (hasCritical returns how many), not a param - see the two crit
        classes in cricialClasses.php. */
-    public function getEdfRadius($turn = null){
+    public function getEdfRadius(?int $turn = null): int{
         if ($turn === null) $turn = TacGamedata::$currentTurn;
         if (!$this->isEdfActive($turn)) return 0;
 
@@ -20657,7 +20657,7 @@ class EnergyDrainingField extends ShipSystem implements SpecialAbility, EdfSourc
 
        ⚠️ A single EdfBoostLost critical takes the boost away entirely, so from that point on the
        crit ladder in getEdfRadius() IS the answer and this must not add anything back. */
-    public function getEdfBoostedRadius($turn = null){
+    public function getEdfBoostedRadius(?int $turn = null): int{
         if ($turn === null) $turn = TacGamedata::$currentTurn;
         if (!$this->isEdfActive($turn)) return 0;
         if (!$this->variable) return $this->getEdfRadius($turn);
@@ -20669,7 +20669,7 @@ class EnergyDrainingField extends ShipSystem implements SpecialAbility, EdfSourc
        isDestroyed($turn-1), not isDestroyed($turn): a system killed THIS turn kept working
        for this turn, which is the convention every other defensive system in the tree follows
        (BaseShip::checkIsValidAffectingSystem). */
-    public function isEdfActive($turn = null){
+    public function isEdfActive(?int $turn = null): bool{
         if ($turn === null) $turn = TacGamedata::$currentTurn;
         if ($this->isDestroyed($turn - 1)) return false;
         if ($this->isOfflineOnTurn($turn)) return false;
@@ -20680,7 +20680,7 @@ class EnergyDrainingField extends ShipSystem implements SpecialAbility, EdfSourc
 
     /* Double-power boost, the same loop every boostable system in this file writes for itself
        (Engine, Shield Generator, Trek Shield Projector). type 2 == a boost allocation. */
-    private function getEdfBoostLevel($turn){
+    private function getEdfBoostLevel(int $turn): int{
         $boostLevel = 0;
         foreach ($this->power as $i){
             if ($i->turn != $turn) continue;
@@ -20700,7 +20700,7 @@ class EnergyDrainingField extends ShipSystem implements SpecialAbility, EdfSourc
 
     /* ---------------------------------------------------------------- display -------- */
 
-    public function setSystemDataWindow($turn){
+    public function setSystemDataWindow($turn): void{
         parent::setSystemDataWindow($turn);
 
         /* ⭐ EVERY NUMBER IN THIS TOOLTIP LIVES IN ITS OWN data KEY, AND THE PROSE CARRIES NONE.
@@ -20731,7 +20731,7 @@ class EnergyDrainingField extends ShipSystem implements SpecialAbility, EdfSourc
 
     /* "5 hexes (91 hexes covered)" - a radius and the size of the disc it describes.
        ⚠️ MIRROR PAIR with lobbyEnhancements.describeEdfRadius (JS). */
-    public static function describeEdfRadius($radius){
+    public static function describeEdfRadius(int $radius): string{
         $radius = max(0, (int)$radius);
         $hexes  = 1 + (3 * $radius * ($radius + 1)); //centred hex disc
         return $radius . ' hex' . ($radius == 1 ? '' : 'es') . ' (' . $hexes . ' hexes covered)';
@@ -20810,9 +20810,9 @@ class EnergyDrainingNet extends ShipSystem implements SpecialAbility, EdfSource 
     public $name = "EnergyDrainingNet";
     public $displayName = "Energy Draining Net";
     public $iconPath = "EnergyDrainingNet.png";
-    public $primary = true;
+    public bool $primary = true;
 
-    public $canOffLine = true;   //"The device may be deactivated as normal"
+    public bool $canOffLine = true;   //"The device may be deactivated as normal"
 
     /* ⚠️ THE BLUEPRINT POWER FIGURE, KEPT SEPARATELY FROM $powerReq ON PURPOSE. The critical
        MULTIPLIES the requirement and onConstructed() is where that multiplication is applied -
@@ -20847,7 +20847,7 @@ class EnergyDrainingNet extends ShipSystem implements SpecialAbility, EdfSource 
        the vessel is in." Zero is the whole answer and no critical moves it - this ladder spends
        itself on POWER instead. setEdfHexes() adds a source's own hex at radius 0, so an unlinked
        Net still drains whatever is standing on top of it. */
-    public function getEdfRadius($turn = null){
+    public function getEdfRadius(?int $turn = null): int{
         return 0;
     }
 
@@ -20855,7 +20855,7 @@ class EnergyDrainingNet extends ShipSystem implements SpecialAbility, EdfSource 
        same isDestroyed($turn - 1) convention EnergyDrainingField::isEdfActive() explains: a
        system killed THIS turn kept working for this turn. EdfNetLinks tests this before it will
        link a Net to anything, so a dead Net breaks its corridors and its share of a fill. */
-    public function isEdfActive($turn = null){
+    public function isEdfActive(?int $turn = null): bool{
         if ($turn === null) $turn = TacGamedata::$currentTurn;
         if ($this->isDestroyed($turn - 1)) return false;
         if ($this->isOfflineOnTurn($turn)) return false;
@@ -20872,7 +20872,7 @@ class EnergyDrainingNet extends ShipSystem implements SpecialAbility, EdfSource 
        ⚠️ powerReq is a PUBLISHED property (ShipSystem::stripForJson names it), so the client's
        power UI, the "Power Used" tooltip row and the server's own allocation all read the
        escalated figure with no further plumbing. */
-    public function onConstructed($ship, $turn, $phase){
+    public function onConstructed($ship, $turn, $phase): void{
         parent::onConstructed($ship, $turn, $phase);
         $this->powerReq = $this->basePowerReq * (1 + (int)$this->hasCritical("EdnPowerDoubled", $turn));
     }
@@ -20887,7 +20887,7 @@ class EnergyDrainingNet extends ShipSystem implements SpecialAbility, EdfSource 
         return $this->isEdfActive($turn) ? 1 : 0;
     }
 
-    public function setSystemDataWindow($turn){
+    public function setSystemDataWindow($turn): void{
         parent::setSystemDataWindow($turn);
 
         /* Same rule as the EDF's tooltip: every NUMBER gets its own data key and the prose
@@ -20955,7 +20955,7 @@ class EWDetector extends ShipSystem implements SpecialAbility {
     public $name = "EWDetector";
     public $displayName = "Electronic Warfare Detector";
     public $iconPath = "EWDetector.png";
-    public $primary = true;
+    public bool $primary = true;
 
     public $range = 20; //hexes; blueprint value, see the note above
 
@@ -21011,7 +21011,7 @@ class EWDetector extends ShipSystem implements SpecialAbility {
         return $this->getDetectorRange($turn) + 1;
     }
 
-    public function setSystemDataWindow($turn){
+    public function setSystemDataWindow($turn): void{
         parent::setSystemDataWindow($turn);
 
         /* ⭐ THE RANGE GETS ITS OWN data KEY AND THE PROSE CARRIES NO NUMBER, for the reason

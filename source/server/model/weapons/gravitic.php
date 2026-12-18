@@ -884,8 +884,8 @@ class GraviticShifter extends Weapon implements SpecialAbility{
     public $animationColor = array(99, 255, 00);	
     public $animationExplosionScale = 0.3; //single hex explosion
     public $priority = 1;    
-	public $specialAbilities = array("PreFiring", "alliedEW");
-	public $specialAbilityValue = true; //so it is actually recognized as special ability!  		
+	public array $specialAbilities = array("PreFiring", "alliedEW");
+	public int|bool|null $specialAbilityValue = true; //so it is actually recognized as special ability!  		
 	public $damageType = "Standard"; //irrelevant, really
 	public $weaponClass = "Gravitic";
 	public $uninterceptable = true; //although I don't think a weapon exists that could intercept it...
@@ -898,9 +898,9 @@ class GraviticShifter extends Weapon implements SpecialAbility{
         2 => "Anti-Clockwise"
 	);
     public $fireControl = array(-3, 3, 5); // fighters, <mediums, <capitals 
-	public $preFires = true;
+	public bool $preFires = true;
     public bool $specialHitChanceCalculation = true;			
-	public $repairPriority = 6;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
+	public int $repairPriority = 6;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
 	    
     protected $possibleCriticals = array(14 => "ReducedRange");
 	/* "gameid:turn" => target id => true: the units a Shifter has been tried at this turn (only the first counts). Keyed by game
@@ -927,7 +927,7 @@ class GraviticShifter extends Weapon implements SpecialAbility{
 		return $this->specialAbilityValue;
 	}
 
-     public function setSystemDataWindow($turn){
+     public function setSystemDataWindow($turn): void{
         $this->data["Special"] = "Turns a target ship's facing in Pre-Firing orders: pick the firing mode for the direction, then target a unit.";
         $this->data["Special"] .= "<br>Only ONE Gravitic Shifter can affect a ship per turn; any others automatically miss.";
         $this->data["Special"] .= "<br>-15% to hit Ancient enemies and units with Gravitic drives.";
@@ -936,7 +936,7 @@ class GraviticShifter extends Weapon implements SpecialAbility{
 		parent::setSystemDataWindow($turn);     
     }
 
-	public function calculateHitBase($gamedata, $fireOrder)
+	public function calculateHitBase($gamedata, $fireOrder): void
 	{       
 		$turnKey = $gamedata->id . ':' . $gamedata->turn;
 		if (!isset(GraviticShifter::$alreadyShifted[$turnKey])) GraviticShifter::$alreadyShifted = array($turnKey => array()); //a new turn (or game): start clean
@@ -959,11 +959,11 @@ class GraviticShifter extends Weapon implements SpecialAbility{
         }      
 	}    
         
-    public function fire($gamedata, $fireOrder){                   
+    public function fire($gamedata, $fireOrder): void{                   
         parent::fire($gamedata, $fireOrder); 
     }
 
-    protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){
+    protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder): void{
         if ($ship->Enormous) return; //No effect on Enormous units
         if ($ship instanceof Mine){
             $fireOrder->pubnotes = "<br>Mines are not affected by Gravitic Shifters.";
@@ -1002,9 +1002,9 @@ class GraviticShifter extends Weapon implements SpecialAbility{
 		parent::onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder);        
     }    
 
-	public function getDamage($fireOrder){       return 0;   } //no actual damage
-	public function setMinDamage(){     $this->minDamage = 0 ;      }
-	public function setMaxDamage(){     $this->maxDamage = 0 ;      }
+	public function getDamage($fireOrder): int{       return 0;   } //no actual damage
+	public function setMinDamage(): void{     $this->minDamage = 0 ;      }
+	public function setMaxDamage(): void{     $this->maxDamage = 0 ;      }
 
     public function stripForJson() {
         $strippedSystem = parent::stripForJson();    
@@ -1023,8 +1023,8 @@ class GravityNet extends Weapon implements SpecialAbility{
     public $priority = 1; 
 	public $hextarget = false; //Toggle to switch between hexTarget and normalTarget modes
 	public $hidetarget = true;   
-	public $specialAbilities = array("PreFiring", "alliedEW");
-	public $specialAbilityValue = true; //so it is actually recognized as special ability!  		
+	public array $specialAbilities = array("PreFiring", "alliedEW");
+	public int|bool|null $specialAbilityValue = true; //so it is actually recognized as special ability!  		
 	public $damageType = "Standard"; //irrelevant, really
 	public $weaponClass = "Gravitic";
 	public $uninterceptable = true; //although I don't think a weapon exists that could intercept it...
@@ -1033,12 +1033,12 @@ class GravityNet extends Weapon implements SpecialAbility{
     public $rangePenalty = 1;
     public bool $canTargetAll = true; //Allows weapon to target allies AND enemies, pass to Front End in strpForJson()	
     public $fireControl = array(1, 2, 3); // fighters, <mediums, <capitals 
-	public $preFires = true;
+	public bool $preFires = true;
     public bool $canSplitShots = true;
     public string $moveDistance = "";
     public bool $showHexagonArc = true; 
     public bool $specialHitChanceCalculation = true;			
-	public $repairPriority = 6;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
+	public int $repairPriority = 6;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
 
     public $firingModes = array(
 		1 => "Standard - GN",
@@ -1065,7 +1065,7 @@ class GravityNet extends Weapon implements SpecialAbility{
 		return $this->specialAbilityValue;
 	}
 
-     public function setSystemDataWindow($turn){
+     public function setSystemDataWindow($turn): void{
         $this->data["Special"] = "Move Distance: each Gravity Net rolls D6 at the start of Pre-Firing for its max movement range - shown on mouse over and in the targeting overlay.";
         $this->data["Special"] .= "<br>Only ONE Gravity Net may affect a ship per turn, though more may be fired at it.";
         $this->data["Special"] .= "<br>Standard (S) mode: the net with the largest Move Distance takes priority.";
@@ -1075,7 +1075,7 @@ class GravityNet extends Weapon implements SpecialAbility{
 		parent::setSystemDataWindow($turn);  
     }   
 
-	public function calculateHitBase($gamedata, $fireOrder){            
+	public function calculateHitBase($gamedata, $fireOrder): void{            
         if($fireOrder->damageclass == 'gravNetMoveHex'){
 				$fireOrder->needed = 100; //always true
 				$fireOrder->updated = true;
@@ -1093,7 +1093,7 @@ class GravityNet extends Weapon implements SpecialAbility{
         }
 	}    
 
-    public function fire($gamedata, $fireOrder){   
+    public function fire($gamedata, $fireOrder): void{   
 		if($fireOrder->damageclass == 'gravNetMoveHex'){		
 			return; //Don't roll targeting shots, to remove them from animations.
 		}else{	                        
@@ -1101,7 +1101,7 @@ class GravityNet extends Weapon implements SpecialAbility{
         }        
     }
     
-    protected function beforeDamage($target, $shooter, $fireOrder, $pos, $gamedata){   
+    protected function beforeDamage($target, $shooter, $fireOrder, $pos, $gamedata): void{   
         if($fireOrder->damageclass == 'gravitic'){ //should only process the grav net's first fireOrder (pertains to actual shot) and then get gravNetPos from 2nd hexTarget order         
             $targetSize = null;
             $shooterSize = null;
@@ -1128,7 +1128,7 @@ class GravityNet extends Weapon implements SpecialAbility{
         }
     }  
 
-    private function doGravityNetMove($target, $graviticOrderID, $gamedata){
+    private function doGravityNetMove($target, $graviticOrderID, $gamedata): void{
         $allFireOrders = $this->getFireOrders($gamedata->turn);
         $gravNetMovePosOrder = null; //var to hold grav net move position order, ie the hexTarget order.
         //$gravNetMovePos = null; //var to hold grav net move target hex.
@@ -1155,7 +1155,7 @@ class GravityNet extends Weapon implements SpecialAbility{
         }         
     }    
     
-    public function generateIndividualNotes($gameData, $dbManager){ //dbManager is necessary for Initial phase only
+    public function generateIndividualNotes($gameData, $dbManager): void{ //dbManager is necessary for Initial phase only
 		$ship = $this->getUnit();
 
         switch($gameData->phase){
@@ -1175,7 +1175,7 @@ class GravityNet extends Weapon implements SpecialAbility{
         }
     }
 
-    public function onIndividualNotesLoaded($gameData){     
+    public function onIndividualNotesLoaded($gameData): void{     
         switch($gameData->phase){
             case 1:
                 $this->moveDistance = "TBD: PreFirePhase"; //set moveDistance back to TBD: PreFirePhase until next prefire phase, then display newly rolled value.
@@ -1193,8 +1193,8 @@ class GravityNet extends Weapon implements SpecialAbility{
     }
 
 	public function getDamage($fireOrder){       return 0;   } //no actual damage
-	public function setMinDamage(){     $this->minDamage = 0 ;      }
-	public function setMaxDamage(){     $this->maxDamage = 0 ;      }
+	public function setMinDamage(): void{     $this->minDamage = 0 ;      }
+	public function setMaxDamage(): void{     $this->maxDamage = 0 ;      }
 
     public function stripForJson() {
         $strippedSystem = parent::stripForJson(); 
@@ -1302,8 +1302,8 @@ class HypergravitonBlaster extends Weapon {
 		public $damageType = 'Raking'; 
     	public $weaponClass = "Gravitic";
 		public $firingModes = array(1=>"Raking");
-		private $pairing = null;	//Which Heavy Orbital is it paired with? (null on standalone mounts - Conqueror)
-		public $linkedOrbital = null; //set by KirishiacOrbital::addOrbitalWeapon - null on standalone mounts
+		private ?string $pairing = null;	//Which Heavy Orbital is it paired with? (null on standalone mounts - Conqueror)
+		public ?ShipSystem $linkedOrbital = null; //set by KirishiacOrbital::addOrbitalWeapon - null on standalone mounts
 
 		protected $thrustBoosted = true;//Variable Front End looks for to use thrust as boost. 
 	    protected int $thrustPerBoost = 6; //Variable showing how much thrust is used per boost.
@@ -1962,8 +1962,8 @@ class HypergravitonBeam extends Weapon {
 		protected $thrustBoosted = true;//Variable FRont End looks for to use thrust as boost.
 	    protected int $thrustPerBoost = 4; //Variable showing how much thrust is used per boost.
 
-		private $pairing = null;	//Which Heavy Orbital is it paired with? (null on standalone mounts - Conqueror)
-		public $linkedOrbital = null; //set by KirishiacOrbital::addOrbitalWeapon - null on standalone mounts
+		private ?string $pairing = null;	//Which Heavy Orbital is it paired with? (null on standalone mounts - Conqueror)
+		public ?ShipSystem $linkedOrbital = null; //set by KirishiacOrbital::addOrbitalWeapon - null on standalone mounts
 
         function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc, $pairing = null)
         {
@@ -2090,8 +2090,8 @@ class MedAntigravityBeam extends Gravitic{
 
         public $factionAge = 4;//Primordial weapon, which sometimes has consequences!
 
-		private $pairing = null;	//Which orbital is it paired with?
-		public $linkedOrbital = null; //set by KirishiacOrbital::addOrbitalWeapon - null on standalone mounts
+		private ?string $pairing = null;	//Which orbital is it paired with?
+		public ?ShipSystem $linkedOrbital = null; //set by KirishiacOrbital::addOrbitalWeapon - null on standalone mounts
 
         public $intercept = 2;
 		public $priority = 5; 		
@@ -2219,8 +2219,8 @@ class AntigravityBeam extends Gravitic{
 
         public $factionAge = 3;//Primordial weapon, which sometimes has consequences!
 
-		private $pairing = null;	//Which orbital is it paired with?
-		public $linkedOrbital = null; //set by KirishiacOrbital::addOrbitalWeapon - null on standalone mounts (Mastership, Kingship)
+		private ?string $pairing = null;	//Which orbital is it paired with?
+		public ?ShipSystem $linkedOrbital = null; //set by KirishiacOrbital::addOrbitalWeapon - null on standalone mounts (Mastership, Kingship)
 
         public $intercept = 3;
 		public $priority = 5; 		

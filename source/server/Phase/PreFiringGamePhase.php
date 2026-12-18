@@ -2,7 +2,7 @@
 
 class PreFiringGamePhase implements Phase
 {
-    public function advance(TacGamedata $gameData, DBManager $dbManager)
+    public function advance(TacGamedata $gameData, DBManager $dbManager): void
     {
         $dbManager->updateGamedata($gameData);
 

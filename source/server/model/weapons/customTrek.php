@@ -7,9 +7,9 @@ class TrekWarpDrive extends JumpEngine{
     //public $name = "TrekWarpDrive";
     public $displayName = "Nacelle";
     public $iconPath = "WarpDrive.png";
-    public $primary = true;
+    public bool $primary = true;
     
-	public $repairPriority = 7;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
+	public int $repairPriority = 7;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
     
 	
     protected $possibleCriticals = array( //reduced output reduces available thrust
@@ -62,10 +62,10 @@ class TrekImpulseDrive extends Engine{
 	public $iconPath = "engine.png";
     public $name = "engine";
     public $displayName = "Engine";
-    public $primary = true;
-    public $isPrimaryTargetable = false;
+    public bool $primary = true;
+    public bool $isPrimaryTargetable = false;
     //public $boostable = false;//CAN boost!
-    public $outputType = "thrust";
+    public ?string $outputType = "thrust";
 	public int $baseOutput = 0;
 	
 	private array $warpDrives = array();
@@ -88,12 +88,12 @@ class TrekImpulseDrive extends Engine{
 		$this->baseOutput = $output;
     }
     
-	function addThruster($thruster){
+	function addThruster(ShipSystem $thruster): void{
 		if($thruster) $this->warpDrives[] = $thruster;
 	}
 	
 	
-	public function setSystemDataWindow($turn){
+	public function setSystemDataWindow($turn): void{
 		//$this->output = $this->getOutput();	
 		parent::setSystemDataWindow($turn); 	
 		$this->output = $this->getOutput();	
@@ -102,7 +102,7 @@ class TrekImpulseDrive extends Engine{
 	}
 	
 	
-    public function getOutput(){ 
+    public function getOutput(): int{ 
 		$this->output = $this->baseOutput;//reset base value!
 	    	/*11.11.2024 - Marcin Sawicki - use basic output only, as front end accounts for criticals again!
 		$output = max(0,parent::getOutput());//criticals cannot bring base output below 0
@@ -1134,19 +1134,19 @@ class LtPlasmaProjector extends Raking{
 class TrekShieldProjection extends Shield implements DefensiveSystem { //defensive values of zero, but still formally there to display arcs!
     public $name = "TrekShieldProjection";
     public $displayName = "Shield Projection";
-    public $primary = true;
-	public $isPrimaryTargetable = false; //shouldn't be targetable at all, in fact!
-	public $isTargetable = false; //cannot be targeted ever!
+    public bool $primary = true;
+	public bool $isPrimaryTargetable = false; //shouldn't be targetable at all, in fact!
+	public bool $isTargetable = false; //cannot be targeted ever!
     public $iconPath = "TrekShieldProjectionF.png"; //overridden anyway - to indicate proper direction
 	public bool $isCloaked = false;
-	protected $doCountForCombatValue = false; //don't count when estimating remaining combat value - shields are overloaded and regenerating all the time, do not represent permanent loss of combat ability
+	protected bool $doCountForCombatValue = false; //don't count when estimating remaining combat value - shields are overloaded and regenerating all the time, do not represent permanent loss of combat ability
     
 	protected $possibleCriticals = array(); //no criticals possible
 
-public $canOffLine = true;
+public bool $canOffLine = true;
 	
 	//Shield Projections cannot be repaired at all!
-	public $repairPriority = 0;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
+	public int $repairPriority = 0;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
 
 	private array $projectorList = array();
 	
@@ -1157,7 +1157,7 @@ public $canOffLine = true;
 		$this->output=$rating;//output is displayed anyway, make it show something useful... in this case - number of points absorbed per hit
 			}
 	
-    public function setCritical($critical, $turn = 0){ //do nothing, shield projection should not receive any criticals
+    public function setCritical($critical, $turn = 0): void{ //do nothing, shield projection should not receive any criticals
     }
 	
     public function getDefensiveHitChangeMod($target, $shooter, $pos, $turn, $weapon){ //no defensive hit chance change
@@ -1171,7 +1171,7 @@ public $canOffLine = true;
     }
 	
 
-	public function setSystemDataWindow($turn){
+	public function setSystemDataWindow($turn): void{
 		parent::setSystemDataWindow($turn);  
 		/*		
 		if (!isset($this->data["Special"])) {
@@ -1199,15 +1199,15 @@ public $canOffLine = true;
 		$this->outputDisplay = $this->armour . '/' . $absorb . '/' . $this->getRemainingCapacity();//override on-icon display default
 	}	
 	
-	public function getRemainingCapacity(){
+	public function getRemainingCapacity(): int{
 		return $this->getRemainingHealth();
 	}
 	
-	public function getUsedCapacity(){
+	public function getUsedCapacity(): int{
 		return $this->getTotalDamage();
 	}
 	
-	public function absorbDamage($ship,$gamedata,$value, $fireOrderid = -1, $shooterid = null, $weaponid = null){ //or dissipate, with negative value
+	public function absorbDamage($ship,$gamedata,$value, $fireOrderid = -1, $shooterid = null, $weaponid = null): void{ //or dissipate, with negative value
 		//$fireOrderid ties what the projection soaked to the shot that caused it. The combat log finds
 		//a shot's damage by matching entries on fireorderid (weaponManager.getDamagesCausedBy), so
 		//without it a fully absorbed shot read as "damaged for 0" and looked like nothing happened.
@@ -1270,12 +1270,12 @@ public $canOffLine = true;
 		return $returnValues;
 	} //endof function doProtect
 	    
-	function addProjector($projector){
+	function addProjector(ShipSystem $projector): void{
 		if($projector) $this->projectorList[] = $projector;
 	}
 	
 	//effects that happen in Critical phase (after criticals are rolled) - replenishment from active projectors 
-	public function criticalPhaseEffects($ship, $gamedata){
+	public function criticalPhaseEffects($ship, $gamedata): void{
 		
 		parent::criticalPhaseEffects($ship, $gamedata);//Call parent to apply effects like Limpet Bore.
 					
@@ -1323,7 +1323,7 @@ public $canOffLine = true;
 class TrekShieldProjector  extends Shield implements DefensiveSystem { //defensive values of zero, but still formally there to display arcs!
     public $name = "TrekShieldProjector";
     public $displayName = "Shield Projector";
-	public $isPrimaryTargetable = true; //projector can be targeted even on PRIMARY, like a weapon!
+	public bool $isPrimaryTargetable = true; //projector can be targeted even on PRIMARY, like a weapon!
     public $iconPath = "TrekShieldProjectorF.png"; //overridden anyway - to indicate proper direction
     public $boostable = true; //$this->boostEfficiency and $this->maxBoostLevel in __construct()  
 	public $boostEfficiency = 1; //flat boost cost of 1 Power per 1 additional point of shielding regained
@@ -1334,7 +1334,7 @@ class TrekShieldProjector  extends Shield implements DefensiveSystem { //defensi
             16=>"OutputReduced1",
             25=>"OutputReduced2" );
 	
-	public $repairPriority = 7;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
+	public int $repairPriority = 7;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
 
     
     function __construct($armor, $maxhealth, $power, $rating, $startArc, $endArc, $side = 'F'){ //parameters: $armor, $maxhealth, $power used, $rating, $arc from/to - F/A/L/R suggests whether to use left or right graphics
@@ -1355,19 +1355,19 @@ class TrekShieldProjector  extends Shield implements DefensiveSystem { //defensi
         return false;
     }
 
-	public function setSystemDataWindow($turn){
+	public function setSystemDataWindow($turn): void{
 		parent::setSystemDataWindow($turn); 
 		$this->data["Special"] = "Shield projector - replenishes structure of appropriate Shield Projection by Projector's rating at end of turn.";
 		$this->data["Special"] .= "<br>Can be boosted.";
 	}	
 	
-    public function getOutputOnTurn($turn){
+    public function getOutputOnTurn(int $turn): int{
         $output = $this->getOutput() + $this->getBoostLevel($turn);
         return $output;
     }
 	
 	
-	private function getBoostLevel($turn){
+	private function getBoostLevel(int $turn): int{
 		$boostLevel = 0;
 		foreach ($this->power as $i){
 				if ($i->turn != $turn) continue;
@@ -1389,11 +1389,11 @@ class TrekShieldFtr extends ShipSystem{
 	public $iconPath = "TrekShieldProjectionF.png";
 	
 	private int $recharge = 0; //recharge rate
-	private $usedCapacityTotal=0;
-	private $thisTurnEntries=array();
+	private int $usedCapacityTotal=0;
+	private array $thisTurnEntries=array();
     
 	//Diffuser Tendrils cannot be repaired at all!
-	public $repairPriority = 0;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
+	public int $repairPriority = 0;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
 
 
 
@@ -2101,18 +2101,18 @@ class CloakingDevice extends ShipSystem implements SpecialAbility{
 	public $name = "CloakingDevice";
 	public $displayName = "Cloaking Device";
 	public $iconPath = "CloakingDevice.png";
-	public $specialAbilities = array("Cloaking");
-	public $primary = true;
-	public $detected = true;
-	public $detectedNew = array(); // New multi-team array logic
-	protected $active = false; //To track in Front End whether system was ever activate this turn during Deployment/PreOrders.		
+	public array $specialAbilities = array("Cloaking");
+	public bool $primary = true;
+	public bool|array $detected = true;
+	public array $detectedNew = array(); // New multi-team array logic
+	protected bool $active = false; //To track in Front End whether system was ever activate this turn during Deployment/PreOrders.		
 //	public $isCloaked = false;
 		
 	function __construct($armour, $maxhealth, $powerReq, $output){
 		parent::__construct($armour, $maxhealth, $powerReq, $output);
 	}	
 
-	public function onConstructed($ship, $turn, $phase){
+	public function onConstructed($ship, $turn, $phase): void{
 		parent::onConstructed($ship, $turn, $phase);
 	}
 
@@ -2129,7 +2129,7 @@ class CloakingDevice extends ShipSystem implements SpecialAbility{
 	}	
 */
 
-	public function setSystemDataWindow($turn){
+	public function setSystemDataWindow($turn): void{
 		parent::setSystemDataWindow($turn);
 		if (!isset($this->data["Special"])) {
 			$this->data["Special"] = '';
@@ -2147,7 +2147,7 @@ class CloakingDevice extends ShipSystem implements SpecialAbility{
 		return $this->specialAbilityValue;
 	}
 
-	public function doIndividualNotesTransfer(){
+	public function doIndividualNotesTransfer(): void{
 		//data received in variable individualNotesTransfer, further functions will look for it in currchangedAA
 		if(is_array($this->individualNotesTransfer)){			
 			foreach($this->individualNotesTransfer as $cloakingChange){			
@@ -2161,7 +2161,7 @@ class CloakingDevice extends ShipSystem implements SpecialAbility{
 		$this->individualNotesTransfer = array(); //empty, just in case
 	}			
 
-    public function generateIndividualNotes($gameData, $dbManager){ //dbManager is necessary for Initial phase only
+    public function generateIndividualNotes($gameData, $dbManager): void{ //dbManager is necessary for Initial phase only
 		$this->doIndividualNotesTransfer();
 		$ship = $this->getUnit();	
 		
@@ -2194,7 +2194,7 @@ class CloakingDevice extends ShipSystem implements SpecialAbility{
 		}
 	}
 
-		public function onIndividualNotesLoaded($gamedata){
+		public function onIndividualNotesLoaded($gamedata): void{
 			//Sort notes by turn, and then phase so latest detection note is always last.
 			$ship = $this->getUnit();  //GTS
 			$this->sortNotes();
@@ -2238,7 +2238,7 @@ class CloakingDevice extends ShipSystem implements SpecialAbility{
 		} //endof function onIndividualNotesLoaded
 
 
-		private function sortNotes() {
+		private function sortNotes(): void {
 			usort($this->individualNotes, function($a, $b) {
 				// Compare by turn first
 				if ($a->turn == $b->turn) {
@@ -2250,7 +2250,7 @@ class CloakingDevice extends ShipSystem implements SpecialAbility{
 		}
 
 
-		public function checkStealthNextPhase($gamedata){
+		public function checkStealthNextPhase($gamedata): void{
 			$ship = $this->getUnit();
 			if($gamedata->phase == 1){ 
 				$noteHuman1 = 'D-detectedActive';
@@ -3355,9 +3355,9 @@ public function calculateHitBase($gamedata, $fireOrder): void
 class MicroJumpSystem extends Weapon implements SpecialAbility{	
     public $name = "MicroJumpSystem";
     public $displayName = "Warp Drive";
-	public $noProjectile = true;	
-	public $specialAbilities = array("PreFiring");
-	public $specialAbilityValue = true; //so it is actually recognized as special ability!  		
+	public bool $noProjectile = true;	
+	public array $specialAbilities = array("PreFiring");
+	public int|bool|null $specialAbilityValue = true; //so it is actually recognized as special ability!  		
 	
 	public $damageType = "Standard"; //irrelevant, really
 	public $weaponClass = "Particle";
@@ -3379,10 +3379,10 @@ class MicroJumpSystem extends Weapon implements SpecialAbility{
 	public $firingModes = array(
 		1 => "Warp Jump"
 	);
-	public $preFires = true;
+	public bool $preFires = true;
 	protected bool $shootsStraight = true; //Denotes for Front End to use Line Arcs, not circles.
 	protected bool $specialArcs = true;	//Denotes for Front End to redirect to weapon specific function to get arcs.			
-	public $repairPriority = 6;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
+	public int $repairPriority = 6;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
 	private int $baseLoadingTime = 4; //Can be altered by a IncreasedRecharge1 critical, so we need to remember it's base value.
     public bool $ignoresLoS = false; //I assume we're not warping thru Terrain.
 
@@ -3398,7 +3398,7 @@ class MicroJumpSystem extends Weapon implements SpecialAbility{
 		$this->baseLoadingTime = $loading;       
     }
 
-	public function onConstructed($ship, $turn, $phase){
+	public function onConstructed($ship, $turn, $phase): void{
 		parent::onConstructed($ship, $turn, $phase);
 
 		foreach($ship->systems as $system){
@@ -3419,7 +3419,7 @@ class MicroJumpSystem extends Weapon implements SpecialAbility{
 	);
 
 	//Required to be overwritten in weapon for IncreasedRecharge1 crit to function. 
-    public function getLoadingTime()
+    public function getLoadingTime(): int
     {
 		$loadingTime = $this->baseLoadingTime;
 		$critPenalty = $this->hasCritical("IncreasedRecharge1");
@@ -3429,7 +3429,7 @@ class MicroJumpSystem extends Weapon implements SpecialAbility{
     }
 
 	//Required to be overwritten in weapon for IncreasedRecharge1 crit to function. 
-    public function setLoading($loading){
+    public function setLoading($loading): void{
 		if (!$loading)
 			return;
 
@@ -3517,7 +3517,7 @@ class MicroJumpSystem extends Weapon implements SpecialAbility{
 		return 0;
 	}
 	*/
-	public function calculateHitBase($gamedata, $fireOrder)
+	public function calculateHitBase($gamedata, $fireOrder): void
 	{
 		//reduce by distance...
 		$shooter = $gamedata->getShipById($fireOrder->shooterid);
@@ -3537,7 +3537,7 @@ class MicroJumpSystem extends Weapon implements SpecialAbility{
 		$fireOrder->updated = true;
 	}
 	
-    public function fire($gamedata, $fireOrder){ 
+    public function fire($gamedata, $fireOrder): void{ 
 
         $ship = $gamedata->getShipById($fireOrder->shooterid); 
 		$shipPos = $ship->getHexPos(); 		
@@ -3611,7 +3611,7 @@ class MicroJumpSystem extends Weapon implements SpecialAbility{
 
 	} //endof function fire	
 
-	private function doWarpJump($gamedata, $targetPos, $ship, $distance){
+	private function doWarpJump(TacGamedata $gamedata, OffsetCoordinate $targetPos, BaseShip $ship, int|float $distance): void{
 	
 		$lastMove = $ship->getLastMovement();
 		
@@ -3754,7 +3754,7 @@ class MicroJumpSystem extends Weapon implements SpecialAbility{
 	}	
 */
 
-	public function setSystemDataWindow($turn){
+	public function setSystemDataWindow($turn): void{
 		parent::setSystemDataWindow($turn);
 		if (!isset($this->data["Special"])) {
 			$this->data["Special"] = '';
@@ -3767,8 +3767,8 @@ class MicroJumpSystem extends Weapon implements SpecialAbility{
 	}
 
 	public function getDamage($fireOrder){       return 0;   } //no actual damage
-	public function setMinDamage(){     $this->minDamage = 0 ;      }
-	public function setMaxDamage(){     $this->maxDamage = 0 ;      }
+	public function setMinDamage(): void{     $this->minDamage = 0 ;      }
+	public function setMaxDamage(): void{     $this->maxDamage = 0 ;      }
 
     public function stripForJson() {
         $strippedSystem = parent::stripForJson();    
@@ -3785,22 +3785,22 @@ class MicroJumpSystem extends Weapon implements SpecialAbility{
 class TrekShieldProjectionKelly extends TrekShieldProjection{
 public $name = "TrekShieldProjection";
     public $displayName = "Shield Projection";
-    public $primary = true;
-	public $isPrimaryTargetable = false; //shouldn't be targetable at all, in fact!
-	public $isTargetable = false; //cannot be targeted ever!
+    public bool $primary = true;
+	public bool $isPrimaryTargetable = false; //shouldn't be targetable at all, in fact!
+	public bool $isTargetable = false; //cannot be targeted ever!
     public $iconPath = "TrekShieldProjectionF.png"; //overridden anyway - to indicate proper direction
 	public bool $isCloaked = false;
-	protected $doCountForCombatValue = false; //don't count when estimating remaining combat value - shields are overloaded and regenerating all the time, do not represent permanent loss of combat ability
+	protected bool $doCountForCombatValue = false; //don't count when estimating remaining combat value - shields are overloaded and regenerating all the time, do not represent permanent loss of combat ability
     
 	protected $possibleCriticals = array(); //no criticals possible
 	
 	//Shield Projections cannot be repaired at all!
-	public $repairPriority = 0;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
+	public int $repairPriority = 0;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
 
 	private array $projectorList = array();
 	
 	
-    public function setCritical($critical, $turn = 0){ //do nothing, shield projection should not receive any criticals
+    public function setCritical($critical, $turn = 0): void{ //do nothing, shield projection should not receive any criticals
     }
 	
     public function getDefensiveHitChangeMod($target, $shooter, $pos, $turn, $weapon){ //no defensive hit chance change
@@ -3814,7 +3814,7 @@ public $name = "TrekShieldProjection";
     }
 	
 
-	public function setSystemDataWindow($turn){
+	public function setSystemDataWindow($turn): void{
 		parent::setSystemDataWindow($turn);  
 
 		$absorb = $this->output - $this->armour;
@@ -3827,15 +3827,15 @@ public $name = "TrekShieldProjection";
 		$this->outputDisplay = $this->armour . '/' . $absorb . '/' . $this->getRemainingCapacity();//override on-icon display default
 	}	
 	
-	public function getRemainingCapacity(){
+	public function getRemainingCapacity(): int{
 		return $this->getRemainingHealth();
 	}
 	
-	public function getUsedCapacity(){
+	public function getUsedCapacity(): int{
 		return $this->getTotalDamage();
 	}
 	
-	public function absorbDamage($ship,$gamedata,$value, $fireOrderid = -1, $shooterid = null, $weaponid = null){ //or dissipate, with negative value
+	public function absorbDamage($ship,$gamedata,$value, $fireOrderid = -1, $shooterid = null, $weaponid = null): void{ //or dissipate, with negative value
 		//$fireOrderid ties what the projection soaked to the shot that caused it, and $shooterid/$weaponid
 		//let submitDamages link it when that order has no id yet - see the identical note on
 		//TrekShieldProjection::absorbDamage. Regeneration passes none of them and stays unlinked (-1).
@@ -3893,12 +3893,12 @@ public $name = "TrekShieldProjection";
 		return $returnValues;
 	} //endof function doProtect
 
-	function addProjector($projector){
+	function addProjector(ShipSystem $projector): void{
 		if($projector) $this->projectorList[] = $projector;
 	}
 	
 	//effects that happen in Critical phase (after criticals are rolled) - replenishment from active projectors 
-	public function criticalPhaseEffects($ship, $gamedata){
+	public function criticalPhaseEffects($ship, $gamedata): void{
 		
 		parent::criticalPhaseEffects($ship, $gamedata);//Call parent to apply effects like Limpet Bore.
 					
@@ -4777,10 +4777,10 @@ class TrekPhotonTorpMultiKelly extends Torpedo{
 	public $iconPath = "engine.png";
     public $name = "engine";
     public $displayName = "Impulse Drive";
-    public $primary = true;
-    public $isPrimaryTargetable = false;
+    public bool $primary = true;
+    public bool $isPrimaryTargetable = false;
     //public $boostable = false;//CAN boost!
-    public $outputType = "thrust";
+    public ?string $outputType = "thrust";
 	//public $baseOutput = 0;
 	
 	//private $warpDrives = array();
@@ -4803,7 +4803,7 @@ class TrekPhotonTorpMultiKelly extends Torpedo{
 	}
 	*/
 	
-	public function setSystemDataWindow($turn){
+	public function setSystemDataWindow($turn): void{
 		parent::setSystemDataWindow($turn); 	
 		//$this->output = $this->getOutput();	
 		$this->data["Efficiency"] = $this->boostEfficiency;
@@ -4839,9 +4839,9 @@ class TrekPhotonTorpMultiKelly extends Torpedo{
 class MicroJumpSystemKelly extends Weapon implements SpecialAbility{	
     public $name = "MicroJumpSystemKelly";
     public $displayName = "Warp Drive";
-	public $noProjectile = true;	
-	public $specialAbilities = array("PreFiring");
-	public $specialAbilityValue = true; //so it is actually recognized as special ability!  		
+	public bool $noProjectile = true;	
+	public array $specialAbilities = array("PreFiring");
+	public int|bool|null $specialAbilityValue = true; //so it is actually recognized as special ability!  		
     public $iconPath = "MicroJumpSystem.png";	
 	public $damageType = "Standard"; //irrelevant, really
 	public $weaponClass = "Particle";
@@ -4863,10 +4863,10 @@ class MicroJumpSystemKelly extends Weapon implements SpecialAbility{
 	public $firingModes = array(
 		1 => "Warp Jump"
 	);
-	public $preFires = true;
+	public bool $preFires = true;
 	protected bool $shootsStraight = true; //Denotes for Front End to use Line Arcs, not circles.
 	protected bool $specialArcs = true;	//Denotes for Front End to redirect to weapon specific function to get arcs.			
-	public $repairPriority = 6;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
+	public int $repairPriority = 6;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
 	private int $baseLoadingTime = 4; //Can be altered by a IncreasedRecharge1 critical, so we need to remember it's base value.
     public bool $ignoresLoS = false; //I assume we're not warping thru Terrain.
 
@@ -4882,7 +4882,7 @@ class MicroJumpSystemKelly extends Weapon implements SpecialAbility{
 		$this->baseLoadingTime = $loading;       
     }
 
-	public function onConstructed($ship, $turn, $phase){
+	public function onConstructed($ship, $turn, $phase): void{
 		parent::onConstructed($ship, $turn, $phase);
 
 		foreach($ship->systems as $system){
@@ -4903,7 +4903,7 @@ class MicroJumpSystemKelly extends Weapon implements SpecialAbility{
 	);
 
 	//Required to be overwritten in weapon for IncreasedRecharge1 crit to function. 
-    public function getLoadingTime()
+    public function getLoadingTime(): int
     {
 		$loadingTime = $this->baseLoadingTime;
 		$critPenalty = $this->hasCritical("IncreasedRecharge1");
@@ -4913,7 +4913,7 @@ class MicroJumpSystemKelly extends Weapon implements SpecialAbility{
     }
 
 	//Required to be overwritten in weapon for IncreasedRecharge1 crit to function. 
-    public function setLoading($loading){
+    public function setLoading($loading): void{
 		if (!$loading)
 			return;
 
@@ -5001,7 +5001,7 @@ class MicroJumpSystemKelly extends Weapon implements SpecialAbility{
 		return 0;
 	}
 	*/
-	public function calculateHitBase($gamedata, $fireOrder)
+	public function calculateHitBase($gamedata, $fireOrder): void
 	{
 		//reduce by distance...
 		$shooter = $gamedata->getShipById($fireOrder->shooterid);
@@ -5021,7 +5021,7 @@ class MicroJumpSystemKelly extends Weapon implements SpecialAbility{
 		$fireOrder->updated = true;
 	}
 	
-    public function fire($gamedata, $fireOrder){ 
+    public function fire($gamedata, $fireOrder): void{ 
 
         $ship = $gamedata->getShipById($fireOrder->shooterid); 
 		$shipPos = $ship->getHexPos(); 		
@@ -5095,7 +5095,7 @@ class MicroJumpSystemKelly extends Weapon implements SpecialAbility{
 
 	} //endof function fire	
 
-	private function doWarpJump($gamedata, $targetPos, $ship, $distance){
+	private function doWarpJump(TacGamedata $gamedata, OffsetCoordinate $targetPos, BaseShip $ship, int|float $distance): void{
 	
 		$lastMove = $ship->getLastMovement();
 		
@@ -5238,7 +5238,7 @@ class MicroJumpSystemKelly extends Weapon implements SpecialAbility{
 	}	
 */
 
-	public function setSystemDataWindow($turn){
+	public function setSystemDataWindow($turn): void{
 		parent::setSystemDataWindow($turn);
 		if (!isset($this->data["Special"])) {
 			$this->data["Special"] = '';
@@ -5251,8 +5251,8 @@ class MicroJumpSystemKelly extends Weapon implements SpecialAbility{
 	}
 
 	public function getDamage($fireOrder){       return 0;   } //no actual damage
-	public function setMinDamage(){     $this->minDamage = 0 ;      }
-	public function setMaxDamage(){     $this->maxDamage = 0 ;      }
+	public function setMinDamage(): void{     $this->minDamage = 0 ;      }
+	public function setMaxDamage(): void{     $this->maxDamage = 0 ;      }
 
     public function stripForJson() {
         $strippedSystem = parent::stripForJson();    
@@ -5269,8 +5269,8 @@ class NacelleKelly extends JumpEngine{
     //public $name = "TrekWarpDrive";
     public $displayName = "Nacelle";
     public $iconPath = "WarpDrive.png";
-    public $primary = true;
-	public $repairPriority = 7;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
+    public bool $primary = true;
+	public int $repairPriority = 7;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
 	
     protected $possibleCriticals = array( //reduced output reduces available thrust
         12=>"OutputReduced1",

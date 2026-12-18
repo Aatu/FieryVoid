@@ -2883,7 +2883,7 @@ class BallisticMineLauncher extends AmmoMissileRackS{
 
     // Ship classes that this weapon can dynamically spawn mid-game.
     // game.php reads this to preload blueprints into window.staticShips.
-    public $spawnableClasses = [
+    public array $spawnableClasses = [
         'spawnCaptorKLB',
         'spawnCaptorKLH',
         'spawnCaptorKLW',
@@ -3266,7 +3266,7 @@ class AbbaiMineLauncher extends BallisticMineLauncher{
     public $iconPath = "AbbaiMineLauncher.png";
 
     // Overrides parent — Abbai launcher spawns its own mine types.
-    public $spawnableClasses = [
+    public array $spawnableClasses = [
         'spawnCaptorWotcrAbbaiA',
         'spawnCaptorWotcrAbbaiB',
     ];

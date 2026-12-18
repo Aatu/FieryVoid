@@ -45,7 +45,7 @@ class Weapon extends ShipSystem
     public $animationColorArray = array();
     public $animationExplosionScale = 0; //0 means it will be set automatically by standard constructor, based on average damage yield
     public $animationExplosionScaleArray = array();
-	public $noProjectile = false; //Marker for front end to make projectile invisible for weapons that shouldn't have one.   
+	public bool $noProjectile = false; //Marker for front end to make projectile invisible for weapons that shouldn't have one.   
 
 	public bool $doubleRangeIfNoLock = false; //in case of no lock-on default procedure is to double range penalty; some weapons (notably most Antimatter ones) double range itself instead
     public $rangePenalty = 0;
@@ -74,7 +74,7 @@ class Weapon extends ShipSystem
     //count, used as the reload cap (plus any EXT_AMMO bonus). Reloadable
     //weapons set this to match their starting $ammunition.
     protected int $reloadable = 0;
-    public $turnsloaded;
+    public ?int $turnsloaded = null;
     public array $turnsloadedArray = array();
 	public int $maxVariableShots = 0; //For front end to know how many shots weapon CAN fire for variable-shot weapons. 	  
 	public bool $canSplitShots = false; //For Front end to allow weapons to target different enemies in same firing round. 
@@ -135,7 +135,7 @@ class Weapon extends ShipSystem
 	objects (e.g. a launcher's missileArray) don't serialize it into the payload.*/
 	protected bool $hideFireOrdersFromEnemies = false;
     public bool $canChangeShots = false;
-    public $isPrimaryTargetable = true; //can this system be targeted by called shot if it's on PRIMARY?
+    public bool $isPrimaryTargetable = true; //can this system be targeted by called shot if it's on PRIMARY?
 	public bool $isRammingAttack = false; //true means hit chance calculations are completely different, relying on speed
 	public $raking = 10;//size of rake (for Raking weapons only)
 	public array $rakingArray = array();//size of rake (for multi-mode weapons with variable rake size)
@@ -163,7 +163,7 @@ class Weapon extends ShipSystem
 
     // Used to indicate a parent in case of dualWeapons
     public int $parentId = -1;
-	public $preFires = false; //Denotes whether weapon fires in pre-firing phase on normal firing phase
+	public bool $preFires = false; //Denotes whether weapon fires in pre-firing phase on normal firing phase
 	public bool $revealAfterPreFire = false; //If true, hidetarget reveals fire-order target info to opponents in phases 3/4 (after PreFire resolution at end of phase 5).
     public $firingMode = 1;
     public $firingModes = array(1 => "Standard"); //just a convenient name for firing mode
@@ -198,7 +198,7 @@ class Weapon extends ShipSystem
     /* A weapon on a craft fitted with a RAMMING PROW (Fighter::fitRamProw, user rulings 2026-11-01): held to the row of hexes
        straight ahead for the whole game, at -RAM_PROW_PENALTY to hit, and never fired at all if it is ballistic. PROTECTED, like
        $tailGun - the static blueprint never has a prow, so the live payload carries it (stripForJson: `ramProw` and the arc). */
-    protected $ramProw = false;
+    protected bool $ramProw = false;
     /* Firing modes whose fire control NOTHING may raise - no Gunsights, no Expert Gunner, Turret Officer or Matter Weapons Expert: a mode
        with a hit calculation of its own (the Antimatter Shredder's Shredder mode keeps its 0/0/0, user 2026-10-21). Asked through
        hasFixedFireControl by every fire control raiser; PROTECTED, like $tailGun - the lobby reads it off the static blueprint, where
@@ -264,7 +264,7 @@ class Weapon extends ShipSystem
 	
     public $exclusive = false; //for fighter guns - exclusive weapon can't bve fired together with others
 
-    public $stowed = false; //weapon is physically stowed and non-operational (Antigravity Beam whose Kirishiac Orbital is docked): cannot fire, cannot intercept; set from orbital state on notes load, sent to client via stripForJson
+    public bool $stowed = false; //weapon is physically stowed and non-operational (Antigravity Beam whose Kirishiac Orbital is docked): cannot fire, cannot intercept; set from orbital state on notes load, sent to client via stripForJson
 
     /*stowed firing arcs (Kirishiac HEAVY Orbital weapon): non-null means the weapon remains
     OPERATIONAL while stowed/docked, just with this reduced arc. applyStowedArcs() swaps the
@@ -371,7 +371,7 @@ class Weapon extends ShipSystem
 	protected bool $canShootMines = false; //marker to let weapons that normally can't shoot MCVs to shoot mines.    
     protected bool $noCollateral = false; //To denote Flash weapons that don't cause collateral damage in hex.
 	//Weapons are repaired before "average system", but after really important things! 
-	public $repairPriority = 5;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
+	public int $repairPriority = 5;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
     
 
     function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc, $output = 0)
@@ -1297,7 +1297,7 @@ public function getFullStartLoading(): WeaponLoading
     );
 }
 
-    public function setLoading(?WeaponLoading $loading)
+    public function setLoading(?WeaponLoading $loading): void
     {
         if (!$loading)
             return;

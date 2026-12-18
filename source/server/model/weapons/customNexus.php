@@ -1967,7 +1967,7 @@ class NexusChaffLauncher extends Weapon{
     public $animation = "ball";
     public $animationColor = array(75, 250, 90);    	
     public $animationExplosionScale = 0.5;
-	public $noProjectile = true; //Marker for front end to make projectile invisible for weapons that shouldn't have one.  
+	public bool $noProjectile = true; //Marker for front end to make projectile invisible for weapons that shouldn't have one.  
 
         public $ballistic = false;
         public $hextarget = true; //can now target an empty hex (ballistic launch point) - ship targets are still accepted and converted below, as Plasma Web does
@@ -8215,7 +8215,7 @@ class NexusWaterCaster extends Weapon implements DefensiveSystem{
         public $priority = 1; //to show effect quickly
 /// 	   	public $priorityArray = array(1=>1, 2=>2);        
                 
-	public $noProjectile = true; //Marker for front end to make projectile invisible for weapons that shouldn't have one.  
+	public bool $noProjectile = true; //Marker for front end to make projectile invisible for weapons that shouldn't have one.  
         public $uninterceptable = true; //just so nothing tries to actually intercept this weapon
         public $doNotIntercept = true; //do not intercept this weapon, period
 		public $canInterceptUninterceptable = true; //able to intercept shots that are normally uninterceptable, eg. Lasers
@@ -8224,8 +8224,8 @@ class NexusWaterCaster extends Weapon implements DefensiveSystem{
         public $loadingtime = 1;
         public $intercept = 0; 
 
-	    public $tohitPenalty = 0;
-	    public $damagePenalty = 0;        
+	    public int $tohitPenalty = 0;
+	    public int $damagePenalty = 0;        
          		
 		public $range = 100;
 ///        public $rangeArray = array(1=>100, 2=>3); //range is essentially unlimited for Defensive, but limited for Offensive.
@@ -8339,7 +8339,7 @@ public function getDefensiveDamageMod($target, $shooter, $pos, $turn, $weapon){
 //end Defensive system functions
 
 
-		public function calculateHitBase($gamedata, $fireOrder)
+		public function calculateHitBase($gamedata, $fireOrder): void
 		{
 			$this->changeFiringMode($fireOrder->firingMode);
 			//	if ($fireOrder->targetid == -1) {				
@@ -8360,7 +8360,7 @@ public function getDefensiveDamageMod($target, $shooter, $pos, $turn, $weapon){
 		}		
 		
 		
-	public function fire($gamedata, $fireOrder){
+	public function fire($gamedata, $fireOrder): void{
 							
 		switch($this->firingMode){
 			case 1:	
@@ -8440,7 +8440,7 @@ public function getDefensiveDamageMod($target, $shooter, $pos, $turn, $weapon){
 		}
 */
 		
-        public function setSystemDataWindow($turn){
+        public function setSystemDataWindow($turn): void{
             parent::setSystemDataWindow($turn);
 			if (!isset($this->data["Special"])) {
 				$this->data["Special"] = '';
@@ -8465,7 +8465,7 @@ public function getDefensiveDamageMod($target, $shooter, $pos, $turn, $weapon){
         	}
 		}
 
-		public function setMinDamage(){
+		public function setMinDamage(): void{
 				switch($this->firingMode){
 						case 1:
 								$this->minDamage = 0;
@@ -8477,7 +8477,7 @@ public function getDefensiveDamageMod($target, $shooter, $pos, $turn, $weapon){
 				$this->minDamageArray[$this->firingMode] = $this->minDamage;
 		}							
 		
-		public function setMaxDamage(){
+		public function setMaxDamage(): void{
 				switch($this->firingMode){
 						case 1:
 								$this->maxDamage = 0;

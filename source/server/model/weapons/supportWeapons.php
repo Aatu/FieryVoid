@@ -24,22 +24,22 @@ class AbbaiShieldProjector extends Weapon implements DefensiveSystem{
 	public $animationColor = array(150, 150, 220);
 		
 	public $output = 0;
-	public $outputDisplay = ''; //if not empty - overrides default on-icon display text		
+	public int|string $outputDisplay = ''; //if not empty - overrides default on-icon display text		
 	public $animationExplosionScale = 0.4; //single hex explosion
-	public $repairPriority = 5;		
+	public int $repairPriority = 5;		
 	public $ballistic = true; //Fires during Initial Orders
 		
     //defensive system
     public $startArc = 0;
     public $endArc = 0;
-    public $defensiveSystem = true;
-    public $tohitPenalty = 0;
-    public $damagePenalty = 0;
+    public bool $defensiveSystem = true;
+    public int $tohitPenalty = 0;
+    public int $damagePenalty = 0;
     public $rangePenalty = 0;
     public $range = 10; //Let it target double it's effective range.
-    public $canOffLine = true;    
+    public bool $canOffLine = true;    
 	
-	public $isPrimaryTargetable = true; //can this system be targeted by called shot if it's on PRIMARY?
+	public bool $isPrimaryTargetable = true; //can this system be targeted by called shot if it's on PRIMARY?
     		
 	public $firingModes = array(
 			1 => "Shield Projector"
@@ -67,7 +67,7 @@ class AbbaiShieldProjector extends Weapon implements DefensiveSystem{
             20=>"DamageReductionRemoved",
             25=>array("OutputReduced1", "DamageReductionRemoved"));
 
-		public function getOutput()
+		public function getOutput(): int
 		{
 			return $this->output;			
 		}
@@ -116,7 +116,7 @@ class AbbaiShieldProjector extends Weapon implements DefensiveSystem{
         return $output;
     }
 		    		
-    public function setSystemDataWindow($turn){
+    public function setSystemDataWindow($turn): void{
         parent::setSystemDataWindow($turn);
 		$damageReduction = $this->output;
 		$profileReduction = $this->output *5;
@@ -126,7 +126,7 @@ class AbbaiShieldProjector extends Weapon implements DefensiveSystem{
 	}	
 
 
-	public function beforeFiringOrderResolution($gamedata)
+	public function beforeFiringOrderResolution($gamedata): void
 	{
 	    // Get all firing orders for the current turn
 	    $weaponFiringOrders = $this->getFireOrders($gamedata->turn);
@@ -189,7 +189,7 @@ class AbbaiShieldProjector extends Weapon implements DefensiveSystem{
 	} // end of beforeFiringOrderResolution 
 
 		
-	public function calculateHitBase($gamedata, $fireOrder)
+	public function calculateHitBase($gamedata, $fireOrder): void
 	{
 
 		if($this->outOfRange){
@@ -204,9 +204,9 @@ class AbbaiShieldProjector extends Weapon implements DefensiveSystem{
 	}//endof calculateHitBase
 			
 			
-	public function getDamage($fireOrder){       return 0;   } //no actual damage
-	public function setMinDamage(){     $this->minDamage = 0 ;      }
-	public function setMaxDamage(){     $this->maxDamage = 0 ;      }
+	public function getDamage($fireOrder): int{       return 0;   } //no actual damage
+	public function setMinDamage(): void{     $this->minDamage = 0 ;      }
+	public function setMaxDamage(): void{     $this->maxDamage = 0 ;      }
 
     public function stripForJson() {
         $strippedSystem = parent::stripForJson();    
@@ -241,9 +241,9 @@ class ShieldReinforcement extends Weapon{
 	public $animationColor = array(204, 153, 255);
 		
 	public $output = 0;
-	public $outputDisplay = ''; //if not empty - overrides default on-icon display text		
+	public int|string $outputDisplay = ''; //if not empty - overrides default on-icon display text		
 	public $animationExplosionScale = 0.4; //single hex explosion
-	public $repairPriority = 5;		
+	public int $repairPriority = 5;		
 	public $ballistic = true; //Fires during Initial Orders
 
     public $boostable = true; //can be boosted for additional effect
@@ -252,9 +252,9 @@ class ShieldReinforcement extends Weapon{
  
     public $rangePenalty = 0;
     public $range = 20;
-    public $canOffLine = true;    
+    public bool $canOffLine = true;    
 	
-	public $isPrimaryTargetable = false; //can this system be targeted by called shot if it's on PRIMARY?
+	public bool $isPrimaryTargetable = false; //can this system be targeted by called shot if it's on PRIMARY?
     		
 	public $firingModes = array(
 			1 => "Shield Reinforcement"
@@ -519,13 +519,13 @@ class ShadeModulator extends Weapon{
 	public $animationArray = array(1 => "ball", 2=> "bolt", 3=> "ball", 4=> "bolt");		
     public $animationColor = array(255, 255, 0);
 	public $animationColorArray = array(1=>array(0, 128, 0), 2=>array(0, 128, 0), 3=>array(255, 255, 0), 4=>array(255, 255, 0));
-	public $noProjectile = true; //Marker for front end to make projectile invisible for weapons that shouldn't have one.
+	public bool $noProjectile = true; //Marker for front end to make projectile invisible for weapons that shouldn't have one.
 	public array $noProjectileArray = array(1 => true, 2=> false, 3=> true, 4=> false); 	 		
 	public $output = 0;
-	public $outputDisplay = ''; //if not empty - overrides default on-icon display text		
+	public int|string $outputDisplay = ''; //if not empty - overrides default on-icon display text		
 	public $animationExplosionScale = 0.4; //single hex explosion
 	public $animationExplosionScaleArray = array(1 => 3, 2=> 0.4, 3=> 5, 4=> 0.4);	
-	public $repairPriority = 5;		
+	public int $repairPriority = 5;		
     public $boostable = true; //can be boosted for additional effect
 	public $boostEfficiency = 15; //cost to boost by 1
     public $maxBoostLevel = 3; //maximum boost allowed - just technical limitation, rules dont set any maximum; 20 seems close enough to "unlimited" :)		
@@ -540,7 +540,7 @@ class ShadeModulator extends Weapon{
     public $rangePenalty = 0;
     public $range = 3;
 	public $rangeArray = array(1 => 3, 2=> 5, 3=> 15, 4=> 20);	
-    public $canOffLine = true;    
+    public bool $canOffLine = true;    
 	protected $autoHit = true;//To show 100% hit chance in front end.
 	public bool $autoFireOnly = true; //this weapon cannot manually fire by player at a target, just activated
 	public array $autoFireOnlyArray = array(1 => true, 2=> false, 3=> true, 4=> false);	
@@ -762,9 +762,9 @@ class ShadeModulator extends Weapon{
 class TransverseDrive extends Weapon implements SpecialAbility, DefensiveSystem{
     public $name = "TransverseDrive";
     public $displayName = "Transverse Drive";
-	public $noProjectile = true;	
-	public $specialAbilities = array("PreFiring");
-	public $specialAbilityValue = true; //so it is actually recognized as special ability!  		
+	public bool $noProjectile = true;	
+	public array $specialAbilities = array("PreFiring");
+	public int|bool|null $specialAbilityValue = true; //so it is actually recognized as special ability!  		
 	
 	public $damageType = "Standard"; //irrelevant, really
 	public $weaponClass = "Particle";
@@ -787,14 +787,14 @@ class TransverseDrive extends Weapon implements SpecialAbility, DefensiveSystem{
 	public $firingModes = array(
 		1 => "Transverse Jump"
 	);
-	public $preFires = true;
+	public bool $preFires = true;
 	protected bool $shootsStraight = true; //Denotes for Front End to use Line Arcs, not circles.
 	protected bool $specialArcs = true;	//Denotes for Front End to redirect to weapon specific function to get arcs.			
-	public $repairPriority = 6;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
+	public int $repairPriority = 6;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
 	private int $baseLoadingTime = 2; //Can be altered by a IncreasedRecharge1 critical, so we need to remember it's base value.
     public bool $ignoresLoS = true;
 
-	public function onConstructed($ship, $turn, $phase){
+	public function onConstructed($ship, $turn, $phase): void{
 		parent::onConstructed($ship, $turn, $phase);
 	}
 
@@ -805,7 +805,7 @@ class TransverseDrive extends Weapon implements SpecialAbility, DefensiveSystem{
 	);
 
 	//Required to be overwritten in weapon for IncreasedRecharge1 crit to function. 
-    public function getLoadingTime()
+    public function getLoadingTime(): int
     {
 		$loadingTime = $this->baseLoadingTime;
 		$critPenalty = $this->hasCritical("IncreasedRecharge1");
@@ -815,7 +815,7 @@ class TransverseDrive extends Weapon implements SpecialAbility, DefensiveSystem{
     }
 
 	//Required to be overwritten in weapon for IncreasedRecharge1 crit to function. 
-    public function setLoading($loading){
+    public function setLoading($loading): void{
 		if (!$loading)
 			return;
 
@@ -902,7 +902,7 @@ class TransverseDrive extends Weapon implements SpecialAbility, DefensiveSystem{
 		return 0;
 	}
 
-	public function calculateHitBase($gamedata, $fireOrder)
+	public function calculateHitBase($gamedata, $fireOrder): void
 	{
 		//reduce by distance...
 		$shooter = $gamedata->getShipById($fireOrder->shooterid);
@@ -922,7 +922,7 @@ class TransverseDrive extends Weapon implements SpecialAbility, DefensiveSystem{
 		$fireOrder->updated = true;
 	}
 	
-    public function fire($gamedata, $fireOrder){ 
+    public function fire($gamedata, $fireOrder): void{ 
 
         $ship = $gamedata->getShipById($fireOrder->shooterid); 
 		$shipPos = $ship->getHexPos(); 		
@@ -1005,7 +1005,7 @@ class TransverseDrive extends Weapon implements SpecialAbility, DefensiveSystem{
 
 	} //endof function fire	
 
-	private function doTransverseJump($gamedata, $targetPos, $ship, $distance){
+	private function doTransverseJump(TacGamedata $gamedata, OffsetCoordinate $targetPos, BaseShip $ship, int|float $distance): void{
 	
 		$lastMove = $ship->getLastMovement();
 		
@@ -1174,7 +1174,7 @@ class TransverseDrive extends Weapon implements SpecialAbility, DefensiveSystem{
 	} //endof getCollisionLocation()
 
 
-	public function checkJumpEngine($ship, $gamedata)
+	public function checkJumpEngine(BaseShip $ship, TacGamedata $gamedata)
 	{
 		$primaryStruct = $ship->getStructureSystem(0); //If ship is otherwise destroyed also don't jump.
 		if($primaryStruct->isDestroyed()) return;
@@ -1241,7 +1241,7 @@ class TransverseDrive extends Weapon implements SpecialAbility, DefensiveSystem{
 	}
 
 
-     public function setSystemDataWindow($turn){
+     public function setSystemDataWindow($turn): void{
         $this->data["Special"] = "Teleports up to 3 hexes in a straight line in Pre-Firing: select it and choose the destination hex.";
         $this->data["Special"] .= "<br>10% chance to deviate by +/- 60 degrees, and 10% that the jump fails (possibly causing a critical).";
         $this->data["Special"] .= "<br>A damaged Jump Drive can fail catastrophically, as when jumping to hyperspace.";
@@ -1250,7 +1250,7 @@ class TransverseDrive extends Weapon implements SpecialAbility, DefensiveSystem{
 		parent::setSystemDataWindow($turn);     
     }
 
-	public function criticalPhaseEffects($ship, $gamedata) {	
+	public function criticalPhaseEffects($ship, $gamedata): void {	
 
 		parent::criticalPhaseEffects($ship, $gamedata); // Call parent to apply base effects.
 	
@@ -1300,8 +1300,8 @@ class TransverseDrive extends Weapon implements SpecialAbility, DefensiveSystem{
 
 
 	public function getDamage($fireOrder){       return 0;   } //no actual damage
-	public function setMinDamage(){     $this->minDamage = 0 ;      }
-	public function setMaxDamage(){     $this->maxDamage = 0 ;      }
+	public function setMinDamage(): void{     $this->minDamage = 0 ;      }
+	public function setMaxDamage(): void{     $this->maxDamage = 0 ;      }
 
     public function stripForJson() {
         $strippedSystem = parent::stripForJson();    
@@ -1318,8 +1318,8 @@ class GraviticAugmenter extends Weapon  implements SpecialAbility{
 	public $displayName = "Gravitic Augmenter";
 	public $iconPath = "GraviticAugmenter.png";
 
-	private $pairing = null;	//Which orbital is it paired with? (Mastership Augmenter orbitals)
-	public $linkedOrbital = null; //set by KirishiacOrbital::addOrbitalWeapon - null on standalone mounts (Lordship/Kingship carry beams)
+	private ?string $pairing = null;	//Which orbital is it paired with? (Mastership Augmenter orbitals)
+	public ?ShipSystem $linkedOrbital = null; //set by KirishiacOrbital::addOrbitalWeapon - null on standalone mounts (Lordship/Kingship carry beams)
 
 	//"Standard" (not "Raking") so the 0-damage Mode-3 shot still reaches onDamagedSystem to rotate
 	//the target - the Raking damage branch skips doDamage()/onDamagedSystem at 0 damage. Matches the
@@ -1333,8 +1333,8 @@ class GraviticAugmenter extends Weapon  implements SpecialAbility{
 	//Mode 3 as Gravitic exempts it from that gate (Gravitic also renders green, like Support, so the
 	//animation is unchanged; it does 0 damage so armour/damage-class use of weaponClass is moot).
 	public $weaponClassArray = array(1 => "Support", 2 => "Support", 3 => "Gravitic");
-	public $specialAbilities = array("PreFiring", "alliedEW");
-	public $specialAbilityValue = true; //so it is actually recognized as special ability!  
+	public array $specialAbilities = array("PreFiring", "alliedEW");
+	public int|bool|null $specialAbilityValue = true; //so it is actually recognized as special ability!  
 	public $uninterceptable = true; 
 	public $doNotIntercept = true;
 	public $priority = 1;
@@ -1349,13 +1349,13 @@ class GraviticAugmenter extends Weapon  implements SpecialAbility{
 	public $animation = "ball";
 	public $animationArray = array(1 => "ball", 2=> "bolt", 3=> "bolt");		
     public $animationColor = array(99, 255, 00);	
-	public $noProjectile = true; //Marker for front end to make projectile invisible for weapons that shouldn't have one.
+	public bool $noProjectile = true; //Marker for front end to make projectile invisible for weapons that shouldn't have one.
 	public array $noProjectileArray = array(1 => true, 2=> false, 3=> false); 	 		
 	//public $output = 0;
 	//public $outputDisplay = ''; //if not empty - overrides default on-icon display text		
 	public $animationExplosionScale = 0.4; //single hex explosion
 	public $animationExplosionScaleArray = array(1 => 3, 2=> 0.4, 3=> 0.4);	
-	public $repairPriority = 4;		
+	public int $repairPriority = 4;		
     //public $boostable = true; //can be boosted for additional effect
 	//public $boostEfficiency = 15; //cost to boost by 1
     //public $maxBoostLevel = 3; //maximum boost allowed - just technical limitation, rules dont set any maximum; 20 seems close enough to "unlimited" :)		
@@ -1369,7 +1369,7 @@ class GraviticAugmenter extends Weapon  implements SpecialAbility{
     public $rangePenalty = 0;
     public $rangePenaltyArray = array(1 => 0, 2=> 0, 3=> 0.5);		
     public $range = 20;
-    public $canOffLine = true;    
+    public bool $canOffLine = true;    
 	protected $autoHit = true;//To show 100% hit chance in front end.
 	protected $autoHitArray = array(1 => true, 2=> true, 3=> false); //Mode 3 is a real roll, not auto-hit.
 	public bool $autoFireOnly = true; //this weapon cannot manually fire by player at a target, just activated
@@ -1379,7 +1379,7 @@ class GraviticAugmenter extends Weapon  implements SpecialAbility{
 
 	public $hextarget = true;
 	public $hextargetArray = array(1 => true, 2=> false, 3=> false);
-	public $preFires = true;	
+	public bool $preFires = true;	
 	//public $canSplitShots = true;	
 	//protected $multiModeSplit = true;
 
@@ -1398,7 +1398,7 @@ class GraviticAugmenter extends Weapon  implements SpecialAbility{
 
 	//Clear the per-load dedup guards. Called once per gamedata load (getSystemDataForShips) so the
 	//guard scopes to a single load and never leaks across the multiple loads within one request.
-	public static function resetPerLoadState(){
+	public static function resetPerLoadState(): void{
 		self::$alreadyAugmented = array();
 		self::$alreadyShifted = array();
 	}
@@ -1429,7 +1429,7 @@ class GraviticAugmenter extends Weapon  implements SpecialAbility{
 		return $this->linkedOrbital;
 	}
 		    		
-    public function setSystemDataWindow($turn){
+    public function setSystemDataWindow($turn): void{
         parent::setSystemDataWindow($turn);
 		$this->data["Special"] = "One firing mode per turn:";
 		$this->data["Special"] .= "<br> - Matter Weapon Enhancement (Initial Orders): friendly matter weapons in arc/range +15% fire control, ALL friendly ballistic weapons +30%; enemy matter/ballistic weapons degraded by the same. Cumulative.";
@@ -1445,7 +1445,7 @@ class GraviticAugmenter extends Weapon  implements SpecialAbility{
 	 * (dir: 1=clockwise, 2=anti-clockwise; amt: 1=60deg, 2=120deg). calculateHitBase overwrites
 	 * the notes field with hit-resolution text, so we must read it here FIRST (this runs before
 	 * calculateHitBase) and stash it in private vars for onDamagedSystem to apply. */
-	public function beforePreFiringOrderResolution($gamedata)
+	public function beforePreFiringOrderResolution($gamedata): void
 	{
 		if ($this->isDestroyed($gamedata->turn)) return;
 		if ($this->isOfflineOnTurn($gamedata->turn)) return;
@@ -1468,14 +1468,14 @@ class GraviticAugmenter extends Weapon  implements SpecialAbility{
 
 	/* Parses "GA|<dir>|<amt>" into $this->rotationDirection / $this->rotationAmount.
 	 * Leaves the defaults (1 = clockwise, 1 = 60deg) if the notes aren't our format. */
-	private function parseRotationNotes($notes){
+	private function parseRotationNotes($notes): void{
 		if (!$notes || strpos($notes, 'GA|') !== 0) return;
 		$parts = explode('|', $notes); // ['GA', dir, amt]
 		if (isset($parts[1])) $this->rotationDirection = (int)$parts[1];
 		if (isset($parts[2])) $this->rotationAmount    = (int)$parts[2];
 	}
 
-	public function onIndividualNotesLoaded($gamedata){
+	public function onIndividualNotesLoaded($gamedata): void{
 		if ($this->isDestroyed($gamedata->turn)) return;
 		if ($this->isOfflineOnTurn($gamedata->turn)) return;
 		if ($this->stowed) return; //docked with its Orbital - Modes 1 & 2 buffs must not apply while stowed
@@ -1536,7 +1536,7 @@ class GraviticAugmenter extends Weapon  implements SpecialAbility{
 		return true;
 	}
 
-	private function doMatterEnhancement($gamedata, $ship){
+	private function doMatterEnhancement($gamedata, $ship): void{
 
 		//Check every ship in the Augmenter's arc and range; boost friendly matter weapons'
 		//fire control and degrade enemy matter weapons' fire control.
@@ -1562,7 +1562,7 @@ class GraviticAugmenter extends Weapon  implements SpecialAbility{
 	 * Non-matter non-ballistic weapons are unaffected. fireControlArray entries are mutated
 	 * BY REFERENCE so the per-mode arrays actually change (a plain foreach copy would be
 	 * silently discarded). */
-	private function applyMatterModToSystems($systems, $sign){
+	private function applyMatterModToSystems($systems, $sign): void{
 		foreach($systems as $system){
 			if(!($system instanceof Weapon)) continue;
 			//Affected if ballistic (any class) OR a Matter weapon; skip everything else.
@@ -1587,7 +1587,7 @@ class GraviticAugmenter extends Weapon  implements SpecialAbility{
 	} //endof applyMatterModToSystems
 
 
-	private function doWarriorEnhancement($gamedata, $fireOrder){
+	private function doWarriorEnhancement($gamedata, $fireOrder): void{
 		$warrior = $gamedata->getShipById($fireOrder->targetid);
 		if(!$warrior) return;
 
@@ -1620,7 +1620,7 @@ class GraviticAugmenter extends Weapon  implements SpecialAbility{
 	} //endof doWarriorEnhancement
 
 
-	public function calculateHitBase($gamedata, $fireOrder){
+	public function calculateHitBase($gamedata, $fireOrder): void{
 
 		if ($this->stowed){ //docked with its Orbital - cannot fire (mirrors AntigravityBeam D4 ruling)
 			$fireOrder->needed = 0;
@@ -1679,7 +1679,7 @@ class GraviticAugmenter extends Weapon  implements SpecialAbility{
 		}		
 	}
 
-	public function fire($gamedata, $fireOrder){
+	public function fire($gamedata, $fireOrder): void{
 
 		if ($fireOrder->firingMode == 1) {
 			// Matter Weapon enhancement firing modes (auto-hit, no roll)
@@ -1706,7 +1706,7 @@ class GraviticAugmenter extends Weapon  implements SpecialAbility{
 	 * it does 0 damage but damageType is "Standard", so the damage pipeline's standard branch calls
 	 * doDamage() (and thus onDamagedSystem) once even at 0 damage. (A "Raking" damageType would skip
 	 * this - its `while ($damage > 0)` loop never runs at 0 damage.) */
- 	protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){
+ 	protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder): void{
         if($fireOrder->firingMode != 3) return; //Not gravitic shifting mode.
  		if ($ship->Enormous) return; //No effect on Enormous units
         if ($ship instanceof Mine){
@@ -1750,9 +1750,9 @@ class GraviticAugmenter extends Weapon  implements SpecialAbility{
 		parent::onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder);		
     }
 
-	public function getDamage($fireOrder){       return 0;   } //no actual damage
-	public function setMinDamage(){     $this->minDamage = 0 ;      }
-	public function setMaxDamage(){     $this->maxDamage = 0 ;      }
+	public function getDamage($fireOrder): int{       return 0;   } //no actual damage
+	public function setMinDamage(): void{     $this->minDamage = 0 ;      }
+	public function setMaxDamage(): void{     $this->maxDamage = 0 ;      }
 
     public function stripForJson() {
         $strippedSystem = parent::stripForJson();
@@ -1790,7 +1790,7 @@ class FlareGenerator extends Weapon implements DefensiveSystem {
     public $animationExplosionScaleArray = array(1 => 0.4, 2 => 2);
     public $animationExplosionType = "AoE";
     public $explosionColor = array(255, 255, 255);
-    public $noProjectile = false;
+    public bool $noProjectile = false;
     public array $noProjectileArray = array(1 => false, 2 => true);
 
     public $loadingtime = 2;
@@ -1820,7 +1820,7 @@ class FlareGenerator extends Weapon implements DefensiveSystem {
     //  phase 1 defaults to Mode 2 (ballistic=true)
     //  phase 3 defaults to Mode 1 (ballistic=false)
     public $ballistic = false;
-    public $preFires = false;
+    public bool $preFires = false;
 
     public bool $autoFireOnly = false;
     public array $autoFireOnlyArray = array(1 => false, 2 => true);
@@ -1836,7 +1836,7 @@ class FlareGenerator extends Weapon implements DefensiveSystem {
     private bool $mode2FiredThisTurn = false;
 
     //Defensive system flag
-    public $defensiveSystem = true;
+    public bool $defensiveSystem = true;
 
     function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc) {
         if ($maxhealth == 0) $maxhealth = 12;
@@ -1847,7 +1847,7 @@ class FlareGenerator extends Weapon implements DefensiveSystem {
         parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
     }
 
-    public function calculateHitBase($gamedata, $fireOrder) {
+    public function calculateHitBase($gamedata, $fireOrder): void {
         //Ensure $ballistic is set correctly on the PHP object before the engine
         //checks it. The engine reads $weapon->ballistic directly during firing
         //resolution - without this, Mode 2 fires as a non-ballistic weapon.
@@ -1856,7 +1856,7 @@ class FlareGenerator extends Weapon implements DefensiveSystem {
         parent::calculateHitBase($gamedata, $fireOrder);
     }
 
-    public function setSystemDataWindow($turn) {
+    public function setSystemDataWindow($turn): void {
         parent::setSystemDataWindow($turn);
         if (!isset($this->data["Special"])) {
             $this->data["Special"] = '';
@@ -1870,18 +1870,18 @@ class FlareGenerator extends Weapon implements DefensiveSystem {
         $this->data["Special"] .= "<br>Both modes share the 2-turn loading cycle.";
     }
 
-    public function getDamage($fireOrder) {
+    public function getDamage($fireOrder): int|float {
         //Mode 1 only - Mode 2 damage is handled in fire()
         return Dice::d(10, 6) + 50;
     }
 
-    public function setMinDamage() { $this->minDamage = 56; }
-    public function setMaxDamage() { $this->maxDamage = 110; }
+    public function setMinDamage(): void { $this->minDamage = 56; }
+    public function setMaxDamage(): void { $this->maxDamage = 110; }
 
     //Mode 2: override fire() to apply AoE flash damage to nearby units.
     //Targets the generating ship's own hex. No scatter/dissipation.
     //Triad:Order faction ships (including the generating ship) are immune.	
-    public function fire($gamedata, $fireOrder) {
+    public function fire($gamedata, $fireOrder): void {
         if ($fireOrder->firingMode != 2) {
             parent::fire($gamedata, $fireOrder);
             return;
@@ -1928,7 +1928,7 @@ class FlareGenerator extends Weapon implements DefensiveSystem {
     //Apply flash damage to a single target ship or fighter flight.
     //Damage is applied directly without EW/defensive modifiers - Mode 2 auto-hits
     //the generating ship's hex regardless of EW state.
-    private function aoeFlashDamage($target, $shooter, $fireOrder, $sourceHex, $damage, $gamedata) {
+    private function aoeFlashDamage(BaseShip $target, BaseShip $shooter, FireOrder $fireOrder, OffsetCoordinate $sourceHex, int $damage, TacGamedata $gamedata): void {
         if ($target instanceof FighterFlight) {
             foreach ($target->systems as $fighter) {
                 if ($fighter == null || $fighter->isDestroyed()) continue;
@@ -1943,7 +1943,7 @@ class FlareGenerator extends Weapon implements DefensiveSystem {
 
     //Save Mode 2 firing state so getDefensiveHitChangeMod knows to apply range brackets
     //during firing resolution (which happens after Initial Orders phase).
-    public function generateIndividualNotes($gameData, $dbManager) {
+    public function generateIndividualNotes($gameData, $dbManager): void {
         switch ($gameData->phase) {
             case 1: //Initial Orders phase - save if Mode 2 was fired
                 $ship = $this->getUnit();
@@ -1961,7 +1961,7 @@ class FlareGenerator extends Weapon implements DefensiveSystem {
         }
     }
 
-    public function onIndividualNotesLoaded($gamedata) {
+    public function onIndividualNotesLoaded($gamedata): void {
         if (!$this->mode2FiredThisTurn) {
             foreach ($this->individualNotes as $note) {
                 if ($note->turn == $gamedata->turn && $note->notekey == 'mode2fired') {

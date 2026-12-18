@@ -479,7 +479,7 @@ class BSGCenturions extends Weapon{
         public $damageType = "Flash"; 
         public $weaponClass = "Matter";
 
-        public function onConstructed($ship, $turn, $phase){
+        public function onConstructed($ship, $turn, $phase): void{
             parent::onConstructed($ship, $turn, $phase);
             $this->tohitPenalty = $this->getOutput();
             $this->damagePenalty = 0;
@@ -505,7 +505,7 @@ class BSGCenturions extends Weapon{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 		
-		public function setSystemDataWindow($turn){
+		public function setSystemDataWindow($turn): void{
 			parent::setSystemDataWindow($turn);
 			$this->data["Special"] = "Defensive Flak: -15 to hit on arc with active Flak Array.";
 			$this->data["Special"] .= "<br>Can intercept lasers.";
@@ -529,8 +529,8 @@ class BSGCenturions extends Weapon{
 		}
 
         public function getDamage($fireOrder){        return Dice::d(10,1)+6;   }
-        public function setMinDamage(){     $this->minDamage = 7 ;      }
-        public function setMaxDamage(){     $this->maxDamage = 16 ;      }
+        public function setMinDamage(): void{     $this->minDamage = 7 ;      }
+        public function setMaxDamage(): void{     $this->maxDamage = 16 ;      }
 		
     }	//endof class FlakArray2
 

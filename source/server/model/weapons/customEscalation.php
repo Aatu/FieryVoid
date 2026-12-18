@@ -1778,8 +1778,8 @@ class EWGraviticTractingRod extends Weapon implements SpecialAbility {
     public $priority = 1; 
 	public $hextarget = false; //Toggle to switch between hexTarget and normalTarget modes
 	public $hidetarget = true;   
-	public $specialAbilities = array("PreFiring");
-	public $specialAbilityValue = true; //so it is actually recognized as special ability!  		
+	public array $specialAbilities = array("PreFiring");
+	public int|bool|null $specialAbilityValue = true; //so it is actually recognized as special ability!  		
 	public $damageType = "Standard"; //irrelevant, really
 	public $weaponClass = "Gravitic";
 	public $uninterceptable = true; //although I don't think a weapon exists that could intercept it...
@@ -1788,12 +1788,12 @@ class EWGraviticTractingRod extends Weapon implements SpecialAbility {
     public $rangePenalty = 2;
     public bool $canTargetAll = true; //Allows weapon to target allies AND enemies, pass to Front End in strpForJson()	
     public $fireControl = array(2, 2, 2); // fighters, <mediums, <capitals 
-	public $preFires = true;
+	public bool $preFires = true;
     public bool $canSplitShots = true;
     public string $moveDistance = "";
     public bool $showHexagonArc = true; 
     public bool $specialHitChanceCalculation = true;			
-	public $repairPriority = 6;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
+	public int $repairPriority = 6;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
 
     public $firingModes = array(
 		1 => "Standard - GN",
@@ -1820,7 +1820,7 @@ class EWGraviticTractingRod extends Weapon implements SpecialAbility {
         TractingRodHandler::addTractingRod($this);//so all Targeting Array are accessible together.
     }
 
-     public function setSystemDataWindow($turn){
+     public function setSystemDataWindow($turn): void{
         $this->data["Special"] = "Move Distance: each Tracting Rod rolls D3 at the start of Pre-Firing for its max movement range - shown on mouse over and in the targeting overlay.";
         $this->data["Special"] .= "<br>Only ONE Tracting Rod may affect a ship per turn, though more may be fired at it.";
         $this->data["Special"] .= "<br>Standard (S) mode: the rod with the largest Move Distance takes priority.";
@@ -1830,7 +1830,7 @@ class EWGraviticTractingRod extends Weapon implements SpecialAbility {
 		parent::setSystemDataWindow($turn);  
     }   
 
-	public function calculateHitBase($gamedata, $fireOrder){            
+	public function calculateHitBase($gamedata, $fireOrder): void{            
         if($fireOrder->damageclass == 'tractingRodMoveHex'){
 				$fireOrder->needed = 100; //always true
 				$fireOrder->updated = true;
@@ -1857,7 +1857,7 @@ class EWGraviticTractingRod extends Weapon implements SpecialAbility {
         }
 	}    
 
-    public function fire($gamedata, $fireOrder){   
+    public function fire($gamedata, $fireOrder): void{   
 		if($fireOrder->damageclass == 'tractingRodMoveHex'){		
 			return; //Don't roll targeting shots, to remove them from animations.
 		}else{	                        
@@ -1865,7 +1865,7 @@ class EWGraviticTractingRod extends Weapon implements SpecialAbility {
         }        
     }
 	
-    protected function beforeDamage($target, $shooter, $fireOrder, $pos, $gamedata){   
+    protected function beforeDamage($target, $shooter, $fireOrder, $pos, $gamedata): void{   
         if($fireOrder->damageclass == 'gravitic'){ //should only process the grav net's first fireOrder (pertains to actual shot) and then get gravNetPos from 2nd hexTarget order         
             $targetSize = null;
             $shooterSize = null;
@@ -1878,7 +1878,7 @@ class EWGraviticTractingRod extends Weapon implements SpecialAbility {
         }
     }  
 
-    private function doTractingRodMove($target, $graviticOrderID, $gamedata){
+    private function doTractingRodMove($target, $graviticOrderID, $gamedata): void{
         $allFireOrders = $this->getFireOrders($gamedata->turn);
         $tractingRodMovePosOrder = null; //var to hold grav net move position order, ie the hexTarget order.
         $tractingRodMovePos = null; //var to hold grav net move target hex.
@@ -1904,7 +1904,7 @@ class EWGraviticTractingRod extends Weapon implements SpecialAbility {
         }         
     }    
 	
-    public function generateIndividualNotes($gameData, $dbManager){ //dbManager is necessary for Initial phase only
+    public function generateIndividualNotes($gameData, $dbManager): void{ //dbManager is necessary for Initial phase only
 		$ship = $this->getUnit();
 
         switch($gameData->phase){
@@ -1924,7 +1924,7 @@ class EWGraviticTractingRod extends Weapon implements SpecialAbility {
         }
     }
 
-    public function onIndividualNotesLoaded($gameData){     
+    public function onIndividualNotesLoaded($gameData): void{     
         switch($gameData->phase){
             case 1:
                 $this->moveDistance = "TBD: PreFirePhase"; //set moveDistance back to TBD: PreFirePhase until next prefire phase, then display newly rolled value.
@@ -1942,8 +1942,8 @@ class EWGraviticTractingRod extends Weapon implements SpecialAbility {
     }
 
 	public function getDamage($fireOrder){       return 0;   } //no actual damage
-	public function setMinDamage(){     $this->minDamage = 0 ;      }
-	public function setMaxDamage(){     $this->maxDamage = 0 ;      }
+	public function setMinDamage(): void{     $this->minDamage = 0 ;      }
+	public function setMaxDamage(): void{     $this->maxDamage = 0 ;      }
 
     public function stripForJson() {
         $strippedSystem = parent::stripForJson(); 
@@ -2264,7 +2264,7 @@ class ChoukaMineLauncher extends BallisticMineLauncher{
     public $iconPath = "BallisticMineLauncher.png";
 
     // Overrides parent — Chouka launcher spawns its own mine types.
-    public $spawnableClasses = [
+    public array $spawnableClasses = [
         'spawnCaptorMineVA',
         'spawnCaptorMineVB',
         'spawnCaptorMineVC',
@@ -2384,7 +2384,7 @@ class EWFlakBattery extends Weapon {
     public $animation = "ball";
     public $animationColor = array(75, 250, 90);    	
     public $animationExplosionScale = 0.5;
-    public $noProjectile = true;
+    public bool $noProjectile = true;
 
     public $ballistic = false;
     public $hextarget = true;
@@ -2399,8 +2399,8 @@ class EWFlakBattery extends Weapon {
     public $loadingtime = 1;
     public $intercept = 3;
 
-    public $tohitPenalty = 0;
-    public $damagePenalty = 0;        
+    public int $tohitPenalty = 0;
+    public int $damagePenalty = 0;        
          		
     public $range = 1;
     public $rangePenalty = 0;

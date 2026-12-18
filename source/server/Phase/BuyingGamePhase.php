@@ -3,7 +3,7 @@
 class BuyingGamePhase implements Phase
 {
 
-    public function advance(TacGamedata $gameData, DBManager $dbManager)
+    public function advance(TacGamedata $gameData, DBManager $dbManager): void
     {
         $servergamedata = $dbManager->getTacGamedata($gameData->forPlayer, $gameData->id);
 
@@ -405,7 +405,7 @@ class BuyingGamePhase implements Phase
         return $counts;
     }
 
-    public function addAsteroids($gameData, $dbManager, $numberOfAsteroids, $slot, $nameOffset = 0)
+    public function addAsteroids($gameData, $dbManager, $numberOfAsteroids, $slot, $nameOffset = 0): void
     {
         $counter = $numberOfAsteroids;
         $irregulars = floor($numberOfAsteroids/6); //one sixth of random asteroid are irregular 2 or 3 hex asteroids.
@@ -446,7 +446,7 @@ class BuyingGamePhase implements Phase
         }
     }        
 
-public function addMoons($gameData, $dbManager, $smallCount, $mediumCount, $largeCount, $slot, $nameOffset = 0)
+public function addMoons($gameData, $dbManager, $smallCount, $mediumCount, $largeCount, $slot, $nameOffset = 0): void
 {
     $moonIndex = 1 + $nameOffset;
 
@@ -481,7 +481,7 @@ public function addMoons($gameData, $dbManager, $smallCount, $mediumCount, $larg
        see isDustOrMeteors().
        One Dust unit in six is a multi-hex Dust Cloud of 3, 5 or 7 hexes (a die picks), as one
        random asteroid in six is a 2- or 3-hex one in addAsteroids; the rest are single Dust Fields. */
-    public function addDustAndMeteors($gameData, $dbManager, $dustCount, $meteorCount, $slot, $dustOffset = 0, $meteorOffset = 0)
+    public function addDustAndMeteors($gameData, $dbManager, $dustCount, $meteorCount, $slot, $dustOffset = 0, $meteorOffset = 0): void
     {
         $clouds = floor($dustCount / 6);
         for ($i = 1; $i <= $dustCount; $i++) {
@@ -552,7 +552,7 @@ public function addMoons($gameData, $dbManager, $smallCount, $mediumCount, $larg
         return ['width' => $width, 'height' => $height];
     }
 
-    public function process(TacGamedata $gameData, DBManager $dbManager, Array $ships, $slotid = 0)
+    public function process(TacGamedata $gameData, DBManager $dbManager, Array $ships, $slotid = 0): void
     {
 
         // Optional sanity check (good for debugging)

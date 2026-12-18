@@ -42,9 +42,9 @@ class SatyraShield extends Shield implements DefensiveSystem{
     public $iconPath = "satyraShieldTechnical.png";
     public $boostable = false; //$this->boostEfficiency and $this->maxBoostLevel in __construct() 
     public int $baseOutput = 0; //base output, before boost
-	public $isPrimaryTargetable = false; //can this system be targeted by called shot if it's on PRIMARY?	
-	public $isTargetable = false; //cannot be targeted ever!
-	protected $doCountForCombatValue = false; //don't count when estimating remaining combat value
+	public bool $isPrimaryTargetable = false; //can this system be targeted by called shot if it's on PRIMARY?	
+	public bool $isTargetable = false; //cannot be targeted ever!
+	protected bool $doCountForCombatValue = false; //don't count when estimating remaining combat value
 
 	
     function __construct($armour, $maxhealth, $powerReq, $shieldFactor, $startArc, $endArc){
@@ -53,7 +53,7 @@ class SatyraShield extends Shield implements DefensiveSystem{
 	$this->baseOutput = $shieldFactor;
     }
 	
-    public function onConstructed($ship, $turn, $phase){
+    public function onConstructed($ship, $turn, $phase): void{
         parent::onConstructed($ship, $turn, $phase);
 		$this->tohitPenalty = 0;
 		$this->damagePenalty = $this->getOutput();
@@ -73,7 +73,7 @@ class SatyraShield extends Shield implements DefensiveSystem{
         return $output;
     }
 	
-    public function setSystemDataWindow($turn){
+    public function setSystemDataWindow($turn): void{
 		parent::setSystemDataWindow($turn);
 		//$this->output = $this->baseOutput + $this->getBoostLevel($turn); //handled in front end
 		$this->data["Basic Strength"] = $this->baseOutput;    

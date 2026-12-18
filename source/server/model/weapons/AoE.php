@@ -283,11 +283,11 @@ class CaptorMine extends Weapon{
     public $animation = "torpedo";
     public $animationColor = array(141, 240, 255);
     public $animationExplosionScale = 0.25;        
-    public $isTargetable = false; //cannot be targeted ever!        
+    public bool $isTargetable = false; //cannot be targeted ever!        
     public $loadingtime = 1;
     public $ballistic = false; //Will be marked true later, but this lets Command Control mines target.
     public $hidetarget = true;
-    public $canOffLine = false;
+    public bool $canOffLine = false;
     public $fireControl = array(0, 0, 0); //MODIFIER for weapon fire control!        
     public $damageType = 'Standard';//mode of dealing damage
     public $doNotIntercept = false; //for attacks that are not subject to interception at all - like fields and ramming
@@ -303,10 +303,10 @@ class CaptorMine extends Weapon{
     protected int $damageBonus = 0; //What is flat damage bonus
     public bool $autoFireOnly = true; // for weapons that should never be fired manually 
     public bool $canTargetAll = true;
-	public $currClass = '';//for front end.       
-    public $allocatedRanges = array('Capitals-HCVs' => null, 'LCVs-MCVs' => null, 'Fighters' => null); //Ranges allocated for given ship type 
-    public $setRanges = array(); //Ranges allocated for given ship type     
-    public $mineSet = false; //For front end, to confirm mine ranges have been manually set.
+	public string $currClass = '';//for front end.       
+    public array $allocatedRanges = array('Capitals-HCVs' => null, 'LCVs-MCVs' => null, 'Fighters' => null); //Ranges allocated for given ship type 
+    public array $setRanges = array(); //Ranges allocated for given ship type     
+    public bool $mineSet = false; //For front end, to confirm mine ranges have been manually set.
 
     function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc, $range, $accuracy, $diceType, $dice, $damageBonus){
 	//maxhealth and power reqirement are fixed; left option to override with hand-written values
@@ -592,17 +592,17 @@ class ProximityMine extends Weapon implements SpecialAbility{
     public $animation = "ball";
     public $animationColor = array(141, 240, 255);
     public $animationExplosionScale = 1;        
-    public $isTargetable = false; //cannot be targeted ever!  
-	public $specialAbilities = array("PreFiring"); 
-	public $specialAbilityValue = true; //so it is actually recognized as special ability! 
+    public bool $isTargetable = false; //cannot be targeted ever!  
+	public array $specialAbilities = array("PreFiring"); 
+	public int|bool|null $specialAbilityValue = true; //so it is actually recognized as special ability! 
     public $doNotIntercept = true;
     public $uninterceptable = true;             
     public $loadingtime = 1;
-    public $preFires = false; //Will be marked true by Command Controller
+    public bool $preFires = false; //Will be marked true by Command Controller
     public $hextarget = false; //Actually yes.
     public $hidetarget = true;
     public bool $canTargetAll = true;
-    public $canOffLine = false;
+    public bool $canOffLine = false;
     public array $fireControlMod = array(0, 0, 0); //MODIFIER for weapon fire control!        
     public $damageType = 'Standard';//mode of dealing damage
     public $weaponClass = 'Ballistic';//weapon class
@@ -615,10 +615,10 @@ class ProximityMine extends Weapon implements SpecialAbility{
     private int $dice = 1; //How many damage dice are there
     protected int $damageBonus = 0; //What is flat damage bonus
     public bool $autoFireOnly = true; // for weapons that should never be fired manually 
-	public $currClass = '';//for front end.       
+	public string $currClass = '';//for front end.       
     public array $allocatedShipTypes = array('Capitals-HCVs' => true, 'LCVs-MCVs' => true, 'Fighters' => true); //Types allocated for ships to attack 
     public array $setShipTypes = array(); //Ranges allocated for given ship type from front end.    
-    public $mineSet = false; //For front end, to confirm mine ranges have been manually set.
+    public bool $mineSet = false; //For front end, to confirm mine ranges have been manually set.
     protected $autoHit = true;
     public array $potentialTargets = array(); //Tracks possible targets for Command Controller enhancement.
 
@@ -643,11 +643,11 @@ class ProximityMine extends Weapon implements SpecialAbility{
 	}
 
 
-    public function addToDamageBonus($add){
+    public function addToDamageBonus($add): void{
         $this->damageBonus += $add;             
     }
 
-    public function setSystemDataWindow($turn){
+    public function setSystemDataWindow($turn): void{
             parent::setSystemDataWindow($turn);
             $this->data["Range"] = $this->range;
             foreach($this->allocatedShipTypes as $shipType=>$range){
@@ -658,7 +658,7 @@ class ProximityMine extends Weapon implements SpecialAbility{
 	}	
 
 
-	public function doIndividualNotesTransfer(){
+	public function doIndividualNotesTransfer(): void{
 	    // Data received in variable individualNotesTransfer, further functions will look for it in currchangedSpec
 	    if (is_array($this->individualNotesTransfer)) {          
 	        foreach ($this->individualNotesTransfer as $shipType => $willAttack) {       
@@ -668,7 +668,7 @@ class ProximityMine extends Weapon implements SpecialAbility{
 	    $this->individualNotesTransfer = array(); // Empty, just in case
 	}	    
 
-    public function generateIndividualNotes($gameData, $dbManager){ //dbManager is necessary for Initial phase only
+    public function generateIndividualNotes($gameData, $dbManager): void{ //dbManager is necessary for Initial phase only
 		$ship = $this->getUnit();
            
 		switch($gameData->phase){
@@ -689,7 +689,7 @@ class ProximityMine extends Weapon implements SpecialAbility{
 	} //endof function generateIndividualNotes
 	
 
-    public function onIndividualNotesLoaded($gamedata)
+    public function onIndividualNotesLoaded($gamedata): void
     {      
         foreach ($this->individualNotes as $currNote) {	    	
             if ($currNote->notekey === 'potentialTarget') {
@@ -707,7 +707,7 @@ class ProximityMine extends Weapon implements SpecialAbility{
     }
 
 
-    private function isValidShipType($ship){
+    private function isValidShipType(BaseShip $ship): bool{
 
         $FCIndex = $ship->getFireControlIndex(); //Get FC array index of potential target.
         if($FCIndex == 0 && $this->allocatedShipTypes['Fighters'] == true) return true;
@@ -717,7 +717,7 @@ class ProximityMine extends Weapon implements SpecialAbility{
         return false;
     }
 
-    public function beforePreFiringOrderResolution($gamedata){
+    public function beforePreFiringOrderResolution($gamedata): void{
         
         if($this->isOfflineOnTurn()) return; //Mine weapon deactivated.
 
@@ -806,7 +806,7 @@ class ProximityMine extends Weapon implements SpecialAbility{
 	} //endof beforePreFiringOrderResolution
 
 
-    private function destroyMine($mine, $gamedata){
+    private function destroyMine($mine, $gamedata): void{
         //Now create a damage order to destroy mine.
         $structure = $mine->getStructureSystem(0);            
 		$damageEntry = new DamageEntry(-1, $mine->id, -1, $gamedata->turn, $structure->id, 1, 0, 0, -1, true, false, "", "SelfDestruct");
@@ -814,14 +814,14 @@ class ProximityMine extends Weapon implements SpecialAbility{
 		$this->damage[] = $damageEntry;	
     }             
 
-    public function calculateHitBase($gamedata, $fireOrder)
+    public function calculateHitBase($gamedata, $fireOrder): void
     {
         $fireOrder->needed = 100; //Always hits if valid target found
         $fireOrder->updated = true;
     }    
 
 
-	public function fire($gamedata, $fireOrder){ 
+	public function fire($gamedata, $fireOrder): void{ 
            
         if($fireOrder->damageclass !== 'AutoProximity'){
             if (isset($this->potentialTargets[$fireOrder->targetid])) {             
@@ -832,7 +832,7 @@ class ProximityMine extends Weapon implements SpecialAbility{
 		parent::fire($gamedata, $fireOrder);
 	}
 
-	private function checkForValidTargets($relevantUnits, $mine, $minePosition, $gamedata){
+	private function checkForValidTargets(array $relevantUnits, BaseShip $mine, OffsetCoordinate $minePosition, TacGamedata $gamedata): ?array{
 
         // Sort units by ascending initiative (lower value = moved first this turn).
         usort($relevantUnits, function($a, $b) {
@@ -927,7 +927,7 @@ class ProximityMine extends Weapon implements SpecialAbility{
     
 
 
-	private function checkTargetConditions($minePosition, $targetPostion, $gamedata, $mine, $target){
+	private function checkTargetConditions(OffsetCoordinate $minePosition, OffsetCoordinate $targetPostion, TacGamedata $gamedata, BaseShip $mine, BaseShip $target): bool{
 		
 		$distance =	mathlib::getDistanceHex($minePosition, $targetPostion);//Compare starting positions.						
         $effectiveRange = $this->range; 
@@ -1031,22 +1031,22 @@ class ProximityMine extends Weapon implements SpecialAbility{
 	}
 
   
-    public function getDamage($fireOrder)
+    public function getDamage($fireOrder): int|float
     {
         return Dice::d($this->diceType, $this->dice) + $this->damageBonus;
     }
 
-    public function setMinDamage()
+    public function setMinDamage(): void
     {
         $this->minDamage = $this->dice + $this->damageBonus;
     }
 
-    public function setMaxDamage()
+    public function setMaxDamage(): void
     {
         $this->maxDamage = ($this->diceType * $this->dice) + $this->damageBonus ;
     }
 
-    public function stripForJson() {
+    public function stripForJson(): stdClass {
         $strippedSystem = parent::stripForJson();    
         $strippedSystem->allocatedShipTypes = $this->allocatedShipTypes;      
         $strippedSystem->autoHit = $this->autoHit; 	 

@@ -2,7 +2,7 @@
 
 class FireGamePhase implements Phase
 {
-    public function advance(TacGamedata $gameData, DBManager $dbManager)
+    public function advance(TacGamedata $gameData, DBManager $dbManager): void
     {
         //print("start end");
 
@@ -166,7 +166,7 @@ class FireGamePhase implements Phase
         } 
     }
 
-    public function process(TacGamedata $gameData, DBManager $dbManager, Array $ships)
+    public function process(TacGamedata $gameData, DBManager $dbManager, Array $ships): bool
     {
         foreach ($ships as $ship){
             if ($ship->userid != $gameData->forPlayer)
