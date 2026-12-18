@@ -174,9 +174,9 @@ class SWFtrMissile extends MissileFB //generic class; this is AMMO for SWFtrProt
         parent::__construct($startArc, $endArc, $fireControl);
     }
 	
-    public function getDamage($fireOrder=null){        return $this->damage;   }
-    public function setMinDamage(){     $this->minDamage = $this->damage;      }
-    public function setMaxDamage(){     $this->maxDamage = $this->damage;      }              
+    public function getDamage($fireOrder=null){        return $this->warheadDamage;   }
+    public function setMinDamage(){     $this->minDamage = $this->warheadDamage;      }
+    public function setMaxDamage(){     $this->maxDamage = $this->warheadDamage;      }              
 }//end of SWFtrMissile
 
 
@@ -594,7 +594,7 @@ class SWFtrProtonTorpedo extends SWFtrMissile //this is AMMO for SWFtrProtonTorp
     public $missileClass = "FtrTorpedo";
     public $displayName = "Fighter Proton Torpedo";
     public $cost = 6;
-    public $damage = 11;
+    public $warheadDamage = 11;
     public $amount = 0;
     public $range = 8;
     public $distanceRange = 16;
@@ -607,9 +607,9 @@ class SWFtrProtonTorpedo extends SWFtrMissile //this is AMMO for SWFtrProtonTorp
         parent::__construct($startArc, $endArc, $noOfShots, $fireControl);
     }
 	
-    public function getDamage($fireOrder=null){        return $this->damage;   }
-    public function setMinDamage(){     $this->minDamage = $this->damage;      }
-    public function setMaxDamage(){     $this->maxDamage = $this->damage;      }              
+    public function getDamage($fireOrder=null){        return $this->warheadDamage;   }
+    public function setMinDamage(){     $this->minDamage = $this->warheadDamage;      }
+    public function setMaxDamage(){     $this->maxDamage = $this->warheadDamage;      }              
 }//end of SWFtrProtonTorpedo
 
 
@@ -645,7 +645,7 @@ class SWFtrConcMissile extends SWFtrMissile //this is AMMO for SWFtrConcMissileL
     public $missileClass = "FtrMissile";
     public $displayName = "Fighter Concussion Missile";
     public $cost = 2;
-    public $damage = 6;
+    public $warheadDamage = 6;
     public $amount = 0;
     public $range = 6;
     public $distanceRange = 18;
@@ -659,9 +659,9 @@ class SWFtrConcMissile extends SWFtrMissile //this is AMMO for SWFtrConcMissileL
         parent::__construct($startArc, $endArc, $noOfShots, $fireControl);
     }
 	
-    public function getDamage($fireOrder=null){        return $this->damage;   }
-    public function setMinDamage(){     $this->minDamage = $this->damage;      }
-    public function setMaxDamage(){     $this->maxDamage = $this->damage;      }              
+    public function getDamage($fireOrder=null){        return $this->warheadDamage;   }
+    public function setMinDamage(){     $this->minDamage = $this->warheadDamage;      }
+    public function setMaxDamage(){     $this->maxDamage = $this->warheadDamage;      }              
 }//end of SWFtrConcMissile
 
 

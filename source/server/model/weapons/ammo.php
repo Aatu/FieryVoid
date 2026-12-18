@@ -1,12 +1,25 @@
 <?php
 
-class Ammo extends Weapon
+class Ammo extends Weapon implements JsonSerializable
 {
+    /* The warhead value was $damage until 2026-12-18; it clashed with ShipSystem::$damage (the DamageEntry array) and is
+       now $warheadDamage. The JSON keeps the old key ('damage'): jsonSerialize() below for json_encode of a whole ship
+       (static ship file, blueprints) and MissileRack::stripForJson for gamedata. */
+    const JSON_KEYS = array('warheadDamage' => 'damage');
+
+    /* As json_encode would encode the object (its public properties, in order), with the JSON_KEYS renamed. */
+    public function jsonSerialize(): mixed {
+        $vars = \Closure::bind(static function ($o) { return get_object_vars($o); }, null, null)($this); //no class scope: public properties only
+        $out = new stdClass();
+        foreach ($vars as $key => $value) $out->{self::JSON_KEYS[$key] ?? $key} = $value;
+        return $out;
+    }
+
     public $ballistic = true;
     public $amount = 0;
     public $cost = 0;
     //public $surCharge = 0;
-    public $damage = 0; // is Warhead value
+    public $warheadDamage = 0; // is Warhead value
     public $range = 0;
     public $distanceRange = 0;
     public $hitChanceMod = 0;
@@ -32,11 +45,11 @@ class Ammo extends Weapon
     
     public function getDamage($fireOrder)
     {
-        return $this->damage;
+        return $this->warheadDamage;
     }
     
-    public function setMinDamage(){     $this->minDamage = $this->damage;      }
-    public function setMaxDamage(){     $this->maxDamage = $this->damage;      }    
+    public function setMinDamage(){     $this->minDamage = $this->warheadDamage;      }
+    public function setMaxDamage(){     $this->maxDamage = $this->warheadDamage;      }    
     
 	/*not used anywhere
     public function setRangeMod($rangeMod){
@@ -69,7 +82,7 @@ class MissileB extends Ammo
     public $displayName = "Basic Missile";
     public $cost = 0;
     //public $surCharge = 0;
-    public $damage = 20;
+    public $warheadDamage = 20;
     public $amount = 0;
     public $range = 20;
     public $distanceRange = 60;
@@ -104,11 +117,11 @@ class MissileB extends Ammo
 
     public function getDamage($fireOrder)
     {
-        return $this->damage;
+        return $this->warheadDamage;
     }
     
-    public function setMinDamage(){     $this->minDamage = $this->damage;      }
-    public function setMaxDamage(){     $this->maxDamage = $this->damage;      }    
+    public function setMinDamage(){     $this->minDamage = $this->warheadDamage;      }
+    public function setMaxDamage(){     $this->maxDamage = $this->warheadDamage;      }    
 }
 
 
@@ -120,7 +133,7 @@ class MissileFB extends Ammo
     public $displayName = "Basic Fighter Missile";
     public $cost = 8;
     //public $surCharge = 0;
-    public $damage = 10;
+    public $warheadDamage = 10;
     //public $amount = 0;
     public $range = 10;
     public $distanceRange = 30;
@@ -145,7 +158,7 @@ class MissileFY extends MissileFB
     public $missileClass = "FY";
     public $displayName = "Dogfight Missile";
     public $cost = 2;
-    public $damage = 6;
+    public $warheadDamage = 6;
     public $range = 8;
     public $distanceRange = 16;
     public $priority = 3;
@@ -168,7 +181,7 @@ class LightBallisticTorpedo extends MissileFB
     public $displayName = "Light Ballistic Torpedo";
     public $cost = 8;
     //public $surCharge = 0;
-    public $damage = 10;
+    public $warheadDamage = 10;
     public $amount = 0;
     public $range = 25;
     public $distanceRange = 25;
@@ -192,7 +205,7 @@ class LightIonTorpedo extends MissileFB
     public $displayName = "Light Ion Torpedo";
     public $cost = 8;
     //public $surCharge = 0;
-    public $damage = 10;
+    public $warheadDamage = 10;
     public $amount = 0;
     public $range = 20;
     public $distanceRange = 20;

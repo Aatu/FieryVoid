@@ -845,7 +845,7 @@ class NexusLtPlasmaTorpedo extends MissileFB
     public $displayName = "Light Plasma Torpedo";
     public $cost = 8;
     //public $surCharge = 0;
-	public $damage = 10;
+	public $warheadDamage = 10;
     public $amount = 0;
     public $range = 15;
     public $distanceRange = 15;

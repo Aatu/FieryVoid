@@ -84,7 +84,7 @@ class MissileLauncher extends Weapon{
                     $value = $missile->$key;
                     if (is_array($value) && empty($value)) continue;
                     if ($value === '') continue;
-                    $stripped->$key = $value;
+                    $stripped->{Ammo::JSON_KEYS[$key] ?? $key} = $value; //Ammo's $warheadDamage goes out as 'damage'
                 }
                 return $stripped;
             },

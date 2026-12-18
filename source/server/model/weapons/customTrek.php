@@ -1767,7 +1767,7 @@ class TrekFtrPhotonTorpedoAmmo extends MissileFB
     public $missileClass = "PhotonTorpedo";
     public $displayName = "Light Photon Torpedo";
     public $cost = 6;//definitely worse than basic fighter missile - but packing about the same puch (less reliable though, with much less distance range (fighters will often be able to evade, possibly agile MCVs as well - and with less FC)
-    //public $damage = 10;
+    //public $warheadDamage = 10;
     public $amount = 0;
     public $range = 10;
     public $distanceRange = 18;
