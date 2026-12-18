@@ -2834,6 +2834,7 @@ spl_autoload_register(
                 'razarik' => '/server/model/ships/centauri/razarik.php',
                 'razik' => '/server/model/ships/centauri/razik.php',
                 'reactor' => '/server/model/systems/baseSystems.php',
+                'readew' => '/server/ai/ReadEW.php',
                 'recusant' => '/server/model/ships/StarWarsCloneWars/Recusant.php',
                 'reducedarcs' => '/server/model/cricialClasses.php',
                 'reduceddamage' => '/server/model/cricialClasses.php',

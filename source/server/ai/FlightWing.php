@@ -33,8 +33,9 @@ class FlightWing
        index, 'k' => gun kind index or 'pivots', 'one' => one gun's expected damage, 'count' => guns, 'moved' => has the enemy moved), the unit
        stood where it is judged; $absorb the side's absorption, e => k => sum of one x worth over the other units. Per enemy, the sum of each
        kind's share x one x count, times $unmovedDanger for an enemy yet to move; then ShipDecider::lost over the enemies in order, capped at
-       $health - judge()'s danger summed as judge() sums it. array('shared' => that, 'alone' => the same with every share 1). */
-    public static function danger(array $incoming, array $absorb, $worth, $health, $unmovedDanger)
+       $health - judge()'s danger summed as judge() sums it. array('shared' => that, 'alone' => the same with every share 1). $locks (plan 10.19,
+       the skill 'readEW'): e => the enemy's lock weight on the unit (ReadEW::weights) - its a is one x worth x that; a missing one is 1. */
+    public static function danger(array $incoming, array $absorb, $worth, $health, $unmovedDanger, array $locks = array())
     {
         $shared = array();
         $alone = array();
@@ -46,7 +47,8 @@ class FlightWing
                 $alone[$e] = 0;
                 $moved[$e] = $in['moved'];
             }
-            $shared[$e] += self::share($in['one'] * $worth, isset($absorb[$e][$in['k']]) ? $absorb[$e][$in['k']] : 0) * $in['one'] * $in['count'];
+            $a = $in['one'] * $worth * (isset($locks[$e]) ? $locks[$e] : 1.0);
+            $shared[$e] += self::share($a, isset($absorb[$e][$in['k']]) ? $absorb[$e][$in['k']] : 0) * $in['one'] * $in['count'];
             $alone[$e] += $in['one'] * $in['count'];
         }
         $lists = array('shared' => array(), 'alone' => array());
@@ -89,9 +91,11 @@ class FlightWing
             if (count($incoming) == 0) continue;
             $count++;
             $worth = $view->value($unit) / max(1, $view->healthLeft($unit));
+            $locks = array(); //plan 10.19: the enemy's lock weight on the unit (ReadEW::weight - 1 without the skill 'readEW', the product exact)
             foreach ($incoming as $in) {
+                if (!isset($locks[$in['e']])) $locks[$in['e']] = ReadEW::weight($view, $enemies[$in['e']]['unit'], $unit);
                 if (!isset($absorb[$in['e']][$in['k']])) $absorb[$in['e']][$in['k']] = 0.0;
-                $absorb[$in['e']][$in['k']] += $in['one'] * $worth;
+                $absorb[$in['e']][$in['k']] += $in['one'] * $worth * $locks[$in['e']];
             }
         }
         return array('absorb' => $absorb, 'units' => $count);
@@ -213,8 +217,9 @@ class FlightWing
        their best place by their own offence; FLIGHT_WING_ROUNDS best-response rounds; then while a score is 0 or below the lowest drops out,
        one more round after each drop. No member is sampled once CPU seconds pass $until (null: no limit) - the deciding flight always is.
        A wing of one changes nothing (no stand-in): with no member, nothing is sampled.
-       array('in' => id => array('place', 'score', 'offence', 'danger'), 'standIns' => id => a 'move' row at its place - the members in
-       other than $flight, never put on a unit, 'absorb' => e => k => the stand-ins' one x worth summed, as absorbed() gives it). */
+       array('in' => id => array('place', 'score', 'offence', 'danger', 'incoming' and 'locks' - its sampled row's), 'standIns' => id => a
+       'move' row at its place - the members in other than $flight, never put on a unit, 'absorb' => e => k => the stand-ins' one x worth x
+       the enemy's lock weight on each (plan 10.19, ReadEW::weights - 1 without the skill 'readEW') summed, as absorbed() gives it). */
     public static function plan(AIView $view, $flight, array $context, array $fixed, $until, ?array $members = null)
     {
         $out = array('in' => array(), 'standIns' => array(), 'absorb' => array());
@@ -261,6 +266,7 @@ class FlightWing
                         $inward = array();
                         foreach ($enemies as $e => $enemy) $inward[$e] = $view->clearLine($enemy['unit'], $unit);
                         $rows[$i]['incoming'] = FlightDecider::incoming($view, $unit, $enemies, $inward);
+                        $rows[$i]['locks'] = ReadEW::weights($view, $enemies, $unit); //plan 10.19: stood at the place (CCEW reaches 10 hexes)
                     } finally {
                         array_pop($unit->movement);
                     }
@@ -276,9 +282,10 @@ class FlightWing
             $absorb = isset($fixed['absorb']) ? $fixed['absorb'] : array();
             foreach ($in as $n => $i) {
                 if ($n === $id) continue;
+                $locks = $sampled[$n][$i]['locks']; //plan 10.19
                 foreach ($sampled[$n][$i]['incoming'] as $entry) {
                     if (!isset($absorb[$entry['e']][$entry['k']])) $absorb[$entry['e']][$entry['k']] = 0.0;
-                    $absorb[$entry['e']][$entry['k']] += $entry['one'] * $info[$n]['worth'];
+                    $absorb[$entry['e']][$entry['k']] += $entry['one'] * $info[$n]['worth'] * (isset($locks[$entry['e']]) ? $locks[$entry['e']] : 1.0);
                 }
             }
             return $absorb;
@@ -296,7 +303,7 @@ class FlightWing
         $terms = function ($id, $i, array $in) use ($sampled, $info, $unmoved, $absorbFor, $group) {
             $in[$id] = $i;
             $offence = $group($in) - $group($in, $id);
-            $danger = self::danger($sampled[$id][$i]['incoming'], $absorbFor($id, $in), $info[$id]['worth'], $info[$id]['health'], $unmoved);
+            $danger = self::danger($sampled[$id][$i]['incoming'], $absorbFor($id, $in), $info[$id]['worth'], $info[$id]['health'], $unmoved, $sampled[$id][$i]['locks']);
             return array($offence - $info[$id]['weight'] * $danger['shared'], $offence, $danger['shared']);
         };
         //one best-response round: each member in turn (the deciding flight first) takes its best place, the others standing
@@ -337,12 +344,14 @@ class FlightWing
         foreach ($in as $id => $i) {
             list($score, $offence, $danger) = $terms($id, $i, $in);
             $place = $sampled[$id][$i]['place'];
-            $out['in'][$id] = array('place' => $place, 'score' => $score, 'offence' => $offence, 'danger' => $danger);
+            $locks = $sampled[$id][$i]['locks']; //plan 10.19
+            $out['in'][$id] = array('place' => $place, 'score' => $score, 'offence' => $offence, 'danger' => $danger,
+                'incoming' => $sampled[$id][$i]['incoming'], 'locks' => $locks); //(its sampled row's: the readEW harness recomputes the danger)
             if ($id === (int)$flight->id) continue;
             $out['standIns'][$id] = new MovementOrder(-1, 'move', $place['position'], 0, 0, $place['speed'], $place['heading'], $place['facing'], false, $view->turn, 0, 0);
             foreach ($sampled[$id][$i]['incoming'] as $entry) {
                 if (!isset($out['absorb'][$entry['e']][$entry['k']])) $out['absorb'][$entry['e']][$entry['k']] = 0.0;
-                $out['absorb'][$entry['e']][$entry['k']] += $entry['one'] * $info[$id]['worth'];
+                $out['absorb'][$entry['e']][$entry['k']] += $entry['one'] * $info[$id]['worth'] * (isset($locks[$entry['e']]) ? $locks[$entry['e']] : 1.0);
             }
         }
         return $out;

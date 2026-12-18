@@ -119,6 +119,7 @@ class MoveDecider
                 . ($f['wing'] > 0 ? '; wing: ' . $f['wing'] . ' going in together (sharing fire with ' . $f['sharers'] . ' units)' : '') //plan 10.18
                 . ($f['pressed'] > 0 ? sprintf('; %d pressed by idle turns (danger weight %.2f-%.2f)', $f['pressed'], $f['pressLow'], $f['pressHigh']) : '') //plan 10.18
                 . ($f['leashed'] > 0 ? '; ' . $f['leashed'] . ' on the attack leash (' . AIConfig::BASE_ATTACK_RADIUS . ' hexes from the base)' : '') //G3
+                . ($f['covered'] > 0 ? '; ' . $f['covered'] . ' closing on less CCEW-covered targets' : '') //plan 10.19
                 . ($f['forced'] > 0 ? '; ' . $f['forced'] . ' MUST FIRE this turn (no shot for ' . (AIConfig::FLIGHT_MAX_IDLE_TURNS - 1) . ' turns, the side down to its fighters)' : '');
         }
         if (count($parts) > 0 && $hazards->describe() !== '') $parts[] = 'board: ' . $hazards->describe();

@@ -63,10 +63,12 @@ class FlightDecider
     //'leashed' - flights on the base defence's attack leash. M1/M14: 'board' - pod flights with a quarry to board, 'boardIn' - of them, those
     //that end in a quarry's hex to board it. Plan 10.18: 'wing' - decisions whose wing holds the flight and another, 'sharers' - the most
     //units such a decision shared the enemy's fire with; 'pressed' - flights whose danger weight their idle turns lowered, 'pressLow' /
-    //'pressHigh' - the lowest and highest such weight)
+    //'pressHigh' - the lowest and highest such weight. Plan 10.19: 'covered' - decisions closing where a target less covered by CCEW than the
+    //nearest is in the closing term)
     public static $last = array('strike' => 0, 'intercept' => 0, 'escort' => 0, 'jinking' => 0, 'searched' => 0, 'found' => 0, 'forced' => 0, 'hunt' => 0, 'ramming' => 0,
         'home' => 0, 'docking' => 0, 'jumpAsked' => 0, 'jumpFound' => 0, 'jumping' => 0,
-            'threatened' => 0, 'reserving' => 0, 'kept' => 0, 'held' => 0, 'leashed' => 0, 'board' => 0, 'boardIn' => 0, 'wing' => 0, 'sharers' => 0, 'pressed' => 0, 'pressLow' => 0, 'pressHigh' => 0);
+            'threatened' => 0, 'reserving' => 0, 'kept' => 0, 'held' => 0, 'leashed' => 0, 'board' => 0, 'boardIn' => 0, 'wing' => 0, 'sharers' => 0, 'pressed' => 0, 'pressLow' => 0, 'pressHigh' => 0,
+            'covered' => 0);
 
     //Stage T6g: what a place where a flight that must fire cannot is marked down by - more than any other term can make up.
     const MUST = 1.0e6;
@@ -77,7 +79,8 @@ class FlightDecider
     {
         self::$last = array('strike' => 0, 'intercept' => 0, 'escort' => 0, 'jinking' => 0, 'searched' => 0, 'found' => 0, 'forced' => 0, 'hunt' => 0, 'ramming' => 0,
             'home' => 0, 'docking' => 0, 'jumpAsked' => 0, 'jumpFound' => 0, 'jumping' => 0,
-            'threatened' => 0, 'reserving' => 0, 'kept' => 0, 'held' => 0, 'leashed' => 0, 'board' => 0, 'boardIn' => 0, 'wing' => 0, 'sharers' => 0, 'pressed' => 0, 'pressLow' => 0, 'pressHigh' => 0);
+            'threatened' => 0, 'reserving' => 0, 'kept' => 0, 'held' => 0, 'leashed' => 0, 'board' => 0, 'boardIn' => 0, 'wing' => 0, 'sharers' => 0, 'pressed' => 0, 'pressLow' => 0, 'pressHigh' => 0,
+            'covered' => 0);
     }
 
     //For the harness and scratch checks only: set to an array and rows() appends its six best places, terms and all.
@@ -214,6 +217,9 @@ class FlightDecider
         self::$last[($context['home'] === null && !$inReach && $farOff && !$context['lastStand']) ? 'escort' : $context['mission']]++;
         if ($context['hold'] !== null && $context['home'] === null && $context['ram'] === null && $context['board'] === null) self::$last['held']++; //plan 10.16
         if ($context['leash'] !== null && $context['home'] === null && $context['ram'] === null && $context['board'] === null) self::$last['leashed']++; //G3
+        //plan 10.19: closing (nothing in reach, the target within two turns) where a target less covered by CCEW than the nearest is in the term
+        if ($context['home'] === null && $context['ram'] === null && $context['board'] === null && !$context['lastStand'] && !$inReach && !$farOff
+            && !empty($context['coverDiffers'])) self::$last['covered']++;
 
         /* A SIDE DOWN TO ITS FIGHTERS (stage T6g, AIConfig::FLIGHT_MAX_IDLE_TURNS): with no fleet to keep with, each hex short of
            the target costs at every distance - the flight does not fly further off than it must; and a flight that MUST fire this
@@ -291,7 +297,7 @@ class FlightDecider
             //down to its fighters: within FLIGHT_LEASH of the target where it can be, else as near as it gets - before anything else
             if ($context['lastStand']) $s -= $leashed ? (($j['leash'] > 0) ? self::MUST : 0) : self::MUST * $j['leash'];
             if ($context['lastStand']) $s -= AIConfig::FLIGHT_CLOSING_PER_HEX * ($j['short'] + $j['fast']);
-            else if (!$inReach) $s -= $farOff ? AIConfig::FLIGHT_TETHER_PER_HEX * $j['beyondFleet'] : AIConfig::FLIGHT_CLOSING_PER_HEX * $j['short'];
+            else if (!$inReach) $s -= $farOff ? AIConfig::FLIGHT_TETHER_PER_HEX * $j['beyondFleet'] : AIConfig::FLIGHT_CLOSING_PER_HEX * $j['shortEW']; //plan 10.19: cover in
             if ($must && $tier == 2) $s -= ($j['shoots'] >= AIConfig::FLIGHT_MUST_CHANCE) ? 0 : self::MUST;
             else if ($must && $tier == 1) $s -= ($j['shoots'] > 0) ? 0 : self::MUST;
             else if ($must) $s -= self::MUST * ($j['short'] + $j['fast']); //as near as it can get - without outrunning the chase
@@ -730,6 +736,35 @@ class FlightDecider
             $chase = $targetSpeed + AIConfig::FLIGHT_CHASE_MARGIN;
         }
 
+        /* Plan 10.19 (the skill 'readEW'): each closing target's CCEW cover in hexes (ReadEW::cover - judge()'s 'shortEW'), and whether the
+           target least in (hexes from the flight now + its cover) is another than the nearest ('coverDiffers'). Null / false without it.
+           The cover is the CCEW reaching the hex the flight would attack from - its reach in judge()'s closing term (its longest gun's range,
+           0 with none) from the target, towards where the flight is now (ReadEW::attackHex). */
+        $cover = null;
+        $coverDiffers = false;
+        if (ReadEW::on($view) && count($closing) > 0) {
+            $cover = array();
+            $nearestUnit = null;
+            $nearestD = PHP_INT_MAX;
+            $leastUnit = null;
+            $least = null;
+            $reach = 0;
+            foreach ($guns as $gun) $reach = max($reach, (float)$gun['weapon']->range);
+            foreach ($closing as $target) {
+                $cover[(int)$target->id] = ReadEW::cover($view, $target, $flight, $reach);
+                $d = $flight->getHexPos()->distanceTo($target->getHexPos());
+                if ($d < $nearestD) {
+                    $nearestD = $d;
+                    $nearestUnit = $target;
+                }
+                if ($least === null || $d + $cover[(int)$target->id] < $least) {
+                    $least = $d + $cover[(int)$target->id];
+                    $leastUnit = $target;
+                }
+            }
+            $coverDiffers = ($leastUnit !== $nearestUnit);
+        }
+
         /* The ENGAGEMENT SPEED (2026-11-29, plan 10.14; the skill 'engageSpeed' - the user: fighters "should aim to keep enough thrust to make 2
            or ideally three turns" within range of the enemy fleet): the fastest speeds at which three turns, and two, cost no more than the
            flight's thrust (never under MOVE_MIN_SPEED), what half its thrust brakes in a turn, the nearest target's speed (ShipDecider::
@@ -815,6 +850,7 @@ class FlightDecider
         //plan 10.18 (the skill 'pressure'): bolder for each turn it could have attacked and did not (Posture::pressure - 1 without the skill)
         $pressure = Posture::pressure($view, $flight);
         return array('guns' => $guns, 'enemies' => $enemies, 'closing' => $closing, 'nearest' => $nearest, 'chase' => $chase, 'engage' => $engage,
+            'cover' => $cover, 'coverDiffers' => $coverDiffers, //plan 10.19
             'lastStand' => $lastStand, 'mustShoot' => $lastStand && isset(Posture::$mustShoot[(int)$flight->id]),
             //stage T9, M2: the ram (one craft's - they are all alike), how many craft can ram, and the quarry's ids
             'ram' => $hunting ? $ramCraft[0]['ram'] : null, 'ramCount' => count($ramCraft), 'quarry' => $quarryIds,
@@ -1033,11 +1069,22 @@ class FlightDecider
             //offence: each kind of gun at every enemy (gunDamage), then given out as ShipDecider gives a ship's guns
             $damage = self::gunDamage($view, $flight, $context['guns'], $context['enemies'], $outward, $jink);
             $short = PHP_INT_MAX;
+            //plan 10.19 (the skill 'readEW'): the same with each target's CCEW cover added (ReadEW::cover) - the score's closing term
+            $cover = isset($context['cover']) ? $context['cover'] : null;
+            $shortEW = PHP_INT_MAX;
             foreach ($context['guns'] as $gun) {
-                foreach ($context['closing'] as $target) $short = min($short, max(0, $flight->getHexPos()->distanceTo($target->getHexPos()) - (float)$gun['weapon']->range));
+                foreach ($context['closing'] as $target) {
+                    $x = max(0, $flight->getHexPos()->distanceTo($target->getHexPos()) - (float)$gun['weapon']->range);
+                    $short = min($short, $x);
+                    if ($cover !== null) $shortEW = min($shortEW, $x + $cover[(int)$target->id]);
+                }
             }
             if (count($context['guns']) == 0) {
-                foreach ($context['closing'] as $target) $short = min($short, $flight->getHexPos()->distanceTo($target->getHexPos()));
+                foreach ($context['closing'] as $target) {
+                    $x = $flight->getHexPos()->distanceTo($target->getHexPos());
+                    $short = min($short, $x);
+                    if ($cover !== null) $shortEW = min($shortEW, $x + $cover[(int)$target->id]);
+                }
             }
             /* (2026-11-26) A flight designed to ram, with no quarry it can ram this turn (only one that has MOVED is rammed - see
                $ram below): the hexes it ends beyond its ramming reach NEXT turn (PowerDecider::maxMove from this end state: its speed
@@ -1108,7 +1155,9 @@ class FlightDecider
                every gun (incoming) - each gun's fire shared with the rest of the bot's side (plan 10.18, FlightWing::danger: $context['absorb'],
                which FlightWing::prepare fills - empty, as with the skill 'wing' off, the share is 1 and the danger today's) */
             $incoming = self::incoming($view, $flight, $context['enemies'], $inward);
-            $danger = FlightWing::danger($incoming, isset($context['absorb']) ? $context['absorb'] : array(), $context['worth'], $context['health'], $context['unmovedDanger']);
+            //plan 10.19 (the skill 'readEW'): each enemy's lock on the flight here - its CCEW reaches 10 hexes - weighs its share (ReadEW::weights)
+            $locks = ReadEW::weights($view, $context['enemies'], $flight);
+            $danger = FlightWing::danger($incoming, isset($context['absorb']) ? $context['absorb'] : array(), $context['worth'], $context['health'], $context['unmovedDanger'], $locks);
 
             //escort: how far beyond the fleet; mutual support (Hard): how far from the nearest other flight of the bot
             $fleet = PHP_INT_MAX;
@@ -1188,7 +1237,9 @@ class FlightDecider
         }
 
         return array('offence' => ShipDecider::removed($damage, $targets), 'danger' => $danger['shared'], 'dangerAlone' => $danger['alone'], //plan 10.18
-            'short' => ($short === PHP_INT_MAX) ? 0 : $short, 'beyondFleet' => ($fleet === PHP_INT_MAX) ? 0 : max(0, $fleet - AIConfig::FLIGHT_ESCORT_RANGE),
+            'short' => ($short === PHP_INT_MAX) ? 0 : $short,
+            'shortEW' => ($cover === null) ? (($short === PHP_INT_MAX) ? 0 : $short) : (($shortEW === PHP_INT_MAX) ? 0 : $shortEW), //plan 10.19
+            'beyondFleet' => ($fleet === PHP_INT_MAX) ? 0 : max(0, $fleet - AIConfig::FLIGHT_ESCORT_RANGE),
             'apart' => ($wing === PHP_INT_MAX) ? 0 : max(0, $wing - AIConfig::FLIGHT_SUPPORT_RANGE),
             'hazard' => $board['total'], 'shoots' => $shoots, 'fast' => max(0, (int)$plan['speed'] - $context['chase']),
             'slow' => max(0, AIConfig::MOVE_MIN_SPEED - (int)$plan['speed']), 'leash' => $leash, //(2026-11-26: 'slow' - points under speed 5)
