@@ -72,6 +72,7 @@ const ST_SKIP = [
     'mathlib::addtohexfacing' => 'all',
     'movementorder::__construct' => [6, 7],
     'ballistic::__construct' => [3],
+    'baseship::dogethitsectionpos' => [0], // smoke batch 20: an AoE shot at a flight passes an OffsetCoordinate (Fighter::getArmourBase), never in the evidence; typed by hand
     'weaponloading::__construct' => [0], // smoke batch 19: getTurnsloaded() null in real games, never in the evidence; typed by hand (a strip leaves it untyped)
     'rammingattack::getterrainhexesat' => [2],
     'ammomagazine::$remainingammo' => true,

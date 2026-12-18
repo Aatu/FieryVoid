@@ -478,3 +478,26 @@ Where the value comes from, as far as the callers show; not fixed. The int|strin
   Round 2: 1 (WeaponLoading $loading null, a batch-18 hand fix lost to the strip; now on ST_SKIP). Rounds 3 and 4: 0.
 - Not typing: 12-17 games per round stay in the lobby because a random catalogue pick costs more than the points
   ("Fleet too expensive", smoke input). Two games in round 1 "stuck" behind the Nebula TypeError (consequence).
+
+## Batch 20: Ammo's warhead $damage renamed $warheadDamage
+
+- Ammo extends Weapon extends ShipSystem redeclared `$damage` (the warhead value, int) over ShipSystem's DamageEntry array,
+  so the family held both. Renamed `$warheadDamage` in the 13 Ammo classes (Ammo, MissileB, MissileFB, MissileFY,
+  LightBallisticTorpedo, LightIonTorpedo in ammo.php; CWConcussionFtr, CWProtonFtr; EWLightPlasmaMine;
+  NexusLtPlasmaTorpedo; SWFtrConcMissile, SWFtrMissile, SWFtrProtonTorpedo; TrekFtrPhotonTorpedoAmmo's commented line):
+  12 declarations, 15 reads (getDamage / setMinDamage / setMaxDamage). Lines found by reflection (class line ranges);
+  nothing outside the Ammo classes reads it (launchers go through `$ammo->getDamage()`).
+- Wire unchanged: the key is still `damage`. Ammo implements JsonSerializable (its public properties in order, with
+  Ammo::JSON_KEYS renamed; ShipSystem's empty `damage` array, now also on every ammo object, is overwritten in its own
+  slot, so the output is byte-identical) for json_encode of a whole ship (static ship file, BlueprintCache, classes
+  snapshot), and MissileRack::stripForJson maps the key in its reflection loop (gamedata; key order inside an ammo
+  entry differs, the client does not read `damage` off an ammo entry at all).
+- The same rename on aava-php-base-casts (c2eec12eb), base.sh REF points at it, base rebuilt. No snapshot changed in
+  either tree, nothing re-recorded.
+- Re-collect (/tmp/fvtypes20), --check 0, apply: 12 properties (`int $warheadDamage`), second run 0. ShipSystem::$damage
+  is still untyped: its only blocker is setDamages() (ShipSystem.php:1327, `$this->damage = $damages`, untyped
+  parameter, never called; dualWeapon / duoWeapon forward it). `$armour` (Enhancements.php:2964, baseSystems.php:2101)
+  and `$output` (Enhancements.php:3185) unchanged.
+- Smoke round (48 games, 992000+): 1 typing error, not from the rename: BaseShip::doGetHitSectionPos($pos) `array` got an
+  OffsetCoordinate (an AoE shot at a flight: AoE::AOEdamage -> Fighter::getArmourBase). Now `array|OffsetCoordinate`
+  (as getBearingOnPos, which it passes it to) and on ST_SKIP.

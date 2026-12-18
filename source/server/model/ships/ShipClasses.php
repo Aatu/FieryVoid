@@ -3988,7 +3988,7 @@ public function getAllEWExceptDEW(int|float|null $turn): int{
     }
 
 
-    public function doGetHitSectionPos(array $pos): array{ //pick section hit from given coordinates; return array with all data!
+    public function doGetHitSectionPos(array|OffsetCoordinate $pos): array{ //pick section hit from given coordinates; return array with all data!
         $relativeBearing =  $this->getBearingOnPos($pos);
         $result = $this->doGetHitSectionBearing($relativeBearing);
         return $result;

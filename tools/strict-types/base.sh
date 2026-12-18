@@ -5,7 +5,7 @@
 # and apply.php --check can tell the conversion's types from the ones that were always there.
 set -e
 cd "$(dirname "$0")"
-REF=${1:-6bf6f02d4}   # aava-php-base-casts: 8d3960b09 (the commit before b117b2fca, the first one that wrote native types) plus only the integer DB column casts (Phase B)
+REF=${1:-c2eec12eb}   # aava-php-base-casts: 8d3960b09 (the commit before b117b2fca, the first one that wrote native types) plus only the integer DB column casts (Phase B) and the Ammo $damage -> $warheadDamage rename (c2eec12eb)
 rm -rf base && mkdir base
 git -C ../.. archive "$REF" source/server | tar x -C base
 echo "$REF" > base/REF

@@ -1,12 +1,25 @@
 <?php declare(strict_types=1);
 
-class Ammo extends Weapon
+class Ammo extends Weapon implements JsonSerializable
 {
+    /* The warhead value was $damage until 2026-12-18; it clashed with ShipSystem::$damage (the DamageEntry array) and is
+       now $warheadDamage. The JSON keeps the old key ('damage'): jsonSerialize() below for json_encode of a whole ship
+       (static ship file, blueprints) and MissileRack::stripForJson for gamedata. */
+    const JSON_KEYS = array('warheadDamage' => 'damage');
+
+    /* As json_encode would encode the object (its public properties, in order), with the JSON_KEYS renamed. */
+    public function jsonSerialize(): mixed {
+        $vars = \Closure::bind(static function ($o) { return get_object_vars($o); }, null, null)($this); //no class scope: public properties only
+        $out = new stdClass();
+        foreach ($vars as $key => $value) $out->{self::JSON_KEYS[$key] ?? $key} = $value;
+        return $out;
+    }
+
     public bool $ballistic = true;
     public $amount = 0;
     public int|float $cost = 0;
     //public $surCharge = 0;
-    public $damage = 0; // is Warhead value
+    public int $warheadDamage = 0; // is Warhead value
     public $range = 0;
     public int $distanceRange = 0;
     public int|float $hitChanceMod = 0;
@@ -32,11 +45,11 @@ class Ammo extends Weapon
     
     public function getDamage($fireOrder)
     {
-        return $this->damage;
+        return $this->warheadDamage;
     }
     
-    public function setMinDamage(): void{     $this->minDamage = $this->damage;      }
-    public function setMaxDamage(): void{     $this->maxDamage = $this->damage;      }    
+    public function setMinDamage(): void{     $this->minDamage = $this->warheadDamage;      }
+    public function setMaxDamage(): void{     $this->maxDamage = $this->warheadDamage;      }    
     
 	/*not used anywhere
     public function setRangeMod($rangeMod){
@@ -69,7 +82,7 @@ class MissileB extends Ammo
     public int|string|null $displayName = "Basic Missile";
     public int|float $cost = 0;
     //public $surCharge = 0;
-    public $damage = 20;
+    public int $warheadDamage = 20;
     public $amount = 0;
     public $range = 20;
     public int $distanceRange = 60;
@@ -104,11 +117,11 @@ class MissileB extends Ammo
 
     public function getDamage($fireOrder)
     {
-        return $this->damage;
+        return $this->warheadDamage;
     }
     
-    public function setMinDamage(): void{     $this->minDamage = $this->damage;      }
-    public function setMaxDamage(): void{     $this->maxDamage = $this->damage;      }    
+    public function setMinDamage(): void{     $this->minDamage = $this->warheadDamage;      }
+    public function setMaxDamage(): void{     $this->maxDamage = $this->warheadDamage;      }    
 }
 
 
@@ -120,7 +133,7 @@ class MissileFB extends Ammo
     public int|string|null $displayName = "Basic Fighter Missile";
     public int|float $cost = 8;
     //public $surCharge = 0;
-    public $damage = 10;
+    public int $warheadDamage = 10;
     //public $amount = 0;
     public $range = 10;
     public int $distanceRange = 30;
@@ -145,7 +158,7 @@ class MissileFY extends MissileFB
     public string $missileClass = "FY";
     public int|string|null $displayName = "Dogfight Missile";
     public int|float $cost = 2;
-    public $damage = 6;
+    public int $warheadDamage = 6;
     public $range = 8;
     public int $distanceRange = 16;
     public int $priority = 3;
@@ -168,7 +181,7 @@ class LightBallisticTorpedo extends MissileFB
     public int|string|null $displayName = "Light Ballistic Torpedo";
     public int|float $cost = 8;
     //public $surCharge = 0;
-    public $damage = 10;
+    public int $warheadDamage = 10;
     public $amount = 0;
     public $range = 25;
     public int $distanceRange = 25;
@@ -192,7 +205,7 @@ class LightIonTorpedo extends MissileFB
     public int|string|null $displayName = "Light Ion Torpedo";
     public int|float $cost = 8;
     //public $surCharge = 0;
-    public $damage = 10;
+    public int $warheadDamage = 10;
     public $amount = 0;
     public $range = 20;
     public int $distanceRange = 20;

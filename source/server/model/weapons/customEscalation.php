@@ -1548,7 +1548,7 @@ class EWLightPlasmaMine extends MissileFB
     public int|string|null $displayName = "Light Plasma Mine";
     public int|float $cost = 8;
     //public $surCharge = 0;
-	public $damage = 10;
+	public int $warheadDamage = 10;
     public $amount = 0;
     public $range = 15;
     public int $distanceRange = 15;

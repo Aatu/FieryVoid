@@ -956,7 +956,7 @@ class CWConcussionFtr extends MissileFB
     public int|string|null $displayName = "Fighter Concussion Missile";
     public int|float $cost = 8;
     //public $surCharge = 0;
-	public $damage = 12;
+	public int $warheadDamage = 12;
     public $amount = 0;
     public $range = 6;
     public int $distanceRange = 18;
@@ -1016,7 +1016,7 @@ class CWProtonFtr extends MissileFB
     public int|string|null $displayName = "Fighter Proton Torpedo";
     public int|float $cost = 8;
     //public $surCharge = 0;
-	public $damage = 10;
+	public int $warheadDamage = 10;
     public $amount = 0;
     public $range = 10;
     public int $distanceRange = 30;
