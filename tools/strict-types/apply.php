@@ -92,6 +92,7 @@ const ST_SKIP = [
     '*::setammo' => [0, 1], // hand batch 27: int, int (DB int columns via prepared statements, JSON ints; $amount is stored in the int $ammunition)
     // hand batch 27: the 26 never-ran Weapon / AmmoMissileTemplate fire($gamedata, $fireOrder) overrides take TacGamedata, FireOrder
     // like the 96 typed ones (Weapon::fire is reached only from the firing phase with the game and the order)
+    // hand batch 27: stripForJson / stripForJsonDisguised return stdClass on all 28 untyped (each builds a new stdClass or returns parent's)
     'ammomagazine::$remainingammo' => true,
     'damageentry::$turn' => true, 'fireorder::$turn' => true, 'individualnote::$turn' => true, // batch 14: typed, ~200 int|string|null
                                                                                              // params reading ->turn read float

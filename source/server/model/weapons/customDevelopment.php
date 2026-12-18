@@ -1173,7 +1173,7 @@ class AncientPlasmaArc extends PlasmaStream {
             return $toReturn;
         }
 
-        public function stripForJson(){
+        public function stripForJson(): stdClass{
 			$strippedSystem = parent::stripForJson();
 			$strippedSystem->sustainedTarget = $this->sustainedTarget;	//Needed for front end hit calculation                      			
 			return $strippedSystem;

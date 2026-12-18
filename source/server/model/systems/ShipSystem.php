@@ -251,7 +251,7 @@ public function setParentFighter(ShipSystem $fighter): void {
         $this->output = (int)$output;
     }
 
-    public function stripForJson(){
+    public function stripForJson(): stdClass{
         $strippedSystem = new stdClass();
         $strippedSystem->id = $this->id;
         $strippedSystem->name = $this->name;

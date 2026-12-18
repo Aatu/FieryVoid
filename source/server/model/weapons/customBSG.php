@@ -1498,7 +1498,7 @@ class BSGHypergunVA extends Pulse{
 				$this->maxDamageArray[$this->firingMode] = $this->maxDamage;
 		}
 
-		public function stripForJson(){
+		public function stripForJson(): stdClass{
 			$strippedSystem = parent::stripForJson();
 			$strippedSystem->data = $this->data;
 			$strippedSystem->minDamage = $this->minDamage;
@@ -1845,7 +1845,7 @@ class BSGHypergunVA extends Pulse{
 				$this->maxDamageArray[$this->firingMode] = $this->maxDamage;
 		}
 
-		public function stripForJson(){
+		public function stripForJson(): stdClass{
 			$strippedSystem = parent::stripForJson();
 			$strippedSystem->data = $this->data;
 			$strippedSystem->minDamage = $this->minDamage;

@@ -12030,7 +12030,7 @@ class spawnSingularity extends Terrain {
         return null;
     }
 
-    public function stripForJson() {
+    public function stripForJson(): stdClass {
         $stripped = parent::stripForJson();
         $stripped->spawnTurn     = self::decodeSpawnTurnFromName($this->name);
         $stripped->spinDirection = self::decodeSpinFromName($this->name);

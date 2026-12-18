@@ -3341,7 +3341,7 @@ public function calculateHitBase($gamedata, $fireOrder): void
 	public function setMinDamage(): void{     $this->minDamage = 0;      }
 	public function setMaxDamage(): void{     $this->maxDamage = 0;      }
 
-	public function stripForJson() {
+	public function stripForJson(): stdClass {
 			$strippedSystem = parent::stripForJson();    
 			$strippedSystem->ammunition = $this->ammunition;			
 //			$strippedSystem->isBoardingAction = $this->isBoardingAction;                          

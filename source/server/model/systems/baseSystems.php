@@ -1817,7 +1817,7 @@ class Engine extends ShipSystem implements SpecialAbility {
     /* The client computes the thrust budget itself (shipManager.systems.getOutput reads
        system.output + system.outputMod), so the drain has to be published as its own field or
        the player would allocate thrust the server will not honour. Only when non-zero. */
-    public function stripForJson(){
+    public function stripForJson(): stdClass{
         $strippedSystem = parent::stripForJson();
         if (!empty($this->criticals)){
             $drain = (int)$this->sumCriticalParam("EdfThrustDrain");

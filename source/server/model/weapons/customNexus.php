@@ -236,7 +236,7 @@ class NexusAdvKineticBoxLauncher extends Weapon{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-        public function stripForJson() {
+        public function stripForJson(): stdClass {
             $strippedSystem = parent::stripForJson();    
             $strippedSystem->ammunition = $this->ammunition;           
             return $strippedSystem;
@@ -577,7 +577,7 @@ class NexusLargeRocket extends Weapon{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-        public function stripForJson() {
+        public function stripForJson(): stdClass {
             $strippedSystem = parent::stripForJson();    
             $strippedSystem->ammunition = $this->ammunition;           
             return $strippedSystem;
@@ -643,7 +643,7 @@ class NexusStandardRocket extends Weapon{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-        public function stripForJson() {
+        public function stripForJson(): stdClass {
             $strippedSystem = parent::stripForJson();    
             $strippedSystem->ammunition = $this->ammunition;           
             return $strippedSystem;
@@ -709,7 +709,7 @@ class NexusMiniRocket extends Weapon{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-        public function stripForJson() {
+        public function stripForJson(): stdClass {
             $strippedSystem = parent::stripForJson();    
             $strippedSystem->ammunition = $this->ammunition;           
             return $strippedSystem;
@@ -774,7 +774,7 @@ class NexusPlasmaBombRack extends Plasma{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-        public function stripForJson() {
+        public function stripForJson(): stdClass {
             $strippedSystem = parent::stripForJson();    
             $strippedSystem->ammunition = $this->ammunition;           
             return $strippedSystem;
@@ -1179,7 +1179,7 @@ class NexusSmallEarlyRocket extends Weapon{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-        public function stripForJson() {
+        public function stripForJson(): stdClass {
             $strippedSystem = parent::stripForJson();    
             $strippedSystem->ammunition = $this->ammunition;           
             return $strippedSystem;
@@ -1248,7 +1248,7 @@ class NexusEarlyRocket extends Weapon{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-        public function stripForJson() {
+        public function stripForJson(): stdClass {
             $strippedSystem = parent::stripForJson();    
             $strippedSystem->ammunition = $this->ammunition;           
             return $strippedSystem;
@@ -1316,7 +1316,7 @@ class NexusLargeEarlyRocket extends Weapon{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-        public function stripForJson() {
+        public function stripForJson(): stdClass {
             $strippedSystem = parent::stripForJson();    
             $strippedSystem->ammunition = $this->ammunition;           
             return $strippedSystem;
@@ -1733,7 +1733,7 @@ class NexusPlasmaChargeThrust extends Weapon {
         }  
 
 
-	public function stripForJson(){
+	public function stripForJson(): stdClass{
 			$strippedSystem = parent::stripForJson();
 			$strippedSystem->thrustBoosted = $this->thrustBoosted;													
 			return $strippedSystem;
@@ -4407,7 +4407,7 @@ class NexusSpiker extends Matter{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function stripForJson() {
+        public function stripForJson(): stdClass {
             $strippedSystem = parent::stripForJson();    
             $strippedSystem->ammunition = $this->ammunition;           
             return $strippedSystem;
@@ -4597,7 +4597,7 @@ class NexusDualSlugCannon extends Matter{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function stripForJson() {
+        public function stripForJson(): stdClass {
             $strippedSystem = parent::stripForJson();    
             $strippedSystem->ammunition = $this->ammunition;           
             return $strippedSystem;
@@ -4659,7 +4659,7 @@ class NexusMicroCannon extends Matter{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function stripForJson() {
+        public function stripForJson(): stdClass {
             $strippedSystem = parent::stripForJson();    
             $strippedSystem->ammunition = $this->ammunition;           
             return $strippedSystem;
@@ -4935,7 +4935,7 @@ class NexusMatterGun extends Matter{
             parent::__construct(0, 1, 0, $startArc, $endArc);
         }
 
-        public function stripForJson() {
+        public function stripForJson(): stdClass {
             $strippedSystem = parent::stripForJson();
     
             $strippedSystem->ammunition = $this->ammunition;

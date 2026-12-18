@@ -2949,7 +2949,7 @@ class GromeHvyRailgun extends Weapon{
 			$this->maxDamageArray[$this->firingMode] = $this->maxDamage;
 		}
 
-        public function stripForJson() {
+        public function stripForJson(): stdClass {
             $strippedSystem = parent::stripForJson();    
             $strippedSystem->autoHit = $this->autoHit;
             $strippedSystem->autoHitArray = $this->autoHitArray;                          

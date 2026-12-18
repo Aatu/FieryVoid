@@ -476,7 +476,7 @@ class Weapon extends ShipSystem
 		return $toReturn;
 	}//endof function dynamicScale()
     
-    public function stripForJson() {
+    public function stripForJson(): stdClass {
         $strippedSystem = parent::stripForJson();
 
 		if ($this instanceof Weapon) {

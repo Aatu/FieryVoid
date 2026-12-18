@@ -956,7 +956,7 @@ class BaseShip {
 	}
 
 	
-    public function stripForJson() {
+    public function stripForJson(): stdClass {
         //Chameleon Sensor Suite: for a viewer this ship is still hiding from, the whole payload is
         //somebody else's. Marked once per load by TacGamedata::applyChameleonDisguise().
         if ($this->chameleonDisguisedForViewer) return $this->stripForJsonDisguised();
@@ -1165,7 +1165,7 @@ class BaseShip {
 	  The one thing neither sheet states for itself is weapon arming - see
 	  armChameleonSimulacrumWeapons(), which is D11 brought forward because a sheet nobody has
 	  calculated loading for reads as literally null rather than as a plausible default.*/
-	public function stripForJsonDisguised(){
+	public function stripForJsonDisguised(): stdClass{
 		$blueprint = $this->getChameleonBlueprint();
 		if ($blueprint === null){
 			//Unresolvable simulacrum: tell the truth rather than invent something. Clearing the
@@ -4980,7 +4980,7 @@ class Terrain extends MediumShip{
     public bool $Enormous = true;
     public array $hexOffsets = []; //For irregular-shaped terrain, this lest's you specifiy specific hexes occupied in relation to terrain unit's hex.
 
-    public function stripForJson() {
+    public function stripForJson(): stdClass {
         $strippedShip = parent::stripForJson();
         //$strippedShip->hexOffsets = $this->hexOffsets;
         return $strippedShip;

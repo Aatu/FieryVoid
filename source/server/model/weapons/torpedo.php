@@ -1179,7 +1179,7 @@ class LimpetBoreTorpedoBase extends LimpetBoreTorpedo{
 			}
 		}
 			
-	public function stripForJson(){
+	public function stripForJson(): stdClass{
 		$strippedSystem = parent::stripForJson();	
 		$strippedSystem->firedInRapidMode = $this->firedInRapidMode;			
 		return $strippedSystem;

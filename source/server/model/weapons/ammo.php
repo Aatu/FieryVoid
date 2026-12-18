@@ -35,7 +35,7 @@ class Ammo extends Weapon implements JsonSerializable
         }
     }
 
-    public function stripForJson() {
+    public function stripForJson(): stdClass {
         $strippedSystem = parent::stripForJson();
 
         $strippedSystem->amount = $this->amount;
