@@ -311,7 +311,7 @@ class BSGCenturions extends Weapon{
         public $damageType = "Flash"; 
         public $weaponClass = "Matter";
 
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
 			if ( $maxhealth == 0 ) $maxhealth = 6;
             if ( $powerReq == 0 ) $powerReq = 2;            
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -377,7 +377,7 @@ class BSGCenturions extends Weapon{
 //		public $damageType = "Pulse";
 		public $weaponClass = "Matter";
         
-	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int|float $endArc){
 		//maxhealth and power reqirement are fixed; left option to override with hand-written values
 		if ( $maxhealth == 0 ){
 		    $maxhealth = 9;
@@ -430,7 +430,7 @@ class BSGCenturions extends Weapon{
 //		public $damageType = "Pulse";
 		public $weaponClass = "Matter";
         
-	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int|float $endArc){
 		//maxhealth and power reqirement are fixed; left option to override with hand-written values
 		if ( $maxhealth == 0 ){
 		    $maxhealth = 7;
@@ -1171,7 +1171,7 @@ class BSGLtKineticEnergyWeaponVA extends Pulse{
 		$this->data["Special"] .= "<br>Can intercept ballistic weapons only."; 
 	}
 	
-	function __construct(int|array $startNarrowArc, int|float $endNarrowArc, int|float $widen, int $damagebonus, $nrOfShots){ //narower arc (from/to), difference between narrow and wide arc, damage bonus, number of shots
+	function __construct(int|array $startNarrowArc, int|float $endNarrowArc, int|float $widen, int $damagebonus, int|float $nrOfShots){ //narower arc (from/to), difference between narrow and wide arc, damage bonus, number of shots
 		$this->maxpulses = $nrOfShots;
 		$this->defaultShots = $nrOfShots;
 		$this->intercept = $nrOfShots; 
@@ -1249,7 +1249,7 @@ class BSGHypergunVA extends Pulse{
 		$this->data["Special"] .= "<br>Can intercept ballistic weapons only."; 
 	}
 	
-	function __construct(int|array $startNarrowArc, int|float $endNarrowArc, int|float $widen, int $damagebonus, $nrOfShots){ //narower arc (from/to), difference between narrow and wide arc, damage bonus, number of shots
+	function __construct(int|array $startNarrowArc, int|float $endNarrowArc, int|float $widen, int $damagebonus, int|float $nrOfShots){ //narower arc (from/to), difference between narrow and wide arc, damage bonus, number of shots
 		$this->maxpulses = $nrOfShots;
 		$this->defaultShots = $nrOfShots;
 		$this->intercept = $nrOfShots; 
@@ -1294,7 +1294,7 @@ class BSGHypergunVA extends Pulse{
 		
         public $priority = 4;
         
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
             if ( $maxhealth == 0 ) $maxhealth = 3;
             if ( $powerReq == 0 ) $powerReq = 2;
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -1322,7 +1322,7 @@ class BSGHypergunVA extends Pulse{
 		
         public $priority = 6;
         
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
 		        //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ) $maxhealth = 5;
             if ( $powerReq == 0 ) $powerReq = 4;
@@ -1351,7 +1351,7 @@ class BSGHypergunVA extends Pulse{
 		
         public $priority = 7;
         
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
 		        //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ) $maxhealth = 7;
             if ( $powerReq == 0 ) $powerReq = 6;
@@ -1552,7 +1552,7 @@ class BSGHypergunVA extends Pulse{
 			$this->data["Special"] .= "<br>Does not affect units protected by Advanced Armor.";
 		}
         
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
 		        //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ) $maxhealth = 5;
             if ( $powerReq == 0 ) $powerReq = 4;

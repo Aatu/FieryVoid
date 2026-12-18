@@ -1,7 +1,7 @@
 <?php
 class KobolViperMk2 extends FighterFlight{
     
-    function __construct($id, $userid, $name,  $slot){
+    function __construct(int $id, int $userid, string $name,  int $slot){
         parent::__construct($id, $userid, $name,  $slot);
         
         $this->pointCost = 210;
@@ -25,7 +25,7 @@ class KobolViperMk2 extends FighterFlight{
         $this->populate();
     }
 
-    public function populate(){
+    public function populate(): void{
 
         $current = count($this->systems);
         $new = $this->flightSize;
@@ -58,7 +58,7 @@ class KobolViperMk2 extends FighterFlight{
 		}
     }
 	
-    public function getInitiativebonus($gamedata){
+    public function getInitiativebonus($gamedata): int{
         $initiativeBonusRet = parent::getInitiativebonus($gamedata);
         
         if($gamedata->turn > 0 && $gamedata->phase >= 0 ){

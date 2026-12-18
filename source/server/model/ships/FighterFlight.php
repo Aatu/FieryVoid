@@ -27,7 +27,7 @@ class FighterFlight extends BaseShip
     public $hasNavigator = false;
     public bool $superheavy = false;
     public $flightSize = 1;
-    public $maxFlightSize = 0; //maximum size of flight; for single fighter that should be 1 (set in SUperHeavyFighter class)
+    public int $maxFlightSize = 0; //maximum size of flight; for single fighter that should be 1 (set in SUperHeavyFighter class)
 	//for regular flight of fighters that should be 0 (auto-choose, 12 for light fighters and 9 for others)
 	//or set explicitly; guidelines:
 	//light fighters: 12
@@ -363,7 +363,7 @@ class FighterFlight extends BaseShip
     private $autoid = 1;
 
 
-    public function getInitiativebonus(TacGamedata $gamedata)
+    public function getInitiativebonus(TacGamedata $gamedata): int|float
     {
         $initiativeBonusRet = parent::getInitiativebonus($gamedata);
 
@@ -1008,7 +1008,7 @@ class FighterFlight extends BaseShip
 class SuperHeavyFighter extends FighterFlight
 {
     public bool $superheavy = true;
-	public $maxFlightSize = 1;
+	public int $maxFlightSize = 1;
     public int $jinkinglimit = 4; //SHF standard
 
     function __construct(int $id, int $userid, string $name, int $slot)

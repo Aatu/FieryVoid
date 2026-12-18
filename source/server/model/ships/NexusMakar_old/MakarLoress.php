@@ -1,7 +1,7 @@
 <?php
 class MakarLoress extends LCV{
     
-    function __construct($id, $userid, $name,  $slot){
+    function __construct(int $id, int $userid, string $name,  int $slot){
         parent::__construct($id, $userid, $name,  $slot);
         
         $this->pointCost = 175;
@@ -75,7 +75,7 @@ class MakarLoress extends LCV{
         ); //end of hit chart
     }
 
-        public function getInitiativebonus($gamedata){
+        public function getInitiativebonus($gamedata): int{
 	    $iniBonus = parent::getInitiativebonus($gamedata);
             //may be boosted by LCV Controller...
 	    $iniBonus += NexusLCVController::getIniBonus($this, $gamedata);

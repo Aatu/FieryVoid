@@ -31,7 +31,7 @@
 			$this->data["Special"] = 'Uninterceptable and can intercept.'; 
 		}
     
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
 	    //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ){
                 $maxhealth = 6;
@@ -79,7 +79,7 @@
 			$this->data["Special"] = 'Uninterceptable and can intercept.'; 
 		}
     
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
 	    //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ){
                 $maxhealth = 8;
@@ -173,7 +173,7 @@
 			$this->data["Special"] = 'Uninterceptable and can intercept.'; 
 		}
     
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
 	    //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ){
                 $maxhealth = 4;
@@ -221,7 +221,7 @@
 			$this->data["Special"] = 'Uninterceptable and can intercept.'; 
 		}
     
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
 	    //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ){
                 $maxhealth = 6;
@@ -270,7 +270,7 @@
 			$this->data["Special"] = 'Uninterceptable and can intercept.'; 
 		}
     
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
 	    //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ){
                 $maxhealth = 8;
@@ -318,7 +318,7 @@
 			$this->data["Special"] = 'Uninterceptable and can intercept.'; 
 		}
     
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
 	    //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ){
                 $maxhealth = 2;
@@ -366,7 +366,7 @@
 			$this->data["Special"] = 'Uninterceptable and can intercept.'; 
 		}
     
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
 	    //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ){
                 $maxhealth = 4;
@@ -415,7 +415,7 @@
 			$this->data["Special"] = 'Uninterceptable and can intercept.'; 
 		}
     
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
 	    //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ){
                 $maxhealth = 6;
@@ -463,7 +463,7 @@
 			$this->data["Special"] = 'Uninterceptable and can intercept.'; 
 		}
     
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
 	    //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ){
                 $maxhealth = 4;
@@ -508,7 +508,7 @@ class CWConcussionMissile extends Torpedo{
 	public $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
     	public $weaponClass = "Ballistic"; //should be Ballistic and Matter, but FV does not allow that. Instead decrease advanced armor encountered by 2 points (if any) (usually system does that, but it will account for Ballistic and not Matter)
 	 
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
 		        //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ) $maxhealth = 6;
             if ( $powerReq == 0 ) $powerReq = 0;
@@ -554,7 +554,7 @@ class CWProtonTorpedo extends Torpedo{
 	public $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
     	public $weaponClass = "Ballistic"; //should be Ballistic and Matter, but FV does not allow that. Instead decrease advanced armor encountered by 2 points (if any) (usually system does that, but it will account for Ballistic and not Matter)
 	 
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
 		        //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ) $maxhealth = 5;
             if ( $powerReq == 0 ) $powerReq = 3;
@@ -754,7 +754,7 @@ class CWHeavyIonCannon extends Weapon{
 		}
 	}		
 
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
 		        //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ) $maxhealth = 8;
             if ( $powerReq == 0 ) $powerReq = 4;

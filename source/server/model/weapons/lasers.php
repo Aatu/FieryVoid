@@ -9,7 +9,7 @@
         
         public $firingModes = array( 1 => "Raking");
         
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
@@ -66,7 +66,7 @@
         private $sustainedTarget = array(); //To track for next turn which ship was fired at in Sustained Mode and whether it was hit.
         private $sustainedSystemsHit = array(); //For tracking systems that were hit and how much armour they should be reduced by following turn if hit again.         
     
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 /*
@@ -267,7 +267,7 @@
         public $rangePenalty = 0.5;
         public $fireControl = array(-3, 2, 3); // fighters, <mediums, <capitals 
     
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
@@ -295,7 +295,7 @@
         public $rangePenalty = 1;
         public $fireControl = array(-2, 1, 2); // fighters, <mediums, <capitals 
     
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
@@ -349,7 +349,7 @@
         }
 */
 
-		function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc, $startArc2 = null, $endArc2 = null){           			
+		function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc, int|float|string|null $startArc2 = null, ?int $endArc2 = null){           			
             if ( $maxhealth == 0 ) $maxhealth = 6;
             if ( $powerReq == 0 ) $powerReq = 6;     
 
@@ -398,7 +398,7 @@
         public $rangePenalty = 0.33;
         public $fireControl = array(-4, 3, 3); // fighters, <mediums, <capitals 
     
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
@@ -453,7 +453,7 @@
         public $rangePenalty = 0.33;
         public $fireControl = array(-3, 4, 4); // fighters, <mediums, <capitals 
     
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
@@ -494,7 +494,7 @@
             private $sustainedTarget = array(); //To track for next turn which ship was fired at in Sustained Mode and whether it was hit.
             private $sustainedSystemsHit = array(); //For tracking systems that were hit and how much armour they should be reduced by following turn if hit again.             
 
-            function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+            function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
                 parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
             }
 
@@ -711,7 +711,7 @@
 
         public $rangePenalty = 0.25;
 
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
@@ -930,7 +930,7 @@
             private $sustainedSystemsHit = array(); //For tracking systems that were hit and how much armour they should be reduced by following turn if hit again.             
            
 
-            function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+            function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
             //maxhealth and power reqirement are fixed; left option to override with hand-written values
                 if ( $maxhealth == 0 ){
                     $maxhealth = 15;
@@ -978,7 +978,7 @@
             public $rangePenalty = 0.25;
            
 
-            function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+            function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
             //maxhealth and power reqirement are fixed; left option to override with hand-written values
                 if ( $maxhealth == 0 ){
                     $maxhealth = 9;
@@ -1032,7 +1032,7 @@
         public $rangePenalty = 0.5;
         //public $fireControl = array(-5, 3, 3); // fighters, <mediums, <capitals
 
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
@@ -1066,7 +1066,7 @@
         public $rangePenalty = 0.5;
         //public $fireControl = array(-5, 3, 3); // fighters, <mediums, <capitals
 
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
@@ -1095,7 +1095,7 @@
         public $rangePenalty = 0.5;
         public $fireControl = array(-5, 1, 2); // fighters, <mediums, <capitals
 
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
@@ -1126,7 +1126,7 @@ class CustomStrikeLaser extends Weapon{
     	public $weaponClass = "Laser"; 
 
 
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc)
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc)
         {
 			//maxhealth and power reqirement are fixed; left option to override with hand-written values
 			if ( $maxhealth == 0 ){
@@ -1176,7 +1176,7 @@ class CustomStrikeLaser extends Weapon{
         public $rangePenalty = 0.33;
         public $fireControl = array(-5, 2, 3); // fighters, <mediums, <capitals
 
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
@@ -1214,7 +1214,7 @@ class CustomStrikeLaser extends Weapon{
         
         
 
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
             if ( $maxhealth == 0 ) $maxhealth = 10;
             if ( $powerReq == 0 ) $powerReq = 5;
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -1260,7 +1260,7 @@ class CustomStrikeLaser extends Weapon{
         public $uninterceptable = true;
         
 
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
             if ( $maxhealth == 0 ) $maxhealth = 10;
             if ( $powerReq == 0 ) $powerReq = 8;
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -1308,7 +1308,7 @@ class CustomStrikeLaser extends Weapon{
         public $rangePenalty = 0.33; //-1/3 hexes
         public $fireControl = array(-2, 3, 3); // fighters, <mediums, <capitals 
     
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
             //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ){
                 $maxhealth = 7;
@@ -1353,7 +1353,7 @@ class CustomStrikeLaser extends Weapon{
         public $rangePenalty = 0.5; //-1/2 hexes
         public $fireControl = array(-2, 1, 2); // fighters, <mediums, <capitals 
     
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
 	    //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ){
                 $maxhealth = 6;
@@ -1390,7 +1390,7 @@ class LaserAccelerator extends Laser{
         public $rangePenalty = 0.33; //-1 per 3 hexes
         public $fireControl = array(0, 2, 2);
 
-		function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){ //maxhealth and power reqirement are fixed; left option to override with hand-written values
+		function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){ //maxhealth and power reqirement are fixed; left option to override with hand-written values
 			if ( $maxhealth == 0 ) $maxhealth = 7;
 			if ( $powerReq == 0 ) $powerReq = 6;
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -1503,7 +1503,7 @@ class LaserAccelerator extends Laser{
             return $armour;
         }
 
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
             //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ){
                 $maxhealth = 6;
@@ -1560,7 +1560,7 @@ class LaserAccelerator extends Laser{
         private $sustainedTarget = array(); //To track for next turn which ship was fired at in Sustained Mode and whether it was hit.
         private $sustainedSystemsHit = array(); //For tracking systems that were hit and how much armour they should be reduced by following turn if hit again.          
     
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
             //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ){
                 $maxhealth = 12;
@@ -1907,7 +1907,7 @@ class PhotonicPrismBeam extends Weapon {
 	public $isCombined = false;
 	public $alreadyConsidered = false;
 
-	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc) {
+	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc) {
 		if ($maxhealth == 0) $maxhealth = 24;
 		if ($powerReq == 0) $powerReq = 8;
 		parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);

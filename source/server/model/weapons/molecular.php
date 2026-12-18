@@ -5,7 +5,7 @@
         public $damageType = "Standard"; 
         public $weaponClass = "Molecular"; 
         
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
@@ -28,7 +28,7 @@
         public $fireControl = array(4, 3, 3); // fighters, <mediums, <capitals
 
 
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
@@ -152,7 +152,7 @@
         private $alreadyReduced = false;
         
 
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
@@ -226,7 +226,7 @@ class SuperHeavyMolecularDisruptor extends Raking
         private $alreadyReduced = false;
         
 
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
@@ -304,7 +304,7 @@ class SuperHeavyMolecularDisruptor extends Raking
         public $damageTypeArray = array(1=>'Raking', 2=>'Piercing');
         public $weaponClass = "Molecular"; 
 
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
@@ -351,7 +351,7 @@ class SuperHeavyMolecularDisruptor extends Raking
         public $damageType = "Piercing"; 
         public $weaponClass = "Molecular"; 
 
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
@@ -397,7 +397,7 @@ class SuperHeavyMolecularDisruptor extends Raking
             parent::setSystemDataWindow($turn);
         }
 
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
@@ -896,7 +896,7 @@ class SuperHeavyMolecularDisruptor extends Raking
         protected bool $legacyDamageSplit = false;       //true when no order carried a set-damage payload
         protected array $uniqueIntercepts = array();
 
-		function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+		function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
             if ( $maxhealth == 0 ) $maxhealth = 10;
             if ( $powerReq == 0 ) $powerReq = 10;
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -1259,7 +1259,7 @@ class SuperHeavyMolecularDisruptor extends Raking
         protected array $maxDiceArray = array(1 => 8, 2 => 12, 3 => 16);
         protected array $setDamageArray = array(1 => 12, 2 => 24, 3 => 36);
 
-		function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+		function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
             if ( $maxhealth == 0 ) $maxhealth = 15;
             if ( $powerReq == 0 ) $powerReq = 12;
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -1341,7 +1341,7 @@ class SuperHeavyMolecularDisruptor extends Raking
         protected array $setDamageArray = array(1 => 12, 2 => 24, 3 => 36);
 
 
-		function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc, $startArc2 = null, $endArc2 = null){
+		function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc, int|float|string|null $startArc2 = null, ?int $endArc2 = null){
             if ( $maxhealth == 0 ) $maxhealth = 18;
             if ( $powerReq == 0 ) $powerReq = 16;     
 
@@ -1487,7 +1487,7 @@ class SuperHeavyMolecularDisruptor extends Raking
         public $damageType = "Standard"; 
         public $weaponClass = "Molecular"; 
     
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
             //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ) $maxhealth = 4;
             if ( $powerReq == 0 ) $powerReq = 3;
@@ -1513,7 +1513,7 @@ class SuperHeavyMolecularDisruptor extends Raking
         
         public $firingModes = array( 1 => "Normal", 2=> "Split");        
     
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
             //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ) $maxhealth = 10;
             if ( $powerReq == 0 ) $powerReq = 4;

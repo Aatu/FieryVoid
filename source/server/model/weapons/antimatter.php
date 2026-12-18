@@ -33,7 +33,7 @@
 		protected $possibleCriticals = array(14 => "ReducedRangeAntimatter", 19 => "ReducedDamageAntimatter", 25 => array("ReducedRangeAntimatter", "ReducedDamageAntimatter"));
 		
 		
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
 			$this->addTag('Weapon'); //needed to properly allocate hits on Vree ships, where most of these weapons are used
         }
@@ -152,7 +152,7 @@
 		);	    
         
         
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
@@ -188,7 +188,7 @@ class AntiprotonGun extends AntimatterWeapon{
 		
 	
         
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
 			if ( $maxhealth == 0 ) $maxhealth = 8;
             if ( $powerReq == 0 ) $powerReq = 4;            
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -236,7 +236,7 @@ class AntiprotonGun extends AntimatterWeapon{
         public $fireControlArray = array( 1=>array(-2, 3, 5), 2=>array(null,-1, 1) ); // fighters, <mediums, <capitals 
 		
         
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
 			if ( $maxhealth == 0 ) $maxhealth = 9;
             if ( $powerReq == 0 ) $powerReq = 8;            
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -274,7 +274,7 @@ class AntiprotonGun extends AntimatterWeapon{
         public $fireControl = array(4, 2, 2); // fighters, <mediums, <capitals 
 		
         
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
 			if ( $maxhealth == 0 ) $maxhealth = 4;
             if ( $powerReq == 0 ) $powerReq = 3;            
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -321,7 +321,7 @@ class AntiprotonGun extends AntimatterWeapon{
         public $fireControl = array(-2, 2, 4); // fighters, <mediums, <capitals 
 		
         
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
 			if ( $maxhealth == 0 ) $maxhealth = 6;
             if ( $powerReq == 0 ) $powerReq = 7;            
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -579,7 +579,7 @@ class AntiprotonGun extends AntimatterWeapon{
 			$this->data["Special"] .= '<br>Can also fire as an Antimatter Cannon.';
         }
         
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
 			if ( $maxhealth == 0 ) $maxhealth = 10;
             if ( $powerReq == 0 ) $powerReq = 8;            
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -782,7 +782,7 @@ class AntiprotonGun extends AntimatterWeapon{
 
         public $fireControl = array(5, 5, 5); // fighters, <mediums, <capitals 
         
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
 			if ( $maxhealth == 0 ) $maxhealth = 20;
             if ( $powerReq == 0 ) $powerReq = 8;            
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -832,7 +832,7 @@ class AntiprotonGun extends AntimatterWeapon{
         public $fireControlArray = array( 1=>array(0, 4, 5), 2=>array(null,0, 1) ); // fighters, <mediums, <capitals 
 		
         
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
 			if ( $maxhealth == 0 ) $maxhealth = 12;
             if ( $powerReq == 0 ) $powerReq = 4;            
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);

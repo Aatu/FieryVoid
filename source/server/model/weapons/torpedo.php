@@ -9,7 +9,7 @@
 		
         public $animation = "torpedo";
         
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
        
@@ -63,7 +63,7 @@
 		
         public $priority = 6;
         
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc, $loadingTime = 2){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc, int|float|string $loadingTime = 2){
             $this->loadingtime = $loadingTime; //The mine version has loading time of 3.            
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
@@ -110,7 +110,7 @@
 //        public $canChangeShots = true; //No longer needed.
 
 
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
 
         }
@@ -328,12 +328,12 @@
 		public $canSplitShots = true;
     	public $calledShotMod = 0; //Cannot make called shots against ships anyway, but shouldn't get modifier when we specificy specific fighters
 
-		private int|string|null $pairing = null;	//Which Heavy Orbital is it paired with? (null on standalone mounts)
+		private int|float|string|null $pairing = null;	//Which Heavy Orbital is it paired with? (null on standalone mounts)
 		public ?ShipSystem $linkedOrbital = null; //set by KirishiacOrbital::addOrbitalWeapon - null on standalone mounts
 		private int $rolledMod = 0; //Captures reduction of damage reduction per torpedo 
 		public $weaponClass = "Gravitic";
 
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc, $pairing = null){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc, int|float|string|null $pairing = null){
             $this->pairing = $pairing;
             if ($pairing !== null) $this->displayName = 'Phased Gravitic Torpedo ' . $pairing;
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -562,7 +562,7 @@
         public $priority = 1; //Flash! should strike first 
          
         
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
             //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ){
                 $maxhealth = 7;
@@ -622,7 +622,7 @@
 		*/
         public $priority = 6; //heavy Standard
         
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
             //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ){
                 $maxhealth = 6;
@@ -696,7 +696,7 @@ class PsionicTorpedo extends Torpedo{ //Powerful Thirdspace weapon that detonate
         
 		public $repairPriority = 5;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired                 
         
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
             //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ){
                 $maxhealth = 9;
@@ -899,7 +899,7 @@ class LimpetBoreTorpedo extends Torpedo{
 		protected bool $canOnlyCalledShot = true;//Front End: To block it from targeting ships, only systems.		
 
 			 
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
 		        //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ) $maxhealth = 5;
             if ( $powerReq == 0 ) $powerReq = 3;

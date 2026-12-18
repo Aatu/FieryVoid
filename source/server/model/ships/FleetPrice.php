@@ -185,7 +185,7 @@ class FleetPrice
        counted twice, a count that is not a whole number, a row the hull is not offered, a count over its limit - the buy dialog's
        limit: the offer's, a Ballistic Officer's enlarged magazine (officers.ballisticRowLimit), the flight's craft for a row bought
        craft by craft or an officer bought as a count (officers.rowMax, mixesWith included). */
-    private static function bindRows($ship, $label, array &$problems)
+    private static function bindRows($ship, $label, array &$problems): void
     {
         $posted = array();
         foreach ((array)$ship->enhancementOptions as $row) {

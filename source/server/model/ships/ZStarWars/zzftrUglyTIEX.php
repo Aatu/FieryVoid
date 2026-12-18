@@ -1,7 +1,7 @@
 <?php
 class zzftrUglyTIEX extends FighterFlight{
     /*StarWars X-Wing Cockpit and Tie Fighter Wings Ugly ...*/
-    function __construct($id, $userid, $name,  $slot){
+    function __construct(int $id, int $userid, string $name,  int $slot){
         parent::__construct($id, $userid, $name,  $slot);
         
         $this->pointCost = 22*6;
@@ -36,7 +36,7 @@ class zzftrUglyTIEX extends FighterFlight{
     }
     
     
-    public function populate(){
+    public function populate(): void{
         $current = count($this->systems);
         $new = $this->flightSize;
         $toAdd = $new - $current;

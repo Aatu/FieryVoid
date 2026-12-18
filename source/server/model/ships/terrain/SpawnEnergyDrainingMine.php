@@ -44,9 +44,9 @@ class SpawnEnergyDrainingMine extends Terrain{
        on the client - which is where weaponManager actually refuses the tooltip line and the click.
        Not a hide: the orb's icon is the seven-hex field marker, so taking it off the map would take
        the field off the map. A shot that merely happens to cover this hex still resolves. */
-    public $unTargetable = true;
+    public bool $unTargetable = true;
 
-    function __construct($id, $userid, $name, $slot){
+    function __construct(int $id, int $userid, string $name, ?int $slot){
         parent::__construct($id, $userid, $name, $slot);
 
         $this->pointCost   = 0;   //never bought, and must not disturb any fleet value it slips past
@@ -132,7 +132,7 @@ class SpawnEnergyDrainingMine extends Terrain{
      * ⚠️ THIS RUNS BEFORE TacGamedata::setEdfHexes(), and has to. onConstructed() is called from
      * the per-ship loop in TacGamedata::onConstructed(); the EDF map is built after that loop.
      */
-    public function onConstructed($turn, $phase, $gamedata)
+    public function onConstructed($turn, $phase, $gamedata): void
     {
         parent::onConstructed($turn, $phase, $gamedata);
 
@@ -148,7 +148,7 @@ class SpawnEnergyDrainingMine extends Terrain{
     }
 
     /* "EDM7" -> 7. Same shape as spawnHyperspaceWaveform::loadSpawnTurn(). */
-    public function loadSpawnTurn()
+    public function loadSpawnTurn(): void
     {
         if (strpos($this->name, 'EDM') === 0) {
             $this->spawnTurn = (int)substr($this->name, 3);

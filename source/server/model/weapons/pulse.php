@@ -15,7 +15,7 @@ class Pulse extends Weapon{
         public $animation = "bolt";
         public $animationColor = array(190, 75, 20);
 	
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int|float $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
@@ -79,7 +79,7 @@ class EnergyPulsar extends Pulse{
         public $intercept = 1;
 
 	
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int|float $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 	
@@ -116,7 +116,7 @@ class ScatterPulsar extends Pulse{
         public $rangePenalty = 2;
         public $fireControl = array(3, 2, 1); // fighters, <mediums, <capitals
         
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int|float $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
@@ -171,7 +171,7 @@ class QuadPulsar extends Pulse{
         public $rangePenalty = 0.33;
         public $fireControl = array(-1, 3, 3); // fighters, <mediums, <capitals 
         
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int|float $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
@@ -204,7 +204,7 @@ class QuadPulsar extends Pulse{
         
         public $intercept = 2;
 
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int|float $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
@@ -234,7 +234,7 @@ class QuadPulsar extends Pulse{
         
         
 
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int|float $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
@@ -261,7 +261,7 @@ class QuadPulsar extends Pulse{
         public $rangePenalty = 0.5;
         public $fireControl = array(-1, 3, 4); // fighters, <mediums, <capitals 
         
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int|float $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
@@ -342,7 +342,7 @@ class QuadPulsar extends Pulse{
 	    public $damageType = "Pulse"; 
 	    public $weaponClass = "Molecular"; 
 	    
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc)
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int|float $endArc)
         {
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
@@ -487,7 +487,7 @@ class QuadPulsar extends Pulse{
         public array $canSplitShotsArray = array(1 => false, 2 => true);
         public $specialHitChanceCalculation = true;
 	    
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc)
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc)
         {
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
@@ -562,7 +562,7 @@ class QuadPulsar extends Pulse{
 	    private bool $multiplied = false;
 	    private $alreadyIntercepted = array();
 	    
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc)
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc)
         {
 		//maxhealth and power reqirement are fixed; left option to override with hand-written values
 		if ( $maxhealth == 0 ) $maxhealth = 8;
@@ -753,7 +753,7 @@ class LightScattergun extends ScatterGun{
         public $rangePenalty = 1; //-1/hex
         public $fireControl = array(0, 1, 2); // fighters, <mediums, <capitals 
 	    
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int|float $endArc){
 			//maxhealth and power reqirement are fixed; left option to override with hand-written values
 			if ( $maxhealth == 0 ){
 				$maxhealth = 4;
@@ -789,7 +789,7 @@ class LightScattergun extends ScatterGun{
         public $rangePenalty = 0.5; //-1/2hex
         public $fireControl = array(0, 2, 3); // fighters, <mediums, <capitals 
         
-	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int|float $endArc){
 		//maxhealth and power reqirement are fixed; left option to override with hand-written values
 		if ( $maxhealth == 0 ){
 		    $maxhealth = 5;
@@ -825,7 +825,7 @@ class LightScattergun extends ScatterGun{
         public $rangePenalty = 0.33; //-1/3hex
         public $fireControl = array(0, 3, 4); // fighters, <mediums, <capitals 
         
-	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int|float $endArc){
 		//maxhealth and power reqirement are fixed; left option to override with hand-written values
 		if ( $maxhealth == 0 ){
 		    $maxhealth = 6;
@@ -868,7 +868,7 @@ class PulseAccelerator extends Pulse{
 	public $damageType = "Pulse";
 	public $weaponClass = "Particle";
 
-	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc)
+	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int|float $endArc)
 	{ //maxhealth and power reqirement are fixed; left option to override with hand-written values
 		if ( $maxhealth == 0 ) $maxhealth = 9;
 		if ( $powerReq == 0 ) $powerReq = 4;
@@ -947,7 +947,7 @@ class PulseAccelerator extends Pulse{
         
         public $intercept = 3;
 
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int|float $endArc){
 			//maxhealth and power reqirement are fixed; left option to override with hand-written values
 			if ( $maxhealth == 0 ) $maxhealth = 7;
 			if ( $powerReq == 0 ) $powerReq = 4;
@@ -1011,7 +1011,7 @@ class PulseAccelerator extends Pulse{
         
         public $intercept = 2;
 
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int|float $endArc){
 			//maxhealth and power reqirement are fixed; left option to override with hand-written values
 			if ( $maxhealth == 0 ) $maxhealth = 9;
 			if ( $powerReq == 0 ) $powerReq = 5;
@@ -1046,7 +1046,7 @@ class PulseAccelerator extends Pulse{
 	    public $damageType = "Pulse"; 
 	    public $weaponClass = "Particle"; 
 	    
-		function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+		function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int|float $endArc){
 			if ( $maxhealth == 0 ) $maxhealth = 6;
 			if ( $powerReq == 0 ) $powerReq = 3;
 			parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -1120,7 +1120,7 @@ class UltraPulseCannon extends Pulse{
     public $fireControl = array(4, 6, 8); // fighters, <mediums, <capitals 
     public $fireControlArray = array( 1=>array(4, 6, 8), 2=>array(6, 6, 6), 3=>array(8, 6, 4));    
 	
-	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int|float $endArc){
 		if ( $maxhealth == 0 ) $maxhealth = 28;
 		if ( $powerReq == 0 ) $powerReq = 12;
 		parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -1225,7 +1225,7 @@ class VolleyLaser extends Pulse{
         public $intercept = 3;        
 	    public $weaponClass = "Laser"; 
    
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc)
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int|float $endArc)
         {
         //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ){
@@ -1369,7 +1369,7 @@ class ChromaticPulseDriver extends Pulse {
     const NOTE_KEY = "CPDSCAN";              //notekey is varchar(40); this fits, a faction may not
     const SCAN_POINTS_PER_HIT = 1;           //one point of adaptation per scanning hit
 
-    function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+    function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int|float $endArc){
         if ($maxhealth == 0) $maxhealth = 15;  
         if ($powerReq  == 0) $powerReq  = 6;   
         parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);

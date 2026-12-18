@@ -7,7 +7,7 @@ class Plasma extends Weapon{
         public $animation = "bolt";
         public $animationColor = array(75, 250, 90);
 
-	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
 	    parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
 	}
 	
@@ -52,7 +52,7 @@ class Plasma extends Weapon{
         public $fireControl = array(-4, 1, 3); // fighters, <=mediums, <=capitals 
 
 
-	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 	    
@@ -149,7 +149,7 @@ class MagGun extends Plasma{
 	public $firingModes = array( 1 => "Flash"); 
 
 	
-	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
 		parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
 	}
 	
@@ -186,7 +186,7 @@ class HeavyPlasma extends Plasma{
         public $fireControl = array(-5, 1, 3); // fighters, <=mediums, <=capitals 
 
 
-    	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+    	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 		
@@ -218,7 +218,7 @@ class MediumPlasma extends Plasma{
         public $fireControl = array(-5, 1, 3); // fighters, <=mediums, <=capitals 
 
 
-    	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+    	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 		
@@ -248,7 +248,7 @@ class LightPlasma extends Plasma{
         public $rangePenalty = 1;
         public $fireControl = array(-5, 1, 3); // fighters, <=mediums, <=capitals 
 
-    	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+    	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }		
 		
@@ -279,7 +279,7 @@ class PlasmaTorch extends Plasma{
         public $fireControl = array(null, 0, 2); // fighters, <=mediums, <=capitals 
 	
 
-    	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+    	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 		
@@ -610,7 +610,7 @@ class HeavyPlasmaBolter extends Plasma{
 	public $fireControl = array(-4, 2, 3);
 
 
-		function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+		function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
 				if ( $maxhealth == 0 ) $maxhealth = 10;
 				if ( $powerReq == 0 ) $powerReq = 5;
 				parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -666,7 +666,7 @@ class MediumPlasmaBolter extends Plasma{
 	public $fireControl = array(-3, 2, 3);
 
 
-		function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+		function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
 				if ( $maxhealth == 0 ) $maxhealth = 8;
 				if ( $powerReq == 0 ) $powerReq = 5;
 				parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -720,7 +720,7 @@ class LightPlasmaBolter extends Plasma{
 	public $fireControl = array(-2, 2, 3);
 
 
-		function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+		function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
 				if ( $maxhealth == 0 ) $maxhealth = 6;
 				if ( $powerReq == 0 ) $powerReq = 2;
 				parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -843,7 +843,7 @@ class DualPlasmaCannon extends Plasma{
 		public $firingModes = array(1=>'Dual', 2=>'Medium Plasmas');
 		public $damageTypeArray = array(1=>'Plasma', 2=>'Plasma'); 
 
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc)
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc)
         {
 			//maxhealth and power reqirement are fixed; left option to override with hand-written values
 			if ( $maxhealth == 0 ){
@@ -910,7 +910,7 @@ class MegaPlasma extends Plasma{
         public $rangePenalty = 0.50;
         public $fireControl = array(-5, 1, 3); // fighters, <=mediums, <=capitals 
 
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
 		//maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ) $maxhealth = 10;
             if ( $powerReq == 0 ) $powerReq = 8;
@@ -943,7 +943,7 @@ class PlasmaProjector extends Raking{
 	public $weaponClass = "Plasma";	
 	public $firingModes = array(1 => "Raking");
 
-	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
 			if ( $maxhealth == 0 ) $maxhealth = 8;
 			if ( $powerReq == 0 ) $powerReq = 5;
 			parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -1106,7 +1106,7 @@ class Fuser extends Plasma{
 	public $weaponClass = "Plasma"; 
 	public $firingModes = array( 1 => "Flash"); 
 
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
 		//maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ) $maxhealth = 18;
             if ( $powerReq == 0 ) $powerReq = 12;
@@ -1141,7 +1141,7 @@ class RangedFuser extends Plasma{
 	public $weaponClass = "Plasma"; 
 	public $firingModes = array( 1 => "Flash"); 
 
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
 		//maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ) $maxhealth = 12;
             if ( $powerReq == 0 ) $powerReq = 12;
@@ -1225,7 +1225,7 @@ class PakmaraPlasmaWeb extends Weapon implements DefensiveSystem{
     protected $possibleCriticals = array(
             17=>array("OutputReduced1", "ReducedRangeValue"));  //Provding Outputreduced1 works then replace reduced range from TT with reduced damage for Offensive mode
 
-    function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+    function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
 		if ( $maxhealth == 0 ) $maxhealth = 4;
         if ( $powerReq == 0 ) $powerReq = 2;            
         parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -1943,7 +1943,7 @@ class HyperplasmaCutter extends Weapon{
 		return array_merge($manual, $blocks);
 	}
 
-	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc)
+	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc)
 	{
 		if ( $maxhealth == 0 ) $maxhealth = 16;
 		if ( $powerReq == 0 ) $powerReq = 9;
@@ -2502,7 +2502,7 @@ class PlasmaDriver extends Pulse{
 	    public $damageType = "Pulse"; 
 	    public $weaponClass = "Plasma"; 
         
-		function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc )
+		function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int|float $endArc )
 		{
 			//maxhealth and power reqirement are fixed; left option to override with hand-written values
 			if ( $maxhealth == 0 ){
@@ -2557,7 +2557,7 @@ class FuserArray extends Plasma{
     public $canSplitShots = false; //Allows Firing Mode 2 to split shots.
     public array $canSplitShotsArray = array(1=>false, 2=>true );
 
-    function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+    function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
 		//maxhealth and power reqirement are fixed; left option to override with hand-written values
         if ( $maxhealth == 0 ) $maxhealth = 24;
         if ( $powerReq == 0 ) $powerReq = 10;

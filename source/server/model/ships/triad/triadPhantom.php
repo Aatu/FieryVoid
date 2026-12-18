@@ -1,7 +1,7 @@
 <?php
 class triadPhantom extends FighterFlight {
 
-    function __construct($id, $userid, $name, $slot) {
+    function __construct(int $id, int $userid, string $name, int $slot) {
         parent::__construct($id, $userid, $name, $slot);
 
         $this->pointCost = 390; 
@@ -32,7 +32,7 @@ class triadPhantom extends FighterFlight {
         $this->populate();
     }
 
-    public function populate() {
+    public function populate(): void {
         $current = count($this->systems);
         $new = $this->flightSize;
         $toAdd = $new - $current;
@@ -53,7 +53,7 @@ class triadPhantom extends FighterFlight {
         }
     }
 
-    public function initializationUpdate($gamedata) {
+    public function initializationUpdate($gamedata): void {
         parent::initializationUpdate($gamedata);
 
         // Update offensive bonus dynamically based on alive fighters

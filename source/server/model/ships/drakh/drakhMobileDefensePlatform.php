@@ -2,7 +2,7 @@
 class DrakhMobileDefensePlatform extends MediumShip{
 	/*Drakh OSAT-equivalent*/
 	/*approximated as MCV, no EW restrictions*/
-    function __construct($id, $userid, $name,  $slot){
+    function __construct(int $id, int $userid, string $name,  int $slot){
         parent::__construct($id, $userid, $name,  $slot);
         
 	$this->pointCost = 300;
@@ -88,7 +88,7 @@ class DrakhMobileDefensePlatform extends MediumShip{
     }
 	
 	
-        public function getInitiativebonus($gamedata){
+        public function getInitiativebonus($gamedata): int{
 			$iniBonus = parent::getInitiativebonus($gamedata);
             //may be boosted by  Raider Controller...
 			$iniBonus += DrakhRaiderController::getIniBonus($this, $gamedata);

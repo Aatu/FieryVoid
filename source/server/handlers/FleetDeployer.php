@@ -48,7 +48,7 @@ class FleetDeployer
 
     /* The units of $playerid in slot $slotid that plan() would place. $unitIds (optional) narrows
        them to the listed ship ids - the page sends the ones it wants placed. */
-    public static function eligibleUnits(TacGamedata $gamedata, $playerid, $slotid, $unitIds = null)
+    public static function eligibleUnits(TacGamedata $gamedata, int $playerid, int $slotid, ?array $unitIds = null): array
     {
         $wanted = null;
         if (is_array($unitIds)) {
@@ -70,7 +70,7 @@ class FleetDeployer
     }
 
     //Is $ship picking its hex in this Deployment phase - on the board to be, not yet committed, not arriving from hyperspace?
-    private static function placesNow(TacGamedata $gamedata, $ship)
+    private static function placesNow(TacGamedata $gamedata, BaseShip $ship): bool
     {
         if ($ship->isDestroyed() || $ship->isTerrain() || !empty($ship->removed)) return false;
         if ($ship->getTurnPlaced($gamedata) != $gamedata->turn) return false;
@@ -80,7 +80,7 @@ class FleetDeployer
     }
 
     //How many battlegroups this slot's fleet can form: its anchors (see the header). At least 1.
-    public static function maxGroups(TacGamedata $gamedata, $playerid, $slotid, $unitIds = null)
+    public static function maxGroups(TacGamedata $gamedata, int $playerid, int $slotid, ?array $unitIds = null): int
     {
         return max(1, count(self::anchors(self::eligibleUnits($gamedata, $playerid, $slotid, $unitIds))));
     }
@@ -96,7 +96,7 @@ class FleetDeployer
                    the screen and the ranks that far apart where the zone has room; default 0, the standard layout (Auto-Deploy)
          rear      (plan 10.17 - the CPU's non-combatants, DeployDecider) unit ids that go with the support rank, behind the line, and
                    anchor a group only when every hull is one of them; default none (Auto-Deploy) */
-    public static function plan(TacGamedata $gamedata, $playerid, $slotid, array $options = array())
+    public static function plan(TacGamedata $gamedata, int $playerid, int $slotid, array $options = array()): array
     {
         $slot = $gamedata->getSlotById($slotid);
         if (!$slot) return array();
@@ -215,20 +215,20 @@ class FleetDeployer
 
     // ------------------------------------------------------------------ groups
 
-    private static function isFlight($ship)
+    private static function isFlight(BaseShip $ship): bool
     {
         return $ship instanceof FighterFlight;
     }
 
     //What a unit is worth, for balancing the groups: its cost with enhancements (a flight: per craft).
-    private static function value($ship)
+    private static function value(BaseShip $ship): int|float
     {
         $cost = (float)$ship->pointCost;
         if (self::isFlight($ship)) $cost = $cost / 6 * max(1, (int)$ship->flightSize);
         return $cost + (float)$ship->pointCostEnh;
     }
 
-    private static function byValue(array $units)
+    private static function byValue(array $units): array
     {
         usort($units, function ($a, $b) {
             $difference = self::value($b) - self::value($a);
@@ -241,7 +241,7 @@ class FleetDeployer
     /* The hulls battlegroups form round: Capital and Enormous ones, or - a fleet without any - the
        hulls of the largest size class it has. A fleet of flights alone is one group. $rear (plan()'s option, id => true): those hulls
        anchor nothing while the fleet has another hull. */
-    private static function anchors(array $units, array $rear = array())
+    private static function anchors(array $units, array $rear = array()): array
     {
         $hulls = array_values(array_filter($units, function ($ship) { return !self::isFlight($ship); }));
         if (count($hulls) == 0) return array_slice(self::byValue($units), 0, 1);
@@ -260,7 +260,7 @@ class FleetDeployer
 
     /* Anchors first, most valuable first, then everything else the same way - each to the group
        worth least so far. The first $count anchors therefore open one group each. */
-    private static function dealIntoGroups(array $units, array $anchors, $count)
+    private static function dealIntoGroups(array $units, array $anchors, int $count): array
     {
         $groups = array();
         for ($i = 0; $i < $count; $i++) $groups[] = array('units' => array(), 'value' => 0.0, 'lead' => null);
@@ -284,7 +284,7 @@ class FleetDeployer
 
     // ------------------------------------------------------------------ formation
 
-    private static function isSupport($ship)
+    private static function isSupport(BaseShip $ship): bool
     {
         foreach ($ship->systems as $system) {
             if ($system instanceof ElintScanner) return true;
@@ -302,7 +302,7 @@ class FleetDeployer
     /* $spread (stage T9): the least distance wanted between neighbours on the line and in the screen - kept while the group's room holds
        them, else the standard spacing (0 = the standard layout). */
     /* $rear (plan()'s option, id => true): those hulls go with the support rank, never on the line - the group's lead too. */
-    private static function formation(array $group, $room, $mirror, $seed = 0, $spread = 0, array $rear = array())
+    private static function formation(array $group, int $room, int $mirror, int $seed = 0, int $spread = 0, array $rear = array()): array
     {
         $line = array();
         $support = array();
@@ -355,13 +355,13 @@ class FleetDeployer
         return $places;
     }
 
-    private static function rankCapacity($room, $spacing)
+    private static function rankCapacity(int $room, int $spacing): int
     {
         return max(1, (int)floor(($room - 1) / $spacing) + 1);
     }
 
     //0, 1, -1, 2, -2, ...
-    private static function outward($k)
+    private static function outward(int $k): int
     {
         return ($k % 2 == 1) ? (int)(($k + 1) / 2) : -(int)($k / 2);
     }
@@ -375,7 +375,7 @@ class FleetDeployer
 
        FLIGHTS share one speed too, and a faster one (same ruling: fighters often start at 6-9):
        two thirds of the slowest flight's thrust, kept within FLIGHT_MIN_SPEED..FLIGHT_MAX_SPEED. */
-    private static function commonSpeeds(array $units)
+    private static function commonSpeeds(array $units): array
     {
         $hullSpeed = null;
         $flightThrust = null;
@@ -415,7 +415,7 @@ class FleetDeployer
     /* How the formation lies in the slot's zone: its centre, which hex axis is the long one, which
        way is "towards the enemy" on the short one, how many hexes long the zone is, and the facing
        that looks at the enemy (null = no enemy zone to look at: keep each unit's own). */
-    private static function frame(TacGamedata $gamedata, $slot, $anyUnit)
+    private static function frame(TacGamedata $gamedata, PlayerSlot $slot, BaseShip $anyUnit): array
     {
         $centre = new OffsetCoordinate((int)$slot->depx, (int)$slot->depy);
         $centrePx = Mathlib::hexCoToPixel($centre);
@@ -459,7 +459,7 @@ class FleetDeployer
             'length' => $vertical ? $height : $width, 'facing' => $facing);
     }
 
-    private static function hexAt(array $frame, $lateral, $depth)
+    private static function hexAt(array $frame, int $lateral, int $depth): OffsetCoordinate
     {
         if ($frame['vertical']) return new OffsetCoordinate($frame['q'] + $depth * $frame['forward'], $frame['r'] + $lateral);
         return new OffsetCoordinate($frame['q'] + $lateral, $frame['r'] + $depth * $frame['forward']);
@@ -469,7 +469,7 @@ class FleetDeployer
        hull, and no flight), 'flight' = a fighter flight (no hull, no second flight - added 2026-11-20), 'any' = anything
        at all (avoided while there is room). Built from terrain, this team's units already on the board
        or committed this phase, and the caller's own list. */
-    private static function board(TacGamedata $gamedata, $slot, $occupied)
+    private static function board(TacGamedata $gamedata, PlayerSlot $slot, array $occupied): array
     {
         $board = array('hard' => array(), 'ship' => array(), 'flight' => array(), 'any' => array());
 
@@ -531,7 +531,7 @@ class FleetDeployer
         return $hexes;
     }
 
-    private static function committedDeployRow($ship, $turn)
+    private static function committedDeployRow(BaseShip $ship, string $turn)
     {
         foreach ($ship->movement as $move) {
             if ($move->type == 'deploy' && $move->turn == $turn) return $move;
@@ -545,7 +545,7 @@ class FleetDeployer
        game page's own test as well (DeploymentPhaseStrategy getValidDeploymentCallback: strictly
        inside half the box each way) - it is a little tighter at the edges, and a layout the page
        refuses could not be committed. */
-    public static function inZone(TacGamedata $gamedata, $ship, OffsetCoordinate $hex, $slot)
+    public static function inZone(TacGamedata $gamedata, BaseShip $ship, OffsetCoordinate $hex, PlayerSlot $slot): bool
     {
         $start = $ship->getLastMovement();
         $probe = new MovementOrder(-1, 'deploy', $hex, 0, 0, $start->speed, $start->heading, $start->facing, false, $gamedata->turn, 0, 0);
@@ -573,7 +573,7 @@ class FleetDeployer
        each other either; the page dropped both (DeploymentPhaseStrategy.onHexClicked) and this follows
        it, or Auto-Deploy and the CPU could still stack what a player cannot. The old test is kept,
        commented out, for a rollback. */
-    private static function nearestAcceptable(TacGamedata $gamedata, $ship, OffsetCoordinate $wanted, $slot, array $board)
+    private static function nearestAcceptable(TacGamedata $gamedata, BaseShip $ship, OffsetCoordinate $wanted, PlayerSlot $slot, array $board): ?OffsetCoordinate
     {
         //$flight = self::isFlight($ship);   //only the old rule below asked it - restore with that line
         $candidates = self::hexesAround($wanted, self::SEARCH_RADIUS);
@@ -593,7 +593,7 @@ class FleetDeployer
     }
 
     //Every hex within $radius of $centre, nearest first; ties in a fixed order (row, then column).
-    private static function hexesAround(OffsetCoordinate $centre, $radius)
+    private static function hexesAround(OffsetCoordinate $centre, int $radius): array
     {
         $hexes = array();
         for ($dr = -$radius; $dr <= $radius; $dr++) {

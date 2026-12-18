@@ -154,7 +154,7 @@ class BaseShip {
 
 	   Structures themselves are skipped: a Structure's own destruction rule is the
 	   PRIMARY-structure test in isDestroyed, and this flag has nothing to say about it. */
-	protected $systemsSurviveStructureLoss = false;
+	protected bool $systemsSurviveStructureLoss = false;
 
 	//non-combat ships cannot be taken in pickup battles by standard tourtnament rules
 	//rule of thumb is that if it has cargo bays, then it's not a combat ship - but it's far from proof
@@ -1482,7 +1482,7 @@ class BaseShip {
 
 
 
-        public function getInitiativebonus(TacGamedata $gamedata){
+        public function getInitiativebonus(TacGamedata $gamedata): int|float{
             if($this instanceof Terrain) return 0;
             if($this instanceof Mine) return 0;
 
@@ -1841,7 +1841,7 @@ class BaseShip {
 
 
 
-    public function onConstructed(int|string|BaseShip $turn, int $phase, TacGamedata $gamedata)
+    public function onConstructed(int|string|BaseShip $turn, int $phase, TacGamedata $gamedata): void
     {	    
 		//OFFICERS_PLAN.md D2 - officers' posts are picked BEFORE any enhancement moves an output
 		Officers::pickPosts($this);
@@ -5584,7 +5584,7 @@ class VreeCapital extends SixSidedShip{
     //Vree saucer: the six "Outer Structure" blocks are a RING, not the compartments the
     //systems live in, so a breached block does not destroy what is shown in it.
     //See $systemsSurviveStructureLoss on BaseShip.
-    protected $systemsSurviveStructureLoss = true;
+    protected bool $systemsSurviveStructureLoss = true;
 
     public function getLocations(): array{
         //debug::log("getLocations");         
@@ -5607,7 +5607,7 @@ class VreeHCV extends HeavyCombatVessel{
     protected bool $VreeHitLocations = true; //Value to indicate that all gunfire from the same ship may not hit same side on Vree capital ships
 
     //Same outer-structure ring as the capitals — see VreeCapital above.
-    protected $systemsSurviveStructureLoss = true;
+    protected bool $systemsSurviveStructureLoss = true;
 
     public $shipSizeClass = 2;
         
@@ -5617,7 +5617,7 @@ class VreeHCV extends HeavyCombatVessel{
 class MindriderCapital extends SixSidedShip{
 	
 	public bool $ignoreManoeuvreMods = true;
-	public $mindrider = true;
+	public bool $mindrider = true;
 
     public function getLocations(): array{
         $locs = array();
@@ -5634,7 +5634,7 @@ class MindriderHCV extends SixSidedShip{
 
 	public $shipSizeClass = 2;	
 	public bool $ignoreManoeuvreMods = true;
-	public $mindrider = true;	
+	public bool $mindrider = true;	
 	
 
     function __construct(int $id, int $userid, string $name, int $slot){
@@ -5669,7 +5669,7 @@ class MindriderMCV extends MediumShip{
 	
 	public bool $ignoreManoeuvreMods = true;
 	public bool $mustPivot = true;
-	public $mindrider = true;		
+	public bool $mindrider = true;		
 
     function __construct(int $id, int $userid, string $name, int $slot){
         parent::__construct($id, $userid, $name,$slot);

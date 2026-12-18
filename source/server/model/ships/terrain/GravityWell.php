@@ -8,10 +8,10 @@
    (GravityWellRule) and placed near the centre at random - the same unit either way. */
 class GravityWell extends Terrain{
 
-    public $gravityStrength = 1; //hexes every unit is pulled each turn (an advanced race's: one fewer)
-    public $terrainCollisionType = 'GravityWellCollision'; //= GravityWells::COLLISION_CLASS - what RammingAttack's terrain sweep calls a unit entering this hex
+    public int $gravityStrength = 1; //hexes every unit is pulled each turn (an advanced race's: one fewer)
+    public string $terrainCollisionType = 'GravityWellCollision'; //= GravityWells::COLLISION_CLASS - what RammingAttack's terrain sweep calls a unit entering this hex
 
-    function __construct($id, $userid, $name, $slot){
+    function __construct(int $id, int $userid, string $name, int $slot){
         parent::__construct($id, $userid, $name, $slot);
 
         $this->pointCost = 5;
@@ -63,7 +63,7 @@ class GravityWell extends Terrain{
     }
 
     //The strength, and everything that names it: the class name the lobby lists and the notes.
-    protected function setGravityStrength($strength){
+    protected function setGravityStrength(int $strength): void{
         $this->gravityStrength = $strength;
         $this->shipClass = "Gravity Well (Strength " . $strength . ")";
         $this->notes = "Blocks line of sight";

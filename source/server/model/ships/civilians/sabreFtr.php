@@ -23,7 +23,7 @@ class ValkyrieFtr extends FighterFlight{
         $this->populate();
     }
 
-    public function populate(){
+    public function populate(): void{
 
         $current = count($this->systems);
         $new = $this->flightSize;

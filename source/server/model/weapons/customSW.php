@@ -20,7 +20,7 @@ class SWRayShield extends Shield implements DefensiveSystem{
             23=>array("OutputReduced1", "OutputReduced1")
 	);
 	
-    function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $shieldFactor, $startArc, $endArc){
+    function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $shieldFactor, int $startArc, int $endArc){
         // shieldfactor is handled as output.
         parent::__construct($armour, $maxhealth, $powerReq, $shieldFactor, $startArc, $endArc);
 	$this->baseOutput = $shieldFactor;
@@ -114,7 +114,7 @@ class SWFtrBallisticLauncher extends FighterMissileRack //this is generic launch
 		$this->data["Special"] .= '<br>Cannot penetrate to PRIMARY when hitting outer section.';
     }
 	
-    function __construct(int|array $maxAmount, int|float $startArc, int|float $endArc, $nrOfShots){
+    function __construct(int|array $maxAmount, int|float $startArc, int|float $endArc, int $nrOfShots){
 	//number of barrels influences FC, too! +1/2 vs fighters, +1/3 vs ships
 	if($this->fireControl[0]!==null) $this->fireControl[0] += floor($nrOfShots/2);
 	if($this->fireControl[1]!==null) $this->fireControl[1] += floor($nrOfShots/3);
@@ -168,7 +168,7 @@ class SWFtrMissile extends MissileFB //generic class; this is AMMO for SWFtrProt
     	public $weaponClass = "Ballistic"; 
 	
 	
-    function __construct(int|array $startArc, int|float $endArc, int|float|array|null $noOfLaunchers, $fireControl = null){
+    function __construct(int|array $startArc, int|float $endArc, int|float|array|null $noOfLaunchers, int|array|null $fireControl = null){
 	//number of linked launchers affects price!
 		$this->cost = ceil($this->cost * ($noOfLaunchers+1) *0.5); //first missile at full price, further ones at 50%! - equals to adding one launcher and discounting them all at 50%
         parent::__construct($startArc, $endArc, $fireControl);
@@ -201,7 +201,7 @@ class SWDirectWeapon extends Pulse{
 	protected $damagebonus = 0;
 	protected array $damagebonusArray = array();
     
-	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc, $nrOfShots){
+	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int|float $endArc, int|float|string $nrOfShots){
 		$this->maxpulses = $nrOfShots;
 		$this->defaultShots = $nrOfShots;
 		//$this->intercept = $nrOfShots; //each weapon needs to calculate this by itself!
@@ -325,7 +325,7 @@ class SWBallisticWeapon extends Torpedo{
         public $animationColor = array(90, 170, 190);
 		
 	
-	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc, $nrOfShots){
+	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc, int|float|string $nrOfShots){
 		$this->maxpulses = $nrOfShots;
 		$this->defaultShots = $nrOfShots;
 		//$this->intercept = $nrOfShots; //each weapon needs to calculate this by itself!
@@ -572,7 +572,7 @@ class SWFtrProtonTorpedoLauncher extends SWFtrBallisticLauncher //this is launch
     public $priority = 5;
     public $fireControl = array(-4, -1, 0); // fighters, <mediums, <capitals 
 	
-    function __construct(int|array $maxAmount, int|float $startArc, int|float $endArc, $noOfShots){
+    function __construct(int|array $maxAmount, int|float $startArc, int|float $endArc, int $noOfShots){
 	//appropriate icon (number of barrels)...
 	$nr = min(4, $noOfShots); //images are not unlimited
 	$this->iconPath = "starwars/mjsLightProton".$nr.".png";
@@ -603,7 +603,7 @@ class SWFtrProtonTorpedo extends SWFtrMissile //this is AMMO for SWFtrProtonTorp
 	public $damageType = 'Pulse'; 
     	public $weaponClass = "Ballistic"; 
 	
-    function __construct(int|array $startArc, int|float $endArc, int|float|array|null $noOfShots, $fireControl = null){
+    function __construct(int|array $startArc, int|float $endArc, int|float|array|null $noOfShots, int|array|null $fireControl = null){
         parent::__construct($startArc, $endArc, $noOfShots, $fireControl);
     }
 	
@@ -627,7 +627,7 @@ class SWFtrConcMissileLauncher extends SWFtrBallisticLauncher //this is launcher
     public $fireControl = array(2, 1, 0); // fighters, <mediums, <capitals 
         //public $animationExplosionScale = 0.15;
 	
-    function __construct(int|array $maxAmount, int|float $startArc, int|float $endArc, $noOfShots){
+    function __construct(int|array $maxAmount, int|float $startArc, int|float $endArc, int $noOfShots){
 	//appropriate icon (number of barrels)...
 	$nr = min(4, $noOfShots); //images are not unlimited
 	$this->iconPath = "starwars/mjsLightConcussion".$nr.".png";
@@ -655,7 +655,7 @@ class SWFtrConcMissile extends SWFtrMissile //this is AMMO for SWFtrConcMissileL
     	public $weaponClass = "Ballistic"; 
         //public $animationExplosionScale = 0.15;
 	
-    function __construct(int|array $startArc, int|float $endArc, int|float|array|null $noOfShots, $fireControl = null){
+    function __construct(int|array $startArc, int|float $endArc, int|float|array|null $noOfShots, int|array|null $fireControl = null){
         parent::__construct($startArc, $endArc, $noOfShots, $fireControl);
     }
 	

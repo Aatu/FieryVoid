@@ -2,7 +2,7 @@
 class HkShiningStar extends FighterFlight{
     /*Orieni Hunter-Killer - remotely controlled suicide fighter*/
     
-    function __construct($id, $userid, $name,  $slot){
+    function __construct(int $id, int $userid, string $name,  int $slot){
         parent::__construct($id, $userid, $name,  $slot);
         
         $this->pointCost = 45*6;
@@ -29,7 +29,7 @@ class HkShiningStar extends FighterFlight{
         HkControlNodeOrieni::addHKFlight($this);
     }
     
-    public function populate(){
+    public function populate(): void{
         $current = count($this->systems);
         $new = $this->flightSize;
         $toAdd = $new - $current;
@@ -52,7 +52,7 @@ class HkShiningStar extends FighterFlight{
     }//endof function populate
     
     
-    public function getInitiativebonus($gamedata){
+    public function getInitiativebonus($gamedata): int{
         $iniBonus = parent::getInitiativebonus($gamedata);
 	    $iniBonus += HkControlNodeOrieni::getIniMod($this->userid,$gamedata, $this); //Applies -50 on Turn 1 if deployed outside hangar.
         return $iniBonus;

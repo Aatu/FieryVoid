@@ -12,7 +12,7 @@ class Ammo extends Weapon
     public $hitChanceMod = 0;
     public $priority = 4;
     
-    function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc, $fireControl = null){
+    function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc, $fireControl = null){
         parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         
         if($fireControl != null){

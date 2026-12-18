@@ -2,7 +2,7 @@
 class federationFighter extends FighterFlight
 {
 
-	function __construct($id, $userid, $name,  $slot)
+	function __construct(int $id, int $userid, string $name,  int $slot)
 	{
 		parent::__construct($id, $userid, $name,  $slot);
 
@@ -23,7 +23,7 @@ class federationFighter extends FighterFlight
 		$this->populate();
 	}
 
-	public function populate()
+	public function populate(): void
 	{
 		$current = count($this->systems);
 		$new = $this->flightSize;

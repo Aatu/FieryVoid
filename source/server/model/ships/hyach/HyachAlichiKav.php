@@ -1,8 +1,8 @@
 <?php
 class HyachAlichiKav extends HeavyCombatVessel{
-    public $HyachSpecialists;
-    public $submarine = true;    
-    function __construct($id, $userid, $name,  $slot){
+    public ?ShipSystem $HyachSpecialists = null;
+    public bool $submarine = true;    
+    function __construct(int $id, int $userid, string $name,  int $slot){
         parent::__construct($id, $userid, $name,  $slot);
 
         $this->pointCost = 700;

@@ -982,7 +982,7 @@ class Shield extends ShipSystem implements DefensiveSystem{
             20=>"DamageReductionRemoved",
             25=>array("OutputReduced1", "DamageReductionRemoved"));
 
-    function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $shieldFactor, $startArc, $endArc){
+    function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $shieldFactor, int $startArc, int $endArc){
         // shieldfactor is handled as output.
         parent::__construct($armour, $maxhealth, $powerReq, $shieldFactor);
         
@@ -1078,7 +1078,7 @@ class EMShield extends Shield implements DefensiveSystem{
     public $iconPath = "shield.png";
     public bool $canOffLine = true; //usually You don't want to, but Burst Beam can force it...
 
-    function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $shieldFactor, $startArc, $endArc){
+    function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $shieldFactor, int $startArc, int $endArc){
         // shieldfactor is handled as output.
         parent::__construct($armour, $maxhealth, $powerReq, $shieldFactor, $startArc, $endArc);
     }
@@ -1170,7 +1170,7 @@ class GraviticShield extends Shield implements DefensiveSystem{
     public $iconPath = "shield.png";
     public bool $canOffLine = true;
 
-    function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $shieldFactor, $startArc, $endArc){
+    function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $shieldFactor, int $startArc, int $endArc){
         // shieldfactor is handled as output.
         parent::__construct($armour, $maxhealth, $powerReq, $shieldFactor, $startArc, $endArc);
     }
@@ -1718,7 +1718,7 @@ class Engine extends ShipSystem implements SpecialAbility {
         28=>array("EngineShorted", "OutputReduced2") 
 		);
     
-    function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $output, $boostEfficiency, $thrustused = 0 ){
+    function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $output, int $boostEfficiency, int $thrustused = 0 ){
         parent::__construct($armour, $maxhealth, $powerReq, $output );
 
         $this->thrustused = (int)$thrustused;
@@ -4039,7 +4039,7 @@ class FlagBridge extends CnC implements SpecialAbility {
     private static $cachedFlagBridges = null;
     private static $cacheKey = "";
 
-    function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $initiativeBonus = 1, $bonusType = 'Generic', $range = 60,  $worksOnFighters = false, $worksOnShips = true, $worksOnAllies = true, $worksOnlyOnBaseHull = false, $worksOnAllFactions = false) {
+    function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $initiativeBonus = 1, int|string $bonusType = 'Generic', int $range = 60,  bool $worksOnFighters = false, bool $worksOnShips = true, bool $worksOnAllies = true, string|bool $worksOnlyOnBaseHull = false, bool|array $worksOnAllFactions = false) {
         parent::__construct($armour, $maxhealth, $powerReq, 0);
         
         $this->initiativeBonus = $initiativeBonus;
@@ -4231,7 +4231,7 @@ class Thruster extends ShipSystem{
     
     protected $possibleCriticals = array(15=>"FirstThrustIgnored", 20=>"HalfEfficiency", 25=>array("FirstThrustIgnored","HalfEfficiency"));
     
-    function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $output, $direction, $thrustused = 0 ){
+    function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $output, int $direction, int $thrustused = 0 ){
         parent::__construct($armour, $maxhealth, $powerReq, $output );
          
         $this->thrustused = (int)$thrustused;
@@ -4269,7 +4269,7 @@ class InvulnerableThruster extends Thruster{
 	public bool $hideInShipWindow = true; //purely technical (unlimited thrust, untargetable, no crits) → no icon needed in ship window
 	protected bool $doCountForCombatValue = false; //don't count when estimating remaining combat value
 	
-    function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $output, $direction, $thrustused = 0 ){
+    function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $output, int $direction, int $thrustused = 0 ){
 	    parent::__construct($armour, $maxhealth, $powerReq, $output, $direction, $thrustused );
 		//use "technical" (grey) images instead of regular system (blue) ones
 		switch($this->direction){
@@ -4313,7 +4313,7 @@ class InvulnerableThruster extends Thruster{
 
 
 class GraviticThruster extends Thruster{    
-    function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $output, $direction, $thrustused = 0 ){
+    function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $output, int $direction, int $thrustused = 0 ){
         parent::__construct($armour, $maxhealth, $powerReq, $output, $direction, $thrustused);
     }
     
@@ -4350,7 +4350,7 @@ class GraviticThruster extends Thruster{
 
 class MindriderThruster extends GraviticThruster{ 
 
-    function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $output, $direction, $thrustused = 0 ){
+    function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $output, int $direction, int $thrustused = 0 ){
         parent::__construct($armour, $maxhealth, $powerReq, $output, $direction, $thrustused);
          
         $this->thrustused = (int)$thrustused;
@@ -4563,7 +4563,7 @@ class Hangar extends ShipSystem{
 	public ?array $pendingDeployStartTransfer = null; //Stage 7: deployment-phase dock payload; consumed in generateIndividualNotes. Public so DeploymentGamePhase can exempt docked flights from movement validation BEFORE notes are generated.
 	public ?array $pendingLcvDeployStartTransfer = null; //LCV deploy-dock payload from client; consumed in generateIndividualNotes. Public so DeploymentGamePhase can exempt deploy-docked LCVs from movement validation.
 
-    function __construct(int|array $armour, int|float $maxhealth, int|float|null $output = null, int $direction = 0, $hangarType = 'fighters',  $spawnableClasses = array(), $excludeFromDefaultShuttles = false, $allowedFighterClasses = array()){
+    function __construct(int|array $armour, int|float $maxhealth, int|float|null $output = null, int $direction = 0, int|string $hangarType = 'fighters',  array $spawnableClasses = array(), bool $excludeFromDefaultShuttles = false, array $allowedFighterClasses = array()){
 		if($output === null){ //if output is not explicitly indicated, assume it to be 6 per every full 6 boxes! (that's the msot typical capacity)
 			//$output = floor($maxhealth/6)*6;
 			$output = 6;
@@ -5652,7 +5652,7 @@ class FighterRail extends Hangar{
 
     // ($armour, $maxhealth = rail length in boxes, $output = launch+land budget,
     //  $direction = 0 forward, $hangarType = the rail's combat-fighter category)
-    function __construct(int|array $armour, int|float $maxhealth, int|float|null $output = null, int $direction = 0, $hangarType = 'fighters'){
+    function __construct(int|array $armour, int|float $maxhealth, int|float|null $output = null, int $direction = 0, int|string $hangarType = 'fighters'){
 		switch($maxhealth){
 			case 3: //retro
 				$this->iconPath = "FighterRail3.png";
@@ -5740,7 +5740,7 @@ class ShadowHangar extends Hangar{
 
     // ($armour, $maxhealth = bay boxes, $output = launch+land budget,
     //  $direction = launch offset, $hangarType = the ship's fighter category)
-    function __construct(int|array $armour, int|float $maxhealth, int|float|null $output = null, int $direction = 0, $hangarType = 'fighters'){
+    function __construct(int|array $armour, int|float $maxhealth, int|float|null $output = null, int $direction = 0, int|string $hangarType = 'fighters'){
         //A ShadowHangar only ever forms/launches ShadowMediumFighterFlights, so bake
         //that into spawnableClasses unconditionally — it's what game.php preloads as
         //a blueprint so performLaunch can instantiate the flight (and the client can
@@ -5918,7 +5918,7 @@ class DockingBay extends Hangar{
     const TWO_TURN_SHIP_CLASSES = array('Waymarker');
 
     //$dockableShips: phpclass => ships of that class per turn, e.g. array('Scribe' => 2, 'Pathfinder' => 1).
-    function __construct(int|array $armour, int|float $maxhealth, int|float|null $output, int $direction = 0, $dockableShips = array(), $fleetCheckCategory = ''){
+    function __construct(int|array $armour, int|float $maxhealth, int|float|null $output, int $direction = 0, int|string|array $dockableShips = array(), string|array $fleetCheckCategory = ''){
         parent::__construct($armour, $maxhealth, $output, $direction);
         $this->shipLaunchRates = array();
         foreach ((is_array($dockableShips) ? $dockableShips : array()) as $cls => $rate){
@@ -6665,7 +6665,7 @@ class JumpEngine extends Weapon{
 
 	private $preJumpValue = 0; //Will be used to store ship's Combat Value at the moment it jumped.
     
-    function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $delay, $range = 4){
+    function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $delay, int $range = 4){
         /* The first four arguments are the signature every one of the 610 ship files already
            passes, so a 5th with a default changes none of them. 0/360 arcs are passed internally:
            the engine has no firing arc, and Stage 2 projects its vortex onto a hex in any
@@ -11654,7 +11654,7 @@ class KirishiacOrbital extends ShipSystem{
 	public bool $hasSystemHitChart = true; //informational: orbital resolves hits on its own sub-chart (rolled in resolveSubHitChart)
 	public array $systemHitChart = array(); //sub-chart bands, ship-chart convention (highest d20 roll => band): 'Weapon' = paired beam, 'Self Repair' = attached repair system (Heavy), anything else = the orbital itself
 
-	private int|string|null $pairing = null;
+	private int|float|string|null $pairing = null;
 	protected $pairedWeapon= null;
 	/* KIRISHIAC_ORBITAL_REFITS_PLAN.md D8 - EVERY system mounted on this orbital, the paired
 	   weapon (or the refit that replaced it) FIRST. Without a refit this is exactly
@@ -11737,7 +11737,7 @@ class KirishiacOrbital extends ShipSystem{
 		return ($ship !== null) ? $ship->getStructureSystem($this->getStructureLocation()) : null;
 	}
 
-	function __construct(int|array $armour, int|float $maxhealth, int|float|string $orientation, int|string $pairing, $profileAdjust, $systemHitChart){ //$orientation is L, R, or C - regarding graphics,
+	function __construct(int|array $armour, int|float $maxhealth, int|float|string $orientation, int|string $pairing, int $profileAdjust, array $systemHitChart){ //$orientation is L, R, or C - regarding graphics,
 	// $profileAdjust is LEGACY and ignored: the flat defence profile is $targetProfile (class default - standard 8, Light 7, Heavy 10).
 		$this->pairing = $pairing;
 		$this->systemHitChart = $systemHitChart;
@@ -12123,7 +12123,7 @@ class KirishiacOrbital extends ShipSystem{
 		return $this->targetProfile; //flat profile replaces the ship's bearing profile on called shots (no called-shot penalty)
 	}
 
-	public function getPairing(): int|string|null{ //getter for pairing, allows to get attached/paired systems/weps
+	public function getPairing(): int|float|string|null{ //getter for pairing, allows to get attached/paired systems/weps
 			return $this->pairing;
 	}
 
@@ -12163,7 +12163,7 @@ class KirishiacOrbitalLight extends KirishiacOrbital{
 	public int $targetProfile = 7;
 	public bool $canRegenerate = false; //Light Orbitals can't regenerate when docked.	
 
-	function __construct(int|array $armour, int|float $maxhealth, int|float|string $orientation, int|string $pairing, $profileAdjust, $systemHitChart){
+	function __construct(int|array $armour, int|float $maxhealth, int|float|string $orientation, int|string $pairing, int $profileAdjust, array $systemHitChart){
 		if ( $maxhealth == 0 ) $maxhealth = 15;
 		parent::__construct($armour, $maxhealth, $orientation, $pairing, $profileAdjust, $systemHitChart);
 		$this->displayName = 'Light Orbital ' . $pairing . '';		
@@ -12212,7 +12212,7 @@ class KirishiacHeavyOrbital extends KirishiacOrbital{
 	public bool $subChartWhileDocked = true; //"any hits resolved to hitting the heavy weapon orbital use the heavy weapon orbital hit location chart as normal" - even docked; only structure results divert to the combined Structure
 	public bool $isPrimaryTargetable = true;
 
-	function __construct(int|array $armour, int|float $maxhealth, int|float|string $orientation, int|string $pairing, $profileAdjust, $systemHitChart){
+	function __construct(int|array $armour, int|float $maxhealth, int|float|string $orientation, int|string $pairing, int $profileAdjust, array $systemHitChart){
 		if ( $maxhealth == 0 ) $maxhealth = 42;
 		parent::__construct($armour, $maxhealth, $orientation, $pairing, $profileAdjust, $systemHitChart);
 		$this->displayName = 'Heavy Orbital ' . $pairing . '';
@@ -12338,14 +12338,14 @@ class KirishiacAdvGravShield extends GraviticShield{
 	public $repairPriority = 0; //deployed default; the orbital sets it again on every load
 	public ?ShipSystem $linkedOrbital = null; //set by KirishiacOrbital (D9)
 	public bool $stowed = false; //declared for D9; never set - a shield generator is never stowed
-	private int|string|null $pairing = null; //Which orbital is it paired with? (null on refit-mounted generators - forOrbital names them)
+	private int|float|string|null $pairing = null; //Which orbital is it paired with? (null on refit-mounted generators - forOrbital names them)
 
 	const ARMOUR = 2;    //R2
 	const STRUCTURE = 3; //R2 - the same for every generator, however many an orbital carries (A9)
 
 	/*$pairing names a generator built into a hull blueprint (Citadel). Kept off GraviticShield: several
 	Abbai hulls pass a stray 7th argument there, which would rename their shields.*/
-	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $shieldFactor, $startArc, $endArc, $pairing = null){
+	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $shieldFactor, int $startArc, int $endArc, int|string|null $pairing = null){
 		$this->pairing = $pairing;
 		if ($pairing !== null) $this->displayName = 'Adv. Gravitic Shield ' . $pairing;
 		parent::__construct($armour, $maxhealth, $powerReq, $shieldFactor, $startArc, $endArc);
@@ -12418,7 +12418,7 @@ class KirishiacElintModule extends ShipSystem implements SpecialAbility{
 	public $repairPriority = 0; //deployed default; the orbital sets it again on every load
 	public ?ShipSystem $linkedOrbital = null; //set by KirishiacOrbital (D9)
 	public bool $stowed = false; //declared for D9; never set - the module works while docked (R11)
-	private int|string|null $pairing = null; //Which orbital is it paired with? (null on refit-mounted modules - forOrbital names them)
+	private int|float|string|null $pairing = null; //Which orbital is it paired with? (null on refit-mounted modules - forOrbital names them)
 
 	const ARMOUR = 6;     //R12
 	const STRUCTURE = 12; //R12
@@ -12431,7 +12431,7 @@ class KirishiacElintModule extends ShipSystem implements SpecialAbility{
 		23=>"OutputReduced3",
 		27=>"OutputReduced4");
 
-	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $output, $startArc, $endArc, $pairing = null){
+	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $output, ?int $startArc, ?int $endArc, ?string $pairing = null){
 
 		$this->pairing = $pairing;
 		if ($pairing !== null) $this->displayName = 'ELINT Sensor Module ' . $pairing;    
@@ -14578,7 +14578,7 @@ by 4.
 */
 	
 	
-	function __construct(int|array $armour, int|float $maxhealth, int|float $dissipation, int $startArc, $endArc){
+	function __construct(int|array $armour, int|float $maxhealth, int|float $dissipation, int $startArc, int $endArc){
         // dissipation is handled as output.
         parent::__construct($armour, $maxhealth, 0, $dissipation);
         
@@ -15386,7 +15386,7 @@ class ThirdspaceSelfRepair extends SelfRepair{
     
     protected bool $ewBoosted = true;   
 
-	function __construct(int|array $armour, int|float $maxhealth, int|float $output, $maxBoost = 0)
+	function __construct(int|array $armour, int|float $maxhealth, int|float $output, int $maxBoost = 0)
 	{
 		//power requirement is 0, health is always defined by constructor, as is output - but they cannot be <1!
 		if ( $maxhealth <1 ) $maxhealth = 1;
@@ -15960,7 +15960,7 @@ capacitor is completely emptied.
 	); 
     
 
-    function __construct( int|array $armour, int|float $maxhealth, int|float $powerReq, int $output, $hasPetals = true  ){ //technical object, does not need typical system attributes (armor, structure...)
+    function __construct( int|array $armour, int|float $maxhealth, int|float $powerReq, int $output, int|bool $hasPetals = true  ){ //technical object, does not need typical system attributes (armor, structure...)
         parent::__construct( $armour, $maxhealth, $powerReq, $output ); //$armour, $maxhealth, $powerReq, $output	
 		$this->boostable = $hasPetals;
     }
@@ -16567,7 +16567,7 @@ class ThirdspaceShieldGenerator extends ShipSystem{
 	public $repairPriority = 9;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
     
     
-    function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $output, $maxBoost = 0, $boostEfficiency = 0){ 
+    function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $output, int $maxBoost = 0, int $boostEfficiency = 0){ 
     	$this->maxBoostLevel = $maxBoost;
     	$this->boostEfficiency = $boostEfficiency;    	
         parent::__construct($armour, $maxhealth, $powerReq, $output ); //$armour, $maxhealth, $powerReq, $output    		    
@@ -17002,7 +17002,7 @@ class MindriderHangar extends ShipSystem{
 		public $range = 5;
 		protected bool $active = false; //To track in Front End whether system was ever activate this turn during Deployment/PreOrders.				
 		
-		function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $shieldFactor, $startArc, $endArc){
+		function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $shieldFactor, int $startArc, int $endArc){
 			// shieldfactor is handled as output.
 			parent::__construct($armour, $maxhealth, $powerReq, $shieldFactor);
 			
@@ -17335,7 +17335,7 @@ class AlphaShadingField extends EMShield implements SpecialAbility, DefensiveSys
     public bool $canOffLine = true;
 	public array $specialAbilities = array("Jammer");			
 
-    function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $shieldFactor, $startArc, $endArc){
+    function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $shieldFactor, int $startArc, int $endArc){
         // shieldfactor is handled as output.
         parent::__construct($armour, $maxhealth, $powerReq, $shieldFactor, $startArc, $endArc);
     }
@@ -17389,7 +17389,7 @@ class MineControllerDEW extends ShipSystem{
     public bool $multiTargetEnabled = false; //Mirrors $mine->multiSettings (Flexible Targeting); switches allocatedRanges to per-weapon nested storage.
     public array $mineWeapons = array(); //Precomputed list of weapons {id, name, displayName, indexInGroup, label} for client UI; populated in stripForJson.
 
-    function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $range, $accuracy, $ballistic = false, $validTargets = null){
+    function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $range, int $accuracy, bool $ballistic = false, ?array $validTargets = null){
 	//maxhealth and power reqirement are fixed; left option to override with hand-written values
         if ( $maxhealth == 0 ) $maxhealth = 1;
         if ( $powerReq == 0 ) $powerReq = 0;  
@@ -20574,7 +20574,7 @@ class EnergyDrainingField extends ShipSystem implements SpecialAbility, EdfSourc
     /* Parameters: ($armour, $maxhealth, $powerReq, $radius, $variable).
        0 for maxhealth/powerReq takes the class defaults, exactly as the Walker weapons do, so a
        hull file can mount a "basic version of the system" without inventing numbers. */
-    function __construct(int|array $armour, int|float $maxhealth = 0, int|float $powerReq = 0, ?int $radius = null, $variable = false){
+    function __construct(int|array $armour, int|float $maxhealth = 0, int|float $powerReq = 0, ?int $radius = null, int|bool $variable = false){
         if ($maxhealth == 0) $maxhealth = 40;
         if ($powerReq  == 0) $powerReq  = 16;
         if ($radius === null) $radius = 5;

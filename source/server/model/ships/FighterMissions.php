@@ -52,7 +52,7 @@ class FighterMissions
 	/* May this flight fly a mission at all? Static facts of the hull only, so the answer never changes in a game.
 	   (R4 + the user's 2026-10-22 additions: drones, and every Marines-carrying craft.)
 	   ⚠️ No client mirror: an eligible flight always carries `fighterMission` in its payload (addForJson). */
-	public static function isEligible($flight){
+	public static function isEligible(BaseShip $flight): bool{
 		if (!($flight instanceof FighterFlight)) return false;
 		if ($flight instanceof Shuttle) return false;                           //default shuttles, Flyers, minesweeping shuttles
 		if (!empty($flight->remoteControl) || !empty($flight->osat) || !empty($flight->mine)) return false; //HKs, MicroSATs, mines
@@ -80,7 +80,7 @@ class FighterMissions
 
 	/* DBManager's bulk note loop: a FtrMission note is recorded on the flight and never handed to a craft. true = taken
 	   (a note on anything else is swallowed too - it was never written by saveClaim). */
-	public static function takeNote($ship, $note){
+	public static function takeNote(BaseShip $ship, IndividualNote $note): bool{
 		if ($note->notekey !== self::NOTE) return false;
 		if (!self::isEligible($ship)) return true;
 		$parts = explode(':', (string)$note->notevalue);
@@ -99,7 +99,7 @@ class FighterMissions
 	}
 
 	//The latest entry dated <= $turn ($strict: < $turn), or null.
-	private static function latest($flight, $turn, $strict = false){
+	private static function latest(BaseShip $flight, int $turn, bool $strict = false): ?array{
 		$best = null;
 		foreach ($flight->getFighterMissions() as $entry){
 			if ($strict ? ($entry['t'] >= (int)$turn) : ($entry['t'] > (int)$turn)) continue;
@@ -113,7 +113,7 @@ class FighterMissions
 	     entry dated $turn, !free  -> CHANGING: no mission effects, -60 Ini, the new mission from $turn + 1
 	     otherwise                 -> that entry's mission (and key ship, for CSP)
 	   Returns array('m' => id, 'k' => key ship id or 0, 'changing' => bool, 'to' => the mission being changed to). */
-	public static function missionOn($flight, $turn){
+	public static function missionOn(BaseShip $flight, int $turn): array{
 		$e = ($flight instanceof FighterFlight) ? self::latest($flight, $turn) : null;
 		if ($e === null) return array('m' => 'NONE', 'k' => 0, 'changing' => false, 'to' => null);
 		if ($e['t'] === (int)$turn && !$e['f']) return array('m' => 'NONE', 'k' => 0, 'changing' => true, 'to' => $e['m']);
@@ -136,27 +136,27 @@ class FighterMissions
 	}
 
 	//On the board on $turn: deployed, not in hyperspace, not docked (isDestroyed covers $removed), not destroyed.
-	public static function isOnBoard($unit, $gamedata, $turn){
+	public static function isOnBoard(BaseShip $unit, TacGamedata $gamedata, int $turn): bool{
 		if (!$unit || $unit->isDestroyed()) return false;
 		return (int)$unit->getTurnDeployed($gamedata) <= (int)$turn;
 	}
 
 	/* D7 - a CSP key ship: any unit of the flight's team on the board that is not a flight, terrain or a mine. */
-	public static function keyShipValid($flight, $key, $gamedata, $turn){
+	public static function keyShipValid(BaseShip $flight, BaseShip $key, TacGamedata $gamedata, int $turn): bool{
 		if (!$key || $key instanceof FighterFlight || $key->isTerrain() || !empty($key->mine)) return false;
 		if ($key->team != $flight->team) return false;
 		return self::isOnBoard($key, $gamedata, $turn);
 	}
 
 	//R3 / D3 - within 10 hexes of its key ship, both where they stand now; false while the key ship is not valid.
-	public static function inZone($flight, $keyId, $gamedata, $turn){
+	public static function inZone(BaseShip $flight, int $keyId, TacGamedata $gamedata, int $turn): bool{
 		$key = self::findShipLoosely($gamedata, $keyId);
 		if (!self::keyShipValid($flight, $key, $gamedata, $turn)) return false;
 		return mathlib::getDistanceHex($flight, $key) <= self::CSP_RANGE;
 	}
 
 	//TacGamedata::getShipById compares with === and a note or JSON id is not an int on every path
-	private static function findShipLoosely($gamedata, $shipId){
+	private static function findShipLoosely(TacGamedata $gamedata, int $shipId): ?BaseShip{
 		if (!$shipId) return null;
 		foreach ($gamedata->ships as $ship){
 			if ($ship->id == $shipId) return $ship;
@@ -203,7 +203,7 @@ class FighterMissions
 	   within 10 hexes of its key ship takes +5 (and wins ties). Shares the Triad's shiftIniative / tie-breaker, so
 	   classic and simultaneous movement behave as a Command Node does. $gamedata->turn is the Initial Orders turn
 	   (advance has not moved it); never branch on the phase here (arch_individual_notes_and_phase_hooks). */
-	public static function applyInitiative(TacGamedata $gamedata, DBManager $dbManager){
+	public static function applyInitiative(TacGamedata $gamedata, DBManager $dbManager): void{
 		if (!TacGamedata::$fighterMissionsPresent) return;
 		$turn = (int)$gamedata->turn;
 		$rule = $gamedata->rules ? $gamedata->rules->getRuleByName('initiativeCategories') : null;
@@ -239,14 +239,14 @@ class FighterMissions
 	/* ---------------------------------------------------------------- combat effects (§3.5) */
 
 	//"Minimum 5" - never below 1 point, and never raising an OB that is already below 1
-	private static function penalised($ob){
+	private static function penalised(int $ob): int{
 		return max(min($ob, self::OB_FLOOR), $ob - self::OB_PENALTY);
 	}
 
 	/* The shooter's offensive bonus for this shot, BEFORE the tmpsensordown / Detect Mines deductions (D5). "Ship" = any
 	   unit that is not a flight. Asked behind TacGamedata::$fighterMissionsPresent from Weapon::calculateHitBase.
 	   ⚠️ MIRROR PAIR with fighterMissions.adjustOffensiveBonus, in weaponManager.computeOEW. */
-	public static function adjustOffensiveBonus($shooter, $target, $weapon, $turn, $ob){
+	public static function adjustOffensiveBonus(BaseShip $shooter, BaseShip $target, ShipSystem $weapon, int $turn, int $ob){
 		$state = self::missionOn($shooter, $turn);
 		$atFlight = ($target instanceof FighterFlight);
 		switch ($state['m']){
@@ -263,7 +263,7 @@ class FighterMissions
 	}
 
 	//Scout Penetration: both of the TARGET flight's profiles -1. ⚠️ MIRROR PAIR with fighterMissions.profileModifier.
-	public static function profileModifier($target, $turn){
+	public static function profileModifier(BaseShip $target, int $turn): int{
 		if (!($target instanceof FighterFlight)) return 0;
 		$state = self::missionOn($target, $turn);
 		return ($state['m'] === 'SCOUT') ? self::SCOUT_PROFILE : 0;
@@ -282,7 +282,7 @@ class FighterMissions
 	/* FighterFlight::stripForJson. An ELIGIBLE flight always carries fighterMission: {h: [{t, m, k, f}]}, possibly
 	   empty, and an ineligible one never does - so isEligible needs no client mirror. Missions are always known
 	   (KS 6.12); the CSP key ship is own team only (D8) - publishing it would point at a shaded or cloaked ship. */
-	public static function addForJson($flight, $strippedShip){
+	public static function addForJson(BaseShip $flight, stdClass $strippedShip): void{
 		if (!self::isEligible($flight)) return;
 		$showKey = $flight->isRevealedToCurrentViewer() || TacGamedata::$currentGameFinished;
 		$list = array();
@@ -300,7 +300,7 @@ class FighterMissions
 	   measured it when Initial Orders closed. Reads the history as this viewer has it: an opponent's pick made in the Initial
 	   Orders still open is already masked. ⚠️ MIRROR of fighterMissions.iniativeModifier, which measures it itself when it has
 	   the key ship. */
-	public static function addZoneForJson($flight, $strippedShip, $gamedata){
+	public static function addZoneForJson(BaseShip $flight, stdClass $strippedShip, TacGamedata $gamedata): void{
 		if (!isset($strippedShip->fighterMission)) return; //ineligible
 		if ($flight->isRevealedToCurrentViewer() || TacGamedata::$currentGameFinished) return; //the key ship is in the payload
 		$turn = (int)$gamedata->turn;
@@ -314,7 +314,7 @@ class FighterMissions
 	}
 
 	//where a unit stood when this turn's Initial Orders closed: its last move of last turn, or its deployment
-	private static function startOfTurnHex($unit, $turn){
+	private static function startOfTurnHex(BaseShip $unit, int $turn): OffsetCoordinate{
 		$move = $unit->getLastTurnMovement($turn);
 		return $move ? $move->position : $unit->getHexPos();
 	}
@@ -322,7 +322,7 @@ class FighterMissions
 	/* TacGamedata::deleteHiddenData, phase 1, for a unit that is not the viewer's (the EW rule's own test): a pick made
 	   in the Initial Orders still open reaches opponents only once the phase closes, as EW does. Live path only - a
 	   replay of a past turn shows everything, correctly. Edits the load being built for this viewer, never resolved. */
-	public static function hideCurrentTurnChoice($flight, $turn){
+	public static function hideCurrentTurnChoice(BaseShip $flight, int|string $turn): void{
 		if (!($flight instanceof FighterFlight)) return;
 		$flight->dropFighterMissionsOn((int)$turn);
 	}

@@ -6,7 +6,7 @@
         public $animation = "bolt";
         public $animationColor = array(255, 102, 0); 
 
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
@@ -39,7 +39,7 @@
         public $fireControl = array(4, 4, 4); // fighters, <mediums, <capitals
         public $priority = 5; //it's medium weapon already
 
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
 	    if ( $maxhealth == 0 ) $maxhealth = 4;
             if ( $powerReq == 0 ) $powerReq = 1;
             
@@ -67,7 +67,7 @@
             $this->data["Special"] = "Can use 'Split' Firing Mode to target different enemy units.";
         }
 
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
 	    if ( $maxhealth == 0 ) $maxhealth = 8;
             if ( $powerReq == 0 ) $powerReq = 4;            
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -97,7 +97,7 @@
         public $fireControl = array(0, 4, 4); // fighters, <mediums, <capitals
 
 
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
@@ -164,7 +164,7 @@
         public $rangePenalty = 0.66;
         public $fireControl = array(5, 5, 5); // fighters, <mediums, <capitals
 
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
@@ -208,7 +208,7 @@
         public array $endArcArray = array();
         public bool $splitArcs = false; //two arcs live at once when the ctor is given a second pair - see Weapon::$startArcArray
 
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc, $startArc2 = null, $endArc2 = null){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc, int|float|string|null $startArc2 = null, ?int $endArc2 = null){
             if ( $maxhealth == 0 ) $maxhealth = 6;
             if ( $powerReq == 0 ) $powerReq = 2;
 
@@ -290,7 +290,7 @@
         public array $canSplitShotsArray = array(1=>false, 2=>true );           
 
 
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
 		if ( $maxhealth == 0 ) $maxhealth = 8;
 		if ( $powerReq == 0 ) $powerReq = 4;
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -358,7 +358,7 @@
         public $rangePenalty = 1;
         public $fireControl = array(2, 3, 4); // fighters, <mediums, <capitals
 
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
 			if ( $maxhealth == 0 ) $maxhealth = 6;
 			if ( $powerReq == 0 ) $powerReq = 2;
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -396,7 +396,7 @@
         public $firingModes = array( 1 => "Raking");
         
         
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
@@ -434,7 +434,7 @@
         public $weaponClass = "Particle";
         public $firingModes = array( 1 => "Raking");
         
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
@@ -472,7 +472,7 @@
         public $weaponClass = "Particle";
         public $firingModes = array( 1 => "Raking");
         
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
@@ -518,7 +518,7 @@
         private $sustainedTarget = array(); //To track for next turn which ship was fired at in Sustained Mode and whether it was hit.
         private $sustainedSystemsHit = array(); //For tracking systems that were hit and how much armour they should be reduced by following turn if hit again. 
 
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
@@ -728,7 +728,7 @@
         private int|float $shotsFiredSoFar = 0;    
        
         
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc, $baseGuns = 1){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc, int|float|string $baseGuns = 1){
             $this->guns = $baseGuns; //Mine version needs to manually set 2 as it can't boost.
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
@@ -966,7 +966,7 @@
         private bool $previousHit = true;
         
         
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
@@ -1146,7 +1146,7 @@
 		public $firingModes = array( 1 => "Melt"); 
         private int|float $damageToRepeat = 0;
         
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);   	    
 			if (!isset($this->data["Special"])) {
 				$this->data["Special"] = '';
@@ -1405,7 +1405,7 @@
         public $fireControl = array(-1, 2, 3); // fighters, <mediums, <capitals
 
 
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
@@ -1439,7 +1439,7 @@
         public $fireControl = array(1, 2, 3); // fighters, <mediums, <capitals
 
 
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
@@ -1468,7 +1468,7 @@
         public $fireControl = array(3, 2, 2); // fighters, <mediums, <capitals
 
 
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
@@ -1535,7 +1535,7 @@
         public $damageType = "Standard"; 
         public $weaponClass = "Particle";
         
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
             //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ){
                 $maxhealth = 4;
@@ -1578,7 +1578,7 @@
         public $damageType = "Standard"; 
         public $weaponClass = "Particle";
         
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
             //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ){
                 $maxhealth = 4;
@@ -1626,7 +1626,7 @@
 
 	    private bool $firedThisTurn = false; //to avoid re-rolling criticals!
 
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
             //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ){
                 $maxhealth = 8;
@@ -1762,7 +1762,7 @@
         public $fireControl = array(-2, 1, 3); // fighters, <mediums, <capitals
         public $priority = 6;
         
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
             if ( $maxhealth == 0 ) $maxhealth = 12;
             if ( $powerReq == 0 ) $powerReq = 5;
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -1798,7 +1798,7 @@ Nonetheless two copies of Particle Projector lines now exist in FV, in customNex
         public $rangePenalty = 1;
         public $fireControl = array(1, 2, 2); // fighters, <mediums, <capitals
 
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
             if ( $maxhealth == 0 ) $maxhealth = 6;
             if ( $powerReq == 0 ) $powerReq = 1;		
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -1829,7 +1829,7 @@ Nonetheless two copies of Particle Projector lines now exist in FV, in customNex
         public $fireControl = array(-1, 2, 3); // fighters, <mediums, <capitals
         public $priority = 6;
         
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
             if ( $maxhealth == 0 ) $maxhealth = 8;
             if ( $powerReq == 0 ) $powerReq = 3;
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -1862,7 +1862,7 @@ Nonetheless two copies of Particle Projector lines now exist in FV, in customNex
         public $fireControl = array(3, 2, 2); // fighters, <mediums, <capitals
         public $priority = 4;
         
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
             if ( $maxhealth == 0 ) $maxhealth = 3;
             if ( $powerReq == 0 ) $powerReq = 1;
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -1903,7 +1903,7 @@ class PentagonArray extends Raking{
     private bool $targetedFighters = false; //tracks if fighters were targetd for damage roll.
     private array $fighterArmourIgnored = array(); //Tracks armour already dealt with when doing pulse damage to fighters
 
-	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
 		if ( $maxhealth == 0 ) $maxhealth = 8;
 		if ( $powerReq == 0 ) $powerReq = 5;
 		parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -2162,7 +2162,7 @@ class ParticleAccelerator extends Raking{
 			}
 		}
 
-		function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){ //maxhealth and power reqirement are fixed; left option to override with hand-written values
+		function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){ //maxhealth and power reqirement are fixed; left option to override with hand-written values
 			if ( $maxhealth == 0 ) $maxhealth = 8;
 			if ( $powerReq == 0 ) $powerReq = 8;
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -2277,7 +2277,7 @@ class BoltAccelerator extends Raking{
 			}
     }
 
-		function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){ //maxhealth and power reqirement are fixed; left option to override with hand-written values
+		function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){ //maxhealth and power reqirement are fixed; left option to override with hand-written values
 			if ( $maxhealth == 0 ) $maxhealth = 9;
 			if ( $powerReq == 0 ) $powerReq = 7;
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -2462,7 +2462,7 @@ class LightParticleAccelerator extends LinkedWeapon{
         public $fireControl = array(2, 2, 1); // fighters, <mediums, <capitals
 
 
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
         if ( $maxhealth == 0 ) $maxhealth = 3;
 		if ( $powerReq == 0 ) $powerReq = 1;
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -2525,7 +2525,7 @@ class TelekineticCutter extends Raking{
     public $canSplitShots = false; //Allows Firing Mode 2 to split shots.
     public array $canSplitShotsArray = array(1=>false, 2=>true );        
         
-	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
 		if ( $maxhealth == 0 ) $maxhealth = 12;
 		if ( $powerReq == 0 ) $powerReq = 4;
 		parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -2882,7 +2882,7 @@ class MinorThoughtPulsar extends LinkedWeapon{
         public array $endArcArray = array();
         public bool $splitArcs = false; //two arcs live at once when the ctor is given a second pair - see Weapon::$startArcArray
 
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc, $startArc2 = null, $endArc2 = null){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc, int|float|string|null $startArc2 = null, $endArc2 = null){
             if ( $maxhealth == 0 ) $maxhealth = 16;
             if ( $powerReq == 0 ) $powerReq = 7;
 
@@ -2927,7 +2927,7 @@ class MinorThoughtPulsar extends LinkedWeapon{
 		public $firingModes = array( 1 => "Melt"); 
         private int|float $damageToRepeat = 0;
         
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);   	    
 			if (!isset($this->data["Special"])) {
 				$this->data["Special"] = '';

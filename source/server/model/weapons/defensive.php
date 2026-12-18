@@ -105,7 +105,7 @@
             parent::setSystemDataWindow($turn);
         }
 
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc, $mine = false){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc, $mine = false){
             parent::__construct(
                 $armour, $maxhealth, $powerReq, $startArc, $endArc, $this->output);
 			if($mine) $this->onMine = true;	
@@ -205,7 +205,7 @@
         public $weaponClass = "Particle";
 		protected bool $canShootMines = true; //marker to let weapons that normally can't shoot MCVs to shoot mines.        
         
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
@@ -263,7 +263,7 @@
             $this->data["Special"] = "Can intercept fire directed at other ships, as long as Sentinel Defense is between firing unit and target and has firing unit in arc.";
         }
 
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
@@ -374,7 +374,7 @@
 			}
         }
           
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
 	    if ($maxhealth == 0) $maxhealth = 6;
 	    if ($powerReq == 0) $powerReq = 2;
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc, $this->output);
@@ -423,7 +423,7 @@
     public $damageType = "Standard"; 
     public $weaponClass = "Electromagnetic";
         
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 	    
@@ -510,7 +510,7 @@
             $this->data["Special"] .= "<br>Only one interdictor can be applied to any incoming shot, including ballistics.";
         }
                 
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
 		        //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ) $maxhealth = 4;
             if ( $powerReq == 0 ) $powerReq = 1;
@@ -882,7 +882,7 @@ class ThirdspaceShield extends Shield implements DefensiveSystem { //defensive v
 		public int|string $side = '';//Required for prioritising a shield using Generator Presets.
 		protected bool $survivesStructureDestruction = true;
 
-	    function __construct(int|array $armor, int|float $startHealth, int|float $rating, int $startArc, $endArc, $side = 'F'){ //parameters: $armor, $startHealth, $Rating, $arc from/to - F/A/L/R suggests whether to use left or right graphics
+	    function __construct(int|array $armor, int|float $startHealth, int|float $rating, int $startArc, int $endArc, string $side = 'F'){ //parameters: $armor, $startHealth, $Rating, $arc from/to - F/A/L/R suggests whether to use left or right graphics
 			$this->iconPath = 'ThirdspaceShield' . $side . '.png';
 			parent::__construct($armor, $startHealth, 0, $rating, $startArc, $endArc);
 			$this->blueprintRating = $rating; //pristine; phasing reduction derived from crits
@@ -1194,7 +1194,7 @@ class ThoughtShield extends Shield implements DefensiveSystem {
 		public $blueprintRating = 0;     //original rating from the blueprint, before any phasing reduction
 		public $blueprintMaxhealth = 0;  //original max capacity from the blueprint, before any phasing reduction
 
-	    function __construct(int|array $armor, int|float $startHealth, int|float $rating, int $startArc, $endArc, $side = 'F'){ //parameters: $armor, $startHealth, $Rating, $arc from/to - F/A/L/R suggests whether to use left or right graphics
+	    function __construct(int|array $armor, int|float $startHealth, int|float $rating, int $startArc, int $endArc, string $side = 'F'){ //parameters: $armor, $startHealth, $Rating, $arc from/to - F/A/L/R suggests whether to use left or right graphics
 			$this->iconPath = 'ThirdspaceShield' . $side . '.png';
 			parent::__construct($armor, $startHealth, 0, $rating, $startArc, $endArc);
 			//rating not currently used.

@@ -11,6 +11,7 @@
  *   - parameters: the method's own calls AND every ancestor declaration must have evidence and be edited in the
  *     same run (a parent left untyped would make a typed child narrower, a fatal error); each declaration gets the
  *     union of its own and its ancestors' evidence, so children are never narrower than parents;
+ *     constructors are exempt (PHP does not check their signatures against the parent's): their own evidence only;
  *   - returns: the method and every override below it must have evidence (or all be void); each gets the union of
  *     its subtree, so children are never wider; a body that can end without a return value is not typed;
  *     return values whose kind shows in the code (return null; return -array_sum(..); return $a . $b; ...) are
@@ -369,7 +370,7 @@ foreach ($decl as $id => $d) {
             if ($dk === false) continue;
             $kinds = $d['ev']['params'][$i] ?? [];
             $ok = (bool)$kinds;
-            foreach ($anc as $a) {
+            foreach ($mlc === '__construct' ? [] : $anc as $a) { // constructors are exempt from signature compatibility: own evidence only
                 $ap = $a['node']->params[$i] ?? null;
                 if (!$isTarget($a['file']) || $a['ev'] === null || $a['abstract'] || $a['iface'] || $a['external']
                     || $ap === null || $ap->type !== null || $ap->byRef || $ap->variadic || defaultKind($ap->default) === false

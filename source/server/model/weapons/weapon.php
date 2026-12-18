@@ -374,7 +374,7 @@ class Weapon extends ShipSystem
 	public $repairPriority = 5;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
     
 
-    function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc, $output = 0)
+    function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc, int|float|string $output = 0)
     {
         parent::__construct($armour, $maxhealth, $powerReq, $output);
 

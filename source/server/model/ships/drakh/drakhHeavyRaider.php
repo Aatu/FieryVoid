@@ -2,7 +2,7 @@
 class DrakhHeavyRaider extends LCV{
 	/*Drakh Heavy Raider LCV*/
 	/*no EW restrictions*/
-    function __construct($id, $userid, $name,  $slot){
+    function __construct(int $id, int $userid, string $name,  int $slot){
         parent::__construct($id, $userid, $name,  $slot);
         
 	$this->pointCost = 340;
@@ -78,7 +78,7 @@ class DrakhHeavyRaider extends LCV{
     }
 	
 	
-        public function getInitiativebonus($gamedata){
+        public function getInitiativebonus($gamedata): int{
 	    $iniBonus = parent::getInitiativebonus($gamedata);
             //may be boosted by  Raider Controller...
 	    $iniBonus += DrakhRaiderController::getIniBonus($this, $gamedata);

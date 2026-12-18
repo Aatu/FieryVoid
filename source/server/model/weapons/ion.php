@@ -66,7 +66,7 @@ class IonCannon extends Raking{
 
         public $firingModes = array( 1 => "Raking");  
     
-    function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc)
+    function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc)
     {
         parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
     }
@@ -103,7 +103,7 @@ class ImprovedIonCannon extends Raking{
 
         public $firingModes = array( 1 => "Raking");
     
-    function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc)
+    function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc)
     {
         parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
     }
@@ -253,7 +253,7 @@ class ImprovedIonCannon extends Raking{
         public $damageType = "Raking"; 
         public $weaponClass = "Ion"; 
     
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
             //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ) $maxhealth = 6;
             if ( $powerReq == 0 ) $powerReq = 4;
@@ -303,7 +303,7 @@ class ImprovedIonCannon extends Raking{
         public $weaponClass = "Ion"; 
         
         public $fireControl = array(2, 2, 2); // fighters, <mediums, <capitals
-        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
             //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ) $maxhealth = 4;
             if ( $powerReq == 0 ) $powerReq = 4;

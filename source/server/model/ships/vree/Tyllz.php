@@ -6,9 +6,9 @@ class Tyllz extends StarBaseSixSections
 	//same way - six "Outer Structure" blocks in a ring - so it takes the same rule: a
 	//breached block does not destroy the systems shown in it.
 	//See $systemsSurviveStructureLoss on BaseShip (ShipClasses.php).
-	protected $systemsSurviveStructureLoss = true;
+	protected bool $systemsSurviveStructureLoss = true;
 
-	function __construct($id, $userid, $name,  $slot){
+	function __construct(int $id, int $userid, string $name,  int $slot){
 		parent::__construct($id, $userid, $name,  $slot);
 
 		$this->pointCost = 3500;

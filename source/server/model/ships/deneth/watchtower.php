@@ -1,7 +1,7 @@
 <?php
 class Watchtower extends SmallStarBaseFourSections{ 
 /*Base: outer side section arcs should only be 120° arcs*/
-	function __construct($id, $userid, $name,  $slot){
+	function __construct(int $id, int $userid, string $name,  int $slot){
 		parent::__construct($id, $userid, $name,  $slot);
 		$this->pointCost = 925;
 		$this->faction = "Deneth Tribes";
@@ -83,7 +83,7 @@ class Watchtower extends SmallStarBaseFourSections{
 	
 	
         //Watchtower has atypical arcs, for a base!
-	public function getLocations(){        
+	public function getLocations(): array{        
             $locs = array();
 		
             $locs[] = array("loc" => 1, "min" => 300, "max" => 60, "profile" => $this->forwardDefense);

@@ -52,7 +52,7 @@ class AbbaiShieldProjector extends Weapon implements DefensiveSystem{
 	private static $shieldProjected = array();	//To track and prevent multiple Shield Projectors applying to same target.	
 	 
 	 
-    function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc, $shieldFactor){
+    function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc, int|float|string $shieldFactor){
 		if ( $maxhealth == 0 ) $maxhealth = 9;
         if ( $powerReq == 0 ) $powerReq = 0;                           
         parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -269,7 +269,7 @@ class ShieldReinforcement extends Weapon{
 	private static $shieldReinforced = array();	//To track and prevent multiple Shield Projectors applying to same target.	
 	 
 	 
-    function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc, $shieldFactor){
+    function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc, int|float|string $shieldFactor){
 		if ( $maxhealth == 0 ) $maxhealth = 9;
         if ( $powerReq == 0 ) $powerReq = 0;                           
         parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -556,7 +556,7 @@ class ShadeModulator extends Weapon{
 	private	array $orderThisTurn = array(); //For Combat Logs entries
 	private array $firedAlready = array(); //Prevent multiple firings at same ship for same mode.	 
 	 
-    function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc, $output){
+    function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc, int|float|string $output){
 		if ( $maxhealth == 0 ) $maxhealth = 9;
         if ( $powerReq == 0 ) $powerReq = 0;                           
         parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -1318,7 +1318,7 @@ class GraviticAugmenter extends Weapon  implements SpecialAbility{
 	public $displayName = "Gravitic Augmenter";
 	public $iconPath = "GraviticAugmenter.png";
 
-	private int|string|null $pairing = null;	//Which orbital is it paired with? (Mastership Augmenter orbitals)
+	private int|float|string|null $pairing = null;	//Which orbital is it paired with? (Mastership Augmenter orbitals)
 	public ?ShipSystem $linkedOrbital = null; //set by KirishiacOrbital::addOrbitalWeapon - null on standalone mounts (Lordship/Kingship carry beams)
 
 	//"Standard" (not "Raking") so the 0-damage Mode-3 shot still reaches onDamagedSystem to rotate
@@ -1403,7 +1403,7 @@ class GraviticAugmenter extends Weapon  implements SpecialAbility{
 		self::$alreadyShifted = array();
 	}
 
-    function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc, $pairing = null){
+    function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc, int|float|string|null $pairing = null){
 		if ( $maxhealth == 0 ) $maxhealth = 12;
         if ( $powerReq == 0 ) $powerReq = 7;
         parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -1838,7 +1838,7 @@ class FlareGenerator extends Weapon implements DefensiveSystem {
     //Defensive system flag
     public bool $defensiveSystem = true;
 
-    function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc) {
+    function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc) {
         if ($maxhealth == 0) $maxhealth = 12;
         if ($powerReq == 0) $powerReq = 6;
         //360 degree arc

@@ -45,7 +45,7 @@ class AmmoDirectWeapon extends Weapon{
 	public $rangePenaltyArray = array(); 		
 		
     //ATYPICAL constructor: takes ammo magazine class and (optionally) information about being fitted to stable platform
-	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc, $magazine, $base=false)
+	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc, $magazine, bool $base=false)
 	{
 		//VERY IMPORTANT: fill $ammoClassesArray (cannot be done as constants!
 		//classes representing POTENTIALLY available ammo - so firing modes are always shown in the same order
@@ -284,7 +284,7 @@ class AmmoHeavyRailGun extends AmmoDirectWeapon{
     public $rangePenalty = 0.33;
 	protected $basicFC = array(-3, 2, 2); // fighters, <mediums, <capitals
 	
-	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc, $magazine)
+	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc, $magazine)
 	{
 		if ( $maxhealth == 0 ) $maxhealth = 12;
             	if ( $powerReq == 0 ) $powerReq = 9;
@@ -327,7 +327,7 @@ class AmmoMediumRailGun extends AmmoDirectWeapon{
     public $rangePenalty = 0.5;
 	protected $basicFC = array(-3, 2, 2); // fighters, <mediums, <capitals
 	
-	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc, $magazine)
+	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc, $magazine)
 	{
 		if ( $maxhealth == 0 ) $maxhealth = 9;
             	if ( $powerReq == 0 ) $powerReq = 6;
@@ -369,7 +369,7 @@ class AmmoLightRailGun extends AmmoDirectWeapon{
     public $rangePenalty = 1;
 	protected $basicFC = array(3, 2, 0); // fighters, <mediums, <capitals
 	
-	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc, $magazine)
+	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc, $magazine)
 	{
 		if ( $maxhealth == 0 ) $maxhealth = 6;
             	if ( $powerReq == 0 ) $powerReq = 3;
