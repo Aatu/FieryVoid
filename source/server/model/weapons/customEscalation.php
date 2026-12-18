@@ -213,7 +213,7 @@ class EWParticleLance extends Raking{
         public int|float $animationExplosionScale = 0.10;
         public int|float $animationWidth = 1.5;
         public int|float $animationWidth2 = 0.2;
-		public $guns = 3;
+		public int|float $guns = 3;
 
         public int|float $intercept = 1;
         public int|float|null $loadingtime = 1;
@@ -359,15 +359,15 @@ class EWHeavyGatlingLaser extends Pulse{
         public int|float $intercept = 2;
 
         public int|float|null $loadingtime = 1;
-        public $shots = 2;
-        public $defaultShots = 2;
+        public int|float|null $shots = 2;
+        public int|float $defaultShots = 2;
 
         public int|float $rangePenalty = 1.5;
         public array $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
 
         public string $damageType = "Standard"; 
         public string $weaponClass = "Laser";
-        private $damagebonus = 0;  
+        private int|float $damagebonus = 0;  
         
         function __construct(int $startArc, int $endArc, int $damagebonus, int $nrOfShots = 2){
             $this->damagebonus = $damagebonus;
@@ -423,15 +423,15 @@ class EWHeavyGatlingLaser extends Pulse{
         public int $priority = 3;
 
         public int|float|null $loadingtime = 1;
-        public $shots = 2;
-        public $defaultShots = 2;
+        public int|float|null $shots = 2;
+        public int|float $defaultShots = 2;
 
         public int|float $rangePenalty = 2;
         public array $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
 
         public string $damageType = "Standard"; 
         public string $weaponClass = "Laser"; 
-        private $damagebonus = 0; 
+        private int|float $damagebonus = 0; 
         
         function __construct(int $startArc, int $endArc, int $damagebonus, int $nrOfShots = 2){
             $this->damagebonus = $damagebonus;
@@ -684,7 +684,7 @@ class EWHeavyGatlingLaser extends Pulse{
 		public int $trailLength = 10;
         public int $priority = 4;
         public int|float|null $loadingtime = 1;
-        public $guns = 2;
+        public int|float $guns = 2;
         public bool $uninterceptable = true; //just so nothing tries to actually intercept this weapon
         
         public int|float $rangePenalty = 1.0; //-1 / hex
@@ -880,12 +880,12 @@ class EWHeavyGatlingLaser extends Pulse{
         public int|float $intercept = 1;
 
         public int|float|null $loadingtime = 1;
-        public $shots = 1;
-        public $defaultShots = 1;
+        public int|float|null $shots = 1;
+        public int|float $defaultShots = 1;
 
         public int|float $rangePenalty = 2;
         public array $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
-        private $damagebonus = 0;
+        private int|float $damagebonus = 0;
 
         public string $damageType = "Standard"; 
         public string $weaponClass = "Plasma"; 
@@ -938,12 +938,12 @@ class EWHeavyGatlingLaser extends Pulse{
     	public int|float $rangeDamagePenalty = 1;
 
         public int|float|null $loadingtime = 1;
-        public $shots = 2;
-        public $defaultShots = 2;
+        public int|float|null $shots = 2;
+        public int|float $defaultShots = 2;
 
         public int|float $rangePenalty = 2;
         public array $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
-        private $damagebonus = 0;
+        private int|float $damagebonus = 0;
 
         public string $damageType = "Standard"; 
         public string $weaponClass = "Plasma"; 
@@ -992,7 +992,7 @@ class EWPointPlasmaGun extends Plasma{
     	public int $trailLength = 10;
         public int $priority = 4;
     	public int|float $rangeDamagePenalty = 1;
-        public $guns = 2;
+        public int|float $guns = 2;
 
         public int|float $intercept = 2;
 //		public $ballisticIntercept = true;
@@ -1034,7 +1034,7 @@ class EWHeavyPointPlasmaGun extends Plasma{
     	public int $trailLength = 20;
         public int $priority = 5;		
     	public int|float $rangeDamagePenalty = 1;
-        public $guns = 2;
+        public int|float $guns = 2;
 
         public int|float $intercept = 2;
 //		public $ballisticIntercept = true;
@@ -1077,7 +1077,7 @@ class EWHeavyPlasmaGun extends Plasma{
     	public int $trailLength = 15;
         public int $priority = 5;		
     	public int|float $rangeDamagePenalty = 1;
-        public $guns = 1;
+        public int|float $guns = 1;
 
         public int|float|null $loadingtime = 3;
 			
@@ -1219,7 +1219,7 @@ class EWRocketLauncher extends Torpedo{
         public bool $useOEW = true; //torpedo
         public bool $ballistic = true; //missile
         public int|float $range = 15;
-		public $guns = 1;
+		public int|float $guns = 1;
         
         public int|float|null $loadingtime = 1; // 1 turn
         public int|float $rangePenalty = 0;
@@ -1269,7 +1269,7 @@ class EWRangedRocketLauncher extends Torpedo{
         public bool $useOEW = true; //torpedo
         public bool $ballistic = true; //missile
         public int|float $range = 30;
-		public $guns = 1;
+		public int|float $guns = 1;
         
         public int|float|null $loadingtime = 1; // 1 turn
         public int|float $rangePenalty = 0;
@@ -1318,7 +1318,7 @@ class EWDualRocketLauncher extends Torpedo{
         public bool $useOEW = true; //torpedo
         public bool $ballistic = true; //missile
         public int|float $range = 15;
-		public $guns = 2;
+		public int|float $guns = 2;
         
         public int|float|null $loadingtime = 1; // 1 turn
         public int|float $rangePenalty = 0;
@@ -1367,7 +1367,7 @@ class EWRangedDualRocketLauncher extends Torpedo{
         public bool $useOEW = true; //torpedo
         public bool $ballistic = true; //missile
         public int|float $range = 30;
-		public $guns = 2;
+		public int|float $guns = 2;
         
         public int|float|null $loadingtime = 1; // 1 turn
         public int|float $rangePenalty = 0;
@@ -1776,14 +1776,14 @@ class EWGraviticTractingRod extends Weapon implements SpecialAbility {
     public array $animationColor = array(102, 255, 00);	
     public int|float $animationExplosionScale = 1.0; //single hex explosion
     public int $priority = 1; 
-	public $hextarget = false; //Toggle to switch between hexTarget and normalTarget modes
+	public bool $hextarget = false; //Toggle to switch between hexTarget and normalTarget modes
 	public bool $hidetarget = true;   
 	public array $specialAbilities = array("PreFiring");
 	public int|bool|null $specialAbilityValue = true; //so it is actually recognized as special ability!  		
 	public string $damageType = "Standard"; //irrelevant, really
 	public string $weaponClass = "Gravitic";
 	public bool $uninterceptable = true; //although I don't think a weapon exists that could intercept it...
-	public $doNotIntercept = true; //although I don't think a weapon exists that could intercept it...
+	public bool $doNotIntercept = true; //although I don't think a weapon exists that could intercept it...
 	public int|float|null $loadingtime = 3;
     public int|float $rangePenalty = 2;
     public bool $canTargetAll = true; //Allows weapon to target allies AND enemies, pass to Front End in strpForJson()	
@@ -2387,12 +2387,12 @@ class EWFlakBattery extends Weapon {
     public bool $noProjectile = true;
 
     public bool $ballistic = false;
-    public $hextarget = true;
+    public bool $hextarget = true;
     public bool $hidetarget = false;
     public int $priority = 1;
 
     public bool $uninterceptable = true;
-    public $doNotIntercept = true;
+    public bool $doNotIntercept = true;
 	public bool $canInterceptUninterceptable = true; //able to intercept shots that are normally uninterceptable, eg. Lasers
     public bool $useOEW = false;
         		

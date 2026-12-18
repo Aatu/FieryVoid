@@ -338,7 +338,7 @@ class FireOrder{
     public $firingMode;
     public $needed;
     public $rolled;
-    public $shots;
+    public int|float|null $shots = null;
     public $shotshit;
     public int|float|null $intercepted = null;
     public $x;
@@ -394,7 +394,7 @@ class FireOrder{
         $firingmode, 
         int|float $needed = 0, 
         int|float $rolled = 0, 
-        int|float $shots = 1, 
+        int|float|null $shots = 1, 
         int $shotshit = 0, 
         int|float|null $intercepted = 0, 
         int|float|string|null $x = 0, 
@@ -459,7 +459,7 @@ class Ballistic{
     public $targetid;
     public ?int $shooterid = null;
     public ?int $weaponid = null;
-    public $shots;
+    public int|float|null $shots = null;
         
     function __construct(int $id, int $fireid, array $position, $facing, ?array $targetpos, int $targetid, int $shooterid, int $weaponid, int $shots){
         $this->id = (int)$id;

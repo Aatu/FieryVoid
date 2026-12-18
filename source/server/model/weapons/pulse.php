@@ -334,7 +334,7 @@ class QuadPulsar extends Pulse{
         public int|float $intercept = 2;
 
         public int|float|null $loadingtime = 1;
-    	public $normalload = 2;
+    	public int|float|null $normalload = 2;
 
         public int|float $rangePenalty = 1;
         public array $fireControl = array(2, 3, 4); // fighters, <mediums, <capitals
@@ -413,12 +413,12 @@ class QuadPulsar extends Pulse{
         public int|float $intercept = 2;
 
         public int|float|null $loadingtime = 1;
-        public $shots = 2;
-        public $defaultShots = 2;
+        public int|float|null $shots = 2;
+        public int|float $defaultShots = 2;
 
         public int|float $rangePenalty = 2;
         public array $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
-        private $damagebonus = 0;
+        private int|float $damagebonus = 0;
 	    
 	    public string $damageType = "Standard"; 
 	    public string $weaponClass = "Particle"; 
@@ -463,11 +463,11 @@ class QuadPulsar extends Pulse{
         public string $animation = "bolt";	    
         public array $animationColor = array(190, 75, 20);
 
-        public $guns = 3; //always 3, completely separate (not Pulse!) shots
+        public int|float $guns = 3; //always 3, completely separate (not Pulse!) shots
         public int|float $maxpulses = 3;
         public int|float $grouping = 0;
         public int|float|null $loadingtime = 2;
-        public $normalload = 2;
+        public int|float|null $normalload = 2;
 		public array $firingModes = array(
 			1 => "Normal",
             2 => "Split"
@@ -544,10 +544,10 @@ class QuadPulsar extends Pulse{
         public $animationColor =  array(175, 225, 175);
         public $trailColor = array(110, 225, 110);
 	*/
-		public $guns = 1; //multiplied to d6 at firing
+		public int|float $guns = 1; //multiplied to d6 at firing
 	     
         public int|float|null $loadingtime = 1;
-        public $normalload = 1;	    
+        public int|float|null $normalload = 1;	    
         public int $priority = 3; //very light weapon
         	    
         public int|float $intercept = 2; //as it should be, but here they CAN combine vs same shot!
@@ -860,7 +860,7 @@ class PulseAccelerator extends Pulse{
 	public int $priority = 5; 
 
 	public int|float|null $loadingtime = 1;
-	public $normalload = 3;
+	public int|float|null $normalload = 3;
 
 	public int|float $rangePenalty = 0.33; //-1/3 hexes
 	public array $fireControl = array(1, 3, 4);
@@ -1035,7 +1035,7 @@ class PulseAccelerator extends Pulse{
         public int|float $maxpulses = 3;
         public int|float $grouping = 0;
         public int|float|null $loadingtime = 1;
-        public $normalload = 1;
+        public int|float|null $normalload = 1;
 	    
         public int $priority = 4;    
         public int|float $intercept = 2; //should be 3, but then intercept should be like a Pulse weapon - just once... call this a compromise!
@@ -1103,7 +1103,7 @@ class UltraPulseCannon extends Pulse{
     public string $weaponClass = "Particle"; //(first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!
 	public int|float $intercept = 6; //intercept rating -1
     public int|float|null $loadingtime = 1;
-    public $normalload = 1;
+    public int|float|null $normalload = 1;
     public int|float $rangePenalty = 0.25;    
     public array $rangePenaltyArray = array(1=>0.25, 2=>0.33, 3=>0.5);   	      
     	
@@ -1344,7 +1344,7 @@ class ChromaticPulseDriver extends Pulse {
     public array $damageTypeArray = array(1 => "Pulse", 2 => "Standard");
 
     public int|float|null $loadingtime = 1;                 //may fire from one turn of charge...
-    public $normalload  = 2;                 //...but keeps charging to a heavier profile
+    public int|float|null $normalload  = 2;                 //...but keeps charging to a heavier profile
     public int $priority    = 5;                 //UNCONFIRMED - the inherited Pulse default
 
     /* Identical on both charge rows of the control sheet - read the class comment before moving
@@ -1380,7 +1380,7 @@ class ChromaticPulseDriver extends Pulse {
 
     /* Turns of charge this weapon is resolving at, clamped into the rows the sheet describes.
        Never below 1: a weapon able to fire at all has at least the first row. */
-    public function getChargeLevel(): int|array{
+    public function getChargeLevel(): int|float|array|null{
         $level = (int)$this->turnsloaded;
         $max   = max(array_keys($this->chargeProfile));
         if ($level > $this->normalload) $level = $this->normalload;

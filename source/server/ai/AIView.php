@@ -36,7 +36,7 @@ class AIView
     public bool $ballistics = false;
 
     private ?array $blocked = null;             //blockedHexes, or an empty array
-    private $shots = array();     //cache: "shooter:weapon:mode:target" => shot or false
+    private array $shots = array();     //cache: "shooter:weapon:mode:target" => shot or false
     private array $threat = array();    //cache: enemy id => expected damage it can deal
     private array $why = array();       //cache: the same key as $shots => why there is no shot ('arc', 'range', ...)
     private ?string $refusal = null;

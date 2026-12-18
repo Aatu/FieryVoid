@@ -392,12 +392,12 @@ class GraviticBolt extends Gravitic
 
         public int|float $intercept = 2;
         public int|float|null $loadingtime = 1;
-        public $shots = 2;
-        public $defaultShots = 2;
+        public int|float|null $shots = 2;
+        public int|float $defaultShots = 2;
 
         public int|float $rangePenalty = 2;
         public array $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
-        private $damagebonus = 0;
+        private int|float $damagebonus = 0;
         
         public int $priority = 4; //fixed 7 damage is more or less equivalent of standard d6+4
 
@@ -430,12 +430,12 @@ class GraviticBolt extends Gravitic
 	    
         public int|float $intercept = 2;
         public int|float|null $loadingtime = 1;
-        public $shots = 2;
-        public $defaultShots = 2;
+        public int|float|null $shots = 2;
+        public int|float $defaultShots = 2;
 
         public int|float $rangePenalty = 2;
         public array $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
-        private $damagebonus = 0;
+        private int|float $damagebonus = 0;
         
         public int $priority = 3; //definitely light!
 
@@ -889,7 +889,7 @@ class GraviticShifter extends Weapon implements SpecialAbility{
 	public string $damageType = "Standard"; //irrelevant, really
 	public string $weaponClass = "Gravitic";
 	public bool $uninterceptable = true; //although I don't think a weapon exists that could intercept it...
-	public $doNotIntercept = true; //although I don't think a weapon exists that could intercept it...
+	public bool $doNotIntercept = true; //although I don't think a weapon exists that could intercept it...
 	public int|float|null $loadingtime = 3;
     public int|float $rangePenalty = 1;
     public bool $canTargetAll = true; //Allows weapon to target allies AND enemies, pass to Front End in strpForJson()
@@ -1021,14 +1021,14 @@ class GravityNet extends Weapon implements SpecialAbility{
     public array $animationColor = array(102, 255, 00);	
     public int|float $animationExplosionScale = 1.0; //single hex explosion
     public int $priority = 1; 
-	public $hextarget = false; //Toggle to switch between hexTarget and normalTarget modes
+	public bool $hextarget = false; //Toggle to switch between hexTarget and normalTarget modes
 	public bool $hidetarget = true;   
 	public array $specialAbilities = array("PreFiring", "alliedEW");
 	public int|bool|null $specialAbilityValue = true; //so it is actually recognized as special ability!  		
 	public string $damageType = "Standard"; //irrelevant, really
 	public string $weaponClass = "Gravitic";
 	public bool $uninterceptable = true; //although I don't think a weapon exists that could intercept it...
-	public $doNotIntercept = true; //although I don't think a weapon exists that could intercept it...
+	public bool $doNotIntercept = true; //although I don't think a weapon exists that could intercept it...
 	public int|float|null $loadingtime = 2;
     public int|float $rangePenalty = 1;
     public bool $canTargetAll = true; //Allows weapon to target allies AND enemies, pass to Front End in strpForJson()	
@@ -1292,7 +1292,7 @@ class HypergravitonBlaster extends Weapon {
         public int|bool $boostable = true;
         public $boostEfficiency = 0;//Weapon is boosted by Thrust, not power.  Handled in Front-End in getRemainingEngineThrust
         public int|float|null $loadingtime = 1;
-        public $normalload = 2;
+        public int|float|null $normalload = 2;
         public int $priority = 7;
 		
         public int|float $rangePenalty = 0.25;
@@ -2344,12 +2344,12 @@ class GraviticMine extends Weapon{
     protected bool $noCollateral = true;
     //public $noPrimaryHits = true; //To replicate flash with no collateral 
 	public string $weaponClass = "Gravitic";
-	public $hextarget = true;
+	public bool $hextarget = true;
 	public bool $hidetarget = true;
 	public bool $revealAfterPreFire = true; //Mine detonates at end of phase 5; reveal target to opponents from phase 3 onward.
 	public bool $ballistic = true;
 	public bool $uninterceptable = true;
-	public $doNotIntercept = true; //just in case
+	public bool $doNotIntercept = true; //just in case
 	public int $priority = 1;
 	public int|float $range = 40;
 	public int|float|null $loadingtime = 2;

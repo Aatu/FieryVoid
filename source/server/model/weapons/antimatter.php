@@ -352,8 +352,8 @@ class AntiprotonGun extends AntimatterWeapon{
 		public int $priority = 4;
 
 		public int|float|null $loadingtime = 1;
-		public $shots = 2;
-		public $defaultShots = 2;
+		public int|float|null $shots = 2;
+		public int|float $defaultShots = 2;
 
 		public int|float $rangePenalty = 2;
 		public array $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
@@ -391,7 +391,7 @@ class AntiprotonGun extends AntimatterWeapon{
         public int|float $animationExplosionScale = 0.35; //this is borderline heavy weapon in its own right...               
         public int|float|null $loadingtime = 2;
 		public int $priority = 6;
-		public $shots = 1;		
+		public int|float|null $shots = 1;		
             
         public int|float $rangePenalty = 2;
         public array $fireControl = array(0, 0, 0); // fighters, <=mediums, <=capitals 
@@ -423,7 +423,7 @@ class AntiprotonGun extends AntimatterWeapon{
         public int|float $animationExplosionScale = 0.35; //this is borderline heavy weapon in its own right...                
         public int|float|null $loadingtime = 2;
 		public int $priority = 6;
-		public $shots = 1;		
+		public int|float|null $shots = 1;		
             
         public int|float $rangePenalty = 2;
         public array $fireControl = array(0, 0, 0); // fighters, <=mediums, <=capitals 
@@ -551,8 +551,8 @@ class AntiprotonGun extends AntimatterWeapon{
 		
 		public int|float $range = 10;
         public array $rangeArray = array(1=>10, 2=>0, 3=>0); //range is unlimited for AMCannon, but limited for Shredder
-		public $hextarget = true;
-		public $hextargetArray = array(1=>true, 2=>false, 3=>false);
+		public bool $hextarget = true;
+		public array $hextargetArray = array(1=>true, 2=>false, 3=>false);
 		
 		
 		public int $calledShotMod = 0; //Shredder shots vs fighters are technically called shots, but shouldn't be penalized as such; other modes don't allow called shots

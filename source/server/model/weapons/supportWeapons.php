@@ -11,7 +11,7 @@ class AbbaiShieldProjector extends Weapon implements DefensiveSystem{
 	public string $weaponClass = "Support";
 
 	public bool $uninterceptable = true; 
-	public $doNotIntercept = true;
+	public bool $doNotIntercept = true;
 	public int $priority = 1;
 		
     public bool $useOEW = false;	
@@ -228,7 +228,7 @@ class ShieldReinforcement extends Weapon{
 	public string $weaponClass = "Support";
 
 	public bool $uninterceptable = true; 
-	public $doNotIntercept = true;
+	public bool $doNotIntercept = true;
 	public int $priority = 1;
 		
     public bool $useOEW = false;	
@@ -506,7 +506,7 @@ class ShadeModulator extends Weapon{
 	public string $weaponClass = "Support";
 
 	public bool $uninterceptable = true; 
-	public $doNotIntercept = true;
+	public bool $doNotIntercept = true;
 	public int $priority = 1;
 		
     public bool $useOEW = false;	
@@ -547,8 +547,8 @@ class ShadeModulator extends Weapon{
 	protected bool $canTargetAllies = true; //To allow front end to target allies.
 	protected array $canTargetAlliesArray = array(1 => false, 2=> true, 3=> false, 4=> true); //To allow front end to target allies.
 
-	public $hextarget = true;
-	public $hextargetArray = array(1 => true, 2=> false, 3=> true, 4=> false);
+	public bool $hextarget = true;
+	public array $hextargetArray = array(1 => true, 2=> false, 3=> true, 4=> false);
 	public bool $canSplitShots = true;	
 	protected bool $multiModeSplit = true;
 
@@ -768,10 +768,10 @@ class TransverseDrive extends Weapon implements SpecialAbility, DefensiveSystem{
 	
 	public string $damageType = "Standard"; //irrelevant, really
 	public string $weaponClass = "Particle";
-	public $hextarget = true;
+	public bool $hextarget = true;
 	public bool $hidetarget = false;
 	public bool $uninterceptable = true; //although I don't think a weapon exists that could intercept it...
-	public $doNotIntercept = true; //although I don't think a weapon exists that could intercept it...
+	public bool $doNotIntercept = true; //although I don't think a weapon exists that could intercept it...
 	public int $priority = 1;
 	public int $factionAge = 3;//Ancient weapon, which sometimes has consequences!
 	
@@ -1336,7 +1336,7 @@ class GraviticAugmenter extends Weapon  implements SpecialAbility{
 	public array $specialAbilities = array("PreFiring", "alliedEW");
 	public int|bool|null $specialAbilityValue = true; //so it is actually recognized as special ability!  
 	public bool $uninterceptable = true; 
-	public $doNotIntercept = true;
+	public bool $doNotIntercept = true;
 	public int $priority = 1;
 		
     public bool $useOEW = false;
@@ -1377,8 +1377,8 @@ class GraviticAugmenter extends Weapon  implements SpecialAbility{
 	protected bool $canTargetAllies = false; //To allow front end to target allies.
 	protected array $canTargetAlliesArray = array(1 => false, 2=> true, 3=> true); //To allow front end to target allies.
 
-	public $hextarget = true;
-	public $hextargetArray = array(1 => true, 2=> false, 3=> false);
+	public bool $hextarget = true;
+	public array $hextargetArray = array(1 => true, 2=> false, 3=> false);
 	public bool $preFires = true;	
 	//public $canSplitShots = true;	
 	//protected $multiModeSplit = true;
@@ -1825,8 +1825,8 @@ class FlareGenerator extends Weapon implements DefensiveSystem {
     public bool $autoFireOnly = false;
     public array $autoFireOnlyArray = array(1 => false, 2 => true);
 
-    public $hextarget = false;
-    public $hextargetArray = array(1 => false, 2 => true);
+    public bool $hextarget = false;
+    public array $hextargetArray = array(1 => false, 2 => true);
     public bool $hidetarget = false;
 
     //Passive EM shield strength (always-on when powered, not in Mode 2 flare turn)

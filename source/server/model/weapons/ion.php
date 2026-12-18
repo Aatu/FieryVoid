@@ -18,7 +18,7 @@ class IonBolt extends Weapon{
     public int $priority = 6; //very heavy fighter weapon... even if borderline!
 
     public int|float|null $loadingtime = 2;
-    public $shots = 1;
+    public int|float|null $shots = 1;
 
     public int|float $rangePenalty = 1;
     public array $fireControl = array(-4, 0, 0); // fighters, <mediums, <capitals 
@@ -56,7 +56,7 @@ class IonCannon extends Raking{
     
     public int|float $intercept = 1;
     public int|float|null $loadingtime = 2;
-    public $shots = 1;
+    public int|float|null $shots = 1;
 
     public int|float $rangePenalty = 0.25;
     public array $fireControl = array(0, 2, 2); // fighters, <mediums, <capitals 
@@ -93,7 +93,7 @@ class ImprovedIonCannon extends Raking{
     public int $priority = 8;
 
     public int|float|null $loadingtime = 2;
-    public $shots = 1;
+    public int|float|null $shots = 1;
 
     public int|float $rangePenalty = 0.25;
     public array $fireControl = array(0, 2, 2); // fighters, <mediums, <capitals 
@@ -133,8 +133,8 @@ class ImprovedIonCannon extends Raking{
         public int $priority = 3; //rather light weapons!
         public int|float $intercept = 0; //Lasers cannot intercept!
         public int|float|null $loadingtime = 1;
-        public $shots = 2;
-        public $defaultShots = 2;
+        public int|float|null $shots = 2;
+        public int|float $defaultShots = 2;
         public int|float $rangePenalty = 2;
         public array $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
         public bool $uninterceptable = true;//not-interceptable weapon - described as Ion+Laser originally
@@ -191,8 +191,8 @@ class ImprovedIonCannon extends Raking{
         public int $priority = 5; //rather heavy weapons!
         public int|float $intercept = 0; //Lasers cannot intercept!
         public int|float|null $loadingtime = 2; //RoF 1/2turns
-        public $shots = 2;
-        public $defaultShots = 2;
+        public int|float|null $shots = 2;
+        public int|float $defaultShots = 2;
         public int|float $rangePenalty = 2;
         public array $fireControl = array(-3, 0, 0); // fighters, <mediums, <capitals
 		public bool $exclusive = true; //exclusive weapon
@@ -297,7 +297,7 @@ class ImprovedIonCannon extends Raking{
         public int|float|null $loadingtime = 1;
         public int|float $intercept = 2;
         public int|float $rangePenalty = 1;
-        public $guns = 2;
+        public int|float $guns = 2;
         
         public string $damageType = "Standard"; 
         public string $weaponClass = "Ion"; 

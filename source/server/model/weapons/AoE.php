@@ -4,7 +4,7 @@ class AoE extends Weapon
 { //directly tailored for EMine, really - not a generic base class
     public string $damageType = "Flash";
     public string $weaponClass = "Ballistic";
-	public $hextarget = true;
+	public bool $hextarget = true;
     public array $fireControl = array(null, null, null); // fighters, <mediums, <capitals     
 
     function __construct(int|float $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc)
@@ -159,7 +159,7 @@ public function calculateHit($gamedata, $fireOrder){
         public int|float $range = 50;
         public int|float|null $loadingtime = 2;
         public bool $ballistic = true;
-        public $hextarget = true;
+        public bool $hextarget = true;
         public bool $hidetarget = true;
         
         public bool $flashDamage = true;
@@ -227,7 +227,7 @@ class LightEnergyMine extends AoE{
         public int|float $range = 25;
         public int|float|null $loadingtime = 2;
         public bool $ballistic = true;
-        public $hextarget = true;
+        public bool $hextarget = true;
         public bool $hidetarget = true;
         
         public bool $flashDamage = true;
@@ -290,7 +290,7 @@ class CaptorMine extends Weapon{
     public bool $canOffLine = false;
     public array $fireControl = array(0, 0, 0); //MODIFIER for weapon fire control!        
     public string $damageType = 'Standard';//mode of dealing damage
-    public $doNotIntercept = false; //for attacks that are not subject to interception at all - like fields and ramming
+    public bool $doNotIntercept = false; //for attacks that are not subject to interception at all - like fields and ramming
     public bool $uninterceptable = false;
     public int $priority = 6;
     public int $priorityAF = 5;
@@ -595,11 +595,11 @@ class ProximityMine extends Weapon implements SpecialAbility{
     public bool $isTargetable = false; //cannot be targeted ever!  
 	public array $specialAbilities = array("PreFiring"); 
 	public int|bool|null $specialAbilityValue = true; //so it is actually recognized as special ability! 
-    public $doNotIntercept = true;
+    public bool $doNotIntercept = true;
     public bool $uninterceptable = true;             
     public int|float|null $loadingtime = 1;
     public bool $preFires = false; //Will be marked true by Command Controller
-    public $hextarget = false; //Actually yes.
+    public bool $hextarget = false; //Actually yes.
     public bool $hidetarget = true;
     public bool $canTargetAll = true;
     public bool $canOffLine = false;
@@ -1099,7 +1099,7 @@ class EnergyDrainingMine extends AoE {
     public int|float $range       = 150;
 
     public bool $ballistic  = true;
-    public $hextarget  = true;
+    public bool $hextarget  = true;
     public bool $hidetarget = true;                //as EnergyMine: the aim point is not shown to the enemy
     public int $priority   = 1;                   //resolves with the rest of the mine family
     public int|float $intercept  = 0;                   //hextarget weapons are uninterceptable anyway
@@ -1109,10 +1109,10 @@ class EnergyDrainingMine extends AoE {
        number - see $reloadInterval - because raising loadingtime would mean a crippled launcher
        needed two mines in store before it counted as loaded at all. */
     public int|float|null $loadingtime = 1;
-    public $normalload  = 3;
-    public $shots        = 3;                 //overwritten per instance in onConstructed()
-    public $defaultShots = 1;                 //one mine per declared shot
-    public $guns         = 1;
+    public int|float|null $normalload  = 3;
+    public int|float|null $shots        = 3;                 //overwritten per instance in onConstructed()
+    public int|float $defaultShots = 1;                 //one mine per declared shot
+    public int|float $guns         = 1;
 
     public bool $canSplitShots    = true;          //"the full complement need not be launched"
     public int $maxVariableShots = 3;             //client hint; the server clamps against turnsloaded

@@ -88,7 +88,7 @@ class Weapon extends ShipSystem
     public bool $splitArcs = false;
     public bool $overloadable = false;
 
-    public $normalload = 0;
+    public int|float|null $normalload = 0;
     /* "This weapon deliberately opens the battle with LESS than getNormalLoad()" - set by the
        classes that override getStartLoading() to seed a partial charge, and read only by
        getStartLoadingForShip() below, which is what lets the Wanderer's copies ignore it (3.10e).
@@ -104,7 +104,7 @@ class Weapon extends ShipSystem
     public int $extraoverloadshots = 0;
     public array $extraoverloadshotsArray = array();
 
-    public $doNotIntercept = false; //for attacks that are not subject to interception at all - like fields and ramming
+    public bool $doNotIntercept = false; //for attacks that are not subject to interception at all - like fields and ramming
     public array $doNotInterceptArray = array(); //for attacks that are not subject to interception at all - like fields and ramming
     public bool $uninterceptable = false;
     public array $uninterceptableArray = array();
@@ -148,9 +148,9 @@ class Weapon extends ShipSystem
     public bool $ignoresLoS = false;
     public bool $canModesIntercept = false;	//Some missile launchers can have Interceptor missiles. variable for Front End so it knows to use weapon-specific function to search for intercept rating across firing modes e.g. Interceptor Missile on missile launcher.
 		
-    public $shots = 1;
+    public int|float|null $shots = 1;
     public array $shotsArray = array();
-    public $defaultShots = 1;
+    public int|float $defaultShots = 1;
     public array $defaultShotsArray = array();
 
     public int $rof = 1; 
@@ -158,7 +158,7 @@ class Weapon extends ShipSystem
 
     public int|float $grouping = 0;
     public array $groupingArray = array();
-    public $guns = 1;
+    public int|float $guns = 1;
     public array $gunsArray = array();
 
     // Used to indicate a parent in case of dualWeapons
@@ -209,8 +209,8 @@ class Weapon extends ShipSystem
     public bool $doOverkill = false; //opposite of $noOverkill - allows Piercing shots to overkill (eg. Shadow Heavy Molecular Slicer Beam has such ability)
     public bool $ballistic = false; //this is a ballistic weapon, not direct fire
     public bool $ballisticIntercept = false; //can intercept, but only ballistics
-    public $hextarget = false; //this weapon is targeted on hex, not unit
-   	public $hextargetArray = array(); //For AntimatterShredder
+    public bool $hextarget = false; //this weapon is targeted on hex, not unit
+   	public array $hextargetArray = array(); //For AntimatterShredder
    	protected bool $noTargetHexIcon = false;
 
 	/* A shot at an ATTACHED breaching pod normally also lands an automatic hit on the host
@@ -237,7 +237,7 @@ class Weapon extends ShipSystem
 	public bool $ignoreJinking = false;//weapon ignores jinking completely (at the moment Antimatter Shredder does so)
 	public array $ignoreJinkingArray = array();
 
-    public $minDamage;
+    public int|float|array|null $minDamage = null;
     public int|float|null $maxDamage = null;
     public array $minDamageArray = array();
     public array $maxDamageArray = array();

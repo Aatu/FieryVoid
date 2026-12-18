@@ -56,7 +56,7 @@
         public ?string $name = "quadParticleBeam";
         public int|string|null $displayName = "Quad Particle Beam";
 	   public  ?string $iconPath = "quadParticleBeam.png";
-        public $guns = 4;
+        public int|float $guns = 4;
 
         public array $firingModes = array( 1 => "Normal", 2=> "Split");
         public bool $canSplitShots = false; //Allows Firing Mode 2 to split shots.
@@ -190,7 +190,7 @@
         public int|float $intercept = 2;
 
         public int|float|null $loadingtime = 1;
-        public $guns = 2;
+        public int|float $guns = 2;
         protected int $originalGuns = 2; //starting number of guns, before any GunLost crits; used to gate the "both guns lost = destroyed" check
         public int $priority = 4;
 
@@ -274,7 +274,7 @@
         public int|float $intercept = 2;
 
         public int|float|null $loadingtime = 1;
-        public $guns = 2;
+        public int|float $guns = 2;
         protected int $originalGuns = 2; //starting number of guns, before any GunLost crits; used to gate the "both guns lost = destroyed" check
         public int $priority = 6;
 
@@ -348,7 +348,7 @@
         public string $animation = "bolt";
         public ?string $iconPath = "HeavyParticleBeam.png";        
 
-        public $guns = 1; //main difference - single mount
+        public int|float $guns = 1; //main difference - single mount
 
         public int|float $intercept = 2;
 
@@ -1078,13 +1078,13 @@
         public int|float $intercept = 2;
 
         public int|float|null $loadingtime = 1;
-        public $shots = 2;
-        public $defaultShots = 2;
+        public int|float|null $shots = 2;
+        public int|float $defaultShots = 2;
 	public int $priority = 3; //correct for d6+2 and lighter
 
         public int|float $rangePenalty = 2;
         public array $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
-        private $damagebonus = 0;
+        private int|float $damagebonus = 0;
         
         public string $damageType = "Standard"; 
         public string $weaponClass = "Particle";         
@@ -1279,13 +1279,13 @@
         public int|float $intercept = 2;
 
         public int|float|null $loadingtime = 1;
-        public $shots = 2;
-        public $defaultShots = 2;
+        public int|float|null $shots = 2;
+        public int|float $defaultShots = 2;
 		public int $priority = 3;
 
         public int|float $rangePenalty = 2;
         public array $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
-        private $damagebonus = 0;
+        private int|float $damagebonus = 0;
         
         public string $damageType = "Standard"; 
         public string $weaponClass = "Particle"; 
@@ -1344,12 +1344,12 @@
         public int|float $intercept = 2;
 
         public int|float|null $loadingtime = 1;
-        public $shots = 2;
-        public $defaultShots = 2;
+        public int|float|null $shots = 2;
+        public int|float $defaultShots = 2;
 
         public int|float $rangePenalty = 2;
         public array $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
-        private $damagebonus = 0;
+        private int|float $damagebonus = 0;
 
         public string $damageType = "Standard"; 
         public string $weaponClass = "Particle"; 
@@ -1608,7 +1608,7 @@
         public int $priority = 4;
 
         public int|float|null $loadingtime = 1;
-        public $guns = 4;
+        public int|float $guns = 4;
         protected int $originalGuns = 4; //starting number of guns, before any GunLost crits; used to gate the "all guns lost = destroyed" check
         public int|float $rangePenalty = 2;
         public array $fireControl = array(6, 5, 4); // fighters, <mediums, <capitals
@@ -2142,7 +2142,7 @@ class ParticleAccelerator extends Raking{
 		public int $priority = 8; //light Raking		
 		
         public int|float|null $loadingtime = 1;
-		public $normalload = 2;
+		public int|float|null $normalload = 2;
 		
         public int|float $rangePenalty = 0.5;
         public array $fireControl = array(2, 4, 4);
@@ -2239,7 +2239,7 @@ class BoltAccelerator extends Raking{
 		public int $priority = 8; //light Raking		
 		
         public int|float|null $loadingtime = 1;
-		public $normalload = 3;
+		public int|float|null $normalload = 3;
 		
         public int|float $rangePenalty = 0.33;
         public array $fireControl = array(1, 3, 5);
@@ -2361,11 +2361,11 @@ class LightParticleAccelerator extends LinkedWeapon{
         */
 		
         public int|float|null $loadingtime = 1;
-		public $normalload = 2;
+		public int|float|null $normalload = 2;
 		
         public array $loadingtimeArray = array(1=>1, 2=>2);
-		public $shots = 2;
-		public $defaultShots = 2;
+		public int|float|null $shots = 2;
+		public int|float $defaultShots = 2;
 		public int|float $intercept = 2;
 		public $firingMode = 1;
 		public array $firingModes = array(1 =>'Standard', 2=>'Charged');
@@ -2514,7 +2514,7 @@ class TelekineticCutter extends Raking{
     public int|float $intercept = 4;
     public int|float|null $loadingtime = 1;
     public int $priority = 6;
-    public $guns = 2;
+    public int|float $guns = 2;
     
     public int|float $rangePenalty = 0.33;
     public array $fireControl = array(4, 4, 4); // fighters, <mediums, <capitals
@@ -2558,7 +2558,7 @@ class MinorThoughtPulsar extends LinkedWeapon{
 
     public int|float $intercept = 1; //weapon can (..probably...) intercept at default rules... probably intended as a single shot of -2/-3 - but in FV these shots are separate, so that's a lot of separate -1s
     public int|float|null $loadingtime = 1;
-	public $guns = 2;
+	public int|float $guns = 2;
 
     public int|float $rangePenalty = 2; //-2/hex
     public array $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
@@ -2869,7 +2869,7 @@ class MinorThoughtPulsar extends LinkedWeapon{
         public int|float $intercept = 4;
 
         public int|float|null $loadingtime = 1;
-        public $guns = 2;
+        public int|float $guns = 2;
         public int $priority = 6;
 
         public int|float $rangePenalty = 0.33;

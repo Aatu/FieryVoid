@@ -381,6 +381,10 @@ $treeOf = []; // lc => [tree lc list, tree lc set] (the unknown-receiver rule be
 foreach ($static->props as $id => $list) {
     [$c, $name] = explode('::', $id);
     foreach ($c === '*' ? array_keys($classes) : [$c] as $lc) {
+        if ($c !== '*' && !isset($classes[$lc]['props'][$name]) && !getenv('ST_NO_DECL_JOIN')) { // batch 25: a write through $this in a
+            // subclass that inherits the property joins the declaring class's evidence (evidence is keyed by declaring class)
+            foreach (ancestors($classes, $lc) as $a) if (isset($classes[$a]['props'][$name])) { $lc = $a; break; }
+        }
         $pid = ($classes[$lc]['name'] ?? '') . '::$' . $name;
         if (!isset($pev[$pid])) continue;
         if ($c === '*' && !isset($treeOf[$lc])) {

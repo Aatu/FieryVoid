@@ -11,7 +11,7 @@
         public int|float $intercept = 2;
 
         public int|float|null $loadingtime = 1;
-        public $guns = 4;
+        public int|float $guns = 4;
         public int $priority = 4;
 
         public int|float $rangePenalty = 2;
@@ -1204,11 +1204,11 @@ class NeutronBlaster extends Weapon{
   	public array $gunsArray = array(1=>1, 2=>1, 3=>1); // mode 1: fires twice per blaster (uncombined); modes 2/3: single combined shot
  
 	//technical variables for combined shot
-	public $isCombined = false;
-	public $alreadyConsidered = false;
+	public bool $isCombined = false;
+	public bool $alreadyConsidered = false;
 	
 	public int|float|null $loadingtime = 1;
-	public $normalload = 3; //lets $turnsloaded climb as high as 3, so Mode 3's 3-turn cooldown can be checked
+	public int|float|null $normalload = 3; //lets $turnsloaded climb as high as 3, so Mode 3's 3-turn cooldown can be checked
 	
 	public bool $uninterceptable = true; //Neutron Blaster is uninterceptable
 	public int|float $intercept = 3; //intercept rating -3
@@ -1516,7 +1516,7 @@ class NeutronBeam extends Laser{
         public array $animationColor = array(98, 127, 82); 
         
         public int|float|null $loadingtime = 2;
-		public $normalload = 3;
+		public int|float|null $normalload = 3;
 		public int $raking = 15;
 		public int $priority = 8; //heavy Raking	
 
@@ -1678,7 +1678,7 @@ class PlasmaArray extends Plasma{
     	public int $trailLength = 20;
         public int $priority = 5;		
     	public int|float $rangeDamagePenalty = 0.5;
-        public $guns = 2;
+        public int|float $guns = 2;
 
 		public int $factionAge = 3; //Ancient
 

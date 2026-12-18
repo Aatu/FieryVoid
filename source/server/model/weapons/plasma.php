@@ -46,7 +46,7 @@ class Plasma extends Weapon{
 		public int|float $rangeDamagePenalty = 1;
         
         public int|float|null $loadingtime = 1;
-		public $normalload = 3;
+		public int|float|null $normalload = 3;
 		
         public int|float $rangePenalty = 1;
         public array $fireControl = array(-4, 1, 3); // fighters, <=mediums, <=capitals 
@@ -335,8 +335,8 @@ class PairedPlasmaBlaster extends LinkedWeapon{
 	public int $priority = 4; //eqivalent of d6+3, on account of armor piercing properties of Plasma
 
 	public int|float|null $loadingtime = 1;
-	public $shots = 2;
-	public $defaultShots = 2;
+	public int|float|null $shots = 2;
+	public int|float $defaultShots = 2;
 
 	public int|float $rangePenalty = 2;
 	public array $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
@@ -412,8 +412,8 @@ class RogolonLtPlasmaGun extends LinkedWeapon{
     public int|string|null $displayName = "Light Plasma Gun";
     public array $animationColor = array(75, 250, 90); //...it's not inheriting from Plasma, so needs to have proper color declared	
     public int|float|null $loadingtime = 1;
-    public $shots = 2;
-    public $defaultShots = 2;
+    public int|float|null $shots = 2;
+    public int|float $defaultShots = 2;
     public int|float $rangePenalty = 2;
     public array $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
     public int|float $rangeDamagePenalty = 1;
@@ -469,8 +469,8 @@ class RogolonLtPlasmaCannon extends LinkedWeapon{
 
     public int|float $intercept = 0; //no interception for this weapon!
     public int|float|null $loadingtime = 2;
-    public $shots = 1;
-    public $defaultShots = 1;
+    public int|float|null $shots = 1;
+    public int|float $defaultShots = 1;
     public int|float $rangePenalty = 1;
     public array $fireControl = array(-5, 0, 0); // fighters, <mediums, <capitals
     public int|float $rangeDamagePenalty = 0.5; //-1/2 hexes!
@@ -516,10 +516,10 @@ class LightPlasmaAccelerator extends LinkedWeapon{
         public array $priorityArray = array(1=>5, 2=>6); //even standard shot can deal high damage due to being Plasma; charged shot is devastating
         
         public int|float|null $loadingtime = 1;
-		public $normalload = 2;
+		public int|float|null $normalload = 2;
         public array $loadingtimeArray = array(1=>1, 2=>2);
-		public $shots = 2;
-		public $defaultShots = 2;
+		public int|float|null $shots = 2;
+		public int|float $defaultShots = 2;
 		
 		public array $firingModes = array(1 =>'Standard', 2=>'Charged');
 		public int|float $rangePenalty = 2; //-2/hex in both modes
@@ -768,8 +768,8 @@ class LightPlasmaBolterFighter extends LinkedWeapon{
 
   	public int|float $intercept = 0; //actually this weapon probably SHOULD have interception after all! I don't think so, no other plasma fighter weapon does!
 	public int|float|null $loadingtime = 1;
-	public $shots = 2;
-    public $defaultShots = 2;
+	public int|float|null $shots = 2;
+    public int|float $defaultShots = 2;
     public int|float $rangePenalty = 2;
     public array $fireControl = array(0, 0, 0);
     
@@ -976,11 +976,11 @@ class PlasmaBlast extends Weapon{
         public string $animationExplosionType = "AoE";
 
         public bool $ballistic = false;
-        public $hextarget = false; //for technical reasons this proved hard to do
+        public bool $hextarget = false; //for technical reasons this proved hard to do
         public bool $hidetarget = false;
         public int $priority = 1; //to show effect quickly
         public bool $uninterceptable = true; //just so nothing tries to actually intercept this weapon
-        public $doNotIntercept = true; //do not intercept this weapon, period
+        public bool $doNotIntercept = true; //do not intercept this weapon, period
 		public bool $canInterceptUninterceptable = true; //able to intercept shots that are normally uninterceptable, eg. Lasers
 	
         public bool $useOEW = false; //not important, really	    
@@ -1172,7 +1172,7 @@ class PakmaraPlasmaWeb extends Weapon implements DefensiveSystem{
 	public bool $noProjectile = true; //Marker for front end to make projectile invisible for weapons that shouldn't have one.  
 
     public bool $ballistic = false;
-    public $hextarget = true;
+    public bool $hextarget = true;
     public bool $hidetarget = false;
 
 	public int $factionAge = 4; //Primordial
@@ -1188,7 +1188,7 @@ class PakmaraPlasmaWeb extends Weapon implements DefensiveSystem{
  	public array $priorityArray = array(1=>1, 2=>2);        
                 
     public bool $uninterceptable = true; //just so nothing tries to actually intercept this weapon
-    public $doNotIntercept = true; //do not intercept this weapon, period
+    public bool $doNotIntercept = true; //do not intercept this weapon, period
 	public bool $canInterceptUninterceptable = true; //able to intercept shots that are normally uninterceptable, eg. Lasers
     public bool $useOEW = false; //not important, really
         		
@@ -1816,7 +1816,7 @@ class HyperplasmaCutter extends Weapon{
 	public array $animationColor = array(200, 60, 220);
 
 	public int|float|null $loadingtime = 1;
-	public $normalload = 2;
+	public int|float|null $normalload = 2;
 	public int $raking = 15;
 	public int|float $rangeDamagePenalty = 0.33;
 	public int|float $rangePenalty = 0.33;
@@ -2541,7 +2541,7 @@ class FuserArray extends Plasma{
 	public int $factionAge = 4;//Ancient weapon, which sometimes has consequences!
 		        
     public int|float|null $loadingtime = 1;			
-    public $guns = 2;
+    public int|float $guns = 2;
     protected int $originalGuns = 2; //starting number of guns, before any GunLost crits; used to gate the "both guns lost = destroyed" check
 
     public int|float $rangePenalty = 0.33;

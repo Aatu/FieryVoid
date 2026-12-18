@@ -82,9 +82,9 @@
         public int|string|null $displayName = "Ballistic Torpedo";
         public int|float $range = 25;
         public int|float|null $loadingtime = 1;
-        public $shots = 6;
-        public $defaultShots = 1;
-        public $normalload = 6;
+        public int|float|null $shots = 6;
+        public int|float $defaultShots = 1;
+        public int|float|null $normalload = 6;
         
         public array $fireControl = array(0, 3, 4); // fighters, <mediums, <capitals 
         
@@ -308,9 +308,9 @@
         public int|string|null $displayName = "Phased Gravitic Torpedo";
         public int|float $range = 50;
         public int|float|null $loadingtime = 1;
-        public $shots = 9;
-        public $defaultShots = 1;
-        public $normalload = 9;
+        public int|float|null $shots = 9;
+        public int|float $defaultShots = 1;
+        public int|float|null $normalload = 9;
         public int|float $grouping = 15; //+1 per 15%        
         public array $fireControl = array(3, 4, 5); // fighters, <mediums, <capitals
 
@@ -1079,7 +1079,7 @@ class LimpetBoreTorpedoBase extends LimpetBoreTorpedo{
         public string $damageType = "Standard"; 
 
 		public int|float|null $loadingtime = 1;
-		public $normalload = 2;        
+		public int|float|null $normalload = 2;        
 		public bool $hidetarget = true;
 		
 		public $firingMode = 1;	

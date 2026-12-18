@@ -206,7 +206,7 @@ class TrekPhaseCannon extends TrekPhaserBase{
 		public int $priorityAF = 6; //count as moderately strong vs fighters
 		
         public int|float|null $loadingtime = 1;
-		public $normalload = 2;
+		public int|float|null $normalload = 2;
 		
         public int|float $rangePenalty = 0.5;
         public array $fireControl = array(2, 2, 2);
@@ -297,7 +297,7 @@ class TrekHvyPhaseCannon extends TrekPhaserBase{
 		public int $priorityAF = 5; //count as strong vs fighters
 		
         public int|float|null $loadingtime = 2;
-		public $normalload = 3;
+		public int|float|null $normalload = 3;
 		
         public int|float $rangePenalty = 0.33;
         public array $fireControl = array(0, 2, 3);
@@ -474,7 +474,7 @@ class TrekPhaser extends TrekPhaserBase{
 		public int $priorityAF = 6; //count as moderately strong vs fighters
 		
         public int|float|null $loadingtime = 1;
-		public $normalload = 2;
+		public int|float|null $normalload = 2;
 		
         public int|float $rangePenalty = 0.5;
         public array $fireControl = array(3, 3, 3);
@@ -1588,13 +1588,13 @@ class TrekShieldFtr extends ShipSystem{
         public int|float $intercept = 2;
 
         public int|float|null $loadingtime = 1;
-        public $shots = 2;
-        public $defaultShots = 2;
+        public int|float|null $shots = 2;
+        public int|float $defaultShots = 2;
 		public int $priority = 3; //correct for d6+2 and lighter
 
         public int|float $rangePenalty = 2;
         public array $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
-        private $damagebonus = 0;
+        private int|float $damagebonus = 0;
         
         public string $damageType = "Standard"; 
         public string $weaponClass = "Particle";         
@@ -1650,14 +1650,14 @@ class TrekShieldFtr extends ShipSystem{
 
         public int|float|null $loadingtime = 2;
         public int $raking = 6;
-        public $shots = 2;
-        public $defaultShots = 2;
+        public int|float|null $shots = 2;
+        public int|float $defaultShots = 2;
 		public int $priority = 8; //Raking weapon
         public int|float $intercept = 2;
 
         public int|float $rangePenalty = 1.5; //-3 per 2 hexes
         public array $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
-        private $damagebonus = 0;
+        private int|float $damagebonus = 0;
         
         public string $damageType = "Standard"; 
         public string $weaponClass = "Particle";         
@@ -1876,7 +1876,7 @@ class TrekFighterDisablerBase extends TrekIon{
     public bool $exclusive = false; //can be always overridden in particular fighter!
     public bool $isLinked = true; //indicates that this is linked weapon
     public int $priority = 10;	//always at the end of the queue, due to extra dropout effect
-    protected $damagebonus = 0;
+    protected int|float $damagebonus = 0;
 	
 	
 	function __construct(int $startArc, int $endArc, int $damagebonus, int $nrOfShots){
@@ -3011,7 +3011,7 @@ class CombatTransporter extends Weapon{
 	public int $priority = 9;
 	
 	public bool $uninterceptable = true; 
-	public $doNotIntercept = true;			
+	public bool $doNotIntercept = true;			
 
 	public string $damageType = "Special";
 	public array $damageTypeArray = array(1=> "Special", 2=> "Standard", 3=> "Special");	
@@ -3361,10 +3361,10 @@ class MicroJumpSystem extends Weapon implements SpecialAbility{
 	
 	public string $damageType = "Standard"; //irrelevant, really
 	public string $weaponClass = "Particle";
-	public $hextarget = true;
+	public bool $hextarget = true;
 	public bool $hidetarget = false;
 	public bool $uninterceptable = true; //although I don't think a weapon exists that could intercept it...
-	public $doNotIntercept = true; //although I don't think a weapon exists that could intercept it...
+	public bool $doNotIntercept = true; //although I don't think a weapon exists that could intercept it...
 	public int $priority = 1;
 	
 	public int|float $range = 0;
@@ -3950,8 +3950,8 @@ class TrekPhaserKelly extends TrekPhaserBase{
 		public int $priorityAF = 6; //count as moderately strong vs fighters
 		
         public int|float|null $loadingtime = 1;
-		public $normalload = 2;
-		public $guns = 0;		
+		public int|float|null $normalload = 2;
+		public int|float $guns = 0;		
 		public array $gunsArray = array( 1 => 0, 2=> 0);		
         public int|float $rangePenalty = 0.3; //1.5 per hex.
         public array $rangePenaltyArray = array(1=> 0.3, 2=> 1);		
@@ -4126,11 +4126,11 @@ class TrekPhaserKellyType7 extends TrekPhaserBase{
 		public int $priorityAF = 6; //count as moderately strong vs fighters
 		
         public int|float|null $loadingtime = 2;
-		public $normalload = 0;
-		public $guns = 1; //One gun, two shots.		
+		public int|float|null $normalload = 0;
+		public int|float $guns = 1; //One gun, two shots.		
 		public array $gunsArray = array( 1 => 1, 2=> 1);	
-		public $shots = 0;	
-        public $defaultShots = 0;		
+		public int|float|null $shots = 0;	
+        public int|float $defaultShots = 0;		
         public int|float $rangePenalty = 0.3; //1.5 per hex.
         public array $rangePenaltyArray = array(1=> 0.3, 2=> 0.3);		
         public array $fireControl = array(3, 3, 3);
@@ -4428,11 +4428,11 @@ class TrekPhaserKellyType4 extends LinkedWeapon{
 		public string $animation = "trail";
 		public array $trailColor = array(255, 163, 26);	
         public int|float|null $loadingtime = 1;
-		public $normalload = 2;
+		public int|float|null $normalload = 2;
 		
         public array $loadingtimeArray = array(1=>1, 2=>2);
-		public $shots = 2;
-		public $defaultShots = 2;
+		public int|float|null $shots = 2;
+		public int|float $defaultShots = 2;
 		public int|float $intercept = 2;
 		public $firingMode = 1;
 		public array $firingModes = array(1 =>'Standard');
@@ -4552,9 +4552,9 @@ class TrekPhotonTorpMultiKelly extends Torpedo{
         public int|float $range = 20;
 		public int $distanceRange = 40;
         public int|float|null $loadingtime = 1;
-        public $shots = 3;
-        public $defaultShots = 1;
-        public $normalload = 3;
+        public int|float|null $shots = 3;
+        public int|float $defaultShots = 1;
+        public int|float|null $normalload = 3;
         public int|float $rangePenalty = 0;
         public array $fireControl = array(1, 1, 2); // fighters, <mediums, <capitals;
 	    
@@ -4845,10 +4845,10 @@ class MicroJumpSystemKelly extends Weapon implements SpecialAbility{
     public ?string $iconPath = "MicroJumpSystem.png";	
 	public string $damageType = "Standard"; //irrelevant, really
 	public string $weaponClass = "Particle";
-	public $hextarget = true;
+	public bool $hextarget = true;
 	public bool $hidetarget = false;
 	public bool $uninterceptable = true; //although I don't think a weapon exists that could intercept it...
-	public $doNotIntercept = true; //although I don't think a weapon exists that could intercept it...
+	public bool $doNotIntercept = true; //although I don't think a weapon exists that could intercept it...
 	public int $priority = 1;
 	
 	public int|float $range = 0;

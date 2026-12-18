@@ -413,7 +413,7 @@
         public $boostEfficiency = 4;            
         public int|float $intercept = 3;
         public int|float|null $loadingtime = 1;
-        public $guns = 2; //2 separate shots; can be boosted
+        public int|float $guns = 2; //2 separate shots; can be boosted
 		public ?string $iconPath = "emWaveDisruptor.png";
 		public int $priority = 2; //important for AF fire only, but priority 2 stays 2
         

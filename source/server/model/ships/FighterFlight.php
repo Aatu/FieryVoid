@@ -80,7 +80,7 @@ class FighterFlight extends BaseShip
 
     public int|float $canvasSize = 200;
 
-    public $fireOrders = array();
+    public array $fireOrders = array();
 
     //following values from DB
     public ?int $id = null;

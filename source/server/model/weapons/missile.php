@@ -1210,14 +1210,14 @@ class AmmoMissileRackS extends Weapon{
 	public array $ballisticInterceptArray = array();	//Might not actually be needed currently.
     public bool $canModesIntercept = true;	//Some missile launchers can have Interceptor missiles.
 //Extra variables for Jammer missile	
-    public $hextarget = false;
-   	public $hextargetArray = array();
+    public bool $hextarget = false;
+   	public array $hextargetArray = array();
     public array $animationArray = array();
     public int|float $animationExplosionScale = 0; //0 means it will be set automatically by standard constructor, based on average damage yield
     public array $animationExplosionScaleArray = array();
 	public bool $uninterceptable = false;
 	public array $uninterceptableArray = array();	 
-	public $doNotIntercept = false;
+	public bool $doNotIntercept = false;
 	public array $doNotInterceptArray = array();	             	
 	//Variables for Ballistic Mine Launcher	
 	public int $mineRange = 0;
@@ -2664,7 +2664,7 @@ class AmmoMissileRackF extends AmmoMissileRackS {
 
 		public int $priority = 6; 		
 		public int|float|null $loadingtime = 1;
-		public $normalload = 2;
+		public int|float|null $normalload = 2;
 		
 		public array $basicFC=array(3,3,3);
 		public int $basicRange = 35;
@@ -2894,7 +2894,7 @@ class BallisticMineLauncher extends AmmoMissileRackS{
     public $firingMode = 1;
     public int $priority = 6;
     public int|float|null $loadingtime = 2;
-	public $hextarget = true;
+	public bool $hextarget = true;
 	public bool $hidetarget = true;	     
 	private bool $specialPosNoLauncher = true; //Allows mine explosion to animate AND for Mine to originated from there.	     
     

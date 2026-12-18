@@ -111,7 +111,7 @@
 		public int $trailLength = 18;
         public int $priority = 7;
         public int|float|null $loadingtime = 1;
-		public $guns = 2;
+		public int|float $guns = 2;
         
         public int|float $rangePenalty = 0.5; //-1 / 2 hexes
         public array $fireControl = array(-4, 2, 4); // fighters, <mediums, <capitals 
@@ -255,7 +255,7 @@
         public int $priority = 6;
         public int|float|null $loadingtime = 1;
         public int|float $intercept = 1;
-		public $guns = 2;
+		public int|float $guns = 2;
 		
         public int|float $rangePenalty = 0.66; //-2 / 3 hexes
         public array $fireControl = array(-2, 2, 3); // fighters, <mediums, <capitals 
@@ -400,7 +400,7 @@
         public int $priority = 5;
         public int|float|null $loadingtime = 1;
         public int|float $intercept = 1;
-		public $guns = 2;
+		public int|float $guns = 2;
 		
         public int|float $rangePenalty = 1; //-1 / hex
         public array $fireControl = array(0, 2, 2); // fighters, <mediums, <capitals 
@@ -496,7 +496,7 @@ class CWConcussionMissile extends Torpedo{
         public bool $useOEW = false; //torpedo
         public bool $ballistic = true; //missile
         public int|float $range = 15;
-		public $guns = 1;
+		public int|float $guns = 1;
         
         public int|float|null $loadingtime = 2; // 1 turn
         public int|float $rangePenalty = 0;
@@ -542,7 +542,7 @@ class CWProtonTorpedo extends Torpedo{
         public bool $useOEW = true; //torpedo
         public bool $ballistic = true; //missile
         public int|float $range = 30;
-		public $guns = 1;
+		public int|float $guns = 1;
         
         public int|float|null $loadingtime = 2; // 1 turn
         public int|float $rangePenalty = 0;
@@ -871,15 +871,15 @@ class CWShield extends Shield implements DefensiveSystem{
         public int $priority = 3;
 
         public int|float|null $loadingtime = 1;
-        public $shots = 2;
-        public $defaultShots = 2;
+        public int|float|null $shots = 2;
+        public int|float $defaultShots = 2;
 
         public int|float $rangePenalty = 2;
         public array $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
 
         public string $damageType = "Standard"; 
         public string $weaponClass = "Laser"; 
-        private $damagebonus = 0;
+        private int|float $damagebonus = 0;
         
         function __construct(int $startArc, int $endArc, int $damagebonus, int $nrOfShots = 2){
             $this->damagebonus = $damagebonus;

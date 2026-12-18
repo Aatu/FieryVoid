@@ -913,7 +913,7 @@ class customPhaseDisruptor extends Raking{
 	public array $animationColor = array(50, 125, 210);
 	public bool $uninterceptable = false;
 	public int|float|null $loadingtime = 1;
-	public $normalload = 2;
+	public int|float|null $normalload = 2;
 	public array $loadingtimeArray = array(1=>1, 2=>2); //can fire accelerated, but only in Concentrated mode
 	public int|float $rangePenalty = 0.5;
 	public array $fireControl = array(2, 4, 6); // fighters, <mediums, <capitals
@@ -1052,7 +1052,7 @@ class customLtPhaseDisruptorShip extends Raking{
         public array $fireControl = array(4, 4, 4); // fighters, <mediums, <capitals
         public int $priority = 8;
 	public array $rakes = array();
-	public $guns = 1;
+	public int|float $guns = 1;
 	
 	public array $firingModes = array(1=>'Concentrated', 2=>'Split');
 	public array $damageTypeArray = array(1=>'Raking', 2=>'Raking'); 
@@ -1284,7 +1284,7 @@ class customMphasedBeamAcc extends Weapon{
 	
 	
 	public int|float|null $loadingtime = 1;  //can fire every turn, but achieves full charge after 3 turns
-	public $normalload = 3;
+	public int|float|null $normalload = 3;
 	
 	public int|float $rangePenalty = 0.33; //-1/3 hexes
 	public array $fireControl = array(3, 4, 5); // fighters, <=mediums, <=capitals 
@@ -1400,9 +1400,9 @@ class customMphasedBeamAcc extends Weapon{
 	    
         public int|float $intercept = 1;
         public int|float|null $loadingtime = 1;
-        public $shots = 1;
-	    public $guns = 3;
-        public $defaultShots = 1;
+        public int|float|null $shots = 1;
+	    public int|float $guns = 3;
+        public int|float $defaultShots = 1;
         public int|float $rangePenalty = 2;
         public array $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
 	    public int $priority = 4;
@@ -1476,9 +1476,9 @@ class customMphasedBeamAcc extends Weapon{
 	    
         public int|float $intercept = 2;
         public int|float|null $loadingtime = 1;
-        public $shots = 1;
-	    public $guns = 4;
-        public $defaultShots = 1;
+        public int|float|null $shots = 1;
+	    public int|float $guns = 4;
+        public int|float $defaultShots = 1;
         public int|float $rangePenalty = 2;
         public array $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
 	    public int $priority = 4;
@@ -2709,8 +2709,8 @@ class GromeHvyRailgun extends Weapon{
     	public array $rangeArray = array(1=>0, 2=>10);
     
     	public int|float $intercept = 2;        
-   	 	public $hextarget = false; //this weapon is targeted on hex, not unit
-   		public $hextargetArray = array(1=>false, 2=>true);
+   	 	public bool $hextarget = false; //this weapon is targeted on hex, not unit
+   		public array $hextargetArray = array(1=>false, 2=>true);
    		
 		protected bool $autoHit = false;//To show 100% hit chance in front end.   			        
    		protected array $autoHitArray = array(1=>false, 2=>true);
@@ -3104,7 +3104,7 @@ class GromeHvyRailgun extends Weapon{
         public int|string|null $displayName = "Improved Gatling Railgun";
         public ?string $iconPath = "rapidGatling.png";
 
-        public $guns = 2;
+        public int|float $guns = 2;
         public int|float $intercept = 1;
         public int|float|null $loadingtime = 1;
         public bool $ballisticIntercept = true;
@@ -3187,7 +3187,7 @@ class OrieniFlakArray extends Weapon{
     public array $animationColor = array(255, 250, 230);
 //    public $animationExplosionScale = 0.5;
         
-    public $guns = 2;
+    public int|float $guns = 2;
     public int $priority = 1;
     public int|float $intercept = 3;
     public bool $freeintercept = true; //can intercept fire directed at different unit
@@ -3528,7 +3528,7 @@ class HvyGraviticBolt extends Gravitic
         public int|string|null $displayName = "Bolt Railgun";
         public ?string $iconPath = "rapidGatling.png";
 
-        public $guns = 1;
+        public int|float $guns = 1;
         public int|float $intercept = 1;
         public int|float|null $loadingtime = 1;
         public bool $ballisticIntercept = true;
@@ -3693,7 +3693,7 @@ class HvyGraviticBolt extends Gravitic
         public int|string|null $displayName = "Heavy Slug Cannon";
         public ?string $iconPath = "rapidGatling.png";
 
-        public $guns = 2;
+        public int|float $guns = 2;
         public int|float $intercept = 1;
         public int|float|null $loadingtime = 1;
         public bool $ballisticIntercept = true;

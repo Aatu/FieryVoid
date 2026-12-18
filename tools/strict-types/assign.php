@@ -92,6 +92,18 @@ const SITE_HINTS = [
     'source/server/model/weapons/customBSG.php|BSGHypergun::__construct|shots#1' => ['line' => 40, 'kinds' => ['int'], 'why' => "BSGHypergun \$nrOfShots: int default, the one caller passes 4"],
     'source/server/model/weapons/ammo.php|Ammo::__construct|fireControl#1' => ['line' => 32, 'kinds' => ['array'], 'why' => "Ammo's ?array \$fireControl, inside if (\$fireControl != null): never null there"],
     'source/server/model/systems/baseSystems.php|MineControllerDEW::onIndividualNotesLoaded|range#1' => ['line' => 17583, 'kinds' => ['int', 'float'], 'why' => "\$weaponMax = min(int, int|float \$this->rangeSetting)"],
+    // batch 25
+    'source/server/model/weapons/plasma.php|HyperplasmaCutter::beforeFiringOrderResolution|guns#2' => ['line' => 2100, 'kinds' => ['int'], 'why' => "\$this->guns++ after \$this->guns = 0 two lines up: always int"],
+    'source/server/handlers/firing.php|Firing::validateMeteorDefenceDeclaration|shots#1' => ['line' => 199, 'recv' => 'fireorder', 'kinds' => ['int'], 'why' => "\$fire is an element of \$fireOrders (FireOrder); \$guns is 0 or max(1, (int)..) from getMeteorDefenceBlock's by-ref"],
+    'source/server/model/weapons/gravitic.php|HypergravitonBlaster::resolveRakingWithTransfer|shots#2' => ['line' => 1611, 'recv' => 'fireorder', 'kinds' => ['int'], 'why' => "\$transferOrder from buildTransferFireOrder (a new FireOrder); max(1, \$attempts), \$attempts = 0 then ++ in rollToHitWithRakeReroll"],
+    'source/server/model/weapons/weapon.php|Weapon::changeFiringMode|shots#1' => ['line' => 3696, 'keep' => true, 'why' => "\$shotsArray is never written anywhere (stays array()): the line never runs"],
+    'source/server/ai/AIView.php|AIView::simulateGroup|fireOrders#2' => ['line' => 3009, 'keep' => true, 'why' => "list() restores the values \$saved read from the same properties of the same weapon (line 2967)"],
+    'source/server/ai/AIView.php|AIView::simulateGroup|isCombined#2' => ['line' => 3009, 'keep' => true, 'why' => "list() restores the values \$saved read from the same properties of the same weapon (line 2967)"],
+    'source/server/ai/AIView.php|AIView::simulateGroup|alreadyConsidered#2' => ['line' => 3009, 'keep' => true, 'why' => "list() restores the values \$saved read from the same properties of the same weapon (line 2967)"],
+    'source/server/ai/AIView.php|AIView::simulateGroup|doNotIntercept#1' => ['line' => 3009, 'keep' => true, 'why' => "list() restores the values \$saved read from the same properties of the same weapon (line 2967)"],
+    'source/server/ai/InterceptModel.php|InterceptModel::allocate|hextarget#2' => ['line' => 177, 'keep' => true, 'why' => "restores the value \$unHexed read from the same property of the same weapon (line 169)"],
+    'source/server/ai/InterceptModel.php|InterceptModel::allocate|hextargetArray#2' => ['line' => 178, 'keep' => true, 'why' => "restores the value \$unHexed read from the same property of the same weapon (line 169)"],
+    'source/server/model/weapons/customNexus.php|NexusFighterArray::__construct|damagebonus#1' => ['line' => 3607, 'kinds' => ['int'], 'why' => "no ship builds NexusFighterArray; its siblings' callers pass int literals for the damage bonus"],
 ];
 
 final class StAssign

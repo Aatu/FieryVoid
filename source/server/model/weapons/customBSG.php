@@ -463,7 +463,7 @@ class BSGCenturions extends Weapon{
         public int $trailLength = 8;
 	    public  ?string $iconPath = "FlakArray.png";
 
-		public $guns = 2;
+		public int|float $guns = 2;
         public int|float $intercept = 3;
         public bool $freeintercept = true; //can intercept fire directed at different unit
         public bool $freeinterceptspecial = true; //has own custom routine for deciding whether third party interception is legal
@@ -570,7 +570,7 @@ mode and can still intercept for friendly units.*/
 		public array $uninterceptableArray = array(1=>true, 2=>false);
 		public array $doNotInterceptArray = array(1=>true, 2=>false);
 
-		public $guns = 2;
+		public int|float $guns = 2;
         public int|float $intercept = 3;
         public bool $freeintercept = true; //can intercept fire directed at different unit
         public bool $freeinterceptspecial = true; //has own custom routine for deciding whether third party interception is legal
@@ -749,7 +749,7 @@ class SensorSpearFtr extends Weapon{
         public int|float $animationExplosionScale = 0.25;
         public int|float $animationWidth = 10;
         public int|float $animationWidth2 = 0.5;
-		private $damagebonus = 0; 
+		private int|float $damagebonus = 0; 
 
         function __construct(int $startArc, int $endArc, int $damagebonus, int $nrOfShots = 1){
             $this->damagebonus = $damagebonus;
@@ -827,7 +827,7 @@ class SensorSpikeFtr extends Weapon{
         public int|float $animationExplosionScale = 0.25;
         public int|float $animationWidth = 10;
         public int|float $animationWidth2 = 0.5;
-		private $damagebonus = 0; 
+		private int|float $damagebonus = 0; 
 
         function __construct(int $startArc, int $endArc, int $damagebonus, int $nrOfShots = 1){
             $this->damagebonus = $damagebonus;
@@ -898,7 +898,7 @@ class CommJammerFtr extends Weapon{
 	
 	public string $damageType = "Standard"; //(first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
 	public string $weaponClass = "Electromagnetic"; //(first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!
-	private $damagebonus = 0; 
+	private int|float $damagebonus = 0; 
    
 	   
 	//let's animate this as a very wide beam...
@@ -967,7 +967,7 @@ class CommJammerFtr extends Weapon{
 
 class BSGMedScattergun extends Pulse{
     /*Markab fighter weapon - d3 shots (here treated as a single Pulse shot, no grouping bonus)*/
-       public $shots = 2;
+       public int|float|null $shots = 2;
 	public  ?string $iconPath = "scatterGun.png";
 	
 	//for Pulse mode
@@ -1133,8 +1133,8 @@ class BSGLtKineticEnergyWeaponVA extends Pulse{
         public int|float $animationWidth = 4;
         public int $projectilespeed = 18;
         public int|float $animationExplosionScale = 0.10;
-           public $defaultShots = 1;
-           public $shots = 1;
+           public int|float $defaultShots = 1;
+           public int|float|null $shots = 1;
 
 	protected int $useDie = 2; //die used for base number of hits
 		public int|float $grouping = 25;
@@ -1144,7 +1144,7 @@ class BSGLtKineticEnergyWeaponVA extends Pulse{
         public int|float $intercept = 2;
 		public bool $ballisticIntercept = true; //can intercept ballistic weapons only
         public int $priority = 3; 
-		private $damagebonus = 0; 
+		private int|float $damagebonus = 0; 
         
         public int|float $rangePenalty = 2; //-2/hex
         public array $fireControl = array(-1, 0, 0); // fighters, <mediums, <capitals
@@ -1223,7 +1223,7 @@ class BSGHypergunVA extends Pulse{
         public int|float $intercept = 2;
 		public bool $ballisticIntercept = true; //can intercept ballistic weapons only
         public int $priority = 5; 
-		private $damagebonus = 0; 
+		private int|float $damagebonus = 0; 
         
         public int|float $rangePenalty = 2; //-2/hex
         public array $fireControl = array(-1, 0, 0); // fighters, <mediums, <capitals

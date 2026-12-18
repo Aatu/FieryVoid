@@ -529,7 +529,7 @@ class BurstBeam extends Weapon{
 	class DualBurstBeam extends BurstBeam{
 		public ?string $name = "dualBurstBeam";
 		public int|string|null $displayName = "Dual Burst Beam";
-		public $guns = 2;
+		public int|float $guns = 2;
 	}
 
 
@@ -1555,7 +1555,7 @@ class SparkField extends Weapon implements DefensiveSystem{
 	
         public int|float|null $loadingtime = 1;
 	public bool $autoFireOnly = true; //this weapon cannot be fired by player
-	public $doNotIntercept = true; //this weapon is a field, "attacks" are just for technical reason
+	public bool $doNotIntercept = true; //this weapon is a field, "attacks" are just for technical reason
         
         public int|float $rangePenalty = 0; //no range penalty, but range itself is limited
         public array $fireControl = array(null, null, null); // fighters, <mediums, <capitals 
@@ -1565,7 +1565,7 @@ class SparkField extends Weapon implements DefensiveSystem{
 	public string $damageType = "Standard"; //(first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
 	public string $weaponClass = "Electromagnetic"; //(first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!
     	public array $firingModes = array( 1 => "Spark Field"); //just a convenient name for firing mode
-	public $hextarget = true;
+	public bool $hextarget = true;
 	public int|float|string|null $tohitPenalty = 0;
 	public int|float|string|null $damagePenalty = 0;
 	
@@ -1832,8 +1832,8 @@ class SurgeCannon extends Raking{
 	    public string $weaponClass = "Electromagnetic"; //(first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!
 
 	
-	public $isCombined = false; //is being combined with other weapon
-	public $alreadyConsidered = false; //already considered - either being fired or combined
+	public bool $isCombined = false; //is being combined with other weapon
+	public bool $alreadyConsidered = false; //already considered - either being fired or combined
 	
 	
 	    public function setSystemDataWindow(int|float|null $turn): void{
@@ -2041,7 +2041,7 @@ class SurgeLaser extends Raking{
 	public array $rangePenaltyArray = array( 1=>1, 2=>1); //-1/hex in both modes
 	public array $fireControl = array(4, 2, 2); // fighters, <mediums, <capitals 
 	public array $fireControlArray = array( 1=>array(4, 2, 2), 2=>array(2,2,4) ); 
-	public $guns = 2;
+	public int|float $guns = 2;
 	public array $gunsArray = array(1=>2,2=>1);//basic 2 shots, combined 1 shot
 		
 	public string $damageType = "Raking"; //(first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
@@ -2130,8 +2130,8 @@ class LtSurgeBlaster extends LinkedWeapon{
 	
 	public int|float $intercept = 2;
 	public int|float|null $loadingtime = 1;
-	public $shots = 2;
-	public $defaultShots = 2;
+	public int|float|null $shots = 2;
+	public int|float $defaultShots = 2;
 	public int|float $rangePenalty = 2;
 	public array $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
 	public int $priority = 4; //average output ftr weapon
@@ -2475,7 +2475,7 @@ class RammingAttack extends Weapon{
 	*/
 	public int $priority = 1;
 	
-	public $doNotIntercept = true; //unit hurls itself at the enemy - this cannot be intercepted!
+	public bool $doNotIntercept = true; //unit hurls itself at the enemy - this cannot be intercepted!
       
 	public int|float|null $loadingtime = 1;
 	public int|float $intercept = 0;
@@ -3810,8 +3810,8 @@ class LtEMWaveDisruptor extends LinkedWeapon{
 	*/
 	public int|float $intercept = 3; //very good interception
 	public int|float|null $loadingtime = 1;
-	public $shots = 2;
-	public $defaultShots = 2;
+	public int|float|null $shots = 2;
+	public int|float $defaultShots = 2;
 	public int|float $rangePenalty = 2;
 	public array $fireControl = array(null, null, null); // no offensive mode
 	public int $priority = 4; //irrelevant with no offensive mode
@@ -4013,11 +4013,11 @@ class IonFieldGenerator extends Weapon{
 	
 	public string $damageType = "Standard"; //irrelevant, really
 	public string $weaponClass = "Ion";
-	public $hextarget = true;
+	public bool $hextarget = true;
 	public bool $hidetarget = true;
 	public bool $ballistic = true;
 	public bool $uninterceptable = true;
-	public $doNotIntercept = true; //just in case
+	public bool $doNotIntercept = true; //just in case
 	public int $priority = 1;
 	
 	public int|float $range = 35;
@@ -4238,11 +4238,11 @@ class VortexDisruptor extends Weapon{
 
 	public string $damageType = "Standard"; //irrelevant, really
 	public string $weaponClass = "Ion";
-	public $hextarget = true;
+	public bool $hextarget = true;
 	public bool $hidetarget = false;
 	public bool $ballistic = false;
 	public bool $uninterceptable = true; //although I don't think a weapon exists that could intercept it...
-	public $doNotIntercept = true; //although I don't think a weapon exists that could intercept it...
+	public bool $doNotIntercept = true; //although I don't think a weapon exists that could intercept it...
 	public int $priority = 1;
 	public int $factionAge = 3;//Ancient weapon, which sometimes has consequences!
 
@@ -4807,11 +4807,11 @@ class ShadowFighterBomb extends Weapon{
 
 	public string $damageType = "Standard"; //irrelevant — bomb does no damage
 	public string $weaponClass = "Ballistic";
-	public $hextarget = true;        //targets a hex, not a unit
+	public bool $hextarget = true;        //targets a hex, not a unit
 	public bool $hidetarget = false;
 	public bool $ballistic = false;       //resolved as a hex-fire effect, not a ballistic shot
 	public bool $uninterceptable = true;
-	public $doNotIntercept = true;
+	public bool $doNotIntercept = true;
 	public int $priority = 1;
 	public int $factionAge = 3;          //Ancient
 
@@ -4978,8 +4978,8 @@ class ParticleConcentrator extends Raking{
 	    public string $weaponClass = "Particle"; //(first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!
 
 
-	public $isCombined = false; //is being combined with other weapon
-	public $alreadyConsidered = false; //already considered - either being fired or combined
+	public bool $isCombined = false; //is being combined with other weapon
+	public bool $alreadyConsidered = false; //already considered - either being fired or combined
 	public $testRun = false;//testRun = true means hit chance is calculated nominal skipping concentration issues - for subordinate weapon to calculate average hit chance
 	public $presetSubordinates = null; //pre-registered by a further weapon that yielded primary role to this (closest) weapon
 	
@@ -5266,7 +5266,7 @@ class VorlonDischargeGun extends Weapon{
 	public $trailLength = 30;
 	*/
 	public int|float|null $loadingtime = 1;
-	public $normalload = 2;
+	public int|float|null $normalload = 2;
 		
 	//public $canChangeShots = true; //No Longer needed after Split Shots added. 
 	//public $shots = 4;
@@ -5292,7 +5292,7 @@ class VorlonDischargeGun extends Weapon{
 	
 //	public $multiplied = false; //technical variable
 	public bool $canSplitShots = true; //New method, let's just have shots treated as separate shots! - DK
-	public $guns = 4;
+	public int|float $guns = 4;
 	
 	
 	function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc)
@@ -5459,7 +5459,7 @@ class VorlonDischargePulsar extends Weapon{
 	public array $animationColor = array(175, 255, 225);
 	
 	public int|float|null $loadingtime = 1;
-	public $normalload = 2;
+	public int|float|null $normalload = 2;
 
 	protected int $useDie = 3; //die used for base number of hits
 		public array $groupingArray = array(1=>15, 2=>15);
@@ -5642,11 +5642,11 @@ class VorlonLightningCannon extends Weapon{
 	*/
 	
 	//technical variables for combined shot
-	public $isCombined = false;
-	public $alreadyConsidered = false;
+	public bool $isCombined = false;
+	public bool $alreadyConsidered = false;
 	
 	public int|float|null $loadingtime = 1;
-	public $normalload = 2;
+	public int|float|null $normalload = 2;
 	
 	public bool $uninterceptable = true; //Lightning Cannon is uninterceptable
 	public int|float $intercept = 4; //intercept rating -4
@@ -5934,14 +5934,14 @@ class VorlonLightningGun extends Weapon{
 	public array $animationColor = array(195, 235, 195);
 	
 	//technical variables for combined shot
-	public $isCombined = false;
-	public $alreadyConsidered = false;
+	public bool $isCombined = false;
+	public bool $alreadyConsidered = false;
 
 	private int|float|string|null $pairing = null;
 	private ?ShipSystem $mirror= null;
 	
 	public int|float|null $loadingtime = 1;
-	public $normalload = 2;
+	public int|float|null $normalload = 2;
 	
 	public bool $uninterceptable = true; //Lightning Cannon is uninterceptable
 	public int|float $intercept = 4; //intercept rating -4
@@ -6268,11 +6268,11 @@ class VorlonLightningGun2 extends Weapon{
 	public array $animationColor = array(195, 235, 195);
 	
 	//technical variables for combined shot
-	public $isCombined = false;
-	public $alreadyConsidered = false;
+	public bool $isCombined = false;
+	public bool $alreadyConsidered = false;
 	
 	public int|float|null $loadingtime = 1;
-	public $normalload = 2;
+	public int|float|null $normalload = 2;
 	
 	public bool $uninterceptable = true; //Lightning Cannon is uninterceptable
 	public int|float $intercept = 4; //intercept rating -4
@@ -6566,13 +6566,13 @@ class VorlonLightningGunSplit extends Weapon{
 	public array $animationColor = array(195, 235, 195);
 
 	public int|float|null $loadingtime = 1;
-	public $normalload = 2; //accelerator property only so that it must be explicitly ordered to intercept
+	public int|float|null $normalload = 2; //accelerator property only so that it must be explicitly ordered to intercept
 
 	public bool $uninterceptable = true; //Lightning Gun is uninterceptable
 	public int|float $intercept = 4; //intercept rating -4
 
 	//Two shots per turn, declared one at a time and each in its own mode - see the class comment.
-	public $guns = 2;
+	public int|float $guns = 2;
 	public bool $canSplitShots = true;
 	//Protected on Weapon and not published by the base stripForJson - see stripForJson below.
 	protected bool $multiModeSplit = true;
@@ -6922,9 +6922,9 @@ class VorlonLightningGunSplit extends Weapon{
 	*/
         public int|float $intercept = 1; //not very good ant intercepting things... I am going with default as nothing is marged on control card (except default allows merging multiple shots for interception purposes, too)
         public int|float|null $loadingtime = 1;
-        public $shots = 1;
-	    public $guns = 2;
-        public $defaultShots = 1;
+        public int|float|null $shots = 1;
+	    public int|float $guns = 2;
+        public int|float $defaultShots = 1;
         public int|float $rangePenalty = 2; // -2/hex... for single fire
         public array $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
 	    public int $priority = 5;
@@ -7029,7 +7029,7 @@ class VorlonDischargeCannon extends Weapon{
 	*/
 	
 	public int|float|null $loadingtime = 1;
-	public $normalload = 2;
+	public int|float|null $normalload = 2;
 		
 	//public $canChangeShots = true;
 	//public $shots = 4;
@@ -7057,7 +7057,7 @@ class VorlonDischargeCannon extends Weapon{
 	
 	//public $multiplied = false; //technical variable
 	public bool $canSplitShots = true; //New method, let's just have shots treated as separate shots! - DK
-	public $guns = 4;
+	public int|float $guns = 4;
 	
 	
 	function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc)
@@ -7233,7 +7233,7 @@ class PsychicField extends Weapon{ //Thirdspace weapons that operates similar to
 	
     public int|float|null $loadingtime = 1;
 	public bool $autoFireOnly = true; //this weapon cannot be fired by player
-	public $doNotIntercept = true; //this weapon is a field, "attacks" are just for technical reason
+	public bool $doNotIntercept = true; //this weapon is a field, "attacks" are just for technical reason
 
 	public int|float $range = 4;        
     public int|float $rangePenalty = 0; //no range penalty, but range itself is limited
@@ -7246,7 +7246,7 @@ class PsychicField extends Weapon{ //Thirdspace weapons that operates similar to
 	public string $damageType = "Standard"; //(first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
 	public string $weaponClass = "Psychic"; //(first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!
     public array $firingModes = array( 1 => "Psychic Field"); //just a convenient name for firing mode
-	public $hextarget = true;
+	public bool $hextarget = true;
 	
     protected bool $ewBoosted = true;	
 	
@@ -7857,7 +7857,7 @@ class PsionicConcentrator extends Weapon{
     public int|float|null $loadingtime = 1;
 	public int|float $intercept = 2; //intercept rating -1     
 
-    public $guns = 4;
+    public int|float $guns = 4;
     public array $gunsArray = array(1=>4, 2=>2, 3=>1, 4=>4, 5=>2);	
 
     public int $priority = 4;
@@ -7881,8 +7881,8 @@ class PsionicConcentrator extends Weapon{
 	public string $damageType = "Standard"; //(first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!   
 	public string $weaponClass = "Psychic"; //(first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!    
 	
-	public $isCombined = false; //is being combined with other weapon
-	public $alreadyConsidered = false; //already considered - either being fired or combined
+	public bool $isCombined = false; //is being combined with other weapon
+	public bool $alreadyConsidered = false; //already considered - either being fired or combined
 	public $testRun = false;//testRun = true means hit chance is calculated nominal skipping concentration issues - for subordinate weapon to calculate average hit chance
 	
 	public int|float $repairPriority = 4;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
@@ -8026,8 +8026,8 @@ class PsionicConcentratorLight extends Weapon{
 	public string $damageType = "Standard"; //(first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!   
 	public string $weaponClass = "Psychic"; //(first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!    
 	
-	public $isCombined = false; //is being combined with other weapon
-	public $alreadyConsidered = false; //already considered - either being fired or combined
+	public bool $isCombined = false; //is being combined with other weapon
+	public bool $alreadyConsidered = false; //already considered - either being fired or combined
 	public $testRun = false;//testRun = true means hit chance is calculated nominal skipping concentration issues - for subordinate weapon to calculate average hit chance
 	
 	public int|float $repairPriority = 4;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
@@ -8439,7 +8439,7 @@ class ProximityLaserLauncher extends Weapon{
         public int $priority = 8;
 
         public bool $useOEW = false;
-		public $hextarget = true; //Added
+		public bool $hextarget = true; //Added
 		public bool $hidetarget = true;
 		public bool $ballistic = true;
         public $ammunition = 10; //limited number of shots	
@@ -8611,7 +8611,7 @@ class GromeTargetingArray extends Weapon{
 		public string $weaponClass = "Particle";
 
 		public bool $uninterceptable = true; 
-		public $doNotIntercept = true;
+		public bool $doNotIntercept = true;
 		public int $priority = 1;
 	    public bool $useOEW = false;	
 		public bool $noLockPenalty = false;	        
@@ -8757,7 +8757,7 @@ class AegisSensorPod extends Weapon implements SpecialAbility{
 		public int|bool|null $specialAbilityValue = true; //so it is actually recognized as special ability!
 
 		public bool $uninterceptable = true; 
-		public $doNotIntercept = true;
+		public bool $doNotIntercept = true;
 		public int $priority = 1;
 	    public bool $useOEW = false;	
 		public bool $noLockPenalty = false;
@@ -8973,7 +8973,7 @@ class PulsarMine extends Weapon{
     public int $calledShotMod = 0;
 	public string $weaponClass = "Particle";     
     
-    public $doNotIntercept = true; 		    		          
+    public bool $doNotIntercept = true; 		    		          
     public bool $uninterceptable = true;
    	public bool $ignoreJinking = true;//weapon ignores jinking completely.
         
@@ -9217,7 +9217,7 @@ class Marines extends Weapon implements SpecialAbility{
 	public int $priority = 3;
 	
 	public bool $uninterceptable = true; 
-	public $doNotIntercept = true;	
+	public bool $doNotIntercept = true;	
 		
 
 	public string $damageType = "Special";
@@ -10119,7 +10119,7 @@ class GrapplingClaw extends Weapon implements SpecialAbility{
 	public int $priority = 2;
 	
 	public bool $uninterceptable = true; 
-	public $doNotIntercept = true;			
+	public bool $doNotIntercept = true;			
 
 	public string $damageType = "Special";
 	public array $damageTypeArray = array(1=> "Special", 2=> "Standard", 3=> "Special");	
@@ -10539,11 +10539,11 @@ class SecondSight extends Weapon{
     public $firingMode = 1;
     public int $priorityAF = 1;
     public int|float|null $loadingtime = 2;
-	public $hextarget = true;
+	public bool $hextarget = true;
     public bool $useOEW = false;
 	public bool $noLockPenalty = false;
     
-    public $doNotIntercept = true;
+    public bool $doNotIntercept = true;
     public bool $uninterceptable = true;
    	public bool $ignoreJinking = true;//weapon ignores jinking completely.
 	protected bool $hideFireOrdersFromEnemies = true; //psychic activation - invisible to enemies until it resolves (no launch hex/icon)
@@ -10714,12 +10714,12 @@ class ThoughtWave extends Plasma{
     public $firingMode = 1;
     public int $priority = 7;
     public int|float|null $loadingtime = 3;
-	public $hextarget = true;
+	public bool $hextarget = true;
 	public bool $hidetarget  = true;	
     public bool $useOEW = false;
 	public bool $noLockPenalty = false;
     
-    public $doNotIntercept = true;
+    public bool $doNotIntercept = true;
     public bool $uninterceptable = true;
    	public bool $ignoreJinking = true;//weapon ignores jinking completely.
 
@@ -10946,7 +10946,7 @@ class PlanetCrackerBeam extends Weapon{
     public bool $useOEW = false;
 	public bool $noLockPenalty = false;
     
-    public $doNotIntercept = true;
+    public bool $doNotIntercept = true;
     public bool $uninterceptable = true;
    	public bool $ignoreJinking = true;//weapon ignores jinking completely.
 	protected bool $hideFireOrdersFromEnemies = true; //psychic activation - invisible to enemies until it resolves (no launch hex/icon)
@@ -11393,7 +11393,7 @@ class SingularityMine extends AoE {
     public bool $flashDamage = true;
 
     public bool $ballistic    = true;
-    public $hextarget    = true;
+    public bool $hextarget    = true;
     public bool $hidetarget   = true;
     public int $priority     = 1;
     public int $factionAge   = 4;
@@ -11403,7 +11403,7 @@ class SingularityMine extends AoE {
     public int|float|null $loadingtime  = 3;
     public int|float $rangePenalty = 0;
     public bool $uninterceptable = true;
-    public $doNotIntercept  = true;
+    public bool $doNotIntercept  = true;
 
     public array $spawnableClasses = array('spawnSingularity');
 
@@ -12442,7 +12442,7 @@ class AsteroidSalvo extends AoE {
     public string $weaponClass = "Matter";
     public bool $flashDamage = true;
 
-    public $hextarget = true;
+    public bool $hextarget = true;
     public bool $hidetarget = true;
     public bool $ballistic = true;
     public bool $uninterceptable = true;
@@ -13104,7 +13104,7 @@ class LightningArray extends Weapon {
        builder. beforeFiringOrderResolution REWRITES it every turn for the intercept accounting -
        see the class comment - so do not read this literal anywhere that matters. */
     public bool $canSplitShots     = true;
-    public $guns              = 4;           //one per discharge, before anything is spent
+    public int|float $guns              = 4;           //one per discharge, before anything is spent
     public int $maxVariableShots  = 4;
     /* Shots may be declared in BOTH modes in the same turn: fuse a couple of combined shots, switch
        to Single Shots and pepper a flight with the rest, switch back. Without this the firing-mode
@@ -13186,7 +13186,7 @@ class LightningArray extends Weapon {
        ⚠️ Deliberately NOT gated on the array being loaded: the tooltip, setMaxDamage and the
        fleet builder all read it on a weapon that is mid-reload and must still describe the mount.
        The "may it fire at all right now" question is asked once, in beforeFiringOrderResolution. */
-    public function getDischargePool(): int{
+    public function getDischargePool(): int|float|null{
         return $this->dischargePool;
     }
 
@@ -13430,7 +13430,7 @@ class LightningArray extends Weapon {
      * sharp edge: a manual 'intercept' order appears in BOTH terms of automateIntercept's
      * expression. Here it is charged exactly once, via M in the derivation above - the Slicer's
      * game-4306 bug was letting it cancel itself out and spending the same allowance twice. */
-    protected function getGunsForInterceptAccounting(int $pool, int $dischargesSpent, int $offensiveOrders): int|float{
+    protected function getGunsForInterceptAccounting(int|float $pool, int|float $dischargesSpent, int $offensiveOrders): int|float{
         return max(0, $pool - $dischargesSpent) + $offensiveOrders;
     }
 
@@ -13705,7 +13705,7 @@ class MediumLightningArray extends LightningArray {
     public ?string $iconPath    = "LightningArrayMed.png"; //case-sensitive on live - see LightningArray
 
     public int|float|null $loadingtime  = 1;               //one turn per discharge
-    public $normalload   = 2;               
+    public int|float|null $normalload   = 2;               
     public int $priority     = 6;               
     //As on the parent, these two are row 1 of the tables below - the single-discharge profile.
     public int|float $rangePenalty = 0.33;            // = combinedRangePenaltyArray[1]
@@ -13716,7 +13716,7 @@ class MediumLightningArray extends LightningArray {
        initializationUpdate). This literal is only what an unloaded array reports before either has
        run - the fleet builder shows the full pool, because getDischargePool() returns $normalload
        in the lobby phase. */
-    public $guns             = 1;
+    public int|float $guns             = 1;
     public int $maxVariableShots = 2;
 	public int|float $intercept = 4;
 
@@ -13746,7 +13746,7 @@ class MediumLightningArray extends LightningArray {
 
     /* One discharge per turn charged, capped at the charge ceiling. Everything else - the split-shot
        ceiling, the combined-fire ceiling, the tooltip - is derived from this one number. */
-    public function getDischargePool(): int{
+    public function getDischargePool(): int|float|null{
         $pool = (int)$this->turnsloaded;
         if ($pool > $this->normalload) $pool = $this->normalload;
         if ($pool < 1) $pool = 1; //a weapon ready to fire at all has at least one discharge
@@ -13894,7 +13894,7 @@ class SensorChargeTransceiver extends Weapon {
        its own hex budget, which has nothing to do with how far a target sits from the ship. */
     public int|float $range        = 0;
 
-    public $hextarget     = true;
+    public bool $hextarget     = true;
     public bool $canSplitShots = true;            //D2: routes each click through doMultipleHexFireOrders
     /* The aim point is a COURSE, and a course drawn on the enemy's map a phase early would hand
        them every hex the charge is about to cross. TacGamedata::hideSystemFireOrders blanks x/y on
@@ -13908,11 +13908,11 @@ class SensorChargeTransceiver extends Weapon {
        charge is declared and resolved inside one Fire phase. The rules' "a successful interception
        results in the loss of the charge" is folded into the not-recovered branch - class comment. */
     public bool $uninterceptable = true;
-    public $doNotIntercept  = true;
+    public bool $doNotIntercept  = true;
     public int|float $intercept       = 0;
 
-    public $guns         = 1;
-    public $defaultShots = 1;
+    public int|float $guns         = 1;
+    public int|float $defaultShots = 1;
     public int $maxVariableShots = 5;            //client hint: the manoeuvres plus the free first leg
     public array $firingModes  = array(1 => "Sensor Charge");
     public bool $hideFiringModeSelector = true;   //one mode; the selector would be a dead control
@@ -14559,13 +14559,13 @@ class SensorChargeTransceiver extends Weapon {
         public int|float $intercept = 2;
 
         public int|float|null $loadingtime = 1;
-        public $shots = 2;
-        public $defaultShots = 2;
+        public int|float|null $shots = 2;
+        public int|float $defaultShots = 2;
 		public int $priority = 4; //correct for d6+2 and lighter
 
         public int|float $rangePenalty = 2;
         public array $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
-        private $damagebonus = 0;
+        private int|float $damagebonus = 0;
         
         public string $damageType = "Standard";
         public string $weaponClass = "Electromagnetic";

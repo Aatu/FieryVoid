@@ -6286,7 +6286,7 @@ class JumpEngine extends Weapon{
        beforeFiringOrderResolution hook - so the declaration is completely inert until the Stage 3
        spawn sweep consumes it. All it does today is persist the target hex and the facing. */
     public bool $ballistic = true;
-    public $hextarget = true;
+    public bool $hextarget = true;
 
     /* HOW FAR THIS ENGINE CAN PROJECT ITS VORTEX, in hexes. 4 is the B5W standard and stays the
        default; the constructor's 5th argument is how a faction says otherwise (Vorlon Empire
@@ -6337,7 +6337,7 @@ class JumpEngine extends Weapon{
 
     /* A declaration, not a shot: there is nothing in flight to shoot down, and no projectile for
        the front end to fly from the ship to the hex. */
-    public $doNotIntercept = true;
+    public bool $doNotIntercept = true;
     public bool $uninterceptable = true;
     public bool $noProjectile = true;
 
@@ -18345,11 +18345,11 @@ class AmmoMissileTemplate{
 	public int $intercept = 0;
 	public bool $ballisticIntercept = false;       
 	//Variables for Jammer Missile.    
-    public $hextarget = false; 
+    public bool $hextarget = false; 
     public string $animation = "trail";
     public int|float $animationExplosionScale = 0; //0 means it will be set automatically by standard constructor, based on average damage yield
 	public bool $uninterceptable = false; 
-	public $doNotIntercept = false;            
+	public bool $doNotIntercept = false;            
 	//Variables for KK Missile
 	public bool $specialRangeCalculation = false;
 	public int|float $rangePenalty = 0;
@@ -19066,12 +19066,12 @@ class AmmoMissileJ extends AmmoMissileTemplate{
     public bool $useOEW = false;
 	public bool $hidetarget = true;
     
-    public $hextarget = true;
+    public bool $hextarget = true;
     public string $animation = "ball";
     public int|float $animationExplosionScale = 5;   
 
 	public bool $uninterceptable = true; 
-	public $doNotIntercept = true;
+	public bool $doNotIntercept = true;
 	public bool $noLockPenalty = false;	               	
     
 	public static $alreadyJammed = array();     	
@@ -19206,7 +19206,7 @@ class AmmoMissileM extends AmmoMissileTemplate{
     public int $calledShotMod = 0;   	
 	
     public bool $ballistic = true;
-    public $hextarget = false;    
+    public bool $hextarget = false;    
     
 	protected array $engagedFighters = array();  //Required to avoid mulitple M-Missiles creating fire orders for destroyed fighters and therefore reverting to a normal shot. 	
 
@@ -19361,7 +19361,7 @@ class AmmoMissileX extends AmmoMissileTemplate{
 	public bool $noOverkill = false;
 	public bool $useOEW = false;
 	public bool $hidetarget = false;
-    public $hextarget = false;  	
+    public bool $hextarget = false;  	
 
 	public bool $specialHitChanceCalculation = true;
 	
@@ -19435,7 +19435,7 @@ class AmmoMissileZ extends AmmoMissileTemplate{
     public int $calledShotMod = 0;   	
 	
     public bool $ballistic = true;
-    public $hextarget = true;    
+    public bool $hextarget = true;    
     
     public function getDamage($fireOrder): int //actual function to be called, as with weapon!
     {
@@ -19762,7 +19762,7 @@ class AmmoBLMineB extends AmmoMissileTemplate{
 
 	public bool $hidetarget = true;
 
-    public $hextarget = true; 
+    public bool $hextarget = true; 
 	public int $mineRange = 3;
 	public int|float $animationExplosionScale = 0.25; //single hex explosion	
 
@@ -19794,7 +19794,7 @@ class AmmoBLMineH extends AmmoMissileTemplate{
 
 	public bool $hidetarget = true;
 
-    public $hextarget = true; 
+    public bool $hextarget = true; 
 	public int $mineRange = 2;
 
     public function getDamage($fireOrder): int|float{        return Dice::d(10, 1)+24;   } 
@@ -19823,7 +19823,7 @@ class AmmoBLMineW extends AmmoMissileTemplate{
 	
 	public bool $hidetarget = true;
 
-    public $hextarget = true; 
+    public bool $hextarget = true; 
 	public int $mineRange = 5;	
 		public int|float $animationExplosionScale = 0.25; //single hex explosion
 
@@ -19853,7 +19853,7 @@ class AmmoBistifA extends AmmoMissileTemplate{
 	
 	public bool $hidetarget = true;
 
-    public $hextarget = true; 
+    public bool $hextarget = true; 
 	public int $mineRange = 4;	
 
     public function getDamage($fireOrder): int{        return 12;   } 
@@ -19883,7 +19883,7 @@ class AmmoBistifB extends AmmoMissileTemplate{
 	
 	public bool $hidetarget = true;
 
-    public $hextarget = true; 
+    public bool $hextarget = true; 
 	public int $mineRange = 7;	
 
     public function getDamage($fireOrder): int{        return 12;   } 
@@ -19914,7 +19914,7 @@ class AmmoVedasA extends AmmoMissileTemplate{
 	
 	public bool $hidetarget = true;
 
-    public $hextarget = true; 
+    public bool $hextarget = true; 
 	public int $mineRange = 4;	
 
     public function getDamage($fireOrder): int{        return 12;   } 
@@ -19943,7 +19943,7 @@ class AmmoVedasB extends AmmoMissileTemplate{
 	
 	public bool $hidetarget = true;
 
-    public $hextarget = true; 
+    public bool $hextarget = true; 
 	public int $mineRange = 5;	
 
     public function getDamage($fireOrder): int{        return 15;   } 
@@ -19972,7 +19972,7 @@ class AmmoVedasC extends AmmoMissileTemplate{
 	
 	public bool $hidetarget = true;
 
-    public $hextarget = true; 
+    public bool $hextarget = true; 
 	public int $mineRange = 6;	
 
     public function getDamage($fireOrder): int{        return 18;   } 

@@ -296,7 +296,7 @@
         public $trailLength = 40;
         public $animationExplosionScale = 0.15;
 	*/
-        public $guns = 2;
+        public int|float $guns = 2;
         public int|float $intercept = 1;
         public int|float|null $loadingtime = 1;
         public bool $ballisticIntercept = true;
@@ -329,7 +329,7 @@
     class OrieniGatlingRG extends RapidGatling{
     	/*RapidGatling's predecessor*/ 
         public int|string|null $displayName = "Gatling Railgun";
-    	public $guns = 1;
+    	public int|float $guns = 1;
 	    /*
     	function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc)
         {
@@ -357,8 +357,8 @@
         public $animationExplosionScale = 0.15;
 	*/
 	    
-        public $shots = 2;
-        public $defaultShots = 2;
+        public int|float|null $shots = 2;
+        public int|float $defaultShots = 2;
         public $ammunition = 6;        
         public int|float|null $loadingtime = 1;
 	    
@@ -374,7 +374,7 @@
 
         public int|float $rangePenalty = 2;
         public array $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
-        private $damagebonus = 0;
+        private int|float $damagebonus = 0;
 	    
 	    public bool $noOverkill = true;	    
 	    public int $priority = 4;//more or less equivalent of d6+4, due to Matter properties
@@ -445,8 +445,8 @@
         public string $animation = "trail";
         public array $animationColor = array(250, 250, 190);
 	    
-        public $shots = 1;
-        public $defaultShots = 1;
+        public int|float|null $shots = 1;
+        public int|float $defaultShots = 1;
         public $ammunition = 6;        
         public int|float|null $loadingtime = 1;
 		
@@ -455,7 +455,7 @@
 
         public int|float $rangePenalty = 2;
         public array $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
-        private $damagebonus = 0;
+        private int|float $damagebonus = 0;
 	    
 	    public bool $noOverkill = true;	    
 	    public int $priority = 4;//more or less equivalent of d6+4, due to Matter properties
@@ -760,8 +760,8 @@ class SlugCannon extends LinkedWeapon{
         public $trailLength = 12;
         public $animationExplosionScale = 0.15;
 	*/
-        public $shots = 2;
-        public $defaultShots = 2;
+        public int|float|null $shots = 2;
+        public int|float $defaultShots = 2;
         public $ammunition = 6;
 	    public ?string $iconPath = 'pairedGatlingGun.png';
         
@@ -772,7 +772,7 @@ class SlugCannon extends LinkedWeapon{
 
         public int|float $rangePenalty = 2;
         public array $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
-        private $damagebonus = 0;
+        private int|float $damagebonus = 0;
 	    
 	    public bool $noOverkill = true;
 	    
@@ -836,9 +836,9 @@ class SlugCannon extends LinkedWeapon{
 // Sshel'ath fighter weapon
 class SingleSlugCannon extends SlugCannon{
 	    public ?string $iconPath = 'GatlingGun.png';
-		public $shots = 1;
+		public int|float|null $shots = 1;
 		public int|float $intercept = 1;
-        public $defaultShots = 1;
+        public int|float $defaultShots = 1;
 } //endof class SingleSlugCannon
 
 
@@ -961,10 +961,10 @@ class UltraMatterCannon extends Matter{
 		
 		public int $factionAge = 3; //Ancient weapon, which sometimes has consequences!
         public int|float|null $loadingtime = 1;
-		public $shots = 1;
+		public int|float|null $shots = 1;
         public int $priority = 1;
 
-		public $doNotIntercept = true; //unit hurls itself at the enemy - this cannot be intercepted!
+		public bool $doNotIntercept = true; //unit hurls itself at the enemy - this cannot be intercepted!
 
 		public int|float $intercept = 0; //cannot intercept
         
@@ -997,10 +997,10 @@ class UltraMatterCannon extends Matter{
         public int|float|null $lastCalculatedDamage = null;		
 		public int $factionAge = 3; //Ancient weapon, which sometimes has consequences!
         public int|float|null $loadingtime = 1;
-		public $shots = 1;
+		public int|float|null $shots = 1;
         public int $priority = 1;
 
-		public $doNotIntercept = true; //unit hurls itself at the enemy - this cannot be intercepted!
+		public bool $doNotIntercept = true; //unit hurls itself at the enemy - this cannot be intercepted!
 		public bool $exclusive = true;
 
 		public int|float $intercept = 0; //cannot intercept
@@ -1137,9 +1137,9 @@ class MatterBolt extends Weapon {
 
     public string $damageType = "Standard";
     public string $weaponClass = "Matter";
-    public $shots = 1;
+    public int|float|null $shots = 1;
     public int|float|null $loadingtime = 1;
-	public $normalload = 2; // Done to trigger the manual defensive fire mode
+	public int|float|null $normalload = 2; // Done to trigger the manual defensive fire mode
     public bool $noOverkill = true;	    
 		
     public int|float $range = 0; // unlimited

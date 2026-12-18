@@ -1383,7 +1383,7 @@ class LaserAccelerator extends Laser{
 		//public $animationWidth2 = 0.2;
         
         public int|float|null $loadingtime = 2;
-		public $normalload = 4;
+		public int|float|null $normalload = 4;
 		public int $raking = 10;
 		public int $priority = 7; //heavy Raking	
 		
@@ -1876,7 +1876,7 @@ class PhotonicPrismBeam extends Weapon {
 
 	//guns drives how many split shots are available in Mode 1.
 	//Modes 2-5 always fire 1 shot so guns=1 for those.
-	public $guns = 3;
+	public int|float $guns = 3;
 	public array $gunsArray = array(1 => 3, 2 => 1, 3 => 1, 4 => 1, 5 => 1);
 
 	//No intercept capability in any mode.
@@ -1904,8 +1904,8 @@ class PhotonicPrismBeam extends Weapon {
 	public array $ppbRequiredArray = array(1 => 1, 2 => 1, 3 => 2, 4 => 3, 5 => 4);
 
 	//NeutronBlaster-style combine flags for Modes 3-5.
-	public $isCombined = false;
-	public $alreadyConsidered = false;
+	public bool $isCombined = false;
+	public bool $alreadyConsidered = false;
 
 	function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc) {
 		if ($maxhealth == 0) $maxhealth = 24;
@@ -2038,9 +2038,9 @@ class PhotonicPrismBeam extends Weapon {
 
         public int|float $intercept = 1; //not very good ant intercepting things... I am going with default as nothing is marged on control card (except default allows merging multiple shots for interception purposes, too)
         public int|float|null $loadingtime = 1;
-        public $shots = 1;
-	    public $guns = 3;
-        public $defaultShots = 1;
+        public int|float|null $shots = 1;
+	    public int|float $guns = 3;
+        public int|float $defaultShots = 1;
         public int|float $rangePenalty = 2; // -2/hex... for single fire
         public array $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
 	    public int $priority = 4;

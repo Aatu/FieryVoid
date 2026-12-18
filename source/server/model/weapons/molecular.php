@@ -82,7 +82,7 @@
 
         public int|float $rangePenalty = 2;
         public array $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
-        private $damagebonus = 0;
+        private int|float $damagebonus = 0;
         public int $priority = 3;
 
         public string $damageType = "Standard"; 
@@ -778,8 +778,8 @@ class SuperHeavyMolecularDisruptor extends Raking
 
         public int|float $intercept = 1; //weapon can (..probably...) intercept at default rules... probably intended as a single shot of -2/-3 - but in FV these shots are separate, so that's a lot of separate -1s
         public int|float|null $loadingtime = 1;
-		public $normalload = 2; //full power (one more shot) needs longer charge
-		public $guns = 2;//3 after a turn of charging
+		public int|float|null $normalload = 2; //full power (one more shot) needs longer charge
+		public int|float $guns = 2;//3 after a turn of charging
 
         public int|float $rangePenalty = 2; //-2/hex
         public array $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
@@ -843,7 +843,7 @@ class SuperHeavyMolecularDisruptor extends Raking
 		public int $factionAge = 3;//Ancient weapon, which sometimes has consequences!
 		public array $firingModes = array(1 =>'Sweeping');
         public int|float|null $loadingtime = 1;
-		public $normalload = 3;
+		public int|float|null $normalload = 3;
 		
         public int|float $rangePenalty = 0.33;//-1/3 hexes
         public array $fireControl = array(2, 4, 6); // fighters, <=mediums, <=capitals 
@@ -1507,7 +1507,7 @@ class SuperHeavyMolecularDisruptor extends Raking
         public ?string $iconPath = "MultiphasedCutter.png";
         public int|string|null $displayName = "Multiphased Cutter";
         
-        public $guns = 3; 
+        public int|float $guns = 3; 
         public bool $canSplitShots = false; //Allows Firing Mode 2 to split shots.
 		public array $canSplitShotsArray = array(1=>false, 2=>true );
         
