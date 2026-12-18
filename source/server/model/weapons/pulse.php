@@ -127,7 +127,7 @@ class ScatterPulsar extends Pulse{
 class ScatterPulsarFtr extends Pulse{
         public $name = "ScatterPulsarFtr";
         public int|string|null $displayName = "Scatter Pulsar";
-		public $iconPath = "scatterPulsar.png";
+		public ?string $iconPath = "scatterPulsar.png";
 
 		public int $rof = 3;
         public int|float $grouping = 25;
@@ -315,7 +315,7 @@ class QuadPulsar extends Pulse{
     {
         public $name = "molecularPulsar";
         public int|string|null $displayName = "Molecular Pulsar";
-        public $iconPath = "mediumPulse.png";
+        public ?string $iconPath = "mediumPulse.png";
 	    
         public array $animationColor =  array(175, 225, 175); //closer to Neutron Laser than Particle-based Pulse family
 	    /*
@@ -458,7 +458,7 @@ class QuadPulsar extends Pulse{
     {
         public $name = "pointPulsar";
         public int|string|null $displayName = "Point Pulsar";
-        public $iconPath = "pointPulsar.png";
+        public ?string $iconPath = "pointPulsar.png";
 	    
         public string $animation = "bolt";	    
         public array $animationColor = array(190, 75, 20);
@@ -531,7 +531,7 @@ class QuadPulsar extends Pulse{
     {
 	public $name = "scatterGun";
         public int|string|null $displayName = "Scattergun";
-        public $iconPath = "scatterGun.png";
+        public ?string $iconPath = "scatterGun.png";
 	    	    
         public string $animation = "bolt";	    
         public array $animationColor = array(190, 75, 20);
@@ -645,7 +645,7 @@ class QuadPulsar extends Pulse{
 class LightScattergun extends ScatterGun{
 	public $name = "LightScattergun";
 	public int|string|null $displayName = "Light Scattergun";
-	public  $iconPath = "scatterGun.png";
+	public  ?string $iconPath = "scatterGun.png";
    
 	public string $animation = "bolt";
 	public array $animationColor = array(190, 75, 20);
@@ -735,7 +735,7 @@ class LightScattergun extends ScatterGun{
 	/* Belt Alliance Light Blast Cannon - Matter Pulse weapon*/
         public $name = "LtBlastCannon";
         public int|string|null $displayName = "Light Blast Cannon";
-	    public $iconPath = 'LightBlastCannon.png';
+	    public ?string $iconPath = 'LightBlastCannon.png';
 	    /*
         public $trailLength = 20;
         public $animationWidth = 5;
@@ -771,7 +771,7 @@ class LightScattergun extends ScatterGun{
 	/* Belt Alliance Medium Blast Cannon - Matter Pulse weapon*/
         public $name = "MedBlastCannon";
         public int|string|null $displayName = "Medium Blast Cannon";
-	    public $iconPath = 'MediumBlastCannon.png';
+	    public ?string $iconPath = 'MediumBlastCannon.png';
 	    /*
         public $trailLength = 20;
         public $animationWidth = 5;
@@ -807,7 +807,7 @@ class LightScattergun extends ScatterGun{
 	/* Belt Alliance Heavy Blast Cannon - Matter Pulse weapon*/
         public $name = "HvyBlastCannon";
         public int|string|null $displayName = "Heavy Blast Cannon";
-	    public $iconPath = 'HeavyBlastCannon.png';
+	    public ?string $iconPath = 'HeavyBlastCannon.png';
 	    /*
         public $trailLength = 20;
         public $animationWidth = 5;
@@ -845,7 +845,7 @@ class LightScattergun extends ScatterGun{
 class PulseAccelerator extends Pulse{
 	public $name = "PulseAccelerator";
 	public int|string|null $displayName = "Pulse Accelerator";
-	public $iconPath = "PulseAccelerator.png";
+	public ?string $iconPath = "PulseAccelerator.png";
 	
 	/*
 	public $animation = "bolt";
@@ -1027,7 +1027,7 @@ class PulseAccelerator extends Pulse{
     {
         public $name = "TriopticPulsar";
         public int|string|null $displayName = "Trioptic Pulsar";
-        public $iconPath = "TriopticPulsar.png";
+        public ?string $iconPath = "TriopticPulsar.png";
 	    
         public string $animation = "bolt";	    
 	 	public array $animationColor = array(204, 102, 0);
@@ -1087,7 +1087,7 @@ class PulseAccelerator extends Pulse{
 class UltraPulseCannon extends Pulse{        
     public $name = "UltraPulseCannon";
     public int|string|null $displayName = "Ultra Pulse Cannon";
-    public $iconPath = "UltraPulseCannon.png";
+    public ?string $iconPath = "UltraPulseCannon.png";
     public string $animation = "bolt";
     public array $animationColor = array(204, 102, 0);
     
@@ -1319,7 +1319,7 @@ class ChromaticPulseDriver extends Pulse {
     //PLACEHOLDER icon - an existing accelerator pulsar, so nothing 404s. Drop a real
     //ChromaticPulseDriver.png into img/systemicons/ and change this one line.
     //⚠️ The filename is case-sensitive on live even though it is not on Windows.
-    public $iconPath    = "ChromaticPulseDriver.png";
+    public ?string $iconPath    = "ChromaticPulseDriver.png";
 
     public string $animation      = "bolt";
     public array $animationColor = array(200, 120, 255);        //chromatic violet

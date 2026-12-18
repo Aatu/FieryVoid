@@ -368,3 +368,21 @@ Where the value comes from, as far as the callers show; not fixed. The int|strin
   by-ref argument 1/596; foreach/list target 6/226. Top sites: BuyingGamePhase.php:706/722 and ShipClasses.php:1191
   (`->name`, 863), BoostDecider.php:231 (782, now a resolved receiver; the value `$copy->$name` is an untyped call's
   result), the `$loadingtime` copies (643), Shuttle.php:1157 (617), `$fireControl` (596).
+
+## Batch 15: tests for never-run write sites
+
+- record.php buys a LOBBY game first (FV_LOBBY_FLEETS); game990012-buying (Hyach vs Ipsha, hard, from the purchase to turn 3:
+  officers, enhancements, bulk mines and OSATs) recorded on the base tree, 72 steps, 1.0 MB. Covers BuyingGamePhase.php:706/722.
+- classes.php `_shuttles`: the 116 classes in Shuttle.php (16 KB). Covers Shuttle.php:1157 (ShuttleIpsha::populate).
+  Dubious, not changed: ShuttleIpsha is missing from HangarOps::$factionShuttleMap, so an Ipsha carrier launches the
+  generic Shuttle and the class is built nowhere in a game.
+- ai-driver.php plays Initial Orders again at Hard for games recorded below it. BoostDecider::refresh (BoostDecider.php:231)
+  still never runs: the Brakiri game's Hard power plan buys no weapon boost. Not covered.
+- firing.php:2224/2229 do run (batch 14's note was wrong); :1946 is preparePreFiring's priorityAF branch, and the firing test
+  never runs Pre-Firing (pre-firing weapons fire as normal orders through prepareFiring). Not covered; no longer a top blocker.
+- Not covered: ShipClasses.php:1191 (Chameleon disguise `->name`, 863 declarations), the `$loadingtime` copies (643).
+- Typing regression found by the buying game: BaseShip::$id is ?int, but BuyingGamePhase wrote submitShip's numeric string
+  (coerced to int in the typed tree; in the base tree later calls in that request got string ids, so ~40 params saw string).
+  Fixed at the source with an (int) cast, as Manager::insertSingleShip already does; snapshots equal on both trees.
+- Fresh collect, whole-tree apply, one strip (386 types, 19 static param failures: nulls at call sites) + re-apply, then
+  stable: 0 contradicted, 0 static failures. `--all`: params 6,105 -> 5,934, returns 1,931 -> 1,840, properties 4,504 -> 3,874.

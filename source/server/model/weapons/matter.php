@@ -66,7 +66,7 @@
     {
         public $name = "heavyRailGun";
         public int|string|null $displayName = "Heavy Railgun";
-        public $iconPath = "HeavyRailgun.png";
+        public ?string $iconPath = "HeavyRailgun.png";
 	    /*
         public $animation = "trail";
         public $animationColor = array(250, 250, 190);
@@ -94,7 +94,7 @@
     {
         public $name = "railGun";
         public int|string|null $displayName = "Railgun";
-        public $iconPath = "Railgun.png";
+        public ?string $iconPath = "Railgun.png";
 	    /*
         public $animation = "trail";
         public $animationColor = array(250, 250, 190);
@@ -122,7 +122,7 @@
     {
         public $name = "lightRailGun";
         public int|string|null $displayName = "Light Railgun";
-        public $iconPath = "LightRailgun.png";
+        public ?string $iconPath = "LightRailgun.png";
 	    /*
         public $animation = "trail";
         public $animationColor = array(250, 250, 190);
@@ -286,7 +286,7 @@
     class RapidGatling extends Matter{
         public $name = "rapidGatling";
         public int|string|null $displayName = "Rapid Gatling Railgun";
-        public $iconPath = "rapidGatling.png";
+        public ?string $iconPath = "rapidGatling.png";
 	    /*
         public $animation = "trail";
         public $trailColor = array(225, 255, 150);
@@ -441,7 +441,7 @@
         public $name = "LtGatlingGun";
         protected int $reloadable = 6;     //Hangar Ops: reloads 1/turn while docked, cap = starting ammo (+EXT_AMMO)
         public int|string|null $displayName = "Light Gatling Gun";
-        public $iconPath = "LightGatlingGun.png";
+        public ?string $iconPath = "LightGatlingGun.png";
         public string $animation = "trail";
         public array $animationColor = array(250, 250, 190);
 	    
@@ -519,7 +519,7 @@
 	   /*Belt Alliance fighter weapon, with limited ammo - poorer cousin of Orieni fighter weapon*/
         public $name = "MatterGun";
         public int|string|null $displayName = "Matter Gun";  
-	    public $iconPath = 'pairedGatlingGun.png';
+	    public ?string $iconPath = 'pairedGatlingGun.png';
         protected int $reloadable = 6;     //Hangar Ops: reloads 1/turn while docked, cap = starting ammo (+EXT_AMMO)	   
 		public int $priority = 3; //equivalent of d6+2, due to Matter properties
         public $intercept = 0; //Specifically stated it can't intercept in rules
@@ -538,7 +538,7 @@
 class GromeFlakCannon extends Weapon{ 
     public $name = "GromeFlakCannon";
     public int|string|null $displayName = "Flak Cannon";
-	public  $iconPath = "FlakCannon.png";
+	public  ?string $iconPath = "FlakCannon.png";
 
 	 public string $animation = "bolt";
     public array $animationColor = array(255, 250, 230);
@@ -763,7 +763,7 @@ class SlugCannon extends LinkedWeapon{
         public $shots = 2;
         public $defaultShots = 2;
         public $ammunition = 6;
-	    public $iconPath = 'pairedGatlingGun.png';
+	    public ?string $iconPath = 'pairedGatlingGun.png';
         
         public $loadingtime = 1;
 
@@ -835,7 +835,7 @@ class SlugCannon extends LinkedWeapon{
 
 // Sshel'ath fighter weapon
 class SingleSlugCannon extends SlugCannon{
-	    public $iconPath = 'GatlingGun.png';
+	    public ?string $iconPath = 'GatlingGun.png';
 		public $shots = 1;
 		public $intercept = 1;
         public $defaultShots = 1;
@@ -848,7 +848,7 @@ class UnreliableMatterCannon extends MatterCannon{
 
     public $name = "UnreliableMatterCannon";
     public int|string|null $displayName = "Unreliable Matter Cannon";
-    public $iconPath = "matterCannon.png";
+    public ?string $iconPath = "matterCannon.png";
 
 	protected $misfire1;
 
@@ -880,7 +880,7 @@ class UltraMatterCannon extends Matter{
     /*Kirishiac Weapon*/
         public $name = "UltraMatterCannon";
         public int|string|null $displayName = "Ultra Matter Cannon";
-		public $iconPath = "UltraMatterCannon.png";   
+		public ?string $iconPath = "UltraMatterCannon.png";   
         public string $animation = "bolt";
         public array $animationColor = array(250, 250, 190);
         public int $priority = 9;   
@@ -912,7 +912,7 @@ class UltraMatterCannon extends Matter{
     class SniperCannon extends Matter{
         public $name = "SniperCannon";
         public int|string|null $displayName = "Sniper Cannon";        
-	    public $iconPath = "SniperCannon.png";
+	    public ?string $iconPath = "SniperCannon.png";
 		
         public string $animation = "torpedo";
         public array $animationColor = array(192, 192, 192);
@@ -956,7 +956,7 @@ class UltraMatterCannon extends Matter{
         public array $trailColor = array(206, 206, 83);
         public $name = "GlancingRam";
         public int|string|null $displayName = "Glancing Ram";
-		public $iconPath = "GlancingRam.png";
+		public ?string $iconPath = "GlancingRam.png";
 	    public string $animation = "ball";
 		
 		public int $factionAge = 3; //Ancient weapon, which sometimes has consequences!
@@ -992,7 +992,7 @@ class UltraMatterCannon extends Matter{
         public array $trailColor = array(206, 206, 83);
         public $name = "WarriorRam";
         public int|string|null $displayName = "Warrior Ram";
-		public $iconPath = "DirectRam.png";
+		public ?string $iconPath = "DirectRam.png";
 	    public string $animation = "ball";
         public int|float|null $lastCalculatedDamage = null;		
 		public int $factionAge = 3; //Ancient weapon, which sometimes has consequences!
@@ -1131,7 +1131,7 @@ class MatterBolt extends Weapon {
 
     public $name = "MatterBolt";
     public int|string|null $displayName = "Matter Bolt";
-    public $iconPath = "GatlingGun.png";
+    public ?string $iconPath = "GatlingGun.png";
 
 	public int $factionAge = 4;//Primordial
 

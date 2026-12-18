@@ -3,10 +3,10 @@
 class ShipSystem {
     public bool $jsClass = false;
     public bool $destroyed = false;
-    public $startArc = null;
+    public ?int $startArc = null;
     public ?int $endArc = null;
     public ?int $location = null; //0:primary, 1:front, 2:rear, 3:left, 4:right;
-    public $id = null;
+    public ?int $id = null;
     public $armour;
     public int|float|null $maxhealth = null;
     public ?int $powerReq = null;
@@ -33,7 +33,8 @@ class ShipSystem {
     public array $data = array();
     public array $critData = array();
     //public $destructionAnimated = false; //Not used anywhere, commented out.
-    public $imagePath, $iconPath;
+    public ?string $imagePath = null;
+    public ?string $iconPath = null;
     public int|float $critRollMod = 0; //penalty tu critical damage roll: positive means crit is more likely, negative less likely (for this system)
     
     protected array $possibleCriticals = array();
@@ -1668,7 +1669,7 @@ public function setParentFighter(ShipSystem $fighter): void {
 	
 	
 
-    public function wasDestroyedThisTurn(int|float $turn): bool{
+    public function wasDestroyedThisTurn(int|float|string|null $turn): bool{
         foreach ($this->damage as $damage){
             if ($damage->turn == $turn && $damage->destroyed){
                 return true;

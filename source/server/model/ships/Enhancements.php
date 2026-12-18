@@ -2216,7 +2216,7 @@ class Enhancements{
 	  Storing the name as well as the index is what makes the choice survive a saved-fleet reload -
 	  the candidate list is rebuilt from disk each time and could otherwise be silently renumbered by
 	  a ship being added to or retired from the faction.*/
-	public static function getStoredEnhancementName($ship, $enhancementEntry){
+	public static function getStoredEnhancementName(BaseShip $ship, array $enhancementEntry): string{
 		if($enhancementEntry[0] === 'CHAM_DISG'){
 			$choices = ShipLoader::getDisguiseCandidates($ship->faction, $ship->phpclass);
 			$index = (int)$enhancementEntry[2];
@@ -4948,7 +4948,7 @@ class Enhancements{
 	     'total'   => the authoritative point total for pointCostSysEnh,
 	     'notices' => human-readable strings, one per row that was dropped / clamped / re-priced
 	   ). */
-	public static function sanitiseSystemEnhancements($ship, $raw, $cleanPreBattle = null){
+	public static function sanitiseSystemEnhancements(BaseShip $ship, array $raw, ?array $cleanPreBattle = null): array{
 		$out = array('rows' => array(), 'total' => 0, 'notices' => array());
 		if(!is_array($raw) || !is_object($ship)) return $out;
 
@@ -5030,7 +5030,7 @@ class Enhancements{
 	   row that was going to be dropped anyway cannot crowd out a valid one. The lobby refuses the same
 	   purchases as they are made (systemEnhancements.set); this is the guarantee for a doctored or stale list.
 	   Refits pass straight through, in their original order. */
-	private static function sanitisePlacedOfficers($ship, $out){
+	private static function sanitisePlacedOfficers(BaseShip $ship, array $out): array{
 		$pairs = array();
 		foreach($out['rows'] as $i => $row){
 			if(self::isSystemEnhancementOfficer($row[0])) $pairs[$i] = array($row[0], (int)$row[6]);
@@ -5061,7 +5061,7 @@ class Enhancements{
 	   ELINT module on a beam orbital) cannot knock out a valid one. The lobby zeroes the rest as the
 	   player buys; this is the guarantee for a doctored or stale list. Refits without a group pass
 	   straight through, in their original order. */
-	private static function sanitiseSystemEnhancementGroups($out){
+	private static function sanitiseSystemEnhancementGroups(array $out): array{
 		$winner = array();
 		foreach($out['rows'] as $i => $row){
 			$group = self::systemEnhancementGroup($row[0]);
@@ -5108,7 +5108,7 @@ class Enhancements{
 	   have been through it ([[arch_post_side_ship_reconstruction]]). ->location and
 	   getStructureLocation() are set in the constructor and are always there.
 	   Public for Officers::placePoliticalPicks (OFFICERS_PLAN.md Stage 25), which places armour only where a refit could go. */
-	public static function sysEnhDestroyedSystemIds($ship, $cleanPreBattle){
+	public static function sysEnhDestroyedSystemIds(BaseShip $ship, array $cleanPreBattle): array{
 		$destroyed = array();
 		if(empty($cleanPreBattle['sys']) || !is_array($cleanPreBattle['sys'])) return $destroyed;
 

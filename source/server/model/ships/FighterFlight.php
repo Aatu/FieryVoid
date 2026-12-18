@@ -257,7 +257,7 @@ class FighterFlight extends BaseShip
     }
 
     //OFFICERS_PLAN.md Stage 36: an Expert Electrician's split of each turn's points (OffShunt notes, or one saved in this request)
-    public function getElectricianShunts(){
+    public function getElectricianShunts(): array{
         return $this->electricianShunts;
     }
 

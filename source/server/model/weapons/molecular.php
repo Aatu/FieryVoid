@@ -763,7 +763,7 @@ class SuperHeavyMolecularDisruptor extends Raking
 	/*fighter-sized Polarity Cannon - primary weapon of Shadow fighters*/
     class FtrPolarityCannon extends LinkedWeapon{
         public $name = "FtrPolarityCannon";
-		public $iconPath = "ftrPolarityCannon.png";
+		public ?string $iconPath = "ftrPolarityCannon.png";
         public int|string|null $displayName = "Polarity Cannon";
         public string $animation = "trail";
         public array $animationColor = array(45, 180, 255);
@@ -834,7 +834,7 @@ class SuperHeavyMolecularDisruptor extends Raking
     class MolecularSlicerBeamL extends Raking{
 		public $name = "MolecularSlicerBeamL";
         public int|string|null $displayName = "Light Slicer Beam";
-		public $iconPath = "MolecularSlicerBeamL.png";
+		public ?string $iconPath = "MolecularSlicerBeamL.png";
 		
         public string $animation = "laser";
         public array $animationColor = array(213, 0, 255); //thick, purple beam
@@ -1237,7 +1237,7 @@ class SuperHeavyMolecularDisruptor extends Raking
     class MolecularSlicerBeamM extends MolecularSlicerBeamL{
 		public $name = "MolecularSlicerBeamM";
         public int|string|null $displayName = "Slicer Beam";
-		public $iconPath = "MolecularSlicerBeamM.png";		   
+		public ?string $iconPath = "MolecularSlicerBeamM.png";		   
     	public int|float $animationExplosionScale = 0.25; //Manually set, as high-strength of Slicer makes split shots a little too large.
 		public array $firingModes = array(1 =>'Sweeping');		
         public int|float $rangePenalty = 0.33;//-1/3 hexes
@@ -1311,7 +1311,7 @@ class SuperHeavyMolecularDisruptor extends Raking
     class MolecularSlicerBeamH extends MolecularSlicerBeamL{
 		public $name = "MolecularSlicerBeamH";
         public int|string|null $displayName = "Heavy Slicer Beam";
-		public $iconPath = "MolecularSlicerBeamH.png";		   
+		public ?string $iconPath = "MolecularSlicerBeamH.png";		   
     	public int|float $animationExplosionScale = 0.3; //Manually set, as high-strength of Slicer makes split shots a little too large.		
         public array $firingModes = array(1=>'Piercing', 2 =>'Raking');        
 	    public int $modeLetters = 1;	
@@ -1470,7 +1470,7 @@ class SuperHeavyMolecularDisruptor extends Raking
     /*Shadow "export" light weapon*/
     class MultiphasedCutterL extends Weapon{        
         public $name = "MultiphasedCutterL";
-        public $iconPath = "MultiphasedCutterL.png";
+        public ?string $iconPath = "MultiphasedCutterL.png";
         public int|string|null $displayName = "Light Multiphased Cutter";
         public string $animation = "laser";
         public array $animationColor = array(9, 0, 255); //animate as a dark blue beam, like from Shadow Omega light weapons fire in the show
@@ -1504,7 +1504,7 @@ class SuperHeavyMolecularDisruptor extends Raking
     /*Shadow Destroyer defensive weapon - essentially triple mount of Light Multiphased Cutters (way more power efficient)*/
     class MultiphasedCutter extends MultiphasedCutterL {        
         public $name = "MultiphasedCutter";
-        public $iconPath = "MultiphasedCutter.png";
+        public ?string $iconPath = "MultiphasedCutter.png";
         public int|string|null $displayName = "Multiphased Cutter";
         
         public $guns = 3; 

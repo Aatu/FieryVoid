@@ -2546,7 +2546,7 @@ class AIView
        runs it (the Gravitic Bolt's damage, the Graviton Pulsar's pulses, the Gravitic Cutter's dice and rake, the Fusion Agitator's dice,
        the EM-Wave Disruptor's guns, the Spark Field's radius and damage), and the live weapon's mode. Remembered for the view's life. A
        Repeater's extra shots are read from the copy's rows (chainShots). */
-    public function boosted(Weapon $weapon, $levels)
+    public function boosted(Weapon $weapon, int $levels): ShipSystem
     {
         $key = spl_object_id($weapon) . ':boost:' . (int)$levels;
         if (!isset($this->charged[$key])) {
@@ -2561,7 +2561,7 @@ class AIView
 
     /* W11 - $system's type-2 rows of $turn replaced by ONE of $levels (none at 0): the shape the page posts (power.setBoost keeps one
        row a system and counts its amount). Returns the new row, or null. */
-    public static function setBoostRow($system, $turn, $levels)
+    public static function setBoostRow(ShipSystem $system, int $turn, int $levels): ?PowerManagementEntry
     {
         $rows = array();
         foreach ($system->power as $power) {
@@ -2703,7 +2703,7 @@ class AIView
 
     //$weapon's COMBINING rule, or null (remembered by class: every estimate asks it).
     private static $rules = array();
-    public static function combines(Weapon $weapon)
+    public static function combines(Weapon $weapon): ?array
     {
         $class = get_class($weapon);
         if (!array_key_exists($class, self::$rules)) {
@@ -2716,13 +2716,13 @@ class AIView
     }
 
     //How many mounts a shot of $weapon in $mode combines: its mode, for a combining weapon; 1 for any other.
-    public static function combinedIn(Weapon $weapon, $mode)
+    public static function combinedIn(Weapon $weapon, int $mode): int
     {
         return (self::combines($weapon) !== null) ? max(1, (int)$mode) : 1;
     }
 
     //The turns a shot of $n combined mounts of $weapon's class ties each of them up: its loading time - or, with a cooldown, this turn and the n - 1 after.
-    public static function turnsTied(Weapon $weapon, $n)
+    public static function turnsTied(Weapon $weapon, int $n): int
     {
         $rule = self::combines($weapon);
         $load = max(1, (int)$weapon->getLoadingTime());
@@ -2734,14 +2734,14 @@ class AIView
        a Particle Concentrator's 3 for the 2 turns any of its shots takes: 3. The user's tabletop pattern - "4-5 Surge Cannons combined at
        long range, then 2-4 at medium, and 1-3 at short range" - is what this gives with the range penalties of the modes (2, 1, 0.5,
        0.33, 0.25 a hex). */
-    public static function combineCost(Weapon $weapon, $n)
+    public static function combineCost(Weapon $weapon, int $n): int|float
     {
         $n = max(1, (int)$n);
         return $n * self::turnsTied($weapon, $n) / self::turnsTied($weapon, 1);
     }
 
     //The most of $weapon's class $unit could combine: its mounts of the class not destroyed, as many as the weapon has modes; 1 at 'none'.
-    public function combineMax($unit, Weapon $weapon)
+    public function combineMax(BaseShip $unit, Weapon $weapon): int
     {
         if (self::combines($weapon) === null || $this->skill('combine') === 'none') return 1;
         $key = (int)$unit->id . ':' . get_class($weapon);
@@ -2765,7 +2765,7 @@ class AIView
        best rate found reaches the next ceiling; and once a mode has been priced, a mode whose best hit THROUGH THE ARMOUR of the sections
        that shot found (the section a shot hits hangs on where the shooter stands, not on the mode - fireHarness holds this sweep to the
        full one on every board) cannot beat the best rate is not priced either. The same answer, fewer calls of the hit formula. */
-    private function combineRate($shooter, Weapon $weapon, $target, $needArc)
+    private function combineRate(BaseShip $shooter, Weapon $weapon, BaseShip $target, bool $needArc): int|float
     {
         $kept = (int)$weapon->firingMode;
         /* MOVEMENT (combineMemo - MoveDecider sets it on the one view of a Movement decision): the mode found best for this shooter's
@@ -2860,7 +2860,7 @@ class AIView
        (minDamageArray / maxDamageArray - a damage critical's cut included), over combineCost. No hit is priced higher (damagePerHit: the
        average less armour, a shield, the range; at least 0.5), no chance over 100: plainEstimate never exceeds it. INF for a mode whose
        tables are missing (then it is always priced). */
-    private static function combineCeiling(Weapon $weapon, $n)
+    private static function combineCeiling(Weapon $weapon, int $n): int|float
     {
         if (!isset($weapon->minDamageArray[$n]) || !isset($weapon->maxDamageArray[$n])) return INF;
         $shots = isset($weapon->defaultShotsArray[$n]) ? $weapon->defaultShotsArray[$n] : $weapon->defaultShots;
@@ -2882,7 +2882,7 @@ class AIView
     }
 
     //$members (array('unit', 'weapon') each) in the order the server asks their orders: units as the game lists them, then mounts().
-    public function serverOrder(array $members)
+    public function serverOrder(array $members): array
     {
         if ($this->listedAt === null) {
             $this->listedAt = array();
@@ -2904,7 +2904,7 @@ class AIView
        as one shot in $mode (a member on another side of the target, too far from the rest). Besides shot()'s keys: 'combined' => $mode,
        'members' (in the server's order), 'primary' (the member whose order fires: the first, or - a Concentrator - the one closest to the
        target), 'load' (turnsTied) and 'cost' (combineCost); 'orders' 1 - ONE shot. Remembered for the view's life. */
-    public function groupShot(array $members, $target, $mode)
+    public function groupShot(array $members, BaseShip $target, int $mode): ?array
     {
         $mode = (int)$mode;
         if ($mode < 2 || count($members) !== $mode) return null;
@@ -2943,7 +2943,7 @@ class AIView
     }
 
     //Is $weapon a member of the combined shot being priced?
-    private function inGroup(Weapon $weapon)
+    private function inGroup(Weapon $weapon): bool
     {
         foreach ($this->group['members'] as $member) {
             if ($member['weapon'] === $weapon) return true;

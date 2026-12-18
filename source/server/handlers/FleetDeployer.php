@@ -164,7 +164,7 @@ class FleetDeployer
          OSATs   in front of the line (depth +1), 2 hexes apart outward from the first base's lateral (0): 0, +2, -2, +4...
        Each through nearestAcceptable (terrain, the zone, this team's units already down, each other); one with nowhere to go is
        left out. Facing: the formation's, towards the enemy. Spin: (seed + the base's id) odd -> +1, even -> -1. Deterministic. */
-    public static function staticPlan(TacGamedata $gamedata, $playerid, $slotid, array $units, $seed = 0)
+    public static function staticPlan(TacGamedata $gamedata, int $playerid, ?int $slotid, array $units, int $seed = 0): array
     {
         $slot = $gamedata->getSlotById($slotid);
         if (!$slot) return array();

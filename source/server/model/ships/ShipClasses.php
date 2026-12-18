@@ -42,7 +42,7 @@ class BaseShip {
     //public $deploysOnTurn = 1; //Default turn to deploy.
     public int|float $pointCost = 0;
     public $pointCostEnh = 0; //points spent on enhanements (in addition to crafts' own price), DOES NOT include cost of items being only technically enhancements (special missiles, Navigators...)
-	public $pointCostEnh2 = 0; //points spent on non-enhancements - separation actuallly exists only at fleet selection, afterwards it will be always 0 with points added to $pointCostEnh
+	public int $pointCostEnh2 = 0; //points spent on non-enhancements - separation actuallly exists only at fleet selection, afterwards it will be always 0 with points added to $pointCostEnh
 	/* THIRD cost bucket - points spent on PER-SYSTEM enhancements (WEAPON_ENHANCEMENTS_PLAN.md D5).
 	   It cannot share either bucket above: readBulkPurchase and doEditShip REWRITE pointCostEnh and
 	   pointCostEnh2 from zero off the buy dialog's spinners every time they run, and system
@@ -2063,7 +2063,7 @@ class BaseShip {
 		return $this->officerLeaderIni;
 	}
 
-	public function setOfficerLeaderIni($bonus): void{
+	public function setOfficerLeaderIni(int $bonus): void{
 		$this->officerLeaderIni = (int)$bonus;
 	}
 
@@ -2077,7 +2077,7 @@ class BaseShip {
         return null;
     }
 
-    public function getSpecialAbilityValue(string $ability, ?array $args = null): bool
+    public function getSpecialAbilityValue(string $ability, ?array $args = null): int|bool
     {
         $system = $this->getSpecialAbilitySystem($ability);
         if ($system)

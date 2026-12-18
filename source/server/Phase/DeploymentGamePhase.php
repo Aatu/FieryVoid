@@ -314,7 +314,7 @@ class DeploymentGamePhase implements Phase
         return true;
     }
 
-    private static function validateMineDeploymentArea($gamedata, $ship, $move, $hexpos, $hexWidth, $hexHeight) {
+    private static function validateMineDeploymentArea(TacGamedata $gamedata, BaseShip $ship, MovementOrder $move, array $hexpos, int|float $hexWidth, int|float $hexHeight): bool {
         $myTeam = $gamedata->slots[$ship->slot]->team;
 
         // 9.5 hex buffer required around enemy deployment zones

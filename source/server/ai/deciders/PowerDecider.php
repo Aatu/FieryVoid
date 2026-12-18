@@ -253,7 +253,7 @@ class PowerDecider
     }
 
     //The visible enemy units, mines aside.
-    private static function visibleEnemies(AIView $view)
+    private static function visibleEnemies(AIView $view): array
     {
         $enemies = array();
         foreach ($view->enemies() as $enemy) {
@@ -263,7 +263,7 @@ class PowerDecider
     }
 
     //The page's Off button (SystemInfoButtons canOffline): a system that draws power, is on, is not locked on and holds no order this turn.
-    private static function canSwitchOff($system, $turn)
+    private static function canSwitchOff(ShipSystem $system, int $turn): bool
     {
         if ($system->powerReq <= 0 || $system->isDestroyed() || self::isOff($system, $turn)) return false;
         if (!empty($system->stripForJson()->powerLocked)) return false;
@@ -649,7 +649,7 @@ class PowerDecider
 
     /* HARD (boost()): how many generator levels are worth buying - the shields over the capacity, most useful first, that face some
        enemy fire this turn (rankShields' worth above 0). A level holds one more shield on. */
-    private static function generatorLevelsWanted(AIView $view, $ship, $turn)
+    private static function generatorLevelsWanted(AIView $view, BaseShip $ship, int $turn): int
     {
         $active = self::activeShields($ship, $turn);
         $capacity = self::shieldCapacity($ship, $turn);
@@ -664,7 +664,7 @@ class PowerDecider
     /* The shield generator a boost would go on (the one shieldCapacity() reads), or null: alive, switched on, boostable, not boosted
        yet this turn, and at a price the port knows (boostPrice - its boostEfficiency is its power need, power.js countBoostPowerUsed).
        The page's plus button: canBoost (not switched off) and no maxBoostLevel (hasMaxBoost is false). */
-    private static function generatorBoostable(BaseShip $ship, int $turn)
+    private static function generatorBoostable(BaseShip $ship, int $turn): ?ShipSystem
     {
         $found = null;
         foreach ($ship->systems as $system) {
@@ -689,7 +689,7 @@ class PowerDecider
        'intercept') as the server will set them): fire control null against everything now and some once boosted, an intercept rating
        now and none then; loaded; and a boost the page's plus button takes (power.js clickPlus: boostable, not switched off -
        canBoost - and under the maxBoostLevel hasMaxBoost() holds it to). */
-    private static function offensiveInterceptors(AIView $view, $ship, $turn)
+    private static function offensiveInterceptors(AIView $view, BaseShip $ship, int $turn): array
     {
         $list = array();
         foreach ($ship->systems as $system) {
@@ -708,7 +708,7 @@ class PowerDecider
     /* The fire control and intercept rating the server gives $gun boosted this turn - its OWN setSystemDataWindow (what
        prepareForPlayer's beforeTurn sweep runs, and so what the page is sent), on a copy: that method also rebuilds the damage
        arrays and firing mode, which the live weapon must not have done twice. */
-    private static function boostedState(Weapon $gun, $turn)
+    private static function boostedState(Weapon $gun, int $turn): array
     {
         $copy = clone $gun;
         $copy->power[] = new PowerManagementEntry(-1, 0, $gun->id, 2, $turn, 1);
@@ -718,7 +718,7 @@ class PowerDecider
 
     /* Which of these enemy flights $gun, given fire control $fireControl (its boosted one), could hit this turn - both as close as they
        could come, every EW point of the ship locked on (boost()'s reach test). The arcs are asked separately (interceptors()). */
-    private static function flightsInReach(AIView $view, $ship, array $flights, Weapon $gun, $fireControl)
+    private static function flightsInReach(AIView $view, BaseShip $ship, array $flights, Weapon $gun, array $fireControl): array
     {
         $turn = $view->turn;
         $points = EWDecider::points($ship, $turn);
@@ -747,7 +747,7 @@ class PowerDecider
        (FireDecider::interceptable - a laser cannot) and would have a chance at the ship, and per loaded launcher in range - each with
        both as close as they could come and every EW point of the enemy locked on (boost()'s reach test). An interceptor stops one
        ORDER, so a gun counts once whatever its shots or pulses. */
-    private static function shipShots(AIView $view, $ship, array $ships)
+    private static function shipShots(AIView $view, BaseShip $ship, array $ships): int
     {
         $turn = $view->turn;
         $own = self::maxMove($ship);
@@ -1329,7 +1329,7 @@ class PowerDecider
 
     /* W11: take back a system's "off" row of this turn (the entry switchOff() wrote, and its row in $rows - by reference). True when there
        was one. */
-    private static function switchBackOn($system, $turn, array &$rows)
+    private static function switchBackOn(ShipSystem $system, int $turn, array &$rows): bool
     {
         $found = false;
         foreach ($system->power as $k => $power) {

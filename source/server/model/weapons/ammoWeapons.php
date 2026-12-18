@@ -275,7 +275,7 @@ class AmmoDirectWeapon extends Weapon{
 class AmmoHeavyRailGun extends AmmoDirectWeapon{
 	public $name = "AmmoHeavyRailGun";
     public int|string|null $displayName = "Heavy Railgun";
-    public $iconPath = "HeavyRailgun.png";    
+    public ?string $iconPath = "HeavyRailgun.png";    
     public array $animationColor = array(250, 250, 190);
 	
     public int $priority = 9;
@@ -318,7 +318,7 @@ class AmmoHeavyRailGun extends AmmoDirectWeapon{
 class AmmoMediumRailGun extends AmmoDirectWeapon{
 	public $name = "AmmoMediumRailGun";
     public int|string|null $displayName = "Medium Railgun";
-    public $iconPath = "Railgun.png";    
+    public ?string $iconPath = "Railgun.png";    
     public array $animationColor = array(250, 250, 190);
     	
     public int $priority = 9;
@@ -360,7 +360,7 @@ class AmmoMediumRailGun extends AmmoDirectWeapon{
 class AmmoLightRailGun extends AmmoDirectWeapon{
 	public $name = "AmmoLightRailGun";
     public int|string|null $displayName = "Light Railgun";
-    public $iconPath = "LightRailgun.png";    
+    public ?string $iconPath = "LightRailgun.png";    
     public array $animationColor = array(250, 250, 190);	
     
     public int $priority = 5;

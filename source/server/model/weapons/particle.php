@@ -55,7 +55,7 @@
     class QuadParticleBeam extends StdParticleBeam {
         public $name = "quadParticleBeam";
         public int|string|null $displayName = "Quad Particle Beam";
-	   public  $iconPath = "quadParticleBeam.png";
+	   public  ?string $iconPath = "quadParticleBeam.png";
         public $guns = 4;
 
         public array $firingModes = array( 1 => "Normal", 2=> "Split");
@@ -113,7 +113,7 @@
 
         public $name = "particleBlasterFtr";
         public int|string|null $displayName = "Particle Blaster";
-        public $iconPath = "particleBlaster.png";
+        public ?string $iconPath = "particleBlaster.png";
         public string $animation = "bolt";
 	    /*
         public $animationColor = array(255, 102, 0);
@@ -147,7 +147,7 @@
         public $name = "advParticleBeam";
         public int|string|null $displayName = "Advanced Particle Beam";
         public string $animation = "beam";
-        public $iconPath = "advParticleBeam.png";        
+        public ?string $iconPath = "advParticleBeam.png";        
 	    /*
         public $animationColor = array(255, 102, 0);
         public $trailColor = array(255, 102, 0);
@@ -346,7 +346,7 @@
         public $name = "HeavyParticleBeam";
         public int|string|null $displayName = "Heavy Particle Beam";
         public string $animation = "bolt";
-        public $iconPath = "HeavyParticleBeam.png";        
+        public ?string $iconPath = "HeavyParticleBeam.png";        
 
         public $guns = 1; //main difference - single mount
 
@@ -1328,7 +1328,7 @@
 
     class LightParticleBeam extends LinkedWeapon{
         public $name = "lightParticleBeam";
-        public $iconPath = "lightParticleBeam.png";
+        public ?string $iconPath = "lightParticleBeam.png";
         public int|string|null $displayName = "Light Particle Beam";
         public string $animation = "bolt";
         public array $animationColor = array(230, 115, 0);
@@ -1481,7 +1481,7 @@
     class LightParticleBeamShip extends StdParticleBeam{
         public $name = "lightParticleBeamShip";
         public int|string|null $displayName = "Light Particle Beam";
-        public $iconPath = "lightParticleBeamShip.png";
+        public ?string $iconPath = "lightParticleBeamShip.png";
 	    /*inherited
         public $animation = "beam";
         public $animationColor = array(255, 153, 51);
@@ -1515,7 +1515,7 @@
     class BAInterceptorMkI extends Particle{
         public $name = "BAInterceptorMkI";
         public int|string|null $displayName = "BA Interceptor I";
-        public $iconPath = "interceptor.png";
+        public ?string $iconPath = "interceptor.png";
         
         public string $animation = "bolt";
         public array $animationColor = array(255, 163, 26);
@@ -1558,7 +1558,7 @@
     class BAInterceptorPrototype extends Particle{
         public $name = "BAInterceptorPrototype";
         public int|string|null $displayName = "BA Interceptor Prototype";
-        public $iconPath = "interceptor.png";
+        public ?string $iconPath = "interceptor.png";
         
         public string $animation = "bolt";
         public array $animationColor = array(255, 163, 26);
@@ -1601,7 +1601,7 @@
     class QuadArray extends Particle{
         public $name = "quadArray";
         public int|string|null $displayName = "Quad Array";
-        public $iconPath = "quadArray.png";
+        public ?string $iconPath = "quadArray.png";
         public string $animation = "bolt";
 
         public $intercept = 2;
@@ -1743,7 +1743,7 @@
         
         public $name = "particleHammer";
         public int|string|null $displayName = "Particle Hammer";
-        public $iconPath = "ParticleHammer.png";
+        public ?string $iconPath = "ParticleHammer.png";
 
         public string $animation = "bolt";
         public array $animationColor = array(255, 163, 26);   
@@ -1812,7 +1812,7 @@ Nonetheless two copies of Particle Projector lines now exist in FV, in customNex
     class HvyParticleProjector extends Particle{        
         public $name = "hvyParticleProjector";
         public int|string|null $displayName = "Heavy Particle Projector";
-        public $iconPath = "HeavyParticleProjector.png";
+        public ?string $iconPath = "HeavyParticleProjector.png";
         public string $animation = "beam";
         public array $animationColor = array(255, 163, 26);    
 	    /*
@@ -1845,7 +1845,7 @@ Nonetheless two copies of Particle Projector lines now exist in FV, in customNex
     class LightParticleProjector extends Particle{        
         public $name = "lightParticleProjector";
         public int|string|null $displayName = "Light Particle Projector";
-        public $iconPath = "LightParticleProjector.png";       
+        public ?string $iconPath = "LightParticleProjector.png";       
         public string $animation = "trail";
         public array $animationColor = array(255, 163, 26);  
 	    /*
@@ -1879,7 +1879,7 @@ Nonetheless two copies of Particle Projector lines now exist in FV, in customNex
 class PentagonArray extends Raking{
 	public $name = "PentagonArray";
 	public int|string|null $displayName = "Pentagon Array";
-	public $iconPath = "PentagonArray.png";
+	public ?string $iconPath = "PentagonArray.png";
 	public string $animation = "bolt";
 	//public $animation = "laser"; //by the fluff it's five LPBs firing a hail of bolts, but damage is rolled and resolved as a single raking attack - so beam animation seems more appropriate
 	public array $animationColor = array(255, 153, 51);
@@ -2129,7 +2129,7 @@ class PentagonArray extends Raking{
 class ParticleAccelerator extends Raking{
 		public $name = "ParticleAccelerator";
         public int|string|null $displayName = "Particle Accelerator";
-        public $iconPath = "ParticleAccelerator.png";
+        public ?string $iconPath = "ParticleAccelerator.png";
 	
         public string $animation = "laser";
         public array $animationColor = array(255, 163, 26);
@@ -2226,7 +2226,7 @@ class ParticleAccelerator extends Raking{
 class BoltAccelerator extends Raking{
 		public $name = "BoltAccelerator";
         public int|string|null $displayName = "Bolt Accelerator";
-        public $iconPath = "BoltAccelerator.png";
+        public ?string $iconPath = "BoltAccelerator.png";
 	
         public string $animation = "bolt";
         public array $animationColor = array(255, 163, 26);
@@ -2350,7 +2350,7 @@ class BoltAccelerator extends Raking{
 class LightParticleAccelerator extends LinkedWeapon{		
 		public $name = "LightParticleAccelerator";
 		public int|string|null $displayName = "Light Particle Accelerator";
-		public $iconPath = "LightParticleAccelerator.png";
+		public ?string $iconPath = "LightParticleAccelerator.png";
 		public string $animation = "trail";
 		public array $trailColor = array(255, 163, 26);
 	/*
@@ -2443,7 +2443,7 @@ class LightParticleAccelerator extends LinkedWeapon{
     class LightParticleBolt extends Particle{
         public $name = "LightParticleBolt";
         public int|string|null $displayName = "Light Particle Bolt";
-   		public $iconPath = "LightParticleBolt.png";
+   		public ?string $iconPath = "LightParticleBolt.png";
         public string $animation = "trail";
         public array $animationColor = array(255, 163, 26);
 	    /*
@@ -2478,7 +2478,7 @@ class UnreliableTwinArray extends TwinArray{
 
     public $name = "UnreliableTwinArray";
     public int|string|null $displayName = "Unreliable Twin Array";
-    public $iconPath = "twinArray.png";
+    public ?string $iconPath = "twinArray.png";
 
 	protected $misfire3;
 
@@ -2506,7 +2506,7 @@ class UnreliableTwinArray extends TwinArray{
 class TelekineticCutter extends Raking{
     public $name = "TelekineticCutter";
     public int|string|null $displayName = "Telekinetic Cutter";
-    public $iconPath = "TelekineticCutter.png";
+    public ?string $iconPath = "TelekineticCutter.png";
         	    
 	public string $animation = "laser";
     public array $animationColor = array(204, 102, 0);
@@ -2546,7 +2546,7 @@ class TelekineticCutter extends Raking{
 class MinorThoughtPulsar extends LinkedWeapon{
     public $name = "MinorThoughtPulsar";
     public int|string|null $displayName = "Minor Thought Pulsar";
-    public $iconPath = "MinorThoughtPulsar.png";
+    public ?string $iconPath = "MinorThoughtPulsar.png";
 
     public string $damageType = "Standard"; 
     public string $weaponClass = "Particle"; 
@@ -2861,7 +2861,7 @@ class MinorThoughtPulsar extends LinkedWeapon{
     class AdvParticleBlastGun extends Particle{
         public $name = "AdvParticleBlastGun";
         public int|string|null $displayName = "Advanced Particle Blast Gun";
-        public $iconPath = "AdvPartBlastGun.png";
+        public ?string $iconPath = "AdvPartBlastGun.png";
         public string $animation = "bolt";
 
 		public int $factionAge = 4;//Ancient weapon, which sometimes has consequences!
@@ -2906,7 +2906,7 @@ class MinorThoughtPulsar extends LinkedWeapon{
     class SolarBlaster extends Particle{
         public $name = "SolarBlaster";
         public int|string|null $displayName = "Solar Blaster";
-        public $iconPath = "SolarBlaster.png";
+        public ?string $iconPath = "SolarBlaster.png";
 
 		public int $factionAge = 4;//Ancient weapon, which sometimes has consequences!
 	    

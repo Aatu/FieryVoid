@@ -138,7 +138,7 @@ class ShipCustomization
     }
 
     /** The customization of a ship about to be stored (validated; refused or empty: null, as JSON). */
-    public static function forStoring($ship)
+    public static function forStoring(BaseShip $ship)
     {
         $claim = isset($ship->customization) ? $ship->customization : null;
         if (!$claim) return null;

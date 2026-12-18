@@ -683,7 +683,7 @@
     class ImprovedNeutronLaser extends Laser{
         public $name = "improvedNeutronLaser";
         public int|string|null $displayName = "Improved Neutron Laser";
-        public $iconPath = "neutronLaser.png";
+        public ?string $iconPath = "neutronLaser.png";
         public string $animation = "laser";
         public array $animationColor = array(175, 225, 175);
         //public $animationWidth = 5;
@@ -1109,7 +1109,7 @@ class CustomStrikeLaser extends Weapon{
     /*actually StrikeLaser is official weapon, but as Custom version was already in wider use - class name was retained*/
         public $name = "customStrikeLaser";
         public int|string|null $displayName = "Strike Laser";
-	    public $iconPath = "customStrikeLaser.png";
+	    public ?string $iconPath = "customStrikeLaser.png";
 		
         //public $animation = "laser";
 		public string $animation = "bolt";//a bolt, not a beam
@@ -1191,7 +1191,7 @@ class CustomStrikeLaser extends Weapon{
     class BlastLaser extends Weapon{
         public $name = "BlastLaser";
         public int|string|null $displayName = "Blast Laser";
-        public $iconPath = "improvedBlastLaser.png"; //can have the same icon all right
+        public ?string $iconPath = "improvedBlastLaser.png"; //can have the same icon all right
 		
         public array $animationColor = array(255, 50, 50);
         public string $animation = "bolt"; //a bolt, not beam
@@ -1236,7 +1236,7 @@ class CustomStrikeLaser extends Weapon{
     class ImprovedBlastLaser extends Weapon{
         public $name = "improvedBlastLaser";
         public int|string|null $displayName = "Improved Blast Laser";
-        public $iconPath = "improvedBlastLaser.png";
+        public ?string $iconPath = "improvedBlastLaser.png";
 		
         public array $animationColor = array(255, 50, 50);
         public string $animation = "beam"; //a bolt, not beam
@@ -1285,7 +1285,7 @@ class CustomStrikeLaser extends Weapon{
         /*Abbai variant of Battle Laser - always piercing*/
         public $name = "CombatLaser";
         public int|string|null $displayName = "Combat Laser";        
-	    public $iconPath = "battleLaser.png";
+	    public ?string $iconPath = "battleLaser.png";
 		
         public string $animation = "laser";
         public array $animationColor = array(255, 70, 45);//same as Battle Laser, but a touch more intense
@@ -1335,7 +1335,7 @@ class CustomStrikeLaser extends Weapon{
         /*Abbai weapon*/
         public $name = "LaserCutter";
         public int|string|null $displayName = "Laser Cutter";  
-	    public $iconPath = "graviticCutter.png";
+	    public ?string $iconPath = "graviticCutter.png";
 	    
         public string $animation = "laser";
 		//public $animationColor = array(255, 91, 91);
@@ -1374,7 +1374,7 @@ class CustomStrikeLaser extends Weapon{
 class LaserAccelerator extends Laser{
 		public $name = "LaserAccelerator";
         public int|string|null $displayName = "Laser Accelerator";
-        public $iconPath = "LaserAccelerator.png";
+        public ?string $iconPath = "LaserAccelerator.png";
         public string $animation = "laser";
         //public $animationColor = array(230, 0, 0);
         public array $animationColor = array(179, 45, 0); //same as heavy laser
@@ -1474,7 +1474,7 @@ class LaserAccelerator extends Laser{
 
         public $name = "Maser";
         public int|string|null $displayName = "Maser";
-		public $iconPath = "Maser.png";
+		public ?string $iconPath = "Maser.png";
 		
         public string $animation = "laser";
         //public $animationColor = array(240, 90, 90);
@@ -1747,7 +1747,7 @@ class LaserAccelerator extends Laser{
     class LtBlastLaser extends Weapon{  
         public $name = "LtBlastLaser";
         public int|string|null $displayName = "Light Blast Laser";
-        public $iconPath = "improvedBlastLaser.png";
+        public ?string $iconPath = "improvedBlastLaser.png";
 
         public array $animationColor = array(255, 30, 30);
         public string $animation = "bolt"; //a bolt, not beam
@@ -1784,7 +1784,7 @@ class LaserAccelerator extends Laser{
     class UltralightLaser extends Laser{  
         public $name = "UltralightLaser";
         public int|string|null $displayName = "Ultralight Laser";
-        public $iconPath = "PowerLaser.png";
+        public ?string $iconPath = "PowerLaser.png";
 
         public array $animationColor = array(255, 255, 0);
         public string $animation = "laser";
@@ -1819,7 +1819,7 @@ class UnreliableBattleLaser extends BattleLaser{
 
     public $name = "UnreliableBattleLaser";
     public int|string|null $displayName = "Unreliable Battle Laser";
-    public $iconPath = "battleLaser.png";
+    public ?string $iconPath = "battleLaser.png";
 
 	protected $misfire2;
 
@@ -1849,7 +1849,7 @@ class UnreliableBattleLaser extends BattleLaser{
 class PhotonicPrismBeam extends Weapon {
 	public $name = "PhotonicPrismBeam";
 	public int|string|null $displayName = "Photonic Prism Beam";
-	public $iconPath = "PhotonicPrismBeam.png";
+	public ?string $iconPath = "PhotonicPrismBeam.png";
 
 	public int $factionAge = 4; //Primordial weapon, which sometimes has consequences!
 
@@ -2031,7 +2031,7 @@ class PhotonicPrismBeam extends Weapon {
     class LtPrismBeam extends Laser{
         public $name = "LtPrismBeam";
         public int|string|null $displayName = "Light Prism Beam";
-	    public $iconPath = "PhotonicPrismBeam.png";
+	    public ?string $iconPath = "PhotonicPrismBeam.png";
 	    
         public string $animation = "laser";
 		public array $animationColor = array(255, 255, 255);

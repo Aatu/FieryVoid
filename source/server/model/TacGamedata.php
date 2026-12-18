@@ -841,7 +841,7 @@ class TacGamedata {
     
     }
     
-    public function getSlotsByPlayerId(?int $id, $slotid = null): array
+    public function getSlotsByPlayerId(?int $id, ?int $slotid = null): array
     {
         $slots = array();
         foreach ($this->slots as $slot){
@@ -1687,7 +1687,7 @@ class TacGamedata {
          - no docked or destroyed unit, no mid-game spawn, and nothing without a deploy row - a
            flight queued for a deploy-start dock goes into a bay, not onto the board.
        Each hex ONCE: a duplicate would tell the viewer how many units share it. */
-    private function republishJumpPointHexes($ship): void{
+    private function republishJumpPointHexes(BaseShip $ship): void{
         if ((int)$this->phase === -1) return;
         $slot = $this->getSlotById($ship->slot);
         if ($slot === null || (int)$slot->depavailable !== (int)$this->turn + 1) return;

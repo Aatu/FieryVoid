@@ -279,7 +279,8 @@ class DamageEntry{
     public $pubnotes = "";
     public $updated = false;
     
-    public $shooterid, $weaponid;//Marcin Sawicki: additional variables, usually useless, but needed to identify fire order whose ID is not known at the moment of dealing damage
+    public $shooterid;
+    public ?int $weaponid = null;//Marcin Sawicki: additional variables, usually useless, but needed to identify fire order whose ID is not known at the moment of dealing damage
 	public int|bool|null $undestroyed = null;//for self-repair - add ability to restore sdestroyed system to function
     public ?string $damageclass = null;
     

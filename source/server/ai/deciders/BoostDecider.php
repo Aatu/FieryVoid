@@ -93,7 +93,7 @@ class BoostDecider
        cooldown forces it off), LOADED (the page's initBoostableInfo takes the boost of an unloaded gun back off), no order and no boost or
        overload of its own yet, not locked; up to its maxBoostLevel where the class has a limit (hasMaxBoost - the Bolt, Pulsar, Cutter,
        Agitator), else AIConfig::BOOST_OPEN_LIMIT (the Repeaters and the EM-Wave Disruptor have none). */
-    private static function limit(AIView $view, Weapon $weapon, $turn)
+    private static function limit(AIView $view, Weapon $weapon, int $turn): int
     {
         if ($weapon->isDestroyed() || empty($weapon->boostable) || PowerDecider::isOff($weapon, $turn) || !$view->loaded($weapon)) return 0;
         foreach ($weapon->power as $power) {
@@ -112,7 +112,7 @@ class BoostDecider
        null when no enemy gives it a GOOD plain shot (FireDecider::minimumChance). Each enemy is asked with both closing at the speeds they
        have now (PowerDecider::nearer), $lock points of the ship's OEW on it, and a target out of arc as the ship stands at
        AIConfig::BOOST_TURN_SHARE. */
-    private static function shotValues(AIView $view, $ship, Weapon $weapon, array $enemies, $limit, $lock)
+    private static function shotValues(AIView $view, BaseShip $ship, Weapon $weapon, array $enemies, int $limit, int $lock): array
     {
         $turn = $view->turn;
         $floor = FireDecider::minimumChance($weapon);
@@ -145,7 +145,7 @@ class BoostDecider
     /* The turns a boost of $levels keeps $weapon off after it fires (its own applyCooldown): a Bolt's / Pulsar's a turn a level
        (ForcedOfflineForTurns to turn + levels), a Cutter's one, a Particle Repeater's a turn for each pair of shots past two (rounded up), a
        Repeater Gun's a turn an extra shot; the Fusion Agitator and the EM-Wave Disruptor none. */
-    public static function cooldown(Weapon $weapon, $levels)
+    public static function cooldown(Weapon $weapon, int $levels): int
     {
         if ($levels <= 0) return 0;
         $class = get_class($weapon);
@@ -156,14 +156,14 @@ class BoostDecider
     }
 
     //A Bolt or Pulsar boosted to its full maxBoostLevel rolls a critical when it fires (GraviticBolt forceCriticalRoll, GravitonPulsar testCritical).
-    private static function forcedCritical(Weapon $weapon, $levels)
+    private static function forcedCritical(Weapon $weapon, int $levels): bool
     {
         $class = get_class($weapon);
         return ($class === 'GraviticBolt' || $class === 'GravitonPulsar') && (int)$levels >= (int)$weapon->maxBoostLevel;
     }
 
     //What the cooldown of a boost of $levels costs: the plain shot $plain each turn it is off, FIRE_HOLD_CONFIDENCE a turn ahead, a loading gun's share of it.
-    private static function lostShots(Weapon $weapon, $levels, $plain)
+    private static function lostShots(Weapon $weapon, int $levels, int|float $plain): int|float
     {
         $lost = 0;
         $weight = 1;
@@ -296,7 +296,7 @@ class BoostDecider
     }
 
     //The most levels the page's plus button lets $field take (0 for a field that cannot be boosted - a mine's - or is not loaded).
-    public static function sparkLimit(AIView $view, SparkField $field)
+    public static function sparkLimit(AIView $view, SparkField $field): int
     {
         $sent = $field->stripForJson();
         if (empty($sent->boostable) && empty($field->boostable)) return 0;
@@ -307,7 +307,7 @@ class BoostDecider
     /* The board a Spark Field of $ship meets this turn (see the head): array('centre' => the ship's straight-on end, 'units' => list of
        array('unit', 'enemy' => bool, 'ends' => list of array(hex, odds), 'strike' => odds of ending within a hex of the ship)). Every unit
        on the board that a field touches (not terrain, not a mine, not the ship itself), the bot's and its allies' too. */
-    public static function sparkBoard(AIView $view, $ship)
+    public static function sparkBoard(AIView $view, BaseShip $ship): array
     {
         $turn = $view->turn;
         $guess = function ($unit) use ($turn) {
@@ -337,7 +337,7 @@ class BoostDecider
     }
 
     //The odds that board unit $u ends within $radius of the field's centre.
-    private static function oddsWithin(array $board, array $u, $radius)
+    private static function oddsWithin(array $board, array $u, int $radius): int|float
     {
         if ($radius < 0) return 0;
         $odds = 0;
@@ -349,7 +349,7 @@ class BoostDecider
 
     /* What $field boosted $level should land, net (enemies less friends), in value - over what the fields already planned cover ($claimed:
        unit id => the radius covered). $boxes (by reference): the same in boxes, enemies only - sparkReach's measure. */
-    public static function sparkValue(AIView $view, array &$board, SparkField $field, $level, array $claimed, &$boxes = null)
+    public static function sparkValue(AIView $view, array &$board, SparkField $field, int $level, array $claimed, &$boxes = null): int|float
     {
         $radius = (int)$field->baseOutput + 2 * (int)$level;
         $value = 0;
@@ -375,7 +375,7 @@ class BoostDecider
        below 0 (SparkField::getDamage), armour ignored (an advanced-armoured craft keeps half of it - getSystemArmourBase); a flight takes it
        on every craft (each no more than the craft has left), a ship once, at AIConfig::SPARK_SHIP_SHARE (structure is never harmed). Value
        = boxes x the unit's worth a box (AoEDecider::harm's measure). */
-    private static function sparkHarm(AIView $view, $unit, SparkField $field, $level)
+    private static function sparkHarm(AIView $view, BaseShip $unit, SparkField $field, int $level): array
     {
         $health = $view->healthLeft($unit);
         if ($health <= 0) return array(0, 0);
@@ -427,7 +427,7 @@ class BoostDecider
     }
 
     //Every hex within $radius of $centre (AoEDecider's ring walk).
-    private static function within(OffsetCoordinate $centre, $radius)
+    private static function within(OffsetCoordinate $centre, int $radius): array
     {
         $hexes = array($centre->q . ',' . $centre->r => $centre);
         $frontier = array($centre);

@@ -939,7 +939,7 @@ class Officers{
 	/* ORDER_VALIDATION_PLAN.md Stage 8 - how many of an officer bought as a count (Stage 18, `multi`) a flight may hold, for
 	   FleetPrice's limit check: 'multi' (0 for one not bought as a count) and 'mixesWith' (Stage 27: the officers he shares a
 	   flight with, one to a craft). The lobby's twin is officers.rowMax. */
-	public static function countRule($id){
+	public static function countRule(string $id): array{
 		$officer = self::$registry[(string)$id] ?? array();
 		return array('multi' => (int)($officer['multi'] ?? 0), 'mixesWith' => (array)($officer['mixesWith'] ?? array()));
 	}
@@ -1059,7 +1059,7 @@ class Officers{
 
 	/* A granted refit stands only while it is free: run last in priceFreeRefits, on rows already priced, so every row of a refit his grantor
 	   brings this unit that still costs points (a sixth Hardened Armour, or any with no Gambler aboard) is dropped, with a notice. */
-	private static function dropUngrantedRefits($ship, array $out){
+	private static function dropUngrantedRefits(BaseShip $ship, array $out): array{
 		$rows = array();
 		$out['total'] = 0;
 		foreach ($out['rows'] as $row){
@@ -1098,7 +1098,7 @@ class Officers{
 	   buys nothing, as a row pickPosts refuses buys nothing, and its points stay spent. The lobby refuses all of it as the player buys
 	   (officers.fleetBlock, officers.dialogBlock, officers.refitBlock) and the Fleet Correctness Report names it (officers.fleetConflicts); this is the guarantee for
 	   a doctored or stale fleet. Returns how many rows it zeroed. ⚠️ MIRROR PAIR with officers.fleetConflicts (JS). */
-	public static function sanitiseFleet(array $fleet){
+	public static function sanitiseFleet(array $fleet): int{
 		$kept = array(); //faction => rulesId => officers kept so far
 		$zeroed = 0;
 		foreach ($fleet as $ship){
@@ -1137,7 +1137,7 @@ class Officers{
 	}
 
 	//how many more of him this unit's faction may still add to the fleet ($kept: sanitiseFleet's tally) - PHP_INT_MAX with no perFleet
-	private static function fleetRoom($ship, $id, array $kept){
+	private static function fleetRoom(BaseShip $ship, string $id, array $kept): int{
 		$faction = (string)$ship->faction;
 		$rule = self::fleetRule($ship, $id);
 		foreach ($rule['notWith'] as $other) if (!empty($kept[$faction][$other])) return 0;
@@ -1857,13 +1857,13 @@ class Officers{
 	}
 
 	//which fleet a unit is in: its player's, in its slot ("his player's fleet" - user ruling 2026-10-29)
-	private static function fleetKey($unit){
+	private static function fleetKey(BaseShip $unit): string{
 		return (int)$unit->userid . '|' . (int)$unit->slot;
 	}
 
 	/* "On the field of play": a unit whose slot has deployed it by $turn - not a ship still waiting to jump in (delayed deployment, a
 	   reinforcement in hyperspace) or a surrendered fleet's (getTurnDeployed answers 999 for both). */
-	private static function isOnField($unit, $gamedata, $turn){
+	private static function isOnField(BaseShip $unit, TacGamedata $gamedata, int $turn): bool{
 		if ($gamedata === null || $gamedata->getSlotById($unit->slot) === null) return true;
 		return $unit->getTurnDeployed($gamedata) <= (int)$turn;
 	}
@@ -2616,7 +2616,7 @@ class Officers{
 		}
 	}
 
-	private static function spentOn(array $entry, $ability, $turn){
+	private static function spentOn(array $entry, string $ability, int|string $turn): bool{
 		return isset($entry['abilities'][$ability]) && (int)$entry['abilities'][$ability] === (int)$turn;
 	}
 
@@ -3521,7 +3521,7 @@ class Officers{
 	   SYS_HARM rows (a refit of +1 armour, one to a system) that are not on Structure, a tie to the lower system id. Any beyond them is
 	   paid as ever. Nothing while his C&C is in $destroyed (pre-battle damage refunds him - Stage 15). Returns $rows' keys.
 	   ⚠️ MIRROR PAIR with officers.freeArmourRows (JS). */
-	private static function freeArmourRows($ship, array $rows, array $destroyed = array()){
+	private static function freeArmourRows(BaseShip $ship, array $rows, array $destroyed = array()): array{
 		if (!self::politicalAboard($ship)) return array();
 		$cnc = self::findPost($ship, 'cnc');
 		if ($cnc === null || isset($destroyed[(int)$cnc->id])) return array();
@@ -3549,7 +3549,7 @@ class Officers{
 	       offered it, not Structure, not destroyed by pre-battle damage and not refitted with it already.
 	   Never on a saved fleet: only a game's commit rolls. Dice::d, which a harness can force. $out: sanitiseSystemEnhancements'
 	   result, returned with the rows added and every Hardened Armour priced again. */
-	public static function placePoliticalPicks($ship, array $out, $cleanPreBattle = null){
+	public static function placePoliticalPicks(BaseShip $ship, array $out, ?array $cleanPreBattle = null): array{
 		if (!self::politicalAboard($ship)) return $out;
 		$destroyed = Enhancements::sysEnhDestroyedSystemIds($ship, $cleanPreBattle);
 		$cnc = self::findPost($ship, 'cnc');
@@ -3684,7 +3684,7 @@ class Officers{
 	   (round fractions up)": Stealth::isDetectedMovement - FV's one range test for detecting a stealth ship - hands over a detector's range
 	   and its distance and gets them back: a ship's distance SIGNATURE_MASK_HEXES longer, a flight's range halved, rounded up. Server only
 	   (the client's own range forecast is commented out). Behind $officersPresent. */
-	public static function maskSignature($ship, $detector, $detection, $distance, $turn){
+	public static function maskSignature(BaseShip $ship, BaseShip $detector, int $detection, int|float $distance, int|float|string|null $turn): array{
 		if (!self::isActive($ship, 'OFF_SOFT', $turn)) return array($detection, $distance);
 		if ($detector instanceof FighterFlight) return array((int)ceil($detection / 2), $distance);
 		return array($detection, $distance + self::SIGNATURE_MASK_HEXES);
@@ -3771,7 +3771,7 @@ class Officers{
 	}
 
 	//Who may order an Evade - Movement::validateMovement, on the authoritative load (a POST-side ship has no officers)
-	public static function mayEvade($flight){
+	public static function mayEvade(BaseShip $flight): bool{
 		return ($flight instanceof FighterFlight) && self::isActive($flight, 'OFF_EVAD');
 	}
 
@@ -3785,7 +3785,7 @@ class Officers{
 	   the Firing phase found it (Movement::getCombatPivotRotation). Right-left-right is 60 degrees, no penalty; four
 	   to one side passed through 180, penalty. Weapon::calculateHitBase, behind $officersPresent.
 	   ⚠️ MIRROR PAIR with officers.waivesCombatPivotPenalty (JS). */
-	public static function waivesCombatPivotPenalty($flight, $turn){
+	public static function waivesCombatPivotPenalty(BaseShip $flight, int|float|string|null $turn): bool{
 		if (!self::isActive($flight, 'OFF_COOR', $turn)) return false;
 		return Movement::getCombatPivotRotation($flight, $turn) < self::COMBAT_PIVOT_FULL;
 	}
@@ -4407,7 +4407,7 @@ class Officers{
 	private static $warLeaderAbilities = array('taunt', 'anticipate', 'wrath', 'glory');
 
 	//the index of this ship's Expert War Leader if he serves on $turn, or null
-	private static function warLeaderIndex(BaseShip $ship, int|string $turn){
+	private static function warLeaderIndex(BaseShip $ship, int|string $turn): ?int{
 		if ($ship instanceof FighterFlight) return null;
 		foreach ($ship->getOfficers() as $i => $entry){
 			if ($entry['id'] === 'OFF_WLEAD' && self::serves($entry, $turn)) return $i;
@@ -4433,7 +4433,7 @@ class Officers{
 
 	/* A "ship" in his rules: what his leadership reaches (applyLeadership), what fires with his wrath and what his taunt shields - never a flight
 	   ("but not fighters or shuttles" - user rulings 2026-10-29), a mine or terrain. Bases and OSATs are. */
-	private static function isLed($unit){
+	private static function isLed(BaseShip $unit): bool{
 		return !($unit instanceof FighterFlight) && empty($unit->mine) && !$unit->isTerrain();
 	}
 
@@ -4450,7 +4450,7 @@ class Officers{
 	   Unlimited slot his fleet's hull costs; $hull: his ship's. The LOBBY prices him (officers.warLeaderPrice) and the server keeps what his row
 	   says (fleetRowPrice) - this is the rule written down, which the harness holds the lobby to. A 3,000-point slot and a 600-point ship: 300,
 	   450 outside the Narn Regime. ⚠️ MIRROR PAIR with officers.warLeaderPrice (JS). */
-	public static function warLeaderPrice($fleet, $hull, $faction){
+	public static function warLeaderPrice(int|float $fleet, int|float $hull, string $faction): int{
 		$points = $fleet * self::WARLEADER_FLEET_PCT + $hull * self::WARLEADER_SHIP_PCT;
 		$pct = in_array((string)$faction, self::$warLeaderHome, true) ? 1 : self::WARLEADER_OUTSIDER_PCT / 100;
 		return self::price($points, $pct);
@@ -5673,7 +5673,7 @@ class Officers{
 
 	/* Is a Ballistic Officer BOUGHT on this unit, as its rows say? For what runs without the officer list: the commit's picks on a POST-side
 	   ship. A row the hull would not be offered buys nothing, as in pickPosts. */
-	public static function ballisticAboard($ship){
+	public static function ballisticAboard(BaseShip $ship): bool{
 		if (!is_object($ship) || empty($ship->enhancementOptions) || !is_array($ship->enhancementOptions)) return false;
 		if (!self::isBought($ship, 'OFF_BALL') || !self::mayCarryOfficers($ship, 'OFF_BALL')) return false;
 		return self::isEligible($ship, 'OFF_BALL');
@@ -5754,7 +5754,7 @@ class Officers{
 	   ruling 2026-10-24, the Political Officer's way) - and every ballistic weapon keeping its own count is given his extra round, which the
 	   commit's turn-0 ammunition row then writes as its starting count: no load adds it again, and losing him takes nothing away. Nothing
 	   while his C&C is destroyed by pre-battle damage (the lobby refunds him then - Stage 15). Never on a saved fleet. Dice::d. */
-	public static function placeBallisticPicks($ship, $cleanPreBattle = null): void{
+	public static function placeBallisticPicks(BaseShip $ship, ?array $cleanPreBattle = null): void{
 		if (!self::ballisticAboard($ship)) return;
 		$destroyed = Enhancements::sysEnhDestroyedSystemIds($ship, $cleanPreBattle);
 		$cnc = self::findPost($ship, 'cnc');
@@ -5865,7 +5865,7 @@ class Officers{
 
 	/* Is a Quartermaster BOUGHT on this unit, as its rows say? For what runs without the officer list: his free refit's price (the sanitiser,
 	   at buy, save and reload) and the commit's picks. A row the hull would not be offered buys nothing, as in pickPosts. */
-	public static function quartermasterAboard($ship){
+	public static function quartermasterAboard(BaseShip $ship): bool{
 		if (!is_object($ship) || empty($ship->enhancementOptions) || !is_array($ship->enhancementOptions)) return false;
 		if (!self::isBought($ship, 'OFF_QM') || !self::mayCarryOfficers($ship, 'OFF_QM')) return false;
 		return self::isEligible($ship, 'OFF_QM');
@@ -5941,7 +5941,7 @@ class Officers{
 	   unit whose systems price them (by default $ship - a blueprint, for a loaded ship). null without him bought, with his C&C in $destroyed or
 	   with none of the six bought; else array('option' => id, 'free' => array(row key => the points it is spared), 'placed' => the systems it
 	   covers, 'location' => a Hardened Armour's side, 'points' => its worth). ⚠️ MIRROR PAIR with officers.quartermasterRefit (JS). */
-	public static function quartermasterRefit($ship, array $rows, array $destroyed = array(), $priced = null){
+	public static function quartermasterRefit(BaseShip $ship, array $rows, array $destroyed = array(), $priced = null){
 		if (!self::quartermasterAboard($ship)) return null;
 		$cnc = self::findPost($ship, 'cnc');
 		if ($cnc === null || isset($destroyed[(int)$cnc->id])) return null;
@@ -6018,7 +6018,7 @@ class Officers{
 	   picks: an Expert Quartermaster's free refit first (quartermasterRefit), then an Expert Political Officer's five free Hardened Armour among
 	   the rest (freeArmourRows); every other row of those kinds at its full price, and the total summed again. A row the Quartermaster frees
 	   costs its other levels only. $out is the sanitiser's result. */
-	public static function priceFreeRefits($ship, array $out, array $destroyed = array()){
+	public static function priceFreeRefits(BaseShip $ship, array $out, array $destroyed = array()){
 		$refit = self::quartermasterRefit($ship, $out['rows'], $destroyed);
 		$spared = ($refit !== null) ? $refit['free'] : array();
 		$free = self::freeArmourRows($ship, array_diff_key($out['rows'], $spared), $destroyed);
@@ -6041,7 +6041,7 @@ class Officers{
 	   at random (a Hardened Armour's on that side). Always a system offered it, not destroyed by pre-battle damage and without it already. A
 	   bought Improved Reactor or Jump Accelerator is whole. Nothing while his C&C is destroyed (the lobby refunds him then - Stage 15). Never on
 	   a saved fleet: only a game's commit rolls. Dice::d. $out: sanitiseSystemEnhancements' result, returned with the rows added and priced. */
-	public static function placeQuartermasterPicks($ship, array $out, $cleanPreBattle = null){
+	public static function placeQuartermasterPicks(BaseShip $ship, array $out, ?array $cleanPreBattle = null): array{
 		if (!self::quartermasterAboard($ship)) return $out;
 		$destroyed = Enhancements::sysEnhDestroyedSystemIds($ship, $cleanPreBattle);
 		$cnc = self::findPost($ship, 'cnc');
@@ -6125,7 +6125,7 @@ class Officers{
 	   rolled ONCE - each a round of a pickable type still under its offer's limit, added to that type's row, at no cost (the user's note: "or
 	   randomly allocate"). An Expert Ballistic Officer aboard takes his picks first (officers.quartermasterFreeRounds), so the rounds counted
 	   here are the ones past his. Nothing while the C&C is destroyed by pre-battle damage. Never on a saved fleet. Dice::d. */
-	public static function placeQuartermasterMissiles($ship, $cleanPreBattle = null): void{
+	public static function placeQuartermasterMissiles(BaseShip $ship, ?array $cleanPreBattle = null): void{
 		if (!self::quartermasterAboard($ship)) return;
 		$destroyed = Enhancements::sysEnhDestroyedSystemIds($ship, $cleanPreBattle);
 		$cnc = self::findPost($ship, 'cnc');
@@ -6330,7 +6330,7 @@ class Officers{
 	   done, however, the firing penalty for a combat pivot is tripled" - once, however many such pivots, as the -1 is once. The row is the record
 	   (Movement::isRedlinePivot - the full cost asked, less paid), whatever becomes of him later in the turn. Weapon::calculateHitBase's fighter
 	   branch, behind $officersPresent. ⚠️ MIRROR PAIR with shipManager.movement.combatPivotPenalty (JS). */
-	public static function combatPivotPenalty($flight, $turn){
+	public static function combatPivotPenalty(BaseShip $flight, int|float|string|null $turn): int{
 		foreach ((array)$flight->movement as $move){
 			if ((int)$move->turn === (int)$turn && Movement::isRedlinePivot($move)) return self::REDLINE_PIVOT_FACTOR;
 		}
@@ -6520,7 +6520,7 @@ class Officers{
 	/* ------------------------------------------------------------------ Expert Electrician (Stage 36) */
 
 	//the index of his flight's Expert Electrician serving on $turn, or null
-	private static function electricianIndex($flight, $turn){
+	private static function electricianIndex(BaseShip $flight, int $turn){
 		if (!($flight instanceof FighterFlight)) return null;
 		foreach ($flight->getOfficers() as $i => $entry){
 			if ($entry['id'] === 'OFF_ELEC' && self::serves($entry, $turn)) return $i;
@@ -6619,7 +6619,7 @@ class Officers{
 	/* "This results in a number of points which can be added to either the flight's offensive rating or thrust rating for that turn. However, any
 	   added offensive rating points apply only to direct-fire weapons, not ballistic weapons": the OB his points give a direct-fire shot of $turn -
 	   Weapon::calculateHitBase's fighter branch, behind $officersPresent. ⚠️ MIRROR PAIR with officers.shuntOb (JS). */
-	public static function shuntOb($flight, $turn){
+	public static function shuntOb(BaseShip $flight, int|float|string|null $turn): int{
 		$shunt = self::shuntOn($flight, $turn);
 		return $shunt ? (int)$shunt['ob'] : 0;
 	}
@@ -6634,7 +6634,7 @@ class Officers{
 	   $flight - its officers, and this turn's power entries, which process() wrote before reloading - and written as one OffShunt note on his craft:
 	   the claim cut to the points, and "if a player forgets to allocate" (the user's note) every point left unplaced put down at random, a d2 each,
 	   so no weapon is switched off for nothing. A flight not yet on the field has nothing to shunt. Once a turn: Initial Orders are committed once. */
-	public static function saveElectricianShunt($flight, $postFlight, $gamedata, $gd): void{
+	public static function saveElectricianShunt(BaseShip $flight, BaseShip $postFlight, TacGamedata $gamedata, TacGamedata $gd): void{
 		if (!TacGamedata::$officersPresent || !($flight instanceof FighterFlight) || (int)$flight->userid !== (int)$gamedata->forPlayer) return;
 		$turn = (int)$gamedata->turn;
 		$i = self::electricianIndex($flight, $turn);

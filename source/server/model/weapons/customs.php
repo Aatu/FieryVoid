@@ -4,7 +4,7 @@
 class CustomERLightPBeam extends Particle{
         public $name = "CustomERLightPBeam";
         public int|string|null $displayName = "Extended Range Light Particle Beam";
-		public $iconPath = "lightParticleBeamShip.png";
+		public ?string $iconPath = "lightParticleBeamShip.png";
         public string $animation = "bolt";
         public array $animationColor = array(255, 250, 230);
         
@@ -33,7 +33,7 @@ class CustomLightMatterCannon extends Matter {
     /*Light Matter Cannon, as used on Ch'Lonas ships*/
         public $name = "customLightMatterCannon";
         public int|string|null $displayName = "Light Matter Cannon";
-	public $iconPath = "customLightMatterCannon.png";
+	public ?string $iconPath = "customLightMatterCannon.png";
         public string $animation = "bolt";
         public array $animationColor = array(250, 250, 190);
         public int $priority = 6;
@@ -63,7 +63,7 @@ class CustomLightMatterCannonF extends Matter {
     /*limited ammo*/
         public $name = "customLightMatterCannonF";
         public int|string|null $displayName = "Light Matter Cannon";
-	public $iconPath = "customLightMatterCannon.png";
+	public ?string $iconPath = "customLightMatterCannon.png";
         public string $animation = "trail";
         public array $animationColor = array(250, 250, 190);
         public int $priority = 9; //Matter weapon
@@ -110,7 +110,7 @@ class CustomHeavyMatterCannon extends Matter{
     /*Heavy Matter Cannon, as used on Ch'Lonas ships*/
         public $name = "customHeavyMatterCannon";
         public int|string|null $displayName = "Heavy Matter Cannon";
-		public $iconPath = "customHeavyMatterCannon.png";   
+		public ?string $iconPath = "customHeavyMatterCannon.png";   
         public string $animation = "bolt";
         public array $animationColor = array(250, 250, 190);
         public int $priority = 9;   
@@ -144,7 +144,7 @@ class CustomMatterStream extends Matter {
     /*Matter Stream, as used on Ch'Lonas ships*/
         public $name = "customMatterStream";
         public int|string|null $displayName = "Matter Stream";
-	public $iconPath = "customMatterStream.png";
+	public ?string $iconPath = "customMatterStream.png";
         public string $animation = "laser";
         public array $animationColor = array(60, 60, 45);
         public int|float $animationExplosionScale = 0.45; //deliberate, make it larger than automatically calculated
@@ -369,7 +369,7 @@ class CustomGatlingMattergunLight extends Pulse{
     /*Light Gatling Mattergun, as used on Ch'Lonas ships*/
         public $name = "customGatlingMattergunLight";
         public int|string|null $displayName = "Light Gatling Mattergun";
-		public $iconPath = "customGatlingMattergunLight.png";
+		public ?string $iconPath = "customGatlingMattergunLight.png";
         public string $animation = "trail";
         public array $animationColor = array(225, 225, 150);
         public int $priority = 3; //very light weapons; at this damage output there's no point worrying about overkill lost, and this weapon should be great system sweeper
@@ -422,7 +422,7 @@ class CustomGatlingMattergunMedium extends Pulse{
     /*Gatling Mattergun, as used on Ch'Lonas ships*/
         public $name = "customGatlingMattergunMedium";
         public int|string|null $displayName = "Gatling Mattergun";
-		public $iconPath = "customGatlingMattergunMedium.png";
+		public ?string $iconPath = "customGatlingMattergunMedium.png";
         public string $animation = "trail";
         public array $animationColor = array(225, 225, 150);
         public int $priority = 5; //medium STandard weapons; their low and random damage output per shot doesn't qualify them for Matter damage step
@@ -476,7 +476,7 @@ class CustomGatlingMattergunHeavy extends Pulse{
     /*Heavy Gatling Mattergun, as used on Ch'Lonas ships*/
         public $name = "customGatlingMattergunHeavy";
         public int|string|null $displayName = "Heavy Gatling Mattergun";
-		public $iconPath = "customGatlingMattergunHeavy.png";
+		public ?string $iconPath = "customGatlingMattergunHeavy.png";
         public string $animation = "trail";
         public array $animationColor = array(225, 225, 150);
         public int $priority = 9; //Matter weapons
@@ -618,7 +618,7 @@ class HLPA extends Weapon{
 /*Heavy Laser-Pulse Array - let's try to create it using new mode change mechanism...*/	
         public $name = "hlpa";
         public int|string|null $displayName = "Heavy Laser-Pulse Array";
-	    public $iconPath = "hlpa.png";
+	    public ?string $iconPath = "hlpa.png";
 	
 	//visual display - will it be enough to ensure correct animations?...
 	public array $animationArray = array(1=>'laser', 2=>'bolt');
@@ -723,7 +723,7 @@ class MLPA extends Weapon{
 /*Medium Laser-Pulse Array - let's try to create it using new mode change mechanism...*/	
         public $name = "mlpa";
         public int|string|null $displayName = "Medium Laser-Pulse Array";
-	    public $iconPath = "mlpa.png";
+	    public ?string $iconPath = "mlpa.png";
 	
 	//visual display - will it be enough to ensure correct animations?...
 	public array $animationArray = array(1=>'laser', 2=>'bolt');
@@ -832,7 +832,7 @@ class MLPA extends Weapon{
 class AbsorbtionShield extends Shield implements DefensiveSystem{
     public $name = "absorbtionshield";
     public int|string|null $displayName = "Absorption Shield"; //typo corection: 'Absorption' is correct rather than 'Absorbtion'!
-    public $iconPath = "shield.png";
+    public ?string $iconPath = "shield.png";
     public int|bool $boostable = true; //$this->boostEfficiency and $this->maxBoostLevel in __construct() 
     public int|array $baseOutput = 0; //base output, before boost
 	
@@ -908,7 +908,7 @@ class customPhaseDisruptor extends Raking{
     /*Phase Disruptor for Drakh ships*/
 	public $name = "customPhaseDisruptor";
 	public int|string|null $displayName = "Phase Disruptor";
-	public $iconPath = "PhaseDisruptor.png";
+	public ?string $iconPath = "PhaseDisruptor.png";
 	public string $animation = "laser";
 	public array $animationColor = array(50, 125, 210);
 	public bool $uninterceptable = false;
@@ -1043,7 +1043,7 @@ class customLtPhaseDisruptorShip extends Raking{
     /*LightPhase Disruptor for Drakh ships*/
         public $name = "customLtPhaseDisruptorShip";
         public int|string|null $displayName = "Light Phase Disruptor";
-	 public $iconPath = "LtPhaseDisruptor.png";
+	 public ?string $iconPath = "LtPhaseDisruptor.png";
         public string $animation = "laser";
         public array $animationColor = array(50, 125, 210);
         public bool $uninterceptable = false;
@@ -1137,7 +1137,7 @@ class customLtPhaseDisruptorShip extends Raking{
 class customLtPolarityPulsar extends Pulse{
         public $name = "customLtPolarityPulsar";
         public int|string|null $displayName = "Light Polarity Pulsar";
-	public $iconPath = "LightPolarityPulsar.png";
+	public ?string $iconPath = "LightPolarityPulsar.png";
         
         public array $animationColor = array(255,140,0);
         public string $animation = "trail";
@@ -1179,7 +1179,7 @@ class customLtPolarityPulsar extends Pulse{
 class customMedPolarityPulsar extends Pulse{
         public $name = "customMedPolarityPulsar";
         public int|string|null $displayName = "Medium Polarity Pulsar";
-	public $iconPath = "MediumPolarityPulsar.png";
+	public ?string $iconPath = "MediumPolarityPulsar.png";
         
         public array $animationColor = array(255,140,0);
         public string $animation = "trail";
@@ -1221,7 +1221,7 @@ class customMedPolarityPulsar extends Pulse{
 class customHeavyPolarityPulsar extends Pulse{
         public $name = "customHeavyPolarityPulsar";
         public int|string|null $displayName = "Heavy Polarity Pulsar";
-	public $iconPath = "HeavyPolarityPulsar.png";
+	public ?string $iconPath = "HeavyPolarityPulsar.png";
         
         public array $animationColor = array(255,140,0);
         public string $animation = "trail";
@@ -1263,7 +1263,7 @@ class customHeavyPolarityPulsar extends Pulse{
 class customMphasedBeamAcc extends Weapon{
 	public $name = "customMphasedBeamAcc";
 	public int|string|null $displayName = "Multiphased Beam Accelerator";
-	public $iconPath = "MultiphasedBeamAccelerator.png";
+	public ?string $iconPath = "MultiphasedBeamAccelerator.png";
 	    
 	public string $animation = "laser";
 	public array $animationColor = array(225,130,0);
@@ -1394,7 +1394,7 @@ class customMphasedBeamAcc extends Weapon{
         public array $trailColor = array(255, 170, 10);
         public $name = "customLtPhaseDisruptor";
         public int|string|null $displayName = "Light Phase Disruptor";
-	   public  $iconPath = "LtPhaseDisruptor.png";
+	   public  ?string $iconPath = "LtPhaseDisruptor.png";
         public string $animation = "trail";
         public array $animationColor = array(255, 170, 10);
 	    
@@ -1472,7 +1472,7 @@ class customMphasedBeamAcc extends Weapon{
         public array $trailColor = array(255, 170, 10);
         public $name = "customPhaseSweeper";
         public int|string|null $displayName = "Phase Sweeper";
-	   public  $iconPath = "LtPhaseDisruptor.png";
+	   public  ?string $iconPath = "LtPhaseDisruptor.png";
 	    
         public $intercept = 2;
         public $loadingtime = 1;
@@ -1564,7 +1564,7 @@ class CustomBPALight extends Weapon{
 /*Light Bolt-Pulse Array - custom weapon, combining Light Bolter and Pulse Cannon*/	
         public $name = "CustomBPALight";
         public int|string|null $displayName = "Light Bolt-Pulse Array";
-	    public $iconPath = "CustomBPALight.png";
+	    public ?string $iconPath = "CustomBPALight.png";
 	
 	//visual display
 	public array $animationArray = array(1=>'trail', 2=>'trail');
@@ -1663,7 +1663,7 @@ class CustomBPAMedium extends Weapon{
 /*Medium Bolt-Pulse Array - custom weapon, combining Medium Bolter and Pulse Cannon*/	
         public $name = "CustomBPAMedium";
         public int|string|null $displayName = "Medium Bolt-Pulse Array";
-	    public $iconPath = "CustomBPAMedium.png";
+	    public ?string $iconPath = "CustomBPAMedium.png";
 	
 	//visual display
 	public array $animationArray = array(1=>'trail', 2=>'trail');
@@ -1764,7 +1764,7 @@ class CustomBPAHeavy extends Weapon{
 /*Heavy Bolt-Pulse Array - custom weapon, combining Heavy Bolter and Pulse Cannon*/	
         public $name = "CustomBPAHeavy";
         public int|string|null $displayName = "Heavy Bolt-Pulse Array";
-	    public $iconPath = "CustomBPAHeavy.png";
+	    public ?string $iconPath = "CustomBPAHeavy.png";
 	
 	//visual display
 	public array $animationArray = array(1=>'trail', 2=>'trail');
@@ -1863,7 +1863,7 @@ class CustomIndustrialGrappler extends Weapon {
     /*Industrial Grappler - fluff feature on mining units*/
         public $name = "customIndustrialGrappler";
         public int|string|null $displayName = "Industrial Grappler";
-	public $iconPath = "grapplingClaw.png";
+	public ?string $iconPath = "grapplingClaw.png";
     public string $weaponClass = "Particle";
         public $loadingtime = 1;        
         public int|float $rangePenalty = 0; //no range penalty to speak about
@@ -1896,7 +1896,7 @@ class CustomIndustrialGrappler extends Weapon {
     class CustomMiningCutter extends Laser{
         public $name = "customMiningCutter";
         public int|string|null $displayName = "Mining Cutter";
-	public $iconPath = "miningCutter.png";
+	public ?string $iconPath = "miningCutter.png";
         public string $animation = "laser";
         public array $animationColor = array(255, 250, 230);
 	    
@@ -1927,7 +1927,7 @@ class CustomIndustrialGrappler extends Weapon {
 class CustomLightSMissileRack extends Weapon{
         public $name = "CustomLightSMissileRack";
         public int|string|null $displayName = "Light S-Missile Rack";
-		    public $iconPath = "missile1.png";
+		    public ?string $iconPath = "missile1.png";
         public string $animation = "trail";
         public array $trailColor = array(141, 240, 255);
         public array $animationColor = array(50, 50, 50);
@@ -2021,7 +2021,7 @@ class GromeLgtRailgun extends Weapon{
 	Note, the light railgun cannot use a long-range shell. */
         public $name = "GromeLgtRailgun";
         public int|string|null $displayName = "Light Railgun";
-	    public $iconPath = "LightRailgun.png";
+	    public ?string $iconPath = "LightRailgun.png";
 	
 	public string $animation = "bolt";
 	public array $animationColor = array(250, 250, 190);
@@ -2151,7 +2151,7 @@ class GromeMedRailgun extends Weapon{
 	Long-range shell (L): Matter, 1d10+5, -1/3 hexes, +2/+2/-3, 1/3 turns, cost 2 */
         public $name = "GromeMedRailgun";
         public int|string|null $displayName = "Medium Railgun";
-	    public $iconPath = "Railgun.png";
+	    public ?string $iconPath = "Railgun.png";
 	
 	public string $animation = "bolt";
 	public array $animationColor = array(250, 250, 190);
@@ -2294,7 +2294,7 @@ class GromeHvyRailgun extends Weapon{
 	Ultra long-range shell (U): Matter, 1d10+5, -1/5 hexes, +2/+2/-3, 1/4 turns, cost 6*/
         public $name = "GromeHvyRailgun";
         public int|string|null $displayName = "Heavy Railgun";
-	    public $iconPath = "HeavyRailgun.png";
+	    public ?string $iconPath = "HeavyRailgun.png";
 	
 	public string $animation = "bolt";
 	public array $animationColor = array(250, 250, 190);
@@ -2443,7 +2443,7 @@ class GromeHvyRailgun extends Weapon{
     class CustomLtParticleCutter extends Raking{
         public $name = "customLtParticleCutter";
         public int|string|null $displayName = "Light Particle Cutter";
-	    public $iconPath = "customLtParticleCutter.png";
+	    public ?string $iconPath = "customLtParticleCutter.png";
 		public string $animation = "laser";
         public array $animationColor = array(255, 153, 102);
 	    
@@ -2666,7 +2666,7 @@ class GromeHvyRailgun extends Weapon{
     class CustomEarlyLtParticleCutter extends CustomLtParticleCutter{
         public $name = "customEarlyLtParticleCutter";
         public int|string|null $displayName = "Early Light Particle Cutter";
-	    public $iconPath = "customLtParticleCutter.png";
+	    public ?string $iconPath = "customLtParticleCutter.png";
 		
 		public $raking = 6; //smaller rake size
         
@@ -2686,7 +2686,7 @@ class GromeHvyRailgun extends Weapon{
   class GaimPhotonBomb extends Weapon{
         public $name = "GaimPhotonBomb";
         public int|string|null $displayName = "Photon Bomb";
-	    public $iconPath = "GaimPhotonBomb.png";
+	    public ?string $iconPath = "GaimPhotonBomb.png";
 		public string $animation = "laser";
         public array $animationArray = array(1=>"laser", 2=>"bolt");		
         public array $animationColor = array(255, 153, 102);
@@ -2967,7 +2967,7 @@ class GromeHvyRailgun extends Weapon{
         public string $animation = "laser";
         public array $animationColor = array(255, 58, 31);
         public int $priority = 8;
-		public $iconPath = "MultiphasedBeamAccelerator.png";
+		public ?string $iconPath = "MultiphasedBeamAccelerator.png";
         
         public $loadingtime = 1;
                 
@@ -2994,7 +2994,7 @@ class GromeHvyRailgun extends Weapon{
     class FtrDefenseGun extends Weapon{
         public $name = "FtrDefenseGun";
         public int|string|null $displayName = "Defense Gun";
-		public $iconPath = "sentinelPointDefense.png";
+		public ?string $iconPath = "sentinelPointDefense.png";
 
         public $loadingtime = 1;
         public int $priority = 1; //will never fire anyway except defensively, purely a defensive system
@@ -3035,7 +3035,7 @@ class GromeHvyRailgun extends Weapon{
         public $name = "WarLance";
         public int|string|null $displayName = "War Lance";
         public array $animationColor = array(220, 100, 11);
-        public $iconPath = "WarLance.png";
+        public ?string $iconPath = "WarLance.png";
 
         public $loadingtime = 4;
 
@@ -3069,7 +3069,7 @@ class GromeHvyRailgun extends Weapon{
         public $name = "LightLaserLance";
         public int|string|null $displayName = "Light Laser Lance";
         public array $animationColor = array(220, 100, 11);
-        public $iconPath = "LightLaserLance.png";
+        public ?string $iconPath = "LightLaserLance.png";
 
         public $loadingtime = 2;
 
@@ -3102,7 +3102,7 @@ class GromeHvyRailgun extends Weapon{
     class ImpRapidGatling extends Matter{
         public $name = "ImpRapidGatling";
         public int|string|null $displayName = "Improved Gatling Railgun";
-        public $iconPath = "rapidGatling.png";
+        public ?string $iconPath = "rapidGatling.png";
 
         public $guns = 2;
         public $intercept = 1;
@@ -3160,7 +3160,7 @@ class GromeHvyRailgun extends Weapon{
     {
         public $name = "HeavyGaussRifle";
         public int|string|null $displayName = "Heavy Gauss Rifle";
-        public $iconPath = "HeavyGaussRifle.png";
+        public ?string $iconPath = "HeavyGaussRifle.png";
 
         public $loadingtime = 3;        
         public int|float $rangePenalty = 0.33;
@@ -3181,7 +3181,7 @@ class GromeHvyRailgun extends Weapon{
 class OrieniFlakArray extends Weapon{ 
     public $name = "OrieniFlakArray";
     public int|string|null $displayName = "Flak Array";
-	public  $iconPath = "FlakArray.png";
+	public  ?string $iconPath = "FlakArray.png";
 
 	public string $animation = "bolt";
     public array $animationColor = array(255, 250, 230);
@@ -3380,7 +3380,7 @@ class HvyGraviticBolt extends Gravitic
         public $name = "HvyGraviticBolt";
         public int|string|null $displayName = "Heavy Gravitic Bolt";
         public string $animation = "bolt";
-		public $iconPath = "HvyGraviticBolt.png";
+		public ?string $iconPath = "HvyGraviticBolt.png";
         public array $animationColor = array(99, 255, 00);
 
         public int|bool $boostable = true;
@@ -3526,7 +3526,7 @@ class HvyGraviticBolt extends Gravitic
     class BoltRailgun extends Matter{
         public $name = "BoltRailgun";
         public int|string|null $displayName = "Bolt Railgun";
-        public $iconPath = "rapidGatling.png";
+        public ?string $iconPath = "rapidGatling.png";
 
         public $guns = 1;
         public $intercept = 1;
@@ -3578,7 +3578,7 @@ class HvyGraviticBolt extends Gravitic
     class LightParticleGun extends StdParticleBeam{
         public $name = "LightParticleGun";
         public int|string|null $displayName = "Light Particle Gun";
-        public $iconPath = "lightParticleBeamShip.png";
+        public ?string $iconPath = "lightParticleBeamShip.png";
 
         public int $priority = 3;
 
@@ -3599,7 +3599,7 @@ class HvyGraviticBolt extends Gravitic
     class ChargedParticleGun extends StdParticleBeam{
         public $name = "ChargedParticleGun";
         public int|string|null $displayName = "Charged Particle Gun";
-        public $iconPath = "lightParticleBeamShip.png";
+        public ?string $iconPath = "lightParticleBeamShip.png";
 
         public int $priority = 3;
 
@@ -3620,7 +3620,7 @@ class HvyGraviticBolt extends Gravitic
     class InterceptorArray extends Interdictor{
         public $name = "InterceptorArray";
         public int|string|null $displayName = "Interceptor Array";
-		public $iconPath = "Interdictor.png";
+		public ?string $iconPath = "Interdictor.png";
 
         public $intercept = 3;
 
@@ -3691,7 +3691,7 @@ class HvyGraviticBolt extends Gravitic
     class HeavySlugCannon extends Matter{
         public $name = "HeavySlugCannon";
         public int|string|null $displayName = "Heavy Slug Cannon";
-        public $iconPath = "rapidGatling.png";
+        public ?string $iconPath = "rapidGatling.png";
 
         public $guns = 2;
         public $intercept = 1;
@@ -3727,7 +3727,7 @@ class HvyGraviticBolt extends Gravitic
     class AttackLaser extends Laser{
         public $name = "AttackLaser";
         public int|string|null $displayName = "Attack Laser";
-        public $iconPath = "defenseLaser.png";
+        public ?string $iconPath = "defenseLaser.png";
 
         public $intercept = 2;
         public $loadingtime = 1;
@@ -3763,7 +3763,7 @@ class HvyGraviticBolt extends Gravitic
     class MolecularSlicerBeamA extends MolecularSlicerBeamL{
 		public $name = "MolecularSlicerBeamA";
         public int|string|null $displayName = "Advanced Slicer Beam";
-		public $iconPath = "MolecularSlicerBeamA.png";		   
+		public ?string $iconPath = "MolecularSlicerBeamA.png";		   
     	public int|float $animationExplosionScale = 0.3; //Manually set, as high-strength of Slicer makes split shots a little too large.		
         public array $firingModes = array(1=>'Piercing', 2 =>'Piercing');        
 	    public int $modeLetters = 1;	

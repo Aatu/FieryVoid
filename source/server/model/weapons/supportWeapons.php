@@ -5,7 +5,7 @@
 class AbbaiShieldProjector extends Weapon implements DefensiveSystem{        
 	public $name = "abbaiShieldProjector";
 	public int|string|null $displayName = "Shield Projector";
-	public $iconPath = "shieldProjector.png";
+	public ?string $iconPath = "shieldProjector.png";
 
 	public string $damageType = "Raking"; //To prevent called shots
 	public string $weaponClass = "Support";
@@ -30,7 +30,7 @@ class AbbaiShieldProjector extends Weapon implements DefensiveSystem{
 	public bool $ballistic = true; //Fires during Initial Orders
 		
     //defensive system
-    public $startArc = 0;
+    public ?int $startArc = 0;
     public ?int $endArc = 0;
     public bool $defensiveSystem = true;
     public int|float|string $tohitPenalty = 0;
@@ -222,7 +222,7 @@ class AbbaiShieldProjector extends Weapon implements DefensiveSystem{
 class ShieldReinforcement extends Weapon{
 	public $name = "ShieldReinforcement";
 	public int|string|null $displayName = "Shield Reinforcement";
-	public $iconPath = "ShieldReinforcement.png";
+	public ?string $iconPath = "ShieldReinforcement.png";
 
 	public string $damageType = "Raking"; //To prevent called shots
 	public string $weaponClass = "Support";
@@ -500,7 +500,7 @@ class ShieldReinforcement extends Weapon{
 class ShadeModulator extends Weapon{
 	public $name = "ShadeModulator";
 	public int|string|null $displayName = "Shade Modulator";
-	public $iconPath = "ShadeModulator.png";
+	public ?string $iconPath = "ShadeModulator.png";
 
 	public string $damageType = "Raking"; //To prevent called shots
 	public string $weaponClass = "Support";
@@ -1316,7 +1316,7 @@ class TransverseDrive extends Weapon implements SpecialAbility, DefensiveSystem{
 class GraviticAugmenter extends Weapon  implements SpecialAbility{
 	public $name = "GraviticAugmenter";
 	public int|string|null $displayName = "Gravitic Augmenter";
-	public $iconPath = "GraviticAugmenter.png";
+	public ?string $iconPath = "GraviticAugmenter.png";
 
 	private int|float|string|null $pairing = null;	//Which orbital is it paired with? (Mastership Augmenter orbitals)
 	public ?ShipSystem $linkedOrbital = null; //set by KirishiacOrbital::addOrbitalWeapon - null on standalone mounts (Lordship/Kingship carry beams)
@@ -1779,7 +1779,7 @@ class GraviticAugmenter extends Weapon  implements SpecialAbility{
 class FlareGenerator extends Weapon implements DefensiveSystem {
     public $name = "FlareGenerator";
     public int|string|null $displayName = "Flare Generator";
-    public $iconPath = "FlareGenerator.png";
+    public ?string $iconPath = "FlareGenerator.png";
 
     public int $factionAge = 4;
 
@@ -1796,7 +1796,7 @@ class FlareGenerator extends Weapon implements DefensiveSystem {
     public $loadingtime = 2;
 
     //360 degree arc - set at construction
-    public $startArc = 0;
+    public ?int $startArc = 0;
     public ?int $endArc = 0;
 
     public $firingMode = 1;

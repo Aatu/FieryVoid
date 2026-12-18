@@ -170,7 +170,7 @@
 class AntiprotonGun extends AntimatterWeapon{        
         public $name = "AntiprotonGun";
         public int|string|null $displayName = "Antiproton Gun";
-		public $iconPath = "AntiprotonGun.png";
+		public ?string $iconPath = "AntiprotonGun.png";
         public int $priority = 6; //X+12 easily qualifies for heavy Standard weapon
         public int|float $animationExplosionScale = 0.4;
 
@@ -209,7 +209,7 @@ class AntiprotonGun extends AntimatterWeapon{
 	class AntimatterCannon extends AntimatterWeapon{        
         public $name = "AntimatterCannon";
         public int|string|null $displayName = "Antimatter Cannon";
-		public $iconPath = "AntimatterCannon.png";
+		public ?string $iconPath = "AntimatterCannon.png";
         public string $animation = "laser";
         public int|float $animationExplosionScale = 0.5;
 		public int|float $repairPriority = 6;//heavy AM weapons get a bit higher priority - this will be relevant for allocating hits by TAG, too
@@ -257,7 +257,7 @@ class AntiprotonGun extends AntimatterWeapon{
 	class AntiprotonDefender extends AntimatterWeapon{        
         public $name = "AntiprotonDefender";
         public int|string|null $displayName = "Antiproton Defender";
-		public $iconPath = "AntiprotonDefender.png";
+		public ?string $iconPath = "AntiprotonDefender.png";
         public int $priority = 5; //that's Standard Medium hit!
         public int|float $animationExplosionScale = 0.3;
 
@@ -295,7 +295,7 @@ class AntiprotonGun extends AntimatterWeapon{
 	class AntimatterTorpedo extends AntimatterWeapon{        
         public $name = "AntimatterTorpedo";
         public int|string|null $displayName = "Antimatter Torpedo";
-		public $iconPath = "AntimatterTorpedo.png";
+		public ?string $iconPath = "AntimatterTorpedo.png";
         public string $animation = "torpedo";
         public int|float $animationExplosionScale = 0.3;
         //public $animationColor = array(30, 170, 255);
@@ -384,7 +384,7 @@ class AntiprotonGun extends AntimatterWeapon{
 
 
 	class LtAntimatterCannon extends Weapon{  //deliberately NOT extending AntimatterWeapon class uses regular calculations 
-		public $iconPath = "LightAntimatterCannon.png";
+		public ?string $iconPath = "LightAntimatterCannon.png";
         public $name = "LtAntimatterCannon";
         public int|string|null $displayName = "Light Antimatter Cannon";
         public string $animation = "bolt";
@@ -416,7 +416,7 @@ class AntiprotonGun extends AntimatterWeapon{
 
 
 	class LtAntimatterCannonUnreliable extends LtAntimatterCannon{  //deliberately NOT extending AntimatterWeapon class uses regular calculations 
-		public $iconPath = "LightAntimatterCannon.png";
+		public ?string $iconPath = "LightAntimatterCannon.png";
         public $name = "LtAntimatterCannonUnreliable";
         public int|string|null $displayName = "Light Antimatter Cannon (Unreliable)";
         public string $animation = "bolt";
@@ -495,7 +495,7 @@ class AntiprotonGun extends AntimatterWeapon{
 	class AntimatterShredder extends AntimatterWeapon{        
         public $name = "AntimatterShredder";
         public int|string|null $displayName = "Antimatter Shredder";
-		public $iconPath = "AntimatterShredder.png";
+		public ?string $iconPath = "AntimatterShredder.png";
  	    public string $animation = "bolt";
         public array $animationArray = array(1=>"bolt", 2=>"laser", 3=>"laser");
         //public $projectilespeed = 7;
@@ -758,7 +758,7 @@ class AntiprotonGun extends AntimatterWeapon{
 	class AntimatterWave extends AntimatterWeapon{        
         public $name = "AntimatterWave";
         public int|string|null $displayName = "Antimatter Wave";
-		public $iconPath = "AntimatterWave.png";
+		public ?string $iconPath = "AntimatterWave.png";
         public string $animation = "ball";
         public int|float $animationExplosionScale = 0.9;
  		public int|float $repairPriority = 6;//heavy AM weapons get a bit higher priority - this will be relevant for allocating hits by TAG, too
@@ -803,7 +803,7 @@ class AntiprotonGun extends AntimatterWeapon{
 	class AntimatterSlicer extends AntimatterWeapon{        
         public $name = "AntimatterSlicer";
         public int|string|null $displayName = "Antimatter Slicer";
-		public $iconPath = "AntimatterSlicer.png";
+		public ?string $iconPath = "AntimatterSlicer.png";
         public string $animation = "laser";
         public int|float $animationExplosionScale = 0.5;
 		public int|float $repairPriority = 6;//heavy AM weapons get a bit higher priority - this will be relevant for allocating hits by TAG, too

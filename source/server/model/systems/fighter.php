@@ -2,7 +2,7 @@
 	class Fighter extends ShipSystem{
 		public ?int $flightid = null;
 		public ?int $location = 0;
-		public $id = null;
+		public ?int $id = null;
 		public $armour;
 		public int|float|null $maxhealth = null;
 		public ?int $powerReq = null;
@@ -394,7 +394,7 @@ throw new Exception("getArmourAdaptive (fighter)! $dmgClass $armour");
     }
 
 
-    public function setInitialSystemData($ship): void
+    public function setInitialSystemData(BaseShip $ship): void
     {
         foreach ($this->systems as $system)
         {

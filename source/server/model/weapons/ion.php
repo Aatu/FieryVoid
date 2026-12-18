@@ -117,7 +117,7 @@ class ImprovedIonCannon extends Raking{
     /*Cascor fighter weapon*/
     class Ionizer extends LinkedWeapon{
         public $name = "Ionizer";
-        public $iconPath = "ionizer2.png";
+        public ?string $iconPath = "ionizer2.png";
         public int|string|null $displayName = "Ionizer";        
         
         //public $animation = "laser"; //deals Standard damage, but that's due to beam having short duration - it's a laser beam in nature; 
@@ -175,7 +175,7 @@ class ImprovedIonCannon extends Raking{
     /*CUSTOM Cascor fighter antiship weapon*/
     class IonizerHvy extends LinkedWeapon{
         public $name = "IonizerHvy";
-        public $iconPath = "ionizerHvy2.png";
+        public ?string $iconPath = "ionizerHvy2.png";
         public int|string|null $displayName = "Heavy Ionizer";        
         
         //public $animation = "laser"; //deals Standard damage, but that's due to beam having short duration - it's a laser beam in nature; 
@@ -233,7 +233,7 @@ class ImprovedIonCannon extends Raking{
     /*Cascor weapon*/
     class IonicLaser extends Laser{        
         public $name = "IonicLaser";
-        public $iconPath = "ionicLaser.png";
+        public ?string $iconPath = "ionicLaser.png";
         public int|string|null $displayName = "Ionic Laser";
         public string $animation = "laser";
         public array $animationColor = array(160, 0, 255);
@@ -282,7 +282,7 @@ class ImprovedIonCannon extends Raking{
     class DualIonBolter extends Weapon{
         public $name = "DualIonBolter";
         public int|string|null $displayName = "Dual Ion Bolter";
-        public $iconPath = "dualIonBolter.png";
+        public ?string $iconPath = "dualIonBolter.png";
         
         public string $animation = "trail";
         public array $animationColor = array(127, 0, 255);

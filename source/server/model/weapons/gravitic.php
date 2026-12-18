@@ -386,7 +386,7 @@ class GraviticBolt extends Gravitic
     class LightGraviticBolt extends LinkedWeapon{
         public $name = "lightGraviticBolt";
         public int|string|null $displayName = "Light Gravitic Bolt";
-        public $iconPath = "lightGraviticBolt.png";
+        public ?string $iconPath = "lightGraviticBolt.png";
         public string $animation = "bolt";
         public array $animationColor = array(99, 255, 00);
 
@@ -424,7 +424,7 @@ class GraviticBolt extends Gravitic
     class UltraLightGraviticBolt extends LinkedWeapon{
         public $name = "ultraLightGraviticBolt";
         public int|string|null $displayName = "Ultra Light Gravitic Bolt";
-        public $iconPath = "lightGraviticBolt.png";
+        public ?string $iconPath = "lightGraviticBolt.png";
         public string $animation = "bolt";
         public array $animationColor = array(99, 255, 00);
 	    
@@ -493,7 +493,7 @@ class GraviticBolt extends Gravitic
 class GraviticLance extends Raking{
         public $name = "GraviticLance";
         public int|string|null $displayName = "Gravitic Lance";
-	    public $iconPath = "graviticLance.png";
+	    public ?string $iconPath = "graviticLance.png";
 	
 	//visual display - will it be enough to ensure correct animations?...
 	    public array $animationArray = array(1=>'laser', 2=>'laser', 3=>'laser');
@@ -1282,7 +1282,7 @@ class GravityNetHandler{
 class HypergravitonBlaster extends Weapon {
         public $name = "HypergravitonBlaster";
         public int|string|null $displayName = "Hypergraviton Blaster";
-        public $iconPath = "HypergravitonBlaster.png";         
+        public ?string $iconPath = "HypergravitonBlaster.png";         
 
         public string $animation = "laser";
         public array $animationColor = array(250, 251, 196);
@@ -1940,7 +1940,7 @@ class HypergravitonBlaster extends Weapon {
 class HypergravitonBeam extends Weapon {
         public $name = "HypergravitonBeam";
         public int|string|null $displayName = "Hypergraviton Beam";
-        public $iconPath = "HypergravitonBeam.png";
+        public ?string $iconPath = "HypergravitonBeam.png";
 
         public string $animation = "laser";
         public array $animationColor = array(250, 251, 196);
@@ -2084,7 +2084,7 @@ class HypergravitonBeam extends Weapon {
 class MedAntigravityBeam extends Gravitic{
 		public $name = "MedAntigravityBeam";
 //        public $displayName = "Medium Antigravity Beam";
-        public $iconPath = "MedAntigravityBeam.png";
+        public ?string $iconPath = "MedAntigravityBeam.png";
         public string $animation = "laser";
         public array $animationColor = array(250, 251, 196);
 
@@ -2213,7 +2213,7 @@ class MedAntigravityBeam extends Gravitic{
 class AntigravityBeam extends Gravitic{
 		public $name = "AntigravityBeam";
 //        public $displayName = "Antigravity Beam";
-        public $iconPath = "AntigravityBeam.png";
+        public ?string $iconPath = "AntigravityBeam.png";
         public string $animation = "laser";
         public array $animationColor = array(250, 251, 196);
 
@@ -2338,7 +2338,7 @@ class AntigravityBeam extends Gravitic{
 class GraviticMine extends Weapon{
 	public $name = "GraviticMine";
 	public int|string|null $displayName = "Gravitic Mine";
-	public $iconPath = "graviticMine.png";
+	public ?string $iconPath = "graviticMine.png";
 	
 	public string $damageType = "Flash"; //But no collateral damage
     protected bool $noCollateral = true;

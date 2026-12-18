@@ -53,7 +53,7 @@ class MineSweep
         return function_exists('apcu_enabled') && apcu_enabled();
     }
 
-    private static function contextKey($gameid, $turn){
+    private static function contextKey(int|string|null $gameid, int|float|string|null $turn): string{
         return Manager::getCachePrefix() . 'minesweep_ctx_' . (int)$gameid . '_' . (int)$turn;
     }
 
@@ -63,7 +63,7 @@ class MineSweep
 
     /* The turn context, from a real gamedata load - never from ships rebuilt from a POST, which
        have no earlier movement and no loaded notes. Plain arrays only: it lives in APCu. */
-    public static function buildContext(TacGamedata $gamedata){
+    public static function buildContext(TacGamedata $gamedata): array{
         $context = array(
             'gameid' => (int)$gamedata->id,
             'turn' => (int)$gamedata->turn,

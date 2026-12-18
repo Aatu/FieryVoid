@@ -64,7 +64,7 @@ class DBManager
         return $result;
     }
 
-    private function insert(string|array|ShipMover $sql)
+    private function insert(string|array|ShipMover $sql): ?string
     {
 
 
@@ -79,7 +79,7 @@ class DBManager
 
     }
 
-    private function getLastInstertID()
+    private function getLastInstertID(): ?string
     {
         $sql = "select LAST_INSERT_ID() as id";
 
@@ -179,7 +179,7 @@ class DBManager
         return $games;
     }
 
-    public function submitShip(int|string|null $gameid, BaseShip $ship, ?int $userid)
+    public function submitShip(int|string|null $gameid, BaseShip $ship, ?int $userid): ?string
     {
 		/*it turned out that empty ship name is plain problematic... force change it to SOMETHING!*/
 		if($ship->name == ''){
@@ -220,7 +220,7 @@ class DBManager
 	   enhancements) and were spliced in unescaped: a subquery in the id copied another player's
 	   username and password hash into enhname, which the game then sends back - proven on a throwaway
 	   database. NEVER go back to building this INSERT by concatenation. */
-	public function submitEnhancement($gameid, $shipid, $enhid, $numbertaken, $enhname): void{
+	public function submitEnhancement(int|string|null $gameid, string $shipid, string $enhid, int $numbertaken, string $enhname): void{
 		try{
 			$stmt = $this->connection->prepare("INSERT INTO `tac_enhancements` (gameid, shipid, enhid, numbertaken, enhname) VALUES (?, ?, ?, ?, ?)");
 			if (!$stmt)
@@ -282,7 +282,7 @@ class DBManager
 	} //endof function submitSystemEnhancement
 
 
-    public function submitFlightSize($gameid, $shipid, $flightSize): void
+    public function submitFlightSize(int|string|null $gameid, string $shipid, int $flightSize): void
     {
         /* ⛔ SECURITY (2026-12-03) - CAST. The Buying phase passes the client's flightSize (ShipPayload carries it
            raw); until now only an accident kept it out of the SQL - populate()'s arithmetic warns on a non-numeric
@@ -1961,7 +1961,7 @@ class DBManager
         $stmt->close();
     }
 
-    public function updatePlayerStatus(int|string|null $gameid, ?int $userid, ?int $phase, int|float|string|null $turn, $slots = null): void
+    public function updatePlayerStatus(int|string|null $gameid, ?int $userid, ?int $phase, int|float|string|null $turn, ?array $slots = null): void
     {
         try {
             $sql = "UPDATE `tac_playeringame` SET `lastturn` = $turn, `lastphase` = $phase, `lastactivity` = NOW() WHERE"
@@ -2388,7 +2388,7 @@ class DBManager
     }
 */
 
-    public function insertShips($gameid, $ships): void
+    public function insertShips(int|string|null $gameid, array $ships): void
     {
         foreach ($ships as $ship) {
             $move = $ship->movement[0];

@@ -259,7 +259,7 @@ class LightPlasma extends Plasma{
 
 
 class PlasmaTorch extends Plasma{
-    	public $iconPath = "plasmaTorch.png";
+    	public ?string $iconPath = "plasmaTorch.png";
 	public $name = "PlasmaTorch";
         public int|string|null $displayName = "Plasma Torch";
 	/*
@@ -464,7 +464,7 @@ class RogolonLtPlasmaCannon extends LinkedWeapon{
 	/*dedicated anti-ship weapon of advanced Rogolon fighters - very nasty! (and custom, thankfully)*/
     public $name = "RogolonLtPlasmaCannon";
     public int|string|null $displayName = "Light Plasma Cannon";
-	public $iconPath = "mediumPlasma.png";
+	public ?string $iconPath = "mediumPlasma.png";
     public array $animationColor = array(75, 250, 90); //...it's not inheriting from Plasma, so needs to have proper color declared
 
     public $intercept = 0; //no interception for this weapon!
@@ -508,7 +508,7 @@ class RogolonLtPlasmaCannon extends LinkedWeapon{
 class LightPlasmaAccelerator extends LinkedWeapon{		
 		public $name = "LightPlasmaAccelerator";
 		public int|string|null $displayName = "Light Plasma Accelerator";
-		public $iconPath = "LightPlasmaAccelerator.png";
+		public ?string $iconPath = "LightPlasmaAccelerator.png";
     public array $animationColor = array(75, 250, 90); //...it's not inheriting from Plasma, so needs to have proper color declared
 	
         public $intercept = 2;
@@ -599,7 +599,7 @@ class LightPlasmaAccelerator extends LinkedWeapon{
 class HeavyPlasmaBolter extends Plasma{
 	public $name = "heavyPlasmaBolter";
 	public int|string|null $displayName = "Heavy Plasma Bolter";
-	public $iconPath = "HeavyPlasmaBolter.png";
+	public ?string $iconPath = "HeavyPlasmaBolter.png";
 
 	public int $priority = 6;
 	
@@ -655,7 +655,7 @@ class HeavyPlasmaBolter extends Plasma{
 class MediumPlasmaBolter extends Plasma{
 	public $name = "mediumPlasmaBolter";
 	public int|string|null $displayName = "Medium Plasma Bolter";
-	public $iconPath = "MediumPlasmaBolter.png";
+	public ?string $iconPath = "MediumPlasmaBolter.png";
 
 	public int $priority = 6;
 	
@@ -709,7 +709,7 @@ class MediumPlasmaBolter extends Plasma{
 class LightPlasmaBolter extends Plasma{
 	public $name = "lightPlasmaBolter";
 	public int|string|null $displayName = "Light Plasma Bolter";
-	public $iconPath = "LightPlasmaBolter.png";
+	public ?string $iconPath = "LightPlasmaBolter.png";
 
 	public int $priority = 5;
 	
@@ -763,7 +763,7 @@ class LightPlasmaBolter extends Plasma{
 class LightPlasmaBolterFighter extends LinkedWeapon{
 	public $name = "LightPlasmaBolterFighter";
 	public int|string|null $displayName = "Light Plasma Bolter";
-	public $iconPath = "LightPlasmaBolterFighter.png";
+	public ?string $iconPath = "LightPlasmaBolterFighter.png";
     public array $animationColor = array(75, 250, 90); //needed as this doesn't inherit from Plasma...
 
   	public $intercept = 0; //actually this weapon probably SHOULD have interception after all! I don't think so, no other plasma fighter weapon does!
@@ -828,7 +828,7 @@ class LightPlasmaBolterFighter extends LinkedWeapon{
 class DualPlasmaCannon extends Plasma{
         public $name = "DualPlasmaCannon";
         public int|string|null $displayName = "Dual Plasma Cannon";
-	    public $iconPath = "dualplasmacannon.png";
+	    public ?string $iconPath = "dualplasmacannon.png";
 	
 
 	//actual weapons data
@@ -901,7 +901,7 @@ class DualPlasmaCannon extends Plasma{
 class MegaPlasma extends Plasma{
     	public $name = "MegaPlasma";
         public int|string|null $displayName = "Mega Plasma Cannon";
-		public $iconPath = "MegaPlasma.png";
+		public ?string $iconPath = "MegaPlasma.png";
 
     	public int|float $rangeDamagePenalty = 0.5;
 	        
@@ -927,7 +927,7 @@ class MegaPlasma extends Plasma{
 class PlasmaProjector extends Raking{
 	public $name = "PlasmaProjector";
 	public int|string|null $displayName = "Plasma Projector";
-	public $iconPath = "PlasmaProjector.png";
+	public ?string $iconPath = "PlasmaProjector.png";
 	public string $animation = "laser";
     public array $animationColor = array(75, 250, 90); //needed as this doesn't inherit from Plasma...
 
@@ -966,7 +966,7 @@ class PlasmaProjector extends Raking{
 class PlasmaBlast extends Weapon{
         public $name = "PlasmaBlast";
         public int|string|null $displayName = "Plasma Blast";
-		public $iconPath = "PlasmaWeb.png";
+		public ?string $iconPath = "PlasmaWeb.png";
 		
         public string $animation = "ball";
     public array $animationColor = array(75, 250, 90); //needed as this doesn't inherit from Plasma... //make it greenish, as it's Plasma ;)
@@ -1093,7 +1093,7 @@ class PlasmaBlast extends Weapon{
 class Fuser extends Plasma{	
 	public $name = "Fuser";
     public int|string|null $displayName = "Fuser";
-	public $iconPath = "Fuser.png";    
+	public ?string $iconPath = "Fuser.png";    
 
     public int $priority = 2;
     public int|float $rangeDamagePenalty = 1;
@@ -1128,7 +1128,7 @@ class Fuser extends Plasma{
 class RangedFuser extends Plasma{	
 	public $name = "RangedFuser";
     public int|string|null $displayName = "Ranged Fuser";
-	public $iconPath = "RangedFuser.png";     
+	public ?string $iconPath = "RangedFuser.png";     
 
     public int $priority = 2;
     public int|float $rangeDamagePenalty = 0.25;
@@ -1164,7 +1164,7 @@ class RangedFuser extends Plasma{
 class PakmaraPlasmaWeb extends Weapon implements DefensiveSystem{        
     public $name = "PakmaraPlasmaWeb";
     public int|string|null $displayName = "Plasma Web";
-	public $iconPath = "PlasmaWeb.png";
+	public ?string $iconPath = "PlasmaWeb.png";
 
     public string $animation = "ball";
     public array $animationColor = array(75, 250, 90);    	
@@ -1808,7 +1808,7 @@ class PakmaraPlasmaWeb extends Weapon implements DefensiveSystem{
 class HyperplasmaCutter extends Weapon{
 	public $name = "HyperplasmaCutter";
 	public int|string|null $displayName = "Hyperplasma Cutter";
-	public $iconPath = "HyperplasmaCutter.png";
+	public ?string $iconPath = "HyperplasmaCutter.png";
 
 	public int $factionAge = 3;
 
@@ -2308,7 +2308,7 @@ class HyperplasmaMatrix extends Weapon {
 
     public $name = "HyperplasmaMatrix";
     public int|string|null $displayName = "Hyperplasma Matrix";
-    public $iconPath = "HyperplasmaCutter.png";
+    public ?string $iconPath = "HyperplasmaCutter.png";
 
 	public int $factionAge = 4;//Ancient weapon, which sometimes has consequences!
 
@@ -2480,7 +2480,7 @@ class HyperplasmaMatrix extends Weapon {
 class PlasmaDriver extends Pulse{
         public $name = "PlasmaDriver";
         public int|string|null $displayName = "Plasma Driver";
-		public $iconPath = "PlasmaDriver.png";
+		public ?string $iconPath = "PlasmaDriver.png";
 
 		public int $factionAge = 4;//Ancient weapon, which sometimes has consequences!
 
@@ -2533,7 +2533,7 @@ class PlasmaDriver extends Pulse{
 class FuserArray extends Plasma{	
 	public $name = "FuserArray";
     public int|string|null $displayName = "Fuser Array";
-	public $iconPath = "FuserArray.png";    
+	public ?string $iconPath = "FuserArray.png";    
 
     public int $priority = 2;
     public int|float $rangeDamagePenalty = 0.66;

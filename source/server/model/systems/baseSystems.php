@@ -86,7 +86,7 @@ class Stealth extends ShipSystem implements SpecialAbility{
 	}	
     
     //args for Jammer ability are array("shooter", "target")
-    public function getSpecialAbilityValue($args)
+    public function getSpecialAbilityValue($args): int|float
     {
         if (!isset($args["shooter"]) || !isset($args["target"]))
             throw new InvalidArgumentException("Missing arguments for Stealth getSpecialAbilityValue");
@@ -249,7 +249,7 @@ class Stealth extends ShipSystem implements SpecialAbility{
 	}	
 
 	//Callled from MovementPhaseStrategy->advance() at the end of movement round.				
-	public function isDetectedMovement($ship, $gameData) {
+	public function isDetectedMovement(BaseShip $ship, TacGamedata $gameData) {
 		// Check all enemy ships to see if any can detect this ship at end of turn
 		$blockedHexes = $gameData->blockedHexes; //Just do this once outside loop			
 		$pos = $ship->getHexPos(); //Just do this once outside loop		
@@ -410,7 +410,7 @@ class Stealth extends ShipSystem implements SpecialAbility{
 
 
 
-	public function criticalPhaseEffects($ship, $gamedata): void {	
+	public function criticalPhaseEffects(BaseShip $ship, TacGamedata $gamedata): void {	
 
 		parent::criticalPhaseEffects($ship, $gamedata); // Call parent to apply base effects.
 	
@@ -474,7 +474,7 @@ class Stealth extends ShipSystem implements SpecialAbility{
 class MineStealth extends ShipSystem implements SpecialAbility{    
     public $name = "mineStealth";
     public int|string|null $displayName = "Stealth System";
-	public $iconPath =  "stealth.png";
+	public ?string $iconPath =  "stealth.png";
 	public bool $isTargetable = false; //cannot be targeted ever!	
     public array $specialAbilities = array("Stealth");
     public bool $primary = true;
@@ -910,7 +910,7 @@ class MineStealth extends ShipSystem implements SpecialAbility{
 class Fighterimprsensors extends ShipSystem implements SpecialAbility{    
     public $name = "fighterimprsensors";
     public int|string|null $displayName = "Improved Sensors";
-    public $iconPath = "scannerTechnical.png";
+    public ?string $iconPath = "scannerTechnical.png";
     public array $specialAbilities = array("ImprovedSensors");
     public bool $primary = true;
     
@@ -931,7 +931,7 @@ class Fighterimprsensors extends ShipSystem implements SpecialAbility{
 class Fighteradvsensors extends ShipSystem implements SpecialAbility{    
     public $name = "Fighteradvsensors";
     public int|string|null $displayName = "Advanced Sensors";
-    public $iconPath = "scannerTechnical.png";
+    public ?string $iconPath = "scannerTechnical.png";
     public array $specialAbilities = array("AdvancedSensors");
     public bool $primary = true;
     
@@ -965,7 +965,7 @@ interface DefensiveSystem{
 class Shield extends ShipSystem implements DefensiveSystem{
     public $name = "shield";
     public int|string|null $displayName = "Shield";
-    public $startArc = 0;
+    public ?int $startArc = 0;
     public ?int $endArc = 0;
     
     //defensive system
@@ -1075,7 +1075,7 @@ class Shield extends ShipSystem implements DefensiveSystem{
 class EMShield extends Shield implements DefensiveSystem{
     public $name = "eMShield";
     public int|string|null $displayName = "EM Shield";
-    public $iconPath = "shield.png";
+    public ?string $iconPath = "shield.png";
     public bool $canOffLine = true; //usually You don't want to, but Burst Beam can force it...
 
     function __construct(int $armour, int $maxhealth, int $powerReq, int $shieldFactor, int $startArc, int $endArc){
@@ -1160,14 +1160,14 @@ class EMShield extends Shield implements DefensiveSystem{
 class FlareShielding extends EMShield{
 	public $name = "FlareShielding";
     public int|string|null $displayName = "Flare Shielding";
-    public $iconPath = "FlareShielding.png";
+    public ?string $iconPath = "FlareShielding.png";
 
 }
 
 class GraviticShield extends Shield implements DefensiveSystem{
     public $name = "graviticShield";
     public int|string|null $displayName = "Gravitic Shield";
-    public $iconPath = "shield.png";
+    public ?string $iconPath = "shield.png";
     public bool $canOffLine = true;
 
     function __construct(int $armour, int $maxhealth, int $powerReq, int $shieldFactor, int $startArc, int $endArc){
@@ -1492,7 +1492,7 @@ class MagGravReactorTechnical extends MagGravReactor{
 /*Mag-Gravitic Reactor, but displayed in grey - as a technical system that cannot be damaged (Vorlons use it)
 */		
 	protected bool $doCountForCombatValue = false;
-    public $iconPath = "reactorTechnical.png";
+    public ?string $iconPath = "reactorTechnical.png";
 	public bool $isTargetable = false; //cannot be targeted ever!	
     public bool $hideInShipWindow = true; //if true, system is omitted from ship-window icon grid (technical-only systems with no gameplay interaction)	
 	public function setSystemDataWindow(int|string|null $turn): void{
@@ -1514,7 +1514,7 @@ class AdvancedSingularityDrive extends Reactor{
 	provides fixed power regardless of systems;
 	techical implementation: count as Power minus power required by all systems enabled
 */	
-    public $iconPath = "AdvancedSingularityDrive.png";
+    public ?string $iconPath = "AdvancedSingularityDrive.png";
     
 	protected array $possibleCriticals = array( //different set of criticals than standard Reactor
 		20=>"FieldFluctuations",
@@ -1581,7 +1581,7 @@ Official on damage: roll critical normally, it will only affect systems on the s
 class SubReactorUniversal extends ShipSystem{
 	public $name = "SubReactorUniversal";
     public int|string|null $displayName = "Sub Reactor";
-    public $iconPath = "reactor.png";
+    public ?string $iconPath = "reactor.png";
     public bool $primary = true; //well, it's intended to be fitted on outer sections, but treated as core system
 	
 	//SubReactor is very important, though not as much as primary reactor itself!
@@ -2388,7 +2388,7 @@ class ElintScanner extends Scanner implements SpecialAbility{
     public $name = "elintScanner";
     public int|string|null $displayName = "ELINT Scanner";
     public array $specialAbilities = array("ELINT");
-    public $iconPath = "elintArray.png";
+    public ?string $iconPath = "elintArray.png";
 	//hit-chart alias (getSystemsByNameLoc matches displayName OR hitChartName): 26 hulls mount an
 	//ELINT array as their ONLY scanner and chart that band as plain "Scanner" - without the alias
 	//those rolls match nothing and silently drop through to Structure. Hulls that spell out
@@ -2576,7 +2576,7 @@ class ChameleonSensors extends ElintScanner implements SpecialAbility{
     public $name = "chameleonSensors";
     public int|string|null $displayName = "Chameleon Sensors";
     public array $specialAbilities = array("ELINT", "ChameleonSensors");
-    public $iconPath = "ChameleonSensors.png";
+    public ?string $iconPath = "ChameleonSensors.png";
 	public bool $canOffline = true;
 
     function __construct(int $armour, int $maxhealth, int $powerReq, int $output ){
@@ -3322,7 +3322,7 @@ class ChameleonSensors extends ElintScanner implements SpecialAbility{
 /*SW Scanners have boostability reduced to +2*/
 class SWScanner extends Scanner {
     public $name = "SWScanner";
-    public $iconPath = "scanner.png";
+    public ?string $iconPath = "scanner.png";
 	
     function __construct(int $armour, int $maxhealth, int $powerReq, int $output ){
         parent::__construct($armour, $maxhealth, $powerReq, $output );
@@ -3348,7 +3348,7 @@ class SWScanner extends Scanner {
 /*Antiquated Scanners cannot be boosted*/
 class AntiquatedScanner extends Scanner {
     public $name = "AntiquatedScanner";
-    public $iconPath = "scanner.png";
+    public ?string $iconPath = "scanner.png";
 	
     function __construct(int $armour, int $maxhealth, int $powerReq, int $output ){
         parent::__construct($armour, $maxhealth, $powerReq, $output );
@@ -3859,7 +3859,7 @@ class CnC extends ShipSystem implements SpecialAbility {
 
 
 class OSATCnC extends CnC{	//Special technical OSAT CnC system, so criticals effects can be applied to these units etc
-    public $iconPath = "cnCtechnical.png";
+    public ?string $iconPath = "cnCtechnical.png";
     public bool $isPrimaryTargetable = false;
 	public bool $isTargetable = false;   
 	public bool $doCountForCombatValue = false;  
@@ -3968,10 +3968,10 @@ class SecondaryCnC extends ShipSystem{
     public $name = "SecondaryCnC";
     public int|string|null $displayName = "Secondary C&C";
     public bool $primary = true;
-	public $iconPath = "CnCSecondary.png";
+	public ?string $iconPath = "CnCSecondary.png";
 	
 	//make it all-around by default - potentially saves work, and the system is only usable with TAG anyway
-	public $startArc = 0;
+	public ?int $startArc = 0;
 	public ?int $endArc = 360;
 	
 	public function setSystemDataWindow(int|string|null $turn): void{
@@ -5627,7 +5627,7 @@ class FighterRail extends Hangar{
     //from the damage allocator. (The ship's hit chart also has no rail entry.)
     public bool $isTargetable        = false;
     public bool $isPrimaryTargetable = false;
-	public $iconPath = "FighterRail3.png";
+	public ?string $iconPath = "FighterRail3.png";
 
     //Rail boxes are PART OF THE STRUCTURE BLOCK — their HP lives in the section's
     //Structure (e.g. the StrikeCarrier's 78-box front structure already INCLUDES
@@ -5799,7 +5799,7 @@ class ShadowHangar extends Hangar{
 class DockingCollar extends Hangar{
     public $name = "dockingCollar";
     public int|string|null $displayName = "LCV Rail";
-    public $iconPath = "DockingCollar.png";	
+    public ?string $iconPath = "DockingCollar.png";	
 
 	public int|float $repairPriority = 1;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
 
@@ -6258,12 +6258,12 @@ class DockingBay extends Hangar{
 class JumpEngine extends Weapon{
     public $name = "jumpEngine";
     public int|string|null $displayName = "Jump Engine";
-    public $delay = 0;
+    public int $delay = 0;
     public bool $primary = true;
 	//⚠️ lower-case "j": the file Stage 6 added is img/systemicons/jumpEngine1.png. This said
 	//"JumpEngine1.png" from Stage 6 until 2026-08-22 - which works on a Windows dev box and 404s on
 	//the live Linux server, the exact trap checkShipData's sysimage check exists to catch.
-	public $iconPath = "jumpEngine1.png";
+	public ?string $iconPath = "jumpEngine1.png";
     
     /* STAGE 2 - THE BOOST-TO-JUMP PATH IS RETIRED, AND THIS FLAG IS THE WHOLE OF IT.
        $boostable = false stops the client offering a boost and stops shipManager.power.canBoost
@@ -7748,7 +7748,7 @@ class JumpEngine extends Weapon{
        owns its own note list, and this only states the rule.
 
        ⚠️ notekey_human is varchar(40); the string below is 17. Do not lengthen it carelessly. */
-    public static function vortexRevealNotes(BaseShip $ship, int $systemId, TacGamedata $gamedata, string $offNoteKey): array{
+    public static function vortexRevealNotes(BaseShip $ship, ?int $systemId, TacGamedata $gamedata, string $offNoteKey): array{
         $notes = array();
         if (!self::hasVortexDeclaration($ship, $gamedata->turn)) return $notes;
 
@@ -7870,7 +7870,7 @@ class JumpEngine extends Weapon{
         return !$this->legacyJump && !$this->gateJump && $this->hasJumpRecharge;
     }
 
-    public function isJumpAccelerated()
+    public function isJumpAccelerated(): bool
     {
         return $this->jumpAccelerated;
     }
@@ -7883,7 +7883,7 @@ class JumpEngine extends Weapon{
      * ⚠️ The +2 also lengthens the HOLD distance: getVortexClosureReason closes a jump point whose holder
      * is more than $range hexes away, the same field (§2.3.5 - built as-is).
      * ⚠️ MIRROR PAIR with the JUMP_ACC case in lobbyEnhancements.setEnhancementsShip (JS). */
-    public function applyJumpAccelerator()
+    public function applyJumpAccelerator(): int
     {
         if ($this->jumpAccelerated || !$this->canTakeJumpAccelerator()) return 0;
         $this->jumpAccelerated = true;
@@ -7898,7 +7898,7 @@ class JumpEngine extends Weapon{
      * in whole numbers so no float can round differently on the two ends. Floored at 1. Below 50 it is
      * the same as x 2/3; at 50 it gives 34, at 65 44.
      * ⚠️ MIRROR PAIR with lobbyEnhancements.acceleratedJumpDelay (JS) - same expression. */
-    public static function getAcceleratedJumpDelay($delay)
+    public static function getAcceleratedJumpDelay(int $delay): int
     {
         return max(1, intdiv((int)$delay * 67 + 50, 100));
     }
@@ -12333,7 +12333,7 @@ Generator and keeps working while its orbital is docked (A1, A4).*/
 class KirishiacAdvGravShield extends GraviticShield{
 	public $name = "KirishiacAdvGravShield";
 	public int|string|null $displayName = "Adv. Gravitic Shield";
-	public $iconPath = "shield.png";
+	public ?string $iconPath = "shield.png";
 	public bool $canOffLine = false; //draws no power (R13) - nothing to switch off
 	public int|float $repairPriority = 0; //deployed default; the orbital sets it again on every load
 	public ?ShipSystem $linkedOrbital = null; //set by KirishiacOrbital (D9)
@@ -12410,7 +12410,7 @@ sensor rating. Module points are a pool of their own.*/
 class KirishiacElintModule extends ShipSystem implements SpecialAbility{
 	public $name = "KirishiacElintModule";
 	public int|string|null $displayName = "ELINT Sensor Module";
-	public $iconPath = "elintArray.png";
+	public ?string $iconPath = "elintArray.png";
 	public ?string $outputType = "ELINT";
 	public array $specialAbilities = array("ELINT");
 	public int|bool|null $specialAbilityValue = true;
@@ -12525,7 +12525,7 @@ class NexusLCVController extends ShipSystem {
        searched - controllersOf. tests/ai/registryHarness.php E.) */
     public $name = "NexusLCVController";
     public int|string|null $displayName = "LCV Controller";
-    public $iconPath = "hkControlNode.png";
+    public ?string $iconPath = "hkControlNode.png";
     public int|bool $boostable = true;
     public ?int $maxBoostLevel = 2;
 	
@@ -12592,7 +12592,7 @@ class NexusPolarenLCVController extends ShipSystem {
        searched - controllersOf. tests/ai/registryHarness.php E.) */
     public $name = "NexusPolarenLCVController";
     public int|string|null $displayName = "Polaren LCV Controller";
-    public $iconPath = "hkControlNode.png";
+    public ?string $iconPath = "hkControlNode.png";
     public int|bool $boostable = true;
     public ?int $maxBoostLevel = 2;
 	
@@ -12660,7 +12660,7 @@ class DrakhRaiderController extends ShipSystem {
        searched - controllersOf. tests/ai/registryHarness.php E.) */
     public $name = "drakhRaiderController";
     public int|string|null $displayName = "Raider Controller";
-    public $iconPath = "hkControlNode.png";
+    public ?string $iconPath = "hkControlNode.png";
     public int|bool $boostable = true;
     public ?int $maxBoostLevel = 2;
 	public bool $primary = true;
@@ -13124,7 +13124,7 @@ class HyachComputer extends ShipSystem implements SpecialAbility{
     public bool $primary = true; 
 	public bool $isPrimaryTargetable = false; //Check if inherited and remove?
 	public bool $isTargetable = true; //Check if inherited and remove?
-    public $iconPath = "Computer.png";
+    public ?string $iconPath = "Computer.png";
 	protected bool $doCountForCombatValue = true; //Check if inherited and remove?
 		
     public array $specialAbilities = array("HyachComputer"); //Front end looks for this.	
@@ -13308,7 +13308,7 @@ public function onIndividualNotesLoaded(TacGamedata $gamedata): void
 	   FC types comma separated ('none': no point at all). This is the POST-side rebuild, which has neither officers nor this turn's
 	   Specialists, so it writes what was asked, and settleFiringBFCP judges it on the loaded ship (the Wide-Beam Lightning Array's pattern). A
 	   re-commit writes again; the last note wins. Only this Computer's categories, and no more points than their caps hold. */
-	public function saveFirePhaseDeclaration($gamedata, $dbManager): void{
+	public function saveFirePhaseDeclaration(TacGamedata $gamedata, DBManager $dbManager): void{
 		if ($this->firingRequested === null) return;
 		$ship = $this->getUnit();
 		if (!$ship) return;
@@ -13332,7 +13332,7 @@ public function onIndividualNotesLoaded(TacGamedata $gamedata): void
 	   Anything else leaves Initial Orders' standing whole. Judged on the LOADED ship, where both are known (the POST-side copy that wrote the
 	   note had neither), ONCE, on first use: the shots (getFCBonus), the tooltip (setSystemDataWindow) and the payload (stripForJson) all come
 	   after the load, officers included. ⚠️ MIRROR PAIR with HyachComputer.firingMode / canIncrease / canDecrease (JS). */
-	public function settleFiringBFCP(int $turn): void{
+	public function settleFiringBFCP(int|string $turn): void{
 		if ($this->firingSettled) return;
 		$this->firingSettled = true;
 		if ($this->firingBFCP === null) return;
@@ -13412,7 +13412,7 @@ class HyachSpecialists extends ShipSystem implements SpecialAbility{
     public bool $primary = true; 
 	public bool $isPrimaryTargetable = false;
 	public bool $isTargetable = false; //cannot be targeted ever!
-    public $iconPath = "Specialists.png";
+    public ?string $iconPath = "Specialists.png";
 	protected bool $doCountForCombatValue = false; //don't count when estimating remaining combat value
     public array $specialAbilities = array("HyachSpecialists"); //Front end looks for this.
 	public int|bool|null $specialAbilityValue = true; //so it is actually recognized as special ability!    			
@@ -13986,7 +13986,7 @@ class HyachSpecialists extends ShipSystem implements SpecialAbility{
 class ConnectionStrut extends ShipSystem{
     public $name = "connectionStrut";
     public int|string|null $displayName = "Connection Strut";
-    public $iconPath = "connectionStrut.png";
+    public ?string $iconPath = "connectionStrut.png";
     
 	protected bool $doCountForCombatValue = false; //false means this system is skipped when evaluating ships' combat value!
     
@@ -14058,7 +14058,7 @@ class AdaptiveArmorController extends ShipSystem{
     public bool $primary = true; 
 	public bool $isPrimaryTargetable = false;
 	public bool $isTargetable = false; //cannot be targeted ever!
-    public $iconPath = "adaptiveArmorController.png";
+    public ?string $iconPath = "adaptiveArmorController.png";
 	protected bool $doCountForCombatValue = false; //don't count when estimating remaining combat value
 	
 	public int|float|array $AAtotal = 0;
@@ -14372,7 +14372,7 @@ class DiffuserTendril extends ShipSystem{
     public bool $primary = true;
 	public bool $isPrimaryTargetable = false; //shouldn't be targetable at all, in fact!
 	public bool $isTargetable = false; //cannot be targeted ever!
-    public $iconPath = "EnergyDiffuserTendril.png";
+    public ?string $iconPath = "EnergyDiffuserTendril.png";
 	protected bool $doCountForCombatValue = false; //don't count when estimating remaining combat value - in this case it's not a technical system, but still one that will regenerate by itself during combat
     
 	//Diffuser Tendrils cannot be repaired at all!
@@ -14545,7 +14545,7 @@ class DiffuserTendrilFtr extends DiffuserTendril{
 class EnergyDiffuser extends ShipSystem{
     public $name = "EnergyDiffuser";
     public int|string|null $displayName = "Energy Diffuser";
-    public $iconPath = "EnergyDiffuser.png";
+    public ?string $iconPath = "EnergyDiffuser.png";
     public bool $primary = true;
 	public bool $isPrimaryTargetable = false; //like other core systems
 	public array $tendrils = array();//tendrils belonging to this Diffuser
@@ -14783,7 +14783,7 @@ by 4.
 class SelfRepair extends ShipSystem{
 	public $name = "SelfRepair";
 	public int|string|null $displayName = "Self Repair";
-	public $iconPath = "SelfRepair.png";
+	public ?string $iconPath = "SelfRepair.png";
     public bool $primary = true;
 	
 		
@@ -15412,7 +15412,7 @@ class ThirdspaceSelfRepair extends SelfRepair{
 
 //BioThruster - it's NOT seen as thruster by game; used to calculate output of BioDrive engine 
 class BioThruster extends ShipSystem{
-	public $iconPath = "thrusterOmni.png";
+	public ?string $iconPath = "thrusterOmni.png";
     public $name = "BioThruster";
     public int|string|null $displayName = "BioThruster";
     public bool $isPrimaryTargetable = true; //can this system be targeted by called shot if it's on PRIMARY?
@@ -15441,7 +15441,7 @@ class BioThruster extends ShipSystem{
 //technical system, should never get hit.
 //remember to plug BioThrusters to the BioDrive at design stage!
 class BioDrive extends Engine{
-	public $iconPath = "engineTechnical.png";
+	public ?string $iconPath = "engineTechnical.png";
     public $name = "engine";
     public int|string|null $displayName = "Engine";
     public bool $primary = true;
@@ -15523,7 +15523,7 @@ class ShadowPilot extends CnC{
     public $name = "cnC";
     public int|string|null $displayName = "C&C";
     public bool $primary = true;
-	public $iconPath = "ShadowPilot.png";
+	public ?string $iconPath = "ShadowPilot.png";
 	
 	//irrepairable!
 	public int|float $repairPriority = 0;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
@@ -15787,7 +15787,7 @@ as Bulkhead's activation is automatic, it will kick in when:
 class Bulkhead extends ShipSystem{
     public $name = "Bulkhead";
     public int|string|null $displayName = "Bulkhead";
-    public $iconPath = "bulkhead.png";
+    public ?string $iconPath = "bulkhead.png";
 	public bool $isTargetable = false; //cannot be targeted by called shots
 	
 	public int|float $repairPriority = 1;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
@@ -15911,7 +15911,7 @@ class PowerCapacitor extends ShipSystem{
     public int|string|null $displayName = "Power Capacitor";
     public bool $primary = true; 
 	public bool $isPrimaryTargetable = false;
-    public $iconPath = "PowerCapacitor.png";
+    public ?string $iconPath = "PowerCapacitor.png";
 	
 	public int|float $repairPriority = 10;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
     
@@ -16256,7 +16256,7 @@ capacitor is completely emptied.
 class FtrPetals extends ShipSystem implements SpecialAbility{    
 		public $name = "FtrPetals";
 		public int|string|null $displayName = "Vorlon Petals";
-		public $iconPath = "PowerCapacitor.png";
+		public ?string $iconPath = "PowerCapacitor.png";
 		public array $specialAbilities = array("Petals");
 		public int|bool|null $specialAbilityValue = 1;		
 		public bool $primary = true;
@@ -16346,7 +16346,7 @@ class FtrPetals extends ShipSystem implements SpecialAbility{
 class StructureTechnical extends ShipSystem{
     public $name = "StructureTechnical";
     public int|string|null $displayName = "Structure Technical";
-    public $iconPath = "StructureTechnical.png";    
+    public ?string $iconPath = "StructureTechnical.png";    
     
 	//Cannot be repaired
 	public int|float $repairPriority = 0;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
@@ -16374,7 +16374,7 @@ class StructureTechnical extends ShipSystem{
 class BSGHybrid extends ShipSystem {
     public $name = "BSGHybrid";
     public int|string|null $displayName = "Cylon Hybrid";
-	public $iconPath = "ShadowPilot.png";
+	public ?string $iconPath = "ShadowPilot.png";
 
     protected array $possibleCriticals = array(
 		1=>"SensorLoss"
@@ -16391,7 +16391,7 @@ class PlasmaBattery extends ShipSystem{
     public int|string|null $displayName = "Plasma Battery";
 //    public $primary = true; 
 	public bool $isPrimaryTargetable = true;
-    public $iconPath = "plasmabattery.png";
+    public ?string $iconPath = "plasmabattery.png";
 
 	public int|float|string|null $powerCurr = 0;
 	/* Extra capacity while the battery stands - an Expert Plasma Scientist's +1 (OFFICERS_PLAN.md Stage 12, set by
@@ -16550,7 +16550,7 @@ class ThirdspaceShieldGenerator extends ShipSystem{
     public bool $primary = true; //Check if inherited and remove?
 	public bool $isPrimaryTargetable = false; //Check if inherited and remove?
 	public bool $isTargetable = false; //Check if inherited and remove?
-    public $iconPath = "ThirdspaceShieldGen.png";
+    public ?string $iconPath = "ThirdspaceShieldGen.png";
 	protected bool $doCountForCombatValue = false; //Check if inherited and remove?
 	
     public int|bool $boostable = true;	
@@ -16727,7 +16727,7 @@ class ThoughtShieldGenerator extends ShipSystem{
     public bool $primary = true; //Check if inherited and remove?
 	public bool $isPrimaryTargetable = false; //Check if inherited and remove?
 	public bool $isTargetable = false; //Check if inherited and remove?
-    public $iconPath = "ThirdspaceShieldGen.png";
+    public ?string $iconPath = "ThirdspaceShieldGen.png";
 	protected bool $doCountForCombatValue = false; //Check if inherited and remove?
 
     public bool $canOffLine = true;	
@@ -16790,7 +16790,7 @@ class MindriderHangar extends ShipSystem{
     public $name = "MindriderHangar";
     public int|string|null $displayName = "Hangar";
     public bool $primary = true;
-    public $iconPath = "Mindriderhangar.png";
+    public ?string $iconPath = "Mindriderhangar.png";
     
 	public bool $isPrimaryTargetable = true; //true if hangar has capacity
 	public bool $isTargetable = true; //true if hangar has capacity
@@ -17331,7 +17331,7 @@ class MindriderHangar extends ShipSystem{
 class AlphaShadingField extends EMShield implements SpecialAbility, DefensiveSystem{
     public $name = "AlphaShadingField";
     public int|string|null $displayName = "Alpha Shading Field";
-    public $iconPath = "ShadingField.png";
+    public ?string $iconPath = "ShadingField.png";
     public bool $canOffLine = true;
 	public array $specialAbilities = array("Jammer");			
 
@@ -17373,7 +17373,7 @@ class AlphaShadingField extends EMShield implements SpecialAbility, DefensiveSys
 class MineControllerDEW extends ShipSystem{
     public $name = "MineControllerDEW";
     public int|string|null $displayName = "Mine Controller";
-	public $iconPath = "Computer.png";
+	public ?string $iconPath = "Computer.png";
     public ?string $outputType = "settings";	    
     public bool $isTargetable = false; //cannot be targeted ever!
 	public bool $isPrimaryTargetable = false;        
@@ -17872,7 +17872,7 @@ technical system, storing information about available (and used) consumable weap
 class AmmoMagazine extends ShipSystem {
     public $name = "ammoMagazine";
     public int|string|null $displayName = "Ammunition Magazine";
-    public $iconPath = "AmmunitionMagazineTechnical.png";
+    public ?string $iconPath = "AmmunitionMagazineTechnical.png";
     public bool $primary = true;
 	public bool $isPrimaryTargetable = false; //shouldn't be targetable at all, in fact!
 	public bool $isTargetable = false; //cannot be targeted ever!
@@ -18342,7 +18342,7 @@ class AmmoMissileTemplate{
 	//Variables for Multiwarhead Missile.  Normal called shot modifier is -8.	
     public int $calledShotMod = -8; 
 	//Variables for Interceptor Missile.
-	public $intercept = 0;
+	public int $intercept = 0;
 	public bool $ballisticIntercept = false;       
 	//Variables for Jammer Missile.    
     public $hextarget = false; 
@@ -19026,7 +19026,7 @@ class AmmoMissileI extends AmmoMissileTemplate{
 	public int $priorityAF = 5;
 	public bool $noOverkill = false;
 	public bool $hidetarget = false;
-	public $intercept = 6;
+	public int $intercept = 6;
 	public bool $ballisticIntercept = true; 
 
 		
@@ -19984,7 +19984,7 @@ class AmmoVedasC extends AmmoMissileTemplate{
 class StructureSelfRepair extends ShipSystem {
     public $name = "StructureSelfRepair";
     public int|string|null $displayName = "Structure Self Repair";
-    public $iconPath = "StructureSelfRepair.png";
+    public ?string $iconPath = "StructureSelfRepair.png";
     public bool $primary = true;
 
     public $output = 0;
@@ -20280,7 +20280,7 @@ class StructureSelfRepair extends ShipSystem {
 class CoopStructureSelfRepair extends StructureSelfRepair {
     public $name = "CoopStructureSelfRepair";
     public int|string|null $displayName = "Cooperative Structure Self Repair";
-    public $iconPath = "StructureSelfRepair.png";
+    public ?string $iconPath = "StructureSelfRepair.png";
 
     /* Range within which friendly units are eligible for cooperative repair */
     const COOP_RANGE = 5;
@@ -20546,7 +20546,7 @@ interface EdfSource {
 class EnergyDrainingField extends ShipSystem implements SpecialAbility, EdfSource {
     public $name = "EnergyDrainingField";
     public int|string|null $displayName = "Energy Draining Field";
-    public $iconPath = "EnergyDrainingField.png";
+    public ?string $iconPath = "EnergyDrainingField.png";
     public bool $primary = true;
 
     public bool $canOffLine = true;   //"the player may deactivate the field"
@@ -20809,7 +20809,7 @@ class EnergyDrainingField extends ShipSystem implements SpecialAbility, EdfSourc
 class EnergyDrainingNet extends ShipSystem implements SpecialAbility, EdfSource {
     public $name = "EnergyDrainingNet";
     public int|string|null $displayName = "Energy Draining Net";
-    public $iconPath = "EnergyDrainingNet.png";
+    public ?string $iconPath = "EnergyDrainingNet.png";
     public bool $primary = true;
 
     public bool $canOffLine = true;   //"The device may be deactivated as normal"
@@ -20954,7 +20954,7 @@ class EnergyDrainingNet extends ShipSystem implements SpecialAbility, EdfSource 
 class EWDetector extends ShipSystem implements SpecialAbility {
     public $name = "EWDetector";
     public int|string|null $displayName = "Electronic Warfare Detector";
-    public $iconPath = "EWDetector.png";
+    public ?string $iconPath = "EWDetector.png";
     public bool $primary = true;
 
     public $range = 20; //hexes; blueprint value, see the note above

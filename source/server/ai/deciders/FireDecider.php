@@ -1039,7 +1039,7 @@ class FireDecider
        (minimumChance - an edge shot to FIRE_MIN_CHANCE_EDGE at least). A group of a 'near' class is never planned within 1 hex of a group
        of its class planned at the same target in the same mode ($taken: "target:mode" => units): the server would pair their orders
        across the two. A list of array('key', 'target' => id, 'shot' (with 'floor'), 'heavy'). */
-    private static function combineOptions(AIView $view, array $free, array $enemies, array $taken)
+    private static function combineOptions(AIView $view, array $free, array $enemies, array $taken): array
     {
         $level = $view->skill('combine');
         $pools = array();

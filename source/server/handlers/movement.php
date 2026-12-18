@@ -1388,7 +1388,7 @@
 		/* A combat pivot made without the thrust for it - a Redline Pilot's (OFFICERS_PLAN.md Stage 32): the row asks the pivot's full cost in
 		   requiredThrust and pays what the flight had left in assignedThrust (client movement.js doPivot). Officers::combatPivotPenalty triples
 		   the turn's penalty for it. ⚠️ MIRROR PAIR with shipManager.movement.isRedlinePivot (JS). */
-		public static function isRedlinePivot($move){
+		public static function isRedlinePivot(MovementOrder $move): bool{
 			if ($move->value != "combatpivot" || ($move->type != "pivotleft" && $move->type != "pivotright")) return false;
 			$required = is_array($move->requiredThrust) ? array_sum($move->requiredThrust) : 0;
 			$assigned = is_array($move->assignedThrust) ? array_sum($move->assignedThrust) : 0;

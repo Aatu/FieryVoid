@@ -68,6 +68,10 @@ deciders at another level (stored in scenario.json). For the strict-types conver
 `games/<name>/` whole. To record a game again later the game has to be back where it was: restore it from a dump
 (tests/client/data) first.
 
+A game still in its LOBBY can be recorded from the purchase on: `FV_LOBBY_FLEETS=<file>` names a JSON file
+`{userid: [lobby entries]}` (the units as the lobby posts them: phpclass, slot, team, enhancementOptions with numberTaken,
+bulkBuy, flightSize ...); each player's fleet is one submit step (BuyingGamePhase::process), then every player polls.
+
 ## Games
 
 | name | game | covers |
@@ -87,6 +91,7 @@ deciders at another level (stored in scenario.json). For the strict-types conver
 | game990006-nebula | 990006 "ST Nebula KorLyan Orieni" (made by the server's own createGame / lobby submit, fleets by FleetComposer), turn 1 Deployment -> 3, CPU level hard | Nebula and Gravity Well rules (the well's pre-firing ramming), Kor-Lyan missile racks, Limpet Bore, Proximity Laser, Orieni Gatlings, Templar fighters |
 | game990008-emstorm | 990008 "ST EMStorm" (Torata vs Gaim), turn 1 Deployment -> 3, hard | EM Storm and asteroids rules |
 | game990010-officers | 990010 "ST Officers" (Cascor vs Grome, each unit with an officer and two enhancements), turn 1 Deployment -> 3 | Officers (Ion Technician, Matter Weapons Expert), Improved Reactor / Engine |
+| game990012-buying | 990012 "ST Buying Hyach Ipsha", from the LOBBY (FV_LOBBY_FLEETS) to turn 3, hard | The fleet purchase (BuyingGamePhase: officers, enhancements, bulk-bought mines and OSATs numbered #N), Hyach vs Ipsha, Urchin fighters |
 | game990011-minors | 990011 "ST Minors" (Abbai vs Markab, officers and enhancements), turn 1 Deployment -> 3 | Moons rule, Laser Technician, Technician |
 
 ## Class snapshots (every ship class)
@@ -112,6 +117,8 @@ A run takes about 5 seconds; the snapshots (`classes/<faction dir>.json.gz`, one
 - **Fixture form**: systems are stored as differences from a per-faction table of the commonest values for that
   kind of system (same key set); the test unpacks them and compares whole blueprints, so a changed default fails
   every class that has it. `--update` checks that the packed form unpacks to what was built.
+- **Shuttles**: the classes in `model/ships/Shuttle.php` (in no faction dir; a carrier launches them by phpclass) are the
+  pseudo dir `_shuttles` (`classes.php _shuttles`). firing.php and coverage.php pick carriers from the other files only.
 - **Known failures**: a file whose class cannot be loaded is stored as `no class <name>` (10 today: `_old` copies
   and files whose class has another name), as the server's own loaders skip them too.
 

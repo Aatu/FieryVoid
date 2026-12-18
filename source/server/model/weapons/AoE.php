@@ -223,7 +223,7 @@ public function calculateHit($gamedata, $fireOrder){
 class LightEnergyMine extends AoE{
         public $name = "LightEnergyMine";
         public int|string|null $displayName = "Light Energy Mine";
-		public $iconPath = "EWLightEnergyMine.png";
+		public ?string $iconPath = "EWLightEnergyMine.png";
         public $range = 25;
         public $loadingtime = 2;
         public bool $ballistic = true;
@@ -279,7 +279,7 @@ class LightEnergyMine extends AoE{
 class CaptorMine extends Weapon{
     public $name = "CaptorMine";
     public int|string|null $displayName = "Captor Mine";
-	public $iconPath = "EWLightEnergyMine.png";
+	public ?string $iconPath = "EWLightEnergyMine.png";
     public string $animation = "torpedo";
     public array $animationColor = array(141, 240, 255);
     public int|float $animationExplosionScale = 0.25;        
@@ -588,7 +588,7 @@ class CaptorMine extends Weapon{
 class ProximityMine extends Weapon implements SpecialAbility{
     public $name = "ProximityMine";
     public int|string|null $displayName = "Proximity Mine";
-	public $iconPath = "EWLightEnergyMine.png";
+	public ?string $iconPath = "EWLightEnergyMine.png";
     public string $animation = "ball";
     public array $animationColor = array(141, 240, 255);
     public int|float $animationExplosionScale = 1;        
@@ -806,7 +806,7 @@ class ProximityMine extends Weapon implements SpecialAbility{
 	} //endof beforePreFiringOrderResolution
 
 
-    private function destroyMine($mine, $gamedata): void{
+    private function destroyMine(BaseShip $mine, TacGamedata $gamedata): void{
         //Now create a damage order to destroy mine.
         $structure = $mine->getStructureSystem(0);            
 		$damageEntry = new DamageEntry(-1, $mine->id, -1, $gamedata->turn, $structure->id, 1, 0, 0, -1, true, false, "", "SelfDestruct");
@@ -887,7 +887,7 @@ class ProximityMine extends Weapon implements SpecialAbility{
 	}//end of checkForValidTargets    
 
     
-	private function getMineBearing($minePosition, $shipPosition, $ship, $facing){
+	private function getMineBearing(OffsetCoordinate $minePosition, ?OffsetCoordinate $shipPosition, BaseShip $ship, int $facing){
 		$relativeBearing = 0;	
 		$oPos = mathlib::hexCoToPixel($shipPosition);//Convert to pixel format		
 		$tPos = mathlib::hexCoToPixel($minePosition); //Convert to pixel format
@@ -904,7 +904,7 @@ class ProximityMine extends Weapon implements SpecialAbility{
 		return round($relativeBearing);//Round and return!
 	}
 
-	private function getHitSection($relativeBearing, $target) {
+	private function getHitSection(int|float $relativeBearing, $target) {
         if (!method_exists($target, 'getLocations')) return 0; // Target has no locations (e.g. FighterFlight sometimes)
 
 		foreach ($target->getLocations() as $location) {
@@ -1092,7 +1092,7 @@ class EnergyDrainingMine extends AoE {
     public $name        = "EnergyDrainingMine";
     public int|string|null $displayName = "Energy Draining Mine";
     //⚠️ Case-sensitive on live (arch_dockingcollar_icon_case): img/systemicons/EnergyDrainingMine.png.
-    public $iconPath    = "EnergyDrainingMine.png";
+    public ?string $iconPath    = "EnergyDrainingMine.png";
 
     public int $factionAge  = 3;                  //Ancient - matters to several to-hit and EDF rules
     public string $weaponClass = "Electromagnetic";  //per the rules text

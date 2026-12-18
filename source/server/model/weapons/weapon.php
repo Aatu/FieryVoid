@@ -3810,7 +3810,7 @@ class checkForSelfInterceptFire
         checkForSelfInterceptFire::$fired[] = array('shipid' => $shipid, 'weaponid' => $weaponid, 'turn' => $turn);
     }
 
-    public static function checkFired(?int $shipid, int $weaponid, int|float $turn): bool
+    public static function checkFired(?int $shipid, ?int $weaponid, int|float $turn): bool
     {
         foreach (checkForSelfInterceptFire::$fired as $weapon) {
             if ($weapon['shipid'] == $shipid && $weapon['weaponid'] == $weaponid && $weapon['turn'] == $turn) {

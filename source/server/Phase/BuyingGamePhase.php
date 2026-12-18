@@ -515,7 +515,7 @@ public function addMoons($gameData, $dbManager, $smallCount, $mediumCount, $larg
        A trailing " #<n>" is STRIPPED first: a fleet saved out of a live game keeps one
        copy's real name ("Sentry #3") as the row name, and without this the next battle
        would field "Sentry #3 #1". */
-    private function bulkNameStem($ship)
+    private function bulkNameStem(BaseShip $ship): string
     {
         $stem = (isset($ship->name) && $ship->name !== '') ? $ship->name : $ship->shipClass;
         $stem = preg_replace('/\s*#\d+$/', '', (string)$stem);
@@ -526,7 +526,7 @@ public function addMoons($gameData, $dbManager, $smallCount, $mediumCount, $larg
     /* "<stem> #N", N being the next number for this phpclass in this submission.
        $counters is passed BY REFERENCE so the count runs on across separate purchases of
        the same class. */
-    private function numberBulkCopy($stem, $phpclass, array &$counters)
+    private function numberBulkCopy(string $stem, string $phpclass, array &$counters): string
     {
         if (!isset($counters[$phpclass])) $counters[$phpclass] = 0;
         $counters[$phpclass]++;
@@ -534,7 +534,7 @@ public function addMoons($gameData, $dbManager, $smallCount, $mediumCount, $larg
         return $stem . ' #' . $counters[$phpclass];
     }
 
-    public function getGamespace($gameData)
+    public function getGamespace(TacGamedata $gameData): array
     {
         $gamespace = $gameData->gamespace; // Example value, could also be "-1x-1"
         $defaultWidth = 60;
@@ -552,7 +552,7 @@ public function addMoons($gameData, $dbManager, $smallCount, $mediumCount, $larg
         return ['width' => $width, 'height' => $height];
     }
 
-    public function process(TacGamedata $gameData, DBManager $dbManager, Array $ships, $slotid = 0): void
+    public function process(TacGamedata $gameData, DBManager $dbManager, Array $ships, int $slotid = 0): void
     {
 
         // Optional sanity check (good for debugging)

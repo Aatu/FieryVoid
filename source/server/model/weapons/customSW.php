@@ -10,7 +10,7 @@
 class SWRayShield extends Shield implements DefensiveSystem{
     public $name = "swrayshield";
     public int|string|null $displayName = "Ray Shield";
-    public $iconPath = "shield.png";
+    public ?string $iconPath = "shield.png";
     public int|bool $boostable = true; //$this->boostEfficiency and $this->maxBoostLevel in __construct() 
     public int|array $baseOutput = 0; //base output, before boost
 	
@@ -310,7 +310,7 @@ class SWBallisticWeapon extends Torpedo{
     public array $firingModes = array( 1 => "Spread");  
     public int $priority = 6;
 	
-	public $iconPath = "starwars/photonTorpedo.png"; //to be changed!
+	public ?string $iconPath = "starwars/photonTorpedo.png"; //to be changed!
 
     protected int $useDie = 2; //die used for base number of hits
  

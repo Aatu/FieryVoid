@@ -7,7 +7,7 @@
         public $name = "interceptorMkI";
         public int|string|null $displayName = "Interceptor I";
         public string $animation = "trail";
-        public $iconPath = "interceptor.png";
+        public ?string $iconPath = "interceptor.png";
         public array $animationColor = array(30, 170, 255);
         //public $animationExplosionScale = 0.15;
         public int $priority = 4;
@@ -279,7 +279,7 @@
         /*changed so it can be boosted for power, instead of EW; boost part affects fighters (only!) hit chance*/      
         public $name = "Particleimpeder";
         public int|string|null $displayName = "Particle Impeder";
-        public $iconPath = "particleImpeder.png";
+        public ?string $iconPath = "particleImpeder.png";
 	    
         public string $animation = "laser";
         public array $animationColor = array(160, 160, 160);
@@ -414,7 +414,7 @@
         public $intercept = 3;
         public $loadingtime = 1;
         public $guns = 2; //2 separate shots; can be boosted
-		public $iconPath = "emWaveDisruptor.png";
+		public ?string $iconPath = "emWaveDisruptor.png";
 		public int $priority = 2; //important for AF fire only, but priority 2 stays 2
         
         public int|float $rangePenalty = 2;
@@ -481,7 +481,7 @@
     class Interdictor extends Weapon{
         public $name = "Interdictor";
         public int|string|null $displayName = "Interdictor";
-		public $iconPath = "Interdictor.png";
+		public ?string $iconPath = "Interdictor.png";
 
         public bool $freeintercept = true; //can intercept fire directed at different unit
         public bool $freeinterceptspecial = true; //has own custom routine for deciding whether third party interception is legal
@@ -537,7 +537,7 @@
 
 	    /*return 0 if given fire order was already intercepted by this weapon - this should prevent such assignment*/
 
-	public function getInterceptionMod($gamedata, $intercepted)
+	public function getInterceptionMod(TacGamedata $gamedata, FireOrder $intercepted)
 	{
 		$wasIntercepted = false;
 		$interceptMod = 0;
@@ -555,7 +555,7 @@
 
         
 	//on weapon being ordered to intercept - note which shot (fireorder, actually) was intercepted!
-	public function fireDefensively($gamedata, $interceptedWeapon): void
+	public function fireDefensively(TacGamedata $gamedata, FireOrder $interceptedWeapon): void
 	{
 		parent::fireDefensively($gamedata, $interceptedWeapon);
 		Interdictor::$alreadyIntercepted[] = $interceptedWeapon;
@@ -574,7 +574,7 @@
     class FtrInterdictor extends Interdictor{
         public $name = "FtrInterdictor";
         public int|string|null $displayName = "Light Interdictor";
-		public $iconPath = "Interdictor.png";
+		public ?string $iconPath = "Interdictor.png";
 
         public bool $freeintercept = true; //can intercept fire directed at different unit
         public bool $freeinterceptspecial = true; //has own custom routine for deciding whether third party interception is legal
@@ -697,7 +697,7 @@
 class FtrShield extends Shield implements DefensiveSystem{
     public $name = "FtrShield";
     public int|string|null $displayName = "Shield";
-    public $iconPath = "shield.png";
+    public ?string $iconPath = "shield.png";
     public int|bool $boostable = false;
     public int|array $baseOutput = 0; //base output, before boost
 		
@@ -827,7 +827,7 @@ class FtrGravShield extends FtrShield{
 class HeavyInterceptorBattery extends InterceptorMkI{
         public $name = "HeavyInterceptorBattery";
         public int|string|null $displayName = "Heavy Interceptor Battery";
-        public $iconPath = "HeavyInterceptor.png";        
+        public ?string $iconPath = "HeavyInterceptor.png";        
         public int $priority = 6; //that's heavy weapon damage output!
         
         public $output = 4;
@@ -867,7 +867,7 @@ class ThirdspaceShield extends Shield implements DefensiveSystem { //defensive v
 	    public bool $primary = true;
 		public bool $isPrimaryTargetable = false; //shouldn't be targetable at all, in fact!
 		public bool $isTargetable = false; //cannot be targeted ever!
-	    public $iconPath = "ThirdspaceShieldF.png"; //overridden anyway - to indicate proper direction
+	    public ?string $iconPath = "ThirdspaceShieldF.png"; //overridden anyway - to indicate proper direction
 	    
 		protected array $possibleCriticals = array(); //no criticals possible
 		
@@ -1175,7 +1175,7 @@ class ThoughtShield extends Shield implements DefensiveSystem {
 	    public bool $primary = true;
 		public bool $isPrimaryTargetable = false; //shouldn't be targetable at all, in fact!
 		public bool $isTargetable = false; //cannot be targeted ever!
-	    public $iconPath = "ThirdspaceShieldF.png"; //overridden anyway - to indicate proper direction
+	    public ?string $iconPath = "ThirdspaceShieldF.png"; //overridden anyway - to indicate proper direction
 	    
 		protected array $possibleCriticals = array(); //no criticals possible
 		

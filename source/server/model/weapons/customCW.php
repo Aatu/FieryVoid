@@ -5,7 +5,7 @@
      
         public $name = "CWHeavyTurbolaser";
         public int|string|null $displayName = "Heavy Turbolaser";  
-	    public $iconPath = "HeavyParticleBeam.png";
+	    public ?string $iconPath = "HeavyParticleBeam.png";
 	    
         public string $animation = "trail";
         public array $animationColor = array(245, 0, 0);
@@ -52,7 +52,7 @@
      
         public $name = "CWTwinHeavyTurbolaser";
         public int|string|null $displayName = "Twin Heavy Turbolaser";  
-	    public $iconPath = "heavyArray.png";
+	    public ?string $iconPath = "heavyArray.png";
 	    
         public string $animation = "bolt";
         public array $animationColor = array(245, 0, 0);
@@ -100,7 +100,7 @@
      
         public $name = "CWQuadHeavyTurbolaser";
         public int|string|null $displayName = "Quad Heavy Turbolaser";  
-	    public $iconPath = "quadParticleBeam.png";
+	    public ?string $iconPath = "quadParticleBeam.png";
 	    
         public string $animation = "trail";
         public array $animationColor = array(245, 0, 0);
@@ -147,7 +147,7 @@
      
         public $name = "CWTurbolaser";
         public int|string|null $displayName = "Turbolaser";  
-	    public $iconPath = "stdParticleBeam.png";
+	    public ?string $iconPath = "stdParticleBeam.png";
 	    
         public string $animation = "trail";
         public array $animationColor = array(245, 0, 0);
@@ -195,7 +195,7 @@
      
         public $name = "CWTwinTurbolaser";
         public int|string|null $displayName = "Twin Turbolaser";  
-	    public $iconPath = "twinArray.png";
+	    public ?string $iconPath = "twinArray.png";
 	    
         public string $animation = "trail";
         public array $animationColor = array(245, 0, 0);
@@ -243,7 +243,7 @@
      
         public $name = "CWQuadTurbolaser";
         public int|string|null $displayName = "Quad Turbolaser";  
-	    public $iconPath = "starwars/clonewars/quad_turbolaser.png";
+	    public ?string $iconPath = "starwars/clonewars/quad_turbolaser.png";
 	    
         public string $animation = "trail";
         public array $animationColor = array(245, 0, 0);
@@ -292,7 +292,7 @@
      
         public $name = "CWLaserCannon";
         public int|string|null $displayName = "Laser Cannon";  
-	    public $iconPath = "lightLaser.png";
+	    public ?string $iconPath = "lightLaser.png";
 	    
         public string $animation = "trail";
         public array $animationColor = array(245, 0, 0);
@@ -340,7 +340,7 @@
      
         public $name = "CWTwinLaserCannon";
         public int|string|null $displayName = "Twin Laser Cannon";  
-	    public $iconPath = "EWTwinLaserCannon.png";
+	    public ?string $iconPath = "EWTwinLaserCannon.png";
 	    
         public string $animation = "trail";
         public array $animationColor = array(245, 0, 0);
@@ -388,7 +388,7 @@
      
         public $name = "CWQuadLaserCannon";
         public int|string|null $displayName = "Quad Laser Cannon";  
-	    public $iconPath = "EWTwinLaserCannon.png";
+	    public ?string $iconPath = "EWTwinLaserCannon.png";
 	    
         public string $animation = "trail";
         public array $animationColor = array(245, 0, 0);
@@ -437,7 +437,7 @@
      
         public $name = "CWPointDefenseLaser";
         public int|string|null $displayName = "Point Defense Laser";  
-	    public $iconPath = "NexusPointDefenseLaser.png";
+	    public ?string $iconPath = "NexusPointDefenseLaser.png";
 	    
         public string $animation = "trail";
         public array $animationColor = array(245, 0, 0);
@@ -484,7 +484,7 @@
 class CWConcussionMissile extends Torpedo{
         public $name = "CWConcussionMissile";
         public int|string|null $displayName = "Concussion Missile";
-		    public $iconPath = "starwars/mjsCapConcussion1.png";
+		    public ?string $iconPath = "starwars/mjsCapConcussion1.png";
         public string $animation = "trail";
         public array $trailColor = array(11, 224, 255);
         public array $animationColor = array(50, 50, 50);
@@ -530,7 +530,7 @@ class CWConcussionMissile extends Torpedo{
 class CWProtonTorpedo extends Torpedo{
         public $name = "CWProtonTorpedo";
         public int|string|null $displayName = "Proton Torpedo";
-		    public $iconPath = "starwars/mjsCapProton1.png";
+		    public ?string $iconPath = "starwars/mjsCapProton1.png";
         public string $animation = "trail";
         public array $trailColor = array(11, 224, 255);
         public array $animationColor = array(50, 50, 50);
@@ -576,7 +576,7 @@ class CWProtonTorpedo extends Torpedo{
 class CWIonCannon extends Weapon{
 	public $name = "CWIonCannon";
 	public int|string|null $displayName = "Ion Cannon";
-    public $iconPath = "starwars/mjsIonMedium1.png";
+    public ?string $iconPath = "starwars/mjsIonMedium1.png";
 		
 	public string $animation = "bolt"; //originally Laser, but Bolt seems more appropriate
 	public array $animationColor = array(158, 240, 255);
@@ -674,7 +674,7 @@ class CWIonCannon extends Weapon{
 class CWHeavyIonCannon extends Weapon{
 	public $name = "CWHeavyIonCannon";
 	public int|string|null $displayName = "Heavy Ion Cannon";
-    public $iconPath = "starwars/mjsIonHvy1.png";
+    public ?string $iconPath = "starwars/mjsIonHvy1.png";
 		
 	public string $animation = "bolt"; //originally Laser, but Bolt seems more appropriate
 	public array $animationColor = array(158, 240, 255);
@@ -771,7 +771,7 @@ class CWHeavyIonCannon extends Weapon{
 class CWShield extends Shield implements DefensiveSystem{
     public $name = "CWShield";
     public int|string|null $displayName = "Shield";
-    public $iconPath = "shield.png";
+    public ?string $iconPath = "shield.png";
 //    public $boostable = true; //$this->boostEfficiency and $this->maxBoostLevel in __construct() 
 //    public $baseOutput = 0; //base output, before boost
 	
@@ -854,7 +854,7 @@ class CWShield extends Shield implements DefensiveSystem{
     class CWLaserCannonsFtr extends LinkedWeapon{
 
         public $name = "CWLaserCannonsFtr";
-        public $iconPath = "EWLightLaserBeam.png";
+        public ?string $iconPath = "EWLightLaserBeam.png";
         public int|string|null $displayName = "Laser Cannons";
 		
         public string $animation = "trail";
@@ -920,7 +920,7 @@ class CWFighterTorpedoLauncher extends FighterMissileRack
     public $name = "NexusFighterTorpedoLauncher";
     public int|string|null $displayName = "Fighter Torpedo Launcher";
     public $loadingtime = 1;
-    public $iconPath = "fighterTorpedo.png";
+    public ?string $iconPath = "fighterTorpedo.png";
     public int|float $rangeMod = 0;
     public $firingMode = 1;
     public int|array $maxAmount = 0;
@@ -981,7 +981,7 @@ class CWFighterProtonLauncher extends FighterMissileRack
     public $name = "NexusFighterTorpedoLauncher";
     public int|string|null $displayName = "Fighter Torpedo Launcher";
     public $loadingtime = 1;
-    public $iconPath = "fighterTorpedo.png";
+    public ?string $iconPath = "fighterTorpedo.png";
     public int|float $rangeMod = 0;
     public $firingMode = 1;
     public int|array $maxAmount = 0;

@@ -380,7 +380,7 @@ class PreBattleDamage
      * Depends only on getSystemById / maxhealth / flightSize, none of which need notes
      * or enhancements — POST-side reconstructed ships carry neither.
      */
-    public static function sanitise($ship, $raw)
+    public static function sanitise(BaseShip $ship, array $raw): array
     {
         $clean = array();
         if (!is_array($raw) || !$ship) return $clean;

@@ -540,7 +540,7 @@
     class PlasmaWaveTorpedo extends Torpedo{
         public $name = "PlasmaWaveTorpedo";
         public int|string|null $displayName = "Plasma Wave";
-        public $iconPath = "plasmaWaveTorpedo.png";
+        public ?string $iconPath = "plasmaWaveTorpedo.png";
         public $range = 30;
         public $loadingtime = 3;
         
@@ -598,7 +598,7 @@
     class PacketTorpedo extends Torpedo{
         public $name = "PacketTorpedo";
         public int|string|null $displayName = "Packet Torpedo";
-        public $iconPath = "packetTorpedo.png";
+        public ?string $iconPath = "packetTorpedo.png";
         public $range = 50;  
         public $loadingtime = 2;
 		public bool $specialRangeCalculation = true; //to inform front end that it should use weapon-specific range penalty calculation - such a method should be present in .js!
@@ -673,7 +673,7 @@
 class PsionicTorpedo extends Torpedo{ //Powerful Thirdspace weapon that detonates and reduces armour of targets.  
         public $name = "PsionicTorpedo";
         public int|string|null $displayName = "Psionic Torpedo";
-        public $iconPath = "PsionicTorpedo.png";                
+        public ?string $iconPath = "PsionicTorpedo.png";                
   	  	public string $animation = "torpedo";
         public array $animationColor = array(128, 0, 0);        
 
@@ -864,7 +864,7 @@ class PsionicTorpedo extends Torpedo{ //Powerful Thirdspace weapon that detonate
 class LimpetBoreTorpedo extends Torpedo{
         public $name = "LimpetBoreTorpedo";
         public int|string|null $displayName = "Limpet Bore Torpedo";
-		    public $iconPath = "LimpetBoreTorpedo.png";
+		    public ?string $iconPath = "LimpetBoreTorpedo.png";
         public string $animation = "trail";
         public array $trailColor = array(141, 240, 255);
         public array $animationColor = array(50, 50, 50);
@@ -1071,7 +1071,7 @@ class LimpetBoreTorpedoBase extends LimpetBoreTorpedo{
    	class FlexPacketTorpedo extends Torpedo{
         public $name = "FlexPacketTorpedo";
         public int|string|null $displayName = "Flexible Packet Torpedo";
-        public $iconPath = "flexPacketTorpedo.png";
+        public ?string $iconPath = "flexPacketTorpedo.png";
         public $range = 50;  
 		public bool $specialRangeCalculation = true; //to inform front end that it should use weapon-specific range penalty calculation
         
