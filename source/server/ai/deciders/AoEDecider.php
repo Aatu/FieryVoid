@@ -194,7 +194,7 @@ class AoEDecider
 
     /* The plan as the entries' systems: unit id => weapon id => array('id', 'fireOrders') - one order a gun, as weaponManager.targetHex
        builds it (ballistic, no unit, the hex in x / y). */
-    public static function systems(array $plan, int|float|string|null $turn): array
+    public static function systems(array $plan, int|float|null $turn): array
     {
         $out = array();
         foreach ($plan as $p) {

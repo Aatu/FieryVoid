@@ -53,11 +53,11 @@ class MineSweep
         return function_exists('apcu_enabled') && apcu_enabled();
     }
 
-    private static function contextKey(int|string|null $gameid, int|float|string|null $turn): string{
+    private static function contextKey(?int $gameid, int|float|null $turn): string{
         return Manager::getCachePrefix() . 'minesweep_ctx_' . (int)$gameid . '_' . (int)$turn;
     }
 
-    private static function generationKey(int|string|null $gameid, int|float|string|null $turn): string{
+    private static function generationKey(?int $gameid, int|float|null $turn): string{
         return Manager::getCachePrefix() . 'minesweep_gen_' . (int)$gameid . '_' . (int)$turn;
     }
 
@@ -147,7 +147,7 @@ class MineSweep
        transaction: a request that read the generation before this ran may have loaded the game
        before the commit was visible, and it stores its context under the generation it read - the
        old one, which no longer matches. */
-    public static function onMovementCommitted(int $gameid, int|float|string|null $turn): void{
+    public static function onMovementCommitted(int $gameid, int|float|null $turn): void{
         if (!self::cacheAvailable()) return;
         apcu_store(self::generationKey($gameid, $turn), uniqid('', true), self::CONTEXT_TTL);
     }
@@ -239,7 +239,7 @@ class MineSweep
        unit id. Never throws - a database without the table (db/mineSweep.sql not applied yet) has
        nothing to verify, and must not cost anyone their commit. Nothing at all with the switch off:
        a hex swept before it was flipped binds no one. */
-    public static function getFinalHexesForCommit(DBManager $dbManager, int|string|null $gameid, int|float|string|null $turn){
+    public static function getFinalHexesForCommit(DBManager $dbManager, ?int $gameid, int|float|null $turn){
         if (!self::$liveSweeping) return array();
 
         try {
@@ -266,7 +266,7 @@ class MineSweep
 
     /* Movement is over: nobody's swept hexes mean anything now (T16 - also cleared by
        DBManager::deleteGames and leaveSlot). Never throws: it runs inside the advance. */
-    public static function forgetGame(DBManager $dbManager, int|string|null $gameid): void{
+    public static function forgetGame(DBManager $dbManager, ?int $gameid): void{
         try {
             $dbManager->deleteMineSweeps($gameid);
         } catch (Throwable $e) {

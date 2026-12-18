@@ -10,11 +10,11 @@ class SystemData
     public ?int $systemid = null;
     public ?int $subsystem = null;
     public ?int $shipid = null;
-    public int|string|null $gameid = null;
-    public int|string|null $turn = null;
+    public ?int $gameid = null;
+    public ?int $turn = null;
     public array $data = Array();
 
-    public function __construct(int $systemid, int $subsystem, ?int $shipid, int|string $gameid, int|string $turn)
+    public function __construct(int $systemid, int $subsystem, int $shipid, int $gameid, int $turn)
     {
         $this->systemid = $systemid;
         $this->subsystem = $subsystem;
@@ -39,7 +39,7 @@ class SystemData
         return $data;
     }
 
-    public static function initSystemData(int|float|string|null $currentTurn, int|string|null $currentGameId): void {
+    public static function initSystemData(int|float|null $currentTurn, ?int $currentGameId): void {
         self::$currentTurn = $currentTurn;
         self::$currentGameId = $currentGameId;
     }

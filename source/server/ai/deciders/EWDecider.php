@@ -1266,7 +1266,7 @@ class EWDecider
        OSAT with a disabled C&C sensorless, the page does not; "sensors down" the server counts too since
        2026-11-16), nothing on the server holds a commit to its own figure, and the row a
        player's page writes is the page's. */
-    public static function points(BaseShip $ship, int|float|string|null $turn): int
+    public static function points(BaseShip $ship, int|float|null $turn): int
     {
         if (empty($ship->osat) && empty($ship->base)) {
             foreach ($ship->systems as $system) {

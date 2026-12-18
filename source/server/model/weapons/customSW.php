@@ -28,7 +28,7 @@ class SWRayShield extends Shield implements DefensiveSystem{
 	$this->maxBoostLevel = min(2,$shieldFactor); //maximum of +2 effect, costs $powerReq each - but can't more than double shield!
     }
 	
-    public function onConstructed(int|string|BaseShip|null $ship, int|string|null $turn, int|TacGamedata $phase): void{
+    public function onConstructed(BaseShip $ship, int $turn, int $phase): void{
         parent::onConstructed($ship, $turn, $phase);
 		$this->tohitPenalty = 0;
 		$this->damagePenalty = $this->getOutput();
@@ -55,7 +55,7 @@ class SWRayShield extends Shield implements DefensiveSystem{
         return $output;
     }
 	
-    public function setSystemDataWindow(int|string|null $turn): void{
+    public function setSystemDataWindow(int $turn): void{
 		parent::setSystemDataWindow($turn);
 		//$this->output = $this->baseOutput + $this->getBoostLevel($turn); //handled in front end
 		$this->data["Basic Strength"] = $this->baseOutput;    
@@ -107,7 +107,7 @@ class SWFtrBallisticLauncher extends FighterMissileRack //this is generic launch
 	public $maxpulses = 0;
 	
     
-    public function setSystemDataWindow(int|string|null $turn): void{
+    public function setSystemDataWindow(?int $turn): void{
 	parent::setSystemDataWindow($turn);
 	    $this->data["Special"] = 'Spread mode: 0..1 +1/'. $this->grouping."%, max. ".$this->maxpulses." missiles.";
 		$this->data["Special"] .= '<br>Minimum of 1 missile.';
@@ -147,7 +147,7 @@ class SWFtrBallisticLauncher extends FighterMissileRack //this is generic launch
         }
 	
     
-	public function rollPulses(int|float|string|null $turn, int|float $needed, int $rolled): int|float{
+	public function rollPulses(int|float|null $turn, int|float $needed, int $rolled): int|float{
 		$pulses = $this->getPulses($turn); //$this->useDie usually
 		$pulses -= 1;
 		$pulses+= $this->getExtraPulses($needed, $rolled);
@@ -230,14 +230,14 @@ class SWDirectWeapon extends Pulse{
 		parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
 	}    
 	
-        public function setSystemDataWindow(int|string|null $turn): void{
+        public function setSystemDataWindow(?int $turn): void{
 		parent::setSystemDataWindow($turn);
 			$this->data["Special"] = 'Burst mode: 0..1 +1/'. $this->grouping."%, max. ".$this->maxpulses." pulses";
 			$this->data["Special"] .= '<br>Minimum of 1 pulse.';
 			$this->data["Special"] .= '<br>Alternate firing mode: Salvo: single shot with increased damage but lowered FC (all weapons in battery fire together instead of sequentially).';
         }	
     
-	public function rollPulses(int|float|string|null $turn, int|float $needed, int $rolled): int|float{
+	public function rollPulses(int|float|null $turn, int|float $needed, int $rolled): int|float{
 		$pulses = $this->getPulses($turn); //$this->useDie usually
 		$pulses -= 1;
 		$pulses+= $this->getExtraPulses($needed, $rolled);
@@ -353,7 +353,7 @@ class SWBallisticWeapon extends Torpedo{
 	}    
 	
 	
-        public function setSystemDataWindow(int|string|null $turn): void{
+        public function setSystemDataWindow(?int $turn): void{
 	    $this->data["Special"] = 'Spread mode: 0..1 +1/'. $this->grouping."%, max. ".$this->maxpulses." missiles";
 		$this->data["Special"] .= '<br>Minimum of 1 missile.';
 		$this->data["Special"] .= '<br>Cannot penetrate to PRIMARY when hitting outer section.';
@@ -374,7 +374,7 @@ class SWBallisticWeapon extends Torpedo{
             return floor(($needed - $rolled) / ($this->grouping));
         }
 	    
-	public function rollPulses(int|float|string|null $turn, int|float $needed, int $rolled): int|float{
+	public function rollPulses(int|float|null $turn, int|float $needed, int $rolled): int|float{
 		$pulses = $this->getPulses($turn); //$this->useDie usually
 		$pulses -= 1;
 		$pulses+= $this->getExtraPulses($needed, $rolled);
@@ -404,7 +404,7 @@ class SWIon extends SWDirectWeapon{
     public array $animationColor =  array( 80, 150, 250); //scale is derived from damage
 	
 	
-    public function setSystemDataWindow(int|string|null $turn): void{
+    public function setSystemDataWindow(?int $turn): void{
       parent::setSystemDataWindow($turn);
 		if (!isset($this->data["Special"])) {
 			$this->data["Special"] = '';
@@ -1218,7 +1218,7 @@ class SWTractorBeam extends SWDirectWeapon{
             14=>"ReducedRange"
 	);
 	
-    public function setSystemDataWindow(int|string|null $turn): void{
+    public function setSystemDataWindow(?int $turn): void{
       parent::setSystemDataWindow($turn);
 		if (!isset($this->data["Special"])) {
 			$this->data["Special"] = '';

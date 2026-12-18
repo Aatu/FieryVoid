@@ -19,7 +19,7 @@ class Pulse extends Weapon{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function setSystemDataWindow(int|string|null $turn): void{     
+        public function setSystemDataWindow(?int $turn): void{     
             parent::setSystemDataWindow($turn);
 			$this->data["Special"] = 'Pulse mode: D'.$this->useDie;
 			if($this->fixedBonusPulses > 0){
@@ -29,7 +29,7 @@ class Pulse extends Weapon{
             $this->defaultShots = $this->maxpulses;       
         }
         
-        protected function getPulses(int|string $turn)
+        protected function getPulses(int $turn)
         {
             return Dice::d($this->useDie) + $this->fixedBonusPulses;
         }
@@ -39,7 +39,7 @@ class Pulse extends Weapon{
             return floor(($needed - $rolled) / ($this->grouping));
         }
 	
-	public function rollPulses(int|float|string|null $turn, int|float $needed, int $rolled): int|float{
+	public function rollPulses(int|float|null $turn, int|float $needed, int $rolled): int|float{
 		$pulses = $this->getPulses($turn);
 		$pulses+= $this->getExtraPulses($needed, $rolled);
 		$pulses=min($pulses,$this->maxpulses);
@@ -83,7 +83,7 @@ class EnergyPulsar extends Pulse{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 	
-        public function setSystemDataWindow(int|string|null $turn): void{            
+        public function setSystemDataWindow(?int $turn): void{            
             parent::setSystemDataWindow($turn);
             //$this->data["Pulses"] = 'D 2';
         }
@@ -175,7 +175,7 @@ class QuadPulsar extends Pulse{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function setSystemDataWindow(int|string|null $turn): void{            
+        public function setSystemDataWindow(?int $turn): void{            
             parent::setSystemDataWindow($turn);
             //$this->data["Pulses"] = 'D 3';            
         }
@@ -300,7 +300,7 @@ class QuadPulsar extends Pulse{
             parent::__construct(0, 1, 0, $startArc, $endArc);
         }
         
-        public function setSystemDataWindow(int|string|null $turn): void{
+        public function setSystemDataWindow(?int $turn): void{
             parent::setSystemDataWindow($turn);
         }
 
@@ -362,13 +362,13 @@ class QuadPulsar extends Pulse{
             }		
 		}
         
-        public function setSystemDataWindow(int|string|null $turn): void{
+        public function setSystemDataWindow(?int $turn): void{
 			parent::setSystemDataWindow($turn);
 			$this->data["Special"] = 'Fully armed: d5 +1/15 %, max. 7 pulses';
 			$this->data["Special"] .= '<br>1 turn: d3 pulses, no volley count bonus';
         }        
 
-        protected function getPulses(int|string $turn): int
+        protected function getPulses(int $turn): int
         {
             if ($this->turnsloaded == 1)
             {
@@ -443,7 +443,7 @@ class QuadPulsar extends Pulse{
 
         }
 
-        public function setSystemDataWindow(int|string|null $turn): void{
+        public function setSystemDataWindow(?int $turn): void{
             parent::setSystemDataWindow($turn);
         }
 
@@ -493,7 +493,7 @@ class QuadPulsar extends Pulse{
         }
         
 	    
-        public function setSystemDataWindow(int|string|null $turn): void{            
+        public function setSystemDataWindow(?int $turn): void{            
             parent::setSystemDataWindow($turn);		
             $this->data["Special"] = "Fires three shots.";
             $this->data["Special"] .= "<br>Can use 'Split' Firing Mode to target shots separately, but all shots must be against the same unit.";		    
@@ -571,7 +571,7 @@ class QuadPulsar extends Pulse{
         }
         
 	    
-        public function setSystemDataWindow(int|string|null $turn): void{            
+        public function setSystemDataWindow(?int $turn): void{            
             parent::setSystemDataWindow($turn);		
 			$this->data["Special"] = "Fires d6 separate shots (actual number rolled at firing resolution).";
 			$this->data["Special"] .= "<br>When fired defensively, a single Scattergun cannot engage the same incoming shot twice (even ballistic one).";
@@ -664,7 +664,7 @@ class LightScattergun extends ScatterGun{
 		parent::__construct(0, 1, 0, $startArc, $endArc);
 	}    
 		
-	public function setSystemDataWindow(int|string|null $turn): void{
+	public function setSystemDataWindow(?int $turn): void{
 		parent::setSystemDataWindow($turn);
 			$this->data["Special"] = "Fires d3 separate shots (actual number rolled at firing resolution).";
 			$this->data["Special"] .= "<br>When fired defensively, a single Scattergun cannot engage the same incoming shot twice (even ballistic one).";
@@ -875,7 +875,7 @@ class PulseAccelerator extends Pulse{
 		parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
 	}
 	
-	protected function getPulses(int|string $turn){
+	protected function getPulses(int $turn){
 		switch($this->turnsloaded){
 			Case 0:
 			case 1:
@@ -900,7 +900,7 @@ class PulseAccelerator extends Pulse{
 		}
 	}
 
-	public function setSystemDataWindow(int|string|null $turn): void{
+	public function setSystemDataWindow(?int $turn): void{
 		parent::setSystemDataWindow($turn);
 		$this->data["Special"] = 'Volley count bonus: +1/25% . Number of pulses varies with loading time:';
 		$this->data["Special"] .= '<br>1 turn: 1 base hit, max. 2 hits';
@@ -960,7 +960,7 @@ class PulseAccelerator extends Pulse{
 		
 		
 		//ignores shields, unless EM or on Ancient+ ship
-		public function shieldInteractionDefense(BaseShip $target, BaseShip $shooter, ?array $pos, int|string $turn, ShipSystem $shield, int|float $mod): int|float {
+		public function shieldInteractionDefense(BaseShip $target, BaseShip $shooter, ?array $pos, int $turn, ShipSystem $shield, int|float $mod): int|float {
 			$toReturn = min(0,$mod);//negative "shielding" is usually a techincal system of some kind (Vorlon Petals?), do NOT ignore it
 			if ($target->factionAge>=3) $toReturn = $mod;
 			if ($shield instanceOf EMShield) $toReturn = $mod;
@@ -968,14 +968,14 @@ class PulseAccelerator extends Pulse{
 		}
 		
 		//ignores shields, unless EM or on Ancient+ ship
-		public function shieldInteractionDamage(BaseShip $target, BaseShip $shooter, ?array $pos, int|string $turn, ShipSystem $shield, int|float $mod): int|float {
+		public function shieldInteractionDamage(BaseShip $target, BaseShip $shooter, ?array $pos, int $turn, ShipSystem $shield, int|float $mod): int|float {
 			$toReturn = min(0,$mod);//negative "shielding" is usually a techincal system of some kind (Vorlon Petals?), do NOT ignore it
 			if ($target->factionAge>=3) $toReturn = $mod;
 			if ($shield instanceOf EMShield) $toReturn = $mod;
 			return $toReturn; 		
 		}	
 
-        public function setSystemDataWindow(int|string|null $turn): void{    
+        public function setSystemDataWindow(?int $turn): void{    
             parent::setSystemDataWindow($turn);      
             if (!isset($this->data["Special"])) {
                 $this->data["Special"] = '';
@@ -1053,12 +1053,12 @@ class PulseAccelerator extends Pulse{
 		}
         
 	    
-        public function setSystemDataWindow(int|string|null $turn): void{            
+        public function setSystemDataWindow(?int $turn): void{            
             parent::setSystemDataWindow($turn);		
 		$this->data["Special"] = "Always fires three pulses.";
         }
 
-        protected function getPulses(int|string $turn): int
+        protected function getPulses(int $turn): int
         {
             return 3;
         }
@@ -1126,7 +1126,7 @@ class UltraPulseCannon extends Pulse{
 		parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
 	}
 
-	public function setSystemDataWindow(int|string|null $turn): void{
+	public function setSystemDataWindow(?int $turn): void{
 		parent::setSystemDataWindow($turn);
 		$this->data["Special"] = 'Pulse characterstics vary depending on Firing Mode:';
 		$this->data["Special"] .= '<br> - HEAVY: 24 Damage, D3 Pulses, 20% grouping, Max. Pulses: 6';
@@ -1134,7 +1134,7 @@ class UltraPulseCannon extends Pulse{
 		$this->data["Special"] .= '<br> - LIGHT: 12 Damage, D6 Pulses, 10% grouping, Max. Pulses: 12';			
 	}
         
-    protected function getPulses(int|string $turn): int|float{
+    protected function getPulses(int $turn): int|float{
     	return Dice::d($this->useDie) + $this->fixedBonusPulses;
     }
 	
@@ -1143,7 +1143,7 @@ class UltraPulseCannon extends Pulse{
          return floor(($needed - $rolled) / ($this->grouping));
     }
 	
-	public function rollPulses(int|float|string|null $turn, int|float $needed, int $rolled): int|float{
+	public function rollPulses(int|float|null $turn, int|float $needed, int $rolled): int|float{
 		$pulses = $this->getPulses($turn);
 		$pulses+= $this->getExtraPulses($needed, $rolled);
 		$pulses=min($pulses,$this->maxpulses);
@@ -1238,7 +1238,7 @@ class VolleyLaser extends Pulse{
         }
 		
 		
-        public function setSystemDataWindow(int|string|null $turn): void
+        public function setSystemDataWindow(?int $turn): void
         {
             parent::setSystemDataWindow($turn);
 			if (!isset($this->data["Special"])) {
@@ -1426,7 +1426,7 @@ class ChromaticPulseDriver extends Pulse {
         );
     }
 
-    protected function getPulses(int|string $turn): int|float{
+    protected function getPulses(int $turn): int|float{
         $row = $this->getChargeRow();
         return Dice::d($row['useDie']) + $this->fixedBonusPulses;
     }
@@ -1434,7 +1434,7 @@ class ChromaticPulseDriver extends Pulse {
     /* Same shape as Pulse::rollPulses, but clamped against the ROW's ceiling rather than against
        whatever $this->maxpulses happens to be holding - so the cap is right even if something
        resolves a shot before applyChargeProfile() has run. */
-    public function rollPulses(int|float|string|null $turn, int|float $needed, int $rolled): int{
+    public function rollPulses(int|float|null $turn, int|float $needed, int $rolled): int{
         $row     = $this->getChargeRow();
         $pulses  = $this->getPulses($turn);
         $pulses += $this->getExtraPulses($needed, $rolled);
@@ -1592,7 +1592,7 @@ class ChromaticPulseDriver extends Pulse {
 
     /* -- Display --------------------------------------------------------------------------- */
 
-    public function setSystemDataWindow(int|string|null $turn): void{
+    public function setSystemDataWindow(?int $turn): void{
         $this->applyChargeProfile();
         /* A scan is ONE shot. Set before the parent call so the per-mode loop inside
            Weapon::setSystemDataWindow picks it up, and republished in stripForJson so the live

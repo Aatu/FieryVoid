@@ -232,7 +232,7 @@ class LimpetBoreDecider
 
     /* The plan as the entries' systems: unit id => weapon id => array('id', 'fireOrders') - the page's one order (targetShip's plain
        loop, the system clicked): 'ballistic', at the ship, calledid the gun, the weapon's mode and shots, its damage class. */
-    public static function systems(array $plan, int|float|string|null $turn): array
+    public static function systems(array $plan, int|float|null $turn): array
     {
         $out = array();
         foreach ($plan as $p) {

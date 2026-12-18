@@ -167,7 +167,7 @@ class ShipMover
 
     /* Why this unit is not one ShipMover plots for, or null when it is. Such a unit keeps the
        fallback: straight on (AIFallback::movement). */
-    public static function unsupportedReason(BaseShip $ship, int|float|string|null $turn): ?string
+    public static function unsupportedReason(BaseShip $ship, int|float|null $turn): ?string
     {
         $hull = self::unsupportedHullReason($ship);
         if ($hull !== null) return $hull;
@@ -175,7 +175,7 @@ class ShipMover
     }
 
     //unsupportedReason's answers that are not the hull's: why this unit, of a kind that is moved, gets no mover now (G3: statics too).
-    private static function situationReason(BaseShip $ship, int|float|string|null $turn): ?string
+    private static function situationReason(BaseShip $ship, int|float|null $turn): ?string
     {
         if (!empty($ship->attached)) return 'riding another unit';
         //(carrying another unit is no reason since M1/M14 Task 7: a host moves, its riders' turn rates and size class modelled - riders())
@@ -277,7 +277,7 @@ class ShipMover
        with its movement rows loaded, $turn the turn being plotted. $riders (M1/M14 Task 7): the units attached to it (riders()) -
        a host's turn rates add every non-flight rider's, and a larger one blocks its manoeuvres (getTurnCost / getTurnDelayCost /
        isManeuverBlockedByAttachment). */
-    public function __construct(BaseShip $ship, int|float|string|null $turn, int $atInitiative = 0, array $riders = array())
+    public function __construct(BaseShip $ship, int|float|null $turn, int $atInitiative = 0, array $riders = array())
     {
         $this->ship = $ship;
         $this->turn = (int)$turn;

@@ -23,8 +23,8 @@
         
         public $output = 3;
         
-        public int|float|string $tohitPenalty = 0;
-        public int|float|string $damagePenalty = 0;
+        public $tohitPenalty = 0;
+        public $damagePenalty = 0;
 
         public string $damageType = "Standard"; 
         public string $weaponClass = "Particle";
@@ -40,7 +40,7 @@
             return "Interceptor";
         }
         
-        public function onConstructed(int|string|BaseShip|null $ship, int|string|null $turn, int|TacGamedata $phase): void{
+        public function onConstructed(BaseShip $ship, int $turn, int $phase): void{
             parent::onConstructed($ship, $turn, $phase);
             $this->tohitPenalty = $this->getOutput();
             $this->damagePenalty = 0;
@@ -60,7 +60,7 @@
             return 0;
         }
 
-         protected function getBoostLevel(int|float|string|null $turn): int|float{
+         protected function getBoostLevel(int|float|null $turn): int|float{
             $boostLevel = 0;
             foreach ($this->power as $i){
                 if ($i->turn != $turn){
@@ -92,7 +92,7 @@
 		}// end of function calculateHitBase 
 
 
-        public function setSystemDataWindow(int|string|null $turn): void{
+        public function setSystemDataWindow(?int $turn): void{
             //$this->data["Weapon type"] = "Particle";
             //$this->data["Damage type"] = "Standard";
             if($this->getBoostLevel($turn) > 0 || $this->onMine){ //Boosted i.e. switched to Offeensive Mode this turn.
@@ -143,7 +143,7 @@
 	        }        
 		} //endof function beforeFiringOrderResolution
                         
-        public function setSystemDataWindow(int|string|null $turn): void{
+        public function setSystemDataWindow(?int $turn): void{
         	parent::setSystemDataWindow($turn);
             if($this->getBoostLevel($turn) > 0){           	
             	$this->fireControl = array(8, null, null); //To allow Offensive firing.       	
@@ -164,7 +164,7 @@
         public $output = 2;
         public $intercept = 2;
                 
-        public function setSystemDataWindow(int|string|null $turn): void{
+        public function setSystemDataWindow(?int $turn): void{
             parent::setSystemDataWindow($turn);
             if($this->getBoostLevel($turn) > 0){ //Boosted i.e. switched to Offeensive Mode this turn.
             	$this->fireControl = array(6, null, null); //To allow Offensive firing.       	
@@ -218,7 +218,7 @@
 					
 		}// end of function calculateHitBase 
 
-        public function setSystemDataWindow(int|string|null $turn): void{
+        public function setSystemDataWindow(?int $turn): void{
             parent::setSystemDataWindow($turn);
             $this->data["Special"] = "Can intercept fire directed at other ships, as long as Guardian is between firing unit and target and has firing unit in arc.";
             $this->data["Special"] .= "Can fire offensively at Mines, but has -20% to hit.";			
@@ -258,7 +258,7 @@
         public $fireControl = array(null, null, null); // fighters, <mediums, <capitals 
 		protected bool $canShootMines = true; //marker to let weapons that normally can't shoot MCVs to shoot mines.   		
 
-        public function setSystemDataWindow(int|string|null $turn): void{
+        public function setSystemDataWindow(?int $turn): void{
             parent::setSystemDataWindow($turn);
             $this->data["Special"] = "Can intercept fire directed at other ships, as long as Sentinel Defense is between firing unit and target and has firing unit in arc.";
         }
@@ -303,8 +303,8 @@
         public ?int $maxBoostLevel = 20; //maximum boost allowed - just technical limitation, rules dont set any maximum; 20 seems close enough to "unlimited" :)
         public bool $canInterceptUninterceptable = true; //can intercept weapons that are normally uninterceptable
         
-        public int|float|string $tohitPenalty = 0;
-        public int|float|string $damagePenalty = 0;
+        public $tohitPenalty = 0;
+        public $damagePenalty = 0;
         public string $damageType = "Standard"; 
         public string $weaponClass = "Particle";
         
@@ -315,7 +315,7 @@
 	);
 	    
 	    
-        private function getBoostLevel(int|string $turn): int|float{
+        private function getBoostLevel(int $turn): int|float{
             $boostLevel = 0;
             foreach ($this->power as $i){
                     if ($i->turn != $turn) continue;
@@ -326,12 +326,12 @@
             return $boostLevel;
         }
 	            
-        public function getInterceptRating(int|float|string|null $turn): int{
+        public function getInterceptRating(int|float|null $turn): int{
             $ir = 3 + $this->getBoostLevel($turn);
             return $ir;
         }
 	    
-        public function onConstructed(int|string|BaseShip|null $ship, int|string|null $turn, int|TacGamedata $phase): void{
+        public function onConstructed(BaseShip $ship, int $turn, int $phase): void{
             parent::onConstructed($ship, $turn, $phase);
             $this->tohitPenalty = $this->getOutput();
             $this->damagePenalty = 0;
@@ -357,7 +357,7 @@
         }
 	    
   
-        public function setSystemDataWindow(int|string|null $turn): void{
+        public function setSystemDataWindow(?int $turn): void{
 			$this->data["Boostlevel"] = $this->getBoostLevel($turn);
             $this->data["Special"] = "Can intercept uninterceptable weapons.";
             $this->data["Special"] .= "<br>Can be boosted for increased intercept rating (5% per step, up to +" . $this->maxBoostLevel . " steps).";
@@ -428,7 +428,7 @@
         }
 	    
 
-        public function setSystemDataWindow(int|string|null $turn): void{
+        public function setSystemDataWindow(?int $turn): void{
 	    $this->guns = 2+$this->getBoostLevel($turn);
             parent::setSystemDataWindow($turn);
             $this->data["Special"] = "Intercept / Dropout";
@@ -504,7 +504,7 @@
             16=>"ForcedOfflineOneTurn"
 		);
 
-		public function setSystemDataWindow(int|string|null $turn): void{
+		public function setSystemDataWindow(?int $turn): void{
             parent::setSystemDataWindow($turn);
             $this->data["Special"] = "May intercept for friendly units. Must have friendly and enemy unit in arc and have friendly unit within 5 hexes.";
             $this->data["Special"] .= "<br>Only one interdictor can be applied to any incoming shot, including ballistics.";
@@ -600,7 +600,7 @@
             parent::__construct(0, 1, 0, $startArc, $endArc);
         }
 
-		public function setSystemDataWindow(int|string|null $turn): void{
+		public function setSystemDataWindow(?int $turn): void{
             parent::setSystemDataWindow($turn);
             $this->data["Special"] = "May intercept for friendly units. Must have friendly and enemy unit in arc and have friendly unit within 3 hexes.";
             $this->data["Special"] .= "<br>Only one interdictor can be applied to any incoming shot, including ballistics.";
@@ -711,7 +711,7 @@ class FtrShield extends Shield implements DefensiveSystem{
 		$this->baseOutput = $shieldFactor;
     }
 	
-    public function onConstructed(int|string|BaseShip|null $ship, int|string|null $turn, int|TacGamedata $phase): void{
+    public function onConstructed(BaseShip $ship, int $turn, int $phase): void{
         	parent::onConstructed($ship, $turn, $phase);
 		$this->tohitPenalty = $this->getOutput();
 		$this->damagePenalty = $this->getOutput();
@@ -729,7 +729,7 @@ class FtrShield extends Shield implements DefensiveSystem{
 	    return $this->output;
     }
 	
-    public function setSystemDataWindow(int|string|null $turn): void{
+    public function setSystemDataWindow(int $turn): void{
 		parent::setSystemDataWindow($turn);
 		$this->data["Basic Strength"] = $this->output;      
 		if (!array_key_exists ( "Special" , $this->data )) {
@@ -810,7 +810,7 @@ class FtrGravShield extends FtrShield{
         $this->individualNotes = array();
     }
 
-    public function setSystemDataWindow(int|string|null $turn): void{
+    public function setSystemDataWindow(int $turn): void{
         parent::setSystemDataWindow($turn);
         $this->data["Special"] .= "<br>May be toggled off during Initial Orders to gain +2 Thrust; whilst off the shield provides no defensive benefit.";
     }
@@ -842,7 +842,7 @@ class HeavyInterceptorBattery extends InterceptorMkI{
 	        }        
 		} //endof function beforeFiringOrderResolution
                                  
-        public function setSystemDataWindow(int|string|null $turn): void{
+        public function setSystemDataWindow(?int $turn): void{
             parent::setSystemDataWindow($turn);
             if($this->getBoostLevel($turn) > 0){ //Boosted i.e. switched to Offeensive Mode this turn.
             	$this->fireControl = array(10, null, null); //To allow Offensive firing.       	
@@ -894,7 +894,7 @@ class ThirdspaceShield extends Shield implements DefensiveSystem { //defensive v
 		//DamageReductionReduced params (one crit per torpedo, amount in param), not the crit count.
 		//Thirdspace shields have NO EM-reinforcement layer (getDefensiveDamageMod is always 0), so this
 		//crit only reduces the base absorption pool.
-		private function getRatingReduction(int|string|null $turn = null): int{
+		private function getRatingReduction(?int $turn = null): int{
 			if ($turn === null) $turn = TacGamedata::$currentTurn;
 			return $this->sumCriticalParam("DamageReductionReduced", $turn);
 		}
@@ -903,11 +903,11 @@ class ThirdspaceShield extends Shield implements DefensiveSystem { //defensive v
 		//double-counts. The ThirdspaceShieldGenerator regens each shield only UP TO $shield->baseRating,
 		//so lowering baseRating here caps future regeneration at the reduced rating (excess in the pool
 		//is not dissipated - it drains as the shield absorbs damage).
-		public function getEffectiveBaseRating(int|float|string|null $turn = null): int{
+		public function getEffectiveBaseRating(int|float|null $turn = null): int{
 			return max(0, $this->blueprintRating - $this->getRatingReduction($turn));
 		}
 
-        public function onConstructed(int|string|BaseShip|null $ship, int|string|null $turn, int|TacGamedata $phase): void{
+        public function onConstructed(BaseShip $ship, int $turn, int $phase): void{
             parent::onConstructed($ship, $turn, $phase);
 			//Apply the phasing reduction to the effective rating ONLY (not maxhealth - the permanent turn-1
 			//SetShield! entry is pinned to the original maxhealth; see the ThoughtShield note). Idempotent.
@@ -934,7 +934,7 @@ class ThirdspaceShield extends Shield implements DefensiveSystem { //defensive v
 	    }
 		
 
-		public function setSystemDataWindow(int|string|null $turn): void{
+		public function setSystemDataWindow(int $turn): void{
 			parent::setSystemDataWindow($turn);  
 			$this->data["Special"] = "Absorbs damage from incoming shots in its arc, up to its capacity, before the ship is damaged.";
 			$this->data["Special"] .= "<br>Cannot be flown under, and does not reduce enemy damage or hit chance.";
@@ -955,7 +955,7 @@ class ThirdspaceShield extends Shield implements DefensiveSystem { //defensive v
 			return $this->getTotalDamage();
 		}
 
-		public function setShields(BaseShip $ship,int|float|string|null $turn, ?int $phase, int $value): void{
+		public function setShields(BaseShip $ship,int|float|null $turn, ?int $phase, int $value): void{
 			$damageEntry = new DamageEntry(-1, $ship->id, -1, $turn, $this->id, $value, 0, 0, -1, false, false, "SetShield!", "ThirdspaceShield");
 			if($phase == 4) $damageEntry->updated = true; //Don't duplicate a damage save in PreFiring phase.
 			$this->damage[] = $damageEntry;
@@ -1208,7 +1208,7 @@ class ThoughtShield extends Shield implements DefensiveSystem {
 		//DamageReductionReduced params (one crit per torpedo, amount in param), not the crit count.
 		//The SAME crit also reduces the EM-reinforcement layer in getDefensiveDamageMod - one crit type
 		//drives both effects on a Thought Shield (keeps the Self Repair menu uncluttered).
-		private function getRatingReduction(int|string|null $turn = null): int{
+		private function getRatingReduction(?int $turn = null): int{
 			if ($turn === null) $turn = TacGamedata::$currentTurn;
 			return $this->sumCriticalParam("DamageReductionReduced", $turn);
 		}
@@ -1217,11 +1217,11 @@ class ThoughtShield extends Shield implements DefensiveSystem {
 		//(NOT the possibly already-reduced baseRating) so it never double-counts and so criticalPhaseEffects
 		//and onConstructed always agree. Same-turn hits count too (crit turn <= current), so this turn's
 		//regen already reflects a torpedo that hit this turn.
-		public function getEffectiveBaseRating(int|float|string|null $turn = null): int{
+		public function getEffectiveBaseRating(int|float|null $turn = null): int{
 			return max(0, $this->blueprintRating - $this->getRatingReduction($turn));
 		}
 
-        public function onConstructed(int|string|BaseShip|null $ship, int|string|null $turn, int|TacGamedata $phase): void{
+        public function onConstructed(BaseShip $ship, int $turn, int $phase): void{
             parent::onConstructed($ship, $turn, $phase);
 
 			//Apply the phasing reduction to the effective absorption/regen rating ONLY. Idempotent:
@@ -1247,7 +1247,7 @@ class ThoughtShield extends Shield implements DefensiveSystem {
 	    }
 
 		//ThoughtShield CAN be reinforced to act as a EM Shield as well, so we need to add some checks and not just return 0.
-	    public function getDefensiveHitChangeMod($target, $shooter, $pos, $turn, $weapon): int|float|string{ //no defensive hit chance change
+	    public function getDefensiveHitChangeMod($target, $shooter, $pos, $turn, $weapon): int|float{ //no defensive hit chance change
 	        if ($this->checkIsFighterUnderShield($target, $shooter, $weapon)) return 0;
  
 	        return $this->defenceMod;
@@ -1272,7 +1272,7 @@ class ThoughtShield extends Shield implements DefensiveSystem {
 		}
 	   		
 
-		public function setSystemDataWindow(int|string|null $turn): void{
+		public function setSystemDataWindow(int $turn): void{
 			parent::setSystemDataWindow($turn);  
 			$this->data["Special"] = "Defensive system which absorbs damage from incoming shots within its arc.";
 			$this->data["Special"] .= "<br>Can absorb up to its maximum capacity before allowing damage to ship.";		
@@ -1305,7 +1305,7 @@ class ThoughtShield extends Shield implements DefensiveSystem {
 			$this->damage[] = $damageEntry;
 		}
 
-		public function setShields(BaseShip $ship,int|float|string|null $turn, ?int $phase, int $adjustment): void{//On Turn 1, reduce shields to their correct starting amount.
+		public function setShields(BaseShip $ship,int|float|null $turn, ?int $phase, int $adjustment): void{//On Turn 1, reduce shields to their correct starting amount.
 			//For Mind's Eye, need to adjust on Turn 1 if Contraction is used to change shields.
 			$mindriderEngine = $ship->getSystemByName("MindriderEngine");			    
 			if($mindriderEngine) $adjustment -= $mindriderEngine->contraction;		

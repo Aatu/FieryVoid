@@ -109,15 +109,15 @@ class TacGamedata {
       reaches a payload.*/
     private array $mineLaunchOrders = array();
 
-    public int|string|null $id = null;
-    public int|float|string|null $turn = null;
+    public ?int $id = null;
+    public int|float|null $turn = null;
     public ?int $phase = null;
     public int|array|null $activeship = null;
     public $name;
     public ?string $status = null;
     public ?int $points = null;
     public ?string $background = null;
-    public int|string|null $creator = null;
+    public ?int $creator = null;
     public ?string $gamespace = null;
     public string|array|null $description = null;
     public array $ships = array();
@@ -218,7 +218,7 @@ class TacGamedata {
     public bool $areMinesPresent = false; //Marks that ENEMY mines are present.
     
     
-    function __construct(int|string $id, int|string $turn, int|string $phase, int|array $activeship, int $forPlayer, string $name, string $status, int|string $points, string $background, int|string $creator, string $description='', ?string $gamespace = null, string|array|null $rules = null){
+    function __construct(int $id, int $turn, int $phase, int|array $activeship, int $forPlayer, string $name, string $status, int $points, string $background, int $creator, string $description='', ?string $gamespace = null, string|array|null $rules = null){
         $this->setId($id);
         $this->setTurn($turn);
         $this->setPhase($phase);
@@ -240,7 +240,7 @@ class TacGamedata {
         self::$emStormPresent = $this->rules->hasRuleName('emStorm'); //likewise
     }
    
-    public function setPhase(int|string $phase): void
+    public function setPhase(int $phase): void
     {
         self::$currentPhase = (int) $phase;
         $this->phase = (int) $phase;
@@ -256,7 +256,7 @@ class TacGamedata {
         }
     }
 
-    public function setTurn(int|float|string $turn): void
+    public function setTurn(int|float $turn): void
     {
         self::$currentTurn = $turn;
         $this->turn = $turn;
@@ -267,7 +267,7 @@ class TacGamedata {
         $this->activeship = $activeship;
     }
     
-    public function setId(int|string $id): void
+    public function setId(int $id): void
     {
         self::$currentGameID = $id;
         $this->id = $id;

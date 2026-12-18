@@ -155,7 +155,7 @@ class ImprovedIonCannon extends Raking{
             parent::__construct(0, 1, 0, $startArc, $endArc);
         }
         
-        public function setSystemDataWindow(int|string|null $turn): void{
+        public function setSystemDataWindow(?int $turn): void{
             parent::setSystemDataWindow($turn);
             if (!isset($this->data["Special"])) {
                 $this->data["Special"] = '';
@@ -214,7 +214,7 @@ class ImprovedIonCannon extends Raking{
             parent::__construct(0, 1, 0, $startArc, $endArc);
         }
         
-        public function setSystemDataWindow(int|string|null $turn): void{
+        public function setSystemDataWindow(?int $turn): void{
             parent::setSystemDataWindow($turn);
             if (!isset($this->data["Special"])) {
                 $this->data["Special"] = '';
@@ -260,7 +260,7 @@ class ImprovedIonCannon extends Raking{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-        public function setSystemDataWindow(int|string|null $turn): void{
+        public function setSystemDataWindow(?int $turn): void{
             parent::setSystemDataWindow($turn);
             /* Laser class itself marks Uninterceptable
             if (!isset($this->data["Special"])) {

@@ -240,7 +240,7 @@
             return null;
         }
         
-        public function isDisengaged($turn){
+        public function isDisengaged(int|float|bool|null $turn){
             if ($this->hasCritical("DisengagedFighter", $turn))
 				return true;
         }
@@ -251,19 +251,19 @@
          * but distinct so the flight window can render DOCKED separately
          * from DISENGAGED, and the replay audit trail isn't ambiguous.
          */
-        public function isDocked($turn){
+        public function isDocked(int|float|bool|null $turn){
             if ($this->hasCritical("DockedFighter", $turn))
 				return true;
         }
 
         /* Hangar Ops Stage 21.7: left this (docked) flight via a partial launch —
          * now on its own "- Split" row. Gone from this flight, like docked/disengaged. */
-        public function isSplitLaunched($turn){
+        public function isSplitLaunched(int|float|bool|null $turn){
             if ($this->hasCritical("SplitLaunchedFighter", $turn))
 				return true;
         }
 
-        public function isDestroyed($turn = false): bool{
+        public function isDestroyed(int|float|bool|null $turn = false): bool{
             if ($this->isDisengaged($turn))
                 return true;
             if ($this->isDocked($turn))
@@ -289,14 +289,14 @@
 		$this->systems[] = $system;
         }
 
-public function setSystemDataWindow(int|string|null $turn): void{
+public function setSystemDataWindow(int $turn): void{
     parent::setSystemDataWindow($turn);			
     foreach ($this->systems as $system){
         $system->setSystemDataWindow($turn);	
     }
 }
 		
-		public function onConstructed(int|string|BaseShip|null $ship, int|string|null $turn, int|TacGamedata $phase): void{
+		public function onConstructed(BaseShip $ship, int $turn, int $phase): void{
 			parent::onConstructed($ship, $turn, $phase);	
 			foreach ($this->systems as $system){
 				$system->onConstructed($ship, $turn, $phase);
@@ -341,7 +341,7 @@ public function setSystemDataWindow(int|string|null $turn): void{
 	}
 		
 		
-		public function isOfflineOnTurn(int|float|string|null $turn = null): bool{
+		public function isOfflineOnTurn(int|float|null $turn = null): bool{
 			return false;
 		}
 		

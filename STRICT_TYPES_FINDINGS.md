@@ -166,6 +166,25 @@ Progress is counted by `php scripts/untyped-count.php` (add `--files` for a per-
 
 ## int|string members (numeric strings next to ints), for an (int) at the source before Phase B
 
+**Phase B, batch 16 (2026-12-18): fixed at the source.** DBManager::query() casts integer columns to int (by column
+name: int / tinyint in every table that has the name, from information_schema), LAST_INSERT_ID is ?int, and the
+entry scripts cast GET gameid / turn / phase. Prepared statements already gave ints (mysqlnd binary protocol).
+MYSQLI_OPT_INT_AND_FLOAT_NATIVE was checked (PHP 8.4 mysqlnd: query() ints and doubles native, DECIMAL stays a
+string, prepared statements unchanged) but not used: the tapes replay query() rows as recorded strings with no column
+types, so the option would differ between live and replay. New base tree aava-php-base-casts 6bf6f02d4
+(8d3960b09 + the casts only); re-recording the four suites from it changed no snapshot byte (replies use
+JSON_NUMERIC_CHECK, tape parameters are strings). `apply.php --check --wide --strip` (new) strips an int|string
+parameter or property whose fresh evidence has no string; after strip + re-apply: about 620 int|string narrowed
+(571 `$turn`, 38 `$gameid`, `$id`, `$phase`, `$creator`, `$points`, `$playerid`, `$userid`, `$currentGameId` ...).
+Left mixed, not DB integer columns: `$displayName` (faction data), `$notekey` / `$notekey_human` / `$firingmode`
+(varchar note keys), fire order `$x` / `$y` / `$type` (varchar), PlayerSlot `$depx` / `$depy` (DECIMAL), `$isd`,
+`$side`, `$location`, `$targetId` and a few singles. Returns are not narrowed by --wide (a return type is the union
+over the overrides; 3 int|string returns left). Open: ShieldSystem-like `$tohitPenalty` / `$damagePenalty` (18
+declarations: Shield, ShadingField, Particleimpeder, InterceptorMkI ...) oscillate between apply (int|float) and the
+static rule (sees string through getOutput's int|float|string return), so they are left untyped.
+
+The list below is the batch 6 state, kept for the history:
+
 Where the value comes from, as far as the callers show; not fixed. The int|string type keeps each value as it is.
 - `$turn` (the large group): TacGamedata::$turn and fire / movement order turns come from DB rows as numeric
   strings when a game is loaded; ints come from arithmetic (`$turn - 1`), the phase code and in-memory games

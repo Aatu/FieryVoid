@@ -70,7 +70,7 @@ class PlayerSlot {
     public ?int $playerid = null;
     public ?string $playername = null;
     public int|bool|null $waiting = null;
-    public int|float|string|null $surrendered = null; // ✅ include $waiting, surrendered
+    public int|float|null $surrendered = null; // ✅ include $waiting, surrendered
 
     /*Chameleon Sensor Suite - how much this slot's fleet value, as THIS viewer computes it from the
       rows they can see, overstates what the fleet actually cost. Non-zero only when a disguised ship
@@ -198,7 +198,7 @@ class MovementOrder{
     public bool $forced = false;
     
     
-    function __construct(?int $id, string $type, OffsetCoordinate $position, int $xOffset, int $yOffset, int|float|null $speed, $heading, $facing, int|bool $pre, int|float|string|null $turn, int|float|string|null $value, int|float|string $at_initiative){
+    function __construct(?int $id, string $type, OffsetCoordinate $position, int $xOffset, int $yOffset, int|float|null $speed, $heading, $facing, int|bool $pre, int|float|null $turn, int|float|string|null $value, int|float|string $at_initiative){
         $this->id = (int)$id;
         $this->position = $position;
         $this->type = $type;
@@ -268,7 +268,7 @@ class DamageEntry{
 
     public ?int $id = null;
     public ?int $shipid = null;
-    public int|string|null $gameid = null;
+    public ?int $gameid = null;
     public int|float|string|null $turn = null;
     public ?int $systemid = null;
     public int|float|array|null $damage = null;
@@ -284,7 +284,7 @@ class DamageEntry{
 	public int|bool|null $undestroyed = null;//for self-repair - add ability to restore sdestroyed system to function
     public ?string $damageclass = null;
     
-    function __construct(int $id, ?int $shipid, int|string|null $gameid, int|float|string|null $turn, ?int $systemid, int|float|null $damage, int|float $armour, int $shields, ?int $fireorderid, int|bool $destroyed, int|bool $undestroyed, string $pubnotes, ?string $damageclass = null, ?int $shooterid = null, ?int $weaponid = null){
+    function __construct(int $id, ?int $shipid, ?int $gameid, int|float|string|null $turn, ?int $systemid, int|float|null $damage, int|float $armour, int $shields, ?int $fireorderid, int|bool $destroyed, int|bool $undestroyed, string $pubnotes, ?string $damageclass = null, ?int $shooterid = null, ?int $weaponid = null){
         $this->id = $id;
         $this->shipid = $shipid;
         $this->gameid = $gameid;
@@ -481,8 +481,8 @@ class Ballistic{
 */
 class IndividualNote{
 	public ?int $id = null;
-	public int|string|null $gameid = null;
-	public int|float|string|null $turn = null;
+	public ?int $gameid = null;
+	public $turn = null;
 	public ?int $phase = null;
 	public ?int $shipid = null;
 	public ?int $systemid = null;
@@ -490,7 +490,7 @@ class IndividualNote{
 	public int|string|null $notekey_human = null;
 	public int|float|string|null $notevalue = null;
     
-    function __construct(int $id, int|string|null $gameid, int|float|string|null $turn, ?int $phase, ?int $shipid, ?int $systemid, int|string|null $notekey, string $notekey_human, int|float|string|null $notevalue){
+    function __construct(int $id, ?int $gameid, int|float|null $turn, ?int $phase, ?int $shipid, ?int $systemid, int|string|null $notekey, string $notekey_human, int|float|string|null $notevalue){
         $this->id = $id;
         $this->gameid = $gameid;
         $this->turn = $turn;

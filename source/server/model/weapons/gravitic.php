@@ -9,7 +9,7 @@
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function setSystemDataWindow(int|string|null $turn): void{
+        public function setSystemDataWindow(?int $turn): void{
             parent::setSystemDataWindow($turn);
         }
 
@@ -48,7 +48,7 @@
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function setSystemDataWindow(int|string|null $turn): void{
+        public function setSystemDataWindow(?int $turn): void{
             parent::setSystemDataWindow($turn);
 	    $this->data["Special"] = "Standard power: D2 pulses, +1/20%, max 3; intercept -5; 1/turn";
 	    $this->data["Special"] .= "<br>Double power: D3+1 pulses, +1/20%, max 4; intercept -10; cooldown 1 turns";
@@ -86,7 +86,7 @@
 			$this->normalload = 1;
         }
         
-        protected function getPulses(int|string $turn)
+        protected function getPulses(int $turn)
         {
             switch($this->getBoostLevel($turn)){
                 case 0:
@@ -142,7 +142,7 @@
 		return $this->loadingtime + $this->maxBoostLevel;
 	}
 	
-	private function getBoostLevel(int|float|string|null $turn): int|float{
+	private function getBoostLevel(int|float|null $turn): int|float{
 		$boostLevel = 0;
 		foreach ($this->power as $i){
 				if ($i->turn != $turn)
@@ -156,11 +156,11 @@
 		return $boostLevel;
 	}
 
-	private function getMaxPulses(int|string $turn): int|float{
+	private function getMaxPulses(int $turn): int|float{
 		return 3 + $this->getBoostLevel($turn);
 	}
 
-	public function getInterceptRating(int|float|string|null $turn): int|float{
+	public function getInterceptRating(int|float|null $turn): int|float{
 		return 1 + $this->getBoostLevel($turn);            
 	}
 	
@@ -198,7 +198,7 @@ class GraviticBolt extends Gravitic
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function setSystemDataWindow(int|string|null $turn): void{
+        public function setSystemDataWindow(?int $turn): void{
 	    $this->data["Special"] = "Standard power: 9 damage, intercept -5,  no cooldown";
 	    $this->data["Special"] .= "<br>Double power: 12 damage, intercept -10, cooldown 1 turns";
 	    $this->data["Special"] .= "<br>Triple power: 15 damage, intercept -15, cooldown 2 turns and forced critical";
@@ -224,7 +224,7 @@ class GraviticBolt extends Gravitic
             parent::setSystemDataWindow($turn);
         }
 
-        private function getBoostLevel(int|float|string|null $turn): int|float{
+        private function getBoostLevel(int|float|null $turn): int|float{
             $boostLevel = 0;
             foreach ($this->power as $i){
                     if ($i->turn != $turn)
@@ -255,7 +255,7 @@ class GraviticBolt extends Gravitic
             return $dam;
         }
 
-        public function getInterceptRating(int|float|string|null $turn): int|float{
+        public function getInterceptRating(int|float|null $turn): int|float{
             return 1 + $this->getBoostLevel($turn);            
         }
         
@@ -342,7 +342,7 @@ class GraviticBolt extends Gravitic
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function setSystemDataWindow(int|string|null $turn): void{
+        public function setSystemDataWindow(?int $turn): void{
             parent::setSystemDataWindow($turn);
         }
         
@@ -545,7 +545,7 @@ class GraviticLance extends Raking{
 			parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 	
-        public function setSystemDataWindow(int|string|null $turn): void{
+        public function setSystemDataWindow(?int $turn): void{
 			parent::setSystemDataWindow($turn);
 			$this->data["Special"] = 'Can fire as either a Gravitic Lance (Sustained) or two Graviton Beams. ';
             $this->data["Special"] .= '<br>When firing in Sustained mode, if the first shot hits, the shot next turn hits automatically.';
@@ -697,7 +697,7 @@ class GraviticLance extends Raking{
         }    
 
         // Sustained shots only apply shield damage reduction once.
-        public function shieldInteractionDamage(BaseShip $target, BaseShip $shooter, ?array $pos, int|string $turn, ShipSystem $shield, int|float $mod): int|float {
+        public function shieldInteractionDamage(BaseShip $target, BaseShip $shooter, ?array $pos, int $turn, ShipSystem $shield, int|float $mod): int|float {
             $toReturn = max(0, $mod);
             
             // Ensure sustainedTarget is set and not an empty array before checking its keys
@@ -717,7 +717,7 @@ class GraviticLance extends Raking{
 		}  
 
         
-        public function isOverloadingOnTurn(int|float|string|null $turn = null): bool{
+        public function isOverloadingOnTurn(int|float|null $turn = null): bool{
             return true;
         }
 	
@@ -794,7 +794,7 @@ class GraviticCutter extends Raking
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function setSystemDataWindow(int|string|null $turn): void{            
+        public function setSystemDataWindow(?int $turn): void{            
             if($this->getBoostLevel($turn)==0){
                 $this->raking = 6;
             }
@@ -927,7 +927,7 @@ class GraviticShifter extends Weapon implements SpecialAbility{
 		return $this->specialAbilityValue;
 	}
 
-     public function setSystemDataWindow(int|string|null $turn): void{
+     public function setSystemDataWindow(?int $turn): void{
         $this->data["Special"] = "Turns a target ship's facing in Pre-Firing orders: pick the firing mode for the direction, then target a unit.";
         $this->data["Special"] .= "<br>Only ONE Gravitic Shifter can affect a ship per turn; any others automatically miss.";
         $this->data["Special"] .= "<br>-15% to hit Ancient enemies and units with Gravitic drives.";
@@ -1065,7 +1065,7 @@ class GravityNet extends Weapon implements SpecialAbility{
 		return $this->specialAbilityValue;
 	}
 
-     public function setSystemDataWindow(int|string|null $turn): void{
+     public function setSystemDataWindow(?int $turn): void{
         $this->data["Special"] = "Move Distance: each Gravity Net rolls D6 at the start of Pre-Firing for its max movement range - shown on mouse over and in the targeting overlay.";
         $this->data["Special"] .= "<br>Only ONE Gravity Net may affect a ship per turn, though more may be fired at it.";
         $this->data["Special"] .= "<br>Standard (S) mode: the net with the largest Move Distance takes priority.";
@@ -1336,7 +1336,7 @@ class HypergravitonBlaster extends Weapon {
 			return $this->linkedOrbital;
 		}
 
-        public function setSystemDataWindow(int|string|null $turn): void{
+        public function setSystemDataWindow(?int $turn): void{
             parent::setSystemDataWindow($turn);
 			$this->data["Special"] = "20-point rakes. In Initial Orders, may apply " . $this->thrustPerBoost . " thrust to boost damage by 10.";
 			$this->data["Special"] .= "<br>Can fire accelerated for less damage:";
@@ -2004,7 +2004,7 @@ class HypergravitonBeam extends Weapon {
 			parent::calculateHitBase($gamedata, $fireOrder);
 		}
 
-        public function setSystemDataWindow(int|string|null $turn): void{
+        public function setSystemDataWindow(?int $turn): void{
             parent::setSystemDataWindow($turn);
 			$this->data["Special"] = "15-point rakes.";
 			$this->data["Special"] .= "<br>Thrust boost: every 4 thrust applied adds 5 damage.";
@@ -2153,7 +2153,7 @@ class MedAntigravityBeam extends Gravitic{
 			return $strippedSystem;
 		}
 
-        public function setSystemDataWindow(int|string|null $turn): void{
+        public function setSystemDataWindow(?int $turn): void{
 			parent::setSystemDataWindow($turn);   
 			if (!isset($this->data["Special"])) {
 				$this->data["Special"] = '';
@@ -2282,7 +2282,7 @@ class AntigravityBeam extends Gravitic{
 			return $strippedSystem;
 		}
 
-        public function setSystemDataWindow(int|string|null $turn): void{
+        public function setSystemDataWindow(?int $turn): void{
 			parent::setSystemDataWindow($turn);   
 			if (!isset($this->data["Special"])) {
 				$this->data["Special"] = '';
@@ -2363,7 +2363,7 @@ class GraviticMine extends Weapon{
 	protected static $alreadyGravMined = array(); //list of IDs of units already affected in this firing phase - to avoid multiplying effects on overlap
 	
 		
-	public function setSystemDataWindow(int|string|null $turn): void{
+	public function setSystemDataWindow(?int $turn): void{
 		parent::setSystemDataWindow($turn);  
 		$this->data["Special"] = "Ballistic weapon that targets a hex.";      
 		$this->data["Special"] .= "<br>In Prefiring Phase, units within 5 hexes are pulled one hex toward the closest mine.";

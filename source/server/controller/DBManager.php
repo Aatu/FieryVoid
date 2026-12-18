@@ -217,7 +217,7 @@ class DBManager
         return $games;
     }
 
-    public function submitShip(int|string|null $gameid, BaseShip $ship, ?int $userid): ?int
+    public function submitShip(?int $gameid, BaseShip $ship, ?int $userid): ?int
     {
 		/*it turned out that empty ship name is plain problematic... force change it to SOMETHING!*/
 		if($ship->name == ''){
@@ -258,7 +258,7 @@ class DBManager
 	   enhancements) and were spliced in unescaped: a subquery in the id copied another player's
 	   username and password hash into enhname, which the game then sends back - proven on a throwaway
 	   database. NEVER go back to building this INSERT by concatenation. */
-	public function submitEnhancement(int|string|null $gameid, string $shipid, string $enhid, int $numbertaken, string $enhname): void{
+	public function submitEnhancement(?int $gameid, int $shipid, string $enhid, int $numbertaken, string $enhname): void{
 		try{
 			$stmt = $this->connection->prepare("INSERT INTO `tac_enhancements` (gameid, shipid, enhid, numbertaken, enhname) VALUES (?, ?, ?, ?, ?)");
 			if (!$stmt)
@@ -320,7 +320,7 @@ class DBManager
 	} //endof function submitSystemEnhancement
 
 
-    public function submitFlightSize(int|string|null $gameid, string $shipid, int $flightSize): void
+    public function submitFlightSize(?int $gameid, int $shipid, int $flightSize): void
     {
         /* ⛔ SECURITY (2026-12-03) - CAST. The Buying phase passes the client's flightSize (ShipPayload carries it
            raw); until now only an accident kept it out of the SQL - populate()'s arithmetic warns on a non-numeric
@@ -405,7 +405,7 @@ class DBManager
         $stmt->close();
     }
 
-    public function submitAmmo(int $shipid, int $systemid, int|string|null $gameid, int $firingMode, int $ammoAmount, int|string $turn): void
+    public function submitAmmo(int $shipid, int $systemid, ?int $gameid, int $firingMode, int $ammoAmount, int $turn): void
     {
         $stmt = $this->connection->prepare("
             INSERT INTO 
@@ -1603,7 +1603,7 @@ class DBManager
         return $gameid;
     }
 
-    public function submitCriticals(int|string|null $gameid, array $criticals, int|float|string|null $turn): void
+    public function submitCriticals(?int $gameid, array $criticals, int|float|null $turn): void
     {
         try {
             //print(var_dump($criticals));
@@ -1697,7 +1697,7 @@ class DBManager
 
     }
 
-    public function submitFireorders(int|string|null $gameid, array $fireOrders, int|float|string|null $turn, ?int $phase): void
+    public function submitFireorders(?int $gameid, array $fireOrders, int|float|null $turn, ?int $phase): void
     {
 
         foreach ($fireOrders as $fire) {
@@ -1763,7 +1763,7 @@ class DBManager
 */
 
     //New version the normalises and prevents duplication to accommodate things like Fighter systems being boosted
-    public function submitPower(int|string|null $gameid, int|float|string|null $turn, array $powers): void
+    public function submitPower(?int $gameid, int|float|null $turn, array $powers): void
     {
         try {
             // --- SAFETY NORMALIZATION LAYER ---
@@ -1920,7 +1920,7 @@ class DBManager
         */
     }
 
-    public function submitDamages(int|string|null $gameid, int|float|string|null $turn, array $damages): void
+    public function submitDamages(?int $gameid, int|float|null $turn, array $damages): void
     {
         try {
             foreach ($damages as $damage) {
@@ -1963,7 +1963,7 @@ class DBManager
 
 
 
-    public function submitIniative(int|string|null $gameid, int|float|string|null $turn, array $ships): void
+    public function submitIniative(?int $gameid, int|float|null $turn, array $ships): void
     {
 
         try {
@@ -1984,7 +1984,7 @@ class DBManager
     /* TRIAD COMMAND NODE (TRIAD_ADVANCED_FEATURES_PLAN.md §4) - rewrite one unit's initiative for a turn
      * AFTER the roll, when Initial Orders close. CnC::applyTriadCommandNodes is the only caller; the row
      * was inserted by submitIniative at the turn change. */
-    public function updateIniative(int|string|null $gameid, int $turn, int $shipid, int $iniative, int $unmodified): void
+    public function updateIniative(?int $gameid, int $turn, int $shipid, int $iniative, int $unmodified): void
     {
         $stmt = $this->connection->prepare(
             "UPDATE `tac_iniative` SET iniative = ?, unmodified_iniative = ? WHERE gameid = ? AND turn = ? AND shipid = ?"
@@ -1999,7 +1999,7 @@ class DBManager
         $stmt->close();
     }
 
-    public function updatePlayerStatus(int|string|null $gameid, ?int $userid, ?int $phase, int|float|string|null $turn, ?array $slots = null): void
+    public function updatePlayerStatus(?int $gameid, ?int $userid, ?int $phase, int|float|null $turn, ?array $slots = null): void
     {
         try {
             $sql = "UPDATE `tac_playeringame` SET `lastturn` = $turn, `lastphase` = $phase, `lastactivity` = NOW() WHERE"
@@ -2019,7 +2019,7 @@ class DBManager
     }
 
     //Used to skip Slot forward through phases if it has no ships deployed. Updates specific slot, not just ALL player's slots as updatePlayerStatus() does.
-    public function updatePlayerSlotPhase(int|string|null $gameid, ?int $userid, ?int $slot, int $phase, int|float|string|null $turn): void
+    public function updatePlayerSlotPhase(?int $gameid, ?int $userid, ?int $slot, int $phase, int|float|null $turn): void
     {
         try { 
 
@@ -2056,7 +2056,7 @@ class DBManager
         }
     }
 */    
-    public function setPlayerWaitingStatus(?int $playerid, int|string|null $gameid, bool $waiting): void
+    public function setPlayerWaitingStatus(?int $playerid, ?int $gameid, bool $waiting): void
     {
         // Discord turn notifications: record the flip in-memory, sent after commit
         // (DiscordNotifier::flush). class_exists guard so a stale autoload map
@@ -2082,7 +2082,7 @@ class DBManager
 
     }
 
-    public function setPlayersWaitingStatusInGame(int|string|null $gameid, bool $waiting): void
+    public function setPlayersWaitingStatusInGame(?int $gameid, bool $waiting): void
     {
         if (class_exists('DiscordNotifier')) DiscordNotifier::recordWaiting($gameid, 'ALL', $waiting);
         try {
@@ -2278,7 +2278,7 @@ class DBManager
        gamedata.php echoed back). Hence the prepared statement and the explicit casts.
        ShipPayload now casts these fields too; this stays safe on its own regardless.
        NEVER go back to building this INSERT by concatenation. */
-    public function submitEW(int|string|null $gameid, int $shipid, array $EW, int|float|string|null $turn): void
+    public function submitEW(?int $gameid, int $shipid, array $EW, int|float|null $turn): void
     {
         $stmt = $this->connection->prepare("INSERT INTO `tac_ew` VALUES (null, ?, ?, ?, ?, ?, ?)");
         if (!$stmt)
@@ -2426,7 +2426,7 @@ class DBManager
     }
 */
 
-    public function insertShips(int|string|null $gameid, array $ships): void
+    public function insertShips(?int $gameid, array $ships): void
     {
         foreach ($ships as $ship) {
             $move = $ship->movement[0];
@@ -2434,7 +2434,7 @@ class DBManager
         }
     }
 
-    public function insertMovement(int|string|null $gameid, ?int $shipid, array|MovementOrder $input): void
+    public function insertMovement(?int $gameid, ?int $shipid, array|MovementOrder $input): void
     {
         $moves = array();
         if (is_array($input))
@@ -2528,7 +2528,7 @@ class DBManager
 	
 	
 	//checks if a given ship was already moved this turn
-	public function isMovementAlreadySubmitted(int|string|null $gameid, ?int $shipid, int|float|string|null $turn): bool
+	public function isMovementAlreadySubmitted(?int $gameid, ?int $shipid, int|float|null $turn): bool
     {
 		$sql = "SELECT * FROM tac_shipmovement 
 			WHERE gameid = $gameid and turn = $turn and shipid = $shipid and preturn <> 1 and type <> 'deploy'"; 
@@ -2548,7 +2548,7 @@ class DBManager
     }
 	
 
-    public function submitMovement(int|string|null $gameid, ?int $shipid, int|float|string|null $turn, array $movements, bool $acceptPreturn = false): void
+    public function submitMovement(?int $gameid, ?int $shipid, int|float|null $turn, array $movements, bool $acceptPreturn = false): void
     {
         try {
 
@@ -2686,7 +2686,7 @@ class DBManager
     }
 
 
-    public function getTacGamedata(?int $playerid, int|string|null $gameid, $turn = null): ?TacGamedata
+    public function getTacGamedata(?int $playerid, ?int $gameid, $turn = null): ?TacGamedata
     {
 
         if ($gameid <= 0)
@@ -3055,7 +3055,7 @@ class DBManager
         return $row;
     }
 
-    public function getTacGame(int|string $gameid, int $playerid): array|TacGamedata|null
+    public function getTacGame(int $gameid, int $playerid): array|TacGamedata|null
     {
         /* ⛔ SECURITY (2026-12-03) - CAST. gamedata.php's POST gameid reached here raw (Manager::submitForPlayer ->
            getTacGamedata), so `10 AND (SELECT ...)='x'` turned every order submission into a yes/no oracle on any
@@ -3122,7 +3122,7 @@ class DBManager
 */
 
 
-    public function getSlotsInGame(int|string $gameid): array
+    public function getSlotsInGame(int $gameid): array
     {
         $slots = array();
 
@@ -3243,7 +3243,7 @@ class DBManager
 		$ship->arrivalVia    = ($arrivalvia  === null) ? null : (int)$arrivalvia;
 	}
 
-    public function getTacShips(TacGamedata $gamedata, string $turn, bool $allData = true): void
+    public function getTacShips(TacGamedata $gamedata, int $turn, bool $allData = true): void
     {
 
         //$starttime = time();
@@ -3396,7 +3396,7 @@ class DBManager
 */	
 
 
-    private function getIniativeForShips(TacGamedata $gamedata, string $fetchTurn): void
+    private function getIniativeForShips(TacGamedata $gamedata, int $fetchTurn): void
     {
         $stmt = $this->connection->prepare(
             "SELECT
@@ -3424,7 +3424,7 @@ class DBManager
     }//endof function getIniativeForShips
 	
 
-    private function getMovesForShips(TacGamedata $gamedata, string $fetchTurn): void
+    private function getMovesForShips(TacGamedata $gamedata, int $fetchTurn): void
     {
 
         $stmt = $this->connection->prepare("
@@ -3561,7 +3561,7 @@ class DBManager
     } //endof function getEnhencementsForShip
 	
 	
-    private function getEWForShips(TacGamedata $gamedata, string $fetchTurn): void
+    private function getEWForShips(TacGamedata $gamedata, int $fetchTurn): void
     {
 
         $stmt = $this->connection->prepare(
@@ -3596,7 +3596,7 @@ class DBManager
 
  
  
-    private function getDamageForShips(TacGamedata $gamedata, int|string $fetchTurn): void
+    private function getDamageForShips(TacGamedata $gamedata, int $fetchTurn): void
     {
         $damageStmt = $this->connection->prepare(
             "SELECT 
@@ -3628,7 +3628,7 @@ class DBManager
     }
 
 
-    private function getCriticalsForShips(TacGamedata $gamedata, int|string $fetchTurn): void
+    private function getCriticalsForShips(TacGamedata $gamedata, int $fetchTurn): void
     {
         $criticalStmt = $this->connection->prepare(
             "SELECT 
@@ -3727,7 +3727,7 @@ class DBManager
       records (1 offline, 2 boost, 3 overload), so no entries is the normal healthy state that every
       real ship on the board also has. Synthesising anything here would make the phantom the odd one
       out, which is the opposite of the intent.*/
-    private function getChameleonPhantoms(TacGamedata $gamedata, string $fetchTurn): void
+    private function getChameleonPhantoms(TacGamedata $gamedata, int $fetchTurn): void
     {
         if (!TacGamedata::$chameleonPresent) return;
 
@@ -3831,7 +3831,7 @@ class DBManager
         $stmt->close();
     }
 
-    private function getPowerForShips(TacGamedata $gamedata, string $fetchTurn): void
+    private function getPowerForShips(TacGamedata $gamedata, int $fetchTurn): void
     {
         $powerStmt = $this->connection->prepare(
             "SELECT
@@ -3860,7 +3860,7 @@ class DBManager
     }
 
 
-    public function getSystemDataForShips(TacGamedata $gamedata, int|string $fetchTurn): void
+    public function getSystemDataForShips(TacGamedata $gamedata, int $fetchTurn): void
     {
         // Optmization: Fetch ALL system data up to current turn, ordered by turn ASC.
         // We will then iterate and overwrite the data in a PHP array. 
@@ -4126,7 +4126,7 @@ class DBManager
 */
 
     // Optimized bulk fetcher
-    private function getEnhancementsForGame(int|string|null $gameID): array{
+    private function getEnhancementsForGame(?int $gameID): array{
         $toReturn = array(); // Map shipid -> array of entries
         $stmt = $this->connection->prepare(
             "SELECT 
@@ -4157,7 +4157,7 @@ class DBManager
        like getEnhancementsForGame above - this runs on every game.php load.
        ⚠️ enhvalue is DECIMAL and mysqli hands it back as a PHP STRING; cast at the point of
        use (arch_fractional_enhancement_value). */
-    private function getSystemEnhancementsForGame(int|string|null $gameID): array{
+    private function getSystemEnhancementsForGame(?int $gameID): array{
         $toReturn = array(); // Map shipid -> array of entries
         $stmt = $this->connection->prepare(
             "SELECT
@@ -4184,7 +4184,7 @@ class DBManager
     }
 
     // Optimized bulk fetcher
-	public function getIndividualNotesForGame(TacGamedata $gamedata, int|string $turn): array
+	public function getIndividualNotesForGame(TacGamedata $gamedata, int $turn): array
 	{
 		$toReturn = array(); // Map shipid -> array of Note objects
 		$stmt = $this->connection->prepare(
@@ -4243,7 +4243,7 @@ class DBManager
 		individual system data
 		ASCENDING order for easiest update
 	*/
-	public function getIndividualNotesForShip(TacGamedata $gamedata, int|float|string|null $turn, ?int $shipID): array
+	public function getIndividualNotesForShip(TacGamedata $gamedata, int|float|null $turn, ?int $shipID): array
 	{
 		$toReturn = array();
 		$stmt = $this->connection->prepare(
@@ -4298,7 +4298,7 @@ class DBManager
 
 
 
-    public function getFireOrdersForShips(TacGamedata $gamedata, string $fetchTurn): void
+    public function getFireOrdersForShips(TacGamedata $gamedata, int $fetchTurn): void
     {
         $stmt = $this->connection->prepare(
             "SELECT 
@@ -4400,7 +4400,7 @@ class DBManager
         }
     }
 
-    public function submitSingleFireorder(int|string|null $gameid, FireOrder $fireOrder): int
+    public function submitSingleFireorder(?int $gameid, FireOrder $fireOrder): int
     {
             $c = $this->connection;
             $sql = "INSERT INTO `tac_fireorder` VALUES (null, '" . $c->real_escape_string($fireOrder->type ?? '') . "', " . $fireOrder->shooterid . ", " . $fireOrder->targetid . ", " . $fireOrder->weaponid . ", " . $fireOrder->calledid . ", " . $fireOrder->turn . ", "
@@ -5335,7 +5335,7 @@ class DBManager
     }
 
     /* Every unit's final hexes this turn, by unit id - what a commit must keep. */
-    public function getMineSweepFinalHexes(string $gameid, string $turn): array
+    public function getMineSweepFinalHexes(int $gameid, int $turn): array
     {
         $out = array();
         $stmt = $this->connection->prepare("SELECT shipid, hexes FROM tac_minesweep WHERE gameid = ? AND turn = ?");
@@ -5404,7 +5404,7 @@ class DBManager
     }
 
     /* Every row of a game - Movement is over (MovementGamePhase::advance). */
-    public function deleteMineSweeps(string $gameid): void
+    public function deleteMineSweeps(int $gameid): void
     {
         $stmt = $this->connection->prepare("DELETE FROM tac_minesweep WHERE gameid = ?");
         if (!$stmt) throw new Exception("Prepare failed: " . $this->connection->error);

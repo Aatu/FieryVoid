@@ -50,7 +50,7 @@ class BaseShip {
 	   refit while leaving it applied. A separate field is the only version that survives an edit.
 	   ⚠️ getPristinePointCost must peel all three. */
 	public $pointCostSysEnh = 0;
-	public int|float|string $combatValue = 100; //current combat value, as percentage of original
+	public int $combatValue = 100; //current combat value, as percentage of original
     public $spawned = -1; //To denote if a unit was spawned by DURING the game, e.g. doesn't count for CPV etc, show in Replay prior to it spawning
     public bool $removed = false; //Hangar Ops (B5W §10.1): set when a flight has docked. Hides from board/target lists without triggering destruction; record stays in DB for replay history.
     public $removedTurn = null; //Turn the ship docked into a hangar. Lets replay show the flight up to and including this turn.
@@ -1848,7 +1848,7 @@ class BaseShip {
 
 
 
-    public function onConstructed(int|float|string|null $turn, ?int $phase, TacGamedata $gamedata): void
+    public function onConstructed(int|float|null $turn, ?int $phase, TacGamedata $gamedata): void
     {	    
 		//OFFICERS_PLAN.md D2 - officers' posts are picked BEFORE any enhancement moves an output
 		Officers::pickPosts($this);
@@ -1989,7 +1989,7 @@ class BaseShip {
 
 	//one OffUsed note (Stage 10), or an ability spent in this request: the officer at $post on $turn spent $ability
 	//- naming $unit, a War Leader's wrath or center of glory (Stage 34)
-	public function recordOfficerUse(string $officerId, ?int $post, string $ability, int|float|string|null $turn, ?int $unit = null): void{
+	public function recordOfficerUse(string $officerId, ?int $post, string $ability, int|float|null $turn, ?int $unit = null): void{
 		$use = array('id' => (string)$officerId, 'post' => (int)$post, 'ability' => (string)$ability, 'turn' => (int)$turn);
 		if ($unit !== null) $use['unit'] = (int)$unit;
 		$this->officerUses[] = $use;
@@ -2446,7 +2446,7 @@ class BaseShip {
 	  Consequence worth knowing: disguising as a smaller-sensor hull genuinely costs defensive EW,
 	  and a larger-sensor hull genuinely gains it. That is the same bargain D4 already strikes on the
 	  defence profile - the enemy resolves against the ship they believe they are shooting at.*/
-	public function getDisguisedDEWFor(BaseShip $shooter, int|float|string|null $turn)
+	public function getDisguisedDEWFor(BaseShip $shooter, int|float|null $turn)
 	{
 		if (!TacGamedata::$chameleonPresent) return null;
 		if ($shooter === null) return null;
@@ -3127,7 +3127,7 @@ class BaseShip {
 
 	//defensive system that can affect damage dealing - only one (best) such system will be called
 	//call overridden by FighterFlight to get only systems on a fighter actually hit
-	public function getSystemProtectingFromDamage(BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|string|null $turn, ShipSystem $weapon, ShipSystem $systemhit, int|float $expectedDmg, int|bool $damageWasDealt = false, bool $isUnderShield = false): ?ShipSystem{ //$systemhit actually used by fighter flight
+	public function getSystemProtectingFromDamage(BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon, ShipSystem $systemhit, int|float $expectedDmg, int|bool $damageWasDealt = false, bool $isUnderShield = false): ?ShipSystem{ //$systemhit actually used by fighter flight
 		$chosenSystem = null;
 		$chosenValue=0;
 		if($this instanceOf FighterFlight){ //only subsystems of a particular fighter
@@ -3214,7 +3214,7 @@ class BaseShip {
 	*/
 	
 
-    public function getHitChanceMod(BaseShip $shooter, ?OffsetCoordinate $pos, int|float|string|null $turn, ShipSystem $weapon): int|float{
+    public function getHitChanceMod(BaseShip $shooter, ?OffsetCoordinate $pos, int|float|null $turn, ShipSystem $weapon): int|float{
         if ($pos !== null) {
             $pos = Mathlib::hexCoToPixel($pos);
         }
@@ -3249,7 +3249,7 @@ class BaseShip {
         return (-array_sum($affectingSystems));
     }
 
-    public function getDamageMod(BaseShip $shooter, ?OffsetCoordinate $pos, int|float|string|null $turn, ShipSystem $weapon): int|float{
+    public function getDamageMod(BaseShip $shooter, ?OffsetCoordinate $pos, int|float|null $turn, ShipSystem $weapon): int|float{
         if ($pos !== null) {
             $pos = Mathlib::hexCoToPixel($pos);
         }
@@ -3273,7 +3273,7 @@ class BaseShip {
         return array_sum($affectingSystems);
     }
 
-    private function checkIsValidAffectingSystem(ShipSystem $system, BaseShip $shooter, ?array $pos, int|string $turn, ShipSystem $weapon): bool{
+    private function checkIsValidAffectingSystem(ShipSystem $system, BaseShip $shooter, ?array $pos, int $turn, ShipSystem $weapon): bool{
         if (!($system instanceof DefensiveSystem)) return false; //this isn't a defensive system at all
 
         //If the system was destroyed last turn continue
@@ -3389,7 +3389,7 @@ class BaseShip {
         return $dragged ? $movedPos : $pos;
     }
 
-    public function getEWbyType(string $type, int|float|string|null $turn, ?BaseShip $target = null): int{
+    public function getEWbyType(string $type, int|float|null $turn, ?BaseShip $target = null): int{
         foreach ($this->EW as $EW)
         {
             if ($EW->turn != $turn)
@@ -3407,7 +3407,7 @@ class BaseShip {
 
     }
 
-    public function getDEW(int|float|string|null $turn): int{
+    public function getDEW(int|float|null $turn): int{
 
         foreach ($this->EW as $EW){
             if ($EW->type == "DEW" && $EW->turn == $turn)
@@ -3418,7 +3418,7 @@ class BaseShip {
 
     }
 
-    public function getBlanketDEW(int|float|string|null $turn): int{
+    public function getBlanketDEW(int|float|null $turn): int{
         foreach ($this->EW as $EW){
             if ($EW->type == "BDEW" && $EW->turn == $turn)
                 return $EW->amount;
@@ -3427,7 +3427,7 @@ class BaseShip {
         return 0;
     }
 
-    public function getOEW(BaseShip $target, int|float|string|null $turn): int{
+    public function getOEW(BaseShip $target, int|float|null $turn): int{
 	$totalAmount = 0;
         if ($target instanceof FighterFlight){
             foreach ($this->EW as $EW){
@@ -3487,7 +3487,7 @@ class BaseShip {
         return $totalAmount;
     }
 
-    public function getOEWTargetNum(int|float|string|null $turn): int{
+    public function getOEWTargetNum(int|float|null $turn): int{
         $amount = 0;
         foreach ($this->EW as $EW){
             //JAM (Hunter-Killer Jamming) counts as OEW for the purpose of disrupting ELINT (DIST):
@@ -3514,7 +3514,7 @@ class BaseShip {
     return $amount;
 }
 
-public function getAllEWExceptDEW(int|float|string|null $turn): int{
+public function getAllEWExceptDEW(int|float|null $turn): int{
     $amount = 0;
     foreach ($this->EW as $EW){
         if ($EW->turn != $turn) continue;
@@ -3662,7 +3662,7 @@ public function getAllEWExceptDEW(int|float|string|null $turn): int{
     }
 
 
-    public function isDestroyed($turn = false): bool{
+    public function isDestroyed(int|float|bool|null $turn = false): bool{
         //Hangar Ops Stage 7: a docked flight has $removed=true; treat as
         //destroyed for filtering purposes so the 379+ isDestroyed callsites
         //(target lists, fleet iteration, hex occupancy, weapon scans like
@@ -4755,7 +4755,7 @@ public function getAllEWExceptDEW(int|float|string|null $turn): int{
             return true; //should never reach here
         }
         
-        public function getAllFireOrders(int|float|string|null $turn = -1): array
+        public function getAllFireOrders(int|float|null $turn = -1): array
         {	
             $orders = array();
             
@@ -5194,7 +5194,7 @@ class StarBase extends BaseShip{
     }
 
 
-    public function isDestroyed($turn = false): bool{
+    public function isDestroyed(int|float|bool|null $turn = false): bool{
         //Hangar Ops Stage 7: see BaseShip::isDestroyed for rationale — bases
         //don't dock, so this branch is essentially dead, but stays consistent
         //with the parent contract in case a future base-class carrier appears.

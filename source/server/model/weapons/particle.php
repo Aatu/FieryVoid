@@ -10,7 +10,7 @@
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function setSystemDataWindow(int|string|null $turn): void{
+        public function setSystemDataWindow(?int $turn): void{
             parent::setSystemDataWindow($turn);
         }
 
@@ -62,7 +62,7 @@
         public bool $canSplitShots = false; //Allows Firing Mode 2 to split shots.
         public array $canSplitShotsArray = array(1=>false, 2=>true );         
         
-        public function setSystemDataWindow(int|string|null $turn): void{			
+        public function setSystemDataWindow(?int $turn): void{			
             parent::setSystemDataWindow($turn);   
             $this->data["Special"] = "Can use 'Split' Firing Mode to target different enemy units.";
         }
@@ -222,7 +222,7 @@
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function setSystemDataWindow(int|string|null $turn): void{			
+        public function setSystemDataWindow(?int $turn): void{			
             parent::setSystemDataWindow($turn);   
             $this->data["Special"] = "Can use 'Split' Firing Mode to target different enemy units.";
         }
@@ -296,7 +296,7 @@
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function setSystemDataWindow(int|string|null $turn): void{			
+        public function setSystemDataWindow(?int $turn): void{			
             parent::setSystemDataWindow($turn);   
             $this->data["Special"] = "Can use 'Split' Firing Mode to target different enemy units.";
         }
@@ -400,7 +400,7 @@
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function setSystemDataWindow(int|string|null $turn): void{
+        public function setSystemDataWindow(?int $turn): void{
             parent::setSystemDataWindow($turn);
         }
 
@@ -438,7 +438,7 @@
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function setSystemDataWindow(int|string|null $turn): void{
+        public function setSystemDataWindow(?int $turn): void{
             parent::setSystemDataWindow($turn);
         }
 
@@ -476,7 +476,7 @@
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function setSystemDataWindow(int|string|null $turn): void{
+        public function setSystemDataWindow(?int $turn): void{
             parent::setSystemDataWindow($turn);
         }
 
@@ -522,7 +522,7 @@
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function setSystemDataWindow(int|string|null $turn): void{			
+        public function setSystemDataWindow(?int $turn): void{			
             parent::setSystemDataWindow($turn);        
 			if (!isset($this->data["Special"])) {
 				$this->data["Special"] = '';
@@ -677,7 +677,7 @@
         }    
 
         // Sustained shots only apply shield damage reduction once.
-        public function shieldInteractionDamage(BaseShip $target, BaseShip $shooter, ?array $pos, int|string $turn, ShipSystem $shield, int|float $mod): int|float {
+        public function shieldInteractionDamage(BaseShip $target, BaseShip $shooter, ?array $pos, int $turn, ShipSystem $shield, int|float $mod): int|float {
             $toReturn = max(0, $mod);
          
             // Ensure sustainedTarget is set and not an empty array before checking its keys
@@ -696,7 +696,7 @@
 			return $strippedSystem;
 		}    
 
-        public function isOverloadingOnTurn(int|float|string|null $turn = null): bool{
+        public function isOverloadingOnTurn(int|float|null $turn = null): bool{
             return true;
         }  
 
@@ -733,7 +733,7 @@
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-        public function setSystemDataWindow(int|string|null $turn): void{
+        public function setSystemDataWindow(?int $turn): void{
             parent::setSystemDataWindow($turn);
             $this->data["Special"] = "Standard power: 1 shot, intercept -5.";
             $this->data["Special"] .= "<br>Each extra +1 power: -5 more intercept, or 1 more offensive shot (needs an OEW lock).";
@@ -912,7 +912,7 @@
             return $mod;
         }                
         
-        protected function getWeaponHitChanceMod(int|float|string|null $turn): int|float{
+        protected function getWeaponHitChanceMod(int|float|null $turn): int|float{
             return $this->hitChanceMod;
         }
         
@@ -924,7 +924,7 @@
             parent::doDamage($target, $shooter, $system, $damage, $fireOrder, $pos, $gamedata, $damageWasDealt, $location);
         }        
         
-        protected function getBoostLevel(int|float|string|null $turn): int|float{
+        protected function getBoostLevel(int|float|null $turn): int|float{
             $boostLevel = 0;
             foreach ($this->power as $i){
                     if ($i->turn != $turn)
@@ -938,7 +938,7 @@
         protected function getMaxShots($turn){
             return 1 + $this->getBoostLevel($turn);
         }
-        public function getInterceptRating(int|float|string|null $turn): int|float{
+        public function getInterceptRating(int|float|null $turn): int|float{
             return 1 + $this->getBoostLevel($turn);            
         }
         public function getDamage($fireOrder): int{ return Dice::d(10, 2);   }
@@ -970,7 +970,7 @@
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-        public function setSystemDataWindow(int|string|null $turn): void{
+        public function setSystemDataWindow(?int $turn): void{
             parent::setSystemDataWindow($turn);
 	    $this->data["Special"] = "Standard power: 1 shot, intercept -5.";
 	    $this->data["Special"] .= "<br>Each additional +2 Power adds -5 intercept or 1 shot in offensive mode.";
@@ -1034,7 +1034,7 @@
             return $mod;
         }                
         
-        protected function getWeaponHitChanceMod(int|float|string|null $turn): int|float{
+        protected function getWeaponHitChanceMod(int|float|null $turn): int|float{
             return $this->hitChanceMod;
         }
         
@@ -1046,7 +1046,7 @@
             parent::doDamage($target, $shooter, $system, $damage, $fireOrder, $pos, $gamedata, $damageWasDealt, $location);
         }        
         
-        protected function getBoostLevel(int|float|string|null $turn): int|float{
+        protected function getBoostLevel(int|float|null $turn): int|float{
             $boostLevel = 0;
             foreach ($this->power as $i){
                     if ($i->turn != $turn)
@@ -1060,7 +1060,7 @@
         protected function getMaxShots($turn){
             return 1 + $this->getBoostLevel($turn);
         }
-        public function getInterceptRating(int|float|string|null $turn): int|float{
+        public function getInterceptRating(int|float|null $turn): int|float{
             return 1 + $this->getBoostLevel($turn);            
         }
         public function getDamage($fireOrder): int|float{ return Dice::d(10, 1)+3;   }
@@ -1109,7 +1109,7 @@
             parent::__construct(0, 1, 0, $startArc, $endArc);
         }
 
-        public function setSystemDataWindow(int|string|null $turn): void{
+        public function setSystemDataWindow(?int $turn): void{
             parent::setSystemDataWindow($turn);
         }
 
@@ -1310,7 +1310,7 @@
 
         }
 
-        public function setSystemDataWindow(int|string|null $turn): void{
+        public function setSystemDataWindow(?int $turn): void{
 
             //$this->data["Weapon type"] = "Particle";
             //$this->data["Damage type"] = "Standard";
@@ -1374,7 +1374,7 @@
             parent::__construct(0, 1, 0, $startArc, $endArc);
         }
 
-        public function setSystemDataWindow(int|string|null $turn): void{
+        public function setSystemDataWindow(?int $turn): void{
             parent::setSystemDataWindow($turn);
         }
 
@@ -1637,7 +1637,7 @@
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-        public function setSystemDataWindow(int|string|null $turn): void{
+        public function setSystemDataWindow(?int $turn): void{
             parent::setSystemDataWindow($turn);
             $this->data["Special"] = "'Split' firing mode can target different enemy units.";
             $this->data["Special"] .= "<br>Overheating: firing 3 or 4 shots gives May Overheat critical(s) next turn. Dual or single shots do not, nor does defensive fire unless 'Split' mode was used.";
@@ -1915,7 +1915,7 @@ class PentagonArray extends Raking{
 			return $rakesize;
 	}
 
-	public function rollPulses(int|float|string|null $turn, int|float $needed, int $rolled){
+	public function rollPulses(int|float|null $turn, int|float $needed, int $rolled){
 		return 5; //Always 5 pulses/rakes against fighters
 	}
 
@@ -2005,7 +2005,7 @@ class PentagonArray extends Raking{
 		$this->maxDamage = 50;
 	}
 
-	public function setSystemDataWindow(int|string|null $turn): void{
+	public function setSystemDataWindow(?int $turn): void{
 		parent::setSystemDataWindow($turn);
 		$this->data["Special"] = "Causes always 5 rakes, each dealing 1d10 damage.";
 		$this->data["Special"] .= "<br>Against fighters weapon deals damage in Pulse mode, with 5 pulses causing 1d10 damage each."; 
@@ -2151,7 +2151,7 @@ class ParticleAccelerator extends Raking{
 		public string $weaponClass = "Particle";
 		public array $firingModes = array( 1 => "Raking");
 
-	 	public function getInterceptRating(int|float|string|null $turn): int{
+	 	public function getInterceptRating(int|float|null $turn): int{
 			if ($this->turnsloaded == 1)
 			{
 				return 2;
@@ -2168,7 +2168,7 @@ class ParticleAccelerator extends Raking{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function setSystemDataWindow(int|string|null $turn): void{
+        public function setSystemDataWindow(?int $turn): void{
 			parent::setSystemDataWindow($turn);   
 			$this->data["Special"] = "Can fire accelerated ROF for less damage:";  
 			$this->data["Special"] .= "<br> - 1 turn: 1d10+6, intercept -10"; 
@@ -2248,7 +2248,7 @@ class BoltAccelerator extends Raking{
 		public string $weaponClass = "Particle";
 		public array $firingModes = array( 1 => "Standard");
 
-	 	public function getInterceptRating(int|float|string|null $turn): int{
+	 	public function getInterceptRating(int|float|null $turn): int{
 			if ($this->turnsloaded == 1)
 			{
 				return 3;
@@ -2283,7 +2283,7 @@ class BoltAccelerator extends Raking{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function setSystemDataWindow(int|string|null $turn): void{
+        public function setSystemDataWindow(?int $turn): void{
 			parent::setSystemDataWindow($turn);   
 			$this->data["Special"] = "Can fire accelerated ROF for less damage:";  
 			$this->data["Special"] .= "<br> - 1 turn: 11 damage, intercept -5"; 
@@ -2384,7 +2384,7 @@ class LightParticleAccelerator extends LinkedWeapon{
 			parent::__construct(0, 1, 0, $startArc, $endArc);
 		}	
 
-		public function setSystemDataWindow(int|string|null $turn): void{
+		public function setSystemDataWindow(?int $turn): void{
 			parent::setSystemDataWindow($turn);   
 			$this->data["Special"] = "If not fired for one turn, can fire a charged shot:";  
 			$this->data["Special"] .= "<br> - Standard: 1d6+2"; 
@@ -2482,7 +2482,7 @@ class UnreliableTwinArray extends TwinArray{
 
 	protected $misfire3;
 
-    public function setSystemDataWindow(int|string|null $turn): void{
+    public function setSystemDataWindow(?int $turn): void{
 		parent::setSystemDataWindow($turn);
 		$this->data["Special"] = "This Twin Array is prone to misfires."; 
 		$this->data["Special"] .= "<br>10% chance of misfire and doing no damage."; 
@@ -2531,7 +2531,7 @@ class TelekineticCutter extends Raking{
 		parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
 	}
 
-    public function setSystemDataWindow(int|string|null $turn): void{			
+    public function setSystemDataWindow(?int $turn): void{			
         parent::setSystemDataWindow($turn);   
         $this->data["Special"] = "Can use 'Split' Firing Mode to target different enemy units.";
     }
@@ -2824,7 +2824,7 @@ class MinorThoughtPulsar extends LinkedWeapon{
 	}
 
         
-    public function setSystemDataWindow(int|string|null $turn): void{
+    public function setSystemDataWindow(?int $turn): void{
             parent::setSystemDataWindow($turn);
 			$this->data["Special"] = "Spend Thrust left after Movement to improve it, 3 Thrust per step - allocate freely in the firing menu:";
 			$this->data["Special"] .= "<br> - Hit Chance: +2 OB (~+10% to hit) per 3 Thrust.";
@@ -2889,7 +2889,7 @@ class MinorThoughtPulsar extends LinkedWeapon{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function setSystemDataWindow(int|string|null $turn): void{			
+        public function setSystemDataWindow(?int $turn): void{			
             parent::setSystemDataWindow($turn);   
             $this->data["Special"] = "Can use 'Split' Firing Mode to target different enemy units.";
         }

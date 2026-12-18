@@ -216,7 +216,7 @@
 		   Runs beside clampFlightEw for the same reason that one exists: EW::validateEW() returns
 		   true unconditionally, so a submission is otherwise trusted wholesale. The client refuses
 		   the allocation and hides the buttons; this is what makes it a rule. */
-		public static function stripDockingRiderEw(BaseShip $ship, TacGamedata $gamedata, int|float|string|null $turn): void{
+		public static function stripDockingRiderEw(BaseShip $ship, TacGamedata $gamedata, int|float|null $turn): void{
 			if (!$gamedata) return;
 
 			$riders = self::collectDockingRiderIds($gamedata);
@@ -254,7 +254,7 @@
 			return $ids;
 		}
 
-		public static function clampFlightEw(BaseShip $ship, int|float|string|null $turn): void{
+		public static function clampFlightEw(BaseShip $ship, int|float|null $turn): void{
 			if (!($ship instanceof FighterFlight)) return;
 
 			$remaining = self::getFlightEwCapacity($ship);
@@ -470,7 +470,7 @@
 		   TacGamedata::setEdfHexes() records: in all but a handful of games NOTHING is an EWDetector,
 		   and `instanceof` is the cheapest question available - getHexPos(), isDestroyed() and
 		   isReinforcement() are not, and none is worth asking of a ship that carries no detector. */
-		public static function collectEwDetectors(TacGamedata $gamedata, ?string $turn = null): array{
+		public static function collectEwDetectors(TacGamedata $gamedata, ?int $turn = null): array{
 			if ($turn === null) $turn = $gamedata->turn;
 
 			$detectors = array();
@@ -593,7 +593,7 @@
 		/* Does this ship hold a committed DEW row for the turn? Distinguishes "no row yet" from
 		   "a row that reads 0", which getDEW() cannot - and the two mean opposite things to
 		   submitLateEw(). */
-		public static function hasCommittedDewRow(BaseShip $ship, string $turn): bool{
+		public static function hasCommittedDewRow(BaseShip $ship, int $turn): bool{
 			foreach ($ship->EW as $entry){
 				if ($entry->turn == $turn && $entry->type === "DEW") return true;
 			}
@@ -610,7 +610,7 @@
 		   "if a vessel declares that it is saving an EW point but ends its movement step out of
 		   range of the EW Detector, the point is lost": nothing declares, and the recomputation at
 		   the spending phase is the loss. */
-		public static function getDetectorAllowance(TacGamedata $gamedata, BaseShip $ship, ?array $detectors = null, ?string $turn = null): int|float{
+		public static function getDetectorAllowance(TacGamedata $gamedata, BaseShip $ship, ?array $detectors = null, ?int $turn = null): int|float{
 			if ($turn === null) $turn = $gamedata->turn;
 			if ($detectors === null) $detectors = self::collectEwDetectors($gamedata, $turn);
 			/* OFFICERS_PLAN.md Stage 3 - an EXPERT SCANNER aboard is the detectors' rule carried by the
@@ -641,7 +641,7 @@
 		/* HOW MANY EW POINTS THIS SHIP MAY ACTUALLY HOLD BACK - the ladder, clamped by the unspent
 		   pool. This is the number the ship window shows and the number submitLateEw() budgets to.
 		   ⚠️ MIRROR PAIR with ew.getSavedEwAllowance (JS). */
-		public static function getSavedEwAllowance(TacGamedata $gamedata, BaseShip $ship, ?array $detectors = null, ?string $turn = null): int{
+		public static function getSavedEwAllowance(TacGamedata $gamedata, BaseShip $ship, ?array $detectors = null, ?int $turn = null): int{
 			if ($turn === null) $turn = $gamedata->turn;
 
 			$allowance = self::getDetectorAllowance($gamedata, $ship, $detectors, $turn);

@@ -671,7 +671,7 @@ class Weapon extends ShipSystem
         return $this->calledShotMod;
     }
 
-    protected function getWeaponHitChanceMod(int|float|string|null $turn): int|float
+    protected function getWeaponHitChanceMod(int|float|null $turn): int|float
     {
         return 0;
     }
@@ -690,12 +690,12 @@ class Weapon extends ShipSystem
     }
 	
 	//reimplemented by weapons that have special interaction with shields - eg. SHadow Phasing Pulse Cannon line
-    public function shieldInteractionDefense(BaseShip $target, BaseShip $shooter, ?array $pos, int|string $turn, ShipSystem $shield, int|float $mod) {
+    public function shieldInteractionDefense(BaseShip $target, BaseShip $shooter, ?array $pos, int $turn, ShipSystem $shield, int|float $mod) {
 		return $mod; //default - just return shield value		
 	}
 	
 	//reimplemented by weapons that have special interaction with shields - eg. SHadow Phasing Pulse Cannon line
-    public function shieldInteractionDamage(BaseShip $target, BaseShip $shooter, ?array $pos, int|string $turn, ShipSystem $shield, int|float $mod) {
+    public function shieldInteractionDamage(BaseShip $target, BaseShip $shooter, ?array $pos, int $turn, ShipSystem $shield, int|float $mod) {
 		return $mod; //default - just return shield value		
 	}
 	
@@ -965,7 +965,7 @@ class Weapon extends ShipSystem
     }//endof  getInterceptionMod
 
 
-    public function firedOnTurn(int|float|string|null $turn)
+    public function firedOnTurn(int|float|null $turn)
     {
         foreach ($this->fireOrders as $fire) {
             if ($fire->type != "selfIntercept" && $fire->weaponid == $this->id && $fire->turn == $turn) {
@@ -990,7 +990,7 @@ class Weapon extends ShipSystem
         return false;
     }
 	
-    public function firedOffensivelyOnTurn(int|float|string|null $turn): bool
+    public function firedOffensivelyOnTurn(int|float|null $turn): bool
     {
         //if ($this instanceof DualWeapon && isset($this->turnsFired[$turn])) return true;
         foreach ($this->fireOrders as $fire) {
@@ -1005,7 +1005,7 @@ class Weapon extends ShipSystem
     /* This weapon's Meteor Defence declaration for $turn, or null (METEOR_DEFENCE_PLAN.md). A declared
        weapon is committed for the WHOLE turn, whether or not a meteor ever arrives (D1): it may not fire
        or intercept, and firedOnTurn() already counts the declaration, so it also loses its charge (D4). */
-    public function getMeteorDefenceOrder(int|float|string|null $turn)
+    public function getMeteorDefenceOrder(int|float|null $turn)
     {
         foreach ($this->fireOrders as $fire) {
             if ($fire->type === 'meteorDefence' && $fire->turn == $turn) return $fire;
@@ -1021,7 +1021,7 @@ class Weapon extends ShipSystem
         return number_format(($fc * 5), 0);
     }
 
-    public function setSystemDataWindow(int|string|null $turn): void
+    public function setSystemDataWindow(?int $turn): void
     {			
 		//re-create damage arrays, so they reflect loading time...
 		foreach ($this->firingModes as $i => $modeName) {
@@ -1479,7 +1479,7 @@ public function getFullStartLoading(): WeaponLoading
 	} //endof function getLoadingBeforeCurrentShot
 	*/
 	
-    public function beforeTurn(?BaseShip $ship, int|float|string|null $turn, ?int $phase): void
+    public function beforeTurn(?BaseShip $ship, int|float|null $turn, ?int $phase): void
     {
         parent::beforeTurn($ship, $turn, $phase);
     }
@@ -1678,7 +1678,7 @@ public function getFullStartLoading(): WeaponLoading
        (user ruling 2026-10-21: the Badger, the Rogolon Vostor, a Navigator bought on an ARC). An Expert Tailgunner serving that
        turn waives the penalty; a tail gun without one gains Officers::TAILGUNNER_BONUS instead, "with that gun only", and a
        penalised one fired alone gains nothing (user ruling). ⚠️ MIRROR PAIR with weaponManager.getTailGunMod (JS). */
-    public function getTailGunMod(BaseShip $flight, int|float|string|null $turn): int|float{
+    public function getTailGunMod(BaseShip $flight, int|float|null $turn): int|float{
         if (!$this->tailGun || !($flight instanceof FighterFlight)) return 0;
         $penalised = !$flight->hasNavigator;
         if (TacGamedata::$officersPresent && Officers::hasTailgunner($flight, $turn)) return $penalised ? 0 : Officers::TAILGUNNER_BONUS;
@@ -2587,7 +2587,7 @@ public function getFullStartLoading(): WeaponLoading
     */
 
 
-    public function getInterceptRating(int|float|string|null $turn)
+    public function getInterceptRating(int|float|null $turn)
     {
         return $this->intercept;
     }
@@ -3805,7 +3805,7 @@ class checkForSelfInterceptFire
     //turn change (and across the multi-turn advanceGameState loop).
     private static $fired = array();
 
-    public static function setFired(?int $shipid, ?int $weaponid, int|float|string|null $turn): void
+    public static function setFired(?int $shipid, ?int $weaponid, int|float|null $turn): void
     {
         checkForSelfInterceptFire::$fired[] = array('shipid' => $shipid, 'weaponid' => $weaponid, 'turn' => $turn);
     }

@@ -200,7 +200,7 @@ class MoveDecider
     }
 
     //Put a unit at the end of the rows just decided for it, for the decisions that follow (the load is thrown away after).
-    private static function standAtEnd(BaseShip $ship, array $rows, int|float|string|null $turn): void
+    private static function standAtEnd(BaseShip $ship, array $rows, int|float|null $turn): void
     {
         if (count($rows) == 0) return;
         $last = $rows[count($rows) - 1];

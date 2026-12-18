@@ -26,7 +26,7 @@
         public string $weaponClass = "Laser";
         public bool $uninterceptable = true; // This is a laser
 
-		public function setSystemDataWindow(int|string|null $turn): void{
+		public function setSystemDataWindow(?int $turn): void{
 		parent::setSystemDataWindow($turn);
 			$this->data["Special"] = 'Uninterceptable and can intercept.'; 
 		}
@@ -74,7 +74,7 @@
         public string $weaponClass = "Laser";
         public bool $uninterceptable = true; // This is a laser
 
-		public function setSystemDataWindow(int|string|null $turn): void{
+		public function setSystemDataWindow(?int $turn): void{
 		parent::setSystemDataWindow($turn);
 			$this->data["Special"] = 'Uninterceptable and can intercept.'; 
 		}
@@ -168,7 +168,7 @@
         public string $weaponClass = "Laser";
         public bool $uninterceptable = true; // This is a laser
 
-		public function setSystemDataWindow(int|string|null $turn): void{
+		public function setSystemDataWindow(?int $turn): void{
 		parent::setSystemDataWindow($turn);
 			$this->data["Special"] = 'Uninterceptable and can intercept.'; 
 		}
@@ -216,7 +216,7 @@
         public string $weaponClass = "Laser";
         public bool $uninterceptable = true; // This is a laser
 
-		public function setSystemDataWindow(int|string|null $turn): void{
+		public function setSystemDataWindow(?int $turn): void{
 		parent::setSystemDataWindow($turn);
 			$this->data["Special"] = 'Uninterceptable and can intercept.'; 
 		}
@@ -265,7 +265,7 @@
         public string $weaponClass = "Laser";
         public bool $uninterceptable = true; // This is a laser
 
-		public function setSystemDataWindow(int|string|null $turn): void{
+		public function setSystemDataWindow(?int $turn): void{
 		parent::setSystemDataWindow($turn);
 			$this->data["Special"] = 'Uninterceptable and can intercept.'; 
 		}
@@ -313,7 +313,7 @@
         public string $weaponClass = "Laser";
         public bool $uninterceptable = true; // This is a laser
 
-		public function setSystemDataWindow(int|string|null $turn): void{
+		public function setSystemDataWindow(?int $turn): void{
 		parent::setSystemDataWindow($turn);
 			$this->data["Special"] = 'Uninterceptable and can intercept.'; 
 		}
@@ -361,7 +361,7 @@
         public string $weaponClass = "Laser";
         public bool $uninterceptable = true; // This is a laser
 
-		public function setSystemDataWindow(int|string|null $turn): void{
+		public function setSystemDataWindow(?int $turn): void{
 		parent::setSystemDataWindow($turn);
 			$this->data["Special"] = 'Uninterceptable and can intercept.'; 
 		}
@@ -410,7 +410,7 @@
         public string $weaponClass = "Laser";
         public bool $uninterceptable = true; // This is a laser
 
-		public function setSystemDataWindow(int|string|null $turn): void{
+		public function setSystemDataWindow(?int $turn): void{
 		parent::setSystemDataWindow($turn);
 			$this->data["Special"] = 'Uninterceptable and can intercept.'; 
 		}
@@ -458,7 +458,7 @@
         public string $weaponClass = "Laser";
         public bool $uninterceptable = true; // This is a laser
 
-		public function setSystemDataWindow(int|string|null $turn): void{
+		public function setSystemDataWindow(?int $turn): void{
 		parent::setSystemDataWindow($turn);
 			$this->data["Special"] = 'Uninterceptable and can intercept.'; 
 		}
@@ -515,7 +515,7 @@ class CWConcussionMissile extends Torpedo{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-        public function setSystemDataWindow(int|string|null $turn): void{
+        public function setSystemDataWindow(?int $turn): void{
             parent::setSystemDataWindow($turn);
 			$this->data["Special"] = 'Benefits from offensive EW.';			
         }
@@ -561,7 +561,7 @@ class CWProtonTorpedo extends Torpedo{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-        public function setSystemDataWindow(int|string|null $turn): void{
+        public function setSystemDataWindow(?int $turn): void{
             parent::setSystemDataWindow($turn);
 			$this->data["Special"] = 'Benefits from offensive EW.';			
         }
@@ -699,7 +699,7 @@ class CWHeavyIonCannon extends Weapon{
 	public string $damageType = "Standard"; //(first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
 	public string $weaponClass = "Electromagnetic"; //(first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!
 
-	public function setSystemDataWindow(int|string|null $turn): void{
+	public function setSystemDataWindow(?int $turn): void{
 		parent::setSystemDataWindow($turn);
 		if (!isset($this->data["Special"])) {
 			$this->data["Special"] = '';
@@ -901,7 +901,7 @@ class CWShield extends Shield implements DefensiveSystem{
             parent::__construct(0, 1, 0, $startArc, $endArc);
         }
 
-        public function setSystemDataWindow(int|string|null $turn): void{
+        public function setSystemDataWindow(?int $turn): void{
 			parent::setSystemDataWindow($turn);
 			$this->data["Special"] = 'Laser. Uninterceptable. Able to intercept ballistics.';
         }

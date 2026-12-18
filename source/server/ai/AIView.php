@@ -2521,7 +2521,7 @@ class AIView
     // ------------------------------------------------------------------ W11: boosts
 
     /* W11 - the boost levels $system carries on $turn (shipManager.power.getBoost: its type-2 rows of the turn, summed). */
-    public static function boostLevel(ShipSystem $system, int|string|null $turn): int
+    public static function boostLevel(ShipSystem $system, ?int $turn): int
     {
         $levels = 0;
         foreach ($system->power as $power) {

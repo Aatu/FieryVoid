@@ -32,7 +32,7 @@ class DiscordNotifier
     // Called from DBManager::setPlayerWaitingStatus / setPlayersWaitingStatusInGame.
     // $playerid === 'ALL' means every player in the game. $waiting mirrors the DB
     // column: waiting = 0 <=> the game needs this player's input.
-    public static function recordWaiting(string $gameid, int|string $playerid, bool $waiting): void
+    public static function recordWaiting(int $gameid, int|string $playerid, bool $waiting): void
     {
         if (!self::isEnabled()) return;
         self::$ops[$gameid][] = array($playerid, !$waiting);

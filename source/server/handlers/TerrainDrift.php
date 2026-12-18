@@ -66,7 +66,7 @@ class TerrainDrift {
 
     /* The unit's drift row on $turn: array('from' => the row before it - where the field stood - , 'to' => the drift
        row), or null when it has none (not a drifting unit, or not rolled yet). A stay has 'from' and 'to' in one hex. */
-    public static function getDriftOnTurn(BaseShip $unit, int|float|string|null $turn): ?array{
+    public static function getDriftOnTurn(BaseShip $unit, int|float|null $turn): ?array{
         $previous = null;
         foreach ($unit->movement as $move) {
             if ($move->type === self::MOVE_TYPE && $move->turn == $turn) return array('from' => $previous, 'to' => $move);

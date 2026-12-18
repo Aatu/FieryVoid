@@ -124,7 +124,7 @@
          * attached) and non-thrust moves (plain move, jink, speedchange, halfPhase,
          * contract, detach) carry no directional requirement and pass through.
          */
-        public static function validateThrustPayment(BaseShip $ship, int|float|string|null $turn): array{
+        public static function validateThrustPayment(BaseShip $ship, int|float|null $turn): array{
             if (!is_array($ship->movement))
                 return $ship->movement;
 
@@ -346,7 +346,7 @@
          * The start is the last row before this turn (getLastTurnMovement), which is also the
          * deploy row of a unit placed this turn. See getHexesEnteredFrom for what counts as
          * entering a hex. */
-        public static function getHexesEntered(BaseShip $unit, int|float|string|null $turn): array{
+        public static function getHexesEntered(BaseShip $unit, int|float|null $turn): array{
             $start = $unit->getLastTurnMovement($turn);
             if (!$start) return array();
 
@@ -366,7 +366,7 @@
          *   (the start hex alone would test a breaching pod where its host STARTED, where the old
          *   end-of-move check tested it where the host ended). The line follows the row's heading
          *   when that reaches it, and is the straight hex line otherwise. */
-        public static function getHexesEnteredFrom(OffsetCoordinate $start, array $rows, int|float|string|null $turn): array{
+        public static function getHexesEnteredFrom(OffsetCoordinate $start, array $rows, int|float|null $turn): array{
             if (!($start instanceof OffsetCoordinate)) return array();
 
             $hexes = array($start);
@@ -494,7 +494,7 @@
          */
 
         /* This turn's jump-out order in $movement, or null. */
-        public static function getJumpOutOrder(array $movement, int|float|string|null $turn){
+        public static function getJumpOutOrder(array $movement, int|float|null $turn){
             if (!is_array($movement)) return null;
 
             foreach ($movement as $move){
@@ -834,7 +834,7 @@
         }
 
         /* The begin row carried over from last turn - the extended turn owed THIS turn - or null. */
-        public static function getOwedExtendedTurn(array $movement, int|float|string|null $turn): ?MovementOrder{
+        public static function getOwedExtendedTurn(array $movement, int|float|null $turn): ?MovementOrder{
             if (!is_array($movement)) return null;
 
             $owed = null;
@@ -969,7 +969,7 @@
          * cost, so a client that understates it can already understate an ordinary turn; extended
          * turns open no new hole. And only LOWER bounds are checked (T3) - paying too much is not a
          * way to cheat, and an upper bound could flag an honest client. */
-        public static function validateExtendedTurn(BaseShip $ship, array $submitted, array $history, int|float|string|null $turn, &$findings = null): array{
+        public static function validateExtendedTurn(BaseShip $ship, array $submitted, array $history, int|float|null $turn, &$findings = null): array{
             $findings = array();
             if (!is_array($submitted)) return $submitted;
 
@@ -1135,7 +1135,7 @@
         }
 
 
-        public static function isPivoting(BaseShip $ship, int|float|string|null $turn, ?TacGamedata $gamedata = null): int{
+        public static function isPivoting(BaseShip $ship, int|float|null $turn, ?TacGamedata $gamedata = null): int{
 			if ($ship->agile || $ship instanceof FighterFlight)
 				return 0;
 
@@ -1184,7 +1184,7 @@
             return $pivoting;
         }
         
-        public static function hasPivoted(BaseShip $ship, int|float|string|null $turn, ?TacGamedata $gamedata = null): bool{
+        public static function hasPivoted(BaseShip $ship, int|float|null $turn, ?TacGamedata $gamedata = null): bool{
             foreach ($ship->movement as $move){
                 if ($move->turn != $turn)
                     continue;
@@ -1208,7 +1208,7 @@
             return false;
         }
 
-        public static function hasTurned(BaseShip $ship, int|float|string|null $turn): bool{
+        public static function hasTurned(BaseShip $ship, int|float|null $turn): bool{
             foreach ($ship->movement as $move){
                 if ($move->turn != $turn)
                     continue;
@@ -1218,7 +1218,7 @@
             return false;
         }
         
-        public static function hasRolled(BaseShip $ship, int|float|string|null $turn, ?TacGamedata $gamedata = null): bool{
+        public static function hasRolled(BaseShip $ship, int|float|null $turn, ?TacGamedata $gamedata = null): bool{
             foreach ($ship->movement as $move){
                 if ($move->turn != $turn)
                     continue;
@@ -1239,7 +1239,7 @@
             return false;
         }
         
-        public static function isRolling(BaseShip $ship, int|float|string|null $turn, ?TacGamedata $gamedata = null): bool{
+        public static function isRolling(BaseShip $ship, int|float|null $turn, ?TacGamedata $gamedata = null): bool{
 			if ($ship->agile || $ship instanceof FighterFlight)
 				return false;
 
@@ -1269,7 +1269,7 @@
             return $rolling;
         }
         		
-        public static function isHalfPhased(BaseShip $ship, int|float|string|null $turn): bool{
+        public static function isHalfPhased(BaseShip $ship, int|float|null $turn): bool{
             foreach ($ship->movement as $move){
                 if ($move->turn != $turn) continue;
                 if ($move->type == "halfPhase" ) return true;
@@ -1277,7 +1277,7 @@
             return false;
         }
 		
-        public static function getJinking(BaseShip $ship, int|float|string|null $turn): int{
+        public static function getJinking(BaseShip $ship, int|float|null $turn): int{
 			$jinking = 0;
 			
 			foreach ($ship->movement as $move){
@@ -1292,7 +1292,7 @@
             return $jinking;
 		}    
 		
-		public static function getCombatPivots(BaseShip $ship, int|float|string|null $turn): int{
+		public static function getCombatPivots(BaseShip $ship, int|float|null $turn): int{
 			$pivots = 0;
 			
 			foreach ($ship->movement as $move){
@@ -1362,7 +1362,7 @@
 		const GRAV_ROTATE = 'gravRotate';
 
 		//Did the ship rotate its gravitic drive this turn - the -3 to hit (Officers::rotationPenalty)
-		public static function hasGravRotated(BaseShip $ship, string $turn): bool{
+		public static function hasGravRotated(BaseShip $ship, int $turn): bool{
 			if (!$ship || !is_array($ship->movement)) return false;
 			foreach ($ship->movement as $move){
 				if ($move->turn == $turn && $move->type == self::GRAV_ROTATE) return true;
@@ -1613,7 +1613,7 @@
         }
         
 
-        public static function setPreturnMovementStatusForShip(BaseShip $ship, int|float|string|null $turn, ?TacGamedata $gamedata = null): array{
+        public static function setPreturnMovementStatusForShip(BaseShip $ship, int|float|null $turn, ?TacGamedata $gamedata = null): array{
             $turn = $turn -1;                 
             
 			// Handle attached ships synchronization
@@ -1713,7 +1713,7 @@
 
  
         
-         public static function isRolled(BaseShip $ship, int|float|string|null $turn = -1): bool{
+         public static function isRolled(BaseShip $ship, int|float|null $turn = -1): bool{
              $ret = false;
              $turnwas = 0;
              $lastmove = $ship->getLastMovement();
@@ -1766,7 +1766,7 @@
 				
 		}
 		
-		public static function getAmountChanneled(ShipSystem $system, BaseShip $ship, int|float|string|null $turn): int|float{
+		public static function getAmountChanneled(ShipSystem $system, BaseShip $ship, int|float|null $turn): int|float{
 			$used = 0;
 			foreach ($ship->movement as $movement){
 				if ($movement->turn != $turn)

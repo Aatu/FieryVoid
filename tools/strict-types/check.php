@@ -90,6 +90,16 @@ foreach ($written as $file => $ids) {
         }
         $judged++;
         $wrong = array_values(array_filter(array_keys($kinds), fn($k) => !stAccepts($classes, $type, $k)));
+        if (!$wrong && ($wide ?? false) && !str_ends_with($id, '#r')) { // int|string with no string seen any more: narrow it (not
+            // returns: a return type is the union over the overrides, which this per-declaration test does not see)
+            $members = array_map('strtolower', explode('|', ltrim(trim(ltrim(trim($type), ':')), '?')));
+            if (in_array('int', $members, true) && in_array('string', $members, true)
+                && !isset($kinds['string']) && !isset($kinds['numstr'])) {
+                $lines[] = sprintf("%-70s %-28s wide, seen %s", $what, trim(ltrim(trim($type), ':')), implode(',', array_keys($kinds)));
+                $bad[$fam] = true;
+                continue;
+            }
+        }
         if (!$wrong) continue;
         $lines[] = sprintf("%-70s %-28s seen %s", $what, trim(ltrim(trim($type), ':')), implode(',', array_keys($kinds)));
         $bad[$fam] = true;

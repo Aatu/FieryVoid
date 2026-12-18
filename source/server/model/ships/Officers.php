@@ -1613,7 +1613,7 @@ class Officers{
 	/* After the per-system onConstructed loop (structureSystem is filled there) and before
 	   iniativeadded is computed (D5). Replays the officers' moves (Stage 10), derives each officer's
 	   state, then applies the stat changes of every officer serving on $turn, in registry order. */
-	public static function apply(BaseShip $ship, int|string $turn): void{
+	public static function apply(BaseShip $ship, int $turn): void{
 		$list = $ship->getOfficers();
 		if (empty($list)) return;
 		$turn = (int)$turn;
@@ -1697,7 +1697,7 @@ class Officers{
 	   simultaneous fire simultaneous). Out at turn 0 is pre-battle damage: he never serves (§4.9).
 	   Stage 10: and not on a turn he spent moving to another post ("lose their abilities for the rest of
 	   that turn"). ⚠️ MIRROR PAIR with officers.serves (JS). */
-	private static function serves(array $entry, int|string $turn): bool{
+	private static function serves(array $entry, int $turn): bool{
 		if (!empty($entry['transit']) && in_array((int)$turn, $entry['transit'], true)) return false;
 		if ($entry['out'] === null) return true;
 		return ($entry['out'] >= 1) && ($entry['out'] >= (int)$turn);
@@ -1707,7 +1707,7 @@ class Officers{
 	   Leader's frenzy), from the turn after it happened, as his bonuses end then. Not pre-battle damage (out 0: he never came
 	   aboard for this battle), and not a fighter officer who went with his fighter ('moved' - he serves on, elsewhere).
 	   ⚠️ MIRROR PAIR with officers.isLost (JS). */
-	private static function isLost(array $entry, int|string $turn): bool{
+	private static function isLost(array $entry, int $turn): bool{
 		if ($entry['out'] === null || $entry['out'] < 1 || $entry['out'] >= (int)$turn) return false;
 		return $entry['how'] === 'disabled' || $entry['how'] === 'killed';
 	}
@@ -2160,7 +2160,7 @@ class Officers{
 
 	/* Is this officer aboard and serving on $turn (default: the turn this gamedata was loaded at)?
 	   On a hot path, ask behind TacGamedata::$officersPresent. */
-	public static function isActive(BaseShip $ship, string $id, int|string|null $turn = null): bool{
+	public static function isActive(BaseShip $ship, string $id, ?int $turn = null): bool{
 		if ($turn === null) $turn = TacGamedata::$currentTurn;
 		foreach ($ship->getOfficers() as $entry){
 			if ($entry['id'] === $id) return self::serves($entry, $turn);
@@ -2357,7 +2357,7 @@ class Officers{
 	/* Expert Scanner: the EW points he lets the ship hold back for the late window, ON TOP of the EW
 	   Detector ladder (user ruling 2026-10-10) - EW::getDetectorAllowance. The pool clamp, the window
 	   and the write are the detectors' own and need nothing. ⚠️ MIRROR PAIR with officers.savedEwBonus. */
-	public static function savedEwBonus(BaseShip $ship, ?string $turn = null): int|float{
+	public static function savedEwBonus(BaseShip $ship, ?int $turn = null): int|float{
 		$scanner = self::isActive($ship, 'OFF_SCAN', $turn) ? 1 : 0;
 		$turn = ($turn === null) ? TacGamedata::$currentTurn : $turn;
 		//Stage 34: an Expert War Leader who anticipated this turn holds back ALL his ship's EW (anticipationEwHold)
@@ -2437,7 +2437,7 @@ class Officers{
 	}
 
 	//Is this officer posted on THIS system, and serving on $turn?
-	private static function servesOn(BaseShip $ship, string $id, ShipSystem $system, int|string $turn): bool{
+	private static function servesOn(BaseShip $ship, string $id, ShipSystem $system, int $turn): bool{
 		foreach ($ship->getOfficers() as $entry){
 			if ($entry['id'] === $id && (int)$entry['post'] === (int)$system->id) return self::serves($entry, $turn);
 		}
@@ -2616,7 +2616,7 @@ class Officers{
 		}
 	}
 
-	private static function spentOn(array $entry, string $ability, int|string $turn): bool{
+	private static function spentOn(array $entry, string $ability, int $turn): bool{
 		return isset($entry['abilities'][$ability]) && (int)$entry['abilities'][$ability] === (int)$turn;
 	}
 
@@ -3684,7 +3684,7 @@ class Officers{
 	   (round fractions up)": Stealth::isDetectedMovement - FV's one range test for detecting a stealth ship - hands over a detector's range
 	   and its distance and gets them back: a ship's distance SIGNATURE_MASK_HEXES longer, a flight's range halved, rounded up. Server only
 	   (the client's own range forecast is commented out). Behind $officersPresent. */
-	public static function maskSignature(BaseShip $ship, BaseShip $detector, int $detection, int|float $distance, int|float|string|null $turn): array{
+	public static function maskSignature(BaseShip $ship, BaseShip $detector, int $detection, int|float $distance, int|float|null $turn): array{
 		if (!self::isActive($ship, 'OFF_SOFT', $turn)) return array($detection, $distance);
 		if ($detector instanceof FighterFlight) return array((int)ceil($detection / 2), $distance);
 		return array($detection, $distance + self::SIGNATURE_MASK_HEXES);
@@ -3785,7 +3785,7 @@ class Officers{
 	   the Firing phase found it (Movement::getCombatPivotRotation). Right-left-right is 60 degrees, no penalty; four
 	   to one side passed through 180, penalty. Weapon::calculateHitBase, behind $officersPresent.
 	   ⚠️ MIRROR PAIR with officers.waivesCombatPivotPenalty (JS). */
-	public static function waivesCombatPivotPenalty(BaseShip $flight, int|float|string|null $turn): bool{
+	public static function waivesCombatPivotPenalty(BaseShip $flight, int|float|null $turn): bool{
 		if (!self::isActive($flight, 'OFF_COOR', $turn)) return false;
 		return Movement::getCombatPivotRotation($flight, $turn) < self::COMBAT_PIVOT_FULL;
 	}
@@ -4407,7 +4407,7 @@ class Officers{
 	private static $warLeaderAbilities = array('taunt', 'anticipate', 'wrath', 'glory');
 
 	//the index of this ship's Expert War Leader if he serves on $turn, or null
-	private static function warLeaderIndex(BaseShip $ship, int|string $turn): ?int{
+	private static function warLeaderIndex(BaseShip $ship, int $turn): ?int{
 		if ($ship instanceof FighterFlight) return null;
 		foreach ($ship->getOfficers() as $i => $entry){
 			if ($entry['id'] === 'OFF_WLEAD' && self::serves($entry, $turn)) return $i;
@@ -4426,7 +4426,7 @@ class Officers{
 	}
 
 	//Did the War Leader serving on $ship on $turn use $ability on it?
-	private static function warLeaderUsed(BaseShip $ship, string $ability, int|string $turn): bool{
+	private static function warLeaderUsed(BaseShip $ship, string $ability, int $turn): bool{
 		$i = self::warLeaderIndex($ship, $turn);
 		return $i !== null && self::spentOn($ship->getOfficers()[$i], $ability, $turn);
 	}
@@ -4519,7 +4519,7 @@ class Officers{
 	/* His anticipation's EW: "he can wait to determine his ship's (and only his ship's) EW until after his opponents have all announced their
 	   EW" - on the turn he anticipated, the Expert Scanner's late-EW allowance (the user's note) for ALL of it: EW::getSavedEwAllowance clamps
 	   this to what his ship left unspent in Initial Orders, which the Pre-Firing / Firing window may then place (savedEwBonus). */
-	private static function anticipationEwHold(BaseShip $ship, string $turn): int{
+	private static function anticipationEwHold(BaseShip $ship, int $turn): int{
 		return self::warLeaderUsed($ship, 'anticipate', $turn) ? self::WARLEADER_EW_HOLD : 0;
 	}
 
@@ -4829,7 +4829,7 @@ class Officers{
 	private static $luckGamedata = null;
 
 	//the index of his ship's Lucky Captain serving on $turn, or null (a C&C officer: never a flight's)
-	private static function luckyIndex(BaseShip $ship, int|string $turn){
+	private static function luckyIndex(BaseShip $ship, int $turn){
 		if ($ship instanceof FighterFlight) return null;
 		foreach ($ship->getOfficers() as $i => $entry){
 			if ($entry['id'] === 'OFF_LUCK' && self::serves($entry, $turn)) return $i;
@@ -4862,7 +4862,7 @@ class Officers{
 	}
 
 	//Did the Lucky Captain serving on $ship on $turn use $ability on it?
-	private static function luckyUsed(BaseShip $ship, string $ability, int|string $turn): bool{
+	private static function luckyUsed(BaseShip $ship, string $ability, int $turn): bool{
 		$i = self::luckyIndex($ship, $turn);
 		return $i !== null && self::spentOn($ship->getOfficers()[$i], $ability, $turn);
 	}
@@ -6228,7 +6228,7 @@ class Officers{
 	   ballistics included, stacking with the pivot's and the roll's -3 as they stack. Only the server writes the row (MoveLock drops
 	   any other), so he need not still serve. Behind $officersPresent. ⚠️ MIRROR PAIR with the "Gravitic Rotation" line of
 	   weaponManager.computeShotModifiers (JS). */
-	public static function rotationPenalty(BaseShip $ship, int|float|string|null $turn): int{
+	public static function rotationPenalty(BaseShip $ship, int|float|null $turn): int{
 		return Movement::hasGravRotated($ship, $turn) ? self::GRAV_ROTATION_PENALTY : 0;
 	}
 
@@ -6330,7 +6330,7 @@ class Officers{
 	   done, however, the firing penalty for a combat pivot is tripled" - once, however many such pivots, as the -1 is once. The row is the record
 	   (Movement::isRedlinePivot - the full cost asked, less paid), whatever becomes of him later in the turn. Weapon::calculateHitBase's fighter
 	   branch, behind $officersPresent. ⚠️ MIRROR PAIR with shipManager.movement.combatPivotPenalty (JS). */
-	public static function combatPivotPenalty(BaseShip $flight, int|float|string|null $turn): int{
+	public static function combatPivotPenalty(BaseShip $flight, int|float|null $turn): int{
 		foreach ((array)$flight->movement as $move){
 			if ((int)$move->turn === (int)$turn && Movement::isRedlinePivot($move)) return self::REDLINE_PIVOT_FACTOR;
 		}
@@ -6351,7 +6351,7 @@ class Officers{
 	   cool off": the turn after a burn, whatever becomes of him - no turn, slip, pivot, speed change, jink or burn in the Movement phase
 	   (validateRedline), no combat pivot or Evade in the Firing phase (Movement::validateMovement) - user ruling 2026-10-25: everything.
 	   ⚠️ MIRROR PAIR with shipManager.movement.isRedlineCooling (JS). */
-	public static function isCoolingDown(BaseShip $flight, int|float|string|null $turn): bool{
+	public static function isCoolingDown(BaseShip $flight, int|float|null $turn): bool{
 		return ($flight instanceof FighterFlight) && Movement::hasRedlined($flight, (int)$turn - 1);
 	}
 

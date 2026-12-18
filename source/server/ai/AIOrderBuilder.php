@@ -61,7 +61,7 @@ class AIOrderBuilder
     }
 
     //One EW row. $targetid -1 = no target (DEW), as ew.js posts it.
-    public static function ew(?int $shipid, int|float|string|null $turn, string $type, int $amount, int $targetid = -1): array
+    public static function ew(?int $shipid, int|float|null $turn, string $type, int $amount, int $targetid = -1): array
     {
         return array(
             'shipid' => (int)$shipid,
@@ -89,7 +89,7 @@ class AIOrderBuilder
     /* One fire order, in the shape weaponManager.targetShip builds it. A weapon with several guns
        posts one of these per gun. The page sends the strings "null" for the hex of a shot aimed
        at a unit, and so does this. */
-    public static function fire(?int $shooterid, int $targetid, int $weaponid, int|float|string|null $turn, int $firingMode, int $shots, string $damageclass, string $type = 'normal', ?string $notes = null, int $calledid = -1): array
+    public static function fire(?int $shooterid, int $targetid, int $weaponid, int|float|null $turn, int $firingMode, int $shots, string $damageclass, string $type = 'normal', ?string $notes = null, int $calledid = -1): array
     {
         //$notes: what the page writes on the order beside the rest - 'Split' on a split-shot weapon's split orders (stage T9, E1), else none
         //$calledid (M1/M14): the system a called shot names - a Sabotage party's target - else -1

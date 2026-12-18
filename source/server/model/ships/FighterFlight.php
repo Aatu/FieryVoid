@@ -293,7 +293,7 @@ class FighterFlight extends BaseShip
     }
 
     //one MslSeen note (takeMissileNote), or a sighting written in this request: the earliest turn wins
-    public function recordMissileSighting(string $kind, int $team, int|float|string|null $turn): void{
+    public function recordMissileSighting(string $kind, int $team, int|float|null $turn): void{
         $kind = (string)$kind;
         $team = (int)$team;
         if (!isset($this->missileSightings[$kind][$team]) || (int)$turn < $this->missileSightings[$kind][$team]) $this->missileSightings[$kind][$team] = (int)$turn;
@@ -539,7 +539,7 @@ class FighterFlight extends BaseShip
 
     /*redefinition - as defensive systems will be on actual fighters*/
     /*assuming all fighters are equal, it's enough to get system from first fighter, whether it's alive or not!*/
-    public function getDamageMod(BaseShip $shooter, ?OffsetCoordinate $pos, int|float|string|null $turn, ShipSystem $weapon): int
+    public function getDamageMod(BaseShip $shooter, ?OffsetCoordinate $pos, int|float|null $turn, ShipSystem $weapon): int
     {
         if ($pos !== null) {
             $pos = Mathlib::hexCoToPixel($pos);
@@ -571,7 +571,7 @@ class FighterFlight extends BaseShip
 
     /*redefinition - as defensive systems will be on actual fighters*/
     /*assuming all fighters are equal, it's enough to get system from first fighter, whether it's alive or not!*/
-    public function getHitChanceMod(BaseShip $shooter, ?OffsetCoordinate $pos, int|float|string|null $turn, ShipSystem $weapon): int|float
+    public function getHitChanceMod(BaseShip $shooter, ?OffsetCoordinate $pos, int|float|null $turn, ShipSystem $weapon): int|float
     {
         if ($pos !== null) {
             $pos = Mathlib::hexCoToPixel($pos);
@@ -599,7 +599,7 @@ class FighterFlight extends BaseShip
 
     /*redefinition; for fighter, don't check whether system is destroyed - it doesn't matter as long as entire flight isn't!*/
     /*also, fighter systems don't get disabled :)*/
-    private function checkIsValidAffectingSystem(ShipSystem $system, BaseShip $shooter, ?array $pos, int|string $turn, ShipSystem $weapon): bool
+    private function checkIsValidAffectingSystem(ShipSystem $system, BaseShip $shooter, ?array $pos, int $turn, ShipSystem $weapon): bool
     {
         if (!($system instanceof DefensiveSystem)) return false; //this isn't a defensive system at all
 
@@ -732,7 +732,7 @@ class FighterFlight extends BaseShip
     }
     */
 
-    public function getDEW(int|float|string|null $turn): int
+    public function getDEW(int|float|null $turn): int
     {
 
         foreach ($this->EW as $EW) {
@@ -744,7 +744,7 @@ class FighterFlight extends BaseShip
 
     }
 
-    public function getOEW(BaseShip $target, int|float|string|null $turn): int
+    public function getOEW(BaseShip $target, int|float|null $turn): int
     {
 
         foreach ($this->EW as $EW) {
@@ -764,7 +764,7 @@ class FighterFlight extends BaseShip
     }
 
     /*returns number of still active craft in flight*/
-    public function countActiveCraft(int|float|string|null $turn): int
+    public function countActiveCraft(int|float|null $turn): int
     {
         $countActive = 0;
         foreach ($this->systems as $ftr) {
@@ -807,7 +807,7 @@ class FighterFlight extends BaseShip
 
     }
 
-    public function isDestroyed($turn = false): bool
+    public function isDestroyed(int|float|bool|null $turn = false): bool
     {
         //Hangar Ops Stage 7: a docked flight is "removed" — treat it as
         //destroyed for filtering purposes (target lists, fleet iteration,
@@ -958,7 +958,7 @@ class FighterFlight extends BaseShip
     }//endof function 
 
 
-    public function getAllFireOrders(int|float|string|null $turn = -1): array
+    public function getAllFireOrders(int|float|null $turn = -1): array
     {
         $orders = array();
 

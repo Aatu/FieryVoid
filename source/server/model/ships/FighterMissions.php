@@ -322,7 +322,7 @@ class FighterMissions
 	/* TacGamedata::deleteHiddenData, phase 1, for a unit that is not the viewer's (the EW rule's own test): a pick made
 	   in the Initial Orders still open reaches opponents only once the phase closes, as EW does. Live path only - a
 	   replay of a past turn shows everything, correctly. Edits the load being built for this viewer, never resolved. */
-	public static function hideCurrentTurnChoice(BaseShip $flight, int|float|string|null $turn): void{
+	public static function hideCurrentTurnChoice(BaseShip $flight, int|float|null $turn): void{
 		if (!($flight instanceof FighterFlight)) return;
 		$flight->dropFighterMissionsOn((int)$turn);
 	}

@@ -28,7 +28,10 @@
  *     with no evidence; with --strip they are removed (with their family), except returns the code alone proves
  *     (every return a literal, cast, arithmetic, comparison, `new X` or `$this` the type takes).
  *
- *   php apply.php <repo root> <types.json> --check [--unevidenced] [--strip] <file or dir> ...
+ *   php apply.php <repo root> <types.json> --check [--unevidenced] [--wide] [--strip] <file or dir> ...
+ *
+ * --wide (Phase B, 2026-12-18) also judges an int|string type (int and string both members) whose evidence has no
+ * string or numeric string any more as wrong, so --strip and a re-apply narrow it (parameters and properties only).
  *
  * Checks the native types the conversion wrote (those not in tools/strict-types/base, see base.sh) against the
  * evidence: a type contradicts it when an observed kind is not literally one of its members (a numeric string for
@@ -46,13 +49,14 @@ use PhpParser\Node\Stmt;
 $args = array_slice($argv, 1);
 $repo = realpath(array_shift($args));
 $db = json_decode(file_get_contents(array_shift($args)), true);
-$dry = false; $reportFile = null; $targets = []; $check = false; $strip = false; $unevidenced = false;
+$dry = false; $reportFile = null; $targets = []; $check = false; $strip = false; $unevidenced = false; $wide = false;
 for ($i = 0; $i < count($args); $i++) {
     if ($args[$i] === '--dry') $dry = true;
     elseif ($args[$i] === '--report') $reportFile = $args[++$i];
     elseif ($args[$i] === '--check') $check = true;
     elseif ($args[$i] === '--strip') $strip = true;
     elseif ($args[$i] === '--unevidenced') $unevidenced = true;
+    elseif ($args[$i] === '--wide') $wide = true;
     else {
         $t = realpath($args[$i]);
         if ($t === false) { fwrite(STDERR, "no such file or directory: {$args[$i]}\n"); exit(2); } // false would match every file

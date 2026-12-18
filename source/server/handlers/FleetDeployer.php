@@ -531,7 +531,7 @@ class FleetDeployer
         return $hexes;
     }
 
-    private static function committedDeployRow(BaseShip $ship, int|float|string|null $turn)
+    private static function committedDeployRow(BaseShip $ship, int|float|null $turn)
     {
         foreach ($ship->movement as $move) {
             if ($move->type == 'deploy' && $move->turn == $turn) return $move;

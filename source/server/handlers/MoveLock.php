@@ -45,7 +45,7 @@ class MoveLock
     }
 
     /* Every unit's lock this turn, by unit id - $playerid: only that player's units. */
-    public static function forTurn(DBManager $dbManager, int|string|null $gameid, int|float|string|null $turn, ?int $playerid = null): array{
+    public static function forTurn(DBManager $dbManager, ?int $gameid, int|float|null $turn, ?int $playerid = null): array{
         $out = array();
         foreach ($dbManager->getMoveLocks((int)$gameid, (int)$turn, $playerid === null ? null : (int)$playerid) as $shipid => $json){
             $rows = self::decode($json);
@@ -104,7 +104,7 @@ class MoveLock
 
     /* $rows without any lock-type row the server did not write: one is kept only among the first orders, as many as the lock
        holds ($lock null: none) - keepsLock has already checked those are the lock's own. */
-    public static function dropUnlocked(array $rows, $lock, int|float|string|null $turn): array{
+    public static function dropUnlocked(array $rows, $lock, int|float|null $turn): array{
         $keep = ($lock === null) ? 0 : count(self::orders($lock, $turn));
         $out = array();
         $n = 0;
@@ -120,7 +120,7 @@ class MoveLock
     }
 
     /* Movement is over: no lock means anything now. Never throws: it runs inside the advance. */
-    public static function forgetGame(DBManager $dbManager, int|string|null $gameid): void{
+    public static function forgetGame(DBManager $dbManager, ?int $gameid): void{
         try {
             $dbManager->deleteMoveLocks((int)$gameid);
         } catch (Throwable $e) {
