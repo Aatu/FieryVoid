@@ -1,7 +1,7 @@
 <?php
 class RuqaccReev extends OSAT{
     
-    function __construct($id, $userid, $name,  $slot){
+    function __construct(int $id, int $userid, string $name,  int $slot){
         parent::__construct($id, $userid, $name,  $slot);
         
 		$this->unofficial = true;     //official design with unofficial price change, to get the faction to balanced Tier 2 power level

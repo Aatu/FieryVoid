@@ -1,7 +1,7 @@
 <?php
 class CentauriLightTransport extends LCV{
 	/*approximated as MCV, no EW restrictions*/
-    function __construct($id, $userid, $name,  $slot){
+    function __construct(int $id, int $userid, string $name,  int $slot){
         parent::__construct($id, $userid, $name,  $slot);
         
 	$this->pointCost = 30;

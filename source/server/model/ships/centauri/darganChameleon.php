@@ -16,7 +16,7 @@
    to collide with. Everything the Chameleon machinery keys on is phpclass, not shipClass. */
 class DarganChameleon extends BaseShip{
 
-    function __construct($id, $userid, $name,  $slot){
+    function __construct(int $id, int $userid, string $name,  int $slot){
         parent::__construct($id, $userid, $name,  $slot);
 
 		$this->pointCost = 750;

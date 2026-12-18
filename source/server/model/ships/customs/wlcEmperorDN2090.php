@@ -4,7 +4,7 @@ class wlcEmperorDN2090 extends BaseShip{
 /*Centauri Emperor Dreadnought, refit ISD 2090*/
 /*enormous ship implemented as a capital*/
     
-    	function __construct($id, $userid, $name,  $slot){
+    	function __construct(int $id, int $userid, string $name,  int $slot){
         parent::__construct($id, $userid, $name,  $slot);
         
 	$this->pointCost = 1100;

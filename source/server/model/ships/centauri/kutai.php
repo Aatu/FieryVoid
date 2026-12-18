@@ -1,7 +1,7 @@
 <?php
 class Kutai extends HeavyCombatVessel{
     
-    function __construct($id, $userid, $name,  $movement){
+    function __construct(int $id, int $userid, string $name,  int $movement){
         parent::__construct($id, $userid, $name,  $movement);
         
         $this->pointCost = 535;
