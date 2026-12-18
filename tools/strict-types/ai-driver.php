@@ -69,7 +69,7 @@ $p = (int)$step['userid'];
 try {
     $gd = Manager::getDBManager()->getTacGamedata($p, (int)$scenario['gameid']);
     if (!$gd) { echo "no gamedata\n"; exit(0); }
-    $seat = ['playerid' => $p, 'cpu' => ['level' => 'normal', 'seed' => 1]];
+    $seat = ['playerid' => $p, 'cpu' => ['level' => $scenario['level'] ?? 'normal', 'seed' => 1]];
     Posture::$mustShoot = [];
     BaseDefence::$roles = [];
     BaseDefence::reset();

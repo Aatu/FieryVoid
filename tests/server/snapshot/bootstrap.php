@@ -29,10 +29,11 @@ function snapshotDBManager($connection)
     return $db;
 }
 
-/* Record mode only: the local Docker MySQL, by the Docker config (source/server/varconfig.php is a checkout's default). */
+/* Record mode only: the local Docker MySQL, by this checkout's Docker config (source/server/varconfig.php is a checkout's default;
+   a FV_SNAPSHOT_ROOT tree such as tools/strict-types/base holds only source/). */
 function snapshotRealConnection()
 {
-    require SNAPSHOT_ROOT . '/docker/php/varconfig.php';
+    require dirname(__DIR__, 3) . '/docker/php/varconfig.php';
     $real = new mysqli($database_host ?? 'mariadb', $database_user, $database_password, $database_name, 3306);
     $real->set_charset('utf8');
     return $real;

@@ -8,6 +8,7 @@
  * owing player submits, then every player polls. Each submission and each poll is one step, run by step.php in
  * record mode in its own process; the steps land in games/<name>/steps.json, their tapes and their expected
  * replies beside it. Stops when the game reaches Initial Orders of the turn <turns> after the one it started in.
+ * FV_CPU_LEVEL: the deciders' level (default normal; hard also boosts power and interceptors).
  * <keep>: carry on a recording that stopped early, keeping its first <keep> steps (the game must be where they left it).
  */
 require_once __DIR__ . '/bootstrap.php';
@@ -36,7 +37,7 @@ if ($keep !== null) {
 $start = $plain->getTacGamedata($players[0], $gameid);
 $stopTurn = (int)$start->turn + (int)$turns;
 snapshotWriteJson("$dir/scenario.json", ['gameid' => $gameid, 'seed' => (int)$seed, 'players' => $players,
-    'from' => ['turn' => (int)$start->turn, 'phase' => (int)$start->phase], 'recorded' => date('Y-m-d')]);
+    'from' => ['turn' => (int)$start->turn, 'phase' => (int)$start->phase], 'level' => getenv('FV_CPU_LEVEL') ?: 'normal', 'recorded' => date('Y-m-d')]);
 unset($start);
 }
 function runStep(array $step)
@@ -51,7 +52,7 @@ function runStep(array $step)
 
 function decide(TacGamedata $gd, $p)
 {
-    $seat = ['playerid' => $p, 'cpu' => ['level' => 'normal', 'seed' => 1]];
+    $seat = ['playerid' => $p, 'cpu' => ['level' => getenv('FV_CPU_LEVEL') ?: 'normal', 'seed' => 1]];
     Posture::$mustShoot = [];
     BaseDefence::$roles = [];
     BaseDefence::reset();

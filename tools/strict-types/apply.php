@@ -59,6 +59,24 @@ for ($i = 0; $i < count($args); $i++) {
         $targets[] = $t;
     }
 }
+/* Members never typed (2026-12-18): they oscillate under strip + re-apply - each apply run writes them from the evidence and
+   the next --check contradicts them (the static rule reads another kind at a call site only while the family is untyped).
+   "class::method" => list of 0-based parameter indexes, or 'all' (every parameter and the return); "class::$prop". Lower case. */
+const ST_SKIP = [
+    'aiorderbuilder::move' => 'all',
+    'gravitywells::getpullpath' => 'all',
+    'mathlib::addtohexfacing' => 'all',
+    'movementorder::__construct' => [6, 7],
+    'ballistic::__construct' => [3],
+    'rammingattack::getterrainhexesat' => [2],
+    'ammomagazine::$remainingammo' => true,
+];
+function stSkipped(string $lc, string $mlc, ?int $param): bool
+{
+    $s = ST_SKIP["$lc::$mlc"] ?? null;
+    if ($s === null) return false;
+    return $s === 'all' || ($param !== null && in_array($param, $s, true));
+}
 $isTarget = function (string $file) use ($targets): bool {
     foreach ($targets as $t) if ($file === $t || str_starts_with($file, $t . '/')) return true;
     return false;
@@ -341,7 +359,7 @@ $retPlan = function (string $id) use (&$retPlan, &$retMemo, $decl, $declOf, $cla
     $retMemo[$id] = false; // no cycles in a class tree, but be safe
     $d = $decl[$id];
     [$lc, $mlc] = explode('::', $id);
-    if ($d['node']->returnType !== null || in_array($mlc, ['__construct', '__destruct', '__clone'], true)
+    if ($d['node']->returnType !== null || in_array($mlc, ['__construct', '__destruct', '__clone'], true) || stSkipped($lc, $mlc, null)
         || !$isTarget($d['file']) || $d['abstract'] || $d['iface'] || $d['external']) return false;
     $kinds = []; $voids = 0; $n = 0;
     foreach ($children[$lc] ?? [] as $child) {
@@ -402,7 +420,7 @@ $paramPlan = function (string $id, int $i) use (&$paramPlan, &$paramMemo, $decl,
     $d = $decl[$id];
     [$lc, $mlc] = explode('::', $id);
     $p = $d['node']->params[$i] ?? null;
-    if ($p === null || $p->byRef || $p->variadic) return false;
+    if ($p === null || $p->byRef || $p->variadic || stSkipped($lc, $mlc, $i)) return false;
     if ($p->type !== null) {
         $k = stTypeKinds($p->type);
         return $paramMemo["$id#$i"] = $k === null ? false : ['typed', $k];
@@ -548,6 +566,7 @@ foreach ($classes as $lc => $c) {
         foreach (array_merge([$root], descendants($children, $root)) as $a) {
             if (isset($classes[$a]['props'][$name])) $family[$a] = $classes[$a]['props'][$name];
         }
+        foreach ($family as $a => $_) if (isset(ST_SKIP[$a . '::$' . strtolower($name)])) continue 2; // an oscillator (ST_SKIP)
         $kinds = []; $ok = true;
         $famId = "$root::\$$name";
         foreach ($family as $a => $fp) {
