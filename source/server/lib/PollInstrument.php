@@ -113,7 +113,7 @@ class PollInstrument
      * is the earliest point that still knows the script name, so the measured duration
      * covers essentially the whole request rather than starting after the expensive part.
      */
-    public static function begin($script)
+    public static function begin($script): void
     {
         if (self::$started || !self::usable()) return;
 
@@ -161,7 +161,7 @@ class PollInstrument
      * called there rather than inferred here, because by the time the shutdown function runs
      * the distinction is gone.
      */
-    public static function markHeavy()
+    public static function markHeavy(): void
     {
         if (!self::$started || self::$heavy) return;
 
@@ -183,7 +183,7 @@ class PollInstrument
     }
 
     /** Shutdown handler. Public only because register_shutdown_function needs it to be. */
-    public static function finish()
+    public static function finish(): void
     {
         if (!self::$started) return;
 
@@ -235,7 +235,7 @@ class PollInstrument
      * overwrite the other's higher figure. Bounded to 5 attempts because a diagnostic must
      * never be able to spin.
      */
-    private static function raise($key, $value)
+    private static function raise($key, $value): void
     {
         for ($i = 0; $i < 5; $i++) {
             $cur = apcu_fetch($key);
@@ -249,7 +249,7 @@ class PollInstrument
     }
 
     /** Lower a stored minimum. The leak detector — see the header. */
-    private static function lower($key, $value)
+    private static function lower($key, $value): void
     {
         for ($i = 0; $i < 5; $i++) {
             $cur = apcu_fetch($key);
@@ -263,7 +263,7 @@ class PollInstrument
     }
 
     /** Decrement without ever going negative — the hourly leak rebase can race with this. */
-    private static function dec($key)
+    private static function dec($key): void
     {
         $v = apcu_fetch($key);
         if ($v !== false && (int)$v > 0) apcu_dec($key);
@@ -277,7 +277,7 @@ class PollInstrument
      * by ONE process: apcu_add is atomic, so whichever request first notices the new hour
      * wins the election and the rest skip it.
      */
-    private static function rollHourIfNeeded($p, $hour)
+    private static function rollHourIfNeeded($p, $hour): void
     {
         $last = apcu_fetch($p . 'last_hour');
 
@@ -305,7 +305,7 @@ class PollInstrument
         }
     }
 
-    private static function writeCsvLine($p, $hour)
+    private static function writeCsvLine($p, $hour): void
     {
         $h = $p . $hour . '_';
         $g = function ($suffix, $default = 0) use ($h) {

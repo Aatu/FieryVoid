@@ -83,7 +83,7 @@ class AssetLoader {
      *
      * @return string e.g. "v1718900000" (or "v0" if no entry file is found)
      */
-    public static function getDeployVersion() {
+    public static function getDeployVersion(): string {
         static $deployVersion = null;
         if ($deployVersion !== null) {
             return $deployVersion;

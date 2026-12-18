@@ -28,7 +28,7 @@ class Features
        does, and the load guard makes that unusable on the CLI), so they say what they want here. */
     private static $overrides = array();
 
-    public static function enabled($name)
+    public static function enabled(string $name): bool
     {
         if (array_key_exists($name, self::$overrides)) return self::$overrides[$name];
 
@@ -45,7 +45,7 @@ class Features
         return in_array((int)$playerid, self::betaTesters($name), true);
     }
 
-    public static function reachable($name)
+    public static function reachable(string $name): bool
     {
         if (self::enabled($name)) return true;
         if (array_key_exists($name, self::$overrides)) return false;
@@ -53,7 +53,7 @@ class Features
         return count(self::betaTesters($name)) > 0;
     }
 
-    private static function betaTesters($name)
+    private static function betaTesters(string $name): array
     {
         global $feature_beta_testers;
         if (!isset($feature_beta_testers) || !is_array($feature_beta_testers)) return array();
@@ -63,7 +63,7 @@ class Features
     }
 
     /** Harness use only. Pass null to remove the override. */
-    public static function override($name, $value)
+    public static function override($name, $value): void
     {
         if ($value === null) unset(self::$overrides[$name]);
         else self::$overrides[$name] = (bool)$value;

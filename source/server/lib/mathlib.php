@@ -5,7 +5,7 @@ class Mathlib{
     public static $hexSideLenght = 50;
     public static $hexHeight = 75;
     
-    public static function addToHexFacing($facing, $add){
+    public static function addToHexFacing(int $facing, int $add): int|float{
     
         if (($facing + $add) > 5){
             return self::addToHexFacing(0, ($facing + $add - 6));
@@ -19,11 +19,11 @@ class Mathlib{
     
     }
     
-    public static function getDistance($start, $end){
+    public static function getDistance(array $start, array $end): int|float{
         return sqrt(($end["x"]-$start["x"])*($end["x"]-$start["x"]) + ($end["y"]-$start["y"])*($end["y"]-$start["y"]));
     }
     
-    public static function getDistanceHex($start, $end){
+    public static function getDistanceHex(BaseShip|OffsetCoordinate $start, BaseShip|OffsetCoordinate $end): int|float{
         //print(self::$hexWidth);
         //var_dump($start);
         //var_dump($end);
@@ -54,7 +54,7 @@ class Mathlib{
     }
     
     
-    public static function getCompassHeadingOfPos($observer, $pos){
+    public static function getCompassHeadingOfPos(BaseShip $observer, array|OffsetCoordinate $pos): int|float{
         
         $oPos = $observer->getCoPos();
         $tPos = ($pos instanceof OffsetCoordinate) ? self::hexCoToPixel($pos) : $pos;
@@ -70,7 +70,7 @@ class Mathlib{
     }
     
     
-    public static function getCompassHeadingOfShip($observer, $target){
+    public static function getCompassHeadingOfShip(BaseShip $observer, BaseShip $target): int|float{
 
         $oPos = $observer->getCoPos();
         $tPos = $target->getCoPos();
@@ -101,7 +101,7 @@ class Mathlib{
 
     }
         
-    public static function getCompassHeadingOfPoint($observer, $target){
+    public static function getCompassHeadingOfPoint(array $observer, array $target): int|float{
 
         $heading = self::radianToDegree(atan2($target["y"] - $observer["y"], $target["x"] - $observer["x"]));
 
@@ -115,11 +115,11 @@ class Mathlib{
 
     }
     
-    public static function radianToDegree($angle){
+    public static function radianToDegree(int|float $angle): int|float{
             return $angle * (180.0 / pi());
     }
     
-    public static function addToDirection($current, $add){
+    public static function addToDirection(int|float $current, int|float $add): int|float{
         $ret = 0;
         if ($current + $add > 360){
             $ret =  0+($add-(360-$current));
@@ -137,7 +137,7 @@ class Mathlib{
        simply opposite the start - which is what makes a catch-all 360 arc lose to any narrower
        one under getAngleDistance. Used by BaseShip::doGetAttachSectionBearing to pick the
        section an arc is centred on rather than merely contains. */
-    public static function getArcCentre($start, $end){
+    public static function getArcCentre(int $start, int $end): int|float{
         $start = fmod($start, 360);
         $end   = fmod($end, 360);
         $width = fmod($end - $start + 360, 360);
@@ -147,13 +147,13 @@ class Mathlib{
     }
 
     //Shortest angular separation between two bearings, 0-180.
-    public static function getAngleDistance($a, $b){
+    public static function getAngleDistance(int|float $a, int|float $b): int|float{
         $d = fmod(abs($a - $b), 360);
 
         return ($d > 180) ? 360 - $d : $d;
     }
 
-    public static function isInArc($direction, $start, $end){
+    public static function isInArc(int|float $direction, int $start, int $end): bool{
 
         if ($start == $end)
             return true;
@@ -173,7 +173,7 @@ class Mathlib{
         
     }
 
-    public static function isInAnyArc($direction, $start, $end, array $startArcArray = [], array $endArcArray = []){
+    public static function isInAnyArc(int|float $direction, int $start, int $end, array $startArcArray = [], array $endArcArray = []): bool{
         // First: check the primary arc
         if (self::isInArc($direction, $start, $end)) {
             return true;
@@ -200,7 +200,7 @@ class Mathlib{
         return false;
     }    
 
-    public static function getPointInDirection( $r, $a, $cx, $cy){
+    public static function getPointInDirection( int $r, int $a, int|float $cx, int|float $cy): array{
             
         $x = $cx + $r * cos($a* pi() / 180);
         $y = $cy + $r * sin($a* pi() / 180);
@@ -219,7 +219,7 @@ class Mathlib{
     }
     
     
-    public static function hexCoToPixel(OffsetCoordinate $position){
+    public static function hexCoToPixel(OffsetCoordinate $position): array{
 
         $x = sqrt(3) * ($position->q - 0.5 * ($position->r & 1));
         $y = 3/2 * $position->r;
@@ -229,7 +229,7 @@ class Mathlib{
 
     
     //New, working in testing at least, function for Pixel To Hex coordinate conversion.
-    public static function pixelCoToHex($px, $py) {
+    public static function pixelCoToHex(int|float $px, int|float $py): array {
         // 1. Calculate Fractional Axial Coordinates
         // q_axial = (sqrt(3)/3 * x - 1/3 * y)
         // r_axial = (2/3 * y)
@@ -251,7 +251,7 @@ class Mathlib{
     }
 
     
-    private static function hexRound($q, $r) {
+    private static function hexRound(int|float $q, int|float $r): array {
         $x = $q;
         $z = $r;
         $y = -$x - $z;
@@ -276,7 +276,7 @@ class Mathlib{
     }
     
     //Just a function for testing is pixelCoToHex is working correctly, or could be adjusted for vice versa - DK 03.25
-    public static  function testHexConversion($q, $r){         
+    public static  function testHexConversion($q, $r): void{         
         $pixel = self::hexCoToPixel(new OffsetCoordinate($q, $r));       
         $hex = self::pixelCoToHex($pixel["x"], $pixel["y"]);        
             
@@ -288,15 +288,15 @@ class Mathlib{
     } 
  
 
-    private static function crossProduct($a, $b) {
+    private static function crossProduct(array $a, array $b): int|float {
         return $a['x'] * $b['y'] - $a['y'] * $b['x'];
     }
 
-    private static function subtract($a, $b) {
+    private static function subtract(array $a, array $b): array {
         return ['x' => $a['x'] - $b['x'], 'y' => $a['y'] - $b['y']];
     }
 
-    private static function isBetween($a, $b, $c, $EPSILON) {
+    private static function isBetween(array $a, array $b, array $c, int|float $EPSILON): bool {
         return (
             min($a['x'], $c['x']) - $EPSILON <= $b['x'] && $b['x'] <= max($a['x'], $c['x']) + $EPSILON &&
             min($a['y'], $c['y']) - $EPSILON <= $b['y'] && $b['y'] <= max($a['y'], $c['y']) + $EPSILON
@@ -304,7 +304,7 @@ class Mathlib{
     }   
 
 
-    private static function doLinesIntersect($p1, $p2, $p3, $p4) {
+    private static function doLinesIntersect(array $p1, array $p2, array $p3, array $p4): bool {
         $EPSILON = 1e-10;
 
         $d1 = self::subtract($p2, $p1);
@@ -330,7 +330,7 @@ class Mathlib{
     }
 
 
-    private static function getHexCorners($hex, $hexSize) {
+    private static function getHexCorners(OffsetCoordinate $hex, int $hexSize): array {
         $shrinkFactor = 1; // Was previsouly used to shrink hex a little below.
         $hexCo = self::hexCoToPixelLoS($hex);
        
@@ -350,7 +350,7 @@ class Mathlib{
         return $corners;
     }
     
-    public static function isLoSBlocked($start, $end, $blockedHexes) {
+    public static function isLoSBlocked(OffsetCoordinate $start, OffsetCoordinate $end, array $blockedHexes) {
         $startPixel = self::hexCoToPixelLoS($start);
         $endPixel = self::hexCoToPixelLoS($end);
         $hexSize = 50;
@@ -391,14 +391,14 @@ class Mathlib{
     }
 
     //Separate function for hex to pixel conversions in LoS calculations.  Basially multiplies hexCoToPixel by 50, but this keeps values same as Front End which is helpful for debugging etc.
-    public static function hexCoToPixelLoS(OffsetCoordinate $position, $hexSize = 50) {
+    public static function hexCoToPixelLoS(OffsetCoordinate $position, int $hexSize = 50): array {
         $x = sqrt(3) * ($position->q - 0.5 * ($position->r & 1)) * $hexSize;
         $y = (3/2 * $position->r) * $hexSize;
     
         return array("x" => $x, "y" => $y);
     }
         
-    public static function getNeighbouringHexes($position, $radius = 1) {
+    public static function getNeighbouringHexes(OffsetCoordinate $position, int $radius = 1): array {
         if ($radius <= 0) return [];
 
         // Helper: get neighbours in odd-row offset coordinates
@@ -483,7 +483,7 @@ private static $neighbours = [
      * @param int $distance      number of hexes to move
      * @return OffsetCoordinate            new position after movement
      */
-    public static function moveInDirection($pos, $bearing, $distance) {
+    public static function moveInDirection(OffsetCoordinate $pos, int|float $bearing, int|float $distance): OffsetCoordinate {
         $current = new OffsetCoordinate($pos->q, $pos->r);
         $direction = self::bearingToDirectionIndex($bearing);
 
@@ -540,7 +540,7 @@ private static $neighbours = [
     /**
      * Convert bearing in degrees → neighbour index 0–5.  This might actually exist somewhere already, but it was convenient to have it nearby moveInDirection() above
      */
-private static function bearingToDirectionIndex($bearing) {
+private static function bearingToDirectionIndex(int|float $bearing): int {
     $bearing = (($bearing % 360) + 360) % 360;
     $map = [
         0   => 0,
@@ -674,7 +674,7 @@ private static function bearingToDirectionIndex($bearing) {
         return ["q" => (int)$newQ, "r" => (int)$newR];
     }
 
-    public static function getRotatedHex($center, $offset, $facing) {
+    public static function getRotatedHex(OffsetCoordinate $center, array $offset, int $facing): OffsetCoordinate {
         // Ensure center is OffsetCoordinate for conversion
         if (!($center instanceof OffsetCoordinate)) {
             $cq = is_array($center) ? $center['q'] : $center->q;

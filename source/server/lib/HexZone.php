@@ -34,7 +34,7 @@ class HexZone
        Lines
        --------------------------------------------------------------------- */
 
-    public static function line(OffsetCoordinate $start, OffsetCoordinate $end) {
+    public static function line(OffsetCoordinate $start, OffsetCoordinate $end): array {
         $startCube = self::offsetToCube($start);
         $endCube   = self::offsetToCube($end);
 
@@ -57,14 +57,14 @@ class HexZone
         return $hexes;
     }
 
-	private static function offsetToCube(OffsetCoordinate $hex) {
+	private static function offsetToCube(OffsetCoordinate $hex): array {
 		$x = $hex->q - ($hex->r + ($hex->r & 1)) / 2;
 		$z = $hex->r;
 		$y = -$x - $z;
 		return array($x, $y, $z);
 	}
 
-    private static function cubeRound($x, $y, $z) {
+    private static function cubeRound(int|float $x, int|float $y, int|float $z): array {
         $rx = self::roundHalfAwayFromZero($x);
         $ry = self::roundHalfAwayFromZero($y);
         $rz = self::roundHalfAwayFromZero($z);
@@ -90,13 +90,13 @@ class HexZone
        -0.5 it is not (-0.49999999999999994 would come out at -1). This is the same form as the JS
        mirror, v < 0 ? -Math.round(-v) : Math.round(v). Measured identical to native round() on 8.4
        and 8.5 and to the client mirror (LIBRARY_UPGRADES_PLAN.md section 2.4). */
-    private static function roundHalfAwayFromZero($x) {
+    private static function roundHalfAwayFromZero(int|float $x): int|float {
         if ($x < 0) return -self::roundHalfAwayFromZero(-$x);
         $f = floor($x);
         return ($x - $f >= 0.5) ? $f + 1 : $f;
     }
 
-	private static function cubeToOffset($cube) {
+	private static function cubeToOffset(array $cube): OffsetCoordinate {
 		$q = $cube[0] + ($cube[2] + ($cube[2] & 1)) / 2;
 		$r = $cube[2];
 		return new OffsetCoordinate($q, $r);

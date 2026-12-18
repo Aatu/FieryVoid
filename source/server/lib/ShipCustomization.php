@@ -32,7 +32,7 @@ class ShipCustomization
     }
 
     /** For tests: the catalog to check against (null: the file again). */
-    public static function setCatalog($catalog)
+    public static function setCatalog($catalog): void
     {
         self::$catalog = $catalog;
     }

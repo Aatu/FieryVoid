@@ -93,7 +93,7 @@ Progress is counted by `php scripts/untyped-count.php` (add `--files` for a per-
     too. The coercion turned int turns into strings silently. Now `int|string`.
   - `getHitSection`, `getHitSectionPos`, `isHitSectionAmbiguousPos` `$turn` typed `int`: numeric strings arrive.
   - `getBearingOnPos($pos)` `array` and `getSystemProtectingFromDamage($pos)` `?array`: OffsetCoordinate arrives
-    (the firing test's hex-targeted modes). Now untyped / `array|OffsetCoordinate|null`.
+    (the firing test's hex-targeted modes). Now `array|OffsetCoordinate` / `array|OffsetCoordinate|null`.
   - `getStructureSystem(int $location)`: an array arrives (some caller passes a location list). Now `int|array`.
   - `getAnalystScanClaim(): array` (batch 1, docblock): returns null. Now untyped.
   - `getDamageMod(): int`, `getHitChanceMod(): int`: floats returned. `calculateCombatValue(): int|float`: a numeric

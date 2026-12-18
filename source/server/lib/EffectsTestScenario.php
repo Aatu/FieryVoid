@@ -311,7 +311,7 @@ class EffectsTestScenario
         return $fireOrder->id;
     }
 
-    private static function damage($ship, $system, $amount, $fireOrderId, $destroyed)
+    private static function damage($ship, $system, $amount, $fireOrderId, $destroyed): void
     {
         static $id = 0;
         $system->setDamage(new DamageEntry(++$id, $ship->id, self::GAME_ID, self::TURN, $system->id,
@@ -339,7 +339,7 @@ class EffectsTestScenario
     }
 
     /** Turns a ship placed by ship() to face another way. */
-    private static function face($ship, $heading)
+    private static function face($ship, $heading): void
     {
         foreach ($ship->movement as $move) {
             $move->heading = $heading;

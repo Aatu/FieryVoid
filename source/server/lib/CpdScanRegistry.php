@@ -65,7 +65,7 @@ class CpdScanRegistry
        no CPD scan this method is never reached and this file is never even read. It also clears the
        gate itself, but DBManager clears that unconditionally too, precisely because it cannot know
        whether this class is loaded. */
-    public static function resetPerLoadState(){
+    public static function resetPerLoadState(): void{
         self::$adaptation = array();
         TacGamedata::$cpdAdaptationPresent = false;
     }
@@ -74,7 +74,7 @@ class CpdScanRegistry
        aggregators, the client publication - is gated on TacGamedata::$cpdAdaptationPresent, so a
        recorded point of adaptation is what makes all of it live. Deliberately not keyed on "is
        there a CPD on a hull": an unfired driver changes nothing and should cost nothing. */
-    public static function record($teamId, $faction, $points){
+    public static function record($teamId, $faction, $points): void{
         if ($teamId === null || $faction === null || $faction === '') return;
         $points = (int)$points;
         if ($points <= 0) return;
@@ -189,7 +189,7 @@ class CpdScanRegistry
        BaseShip::checkIsValidAffectingSystem gates the whole bucket on, and it is what lets
        the four Weapon subclasses in the list (Shield Projector, Flare Generator, Plasma Web,
        Water Caster) answer for themselves. */
-    public static function isShieldSystem($system){
+    public static function isShieldSystem(ShipSystem $system): bool{
         if (!($system instanceof DefensiveSystem)) return false;
         return ($system->getDefensiveType() === self::SHIELD_TYPE);
     }
@@ -222,7 +222,7 @@ class CpdScanRegistry
      * The magnitude is the largest any single team holds against that race - with one Walker
      * fleet in play, which is the only case the rules produce, that is simply its total.
      */
-    public static function applyScanMarkers($gamedata){
+    public static function applyScanMarkers($gamedata): void{
         if (empty(self::$adaptation)) return;
 
         //Largest holding per race, collapsed once rather than per ship.
@@ -257,7 +257,7 @@ class CpdScanRegistry
     /* One system. Idempotent: a second call in the same request must not stack a second
        marker, because ShipSystem::setSystemDataWindow() counts criticals per class and a
        duplicate would read as "(2 x) Scanned by Walkers". */
-    private static function markSystem($ship, $system, $points, $turn){
+    private static function markSystem($ship, $system, $points, $turn): void{
         if (!self::isShieldSystem($system)) return;
         foreach ($system->criticals as $existing){
             if ($existing->phpclass === "ScannedByWalkers") return;

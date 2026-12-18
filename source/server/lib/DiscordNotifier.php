@@ -23,7 +23,7 @@ class DiscordNotifier
     private static $suppressed = array(); // gameid => true; game ended mid-request, never ping
     private static $deadline = null;      // request-level time budget for HTTP calls
 
-    public static function isEnabled()
+    public static function isEnabled(): bool
     {
         global $discord_bot_token, $discord_webhook_url;
         return !empty($discord_bot_token) || !empty($discord_webhook_url);
@@ -32,7 +32,7 @@ class DiscordNotifier
     // Called from DBManager::setPlayerWaitingStatus / setPlayersWaitingStatusInGame.
     // $playerid === 'ALL' means every player in the game. $waiting mirrors the DB
     // column: waiting = 0 <=> the game needs this player's input.
-    public static function recordWaiting($gameid, $playerid, $waiting)
+    public static function recordWaiting(string $gameid, int|string $playerid, bool $waiting): void
     {
         if (!self::isEnabled()) return;
         self::$ops[$gameid][] = array($playerid, !$waiting);
@@ -40,13 +40,13 @@ class DiscordNotifier
 
     // The in-memory gamedata's status can lag a direct DB status write (e.g. the
     // surrender branch in submitTacGamedata) — callers flag such games explicitly.
-    public static function suppressGame($gameid)
+    public static function suppressGame($gameid): void
     {
         self::$suppressed[$gameid] = true;
     }
 
     // Called on transaction rollback paths — state that never committed must not ping.
-    public static function clear()
+    public static function clear(): void
     {
         self::$ops = array();
         self::$suppressed = array();
@@ -55,7 +55,7 @@ class DiscordNotifier
     // Called AFTER endTransaction(false). $gamedata is the request's (post-process/
     // post-advance) in-memory TacGamedata; $triggeringUserid is the submitter or
     // the poller whose request performed the advance — they're online, never pinged.
-    public static function flush($dbManager, $gamedata, $triggeringUserid)
+    public static function flush(DBManager $dbManager, TacGamedata $gamedata, int $triggeringUserid): void
     {
         if (empty(self::$ops) || !self::isEnabled()) return;
         if (!is_object($gamedata)) { self::clear(); return; }

@@ -374,7 +374,7 @@ class ShipCompactor
      * decoded arrays, not on BaseShip instances — json_encode is also what filters out the
      * protected/private properties).
      */
-    public static function compactShipObject($ship)
+    public static function compactShipObject(BaseShip $ship): array
     {
         $arr = json_decode(json_encode($ship, JSON_PARTIAL_OUTPUT_ON_ERROR | JSON_UNESCAPED_UNICODE), true);
         if (!is_array($arr)) return $ship;
@@ -410,7 +410,7 @@ class ShipCompactor
      * Walks $decoded by the keys of $systems: json_encode preserves an array's keys, so the
      * two are the same shape all the way down, nested flight subsystems included.
      */
-    private static function annotateSystems($systems, array &$decoded)
+    private static function annotateSystems(array $systems, array &$decoded): void
     {
         if (!is_array($systems)) return;
 
