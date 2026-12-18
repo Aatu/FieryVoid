@@ -24,6 +24,7 @@ type Any = any;
 import type { DeclaredArea, DraftState, FighterData, ShipSystemData, ShipSystemMethods, WeaponData, WeaponMethods } from '../types/system';
 import type { Ship, ShipBlueprint } from './ship';
 import type { FireOrder } from '../types/entries';
+import { nullAsZero } from '../serverNumbers';
 
 export interface ShipSystem extends ShipSystemData, ShipSystemMethods {
     ship: Ship; // TYPE-ODDITY: in the lobby, the blueprint-built Ship of a ShipBlueprint (set by the constructor)
@@ -399,7 +400,7 @@ export function createShipSystemClasses(): ShipSystemClasses {
             if (!window.mathlib.arrayIsEmpty(this.minDamageArray)) {
                 this.minDamage = this.minDamageArray[this.firingMode];
                 this.data["Damage"] = this.minDamage;
-                if (this.maxDamage > this.minDamage) this.data["Damage"] = this.data["Damage"] + "-" + this.maxDamage;//> minDamage - DK
+                if (nullAsZero(this.maxDamage) > nullAsZero(this.minDamage)) this.data["Damage"] = this.data["Damage"] + "-" + this.maxDamage;//> minDamage - DK
             }
             if (!window.mathlib.arrayIsEmpty(this.priorityArray)) {
                 this.priority = this.priorityArray[this.firingMode];

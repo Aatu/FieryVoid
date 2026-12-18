@@ -27,7 +27,15 @@ import { valuesOf } from '../model/accessors';
  */
 // TYPE-ODDITY: these arrive as `[]` when empty (PHP json_encode of an empty array); indexing that by id gives
 // undefined just as an empty object would, so the client never notices.
+// A PHP array keyed 0..n (a firing mode's figures, a hit chart by location) arrives as a JSON list; indexing it by
+// number reads the same as the object would.
 export type PhpMap<T> = Record<string, T>;
+
+/**
+ * A PHP associative array with named keys (gamedata.rules): an object, or `[]` when it is empty. Typed as the
+ * object; on `[]` every field read is undefined, which the readers take as "not set".
+ */
+export type PhpObject<T> = T;
 
 /** One outer section of a ship (`outerSections[]`): its location, its arc and whether called shots may aim at it. */
 export interface OuterSection {
@@ -130,8 +138,8 @@ export interface ShipData {
     toHitBonus: number;
     offensivebonus: number; // flights only, read in flight branches without a guard
     accelcost: number | null;
-    rollcost: number; // TYPE-ODDITY: null in a few blueprints (8 in the local games); read without a guard (null -> 0 in arithmetic)
-    pivotcost: number; // TYPE-ODDITY: likewise
+    rollcost: number | null; // null on bases and OSATs
+    pivotcost: number | null; // likewise
     turncost: number;
     turndelaycost: number;
     turndelay?: number | null; // flights (FighterFlight::$turndelay; 0 or unset on most). TYPE-ODDITY: ShipInfo renders `turndelay && ...`, so a 0 prints "0"

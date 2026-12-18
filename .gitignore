@@ -27,6 +27,8 @@ nano*
 /tests/client/fixtures/
 # ...and the server's tests, the snapshot tests' recorded games included (tests/server/snapshot/README.md).
 !/tests/server/
+# ...and the wire contract test (tests/wire/README.md); its corpus stays ignored (tests/wire/.gitignore).
+!/tests/wire/
 .claude/*
 # ...except the TypeScript client port's workflow skill (.claude/skills/ts-port); other skills stay local.
 !.claude/skills/

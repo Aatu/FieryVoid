@@ -3,6 +3,7 @@ import type { Ship } from '../ship';
 import type { FireOrder } from '../../types/entries';
 import { legacyPrototype } from '../../legacyCompat';
 import type { ShipSystem } from '../shipSystem';
+import { nullAsZero } from '../../serverNumbers';
 // Port of client/model/weapon/torpedo.js (torpedoes; game and lobby). Every global the legacy file defined is
 // returned by create…Classes(target), in definition order, and published on the page by publish.ts.
 //
@@ -71,7 +72,7 @@ export function createTorpedoClasses(target: Window) {
         	        notes: "Split"	        
         	        };
 
-        		this.maxVariableShots -= fire.shots; 
+        		this.maxVariableShots = nullAsZero(this.maxVariableShots) - fire.shots; 
 
             	return fire as unknown as FireOrder; // TYPE-ODDITY: a client-built order literal, as GravityNet
         	}

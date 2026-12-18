@@ -19,7 +19,9 @@ export interface SysEnhSwapStash {
  *  refit replaces; templates class name => that class's serialised system). `[]` (PHP array()) when the hull has none. */
 export interface SysEnhSwapPreviews {
     mounts?: Record<string, number>;
-    templates?: Record<string, ShipSystemData>;
+    // The blueprint half of a system (the static ship file's serialised system, as the lobby's blueprint systems): only
+    // the fields its class sets; SystemFactory fills the rest when buildSwapSystem builds it.
+    templates?: Record<string, Partial<ShipSystemData>>;
 }
 
 /** A refit or placed officer removed from a ship (systemEnhancements.dropDestroyed, officers.dropUngranted), as describeRemoved names it. */

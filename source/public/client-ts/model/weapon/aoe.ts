@@ -3,6 +3,7 @@ import type { Ship } from '../ship';
 import { legacyPrototype } from '../../legacyCompat';
 import type { FireOrder } from '../../types/entries';
 import type { Offset } from '../hexagon/Offset';
+import { nullAsZero } from '../../serverNumbers';
 // Port of client/model/weapon/aoe.js (area-of-effect weapons and mines; game and lobby). Every global the legacy file defined is
 // returned by create…Classes(target), in definition order, and published on the page by publish.ts.
 //
@@ -482,7 +483,7 @@ export function createAoeClasses(target: Window) {
         		notes: "Split"
         	};
 
-        	this.maxVariableShots = Math.max(0, this.maxVariableShots - fire.shots);
+        	this.maxVariableShots = Math.max(0, nullAsZero(this.maxVariableShots) - fire.shots);
 
         	return [fire] as unknown as FireOrder[]; // TYPE-ODDITY: a client-built order literal, as GravityNet
         }

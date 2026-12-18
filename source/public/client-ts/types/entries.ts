@@ -51,7 +51,7 @@ export interface FireOrder {
     chance?: number; // set by the weapons' calculateHitChange / fire-order set-up
     // TYPE-ODDITY: read without a guard by the molecular, particle and slicer code (weapons that set it); in no local data and
     // written by nothing in the client, so required only by the read.
-    hitmod: number;
+    hitmod?: number; // never on server-built orders (ballistic, ramming): FireOrder has no hitmod
     setDam?: number; // a fixed damage override, read with typeof; written by nothing in the client
     mode?: Any; // TYPE-ODDITY: missile.ts reads `fireOrder.mode`, which no order has (the field is `firingMode`)
     skipAmmoCheck?: boolean;
@@ -126,7 +126,7 @@ export interface DamageEntry {
     damage: number;
     armour: number;
     shields: number;
-    damageclass: string;
+    damageclass: string | null; // DamageEntry::$damageclass is ?string = null on the server
     pubnotes: string;
     destroyed: number | boolean; // 0 / 1 from the database, true / false on entries made by the server this turn
     undestroyed: number | boolean;
