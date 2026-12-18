@@ -1830,7 +1830,7 @@ class EWGraviticTractingRod extends Weapon implements SpecialAbility {
 		parent::setSystemDataWindow($turn);  
     }   
 
-	public function calculateHitBase($gamedata, $fireOrder): void{            
+	public function calculateHitBase(?TacGamedata $gamedata, FireOrder $fireOrder): void{            
         if($fireOrder->damageclass == 'tractingRodMoveHex'){
 				$fireOrder->needed = 100; //always true
 				$fireOrder->updated = true;
@@ -1857,7 +1857,7 @@ class EWGraviticTractingRod extends Weapon implements SpecialAbility {
         }
 	}    
 
-    public function fire($gamedata, $fireOrder): void{   
+    public function fire(TacGamedata $gamedata, FireOrder $fireOrder): void{   
 		if($fireOrder->damageclass == 'tractingRodMoveHex'){		
 			return; //Don't roll targeting shots, to remove them from animations.
 		}else{	                        
@@ -1865,7 +1865,7 @@ class EWGraviticTractingRod extends Weapon implements SpecialAbility {
         }        
     }
 	
-    protected function beforeDamage($target, $shooter, $fireOrder, $pos, $gamedata): void{   
+    protected function beforeDamage(BaseShip $target, BaseShip $shooter, FireOrder $fireOrder, ?OffsetCoordinate $pos, TacGamedata $gamedata): void{   
         if($fireOrder->damageclass == 'gravitic'){ //should only process the grav net's first fireOrder (pertains to actual shot) and then get gravNetPos from 2nd hexTarget order         
             $targetSize = null;
             $shooterSize = null;
@@ -1904,7 +1904,7 @@ class EWGraviticTractingRod extends Weapon implements SpecialAbility {
         }         
     }    
 	
-    public function generateIndividualNotes($gameData, $dbManager): void{ //dbManager is necessary for Initial phase only
+    public function generateIndividualNotes(TacGamedata $gameData, DBManager $dbManager): void{ //dbManager is necessary for Initial phase only
 		$ship = $this->getUnit();
 
         switch($gameData->phase){
@@ -1924,7 +1924,7 @@ class EWGraviticTractingRod extends Weapon implements SpecialAbility {
         }
     }
 
-    public function onIndividualNotesLoaded($gameData): void{     
+    public function onIndividualNotesLoaded(TacGamedata $gameData): void{     
         switch($gameData->phase){
             case 1:
                 $this->moveDistance = "TBD: PreFirePhase"; //set moveDistance back to TBD: PreFirePhase until next prefire phase, then display newly rolled value.
@@ -2432,7 +2432,7 @@ class EWFlakBattery extends Weapon {
         parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
     }
 
-    public function calculateHitBase($gamedata, $fireOrder): void {
+    public function calculateHitBase(?TacGamedata $gamedata, FireOrder $fireOrder): void {
         $this->changeFiringMode($fireOrder->firingMode);
             
         $fireOrder->needed = 100;				

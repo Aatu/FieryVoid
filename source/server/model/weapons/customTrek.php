@@ -1275,7 +1275,7 @@ public bool $canOffLine = true;
 	}
 	
 	//effects that happen in Critical phase (after criticals are rolled) - replenishment from active projectors 
-	public function criticalPhaseEffects($ship, $gamedata): void{
+	public function criticalPhaseEffects(BaseShip $ship, TacGamedata $gamedata): void{
 		
 		parent::criticalPhaseEffects($ship, $gamedata);//Call parent to apply effects like Limpet Bore.
 					
@@ -1513,7 +1513,7 @@ class TrekShieldFtr extends ShipSystem{
 
 
 	//effects that happen in Critical phase (after criticals are rolled) - shield recharge
-	public function criticalPhaseEffects($ship, $gamedata): void{
+	public function criticalPhaseEffects(BaseShip $ship, TacGamedata $gamedata): void{
 		
 		parent::criticalPhaseEffects($ship, $gamedata);//Call parent to apply effects like Limpet Bore.		
 		
@@ -1543,7 +1543,7 @@ class TrekShieldFtr extends ShipSystem{
 	in this case: 
 	 - Firing phase: add information on stored/dissipated energy (every entry separately)
 	*/
-    public function generateIndividualNotes($gameData, $dbManager): void{ //dbManager is necessary for Initial phase only
+    public function generateIndividualNotes(TacGamedata $gameData, DBManager $dbManager): void{ //dbManager is necessary for Initial phase only
 		$ship = $this->getUnit();
 		switch($gameData->phase){
 				case 5: //pre-firing phase - rams and collisions resolve here, and what they cost the projection must persist too (each phase reloads, so unsaved entries are lost)
@@ -1562,7 +1562,7 @@ class TrekShieldFtr extends ShipSystem{
 	here:
 	 - fill $usedCapacityTotal value
 	*/
-	public function onIndividualNotesLoaded($gamedata): void{
+	public function onIndividualNotesLoaded(TacGamedata $gamedata): void{
 		$this->usedCapacityTotal = 0;
 		foreach ($this->individualNotes as $currNote){ //assume ASCENDING sorting 
 			$explodedKey = explode ( ';' , $currNote->notekey ) ;//split into array: [area;value] where area denotes action, value - damage type (typically) 
@@ -2161,7 +2161,7 @@ class CloakingDevice extends ShipSystem implements SpecialAbility{
 		$this->individualNotesTransfer = array(); //empty, just in case
 	}			
 
-    public function generateIndividualNotes($gameData, $dbManager): void{ //dbManager is necessary for Initial phase only
+    public function generateIndividualNotes(TacGamedata $gameData, DBManager $dbManager): void{ //dbManager is necessary for Initial phase only
 		$this->doIndividualNotesTransfer();
 		$ship = $this->getUnit();	
 		
@@ -2194,7 +2194,7 @@ class CloakingDevice extends ShipSystem implements SpecialAbility{
 		}
 	}
 
-		public function onIndividualNotesLoaded($gamedata): void{
+		public function onIndividualNotesLoaded(TacGamedata $gamedata): void{
 			//Sort notes by turn, and then phase so latest detection note is always last.
 			$ship = $this->getUnit();  //GTS
 			$this->sortNotes();
@@ -3517,7 +3517,7 @@ class MicroJumpSystem extends Weapon implements SpecialAbility{
 		return 0;
 	}
 	*/
-	public function calculateHitBase($gamedata, $fireOrder): void
+	public function calculateHitBase(?TacGamedata $gamedata, FireOrder $fireOrder): void
 	{
 		//reduce by distance...
 		$shooter = $gamedata->getShipById($fireOrder->shooterid);
@@ -3537,7 +3537,7 @@ class MicroJumpSystem extends Weapon implements SpecialAbility{
 		$fireOrder->updated = true;
 	}
 	
-    public function fire($gamedata, $fireOrder): void{ 
+    public function fire(TacGamedata $gamedata, FireOrder $fireOrder): void{ 
 
         $ship = $gamedata->getShipById($fireOrder->shooterid); 
 		$shipPos = $ship->getHexPos(); 		
@@ -3898,7 +3898,7 @@ public $name = "TrekShieldProjection";
 	}
 	
 	//effects that happen in Critical phase (after criticals are rolled) - replenishment from active projectors 
-	public function criticalPhaseEffects($ship, $gamedata): void{
+	public function criticalPhaseEffects(BaseShip $ship, TacGamedata $gamedata): void{
 		
 		parent::criticalPhaseEffects($ship, $gamedata);//Call parent to apply effects like Limpet Bore.
 					
@@ -4163,7 +4163,7 @@ class TrekPhaserKellyType7 extends TrekPhaserBase{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function isOverloadingOnTurn($turn = null): bool{
+        public function isOverloadingOnTurn(int|string|null $turn = null): bool{
             return true;
         }
 
@@ -4186,7 +4186,7 @@ class TrekPhaserKellyType7 extends TrekPhaserBase{
         }
 
 
-        public function generateIndividualNotes($gameData, $dbManager): void {
+        public function generateIndividualNotes(TacGamedata $gameData, DBManager $dbManager): void {
             switch($gameData->phase) {
                 case 4: // Post-Firing phase
                     $firingOrders = $this->getFireOrders($gameData->turn); // Get fire orders for this turn
@@ -4266,7 +4266,7 @@ class TrekPhaserKellyType7 extends TrekPhaserBase{
             }
         } // end of function generateIndividualNotes
 		
-        public function onIndividualNotesLoaded($gamedata): void
+        public function onIndividualNotesLoaded(TacGamedata $gamedata): void
         {
             // Process rearrangements made by player					
             foreach ($this->individualNotes as $currNote) {
@@ -4667,7 +4667,7 @@ class TrekPhotonTorpMultiKelly extends Torpedo{
         }//endof calculateLoading()
 
 
-		public function beforeFiringOrderResolution($gamedata): void {
+		public function beforeFiringOrderResolution(TacGamedata $gamedata): void {
 		    $turn = $gamedata->turn; // Assume $turn is accessible from $gamedata
 		    $shipOrders = [];
 		    $fighterOrders = [];
@@ -5001,7 +5001,7 @@ class MicroJumpSystemKelly extends Weapon implements SpecialAbility{
 		return 0;
 	}
 	*/
-	public function calculateHitBase($gamedata, $fireOrder): void
+	public function calculateHitBase(?TacGamedata $gamedata, FireOrder $fireOrder): void
 	{
 		//reduce by distance...
 		$shooter = $gamedata->getShipById($fireOrder->shooterid);
@@ -5021,7 +5021,7 @@ class MicroJumpSystemKelly extends Weapon implements SpecialAbility{
 		$fireOrder->updated = true;
 	}
 	
-    public function fire($gamedata, $fireOrder): void{ 
+    public function fire(TacGamedata $gamedata, FireOrder $fireOrder): void{ 
 
         $ship = $gamedata->getShipById($fireOrder->shooterid); 
 		$shipPos = $ship->getHexPos(); 		

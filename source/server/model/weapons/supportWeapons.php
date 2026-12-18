@@ -126,7 +126,7 @@ class AbbaiShieldProjector extends Weapon implements DefensiveSystem{
 	}	
 
 
-	public function beforeFiringOrderResolution($gamedata): void
+	public function beforeFiringOrderResolution(TacGamedata $gamedata): void
 	{
 	    // Get all firing orders for the current turn
 	    $weaponFiringOrders = $this->getFireOrders($gamedata->turn);
@@ -189,7 +189,7 @@ class AbbaiShieldProjector extends Weapon implements DefensiveSystem{
 	} // end of beforeFiringOrderResolution 
 
 		
-	public function calculateHitBase($gamedata, $fireOrder): void
+	public function calculateHitBase(?TacGamedata $gamedata, FireOrder $fireOrder): void
 	{
 
 		if($this->outOfRange){
@@ -302,7 +302,7 @@ class ShieldReinforcement extends Weapon{
 	}	
 
 
-	public function beforeFiringOrderResolution($gamedata): void
+	public function beforeFiringOrderResolution(TacGamedata $gamedata): void
 	{
 		if($this->isDestroyed($gamedata->turn)) return;
 		if($this->isOfflineOnTurn($gamedata->turn)) return;			
@@ -407,7 +407,7 @@ class ShieldReinforcement extends Weapon{
 
 	}//endof reinforceOwnShields()
 		
-	public function calculateHitBase($gamedata, $fireOrder): void
+	public function calculateHitBase(?TacGamedata $gamedata, FireOrder $fireOrder): void
 	{
 
 		if($this->outOfRange){
@@ -437,7 +437,7 @@ class ShieldReinforcement extends Weapon{
 	}
 	
 		
-    public function generateIndividualNotes($gameData, $dbManager): void{ //dbManager is necessary for Initial phase only
+    public function generateIndividualNotes(TacGamedata $gameData, DBManager $dbManager): void{ //dbManager is necessary for Initial phase only
 		$ship = $this->getUnit();
 		switch($gameData->phase){
 					
@@ -466,7 +466,7 @@ class ShieldReinforcement extends Weapon{
 	} //endof function generateIndividualNotes
 	
 
-	public function onIndividualNotesLoaded($gamedata): void
+	public function onIndividualNotesLoaded(TacGamedata $gamedata): void
 	{
 							
 	    foreach ($this->individualNotes as $currNote) {
@@ -582,7 +582,7 @@ class ShadeModulator extends Weapon{
 	}	
 
 
-	public function beforeFiringOrderResolution($gamedata): void
+	public function beforeFiringOrderResolution(TacGamedata $gamedata): void
 	{
 		if ($this->isDestroyed($gamedata->turn)) return;
 		if ($this->isOfflineOnTurn($gamedata->turn)) return;
@@ -679,7 +679,7 @@ class ShadeModulator extends Weapon{
 	} // end of beforeFiringOrderResolution 
 
 		
-	public function calculateHitBase($gamedata, $fireOrder): void
+	public function calculateHitBase(?TacGamedata $gamedata, FireOrder $fireOrder): void
 	{
 		$targetId = $fireOrder->targetid;
 		if (!isset($this->orderThisTurn[$targetId])) return; //Safety
@@ -902,7 +902,7 @@ class TransverseDrive extends Weapon implements SpecialAbility, DefensiveSystem{
 		return 0;
 	}
 
-	public function calculateHitBase($gamedata, $fireOrder): void
+	public function calculateHitBase(?TacGamedata $gamedata, FireOrder $fireOrder): void
 	{
 		//reduce by distance...
 		$shooter = $gamedata->getShipById($fireOrder->shooterid);
@@ -922,7 +922,7 @@ class TransverseDrive extends Weapon implements SpecialAbility, DefensiveSystem{
 		$fireOrder->updated = true;
 	}
 	
-    public function fire($gamedata, $fireOrder): void{ 
+    public function fire(TacGamedata $gamedata, FireOrder $fireOrder): void{ 
 
         $ship = $gamedata->getShipById($fireOrder->shooterid); 
 		$shipPos = $ship->getHexPos(); 		
@@ -1250,7 +1250,7 @@ class TransverseDrive extends Weapon implements SpecialAbility, DefensiveSystem{
 		parent::setSystemDataWindow($turn);     
     }
 
-	public function criticalPhaseEffects($ship, $gamedata): void {	
+	public function criticalPhaseEffects(BaseShip $ship, TacGamedata $gamedata): void {	
 
 		parent::criticalPhaseEffects($ship, $gamedata); // Call parent to apply base effects.
 	
@@ -1475,7 +1475,7 @@ class GraviticAugmenter extends Weapon  implements SpecialAbility{
 		if (isset($parts[2])) $this->rotationAmount    = (int)$parts[2];
 	}
 
-	public function onIndividualNotesLoaded($gamedata): void{
+	public function onIndividualNotesLoaded(TacGamedata $gamedata): void{
 		if ($this->isDestroyed($gamedata->turn)) return;
 		if ($this->isOfflineOnTurn($gamedata->turn)) return;
 		if ($this->stowed) return; //docked with its Orbital - Modes 1 & 2 buffs must not apply while stowed
@@ -1620,7 +1620,7 @@ class GraviticAugmenter extends Weapon  implements SpecialAbility{
 	} //endof doWarriorEnhancement
 
 
-	public function calculateHitBase($gamedata, $fireOrder): void{
+	public function calculateHitBase(?TacGamedata $gamedata, FireOrder $fireOrder): void{
 
 		if ($this->stowed){ //docked with its Orbital - cannot fire (mirrors AntigravityBeam D4 ruling)
 			$fireOrder->needed = 0;
@@ -1679,7 +1679,7 @@ class GraviticAugmenter extends Weapon  implements SpecialAbility{
 		}		
 	}
 
-	public function fire($gamedata, $fireOrder): void{
+	public function fire(TacGamedata $gamedata, FireOrder $fireOrder): void{
 
 		if ($fireOrder->firingMode == 1) {
 			// Matter Weapon enhancement firing modes (auto-hit, no roll)
@@ -1706,7 +1706,7 @@ class GraviticAugmenter extends Weapon  implements SpecialAbility{
 	 * it does 0 damage but damageType is "Standard", so the damage pipeline's standard branch calls
 	 * doDamage() (and thus onDamagedSystem) once even at 0 damage. (A "Raking" damageType would skip
 	 * this - its `while ($damage > 0)` loop never runs at 0 damage.) */
- 	protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder): void{
+ 	protected function onDamagedSystem(BaseShip $ship, ShipSystem $system, int|float $damage, int|float $armour, TacGamedata $gamedata, FireOrder $fireOrder): void{
         if($fireOrder->firingMode != 3) return; //Not gravitic shifting mode.
  		if ($ship->Enormous) return; //No effect on Enormous units
         if ($ship instanceof Mine){
@@ -1847,7 +1847,7 @@ class FlareGenerator extends Weapon implements DefensiveSystem {
         parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
     }
 
-    public function calculateHitBase($gamedata, $fireOrder): void {
+    public function calculateHitBase(?TacGamedata $gamedata, FireOrder $fireOrder): void {
         //Ensure $ballistic is set correctly on the PHP object before the engine
         //checks it. The engine reads $weapon->ballistic directly during firing
         //resolution - without this, Mode 2 fires as a non-ballistic weapon.
@@ -1881,7 +1881,7 @@ class FlareGenerator extends Weapon implements DefensiveSystem {
     //Mode 2: override fire() to apply AoE flash damage to nearby units.
     //Targets the generating ship's own hex. No scatter/dissipation.
     //Triad:Order faction ships (including the generating ship) are immune.	
-    public function fire($gamedata, $fireOrder): void {
+    public function fire(TacGamedata $gamedata, FireOrder $fireOrder): void {
         if ($fireOrder->firingMode != 2) {
             parent::fire($gamedata, $fireOrder);
             return;
@@ -1943,7 +1943,7 @@ class FlareGenerator extends Weapon implements DefensiveSystem {
 
     //Save Mode 2 firing state so getDefensiveHitChangeMod knows to apply range brackets
     //during firing resolution (which happens after Initial Orders phase).
-    public function generateIndividualNotes($gameData, $dbManager): void {
+    public function generateIndividualNotes(TacGamedata $gameData, DBManager $dbManager): void {
         switch ($gameData->phase) {
             case 1: //Initial Orders phase - save if Mode 2 was fired
                 $ship = $this->getUnit();
@@ -1961,7 +1961,7 @@ class FlareGenerator extends Weapon implements DefensiveSystem {
         }
     }
 
-    public function onIndividualNotesLoaded($gamedata): void {
+    public function onIndividualNotesLoaded(TacGamedata $gamedata): void {
         if (!$this->mode2FiredThisTurn) {
             foreach ($this->individualNotes as $note) {
                 if ($note->turn == $gamedata->turn && $note->notekey == 'mode2fired') {

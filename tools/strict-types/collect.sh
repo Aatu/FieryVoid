@@ -6,7 +6,7 @@
 set -e
 REPO=$(pwd)
 OUT=${1:-/tmp/fvtypes/types.json}
-WORK=/tmp/fvtypes
+WORK=${FV_WORK:-/tmp/fvtypes}  # work dir (instrumented copy, dumps)
 [ -d "$REPO/tools/strict-types/vendor/php-parser" ] || { echo "run tools/strict-types/install.sh first (on the host)"; exit 2; }
 php -d memory_limit=-1 "$REPO/tools/strict-types/instrument.php" "$REPO" "$WORK/root"
 rm -rf "$WORK/out" && mkdir -p "$WORK/out"  # made here: parallel steps racing on mkdir() trip the error handler

@@ -8,9 +8,11 @@
  *   - a type comes from observed values only (numeric strings are strings; a float makes it int|float; null makes
  *     it nullable; objects are lifted to the root class of their hierarchy); more than 3 members, or an unknown
  *     kind of value, leaves the member untyped;
- *   - parameters: the method's own calls AND every ancestor declaration must have evidence and be edited in the
- *     same run (a parent left untyped would make a typed child narrower, a fatal error); each declaration gets the
- *     union of its own and its ancestors' evidence, so children are never narrower than parents;
+ *   - parameters: the method's own calls must have evidence, and the nearest ancestor declaration must either be
+ *     typed already or get a type in the same run (a parent left untyped would make a typed child narrower, a fatal
+ *     error); each declaration gets the union of its own evidence and its nearest ancestor's type or planned kinds,
+ *     so children are never narrower than parents (a wider child is legal: contravariance). A declaration is not
+ *     typed when a descendant already typed would not take every member (the child would become narrower);
  *     constructors are exempt (PHP does not check their signatures against the parent's): their own evidence only;
  *   - returns: the method and every override below it must have evidence (or all be void); each gets the union of
  *     its subtree, so children are never wider; a body that can end without a return value is not typed;
@@ -106,9 +108,11 @@ function ancestors(array $classes, string $lc): array
 }
 function descendants(array $children, string $lc): array
 {
+    static $memo = []; // one class tree per run
+    if (isset($memo[$lc])) return $memo[$lc];
     $out = [];
     foreach ($children[$lc] ?? [] as $c) { $out[] = $c; array_push($out, ...descendants($children, $c)); }
-    return $out;
+    return $memo[$lc] = $out;
 }
 /** True when $lc or an ancestor extends/implements something outside source/server that has $method / is unknown. */
 function externalHas(array $classes, string $lc, string $method): bool
@@ -285,7 +289,9 @@ foreach ($classes as $lc => $c) {
     }
 }
 require __DIR__ . '/assign.php';
-for ($pass = 0; $pass < 2; $pass++) { // the second pass infers with the joined evidence (a parameter made int|float by a call site)
+for ($pass = 0; $pass < 2; $pass++) { // the second pass infers with the joined evidence (a parameter made int|float by a call site);
+    // more passes do not converge (batch 11: 4 passes took 4 minutes and spread kinds from unresolved receivers)
+$before = [$fev, $pev];
 $static = new StAssign($classes, $children, $fev, $asts);
 /* What the code shows for sure joins the evidence where there is evidence already (never creates it): a `return
    round(..)` or an argument `$x / 2` makes the member int|float; a property's assigned kinds likewise. */
@@ -305,6 +311,8 @@ foreach ($static->props as $id => $list) {
         foreach ($list as [$kinds]) foreach ($kinds ?? [] as $k => $_) $pev[$pid][$k] ??= 0;
     }
 }
+if ($before === [$fev, $pev]) break;
+if (getenv('ST_PASSES')) fwrite(STDERR, "pass $pass joined more evidence\n");
 }
 if ($check) { require __DIR__ . '/check.php'; exit(0); }
 
@@ -367,6 +375,75 @@ $retPlan = function (string $id) use (&$retPlan, &$retMemo, $decl, $declOf, $cla
     return $type;
 };
 
+/** Kinds of a native type's members (for a typed ancestor's parameter); null when typeFor cannot express it. */
+function stTypeKinds(Node|string $t): ?array
+{
+    $out = [];
+    foreach (explode('|', is_string($t) ? $t : StAssign::typeText($t)) as $m) {
+        if (str_starts_with($m, '?')) { $out['null'] = 1; $m = substr($m, 1); }
+        $l = strtolower(ltrim($m, '\\'));
+        switch ($l) {
+            case 'int': case 'float': case 'string': case 'bool': case 'array': case 'null': $out[$l] = 1; break;
+            case 'false': case 'true': $out['bool'] = 1; break;
+            case 'mixed': case 'object': case 'iterable': case 'callable': case 'self': case 'static': case 'void': case 'never': return null;
+            default: $out[ltrim($m, '\\')] = 1;
+        }
+    }
+    return $out;
+}
+
+/* Parameter $i of a declaration: ['typed', kinds] (typed already), ['new', kinds, type] (typed in this run) or false.
+   The nearest ancestor declaration must be typed or planned (its kinds join this one's: never narrower); a
+   descendant already typed must take every member of the new type. Constructors: own evidence only. */
+$paramMemo = [];
+$paramPlan = function (string $id, int $i) use (&$paramPlan, &$paramMemo, $decl, $declOf, $classes, $children, $isTarget) {
+    if (array_key_exists("$id#$i", $paramMemo)) return $paramMemo["$id#$i"];
+    $paramMemo["$id#$i"] = false;
+    $d = $decl[$id];
+    [$lc, $mlc] = explode('::', $id);
+    $p = $d['node']->params[$i] ?? null;
+    if ($p === null || $p->byRef || $p->variadic) return false;
+    if ($p->type !== null) {
+        $k = stTypeKinds($p->type);
+        return $paramMemo["$id#$i"] = $k === null ? false : ['typed', $k];
+    }
+    $dk = defaultKind($p->default);
+    if ($dk === false || !$isTarget($d['file']) || $d['ev'] === null || $d['abstract'] || $d['iface'] || $d['external']
+        || empty($d['ev']['params'][$i]) || ifaceFamily($classes, $children, $lc, $mlc)) return false;
+    $kinds = [];
+    foreach ($d['ev']['params'][$i] as $k => $n) $kinds[$k] = 1;
+    if ($dk !== null) $kinds[$dk] = 1;
+    if ($mlc !== '__construct') {
+        foreach (ancestors($classes, $lc) as $a) {
+            if ($declOf($a, $mlc) === null) continue;
+            $ap = $paramPlan("$a::$mlc", $i);
+            if ($ap === false) return false;
+            $kinds += $ap[1];
+            break; // the nearest declaration already holds its own ancestors' kinds
+        }
+    }
+    $t = typeFor($classes, $kinds);
+    if ($t === null) return false;
+    $members = stTypeKinds($t);
+    static $typedBelow = []; // "lc::mlc" => descendant declarations with a typed parameter somewhere (computed once)
+    if ($mlc !== '__construct' && !isset($typedBelow[$id])) {
+        $typedBelow[$id] = [];
+        foreach (descendants($children, $lc) as $c) {
+            $cd = $declOf($c, $mlc);
+            if ($cd === null) continue;
+            foreach ($cd['node']->params as $cp) if ($cp->type !== null) { $typedBelow[$id][] = $cd; break; }
+        }
+    }
+    if ($mlc !== '__construct') {
+        foreach ($typedBelow[$id] as $cd) {
+            $cp = $cd['node']->params[$i] ?? null;
+            if ($cp === null || $cp->type === null) continue;
+            foreach (array_keys($members ?? []) as $k) if (!stAccepts($classes, StAssign::typeText($cp->type), $k)) return false;
+        }
+    }
+    return $paramMemo["$id#$i"] = ['new', $kinds, $t];
+};
+
 $edits = []; // file => [[pos, len, text]]
 $stats = ['params' => 0, 'returns' => 0, 'void' => 0, 'props' => 0];
 $report = []; $blockers = []; // "root::$prop" => [[site|null, cause], ...] (ST_BLOCKERS)
@@ -383,23 +460,10 @@ foreach ($decl as $id => $d) {
     /* parameters (a family joined through an own interface: see the family pass below) */
     if ($d['ev'] !== null && !ifaceFamily($classes, $children, $lc, $mlc)) {
         foreach ($m->params as $i => $p) {
-            if ($p->type !== null || $p->byRef || $p->variadic) continue;
-            $dk = defaultKind($p->default);
-            if ($dk === false) continue;
-            $kinds = $d['ev']['params'][$i] ?? [];
-            $ok = (bool)$kinds;
-            foreach ($mlc === '__construct' ? [] : $anc as $a) { // constructors are exempt from signature compatibility: own evidence only
-                $ap = $a['node']->params[$i] ?? null;
-                if (!$isTarget($a['file']) || $a['ev'] === null || $a['abstract'] || $a['iface'] || $a['external']
-                    || $ap === null || $ap->type !== null || $ap->byRef || $ap->variadic || defaultKind($ap->default) === false
-                    || empty($a['ev']['params'][$i])) { $ok = false; break; }
-                foreach ($a['ev']['params'][$i] as $k => $n) $kinds[$k] = 1;
-                if (($adk = defaultKind($ap->default)) !== null) $kinds[$adk] = 1;
-            }
-            if (!$ok) continue;
-            if ($dk !== null) $kinds[$dk] = 1;
-            $t = typeFor($classes, $kinds);
-            if ($t === null) continue;
+            if ($p->type !== null) continue;
+            $plan = $paramPlan($id, $i);
+            if ($plan === false || $plan[0] !== 'new') continue;
+            $t = $plan[2];
             $edits[$d['file']][] = [$p->getStartFilePos(), 0, $t . ' '];
             $stats['params']++;
             $report[] = "param  {$d['node']->name}@{$classes[$lc]['name']} \${$p->var->name}: $t";

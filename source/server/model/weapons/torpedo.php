@@ -196,7 +196,7 @@
         }//endof calculateLoading()
 
 
-		public function beforeFiringOrderResolution($gamedata): void {
+		public function beforeFiringOrderResolution(TacGamedata $gamedata): void {
 		    $turn = $gamedata->turn; // Assume $turn is accessible from $gamedata
 		    $shipOrders = [];
 		    $fighterOrders = [];
@@ -344,7 +344,7 @@
 		one-per-fighter). So merge ALL torpedoes aimed at the same target - ship OR flight - into one
 		fire order, summing shots, and leave calledid = -1 so a flight is hit by the standard Pulse
 		distribution (getHitSystem picks fighters as a normal pulse would).*/
-		public function beforeFiringOrderResolution($gamedata): void {
+		public function beforeFiringOrderResolution(TacGamedata $gamedata): void {
 			$turn = $gamedata->turn;
 			$mergedOrders = [];
 			foreach ($this->fireOrders as $fire) {
@@ -384,7 +384,7 @@
 
 		/*a Heavy Orbital's launcher normally stays OPERATIONAL while docked (with its stowed arcs);
 		this guard only fires if a paired launcher was never given stowed arcs in the blueprint*/
-		public function calculateHitBase($gamedata, $fireOrder): void{
+		public function calculateHitBase(?TacGamedata $gamedata, FireOrder $fireOrder): void{
 			if ($this->stowed && $this->stowedArcStart === null){
 				$fireOrder->needed = 0;
 				$fireOrder->shotshit = 0;

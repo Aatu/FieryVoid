@@ -243,7 +243,7 @@
         //If every gun has been destroyed by GunLost crits, the whole weapon is destroyed.
         //Runs in Pass 2 of the crit phase (after Pass 1 has added all GunLost crits), so two
         //GunLost crits scored the same turn are both seen here.
-        public function criticalPhaseEffects($ship, $gamedata): void{
+        public function criticalPhaseEffects(BaseShip $ship, TacGamedata $gamedata): void{
             parent::criticalPhaseEffects($ship, $gamedata);//Some critical effects like Limpet Bore might destroy weapon in this phase.
 
             if($this->isDestroyed()) return;//already destroyed - also guards replay re-runs from adding a duplicate destroy entry.
@@ -317,7 +317,7 @@
         //If every gun has been destroyed by GunLost crits, the whole weapon is destroyed.
         //Runs in Pass 2 of the crit phase (after Pass 1 has added all GunLost crits), so two
         //GunLost crits scored the same turn are both seen here.
-        public function criticalPhaseEffects($ship, $gamedata): void{
+        public function criticalPhaseEffects(BaseShip $ship, TacGamedata $gamedata): void{
             parent::criticalPhaseEffects($ship, $gamedata);//Some critical effects like Limpet Bore might destroy weapon in this phase.
 
             if($this->isDestroyed()) return;//already destroyed - also guards replay re-runs from adding a duplicate destroy entry.
@@ -554,7 +554,7 @@
         }
  
 
-        public function generateIndividualNotes($gameData, $dbManager): void {
+        public function generateIndividualNotes(TacGamedata $gameData, DBManager $dbManager): void {
             switch($gameData->phase) {
                 case 4: // Post-Firing phase
                     $firingOrders = $this->getFireOrders($gameData->turn); // Get fire orders for this turn
@@ -635,7 +635,7 @@
         } // end of function generateIndividualNotes
 
 
-        public function onIndividualNotesLoaded($gamedata): void
+        public function onIndividualNotesLoaded(TacGamedata $gamedata): void
         {
             // Process rearrangements made by player					
             foreach ($this->individualNotes as $currNote) {
@@ -696,7 +696,7 @@
 			return $strippedSystem;
 		}    
 
-        public function isOverloadingOnTurn($turn = null): bool{
+        public function isOverloadingOnTurn(int|string|null $turn = null): bool{
             return true;
         }  
 
@@ -758,7 +758,7 @@
 		 }
 	}
         
-        public function beforeFiringOrderResolution($gamedata): void{
+        public function beforeFiringOrderResolution(TacGamedata $gamedata): void{
             if(!$this->canSplitShots) return; //Only relevant for split shots.
         
             //Gather all valid fire orders for this turn
@@ -1682,7 +1682,7 @@
 
 		}//end of function Fire
 
-    public function criticalPhaseEffects($ship, $gamedata): void {
+    public function criticalPhaseEffects(BaseShip $ship, TacGamedata $gamedata): void {
             parent::criticalPhaseEffects($ship, $gamedata);//Some critical effects like Limpet Bore might destroy weapon in this phase
 
             if($this->isDestroyed()) return;//Quad Array is destroyed, no further action.
@@ -2596,7 +2596,7 @@ class MinorThoughtPulsar extends LinkedWeapon{
 	}//endof getSpareThrust
 
 
-    public function beforeFiringOrderResolution($gamedata): void{
+    public function beforeFiringOrderResolution(TacGamedata $gamedata): void{
 
       $firingOrders = $this->getFireOrders($gamedata->turn);
     	

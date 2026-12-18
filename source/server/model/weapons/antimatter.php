@@ -441,7 +441,7 @@ class AntiprotonGun extends AntimatterWeapon{
 			$this->data["Special"] .= 'Unreliable.  Deals 2 damage to own ship every time it fires.';
         }		
 
-		public function criticalPhaseEffects($ship, $gamedata): void{
+		public function criticalPhaseEffects(BaseShip $ship, TacGamedata $gamedata): void{
 			parent::criticalPhaseEffects($ship, $gamedata);
 
 			//Unreliable: if this cannon fired this turn, the firing shuttle (the Fighter
@@ -622,7 +622,7 @@ class AntiprotonGun extends AntimatterWeapon{
 		
 		
 		//find units in range, create attacks vs them - if this weapon is being fired in Shredder mode, that is!
-		public function beforeFiringOrderResolution($gamedata): void{
+		public function beforeFiringOrderResolution(TacGamedata $gamedata): void{
 			//a new Fire resolution (another game load, or another turn): no unit engaged yet
 			if (AntimatterShredder::$engagedFor === null || AntimatterShredder::$engagedFor->get() !== $gamedata || AntimatterShredder::$engagedTurn !== (int)$gamedata->turn) {
 				AntimatterShredder::$alreadyEngaged = array();
@@ -717,7 +717,7 @@ class AntiprotonGun extends AntimatterWeapon{
 		}//endof function prepareShredderOrders
 
 		
-		public function calculateHitBase($gamedata, $fireOrder): void
+		public function calculateHitBase(?TacGamedata $gamedata, FireOrder $fireOrder): void
 		{
 			$this->changeFiringMode($fireOrder->firingMode);
 			if($this->firingMode ==1) { //Shredder

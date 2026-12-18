@@ -963,7 +963,7 @@ class SuperHeavyMolecularDisruptor extends Raking
             return array('dice' => (int)$matches[1], 'set' => (int)$matches[2]);
         }
 
-        public function beforeFiringOrderResolution($gamedata): void{
+        public function beforeFiringOrderResolution(TacGamedata $gamedata): void{
             $this->damageDice = array();
             $this->setDamage = array();
             $this->guns = 0;

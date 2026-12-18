@@ -98,7 +98,7 @@
         }
 
 
-        public function generateIndividualNotes($gameData, $dbManager): void {
+        public function generateIndividualNotes(TacGamedata $gameData, DBManager $dbManager): void {
             switch($gameData->phase) {
                 case 4: // Post-Firing phase
                     $firingOrders = $this->getFireOrders($gameData->turn); // Get fire orders for this turn
@@ -179,7 +179,7 @@
         } // end of function generateIndividualNotes
 
 
-        public function onIndividualNotesLoaded($gamedata): void
+        public function onIndividualNotesLoaded(TacGamedata $gamedata): void
         {
             // Process rearrangements made by player					
             foreach ($this->individualNotes as $currNote) {
@@ -529,7 +529,7 @@
 
  
 
-            public function generateIndividualNotes($gameData, $dbManager): void {
+            public function generateIndividualNotes(TacGamedata $gameData, DBManager $dbManager): void {
                 switch($gameData->phase) {
                     case 4: // Post-Firing phase
                         $firingOrders = $this->getFireOrders($gameData->turn); // Get fire orders for this turn
@@ -610,7 +610,7 @@
             } // end of function generateIndividualNotes
 
 
-            public function onIndividualNotesLoaded($gamedata): void
+            public function onIndividualNotesLoaded(TacGamedata $gamedata): void
             {
                 // Process rearrangements made by player					
                 foreach ($this->individualNotes as $currNote) {
@@ -745,7 +745,7 @@
         }   
 
 
-        public function generateIndividualNotes($gameData, $dbManager): void {
+        public function generateIndividualNotes(TacGamedata $gameData, DBManager $dbManager): void {
             switch($gameData->phase) {
                 case 4: // Post-Firing phase
                     $firingOrders = $this->getFireOrders($gameData->turn); // Get fire orders for this turn
@@ -826,7 +826,7 @@
         } // end of function generateIndividualNotes
 
 
-        public function onIndividualNotesLoaded($gamedata): void
+        public function onIndividualNotesLoaded(TacGamedata $gamedata): void
         {
             // Process rearrangements made by player					
             foreach ($this->individualNotes as $currNote) {
@@ -1592,7 +1592,7 @@ class LaserAccelerator extends Laser{
         }   
 
 
-        public function generateIndividualNotes($gameData, $dbManager): void {
+        public function generateIndividualNotes(TacGamedata $gameData, DBManager $dbManager): void {
             switch($gameData->phase) {
                 case 4: // Post-Firing phase
                     $firingOrders = $this->getFireOrders($gameData->turn); // Get fire orders for this turn
@@ -1673,7 +1673,7 @@ class LaserAccelerator extends Laser{
         } // end of function generateIndividualNotes
 
 
-        public function onIndividualNotesLoaded($gamedata): void
+        public function onIndividualNotesLoaded(TacGamedata $gamedata): void
         {
             // Process rearrangements made by player					
             foreach ($this->individualNotes as $currNote) {
@@ -1962,7 +1962,7 @@ class PhotonicPrismBeam extends Weapon {
 		}
 	}
 
-	public function calculateHitBase($gamedata, $fireOrder): void {
+	public function calculateHitBase(?TacGamedata $gamedata, FireOrder $fireOrder): void {
 		$this->changeFiringMode($fireOrder->firingMode);
 		$this->alreadyConsidered = true;
 

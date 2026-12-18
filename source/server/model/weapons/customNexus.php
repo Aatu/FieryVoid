@@ -2010,7 +2010,7 @@ class NexusChaffLauncher extends Weapon{
         }
         
 	//hit chance always 100 - so it always hits and is correctly animated
-	public function calculateHitBase($gamedata, $fireOrder): void
+	public function calculateHitBase(?TacGamedata $gamedata, FireOrder $fireOrder): void
 	{
 		$fireOrder->needed = 100; //auto hit!
 		$fireOrder->updated = true;
@@ -2985,7 +2985,7 @@ class NexusShatterGunFtr extends Weapon{
 	    
 	//if fired offensively - make d4 attacks (copies of 1 existing); 
 	//if defensively - make weapon have d4 GUNS (would be temporary, but enough to assign multiple shots for interception)
-	public function beforeFiringOrderResolution($gamedata): void{
+	public function beforeFiringOrderResolution(TacGamedata $gamedata): void{
 		if($this->multiplied==true) return;//shots of this weapon are already multiplied
 		$this->multiplied = true;//shots WILL be multiplied in a moment, mark this
 		//is offensive fire declared?...
@@ -3103,7 +3103,7 @@ class NexusShatterGunFtr extends Weapon{
 	    
 	//if fired offensively - make d6 attacks (copies of 1 existing); 
 	//if defensively - make weapon have d6 GUNS (would be temporary, but enough to assign multiple shots for interception)
-	public function beforeFiringOrderResolution($gamedata): void{
+	public function beforeFiringOrderResolution(TacGamedata $gamedata): void{
 		if($this->multiplied==true) return;//shots of this weapon are already multiplied
 		$this->multiplied = true;//shots WILL be multiplied in a moment, mark this
 		//is offensive fire declared?...
@@ -8339,7 +8339,7 @@ public function getDefensiveDamageMod($target, $shooter, $pos, $turn, $weapon){
 //end Defensive system functions
 
 
-		public function calculateHitBase($gamedata, $fireOrder): void
+		public function calculateHitBase(?TacGamedata $gamedata, FireOrder $fireOrder): void
 		{
 			$this->changeFiringMode($fireOrder->firingMode);
 			//	if ($fireOrder->targetid == -1) {				
@@ -8360,7 +8360,7 @@ public function getDefensiveDamageMod($target, $shooter, $pos, $turn, $weapon){
 		}		
 		
 		
-	public function fire($gamedata, $fireOrder): void{
+	public function fire(TacGamedata $gamedata, FireOrder $fireOrder): void{
 							
 		switch($this->firingMode){
 			case 1:	
@@ -9276,7 +9276,7 @@ class NexusSandCaster extends Weapon{
 			$this->data["Special"] .= "<br>Can intercept uninterceptable weapons at 50% effectiveness.";			
 	}
 
-	public function calculateHitBase($gamedata, $fireOrder): void{
+	public function calculateHitBase(?TacGamedata $gamedata, FireOrder $fireOrder): void{
 			$this->changeFiringMode($fireOrder->firingMode);  //needs to be outside the switch routine
 
 			switch($this->firingMode){

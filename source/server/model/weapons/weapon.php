@@ -837,7 +837,7 @@ class Weapon extends ShipSystem
         $this->changeFiringMode($this->firingMode);
     } //endof function effectCriticals
 
-    public function criticalPhaseEffects($ship, $gamedata)
+    public function criticalPhaseEffects(BaseShip $ship, TacGamedata $gamedata)
     {
         parent::criticalPhaseEffects($ship, $gamedata);
         //Deliberately OUTSIDE the parent's isDestroyed() early return: the turret mount was hit even
@@ -1135,7 +1135,7 @@ class Weapon extends ShipSystem
         parent::setSystemDataWindow($turn);
     }
 
-    public function onAdvancingGamedata($ship, $gamedata): void
+    public function onAdvancingGamedata(BaseShip $ship, TacGamedata $gamedata): void
     {
         $data = $this->calculateLoading($gamedata);
         //OFFICERS_PLAN.md Stage 10 - a weapon an officer reloads faster starts the new turn one turn further on
@@ -1162,7 +1162,7 @@ class Weapon extends ShipSystem
     }
 
 
-    public function setSystemData($data, $subsystem): void
+    public function setSystemData(string $data, ?int $subsystem): void
     {
         $array = json_decode($data, true);
         if (!is_array($array))
@@ -1204,7 +1204,7 @@ class Weapon extends ShipSystem
         }
     }
 
-    public function setInitialSystemData($ship): void
+    public function setInitialSystemData(BaseShip $ship): void
     {
         $data = $this->getStartLoadingForShip($ship);
         if ($data)
@@ -1479,7 +1479,7 @@ public function getFullStartLoading(): WeaponLoading
 	} //endof function getLoadingBeforeCurrentShot
 	*/
 	
-    public function beforeTurn($ship, $turn, $phase): void
+    public function beforeTurn(BaseShip $ship, int|string $turn, int $phase): void
     {
         parent::beforeTurn($ship, $turn, $phase);
     }

@@ -501,7 +501,7 @@ class QuadPulsar extends Pulse{
             $this->data["Special"] .= "<br>No called shot penalty against fighters.";            
         }
 
-	public function calculateHitBase($gamedata, $fireOrder): void{
+	public function calculateHitBase(?TacGamedata $gamedata, FireOrder $fireOrder): void{
 
 		$target = $gamedata->getShipById($fireOrder->targetid);        
         if($fireOrder->calledid !== -1 && $target instanceof FighterFlight) $this->calledShotMod = 0; //If called shot on fighter, 0 called shot mod.
@@ -579,7 +579,7 @@ class QuadPulsar extends Pulse{
 	    
 	//if fired offensively - make d6 attacks (copies of 1 existing); 
 	//if defensively - make weapon have d6 GUNS (would be temporary, but enough to assign multiple shots for interception)
-	public function beforeFiringOrderResolution($gamedata): void{
+	public function beforeFiringOrderResolution(TacGamedata $gamedata): void{
 		if($this->multiplied==true) return;//shots of this weapon are already multiplied
 		$this->multiplied = true;//shots WILL be multiplied in a moment, mark this
 		//is offensive fire declared?...
@@ -672,7 +672,7 @@ class LightScattergun extends ScatterGun{
     
 	//if fired offensively - make d3 attacks (copies of 1 existing); 
 	//if defensively - make weapon have d3 GUNS (would be temporary, but enough to assign multiple shots for interception)
-	public function beforeFiringOrderResolution($gamedata): void{
+	public function beforeFiringOrderResolution(TacGamedata $gamedata): void{
 		if($this->multiplied==true) return;//shots of this weapon are already multiplied
 		$this->multiplied = true;//shots WILL be multiplied in a moment, mark this
 		//is offensive fire declared?...
@@ -1543,7 +1543,7 @@ class ChromaticPulseDriver extends Pulse {
        ⚠️ notekey and notekey_human are varchar(40) and an overflow is a fatal that aborts the whole
        player submission (plan trap 4). Truncating collides with nothing that matters: the same
        truncated form is what onIndividualNotesLoaded uses as the registry key. */
-    public function generateIndividualNotes($gameData, $dbManager): void{
+    public function generateIndividualNotes(TacGamedata $gameData, DBManager $dbManager): void{
         if (empty($this->pendingScans)) return;
 
         $ship = $this->getUnit();
@@ -1573,7 +1573,7 @@ class ChromaticPulseDriver extends Pulse {
        Adjust Ship Systems segment, not in the firing that produced it.
        A destroyed scanner keeps its notes and its team keeps the knowledge - the adaptation was
        learned by the fleet, not stored in the hull. */
-    public function onIndividualNotesLoaded($gamedata): void{
+    public function onIndividualNotesLoaded(TacGamedata $gamedata): void{
         //Cheapest possible exit for a driver that has never scanned - which is most of them, and all
         //of them on turn 1. Before getUnit(), deliberately.
         if (empty($this->individualNotes)) return;

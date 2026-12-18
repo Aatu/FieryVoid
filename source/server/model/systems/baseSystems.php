@@ -129,7 +129,7 @@ class Stealth extends ShipSystem implements SpecialAbility{
     }
 
 
-	public function generateIndividualNotes($gameData, $dbManager): void{ //dbManager is necessary for Initial phase only
+	public function generateIndividualNotes(TacGamedata $gameData, DBManager $dbManager): void{ //dbManager is necessary for Initial phase only
         $ship = $this->getUnit();
 		if ($ship instanceof FighterFlight) return; //Fighter units don't need notes, they can't be invisible/detected.
 		if($ship->isDestroyed()) return; //No point generating new notes if ship destroyed.
@@ -174,7 +174,7 @@ class Stealth extends ShipSystem implements SpecialAbility{
     } //endof function generateIndividualNotes	
  	
 
-	public function onIndividualNotesLoaded($gamedata): void{
+	public function onIndividualNotesLoaded(TacGamedata $gamedata): void{
 		//Sort notes by turn, and then phase so latest detection note is always last.
 		$this->sortNotes();
 		if (!is_array($this->detectedNew)) $this->detectedNew = array();
@@ -501,7 +501,7 @@ class MineStealth extends ShipSystem implements SpecialAbility{
     }
 
 
-	public function generateIndividualNotes($gameData, $dbManager): void{ //dbManager is necessary for Initial phase only
+	public function generateIndividualNotes(TacGamedata $gameData, DBManager $dbManager): void{ //dbManager is necessary for Initial phase only
         $mine = $this->getUnit();
 		if (!$mine instanceof Mine) return; //This system is for mines only!
 		if($mine->isDestroyed()) return; //No point generating new notes if ship destroyed.
@@ -589,7 +589,7 @@ class MineStealth extends ShipSystem implements SpecialAbility{
     } //endof function generateIndividualNotes	
  	
 
-	public function onIndividualNotesLoaded($gamedata): void{
+	public function onIndividualNotesLoaded(TacGamedata $gamedata): void{
 		//Sort notes by turn, and then phase so latest detection note is always last.
 		$this->sortNotes();
 		$mine = $this->getUnit();
@@ -885,7 +885,7 @@ class MineStealth extends ShipSystem implements SpecialAbility{
 	}		
 
 
-	public function criticalPhaseEffects($ship, $gamedata): void {	
+	public function criticalPhaseEffects(BaseShip $ship, TacGamedata $gamedata): void {	
 		parent::criticalPhaseEffects($ship, $gamedata); // Call parent to apply base effects.
 
 	}//endof function criticalPhaseEffects
@@ -1113,7 +1113,7 @@ class EMShield extends Shield implements DefensiveSystem{
     /* POST-side rebuild (process()): the submitter's own non-advanced unit, in the two phases that take it. This
        rebuilt shield has no notes loaded (arch_post_side_ship_reconstruction), so the state it changes FROM is read
        off the server's own load of the same shield - and only a change is written. */
-    public function generateIndividualNotes($gameData, $dbManager): void{
+    public function generateIndividualNotes(TacGamedata $gameData, DBManager $dbManager): void{
         parent::generateIndividualNotes($gameData, $dbManager);
         if (!TacGamedata::$emStormPresent) return;
         $phase = (int)$gameData->phase;
@@ -1134,7 +1134,7 @@ class EMShield extends Shield implements DefensiveSystem{
             $ship->id, $this->id, EMStorm::NOTE_KEY, $wanted ? "Storm Defence declared" : "Storm Defence withdrawn", $wanted ? 1 : 0);
     }
 
-    public function onIndividualNotesLoaded($gamedata): void{
+    public function onIndividualNotesLoaded(TacGamedata $gamedata): void{
         if (TacGamedata::$emStormPresent){
             foreach ($this->individualNotes as $currNote){
                 if ($currNote->notekey == EMStorm::NOTE_KEY){
@@ -1245,7 +1245,7 @@ class Reactor extends ShipSystem implements SpecialAbility {
         }
         return $strippedSystem;
     }
-    public function addCritical($shipid, $phpclass, $gamedata): void {
+    public function addCritical(int $shipid, string $phpclass, TacGamedata $gamedata): void {
         if(strcmp($phpclass, "ForcedOfflineOneTurn") == 0){
             // This is the reactor. If it takes a ForcedOffLineForOneTurn,
             // propagate this crit to all systems that can be shut down.
@@ -1319,7 +1319,7 @@ class Reactor extends ShipSystem implements SpecialAbility {
 		}
 	}	
 	
-	public function criticalPhaseEffects($ship, $gamedata): void {	
+	public function criticalPhaseEffects(BaseShip $ship, TacGamedata $gamedata): void {	
 	
 		parent::criticalPhaseEffects($ship, $gamedata);//Call parent to apply effects like Limpet Bore.		
 		
@@ -1768,7 +1768,7 @@ class Engine extends ShipSystem implements SpecialAbility {
        critical away again (the Chameleon suite's 'firing' checkpoint makes the same argument).
        process() also calls this, on POST-side ships, in other phases; $advEngWatched is false there
        anyway. */
-    public function generateIndividualNotes($gamedata, $dbManager): void{
+    public function generateIndividualNotes(TacGamedata $gamedata, DBManager $dbManager): void{
         parent::generateIndividualNotes($gamedata, $dbManager);
 
         if ((int)$gamedata->phase !== 4) return;
@@ -1789,7 +1789,7 @@ class Engine extends ShipSystem implements SpecialAbility {
 
     /* Notes load with turn <= the turn being viewed, so a replay of an earlier turn shows the module
        as it was then. */
-    public function onIndividualNotesLoaded($gamedata): void{
+    public function onIndividualNotesLoaded(TacGamedata $gamedata): void{
         foreach ($this->individualNotes as $note){
             if ($note->notekey == 'AdvEngLost') $this->advEngLostNote = true;
         }
@@ -1853,7 +1853,7 @@ class Engine extends ShipSystem implements SpecialAbility {
 		return $boostLevel;
 	}
 */
-	public function criticalPhaseEffects($ship, $gamedata): void {
+	public function criticalPhaseEffects(BaseShip $ship, TacGamedata $gamedata): void {
 		
 		parent::criticalPhaseEffects($ship, $gamedata);//Call parent to apply effects like Limpet Bore.		
 
@@ -2022,7 +2022,7 @@ class MindriderEngine extends Engine implements SpecialAbility{
 	}
 	
 		
-    public function generateIndividualNotes($gameData, $dbManager): void{ //dbManager is necessary for Initial phase only
+    public function generateIndividualNotes(TacGamedata $gameData, DBManager $dbManager): void{ //dbManager is necessary for Initial phase only
 		$ship = $this->getUnit();
 		switch($gameData->phase){
 					
@@ -2053,7 +2053,7 @@ class MindriderEngine extends Engine implements SpecialAbility{
 	} //endof function generateIndividualNotes
 	
 
-	public function onIndividualNotesLoaded($gamedata): void
+	public function onIndividualNotesLoaded(TacGamedata $gamedata): void
 	{
 
 		$ship = $this->getUnit();
@@ -2302,7 +2302,7 @@ class Scanner extends ShipSystem implements SpecialAbility{ //on its own Scanner
         $this->data["Special"] .= 'Damage sustained by Hyach sensors is halved for purposes of critical rolls.';
     }
 
-	public function testCritical($ship, $gamedata, $crits, $add=0){ 
+	public function testCritical(BaseShip $ship, TacGamedata $gamedata, array $crits, int|float $add=0){ 
 		$hasHyachSensors = $ship->hasSpecialAbility("HyachSensors");
 		$damageBonus = 0;
 		if( $hasHyachSensors){
@@ -2345,7 +2345,7 @@ class Scanner extends ShipSystem implements SpecialAbility{ //on its own Scanner
 		return $this->specialAbilityValue;
 	}
 
-	public function criticalPhaseEffects($ship, $gamedata): void {	
+	public function criticalPhaseEffects(BaseShip $ship, TacGamedata $gamedata): void {	
 	
 		parent::criticalPhaseEffects($ship, $gamedata);//Call parent to apply effects like Limpet Bore.		
 		
@@ -2487,7 +2487,7 @@ class ElintScanner extends Scanner implements SpecialAbility{
 	   and isElint() answer false for the turn, and SOEW, SDEW, BDEW, DIST, JAM, Detect Stealth, the x3
 	   stealth detection range and the jump-point opening bonus all follow it with no call-site changes.
 	   Same contract as the parent: nothing at all from a destroyed or offline array. */
-	public function getSpecialAbilityList($list){
+	public function getSpecialAbilityList(array $list){
 		if (!$this->isJealousElint() || $this->isElintOnTurn(TacGamedata::$currentTurn)) {
 			return parent::getSpecialAbilityList($list);
 		}
@@ -2521,7 +2521,7 @@ class ElintScanner extends Scanner implements SpecialAbility{
 	   This is the POST-side rebuild, so it only writes what was asked - but the quota is counted on the
 	   SERVER's own load ($gameData) and enforced per request, first come first served, so a doctored
 	   client cannot designate more than ceil(N/4). Own ships only. */
-	public function generateIndividualNotes($gameData, $dbManager): void{
+	public function generateIndividualNotes(TacGamedata $gameData, DBManager $dbManager): void{
 		if ((int)$gameData->phase !== 1) return;
 		if (!$this->isJealousElint()) return;
 		$transfer = $this->individualNotesTransfer;
@@ -2543,7 +2543,7 @@ class ElintScanner extends Scanner implements SpecialAbility{
 			$ship->id, $this->id, "JealousELINT", "Jealous ELINT designated", $gameData->turn);
 	}
 
-	public function onIndividualNotesLoaded($gamedata): void{
+	public function onIndividualNotesLoaded(TacGamedata $gamedata): void{
 		foreach ($this->individualNotes as $currNote){
 			//notes arrive sorted by turn, so the last designation wins
 			if ($currNote->notekey == 'JealousELINT') $this->jealousElintTurn = (int)$currNote->turn;
@@ -2796,7 +2796,7 @@ class ChameleonSensors extends ElintScanner implements SpecialAbility{
 		if (!in_array($teamId, $this->revealedTeams, true)) $this->revealedTeams[] = $teamId;
 	}
 
-	public function onIndividualNotesLoaded($gamedata): void{
+	public function onIndividualNotesLoaded(TacGamedata $gamedata): void{
 		$this->sortNotes();
 
 		foreach ($this->individualNotes as $currNote){
@@ -2875,7 +2875,7 @@ class ChameleonSensors extends ElintScanner implements SpecialAbility{
 	  load. This is plan trap 3 biting the one thing the plan said was safe to leave in process().
 	  The reveal checkpoints stay out of here for the same reason - they run from
 	  checkChameleonReveal(), off a real load.*/
-	public function generateIndividualNotes($gameData, $dbManager): void{
+	public function generateIndividualNotes(TacGamedata $gameData, DBManager $dbManager): void{
 		$postShip = $this->getUnit();
 		if ($postShip === null) return;
 		if ($gameData->phase != 1) return;
@@ -3371,7 +3371,7 @@ class AntiquatedScanner extends Scanner {
 		return $this->specialAbilityValue;
 	}
 
-	public function criticalPhaseEffects($ship, $gamedata): void {
+	public function criticalPhaseEffects(BaseShip $ship, TacGamedata $gamedata): void {
 		
 		parent::criticalPhaseEffects($ship, $gamedata);//Call parent to apply effects like Limpet Bore.			
 		
@@ -3495,7 +3495,7 @@ class CnC extends ShipSystem implements SpecialAbility {
 	   Officers::saveAnticipation. Stage 34: an Expert War Leader's wrath or center of glory, picked with his War Leader icon - "wrath:<unit id>" /
 	   "glory:<unit id>", Officers::saveWarLeaderPick. Stage 37: a Lucky Captain's Firing-phase feat, armed from his menu - "luck:<ability>",
 	   Officers::saveLuckyArm. */
-	public function saveFirePhaseDeclaration($gamedata, $dbManager): void{
+	public function saveFirePhaseDeclaration(TacGamedata $gamedata, DBManager $dbManager): void{
 		$transfer = $this->individualNotesTransfer;
 		if (!is_array($transfer)) return;
 		$speech = in_array('speech', $transfer, true);
@@ -3518,7 +3518,7 @@ class CnC extends ShipSystem implements SpecialAbility {
 	   nominated ship's C&C. This is the POST-side rebuild, so it only writes what was asked; whether the
 	   partner is legal is judged when the note is applied, on the real load. Own ships only, and the
 	   first nomination of a fleet in a request wins. */
-	public function generateIndividualNotes($gameData, $dbManager): void{
+	public function generateIndividualNotes(TacGamedata $gameData, DBManager $dbManager): void{
 		if ((int)$gameData->phase !== 1) return;
 		if (!$this->isTriadNode()) return;
 		$transfer = $this->individualNotesTransfer;
@@ -3659,7 +3659,7 @@ class CnC extends ShipSystem implements SpecialAbility {
 		}
 	}
 	
-	public function criticalPhaseEffects($ship, $gamedata): void {
+	public function criticalPhaseEffects(BaseShip $ship, TacGamedata $gamedata): void {
 			
 		parent::criticalPhaseEffects($ship, $gamedata);//Call parent to apply effects like Limpet Bore.			
 
@@ -3805,7 +3805,7 @@ class CnC extends ShipSystem implements SpecialAbility {
             return $strippedSystem;
         }
 
-	public function onIndividualNotesLoaded($gamedata): void {
+	public function onIndividualNotesLoaded(TacGamedata $gamedata): void {
 		//parent::onIndividualNotesLoaded($gamedata);
 		$ship = $this->getUnit();
 		
@@ -5668,7 +5668,7 @@ class FighterRail extends Hangar{
 		parent::__construct($armour, $maxhealth, $output, $direction, $hangarType);
     }
 
-    public function onIndividualNotesLoaded($gamedata): void{
+    public function onIndividualNotesLoaded(TacGamedata $gamedata): void{
         //Read the railCritRoll note(s) BEFORE the parent clears $individualNotes.
         //Keep the value for the current turn (the latest, by id, if duplicated)
         //so onRailStructureDamage can reuse the stored roll on a replay scrub.
@@ -5953,7 +5953,7 @@ class DockingBay extends Hangar{
         return $ids;
     }
 
-    public function onIndividualNotesLoaded($gamedata): void{
+    public function onIndividualNotesLoaded(TacGamedata $gamedata): void{
         //Read this bay's own keys FIRST - the parent empties $this->individualNotes when it is done.
         //Same chronological sort the parent uses (ids are monotonic; phase numbers are not).
         $notes = $this->individualNotes;
@@ -6013,7 +6013,7 @@ class DockingBay extends Hangar{
         }
     }
 
-    public function generateIndividualNotes($gamedata, $dbManager): void{
+    public function generateIndividualNotes(TacGamedata $gamedata, DBManager $dbManager): void{
         $ship = $this->getUnit();
         $placed = $ship && $ship->getTurnPlaced($gamedata) <= $gamedata->turn;
         if ($placed && !$ship->isDestroyed() && HangarOps::isFlowEnabled($gamedata->id)){
@@ -10962,7 +10962,7 @@ class JumpEngine extends Weapon{
 	 * The vortex itself is closed by closeExpiredVortices, which runs after setCriticals and reads
 	 * the destruction this may have caused as its 'holder destroyed' condition. On the OPENING turn
 	 * that gives closeTurn == openTurn, i.e. a vortex that never forms - which is the rule. */
-	public function criticalPhaseEffects($ship, $gamedata): void
+	public function criticalPhaseEffects(BaseShip $ship, TacGamedata $gamedata): void
 	{
 		parent::criticalPhaseEffects($ship, $gamedata);
 
@@ -11334,13 +11334,13 @@ class JumpEngine extends Weapon{
         $this->data["Signal range"] = $this->range;
     }
 
-	public function calculateHitBase($gamedata, $fireOrder): void
+	public function calculateHitBase(?TacGamedata $gamedata, FireOrder $fireOrder): void
 		{
 			$fireOrder->needed = 100; //always true
 			$fireOrder->updated = true;			
 		}              
 
-    public function fire($gamedata, $fireOrder): void
+    public function fire(TacGamedata $gamedata, FireOrder $fireOrder): void
     {
 	        $fireOrder->rolled = 0; //To prevent animationa nd dispaly in Comabt Log 
 	}	
@@ -11967,7 +11967,7 @@ class KirishiacOrbital extends ShipSystem{
 		$this->individualNotesTransfer = array(); //empty, just in case
 	}
 
-	public function generateIndividualNotes($gameData, $dbManager): void{ //dbManager kept for signature compatibility
+	public function generateIndividualNotes(TacGamedata $gameData, DBManager $dbManager): void{ //dbManager kept for signature compatibility
 		$this->doIndividualNotesTransfer();
 		$ship = $this->getUnit();
 
@@ -12023,7 +12023,7 @@ class KirishiacOrbital extends ShipSystem{
 		}
 	}
 
-	public function onIndividualNotesLoaded($gamedata): void{
+	public function onIndividualNotesLoaded(TacGamedata $gamedata): void{
 		$this->sortNotes(); //query already orders by turn/phase - defensive
 		$ordered = false; //orbitals are deployed unless noted otherwise
 		$effective = false;
@@ -12237,7 +12237,7 @@ class KirishiacHeavyOrbital extends KirishiacOrbital{
 		if ($this->attachedSelfRepair !== null) $this->attachedSelfRepair->structureHomeLocation = $location;
 	}
 
-	public function onIndividualNotesLoaded($gamedata): void{
+	public function onIndividualNotesLoaded(TacGamedata $gamedata): void{
 		parent::onIndividualNotesLoaded($gamedata);
 		//Reachability model (rules 2026-07-09):
 		//  DEPLOYED - the orbital, its weapon and its own attached Self Repair are OUT of the mother
@@ -12456,7 +12456,7 @@ class KirishiacElintModule extends ShipSystem implements SpecialAbility{
 		return $this->specialAbilityValue;
 	}
 
-	public function onIndividualNotesLoaded($gamedata): void{
+	public function onIndividualNotesLoaded(TacGamedata $gamedata): void{
 		foreach ($this->individualNotes as $note){
 			if ($note->notekey === 'ElintLost' && (int)$note->turn === (int)$gamedata->turn) $this->elintLostThisTurn += (int)$note->notevalue;
 		}
@@ -13162,7 +13162,7 @@ class HyachComputer extends ShipSystem implements SpecialAbility{
 	in this case: 
 	 - Initial phase: check setting changes made by user, convert to notes.
 	*/
-    public function generateIndividualNotes($gameData, $dbManager): void{ //dbManager is necessary for Initial phase only
+    public function generateIndividualNotes(TacGamedata $gameData, DBManager $dbManager): void{ //dbManager is necessary for Initial phase only
 		$ship = $this->getUnit();
 		switch($gameData->phase){
 						
@@ -13199,7 +13199,7 @@ class HyachComputer extends ShipSystem implements SpecialAbility{
 	} //endof function generateIndividualNotes
 	
 
-public function onIndividualNotesLoaded($gamedata): void
+public function onIndividualNotesLoaded(TacGamedata $gamedata): void
 {
 	$firingId = -1;
 	switch($gamedata->phase){
@@ -13497,7 +13497,7 @@ class HyachSpecialists extends ShipSystem implements SpecialAbility{
 
 //	 this method generates additional non-standard informaction in the form of individual system notes in this case: 
 //	 - Initial phase: check setting changes made by user, convert to notes	
-    public function generateIndividualNotes($gameData, $dbManager): void{ //dbManager is necessary for Initial phase only
+    public function generateIndividualNotes(TacGamedata $gameData, DBManager $dbManager): void{ //dbManager is necessary for Initial phase only
 		$this->doIndividualNotesTransfer();
 		$ship = $this->getUnit();	
 		
@@ -13559,7 +13559,7 @@ class HyachSpecialists extends ShipSystem implements SpecialAbility{
 	} //endof function generateIndividualNotes
 	
 //	act on notes just loaded - to be redefined by systems as necessary - fill $allocation table
-	public function onIndividualNotesLoaded($gamedata): void{
+	public function onIndividualNotesLoaded(TacGamedata $gamedata): void{
 		foreach ($this->individualNotes as $currNote){ //assume ASCENDING sorting - so enact all changes as is
 			$explodedKey = explode ( ';' , $currNote->notekey ) ;//split into array: [area;value] where area denotes action, value - damage type (typically) 
 			
@@ -14504,7 +14504,7 @@ class DiffuserTendrilFtr extends DiffuserTendril{
 	in this case: 
 	 - Firing phase: add information on stored/dissipated energy (every entry separately)
 	*/
-    public function generateIndividualNotes($gameData, $dbManager): void{ //dbManager is necessary for Initial phase only
+    public function generateIndividualNotes(TacGamedata $gameData, DBManager $dbManager): void{ //dbManager is necessary for Initial phase only
 		$ship = $this->getUnit();
 		switch($gameData->phase){
 				case 5: //pre-firing phase - rams and collisions resolve here, and what they cost the tendril must persist too (each phase reloads, so unsaved entries are lost)
@@ -14523,7 +14523,7 @@ class DiffuserTendrilFtr extends DiffuserTendril{
 	here:
 	 - fill $usedCapacityTotal value
 	*/
-	public function onIndividualNotesLoaded($gamedata): void{
+	public function onIndividualNotesLoaded(TacGamedata $gamedata): void{
 		$this->usedCapacityTotal = 0;
 		foreach ($this->individualNotes as $currNote){ //assume ASCENDING sorting 
 			$explodedKey = explode ( ';' , $currNote->notekey ) ;//split into array: [area;value] where area denotes action, value - damage type (typically) 
@@ -15552,7 +15552,7 @@ class ShadowPilot extends CnC{
 	}
 	
 	
-	public function criticalPhaseEffects($ship, $gamedata): void
+	public function criticalPhaseEffects(BaseShip $ship, TacGamedata $gamedata): void
     { 
     
     	parent::criticalPhaseEffects($ship, $gamedata);//Call parent to apply effects like Limpet Bore (altho this would never effect AA ships, but other effects added later might....
@@ -15690,7 +15690,7 @@ class PhasingDrive extends JumpEngine{
 	}
 
 	//destroy ship if damaged while half-phaseing, or while jumping out on a wrecked drive
-	public function criticalPhaseEffects($ship, $gamedata): void
+	public function criticalPhaseEffects(BaseShip $ship, TacGamedata $gamedata): void
     {
 
 		parent::criticalPhaseEffects($ship, $gamedata);//Call parent to apply effects like Limpet Bore.
@@ -16303,7 +16303,7 @@ class FtrPetals extends ShipSystem implements SpecialAbility{
 		$this->individualNotesTransfer = array(); //empty, just in case
 	}			
 
-    public function generateIndividualNotes($gameData, $dbManager): void{ //dbManager is necessary for Initial phase only
+    public function generateIndividualNotes(TacGamedata $gameData, DBManager $dbManager): void{ //dbManager is necessary for Initial phase only
 		$this->doIndividualNotesTransfer();
 		$ship = $this->getUnit();	
 		
@@ -16321,7 +16321,7 @@ class FtrPetals extends ShipSystem implements SpecialAbility{
 		}	
 	}			
 
-	public function onIndividualNotesLoaded($gamedata): void{
+	public function onIndividualNotesLoaded(TacGamedata $gamedata): void{
 		//Sort notes by turn, and then phase so latest detection note is always last.
 		foreach ($this->individualNotes as $currNote){ //Search all notes, they should be process in order so the latest event applies.
 			if($currNote->turn == $gamedata->turn){
@@ -17118,7 +17118,7 @@ class MindriderHangar extends ShipSystem{
 		$this->individualNotesTransfer = array(); //empty, just in case
 	}			
 
-    public function generateIndividualNotes($gameData, $dbManager): void{ //dbManager is necessary for Initial phase only
+    public function generateIndividualNotes(TacGamedata $gameData, DBManager $dbManager): void{ //dbManager is necessary for Initial phase only
 		$this->doIndividualNotesTransfer();
 		$ship = $this->getUnit();	
 		
@@ -17152,7 +17152,7 @@ class MindriderHangar extends ShipSystem{
 		}
 	}
 
-		public function onIndividualNotesLoaded($gamedata): void{
+		public function onIndividualNotesLoaded(TacGamedata $gamedata): void{
 			//Sort notes by turn, and then phase so latest detection note is always last.
 			$this->sortNotes();
 			if (!is_array($this->detectedNew)) $this->detectedNew = array();
@@ -17480,7 +17480,7 @@ class MineControllerDEW extends ShipSystem{
 	    $this->individualNotesTransfer = array(); // Empty, just in case
 	}
 
-    public function generateIndividualNotes($gameData, $dbManager): void{ //dbManager is necessary for Initial phase only
+    public function generateIndividualNotes(TacGamedata $gameData, DBManager $dbManager): void{ //dbManager is necessary for Initial phase only
 		$mine = $this->getUnit();           
 		switch($gameData->phase){
 						
@@ -17513,7 +17513,7 @@ class MineControllerDEW extends ShipSystem{
 	} //endof function generateIndividualNotes
 	
 
-    public function onIndividualNotesLoaded($gamedata): void
+    public function onIndividualNotesLoaded(TacGamedata $gamedata): void
     {
 			$mine = $this->getUnit();
 			// Detect MINE_MULTI before parsing notes so we know which storage shape to populate.
@@ -20177,7 +20177,7 @@ class StructureSelfRepair extends ShipSystem {
 	}
 
     /* Save usedThisTurn to DB. repairOrder is not persisted (resets each turn). */
-	public function generateIndividualNotes($gameData, $dbManager): void
+	public function generateIndividualNotes(TacGamedata $gameData, DBManager $dbManager): void
 	{
 		$ship = $this->getUnit();
 		switch ($gameData->phase) {
@@ -20202,7 +20202,7 @@ class StructureSelfRepair extends ShipSystem {
 	}
 
     /* Reconstruct usedRepairPoints from saved per-turn totals */
-	public function onIndividualNotesLoaded($gamedata): void
+	public function onIndividualNotesLoaded(TacGamedata $gamedata): void
 	{
 		$orderEntries = array();
 		foreach ($this->individualNotes as $currNote) {

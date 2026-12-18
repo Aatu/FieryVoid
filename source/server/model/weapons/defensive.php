@@ -73,7 +73,7 @@
             return $boostLevel;
         }
 
-	    public function beforeFiringOrderResolution($gamedata): void{		
+	    public function beforeFiringOrderResolution(TacGamedata $gamedata): void{		
 		    parent::beforeFiringOrderResolution($gamedata);
 	        if($this->getBoostLevel($gamedata->turn) > 0){
 	            $this->intercept = 0; //If weapon is boosted for Offensive Mode, cannot intercept!      	
@@ -82,7 +82,7 @@
 		} //endof function beforeFiringOrderResolution
   
 		
-		public function calculateHitBase($gamedata, $fireOrder): void
+		public function calculateHitBase(?TacGamedata $gamedata, FireOrder $fireOrder): void
 		{	
 			parent::calculateHitBase($gamedata, $fireOrder);
 
@@ -135,7 +135,7 @@
         public $intercept = 4;
         public $fireControl = array(null, null, null);
 
-	    public function beforeFiringOrderResolution($gamedata): void{		
+	    public function beforeFiringOrderResolution(TacGamedata $gamedata): void{		
 		    parent::beforeFiringOrderResolution($gamedata);
 	        if($this->getBoostLevel($gamedata->turn) > 0){
 	            $this->intercept = 0; //If wepaon is boosted for Offensive Mode, cannot intercept!      	
@@ -209,7 +209,7 @@
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-		public function calculateHitBase($gamedata, $fireOrder): void
+		public function calculateHitBase(?TacGamedata $gamedata, FireOrder $fireOrder): void
 		{	
 			parent::calculateHitBase($gamedata, $fireOrder);
 
@@ -326,7 +326,7 @@
             return $boostLevel;
         }
 	            
-        public function getInterceptRating($turn): int{
+        public function getInterceptRating(int|string $turn): int{
             $ir = 3 + $this->getBoostLevel($turn);
             return $ir;
         }
@@ -783,7 +783,7 @@ class FtrGravShield extends FtrShield{
         $this->individualNotesTransfer = array(); //empty, just in case
     }
 
-    public function generateIndividualNotes($gameData, $dbManager): void{ //dbManager is necessary for Initial phase only
+    public function generateIndividualNotes(TacGamedata $gameData, DBManager $dbManager): void{ //dbManager is necessary for Initial phase only
         $this->doIndividualNotesTransfer();
         $ship = $this->getUnit();
 
@@ -799,7 +799,7 @@ class FtrGravShield extends FtrShield{
         }
     }
 
-    public function onIndividualNotesLoaded($gamedata): void{
+    public function onIndividualNotesLoaded(TacGamedata $gamedata): void{
         //Any note for the current turn means the shield was dropped this turn.
         foreach ($this->individualNotes as $currNote){
             if($currNote->turn == $gamedata->turn){
@@ -834,7 +834,7 @@ class HeavyInterceptorBattery extends InterceptorMkI{
         public $intercept = 4;
         public $fireControl = array(null, null, null); 
 
-	    public function beforeFiringOrderResolution($gamedata): void{		
+	    public function beforeFiringOrderResolution(TacGamedata $gamedata): void{		
 		    parent::beforeFiringOrderResolution($gamedata);
 	        if($this->getBoostLevel($gamedata->turn) > 0){
 	            $this->intercept = 0; //If weapon is boosted for Offensive Mode, cannot intercept!      	
@@ -1004,7 +1004,7 @@ class ThirdspaceShield extends Shield implements DefensiveSystem { //defensive v
 			
 		
 		//decision whether this system can protect from damage - value used only for choosing strongest shield to balance load.
-		public function doesProtectFromDamage($expectedDmg, $systemProtected = null, $damageWasDealt = false, $inflictingShots = 1, $isUnderShield = false, $shooter = null): int|float {	
+		public function doesProtectFromDamage(int|float $expectedDmg, ?ShipSystem $systemProtected = null, int|bool $damageWasDealt = false, int $inflictingShots = 1, bool $isUnderShield = false, ?BaseShip $shooter = null): int|float {	
 			
 			if($isUnderShield) return 0; //shield does not protect from internal damage
 
@@ -1067,7 +1067,7 @@ class ThirdspaceShield extends Shield implements DefensiveSystem { //defensive v
 	}
 	
 		
-    public function generateIndividualNotes($gameData, $dbManager): void{ //dbManager is necessary for Initial phase only
+    public function generateIndividualNotes(TacGamedata $gameData, DBManager $dbManager): void{ //dbManager is necessary for Initial phase only
 		$ship = $this->getUnit();
 		switch($gameData->phase){
 					
@@ -1096,7 +1096,7 @@ class ThirdspaceShield extends Shield implements DefensiveSystem { //defensive v
 	} //endof function generateIndividualNotes
 	
 
-	public function onIndividualNotesLoaded($gamedata): void
+	public function onIndividualNotesLoaded(TacGamedata $gamedata): void
 	{
 		$ship = $this->getUnit();
 		$damageValue = 0;
@@ -1145,7 +1145,7 @@ class ThirdspaceShield extends Shield implements DefensiveSystem { //defensive v
 	 		  
 	}//endof onIndividualNotesLoaded
 
-	public function criticalPhaseEffects($ship, $gamedata): void
+	public function criticalPhaseEffects(BaseShip $ship, TacGamedata $gamedata): void
     { 
 		parent::criticalPhaseEffects($ship, $gamedata);//Call parent to apply effects like Limpet Bore.	    
 		
@@ -1357,7 +1357,7 @@ class ThoughtShield extends Shield implements DefensiveSystem {
 		}//endof checkShieldDeduction		
 		
 		//decision whether this system can protect from damage - value used only for choosing strongest shield to balance load.
-		public function doesProtectFromDamage($expectedDmg, $systemProtected = null, $damageWasDealt = false, $inflictingShots = 1, $isUnderShield = false, $shooter = null): int|float {
+		public function doesProtectFromDamage(int|float $expectedDmg, ?ShipSystem $systemProtected = null, int|bool $damageWasDealt = false, int $inflictingShots = 1, bool $isUnderShield = false, ?BaseShip $shooter = null): int|float {
 			
 			if($isUnderShield) return 0; //shield does not protect from internal damage
 
@@ -1410,7 +1410,7 @@ class ThoughtShield extends Shield implements DefensiveSystem {
 
 
 		//effects that happen in Critical phase (after criticals are rolled) - replenishment from active Generator 
-		public function criticalPhaseEffects($ship, $gamedata): void{
+		public function criticalPhaseEffects(BaseShip $ship, TacGamedata $gamedata): void{
 			
 			parent::criticalPhaseEffects($ship, $gamedata);//Call parent to apply effects like Limpet Bore.
 	
@@ -1465,7 +1465,7 @@ class ThoughtShield extends Shield implements DefensiveSystem {
 	}
 	
 		
-    public function generateIndividualNotes($gameData, $dbManager): void{ //dbManager is necessary for Initial phase only
+    public function generateIndividualNotes(TacGamedata $gameData, DBManager $dbManager): void{ //dbManager is necessary for Initial phase only
 		$ship = $this->getUnit();
 		switch($gameData->phase){
 					
@@ -1494,7 +1494,7 @@ class ThoughtShield extends Shield implements DefensiveSystem {
 	} //endof function generateIndividualNotes
 	
 
-	public function onIndividualNotesLoaded($gamedata): void
+	public function onIndividualNotesLoaded(TacGamedata $gamedata): void
 	{
 		$ship = $this->getUnit();
 		$damageValue = 0;

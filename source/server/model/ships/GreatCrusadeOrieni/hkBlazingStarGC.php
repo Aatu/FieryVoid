@@ -55,7 +55,7 @@ class hkBlazingStarGC extends FighterFlight{
     }//endof function populate
     
     
-    public function getInitiativebonus($gamedata): int{
+    public function getInitiativebonus(TacGamedata $gamedata): int{
         $iniBonus = parent::getInitiativebonus($gamedata);
 		$iniBonus += HkControlNodeOrieni::getIniMod($this->userid,$gamedata, $this); //Applies -50 on Turn 1 if deployed outside hangar.
         return $iniBonus;

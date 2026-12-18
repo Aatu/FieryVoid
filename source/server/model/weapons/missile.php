@@ -651,7 +651,7 @@ class ReloadRack extends Weapon //ShipSystem
 	}	
 	
 	
-	public function criticalPhaseEffects($ship, $gamedata): void{ //add testing for ammo explosion!
+	public function criticalPhaseEffects(BaseShip $ship, TacGamedata $gamedata): void{ //add testing for ammo explosion!
 	
 		parent::criticalPhaseEffects($ship, $gamedata);//Call parent to apply effects like Limpet Bore.
 	
@@ -1481,7 +1481,7 @@ class AmmoMissileRackS extends Weapon{
     }//endof function onDamagedSystem
 
 	
-	public function criticalPhaseEffects($ship, $gamedata): void{ //add testing for ammo explosion!
+	public function criticalPhaseEffects(BaseShip $ship, TacGamedata $gamedata): void{ //add testing for ammo explosion!
 	
 		parent::criticalPhaseEffects($ship, $gamedata);//Call parent to apply effects like Limpet Bore.		
 	
@@ -1563,7 +1563,7 @@ class AmmoMissileRackS extends Weapon{
 			}
 	    }
 	    
-    public function beforeFiringOrderResolution($gamedata): void //For Multiwarhead missile
+    public function beforeFiringOrderResolution(TacGamedata $gamedata): void //For Multiwarhead missile
     {
 	  /*HOMING MISSILE: persist this turn's re-attack orders BEFORE anything resolves, and before
 	    the early return further down. See persistHomingOrders for why it has to be here.*/
@@ -1699,7 +1699,7 @@ class AmmoMissileRackS extends Weapon{
 	}//endof function calculateRangePenalty
 
 
-    public function calculateHitBase($gamedata, $fireOrder): void
+    public function calculateHitBase(?TacGamedata $gamedata, FireOrder $fireOrder): void
     {
          // Check if hextarget as these modes cannot use normal calculateHitBase() function.
         if ($fireOrder->targetid !== -1) {
@@ -1977,7 +1977,7 @@ class AmmoMissileRackS extends Weapon{
 	  ⚠️ THE GUARD IS LOAD-ORDER DEPENDENT AND CORRECT: DBManager::getTacShips calls
 	  getFireOrdersForShips BEFORE getSystemDataForShips, so anything already persisted for this
 	  turn is in $this->fireOrders by the time this runs and cannot be duplicated.*/
-	public function onIndividualNotesLoaded($gamedata): void
+	public function onIndividualNotesLoaded(TacGamedata $gamedata): void
 	{
 		$homing = $this->getHomingAmmo();
 		$lastTurn = (int)$gamedata->turn - 1;
@@ -2069,7 +2069,7 @@ class AmmoMissileRackS extends Weapon{
 	  arrive in phases 1 and 3. Phase 4 exists only inside FireGamePhase::advance, which sets it
 	  before loading server-authoritative gamedata and then runs prepareFiring -> fireWeapons ->
 	  THIS, on the very objects that just resolved.*/
-	public function generateIndividualNotes($gamedata, $dbManager): void
+	public function generateIndividualNotes(TacGamedata $gamedata, DBManager $dbManager): void
 	{
 		parent::generateIndividualNotes($gamedata, $dbManager);
 
@@ -2529,7 +2529,7 @@ class AmmoMissileRackTriad extends AmmoMissileRackS {
         $this->data["Special"] .= "<br>All other modes fire from the magazine at no power cost. Launch range for all modes is doubled.";
     }
 
-    public function calculateHitBase($gamedata, $fireOrder): void {
+    public function calculateHitBase(?TacGamedata $gamedata, FireOrder $fireOrder): void {
         if ($this->boostModeIndex !== null && $fireOrder->firingMode == $this->boostModeIndex) {
             // Bypass AmmoMissileRackS (which draws ammo) — use base Weapon hit calc
             Weapon::calculateHitBase($gamedata, $fireOrder);
@@ -2727,7 +2727,7 @@ class AmmoMissileRackF extends AmmoMissileRackS {
     			}
 		}	
 
-    public function beforeFiringOrderResolution($gamedata): void //Necessary for recalculateFireControl to apply to actual firing results.
+    public function beforeFiringOrderResolution(TacGamedata $gamedata): void //Necessary for recalculateFireControl to apply to actual firing results.
 	    {		
 	        parent::beforeFiringOrderResolution($gamedata);
 			$this->recalculateFireControl();        
@@ -2761,7 +2761,7 @@ class AmmoMissileRackF extends AmmoMissileRackS {
 
 	
 	// This method generates additional non-standard information in the form of individual system notes
-	 public function generateIndividualNotes($gameData, $dbManager): void{ //dbManager is necessary for Initial phase only
+	 public function generateIndividualNotes(TacGamedata $gameData, DBManager $dbManager): void{ //dbManager is necessary for Initial phase only
 			/*⚠️ The parent writes the HOMING MISSILE survival note, and it does it at phase 4 - which
 			  this method's own switch does not handle at all, so the two cannot collide. Without
 			  this call a Homing missile fired from a Class-F rack would simply never come back, on
@@ -2813,7 +2813,7 @@ class AmmoMissileRackF extends AmmoMissileRackS {
 	} //endof function generateIndividualNotes
 	
 	//act on notes just loaded - to be redefined by systems as necessary
-	public function onIndividualNotesLoaded($gamedata): void{
+	public function onIndividualNotesLoaded(TacGamedata $gamedata): void{
 		foreach ($this->individualNotes as $currNote) 
 			if($currNote->turn == $gamedata->turn) if ($currNote->notevalue == 'R'){ //only current round matters!
 			$this->firedInRapidMode = true;			
@@ -2933,7 +2933,7 @@ class BallisticMineLauncher extends AmmoMissileRackS{
 	}   
 
 
-    public function beforeFiringOrderResolution($gamedata): void
+    public function beforeFiringOrderResolution(TacGamedata $gamedata): void
     {
       $firingOrders = $this->getFireOrders($gamedata->turn);
     	
@@ -3078,7 +3078,7 @@ class BallisticMineLauncher extends AmmoMissileRackS{
 	}
 
 
-	public function onIndividualNotesLoaded($gamedata): void{
+	public function onIndividualNotesLoaded(TacGamedata $gamedata): void{
 		foreach ($this->individualNotes as $currNote){ //Search all notes, they should be process in order so the latest event applies.
         	$ship = $gamedata->getShipById($currNote->notekey);		
 			$ship->spawned = $currNote->notevalue; //Update spawned value to turn that mine was created.						
@@ -3179,7 +3179,7 @@ class BallisticMineLauncher extends AmmoMissileRackS{
 	}
 
 	    
-    public function calculateHitBase($gamedata, $fireOrder): void
+    public function calculateHitBase(?TacGamedata $gamedata, FireOrder $fireOrder): void
     {
 		if ($fireOrder->targetid == -1) {				
 			$fireOrder->needed = 100;				

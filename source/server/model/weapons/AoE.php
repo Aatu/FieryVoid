@@ -28,7 +28,7 @@ class AoE extends Weapon
         }
 	
 	
-    public function calculateHitBase($gamedata, $fireOrder): void
+    public function calculateHitBase(?TacGamedata $gamedata, FireOrder $fireOrder): void
     {
         $fireOrder->needed = round(100 - (100 * 0.25 * 0.4)); //chance of not hitting target hex: 25%; chance of dissipating: 40$ of that
         $fireOrder->updated = true;
@@ -352,7 +352,7 @@ class CaptorMine extends Weapon{
 	    $this->individualNotesTransfer = array(); // Empty, just in case
 	}	    
 
-    public function generateIndividualNotes($gameData, $dbManager): void{ //dbManager is necessary for Initial phase only
+    public function generateIndividualNotes(TacGamedata $gameData, DBManager $dbManager): void{ //dbManager is necessary for Initial phase only
 		$ship = $this->getUnit();
            
 		switch($gameData->phase){
@@ -374,7 +374,7 @@ class CaptorMine extends Weapon{
 	} //endof function generateIndividualNotes
 	
 
-    public function onIndividualNotesLoaded($gamedata): void
+    public function onIndividualNotesLoaded(TacGamedata $gamedata): void
     {
         //Otherwise, what were the points set this turn at end of Initial Orders.
         foreach ($this->individualNotes as $currNote) {	    	
@@ -393,7 +393,7 @@ class CaptorMine extends Weapon{
     }//endof onIndividualNotesLoaded
 
 
-    public function beforeFiringOrderResolution($gamedata): void{
+    public function beforeFiringOrderResolution(TacGamedata $gamedata): void{
         
         if($this->isOfflineOnTurn()) return; //Mine weapon deactivated.
 
@@ -668,7 +668,7 @@ class ProximityMine extends Weapon implements SpecialAbility{
 	    $this->individualNotesTransfer = array(); // Empty, just in case
 	}	    
 
-    public function generateIndividualNotes($gameData, $dbManager): void{ //dbManager is necessary for Initial phase only
+    public function generateIndividualNotes(TacGamedata $gameData, DBManager $dbManager): void{ //dbManager is necessary for Initial phase only
 		$ship = $this->getUnit();
            
 		switch($gameData->phase){
@@ -689,7 +689,7 @@ class ProximityMine extends Weapon implements SpecialAbility{
 	} //endof function generateIndividualNotes
 	
 
-    public function onIndividualNotesLoaded($gamedata): void
+    public function onIndividualNotesLoaded(TacGamedata $gamedata): void
     {      
         foreach ($this->individualNotes as $currNote) {	    	
             if ($currNote->notekey === 'potentialTarget') {
@@ -717,7 +717,7 @@ class ProximityMine extends Weapon implements SpecialAbility{
         return false;
     }
 
-    public function beforePreFiringOrderResolution($gamedata): void{
+    public function beforePreFiringOrderResolution(TacGamedata $gamedata): void{
         
         if($this->isOfflineOnTurn()) return; //Mine weapon deactivated.
 
@@ -814,14 +814,14 @@ class ProximityMine extends Weapon implements SpecialAbility{
 		$this->damage[] = $damageEntry;	
     }             
 
-    public function calculateHitBase($gamedata, $fireOrder): void
+    public function calculateHitBase(?TacGamedata $gamedata, FireOrder $fireOrder): void
     {
         $fireOrder->needed = 100; //Always hits if valid target found
         $fireOrder->updated = true;
     }    
 
 
-	public function fire($gamedata, $fireOrder): void{ 
+	public function fire(TacGamedata $gamedata, FireOrder $fireOrder): void{ 
            
         if($fireOrder->damageclass !== 'AutoProximity'){
             if (isset($this->potentialTargets[$fireOrder->targetid])) {             
@@ -1263,7 +1263,7 @@ class EnergyDrainingMine extends AoE {
        75% on target, and 60% of the remaining 25% scatters instead of fizzling. = 90.
        ⚠️ No to-hit modifiers, exactly as AoE::calculateHitBase - a probe's scatter is not a
        gunnery roll, so fire control, range and the EDF penalty all sit this one out. */
-    public function calculateHitBase($gamedata, $fireOrder): void
+    public function calculateHitBase(?TacGamedata $gamedata, FireOrder $fireOrder): void
     {
         $fireOrder->needed = self::ON_TARGET_PCT
                            + (int)round((100 - self::ON_TARGET_PCT) * self::SCATTER_PCT / 100);

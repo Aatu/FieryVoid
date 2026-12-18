@@ -207,7 +207,7 @@ class PlasmaSiegeCannon extends Weapon {
 			$this->data["Special"] .= "<br>Must be speed 0 to fire in Siege Cannon mode.";
 	}
 	
-	public function calculateHitBase($gamedata, $fireOrder): void{ //auto-miss if restrictions not met
+	public function calculateHitBase(?TacGamedata $gamedata, FireOrder $fireOrder): void{ //auto-miss if restrictions not met
 		$this->changeFiringMode($fireOrder->firingMode);  //needs to be outside the switch routine
 		switch($this->firingMode){
 			case 1: //Heavy Plasma Projector, no restrictions
@@ -313,7 +313,7 @@ class PlasmaSiegeCannon extends Weapon {
             $this->data["Special"] .= "This weapon is always in sustained mode.";
 		}
 
-        public function isOverloadingOnTurn($turn = null): bool{
+        public function isOverloadingOnTurn(int|string|null $turn = null): bool{
             return true;
         }
         
@@ -1341,7 +1341,7 @@ class NeutronBlaster extends Weapon{
 	
 	//hit chance calculation is standard - no power drain (unlike the weapon this was based on)
 	//if already combining - do not fire at all (set hit chance at 0, uninterceptable, zero shots)
-	public function calculateHitBase($gamedata, $fireOrder): void{
+	public function calculateHitBase(?TacGamedata $gamedata, FireOrder $fireOrder): void{
 		$this->changeFiringMode($fireOrder->firingMode);
 		$doCalculate = true;
 		$this->alreadyConsidered = true;

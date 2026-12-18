@@ -74,7 +74,7 @@ class MakarVestoran extends LCV{
         ); //end of hit chart
     }
 
-        public function getInitiativebonus($gamedata): int{
+        public function getInitiativebonus(TacGamedata $gamedata): int{
 	    $iniBonus = parent::getInitiativebonus($gamedata);
             //may be boosted by LCV Controller...
 	    $iniBonus += NexusLCVController::getIniBonus($this, $gamedata);

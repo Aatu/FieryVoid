@@ -200,7 +200,12 @@ final class StAssign
                 $f2 = clone $fetch; $f2->name = new Node\Identifier($nm);
                 $t2 = $t;
                 if ($t instanceof Expr\ArrayDimFetch) { $t2 = $f2; } // element write: the array kind is all that matters
-                $this->target($elem ? new Expr\ArrayDimFetch($f2) : $f2, $op, $ctx, $where);
+                $op2 = $op;
+                if ($op instanceof Expr\Assign && self::sameNameCopy($fetch->name, $op->expr) && !$op->expr instanceof Expr\ArrayDimFetch) {
+                    $r2 = clone $op->expr; $r2->name = new Node\Identifier($nm); // `$a->$n = $b->$n` over the list: `$a->x = $b->x`
+                    $op2 = clone $op; $op2->expr = $r2;
+                }
+                $this->target($elem ? new Expr\ArrayDimFetch($f2) : $f2, $op2, $ctx, $where);
             }
             return;
         }

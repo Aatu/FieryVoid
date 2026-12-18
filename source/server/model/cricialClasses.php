@@ -860,7 +860,7 @@ class Sabotage extends Critical{
 	//Used by Breaching Pods to mark when Marines are trying to sabotage a system / wreck havoc.
     public ?string $description = "Marine are sabotaging this system"; 
 	public int|float $repairPriority = 0;//Can't repair.'       
-    function __construct(int $id, int $shipid, int $systemid, string $phpclass, int|string $turn, int $turnend = 0, bool $forInfo = false, ?int $param = null){  	
+    function __construct(int $id, ?int $shipid, ?int $systemid, string $phpclass, int|string $turn, int $turnend = 0, bool $forInfo = false, ?int $param = null){  	
     parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend, true, $param);
     }
 } 
@@ -886,7 +886,7 @@ class CaptureShip extends Critical{
 	//Used by Breaching Pods to mark when Marines are conducting a Rescue mission for scenarios etc
     public ?string $description = "Marines attempting to capture this ship"; 
 	public int|float $repairPriority = 0;//Can't repair.'       
-    function __construct(int $id, int $shipid, int $systemid, string $phpclass, int|string $turn, int $turnend = 0, bool $forInfo = false, ?int $param = null){  	
+    function __construct(int $id, ?int $shipid, int $systemid, string $phpclass, int|string $turn, int $turnend = 0, bool $forInfo = false, ?int $param = null){  	
     parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend, true, $param);
     }
 } 
@@ -904,7 +904,7 @@ class RescueMission extends Critical{
 	//Used by Breaching Pods to mark when Marines are conducting a Rescue mission for scenarios etc
     public ?string $description = "Marines are conducting a rescue mission"; 
 	public int|float $repairPriority = 0;//Can't repair.'       
-    function __construct(int $id, int $shipid, int $systemid, string $phpclass, int|string $turn, int $turnend = 0, bool $forInfo = false, ?int $param = null){  	
+    function __construct(int $id, ?int $shipid, int $systemid, string $phpclass, int|string $turn, int $turnend = 0, bool $forInfo = false, ?int $param = null){  	
     parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend, true, $param);
     }
 } 

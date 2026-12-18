@@ -211,7 +211,7 @@ class CustomMatterStream extends Matter {
         }
  
 
-        public function generateIndividualNotes($gameData, $dbManager): void {
+        public function generateIndividualNotes(TacGamedata $gameData, DBManager $dbManager): void {
             switch($gameData->phase) {
                 case 4: // Post-Firing phase
                     $firingOrders = $this->getFireOrders($gameData->turn); // Get fire orders for this turn
@@ -292,7 +292,7 @@ class CustomMatterStream extends Matter {
         } // end of function generateIndividualNotes
 
 
-        public function onIndividualNotesLoaded($gamedata): void
+        public function onIndividualNotesLoaded(TacGamedata $gamedata): void
         {
             // Process rearrangements made by player					
             foreach ($this->individualNotes as $currNote) {
@@ -353,7 +353,7 @@ class CustomMatterStream extends Matter {
 			return $strippedSystem;
 		}    		
 
-        public function isOverloadingOnTurn($turn = null): bool{
+        public function isOverloadingOnTurn(int|string|null $turn = null): bool{
             return true;
         }
 
@@ -2510,7 +2510,7 @@ class GromeHvyRailgun extends Weapon{
         }
  
 
-        public function generateIndividualNotes($gameData, $dbManager): void {
+        public function generateIndividualNotes(TacGamedata $gameData, DBManager $dbManager): void {
             switch($gameData->phase) {
                 case 4: // Post-Firing phase
                     $firingOrders = $this->getFireOrders($gameData->turn); // Get fire orders for this turn
@@ -2591,7 +2591,7 @@ class GromeHvyRailgun extends Weapon{
         } // end of function generateIndividualNotes
 
 
-        public function onIndividualNotesLoaded($gamedata): void
+        public function onIndividualNotesLoaded(TacGamedata $gamedata): void
         {
             // Process rearrangements made by player					
             foreach ($this->individualNotes as $currNote) {
@@ -2652,7 +2652,7 @@ class GromeHvyRailgun extends Weapon{
 			return $strippedSystem;
 		}    
 
-        public function isOverloadingOnTurn($turn = null): bool{
+        public function isOverloadingOnTurn(int|string|null $turn = null): bool{
             return true;
         }
         
@@ -3216,7 +3216,7 @@ class OrieniFlakArray extends Weapon{
 			$this->data["Special"] .= "<br>Offensive mode can target any unit.";			
 	}
 
-	public function calculateHitBase($gamedata, $fireOrder): void{
+	public function calculateHitBase(?TacGamedata $gamedata, FireOrder $fireOrder): void{
 			$this->changeFiringMode($fireOrder->firingMode);  //needs to be outside the switch routine
 
 			switch($this->firingMode){

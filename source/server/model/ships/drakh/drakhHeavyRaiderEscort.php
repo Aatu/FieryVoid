@@ -81,7 +81,7 @@ class DrakhHeavyRaiderEscort extends LCV{
     }
 	
 	
-        public function getInitiativebonus($gamedata): int{
+        public function getInitiativebonus(TacGamedata $gamedata): int{
 	    $iniBonus = parent::getInitiativebonus($gamedata);
             //may be boosted by  Raider Controller...
 	    $iniBonus += DrakhRaiderController::getIniBonus($this, $gamedata);

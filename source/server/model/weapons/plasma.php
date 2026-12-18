@@ -21,7 +21,7 @@ class Plasma extends Weapon{
 		$this->data["Special"] .= "Ignores half of armor.";
 	}
 	
-	public function setSystemData($data, $subsystem): void{
+	public function setSystemData(string $data, ?int $subsystem): void{
 		parent::setSystemData($data, $subsystem);
 		$this->setMinDamage();
 		$this->setMaxDamage();
@@ -1307,7 +1307,7 @@ class PakmaraPlasmaWeb extends Weapon implements DefensiveSystem{
 	} // End of getDefensiveDamageMod
 			
 
-    public function beforePreFiringOrderResolution($gamedata): void{
+    public function beforePreFiringOrderResolution(TacGamedata $gamedata): void{
     	
 		//Start by checking for Ballistic fireOrder, if there isn't one there's no need to do anything!
 		$firingOrders = $this->getFireOrders($gamedata->turn);
@@ -1478,7 +1478,7 @@ class PakmaraPlasmaWeb extends Weapon implements DefensiveSystem{
 	}//End of createFireOrders()	
 
 
-	public function calculateHitBase($gamedata, $fireOrder): void
+	public function calculateHitBase(?TacGamedata $gamedata, FireOrder $fireOrder): void
 	{
 		if($fireOrder->damageclass == 'PersistentEffectPlasma') return; //Don't resolve hit resolution for cloud markers or fighter hits.
 			
@@ -1504,7 +1504,7 @@ class PakmaraPlasmaWeb extends Weapon implements DefensiveSystem{
 	}		
 		
 		
-	public function fire($gamedata, $fireOrder): void{
+	public function fire(TacGamedata $gamedata, FireOrder $fireOrder): void{
 		/* Defensive fire is resolved again (plans/GROUPED_REPLAY_EFFECTS_PLAN.md, 2026-12-13): the replay now plays every
 		   Defensive web of the turn ONCE, together and without camera moves, and the combat log prints them as ONE entry -
 		   so they no longer clog the replay. It used to return here unresolved (rolled 0), which hid it from both.
@@ -1653,7 +1653,7 @@ class PakmaraPlasmaWeb extends Weapon implements DefensiveSystem{
 	}
 	
 
-   public function generateIndividualNotes($gameData, $dbManager): void{ //dbManager is necessary for Initial phase only
+   public function generateIndividualNotes(TacGamedata $gameData, DBManager $dbManager): void{ //dbManager is necessary for Initial phase only
 		$ship = $this->getUnit();
 		
 		switch($gameData->phase){
@@ -1688,7 +1688,7 @@ class PakmaraPlasmaWeb extends Weapon implements DefensiveSystem{
 	} //endof function generateIndividualNotes
 	
 
-	public function onIndividualNotesLoaded($gamedata): void
+	public function onIndividualNotesLoaded(TacGamedata $gamedata): void
 	{
 	    $ship = $this->getUnit();
 	    $xCoordinate = null;
@@ -1846,7 +1846,7 @@ class HyperplasmaCutter extends Weapon{
 		$this->maxDice = max(0, $this->originalMaxDice - $diceLost);
 	}
 
-	public function criticalPhaseEffects($ship, $gamedata): void{
+	public function criticalPhaseEffects(BaseShip $ship, TacGamedata $gamedata): void{
 		parent::criticalPhaseEffects($ship, $gamedata);
 		$diceLost = $this->hasCritical("DiceLost", false);
 		$this->maxDice = max(0, $this->originalMaxDice - $diceLost);
@@ -1979,7 +1979,7 @@ class HyperplasmaCutter extends Weapon{
 		return $count;
 	}
 
-	public function isOverloadingOnTurn($turn = null): bool{
+	public function isOverloadingOnTurn(int|string|null $turn = null): bool{
 		return ($this->overloadshots > 0);
 	}
 
@@ -2060,7 +2060,7 @@ class HyperplasmaCutter extends Weapon{
 		return parent::calculateLoading($gamedata);
 	}
 
-	public function beforeFiringOrderResolution($gamedata): void{
+	public function beforeFiringOrderResolution(TacGamedata $gamedata): void{
 		// Detect a sustained fire order and arm the overload sequence.
 		foreach ($this->fireOrders as $order){
 			if ($order->type == 'normal'
@@ -2135,7 +2135,7 @@ class HyperplasmaCutter extends Weapon{
 		$this->maxDamage = 10 * (10 * $count);
 	}
 
-	public function calculateHitBase($gamedata, $fireOrder): void{
+	public function calculateHitBase(?TacGamedata $gamedata, FireOrder $fireOrder): void{
 		$this->changeFiringMode($fireOrder->firingMode);
 
 		// Subordinate order — suppress entirely.
@@ -2178,7 +2178,7 @@ class HyperplasmaCutter extends Weapon{
 		}
 	}
 
-	public function generateIndividualNotes($gameData, $dbManager): void{
+	public function generateIndividualNotes(TacGamedata $gameData, DBManager $dbManager): void{
 		switch($gameData->phase){
 			case 4:
 				$ship = $this->getUnit();
@@ -2254,7 +2254,7 @@ class HyperplasmaCutter extends Weapon{
 		}
 	}
 
-	public function onIndividualNotesLoaded($gamedata): void{
+	public function onIndividualNotesLoaded(TacGamedata $gamedata): void{
 		foreach ($this->individualNotes as $currNote){
 			if ($currNote->turn == $gamedata->turn - 1){
 				if ($currNote->notekey == 'targetinfo'){
@@ -2371,7 +2371,7 @@ class HyperplasmaMatrix extends Weapon {
     // The lowest-ID HyperplasmaMatrix weapon with a fire order this turn
     // becomes the primary. All others are nullified so they do not appear
     // in the fire resolution log or trigger animations.
-    public function beforeFiringOrderResolution($gamedata): void {
+    public function beforeFiringOrderResolution(TacGamedata $gamedata): void {
         $flight = $this->getUnit();
         if (!$flight || !($flight instanceof FighterFlight)) return;
 
@@ -2421,7 +2421,7 @@ class HyperplasmaMatrix extends Weapon {
 
     // Suppress subordinate orders before parent runs so they generate
     // no log entry and no animation.
-    public function calculateHitBase($gamedata, $fireOrder): void {
+    public function calculateHitBase(?TacGamedata $gamedata, FireOrder $fireOrder): void {
         if ($fireOrder->shots == 0 && $fireOrder->shotshit == 0 &&
             $fireOrder->needed == 0 && $fireOrder->rolled == 100) {
             $fireOrder->pubnotes  = "";
@@ -2585,7 +2585,7 @@ class FuserArray extends Plasma{
         //If every gun has been destroyed by GunLost crits, the whole weapon is destroyed.
         //Runs in Pass 2 of the crit phase (after Pass 1 has added all GunLost crits), so two
         //GunLost crits scored the same turn are both seen here.
-        public function criticalPhaseEffects($ship, $gamedata): void{
+        public function criticalPhaseEffects(BaseShip $ship, TacGamedata $gamedata): void{
             parent::criticalPhaseEffects($ship, $gamedata);//Some critical effects like Limpet Bore might destroy weapon in this phase.
 
             if($this->isDestroyed()) return;//already destroyed - also guards replay re-runs from adding a duplicate destroy entry.

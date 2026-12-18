@@ -60,7 +60,7 @@ class MedViper extends FighterFlight{
         }
     }
 	
-    public function getInitiativebonus($gamedata): int{
+    public function getInitiativebonus(TacGamedata $gamedata): int{
         $initiativeBonusRet = parent::getInitiativebonus($gamedata);
         
         if($gamedata->turn > 0 && $gamedata->phase >= 0 ){

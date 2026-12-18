@@ -1620,7 +1620,7 @@ class SparkField extends Weapon implements DefensiveSystem{
 	}
 	
 	
-	public function calculateHitBase($gamedata, $fireOrder): void{
+	public function calculateHitBase(?TacGamedata $gamedata, FireOrder $fireOrder): void{
 		//parent::calculateHitBase($gamedata, $fireOrder);
 	        $fireOrder->updated = true;
 		$fireOrder->chosenLocation = 0;//so it's recalculated later every time! - as location chosen here is completely incorrect for target 
@@ -1629,7 +1629,7 @@ class SparkField extends Weapon implements DefensiveSystem{
 		$fireOrder->pubnotes = "<br>Spark Field damages all units within " . $range . " hexes.";
 	}
 	
-	public function fire($gamedata, $fireOrder): void{
+	public function fire(TacGamedata $gamedata, FireOrder $fireOrder): void{
 		//parent::fire($gamedata, $fireOrder);
 		//actually fire at units from target list - and fill fire order data appropriately
 		$shooter = $gamedata->getShipById($fireOrder->shooterid);
@@ -1664,7 +1664,7 @@ class SparkField extends Weapon implements DefensiveSystem{
 	
 	
 	//find units in range (other than self), create attacks vs them
-	public function beforeFiringOrderResolution($gamedata): void{
+	public function beforeFiringOrderResolution(TacGamedata $gamedata): void{
 		$ship = $this->getUnit();
 		$deployTurn = $ship->getTurnDeployed($gamedata);		
 		if($deployTurn > $gamedata->turn) return;  //Ship not deployed yet, don't fire weapon!
@@ -1674,7 +1674,7 @@ class SparkField extends Weapon implements DefensiveSystem{
 	}
 	
 	
-	protected function beforeDamage($target, $shooter, $fireOrder, $pos, $gamedata): void{
+	protected function beforeDamage(BaseShip $target, BaseShip $shooter, FireOrder $fireOrder, ?OffsetCoordinate $pos, TacGamedata $gamedata): void{
 		if (!($target instanceof FighterFlight)){ //ship - as usual
 			$damage = $this->getFinalDamage($shooter, $target, $pos, $gamedata, $fireOrder);
 			//an Expert Surge Officer aboard the target: "any spark field affecting the ship reduces its damage by 1 point" (OFFICERS_PLAN.md §9.22)
@@ -1695,7 +1695,7 @@ class SparkField extends Weapon implements DefensiveSystem{
 	}	
 
 
-	public function beforeDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder): int|float{
+	public function beforeDamagedSystem(BaseShip $ship, ShipSystem $system, int|float $damage, int|float $armour, TacGamedata $gamedata, FireOrder $fireOrder): int|float{
 		$dmgToReturn = $damage;
 		if ($system instanceof Structure) $dmgToReturn = 0; //will not harm Structure!
 		return $dmgToReturn;
@@ -1883,7 +1883,7 @@ class SurgeCannon extends Raking{
 	
 	//if fired in higher mode - combine with other weapons that are so fired!
 	//if already combining - do not fire at all (eg. set hit chance at 0, make self completely uninterceptable and number of shots at 0)
-	public function calculateHitBase($gamedata, $fireOrder): void{
+	public function calculateHitBase(?TacGamedata $gamedata, FireOrder $fireOrder): void{
 		$this->alreadyConsidered = true;
 		if ($this->isCombined){  //this weapon is being used as subordinate combination weapon! 
 			$notes = "technical fire order - weapon combined into another shot";
@@ -2571,7 +2571,7 @@ class RammingAttack extends Weapon{
 	
 
 	//Here we will check for collisions with Terrain in PRE-FIRING phase
-	public function beforePreFiringOrderResolution($gamedata): void{
+	public function beforePreFiringOrderResolution(TacGamedata $gamedata): void{
 		$shooter = $this->getUnit();
 		$deployTurn = $shooter->getTurnDeployed($gamedata);
 		if($deployTurn > $gamedata->turn) return;  //Ship not deployed yet, don't ram anything!			
@@ -2829,7 +2829,7 @@ $newFireOrder->notes = "loc:" . ($orderLocation ?: 1);
 
     }     
 
-	public function generateIndividualNotes($gamedata, $dbManager): void{	
+	public function generateIndividualNotes(TacGamedata $gamedata, DBManager $dbManager): void{	
 		//Create notes for successful Skindancers in Pre-Firing Phase advance()		
 		//Check removed to ensure notes are generated whenever data is present - relies on getSkinDancingResult population.
 		$ship = $this->getUnit();
@@ -2879,7 +2879,7 @@ $newFireOrder->notes = "loc:" . ($orderLocation ?: 1);
 	}	
 
 
-	public function onIndividualNotesLoaded($gamedata): void{
+	public function onIndividualNotesLoaded(TacGamedata $gamedata): void{
     	foreach ($this->individualNotes as $currNote) { // Assume ASCENDING sorting - so enact all changes as is
 			if($currNote->turn == $gamedata->turn){
 
@@ -3279,7 +3279,7 @@ $newFireOrder->notes = "loc:" . ($orderLocation ?: 1);
 	} //endof getCollisionLocation()
 
 
-	public function calculateHitBase($gamedata, $fireOrder): void
+	public function calculateHitBase(?TacGamedata $gamedata, FireOrder $fireOrder): void
 	{		
 			if($fireOrder->damageclass == "TerrainCollision" || $fireOrder->damageclass == "TerrainCrash" || $fireOrder->damageclass == "MeteoroidCollision" || $fireOrder->damageclass == "DustCollision" || $fireOrder->damageclass == "WaveformCollision" || $fireOrder->damageclass == "SingularityCollision"){ // GTS_Triad
 			$fireOrder->needed = 100; //always true
@@ -4065,7 +4065,7 @@ class IonFieldGenerator extends Weapon{
 		parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
 	}
 	
-	public function calculateHitBase($gamedata, $fireOrder): void
+	public function calculateHitBase(?TacGamedata $gamedata, FireOrder $fireOrder): void
 	{
 		$fireOrder->needed = 100; //always true
 		$fireOrder->updated = true;
@@ -4312,7 +4312,7 @@ class VortexDisruptor extends Weapon{
 		parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
 	}
 
-	public function calculateHitBase($gamedata, $fireOrder): void
+	public function calculateHitBase(?TacGamedata $gamedata, FireOrder $fireOrder): void
 	{
 		//reduce by distance...
 		$shooter = $gamedata->getShipById($fireOrder->shooterid);
@@ -4868,7 +4868,7 @@ class ShadowFighterBomb extends Weapon{
 	 * its null-target "auto-miss + ERROR pubnote" branch. Override (like Vortex
 	 * Disruptor) to mark it an automatic success — the bomb never misses; whether
 	 * fighters actually launch is decided in fire() by the held-pool check. */
-	public function calculateHitBase($gamedata, $fireOrder): void
+	public function calculateHitBase(?TacGamedata $gamedata, FireOrder $fireOrder): void
 	{
 		$fireOrder->needed = 100;   //always "hits" (d100); range/arc enforced client-side
 		$fireOrder->updated = true;
@@ -5003,7 +5003,7 @@ class ParticleConcentrator extends Raking{
 	
 	//if fired in higher mode - combine with other weapons that are so fired!
 	//if already combining - do not fire at all (eg. set hit chance at 0, make self completely uninterceptable and number of shots at 0)
-	public function calculateHitBase($gamedata, $fireOrder): void{
+	public function calculateHitBase(?TacGamedata $gamedata, FireOrder $fireOrder): void{
 		$this->alreadyConsidered = true;
 		if ($this->testRun){ //calculate nominal, skipping concentration issues - for subordinate weapon to calculate average hit chance
 			parent::calculateHitBase($gamedata, $fireOrder);
@@ -5380,7 +5380,7 @@ class VorlonDischargeGun extends Weapon{
 	
 	//hit chance calculation is standard - but at this stage power used information is sent to Capacitor, too
 	//if already combining - do not fire at all (eg. set hit chance at 0, make self completely uninterceptable and number of shots at 0)
-	public function calculateHitBase($gamedata, $fireOrder): void{
+	public function calculateHitBase(?TacGamedata $gamedata, FireOrder $fireOrder): void{
 		$capacitor = $this->unit->getSystemByName("PowerCapacitor");
 		if($capacitor){ //else something is wrong - weapon is put on a ship without Power Capacitor!
 	//		$powerNeeded = 2*$fireOrder->firingMode*$fireOrder->shots;
@@ -5558,7 +5558,7 @@ class VorlonDischargePulsar extends Weapon{
 	
 	//hit chance calculation is standard - but at this stage power used information is sent to Capacitor, too
 	//if already combining - do not fire at all (eg. set hit chance at 0, make self completely uninterceptable and number of shots at 0)
-	public function calculateHitBase($gamedata, $fireOrder): void{
+	public function calculateHitBase(?TacGamedata $gamedata, FireOrder $fireOrder): void{
 		$capacitor = $this->unit->getSystemByName("PowerCapacitor");
 		if($capacitor){ //else something is wrong - weapon is put on a ship without Power Capacitor!
 			$powerNeeded = 4*$fireOrder->firingMode; //*$fireOrder->shots;
@@ -5807,7 +5807,7 @@ class VorlonLightningCannon extends Weapon{
 	
 	//hit chance calculation is standard - but at this stage power used information is sent to Capacitor, too
 	//if already combining - do not fire at all (eg. set hit chance at 0, make self completely uninterceptable and number of shots at 0)
-	public function calculateHitBase($gamedata, $fireOrder): void{
+	public function calculateHitBase(?TacGamedata $gamedata, FireOrder $fireOrder): void{
 		$this->changeFiringMode($fireOrder->firingMode);
 		$doDrain = true;
 		$doCalculate = true;
@@ -6093,7 +6093,7 @@ class VorlonLightningGun extends Weapon{
 	
 	//hit chance calculation is standard - but at this stage power used information is sent to Capacitor, too
 	//if already combining - do not fire at all (eg. set hit chance at 0, make self completely uninterceptable and number of shots at 0)
-	public function calculateHitBase($gamedata, $fireOrder): void{
+	public function calculateHitBase(?TacGamedata $gamedata, FireOrder $fireOrder): void{
 		$this->changeFiringMode($fireOrder->firingMode);
 		$doDrain = true;
 		$doCalculate = true;
@@ -6192,7 +6192,7 @@ class VorlonLightningGun extends Weapon{
 	}
 
 		//If Lightning Gun is destroyed, destroy the paired lightning gun as well.
-		public function criticalPhaseEffects($ship, $gamedata): void
+		public function criticalPhaseEffects(BaseShip $ship, TacGamedata $gamedata): void
 	    { 
 		  	parent::criticalPhaseEffects($ship, $gamedata);//Some critical effects like Limpet Bore might destroy weapon in this phase!
 	  	 	    
@@ -6222,7 +6222,7 @@ class VorlonLightningGun extends Weapon{
 	    } //endof function criticalPhaseEffects	
 
 		//Now, apply the primary gun's critical to the matching mirror gun
-		public function setCritical($critical, $turn=0): void{ //Critical already known and passed to this funciton
+		public function setCritical(Critical $critical, int|string $turn=0): void{ //Critical already known and passed to this funciton
 			$this->criticals[] = $critical; //Set original critical to Lightning Gun itself
 			$mirror = $this->mirror; //Find the appropriate mirror gun
 			//Get the other variables you need
@@ -6431,7 +6431,7 @@ class VorlonLightningGun2 extends Weapon{
 	
 	//hit chance calculation is standard - but at this stage power used information is sent to Capacitor, too
 	//if already combining - do not fire at all (eg. set hit chance at 0, make self completely uninterceptable and number of shots at 0)
-	public function calculateHitBase($gamedata, $fireOrder): void{
+	public function calculateHitBase(?TacGamedata $gamedata, FireOrder $fireOrder): void{
 		$this->changeFiringMode($fireOrder->firingMode);
 		$doDrain = true;
 		$doCalculate = true;
@@ -6743,7 +6743,7 @@ class VorlonLightningGunSplit extends Weapon{
 	/* Runs for every system before ANY hit chance is calculated, so the role map starts empty for
 	   every gun. Also the server-side half of "two shots per turn": the client stops at $guns, and
 	   anything beyond it here never rolls and never draws power. */
-	public function beforeFiringOrderResolution($gamedata): void{
+	public function beforeFiringOrderResolution(TacGamedata $gamedata): void{
 		parent::beforeFiringOrderResolution($gamedata);
 		$this->orderRoles = array();
 		$shotsDeclared = 0;
@@ -6793,7 +6793,7 @@ class VorlonLightningGunSplit extends Weapon{
 
 	//hit chance calculation is standard - but this is also where the shot is combined and its Power
 	//drawn from the Capacitor (once, on the leading order, for all of its prongs)
-	public function calculateHitBase($gamedata, $fireOrder): void{
+	public function calculateHitBase(?TacGamedata $gamedata, FireOrder $fireOrder): void{
 		$this->changeFiringMode($fireOrder->firingMode);
 
 		$role = $this->getOrderRole($fireOrder);
@@ -7145,7 +7145,7 @@ class VorlonDischargeCannon extends Weapon{
 	
 	//hit chance calculation is standard - but at this stage power used information is sent to Capacitor, too
 	//if already combining - do not fire at all (eg. set hit chance at 0, make self completely uninterceptable and number of shots at 0)
-	public function calculateHitBase($gamedata, $fireOrder): void{
+	public function calculateHitBase(?TacGamedata $gamedata, FireOrder $fireOrder): void{
 		$capacitor = $this->unit->getSystemByName("PowerCapacitor");
 		if($capacitor){ //else something is wrong - weapon is put on a ship without Power Capacitor!
 			//$powerNeeded = 5*$fireOrder->firingMode*$fireOrder->shots;
@@ -7292,7 +7292,7 @@ class PsychicField extends Weapon{ //Thirdspace weapons that operates similar to
 	}
 	
 	
-	public function calculateHitBase($gamedata, $fireOrder): void{
+	public function calculateHitBase(?TacGamedata $gamedata, FireOrder $fireOrder): void{
 	    $fireOrder->updated = true;
 		$fireOrder->chosenLocation = 0;//so it's recalculated later every time! - as location chosen here is completely incorrect for target 
 		$fireOrder->needed = 100; //hit is automatic
@@ -7359,7 +7359,7 @@ class PsychicField extends Weapon{ //Thirdspace weapons that operates similar to
 	}
 	
 	//find units in range (other than self), create attacks vs them
-	public function beforeFiringOrderResolution($gamedata): void{
+	public function beforeFiringOrderResolution(TacGamedata $gamedata): void{
 		$ship = $this->getUnit();
 		$deployTurn = $ship->getTurnDeployed($gamedata);		
 		if($deployTurn > $gamedata->turn) return;  //Ship not deployed yet, don't fire weapon!
@@ -8061,7 +8061,7 @@ class PsionicConcentratorLight extends Weapon{
 	
 	//if fired in higher mode - combine with other weapons that are so fired!
 	//if already combining - do not fire at all (eg. set hit chance at 0, make self completely uninterceptable and number of shots at 0)
-	public function calculateHitBase($gamedata, $fireOrder): void{
+	public function calculateHitBase(?TacGamedata $gamedata, FireOrder $fireOrder): void{
 //echo "Value of firingMode0: " . $fireOrder->firingMode . "\n";			
 		$this->alreadyConsidered = true;
 		if ($this->isCombined){  //this weapon is being used as subordinate combination weapon! 
@@ -8680,7 +8680,7 @@ class GromeTargetingArray extends Weapon{
 		}	
 
 
-    public function beforeFiringOrderResolution($gamedata): void
+    public function beforeFiringOrderResolution(TacGamedata $gamedata): void
     {
 		if($this->haphazardTargeting){//Firing with Haphazard Targeting Systems.
         		
@@ -8712,7 +8712,7 @@ class GromeTargetingArray extends Weapon{
 		}//endof beforeFiringOrderResolution 
 
 		
-		public function calculateHitBase($gamedata, $fireOrder): void
+		public function calculateHitBase(?TacGamedata $gamedata, FireOrder $fireOrder): void
 		{
 			if($this->malfunction){//If Haphazard and a malfunction has been rolled.
 					$fireOrder->needed = 0;
@@ -8814,7 +8814,7 @@ class AegisSensorPod extends Weapon implements SpecialAbility{
 			return $this->calledShotBonus;
 		}
 		
-		public function calculateHitBase($gamedata, $fireOrder): void
+		public function calculateHitBase(?TacGamedata $gamedata, FireOrder $fireOrder): void
 		{
 			$fireOrder->needed = 100; //always true
 			$fireOrder->updated = true;
@@ -9757,7 +9757,7 @@ class Marines extends Weapon implements SpecialAbility{
 	}//endof checkMissionAmount()
 
 
-	public function calculateHitBase($gamedata, $fireOrder): void
+	public function calculateHitBase(?TacGamedata $gamedata, FireOrder $fireOrder): void
 	{
 		//Needs it's own custom routine for hit chance.
 		$shooter = $gamedata->getShipById($fireOrder->shooterid);	
@@ -9837,7 +9837,7 @@ class Marines extends Weapon implements SpecialAbility{
 		
 	}//endof calculateHitBase
 	
-   public function fire($gamedata, $fireOrder): void{ //note ammo usage
+   public function fire(TacGamedata $gamedata, FireOrder $fireOrder): void{ //note ammo usage
 		parent::fire($gamedata, $fireOrder);
 
 		if($fireOrder->rolled <= $fireOrder->needed){//Only reduce ammo if Marines successfully boarded enemy ship.
@@ -9920,7 +9920,7 @@ class Marines extends Weapon implements SpecialAbility{
 	}//endof getDeliveryRollMod
 	
 
-	protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder): void{ //really no matter what exactly was hit!
+	protected function onDamagedSystem(BaseShip $ship, ShipSystem $system, int|float $damage, int|float $armour, TacGamedata $gamedata, FireOrder $fireOrder): void{ //really no matter what exactly was hit!
 
 		$shooter = $gamedata->getShipById($fireOrder->shooterid);
 		$target = $gamedata->getShipById($fireOrder->targetid);
@@ -10169,7 +10169,7 @@ class GrapplingClaw extends Weapon implements SpecialAbility{
 	}
 
 
-	public function calculateHitBase($gamedata, $fireOrder): void
+	public function calculateHitBase(?TacGamedata $gamedata, FireOrder $fireOrder): void
 	{
 		//Needs it's own custom routine for hit chance.
 		$shooter = $gamedata->getShipById($fireOrder->shooterid);
@@ -10244,7 +10244,7 @@ class GrapplingClaw extends Weapon implements SpecialAbility{
 		
 	}//endof calculateHitBase
 
-   public function fire($gamedata, $fireOrder): void{ //note ammo usage
+   public function fire(TacGamedata $gamedata, FireOrder $fireOrder): void{ //note ammo usage
 		parent::fire($gamedata, $fireOrder);
 
 		if($fireOrder->rolled <= $fireOrder->needed){//Only reduce ammo if Marines successfully boarded enemy ship.
@@ -10309,7 +10309,7 @@ class GrapplingClaw extends Weapon implements SpecialAbility{
         		
 	}//endof getDeliveryRollMod	
 	
-	protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder): void{ //really no matter what exactly was hit!
+	protected function onDamagedSystem(BaseShip $ship, ShipSystem $system, int|float $damage, int|float $armour, TacGamedata $gamedata, FireOrder $fireOrder): void{ //really no matter what exactly was hit!
 
 		$shooter = $gamedata->getShipById($fireOrder->shooterid);
 		$target = $gamedata->getShipById($fireOrder->targetid);
@@ -10453,7 +10453,7 @@ class GrapplingClaw extends Weapon implements SpecialAbility{
 	}//endof onDamagedSystem() 		
 	
 
-	public function criticalPhaseEffects($ship, $gamedata): void{	
+	public function criticalPhaseEffects(BaseShip $ship, TacGamedata $gamedata): void{	
 		parent::criticalPhaseEffects($ship, $gamedata);//Call parent to apply effects like Limpet Bore.
 
 		foreach ($this->damage as $damage ) if(($damage->turn == $gamedata->turn) && ($damage->destroyed)){ 
@@ -10503,7 +10503,7 @@ class GrapplingClaw extends Weapon implements SpecialAbility{
 		});
 	}
 
-	public function onIndividualNotesLoaded($gamedata): void
+	public function onIndividualNotesLoaded(TacGamedata $gamedata): void
 	{
 		//Sort notes by turn, and then phase so latest detection note is always last.
 		$this->sortNotes();
@@ -10574,7 +10574,7 @@ class SecondSight extends Weapon{
 	} 
 
 
-	public function beforeFiringOrderResolution($gamedata): void{
+	public function beforeFiringOrderResolution(TacGamedata $gamedata): void{
 
 
 		$firingOrders = $this->getFireOrders($gamedata->turn);
@@ -10645,7 +10645,7 @@ class SecondSight extends Weapon{
 		  
 	  } //endof beforeFiringOrderResolution
 
-	public function calculateHitBase($gamedata, $fireOrder): void
+	public function calculateHitBase(?TacGamedata $gamedata, FireOrder $fireOrder): void
 		{
 			$fireOrder->needed = 100; //always true
 			$fireOrder->updated = true;			
@@ -10755,7 +10755,7 @@ class ThoughtWave extends Plasma{
 	}    
 		
 
-    public function beforeFiringOrderResolution($gamedata): void{
+    public function beforeFiringOrderResolution(TacGamedata $gamedata): void{
 
       $firingOrders = $this->getFireOrders($gamedata->turn);
     	
@@ -10817,7 +10817,7 @@ class ThoughtWave extends Plasma{
 			
 	}//endof function prepareFiringOrders		          
 
-	public function calculateHitBase($gamedata, $fireOrder): void{
+	public function calculateHitBase(?TacGamedata $gamedata, FireOrder $fireOrder): void{
 		
 		if($fireOrder->targetid == -1) { //initial "targeting location" Thought Wave shot should not actually be resolved
 			$fireOrder->needed = 0;	//just so no one tries to intercept it				
@@ -10981,7 +10981,7 @@ class PlanetCrackerBeam extends Weapon{
 	} 
 
 
-	public function beforeFiringOrderResolution($gamedata): void{
+	public function beforeFiringOrderResolution(TacGamedata $gamedata): void{
 
 
 		$firingOrders = $this->getFireOrders($gamedata->turn);
@@ -11113,7 +11113,7 @@ class PlanetCrackerBeam extends Weapon{
 
 	}//endof function prepareFiringOrder
 
-	public function calculateHitBase($gamedata, $fireOrder): void
+	public function calculateHitBase(?TacGamedata $gamedata, FireOrder $fireOrder): void
 		{
 			$fireOrder->needed = 100; //always true
 			$fireOrder->updated = true;			
@@ -12070,7 +12070,7 @@ class GravityWellRammingAttack extends RammingAttack {
     /* The parent's terrain sweep makes an order for every unit that ENTERED the hex this turn - flying in, or pulled
        in, since RammingAttack::isHexTransit counts the pull's 'gravity' rows (R2). Then one for any unit standing in
        the hex without having entered it this turn (placed there in Deployment), which the sweep cannot see. */
-    public function beforePreFiringOrderResolution($gamedata): void{
+    public function beforePreFiringOrderResolution(TacGamedata $gamedata): void{
         parent::beforePreFiringOrderResolution($gamedata);
 
         $well = $this->getUnit();
@@ -12108,7 +12108,7 @@ class GravityWellRammingAttack extends RammingAttack {
         }
     }
 
-    public function calculateHitBase($gamedata, $fireOrder): void{
+    public function calculateHitBase(?TacGamedata $gamedata, FireOrder $fireOrder): void{
         if ($fireOrder->damageclass === GravityWells::COLLISION_CLASS) {
             $fireOrder->needed = 100; //always
             $fireOrder->updated = true;
@@ -12191,7 +12191,7 @@ class SpatialCutter extends Weapon {
     public function setMinDamage(): void { $this->minDamage = 28; }
     public function setMaxDamage(): void { $this->maxDamage = 100; }
 
-    public function calculateHitBase($gamedata, $fireOrder): void {
+    public function calculateHitBase(?TacGamedata $gamedata, FireOrder $fireOrder): void {
         $firingShip = $gamedata->getShipById($fireOrder->shooterid);
         $target     = $gamedata->getShipById($fireOrder->targetid);
 
@@ -12231,7 +12231,7 @@ class SpatialCutter extends Weapon {
     // firing, criticals, and animations are resolved. Removes expired waveforms
     // silently (no DamageEntry = no explosion animation in the replay).
     // This ensures waveforms are gone before movement on turn N+2.
-	public function generateIndividualNotes($gameData, $dbManager): void {
+	public function generateIndividualNotes(TacGamedata $gameData, DBManager $dbManager): void {
 		switch ($gameData->phase) {
 			case 4:
 				$ship = $this->getUnit();
@@ -13265,7 +13265,7 @@ class LightningArray extends Weapon {
        ⚠️ Highest id wins, not last in the array: the query orders by turn and phase only, so two
        notes written in the same phase (arm, then re-commit un-armed) come back in an order MySQL
        does not promise. Ids are auto-increment, so they are the write order. */
-    public function onIndividualNotesLoaded($gamedata): void{
+    public function onIndividualNotesLoaded(TacGamedata $gamedata): void{
         $bestId = -1;
         foreach ($this->individualNotes as $currNote){
             if ($currNote->notekey !== self::WIDEBEAM_NOTEKEY) continue;
@@ -13347,7 +13347,7 @@ class LightningArray extends Weapon {
         return empty($keys) ? 1 : max($keys);
     }
 
-    public function beforeFiringOrderResolution($gamedata): void{
+    public function beforeFiringOrderResolution(TacGamedata $gamedata): void{
         $this->combinedCount = array();
 
         /* An array in its Wide Beam cooldown - or offline, or otherwise mid-reload - has nothing to
@@ -14213,7 +14213,7 @@ class SensorChargeTransceiver extends Weapon {
 
     /* ------------------------------------------------------------------ resolution ------------ */
 
-    public function beforeFiringOrderResolution($gamedata): void{
+    public function beforeFiringOrderResolution(TacGamedata $gamedata): void{
         $outcome = $this->getChargeOutcome($gamedata, $gamedata->turn);
         if ($outcome === null) return;
 
@@ -14982,7 +14982,7 @@ class MedLightningArrayFtr extends Weapon {
         return $plan;
     }
 
-    public function beforeFiringOrderResolution($gamedata): void{
+    public function beforeFiringOrderResolution(TacGamedata $gamedata): void{
         $this->orderRoles = array();
 
         $flight = $this->getUnit();

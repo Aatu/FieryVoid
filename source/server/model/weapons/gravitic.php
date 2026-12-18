@@ -574,7 +574,7 @@ class GraviticLance extends Raking{
         }   
  
 
-        public function generateIndividualNotes($gameData, $dbManager): void {
+        public function generateIndividualNotes(TacGamedata $gameData, DBManager $dbManager): void {
             switch($gameData->phase) {
                 case 4: // Post-Firing phase
                     $firingOrders = $this->getFireOrders($gameData->turn); // Get fire orders for this turn
@@ -655,7 +655,7 @@ class GraviticLance extends Raking{
         } // end of function generateIndividualNotes
 
 
-        public function onIndividualNotesLoaded($gamedata): void
+        public function onIndividualNotesLoaded(TacGamedata $gamedata): void
         {
             // Process rearrangements made by player					
             foreach ($this->individualNotes as $currNote) {
@@ -717,7 +717,7 @@ class GraviticLance extends Raking{
 		}  
 
         
-        public function isOverloadingOnTurn($turn = null): bool{
+        public function isOverloadingOnTurn(int|string|null $turn = null): bool{
             return true;
         }
 	
@@ -936,7 +936,7 @@ class GraviticShifter extends Weapon implements SpecialAbility{
 		parent::setSystemDataWindow($turn);     
     }
 
-	public function calculateHitBase($gamedata, $fireOrder): void
+	public function calculateHitBase(?TacGamedata $gamedata, FireOrder $fireOrder): void
 	{       
 		$turnKey = $gamedata->id . ':' . $gamedata->turn;
 		if (!isset(GraviticShifter::$alreadyShifted[$turnKey])) GraviticShifter::$alreadyShifted = array($turnKey => array()); //a new turn (or game): start clean
@@ -959,11 +959,11 @@ class GraviticShifter extends Weapon implements SpecialAbility{
         }      
 	}    
         
-    public function fire($gamedata, $fireOrder): void{                   
+    public function fire(TacGamedata $gamedata, FireOrder $fireOrder): void{                   
         parent::fire($gamedata, $fireOrder); 
     }
 
-    protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder): void{
+    protected function onDamagedSystem(BaseShip $ship, ShipSystem $system, int|float $damage, int|float $armour, TacGamedata $gamedata, FireOrder $fireOrder): void{
         if ($ship->Enormous) return; //No effect on Enormous units
         if ($ship instanceof Mine){
             $fireOrder->pubnotes = "<br>Mines are not affected by Gravitic Shifters.";
@@ -1075,7 +1075,7 @@ class GravityNet extends Weapon implements SpecialAbility{
 		parent::setSystemDataWindow($turn);  
     }   
 
-	public function calculateHitBase($gamedata, $fireOrder): void{            
+	public function calculateHitBase(?TacGamedata $gamedata, FireOrder $fireOrder): void{            
         if($fireOrder->damageclass == 'gravNetMoveHex'){
 				$fireOrder->needed = 100; //always true
 				$fireOrder->updated = true;
@@ -1093,7 +1093,7 @@ class GravityNet extends Weapon implements SpecialAbility{
         }
 	}    
 
-    public function fire($gamedata, $fireOrder): void{   
+    public function fire(TacGamedata $gamedata, FireOrder $fireOrder): void{   
 		if($fireOrder->damageclass == 'gravNetMoveHex'){		
 			return; //Don't roll targeting shots, to remove them from animations.
 		}else{	                        
@@ -1101,7 +1101,7 @@ class GravityNet extends Weapon implements SpecialAbility{
         }        
     }
     
-    protected function beforeDamage($target, $shooter, $fireOrder, $pos, $gamedata): void{   
+    protected function beforeDamage(BaseShip $target, BaseShip $shooter, FireOrder $fireOrder, ?OffsetCoordinate $pos, TacGamedata $gamedata): void{   
         if($fireOrder->damageclass == 'gravitic'){ //should only process the grav net's first fireOrder (pertains to actual shot) and then get gravNetPos from 2nd hexTarget order         
             $targetSize = null;
             $shooterSize = null;
@@ -1155,7 +1155,7 @@ class GravityNet extends Weapon implements SpecialAbility{
         }         
     }    
     
-    public function generateIndividualNotes($gameData, $dbManager): void{ //dbManager is necessary for Initial phase only
+    public function generateIndividualNotes(TacGamedata $gameData, DBManager $dbManager): void{ //dbManager is necessary for Initial phase only
 		$ship = $this->getUnit();
 
         switch($gameData->phase){
@@ -1175,7 +1175,7 @@ class GravityNet extends Weapon implements SpecialAbility{
         }
     }
 
-    public function onIndividualNotesLoaded($gameData): void{     
+    public function onIndividualNotesLoaded(TacGamedata $gameData): void{     
         switch($gameData->phase){
             case 1:
                 $this->moveDistance = "TBD: PreFirePhase"; //set moveDistance back to TBD: PreFirePhase until next prefire phase, then display newly rolled value.
@@ -1403,7 +1403,7 @@ class HypergravitonBlaster extends Weapon {
             return self::$transferClaimedByShipTurn[$key] === $this->id;
         }
 
-        public function beforeFiringOrderResolution($gamedata): void
+        public function beforeFiringOrderResolution(TacGamedata $gamedata): void
         {
             $this->transferQueue = array();
 
@@ -1993,7 +1993,7 @@ class HypergravitonBeam extends Weapon {
 
 		/*a Heavy Orbital's beam normally stays OPERATIONAL while docked (with its stowed arcs);
 		this guard only fires if a paired beam was never given stowed arcs in the blueprint*/
-		public function calculateHitBase($gamedata, $fireOrder): void{
+		public function calculateHitBase(?TacGamedata $gamedata, FireOrder $fireOrder): void{
 			if ($this->stowed && $this->stowedArcStart === null){
 				$fireOrder->needed = 0;
 				$fireOrder->shotshit = 0;
@@ -2129,7 +2129,7 @@ class MedAntigravityBeam extends Gravitic{
 			return $this->linkedOrbital;
 		}
 
-		public function calculateHitBase($gamedata, $fireOrder): void{
+		public function calculateHitBase(?TacGamedata $gamedata, FireOrder $fireOrder): void{
 			if ($this->stowed){ //docked with its Orbital - cannot fire (D4 ruling)
 				$fireOrder->needed = 0;
 				$fireOrder->shotshit = 0;
@@ -2258,7 +2258,7 @@ class AntigravityBeam extends Gravitic{
 			return $this->linkedOrbital;
 		}
 
-		public function calculateHitBase($gamedata, $fireOrder): void{
+		public function calculateHitBase(?TacGamedata $gamedata, FireOrder $fireOrder): void{
 			if ($this->stowed){ //docked with its Orbital - cannot fire (D4 ruling)
 				$fireOrder->needed = 0;
 				$fireOrder->shotshit = 0;
@@ -2380,7 +2380,7 @@ class GraviticMine extends Weapon{
 		//(no longer registered with GraviticMineHandler: it finds the mines of the game being resolved - getAllMines($gamedata))
 	}
 
-	public function calculateHitBase($gamedata, $fireOrder): void
+	public function calculateHitBase(?TacGamedata $gamedata, FireOrder $fireOrder): void
 	{
 		//Debug::log("GraviticMine calculateHitBase called: id={$fireOrder->id} type={$fireOrder->type} target={$fireOrder->targetid} turn={$fireOrder->turn} dc=" . ($fireOrder->damageclass ?? 'null'));
 		$fireOrder->needed = 100; //always true

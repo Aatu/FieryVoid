@@ -182,7 +182,7 @@
 	}	    
 
 	    
-	public function calculateHitBase($gamedata, $fireOrder): void{ //auto-miss if restrictions not met
+	public function calculateHitBase(?TacGamedata $gamedata, FireOrder $fireOrder): void{ //auto-miss if restrictions not met
 		$canHit = true;
 		$pubnotes = '';
 		
@@ -583,7 +583,7 @@ class GromeFlakCannon extends Weapon{
 	}
 
 
-	public function calculateHitBase($gamedata, $fireOrder): void{
+	public function calculateHitBase(?TacGamedata $gamedata, FireOrder $fireOrder): void{
 			$this->changeFiringMode($fireOrder->firingMode);  //needs to be outside the switch routine
 
 			switch($this->firingMode){
@@ -1172,7 +1172,7 @@ class MatterBolt extends Weapon {
     public function setMinDamage(): void { $this->minDamage = 5; }
     public function setMaxDamage(): void { $this->maxDamage = 20; }
 
-    public function criticalPhaseEffects($ship, $gamedata): void {
+    public function criticalPhaseEffects(BaseShip $ship, TacGamedata $gamedata): void {
         parent::criticalPhaseEffects($ship, $gamedata);
 
         if (!($ship instanceof FighterFlight)) return;
