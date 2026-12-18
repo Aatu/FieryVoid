@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 	//common  functionality of Antimatter weapons
 	class AntimatterWeapon extends Weapon{   

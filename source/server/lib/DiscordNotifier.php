@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * Discord turn notifications (design: TURN_NOTIFICATIONS_PLAN.md).

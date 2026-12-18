@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /**
  * CPU opponent - the fallback orders (TACTICAL_AI_PLAN.md section 3.3, principle P3).
  *

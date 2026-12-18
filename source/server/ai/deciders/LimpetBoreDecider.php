@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /**
  * CPU opponent - the LIMPET BORE TORPEDO (Kor-Lyan), in Initial Orders (W9 - TACTICAL_AI_PLAN.md 10.10, "W9 as built").
  *

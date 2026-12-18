@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /**
  * CPU opponent - the GROME TARGETING ARRAY and the AEGIS SENSOR POD, in the Fire phase (W6 - TACTICAL_AI_PLAN.md 10.10, "W6 as built").
  *

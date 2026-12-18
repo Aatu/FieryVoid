@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /**
  * MineSweep - LIVE SWEEPING (MINE_DETECTION_PLAN.md §1.4, Stage 2).
  *

@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 class Pulse extends Weapon{        
         public int|float $grouping = 20;

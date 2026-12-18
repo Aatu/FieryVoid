@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /**
  * CPU opponent - every number and list the AI is tuned by, in one place (TACTICAL_AI_PLAN.md
  * section 5). Stage T0 needs only the driver's limits; weights and thresholds join as the

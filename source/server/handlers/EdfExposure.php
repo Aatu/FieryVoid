@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /**
  * Energy Draining Field exposure resolver — the Walkers of Sigma-957 drain.
  * WALKERS_OF_SIGMA_PLAN.md section 2.2 (Stage 4b).

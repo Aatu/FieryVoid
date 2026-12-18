@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 class Jammer extends ShipSystem implements SpecialAbility{    
     public $name = "jammer";

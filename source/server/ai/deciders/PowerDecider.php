@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /**
  * CPU opponent - power, in Initial Orders (TACTICAL_AI_PLAN.md section 5.3, stage T3).
  *

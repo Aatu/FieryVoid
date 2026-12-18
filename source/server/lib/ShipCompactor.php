@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /**
  * ShipCompactor — the single source of truth for shrinking static ship payloads.
  *

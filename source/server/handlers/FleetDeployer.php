@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /**
  * Fleet deployment in formation (TACTICAL_AI_PLAN.md section 5.2, stage T1a).
  *

@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /* REINFORCEMENTS_PLAN.md §2.1 — "Allow Reinforcements", set at Create Game.
    Off means nothing in that document exists: the lobby sells no reinforcements, so no unit is

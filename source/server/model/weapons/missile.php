@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 class MissileLauncher extends Weapon{
     public bool $useOEW = false;

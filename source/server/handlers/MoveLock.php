@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /**
  * MoveLock - THE MOVEMENT LOCK (OFFICERS_PLAN.md Stage 31, §9.38): a unit's movement this turn up to an order it can no
  * longer take back.

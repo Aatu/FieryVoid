@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /**
  * CPU opponent - the legal move generator for SHIPS (TACTICAL_AI_PLAN.md section 5.4, stage T1b).
  *

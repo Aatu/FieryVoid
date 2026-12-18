@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /* M1 MARINES / M14 GRAPPLING CLAW (plans/M1_M14_BOARDING_DESIGN.md section 3, plans/M1_M14_BOARDING_IMPL.md Task 1) - the boarding rules
    in ONE place, for BoardingDecider, AIView::boardShot, FlightDecider and ShipDecider.

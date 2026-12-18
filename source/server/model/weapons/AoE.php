@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 class AoE extends Weapon
 { //directly tailored for EMine, really - not a generic base class

@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 	class Fighter extends ShipSystem{
 		public ?int $flightid = null;
 		public ?int $location = 0;

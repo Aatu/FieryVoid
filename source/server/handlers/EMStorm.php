@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /**
  * THE ELECTROMAGNETIC STORM - EM_STORM_PLAN.md. The rule itself is EMStormRule; this rolls its effects.
  *

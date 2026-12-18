@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /**
  * HexZone - shared hex geometry: lines between hexes, and the zone a set of hexes encloses.
  *

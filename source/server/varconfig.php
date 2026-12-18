@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 // On a server: the instance's own config, kept next to the instance's folder and never deployed -
 // varconfig.testInstance.php next to the testInstance folder (later varconfig.game.php next to game).
 // When it exists it replaces everything below. Plain require, not _once: a file that loads this one

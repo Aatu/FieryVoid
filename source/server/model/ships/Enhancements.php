@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /*class responsible for unit enhancements
 Most enhancements made are based on official ones, but they're changed and/or repointed
 */

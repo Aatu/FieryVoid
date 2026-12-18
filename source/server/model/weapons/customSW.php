@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /*custom weapons - from StarWars universe (to keep them separate)
 */
 

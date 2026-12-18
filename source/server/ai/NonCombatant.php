@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /**
  * CPU opponent - NON-COMBATANTS (TACTICAL_AI_PLAN.md section 10.17; plans/NONCOMBATANTS_DESIGN.md, approved 2026-12-15).
  *

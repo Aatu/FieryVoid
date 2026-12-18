@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /**
  * CpdScanRegistry - fleet-wide shield adaptation earned by the Walkers' Chromatic Pulse Driver.
  *

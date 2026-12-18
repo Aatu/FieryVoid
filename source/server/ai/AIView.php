@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /**
  * CPU opponent - what a bot can see and what its guns can do about it: the ENGAGEMENT TABLE
  * (TACTICAL_AI_PLAN.md section 5.1). Built for one decision and thrown away with it.

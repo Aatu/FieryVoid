@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /**
  * CPU opponent - what the enemy's interceptors will do to a volley (the user's feedback on stage T2,
  * 2026-11-15; used by FireDecider, and for missiles by BallisticDecider - stage T4).

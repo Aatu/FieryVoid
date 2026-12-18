@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /* Create Game terrain: the ELECTROMAGNETIC STORM - EM_STORM_PLAN.md.
 

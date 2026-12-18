@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /**
  * A player's customization of one ship's look (the lobby's Appearance), stored per ship in tac_ship_customization and
  * sent with the ship as $ship->customization (client-ts/renderer/playerEditable.ts ShipCustomization):

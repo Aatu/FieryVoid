@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /*file for Star Wars - Clone Wars universe weapons*/
 
     class CWHeavyTurbolaser extends Weapon{

@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
     class Particle extends Weapon{
         public string $damageType = "Standard"; 
         public string $weaponClass = "Particle"; 

@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /* FIGHTER MISSIONS (FIGHTER_MISSIONS_PLAN.md, repo root) - Kitchen Sink §6.12 for fighter flights.
  *
  * A flight flies one of five missions. The pick is free at every arrival on the map (R2); a change later costs

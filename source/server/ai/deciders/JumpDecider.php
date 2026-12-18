@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /**
  * CPU opponent - leaving the battle through a jump point (TACTICAL_AI_PLAN.md section 10.8, stage T6c).
  *

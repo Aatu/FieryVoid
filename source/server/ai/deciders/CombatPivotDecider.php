@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /**
  * CPU opponent - a fighter flight's COMBAT PIVOTS in the Firing phase (TACTICAL_AI_PLAN.md 10.10, G4a; the user, 2026-12-06: "Saving
  * 6 thrust allows a flight to react in the firing phase with a combat pivot(s) and pivot to face the attacking enemy flight from any

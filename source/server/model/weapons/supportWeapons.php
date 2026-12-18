@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 //Only one ally targeting Weapon right now, but potential to grow!!!
 

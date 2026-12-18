@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /**
  * One submitted unit -> the server-side ship object a Phase::process() works on.
  *

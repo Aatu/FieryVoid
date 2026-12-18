@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * Pre-battle damage & fleet damage persistence — the single source of rules.

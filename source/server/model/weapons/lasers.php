@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
     class Raking extends Weapon{
         public $raking = 10; //rake size

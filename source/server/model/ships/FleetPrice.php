@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /* ORDER_VALIDATION_PLAN.md Stage 8 (D3) - WHAT A BUYING-PHASE FLEET COSTS, by the LOBBY's rule, from the SERVER's own numbers.
 
    BuyingGamePhase asks here before it writes anything - each unit's rows, flight size, bulk count and rack missiles judged against

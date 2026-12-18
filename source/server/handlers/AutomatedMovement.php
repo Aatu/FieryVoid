@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /**
  * AutomatedMovement — server-side movement generation for units the player does not
  * control this turn.

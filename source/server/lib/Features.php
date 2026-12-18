@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /**
  * Feature flags: is a part-built feature reachable on THIS server?
  *

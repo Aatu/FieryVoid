@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class BaseShip {
 
     public int $shipSizeClass = 3; //0:Light, 1:Medium, 2:Heavy, 3:Capital, 4:Enormous

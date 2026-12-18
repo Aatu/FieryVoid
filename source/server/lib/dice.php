@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 require_once dirname(__DIR__) . '/lib/random_compat-2.0.2/lib/random.php';
 //This is required for random_int support in PHP versions lower than 7.  
 //mcrypt needs to be active as well.

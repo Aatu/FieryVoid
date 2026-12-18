@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /*
 ********************************
 *all EM weapons should look for EMHardened trait, and treat is as they would AdvancedArmor.

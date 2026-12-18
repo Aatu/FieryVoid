@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /**
  * CPU opponent - where a fighter flight goes (TACTICAL_AI_PLAN.md section 5.4; stage T4, "flight
  * tactics: escort, strike, intercept"; reworked 2026-11-19 on the user's notes on game 4750).

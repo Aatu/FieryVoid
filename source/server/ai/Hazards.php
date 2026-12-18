@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /**
  * CPU opponent - what the BOARD costs a unit for one plan (TACTICAL_AI_PLAN.md section 10.7, stage T5c).
  *

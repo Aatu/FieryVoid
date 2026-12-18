@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /**
  * CPU opponent - ADAPTIVE ARMOUR, in Initial Orders (stage T9 - TACTICAL_AI_PLAN.md 10.10 "Missing systems", M13).
  *

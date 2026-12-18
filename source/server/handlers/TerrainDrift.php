@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /* DRIFTING ASTEROIDS AND METEOR SWARMS - Create Game's "Drifts" tick boxes (TerrainDriftRule).
 

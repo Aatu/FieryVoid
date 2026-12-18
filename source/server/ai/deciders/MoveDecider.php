@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /**
  * CPU opponent - Movement (TACTICAL_AI_PLAN.md sections 3.3 and 5.4).
  *

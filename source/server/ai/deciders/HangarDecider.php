@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /**
  * CPU opponent - flights that start the battle in a hangar, and their launch (TACTICAL_AI_PLAN.md 10.10, "Missing systems" M2).
  *

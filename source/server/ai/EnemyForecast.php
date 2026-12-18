@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /**
  * CPU opponent - where an enemy SHIP yet to move this turn will END (TACTICAL_AI_PLAN.md section 10.7, stage T5f-7).
  *

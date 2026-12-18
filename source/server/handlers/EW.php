@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 	class EW{
 
 		/* ORDER_VALIDATION_PLAN.md Stage 3 switch. true (the default, D4) = an illegal Initial Orders EW allocation

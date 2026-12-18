@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /**
  * CPU opponent - one bot makes one submission (TACTICAL_AI_PLAN.md section 3.2).
  *

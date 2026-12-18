@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 // Added by Jasper
 
     class Molecular extends Weapon{

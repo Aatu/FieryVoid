@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /*old version of this file moved to .old file*/
 
 class Firing

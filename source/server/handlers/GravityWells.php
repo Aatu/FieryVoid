@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /* THE GRAVITY WELL'S PULL - GRAVITY_WELL_PLAN.md.
 

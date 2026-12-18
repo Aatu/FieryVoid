@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /**
  * CPU opponent - W11 (TACTICAL_AI_PLAN.md 10.10, "W11 as built"): what a BOOST is worth, for PowerDecider, in Initial Orders.
  *

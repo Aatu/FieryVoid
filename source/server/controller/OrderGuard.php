@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /* ORDER_VALIDATION_PLAN.md - THE SERVER'S CHECKS ON WHAT A SUBMISSION MAY ORDER.
 

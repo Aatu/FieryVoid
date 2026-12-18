@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /**
  * CPU opponent - BOARDING (M1 Marines / M14 Grappling Claw - plans/M1_M14_BOARDING_DESIGN.md 6.1, plans/M1_M14_BOARDING_IMPL.md Task 4).
  *

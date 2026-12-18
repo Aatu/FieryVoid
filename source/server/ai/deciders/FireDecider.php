@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /**
  * CPU opponent - Firing (TACTICAL_AI_PLAN.md section 5.6, stage T2).
  *

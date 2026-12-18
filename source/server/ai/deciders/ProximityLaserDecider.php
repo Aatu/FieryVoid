@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /**
  * CPU opponent - the PROXIMITY LASER (Kor-Lyan, Hyach), in Initial Orders (W7 - TACTICAL_AI_PLAN.md 10.10, "W7 as built").
  *

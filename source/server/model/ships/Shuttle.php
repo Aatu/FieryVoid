@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 require_once("FighterFlight.php");
 
 /* Generic single-craft shuttle. Used to auto-populate empty hangar slots

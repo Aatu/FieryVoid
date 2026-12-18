@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /* THE NEBULA - B5W Kitchen Sink 12.5.7, NEBULA_PLAN.md. The rule itself is NebulaRule; this is where its
    effects are worked out, so each site that applies one asks here rather than re-deriving it.

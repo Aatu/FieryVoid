@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /**
  * CPU opponent - THE BASE DEFENCE (TACTICAL_AI_PLAN.md section 10.10, "G3 - bases and OSATs", design 6 - approved 2026-12-11).
  *

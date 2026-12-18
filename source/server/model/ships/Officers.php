@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /* OFFICERS (OFFICERS_PLAN.md, repo root) - expert officers carried by a unit.
 
    An officer is an enhancement with a POST: the one system on the unit he lives in. While the post

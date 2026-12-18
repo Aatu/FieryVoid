@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class Mathlib{
     
     public static $hexWidth = 86.60254;

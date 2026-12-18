@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class AssetLoader {
     /**
      * Appends a filemtime-based version string to the asset URL

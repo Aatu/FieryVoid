@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /*
  * HangarOps — static helper for Hangar Operations (B5W §10.1).

@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /* Create Game terrain: ONE GRAVITY WELL - GRAVITY_WELL_PLAN.md.
 

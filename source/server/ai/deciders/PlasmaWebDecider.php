@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /**
  * CPU opponent - the PLASMA WEB (the Pak'ma'ra's), in the Fire phase (W7 - TACTICAL_AI_PLAN.md 10.10, "W7 as built").
  *

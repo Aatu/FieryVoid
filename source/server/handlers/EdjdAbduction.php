@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /**
  * Extra-Dimensional Jump Drive abductions — the Walkers of Sigma-957 hyperspace kidnap.
  * WALKERS_OF_SIGMA_PLAN.md section 3.18 (Stage 20), extended to TERRAIN by section 3.18b (2026-09-20).
