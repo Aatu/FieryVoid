@@ -400,7 +400,7 @@ class NexusLaserMissile extends Laser{
             Manager::updateAmmoInfo($fireOrder->shooterid, $this->id, $gamedata->id, $this->firingMode, $this->ammunition, $gamedata->turn);
         }
 
-        public function getDamage(?FireOrder $fireOrder){ 
+        public function getDamage(?FireOrder $fireOrder): int|float|null{ 
 		switch($this->firingMode){
 			case 1:
 				return Dice::d(10, 2)+3; //Light Chemical Laser
@@ -409,7 +409,7 @@ class NexusLaserMissile extends Laser{
 				return Dice::d(10, 3)+4; //Medium Chemical Laser
 				break;	
 		}
-	}
+	return null; }
         public function setMinDamage(): void{ 
 		switch($this->firingMode){
 			case 1:
@@ -503,7 +503,7 @@ class NexusHeavyLaserMissile extends Laser{
             Manager::updateAmmoInfo($fireOrder->shooterid, $this->id, $gamedata->id, $this->firingMode, $this->ammunition, $gamedata->turn);
         }
 
-        public function getDamage(?FireOrder $fireOrder){ 
+        public function getDamage(?FireOrder $fireOrder): int|float|null{ 
 		switch($this->firingMode){
 			case 1:
 				return Dice::d(10, 2)+3; //Light Chemical Laser
@@ -512,7 +512,7 @@ class NexusHeavyLaserMissile extends Laser{
 				return Dice::d(10, 3)+4; //Medium Chemical Laser
 				break;	
 		}
-	}
+	return null; }
         public function setMinDamage(): void{ 
 		switch($this->firingMode){
 			case 1:
@@ -1836,10 +1836,10 @@ class NexusHeavyPlasmaCharge extends Torpedo{
 			return $rangePenalty;
 		}
 
-        public function getDamage(?FireOrder $fireOrder){ 
+        public function getDamage(?FireOrder $fireOrder): int|float|null{ 
 			return Dice::d(10, 1)+10;   
 			//return 10; To test damage and range penalty effects
-		}
+		return null; }
 
         public function setMinDamage(): void{     $this->minDamage = 11 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 20 ;      }
@@ -2090,9 +2090,9 @@ class NexusChaffLauncher extends Weapon{
 		return $strippedSystem;
 	}
 
-        public function getDamage(?FireOrder $fireOrder){
+        public function getDamage(?FireOrder $fireOrder): int|float|null{
             return 0; //this weapon does no damage, in case it actually hits something!
-        }
+        return null; }
         public function setMinDamage(): void{     $this->minDamage = 0;      }
         public function setMaxDamage(): void{     $this->maxDamage = 0;      }
 		
@@ -2214,9 +2214,9 @@ class NexusChaffLauncherOrig extends Weapon{
 	} //endof function fire
 	
 	
-        public function getDamage(?FireOrder $fireOrder){
+        public function getDamage(?FireOrder $fireOrder): int|float|null{
             return 0; //this weapon does no damage, in case it actually hits something!
-        }
+        return null; }
         public function setMinDamage(): void{     $this->minDamage = 0;      }
         public function setMaxDamage(): void{     $this->maxDamage = 0;      }
 }//endof NexusChaffLauncher
@@ -2483,7 +2483,7 @@ class NexusShatterGun extends Weapon{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-		public function getDamage(?FireOrder $fireOrder){
+		public function getDamage(?FireOrder $fireOrder): int|float|null{
         	switch($this->firingMode){ 
             	case 1:
                 	return 3;
@@ -2492,7 +2492,7 @@ class NexusShatterGun extends Weapon{
             	   	return Dice::d(2, 1)*3;
 			    			break;
         	}
-		}
+		return null; }
 
 		public function setMinDamage(): void{
 				switch($this->firingMode){
@@ -2617,7 +2617,7 @@ class NexusShatterGunFtr extends Weapon{
             Manager::updateAmmoInfo($fireOrder->shooterid, $this->id, $gamedata->id, $this->firingMode, $this->ammunition, $gamedata->turn);			
         }
 
-		public function getDamage(?FireOrder $fireOrder){
+		public function getDamage(?FireOrder $fireOrder): int|float|null{
         	switch($this->firingMode){ 
             	case 1:
                 	return 3;
@@ -2626,7 +2626,7 @@ class NexusShatterGunFtr extends Weapon{
             	   	return Dice::d(2, 1)*3;
 			    			break;
         	}
-		}
+		return null; }
 
 		public function setMinDamage(): void{
 				switch($this->firingMode){
@@ -3920,7 +3920,7 @@ class NexusMinigun extends Weapon{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-		public function getDamage(?FireOrder $fireOrder){
+		public function getDamage(?FireOrder $fireOrder): int|float|null{
         	switch($this->firingMode){ 
             	case 1:
                 	return 4;
@@ -3929,7 +3929,7 @@ class NexusMinigun extends Weapon{
             	   	return Dice::d(3, 1)*4;
 			    			break;
         	}
-		}
+		return null; }
 
 		public function setMinDamage(): void{
 				switch($this->firingMode){
@@ -4053,7 +4053,7 @@ class NexusMinigunFtr extends Weapon{
             Manager::updateAmmoInfo($fireOrder->shooterid, $this->id, $gamedata->id, $this->firingMode, $this->ammunition, $gamedata->turn);			
         }
 
-		public function getDamage(?FireOrder $fireOrder){
+		public function getDamage(?FireOrder $fireOrder): int|float|null{
         	switch($this->firingMode){ 
             	case 1:
                 	return 3;
@@ -4062,7 +4062,7 @@ class NexusMinigunFtr extends Weapon{
             	   	return 6;
 			    			break;
         	}
-		}
+		return null; }
 
 		public function setMinDamage(): void{
 				switch($this->firingMode){
@@ -5223,7 +5223,7 @@ class NexusLightAssaultCannonBattery extends Weapon{
         }
 
 	
-        public function getDamage(?FireOrder $fireOrder){ 
+        public function getDamage(?FireOrder $fireOrder): int|float|null{ 
 		switch($this->firingMode){
 			case 1:
 				return Dice::d(10, 2)+7; //Standard shot
@@ -5232,7 +5232,7 @@ class NexusLightAssaultCannonBattery extends Weapon{
 				return Dice::d(10, 2)+2; //High Explosive shot
 				break;	
 		}
-	}
+	return null; }
         public function setMinDamage(): void{ 
 		switch($this->firingMode){
 			case 1:
@@ -5508,7 +5508,7 @@ class NexusHeavyAssaultCannon extends Weapon{
         }
 
 	
-        public function getDamage(?FireOrder $fireOrder){ 
+        public function getDamage(?FireOrder $fireOrder): int|float|null{ 
 		switch($this->firingMode){
 			case 1:
 				return Dice::d(10, 3)+12; //Standard shot
@@ -5517,7 +5517,7 @@ class NexusHeavyAssaultCannon extends Weapon{
 				return Dice::d(10, 3)+6; //High Explosive shot
 				break;	
 		}
-	}
+	return null; }
         public function setMinDamage(): void{ 
 		switch($this->firingMode){
 			case 1:
@@ -5596,7 +5596,7 @@ class NexusHeavyAssaultCannonBattery extends Weapon{
         }
 
 	
-        public function getDamage(?FireOrder $fireOrder){ 
+        public function getDamage(?FireOrder $fireOrder): int|float|null{ 
 		switch($this->firingMode){
 			case 1:
 				return Dice::d(10, 3)+12; //Standard shot
@@ -5605,7 +5605,7 @@ class NexusHeavyAssaultCannonBattery extends Weapon{
 				return Dice::d(10, 3)+6; //High Explosive shot
 				break;	
 		}
-	}
+	return null; }
         public function setMinDamage(): void{ 
 		switch($this->firingMode){
 			case 1:
@@ -8454,7 +8454,7 @@ public function getDefensiveDamageMod(BaseShip $target, BaseShip $shooter, array
 			$this->data["Special"] .= '<br>Not cumulative: several Water Casters on one hex apply only once.';
 	 }
                
-		public function getDamage(?FireOrder $fireOrder){
+		public function getDamage(?FireOrder $fireOrder): int|float|null{
         	switch($this->firingMode){ 
             	case 1:
                 	return 0; 
@@ -8463,7 +8463,7 @@ public function getDefensiveDamageMod(BaseShip $target, BaseShip $shooter, array
 ///            	   	return Dice::d(6,1)+2;
 ///			    			break;
         	}
-		}
+		return null; }
 
 		public function setMinDamage(): void{
 				switch($this->firingMode){
@@ -8639,7 +8639,7 @@ class NexusLightRadCannon extends Weapon{
 		} //other systems: no effect!			 
 	}//endof function onDamagedSystem
 			
-	public function getDamage(?FireOrder $fireOrder){       return 0; /*no actual damage, just various effects*/  }
+	public function getDamage(?FireOrder $fireOrder): int|float|null{       return 0; /*no actual damage, just various effects*/  return null; }
 	public function setMinDamage(): void{     $this->minDamage = 6 ; /*mark as 6 damage for display and interception purposes, it actually does as much on Structure...*/     }
 	public function setMaxDamage(): void{     $this->maxDamage = 6 ;      }
 } //endof class NexusLightRadCannon
@@ -9183,7 +9183,7 @@ class BattleLaserFtr extends BattleLaser {
 		$this->data["Special"] .= "<br> - 3 turns (full): 3d10+3"; 
 	}
 
-	public function getDamage(?FireOrder $fireOrder){
+	public function getDamage(?FireOrder $fireOrder): int|float|null{
             switch($this->turnsloaded){
                 case 0:
                 case 1:
@@ -9196,7 +9196,7 @@ class BattleLaserFtr extends BattleLaser {
                     return Dice::d(10,3)+3;
 			    	break;
             }
-	}
+	return null; }
         
         public function setMinDamage(): void{
             switch($this->turnsloaded){
@@ -9390,7 +9390,7 @@ class NexusSandCaster extends Weapon{
 			}					
 	}//endof function fireDefensively	
 
-    public function getDamage(?FireOrder $fireOrder){ 
+    public function getDamage(?FireOrder $fireOrder): int|float|null{ 
 		switch($this->firingMode){
 			case 1:
 		return Dice::d(10, 1)+5; //Anti-fighter shot
@@ -9400,7 +9400,7 @@ class NexusSandCaster extends Weapon{
 				return 0; //Manual intercept
 				break;
 		}
-	}
+	return null; }
 	
     public function setMinDamage(): void{ 
 		switch($this->firingMode){
@@ -9609,7 +9609,7 @@ class NexusTestBlaster extends Weapon{
 			return $pulses;
 		}
 
-        public function getDamage(?FireOrder $fireOrder){
+        public function getDamage(?FireOrder $fireOrder): int|float{
 			$damage = 0;
 			$damage+=(($this->rollPulses($turn, $needed, $rolled)) * 1);
 			return $damage;
@@ -9833,7 +9833,7 @@ class MultiDefenseLauncher extends Weapon {
 
 	} //endof function onDamagedSystem
 
-	public function getDamage(?FireOrder $fireOrder){ 
+	public function getDamage(?FireOrder $fireOrder): int|float|null{ 
 		switch($this->firingMode){
 			case 1: //Anti-missile
 				return 0; 
@@ -9848,7 +9848,7 @@ class MultiDefenseLauncher extends Weapon {
 				return 0; 
 				break;	
 		}
-	}
+	return null; }
 	public function setMinDamage(): void{ 
 		switch($this->firingMode){
 			case 1: //Anti-missile

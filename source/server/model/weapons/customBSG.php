@@ -687,7 +687,7 @@ mode and can still intercept for friendly units.*/
 			return true;
 		}
 
-        public function getDamage(?FireOrder $fireOrder){ 
+        public function getDamage(?FireOrder $fireOrder): int|float|null{ 
 		switch($this->firingMode){
 			case 1:
 				return 0; //Manual intercept
@@ -696,7 +696,7 @@ mode and can still intercept for friendly units.*/
 				return Dice::d(10, 1)+2; //Anti-fighter shot
 				break;	
 		}
-	}
+	return null; }
         public function setMinDamage(): void{ 
 		switch($this->firingMode){
 			case 1:
@@ -1463,7 +1463,7 @@ class BSGHypergunVA extends Pulse{
 		}		
 	}
 
-		public function getDamage(?FireOrder $fireOrder){
+		public function getDamage(?FireOrder $fireOrder): int|float|null{
         	switch($this->firingMode){ 
             	case 1:
                 	return 10;  //Standard
@@ -1472,7 +1472,7 @@ class BSGHypergunVA extends Pulse{
             	   	return 0;   //Initiative
 			    	break;
         	}
-		}
+		return null; }
 
 		public function setMinDamage(): void{
 				switch($this->firingMode){
@@ -1633,7 +1633,7 @@ class BSGHypergunVA extends Pulse{
 		}		
 	}
 
-		public function getDamage(?FireOrder $fireOrder){
+		public function getDamage(?FireOrder $fireOrder): int|float|null{
         	switch($this->firingMode){ 
             	case 1:
                 	return 15;  //Standard
@@ -1642,7 +1642,7 @@ class BSGHypergunVA extends Pulse{
             	   	return 0;   //Initiative
 			    	break;
         	}
-		}
+		return null; }
 
 		public function setMinDamage(): void{
 				switch($this->firingMode){
@@ -1810,7 +1810,7 @@ class BSGHypergunVA extends Pulse{
 		}		
 	}
 
-		public function getDamage(?FireOrder $fireOrder){
+		public function getDamage(?FireOrder $fireOrder): int|float|null{
         	switch($this->firingMode){ 
             	case 1:
                 	return 20;  //Standard
@@ -1819,7 +1819,7 @@ class BSGHypergunVA extends Pulse{
             	   	return 0;   //Initiative
 			    	break;
         	}
-		}
+		return null; }
 
 		public function setMinDamage(): void{
 				switch($this->firingMode){

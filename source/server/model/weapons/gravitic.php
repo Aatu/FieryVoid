@@ -721,7 +721,7 @@ class GraviticLance extends Raking{
             return true;
         }
 	
-        public function getDamage(?FireOrder $fireOrder){ 
+        public function getDamage(?FireOrder $fireOrder): int|float|null{ 
 		switch($this->firingMode){
 			case 1:
 				return Dice::d(10, 6)+24; //Lance
@@ -733,7 +733,7 @@ class GraviticLance extends Raking{
 				return Dice::d(10, 5)+12; //Beam
 				break;	                	
 		}
-	}
+	return null; }
         public function setMinDamage(): void{ 
 		switch($this->firingMode){
 			case 1:
@@ -1861,7 +1861,7 @@ class HypergravitonBlaster extends Weapon {
             return $boostLevel;
         }
 	
-        public function getDamage(?FireOrder $fireOrder){
+        public function getDamage(?FireOrder $fireOrder): int|float|null{
             $add = $this->getBoostLevel($fireOrder->turn);
 			switch($this->turnsloaded){
 				case 0:
@@ -1874,7 +1874,7 @@ class HypergravitonBlaster extends Weapon {
 					return $dmg;
 					break;
 			}
-        }
+        return null; }
 
         public function getAvgDamage(): int|float{
             $this->setMinDamage();
@@ -2169,7 +2169,7 @@ class MedAntigravityBeam extends Gravitic{
 			}
 		}
 	
-		public function getDamage(?FireOrder $fireOrder){
+		public function getDamage(?FireOrder $fireOrder): int|float|null{
 			switch($this->firingMode){
 				case 1:
 					return Dice::d(10, 2)+4; //Medium Antigravity Beam
@@ -2178,7 +2178,7 @@ class MedAntigravityBeam extends Gravitic{
 					return Dice::d(10, 1)+2; //Split Beam
 					break;	
 			}
-		}
+		return null; }
 
  		public function setMinDamage(): void{
 			switch($this->firingMode){
@@ -2298,7 +2298,7 @@ class AntigravityBeam extends Gravitic{
 			}
 		}
 	
-		public function getDamage(?FireOrder $fireOrder){
+		public function getDamage(?FireOrder $fireOrder): int|float|null{
 			switch($this->firingMode){
 				case 1:
 					return Dice::d(10, 3)+6; //Antigravity Beam
@@ -2307,7 +2307,7 @@ class AntigravityBeam extends Gravitic{
 					return Dice::d(10, 1)+2; //Split Beam
 					break;	
 			}
-		}
+		return null; }
 
  		public function setMinDamage(): void{
 			switch($this->firingMode){
@@ -2761,14 +2761,14 @@ class GraviticMine extends Weapon{
     }
 
 
-        public function getDamage(?FireOrder $fireOrder){
+        public function getDamage(?FireOrder $fireOrder): int|float|null{
             if ($fireOrder->damageclass === 'graviticShear') {
                 $dmg = GraviticMineHandler::$shearDamageByTargetId[$fireOrder->targetid] ?? 0;
                 //Debug::log("GraviticMine getDamage: shear order target={$fireOrder->targetid} returning dmg={$dmg} (registry keys: " . implode(',', array_keys(GraviticMineHandler::$shearDamageByTargetId)) . ")");
                 return $dmg;
             }
             return 0; /*no actual damage, just various effects*/
-        }
+        return null; }
         public function setMinDamage(): void{     $this->minDamage = 0 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 0 ;      }
 

@@ -663,7 +663,7 @@ class HLPA extends Weapon{
         }
 
 	
-        public function getDamage(?FireOrder $fireOrder){ 
+        public function getDamage(?FireOrder $fireOrder): int|float|null{ 
 		switch($this->firingMode){
 			case 1:
 				return Dice::d(10, 4)+20; //Heavy Laser
@@ -672,7 +672,7 @@ class HLPA extends Weapon{
 				return 15; //Heavy Pulse
 				break;	
 		}
-	}
+	return null; }
         public function setMinDamage(): void{ 
 		switch($this->firingMode){
 			case 1:
@@ -766,7 +766,7 @@ class MLPA extends Weapon{
         }
 
 	
-        public function getDamage(?FireOrder $fireOrder){ 
+        public function getDamage(?FireOrder $fireOrder): int|float|null{ 
 		switch($this->firingMode){
 			case 1:
 				return Dice::d(10, 3)+12; //Medium Laser
@@ -775,7 +775,7 @@ class MLPA extends Weapon{
 				return 10; //Medium Pulse
 				break;	
 		}
-	}
+	return null; }
         public function setMinDamage(): void{ 
 		switch($this->firingMode){
 			case 1:
@@ -942,7 +942,7 @@ class customPhaseDisruptor extends Raking{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-	public function getDamage(?FireOrder $fireOrder){ 
+	public function getDamage(?FireOrder $fireOrder): int|float|null{ 
 		switch($this->firingMode){
 			case 1: //damage for concentrated shot
 				$this->rakes = array();
@@ -966,7 +966,7 @@ class customPhaseDisruptor extends Raking{
 				return $damage;
 				break;	
 		}
-	}
+	return null; }
 	
 	public function getRakeSize(): int{
 		//variable rake size: first entry from $this->rakes (min of 3, in case of trouble - should not happen!)	
@@ -1075,7 +1075,7 @@ class customLtPhaseDisruptorShip extends Raking{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-	public function getDamage(?FireOrder $fireOrder){ 
+	public function getDamage(?FireOrder $fireOrder): int|float|null{ 
 		switch($this->firingMode){
 			case 1: //damage for concentrated shot: two rakes of 3d6
 				/* rolled die by die, so an Expert Anticipator (OFFICERS_PLAN.md Stage 23) adds ONE die to the shot's 6d6 and drops
@@ -1092,7 +1092,7 @@ class customLtPhaseDisruptorShip extends Raking{
 				return $damage;
 				break;	
 		}
-	}
+	return null; }
 	
 	public function getRakeSize(): int{
 		//variable rake size: first entry from $this->rakes (min of 3, in case of trouble - should not happen!)	
@@ -1303,7 +1303,7 @@ class customMphasedBeamAcc extends Weapon{
 	}
 	    
 		
-	public function getDamage(?FireOrder $fireOrder){
+	public function getDamage(?FireOrder $fireOrder): int|float|null{
             switch($this->turnsloaded){
                 case 0: //should not happen
                 case 1:
@@ -1317,7 +1317,7 @@ class customMphasedBeamAcc extends Weapon{
                     return Dice::d(10,8)+8;
                     break;
             }
-	}
+	return null; }
         
         public function setMinDamage(): void{
             switch($this->turnsloaded){
@@ -1431,7 +1431,7 @@ class customMphasedBeamAcc extends Weapon{
             $this->data["Special"] .= "<br> alternate: 1 shot, 4d4+6 damage, -7.5/hex (antiship)";
         }
 	    
-        public function getDamage(?FireOrder $fireOrder){
+        public function getDamage(?FireOrder $fireOrder): int|float|null{
 			switch($this->firingMode){
 				case 1:
 					return Dice::d(3, 4); //4d3, Antifighter
@@ -1440,7 +1440,7 @@ class customMphasedBeamAcc extends Weapon{
 					return Dice::d(4, 4)+6; //4d4+6, Antiship
 					break;
 			}
-		}
+		return null; }
         public function setMinDamage(): void{ 
 			switch($this->firingMode){
 				case 1:
@@ -1502,9 +1502,9 @@ class customMphasedBeamAcc extends Weapon{
             //$this->data["Special"] = "Shots are NOT linked"; //not needed
         }
 	    
-        public function getDamage(?FireOrder $fireOrder){
+        public function getDamage(?FireOrder $fireOrder): int|float|null{
 			return Dice::d(3, 4); //4d3   
-		}
+		return null; }
         public function setMinDamage(): void{     $this->minDamage = 4 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 12 ;      }
     } //endof class customPhaseSweeper
@@ -1605,7 +1605,7 @@ class CustomBPALight extends Weapon{
     }
 
 	
-    public function getDamage(?FireOrder $fireOrder){ 
+    public function getDamage(?FireOrder $fireOrder): int|float|null{ 
 		switch($this->firingMode){
 			case 1:
 				return 12; //Light Bolter
@@ -1614,7 +1614,7 @@ class CustomBPALight extends Weapon{
 				return 8; //Light Pulse
 				break;	
 		}
-	}
+	return null; }
     
 	public function setMinDamage(): void{ 
 		switch($this->firingMode){
@@ -1705,7 +1705,7 @@ class CustomBPAMedium extends Weapon{
 	}
 
 	
-        public function getDamage(?FireOrder $fireOrder){ 
+        public function getDamage(?FireOrder $fireOrder): int|float|null{ 
 		switch($this->firingMode){
 			case 1:
 				return 18; //Medium Bolter
@@ -1714,7 +1714,7 @@ class CustomBPAMedium extends Weapon{
 				return 10; //Medium Pulse
 				break;	
 		}
-	}
+	return null; }
         public function setMinDamage(): void{ 
 		switch($this->firingMode){
 			case 1:
@@ -1806,7 +1806,7 @@ class CustomBPAHeavy extends Weapon{
 	}
 
 
-	public function getDamage(?FireOrder $fireOrder){ 
+	public function getDamage(?FireOrder $fireOrder): int|float|null{ 
 		switch($this->firingMode){
 			case 1:
 				return 24; //Heavy Bolter
@@ -1815,7 +1815,7 @@ class CustomBPAHeavy extends Weapon{
 				return 15; //Heavy Pulse
 				break;	
 		}
-	}
+	return null; }
         public function setMinDamage(): void{ 
 		switch($this->firingMode){
 			case 1:
@@ -2072,7 +2072,7 @@ class GromeLgtRailgun extends Weapon{
 			$this->data["Special"] .= '<br>Pulse (P): 1d6+1 dmg, +1/5, max 4 shots, -1/hex, +5/+0/-10, 1 per 2 turns.';
         } 
 	
-        public function getDamage(?FireOrder $fireOrder){ 
+        public function getDamage(?FireOrder $fireOrder): int|float|null{ 
 		switch($this->firingMode){
 			case 1:
 				return Dice::d(10, 1)+5; //Standard shot
@@ -2087,7 +2087,7 @@ class GromeLgtRailgun extends Weapon{
 				return Dice::d(6, 1)+1; //Pulse
 				break;	
 		}
-	}
+	return null; }
         public function setMinDamage(): void{ 
 		switch($this->firingMode){
 			case 1:
@@ -2203,7 +2203,7 @@ class GromeMedRailgun extends Weapon{
 			$this->data["Special"] .= '<br> - Long-range (L): 1d10+5, -1/3 hexes, -15/+10/+10.';
         } 
 	
-        public function getDamage(?FireOrder $fireOrder){ 
+        public function getDamage(?FireOrder $fireOrder): int|float|null{ 
 		switch($this->firingMode){
 			case 1:
 				return Dice::d(10, 3)+3; //Standard shot
@@ -2221,7 +2221,7 @@ class GromeMedRailgun extends Weapon{
 				return Dice::d(10, 1)+5; //Long-range
 				break;			
 		}
-	}
+	return null; }
 	
         public function setMinDamage(): void{ 
 		switch($this->firingMode){
@@ -2348,7 +2348,7 @@ class GromeHvyRailgun extends Weapon{
 			$this->data["Special"] .= '<br> - Ultra long-range (U): 1d10+5, -1/5 hexes, -15/+10/+10.';
         } 
 	
-        public function getDamage(?FireOrder $fireOrder){ 
+        public function getDamage(?FireOrder $fireOrder): int|float|null{ 
 		switch($this->firingMode){
 			case 1:
 				return Dice::d(10, 5)+7; //Standard shot
@@ -2369,7 +2369,7 @@ class GromeHvyRailgun extends Weapon{
 				return Dice::d(10, 1)+5; //Ultra long-range
 				break;			
 		}
-	}
+	return null; }
 	
         public function setMinDamage(): void{ 
 		switch($this->firingMode){
@@ -2656,7 +2656,7 @@ class GromeHvyRailgun extends Weapon{
             return true;
         }
         
-        public function getDamage(?FireOrder $fireOrder){ return Dice::d(6, 8)+8;   }
+        public function getDamage(?FireOrder $fireOrder): int|float{ return Dice::d(6, 8)+8;   }
         public function setMinDamage(): void{     $this->minDamage = 10 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 24 ;      }
     } //endof class CustomLtParticleCutter
@@ -2915,7 +2915,7 @@ class GromeHvyRailgun extends Weapon{
 	} //endof function onDamagedSystem
 
         
-        public function getDamage(?FireOrder $fireOrder){ 
+        public function getDamage(?FireOrder $fireOrder): int|float|null{ 
 			switch($this->firingMode){
 				case 1:
 					return 12;
@@ -2924,7 +2924,7 @@ class GromeHvyRailgun extends Weapon{
 					return 0;
 					break;	
 			}
-		}
+		return null; }
         public function setMinDamage(): void{ 
 			switch($this->firingMode){
 				case 1:
@@ -3329,7 +3329,7 @@ class OrieniFlakArray extends Weapon{
 			}					
 	}//endof function fireDefensively	
 
-    public function getDamage(?FireOrder $fireOrder){ 
+    public function getDamage(?FireOrder $fireOrder): int|float|null{ 
 		switch($this->firingMode){
 			case 1:
 		return Dice::d(10, 1)+6; //Offensive mode
@@ -3339,7 +3339,7 @@ class OrieniFlakArray extends Weapon{
 				return 0; //Manual intercept
 				break;
 		}
-	}
+	return null; }
 	
     public function setMinDamage(): void{ 
 		switch($this->firingMode){

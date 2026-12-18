@@ -46,7 +46,7 @@
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function getDamage(?FireOrder $fireOrder){        return Dice::d(10)+6;   }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(10)+6;   }
         public function setMinDamage(): void{     $this->minDamage = 7 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 16 ;      }
     }
@@ -2175,7 +2175,7 @@ class ParticleAccelerator extends Raking{
 			$this->data["Special"] .= "<br> - 2 turns: 2d10+14, intercept -5"; 
 		}
 	
-		public function getDamage(?FireOrder $fireOrder){
+		public function getDamage(?FireOrder $fireOrder): int|float|null{
         	switch($this->turnsloaded){
             	case 0:
             	case 1:
@@ -2185,7 +2185,7 @@ class ParticleAccelerator extends Raking{
                 	return Dice::d(10,2)+14;
 			    	break;
         	}
-		}
+		return null; }
 
  		public function setMinDamage(): void{
             switch($this->turnsloaded){
@@ -2291,7 +2291,7 @@ class BoltAccelerator extends Raking{
 			$this->data["Special"] .= "<br> - 3 turns: 23 damage, intercept -15"; 			 
 		}
 	
-		public function getDamage(?FireOrder $fireOrder){
+		public function getDamage(?FireOrder $fireOrder): int|float|null{
         	switch($this->turnsloaded){
             	case 0:
             	case 1:
@@ -2304,7 +2304,7 @@ class BoltAccelerator extends Raking{
                 	return 23;
 			    	break;
         	}
-		}
+		return null; }
 
  		public function setMinDamage(): void{
             switch($this->turnsloaded){
@@ -2393,7 +2393,7 @@ class LightParticleAccelerator extends LinkedWeapon{
 		}
 		
 	
-		public function getDamage(?FireOrder $fireOrder){
+		public function getDamage(?FireOrder $fireOrder): int|float|null{
         	switch($this->firingMode){ 
             	case 1:
                 	return Dice::d(6)+2;
@@ -2402,7 +2402,7 @@ class LightParticleAccelerator extends LinkedWeapon{
             	   	return Dice::d(6,2)+4;
 			    			break;
         	}
-		}
+		return null; }
 
 		public function setMinDamage(): void{
 				switch($this->firingMode){

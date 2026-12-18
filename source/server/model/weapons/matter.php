@@ -56,7 +56,7 @@
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function getDamage(?FireOrder $fireOrder){        return Dice::d(10, 2)+2;   }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(10, 2)+2;   }
         public function setMinDamage(): void{     $this->minDamage = 4 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 22 ;      }
     }
@@ -701,7 +701,7 @@ class GromeFlakCannon extends Weapon{
 			}					
 	}//endof function fireDefensively	
 
-    public function getDamage(?FireOrder $fireOrder){ 
+    public function getDamage(?FireOrder $fireOrder): int|float|null{ 
 		switch($this->firingMode){
 			case 1:
 		return Dice::d(10, 1)+2; //Anti-fighter shot
@@ -711,7 +711,7 @@ class GromeFlakCannon extends Weapon{
 				return 0; //Manual intercept
 				break;
 		}
-	}
+	return null; }
 	
     public function setMinDamage(): void{ 
 		switch($this->firingMode){

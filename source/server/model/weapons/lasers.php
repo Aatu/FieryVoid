@@ -1409,7 +1409,7 @@ class LaserAccelerator extends Laser{
 			$this->data["Special"] .= "<br> - 1 per 4 turns: 4d10+16"; 
 		}
 	
-		public function getDamage(?FireOrder $fireOrder){
+		public function getDamage(?FireOrder $fireOrder): int|float|null{
         	switch($this->turnsloaded){
             	case 0:
             	case 1: 
@@ -1423,7 +1423,7 @@ class LaserAccelerator extends Laser{
 			    	return Dice::d(10,4)+16;
 					break;			
         	}
-		}
+		return null; }
 
         public function setMinDamage(): void{
             switch($this->turnsloaded){
@@ -1929,7 +1929,7 @@ class PhotonicPrismBeam extends Weapon {
 		$this->data["Special"] .= "<br>Modes 3-5 combine PPBs; every one of them must have the target in arc.";
 	}
 
-	public function getDamage(?FireOrder $fireOrder) {
+	public function getDamage(?FireOrder $fireOrder): int|float {
 		switch ($this->firingMode) {
 			case 1: return Dice::d(10, 4) + 15;
 			case 2: return Dice::d(10, 8) + 15;
@@ -2069,7 +2069,7 @@ class PhotonicPrismBeam extends Weapon {
             $this->data["Special"] .= "<br> Combined shot: 3d10+4 damage, -1/hex";
         }
 	    
-        public function getDamage(?FireOrder $fireOrder){
+        public function getDamage(?FireOrder $fireOrder): int|float|null{
 			switch($this->firingMode){
 				case 1:
 					return Dice::d(10, 1)+4; 
@@ -2078,7 +2078,7 @@ class PhotonicPrismBeam extends Weapon {
 					return Dice::d(10, 3)+4; 
 					break;
 			}
-		}
+		return null; }
         public function setMinDamage(): void{ 
 			switch($this->firingMode){
 				case 1:

@@ -69,7 +69,7 @@ class Plasma extends Weapon{
 		$this->data["Special"] .= "<br> - 3 turns (full): 4d10+12"; 
 	}
 
-	public function getDamage(?FireOrder $fireOrder){
+	public function getDamage(?FireOrder $fireOrder): int|float|null{
             switch($this->turnsloaded){
                 case 0:
                 case 1:
@@ -82,7 +82,7 @@ class Plasma extends Weapon{
                     return Dice::d(10,4)+12;
 			    	break;
             }
-	}
+	return null; }
         
         public function setMinDamage(): void{
             switch($this->turnsloaded){
@@ -547,7 +547,7 @@ class LightPlasmaAccelerator extends LinkedWeapon{
 		}
 		
 	
-		public function getDamage(?FireOrder $fireOrder){
+		public function getDamage(?FireOrder $fireOrder): int|float|null{
         	switch($this->firingMode){ 
             	case 1:
                 	return Dice::d(6)+3;
@@ -556,7 +556,7 @@ class LightPlasmaAccelerator extends LinkedWeapon{
             	   	return Dice::d(6,2)+6;
 			    			break;
         	}
-		}
+		return null; }
 
 		public function setMinDamage(): void{
 				switch($this->firingMode){
@@ -862,7 +862,7 @@ class DualPlasmaCannon extends Plasma{
 			$this->data["Special"] .= "<br>Ignores half of armor.";
         }
 	
-        public function getDamage(?FireOrder $fireOrder){ 
+        public function getDamage(?FireOrder $fireOrder): int|float|null{ 
 		switch($this->firingMode){
 			case 1:
 				return Dice::d(10, 5)+8; //DualPlasma
@@ -871,7 +871,7 @@ class DualPlasmaCannon extends Plasma{
 				return Dice::d(10, 3)+4; //MediumPlasma
 				break;	
 		}
-	}
+	return null; }
         public function setMinDamage(): void{ 
 		switch($this->firingMode){
 			case 1:
@@ -1755,7 +1755,7 @@ class PakmaraPlasmaWeb extends Weapon implements DefensiveSystem{
 	}//endof individualNotesLoaded()
 
 
-		public function getDamage(?FireOrder $fireOrder){
+		public function getDamage(?FireOrder $fireOrder): int|float|null{
         	switch($this->firingMode){ 
             	case 1:
                 	return 0; 
@@ -1764,7 +1764,7 @@ class PakmaraPlasmaWeb extends Weapon implements DefensiveSystem{
             	   	return Dice::d(6,1)+2;
 			    			break;		    			
         	}
-		}
+		return null; }
 
 		public function setMinDamage(): void{
 				switch($this->firingMode){

@@ -18361,7 +18361,7 @@ class AmmoMissileTemplate{
 	
     function __construct(){}
 	
-    public function getDamage(?FireOrder $fireOrder) //actual function to be called, as with weapon!
+    public function getDamage(?FireOrder $fireOrder): int|float //actual function to be called, as with weapon!
     {
         return 0;
     }		

@@ -236,7 +236,7 @@ class PlasmaSiegeCannon extends Weapon {
 		}
 	}
 
-    public function getDamage(?FireOrder $fireOrder){ 
+    public function getDamage(?FireOrder $fireOrder): int|float|null{ 
 		switch($this->firingMode){
 			case 1:
 				return Dice::d(10, 5)+10; //Heavy Plasma Projector
@@ -245,7 +245,7 @@ class PlasmaSiegeCannon extends Weapon {
 				return Dice::d(10,6)+12; //Siege Cannon
 				break;	
 		}
-	}
+	return null; }
     public function setMinDamage(): void{ 
 		switch($this->firingMode){
 			case 1:
@@ -1277,7 +1277,7 @@ class NeutronBlaster extends Weapon{
 		$this->data["Special"] .= "<br>Must be ordered to intercept explicitly.";
 	}
  
-	public function getDamage(?FireOrder $fireOrder){
+	public function getDamage(?FireOrder $fireOrder): int|float{
 		switch($this->firingMode){
 			case 1:
 				return Dice::d(10, 1)+10; // fired individually, twice per blaster
@@ -1463,7 +1463,7 @@ class NeutronBlasterFtr extends Weapon{
 			$this->data["Special"] .= "<br>Heavy Charge: 3 turns, 1 shot of 4d6+12 damage, -1 per hex";  
         }
 	
-        public function getDamage(?FireOrder $fireOrder){ 
+        public function getDamage(?FireOrder $fireOrder): int|float|null{ 
 		switch($this->firingMode){
 			case 1:
 				return Dice::d(6, 4)+12; //Heavy Charge
@@ -1475,7 +1475,7 @@ class NeutronBlasterFtr extends Weapon{
 				return Dice::d(6, 1)+6; //Rapid Fire
 				break;
 		}
-	}
+	return null; }
         public function setMinDamage(): void{ 
 		switch($this->firingMode){
 			case 1:
@@ -1545,7 +1545,7 @@ class NeutronBeam extends Laser{
 			$this->data["Special"] .= "<br> - 1 per 3 turns: 4d10+40"; 
 		}
 	
-		public function getDamage(?FireOrder $fireOrder){
+		public function getDamage(?FireOrder $fireOrder): int|float|null{
         	switch($this->turnsloaded){
             	case 0:
             	case 1: 
@@ -1556,7 +1556,7 @@ class NeutronBeam extends Laser{
 			    	return Dice::d(10,4)+40;
 					break;			
         	}
-		}
+		return null; }
 
         public function setMinDamage(): void{
             switch($this->turnsloaded){
@@ -1943,7 +1943,7 @@ class LaserCannonLance extends Raking{
 			$this->data["Special"] = 'Can fire as either a Heavy Laser or two Medium Laser Cannons.';
         }
 	
-        public function getDamage(?FireOrder $fireOrder){ 
+        public function getDamage(?FireOrder $fireOrder): int|float|null{ 
 		switch($this->firingMode){
 			case 1:
 				return Dice::d(10, 4)+20; //Laser Cannon Lance
@@ -1952,7 +1952,7 @@ class LaserCannonLance extends Raking{
 				return Dice::d(10, 3)+12; //Medium Laser
 				break;	
 		}
-	}
+	return null; }
         public function setMinDamage(): void{ 
 		switch($this->firingMode){
 			case 1:

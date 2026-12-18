@@ -43,7 +43,7 @@ class Ammo extends Weapon implements JsonSerializable
         return $strippedSystem;
     }
     
-    public function getDamage(?FireOrder $fireOrder)
+    public function getDamage(?FireOrder $fireOrder): int|float
     {
         return $this->warheadDamage;
     }
@@ -147,7 +147,7 @@ class MissileFB extends Ammo
 
     
     
-    public function getDamage(?FireOrder $fireOrder){        return 10;   }
+    public function getDamage(?FireOrder $fireOrder): int|float{        return 10;   }
     public function setMinDamage(): void{     $this->minDamage = 10;      }
     public function setMaxDamage(): void{     $this->maxDamage = 10;      }        
 }

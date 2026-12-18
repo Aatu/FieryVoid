@@ -626,9 +626,9 @@ class QuadPulsar extends Pulse{
 		$this->alreadyIntercepted[] = $interceptedWeapon;
 	}	    
 	    
-        public function getDamage(?FireOrder $fireOrder){
+        public function getDamage(?FireOrder $fireOrder): int|float|null{
             return Dice::d(6,2)+1; //2d6+1
-        }
+        return null; }
  
         public function setMinDamage(): void
         {
@@ -1150,7 +1150,7 @@ class UltraPulseCannon extends Pulse{
 		return $pulses;
 	}
 	
-        public function getDamage(?FireOrder $fireOrder){ 
+        public function getDamage(?FireOrder $fireOrder): int|float|null{ 
 		switch($this->firingMode){
 			case 1:
 				return 24; //Heavy Pulse
@@ -1165,7 +1165,7 @@ class UltraPulseCannon extends Pulse{
 				return 24;
 				break;							
 		}
-	}
+	return null; }
         public function setMinDamage(): void{ 
 			switch($this->firingMode){
 				case 1:

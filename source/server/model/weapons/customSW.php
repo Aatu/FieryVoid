@@ -174,7 +174,7 @@ class SWFtrMissile extends MissileFB //generic class; this is AMMO for SWFtrProt
         parent::__construct($startArc, $endArc, $fireControl);
     }
 	
-    public function getDamage(?FireOrder $fireOrder = null){        return $this->warheadDamage;   }
+    public function getDamage(?FireOrder $fireOrder = null): int|float{        return $this->warheadDamage;   }
     public function setMinDamage(): void{     $this->minDamage = $this->warheadDamage;      }
     public function setMaxDamage(): void{     $this->maxDamage = $this->warheadDamage;      }              
 }//end of SWFtrMissile
@@ -607,7 +607,7 @@ class SWFtrProtonTorpedo extends SWFtrMissile //this is AMMO for SWFtrProtonTorp
         parent::__construct($startArc, $endArc, $noOfShots, $fireControl);
     }
 	
-    public function getDamage(?FireOrder $fireOrder = null): int|array{        return $this->warheadDamage;   }
+    public function getDamage(?FireOrder $fireOrder = null): int{        return $this->warheadDamage;   }
     public function setMinDamage(): void{     $this->minDamage = $this->warheadDamage;      }
     public function setMaxDamage(): void{     $this->maxDamage = $this->warheadDamage;      }              
 }//end of SWFtrProtonTorpedo
@@ -659,7 +659,7 @@ class SWFtrConcMissile extends SWFtrMissile //this is AMMO for SWFtrConcMissileL
         parent::__construct($startArc, $endArc, $noOfShots, $fireControl);
     }
 	
-    public function getDamage(?FireOrder $fireOrder = null): int|array{        return $this->warheadDamage;   }
+    public function getDamage(?FireOrder $fireOrder = null): int{        return $this->warheadDamage;   }
     public function setMinDamage(): void{     $this->minDamage = $this->warheadDamage;      }
     public function setMaxDamage(): void{     $this->maxDamage = $this->warheadDamage;      }              
 }//end of SWFtrConcMissile

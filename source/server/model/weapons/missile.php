@@ -814,7 +814,7 @@ class MultiMissileLauncher extends Weapon{
         }
 	
 	
-	public function getDamage(?FireOrder $fireOrder){ 
+	public function getDamage(?FireOrder $fireOrder): int|float|null{ 
 		switch($this->firingMode){
 			case 2: //Long-Range
 				return 15; 
@@ -832,7 +832,7 @@ class MultiMissileLauncher extends Weapon{
 				return 20; 
 				break;	
 		}
-	}
+	return null; }
 	public function setMinDamage(): void{ 
 		switch($this->firingMode){
 			case 2: //Long-Range
@@ -1017,7 +1017,7 @@ class MultiBombRack extends Weapon{
         }
 	
 	
-        public function getDamage(?FireOrder $fireOrder){ 
+        public function getDamage(?FireOrder $fireOrder): int|float|null{ 
 		switch($this->firingMode){
 			case 1: //Basic missile
 				return 20; 
@@ -1029,7 +1029,7 @@ class MultiBombRack extends Weapon{
 				return 20; 
 				break;	
 		}
-	}
+	return null; }
         public function setMinDamage(): void{ 
 		switch($this->firingMode){
 			case 1: //Basic

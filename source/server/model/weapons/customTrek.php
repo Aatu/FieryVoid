@@ -237,7 +237,7 @@ class TrekPhaseCannon extends TrekPhaserBase{
 			$this->data["Special"] .= "<br> - 2 turns: 2d10+12"; 
 		}
 	
-		public function getDamage(?FireOrder $fireOrder){
+		public function getDamage(?FireOrder $fireOrder): int|float|null{
         	switch($this->turnsloaded){
             	case 1:
                 	return Dice::d(10)+3;
@@ -246,7 +246,7 @@ class TrekPhaseCannon extends TrekPhaserBase{
                 	return Dice::d(10,2)+12;
 			    	break;
         	}
-		}
+		return null; }
 
  		public function setMinDamage(): void{
             switch($this->turnsloaded){
@@ -324,7 +324,7 @@ class TrekHvyPhaseCannon extends TrekPhaserBase{
 			$this->data["Special"] .= "<br> - 3 turns: 3d10+12"; 
 		}
 	
-		public function getDamage(?FireOrder $fireOrder){
+		public function getDamage(?FireOrder $fireOrder): int|float|null{
         	switch($this->turnsloaded){
             	case 1:
                 	return Dice::d(10,2)+8;
@@ -333,7 +333,7 @@ class TrekHvyPhaseCannon extends TrekPhaserBase{
                 	return Dice::d(10,3)+12;
 			    	break;
         	}
-		}
+		return null; }
 
  		public function setMinDamage(): void{
             switch($this->turnsloaded){
@@ -447,7 +447,7 @@ class TrekPhasedPulseAccelerator extends Pulse{ //NOT TrekPhaserBase!
 		}
 	
 	
-        public function getDamage(?FireOrder $fireOrder){
+        public function getDamage(?FireOrder $fireOrder): int|float|null{
 			switch($this->firingMode){
 				case 1:
 					return 9; //full
@@ -456,7 +456,7 @@ class TrekPhasedPulseAccelerator extends Pulse{ //NOT TrekPhaserBase!
 					return 7; //light
 					break;	
 			}
-		}
+		return null; }
 }//end of class TrekPhasedPulseAccelerator
 
 
@@ -505,7 +505,7 @@ class TrekPhaser extends TrekPhaserBase{
 			$this->data["Special"] .= "<br> - 2 turns: 2d10+14"; 
 		}
 	
-		public function getDamage(?FireOrder $fireOrder){
+		public function getDamage(?FireOrder $fireOrder): int|float|null{
         	switch($this->turnsloaded){
             	case 0:
             	case 1:
@@ -515,7 +515,7 @@ class TrekPhaser extends TrekPhaserBase{
                 	return Dice::d(10,2)+14;
 			    	break;
         	}
-		}
+		return null; }
 
  		public function setMinDamage(): void{
             switch($this->turnsloaded){
@@ -609,7 +609,7 @@ class TrekPhaserLance extends TrekPhaserBase{
 			$this->data["Special"] .= "<br>Cannot fire accelerated."; 
 		}
 	
-		public function getDamage(?FireOrder $fireOrder){
+		public function getDamage(?FireOrder $fireOrder): int|float|null{
 			switch($this->firingMode){
 				case 1:
 					return Dice::d(10, 3)+14; //Phaser Lance
@@ -618,7 +618,7 @@ class TrekPhaserLance extends TrekPhaserBase{
 					return Dice::d(10, 2)+14; //Phaser
 					break;	
 			}
-		}
+		return null; }
 
  		public function setMinDamage(): void{
 			switch($this->firingMode){
@@ -729,7 +729,7 @@ class TrekLightPhaserLance extends TrekPhaserBase{
 			$this->data["Special"] .= "<br> - Dual Phasers: two regular Light Phaser shots."; 
 		}
 	
-		public function getDamage(?FireOrder $fireOrder){
+		public function getDamage(?FireOrder $fireOrder): int|float|null{
 			switch($this->firingMode){
 				case 1:
 					return Dice::d(10, 2)+6; //Light Phaser Lance
@@ -738,7 +738,7 @@ class TrekLightPhaserLance extends TrekPhaserBase{
 					return Dice::d(10, 1)+6; //Light Phaser
 					break;	
 			}
-		}
+		return null; }
 
  		public function setMinDamage(): void{
 			switch($this->firingMode){
@@ -2489,7 +2489,7 @@ class TrekLightDisruptorArray extends Weapon{
 			$this->data["Special"] .= "<br> - Combined: 1 shot, 3d10+6 damage"; 
 		}
 	
-		public function getDamage(?FireOrder $fireOrder){
+		public function getDamage(?FireOrder $fireOrder): int|float|null{
 			switch($this->firingMode){
 				case 1:
 					return Dice::d(10, 1)+3; //Multiple
@@ -2498,7 +2498,7 @@ class TrekLightDisruptorArray extends Weapon{
 					return Dice::d(10, 3)+6; //Combined
 					break;	
 			}
-		}
+		return null; }
 
  		public function setMinDamage(): void{
 			switch($this->firingMode){
@@ -4036,7 +4036,7 @@ class TrekPhaserKelly extends TrekPhaserBase{
             return $boostLevel;
         }
 
-		public function getDamage(?FireOrder $fireOrder){
+		public function getDamage(?FireOrder $fireOrder): int|float|null{
             $add = $this->getExtraDicebyBoostlevel($fireOrder->turn);
 		
 			if($fireOrder->firingMode == 1){
@@ -4068,7 +4068,7 @@ class TrekPhaserKelly extends TrekPhaserBase{
 			}else{
 				return 0; // Safety check.
 			}
-		}
+		return null; }
 
         public function getAvgDamage(): int|float{
             $this->setMinDamage();
@@ -4458,7 +4458,7 @@ class TrekPhaserKellyType4 extends LinkedWeapon{
 		}
 		
 	
-		public function getDamage(?FireOrder $fireOrder){
+		public function getDamage(?FireOrder $fireOrder): int|float|null{
 				switch($this->turnsloaded){
 				case 0:
             	case 1:
@@ -4468,7 +4468,7 @@ class TrekPhaserKellyType4 extends LinkedWeapon{
             	   	return Dice::d(6, 4);
 			    			break;
         	}
-		}
+		return null; }
 
 		public function setMinDamage(): void{
 				switch($this->turnsloaded){

@@ -111,7 +111,7 @@
 			if($mine) $this->onMine = true;	
         }
         
-        public function getDamage(?FireOrder $fireOrder){        return Dice::d(10)+5;   }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(10)+5;   }
         public function setMinDamage(): void{     $this->minDamage = 6 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 15 ;      } 
         

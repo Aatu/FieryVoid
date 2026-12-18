@@ -1485,7 +1485,7 @@ public function getFullStartLoading(): WeaponLoading
         parent::beforeTurn($ship, $turn, $phase);
     }
 
-    public function getDamage(?FireOrder $fireOrder)
+    public function getDamage(?FireOrder $fireOrder): int|float|null
     {
         return 0;
     }

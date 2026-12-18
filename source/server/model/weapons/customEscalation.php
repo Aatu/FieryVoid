@@ -43,7 +43,7 @@ class EWParticleLance extends Raking{
 			$this->data["Special"] = 'Can fire as either a Particle Lance or two Particle Cannons.';
         }
 	
-        public function getDamage(?FireOrder $fireOrder){ 
+        public function getDamage(?FireOrder $fireOrder): int|float|null{ 
 		switch($this->firingMode){
 			case 1:
 				return Dice::d(10, 3)+20; //ParticleLance
@@ -52,7 +52,7 @@ class EWParticleLance extends Raking{
 				return Dice::d(10, 2)+15; //ParticleCannon
 				break;	
 		}
-	}
+	return null; }
         public function setMinDamage(): void{ 
 		switch($this->firingMode){
 			case 1:

@@ -32,7 +32,7 @@
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function getDamage(?FireOrder $fireOrder){        return Dice::d(10)+9;   }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(10)+9;   }
         public function setMinDamage(): void{     $this->minDamage = 10 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 19 ;      }
         
