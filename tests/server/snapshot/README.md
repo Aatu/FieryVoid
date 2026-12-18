@@ -11,8 +11,9 @@ In the PHP container, from the repository root (the host checkout is mounted at 
 
     docker exec -w /usr/src/current fieryvoid-php-1 php tests/server/snapshot/run.php
 
-`run.php <name>` runs one game. Exit 0 when every step matches. A run of the first game (16 steps) takes about
-1 second.
+`run.php <name>` runs one game. Exit 0 when every step matches. Steps are independent (each replays its own tape), so
+run.php runs 8 at a time (`-jN` to change it): the four games (157 steps) take about 2.3 seconds. The fixtures are
+about 3.5 MB.
 
 A failure names the step and the first difference: either a statement the server sent to the database that is not
 the recorded one (the SQL and its values, side by side), or a path in the reply that differs.
@@ -33,6 +34,14 @@ the recorded one (the SQL and its values, side by side), or a path in the reply 
 - **Dice**: every roll of the rules goes through `Dice::randomInt` (`source/server/lib/dice.php`); a step seeds
   `mt_srand(seed * 1000 + step)` and sets `Dice::$seeded`, so random_int, mt_rand, rand, array_rand and shuffle all
   come from the one seeded generator, when recording and when replaying.
+
+## Coverage
+
+    docker exec -w /usr/src/current fieryvoid-php-1 php tests/server/snapshot/coverage.php [--json]
+
+Reads the tapes and snapshots (replays nothing) and lists, per weapon or system class, the fire orders it made, the
+shots and hits, interceptions, damage dealt and taken, systems destroyed and criticals (by kind); then the weapon
+classes that never fired in any game, to aim the next recordings.
 
 ## Update the snapshots
 
@@ -59,4 +68,7 @@ It stops at Initial Orders of the turn `turns` (default 1) after the one the gam
 
 | name | game | covers |
 |---|---|---|
+| game4315-deploy | 4315 (210 Primus, Demos vs 211 G'Quan, Katoc), turn 1 Deployment -> turn 3 | Deployment orders and phase, turns 1 and 2 at long range (Battle and Heavy Laser shots miss, an Energy Mine hits, criticals) |
+| game4506-turn3-fighters | 4506 "Fighter Mission Test" (210 4 Starfury flights + Omega vs 211 3 Frazi flights + Gorith), turn 3 -> 5 | Fighters moving and dogfighting (StdParticleBeam, PairedParticleGun), fighters destroyed and dropping out, LaunchedThisTurn, hangar crits |
+| game4553-turn5-fire | 4553 (3 Narn: Frazi flights, Bin'Tak, G'Quan, Varnic vs CPU 229 Centauri: Sentri flights, Primus, Demos, Talvan), turn 5 Firing -> turn 7 | Direct fire at close range with hits (Heavy Array, Twin Array, Heavy Pulse, Heavy Plasma, Matter Cannon, Plasma Accelerator), ballistics, interception, structure and system damage, systems destroyed, criticals (thrusters, reactor, engine, weapons) |
 | game4548-turn5 | 4548 "Test" (melkorium 210 vs TutorialAccount 211), turn 5 -> 6 | Initial Orders (power, EW, ballistic launches), Movement (ramming), Pre-Firing (dust zone), Firing (ballistic hits, interception, damage, a system destroyed), turn change (initiative, Deployment skipped) |
