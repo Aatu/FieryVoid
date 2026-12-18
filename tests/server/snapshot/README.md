@@ -60,3 +60,29 @@ It stops at Initial Orders of the turn `turns` (default 1) after the one the gam
 | name | game | covers |
 |---|---|---|
 | game4548-turn5 | 4548 "Test" (melkorium 210 vs TutorialAccount 211), turn 5 -> 6 | Initial Orders (power, EW, ballistic launches), Movement (ramming), Pre-Firing (dust zone), Firing (ballistic hits, interception, damage, a system destroyed), turn change (initiative, Deployment skipped) |
+
+## Class snapshots (every ship class)
+
+The games above reach only the classes in them. `classes.php` guards all of them (about 2,750 files under
+`source/server/model/ships/`), also with no database:
+
+    docker exec -w /usr/src/current fieryvoid-php-1 php tests/server/snapshot/classes.php            compare
+    docker exec -w /usr/src/current fieryvoid-php-1 php tests/server/snapshot/classes.php --update   rewrite
+    docker exec -w /usr/src/current fieryvoid-php-1 php tests/server/snapshot/classes.php EA Narn    some faction dirs
+
+A run takes about 5 seconds; the snapshots (`classes/<faction dir>.json.gz`, one per directory) are about 3.6 MB.
+
+- **Built as game.php's blueprints are** (`ShipLoader::getShipsByClass`): constructor, `beforeTurn` on each system,
+  `Enhancements::setEnhancementOptions` (with the offer lists off, as there), `notesFill`. Dice seeded per class.
+- **Snapshotted per class**: the whole `json_encode` of the ship (before ShipCompactor), decoded with int, float
+  (`0` vs `0.0`) and numeric strings kept apart - such a change is a behaviour change to make on purpose, with
+  `--update`. Plus values only methods give: the filled hit-section table, the section picked from each bearing
+  (0..330), `calculateCombatValue`, and per system (a flight's craft and their systems too) `getOutput` and
+  `getRemainingHealth`, and per weapon and firing mode (after `changeFiringMode`) range, min/max/avg damage,
+  normal load, loading time, rake size, called shot mod, intercept rating, damage type and weapon class. A method
+  that throws is stored as its error.
+- **Fixture form**: systems are stored as differences from a per-faction table of the commonest values for that
+  kind of system (same key set); the test unpacks them and compares whole blueprints, so a changed default fails
+  every class that has it. `--update` checks that the packed form unpacks to what was built.
+- **Known failures**: a file whose class cannot be loaded is stored as `no class <name>` (10 today: `_old` copies
+  and files whose class has another name), as the server's own loaders skip them too.
