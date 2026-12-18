@@ -178,13 +178,27 @@ $fired = [];
 foreach ($stats as $cls => $s) {
     if (isset($allWeapons[$cls]) && (($s['resolved'] ?? 0) > 0 || array_filter(array_keys($s), fn($k) => str_starts_with($k, 'order:')))) $fired[$cls] = true;
 }
-$missing = array_keys(array_diff_key($allWeapons, $fired));
+//the generated firing test (firing.php, firing/*.json.gz): a weapon class counts when one of its modes resolved a fire order
+$generated = [];
+foreach (glob(__DIR__ . '/firing/*.json.gz') as $file) {
+    foreach (snapshotReadJson($file) as $cls => $entry) {
+        foreach ($entry['modes'] ?? [] as $r) {
+            foreach ($r['orders'] ?? [] as $o) {
+                if (str_starts_with((string)$o['weapon'], "shooter:$cls#") && (int)$o['rolled'] > 0 && isset($allWeapons[$cls])) $generated[$cls] = true;
+            }
+        }
+    }
+}
+$missingGames = array_keys(array_diff_key($allWeapons, $fired));
+sort($missingGames);
+$missing = array_keys(array_diff_key($allWeapons, $fired, $generated));
 sort($missing);
 ksort($stats);
 
 if ($asJson) {
     echo json_encode(['games' => $games, 'classes' => $stats, 'criticals' => $critKinds,
-        'weapons' => ['known' => count($allWeapons), 'exercised' => array_keys($fired), 'missing' => $missing,
+        'weapons' => ['known' => count($allWeapons), 'exercised' => array_keys($fired), 'generated' => array_keys($generated),
+            'missingFromGames' => $missingGames, 'missing' => $missing,
             'unmounted' => $unmounted]],
         JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n";
     exit(0);
@@ -210,6 +224,9 @@ foreach ($stats as $cls => $s) {
     }
     echo '  ' . implode(', ', $extra) . "\n";
 }
-printf("\nWeapon classes exercised: %d of %d (those some ship or flight class mounts; %d other Weapon classes no class mounts are left out)\n",
+printf("\nWeapon classes exercised by the games: %d of %d (those some ship or flight class mounts; %d other Weapon classes no class mounts are left out)\n",
     count($fired), count($allWeapons), count($unmounted));
-echo 'Never fired (' . count($missing) . "):\n" . wordwrap(implode(' ', $missing), 118) . "\n";
+printf("Fired by the generated firing test (firing.php, a fire order resolved with a roll): %d; by either: %d of %d\n",
+    count($generated), count($fired + $generated), count($allWeapons));
+echo 'Never fired in a game (' . count($missingGames) . "):\n" . wordwrap(implode(' ', $missingGames), 118) . "\n";
+echo 'Never fired at all (' . count($missing) . "):\n" . wordwrap(implode(' ', $missing), 118) . "\n";

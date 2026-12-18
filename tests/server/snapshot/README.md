@@ -108,3 +108,32 @@ A run takes about 5 seconds; the snapshots (`classes/<faction dir>.json.gz`, one
   every class that has it. `--update` checks that the packed form unpacks to what was built.
 - **Known failures**: a file whose class cannot be loaded is stored as `no class <name>` (10 today: `_old` copies
   and files whose class has another name), as the server's own loaders skip them too.
+
+## Generated firing test (every mounted weapon class)
+
+The games fire only the weapons in them. `firing.php` makes every weapon class some ship or flight class mounts fire
+once in each firing mode, also with no database:
+
+    docker exec -w /usr/src/current fieryvoid-php-1 php tests/server/snapshot/firing.php            compare
+    docker exec -w /usr/src/current fieryvoid-php-1 php tests/server/snapshot/firing.php --update   rewrite
+    docker exec -w /usr/src/current fieryvoid-php-1 php tests/server/snapshot/firing.php Laser      classes whose name contains Laser
+    docker exec -w /usr/src/current fieryvoid-php-1 php tests/server/snapshot/firing.php --list     weapon -> carrier, no firing
+
+- **The game**: built in memory as `DBManager::getTacShips` builds one: the weapon's smallest carrier class (from the
+  class snapshots; a ship or flight rather than a mine) against an EA Omega 2 hexes east (1 for range under 2), the
+  shooter turned so the target is in arc, start/deploy movement, OEW 2, initiative, the fire order on the weapon,
+  `TacGamedata::onConstructed`. Ballistic modes are `ballistic` orders; hex-targeted modes fire at the Omega's hex,
+  with a second Omega on the next hex.
+- **The resolution**: the Firing phase's own steps, `Firing::prepareFiring`, `Firing::fireWeapons`,
+  `Criticals::setCriticals` (FireGamePhase::advance without its database reads and writes). Manager's DBManager is
+  a null connection (SELECTs answer nothing, writes are kept in the snapshot).
+- **Dice**: seeded per weapon, mode and attempt; a mode that does no damage is retried with up to 4 seeds.
+- **Snapshot** (`firing/<weapon file>.json.gz`, one per weapons/ or systems/ file): per weapon and mode the fire
+  orders after resolution (needed, rolled, shots, hits, notes), damage entries, criticals and the state of every
+  damaged system. A throwing mode is stored as its error. About 1 s, 70 KB.
+- **Not yet**: ProximityLaserNew (two orders: a Targeter hex order, then the laser). Fired but without a real effect:
+  the fighter missile and torpedo launchers (no ammunition: a loadout is bought as an enhancement), Mass Driver
+  (needs an Enormous target), combined Photonic Prism Beam modes and Vorlon Lightning modes 2+ (several guns
+  combine), the jump and warp drives and similar specials (no to-hit roll).
+
+`coverage.php` counts the weapon classes this test fires next to the games'.
