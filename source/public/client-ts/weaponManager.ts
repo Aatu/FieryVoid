@@ -12,6 +12,7 @@ import type { Offset } from './model/hexagon/Offset';
 import type { Fighter, ShipSystem, Weapon } from './model/shipSystem';
 import type { BallisticHitQuery, DamageEntry, FireOrder, HexTargetedFire, IncomingBallistic, IncomingFire } from './types/entries';
 import { entriesNewestFirst, firstOf, getFighters, getSystemArray, getSystemAt, itemAt, items, lastOf, valuesOf } from './model/accessors';
+import { nullAsZero } from './serverNumbers';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -1092,7 +1093,7 @@ return {
         //check whether system is PRIMARY-targetable!
         if (system.isPrimaryTargetable != true) return false; //cannot be targeted under these conditions
         //check whether it's in arc
-        if (window.mathlib.isInArc(shooterCompassHeading, window.mathlib.addToDirection(system.startArc, targetFacing), window.mathlib.addToDirection(system.endArc, targetFacing))) {
+        if (window.mathlib.isInArc(shooterCompassHeading, window.mathlib.addToDirection(nullAsZero(system.startArc), targetFacing), window.mathlib.addToDirection(nullAsZero(system.endArc), targetFacing))) {
             return true;
         }
         return false;
@@ -5342,12 +5343,12 @@ return {
                     if (window.weaponManager.isHomingReattack(fireOrder)) continue; //in flight, not declared
                     // Check if the fire order's target matches the provided target
                     if (fireOrder.targetid == target?.id) {
-                        if (fireOrder.hitmod > 0) { //Slicers have cumulative hitmod on split shots, when a fireOrder is removed all orders are reclaculated.
+                        if ((fireOrder.hitmod ?? 0) > 0) { //Slicers have cumulative hitmod on split shots, when a fireOrder is removed all orders are reclaculated.
                             system.recalculateFireOrders(ship, i);
                         }
 
                         system.fireOrders.splice(i, 1); // Remove the specific fire order
-                        system.maxVariableShots++; // Increment your counter
+                        system.maxVariableShots = nullAsZero(system.maxVariableShots) + 1; // Increment your counter
                         window.webglScene.customEvent('SplitOrderRemoved', { shooter: ship, target: target });
 
                         break; // Exit the loop after removing one matching fire order and recalculating the rest (if required).
@@ -5359,7 +5360,7 @@ return {
                 if (lastFireOrder.weaponid == system.id && lastFireOrder.turn == window.gamedata.turn
                         && !window.weaponManager.isHomingReattack(lastFireOrder)) { //in flight, not declared
                     system.fireOrders.pop(); // Remove the last firing order
-                    system.maxVariableShots++; // Increment your counter
+                    system.maxVariableShots = nullAsZero(system.maxVariableShots) + 1; // Increment your counter
                     let targetShip = window.gamedata.getShip(lastFireOrder.targetid);
                     window.webglScene.customEvent('SplitOrderRemoved', { shooter: ship, target: targetShip });
                 }
@@ -5994,7 +5995,7 @@ return {
     },
 
     isLoaded: function isLoaded(weapon: Weapon) {
-        return weapon.loadingtime <= weapon.turnsloaded || weapon.loadingtime <= weapon.overloadturns;
+        return weapon.loadingtime <= nullAsZero(weapon.turnsloaded) || weapon.loadingtime <= weapon.overloadturns;
     },
     isLoadedAlternate: function isLoaded(weapon: Weapon) {
         //check if ANY mode's loading time is satisfied
@@ -6004,7 +6005,7 @@ return {
                 shortestLoad = weapon.loadingtimeArray[currTime];
             }
         }
-        return shortestLoad <= weapon.turnsloaded;
+        return shortestLoad <= nullAsZero(weapon.turnsloaded);
     },
 
     getFireOrderById: function getFireOrderById(id: number | string): FireOrder | false {

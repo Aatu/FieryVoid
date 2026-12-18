@@ -11,6 +11,7 @@ import { valuesOf } from '../accessors';
 import type { Ship } from '../ship';
 import type { FireOrder } from '../../types/entries';
 import type { ShipSystem } from '../shipSystem';
+import { nullAsZero } from '../../serverNumbers';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -140,7 +141,7 @@ export function createCustomDevelopmentClasses(target: Window) {
          * be serialized to the client (mirrors how HypergravitonBlaster.js hardcodes its own
          * turnsloaded thresholds rather than reading normalload). */
         override isCharged(blastersNeeded: number) {
-            return this.turnsloaded >= blastersNeeded;
+            return nullAsZero(this.turnsloaded) >= blastersNeeded;
         }
 
         /* True if this blaster AND enough other NeutronBlasters on the same ship are all charged

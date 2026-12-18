@@ -130,8 +130,8 @@ export interface ShipData {
     toHitBonus: number;
     offensivebonus: number; // flights only, read in flight branches without a guard
     accelcost: number | null;
-    rollcost: number; // TYPE-ODDITY: null in a few blueprints (8 in the local games); read without a guard (null -> 0 in arithmetic)
-    pivotcost: number; // TYPE-ODDITY: likewise
+    rollcost: number | null; // null on bases and OSATs
+    pivotcost: number | null; // likewise
     turncost: number;
     turndelaycost: number;
     turndelay?: number | null; // flights (FighterFlight::$turndelay; 0 or unset on most). TYPE-ODDITY: ShipInfo renders `turndelay && ...`, so a 0 prints "0"

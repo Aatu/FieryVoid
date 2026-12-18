@@ -11,6 +11,7 @@ import type { Ship } from '../ship';
 import type { ShipSystem } from '../shipSystem';
 import type { FireOrder, IncomingBallistic } from '../../types/entries';
 import { valuesOf } from '../accessors';
+import { nullAsZero } from '../../serverNumbers';
 
 
 /** One row of confirm.askForMultipleValues' result for a row with an extra (set-damage) box: the object shape. */
@@ -263,7 +264,7 @@ export function createMolecularClasses(target: Window) {
         }
 
         getPools() {
-        	let turns = Math.min(3, Math.max(1, this.turnsloaded));
+        	let turns = Math.min(3, Math.max(1, nullAsZero(this.turnsloaded)));
         	if(window.gamedata.gamephase == -2) turns = 3; //Always max charge in gamelobby.
         	return this.slicerPools[turns] as SlicerPool; // turns clamped to 1..3, the keys every pool table has
         }
@@ -683,7 +684,7 @@ export function createMolecularClasses(target: Window) {
 
         		// Ensure we only include fireOrders for the current turn and weapon, and only fireORders AFTER the one we are currently removing.
         		if (fireOrder.weaponid === this.id && fireOrder.turn === window.gamedata.turn && i > fireOrderNo) {
-        			(fireOrder.chance as number) += fireOrder.hitmod;
+        			(fireOrder.chance as number) += fireOrder.hitmod as number; // set by this weapon's own split-shot code; undefined would give NaN as before
         		}
         	}
 
@@ -702,9 +703,9 @@ export function createMolecularClasses(target: Window) {
         		const fireOrder = this.fireOrders[i] as FireOrder; // i < length
         		if (fireOrder.type !== "selfIntercept" && fireOrder.type !== "intercept") {
         			if (add) {
-        				(fireOrder.chance as number) -= fireOrder.hitmod;
+        				(fireOrder.chance as number) -= fireOrder.hitmod as number;
         			} else {
-        				(fireOrder.chance as number) += fireOrder.hitmod;
+        				(fireOrder.chance as number) += fireOrder.hitmod as number; // set by this weapon's own split-shot code; undefined would give NaN as before
         			}
         		}
         	}
@@ -753,7 +754,7 @@ export function createMolecularClasses(target: Window) {
         }
 
         override getPools() {
-        	let turns = Math.min(3, Math.max(1, this.turnsloaded));
+        	let turns = Math.min(3, Math.max(1, nullAsZero(this.turnsloaded)));
         	//Raking mode can never draw on a three-turn charge - it is capped at two turns' output
         	//(see setSystemDataWindow). Mirrored server-side by getEffectiveTurnsLoaded().
         	if (this.firingMode == 2) turns = Math.min(2, turns);
@@ -770,7 +771,7 @@ export function createMolecularClasses(target: Window) {
 
         	//Piercing Mode at 1 or 2 turn charge doesn't get -20% hitchance
         	//if(this.turnsloaded < 3 && (this.firingMode == 1 || this.firingMode == 3)){
-        	if(this.turnsloaded < 3 && this.firingMode == 1){
+        	if(nullAsZero(this.turnsloaded) < 3 && this.firingMode == 1){
         		this.data["Fire control (fighter/med/cap)"] = '20/30/40';
         	}
 
@@ -788,7 +789,7 @@ export function createMolecularClasses(target: Window) {
         	mod -= Math.max(0, currentShots); //This is called when considering the NEXT shot.  So can just use current length as mod.
 
         	//if (this.turnsloaded < 3 && (this.firingMode == 1 || this.firingMode == 3)) mod += 4;
-        	if (this.turnsloaded < 3 && this.firingMode == 1) mod += 4;	
+        	if (nullAsZero(this.turnsloaded) < 3 && this.firingMode == 1) mod += 4;	
 
             if(target.flight &&  calledid && calledid !== -1){ //Has fireorder against fighter unit, and is a called shot
                 mod += 8; //CalledShotmod is -8, so just compensate for that.            
@@ -800,7 +801,7 @@ export function createMolecularClasses(target: Window) {
         // H inherits doMultipleFireOrders from L now that L handles grouping and delegation.
         // We only need to override isLegalToFireMode.
         override isLegalToFireMode(shooter: Ship) {
-        	if (this.turnsloaded >= 3) {
+        	if (nullAsZero(this.turnsloaded) >= 3) {
         		const currentMode = this.firingMode;
 
         		for (let i = this.fireOrders.length - 1; i >= 0; i--) {

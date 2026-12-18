@@ -15,6 +15,7 @@ import type { ShipSystem, Weapon } from './model/shipSystem';
 import type { MovementEntry } from './types/entries';
 import type { MoveLockReply } from './moveLock';
 import { getLastMove, getMoves, getMovesNewestFirst, getPreviousMove, getRotationMove, getSystemArray, getSystemAt, getThrust, valuesOf } from './model/accessors';
+import { nullAsZero } from './serverNumbers';
 
 /** The movement UI's officer icons' states (UI/shipMovement.ts keys their labels by them). */
 export type GravRotateState = 'ready' | 'done';
@@ -451,7 +452,7 @@ export function createShipMovement() {
             assignedThrust[0] = cost;
         } else {
             //this is a ship, not fighter flight! Its pivot cost a level - doubled in a nebula, as a flight's 1 is.
-            requiredThrust = Array(ship.pivotcost * window.shipManager.movement.jinkLevelCost(ship), 0, 0, 0, 0);
+            requiredThrust = Array(nullAsZero(ship.pivotcost) * window.shipManager.movement.jinkLevelCost(ship), 0, 0, 0, 0);
         }
         if (accel < 0) {
             //Never remove a forced jink (Gravitic Augmenter minimum) - only the player's own: the first. On a flight, the first
@@ -506,7 +507,7 @@ export function createShipMovement() {
         if (ship.flight || ship.osat) return false;
         if (window.shipManager.isDestroyed(ship) || window.shipManager.isAdrift(ship)) return false;
         if (window.shipManager.systems.isEngineDestroyed(ship)) return false;
-        if (ship.rollcost > window.shipManager.movement.getRemainingEngineThrust(ship)) {
+        if (nullAsZero(ship.rollcost) > window.shipManager.movement.getRemainingEngineThrust(ship)) {
             return false;
         }
         let rolling = window.shipManager.movement.isRolling(ship);
@@ -532,7 +533,7 @@ export function createShipMovement() {
         if (ship.flight || ship.osat) return false;
         if (window.shipManager.isDestroyed(ship) || window.shipManager.isAdrift(ship)) return false;
         if (window.shipManager.systems.isEngineDestroyed(ship)) return false;
-        if (ship.rollcost > window.shipManager.movement.getRemainingEngineThrust(ship)) {
+        if (nullAsZero(ship.rollcost) > window.shipManager.movement.getRemainingEngineThrust(ship)) {
             return false;
         }
         let rolling = window.shipManager.movement.isRolling(ship);
@@ -1450,7 +1451,7 @@ export function createShipMovement() {
             return false;
         }
         //		if (!shipManager.movement.hasJustTurnedIntoPivot(ship)){ //don't look at thrust available for pivot cancelling IF previous maneuver is turn into pivot. No longer needed.
-        if (ship.pivotcost > window.shipManager.movement.getRemainingEngineThrust(ship) && window.gamedata.gamephase != 3) return false;
+        if (nullAsZero(ship.pivotcost) > window.shipManager.movement.getRemainingEngineThrust(ship) && window.gamedata.gamephase != 3) return false;
         //		}
         if (ship.flight && window.gamedata.gamephase == 3) {
             if (!legacyBareGlobal('weaponManager').canCombatTurn(ship)) return false;
@@ -1916,7 +1917,7 @@ export function createShipMovement() {
        an Expert Coordinator (officers.combatPivotCost). The cost canPivot checks, doPivot puts on the row and the
        map tooltip quotes. */
     getCombatPivotCost: function getCombatPivotCost(ship: Ship) {
-        let cost = Math.ceil(ship.pivotcost * 1.5);
+        let cost = Math.ceil(nullAsZero(ship.pivotcost) * 1.5);
         return window.officers ? window.officers.combatPivotCost(ship, cost) : cost;
     },
 
@@ -1970,11 +1971,11 @@ export function createShipMovement() {
             /* A Redline Pilot's combat pivot without the thrust for it pays what is left, and the row keeps the full cost asked - which is
                how isRedlinePivot (and Movement::isRedlinePivot) know its fire takes the tripled penalty (OFFICERS_PLAN.md Stage 32). */
             assignedThrust[0] = window.gamedata.gamephase == 3
-                ? Math.min(pivotcost, Math.max(0, window.shipManager.movement.getRemainingEngineThrust(ship))) : pivotcost;
+                ? Math.min(nullAsZero(pivotcost), Math.max(0, window.shipManager.movement.getRemainingEngineThrust(ship))) : pivotcost;
         } else {
-            let side = Math.floor(pivotcost / 2);
-            let rear = Math.floor(pivotcost / 2);
-            let any = ship.pivotcost % 2;
+            let side = Math.floor(nullAsZero(pivotcost) / 2);
+            let rear = Math.floor(nullAsZero(pivotcost) / 2);
+            let any = nullAsZero(ship.pivotcost) % 2;
             requiredThrust = Array(any, rear, rear, side, side); //actually, rear and side requirements are always the same...
         }
         if (pivoting == "no") newfacing = window.mathlib.addToHexFacing(lm.facing, step);

@@ -12,6 +12,7 @@ import type { Offset } from '../hexagon/Offset';
 import { legacyPrototype } from '../../legacyCompat';
 import type { ShipSystem, Weapon } from '../shipSystem';
 import type { FireOrder } from '../../types/entries';
+import { nullAsZero } from '../../serverNumbers';
 
 export function createCustomTrekClasses(target: Window) {
     class TrekLtPhaseCannon extends target.Weapon {
@@ -588,7 +589,7 @@ export function createCustomTrekClasses(target: Window) {
 
             //No roll flipping, as side direction are symmetrical :)    
             const validDirections = hexDirections.filter(dir =>
-                isInArc(dir, this.startArc, this.endArc)
+                isInArc(dir, nullAsZero(this.startArc), nullAsZero(this.endArc))
             );
 
             const tolerance = 0.5; // degrees
@@ -837,7 +838,7 @@ export function createCustomTrekClasses(target: Window) {
         	        notes: "Split"	        
         	        };
 
-        		this.maxVariableShots -= fire.shots; 
+        		this.maxVariableShots = nullAsZero(this.maxVariableShots) - fire.shots; 
 
             	return fire as unknown as FireOrder; // TYPE-ODDITY: a client-built order literal (one, not an array; weaponManager wraps it)
         	}
@@ -880,7 +881,7 @@ export function createCustomTrekClasses(target: Window) {
 
             //No roll flipping, as side direction are symmetrical :)    
             const validDirections = hexDirections.filter(dir =>
-                isInArc(dir, this.startArc, this.endArc)
+                isInArc(dir, nullAsZero(this.startArc), nullAsZero(this.endArc))
             );
 
             const tolerance = 0.5; // degrees

@@ -60,7 +60,7 @@ export interface ShipSystemData {
     sharesDockedPowerIds?: number[];
     lcvDocked?: DockedLcvRecord | null; // LCV rails; null on blueprints and empty rails
     stowedEdfRadius?: number | string; // bays carrying an EDF Net (an int in the local data; the server may publish a numeric string)
-    turnsloaded?: number; // weapons (required on Weapon); read in loops over all systems with a loading time
+    turnsloaded?: number | null; // weapons (required on Weapon); read in loops over all systems with a loading time
     // Read by the code, absent from the local data (client-set or rare): provisional.
     autoCapacity: number; // client-set on thrusters (movement.autoAssignThrust: getOutput), read unguarded there
     combinesProngs?: boolean; // set true by some weapon classes
@@ -79,7 +79,7 @@ export interface ShipSystemData {
     ballistic?: boolean;
     baseRating?: number;
     bombGroupIndex?: number | null;
-    boostEfficiency: number | string; // TYPE-ODDITY: null on non-boostable systems (never read there); a number or a numeric/label string otherwise
+    boostEfficiency: number | string | null; // null on non-boostable systems; a number or a numeric/label string otherwise
     boostable?: boolean;
     boostedRadius?: number;
     canOffLine?: boolean;
@@ -107,7 +107,7 @@ export interface ShipSystemData {
     edfDrain?: number;
     effectiveRadius?: number;
     effectiveRange?: number;
-    endArc: number; // TYPE-ODDITY: likewise
+    endArc: number | null; // likewise
     ewBoosted?: boolean;
     excludeFromDefaultShuttles?: boolean;
     exclusive?: boolean;
@@ -146,11 +146,11 @@ export interface ShipSystemData {
     loadingtimeArray?: Record<string, Any>;
     location: number;
     maxBoostLevel: null | number;
-    maxDamage: number; // weapons (and mines); TYPE-ODDITY: null on a few weapons; compared and added to without a guard (null -> 0)
+    maxDamage: number | null; // weapons (and mines); null on a few systems (jump engines)
     maxDamageArray?: Record<string, Any>;
-    maxVariableShots?: number;
+    maxVariableShots?: number | null;
     maxhealth: number;
-    minDamage: number; // TYPE-ODDITY: likewise
+    minDamage: number | null; // likewise
     minDamageArray?: Record<string, Any>;
     mineSet?: boolean;
     missileArray: Record<string, Any>; // missile launchers only; read in their branches without a guard
@@ -176,7 +176,7 @@ export interface ShipSystemData {
     side?: string;
     specialAbilities: string[]; // // set by the ShipSystem constructor when the server omits it ([])
     specialHitChanceCalculation?: boolean;
-    startArc: number; // TYPE-ODDITY: null on systems without an arc; read only for arc-bearing systems, without a guard
+    startArc: number | null; // null on systems without an arc (bulkheads, structure, craft)
     storedCapacity?: number;
     stormDefence?: boolean;
     stowed?: boolean;
@@ -252,10 +252,10 @@ export interface WeaponData extends ShipSystemData {
     firingMode: number;
     intercept: number;
     loadingtime: number;
-    maxDamage: number;
+    maxDamage: number | null;
     maxDamageArray: Record<string, Any>; // set by the Weapon constructor when the server omits it ([])
-    maxVariableShots: number;
-    minDamage: number;
+    maxVariableShots: number | null;
+    minDamage: number | null;
     minDamageArray: Record<string, Any>; // set by the Weapon constructor when the server omits it ([])
     parentId: number;
     range: number;
@@ -315,7 +315,7 @@ export interface WeaponData extends ShipSystemData {
     startArcArray: number[];
     stowedArcStart?: number;
     targetsImmobile?: boolean;
-    turnsloaded: number; // TYPE-ODDITY: null on some weapons in the data; read in arithmetic without a guard (null -> 0)
+    turnsloaded: number | null; // null until loaded (Weapon::$turnsloaded = null)
     useFlightEW?: boolean;
     useOEW?: boolean;
     afterTargetingPass?(flight: Ship, target: Ship): void; // MedLightningArrayFtr: a hook called once per targeting click
@@ -506,7 +506,7 @@ export interface WeaponMethods {
     // used by Weapon.prototype's own methods
     checkForWastedShots(): boolean;
     getAnimationColourCss(): string | null;
-    getTurnsloaded(): number;
+    getTurnsloaded(): number | null;
     updateFiringModeData(): void;
 }
 

@@ -31,7 +31,7 @@ for (const [name, def] of Object.entries(schema.definitions)) {
 schema.$id = 'wire';
 const ajv = new Ajv({ allErrors: true, strict: false });
 ajv.addSchema(schema);
-const validators = Object.fromEntries(['WireGameData', 'WireShip', 'WireSystem', 'WireCraft'].map((t) => [t, ajv.getSchema(`wire#/definitions/${t}`)]));
+const validators = Object.fromEntries(['WireGameData', 'WireShip', 'WireBlueprint', 'WireSystem', 'WireCraft'].map((t) => [t, ajv.getSchema(`wire#/definitions/${t}`)]));
 
 const groups = new Map(); // key -> {count, sources:Set, example, where}
 const stats = { games: 0, gameReplies: 0, classes: 0, blueprints: 0, ships: 0, systems: 0, crafts: 0 };
@@ -62,7 +62,7 @@ function check(type, value, source, where) {
         if (e.keyword === 'required') p += '/' + e.params.missingProperty;
         const v = e.keyword === 'required' ? undefined : at(value, e.instancePath);
         const what = e.keyword === 'required' ? 'missing' : `got ${kind(v)}`;
-        const key = `${type.replace('Wire', '').toLowerCase()}${norm(p) || '.'}: ${what}`;
+        const key = `${type.replace('Wire', '').replace('Blueprint', 'Ship').toLowerCase()}${norm(p) || '.'}: ${what}`;
         let g = groups.get(key);
         if (!g) groups.set(key, (g = { count: 0, sources: new Set(), example: v === undefined ? undefined : JSON.stringify(v)?.slice(0, 120), where, expected: e.message }));
         g.count++;
@@ -86,11 +86,11 @@ function checkSystems(systems, source, where) {
         }
     }
 }
-function checkShip(ship, source, where) {
+function checkShip(ship, source, where, type = 'WireShip') {
     stats.ships++;
     const { systems, ...rest } = ship;
     const w = `${where} ${ship.phpclass ?? '?'}`;
-    check('WireShip', rest, source, w);
+    check(type, rest, source, w);
     checkSystems(systems, source, w);
 }
 function checkGamedata(data, source, where, onlyShip) {
@@ -120,7 +120,7 @@ for (const f of dirs(path.join(corpus, 'blueprints'))) {
     if (!f.endsWith('.json')) continue;
     const file = JSON.parse(readFileSync(path.join(corpus, 'blueprints', f), 'utf8'));
     for (const [faction, classes] of Object.entries(file)) {
-        for (const ship of Object.values(classes)) { stats.blueprints++; checkShip(ship, 'blueprints', `blueprint ${faction}`); }
+        for (const ship of Object.values(classes)) { stats.blueprints++; checkShip(ship, 'blueprints', `blueprint ${faction}`, 'WireBlueprint'); }
     }
 }
 

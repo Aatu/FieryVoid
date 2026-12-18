@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const roots = ['WireGameData', 'WireShip', 'WireSystem', 'WireCraft'];
+const roots = ['WireGameData', 'WireShip', 'WireBlueprint', 'WireSystem', 'WireCraft'];
 const definitions = {};
 for (const type of roots) {
     const schema = createGenerator({

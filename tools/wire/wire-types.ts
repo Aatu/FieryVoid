@@ -9,12 +9,19 @@
 //   its own `systems` weapons), so the roots leave it out.
 import type { ServerGameData } from '../../source/public/client-ts/types/gamedata';
 import type { ShipData } from '../../source/public/client-ts/types/ship';
+import type { ShipBlueprint } from '../../source/public/client-ts/model/ship';
 import type { WeaponData, FighterData } from '../../source/public/client-ts/types/system';
 
 /** gamedata.php's reply (Manager::getTacGamedataJSON), its ships checked one by one as WireShip. */
 export type WireGameData = Omit<ServerGameData, 'ships'>;
-/** One ship of `ships[]` (the server half), or one blueprint of static/json/<faction>.json (the other half). */
+/** One ship of `ships[]` (the server half). */
 export type WireShip = Partial<Omit<ShipData, 'systems'>>;
+/** One blueprint of static/json/<faction>.json: a ship whose game-only fields (team, initiative) are not set yet. */
+export interface WireBlueprint extends Partial<Omit<ShipData, 'systems' | 'team' | 'iniative' | 'unmodifiedIniative'>> {
+    team?: ShipBlueprint['team'];
+    iniative?: ShipBlueprint['iniative'];
+    unmodifiedIniative?: ShipBlueprint['unmodifiedIniative'];
+}
 /** One system (WeaponData holds every ShipSystemData field; non-weapon systems simply lack the weapon ones). */
 export type WireSystem = Partial<Omit<WeaponData, 'systems'>>;
 /** One fighter craft of a flight. */

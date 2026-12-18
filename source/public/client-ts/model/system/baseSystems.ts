@@ -4107,8 +4107,8 @@ export function createBaseSystemsClasses(target: Window) {
         					let minDam = system.minDamage;
         					let maxDam = system.maxDamage;
 
-        					if (minDam > 0) minDam += 3;
-        					if (maxDam > 0) maxDam += 3;
+        					if (minDam !== null && minDam > 0) minDam += 3; // null stays null (shown as before)
+        					if (maxDam !== null && maxDam > 0) maxDam += 3;
         					system.data["Damage"] = "" + minDam + "-" + maxDam;
         				}
         			}

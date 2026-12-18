@@ -1076,8 +1076,8 @@ export function createShipPower() {
 	},
 
 	countBoostReqPower: function countBoostReqPower(ship: Ship, system: ShipSystem): number | string | undefined { // TYPE-ODDITY: boostEfficiency as is (a number or numeric string); undefined for other labels
-		if (system.boostEfficiency.toString().search(/^[0-9]+$/) == 0) {
-			return system.boostEfficiency;
+		if ((system.boostEfficiency as number | string).toString().search(/^[0-9]+$/) == 0) { // null throws, as before (only boostable systems get here)
+			return system.boostEfficiency as number | string;
 		} else if (system.boostEfficiency == "output+1") {
 			if (ship.base) {
 				let ew = window.shipManager.power.countTotalEffectiveEW(ship);
@@ -1100,7 +1100,7 @@ export function createShipPower() {
 		   else was subtracted a second time from a stored figure that had already paid it (game 4348). */
 		if (typeof system.getChargeBoostPowerDraw === 'function') return system.getChargeBoostPowerDraw();
 
-		if (system.boostEfficiency.toString().search(/^[0-9]+$/) == 0) {
+		if ((system.boostEfficiency as number | string).toString().search(/^[0-9]+$/) == 0) {
 			return (system.boostEfficiency as number) * boost; // a number or numeric string (the regex above); legacy multiplies either
 		} else if (system.boostEfficiency == "output+1") {
 			let power = 0;

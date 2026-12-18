@@ -600,7 +600,7 @@ export function createParticleClasses(target: Window) {
 
                 // Ensure we only include fireOrders for the current turn and weapon, and only fireORders AFTER the one we are currently removing.
                 if (fireOrder.weaponid === this.id && fireOrder.turn === window.gamedata.turn && i > fireOrderNo) {
-                    (fireOrder.chance as number) += fireOrder.hitmod; // chance is optional on FireOrder; set on every order here
+                    (fireOrder.chance as number) += fireOrder.hitmod as number; // chance is optional on FireOrder; set on every order here
                 }
             }
 

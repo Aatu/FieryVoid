@@ -4,6 +4,7 @@ import { Clickable } from "../styled";
 import theme from '../styled/theme';
 import type { Ship } from '../../../model/ship';
 import type { ShipSystem } from '../../../model/shipSystem';
+import { nullAsZero } from '../../../serverNumbers';
 
 /** A ThirdspaceShield / ThoughtShield (model/system/defensive.js): the fields and methods this menu uses. */
 interface ShieldSystem extends ShipSystem {
@@ -188,8 +189,8 @@ class ShieldGeneratorList extends Component<ShieldGeneratorListProps, ShieldGene
 
     getShieldLabel(shield: ShipSystem) {
         // Calculate mid-arc to determine facing
-        let start = shield.startArc;
-        let end = shield.endArc;
+        let start = nullAsZero(shield.startArc); // null (no arc) did arithmetic as 0
+        let end = nullAsZero(shield.endArc);
 
         // Handle 360 degree coverage or missing arcs
         if (start === undefined || end === undefined) return shield.displayName;

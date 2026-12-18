@@ -11,6 +11,7 @@ import type { Ship } from '../ship';
 import type { ShipSystem } from '../shipSystem';
 import type { FireOrder } from '../../types/entries';
 import type { SlicerPool } from './molecular';
+import { nullAsZero } from '../../serverNumbers';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -474,7 +475,7 @@ export function createCustomsClasses(target: Window) {
         }
 
         override getPools() {
-        	let turns = Math.min(3, Math.max(1, this.turnsloaded));
+        	let turns = Math.min(3, Math.max(1, nullAsZero(this.turnsloaded)));
         	//Mode 2 is capped at two turns' output; mirrored server-side by getEffectiveTurnsLoaded().
         	if (this.firingMode == 2) turns = Math.min(2, turns);
         	if(window.gamedata.gamephase == -2) turns = 3; //Always max charge in gamelobby.	    
@@ -490,7 +491,7 @@ export function createCustomsClasses(target: Window) {
 
         	//Piercing Mode at 1 or 2 turn charge doesn't get -20% hitchance
         	//if(this.turnsloaded < 3 && (this.firingMode == 1 || this.firingMode == 3)){
-        	if(this.turnsloaded < 3 && this.firingMode == 1){
+        	if(nullAsZero(this.turnsloaded) < 3 && this.firingMode == 1){
         		this.data["Fire control (fighter/med/cap)"] = '0/10/20';
         	}
 
@@ -504,7 +505,7 @@ export function createCustomsClasses(target: Window) {
         	mod -= Math.max(0, currentShots); //This is called when considering the NEXT shot.  So can just use current length as mod.
 
         	//if (this.turnsloaded < 3 && (this.firingMode == 1 || this.firingMode == 3)) mod += 4;
-        	if (this.turnsloaded < 3 && this.firingMode == 1) mod += 4;	
+        	if (nullAsZero(this.turnsloaded) < 3 && this.firingMode == 1) mod += 4;	
 
             if(target.flight &&  calledid && calledid !== -1){ //Has fireorder against fighter unit, and is a called shot
                 mod += 8; //CalledShotmod is -8, so just compensate for that.            
@@ -516,7 +517,7 @@ export function createCustomsClasses(target: Window) {
         // A inherits doMultipleFireOrders from L now that L handles grouping and delegation.
         // We only need to override isLegalToFireMode.
         override isLegalToFireMode(shooter: Ship) {
-        	if (this.turnsloaded >= 3) {
+        	if (nullAsZero(this.turnsloaded) >= 3) {
         		const currentMode = this.firingMode;
 
         		for (let i = this.fireOrders.length - 1; i >= 0; i--) {
