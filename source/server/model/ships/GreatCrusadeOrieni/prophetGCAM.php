@@ -1,7 +1,7 @@
 <?php
 class prophetGCAM extends BaseShip{
     /*Orieni Prophet Command Ship, Great Crusade*/
-    function __construct($id, $userid, $name,  $slot){
+    function __construct(int $id, int $userid, string $name,  int $slot){
         parent::__construct($id, $userid, $name,  $slot);
         
 		$this->pointCost = 1150;
