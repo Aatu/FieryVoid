@@ -7,9 +7,9 @@ class Jammer extends ShipSystem implements SpecialAbility{
     public bool $primary = true;
 	
 	//Jammer is very important, being the primary defensive system!
-	public $repairPriority = 10;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
+	public int|float $repairPriority = 10;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
     
-    protected $possibleCriticals = array(16=>"PartialBurnout", 23=>"SevereBurnout");
+    protected array $possibleCriticals = array(16=>"PartialBurnout", 23=>"SevereBurnout");
     
     function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq){
         parent::__construct($armour, $maxhealth, $powerReq, 1);
@@ -972,12 +972,12 @@ class Shield extends ShipSystem implements DefensiveSystem{
     public bool $defensiveSystem = true;
     public int|float|string $tohitPenalty = 0;
     public int|float|string $damagePenalty = 0;
-    public $rangePenalty = 0;
+    public int|float $rangePenalty = 0;
     public $range = 5;
 	
 	public bool $isPrimaryTargetable = true; //can this system be targeted by called shot if it's on PRIMARY?
     
-    protected $possibleCriticals = array(
+    protected array $possibleCriticals = array(
             16=>"OutputReduced1",
             20=>"DamageReductionRemoved",
             25=>array("OutputReduced1", "DamageReductionRemoved"));
@@ -1178,12 +1178,12 @@ class GraviticShield extends Shield implements DefensiveSystem{
 
 class ShieldGenerator extends ShipSystem{
 	//Shield Generator repair priority is above average!
-	public $repairPriority = 5;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
+	public int|float $repairPriority = 5;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
     
     public $name = "shieldGenerator";
     public $displayName = "Shield Generator";
     public bool $primary = true;    
-    public $boostable = true;
+    public int|bool $boostable = true;
 
     function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $output ){
         parent::__construct($armour, $maxhealth, $powerReq, $output );
@@ -1200,14 +1200,14 @@ class Reactor extends ShipSystem implements SpecialAbility {
     public ?string $outputType = "power";
 	
 	//Reactor is very important, being the ship heart!
-	public $repairPriority = 10;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
+	public int|float $repairPriority = 10;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
     
 	
-    public $boostable = true; //for reactor overload feature!
-    public $maxBoostLevel = 1;
+    public int|bool $boostable = true; //for reactor overload feature!
+    public ?int $maxBoostLevel = 1;
     public $boostEfficiency = 0;
     
-    protected $possibleCriticals = array(
+    protected array $possibleCriticals = array(
         11=>"OutputReduced2",
         15=>"OutputReduced4",
         19=>"OutputReduced8",
@@ -1467,7 +1467,7 @@ class MagGravReactor extends Reactor{
 	provides fixed power regardless of systems;
 	techical implementation: count as Power minus power required by all systems enabled
 */	
-	protected $possibleCriticals = array( //different set of criticals than standard Reactor
+	protected array $possibleCriticals = array( //different set of criticals than standard Reactor
 		13=>"FieldFluctuations",
 		17=>array("FieldFluctuations", "FieldFluctuations"),
 		21=>array("FieldFluctuations", "FieldFluctuations", "FieldFluctuations"),
@@ -1516,7 +1516,7 @@ class AdvancedSingularityDrive extends Reactor{
 */	
     public $iconPath = "AdvancedSingularityDrive.png";
     
-	protected $possibleCriticals = array( //different set of criticals than standard Reactor
+	protected array $possibleCriticals = array( //different set of criticals than standard Reactor
 		20=>"FieldFluctuations",
 		25=>array("FieldFluctuations", "FieldFluctuations"),
 		30=>array("FieldFluctuations", "FieldFluctuations", "FieldFluctuations")
@@ -1585,9 +1585,9 @@ class SubReactorUniversal extends ShipSystem{
     public bool $primary = true; //well, it's intended to be fitted on outer sections, but treated as core system
 	
 	//SubReactor is very important, though not as much as primary reactor itself!
-	public $repairPriority = 8;
+	public int|float $repairPriority = 8;
     	
-    protected $possibleCriticals = array(
+    protected array $possibleCriticals = array(
         11=>"OutputReduced1", 
         14=>"OutputReduced2",
         17=>"OutputReduced3",
@@ -1704,14 +1704,14 @@ class Engine extends ShipSystem implements SpecialAbility {
     public $displayName = "Engine";
     public ?int $thrustused = null;
     public bool $primary = true;
-    public $boostable = true;
+    public int|bool $boostable = true;
     public ?string $outputType = "thrust";
 	
 	//Engine  is fairly important, being a core system!
-	public $repairPriority = 7;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
+	public int|float $repairPriority = 7;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
     
     
-    protected $possibleCriticals = array(
+    protected array $possibleCriticals = array(
 	//official: 15-20 -2, 21-27 either all ahead full or shutdown, 28+ both
         15=>"OutputReduced2",
         21=>"EngineShorted",      
@@ -1997,7 +1997,7 @@ class MindriderEngine extends Engine implements SpecialAbility{
 	private $changeThisTurn = 0;
     public ?int $thrustused = null;
     public bool $primary = true;
-    public $boostable = true;
+    public int|bool $boostable = true;
     public ?string $outputType = "thrust";	
     public array $specialAbilities = array("MindriderEngine"); //Front end looks for this.
 	public int|bool|null $specialAbilityValue = true; //so it is actually recognized as special ability!    		
@@ -2133,14 +2133,14 @@ class Scanner extends ShipSystem implements SpecialAbility{ //on its own Scanner
     public $name = "scanner";
     public $displayName = "Scanner";
     public bool $primary = true;
-    public $boostable = true;
+    public int|bool $boostable = true;
     public ?string $outputType = "EW";
   
 	//Scanner  is fairly important, being a core system!
-	public $repairPriority = 7;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
+	public int|float $repairPriority = 7;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
     public int|bool|null $specialAbilityValue = false; //changed by modifications marking Improved/Advanced Sensors!
     
-    protected $possibleCriticals = array(
+    protected array $possibleCriticals = array(
         15=>"OutputReduced1",
         19=>"OutputReduced2",
         23=>"OutputReduced3",
@@ -3423,11 +3423,11 @@ class CnC extends ShipSystem implements SpecialAbility {
     private int|float $marines = 0;//Front end varibale to dispaly current marine count on ship.
 	
 	//C&C  is VERY important, although not as much as the reactor!
-	public $repairPriority = 9;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
+	public int|float $repairPriority = 9;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
 		protected array $preBattleCriticals = array(
 			'ShipDisabled');
     
-    protected $possibleCriticals = array(
+    protected array $possibleCriticals = array(
     	//1=>"SensorsDisrupted", //not implemented! so I take it out 
 		1=>"CommunicationsDisrupted",   //this instead of SensorsDisrupted
 		9=>"CommunicationsDisrupted", 
@@ -3893,7 +3893,7 @@ class ProtectedCnC extends CnC{
 		$this->data["Special"] .= "C&C that's more resistant to critical damage.";
 	}
 	
-	protected $possibleCriticals = array(
+	protected array $possibleCriticals = array(
 		8=>"CommunicationsDisrupted", 
 		16=>"PenaltyToHit", 
 		20=>"RestrictedEW", 
@@ -3916,7 +3916,7 @@ class ThirdspaceCnC extends CnC{
 		}
 	}
 	
-	protected $possibleCriticals = array(
+	protected array $possibleCriticals = array(
 		10=>"CommunicationsDisrupted", 
 		17=>"PenaltyToHit", 
 		25=>array("ReducedIniativeOneTurn","ReducedIniative"), 
@@ -3950,7 +3950,7 @@ class PakmaraCnC extends CnC{
 				40=>array("RestrictedEW","ReducedIniative","ReducedIniative","ShipDisabledOneTurn")
 		    );	*/
 			
-    protected $possibleCriticals = array(
+    protected array $possibleCriticals = array(
     	//1=>"SensorsDisrupted", //not implemented! so I take it out 
 		1=>array("CommunicationsDisrupted","CommunicationsDisrupted"),    //this instead of SensorsDisrupted
 		9=>array("CommunicationsDisrupted","CommunicationsDisrupted"), 
@@ -4187,7 +4187,7 @@ class CargoBay extends ShipSystem{
     public $displayName = "Cargo Bay";
     
 	//Cargo Bay is not important at all!
-	public $repairPriority = 1;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
+	public int|float $repairPriority = 1;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
     
     function __construct(int|array $armour, int|float $maxhealth){
         parent::__construct($armour, $maxhealth, 0, 0);
@@ -4200,7 +4200,7 @@ class Quarters extends ShipSystem{
     public $displayName = "Quarters";
     
 	//Quarters is not important at all!
-	public $repairPriority = 1;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
+	public int|float $repairPriority = 1;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
     
     function __construct(int|array $armour, int|float $maxhealth){
         parent::__construct($armour, $maxhealth, 0, 0);
@@ -4212,7 +4212,7 @@ class Magazine extends ShipSystem{
     public $displayName = "Magazine";
     
 	//Cargo Bay is not important at all!
-	public $repairPriority = 1;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
+	public int|float $repairPriority = 1;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
     
     function __construct(int|array $armour, int|float $maxhealth){
         parent::__construct($armour, $maxhealth, 0, 0);
@@ -4229,7 +4229,7 @@ class Thruster extends ShipSystem{
     public int $thrustwasted = 0;
     public bool $isPrimaryTargetable = true; //can this system be targeted by called shot if it's on PRIMARY?	
     
-    protected $possibleCriticals = array(15=>"FirstThrustIgnored", 20=>"HalfEfficiency", 25=>array("FirstThrustIgnored","HalfEfficiency"));
+    protected array $possibleCriticals = array(15=>"FirstThrustIgnored", 20=>"HalfEfficiency", 25=>array("FirstThrustIgnored","HalfEfficiency"));
     
     function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $output, int $direction, int $thrustused = 0 ){
         parent::__construct($armour, $maxhealth, $powerReq, $output );
@@ -4381,7 +4381,7 @@ class MindriderThruster extends GraviticThruster{
 
 
 class MagGraviticThruster extends Thruster{ 
-	protected $possibleCriticals = array(20=>"HalfEfficiency");
+	protected array $possibleCriticals = array(20=>"HalfEfficiency");
 	
 	//Mag-Grav Thrusters are considerd Gravitic, complete with first crit ignored effect:
 	public function addCritical($shipid, $phpclass, $gamedata)
@@ -4419,7 +4419,7 @@ class Hangar extends ShipSystem{
     public bool $primary = false; //changed from true on 21.11 - let's not consider it a core system after all!
 
 	//Hangar is not important at all!
-	public $repairPriority = 1;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
+	public int|float $repairPriority = 1;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
 
 	// === Hangar Operations (B5W §10.1) ===
 	public int|string|null $hangarType = 'fighters';      //category key matching FighterFlight->hangarRequired and ship->fighters keys
@@ -4483,7 +4483,7 @@ class Hangar extends ShipSystem{
 	   (onIndividualNotesLoaded) - an Expert Warrior's ship gives the flights it launched his +10 initiative (Officers::applyLaunchedFlights).
 	   Protected for $stowedEdfRadius's reason. */
 	protected array $launchedUnits = array();
-	private $lastSavedUsage = null;       //serialized snapshot of last persisted hangarUsage (avoids duplicate notes)
+	private string|bool|null $lastSavedUsage = null;       //serialized snapshot of last persisted hangarUsage (avoids duplicate notes)
 	//Stage 15: per-carrier ordnance reload pool. Only the PRIMARY (first)
 	//hangar on a ship carries the spent counter — HangarOps::drawReload writes
 	//here and the per-load note pipeline persists it via hangarOrdReserve. Pool
@@ -4532,8 +4532,8 @@ class Hangar extends ShipSystem{
 	public int $escapeRoll = 0;
 	public int $escapeMax = 0;
 	public int $escapeTotal = 0;
-	public $escapeNames = array();
-	public $pendingLaunchOrder = null;    //decoded latest hangarLaunchOrder for this turn (set by onIndividualNotesLoaded)
+	public array $escapeNames = array();
+	public ?array $pendingLaunchOrder = null;    //decoded latest hangarLaunchOrder for this turn (set by onIndividualNotesLoaded)
 	public $pendingDockOrder = null;      //decoded latest hangarDockOrder for this turn (set by onIndividualNotesLoaded)
 
 	//B5W Inadequate Hangars replay-determinism cache. setCriticals re-runs on
@@ -5564,7 +5564,7 @@ class Catapult extends Hangar{
     public bool $primary = false; //changed from true on 21.11 - let's not consider it a core system after all!
 
 	//Catapult is not impotant at all!
-	public $repairPriority = 1;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
+	public int|float $repairPriority = 1;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
 
 	// === Hangar Ops Stage 16 ===
 	// A Catapult is a constrained Hangar: it holds exactly ONE superheavy
@@ -5618,7 +5618,7 @@ class FighterRail extends Hangar{
     public $name           = "fighterRail";
     public $displayName    = "Fighter Rail";
     public bool $primary        = false;
-    public $repairPriority = 1;   //like Catapult — tactically unimportant to repair
+    public int|float $repairPriority = 1;   //like Catapult — tactically unimportant to repair
 
     public bool $isRail = true;        //single discriminator, parallel to $isCatapult
 
@@ -5801,7 +5801,7 @@ class DockingCollar extends Hangar{
     public $displayName = "LCV Rail";
     public $iconPath = "DockingCollar.png";	
 
-	public $repairPriority = 1;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
+	public int|float $repairPriority = 1;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
 
     public bool $isLCVRail = true;   //single discriminator, parallel to $isCatapult / $isRail
 
@@ -6275,8 +6275,8 @@ class JumpEngine extends Weapon{
        flag and ShipSystem::setPower loads a type-2 row back unconditionally.
        Do NOT tidy the boost code away in the same deploy that flips this flag; that is the
        cleanup deploy, one cycle later (plan section 4 Stage 2 and section 5 trap 10). */
-    public $boostable = false;
-    public $maxBoostLevel = 1;
+    public int|bool $boostable = false;
+    public ?int $maxBoostLevel = 1;
     public $boostEfficiency = 0;
 
     /* STAGE 2 - THE VORTEX DECLARATION. The Jump Engine is a hex-targeted ballistic weapon:
@@ -6285,7 +6285,7 @@ class JumpEngine extends Weapon{
        damage - Firing::fireWeapons skips every order of type 'ballistic', and this class has no
        beforeFiringOrderResolution hook - so the declaration is completely inert until the Stage 3
        spawn sweep consumes it. All it does today is persist the target hex and the facing. */
-    public $ballistic = true;
+    public bool $ballistic = true;
     public $hextarget = true;
 
     /* HOW FAR THIS ENGINE CAN PROJECT ITS VORTEX, in hexes. 4 is the B5W standard and stays the
@@ -6324,7 +6324,7 @@ class JumpEngine extends Weapon{
        method: the mode selector is suppressed below and Stage 2b sets the facing with an on-map
        arrow that writes the mode under the hood. The modes are functionally identical (no per-mode
        arrays), so every changeFiringMode() call in the codebase is a no-op on this system. */
-    public $firingModes = array(
+    public array $firingModes = array(
         1 => "Vortex 0°",   2 => "Vortex 60°",  3 => "Vortex 120°",
         4 => "Vortex 180°", 5 => "Vortex 240°", 6 => "Vortex 300°",
         7 => "Maintain Vortex",
@@ -6338,14 +6338,14 @@ class JumpEngine extends Weapon{
     /* A declaration, not a shot: there is nothing in flight to shoot down, and no projectile for
        the front end to fly from the ship to the hex. */
     public $doNotIntercept = true;
-    public $uninterceptable = true;
+    public bool $uninterceptable = true;
     public bool $noProjectile = true;
 
     /* Doubles as the discriminator. weaponManager.targetHex stamps the fire order's damageclass
        from data["Weapon type"].toLowerCase(), so every vortex declaration carries damageclass
        'jumppoint' - which is how the Stage 3 spawn sweep will find them, and how the ballistic
        icon knows to draw a jump point rather than an anonymous red hex. */
-    public $weaponClass = "JumpPoint";
+    public string $weaponClass = "JumpPoint";
 
     /* STAGE 6 - THE RECHARGE IS REAL, AND $loadingtime / $turnsloaded ARE WHERE IT LIVES.
        Both are overwritten in the constructor from $delay (the B5W jump delay, 8-36 across the
@@ -6359,7 +6359,7 @@ class JumpEngine extends Weapon{
     /* Weapon's chart (ReducedRange 14 / ReducedDamage 19) describes a gun, and neither penalty
        means anything on a system with no range and no damage. Keep ShipSystem's empty chart -
        that is what this system rolled on before the conversion. */
-    protected $possibleCriticals = array();
+    protected array $possibleCriticals = array();
 
     /* STAGE 3 - the vortex unit this engine can put on the board mid-game. game.php reads
        $spawnableClasses off every weapon of every blueprint in the game and preloads the listed
@@ -6389,7 +6389,7 @@ class JumpEngine extends Weapon{
        $vortexCloseTurn is -1 while the vortex is open. Stage 5 is what ever sets a real turn. */
     public $activeVortexId = null;
     public $vortexOpenTurn = null;
-    public $vortexCloseTurn = -1;
+    public int|string $vortexCloseTurn = -1;
 
     /* STAGE 5. PROTECTED, not public, on purpose: json_encode serialises public properties only,
        so a protected field costs the static blueprints nothing (plan section 8) - and nothing
@@ -6661,7 +6661,7 @@ class JumpEngine extends Weapon{
     const CHARGE_BOOST_NOTE = 'ChargeBoost';
 
 	//JumpEngine tactically  is not important at all!
-	public $repairPriority = 6;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
+	public int|float $repairPriority = 6;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
 
 	private $preJumpValue = 0; //Will be used to store ship's Combat Value at the moment it jumped.
     
@@ -11537,7 +11537,7 @@ class Structure extends ShipSystem{
 	public $orbitalBump = 0; //portion of maxhealth contributed by docked Kirishiac Orbitals this load - excluded from combat value so a docked orbital's boxes aren't counted twice
 
 	//Structure is last to be repaired, except purely cosmetic systems like Hanngars
-	public $repairPriority = 2;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
+	public int|float $repairPriority = 2;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
 
     function __construct(int|array $armour, int|float $maxhealth, int|float|bool $isIndestructible = false){
         parent::__construct($armour, $maxhealth, 0, 0);
@@ -11649,7 +11649,7 @@ class KirishiacOrbital extends ShipSystem{
 	public $name = "KirishiacOrbital";
 //    public $displayName = "Orbital";
 	public bool $primary = false;
-	public $repairPriority = 0; //DEPLOYED default: SelfRepair cannot reach a deployed orbital; docking makes it serviceable (priority 3, beam 6 - set on notes-load)
+	public int|float $repairPriority = 0; //DEPLOYED default: SelfRepair cannot reach a deployed orbital; docking makes it serviceable (priority 3, beam 6 - set on notes-load)
 	public ?string $hitChartName = "Orbital"; //ship hit chart alias - displayName stays 'Orbital A'..'H' (getSystemsByNameLoc matches either)
 	public bool $hasSystemHitChart = true; //informational: orbital resolves hits on its own sub-chart (rolled in resolveSubHitChart)
 	public array $systemHitChart = array(); //sub-chart bands, ship-chart convention (highest d20 roll => band): 'Weapon' = paired beam, 'Self Repair' = attached repair system (Heavy), anything else = the orbital itself
@@ -12335,7 +12335,7 @@ class KirishiacAdvGravShield extends GraviticShield{
 	public $displayName = "Adv. Gravitic Shield";
 	public $iconPath = "shield.png";
 	public bool $canOffLine = false; //draws no power (R13) - nothing to switch off
-	public $repairPriority = 0; //deployed default; the orbital sets it again on every load
+	public int|float $repairPriority = 0; //deployed default; the orbital sets it again on every load
 	public ?ShipSystem $linkedOrbital = null; //set by KirishiacOrbital (D9)
 	public bool $stowed = false; //declared for D9; never set - a shield generator is never stowed
 	private int|float|string|null $pairing = null; //Which orbital is it paired with? (null on refit-mounted generators - forOrbital names them)
@@ -12415,7 +12415,7 @@ class KirishiacElintModule extends ShipSystem implements SpecialAbility{
 	public array $specialAbilities = array("ELINT");
 	public int|bool|null $specialAbilityValue = true;
 	public bool $canOffLine = false; //switchable only while docked - the orbital sets it on every load (D9, D16)
-	public $repairPriority = 0; //deployed default; the orbital sets it again on every load
+	public int|float $repairPriority = 0; //deployed default; the orbital sets it again on every load
 	public ?ShipSystem $linkedOrbital = null; //set by KirishiacOrbital (D9)
 	public bool $stowed = false; //declared for D9; never set - the module works while docked (R11)
 	private int|float|string|null $pairing = null; //Which orbital is it paired with? (null on refit-mounted modules - forOrbital names them)
@@ -12425,7 +12425,7 @@ class KirishiacElintModule extends ShipSystem implements SpecialAbility{
 	const POWER = 4;      //R13 - see plan D16 for why the real figure is power-neutral
 	const RATING = 4;     //"a 4-point module" (E8)
 
-	protected $possibleCriticals = array( //Scanner-style output criticals (R12)
+	protected array $possibleCriticals = array( //Scanner-style output criticals (R12)
 		15=>"OutputReduced1",
 		19=>"OutputReduced2",
 		23=>"OutputReduced3",
@@ -12526,8 +12526,8 @@ class NexusLCVController extends ShipSystem {
     public $name = "NexusLCVController";
     public $displayName = "LCV Controller";
     public $iconPath = "hkControlNode.png";
-    public $boostable = true;
-    public $maxBoostLevel = 2;
+    public int|bool $boostable = true;
+    public ?int $maxBoostLevel = 2;
 	
     //The controllers of this kind among $gamedata's units, in its order.
     private static function controllersOf(TacGamedata $gamedata): array{
@@ -12593,8 +12593,8 @@ class NexusPolarenLCVController extends ShipSystem {
     public $name = "NexusPolarenLCVController";
     public $displayName = "Polaren LCV Controller";
     public $iconPath = "hkControlNode.png";
-    public $boostable = true;
-    public $maxBoostLevel = 2;
+    public int|bool $boostable = true;
+    public ?int $maxBoostLevel = 2;
 	
     //The controllers of this kind among $gamedata's units, in its order.
     private static function controllersOf(TacGamedata $gamedata): array{
@@ -12661,8 +12661,8 @@ class DrakhRaiderController extends ShipSystem {
     public $name = "drakhRaiderController";
     public $displayName = "Raider Controller";
     public $iconPath = "hkControlNode.png";
-    public $boostable = true;
-    public $maxBoostLevel = 2;
+    public int|bool $boostable = true;
+    public ?int $maxBoostLevel = 2;
 	public bool $primary = true;
 	
     //The controllers of this kind among $gamedata's units, in its order.
@@ -12743,7 +12743,7 @@ class HkControlNode extends ShipSystem{
 	   (Manager::insertSingleShip puts them in $gamedata->ships). tests/ai/registryHarness.php D. */
 	private static $hkClasses = array();
 
-    protected $possibleCriticals = array( //simplified from B5Wars!
+    protected array $possibleCriticals = array( //simplified from B5Wars!
         15=>"OutputReduced1",
         21=>"OutputReduced2",
     );
@@ -12866,7 +12866,7 @@ class HkControlNodeOrieni extends ShipSystem{
 	public $displayName = "HK Control Node";
 	public bool $primary = true;
 
-	protected $possibleCriticals = array( //simplified from B5Wars! (same table as HkControlNode)
+	protected array $possibleCriticals = array( //simplified from B5Wars! (same table as HkControlNode)
 		15=>"OutputReduced1",
 		21=>"OutputReduced2",
 	);
@@ -13148,7 +13148,7 @@ class HyachComputer extends ShipSystem implements SpecialAbility{
 	protected ?array $ioBFCP = null;           //Initial Orders' allocation, kept once a Firing-phase one has replaced it
 	protected bool $firingSettled = false;
 
-    protected $possibleCriticals = array(); //no available criticals - however damage to the computer will reduce BFCP available.
+    protected array $possibleCriticals = array(); //no available criticals - however damage to the computer will reduce BFCP available.
     
     function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $output){ 
         parent::__construct($armour, $maxhealth, $powerReq, $output ); //$armour, $maxhealth, $powerReq, $output    	
@@ -13416,7 +13416,7 @@ class HyachSpecialists extends ShipSystem implements SpecialAbility{
 	protected bool $doCountForCombatValue = false; //don't count when estimating remaining combat value
     public array $specialAbilities = array("HyachSpecialists"); //Front end looks for this.
 	public int|bool|null $specialAbilityValue = true; //so it is actually recognized as special ability!    			
-	public $specTotal = 0; //How many Specialists does this ship have.
+	public int $specTotal = 0; //How many Specialists does this ship have.
 	public int|float $specTotalSelected = 0;	//How many Specialists have been selected.
 	public int|float $specTotal_used = 0; //How many Specialists have been used.
 	public int $specPertype = 1; //How may per type are allowed (should always be 1).
@@ -13436,7 +13436,7 @@ class HyachSpecialists extends ShipSystem implements SpecialAbility{
 	protected array $useTurns = array(); //OFFICERS_PLAN.md Stage 26: type => array(turn => true), every turn each Specialist was used (getUseTurns)
 	
     
-    protected $possibleCriticals = array(); //no available criticals - in fact, this system is a technicality and should never be hit
+    protected array $possibleCriticals = array(); //no available criticals - in fact, this system is a technicality and should never be hit
 	//public $deploymentTurn = 1;
     
 
@@ -13991,7 +13991,7 @@ class ConnectionStrut extends ShipSystem{
 	protected bool $doCountForCombatValue = false; //false means this system is skipped when evaluating ships' combat value!
     
 	//Connection Strut cannot be repaired!
-	public $repairPriority = 0;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
+	public int|float $repairPriority = 0;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
     
     function __construct(int|array $armour){
         parent::__construct($armour, 999, 0, 0);    
@@ -14076,7 +14076,7 @@ class AdaptiveArmorController extends ShipSystem{
 	
 	
     
-    protected $possibleCriticals = array(); //no available criticals - in fact, this system is a technicality and should never be hit
+    protected array $possibleCriticals = array(); //no available criticals - in fact, this system is a technicality and should never be hit
     
 	/*as this is a technical system, armor/health/power are always pre-set
 		settings defined by ship creator are: maxiumum total AA points, maximum AA points per weapon type, AA points pre-allocated		
@@ -14376,7 +14376,7 @@ class DiffuserTendril extends ShipSystem{
 	protected bool $doCountForCombatValue = false; //don't count when estimating remaining combat value - in this case it's not a technical system, but still one that will regenerate by itself during combat
     
 	//Diffuser Tendrils cannot be repaired at all!
-	public $repairPriority = 0;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
+	public int|float $repairPriority = 0;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
 
     
     function __construct(int|array $maxhealth, int|float|string $side = 'R'){ //everything is done in the diffuser, Tendrils basically just are! - L/R suggests whether to use left or right graphics
@@ -14453,7 +14453,7 @@ class DiffuserTendrilFtr extends DiffuserTendril{
 	private array $thisTurnEntries=array();
     
 	//Diffuser Tendrils cannot be repaired at all!
-	public $repairPriority = 0;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
+	public int|float $repairPriority = 0;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
 
     
 	public function setSystemDataWindow(int|string $turn): void{
@@ -14552,9 +14552,9 @@ class EnergyDiffuser extends ShipSystem{
 	
     
 	//EnergyDiffuser has very high repair priority, being the core defensive system!
-	public $repairPriority = 9;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
+	public int|float $repairPriority = 9;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
     
-    protected $possibleCriticals = array(
+    protected array $possibleCriticals = array(
 		11=>"TendrilDestroyed",
 		16=>array("TendrilDestroyed", "OutputReduced1"),
 		20=>array("TendrilDestroyed", "OutputReduced2", "TendrilCapacityReduced"),
@@ -14814,14 +14814,14 @@ class SelfRepair extends ShipSystem{
       
 	
 	//SelfRepair itself is most important to be repaired - as it's the condition of further repairs being effected!
-	public $repairPriority = 10;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
+	public int|float $repairPriority = 10;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
 	
-    public $boostable = false;
-    public $maxBoostLevel = 0;
+    public int|bool $boostable = false;
+    public ?int $maxBoostLevel = 0;
     public $boostEfficiency = 0; 
     
 	
- 	protected $possibleCriticals = array( 
+ 	protected array $possibleCriticals = array( 
             19=>"OutputHalved"
 	);
 			
@@ -15380,8 +15380,8 @@ class SelfRepair extends ShipSystem{
 
 class ThirdspaceSelfRepair extends SelfRepair{
 
-    public $boostable = true;
-    public $maxBoostLevel = 3;
+    public int|bool $boostable = true;
+    public ?int $maxBoostLevel = 3;
     public $boostEfficiency = 0;
     
     protected bool $ewBoosted = true;   
@@ -15417,9 +15417,9 @@ class BioThruster extends ShipSystem{
     public $displayName = "BioThruster";
     public bool $isPrimaryTargetable = true; //can this system be targeted by called shot if it's on PRIMARY?
 	//BioThrusters are fairly important!
-	public $repairPriority = 5;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
+	public int|float $repairPriority = 5;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
     	    
-    protected $possibleCriticals = array(15=>"OutputReduced1", 24=>array("OutputReduced1","OutputReduced1"));//different than original
+    protected array $possibleCriticals = array(15=>"OutputReduced1", 24=>array("OutputReduced1","OutputReduced1"));//different than original
     
     function __construct(int|array $armour, int|float $maxhealth, int|float $output ){
         parent::__construct($armour, $maxhealth, 0, $output );
@@ -15446,13 +15446,13 @@ class BioDrive extends Engine{
     public $displayName = "Engine";
     public bool $primary = true;
     public bool $isPrimaryTargetable = false;
-    public $boostable = false;//cannot boost BioDrive!
+    public int|bool $boostable = false;//cannot boost BioDrive!
     public ?string $outputType = "thrust";
 	
 	private array $bioThrusters = array();
 	
     
-    protected $possibleCriticals = array( ); //technical system, should never get damaged
+    protected array $possibleCriticals = array( ); //technical system, should never get damaged
     
     function __construct(){
         parent::__construct(0, 1, 0, 0, 0 ); //($armour, $maxhealth, $powerReq, $output, $boostEfficiency
@@ -15526,10 +15526,10 @@ class ShadowPilot extends CnC{
 	public $iconPath = "ShadowPilot.png";
 	
 	//irrepairable!
-	public $repairPriority = 0;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
+	public int|float $repairPriority = 0;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
     
     
-    protected $possibleCriticals = array(
+    protected array $possibleCriticals = array(
     );
         
     function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $output ){
@@ -15605,7 +15605,7 @@ class PhasingDrive extends JumpEngine{
     public $displayName = "Phasing Drive";
 
 	//JumpEngine enables half phasing, so I'm torn about priority... I'll increase to 2 over Jump Engine's 1
-	public $repairPriority = 2;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
+	public int|float $repairPriority = 2;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
 
     /* A SHADOW SHIP DOES NOT OPEN A B5 VORTEX - IT SIMPLY FADES OUT, and the replay has to say so
      * (user ruling 2026-08-25). The only client-side effect of this flag is that
@@ -15790,9 +15790,9 @@ class Bulkhead extends ShipSystem{
     public $iconPath = "bulkhead.png";
 	public bool $isTargetable = false; //cannot be targeted by called shots
 	
-	public $repairPriority = 1;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
+	public int|float $repairPriority = 1;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
     
-    protected $possibleCriticals = array( ); //no critical effect applicable	
+    protected array $possibleCriticals = array( ); //no critical effect applicable	
 	protected int|float $boxesAdded = 0; //boxes beyond the blueprint's (an Expert Troop Leader's - Officers::applyTroopLeader), sent with maxhealth
 	
     function __construct(int|array $armour, int|float $maxhealth){
@@ -15913,19 +15913,19 @@ class PowerCapacitor extends ShipSystem{
 	public bool $isPrimaryTargetable = false;
     public $iconPath = "PowerCapacitor.png";
 	
-	public $repairPriority = 10;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
+	public int|float $repairPriority = 10;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
     
 	//power held
-	public $powerCurr = 0;
+	public int|float|string $powerCurr = 0;
 	private int $powerMax = 0;
 	public $capacityBonus = 0; //additional capacity - potentially set by enhancements
 	public $powerReceivedFromFrontEnd = 0; //communication variable	
 	public int|float $powerReceivedFromBackEnd = 0; //communication variable
-	public $nominalOutput = 0;//output to be used in front end display!
+	public int $nominalOutput = 0;//output to be used in front end display!
 	
 	//petals opening - done as boost of Capacitor!
-    public $boostable = false; //changed to True if a given ship has Petals! 
-    public $maxBoostLevel = 1;
+    public int|bool $boostable = false; //changed to True if a given ship has Petals! 
+    public ?int $maxBoostLevel = 1;
     public $boostEfficiency = 0;
 	protected bool $active = false; //To track in Front End whether system was ever activate this turn during Deployment, since boost can be toggled during Firing Phase.
 	private $doubled = false; //Passed from Front End, to generate note to double Self Repair output at end of turn.		
@@ -15953,7 +15953,7 @@ the energy it is currently holding.
 28+: -4 to recharge rate and the
 capacitor is completely emptied.
 */    
-    protected $possibleCriticals = array(
+    protected array $possibleCriticals = array(
 		18=>"OutputReduced1",
 		23=>array("OutputReduced2","ChargeHalve"), //multiple instances of OutputReduced - should scale fine with self-repair, rather than higher repair cost
 		28=>array("OutputReduced2", "OutputReduced2","ChargeEmpty")//multiple instances of OutputReduced - should scale fine with self-repair, rather than higher repair cost
@@ -16262,7 +16262,7 @@ class FtrPetals extends ShipSystem implements SpecialAbility{
 		public bool $primary = true;
 		public bool|array $detected = true;
 		//defensive system
-		public $rangePenalty = 0;
+		public int|float $rangePenalty = 0;
 		protected bool $active = false; //To track in Front End whether system was ever activate this turn during Deployment, since boost can be toggled during Firing Phase.
 		public static $petalsDone = array();	
 		protected bool $initializeOnLoad	= true; //Runs initialisationUpdate() immediately on page loading, useful for updating tooltips immediately.  Needs passed in strpForJson().
@@ -16272,7 +16272,7 @@ class FtrPetals extends ShipSystem implements SpecialAbility{
 			
 		}
 
-		protected $possibleCriticals = array(
+		protected array $possibleCriticals = array(
 			26=>array("OutputReduced1")
 		);
 
@@ -16349,7 +16349,7 @@ class StructureTechnical extends ShipSystem{
     public $iconPath = "StructureTechnical.png";    
     
 	//Cannot be repaired
-	public $repairPriority = 0;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
+	public int|float $repairPriority = 0;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
  
      public function getArmourInvulnerable($target, $shooter, $dmgClass, $pos=null){ //this thruster should be invulnerable to anything...
 		$activeAA = 99;
@@ -16376,7 +16376,7 @@ class BSGHybrid extends ShipSystem {
     public $displayName = "Cylon Hybrid";
 	public $iconPath = "ShadowPilot.png";
 
-    protected $possibleCriticals = array(
+    protected array $possibleCriticals = array(
 		1=>"SensorLoss"
     );
 
@@ -16393,7 +16393,7 @@ class PlasmaBattery extends ShipSystem{
 	public bool $isPrimaryTargetable = true;
     public $iconPath = "plasmabattery.png";
 
-	public $powerCurr = 0;
+	public int|float|string $powerCurr = 0;
 	/* Extra capacity while the battery stands - an Expert Plasma Scientist's +1 (OFFICERS_PLAN.md Stage 12, set by
 	   Officers::applyPlasmaScientist). Protected: no blueprint carries it. */
 	protected $capacityBonus = 0;
@@ -16415,7 +16415,7 @@ class PlasmaBattery extends ShipSystem{
 	1-12: No effect.
 	13+: The battery is completely emptied.
 */        
-    protected $possibleCriticals = array(
+    protected array $possibleCriticals = array(
 		13=>"ChargeEmpty",
 	); 
 
@@ -16553,9 +16553,9 @@ class ThirdspaceShieldGenerator extends ShipSystem{
     public $iconPath = "ThirdspaceShieldGen.png";
 	protected bool $doCountForCombatValue = false; //Check if inherited and remove?
 	
-    public $boostable = true;	
+    public int|bool $boostable = true;	
     public $boostEfficiency = 0; //Advanced Sensors are rarely lower than 13, so flat 14 boost cost is advantageous to output+1!
-    public $maxBoostLevel = 0; //Unlike Shadows/Vorlons Thirdspace ships have alot of spare power, so limit their max sensor boost for balance. 	
+    public ?int $maxBoostLevel = 0; //Unlike Shadows/Vorlons Thirdspace ships have alot of spare power, so limit their max sensor boost for balance. 	
 
 	public int $totalBaseRating = 0;// Maximum shield amount for ALL shields.	
 	public int $storedCapacity = 0;
@@ -16564,7 +16564,7 @@ class ThirdspaceShieldGenerator extends ShipSystem{
 	
 	private int $shieldCount = 0;
 
-	public $repairPriority = 9;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
+	public int|float $repairPriority = 9;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
     
     
     function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $output, int $maxBoost = 0, int $boostEfficiency = 0){ 
@@ -16590,7 +16590,7 @@ class ThirdspaceShieldGenerator extends ShipSystem{
 		$this->totalBaseRating = $totalShieldsRating;
     }
 		
-	protected $possibleCriticals = array(
+	protected array $possibleCriticals = array(
 	            18=>"OutputReduced1",
 	            20=>"OutputReduced2",
 	            26=>"OutputReduced4" );
@@ -16735,7 +16735,7 @@ class ThoughtShieldGenerator extends ShipSystem{
 	public array $shieldPresets = array('Equalise');	
 	public string $presetCurrClass = '';//for front end, to display Preset types in tooltips.
 
-	public $repairPriority = 4;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
+	public int|float $repairPriority = 4;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
     
     
     function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $output){ 
@@ -16804,7 +16804,7 @@ class MindriderHangar extends ShipSystem{
 	private static $checked = null; //WeakMap: gamedata => team => true
 	public $output = 0;
     
-    protected $possibleCriticals = array(
+    protected array $possibleCriticals = array(
     );	
 
     function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $output){
@@ -16998,7 +16998,7 @@ class MindriderHangar extends ShipSystem{
 		public bool $defensiveSystem = true;
 		public int|float|string $tohitPenalty = 0;
 		public int|float|string $damagePenalty = 0;
-		public $rangePenalty = 0;
+		public int|float $rangePenalty = 0;
 		public $range = 5;
 		protected bool $active = false; //To track in Front End whether system was ever activate this turn during Deployment/PreOrders.				
 		
@@ -17017,7 +17017,7 @@ class MindriderHangar extends ShipSystem{
 			$this->damagePenalty = $this->getOutput();
 		}
 
-		protected $possibleCriticals = array(
+		protected array $possibleCriticals = array(
 			26=>array("OutputReduced1")
 		);
 
@@ -17382,7 +17382,7 @@ class MineControllerDEW extends ShipSystem{
     public array $allocatedRanges = array('Capitals-HCVs' => null, 'LCVs-MCVs' => null, 'Fighters' => null); //Ranges allocated for given ship type. When multiTargetEnabled, becomes nested {weaponId: {shipType: range}}.
     public array $setRanges = array(); //Ranges allocated for given ship type
     public bool $mineSet = false; //For front end, to confirm mine ranges have been manually set.
-	public $rangeSetting = 0;
+	public int|float $rangeSetting = 0;
 	private int $accuracy = 0;
 	public bool $ballisticWeapon = false; //To mark if mine has ballistic weapons
     public ?array $validTargets = null; // null means all targets are valid
@@ -18315,21 +18315,21 @@ public function onIndividualNotesLoaded(TacGamedata $gamedata): void {
 class AmmoMissileTemplate{	
 	public $name = 'AmmoMissileTemplate';
 	public $displayName = 'SOMEONE DID NOT OVERLOAD TEMPLATE FULLY!'; //should never be shown ;)
-	public $modeName = 'Template';
-	public $size = 1; //how many store slots are required for a single round
-	public $enhancementName = 'AMMO_TTTT'; //enhancement name to be enabled
-	public $enhancementDescription = '(ammo) TEMPLATE'; //enhancement description
-	public $enhancementPrice = 1;//price per missile
+	public string $modeName = 'Template';
+	public int $size = 1; //how many store slots are required for a single round
+	public string $enhancementName = 'AMMO_TTTT'; //enhancement name to be enabled
+	public string $enhancementDescription = '(ammo) TEMPLATE'; //enhancement description
+	public int $enhancementPrice = 1;//price per missile
 	
 	public int $rangeMod = 0; //MODIFIER for launch range
 	public int $distanceRangeMod = 0; //MODIFIER for distance range
-	public $fireControlMod = array(3, 3, 3); //MODIFIER for weapon fire control!
+	public array $fireControlMod = array(3, 3, 3); //MODIFIER for weapon fire control!
 	public $minDamage = 0;
 	public $maxDamage = 0;	
-	public $damageType = 'Standard';//mode of dealing damage
-	public $weaponClass = 'Ballistic';//weapon class
+	public string $damageType = 'Standard';//mode of dealing damage
+	public string $weaponClass = 'Ballistic';//weapon class
 	public $priority = 1;
-	public $priorityAF = 1;
+	public int $priorityAF = 1;
 	public bool $noOverkill = false;
 	public bool $useOEW = false;
 	//Variable for Stealth Missile		
@@ -18425,21 +18425,21 @@ class AmmoMissileTemplate{
 class AmmoMissileB extends AmmoMissileTemplate{	
 	public $name = 'ammoMissileB';
 	public $displayName = 'Basic Missile';
-	public $modeName = 'Basic';
-	public $size = 1; //how many store slots are required for a single round
-	public $enhancementName = 'AMMO_B'; //enhancement name to be enabled
-	public $enhancementDescription = '(AMMO) Basic Missile'; //enhancement description
-	public $enhancementPrice = 1;//officially 0, but if it was 0 then there would be no reason not to load it
+	public string $modeName = 'Basic';
+	public int $size = 1; //how many store slots are required for a single round
+	public string $enhancementName = 'AMMO_B'; //enhancement name to be enabled
+	public string $enhancementDescription = '(AMMO) Basic Missile'; //enhancement description
+	public int $enhancementPrice = 1;//officially 0, but if it was 0 then there would be no reason not to load it
 	
 	public int $rangeMod = 0; //MODIFIER for launch range
 	public int $distanceRangeMod = 0; //MODIFIER for distance range
-	public $fireControlMod = array(3, 3, 3); //MODIFIER for weapon fire control!
+	public array $fireControlMod = array(3, 3, 3); //MODIFIER for weapon fire control!
 	public $minDamage = 20;
 	public $maxDamage = 20;	
-	public $damageType = 'Standard';//mode of dealing damage
-	public $weaponClass = 'Ballistic';//weapon class
+	public string $damageType = 'Standard';//mode of dealing damage
+	public string $weaponClass = 'Ballistic';//weapon class
 	public $priority = 6;
-	public $priorityAF = 5;
+	public int $priorityAF = 5;
 	public bool $noOverkill = false;
 	public bool $useOEW = false;
 	public bool $hidetarget = false;
@@ -18458,21 +18458,21 @@ class AmmoMissileB extends AmmoMissileTemplate{
 class AmmoMissileL extends AmmoMissileTemplate{	
 	public $name = 'ammoMissileL';
 	public $displayName = 'Long Range Missile';
-	public $modeName = 'LongRange';
-	public $size = 1; //how many store slots are required for a single round
-	public $enhancementName = 'AMMO_L'; //enhancement name to be enabled
-	public $enhancementDescription = '(AMMO) Long Range Missile'; //enhancement description
-	public $enhancementPrice = 6;
+	public string $modeName = 'LongRange';
+	public int $size = 1; //how many store slots are required for a single round
+	public string $enhancementName = 'AMMO_L'; //enhancement name to be enabled
+	public string $enhancementDescription = '(AMMO) Long Range Missile'; //enhancement description
+	public int $enhancementPrice = 6;
 	
 	public int $rangeMod = 10; //MODIFIER for launch range
 	public int $distanceRangeMod = 30; //MODIFIER for distance range
-	public $fireControlMod = array(3, 3, 3); //MODIFIER for weapon fire control!
+	public array $fireControlMod = array(3, 3, 3); //MODIFIER for weapon fire control!
 	public $minDamage = 15;
 	public $maxDamage = 15;	
-	public $damageType = 'Standard';//mode of dealing damage
-	public $weaponClass = 'Ballistic';//weapon class
+	public string $damageType = 'Standard';//mode of dealing damage
+	public string $weaponClass = 'Ballistic';//weapon class
 	public $priority = 6;
-	public $priorityAF = 6;
+	public int $priorityAF = 6;
 	public bool $noOverkill = false;
     public bool $useOEW = false;
 	public bool $hidetarget = false;
@@ -18490,21 +18490,21 @@ class AmmoMissileL extends AmmoMissileTemplate{
 class AmmoMissileH extends AmmoMissileTemplate{	
 	public $name = 'ammoMissileH';
 	public $displayName = 'Heavy Missile';
-	public $modeName = 'Heavy';
-	public $size = 1; //how many store slots are required for a single round
-	public $enhancementName = 'AMMO_H'; //enhancement name to be enabled
-	public $enhancementDescription = '(AMMO) Heavy Missile'; //enhancement description
-	public $enhancementPrice = 4;
+	public string $modeName = 'Heavy';
+	public int $size = 1; //how many store slots are required for a single round
+	public string $enhancementName = 'AMMO_H'; //enhancement name to be enabled
+	public string $enhancementDescription = '(AMMO) Heavy Missile'; //enhancement description
+	public int $enhancementPrice = 4;
 	
 	public int $rangeMod = -10; //MODIFIER for launch range
 	public int $distanceRangeMod = -30; //MODIFIER for distance range
-	public $fireControlMod = array(0, 3, 3); //MODIFIER for weapon fire control!
+	public array $fireControlMod = array(0, 3, 3); //MODIFIER for weapon fire control!
 	public $minDamage = 30;
 	public $maxDamage = 30;	
-	public $damageType = 'Standard';//mode of dealing damage
-	public $weaponClass = 'Ballistic';//weapon class
+	public string $damageType = 'Standard';//mode of dealing damage
+	public string $weaponClass = 'Ballistic';//weapon class
 	public $priority = 6;
-	public $priorityAF = 5;
+	public int $priorityAF = 5;
 	public bool $noOverkill = false;
     public bool $useOEW = false;
 	public bool $hidetarget = false;
@@ -18521,21 +18521,21 @@ class AmmoMissileH extends AmmoMissileTemplate{
 class AmmoMissileF extends AmmoMissileTemplate{	
 	public $name = 'ammoMissileF';
 	public $displayName = 'Flash Missile';
-	public $modeName = 'Flash';
-	public $size = 1; //how many store slots are required for a single round
-	public $enhancementName = 'AMMO_F'; //enhancement name to be enabled
-	public $enhancementDescription = '(AMMO) Flash Missile'; //enhancement description
-	public $enhancementPrice = 6;
+	public string $modeName = 'Flash';
+	public int $size = 1; //how many store slots are required for a single round
+	public string $enhancementName = 'AMMO_F'; //enhancement name to be enabled
+	public string $enhancementDescription = '(AMMO) Flash Missile'; //enhancement description
+	public int $enhancementPrice = 6;
 	
 	public int $rangeMod = 0; //MODIFIER for launch range
 	public int $distanceRangeMod = 0; //MODIFIER for distance range
-	public $fireControlMod = array(3, 3, 3); //MODIFIER for weapon fire control!
+	public array $fireControlMod = array(3, 3, 3); //MODIFIER for weapon fire control!
 	public $minDamage = 20;
 	public $maxDamage = 20;	
-	public $damageType = 'Flash';//mode of dealing damage
-	public $weaponClass = 'Ballistic';//weapon class
+	public string $damageType = 'Flash';//mode of dealing damage
+	public string $weaponClass = 'Ballistic';//weapon class
 	public $priority = 6;
-	public $priorityAF = 5;
+	public int $priorityAF = 5;
 	public bool $noOverkill = false;
     public bool $useOEW = false;
 	public bool $hidetarget = false;
@@ -18553,21 +18553,21 @@ class AmmoMissileF extends AmmoMissileTemplate{
 class AmmoMissileA extends AmmoMissileTemplate{	
 	public $name = 'ammoMissileA';
 	public $displayName = 'Antifighter Missile';
-	public $modeName = 'Antifighter';
-	public $size = 1; //how many store slots are required for a single round
-	public $enhancementName = 'AMMO_A'; //enhancement name to be enabled
-	public $enhancementDescription = '(AMMO) Antifighter Missile'; //enhancement description
-	public $enhancementPrice = 4;
+	public string $modeName = 'Antifighter';
+	public int $size = 1; //how many store slots are required for a single round
+	public string $enhancementName = 'AMMO_A'; //enhancement name to be enabled
+	public string $enhancementDescription = '(AMMO) Antifighter Missile'; //enhancement description
+	public int $enhancementPrice = 4;
 	
 	public int $rangeMod = -5; //MODIFIER for launch range
 	public int $distanceRangeMod = -15; //MODIFIER for distance range
-	public $fireControlMod = array(6, 3, 3); //MODIFIER for weapon fire control!
+	public array $fireControlMod = array(6, 3, 3); //MODIFIER for weapon fire control!
 	public $minDamage = 15;
 	public $maxDamage = 15;	
-	public $damageType = 'Standard';//mode of dealing damage
-	public $weaponClass = 'Ballistic';//weapon class
+	public string $damageType = 'Standard';//mode of dealing damage
+	public string $weaponClass = 'Ballistic';//weapon class
 	public $priority = 6;
-	public $priorityAF = 5;
+	public int $priorityAF = 5;
 	public bool $noOverkill = false;
     public bool $useOEW = false;
 	public bool $hidetarget = false;
@@ -18584,21 +18584,21 @@ class AmmoMissileA extends AmmoMissileTemplate{
 class AmmoMissileP extends AmmoMissileTemplate{	
 	public $name = 'ammoMissileP';
 	public $displayName = 'Piercing Missile';
-	public $modeName = 'Piercing';
-	public $size = 1; //how many store slots are required for a single round
-	public $enhancementName = 'AMMO_P'; //enhancement name to be enabled
-	public $enhancementDescription = '(AMMO) Piercing Missile'; //enhancement description
-	public $enhancementPrice = 16;
+	public string $modeName = 'Piercing';
+	public int $size = 1; //how many store slots are required for a single round
+	public string $enhancementName = 'AMMO_P'; //enhancement name to be enabled
+	public string $enhancementDescription = '(AMMO) Piercing Missile'; //enhancement description
+	public int $enhancementPrice = 16;
 	
 	public int $rangeMod = 0; //MODIFIER for launch range
 	public int $distanceRangeMod = 0; //MODIFIER for distance range
-	public $fireControlMod = array(null, 3, 3); //MODIFIER for weapon fire control!
+	public array $fireControlMod = array(null, 3, 3); //MODIFIER for weapon fire control!
 	public $minDamage = 30;
 	public $maxDamage = 30;	
-	public $damageType = 'Piercing';//mode of dealing damage
-	public $weaponClass = 'Ballistic';//weapon class
+	public string $damageType = 'Piercing';//mode of dealing damage
+	public string $weaponClass = 'Ballistic';//weapon class
 	public $priority = 2;
-	public $priorityAF = 2;//moot, as this missile cannot be fired at fighters
+	public int $priorityAF = 2;//moot, as this missile cannot be fired at fighters
 	public bool $noOverkill = true;
     public bool $useOEW = false;
 	public bool $hidetarget = false;
@@ -18616,21 +18616,21 @@ class AmmoMissileP extends AmmoMissileTemplate{
 class AmmoMissileD extends AmmoMissileTemplate{	
 	public $name = 'ammoMissileD';
 	public $displayName = 'Light Missile';
-	public $modeName = 'D-Light';
-	public $size = 1; //how many store slots are required for a single round
-	public $enhancementName = 'AMMO_D'; //enhancement name to be enabled
-	public $enhancementDescription = '(AMMO) Light Missile'; //enhancement description
-	public $enhancementPrice = 1; //nominally 0 - included in ship price
+	public string $modeName = 'D-Light';
+	public int $size = 1; //how many store slots are required for a single round
+	public string $enhancementName = 'AMMO_D'; //enhancement name to be enabled
+	public string $enhancementDescription = '(AMMO) Light Missile'; //enhancement description
+	public int $enhancementPrice = 1; //nominally 0 - included in ship price
 	
 	public int $rangeMod = -5; //MODIFIER for launch range
 	public int $distanceRangeMod = -15; //MODIFIER for distance range
-	public $fireControlMod = array(3, 3, 3); //MODIFIER for weapon fire control!
+	public array $fireControlMod = array(3, 3, 3); //MODIFIER for weapon fire control!
 	public $minDamage = 12;
 	public $maxDamage = 12;	
-	public $damageType = 'Standard';//mode of dealing damage
-	public $weaponClass = 'Ballistic';//weapon class
+	public string $damageType = 'Standard';//mode of dealing damage
+	public string $weaponClass = 'Ballistic';//weapon class
 	public $priority = 6;
-	public $priorityAF = 5;
+	public int $priorityAF = 5;
 	public bool $noOverkill = false;
 	public bool $useOEW = false;
 	public bool $hidetarget = false;
@@ -18645,21 +18645,21 @@ class AmmoMissileD extends AmmoMissileTemplate{
 class AmmoMissileC extends AmmoMissileTemplate{	
 	public $name = 'ammoMissileC';
 	public $displayName = 'Chaff Missile';
-	public $modeName = 'Chaff';
-	public $size = 1; //how many store slots are required for a single round
-	public $enhancementName = 'AMMO_C'; //enhancement name to be enabled
-	public $enhancementDescription = '(AMMO) Chaff Missile'; //enhancement description
-	public $enhancementPrice = 4;
+	public string $modeName = 'Chaff';
+	public int $size = 1; //how many store slots are required for a single round
+	public string $enhancementName = 'AMMO_C'; //enhancement name to be enabled
+	public string $enhancementDescription = '(AMMO) Chaff Missile'; //enhancement description
+	public int $enhancementPrice = 4;
 	
 	public int $rangeMod = 0; //MODIFIER for launch range
 	public int $distanceRangeMod = 0; //MODIFIER for distance range
-	public $fireControlMod = array(3, 3, 3); //MODIFIER for weapon fire control!
+	public array $fireControlMod = array(3, 3, 3); //MODIFIER for weapon fire control!
 	public $minDamage = 0;
 	public $maxDamage = 0;	
-	public $damageType = 'Standard';//mode of dealing damage
-	public $weaponClass = 'Ballistic';//weapon class
+	public string $damageType = 'Standard';//mode of dealing damage
+	public string $weaponClass = 'Ballistic';//weapon class
 	public $priority = 1;
-	public $priorityAF = 1;
+	public int $priorityAF = 1;
 	public bool $noOverkill = false;
 	public bool $useOEW = false;
 	public bool $hidetarget = false;
@@ -18721,21 +18721,21 @@ class AmmoMissileC extends AmmoMissileTemplate{
 class AmmoMissileS extends AmmoMissileTemplate{	
 	public $name = 'ammoMissileS';
 	public $displayName = 'Stealth Missile';
-	public $modeName = 'Stealth';
-	public $size = 1; //how many store slots are required for a single round
-	public $enhancementName = 'AMMO_S'; //enhancement name to be enabled
-	public $enhancementDescription = '(AMMO) Stealth Missile'; //enhancement description
-	public $enhancementPrice = 5;
+	public string $modeName = 'Stealth';
+	public int $size = 1; //how many store slots are required for a single round
+	public string $enhancementName = 'AMMO_S'; //enhancement name to be enabled
+	public string $enhancementDescription = '(AMMO) Stealth Missile'; //enhancement description
+	public int $enhancementPrice = 5;
 	
 	public int $rangeMod = 0; //MODIFIER for launch range
 	public int $distanceRangeMod = 0; //MODIFIER for distance range
-	public $fireControlMod = array(3, 3, 3); //MODIFIER for weapon fire control!
+	public array $fireControlMod = array(3, 3, 3); //MODIFIER for weapon fire control!
 	public $minDamage = 20;
 	public $maxDamage = 20;	
-	public $damageType = 'Standard';//mode of dealing damage
-	public $weaponClass = 'Ballistic';//weapon class
+	public string $damageType = 'Standard';//mode of dealing damage
+	public string $weaponClass = 'Ballistic';//weapon class
 	public $priority = 6;
-	public $priorityAF = 5;
+	public int $priorityAF = 5;
 	public bool $noOverkill = false;
 	public bool $useOEW = false;
 	public bool $hidetarget = true;
@@ -18763,21 +18763,21 @@ class AmmoMissileS extends AmmoMissileTemplate{
 class AmmoMissileHM extends AmmoMissileTemplate{
 	public $name = 'ammoMissileHM';
 	public $displayName = 'Homing Missile';
-	public $modeName = 'Homing';
-	public $size = 1; //how many store slots are required for a single round
-	public $enhancementName = 'AMMO_HM'; //enhancement name to be enabled
-	public $enhancementDescription = '(AMMO) Homing Missile'; //enhancement description
-	public $enhancementPrice = 12; //PV per missile; book value
+	public string $modeName = 'Homing';
+	public int $size = 1; //how many store slots are required for a single round
+	public string $enhancementName = 'AMMO_HM'; //enhancement name to be enabled
+	public string $enhancementDescription = '(AMMO) Homing Missile'; //enhancement description
+	public int $enhancementPrice = 12; //PV per missile; book value
 
 	public int $rangeMod = 0; //MODIFIER for launch range
 	public int $distanceRangeMod = 0; //MODIFIER for distance range
-	public $fireControlMod = array(3, 3, 3); //MODIFIER for weapon fire control!
+	public array $fireControlMod = array(3, 3, 3); //MODIFIER for weapon fire control!
 	public $minDamage = 20;
 	public $maxDamage = 20;
-	public $damageType = 'Standard';//mode of dealing damage
-	public $weaponClass = 'Ballistic';//weapon class
+	public string $damageType = 'Standard';//mode of dealing damage
+	public string $weaponClass = 'Ballistic';//weapon class
 	public $priority = 6;
-	public $priorityAF = 5;
+	public int $priorityAF = 5;
 	public bool $noOverkill = false;
 	public bool $useOEW = false;
 	public bool $hidetarget = false;
@@ -19011,19 +19011,19 @@ class AmmoMissileHM extends AmmoMissileTemplate{
 class AmmoMissileI extends AmmoMissileTemplate{	
 	public $name = 'ammoMissileI';
 	public $displayName = 'Interceptor Missile';
-	public $modeName = 'Interceptor';
-	public $size = 1; //how many store slots are required for a single round
-	public $enhancementName = 'AMMO_I'; //enhancement name to be enabled
-	public $enhancementDescription = '(AMMO) Interceptor Missile'; //enhancement description
-	public $enhancementPrice = 2; //PV per missile; originally it's 0 for Kor-Lyan and 2 for everyone else
+	public string $modeName = 'Interceptor';
+	public int $size = 1; //how many store slots are required for a single round
+	public string $enhancementName = 'AMMO_I'; //enhancement name to be enabled
+	public string $enhancementDescription = '(AMMO) Interceptor Missile'; //enhancement description
+	public int $enhancementPrice = 2; //PV per missile; originally it's 0 for Kor-Lyan and 2 for everyone else
 	
-	public $fireControlMod = array(null, null, null); //MODIFIER for weapon fire control!
+	public array $fireControlMod = array(null, null, null); //MODIFIER for weapon fire control!
 	public $minDamage = 0;
 	public $maxDamage = 0;	
-	public $damageType = 'Standard';//mode of dealing damage
-	public $weaponClass = 'Ballistic';//weapon class
+	public string $damageType = 'Standard';//mode of dealing damage
+	public string $weaponClass = 'Ballistic';//weapon class
 	public $priority = 5;
-	public $priorityAF = 5;
+	public int $priorityAF = 5;
 	public bool $noOverkill = false;
 	public bool $hidetarget = false;
 	public $intercept = 6;
@@ -19047,21 +19047,21 @@ class AmmoMissileI extends AmmoMissileTemplate{
 class AmmoMissileJ extends AmmoMissileTemplate{	
 	public $name = 'ammoMissileJ';
 	public $displayName = 'Jammer Missile';
-	public $modeName = 'Jammer';
-	public $size = 1; //how many store slots are required for a single round
-	public $enhancementName = 'AMMO_J'; //enhancement name to be enabled
-	public $enhancementDescription = '(AMMO) Jammer Missile';
-	public $enhancementPrice = 8; //PV per missile;
+	public string $modeName = 'Jammer';
+	public int $size = 1; //how many store slots are required for a single round
+	public string $enhancementName = 'AMMO_J'; //enhancement name to be enabled
+	public string $enhancementDescription = '(AMMO) Jammer Missile';
+	public int $enhancementPrice = 8; //PV per missile;
 	
 	public int $rangeMod = -5; //MODIFIER for launch range
 	public int $distanceRangeMod = -5; //MODIFIER for distance range
-	public $fireControlMod = array(null, null, null); //MODIFIER for weapon fire control! Hex targetted!
+	public array $fireControlMod = array(null, null, null); //MODIFIER for weapon fire control! Hex targetted!
 	public $minDamage = 0;
 	public $maxDamage = 0;	
-	public $damageType = 'Standard';//mode of dealing damage
-	public $weaponClass = 'Ballistic';//weapon class
+	public string $damageType = 'Standard';//mode of dealing damage
+	public string $weaponClass = 'Ballistic';//weapon class
 	public $priority = 1;
-	public $priorityAF = 1;
+	public int $priorityAF = 1;
 	public bool $noOverkill = false;
     public bool $useOEW = false;
 	public bool $hidetarget = true;
@@ -19128,21 +19128,21 @@ class AmmoMissileJ extends AmmoMissileTemplate{
 class AmmoMissileK extends AmmoMissileTemplate{	
 	public $name = 'ammoMissileK';
 	public $displayName = 'Starburst Missile';
-	public $modeName = 'K - Starburst';
-	public $size = 2; //how many store slots are required for a single round
-	public $enhancementName = 'AMMO_K'; //enhancement name to be enabled
-	public $enhancementDescription = '(AMMO) Starburst Missile'; //2260 for Kor-Lyan, 2264 for everyone else 
-	public $enhancementPrice = 30; //PV per missile; originally it's 20 for Kor-Lyan and 30 for everyone else
+	public string $modeName = 'K - Starburst';
+	public int $size = 2; //how many store slots are required for a single round
+	public string $enhancementName = 'AMMO_K'; //enhancement name to be enabled
+	public string $enhancementDescription = '(AMMO) Starburst Missile'; //2260 for Kor-Lyan, 2264 for everyone else 
+	public int $enhancementPrice = 30; //PV per missile; originally it's 20 for Kor-Lyan and 30 for everyone else
 	
 	public int $rangeMod = -5; //MODIFIER for launch range
 	public int $distanceRangeMod = 0; //MODIFIER for distance range
-	public $fireControlMod = array(3, 3, 3); //MODIFIER for weapon fire control!
+	public array $fireControlMod = array(3, 3, 3); //MODIFIER for weapon fire control!
 	public $minDamage = 10;
 	public $maxDamage = 10;	
-	public $damageType = 'Pulse';//mode of dealing damage
-	public $weaponClass = 'Ballistic';//weapon class
+	public string $damageType = 'Pulse';//mode of dealing damage
+	public string $weaponClass = 'Ballistic';//weapon class
 	public $priority = 4;
-	public $priorityAF = 4;
+	public int $priorityAF = 4;
 	public bool $noOverkill = false;
 	public bool $useOEW = false;
 	public bool $hidetarget = false;
@@ -19185,21 +19185,21 @@ class AmmoMissileK extends AmmoMissileTemplate{
 class AmmoMissileM extends AmmoMissileTemplate{	
 	public $name = 'ammoMissileM';
 	public $displayName = 'Multiwarhead Missile';
-	public $modeName = 'Multiwarhead';
-	public $size = 2; //how many store slots are required for a single round
-	public $enhancementName = 'AMMO_M'; //enhancement name to be enabled
-	public $enhancementDescription = '(AMMO) Multiwarhead Missile';
-	public $enhancementPrice = 24; //PV per missile;
+	public string $modeName = 'Multiwarhead';
+	public int $size = 2; //how many store slots are required for a single round
+	public string $enhancementName = 'AMMO_M'; //enhancement name to be enabled
+	public string $enhancementDescription = '(AMMO) Multiwarhead Missile';
+	public int $enhancementPrice = 24; //PV per missile;
 	
 	public int $rangeMod = 0; //MODIFIER for launch range
 	public int $distanceRangeMod = 0; //MODIFIER for distance range
-	public $fireControlMod = array(3, null, null); //MODIFIER for weapon fire control! Should be 3
+	public array $fireControlMod = array(3, null, null); //MODIFIER for weapon fire control! Should be 3
 	public $minDamage = 10;
 	public $maxDamage = 10;	
-	public $damageType = 'Standard';//mode of dealing damage
-	public $weaponClass = 'Ballistic';//weapon class
+	public string $damageType = 'Standard';//mode of dealing damage
+	public string $weaponClass = 'Ballistic';//weapon class
 	public $priority = 5;
-	public $priorityAF = 5;
+	public int $priorityAF = 5;
 	public bool $noOverkill = false;
     public bool $useOEW = false;
 	public bool $hidetarget = false;
@@ -19303,21 +19303,21 @@ class AmmoMissileM extends AmmoMissileTemplate{
 class AmmoMissileKK extends AmmoMissileTemplate{	
 	public $name = 'ammoMissileKK';
 	public $displayName = 'Kinetic Missile';
-	public $modeName = 'Kinetic'; //Technically means both Starburst and Kinetic will show as 'K' in mode selection, but Orieni don't have access to Starburst missiles.
-	public $size = 1; //how many store slots are required for a single round
-	public $enhancementName = 'AMMO_KK'; //enhancement name to be enabled
-	public $enhancementDescription = '(AMMO) Kinetic Missile'; //enhancement description
-	public $enhancementPrice = 8; //PV per missile;
+	public string $modeName = 'Kinetic'; //Technically means both Starburst and Kinetic will show as 'K' in mode selection, but Orieni don't have access to Starburst missiles.
+	public int $size = 1; //how many store slots are required for a single round
+	public string $enhancementName = 'AMMO_KK'; //enhancement name to be enabled
+	public string $enhancementDescription = '(AMMO) Kinetic Missile'; //enhancement description
+	public int $enhancementPrice = 8; //PV per missile;
 	
 	public int $rangeMod = 40; //MODIFIER for launch range.  In theory it can travel up to 60 hexes as it's max distance (but the hit chances would be terrible!)
 	public int $distanceRangeMod = 0; //MODIFIER for distance range
-	public $fireControlMod = array(3, 3, 3); //MODIFIER for weapon fire control!
+	public array $fireControlMod = array(3, 3, 3); //MODIFIER for weapon fire control!
 	public $minDamage = 18;
 	public $maxDamage = 18;	
-	public $damageType = 'Standard';//mode of dealing damage
-	public $weaponClass = 'Matter';//weapon class
+	public string $damageType = 'Standard';//mode of dealing damage
+	public string $weaponClass = 'Matter';//weapon class
 	public $priority = 6;
-	public $priorityAF = 5;
+	public int $priorityAF = 5;
 	public bool $noOverkill = true;
 	public bool $useOEW = false;
 	public bool $hidetarget = false;
@@ -19343,21 +19343,21 @@ class AmmoMissileKK extends AmmoMissileTemplate{
 class AmmoMissileX extends AmmoMissileTemplate{	
 	public $name = 'AmmoMissileX';
 	public $displayName = 'HARM Missile';
-	public $modeName = 'X - HARM'; //Use X in modeName so that it's not confused with Heavy.
-	public $size = 1; //how many store slots are required for a single round
-	public $enhancementName = 'AMMO_X'; //enhancement name to be enabled
-	public $enhancementDescription = '(AMMO) HARM Missile'; //enhancement description
-	public $enhancementPrice = 10; //PV per missile;
+	public string $modeName = 'X - HARM'; //Use X in modeName so that it's not confused with Heavy.
+	public int $size = 1; //how many store slots are required for a single round
+	public string $enhancementName = 'AMMO_X'; //enhancement name to be enabled
+	public string $enhancementDescription = '(AMMO) HARM Missile'; //enhancement description
+	public int $enhancementPrice = 10; //PV per missile;
 	
 	public int $rangeMod = 0; //MODIFIER for launch range.  In theory it can travel up to 60 hexes as it's max distance (but the hit chances would be terrible!)
 	public int $distanceRangeMod = 0; //MODIFIER for distance range
-	public $fireControlMod = array(null, 3, 3); //MODIFIER for weapon fire control!
+	public array $fireControlMod = array(null, 3, 3); //MODIFIER for weapon fire control!
 	public $minDamage = 0;
 	public $maxDamage = 0;	
-	public $damageType = 'Standard';//mode of dealing damage
-	public $weaponClass = 'Ballistic';//weapon class
+	public string $damageType = 'Standard';//mode of dealing damage
+	public string $weaponClass = 'Ballistic';//weapon class
 	public $priority = 6;
-	public $priorityAF = 5;
+	public int $priorityAF = 5;
 	public bool $noOverkill = false;
 	public bool $useOEW = false;
 	public bool $hidetarget = false;
@@ -19414,21 +19414,21 @@ class AmmoMissileX extends AmmoMissileTemplate{
 class AmmoMissileZ extends AmmoMissileTemplate{	
 	public $name = 'ammoMissileZ';
 	public $displayName = 'Antimine Missile';
-	public $modeName = 'Z - Antimine';
-	public $size = 1; //how many store slots are required for a single round
-	public $enhancementName = 'AMMO_Z'; //enhancement name to be enabled
-	public $enhancementDescription = '(AMMO) Antimine Missile';
-	public $enhancementPrice = 8; //PV per missile;
+	public string $modeName = 'Z - Antimine';
+	public int $size = 1; //how many store slots are required for a single round
+	public string $enhancementName = 'AMMO_Z'; //enhancement name to be enabled
+	public string $enhancementDescription = '(AMMO) Antimine Missile';
+	public int $enhancementPrice = 8; //PV per missile;
 	
 	public int $rangeMod = 0; //MODIFIER for launch range
 	public int $distanceRangeMod = 0; //MODIFIER for distance range
-	public $fireControlMod = array(null, 3, null); //MODIFIER for weapon fire control! Should be 3
+	public array $fireControlMod = array(null, 3, null); //MODIFIER for weapon fire control! Should be 3
 	public $minDamage = 15;
 	public $maxDamage = 15;	
-	public $damageType = 'Standard';//mode of dealing damage
-	public $weaponClass = 'Ballistic';//weapon class
+	public string $damageType = 'Standard';//mode of dealing damage
+	public string $weaponClass = 'Ballistic';//weapon class
 	public $priority = 5;
-	public $priorityAF = 5;
+	public int $priorityAF = 5;
 	public bool $noOverkill = false;
     public bool $useOEW = false;
 	public bool $hidetarget = false;
@@ -19543,21 +19543,21 @@ class AmmoMissileFB extends AmmoMissileTemplate{
 	public $name = 'ammoMissileFB';
 	//public $displayName = 'Fighter Basic Missile';
 	public $displayName = 'Basic Missile'; //as we're in fighter context, adding 'Fighter' to name is unnecessary clutter
-	public $modeName = 'Basic';
-	public $size = 1; //how many store slots are required for a single round
-	public $enhancementName = 'AMMO_FB'; //enhancement name to be enabled
-	public $enhancementDescription = '(AMMO) Fighter Basic Missile'; //enhancement description
-	public $enhancementPrice = 8; //PV per missile
+	public string $modeName = 'Basic';
+	public int $size = 1; //how many store slots are required for a single round
+	public string $enhancementName = 'AMMO_FB'; //enhancement name to be enabled
+	public string $enhancementDescription = '(AMMO) Fighter Basic Missile'; //enhancement description
+	public int $enhancementPrice = 8; //PV per missile
 	
 	public int $rangeMod = 0; //MODIFIER for launch range
 	public int $distanceRangeMod = 0; //MODIFIER for distance range
-	public $fireControlMod = array(3, 3, 3); 
+	public array $fireControlMod = array(3, 3, 3); 
 	public $minDamage = 10;
 	public $maxDamage = 10;	
-	public $damageType = 'Standard';//mode of dealing damage
-	public $weaponClass = 'Ballistic';//weapon class
+	public string $damageType = 'Standard';//mode of dealing damage
+	public string $weaponClass = 'Ballistic';//weapon class
 	public $priority = 5;
-	public $priorityAF = 6;
+	public int $priorityAF = 6;
 		
     public function getDamage($fireOrder): int //actual function to be called, as with weapon!
     {
@@ -19571,21 +19571,21 @@ class AmmoMissileFL extends AmmoMissileTemplate{
 	public $name = 'ammoMissileFL';
 	//public $displayName = 'Fighter Long Range Missile';
 	public $displayName = 'Long Range Missile'; //as we're in fighter context, adding 'Fighter' to name is unnecessary clutter
-	public $modeName = 'LongRange';
-	public $size = 1; //how many store slots are required for a single round
-	public $enhancementName = 'AMMO_FL'; //enhancement name to be enabled
-	public $enhancementDescription = '(AMMO) Fighter Long Range Missile'; //2226 for Kor-Lyan, 2245 for everyone else 
-	public $enhancementPrice = 12; //PV per missile; originally it's 10 for Kor-Lyan and 12 for everyone else
+	public string $modeName = 'LongRange';
+	public int $size = 1; //how many store slots are required for a single round
+	public string $enhancementName = 'AMMO_FL'; //enhancement name to be enabled
+	public string $enhancementDescription = '(AMMO) Fighter Long Range Missile'; //2226 for Kor-Lyan, 2245 for everyone else 
+	public int $enhancementPrice = 12; //PV per missile; originally it's 10 for Kor-Lyan and 12 for everyone else
 	
 	public int $rangeMod = 5; //MODIFIER for launch range
 	public int $distanceRangeMod = 5; //MODIFIER for distance range
-	public $fireControlMod = array(3, 3, 3); //for fighter missiles putting everything into weapon FC would be incorrect - as FC is not used if out of arc... 
+	public array $fireControlMod = array(3, 3, 3); //for fighter missiles putting everything into weapon FC would be incorrect - as FC is not used if out of arc... 
 	public $minDamage = 8;
 	public $maxDamage = 8;	
-	public $damageType = 'Standard';//mode of dealing damage
-	public $weaponClass = 'Ballistic';//weapon class
+	public string $damageType = 'Standard';//mode of dealing damage
+	public string $weaponClass = 'Ballistic';//weapon class
 	public $priority = 4;
-	public $priorityAF = 7;
+	public int $priorityAF = 7;
 		
     public function getDamage($fireOrder) //actual function to be called, as with weapon!
     {
@@ -19607,21 +19607,21 @@ class AmmoMissileFH extends AmmoMissileTemplate{
 	public $name = 'ammoMissileFH';
 	//public $displayName = 'Fighter Heavy Missile';
 	public $displayName = 'Heavy Missile'; //as we're in fighter context, adding 'Fighter' to name is unnecessary clutter
-	public $modeName = 'Heavy';
-	public $size = 1; //how many store slots are required for a single round
-	public $enhancementName = 'AMMO_FH'; //enhancement name to be enabled
-	public $enhancementDescription = '(AMMO) Fighter Heavy Missile'; //2226 for Kor-Lyan, 2245 for everyone else 
-	public $enhancementPrice = 12; //PV per missile; originally it's 10 for Kor-Lyan and 12 for everyone else
+	public string $modeName = 'Heavy';
+	public int $size = 1; //how many store slots are required for a single round
+	public string $enhancementName = 'AMMO_FH'; //enhancement name to be enabled
+	public string $enhancementDescription = '(AMMO) Fighter Heavy Missile'; //2226 for Kor-Lyan, 2245 for everyone else 
+	public int $enhancementPrice = 12; //PV per missile; originally it's 10 for Kor-Lyan and 12 for everyone else
 	
 	public int $rangeMod = -5; //MODIFIER for launch range
 	public int $distanceRangeMod = -5; //MODIFIER for distance range
-	public $fireControlMod = array(1, 3, 3); //for fighter missiles putting everything into weapon FC would be incorrect - as FC is not used if out of arc... 
+	public array $fireControlMod = array(1, 3, 3); //for fighter missiles putting everything into weapon FC would be incorrect - as FC is not used if out of arc... 
 	public $minDamage = 15;
 	public $maxDamage = 15;	
-	public $damageType = 'Standard';//mode of dealing damage
-	public $weaponClass = 'Ballistic';//weapon class
+	public string $damageType = 'Standard';//mode of dealing damage
+	public string $weaponClass = 'Ballistic';//weapon class
 	public $priority = 6;
-	public $priorityAF = 5;
+	public int $priorityAF = 5;
 		
     public function getDamage($fireOrder) //actual function to be called, as with weapon!
     {
@@ -19642,21 +19642,21 @@ class AmmoMissileFH extends AmmoMissileTemplate{
 class AmmoMissileFY extends AmmoMissileTemplate{	
 	public $name = 'ammoMissileFY';
 	public $displayName = 'Dogfight Missile';
-	public $modeName = 'Dogfight';
-	public $size = 1; //how many store slots are required for a single round
-	public $enhancementName = 'AMMO_FY'; //enhancement name to be enabled
-	public $enhancementDescription = '(AMMO) Dogfight Missile'; 
-	public $enhancementPrice = 2; //PV per missile
+	public string $modeName = 'Dogfight';
+	public int $size = 1; //how many store slots are required for a single round
+	public string $enhancementName = 'AMMO_FY'; //enhancement name to be enabled
+	public string $enhancementDescription = '(AMMO) Dogfight Missile'; 
+	public int $enhancementPrice = 2; //PV per missile
 	
 	public int $rangeMod = -2; //MODIFIER for launch range
 	public int $distanceRangeMod = -2; //MODIFIER for distance range
-	public $fireControlMod = array(3, 3, 3); //for fighter missiles putting everything into weapon FC would be incorrect - as FC is not used if out of arc... 
+	public array $fireControlMod = array(3, 3, 3); //for fighter missiles putting everything into weapon FC would be incorrect - as FC is not used if out of arc... 
 	public $minDamage = 6;
 	public $maxDamage = 6;	
-	public $damageType = 'Standard';//mode of dealing damage
-	public $weaponClass = 'Ballistic';//weapon class
+	public string $damageType = 'Standard';//mode of dealing damage
+	public string $weaponClass = 'Ballistic';//weapon class
 	public $priority = 4;
-	public $priorityAF = 8;
+	public int $priorityAF = 8;
 		
     public function getDamage($fireOrder) //actual function to be called, as with weapon!
     {
@@ -19670,19 +19670,19 @@ class AmmoMissileFY extends AmmoMissileTemplate{
 class AmmoMissileFD extends AmmoMissileTemplate{	
 	public $name = 'ammoMissileFD';
 	public $displayName = 'Dropout Missile';
-	public $modeName = 'RDropout'; //R to differentiate from D - on mode change first letter is displayed!
-	public $size = 1; //how many store slots are required for a single round
-	public $enhancementName = 'AMMO_FD'; //enhancement name to be enabled
-	public $enhancementDescription = '(AMMO) Dropout Missile'; 
-	public $enhancementPrice = 10; //PV per missile; originally it's 8 for Kor-Lyan and 10 for everyone else
+	public string $modeName = 'RDropout'; //R to differentiate from D - on mode change first letter is displayed!
+	public int $size = 1; //how many store slots are required for a single round
+	public string $enhancementName = 'AMMO_FD'; //enhancement name to be enabled
+	public string $enhancementDescription = '(AMMO) Dropout Missile'; 
+	public int $enhancementPrice = 10; //PV per missile; originally it's 8 for Kor-Lyan and 10 for everyone else
 	
-	public $fireControlMod = array(3, 1, 1); //for fighter missiles putting everything into weapon FC would be incorrect - as FC is not used if out of arc... 
+	public array $fireControlMod = array(3, 1, 1); //for fighter missiles putting everything into weapon FC would be incorrect - as FC is not used if out of arc... 
 	public $minDamage = 6;
 	public $maxDamage = 6;	
-	public $damageType = 'Standard';//mode of dealing damage
-	public $weaponClass = 'Ballistic';//weapon class
+	public string $damageType = 'Standard';//mode of dealing damage
+	public string $weaponClass = 'Ballistic';//weapon class
 	public $priority = 4;
-	public $priorityAF = 10; //at the very end of queue - to drop out fighters that actually survived other impacts
+	public int $priorityAF = 10; //at the very end of queue - to drop out fighters that actually survived other impacts
 		
     public function getDamage($fireOrder) //actual function to be called, as with weapon!
     {
@@ -19713,19 +19713,19 @@ class AmmoMissileFD extends AmmoMissileTemplate{
 class AmmoMissileFDum extends AmmoMissileTemplate{	
 	public $name = 'AmmoMissileFDum';
 	public $displayName = 'Dummy Missile';
-	public $modeName = 'XDummy'; //R to differentiate from D - on mode change first letter is displayed!
-	public $size = 1; //how many store slots are required for a single round
-	public $enhancementName = 'AMMO_DUM'; //enhancement name to be enabled
-	public $enhancementDescription = '(AMMO) Dummy Missile'; 
-	public $enhancementPrice = 1; //PV per missile; originally it's 8 for Kor-Lyan and 10 for everyone else
+	public string $modeName = 'XDummy'; //R to differentiate from D - on mode change first letter is displayed!
+	public int $size = 1; //how many store slots are required for a single round
+	public string $enhancementName = 'AMMO_DUM'; //enhancement name to be enabled
+	public string $enhancementDescription = '(AMMO) Dummy Missile'; 
+	public int $enhancementPrice = 1; //PV per missile; originally it's 8 for Kor-Lyan and 10 for everyone else
 	
-	public $fireControlMod = array(null, null, null); //Should never fire.
+	public array $fireControlMod = array(null, null, null); //Should never fire.
 	public $minDamage = 0;
 	public $maxDamage = 0;	
-	public $damageType = 'Standard';//mode of dealing damage
-	public $weaponClass = 'Ballistic';//weapon class
+	public string $damageType = 'Standard';//mode of dealing damage
+	public string $weaponClass = 'Ballistic';//weapon class
 	public $priority = 10;
-	public $priorityAF = 10; //at the very end of queue - to drop out fighters that actually survived other impacts
+	public int $priorityAF = 10; //at the very end of queue - to drop out fighters that actually survived other impacts
 		
     public function getDamage($fireOrder) //actual function to be called, as with weapon!
     {
@@ -19744,21 +19744,21 @@ class AmmoMissileFDum extends AmmoMissileTemplate{
 class AmmoBLMineB extends AmmoMissileTemplate{	
 	public $name = 'AmmoBLMineB';
 	public $displayName = 'Basic Mine';
-	public $modeName = 'Basic Mine';
-	public $size = 1; //how many store slots are required for a single round
-	public $enhancementName = 'MINE_BLB'; //enhancement name to be enabled
-	public $enhancementDescription = '(AMMO) Basic Mine'; //enhancement description
-	public $enhancementPrice = 6;
+	public string $modeName = 'Basic Mine';
+	public int $size = 1; //how many store slots are required for a single round
+	public string $enhancementName = 'MINE_BLB'; //enhancement name to be enabled
+	public string $enhancementDescription = '(AMMO) Basic Mine'; //enhancement description
+	public int $enhancementPrice = 6;
 	
 	public int $rangeMod = 0; //MODIFIER for launch range
 	public int $distanceRangeMod = 0; //MODIFIER for distance range
-	public $fireControlMod = array(8, 8, 8); //MODIFIER for weapon fire control!
+	public array $fireControlMod = array(8, 8, 8); //MODIFIER for weapon fire control!
 	public $minDamage = 17;
 	public $maxDamage = 26;	
-	public $damageType = 'Standard';//mode of dealing damage
-	public $weaponClass = 'Ballistic';//weapon class
+	public string $damageType = 'Standard';//mode of dealing damage
+	public string $weaponClass = 'Ballistic';//weapon class
 	public $priority = 6;
-	public $priorityAF = 5;
+	public int $priorityAF = 5;
 
 	public bool $hidetarget = true;
 
@@ -19775,21 +19775,21 @@ class AmmoBLMineB extends AmmoMissileTemplate{
 class AmmoBLMineH extends AmmoMissileTemplate{	
 	public $name = 'AmmoBLMineH';
 	public $displayName = 'Heavy Mine';
-	public $modeName = 'Heavy Mine';
-	public $size = 1; //how many store slots are required for a single round
-	public $enhancementName = 'MINE_BLH'; //enhancement name to be enabled
-	public $enhancementDescription = '(AMMO) Heavy Mine'; //enhancement description
-	public $enhancementPrice = 6;
+	public string $modeName = 'Heavy Mine';
+	public int $size = 1; //how many store slots are required for a single round
+	public string $enhancementName = 'MINE_BLH'; //enhancement name to be enabled
+	public string $enhancementDescription = '(AMMO) Heavy Mine'; //enhancement description
+	public int $enhancementPrice = 6;
 	
 	public int $rangeMod = 0; //MODIFIER for launch range
 	public int $distanceRangeMod = 0; //MODIFIER for distance range
-	public $fireControlMod = array(5, 5, 5); //MODIFIER for weapon fire control!
+	public array $fireControlMod = array(5, 5, 5); //MODIFIER for weapon fire control!
 	public $minDamage = 25;
 	public $maxDamage = 34;	
-	public $damageType = 'Standard';//mode of dealing damage
-	public $weaponClass = 'Ballistic';//weapon class
+	public string $damageType = 'Standard';//mode of dealing damage
+	public string $weaponClass = 'Ballistic';//weapon class
 	public $priority = 6;
-	public $priorityAF = 5;
+	public int $priorityAF = 5;
 	public int|float $animationExplosionScale = 0.4;
 
 	public bool $hidetarget = true;
@@ -19805,21 +19805,21 @@ class AmmoBLMineH extends AmmoMissileTemplate{
 class AmmoBLMineW extends AmmoMissileTemplate{	
 	public $name = 'AmmoBLMineW';
 	public $displayName = 'Wide-Range Mine';
-	public $modeName = 'Wide Mine';
-	public $size = 1; //how many store slots are required for a single round
-	public $enhancementName = 'MINE_BLW'; //enhancement name to be enabled
-	public $enhancementDescription = '(AMMO) Wide-Range Mine'; //enhancement description
-	public $enhancementPrice = 6;
+	public string $modeName = 'Wide Mine';
+	public int $size = 1; //how many store slots are required for a single round
+	public string $enhancementName = 'MINE_BLW'; //enhancement name to be enabled
+	public string $enhancementDescription = '(AMMO) Wide-Range Mine'; //enhancement description
+	public int $enhancementPrice = 6;
 	
 	public int $rangeMod = 0; //MODIFIER for launch range
 	public int $distanceRangeMod = 0; //MODIFIER for distance range
-	public $fireControlMod = array(6, 6, 6); //MODIFIER for weapon fire control!
+	public array $fireControlMod = array(6, 6, 6); //MODIFIER for weapon fire control!
 	public $minDamage = 13;
 	public $maxDamage = 22;	
-	public $damageType = 'Standard';//mode of dealing damage
-	public $weaponClass = 'Ballistic';//weapon class
+	public string $damageType = 'Standard';//mode of dealing damage
+	public string $weaponClass = 'Ballistic';//weapon class
 	public $priority = 6;
-	public $priorityAF = 5;
+	public int $priorityAF = 5;
 	
 	public bool $hidetarget = true;
 
@@ -19835,21 +19835,21 @@ class AmmoBLMineW extends AmmoMissileTemplate{
 class AmmoBistifA extends AmmoMissileTemplate{	
 	public $name = 'AmmoBistifA';
 	public $displayName = 'Basic Mine';
-	public $modeName = 'Basic Mine';
-	public $size = 1; //how many store slots are required for a single round
-	public $enhancementName = 'MINE_MLB'; //enhancement name to be enabled
-	public $enhancementDescription = '(AMMO) Basic Mine'; //enhancement description
-	public $enhancementPrice = 8;
+	public string $modeName = 'Basic Mine';
+	public int $size = 1; //how many store slots are required for a single round
+	public string $enhancementName = 'MINE_MLB'; //enhancement name to be enabled
+	public string $enhancementDescription = '(AMMO) Basic Mine'; //enhancement description
+	public int $enhancementPrice = 8;
 	
 	public int $rangeMod = 0; //MODIFIER for launch range
 	public int $distanceRangeMod = 0; //MODIFIER for distance range
-	public $fireControlMod = array(2, 2, 2); //MODIFIER for weapon fire control!
+	public array $fireControlMod = array(2, 2, 2); //MODIFIER for weapon fire control!
 	public $minDamage = 12;
 	public $maxDamage = 12;	
-	public $damageType = 'Standard';//mode of dealing damage
-	public $weaponClass = 'Ballistic';//weapon class
+	public string $damageType = 'Standard';//mode of dealing damage
+	public string $weaponClass = 'Ballistic';//weapon class
 	public $priority = 6;
-	public $priorityAF = 5;
+	public int $priorityAF = 5;
 	
 	public bool $hidetarget = true;
 
@@ -19864,21 +19864,21 @@ class AmmoBistifA extends AmmoMissileTemplate{
 class AmmoBistifB extends AmmoMissileTemplate{	
 	public $name = 'AmmoBistifB';
 	public $displayName = 'Wide-Ranged Mine';
-	public $modeName = 'Wide Mine';
-	public $size = 1; //how many store slots are required for a single round
-	public $enhancementName = 'MINE_MLW'; //enhancement name to be enabled
-	public $enhancementDescription = '(AMMO) Wide-Range Mine'; //enhancement description
-	public $enhancementPrice = 12;
+	public string $modeName = 'Wide Mine';
+	public int $size = 1; //how many store slots are required for a single round
+	public string $enhancementName = 'MINE_MLW'; //enhancement name to be enabled
+	public string $enhancementDescription = '(AMMO) Wide-Range Mine'; //enhancement description
+	public int $enhancementPrice = 12;
 	
 	public int $rangeMod = 0; //MODIFIER for launch range
 	public int $distanceRangeMod = 0; //MODIFIER for distance range
-	public $fireControlMod = array(2, 2, 2); //MODIFIER for weapon fire control!
+	public array $fireControlMod = array(2, 2, 2); //MODIFIER for weapon fire control!
 	public $minDamage = 12;
 	public $maxDamage = 12;	
-	public $damageType = 'Standard';//mode of dealing damage
-	public $weaponClass = 'Ballistic';//weapon class
+	public string $damageType = 'Standard';//mode of dealing damage
+	public string $weaponClass = 'Ballistic';//weapon class
 	public $priority = 6;
-	public $priorityAF = 5;
+	public int $priorityAF = 5;
 	public int|float $animationExplosionScale = 0.25;
 	
 	public bool $hidetarget = true;
@@ -19896,21 +19896,21 @@ class AmmoBistifB extends AmmoMissileTemplate{
 class AmmoVedasA extends AmmoMissileTemplate{	
 	public $name = 'AmmoVedasA';
 	public $displayName = 'Vedas-A';
-	public $modeName = 'A-Vedas';
-	public $size = 1; //how many store slots are required for a single round
-	public $enhancementName = 'MINE_AML'; //enhancement name to be enabled
-	public $enhancementDescription = '(AMMO) Vedas-A'; //enhancement description
-	public $enhancementPrice = 6;
+	public string $modeName = 'A-Vedas';
+	public int $size = 1; //how many store slots are required for a single round
+	public string $enhancementName = 'MINE_AML'; //enhancement name to be enabled
+	public string $enhancementDescription = '(AMMO) Vedas-A'; //enhancement description
+	public int $enhancementPrice = 6;
 	
 	public int $rangeMod = 0; //MODIFIER for launch range
 	public int $distanceRangeMod = 0; //MODIFIER for distance range
-	public $fireControlMod = array(3, 3, 3); //MODIFIER for weapon fire control!
+	public array $fireControlMod = array(3, 3, 3); //MODIFIER for weapon fire control!
 	public $minDamage = 12;
 	public $maxDamage = 12;	
-	public $damageType = 'Standard';//mode of dealing damage
-	public $weaponClass = 'Ballistic';//weapon class
+	public string $damageType = 'Standard';//mode of dealing damage
+	public string $weaponClass = 'Ballistic';//weapon class
 	public $priority = 6;
-	public $priorityAF = 5;
+	public int $priorityAF = 5;
 	
 	public bool $hidetarget = true;
 
@@ -19925,21 +19925,21 @@ class AmmoVedasA extends AmmoMissileTemplate{
 class AmmoVedasB extends AmmoMissileTemplate{	
 	public $name = 'AmmoVedasB';
 	public $displayName = 'Vedas-B';
-	public $modeName = 'B-Vedas';
-	public $size = 1; //how many store slots are required for a single round
-	public $enhancementName = 'MINE_BML'; //enhancement name to be enabled
-	public $enhancementDescription = '(AMMO) Vedas-B'; //enhancement description
-	public $enhancementPrice = 6;
+	public string $modeName = 'B-Vedas';
+	public int $size = 1; //how many store slots are required for a single round
+	public string $enhancementName = 'MINE_BML'; //enhancement name to be enabled
+	public string $enhancementDescription = '(AMMO) Vedas-B'; //enhancement description
+	public int $enhancementPrice = 6;
 	
 	public int $rangeMod = 0; //MODIFIER for launch range
 	public int $distanceRangeMod = 0; //MODIFIER for distance range
-	public $fireControlMod = array(4, 4, 4); //MODIFIER for weapon fire control!
+	public array $fireControlMod = array(4, 4, 4); //MODIFIER for weapon fire control!
 	public $minDamage = 15;
 	public $maxDamage = 15;	
-	public $damageType = 'Standard';//mode of dealing damage
-	public $weaponClass = 'Ballistic';//weapon class
+	public string $damageType = 'Standard';//mode of dealing damage
+	public string $weaponClass = 'Ballistic';//weapon class
 	public $priority = 6;
-	public $priorityAF = 5;
+	public int $priorityAF = 5;
 	
 	public bool $hidetarget = true;
 
@@ -19954,21 +19954,21 @@ class AmmoVedasB extends AmmoMissileTemplate{
 class AmmoVedasC extends AmmoMissileTemplate{	
 	public $name = 'AmmoVedasC';
 	public $displayName = 'Vedas-C';
-	public $modeName = 'C-Vedas';
-	public $size = 1; //how many store slots are required for a single round
-	public $enhancementName = 'MINE_CML'; //enhancement name to be enabled
-	public $enhancementDescription = '(AMMO) Vedas-C'; //enhancement description
-	public $enhancementPrice = 6;
+	public string $modeName = 'C-Vedas';
+	public int $size = 1; //how many store slots are required for a single round
+	public string $enhancementName = 'MINE_CML'; //enhancement name to be enabled
+	public string $enhancementDescription = '(AMMO) Vedas-C'; //enhancement description
+	public int $enhancementPrice = 6;
 	
 	public int $rangeMod = 0; //MODIFIER for launch range
 	public int $distanceRangeMod = 0; //MODIFIER for distance range
-	public $fireControlMod = array(6, 6, 6); //MODIFIER for weapon fire control!
+	public array $fireControlMod = array(6, 6, 6); //MODIFIER for weapon fire control!
 	public $minDamage = 18;
 	public $maxDamage = 18;	
-	public $damageType = 'Standard';//mode of dealing damage
-	public $weaponClass = 'Ballistic';//weapon class
+	public string $damageType = 'Standard';//mode of dealing damage
+	public string $weaponClass = 'Ballistic';//weapon class
 	public $priority = 6;
-	public $priorityAF = 5;
+	public int $priorityAF = 5;
 	
 	public bool $hidetarget = true;
 
@@ -19996,13 +19996,13 @@ class StructureSelfRepair extends ShipSystem {
        Empty = use default (destroyed first, then highest damage). Not persisted across turns. */
     public array $repairOrder = array();
 
-    public $repairPriority = 10;
+    public int|float $repairPriority = 10;
 
-    public $boostable = false;
-    public $maxBoostLevel = 0;
+    public int|bool $boostable = false;
+    public ?int $maxBoostLevel = 0;
     public $boostEfficiency = 0;
 
-    protected $possibleCriticals = array(
+    protected array $possibleCriticals = array(
         19 => "OutputHalved"
     );
 
@@ -20551,7 +20551,7 @@ class EnergyDrainingField extends ShipSystem implements SpecialAbility, EdfSourc
 
     public bool $canOffLine = true;   //"the player may deactivate the field"
     public $boostEfficiency = 0; //OVERWRITTEN in the ctor with $powerReq - see the note there
-    public $maxBoostLevel = 1;   //one step only: normal radius or boosted radius
+    public ?int $maxBoostLevel = 1;   //one step only: normal radius or boosted radius
 
     /* Blueprint values. $radius is the NORMAL-power radius; getEdfRadius() derives the rest.
 
@@ -20569,7 +20569,7 @@ class EnergyDrainingField extends ShipSystem implements SpecialAbility, EdfSourc
     public bool $variable = false;
     public $boostRadiusBonus = 3;
 
-    protected $possibleCriticals = array(21 => "EdfRadiusReduced"); //replaced for a variable field in the ctor
+    protected array $possibleCriticals = array(21 => "EdfRadiusReduced"); //replaced for a variable field in the ctor
 
     /* Parameters: ($armour, $maxhealth, $powerReq, $radius, $variable).
        0 for maxhealth/powerReq takes the class defaults, exactly as the Walker weapons do, so a
@@ -20822,7 +20822,7 @@ class EnergyDrainingNet extends ShipSystem implements SpecialAbility, EdfSource 
     public int $basePowerReq = 4;
 
     /* 20+, and one class covers the whole ladder - the system reads the COUNT. */
-    protected $possibleCriticals = array(20 => "EdnPowerDoubled");
+    protected array $possibleCriticals = array(20 => "EdnPowerDoubled");
 
     /* Parameters: ($armour, $maxhealth, $powerReq). 0 for health/power takes the CONTROL SHEET
        defaults (12 / 4), the same convention every other Walker system in this plan follows. */

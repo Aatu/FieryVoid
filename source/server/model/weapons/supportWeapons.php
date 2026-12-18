@@ -7,27 +7,27 @@ class AbbaiShieldProjector extends Weapon implements DefensiveSystem{
 	public $displayName = "Shield Projector";
 	public $iconPath = "shieldProjector.png";
 
-	public $damageType = "Raking"; //To prevent called shots
-	public $weaponClass = "Support";
+	public string $damageType = "Raking"; //To prevent called shots
+	public string $weaponClass = "Support";
 
-	public $uninterceptable = true; 
+	public bool $uninterceptable = true; 
 	public $doNotIntercept = true;
 	public $priority = 1;
 		
-    public $useOEW = false;	
-	public $noLockPenalty = false;	        
+    public bool $useOEW = false;	
+	public bool $noLockPenalty = false;	        
 		
 	public $loadingtime = 1;	
     public $fireControl = array(0, 0, 0); //No fire control per se, but gets automatic +3 points.		
 		
-	public $animation = "bolt";
-	public $animationColor = array(150, 150, 220);
+	public string $animation = "bolt";
+	public array $animationColor = array(150, 150, 220);
 		
 	public $output = 0;
 	public $outputDisplay = ''; //if not empty - overrides default on-icon display text		
-	public $animationExplosionScale = 0.4; //single hex explosion
-	public $repairPriority = 5;		
-	public $ballistic = true; //Fires during Initial Orders
+	public int|float $animationExplosionScale = 0.4; //single hex explosion
+	public int|float $repairPriority = 5;		
+	public bool $ballistic = true; //Fires during Initial Orders
 		
     //defensive system
     public $startArc = 0;
@@ -35,18 +35,18 @@ class AbbaiShieldProjector extends Weapon implements DefensiveSystem{
     public bool $defensiveSystem = true;
     public int|float|string $tohitPenalty = 0;
     public int|float|string $damagePenalty = 0;
-    public $rangePenalty = 0;
+    public int|float $rangePenalty = 0;
     public $range = 10; //Let it target double it's effective range.
     public bool $canOffLine = true;    
 	
 	public bool $isPrimaryTargetable = true; //can this system be targeted by called shot if it's on PRIMARY?
     		
-	public $firingModes = array(
+	public array $firingModes = array(
 			1 => "Shield Projector"
 		);
 
-	protected $autoHit = true;//To show 100% hit chance in front end.
-	protected $canTargetAllies = true; //To allow front end to target allies.
+	protected bool $autoHit = true;//To show 100% hit chance in front end.
+	protected bool $canTargetAllies = true; //To allow front end to target allies.
 	private bool $outOfRange	= false; //To track when a target moves out of range by Firing phase.
 		
 	private static $shieldProjected = array();	//To track and prevent multiple Shield Projectors applying to same target.	
@@ -62,7 +62,7 @@ class AbbaiShieldProjector extends Weapon implements DefensiveSystem{
  		$this->outputDisplay = $this->output;         
     }
 
-    protected $possibleCriticals = array(
+    protected array $possibleCriticals = array(
             16=>"OutputReduced1",
             20=>"DamageReductionRemoved",
             25=>array("OutputReduced1", "DamageReductionRemoved"));
@@ -224,44 +224,44 @@ class ShieldReinforcement extends Weapon{
 	public $displayName = "Shield Reinforcement";
 	public $iconPath = "ShieldReinforcement.png";
 
-	public $damageType = "Raking"; //To prevent called shots
-	public $weaponClass = "Support";
+	public string $damageType = "Raking"; //To prevent called shots
+	public string $weaponClass = "Support";
 
-	public $uninterceptable = true; 
+	public bool $uninterceptable = true; 
 	public $doNotIntercept = true;
 	public $priority = 1;
 		
-    public $useOEW = false;	
-	public $noLockPenalty = false;	        
+    public bool $useOEW = false;	
+	public bool $noLockPenalty = false;	        
 		
 	public $loadingtime = 1;	
     public $fireControl = array(0, 0, 0); //No fire control per se, but gets automatic +3 points.		
 		
-	public $animation = "bolt";
-	public $animationColor = array(204, 153, 255);
+	public string $animation = "bolt";
+	public array $animationColor = array(204, 153, 255);
 		
 	public $output = 0;
 	public $outputDisplay = ''; //if not empty - overrides default on-icon display text		
-	public $animationExplosionScale = 0.4; //single hex explosion
-	public $repairPriority = 5;		
-	public $ballistic = true; //Fires during Initial Orders
+	public int|float $animationExplosionScale = 0.4; //single hex explosion
+	public int|float $repairPriority = 5;		
+	public bool $ballistic = true; //Fires during Initial Orders
 
-    public $boostable = true; //can be boosted for additional effect
+    public int|bool $boostable = true; //can be boosted for additional effect
 	public $boostEfficiency = 0; //cost to boost by 1 - FREE
-    public $maxBoostLevel = 20; //maximum boost allowed - just technical limitation, rules dont set any maximum; 20 seems close enough to "unlimited" :)		
+    public ?int $maxBoostLevel = 20; //maximum boost allowed - just technical limitation, rules dont set any maximum; 20 seems close enough to "unlimited" :)		
  
-    public $rangePenalty = 0;
+    public int|float $rangePenalty = 0;
     public $range = 20;
     public bool $canOffLine = true;    
 	
 	public bool $isPrimaryTargetable = false; //can this system be targeted by called shot if it's on PRIMARY?
     		
-	public $firingModes = array(
+	public array $firingModes = array(
 			1 => "Shield Reinforcement"
 		);
 
-	protected $autoHit = true;//To show 100% hit chance in front end.
-	protected $canTargetAllies = true; //To allow front end to target allies.
+	protected bool $autoHit = true;//To show 100% hit chance in front end.
+	protected bool $canTargetAllies = true; //To allow front end to target allies.
 	private bool $outOfRange	= false; //To track when a target moves out of range by Firing phase.
 	
 	private $reinforceAmount = 0;//Updated by Notes so we know how much we're reinforcing ally.
@@ -279,7 +279,7 @@ class ShieldReinforcement extends Weapon{
  		$this->outputDisplay = $this->output;         
     }
 
-    protected $possibleCriticals = array(
+    protected array $possibleCriticals = array(
 	);
 
 	public function getOutput(): int|float|string
@@ -502,49 +502,49 @@ class ShadeModulator extends Weapon{
 	public $displayName = "Shade Modulator";
 	public $iconPath = "ShadeModulator.png";
 
-	public $damageType = "Raking"; //To prevent called shots
-	public $weaponClass = "Support";
+	public string $damageType = "Raking"; //To prevent called shots
+	public string $weaponClass = "Support";
 
-	public $uninterceptable = true; 
+	public bool $uninterceptable = true; 
 	public $doNotIntercept = true;
 	public $priority = 1;
 		
-    public $useOEW = false;	
-	public $noLockPenalty = false;	        
+    public bool $useOEW = false;	
+	public bool $noLockPenalty = false;	        
 		
 	public $loadingtime = 1;	
     public $fireControl = array(0, 0, 0); //No fire control per se, but gets automatic +3 points.		
 		
-	public $animation = "bolt";
-	public $animationArray = array(1 => "ball", 2=> "bolt", 3=> "ball", 4=> "bolt");		
-    public $animationColor = array(255, 255, 0);
-	public $animationColorArray = array(1=>array(0, 128, 0), 2=>array(0, 128, 0), 3=>array(255, 255, 0), 4=>array(255, 255, 0));
+	public string $animation = "bolt";
+	public array $animationArray = array(1 => "ball", 2=> "bolt", 3=> "ball", 4=> "bolt");		
+    public array $animationColor = array(255, 255, 0);
+	public array $animationColorArray = array(1=>array(0, 128, 0), 2=>array(0, 128, 0), 3=>array(255, 255, 0), 4=>array(255, 255, 0));
 	public bool $noProjectile = true; //Marker for front end to make projectile invisible for weapons that shouldn't have one.
 	public array $noProjectileArray = array(1 => true, 2=> false, 3=> true, 4=> false); 	 		
 	public $output = 0;
 	public $outputDisplay = ''; //if not empty - overrides default on-icon display text		
-	public $animationExplosionScale = 0.4; //single hex explosion
-	public $animationExplosionScaleArray = array(1 => 3, 2=> 0.4, 3=> 5, 4=> 0.4);	
-	public $repairPriority = 5;		
-    public $boostable = true; //can be boosted for additional effect
+	public int|float $animationExplosionScale = 0.4; //single hex explosion
+	public array $animationExplosionScaleArray = array(1 => 3, 2=> 0.4, 3=> 5, 4=> 0.4);	
+	public int|float $repairPriority = 5;		
+    public int|bool $boostable = true; //can be boosted for additional effect
 	public $boostEfficiency = 15; //cost to boost by 1
-    public $maxBoostLevel = 3; //maximum boost allowed - just technical limitation, rules dont set any maximum; 20 seems close enough to "unlimited" :)		
+    public ?int $maxBoostLevel = 3; //maximum boost allowed - just technical limitation, rules dont set any maximum; 20 seems close enough to "unlimited" :)		
  
-	public $firingModes = array(
+	public array $firingModes = array(
 			1 => "1-Blanket Shield",
 			2 => "2-Individual Shield",
 			3 => "3-Blanket Shade",
 			4 => "4-Individual Shade",						
 		);
 
-    public $rangePenalty = 0;
+    public int|float $rangePenalty = 0;
     public $range = 3;
 	public $rangeArray = array(1 => 3, 2=> 5, 3=> 15, 4=> 20);	
     public bool $canOffLine = true;    
-	protected $autoHit = true;//To show 100% hit chance in front end.
-	public $autoFireOnly = true; //this weapon cannot manually fire by player at a target, just activated
+	protected bool $autoHit = true;//To show 100% hit chance in front end.
+	public bool $autoFireOnly = true; //this weapon cannot manually fire by player at a target, just activated
 	public array $autoFireOnlyArray = array(1 => true, 2=> false, 3=> true, 4=> false);	
-	protected $canTargetAllies = true; //To allow front end to target allies.
+	protected bool $canTargetAllies = true; //To allow front end to target allies.
 	protected array $canTargetAlliesArray = array(1 => false, 2=> true, 3=> false, 4=> true); //To allow front end to target allies.
 
 	public $hextarget = true;
@@ -566,7 +566,7 @@ class ShadeModulator extends Weapon{
  		$this->outputDisplay = $output;         
     }
 
-		protected $possibleCriticals = array(
+		protected array $possibleCriticals = array(
 			22=>array("OutputReduced1")
 		);
 
@@ -766,31 +766,31 @@ class TransverseDrive extends Weapon implements SpecialAbility, DefensiveSystem{
 	public array $specialAbilities = array("PreFiring");
 	public int|bool|null $specialAbilityValue = true; //so it is actually recognized as special ability!  		
 	
-	public $damageType = "Standard"; //irrelevant, really
-	public $weaponClass = "Particle";
+	public string $damageType = "Standard"; //irrelevant, really
+	public string $weaponClass = "Particle";
 	public $hextarget = true;
-	public $hidetarget = false;
-	public $uninterceptable = true; //although I don't think a weapon exists that could intercept it...
+	public bool $hidetarget = false;
+	public bool $uninterceptable = true; //although I don't think a weapon exists that could intercept it...
 	public $doNotIntercept = true; //although I don't think a weapon exists that could intercept it...
 	public $priority = 1;
-	public $factionAge = 3;//Ancient weapon, which sometimes has consequences!
+	public int $factionAge = 3;//Ancient weapon, which sometimes has consequences!
 	
 	public $range = 3;
 	public $loadingtime = 2;
-    public $rangePenalty = 0;
+    public int|float $rangePenalty = 0;
 	
-	public $animation = "blink";
-	public $animationColor = array(255, 255, 0);
-	public $animationExplosionScale = 0.3; //single hex explosion
-	public $animationExplosionType = "AoE";
+	public string $animation = "blink";
+	public array $animationColor = array(255, 255, 0);
+	public int|float $animationExplosionScale = 0.3; //single hex explosion
+	public string $animationExplosionType = "AoE";
 	
-	public $firingModes = array(
+	public array $firingModes = array(
 		1 => "Transverse Jump"
 	);
 	public bool $preFires = true;
 	protected bool $shootsStraight = true; //Denotes for Front End to use Line Arcs, not circles.
 	protected bool $specialArcs = true;	//Denotes for Front End to redirect to weapon specific function to get arcs.			
-	public $repairPriority = 6;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
+	public int|float $repairPriority = 6;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
 	private int $baseLoadingTime = 2; //Can be altered by a IncreasedRecharge1 critical, so we need to remember it's base value.
     public bool $ignoresLoS = true;
 
@@ -798,7 +798,7 @@ class TransverseDrive extends Weapon implements SpecialAbility, DefensiveSystem{
 		parent::onConstructed($ship, $turn, $phase);
 	}
 
-    protected $possibleCriticals = array(
+    protected array $possibleCriticals = array(
             18=>"IncreasedRecharge1",
             21=>"DamageSystem",
             23 =>array("IncreasedRecharge1", "DamageSystem")
@@ -1325,56 +1325,56 @@ class GraviticAugmenter extends Weapon  implements SpecialAbility{
 	//the target - the Raking damage branch skips doDamage()/onDamagedSystem at 0 damage. Matches the
 	//proven GraviticShifter. A "called shot" is meaningless here (0 damage; the whole ship rotates
 	//regardless of which system is clicked), so allowing it via Standard is harmless.
-	public $damageType = "Standard";
-	public $weaponClass = "Support";
+	public string $damageType = "Standard";
+	public string $weaponClass = "Support";
 	//Modes 1 & 2 are support buffs (Support class). Mode 3 (Gravity Shifting) is a disruptive
 	//attack aimed at ENEMY ships, so it is NOT Support: the client's targetShip() blocks Support
 	//weapons from targeting enemies (weaponManager "stop players supporting enemies" gate). Classing
 	//Mode 3 as Gravitic exempts it from that gate (Gravitic also renders green, like Support, so the
 	//animation is unchanged; it does 0 damage so armour/damage-class use of weaponClass is moot).
-	public $weaponClassArray = array(1 => "Support", 2 => "Support", 3 => "Gravitic");
+	public array $weaponClassArray = array(1 => "Support", 2 => "Support", 3 => "Gravitic");
 	public array $specialAbilities = array("PreFiring", "alliedEW");
 	public int|bool|null $specialAbilityValue = true; //so it is actually recognized as special ability!  
-	public $uninterceptable = true; 
+	public bool $uninterceptable = true; 
 	public $doNotIntercept = true;
 	public $priority = 1;
 		
-    public $useOEW = false;
+    public bool $useOEW = false;
     public array $useOEWArray = array(1=> false, 2=>false, 3=>true);
-	public $noLockPenalty = false;   				
+	public bool $noLockPenalty = false;   				
 	public array $noLockPenaltyArray = array(1=> false, 2=>false, 3=>true);        
 	public $loadingtime = 1;	
     public $fireControl = array(0, 5, 6); // fighters, <mediums, <capitals 	
 		
-	public $animation = "ball";
-	public $animationArray = array(1 => "ball", 2=> "bolt", 3=> "bolt");		
-    public $animationColor = array(99, 255, 00);	
+	public string $animation = "ball";
+	public array $animationArray = array(1 => "ball", 2=> "bolt", 3=> "bolt");		
+    public array $animationColor = array(99, 255, 00);	
 	public bool $noProjectile = true; //Marker for front end to make projectile invisible for weapons that shouldn't have one.
 	public array $noProjectileArray = array(1 => true, 2=> false, 3=> false); 	 		
 	//public $output = 0;
 	//public $outputDisplay = ''; //if not empty - overrides default on-icon display text		
-	public $animationExplosionScale = 0.4; //single hex explosion
-	public $animationExplosionScaleArray = array(1 => 3, 2=> 0.4, 3=> 0.4);	
-	public $repairPriority = 4;		
+	public int|float $animationExplosionScale = 0.4; //single hex explosion
+	public array $animationExplosionScaleArray = array(1 => 3, 2=> 0.4, 3=> 0.4);	
+	public int|float $repairPriority = 4;		
     //public $boostable = true; //can be boosted for additional effect
 	//public $boostEfficiency = 15; //cost to boost by 1
     //public $maxBoostLevel = 3; //maximum boost allowed - just technical limitation, rules dont set any maximum; 20 seems close enough to "unlimited" :)		
  
-	public $firingModes = array(
+	public array $firingModes = array(
 			1 => "Matter Weapon Enhancement",
 			2 => "Warrior Enhancement",
 			3 => "Gravity Shifting",
 		);
 
-    public $rangePenalty = 0;
-    public $rangePenaltyArray = array(1 => 0, 2=> 0, 3=> 0.5);		
+    public int|float $rangePenalty = 0;
+    public array $rangePenaltyArray = array(1 => 0, 2=> 0, 3=> 0.5);		
     public $range = 20;
     public bool $canOffLine = true;    
-	protected $autoHit = true;//To show 100% hit chance in front end.
-	protected $autoHitArray = array(1 => true, 2=> true, 3=> false); //Mode 3 is a real roll, not auto-hit.
-	public $autoFireOnly = true; //this weapon cannot manually fire by player at a target, just activated
+	protected bool $autoHit = true;//To show 100% hit chance in front end.
+	protected array $autoHitArray = array(1 => true, 2=> true, 3=> false); //Mode 3 is a real roll, not auto-hit.
+	public bool $autoFireOnly = true; //this weapon cannot manually fire by player at a target, just activated
 	public array $autoFireOnlyArray = array(1 => true, 2=> false, 3=> false);	
-	protected $canTargetAllies = false; //To allow front end to target allies.
+	protected bool $canTargetAllies = false; //To allow front end to target allies.
 	protected array $canTargetAlliesArray = array(1 => false, 2=> true, 3=> true); //To allow front end to target allies.
 
 	public $hextarget = true;
@@ -1781,15 +1781,15 @@ class FlareGenerator extends Weapon implements DefensiveSystem {
     public $displayName = "Flare Generator";
     public $iconPath = "FlareGenerator.png";
 
-    public $factionAge = 4;
+    public int $factionAge = 4;
 
-    public $animation = "laser";
-    public $animationArray = array(1 => "laser", 2 => "ball");
-    public $animationColor = array(255, 255, 255);
-    public $animationExplosionScale = 2;
-    public $animationExplosionScaleArray = array(1 => 0.4, 2 => 2);
-    public $animationExplosionType = "AoE";
-    public $explosionColor = array(255, 255, 255);
+    public string $animation = "laser";
+    public array $animationArray = array(1 => "laser", 2 => "ball");
+    public array $animationColor = array(255, 255, 255);
+    public int|float $animationExplosionScale = 2;
+    public array $animationExplosionScaleArray = array(1 => 0.4, 2 => 2);
+    public string $animationExplosionType = "AoE";
+    public array $explosionColor = array(255, 255, 255);
     public bool $noProjectile = false;
     public array $noProjectileArray = array(1 => false, 2 => true);
 
@@ -1800,17 +1800,17 @@ class FlareGenerator extends Weapon implements DefensiveSystem {
     public $endArc = 0;
 
     public $firingMode = 1;
-    public $firingModes = array(
+    public array $firingModes = array(
         1 => "Offensive",
         2 => "Flare",
     );
 
     //Mode 1: standard offensive EM weapon
-    public $damageType = "Raking";
-    public $damageTypeArray = array(1 => "Raking", 2 => "Flash");
-    public $weaponClass = "Electromagnetic";
+    public string $damageType = "Raking";
+    public array $damageTypeArray = array(1 => "Raking", 2 => "Flash");
+    public string $weaponClass = "Electromagnetic";
     public $raking = 20;
-    public $rangePenalty = 0.25;
+    public int|float $rangePenalty = 0.25;
     public $fireControl = array(4, 6, 7);
     public $intercept = 6;
 
@@ -1819,15 +1819,15 @@ class FlareGenerator extends Weapon implements DefensiveSystem {
     //this.ballistic is set dynamically in JS initializationUpdate per phase:
     //  phase 1 defaults to Mode 2 (ballistic=true)
     //  phase 3 defaults to Mode 1 (ballistic=false)
-    public $ballistic = false;
+    public bool $ballistic = false;
     public bool $preFires = false;
 
-    public $autoFireOnly = false;
+    public bool $autoFireOnly = false;
     public array $autoFireOnlyArray = array(1 => false, 2 => true);
 
     public $hextarget = false;
     public $hextargetArray = array(1 => false, 2 => true);
-    public $hidetarget = false;
+    public bool $hidetarget = false;
 
     //Passive EM shield strength (always-on when powered, not in Mode 2 flare turn)
     private int $passiveShieldStrength = 4;

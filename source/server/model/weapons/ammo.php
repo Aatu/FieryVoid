@@ -2,14 +2,14 @@
 
 class Ammo extends Weapon
 {
-    public $ballistic = true;
+    public bool $ballistic = true;
     public $amount = 0;
-    public $cost = 0;
+    public int|float $cost = 0;
     //public $surCharge = 0;
     public $damage = 0; // is Warhead value
     public $range = 0;
     public $distanceRange = 0;
-    public $hitChanceMod = 0;
+    public int|float $hitChanceMod = 0;
     public $priority = 4;
     
     function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc, $fireControl = null){
@@ -67,13 +67,13 @@ class MissileB extends Ammo
     public $name = "missileB";
     public string $missileClass = "B";
     public $displayName = "Basic Missile";
-    public $cost = 0;
+    public int|float $cost = 0;
     //public $surCharge = 0;
     public $damage = 20;
     public $amount = 0;
     public $range = 20;
     public $distanceRange = 60;
-    public $hitChanceMod = 3;
+    public int|float $hitChanceMod = 3;
     //public $ballistic = true;
     public $priority = 6;
 
@@ -118,13 +118,13 @@ class MissileFB extends Ammo
     public $name = "missileFB";
     public string $missileClass = "FB";
     public $displayName = "Basic Fighter Missile";
-    public $cost = 8;
+    public int|float $cost = 8;
     //public $surCharge = 0;
     public $damage = 10;
     //public $amount = 0;
     public $range = 10;
     public $distanceRange = 30;
-    public $hitChanceMod = 3;
+    public int|float $hitChanceMod = 3;
     //public $ballistic = true;
     public $priority = 4;
     
@@ -144,7 +144,7 @@ class MissileFY extends MissileFB
     public $name = "missileFY";
     public string $missileClass = "FY";
     public $displayName = "Dogfight Missile";
-    public $cost = 2;
+    public int|float $cost = 2;
     public $damage = 6;
     public $range = 8;
     public $distanceRange = 16;
@@ -166,13 +166,13 @@ class LightBallisticTorpedo extends MissileFB
     public $name = "lightBallisticTorpedo";
     public string $missileClass = "LBT";
     public $displayName = "Light Ballistic Torpedo";
-    public $cost = 8;
+    public int|float $cost = 8;
     //public $surCharge = 0;
     public $damage = 10;
     public $amount = 0;
     public $range = 25;
     public $distanceRange = 25;
-    public $hitChanceMod = 0;
+    public int|float $hitChanceMod = 0;
     public $priority = 3;
     
     function __construct(int|array $startArc, int|float $endArc, int|float|array|null $fireControl){
@@ -190,13 +190,13 @@ class LightIonTorpedo extends MissileFB
     public $name = "lightIonTorpedo";
     public string $missileClass = "LIT";
     public $displayName = "Light Ion Torpedo";
-    public $cost = 8;
+    public int|float $cost = 8;
     //public $surCharge = 0;
     public $damage = 10;
     public $amount = 0;
     public $range = 20;
     public $distanceRange = 20;
-    public $hitChanceMod = 0;
+    public int|float $hitChanceMod = 0;
     public $priority = 4;
     
     function __construct(int|array $startArc, int|float $endArc, int|float|array|null $fireControl = null){

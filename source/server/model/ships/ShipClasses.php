@@ -1,7 +1,7 @@
 <?php
 class BaseShip {
 
-    public $shipSizeClass = 3; //0:Light, 1:Medium, 2:Heavy, 3:Capital, 4:Enormous
+    public int $shipSizeClass = 3; //0:Light, 1:Medium, 2:Heavy, 3:Capital, 4:Enormous
     public bool $Enormous = false; //size class 4 is NOT implemented!!! for semi-Enormous unit, set this variable to True
     public int $Huge = 0; //For massive terrain units, denotes how many hexes radius they have from centre hex.
     public $imagePath, $shipClass;
@@ -56,7 +56,7 @@ class BaseShip {
        at its launch hex from the start of Movement (game 7386). Set per LOAD by
        Hangar::onIndividualNotesLoaded from the launch/escape notes, never persisted; read only by
        shipManager.shouldBeHidden and ReplayAnimationStrategy, in replay. */
-    public $hangarLaunchTurn = null;
+    public ?int $hangarLaunchTurn = null;
     /* ...and the carrier and bay it came out of on that turn ({carrier: ship id, hangar: system id}), for
        the replay's launch animation (hangarLaunch3D.ts); null for an escape. Set with hangarLaunchTurn. */
     public ?array $hangarLaunchFrom = null;
@@ -4867,7 +4867,7 @@ class BaseShipNoFwd extends BaseShip{
 
 
 class HeavyCombatVessel extends BaseShip{
-    public $shipSizeClass = 2;
+    public int $shipSizeClass = 2;
 
     function __construct(int $id, int $userid, string $name, int $slot){
         parent::__construct($id, $userid, $name,$slot);
@@ -4905,7 +4905,7 @@ class HeavyCombatVessel extends BaseShip{
 class HeavyCombatVesselLeftRight extends BaseShip{
 
     //public $draziHCV = true; //no longer used
-    public $shipSizeClass = 2;
+    public int $shipSizeClass = 2;
 
     function __construct(int $id, int $userid, string $name, int $slot){
         parent::__construct($id, $userid, $name,$slot);
@@ -4929,7 +4929,7 @@ class HeavyCombatVesselLeftRight extends BaseShip{
 
 
 class MediumShip extends BaseShip{
-    public $shipSizeClass = 1;
+    public int $shipSizeClass = 1;
 
     function __construct(int $id, int $userid, string $name, int $slot){
         parent::__construct($id, $userid, $name, $slot);
@@ -4968,7 +4968,7 @@ class LCV extends MediumShip{
 }
 
 class Terrain extends MediumShip{
-    public $shipSizeClass = 5; //5 is used to identify Terrain is certain Front End functions.
+    public int $shipSizeClass = 5; //5 is used to identify Terrain is certain Front End functions.
     public bool $Enormous = true;
     public array $hexOffsets = []; //For irregular-shaped terrain, this lest's you specifiy specific hexes occupied in relation to terrain unit's hex.
 
@@ -5006,7 +5006,7 @@ class MediumShipLeftRight extends MediumShip{
 
 class LightShip extends BaseShip{ //is this used anywhere?...
 
-    public $shipSizeClass = 0;
+    public int $shipSizeClass = 0;
 
     function __construct($id, $userid, $name, $slot){
         parent::__construct($id, $userid, $name, $slot);
@@ -5529,7 +5529,7 @@ class SixSidedShip extends BaseShip{
 
 
 class SixSidedHCV extends SixSidedShip{
-    public $shipSizeClass = 2;
+    public int $shipSizeClass = 2;
 
     function __construct(int $id, int $userid, string $name, int $slot){
         parent::__construct($id, $userid, $name,$slot);
@@ -5609,7 +5609,7 @@ class VreeHCV extends HeavyCombatVessel{
     //Same outer-structure ring as the capitals — see VreeCapital above.
     protected bool $systemsSurviveStructureLoss = true;
 
-    public $shipSizeClass = 2;
+    public int $shipSizeClass = 2;
         
 } //end of VreeHCV
 
@@ -5632,7 +5632,7 @@ class MindriderCapital extends SixSidedShip{
 
 class MindriderHCV extends SixSidedShip{
 
-	public $shipSizeClass = 2;	
+	public int $shipSizeClass = 2;	
 	public bool $ignoreManoeuvreMods = true;
 	public bool $mindrider = true;	
 	

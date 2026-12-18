@@ -2,13 +2,13 @@
 
     class Matter extends Weapon
     {	    
-        public $noOverkill = true;//Matter weapons do not overkill
-    	public $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
-    	public $weaponClass = "Matter"; //MANDATORY (first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!  
+        public bool $noOverkill = true;//Matter weapons do not overkill
+    	public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
+    	public string $weaponClass = "Matter"; //MANDATORY (first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!  
         public $priority = 9;     //most Matter weapons are best fired late in the queue, when systems are already stripped by other weapons
 	    	    
-        public $animation = "bolt";
-        public $animationColor = array(250, 250, 190);
+        public string $animation = "bolt";
+        public array $animationColor = array(250, 250, 190);
 	    
         function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc)
         {
@@ -48,7 +48,7 @@
 	    
         public $loadingtime = 2;
 		
-        public $rangePenalty = 0.5;
+        public int|float $rangePenalty = 0.5;
         public $fireControl = array(-2, 3, 3); // fighters, <mediums, <capitals 
 
         function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc)
@@ -76,7 +76,7 @@
 */
         public $loadingtime = 4;
 
-        public $rangePenalty = 0.33;
+        public int|float $rangePenalty = 0.33;
         public $fireControl = array(-3, 2, 2); // fighters, <mediums, <capitals
 
         function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc)
@@ -104,7 +104,7 @@
         */
         public $loadingtime = 3;
 		
-        public $rangePenalty = 0.5;
+        public int|float $rangePenalty = 0.5;
         public $fireControl = array(-3, 2, 2); // fighters, <mediums, <capitals
         
         function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc)
@@ -134,7 +134,7 @@
         public $priority = 5;    //small enough damage that it's worth firing earlier - together with regular Medium weapons, I think    
         public $loadingtime = 2;
 		
-        public $rangePenalty = 1.0;
+        public int|float $rangePenalty = 1.0;
         public $fireControl = array(3, 2, 0); // fighters, <mediums, <capitals
         
         function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc)
@@ -165,7 +165,7 @@
         
         public $loadingtime = 4;
 		
-        public $rangePenalty = 0.17;
+        public int|float $rangePenalty = 0.17;
         public $fireControl = array(null, null, 2); // fighters, <mediums, <capitals 
 
 	    public function setSystemDataWindow(int|string $turn): void{ 
@@ -242,7 +242,7 @@
         */
 	    
         public $loadingtime = 2;        
-        public $rangePenalty = 1;
+        public int|float $rangePenalty = 1;
         public $fireControl = array(-3, 1, 2); // fighters, <mediums, <capitals 
 
         function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc)
@@ -269,7 +269,7 @@
         */
         public $loadingtime = 3;
         
-        public $rangePenalty = 0.66;
+        public int|float $rangePenalty = 0.66;
         public $fireControl = array(-2, 2, 3); // fighters, <mediums, <capitals 
 
         function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc)
@@ -299,10 +299,10 @@
         public $guns = 2;
         public $intercept = 1;
         public $loadingtime = 1;
-        public $ballisticIntercept = true;
+        public bool $ballisticIntercept = true;
         public $priority = 5; //low damage, worth firing early!
         
-        public $rangePenalty = 2;
+        public int|float $rangePenalty = 2;
         public $fireControl = array(4, 2, 0); // fighters, <mediums, <capitals 
 
         function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc)
@@ -348,8 +348,8 @@
         public $name = "pairedGatlingGun";
         protected int $reloadable = 6;     //Hangar Ops: reloads 1/turn while docked, cap = starting ammo (+EXT_AMMO)
         public $displayName = "Paired Gatling Guns";
-        public $animation = "trail";
-        public $animationColor = array(250, 250, 190);
+        public string $animation = "trail";
+        public array $animationColor = array(250, 250, 190);
 	    /*
         public $projectilespeed = 24;
         public $animationWidth = 2;
@@ -370,17 +370,17 @@
 		*/
 		
         public $intercept = 2;
-        public $ballisticIntercept = true;
+        public bool $ballisticIntercept = true;
 
-        public $rangePenalty = 2;
+        public int|float $rangePenalty = 2;
         public $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
         private $damagebonus = 0;
 	    
-	    public $noOverkill = true;	    
+	    public bool $noOverkill = true;	    
 	    public $priority = 4;//more or less equivalent of d6+4, due to Matter properties
 	    
-	    public $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
-    	public $weaponClass = "Matter"; //MANDATORY (first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!  
+	    public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
+    	public string $weaponClass = "Matter"; //MANDATORY (first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!  
 	  
 
         function __construct(int|array $startArc, int|float $endArc){
@@ -442,8 +442,8 @@
         protected int $reloadable = 6;     //Hangar Ops: reloads 1/turn while docked, cap = starting ammo (+EXT_AMMO)
         public $displayName = "Light Gatling Gun";
         public $iconPath = "LightGatlingGun.png";
-        public $animation = "trail";
-        public $animationColor = array(250, 250, 190);
+        public string $animation = "trail";
+        public array $animationColor = array(250, 250, 190);
 	    
         public $shots = 1;
         public $defaultShots = 1;
@@ -451,17 +451,17 @@
         public $loadingtime = 1;
 		
         public $intercept = 1;
-        public $ballisticIntercept = true;
+        public bool $ballisticIntercept = true;
 
-        public $rangePenalty = 2;
+        public int|float $rangePenalty = 2;
         public $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
         private $damagebonus = 0;
 	    
-	    public $noOverkill = true;	    
+	    public bool $noOverkill = true;	    
 	    public $priority = 4;//more or less equivalent of d6+4, due to Matter properties
 	    
-	    public $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
-    	public $weaponClass = "Matter"; //MANDATORY (first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!  
+	    public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
+    	public string $weaponClass = "Matter"; //MANDATORY (first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!  
 
         function __construct(int|array $startArc, int|float $endArc){
             parent::__construct(0, 1, 0, $startArc, $endArc);
@@ -540,31 +540,31 @@ class GromeFlakCannon extends Weapon{
     public $displayName = "Flak Cannon";
 	public  $iconPath = "FlakCannon.png";
 
-	 public $animation = "bolt";
-    public $animationColor = array(255, 250, 230);
-    public $animationExplosionScale = 0.5;
+	 public string $animation = "bolt";
+    public array $animationColor = array(255, 250, 230);
+    public int|float $animationExplosionScale = 0.5;
         
     public $priority = 1;
 	//public $uninterceptableArray = array(1=>false, 2=>true);
 	//public $doNotInterceptArray = array(1=>false, 2=>true);
     public $intercept = 3;
-    public $freeintercept = true; //can intercept fire directed at different unit
-    public $freeinterceptspecial = true; //has own custom routine for deciding whether third party interception is legal
+    public bool $freeintercept = true; //can intercept fire directed at different unit
+    public bool $freeinterceptspecial = true; //has own custom routine for deciding whether third party interception is legal
     public $loadingtime = 1;
-	public $canInterceptUninterceptable = true;
+	public bool $canInterceptUninterceptable = true;
 
 	//public $rangeArray = array(1=>0, 2=>100); //let's put maximum range here, but generous one
     //public $rangePenaltyArray = array(1=>2, 2=>0);
-    public $rangePenalty = 2;    
+    public int|float $rangePenalty = 2;    
     //public $fireControlArray = array( 1=>array(4, null, null), 2=>array(0, 0, 0)); // fighters, <mediums, <capitals 
     public $fireControl = array(4, null, null); // fighters, <mediums, <capitals 	
 	//public $firingModes = array(1=>'Anti-Fighter', 2=>'Defensive');
-	public $firingModes = array(1=>'Anti-Fighter');    
+	public array $firingModes = array(1=>'Anti-Fighter');    
 	//public $damageTypeArray = array(1=>'Flash', 2=>'Standard');
-	public $damageType = 'Flash';    
+	public string $damageType = 'Flash';    
     //public $weaponClassArray = array(1=>'Matter', 2=>'Matter'); //(first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!	
-    public $weaponClass = 'Matter'; //(first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!	    
-	protected $autoHit = false;//To show 100% hit chance in front end.    
+    public string $weaponClass = 'Matter'; //(first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!	    
+	protected bool $autoHit = false;//To show 100% hit chance in front end.    
 	//protected $autoHitArray = array(1=>false, 2=>true); //To show 100% hit chance in front end.   
 	
     function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
@@ -752,8 +752,8 @@ class SlugCannon extends LinkedWeapon{
         public $name = "SlugCannon";
         protected int $reloadable = 6;     //Hangar Ops: reloads 1/turn while docked, cap = starting ammo (+EXT_AMMO)
         public $displayName = "Slug Cannon";
-        public $animation = "trail";
-        public $animationColor = array(250, 250, 190);
+        public string $animation = "trail";
+        public array $animationColor = array(250, 250, 190);
 	    /*
         public $projectilespeed = 24;
         public $animationWidth = 2;
@@ -768,18 +768,18 @@ class SlugCannon extends LinkedWeapon{
         public $loadingtime = 1;
 
         public $intercept = 2; //"fighter mounted railgun" - and these don't generally intercept... more advanced Orieni designs can intercept ballistics, so let's allow that here too, as guidelines aren't clear...
-        public $ballisticIntercept = true;
+        public bool $ballisticIntercept = true;
 
-        public $rangePenalty = 2;
+        public int|float $rangePenalty = 2;
         public $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
         private $damagebonus = 0;
 	    
-	    public $noOverkill = true;
+	    public bool $noOverkill = true;
 	    
 	    public $priority = 3;//equivalent of d6+4, due to Matter properties 
 		
-	    public $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
-    	public $weaponClass = "Matter"; //MANDATORY (first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!  
+	    public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
+    	public string $weaponClass = "Matter"; //MANDATORY (first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!  
 
         function __construct(int|array $startArc, int|float $endArc){
             parent::__construct(0, 1, 0, $startArc, $endArc);
@@ -881,14 +881,14 @@ class UltraMatterCannon extends Matter{
         public $name = "UltraMatterCannon";
         public $displayName = "Ultra Matter Cannon";
 		public $iconPath = "UltraMatterCannon.png";   
-        public $animation = "bolt";
-        public $animationColor = array(250, 250, 190);
+        public string $animation = "bolt";
+        public array $animationColor = array(250, 250, 190);
         public $priority = 9;   
 
-		public $factionAge = 3;//Ancient weapon, which sometimes has consequences!
+		public int $factionAge = 3;//Ancient weapon, which sometimes has consequences!
         public $loadingtime = 1;
         
-        public $rangePenalty = 0.33;
+        public int|float $rangePenalty = 0.33;
         public $fireControl = array(0, 5, 5); // fighters, <mediums, <capitals 
 
         function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc)
@@ -914,20 +914,20 @@ class UltraMatterCannon extends Matter{
         public $displayName = "Sniper Cannon";        
 	    public $iconPath = "SniperCannon.png";
 		
-        public $animation = "torpedo";
-        public $animationColor = array(192, 192, 192);
+        public string $animation = "torpedo";
+        public array $animationColor = array(192, 192, 192);
         
         public $loadingtime = 4;
 
         public $priority = 2; //Piercing shots go early, to do damage while sections aren't detroyed yet!
         
-        public $firingModes = array(
+        public array $firingModes = array(
             1 => "Piercing"
         );
-        public $damageType = 'Piercing';
-        public $weaponClass = "Matter"; //MANDATORY (first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!
+        public string $damageType = 'Piercing';
+        public string $weaponClass = "Matter"; //MANDATORY (first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!
                 
-        public $rangePenalty = 0.25; //-1/4 hexes
+        public int|float $rangePenalty = 0.25; //-1/4 hexes
         public $fireControl = array(null, 4, 6); // fighters, <mediums, <capitals 
     
         function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
@@ -953,13 +953,13 @@ class UltraMatterCannon extends Matter{
 	/* Kirishiac Weapon */
 	class GlancingRam extends Matter{
 
-        public $trailColor = array(206, 206, 83);
+        public array $trailColor = array(206, 206, 83);
         public $name = "GlancingRam";
         public $displayName = "Glancing Ram";
 		public $iconPath = "GlancingRam.png";
-	    public $animation = "ball";
+	    public string $animation = "ball";
 		
-		public $factionAge = 3; //Ancient weapon, which sometimes has consequences!
+		public int $factionAge = 3; //Ancient weapon, which sometimes has consequences!
         public $loadingtime = 1;
 		public $shots = 1;
         public $priority = 1;
@@ -968,12 +968,12 @@ class UltraMatterCannon extends Matter{
 
 		public $intercept = 0; //cannot intercept
         
-		public $rangePenalty = 0; //no range penalty
+		public int|float $rangePenalty = 0; //no range penalty
 		public $range = 0.1; //attacks units on same hex only; range = 0 is treated as unlimited
         public $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
 
-		public $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
-		public $weaponClass = "Matter"; //MANDATORY (first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!
+		public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
+		public string $weaponClass = "Matter"; //MANDATORY (first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!
 
 		function __construct(int|array $startArc, int|float $endArc, int|float $nrOfShots = 1){
             parent::__construct(0, 1, 0, $startArc, $endArc);
@@ -989,29 +989,29 @@ class UltraMatterCannon extends Matter{
 	/* Kirishiac Weapon */
 	class WarriorRam extends Matter{
 
-        public $trailColor = array(206, 206, 83);
+        public array $trailColor = array(206, 206, 83);
         public $name = "WarriorRam";
         public $displayName = "Warrior Ram";
 		public $iconPath = "DirectRam.png";
-	    public $animation = "ball";
+	    public string $animation = "ball";
         public int|float|null $lastCalculatedDamage = null;		
-		public $factionAge = 3; //Ancient weapon, which sometimes has consequences!
+		public int $factionAge = 3; //Ancient weapon, which sometimes has consequences!
         public $loadingtime = 1;
 		public $shots = 1;
         public $priority = 1;
 
 		public $doNotIntercept = true; //unit hurls itself at the enemy - this cannot be intercepted!
-		public $exclusive = true;
+		public bool $exclusive = true;
 
 		public $intercept = 0; //cannot intercept
-		private $gamedata = null; //gamedata is needed in places normally unavailable - this variable will be filled before any calculations happen!
+		private ?TacGamedata $gamedata = null; //gamedata is needed in places normally unavailable - this variable will be filled before any calculations happen!
 
-		public $rangePenalty = 0; //no range penalty
+		public int|float $rangePenalty = 0; //no range penalty
 		public $range = 0.1; //attacks units on same hex only; range = 0 is treated as unlimited
         public $fireControl = array(null, 0, 0); // fighters, <mediums, <capitals
 
-		public $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
-		public $weaponClass = "Matter"; //MANDATORY (first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!
+		public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
+		public string $weaponClass = "Matter"; //MANDATORY (first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!
 
 
 
@@ -1133,21 +1133,21 @@ class MatterBolt extends Weapon {
     public $displayName = "Matter Bolt";
     public $iconPath = "GatlingGun.png";
 
-	public $factionAge = 4;//Primordial
+	public int $factionAge = 4;//Primordial
 
-    public $damageType = "Standard";
-    public $weaponClass = "Matter";
+    public string $damageType = "Standard";
+    public string $weaponClass = "Matter";
     public $shots = 1;
     public $loadingtime = 1;
 	public $normalload = 2; // Done to trigger the manual defensive fire mode
-    public $noOverkill = true;	    
+    public bool $noOverkill = true;	    
 		
     public $range = 0; // unlimited
-    public $rangePenalty = 1.0; // -1 per hex
+    public int|float $rangePenalty = 1.0; // -1 per hex
     public $fireControl = array(0, 0, 0);
     public $intercept = 2;
 
-    public $firingModes = array(1 => "Matter Bolt");
+    public array $firingModes = array(1 => "Matter Bolt");
 
     function __construct(int|array $startArc, int|float $endArc, int|float $powerReq = 0) {
         parent::__construct(0, 0, $powerReq, $startArc, $endArc);

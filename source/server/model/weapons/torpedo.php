@@ -2,12 +2,12 @@
 
     class Torpedo extends Weapon{
     
-        public $ballistic = true;
-        public $damageType = "Standard"; 
-        public $weaponClass = "Ballistic"; 
+        public bool $ballistic = true;
+        public string $damageType = "Standard"; 
+        public string $weaponClass = "Ballistic"; 
 		
 		
-        public $animation = "torpedo";
+        public string $animation = "torpedo";
         
         function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -50,8 +50,8 @@
         
         public $fireControl = array(-4, 1, 3); // fighters, <mediums, <capitals 
         
-        public $animation = "torpedo";
-        public $animationColor = array(30, 170, 255);
+        public string $animation = "torpedo";
+        public array $animationColor = array(30, 170, 255);
 		/*
         public $trailColor = array(141, 240, 255);
         public $animationExplosionScale = 0.25;
@@ -88,10 +88,10 @@
         
         public $fireControl = array(0, 3, 4); // fighters, <mediums, <capitals 
         
-        public $trailColor = array(141, 240, 255);
-        public $animation = "trail";
-        public $animationColor = array(141, 240, 255); //the trail colour; without it the effect was the Weapon default black
-        public $animationExplosionScale = 0.3; //1.5 times the 0.2 its average damage (11) would give
+        public array $trailColor = array(141, 240, 255);
+        public string $animation = "trail";
+        public array $animationColor = array(141, 240, 255); //the trail colour; without it the effect was the Weapon default black
+        public int|float $animationExplosionScale = 0.3; //1.5 times the 0.2 its average damage (11) would give
 
         public $priority = 5;
 
@@ -100,13 +100,13 @@
 		//one interception, and every $grouping points the shot beats its needed number lands another
 		//torpedo (base 1 + floor(margin/3)), capped by the number fired at that target. Fighter targets
 		//are NOT saturated: they keep one torpedo per fighter (see fire() below).
-        public $damageType = 'Pulse';
-        public $grouping = 20; //+1 per 20%
+        public string $damageType = 'Pulse';
+        public int|float $grouping = 20; //+1 per 20%
         public $maxpulses = 6; //upper bound (matches max held torpedoes); real per-order cap set in fire()
         public array $maxpulsesArray = array();
 
 		public $canSplitShots = true;
-    	public $calledShotMod = 0; //Cannot make called shots against ships anyway, but shouldn't get modifier when we specificy specific fighters
+    	public int $calledShotMod = 0; //Cannot make called shots against ships anyway, but shouldn't get modifier when we specificy specific fighters
 //        public $canChangeShots = true; //No longer needed.
 
 
@@ -311,11 +311,11 @@
         public $shots = 9;
         public $defaultShots = 1;
         public $normalload = 9;
-        public $grouping = 15; //+1 per 15%        
+        public int|float $grouping = 15; //+1 per 15%        
         public $fireControl = array(3, 4, 5); // fighters, <mediums, <capitals
 
-        public $trailColor = array(141, 240, 255);
-        public $animation = "trail";
+        public array $trailColor = array(141, 240, 255);
+        public string $animation = "trail";
 
         public $priority = 5;
 
@@ -326,12 +326,12 @@
         public $maxpulses = 9; //upper bound (matches max held torpedoes); real per-order cap set in fire()
 
 		public $canSplitShots = true;
-    	public $calledShotMod = 0; //Cannot make called shots against ships anyway, but shouldn't get modifier when we specificy specific fighters
+    	public int $calledShotMod = 0; //Cannot make called shots against ships anyway, but shouldn't get modifier when we specificy specific fighters
 
 		private int|float|string|null $pairing = null;	//Which Heavy Orbital is it paired with? (null on standalone mounts)
 		public ?ShipSystem $linkedOrbital = null; //set by KirishiacOrbital::addOrbitalWeapon - null on standalone mounts
 		private int $rolledMod = 0; //Captures reduction of damage reduction per torpedo 
-		public $weaponClass = "Gravitic";
+		public string $weaponClass = "Gravitic";
 
         function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc, int|float|string|null $pairing = null){
             $this->pairing = $pairing;
@@ -544,14 +544,14 @@
         public $range = 30;
         public $loadingtime = 3;
         
-        public $weaponClass = "Plasma"; //deals Plasma, not Ballistic, damage. Should be Ballistic(Plasma), but I had to choose ;)
-        public $damageType = "Flash"; 
+        public string $weaponClass = "Plasma"; //deals Plasma, not Ballistic, damage. Should be Ballistic(Plasma), but I had to choose ;)
+        public string $damageType = "Flash"; 
         
         
         public $fireControl = array(null, 0, 2); // fighters, <mediums, <capitals 
         
-        public $animation = "torpedo";
-        public $animationColor = array(75, 230, 90);
+        public string $animation = "torpedo";
+        public array $animationColor = array(75, 230, 90);
 		/*
         public $trailColor = array(75, 230, 90);
         public $animationExplosionScale = 0.3;
@@ -601,18 +601,18 @@
         public $iconPath = "packetTorpedo.png";
         public $range = 50;  
         public $loadingtime = 2;
-		public $specialRangeCalculation = true; //to inform front end that it should use weapon-specific range penalty calculation - such a method should be present in .js!
+		public bool $specialRangeCalculation = true; //to inform front end that it should use weapon-specific range penalty calculation - such a method should be present in .js!
         
-        public $weaponClass = "Ballistic"; 
-        public $damageType = "Standard"; 
+        public string $weaponClass = "Ballistic"; 
+        public string $damageType = "Standard"; 
         
-		public $hidetarget = true;
+		public bool $hidetarget = true;
         
         public $fireControl = array(-6, 3, 3); // fighters, <mediums, <capitals 
-		public $rangePenalty = 0.5; //-1/2 hexes - BUT ONLY AFTER 10 HEXES
+		public int|float $rangePenalty = 0.5; //-1/2 hexes - BUT ONLY AFTER 10 HEXES
         
-        public $animation = "torpedo";
-        public $animationColor = array(130, 170, 255);
+        public string $animation = "torpedo";
+        public array $animationColor = array(130, 170, 255);
 		/*
         public $trailColor = array(191, 200, 215);
         public $animationExplosionScale = 0.25;
@@ -674,27 +674,27 @@ class PsionicTorpedo extends Torpedo{ //Powerful Thirdspace weapon that detonate
         public $name = "PsionicTorpedo";
         public $displayName = "Psionic Torpedo";
         public $iconPath = "PsionicTorpedo.png";                
-  	  	public $animation = "torpedo";
-        public $animationColor = array(128, 0, 0);        
+  	  	public string $animation = "torpedo";
+        public array $animationColor = array(128, 0, 0);        
 
         public $range = 50;
         public $loadingtime = 2;
         
-        public $weaponClass = "Psychic";
-        public $damageType = "Standard";     
+        public string $weaponClass = "Psychic";
+        public string $damageType = "Standard";     
                 
         public $fireControl = array(null, 4, 5); // fighters, <mediums, <capitals 
         public $priority = 1; //Flash! should strike first 
         
 		private static $alreadyAffected = array();         
         
-        public $boostable = true;
+        public int|bool $boostable = true;
         public $boostEfficiency = 0;
-        public $maxBoostLevel = 2; 
+        public ?int $maxBoostLevel = 2; 
         
     protected bool $ewBoosted = true;         
         
-		public $repairPriority = 5;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired                 
+		public int|float $repairPriority = 5;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired                 
         
         function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
             //maxhealth and power reqirement are fixed; left option to override with hand-written values
@@ -865,34 +865,34 @@ class LimpetBoreTorpedo extends Torpedo{
         public $name = "LimpetBoreTorpedo";
         public $displayName = "Limpet Bore Torpedo";
 		    public $iconPath = "LimpetBoreTorpedo.png";
-        public $animation = "trail";
-        public $trailColor = array(141, 240, 255);
-        public $animationColor = array(50, 50, 50);
-        public $animationExplosionScale = 0.2;
-        public $projectilespeed = 10;
-        public $animationWidth = 4;
-        public $trailLength = 100;    
+        public string $animation = "trail";
+        public array $trailColor = array(141, 240, 255);
+        public array $animationColor = array(50, 50, 50);
+        public int|float $animationExplosionScale = 0.2;
+        public int $projectilespeed = 10;
+        public int|float $animationWidth = 4;
+        public int $trailLength = 100;    
 
-        public $useOEW = true; 
-        public $ballistic = true;
+        public bool $useOEW = true; 
+        public bool $ballistic = true;
         public $range = 30;
         public $distanceRange = 30;
         public $ammunition = 5; //limited number of shots
 
-		public $noPrimaryHits = true; //cannot hit PRIMARY from outer table
+		public bool $noPrimaryHits = true; //cannot hit PRIMARY from outer table
 
-        public $calledShotMod = 0; //instead of usual -8
+        public int $calledShotMod = 0; //instead of usual -8
         
         public $loadingtime = 2; // 1/2 turns
-        public $rangePenalty = 0;
+        public int|float $rangePenalty = 0;
         public $fireControl = array(null, 2, 4);
 	    
-		public $noOverkill = true; //Matter weapon
+		public bool $noOverkill = true; //Matter weapon
 		public $priority = 9; //Matter weapon
 		    
 
-		public $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
-	    public $weaponClass = "Matter"; //should be Ballistic and Matter, but FV does not allow that. Instead decrease advanced armor encountered by 2 points (if any) (usually system does that, but it will account for Ballistic and not Matter)
+		public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
+	    public string $weaponClass = "Matter"; //should be Ballistic and Matter, but FV does not allow that. Instead decrease advanced armor encountered by 2 points (if any) (usually system does that, but it will account for Ballistic and not Matter)
 
 		protected bool $overrideCallingRestrictions = true;//Front End: To allow this as a ballistic weapon to make called shots.
 		protected bool $canTargetAllExtSections = true; //Front End: Allow this weapon to target any system on external sections of target ship.  Keep separate from above in case useful at a later point.
@@ -1073,27 +1073,27 @@ class LimpetBoreTorpedoBase extends LimpetBoreTorpedo{
         public $displayName = "Flexible Packet Torpedo";
         public $iconPath = "flexPacketTorpedo.png";
         public $range = 50;  
-		public $specialRangeCalculation = true; //to inform front end that it should use weapon-specific range penalty calculation
+		public bool $specialRangeCalculation = true; //to inform front end that it should use weapon-specific range penalty calculation
         
-        public $weaponClass = "Ballistic"; 
-        public $damageType = "Standard"; 
+        public string $weaponClass = "Ballistic"; 
+        public string $damageType = "Standard"; 
 
 		public $loadingtime = 1;
 		public $normalload = 2;        
-		public $hidetarget = true;
+		public bool $hidetarget = true;
 		
 		public $firingMode = 1;	
-		public $firingModes = array(
+		public array $firingModes = array(
 			1 => "Torpedo"
 		);		
         
         public $fireControl = array(-6, 3, 3); // fighters, <mediums, <capitals 
-		public $rangePenalty = 0.5; //-1/2 hexes - BUT ONLY AFTER 10 HEXES
+		public int|float $rangePenalty = 0.5; //-1/2 hexes - BUT ONLY AFTER 10 HEXES
         
-        public $animation = "torpedo";
-        public $animationColor = array(130, 170, 255);
+        public string $animation = "torpedo";
+        public array $animationColor = array(130, 170, 255);
 
-		private $firedInRapidMode = false; //was this weapon fired in rapid mode (this turn)?
+		private bool $firedInRapidMode = false; //was this weapon fired in rapid mode (this turn)?
         public $priority = 6; //heavy Standard
         
         function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){

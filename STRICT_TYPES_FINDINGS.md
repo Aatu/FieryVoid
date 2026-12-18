@@ -241,3 +241,23 @@ Where the value comes from, as far as the callers show; not fixed. The int|strin
 - Untyped (scripts/untyped-count.php, faction files excluded): params 8,031 -> 6,781; returns 2,599 -> 2,037;
   properties 12,571 -> 12,555. With faction files: params 19,102 -> 6,889; returns 3,060 -> 2,046; properties
   12,604 -> 12,557.
+
+## Batch 10: write-site evidence for properties
+
+- Blocker report (ST_BLOCKERS, before): 371 untyped families, 12,157 declarations. The dominant cause was not the
+  static rule but "no evidence for a redeclaration" (175 families, 10,238 declarations): weapon classes no run
+  instantiates (FlakArray, Ammo, AmmoMissileTemplate, ...) left whole ShipSystem families ($name, $loadingtime,
+  $priority, $fireControl, $range, ...) untyped. Static-rule causes were small by comparison (unknown receiver with a
+  property read 204, array read 122, ...).
+- Now: write sites recorded at runtime (README "Write-site evidence"), and an uninstantiated redeclaration's literal
+  default counts as its evidence. Collect 69,453 write sites instrumented, 64,622 ran; collect ~2:50 in all.
+- Typed 6,037 properties in one run; strip + re-apply left the batch-9 oscillators untyped (MovementOrder
+  __construct 6-7, RammingAttack::getTerrainHexesAt, AmmoMagazine::$remainingAmmo, ...).
+- DBManager::$connection got `bool|mysqli|null`, but the snapshot tests set a TapeConnection by reflection (outside
+  source/server, which the static rule cannot see): DBManager is skipped by apply.php.
+- Still blocking (after): 231 families, 6,121 declarations. Sites that never ran: BoostDecider.php:231 and
+  firing.php:1946 (unknown receiver), PowerDecider / Officers / Enhancements writes into $fireControl, Nebula.php:130,
+  customTrek / supportWeapons `$loadingtime = $x->loadingtime` copies; 33 families still lack evidence entirely; 12
+  families (1,469 declarations: $displayName, $iconPath) have a grouped or static redeclaration.
+- Untyped (faction files excluded): params 6,781, returns 2,037 -> 2,036, properties 12,555 -> 6,520. With faction
+  files (`--all`): params 6,889, returns 2,045, properties 12,557 -> 6,522.

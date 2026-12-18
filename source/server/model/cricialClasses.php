@@ -3,10 +3,10 @@
 class Critical{
     public $id, $shipid, $systemid, $phpclass, $turn,  $param;
     public $updated = false;
-    public $outputMod = 0;
-    public $outputModPercentage = 0; //if output is percentage-based rather than absolute
-    public $description = "";
-    public $oneturn = false; //technically superseded by $turnend, but there are many exiting references to $oneturn - I'm leaving it fully functional rather than overhaul   
+    public int|float $outputMod = 0;
+    public int $outputModPercentage = 0; //if output is percentage-based rather than absolute
+    public ?string $description = "";
+    public bool $oneturn = false; //technically superseded by $turnend, but there are many exiting references to $oneturn - I'm leaving it fully functional rather than overhaul   
     public bool $inEffect = true;
     public bool $newCrit = false; //true forces database insert even out of current turn! (obsolete ATM, code checks presence of ID instead!
 	//criticals remake
@@ -14,7 +14,7 @@ class Critical{
 	public $turnend = 0; //last turn when critical is in efect; 0 = indefinitely
 	public int $repairCost = 1; //how many self repair points are needed to repair it;
 	//official: all crits cost 1, except C&C cost 4; FV: except C&C and nastier Reactor crits, cost 2; no partial repairs!
-	public $repairPriority = 4;//0-9; lower = lower priority, 0 means it's irrepairable
+	public int|float $repairPriority = 4;//0-9; lower = lower priority, 0 means it's irrepairable
     public bool $forInfo = false; // For crits that actually don't directly affect weapon, but inform player of other statuses
 		
     public function __construct(int $id, int $shipid, int $systemid, string $phpclass, int|string $turn, int $turnend = 0, bool $forInfo = false, ?int $param = null){
@@ -40,8 +40,8 @@ class Critical{
 }
 	
 class DisengagedFighter extends Critical{
-    public $description = "DISENGAGED";
-	public $repairPriority = 0;//disengaged fighter will remain disengaged
+    public ?string $description = "DISENGAGED";
+	public int|float $repairPriority = 0;//disengaged fighter will remain disengaged
     function __construct(int $id, ?int $shipid, ?int $systemid, string $phpclass, int|string $turn, int $turnend = 0){
         parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend);
     }
@@ -55,8 +55,8 @@ class DisengagedFighter extends Critical{
  * audit trail distinguish docking from combat-disengagement.
  */
 class DockedFighter extends Critical{
-    public $description = "DOCKED";
-	public $repairPriority = 0;//docked fighter will remain docked
+    public ?string $description = "DOCKED";
+	public int|float $repairPriority = 0;//docked fighter will remain docked
     function __construct($id, $shipid, $systemid, $phpclass, $turn, $turnend = 0){
         parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend);
     }
@@ -75,8 +75,8 @@ class DockedFighter extends Critical{
  * DisengagedFighter, so the docked remnant double-counted the launched craft as
  * "lost" while the Split row also showed them — 306/612 instead of 402/402 (game 4151). */
 class SplitLaunchedFighter extends Critical{
-    public $description = "LAUNCHED";
-	public $repairPriority = 0;//launched fighter is gone from this flight until relaunch
+    public ?string $description = "LAUNCHED";
+	public int|float $repairPriority = 0;//launched fighter is gone from this flight until relaunch
     function __construct($id, $shipid, $systemid, $phpclass, $turn, $turnend = 0){
         parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend);
     }
@@ -88,8 +88,8 @@ class SplitLaunchedFighter extends Critical{
 //Set by HangarOps::applyCutOffCrit; read by isCutOffIntegratedFlight (landing gate +
 //per-turn coupling). Marker only — no stat effect; carries a "CUT OFF" tooltip.
 class ShadowFighterCutOff extends Critical{
-    public $description = "CUT OFF";
-	public $repairPriority = 0;//severed permanently — never repaired
+    public ?string $description = "CUT OFF";
+	public int|float $repairPriority = 0;//severed permanently — never repaired
     function __construct($id, $shipid, $systemid, $phpclass, $turn, $turnend = 0){
         parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend);
     }
@@ -101,8 +101,8 @@ driven by the turnsDocked note in KirishiacOrbital::criticalPhaseEffects. Cancel
 pulled in) if the orbital redeploys early or its structure block is destroyed, so a dead
 orbital can never regenerate post-mortem.*/
 class OrbitalRepairing extends Critical{
-    public $description = "Regenerating";
-	public $repairPriority = 0;//not a real crit - SelfRepair must never clear it; expires on its own
+    public ?string $description = "Regenerating";
+	public int|float $repairPriority = 0;//not a real crit - SelfRepair must never clear it; expires on its own
     function __construct(int $id, ?int $shipid, int $systemid, string $phpclass, int|string $turn, int $turnend = 0){
         parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend, true); //forInfo: status marker only, no effect on the system's function
     }
@@ -111,24 +111,24 @@ class OrbitalRepairing extends Critical{
 	
 
 class OutputHalved extends Critical{
-    public $description = "Output halved";
-    public $outputModPercentage = -50; //output modified by -50%
+    public ?string $description = "Output halved";
+    public int $outputModPercentage = -50; //output modified by -50%
     function __construct(int $id, int $shipid, int $systemid, string $phpclass, int|string $turn, int $turnend = 0){
         parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend);
     }
 }
 
 class OutputHalvedOneTurn extends Critical{
-    public $description = "Output halved";
-    public $outputModPercentage = -50; //output modified by -50%
-    public $oneturn = true;    
+    public ?string $description = "Output halved";
+    public int $outputModPercentage = -50; //output modified by -50%
+    public bool $oneturn = true;    
     function __construct($id, $shipid, $systemid, $phpclass, $turn, $turnend = 0){
         parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend);
     }
 }
 	
 class OutputReduced extends Critical{
-    public $description = "Output reduced";
+    public ?string $description = "Output reduced";
     function __construct($id, $shipid, $systemid, $phpclass, $turn, $turnend = 0){
         parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend);
     }
@@ -138,7 +138,7 @@ class OutputReduced extends Critical{
 }
 
 class OutputReducedOneTurn extends Critical{
-    public $description = "Output reduced";
+    public ?string $description = "Output reduced";
     function __construct($id, $shipid, $systemid, $phpclass, $turn, $turnend = 0){
         //$this->description = $this->description." ".($turn+1).".";
 		if($turnend == 0) $turnend = $turn + 1;
@@ -147,8 +147,8 @@ class OutputReducedOneTurn extends Critical{
 }
 
 class OutputReduced1 extends Critical{
-    public $description;
-    public $outputMod = -1;
+    public ?string $description = null;
+    public int|float $outputMod = -1;
     function __construct(int $id, ?int $shipid, ?int $systemid, string $phpclass, int|string $turn, int $turnend = 0){
         $this->description = "Output altered by ".$this->outputMod;
         parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend );
@@ -157,35 +157,35 @@ class OutputReduced1 extends Critical{
 	
 	
 class OutputReduced2 extends OutputReduced1{
-    public $outputMod = -2;
+    public int|float $outputMod = -2;
     function __construct(int $id, ?int $shipid, ?int $systemid, string $phpclass, int|string $turn, int|float $turnend = 0){
             parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend );
     }
 }
 
 class OutputReduced3 extends OutputReduced1{
-    public $outputMod = -3;
+    public int|float $outputMod = -3;
     function __construct(int $id, ?int $shipid, ?int $systemid, string $phpclass, int|string $turn, int $turnend = 0){
             parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend );
     }
 }
 
 class OutputReduced4 extends OutputReduced1{
-    public $outputMod = -4;
+    public int|float $outputMod = -4;
     function __construct(int $id, ?int $shipid, ?int $systemid, string $phpclass, int|string $turn, int|float $turnend = 0){
             parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend );
     }
 }
 
 class OutputReduced6 extends OutputReduced1{
-    public $outputMod = -6;
+    public int|float $outputMod = -6;
     function __construct($id, $shipid, $systemid, $phpclass, $turn, $turnend = 0){
             parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend );
     }
 
 }
 class OutputReduced8 extends OutputReduced1{
-    public $outputMod = -8;
+    public int|float $outputMod = -8;
 	public int $repairCost = 2;
     function __construct(int $id, ?int $shipid, ?int $systemid, string $phpclass, int|string $turn, int|float $turnend = 0){
             parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend );
@@ -193,7 +193,7 @@ class OutputReduced8 extends OutputReduced1{
 }
 
 class OutputReduced10 extends OutputReduced1{
-    public $outputMod = -10;
+    public int|float $outputMod = -10;
 	public int $repairCost = 2;
     function __construct(int $id, ?int $shipid, ?int $systemid, string $phpclass, int|string $turn, int|float $turnend = 0){
             parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend );
@@ -201,23 +201,23 @@ class OutputReduced10 extends OutputReduced1{
 }
 
 class PartialBurnout extends Critical{
-    public $description = "Efficiency halved";
-    public $outputMod = -0.5;
+    public ?string $description = "Efficiency halved";
+    public int|float $outputMod = -0.5;
     function __construct(int $id, int $shipid, int $systemid, string $phpclass, int|string $turn, int $turnend = 0){
             parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend );
     }
 }
 
 class SevereBurnout extends Critical{
-    public $description = "System non-functional";
-    public $outputMod = -1;
+    public ?string $description = "System non-functional";
+    public int|float $outputMod = -1;
     function __construct($id, $shipid, $systemid, $phpclass, $turn, $turnend = 0){
             parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend );
     }
 }
 
 class DamageReductionRemoved extends Critical{
-    public $description = "Damage reduction disabled";
+    public ?string $description = "Damage reduction disabled";
     function __construct($id, $shipid, $systemid, $phpclass, $turn, $turnend = 0){
         parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend );
     }
@@ -229,8 +229,8 @@ class DamageReductionRemoved extends Critical{
 //BOTH the base absorption pool (baseRating/capacity) AND any EM-Shield reinforcement it gained from
 //Shield Reinforcement - a single crit type so it doesn't bloat the Mindrider Self Repair menu.
 class DamageReductionReduced extends Critical{
-    public $description = "Damage reduction reduced";
-	public $repairPriority = 0; //0-9; lower = lower priority, 0 means it's irrepairable    
+    public ?string $description = "Damage reduction reduced";
+	public int|float $repairPriority = 0; //0-9; lower = lower priority, 0 means it's irrepairable    
     function __construct($id, $shipid, $systemid, $phpclass, $turn, $turnend = 0, $forInfo = false, $param = null){
         parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend, $forInfo, $param);
     }
@@ -240,15 +240,15 @@ class DamageReductionReduced extends Critical{
 }
 
 class ForcedOfflineOneTurn extends Critical{
-    public $description = "Forced offline";
-    public $oneturn = true;
+    public ?string $description = "Forced offline";
+    public bool $oneturn = true;
     function __construct(int $id, ?int $shipid, ?int $systemid, string $phpclass, int|float|string $turn, int $turnend = 0){
         parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend );
     }
 }
 
 class ForcedOfflineForTurns extends Critical{
-    public $description = "";
+    public ?string $description = "";
     function __construct(int $id, ?int $shipid, int $systemid, string $phpclass, int|string $turn, int|float $turnend){
         $this->description = "Forced offline.";
 		parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend );
@@ -256,25 +256,25 @@ class ForcedOfflineForTurns extends Critical{
 }
 
 class FirstThrustIgnored extends Critical{
-    public $description = "First channeled thrust lost";
-    public $outputMod = -1;
+    public ?string $description = "First channeled thrust lost";
+    public int|float $outputMod = -1;
     function __construct(int $id, int $shipid, int $systemid, string $phpclass, int|string $turn, int $turnend = 0){
             parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend);
     }
 }
 
 class FirstThrustIgnoredOneTurn extends Critical{
-    public $description = "First channeled thrust lost";
-    public $outputMod = -1;    
-    public $oneturn = true;
+    public ?string $description = "First channeled thrust lost";
+    public int|float $outputMod = -1;    
+    public bool $oneturn = true;
     function __construct($id, $shipid, $systemid, $phpclass, $turn, $turnend = 0){
             parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend);
     }
 }
 
 class HalfEfficiency extends Critical{
-    public $description = "Double thrust required";
-    public $outputMod = 0;
+    public ?string $description = "Double thrust required";
+    public int|float $outputMod = 0;
     public $priority = 3; //nastiest of Thruster crits, so should be removed first!
     function __construct(int $id, int $shipid, int $systemid, string $phpclass, int|string $turn, int $turnend = 0){
             parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend );
@@ -282,52 +282,52 @@ class HalfEfficiency extends Critical{
 }
 
 class OSATThrusterCrit extends Critical{
-    public $description = "Can only turn once per turn";
+    public ?string $description = "Can only turn once per turn";
     function __construct($id, $shipid, $systemid, $phpclass, $turn, $turnend = 0){
             parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend );
     }
 }
 
 class AmmoExplosion extends Critical{
-    public $description = "Stored ammunition exploded";
+    public ?string $description = "Stored ammunition exploded";
     function __construct($id, $shipid, $systemid, $phpclass, $turn, $turnend = 0){
             parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend );
     }
 }
 
 class CommunicationsDisruptedOneTurn extends Critical{
-    public $description = "Comms disrupted. -5 Initiative";
-    public $oneturn = true;
+    public ?string $description = "Comms disrupted. -5 Initiative";
+    public bool $oneturn = true;
     function __construct($id, $shipid, $systemid, $phpclass, $turn, $turnend = 0){
             parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend );
     }
 }
 
 class CommunicationsDisrupted extends Critical{
-    public $description = "Comms disrupted. -5 Initiative";
+    public ?string $description = "Comms disrupted. -5 Initiative";
     function __construct(int $id, int $shipid, int $systemid, string $phpclass, int|string $turn, int $turnend = 0){
             parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend );
     }
 }
 
 class PenaltyToHitOneTurn extends Critical{
-    public $description = "-1 penalty to hit for all weapons";
-    public $oneturn = true;
+    public ?string $description = "-1 penalty to hit for all weapons";
+    public bool $oneturn = true;
     function __construct(int $id, ?int $shipid, int $systemid, string $phpclass, int|string $turn, int $turnend = 0){
             parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend );
     }
 }
 
 class PenaltyToHit extends Critical{
-    public $description = "-1 penalty to hit for all weapons";
+    public ?string $description = "-1 penalty to hit for all weapons";
     function __construct($id, $shipid, $systemid, $phpclass, $turn, $turnend = 0){
             parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend );
     }
 }
 
 class RestrictedEWOneTurn extends Critical{
-    public $description = "-2 EW. Only up to half EW offensively";
-    public $oneturn = true;
+    public ?string $description = "-2 EW. Only up to half EW offensively";
+    public bool $oneturn = true;
 //	public $priority = 1; //probably the nastiest C&C crit, to be fixed at first priority
     function __construct($id, $shipid, $systemid, $phpclass, $turn, $turnend = 0){
             parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend );
@@ -335,7 +335,7 @@ class RestrictedEWOneTurn extends Critical{
 }
 
 class RestrictedEW extends Critical{
-    public $description = "-2 EW. Only up to half EW offensively";
+    public ?string $description = "-2 EW. Only up to half EW offensively";
 	public $priority = 1; //probably the nastiest C&C crit, to be fixed at first priority
     function __construct(int $id, int $shipid, int $systemid, string $phpclass, int|string $turn, int $turnend = 0){
             parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend );
@@ -343,15 +343,15 @@ class RestrictedEW extends Critical{
 }
 
 class ReducedIniativeOneTurn extends Critical{
-    public $description = "-10 Initiative";
-    public $oneturn = true;
+    public ?string $description = "-10 Initiative";
+    public bool $oneturn = true;
     function __construct($id, $shipid, $systemid, $phpclass, $turn, $turnend = 0){
             parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend );
     }
 }
 
 class ReducedIniative extends Critical{
-    public $description = "-10 Initiative";
+    public ?string $description = "-10 Initiative";
     function __construct(int $id, int $shipid, int $systemid, string $phpclass, int|string $turn, int $turnend = 0){
         parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend );
     }
@@ -366,37 +366,37 @@ class ReducedIniative extends Critical{
  * uncontrolled turn is carried by this crit's outputMod-independent read in
  * BaseShip::getCommonIniModifiers. */
 class Uncontrolled extends Critical{
-    public $description = "Uncontrolled!";
-    public $oneturn = true;
+    public ?string $description = "Uncontrolled!";
+    public bool $oneturn = true;
     function __construct($id, $shipid, $systemid, $phpclass, $turn, $turnend = 0){
         parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend );
     }
 }
 
 class ShipDisabledOneTurn extends Critical{
-    public $description = "Ship disabled for 1 turn";
-    public $oneturn = true;
+    public ?string $description = "Ship disabled for 1 turn";
+    public bool $oneturn = true;
     function __construct(int $id, int $shipid, int $systemid, string $phpclass, int|string $turn, int $turnend = 0){
             parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend );
     }
 }
 
 class ShipDisabled extends Critical{
-    public $description = "Ship disabled";
+    public ?string $description = "Ship disabled";
     function __construct($id, $shipid, $systemid, $phpclass, $turn, $turnend = 0){
     parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend );
     }
 }
 //Reduces $rangePenalty
 class ReducedRange extends Critical{
-    public $description = "Range penalty increased";
+    public ?string $description = "Range penalty increased";
     function __construct(int $id, int $shipid, int $systemid, string $phpclass, int|string $turn, int $turnend = 0){
             parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend );
     }
 }
 
 class ReducedDamage extends Critical{
-    public $description = "Damage reduced";
+    public ?string $description = "Damage reduced";
     function __construct(int $id, int $shipid, int $systemid, string $phpclass, int|string $turn, int $turnend = 0){
             parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend );
     }
@@ -406,8 +406,8 @@ class ReducedDamage extends Critical{
 //Applied in TwinArray::effectCriticals (reduces $guns); two of these destroys the
 //whole weapon (handled in TwinArray::criticalPhaseEffects). Permanent - can't repair.
 class GunLost extends Critical{
-    public $description = "Gun Lost";
-	public $repairPriority = 0;//Can't repair.
+    public ?string $description = "Gun Lost";
+	public int|float $repairPriority = 0;//Can't repair.
     function __construct($id, $shipid, $systemid, $phpclass, $turn, $turnend = 0){
             parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend );
     }
@@ -415,8 +415,8 @@ class GunLost extends Critical{
 
 //Reduce number of dice available to the Hyperplasma Cutter  GTS_Triad
 class DiceLost extends Critical{
-    public $description = "Dice Lost";
-    public $repairPriority = 5; //Can be repaired - each lost d10 is a separate repairable critical
+    public ?string $description = "Dice Lost";
+    public int|float $repairPriority = 5; //Can be repaired - each lost d10 is a separate repairable critical
     function __construct(int $id, int $shipid, int $systemid, string $phpclass, int|string $turn, int $turnend = 0){
         parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend);
     }
@@ -430,8 +430,8 @@ Weapon::setArcRestriction, and applied in Weapon::effectCriticals/changeFiringMo
 purely the "jammed" marker. A turret is one physical mount, so Weapon::testArcRestriction stamps
 the crit on every weapon sharing the linkedFiringGroup, not only the one that was hit.*/
 class ReducedArcs extends Critical{
-    public $description = "Turret jammed - firing arc restricted";
-	public $repairPriority = 6;//worth clearing ahead of an average system, behind the really important ones
+    public ?string $description = "Turret jammed - firing arc restricted";
+	public int|float $repairPriority = 6;//worth clearing ahead of an average system, behind the really important ones
     function __construct(int $id, int $shipid, int $systemid, string $phpclass, int|string $turn, int $turnend = 0){
             parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend );
     }
@@ -439,7 +439,7 @@ class ReducedArcs extends Critical{
 
 //Antimatter has special ReducedRange critical
 class ReducedRangeAntimatter extends Critical{
-    public $description = "Range penalty increased";//increase range by 3
+    public ?string $description = "Range penalty increased";//increase range by 3
     function __construct(int $id, int $shipid, int $systemid, string $phpclass, int|string $turn, int $turnend = 0){
             parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend );
     }
@@ -447,7 +447,7 @@ class ReducedRangeAntimatter extends Critical{
 
 //Reduces $range
 class ReducedRangeValue extends Critical{
-    public $description = "Offensive mode range reduced";//decrease range by 2
+    public ?string $description = "Offensive mode range reduced";//decrease range by 2
     function __construct($id, $shipid, $systemid, $phpclass, $turn, $turnend = 0){
             parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend );
     }
@@ -455,14 +455,14 @@ class ReducedRangeValue extends Critical{
 
 //Antimatter has special ReducedDamage critical
 class ReducedDamageAntimatter extends Critical{
-    public $description = "Damage reduced"; //reduce X by 2 (not below 0)
+    public ?string $description = "Damage reduced"; //reduce X by 2 (not below 0)
     function __construct(int $id, int $shipid, int $systemid, string $phpclass, int|string $turn, int $turnend = 0){
             parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend );
     }
 }
 
 class ArmorReduced extends Critical{
-    public $description = "Armor reduced";
+    public ?string $description = "Armor reduced";
     function __construct(int $id, ?int $shipid, int $systemid, string $phpclass, int|string $turn, int|string $turnend = 0){
             parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend );
     }
@@ -470,8 +470,8 @@ class ArmorReduced extends Critical{
 
 
 class FieldFluctuations extends Critical{ /*reduced power output for MagGrav Reactor*/
-    public $description = "Field Fluctuations (-10% Power)";
-    public $outputModPercentage = -10; //output modified by -10%
+    public ?string $description = "Field Fluctuations (-10% Power)";
+    public int $outputModPercentage = -10; //output modified by -10%
     function __construct(int $id, int $shipid, int $systemid, string $phpclass, int|string $turn, int $turnend = 0){
         parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend );
     }
@@ -479,7 +479,7 @@ class FieldFluctuations extends Critical{ /*reduced power output for MagGrav Rea
 
 
 class GravThrusterCritIgnored extends Critical{ /*Gravitic Thruster - first critical is ignored*/
-    public $description = "Critical damage negated";
+    public ?string $description = "Critical damage negated";
 	public $priority = 6; //in itself does nothing, last priority to fix
     function __construct(int $id, int $shipid, int $systemid, string $phpclass, int|string $turn, int $turnend = 0){
             parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend );
@@ -488,8 +488,8 @@ class GravThrusterCritIgnored extends Critical{ /*Gravitic Thruster - first crit
 
 
 class swtargetheld extends Critical{ /*next turn target is being held by tractor beam!*/
-    public $description = "Held by tractor beam! Reduced Initiative (-20/hit) and remaining thrust (-1/hit)";
-    public $oneturn = true;		
+    public ?string $description = "Held by tractor beam! Reduced Initiative (-20/hit) and remaining thrust (-1/hit)";
+    public bool $oneturn = true;		
     function __construct(int $id, ?int $shipid, int $systemid, string $phpclass, int|string $turn, int $turnend = 0){
             parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend );
     }
@@ -498,16 +498,16 @@ class swtargetheld extends Critical{ /*next turn target is being held by tractor
 
 
 class tmpsensordown extends Critical{ /*next turn target Sensors/OB are down by 1, to a minimum of 0 - place on C&C or FIRST FIGHTER! (may be destroyed)!*/
-    public $description = "-1 Sensors / -5 OB";
-    public $oneturn = true;		
+    public ?string $description = "-1 Sensors / -5 OB";
+    public bool $oneturn = true;		
     function __construct(int $id, ?int $shipid, ?int $systemid, string $phpclass, int|string $turn, int $turnend = 0){
             parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend );
     }
 }
 
 class tmpinidown extends Critical{ /*next turn target Initiative is down by 1, to a minimum of 0 - place on C&C or FIRST FIGHTER! (may be destroyed)!*/
-    public $description = "-5 Initiative"; //-1 in d20 system
-    public $oneturn = true;		
+    public ?string $description = "-5 Initiative"; //-1 in d20 system
+    public bool $oneturn = true;		
     function __construct(int $id, ?int $shipid, ?int $systemid, string $phpclass, int|string $turn, int $turnend =0){
             parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend );
     }
@@ -515,8 +515,8 @@ class tmpinidown extends Critical{ /*next turn target Initiative is down by 1, t
 
 
 class tmppowerdown extends Critical{ /*next turn target Power is down by 1 - place on C&C (may be destroyed)!*/
-    public $description = "-1 Power"; 
-    public $oneturn = true;		
+    public ?string $description = "-1 Power"; 
+    public bool $oneturn = true;		
     function __construct(int $id, ?int $shipid, int $systemid, string $phpclass, int|string $turn, int $turnend = 0){
             parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend );
     }
@@ -524,7 +524,7 @@ class tmppowerdown extends Critical{ /*next turn target Power is down by 1 - pla
 
 
 class tmphitreduction extends Critical{ /*immediate reduction in target's chance to hit for all fire*/
-    public $description = "Chaff Missile Hit! -15% chance to hit to all fire, except ballistics";
+    public ?string $description = "Chaff Missile Hit! -15% chance to hit to all fire, except ballistics";
     function __construct($id, $shipid, $systemid, $phpclass, $turn, $turnend = 0){
             parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend );
     }
@@ -533,23 +533,23 @@ class tmphitreduction extends Critical{ /*immediate reduction in target's chance
 
 
 class TendrilDestroyed extends Critical{
-    public $description = "Tendril destroyed";
-	public $repairPriority = 0; //cannot be fixed
+    public ?string $description = "Tendril destroyed";
+	public int|float $repairPriority = 0; //cannot be fixed
     function __construct(int $id, int $shipid, int $systemid, string $phpclass, int|string $turn, int $turnend = 0){
             parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend );
     }
 }
 
 class TendrilCapacityReduced extends Critical{
-    public $description = "Capacity of all tendrils reduced by 2";
+    public ?string $description = "Capacity of all tendrils reduced by 2";
     function __construct($id, $shipid, $systemid, $phpclass, $turn, $turnend = 0){
             parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend );
     }
 }
 
 class ShadowPilotPain extends Critical{
-    public $description = "Pilot feels pain"; //-1 penalty on weapons fire, has a -1 penalty to initiative and loses 1 point of free thrust
-	public $repairPriority = 0; //cannot be fixed
+    public ?string $description = "Pilot feels pain"; //-1 penalty on weapons fire, has a -1 penalty to initiative and loses 1 point of free thrust
+	public int|float $repairPriority = 0; //cannot be fixed
     function __construct($id, $shipid, $systemid, $phpclass, $turn, $turnend = 0){
             parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend );
     }
@@ -557,7 +557,7 @@ class ShadowPilotPain extends Critical{
 
 
 class ChargeHalve extends Critical{ //charge halved - instant effect, to be received in appropriate crit-phase method; no lasting effect
-    public $description = "Stored power is halved";
+    public ?string $description = "Stored power is halved";
     function __construct($id, $shipid, $systemid, $phpclass, $turn, $turnend = 0){
 		$turnend=$turn;//ALWAYS - immediate end of effect! 
         parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend );
@@ -565,7 +565,7 @@ class ChargeHalve extends Critical{ //charge halved - instant effect, to be rece
 }
 
 class ChargeEmpty extends Critical{ //charge emptied - instant effect, to be received in appropriate crit-phase method; no lasting effect
-    public $description = "Stored power is lost";
+    public ?string $description = "Stored power is lost";
     function __construct(int $id, int $shipid, int $systemid, string $phpclass, int|string $turn, int $turnend = 0){
 		$turnend=$turn;//ALWAYS - immediate end of effect! 
         parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend );
@@ -575,9 +575,9 @@ class ChargeEmpty extends Critical{ //charge emptied - instant effect, to be rec
 //for Reactor - it will check for explosion every turn (including turn the critical was added, as officially this is done at start of turn; in FV there is no option to voluntarily shut down the Reactor to prevent that)
 //-10 Power that comes with the crit officially will be applied as a separate critical
 class ContainmentBreach extends Critical{
-     public $description = "Containment Breach";
+     public ?string $description = "Containment Breach";
 	public int $repairCost = 2;
-	public $repairPriority = 9; //it's REALLY important to prevent reactor explosion :)
+	public int|float $repairPriority = 9; //it's REALLY important to prevent reactor explosion :)
     function __construct(int $id, int $shipid, int $systemid, string $phpclass, int|string $turn, int $turnend = 0){
             parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend );
     }
@@ -585,7 +585,7 @@ class ContainmentBreach extends Critical{
 
 class SensorLoss extends Critical{
 	//Used by the Cylon Hybrid
-    public $description = "Sensor loss: -3 EW";
+    public ?string $description = "Sensor loss: -3 EW";
     function __construct($id, $shipid, $systemid, $phpclass, $turn, $turnend = 0){
             parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend );
     }
@@ -593,8 +593,8 @@ class SensorLoss extends Critical{
 
 class LimpetBore extends Critical{
 	//Used by the Limpet Bore Torpedo
-    public $description = "Limpet Bore attached to system"; 
-	public $repairPriority = 0;//Can't repair.'       
+    public ?string $description = "Limpet Bore attached to system"; 
+	public int|float $repairPriority = 0;//Can't repair.'       
     function __construct($id, $shipid, $systemid, $phpclass, $turn, $turnend = 0){
 		if($turnend == 0) $turnend = $turn + 4;    	
             parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend, true );
@@ -603,16 +603,16 @@ class LimpetBore extends Critical{
 
 class LimpetBoreTravelling extends Critical{
 	//Used by the Limpet Bore Torpedo to mark when travelling to target system
-    public $description = "A Limpet Bore is travelling to attack this system"; 
-	public $repairPriority = 0;//Can't repair.'       
+    public ?string $description = "A Limpet Bore is travelling to attack this system"; 
+	public int|float $repairPriority = 0;//Can't repair.'       
     function __construct($id, $shipid, $systemid, $phpclass, $turn, $turnend = 0){  	
             parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend, true );
     }
 } 
 
 class MayOverheat extends Critical { 
-    public $description = "May overheat";
-    public $repairPriority = 0; // Can't repair.
+    public ?string $description = "May overheat";
+    public int|float $repairPriority = 0; // Can't repair.
     public function __construct($id, $shipid, $systemid, $phpclass, $turn, $turnend = 0) {
         // Always pass $forInfo as true for this crit
         parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend, true);
@@ -630,8 +630,8 @@ class MayOverheat extends Critical {
    Save Fleet (battleDamage.summariseCriticals refuses them client-side for the same reason).
    The instance overwrites $description with the magnitude - see applyScanMarkers(). */
 class ScannedByWalkers extends Critical{
-    public $description = "Scanned by Walkers";
-    public $repairPriority = 0; //not a real crit - nothing can repair being understood
+    public ?string $description = "Scanned by Walkers";
+    public int|float $repairPriority = 0; //not a real crit - nothing can repair being understood
     function __construct($id, $shipid, $systemid, $phpclass, $turn, $turnend = 0){
         parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend, true); //forInfo: display only
     }
@@ -650,7 +650,7 @@ class ScannedByWalkers extends Critical{
 /* One step of radius off a fixed-radius Energy Draining Field. Floors at radius 1 -
    EnergyDrainingField::getEdfRadius() owns that clamp, not this class. */
 class EdfRadiusReduced extends Critical{
-    public $description = "Field radius reduced by 1";
+    public ?string $description = "Field radius reduced by 1";
     function __construct(int $id, int $shipid, int $systemid, string $phpclass, int|string $turn, int $turnend = 0){
         parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend);
     }
@@ -660,7 +660,7 @@ class EdfRadiusReduced extends Critical{
    Same class for both stages - the field reads the count and spends the first one on the
    boost. See EnergyDrainingField::getEdfRadius(). */
 class EdfBoostLost extends Critical{
-    public $description = "Field cannot be boosted";
+    public ?string $description = "Field cannot be boosted";
     function __construct($id, $shipid, $systemid, $phpclass, $turn, $turnend = 0){
         parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend);
     }
@@ -677,7 +677,7 @@ class EdfBoostLost extends Critical{
    has. EnergyDrainingNet::setSystemDataWindow publishes the actual figure as its own tooltip
    key, which is where a player reads it. */
 class EdnPowerDoubled extends Critical{
-    public $description = "Power requirement increased";
+    public ?string $description = "Power requirement increased";
     function __construct($id, $shipid, $systemid, $phpclass, $turn, $turnend = 0){
         parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend);
     }
@@ -709,9 +709,9 @@ class EdnPowerDoubled extends Critical{
    (flights, which have no Engine - FighterFlight reduces its published freethrust instead).
    Read by Engine::getOutput(). Thrusters are untouched, per plan decision D1. */
 class EdfThrustDrain extends Critical{
-    public $description = "Engine output drained";
-    public $oneturn = true;
-    public $repairPriority = 0; //nothing to repair - it lapses on its own
+    public ?string $description = "Engine output drained";
+    public bool $oneturn = true;
+    public int|float $repairPriority = 0; //nothing to repair - it lapses on its own
     function __construct(int $id, int $shipid, int $systemid, string $phpclass, int|string $turn, int $turnend = 0, bool $forInfo = false, ?int $param = null){
         parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend, $forInfo, $param);
         if ($param !== null) $this->description = "Engine output drained by " . (int)$param;
@@ -720,9 +720,9 @@ class EdfThrustDrain extends Critical{
 
 /* Energy drain. Lands on the victim's Reactor. Read by Reactor::getOutput(). */
 class EdfPowerDrain extends Critical{
-    public $description = "Reactor output drained";
-    public $oneturn = true;
-    public $repairPriority = 0;
+    public ?string $description = "Reactor output drained";
+    public bool $oneturn = true;
+    public int|float $repairPriority = 0;
     function __construct(int $id, int $shipid, int $systemid, string $phpclass, int|string $turn, int $turnend = 0, bool $forInfo = false, ?int $param = null){
         parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend, $forInfo, $param);
         if ($param !== null) $this->description = "Reactor output drained by " . (int)$param;
@@ -734,9 +734,9 @@ class EdfPowerDrain extends Critical{
    ⚠️ The param is in TABLETOP points. FV initiative is d100, so the reader multiplies by 5 -
    plan trap 5. The rules' -20 cap is therefore -100 there, and the reader owns the clamp. */
 class EdfIniDrain extends Critical{
-    public $description = "Initiative drained";
-    public $oneturn = true;
-    public $repairPriority = 0;
+    public ?string $description = "Initiative drained";
+    public bool $oneturn = true;
+    public int|float $repairPriority = 0;
     function __construct(int $id, int $shipid, int $systemid, string $phpclass, int|string $turn, int $turnend = 0, bool $forInfo = false, ?int $param = null){
         parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend, $forInfo, $param);
         if ($param !== null) $this->description = "Initiative reduced by " . ((int)$param * 5);
@@ -748,9 +748,9 @@ class EdfIniDrain extends Critical{
    Scanner::stripForJson() publishes it as edfDrain, exactly as Engine and Reactor do for their
    own drains. EW::getScannerOutput() picks it up for free by summing those outputs. */
 class EdfEwDrain extends Critical{
-    public $description = "EW capacity drained";
-    public $oneturn = true;
-    public $repairPriority = 0;
+    public ?string $description = "EW capacity drained";
+    public bool $oneturn = true;
+    public int|float $repairPriority = 0;
     function __construct(int $id, int $shipid, int $systemid, string $phpclass, int|string $turn, int $turnend = 0, bool $forInfo = false, ?int $param = null){
         parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend, $forInfo, $param);
         if ($param !== null) $this->description = "EW capacity drained by " . (int)$param;
@@ -765,9 +765,9 @@ class EdfEwDrain extends Critical{
    appends " this turn." / " next turn." to a oneturn crit's text, and a "... this turn" of its
    own read "cannot fire this turn this turn." on the system card and the fighter hover. */
 class EdfFighterGrounded extends Critical{
-    public $description = "Disrupted by an Energy Draining Field - cannot fire";
-    public $oneturn = true;
-    public $repairPriority = 0;
+    public ?string $description = "Disrupted by an Energy Draining Field - cannot fire";
+    public bool $oneturn = true;
+    public int|float $repairPriority = 0;
     function __construct(int $id, int $shipid, int $systemid, string $phpclass, int|string $turn, int $turnend = 0){
         parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend);
     }
@@ -780,9 +780,9 @@ class EdfFighterGrounded extends Critical{
    ⚠️ forInfo, so it never reaches pre-battle damage or Save Fleet, but it IS persisted (unlike
    ScannedByWalkers) because the count has to survive to next turn. */
 class EdfExposed extends Critical{
-    public $description = "Caught in an Energy Draining Field";
-    public $oneturn = true;
-    public $repairPriority = 0;
+    public ?string $description = "Caught in an Energy Draining Field";
+    public bool $oneturn = true;
+    public int|float $repairPriority = 0;
     function __construct(int $id, int $shipid, int $systemid, string $phpclass, int|string $turn, int $turnend = 0, bool $forInfo = true, ?int $param = null){
         parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend, true, $param);
         if ($param !== null && (int)$param > 1){
@@ -809,9 +809,9 @@ class EdfExposed extends Critical{
 /* Sensors. Lands on the ship's Scanner; Scanner::getOutput() subtracts it and publishes it in
    edfDrain, which the client already subtracts. Not rolled in a nebula (no EW there anyway). */
 class EMStormSensors extends Critical{
-    public $description = "EM storm: sensors reduced";
-    public $oneturn = true;
-    public $repairPriority = 0; //nothing to repair - it lapses on its own
+    public ?string $description = "EM storm: sensors reduced";
+    public bool $oneturn = true;
+    public int|float $repairPriority = 0; //nothing to repair - it lapses on its own
     function __construct($id, $shipid, $systemid, $phpclass, $turn, $turnend = 0, $forInfo = false, $param = null){
         parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend, $forInfo, $param);
         if ($param !== null) $this->description = "EM storm: sensors -" . (int)$param;
@@ -820,9 +820,9 @@ class EMStormSensors extends Critical{
 
 /* Power. Lands on the Reactor; Reactor::getOutput() subtracts it and publishes it in edfDrain. */
 class EMStormPower extends Critical{
-    public $description = "EM storm: power reduced";
-    public $oneturn = true;
-    public $repairPriority = 0;
+    public ?string $description = "EM storm: power reduced";
+    public bool $oneturn = true;
+    public int|float $repairPriority = 0;
     function __construct($id, $shipid, $systemid, $phpclass, $turn, $turnend = 0, $forInfo = false, $param = null){
         parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend, $forInfo, $param);
         if ($param !== null) $this->description = "EM storm: power -" . (int)$param;
@@ -834,9 +834,9 @@ class EMStormPower extends Critical{
    Every unit the storm touches gets one (2d6, or 2d6-1, is never 0), so it doubles as the sweep's
    "already resolved for this turn" marker - EMStorm::alreadyResolved. */
 class EMStormInitiative extends Critical{
-    public $description = "EM storm: initiative reduced";
-    public $oneturn = true;
-    public $repairPriority = 0;
+    public ?string $description = "EM storm: initiative reduced";
+    public bool $oneturn = true;
+    public int|float $repairPriority = 0;
     function __construct($id, $shipid, $systemid, $phpclass, $turn, $turnend = 0, $forInfo = false, $param = null){
         parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend, $forInfo, $param);
         if ($param !== null) $this->description = "EM storm: initiative -" . ((int)$param * 5);
@@ -847,9 +847,9 @@ class EMStormInitiative extends Critical{
    at half the (nebula-halved) bonus when rolled. ⚠️ MIRROR PAIR: Weapon::calculateHitBase and
    weaponManager.computeOEW both take it off. */
 class EMStormOffensive extends Critical{
-    public $description = "EM storm: offensive bonus reduced";
-    public $oneturn = true;
-    public $repairPriority = 0;
+    public ?string $description = "EM storm: offensive bonus reduced";
+    public bool $oneturn = true;
+    public int|float $repairPriority = 0;
     function __construct($id, $shipid, $systemid, $phpclass, $turn, $turnend = 0, $forInfo = false, $param = null){
         parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend, $forInfo, $param);
         if ($param !== null) $this->description = "EM storm: offensive bonus -" . ((int)$param * 5); //x5, as FV shows a bonus
@@ -858,8 +858,8 @@ class EMStormOffensive extends Critical{
 
 class Sabotage extends Critical{
 	//Used by Breaching Pods to mark when Marines are trying to sabotage a system / wreck havoc.
-    public $description = "Marine are sabotaging this system"; 
-	public $repairPriority = 0;//Can't repair.'       
+    public ?string $description = "Marine are sabotaging this system"; 
+	public int|float $repairPriority = 0;//Can't repair.'       
     function __construct(int $id, int $shipid, int $systemid, string $phpclass, int|string $turn, int $turnend = 0, bool $forInfo = false, ?int $param = null){  	
     parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend, true, $param);
     }
@@ -867,8 +867,8 @@ class Sabotage extends Critical{
 
 class SabotageElite extends Critical{
 	//Used by Breaching Pods to mark when Marines are trying to sabotage a system / wreck havoc.
-    public $description = "Elite Marines are sabotaging this system"; 
-	public $repairPriority = 0;//Can't repair.'       
+    public ?string $description = "Elite Marines are sabotaging this system"; 
+	public int|float $repairPriority = 0;//Can't repair.'       
     function __construct($id, $shipid, $systemid, $phpclass, $turn, $turnend = 0, $forInfo = false, $param = null){  	
     parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend, true, $param);
     }
@@ -876,7 +876,7 @@ class SabotageElite extends Critical{
 
 class ProfileIncreased extends Critical{
 	//Used to increase ship profiles during firing, and make them easier to hit.
-    public $description = "Ship defence profile increased";      
+    public ?string $description = "Ship defence profile increased";      
     function __construct($id, $shipid, $systemid, $phpclass, $turn, $turnend = 0){  	
     parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend );
     }
@@ -884,8 +884,8 @@ class ProfileIncreased extends Critical{
 
 class CaptureShip extends Critical{
 	//Used by Breaching Pods to mark when Marines are conducting a Rescue mission for scenarios etc
-    public $description = "Marines attempting to capture this ship"; 
-	public $repairPriority = 0;//Can't repair.'       
+    public ?string $description = "Marines attempting to capture this ship"; 
+	public int|float $repairPriority = 0;//Can't repair.'       
     function __construct(int $id, int $shipid, int $systemid, string $phpclass, int|string $turn, int $turnend = 0, bool $forInfo = false, ?int $param = null){  	
     parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend, true, $param);
     }
@@ -893,8 +893,8 @@ class CaptureShip extends Critical{
 
 class CaptureShipElite extends Critical{
 	//Used by Breaching Pods to mark when Marines are conducting a Rescue mission for scenarios etc
-    public $description = "Elite marines attempting to capture this ship"; 
-	public $repairPriority = 0;//Can't repair.'       
+    public ?string $description = "Elite marines attempting to capture this ship"; 
+	public int|float $repairPriority = 0;//Can't repair.'       
     function __construct($id, $shipid, $systemid, $phpclass, $turn, $turnend = 0, $forInfo = false, $param = null){  	
     parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend, true, $param);
     }
@@ -902,8 +902,8 @@ class CaptureShipElite extends Critical{
 
 class RescueMission extends Critical{
 	//Used by Breaching Pods to mark when Marines are conducting a Rescue mission for scenarios etc
-    public $description = "Marines are conducting a rescue mission"; 
-	public $repairPriority = 0;//Can't repair.'       
+    public ?string $description = "Marines are conducting a rescue mission"; 
+	public int|float $repairPriority = 0;//Can't repair.'       
     function __construct(int $id, int $shipid, int $systemid, string $phpclass, int|string $turn, int $turnend = 0, bool $forInfo = false, ?int $param = null){  	
     parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend, true, $param);
     }
@@ -911,8 +911,8 @@ class RescueMission extends Critical{
 
 class RescueMissionElite extends Critical{
 	//Used by Breaching Pods to mark when Marines are conducting a Rescue mission for scenarios etc
-    public $description = "Marines are conducting a rescue mission"; 
-	public $repairPriority = 0;//Can't repair.'       
+    public ?string $description = "Marines are conducting a rescue mission"; 
+	public int|float $repairPriority = 0;//Can't repair.'       
     function __construct($id, $shipid, $systemid, $phpclass, $turn, $turnend = 0, $forInfo = false, $param = null){  	
     parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend, true, $param);
     }
@@ -920,8 +920,8 @@ class RescueMissionElite extends Critical{
 
 class DefenderLost extends Critical{
 	//To record when defending marines are killed.
-    public $description = "Defender lost"; 
-	public $repairPriority = 0;//Can't repair.'       
+    public ?string $description = "Defender lost"; 
+	public int|float $repairPriority = 0;//Can't repair.'       
     function __construct($id, $shipid, $systemid, $phpclass, $turn, $turnend = 0, $forInfo = false, $param = null){  	
     parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend, true, $param);
     }
@@ -929,9 +929,9 @@ class DefenderLost extends Critical{
 
 class EngineShorted extends Critical{
 	//Serious engine critical to roll for whether to offline or force full acceleration.
-    public $description = "Engine Shorted";
-    public $oneturn = true;     
-	public $repairPriority = 0;//Can't repair.'       
+    public ?string $description = "Engine Shorted";
+    public bool $oneturn = true;     
+	public int|float $repairPriority = 0;//Can't repair.'       
     function __construct(int $id, ?int $shipid, int $systemid, string $phpclass, int|string $turn, int $turnend = 0){  	
     parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend );
     }
@@ -939,8 +939,8 @@ class EngineShorted extends Critical{
 
 class ControlsStuck extends Critical{
 	//Serious engine critical to roll for whether to offline or force full acceleration.
-    public $description = "Involuntary Acceleration";  
-	public $repairPriority = 0;//Can't repair.'       
+    public ?string $description = "Involuntary Acceleration";  
+	public int|float $repairPriority = 0;//Can't repair.'       
     function __construct(int $id, ?int $shipid, int $systemid, string $phpclass, int|string $turn, int $turnend = 0){  	
     parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend );
     }
@@ -948,8 +948,8 @@ class ControlsStuck extends Critical{
 
 class DamageSystem extends Critical{
 	//Sometimes a critical effect is to actually cause damage to a system, the idea here is create a critical on that turn and then resolve the actual damage in CriticalPhaseEffects() on same turn.
-    public $description = "Damage a system";  
-	public $repairPriority = 0;//Can't repair.'       
+    public ?string $description = "Damage a system";  
+	public int|float $repairPriority = 0;//Can't repair.'       
     function __construct($id, $shipid, $systemid, $phpclass, $turn, $turnend = 0){  	
     parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turn, true );
     }
@@ -957,8 +957,8 @@ class DamageSystem extends Critical{
 
 class IncreasedRecharge1 extends Critical{
     //This one requires quite a bit of work within the weapon class to work properly, see Transverse Drive for an example.
-    public $description = "Weapon recharge increased by one turn";
-	public $repairPriority = 6;//0-9; lower = lower priority, 0 means it's irrepairable    
+    public ?string $description = "Weapon recharge increased by one turn";
+	public int|float $repairPriority = 6;//0-9; lower = lower priority, 0 means it's irrepairable    
     function __construct(int $id, int $shipid, int $systemid, string $phpclass, int|string $turn, int $turnend = 0){
 		parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend );
     }
@@ -966,24 +966,24 @@ class IncreasedRecharge1 extends Critical{
 
 class MissileLost extends Critical{
     //This one requires quite a bit of work within the weapon class to work properly, see Transverse Drive for an example.
-    public $description = "A missile was lost to damage";
-	public $repairPriority = 0;//Can't repair.'
+    public ?string $description = "A missile was lost to damage";
+	public int|float $repairPriority = 0;//Can't repair.'
     function __construct(int $id, int $shipid, int $systemid, string $phpclass, int|string $turn, int $turnend = 0){
     parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend );
     }
 }
 
 class HangarOperations extends Critical{
-    public $description = "-20 Initiative";
-    public $repairPriority = 0;
+    public ?string $description = "-20 Initiative";
+    public int|float $repairPriority = 0;
     function __construct(int $id, ?int $shipid, int $systemid, string $phpclass, int|string $turn, int|float $turnend = 0){
         parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend);
     }
 }
 
 class LaunchedThisTurn extends Critical{
-    public $description = "-50 Initiative";
-    public $repairPriority = 0;
+    public ?string $description = "-50 Initiative";
+    public int|float $repairPriority = 0;
     function __construct(int $id, ?int $shipid, ?int $systemid, string $phpclass, int|string $turn, int $turnend = 0){
         parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend);
     }
@@ -994,8 +994,8 @@ class LaunchedThisTurn extends Critical{
 //CnC by HangarOps::applyLCVLaunchCrit; the -50 is applied in BaseShip::getIniativeMod's
 //CnC crit block. Expires the following turn (turnend = launch turn + 1).
 class LCVLaunchedThisTurn extends Critical{
-    public $description = "-50 Initiative";
-    public $repairPriority = 0;
+    public ?string $description = "-50 Initiative";
+    public int|float $repairPriority = 0;
     function __construct($id, $shipid, $systemid, $phpclass, $turn, $turnend = 0){
         parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend);
     }

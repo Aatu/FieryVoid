@@ -6,11 +6,11 @@ class OffsetCoordinate
     /**
      * @var integer
      */
-    public $q;
+    public ?int $q = null;
     /**
      * @var integer
      */
-    public $r;
+    public ?int $r = null;
 
     private const NEIGHBOURS = [
         [

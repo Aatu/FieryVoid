@@ -52,7 +52,7 @@ class FighterMissions
 	/* May this flight fly a mission at all? Static facts of the hull only, so the answer never changes in a game.
 	   (R4 + the user's 2026-10-22 additions: drones, and every Marines-carrying craft.)
 	   ⚠️ No client mirror: an eligible flight always carries `fighterMission` in its payload (addForJson). */
-	public static function isEligible(BaseShip $flight): bool{
+	public static function isEligible(?BaseShip $flight): bool{
 		if (!($flight instanceof FighterFlight)) return false;
 		if ($flight instanceof Shuttle) return false;                           //default shuttles, Flyers, minesweeping shuttles
 		if (!empty($flight->remoteControl) || !empty($flight->osat) || !empty($flight->mine)) return false; //HKs, MicroSATs, mines
@@ -113,7 +113,7 @@ class FighterMissions
 	     entry dated $turn, !free  -> CHANGING: no mission effects, -60 Ini, the new mission from $turn + 1
 	     otherwise                 -> that entry's mission (and key ship, for CSP)
 	   Returns array('m' => id, 'k' => key ship id or 0, 'changing' => bool, 'to' => the mission being changed to). */
-	public static function missionOn(BaseShip $flight, int $turn): array{
+	public static function missionOn(?BaseShip $flight, int $turn): array{
 		$e = ($flight instanceof FighterFlight) ? self::latest($flight, $turn) : null;
 		if ($e === null) return array('m' => 'NONE', 'k' => 0, 'changing' => false, 'to' => null);
 		if ($e['t'] === (int)$turn && !$e['f']) return array('m' => 'NONE', 'k' => 0, 'changing' => true, 'to' => $e['m']);

@@ -13,9 +13,9 @@ class ShipSystem {
 	public int|bool|null $specialAbilityValue = null;
     public $damage = array();
     public int|float $outputMod = 0;
-    public $boostable = false;
+    public int|bool $boostable = false;
     public $boostEfficiency = null;
-    public $maxBoostLevel = null;
+    public ?int $maxBoostLevel = null;
 	//public $boostOtherPhases = array(); //To allow boosting in other Phases by listing phase numbers in this array. Not used anymore
 	public bool $preFires = false; //Denotes whether weapon fires in pre-firing phase on normal firing phase
     public $power = array();
@@ -29,7 +29,7 @@ class ShipSystem {
     public $imagePath, $iconPath;
     public $critRollMod = 0; //penalty tu critical damage roll: positive means crit is more likely, negative less likely (for this system)
     
-    protected $possibleCriticals = array();
+    protected array $possibleCriticals = array();
 
     /* ⭐ EXTRA criticals a player may AUTHOR on this system in the gamelobby, on top of
        what its own hit chart ($possibleCriticals above) can roll. A FLAT list of class
@@ -180,7 +180,7 @@ class ShipSystem {
 	protected array $individualNotes = array();
 	public $individualNotesTransfer = "";//variable for transferring individual notes from interface to server layer
 	
-	public $repairPriority = 4;//priority at which system is repaired (by self repair system); higher = sooner; 0 indicates that system cannot be repaired
+	public int|float $repairPriority = 4;//priority at which system is repaired (by self repair system); higher = sooner; 0 indicates that system cannot be repaired
 
 	/*additive: true means an UNRESTRICTED (whole-ship) Self Repair may NOT service this system - only a Self
 	Repair whose repairRestrictedTo list names it may. Used for a DEPLOYED Kirishiac Heavy Orbital (orbital,

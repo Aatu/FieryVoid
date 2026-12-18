@@ -3800,7 +3800,7 @@ class Officers{
 
 	/* How many of this officer serve on $turn - an officer bought as a count (`multi`) is one entry per craft, and isActive
 	   answers for the first only. ⚠️ MIRROR PAIR with officers.servingCount (JS). */
-	public static function servingCount(BaseShip $ship, string $id, ?int $turn = null): int{
+	public static function servingCount(?BaseShip $ship, string $id, ?int $turn = null): int{
 		if ($turn === null) $turn = TacGamedata::$currentTurn;
 		$n = 0;
 		foreach ($ship->getOfficers() as $entry){
@@ -5895,7 +5895,7 @@ class Officers{
 	   delay $delay (speed x rate, rounded up) gains on his ship - a tenth, rounded up: +1 on a delay of 1-10, +2 on 11-20 (user ruling
 	   2026-10-24) - before overthrust shortens it and Elite or Poor Crew move it (Movement::calculateTurndelay). Lost or serving. Published to
 	   every viewer as `turnDelayPenalty` (addForJson). ⚠️ MIRROR PAIR with shipManager.movement.getQuartermasterTurnDelay (JS). */
-	public static function turnDelayPenalty(BaseShip $ship, int|float $delay): int{
+	public static function turnDelayPenalty(?BaseShip $ship, int|float $delay): int{
 		if (!TacGamedata::$officersPresent || $delay <= 0 || self::quartermasterIndex($ship) === null) return 0;
 		return intdiv((int)$delay * self::QM_TURN_DELAY_PCT + 99, 100);
 	}

@@ -2,23 +2,23 @@
     
     class InterceptorMkI extends Weapon implements DefensiveSystem{
 
-        public $trailColor = array(30, 170, 255);
+        public array $trailColor = array(30, 170, 255);
         
         public $name = "interceptorMkI";
         public $displayName = "Interceptor I";
-        public $animation = "trail";
+        public string $animation = "trail";
         public $iconPath = "interceptor.png";
-        public $animationColor = array(30, 170, 255);
+        public array $animationColor = array(30, 170, 255);
         //public $animationExplosionScale = 0.15;
         public $priority = 4;
 
-        public $animationWidth = 1;
+        public int|float $animationWidth = 1;
             
         public $intercept = 3;
              
         public $loadingtime = 1;
   
-        public $rangePenalty = 2;
+        public int|float $rangePenalty = 2;
         public $fireControl = array(null, null, null); // fighters, <mediums, <capitals 
         
         public $output = 3;
@@ -26,12 +26,12 @@
         public int|float|string $tohitPenalty = 0;
         public int|float|string $damagePenalty = 0;
 
-        public $damageType = "Standard"; 
-        public $weaponClass = "Particle";
+        public string $damageType = "Standard"; 
+        public string $weaponClass = "Particle";
 
-	    public $boostable = true;
+	    public int|bool $boostable = true;
 	    public $boostEfficiency = 0;
-	    public $maxBoostLevel = 1;
+	    public ?int $maxBoostLevel = 1;
 		protected bool $canShootMines = true; //marker to let weapons that normally can't shoot MCVs to shoot mines.
 		public bool $onMine = false;
     
@@ -183,26 +183,26 @@
 
 
     class GuardianArray extends Weapon{
-        public $trailColor = array(30, 170, 255);
+        public array $trailColor = array(30, 170, 255);
         
         public $name = "guardianArray";
         public $displayName = "Guardian Array";
-        public $animation = "bolt"; //originally Laser, but bolt seems more appropriate
-        public $animationColor = array(30, 170, 255);
+        public string $animation = "bolt"; //originally Laser, but bolt seems more appropriate
+        public array $animationColor = array(30, 170, 255);
         //public $animationExplosionScale = 0.15;
         public $priority = 4;
             
         public $intercept = 3;
              
-        public $freeintercept = true;
+        public bool $freeintercept = true;
         public $loadingtime = 1;
   
         
-        public $rangePenalty = 3;
+        public int|float $rangePenalty = 3;
         public $fireControl = array(8, null, null); // fighters, <mediums, <capitals 
 
-        public $damageType = "Standard";
-        public $weaponClass = "Particle";
+        public string $damageType = "Standard";
+        public string $weaponClass = "Particle";
 		protected bool $canShootMines = true; //marker to let weapons that normally can't shoot MCVs to shoot mines.        
         
         function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
@@ -240,21 +240,21 @@
 
     class SentinelPointDefense extends GuardianArray{
 
-        public $trailColor = array(30, 170, 255);
+        public array $trailColor = array(30, 170, 255);
         
         public $name = "sentinelPointDefense";
         public $displayName = "Sentinel Point Defense";
-        public $animation = "laser";
-        public $animationColor = array(30, 170, 255);
-        public $animationExplosionScale = 0.15; //irrelevant with no offensive mode...
+        public string $animation = "laser";
+        public array $animationColor = array(30, 170, 255);
+        public int|float $animationExplosionScale = 0.15; //irrelevant with no offensive mode...
 
             
         public $intercept = 3;
              
-        public $freeintercept = true;
+        public bool $freeintercept = true;
         public $loadingtime = 1;
 
-        public $rangePenalty = 6;
+        public int|float $rangePenalty = 6;
         public $fireControl = array(null, null, null); // fighters, <mediums, <capitals 
 		protected bool $canShootMines = true; //marker to let weapons that normally can't shoot MCVs to shoot mines.   		
 
@@ -281,9 +281,9 @@
         public $displayName = "Particle Impeder";
         public $iconPath = "particleImpeder.png";
 	    
-        public $animation = "laser";
-        public $animationColor = array(160, 160, 160);
-        public $animationExplosionScale = 0.15; //irrelevant with no offensive mode...
+        public string $animation = "laser";
+        public array $animationColor = array(160, 160, 160);
+        public int|float $animationExplosionScale = 0.15; //irrelevant with no offensive mode...
 	    
 	    
         public $priority = 1; //will never fire anyway except defensively, purely a defensive system
@@ -292,25 +292,25 @@
              
         public $loadingtime = 1;
   
-        public $rangePenalty = 2; //irrelevant
+        public int|float $rangePenalty = 2; //irrelevant
         public $fireControl = array(null, null, null); // fighters, <mediums, <capitals 
         
         public $output = 0;
 	
         
-        public $boostable = true; //can be boosted for additional effect
+        public int|bool $boostable = true; //can be boosted for additional effect
 	    public $boostEfficiency = 0; //cost to boost by 1 - FREE (it will impact EW instead)
-        public $maxBoostLevel = 20; //maximum boost allowed - just technical limitation, rules dont set any maximum; 20 seems close enough to "unlimited" :)
-        public $canInterceptUninterceptable = true; //can intercept weapons that are normally uninterceptable
+        public ?int $maxBoostLevel = 20; //maximum boost allowed - just technical limitation, rules dont set any maximum; 20 seems close enough to "unlimited" :)
+        public bool $canInterceptUninterceptable = true; //can intercept weapons that are normally uninterceptable
         
         public int|float|string $tohitPenalty = 0;
         public int|float|string $damagePenalty = 0;
-        public $damageType = "Standard"; 
-        public $weaponClass = "Particle";
+        public string $damageType = "Standard"; 
+        public string $weaponClass = "Particle";
         
     	protected bool $ewBoosted = true;          
         
-     	protected $possibleCriticals = array( //different than usual B5Wars weapon - simplification
+     	protected array $possibleCriticals = array( //different than usual B5Wars weapon - simplification
             16=>"ForcedOfflineOneTurn"
 	);
 	    
@@ -401,15 +401,15 @@
 
 
     class EMWaveDisruptor extends Weapon{
-        public $trailColor = array(30, 170, 255);        
+        public array $trailColor = array(30, 170, 255);        
         public $name = "eMWaveDisruptor";
         public $displayName = "EM-Wave Disruptor";
-        public $animation = "laser";
-        public $animationColor = array(30, 170, 255);
-        public $animationExplosionScale = 0.15;
-        public $animationWidth = 1;
-        public $animationWidth2 = 0;
-        public $boostable = true; //no limit to number of boosts; +1 shot ber boost. Originally can combine 2 shots for -6 interception (and no further than that), in FV there are no special rules regarding this (eg. may use as many as desired but is affected by degradation as normal)
+        public string $animation = "laser";
+        public array $animationColor = array(30, 170, 255);
+        public int|float $animationExplosionScale = 0.15;
+        public int|float $animationWidth = 1;
+        public int|float $animationWidth2 = 0;
+        public int|bool $boostable = true; //no limit to number of boosts; +1 shot ber boost. Originally can combine 2 shots for -6 interception (and no further than that), in FV there are no special rules regarding this (eg. may use as many as desired but is affected by degradation as normal)
         public $boostEfficiency = 4;            
         public $intercept = 3;
         public $loadingtime = 1;
@@ -417,11 +417,11 @@
 		public $iconPath = "emWaveDisruptor.png";
 		public $priority = 2; //important for AF fire only, but priority 2 stays 2
         
-        public $rangePenalty = 2;
+        public int|float $rangePenalty = 2;
         public $fireControl = array(4, null, null); // fighters, <mediums, <capitals 
 
-    public $damageType = "Standard"; 
-    public $weaponClass = "Electromagnetic";
+    public string $damageType = "Standard"; 
+    public string $weaponClass = "Electromagnetic";
         
         function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -483,24 +483,24 @@
         public $displayName = "Interdictor";
 		public $iconPath = "Interdictor.png";
 
-        public $freeintercept = true; //can intercept fire directed at different unit
-        public $freeinterceptspecial = true; //has own custom routine for deciding whether third party interception is legal
+        public bool $freeintercept = true; //can intercept fire directed at different unit
+        public bool $freeinterceptspecial = true; //has own custom routine for deciding whether third party interception is legal
 
         public $loadingtime = 1;
         public $priority = 1; //will never fire anyway except defensively, purely a defensive system
-		public $autoFireOnly = true; //this weapon cannot be fired by player
+		public bool $autoFireOnly = true; //this weapon cannot be fired by player
 
-        public $rangePenalty = 2; //irrelevant
+        public int|float $rangePenalty = 2; //irrelevant
         public $fireControl = array(null, null, null); // fighters, <mediums, <capitals
 
 		public $firingMode = 'Intercept'; //firing mode - just a name essentially
-		public $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
-    	public $weaponClass = "Particle"; //not important really
+		public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
+    	public string $weaponClass = "Particle"; //not important really
         
         public $intercept = 4;
 		protected static $alreadyIntercepted = array(); //Only one Interdictor can intercept any shot, including ballistics.
 
-     	protected $possibleCriticals = array( //different than usual B5Wars weapon
+     	protected array $possibleCriticals = array( //different than usual B5Wars weapon
             16=>"ForcedOfflineOneTurn"
 		);
 
@@ -576,19 +576,19 @@
         public $displayName = "Light Interdictor";
 		public $iconPath = "Interdictor.png";
 
-        public $freeintercept = true; //can intercept fire directed at different unit
-        public $freeinterceptspecial = true; //has own custom routine for deciding whether third party interception is legal
+        public bool $freeintercept = true; //can intercept fire directed at different unit
+        public bool $freeinterceptspecial = true; //has own custom routine for deciding whether third party interception is legal
 
         public $loadingtime = 1;
         public $priority = 1; //will never fire anyway except defensively, purely a defensive system
-		public $autoFireOnly = true; //this weapon cannot be fired by player
+		public bool $autoFireOnly = true; //this weapon cannot be fired by player
 
-        public $rangePenalty = 2; //irrelevant
+        public int|float $rangePenalty = 2; //irrelevant
         public $fireControl = array(null, null, null); // fighters, <mediums, <capitals
 
 		public $firingMode = 'Intercept'; //firing mode - just a name essentially
-		public $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
-    	public $weaponClass = "Particle"; //not important really
+		public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
+    	public string $weaponClass = "Particle"; //not important really
         
         public $intercept = 3;
         
@@ -698,10 +698,10 @@ class FtrShield extends Shield implements DefensiveSystem{
     public $name = "FtrShield";
     public $displayName = "Shield";
     public $iconPath = "shield.png";
-    public $boostable = false;
-    public $baseOutput = 0; //base output, before boost
+    public int|bool $boostable = false;
+    public int|float|string $baseOutput = 0; //base output, before boost
 		
- 	protected $possibleCriticals = array( //irrelevant for fighter system
+ 	protected array $possibleCriticals = array( //irrelevant for fighter system
             16=>"OutputReduced1"
 	);
 	
@@ -869,14 +869,14 @@ class ThirdspaceShield extends Shield implements DefensiveSystem { //defensive v
 		public bool $isTargetable = false; //cannot be targeted ever!
 	    public $iconPath = "ThirdspaceShieldF.png"; //overridden anyway - to indicate proper direction
 	    
-		protected $possibleCriticals = array(); //no criticals possible
+		protected array $possibleCriticals = array(); //no criticals possible
 		
 		//Shield Projections cannot be repaired at all!
-		public $repairPriority = 0;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
+		public int|float $repairPriority = 0;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
 		
 		protected bool $doCountForCombatValue = false;//To ignore projection for combat value calculations
-		public $baseRating = 0; //effective rating; lowered by phasing crits in onConstructed()
-		public $blueprintRating = 0; //original rating from the blueprint, before any phasing reduction
+		public int|float $baseRating = 0; //effective rating; lowered by phasing crits in onConstructed()
+		public int $blueprintRating = 0; //original rating from the blueprint, before any phasing reduction
 		public $changeThisTurn = 0;	//When shields moved around, change it tracked here to be made into Damage Entry.
 		public int|float $currentHealth = 0; //Value for front-end when moving shield power around.
 		public int|string $side = '';//Required for prioritising a shield using Generator Presets.
@@ -1177,22 +1177,22 @@ class ThoughtShield extends Shield implements DefensiveSystem {
 		public bool $isTargetable = false; //cannot be targeted ever!
 	    public $iconPath = "ThirdspaceShieldF.png"; //overridden anyway - to indicate proper direction
 	    
-		protected $possibleCriticals = array(); //no criticals possible
+		protected array $possibleCriticals = array(); //no criticals possible
 		
 		//Shield Projections cannot be repaired at all!
-		public $repairPriority = 0;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
+		public int|float $repairPriority = 0;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
 		
 		protected bool $doCountForCombatValue = false;//To ignore projection for combat value calculations
 		
 		public $changeThisTurn = 0;	//When shields moved around, change it tracked here to be made into Damage Entry.	
 		public int|float $currentHealth = 0; //Value for front-end when moving shield power around.
 		public int|string $side = '';//Required for prioritising a shield using Generator Presets.
-		public $baseRating = 0; //Will be set when contructed.
+		public int|float $baseRating = 0; //Will be set when contructed.
 		public int|float|string $defenceMod = 0;	//To allow shield to be reinfored and act as an EM shield as well.
 		protected bool $survivesStructureDestruction = true;	
 	    
-		public $blueprintRating = 0;     //original rating from the blueprint, before any phasing reduction
-		public $blueprintMaxhealth = 0;  //original max capacity from the blueprint, before any phasing reduction
+		public int $blueprintRating = 0;     //original rating from the blueprint, before any phasing reduction
+		public int $blueprintMaxhealth = 0;  //original max capacity from the blueprint, before any phasing reduction
 
 	    function __construct(int|array $armor, int|float $startHealth, int|float $rating, int $startArc, int $endArc, string $side = 'F'){ //parameters: $armor, $startHealth, $Rating, $arc from/to - F/A/L/R suggests whether to use left or right graphics
 			$this->iconPath = 'ThirdspaceShield' . $side . '.png';

@@ -3,7 +3,7 @@
 class SimultaneousMovementRule implements JsonSerializable {
 
     private array $categories = [];
-    private $numberOfCategories = 0;
+    private int $numberOfCategories = 0;
     
     //Initiative range being split into segments - anything below minimum will go to the first segment, above maximum to the last one
     private int $iniRangeMin = -20; //-20 - covers Enormous units, as well as those with some Ini penalty, still within range (so Capitals - Ini 0 - will have lowered chance of going into first segment, unless they slow down)

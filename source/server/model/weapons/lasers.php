@@ -3,11 +3,11 @@
     class Raking extends Weapon{
         public $raking = 10; //rake size
         public $priority = 8;
-        public $damageType = "Raking"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
-        public $weaponClass = "Laser"; //MANDATORY (first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!
+        public string $damageType = "Raking"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
+        public string $weaponClass = "Laser"; //MANDATORY (first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!
         //public $animationExplosionScale = 0.5; //appropriate for heavy Raking weapons
         
-        public $firingModes = array( 1 => "Raking");
+        public array $firingModes = array( 1 => "Raking");
         
         function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -25,7 +25,7 @@
     
 
     class Laser extends Raking{
-        public $uninterceptable = true;
+        public bool $uninterceptable = true;
 				
 		public function setSystemDataWindow(int|string $turn): void{
 			parent::setSystemDataWindow($turn);
@@ -47,24 +47,24 @@
     class HeavyLaser extends Laser{
         public $name = "heavyLaser";
         public $displayName = "Heavy Laser";
-        public $animation = "laser";
-        public $animationColor = array(230, 0, 0);
+        public string $animation = "laser";
+        public array $animationColor = array(230, 0, 0);
         //public $animationExplosionScale = 0.5;
         //public $animationWidth = 4;
         //public $animationWidth2 = 0.2;
 
         public $loadingtime = 4;
         public bool $overloadable = true;
-        public $extraoverloadshots = 2;
+        public int $extraoverloadshots = 2;
 
         public $raking = 10;
         public $priority = 7;
         
-        public $rangePenalty = 0.33;
+        public int|float $rangePenalty = 0.33;
         public $fireControl = array(-4, 2, 3); // fighters, <mediums, <capitals 
 
-        private $sustainedTarget = array(); //To track for next turn which ship was fired at in Sustained Mode and whether it was hit.
-        private $sustainedSystemsHit = array(); //For tracking systems that were hit and how much armour they should be reduced by following turn if hit again.         
+        private array $sustainedTarget = array(); //To track for next turn which ship was fired at in Sustained Mode and whether it was hit.
+        private array $sustainedSystemsHit = array(); //For tracking systems that were hit and how much armour they should be reduced by following turn if hit again.         
     
         function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -252,9 +252,9 @@
     class MediumLaser extends Laser{        
         public $name = "mediumLaser";
         public $displayName = "Medium Laser";
-        public $animation = "laser";
+        public string $animation = "laser";
         //public $animationColor = array(255, 79, 15);
-        public $animationColor = array(179, 45, 0); //same as Heavy Laser
+        public array $animationColor = array(179, 45, 0); //same as Heavy Laser
         //public $animationExplosionScale = 0.4;
         //public $animationWidth = 3;
         //public $animationWidth2 = 0.3;
@@ -264,7 +264,7 @@
         
         public $raking = 10;
         
-        public $rangePenalty = 0.5;
+        public int|float $rangePenalty = 0.5;
         public $fireControl = array(-3, 2, 3); // fighters, <mediums, <capitals 
     
         function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
@@ -280,9 +280,9 @@
     class LightLaser extends Laser{
         public $name = "lightLaser";
         public $displayName = "Light Laser";
-        public $animation = "laser";
+        public string $animation = "laser";
         //public $animationColor = array(255, 79, 15);
-        public $animationColor = array(179, 45, 0);  //same as heavy laser
+        public array $animationColor = array(179, 45, 0);  //same as heavy laser
         //public $animationExplosionScale = 0.3;
         //public $animationWidth = 2;
         //public $animationWidth2 = 0.2;
@@ -292,7 +292,7 @@
         
         public $raking = 10;
 
-        public $rangePenalty = 1;
+        public int|float $rangePenalty = 1;
         public $fireControl = array(-2, 1, 2); // fighters, <mediums, <capitals 
     
         function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
@@ -308,8 +308,8 @@
     class BattleLaser extends Laser{
         public $name = "battleLaser";
         public $displayName = "Battle Laser";
-        public $animation = "laser";
-        public $animationColor = array(255, 58, 31);
+        public string $animation = "laser";
+        public array $animationColor = array(255, 58, 31);
 
         public array $startArcArray = array(); 
         public array $endArcArray = array();        
@@ -323,21 +323,21 @@
 
         public $raking = 10;
         public $priority = 7;
-        public $priorityArray = array(1=>7, 2=>2); //Piercing shots go early, to do damage while sections aren't detroyed yet!
+        public array $priorityArray = array(1=>7, 2=>2); //Piercing shots go early, to do damage while sections aren't detroyed yet!
         
-        public $firingModes = array(
+        public array $firingModes = array(
             1 => "Raking",
             2 => "Piercing"
         );
         
-        public $damageTypeArray=array(1=>'Raking', 2=>'Piercing');
+        public array $damageTypeArray=array(1=>'Raking', 2=>'Piercing');
         //public $damageType = $this->damageTypeArray[1]; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
-        public $weaponClass = "Laser"; //MANDATORY (first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!
+        public string $weaponClass = "Laser"; //MANDATORY (first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!
         
         
         
                 
-        public $rangePenalty = 0.25; //-1/4 hexes
+        public int|float $rangePenalty = 0.25; //-1/4 hexes
 		public $fireControl = array(-3, 3, 4);
         public $fireControlArray = array( 1=>array(-3, 3, 4), 2=>array(null,-1,0) ); //Raking and Piercing mode
     
@@ -386,8 +386,8 @@
     class AssaultLaser extends Laser{
         public $name = "assaultLaser";
         public $displayName = "Assault Laser";
-        public $animation = "laser";
-        public $animationColor = array(255, 58, 31);//same as Battle Laser
+        public string $animation = "laser";
+        public array $animationColor = array(255, 58, 31);//same as Battle Laser
         //public $animationExplosionScale = 0.3;
         //public $animationWidth = 3;
         //public $animationWidth2 = 0.35;
@@ -395,7 +395,7 @@
         
         public $loadingtime = 2;
                 
-        public $rangePenalty = 0.33;
+        public int|float $rangePenalty = 0.33;
         public $fireControl = array(-4, 3, 3); // fighters, <mediums, <capitals 
     
         function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
@@ -411,13 +411,13 @@
     class HvyAssaultLaser extends Laser{        
         public $name = "HvyAssaultLaser";
         public $displayName = "Heavy Assault Laser";
-        public $animation = "laser";
-        public $animationColor = array(255, 58, 31);//same as Assault Laser
-        public $animationExplosionScale = 0.35;
+        public string $animation = "laser";
+        public array $animationColor = array(255, 58, 31);//same as Assault Laser
+        public int|float $animationExplosionScale = 0.35;
         
         public $loadingtime = 3;
         
-        public $rangePenalty = 0.33;
+        public int|float $rangePenalty = 0.33;
         public $fireControl = array(-4, 3, 3); // fighters, <mediums, <capitals 
     
         function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
@@ -441,16 +441,16 @@
     class AdvancedAssaultLaser extends Laser{        
         public $name = "advancedAssaultLaser";
         public $displayName = "Advanced Assault Laser";
-        public $animation = "laser";
-        public $animationColor = array(255, 58, 31);//same as Assault Laser
+        public string $animation = "laser";
+        public array $animationColor = array(255, 58, 31);//same as Assault Laser
         //public $animationColor = array(255, 11, 115);
         //public $animationWidth = 4;
         //public $animationWidth2 = 0.4;
-        public $animationExplosionScale = 0.35;
+        public int|float $animationExplosionScale = 0.35;
         
         public $loadingtime = 2;
         
-        public $rangePenalty = 0.33;
+        public int|float $rangePenalty = 0.33;
         public $fireControl = array(-3, 4, 4); // fighters, <mediums, <capitals 
     
         function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
@@ -466,8 +466,8 @@
     class NeutronLaser extends Laser{
             public $name = "neutronLaser";
             public $displayName = "Neutron Laser";
-            public $animation = "laser";
-            public $animationColor = array(175, 225, 175);
+            public string $animation = "laser";
+            public array $animationColor = array(175, 225, 175);
             //public $animationWidth = 4;
             //public $animationWidth2 = 0.4;
             //public $animationExplosionScale = 0.5;
@@ -476,23 +476,23 @@
             public bool $overloadable = true;
 
             public $priority = 7;
-            public $priorityArray = array(1=>7, 2=>2); //Piercing shots go early, to do damage while sections aren't detroyed yet!
+            public array $priorityArray = array(1=>7, 2=>2); //Piercing shots go early, to do damage while sections aren't detroyed yet!
 
-            public $firingModes = array(
+            public array $firingModes = array(
                 1 => "Raking",
                 2 => "Piercing"
             );
         
-            public $damageTypeArray=array(1=>'Raking', 2=>'Piercing');
+            public array $damageTypeArray=array(1=>'Raking', 2=>'Piercing');
             public $fireControlArray = array( 1=>array(1, 4, 4), 2=>array(null,0,0) ); //Raking and Piercing mode
         
-            public $extraoverloadshots = 2;        
+            public int $extraoverloadshots = 2;        
             public array $extraoverloadshotsArray = array(1=>2, 2=>0); //extra shots from overload are relevant only for Raking mode!
 
-            public $rangePenalty = 0.25;
+            public int|float $rangePenalty = 0.25;
 
-            private $sustainedTarget = array(); //To track for next turn which ship was fired at in Sustained Mode and whether it was hit.
-            private $sustainedSystemsHit = array(); //For tracking systems that were hit and how much armour they should be reduced by following turn if hit again.             
+            private array $sustainedTarget = array(); //To track for next turn which ship was fired at in Sustained Mode and whether it was hit.
+            private array $sustainedSystemsHit = array(); //For tracking systems that were hit and how much armour they should be reduced by following turn if hit again.             
 
             function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
                 parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -684,8 +684,8 @@
         public $name = "improvedNeutronLaser";
         public $displayName = "Improved Neutron Laser";
         public $iconPath = "neutronLaser.png";
-        public $animation = "laser";
-        public $animationColor = array(175, 225, 175);
+        public string $animation = "laser";
+        public array $animationColor = array(175, 225, 175);
         //public $animationWidth = 5;
         //public $animationWidth2 = 0.5;
         //public $animationExplosionScale = 0.5;
@@ -693,23 +693,23 @@
         public $loadingtime = 3;
         public bool $overloadable = true;
         public $priority = 7;
-        public $priorityArray = array(1=>7, 2=>2); //Piercing shots go early, to do damage while sections aren't detroyed yet!
+        public array $priorityArray = array(1=>7, 2=>2); //Piercing shots go early, to do damage while sections aren't detroyed yet!
 
-        private $sustainedTarget = array(); //To track for next turn which ship was fired at in Sustained Mode and whether it was hit.
-        private $sustainedSystemsHit = array(); //For tracking systems that were hit and how much armour they should be reduced by following turn if hit again. 
+        private array $sustainedTarget = array(); //To track for next turn which ship was fired at in Sustained Mode and whether it was hit.
+        private array $sustainedSystemsHit = array(); //For tracking systems that were hit and how much armour they should be reduced by following turn if hit again. 
 
-            public $firingModes = array(
+            public array $firingModes = array(
                 1 => "Raking",
                 2 => "Piercing"
             );
         
-        public $damageTypeArray=array(1=>'Raking', 2=>'Piercing');
+        public array $damageTypeArray=array(1=>'Raking', 2=>'Piercing');
         public $fireControlArray = array( 1=>array(1, 4, 5), 2=>array(null,0,1) ); //Raking and Piercing mode
         
-        public $extraoverloadshots = 3; //3 turns firing in sustained mode.       
+        public int $extraoverloadshots = 3; //3 turns firing in sustained mode.       
         public array $extraoverloadshotsArray = array(1=>3, 2=>0); //extra shots from overload are relevant only for Raking mode!
 
-        public $rangePenalty = 0.25;
+        public int|float $rangePenalty = 0.25;
 
         function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -902,32 +902,32 @@
     class PowerLaser extends NeutronLaser{
             public $name = "PowerLaser";
             public $displayName = "Power Laser";
-            public $animation = "laser";
-            public $animationColor = array(255, 255, 0);
+            public string $animation = "laser";
+            public array $animationColor = array(255, 255, 0);
 
             public $loadingtime = 2;
             public $raking = 15;
 
             public $priority = 7;
-            public $priorityArray = array(1=>7, 2=>2); //Piercing shots go early, to do damage while sections aren't detroyed yet!
+            public array $priorityArray = array(1=>7, 2=>2); //Piercing shots go early, to do damage while sections aren't detroyed yet!
 
-            public $firingModes = array(
+            public array $firingModes = array(
                 1 => "Raking",
                 2 => "Piercing"
             );
         
-            public $damageTypeArray=array(1=>'Raking', 2=>'Piercing');
+            public array $damageTypeArray=array(1=>'Raking', 2=>'Piercing');
             public $fireControlArray = array( 1=>array(4, 5, 6), 2=>array(null,1,2) ); //Raking and Piercing mode
         
-            public $rangePenalty = 0.25;
+            public int|float $rangePenalty = 0.25;
 
             public bool $overloadable = true;
         
-            public $extraoverloadshots = 2;        
+            public int $extraoverloadshots = 2;        
             public array $extraoverloadshotsArray = array(1=>2, 2=>0); //extra shots from overload are relevant only for Raking mode!
 
-            private $sustainedTarget = array(); //To track for next turn which ship was fired at in Sustained Mode and whether it was hit.
-            private $sustainedSystemsHit = array(); //For tracking systems that were hit and how much armour they should be reduced by following turn if hit again.             
+            private array $sustainedTarget = array(); //To track for next turn which ship was fired at in Sustained Mode and whether it was hit.
+            private array $sustainedSystemsHit = array(); //For tracking systems that were hit and how much armour they should be reduced by following turn if hit again.             
            
 
             function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
@@ -959,23 +959,23 @@
     class MedPowerLaser extends NeutronLaser{
             public $name = "MedPowerLaser";
             public $displayName = "Medium Power Laser";
-            public $animation = "laser";
-            public $animationColor = array(255, 255, 0);
+            public string $animation = "laser";
+            public array $animationColor = array(255, 255, 0);
 
             public $loadingtime = 2;
             public $raking = 15;
             public $priority = 5;
-            public $priorityArray = array(1=>5, 2=>2); //Piercing shots go early, to do damage while sections aren't detroyed yet!
+            public array $priorityArray = array(1=>5, 2=>2); //Piercing shots go early, to do damage while sections aren't detroyed yet!
 
-            public $firingModes = array(
+            public array $firingModes = array(
                 1 => "Raking",
                 2 => "Piercing"
             );
         
-            public $damageTypeArray=array(1=>'Raking', 2=>'Piercing');
+            public array $damageTypeArray=array(1=>'Raking', 2=>'Piercing');
             public $fireControlArray = array( 1=>array(3, 4, 5), 2=>array(null,0,1) ); //Raking and Piercing mode
         
-            public $rangePenalty = 0.25;
+            public int|float $rangePenalty = 0.25;
            
 
             function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
@@ -1008,28 +1008,28 @@
 
         public $name = "laserLance";
         public $displayName = "Laser Lance";
-        public $animation = "laser";
-        public $animationColor = array(220, 100, 11);
+        public string $animation = "laser";
+        public array $animationColor = array(220, 100, 11);
         //public $animationWidth = 3;
         // public $animationWidth2 = 0.3;
         //public $animationExplosionScale = 0.35;
         public $priority = 8;
-        public $priorityArray = array(1=>8, 2=>2); //Piercing shots go early, to do damage while sections aren't detroyed yet!
+        public array $priorityArray = array(1=>8, 2=>2); //Piercing shots go early, to do damage while sections aren't detroyed yet!
 
         public $loadingtime = 3;
         public bool $overloadable = false;
 
         public $raking = 10;
 
-            public $firingModes = array(
+            public array $firingModes = array(
                 1 => "Raking",
                 2 => "Piercing"
             );
         
-            public $damageTypeArray=array(1=>'Raking', 2=>'Piercing');
+            public array $damageTypeArray=array(1=>'Raking', 2=>'Piercing');
             public $fireControlArray = array( 1=>array(-5, 3, 3), 2=>array(null,-1,-1) ); //Raking and Piercing mode
 
-        public $rangePenalty = 0.5;
+        public int|float $rangePenalty = 0.5;
         //public $fireControl = array(-5, 3, 3); // fighters, <mediums, <capitals
 
         function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
@@ -1045,7 +1045,7 @@
     class HeavyLaserLance extends LaserLance{
         public $name = "heavyLaserLance";
         public $displayName = "Heavy Laser Lance";
-        public $animationColor = array(220, 100, 11);
+        public array $animationColor = array(220, 100, 11);
         //public $animationWidth = 4;
         //public $animationWidth2 = 0.6;
         //public $animationExplosionScale = 0.45;
@@ -1053,17 +1053,17 @@
         public $loadingtime = 4;
 
         public $priority = 7;
-        public $priorityArray = array(1=>7, 2=>2); //Piercing shots go early, to do damage while sections aren't detroyed yet!
+        public array $priorityArray = array(1=>7, 2=>2); //Piercing shots go early, to do damage while sections aren't detroyed yet!
 
-            public $firingModes = array(
+            public array $firingModes = array(
                 1 => "Raking",
                 2 => "Piercing"
             );
         
-            public $damageTypeArray=array(1=>'Raking', 2=>'Piercing');
+            public array $damageTypeArray=array(1=>'Raking', 2=>'Piercing');
             public $fireControlArray = array( 1=>array(-5, 3, 3), 2=>array(null,-1,-1) ); //Raking and Piercing mode
 
-        public $rangePenalty = 0.5;
+        public int|float $rangePenalty = 0.5;
         //public $fireControl = array(-5, 3, 3); // fighters, <mediums, <capitals
 
         function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
@@ -1080,9 +1080,9 @@
     class TacLaser extends Laser{
         public $name = "tacLaser";
         public $displayName = "Tactical Laser";
-        public $animation = "laser";
+        public string $animation = "laser";
         //public $animationColor = array(220, 60, 120);
-        public $animationColor = array(235, 30, 30); //let's make it similar to Battle Laser but less intense
+        public array $animationColor = array(235, 30, 30); //let's make it similar to Battle Laser but less intense
         //public $animationWidth = 3;
         //public $animationWidth2 = 0.2;
         //public $animationExplosionScale = 0.25;
@@ -1092,7 +1092,7 @@
 
         public $raking = 10;
 
-        public $rangePenalty = 0.5;
+        public int|float $rangePenalty = 0.5;
         public $fireControl = array(-5, 1, 2); // fighters, <mediums, <capitals
 
         function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
@@ -1112,18 +1112,18 @@ class CustomStrikeLaser extends Weapon{
 	    public $iconPath = "customStrikeLaser.png";
 		
         //public $animation = "laser";
-		public $animation = "bolt";//a bolt, not a beam
-        public $animationColor = array(255, 30, 30);
+		public string $animation = "bolt";//a bolt, not a beam
+        public array $animationColor = array(255, 30, 30);
         //public $animationExplosionScale = 0.4;
 		
         public $fireControl = array(0, 2, 2); // fighters, <mediums, <capitals
         public $priority = 6; //heavy Standard weapon    
         public $loadingtime = 3;
-        public $rangePenalty = 0.5; //-1/2 hexes
+        public int|float $rangePenalty = 0.5; //-1/2 hexes
 		
-        public $uninterceptable = true;
-	    public $damageType = 'Standard'; 
-    	public $weaponClass = "Laser"; 
+        public bool $uninterceptable = true;
+	    public string $damageType = 'Standard'; 
+    	public string $weaponClass = "Laser"; 
 
 
         function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc)
@@ -1160,9 +1160,9 @@ class CustomStrikeLaser extends Weapon{
     class ImperialLaser extends Laser{
         public $name = "imperialLaser";
         public $displayName = "Imperial Laser";
-        public $animation = "laser";
+        public string $animation = "laser";
         //public $animationColor = array(172, 0, 230);		
-        public $animationColor = array(235, 30, 30); //let's make it similar to Battle Laser but less intense
+        public array $animationColor = array(235, 30, 30); //let's make it similar to Battle Laser but less intense
         //public $animationExplosionScale = 0.45;
         //public $animationWidth = 5;
         //public $animationWidth2 = 0.5;
@@ -1173,7 +1173,7 @@ class CustomStrikeLaser extends Weapon{
 
         public $raking = 10;
 
-        public $rangePenalty = 0.33;
+        public int|float $rangePenalty = 0.33;
         public $fireControl = array(-5, 2, 3); // fighters, <mediums, <capitals
 
         function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
@@ -1193,24 +1193,24 @@ class CustomStrikeLaser extends Weapon{
         public $displayName = "Blast Laser";
         public $iconPath = "improvedBlastLaser.png"; //can have the same icon all right
 		
-        public $animationColor = array(255, 50, 50);
-        public $animation = "bolt"; //a bolt, not beam
+        public array $animationColor = array(255, 50, 50);
+        public string $animation = "bolt"; //a bolt, not beam
         //public $animationExplosionScale = 0.5;
         //public $projectilespeed = 17;
         //public $animationWidth = 25;
         //public $trailLength = 25;
         public $priority = 6; //heavy Standard weapons
 		
-		public $noPrimaryHits = true;//cannot penetrate to PRIMARY on outer hits
+		public bool $noPrimaryHits = true;//cannot penetrate to PRIMARY on outer hits
         public $loadingtime = 3;
 
-        public $rangePenalty = 0.33; //-1/3 hexes
+        public int|float $rangePenalty = 0.33; //-1/3 hexes
         public $fireControl = array(0, 2, 4); // fighters, <mediums, <capitals
 
-        public $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
-        public $weaponClass = "Laser";		
+        public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
+        public string $weaponClass = "Laser";		
 		
-        public $uninterceptable = true;
+        public bool $uninterceptable = true;
         
         
 
@@ -1238,8 +1238,8 @@ class CustomStrikeLaser extends Weapon{
         public $displayName = "Improved Blast Laser";
         public $iconPath = "improvedBlastLaser.png";
 		
-        public $animationColor = array(255, 50, 50);
-        public $animation = "beam"; //a bolt, not beam
+        public array $animationColor = array(255, 50, 50);
+        public string $animation = "beam"; //a bolt, not beam
         //public $animationExplosionScale = 0.6;
         //public $projectilespeed = 17;
         //public $animationWidth = 30;
@@ -1247,17 +1247,17 @@ class CustomStrikeLaser extends Weapon{
 		
         public $priority = 6; //heavy Standard weapons
 		
-		public $noPrimaryHits = true;//cannot penetrate to PRIMARY on outer hits
+		public bool $noPrimaryHits = true;//cannot penetrate to PRIMARY on outer hits
         public $loadingtime = 3;
 
 
-        public $rangePenalty = 0.33;
+        public int|float $rangePenalty = 0.33;
         public $fireControl = array(-1, 3, 5); // fighters, <mediums, <capitals
 
-        public $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
-        public $weaponClass = "Laser";
+        public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
+        public string $weaponClass = "Laser";
         
-        public $uninterceptable = true;
+        public bool $uninterceptable = true;
         
 
         function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
@@ -1287,8 +1287,8 @@ class CustomStrikeLaser extends Weapon{
         public $displayName = "Combat Laser";        
 	    public $iconPath = "battleLaser.png";
 		
-        public $animation = "laser";
-        public $animationColor = array(255, 70, 45);//same as Battle Laser, but a touch more intense
+        public string $animation = "laser";
+        public array $animationColor = array(255, 70, 45);//same as Battle Laser, but a touch more intense
         //public $animationExplosionScale = 0.45;
         //public $animationWidth = 3;
         //public $animationWidth2 = 0.2;
@@ -1298,14 +1298,14 @@ class CustomStrikeLaser extends Weapon{
         public $raking = 10;
         public $priority = 2; //Piercing shots go early, to do damage while sections aren't detroyed yet!
         
-        public $firingModes = array(
+        public array $firingModes = array(
             1 => "Piercing"
         );
-        public $damageType = 'Piercing';
-        public $weaponClass = "Laser"; //MANDATORY (first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!
+        public string $damageType = 'Piercing';
+        public string $weaponClass = "Laser"; //MANDATORY (first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!
         
                 
-        public $rangePenalty = 0.33; //-1/3 hexes
+        public int|float $rangePenalty = 0.33; //-1/3 hexes
         public $fireControl = array(-2, 3, 3); // fighters, <mediums, <capitals 
     
         function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
@@ -1337,9 +1337,9 @@ class CustomStrikeLaser extends Weapon{
         public $displayName = "Laser Cutter";  
 	    public $iconPath = "graviticCutter.png";
 	    
-        public $animation = "laser";
+        public string $animation = "laser";
 		//public $animationColor = array(255, 91, 91);
-        public $animationColor = array(200, 45, 0); //let's make it similar to regular Laser line, but less intense
+        public array $animationColor = array(200, 45, 0); //let's make it similar to regular Laser line, but less intense
         //public $animationExplosionScale = 0.35;
         //public $animationWidth = 3;
         //public $animationWidth2 = 0.3;
@@ -1350,7 +1350,7 @@ class CustomStrikeLaser extends Weapon{
         
         public $raking = 6;
         
-        public $rangePenalty = 0.5; //-1/2 hexes
+        public int|float $rangePenalty = 0.5; //-1/2 hexes
         public $fireControl = array(-2, 1, 2); // fighters, <mediums, <capitals 
     
         function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
@@ -1375,9 +1375,9 @@ class LaserAccelerator extends Laser{
 		public $name = "LaserAccelerator";
         public $displayName = "Laser Accelerator";
         public $iconPath = "LaserAccelerator.png";
-        public $animation = "laser";
+        public string $animation = "laser";
         //public $animationColor = array(230, 0, 0);
-        public $animationColor = array(179, 45, 0); //same as heavy laser
+        public array $animationColor = array(179, 45, 0); //same as heavy laser
         //public $animationExplosionScale = 0.5;
 		//public $animationWidth = 4;
 		//public $animationWidth2 = 0.2;
@@ -1387,7 +1387,7 @@ class LaserAccelerator extends Laser{
 		public $raking = 10;
 		public $priority = 7; //heavy Raking	
 		
-        public $rangePenalty = 0.33; //-1 per 3 hexes
+        public int|float $rangePenalty = 0.33; //-1 per 3 hexes
         public $fireControl = array(0, 2, 2);
 
 		function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){ //maxhealth and power reqirement are fixed; left option to override with hand-written values
@@ -1470,15 +1470,15 @@ class LaserAccelerator extends Laser{
 
 
     class Maser extends Laser{
-        public $trailColor = array(140, 210, 255);
+        public array $trailColor = array(140, 210, 255);
 
         public $name = "Maser";
         public $displayName = "Maser";
 		public $iconPath = "Maser.png";
 		
-        public $animation = "laser";
+        public string $animation = "laser";
         //public $animationColor = array(240, 90, 90);
-        public $animationColor = array(100, 30, 15);
+        public array $animationColor = array(100, 30, 15);
         //public $animationExplosionScale = 0.2;
         //public $animationWidth = 3;
         //public $animationWidth2 = 0.3;
@@ -1487,14 +1487,14 @@ class LaserAccelerator extends Laser{
 
         public $loadingtime = 1;
 
-        public $rangePenalty = 1;
+        public int|float $rangePenalty = 1;
         public $fireControl = array(2, 3, 3); // fighters, <mediums, <capitals
 
-        public $damageType = "Standard"; 
-        public $weaponClass = "Laser";
-        public $firingModes = array( 1 => "Standard");
+        public string $damageType = "Standard"; 
+        public string $weaponClass = "Laser";
+        public array $firingModes = array( 1 => "Standard");
 
-        public $noOverkill = true;		
+        public bool $noOverkill = true;		
 
         public function getSystemArmourBase(BaseShip $target, ShipSystem $system, TacGamedata $gamedata, FireOrder $fireOrder, array|OffsetCoordinate|null $pos=null): int{ //Maser treats armor as doubled
             $armour = parent::getSystemArmourBase($target, $system, $gamedata, $fireOrder, $pos);
@@ -1540,25 +1540,25 @@ class LaserAccelerator extends Laser{
     class SpinalLaser extends Laser{
         public $name = "SpinalLaser";
         public $displayName = "Spinal Laser";
-        public $animation = "laser";
-        public $animationColor = array(255, 79, 15);
+        public string $animation = "laser";
+        public array $animationColor = array(255, 79, 15);
         //public $animationWidth = 5;
         //public $animationWidth2 = 0.3;
         //public $animationExplosionScale = 0.75;
 
         public $loadingtime = 5;
         public bool $overloadable = true;
-        public $extraoverloadshots = 2;
+        public int $extraoverloadshots = 2;
 
         public $raking = 10;
         public $priority = 9;
-		public $repairPriority = 6;//Make slightly higher than normal weapons :)        
+		public int|float $repairPriority = 6;//Make slightly higher than normal weapons :)        
         
-        public $rangePenalty = 0.2;
+        public int|float $rangePenalty = 0.2;
         public $fireControl = array(null, 2, 4); // fighters, <mediums, <capitals 
 
-        private $sustainedTarget = array(); //To track for next turn which ship was fired at in Sustained Mode and whether it was hit.
-        private $sustainedSystemsHit = array(); //For tracking systems that were hit and how much armour they should be reduced by following turn if hit again.          
+        private array $sustainedTarget = array(); //To track for next turn which ship was fired at in Sustained Mode and whether it was hit.
+        private array $sustainedSystemsHit = array(); //For tracking systems that were hit and how much armour they should be reduced by following turn if hit again.          
     
         function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
             //maxhealth and power reqirement are fixed; left option to override with hand-written values
@@ -1749,20 +1749,20 @@ class LaserAccelerator extends Laser{
         public $displayName = "Light Blast Laser";
         public $iconPath = "improvedBlastLaser.png";
 
-        public $animationColor = array(255, 30, 30);
-        public $animation = "bolt"; //a bolt, not beam
-        public $uninterceptable = true;
+        public array $animationColor = array(255, 30, 30);
+        public string $animation = "bolt"; //a bolt, not beam
+        public bool $uninterceptable = true;
 		
-		public $noPrimaryHits = true;//cannot penetrate to PRIMARY on outer hits
+		public bool $noPrimaryHits = true;//cannot penetrate to PRIMARY on outer hits
 //	    public $rof = 1;
         
         public $loadingtime = 1;
 		public $priority = 6;//VERY large fighter weapon
         
-        public $rangePenalty = 2;
+        public int|float $rangePenalty = 2;
         public $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals 
-        public $damageType = "Standard";
-        public $weaponClass = "Laser"; 
+        public string $damageType = "Standard";
+        public string $weaponClass = "Laser"; 
 
 		public function setSystemDataWindow(int|string $turn): void{
 		parent::setSystemDataWindow($turn);
@@ -1786,16 +1786,16 @@ class LaserAccelerator extends Laser{
         public $displayName = "Ultralight Laser";
         public $iconPath = "PowerLaser.png";
 
-        public $animationColor = array(255, 255, 0);
-        public $animation = "laser";
-        public $animationExplosionScale = 0.2;        
-        public $uninterceptable = true;
+        public array $animationColor = array(255, 255, 0);
+        public string $animation = "laser";
+        public int|float $animationExplosionScale = 0.2;        
+        public bool $uninterceptable = true;
 		
-		public $noPrimaryHits = true;//cannot penetrate to PRIMARY on outer hits
+		public bool $noPrimaryHits = true;//cannot penetrate to PRIMARY on outer hits
         public $loadingtime = 2;
 		public $priority = 6;//VERY large fighter weapon
         
-        public $rangePenalty = 1;
+        public int|float $rangePenalty = 1;
         public $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals 
 
 
@@ -1851,17 +1851,17 @@ class PhotonicPrismBeam extends Weapon {
 	public $displayName = "Photonic Prism Beam";
 	public $iconPath = "PhotonicPrismBeam.png";
 
-	public $factionAge = 4; //Primordial weapon, which sometimes has consequences!
+	public int $factionAge = 4; //Primordial weapon, which sometimes has consequences!
 
-	public $animation = "laser";
-	public $animationColor = array(160, 10, 30); //placeholder colour
+	public string $animation = "laser";
+	public array $animationColor = array(160, 10, 30); //placeholder colour
 //	public $animationArray = array(1=>'laser', 2=>'laser', 3=>'laser', 4=>'laser', 5=>'laser');
-    public $animationColorArray = array(1=>array(160, 10, 30), 2=>array(210, 80, 10), 3=>array(160, 220, 0), 4=>array(0, 200, 180), 5=>array(0, 100, 255));
+    public array $animationColorArray = array(1=>array(160, 10, 30), 2=>array(210, 80, 10), 3=>array(160, 220, 0), 4=>array(0, 200, 180), 5=>array(0, 100, 255));
 
 	public $loadingtime = 2; //always 2 turns, all modes
 
 	public $firingMode = 1;
-	public $firingModes = array(
+	public array $firingModes = array(
 		1 => "Split",    //1 PPB, 3 independent shots
 		2 => "1 PPB",   //1 PPB, 1 combined shot
 		3 => "2 PPB",    //2 PPBs combined, 1 shot
@@ -1882,14 +1882,14 @@ class PhotonicPrismBeam extends Weapon {
 	//No intercept capability in any mode.
 	public $intercept = 0;
 
-	public $damageType = "Raking";
-	public $weaponClass = "Laser";
+	public string $damageType = "Raking";
+	public string $weaponClass = "Laser";
 
 	public $raking = 20;
 	public array $rakingArray = array(1 => 20, 2 => 20, 3 => 15, 4 => 15, 5 => 10);
 
-	public $rangePenalty = 2;
-	public $rangePenaltyArray = array(1 => 2, 2 => 1, 3 => 0.5, 4 => 0.33, 5 => 0.2);
+	public int|float $rangePenalty = 2;
+	public array $rangePenaltyArray = array(1 => 2, 2 => 1, 3 => 0.5, 4 => 0.33, 5 => 0.2);
 
 	public $fireControl = array(8, 3, 0);
 	public $fireControlArray = array(
@@ -2033,29 +2033,29 @@ class PhotonicPrismBeam extends Weapon {
         public $displayName = "Light Prism Beam";
 	    public $iconPath = "PhotonicPrismBeam.png";
 	    
-        public $animation = "laser";
-		public $animationColor = array(255, 255, 255);
+        public string $animation = "laser";
+		public array $animationColor = array(255, 255, 255);
 
         public $intercept = 1; //not very good ant intercepting things... I am going with default as nothing is marged on control card (except default allows merging multiple shots for interception purposes, too)
         public $loadingtime = 1;
         public $shots = 1;
 	    public $guns = 3;
         public $defaultShots = 1;
-        public $rangePenalty = 2; // -2/hex... for single fire
+        public int|float $rangePenalty = 2; // -2/hex... for single fire
         public $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
 	    public $priority = 4;
-	    public $priorityArray = array(1=>4, 2=>6); //alternate mode is stronger
+	    public array $priorityArray = array(1=>4, 2=>6); //alternate mode is stronger
         
-        public $damageType = "Standard"; 
-        public $weaponClass = "Laser"; 
+        public string $damageType = "Standard"; 
+        public string $weaponClass = "Laser"; 
 		
-		public $firingModes = array(1=>'Single', 2=>'Combined');
-		public $damageTypeArray = array(1=>'Standard', 2=>'Standard'); 
-        public $weaponClassArray = array(1=>'Laser', 2=>'Laser');
+		public array $firingModes = array(1=>'Single', 2=>'Combined');
+		public array $damageTypeArray = array(1=>'Standard', 2=>'Standard'); 
+        public array $weaponClassArray = array(1=>'Laser', 2=>'Laser');
 		public array $gunsArray = array(1=>3, 2=>1);
-        public $rangePenaltyArray = array(1=>2, 2=>1); //-2/hex and -1 / hex
+        public array $rangePenaltyArray = array(1=>2, 2=>1); //-2/hex and -1 / hex
 		
-		public $factionAge = 4; //Primordial
+		public int $factionAge = 4; //Primordial
         
         function __construct(int|array $startArc, int|float $endArc,int|float|bool $dual = false){
 			$this->isLinked = false; //shots are separate, not linked! 

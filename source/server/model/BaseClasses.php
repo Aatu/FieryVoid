@@ -74,7 +74,7 @@ class PlayerSlot {
       $fleetValueAdjust above is: the fields then ship on EVERY slot of EVERY game, so their
       presence says nothing. A field that appeared only on a slot holding reinforcements would be a
       louder tell than the numbers it exists to blur.*/
-    public $reinforcementCount = 0;
+    public int $reinforcementCount = 0;
     public int|float $reinforcementPoints = 0;
 
     /*The same COUNT and POINT TOTAL for a DELAYED DEPLOYMENT slot (depavailable > turn) whose units
@@ -168,7 +168,7 @@ class MovementOrder{
     public $assignedThrust = array();
     public bool $commit = true;
     public $turn = null;
-    public $forced = false;
+    public bool $forced = false;
     
     
     function __construct($id, $type, OffsetCoordinate $position, $xOffset, $yOffset, $speed, $heading, $facing, $pre, $turn, $value, $at_initiative){

@@ -7,24 +7,24 @@
         public $displayName = "Heavy Turbolaser";  
 	    public $iconPath = "HeavyParticleBeam.png";
 	    
-        public $animation = "trail";
-        public $animationColor = array(245, 0, 0);
-		public $trailColor = array(245, 0, 0);
-        public $animationExplosionScale = 0.16;
-        public $animationWidth = 6;
+        public string $animation = "trail";
+        public array $animationColor = array(245, 0, 0);
+		public array $trailColor = array(245, 0, 0);
+        public int|float $animationExplosionScale = 0.16;
+        public int|float $animationWidth = 6;
 //        public $animationWidth2 = 0.3;
-		public $trailLength = 18;
+		public int $trailLength = 18;
         public $priority = 7;
         public $loadingtime = 2;
         public $intercept = 1;
         
-        public $rangePenalty = 0.5; //-1 / 2 hexes
+        public int|float $rangePenalty = 0.5; //-1 / 2 hexes
         public $fireControl = array(-4, 2, 4); // fighters, <mediums, <capitals 
 
 		public $firingMode = "Standard";
-        public $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
-        public $weaponClass = "Laser";
-        public $uninterceptable = true; // This is a laser
+        public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
+        public string $weaponClass = "Laser";
+        public bool $uninterceptable = true; // This is a laser
 
 		public function setSystemDataWindow(int|string $turn): void{
 		parent::setSystemDataWindow($turn);
@@ -54,25 +54,25 @@
         public $displayName = "Twin Heavy Turbolaser";  
 	    public $iconPath = "heavyArray.png";
 	    
-        public $animation = "bolt";
-        public $animationColor = array(245, 0, 0);
-		public $trailColor = array(245, 0, 0);
-        public $animationExplosionScale = 0.16;
-        public $animationWidth = 6;
+        public string $animation = "bolt";
+        public array $animationColor = array(245, 0, 0);
+		public array $trailColor = array(245, 0, 0);
+        public int|float $animationExplosionScale = 0.16;
+        public int|float $animationWidth = 6;
 //        public $animationWidth2 = 0.3;
-        public $projectilespeed = 20;
-		public $trailLength = 18;
+        public int $projectilespeed = 20;
+		public int $trailLength = 18;
         public $priority = 7;
         public $loadingtime = 1;
         public $intercept = 1;
         
-        public $rangePenalty = 0.5; //-1 / 2 hexes
+        public int|float $rangePenalty = 0.5; //-1 / 2 hexes
         public $fireControl = array(-4, 2, 4); // fighters, <mediums, <capitals 
 
 		public $firingMode = "Standard";
-        public $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
-        public $weaponClass = "Laser";
-        public $uninterceptable = true; // This is a laser
+        public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
+        public string $weaponClass = "Laser";
+        public bool $uninterceptable = true; // This is a laser
 
 		public function setSystemDataWindow(int|string $turn): void{
 		parent::setSystemDataWindow($turn);
@@ -102,24 +102,24 @@
         public $displayName = "Quad Heavy Turbolaser";  
 	    public $iconPath = "quadParticleBeam.png";
 	    
-        public $animation = "trail";
-        public $animationColor = array(245, 0, 0);
-		public $trailColor = array(245, 0, 0);
-        public $animationExplosionScale = 0.16;
-        public $animationWidth = 6;
+        public string $animation = "trail";
+        public array $animationColor = array(245, 0, 0);
+		public array $trailColor = array(245, 0, 0);
+        public int|float $animationExplosionScale = 0.16;
+        public int|float $animationWidth = 6;
 //        public $animationWidth2 = 0.3;
-		public $trailLength = 18;
+		public int $trailLength = 18;
         public $priority = 7;
         public $loadingtime = 1;
 		public $guns = 2;
         
-        public $rangePenalty = 0.5; //-1 / 2 hexes
+        public int|float $rangePenalty = 0.5; //-1 / 2 hexes
         public $fireControl = array(-4, 2, 4); // fighters, <mediums, <capitals 
 
 		public $firingMode = "Standard";
-        public $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
-        public $weaponClass = "Laser";
-        public $uninterceptable = true; // This is a laser
+        public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
+        public string $weaponClass = "Laser";
+        public bool $uninterceptable = true; // This is a laser
 
 		public function setSystemDataWindow($turn): void{
 		parent::setSystemDataWindow($turn);
@@ -149,24 +149,24 @@
         public $displayName = "Turbolaser";  
 	    public $iconPath = "stdParticleBeam.png";
 	    
-        public $animation = "trail";
-        public $animationColor = array(245, 0, 0);
-		public $trailColor = array(245, 0, 0);
-        public $animationExplosionScale = 0.16;
-        public $animationWidth = 6;
+        public string $animation = "trail";
+        public array $animationColor = array(245, 0, 0);
+		public array $trailColor = array(245, 0, 0);
+        public int|float $animationExplosionScale = 0.16;
+        public int|float $animationWidth = 6;
 //        public $animationWidth2 = 0.3;
-		public $trailLength = 18;
+		public int $trailLength = 18;
         public $priority = 6;
         public $loadingtime = 2;
         public $intercept = 1;
         
-        public $rangePenalty = 0.66; //-2 / 3 hexes
+        public int|float $rangePenalty = 0.66; //-2 / 3 hexes
         public $fireControl = array(-2, 2, 3); // fighters, <mediums, <capitals 
 
 		public $firingMode = "Standard";
-        public $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
-        public $weaponClass = "Laser";
-        public $uninterceptable = true; // This is a laser
+        public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
+        public string $weaponClass = "Laser";
+        public bool $uninterceptable = true; // This is a laser
 
 		public function setSystemDataWindow(int|string $turn): void{
 		parent::setSystemDataWindow($turn);
@@ -197,24 +197,24 @@
         public $displayName = "Twin Turbolaser";  
 	    public $iconPath = "twinArray.png";
 	    
-        public $animation = "trail";
-        public $animationColor = array(245, 0, 0);
-		public $trailColor = array(245, 0, 0);
-        public $animationExplosionScale = 0.16;
-        public $animationWidth = 6;
+        public string $animation = "trail";
+        public array $animationColor = array(245, 0, 0);
+		public array $trailColor = array(245, 0, 0);
+        public int|float $animationExplosionScale = 0.16;
+        public int|float $animationWidth = 6;
 //        public $animationWidth2 = 0.3;
-		public $trailLength = 18;
+		public int $trailLength = 18;
         public $priority = 6;
         public $loadingtime = 1;
         public $intercept = 1;
         
-        public $rangePenalty = 0.66; //-2 / 3 hexes
+        public int|float $rangePenalty = 0.66; //-2 / 3 hexes
         public $fireControl = array(-2, 2, 3); // fighters, <mediums, <capitals 
 
 		public $firingMode = "Standard";
-        public $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
-        public $weaponClass = "Laser";
-        public $uninterceptable = true; // This is a laser
+        public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
+        public string $weaponClass = "Laser";
+        public bool $uninterceptable = true; // This is a laser
 
 		public function setSystemDataWindow(int|string $turn): void{
 		parent::setSystemDataWindow($turn);
@@ -245,25 +245,25 @@
         public $displayName = "Quad Turbolaser";  
 	    public $iconPath = "starwars/clonewars/quad_turbolaser.png";
 	    
-        public $animation = "trail";
-        public $animationColor = array(245, 0, 0);
-		public $trailColor = array(245, 0, 0);
-        public $animationExplosionScale = 0.16;
-        public $animationWidth = 6;
+        public string $animation = "trail";
+        public array $animationColor = array(245, 0, 0);
+		public array $trailColor = array(245, 0, 0);
+        public int|float $animationExplosionScale = 0.16;
+        public int|float $animationWidth = 6;
 //        public $animationWidth2 = 0.3;
-		public $trailLength = 18;
+		public int $trailLength = 18;
         public $priority = 6;
         public $loadingtime = 1;
         public $intercept = 1;
 		public $guns = 2;
 		
-        public $rangePenalty = 0.66; //-2 / 3 hexes
+        public int|float $rangePenalty = 0.66; //-2 / 3 hexes
         public $fireControl = array(-2, 2, 3); // fighters, <mediums, <capitals 
 
 		public $firingMode = "Standard";
-        public $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
-        public $weaponClass = "Laser";
-        public $uninterceptable = true; // This is a laser
+        public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
+        public string $weaponClass = "Laser";
+        public bool $uninterceptable = true; // This is a laser
 
 		public function setSystemDataWindow(int|string $turn): void{
 		parent::setSystemDataWindow($turn);
@@ -294,24 +294,24 @@
         public $displayName = "Laser Cannon";  
 	    public $iconPath = "lightLaser.png";
 	    
-        public $animation = "trail";
-        public $animationColor = array(245, 0, 0);
-		public $trailColor = array(245, 0, 0);
-        public $animationExplosionScale = 0.16;
-        public $animationWidth = 6;
+        public string $animation = "trail";
+        public array $animationColor = array(245, 0, 0);
+		public array $trailColor = array(245, 0, 0);
+        public int|float $animationExplosionScale = 0.16;
+        public int|float $animationWidth = 6;
 //        public $animationWidth2 = 0.3;
-		public $trailLength = 18;
+		public int $trailLength = 18;
         public $priority = 5;
         public $loadingtime = 2;
         public $intercept = 1;
         
-        public $rangePenalty = 1; //-1 / hex
+        public int|float $rangePenalty = 1; //-1 / hex
         public $fireControl = array(0, 2, 2); // fighters, <mediums, <capitals 
 
 		public $firingMode = "Standard";
-        public $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
-        public $weaponClass = "Laser";
-        public $uninterceptable = true; // This is a laser
+        public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
+        public string $weaponClass = "Laser";
+        public bool $uninterceptable = true; // This is a laser
 
 		public function setSystemDataWindow(int|string $turn): void{
 		parent::setSystemDataWindow($turn);
@@ -342,24 +342,24 @@
         public $displayName = "Twin Laser Cannon";  
 	    public $iconPath = "EWTwinLaserCannon.png";
 	    
-        public $animation = "trail";
-        public $animationColor = array(245, 0, 0);
-		public $trailColor = array(245, 0, 0);
-        public $animationExplosionScale = 0.16;
-        public $animationWidth = 5;
+        public string $animation = "trail";
+        public array $animationColor = array(245, 0, 0);
+		public array $trailColor = array(245, 0, 0);
+        public int|float $animationExplosionScale = 0.16;
+        public int|float $animationWidth = 5;
 //        public $animationWidth2 = 0.3;
-		public $trailLength = 18;
+		public int $trailLength = 18;
         public $priority = 6;
         public $loadingtime = 1;
         public $intercept = 1;
         
-        public $rangePenalty = 1; //-1 / hex
+        public int|float $rangePenalty = 1; //-1 / hex
         public $fireControl = array(0, 2, 2); // fighters, <mediums, <capitals 
 
 		public $firingMode = "Standard";
-        public $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
-        public $weaponClass = "Laser";
-        public $uninterceptable = true; // This is a laser
+        public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
+        public string $weaponClass = "Laser";
+        public bool $uninterceptable = true; // This is a laser
 
 		public function setSystemDataWindow(int|string $turn): void{
 		parent::setSystemDataWindow($turn);
@@ -390,25 +390,25 @@
         public $displayName = "Quad Laser Cannon";  
 	    public $iconPath = "EWTwinLaserCannon.png";
 	    
-        public $animation = "trail";
-        public $animationColor = array(245, 0, 0);
-		public $trailColor = array(245, 0, 0);
-        public $animationExplosionScale = 0.16;
-        public $animationWidth = 6;
+        public string $animation = "trail";
+        public array $animationColor = array(245, 0, 0);
+		public array $trailColor = array(245, 0, 0);
+        public int|float $animationExplosionScale = 0.16;
+        public int|float $animationWidth = 6;
 //        public $animationWidth2 = 0.3;
-		public $trailLength = 18;
+		public int $trailLength = 18;
         public $priority = 5;
         public $loadingtime = 1;
         public $intercept = 1;
 		public $guns = 2;
 		
-        public $rangePenalty = 1; //-1 / hex
+        public int|float $rangePenalty = 1; //-1 / hex
         public $fireControl = array(0, 2, 2); // fighters, <mediums, <capitals 
 
 		public $firingMode = "Standard";
-        public $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
-        public $weaponClass = "Laser";
-        public $uninterceptable = true; // This is a laser
+        public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
+        public string $weaponClass = "Laser";
+        public bool $uninterceptable = true; // This is a laser
 
 		public function setSystemDataWindow(int|string $turn): void{
 		parent::setSystemDataWindow($turn);
@@ -439,24 +439,24 @@
         public $displayName = "Point Defense Laser";  
 	    public $iconPath = "NexusPointDefenseLaser.png";
 	    
-        public $animation = "trail";
-        public $animationColor = array(245, 0, 0);
-		public $trailColor = array(245, 0, 0);
-        public $animationExplosionScale = 0.16;
-        public $animationWidth = 6;
+        public string $animation = "trail";
+        public array $animationColor = array(245, 0, 0);
+		public array $trailColor = array(245, 0, 0);
+        public int|float $animationExplosionScale = 0.16;
+        public int|float $animationWidth = 6;
 //        public $animationWidth2 = 0.3;
-		public $trailLength = 18;
+		public int $trailLength = 18;
         public $priority = 4;
         public $loadingtime = 1;
         public $intercept = 2;
         
-        public $rangePenalty = 2; //-2 / hex
+        public int|float $rangePenalty = 2; //-2 / hex
         public $fireControl = array(4, null, null); // fighters, <mediums, <capitals 
 
 		public $firingMode = "Standard";
-        public $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
-        public $weaponClass = "Laser";
-        public $uninterceptable = true; // This is a laser
+        public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
+        public string $weaponClass = "Laser";
+        public bool $uninterceptable = true; // This is a laser
 
 		public function setSystemDataWindow(int|string $turn): void{
 		parent::setSystemDataWindow($turn);
@@ -485,28 +485,28 @@ class CWConcussionMissile extends Torpedo{
         public $name = "CWConcussionMissile";
         public $displayName = "Concussion Missile";
 		    public $iconPath = "starwars/mjsCapConcussion1.png";
-        public $animation = "trail";
-        public $trailColor = array(11, 224, 255);
-        public $animationColor = array(50, 50, 50);
-        public $animationExplosionScale = 0.2;
-        public $projectilespeed = 12;
-        public $animationWidth = 4;
-        public $trailLength = 100;    
+        public string $animation = "trail";
+        public array $trailColor = array(11, 224, 255);
+        public array $animationColor = array(50, 50, 50);
+        public int|float $animationExplosionScale = 0.2;
+        public int $projectilespeed = 12;
+        public int|float $animationWidth = 4;
+        public int $trailLength = 100;    
 
-        public $useOEW = false; //torpedo
-        public $ballistic = true; //missile
+        public bool $useOEW = false; //torpedo
+        public bool $ballistic = true; //missile
         public $range = 15;
 		public $guns = 1;
         
         public $loadingtime = 2; // 1 turn
-        public $rangePenalty = 0;
+        public int|float $rangePenalty = 0;
         public $fireControl = array(null, 1, 3); // fighters, <mediums, <capitals; INCLUDES BOTH LAUNCHER AND MISSILE DATA!
 	    
 	public $priority = 7; //Standard weapon
 	    
 	public $firingMode = 'Ballistic'; //firing mode - just a name essentially
-	public $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
-    	public $weaponClass = "Ballistic"; //should be Ballistic and Matter, but FV does not allow that. Instead decrease advanced armor encountered by 2 points (if any) (usually system does that, but it will account for Ballistic and not Matter)
+	public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
+    	public string $weaponClass = "Ballistic"; //should be Ballistic and Matter, but FV does not allow that. Instead decrease advanced armor encountered by 2 points (if any) (usually system does that, but it will account for Ballistic and not Matter)
 	 
         function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
 		        //maxhealth and power reqirement are fixed; left option to override with hand-written values
@@ -531,28 +531,28 @@ class CWProtonTorpedo extends Torpedo{
         public $name = "CWProtonTorpedo";
         public $displayName = "Proton Torpedo";
 		    public $iconPath = "starwars/mjsCapProton1.png";
-        public $animation = "trail";
-        public $trailColor = array(11, 224, 255);
-        public $animationColor = array(50, 50, 50);
-        public $animationExplosionScale = 0.2;
-        public $projectilespeed = 12;
-        public $animationWidth = 4;
-        public $trailLength = 100;    
+        public string $animation = "trail";
+        public array $trailColor = array(11, 224, 255);
+        public array $animationColor = array(50, 50, 50);
+        public int|float $animationExplosionScale = 0.2;
+        public int $projectilespeed = 12;
+        public int|float $animationWidth = 4;
+        public int $trailLength = 100;    
 
-        public $useOEW = true; //torpedo
-        public $ballistic = true; //missile
+        public bool $useOEW = true; //torpedo
+        public bool $ballistic = true; //missile
         public $range = 30;
 		public $guns = 1;
         
         public $loadingtime = 2; // 1 turn
-        public $rangePenalty = 0;
+        public int|float $rangePenalty = 0;
         public $fireControl = array(null, 1, 3); // fighters, <mediums, <capitals; INCLUDES BOTH LAUNCHER AND MISSILE DATA!
 	    
 	public $priority = 7; //Standard weapon
 	    
 	public $firingMode = 'Ballistic'; //firing mode - just a name essentially
-	public $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
-    	public $weaponClass = "Ballistic"; //should be Ballistic and Matter, but FV does not allow that. Instead decrease advanced armor encountered by 2 points (if any) (usually system does that, but it will account for Ballistic and not Matter)
+	public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
+    	public string $weaponClass = "Ballistic"; //should be Ballistic and Matter, but FV does not allow that. Instead decrease advanced armor encountered by 2 points (if any) (usually system does that, but it will account for Ballistic and not Matter)
 	 
         function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
 		        //maxhealth and power reqirement are fixed; left option to override with hand-written values
@@ -578,9 +578,9 @@ class CWIonCannon extends Weapon{
 	public $displayName = "Ion Cannon";
     public $iconPath = "starwars/mjsIonMedium1.png";
 		
-	public $animation = "bolt"; //originally Laser, but Bolt seems more appropriate
-	public $animationColor = array(158, 240, 255);
-	public $animationExplosionScale = 0.30;
+	public string $animation = "bolt"; //originally Laser, but Bolt seems more appropriate
+	public array $animationColor = array(158, 240, 255);
+	public int|float $animationExplosionScale = 0.30;
 	/*
 	public $trailColor = array(158, 240, 255);
 	public $projectilespeed = 15;
@@ -593,13 +593,13 @@ class CWIonCannon extends Weapon{
 		        
 	public $loadingtime = 2;
 	public $priority = 10; //as antiship weapon, going last
-	public $priorityAFArray = array(1=>3); //as antifighter weapon, going early
+	public array $priorityAFArray = array(1=>3); //as antifighter weapon, going early
 			
-	public $rangePenalty = 1;
+	public int|float $rangePenalty = 1;
 	public $fireControl = array(-1, 3, 3); // fighters, <=mediums, <=capitals 
 	
-	public $damageType = "Standard"; //(first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
-	public $weaponClass = "Electromagnetic"; //(first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!
+	public string $damageType = "Standard"; //(first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
+	public string $weaponClass = "Electromagnetic"; //(first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!
 
 	public function setSystemDataWindow($turn): void{
 		parent::setSystemDataWindow($turn);
@@ -676,9 +676,9 @@ class CWHeavyIonCannon extends Weapon{
 	public $displayName = "Heavy Ion Cannon";
     public $iconPath = "starwars/mjsIonHvy1.png";
 		
-	public $animation = "bolt"; //originally Laser, but Bolt seems more appropriate
-	public $animationColor = array(158, 240, 255);
-	public $animationExplosionScale = 0.30;
+	public string $animation = "bolt"; //originally Laser, but Bolt seems more appropriate
+	public array $animationColor = array(158, 240, 255);
+	public int|float $animationExplosionScale = 0.30;
 	/*
 	public $trailColor = array(158, 240, 255);
 	public $projectilespeed = 15;
@@ -691,13 +691,13 @@ class CWHeavyIonCannon extends Weapon{
 		        
 	public $loadingtime = 3;
 	public $priority = 10; //as antiship weapon, going last
-	public $priorityAFArray = array(1=>3); //as antifighter weapon, going early
+	public array $priorityAFArray = array(1=>3); //as antifighter weapon, going early
 			
-	public $rangePenalty = 0.66;
+	public int|float $rangePenalty = 0.66;
 	public $fireControl = array(-2, 3, 3); // fighters, <=mediums, <=capitals 
 	
-	public $damageType = "Standard"; //(first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
-	public $weaponClass = "Electromagnetic"; //(first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!
+	public string $damageType = "Standard"; //(first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
+	public string $weaponClass = "Electromagnetic"; //(first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!
 
 	public function setSystemDataWindow(int|string $turn): void{
 		parent::setSystemDataWindow($turn);
@@ -776,7 +776,7 @@ class CWShield extends Shield implements DefensiveSystem{
 //    public $baseOutput = 0; //base output, before boost
 	
 	
- 	protected $possibleCriticals = array( //different than usual B5Wars shield
+ 	protected array $possibleCriticals = array( //different than usual B5Wars shield
             16=>"OutputReduced1",
             23=>array("OutputReduced1", "OutputReduced1")
 	);
@@ -857,16 +857,16 @@ class CWShield extends Shield implements DefensiveSystem{
         public $iconPath = "EWLightLaserBeam.png";
         public $displayName = "Laser Cannons";
 		
-        public $animation = "trail";
-        public $animationColor = array(220, 60, 120);
-		public $trailColor = array(220, 60, 120);
-        public $animationExplosionScale = 0.1;
-        public $animationWidth = 3;
+        public string $animation = "trail";
+        public array $animationColor = array(220, 60, 120);
+		public array $trailColor = array(220, 60, 120);
+        public int|float $animationExplosionScale = 0.1;
+        public int|float $animationWidth = 3;
 //        public $animationWidth2 = 0.3;
-		public $trailLength = 10;
-        public $uninterceptable = true; // This is a laser        
+		public int $trailLength = 10;
+        public bool $uninterceptable = true; // This is a laser        
         public $intercept = 2;
-		public $ballisticIntercept = true;
+		public bool $ballisticIntercept = true;
 		
         public $priority = 3;
 
@@ -874,11 +874,11 @@ class CWShield extends Shield implements DefensiveSystem{
         public $shots = 2;
         public $defaultShots = 2;
 
-        public $rangePenalty = 2;
+        public int|float $rangePenalty = 2;
         public $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
 
-        public $damageType = "Standard"; 
-        public $weaponClass = "Laser"; 
+        public string $damageType = "Standard"; 
+        public string $weaponClass = "Laser"; 
         private $damagebonus = 0;
         
         function __construct(int|array $startArc, int|float $endArc, int|float $damagebonus, int $nrOfShots = 2){
@@ -921,16 +921,16 @@ class CWFighterTorpedoLauncher extends FighterMissileRack
     public $displayName = "Fighter Torpedo Launcher";
     public $loadingtime = 1;
     public $iconPath = "fighterTorpedo.png";
-    public $rangeMod = 0;
+    public int|float $rangeMod = 0;
     public $firingMode = 1;
-    public $maxAmount = 0;
+    public int|array $maxAmount = 0;
     protected int $distanceRangeMod = 0;
-	public $weaponClass = "Standard";
+	public string $weaponClass = "Standard";
     public $priority = 4; //priority: typical fighter weapon (correct for Light Ballistic Torpedo's 2d6)
 
     public $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals 
     
-    public $firingModes = array(
+    public array $firingModes = array(
         1 => "FCM"
     );
     
@@ -954,16 +954,16 @@ class CWConcussionFtr extends MissileFB
     public $name = "CWConcussionFtr";
     public string $missileClass = "FCM";
     public $displayName = "Fighter Concussion Missile";
-    public $cost = 8;
+    public int|float $cost = 8;
     //public $surCharge = 0;
 	public $damage = 12;
     public $amount = 0;
     public $range = 6;
     public $distanceRange = 18;
-    public $hitChanceMod = 0;
+    public int|float $hitChanceMod = 0;
     public $priority = 3;
-	public $damageType = "Standard";
-	public $weaponClass = "Standard";
+	public string $damageType = "Standard";
+	public string $weaponClass = "Standard";
 	
     function __construct(int|array $startArc, int|float $endArc, int|float|array|null $fireControl=null){
         parent::__construct($startArc, $endArc, $fireControl);
@@ -982,16 +982,16 @@ class CWFighterProtonLauncher extends FighterMissileRack
     public $displayName = "Fighter Torpedo Launcher";
     public $loadingtime = 1;
     public $iconPath = "fighterTorpedo.png";
-    public $rangeMod = 0;
+    public int|float $rangeMod = 0;
     public $firingMode = 1;
-    public $maxAmount = 0;
+    public int|array $maxAmount = 0;
     protected int $distanceRangeMod = 0;
-	public $weaponClass = "Standard";
+	public string $weaponClass = "Standard";
     public $priority = 4; //priority: typical fighter weapon (correct for Light Ballistic Torpedo's 2d6)
 
     public $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals 
     
-    public $firingModes = array(
+    public array $firingModes = array(
         1 => "FPT"
     );
     
@@ -1014,16 +1014,16 @@ class CWProtonFtr extends MissileFB
     public $name = "CWProtonFtr";
     public string $missileClass = "FPT";
     public $displayName = "Fighter Proton Torpedo";
-    public $cost = 8;
+    public int|float $cost = 8;
     //public $surCharge = 0;
 	public $damage = 10;
     public $amount = 0;
     public $range = 10;
     public $distanceRange = 30;
-    public $hitChanceMod = 0;
+    public int|float $hitChanceMod = 0;
     public $priority = 3;
-	public $damageType = "Standard";
-	public $weaponClass = "Standard";
+	public string $damageType = "Standard";
+	public string $weaponClass = "Standard";
 	
     function __construct(int|array $startArc, int|float $endArc, int|float|array|null $fireControl=null){
         parent::__construct($startArc, $endArc, $fireControl);

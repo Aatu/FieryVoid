@@ -2,8 +2,8 @@
 
 class AoE extends Weapon
 { //directly tailored for EMine, really - not a generic base class
-    public $damageType = "Flash";
-    public $weaponClass = "Ballistic";
+    public string $damageType = "Flash";
+    public string $weaponClass = "Ballistic";
 	public $hextarget = true;
     public $fireControl = array(null, null, null); // fighters, <mediums, <capitals     
 
@@ -158,17 +158,17 @@ public function calculateHit($gamedata, $fireOrder){
         public $displayName = "Energy Mine";
         public $range = 50;
         public $loadingtime = 2;
-        public $ballistic = true;
+        public bool $ballistic = true;
         public $hextarget = true;
-        public $hidetarget = true;
+        public bool $hidetarget = true;
         
-        public $flashDamage = true;
+        public bool $flashDamage = true;
         public $priority = 1;
         
             
-        public $animation = "ball";
-        public $animationColor = array(141, 240, 255);
-        public $animationExplosionScale = 1;
+        public string $animation = "ball";
+        public array $animationColor = array(141, 240, 255);
+        public int|float $animationExplosionScale = 1;
 		/*
         public $trailColor = array(141, 240, 255);
         public $animationExplosionType = "AoE";
@@ -177,7 +177,7 @@ public function calculateHit($gamedata, $fireOrder){
         public $animationWidth = 10;
         public $trailLength = 10;
 	    */
-	public $firingModes = array(
+	public array $firingModes = array(
 		1 => "Energy Mine"
 	);
 
@@ -226,18 +226,18 @@ class LightEnergyMine extends AoE{
 		public $iconPath = "EWLightEnergyMine.png";
         public $range = 25;
         public $loadingtime = 2;
-        public $ballistic = true;
+        public bool $ballistic = true;
         public $hextarget = true;
-        public $hidetarget = true;
+        public bool $hidetarget = true;
         
-        public $flashDamage = true;
+        public bool $flashDamage = true;
         public $priority = 1;
         
-        public $animation = "ball";
-        public $animationColor = array(141, 240, 255);
-        public $animationExplosionScale = 1;
+        public string $animation = "ball";
+        public array $animationColor = array(141, 240, 255);
+        public int|float $animationExplosionScale = 1;
 
-	public $firingModes = array(
+	public array $firingModes = array(
 		1 => "AoE"
 	);
 
@@ -280,28 +280,28 @@ class CaptorMine extends Weapon{
     public $name = "CaptorMine";
     public $displayName = "Captor Mine";
 	public $iconPath = "EWLightEnergyMine.png";
-    public $animation = "torpedo";
-    public $animationColor = array(141, 240, 255);
-    public $animationExplosionScale = 0.25;        
+    public string $animation = "torpedo";
+    public array $animationColor = array(141, 240, 255);
+    public int|float $animationExplosionScale = 0.25;        
     public bool $isTargetable = false; //cannot be targeted ever!        
     public $loadingtime = 1;
-    public $ballistic = false; //Will be marked true later, but this lets Command Control mines target.
-    public $hidetarget = true;
+    public bool $ballistic = false; //Will be marked true later, but this lets Command Control mines target.
+    public bool $hidetarget = true;
     public bool $canOffLine = false;
     public $fireControl = array(0, 0, 0); //MODIFIER for weapon fire control!        
-    public $damageType = 'Standard';//mode of dealing damage
+    public string $damageType = 'Standard';//mode of dealing damage
     public $doNotIntercept = false; //for attacks that are not subject to interception at all - like fields and ramming
-    public $uninterceptable = false;
+    public bool $uninterceptable = false;
     public $priority = 6;
-    public $priorityAF = 5;
-    public $firingModes = array(1 => "Captor");
-    public $weaponClass = "Ballistic";
+    public int $priorityAF = 5;
+    public array $firingModes = array(1 => "Captor");
+    public string $weaponClass = "Ballistic";
     public $range = 0;
     public $distanceRange = 60; //So that shots don't cancel if target moves far away after triggering a mine.    
     private int $diceType = 1; //What type of dice are used.
     private int $dice = 1; //How many damage dice are there
     protected int|float $damageBonus = 0; //What is flat damage bonus
-    public $autoFireOnly = true; // for weapons that should never be fired manually 
+    public bool $autoFireOnly = true; // for weapons that should never be fired manually 
     public bool $canTargetAll = true;
 	public string $currClass = '';//for front end.       
     public array $allocatedRanges = array('Capitals-HCVs' => null, 'LCVs-MCVs' => null, 'Fighters' => null); //Ranges allocated for given ship type 
@@ -589,37 +589,37 @@ class ProximityMine extends Weapon implements SpecialAbility{
     public $name = "ProximityMine";
     public $displayName = "Proximity Mine";
 	public $iconPath = "EWLightEnergyMine.png";
-    public $animation = "ball";
-    public $animationColor = array(141, 240, 255);
-    public $animationExplosionScale = 1;        
+    public string $animation = "ball";
+    public array $animationColor = array(141, 240, 255);
+    public int|float $animationExplosionScale = 1;        
     public bool $isTargetable = false; //cannot be targeted ever!  
 	public array $specialAbilities = array("PreFiring"); 
 	public int|bool|null $specialAbilityValue = true; //so it is actually recognized as special ability! 
     public $doNotIntercept = true;
-    public $uninterceptable = true;             
+    public bool $uninterceptable = true;             
     public $loadingtime = 1;
     public bool $preFires = false; //Will be marked true by Command Controller
     public $hextarget = false; //Actually yes.
-    public $hidetarget = true;
+    public bool $hidetarget = true;
     public bool $canTargetAll = true;
     public bool $canOffLine = false;
     public array $fireControlMod = array(0, 0, 0); //MODIFIER for weapon fire control!        
-    public $damageType = 'Standard';//mode of dealing damage
-    public $weaponClass = 'Ballistic';//weapon class
+    public string $damageType = 'Standard';//mode of dealing damage
+    public string $weaponClass = 'Ballistic';//weapon class
     public $priority = 6;
-    public $priorityAF = 5;
-    public $firingModes = array(1 => "Proximity");
+    public int $priorityAF = 5;
+    public array $firingModes = array(1 => "Proximity");
     public $range = 0;
     public $distanceRange = 10; //So that shots don't cancel if target moves far away after triggering a mine.    
     private int $diceType = 1; //What type of dice are used.
     private int $dice = 1; //How many damage dice are there
     protected int|float $damageBonus = 0; //What is flat damage bonus
-    public $autoFireOnly = true; // for weapons that should never be fired manually 
+    public bool $autoFireOnly = true; // for weapons that should never be fired manually 
 	public string $currClass = '';//for front end.       
     public array $allocatedShipTypes = array('Capitals-HCVs' => true, 'LCVs-MCVs' => true, 'Fighters' => true); //Types allocated for ships to attack 
     public array $setShipTypes = array(); //Ranges allocated for given ship type from front end.    
     public bool $mineSet = false; //For front end, to confirm mine ranges have been manually set.
-    protected $autoHit = true;
+    protected bool $autoHit = true;
     public array $potentialTargets = array(); //Tracks possible targets for Command Controller enhancement.
 
 
@@ -1094,13 +1094,13 @@ class EnergyDrainingMine extends AoE {
     //⚠️ Case-sensitive on live (arch_dockingcollar_icon_case): img/systemicons/EnergyDrainingMine.png.
     public $iconPath    = "EnergyDrainingMine.png";
 
-    public $factionAge  = 3;                  //Ancient - matters to several to-hit and EDF rules
-    public $weaponClass = "Electromagnetic";  //per the rules text
+    public int $factionAge  = 3;                  //Ancient - matters to several to-hit and EDF rules
+    public string $weaponClass = "Electromagnetic";  //per the rules text
     public $range       = 150;
 
-    public $ballistic  = true;
+    public bool $ballistic  = true;
     public $hextarget  = true;
-    public $hidetarget = true;                //as EnergyMine: the aim point is not shown to the enemy
+    public bool $hidetarget = true;                //as EnergyMine: the aim point is not shown to the enemy
     public $priority   = 1;                   //resolves with the rest of the mine family
     public $intercept  = 0;                   //hextarget weapons are uninterceptable anyway
 
@@ -1115,15 +1115,15 @@ class EnergyDrainingMine extends AoE {
     public $guns         = 1;
 
     public $canSplitShots    = true;          //"the full complement need not be launched"
-    public $maxVariableShots = 3;             //client hint; the server clamps against turnsloaded
+    public int $maxVariableShots = 3;             //client hint; the server clamps against turnsloaded
 
-    public $firingModes = array(1 => "Energy Draining Mine");
+    public array $firingModes = array(1 => "Energy Draining Mine");
 
     /* "On a result of 20+, reduce the rate of fire to 1 per 2 turns. Successive rolls continue to
        lengthen the recharge rate by 1 turn, to 1 per 3 turns, 1 per 4 turns, and so on."
        IncreasedRecharge1 already means exactly "recharge increased by one turn" and is repeatable,
        so the ladder is the crit COUNT and needs no class of its own. */
-    protected $possibleCriticals = array(20 => "IncreasedRecharge1");
+    protected array $possibleCriticals = array(20 => "IncreasedRecharge1");
 
     /* Turns between reloads at zero criticals. NOT $loadingtime - see the storage note above. */
     protected int $reloadInterval = 1;

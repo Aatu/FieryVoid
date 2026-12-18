@@ -109,7 +109,7 @@ class ShipMover
     const DIR_PORT = 3;
     const DIR_STBD = 4;
 
-    private $ship = null;
+    private ?BaseShip $ship = null;
     private $turn = null;
     private ?int $atInitiative = null;
 
@@ -119,8 +119,8 @@ class ShipMover
        list, so this does too. */
     private array $rows = array();
     private int $loadedCount = 0;
-    private $turnStart = 0;         //stage T8: index of the first row of this turn (see the constructor)
-    private $owedMemo = false;      //stage T8: owedExtended()'s answer once worked out (it reads last turn's rows, which never change)
+    private int $turnStart = 0;         //stage T8: index of the first row of this turn (see the constructor)
+    private bool|array|null $owedMemo = false;      //stage T8: owedExtended()'s answer once worked out (it reads last turn's rows, which never change)
 
     //id => array('id', 'direction', 'output', 'half', 'fti', 'dead')
     private array $thrusters = array();
@@ -157,7 +157,7 @@ class ShipMover
        while generating - every payment path is then exactly as before. $judgeWhy: why the row under judgement was refused.
        $freeJinks: a flight's jinking levels at no thrust and beyond its limit (serving Expert Pilots) - set by judge() only,
        so the bot's own plotting never counts them. */
-    private $posted = null;
+    private ?array $posted = null;
     private ?string $judgeWhy = null;
     private string $judgeKind = 'gate';   //...and what kind of reason it is: 'gate', 'geometry' or 'payment' (judgeRow tells the most telling)
     private int $freeJinks = 0;
@@ -1595,7 +1595,7 @@ class ShipMover
         return $paid;
     }
 
-    private function newRow(string $type, int $q, int $r, int $speed, int $heading, int $facing, array $required, int|string $value): array
+    private function newRow(string $type, ?int $q, ?int $r, int $speed, int $heading, int $facing, array $required, int|string $value): array
     {
         return array(
             'type' => $type, 'q' => (int)$q, 'r' => (int)$r, 'speed' => (int)$speed, 'heading' => (int)$heading, 'facing' => (int)$facing,

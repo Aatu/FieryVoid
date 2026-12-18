@@ -5,7 +5,7 @@
 		public $id, $armour, $maxhealth, $powerReq, $output, $name, $displayName;
 		public $damage = array();
 		public int|float $outputMod = 0;
-		public $boostable = false;
+		public int|bool $boostable = false;
 		public $power = array();
 		public $data = array();
 		public array $critData = array();
@@ -35,7 +35,7 @@
 		public int $jammingLoadedValue = 0;
 
 
-		public $possibleCriticals = array();
+		public array $possibleCriticals = array();
 
 		/* ⭐ Pre-battle criticals offerable on a FIGHTER. A flight has no hit chart of its
 		   own - $possibleCriticals above is empty and a fighter is destroyed rather than

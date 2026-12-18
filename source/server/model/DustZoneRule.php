@@ -63,7 +63,7 @@ class DustZoneRule implements JsonSerializable {
         return $this->coverage === 100;
     }
 
-    public function isDustHex(int $q, int $r): bool {
+    public function isDustHex(?int $q, ?int $r): bool {
         if ($this->coverage === 100) return true;
 
         if ($this->hexSet === null) {

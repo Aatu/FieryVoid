@@ -3,7 +3,7 @@ require_once("ShipClasses.php");
 
 class FighterFlight extends BaseShip
 {
-    public $shipSizeClass = -1; //0:Light, 1:Medium, 2:Heavy, 3:Capital, 4:Enormous
+    public int $shipSizeClass = -1; //0:Light, 1:Medium, 2:Heavy, 3:Capital, 4:Enormous
     public $imagePath = "img/ships/null.png";
     public $iconPath, $shipClass;
     public array $systems = array();
@@ -34,7 +34,7 @@ class FighterFlight extends BaseShip
 	//medium/heavy: 9
 	//particularly tough heavy (Pikitos, Tzymm): 6
 	//superheavy (implemented as flight): 3
-    protected $flightLeader = null;
+    protected ?ShipSystem $flightLeader = null;
 
     public $offensivebonus, $freethrust;
     public int $jinkinglimit = 0;

@@ -5,44 +5,44 @@ class AmmoDirectWeapon extends Weapon{
 	public $displayName = 'SOMEONE DID NOT OVERLOAD TEMPLATE WEAPON FULLY!'; //should never be shown ;)   
 			
 	public bool $checkAmmoMagazine = true;
-    public $animation = "bolt";
-    public $animationArray = array();
-    public $animationExplosionScale = 0; //0 means it will be set automatically by standard constructor, based on average damage yield
-    public $animationExplosionScaleArray = array();    
+    public string $animation = "bolt";
+    public array $animationArray = array();
+    public int|float $animationExplosionScale = 0; //0 means it will be set automatically by standard constructor, based on average damage yield
+    public array $animationExplosionScaleArray = array();    
     
-    public $animationColor = array(50, 50, 50);
+    public array $animationColor = array(50, 50, 50);
     public $firingMode = 1;
     public $priority = 6;
     
-    public $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
-    public $weaponClass = "Particle"; //MANDATORY (first letter upcase) weapon class - overrides $this->data["Weapon type"] if set! 
+    public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
+    public string $weaponClass = "Particle"; //MANDATORY (first letter upcase) weapon class - overrides $this->data["Weapon type"] if set! 
 	
 	//basic weapon data, before being modified by actual ammo.
-	protected $basicFC=array(0,0,0);
-	private $dpArray = array(); //array of damage penalties for all modes! - filled automatically
+	protected array $basicFC=array(0,0,0);
+	private array $dpArray = array(); //array of damage penalties for all modes! - filled automatically
 	
-	public $firingModes = array(); //equals to available ammo
-	public $damageTypeArray = array(); //indicates that this weapon does damage in Pulse mode
+	public array $firingModes = array(); //equals to available ammo
+	public array $damageTypeArray = array(); //indicates that this weapon does damage in Pulse mode
     public $fireControlArray = array(); // fighters, <mediums, <capitals ; INCLUDES MISSILE WARHEAD (and FC if present)! as effectively it is the same and simpler
 
 	protected array $ammoClassesArray = array();//FILLED IN CONSTRUCTOR! classes representing POTENTIALLY available ammo - so firing modes are always shown in the same order
 
 	protected bool $availableAmmoAlreadySet = false;	
 	
-	private $ammoMagazine; //reference to ammo magazine
-	private $ammoClassesUsed = array();
+	private int|ShipSystem|null $ammoMagazine = null; //reference to ammo magazine
+	private array $ammoClassesUsed = array();
 
 //Matter variables
-    public $noOverkill = false; 
-    protected $noOverkillArray = array();	
+    public bool $noOverkill = false; 
+    protected array $noOverkillArray = array();	
 //Adding Pulse variables
 	public $maxpulses = 0;    
 	public array $maxpulsesArray = array();
-    public $grouping = 0;
-    public $groupingArray = array();		   		  
+    public int|float $grouping = 0;
+    public array $groupingArray = array();		   		  
 //Extra variables Long Range
-	public $rangePenalty = 0;	
-	public $rangePenaltyArray = array(); 		
+	public int|float $rangePenalty = 0;	
+	public array $rangePenaltyArray = array(); 		
 		
     //ATYPICAL constructor: takes ammo magazine class and (optionally) information about being fitted to stable platform
 	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc, $magazine, bool $base=false)
@@ -82,7 +82,7 @@ class AmmoDirectWeapon extends Weapon{
 	}
     
 
-    protected function getAmmoMagazine(): ShipSystem{
+    protected function getAmmoMagazine(): int|ShipSystem|null{
         return $this->ammoMagazine;
     }	
 	
@@ -276,13 +276,13 @@ class AmmoHeavyRailGun extends AmmoDirectWeapon{
 	public $name = "AmmoHeavyRailGun";
     public $displayName = "Heavy Railgun";
     public $iconPath = "HeavyRailgun.png";    
-    public $animationColor = array(250, 250, 190);
+    public array $animationColor = array(250, 250, 190);
 	
     public $priority = 9;
     public $loadingtime = 4;
 
-    public $rangePenalty = 0.33;
-	protected $basicFC = array(-3, 2, 2); // fighters, <mediums, <capitals
+    public int|float $rangePenalty = 0.33;
+	protected array $basicFC = array(-3, 2, 2); // fighters, <mediums, <capitals
 	
 	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc, $magazine)
 	{
@@ -319,13 +319,13 @@ class AmmoMediumRailGun extends AmmoDirectWeapon{
 	public $name = "AmmoMediumRailGun";
     public $displayName = "Medium Railgun";
     public $iconPath = "Railgun.png";    
-    public $animationColor = array(250, 250, 190);
+    public array $animationColor = array(250, 250, 190);
     	
     public $priority = 9;
     public $loadingtime = 3;
 
-    public $rangePenalty = 0.5;
-	protected $basicFC = array(-3, 2, 2); // fighters, <mediums, <capitals
+    public int|float $rangePenalty = 0.5;
+	protected array $basicFC = array(-3, 2, 2); // fighters, <mediums, <capitals
 	
 	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc, $magazine)
 	{
@@ -361,13 +361,13 @@ class AmmoLightRailGun extends AmmoDirectWeapon{
 	public $name = "AmmoLightRailGun";
     public $displayName = "Light Railgun";
     public $iconPath = "LightRailgun.png";    
-    public $animationColor = array(250, 250, 190);	
+    public array $animationColor = array(250, 250, 190);	
     
     public $priority = 5;
     public $loadingtime = 2;
 
-    public $rangePenalty = 1;
-	protected $basicFC = array(3, 2, 0); // fighters, <mediums, <capitals
+    public int|float $rangePenalty = 1;
+	protected array $basicFC = array(3, 2, 0); // fighters, <mediums, <capitals
 	
 	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc, $magazine)
 	{
@@ -405,27 +405,27 @@ class AmmoLightRailGun extends AmmoDirectWeapon{
 class AmmoTemplateDirectWeapons{	
 	public $name = 'AmmoTemplateDirectWeapons';
 	public $displayName = 'SOMEONE DID NOT OVERLOAD TEMPLATE FULLY!'; //should never be shown ;)
-	public $modeName = 'Template';
-	public $size = 1; //how many store slots are required for a single round
-	public $enhancementName = 'AMMO_DDDD'; //enhancement name to be enabled
-	public $enhancementDescription = '(ammo) TEMPLATE'; //enhancement description
-	public $enhancementPrice = 1;//price per missile
+	public string $modeName = 'Template';
+	public int $size = 1; //how many store slots are required for a single round
+	public string $enhancementName = 'AMMO_DDDD'; //enhancement name to be enabled
+	public string $enhancementDescription = '(ammo) TEMPLATE'; //enhancement description
+	public int $enhancementPrice = 1;//price per missile
 	
-	public $fireControlMod = array(0, 0, 0); //MODIFIER for weapon fire control!
+	public array $fireControlMod = array(0, 0, 0); //MODIFIER for weapon fire control!
 	public $minDamage = 0;
 	public $maxDamage = 0;	
-	public $damageType = 'Standard';//mode of dealing damage
-	public $weaponClass = 'Particle';//weapon class
+	public string $damageType = 'Standard';//mode of dealing damage
+	public string $weaponClass = 'Particle';//weapon class
 	public $priority = 1;
-	public $noOverkill = false;
+	public bool $noOverkill = false;
 
     //Adding Pulse variables
 	public $maxpulses = 0;
     public int $grouping = 0;		
    
-    public $animation = "bolt";
+    public string $animation = "bolt";
     public int|float $animationExplosionScale = 0; //0 means it will be set automatically by standard constructor, based on average damage yield    
-	public $rangePenalty = 0;
+	public int|float $rangePenalty = 0;
 	
     function __construct(){}
 	
@@ -464,21 +464,21 @@ class AmmoTemplateDirectWeapons{
 class AmmoHShellBasic extends AmmoTemplateDirectWeapons{	
 	public $name = 'AmmoHShellBasic';
 	public $displayName = 'Basic Heavy Shell'; //should never be shown ;)
-	public $modeName = 'Basic Heavy Shell';
-	public $size = 1; //how many store slots are required for a single round
-	public $enhancementName = 'SHELL_HBSC'; //enhancement name to be enabled
-	public $enhancementDescription = '(HEAVY AMMO) Basic Shell'; //enhancement description
-	public $enhancementPrice = 1;//officially 0, but if it was 0 then there would be no reason not to load it
+	public string $modeName = 'Basic Heavy Shell';
+	public int $size = 1; //how many store slots are required for a single round
+	public string $enhancementName = 'SHELL_HBSC'; //enhancement name to be enabled
+	public string $enhancementDescription = '(HEAVY AMMO) Basic Shell'; //enhancement description
+	public int $enhancementPrice = 1;//officially 0, but if it was 0 then there would be no reason not to load it
 	
-	public $fireControlMod = array(0, 0, 0); //MODIFIER for weapon fire control!
+	public array $fireControlMod = array(0, 0, 0); //MODIFIER for weapon fire control!
 	public $minDamage = 12;
 	public $maxDamage = 57;	
-	public $damageType = 'Standard';//mode of dealing damage
-	public $weaponClass = 'Matter';//weapon class
+	public string $damageType = 'Standard';//mode of dealing damage
+	public string $weaponClass = 'Matter';//weapon class
 	public $priority = 9;
-	public $noOverkill = true;  
-    public $rangePenalty = 0.33;
-    public $animation = "bolt";
+	public bool $noOverkill = true;  
+    public int|float $rangePenalty = 0.33;
+    public string $animation = "bolt";
 
 	
     function __construct(){}
@@ -499,21 +499,21 @@ class AmmoHShellBasic extends AmmoTemplateDirectWeapons{
 class AmmoMShellBasic extends AmmoTemplateDirectWeapons{	
 	public $name = 'AmmoMShellBasic';
 	public $displayName = 'Basic Medium Shell'; //should never be shown ;)
-	public $modeName = 'Basic Medium Shell';
-	public $size = 1; //how many store slots are required for a single round
-	public $enhancementName = 'SHELL_MBSC'; //enhancement name to be enabled
-	public $enhancementDescription = '(MEDIUM AMMO) Basic Shell'; //enhancement description
-	public $enhancementPrice = 1;//officially 0, but if it was 0 then there would be no reason not to load it
+	public string $modeName = 'Basic Medium Shell';
+	public int $size = 1; //how many store slots are required for a single round
+	public string $enhancementName = 'SHELL_MBSC'; //enhancement name to be enabled
+	public string $enhancementDescription = '(MEDIUM AMMO) Basic Shell'; //enhancement description
+	public int $enhancementPrice = 1;//officially 0, but if it was 0 then there would be no reason not to load it
 	
-	public $fireControlMod = array(0, 0, 0); //MODIFIER for weapon fire control!
+	public array $fireControlMod = array(0, 0, 0); //MODIFIER for weapon fire control!
 	public $minDamage = 6;
 	public $maxDamage = 33;	
-	public $damageType = 'Standard';//mode of dealing damage
-	public $weaponClass = 'Matter';//weapon class
+	public string $damageType = 'Standard';//mode of dealing damage
+	public string $weaponClass = 'Matter';//weapon class
 	public $priority = 9;
-	public $noOverkill = true;  
-    public $rangePenalty = 0.5;
-    public $animation = "bolt";
+	public bool $noOverkill = true;  
+    public int|float $rangePenalty = 0.5;
+    public string $animation = "bolt";
 
 	
     function __construct(){}
@@ -534,21 +534,21 @@ class AmmoMShellBasic extends AmmoTemplateDirectWeapons{
 class AmmoLShellBasic extends AmmoTemplateDirectWeapons{	
 	public $name = 'AmmoLShellBasic';
 	public $displayName = 'Basic Light Shell'; //should never be shown ;)
-	public $modeName = 'Basic Light Shell';
-	public $size = 1; //how many store slots are required for a single round
-	public $enhancementName = 'SHELL_LBSC'; //enhancement name to be enabled
-	public $enhancementDescription = '(LIGHT AMMO) Basic Shell'; //enhancement description
-	public $enhancementPrice = 1;//officially 0, but if it was 0 then there would be no reason not to load it
+	public string $modeName = 'Basic Light Shell';
+	public int $size = 1; //how many store slots are required for a single round
+	public string $enhancementName = 'SHELL_LBSC'; //enhancement name to be enabled
+	public string $enhancementDescription = '(LIGHT AMMO) Basic Shell'; //enhancement description
+	public int $enhancementPrice = 1;//officially 0, but if it was 0 then there would be no reason not to load it
 	
-	public $fireControlMod = array(0, 0, 0); //MODIFIER for weapon fire control!
+	public array $fireControlMod = array(0, 0, 0); //MODIFIER for weapon fire control!
 	public $minDamage = 6;
 	public $maxDamage = 15;	
-	public $damageType = 'Standard';//mode of dealing damage
-	public $weaponClass = 'Matter';//weapon class
+	public string $damageType = 'Standard';//mode of dealing damage
+	public string $weaponClass = 'Matter';//weapon class
 	public $priority = 5;
-	public $noOverkill = true;  
-    public $rangePenalty = 1;
-    public $animation = "bolt";
+	public bool $noOverkill = true;  
+    public int|float $rangePenalty = 1;
+    public string $animation = "bolt";
 
 	
     function __construct(){}
@@ -569,21 +569,21 @@ class AmmoLShellBasic extends AmmoTemplateDirectWeapons{
 class AmmoHShellFlash extends AmmoTemplateDirectWeapons{	
 	public $name = 'AmmoHShellFlash';
 	public $displayName = 'Flash Heavy Shell'; //should never be shown ;)
-	public $modeName = 'Flash Heavy Flash Shell';
-	public $size = 1; //how many store slots are required for a single round
-	public $enhancementName = 'SHELL_HFLH'; //enhancement name to be enabled
-	public $enhancementDescription = '(HEAVY AMMO) Flash Shell'; //enhancement description
-	public $enhancementPrice = 10;
+	public string $modeName = 'Flash Heavy Flash Shell';
+	public int $size = 1; //how many store slots are required for a single round
+	public string $enhancementName = 'SHELL_HFLH'; //enhancement name to be enabled
+	public string $enhancementDescription = '(HEAVY AMMO) Flash Shell'; //enhancement description
+	public int $enhancementPrice = 10;
 	
-	public $fireControlMod = array(0, 0, 0); //MODIFIER for weapon fire control!
+	public array $fireControlMod = array(0, 0, 0); //MODIFIER for weapon fire control!
 	public $minDamage = 12;
 	public $maxDamage = 57;	
-	public $damageType = 'Flash';//mode of dealing damage
-	public $weaponClass = 'Plasma';//weapon class
+	public string $damageType = 'Flash';//mode of dealing damage
+	public string $weaponClass = 'Plasma';//weapon class
 	public $priority = 9;
-	public $noOverkill = false;  
-    public $rangePenalty = 0.33;
-    public $animation = "bolt";
+	public bool $noOverkill = false;  
+    public int|float $rangePenalty = 0.33;
+    public string $animation = "bolt";
 
 	
     function __construct(){}
@@ -604,21 +604,21 @@ class AmmoHShellFlash extends AmmoTemplateDirectWeapons{
 class AmmoMShellFlash extends AmmoTemplateDirectWeapons{	
 	public $name = 'AmmoMShellFlash';
 	public $displayName = 'Flash Medium Shell'; //should never be shown ;)
-	public $modeName = 'Flash Medium Shell';
-	public $size = 1; //how many store slots are required for a single round
-	public $enhancementName = 'SHELL_MFLH'; //enhancement name to be enabled
-	public $enhancementDescription = '(MEDIUM AMMO) Flash Shell'; //enhancement description
-	public $enhancementPrice = 6;
+	public string $modeName = 'Flash Medium Shell';
+	public int $size = 1; //how many store slots are required for a single round
+	public string $enhancementName = 'SHELL_MFLH'; //enhancement name to be enabled
+	public string $enhancementDescription = '(MEDIUM AMMO) Flash Shell'; //enhancement description
+	public int $enhancementPrice = 6;
 	
-	public $fireControlMod = array(0, 0, 0); //MODIFIER for weapon fire control!
+	public array $fireControlMod = array(0, 0, 0); //MODIFIER for weapon fire control!
 	public $minDamage = 6;
 	public $maxDamage = 33;	
-	public $damageType = 'Flash';//mode of dealing damage
-	public $weaponClass = 'Plasma';//weapon class
+	public string $damageType = 'Flash';//mode of dealing damage
+	public string $weaponClass = 'Plasma';//weapon class
 	public $priority = 9;
-	public $noOverkill = false;  
-    public $rangePenalty = 0.5;
-    public $animation = "bolt";
+	public bool $noOverkill = false;  
+    public int|float $rangePenalty = 0.5;
+    public string $animation = "bolt";
 
 	
     function __construct(){}
@@ -639,21 +639,21 @@ class AmmoMShellFlash extends AmmoTemplateDirectWeapons{
 class AmmoLShellFlash extends AmmoTemplateDirectWeapons{	
 	public $name = 'AmmoLShellFlash';
 	public $displayName = 'Flash Light Shell'; //should never be shown ;)
-	public $modeName = 'Flash Light Shell';
-	public $size = 1; //how many store slots are required for a single round
-	public $enhancementName = 'SHELL_LFLH'; //enhancement name to be enabled
-	public $enhancementDescription = '(LIGHT AMMO) Flash Shell'; //enhancement description
-	public $enhancementPrice = 3;
+	public string $modeName = 'Flash Light Shell';
+	public int $size = 1; //how many store slots are required for a single round
+	public string $enhancementName = 'SHELL_LFLH'; //enhancement name to be enabled
+	public string $enhancementDescription = '(LIGHT AMMO) Flash Shell'; //enhancement description
+	public int $enhancementPrice = 3;
 	
-	public $fireControlMod = array(0, 0, 0); //MODIFIER for weapon fire control!
+	public array $fireControlMod = array(0, 0, 0); //MODIFIER for weapon fire control!
 	public $minDamage = 6;
 	public $maxDamage = 15;	
-	public $damageType = 'Flash';//mode of dealing damage
-	public $weaponClass = 'Plasma';//weapon class
+	public string $damageType = 'Flash';//mode of dealing damage
+	public string $weaponClass = 'Plasma';//weapon class
 	public $priority = 5;
-	public $noOverkill = false;  
-    public $rangePenalty = 1;
-    public $animation = "bolt";
+	public bool $noOverkill = false;  
+    public int|float $rangePenalty = 1;
+    public string $animation = "bolt";
 
 	
     function __construct(){}
@@ -674,21 +674,21 @@ class AmmoLShellFlash extends AmmoTemplateDirectWeapons{
 class AmmoHShellScatter extends AmmoTemplateDirectWeapons{	
 	public $name = 'AmmoHShellScatter';
 	public $displayName = 'Scatter Heavy Shell'; //should never be shown ;)
-	public $modeName = 'Scatter Heavy Shell';
-	public $size = 1; //how many store slots are required for a single round
-	public $enhancementName = 'SHELL_HSCT'; //enhancement name to be enabled
-	public $enhancementDescription = '(HEAVY AMMO) Scatter Shell'; //enhancement description
-	public $enhancementPrice = 10;
+	public string $modeName = 'Scatter Heavy Shell';
+	public int $size = 1; //how many store slots are required for a single round
+	public string $enhancementName = 'SHELL_HSCT'; //enhancement name to be enabled
+	public string $enhancementDescription = '(HEAVY AMMO) Scatter Shell'; //enhancement description
+	public int $enhancementPrice = 10;
 	
-	public $fireControlMod = array(-2, -2, -2); //MODIFIER for weapon fire control!
+	public array $fireControlMod = array(-2, -2, -2); //MODIFIER for weapon fire control!
 	public $minDamage = 12;
 	public $maxDamage = 57;	
-	public $damageType = 'Pulse';//mode of dealing damage
-	public $weaponClass = 'Matter';//weapon class
+	public string $damageType = 'Pulse';//mode of dealing damage
+	public string $weaponClass = 'Matter';//weapon class
 	public $priority = 9;
-	public $noOverkill = true;  
-    public $rangePenalty = 0.33;
-    public $animation = "bolt";
+	public bool $noOverkill = true;  
+    public int|float $rangePenalty = 0.33;
+    public string $animation = "bolt";
     public int|float $animationExplosionScale = 0.4; //0 means it will be set automatically by standard constructor, based on average damage yield    
 
     //Adding Pulse variables
@@ -732,21 +732,21 @@ class AmmoHShellScatter extends AmmoTemplateDirectWeapons{
 class AmmoMShellScatter extends AmmoTemplateDirectWeapons{	
 	public $name = 'AmmoMShellScatter';
 	public $displayName = 'Scatter Medium Shell'; //should never be shown ;)
-	public $modeName = 'Scatter Medium Shell';
-	public $size = 1; //how many store slots are required for a single round
-	public $enhancementName = 'SHELL_MSCT'; //enhancement name to be enabled
-	public $enhancementDescription = '(MEDIUM AMMO) Scatter Shell'; //enhancement description
-	public $enhancementPrice = 5;
+	public string $modeName = 'Scatter Medium Shell';
+	public int $size = 1; //how many store slots are required for a single round
+	public string $enhancementName = 'SHELL_MSCT'; //enhancement name to be enabled
+	public string $enhancementDescription = '(MEDIUM AMMO) Scatter Shell'; //enhancement description
+	public int $enhancementPrice = 5;
 	
-	public $fireControlMod = array(-2, -2, -2); //MODIFIER for weapon fire control!
+	public array $fireControlMod = array(-2, -2, -2); //MODIFIER for weapon fire control!
 	public $minDamage = 6;
 	public $maxDamage = 33;	
-	public $damageType = 'Pulse';//mode of dealing damage
-	public $weaponClass = 'Matter';//weapon class
+	public string $damageType = 'Pulse';//mode of dealing damage
+	public string $weaponClass = 'Matter';//weapon class
 	public $priority = 9;
-	public $noOverkill = true;  
-    public $rangePenalty = 0.5;
-    public $animation = "bolt";
+	public bool $noOverkill = true;  
+    public int|float $rangePenalty = 0.5;
+    public string $animation = "bolt";
     public int|float $animationExplosionScale = 0.3; //0 means it will be set automatically by standard constructor, based on average damage yield    
 
     //Adding Pulse variables
@@ -790,21 +790,21 @@ class AmmoMShellScatter extends AmmoTemplateDirectWeapons{
 class AmmoLShellScatter extends AmmoTemplateDirectWeapons{	
 	public $name = 'AmmoLShellScatter';
 	public $displayName = 'Scatter Light Shell'; //should never be shown ;)
-	public $modeName = 'Scatter Light Shell';
-	public $size = 1; //how many store slots are required for a single round
-	public $enhancementName = 'SHELL_LSCT'; //enhancement name to be enabled
-	public $enhancementDescription = '(LIGHT AMMO) Scatter Shell'; //enhancement description
-	public $enhancementPrice = 2;
+	public string $modeName = 'Scatter Light Shell';
+	public int $size = 1; //how many store slots are required for a single round
+	public string $enhancementName = 'SHELL_LSCT'; //enhancement name to be enabled
+	public string $enhancementDescription = '(LIGHT AMMO) Scatter Shell'; //enhancement description
+	public int $enhancementPrice = 2;
 	
-	public $fireControlMod = array(-2, -2, -2); //MODIFIER for weapon fire control!
+	public array $fireControlMod = array(-2, -2, -2); //MODIFIER for weapon fire control!
 	public $minDamage = 6;
 	public $maxDamage = 15;	
-	public $damageType = 'Pulse';//mode of dealing damage
-	public $weaponClass = 'Matter';//weapon class
+	public string $damageType = 'Pulse';//mode of dealing damage
+	public string $weaponClass = 'Matter';//weapon class
 	public $priority = 5;
-	public $noOverkill = true;  
-    public $rangePenalty = 1;
-    public $animation = "bolt";
+	public bool $noOverkill = true;  
+    public int|float $rangePenalty = 1;
+    public string $animation = "bolt";
     public int|float $animationExplosionScale = 0.2; //0 means it will be set automatically by standard constructor, based on average damage yield    
 
     //Adding Pulse variables
@@ -849,21 +849,21 @@ class AmmoLShellScatter extends AmmoTemplateDirectWeapons{
 class AmmoHShellHeavy extends AmmoTemplateDirectWeapons{	
 	public $name = 'AmmoHShellHeavy';
 	public $displayName = 'Heavy Heavy Shell'; //should never be shown ;)
-	public $modeName = 'Heavy Heavy Shell';
-	public $size = 1; //how many store slots are required for a single round
-	public $enhancementName = 'SHELL_HHVY'; //enhancement name to be enabled
-	public $enhancementDescription = '(HEAVY AMMO) Heavy Shell'; //enhancement description
-	public $enhancementPrice = 18;
+	public string $modeName = 'Heavy Heavy Shell';
+	public int $size = 1; //how many store slots are required for a single round
+	public string $enhancementName = 'SHELL_HHVY'; //enhancement name to be enabled
+	public string $enhancementDescription = '(HEAVY AMMO) Heavy Shell'; //enhancement description
+	public int $enhancementPrice = 18;
 	
-	public $fireControlMod = array(0, 0, 0); //MODIFIER for weapon fire control!
+	public array $fireControlMod = array(0, 0, 0); //MODIFIER for weapon fire control!
 	public $minDamage = 27;
 	public $maxDamage = 72;	
-	public $damageType = 'Standard';//mode of dealing damage
-	public $weaponClass = 'Matter';//weapon class
+	public string $damageType = 'Standard';//mode of dealing damage
+	public string $weaponClass = 'Matter';//weapon class
 	public $priority = 9;
-	public $noOverkill = true;  
-    public $rangePenalty = 0.33;
-    public $animation = "bolt";
+	public bool $noOverkill = true;  
+    public int|float $rangePenalty = 0.33;
+    public string $animation = "bolt";
 
 	
     function __construct(){}
@@ -884,21 +884,21 @@ class AmmoHShellHeavy extends AmmoTemplateDirectWeapons{
 class AmmoMShellHeavy extends AmmoTemplateDirectWeapons{	
 	public $name = 'AmmoMShellHeavy';
 	public $displayName = 'Heavy Medium Shell'; //should never be shown ;)
-	public $modeName = 'Heavy Medium Shell';
-	public $size = 1; //how many store slots are required for a single round
-	public $enhancementName = 'SHELL_MHVY'; //enhancement name to be enabled
-	public $enhancementDescription = '(MEDIUM AMMO) Heavy Shell'; //enhancement description
-	public $enhancementPrice = 12;
+	public string $modeName = 'Heavy Medium Shell';
+	public int $size = 1; //how many store slots are required for a single round
+	public string $enhancementName = 'SHELL_MHVY'; //enhancement name to be enabled
+	public string $enhancementDescription = '(MEDIUM AMMO) Heavy Shell'; //enhancement description
+	public int $enhancementPrice = 12;
 	
-	public $fireControlMod = array(0, 0, 0); //MODIFIER for weapon fire control!
+	public array $fireControlMod = array(0, 0, 0); //MODIFIER for weapon fire control!
 	public $minDamage = 16;
 	public $maxDamage = 43;	
-	public $damageType = 'Standard';//mode of dealing damage
-	public $weaponClass = 'Matter';//weapon class
+	public string $damageType = 'Standard';//mode of dealing damage
+	public string $weaponClass = 'Matter';//weapon class
 	public $priority = 9;
-	public $noOverkill = true;  
-    public $rangePenalty = 0.5;
-    public $animation = "bolt";
+	public bool $noOverkill = true;  
+    public int|float $rangePenalty = 0.5;
+    public string $animation = "bolt";
 
 	
     function __construct(){}
@@ -919,21 +919,21 @@ class AmmoMShellHeavy extends AmmoTemplateDirectWeapons{
 class AmmoLShellHeavy extends AmmoTemplateDirectWeapons{	
 	public $name = 'AmmoLShellHeavy';
 	public $displayName = 'Heavy Light Shell'; //should never be shown ;)
-	public $modeName = 'Heavy Light Shell';
-	public $size = 1; //how many store slots are required for a single round
-	public $enhancementName = 'SHELL_LHVY'; //enhancement name to be enabled
-	public $enhancementDescription = '(LIGHT AMMO) Heavy Shell'; //enhancement description
-	public $enhancementPrice = 6;
+	public string $modeName = 'Heavy Light Shell';
+	public int $size = 1; //how many store slots are required for a single round
+	public string $enhancementName = 'SHELL_LHVY'; //enhancement name to be enabled
+	public string $enhancementDescription = '(LIGHT AMMO) Heavy Shell'; //enhancement description
+	public int $enhancementPrice = 6;
 	
-	public $fireControlMod = array(0, 0, 0); //MODIFIER for weapon fire control!
+	public array $fireControlMod = array(0, 0, 0); //MODIFIER for weapon fire control!
 	public $minDamage = 11;
 	public $maxDamage = 20;	
-	public $damageType = 'Standard';//mode of dealing damage
-	public $weaponClass = 'Matter';//weapon class
+	public string $damageType = 'Standard';//mode of dealing damage
+	public string $weaponClass = 'Matter';//weapon class
 	public $priority = 6;
-	public $noOverkill = true;  
-    public $rangePenalty = 1;
-    public $animation = "bolt";
+	public bool $noOverkill = true;  
+    public int|float $rangePenalty = 1;
+    public string $animation = "bolt";
 
 	
     function __construct(){}
@@ -954,21 +954,21 @@ class AmmoLShellHeavy extends AmmoTemplateDirectWeapons{
 class AmmoHShellLRange extends AmmoTemplateDirectWeapons{	
 	public $name = 'AmmoHShellLRange';
 	public $displayName = 'Long Range Heavy Shell'; //should never be shown ;)
-	public $modeName = 'Long Range Heavy Shell';
-	public $size = 1; //how many store slots are required for a single round
-	public $enhancementName = 'SHELL_HLR'; //enhancement name to be enabled
-	public $enhancementDescription = '(HEAVY AMMO) Long Range Shell'; //enhancement description
-	public $enhancementPrice = 4;
+	public string $modeName = 'Long Range Heavy Shell';
+	public int $size = 1; //how many store slots are required for a single round
+	public string $enhancementName = 'SHELL_HLR'; //enhancement name to be enabled
+	public string $enhancementDescription = '(HEAVY AMMO) Long Range Shell'; //enhancement description
+	public int $enhancementPrice = 4;
 	
-	public $fireControlMod = array(0, 0, 0); //MODIFIER for weapon fire control!
+	public array $fireControlMod = array(0, 0, 0); //MODIFIER for weapon fire control!
 	public $minDamage = 6;
 	public $maxDamage = 33;	
-	public $damageType = 'Standard';//mode of dealing damage
-	public $weaponClass = 'Matter';//weapon class
+	public string $damageType = 'Standard';//mode of dealing damage
+	public string $weaponClass = 'Matter';//weapon class
 	public $priority = 9;
-	public $noOverkill = true;  
-    public $rangePenalty = 0.25;
-    public $animation = "bolt";
+	public bool $noOverkill = true;  
+    public int|float $rangePenalty = 0.25;
+    public string $animation = "bolt";
 
 	
     function __construct(){}
@@ -989,21 +989,21 @@ class AmmoHShellLRange extends AmmoTemplateDirectWeapons{
 class AmmoMShellLRange extends AmmoTemplateDirectWeapons{	
 	public $name = 'AmmoMShellLRange';
 	public $displayName = 'Long Range Medium Shell'; //should never be shown ;)
-	public $modeName = 'Long Range Medium Shell';
-	public $size = 1; //how many store slots are required for a single round
-	public $enhancementName = 'SHELL_MLR'; //enhancement name to be enabled
-	public $enhancementDescription = '(MEDIUM AMMO) Long Range Shell'; //enhancement description
-	public $enhancementPrice = 2;
+	public string $modeName = 'Long Range Medium Shell';
+	public int $size = 1; //how many store slots are required for a single round
+	public string $enhancementName = 'SHELL_MLR'; //enhancement name to be enabled
+	public string $enhancementDescription = '(MEDIUM AMMO) Long Range Shell'; //enhancement description
+	public int $enhancementPrice = 2;
 	
-	public $fireControlMod = array(0, 0, 0); //MODIFIER for weapon fire control!
+	public array $fireControlMod = array(0, 0, 0); //MODIFIER for weapon fire control!
 	public $minDamage = 6;
 	public $maxDamage = 15;	
-	public $damageType = 'Standard';//mode of dealing damage
-	public $weaponClass = 'Matter';//weapon class
+	public string $damageType = 'Standard';//mode of dealing damage
+	public string $weaponClass = 'Matter';//weapon class
 	public $priority = 5;
-	public $noOverkill = true;  
-    public $rangePenalty = 0.33;
-    public $animation = "bolt";
+	public bool $noOverkill = true;  
+    public int|float $rangePenalty = 0.33;
+    public string $animation = "bolt";
 
 	
     function __construct(){}
@@ -1024,21 +1024,21 @@ class AmmoMShellLRange extends AmmoTemplateDirectWeapons{
 class AmmoHShellULRange extends AmmoTemplateDirectWeapons{	
 	public $name = 'AmmoHShellULRange';
 	public $displayName = 'Ultra Long Range Heavy Shell'; //should never be shown ;)
-	public $modeName = 'Ultra Long Range Heavy Shell';
-	public $size = 1; //how many store slots are required for a single round
-	public $enhancementName = 'SHELL_HULR'; //enhancement name to be enabled
-	public $enhancementDescription = '(HEAVY AMMO) Ultra Long Range Shell'; //enhancement description
-	public $enhancementPrice = 6;
+	public string $modeName = 'Ultra Long Range Heavy Shell';
+	public int $size = 1; //how many store slots are required for a single round
+	public string $enhancementName = 'SHELL_HULR'; //enhancement name to be enabled
+	public string $enhancementDescription = '(HEAVY AMMO) Ultra Long Range Shell'; //enhancement description
+	public int $enhancementPrice = 6;
 	
-	public $fireControlMod = array(0, 0, 0); //MODIFIER for weapon fire control!
+	public array $fireControlMod = array(0, 0, 0); //MODIFIER for weapon fire control!
 	public $minDamage = 6;
 	public $maxDamage = 15;	
-	public $damageType = 'Standard';//mode of dealing damage
-	public $weaponClass = 'Matter';//weapon class
+	public string $damageType = 'Standard';//mode of dealing damage
+	public string $weaponClass = 'Matter';//weapon class
 	public $priority = 8;
-	public $noOverkill = true;  
-    public $rangePenalty = 0.2;
-    public $animation = "bolt";
+	public bool $noOverkill = true;  
+    public int|float $rangePenalty = 0.2;
+    public string $animation = "bolt";
 
 	
     function __construct(){}

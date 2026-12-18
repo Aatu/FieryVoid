@@ -2,12 +2,12 @@
 
 
 class IonBolt extends Weapon{
-    public $trailColor = array(30, 170, 255);
+    public array $trailColor = array(30, 170, 255);
 
     public $name = "ionBolt";
     public $displayName = "Ion Bolt";
-    public $animation = "bolt";
-    public $animationColor = array(127, 0, 255);
+    public string $animation = "bolt";
+    public array $animationColor = array(127, 0, 255);
 	/*
     public $animationExplosionScale = 0.15;
     public $projectilespeed = 12;
@@ -20,12 +20,12 @@ class IonBolt extends Weapon{
     public $loadingtime = 2;
     public $shots = 1;
 
-    public $rangePenalty = 1;
+    public int|float $rangePenalty = 1;
     public $fireControl = array(-4, 0, 0); // fighters, <mediums, <capitals 
-    public $exclusive = true;
+    public bool $exclusive = true;
     
-    public $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
-    public $weaponClass = "Ion"; //MANDATORY (first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!
+    public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
+    public string $weaponClass = "Ion"; //MANDATORY (first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!
 
     function __construct(int|array $startArc, int|float $endArc){
         parent::__construct(0, 1, 0, $startArc, $endArc);
@@ -43,8 +43,8 @@ class IonCannon extends Raking{
     public $name = "ionCannon";
     public $displayName = "Ion Cannon";
     //public $animation = "trail";
-    public $animation = "laser"; //more fitting for Raking, and faster at long range
-    public $animationColor = array(127, 0, 255);
+    public string $animation = "laser"; //more fitting for Raking, and faster at long range
+    public array $animationColor = array(127, 0, 255);
 	/*
     public $animationExplosionScale = 0.25;
     public $animationWidth = 3;//4;
@@ -58,13 +58,13 @@ class IonCannon extends Raking{
     public $loadingtime = 2;
     public $shots = 1;
 
-    public $rangePenalty = 0.25;
+    public int|float $rangePenalty = 0.25;
     public $fireControl = array(0, 2, 2); // fighters, <mediums, <capitals 
     
-    public $damageType = "Raking"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
-    public $weaponClass = "Ion"; //MANDATORY (first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!
+    public string $damageType = "Raking"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
+    public string $weaponClass = "Ion"; //MANDATORY (first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!
 
-        public $firingModes = array( 1 => "Raking");  
+        public array $firingModes = array( 1 => "Raking");  
     
     function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc)
     {
@@ -81,8 +81,8 @@ class IonCannon extends Raking{
 class ImprovedIonCannon extends Raking{
     public $name = "improvedIonCannon";
     public $displayName = "Improved Ion Cannon";   
-    public $animation = "laser"; //more fitting for Raking, and faster at long range
-    public $animationColor = array(127, 0, 255);
+    public string $animation = "laser"; //more fitting for Raking, and faster at long range
+    public array $animationColor = array(127, 0, 255);
 	/*
     public $animationExplosionScale = 0.25;
     public $animationWidth = 3;//4;
@@ -95,13 +95,13 @@ class ImprovedIonCannon extends Raking{
     public $loadingtime = 2;
     public $shots = 1;
 
-    public $rangePenalty = 0.25;
+    public int|float $rangePenalty = 0.25;
     public $fireControl = array(0, 2, 2); // fighters, <mediums, <capitals 
 
-    public $damageType = "Raking"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
-    public $weaponClass = "Ion"; //MANDATORY (first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!
+    public string $damageType = "Raking"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
+    public string $weaponClass = "Ion"; //MANDATORY (first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!
 
-        public $firingModes = array( 1 => "Raking");
+        public array $firingModes = array( 1 => "Raking");
     
     function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc)
     {
@@ -122,8 +122,8 @@ class ImprovedIonCannon extends Raking{
         
         //public $animation = "laser"; //deals Standard damage, but that's due to beam having short duration - it's a laser beam in nature; 
 	    //most such weapons do use Bolt animation, but her it serves to make them stand out!
-		public $animation = "bolt"; //let's make it Bolt after all - more fitting with other fighter weapons
-        public $animationColor = array(160, 0, 255);
+		public string $animation = "bolt"; //let's make it Bolt after all - more fitting with other fighter weapons
+        public array $animationColor = array(160, 0, 255);
 	    /*
         public $animationExplosionScale = 0.1;
         public $animationWidth = 2;
@@ -135,11 +135,11 @@ class ImprovedIonCannon extends Raking{
         public $loadingtime = 1;
         public $shots = 2;
         public $defaultShots = 2;
-        public $rangePenalty = 2;
+        public int|float $rangePenalty = 2;
         public $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
-        public $uninterceptable = true;//not-interceptable weapon - described as Ion+Laser originally
-        public $damageType = "Standard"; 
-        public $weaponClass = "Ion"; 
+        public bool $uninterceptable = true;//not-interceptable weapon - described as Ion+Laser originally
+        public string $damageType = "Standard"; 
+        public string $weaponClass = "Ion"; 
         
         function __construct(int|array $startArc, int|float $endArc, int|float $nrOfShots = 2){
             $this->defaultShots = $nrOfShots;
@@ -180,8 +180,8 @@ class ImprovedIonCannon extends Raking{
         
         //public $animation = "laser"; //deals Standard damage, but that's due to beam having short duration - it's a laser beam in nature; 
 	    //most such weapons do use Bolt animation, but her it serves to make them stand out!
-		public $animation = "bolt"; //let's make it Bolt after all - more fitting with other fighter weapons
-        public $animationColor = array(160, 0, 255);
+		public string $animation = "bolt"; //let's make it Bolt after all - more fitting with other fighter weapons
+        public array $animationColor = array(160, 0, 255);
 	    /*
         public $animationExplosionScale = 0.1;
         public $animationWidth = 2;
@@ -193,12 +193,12 @@ class ImprovedIonCannon extends Raking{
         public $loadingtime = 2; //RoF 1/2turns
         public $shots = 2;
         public $defaultShots = 2;
-        public $rangePenalty = 2;
+        public int|float $rangePenalty = 2;
         public $fireControl = array(-3, 0, 0); // fighters, <mediums, <capitals
-		public $exclusive = true; //exclusive weapon
-        public $uninterceptable = true;//not-interceptable weapon - described as Ion+Laser originally
-        public $damageType = "Standard"; 
-        public $weaponClass = "Ion"; 
+		public bool $exclusive = true; //exclusive weapon
+        public bool $uninterceptable = true;//not-interceptable weapon - described as Ion+Laser originally
+        public string $damageType = "Standard"; 
+        public string $weaponClass = "Ion"; 
         
         function __construct(int|array $startArc, int|float $endArc, int|float $nrOfShots = 2){
             $this->defaultShots = $nrOfShots;
@@ -235,8 +235,8 @@ class ImprovedIonCannon extends Raking{
         public $name = "IonicLaser";
         public $iconPath = "ionicLaser.png";
         public $displayName = "Ionic Laser";
-        public $animation = "laser";
-        public $animationColor = array(160, 0, 255);
+        public string $animation = "laser";
+        public array $animationColor = array(160, 0, 255);
 	    /*
         public $animationExplosionScale = 0.18;
         public $animationWidth = 3;
@@ -247,11 +247,11 @@ class ImprovedIonCannon extends Raking{
         public $loadingtime = 2;
         public $raking = 10;
         
-        public $rangePenalty = 0.5;
+        public int|float $rangePenalty = 0.5;
         public $fireControl = array(-3, 2, 3); // fighters, <mediums, <capitals 
         
-        public $damageType = "Raking"; 
-        public $weaponClass = "Ion"; 
+        public string $damageType = "Raking"; 
+        public string $weaponClass = "Ion"; 
     
         function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
             //maxhealth and power reqirement are fixed; left option to override with hand-written values
@@ -284,8 +284,8 @@ class ImprovedIonCannon extends Raking{
         public $displayName = "Dual Ion Bolter";
         public $iconPath = "dualIonBolter.png";
         
-        public $animation = "trail";
-        public $animationColor = array(127, 0, 255);
+        public string $animation = "trail";
+        public array $animationColor = array(127, 0, 255);
 	    /*
         public $animationExplosionScale = 0.2;
         public $projectilespeed = 16;
@@ -296,11 +296,11 @@ class ImprovedIonCannon extends Raking{
         public $priority = 3; //damage output 8 is very light
         public $loadingtime = 1;
         public $intercept = 2;
-        public $rangePenalty = 1;
+        public int|float $rangePenalty = 1;
         public $guns = 2;
         
-        public $damageType = "Standard"; 
-        public $weaponClass = "Ion"; 
+        public string $damageType = "Standard"; 
+        public string $weaponClass = "Ion"; 
         
         public $fireControl = array(2, 2, 2); // fighters, <mediums, <capitals
         function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
