@@ -32,7 +32,7 @@ class DBManager
     private function DBEscape($string)
     {
 
-        return mysqli_real_escape_string($this->connection, (String)$string);
+        return $this->connection->real_escape_string((String)$string);
     }
 
 
@@ -48,16 +48,16 @@ class DBManager
         if (!$this->connection)
             throw new Exception("DBManager:query, connection failed");
 
-        if (!$answer = mysqli_query($this->connection, $sql)) {
+        if (!$answer = $this->connection->query($sql)) {
             //mysqli_*, not the mysql_* functions removed in PHP 7: inside a request the global error handler
             //throws on the warning before this line, but anywhere else (CLI scripts, tests) the old calls
             //were a fatal "undefined function" that hid the real SQL error.
-            throw new Exception("DBManager:query, SQL error: " . mysqli_error($this->connection) . "\n sql: $sql error:", mysqli_errno($this->connection));
+            throw new Exception("DBManager:query, SQL error: " . $this->connection->error . "\n sql: $sql error:", $this->connection->errno);
         }
 
         $result = array();
 
-        while ($row = mysqli_fetch_object($answer)) {
+        while ($row = $answer->fetch_object()) {
             $result[] = $row;
         }
 
@@ -71,8 +71,8 @@ class DBManager
         if (!$this->connection)
             throw new exception("DBManager:insert, connection failed");
 
-        if (!$answer = mysqli_query($this->connection, $sql))
-            throw new exception("DBManager:insert, SQL error: " . mysqli_error($this->connection) . "\n sql: $sql" . mysqli_errno($this->connection));
+        if (!$answer = $this->connection->query($sql))
+            throw new exception("DBManager:insert, SQL error: " . $this->connection->error . "\n sql: $sql" . $this->connection->errno);
 
         return $this->getLastInstertID();
 
@@ -83,11 +83,11 @@ class DBManager
     {
         $sql = "select LAST_INSERT_ID() as id";
 
-        if (!$answer = mysqli_query($this->connection, $sql))
-            throw new exception("DBManager:insert, SQL (getting the id) error: " . mysqli_error($this->connection) . "\n sql: $sql", mysqli_errno($this->connection));
+        if (!$answer = $this->connection->query($sql))
+            throw new exception("DBManager:insert, SQL (getting the id) error: " . $this->connection->error . "\n sql: $sql", $this->connection->errno);
 
 
-        while ($row = mysqli_fetch_object($answer)) {
+        while ($row = $answer->fetch_object()) {
             return $row->id;
         }
 
@@ -99,8 +99,8 @@ class DBManager
         if (!$this->connection)
             throw new exception("DBManager:update, connection failed");
 
-        if (!$answer = mysqli_query($this->connection, $sql)) {
-            throw new exception("DBManager:update, SQL error: " . mysqli_error($this->connection) . "\n sql: $sql", mysqli_errno($this->connection));
+        if (!$answer = $this->connection->query($sql)) {
+            throw new exception("DBManager:update, SQL error: " . $this->connection->error . "\n sql: $sql", $this->connection->errno);
         }
     }
 
@@ -118,17 +118,17 @@ class DBManager
     {
         //mysqlii_query("SET AUTOCOMMIT=0", $this->connection);
         //mysqlii_query("START TRANSACTION", $this->connection);
-        mysqli_autocommit($this->connection, FALSE);
+        $this->connection->autocommit(FALSE);
     }
 
     public function endTransaction($rollback = false, $force = false)
     {
         if ($rollback == true) {
-            mysqli_rollback($this->connection);
-            mysqli_autocommit($this->connection, TRUE);
+            $this->connection->rollback();
+            $this->connection->autocommit(TRUE);
         } else if (!$this->testMode || $force) {
-            mysqli_commit($this->connection);
-            mysqli_autocommit($this->connection, TRUE);
+            $this->connection->commit();
+            $this->connection->autocommit(TRUE);
         }
     }
 
@@ -157,7 +157,7 @@ class DBManager
         if ($this->connection === null)
             return;
 
-        mysqli_close($this->connection);
+        $this->connection->close();
         $this->connection = null;
     }
 
@@ -4370,7 +4370,7 @@ class DBManager
 
             $this->update($sql);
 
-            return mysqli_insert_id($this->connection);
+            return $this->connection->insert_id;
     }
 
 

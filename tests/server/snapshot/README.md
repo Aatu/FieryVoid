@@ -1,0 +1,62 @@
+# Server snapshot tests
+
+They guard the PHP game server's behaviour while it is refactored (the strict-types conversion first). Each test is
+a recorded game: the orders the players posted, step by step, and what the server answered and wrote to the
+database at each step. A run replays the steps against the current code and compares. No browser, web server or
+MySQL is needed to run them; the recorded files are all there is.
+
+## Run
+
+In the PHP container, from the repository root (the host checkout is mounted at `/usr/src/current`):
+
+    docker exec -w /usr/src/current fieryvoid-php-1 php tests/server/snapshot/run.php
+
+`run.php <name>` runs one game. Exit 0 when every step matches. A run of the first game (16 steps) takes about
+1 second.
+
+A failure names the step and the first difference: either a statement the server sent to the database that is not
+the recorded one (the SQL and its values, side by side), or a path in the reply that differs.
+
+## How it works
+
+- **Steps** (`games/<name>/steps.json`): a `submit` is a player's POST to gamedata.php (turn, phase, activeship and
+  the ships JSON a client sends) and runs `Manager::submitTacGamedata`; a `poll` is a player's GET, which runs
+  `Manager::getTacGamedataJSON` and so also advances the game when the phase is ready. Each step runs in its own
+  PHP process (`step.php`), as each request does on the server, with `apc.enable_cli=1`.
+- **The database seam** (`Tape.php`): DBManager reaches the database only through its `$this->connection`, so the
+  tests put a `TapeConnection` there (DBManager is built without its constructor, by reflection). Recording, it
+  passes every statement to MySQL and keeps the answer on the step's tape (`tape/NNN.json.gz`). Replaying, each
+  statement must be the next one on the tape, same SQL and same values, and is answered from it.
+- **The snapshot** (`expected/NNN.json.gz`): the step's reply (decoded, keys sorted, `last_update` and log ids
+  dropped) and the list of database writes (INSERT / UPDATE / DELETE with their values, and the transaction calls).
+  Polls give the whole gamedata as that player sees it, so there is one after every phase.
+- **Dice**: every roll of the rules goes through `Dice::randomInt` (`source/server/lib/dice.php`); a step seeds
+  `mt_srand(seed * 1000 + step)` and sets `Dice::$seeded`, so random_int, mt_rand, rand, array_rand and shuffle all
+  come from the one seeded generator, when recording and when replaying.
+
+## Update the snapshots
+
+When a change is meant to change the server's answers (a rules fix):
+
+    docker exec -w /usr/src/current fieryvoid-php-1 php tests/server/snapshot/run.php --update
+
+This rewrites `expected/` from the current code. It cannot help when the code now sends the database different
+statements (the tape no longer fits): then the game has to be recorded again, see below. Check the diff of what
+changed before committing it.
+
+## Add a game (record)
+
+Recording plays a game on the local MySQL and **changes it there**: use a local test game you do not mind
+advancing. Every player is played by the CPU opponent's deciders (the same orders a client would post).
+
+    docker exec -w /usr/src/current fieryvoid-php-1 php tests/server/snapshot/record.php <name> <gameid> [turns] [seed]
+
+It stops at Initial Orders of the turn `turns` (default 1) after the one the game is in. Commit
+`games/<name>/` whole. To record a game again later the game has to be back where it was: restore it from a dump
+(tests/client/data) first.
+
+## Games
+
+| name | game | covers |
+|---|---|---|
+| game4548-turn5 | 4548 "Test" (melkorium 210 vs TutorialAccount 211), turn 5 -> 6 | Initial Orders (power, EW, ballistic launches), Movement (ramming), Pre-Firing (dust zone), Firing (ballistic hits, interception, damage, a system destroyed), turn change (initiative, Deployment skipped) |

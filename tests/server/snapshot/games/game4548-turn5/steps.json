@@ -1,0 +1,108 @@
+[
+    {
+        "do": "submit",
+        "userid": 210,
+        "turn": 5,
+        "phase": 1,
+        "activeship": -1,
+        "status": "",
+        "ships": "[{\"phpclass\":\"OrionAM\",\"userid\":210,\"team\":1,\"slot\":1,\"id\":878042,\"name\":\"Upgraded Orion Starbase (Epsilon) #3\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[{\"shipid\":878042,\"turn\":5,\"type\":\"OEW\",\"amount\":2,\"targetid\":878049},{\"shipid\":878042,\"turn\":5,\"type\":\"DEW\",\"amount\":12,\"targetid\":-1}],\"systems\":{\"17\":{\"id\":17,\"power\":[{\"id\":null,\"shipid\":878042,\"systemid\":17,\"type\":1,\"turn\":5,\"amount\":0}]},\"18\":{\"id\":18,\"power\":[{\"id\":null,\"shipid\":878042,\"systemid\":18,\"type\":1,\"turn\":5,\"amount\":0}]},\"26\":{\"id\":26,\"power\":[{\"id\":null,\"shipid\":878042,\"systemid\":26,\"type\":1,\"turn\":5,\"amount\":0}]},\"27\":{\"id\":27,\"power\":[{\"id\":null,\"shipid\":878042,\"systemid\":27,\"type\":1,\"turn\":5,\"amount\":0}]},\"35\":{\"id\":35,\"power\":[{\"id\":null,\"shipid\":878042,\"systemid\":35,\"type\":1,\"turn\":5,\"amount\":0}]},\"36\":{\"id\":36,\"power\":[{\"id\":null,\"shipid\":878042,\"systemid\":36,\"type\":1,\"turn\":5,\"amount\":0}]},\"44\":{\"id\":44,\"power\":[{\"id\":null,\"shipid\":878042,\"systemid\":44,\"type\":1,\"turn\":5,\"amount\":0}]},\"45\":{\"id\":45,\"power\":[{\"id\":null,\"shipid\":878042,\"systemid\":45,\"type\":1,\"turn\":5,\"amount\":0}]},\"53\":{\"id\":53,\"power\":[{\"id\":null,\"shipid\":878042,\"systemid\":53,\"type\":1,\"turn\":5,\"amount\":0}]},\"7\":{\"id\":7,\"fireOrders\":[{\"id\":-1,\"type\":\"ballistic\",\"shooterid\":878042,\"targetid\":878049,\"weaponid\":7,\"calledid\":-1,\"turn\":5,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"ballistic\"}]},\"0\":{\"id\":0,\"individualNotesTransfer\":[\"Basic\",\"Basic\",\"Basic\",\"Basic\",\"Basic\",\"Basic\"]},\"8\":{\"id\":8,\"fireOrders\":[{\"id\":-1,\"type\":\"ballistic\",\"shooterid\":878042,\"targetid\":878049,\"weaponid\":8,\"calledid\":-1,\"turn\":5,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"ballistic\"}]},\"9\":{\"id\":9,\"fireOrders\":[{\"id\":-1,\"type\":\"ballistic\",\"shooterid\":878042,\"targetid\":878049,\"weaponid\":9,\"calledid\":-1,\"turn\":5,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"ballistic\"}]},\"10\":{\"id\":10,\"fireOrders\":[{\"id\":-1,\"type\":\"ballistic\",\"shooterid\":878042,\"targetid\":878049,\"weaponid\":10,\"calledid\":-1,\"turn\":5,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"ballistic\"}]},\"51\":{\"id\":51,\"fireOrders\":[{\"id\":-1,\"type\":\"ballistic\",\"shooterid\":878042,\"targetid\":878049,\"weaponid\":51,\"calledid\":-1,\"turn\":5,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"ballistic\"}]},\"60\":{\"id\":60,\"fireOrders\":[{\"id\":-1,\"type\":\"ballistic\",\"shooterid\":878042,\"targetid\":878049,\"weaponid\":60,\"calledid\":-1,\"turn\":5,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"ballistic\"}]}},\"enhancementOptions\":[]},{\"phpclass\":\"moonSmallNew\",\"userid\":210,\"team\":1,\"slot\":1,\"id\":878044,\"name\":\"Moon (Small) #4\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"asteroidLNew\",\"userid\":210,\"team\":1,\"slot\":1,\"id\":878045,\"name\":\"Asteroids (Large) #5\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"MeteorSwarm\",\"userid\":210,\"team\":1,\"slot\":1,\"id\":878046,\"name\":\"Meteoroid Swarm #6\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"Omega\",\"userid\":210,\"team\":1,\"slot\":1,\"id\":878040,\"name\":\"Omega Destroyer (Alpha) #1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"VorlonBattleDestroyer\",\"userid\":210,\"team\":1,\"slot\":1,\"id\":878041,\"name\":\"Battle Destroyer #2\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[{\"shipid\":878041,\"turn\":5,\"type\":\"OEW\",\"amount\":2,\"targetid\":878049},{\"shipid\":878041,\"turn\":5,\"type\":\"DEW\",\"amount\":10,\"targetid\":-1}],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"GODAlphaAM\",\"userid\":210,\"team\":1,\"slot\":1,\"id\":878043,\"name\":\"GOD Heavy Satellite (Alpha) #1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[{\"shipid\":878043,\"turn\":5,\"type\":\"OEW\",\"amount\":2,\"targetid\":878049},{\"shipid\":878043,\"turn\":5,\"type\":\"DEW\",\"amount\":4,\"targetid\":-1}],\"systems\":[],\"enhancementOptions\":[]}]"
+    },
+    {
+        "do": "submit",
+        "userid": 211,
+        "turn": 5,
+        "phase": 1,
+        "activeship": -1,
+        "status": "",
+        "ships": "[{\"phpclass\":\"Erlorra\",\"userid\":211,\"team\":2,\"slot\":2,\"id\":878049,\"name\":\"Erlorra Raiding Cruiser #1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[{\"shipid\":878049,\"turn\":5,\"type\":\"OEW\",\"amount\":1,\"targetid\":878041},{\"shipid\":878049,\"turn\":5,\"type\":\"DEW\",\"amount\":7,\"targetid\":-1}],\"systems\":[],\"enhancementOptions\":[]}]"
+    },
+    {
+        "do": "poll",
+        "userid": 210
+    },
+    {
+        "do": "poll",
+        "userid": 211
+    },
+    {
+        "do": "submit",
+        "userid": 210,
+        "turn": 5,
+        "phase": 2,
+        "activeship": [
+            878042,
+            878044,
+            878045,
+            878046,
+            878047,
+            878048,
+            878049,
+            878041,
+            878043
+        ],
+        "status": "",
+        "ships": "[{\"phpclass\":\"OrionAM\",\"userid\":210,\"team\":1,\"slot\":1,\"id\":878042,\"name\":\"Upgraded Orion Starbase (Epsilon) #3\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[{\"id\":-1,\"type\":\"rotateLeft\",\"position\":{\"q\":-1,\"r\":6},\"xOffset\":0,\"yOffset\":0,\"speed\":0,\"heading\":1,\"facing\":1,\"preturn\":false,\"turn\":5,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":true}],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"moonSmallNew\",\"userid\":210,\"team\":1,\"slot\":1,\"id\":878044,\"name\":\"Moon (Small) #4\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"asteroidLNew\",\"userid\":210,\"team\":1,\"slot\":1,\"id\":878045,\"name\":\"Asteroids (Large) #5\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"MeteorSwarm\",\"userid\":210,\"team\":1,\"slot\":1,\"id\":878046,\"name\":\"Meteoroid Swarm #6\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"Omega\",\"userid\":210,\"team\":1,\"slot\":1,\"id\":878040,\"name\":\"Omega Destroyer (Alpha) #1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"VorlonBattleDestroyer\",\"userid\":210,\"team\":1,\"slot\":1,\"id\":878041,\"name\":\"Battle Destroyer #2\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[{\"id\":-1,\"type\":\"speedchange\",\"position\":{\"q\":-3,\"r\":-2},\"xOffset\":0,\"yOffset\":0,\"speed\":1,\"heading\":3,\"facing\":0,\"preturn\":false,\"turn\":5,\"value\":1,\"at_initiative\":1,\"requiredThrust\":[null,3,null,null,null],\"assignedThrust\":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,2,1],\"forced\":false},{\"id\":-1,\"type\":\"speedchange\",\"position\":{\"q\":-3,\"r\":-2},\"xOffset\":0,\"yOffset\":0,\"speed\":2,\"heading\":3,\"facing\":0,\"preturn\":false,\"turn\":5,\"value\":1,\"at_initiative\":1,\"requiredThrust\":[null,3,null,null,null],\"assignedThrust\":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,1,2],\"forced\":false},{\"id\":-1,\"type\":\"speedchange\",\"position\":{\"q\":-3,\"r\":-2},\"xOffset\":0,\"yOffset\":0,\"speed\":3,\"heading\":3,\"facing\":0,\"preturn\":false,\"turn\":5,\"value\":1,\"at_initiative\":1,\"requiredThrust\":[null,3,null,null,null],\"assignedThrust\":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,2,1],\"forced\":false},{\"id\":-1,\"type\":\"slipleft\",\"position\":{\"q\":-3,\"r\":-3},\"xOffset\":0,\"yOffset\":0,\"speed\":3,\"heading\":3,\"facing\":0,\"preturn\":false,\"turn\":5,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[null,null,null,1,null],\"assignedThrust\":[null,null,null,null,null,null,null,null,1],\"forced\":false},{\"id\":-1,\"type\":\"turnright\",\"position\":{\"q\":-3,\"r\":-3},\"xOffset\":0,\"yOffset\":0,\"speed\":3,\"heading\":4,\"facing\":1,\"preturn\":false,\"turn\":5,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[0,1,null,null,1],\"assignedThrust\":[null,null,null,null,null,null,null,null,null,1,null,null,null,null,null,null,1],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":-4,\"r\":-2},\"xOffset\":0,\"yOffset\":0,\"speed\":3,\"heading\":4,\"facing\":1,\"preturn\":false,\"turn\":5,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":-4,\"r\":-1},\"xOffset\":0,\"yOffset\":0,\"speed\":3,\"heading\":4,\"facing\":1,\"preturn\":false,\"turn\":5,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false}],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"GODAlphaAM\",\"userid\":210,\"team\":1,\"slot\":1,\"id\":878043,\"name\":\"GOD Heavy Satellite (Alpha) #1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[{\"id\":-1,\"type\":\"turnright\",\"position\":{\"q\":-1,\"r\":4},\"xOffset\":0,\"yOffset\":0,\"speed\":0,\"heading\":1,\"facing\":1,\"preturn\":false,\"turn\":5,\"value\":0,\"at_initiative\":1,\"requiredThrust\":0,\"assignedThrust\":[null],\"forced\":false}],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]}]"
+    },
+    {
+        "do": "poll",
+        "userid": 210
+    },
+    {
+        "do": "poll",
+        "userid": 211
+    },
+    {
+        "do": "submit",
+        "userid": 211,
+        "turn": 5,
+        "phase": 2,
+        "activeship": [
+            878049
+        ],
+        "status": "",
+        "ships": "[{\"phpclass\":\"Erlorra\",\"userid\":211,\"team\":2,\"slot\":2,\"id\":878049,\"name\":\"Erlorra Raiding Cruiser #1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[{\"id\":-1,\"type\":\"speedchange\",\"position\":{\"q\":-4,\"r\":-8},\"xOffset\":0,\"yOffset\":0,\"speed\":1,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":5,\"value\":1,\"at_initiative\":1,\"requiredThrust\":[null,null,3,null,null],\"assignedThrust\":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,1,1,1],\"forced\":false},{\"id\":-1,\"type\":\"speedchange\",\"position\":{\"q\":-4,\"r\":-8},\"xOffset\":0,\"yOffset\":0,\"speed\":2,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":5,\"value\":1,\"at_initiative\":1,\"requiredThrust\":[null,null,3,null,null],\"assignedThrust\":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,1,1,1],\"forced\":false},{\"id\":-1,\"type\":\"speedchange\",\"position\":{\"q\":-4,\"r\":-8},\"xOffset\":0,\"yOffset\":0,\"speed\":3,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":5,\"value\":1,\"at_initiative\":1,\"requiredThrust\":[null,null,3,null,null],\"assignedThrust\":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,1,1,null,1],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":-5,\"r\":-8},\"xOffset\":0,\"yOffset\":0,\"speed\":3,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":5,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":-6,\"r\":-8},\"xOffset\":0,\"yOffset\":0,\"speed\":3,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":5,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"slipleft\",\"position\":{\"q\":-6,\"r\":-9},\"xOffset\":0,\"yOffset\":0,\"speed\":3,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":5,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[null,null,null,null,1],\"assignedThrust\":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,1],\"forced\":false}],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]}]"
+    },
+    {
+        "do": "poll",
+        "userid": 210
+    },
+    {
+        "do": "poll",
+        "userid": 211
+    },
+    {
+        "do": "submit",
+        "userid": 210,
+        "turn": 5,
+        "phase": 3,
+        "activeship": -1,
+        "status": "",
+        "ships": "[{\"phpclass\":\"OrionAM\",\"userid\":210,\"team\":1,\"slot\":1,\"id\":878042,\"name\":\"Upgraded Orion Starbase (Epsilon) #3\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"moonSmallNew\",\"userid\":210,\"team\":1,\"slot\":1,\"id\":878044,\"name\":\"Moon (Small) #4\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"asteroidLNew\",\"userid\":210,\"team\":1,\"slot\":1,\"id\":878045,\"name\":\"Asteroids (Large) #5\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"MeteorSwarm\",\"userid\":210,\"team\":1,\"slot\":1,\"id\":878046,\"name\":\"Meteoroid Swarm #6\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"Omega\",\"userid\":210,\"team\":1,\"slot\":1,\"id\":878040,\"name\":\"Omega Destroyer (Alpha) #1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"VorlonBattleDestroyer\",\"userid\":210,\"team\":1,\"slot\":1,\"id\":878041,\"name\":\"Battle Destroyer #2\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"GODAlphaAM\",\"userid\":210,\"team\":1,\"slot\":1,\"id\":878043,\"name\":\"GOD Heavy Satellite (Alpha) #1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]}]"
+    },
+    {
+        "do": "poll",
+        "userid": 210
+    },
+    {
+        "do": "poll",
+        "userid": 211
+    },
+    {
+        "do": "submit",
+        "userid": 211,
+        "turn": 5,
+        "phase": 3,
+        "activeship": -1,
+        "status": "",
+        "ships": "[{\"phpclass\":\"Erlorra\",\"userid\":211,\"team\":2,\"slot\":2,\"id\":878049,\"name\":\"Erlorra Raiding Cruiser #1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]}]"
+    },
+    {
+        "do": "poll",
+        "userid": 210
+    },
+    {
+        "do": "poll",
+        "userid": 211
+    }
+]

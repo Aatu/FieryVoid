@@ -25,6 +25,8 @@ nano*
 # ...and the TypeScript client's tests (.claude/skills/ts-port/SKILL.md). Generated fixtures stay ignored.
 !/tests/client/
 /tests/client/fixtures/
+# ...and the server's tests, the snapshot tests' recorded games included (tests/server/snapshot/README.md).
+!/tests/server/
 .claude/*
 # ...except the TypeScript client port's workflow skill (.claude/skills/ts-port); other skills stay local.
 !.claude/skills/

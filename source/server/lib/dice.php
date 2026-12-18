@@ -39,6 +39,18 @@ require_once dirname(__DIR__) . '/lib/random_compat-2.0.2/lib/random.php';
            as the bonus; 0 on every ordinary request. */
         public static $perDiePenalty = 0;
 
+        /* TESTS ONLY (tests/server/snapshot): null on every request, so randomInt() is random_int(). A snapshot test sets
+           it to true after mt_srand(seed), and every roll then comes from the seeded Mersenne Twister - the same one
+           mt_rand, rand, array_rand and shuffle already use - so a recorded turn replays with the same dice. */
+        public static $seeded = null;
+
+        /* Every random_int() of the game rules goes through here (the dice below, hangar escapes): the one seam a test
+           can seed. random_int itself cannot be seeded. */
+        public static function randomInt($min, $max){
+            if (self::$seeded === true) return mt_rand($min, $max);
+            return random_int($min, $max);
+        }
+
         public static function d($max, $times = 1){
 
             $total = 0;
@@ -59,7 +71,7 @@ require_once dirname(__DIR__) . '/lib/random_compat-2.0.2/lib/random.php';
         }
 
         private static function roll($max, $bonus){
-            $roll = random_int(1 , $max);
+            $roll = self::randomInt(1, $max);
             //min(): the cap is the die's own face value, so a maxed die is never improved.
             if ($bonus > 0) $roll = min($max, $roll + $bonus);
             if (self::$perDiePenalty > 0) $roll = max(0, $roll - self::$perDiePenalty); //a nebula, after the bonus
