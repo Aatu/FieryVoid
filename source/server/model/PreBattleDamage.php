@@ -726,7 +726,7 @@ class PreBattleDamage
      * the caller says which one it is writing and only that ordinal's entry is expanded.
      * Null (every other unit) skips the `mne` bucket entirely.
      */
-    public static function toEntries($ship, $clean, $gameid, $shipid, $mineOrdinal = null): array
+    public static function toEntries($ship, $clean, ?int $gameid, $shipid, $mineOrdinal = null): array
     {
         $parts = array('damage' => array(), 'criticals' => array());
         if (!is_array($clean) || !$ship) return $parts;

@@ -794,7 +794,7 @@ class TransverseDrive extends Weapon implements SpecialAbility, DefensiveSystem{
 	private int $baseLoadingTime = 2; //Can be altered by a IncreasedRecharge1 critical, so we need to remember it's base value.
     public bool $ignoresLoS = true;
 
-	public function onConstructed(BaseShip $ship, int|float $turn, int $phase): void{
+	public function onConstructed(BaseShip $ship, int|float $turn, int|float $phase): void{
 		parent::onConstructed($ship, $turn, $phase);
 	}
 

@@ -633,7 +633,7 @@ class Weapon extends ShipSystem
 	}
 
 	//when intercepting shot directed at another ship - can the weapon do it? (called if $freeintercept == true && $freeinterceptspecial == true)
-	public function canFreeInterceptShot(?TacGamedata $gd, FireOrder $fire, $shooter, $target, $interceptingShip, $firingweapon): bool
+	public function canFreeInterceptShot(?TacGamedata $gd, FireOrder $fire, $shooter, $target, ?BaseShip $interceptingShip, $firingweapon): bool
 	{
 		return false;
 	}
@@ -3065,7 +3065,7 @@ public function getFullStartLoading(): WeaponLoading
       damage() then allocates on the phantom and its own mirror is a no-op, since a phantom has no
       phantom of its own. Fire-order state is saved and restored exactly as the mirror does it, for
       the same reason: the order is one shared object that is later persisted.*/
-    protected function fireChameleonPhantomOnly($target, $shooter, FireOrder $fireOrder, $pos, TacGamedata $gamedata): void{
+    protected function fireChameleonPhantomOnly(?BaseShip $target, ?BaseShip $shooter, FireOrder $fireOrder, $pos, TacGamedata $gamedata): void{
         $phantom = $target->chameleonPhantom;
         if ($phantom === null) return;          //no sheet built (POST-side rebuild): the shot simply misses
         if ($phantom->isDestroyed()) return;

@@ -1207,7 +1207,7 @@ public bool $canOffLine = true;
 		return $this->getTotalDamage();
 	}
 	
-	public function absorbDamage($ship,TacGamedata $gamedata,$value, $fireOrderid = -1, $shooterid = null, $weaponid = null): void{ //or dissipate, with negative value
+	public function absorbDamage($ship,TacGamedata $gamedata,$value, $fireOrderid = -1, $shooterid = null, ?int $weaponid = null): void{ //or dissipate, with negative value
 		//$fireOrderid ties what the projection soaked to the shot that caused it. The combat log finds
 		//a shot's damage by matching entries on fireorderid (weaponManager.getDamagesCausedBy), so
 		//without it a fully absorbed shot read as "damaged for 0" and looked like nothing happened.
@@ -1447,7 +1447,7 @@ class TrekShieldFtr extends ShipSystem{
 		return $this->usedCapacityTotal;
 	}
 	
-	public function absorbDamage($ship,TacGamedata $gamedata,$value, $fireOrderid = -1, $shooterid = null, $weaponid = null): void{ //or dissipate, with negative value
+	public function absorbDamage($ship,TacGamedata $gamedata,$value, $fireOrderid = -1, $shooterid = null, ?int $weaponid = null): void{ //or dissipate, with negative value
 		$this->usedCapacityTotal += $value; //running count
 		$this->thisTurnEntries[] = $value; //mark for database
 
@@ -2112,7 +2112,7 @@ class CloakingDevice extends ShipSystem implements SpecialAbility{
 		parent::__construct($armour, $maxhealth, $powerReq, $output);
 	}	
 
-	public function onConstructed(BaseShip $ship, int|float $turn, int $phase): void{
+	public function onConstructed(BaseShip $ship, int|float $turn, int|float $phase): void{
 		parent::onConstructed($ship, $turn, $phase);
 	}
 
@@ -3062,7 +3062,7 @@ class CombatTransporter extends Weapon{
 
 
 
-	protected function beforeDamage($target, $shooter, FireOrder $fireOrder, $pos, TacGamedata $gamedata): void{ //if shooter or target has active shield along line of fire, transport fails
+	protected function beforeDamage($target, ?BaseShip $shooter, FireOrder $fireOrder, $pos, TacGamedata $gamedata): void{ //if shooter or target has active shield along line of fire, transport fails
 		if($target instanceof FighterFlight){ //for fighters - regular allocation
 			parent::beforeDamage($target, $shooter, $fireOrder, $pos, $gamedata);
 			return;
@@ -3197,7 +3197,7 @@ public function calculateHitBase($gamedata, $fireOrder): void
 	    Marines::$boardedThisTurn[] = $targetId;
 	}	
 
-	private function getDeliveryRollMod($shooter, $target, TacGamedata $gamedata, FireOrder $fireOrder){
+	private function getDeliveryRollMod(?BaseShip $shooter, ?BaseShip $target, TacGamedata $gamedata, FireOrder $fireOrder){
 		$rollMod = 0;
 		if($this->eliteMarines) $rollMod -= 1; //Elite Marines board more easily.
 
@@ -3398,7 +3398,7 @@ class MicroJumpSystem extends Weapon implements SpecialAbility{
 		$this->baseLoadingTime = $loading;       
     }
 
-	public function onConstructed(BaseShip $ship, int|float $turn, int $phase): void{
+	public function onConstructed(BaseShip $ship, int|float $turn, int|float $phase): void{
 		parent::onConstructed($ship, $turn, $phase);
 
 		foreach($ship->systems as $system){
@@ -3835,7 +3835,7 @@ public ?string $name = "TrekShieldProjection";
 		return $this->getTotalDamage();
 	}
 	
-	public function absorbDamage($ship,TacGamedata $gamedata,$value, $fireOrderid = -1, $shooterid = null, $weaponid = null): void{ //or dissipate, with negative value
+	public function absorbDamage($ship,TacGamedata $gamedata,$value, $fireOrderid = -1, $shooterid = null, ?int $weaponid = null): void{ //or dissipate, with negative value
 		//$fireOrderid ties what the projection soaked to the shot that caused it, and $shooterid/$weaponid
 		//let submitDamages link it when that order has no id yet - see the identical note on
 		//TrekShieldProjection::absorbDamage. Regeneration passes none of them and stays unlinked (-1).
@@ -4752,7 +4752,7 @@ class TrekPhotonTorpMultiKelly extends Torpedo{
 		}
 	
 	        
-        public function onConstructed(BaseShip $ship, int|float $turn, int $phase): void{
+        public function onConstructed(BaseShip $ship, int|float $turn, int|float $phase): void{
             parent::onConstructed($ship, $turn, $phase);
             $this->shots = $this->turnsloaded;
         }        
@@ -4882,7 +4882,7 @@ class MicroJumpSystemKelly extends Weapon implements SpecialAbility{
 		$this->baseLoadingTime = $loading;       
     }
 
-	public function onConstructed(BaseShip $ship, int|float $turn, int $phase): void{
+	public function onConstructed(BaseShip $ship, int|float $turn, int|float $phase): void{
 		parent::onConstructed($ship, $turn, $phase);
 
 		foreach($ship->systems as $system){

@@ -317,7 +317,7 @@ class BSGCenturions extends Weapon{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-		public function canFreeInterceptShot(?TacGamedata $gamedata, FireOrder $fireOrder, $shooter, $target, $interceptingShip, $firingWeapon): bool{
+		public function canFreeInterceptShot(?TacGamedata $gamedata, FireOrder $fireOrder, $shooter, $target, ?BaseShip $interceptingShip, $firingWeapon): bool{
 			//target must be within 5 hexes
 			$distance = mathlib::getDistanceHex($interceptingShip, $target);
 			if ($distance > 5) return false;
@@ -479,7 +479,7 @@ class BSGCenturions extends Weapon{
         public string $damageType = "Flash"; 
         public string $weaponClass = "Matter";
 
-        public function onConstructed($ship, $turn, $phase): void{
+        public function onConstructed($ship, int|float|null $turn, int|float|null $phase): void{
             parent::onConstructed($ship, $turn, $phase);
             $this->tohitPenalty = $this->getOutput();
             $this->damagePenalty = 0;
@@ -512,7 +512,7 @@ class BSGCenturions extends Weapon{
 			$this->data["Special"] .= "<br>May intercept for friendly units. Must have friendly and enemy unit in arc and have friendly unit within 5 hexes.";
 		}
 
-		public function canFreeInterceptShot(?TacGamedata $gamedata, FireOrder $fireOrder, $shooter, $target, $interceptingShip, $firingWeapon): bool{
+		public function canFreeInterceptShot(?TacGamedata $gamedata, FireOrder $fireOrder, $shooter, $target, ?BaseShip $interceptingShip, $firingWeapon): bool{
 			//target must be within 5 hexes
 			$distance = mathlib::getDistanceHex($interceptingShip, $target);
 			if ($distance > 5) return false;
@@ -671,7 +671,7 @@ mode and can still intercept for friendly units.*/
 
 		} //endof function fire
 			
-		public function canFreeInterceptShot(?TacGamedata $gamedata, FireOrder $fireOrder, $shooter, $target, $interceptingShip, $firingWeapon): bool{
+		public function canFreeInterceptShot(?TacGamedata $gamedata, FireOrder $fireOrder, $shooter, $target, ?BaseShip $interceptingShip, $firingWeapon): bool{
 			//target must be within 5 hexes
 			$distance = mathlib::getDistanceHex($interceptingShip, $target);
 			if ($distance > 5) return false;

@@ -535,7 +535,7 @@
          * by crossing that side INBOUND, so it has to be travelling in the opposite direction:
          * D = (F + 3) % 6. Direction 0 is EAST and increases clockwise (CubeCoordinate::NEIGHBOURS
          * and the client's Offset.neighbours both agree). */
-        public static function getVortexEntryDirection($vortex): ?int{
+        public static function getVortexEntryDirection(?BaseShip $vortex): ?int{
             $move = $vortex->getLastMovement();
             if (!$move) return null;
 
@@ -586,7 +586,7 @@
          * The path is truncated at the jump-out order before the entry test, because that order
          * is where the unit's movement ENDS - anything a client appended after it is not part of
          * how the unit got there. */
-        public static function getJumpOutVortex($movement, TacGamedata $gamedata){
+        public static function getJumpOutVortex($movement, TacGamedata $gamedata): ?BaseShip{
             $order = self::getJumpOutOrder($movement, $gamedata->turn);
             if (!$order) return null;
 
@@ -1326,7 +1326,7 @@
 		}
 
 		//Did the ship make an Expert Anticipator's turn this turn - validateMovement's once-a-turn
-		public static function hasAnticipated($ship, $turn): bool{
+		public static function hasAnticipated($ship, int|float|null $turn): bool{
 			if (!$ship || !is_array($ship->movement)) return false;
 			foreach ($ship->movement as $move){
 				if ($move->turn == $turn && self::isAnticipatedTurn($move)) return true;

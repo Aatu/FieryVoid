@@ -70,7 +70,7 @@ class ElintModules{
 	/* ============================================================ validation after movement */
 
 	/* Hook: MovementGamePhase::advance, after every unit has moved and before Pre-Firing. */
-	public static function validateAfterMovement($gamedata, $dbManager): void{
+	public static function validateAfterMovement(?TacGamedata $gamedata, $dbManager): void{
 		foreach ($gamedata->ships as $ship){
 			if (empty($ship->getElintModules())) continue;
 			if ($ship->isDestroyed()) continue;
@@ -85,7 +85,7 @@ class ElintModules{
 	     'rows'      => array of array(EWentry, effective) for the rows that are cut,
 	     'lost'      => total points lost,
 	   ). A row is worth what route() can still carry of it. */
-	public static function computeEffective($ship, $gamedata): array{
+	public static function computeEffective($ship, ?TacGamedata $gamedata): array{
 		$out = array('rows' => array(), 'lost' => 0);
 		$routing = self::route($ship, $gamedata);
 		foreach ($routing['rows'] as $i => $entry){
@@ -140,7 +140,7 @@ class ElintModules{
 	   ⚠️ MIRROR of ew.routeElintModuleRows - the client splits BDEW with it.
 	   ⚠️ EW-boosted systems (Particle Impeders) also count against N on the client; no Kirishiac hull
 	   carries one, so they are not modelled here. */
-	private static function route($ship, $gamedata): array{
+	private static function route($ship, ?TacGamedata $gamedata): array{
 		$turn = $gamedata->turn;
 		$modules = self::liveModules($ship, $turn);
 
@@ -261,7 +261,7 @@ class ElintModules{
 	/* Cut each row to what is still carried (deleting it at 0 - the client counts an OEW row as a
 	   target whatever its amount, D11), in the database and in memory, and leave a note of the
 	   points lost on the ship's first module for the panel and the log. */
-	private static function writeResult($ship, $result, $gamedata, $dbManager): void{
+	private static function writeResult($ship, $result, ?TacGamedata $gamedata, $dbManager): void{
 		$deleted = array();
 		foreach ($result['rows'] as $pair){
 			list($entry, $effective) = $pair;

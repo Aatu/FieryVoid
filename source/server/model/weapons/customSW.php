@@ -28,7 +28,7 @@ class SWRayShield extends Shield implements DefensiveSystem{
 	$this->maxBoostLevel = min(2,$shieldFactor); //maximum of +2 effect, costs $powerReq each - but can't more than double shield!
     }
 	
-    public function onConstructed(BaseShip $ship, int|float $turn, int $phase): void{
+    public function onConstructed(BaseShip $ship, int|float $turn, int|float $phase): void{
         parent::onConstructed($ship, $turn, $phase);
 		$this->tohitPenalty = 0;
 		$this->damagePenalty = $this->getOutput();

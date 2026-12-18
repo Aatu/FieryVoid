@@ -234,7 +234,7 @@ class MoveDecider
 
     /* The rows for one ship. $blocked: "q,r" => true for every hex not to be entered. $bounds:
        array(halfWidth, halfHeight) of the map, or null when it has no edge. */
-    public static function choose(ShipMover $mover, array $blocked, $bounds, $limit = AIConfig::MOVE_PLANS)
+    public static function choose(ShipMover $mover, array $blocked, ?array $bounds, $limit = AIConfig::MOVE_PLANS)
     {
         $straight = clone $mover;
         if (!$straight->finish()) return array(); //cannot happen: a straight move needs nothing

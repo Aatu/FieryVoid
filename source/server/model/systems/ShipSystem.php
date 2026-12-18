@@ -502,7 +502,7 @@ public function setParentFighter(ShipSystem $fighter): void {
 	}		
 	*/
 
-    public function onConstructed(BaseShip $ship, int|float $turn, int $phase): void{
+    public function onConstructed(BaseShip $ship, int|float $turn, int|float $phase): void{
         if($ship->getAdvancedArmor()==true){
             $this->advancedArmor = true;
         }
@@ -1526,7 +1526,7 @@ public function setParentFighter(ShipSystem $fighter): void {
 
 // add GTS
 	//Standard procedure for repairing a critical, called from selfRepair system.
-    public function repairCritical($critDmg, $turn){
+    public function repairCritical($critDmg, int|float|null $turn){
         $critDmg->turnend = $turn;//actual repair 😉
         $critDmg->forceModify = true; //actually save the repair...
         $critDmg->updated = true; //actually save the repair cd!...

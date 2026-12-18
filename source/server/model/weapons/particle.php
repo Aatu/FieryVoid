@@ -935,7 +935,7 @@
             }
             return $boostLevel;
         }
-        protected function getMaxShots($turn): int|float{
+        protected function getMaxShots(int|float|null $turn): int|float{
             return 1 + $this->getBoostLevel($turn);
         }
         public function getInterceptRating(int|float|null $turn): int|float{
@@ -2810,7 +2810,7 @@ class MinorThoughtPulsar extends LinkedWeapon{
 			}
 	--- end OLD firing-mode preset distribution --- */
 
-	public function createNewFireOrder(?BaseShip $ship, $target, TacGamedata $gamedata, $originalFireOrder): void{
+	public function createNewFireOrder(?BaseShip $ship, ?BaseShip $target, TacGamedata $gamedata, $originalFireOrder): void{
 		
 		$newFireOrder = new FireOrder(
 		    -1, "normal", $ship->id, $target->id,

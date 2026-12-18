@@ -252,7 +252,7 @@ class MineSweep
 
     /* Does the committed path begin with the unit's final hexes, in order? $final is the list the
        sweep stored ([[q, r], ...], start hex excluded), $start the unit's authoritative start hex. */
-    public static function pathKeepsFinalHexes($final, OffsetCoordinate $start, $rows, $turn): bool{
+    public static function pathKeepsFinalHexes($final, OffsetCoordinate $start, $rows, int|float|null $turn): bool{
         $entered = Movement::getHexesEnteredFrom($start, $rows, $turn);
         array_shift($entered); //the start hex
 

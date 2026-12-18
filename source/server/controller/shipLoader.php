@@ -249,7 +249,7 @@
 		  so it is cheap enough to run on every in-game load of a disguised ship - which is where the
 		  choice list itself is not available. Shares isLegalDisguiseTarget() with
 		  getDisguiseCandidates() so the offered set and the accepted set can never drift.*/
-		public static function getDisguiseLabel($faction, $phpclass, $excludePhpclass = null){
+		public static function getDisguiseLabel(?string $faction, $phpclass, ?string $excludePhpclass = null){
 			static $memo = array();
 
 			if (empty($phpclass)) return null;                       //"None"
@@ -270,7 +270,7 @@
 			return $memo[$key];
 		}
 
-		public static function isLegalDisguise($faction, $phpclass, $excludePhpclass = null): bool{
+		public static function isLegalDisguise(?string $faction, $phpclass, ?string $excludePhpclass = null): bool{
 			return self::getDisguiseLabel($faction, $phpclass, $excludePhpclass) !== null;
 		}
 

@@ -290,7 +290,7 @@ class DBManager
 	   $enhvalue is the price the SERVER derived (D4) - the client's claim is discarded
 	   before this is ever called - and it is stored so a refund can be exact.
 	   $sysname is the D13 integrity check, verified against the rebuilt ship on load. */
-	public function submitSystemEnhancement($gameid, $shipid, $systemid, $sysname, $enhid, $numbertaken, $enhname, $enhvalue): void
+	public function submitSystemEnhancement(?int $gameid, $shipid, $systemid, $sysname, $enhid, $numbertaken, $enhname, $enhvalue): void
 	{
 		try{
 			$stmt = $this->connection->prepare(
@@ -2322,7 +2322,7 @@ class DBManager
        ⚠️ Both are addressed by (gameid, shipid, turn, type, targetid), which is that invariant
        expressed as a WHERE clause, and both are integer-cast at the boundary: $type is the only
        non-numeric column and comes from a fixed vocabulary the diff never invents. */
-    public function adjustEwAmount($gameid, $shipid, $turn, $type, $targetid, $delta): void
+    public function adjustEwAmount(?int $gameid, $shipid, int|float|null $turn, $type, $targetid, $delta): void
     {
         $gameid   = (int)$gameid;
         $shipid   = (int)$shipid;
@@ -2351,7 +2351,7 @@ class DBManager
     /* One new EW row, for a (type, target) the ship did not already hold. Same column order as
        submitEW's INSERT, which is positional - if a column is ever added to tac_ew, BOTH of these
        have to be given an explicit column list in the same edit. */
-    public function insertEwEntry($gameid, $shipid, $turn, $type, $amount, $targetid): void
+    public function insertEwEntry(?int $gameid, $shipid, int|float|null $turn, $type, $amount, $targetid): void
     {
         $gameid   = (int)$gameid;
         $shipid   = (int)$shipid;
@@ -2540,7 +2540,7 @@ class DBManager
 		}
     } //endof function isMovementAlreadySubmitted
 	
-	public function deleteMovement($gameid, $shipid, $turn): void
+	public function deleteMovement(?int $gameid, $shipid, int|float|null $turn): void
     {
         $sql = "DELETE FROM tac_shipmovement 
 			WHERE gameid = $gameid and turn = $turn and shipid = $shipid and preturn <> 1 and type <> 'deploy'"; 
@@ -4412,7 +4412,7 @@ class DBManager
     }
 
 
-	public function getFireOrdersForWeapon($gameid, $shooterid, ?int $weaponid, $fetchTurn)
+	public function getFireOrdersForWeapon(?int $gameid, $shooterid, ?int $weaponid, int|float|null $fetchTurn)
 	{
 	    $fireOrders = []; // Initialize an array to store the results
 

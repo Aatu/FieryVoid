@@ -53,7 +53,7 @@ class SatyraShield extends Shield implements DefensiveSystem{
 	$this->baseOutput = $shieldFactor;
     }
 	
-    public function onConstructed(BaseShip $ship, int|float $turn, int $phase): void{
+    public function onConstructed(BaseShip $ship, int|float $turn, int|float $phase): void{
         parent::onConstructed($ship, $turn, $phase);
 		$this->tohitPenalty = 0;
 		$this->damagePenalty = $this->getOutput();
@@ -669,7 +669,7 @@ class AncientBurstBeam extends Weapon{
 		}
 	}
 	
-	protected function beforeDamage($target, $shooter, FireOrder $fireOrder, $pos, TacGamedata $gamedata): void{ //if target is protected by EM shield, that shield is hit automatically
+	protected function beforeDamage($target, ?BaseShip $shooter, FireOrder $fireOrder, $pos, TacGamedata $gamedata): void{ //if target is protected by EM shield, that shield is hit automatically
 		if($target instanceof FighterFlight){ //for fighters - regular allocation
 			parent::beforeDamage($target, $shooter, $fireOrder, $pos, $gamedata);
 			return;
@@ -1039,7 +1039,7 @@ class AncientPlasmaArc extends PlasmaStream {
         }
  
 
-        public function generateIndividualNotes($gameData, ?DBManager $dbManager): void {
+        public function generateIndividualNotes(?TacGamedata $gameData, ?DBManager $dbManager): void {
             switch($gameData->phase) {
                 case 4: // Post-Firing phase
                     $firingOrders = $this->getFireOrders($gameData->turn); // Get fire orders for this turn

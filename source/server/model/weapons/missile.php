@@ -1067,7 +1067,7 @@ class MultiBombRack extends Weapon{
 		parent::setSystemDataWindow($turn);
         }
     
-    public function isInDistanceRange($shooter, $target, FireOrder $fireOrder): bool{
+    public function isInDistanceRange(?BaseShip $shooter, ?BaseShip $target, FireOrder $fireOrder): bool{
         $movement = $shooter->getLastTurnMovement($fireOrder->turn);    
         if(mathlib::getDistanceHex($movement->position,  $target) > $this->distanceRange)
         {
@@ -3015,7 +3015,7 @@ class BallisticMineLauncher extends AmmoMissileRackS{
 	} //endof beforeFiringOrderResolution
 
 
-    public function createLoiteringMine(TacGamedata $gamedata, $fireOrder, $shooter, $mineRange, $IFFSystem): void{
+    public function createLoiteringMine(TacGamedata $gamedata, $fireOrder, ?BaseShip $shooter, $mineRange, $IFFSystem): void{
 		$mine = null;
 		switch($mineRange){ //We can discern mine type here by it's range.
 			case 2:
@@ -3133,7 +3133,7 @@ class BallisticMineLauncher extends AmmoMissileRackS{
 	}
 
 	
-	public function getClosestEnemyShip(TacGamedata $gamedata, $mine, OffsetCoordinate $pos, $maxRange = 0){
+	public function getClosestEnemyShip(TacGamedata $gamedata, ?BaseShip $mine, OffsetCoordinate $pos, $maxRange = 0){
 
 	    if ($pos instanceof BaseShip) {
 	        $pos = $pos->getHexPos();
@@ -3309,7 +3309,7 @@ class AbbaiMineLauncher extends BallisticMineLauncher{
 		$this->data["Special"] .= '<br>Mines: see Fiery Void FAQ.';
 	}	
 	
-    public function createLoiteringMine(TacGamedata $gamedata, $fireOrder, $shooter, $mineRange, $IFFSystem): void{
+    public function createLoiteringMine(TacGamedata $gamedata, $fireOrder, ?BaseShip $shooter, $mineRange, $IFFSystem): void{
 		$mine = null;
 		switch($mineRange){ //We can discern mine type here by it's range.
 			case 4:

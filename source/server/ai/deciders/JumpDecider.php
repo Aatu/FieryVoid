@@ -178,7 +178,7 @@ class JumpDecider
     }
 
     //Has the ship a DEW row of this turn already (an EW decision made before this one)?
-    private static function hasDew(BaseShip $ship, $turn): bool
+    private static function hasDew(BaseShip $ship, ?int $turn): bool
     {
         foreach ($ship->EW as $entry) {
             if ((int)$entry->turn === (int)$turn && $entry->type === 'DEW') return true;

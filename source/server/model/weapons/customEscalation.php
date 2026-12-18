@@ -2309,7 +2309,7 @@ class ChoukaMineLauncher extends BallisticMineLauncher{
 		$this->data["Special"] .= '<br>Mines: see Fiery Void FAQ.';
 	}	
 	
-    public function createLoiteringMine(TacGamedata $gamedata, $fireOrder, $shooter, $mineRange, $IFFSystem): void{
+    public function createLoiteringMine(TacGamedata $gamedata, $fireOrder, ?BaseShip $shooter, $mineRange, $IFFSystem): void{
 		$mine = null;
 		switch($mineRange){ //We can discern mine type here by it's range.
 			case 8:
@@ -2466,7 +2466,7 @@ class EWFlakBattery extends Weapon {
         $fireOrder->updated = true;		
     }
 
-    public function AOEdamage($target, $shooter, FireOrder $fireOrder, TacGamedata $gamedata): void {
+    public function AOEdamage($target, ?BaseShip $shooter, FireOrder $fireOrder, TacGamedata $gamedata): void {
         if ($target->isDestroyed()) return;
             
         foreach ($target->systems as $fighter) {

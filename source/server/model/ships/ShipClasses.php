@@ -1849,7 +1849,7 @@ class BaseShip {
 
 
 
-    public function onConstructed(int|float|null $turn, ?int $phase, TacGamedata $gamedata): void
+    public function onConstructed(int|float|null $turn, int|float|null $phase, TacGamedata $gamedata): void
     {	    
 		//OFFICERS_PLAN.md D2 - officers' posts are picked BEFORE any enhancement moves an output
 		Officers::pickPosts($this);
@@ -1979,7 +1979,7 @@ class BaseShip {
 	/* one OffTransfer note (Stage 10): the officer serving as $officerId at $from on $turn was ordered to $to.
 	   Officers::resolveTransfers replays them in turn order and drops any the rules refuse. $seq orders two
 	   notes of one turn (the note id). */
-	public function recordOfficerTransfer($officerId, $from, int $to, $turn, int $seq = 0): void{
+	public function recordOfficerTransfer($officerId, ?int $from, int $to, $turn, int $seq = 0): void{
 		$this->officerTransfers[] = array('id' => (string)$officerId, 'from' => (int)$from, 'to' => (int)$to,
 			'turn' => (int)$turn, 'seq' => (int)$seq);
 	}
@@ -2267,7 +2267,7 @@ class BaseShip {
 	  point is that it is a different, plainer vessel - and recomputes initiative, which is patched
 	  from the real ship anyway (D13). The special-ability merge is kept because system stripForJson
 	  paths consult it.*/
-	public function finaliseChameleonPhantom($turn, $phase): void
+	public function finaliseChameleonPhantom(int|float|null $turn, ?int $phase): void
 	{
 		if ($this->chameleonPhantom === null) return;
 
@@ -2524,7 +2524,7 @@ class BaseShip {
 	/*Reveal checkpoint, called from the Deployment and Movement advances. Gated twice over: the
 	  per-load TacGamedata::$chameleonPresent boolean means a game with no disguised ship never gets
 	  here at all, and isChameleonDisguised() means a Chameleon ship left on "None" doesn't either.*/
-	public function checkChameleonReveal($gamedata, string $checkpoint = 'movement'): void
+	public function checkChameleonReveal(?TacGamedata $gamedata, string $checkpoint = 'movement'): void
 	{
 		if (empty($this->chameleonDisguiseClass)) return;
 		//NOT isChameleonDisguised(): a destroyed or offlined array drops the ChameleonSensors special
@@ -2955,7 +2955,7 @@ class BaseShip {
          * richer automated behaviour (future CPU ships; eventually Strategy-A seeking
          * HKs) override this to return e.g. ['type'=>'seek','targetSize'=>..,'jink'=>2].
          * Only consulted when AutomatedMovement::isUnderAutomatedControl() is true. */
-        public function getAutomatedMovementIntent($gamedata): array{
+        public function getAutomatedMovementIntent(?TacGamedata $gamedata): array{
             return array('type' => 'drift', 'jink' => 0);
         }
         
@@ -3908,7 +3908,7 @@ public function getAllEWExceptDEW(int|float|null $turn): int{
        which maps both arcs onto themselves, so a rolled hull answers the same.
        $launchPos (a ballistic's launch hex) is where the bearing is taken from when given (D12).
        ⚠️ MIRROR PAIR with weaponManager.getShipDefenceFacing / getShipDefenceFacingPos (JS). */
-    public function getProfileCoatingFacing($shooter, $launchPos = null): string{
+    public function getProfileCoatingFacing(?BaseShip $shooter, $launchPos = null): string{
         $bearing = ($launchPos !== null) ? $this->getBearingOnPos($launchPos) : $this->getBearingOnUnit($shooter);
         if (mathlib::isInArc($bearing, 330, 30)) return 'front';
         if (mathlib::isInArc($bearing, 150, 210)) return 'aft';
@@ -3922,7 +3922,7 @@ public function getAllEWExceptDEW(int|float|null $turn): int{
          - the shooter lacks Advanced Sensors, which ignore it on a target of factionAge < 3 - the same
            test the BDEW/SDEW waiver uses (D10). Coated ships are all factionAge < 3 (D11).
        ⚠️ MIRROR PAIR with weaponManager.getProfileCoatingReduction (JS). */
-    public function getProfileCoatingReduction($shooter, $launchPos = null): int{
+    public function getProfileCoatingReduction(?BaseShip $shooter, $launchPos = null): int{
         if ($this->profileCoating === null) return 0;
         if ($shooter === null) return 0;
         if ($this->factionAge < 3 && $shooter->hasSpecialAbility("AdvancedSensors")) return 0;

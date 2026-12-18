@@ -361,7 +361,7 @@ class OrderGuard
 
     /* A unit for a refusal message: Manager writes Debug::clientMessage's text into JSON by concatenation, and the page
        shows it - so letters, digits and a little punctuation only, plus the id. */
-    public static function unitLabel($real): string
+    public static function unitLabel(?BaseShip $real): string
     {
         $name = trim(preg_replace('/[^\p{L}\p{N} #\'().,-]/u', '', (string)$real->name));
         return ($name === '' ? 'unit' : $name) . ' (#' . (int)$real->id . ')';

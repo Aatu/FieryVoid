@@ -4189,7 +4189,7 @@ class NexusAutocannonDefender extends Particle{
 			$this->data["Special"] .= "<br>Can intercept laser weapons.";
 		}
 		
-		public function canFreeInterceptShot(?TacGamedata $gamedata, FireOrder $fireOrder, $shooter, $target, $interceptingShip, $firingWeapon): bool{
+		public function canFreeInterceptShot(?TacGamedata $gamedata, FireOrder $fireOrder, $shooter, $target, ?BaseShip $interceptingShip, $firingWeapon): bool{
 			//target must be within 3 hexes
 			$distance = mathlib::getDistanceHex($interceptingShip, $target);
 			if ($distance > 3) return false;
@@ -4245,7 +4245,7 @@ class NexusAutocannonDefender extends Particle{
 			$this->data["Special"] = "May intercept for friendly units. Must have friendly and enemy unit in arc and have friendly unit within 3 hexes.";
 		}
 		
-		public function canFreeInterceptShot(?TacGamedata $gamedata, FireOrder $fireOrder, $shooter, $target, $interceptingShip, $firingWeapon): bool{
+		public function canFreeInterceptShot(?TacGamedata $gamedata, FireOrder $fireOrder, $shooter, $target, ?BaseShip $interceptingShip, $firingWeapon): bool{
 			//target must be within 3 hexes
 			$distance = mathlib::getDistanceHex($interceptingShip, $target);
 			if ($distance > 3) return false;
@@ -6403,7 +6403,7 @@ class NexusHeavyAssaultCannonBattery extends Weapon{
 			$this->data["Special"] = "Uninterceptable. May intercept for friendly units. Must have friendly and enemy unit in arc and have friendly unit within 3 hexes.";
 		}
 		
-		public function canFreeInterceptShot(?TacGamedata $gamedata, FireOrder $fireOrder, $shooter, $target, $interceptingShip, $firingWeapon): bool{
+		public function canFreeInterceptShot(?TacGamedata $gamedata, FireOrder $fireOrder, $shooter, $target, ?BaseShip $interceptingShip, $firingWeapon): bool{
 			//target must be within 3 hexes
 			$distance = mathlib::getDistanceHex($interceptingShip, $target);
 			if ($distance > 3) return false;
@@ -9679,7 +9679,7 @@ class Enveloper extends Weapon{
 	}
 	
 	/*attacks every not destroyed (as of NOW!) ship section*/
-	protected function beforeDamage($target, $shooter, FireOrder $fireOrder, $pos, TacGamedata $gamedata): void{
+	protected function beforeDamage($target, ?BaseShip $shooter, FireOrder $fireOrder, $pos, TacGamedata $gamedata): void{
 		//fighters are untargetable, so we know it's a ship
 		if ($target->isDestroyed()) return; //no point allocating
 		$activeStructures = $target->getSystemsByName("Structure",false);//list of non-destroyed Structure blocks
@@ -9896,7 +9896,7 @@ class MultiDefenseLauncher extends Weapon {
 		parent::setSystemDataWindow($turn);
         }
 
-    public function isInDistanceRange($shooter, $target, FireOrder $fireOrder): bool{
+    public function isInDistanceRange(?BaseShip $shooter, ?BaseShip $target, FireOrder $fireOrder): bool{
         $movement = $shooter->getLastTurnMovement($fireOrder->turn);    
         if(mathlib::getDistanceHex($movement->position,  $target) > $this->distanceRange)
         {

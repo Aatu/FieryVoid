@@ -40,7 +40,7 @@
             return "Interceptor";
         }
         
-        public function onConstructed(BaseShip $ship, int|float $turn, int $phase): void{
+        public function onConstructed(BaseShip $ship, int|float $turn, int|float $phase): void{
             parent::onConstructed($ship, $turn, $phase);
             $this->tohitPenalty = $this->getOutput();
             $this->damagePenalty = 0;
@@ -331,7 +331,7 @@
             return $ir;
         }
 	    
-        public function onConstructed(BaseShip $ship, int|float $turn, int $phase): void{
+        public function onConstructed(BaseShip $ship, int|float $turn, int|float $phase): void{
             parent::onConstructed($ship, $turn, $phase);
             $this->tohitPenalty = $this->getOutput();
             $this->damagePenalty = 0;
@@ -518,7 +518,7 @@
 //			InterdictorHandler::addInterdictor($this);//so all Interdictors are accessible together, and firing orders can be uniformly created
         }
 
-		public function canFreeInterceptShot(?TacGamedata $gamedata, FireOrder $fireOrder, $shooter, $target, $interceptingShip, $firingWeapon): bool{
+		public function canFreeInterceptShot(?TacGamedata $gamedata, FireOrder $fireOrder, $shooter, $target, ?BaseShip $interceptingShip, $firingWeapon): bool{
 			//target must be within 5 hexes
 			$distance = mathlib::getDistanceHex($interceptingShip, $target);
 			if ($distance > 5) return false;
@@ -608,7 +608,7 @@
             $this->data["Special"] .= "<br>Note - Automated intercept routines will often prioritise ship or missile fire, so aim Interdictor carefully to make full use of it against enemy fighter fire.";            
         }
 
-		public function canFreeInterceptShot(?TacGamedata $gamedata, FireOrder $fireOrder, $shooter, $target, $interceptingShip, $firingWeapon): bool{
+		public function canFreeInterceptShot(?TacGamedata $gamedata, FireOrder $fireOrder, $shooter, $target, ?BaseShip $interceptingShip, $firingWeapon): bool{
 			//target must be within 3 hexes
 			$distance = mathlib::getDistanceHex($interceptingShip, $target);
 			if ($distance > 3) return false;
@@ -711,7 +711,7 @@ class FtrShield extends Shield implements DefensiveSystem{
 		$this->baseOutput = $shieldFactor;
     }
 	
-    public function onConstructed(BaseShip $ship, int|float $turn, int $phase): void{
+    public function onConstructed(BaseShip $ship, int|float $turn, int|float $phase): void{
         	parent::onConstructed($ship, $turn, $phase);
 		$this->tohitPenalty = $this->getOutput();
 		$this->damagePenalty = $this->getOutput();
@@ -907,7 +907,7 @@ class ThirdspaceShield extends Shield implements DefensiveSystem { //defensive v
 			return max(0, $this->blueprintRating - $this->getRatingReduction($turn));
 		}
 
-        public function onConstructed(BaseShip $ship, int|float $turn, int $phase): void{
+        public function onConstructed(BaseShip $ship, int|float $turn, int|float $phase): void{
             parent::onConstructed($ship, $turn, $phase);
 			//Apply the phasing reduction to the effective rating ONLY (not maxhealth - the permanent turn-1
 			//SetShield! entry is pinned to the original maxhealth; see the ThoughtShield note). Idempotent.
@@ -1221,7 +1221,7 @@ class ThoughtShield extends Shield implements DefensiveSystem {
 			return max(0, $this->blueprintRating - $this->getRatingReduction($turn));
 		}
 
-        public function onConstructed(BaseShip $ship, int|float $turn, int $phase): void{
+        public function onConstructed(BaseShip $ship, int|float $turn, int|float $phase): void{
             parent::onConstructed($ship, $turn, $phase);
 
 			//Apply the phasing reduction to the effective absorption/regen rating ONLY. Idempotent:

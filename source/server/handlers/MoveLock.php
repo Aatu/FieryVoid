@@ -80,7 +80,7 @@ class MoveLock
        heading and speed - and a lock-type row with its value too (the rotation's die). A commit that does not is refused
        outright (MovementGamePhase::process): the client never lets the rows be taken back, so it is a second tab out of step,
        or a tampered client. ⚠️ MIRROR PAIR with moveLock.beginsWith (JS), which decides whether a reload keeps a saved draft. */
-    public static function keepsLock(array $lock, $rows, $turn): bool{
+    public static function keepsLock(array $lock, $rows, int|float|null $turn): bool{
         $locked = self::orders($lock, $turn);
         $sent = self::orders($rows, $turn);
         if (count($sent) < count($locked)) return false;

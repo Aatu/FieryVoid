@@ -2014,7 +2014,7 @@ class HangarOps {
 	}
 
 	/* The bay of $carrier that is riding $riderId, or null. */
-	public static function attachingBayFor($carrier, $riderId){
+	public static function attachingBayFor($carrier, ?int $riderId){
 		if (!$carrier || !is_array($carrier->systems)) return null;
 		foreach ($carrier->systems as $bay){
 			if (empty($bay->isDockingBay) || empty($bay->shipsAttaching)) continue;
@@ -2188,7 +2188,7 @@ class HangarOps {
 
 	/* Resurrect a docked ship at the carrier's hex, heading, facing and speed - performLCVLaunch's
 	 * placement. See the section note for why it is not re-initialised. */
-	private static function resurrectAtCarrier($docker, $carrier, TacGamedata $gamedata): bool{
+	private static function resurrectAtCarrier(?BaseShip $docker, $carrier, TacGamedata $gamedata): bool{
 		$lastMove = $carrier->getLastMovement();
 		if (!$lastMove) return false;
 		$docker->removed = false;
@@ -3396,7 +3396,7 @@ class HangarOps {
 	 * turnend to tac_critical (the only field the modify path writes). inEffect=false
 	 * clears it for the rest of THIS request too (rendering + the same-turn relaunch).
 	 * Only touches DisengagedFighter — a regen flight can't be docked/split/cut-off. */
-	private static function clearDropoutCrit($fighter, $turn): void{
+	private static function clearDropoutCrit($fighter, int|float|null $turn): void{
 		if (!($fighter instanceof Fighter) || !is_array($fighter->criticals)) return;
 		foreach ($fighter->criticals as $crit){
 			if ($crit->phpclass !== 'DisengagedFighter') continue;
@@ -3530,7 +3530,7 @@ class HangarOps {
 	 *      remaining-boxes rail (smallest sacrifice — e.g. a StrikeCarrier loses a
 	 *      3-box rail before a 6-box one).
 	 * Ties broken by encounter (collectRails) order for replay determinism. */
-	public static function pickRailToDestroy($structure, BaseShip $ship){
+	public static function pickRailToDestroy(array|ShipSystem|null $structure, BaseShip $ship){
 		$emptyTarget = null;  $emptyBoxes = PHP_INT_MAX;
 		$anyTarget   = null;  $anyBoxes   = PHP_INT_MAX;
 		foreach (self::collectRails($ship) as $rail){
@@ -5424,7 +5424,7 @@ class HangarOps {
 	 * the flight's thrust window, hangar healthy, hangar has compatible free
 	 * boxes, output budget has headroom, and carrier didn't pivot/roll.
 	 */
-	public static function canShipReceive($hangar, $carrier, $flight, $count, $gamedata, &$reason = null): bool{
+	public static function canShipReceive($hangar, $carrier, $flight, $count, ?TacGamedata $gamedata, &$reason = null): bool{
 		if (!$flight instanceof FighterFlight) { $reason = 'not a flight'; return false; }
 		if ($flight->removed || $flight->isDestroyed()) { $reason = 'flight already removed'; return false; }
 		//Stage S (S-d): a CUT-OFF integrated fighter has lost its structure tether and
@@ -5524,7 +5524,7 @@ class HangarOps {
 	 * it too, so the end-of-turn whole-flight dock re-checks the approach instead
 	 * of trusting the client's check when the order was made.
 	 */
-	private static function canApproachCarrier($carrier, $flight, $isCatapult, $gamedata, &$reason = null): bool{
+	private static function canApproachCarrier($carrier, $flight, $isCatapult, ?TacGamedata $gamedata, &$reason = null): bool{
 		//Carrier may not land on a turn it pivoted or rolled
 		if (Movement::isPivoting($carrier, $gamedata->turn, $gamedata) || Movement::isRolling($carrier, $gamedata->turn, $gamedata)) {
 			$reason = 'carrier pivoting/rolling'; return false;
@@ -8462,7 +8462,7 @@ class HangarOps {
 	 * carrier in one turn print as two entries. Every unit is a bare shiplink, coloured per reader by
 	 * the client. Written only from the live Fire Phase advance (setCriticals), whose
 	 * submitFireorders persists it. */
-	private static function bayLossLog($carrier, string $opening, array $escapedParts, $lostParts, string $lostWith, int $roll, TacGamedata $gamedata): void{
+	private static function bayLossLog(?BaseShip $carrier, string $opening, array $escapedParts, $lostParts, string $lostWith, int $roll, TacGamedata $gamedata): void{
 		$ram = $carrier->getSystemByName('RammingAttack');
 		if (!$ram) return;
 
@@ -8478,7 +8478,7 @@ class HangarOps {
 
 	/* "<flight> (n)" as the bay-loss log lists it: a bare shiplink, or the class name for an
 	 * anonymous entry (no ship of its own to name). */
-	private static function escapeLogPart($flight, $phpclass, $count, $carrier): string{
+	private static function escapeLogPart($flight, $phpclass, $count, ?BaseShip $carrier): string{
 		$label = ($flight instanceof FighterFlight)
 			? '<span class="shiplink" data-id="' . (int)$flight->id . '">' . $flight->name . '</span>'
 			: self::flightNameFor($phpclass, $carrier);

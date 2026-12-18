@@ -3151,7 +3151,7 @@ class Manager{
 		self::$dbManager->submitEnhancement($gameData->id, $id, $enhID, $enhNo, $enhName);
     }
 
-    public static function insertSingleFlightSize($gameid, int $shipid, $flightSize): void{
+    public static function insertSingleFlightSize(?int $gameid, int $shipid, $flightSize): void{
 		self::$dbManager->submitFlightSize($gameid, $shipid, $flightSize);
     }
 

@@ -211,7 +211,7 @@ class Firing
     /* The rules themselves (plan §1.1): null when the declaration is legal, else a short reason for the
      * log. The normal intercept identification - isValidInterceptor / validateManualIntercept - minus the
      * consent rule, because the declaration IS the consent. $guns is filled in on success. */
-    private static function getMeteorDefenceBlock($fire, $shooter, $weapon, TacGamedata $gamedata, array $fireOrders, &$guns): ?string
+    private static function getMeteorDefenceBlock($fire, ?BaseShip $shooter, $weapon, TacGamedata $gamedata, array $fireOrders, &$guns): ?string
     {
         if (!$shooter) return "shooterid does not resolve to a unit";
         if ($shooter->userid != $gamedata->forPlayer) return "unit does not belong to the submitting player";

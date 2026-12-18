@@ -296,7 +296,7 @@ public function setSystemDataWindow(int|float $turn): void{
     }
 }
 		
-		public function onConstructed(BaseShip $ship, int|float $turn, int $phase): void{
+		public function onConstructed(BaseShip $ship, int|float $turn, int|float $phase): void{
 			parent::onConstructed($ship, $turn, $phase);	
 			foreach ($this->systems as $system){
 				$system->onConstructed($ship, $turn, $phase);
@@ -345,7 +345,7 @@ public function setSystemDataWindow(int|float $turn): void{
 			return false;
 		}
 		
-		public function isOverloadingOnTurn($turn = null): bool{
+		public function isOverloadingOnTurn(int|float|null $turn = null): bool{
 			return false;
 		}
 		

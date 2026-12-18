@@ -999,7 +999,7 @@ class Shield extends ShipSystem implements DefensiveSystem{
 		$this->data["Special"] .= "<br>Typical ship shields are ignored by fighter direct fire at range 0 (fighters flying under shields)."; 
 	}
 	
-    public function onConstructed(BaseShip $ship, int|float $turn, int $phase): void{
+    public function onConstructed(BaseShip $ship, int|float $turn, int|float $phase): void{
         parent::onConstructed($ship, $turn, $phase);
 		$this->tohitPenalty = $this->getOutput();
 		$this->damagePenalty = $this->getOutput();
@@ -2752,7 +2752,7 @@ class ChameleonSensors extends ElintScanner implements SpecialAbility{
 	/*Write a reveal note for one team, unless that team already knows. $immediate picks the note key,
 	  and therefore whether it bites this turn or next. Notes are written straight to the DB because
 	  the reveal sweeps run inside phase advance(), outside the generateIndividualNotes/save pass.*/
-	private function revealTo($gamedata, ?BaseShip $ship, $teamId, $immediate, $reason): void{
+	private function revealTo(?TacGamedata $gamedata, ?BaseShip $ship, $teamId, $immediate, $reason): void{
 		if (in_array((int)$teamId, $this->revealedTeams, true)) return; //already revealed
 		$notekey = $immediate ? 'revealedNow' : 'revealedNextTurn';
 		//tac_individual_notes.notekey_human is varchar(40) and silently FATALS the whole submission
@@ -2914,7 +2914,7 @@ class ChameleonSensors extends ElintScanner implements SpecialAbility{
 	   Timing is immediate: EW is hidden from everybody in phase 1 and public from phase 2 of this
 	   same turn, so a next-turn delay would leave the enemy staring for a full turn at evidence the
 	   game refuses to act on.*/
-	private function checkEWPlausibility($gameData, ?BaseShip $ship): void{
+	private function checkEWPlausibility(?TacGamedata $gameData, ?BaseShip $ship): void{
 		if (!$this->active) return;                       //not disguised, nothing to give away
 		if (empty($ship->chameleonDisguiseClass)) return;
 		if ($this->isDestroyed() || $this->isOfflineOnTurn()) return;
@@ -2973,7 +2973,7 @@ class ChameleonSensors extends ElintScanner implements SpecialAbility{
 	   'initial'    - ELINT/EW plausibility (D6c)
 	   'movement'   - proximity + thrust plausibility (D6b); the primary checkpoint
 	   'firing'     - shutdown only (this is where the array gets shot out)*/
-	public function checkChameleonReveal($gamedata, string $checkpoint = 'movement'): void{
+	public function checkChameleonReveal(?TacGamedata $gamedata, string $checkpoint = 'movement'): void{
 		$ship = $this->getUnit();
 		if ($ship === null) return;
 		if (empty($ship->chameleonDisguiseClass)) return;
@@ -3033,7 +3033,7 @@ class ChameleonSensors extends ElintScanner implements SpecialAbility{
 	   Reserves and destroyed units still count. This is a fleet-composition rule known before a shot
 	   is fired, not something the disguised ship can undo by killing the scout - and the reveal is
 	   permanent anyway, so excluding them would only create an ordering quirk on turn 1.*/
-	private function checkAncientSensors($gamedata, ?BaseShip $ship): void{
+	private function checkAncientSensors(?TacGamedata $gamedata, ?BaseShip $ship): void{
 		foreach ($gamedata->ships as $otherShip){
 			$teamId = (int)$otherShip->team;
 			if ($teamId == $ship->team) continue;
@@ -3048,7 +3048,7 @@ class ChameleonSensors extends ElintScanner implements SpecialAbility{
 	/*Close enough to look at it properly. Same shape as ShadingField::isDetected - hex range plus a
 	  line-of-sight test - but the range depends on who is looking: a fighter or shuttle has to be
 	  almost on top of the hull, a ship's sensors do it from 5.*/
-	private function checkProximity($gamedata, ?BaseShip $ship): void{
+	private function checkProximity(?TacGamedata $gamedata, ?BaseShip $ship): void{
 		$blockedHexes = $gamedata->blockedHexes;
 		$pos = $ship->getHexPos();
 
@@ -3080,7 +3080,7 @@ class ChameleonSensors extends ElintScanner implements SpecialAbility{
 
 	   abs() covers deceleration too: a hull that stops dead faster than a Demos could is just as
 	   damning as one that sprints.*/
-	private function checkThrustPlausibility($gamedata, ?BaseShip $ship): void{
+	private function checkThrustPlausibility(?TacGamedata $gamedata, ?BaseShip $ship): void{
 		/*TURN 1 IS CHECKED, and it has to be. FV deploys warships at speed 0 and the whole of a
 		  ship's opening burn is plotted in turn 1's Movement phase, paying real thrust - so turn 1
 		  is the single most likely turn for a hull to out-accelerate its simulacrum. The baseline is
@@ -3153,7 +3153,7 @@ class ChameleonSensors extends ElintScanner implements SpecialAbility{
 
 	   Runs off $servergamedata inside FireGamePhase::advance, after Firing::fireWeapons, so the
 	   orders are resolved and still in memory (they are not written until further down that method).*/
-	private function checkWeaponPlausibility($gamedata, ?BaseShip $ship): void{
+	private function checkWeaponPlausibility(?TacGamedata $gamedata, ?BaseShip $ship): void{
 		$blueprint = $ship->getChameleonBlueprint();
 		if ($blueprint === null) return;
 
@@ -7012,7 +7012,7 @@ class JumpEngine extends Weapon{
      * ⚠️ doDrawPower, not setPowerHeld. It adds to $powerReceivedFromBackEnd, which the Firing phase's
      * generateIndividualNotes turns into the stored figure a few lines later in FireGamePhase::advance
      * (closeExpiredVortices runs BEFORE that loop - that ordering is what makes this land at all). */
-    protected function payVortexUpkeep($turn): bool
+    protected function payVortexUpkeep(int|float|null $turn): bool
     {
         $cost = $this->getVortexUpkeepCost();
         if ($cost <= 0) return true;                    //nothing owed - cannot fail
@@ -8645,7 +8645,7 @@ class JumpEngine extends Weapon{
      * ship a Docking Bay takes (WALKERS_OF_SIGMA_PLAN.md 3.14b); the manifest admits nothing else onto
      * a legacy opener. Its own doorway (arrivalVia == its own id) is not a ride.
      * Client mirror: shipManager.movement.getLegacyRideHost. */
-    public static function getLegacyRideHost($unit, TacGamedata $gamedata)
+    public static function getLegacyRideHost($unit, TacGamedata $gamedata): ?BaseShip
     {
         if (!$unit) return null;
         if ($unit->arrivalVia === null || (int)$unit->arrivalVia === (int)$unit->id) return null;
@@ -9017,7 +9017,7 @@ class JumpEngine extends Weapon{
     }
 
     //A deploy row for $turn already on this unit, as DeploymentGamePhase::validateDeployment reads them.
-    public static function hasDeployMoveOn($unit, $turn): bool
+    public static function hasDeployMoveOn($unit, int|float|null $turn): bool
     {
         if (!is_array($unit->movement)) return false;
         foreach ($unit->movement as $move){
@@ -9779,7 +9779,7 @@ class JumpEngine extends Weapon{
      * PUBLIC STATIC because the rule is about the SHIP, not about one engine: nothing here reads
      * $this, and stating it once is what keeps the end-of-turn test and any future caller (a
      * Stage 6 tooltip, Phase 2's fixed gates) from drifting apart. */
-    public static function getVortexPowerViolations(BaseShip $ship, $turn): array
+    public static function getVortexPowerViolations(BaseShip $ship, int|float|null $turn): array
     {
         $violations = array();
 
@@ -11870,7 +11870,7 @@ class KirishiacOrbital extends ShipSystem{
 		}
 	}
 
-	private function hasClearableCrits($sys, $turn): bool{
+	private function hasClearableCrits($sys, int|float|null $turn): bool{
 		foreach ($sys->criticals as $crit){
 			if ($crit->phpclass == 'OrbitalRepairing') continue;
 			if ( ($crit->turnend == 0) || ($crit->turnend >= $turn) ) return true;
@@ -12917,7 +12917,7 @@ class HkControlNodeOrieni extends ShipSystem{
 
 	/* How many WHOLE HK flights this player can control, based on active control-node
 	 * output (of $gamedata's nodes). One point of output controls one standard flight. */
-	private static function getControllableFlights($playerID, $turn, TacGamedata $gamedata){
+	private static function getControllableFlights($playerID, int|float|null $turn, TacGamedata $gamedata){
 		$capacity = 0;
 		foreach(HkControlNodeOrieni::nodesOf($gamedata) as $currNode){
 			if ( ($currNode->isDestroyed($turn))
@@ -13067,7 +13067,7 @@ class HkControlNodeOrieni extends ShipSystem{
 	 * $effectTurn - 1. The fire-phase resolver passes effectTurn = turn+1 (penalty lands
 	 * next turn); the deployment resolver passes effectTurn = turn (a freshly map-deployed
 	 * HK that never saw a crit phase is uncontrolled on its FIRST turn). */
-	private static function markUncontrolled($flight, TacGamedata $gamedata, $effectTurn): void{
+	private static function markUncontrolled($flight, TacGamedata $gamedata, int|float|null $effectTurn): void{
 		$sample = $flight->getSampleFighter();
 		if (!$sample) return;
 
@@ -14482,7 +14482,7 @@ class DiffuserTendrilFtr extends DiffuserTendril{
 		return $this->usedCapacityTotal;
 	}
 	
-	public function absorbDamage($ship,TacGamedata $gamedata,$value, $fireOrderid = -1, $shooterid = null, $weaponid = null): void{ //or dissipate, with negative value
+	public function absorbDamage($ship,TacGamedata $gamedata,$value, $fireOrderid = -1, $shooterid = null, ?int $weaponid = null): void{ //or dissipate, with negative value
 		$this->usedCapacityTotal += $value; //running count
 		$this->thisTurnEntries[] = $value; //mark for database
 
@@ -16573,7 +16573,7 @@ class ThirdspaceShieldGenerator extends ShipSystem{
         parent::__construct($armour, $maxhealth, $powerReq, $output ); //$armour, $maxhealth, $powerReq, $output    		    
     }  	    
 
-    public function onConstructed(BaseShip $ship, int|float $turn, int $phase): void{
+    public function onConstructed(BaseShip $ship, int|float $turn, int|float $phase): void{
         parent::onConstructed($ship, $turn, $phase);	
 		
 		$totalShieldsRating = 0;
@@ -16742,7 +16742,7 @@ class ThoughtShieldGenerator extends ShipSystem{
         parent::__construct($armour, $maxhealth, $powerReq, $output ); //$armour, $maxhealth, $powerReq, $output    		    
     }  	    
 
-    public function onConstructed(BaseShip $ship, int|float $turn, int $phase): void{
+    public function onConstructed(BaseShip $ship, int|float $turn, int|float $phase): void{
         parent::onConstructed($ship, $turn, $phase);
         
 		$this->shieldPresets = array();	//Empty, in case.	
@@ -17011,7 +17011,7 @@ class MindriderHangar extends ShipSystem{
 		}
 		
 
-		public function onConstructed(BaseShip $ship, int|float $turn, int $phase): void{
+		public function onConstructed(BaseShip $ship, int|float $turn, int|float $phase): void{
 			parent::onConstructed($ship, $turn, $phase);
 			$this->tohitPenalty = $this->getOutput();
 			$this->damagePenalty = $this->getOutput();
@@ -20872,7 +20872,7 @@ class EnergyDrainingNet extends ShipSystem implements SpecialAbility, EdfSource 
        ⚠️ powerReq is a PUBLISHED property (ShipSystem::stripForJson names it), so the client's
        power UI, the "Power Used" tooltip row and the server's own allocation all read the
        escalated figure with no further plumbing. */
-    public function onConstructed(BaseShip $ship, int|float $turn, int $phase): void{
+    public function onConstructed(BaseShip $ship, int|float $turn, int|float $phase): void{
         parent::onConstructed($ship, $turn, $phase);
         $this->powerReq = $this->basePowerReq * (1 + (int)$this->hasCritical("EdnPowerDoubled", $turn));
     }

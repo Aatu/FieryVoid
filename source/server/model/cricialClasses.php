@@ -16,7 +16,7 @@ class Critical{
     public bool $newCrit = false; //true forces database insert even out of current turn! (obsolete ATM, code checks presence of ID instead!
 	//criticals remake
 	public bool $forceModify = false; //true forces modification of critical already existing in the database
-	public $turnend = 0; //last turn when critical is in efect; 0 = indefinitely
+	public int|float|null $turnend = 0; //last turn when critical is in efect; 0 = indefinitely
 	public int $repairCost = 1; //how many self repair points are needed to repair it;
 	//official: all crits cost 1, except C&C cost 4; FV: except C&C and nastier Reactor crits, cost 2; no partial repairs!
 	public int|float $repairPriority = 4;//0-9; lower = lower priority, 0 means it's irrepairable

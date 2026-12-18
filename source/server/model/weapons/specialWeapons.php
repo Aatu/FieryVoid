@@ -1731,7 +1731,7 @@ class SparkField extends Weapon implements DefensiveSystem{
 	}
 	
 
-	public function onConstructed(BaseShip $ship, int|float $turn, int $phase): void{
+	public function onConstructed(BaseShip $ship, int|float $turn, int|float $phase): void{
 		parent::onConstructed($ship, $turn, $phase);
 		$this->tohitPenalty = $this->getOutput();
 		$this->damagePenalty = 0;
@@ -6233,7 +6233,7 @@ class VorlonLightningGun extends Weapon{
 		}
 
     //Overwrite repairCrtical() function in main Lightning Gun system with this.
-    public function repairCritical($critDmg, $turn): void{
+    public function repairCritical($critDmg, int|float|null $turn): void{
             //repair critical on Lightning Gun as usual.
         $critDmg->turnend = $turn;//actual repair 😉
         $critDmg->forceModify = true; //actually save the repair...
@@ -7444,7 +7444,7 @@ class PsychicField extends Weapon{ //Thirdspace weapons that operates similar to
 	}
 	
 
-	public function onConstructed(BaseShip $ship, int|float $turn, int $phase): void{
+	public function onConstructed(BaseShip $ship, int|float $turn, int|float $phase): void{
 		parent::onConstructed($ship, $turn, $phase);
 	}
 
@@ -9441,7 +9441,7 @@ class Marines extends Weapon implements SpecialAbility{
 	 * section 0 IS the hull - getStructureSystem falls back to Primary for every location -
 	 * and nothing has to be destroyed to reach it.
 	 */
-	public static function getPrimaryPodCap(BaseShip $target, $turn): int{
+	public static function getPrimaryPodCap(BaseShip $target, int|float|null $turn): int{
 		$exterior = 0;
 		$breached = 0;
 
@@ -10664,7 +10664,7 @@ class SecondSight extends Weapon{
 			}
 	}
 
-    public function getFiringHex($gamedata, $fireOrder){
+    public function getFiringHex(?TacGamedata $gamedata, $fireOrder){
         $shooter = $gamedata->getShipById($fireOrder->shooterid);
 		$pos = $shooter->getHexPos();
 		$launchPos = null;		
@@ -11634,7 +11634,7 @@ public function calculateHitBase($gamedata, $fireOrder): void {
     // Rolls entry table and applies hits separately per section.
     // Mirrors ResonanceGenerator::beforeDamage pattern.
     // -------------------------------------------------------------------------
-    protected function beforeDamage($target, $shooter, FireOrder $fireOrder, $pos, TacGamedata $gamedata): void {
+    protected function beforeDamage($target, ?BaseShip $shooter, FireOrder $fireOrder, $pos, TacGamedata $gamedata): void {
         if ($fireOrder->damageclass !== 'SingularityCollision') {
             parent::beforeDamage($target, $shooter, $fireOrder, $pos, $gamedata);
             return;
@@ -11798,7 +11798,7 @@ class SingularityCore extends ShipSystem {
         return spawnSingularity::decodeSpinFromName($ship->name) ?? "CW";
     }
 
-public function generateIndividualNotes($gameData, ?DBManager $dbManager): void {
+public function generateIndividualNotes(?TacGamedata $gameData, ?DBManager $dbManager): void {
     $singularity = $this->getUnit();
     if (!$singularity || $singularity->isDestroyed()) return;
 
@@ -11902,7 +11902,7 @@ $rammingSystem->fireOrders[] = $fireOrder;
     }
 }
 
-    private function applySpiralShift($ship, $singularityHex, $shipHex, $gameData): void {
+    private function applySpiralShift($ship, $singularityHex, $shipHex, ?TacGamedata $gameData): void {
         $currentDistance = $singularityHex->distanceTo($shipHex);
         $dirToShip = $this->getHexDirection($singularityHex, $shipHex);
         $rotation  = ($this->getSpinDirection() === "CW") ? 1 : -1;
@@ -11926,7 +11926,7 @@ $rammingSystem->fireOrders[] = $fireOrder;
         }
     }
 
-	private function applyRadialPull($ship, $singularityHex, $shipHex, $gameData): void {
+	private function applyRadialPull($ship, $singularityHex, $shipHex, ?TacGamedata $gameData): void {
 		$distance = $singularityHex->distanceTo($shipHex);
 		if ($distance == 0) return;
 
@@ -13284,7 +13284,7 @@ class LightningArray extends Weapon {
        loading state instead.
        ⚠️ OFFENSIVE orders only. Interception is a single discharge and never a wide beam
        (getInterceptOrderMode), so defending must not cost the array the following turn as well. */
-    protected function firedWideBeamOnTurn($turn): bool{
+    protected function firedWideBeamOnTurn(int|float $turn): bool{
         if (!$this->isWideBeamShot()) return false;
         foreach ($this->fireOrders as $order){
             if ($order->type != "normal") continue;
@@ -14289,7 +14289,7 @@ class SensorChargeTransceiver extends Weapon {
 
        That automatic pick is unchanged and stays deterministic and replay-stable: capitals before
        small craft, bigger before smaller, then lowest id. */
-    protected static function pickTargetInHex(TacGamedata $gamedata, ?BaseShip $shooter, OffsetCoordinate $hex, $turn, $preferredId = null){
+    protected static function pickTargetInHex(TacGamedata $gamedata, ?BaseShip $shooter, OffsetCoordinate $hex, int|float|null $turn, $preferredId = null){
         $wanted = self::hexKey($hex);
         $best   = null;
 

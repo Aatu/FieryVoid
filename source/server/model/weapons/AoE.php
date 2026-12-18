@@ -1167,7 +1167,7 @@ class EnergyDrainingMine extends AoE {
 
     /* ------------------------------------------------------------------ storage ------ */
 
-    public function onConstructed(BaseShip $ship, int|float $turn, int $phase): void{
+    public function onConstructed(BaseShip $ship, int|float $turn, int|float $phase): void{
         parent::onConstructed($ship, $turn, $phase);
         $this->shots = $this->turnsloaded; //mines held, not shots per gun
     }

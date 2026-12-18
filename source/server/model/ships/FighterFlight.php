@@ -192,7 +192,7 @@ class FighterFlight extends BaseShip
        ⚠️ Gated on the sample fighter having criticals at all, so an ordinary flight pays one
        property read - NOT on TacGamedata::$edfPresent, because the field that caused the drain
        may already be destroyed while its last drain is still in effect. */
-    public function getEffectiveFreeThrust(?int $turn = null): int{
+    public function getEffectiveFreeThrust(int|float|null $turn = null): int{
         /* ⚠️ sumCriticalParam() defaults to the current turn on === false, NOT on null, so a null
            passed straight through makes every turn comparison fail and the drain silently reads 0.
            Resolve it here. (The test that caught this asserted the PUBLISHED number, not the
@@ -974,7 +974,7 @@ class FighterFlight extends BaseShip
         return $orders;
     }
 	
-	public function getFighterFireOrders($craft, $turn = -1): array
+	public function getFighterFireOrders($craft, int|float|null $turn = -1): array
     {
         $orders = array();
 

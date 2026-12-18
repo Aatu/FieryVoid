@@ -271,7 +271,7 @@ class FighterMissions
 
 	/* Defensive Intercept - the flight may intercept ballistics aimed at a friendly ship in its hex (Firing::
 	   isLegalIntercept). ⚠️ MIRROR PAIR with fighterMissions.isDefensiveIntercept, in canInterceptBallistic. */
-	public static function isDefensiveIntercept($flight, $turn): bool{
+	public static function isDefensiveIntercept(?BaseShip $flight, int|float|string|null $turn): bool{
 		if (!TacGamedata::$fighterMissionsPresent || !($flight instanceof FighterFlight)) return false;
 		$state = self::missionOn($flight, $turn);
 		return $state['m'] === 'DEFINT';

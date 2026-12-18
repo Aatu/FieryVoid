@@ -281,7 +281,7 @@
 		}
 	
 	        
-        public function onConstructed(BaseShip $ship, int|float $turn, int $phase): void{
+        public function onConstructed(BaseShip $ship, int|float $turn, int|float $phase): void{
             parent::onConstructed($ship, $turn, $phase);
             $this->shots = $this->turnsloaded;
         }        
@@ -1127,7 +1127,7 @@ class LimpetBoreTorpedoBase extends LimpetBoreTorpedo{
 
 	
 	// This method generates additional non-standard information in the form of individual system notes
-	 public function generateIndividualNotes($gameData, ?DBManager $dbManager): void{ //dbManager is necessary for Initial phase only
+	 public function generateIndividualNotes(?TacGamedata $gameData, ?DBManager $dbManager): void{ //dbManager is necessary for Initial phase only
 			$ship = $this->getUnit();
 			switch($gameData->phase){								
 				case 1: //Initial phase 

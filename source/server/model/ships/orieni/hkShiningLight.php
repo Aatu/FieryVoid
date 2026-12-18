@@ -63,7 +63,7 @@ class HkShiningLight extends FighterFlight{
      * and rams it ('seek') — same as the Shining Star. Without this override the flight
      * inherited BaseShip's 'drift' default and just coasted straight past the target.
      * Jinks at its default level (2); jinking costs thrust (1/level). */
-    public function getAutomatedMovementIntent($gamedata): array{
+    public function getAutomatedMovementIntent(?TacGamedata $gamedata): array{
         return array('type' => 'seek', 'jink' => 2);
     }
 

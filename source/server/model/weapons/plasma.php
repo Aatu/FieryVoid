@@ -1586,7 +1586,7 @@ class PakmaraPlasmaWeb extends Weapon implements DefensiveSystem{
 	
 	//and now actual damage dealing for Offensive Mode - and we already know fighter is hit (fire()) doesn't pass anything else)
 	//source hex will be taken from firing unit, damage will be individually rolled for each fighter hit
-	public function AOEdamage($target, $shooter, FireOrder $fireOrder, TacGamedata $gamedata): void{
+	public function AOEdamage($target, ?BaseShip $shooter, FireOrder $fireOrder, TacGamedata $gamedata): void{
 
 		$coordinatesKey = $fireOrder->x . ',' . $fireOrder->y; // This will be the key for the array
 	
@@ -1894,7 +1894,7 @@ class HyperplasmaCutter extends Weapon{
 	   A manual order stays in the list even at 0, because the totals loop credits it (and so moves
 	   $firedDefensivelyAlready on) whatever it is worth. An empty block is left out, because the
 	   automation never credits a 0 and every block behind it would be stranded. */
-	private function getDefensiveDiceSequence($turn): array{
+	private function getDefensiveDiceSequence(int|float|null $turn): array{
 		$ship = $this->getUnit();
 		$cutters = array();
 		if ($ship){
@@ -1927,7 +1927,7 @@ class HyperplasmaCutter extends Weapon{
 	   shot it stops the most expected damage on (Firing::getBestInterception), so leading with the biggest puts
 	   it on the most dangerous shot - whatever order the player entered the rows in, or in however many dialogs.
 	   Game 4455 turn 2 spent a 5 and a 3 while a 9 entered earlier sat unused. */
-	public function getOwnDefensiveDice($turn): array{
+	public function getOwnDefensiveDice(int|float|null $turn): array{
 		$manual = array();
 		$blocks = array();
 		foreach ($this->fireOrders as $order){

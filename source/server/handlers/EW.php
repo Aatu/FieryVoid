@@ -539,7 +539,7 @@
 		/* How many of $detectors cover $position for $team. Split out from the ship question below
 		   because the rule asks it TWICE of the same unit - once at Initial Orders and once at the
 		   end of Movement - and the second position is not one a BaseShip can be asked for. */
-		public static function countEwDetectorsCovering($detectors, int $team, $position): int{
+		public static function countEwDetectorsCovering($detectors, int $team, OffsetCoordinate $position): int{
 			if (empty($detectors) || $position === null) return 0;
 
 			$team = (int)$team;
@@ -760,7 +760,7 @@
 
 		   DEW is skipped on both sides: it is the pool, not an allocation, and submitLateEw() debits
 		   it itself rather than believing whatever the client sent. */
-		public static function diffLateEw($serverShip, $postShip, $turn): array{
+		public static function diffLateEw($serverShip, $postShip, int|float|null $turn): array{
 			$stored = array();
 			foreach ($serverShip->EW as $entry){
 				if ($entry->turn != $turn) continue;
