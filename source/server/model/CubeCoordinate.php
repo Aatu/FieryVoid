@@ -1,11 +1,12 @@
 <?php
+declare(strict_types=1);
 
 class CubeCoordinate
 {
 
-    public $x = 0;
-    public $y = 0;
-    public $z = 0;
+    public float $x = 0;
+    public float $y = 0;
+    public float $z = 0;
 
     private const PRECISION = 4;
 
@@ -14,7 +15,7 @@ class CubeCoordinate
         [ "x"=> -1, "y"=>  1, "z"=> 0 ], [ "x"=> -1, "y"=>  0, "z"=>  1 ], [ "x"=>  0, "y"=> -1, "z"=>  1 ]
     ];
 
-    public function __construct($x, $y = null, $z = null)
+    public function __construct(mixed $x, mixed $y = null, mixed $z = null)
     {
         if ($x instanceof CubeCoordinate){
             $this->x = round((int)$x->x, self::PRECISION);
@@ -34,7 +35,7 @@ class CubeCoordinate
     }
 
 
-    public function round()
+    public function round(): CubeCoordinate
     {
         if ($this->x % 1 === 0 && $this->y % 1 === 0 && $this->z % 1 === 0) {
             return $this;
@@ -59,7 +60,7 @@ class CubeCoordinate
         return new CubeCoordinate($rx, $ry, $rz);
     }
 
-    private function validate()
+    private function validate(): void
     {
         if (abs($this->x + $this->y + $this->z) > 0.001) {
             throw new Exception(
@@ -68,7 +69,7 @@ class CubeCoordinate
         }
     }
 
-    public function getNeighbours() {
+    public function getNeighbours(): array {
         $neighbours = [];
         foreach (self::NEIGHBOURS as $neighbor) { //(a cube's neighbours do not depend on row parity - one table)
             $neighbours[] = $this->add(new CubeCoordinate($neighbor));
@@ -76,26 +77,26 @@ class CubeCoordinate
         return $neighbours;
     }
 
-    public function moveToDirection($direction) {
+    public function moveToDirection(int $direction): CubeCoordinate {
         return $this->add(new CubeCoordinate(self::NEIGHBOURS[$direction]));
     }
 
-    public function add(CubeCoordinate $cube)
+    public function add(CubeCoordinate $cube): CubeCoordinate
     {
         return new CubeCoordinate($this->x + $cube->x, $this->y + $cube->y, $this->z + $cube->z);
     }
 
-    public function subtract(CubeCoordinate $cube)
+    public function subtract(CubeCoordinate $cube): CubeCoordinate
     {
         return new CubeCoordinate($this->x - $cube->x, $this->y - $cube->y, $this->z - $cube->z);
     }
 
-    public function scale($scale)
+    public function scale(int|float $scale): CubeCoordinate
     {
         return new CubeCoordinate($this->x * $scale, $this->x * $scale, $this->x * $scale);
     }
 
-    public function distanceTo(CubeCoordinate $cube)
+    public function distanceTo(CubeCoordinate $cube): float
     {
         return max(
             abs($this->x - $cube->x),
@@ -104,14 +105,14 @@ class CubeCoordinate
         );
     }
 
-    public function equals(CubeCoordinate $cube)
+    public function equals(CubeCoordinate $cube): bool
     {
         return $this->x === $cube->x &&
             $this->y === $cube->y &&
             $this->z === $cube->z;
     }
 
-    public function getFacing(CubeCoordinate $cube)
+    public function getFacing(CubeCoordinate $cube): int
     {
         $delta = $cube->subtract($this);
 
@@ -124,7 +125,7 @@ class CubeCoordinate
         throw new Exception('Unable to find facing for cube neighbour');
     }
 
-    public function toOffset() {
+    public function toOffset(): OffsetCoordinate {
         $q = $this->x + ($this->z + ($this->z & 1)) / 2;
         $r = $this->z;
 

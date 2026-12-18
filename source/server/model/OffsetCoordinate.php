@@ -1,15 +1,16 @@
 <?php
+declare(strict_types=1);
 class OffsetCoordinate
 {
 
     /**
      * @var integer
      */
-    public $q;
+    public int $q;
     /**
      * @var integer
      */
-    public $r;
+    public int $r;
 
     private const NEIGHBOURS = [
         [
@@ -30,7 +31,7 @@ class OffsetCoordinate
         ]
     ];
 
-    public function __construct($q, $r = null)
+    public function __construct(mixed $q, mixed $r = null)
     {
         if ($q instanceof OffsetCoordinate) {
             $this->q = $q->q;
@@ -45,7 +46,7 @@ class OffsetCoordinate
         
     }
 
-    public function getNeighbours() {
+    public function getNeighbours(): array {
         $neighbours = [];
         foreach (self::NEIGHBOURS[$this->r & 1] as $neighbor) {
             $neighbours[] = $this->add(new OffsetCoordinate($neighbor));
@@ -60,7 +61,7 @@ class OffsetCoordinate
         );
     }
 
-    public function moveToDirection($direction, $steps = 1): OffsetCoordinate {
+    public function moveToDirection(int $direction, int $steps = 1): OffsetCoordinate {
         $asCube = $this->toCube();
 
         while($steps--) {
@@ -70,7 +71,7 @@ class OffsetCoordinate
         return $asCube->toOffset();
     }
 
-    public function distanceTo(OffsetCoordinate $position) {
+    public function distanceTo(OffsetCoordinate $position): float {
         return $this->toCube()->distanceTo($position->toCube());
     }
 
