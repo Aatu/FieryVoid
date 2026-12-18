@@ -1,16 +1,16 @@
 <?php
 	class Fighter extends ShipSystem{
-		public $flightid;
-		public $location = 0;
+		public ?int $flightid = null;
+		public ?int $location = 0;
 		public $id, $armour, $maxhealth, $powerReq, $output, $name, $displayName;
 		public $damage = array();
-		public $outputMod = 0;
+		public int $outputMod = 0;
 		public $boostable = false;
-		public $power = array();
-		public $data = array();
-		public $critData = array();
-		public $fighter = true;
-		public $systems = array();
+		public array $power = array();
+		public array $data = array();
+		public array $critData = array();
+		public bool $fighter = true;
+		public array $systems = array();
 		protected $adaptiveArmorController = null; //Adaptive Armor Controller object (if present) - would be individual one for every fighter
 
 		//Hangar Ops Stage 17: transient per-turn gate for FighterMissileRack::whileDocked.
@@ -31,8 +31,8 @@
 		//onIndividualNotesLoaded reads it back into jammingLoadedTurn/Value so the
 		//table result reproduces exactly. Only systems[1] (the sample fighter) of a
 		//remoteControl flight ever carries these.
-		public $jammingLoadedTurn  = 0;
-		public $jammingLoadedValue = 0;
+		public int $jammingLoadedTurn  = 0;
+		public int $jammingLoadedValue = 0;
 
 
 		public $possibleCriticals = array();
@@ -62,14 +62,14 @@
 		   Before adding to this list, prove the engine reads the critical for a flight:
 		   `grep -rn 'hasCritical("Foo"' source/server` and check the receiver is the
 		   fighter or the flight, not a C&C / thruster / weapon. */
-		protected $preBattleCriticals = array(
+		protected array $preBattleCriticals = array(
 			'ReducedIniative', 'tmpsensordown',);
 
 			
-		public $criticals = array();
+		public array $criticals = array();
 		
 		
-		function __construct($name, $armour, $maxhealth, $flight){
+		function __construct(int|string|array $name, int|float|array $armour, int|float $maxhealth, int $flight){
 			parent::__construct($armour, $maxhealth, 0, 0 );
 
                     $this->name = $name;
@@ -91,7 +91,7 @@
 		   Private, like the other two: nothing here reaches the client (BaseShip already sends the
 		   finished combatValue) and a public property would be written into every fighter of every
 		   static blueprint. */
-		private $preJumpValue = 0;
+		private int $preJumpValue = 0;
 
 		public function getCVBeforeJump(){
 			return $this->preJumpValue;
@@ -108,7 +108,7 @@
 		const RAM_PROW_ARMOUR = 2;
 		protected $ramProw = false;
 
-		public function fitRamProw(){
+		public function fitRamProw(): void{
 			$this->ramProw = true;
 			foreach ($this->systems as $system){
 				if (!($system instanceof Weapon)) continue;
@@ -117,7 +117,7 @@
 			}
 		}
 
-		public function hasRamProw(){
+		public function hasRamProw(): bool{
 			return $this->ramProw;
 		}
 
@@ -141,7 +141,7 @@
 		 * replay scrub reproduces the table result exactly — setCriticals re-runs and
 		 * Dice::d is non-deterministic. Mirrors HangarOps' railCritRoll/inadequateRoll
 		 * read-back. Then defer to the base hook (which clears individualNotes). */
-		public function onIndividualNotesLoaded($gamedata){
+		public function onIndividualNotesLoaded(TacGamedata $gamedata): void{
 			foreach ($this->individualNotes as $note){
 				if ($note->notekey === 'hkJammingRoll' && $note->turn == $gamedata->turn){
 					$decoded = json_decode($note->notevalue, true);
@@ -155,7 +155,7 @@
 			parent::onIndividualNotesLoaded($gamedata);
 		}
 
-		public function stripForJson() {
+		public function stripForJson(): stdClass {
 			$strippedSystem = parent::stripForJson();
 
 			$strippedSystem->fighter = true;
@@ -185,7 +185,7 @@
 			return $strippedSystem;
 		}
         
-        public function getSpecialAbilityList($list)
+        public function getSpecialAbilityList(array $list): array
         {
             if ($this->isDestroyed())
                 return $list;
@@ -206,7 +206,7 @@
             return $list;
         }
         
-		public function criticalPhaseEffects($ship, $gamedata){ //redefinition - fighter needs to call this from its own subsystems!
+		public function criticalPhaseEffects(BaseShip $ship, TacGamedata $gamedata): void{ //redefinition - fighter needs to call this from its own subsystems!
 			foreach($this->systems as $ftrSubsystem){
 				$ftrSubsystem->criticalPhaseEffects($ship, $gamedata); //hook for Critical phase effects
 			}
@@ -225,7 +225,7 @@
 			return $this->getAdaptiveArmorController();
 		}
 		
-        public function getSystemById($id){
+        public function getSystemById(int $id): ?ShipSystem{
             foreach ($this->systems as $system){
                 if ($system->id == $id){
                     return $system;
@@ -234,7 +234,7 @@
             return null;
         }
         
-        public function isDisengaged($turn){
+        public function isDisengaged(int|string|bool $turn){
             if ($this->hasCritical("DisengagedFighter", $turn))
 				return true;
         }
@@ -245,19 +245,19 @@
          * but distinct so the flight window can render DOCKED separately
          * from DISENGAGED, and the replay audit trail isn't ambiguous.
          */
-        public function isDocked($turn){
+        public function isDocked(int|string|bool $turn){
             if ($this->hasCritical("DockedFighter", $turn))
 				return true;
         }
 
         /* Hangar Ops Stage 21.7: left this (docked) flight via a partial launch —
          * now on its own "- Split" row. Gone from this flight, like docked/disengaged. */
-        public function isSplitLaunched($turn){
+        public function isSplitLaunched(int|string|bool $turn){
             if ($this->hasCritical("SplitLaunchedFighter", $turn))
 				return true;
         }
 
-        public function isDestroyed($turn = false){
+        public function isDestroyed(int|string|bool $turn = false): bool{
             if ($this->isDisengaged($turn))
                 return true;
             if ($this->isDocked($turn))
@@ -268,29 +268,29 @@
             return parent::isDestroyed();
         }
 		
-	public function addFrontSystem($system){
+	public function addFrontSystem(ShipSystem $system): void{
 			$this->addSystem($system, 1);
         }
 
-        public function addAftSystem($system){
+        public function addAftSystem(ShipSystem $system): void{
 		$this->addSystem($system, 2);
         }
 		
 		
-	protected function addSystem($system, $loc){
+	protected function addSystem(ShipSystem $system, int $loc): void{
             $system->location = $loc;
 		$system->setParentFighter($this);
 		$this->systems[] = $system;
         }
 
-public function setSystemDataWindow($turn){
+public function setSystemDataWindow(int|string $turn): void{
     parent::setSystemDataWindow($turn);			
     foreach ($this->systems as $system){
         $system->setSystemDataWindow($turn);	
     }
 }
 		
-		public function onConstructed($ship, $turn, $phase){
+		public function onConstructed(BaseShip $ship, int|string $turn, int $phase): void{
 			parent::onConstructed($ship, $turn, $phase);	
 			foreach ($this->systems as $system){
 				$system->onConstructed($ship, $turn, $phase);
@@ -304,14 +304,14 @@ public function setSystemDataWindow($turn){
 		In future, other systems may have similar needs
 		For fighter - it needs to call its own subsystems!
 	*/
-    public function beforeFiringOrderResolution($gamedata)
+    public function beforeFiringOrderResolution(TacGamedata $gamedata): void
     {
             foreach ($this->systems as $system){
                 $system->beforeFiringOrderResolution($gamedata);
             }		
     }		
 		
-	public function testCritical($ship, $gamedata, $crits, $add = 0){
+	public function testCritical(BaseShip $ship, TacGamedata $gamedata, array $crits, int|float $add = 0): array{
 		$d = Dice::d(10);
 		
 		$bonusCrit = $this->critRollMod + $ship->critRollMod;	//one-time penalty to dropout roll
@@ -335,7 +335,7 @@ public function setSystemDataWindow($turn){
 	}
 		
 		
-		public function isOfflineOnTurn($turn = null){
+		public function isOfflineOnTurn(int|string|null $turn = null): bool{
 			return false;
 		}
 		
@@ -344,7 +344,7 @@ public function setSystemDataWindow($turn){
 		}
 		
 
-    public  function getArmourBase($target, $shooter, $dmgClass, $pos=null){ //gets armor value - from indicated direction if necessary direction 
+    public  function getArmourBase(BaseShip $target, BaseShip $shooter, string $dmgClass, array|OffsetCoordinate|null $pos=null): int{ //gets armor value - from indicated direction if necessary direction 
 		//$pos is to be included if launch position is different than firing unit position
 		if($pos==null){
 			$loc = $target->doGetHitSection($shooter); //finds array with relevant data!
@@ -365,7 +365,7 @@ public function setSystemDataWindow($turn){
 		return $loc["armour"];
     }
 	
-	public function getArmourAdaptive($target, $shooter, $dmgClass, $pos=null){ //gets adaptive part of armour
+	public function getArmourAdaptive(BaseShip $target, BaseShip $shooter, string $dmgClass, array|OffsetCoordinate|null $pos=null): int{ //gets adaptive part of armour
 		$armour = 0;
 		$AAController = $this->getAdaptiveArmorController(); //AA subsystem of fighter, not of fighter flight
 		if($AAController){
@@ -379,7 +379,7 @@ throw new Exception("getArmourAdaptive (fighter)! $dmgClass $armour");
 	    
 		
 
-    public function onAdvancingGamedata($ship, $gamedata)
+    public function onAdvancingGamedata(BaseShip $ship, TacGamedata $gamedata): void
     {
         foreach ($this->systems as $system)
         {
@@ -388,7 +388,7 @@ throw new Exception("getArmourAdaptive (fighter)! $dmgClass $armour");
     }
 
 
-    public function setInitialSystemData($ship)
+    public function setInitialSystemData($ship): void
     {
         foreach ($this->systems as $system)
         {
@@ -396,7 +396,7 @@ throw new Exception("getArmourAdaptive (fighter)! $dmgClass $armour");
         }
     }
 
-    public function getRammingFactor()
+    public function getRammingFactor(): int
     {
         $dmg = 0;
         $dmg += $this->maxhealth;
@@ -407,7 +407,7 @@ throw new Exception("getArmourAdaptive (fighter)! $dmgClass $armour");
     } //endof function getRammingFactor
 
 
-    public function checkMissileLoss($ship, $gamedata)
+    public function checkMissileLoss(BaseShip $ship, TacGamedata $gamedata): void
     {
 		$magazine = null;
 		foreach($this->systems as $system){
