@@ -1,0 +1,56 @@
+{
+ "Phase/InitialOrdersGamePhase.php InitialOrdersGamePhase::legacyBerthFits": {
+  "entry": {
+   "e": "TypeError: HangarOps::collectHangars(): Argument #1 ($ship) must be of type BaseShip, int given, called in source/server/Phase/InitialOrdersGamePhase.php on line 506"
+  },
+  "why": "made-up $opener 1 (no evidence); the caller passes the opening ship"
+ },
+ "handlers/movement.php Movement::getJumpOutVortex": {
+  "entry": {
+   "e": "TypeError: Movement::getJumpOutOrder(): Argument #1 ($movement) must be of type array, MovementOrder given, called in source/server/handlers/movement.php on line 590"
+  },
+  "why": "made-up $movement (a MovementOrder by name evidence); the callers pass the ship's movement array"
+ },
+ "model/ships/FleetPrice.php FleetPrice::isBallisticPick": {
+  "entry": {
+   "e": "TypeError: strpos(): Argument #1 ($haystack) must be of type string, int given"
+  },
+  "why": "made-up $id 1 (name evidence of $id is int elsewhere); the ids here are strings ('AMMO_...')"
+ },
+ "model/ships/FleetPrice.php FleetPrice::isOrdnance": {
+  "entry": {
+   "e": "TypeError: strpos(): Argument #1 ($haystack) must be of type string, int given"
+  },
+  "why": "made-up $id 1 (name evidence of $id is int elsewhere); the ids here are strings ('AMMO_...')"
+ },
+ "model/ships/FleetPrice.php FleetPrice::isQuartermasterPick": {
+  "entry": {
+   "e": "TypeError: strpos(): Argument #1 ($haystack) must be of type string, int given"
+  },
+  "why": "made-up $id 1 (name evidence of $id is int elsewhere); the ids here are strings ('AMMO_...')"
+ },
+ "model/ships/Officers.php Officers::firingSpentAbility": {
+  "entry": {
+   "e": "TypeError: Officers::warriorIndex(): Argument #2 ($turn) must be of type int, array given, called in source/server/model/ships/Officers.php on line 4235"
+  },
+  "why": "made-up array arguments reach $turn"
+ },
+ "model/ships/Officers.php Officers::fleetRowPrice": {
+  "entry": {
+   "e": "TypeError: Officers::isPlacedOfficer(): Argument #1 ($id) must be of type string, int given, called in source/server/model/ships/Officers.php on line 1230"
+  },
+  "why": "made-up $id 1; officer ids are strings"
+ },
+ "model/systems/ShipSystem.php ShipSystem::applyMarineDamage": {
+  "entry": {
+   "e": "TypeError: DamageEntry::__construct(): Argument #13 ($damageclass) must be of type ?string, int given, called in source/server/model/systems/ShipSystem.php on line 719"
+  },
+  "why": "made-up $missionName 1 (no evidence); mission names are strings"
+ },
+ "model/systems/baseSystems.php ChameleonSensors::addRevealedTeam": {
+  "entry": {
+   "e": "TypeError: strpos(): Argument #1 ($haystack) must be of type string, int given"
+  },
+  "why": "made-up $noteValue 1; note values are strings (strict file: strpos(int) throws)"
+ }
+}
