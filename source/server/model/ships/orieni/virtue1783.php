@@ -1,7 +1,7 @@
 <?php
 class Virtue1783 extends MediumShip{
     /*Orieni Virtue Strike Force Corvette, variant ISD 1783; source: Variants-6*/
-    function __construct($id, $userid, $name,  $slot){
+    function __construct(int $id, int $userid, string $name,  int $slot){
         parent::__construct($id, $userid, $name,  $slot);
         
       	$this->pointCost = 395;

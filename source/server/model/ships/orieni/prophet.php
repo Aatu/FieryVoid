@@ -1,7 +1,7 @@
 <?php
 class Prophet extends BaseShip{
     /*Orieni Prophet Command Ship, variant ISD 2007 (WoCR)*/
-    function __construct($id, $userid, $name,  $slot){
+    function __construct(int $id, int $userid, string $name,  int $slot){
         parent::__construct($id, $userid, $name,  $slot);
         
 		$this->pointCost = 880;

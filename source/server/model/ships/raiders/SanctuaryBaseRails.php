@@ -1,7 +1,7 @@
 <?php
 class SanctuaryBaseRails extends StarBaseSixSections{
 /*Raider Sanctuary Base: Ships of the Fleet*/
-	function __construct($id, $userid, $name,  $slot){
+	function __construct(int $id, int $userid, string $name,  int $slot){
 		parent::__construct($id, $userid, $name,  $slot);
 		$this->pointCost = 600;
 		$this->faction = "Raiders";

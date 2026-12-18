@@ -2,7 +2,7 @@
 class DuxRaider extends BaseShip{
 /*Raider Dux Jump Cruiser, from Variants-6*/
     
-    function __construct($id, $userid, $name,  $slot){
+    function __construct(int $id, int $userid, string $name,  int $slot){
         parent::__construct($id, $userid, $name,  $slot);
         
 	$this->pointCost = 460;

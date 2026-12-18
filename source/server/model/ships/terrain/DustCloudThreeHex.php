@@ -9,7 +9,7 @@
    turned to its facing (RammingAttack::getTerrainOccupiedHexes - offsets win over the Huge disc). */
 class DustCloudThreeHex extends DustField {
 
-    function __construct($id, $userid, $name, $slot) {
+    function __construct(int $id, int $userid, string $name, int $slot) {
         parent::__construct($id, $userid, $name, $slot);
         $this->pointCost = 1;
         $this->phpclass = "DustCloudThreeHex";

@@ -2,7 +2,7 @@
 class swErrantVenture extends BaseShip{
   /*captured and downgraded StarWars Imperial I class Star Destroyer, unique*/
     
-    function __construct($id, $userid, $name,  $slot){
+    function __construct(int $id, int $userid, string $name,  int $slot){
         parent::__construct($id, $userid, $name,  $slot);
         
 	$this->pointCost = 925;

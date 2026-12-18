@@ -32,7 +32,7 @@ class JumpgateCapital  extends BaseShip{
      * "facingArrow" to the lobby. */
 
     //This si the official Jump Gate unit from AoG
-    function __construct($id, $userid, $name,  $slot){
+    function __construct(int $id, int $userid, string $name,  int $slot){
         parent::__construct($id, $userid, $name,  $slot);
         
 		$this->pointCost = 10;

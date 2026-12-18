@@ -1,7 +1,7 @@
 <?php
 class Devout2007 extends MediumShip{
     /*Orieni Devout Escort Frigate, variant ISD 2007; source: WoCR*/
-    function __construct($id, $userid, $name,  $slot){
+    function __construct(int $id, int $userid, string $name,  int $slot){
         parent::__construct($id, $userid, $name,  $slot);
         
         $this->pointCost = 310;

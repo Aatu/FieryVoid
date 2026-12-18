@@ -1,7 +1,7 @@
 <?php
 class wlcChlonasNaKashiDDA extends HeavyCombatVesselLeftRight{
     /*Ch'Lonas Na'Kashi assault destroyer (Es'Kashi variant), variant ISD 2245*/
-    function __construct($id, $userid, $name,  $slot){
+    function __construct(int $id, int $userid, string $name,  int $slot){
         parent::__construct($id, $userid, $name,  $slot);
         
         $this->pointCost = 385;

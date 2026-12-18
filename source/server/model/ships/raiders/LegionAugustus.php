@@ -1,7 +1,7 @@
 <?php
 class LegionAugustus extends LCV{
 	/*Raider Gunboat LCV variant, from Showdowns 3*/
-    function __construct($id, $userid, $name,  $slot){
+    function __construct(int $id, int $userid, string $name,  int $slot){
         parent::__construct($id, $userid, $name,  $slot);
         
 	$this->pointCost = 300;

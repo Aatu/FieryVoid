@@ -6,7 +6,7 @@
    systems would renumber every later system in games already using the old hull. */
 class VorlonStrikeCruiserNew extends VorlonCapitalShip{
     //NOTE: Still in development
-    function __construct($id, $userid, $name,  $slot){
+    function __construct(int $id, int $userid, string $name,  int $slot){
         parent::__construct($id, $userid, $name,  $slot);
 
 		$this->pointCost = 2950;

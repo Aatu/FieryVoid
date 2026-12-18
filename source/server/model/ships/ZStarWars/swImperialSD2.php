@@ -2,7 +2,7 @@
 class swImperialSD2 extends BaseShip{
   /*StarWars Imperial II class Star Destroyer*/
     
-    function __construct($id, $userid, $name,  $slot){
+    function __construct(int $id, int $userid, string $name,  int $slot){
         parent::__construct($id, $userid, $name,  $slot);
         
 	$this->pointCost = 2500;

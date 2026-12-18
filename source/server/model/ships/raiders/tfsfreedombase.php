@@ -1,7 +1,7 @@
 <?php
 class tfsfreedombase extends SmallStarBaseFourSections{ 
 /*TFS Freedom Base: unique construction from Raiders&Privateers*/
-	function __construct($id, $userid, $name,  $slot){
+	function __construct(int $id, int $userid, string $name,  int $slot){
 		parent::__construct($id, $userid, $name,  $slot);
 		$this->pointCost = 700;
 		$this->faction = "Raiders";

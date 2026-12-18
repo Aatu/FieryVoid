@@ -1,7 +1,7 @@
 <?php
 class ShipyardNew extends Terrain{
     
-    function __construct($id, $userid, $name,  $slot){
+    function __construct(int $id, int $userid, string $name,  int $slot){
         parent::__construct($id, $userid, $name,  $slot);
         
 		$this->pointCost = 10;//Nominal value as important and costly structure, even if with zero actual combat value!

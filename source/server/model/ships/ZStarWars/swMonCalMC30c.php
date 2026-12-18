@@ -2,7 +2,7 @@
 class swMonCalMC30c extends HeavyCombatVesselLeftRight{
 	/*eggshell torpedo frigate*/
     
-    function __construct($id, $userid, $name,  $slot){
+    function __construct(int $id, int $userid, string $name,  int $slot){
         parent::__construct($id, $userid, $name,  $slot);
         
 	$this->pointCost = 600; 

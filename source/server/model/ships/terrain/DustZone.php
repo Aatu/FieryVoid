@@ -13,7 +13,7 @@
    the Dust Field's once per hex entered. variantOf NONE keeps it out of the lobby's Terrain list. */
 class DustZone extends DustField {
 
-    function __construct($id, $userid, $name, $slot) {
+    function __construct(int $id, int $userid, string $name, int $slot) {
         parent::__construct($id, $userid, $name, $slot);
         $this->phpclass = "DustZone";
         $this->shipClass = "Dust Zone";

@@ -40,7 +40,7 @@
  */
 class SpawnJumpPointPhaseIn extends SpawnJumpPointExit{
 
-    function __construct($id, $userid, $name,  $slot){
+    function __construct(int $id, int $userid, string $name,  int $slot){
         parent::__construct($id, $userid, $name,  $slot);
 
         //THE PERSISTED IDENTITY - see the ⚠️ in the class comment. Everything else here is
