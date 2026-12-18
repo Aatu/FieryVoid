@@ -1,0 +1,56 @@
+[
+    {
+        "do": "submit",
+        "userid": 211,
+        "turn": 4,
+        "phase": 2,
+        "activeship": [
+            876328,
+            876327
+        ],
+        "status": "",
+        "ships": "[{\"phpclass\":\"ArmedMissileShuttleEA\",\"userid\":211,\"team\":2,\"slot\":2,\"id\":876328,\"name\":\"Armed Shuttles (Missile) #3\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[{\"id\":-1,\"type\":\"speedchange\",\"position\":{\"q\":0,\"r\":3},\"xOffset\":0,\"yOffset\":0,\"speed\":1,\"heading\":4,\"facing\":1,\"preturn\":false,\"turn\":4,\"value\":1,\"at_initiative\":1,\"requiredThrust\":[1,null,null,null,null],\"assignedThrust\":[1],\"forced\":false},{\"id\":-1,\"type\":\"speedchange\",\"position\":{\"q\":0,\"r\":3},\"xOffset\":0,\"yOffset\":0,\"speed\":2,\"heading\":4,\"facing\":1,\"preturn\":false,\"turn\":4,\"value\":1,\"at_initiative\":1,\"requiredThrust\":[1,null,null,null,null],\"assignedThrust\":[1],\"forced\":false},{\"id\":-1,\"type\":\"speedchange\",\"position\":{\"q\":0,\"r\":3},\"xOffset\":0,\"yOffset\":0,\"speed\":3,\"heading\":4,\"facing\":1,\"preturn\":false,\"turn\":4,\"value\":1,\"at_initiative\":1,\"requiredThrust\":[1,null,null,null,null],\"assignedThrust\":[1],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":-1,\"r\":4},\"xOffset\":0,\"yOffset\":0,\"speed\":3,\"heading\":4,\"facing\":1,\"preturn\":false,\"turn\":4,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"turnright\",\"position\":{\"q\":-1,\"r\":4},\"xOffset\":0,\"yOffset\":0,\"speed\":3,\"heading\":5,\"facing\":5,\"preturn\":false,\"turn\":4,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[1,null,null,null,null],\"assignedThrust\":[1],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":0,\"r\":5},\"xOffset\":0,\"yOffset\":0,\"speed\":3,\"heading\":5,\"facing\":5,\"preturn\":false,\"turn\":4,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":0,\"r\":6},\"xOffset\":0,\"yOffset\":0,\"speed\":3,\"heading\":5,\"facing\":5,\"preturn\":false,\"turn\":4,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false}],\"EW\":[],\"systems\":[],\"enhancementOptions\":[],\"flightSize\":6},{\"phpclass\":\"ThunderboltStarfuryAM\",\"userid\":211,\"team\":2,\"slot\":2,\"id\":876327,\"name\":\"Thunderbolt Assault flight #1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[{\"id\":-1,\"type\":\"speedchange\",\"position\":{\"q\":2,\"r\":-1},\"xOffset\":0,\"yOffset\":0,\"speed\":1,\"heading\":4,\"facing\":1,\"preturn\":false,\"turn\":4,\"value\":1,\"at_initiative\":1,\"requiredThrust\":[1,null,null,null,null],\"assignedThrust\":[1],\"forced\":false},{\"id\":-1,\"type\":\"speedchange\",\"position\":{\"q\":2,\"r\":-1},\"xOffset\":0,\"yOffset\":0,\"speed\":2,\"heading\":4,\"facing\":1,\"preturn\":false,\"turn\":4,\"value\":1,\"at_initiative\":1,\"requiredThrust\":[1,null,null,null,null],\"assignedThrust\":[1],\"forced\":false},{\"id\":-1,\"type\":\"speedchange\",\"position\":{\"q\":2,\"r\":-1},\"xOffset\":0,\"yOffset\":0,\"speed\":3,\"heading\":4,\"facing\":1,\"preturn\":false,\"turn\":4,\"value\":1,\"at_initiative\":1,\"requiredThrust\":[1,null,null,null,null],\"assignedThrust\":[1],\"forced\":false},{\"id\":-1,\"type\":\"slipright\",\"position\":{\"q\":2,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":3,\"heading\":4,\"facing\":1,\"preturn\":false,\"turn\":4,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[1,null,null,null,null],\"assignedThrust\":[1],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":2,\"r\":1},\"xOffset\":0,\"yOffset\":0,\"speed\":3,\"heading\":4,\"facing\":1,\"preturn\":false,\"turn\":4,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"slipright\",\"position\":{\"q\":2,\"r\":2},\"xOffset\":0,\"yOffset\":0,\"speed\":3,\"heading\":4,\"facing\":1,\"preturn\":false,\"turn\":4,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[1,null,null,null,null],\"assignedThrust\":[1],\"forced\":false},{\"id\":-1,\"type\":\"jink\",\"position\":{\"q\":2,\"r\":2},\"xOffset\":0,\"yOffset\":0,\"speed\":3,\"heading\":4,\"facing\":1,\"preturn\":false,\"turn\":4,\"value\":1,\"at_initiative\":1,\"requiredThrust\":[1],\"assignedThrust\":[1],\"forced\":false},{\"id\":-1,\"type\":\"jink\",\"position\":{\"q\":2,\"r\":2},\"xOffset\":0,\"yOffset\":0,\"speed\":3,\"heading\":4,\"facing\":1,\"preturn\":false,\"turn\":4,\"value\":1,\"at_initiative\":1,\"requiredThrust\":[1],\"assignedThrust\":[1],\"forced\":false},{\"id\":-1,\"type\":\"jink\",\"position\":{\"q\":2,\"r\":2},\"xOffset\":0,\"yOffset\":0,\"speed\":3,\"heading\":4,\"facing\":1,\"preturn\":false,\"turn\":4,\"value\":1,\"at_initiative\":1,\"requiredThrust\":[1],\"assignedThrust\":[1],\"forced\":false},{\"id\":-1,\"type\":\"jink\",\"position\":{\"q\":2,\"r\":2},\"xOffset\":0,\"yOffset\":0,\"speed\":3,\"heading\":4,\"facing\":1,\"preturn\":false,\"turn\":4,\"value\":1,\"at_initiative\":1,\"requiredThrust\":[1],\"assignedThrust\":[1],\"forced\":false},{\"id\":-1,\"type\":\"jink\",\"position\":{\"q\":2,\"r\":2},\"xOffset\":0,\"yOffset\":0,\"speed\":3,\"heading\":4,\"facing\":1,\"preturn\":false,\"turn\":4,\"value\":1,\"at_initiative\":1,\"requiredThrust\":[1],\"assignedThrust\":[1],\"forced\":false},{\"id\":-1,\"type\":\"jink\",\"position\":{\"q\":2,\"r\":2},\"xOffset\":0,\"yOffset\":0,\"speed\":3,\"heading\":4,\"facing\":1,\"preturn\":false,\"turn\":4,\"value\":1,\"at_initiative\":1,\"requiredThrust\":[1],\"assignedThrust\":[1],\"forced\":false}],\"EW\":[],\"systems\":[],\"enhancementOptions\":[],\"flightSize\":6}]"
+    },
+    {
+        "do": "poll",
+        "userid": 210
+    },
+    {
+        "do": "poll",
+        "userid": 211
+    },
+    {
+        "do": "submit",
+        "userid": 210,
+        "turn": 4,
+        "phase": 3,
+        "activeship": -1,
+        "status": "",
+        "ships": "[{\"phpclass\":\"XonnUpdated\",\"userid\":210,\"team\":1,\"slot\":1,\"id\":876273,\"name\":\"Xonn Dreadnought #1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"Xorr\",\"userid\":210,\"team\":1,\"slot\":1,\"id\":876274,\"name\":\"Xorr War Saucer #2\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"Xavan\",\"userid\":210,\"team\":1,\"slot\":1,\"id\":876275,\"name\":\"Xavan Gun Saucer #3\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"Ximm\",\"userid\":210,\"team\":1,\"slot\":1,\"id\":876278,\"name\":\"Ximm Close Escort #6\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"Xixx\",\"userid\":210,\"team\":1,\"slot\":1,\"id\":876277,\"name\":\"Xixx Torpedo Saucer #5\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"Vymish\",\"userid\":210,\"team\":1,\"slot\":1,\"id\":876276,\"name\":\"Vymish Armed Trader #4\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]}]"
+    },
+    {
+        "do": "poll",
+        "userid": 210
+    },
+    {
+        "do": "poll",
+        "userid": 211
+    },
+    {
+        "do": "submit",
+        "userid": 211,
+        "turn": 4,
+        "phase": 3,
+        "activeship": -1,
+        "status": "",
+        "ships": "[{\"phpclass\":\"ArmedMissileShuttleEA\",\"userid\":211,\"team\":2,\"slot\":2,\"id\":876328,\"name\":\"Armed Shuttles (Missile) #3\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[],\"flightSize\":6},{\"phpclass\":\"ThunderboltStarfuryAM\",\"userid\":211,\"team\":2,\"slot\":2,\"id\":876327,\"name\":\"Thunderbolt Assault flight #1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[{\"id\":-1,\"type\":\"pivotright\",\"position\":{\"q\":2,\"r\":2},\"xOffset\":0,\"yOffset\":0,\"speed\":3,\"heading\":4,\"facing\":2,\"preturn\":false,\"turn\":4,\"value\":\"combatpivot\",\"at_initiative\":1,\"requiredThrust\":[2],\"assignedThrust\":[2],\"forced\":false}],\"EW\":[],\"systems\":{\"1\":{\"id\":1,\"systems\":[{\"id\":3,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":876327,\"targetid\":876275,\"weaponid\":3,\"calledid\":-1,\"turn\":4,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"particle\"}]}]},\"13\":{\"id\":13,\"systems\":[{\"id\":15,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":876327,\"targetid\":876275,\"weaponid\":15,\"calledid\":-1,\"turn\":4,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"particle\"}]}]},\"25\":{\"id\":25,\"systems\":[{\"id\":27,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":876327,\"targetid\":876275,\"weaponid\":27,\"calledid\":-1,\"turn\":4,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"particle\"}]}]},\"31\":{\"id\":31,\"systems\":[{\"id\":33,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":876327,\"targetid\":876275,\"weaponid\":33,\"calledid\":-1,\"turn\":4,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"particle\"}]}]}},\"enhancementOptions\":[],\"flightSize\":6}]"
+    },
+    {
+        "do": "poll",
+        "userid": 210
+    },
+    {
+        "do": "poll",
+        "userid": 211
+    }
+]

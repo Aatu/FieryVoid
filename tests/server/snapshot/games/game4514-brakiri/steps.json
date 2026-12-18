@@ -1,0 +1,112 @@
+[
+    {
+        "do": "submit",
+        "userid": 210,
+        "turn": 3,
+        "phase": 1,
+        "activeship": -1,
+        "status": "",
+        "ships": "[{\"phpclass\":\"AviokiEarly\",\"userid\":210,\"team\":1,\"slot\":1,\"id\":877833,\"name\":\"Avioki Heavy Cruiser (Early) #1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[{\"shipid\":877833,\"turn\":3,\"type\":\"OEW\",\"amount\":1,\"targetid\":877835},{\"shipid\":877833,\"turn\":3,\"type\":\"OEW\",\"amount\":1,\"targetid\":877836},{\"shipid\":877833,\"turn\":3,\"type\":\"DEW\",\"amount\":6,\"targetid\":-1}],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"Avioki\",\"userid\":210,\"team\":1,\"slot\":1,\"id\":877834,\"name\":\"Avioki Heavy Cruiser #2\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[{\"shipid\":877834,\"turn\":3,\"type\":\"OEW\",\"amount\":1,\"targetid\":877836},{\"shipid\":877834,\"turn\":3,\"type\":\"OEW\",\"amount\":1,\"targetid\":877835},{\"shipid\":877834,\"turn\":3,\"type\":\"DEW\",\"amount\":6,\"targetid\":-1}],\"systems\":[],\"enhancementOptions\":[]}]"
+    },
+    {
+        "do": "poll",
+        "userid": 210
+    },
+    {
+        "do": "poll",
+        "userid": 211
+    },
+    {
+        "do": "submit",
+        "userid": 211,
+        "turn": 3,
+        "phase": 1,
+        "activeship": -1,
+        "status": "",
+        "ships": "[{\"phpclass\":\"Ulana\",\"userid\":211,\"team\":2,\"slot\":2,\"id\":877835,\"name\":\"Ulana Patrol Cruiser #1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[{\"shipid\":877835,\"turn\":3,\"type\":\"OEW\",\"amount\":1,\"targetid\":877833},{\"shipid\":877835,\"turn\":3,\"type\":\"OEW\",\"amount\":1,\"targetid\":877834},{\"shipid\":877835,\"turn\":3,\"type\":\"DEW\",\"amount\":10,\"targetid\":-1}],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"Hastan\",\"userid\":211,\"team\":2,\"slot\":2,\"id\":877836,\"name\":\"Hastan Escort Frigate #2\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[{\"shipid\":877836,\"turn\":3,\"type\":\"OEW\",\"amount\":1,\"targetid\":877834},{\"shipid\":877836,\"turn\":3,\"type\":\"OEW\",\"amount\":1,\"targetid\":877833},{\"shipid\":877836,\"turn\":3,\"type\":\"DEW\",\"amount\":10,\"targetid\":-1}],\"systems\":[],\"enhancementOptions\":[]}]"
+    },
+    {
+        "do": "poll",
+        "userid": 210
+    },
+    {
+        "do": "poll",
+        "userid": 211
+    },
+    {
+        "do": "submit",
+        "userid": 210,
+        "turn": 3,
+        "phase": 2,
+        "activeship": [
+            877833,
+            877834,
+            877835,
+            877836
+        ],
+        "status": "",
+        "ships": "[{\"phpclass\":\"AviokiEarly\",\"userid\":210,\"team\":1,\"slot\":1,\"id\":877833,\"name\":\"Avioki Heavy Cruiser (Early) #1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[{\"id\":-1,\"type\":\"speedchange\",\"position\":{\"q\":-2,\"r\":2},\"xOffset\":0,\"yOffset\":0,\"speed\":1,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":3,\"value\":1,\"at_initiative\":1,\"requiredThrust\":[null,null,4,null,null],\"assignedThrust\":[null,null,null,null,null,null,null,null,null,null,null,null,3,1],\"forced\":false},{\"id\":-1,\"type\":\"speedchange\",\"position\":{\"q\":-2,\"r\":2},\"xOffset\":0,\"yOffset\":0,\"speed\":2,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":3,\"value\":1,\"at_initiative\":1,\"requiredThrust\":[null,null,4,null,null],\"assignedThrust\":[null,null,null,null,null,null,null,null,null,null,null,null,2,2],\"forced\":false},{\"id\":-1,\"type\":\"speedchange\",\"position\":{\"q\":-2,\"r\":2},\"xOffset\":0,\"yOffset\":0,\"speed\":3,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":3,\"value\":1,\"at_initiative\":1,\"requiredThrust\":[null,null,4,null,null],\"assignedThrust\":[null,null,null,null,null,null,null,null,null,null,null,null,2,2],\"forced\":false},{\"id\":-1,\"type\":\"speedchange\",\"position\":{\"q\":-2,\"r\":2},\"xOffset\":0,\"yOffset\":0,\"speed\":4,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":3,\"value\":1,\"at_initiative\":1,\"requiredThrust\":[null,null,4,null,null],\"assignedThrust\":[null,null,null,null,null,null,null,null,null,null,null,null,2,2],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":-1,\"r\":2},\"xOffset\":0,\"yOffset\":0,\"speed\":4,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":3,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":0,\"r\":2},\"xOffset\":0,\"yOffset\":0,\"speed\":4,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":3,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":1,\"r\":2},\"xOffset\":0,\"yOffset\":0,\"speed\":4,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":3,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":2,\"r\":2},\"xOffset\":0,\"yOffset\":0,\"speed\":4,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":3,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false}],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"Avioki\",\"userid\":210,\"team\":1,\"slot\":1,\"id\":877834,\"name\":\"Avioki Heavy Cruiser #2\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[{\"id\":-1,\"type\":\"speedchange\",\"position\":{\"q\":1,\"r\":-1},\"xOffset\":0,\"yOffset\":0,\"speed\":2,\"heading\":0,\"facing\":1,\"preturn\":false,\"turn\":3,\"value\":1,\"at_initiative\":1,\"requiredThrust\":[null,null,null,null,4],\"assignedThrust\":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,4],\"forced\":false},{\"id\":-1,\"type\":\"turnleft\",\"position\":{\"q\":1,\"r\":-1},\"xOffset\":0,\"yOffset\":0,\"speed\":2,\"heading\":5,\"facing\":0,\"preturn\":false,\"turn\":3,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[0,null,1,null,1],\"assignedThrust\":[null,null,null,null,null,null,null,null,null,null,null,null,1,null,null,null,null,null,null,1],\"forced\":false},{\"id\":-1,\"type\":\"slipleft\",\"position\":{\"q\":0,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":2,\"heading\":5,\"facing\":0,\"preturn\":false,\"turn\":3,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[null,null,null,null,1],\"assignedThrust\":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,1],\"forced\":false},{\"id\":-1,\"type\":\"turnleft\",\"position\":{\"q\":0,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":2,\"heading\":4,\"facing\":5,\"preturn\":false,\"turn\":3,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[0,null,1,null,1],\"assignedThrust\":[null,null,null,null,null,null,null,null,null,null,null,null,1,null,null,null,null,null,null,1],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":0,\"r\":1},\"xOffset\":0,\"yOffset\":0,\"speed\":2,\"heading\":4,\"facing\":5,\"preturn\":false,\"turn\":3,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"turnleft\",\"position\":{\"q\":0,\"r\":1},\"xOffset\":0,\"yOffset\":0,\"speed\":2,\"heading\":3,\"facing\":4,\"preturn\":false,\"turn\":3,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[0,null,1,null,1],\"assignedThrust\":[null,null,null,null,null,null,null,null,null,null,null,null,null,1,null,null,null,null,null,1],\"forced\":false}],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]}]"
+    },
+    {
+        "do": "poll",
+        "userid": 210
+    },
+    {
+        "do": "poll",
+        "userid": 211
+    },
+    {
+        "do": "submit",
+        "userid": 211,
+        "turn": 3,
+        "phase": 2,
+        "activeship": [
+            877835,
+            877836
+        ],
+        "status": "",
+        "ships": "[{\"phpclass\":\"Ulana\",\"userid\":211,\"team\":2,\"slot\":2,\"id\":877835,\"name\":\"Ulana Patrol Cruiser #1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[{\"id\":-1,\"type\":\"speedchange\",\"position\":{\"q\":0,\"r\":3},\"xOffset\":0,\"yOffset\":0,\"speed\":2,\"heading\":3,\"facing\":0,\"preturn\":false,\"turn\":3,\"value\":1,\"at_initiative\":1,\"requiredThrust\":[null,3,null,null,null],\"assignedThrust\":[null,null,null,null,null,3],\"forced\":false},{\"id\":-1,\"type\":\"speedchange\",\"position\":{\"q\":0,\"r\":3},\"xOffset\":0,\"yOffset\":0,\"speed\":3,\"heading\":3,\"facing\":0,\"preturn\":false,\"turn\":3,\"value\":1,\"at_initiative\":1,\"requiredThrust\":[null,3,null,null,null],\"assignedThrust\":[null,null,null,null,null,3],\"forced\":false},{\"id\":-1,\"type\":\"turnleft\",\"position\":{\"q\":0,\"r\":3},\"xOffset\":0,\"yOffset\":0,\"speed\":3,\"heading\":2,\"facing\":5,\"preturn\":false,\"turn\":3,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[0,1,null,1,null],\"assignedThrust\":[null,null,null,null,null,1,null,null,null,null,null,null,null,null,1],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":-1,\"r\":2},\"xOffset\":0,\"yOffset\":0,\"speed\":3,\"heading\":2,\"facing\":5,\"preturn\":false,\"turn\":3,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":-1,\"r\":1},\"xOffset\":0,\"yOffset\":0,\"speed\":3,\"heading\":2,\"facing\":5,\"preturn\":false,\"turn\":3,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"turnright\",\"position\":{\"q\":-1,\"r\":1},\"xOffset\":0,\"yOffset\":0,\"speed\":3,\"heading\":3,\"facing\":0,\"preturn\":false,\"turn\":3,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[0,1,null,null,1],\"assignedThrust\":[null,null,null,null,null,1,null,null,null,null,null,null,null,null,1,null,null,null,null,null,null,1],\"forced\":false},{\"id\":-1,\"type\":\"slipright\",\"position\":{\"q\":-2,\"r\":2},\"xOffset\":0,\"yOffset\":0,\"speed\":3,\"heading\":3,\"facing\":0,\"preturn\":false,\"turn\":3,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[null,null,null,null,1],\"assignedThrust\":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,1],\"forced\":false}],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"Hastan\",\"userid\":211,\"team\":2,\"slot\":2,\"id\":877836,\"name\":\"Hastan Escort Frigate #2\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[{\"id\":-1,\"type\":\"speedchange\",\"position\":{\"q\":2,\"r\":1},\"xOffset\":0,\"yOffset\":0,\"speed\":1,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":3,\"value\":1,\"at_initiative\":1,\"requiredThrust\":[null,null,3,null,null],\"assignedThrust\":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,3],\"forced\":false},{\"id\":-1,\"type\":\"speedchange\",\"position\":{\"q\":2,\"r\":1},\"xOffset\":0,\"yOffset\":0,\"speed\":2,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":3,\"value\":1,\"at_initiative\":1,\"requiredThrust\":[null,null,3,null,null],\"assignedThrust\":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,3],\"forced\":false},{\"id\":-1,\"type\":\"turnleft\",\"position\":{\"q\":2,\"r\":1},\"xOffset\":0,\"yOffset\":0,\"speed\":2,\"heading\":2,\"facing\":2,\"preturn\":false,\"turn\":3,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[0,null,1,null,1],\"assignedThrust\":[null,null,null,null,null,null,1,null,null,null,null,null,null,null,1],\"forced\":false},{\"id\":-1,\"type\":\"slipleft\",\"position\":{\"q\":2,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":2,\"heading\":2,\"facing\":2,\"preturn\":false,\"turn\":3,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[null,null,null,null,1],\"assignedThrust\":[null,null,null,null,null,null,1],\"forced\":false},{\"id\":-1,\"type\":\"turnright\",\"position\":{\"q\":2,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":2,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":3,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[0,null,1,1,null],\"assignedThrust\":[null,null,null,null,null,1,null,null,null,null,null,null,null,null,1],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":1,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":2,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":3,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false}],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]}]"
+    },
+    {
+        "do": "poll",
+        "userid": 210
+    },
+    {
+        "do": "poll",
+        "userid": 211
+    },
+    {
+        "do": "submit",
+        "userid": 210,
+        "turn": 3,
+        "phase": 3,
+        "activeship": -1,
+        "status": "",
+        "ships": "[{\"phpclass\":\"AviokiEarly\",\"userid\":210,\"team\":1,\"slot\":1,\"id\":877833,\"name\":\"Avioki Heavy Cruiser (Early) #1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":{\"10\":{\"id\":10,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":877833,\"targetid\":877835,\"weaponid\":10,\"calledid\":-1,\"turn\":3,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"gravitic\"}]},\"11\":{\"id\":11,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":877833,\"targetid\":877835,\"weaponid\":11,\"calledid\":-1,\"turn\":3,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"gravitic\"}]},\"7\":{\"id\":7,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":877833,\"targetid\":877836,\"weaponid\":7,\"calledid\":-1,\"turn\":3,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"gravitic\"}]}},\"enhancementOptions\":[]},{\"phpclass\":\"Avioki\",\"userid\":210,\"team\":1,\"slot\":1,\"id\":877834,\"name\":\"Avioki Heavy Cruiser #2\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":{\"6\":{\"id\":6,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":877834,\"targetid\":877835,\"weaponid\":6,\"calledid\":-1,\"turn\":3,\"firingMode\":1,\"shots\":3,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"gravitic\"}]},\"7\":{\"id\":7,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":877834,\"targetid\":877835,\"weaponid\":7,\"calledid\":-1,\"turn\":3,\"firingMode\":1,\"shots\":3,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"gravitic\"}]},\"14\":{\"id\":14,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":877834,\"targetid\":877835,\"weaponid\":14,\"calledid\":-1,\"turn\":3,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"gravitic\"}]},\"15\":{\"id\":15,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":877834,\"targetid\":877835,\"weaponid\":15,\"calledid\":-1,\"turn\":3,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"gravitic\"}]},\"10\":{\"id\":10,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":877834,\"targetid\":877836,\"weaponid\":10,\"calledid\":-1,\"turn\":3,\"firingMode\":1,\"shots\":3,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"gravitic\"}]},\"11\":{\"id\":11,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":877834,\"targetid\":877836,\"weaponid\":11,\"calledid\":-1,\"turn\":3,\"firingMode\":1,\"shots\":3,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"gravitic\"}]}},\"enhancementOptions\":[]}]"
+    },
+    {
+        "do": "poll",
+        "userid": 210
+    },
+    {
+        "do": "poll",
+        "userid": 211
+    },
+    {
+        "do": "submit",
+        "userid": 211,
+        "turn": 3,
+        "phase": 3,
+        "activeship": -1,
+        "status": "",
+        "ships": "[{\"phpclass\":\"Ulana\",\"userid\":211,\"team\":2,\"slot\":2,\"id\":877835,\"name\":\"Ulana Patrol Cruiser #1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":{\"6\":{\"id\":6,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":877835,\"targetid\":877834,\"weaponid\":6,\"calledid\":-1,\"turn\":3,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"molecular\"}]},\"10\":{\"id\":10,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":877835,\"targetid\":877834,\"weaponid\":10,\"calledid\":-1,\"turn\":3,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"molecular\"}]},\"25\":{\"id\":25,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":877835,\"targetid\":877834,\"weaponid\":25,\"calledid\":-1,\"turn\":3,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"molecular\"}]},\"19\":{\"id\":19,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":877835,\"targetid\":877834,\"weaponid\":19,\"calledid\":-1,\"turn\":3,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"molecular\"}]},\"20\":{\"id\":20,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":877835,\"targetid\":877834,\"weaponid\":20,\"calledid\":-1,\"turn\":3,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"molecular\"}]},\"26\":{\"id\":26,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":877835,\"targetid\":877834,\"weaponid\":26,\"calledid\":-1,\"turn\":3,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"molecular\"}]},\"27\":{\"id\":27,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":877835,\"targetid\":877834,\"weaponid\":27,\"calledid\":-1,\"turn\":3,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"molecular\"}]},\"18\":{\"id\":18,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":877835,\"targetid\":877833,\"weaponid\":18,\"calledid\":-1,\"turn\":3,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"molecular\"}]},\"7\":{\"id\":7,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":877835,\"targetid\":877834,\"weaponid\":7,\"calledid\":-1,\"turn\":3,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"molecular\"}]},\"9\":{\"id\":9,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":877835,\"targetid\":877834,\"weaponid\":9,\"calledid\":-1,\"turn\":3,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"molecular\"}]},\"24\":{\"id\":24,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":877835,\"targetid\":877834,\"weaponid\":24,\"calledid\":-1,\"turn\":3,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"molecular\"}]},\"17\":{\"id\":17,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":877835,\"targetid\":877833,\"weaponid\":17,\"calledid\":-1,\"turn\":3,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"molecular\"}]}},\"enhancementOptions\":[]},{\"phpclass\":\"Hastan\",\"userid\":211,\"team\":2,\"slot\":2,\"id\":877836,\"name\":\"Hastan Escort Frigate #2\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":{\"12\":{\"id\":12,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":877836,\"targetid\":877834,\"weaponid\":12,\"calledid\":-1,\"turn\":3,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"molecular\"}]},\"13\":{\"id\":13,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":877836,\"targetid\":877834,\"weaponid\":13,\"calledid\":-1,\"turn\":3,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"molecular\"}]},\"18\":{\"id\":18,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":877836,\"targetid\":877834,\"weaponid\":18,\"calledid\":-1,\"turn\":3,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"molecular\"}]},\"8\":{\"id\":8,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":877836,\"targetid\":877834,\"weaponid\":8,\"calledid\":-1,\"turn\":3,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"molecular\"}]},\"10\":{\"id\":10,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":877836,\"targetid\":877834,\"weaponid\":10,\"calledid\":-1,\"turn\":3,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"molecular\"}]},\"11\":{\"id\":11,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":877836,\"targetid\":877834,\"weaponid\":11,\"calledid\":-1,\"turn\":3,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"molecular\"}]},\"16\":{\"id\":16,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":877836,\"targetid\":877833,\"weaponid\":16,\"calledid\":-1,\"turn\":3,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"molecular\"}]},\"17\":{\"id\":17,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":877836,\"targetid\":877833,\"weaponid\":17,\"calledid\":-1,\"turn\":3,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"molecular\"}]}},\"enhancementOptions\":[]}]"
+    },
+    {
+        "do": "poll",
+        "userid": 210
+    },
+    {
+        "do": "poll",
+        "userid": 211
+    }
+]

@@ -12,8 +12,8 @@ In the PHP container, from the repository root (the host checkout is mounted at 
     docker exec -w /usr/src/current fieryvoid-php-1 php tests/server/snapshot/run.php
 
 `run.php <name>` runs one game. Exit 0 when every step matches. Steps are independent (each replays its own tape), so
-run.php runs 8 at a time (`-jN` to change it): the four games (157 steps) take about 2.3 seconds. The fixtures are
-about 3.5 MB.
+run.php runs 8 at a time (`-jN` to change it): the twelve games (277 steps) take about 4 seconds. The fixtures are
+about 5.7 MB.
 
 A failure names the step and the first difference: either a statement the server sent to the database that is not
 the recorded one (the SQL and its values, side by side), or a path in the reply that differs.
@@ -41,7 +41,9 @@ the recorded one (the SQL and its values, side by side), or a path in the reply 
 
 Reads the tapes and snapshots (replays nothing) and lists, per weapon or system class, the fire orders it made, the
 shots and hits, interceptions, damage dealt and taken, systems destroyed and criticals (by kind); then the weapon
-classes that never fired in any game, to aim the next recordings.
+classes that never fired in any game, to aim the next recordings. Name games to report only those. The weapon classes counted are the ones some
+ship or flight class mounts (read from the class snapshots, `classes/`), so base and helper classes no ship carries
+(Ammo, AmmoMag, TestGun ...) are left out of the "never fired" list.
 
 ## Update the snapshots
 
@@ -72,6 +74,14 @@ It stops at Initial Orders of the turn `turns` (default 1) after the one the gam
 | game4506-turn3-fighters | 4506 "Fighter Mission Test" (210 4 Starfury flights + Omega vs 211 3 Frazi flights + Gorith), turn 3 -> 5 | Fighters moving and dogfighting (StdParticleBeam, PairedParticleGun), fighters destroyed and dropping out, LaunchedThisTurn, hangar crits |
 | game4553-turn5-fire | 4553 (3 Narn: Frazi flights, Bin'Tak, G'Quan, Varnic vs CPU 229 Centauri: Sentri flights, Primus, Demos, Talvan), turn 5 Firing -> turn 7 | Direct fire at close range with hits (Heavy Array, Twin Array, Heavy Pulse, Heavy Plasma, Matter Cannon, Plasma Accelerator), ballistics, interception, structure and system damage, systems destroyed, criticals (thrusters, reactor, engine, weapons) |
 | game4548-turn5 | 4548 "Test" (melkorium 210 vs TutorialAccount 211), turn 5 -> 6 | Initial Orders (power, EW, ballistic launches), Movement (ramming), Pre-Firing (dust zone), Firing (ballistic hits, interception, damage, a system destroyed), turn change (initiative, Deployment skipped) |
+| game4069-thirdspace | 4069 "Thirdspace / Mindriders", turn 9 -> 10 | Psionic Lance, Heavy Psionic Lance, Psionic Concentrator, Psionic Torpedo, Telekinetic Cutter, Trioptic Pulsar, Ultra Pulse Cannon, Psychic Field, Shield Reinforcement; diffuser tendrils, thought shields, many criticals |
+| game4256-vree | 4256 "Vree Turrets" (56 units incl. asteroids), turn 4 Movement -> 5 | Large Movement phase, Gatling Pulse Cannon, Antiproton Gun (the antimatter weapons did not fire) |
+| game4312-shadow-vorlon | 4312 "Shadow and Vorlon Jumps", turn 2 -> 3 | Vorlon Lightning Cannon, Phasing Pulse Cannon, Multiphased Cutter, ramming |
+| game4447-mines | 4447 "Mine Detection", turn 1 Movement -> 2 | Captor Mine, Battle Laser, Matter Cannon |
+| game4451-missiles | 4451 "Missile Test", turn 1 Movement -> 2 | Missile racks L and LH (Apollo), Frazi fighters |
+| game4486-plasma | 4486 "Plasma Test", turn 2 -> 3 | Medium, Heavy and Mega Plasma, Pak'ma'ra Plasma Web, Fuser, Particle Cannon, Twin Array, missile rack S |
+| game4491-ion | 4491 "Ion Test", turn 4 -> 5 | Ion Cannon, Ion Torpedo, Dual Ion Bolter, Ionic Laser, Rad Cannon, MagGun, Energy Mine, Heavy Laser, Light Pulse |
+| game4514-brakiri | 4514 "Grav Officer Test", turn 3 -> 4 | Graviton Beam and Pulsar, Gravitic Bolt, Fusion Cannon, Heavy Fusion Cannon, Fusion Agitator, Molecular Disruptor and Flayer |
 
 ## Class snapshots (every ship class)
 
