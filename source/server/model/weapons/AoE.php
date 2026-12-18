@@ -7,13 +7,13 @@ class AoE extends Weapon
 	public $hextarget = true;
     public $fireControl = array(null, null, null); // fighters, <mediums, <capitals     
 
-    function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc)
+    function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc)
     {
         parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
     }
 
 
-	public function setSystemDataWindow($turn): void{
+	public function setSystemDataWindow(int|string $turn): void{
 		parent::setSystemDataWindow($turn); 
 		if (!isset($this->data["Special"])) {
 			$this->data["Special"] = '';
@@ -143,7 +143,7 @@ public function calculateHit($gamedata, $fireOrder){
     }
 
     //only half damage vs Enormous units...
-    public function getDamageMod(int|float|null $damage, BaseShip $shooter, BaseShip $target, ?OffsetCoordinate $sourceHex, TacGamedata $gamedata): int|float
+    public function getDamageMod(int|float|null $damage, ?BaseShip $shooter, int|BaseShip $target, OffsetCoordinate|ShipSystem|null $sourceHex, TacGamedata $gamedata): int|float
     {
         $modifiedDmg = parent::getDamageMod($damage, $shooter, $target, $sourceHex, $gamedata);
         if ($target->Enormous || $target->osat) $modifiedDmg = floor($modifiedDmg / 2);
@@ -183,7 +183,7 @@ public function calculateHit($gamedata, $fireOrder){
 
         	    
 	    
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc, $loadingTime = 2, $range = 50){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc, $loadingTime = 2, $range = 50){
 		//maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ) $maxhealth = 5;
             if ( $powerReq == 0 ) $powerReq = 4;
@@ -192,7 +192,7 @@ public function calculateHit($gamedata, $fireOrder){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-    public function setSystemDataWindow($turn): void
+    public function setSystemDataWindow(int|string $turn): void
     {
         parent::setSystemDataWindow($turn);
         $this->data["Weapon type"] = "Ballistic";
@@ -243,14 +243,14 @@ class LightEnergyMine extends AoE{
 
         
 
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
 		//maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ) $maxhealth = 3;
             if ( $powerReq == 0 ) $powerReq = 3;
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-    public function setSystemDataWindow($turn): void
+    public function setSystemDataWindow(int|string $turn): void
     {
         parent::setSystemDataWindow($turn);
         $this->data["Weapon type"] = "Ballistic";
@@ -293,22 +293,22 @@ class CaptorMine extends Weapon{
     public $doNotIntercept = false; //for attacks that are not subject to interception at all - like fields and ramming
     public $uninterceptable = false;
     public $priority = 6;
-    public int $priorityAF = 5;
+    public $priorityAF = 5;
     public $firingModes = array(1 => "Captor");
     public $weaponClass = "Ballistic";
     public $range = 0;
     public $distanceRange = 60; //So that shots don't cancel if target moves far away after triggering a mine.    
     private int $diceType = 1; //What type of dice are used.
     private int $dice = 1; //How many damage dice are there
-    protected int $damageBonus = 0; //What is flat damage bonus
-    public bool $autoFireOnly = true; // for weapons that should never be fired manually 
+    protected int|float $damageBonus = 0; //What is flat damage bonus
+    public $autoFireOnly = true; // for weapons that should never be fired manually 
     public bool $canTargetAll = true;
 	public string $currClass = '';//for front end.       
     public array $allocatedRanges = array('Capitals-HCVs' => null, 'LCVs-MCVs' => null, 'Fighters' => null); //Ranges allocated for given ship type 
     public array $setRanges = array(); //Ranges allocated for given ship type     
     public bool $mineSet = false; //For front end, to confirm mine ranges have been manually set.
 
-    function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc, $range, $accuracy, $diceType, $dice, $damageBonus){
+    function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc, $range, $accuracy, $diceType, $dice, $damageBonus){
 	//maxhealth and power reqirement are fixed; left option to override with hand-written values
         if ( $maxhealth == 0 ) $maxhealth = 1;
         if ( $powerReq == 0 ) $powerReq = 0;
@@ -328,7 +328,7 @@ class CaptorMine extends Weapon{
         $this->damageBonus += $add;             
     }
 
-    public function setSystemDataWindow($turn): void{
+    public function setSystemDataWindow(int|string $turn): void{
             parent::setSystemDataWindow($turn);
             $this->data["Range"] = $this->range;       
             foreach($this->allocatedRanges as $shipType=>$range){
@@ -607,14 +607,14 @@ class ProximityMine extends Weapon implements SpecialAbility{
     public $damageType = 'Standard';//mode of dealing damage
     public $weaponClass = 'Ballistic';//weapon class
     public $priority = 6;
-    public int $priorityAF = 5;
+    public $priorityAF = 5;
     public $firingModes = array(1 => "Proximity");
     public $range = 0;
     public $distanceRange = 10; //So that shots don't cancel if target moves far away after triggering a mine.    
     private int $diceType = 1; //What type of dice are used.
     private int $dice = 1; //How many damage dice are there
-    protected int $damageBonus = 0; //What is flat damage bonus
-    public bool $autoFireOnly = true; // for weapons that should never be fired manually 
+    protected int|float $damageBonus = 0; //What is flat damage bonus
+    public $autoFireOnly = true; // for weapons that should never be fired manually 
 	public string $currClass = '';//for front end.       
     public array $allocatedShipTypes = array('Capitals-HCVs' => true, 'LCVs-MCVs' => true, 'Fighters' => true); //Types allocated for ships to attack 
     public array $setShipTypes = array(); //Ranges allocated for given ship type from front end.    
@@ -624,7 +624,7 @@ class ProximityMine extends Weapon implements SpecialAbility{
 
 
 
-    function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc, $range, $diceType, $dice, $damageBonus){
+    function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc, $range, $diceType, $dice, $damageBonus){
 	//maxhealth and power reqirement are fixed; left option to override with hand-written values
         if ( $maxhealth == 0 ) $maxhealth = 1;
         if ( $powerReq == 0 ) $powerReq = 0;
@@ -647,7 +647,7 @@ class ProximityMine extends Weapon implements SpecialAbility{
         $this->damageBonus += $add;             
     }
 
-    public function setSystemDataWindow($turn): void{
+    public function setSystemDataWindow(int|string $turn): void{
             parent::setSystemDataWindow($turn);
             $this->data["Range"] = $this->range;
             foreach($this->allocatedShipTypes as $shipType=>$range){
@@ -1114,8 +1114,8 @@ class EnergyDrainingMine extends AoE {
     public $defaultShots = 1;                 //one mine per declared shot
     public $guns         = 1;
 
-    public bool $canSplitShots    = true;          //"the full complement need not be launched"
-    public int $maxVariableShots = 3;             //client hint; the server clamps against turnsloaded
+    public $canSplitShots    = true;          //"the full complement need not be launched"
+    public $maxVariableShots = 3;             //client hint; the server clamps against turnsloaded
 
     public $firingModes = array(1 => "Energy Draining Mine");
 
@@ -1159,7 +1159,7 @@ class EnergyDrainingMine extends AoE {
 
     /* PLACEHOLDER STATS (WALKERS_OF_SIGMA_PLAN.md D4) - health and power are guesses until the
        control sheet lands. 0 for either takes these, as every other Walker weapon does. */
-    function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+    function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
         if ($maxhealth == 0) $maxhealth = 12;
         if ($powerReq  == 0) $powerReq  = 5;
         parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -1167,7 +1167,7 @@ class EnergyDrainingMine extends AoE {
 
     /* ------------------------------------------------------------------ storage ------ */
 
-    public function onConstructed($ship, $turn, $phase): void{
+    public function onConstructed(int|string|BaseShip $ship, int|string $turn, int|TacGamedata $phase): void{
         parent::onConstructed($ship, $turn, $phase);
         $this->shots = $this->turnsloaded; //mines held, not shots per gun
     }
@@ -1417,7 +1417,7 @@ class EnergyDrainingMine extends AoE {
     public function setMinDamage(): void        { $this->minDamage = 0; }
     public function setMaxDamage(): void        { $this->maxDamage = 0; }
 
-    public function setSystemDataWindow($turn): void
+    public function setSystemDataWindow(int|string $turn): void
     {
         parent::setSystemDataWindow($turn);
 
@@ -1441,7 +1441,7 @@ class EnergyDrainingMine extends AoE {
        criticals - so the client must not read the shared blueprint values.
        maxVariableShots is BallisticTorpedo's contract with its client half: it is the ceiling on
        separate hexes this launcher may still declare, and aoe.js decrements it as they are picked. */
-    public function stripForJson()
+    public function stripForJson(): stdClass
     {
         $strippedSystem = parent::stripForJson();
         $strippedSystem->data             = $this->data;

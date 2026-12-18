@@ -102,7 +102,7 @@ class GravityWells {
     }
 
     //The hexes a unit at $from is dragged through, in order: $steps of them, or fewer if it reaches a well.
-    public static function getPullPath(OffsetCoordinate $from, OffsetCoordinate $wellHex, int $heading, int $steps, array $wellHexes): array{
+    public static function getPullPath(OffsetCoordinate $from, OffsetCoordinate $wellHex, $heading, $steps, $wellHexes){
         $path = array();
         $pos = $from;
         for ($i = 0; $i < $steps; $i++) {

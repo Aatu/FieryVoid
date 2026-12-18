@@ -1186,7 +1186,7 @@ class FireDecider
        for that many attack orders, each count valued with the target's interceptors given out over the whole volley, weighed by its
        probability. A unit is engaged by one Shredder at most, so a volley holds one such entry at most; any further one is expanded the
        same way. */
-    public static function volleyValue(InterceptModel $model, BaseShip $target, array $entries): int|float
+    public static function volleyValue(InterceptModel $model, ?BaseShip $target, array $entries): int|float
     {
         foreach ($entries as $i => $entry) {
             if (!isset($entry['die'])) continue;

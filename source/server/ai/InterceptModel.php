@@ -92,7 +92,7 @@ class InterceptModel
     /* What a volley at one unit should do once that unit's interceptors have had their say.
        $entries: list of array('unit' => the shooter, 'weapon', 'shot' => an AIView shot,
        'ballistic' => bool); one weapon at most once. Each weapon is left in its shot's mode. */
-    public function value(BaseShip $target, array $entries): int|float
+    public function value(?BaseShip $target, array $entries): int|float
     {
         $orders = $this->orders($target, $entries);
         $this->allocate($this->pool($target), array_column($orders, 'order'));

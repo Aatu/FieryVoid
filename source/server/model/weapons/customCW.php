@@ -26,12 +26,12 @@
         public $weaponClass = "Laser";
         public $uninterceptable = true; // This is a laser
 
-		public function setSystemDataWindow($turn): void{
+		public function setSystemDataWindow(int|string $turn): void{
 		parent::setSystemDataWindow($turn);
 			$this->data["Special"] = 'Uninterceptable and can intercept.'; 
 		}
     
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
 	    //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ){
                 $maxhealth = 6;
@@ -74,12 +74,12 @@
         public $weaponClass = "Laser";
         public $uninterceptable = true; // This is a laser
 
-		public function setSystemDataWindow($turn): void{
+		public function setSystemDataWindow(int|string $turn): void{
 		parent::setSystemDataWindow($turn);
 			$this->data["Special"] = 'Uninterceptable and can intercept.'; 
 		}
     
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
 	    //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ){
                 $maxhealth = 8;
@@ -168,12 +168,12 @@
         public $weaponClass = "Laser";
         public $uninterceptable = true; // This is a laser
 
-		public function setSystemDataWindow($turn): void{
+		public function setSystemDataWindow(int|string $turn): void{
 		parent::setSystemDataWindow($turn);
 			$this->data["Special"] = 'Uninterceptable and can intercept.'; 
 		}
     
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
 	    //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ){
                 $maxhealth = 4;
@@ -216,12 +216,12 @@
         public $weaponClass = "Laser";
         public $uninterceptable = true; // This is a laser
 
-		public function setSystemDataWindow($turn): void{
+		public function setSystemDataWindow(int|string $turn): void{
 		parent::setSystemDataWindow($turn);
 			$this->data["Special"] = 'Uninterceptable and can intercept.'; 
 		}
     
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
 	    //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ){
                 $maxhealth = 6;
@@ -265,12 +265,12 @@
         public $weaponClass = "Laser";
         public $uninterceptable = true; // This is a laser
 
-		public function setSystemDataWindow($turn): void{
+		public function setSystemDataWindow(int|string $turn): void{
 		parent::setSystemDataWindow($turn);
 			$this->data["Special"] = 'Uninterceptable and can intercept.'; 
 		}
     
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
 	    //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ){
                 $maxhealth = 8;
@@ -313,12 +313,12 @@
         public $weaponClass = "Laser";
         public $uninterceptable = true; // This is a laser
 
-		public function setSystemDataWindow($turn): void{
+		public function setSystemDataWindow(int|string $turn): void{
 		parent::setSystemDataWindow($turn);
 			$this->data["Special"] = 'Uninterceptable and can intercept.'; 
 		}
     
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
 	    //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ){
                 $maxhealth = 2;
@@ -361,12 +361,12 @@
         public $weaponClass = "Laser";
         public $uninterceptable = true; // This is a laser
 
-		public function setSystemDataWindow($turn): void{
+		public function setSystemDataWindow(int|string $turn): void{
 		parent::setSystemDataWindow($turn);
 			$this->data["Special"] = 'Uninterceptable and can intercept.'; 
 		}
     
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
 	    //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ){
                 $maxhealth = 4;
@@ -410,12 +410,12 @@
         public $weaponClass = "Laser";
         public $uninterceptable = true; // This is a laser
 
-		public function setSystemDataWindow($turn): void{
+		public function setSystemDataWindow(int|string $turn): void{
 		parent::setSystemDataWindow($turn);
 			$this->data["Special"] = 'Uninterceptable and can intercept.'; 
 		}
     
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
 	    //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ){
                 $maxhealth = 6;
@@ -458,12 +458,12 @@
         public $weaponClass = "Laser";
         public $uninterceptable = true; // This is a laser
 
-		public function setSystemDataWindow($turn): void{
+		public function setSystemDataWindow(int|string $turn): void{
 		parent::setSystemDataWindow($turn);
 			$this->data["Special"] = 'Uninterceptable and can intercept.'; 
 		}
     
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
 	    //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ){
                 $maxhealth = 4;
@@ -508,14 +508,14 @@ class CWConcussionMissile extends Torpedo{
 	public $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
     	public $weaponClass = "Ballistic"; //should be Ballistic and Matter, but FV does not allow that. Instead decrease advanced armor encountered by 2 points (if any) (usually system does that, but it will account for Ballistic and not Matter)
 	 
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
 		        //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ) $maxhealth = 6;
             if ( $powerReq == 0 ) $powerReq = 0;
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-        public function setSystemDataWindow($turn): void{
+        public function setSystemDataWindow(int|string $turn): void{
             parent::setSystemDataWindow($turn);
 			$this->data["Special"] = 'Benefits from offensive EW.';			
         }
@@ -554,14 +554,14 @@ class CWProtonTorpedo extends Torpedo{
 	public $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
     	public $weaponClass = "Ballistic"; //should be Ballistic and Matter, but FV does not allow that. Instead decrease advanced armor encountered by 2 points (if any) (usually system does that, but it will account for Ballistic and not Matter)
 	 
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
 		        //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ) $maxhealth = 5;
             if ( $powerReq == 0 ) $powerReq = 3;
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-        public function setSystemDataWindow($turn): void{
+        public function setSystemDataWindow(int|string $turn): void{
             parent::setSystemDataWindow($turn);
 			$this->data["Special"] = 'Benefits from offensive EW.';			
         }
@@ -699,7 +699,7 @@ class CWHeavyIonCannon extends Weapon{
 	public $damageType = "Standard"; //(first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
 	public $weaponClass = "Electromagnetic"; //(first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!
 
-	public function setSystemDataWindow($turn): void{
+	public function setSystemDataWindow(int|string $turn): void{
 		parent::setSystemDataWindow($turn);
 		if (!isset($this->data["Special"])) {
 			$this->data["Special"] = '';
@@ -754,7 +754,7 @@ class CWHeavyIonCannon extends Weapon{
 		}
 	}		
 
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
 		        //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ) $maxhealth = 8;
             if ( $powerReq == 0 ) $powerReq = 4;
@@ -881,7 +881,7 @@ class CWShield extends Shield implements DefensiveSystem{
         public $weaponClass = "Laser"; 
         private $damagebonus = 0;
         
-        function __construct($startArc, $endArc, $damagebonus, $nrOfShots = 2){
+        function __construct(int|array $startArc, int|float $endArc, int|float $damagebonus, int $nrOfShots = 2){
             $this->damagebonus = $damagebonus;
             $this->defaultShots = $nrOfShots;
             $this->shots = $nrOfShots;
@@ -901,7 +901,7 @@ class CWShield extends Shield implements DefensiveSystem{
             parent::__construct(0, 1, 0, $startArc, $endArc);
         }
 
-        public function setSystemDataWindow($turn): void{
+        public function setSystemDataWindow(int|string $turn): void{
 			parent::setSystemDataWindow($turn);
 			$this->data["Special"] = 'Laser. Uninterceptable. Able to intercept ballistics.';
         }
@@ -934,7 +934,7 @@ class CWFighterTorpedoLauncher extends FighterMissileRack
         1 => "FCM"
     );
     
-    function __construct($maxAmount, $startArc, $endArc){
+    function __construct(int|array $maxAmount, int|float $startArc, int|float $endArc){
         parent::__construct($maxAmount, $startArc, $endArc);
         
         $FCM = new CWConcussionFtr($startArc, $endArc, $this->fireControl);
@@ -957,7 +957,7 @@ class CWConcussionFtr extends MissileFB
     public $cost = 8;
     //public $surCharge = 0;
 	public $damage = 12;
-    public int $amount = 0;
+    public $amount = 0;
     public $range = 6;
     public $distanceRange = 18;
     public $hitChanceMod = 0;
@@ -965,7 +965,7 @@ class CWConcussionFtr extends MissileFB
 	public $damageType = "Standard";
 	public $weaponClass = "Standard";
 	
-    function __construct($startArc, $endArc, $fireControl=null){
+    function __construct(int|array $startArc, int|float $endArc, int|float|array|null $fireControl=null){
         parent::__construct($startArc, $endArc, $fireControl);
     }
 
@@ -995,7 +995,7 @@ class CWFighterProtonLauncher extends FighterMissileRack
         1 => "FPT"
     );
     
-    function __construct($maxAmount, $startArc, $endArc){
+    function __construct(int|array $maxAmount, int|float $startArc, int|float $endArc){
         parent::__construct($maxAmount, $startArc, $endArc);
         
         $FPT = new CWProtonFtr($startArc, $endArc, $this->fireControl);
@@ -1017,7 +1017,7 @@ class CWProtonFtr extends MissileFB
     public $cost = 8;
     //public $surCharge = 0;
 	public $damage = 10;
-    public int $amount = 0;
+    public $amount = 0;
     public $range = 10;
     public $distanceRange = 30;
     public $hitChanceMod = 0;
@@ -1025,7 +1025,7 @@ class CWProtonFtr extends MissileFB
 	public $damageType = "Standard";
 	public $weaponClass = "Standard";
 	
-    function __construct($startArc, $endArc, $fireControl=null){
+    function __construct(int|array $startArc, int|float $endArc, int|float|array|null $fireControl=null){
         parent::__construct($startArc, $endArc, $fireControl);
     }
 

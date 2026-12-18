@@ -204,7 +204,8 @@ records new snapshots from the code before any typing (`tools/strict-types/base.
         php tests/server/snapshot/gamedata.php --update
 
 then compares the typed code with them; a difference is a typing regression. The gamedata snapshots were recorded
-this way. Known regressions they show (2026-12-18, from aava-php-strict-types 7f3fa389b):
+this way. The regression they showed first (2026-12-18, aava-php-strict-types 7f3fa389b; fixed the same day: outputMod
+is int|float, and apply.php now checks every assignment, tools/strict-types/README.md "The static assignment rule"):
 
 - `ShipSystem::$outputMod` typed `int`: `effectCriticals` adds `round(...)` (a float) and PartialBurnout's
   `outputMod = -0.5`. With PartialBurnout on a system (Minbari, Sshelath Karaut) onConstructed throws ("Implicit

@@ -27,8 +27,8 @@ class DustZoneRule implements JsonSerializable {
     public static $maxSpans = 4000;
 
     private int $coverage = 0;
-    private array $spans = array();
-    private $hexSet = null; //"q,r" => true, built from $spans on first ask
+    private $spans = array();
+    private ?array $hexSet = null; //"q,r" => true, built from $spans on first ask
 
     function __construct(int $coverage, $spans = null) {
         $coverage = (int)$coverage;

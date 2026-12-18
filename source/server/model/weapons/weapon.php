@@ -11,7 +11,7 @@ class Weapon extends ShipSystem
     public $displayName = "";
     public $priority = 1; //array may be skipped, in which case this variable value will be used for all modes
     public $priorityArray = array();
-    public int $priorityAF = 0; //array must be set explicitly - otherwise it will be generated, ignoring this variable! 
+    public $priorityAF = 0; //array must be set explicitly - otherwise it will be generated, ignoring this variable! 
     public $priorityAFArray = array();
 	
 	public bool $checkAmmoMagazine = false; //does this weapon require actual ammunition in AmmoMagazine to fire?
@@ -52,7 +52,7 @@ class Weapon extends ShipSystem
     public $rangePenaltyArray = array();
     public $specialRangeCalculation = false; //set to true if weapon should use its own range calculation IN FRONT END (server side range calculation is in weapon class anyway)
     public array $specialRangeCalculationArray = array(); //set to true if weapon should use its own range calculation IN FRONT END (server side range calculation is in weapon class anyway)    
-    public bool $specialHitChanceCalculation = false; //set to true for HARM missiles to allow front-end to show correct hitchance.
+    public $specialHitChanceCalculation = false; //set to true for HARM missiles to allow front-end to show correct hitchance.
   	public array $specialHitChanceCalculationArray = array();
     public $rangeDamagePenalty = 0;
     public array $rangeDamagePenaltyArray = array();
@@ -74,10 +74,10 @@ class Weapon extends ShipSystem
     //count, used as the reload cap (plus any EXT_AMMO bonus). Reloadable
     //weapons set this to match their starting $ammunition.
     protected int $reloadable = 0;
-    public ?int $turnsloaded = null;
-    public array $turnsloadedArray = array();
-	public int $maxVariableShots = 0; //For front end to know how many shots weapon CAN fire for variable-shot weapons. 	  
-	public bool $canSplitShots = false; //For Front end to allow weapons to target different enemies in same firing round. 
+    public $turnsloaded = null;
+    public $turnsloadedArray = array();
+	public $maxVariableShots = 0; //For front end to know how many shots weapon CAN fire for variable-shot weapons. 	  
+	public $canSplitShots = false; //For Front end to allow weapons to target different enemies in same firing round. 
 	public array $canSplitShotsArray = array(); 
     protected bool $multiModeSplit = false; //If you want the Front End to see this, pass it in strpForJson() in weapon :)
     /*this mount has 2 or more arcs LIVE AT ONCE, listed in startArcArray/endArcArray (see the
@@ -97,7 +97,7 @@ class Weapon extends ShipSystem
        (see ShipCompactor::annotateSystems for the trap a public flag walks into). */
     protected bool $seedsBelowFullCharge = false;
     public $alwaysoverloading = false;
-    public bool $autoFireOnly = false; //ture for weapons that should never be fired manually
+    public $autoFireOnly = false; //ture for weapons that should never be fired manually
     public array $autoFireOnlyArray = array(); //per-mode override of autoFireOnly (applied in changeFiringMode)
     public $overloadturns = 0;
     public $overloadshots = 0;
@@ -139,7 +139,7 @@ class Weapon extends ShipSystem
 	public bool $isRammingAttack = false; //true means hit chance calculations are completely different, relying on speed
 	public $raking = 10;//size of rake (for Raking weapons only)
 	public array $rakingArray = array();//size of rake (for multi-mode weapons with variable rake size)
-	public bool $noLockPenalty = true;
+	public $noLockPenalty = true;
 	public array $noLockPenaltyArray = array();	
 
 //	protected $overrideCallingRestrictions = false; //when set to true overrides default Called Shot setting (e.g., make a ballistic do a called shot)
@@ -232,14 +232,14 @@ class Weapon extends ShipSystem
 		
     public $noPrimaryHits = false; //PRIMARY removed from outer charts if true
 	
-	public bool $ignoreAllEW = false;//weapon ignores EW and lock-ons completely (at the moment Antimatter Shredder does so)
+	public $ignoreAllEW = false;//weapon ignores EW and lock-ons completely (at the moment Antimatter Shredder does so)
 	public array $ignoreAllEWArray = array();
-	public bool $ignoreJinking = false;//weapon ignores jinking completely (at the moment Antimatter Shredder does so)
+	public $ignoreJinking = false;//weapon ignores jinking completely (at the moment Antimatter Shredder does so)
 	public array $ignoreJinkingArray = array();
 
     public $minDamage, $maxDamage;
-    public array $minDamageArray = array();
-    public array $maxDamageArray = array();
+    public $minDamageArray = array();
+    public $maxDamageArray = array();
 
 	/*VARIABLE FIRING ARCS. These arrays carry one of TWO meanings, and $splitArcs is what says
 	which:
@@ -365,16 +365,16 @@ class Weapon extends ShipSystem
     protected $autoHitArray = array(); //Need to pass in strpForJson    
 	protected bool $shootsStraight = true; //Denotes for Front End to use Line Arcs, not circles. Need to pass in strpForJson
 	protected bool $specialArcs = true;	//Denotes for Front End to redirect to weapon specific function to get arcs. Need to pass in strpForJson
-	protected bool $canTargetAllies = false; //To allow front end to target allies.
+	protected $canTargetAllies = false; //To allow front end to target allies.
 	protected array $canTargetAlliesArray = array(); //To allow front end to target allies.
     public bool $canTargetAll = false; //Allows weapon to target allies AND enemies, pass to Front End in strpForJson()
 	protected bool $canShootMines = false; //marker to let weapons that normally can't shoot MCVs to shoot mines.    
     protected bool $noCollateral = false; //To denote Flash weapons that don't cause collateral damage in hex.
 	//Weapons are repaired before "average system", but after really important things! 
-	public int $repairPriority = 5;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
+	public $repairPriority = 5;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
     
 
-    function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc, $output = 0)
+    function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc, $output = 0)
     {
         parent::__construct($armour, $maxhealth, $powerReq, $output);
 
@@ -639,7 +639,7 @@ class Weapon extends ShipSystem
 	
     //can intercept at all? true means standard rules apply, false blocks interception
 	//added for Vorlon weapons that need to check whether they have power available to continue firing, but interface is large to enable possible further needs
-	public function canInterceptAtAll(TacGamedata $gd, FireOrder $fire, BaseShip $shooter, BaseShip $target, BaseShip $interceptingShip, ShipSystem $firingweapon)
+	public function canInterceptAtAll(TacGamedata $gd, FireOrder $fire, ?BaseShip $shooter, BaseShip $target, BaseShip $interceptingShip, ?ShipSystem $firingweapon)
 	{
 		return true;
 	}
@@ -671,7 +671,7 @@ class Weapon extends ShipSystem
         return $this->calledShotMod;
     }
 
-    protected function getWeaponHitChanceMod(int|string $turn): int
+    protected function getWeaponHitChanceMod(int|string $turn): int|float
     {
         return 0;
     }
@@ -965,7 +965,7 @@ class Weapon extends ShipSystem
     }//endof  getInterceptionMod
 
 
-    public function firedOnTurn(int|string $turn)
+    public function firedOnTurn(int|float|string $turn)
     {
         foreach ($this->fireOrders as $fire) {
             if ($fire->type != "selfIntercept" && $fire->weaponid == $this->id && $fire->turn == $turn) {
@@ -978,7 +978,7 @@ class Weapon extends ShipSystem
     }
 	
 	/*mode of fire used - needed to determine whether fire can be sustained*/
-    public function firedUsingMode(int $turn): int|bool
+    public function firedUsingMode(int|float $turn): int|bool
     {
         foreach ($this->fireOrders as $fire) {
             if ($fire->type != "selfIntercept" && $fire->weaponid == $this->id && $fire->turn == $turn) {
@@ -990,7 +990,7 @@ class Weapon extends ShipSystem
         return false;
     }
 	
-    public function firedOffensivelyOnTurn(int $turn): bool
+    public function firedOffensivelyOnTurn(int|string $turn): bool
     {
         //if ($this instanceof DualWeapon && isset($this->turnsFired[$turn])) return true;
         foreach ($this->fireOrders as $fire) {
@@ -1021,7 +1021,7 @@ class Weapon extends ShipSystem
         return number_format(($fc * 5), 0);
     }
 
-    public function setSystemDataWindow($turn)
+    public function setSystemDataWindow(int|string $turn): void
     {			
 		//re-create damage arrays, so they reflect loading time...
 		foreach ($this->firingModes as $i => $modeName) {
@@ -1696,7 +1696,7 @@ public function getFullStartLoading(): WeaponLoading
         return false;
     }
 
-    public function getFiringHex(TacGamedata $gamedata, FireOrder $fireOrder){
+    public function getFiringHex(?TacGamedata $gamedata, FireOrder $fireOrder){
         $shooter = $gamedata->getShipById($fireOrder->shooterid);
 		$pos = $shooter->getHexPos();
 		$launchPos = null;
@@ -1735,7 +1735,7 @@ public function getFullStartLoading(): WeaponLoading
      * Ballistic: launch hex from getFiringHex (polymorphic - covers BallisticMineLauncher, ProximityLaser etc).
      * Non-ballistic: shooter's current hex position in pixel coords.
      */
-    public function getIncomingPos(FireOrder $fireOrder, TacGamedata $gamedata, $sourceOverride = null): array
+    public function getIncomingPos(FireOrder $fireOrder, TacGamedata $gamedata, $sourceOverride = null): ?array
     {
         if ($sourceOverride !== null) return $sourceOverride;
         $key = spl_object_id($fireOrder);
@@ -3097,7 +3097,7 @@ public function getFullStartLoading(): WeaponLoading
         $target->checkChameleonDivergentDestruction($gamedata);
     }
 
-    protected function damageOneSheet(BaseShip $target, BaseShip $shooter, FireOrder $fireOrder, TacGamedata $gamedata, int|float $damage, bool $forcePrimary = false): void{
+    protected function damageOneSheet(?BaseShip $target, BaseShip $shooter, FireOrder $fireOrder, TacGamedata $gamedata, int|float $damage, bool $forcePrimary = false): void{
 	    /*find details of shot, proceed to doDamage*/
 
         $flashDamageAmount = 0; //also read further down, for other fighters in a hit flight - keep it defined on every path
@@ -3288,7 +3288,7 @@ public function getFullStartLoading(): WeaponLoading
 	
     /* returns armor protection of system 
     */
-    public function getSystemArmourComplete(BaseShip $target, ShipSystem $system, TacGamedata $gamedata, FireOrder $fireOrder, array|OffsetCoordinate|null $pos = null): int|float
+    public function getSystemArmourComplete(BaseShip $target, ShipSystem $system, ?TacGamedata $gamedata, FireOrder $fireOrder, array|OffsetCoordinate|null $pos = null): int|float
     { 
 		$armor = $this->getSystemArmourBase($target, $system, $gamedata, $fireOrder, $pos);
 		//modify by AdvancedArmor if relevant
@@ -3354,7 +3354,7 @@ throw new Exception("getSystemArmourAdaptive! $ss");	*/
 
     /*returns modified damage, NOT damage modifier*/
     /*this is different function that getDamageMod of unit!*/
-    protected function getDamageMod(int|float|null $damage, BaseShip $shooter, BaseShip $target, ?OffsetCoordinate $pos, TacGamedata $gamedata)
+    protected function getDamageMod(int|float|null $damage, ?BaseShip $shooter, int|BaseShip $target, OffsetCoordinate|ShipSystem|null $pos, TacGamedata $gamedata)
     {               
         $damage = $damage - $damage * $this->dp; //$dp is fraction of shot that gets wasted!
 
@@ -3655,7 +3655,7 @@ full Advanced Armor effects (by rules) for reference:
     /*allow changing of basic parameters for different firing modes...
         called in method fire()
     */
-    public function changeFiringMode(int $newMode): void
+    public function changeFiringMode(int|string $newMode): void
     { //change parameters with mode change
         //to display correctly in GUI, shipSystem.js changeFiringMode function also needs to be redefined
         $this->firingMode = $newMode;
@@ -3805,12 +3805,12 @@ class checkForSelfInterceptFire
     //turn change (and across the multi-turn advanceGameState loop).
     private static $fired = array();
 
-    public static function setFired(int $shipid, int $weaponid, string $turn): void
+    public static function setFired(?int $shipid, ?int $weaponid, string $turn): void
     {
         checkForSelfInterceptFire::$fired[] = array('shipid' => $shipid, 'weaponid' => $weaponid, 'turn' => $turn);
     }
 
-    public static function checkFired(int $shipid, int $weaponid, int $turn): bool
+    public static function checkFired(?int $shipid, int $weaponid, int|float $turn): bool
     {
         foreach (checkForSelfInterceptFire::$fired as $weapon) {
             if ($weapon['shipid'] == $shipid && $weapon['weaponid'] == $weaponid && $weapon['turn'] == $turn) {

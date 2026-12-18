@@ -4,30 +4,30 @@ class ShipSystem {
     public bool $jsClass = false;
     public bool $destroyed = false;
     public $startArc, $endArc;
-    public ?int $location = null; //0:primary, 1:front, 2:rear, 3:left, 4:right;
+    public $location = null; //0:primary, 1:front, 2:rear, 3:left, 4:right;
     public $id, $armour, $maxhealth, $powerReq, $output, $name, $displayName;
     private $parentFighter = null; // reference to parent fighter for flight-based weapons -- GTS
-	public int|string $outputDisplay = ''; //if not empty - overrides default on-icon display text
+	public $outputDisplay = ''; //if not empty - overrides default on-icon display text
     public ?string $outputType = null;
     public array $specialAbilities = array();
 	public int|bool|null $specialAbilityValue = null;
     public $damage = array();
-    public int $outputMod = 0;
+    public int|float $outputMod = 0;
     public $boostable = false;
     public $boostEfficiency = null;
     public $maxBoostLevel = null;
 	//public $boostOtherPhases = array(); //To allow boosting in other Phases by listing phase numbers in this array. Not used anymore
 	public bool $preFires = false; //Denotes whether weapon fires in pre-firing phase on normal firing phase
-    public array $power = array();
-    public array $fireOrders = array();
+    public $power = array();
+    public $fireOrders = array();
     public bool $canOffLine = false;
 	public bool $fighter = false; //important for actual fighters
 
-    public array $data = array();
+    public $data = array();
     public array $critData = array();
     //public $destructionAnimated = false; //Not used anywhere, commented out.
     public $imagePath, $iconPath;
-    public int|float $critRollMod = 0; //penalty tu critical damage roll: positive means crit is more likely, negative less likely (for this system)
+    public $critRollMod = 0; //penalty tu critical damage roll: positive means crit is more likely, negative less likely (for this system)
     
     protected $possibleCriticals = array();
 
@@ -178,9 +178,9 @@ class ShipSystem {
     protected ?BaseShip $unit = null; //unit on which system is mounted
 	
 	protected array $individualNotes = array();
-	public string|array $individualNotesTransfer = "";//variable for transferring individual notes from interface to server layer
+	public $individualNotesTransfer = "";//variable for transferring individual notes from interface to server layer
 	
-	public int $repairPriority = 4;//priority at which system is repaired (by self repair system); higher = sooner; 0 indicates that system cannot be repaired
+	public $repairPriority = 4;//priority at which system is repaired (by self repair system); higher = sooner; 0 indicates that system cannot be repaired
 
 	/*additive: true means an UNRESTRICTED (whole-ship) Self Repair may NOT service this system - only a Self
 	Repair whose repairRestrictedTo list names it may. Used for a DEPLOYED Kirishiac Heavy Orbital (orbital,
@@ -195,7 +195,7 @@ class ShipSystem {
 	/*additive: system belongs to ANOTHER section's structure block than the one it is displayed/located in
 	(Kirishiac orbitals shown on the L/R sections while docking to the front/aft blocks). Default null = own
 	location. Drives structureSystem assignment (destruction coupling) and SelfRepair's block check.*/
-	public int|array|null $structureHomeLocation = null;
+	public $structureHomeLocation = null;
 
 	/*additive: side systems shown on a display-only Port/Stbd section (loc 3/4) that carries no
 	Structure of its own (Vree/Mindrider side thrusters). Holds the adjacent quarter-structure
@@ -494,7 +494,7 @@ public function setParentFighter(ShipSystem $fighter): void {
 	}		
 	*/
 
-    public function onConstructed(BaseShip $ship, int|string $turn, int $phase){
+    public function onConstructed(int|string|BaseShip $ship, int|string $turn, int|TacGamedata $phase): void{
         if($ship->getAdvancedArmor()==true){
             $this->advancedArmor = true;
         }
@@ -520,7 +520,7 @@ public function setParentFighter(ShipSystem $fighter): void {
 
     /*the section whose structure block this system belongs to - usually its own location,
     unless $structureHomeLocation redirects it (systems displayed apart from their block)*/
-    public function getStructureLocation(): int|array{
+    public function getStructureLocation(): int|array|null{
         return ($this->structureHomeLocation !== null) ? $this->structureHomeLocation : $this->location;
     }
 
@@ -1268,7 +1268,7 @@ public function setParentFighter(ShipSystem $fighter): void {
      * 1d20 whole-rail crit — can read it without violating the protected
      * visibility of $structureSystem. Returns null for ships/sections without a
      * matching Structure (or before onConstructed has run). */
-    public function getStructureSystem(): ShipSystem{
+    public function getStructureSystem(): array|ShipSystem|null{
 		return $this->structureSystem;
     }
 
@@ -1373,14 +1373,14 @@ public function setParentFighter(ShipSystem $fighter): void {
     }
     
 	/*used by estiamtions only, doesn't take all things into account - do not use in actual damage dealing routines!*/
-    public  function getArmourComplete(BaseShip $target, BaseShip $shooter, string $dmgClass, $pos=null): int{ //gets armour - from indicated direction if necessary direction 
+    public  function getArmourComplete(BaseShip $target, BaseShip $shooter, string $dmgClass, $pos=null): int|float{ //gets armour - from indicated direction if necessary direction 
 		//$pos is to be included if launch position is different than firing unit position
 		$armour = $this->getArmourBase($target, $shooter, $dmgClass, $pos);    
 		$armour += $this->getArmourAdaptive($target, $shooter, $dmgClass, $pos);    
 		return $armour;
     }
 		
-    public  function getArmourBase(BaseShip $target, BaseShip $shooter, string $dmgClass, array|OffsetCoordinate|null $pos=null): int{ //gets armour - from indicated direction if necessary direction 
+    public  function getArmourBase(BaseShip $target, BaseShip $shooter, string $dmgClass, array|OffsetCoordinate|null $pos=null): int|float|array{ //gets armour - from indicated direction if necessary direction 
 		//$pos is to be included if launch position is different than firing unit position
 		$armour = $this->armour;    
 		return $armour;
@@ -1397,7 +1397,7 @@ public function setParentFighter(ShipSystem $fighter): void {
 	    
 	
     
-    public function setSystemDataWindow(int|string $turn){
+    public function setSystemDataWindow(int|string $turn): void{
 		//now with advent of self repair - system ID might get important...
 		$this->data["ID"] = $this->id;
 		
@@ -1566,7 +1566,7 @@ public function setParentFighter(ShipSystem $fighter): void {
         return $total;
     }
 
-    public function getOutput(){        
+    public function getOutput(): int|float|string{        
         if ($this->isOfflineOnTurn())
             return 0;
         
@@ -1616,7 +1616,7 @@ public function setParentFighter(ShipSystem $fighter): void {
     }
     
 
-    public function isDestroyed(int|string|bool $turn = false): bool{
+    public function isDestroyed($turn = false): bool{
 	    /*system is destroyed if it was destroyed directly, up to indicated turn*/
 	    /*or if it's Structure system is destroyed AT LEAST ONE TURN EARLIER*/
 	    $currTurn = TacGamedata::$currentTurn;
@@ -1661,7 +1661,7 @@ public function setParentFighter(ShipSystem $fighter): void {
 	
 	
 
-    public function wasDestroyedThisTurn(int $turn): bool{
+    public function wasDestroyedThisTurn(int|float $turn): bool{
         foreach ($this->damage as $damage){
             if ($damage->turn == $turn && $damage->destroyed){
                 return true;

@@ -412,7 +412,7 @@
         }
 
       
-        public static function getDistruptionEW(TacGamedata $gamedata, BaseShip $ship)
+        public static function getDistruptionEW(?TacGamedata $gamedata, BaseShip $ship)
         {
             $num = $ship->getOEWTargetNum($gamedata->turn);
             $amount = 0;

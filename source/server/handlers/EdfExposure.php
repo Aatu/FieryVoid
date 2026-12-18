@@ -425,7 +425,7 @@ class EdfExposure
     /* Where a unit's exposure record lives: its CnC, or — for a flight, which has none — its
        sample fighter, which is already where getCommonIniModifiers reads a flight's
        initiative criticals from. */
-    private static function markerSystem(BaseShip $unit): ShipSystem
+    private static function markerSystem(BaseShip $unit): ?ShipSystem
     {
         if ($unit instanceof FighterFlight) {
             return $unit->getSampleFighter();

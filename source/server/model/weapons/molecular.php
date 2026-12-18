@@ -5,7 +5,7 @@
         public $damageType = "Standard"; 
         public $weaponClass = "Molecular"; 
         
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
@@ -28,7 +28,7 @@
         public $fireControl = array(4, 3, 3); // fighters, <mediums, <capitals
 
 
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
@@ -88,7 +88,7 @@
         public $damageType = "Standard"; 
         public $weaponClass = "Molecular"; 
 
-        function __construct($startArc, $endArc, $damagebonus, $shots){
+        function __construct(int|array $startArc, int|float $endArc, int|float $damagebonus, int $shots){
             $this->damagebonus = $damagebonus;
             $this->shots = $shots;
             $this->defaultShots = $shots;
@@ -103,7 +103,7 @@
             parent::__construct(0, 1, 0, $startArc, $endArc);
         }
         
-        public function setSystemDataWindow($turn): void{
+        public function setSystemDataWindow(int|string $turn): void{
             parent::setSystemDataWindow($turn);
         }
 
@@ -152,11 +152,11 @@
         private $alreadyReduced = false;
         
 
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function setSystemDataWindow($turn): void{
+        public function setSystemDataWindow(int|string $turn): void{
             parent::setSystemDataWindow($turn);
 			if (!isset($this->data["Special"])) {
 				$this->data["Special"] = '';
@@ -226,11 +226,11 @@ class SuperHeavyMolecularDisruptor extends Raking
         private $alreadyReduced = false;
         
 
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function setSystemDataWindow($turn): void{
+        public function setSystemDataWindow(int|string $turn): void{
             parent::setSystemDataWindow($turn);
 			if (!isset($this->data["Special"])) {
 				$this->data["Special"] = '';
@@ -304,11 +304,11 @@ class SuperHeavyMolecularDisruptor extends Raking
         public $damageTypeArray = array(1=>'Raking', 2=>'Piercing');
         public $weaponClass = "Molecular"; 
 
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function setSystemDataWindow($turn): void{
+        public function setSystemDataWindow(int|string $turn): void{
             parent::setSystemDataWindow($turn);
 			if (!isset($this->data["Special"])) {
 				$this->data["Special"] = '';
@@ -351,7 +351,7 @@ class SuperHeavyMolecularDisruptor extends Raking
         public $damageType = "Piercing"; 
         public $weaponClass = "Molecular"; 
 
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
@@ -392,12 +392,12 @@ class SuperHeavyMolecularDisruptor extends Raking
         private bool $alreadyFlayed = false; //to avoid doing this multiple times
 
 	    
-        public function setSystemDataWindow($turn): void{
+        public function setSystemDataWindow(int|string $turn): void{
             $this->data["Special"] = "Reduces armor of facing section (structure and all systems).";
             parent::setSystemDataWindow($turn);
         }
 
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
@@ -457,7 +457,7 @@ class SuperHeavyMolecularDisruptor extends Raking
         public $weaponClass = "Molecular"; 
 
 
-        public function setSystemDataWindow($turn): void{
+        public function setSystemDataWindow(int|string $turn): void{
             $boost = $this->getExtraDicebyBoostlevel($turn);            
             parent::setSystemDataWindow($turn);
             if (!isset($this->data["Special"])) {
@@ -632,11 +632,11 @@ class SuperHeavyMolecularDisruptor extends Raking
         public $weaponClass = "Molecular"; 
         private $alreadyReduced = false;
         
-        function __construct($startArc, $endArc, $damagebonus){
+        function __construct(int|array $startArc, int|float $endArc, int|float $damagebonus){
             parent::__construct(0, 1, 0, $startArc, $endArc);
         }
         
-        public function setSystemDataWindow($turn): void{      
+        public function setSystemDataWindow(int|string $turn): void{      
             parent::setSystemDataWindow($turn);
             $this->data["Special"] = 'Reduces armor on facing Structure if at least 3 fighters hit';
         }
@@ -692,7 +692,7 @@ class SuperHeavyMolecularDisruptor extends Raking
         
 
         
-        public function setSystemDataWindow($turn): void{      
+        public function setSystemDataWindow(int|string $turn): void{      
             parent::setSystemDataWindow($turn);
             $this->data["Special"] = 'Reduces armor on facing Structure if at least 3 shots hit';
         }
@@ -788,7 +788,7 @@ class SuperHeavyMolecularDisruptor extends Raking
         public $damageType = "Standard"; 
         public $weaponClass = "Molecular"; 
 
-        function __construct($startArc, $endArc, $shots=1){
+        function __construct(int|array $startArc, int|float $endArc, int|float $shots=1){
             $this->shots = $shots;
             $this->defaultShots = $shots;
             //$this->intercept = $shots;
@@ -799,7 +799,7 @@ class SuperHeavyMolecularDisruptor extends Raking
             parent::__construct(0, 1, 0, $startArc, $endArc);
         }
         
-        public function setSystemDataWindow($turn): void{
+        public function setSystemDataWindow(int|string $turn): void{
             switch($this->turnsloaded){
                 case 2:
                     $this->guns = 3;
@@ -819,7 +819,7 @@ class SuperHeavyMolecularDisruptor extends Raking
         public function setMinDamage(): void{     $this->minDamage = 4 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 14 ;      }
 
-		public function stripForJson(){
+		public function stripForJson(): stdClass{
 			$strippedSystem = parent::stripForJson();
 			$strippedSystem->data = $this->data;		
 			$strippedSystem->guns = $this->guns;		
@@ -855,12 +855,12 @@ class SuperHeavyMolecularDisruptor extends Raking
         public $weaponClass = "Molecular"; 	
         
         //New variables to allow sweeping split shots.
-        public int $maxVariableShots = 8; //Default value, will be amended in front end anyway.
-		public bool $canSplitShots = true; //Allows Firing Mode 1 to split shots.
-		public bool $specialHitChanceCalculation	= true;	 //To update targeting tooltip in Front End               	
+        public $maxVariableShots = 8; //Default value, will be amended in front end anyway.
+		public $canSplitShots = true; //Allows Firing Mode 1 to split shots.
+		public $specialHitChanceCalculation	= true;	 //To update targeting tooltip in Front End               	
 
 		//Slicers are usually THE weapons of Shadow ships - hence higher repair priority
-		public int $repairPriority = 6;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
+		public $repairPriority = 6;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
         protected bool $overrideCallingRestrictions = true;
 
         /* --- Slicer damage allocation -------------------------------------------------
@@ -892,18 +892,18 @@ class SuperHeavyMolecularDisruptor extends Raking
         protected array $maxDiceArray = array(1 => 4, 2 => 6, 3 => 8);
         protected array $setDamageArray = array(1 => 4, 2 => 6, 3 => 8);
         protected int $setDamageBlock = 6;              //points of set damage that buy one self-intercept
-        protected int $spareInterceptCapacity = 0;      //unused dice + unused whole blocks of set damage
+        protected int|float $spareInterceptCapacity = 0;      //unused dice + unused whole blocks of set damage
         protected bool $legacyDamageSplit = false;       //true when no order carried a set-damage payload
         protected array $uniqueIntercepts = array();
 
-		function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+		function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
             if ( $maxhealth == 0 ) $maxhealth = 10;
             if ( $powerReq == 0 ) $powerReq = 10;
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
 
-		public function setSystemDataWindow($turn): void{
+		public function setSystemDataWindow(int|string $turn): void{
 			parent::setSystemDataWindow($turn);
 			$this->data["Special"] = "Uninterceptable. Ignores armor.";
 			$this->data["Special"] .= "<br>Split fire: may divide d10 dice and set damage freely between several targets; each shot after the first is -5% to hit, cumulative.";
@@ -1103,7 +1103,7 @@ class SuperHeavyMolecularDisruptor extends Raking
 
     }//endof  getInterceptionMod
 
-	public function getDamage($fireOrder): int|float {
+	public function getDamage($fireOrder): int|float{
         //Both numbers were parsed, clamped and stashed by beforeFiringOrderResolution.
         $damDice = isset($this->damageDice[$fireOrder->id]) ? $this->damageDice[$fireOrder->id] : 0;
 
@@ -1219,7 +1219,7 @@ class SuperHeavyMolecularDisruptor extends Raking
   
 		}
 
-		public function stripForJson(){
+		public function stripForJson(): stdClass{
 			$strippedSystem = parent::stripForJson();
 			$strippedSystem->data = $this->data;
 			$strippedSystem->minDamage = $this->minDamage;
@@ -1250,22 +1250,22 @@ class SuperHeavyMolecularDisruptor extends Raking
         public $weaponClass = "Molecular"; 
 
         //New variables to allow sweeping split shots.
-        public int $maxVariableShots = 16; //Default value, will be amended in front end anyway.
-		public bool $canSplitShots = true; //Allows Firing Mode 1 to split shots.
+        public $maxVariableShots = 16; //Default value, will be amended in front end anyway.
+		public $canSplitShots = true; //Allows Firing Mode 1 to split shots.
         public array $canSplitShotsArray = array(1=>true);
-		public bool $specialHitChanceCalculation	= true;	 //To update targeting tooltip in Front End
+		public $specialHitChanceCalculation	= true;	 //To update targeting tooltip in Front End
         //Only the pool tables differ from the Light Slicer - the allocation, clamping and
         //self-interception logic all live on MolecularSlicerBeamL.
         protected array $maxDiceArray = array(1 => 8, 2 => 12, 3 => 16);
         protected array $setDamageArray = array(1 => 12, 2 => 24, 3 => 36);
 
-		function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+		function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
             if ( $maxhealth == 0 ) $maxhealth = 15;
             if ( $powerReq == 0 ) $powerReq = 12;
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-		public function setSystemDataWindow($turn): void{
+		public function setSystemDataWindow(int|string $turn): void{
 			parent::setSystemDataWindow($turn);
 			$this->data["Special"] = "Uninterceptable. Ignores armor. 15-point rakes.";
 			$this->data["Special"] .= "<br>Split fire: may divide d10 dice and set damage freely between several targets; each shot after the first is -5% to hit, cumulative.";
@@ -1330,18 +1330,18 @@ class SuperHeavyMolecularDisruptor extends Raking
         public bool $splitArcs = false; //two arcs live at once when the ctor is given a second pair - see Weapon::$startArcArray
         
         //New variables to allow sweeping split shots.
-        public int $maxVariableShots = 24; //Default value, will be amended in front end anyway.
-		public bool $canSplitShots = true; //Allows weapon to split shots.
+        public $maxVariableShots = 24; //Default value, will be amended in front end anyway.
+		public $canSplitShots = true; //Allows weapon to split shots.
         public array $canSplitShotsArray = array(1=>true, 2=>true);        
 	    protected bool $multiModeSplit = true; //Can split shots across different modes
-		public bool $specialHitChanceCalculation	= true;	 //To update targeting tooltip in Front End
+		public $specialHitChanceCalculation	= true;	 //To update targeting tooltip in Front End
         //Only the pool tables (and the Raking cap in getEffectiveTurnsLoaded) differ from the
         //Light Slicer - allocation, clamping and self-interception live on MolecularSlicerBeamL.
         protected array $maxDiceArray = array(1 => 8, 2 => 16, 3 => 24);
         protected array $setDamageArray = array(1 => 12, 2 => 24, 3 => 36);
 
 
-		function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc, $startArc2 = null, $endArc2 = null){
+		function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc, $startArc2 = null, $endArc2 = null){
             if ( $maxhealth == 0 ) $maxhealth = 18;
             if ( $powerReq == 0 ) $powerReq = 16;     
 
@@ -1356,7 +1356,7 @@ class SuperHeavyMolecularDisruptor extends Raking
         }
 		
 		//if charged for 3 turns and mode is Piercing - set doOverkill; otherwise unset it
-		public function changeFiringMode(int $newMode): void{
+		public function changeFiringMode(int|string $newMode): void{
 			parent::changeFiringMode($newMode); 
 			if (($this->turnsloaded >=3) && $this->firingMode ==1){                
 				$this->doOverkill=true;
@@ -1365,7 +1365,7 @@ class SuperHeavyMolecularDisruptor extends Raking
 			}				
 		}
 	    
-		public function setSystemDataWindow($turn): void{			
+		public function setSystemDataWindow(int|string $turn): void{			
 			parent::setSystemDataWindow($turn);                 
 			$this->data["Special"] = "Uninterceptable. Ignores armor. 15-point rakes.";
 			$this->data["Special"] .= "<br>Full power (3 turns armed): fires ONLY in Piercing mode, which becomes Piercing (Standard) with overkill. Raking mode still fires, at 2-turn output.";
@@ -1457,7 +1457,7 @@ class SuperHeavyMolecularDisruptor extends Raking
 		}
 
 
-    public function stripForJson() {
+    public function stripForJson(): stdClass {
         $strippedSystem = parent::stripForJson();    
         $strippedSystem->multiModeSplit = $this->multiModeSplit;
         $strippedSystem->splitArcs = $this->splitArcs;        						                                        
@@ -1487,7 +1487,7 @@ class SuperHeavyMolecularDisruptor extends Raking
         public $damageType = "Standard"; 
         public $weaponClass = "Molecular"; 
     
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
             //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ) $maxhealth = 4;
             if ( $powerReq == 0 ) $powerReq = 3;
@@ -1508,12 +1508,12 @@ class SuperHeavyMolecularDisruptor extends Raking
         public $displayName = "Multiphased Cutter";
         
         public $guns = 3; 
-        public bool $canSplitShots = false; //Allows Firing Mode 2 to split shots.
+        public $canSplitShots = false; //Allows Firing Mode 2 to split shots.
 		public array $canSplitShotsArray = array(1=>false, 2=>true );
         
         public $firingModes = array( 1 => "Normal", 2=> "Split");        
     
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
             //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ) $maxhealth = 10;
             if ( $powerReq == 0 ) $powerReq = 4;
@@ -1521,7 +1521,7 @@ class SuperHeavyMolecularDisruptor extends Raking
         }
 
 
-		public function setSystemDataWindow($turn): void{			
+		public function setSystemDataWindow(int|string $turn): void{			
 			parent::setSystemDataWindow($turn);   
 			$this->data["Special"] = "Can use 'Split' Firing Mode to target different enemy units.";
 }

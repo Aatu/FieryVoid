@@ -4,37 +4,10 @@
 
 use PhpParser\Node;
 
-$pev = $db['properties'];
+
 $baseDir = __DIR__ . '/base';
 if (!is_dir("$baseDir/source/server")) { fwrite(STDERR, "run tools/strict-types/base.sh first (on the host)\n"); exit(2); }
 
-/** True when $kind (an observed kind) is one of the members of the native type $type. */
-function stAccepts(array $classes, string $type, string $kind): bool
-{
-    $type = trim(ltrim(trim($type), ':'));
-    $members = [];
-    if (str_starts_with($type, '?')) { $members['null'] = 1; $type = substr($type, 1); }
-    foreach (explode('|', $type) as $m) $members[strtolower(ltrim(trim($m), '\\'))] = 1;
-    if (isset($members['mixed'])) return true;
-    switch ($kind) {
-        case 'int': return isset($members['int']);
-        case 'float': return isset($members['float']);
-        case 'string': case 'numstr': return isset($members['string']);
-        case 'bool': return isset($members['bool']);
-        case 'null': return isset($members['null']);
-        case 'array': return isset($members['array']) || isset($members['iterable']);
-        case 'other': return false;
-    }
-    if (isset($members['object']) || isset($members['self']) || isset($members['static'])) return true;
-    $lc = strtolower($kind);
-    $line = array_merge([$lc], isset($classes[$lc]) ? ancestors($classes, $lc) : []);
-    foreach ($line as $a) {
-        if (isset($members[$a])) return true;
-        foreach ($classes[$a]['ext'] ?? [] as $i) if (isset($members[strtolower($i)])) return true;
-    }
-    foreach (array_keys($members) as $m) if (class_exists($kind, false) && is_a($kind, $m, true)) return true;
-    return false;
-}
 
 $written = []; // file => [id => [from, to, type text]]  (types the conversion wrote, all of source/server)
 foreach ($files as $file => [$src, $tokens]) {
@@ -71,7 +44,7 @@ function stProvenReturn(array $classes, string $class, string $method, string $t
 $unev = $unevidenced ?? false;
 $unevLines = []; $proven = []; $unevByFile = [];
 $bad = [];        // "lc::mlc" or "lc::$prop" => true
-$lines = []; $judged = 0; $noEv = 0;
+$lines = []; $judged = 0; $noEv = 0; $staticLines = []; $staticCount = ['props' => 0, 'returns' => 0, 'params' => 0];
 foreach ($written as $file => $ids) {
     if (!$isTarget($file)) continue;
     foreach ($ids as $id => [, , $type]) {
@@ -96,6 +69,14 @@ foreach ($written as $file => $ids) {
             if ($ev !== null && $mm[3] === 'r' && trim(ltrim(trim($type), ':')) === 'void') $kinds = $ev['return'] ?: null;
             $what = ($mm[3] === 'r' ? 'return ' : 'param  ') . $id;
             $fam = strtolower($mm[1]) . '::' . strtolower($mm[2]);
+        }
+        $bareT = trim(ltrim(trim($type), ':'));
+        $sp = str_contains($id, '::$') ? $static->propProblems(strtolower($mm[1]), $mm[2], $bareT)
+            : ($bareT === 'void' ? [] : $static->sureProblems($id, $bareT));
+        if ($sp) {
+            $staticLines[] = sprintf("%-70s %-28s static: %s%s", $what, $bareT, implode('; ', array_slice($sp, 0, 3)), count($sp) > 3 ? ' (+' . (count($sp) - 3) . ')' : '');
+            $staticCount[str_contains($id, '::$') ? 'props' : ($mm[3] === 'r' ? 'returns' : 'params')]++;
+            $bad[$fam] = true;
         }
         if (!$kinds) {
             $noEv++;
@@ -129,6 +110,9 @@ if ($unev) {
 }
 printf("%d conversion-written types in the targets checked against evidence, %d contradicted, %d without evidence\n",
     $judged, count($lines), $noEv);
+sort($staticLines);
+echo "-- against the static assignment rule (assign.php):\n", implode("\n", $staticLines), ($staticLines ? "\n" : '');
+printf("static rule: %d properties, %d returns, %d params wrong\n", $staticCount['props'], $staticCount['returns'], $staticCount['params']);
 if (!$strip || !$bad) return;
 
 /* strip: the contradicted members over their whole hierarchy */

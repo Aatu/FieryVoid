@@ -51,7 +51,7 @@ require_once dirname(__DIR__) . '/lib/random_compat-2.0.2/lib/random.php';
             return random_int($min, $max);
         }
 
-        public static function d(int $max, int $times = 1): int|float{
+        public static function d(int $max, int|float|array $times = 1): int|float{
 
             $total = 0;
             $bonus = (int)self::$perDieBonus;

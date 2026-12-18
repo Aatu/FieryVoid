@@ -230,7 +230,7 @@ class EWDecider
     /* One ship's split: array('points', 'DEW', 'CCEW', 'OEW' => target id => amount) - and for an ELINT (G2) 'BDEW', 'SDEW' / 'SOEW' /
        'DIST' / 'JAM' => unit id => amount, 'DS' (Detect Stealth). $units: the bot's units on the board (where flying straight on takes
        them); $here: where this ship stands now; $fighterHeavy: see plan(); $elint: elintContext() for an ELINT ship, else null. */
-    private static function allocate(AIView $view, BaseShip $ship, array $enemies, array $units, OffsetCoordinate $here, bool $fighterHeavy, ?array $elint = null): array
+    private static function allocate(AIView $view, array|BaseShip $ship, array $enemies, array $units, OffsetCoordinate $here, bool $fighterHeavy, ?array $elint = null): ?array
     {
         $turn = $view->turn;
         $points = self::points($ship, $turn);

@@ -41,7 +41,7 @@ class AIFallback
     }
 
     //The bot's own units, in the game's order.
-    public static function ownUnits(TacGamedata $gamedata, int $botId): array
+    public static function ownUnits(TacGamedata $gamedata, ?int $botId): array
     {
         $units = array();
         foreach ($gamedata->ships as $ship) {

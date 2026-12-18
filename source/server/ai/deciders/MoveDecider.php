@@ -137,7 +137,7 @@ class MoveDecider
     }
 
     //One active unit's rows (orders()' loop): a flight by FlightDecider, a ship by ShipDecider - or JumpDecider when it is leaving.
-    private static function unitRows(AIView $view, TacGamedata $gamedata, int $botId, BaseShip $ship, Hazards $hazards, &$flights): array
+    private static function unitRows(AIView $view, TacGamedata $gamedata, int $botId, BaseShip $ship, Hazards $hazards, &$flights): ?array
     {
         /* Stage T9, M2 (the user, 2026-11-24): an Uncontrolled Hunter-Killer flight (ELINT jamming, a control-node shortfall) is the
            server's - AutomatedMovement plots its seek when this activation is committed, whatever is posted for it - so the bot posts
@@ -212,7 +212,7 @@ class MoveDecider
        ending off the map, and the same on next turn's straight continuation. 0 = nothing wrong. The T1b
        rule's own (choose()); the T5 deciders ask Hazards, which reproduces this and prices what else is
        on the board. */
-    public static function hazard(array $path, OffsetCoordinate $end, int $heading, int $speed, array $blocked, array $bounds): int
+    public static function hazard(array $path, OffsetCoordinate $end, int $heading, int $speed, array $blocked, ?array $bounds): int
     {
         $score = 0;
         foreach ($path as $hex) {

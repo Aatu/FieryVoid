@@ -589,7 +589,7 @@ class ShipDecider
        turn - its quarry's side of its heading at the end of the move, more than 30 degrees off - cannot be paid for by its side
        thrusters as they are, and can once the roll has swapped them (the roll completes at the turn change; it is stopped first
        thing). MOVE_VALUE_TURN_FREED, or 0. */
-    private static function turnFreed(ShipMover $without, ShipMover $with, array $plan, array $context): int
+    private static function turnFreed(ShipMover $without, ShipMover $with, array $plan, array $context): int|float
     {
         $right = self::wantedSide($plan, $context['quarry']);
         if ($right === null) return 0;
@@ -885,7 +885,7 @@ class ShipDecider
     }
 
     //A movement row at the plan's end, standing in for one of its manoeuvres while the engine is asked about its fire.
-    private static function marker(string $type, MovementOrder $last, int $turn, bool $preturn = false): MovementOrder
+    private static function marker(string $type, ?MovementOrder $last, int $turn, bool $preturn = false): MovementOrder
     {
         return new MovementOrder(-1, $type, new OffsetCoordinate($last->position), 0, 0, (int)$last->speed, (int)$last->heading, (int)$last->facing, $preturn, $turn, 0, 0);
     }

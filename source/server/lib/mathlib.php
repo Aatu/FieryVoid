@@ -5,7 +5,7 @@ class Mathlib{
     public static $hexSideLenght = 50;
     public static $hexHeight = 75;
     
-    public static function addToHexFacing(int $facing, int $add): int|float{
+    public static function addToHexFacing($facing, $add){
     
         if (($facing + $add) > 5){
             return self::addToHexFacing(0, ($facing + $add - 6));
@@ -153,7 +153,7 @@ class Mathlib{
         return ($d > 180) ? 360 - $d : $d;
     }
 
-    public static function isInArc(int|float $direction, int $start, int $end): bool{
+    public static function isInArc(int|float $direction, ?int $start, ?int $end): bool{
 
         if ($start == $end)
             return true;
@@ -173,7 +173,7 @@ class Mathlib{
         
     }
 
-    public static function isInAnyArc(int|float $direction, int $start, int $end, array $startArcArray = [], array $endArcArray = []): bool{
+    public static function isInAnyArc(int|float $direction, ?int $start, ?int $end, array $startArcArray = [], array $endArcArray = []): bool{
         // First: check the primary arc
         if (self::isInArc($direction, $start, $end)) {
             return true;
@@ -200,7 +200,7 @@ class Mathlib{
         return false;
     }    
 
-    public static function getPointInDirection( int $r, int $a, int|float $cx, int|float $cy): array{
+    public static function getPointInDirection( int $r, int|float $a, int|float $cx, int|float $cy): array{
             
         $x = $cx + $r * cos($a* pi() / 180);
         $y = $cy + $r * sin($a* pi() / 180);
@@ -350,7 +350,7 @@ class Mathlib{
         return $corners;
     }
     
-    public static function isLoSBlocked(OffsetCoordinate $start, OffsetCoordinate $end, array $blockedHexes) {
+    public static function isLoSBlocked(OffsetCoordinate $start, OffsetCoordinate $end, ?array $blockedHexes) {
         $startPixel = self::hexCoToPixelLoS($start);
         $endPixel = self::hexCoToPixelLoS($end);
         $hexSize = 50;

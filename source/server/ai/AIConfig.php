@@ -949,7 +949,7 @@ class AIConfig
 
     /* The CPU seconds this process has used (user + system) - the clock of a decision's budget (MOVE_DECISION_SECONDS, stage
        T5f-8): the same work however busy the machine is. Wall time where the platform has no getrusage(). */
-    public static function cpuSeconds(): int|float
+    public static function cpuSeconds(): int|float|string
     {
         $usage = function_exists('getrusage') ? getrusage() : false;
         if (!is_array($usage) || !isset($usage['ru_utime.tv_sec'])) return microtime(true);

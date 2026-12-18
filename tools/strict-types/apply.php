@@ -65,11 +65,13 @@ $isTarget = function (string $file) use ($targets): bool {
 $classes = []; // lc name => [name, parent lc, file, methods lc => [node, key], props => [name => node]]
 $files = [];   // file => [src, tokens]
 $funcs = [];   // global functions: [file, node, key]
+$classNodes = []; $asts = [];
 foreach (stServerFiles($repo) as $file) {
     $src = file_get_contents($file);
     try { $ast = stParser()->parse($src); } catch (Throwable $e) { continue; }
     $files[$file] = [$src, stParser()->getTokens()];
-    $walk = function ($n) use (&$walk, &$classes, &$funcs, $file) {
+    $asts[$file] = $ast;
+    $walk = function ($n) use (&$walk, &$classes, &$funcs, &$classNodes, $file) {
         if (is_array($n)) { foreach ($n as $x) $walk($x); return; }
         if (!$n instanceof Node) return;
         if ($n instanceof Stmt\ClassLike && $n->name !== null) {
@@ -84,6 +86,7 @@ foreach (stServerFiles($repo) as $file) {
             foreach ($n->getMethods() as $m) $c['methods'][strtolower($m->name->toString())] = [$m, stKey($n, $m)];
             foreach ($n->getProperties() as $p) foreach ($p->props as $item) $c['props'][$item->name->toString()] = $p;
             $classes[$lc] = $c;
+            $classNodes[$lc] = $n;
             return;
         }
         if ($n instanceof Stmt\Function_) { $funcs[] = [$file, $n, stKey(null, $n)]; return; }
@@ -261,8 +264,30 @@ function terminates(array $stmts): bool
 }
 
 $fev = $db['functions'];
-if ($check) { require __DIR__ . '/check.php'; exit(0); }
 $pev = $db['properties'];
+require __DIR__ . '/assign.php';
+for ($pass = 0; $pass < 2; $pass++) { // the second pass infers with the joined evidence (a parameter made int|float by a call site)
+$static = new StAssign($classes, $children, $fev, $asts);
+/* What the code shows for sure joins the evidence where there is evidence already (never creates it): a `return
+   round(..)` or an argument `$x / 2` makes the member int|float; a property's assigned kinds likewise. */
+foreach ($static->sure as $id => $list) {
+    preg_match('/^(.*)#(r|p(\d+))$/', $id, $mm);
+    if (!isset($fev[$mm[1]])) continue;
+    foreach ($list as [$kinds]) {
+        if ($mm[2] === 'r') { if (!empty($fev[$mm[1]]['return'])) foreach ($kinds as $k => $_) $fev[$mm[1]]['return'][$k] ??= 0; }
+        elseif (!empty($fev[$mm[1]]['params'][(int)$mm[3]])) foreach ($kinds as $k => $_) $fev[$mm[1]]['params'][(int)$mm[3]][$k] ??= 0;
+    }
+}
+foreach ($static->props as $id => $list) {
+    [$c, $name] = explode('::', $id);
+    foreach ($c === '*' ? array_keys($classes) : [$c] as $lc) {
+        $pid = ($classes[$lc]['name'] ?? '') . '::$' . $name;
+        if (!isset($pev[$pid])) continue;
+        foreach ($list as [$kinds]) foreach ($kinds ?? [] as $k => $_) $pev[$pid][$k] ??= 0;
+    }
+}
+}
+if ($check) { require __DIR__ . '/check.php'; exit(0); }
 
 /* ---- per method: what each declaration could take on its own ---- */
 $decl = []; // "lc::mlc" => info
@@ -451,6 +476,10 @@ foreach ($classes as $lc => $c) {
         if (!$ok || !isset($family[$lc])) continue;
         $t = typeFor($classes, $kinds);
         if ($t === null) continue;
+        if ($sp = $static->propProblems($lc, $name, $t)) { // an assignment of unknown kind, or a dynamic name
+            $report[] = "untyped {$c['name']}::\$$name ($t): static: " . implode('; ', array_slice($sp, 0, 3));
+            continue;
+        }
         $item = $p->props[0];
         $edits[$c['file']][] = [$item->getStartFilePos(), 0, $t . ' '];
         if ($item->default === null) $edits[$c['file']][] = [$item->getEndFilePos() + 1, 0, ' = null'];
@@ -472,5 +501,6 @@ foreach ($edits as $file => $e) {
     if (!$dry) file_put_contents($file, $new);
 }
 if ($reportFile) file_put_contents($reportFile, implode("\n", $report) . "\n");
+if (getenv("ST_DUMP")) { foreach ($static->dynamic as $c => $w) echo "dynamic-name writes on $c: ", implode(" ", array_unique($w)), "\n"; } // ST_DUMP=1: where the dynamic-name rule bites
 printf("%d of %d methods in the targets were called by the tests; typed %d params, %d returns, %d void, %d properties%s\n",
     $withEv, $members, $stats['params'], $stats['returns'], $stats['void'], $stats['props'], $dry ? ' (dry run)' : '');

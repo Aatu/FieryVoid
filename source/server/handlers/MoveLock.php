@@ -45,7 +45,7 @@ class MoveLock
     }
 
     /* Every unit's lock this turn, by unit id - $playerid: only that player's units. */
-    public static function forTurn(DBManager $dbManager, string $gameid, string $turn, $playerid = null): array{
+    public static function forTurn(DBManager $dbManager, int|string $gameid, int|string $turn, ?int $playerid = null): array{
         $out = array();
         foreach ($dbManager->getMoveLocks((int)$gameid, (int)$turn, $playerid === null ? null : (int)$playerid) as $shipid => $json){
             $rows = self::decode($json);

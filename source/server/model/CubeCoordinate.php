@@ -4,9 +4,9 @@ declare(strict_types=1);
 class CubeCoordinate
 {
 
-    public float $x = 0;
-    public float $y = 0;
-    public float $z = 0;
+    public $x = 0;
+    public $y = 0;
+    public int|float $z = 0;
 
     private const PRECISION = 4;
 
@@ -96,7 +96,7 @@ class CubeCoordinate
         return new CubeCoordinate($this->x * $scale, $this->x * $scale, $this->x * $scale);
     }
 
-    public function distanceTo(CubeCoordinate $cube): float
+    public function distanceTo(CubeCoordinate $cube): int|float
     {
         return max(
             abs($this->x - $cube->x),

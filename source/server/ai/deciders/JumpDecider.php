@@ -328,7 +328,7 @@ class JumpDecider
     /* A ship that should leave but holds no jump point - too fast to end within the drive's range this turn (Initial Orders found no
        site): its slowest plans, so that next turn it can. Null when it should not leave, cannot open a jump point at all, or cannot
        slow down (a ship whose retro thrusters are gone flies on - the case of self-play game 5749). */
-    public static function brakeRows(AIView $view, ShipMover $mover, BaseShip $ship, Hazards $hazards)
+    public static function brakeRows(AIView $view, ShipMover $mover, BaseShip $ship, Hazards $hazards): ?array
     {
         if ($ship instanceof FighterFlight || self::engine($ship, $view->turn, true) === null) return null;
         $enemies = self::enemies($view);
@@ -356,7 +356,7 @@ class JumpDecider
 
     /* The turn after: the jump-out, first thing (an extended turn owed from last turn completed before it, as the page insists). Null
        when the page would not offer it - the ship is not standing in the jump point, or did not come in through the mouth. */
-    public static function jumpOutRows(ShipMover $mover, BaseShip $ship, array $jump)
+    public static function jumpOutRows(ShipMover $mover, BaseShip $ship, array $jump): ?array
     {
         $plot = clone $mover;
         $plot->vortexForJumpOut($jump['vortex']);

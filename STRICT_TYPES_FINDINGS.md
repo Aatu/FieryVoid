@@ -201,3 +201,26 @@ Where the value comes from, as far as the callers show; not fixed. The int|strin
 - Not DB leaks (sentinels or faction data, need a decision rather than a cast): `$iniative` ("N/A" until
   initiative is rolled), `$isd` (faction files write in-service dates both as ints and as strings),
   getSystemsByNameLoc `$location` (Officers::sideReach passes '1').
+
+## Batch 8: the static assignment rule (outputMod regression)
+
+- gamedata.php (recorded from the pre-typing base 8d3960b09) showed `ShipSystem::$outputMod` typed `int` was wrong:
+  `effectCriticals` adds `round(..)`, PartialBurnout's outputMod is -0.5 (12 classes threw, 45 sent -12 for -12.0,
+  235 lost `outputMod: 0.0`). Property evidence is read at the end of a run and missed the float. Now `int|float`
+  (ShipSystem and Fighter); gamedata.php green without --update.
+- tools/strict-types/assign.php: every assignment to a property in source/server must fit its type (README "The
+  static assignment rule"); calls/returns get a narrow float/null check. Static kinds join existing evidence, so a
+  re-apply widens (int -> int|float 100, int -> ?int 75, ...) instead of only stripping.
+- Audit (all files the conversion had touched, one run, strip + re-apply to a clean --check): properties 414
+  removed (an assignment of unknown kind: an untyped call, an array read, `$obj->p` on an unknown object), 86
+  changed, 43 added; returns 7 removed, 80 changed, 183 added; params 43 removed, 230 changed, 3,018 added (one run
+  over all touched files lets families that crossed directory batches qualify). Notable: AdaptiveArmorController
+  AApertype / AApreallocated (`floor(..)` stored, was int), AmmoMissile rangePenalty (0.25), getOutput()-fed
+  penalties, shieldInteractionDamage overrides (`max(0, $mod)` with a float $mod, was `: int`),
+  ParticleRepeater::getPrevShotHitChanceMod, many `int` params receiving `$x ?? null` / `/ 2` at some call site.
+- Noise to review before Phase B: an unresolved `$obj->m(..)` counts for every method m, so some params widened with
+  kinds from unrelated classes (BaseShip -> int|BaseShip, ?OffsetCoordinate -> OffsetCoordinate|ShipSystem|null).
+  Safe in coercive mode (wider), but worth narrowing with better receiver inference.
+- Weapon::getIncomingPos was typed `: array` with a `return null` (weapon.php:1740): stripped by the rule.
+- All four suites pass against the base tree (FV_SNAPSHOT_ROOT) and the typed tree; static generation, ai-driver
+  (0 not ok), php -l green. Untyped: params 11,006 -> 8,031; returns 2,775 -> 2,599; properties 12,200 -> 12,571.

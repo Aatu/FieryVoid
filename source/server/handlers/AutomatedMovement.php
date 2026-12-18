@@ -32,7 +32,7 @@ class AutomatedMovement
      * than taken from player input. Cheap-guarded on remoteControl so ordinary units
      * short-circuit immediately (remoteControl is very rare). Extend the condition here
      * (not at call sites) as new automated-control sources are added. */
-    public static function isUnderAutomatedControl(BaseShip $ship, TacGamedata $gamedata): bool
+    public static function isUnderAutomatedControl(BaseShip $ship, ?TacGamedata $gamedata): bool
     {
         if (!empty($ship->remoteControl) && self::isUncontrolled($ship, $gamedata)) {
             return true;

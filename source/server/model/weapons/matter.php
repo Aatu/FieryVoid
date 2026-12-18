@@ -10,7 +10,7 @@
         public $animation = "bolt";
         public $animationColor = array(250, 250, 190);
 	    
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc)
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc)
         {
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
@@ -23,7 +23,7 @@
         }
 	*/
 
-        public function setSystemDataWindow($turn): void
+        public function setSystemDataWindow(int|string $turn): void
         {
             //$this->data["Weapon type"] = "Matter";
             //$this->data["Damage type"] = "Standard";
@@ -51,7 +51,7 @@
         public $rangePenalty = 0.5;
         public $fireControl = array(-2, 3, 3); // fighters, <mediums, <capitals 
 
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc)
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc)
         {
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
@@ -79,7 +79,7 @@
         public $rangePenalty = 0.33;
         public $fireControl = array(-3, 2, 2); // fighters, <mediums, <capitals
 
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc)
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc)
         {
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
@@ -107,7 +107,7 @@
         public $rangePenalty = 0.5;
         public $fireControl = array(-3, 2, 2); // fighters, <mediums, <capitals
         
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc)
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc)
         {
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
@@ -137,7 +137,7 @@
         public $rangePenalty = 1.0;
         public $fireControl = array(3, 2, 0); // fighters, <mediums, <capitals
         
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc)
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc)
         {
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
@@ -168,7 +168,7 @@
         public $rangePenalty = 0.17;
         public $fireControl = array(null, null, 2); // fighters, <mediums, <capitals 
 
-	    public function setSystemDataWindow($turn): void{ 
+	    public function setSystemDataWindow(int|string $turn): void{ 
 		parent::setSystemDataWindow($turn);
 		if (!isset($this->data["Special"])) {
 			$this->data["Special"] = '';
@@ -206,7 +206,7 @@
 	    
 	//The ALLOCATION strategy only - Weapon::damage() is the entry point and adds the Chameleon
 	//mirror pass (D3) around whichever strategy the weapon uses.
-	protected function damageOneSheet(BaseShip $target, BaseShip $shooter, FireOrder $fireOrder, TacGamedata $gamedata, int|float $damage, bool $forcePrimary = false): void{ //always hit Structure...
+	protected function damageOneSheet(?BaseShip $target, BaseShip $shooter, FireOrder $fireOrder, TacGamedata $gamedata, int|float $damage, bool $forcePrimary = false): void{ //always hit Structure...
 		if ($target->isDestroyed()) return;
 		$tmpLocation = $fireOrder->chosenLocation;	
 
@@ -217,7 +217,7 @@
 	}	    
 	    	    
 	    
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc)
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc)
         {
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
@@ -245,7 +245,7 @@
         public $rangePenalty = 1;
         public $fireControl = array(-3, 1, 2); // fighters, <mediums, <capitals 
 
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc)
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc)
         {
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
@@ -272,7 +272,7 @@
         public $rangePenalty = 0.66;
         public $fireControl = array(-2, 2, 3); // fighters, <mediums, <capitals 
 
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc)
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc)
         {
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
@@ -305,12 +305,12 @@
         public $rangePenalty = 2;
         public $fireControl = array(4, 2, 0); // fighters, <mediums, <capitals 
 
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc)
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc)
         {
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 	    
-        public function setSystemDataWindow($turn): void{
+        public function setSystemDataWindow(int|string $turn): void{
             parent::setSystemDataWindow($turn);
 			if (!isset($this->data["Special"])) {
 				$this->data["Special"] = '';
@@ -383,17 +383,17 @@
     	public $weaponClass = "Matter"; //MANDATORY (first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!  
 	  
 
-        function __construct($startArc, $endArc){
+        function __construct(int|array $startArc, int|float $endArc){
             parent::__construct(0, 1, 0, $startArc, $endArc);
         }
 
-        public function stripForJson() {
+        public function stripForJson(): stdClass {
             $strippedSystem = parent::stripForJson();    
             $strippedSystem->ammunition = $this->ammunition;           
             return $strippedSystem;
         }        
 	    
-        public function setSystemDataWindow($turn): void{
+        public function setSystemDataWindow(int|string $turn): void{
             parent::setSystemDataWindow($turn);
             $this->data["Special"] = "Ignores armor, does not overkill.";
             $this->data["Special"] .= "<br>Can intercept ballistic weapons only.";
@@ -463,17 +463,17 @@
 	    public $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
     	public $weaponClass = "Matter"; //MANDATORY (first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!  
 
-        function __construct($startArc, $endArc){
+        function __construct(int|array $startArc, int|float $endArc){
             parent::__construct(0, 1, 0, $startArc, $endArc);
         }
 
-        public function stripForJson() {
+        public function stripForJson(): stdClass {
             $strippedSystem = parent::stripForJson();    
             $strippedSystem->ammunition = $this->ammunition;           
             return $strippedSystem;
         }        
 	    
-        public function setSystemDataWindow($turn): void{
+        public function setSystemDataWindow(int|string $turn): void{
             parent::setSystemDataWindow($turn);
             $this->data["Special"] = "Ignores armor, does not overkill.";
             $this->data["Special"] .= "<br>Can intercept ballistic weapons only.";
@@ -567,13 +567,13 @@ class GromeFlakCannon extends Weapon{
 	protected $autoHit = false;//To show 100% hit chance in front end.    
 	//protected $autoHitArray = array(1=>false, 2=>true); //To show 100% hit chance in front end.   
 	
-    function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+    function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
 			if ( $maxhealth == 0 ) $maxhealth = 4;
             if ( $powerReq == 0 ) $powerReq = 2;            
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
     }
 
-	public function setSystemDataWindow($turn): void{
+	public function setSystemDataWindow(int|string $turn): void{
 		parent::setSystemDataWindow($turn);
 			$this->data["Special"] = "Intercepts all shots from an enemy ship automatically if not fired.";
 			$this->data["Special"] .= "<br>Will also automatically intercept for friendly units. Must have friendly and enemy unit in arc and have friendly unit within 5 hexes.";
@@ -737,7 +737,7 @@ class GromeFlakCannon extends Weapon{
 		$this->maxDamageArray[$this->firingMode] = $this->maxDamage;
 	}
 
-        public function stripForJson() {
+        public function stripForJson(): stdClass {
             $strippedSystem = parent::stripForJson();    
             //$strippedSystem->autoHit = $this->autoHit;
             //$strippedSystem->autoHitArray = $this->autoHitArray;                                       
@@ -781,17 +781,17 @@ class SlugCannon extends LinkedWeapon{
 	    public $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
     	public $weaponClass = "Matter"; //MANDATORY (first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!  
 
-        function __construct($startArc, $endArc){
+        function __construct(int|array $startArc, int|float $endArc){
             parent::__construct(0, 1, 0, $startArc, $endArc);
         }
 
-        public function stripForJson() {
+        public function stripForJson(): stdClass {
             $strippedSystem = parent::stripForJson();    
             $strippedSystem->ammunition = $this->ammunition;           
             return $strippedSystem;
         }
 	    
-        public function setSystemDataWindow($turn): void{
+        public function setSystemDataWindow(int|string $turn): void{
             parent::setSystemDataWindow($turn);
             $this->data["Special"] = "Ignores armor, does not overkill.";
             $this->data["Special"] .= "<br>Can intercept ballistic weapons only.";
@@ -852,7 +852,7 @@ class UnreliableMatterCannon extends MatterCannon{
 
 	protected $misfire1;
 
-    public function setSystemDataWindow($turn): void{
+    public function setSystemDataWindow(int|string $turn): void{
 		parent::setSystemDataWindow($turn);
 		$this->data["Special"] .= "<br>This Matter Cannon is prone to misfires."; 
 		$this->data["Special"] .= "<br>10% chance of misfire and doing no damage."; 
@@ -891,7 +891,7 @@ class UltraMatterCannon extends Matter{
         public $rangePenalty = 0.33;
         public $fireControl = array(0, 5, 5); // fighters, <mediums, <capitals 
 
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc)
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc)
         {
             //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ){
@@ -930,7 +930,7 @@ class UltraMatterCannon extends Matter{
         public $rangePenalty = 0.25; //-1/4 hexes
         public $fireControl = array(null, 4, 6); // fighters, <mediums, <capitals 
     
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
             //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ){
                 $maxhealth = 12;
@@ -975,7 +975,7 @@ class UltraMatterCannon extends Matter{
 		public $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
 		public $weaponClass = "Matter"; //MANDATORY (first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!
 
-		function __construct($startArc, $endArc, $nrOfShots = 1){
+		function __construct(int|array $startArc, int|float $endArc, int|float $nrOfShots = 1){
             parent::__construct(0, 1, 0, $startArc, $endArc);
         }
 
@@ -994,7 +994,7 @@ class UltraMatterCannon extends Matter{
         public $displayName = "Warrior Ram";
 		public $iconPath = "DirectRam.png";
 	    public $animation = "ball";
-        public ?int $lastCalculatedDamage = null;		
+        public int|float|null $lastCalculatedDamage = null;		
 		public $factionAge = 3; //Ancient weapon, which sometimes has consequences!
         public $loadingtime = 1;
 		public $shots = 1;
@@ -1004,7 +1004,7 @@ class UltraMatterCannon extends Matter{
 		public $exclusive = true;
 
 		public $intercept = 0; //cannot intercept
-		private ?TacGamedata $gamedata = null; //gamedata is needed in places normally unavailable - this variable will be filled before any calculations happen!
+		private $gamedata = null; //gamedata is needed in places normally unavailable - this variable will be filled before any calculations happen!
 
 		public $rangePenalty = 0; //no range penalty
 		public $range = 0.1; //attacks units on same hex only; range = 0 is treated as unlimited
@@ -1020,7 +1020,7 @@ private function findThisFighter() {
 }
 
 
-public function setSystemDataWindow($turn): void{
+public function setSystemDataWindow(int|string $turn): void{
     $thisFighter = $this->getParentFighter();
     if ($thisFighter !== null) {
         $this->lastCalculatedDamage = $thisFighter->getRemainingHealth();
@@ -1035,7 +1035,7 @@ public function setSystemDataWindow($turn): void{
     $this->data["Special"] .= "<br>Cannot be used on fighters.";
 }
 
-		function __construct($startArc, $endArc, $nrOfShots = 1){
+		function __construct(int|array $startArc, int|float $endArc, int|float $nrOfShots = 1){
             parent::__construct(0, 1, 0, $startArc, $endArc);
         }
 
@@ -1094,7 +1094,7 @@ public function onDamagedSystem(BaseShip $ship, ShipSystem $system, int|float $d
     }
 
 
-public function getDamage($fireOrder): int {
+public function getDamage($fireOrder): int{
     $gd = $this->gamedata;
     $target = $gd->getShipById($fireOrder->targetid);
 
@@ -1149,11 +1149,11 @@ class MatterBolt extends Weapon {
 
     public $firingModes = array(1 => "Matter Bolt");
 
-    function __construct($startArc, $endArc, $powerReq = 0) {
+    function __construct(int|array $startArc, int|float $endArc, int|float $powerReq = 0) {
         parent::__construct(0, 0, $powerReq, $startArc, $endArc);
     }
 
-    public function setSystemDataWindow($turn): void {
+    public function setSystemDataWindow(int|string $turn): void{
         parent::setSystemDataWindow($turn);
         if (!isset($this->data["Special"])) {
             $this->data["Special"] = '';
@@ -1165,7 +1165,7 @@ class MatterBolt extends Weapon {
         $this->data["Special"] .= '<br>Offensive bonus equals number of alive fighters in the flight.';
     }
 
-    public function getDamage($fireOrder): int|float {
+    public function getDamage($fireOrder): int|float{
         return Dice::d(6, 3) + 2;
     }
 

@@ -127,7 +127,7 @@ class Manager{
 
     //The request's one database connection, opened on first use. For code that lives outside this
     //class but must share its connection and transactions (the CPU opponent - source/server/ai/).
-    public static function getDBManager() {
+    public static function getDBManager(): DBManager {
         self::initDBManager();
         return self::$dbManager;
     }
@@ -840,7 +840,7 @@ class Manager{
         }
     }
     
-    public static function getTacGamedata(int $gameid, int $userid, int $turn, int $phase, array $activeship){
+    public static function getTacGamedata(int $gameid, int $userid, int $turn, int $phase, int|array $activeship){
     
 	    if (!is_numeric($gameid) || (!is_numeric($userid) &&  $userid !== null) || ($turn !== null && !is_numeric($turn)) || !is_numeric($phase) )
             return null;
@@ -886,7 +886,7 @@ class Manager{
         }
     }
     
-    public static function updateAmmoInfo(int $shipid, int $systemid, int $gameid, int $firingmode, int $ammoAmount, int $turn): void{		
+    public static function updateAmmoInfo($shipid, $systemid, $gameid, $firingmode, $ammoAmount, $turn){		
 		//as there is no separate ammo tracks - assume always first mode is used for ammo tracking purposes
         //self::$dbManager->submitAmmo($shipid, $systemid, $gameid, $firingmode, $ammoAmount, $turn);
 		self::$dbManager->submitAmmo($shipid, $systemid, $gameid, 1, $ammoAmount, $turn);
@@ -3112,7 +3112,7 @@ class Manager{
         self::$dbManager->insertSystemData($data);
     }
     
-    public static function insertSingleMovement(int|string $gameid, int $shipid, MovementOrder $movement): void{                
+    public static function insertSingleMovement(int|string|null $gameid, ?int $shipid, MovementOrder $movement): void{                
 		self::$dbManager->insertMovement($gameid, $shipid, $movement);
     }        
     

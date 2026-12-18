@@ -16,7 +16,7 @@ every function and method calls `TypeRec::a()` on entry with its parameters, and
 `TypeRec::r()`. Edits are on the same line, so line numbers are kept. Every native type the conversion has written so far (not in
 `base/`) is removed from the copy, so the evidence is the callers' raw values, not values coerced by earlier types, and a
 wrong type does not stop the run. Objects a method ran on are held to the end
-of the process and their declared properties are read then. The three snapshot suites (run.php, classes.php, firing.php) and
+of the process and their declared properties are read then. The four snapshot suites (run.php, classes.php, firing.php, gamedata.php) and
 the static ship generation (every class with the enhancement offer lists on) run against the copy and must stay green.
 `merge.php` sums the per-process dumps into types.json: per `Class::method` the call count, the kinds seen per
 parameter and returned; per `Class::$prop` the kinds seen. Kinds: int, float, string, numstr (numeric string),
@@ -57,5 +57,23 @@ they are removed with their method's or property's family, except return types t
 `return` a literal, cast, arithmetic, comparison, `new X` or `$this` that the type takes). Re-apply afterwards.
 The applier itself never writes a non-void type without evidence for that declaration.
 
-Then: `php -l` the files, run the three suites, the static ship generation, and commit only when all are green. A
+## The static assignment rule (assign.php, 2026-12-18)
+
+Property evidence is read once, at the end of a run, so it misses intermediate values and float-ness the code
+produces (`ShipSystem::$outputMod` was typed `int`: `effectCriticals` adds `round(..)`, PartialBurnout has -0.5). So
+apply.php and `--check` also read every assignment in source/server (header of assign.php):
+- a property type must take every value any assignment can store: `=`, compound ops, `++`, element writes, by-ref
+  passing, foreach / list targets, through `$this`, a known object or (unknown object) every class with that
+  property; a dynamic name counts for the whole family unless it is a same-named copy or a foreach over a literal list
+  of names. Kinds are inferred conservatively (round / floor / ceil / division / float literals give float, arithmetic
+  on unknown operands int|float, calls by native return type or return evidence, locals by all their assignments);
+  an assignment of unknown kind leaves the property untyped;
+- parameters and returns (narrow rule): a call-site argument or `return` that certainly gives a float or a null the
+  type does not take;
+- what the code shows for sure joins the evidence where evidence exists (never creates it), so a re-apply writes
+  int|float / nullable instead. `--check` lists the static failures after the evidence ones; `--strip` strips both.
+  Strip + re-apply until `--check` shows 0 (a strip of a family can change what the next run infers).
+`ST_DUMP=1` prints the dynamic-name writes the rule found.
+
+Then: `php -l` the files, run the four suites, the static ship generation, and commit only when all are green. A
 TypeError there means the evidence missed a path: record a game that reaches it, or leave the member untyped.

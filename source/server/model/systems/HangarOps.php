@@ -466,7 +466,7 @@ class HangarOps {
 	 * Used by populateInitialHangarUsage and getDefaultShuttles so the
 	 * leftover-shuttle math matches the gamelobby's hangar-space check.
 	 */
-	public static function shuttlePoolBoxesFor(string $category, int|float $count): int{
+	public static function shuttlePoolBoxesFor(string $category, int|float $count): int|float{
 		$count = (int)$count;
 		if ($count <= 0) return 0;
 		if (strtolower(trim((string)$category)) === 'ultralight') {
@@ -868,7 +868,7 @@ class HangarOps {
 	 * fairShareCap so overflow spreads EVENLY across the remaining bays (e.g. the
 	 * Babylon5 Refit's 4 spill shuttles → 2+2 across its two primary fighter bays)
 	 * rather than piling into the first one. Mirrored client-side in systems.js. */
-	public static function overflowHangars($hangars){
+	public static function overflowHangars(array $hangars): array{
 		$dist = self::distributionHangars($hangars);
 		$inDist = array();
 		foreach ($dist as $d) $inDist[spl_object_id($d)] = true;
@@ -1452,7 +1452,7 @@ class HangarOps {
 	 * ===================================================================== */
 
 	/* All DockingCollar (LCV-rail) systems on a ship. */
-	public static function collectLCVRails($ship){
+	public static function collectLCVRails(BaseShip $ship): array{
 		$rails = array();
 		if (!isset($ship->systems) || !is_array($ship->systems)) return $rails;
 		foreach ($ship->systems as $sys){
@@ -1471,7 +1471,7 @@ class HangarOps {
 	 * rail's persistent $lcvDocked link (set by onIndividualNotesLoaded). The
 	 * optional $gamedata is unused here (the link is already hydrated) but kept
 	 * for call-site symmetry with the can*/  /* helpers. */
-	public static function lcvDockedOn($rail, $gamedata = null){
+	public static function lcvDockedOn(ShipSystem $rail, $gamedata = null): ?int{
 		if (empty($rail->isLCVRail)) return null;
 		if (!is_array($rail->lcvDocked)) return null;
 		$id = (int)($rail->lcvDocked['shipId'] ?? 0);
@@ -1488,7 +1488,7 @@ class HangarOps {
 	 * or the penalty never applies (the same removed→isDestroyed trap that zeroed
 	 * the fleet-list value). Only exclude a genuinely wrecked LCV — one whose
 	 * PRIMARY structure is actually destroyed. */
-	public static function dockedLCVCount($carrier, $gamedata = null){
+	public static function dockedLCVCount(BaseShip $carrier, ?TacGamedata $gamedata = null): int{
 		$n = 0;
 		foreach (self::collectLCVRails($carrier) as $rail){
 			$id = self::lcvDockedOn($rail);
@@ -2028,7 +2028,7 @@ class HangarOps {
 	/* Is $ship itself riding a carrier in the middle of a Docking Bay manoeuvre? Returns the CARRIER
 	 * or null. The mirror of attachedBayShipFor, asked from the rider's side - which is what the
 	 * fire withdrawal and the status banner need. */
-	public static function bayCarrierAttachedTo(BaseShip $ship, TacGamedata $gamedata){
+	public static function bayCarrierAttachedTo(BaseShip $ship, ?TacGamedata $gamedata){
 		if (!$ship || empty($ship->attached) || !$gamedata) return null;
 		foreach (array_keys($ship->attached) as $hostId){
 			$host = $gamedata->getShipById((int)$hostId);
@@ -2694,7 +2694,7 @@ class HangarOps {
 	 *     12 boxes hold 24 Zorth but a lone Zorth still consumes a whole box.
 	 * Ordinary craft (unitSize == 1) occupy exactly one box. Cached per phpclass to
 	 * avoid re-instantiating blueprints on every call. Return type is int|float. */
-	public static function boxesPerCraftForClass(string $phpclass): int{
+	public static function boxesPerCraftForClass(string $phpclass): int|float{
 		static $cache = array();
 		if (!is_string($phpclass) || $phpclass === '') return 1;
 		if (isset($cache[$phpclass])) return $cache[$phpclass];
@@ -2717,7 +2717,7 @@ class HangarOps {
 	 * for legacy entries written before the field existed (those resolve to 1
 	 * unless the class is a unitSize<1 superheavy or unitSize>1 ultralight).
 	 * Read as a FLOAT so a stamped fractional cost (ultralight, 0.5) round-trips. */
-	public static function boxesPerCraftForEntry(array $entry): int{
+	public static function boxesPerCraftForEntry(array $entry): int|float{
 		if (isset($entry['boxesPerCraft'])) {
 			$bpc = (float)$entry['boxesPerCraft'];
 			return $bpc > 0 ? $bpc : 1;
@@ -4395,7 +4395,7 @@ class HangarOps {
 	 * pool; <=0/null means "the whole remaining pool". A partial launch leaves the
 	 * remainder docked. The carrier-hex spawn variant is performLaunch above.
 	 */
-	public static function performBombLaunch(BaseShip $carrier, OffsetCoordinate $spawnPos, TacGamedata $gamedata, ?int $count = null, $flightSizes = null, $bombHangarIndex = null){
+	public static function performBombLaunch(BaseShip $carrier, OffsetCoordinate $spawnPos, TacGamedata $gamedata, ?int $count = null, $flightSizes = null, ?int $bombHangarIndex = null){
 		if (!($spawnPos instanceof OffsetCoordinate)) return null;
 
 		//Which bay does this launch draw from?

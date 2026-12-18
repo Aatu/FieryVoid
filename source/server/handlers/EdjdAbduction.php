@@ -419,7 +419,7 @@ class EdjdAbduction
        ⭐ TERRAIN IS NOT REFUSED HERE ANY MORE (§3.18b, user request 2026-09-20). This asks only "is it a
        unit standing on the map"; WHAT may be dragged off it is isAbductableTerrain's question, and the
        two are asked separately so a vortex is refused with its own reason rather than as an absence. */
-    private static function isOnBoard(BaseShip $unit, TacGamedata $gamedata): bool
+    private static function isOnBoard(?BaseShip $unit, TacGamedata $gamedata): bool
     {
         if (!$unit) return false;
         if ($unit->isDestroyed()) return false;

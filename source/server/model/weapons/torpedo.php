@@ -9,7 +9,7 @@
 		
         public $animation = "torpedo";
         
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
        
@@ -33,7 +33,7 @@
 		
        
         
-        public function setSystemDataWindow($turn): void{
+        public function setSystemDataWindow(int|string $turn): void{
             parent::setSystemDataWindow($turn);
         }
 
@@ -63,7 +63,7 @@
 		
         public $priority = 6;
         
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc, $loadingTime = 2){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc, $loadingTime = 2){
             $this->loadingtime = $loadingTime; //The mine version has loading time of 3.            
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
@@ -105,12 +105,12 @@
         public $maxpulses = 6; //upper bound (matches max held torpedoes); real per-order cap set in fire()
         public array $maxpulsesArray = array();
 
-		public bool $canSplitShots = true;
+		public $canSplitShots = true;
     	public $calledShotMod = 0; //Cannot make called shots against ships anyway, but shouldn't get modifier when we specificy specific fighters
 //        public $canChangeShots = true; //No longer needed.
 
 
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
 
         }
@@ -153,7 +153,7 @@
 		}
 
       
-        public function firedOnTurn(int|string $turn): int{  
+        public function firedOnTurn(int|float|string $turn): int{  
         	$totalShots = 0; //Counter for shots this turns          
             foreach ($this->fireOrders as $fire){
                 if ($fire->weaponid == $this->id && $fire->turn == $turn){
@@ -267,7 +267,7 @@
 		}//endof beforeFiringOrderResolution()
 		
 
-		public function setSystemDataWindow($turn): void{
+		public function setSystemDataWindow(int|string $turn): void{
 			parent::setSystemDataWindow($turn);
 			if (!isset($this->data["Special"])) {
 				$this->data["Special"] = '';
@@ -281,7 +281,7 @@
 		}
 	
 	        
-        public function onConstructed($ship, $turn, $phase): void{
+        public function onConstructed(int|string|BaseShip $ship, int|string $turn, int|TacGamedata $phase): void{
             parent::onConstructed($ship, $turn, $phase);
             $this->shots = $this->turnsloaded;
         }        
@@ -290,7 +290,7 @@
         public function setMinDamage(): void{     $this->minDamage = 2;   }
         public function setMaxDamage(): void{     $this->maxDamage = 20;     }
     
-		public function stripForJson()
+		public function stripForJson(): stdClass
 		{
 			$strippedSystem = parent::stripForJson();
 			$strippedSystem->maxVariableShots = $this->turnsloaded;
@@ -325,15 +325,15 @@
 		//It also holds more torpedoes (9 vs 6).
         public $maxpulses = 9; //upper bound (matches max held torpedoes); real per-order cap set in fire()
 
-		public bool $canSplitShots = true;
+		public $canSplitShots = true;
     	public $calledShotMod = 0; //Cannot make called shots against ships anyway, but shouldn't get modifier when we specificy specific fighters
 
-		private ?string $pairing = null;	//Which Heavy Orbital is it paired with? (null on standalone mounts)
+		private int|string|null $pairing = null;	//Which Heavy Orbital is it paired with? (null on standalone mounts)
 		public ?ShipSystem $linkedOrbital = null; //set by KirishiacOrbital::addOrbitalWeapon - null on standalone mounts
 		private int $rolledMod = 0; //Captures reduction of damage reduction per torpedo 
 		public $weaponClass = "Gravitic";
 
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc, $pairing = null){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc, $pairing = null){
             $this->pairing = $pairing;
             if ($pairing !== null) $this->displayName = 'Phased Gravitic Torpedo ' . $pairing;
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -395,7 +395,7 @@
 			parent::calculateHitBase($gamedata, $fireOrder);
 		}
 
-		public function setSystemDataWindow($turn): void{
+		public function setSystemDataWindow(int|string $turn): void{
 			//parent (BallisticTorpedo) already appends the Saturation-Mode + fighter-targeting lines;
 			//only add the paired-Orbital specifics here.
 			parent::setSystemDataWindow($turn);
@@ -415,7 +415,7 @@
 		absorbed). Banking now happens once per torpedo in getFinalDamage(), against the single shield
 		that actually absorbs/reduces. Here we only REPORT the shield's current reduction - which already
 		reflects the crit just banked (getDefensiveDamageMod sums the params), so return it unchanged.*/
-		public function shieldInteractionDamage(BaseShip $target, BaseShip $shooter, ?array $pos, int|string $turn, ShipSystem $shield, int|float $mod): int {
+		public function shieldInteractionDamage(BaseShip $target, BaseShip $shooter, ?array $pos, int|string $turn, ShipSystem $shield, int|float $mod): int|float{
 			// younger races: absorption ignored entirely (house rule: EMShields still work)
 			if ($target->factionAge <= 2 && !$shield instanceof EMShield) return 0;
 			return $mod;
@@ -465,7 +465,7 @@
 
 		//The single shield that protects this hit: the capacity-pool absorber if any (Thought/Thirdspace),
 		//otherwise the in-arc EM Shield with the greatest current damage reduction. Null if none applies.
-		private function getPhasingShield(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate $pos, int $turn, ?ShipSystem $craft = null){
+		private function getPhasingShield(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate $pos, int $turn, ?ShipSystem $craft = null): ?ShipSystem{
 			//Younger races: the torpedo IGNORES non-EM shield absorption entirely (rules) - so it never
 			//phases a capacity-pool projection shield on a younger-race ship; only EM Shields (house rule)
 			//are still affected. (In practice projection shields only appear on Primordial/Ancient hulls.)
@@ -513,7 +513,7 @@
         public function setMinDamage(): void{     $this->minDamage = 2;   } 
         public function setMaxDamage(): void{     $this->maxDamage = 20;     }
     
-		public function stripForJson()
+		public function stripForJson(): stdClass
 		{
 			$strippedSystem = parent::stripForJson();
 			$strippedSystem->maxVariableShots = $this->turnsloaded;
@@ -562,7 +562,7 @@
         public $priority = 1; //Flash! should strike first 
          
         
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
             //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ){
                 $maxhealth = 7;
@@ -575,7 +575,7 @@
         
 	    //ignores half armor (as a Plasma weapon should!) - now handled by standard routines
     	
-		public function setSystemDataWindow($turn): void{
+		public function setSystemDataWindow(int|string $turn): void{
 			parent::setSystemDataWindow($turn);
 			if (!isset($this->data["Special"])) {
 				$this->data["Special"] = '';
@@ -622,7 +622,7 @@
 		*/
         public $priority = 6; //heavy Standard
         
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
             //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ){
                 $maxhealth = 6;
@@ -633,7 +633,7 @@
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
             	
-	public function setSystemDataWindow($turn): void{
+	public function setSystemDataWindow(int|string $turn): void{
 		parent::setSystemDataWindow($turn);
 		if (!isset($this->data["Special"])) {
 			$this->data["Special"] = '';
@@ -694,9 +694,9 @@ class PsionicTorpedo extends Torpedo{ //Powerful Thirdspace weapon that detonate
         
     protected bool $ewBoosted = true;         
         
-		public int $repairPriority = 5;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired                 
+		public $repairPriority = 5;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired                 
         
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
             //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ){
                 $maxhealth = 9;
@@ -776,7 +776,7 @@ class PsionicTorpedo extends Torpedo{ //Powerful Thirdspace weapon that detonate
 			
 	} //endof function onDamagedSystem	
     	
-		public function setSystemDataWindow($turn): void{
+		public function setSystemDataWindow(int|string $turn): void{
 			parent::setSystemDataWindow($turn);
 			if (!isset($this->data["Special"])) {
 				$this->data["Special"] = '';
@@ -794,7 +794,7 @@ class PsionicTorpedo extends Torpedo{ //Powerful Thirdspace weapon that detonate
 		    $this->data["Special"] .= "<br>+2 to critical rolls.";
 		}
 
-        private function getExtraDamagebyBoostlevel(int $turn): int{
+        private function getExtraDamagebyBoostlevel(int|string $turn): int{
             $add = 0;
             switch($this->getBoostLevel($turn)){
                 case 1:
@@ -899,14 +899,14 @@ class LimpetBoreTorpedo extends Torpedo{
 		protected bool $canOnlyCalledShot = true;//Front End: To block it from targeting ships, only systems.		
 
 			 
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
 		        //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ) $maxhealth = 5;
             if ( $powerReq == 0 ) $powerReq = 3;
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }     
 	    
-        public function setSystemDataWindow($turn): void{
+        public function setSystemDataWindow(int|string $turn): void{
             parent::setSystemDataWindow($turn);
             $this->data["Special"] = "Ballistic weapon for Called Shots ONLY, with no Called Shot penalty. Can target any system, even one not facing the firing ship.";
             $this->data["Special"] .= "<br>On a hit it attaches to the target system and tries to damage it next turn by adding a critical effect. A system on another section takes extra turn(s) to reach.";
@@ -1041,7 +1041,7 @@ class LimpetBoreTorpedo extends Torpedo{
     public function setMinDamage(): void{     $this->minDamage = 12;      } //However, keep these values for intercept calculations.
     public function setMaxDamage(): void{     $this->maxDamage = 30;      }
 
-    public function stripForJson() {
+    public function stripForJson(): stdClass {
             $strippedSystem = parent::stripForJson();    
             $strippedSystem->ammunition = $this->ammunition;
             $strippedSystem->overrideCallingRestrictions = $this->overrideCallingRestrictions;

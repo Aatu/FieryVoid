@@ -3,7 +3,7 @@
 class SimultaneousMovementRule implements JsonSerializable {
 
     private array $categories = [];
-    private int $numberOfCategories = 0;
+    private $numberOfCategories = 0;
     
     //Initiative range being split into segments - anything below minimum will go to the first segment, above maximum to the last one
     private int $iniRangeMin = -20; //-20 - covers Enormous units, as well as those with some Ini penalty, still within range (so Capitals - Ini 0 - will have lowered chance of going into first segment, unless they slow down)
@@ -45,7 +45,7 @@ class SimultaneousMovementRule implements JsonSerializable {
 
     /* The category a raw initiative total falls into. Shared with anything that moves a total AFTER the
        roll - the Triad Command Node (CnC::applyTriadCommandNodes) - so it lands where a roll would. */
-    public function getIniativeCategory(int|float $iniative): int {
+    public function getIniativeCategory(int|float|null $iniative): int{
         //$newInitiative = 0;
         $newInitiative = $this->iniRangeMin;
 

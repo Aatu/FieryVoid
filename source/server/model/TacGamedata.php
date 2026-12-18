@@ -153,7 +153,7 @@ class TacGamedata {
        ⚠️ A new gamedata-LEVEL field reaches the client ONLY if gamedata.js parseServerData()
        copies it BY NAME. Publishing it here is half the job; see arch_gamedata_named_key_copy,
        and section 3.4's record of the day the whole CPD client half was dead for that reason. */
-    public ?array $edfHexes = null;
+    public $edfHexes = null;
     /* Walkers of Sigma-957 (Stage 4c): WHICH unit projects the field over each hex - "q,r" =>
        array(shipId => team). The twin of $edfHexes above, built in the same loop, and the ONLY
        thing that can answer "who is draining this ship" once $edfHexes has collapsed its own
@@ -163,7 +163,7 @@ class TacGamedata {
        tells a viewer that SOME enemy field covers a hex, which is all the targeting penalty
        needs, while this names the hull - and a Walker sitting outside anybody's scanner range
        would be announced by its own field's footprint. EdfExposure is the only reader. */
-    public ?array $edfSources = null;
+    public $edfSources = null;
     /* Walkers of Sigma-957 (Stage 7): the hexes an Energy Draining NET contributes - its own hex
        plus every corridor and fill hex EdfNetLinks produced - as a flat list of {q, r}.
 
@@ -831,7 +831,7 @@ class TacGamedata {
     
     }
     
-    public function getSlotsByPlayerId(int $id, $slotid = null): array
+    public function getSlotsByPlayerId(?int $id, $slotid = null): array
     {
         $slots = array();
         foreach ($this->slots as $slot){
@@ -845,7 +845,7 @@ class TacGamedata {
         
     }
 
-	public function getSlotById(int $id): ?PlayerSlot {
+	public function getSlotById(?int $id): ?PlayerSlot{
         
 		foreach ($this->slots as $slot) {
 			if ($slot->slot == $id) return $slot;
@@ -922,7 +922,7 @@ class TacGamedata {
      * @param $id
      * @return BaseShip|null
      */
-    public function getShipById(int $id): ?BaseShip{
+    public function getShipById(?int $id): ?BaseShip{
         
         if (isset($this->shipsById[$id]))
             return $this->shipsById[$id];
@@ -2768,7 +2768,7 @@ if ($ship->Enormous && !($ship instanceof spawnMeteoroid) && !($ship instanceof 
      * ⚠️ Gated by the caller on self::$edfPresent. The empty test here is a second line of
      * defence, not the gate.
      */
-    public function getEdfPenaltyHexes(OffsetCoordinate $fromPos, OffsetCoordinate $toPos, int $shooterTeam): int {
+    public function getEdfPenaltyHexes(OffsetCoordinate $fromPos, OffsetCoordinate $toPos, ?int $shooterTeam): int{
         if (empty($this->edfHexes)) return 0;
         if ($fromPos === null || $toPos === null) return 0;
 

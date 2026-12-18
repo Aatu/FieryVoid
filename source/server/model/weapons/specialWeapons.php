@@ -103,14 +103,14 @@ class PlasmaStream extends Plasma{
 			1 => "Raking"
 		);
 	
-	function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
 		if ( $maxhealth == 0 ) $maxhealth = 9;
 		if ( $powerReq == 0 ) $powerReq = 7;
 		parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
 	}
         
 	
-	public function setSystemDataWindow($turn): void{		
+	public function setSystemDataWindow(int|string $turn): void{		
 		parent::setSystemDataWindow($turn);
 		if (!isset($this->data["Special"])) { //Plasma class covers basic Plasma properties
 			$this->data["Special"] = '';
@@ -152,7 +152,7 @@ class DualPlasmaStream extends PlasmaStream{
 	//only properties differing form single Plasma Stream
 	public $rangeDamagePenalty = 2;	
 	
-	function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
 		if ( $maxhealth == 0 ) $maxhealth = 10;
 		if ( $powerReq == 0 ) $powerReq = 10;
 		parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -310,12 +310,12 @@ class ShockCannon extends Weapon{
 		public $damageType = "Standard"; //(first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
 	    public $weaponClass = "Electromagnetic"; //(first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!
 	
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
 		$this->animationExplosionScale = $this->dynamicScale(0,2);//scale weapon using double damage output - due to additional effects it seems appropriate
         }
 
-        public function setSystemDataWindow($turn): void{
+        public function setSystemDataWindow(int|string $turn): void{
             parent::setSystemDataWindow($turn); 
 				if (!isset($this->data["Special"])) {
 					$this->data["Special"] = '';
@@ -430,11 +430,11 @@ class BurstBeam extends Weapon{
 	public $damageType = "Standard"; //(first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
 	public $weaponClass = "Electromagnetic"; //(first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!
 
-	function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
        
-	public function setSystemDataWindow($turn): void{
+	public function setSystemDataWindow(int|string $turn): void{
 		parent::setSystemDataWindow($turn);
 		if (!isset($this->data["Special"])) {
 			$this->data["Special"] = '';
@@ -562,11 +562,11 @@ class BurstPulseCannon extends Pulse {
         public $fireControl = array(2, 3, 4); // fighters, <=mediums, <=capitals 
 
 
-	function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
        
-	public function setSystemDataWindow($turn): void{
+	public function setSystemDataWindow(int|string $turn): void{
 		parent::setSystemDataWindow($turn);
 		if (!isset($this->data["Special"])) {
 			$this->data["Special"] = '';
@@ -670,12 +670,12 @@ class MediumBurstBeam extends BurstBeam{
 	public $damageType = "Standard"; //(first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
 	public $weaponClass = "Electromagnetic"; //(first letter upcase) weapon class - overrides $this->data["Weapon type"] if set! 
 	
-	function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
 		parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
 	}
 
 	    
-	public function setSystemDataWindow($turn): void{
+	public function setSystemDataWindow(int|string $turn): void{
 		parent::setSystemDataWindow($turn);
 		//specifically override inherited Special - it has a bit different (stronger) effect:
 		      $this->data["Special"] = "Effect depends on system hit:";    
@@ -761,11 +761,11 @@ class HeavyBurstBeam extends BurstBeam{
 	public $rangePenalty = 0.33;
 	public $fireControl = array(2, 4, 5); // fighters, <=mediums, <=capitals 
 
-	function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
 		parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
 	}
 	    
-	public function setSystemDataWindow($turn): void{
+	public function setSystemDataWindow(int|string $turn): void{
 		parent::setSystemDataWindow($turn);
 		//specifically override inherited Special - it has a bit different (stronger) effect:
 		      $this->data["Special"] = "Effect depends on system hit:";    
@@ -831,7 +831,7 @@ class TractorBeam extends ShipSystem{
 	public $name = "tractorBeam";
 	public $displayName = "Tractor Beam";
 	
-	public function setSystemDataWindow($turn): void{
+	public function setSystemDataWindow(int|string $turn): void{
 		  parent::setSystemDataWindow($turn); 
 			if (!isset($this->data["Special"])) {
 				$this->data["Special"] = '';
@@ -841,7 +841,7 @@ class TractorBeam extends ShipSystem{
 		  $this->data["Special"] .= "No in-game effect. Used to move or drag objects without physical contact.";  
 	}	
   
-	function __construct($armour, $maxhealth, $powerReq, $output ){
+	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $output ){
 		parent::__construct($armour, $maxhealth, $powerReq, $output );
 	}
 }
@@ -872,11 +872,11 @@ class ElectroPulseGun extends Weapon{
 	public $damageType = "Standard"; //(first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
 	public $weaponClass = "Electromagnetic"; //(first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!
 
-	function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
 		parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
 	}
 
-	public function setSystemDataWindow($turn): void{
+	public function setSystemDataWindow(int|string $turn): void{
 		parent::setSystemDataWindow($turn);  
 		if (!isset($this->data["Special"])) {
 			$this->data["Special"] = '';
@@ -947,7 +947,7 @@ class StunBeam extends Weapon{
 	public $weaponClass = "Electromagnetic"; //(first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!
 
 	
-	function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
 	    //maxhealth and power reqirement are fixed; left option to override with hand-written values
 		if ( $maxhealth == 0 ){
 			$maxhealth = 6;
@@ -958,7 +958,7 @@ class StunBeam extends Weapon{
 		parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
 	}
 	
-	public function setSystemDataWindow($turn): void{
+	public function setSystemDataWindow(int|string $turn): void{
 		parent::setSystemDataWindow($turn);  
 		$this->data["Special"] = "Deals no damage. Effect depends on system hit, for one turn:";
 		$this->data["Special"] .= "<br> - Weapon, Jammer or Jump Engine: deactivated.";
@@ -1049,7 +1049,7 @@ class CommDisruptor extends Weapon{
             14=>"ReducedRange"
 	);
 	
-    public function setSystemDataWindow($turn): void{
+    public function setSystemDataWindow(int|string $turn): void{
 	      parent::setSystemDataWindow($turn);    
 		if (!isset($this->data["Special"])) {
 			$this->data["Special"] = '';
@@ -1059,7 +1059,7 @@ class CommDisruptor extends Weapon{
 	      $this->data["Special"] .= "Does no damage, but weakens target's Initiative (-1d6) and Sensors/OB (-1d6) rating next turn";  
     }	
     
-	function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
 	    //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ){
                 $maxhealth = 6;
@@ -1148,12 +1148,12 @@ class CommJammer extends Weapon{
             14=>"ReducedRange"
 	);
 	
-    public function setSystemDataWindow($turn): void{
+    public function setSystemDataWindow(int|string $turn): void{
 	      parent::setSystemDataWindow($turn);    
 	      $this->data["Special"] = "Does no damage, but weakens target's Initiative (-1d6) rating next turn.";  
     }	
     
-	function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
 	    //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ){
                 $maxhealth = 4;
@@ -1242,12 +1242,12 @@ class SensorSpear extends Weapon{
             14=>"ReducedRange"
 	);
 	
-    public function setSystemDataWindow($turn): void{
+    public function setSystemDataWindow(int|string $turn): void{
 	      parent::setSystemDataWindow($turn);    
 	      $this->data["Special"] = "Does no damage, but weakens target's Sensors/OB (-1d3) rating next turn.";  
     }	
     
-	function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
 	    //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ){
                 $maxhealth = 6;
@@ -1302,7 +1302,7 @@ class SensorSpike extends SensorSpear{
     public $fireControl = array(-1, 1, 2);
 	
 	
-    public function setSystemDataWindow($turn): void{
+    public function setSystemDataWindow(int|string $turn): void{
 	      parent::setSystemDataWindow($turn);  
 	      $this->data["Special"] = "Does no damage, but weakens target's Sensors/OB (-1d6) rating next turn";  
     }	
@@ -1371,7 +1371,7 @@ class EmBolter extends Weapon{
 	
 	private bool $alreadyResolved = false;
 	
-	    public function setSystemDataWindow($turn): void{
+	    public function setSystemDataWindow(int|string $turn): void{
 		      parent::setSystemDataWindow($turn);  
 		      $this->data["Special"] = "Cooldown period: 2 turns.";  
 		      $this->data["Special"] .= "<br>+1 to all critical rolls made by target this turn.";  
@@ -1401,7 +1401,7 @@ class EmBolter extends Weapon{
 		$this->criticals[] = $crit;
 	} //endof function fire
 		
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc, $aftFacing=false)
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc, $aftFacing=false)
         {
             //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ){
@@ -1548,13 +1548,13 @@ class SparkField extends Weapon implements DefensiveSystem{
         public $maxBoostLevel = 4;
 	
 	public $output = 0;//affected by Spark Curtain
-	public int $baseOutput = 2;//base output WITH Spark Curtain
+	public $baseOutput = 2;//base output WITH Spark Curtain
 	public string $defensiveType = "SparkCurtain"; //needs to be set to recognize as defensive system
       
         public $priority = 2; //should attack very early
 	
         public $loadingtime = 1;
-	public bool $autoFireOnly = true; //this weapon cannot be fired by player
+	public $autoFireOnly = true; //this weapon cannot be fired by player
 	public $doNotIntercept = true; //this weapon is a field, "attacks" are just for technical reason
         
         public $rangePenalty = 0; //no range penalty, but range itself is limited
@@ -1566,8 +1566,8 @@ class SparkField extends Weapon implements DefensiveSystem{
 	public $weaponClass = "Electromagnetic"; //(first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!
     	public $firingModes = array( 1 => "Spark Field"); //just a convenient name for firing mode
 	public $hextarget = true;
-	public int $tohitPenalty = 0;
-	public int $damagePenalty = 0;
+	public int|float|string $tohitPenalty = 0;
+	public int|float|string $damagePenalty = 0;
 	
 	protected array $targetList = array(); //weapon will hit units on this list rather than target from firing order; filled by SparkFieldHandler!
 	private int $damageMod = 0;
@@ -1587,7 +1587,7 @@ class SparkField extends Weapon implements DefensiveSystem{
 	}
 
 	
-	    public function setSystemDataWindow($turn): void{
+	    public function setSystemDataWindow(int|string $turn): void{
 		    $boostlevel = $this->getBoostLevel($turn);
 		    $this->minDamage = 2-$boostlevel;
 		    $this->maxDamage = 7-$boostlevel;
@@ -1613,7 +1613,7 @@ class SparkField extends Weapon implements DefensiveSystem{
 	
 	
 	
-	public function getAoE(int $turn): int{
+	public function getAoE(int|string $turn): int{
 		$boostlevel = $this->getBoostLevel($turn);
 		$aoe = $this->baseOutput +(2*$boostlevel);
 		return $aoe;
@@ -1650,7 +1650,7 @@ class SparkField extends Weapon implements DefensiveSystem{
 		$this->boostlevel = $this->getBoostLevel($turn);
 	}
 	
-        private function getBoostLevel(int $turn): int{
+        private function getBoostLevel(int|string $turn): int{
             $boostLevel = 0;
             foreach ($this->power as $i){
                     if ($i->turn != $turn)
@@ -1702,7 +1702,7 @@ class SparkField extends Weapon implements DefensiveSystem{
 	}
 	
 
-	function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc, $baseOutput = 2, $damageMod = 0, $boostable = true)
+	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc, $baseOutput = 2, $damageMod = 0, $boostable = true)
 	{
 		//maxhealth and power reqirement are fixed; left option to override with hand-written values
 		if ( $maxhealth == 0 ){
@@ -1720,7 +1720,7 @@ class SparkField extends Weapon implements DefensiveSystem{
 	}
 	
 	// ignore armor; advanced armor halves effect (due to weapon being Electromagnetic)
-	public function getSystemArmourBase($target, $system, $gamedata, $fireOrder, $pos = null): int{
+	public function getSystemArmourBase(BaseShip $target, ShipSystem $system, TacGamedata $gamedata, FireOrder $fireOrder, array|OffsetCoordinate|null $pos = null): int{
 		if ($system->advancedArmor){
 			$returnArmour = parent::getSystemArmourBase($target, $system, $gamedata, $fireOrder, $pos);
 			$returnArmour = floor($returnArmour/2);
@@ -1731,7 +1731,7 @@ class SparkField extends Weapon implements DefensiveSystem{
 	}
 	
 
-	public function onConstructed($ship, $turn, $phase): void{
+	public function onConstructed(int|string|BaseShip $ship, int|string $turn, int|TacGamedata $phase): void{
 		parent::onConstructed($ship, $turn, $phase);
 		$this->tohitPenalty = $this->getOutput();
 		$this->damagePenalty = 0;
@@ -1776,7 +1776,7 @@ class SparkField extends Weapon implements DefensiveSystem{
 		$this->maxDamage = 7 + $this->damageMod ;	    
 	}	
 
-	public function stripForJson(){
+	public function stripForJson(): stdClass{
 		$strippedSystem = parent::stripForJson();
 		$strippedSystem->noProjectile = $this->noProjectile;
 		$strippedSystem->baseOutput = $this->baseOutput;																	
@@ -1832,11 +1832,11 @@ class SurgeCannon extends Raking{
 	    public $weaponClass = "Electromagnetic"; //(first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!
 
 	
-	public bool $isCombined = false; //is being combined with other weapon
-	public bool $alreadyConsidered = false; //already considered - either being fired or combined
+	public $isCombined = false; //is being combined with other weapon
+	public $alreadyConsidered = false; //already considered - either being fired or combined
 	
 	
-	    public function setSystemDataWindow($turn): void{
+	    public function setSystemDataWindow(int|string $turn): void{
 		      parent::setSystemDataWindow($turn);  
 		      $this->data["Special"] = "Several Surge Cannons can combine into one shot with more range and damage (and cooldown):";
 		      $this->data["Special"] .= "<br> - 2 SC: 5-23 dmg, -5/hex";
@@ -1929,7 +1929,7 @@ class SurgeCannon extends Raking{
 	}//endof function calculateHitBase
 	
 	
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc, $aftFacing = false)
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc, $aftFacing = false)
         {
             //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ){
@@ -2048,7 +2048,7 @@ class SurgeLaser extends Raking{
 	public $weaponClass = "Laser"; //(first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!
 	
 	
-	public function setSystemDataWindow($turn): void{
+	public function setSystemDataWindow(int|string $turn): void{
 		parent::setSystemDataWindow($turn);  
 		$this->data["Special"] = "Uninterceptable.<br>+2 per rake to critical/dropout rolls on system(s) hit this turn.";  //original rule is more fancy
 		$this->data["Special"] .= "Basic firing mode is 2 shots with FC 20/10/10 (d10+2 dmg), combined 1 shot with FC 10/10/20 (2d10+3 dmg).";  //original rule is more fancy
@@ -2062,7 +2062,7 @@ class SurgeLaser extends Raking{
 	} //endof function onDamagedSystem
 	
 	
-	function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc)
+	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc)
 	{
 		//maxhealth and power reqirement are fixed; left option to override with hand-written values
 		if ( $maxhealth == 0 ){
@@ -2140,7 +2140,7 @@ class LtSurgeBlaster extends LinkedWeapon{
 	public $weaponClass = "Electromagnetic"; 
 	
 	
-	function __construct($startArc, $endArc, $nrOfShots = 2){
+	function __construct(int|array $startArc, int|float $endArc, int|float $nrOfShots = 2){
 		$this->defaultShots = $nrOfShots;
 		$this->shots = $nrOfShots;
 		$this->intercept = $nrOfShots;
@@ -2153,7 +2153,7 @@ class LtSurgeBlaster extends LinkedWeapon{
 		parent::__construct(0, 1, 0, $startArc, $endArc);
 	}
 
-	public function setSystemDataWindow($turn): void{
+	public function setSystemDataWindow(int|string $turn): void{
 		parent::setSystemDataWindow($turn);
 		$this->data["Special"] = "+1 to Crit/Dropout rolls per hit.";
 	}
@@ -2197,7 +2197,7 @@ class EmPulsar extends Pulse{
 
 	public $weaponClass = "Electromagnetic";
 	 
-	function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
 		//maxhealth and power reqirement are fixed; left option to override with hand-written values
 		if ( $maxhealth == 0 ){
 			$maxhealth = 6;
@@ -2208,7 +2208,7 @@ class EmPulsar extends Pulse{
 		parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
 	}
 	 
-	public function setSystemDataWindow($turn): void{
+	public function setSystemDataWindow(int|string $turn): void{
 		parent::setSystemDataWindow($turn);
 		$this->data["Special"] .= "<br>+1 per hit to crit rolls, +2 on dropout rolls.";
 		$this->data["Special"] .= "<br>Cooldown period: 1 turn.";  
@@ -2283,7 +2283,7 @@ class ResonanceGenerator extends Weapon{
 	public $weaponClass = "Electromagnetic"; //(first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!
 
 	
-	function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc, $aftFacing=false)
+	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc, $aftFacing=false)
 	{
 		//maxhealth and power reqirement are fixed; left option to override with hand-written values
 		if ( $maxhealth == 0 ){
@@ -2299,7 +2299,7 @@ class ResonanceGenerator extends Weapon{
 		parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
 	}	
 	
-	public function setSystemDataWindow($turn): void{
+	public function setSystemDataWindow(int|string $turn): void{
 		parent::setSystemDataWindow($turn);  
 		$this->data["Special"] = "Cooldown period: 2 turns.";  
 		$this->data["Special"] .= "<br>Attacks all sections (so a capital ship will sufer 5 attacks, while MCV only 1).";  //MCV should suffer 2, but for technical reasons I opted for going for Section = Structure block		    
@@ -2385,7 +2385,7 @@ class SurgeBlaster extends Weapon{
 	private int $cooldown = 1;
 		
 	
-	public function setSystemDataWindow($turn): void{
+	public function setSystemDataWindow(int|string $turn): void{
 		parent::setSystemDataWindow($turn);  
 		if (!isset($this->data["Special"])) {
 			$this->data["Special"] = '';
@@ -2437,7 +2437,7 @@ class SurgeBlaster extends Weapon{
 	}
 	
 	
-	function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc)
+	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc)
 	{
 		//maxhealth and power reqirement are fixed; left option to override with hand-written values
 		if ( $maxhealth == 0 ){
@@ -2493,13 +2493,13 @@ class RammingAttack extends Weapon{
 	public $weaponClass = "Ramming"; //(first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!
 
 	public bool $isRammingAttack = true;	
-	public bool $designedToRam = false;
+	public int|bool $designedToRam = false;
 	private int $selfDestroy = 0; //will successful attack destroy the ramming ship? Additional damage modifier
-	private int $designDamage = 0;
+	private int|float $designDamage = 0;
 	private int|float $damageModRolled = 0;
 
-	private ?TacGamedata $gamedata = null; //gamedata is needed in places normally unavailable - this variable will be filled before any calculations happen!
-	private $meteorDefence = null; //tally for the swarm order being resolved - see resolveMeteors(); null at any other time
+	private $gamedata = null; //gamedata is needed in places normally unavailable - this variable will be filled before any calculations happen!
+	private ?array $meteorDefence = null; //tally for the swarm order being resolved - see resolveMeteors(); null at any other time
 
 	 protected $possibleCriticals = array(); //shouldn't be hit ever, but if it is, should not suffer any criticals
 	
@@ -2509,14 +2509,14 @@ class RammingAttack extends Weapon{
 		foreach($this->alreadyRammed as $rammedID) if ($rammedID == $targetID) return true;
 		return false;
 	}
-	public function setAlreadyRammed(int $targetID): void{
+	public function setAlreadyRammed(?int $targetID): void{
 		$this->alreadyRammed[] = $targetID;
 	}
 
 	/* RAMMING PROW - the craft this ram struck, for the return damage: a prowed craft returns its own factor (getReturnDamage).
 	   Reset at each fire(), set as the damage lands (FighterFlight::getHitSystem picks it - a prowed one for a ram through the
 	   flight's front). */
-	private ?ShipSystem $struckCraft = null;
+	private $struckCraft = null;
 
 	protected function onDamagedSystem(BaseShip $ship, ShipSystem $system, int|float $damage, int|float $armour, TacGamedata $gamedata, FireOrder $fireOrder): void{
 		if ($system instanceof Fighter) $this->struckCraft = $system;
@@ -2532,7 +2532,7 @@ class RammingAttack extends Weapon{
 		return null;
 	}
 	
-	public function setSystemDataWindow($turn): void{
+	public function setSystemDataWindow(int|string $turn): void{
 		$this->setMinDamage(); //just in case it's not set correctly in the beginning!
 			$this->setMaxDamage();
 		  parent::setSystemDataWindow($turn);  
@@ -2907,7 +2907,7 @@ $newFireOrder->notes = "loc:" . ($orderLocation ?: 1);
 	}//endof getTerrainOccupiedHexes()
 
 	//The same footprint centred on any hex at any hex facing (0-5) - eg. where a drifting field stood before it moved.
-	public static function getTerrainHexesAt(BaseShip $terrain, OffsetCoordinate $centre, int $facing): array{
+	public static function getTerrainHexesAt($terrain, $centre, $facing){
 		$occupiedHexes = array($centre); //Centre hex is always occupied.
 
 		if (property_exists($terrain, 'hexOffsets') && !empty($terrain->hexOffsets)) {
@@ -3238,7 +3238,7 @@ $newFireOrder->notes = "loc:" . ($orderLocation ?: 1);
 	}//end of checkForCollisions()		
 
 
-	private function getTempBearing(OffsetCoordinate $shipPosition, OffsetCoordinate $asteroidPosition, BaseShip $ship, int $facing): int|float{
+	private function getTempBearing(OffsetCoordinate $shipPosition, CubeCoordinate|OffsetCoordinate $asteroidPosition, BaseShip $ship, int $facing): int|float{
 		$relativeBearing = 0;	
 		$oPos = mathlib::hexCoToPixel($shipPosition);//Convert to pixel format		
 		$tPos = mathlib::hexCoToPixel($asteroidPosition); //Convert to pixel format
@@ -3454,7 +3454,7 @@ if($fireOrder->damageclass == 'MeteoroidCollision' || $fireOrder->damageclass ==
 	} //endof function fire
 
 	
-	function __construct($armour, $startArc, $endArc, $designDamage = 0, $fcbonus = 0, $designedToRam = false, $selfDestroy = 0){
+	function __construct(int|array $armour, int|float $startArc, int|float $endArc, int|float $designDamage = 0, $fcbonus = 0, $designedToRam = false, $selfDestroy = 0){
 		//maxhealth and power reqirement are fixed; left option to override with hand-written values
 		$maxhealth = 1;
 		$powerReq = 0;
@@ -3732,7 +3732,7 @@ if($fireOrder->damageclass == 'MeteoroidCollision' || $fireOrder->damageclass ==
 	}//endof defendAgainstMeteor()
 
 	//Overridden rather than beforeDamage alone so the Chameleon mirror pass (Weapon::damage) lands dust the same way on the phantom sheet.
-	protected function damageOneSheet(BaseShip $target, BaseShip $shooter, FireOrder $fireOrder, TacGamedata $gamedata, int|float $damage, bool $forcePrimary = false): void{
+	protected function damageOneSheet(?BaseShip $target, BaseShip $shooter, FireOrder $fireOrder, TacGamedata $gamedata, int|float $damage, bool $forcePrimary = false): void{
 		if ($fireOrder->damageclass != 'DustCollision') {
 			parent::damageOneSheet($target, $shooter, $fireOrder, $gamedata, $damage, $forcePrimary);
 			return;
@@ -3821,14 +3821,14 @@ class LtEMWaveDisruptor extends LinkedWeapon{
 	public $weaponClass = "Electromagnetic"; 
 	
 	
-	function __construct($startArc, $endArc, $nrOfShots = 1){
+	function __construct(int|array $startArc, int|float $endArc, int|float $nrOfShots = 1){
 		$this->defaultShots = $nrOfShots;
 		$this->shots = $nrOfShots;
 		$this->intercept = $nrOfShots *3;
 		parent::__construct(0, 1, 0, $startArc, $endArc);
 	}
 
-	public function setSystemDataWindow($turn): void{
+	public function setSystemDataWindow(int|string $turn): void{
 		parent::setSystemDataWindow($turn);
 		$this->data["Special"] = "No offensive mode.";
 	}
@@ -3869,7 +3869,7 @@ class RadCannon extends Weapon{
 	public $damageType = "Standard"; //(first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
 	public $weaponClass = "Ion"; //(first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!
 		
-	function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc)
+	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc)
 	{
 		//maxhealth and power reqirement are fixed; left option to override with hand-written values
 		if ( $maxhealth == 0 ) $maxhealth = 8;
@@ -3880,7 +3880,7 @@ class RadCannon extends Weapon{
 	}
 	
 	
-	public function setSystemDataWindow($turn): void{
+	public function setSystemDataWindow(int|string $turn): void{
 		parent::setSystemDataWindow($turn);  
 		$this->data["Special"] = "Deals no damage except as below. Automatically hits shields if interposed.";
 		$this->data["Special"] .= "<br>Effect depends on system hit:";
@@ -3897,7 +3897,7 @@ class RadCannon extends Weapon{
 	
 	//don't care about armor whatsover - due to "marking damage boxes destroyed" rather than dealing true damage
 	//due to that ignore Adaptive Armor as well effectively
-	public function getSystemArmourComplete(BaseShip $target, ShipSystem $system, TacGamedata $gamedata, FireOrder $fireOrder, array|OffsetCoordinate|null $pos = null): int{
+	public function getSystemArmourComplete(BaseShip $target, ShipSystem $system, ?TacGamedata $gamedata, FireOrder $fireOrder, array|OffsetCoordinate|null $pos = null): int{
 		return 0;
 	}
 	
@@ -4045,7 +4045,7 @@ class IonFieldGenerator extends Weapon{
 	private static $alreadyAffected = array(); //list of IDs of units already affected in this firing phase - to avoid multiplying effects on overlap
 	
 		
-	public function setSystemDataWindow($turn): void{
+	public function setSystemDataWindow(int|string $turn): void{
 		parent::setSystemDataWindow($turn);  
 		//some effects should originally work for current turn, but it won't work with FV handling of ballistics. Moving everything to next turn.
 		//it's Ion (not EM) weapon with no special remarks regarding advanced races and system - so works normally on AdvArmor/Ancients etc
@@ -4057,7 +4057,7 @@ class IonFieldGenerator extends Weapon{
 		$this->data["Special"] .= "<br>Does not affect bases, mines or OSATs. Overlapping fields are not cumulative.";
 	}	
 	
-	function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc)
+	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc)
 	{
 		//maxhealth and power reqirement are fixed; left option to override with hand-written values
 		if ( $maxhealth == 0 ) $maxhealth = 8;
@@ -4292,10 +4292,10 @@ class VortexDisruptor extends Weapon{
 
 
 	//in pickup play it's essentially a power source - and Shadows don't have all that much use for extra power. Very low repair priority,although maybe above Hangars ;)
-	public int $repairPriority = 2;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
+	public $repairPriority = 2;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
 
 
-	public function setSystemDataWindow($turn): void{
+	public function setSystemDataWindow(int|string $turn): void{
 		parent::setSystemDataWindow($turn);
 		$this->data["Special"] = "Fired into a jump point: an open ENTRANCE (yellow, units leaving) or EXIT (blue, reinforcements arriving), even one still forming.";
 		$this->data["Special"] .= "<br>A hit collapses the jump point at end of turn, destroying anything in transit.";
@@ -4304,7 +4304,7 @@ class VortexDisruptor extends Weapon{
 		$this->data["Special"] .= "<br>A miss has no effect. Cannot be fired while half-phased.";
 	}
 
-	function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc)
+	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc)
 	{
 		//maxhealth and power reqirement are fixed; left option to override with hand-written values
 		if ( $maxhealth == 0 ) $maxhealth = 4;
@@ -4829,7 +4829,7 @@ class ShadowFighterBomb extends Weapon{
 	);
 
 	//Self-repair: a hangar-adjacent system, low priority (matches VortexDisruptor).
-	public int $repairPriority = 2;
+	public $repairPriority = 2;
 
 	//Stage S (multi-bay): which ShadowHangar this bomb serves. A carrier with SEVERAL
 	//arc-keyed bays (shadowRegenBaseBomb) gives each its own bomb; the bomb launches/drains
@@ -4837,7 +4837,7 @@ class ShadowFighterBomb extends Weapon{
 	//(shadowCruiserBomb) — performBombLaunch falls back to the primary ShadowHangar.
 	public ?int $bombHangarIndex = null;
 
-	function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc, $bombHangarIndex = null)
+	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc, $bombHangarIndex = null)
 	{
 		if ( $maxhealth == 0 ) $maxhealth = 4;
 		if ( $powerReq == 0 ) $powerReq = 0; //no power draw — it throws fighters, not energy
@@ -4852,7 +4852,7 @@ class ShadowFighterBomb extends Weapon{
 		return $strippedSystem;
 	}
 
-	public function setSystemDataWindow($turn): void{
+	public function setSystemDataWindow(int|string $turn): void{
 		parent::setSystemDataWindow($turn);
 		$this->data["Special"]  = "Used to launch integrated fighters at a target hex.";
 		$this->data["Special"] .= "<br>Targets a hex within range; fighters deploy there at the carrier's heading and speed next turn.";
@@ -4978,13 +4978,13 @@ class ParticleConcentrator extends Raking{
 	    public $weaponClass = "Particle"; //(first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!
 
 
-	public bool $isCombined = false; //is being combined with other weapon
-	public bool $alreadyConsidered = false; //already considered - either being fired or combined
-	public bool $testRun = false;//testRun = true means hit chance is calculated nominal skipping concentration issues - for subordinate weapon to calculate average hit chance
+	public $isCombined = false; //is being combined with other weapon
+	public $alreadyConsidered = false; //already considered - either being fired or combined
+	public $testRun = false;//testRun = true means hit chance is calculated nominal skipping concentration issues - for subordinate weapon to calculate average hit chance
 	public $presetSubordinates = null; //pre-registered by a further weapon that yielded primary role to this (closest) weapon
 	
 	
-	    public function setSystemDataWindow($turn): void{
+	    public function setSystemDataWindow(int|string $turn): void{
 		      parent::setSystemDataWindow($turn);
 		      $this->data["Special"] = "Concentrators in the same combined mode, at the same section of the same target, merge into one shot automatically.";
 		      $this->data["Special"] .= "<br>Combining ships must be within 1 hex of each other; Concentrators on the same ship can also combine.";
@@ -5220,7 +5220,7 @@ class ParticleConcentrator extends Raking{
 	}
 
 
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc)
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc)
         {
             //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ){
@@ -5291,11 +5291,11 @@ class VorlonDischargeGun extends Weapon{
 	public $weaponClass = "Electromagnetic"; //(first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!
 	
 //	public $multiplied = false; //technical variable
-	public bool $canSplitShots = true; //New method, let's just have shots treated as separate shots! - DK
+	public $canSplitShots = true; //New method, let's just have shots treated as separate shots! - DK
 	public $guns = 4;
 	
 	
-	function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc)
+	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc)
 	{
 		//maxhealth and power reqirement are fixed; left option to override with hand-written values
 		if ( $maxhealth == 0 ){
@@ -5308,7 +5308,7 @@ class VorlonDischargeGun extends Weapon{
 	}
 	
 
-	public function setSystemDataWindow($turn): void{
+	public function setSystemDataWindow(int|string $turn): void{
 		parent::setSystemDataWindow($turn);   
 		if (!isset($this->data["Special"])) {
 			$this->data["Special"] = '';
@@ -5486,7 +5486,7 @@ class VorlonDischargePulsar extends Weapon{
 	
 	public bool $multiplied = false; //technical variable
 	
-	function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc)
+	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc)
 	{
 		//maxhealth and power reqirement are fixed; left option to override with hand-written values
 		if ( $maxhealth == 0 ){
@@ -5498,7 +5498,7 @@ class VorlonDischargePulsar extends Weapon{
 		parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
 	}
 
-	public function setSystemDataWindow($turn): void{
+	public function setSystemDataWindow(int|string $turn): void{
 		parent::setSystemDataWindow($turn);   
 		if (!isset($this->data["Special"])) {
 			$this->data["Special"] = '';
@@ -5589,7 +5589,7 @@ class VorlonDischargePulsar extends Weapon{
 		return $powerIsAvailable;
 	}
 
-		public function stripForJson(){
+		public function stripForJson(): stdClass{
 			$strippedSystem = parent::stripForJson();
 			$strippedSystem->data = $this->data;
 			$strippedSystem->minDamage = $this->minDamage;
@@ -5642,8 +5642,8 @@ class VorlonLightningCannon extends Weapon{
 	*/
 	
 	//technical variables for combined shot
-	public bool $isCombined = false;
-	public bool $alreadyConsidered = false;
+	public $isCombined = false;
+	public $alreadyConsidered = false;
 	
 	public $loadingtime = 1;
 	public $normalload = 2;
@@ -5689,7 +5689,7 @@ class VorlonLightningCannon extends Weapon{
 	public array $rakingArray = array( 1=>10, 2=>10, 3=>15, 4=>20, 5=>15, 6=>20 );
 	
 	
-	function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc, $orientation ) //$orientation is 'L'eft or 'R'ight - regarding graphics
+	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc, $orientation ) //$orientation is 'L'eft or 'R'ight - regarding graphics
 	{
 		//maxhealth and power reqirement are fixed; left option to override with hand-written values
 		if ( $maxhealth == 0 ){
@@ -5704,7 +5704,7 @@ class VorlonLightningCannon extends Weapon{
 	}
 	
 
-	public function setSystemDataWindow($turn): void{
+	public function setSystemDataWindow(int|string $turn): void{
 		parent::setSystemDataWindow($turn);   
 		if (!isset($this->data["Special"])) {
 			$this->data["Special"] = '';
@@ -5934,10 +5934,10 @@ class VorlonLightningGun extends Weapon{
 	public $animationColor = array(195, 235, 195);
 	
 	//technical variables for combined shot
-	public bool $isCombined = false;
-	public bool $alreadyConsidered = false;
+	public $isCombined = false;
+	public $alreadyConsidered = false;
 
-	private ?string $pairing = null;
+	private int|string|null $pairing = null;
 	private ?ShipSystem $mirror= null;
 	
 	public $loadingtime = 1;
@@ -5974,7 +5974,7 @@ class VorlonLightningGun extends Weapon{
 	public $raking = 10;//more in higher modes
 	public array $rakingArray = array( 1=>10, 2=>10, 3=>15, 4=>20, 5=>15, 6=>20 );
 	
-	function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc, $orientation, $pairing ) //$orientation is 'L'eft or 'R'ight - regarding graphics
+	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc, $orientation, $pairing ) //$orientation is 'L'eft or 'R'ight - regarding graphics
 	{
 		$this->pairing = $pairing;
 		$this->displayName = 'Lightning Gun ' . $pairing . ''; 				
@@ -5994,7 +5994,7 @@ class VorlonLightningGun extends Weapon{
              $this->mirror = $mirror;
         }
 
-	public function setSystemDataWindow($turn): void{
+	public function setSystemDataWindow(int|string $turn): void{
 		parent::setSystemDataWindow($turn);   
 		if (!isset($this->data["Special"])) {
 			$this->data["Special"] = '';
@@ -6268,8 +6268,8 @@ class VorlonLightningGun2 extends Weapon{
 	public $animationColor = array(195, 235, 195);
 	
 	//technical variables for combined shot
-	public bool $isCombined = false;
-	public bool $alreadyConsidered = false;
+	public $isCombined = false;
+	public $alreadyConsidered = false;
 	
 	public $loadingtime = 1;
 	public $normalload = 2;
@@ -6277,14 +6277,14 @@ class VorlonLightningGun2 extends Weapon{
 	public $uninterceptable = true; //Lightning Cannon is uninterceptable
 	public $intercept = 4; //intercept rating -4
 
-	public int $repairPriority = 0; // As a mirrored system, this should never be repaired
+	public $repairPriority = 0; // As a mirrored system, this should never be repaired
 	
 		//Should never be targeted or counted for CV.	
 		protected bool $doCountForCombatValue = false;
 		public bool $isPrimaryTargetable = false; //can this system be targeted by called shot if it's on PRIMARY?	
 		public bool $isTargetable = false; //cannot be targeted ever!	
 
-		private ?string $pairing = null;	//Which lightning gun is it paired with?	
+		private int|string|null $pairing = null;	//Which lightning gun is it paired with?	
 		private ?ShipSystem $mirror= null;
 	
 	public $firingMode = 1;	
@@ -6315,7 +6315,7 @@ class VorlonLightningGun2 extends Weapon{
 	public $raking = 10;//more in higher modes
 	public array $rakingArray = array( 1=>10, 2=>10, 3=>15, 4=>20, 5=>15, 6=>20 );
 	
-	function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc, $orientation, $pairing ) //$orientation is 'L'eft or 'R'ight - regarding graphics
+	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc, $orientation, $pairing ) //$orientation is 'L'eft or 'R'ight - regarding graphics
 	{
 		$this->pairing = $pairing;
 		$this->displayName = 'Mirror Lightning Gun ' . $pairing . '';
@@ -6331,7 +6331,7 @@ class VorlonLightningGun2 extends Weapon{
 		$this->addTag('Mirror Lightning Gun'); //needed to properly allocate hits on Vorlon ships, where most of these weapons are used
 	}
 
-	public function setSystemDataWindow($turn): void{
+	public function setSystemDataWindow(int|string $turn): void{
 		parent::setSystemDataWindow($turn);   
 		if (!isset($this->data["Special"])) {
 			$this->data["Special"] = '';
@@ -6573,7 +6573,7 @@ class VorlonLightningGunSplit extends Weapon{
 
 	//Two shots per turn, declared one at a time and each in its own mode - see the class comment.
 	public $guns = 2;
-	public bool $canSplitShots = true;
+	public $canSplitShots = true;
 	//Protected on Weapon and not published by the base stripForJson - see stripForJson below.
 	protected bool $multiModeSplit = true;
 
@@ -6612,7 +6612,7 @@ class VorlonLightningGunSplit extends Weapon{
 	const ROLE_EXCESS = 'excess';           //more shots than the gun has (stale or hand-edited POST)
 	protected array $orderRoles = array(); //order key => ROLE_*; never persisted, never serialised
 
-	function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc, $orientation ) //$orientation is 'L'eft or 'R'ight - regarding graphics
+	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc, $orientation ) //$orientation is 'L'eft or 'R'ight - regarding graphics
 	{
 		//maxhealth and power reqirement are fixed; left option to override with hand-written values
 		if ( $maxhealth == 0 ){
@@ -6626,7 +6626,7 @@ class VorlonLightningGunSplit extends Weapon{
 		$this->addTag('Lightning Gun'); //needed to properly allocate hits on Vorlon ships, where most of these weapons are used
 	}
 
-	public function setSystemDataWindow($turn): void{
+	public function setSystemDataWindow(int|string $turn): void{
 		parent::setSystemDataWindow($turn);
 		if (!isset($this->data["Special"])) {
 			$this->data["Special"] = '';
@@ -6871,7 +6871,7 @@ class VorlonLightningGunSplit extends Weapon{
 		return $powerIsAvailable;
 	}
 
-	public function stripForJson(){
+	public function stripForJson(): stdClass{
 		$strippedSystem = parent::stripForJson();
 		//$multiModeSplit is protected on Weapon and the base stripForJson does not publish it - without
 		//this the client locks the firing-mode selector as soon as the first shot is declared.
@@ -6941,7 +6941,7 @@ class VorlonLightningGunSplit extends Weapon{
 		public $factionAge = 3; //Ancient
 	    
         
-        function __construct($startArc, $endArc,$dual = false){
+        function __construct(int|array $startArc, int|float $endArc,int|float|bool $dual = false){
 			$this->isLinked = false; //shots are separate, not linked! 
 			if($dual){ //dual weapon is extending base weapon by adding third firing mode - combining ALL FOUR shots into one massive blast!
 				$this->firingModes[3] = 'Quad';
@@ -6954,7 +6954,7 @@ class VorlonLightningGunSplit extends Weapon{
         }
 	
 	
-        public function setSystemDataWindow($turn): void{
+        public function setSystemDataWindow(int|string $turn): void{
             parent::setSystemDataWindow($turn);
             $this->data["Special"] = "This weapon is capable of combining basic shots into smaller number of more powerful ones:";
             $this->data["Special"] .= "<br> Single shot: d6+6 damage, -10/hex";
@@ -7056,11 +7056,11 @@ class VorlonDischargeCannon extends Weapon{
 	public $weaponClass = "Electromagnetic"; //(first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!
 	
 	//public $multiplied = false; //technical variable
-	public bool $canSplitShots = true; //New method, let's just have shots treated as separate shots! - DK
+	public $canSplitShots = true; //New method, let's just have shots treated as separate shots! - DK
 	public $guns = 4;
 	
 	
-	function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc)
+	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc)
 	{
 		//maxhealth and power reqirement are fixed; left option to override with hand-written values
 		if ( $maxhealth == 0 ){
@@ -7073,7 +7073,7 @@ class VorlonDischargeCannon extends Weapon{
 	}
 	
 
-	public function setSystemDataWindow($turn): void{
+	public function setSystemDataWindow(int|string $turn): void{
 		parent::setSystemDataWindow($turn);   
 		if (!isset($this->data["Special"])) {
 			$this->data["Special"] = '';
@@ -7232,7 +7232,7 @@ class PsychicField extends Weapon{ //Thirdspace weapons that operates similar to
     public $priority = 2; //should attack very early
 	
     public $loadingtime = 1;
-	public bool $autoFireOnly = true; //this weapon cannot be fired by player
+	public $autoFireOnly = true; //this weapon cannot be fired by player
 	public $doNotIntercept = true; //this weapon is a field, "attacks" are just for technical reason
 
 	public $range = 4;        
@@ -7241,7 +7241,7 @@ class PsychicField extends Weapon{ //Thirdspace weapons that operates similar to
 	
 	public int $boostlevel = 0;
     public bool $canOffLine = true;	
-	public int $repairPriority = 3;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired	
+	public $repairPriority = 3;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired	
 		
 	public $damageType = "Standard"; //(first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
 	public $weaponClass = "Psychic"; //(first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!
@@ -7267,7 +7267,7 @@ class PsychicField extends Weapon{ //Thirdspace weapons that operates similar to
 		$this->targetList = array();
 	}
 
-	    public function setSystemDataWindow($turn): void{
+	    public function setSystemDataWindow(int|string $turn): void{
 		    $boostlevel = $this->getBoostLevel($turn);
 		    $this->minDamage = 1+$boostlevel;
 		    $this->maxDamage = 1+$boostlevel;
@@ -7431,7 +7431,7 @@ class PsychicField extends Weapon{ //Thirdspace weapons that operates similar to
 	} //endof function onDamagedSystem	
 		
 		
-	function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc)
+	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc)
 	{
 		if ( $maxhealth == 0 ){
 			$maxhealth = 20;
@@ -7444,7 +7444,7 @@ class PsychicField extends Weapon{ //Thirdspace weapons that operates similar to
 	}
 	
 
-	public function onConstructed($ship, $turn, $phase): void{
+	public function onConstructed(int|string|BaseShip $ship, int|string $turn, int|TacGamedata $phase): void{
 		parent::onConstructed($ship, $turn, $phase);
 	}
 
@@ -7597,10 +7597,10 @@ class PsychicFieldHandler{
         
     	protected bool $ewBoosted = true;             
         
-		public int $repairPriority = 5;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired            
+		public $repairPriority = 5;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired            
 
 
-        public function setSystemDataWindow($turn): void{
+        public function setSystemDataWindow(int|string $turn): void{
             $boost = $this->getExtraDicebyBoostlevel($turn);            
             parent::setSystemDataWindow($turn);
             if (!isset($this->data["Special"])) {
@@ -7616,7 +7616,7 @@ class PsychicFieldHandler{
             $this->data["Boostlevel"] = $boost;
         }
 
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc)
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc)
         {
             //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ){
@@ -7738,10 +7738,10 @@ class PsionicLance extends Raking{
         
     	protected bool $ewBoosted = true;          
        
-		public int $repairPriority = 5;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired                
+		public $repairPriority = 5;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired                
 
 
-        public function setSystemDataWindow($turn): void{
+        public function setSystemDataWindow(int|string $turn): void{
             $boost = $this->getExtraDicebyBoostlevel($turn);            
             parent::setSystemDataWindow($turn);
             if (!isset($this->data["Special"])) {
@@ -7757,7 +7757,7 @@ class PsionicLance extends Raking{
             $this->data["Boostlevel"] = $boost;
         }
 
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc)
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc)
         {
             //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ){
@@ -7881,15 +7881,15 @@ class PsionicConcentrator extends Weapon{
 	public $damageType = "Standard"; //(first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!   
 	public $weaponClass = "Psychic"; //(first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!    
 	
-	public bool $isCombined = false; //is being combined with other weapon
-	public bool $alreadyConsidered = false; //already considered - either being fired or combined
-	public bool $testRun = false;//testRun = true means hit chance is calculated nominal skipping concentration issues - for subordinate weapon to calculate average hit chance
+	public $isCombined = false; //is being combined with other weapon
+	public $alreadyConsidered = false; //already considered - either being fired or combined
+	public $testRun = false;//testRun = true means hit chance is calculated nominal skipping concentration issues - for subordinate weapon to calculate average hit chance
 	
-	public int $repairPriority = 4;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
-	public bool $canSplitShots = true; //Allows Firing Mode 1 to split shots.
+	public $repairPriority = 4;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
+	public $canSplitShots = true; //Allows Firing Mode 1 to split shots.
 	public array $canSplitShotsArray = array(1=>false, 2=>false, 1=>false, 4=>true, 5=>true); 	
 
-    function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc)
+    function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc)
         {
             //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ){
@@ -7901,7 +7901,7 @@ class PsionicConcentrator extends Weapon{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }	
 	
-	public function setSystemDataWindow($turn): void{
+	public function setSystemDataWindow(int|string $turn): void{
 		      parent::setSystemDataWindow($turn);  
 		      $this->data["Special"] = "Fires 4 shots by default, but can combine these into 1 or 2 powerful, shorter-ranged shot(s)";			      		      		      
 		      $this->data["Special"] .= "<br>Any hits drain -1 Power from Younger Race ships for one turn.";
@@ -8026,13 +8026,13 @@ class PsionicConcentratorLight extends Weapon{
 	public $damageType = "Standard"; //(first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!   
 	public $weaponClass = "Psychic"; //(first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!    
 	
-	public bool $isCombined = false; //is being combined with other weapon
-	public bool $alreadyConsidered = false; //already considered - either being fired or combined
-	public bool $testRun = false;//testRun = true means hit chance is calculated nominal skipping concentration issues - for subordinate weapon to calculate average hit chance
+	public $isCombined = false; //is being combined with other weapon
+	public $alreadyConsidered = false; //already considered - either being fired or combined
+	public $testRun = false;//testRun = true means hit chance is calculated nominal skipping concentration issues - for subordinate weapon to calculate average hit chance
 	
-	public int $repairPriority = 4;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
+	public $repairPriority = 4;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
 
-    function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc)
+    function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc)
         {
             //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ){
@@ -8044,7 +8044,7 @@ class PsionicConcentratorLight extends Weapon{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }	
 	
-	public function setSystemDataWindow($turn): void{
+	public function setSystemDataWindow(int|string $turn): void{
 		      parent::setSystemDataWindow($turn);  
 		      $this->data["Special"] = "Fires alone, or two Concentrators combine for a stronger, shorter-range attack: allocate them in 'Double' mode at the same target.";
 		      $this->data["Special"] .= "<br>If too few are allocated in 'Double' mode, the extra shot fires in Single mode.";
@@ -8447,7 +8447,7 @@ class ProximityLaserLauncher extends Weapon{
         
         public $loadingtime = 3;
         public $raking = 10; 
-		public bool $noLockPenalty = false;	        
+		public $noLockPenalty = false;	        
               
         
         public $weaponClass = "Laser"; 
@@ -8463,13 +8463,13 @@ class ProximityLaserLauncher extends Weapon{
 		//private $launcher = null;   //Variable where paired launcher be assigned.
 		//private $pairing = null;	//Which launcher is it paired with?	    
 		protected bool $hasSpecialLaunchHexCalculation = true; //Weapons like Proximity Laser use a separate launcher system to determine point of shot.         
-		public bool $canSplitShots = true; //Added 
+		public $canSplitShots = true; //Added 
 		public array $startArcArray = array(); 
 		public array $endArcArray = array();	
 		public $range = 30; 
 		
         //function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc, $pairing){
-		function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc, $ammunition = 10){		
+		function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc, $ammunition = 10){		
  			//$this->pairing = $pairing;
 			//$this->displayName = 'Proximity Laser ' . $pairing . ''; 
 			$this->startArcArray[] = $startArc; 
@@ -8480,7 +8480,7 @@ class ProximityLaserLauncher extends Weapon{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-		public function setSystemDataWindow($turn): void{
+		public function setSystemDataWindow(int|string $turn): void{
 			parent::setSystemDataWindow($turn);  
 			$this->data["Special"] = "Target a hex with the Proximity Launcher - the laser fires from there - then target an enemy ship to lock the shot onto it.";
 			$this->data["Special"] .= "<br>Range penalty counts from the targeted hex, not this ship.";
@@ -8589,7 +8589,7 @@ class ProximityLaserLauncher extends Weapon{
 		}
 
     
-        public function stripForJson() {
+        public function stripForJson(): stdClass {
             $strippedSystem = parent::stripForJson();    
             $strippedSystem->ammunition = $this->ammunition;
             $strippedSystem->hasSpecialLaunchHexCalculation = $this->hasSpecialLaunchHexCalculation;                              
@@ -8614,7 +8614,7 @@ class GromeTargetingArray extends Weapon{
 		public $doNotIntercept = true;
 		public $priority = 1;
 	    public $useOEW = false;	
-		public bool $noLockPenalty = false;	        
+		public $noLockPenalty = false;	        
 		
 		public $range = 15;
 		public $loadingtime = 1;	
@@ -8624,7 +8624,7 @@ class GromeTargetingArray extends Weapon{
 		public $animationColor = array(250, 250, 250);
 		
 		public $output = 0;
-		public int|string $outputDisplay = ''; //if not empty - overrides default on-icon display text
+		public $outputDisplay = ''; //if not empty - overrides default on-icon display text
 		public bool $escortArray = false;//Can be marked during firing if Array can support nearby vessels.		
 		public $animationExplosionScale = 0.4; //single hex explosion
 		
@@ -8635,9 +8635,9 @@ class GromeTargetingArray extends Weapon{
 		);
 		protected $autoHit = true;//To show 100% hit chance in front end.
 			
-		public int $repairPriority = 5;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
+		public $repairPriority = 5;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
 	 
-		function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc, $output, $escort, $base)
+		function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc, $output, $escort, $base)
 		{				
 			//Nominal amount of health, should never be hit.
 			if ( $maxhealth == 0 ) $maxhealth = 6;
@@ -8658,7 +8658,7 @@ class GromeTargetingArray extends Weapon{
 			16=>"OutputReduced1"
 	    );
 
-		public function getOutput(): int
+		public function getOutput(): int|float|string
 		{
 			return $this->output;			
 		}
@@ -8668,7 +8668,7 @@ class GromeTargetingArray extends Weapon{
 			$this->haphazardTargeting = true;			
 		}
 		    		
-		public function setSystemDataWindow($turn): void{
+		public function setSystemDataWindow(int|string $turn): void{
 			parent::setSystemDataWindow($turn);      
 			$this->data["Special"] = "Automatically hits, but scores no damage.";
 			$this->data["Special"] .= "<br>All other weapons gain a to-hit bonus against the target from the Array's rating (e.g. rating 2 = +10%).";
@@ -8730,7 +8730,7 @@ class GromeTargetingArray extends Weapon{
 		public function setMinDamage(): void{     $this->minDamage = 0 ;      }
 		public function setMaxDamage(): void{     $this->maxDamage = 0 ;      }
 
-        public function stripForJson() {
+        public function stripForJson(): stdClass {
             $strippedSystem = parent::stripForJson();
             $strippedSystem->autoHit = $this->autoHit;
             /* For the client's hit chance preview (weaponManager.getTargetingArrayBonus, the mirror of
@@ -8760,7 +8760,7 @@ class AegisSensorPod extends Weapon implements SpecialAbility{
 		public $doNotIntercept = true;
 		public $priority = 1;
 	    public $useOEW = false;	
-		public bool $noLockPenalty = false;
+		public $noLockPenalty = false;
 		public $range = 10;		        
 		
 		public $loadingtime = 1;	
@@ -8770,7 +8770,7 @@ class AegisSensorPod extends Weapon implements SpecialAbility{
 		public $animationColor = array(250, 250, 250);
 		
 		public $output = 0;
-		public int|string $outputDisplay = ''; //if not empty - overrides default on-icon display text
+		public $outputDisplay = ''; //if not empty - overrides default on-icon display text
 		
 		public $animationExplosionScale = 0.4; //single hex explosion
 		
@@ -8781,9 +8781,9 @@ class AegisSensorPod extends Weapon implements SpecialAbility{
 		);
 		protected $autoHit = true;//To show 100% hit chance in front end.
 			
-		public int $repairPriority = 5;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
+		public $repairPriority = 5;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
 	 
-		function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc, $output)
+		function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc, $output)
 		{				
 			if ( $maxhealth == 0 ) $maxhealth = 5;
 			if ( $powerReq == 0 ) $powerReq = 2;	
@@ -8800,7 +8800,7 @@ class AegisSensorPod extends Weapon implements SpecialAbility{
 			return $this->specialAbilityValue;
 		}
 		    		
-		public function setSystemDataWindow($turn): void{
+		public function setSystemDataWindow(int|string $turn): void{
 			parent::setSystemDataWindow($turn);      
 			$this->data["Special"] = "<br>Can only target fighters.";
 			$this->data["Special"] .= "Automatically hits, but scores no damage."; 
@@ -8827,7 +8827,7 @@ class AegisSensorPod extends Weapon implements SpecialAbility{
 		public function setMinDamage(): void{     $this->minDamage = 0 ;      }
 		public function setMaxDamage(): void{     $this->maxDamage = 0 ;      }
 
-        public function stripForJson() {
+        public function stripForJson(): stdClass {
             $strippedSystem = parent::stripForJson();    
             $strippedSystem->autoHit = $this->autoHit;
             $strippedSystem->calledShotBonus = $this->calledShotBonus;                         
@@ -8858,7 +8858,7 @@ class TargetingArrayHandler{
 	
 	
 	//compares Output of applicable Targeting Arrays, sorts them, then deducts -1 from output for each subsequent Targeting Array.
-	public static function sortByOutput(array $arraysOnTarget): int{
+	public static function sortByOutput(array $arraysOnTarget): int|float{
 	    // Initialize the adjustedBonus array
 	    $adjustedBonus = array();
 	    // Initialize the rank counter
@@ -8964,18 +8964,18 @@ class PulsarMine extends Weapon{
 	
     public $range = 2;
     public $firingMode = 1;
-    public int $priorityAF = 1;
+    public $priorityAF = 1;
     public $loadingtime = 1;
-	public bool $autoFireOnly = true; //this weapon cannot be fired by player
+	public $autoFireOnly = true; //this weapon cannot be fired by player
 	public bool $preFires = true;
     public $useOEW = false;
-	public bool $noLockPenalty = false;
+	public $noLockPenalty = false;
     public $calledShotMod = 0;
 	public $weaponClass = "Particle";     
     
     public $doNotIntercept = true; 		    		          
     public $uninterceptable = true;
-   	public bool $ignoreJinking = true;//weapon ignores jinking completely.
+   	public $ignoreJinking = true;//weapon ignores jinking completely.
         
     public $rangePenalty = 0; 
     public $fireControl = array(4, null, null); // fighters, <mediums, <capitals 
@@ -8987,7 +8987,7 @@ class PulsarMine extends Weapon{
 	private $alreadyEngaged = array(); //units that were already engaged by this Pulsar Mine this turn	 
 
 	
-	function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
 		if ( $maxhealth == 0 ) $maxhealth = 6;
 		if ( $powerReq == 0 ) $powerReq = 4;
 		parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -9177,7 +9177,7 @@ class PulsarMine extends Weapon{
 	}//End of createFireOrders()	
 
 	
-	public function setSystemDataWindow($turn): void{
+	public function setSystemDataWindow(int|string $turn): void{
 		parent::setSystemDataWindow($turn);
 		$this->data["Special"] = 'Automatically attacks up to 18 enemy fighters who were within 2 hexes of this ship during their Movement Phase (and were in arc)';
 		$this->data["Special"] .= '<br>Attacks are generated after movement but before the Firing Phase.';	
@@ -9235,7 +9235,7 @@ class Marines extends Weapon implements SpecialAbility{
 	public static $boardedThisTurn = array();//Static variable to keep track of Marine actions on current turn (to prevent too many on a ship).
 	public static $clawBoardedThisTurn = array();//Grappling Claw deliveries, kept OUT of the pod cap - see recordClawBoarding().
 
-	function __construct($startArc, $endArc, $damagebonus, $elite){
+	function __construct(int|array $startArc, int|float $endArc, int|float $damagebonus, int|bool $elite){
 		parent::__construct(0, 1, 0, $startArc, $endArc);
 		$this->eliteMarines = $elite;
 	}    
@@ -9244,7 +9244,7 @@ class Marines extends Weapon implements SpecialAbility{
 		return $this->specialAbilityValue;
 	}
 
-	public function setSystemDataWindow($turn): void{
+	public function setSystemDataWindow(int|string $turn): void{
 		parent::setSystemDataWindow($turn);  
 		$this->data["Marine Units"] = $this->ammunition;    
 		$this->data["Special"] = "Can attach to and board an enemy ship in the same hex.";
@@ -9609,7 +9609,7 @@ class Marines extends Weapon implements SpecialAbility{
 	 * the pod model from it and ShipInfo labels it ("Port-Forward" etc.), so there is no
 	 * note-format change and no migration for games in flight.
 	 */
-	public static function isAttachBlocked(BaseShip $target, TacGamedata $gamedata, BaseShip $shooter, int $location, &$reason): bool{
+	public static function isAttachBlocked(BaseShip $target, TacGamedata $gamedata, BaseShip $shooter, ?int $location, &$reason): bool{
 		$reason  = '';
 		$section = Marines::resolveAttachSection($target, $location);
 		$occ     = Marines::getSectionOccupancy($target, $gamedata, $shooter->id);
@@ -10078,7 +10078,7 @@ class Marines extends Weapon implements SpecialAbility{
 	public function setMinDamage(): void{     $this->minDamage = 0;      } //However, keep these values for intercept calculations.
 	public function setMaxDamage(): void{     $this->maxDamage = 0;      }
 
-	public function stripForJson() {
+	public function stripForJson(): stdClass {
 			$strippedSystem = parent::stripForJson();    
 			$strippedSystem->ammunition = $this->ammunition;			
 			$strippedSystem->isBoardingAction = $this->isBoardingAction;                          
@@ -10134,9 +10134,9 @@ class GrapplingClaw extends Weapon implements SpecialAbility{
 	public bool $isBoardingAction = true;//For front end to recalculate hit chance.	
 		
 	public $ammunition = 0; //limited number of Marine contingents.
-	public int $hostShipId = -1; //Tracks if claw is attached to a ship.	
+	public $hostShipId = -1; //Tracks if claw is attached to a ship.	
 	
-	function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc, $ammunition, $elite)
+	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc, $ammunition, $elite)
 	{
 		if ( $maxhealth == 0 ) $maxhealth = 5;
         if ( $powerReq == 0 ) $powerReq = 0;      						
@@ -10150,7 +10150,7 @@ class GrapplingClaw extends Weapon implements SpecialAbility{
 	}
 
 	
-	public function setSystemDataWindow($turn): void{
+	public function setSystemDataWindow(int|string $turn): void{
 		parent::setSystemDataWindow($turn);   
 		$this->data["Marine Units"] = $this->ammunition;    		   
 		$this->data["Special"] = "Can attach to an enemy ship in the same hex and in arc, and deliver Marines.";
@@ -10518,7 +10518,7 @@ class GrapplingClaw extends Weapon implements SpecialAbility{
 		}
 	}
 
-	public function stripForJson() {
+	public function stripForJson(): stdClass {
 			$strippedSystem = parent::stripForJson();    
 			$strippedSystem->ammunition = $this->ammunition;			
 			$strippedSystem->isBoardingAction = $this->isBoardingAction;
@@ -10537,15 +10537,15 @@ class SecondSight extends Weapon{
 	
     public $range = 100;
     public $firingMode = 1;
-    public int $priorityAF = 1;
+    public $priorityAF = 1;
     public $loadingtime = 2;
 	public $hextarget = true;
     public $useOEW = false;
-	public bool $noLockPenalty = false;
+	public $noLockPenalty = false;
     
     public $doNotIntercept = true;
     public $uninterceptable = true;
-   	public bool $ignoreJinking = true;//weapon ignores jinking completely.
+   	public $ignoreJinking = true;//weapon ignores jinking completely.
 	protected bool $hideFireOrdersFromEnemies = true; //psychic activation - invisible to enemies until it resolves (no launch hex/icon)
 
     public $rangePenalty = 0;
@@ -10563,11 +10563,11 @@ class SecondSight extends Weapon{
 	protected $autoHit = true;//To show 100% hit chance in front end.
    	//protected $noTargetHexIcon = true; //For Front End Hex icon display.
 	
-	public bool $autoFireOnly = true; //this weapon cannot manually fire by player at a target, just activated	
+	public $autoFireOnly = true; //this weapon cannot manually fire by player at a target, just activated	
 	
     protected $possibleCriticals = array();	
 	
-	function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
 		if ( $maxhealth == 0 ) $maxhealth = 16;
 		if ( $powerReq == 0 ) $powerReq = 8;
 		parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -10678,7 +10678,7 @@ class SecondSight extends Weapon{
        return $launchPos; 
 	}//endof getFiringHex
 	
-	public function setSystemDataWindow($turn): void{
+	public function setSystemDataWindow(int|string $turn): void{
 		parent::setSystemDataWindow($turn);
 		$this->data["Special"] = 'Fire this weapon by clicking Select during the Firing phase.';
 		$this->data["Special"] .= '<br>Automatically reduces Initiative of ALL enemy units next turn.';		
@@ -10717,11 +10717,11 @@ class ThoughtWave extends Plasma{
 	public $hextarget = true;
 	public $hidetarget  = true;	
     public $useOEW = false;
-	public bool $noLockPenalty = false;
+	public $noLockPenalty = false;
     
     public $doNotIntercept = true;
     public $uninterceptable = true;
-   	public bool $ignoreJinking = true;//weapon ignores jinking completely.
+   	public $ignoreJinking = true;//weapon ignores jinking completely.
 
     public $rangePenalty = 0.33;
     public $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
@@ -10736,10 +10736,10 @@ class ThoughtWave extends Plasma{
 	public bool $noProjectile = true; //Marker for front end to make projectile invisible for weapons that shouldn't have one.
 	
 	public $firingModes = array(1=> "Thought Wave"); 	
-	public bool $autoFireOnly = true; //this weapon cannot manually fire by player at a target, just activated	
+	public $autoFireOnly = true; //this weapon cannot manually fire by player at a target, just activated	
 
 	public $output = 15;//Is actually used as the base hit chance, but can be modified by critical hits.	
-	private ?int $diceRollonTurn = null;	
+	private int|float|null $diceRollonTurn = null;	
    	//protected $noTargetHexIcon = true; //For Front End Hex icon display.	
 
 
@@ -10747,7 +10747,7 @@ class ThoughtWave extends Plasma{
 	    21=>array("OutputReduced1", "OutputReduced1", "OutputReduced1", "OutputReduced1", "OutputReduced1")
     );
 	
-	function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc, $output){
+	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc, $output){
 		if ( $maxhealth == 0 ) $maxhealth = 9;
 		if ( $powerReq == 0 ) $powerReq = 8;
 		parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc, $output);
@@ -10907,7 +10907,7 @@ class ThoughtWave extends Plasma{
         return $damage;
     }
 	
-	public function setSystemDataWindow($turn): void{
+	public function setSystemDataWindow(int|string $turn): void{
 		parent::setSystemDataWindow($turn);
 		$this->data["Damage"] = 'Special';	
 		$this->data["Special"] = 'Fire by clicking Select in Initial Orders. The wave starts from the firing ship\'s starting location (as with ballistic weapons).';
@@ -10940,15 +10940,15 @@ class PlanetCrackerBeam extends Weapon{
 	
     public $range = 4;
     public $firingMode = 1;
-    public int $priorityAF = 1;
+    public $priorityAF = 1;
     public $loadingtime = 1000;
 	//public $hextarget = true;
     public $useOEW = false;
-	public bool $noLockPenalty = false;
+	public $noLockPenalty = false;
     
     public $doNotIntercept = true;
     public $uninterceptable = true;
-   	public bool $ignoreJinking = true;//weapon ignores jinking completely.
+   	public $ignoreJinking = true;//weapon ignores jinking completely.
 	protected bool $hideFireOrdersFromEnemies = true; //psychic activation - invisible to enemies until it resolves (no launch hex/icon)
 
     public $rangePenalty = 0;
@@ -10966,15 +10966,15 @@ class PlanetCrackerBeam extends Weapon{
 	protected $autoHit = true;//To show 100% hit chance in front end.
    	//protected $noTargetHexIcon = true; //For Front End Hex icon display.
 	
-	public bool $autoFireOnly = true; //this weapon cannot manually fire by player at a target, just activated	
+	public $autoFireOnly = true; //this weapon cannot manually fire by player at a target, just activated	
 	
     protected $possibleCriticals = array();	
 	protected bool $shootsStraight = true; //Denotes for Front End to use Line Arcs, not circles.
 	protected bool $specialArcs = true;	//Denotes for Front End to redirect to weapon specific function to get arcs.			
-	public int $repairPriority = 8;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
+	public $repairPriority = 8;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
     public bool $ignoresLoS = true;	
 	
-	function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
 		if ( $maxhealth == 0 ) $maxhealth = 110;
 		if ( $powerReq == 0 ) $powerReq = 0;
 		parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -11134,7 +11134,7 @@ class PlanetCrackerBeam extends Weapon{
 		parent::fire($gamedata, $fireOrder); //auto-hits on needed = 100, then allocates getDamage() as normal
 	}
 	
-	public function setSystemDataWindow($turn): void{
+	public function setSystemDataWindow(int|string $turn): void{
 		parent::setSystemDataWindow($turn);
 		$this->data["Special"] = 'Fire this weapon by clicking on icon and selecting Fire during the Firing phase.';
 		$this->data["Special"] .= '<br>Automatically destroys any unit in the four hexes directly in front of ship.';		
@@ -11144,7 +11144,7 @@ class PlanetCrackerBeam extends Weapon{
     public function setMinDamage(): void{     $this->minDamage = 10000 ;      }
     public function setMaxDamage(): void{     $this->maxDamage = 10000 ;      }
     
-    public function stripForJson() {
+    public function stripForJson(): stdClass {
         $strippedSystem = parent::stripForJson();    
         $strippedSystem->shootsStraight = $this->shootsStraight;
         $strippedSystem->specialArcs = $this->specialArcs;
@@ -11177,12 +11177,12 @@ class NeutronBurst extends Weapon {
     // Tracks turns on which structure power loss has already been applied
     public array $structurePowerLossApplied = array();
 
-    function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc) {
+    function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc) {
         parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         $this->animationExplosionScale = $this->dynamicScale(0, 2);
     }
 
-    public function setSystemDataWindow($turn): void {
+    public function setSystemDataWindow(int|string $turn): void{
         parent::setSystemDataWindow($turn);
         $this->data["Special"]  = "Electromagnetic, Raking. Primordial - unaffected by advanced armor or EM resistance.";
         $this->data["Special"] .= "<br>Effect by system hit (needs at least 1 point of damage):";
@@ -11194,7 +11194,7 @@ class NeutronBurst extends Weapon {
         $this->data["Special"] .= "<br>Shadow Association vessels: all effects apply even if the damage is fully absorbed.";
     }
 
-    public function getDamage($fireOrder): int|float  { return Dice::d(10, 4) + 8; }
+    public function getDamage($fireOrder): int|float{ return Dice::d(10, 4) + 8; }
     public function setMinDamage(): void         { $this->minDamage = 12; }
     public function setMaxDamage(): void         { $this->maxDamage = 48; }
 
@@ -11412,13 +11412,13 @@ class SingularityMine extends AoE {
         2 => "Anti-Clockwise"
     );
 
-    function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc) {
+    function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc) {
         if ($maxhealth == 0) $maxhealth = 28;
         if ($powerReq  == 0) $powerReq  = 16;
         parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
     }
 
-    public function setSystemDataWindow($turn): void {
+    public function setSystemDataWindow(int|string $turn): void{
         parent::setSystemDataWindow($turn);
         $this->data["Special"]  = "Primordial Gravitic weapon. Ballistic hex-targeted mine.";
         $this->data["Special"] .= "<br>On detonation: all enemy units within 10 hexes take gravitic Flash damage = Ramming Factor / (5 x Range). Minimum range 1.";
@@ -11606,7 +11606,7 @@ class SingularityRammingAttack extends RammingAttack {
     /* Kept in the ShipSystem shape spawnSingularity calls it with - (0, 1, 0, 0, 360). RammingAttack's own constructor is
        ($armour, $startArc, $endArc, $designDamage, $fcbonus) and fixes maxhealth 1 / power 0 itself, so only the arc goes
        on: passing all five gave an arc of 1 -> 0 and +360 fire control. */
-    function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc) {
+    function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, $endArc) {
         parent::__construct($armour, $startArc, $endArc);
         $this->autoFireOnly = true; //immobile terrain: its collisions only - it never rams an Enormous unit in its hex itself
     }
@@ -11649,7 +11649,7 @@ public function calculateHitBase($gamedata, $fireOrder): void {
     // applyEntryTable: static so it can be called from SingularityMine::fire()
     // for range-0 detonation hits.
     // -------------------------------------------------------------------------
-    public static function applyEntryTable(BaseShip $target, BaseShip $shooter, FireOrder $fireOrder, OffsetCoordinate $singularityHex, TacGamedata $gamedata, $weapon = null): void {
+    public static function applyEntryTable(BaseShip $target, BaseShip $shooter, FireOrder $fireOrder, OffsetCoordinate $singularityHex, TacGamedata $gamedata, ?ShipSystem $weapon = null): void {
         $lastMove = $target->getLastMovement();
         $speed    = $lastMove ? $lastMove->speed : 0;
 
@@ -11778,7 +11778,7 @@ class SingularityCore extends ShipSystem {
        Private, so it never reaches the wire (ShipSystem::stripForJson is a whitelist anyway). */
     private bool $edfDampened = false;
 
-    function __construct($armour, $maxhealth, $powerReq, $startArc = 0) {
+    function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc = 0) {
         parent::__construct($armour, $maxhealth, $powerReq, $startArc);
     }
 
@@ -11967,8 +11967,8 @@ $rammingSystem->fireOrders[] = $fireOrder;
 class spawnSingularity extends Terrain {
 
     public $terrainCollisionType = 'SingularityCollision';
-    public $Enormous    = true;
-    public $mine        = true;
+    public bool $Enormous    = true;
+    public bool $mine        = true;
     public string $weaponClass = "Gravitic";
 
     function __construct($id, $userid, $name, $slot) {
@@ -12057,12 +12057,12 @@ class GravityWellRammingAttack extends RammingAttack {
     public $damageType  = "Standard";
     public $weaponClass = "Gravitic";
 
-    function __construct($armour, $startArc, $endArc, $designDamage = 0, $fcbonus = 0){
+    function __construct(int|array $armour, int|float $startArc, int|float $endArc, int|float $designDamage = 0, $fcbonus = 0){
         parent::__construct($armour, $startArc, $endArc, $designDamage, $fcbonus);
         $this->autoFireOnly = true; //immobile: it never rams anything itself
     }
 
-    public function setSystemDataWindow($turn): void{
+    public function setSystemDataWindow(int|string $turn): void{
         parent::setSystemDataWindow($turn);
         $this->data["Special"] = "Any unit that enters this hex is destroyed - by its own movement or pulled in.";
     }
@@ -12171,11 +12171,11 @@ class SpatialCutter extends Weapon {
 
 	public $factionAge = 4; //Primordial
 
-    function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc) {
+    function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc) {
         parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
     }
 
-    public function setSystemDataWindow($turn): void {
+    public function setSystemDataWindow(int|string $turn): void{
         parent::setSystemDataWindow($turn);
         $this->data["Special"] = "Gravitic class weapon. Raking 15. Requires lock-on to fire.";
         $this->data["Special"] .= "<br>Uninterceptable. Can intercept uninterceptable weapons.";
@@ -12184,7 +12184,7 @@ class SpatialCutter extends Weapon {
         $this->data["Special"] .= "<br>Units without advanced armor take double waveform damage.";
     }
 
-    public function getDamage($fireOrder): int|float {
+    public function getDamage($fireOrder): int|float{
         return Dice::d(10, 8) + 20;
     }
 
@@ -12369,9 +12369,9 @@ class SpatialCutter extends Weapon {
 class spawnHyperspaceWaveform extends Terrain {
 
     public $terrainCollisionType = 'WaveformCollision';
-    public $Enormous  = true;
+    public bool $Enormous  = true;
     public $spawnTurn = 0;
-	public bool $updated   = false;
+	public $updated   = false;
 
 	public string $weaponClass = "Gravitic";
 
@@ -12468,13 +12468,13 @@ class AsteroidSalvo extends AoE {
 
     public $firingModes = array(1 => "Asteroid Salvo");
 
-    function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc) {
+    function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc) {
         if ($maxhealth == 0) $maxhealth = 30;
         if ($powerReq == 0) $powerReq = 10;
         parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
     }
 
-    public function setSystemDataWindow($turn): void {
+    public function setSystemDataWindow(int|string $turn): void{
         parent::setSystemDataWindow($turn);
         //replaces the inherited AoE text: its single "nearby hexes" figure does not fit this weapon's 50/20/10
         $this->data["Special"]  = "Ballistic weapon targeted on a hex, not a unit.";
@@ -12889,13 +12889,13 @@ class HyperplasmaStream extends Plasma{
 			1 => "Raking"
 		);
 	
-	function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
 		if ( $maxhealth == 0 ) $maxhealth = 12;
 		if ( $powerReq == 0 ) $powerReq = 7;
 		parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
 	}
 	
-	public function setSystemDataWindow($turn): void{		
+	public function setSystemDataWindow(int|string $turn): void{		
 		parent::setSystemDataWindow($turn);
 		if (!isset($this->data["Special"])) { //Plasma class covers basic Plasma properties
 			$this->data["Special"] = '';
@@ -13082,7 +13082,7 @@ class LightningArray extends Weapon {
 
     /* What the CLIENT just asked for, on a POST-side ship only: 1, 0 or null for "said nothing".
        Transient - never persisted, never serialised, and meaningless on a loaded ship. */
-    protected $wideBeamRequested = null;
+    protected ?int $wideBeamRequested = null;
 
     public $loadingtime  = 1;                //unconfirmed
     public $priority     = 6;                //unconfirmed
@@ -13103,9 +13103,9 @@ class LightningArray extends Weapon {
        ⚠️ $guns here is only the UNFIRED value, used before anything is declared and by the fleet
        builder. beforeFiringOrderResolution REWRITES it every turn for the intercept accounting -
        see the class comment - so do not read this literal anywhere that matters. */
-    public bool $canSplitShots     = true;
+    public $canSplitShots     = true;
     public $guns              = 4;           //one per discharge, before anything is spent
-    public int $maxVariableShots  = 4;
+    public $maxVariableShots  = 4;
     /* Shots may be declared in BOTH modes in the same turn: fuse a couple of combined shots, switch
        to Single Shots and pepper a flight with the rest, switch back. Without this the firing-mode
        selector locks the moment the first order is declared (weaponManager.onModeClicked and
@@ -13120,7 +13120,7 @@ class LightningArray extends Weapon {
        generic formulae - the server always calls its own overrides regardless. Combined fire moves
        BOTH the fire control and the range penalty, so both hooks are needed or the player's
        predicted hit chance disagrees with the dice. */
-    public bool $specialHitChanceCalculation = true;
+    public $specialHitChanceCalculation = true;
     public $specialRangeCalculation     = true;
 
     /* Discharges available per turn. LightningArray's is flat; MediumLightningArray
@@ -13173,9 +13173,9 @@ class LightningArray extends Weapon {
        calculateRangePenalty() is handed nothing but a distance - and the parent calls it up to three
        times per shot (the base penalty, then the no-lock and jammer variants) - so the fused count
        has to reach it out of band. Always cleared in a finally; never persisted, never serialised. */
-    protected $activeCombinedCount = null;
+    protected ?int $activeCombinedCount = null;
 
-    function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+    function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
         if ($maxhealth == 0) $maxhealth = 40;
         if ($powerReq  == 0) $powerReq  = 16;
         parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -13342,7 +13342,7 @@ class LightningArray extends Weapon {
     /* Highest fused count the damage/FC tables actually describe. Guards against a control sheet
        whose pool is raised without the tables being extended: a shot is never resolved against a
        row that does not exist. */
-    protected function getMaxTabledCount(): int{
+    protected function getMaxTabledCount(): int|array{
         $keys = array_keys($this->combinedDamageArray);
         return empty($keys) ? 1 : max($keys);
     }
@@ -13577,7 +13577,7 @@ class LightningArray extends Weapon {
         return $this->rangePenalty;
     }
 
-    public function setSystemDataWindow($turn): void{
+    public function setSystemDataWindow(int|string $turn): void{
         parent::setSystemDataWindow($turn);
         if (!isset($this->data["Special"])) {
             $this->data["Special"] = '';
@@ -13662,7 +13662,7 @@ class LightningArray extends Weapon {
        they have to be re-published per instance or the client keeps showing the blueprint values -
        the same reason LaserAccelerator overrides this. Everything named here is a value the client
        re-reads from the live system, so ShipCompactor stripping it at its default is harmless. */
-    public function stripForJson(){
+    public function stripForJson(): stdClass{
         $strippedSystem = parent::stripForJson();
         $strippedSystem->data           = $this->data;
         $strippedSystem->minDamage      = $this->minDamage;
@@ -13717,7 +13717,7 @@ class MediumLightningArray extends LightningArray {
        run - the fleet builder shows the full pool, because getDischargePool() returns $normalload
        in the lobby phase. */
     public $guns             = 1;
-    public int $maxVariableShots = 2;
+    public $maxVariableShots = 2;
 	public $intercept = 4;
 
     /* Lighter than the full Array at every charge level. Only TWO rows - its pool never exceeds 2. */
@@ -13738,7 +13738,7 @@ class MediumLightningArray extends LightningArray {
         2 => 0.25,  // -1 per 4 hexes
     );
 
-    function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+    function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
         if ($maxhealth == 0) $maxhealth = 24;
         if ($powerReq  == 0) $powerReq  = 12;
         parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -13780,7 +13780,7 @@ class MediumLightningArray extends LightningArray {
         );
     }
 
-    public function setSystemDataWindow($turn): void{
+    public function setSystemDataWindow(int|string $turn): void{
         parent::setSystemDataWindow($turn);
         $this->data["Special"] .= "<br>Accelerator: gains one discharge per turn charged, up to "
                                . $this->normalload . ". Cannot combine its discharges until it has"
@@ -13895,7 +13895,7 @@ class SensorChargeTransceiver extends Weapon {
     public $range        = 0;
 
     public $hextarget     = true;
-    public bool $canSplitShots = true;            //D2: routes each click through doMultipleHexFireOrders
+    public $canSplitShots = true;            //D2: routes each click through doMultipleHexFireOrders
     /* The aim point is a COURSE, and a course drawn on the enemy's map a phase early would hand
        them every hex the charge is about to cross. TacGamedata::hideSystemFireOrders blanks x/y on
        a hidetarget order for anyone not on the shooter's team, for the turn it is declared on. */
@@ -13913,7 +13913,7 @@ class SensorChargeTransceiver extends Weapon {
 
     public $guns         = 1;
     public $defaultShots = 1;
-    public int $maxVariableShots = 5;            //client hint: the manoeuvres plus the free first leg
+    public $maxVariableShots = 5;            //client hint: the manoeuvres plus the free first leg
     public $firingModes  = array(1 => "Sensor Charge");
     public bool $hideFiringModeSelector = true;   //one mode; the selector would be a dead control
 
@@ -13959,7 +13959,7 @@ class SensorChargeTransceiver extends Weapon {
        about the course changes what it is carrying when it gets there. */
     protected int|array $damageDice = 6;
 
-    function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+    function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
         if ($maxhealth == 0) $maxhealth = 8;   //"Health 8"
         if ($powerReq  == 0) $powerReq  = 5;   //"Power 5"
         parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -14059,7 +14059,7 @@ class SensorChargeTransceiver extends Weapon {
      *   receiver / receiverSystem   - the friendly ship and transceiver the charge reached, or null
      *   ready      - was this weapon loaded at all
      */
-    public function getChargeOutcome(TacGamedata $gamedata, int $turn){
+    public function getChargeOutcome(TacGamedata $gamedata, int $turn): ?array{
         $orders = $this->getWaypointOrders($turn);
         if (empty($orders)) return null;
 
@@ -14491,7 +14491,7 @@ class SensorChargeTransceiver extends Weapon {
 
     /* ------------------------------------------------------------------ display --------------- */
 
-    public function setSystemDataWindow($turn): void{
+    public function setSystemDataWindow(int|string $turn): void{
         parent::setSystemDataWindow($turn);
         if (!isset($this->data["Special"])) {
             $this->data["Special"] = '';
@@ -14538,7 +14538,7 @@ class SensorChargeTransceiver extends Weapon {
        is exactly the set of hexes a charge flying along hex axes can launch onto - and it is
        clipped to the mount's arc, so a 300..60 transceiver draws its three arms and no more.
        Both are protected on Weapon and reach the client only by being named here. */
-    public function stripForJson(){
+    public function stripForJson(): stdClass{
         $strippedSystem = parent::stripForJson();
 
         $strippedSystem->data            = $this->data;
@@ -14588,11 +14588,11 @@ class SensorChargeTransceiver extends Weapon {
             $this->flightExclusionCancelled[$fireOrder->id] = $reason;
         }
 
-        function __construct($startArc, $endArc){
+        function __construct(int|array $startArc, int|float $endArc){
             parent::__construct(0, 1, 0, $startArc, $endArc);
         }
 
-        public function setSystemDataWindow($turn): void{
+        public function setSystemDataWindow(int|string $turn): void{
             parent::setSystemDataWindow($turn);
             if (!isset($this->data["Special"])) {
                 $this->data["Special"] = '';
@@ -14774,7 +14774,7 @@ class MedLightningArrayFtr extends Weapon {
     const ROLE_PRIMARY     = '=primary';
     const ROLE_SUBORDINATE = '=subordinate';
 
-    function __construct($startArc, $endArc){
+    function __construct(int|array $startArc, int|float $endArc){
         parent::__construct(0, 1, 0, $startArc, $endArc);
     }
 
@@ -15049,7 +15049,7 @@ class MedLightningArrayFtr extends Weapon {
         parent::fire($gamedata, $fireOrder);
     }
 
-    public function setSystemDataWindow($turn): void{
+    public function setSystemDataWindow(int|string $turn): void{
         parent::setSystemDataWindow($turn);
         if (!isset($this->data["Special"])) {
             $this->data["Special"] = '';

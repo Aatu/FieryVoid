@@ -27,7 +27,7 @@ class IonBolt extends Weapon{
     public $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
     public $weaponClass = "Ion"; //MANDATORY (first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!
 
-    function __construct($startArc, $endArc){
+    function __construct(int|array $startArc, int|float $endArc){
         parent::__construct(0, 1, 0, $startArc, $endArc);
 
     }    
@@ -66,7 +66,7 @@ class IonCannon extends Raking{
 
         public $firingModes = array( 1 => "Raking");  
     
-    function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc)
+    function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc)
     {
         parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
     }
@@ -103,7 +103,7 @@ class ImprovedIonCannon extends Raking{
 
         public $firingModes = array( 1 => "Raking");
     
-    function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc)
+    function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc)
     {
         parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
     }
@@ -141,7 +141,7 @@ class ImprovedIonCannon extends Raking{
         public $damageType = "Standard"; 
         public $weaponClass = "Ion"; 
         
-        function __construct($startArc, $endArc, $nrOfShots = 2){
+        function __construct(int|array $startArc, int|float $endArc, int|float $nrOfShots = 2){
             $this->defaultShots = $nrOfShots;
             $this->shots = $nrOfShots;
             //$this->intercept = $nrOfShots; //Lasers cannot intercept!
@@ -155,7 +155,7 @@ class ImprovedIonCannon extends Raking{
             parent::__construct(0, 1, 0, $startArc, $endArc);
         }
         
-        public function setSystemDataWindow($turn): void{
+        public function setSystemDataWindow(int|string $turn): void{
             parent::setSystemDataWindow($turn);
             if (!isset($this->data["Special"])) {
                 $this->data["Special"] = '';
@@ -200,7 +200,7 @@ class ImprovedIonCannon extends Raking{
         public $damageType = "Standard"; 
         public $weaponClass = "Ion"; 
         
-        function __construct($startArc, $endArc, $nrOfShots = 2){
+        function __construct(int|array $startArc, int|float $endArc, int|float $nrOfShots = 2){
             $this->defaultShots = $nrOfShots;
             $this->shots = $nrOfShots;
             //$this->intercept = $nrOfShots; //Lasers cannot intercept!
@@ -214,7 +214,7 @@ class ImprovedIonCannon extends Raking{
             parent::__construct(0, 1, 0, $startArc, $endArc);
         }
         
-        public function setSystemDataWindow($turn): void{
+        public function setSystemDataWindow(int|string $turn): void{
             parent::setSystemDataWindow($turn);
             if (!isset($this->data["Special"])) {
                 $this->data["Special"] = '';
@@ -253,14 +253,14 @@ class ImprovedIonCannon extends Raking{
         public $damageType = "Raking"; 
         public $weaponClass = "Ion"; 
     
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
             //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ) $maxhealth = 6;
             if ( $powerReq == 0 ) $powerReq = 4;
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-        public function setSystemDataWindow($turn): void{
+        public function setSystemDataWindow(int|string $turn): void{
             parent::setSystemDataWindow($turn);
             /* Laser class itself marks Uninterceptable
             if (!isset($this->data["Special"])) {
@@ -303,7 +303,7 @@ class ImprovedIonCannon extends Raking{
         public $weaponClass = "Ion"; 
         
         public $fireControl = array(2, 2, 2); // fighters, <mediums, <capitals
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+        function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, $endArc){
             //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ) $maxhealth = 4;
             if ( $powerReq == 0 ) $powerReq = 4;

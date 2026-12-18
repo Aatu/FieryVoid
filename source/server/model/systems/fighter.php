@@ -1,29 +1,29 @@
 <?php
 	class Fighter extends ShipSystem{
 		public ?int $flightid = null;
-		public ?int $location = 0;
+		public $location = 0;
 		public $id, $armour, $maxhealth, $powerReq, $output, $name, $displayName;
 		public $damage = array();
-		public int $outputMod = 0;
+		public int|float $outputMod = 0;
 		public $boostable = false;
-		public array $power = array();
-		public array $data = array();
+		public $power = array();
+		public $data = array();
 		public array $critData = array();
 		public bool $fighter = true;
 		public array $systems = array();
-		protected $adaptiveArmorController = null; //Adaptive Armor Controller object (if present) - would be individual one for every fighter
+		protected ?ShipSystem $adaptiveArmorController = null; //Adaptive Armor Controller object (if present) - would be individual one for every fighter
 
 		//Hangar Ops Stage 17: transient per-turn gate for FighterMissileRack::whileDocked.
 		//Stamped to the current turn when one of this fighter's legacy ballistic
 		//launchers restocks, read by sibling launchers' whileDocked to early-return
 		//(enforces 1 missile per fighter per turn). Not persisted — fresh objects
 		//each turn-load have this null, which is the desired reset behaviour.
-		public $missileRackReloadedTurn = null;
+		public ?int $missileRackReloadedTurn = null;
 		//Stage 17 ext: parallel transient gate for Marines::whileDocked.
 		//Stamped when a Marines weapon on this fighter restocks, read by
 		//sibling Marines weapons to enforce 1 marine per fighter per turn.
 		//Same reset-on-load semantics as missileRackReloadedTurn.
-		public $marinesReloadedTurn = null;
+		public ?int $marinesReloadedTurn = null;
 
 		//HK Jamming: replay-deterministic disruption roll. On the live Fire Phase
 		//advance HkJamming rolls a d20 once per flight and persists it as a
@@ -69,7 +69,7 @@
 		public array $criticals = array();
 		
 		
-		function __construct(int|string|array $name, int|float|array $armour, int|float $maxhealth, int $flight){
+		function __construct(int|string|array|null $name, int|float|array $armour, int|float $maxhealth, int $flight){
 			parent::__construct($armour, $maxhealth, 0, 0 );
 
                     $this->name = $name;
@@ -91,7 +91,7 @@
 		   Private, like the other two: nothing here reaches the client (BaseShip already sends the
 		   finished combatValue) and a public property would be written into every fighter of every
 		   static blueprint. */
-		private int $preJumpValue = 0;
+		private $preJumpValue = 0;
 
 		public function getCVBeforeJump(){
 			return $this->preJumpValue;
@@ -225,7 +225,7 @@
 			return $this->getAdaptiveArmorController();
 		}
 		
-        public function getSystemById(int $id): ?ShipSystem{
+        public function getSystemById(?int $id): ?ShipSystem{
             foreach ($this->systems as $system){
                 if ($system->id == $id){
                     return $system;
@@ -257,7 +257,7 @@
 				return true;
         }
 
-        public function isDestroyed(int|string|bool $turn = false): bool{
+        public function isDestroyed($turn = false): bool{
             if ($this->isDisengaged($turn))
                 return true;
             if ($this->isDocked($turn))
@@ -290,7 +290,7 @@ public function setSystemDataWindow(int|string $turn): void{
     }
 }
 		
-		public function onConstructed(BaseShip $ship, int|string $turn, int $phase): void{
+		public function onConstructed(int|string|BaseShip $ship, int|string $turn, int|TacGamedata $phase): void{
 			parent::onConstructed($ship, $turn, $phase);	
 			foreach ($this->systems as $system){
 				$system->onConstructed($ship, $turn, $phase);

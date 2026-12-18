@@ -366,7 +366,7 @@
          *   (the start hex alone would test a breaching pod where its host STARTED, where the old
          *   end-of-move check tested it where the host ended). The line follows the row's heading
          *   when that reaches it, and is the straight hex line otherwise. */
-        public static function getHexesEnteredFrom(OffsetCoordinate $start, array $rows, string $turn): array{
+        public static function getHexesEnteredFrom(OffsetCoordinate $start, array $rows, int|string $turn): array{
             if (!($start instanceof OffsetCoordinate)) return array();
 
             $hexes = array($start);
@@ -494,7 +494,7 @@
          */
 
         /* This turn's jump-out order in $movement, or null. */
-        public static function getJumpOutOrder(array $movement, string $turn){
+        public static function getJumpOutOrder(array $movement, int|string $turn){
             if (!is_array($movement)) return null;
 
             foreach ($movement as $move){

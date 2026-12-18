@@ -29,14 +29,14 @@ class AIView
     /** @var TacGamedata */
     public ?TacGamedata $gamedata = null;
     public ?int $botId = null;
-    public ?int $team = null;
-    public ?int $turn = null;
+    public $team = null;
+    public $turn = null;
     /* Which weapons are being aimed: ballistic ones in Initial Orders (stage T4 - the page takes
        a ballistic launch in that phase and no other), direct fire in every other phase. */
     public bool $ballistics = false;
 
     private ?array $blocked = null;             //blockedHexes, or an empty array
-    private array $shots = array();     //cache: "shooter:weapon:mode:target" => shot or false
+    private $shots = array();     //cache: "shooter:weapon:mode:target" => shot or false
     private array $threat = array();    //cache: enemy id => expected damage it can deal
     private array $why = array();       //cache: the same key as $shots => why there is no shot ('arc', 'range', ...)
     private ?string $refusal = null;
@@ -51,10 +51,10 @@ class AIView
     private array $charged = array();      //cache (G1): "weapon object:charge" => the weapon's copy at that charge (charged()); kept, so no object id is reused
     private array $sustains = array();     //cache (W2): "weapon object:id" => sustainedTargets()
     private array $combineCounts = array(); //cache (W3): "unit id:class" => its mounts of a combining class not destroyed (combineMax)
-    private $listedAt = null;        //cache (W3): unit id => its place in the game's list of units (serverOrder)
+    private ?array $listedAt = null;        //cache (W3): unit id => its place in the game's list of units (serverOrder)
     /* W3: the combined shot being priced (groupShot - members in the server's order, mode, the member found to fire, whether the engine
        combined them), read by engineHitBase; null at any other time. */
-    private $group = null;
+    private ?array $group = null;
     /* W3 - DECISION TIME IN MOVEMENT (2026-11-28): set by MoveDecider on the view of a Movement decision, where nothing but positions
        changes (EW stands from Initial Orders). A combining weapon's estimate prices every mode it may need (combineRate) - ~3 calls of the
        hit formula where any other gun needs one, which on the budget cut 21 of 24 Ipsha ship decisions (Normal; HEAD 1). With it on, the
@@ -756,7 +756,7 @@ class AIView
          'damage' (expected damage of the whole volley, after armour), 'hitLoc', 'distance',
          'edge' (see onEdge: the page may price this shot differently).
        The weapon is LEFT IN $mode. Answers are remembered for the life of the view. */
-    public function shot(BaseShip $unit, Weapon $weapon, BaseShip $target, int $mode): ?array
+    public function shot(BaseShip $unit, Weapon $weapon, ?BaseShip $target, int $mode): ?array
     {
         $key = $unit->id . ':' . $weapon->id . ':' . $mode . ':' . $target->id . $this->jinkKey($target) . $this->pivotKey($unit);
         if (!array_key_exists($key, $this->shots)) {
@@ -1399,7 +1399,7 @@ class AIView
        read in the Fire phase): what it should do where its target now stands, priced as shot()
        prices a launch - from its launch hex. Null when it cannot be priced without a die. $called (W9): the system the order calls
        (a Limpet Bore's), -1 for none. */
-    public function launched(BaseShip $unit, Weapon $weapon, BaseShip $target, int $mode, int $count = 1, int $called = -1): array
+    public function launched(BaseShip $unit, Weapon $weapon, ?BaseShip $target, int $mode, int $count = 1, int $called = -1): ?array
     {
         if ((int)$weapon->firingMode !== (int)$mode) $weapon->changeFiringMode((int)$mode);
         $distance = $unit->getHexPos()->distanceTo($target->getHexPos());
@@ -1973,7 +1973,7 @@ class AIView
        against the engine's 1.16), and an accelerator's charge levels (the Molecular Pulsar's d3 then d5) much closer than they are.
        $pulses (stage T9, M8 - a Ballistic Torpedo volley): its own count, 1 a hit and one more a `grouping`, $pulses at most (the
        torpedo's getPulses is 1). Remembered per weapon state and need (pulseModel). */
-    private function expectedPulses(Weapon $weapon, int $chance, ?int $pulses = null): int|float
+    private function expectedPulses(Weapon $weapon, ?int $chance, ?int $pulses = null): int|float
     {
         if ($pulses !== null) return self::plainPulses($weapon, $chance, max(1, (int)$pulses));
 
@@ -2101,7 +2101,7 @@ class AIView
        confirm.showShipBuy): floor(pointCost / 6) a craft it was bought with - its class pointCost is the price of SIX - unless a single
        superheavy (maxFlightSize 1), priced whole. Until 2026-12-12 every flight was worth its six-craft price: a 2-craft breaching pod flight
        240, not 80 - its danger 3x, so the boarding risk gate refused every boarding (game 7035) - and a 9-craft flight two thirds of its own. */
-    public function value(BaseShip $unit): int|float
+    public function value(?BaseShip $unit): int|float
     {
         $hull = (int)$unit->pointCost;
         if ($unit instanceof FighterFlight && (int)$unit->maxFlightSize !== 1) {
@@ -2364,7 +2364,7 @@ class AIView
        the arc it answers "what could this gun do to that unit once both have moved", which is the
        question Initial Orders asks (EWDecider): a facing changes in Movement, a distance much less.
        W3: a COMBINING weapon (COMBINING - the skill 'combine' not 'none') answers per mount-turn over its modes instead (combineRate). */
-    public function estimate(BaseShip $shooter, Weapon $weapon, BaseShip $target, bool $needArc = true): int|float
+    public function estimate(BaseShip $shooter, Weapon $weapon, ?BaseShip $target, bool $needArc = true): int|float
     {
         if (self::combines($weapon) !== null && $this->skill('combine') !== 'none') return $this->combineRate($shooter, $weapon, $target, $needArc);
         return $this->plainEstimate($shooter, $weapon, $target, $needArc);
@@ -2506,7 +2506,7 @@ class AIView
        charge (charged()), in the mode of the bot's that does most (the page's tests, the real formula), or null. Not remembered with
        shot()'s: the copy carries the live weapon's id. The copy is left in the shot's mode. G1: what the target's interceptors would
        leave of each charge (FireDecider::holdCharge, InterceptModel - interception takes a pulse weapon's extra pulses first). */
-    public function chargeShot(BaseShip $unit, Weapon $weapon, BaseShip $target, int $charge): array
+    public function chargeShot(BaseShip $unit, Weapon $weapon, BaseShip $target, int $charge): ?array
     {
         $copy = $this->charged($weapon, $charge);
         $best = null;

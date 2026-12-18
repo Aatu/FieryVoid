@@ -198,7 +198,7 @@ class MovementGamePhase implements Phase
     }
     */
 
-	public function process(TacGamedata $gameData, DBManager $dbManager, Array $ships): bool
+	public function process(TacGamedata $gameData, DBManager $dbManager, Array $ships): bool|array|null
 	{
 		/* ⚠️⚠️ WHICH SHIPS SUBMITTED A MOVE, NOT WHICH SHIPS ARE IN THE PAYLOAD - and the difference
 		   is a real bug (game 4351, WALKERS_OF_SIGMA_PLAN.md §3.14e). ajaxInterface sends an entry

@@ -39,7 +39,7 @@ class AIOrderBuilder
     }
 
     //One movement row, in the shape movement.js posts it.
-    public static function move(string $type, OffsetCoordinate $position, int $speed, int $heading, int $facing, int|string $turn, int $atInitiative, int|string $value = 0): array
+    public static function move($type, OffsetCoordinate $position, $speed, $heading, $facing, $turn, $atInitiative, $value = 0)
     {
         return array(
             'id' => -1,
@@ -74,7 +74,7 @@ class AIOrderBuilder
 
     /* One power row, in the shape power.js writes it. $type: 1 = switched off, 2 = boost,
        3 = overload. It goes on its system's entry: $entry['systems'][$systemid]['power'][]. */
-    public static function power(int $shipid, int $systemid, int $turn, int $type, int $amount = 0): array
+    public static function power(?int $shipid, ?int $systemid, int $turn, int $type, int $amount = 0): array
     {
         return array(
             'id' => null,

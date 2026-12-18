@@ -1299,7 +1299,7 @@ class FlightDecider
     }
 
     //The hex $steps hexes from $from on the way to $to (each step to the neighbour nearest it).
-    private static function along(OffsetCoordinate $from, OffsetCoordinate $to, int|float $steps): OffsetCoordinate
+    private static function along(OffsetCoordinate $from, OffsetCoordinate $to, int|float $steps): CubeCoordinate|OffsetCoordinate|null
     {
         $at = $from;
         for ($i = 0; $i < $steps && $at->distanceTo($to) > 0; $i++) {

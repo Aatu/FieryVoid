@@ -109,8 +109,8 @@ class ShipMover
     const DIR_PORT = 3;
     const DIR_STBD = 4;
 
-    private ?BaseShip $ship = null;
-    private ?int $turn = null;
+    private $ship = null;
+    private $turn = null;
     private ?int $atInitiative = null;
 
     /* Every movement row the ship was loaded with, then the ones plotted here - plain arrays in
@@ -119,13 +119,13 @@ class ShipMover
        list, so this does too. */
     private array $rows = array();
     private int $loadedCount = 0;
-    private int $turnStart = 0;         //stage T8: index of the first row of this turn (see the constructor)
-    private bool|array|null $owedMemo = false;      //stage T8: owedExtended()'s answer once worked out (it reads last turn's rows, which never change)
+    private $turnStart = 0;         //stage T8: index of the first row of this turn (see the constructor)
+    private $owedMemo = false;      //stage T8: owedExtended()'s answer once worked out (it reads last turn's rows, which never change)
 
     //id => array('id', 'direction', 'output', 'half', 'fti', 'dead')
     private array $thrusters = array();
 
-    private int $engineThrust = 0;      //the turn's thrust before any of this turn's rows are paid
+    private $engineThrust = 0;      //the turn's thrust before any of this turn's rows are paid
     private int $engineBoost = 0;       //...of which this turn's engine boost (a Hard bot's power, stage T5f-4): gone next turn
     private bool $adrift = false;
     private bool $engineDestroyed = false;
@@ -150,14 +150,14 @@ class ShipMover
     private bool $rolls = false;        //enumerate() also tries a roll (allowRolls, stage T5e)
     private bool $extendedTurns = false; //enumerate() also tries beginning an extended turn (allowExtendedTurns, stage T5f-5)
     private int $pivotCost = 0;
-    private int $rollCost = 0;
+    private int|float $rollCost = 0;
     private array $carried = array();    //thruster id => thrust it carried before any row plotted here (Engine Shorted's push)
     private ?BaseShip $vortex = null;        //the jump vortex (SpawnJumpPoint) a JUMP_OUT leaves through (vortexForJumpOut, stage T6c)
     /* JUDGING (ORDER_VALIDATION_PLAN.md Stage 7b - judge()): the posted row under judgement, in rowFromOrder's shape, or null
        while generating - every payment path is then exactly as before. $judgeWhy: why the row under judgement was refused.
        $freeJinks: a flight's jinking levels at no thrust and beyond its limit (serving Expert Pilots) - set by judge() only,
        so the bot's own plotting never counts them. */
-    private ?array $posted = null;
+    private $posted = null;
     private ?string $judgeWhy = null;
     private string $judgeKind = 'gate';   //...and what kind of reason it is: 'gate', 'geometry' or 'payment' (judgeRow tells the most telling)
     private int $freeJinks = 0;
@@ -702,7 +702,7 @@ class ShipMover
         return $this->isComplete();
     }
 
-    public function hexesLeft(): int
+    public function hexesLeft(): int|float
     {
         return max(0, $this->remainingMovement());
     }
@@ -861,7 +861,7 @@ class ShipMover
        goes into the delay and nothing the plan needs is taken from it. Asked of the mover the plan was found from.
        Returns the mover with the plan plotted that way, or null when there is nothing to gain (no turn, no delay left at
        the end, no thrust to spare). The end state is the plan's own. */
-    public function shortened(array $plan)
+    public function shortened(array $plan): ?ShipMover
     {
         if ($this->flight || empty($plan['actions']) || (int)$plan['turnDelay'] <= 0) return null;
         $last = null;
@@ -2444,7 +2444,7 @@ class ShipMover
     }
 
     //getOwedExtendedTurn: LAST turn's begin row (the last of them), or null - the loaded rows hold turn N-1's (Movement's load window)
-    private function owedExtended(): ?array
+    private function owedExtended(): bool|array|null
     {
         //(stage T8: worked out once - last turn's rows are all loaded ones and never change; a copy keeps the answer)
         if ($this->owedMemo !== false) return $this->owedMemo;

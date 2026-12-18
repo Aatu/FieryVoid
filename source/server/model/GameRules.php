@@ -4,7 +4,7 @@ class GameRules implements JsonSerializable{
 
     private array $rules = [];
 
-    function __construct(string|array $rules) {
+    function __construct(string|array|null $rules) {
         
         $movementRules = $this->getSimultaneousMovementRules($rules);
         if ($movementRules !== null) {
@@ -85,7 +85,7 @@ class GameRules implements JsonSerializable{
         return null;
     }
 
-    private function getDesperateRules(string|array $rules) {
+    private function getDesperateRules(string|array $rules): ?DesperateRule {
         if (isset($rules['desperate'])) {
             return new DesperateRule((int)$rules['desperate']);
         }
@@ -93,7 +93,7 @@ class GameRules implements JsonSerializable{
         return null;
     }
 
-    private function getFriendlyFireRules(string|array $rules) {
+    private function getFriendlyFireRules(string|array $rules): ?FriendlyFireRule {
         if (isset($rules['friendlyFire'])) {
             return new FriendlyFireRule();
         }
@@ -109,7 +109,7 @@ class GameRules implements JsonSerializable{
     }
 
     //The Nebula (NebulaRule): the whole map, so it is only on or off.
-    private function getNebulaRules(string|array $rules) {
+    private function getNebulaRules(string|array $rules): ?NebulaRule {
         if (!empty($rules['nebula'])) {
             return new NebulaRule();
         }
@@ -117,7 +117,7 @@ class GameRules implements JsonSerializable{
     }
 
     //The Electromagnetic Storm (EMStormRule, EM_STORM_PLAN.md): the whole map, so it is only on or off. Combines with anything.
-    private function getEMStormRules(string|array $rules) {
+    private function getEMStormRules(string|array $rules): ?EMStormRule {
         if (!empty($rules['emStorm'])) {
             return new EMStormRule();
         }
@@ -132,7 +132,7 @@ class GameRules implements JsonSerializable{
     }
 
     //Drifting asteroids / meteor swarms (TerrainDriftRule): absent unless at least one of the two kinds drifts.
-    private function getTerrainDriftRules(string|array $rules) {
+    private function getTerrainDriftRules(string|array $rules): ?TerrainDriftRule {
         if (!isset($rules['terrainDrift'])) return null;
         $rule = new TerrainDriftRule($rules['terrainDrift']);
         return $rule->isEmpty() ? null : $rule;
@@ -175,14 +175,14 @@ class GameRules implements JsonSerializable{
         return null;
     }
 
-    private function getFleetTestRules(string|array $rules) {
+    private function getFleetTestRules(string|array $rules): ?FleetTestRule {
         if (isset($rules['fleetTest'])) {
             return new FleetTestRule((int)$rules['fleetTest']);
         }
         return null;
     }
 
-    private function getLadderRules(string|array $rules) {
+    private function getLadderRules(string|array $rules): ?LadderRule {
         if (isset($rules['ladder'])) {
             return new LadderRule((bool)$rules['ladder']);
         }
@@ -225,7 +225,7 @@ private function getMoonsRules(string|array $rules): ?MoonsRule {
 
     //Absent unless at least one count is above zero, so "no dust, no meteors" leaves the rules
     //blob exactly as it was before this rule existed.
-    private function getDustAndMeteorsRules(string|array $rules) {
+    private function getDustAndMeteorsRules(string|array $rules): ?DustAndMeteorsRule {
         if (!isset($rules['dustAndMeteors'])) return null;
 
         $d = $rules['dustAndMeteors'];
@@ -283,7 +283,7 @@ private function getMoonsRules(string|array $rules): ?MoonsRule {
     }
 
     //A map template's pre-placed terrain. Absent unless at least one unit survives the checks.
-    private function getTerrainLayoutRules(string|array $rules) {
+    private function getTerrainLayoutRules(string|array $rules): ?TerrainLayoutRule {
         if (!isset($rules['terrainLayout'])) return null;
 
         $t = $rules['terrainLayout'];

@@ -460,7 +460,7 @@ class HangarDecider
 
     /* Craft drawn from each bay to launch $k (the server's distributeCraftAcrossBays and the page's distributeDockedCharge: smallest
        bay first, each up to the craft its boxes hold): hangar id => craft, or null when the bays do not hold $k. */
-    private static function charge(array $bays, int $k, int $bpc): array
+    private static function charge(array $bays, int $k, int $bpc): ?array
     {
         $bpc = ((float)$bpc > 0) ? (float)$bpc : 1.0;
         usort($bays, function ($a, $b) { return (int)$a['boxes'] - (int)$b['boxes']; });

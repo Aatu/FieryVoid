@@ -1694,7 +1694,7 @@ class Firing
 
 
     /*would this be a legal interception?...*/
-    public static function isLegalIntercept(TacGamedata $gd, ShipSystem $weapon, FireOrder $fire): bool
+    public static function isLegalIntercept(?TacGamedata $gd, ShipSystem $weapon, FireOrder $fire): bool
     {
         if ($fire->type == "intercept") {
             //Debug::log("Fire is intercept\n");

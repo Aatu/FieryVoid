@@ -390,7 +390,7 @@ class Hazards
        draws past the right edge (that row's last hex is 20).
        $clearly: count only a hex whose centre is PAST the edge - not one cut in half by it (lostOffMap: a unit is blown up only
        where no player would call it on the board). */
-    public static function hexesOffMap(OffsetCoordinate $hex, array $bounds, bool $clearly = false): int
+    public static function hexesOffMap(OffsetCoordinate $hex, ?array $bounds, bool $clearly = false): int
     {
         if ($bounds === null) return 0;
         list($width, $height) = $bounds;
