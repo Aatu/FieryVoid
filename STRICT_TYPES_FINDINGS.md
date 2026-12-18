@@ -651,3 +651,38 @@ Where the value comes from, as far as the callers show; not fixed. The int|strin
   firing.php:2923, weapon.php:3600 and the customNexus/customTrek constructors, would do it alone; `$firingMode` 128 is
   5 kinds); returns 179; params 3,432 (2,130 never-ran params still have an uncertain argument at some site: array
   reads and other receivers' properties / untyped calls; 848 constructors/magic by design; 391 named in strings).
+
+## Batch 26: ShipSystem::$ammunition, certain receivers (final tooling batch of the main drive)
+
+- Re-collect (/tmp/fvtypes26): same evidence as batch 25 (9,714 functions, 11,763 properties, 64,885 write sites).
+- Task 1, `ShipSystem::$ammunition` (45 declarations, now `int`). The blockers were not locals but untyped parameters of
+  methods that never ran: 38 `setAmmo($firingMode, $amount)` overrides, the CombatTransporter constructor, plus restores
+  and copies (firing.php:2923, HangarOps::copyFighterStateToTarget, ShipSystem::incrementMarineAmmo's ++). Hints: two
+  wildcard SITE_HINTS (`'*|*::setAmmo|ammunition#*'`, `'*|*::fire|ammunition#*'`, new key form: every write of the
+  property in every method of that name), 4 keep, 5 Enhancements `+= $enhCount` (int enhancement counts),
+  GrapplingClaw::exchangeMarines (recv grapplingclaw, int), CombatTransporter::__construct (int). Two tool fixes were
+  needed for the family to settle on int instead of int|float: a compound op or read on an object of a class no run
+  instantiated (ShipSystem, Weapon) now takes the evidence of the redeclarations below it (propEv; before: unknown,
+  so `+ 1` gave int|float), and the property rule's kinds() falls back to certainLocal. 51 property declarations.
+  propEv also made the narrow rule see possible floats / strings / nulls at 12 call sites of typed members: one strip +
+  re-apply round removed them (doesProtectFromDamage `$p3` family, Officers::isMatterMode, Weapon::hasFixedFireControl,
+  BaseShip::getHyachSpecialists, MissileLauncher::getWeaponHitChanceMod, FighterMissions penalised/adjustOffensiveBonus,
+  ...). Nebula::offensiveBonus oscillated (`$ob` int|float, `return $ob` for <= 0): int|float by hand, ST_SKIP.
+- Task 2/3, certain receivers: certainKinds reads a typed property and calls a typed method on a receiver that is
+  certainly an own class (typed parameter, certain local, typed call), not only `$this`. Apply runs to 0 (110, 25, 17, 5
+  params; 3 returns). Strip + re-apply rounds to `--check` 0 (one round stripped a constructor family, 11,068 types,
+  and re-applied them; net as listed). Returns barely moved (+3): the remaining 793 are mostly never-ran override
+  families whose bodies return array reads, untyped calls or untyped properties (getDamage 101, stripForJson 27), not
+  receivers. Param skip reasons now: uncertain argument 1,972 (was 2,130), constructor or magic 848, named in a string
+  literal 391, called outside source/server 214, no call site 131, unresolved call site 53, touch-test veto 49, only
+  defaults 8, missing argument 4.
+- Gates: five suites green (touch: 56 targets now throw another error than recorded, was 51, all from made-up arguments
+  the new param types refuse; not a failure without --strict), ai-driver 0 not ok, `php -l` clean, `--check` 0,
+  touchcheck 0 over 1,892, static ship generation (to /tmp) 92 files, no warnings.
+- Smoke 997000+48: 1 typing error, older than this batch: BaseShip::getStructureSystem `int|array|null` got the string
+  '0' from a hit-table entry '0:Structure' (getSystemsByNameLoc splits it); and its getStructureSystemByWalk(array) is
+  reached with int / null / string too. Both, and FighterFlight's override, `int|string|array|null` by hand, ST_SKIP.
+  Smoke 997048+48: 0 errors (39 active, 2 finished, 7 lobby).
+- Counts: params 4,833 -> 4,676 untyped (82.8% -> 83.3% typed), returns 796 -> 793 (93.6% -> 93.6%), properties 722 -> 670
+  (94.9% -> 95.2%). Returns stay under 95% (176 short): the tooling has run out of certain forms; the rest is hand work,
+  listed in tools/strict-types/hand-candidates.md (40 places, e.g. `getDamage($fireOrder)` 721 params in one decision).

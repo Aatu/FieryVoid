@@ -175,3 +175,16 @@ files (line numbers kept). Strict files that the evidence now contradicts are li
 - The property evidence join: a write through `$this` in a subclass that only inherits the property now joins the
   declaring class's evidence (evidence is keyed by declaring class; before, such writes never joined and their kinds
   blocked the family). `ST_NO_DECL_JOIN=1` turns it off.
+
+## Batch 26: certain receivers, certain locals in the property rule, evidence of uninstantiated classes
+
+- certainKinds also reads a typed property (`$ship->name`) and calls a typed method (`$ship->getName()`) on a receiver
+  that is certainly an own class (a typed parameter the body never writes, a certain local, a typed call), not only on
+  `$this`: the property's declared type (PHP keeps it invariant below), the return types of the implementation found
+  upwards and every override below (all must be typed). `?->` adds null. `ST_NO_RECV=1` turns it off.
+- The property rule's kinds() falls back to certainLocal for a local that varKinds cannot place.
+- propEv: a property read or a compound op on an object of a class no run instantiated (ShipSystem, Weapon) takes the
+  evidence of every redeclaration below it (each must have some), not unknown. `ST_NO_CUR_DESC=1` turns it off.
+- SITE_HINTS wildcards: `'*|*::method|prop#*'` matches every write of `prop` in every method of that name (any file or
+  class) that has no exact entry (setAmmo, fire for `$ammunition`).
+- tools/strict-types/hand-candidates.md: the 40 places where one hand decision types the most.

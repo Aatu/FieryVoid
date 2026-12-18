@@ -797,7 +797,7 @@ class FighterFlight extends BaseShip
     }
 
 
-    public function getStructureSystem(int|array|null $location)
+    public function getStructureSystem(int|string|array|null $location)
     {
         return null;
     }

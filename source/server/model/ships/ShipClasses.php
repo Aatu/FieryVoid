@@ -3586,7 +3586,7 @@ public function getAllEWExceptDEW(int|float|null $turn): int{
         return $jumped && ($totalDamage < $primaryStruct->maxhealth);
     }
 
-    public function getStructureSystem(int|array|null $location){
+    public function getStructureSystem(int|string|array|null $location){
         /* TACTICAL_AI_PLAN.md stage T8: a plain location number is answered from a table of the hull's Structures (the first of
            each location, as the walk below finds it) - asked thousands of times a CPU decision, it walked every system each time.
            Rebuilt whenever the number of systems changes; anything but an int keeps the walk and its loose comparison. */
@@ -3610,7 +3610,7 @@ public function getAllEWExceptDEW(int|float|null $turn): int{
     }
 
     //getStructureSystem as it always was: the first Structure whose location == $location, else the primary's.
-    private function getStructureSystemByWalk(array $location): ?Structure{
+    private function getStructureSystemByWalk(int|string|array|null $location): ?Structure{
         foreach ($this->systems as $system){
             if ($system instanceof Structure  && $system->location == $location){
                 return $system;
