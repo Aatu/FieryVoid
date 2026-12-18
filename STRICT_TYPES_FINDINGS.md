@@ -314,3 +314,23 @@ Where the value comes from, as far as the callers show; not fixed. The int|strin
 - Methods with evidence 9,427 -> 9,566 of 12,353. `--all`: params 6,362 -> 6,107, returns 2,045 -> 1,934,
   properties 6,522 -> 6,438.
 - Leftover empty LOBBY games from setup attempts: 990005, 990007, 990009 (harmless).
+
+## Batch 13: grouped and static declarations
+
+- apply.php splits a grouped declaration (`public $a, $b = 1;`, also multi-line) into one declaration per line when a
+  member's family gets a type (members left untyped stay as they were; not split with a comment or attribute between
+  the members: the family then stays untyped, "grouped, not splittable"). A static declaration is no longer counted in
+  a non-static family (PHP forbids static and non-static along one inheritance line).
+- Fresh collect, whole-tree apply (+87 properties from the split alone), then strip + re-apply to 0 contradicted /
+  0 static failures (the fresh evidence contradicted 150 older param types, mostly a null at changeFiringMode /
+  onConstructed; re-written nullable). `--all`: params 6,107 -> 6,110, returns 1,934 -> 1,932, properties
+  6,438 -> 5,513.
+- Tried, not kept: passedByRef resolving own calls (a variable passed to an own method counts as by-reference, so
+  `$weapon` in BoostDecider::refresh is an unknown receiver; that site alone blocks 886 declarations in 18 families).
+  Resolving the callees made apply.php exhaust memory (>3 GB in the call-site `sure` collection); needs a cheaper
+  design (e.g. a precomputed set of own methods that take any parameter by reference).
+- Top blocker sites now (declarations, families): BoostDecider.php:231 (886, 18; above), BuyingGamePhase.php:706/722
+  and ShipClasses.php:1189 (863, 6; `$x->name =` on a local of unknown kind / untyped call: the `$name` families),
+  firing.php:1946 (672, 5; `$fire->priority = $weapon->priority`, unknown receiver), the `$loadingtime` copies in
+  customTrek / supportWeapons and baseSystems.php:7919 (643), Shuttle.php:1157 (618, `$iconPath`), the `$fireControl`
+  writes in ammo.php:19 (array,null,int), PowerDecider and Enhancements (596).

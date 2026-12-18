@@ -31,7 +31,9 @@ Edits only the given files and directories, by text insertion at the type positi
 of apply.php: only observed kinds (a float gives int|float; numeric strings plus ints give int|string; objects are
 lifted to their root class; more than 3 members stays untyped); parameter types need every ancestor declaration
 observed and in the same run, return types every override below; properties the same type in every redeclaration
-of the hierarchy, with a default (a missing one becomes an explicit `= null`); defaults never change. The project's
+of the hierarchy, with a default (a missing one becomes an explicit `= null`); defaults never change. A grouped
+declaration (`public $a, $b = 1;`) with a typed member is split into one declaration per line; a static declaration
+is its own property, not part of a non-static family. The project's
 own interfaces are part of the hierarchy (ifaceFamily): a method an own interface declares joins every implementer's
 class tree into one family; its parameters get one type, the union of all the family's evidence (every class
 declaration needs some), and the interface's return type is written only when every class declaration got the same
