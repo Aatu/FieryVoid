@@ -32,7 +32,7 @@ class ChatManager{
     /**
      *  @return DBManager dbManager
      */
-    private static function initDBManager() {
+    private static function initDBManager(): void {
         global $database_host;
     	global $database_name;
     	global $database_user;

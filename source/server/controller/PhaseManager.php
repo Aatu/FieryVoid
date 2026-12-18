@@ -29,7 +29,7 @@ class PhaseManager {
     
     private static $current_phase = PRE_BATTLE;
     
-    public static function advancePhase(){
+    public static function advancePhase(): void{
         $current_phase = $phase_sequence[$current_phase];
     }
     

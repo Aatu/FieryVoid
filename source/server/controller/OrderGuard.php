@@ -118,7 +118,7 @@ class OrderGuard
     }
 
     //One (sub)system's power rows and fire orders - see pinEntries
-    private static function pinSystem($system, $realSystem, int $unitId, array &$reasons): void
+    private static function pinSystem(ShipSystem $system, ShipSystem $realSystem, int $unitId, array &$reasons): void
     {
         $systemId = (int)$system->id;
 
@@ -221,7 +221,7 @@ class OrderGuard
     }
 
     //A system's power rights as the page derives them from what it is sent
-    private static function pageSystem($system, int $turn): array
+    private static function pageSystem(ShipSystem $system, int $turn): array
     {
         $sent = $system->stripForJson();
         $boostable = property_exists($sent, 'boostable') ? (bool)$sent->boostable : (bool)$system->boostable;
@@ -368,12 +368,12 @@ class OrderGuard
     }
 
     //A client-supplied word (an EW type) made safe for one log line
-    private static function word($text): string
+    private static function word(string $text): string
     {
         return substr(preg_replace('/[^A-Za-z0-9 _-]/', '', (string)$text), 0, 24);
     }
 
-    public static function log(string $check, bool $enforced, TacGamedata $gd, int $userid, $unitId, string $reason): void
+    public static function log(string $check, bool $enforced, TacGamedata $gd, int $userid, int $unitId, string $reason): void
     {
         error_log('OrderAudit[' . $check . '][' . ($enforced ? 'ENFORCED' : 'LOG-ONLY') . ']: game ' . (int)$gd->id
             . ' turn ' . (int)$gd->turn . ' phase ' . (int)$gd->phase . ' player ' . $userid

@@ -43,7 +43,7 @@ class Manager{
      */
     private static $dbUnavailable = null;
 
-    private static function initDBManager() {
+    private static function initDBManager(): void {
         global $database_host;
     	global $database_name;
     	global $database_user;
@@ -97,7 +97,7 @@ class Manager{
 
     // Lightweight APCu debug logger, gated on FV_APCU_DEBUG (defined local-only in
     // varconfig.php). No-op on live. Prefixes a tag so the lines are greppable.
-    public static function apcuLog($msg) {
+    public static function apcuLog(string $msg): void {
         if (defined('FV_APCU_DEBUG') && FV_APCU_DEBUG) {
             error_log('[APCu] ' . $msg);
         }
@@ -106,7 +106,7 @@ class Manager{
     // Public so other entry points (e.g. gamedata.php's APCu fast-poll) can build
     // APCu keys with the exact same prefix — including the deploy-version suffix —
     // rather than hardcoding "<db>_" and silently reading the wrong keys after a deploy.
-    public static function getCachePrefix() {
+    public static function getCachePrefix(): string {
         global $database_name;
         // Use a safe fallback if for some reason db name is missing, though strictly it should be there.
         // Include the deploy version so a code patch automatically orphans all
@@ -121,7 +121,7 @@ class Manager{
         return ($database_name ?? 'default') . '_' . $deployVersion . '_';
     }
 
-    public static function setDBManager(DBManager $dbManager) {
+    public static function setDBManager(DBManager $dbManager): void {
         self::$dbManager = $dbManager;
     }
 
@@ -132,7 +132,7 @@ class Manager{
         return self::$dbManager;
     }
 
-    private static function deleteOldGames()
+    private static function deleteOldGames(): void
     {
         try {
             self::initDBManager();
@@ -147,7 +147,7 @@ class Manager{
         }
     }
     
-    public static function leaveLobbySlot($user, $gameid, $slotid = null){
+    public static function leaveLobbySlot($user, $gameid, $slotid = null): void{
         try {
             self::initDBManager();
             self::$dbManager->leaveSlot($user, $gameid, $slotid);
@@ -558,7 +558,7 @@ class Manager{
 
     /* Remember that this player entered the game's password. ⚠️ Writes $_SESSION: the caller must
        not have closed the session yet (gamelobby.php closes it early on purpose). */
-    public static function markGameUnlocked($gameid){
+    public static function markGameUnlocked($gameid): void{
         if (!isset($_SESSION['unlockedGames']) || !is_array($_SESSION['unlockedGames'])) {
             $_SESSION['unlockedGames'] = array();
         }
@@ -840,7 +840,7 @@ class Manager{
         }
     }
     
-    public static function getTacGamedata($gameid, $userid, $turn, $phase, $activeship){
+    public static function getTacGamedata(int $gameid, int $userid, int $turn, int $phase, array $activeship){
     
 	    if (!is_numeric($gameid) || (!is_numeric($userid) &&  $userid !== null) || ($turn !== null && !is_numeric($turn)) || !is_numeric($phase) )
             return null;
@@ -886,13 +886,13 @@ class Manager{
         }
     }
     
-    public static function updateAmmoInfo($shipid, $systemid, $gameid, $firingmode, $ammoAmount, $turn){		
+    public static function updateAmmoInfo(int $shipid, int $systemid, int $gameid, int $firingmode, int $ammoAmount, int $turn): void{		
 		//as there is no separate ammo tracks - assume always first mode is used for ammo tracking purposes
         //self::$dbManager->submitAmmo($shipid, $systemid, $gameid, $firingmode, $ammoAmount, $turn);
 		self::$dbManager->submitAmmo($shipid, $systemid, $gameid, 1, $ammoAmount, $turn);
     }
     
-    public static function touchGame($gameid) {
+    public static function touchGame(int $gameid): void {
         $prefix = self::getCachePrefix();
         if (function_exists('apcu_store')) {
             $ts = microtime(true);
@@ -901,7 +901,7 @@ class Manager{
         }
     }
 
-    public static function getTacGamedataJSON($gameid, $userid, $turn, $phase, $activeship, $force = false){
+    public static function getTacGamedataJSON(int $gameid, int $userid, int $turn, int $phase, array $activeship, bool $force = false){
         
         try{
             // APCu Optimization: Inject Timestamp & Check JSON Cache
@@ -1897,7 +1897,7 @@ class Manager{
     /* Housekeeping after a commit or a surrender: the player's draft is obsolete. Swallows any
        failure on purpose - it runs after the commit's transaction has closed, and a row left
        behind can never be applied (see the block comment above saveOrders). */
-    private static function deleteSavedOrdersQuietly($gameid, $userid) {
+    private static function deleteSavedOrdersQuietly(int $gameid, int $userid): void {
         try {
             self::$dbManager->deleteSavedOrders((int)$gameid, (int)$userid);
         } catch (Throwable $e) {
@@ -2196,7 +2196,7 @@ class Manager{
     }
 
     //A browser's POST: $ships is the posted JSON text (or its decoded array).
-    public static function submitTacGamedata($gameid, $userid, $turn, $phase, $activeship, $ships, $status, $slotid = 0){
+    public static function submitTacGamedata(int $gameid, int $userid, int $turn, int $phase, int|array $activeship, string $ships, string $status, int $slotid = 0): string{
         return self::submitForPlayer($gameid, $userid, $turn, $phase, $activeship, $ships, $status, $slotid, false);
     }
 
@@ -2449,7 +2449,7 @@ class Manager{
        With it, `cpuFactions` (stage T7): the readiness list, AIConfig::READY_FACTIONS - the only
        factions the page offers while a CPU slot is selected.
        ⚠️ gamelobby.js parseServerData copies both BY NAME. */
-    public static function addCpuSlots($data, $gameid){
+    public static function addCpuSlots(stdClass $data, int $gameid): void{
         if (!Features::reachable('cpuOpponent')) return;
         if (!is_object($data) || !isset($data->status) || $data->status !== 'LOBBY') return;
         if (!AISeats::gameHasCpu($gameid)) return;
@@ -2464,7 +2464,7 @@ class Manager{
         }
     }
 
-    private static function submitForPlayer($gameid, $userid, $turn, $phase, $activeship, $ships, $status, $slotid, $shipsAreBuilt){
+    private static function submitForPlayer(int $gameid, int $userid, int $turn, int $phase, int|array $activeship, string $ships, string $status, int $slotid, bool $shipsAreBuilt){
         try {
 
             //    file_put_contents('/tmp/fierylog', "Gameid: $gameid submitTacGamedata ships:". var_export($ships, true) ."\n\n", FILE_APPEND);
@@ -2708,7 +2708,7 @@ class Manager{
        auto-completed for every later phase by the advance() of the phase before it - see
        DeploymentGamePhase, MovementGamePhase and PreFiringGamePhase, which all skip a slot whose
        `surrendered` is set. */
-    private static function completeSurrender(TacGamedata $gdS, $userid, $gameEnded)
+    private static function completeSurrender(TacGamedata $gdS, $userid, $gameEnded): void
     {
         /* Whether the activation is sitting on this player's ships has to be answered BEFORE the
            in-memory mirror below, which is precisely what makes their fleet invisible to
@@ -2756,7 +2756,7 @@ class Manager{
        Movement-phase polls). Gated on status "ACTIVE" so a game that ended mid-phase (surrender
        that finished the game deliberately skips the hand-off - see $gameEnded above) is never
        woken back up. */
-    private static function healStuckMovementActivation(TacGamedata $gamedata)
+    private static function healStuckMovementActivation(TacGamedata $gamedata): void
     {
         if ($gamedata->status !== "ACTIVE") return;
         if (!($gamedata->getPhase() instanceof MovementGamePhase)) return;
@@ -2779,7 +2779,7 @@ class Manager{
 
        One hand-off is enough in both movement modes: the surrendered fleet now reads as
        undeployed, so neither path can hand the activation straight back to it. */
-    private static function handOverMovementActivation(TacGamedata $gdS, array $activeBefore)
+    private static function handOverMovementActivation(TacGamedata $gdS, array $activeBefore): void
     {
         $movementPhase = new MovementGamePhase();
 
@@ -2879,7 +2879,7 @@ class Manager{
     }
 */
 
-    public static function advanceGameState($playerid, $gameid){
+    public static function advanceGameState(int $playerid, int $gameid): void{
         try{
            if (!self::$dbManager->checkIfPhaseReady($gameid))
                 return;
@@ -2976,7 +2976,7 @@ class Manager{
   
 
     //New function called in Manager::getTacGamedata() to search for slots that skip Deployment on Turn 1 - DK July 2025
-    public static function updateLateDeployments($gamedata){
+    public static function updateLateDeployments(TacGamedata $gamedata): void{
         foreach($gamedata->slots as $slot){
             if($slot->depavailable > 1){
                 //PLACEMENT turn, not arrival turn: reinforcements pick their entry hexes a turn
@@ -2993,7 +2993,7 @@ class Manager{
     }
 
 
-    private static function changeTurn($gamedata){
+    private static function changeTurn(TacGamedata $gamedata): void{
 
         $gamedata->setTurn( $gamedata->turn+1 );
 
@@ -3057,7 +3057,7 @@ class Manager{
         }
     }
 
-    private static function generateIniative(TacGamedata $gamedata){
+    private static function generateIniative(TacGamedata $gamedata): void{
         if ($gamedata->rules->hasRule("generateIniative")) {
             $gamedata->rules->callRule("generateIniative", $gamedata);
         } else {
@@ -3090,7 +3090,7 @@ class Manager{
         self::$dbManager->submitIniative($gamedata->id, $gamedata->turn, $gamedata->ships);
     }
     
-    private static function getShipsFromJSON($json) {
+    private static function getShipsFromJSON(string $json): array {
 
         // Defensive: if input is already an array, skip json_decode
         if (is_array($json)) {
@@ -3104,19 +3104,19 @@ class Manager{
         return ShipPayload::buildShips($array);
     }
   
-    public static function insertIndividualNote($note){                
+    public static function insertIndividualNote(IndividualNote $note): void{                
 		self::$dbManager->insertIndividualNote($note);
     }  
     
-    public static function insertSystemData($data) {
+    public static function insertSystemData(array $data): void {
         self::$dbManager->insertSystemData($data);
     }
     
-    public static function insertSingleMovement($gameid, $shipid, $movement){                
+    public static function insertSingleMovement(int|string $gameid, int $shipid, MovementOrder $movement): void{                
 		self::$dbManager->insertMovement($gameid, $shipid, $movement);
     }        
     
-    public static function insertSingleFiringOrder($gamedata, $fireOrder)
+    public static function insertSingleFiringOrder(TacGamedata $gamedata, FireOrder $fireOrder): int
     {
 		return self::$dbManager->submitSingleFireorder($gamedata->id, $fireOrder);
 
@@ -3128,13 +3128,13 @@ class Manager{
         return self::$dbManager->getShipOwnership($shipid);
     }
 
-    public static function submitShipCustomization($gameid, $shipid, $json){
+    public static function submitShipCustomization($gameid, $shipid, $json): void{
         self::initDBManager();
         self::$dbManager->submitShipCustomization($gameid, $shipid, $json);
         self::touchGame($gameid); //the game's cached JSON is stale now
     }
 
-    public static function insertSingleShip($gamedata, $ship, $userid){
+    public static function insertSingleShip(TacGamedata $gamedata, BaseShip $ship, int $userid): int{
 		//submitShip returns LAST_INSERT_ID() via mysqli_fetch_object, which yields a
 		//STRING. TacGamedata::getShipById compares $ship->id === $id with STRICT ===,
 		//so a string id on a freshly-spawned ship fails that lookup for the rest of the
@@ -3147,18 +3147,18 @@ class Manager{
 		return $id;
     }
     
-    public static function insertSingleEnhancement($gameData, $id, $enhID, $enhNo, $enhName){
+    public static function insertSingleEnhancement($gameData, $id, $enhID, $enhNo, $enhName): void{
 		self::$dbManager->submitEnhancement($gameData->id, $id, $enhID, $enhNo, $enhName);
     }
 
-    public static function insertSingleFlightSize($gameid, $shipid, $flightSize){
+    public static function insertSingleFlightSize($gameid, $shipid, $flightSize): void{
 		self::$dbManager->submitFlightSize($gameid, $shipid, $flightSize);
     }
 
     //Hangar Ops Stage 21.5: persist a reduced enhancement cost on an existing
     //ship row (partial-launch remnant gives up its launched share). Mutate
     //$ship->pointCostEnh in memory alongside this so the current request agrees.
-    public static function insertSingleEnhValue($shipid, $enhValue){
+    public static function insertSingleEnhValue($shipid, $enhValue): void{
 		self::$dbManager->submitEnhValue($shipid, (int)$enhValue);
     }
                  
@@ -3171,7 +3171,7 @@ class Manager{
     }    
 
     //Used by systems that boost outside of Initial Orders to prevent duplication of power entries. Not used by anything at the moment since Torvalus Shading Field got changed to Notes
-    public static function removePowerEntriesForTurn($gameid, $shipid, $systemid, $turn){              
+    public static function removePowerEntriesForTurn($gameid, $shipid, $systemid, $turn): void{              
 		self::$dbManager->removePowerEntriesForTurn($gameid, $shipid, $systemid, $turn);	
     }
 
