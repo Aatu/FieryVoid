@@ -74,7 +74,7 @@ class EnergyPulsar extends Pulse{
         public int|float|null $loadingtime = 2;
         
         public int|float $rangePenalty = 1;
-        public $fireControl = array(1, 3, 3); // fighters, <mediums, <capitals 
+        public array $fireControl = array(1, 3, 3); // fighters, <mediums, <capitals 
         
         public int|float $intercept = 1;
 
@@ -114,7 +114,7 @@ class ScatterPulsar extends Pulse{
         public int $priority = 3;
         
         public int|float $rangePenalty = 2;
-        public $fireControl = array(3, 2, 1); // fighters, <mediums, <capitals
+        public array $fireControl = array(3, 2, 1); // fighters, <mediums, <capitals
         
         function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -138,7 +138,7 @@ class ScatterPulsarFtr extends Pulse{
         public int $priority = 3;
         
         public int|float $rangePenalty = 2;
-        public $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
+        public array $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
         
 		function __construct(int $startArc, int $endArc, int $nrOfShots = 1){
             $this->defaultShots = $nrOfShots;
@@ -169,7 +169,7 @@ class QuadPulsar extends Pulse{
         public int|float|null $loadingtime = 3;
         
         public int|float $rangePenalty = 0.33;
-        public $fireControl = array(-1, 3, 3); // fighters, <mediums, <capitals 
+        public array $fireControl = array(-1, 3, 3); // fighters, <mediums, <capitals 
         
         function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -200,7 +200,7 @@ class QuadPulsar extends Pulse{
         public int $priority = 3;
         
         public int|float $rangePenalty = 2;
-        public $fireControl = array(4, 3, 3); // fighters, <mediums, <capitals 
+        public array $fireControl = array(4, 3, 3); // fighters, <mediums, <capitals 
         
         public int|float $intercept = 2;
 
@@ -228,7 +228,7 @@ class QuadPulsar extends Pulse{
         public int $priority = 4;
         
         public int|float $rangePenalty = 1;
-        public $fireControl = array(1, 3, 4); // fighters, <mediums, <capitals 
+        public array $fireControl = array(1, 3, 4); // fighters, <mediums, <capitals 
         
         public int|float $intercept = 2;
         
@@ -259,7 +259,7 @@ class QuadPulsar extends Pulse{
         public int|float|null $loadingtime = 3;
         
         public int|float $rangePenalty = 0.5;
-        public $fireControl = array(-1, 3, 4); // fighters, <mediums, <capitals 
+        public array $fireControl = array(-1, 3, 4); // fighters, <mediums, <capitals 
         
         function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -292,7 +292,7 @@ class QuadPulsar extends Pulse{
 	public int $priority = 6;//VERY large fighter weapon
         
         public int|float $rangePenalty = 2;
-        public $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals 
+        public array $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals 
         public string $damageType = "Standard";
         public string $weaponClass = "Particle"; 
 
@@ -337,7 +337,7 @@ class QuadPulsar extends Pulse{
     	public $normalload = 2;
 
         public int|float $rangePenalty = 1;
-        public $fireControl = array(2, 3, 4); // fighters, <mediums, <capitals
+        public array $fireControl = array(2, 3, 4); // fighters, <mediums, <capitals
 
 	    public string $damageType = "Pulse"; 
 	    public string $weaponClass = "Molecular"; 
@@ -417,7 +417,7 @@ class QuadPulsar extends Pulse{
         public $defaultShots = 2;
 
         public int|float $rangePenalty = 2;
-        public $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
+        public array $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
         private $damagebonus = 0;
 	    
 	    public string $damageType = "Standard"; 
@@ -479,7 +479,7 @@ class QuadPulsar extends Pulse{
         public int|float $intercept = 2; //should be 3, but then intercept should be like a Pulse weapon - just once... call this a compromise!
 	    
         public int|float $rangePenalty = 0.5;
-        public $fireControl = array(-4, 3, 5); // fighters, <mediums, <capitals
+        public array $fireControl = array(-4, 3, 5); // fighters, <mediums, <capitals
 	    
 	    public string $damageType = "Standard"; 
 	    public string $weaponClass = "Particle"; 
@@ -553,7 +553,7 @@ class QuadPulsar extends Pulse{
         public int|float $intercept = 2; //as it should be, but here they CAN combine vs same shot!
 	    
 		public int|float $rangePenalty = 2;
-        public $fireControl = array(5, 2, 0); // fighters, <mediums, <capitals
+        public array $fireControl = array(5, 2, 0); // fighters, <mediums, <capitals
 	    
 	    public string $damageType = "Standard"; 
 	    public string $weaponClass = "Particle"; 
@@ -653,7 +653,7 @@ class LightScattergun extends ScatterGun{
 	public int|float $intercept = 1;	
 	public int|float $rangePenalty = 2; //-2/hex	
 	public int $priority = 4;
-    public $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
+    public array $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
 	//temporary private variables
 	private bool $multiplied = false;
 	private array $alreadyIntercepted = array();
@@ -751,7 +751,7 @@ class LightScattergun extends ScatterGun{
         public int|float|null $loadingtime = 1;
         
         public int|float $rangePenalty = 1; //-1/hex
-        public $fireControl = array(0, 1, 2); // fighters, <mediums, <capitals 
+        public array $fireControl = array(0, 1, 2); // fighters, <mediums, <capitals 
 	    
         function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
 			//maxhealth and power reqirement are fixed; left option to override with hand-written values
@@ -787,7 +787,7 @@ class LightScattergun extends ScatterGun{
         public int|float|null $loadingtime = 2;
         
         public int|float $rangePenalty = 0.5; //-1/2hex
-        public $fireControl = array(0, 2, 3); // fighters, <mediums, <capitals 
+        public array $fireControl = array(0, 2, 3); // fighters, <mediums, <capitals 
         
 	function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
 		//maxhealth and power reqirement are fixed; left option to override with hand-written values
@@ -823,7 +823,7 @@ class LightScattergun extends ScatterGun{
         public int|float|null $loadingtime = 3;
         
         public int|float $rangePenalty = 0.33; //-1/3hex
-        public $fireControl = array(0, 3, 4); // fighters, <mediums, <capitals 
+        public array $fireControl = array(0, 3, 4); // fighters, <mediums, <capitals 
         
 	function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
 		//maxhealth and power reqirement are fixed; left option to override with hand-written values
@@ -863,7 +863,7 @@ class PulseAccelerator extends Pulse{
 	public $normalload = 3;
 
 	public int|float $rangePenalty = 0.33; //-1/3 hexes
-	public $fireControl = array(1, 3, 4);
+	public array $fireControl = array(1, 3, 4);
 
 	public string $damageType = "Pulse";
 	public string $weaponClass = "Particle";
@@ -943,7 +943,7 @@ class PulseAccelerator extends Pulse{
         public int $priority = 5;
         
         public int|float $rangePenalty = 1; //-1/hex
-        public $fireControl = array(2, 4, 6); // fighters, <mediums, <capitals 
+        public array $fireControl = array(2, 4, 6); // fighters, <mediums, <capitals 
         
         public int|float $intercept = 3;
 
@@ -1007,7 +1007,7 @@ class PulseAccelerator extends Pulse{
         public int $priority = 6;
         
         public int|float $rangePenalty = 0.5; //-1/2hexes
-        public $fireControl = array(2, 4, 6); // fighters, <mediums, <capitals 
+        public array $fireControl = array(2, 4, 6); // fighters, <mediums, <capitals 
         
         public int|float $intercept = 2;
 
@@ -1041,7 +1041,7 @@ class PulseAccelerator extends Pulse{
         public int|float $intercept = 2; //should be 3, but then intercept should be like a Pulse weapon - just once... call this a compromise!
 	    
         public int|float $rangePenalty = 0.5;
-        public $fireControl = array(4, 3, 2); // fighters, <mediums, <capitals
+        public array $fireControl = array(4, 3, 2); // fighters, <mediums, <capitals
 	    
 	    public string $damageType = "Pulse"; 
 	    public string $weaponClass = "Particle"; 
@@ -1117,7 +1117,7 @@ class UltraPulseCannon extends Pulse{
     							); //just a convenient name for firing mode
 		
 
-    public $fireControl = array(4, 6, 8); // fighters, <mediums, <capitals 
+    public array $fireControl = array(4, 6, 8); // fighters, <mediums, <capitals 
     public array $fireControlArray = array( 1=>array(4, 6, 8), 2=>array(6, 6, 6), 3=>array(8, 6, 4));    
 	
 	function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
@@ -1221,7 +1221,7 @@ class VolleyLaser extends Pulse{
         public int|float|null $loadingtime = 1;
         
         public int|float $rangePenalty = 0.5;
-        public $fireControl = array(4, 5, 6); // fighters, <mediums, <capitals 
+        public array $fireControl = array(4, 5, 6); // fighters, <mediums, <capitals 
         public int|float $intercept = 3;        
 	    public string $weaponClass = "Laser"; 
    
@@ -1351,7 +1351,7 @@ class ChromaticPulseDriver extends Pulse {
        any of these into $chargeProfile. */
     public int|float $grouping     = 15;
     public int|float $rangePenalty = 0.5;              // -1 per 2 hexes
-    public $fireControl  = array(4, 4, 4);   // fighters, <=mediums, <=capitals
+    public array $fireControl  = array(4, 4, 4);   // fighters, <=mediums, <=capitals
     public int|float $intercept    = 1;
 
     /* THE CONTROL SHEET, keyed by turns charged. 'useDie' is the die rolled for the base number of

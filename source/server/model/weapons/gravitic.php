@@ -34,7 +34,7 @@
         public int $priority = 4;
 		
         public int|float $rangePenalty = 1;
-        public $fireControl = array(4, 2, 2); // fighters, <mediums, <capitals 
+        public array $fireControl = array(4, 2, 2); // fighters, <mediums, <capitals 
         public int|float $intercept = 1;
 	    
         public int|float $grouping = 20;
@@ -187,7 +187,7 @@ class GraviticBolt extends Gravitic
         public int $priority = 4;
 		
         public int|float $rangePenalty = 1;
-        public $fireControl = array(4, 2, 2); // fighters, <mediums, <capitals 
+        public array $fireControl = array(4, 2, 2); // fighters, <mediums, <capitals 
         public int|float $intercept = 1;
         
 	public string $damageType = 'Standard'; 
@@ -333,7 +333,7 @@ class GraviticBolt extends Gravitic
         public int $raking = 10;
         
         public int|float $rangePenalty = 0.25;
-        public $fireControl = array(-5, 2, 3); // fighters, <mediums, <capitals 
+        public array $fireControl = array(-5, 2, 3); // fighters, <mediums, <capitals 
 	    
 	public string $damageType = 'Raking'; 
     	public string $weaponClass = "Gravitic"; 	    
@@ -367,7 +367,7 @@ class GraviticBolt extends Gravitic
     	public string $weaponClass = "Gravitic"; 
 		
         public int|float $rangePenalty = 0.33;
-        public $fireControl = array(-1, 2, 2); // fighters, <mediums, <capitals 
+        public array $fireControl = array(-1, 2, 2); // fighters, <mediums, <capitals 
         public int|float $intercept = 1;
         
         function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc)
@@ -396,7 +396,7 @@ class GraviticBolt extends Gravitic
         public $defaultShots = 2;
 
         public int|float $rangePenalty = 2;
-        public $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
+        public array $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
         private $damagebonus = 0;
         
         public int $priority = 4; //fixed 7 damage is more or less equivalent of standard d6+4
@@ -434,7 +434,7 @@ class GraviticBolt extends Gravitic
         public $defaultShots = 2;
 
         public int|float $rangePenalty = 2;
-        public $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
+        public array $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
         private $damagebonus = 0;
         
         public int $priority = 3; //definitely light!
@@ -472,7 +472,7 @@ class GraviticBolt extends Gravitic
         public int $priority = 8; //Raking weapon
         
         public int|float $rangePenalty = 1;
-        public $fireControl = array(-5, 0, 0); // fighters, <mediums, <capitals 
+        public array $fireControl = array(-5, 0, 0); // fighters, <mediums, <capitals 
  
 		public string $damageType = 'Raking'; 
 		public string $weaponClass = "Gravitic"; 
@@ -784,7 +784,7 @@ class GraviticCutter extends Raking
         public int|float|null $loadingtime = 2;
 		
         public int|float $rangePenalty = 0.5;
-        public $fireControl = array(-4, 2, 4); // fighters, <mediums, <capitals 
+        public array $fireControl = array(-4, 2, 4); // fighters, <mediums, <capitals 
         
 		public string $damageType = 'Raking'; 
     	public string $weaponClass = "Gravitic"; 
@@ -897,7 +897,7 @@ class GraviticShifter extends Weapon implements SpecialAbility{
 		1 => "Clockwise",
         2 => "Anti-Clockwise"
 	);
-    public $fireControl = array(-3, 3, 5); // fighters, <mediums, <capitals 
+    public array $fireControl = array(-3, 3, 5); // fighters, <mediums, <capitals 
 	public bool $preFires = true;
     public bool $specialHitChanceCalculation = true;			
 	public int|float $repairPriority = 6;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
@@ -1032,7 +1032,7 @@ class GravityNet extends Weapon implements SpecialAbility{
 	public int|float|null $loadingtime = 2;
     public int|float $rangePenalty = 1;
     public bool $canTargetAll = true; //Allows weapon to target allies AND enemies, pass to Front End in strpForJson()	
-    public $fireControl = array(1, 2, 3); // fighters, <mediums, <capitals 
+    public array $fireControl = array(1, 2, 3); // fighters, <mediums, <capitals 
 	public bool $preFires = true;
     public bool $canSplitShots = true;
     public int|float|string|null $moveDistance = "";
@@ -1296,7 +1296,7 @@ class HypergravitonBlaster extends Weapon {
         public int $priority = 7;
 		
         public int|float $rangePenalty = 0.25;
-        public $fireControl = array(6, 6, 6); // fighters, <mediums, <capitals 
+        public array $fireControl = array(6, 6, 6); // fighters, <mediums, <capitals 
         
 		public int $raking = 20;
 		public string $damageType = 'Raking'; 
@@ -1953,7 +1953,7 @@ class HypergravitonBeam extends Weapon {
         public int $priority = 6;
 
         public int|float $rangePenalty = 0.33;
-        public $fireControl = array(3, 4, 5); // fighters, <mediums, <capitals
+        public array $fireControl = array(3, 4, 5); // fighters, <mediums, <capitals
 
 		public int $raking = 15;
 		public string $damageType = 'Raking';

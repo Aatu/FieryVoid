@@ -61,7 +61,7 @@
         public int $priority = 7;
         
         public int|float $rangePenalty = 0.33;
-        public $fireControl = array(-4, 2, 3); // fighters, <mediums, <capitals 
+        public array $fireControl = array(-4, 2, 3); // fighters, <mediums, <capitals 
 
         private array $sustainedTarget = array(); //To track for next turn which ship was fired at in Sustained Mode and whether it was hit.
         private array $sustainedSystemsHit = array(); //For tracking systems that were hit and how much armour they should be reduced by following turn if hit again.         
@@ -265,7 +265,7 @@
         public int $raking = 10;
         
         public int|float $rangePenalty = 0.5;
-        public $fireControl = array(-3, 2, 3); // fighters, <mediums, <capitals 
+        public array $fireControl = array(-3, 2, 3); // fighters, <mediums, <capitals 
     
         function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -293,7 +293,7 @@
         public int $raking = 10;
 
         public int|float $rangePenalty = 1;
-        public $fireControl = array(-2, 1, 2); // fighters, <mediums, <capitals 
+        public array $fireControl = array(-2, 1, 2); // fighters, <mediums, <capitals 
     
         function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -338,7 +338,7 @@
         
                 
         public int|float $rangePenalty = 0.25; //-1/4 hexes
-		public $fireControl = array(-3, 3, 4);
+		public array $fireControl = array(-3, 3, 4);
         public array $fireControlArray = array( 1=>array(-3, 3, 4), 2=>array(null,-1,0) ); //Raking and Piercing mode
     
 /*
@@ -396,7 +396,7 @@
         public int|float|null $loadingtime = 2;
                 
         public int|float $rangePenalty = 0.33;
-        public $fireControl = array(-4, 3, 3); // fighters, <mediums, <capitals 
+        public array $fireControl = array(-4, 3, 3); // fighters, <mediums, <capitals 
     
         function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -418,7 +418,7 @@
         public int|float|null $loadingtime = 3;
         
         public int|float $rangePenalty = 0.33;
-        public $fireControl = array(-4, 3, 3); // fighters, <mediums, <capitals 
+        public array $fireControl = array(-4, 3, 3); // fighters, <mediums, <capitals 
     
         function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
 	    //maxhealth and power reqirement are fixed; left option to override with hand-written values
@@ -451,7 +451,7 @@
         public int|float|null $loadingtime = 2;
         
         public int|float $rangePenalty = 0.33;
-        public $fireControl = array(-3, 4, 4); // fighters, <mediums, <capitals 
+        public array $fireControl = array(-3, 4, 4); // fighters, <mediums, <capitals 
     
         function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -1093,7 +1093,7 @@
         public int $raking = 10;
 
         public int|float $rangePenalty = 0.5;
-        public $fireControl = array(-5, 1, 2); // fighters, <mediums, <capitals
+        public array $fireControl = array(-5, 1, 2); // fighters, <mediums, <capitals
 
         function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -1116,7 +1116,7 @@ class CustomStrikeLaser extends Weapon{
         public array $animationColor = array(255, 30, 30);
         //public $animationExplosionScale = 0.4;
 		
-        public $fireControl = array(0, 2, 2); // fighters, <mediums, <capitals
+        public array $fireControl = array(0, 2, 2); // fighters, <mediums, <capitals
         public int $priority = 6; //heavy Standard weapon    
         public int|float|null $loadingtime = 3;
         public int|float $rangePenalty = 0.5; //-1/2 hexes
@@ -1174,7 +1174,7 @@ class CustomStrikeLaser extends Weapon{
         public int $raking = 10;
 
         public int|float $rangePenalty = 0.33;
-        public $fireControl = array(-5, 2, 3); // fighters, <mediums, <capitals
+        public array $fireControl = array(-5, 2, 3); // fighters, <mediums, <capitals
 
         function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -1205,7 +1205,7 @@ class CustomStrikeLaser extends Weapon{
         public int|float|null $loadingtime = 3;
 
         public int|float $rangePenalty = 0.33; //-1/3 hexes
-        public $fireControl = array(0, 2, 4); // fighters, <mediums, <capitals
+        public array $fireControl = array(0, 2, 4); // fighters, <mediums, <capitals
 
         public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
         public string $weaponClass = "Laser";		
@@ -1252,7 +1252,7 @@ class CustomStrikeLaser extends Weapon{
 
 
         public int|float $rangePenalty = 0.33;
-        public $fireControl = array(-1, 3, 5); // fighters, <mediums, <capitals
+        public array $fireControl = array(-1, 3, 5); // fighters, <mediums, <capitals
 
         public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
         public string $weaponClass = "Laser";
@@ -1306,7 +1306,7 @@ class CustomStrikeLaser extends Weapon{
         
                 
         public int|float $rangePenalty = 0.33; //-1/3 hexes
-        public $fireControl = array(-2, 3, 3); // fighters, <mediums, <capitals 
+        public array $fireControl = array(-2, 3, 3); // fighters, <mediums, <capitals 
     
         function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
             //maxhealth and power reqirement are fixed; left option to override with hand-written values
@@ -1351,7 +1351,7 @@ class CustomStrikeLaser extends Weapon{
         public int $raking = 6;
         
         public int|float $rangePenalty = 0.5; //-1/2 hexes
-        public $fireControl = array(-2, 1, 2); // fighters, <mediums, <capitals 
+        public array $fireControl = array(-2, 1, 2); // fighters, <mediums, <capitals 
     
         function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
 	    //maxhealth and power reqirement are fixed; left option to override with hand-written values
@@ -1388,7 +1388,7 @@ class LaserAccelerator extends Laser{
 		public int $priority = 7; //heavy Raking	
 		
         public int|float $rangePenalty = 0.33; //-1 per 3 hexes
-        public $fireControl = array(0, 2, 2);
+        public array $fireControl = array(0, 2, 2);
 
 		function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){ //maxhealth and power reqirement are fixed; left option to override with hand-written values
 			if ( $maxhealth == 0 ) $maxhealth = 7;
@@ -1488,7 +1488,7 @@ class LaserAccelerator extends Laser{
         public int|float|null $loadingtime = 1;
 
         public int|float $rangePenalty = 1;
-        public $fireControl = array(2, 3, 3); // fighters, <mediums, <capitals
+        public array $fireControl = array(2, 3, 3); // fighters, <mediums, <capitals
 
         public string $damageType = "Standard"; 
         public string $weaponClass = "Laser";
@@ -1555,7 +1555,7 @@ class LaserAccelerator extends Laser{
 		public int|float $repairPriority = 6;//Make slightly higher than normal weapons :)        
         
         public int|float $rangePenalty = 0.2;
-        public $fireControl = array(null, 2, 4); // fighters, <mediums, <capitals 
+        public array $fireControl = array(null, 2, 4); // fighters, <mediums, <capitals 
 
         private array $sustainedTarget = array(); //To track for next turn which ship was fired at in Sustained Mode and whether it was hit.
         private array $sustainedSystemsHit = array(); //For tracking systems that were hit and how much armour they should be reduced by following turn if hit again.          
@@ -1760,7 +1760,7 @@ class LaserAccelerator extends Laser{
 		public int $priority = 6;//VERY large fighter weapon
         
         public int|float $rangePenalty = 2;
-        public $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals 
+        public array $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals 
         public string $damageType = "Standard";
         public string $weaponClass = "Laser"; 
 
@@ -1796,7 +1796,7 @@ class LaserAccelerator extends Laser{
 		public int $priority = 6;//VERY large fighter weapon
         
         public int|float $rangePenalty = 1;
-        public $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals 
+        public array $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals 
 
 
 		public function setSystemDataWindow(int|float|null $turn): void{
@@ -1891,7 +1891,7 @@ class PhotonicPrismBeam extends Weapon {
 	public int|float $rangePenalty = 2;
 	public array $rangePenaltyArray = array(1 => 2, 2 => 1, 3 => 0.5, 4 => 0.33, 5 => 0.2);
 
-	public $fireControl = array(8, 3, 0);
+	public array $fireControl = array(8, 3, 0);
 	public array $fireControlArray = array(
 		1 => array(8, 3, 0),
 		2 => array(6, 4, 1),
@@ -2042,7 +2042,7 @@ class PhotonicPrismBeam extends Weapon {
 	    public $guns = 3;
         public $defaultShots = 1;
         public int|float $rangePenalty = 2; // -2/hex... for single fire
-        public $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
+        public array $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
 	    public int $priority = 4;
 	    public array $priorityArray = array(1=>4, 2=>6); //alternate mode is stronger
         

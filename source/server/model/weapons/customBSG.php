@@ -30,7 +30,7 @@ class BSGHypergun extends Pulse{
         public int $priority = 5; 
         
         public int|float $rangePenalty = 2;
-        public $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
+        public array $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
         
 //        public $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
         public string $weaponClass = "Matter";
@@ -78,7 +78,7 @@ class BSGLtKineticEnergyWeapon extends Pulse{
         public int $priority = 3; 
         
         public int|float $rangePenalty = 2;
-        public $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
+        public array $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
         
 //        public $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
 
@@ -120,7 +120,7 @@ class BSGKineticEnergyWeapon extends Pulse{
         public int $priority = 3; 
         
         public int|float $rangePenalty = 2;
-        public $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
+        public array $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
         
 //        public $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
 
@@ -159,7 +159,7 @@ class BSGHvyKineticEnergyWeapon extends Pulse{
         public int $priority = 4; 
         
         public int|float $rangePenalty = 1;
-        public $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
+        public array $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
         
 //        public $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
 
@@ -206,7 +206,7 @@ class BSGMarineAssault extends Weapon{
 		}
         
         public int|float $rangePenalty = 0;
-        public $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
+        public array $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
         public int|float $range = 0.1;
         public int $calledShotMod = 0; //instead of usual -8
         
@@ -254,7 +254,7 @@ class BSGCenturions extends Weapon{
 		}
         
         public int|float $rangePenalty = 0;
-        public $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
+        public array $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
         public int|float $range = 0.1;
         public int $calledShotMod = 0; //instead of usual -8
         
@@ -305,7 +305,7 @@ class BSGCenturions extends Weapon{
 		}
 
         public int|float $rangePenalty = 1; //
-        public $fireControl = array(6, null, null); // fighters, <mediums, <capitals
+        public array $fireControl = array(6, null, null); // fighters, <mediums, <capitals
         public int $priority = 1; //Flash 
 
         public string $damageType = "Flash"; 
@@ -366,7 +366,7 @@ class BSGCenturions extends Weapon{
         public int|float|null $loadingtime = 3;
         
         public int|float $rangePenalty = 0.33; //-1/3hex
-        public $fireControl = array(null, 3, 4); // fighters, <mediums, <capitals 
+        public array $fireControl = array(null, 3, 4); // fighters, <mediums, <capitals 
 
 		public function setSystemDataWindow(int|float|null $turn): void{
 			parent::setSystemDataWindow($turn);
@@ -419,7 +419,7 @@ class BSGCenturions extends Weapon{
         public int|float|null $loadingtime = 2;
         
         public int|float $rangePenalty = 0.5; //-1/3hex
-        public $fireControl = array(null, 2, 3); // fighters, <mediums, <capitals 
+        public array $fireControl = array(null, 2, 3); // fighters, <mediums, <capitals 
 
 		public function setSystemDataWindow(int|float|null $turn): void{
 			parent::setSystemDataWindow($turn);
@@ -473,7 +473,7 @@ class BSGCenturions extends Weapon{
 		public bool $canInterceptUninterceptable = true;
 
         public int|float $rangePenalty = 2; //-2/hex
-        public $fireControl = array(5, 4, 3); // fighters, <mediums, <capitals
+        public array $fireControl = array(5, 4, 3); // fighters, <mediums, <capitals
         public int $priority = 1; //Flash 
 
         public string $damageType = "Flash"; 
@@ -737,7 +737,7 @@ class SensorSpearFtr extends Weapon{
     public int|float|null $loadingtime = 2;
     public int|float $rangePenalty = 1; //-1/ hex
     public int|float $intercept = 0;
-    public $fireControl = array(0, 0, 0);
+    public array $fireControl = array(0, 0, 0);
 	
 	public string $damageType = "Standard"; //(first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
 	public string $weaponClass = "Electromagnetic"; //(first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!
@@ -815,7 +815,7 @@ class SensorSpikeFtr extends Weapon{
     public int|float|null $loadingtime = 2;
     public int|float $rangePenalty = 1; //-1/ hex
     public int|float $intercept = 0;
-    public $fireControl = array(0, 0, 0);
+    public array $fireControl = array(0, 0, 0);
 	
 	public string $damageType = "Standard"; //(first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
 	public string $weaponClass = "Electromagnetic"; //(first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!
@@ -893,7 +893,7 @@ class CommJammerFtr extends Weapon{
     public int|float|null $loadingtime = 3;
     public int|float $rangePenalty = 1; //-1/hex
     public int|float $intercept = 0;
-    public $fireControl = array(0, 2, 2);
+    public array $fireControl = array(0, 2, 2);
     public bool $exclusive = true;
 	
 	public string $damageType = "Standard"; //(first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
@@ -1050,7 +1050,7 @@ class FlakBlast extends Weapon{
     	public string $weaponClass = "Plasma"; //should be Ballistic and Matter, but FV does not allow that. Instead decrease advanced armor encountered by 2 points (if any) (usually system does that, but it will account for Ballistic and not Matter)
 
         public int|float $rangePenalty = 0; //none
-        public $fireControl = array(50, null, null); // fighters, <mediums, <capitals
+        public array $fireControl = array(50, null, null); // fighters, <mediums, <capitals
 
 
 
@@ -1147,7 +1147,7 @@ class BSGLtKineticEnergyWeaponVA extends Pulse{
 		private $damagebonus = 0; 
         
         public int|float $rangePenalty = 2; //-2/hex
-        public $fireControl = array(-1, 0, 0); // fighters, <mediums, <capitals
+        public array $fireControl = array(-1, 0, 0); // fighters, <mediums, <capitals
 	public array $fireControlArray = array(1=>array(-1, 0, 0), 2=>array(1, 0, 0));
 
 	
@@ -1226,7 +1226,7 @@ class BSGHypergunVA extends Pulse{
 		private $damagebonus = 0; 
         
         public int|float $rangePenalty = 2; //-2/hex
-        public $fireControl = array(-1, 0, 0); // fighters, <mediums, <capitals
+        public array $fireControl = array(-1, 0, 0); // fighters, <mediums, <capitals
 		public array $fireControlArray = array(1=>array(-1, 0, 0), 2=>array(1, 0, 0)); 
 	
 	
@@ -1287,7 +1287,7 @@ class BSGHypergunVA extends Pulse{
         public int|float $range = 10;
         public int|float|null $loadingtime = 1;
         
-        public $fireControl = array(3, 1, 0); // fighters, <mediums, <capitals 
+        public array $fireControl = array(3, 1, 0); // fighters, <mediums, <capitals 
         
         public string $animation = "torpedo";
         public array $animationColor = array(30, 170, 255);
@@ -1315,7 +1315,7 @@ class BSGHypergunVA extends Pulse{
         public int|float $range = 30;
         public int|float|null $loadingtime = 2;
         
-        public $fireControl = array(1, 2, 2); // fighters, <mediums, <capitals 
+        public array $fireControl = array(1, 2, 2); // fighters, <mediums, <capitals 
         
         public string $animation = "torpedo";
         public array $animationColor = array(30, 170, 255);
@@ -1344,7 +1344,7 @@ class BSGHypergunVA extends Pulse{
         public int|float $range = 50;
         public int|float|null $loadingtime = 3;
         
-        public $fireControl = array(-4, 1, 3); // fighters, <mediums, <capitals 
+        public array $fireControl = array(-4, 1, 3); // fighters, <mediums, <capitals 
         
         public string $animation = "torpedo";
         public array $animationColor = array(30, 170, 255);

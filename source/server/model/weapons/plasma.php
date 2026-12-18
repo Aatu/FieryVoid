@@ -49,7 +49,7 @@ class Plasma extends Weapon{
 		public $normalload = 3;
 		
         public int|float $rangePenalty = 1;
-        public $fireControl = array(-4, 1, 3); // fighters, <=mediums, <=capitals 
+        public array $fireControl = array(-4, 1, 3); // fighters, <=mediums, <=capitals 
 
 
 	function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
@@ -142,7 +142,7 @@ class MagGun extends Plasma{
 	public int|float|null $loadingtime = 3;
 			
 	public int|float $rangePenalty = 1;
-	public $fireControl = array(null, 2, 6); // fighters, <=mediums, <=capitals 
+	public array $fireControl = array(null, 2, 6); // fighters, <=mediums, <=capitals 
 
 	public string $damageType = "Flash"; 
 	public string $weaponClass = "Plasma"; 
@@ -183,7 +183,7 @@ class HeavyPlasma extends Plasma{
         public int|float|null $loadingtime = 3;
 			
         public int|float $rangePenalty = 0.66;
-        public $fireControl = array(-5, 1, 3); // fighters, <=mediums, <=capitals 
+        public array $fireControl = array(-5, 1, 3); // fighters, <=mediums, <=capitals 
 
 
     	function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
@@ -215,7 +215,7 @@ class MediumPlasma extends Plasma{
         public int|float|null $loadingtime = 3;
 			
         public int|float $rangePenalty = 1;
-        public $fireControl = array(-5, 1, 3); // fighters, <=mediums, <=capitals 
+        public array $fireControl = array(-5, 1, 3); // fighters, <=mediums, <=capitals 
 
 
     	function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
@@ -246,7 +246,7 @@ class LightPlasma extends Plasma{
         public int|float|null $loadingtime = 2;
 			
         public int|float $rangePenalty = 1;
-        public $fireControl = array(-5, 1, 3); // fighters, <=mediums, <=capitals 
+        public array $fireControl = array(-5, 1, 3); // fighters, <=mediums, <=capitals 
 
     	function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -276,7 +276,7 @@ class PlasmaTorch extends Plasma{
         public int|float|null $loadingtime = 1;
 			
         public int|float $rangePenalty = 2;
-        public $fireControl = array(null, 0, 2); // fighters, <=mediums, <=capitals 
+        public array $fireControl = array(null, 0, 2); // fighters, <=mediums, <=capitals 
 	
 
     	function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
@@ -339,7 +339,7 @@ class PairedPlasmaBlaster extends LinkedWeapon{
 	public $defaultShots = 2;
 
 	public int|float $rangePenalty = 2;
-	public $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
+	public array $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
 	public int|float $rangeDamagePenalty = 1;
 
 	public string $damageType = "Standard"; 
@@ -388,7 +388,7 @@ class PlasmaGun extends Plasma{
     public bool $exlusive = true;
 	public int $priority = 5;
     public int|float $rangePenalty = 1.5; //-3/2 hexes
-    public $fireControl = array(-6, 4, 4); // fighters, <=mediums, <=capitals 
+    public array $fireControl = array(-6, 4, 4); // fighters, <=mediums, <=capitals 
 
 
         function __construct(int $startArc, int $endArc, int $shots = 1){
@@ -415,7 +415,7 @@ class RogolonLtPlasmaGun extends LinkedWeapon{
     public $shots = 2;
     public $defaultShots = 2;
     public int|float $rangePenalty = 2;
-    public $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
+    public array $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
     public int|float $rangeDamagePenalty = 1;
 	public int|float $damageBonus = 5;
 	public int $priority = 5;
@@ -472,7 +472,7 @@ class RogolonLtPlasmaCannon extends LinkedWeapon{
     public $shots = 1;
     public $defaultShots = 1;
     public int|float $rangePenalty = 1;
-    public $fireControl = array(-5, 0, 0); // fighters, <mediums, <capitals
+    public array $fireControl = array(-5, 0, 0); // fighters, <mediums, <capitals
     public int|float $rangeDamagePenalty = 0.5; //-1/2 hexes!
 	public int $priority = 6;
 
@@ -607,7 +607,7 @@ class HeavyPlasmaBolter extends Plasma{
 	public int|float $rangeDamagePenaltyPBolter = 0.33;
 	public int|float|null $loadingtime = 3;
 	public int|float $rangePenalty = 0.33;
-	public $fireControl = array(-4, 2, 3);
+	public array $fireControl = array(-4, 2, 3);
 
 
 		function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
@@ -663,7 +663,7 @@ class MediumPlasmaBolter extends Plasma{
 	public int|float $rangeDamagePenaltyPBolter = 0.5;
 	public int|float|null $loadingtime = 2;
 	public int|float $rangePenalty = 0.5;
-	public $fireControl = array(-3, 2, 3);
+	public array $fireControl = array(-3, 2, 3);
 
 
 		function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
@@ -717,7 +717,7 @@ class LightPlasmaBolter extends Plasma{
 	public int|float $rangeDamagePenaltyPBolter = 1;
 	public int|float|null $loadingtime = 1;
 	public int|float $rangePenalty = 1;
-	public $fireControl = array(-2, 2, 3);
+	public array $fireControl = array(-2, 2, 3);
 
 
 		function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
@@ -771,7 +771,7 @@ class LightPlasmaBolterFighter extends LinkedWeapon{
 	public $shots = 2;
     public $defaultShots = 2;
     public int|float $rangePenalty = 2;
-    public $fireControl = array(0, 0, 0);
+    public array $fireControl = array(0, 0, 0);
     
     public int|float $rangeDamagePenalty = 0;
 	public int|float $rangeDamagePenaltyPBolter = 1;    
@@ -908,7 +908,7 @@ class MegaPlasma extends Plasma{
         public int|float|null $loadingtime = 4;
 			
         public int|float $rangePenalty = 0.50;
-        public $fireControl = array(-5, 1, 3); // fighters, <=mediums, <=capitals 
+        public array $fireControl = array(-5, 1, 3); // fighters, <=mediums, <=capitals 
 
         function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
 		//maxhealth and power reqirement are fixed; left option to override with hand-written values
@@ -937,7 +937,7 @@ class PlasmaProjector extends Raking{
 	public int|float|null $loadingtime = 3;
 	public int $raking = 8;
 	public int|float $rangePenalty = 0.5;
-	public $fireControl = array(null, 2, 3);
+	public array $fireControl = array(null, 2, 3);
 
 	public string $damageType = "Raking";
 	public string $weaponClass = "Plasma";	
@@ -988,7 +988,7 @@ class PlasmaBlast extends Weapon{
 		public int|float $range = 3;
         public int|float|null $loadingtime = 1; 
         public int|float $rangePenalty = 0;
-        public $fireControl = array(100, null, null); // fighters, <mediums, <capitals; just so the weapon is targetable
+        public array $fireControl = array(100, null, null); // fighters, <mediums, <capitals; just so the weapon is targetable
 //		public $intercept = 2; //intercept rating -2	    
 	    
 		public $firingMode = 'AoE'; //firing mode - just a name essentially
@@ -1100,7 +1100,7 @@ class Fuser extends Plasma{
 		        
     public int|float|null $loadingtime = 5;			
     public int|float $rangePenalty = 0.33;
-    public $fireControl = array(null, 3, 5); // fighters, <=mediums, <=capitals 
+    public array $fireControl = array(null, 3, 5); // fighters, <=mediums, <=capitals 
 
 	public string $damageType = "Flash"; 
 	public string $weaponClass = "Plasma"; 
@@ -1135,7 +1135,7 @@ class RangedFuser extends Plasma{
 		        
     public int|float|null $loadingtime = 5;			
     public int|float $rangePenalty = 0.25;
-    public $fireControl = array(null, 3, 5);
+    public array $fireControl = array(null, 3, 5);
 
 	public string $damageType = "Flash"; 
 	public string $weaponClass = "Plasma"; 
@@ -1820,7 +1820,7 @@ class HyperplasmaCutter extends Weapon{
 	public int $raking = 15;
 	public int|float $rangeDamagePenalty = 0.33;
 	public int|float $rangePenalty = 0.33;
-	public $fireControl = array(6, 6, 6);
+	public array $fireControl = array(6, 6, 6);
 
 	public $firingMode = 1;
 	public array $firingModes = array(
@@ -2326,7 +2326,7 @@ class HyperplasmaMatrix extends Weapon {
 
     public int|array $damageDice = array();
 
-	public $fireControl = array(0, 0, 0);
+	public array $fireControl = array(0, 0, 0);
 
     function __construct(int $startArc, int $endArc, bool $dualMount = false) {
         parent::__construct(array(0), 1, 0, $startArc, $endArc);
@@ -2497,7 +2497,7 @@ class PlasmaDriver extends Pulse{
         
         public int|float $rangePenalty = 0.5;
     	public int|float $rangeDamagePenalty = 0.5;
-        public $fireControl = array(6, 4, 3); // fighters, <mediums, <capitals 
+        public array $fireControl = array(6, 4, 3); // fighters, <mediums, <capitals 
 
 	    public string $damageType = "Pulse"; 
 	    public string $weaponClass = "Plasma"; 
@@ -2545,7 +2545,7 @@ class FuserArray extends Plasma{
     protected int $originalGuns = 2; //starting number of guns, before any GunLost crits; used to gate the "both guns lost = destroyed" check
 
     public int|float $rangePenalty = 0.33;
-    public $fireControl = array(0, 4, 5); // fighters, <=mediums, <=capitals 
+    public array $fireControl = array(0, 4, 5); // fighters, <=mediums, <=capitals 
 
     //Twin Array uses the standard weapon crit chart PLUS a special 20+ result (GunLost):
     //one of the two guns is destroyed. 25+ adds GunLost on top of ReducedRange+ReducedDamage.

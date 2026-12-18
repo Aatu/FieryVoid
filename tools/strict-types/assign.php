@@ -86,6 +86,7 @@ const SITE_HINTS = [
     'source/server/model/weapons/customNexus.php:4297:shots' => ['kinds' => ['int'], 'why' => "NexusMauler \$nrOfShots: int default, the callers pass int literals"],
     'source/server/model/weapons/customBSG.php:39:defaultShots' => ['kinds' => ['int'], 'why' => "BSGHypergun \$nrOfShots: int default, the one caller passes 4"],
     'source/server/model/weapons/customBSG.php:40:shots' => ['kinds' => ['int'], 'why' => "BSGHypergun \$nrOfShots: int default, the one caller passes 4"],
+    'source/server/model/weapons/ammo.php:32:fireControl' => ['kinds' => ['array'], 'why' => "Ammo's ?array \$fireControl, inside if (\$fireControl != null): never null there"],
     'source/server/model/systems/baseSystems.php:17583:range' => ['kinds' => ['int', 'float'], 'why' => "\$weaponMax = min(int, int|float \$this->rangeSetting)"],
 ];
 
@@ -808,7 +809,7 @@ final class StAssign
                 $key = $fn instanceof Node\Stmt\ClassMethod && $class !== null ? $this->classes[$class]['name'] . '::' . $fn->name->toString()
                      : ($fn instanceof Node\Stmt\Function_ ? '::' . $fn->name->toString() : null);
                 $x = $key !== null ? ($this->fev[$key]['params'][$i] ?? null) : null;
-                if ($x !== null && $fn instanceof Node\Stmt\ClassMethod && $class !== null) { // as apply.php types it: with the ancestors' evidence
+                if ($x !== null && $fn instanceof Node\Stmt\ClassMethod && $class !== null && strtolower($fn->name->toString()) !== '__construct') { // as apply.php types it: with the ancestors' evidence (not constructors: their positions are unrelated)
                     foreach (ancestors($this->classes, $class) as $a) {
                         $ak = $this->classes[$a]['methods'][strtolower($fn->name->toString())][1] ?? null;
                         if ($ak !== null) $x += $this->fev[$ak]['params'][$i] ?? [];

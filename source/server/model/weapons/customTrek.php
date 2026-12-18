@@ -165,7 +165,7 @@ class TrekLtPhaseCannon extends TrekPhaserBase{
         public int|float|null $loadingtime = 1;
 		
         public int|float $rangePenalty = 1;
-        public $fireControl = array(3, 3, 2);
+        public array $fireControl = array(3, 3, 2);
 
         public string $damageType = "Raking";
 		public string $weaponClass = "Particle";
@@ -209,7 +209,7 @@ class TrekPhaseCannon extends TrekPhaserBase{
 		public $normalload = 2;
 		
         public int|float $rangePenalty = 0.5;
-        public $fireControl = array(2, 2, 2);
+        public array $fireControl = array(2, 2, 2);
 
         public string $damageType = "Raking";
 		public string $weaponClass = "Particle";
@@ -300,7 +300,7 @@ class TrekHvyPhaseCannon extends TrekPhaserBase{
 		public $normalload = 3;
 		
         public int|float $rangePenalty = 0.33;
-        public $fireControl = array(0, 2, 3);
+        public array $fireControl = array(0, 2, 3);
 
         public string $damageType = "Raking";
 		public string $weaponClass = "Particle";
@@ -384,7 +384,7 @@ class TrekPhasedPulseCannon extends Pulse{ //NOT TrekPhaserBase!
         public int|float|null $loadingtime = 1;
 		
         public int|float $rangePenalty = 1.5; //-3/2 hexes
-        public $fireControl = array(3, 2, 2);
+        public array $fireControl = array(3, 2, 2);
 
         public string $damageType = "Pulse";
 		public string $weaponClass = "Particle";
@@ -422,7 +422,7 @@ class TrekPhasedPulseAccelerator extends Pulse{ //NOT TrekPhaserBase!
 		
         public int|float $rangePenalty = 0.66; //-2/3 hexes at full power, -3/2 hexes accelerated
         public array $rangePenaltyArray = array(1=>0.66,2=>1.5);
-        public $fireControl = array(2, 3, 3);
+        public array $fireControl = array(2, 3, 3);
 
         public string $damageType = "Pulse";
 		public string $weaponClass = "Particle";
@@ -477,7 +477,7 @@ class TrekPhaser extends TrekPhaserBase{
 		public $normalload = 2;
 		
         public int|float $rangePenalty = 0.5;
-        public $fireControl = array(3, 3, 3);
+        public array $fireControl = array(3, 3, 3);
 
         public string $damageType = "Raking";
 		public string $weaponClass = "Particle";
@@ -659,7 +659,7 @@ class TrekLightPhaser extends TrekPhaserBase{
         public int|float|null $loadingtime = 1;
 		
         public int|float $rangePenalty = 1.0;
-        public $fireControl = array(4, 3, 2);
+        public array $fireControl = array(4, 3, 2);
 
         public string $damageType = "Raking";
 		public string $weaponClass = "Particle";
@@ -790,7 +790,7 @@ class TrekLightPhaserLance extends TrekPhaserBase{
         );
 
         public int|float $rangePenalty = 1;
-        public $fireControl = array(2, 2, 2); // fighters, <mediums, <capitals
+        public array $fireControl = array(2, 2, 2); // fighters, <mediums, <capitals
         //private $damagebonus = 10;
 
         public string $damageType = "Standard"; 
@@ -893,7 +893,7 @@ class TrekSpatialTorp extends Torpedo{
         
         public int|float|null $loadingtime = 2; // 1 turn
         public int|float $rangePenalty = 0;
-        public $fireControl = array(1, 1, 1); // fighters, <mediums, <capitals; INCLUDES BOTH LAUNCHER AND MISSILE DATA!
+        public array $fireControl = array(1, 1, 1); // fighters, <mediums, <capitals; INCLUDES BOTH LAUNCHER AND MISSILE DATA!
 	    
 	public int $priority = 4; //light Standard weapon
 	    
@@ -947,7 +947,7 @@ class TrekPhotonicTorp extends Torpedo{
         
         public int|float|null $loadingtime = 2; // 1 turn
         public int|float $rangePenalty = 0;
-        public $fireControl = array(1, 1, 1); // fighters, <mediums, <capitals; INCLUDES BOTH LAUNCHER AND MISSILE DATA!
+        public array $fireControl = array(1, 1, 1); // fighters, <mediums, <capitals; INCLUDES BOTH LAUNCHER AND MISSILE DATA!
 	    
 	public int $priority = 4; //Standard weapon
 	    
@@ -1001,7 +1001,7 @@ class TrekPhotonTorp extends Torpedo{
         
         public int|float|null $loadingtime = 2; // 1 turn
         public int|float $rangePenalty = 0;
-        public $fireControl = array(1, 1, 2); // fighters, <mediums, <capitals; INCLUDES BOTH LAUNCHER AND MISSILE DATA!
+        public array $fireControl = array(1, 1, 2); // fighters, <mediums, <capitals; INCLUDES BOTH LAUNCHER AND MISSILE DATA!
 	    
 	public int $priority = 5; //Standard Medium weapon; maybe even heavy...
 	    
@@ -1051,7 +1051,7 @@ class HvyPlasmaProjector extends Raking{
 	public int|float|null $loadingtime = 4;
 	public int $raking = 8;
 	public int|float $rangePenalty = 0.33;
-	public $fireControl = array(null, 2, 4);
+	public array $fireControl = array(null, 2, 4);
 
 	public string $damageType = "Raking";
 	public string $weaponClass = "Plasma";	
@@ -1096,7 +1096,7 @@ class LtPlasmaProjector extends Raking{
 	public int|float|null $loadingtime = 2;
 	public int $raking = 8;
 	public int|float $rangePenalty = 1;
-	public $fireControl = array(1, 2, 2);
+	public array $fireControl = array(1, 2, 2);
 
 	public string $damageType = "Raking";
 	public string $weaponClass = "Plasma";	
@@ -1593,7 +1593,7 @@ class TrekShieldFtr extends ShipSystem{
 		public int $priority = 3; //correct for d6+2 and lighter
 
         public int|float $rangePenalty = 2;
-        public $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
+        public array $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
         private $damagebonus = 0;
         
         public string $damageType = "Standard"; 
@@ -1656,7 +1656,7 @@ class TrekShieldFtr extends ShipSystem{
         public int|float $intercept = 2;
 
         public int|float $rangePenalty = 1.5; //-3 per 2 hexes
-        public $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
+        public array $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
         private $damagebonus = 0;
         
         public string $damageType = "Standard"; 
@@ -1742,7 +1742,7 @@ class TrekFtrPhotonTorpedo extends FighterMissileRack
 
     public string $animation = "torpedo";
 
-    public $fireControl = array(0, 1, 2); // fighters, <mediums, <capitals 
+    public array $fireControl = array(0, 1, 2); // fighters, <mediums, <capitals 
     
     public array $firingModes = array(
         1 => "PhotonTorpedo"
@@ -1776,7 +1776,7 @@ class TrekFtrPhotonTorpedoAmmo extends MissileFB
     public ?string $iconPath = "TrekPhotonicTorpedo.png";
 	
 	 //data below is overridden for some reason :(
-	public $fireControl = array(0, 1, 2);	
+	public array $fireControl = array(0, 1, 2);	
     public string $animation = "torpedo";
         public array $animationColor = array(255, 188, 0); //same as Photon Torpedo line
     
@@ -1909,7 +1909,7 @@ class TrekEarlyFighterDisabler extends TrekFighterDisablerBase{
 	  
     public int|float|null $loadingtime = 2; //1/2 turns
     public int|float $rangePenalty = 3; //-3/hex - very short range
-    public $fireControl = array(-1, 0, 0); // fighters, <mediums, <capitals
+    public array $fireControl = array(-1, 0, 0); // fighters, <mediums, <capitals
 	
     public function setSystemDataWindow(int|float|null $turn): void{
       parent::setSystemDataWindow($turn);
@@ -1945,7 +1945,7 @@ class TrekFighterDisabler extends TrekFighterDisablerBase{
 	  
     public int|float|null $loadingtime = 2; //1/2 turns
     public int|float $rangePenalty = 2; //-2/hex 
-    public $fireControl = array(0, 1, 1); // fighters, <mediums, <capitals
+    public array $fireControl = array(0, 1, 1); // fighters, <mediums, <capitals
 	
     public function setSystemDataWindow(int|float|null $turn): void{
       parent::setSystemDataWindow($turn);
@@ -1989,7 +1989,7 @@ class TrekLightDisabler extends TrekShipDisablerBase{
 	
     public int|float|null $loadingtime = 1; //1/turn
     public int|float $rangePenalty = 2; //-2/hex
-    public $fireControl = array(0, 2, 2); // fighters, <mediums, <capitals
+    public array $fireControl = array(0, 2, 2); // fighters, <mediums, <capitals
    	
 	function __construct(int $armor, int $startArc, int $endArc, int $nrOfShots){ //armor, arc and number of weapon in common housing: structure and power data are calculated!
 		//appropriate icon (number of barrels)...
@@ -2046,7 +2046,7 @@ class TrekMediumDisabler extends TrekShipDisablerBase{
 	
     public int|float|null $loadingtime = 2; //1/2 turns
     public int|float $rangePenalty = 1; //-1/hex
-    public $fireControl = array(1, 3, 3); // fighters, <mediums, <capitals
+    public array $fireControl = array(1, 3, 3); // fighters, <mediums, <capitals
    	
 	function __construct(int $armor, int $startArc, int $endArc, int $nrOfShots){ //armor, arc and number of weapon in common housing: structure and power data are calculated!
 		//appropriate icon (number of barrels)...
@@ -2419,7 +2419,7 @@ class TrekEarlyDisruptor extends Pulse{
     	public string $weaponClass = "Molecular"; //MANDATORY (first letter upcase) weapon class - overrides $this->data["Weapon type"] if set! 
         
         public int|float $rangePenalty = 0.5;
-        public $fireControl = array(2, 3, 3); // fighters, <mediums, <capitals
+        public array $fireControl = array(2, 3, 3); // fighters, <mediums, <capitals
 
         function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
 			//maxhealth and power reqirement are fixed; left option to override with hand-written values
@@ -2547,7 +2547,7 @@ class TrekLightDisruptor extends Pulse{
     	public string $weaponClass = "Molecular"; //MANDATORY (first letter upcase) weapon class - overrides $this->data["Weapon type"] if set! 
         
         public int|float $rangePenalty = 1.32;
-        public $fireControl = array(4, 3, 3); // fighters, <mediums, <capitals
+        public array $fireControl = array(4, 3, 3); // fighters, <mediums, <capitals
 
 		protected function onDamagedSystem(BaseShip $ship, ShipSystem $system, int|float $damage, int|float $armour, TacGamedata $gamedata, FireOrder $fireOrder): void{
 			parent::onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder);
@@ -2614,7 +2614,7 @@ class TrekEarlyLightDisruptor extends Pulse{
     	public string $weaponClass = "Molecular"; //MANDATORY (first letter upcase) weapon class - overrides $this->data["Weapon type"] if set! 
         
         public int|float $rangePenalty = 1.32;
-        public $fireControl = array(3, 2, 2); // fighters, <mediums, <capitals
+        public array $fireControl = array(3, 2, 2); // fighters, <mediums, <capitals
 
         public function setSystemDataWindow(int|float|null $turn): void{
             parent::setSystemDataWindow($turn);
@@ -2672,7 +2672,7 @@ class TrekMedDisruptor extends Pulse{
     	public string $weaponClass = "Molecular"; //MANDATORY (first letter upcase) weapon class - overrides $this->data["Weapon type"] if set! 
         
         public int|float $rangePenalty = 0.66;
-        public $fireControl = array(2, 3, 3); // fighters, <mediums, <capitals
+        public array $fireControl = array(2, 3, 3); // fighters, <mediums, <capitals
 
 		protected function onDamagedSystem(BaseShip $ship, ShipSystem $system, int|float $damage, int|float $armour, TacGamedata $gamedata, FireOrder $fireOrder): void{
 			parent::onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder);
@@ -2769,7 +2769,7 @@ class TrekEarlyMedDisruptor extends Pulse{
     	public string $weaponClass = "Molecular"; //MANDATORY (first letter upcase) weapon class - overrides $this->data["Weapon type"] if set! 
         
         public int|float $rangePenalty = 0.66;
-        public $fireControl = array(1, 2, 3); // fighters, <mediums, <capitals
+        public array $fireControl = array(1, 2, 3); // fighters, <mediums, <capitals
 
 		protected function onDamagedSystem(BaseShip $ship, ShipSystem $system, int|float $damage, int|float $armour, TacGamedata $gamedata, FireOrder $fireOrder): void{
 			parent::onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder);
@@ -2834,7 +2834,7 @@ class TrekDisruptorCannon extends TrekDisruptorBase {
 		private bool $alreadyReduced = false;  //we only want the disruptor to reduce the structure armor once per shot
 		
         public int|float $rangePenalty = 0.66;
-        public $fireControl = array(1, 2, 3);
+        public array $fireControl = array(1, 2, 3);
 
         public string $damageType = "Raking";
 		public string $weaponClass = "Molecular";
@@ -2902,7 +2902,7 @@ class TrekDisruptorCannon extends TrekDisruptorBase {
         public string $weaponClass = "Molecular"; 
         public string $damageType = "Standard"; 
         
-        public $fireControl = array(0, 2, 3); // fighters, <mediums, <capitals 
+        public array $fireControl = array(0, 2, 3); // fighters, <mediums, <capitals 
 		public int|float $rangePenalty = 0.5; //-1/2 hexes - BUT ONLY AFTER 10 HEXES
         
         public string $animation = "torpedo";
@@ -2995,7 +2995,7 @@ class CombatTransporter extends Weapon{
 
 //	public $useOEW = false; 
         public int|float $rangePenalty = 0.66;
-        public $fireControl = array(null, 2, 2); // fighters, <mediums, <capitals
+        public array $fireControl = array(null, 2, 2); // fighters, <mediums, <capitals
 //	public $range = 10;
   
 	public bool $noPrimaryHits = true; //cannot hit PRIMARY from outer table, should never happen.
@@ -3955,7 +3955,7 @@ class TrekPhaserKelly extends TrekPhaserBase{
 		public array $gunsArray = array( 1 => 0, 2=> 0);		
         public int|float $rangePenalty = 0.3; //1.5 per hex.
         public array $rangePenaltyArray = array(1=> 0.3, 2=> 1);		
-        public $fireControl = array(3, 3, 3);
+        public array $fireControl = array(3, 3, 3);
         public array $fireControlArray = array(1=> array(3, 3, 3), 2=> array(6, 2, 0));		
 
         public string $damageType = "Raking";
@@ -4133,7 +4133,7 @@ class TrekPhaserKellyType7 extends TrekPhaserBase{
         public $defaultShots = 0;		
         public int|float $rangePenalty = 0.3; //1.5 per hex.
         public array $rangePenaltyArray = array(1=> 0.3, 2=> 0.3);		
-        public $fireControl = array(3, 3, 3);
+        public array $fireControl = array(3, 3, 3);
         public array $fireControlArray = array(1=> array(3, 3, 3), 2=> array(3, 3, 3));		
 
         public string $damageType = "Raking";
@@ -4439,7 +4439,7 @@ class TrekPhaserKellyType4 extends LinkedWeapon{
 		
 		public array $priorityArray = array(1=>4, 2=>4); //standard shot is very light, but charged almost equals Gatling Pulse Cannon (and LPA is twin-linked...)
 	    public int|float $rangePenalty = 1;
-        public $fireControl = array(0, 0, 0);
+        public array $fireControl = array(0, 0, 0);
 		
 		public string $damageType = "Raking";
 		public string $weaponClass = "Particle";  
@@ -4515,7 +4515,7 @@ class TrekPhotonTorpKelly extends TrekPhotonTorp{
         
         public int|float|null $loadingtime = 2; // 1 turn
         public int|float $rangePenalty = 0;
-        public $fireControl = array(1, 1, 2); // fighters, <mediums, <capitals; INCLUDES BOTH LAUNCHER AND MISSILE DATA!
+        public array $fireControl = array(1, 1, 2); // fighters, <mediums, <capitals; INCLUDES BOTH LAUNCHER AND MISSILE DATA!
 	    
 		public int $priority = 5; //Standard Medium weapon; maybe even heavy...
 	    
@@ -4556,7 +4556,7 @@ class TrekPhotonTorpMultiKelly extends Torpedo{
         public $defaultShots = 1;
         public $normalload = 3;
         public int|float $rangePenalty = 0;
-        public $fireControl = array(1, 1, 2); // fighters, <mediums, <capitals;
+        public array $fireControl = array(1, 1, 2); // fighters, <mediums, <capitals;
 	    
 		public int $priority = 5; //Standard Medium weapon; maybe even heavy...
 	    

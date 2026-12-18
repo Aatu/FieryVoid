@@ -5,7 +5,7 @@ class AoE extends Weapon
     public string $damageType = "Flash";
     public string $weaponClass = "Ballistic";
 	public $hextarget = true;
-    public $fireControl = array(null, null, null); // fighters, <mediums, <capitals     
+    public array $fireControl = array(null, null, null); // fighters, <mediums, <capitals     
 
     function __construct(int|float $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc)
     {
@@ -288,7 +288,7 @@ class CaptorMine extends Weapon{
     public bool $ballistic = false; //Will be marked true later, but this lets Command Control mines target.
     public bool $hidetarget = true;
     public bool $canOffLine = false;
-    public $fireControl = array(0, 0, 0); //MODIFIER for weapon fire control!        
+    public array $fireControl = array(0, 0, 0); //MODIFIER for weapon fire control!        
     public string $damageType = 'Standard';//mode of dealing damage
     public $doNotIntercept = false; //for attacks that are not subject to interception at all - like fields and ramming
     public bool $uninterceptable = false;

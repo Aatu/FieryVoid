@@ -25,7 +25,7 @@
 
 
         public int|float $rangePenalty = 1;
-        public $fireControl = array(4, 3, 3); // fighters, <mediums, <capitals
+        public array $fireControl = array(4, 3, 3); // fighters, <mediums, <capitals
 
 
         function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
@@ -55,7 +55,7 @@
         public int $priority = 6;
 
         public int|float $rangePenalty = 0.5;
-        public $fireControl = array(3, 3, 3); // fighters, <mediums, <capitals
+        public array $fireControl = array(3, 3, 3); // fighters, <mediums, <capitals
 
         public function getDamage($fireOrder): int|float{        return Dice::d(10, 2)+14;   }
         public function setMinDamage(): void{     $this->minDamage = 16 ;      }
@@ -81,7 +81,7 @@
         public int|float|null $loadingtime = 1;
 
         public int|float $rangePenalty = 2;
-        public $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
+        public array $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
         private $damagebonus = 0;
         public int $priority = 3;
 
@@ -346,7 +346,7 @@ class SuperHeavyMolecularDisruptor extends Raking
         );
 
         public int|float $rangePenalty = 0.33;
-        public $fireControl = array(-5, 1, 6); // fighters, <mediums, <capitals
+        public array $fireControl = array(-5, 1, 6); // fighters, <mediums, <capitals
         
         public string $damageType = "Piercing"; 
         public string $weaponClass = "Molecular"; 
@@ -388,7 +388,7 @@ class SuperHeavyMolecularDisruptor extends Raking
         public string $weaponClass = "Molecular"; 
         
         public int|float $rangePenalty = 0.33;
-        public $fireControl = array(null, 0, 4); // fighters, <mediums, <capitals
+        public array $fireControl = array(null, 0, 4); // fighters, <mediums, <capitals
         private bool $alreadyFlayed = false; //to avoid doing this multiple times
 
 	    
@@ -450,7 +450,7 @@ class SuperHeavyMolecularDisruptor extends Raking
         );
 
         public int|float $rangePenalty = 0.33;
-        public $fireControl = array(null, 4, 4); // fighters, <mediums, <capitals
+        public array $fireControl = array(null, 4, 4); // fighters, <mediums, <capitals
         //private $damagebonus = 10;
 
         public string $damageType = "Raking"; 
@@ -557,7 +557,7 @@ class SuperHeavyMolecularDisruptor extends Raking
         );
 
         public int|float $rangePenalty = 0.33;
-        public $fireControl = array(null, 2, 4); // fighters, <mediums, <capitals
+        public array $fireControl = array(null, 2, 4); // fighters, <mediums, <capitals
 
         public string $damageType = "Raking"; 
         public string $weaponClass = "Molecular"; 
@@ -597,7 +597,7 @@ class SuperHeavyMolecularDisruptor extends Raking
         );
 
         public int|float $rangePenalty = 0.5;
-        public $fireControl = array(null, 2, 3); // fighters, <mediums, <capitals
+        public array $fireControl = array(null, 2, 3); // fighters, <mediums, <capitals
 
         public string $damageType = "Raking"; 
         public string $weaponClass = "Molecular"; 
@@ -626,7 +626,7 @@ class SuperHeavyMolecularDisruptor extends Raking
         public int $priority = 8;//fighter Raking weapon
         
         public int|float $rangePenalty = 1;
-        public $fireControl = array(-4, 0, 3); // fighters, <mediums, <capitals 
+        public array $fireControl = array(-4, 0, 3); // fighters, <mediums, <capitals 
 
         public string $damageType = "Raking"; 
         public string $weaponClass = "Molecular"; 
@@ -684,7 +684,7 @@ class SuperHeavyMolecularDisruptor extends Raking
         public int $priority = 8;//fighter Raking weapon
         
         public int|float $rangePenalty = 1;
-        public $fireControl = array(-4, 0, 3); // fighters, <mediums, <capitals 
+        public array $fireControl = array(-4, 0, 3); // fighters, <mediums, <capitals 
 
         public string $damageType = "Raking"; 
         public string $weaponClass = "Molecular"; 
@@ -782,7 +782,7 @@ class SuperHeavyMolecularDisruptor extends Raking
 		public $guns = 2;//3 after a turn of charging
 
         public int|float $rangePenalty = 2; //-2/hex
-        public $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
+        public array $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
         public int $priority = 5; //2d6+2 qualifies as "large" fighter weapon, I think! 
 
         public string $damageType = "Standard"; 
@@ -846,7 +846,7 @@ class SuperHeavyMolecularDisruptor extends Raking
 		public $normalload = 3;
 		
         public int|float $rangePenalty = 0.33;//-1/3 hexes
-        public $fireControl = array(2, 4, 6); // fighters, <=mediums, <=capitals 
+        public array $fireControl = array(2, 4, 6); // fighters, <=mediums, <=capitals 
 		public int $priority = 7;//heavy Raking weapon - with armor-ignoring 
 		public bool $uninterceptable = true;
         public int|float $intercept = 0; //Light Slicer can't actually intercept.
@@ -1241,7 +1241,7 @@ class SuperHeavyMolecularDisruptor extends Raking
     	public int|float $animationExplosionScale = 0.25; //Manually set, as high-strength of Slicer makes split shots a little too large.
 		public array $firingModes = array(1 =>'Sweeping');		
         public int|float $rangePenalty = 0.33;//-1/3 hexes
-        public $fireControl = array(4, 6, 8); // fighters, <=mediums, <=capitals 
+        public array $fireControl = array(4, 6, 8); // fighters, <=mediums, <=capitals 
 		public int $priority = 7;//heavy Raking weapon - with armor-ignoring 
 
 		public int $raking = 15;
@@ -1316,7 +1316,7 @@ class SuperHeavyMolecularDisruptor extends Raking
         public array $firingModes = array(1=>'Piercing', 2 =>'Raking');        
 	    public int $modeLetters = 1;	
         public int|float $rangePenalty = 0.33;//-1/3 hexes
-        public $fireControl = array(0, 2, 4); // fighters, <=mediums, <=capitals 
+        public array $fireControl = array(0, 2, 4); // fighters, <=mediums, <=capitals 
         public array $fireControlArray = array(1=>array(0,2,4), 2=>array(4, 6, 8));
 		public int $priority = 2;//primary mode being Piercing! otherwise heavy Raking weapon - with armor-ignoring 
 		public array $priorityArray = array(1=>2, 2=>3);        
@@ -1482,7 +1482,7 @@ class SuperHeavyMolecularDisruptor extends Raking
         public int|float $intercept = 2;
                 
         public int|float $rangePenalty = 0.5;//-1/2 hexes
-        public $fireControl = array(6, 3, 3); // fighters, <mediums, <capitals 
+        public array $fireControl = array(6, 3, 3); // fighters, <mediums, <capitals 
         
         public string $damageType = "Standard"; 
         public string $weaponClass = "Molecular"; 

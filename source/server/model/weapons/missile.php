@@ -190,7 +190,7 @@ class SMissileRack extends MissileLauncher{
     public int|float|null $loadingtime = 2;
     public ?string $iconPath = "missile1.png";
 
-    public $fireControl = array(3, 3, 3); // fighters, <mediums, <capitals 
+    public array $fireControl = array(3, 3, 3); // fighters, <mediums, <capitals 
     
     public function getDamage($fireOrder): int
     {
@@ -209,7 +209,7 @@ class RMissileRack extends MissileLauncher{
     public int|float|null $loadingtime = 1;
     public ?string $iconPath = "missile2.png";
 
-    public $fireControl = array(3, 3, 3); // fighters, <mediums, <capitals 
+    public array $fireControl = array(3, 3, 3); // fighters, <mediums, <capitals 
     
     public function getDamage($fireOrder): int
     {
@@ -230,7 +230,7 @@ class SoMissileRack extends MissileLauncher
     public int|float|null $loadingtime = 2;
     public ?string $iconPath = "missile1.png";
 
-    public $fireControl = array(2, 2, 2); // fighters, <mediums, <capitals 
+    public array $fireControl = array(2, 2, 2); // fighters, <mediums, <capitals 
     
     public function getDamage($fireOrder): int
     {
@@ -251,7 +251,7 @@ class LMissileRack extends MissileLauncher
     public int|float $rangeMod = 10;
     protected int $distanceRangeMod = 10;
 
-    public $fireControl = array(3, 3, 3); // fighters, <mediums, <capitals 
+    public array $fireControl = array(3, 3, 3); // fighters, <mediums, <capitals 
     
     public function getDamage($fireOrder): int
     {
@@ -274,7 +274,7 @@ class LHMissileRack extends MissileLauncher
     protected int $distanceRangeMod = 10;
     private int $rackExplosionDamage = 0; //this rack directs explosion damage outwards - is itself destroyed, but does not damage ship beyond that
     
-    public $fireControl = array(4, 4, 4); // fighters, <mediums, <capitals 
+    public array $fireControl = array(4, 4, 4); // fighters, <mediums, <capitals 
     
     
     public function getDamage($fireOrder): int
@@ -299,7 +299,7 @@ class BMissileRack extends MissileLauncher {
     private int $rackExplosionDamage = 0; //this rack directs explosion damage outwards - is itself destroyed, but does not damage ship beyond that
     
     
-    public $fireControl = array(3, 3, 3); // fighters, <mediums, <capitals 
+    public array $fireControl = array(3, 3, 3); // fighters, <mediums, <capitals 
     
 
     public function getDamage($fireOrder): int{
@@ -322,7 +322,7 @@ class AMissileRack extends MissileLauncher{
 	
     private int $rackExplosionDamage = 45; //using much less potent missiles than standard class-S launcher
 
-    public $fireControl = array(10, 3, 3); // fighters, <mediums, <capitals 
+    public array $fireControl = array(10, 3, 3); // fighters, <mediums, <capitals 
 
     
     public function getDamage($fireOrder): int
@@ -345,7 +345,7 @@ class BombRack extends MissileLauncher
     
     private int $rackExplosionDamage = 30; //Bomb Rack carries fewer missiles than standard missile launcher...
 
-    public $fireControl = array(1, 2, 3); // fighters, <mediums, <capitals 
+    public array $fireControl = array(1, 2, 3); // fighters, <mediums, <capitals 
     
     public function getDamage($fireOrder): int
     {
@@ -376,7 +376,7 @@ class FighterMissileRack extends MissileLauncher
     //protected $distanceRangeMod = 0;
     public int $priority = 5; //large fighter weapon
 
-    public $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals 
+    public array $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals 
     
     public array $firingModes = array(
         1 => "FB"
@@ -587,7 +587,7 @@ class FighterTorpedoLauncher extends FighterMissileRack
 
     public string $animation = "torpedo";
 
-    public $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals 
+    public array $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals 
     
     public array $firingModes = array(
         1 => "LBT"
@@ -615,7 +615,7 @@ class ReloadRack extends Weapon //ShipSystem
     public int|string|null $displayName = "Reload Rack";
     public ?string $iconPath = "missileReload.png";
 	
-    public $fireControl = array(null, null, null); // this is a weapon in name only, it cannot actually fire!
+    public array $fireControl = array(null, null, null); // this is a weapon in name only, it cannot actually fire!
     
     //public $isPrimaryTargetable = false; //can this system be targeted by called shot if it's on PRIMARY?	
     //public $isTargetable = false; //false means it cannot be targeted at all by called shots! - good for technical systems :)

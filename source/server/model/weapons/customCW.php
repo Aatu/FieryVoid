@@ -19,7 +19,7 @@
         public int|float $intercept = 1;
         
         public int|float $rangePenalty = 0.5; //-1 / 2 hexes
-        public $fireControl = array(-4, 2, 4); // fighters, <mediums, <capitals 
+        public array $fireControl = array(-4, 2, 4); // fighters, <mediums, <capitals 
 
 		public $firingMode = "Standard";
         public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
@@ -67,7 +67,7 @@
         public int|float $intercept = 1;
         
         public int|float $rangePenalty = 0.5; //-1 / 2 hexes
-        public $fireControl = array(-4, 2, 4); // fighters, <mediums, <capitals 
+        public array $fireControl = array(-4, 2, 4); // fighters, <mediums, <capitals 
 
 		public $firingMode = "Standard";
         public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
@@ -114,7 +114,7 @@
 		public $guns = 2;
         
         public int|float $rangePenalty = 0.5; //-1 / 2 hexes
-        public $fireControl = array(-4, 2, 4); // fighters, <mediums, <capitals 
+        public array $fireControl = array(-4, 2, 4); // fighters, <mediums, <capitals 
 
 		public $firingMode = "Standard";
         public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
@@ -161,7 +161,7 @@
         public int|float $intercept = 1;
         
         public int|float $rangePenalty = 0.66; //-2 / 3 hexes
-        public $fireControl = array(-2, 2, 3); // fighters, <mediums, <capitals 
+        public array $fireControl = array(-2, 2, 3); // fighters, <mediums, <capitals 
 
 		public $firingMode = "Standard";
         public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
@@ -209,7 +209,7 @@
         public int|float $intercept = 1;
         
         public int|float $rangePenalty = 0.66; //-2 / 3 hexes
-        public $fireControl = array(-2, 2, 3); // fighters, <mediums, <capitals 
+        public array $fireControl = array(-2, 2, 3); // fighters, <mediums, <capitals 
 
 		public $firingMode = "Standard";
         public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
@@ -258,7 +258,7 @@
 		public $guns = 2;
 		
         public int|float $rangePenalty = 0.66; //-2 / 3 hexes
-        public $fireControl = array(-2, 2, 3); // fighters, <mediums, <capitals 
+        public array $fireControl = array(-2, 2, 3); // fighters, <mediums, <capitals 
 
 		public $firingMode = "Standard";
         public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
@@ -306,7 +306,7 @@
         public int|float $intercept = 1;
         
         public int|float $rangePenalty = 1; //-1 / hex
-        public $fireControl = array(0, 2, 2); // fighters, <mediums, <capitals 
+        public array $fireControl = array(0, 2, 2); // fighters, <mediums, <capitals 
 
 		public $firingMode = "Standard";
         public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
@@ -354,7 +354,7 @@
         public int|float $intercept = 1;
         
         public int|float $rangePenalty = 1; //-1 / hex
-        public $fireControl = array(0, 2, 2); // fighters, <mediums, <capitals 
+        public array $fireControl = array(0, 2, 2); // fighters, <mediums, <capitals 
 
 		public $firingMode = "Standard";
         public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
@@ -403,7 +403,7 @@
 		public $guns = 2;
 		
         public int|float $rangePenalty = 1; //-1 / hex
-        public $fireControl = array(0, 2, 2); // fighters, <mediums, <capitals 
+        public array $fireControl = array(0, 2, 2); // fighters, <mediums, <capitals 
 
 		public $firingMode = "Standard";
         public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
@@ -451,7 +451,7 @@
         public int|float $intercept = 2;
         
         public int|float $rangePenalty = 2; //-2 / hex
-        public $fireControl = array(4, null, null); // fighters, <mediums, <capitals 
+        public array $fireControl = array(4, null, null); // fighters, <mediums, <capitals 
 
 		public $firingMode = "Standard";
         public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
@@ -500,7 +500,7 @@ class CWConcussionMissile extends Torpedo{
         
         public int|float|null $loadingtime = 2; // 1 turn
         public int|float $rangePenalty = 0;
-        public $fireControl = array(null, 1, 3); // fighters, <mediums, <capitals; INCLUDES BOTH LAUNCHER AND MISSILE DATA!
+        public array $fireControl = array(null, 1, 3); // fighters, <mediums, <capitals; INCLUDES BOTH LAUNCHER AND MISSILE DATA!
 	    
 	public int $priority = 7; //Standard weapon
 	    
@@ -546,7 +546,7 @@ class CWProtonTorpedo extends Torpedo{
         
         public int|float|null $loadingtime = 2; // 1 turn
         public int|float $rangePenalty = 0;
-        public $fireControl = array(null, 1, 3); // fighters, <mediums, <capitals; INCLUDES BOTH LAUNCHER AND MISSILE DATA!
+        public array $fireControl = array(null, 1, 3); // fighters, <mediums, <capitals; INCLUDES BOTH LAUNCHER AND MISSILE DATA!
 	    
 	public int $priority = 7; //Standard weapon
 	    
@@ -596,7 +596,7 @@ class CWIonCannon extends Weapon{
 	public array $priorityAFArray = array(1=>3); //as antifighter weapon, going early
 			
 	public int|float $rangePenalty = 1;
-	public $fireControl = array(-1, 3, 3); // fighters, <=mediums, <=capitals 
+	public array $fireControl = array(-1, 3, 3); // fighters, <=mediums, <=capitals 
 	
 	public string $damageType = "Standard"; //(first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
 	public string $weaponClass = "Electromagnetic"; //(first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!
@@ -694,7 +694,7 @@ class CWHeavyIonCannon extends Weapon{
 	public array $priorityAFArray = array(1=>3); //as antifighter weapon, going early
 			
 	public int|float $rangePenalty = 0.66;
-	public $fireControl = array(-2, 3, 3); // fighters, <=mediums, <=capitals 
+	public array $fireControl = array(-2, 3, 3); // fighters, <=mediums, <=capitals 
 	
 	public string $damageType = "Standard"; //(first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
 	public string $weaponClass = "Electromagnetic"; //(first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!
@@ -875,7 +875,7 @@ class CWShield extends Shield implements DefensiveSystem{
         public $defaultShots = 2;
 
         public int|float $rangePenalty = 2;
-        public $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
+        public array $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
 
         public string $damageType = "Standard"; 
         public string $weaponClass = "Laser"; 
@@ -928,7 +928,7 @@ class CWFighterTorpedoLauncher extends FighterMissileRack
 	public string $weaponClass = "Standard";
     public int $priority = 4; //priority: typical fighter weapon (correct for Light Ballistic Torpedo's 2d6)
 
-    public $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals 
+    public array $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals 
     
     public array $firingModes = array(
         1 => "FCM"
@@ -989,7 +989,7 @@ class CWFighterProtonLauncher extends FighterMissileRack
 	public string $weaponClass = "Standard";
     public int $priority = 4; //priority: typical fighter weapon (correct for Light Ballistic Torpedo's 2d6)
 
-    public $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals 
+    public array $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals 
     
     public array $firingModes = array(
         1 => "FPT"

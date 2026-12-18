@@ -94,7 +94,7 @@ class PlasmaStream extends Plasma{
 	public int|float|null $loadingtime = 2;
 	public int|float $rangeDamagePenalty = 1;	
 	public int|float $rangePenalty = 1;
-	public $fireControl = array(-4, 2, 2); // fighters, <=mediums, <=capitals 
+	public array $fireControl = array(-4, 2, 2); // fighters, <=mediums, <=capitals 
 	
 	public string $damageType = "Raking"; //(first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
 	public string $weaponClass = "Plasma"; //(first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!
@@ -305,7 +305,7 @@ class ShockCannon extends Weapon{
         public int|float|null $loadingtime = 1;
 
         public int|float $rangePenalty = 1;
-        public $fireControl = array(3, 3, 3); // fighters, <=mediums, <=capitals
+        public array $fireControl = array(3, 3, 3); // fighters, <=mediums, <=capitals
 
 		public string $damageType = "Standard"; //(first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
 	    public string $weaponClass = "Electromagnetic"; //(first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!
@@ -425,7 +425,7 @@ class BurstBeam extends Weapon{
 	public array $priorityAFArray = array(1=>2); //as antifighter weapon, going very early
 			
 	public int|float $rangePenalty = 2;
-	public $fireControl = array(4, 2, 2); // fighters, <=mediums, <=capitals 
+	public array $fireControl = array(4, 2, 2); // fighters, <=mediums, <=capitals 
 	
 	public string $damageType = "Standard"; //(first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
 	public string $weaponClass = "Electromagnetic"; //(first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!
@@ -559,7 +559,7 @@ class BurstPulseCannon extends Pulse {
 	    public string $weaponClass = "Electromagnetic"; //(first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!	
 			
         public int|float $rangePenalty = 0.5;
-        public $fireControl = array(2, 3, 4); // fighters, <=mediums, <=capitals 
+        public array $fireControl = array(2, 3, 4); // fighters, <=mediums, <=capitals 
 
 
 	function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
@@ -665,7 +665,7 @@ class MediumBurstBeam extends BurstBeam{
 	public int $priority = 9;
 
 	public int|float $rangePenalty = 0.5;
-	public $fireControl = array(0, 3, 4); // fighters, <=mediums, <=capitals 
+	public array $fireControl = array(0, 3, 4); // fighters, <=mediums, <=capitals 
 
 	public string $damageType = "Standard"; //(first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
 	public string $weaponClass = "Electromagnetic"; //(first letter upcase) weapon class - overrides $this->data["Weapon type"] if set! 
@@ -759,7 +759,7 @@ class HeavyBurstBeam extends BurstBeam{
 	public int $priority = 9;
 
 	public int|float $rangePenalty = 0.33;
-	public $fireControl = array(2, 4, 5); // fighters, <=mediums, <=capitals 
+	public array $fireControl = array(2, 4, 5); // fighters, <=mediums, <=capitals 
 
 	function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
 		parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -866,7 +866,7 @@ class ElectroPulseGun extends Weapon{
 
 	public int|float|null $loadingtime = 2;
 	public int|float $rangePenalty = 3;
-	public $fireControl = array(3, null, null); // fighters, <=mediums, <=capitals
+	public array $fireControl = array(3, null, null); // fighters, <=mediums, <=capitals
 	public int $calledShotMod = 0; //can call shot at no penalty! (eg. pick off undamaged fighter)
 
 	public string $damageType = "Standard"; //(first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
@@ -941,7 +941,7 @@ class StunBeam extends Weapon{
 	public int $priority = 9; //as antiship weapon; as antifighter should go first...
 
 	public int|float $rangePenalty = 1;
-	public $fireControl = array(0, 2, 4); // fighters, <=mediums, <=capitals 
+	public array $fireControl = array(0, 2, 4); // fighters, <=mediums, <=capitals 
 		    
 	public string $damageType = "Standard"; //(first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
 	public string $weaponClass = "Electromagnetic"; //(first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!
@@ -1039,7 +1039,7 @@ class CommDisruptor extends Weapon{
     public int|float|null $loadingtime = 3;
     public int|float $rangePenalty = 0.5; //-1/2 hexes
     public int|float $intercept = 0;
-    public $fireControl = array(-1, 2, 3);
+    public array $fireControl = array(-1, 2, 3);
 	
 	public string $damageType = "Standard"; //(first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
 	public string $weaponClass = "Electromagnetic"; //(first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!
@@ -1127,7 +1127,7 @@ class CommJammer extends Weapon{
     public int|float|null $loadingtime = 3;
     public int|float $rangePenalty = 1; //-1/hex
     public int|float $intercept = 0;
-    public $fireControl = array(0, 2, 2);
+    public array $fireControl = array(0, 2, 2);
 	
 	public string $damageType = "Standard"; //(first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
 	public string $weaponClass = "Electromagnetic"; //(first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!
@@ -1222,7 +1222,7 @@ class SensorSpear extends Weapon{
     public int|float|null $loadingtime = 2;
     public int|float $rangePenalty = 0.5; //-1/2 hexes
     public int|float $intercept = 0;
-    public $fireControl = array(-1, 1, 1);
+    public array $fireControl = array(-1, 1, 1);
 	
 	public string $damageType = "Standard"; //(first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
 	public string $weaponClass = "Electromagnetic"; //(first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!
@@ -1299,7 +1299,7 @@ class SensorSpike extends SensorSpear{
 	public ?string $iconPath = "sensorSpike.png";
 	
 
-    public $fireControl = array(-1, 1, 2);
+    public array $fireControl = array(-1, 1, 2);
 	
 	
     public function setSystemDataWindow(int|float|null $turn): void{
@@ -1361,7 +1361,7 @@ class EmBolter extends Weapon{
         public int|float|null $loadingtime = 1;
         
         public int|float $rangePenalty = 0.33; //-1/3 hexes
-        public $fireControl = array(0, 3, 3); // fighters, <mediums, <capitals 
+        public array $fireControl = array(0, 3, 3); // fighters, <mediums, <capitals 
 	
 	
 	    public string $damageType = "Standard"; //(first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
@@ -1558,7 +1558,7 @@ class SparkField extends Weapon implements DefensiveSystem{
 	public $doNotIntercept = true; //this weapon is a field, "attacks" are just for technical reason
         
         public int|float $rangePenalty = 0; //no range penalty, but range itself is limited
-        public $fireControl = array(null, null, null); // fighters, <mediums, <capitals 
+        public array $fireControl = array(null, null, null); // fighters, <mediums, <capitals 
 	
 	public int|float $boostlevel = 0;
 		
@@ -1823,7 +1823,7 @@ class SurgeCannon extends Raking{
             );
         public int|float $rangePenalty = 2; //-2 hex in single mode
             public array $rangePenaltyArray = array( 1=>2, 2=>1, 3=>0.5, 4=>0.33, 5=>0.25 ); //Raking and Piercing mode
-        public $fireControl = array(2, 2, 2); // fighters, <mediums, <capitals 
+        public array $fireControl = array(2, 2, 2); // fighters, <mediums, <capitals 
             public array $fireControlArray = array( 1=>array(2, 2, 2), 2=>array(1,3,3), 3=>array(0,4,4), 4=>array(-2,4,4), 5=>array(-4,4,4) ); //Raking and Piercing mode
 	
 	
@@ -2039,7 +2039,7 @@ class SurgeLaser extends Raking{
 	);
 	public int|float $rangePenalty = 1; //-1 hex in single mode
 	public array $rangePenaltyArray = array( 1=>1, 2=>1); //-1/hex in both modes
-	public $fireControl = array(4, 2, 2); // fighters, <mediums, <capitals 
+	public array $fireControl = array(4, 2, 2); // fighters, <mediums, <capitals 
 	public array $fireControlArray = array( 1=>array(4, 2, 2), 2=>array(2,2,4) ); 
 	public $guns = 2;
 	public array $gunsArray = array(1=>2,2=>1);//basic 2 shots, combined 1 shot
@@ -2133,7 +2133,7 @@ class LtSurgeBlaster extends LinkedWeapon{
 	public $shots = 2;
 	public $defaultShots = 2;
 	public int|float $rangePenalty = 2;
-	public $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
+	public array $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
 	public int $priority = 4; //average output ftr weapon
 
 	public string $damageType = "Standard"; 
@@ -2193,7 +2193,7 @@ class EmPulsar extends Pulse{
 	public int|float $intercept = 2;
 	public int|float $rangePenalty = 1; //-1/hex
 	public int|float $grouping = 25; //+1 pulse hit per 1 below target number on d20
-	public $fireControl = array(1, 2, 3); // fighters, <mediums, <capitals 
+	public array $fireControl = array(1, 2, 3); // fighters, <mediums, <capitals 
 
 	public string $weaponClass = "Electromagnetic";
 	 
@@ -2270,7 +2270,7 @@ class ResonanceGenerator extends Weapon{
 	public int|float|null $loadingtime = 1;
 	
 	public int|float $rangePenalty = 1; //-1/hex
-	public $fireControl = array(null, 2, 2); // fighters, <mediums, <capitals 
+	public array $fireControl = array(null, 2, 2); // fighters, <mediums, <capitals 
 	
 	public int|float $intercept = 0;
 	public int $priority = 1;// as it attacks every section, should go first!
@@ -2377,7 +2377,7 @@ class SurgeBlaster extends Weapon{
 	public int|float $intercept = 1;
         
 	public int|float $rangePenalty = 0.5; //-1/2 hexes
-	public $fireControl = array(1, 2, 3); // fighters, <mediums, <capitals 
+	public array $fireControl = array(1, 2, 3); // fighters, <mediums, <capitals 
 
 	public string $damageType = "Standard"; //(first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
 	public string $weaponClass = "Electromagnetic"; //(first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!
@@ -2483,7 +2483,7 @@ class RammingAttack extends Weapon{
 	public int|float $rangePenalty = 0; //no range penalty... HKs will add it though!
 	public int|float $range = 0.1; //attacks units on same hex only; range = 0 is treated as unlimited
 	
-	public $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals 
+	public array $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals 
 	public int $raking = 10; //size of rake
 	
 	public array $firingModes = array(
@@ -3813,7 +3813,7 @@ class LtEMWaveDisruptor extends LinkedWeapon{
 	public $shots = 2;
 	public $defaultShots = 2;
 	public int|float $rangePenalty = 2;
-	public $fireControl = array(null, null, null); // no offensive mode
+	public array $fireControl = array(null, null, null); // no offensive mode
 	public int $priority = 4; //irrelevant with no offensive mode
 	public ?string $iconPath = "emWaveDisruptor.png";
 	
@@ -3860,7 +3860,7 @@ class RadCannon extends Weapon{
 	public bool $noOverkill = true; //does not overkill
         
 	public int|float $rangePenalty = 0.5; //-1/2hexes
-	public $fireControl = array(null, 2, 3); // fighters, <mediums, <capitals 
+	public array $fireControl = array(null, 2, 3); // fighters, <mediums, <capitals 
 	
 	public int|float $intercept = 0;
 	public int $priority = 2;// should go first/very early due to ignoring actual durability of system hit
@@ -4027,7 +4027,7 @@ class IonFieldGenerator extends Weapon{
 	public string $animation = "ball";
 	public array $animationColor = array(160, 0, 255);
 	public int|float $animationExplosionScale = 2; //covers 2 hexes away from explosion center
-    public $fireControl = array(null, null, null); // fighters, <mediums, <capitals 	
+    public array $fireControl = array(null, null, null); // fighters, <mediums, <capitals 	
 
 	/*useless
 	public $explosionColor = array(30, 170, 255);
@@ -4249,7 +4249,7 @@ class VortexDisruptor extends Weapon{
 	public int|float $range = 23;//no point firing at further target with base 24 to hit!
 	public int|float|null $loadingtime = 3;
     public int|float $rangePenalty = 1;//-1/hex
-    public $fireControl = array(null, null, null); // fighters, <mediums, <capitals 	
+    public array $fireControl = array(null, null, null); // fighters, <mediums, <capitals 	
 
 	public string $animation = "ball";
 	public array $animationColor = array(245, 90, 90);
@@ -4822,7 +4822,7 @@ class ShadowFighterBomb extends Weapon{
 	public array $animationColor = array(160, 60, 200);
 	public int|float $animationExplosionScale = 0.5;
 	public string $animationExplosionType = "AoE";
-    public $fireControl = array(null, null, null); // fighters, <mediums, <capitals 	
+    public array $fireControl = array(null, null, null); // fighters, <mediums, <capitals 	
 
 	public array $firingModes = array(
 		1 => "Fighter Bomb"
@@ -4969,7 +4969,7 @@ class ParticleConcentrator extends Raking{
             );
         public int|float $rangePenalty = 0.5; //-1/2 hexes - and this stays constant!
             //public $rangePenaltyArray = array( 1=>2, 2=>1, 3=>0.5, 4=>0.33, 5=>0.25 ); //Raking and Piercing mode
-        public $fireControl = array(2, 4, 5); // fighters, <mediums, <capitals 
+        public array $fireControl = array(2, 4, 5); // fighters, <mediums, <capitals 
             public array $fireControlArray = array( 1=>array(2, 4, 5), 2=>array(4, 6, 7), 3=>array(6, 8, 9), 4=>array(8, 10, 11), 5=>array(10, 12, 13), 6=>array(12, 14, 15) ); //+2 to hit per every additional combining weapon
 	
 	
@@ -5284,7 +5284,7 @@ class VorlonDischargeGun extends Weapon{
 	);
 	
     public int|float $rangePenalty = 0.5; //-1/2 hexes
-	public $fireControl = array(4, 3, 2); // fighters, <=mediums, <=capitals 
+	public array $fireControl = array(4, 3, 2); // fighters, <=mediums, <=capitals 
 	public array $fireControlArray = array( 1=>array(4, 3, 2), 2=>array(4, 3, 2), 3=>array(4, 3, 2) ); //same FC for every mode
 
 	public string $damageType = "Raking"; //(first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
@@ -5478,7 +5478,7 @@ class VorlonDischargePulsar extends Weapon{
 	);
 	
     public int|float $rangePenalty = 0.5; //-1/2 hexes
-	public $fireControl = array(5, 3, 2); // fighters, <=mediums, <=capitals 
+	public array $fireControl = array(5, 3, 2); // fighters, <=mediums, <=capitals 
 	public array $fireControlArray = array( 1=>array(5, 3, 2), 2=>array(5, 3, 2) ); //same FC for every mode
 
 	public string $damageType = "Pulse"; //(first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
@@ -5674,7 +5674,7 @@ class VorlonLightningCannon extends Weapon{
 	public array $priorityArray = array(1=>5, 2=>8, 3=>7, 4=>7, 5=>2, 6=>2); //single fire is Medium Standard, double Light Raking, 3/4 Heavy Raking, 5/6 Piercing)
     public int|float $rangePenalty = 1; 
 	public array $rangePenaltyArray = array(1=>1, 2=>0.5, 3=>0.33, 4=>0.25, 5=>0.33, 6=>0.25);
-	public $fireControl = array(8, 5, 5); // fighters, <=mediums, <=capitals 
+	public array $fireControl = array(8, 5, 5); // fighters, <=mediums, <=capitals 
 	public array $fireControlArray = array( 1=>array(8, 5, 5), 2=>array(4,5,5), 3=>array(0,5,5), 4=>array(null,5,5), 5=>array(null,1,1), 6=>array(null,1,1) ); // fighters, <mediums, <capitals ; Piercing shots incorporate Piercing shot penalty into FC
 	
 	//number of prongs/power required to fire - PER PRONG!
@@ -5960,7 +5960,7 @@ class VorlonLightningGun extends Weapon{
 	public array $priorityArray = array(1=>5, 2=>8, 3=>7, 4=>7, 5=>2, 6=>2); //single fire is Medium Standard, double Light Raking, 3/4 Heavy Raking, 5/6 Piercing)
     public int|float $rangePenalty = 1; 
 	public array $rangePenaltyArray = array(1=>1, 2=>0.5, 3=>0.33, 4=>0.33, 5=>0.33, 6=>0.33);
-	public $fireControl = array(7, 4, 4); // fighters, <=mediums, <=capitals 
+	public array $fireControl = array(7, 4, 4); // fighters, <=mediums, <=capitals 
 	public array $fireControlArray = array( 1=>array(7, 4, 4), 2=>array(3,4,4), 3=>array(0,4,4), 4=>array(null,4,4), 5=>array(null,0,0), 6=>array(null,0,0) ); // fighters, <mediums, <capitals ; Piercing shots incorporate Piercing shot penalty into FC
 	
 	//number of prongs/power required to fire - PER PRONG!
@@ -6301,7 +6301,7 @@ class VorlonLightningGun2 extends Weapon{
 	public array $priorityArray = array(1=>5, 2=>8, 3=>7, 4=>7, 5=>2, 6=>2); //single fire is Medium Standard, double Light Raking, 3/4 Heavy Raking, 5/6 Piercing)
     public int|float $rangePenalty = 1; 
 	public array $rangePenaltyArray = array(1=>1, 2=>0.5, 3=>0.33, 4=>0.33, 5=>0.33, 6=>0.33);
-	public $fireControl = array(7, 4, 4); // fighters, <=mediums, <=capitals 
+	public array $fireControl = array(7, 4, 4); // fighters, <=mediums, <=capitals 
 	public array $fireControlArray = array( 1=>array(7, 4, 4), 2=>array(3,4,4), 3=>array(0,4,4), 4=>array(null,4,4), 5=>array(null,0,0), 6=>array(null,0,0) ); // fighters, <mediums, <capitals ; Piercing shots incorporate Piercing shot penalty into FC
 	
 	//number of prongs/power required to fire - PER PRONG!
@@ -6591,7 +6591,7 @@ class VorlonLightningGunSplit extends Weapon{
 	public array $priorityArray = array(1=>5, 2=>8, 3=>7, 4=>7, 5=>2, 6=>2); //single fire is Medium Standard, double Light Raking, 3/4 Heavy Raking, 5/6 Piercing)
 	public int|float $rangePenalty = 1;
 	public array $rangePenaltyArray = array(1=>1, 2=>0.5, 3=>0.33, 4=>0.33, 5=>0.33, 6=>0.33);
-	public $fireControl = array(7, 4, 4); // fighters, <=mediums, <=capitals
+	public array $fireControl = array(7, 4, 4); // fighters, <=mediums, <=capitals
 	public array $fireControlArray = array( 1=>array(7, 4, 4), 2=>array(3,4,4), 3=>array(0,4,4), 4=>array(null,4,4), 5=>array(null,0,0), 6=>array(null,0,0) ); // fighters, <mediums, <capitals ; Piercing shots incorporate Piercing shot penalty into FC
 
 	//number of prongs/power required to fire - PER PRONG! (the client bills each gun its own prong's share)
@@ -6926,7 +6926,7 @@ class VorlonLightningGunSplit extends Weapon{
 	    public $guns = 2;
         public $defaultShots = 1;
         public int|float $rangePenalty = 2; // -2/hex... for single fire
-        public $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
+        public array $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
 	    public int $priority = 5;
 	    public array $priorityArray = array(1=>5, 2=>6); //alternate mode is stronger
         
@@ -7048,7 +7048,7 @@ class VorlonDischargeCannon extends Weapon{
 	);
 	
     public int|float $rangePenalty = 0.5; //-1/2 hexes
-	public $fireControl = array(4, 3, 2); // fighters, <=mediums, <=capitals 
+	public array $fireControl = array(4, 3, 2); // fighters, <=mediums, <=capitals 
 	public array $fireControlArray = array( 1=>array(4, 3, 2), 2=>array(3, 3, 3), 3=>array(2, 3, 5) ); 
 	public array $rakingArray = array(1=>10, 2=>15, 3=>15);
 
@@ -7237,7 +7237,7 @@ class PsychicField extends Weapon{ //Thirdspace weapons that operates similar to
 
 	public int|float $range = 4;        
     public int|float $rangePenalty = 0; //no range penalty, but range itself is limited
-    public $fireControl = array(null, null, null); // fighters, <mediums, <capitals 
+    public array $fireControl = array(null, null, null); // fighters, <mediums, <capitals 
 	
 	public int|float $boostlevel = 0;
     public bool $canOffLine = true;	
@@ -7587,7 +7587,7 @@ class PsychicFieldHandler{
         );
 
         public int|float $rangePenalty = 0.25;
-        public $fireControl = array(null, 2, 5); // fighters, <mediums, <capitals
+        public array $fireControl = array(null, 2, 5); // fighters, <mediums, <capitals
         //private $damagebonus = 10;
 
         public string $damageType = "Raking"; 
@@ -7729,7 +7729,7 @@ class PsionicLance extends Raking{
         );
 
         public int|float $rangePenalty = 0.33;
-        public $fireControl = array(-4, 4, 5); // fighters, <mediums, <capitals
+        public array $fireControl = array(-4, 4, 5); // fighters, <mediums, <capitals
 
         public string $damageType = "Raking"; 
         public string $weaponClass = "Psychic";
@@ -7872,7 +7872,7 @@ class PsionicConcentrator extends Weapon{
                 5 => "2Split",				                
             );
 
-    public $fireControl = array(6, 2, 2); // fighters, <mediums, <capitals 
+    public array $fireControl = array(6, 2, 2); // fighters, <mediums, <capitals 
     public array $fireControlArray = array( 1=>array(4, 3, 3), 2=>array(2, 4, 4), 3=>array(null, 4, 6), 4=>array(4, 3, 3), 5=>array(2, 4, 4));
 
     public int|float $rangePenalty = 0.5;
@@ -8017,7 +8017,7 @@ class PsionicConcentratorLight extends Weapon{
                 2 => "Double"              
             );
 
-    public $fireControl = array(7, 3, 2); // fighters, <mediums, <capitals 
+    public array $fireControl = array(7, 3, 2); // fighters, <mediums, <capitals 
     public array $fireControlArray = array( 1=>array(6, 2, 2), 2=>array(1, 4, 5));	
 
     public int|float $rangePenalty = 1;
@@ -8458,7 +8458,7 @@ class ProximityLaserLauncher extends Weapon{
 		);                 
 			
         public int|float $rangePenalty = 0.5; //-1 per 2 hexes from Launcher's target hex.
-        public $fireControl = array(null, 3, 3); //No fire control per se, but gets automatic +3 points.
+        public array $fireControl = array(null, 3, 3); //No fire control per se, but gets automatic +3 points.
         
 		//private $launcher = null;   //Variable where paired launcher be assigned.
 		//private $pairing = null;	//Which launcher is it paired with?	    
@@ -8618,7 +8618,7 @@ class GromeTargetingArray extends Weapon{
 		
 		public int|float $range = 15;
 		public int|float|null $loadingtime = 1;	
-        public $fireControl = array(null, 0, 0); //No fire control per se, but gets automatic +3 points.		
+        public array $fireControl = array(null, 0, 0); //No fire control per se, but gets automatic +3 points.		
 		
 		public string $animation = "bolt";
 		public array $animationColor = array(250, 250, 250);
@@ -8764,7 +8764,7 @@ class AegisSensorPod extends Weapon implements SpecialAbility{
 		public int|float $range = 10;		        
 		
 		public int|float|null $loadingtime = 1;	
-        public $fireControl = array(0, null, null); //No fire control per se, but gets automatic +3 points.		
+        public array $fireControl = array(0, null, null); //No fire control per se, but gets automatic +3 points.		
 		
 		public string $animation = "bolt";
 		public array $animationColor = array(250, 250, 250);
@@ -8978,7 +8978,7 @@ class PulsarMine extends Weapon{
    	public bool $ignoreJinking = true;//weapon ignores jinking completely.
         
     public int|float $rangePenalty = 0; 
-    public $fireControl = array(4, null, null); // fighters, <mediums, <capitals 
+    public array $fireControl = array(4, null, null); // fighters, <mediums, <capitals 
 
 	public string $animation = "bolt";
 	public array $animationColor = array(245, 90, 90);
@@ -9211,7 +9211,7 @@ class Marines extends Weapon implements SpecialAbility{
 	
 	public int|float|null $loadingtime = 1;
 	public int|float $rangePenalty = 0;
-	public $fireControl = array(null, 0, 0);
+	public array $fireControl = array(null, 0, 0);
 	
 	public bool $noOverkill = true;
 	public int $priority = 3;
@@ -10549,7 +10549,7 @@ class SecondSight extends Weapon{
 	protected bool $hideFireOrdersFromEnemies = true; //psychic activation - invisible to enemies until it resolves (no launch hex/icon)
 
     public int|float $rangePenalty = 0;
-    public $fireControl = array(null, null, null); // fighters, <mediums, <capitals
+    public array $fireControl = array(null, null, null); // fighters, <mediums, <capitals
 
 	public string $damageType = "Standard"; //(first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!   
 	public string $weaponClass = "Electromagnetic"; //(first letter upcase) weapon class - overrides $this->data["Weapon type"] if set! 
@@ -10724,7 +10724,7 @@ class ThoughtWave extends Plasma{
    	public bool $ignoreJinking = true;//weapon ignores jinking completely.
 
     public int|float $rangePenalty = 0.33;
-    public $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
+    public array $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
 
 	public string $damageType = "Flash"; //(first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!   
 	public string $weaponClass = "Plasma"; //(first letter upcase) weapon class - overrides $this->data["Weapon type"] if set! 
@@ -10952,7 +10952,7 @@ class PlanetCrackerBeam extends Weapon{
 	protected bool $hideFireOrdersFromEnemies = true; //psychic activation - invisible to enemies until it resolves (no launch hex/icon)
 
     public int|float $rangePenalty = 0;
-    public $fireControl = array(null, null, null); // fighters, <mediums, <capitals
+    public array $fireControl = array(null, null, null); // fighters, <mediums, <capitals
 
 	public string $damageType = "Standard"; //(first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!   
 	public string $weaponClass = "Electromagnetic"; //(first letter upcase) weapon class - overrides $this->data["Weapon type"] if set! 
@@ -11167,7 +11167,7 @@ class NeutronBurst extends Weapon {
     public array $firingModes = array(1 => "Raking");
     public int|float $rangePenalty = 0.5;   // -5% per 2 hexes
     public int|float|null $loadingtime  = 1;
-    public $fireControl  = array(2, 5, 5);
+    public array $fireControl  = array(2, 5, 5);
     public bool $uninterceptable = true;
 
 	public int $factionAge = 4;//Ancient weapon, which sometimes has consequences!
@@ -12155,7 +12155,7 @@ class SpatialCutter extends Weapon {
 
     public int|float $range = 12;
     public int|float $rangePenalty = 0.25;
-    public $fireControl = array(-2, 3, 7);
+    public array $fireControl = array(-2, 3, 7);
     public int|float $intercept = 8;
 
     public bool $uninterceptable = true;
@@ -12880,7 +12880,7 @@ class HyperplasmaStream extends Plasma{
 	public int|float|null $loadingtime = 2;
 	public int|float $rangeDamagePenalty = 0.5;	
 	public int|float $rangePenalty = 0.33;
-	public $fireControl = array(0, 2, 5); // fighters, <=mediums, <=capitals 
+	public array $fireControl = array(0, 2, 5); // fighters, <=mediums, <=capitals 
 	
 	public string $damageType = "Raking"; //(first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
 	public string $weaponClass = "Plasma"; //(first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!
@@ -13092,7 +13092,7 @@ class LightningArray extends Weapon {
        rolled - it just makes the ship window quote numbers the weapon never uses, which is worse
        than a visible bug. $rangePenalty is also the fallback whenever no fused count is live. */
     public int|float $rangePenalty = 0.33;             // -1 per 3 hexes = combinedRangePenaltyArray[1]
-    public $fireControl  = array(8, 6, 4);   // fighters, <=mediums, <=capitals = combinedFireControlArray[1]
+    public array $fireControl  = array(8, 6, 4);   // fighters, <=mediums, <=capitals = combinedFireControlArray[1]
     public int|float $intercept    = 5;                //one discharge per engagement; see the class comment
 
     /* Split-shot plumbing. $canSplitShots stays true in BOTH firing modes and at every pool size:
@@ -13709,7 +13709,7 @@ class MediumLightningArray extends LightningArray {
     public int $priority     = 6;               
     //As on the parent, these two are row 1 of the tables below - the single-discharge profile.
     public int|float $rangePenalty = 0.33;            // = combinedRangePenaltyArray[1]
-    public $fireControl  = array(6, 4, 2);  // = combinedFireControlArray[1]
+    public array $fireControl  = array(6, 4, 2);  // = combinedFireControlArray[1]
 
     /* ⚠️ One gun per TURN LOADED, not per $normalload: getDischargePool() below is the authority and
        both halves recompute $guns from it (server in beforeFiringOrderResolution, client in
@@ -13886,7 +13886,7 @@ class SensorChargeTransceiver extends Weapon {
 
     public int|float|null $loadingtime = 3;                 //"1 per 3 turns" - calculateLoading has the other rate
     public int $priority    = 6;
-    public $fireControl = array(1, 2, 3);    //fighters, <=mediums, <=capitals
+    public array $fireControl = array(1, 2, 3);    //fighters, <=mediums, <=capitals
     /* "Range penalty: None." Implemented as a real override of calculateRangePenalty() rather than
        a delta on ->needed, because the parent derives the no-lock and jammer modifiers from it. */
     public int|float $rangePenalty = 0;
@@ -14564,7 +14564,7 @@ class SensorChargeTransceiver extends Weapon {
 		public int $priority = 4; //correct for d6+2 and lighter
 
         public int|float $rangePenalty = 2;
-        public $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
+        public array $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
         private $damagebonus = 0;
         
         public string $damageType = "Standard";
@@ -14742,7 +14742,7 @@ class MedLightningArrayFtr extends Weapon {
        changeFiringMode() overwrites them from the arrays on every mode change (both sheets). */
     public int|float $rangePenalty      = 0.33;                            // -1 per 3 hexes
     public array $rangePenaltyArray = array(1 => 0.33, 2 => 0.25);     // -1 per 3 hexes / per 4 hexes
-    public $fireControl       = array(2, 4, 6);                  // fighters, <=mediums, <=capitals
+    public array $fireControl       = array(2, 4, 6);                  // fighters, <=mediums, <=capitals
     public array $fireControlArray  = array(1 => array(2, 4, 6), 2 => array(5, 5, 4));
 
     /* Plan 3.13c. Flight EW INSTEAD of the offensive bonus, on ship rules: the target's defensive

@@ -966,7 +966,7 @@ class Shield extends ShipSystem implements DefensiveSystem{
     public ?string $name = "shield";
     public int|string|null $displayName = "Shield";
     public ?int $startArc = 0;
-    public $endArc = 0;
+    public ?int $endArc = 0;
     
     //defensive system
     public bool $defensiveSystem = true;
@@ -3972,7 +3972,7 @@ class SecondaryCnC extends ShipSystem{
 	
 	//make it all-around by default - potentially saves work, and the system is only usable with TAG anyway
 	public ?int $startArc = 0;
-	public $endArc = 360;
+	public ?int $endArc = 360;
 	
 	public function setSystemDataWindow(int|float $turn): void{
 		parent::setSystemDataWindow($turn);     

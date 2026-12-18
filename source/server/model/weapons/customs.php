@@ -12,7 +12,7 @@ class CustomERLightPBeam extends Particle{
         public int|float|null $loadingtime = 1;      
         
         public int|float $rangePenalty = 1;
-        public $fireControl = array(3, 3, 3); // fighters, <mediums, <capitals 
+        public array $fireControl = array(3, 3, 3); // fighters, <mediums, <capitals 
 
 
         function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
@@ -41,7 +41,7 @@ class CustomLightMatterCannon extends Matter {
         public int|float|null $loadingtime = 2;
         
         public int|float $rangePenalty = 1;
-        public $fireControl = array(-1, 3, 2); // fighters, <mediums, <capitals 
+        public array $fireControl = array(-1, 3, 2); // fighters, <mediums, <capitals 
 
         function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc) {
             //maxhealth and power reqirement are fixed; left option to override with hand-written values
@@ -73,7 +73,7 @@ class CustomLightMatterCannonF extends Matter {
         public bool $exclusive = false; //this is not an exclusive weapon!
         
         public int|float $rangePenalty = 1;
-        public $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals 
+        public array $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals 
 
         function __construct(int $startArc, int $endArc){
             parent::__construct(0, 1, 0, $startArc, $endArc);
@@ -118,7 +118,7 @@ class CustomHeavyMatterCannon extends Matter{
         public int|float|null $loadingtime = 3;
         
         public int|float $rangePenalty = 0.33;
-        public $fireControl = array(-3, 3, 4); // fighters, <mediums, <capitals 
+        public array $fireControl = array(-3, 3, 4); // fighters, <mediums, <capitals 
 
         function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc)
         {
@@ -162,7 +162,7 @@ class CustomMatterStream extends Matter {
         public int $extraoverloadshots = 2;
         public $overloadshots = 2;
 	
-        public $fireControl = array(-3, 2, 2); // fighters, <mediums, <capitals 
+        public array $fireControl = array(-3, 2, 2); // fighters, <mediums, <capitals 
 
         public array $firingModes = array( 1 => "Sustained");	
         public string $damageType = "Raking"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
@@ -380,7 +380,7 @@ class CustomGatlingMattergunLight extends Pulse{
         public int|float|null $loadingtime = 1;
         
         public int|float $rangePenalty = 2; //-2/hex
-        public $fireControl = array(4, 2, 2); // fighters, <mediums, <capitals 
+        public array $fireControl = array(4, 2, 2); // fighters, <mediums, <capitals 
 		
         public bool $noOverkill = true;//Matter weapons do not overkill
         public bool $ballisticIntercept = true; //can intercept ballistic weapons only
@@ -434,7 +434,7 @@ class CustomGatlingMattergunMedium extends Pulse{
         public int|float|null $loadingtime = 2;
         
         public int|float $rangePenalty = 1; //-1/hex
-        public $fireControl = array(1, 2, 3); // fighters, <mediums, <capitals 
+        public array $fireControl = array(1, 2, 3); // fighters, <mediums, <capitals 
 		
         public bool $noOverkill = true;//Matter weapons do not overkill
         public bool $ballisticIntercept = true; //can intercept ballistic weapons only
@@ -488,7 +488,7 @@ class CustomGatlingMattergunHeavy extends Pulse{
         public int|float|null $loadingtime = 3;
         
         public int|float $rangePenalty = 0.5; //-1/2hexes
-        public $fireControl = array(-2, 3, 4); // fighters, <mediums, <capitals 
+        public array $fireControl = array(-2, 3, 4); // fighters, <mediums, <capitals 
 		
         public bool $noOverkill = true;//Matter weapons do not overkill
         public bool $ballisticIntercept = true; //can intercept ballistic weapons only
@@ -541,7 +541,7 @@ class CustomPulsarLaser extends Pulse{
         public int|float|null $loadingtime = 3;
         
         public int|float $rangePenalty = 0.33;
-        public $fireControl = array(-1, 3, 3); // fighters, <mediums, <capitals 
+        public array $fireControl = array(-1, 3, 3); // fighters, <mediums, <capitals 
         
 	public string $weaponClass = "Laser"; 
    
@@ -916,7 +916,7 @@ class customPhaseDisruptor extends Raking{
 	public $normalload = 2;
 	public array $loadingtimeArray = array(1=>1, 2=>2); //can fire accelerated, but only in Concentrated mode
 	public int|float $rangePenalty = 0.5;
-	public $fireControl = array(2, 4, 6); // fighters, <mediums, <capitals
+	public array $fireControl = array(2, 4, 6); // fighters, <mediums, <capitals
 	public int $priority = 8;
 	public array $rakes = array();
 	public array $firingModes = array(1=>'Concentrated', 2=>'Split');
@@ -1049,7 +1049,7 @@ class customLtPhaseDisruptorShip extends Raking{
         public bool $uninterceptable = false;
         public int|float|null $loadingtime = 1;
         public int|float $rangePenalty = 1;
-        public $fireControl = array(4, 4, 4); // fighters, <mediums, <capitals
+        public array $fireControl = array(4, 4, 4); // fighters, <mediums, <capitals
         public int $priority = 8;
 	public array $rakes = array();
 	public $guns = 1;
@@ -1149,7 +1149,7 @@ class customLtPolarityPulsar extends Pulse{
         public int $rof = 2;
 	        
         public int|float $rangePenalty = 1.5; //-3/2 hexes; decreased from original -2/hex
-        public $fireControl = array(4, 3, 3); // fighters, <mediums, <capitals 
+        public array $fireControl = array(4, 3, 3); // fighters, <mediums, <capitals 
         
 	public int|float $grouping = 15; //+1 per 3
 	public int|float $maxpulses = 6; 
@@ -1191,7 +1191,7 @@ class customMedPolarityPulsar extends Pulse{
         public int $rof = 2;
 	        
         public int|float $rangePenalty = 0.66; //-2/3hexes; decreased from original -1/hex
-        public $fireControl = array(2, 3, 4); // fighters, <mediums, <capitals 
+        public array $fireControl = array(2, 3, 4); // fighters, <mediums, <capitals 
         
 	public int|float $grouping = 15; //+1 per 3
 	public int|float $maxpulses = 6;//increased from original 5
@@ -1232,7 +1232,7 @@ class customHeavyPolarityPulsar extends Pulse{
         public int $rof = 2;
 	        
         public int|float $rangePenalty = 0.4; //-2/5 hexes; decreased from original -1/2 hexes
-        public $fireControl = array(0, 3, 5); // fighters, <mediums, <capitals 
+        public array $fireControl = array(0, 3, 5); // fighters, <mediums, <capitals 
         
 	public int|float $grouping = 15; //+1 per 3
 	public int|float $maxpulses = 6;//increased from original 5
@@ -1287,7 +1287,7 @@ class customMphasedBeamAcc extends Weapon{
 	public $normalload = 3;
 	
 	public int|float $rangePenalty = 0.33; //-1/3 hexes
-	public $fireControl = array(3, 4, 5); // fighters, <=mediums, <=capitals 
+	public array $fireControl = array(3, 4, 5); // fighters, <=mediums, <=capitals 
 	public array $fireControlArray = array( 1=>array(3, 4, 5), 2=>array(null,0,1) ); //Raking and Piercing mode
 	
 	public int $factionAge = 2; //Middle-born
@@ -1404,7 +1404,7 @@ class customMphasedBeamAcc extends Weapon{
 	    public $guns = 3;
         public $defaultShots = 1;
         public int|float $rangePenalty = 2;
-        public $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
+        public array $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
 	    public int $priority = 4;
 	    public array $priorityArray = array(1=>4, 2=>6); //alternate mode is far stronger
         
@@ -1480,7 +1480,7 @@ class customMphasedBeamAcc extends Weapon{
 	    public $guns = 4;
         public $defaultShots = 1;
         public int|float $rangePenalty = 2;
-        public $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
+        public array $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
 	    public int $priority = 4;
 	    
 	    
@@ -1867,7 +1867,7 @@ class CustomIndustrialGrappler extends Weapon {
     public string $weaponClass = "Particle";
         public int|float|null $loadingtime = 1;        
         public int|float $rangePenalty = 0; //no range penalty to speak about
-        public $fireControl = array(null, null, null); // fighters, <mediums, <capitals //no in game effect!
+        public array $fireControl = array(null, null, null); // fighters, <mediums, <capitals //no in game effect!
 
         function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc) {
             //maxhealth and power reqirement are fixed; left option to override with hand-written values
@@ -1910,7 +1910,7 @@ class CustomIndustrialGrappler extends Weapon {
         
         public int $raking = 6;
         public int|float $rangePenalty = 1; //-1 per hex
-        public $fireControl = array(0, 1, 2); // fighters, <mediums, <capitals 
+        public array $fireControl = array(0, 1, 2); // fighters, <mediums, <capitals 
     
         function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
 	    if ( $maxhealth == 0 ) $maxhealth = 6;
@@ -1940,7 +1940,7 @@ class CustomLightSMissileRack extends Weapon{
         
         public int|float|null $loadingtime = 2; // 1/2 turns
         public int|float $rangePenalty = 0;
-        public $fireControl = array(6, 6, 6); // fighters, <mediums, <capitals; INCLUDES BOTH LAUNCHER AND MISSILE DATA!
+        public array $fireControl = array(6, 6, 6); // fighters, <mediums, <capitals; INCLUDES BOTH LAUNCHER AND MISSILE DATA!
 	    
 		public bool $noOverkill = false; //Ballistic weapon
 		public int $priority = 6; //Ballistic weapon
@@ -1991,7 +1991,7 @@ class CustomLightSoMissileRack extends CustomLightSMissileRack{
         public ?string $name = "CustomLightSoMissileRack";
         public int|string|null $displayName = "Light SO-Missile Rack";
         public int|float|null $loadingtime = 2; // 1/3 turns
-        public $fireControl = array(5, 5, 5); // fighters, <mediums, <capitals; INCLUDES BOTH LAUNCHER AND MISSILE DATA!
+        public array $fireControl = array(5, 5, 5); // fighters, <mediums, <capitals; INCLUDES BOTH LAUNCHER AND MISSILE DATA!
         public $ammunition = 12; //limited number of shots	    
 }//endof CustomLightSoMissileRack
 
@@ -2000,7 +2000,7 @@ class CustomLightOMissileRack extends CustomLightSMissileRack{
         public ?string $name = "CustomLightOMissileRack";
         public int|string|null $displayName = "Light O-Missile Rack";
         public int|float|null $loadingtime = 3; // 1/3 turns
-        public $fireControl = array(4, 4, 4); // fighters, <mediums, <capitals; INCLUDES BOTH LAUNCHER AND MISSILE DATA!
+        public array $fireControl = array(4, 4, 4); // fighters, <mediums, <capitals; INCLUDES BOTH LAUNCHER AND MISSILE DATA!
         public $ammunition = 8; //limited number of shots	    
 }//endof CustomLightOMissileRack
 
@@ -2462,7 +2462,7 @@ class GromeHvyRailgun extends Weapon{
         public int $priority = 8; //light Raking weapon
 
         public int|float $rangePenalty = 1; //-1/hex
-        public $fireControl = array(3, 3, 3); // fighters, <mediums, <capitals
+        public array $fireControl = array(3, 3, 3); // fighters, <mediums, <capitals
         private array $sustainedTarget = array(); //To track for next turn which ship was fired at in Sustained Mode and whether it was hit.
         private array $sustainedSystemsHit = array(); //For tracking systems that were hit and how much armour they should be reduced by following turn if hit again. 
 
@@ -2670,7 +2670,7 @@ class GromeHvyRailgun extends Weapon{
 		
 		public int $raking = 6; //smaller rake size
         
-        public $fireControl = array(2, 2, 2); // fighters, <mediums, <capitals
+        public array $fireControl = array(2, 2, 2); // fighters, <mediums, <capitals
 
         function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -2703,7 +2703,7 @@ class GromeHvyRailgun extends Weapon{
         public int $priority = 4;
 
         public int|float $rangePenalty = 1;
-        public $fireControl = array(4, 0, 0); // fighters, <mediums, <capitals
+        public array $fireControl = array(4, 0, 0); // fighters, <mediums, <capitals
 
     	public int|float $range = 0;
     	public array $rangeArray = array(1=>0, 2=>10);
@@ -2972,7 +2972,7 @@ class GromeHvyRailgun extends Weapon{
         public int|float|null $loadingtime = 1;
                 
         public int|float $rangePenalty = 0.1;
-        public $fireControl = array(5, 5, 5); // fighters, <mediums, <capitals
+        public array $fireControl = array(5, 5, 5); // fighters, <mediums, <capitals
 
 			public int $raking = 1;
     
@@ -3001,7 +3001,7 @@ class GromeHvyRailgun extends Weapon{
 		public bool $autoFireOnly = true; //this weapon cannot be fired by player
 
         public int|float $rangePenalty = 2; //irrelevant
-        public $fireControl = array(null, null, null); // fighters, <mediums, <capitals
+        public array $fireControl = array(null, null, null); // fighters, <mediums, <capitals
 
 		public $firingMode = 'Intercept'; //firing mode - just a name essentially
 		public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
@@ -3111,7 +3111,7 @@ class GromeHvyRailgun extends Weapon{
         public int $priority = 5; //low damage, worth firing early!
         
         public int|float $rangePenalty = 2;
-        public $fireControl = array(6, 4, 3); // fighters, <mediums, <capitals 
+        public array $fireControl = array(6, 4, 3); // fighters, <mediums, <capitals 
 
         function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc) {
             //maxhealth and power reqirement are fixed; left option to override with hand-written values
@@ -3142,7 +3142,7 @@ class GromeHvyRailgun extends Weapon{
 
         public int|float|null $loadingtime = 2;        
         public int|float $rangePenalty = 0.5;
-        public $fireControl = array(-6, 3, 4); // fighters, <mediums, <capitals 
+        public array $fireControl = array(-6, 3, 4); // fighters, <mediums, <capitals 
 
         function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc) {
             //maxhealth and power reqirement are fixed; left option to override with hand-written values
@@ -3164,7 +3164,7 @@ class GromeHvyRailgun extends Weapon{
 
         public int|float|null $loadingtime = 3;        
         public int|float $rangePenalty = 0.33;
-        public $fireControl = array(null, 3, 3); // fighters, <mediums, <capitals 
+        public array $fireControl = array(null, 3, 3); // fighters, <mediums, <capitals 
 
         function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc) {
             //maxhealth and power reqirement are fixed; left option to override with hand-written values
@@ -3196,7 +3196,7 @@ class OrieniFlakArray extends Weapon{
 	public bool $canInterceptUninterceptable = true;
 
     public int|float $rangePenalty = 2;    
-    public $fireControl = array(5, 4, 3); // fighters, <mediums, <capitals 	
+    public array $fireControl = array(5, 4, 3); // fighters, <mediums, <capitals 	
 	public array $firingModes = array(1=>'Offensive Mode');    
 	public string $damageType = 'Flash';    
     public string $weaponClass = 'Matter'; //(first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!	    
@@ -3391,7 +3391,7 @@ class HvyGraviticBolt extends Gravitic
         public int $priority = 5;
 		
         public int|float $rangePenalty = 0.5;
-        public $fireControl = array(0, 2, 4); // fighters, <mediums, <capitals 
+        public array $fireControl = array(0, 2, 4); // fighters, <mediums, <capitals 
         public int|float $intercept = 1;
         
 		public string $damageType = 'Standard'; 
@@ -3535,7 +3535,7 @@ class HvyGraviticBolt extends Gravitic
         public int $priority = 4; //low damage, worth firing early!
         
         public int|float $rangePenalty = 2;
-        public $fireControl = array(3, 1, 0); // fighters, <mediums, <capitals 
+        public array $fireControl = array(3, 1, 0); // fighters, <mediums, <capitals 
 
 		function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
 			if ( $maxhealth == 0 ) $maxhealth = 4;
@@ -3562,7 +3562,7 @@ class HvyGraviticBolt extends Gravitic
         public ?string $name = "EarlyParticleCannon";
         public int|string|null $displayName = "Early Particle Cannon";
 	    
-        public $fireControl = array(0, 2, 3); // fighters, <mediums, <capitals
+        public array $fireControl = array(0, 2, 3); // fighters, <mediums, <capitals
 
 		function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
 			if ( $maxhealth == 0 ) $maxhealth = 7;
@@ -3583,7 +3583,7 @@ class HvyGraviticBolt extends Gravitic
         public int $priority = 3;
 
         public int|float $rangePenalty = 2;
-        public $fireControl = array(3, 1, 0); // fighters, <mediums, <capitals
+        public array $fireControl = array(3, 1, 0); // fighters, <mediums, <capitals
 
 		function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
 			if ( $maxhealth == 0 ) $maxhealth = 2;
@@ -3604,7 +3604,7 @@ class HvyGraviticBolt extends Gravitic
         public int $priority = 3;
 
         public int|float $rangePenalty = 2;
-        public $fireControl = array(3, 1, 1); // fighters, <mediums, <capitals
+        public array $fireControl = array(3, 1, 1); // fighters, <mediums, <capitals
 
 		function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
 			if ( $maxhealth == 0 ) $maxhealth = 4;
@@ -3650,7 +3650,7 @@ class HvyGraviticBolt extends Gravitic
 		public int $priority = 6;//VERY large fighter weapon
         
         public int|float $rangePenalty = 1.5;
-        public $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals 
+        public array $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals 
         public string $damageType = "Standard";
         public string $weaponClass = "Plasma"; 
 
@@ -3673,7 +3673,7 @@ class HvyGraviticBolt extends Gravitic
         public int|string|null $displayName = "Fusion Gun";
 
         public int|float $rangePenalty = 1.5;
-        public $fireControl = array(3, 2, 2); // fighters, <mediums, <capitals
+        public array $fireControl = array(3, 2, 2); // fighters, <mediums, <capitals
 
         function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
 		        //maxhealth and power reqirement are fixed; left option to override with hand-written values
@@ -3700,7 +3700,7 @@ class HvyGraviticBolt extends Gravitic
         public int $priority = 3; //low damage, worth firing early!
         
         public int|float $rangePenalty = 2;
-        public $fireControl = array(3, 1, 0); // fighters, <mediums, <capitals 
+        public array $fireControl = array(3, 1, 0); // fighters, <mediums, <capitals 
 
         function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
 		        //maxhealth and power reqirement are fixed; left option to override with hand-written values
@@ -3734,7 +3734,7 @@ class HvyGraviticBolt extends Gravitic
         public int $priority = 3; //low damage, worth firing early!
         
         public int|float $rangePenalty = 2;
-        public $fireControl = array(4, 2, 2); // fighters, <mediums, <capitals 
+        public array $fireControl = array(4, 2, 2); // fighters, <mediums, <capitals 
 
         function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
 		        //maxhealth and power reqirement are fixed; left option to override with hand-written values
@@ -3768,7 +3768,7 @@ class HvyGraviticBolt extends Gravitic
         public array $firingModes = array(1=>'Piercing', 2 =>'Piercing');        
 	    public int $modeLetters = 1;	
         public int|float $rangePenalty = 0.33;//-1/3 hexes
-        public $fireControl = array(0, 2, 4); // fighters, <=mediums, <=capitals 
+        public array $fireControl = array(0, 2, 4); // fighters, <=mediums, <=capitals 
         public array $fireControlArray = array(1=>array(0,2,4), 2=>array(0, 2, 4));
 		public int $priority = 2;//primary mode being Piercing! otherwise heavy Raking weapon - with armor-ignoring 
 		public array $priorityArray = array(1=>2, 2=>3);        

@@ -25,7 +25,7 @@ class Ammo extends Weapon implements JsonSerializable
     public int|float $hitChanceMod = 0;
     public int $priority = 4;
     
-    function __construct(int $armour, int $maxhealth, int $powerReq, int|float $startArc, int|float $endArc, int|float|array|null $fireControl = null){
+    function __construct(int $armour, int $maxhealth, int $powerReq, int|float $startArc, int|float $endArc, ?array $fireControl = null){
         parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         
         if($fireControl != null){
@@ -141,7 +141,7 @@ class MissileFB extends Ammo
     //public $ballistic = true;
     public int $priority = 4;
     
-    function __construct(int|float $startArc, int|float $endArc, int|float|array|null $fireControl = null){
+    function __construct(int|float $startArc, int|float $endArc, ?array $fireControl = null){
         parent::__construct(0, 0, 0, $startArc, $endArc, $fireControl);
     }
 

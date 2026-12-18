@@ -36,7 +36,7 @@
         public int|float|null $loadingtime = 1;
 
         public int|float $rangePenalty = 1;
-        public $fireControl = array(4, 4, 4); // fighters, <mediums, <capitals
+        public array $fireControl = array(4, 4, 4); // fighters, <mediums, <capitals
         public int $priority = 5; //it's medium weapon already
 
         function __construct(int|float $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc){
@@ -94,7 +94,7 @@
 
 
         public int|float $rangePenalty = 0.5;
-        public $fireControl = array(0, 4, 4); // fighters, <mediums, <capitals
+        public array $fireControl = array(0, 4, 4); // fighters, <mediums, <capitals
 
 
         function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
@@ -128,7 +128,7 @@
         public int|float|null $loadingtime = 3;
 
         public int|float $rangePenalty = 1;
-        public $fireControl = array(-4, 0, 0); // fighters, <mediums, <capitals
+        public array $fireControl = array(-4, 0, 0); // fighters, <mediums, <capitals
 
 	function __construct(int $startArc, int $endArc, int $nrOfShots = 1){
             $this->defaultShots = $nrOfShots;
@@ -162,7 +162,7 @@
         public int|float $intercept = 2;
         public int|float|null $loadingtime = 1;
         public int|float $rangePenalty = 0.66;
-        public $fireControl = array(5, 5, 5); // fighters, <mediums, <capitals
+        public array $fireControl = array(5, 5, 5); // fighters, <mediums, <capitals
 
         function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -195,7 +195,7 @@
         public int $priority = 4;
 
         public int|float $rangePenalty = 2;
-        public $fireControl = array(6, 5, 4); // fighters, <mediums, <capitals
+        public array $fireControl = array(6, 5, 4); // fighters, <mediums, <capitals
 
         //Twin Array uses the standard weapon crit chart PLUS a special 20+ result (GunLost):
         //one of the two guns is destroyed. 25+ adds GunLost on top of ReducedRange+ReducedDamage.
@@ -279,7 +279,7 @@
         public int $priority = 6;
 
         public int|float $rangePenalty = 1;
-        public $fireControl = array(2, 3, 4); // fighters, <mediums, <capitals
+        public array $fireControl = array(2, 3, 4); // fighters, <mediums, <capitals
 
         //Heavy Array uses the standard weapon crit chart PLUS a special 20+ result (GunLost):
         //one of the two guns is destroyed. 25+ adds GunLost on top of ReducedRange+ReducedDamage.
@@ -356,7 +356,7 @@
         public int $priority = 6;
 
         public int|float $rangePenalty = 1;
-        public $fireControl = array(2, 3, 4); // fighters, <mediums, <capitals
+        public array $fireControl = array(2, 3, 4); // fighters, <mediums, <capitals
 
         function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
 			if ( $maxhealth == 0 ) $maxhealth = 6;
@@ -389,7 +389,7 @@
         public int $priority = 8;
 
         public int|float $rangePenalty = 0.5;
-        public $fireControl = array(2, 4, 5); // fighters, <mediums, <capitals
+        public array $fireControl = array(2, 4, 5); // fighters, <mediums, <capitals
 
         public string $damageType = "Raking"; 
         public string $weaponClass = "Particle";
@@ -428,7 +428,7 @@
         public int $priority = 8;
 
         public int|float $rangePenalty = 1;
-        public $fireControl = array(0, 2, 4); // fighters, <mediums, <capitals
+        public array $fireControl = array(0, 2, 4); // fighters, <mediums, <capitals
 
         public string $damageType = "Raking"; 
         public string $weaponClass = "Particle";
@@ -466,7 +466,7 @@
         public int|float|null $loadingtime = 6;
 
         public int|float $rangePenalty = 0.33;
-        public $fireControl = array(0, 4, 6); // fighters, <mediums, <capitals
+        public array $fireControl = array(0, 4, 6); // fighters, <mediums, <capitals
 
         public string $damageType = "Raking"; 
         public string $weaponClass = "Particle";
@@ -513,7 +513,7 @@
         public int $priority = 8;
 
         public int|float $rangePenalty = 0.5;
-        public $fireControl = array(2, 3, 4); // fighters, <mediums, <capitals
+        public array $fireControl = array(2, 3, 4); // fighters, <mediums, <capitals
 
         private array $sustainedTarget = array(); //To track for next turn which ship was fired at in Sustained Mode and whether it was hit.
         private array $sustainedSystemsHit = array(); //For tracking systems that were hit and how much armour they should be reduced by following turn if hit again. 
@@ -721,7 +721,7 @@
         public int $priority = 5;
 	    public int|float $intercept = 1;
         public int|float $rangePenalty = 1;
-        public $fireControl = array(4, 2, 2); // fighters, <mediums, <capitals
+        public array $fireControl = array(4, 2, 2); // fighters, <mediums, <capitals
         public bool $canSplitShots = false; //Defaults false without Gunsights
         public bool $specialHitChanceCalculation = false;        
         private int|float $hitChanceMod = 0;
@@ -960,7 +960,7 @@
         public int $priority = 4;
 	public int|float $intercept = 1;
         public int|float $rangePenalty = 0.5; //-1/2 hexes
-        public $fireControl = array(2, 2, 2); // fighters, <mediums, <capitals
+        public array $fireControl = array(2, 2, 2); // fighters, <mediums, <capitals
         
         private int|float $hitChanceMod = 0;
         private bool $previousHit = true;
@@ -1083,7 +1083,7 @@
 	public int $priority = 3; //correct for d6+2 and lighter
 
         public int|float $rangePenalty = 2;
-        public $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
+        public array $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
         private $damagebonus = 0;
         
         public string $damageType = "Standard"; 
@@ -1138,7 +1138,7 @@
         public int|float|null $loadingtime = 3;
 
         public int|float $rangePenalty = 0.5;
-        public $fireControl = array(0, 3, 5); // fighters, <mediums, <capitals
+        public array $fireControl = array(0, 3, 5); // fighters, <mediums, <capitals
 
         public string $damageType = "Standard"; 
         public string $weaponClass = "Particle"; 
@@ -1284,7 +1284,7 @@
 		public int $priority = 3;
 
         public int|float $rangePenalty = 2;
-        public $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
+        public array $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
         private $damagebonus = 0;
         
         public string $damageType = "Standard"; 
@@ -1348,7 +1348,7 @@
         public $defaultShots = 2;
 
         public int|float $rangePenalty = 2;
-        public $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
+        public array $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
         private $damagebonus = 0;
 
         public string $damageType = "Standard"; 
@@ -1402,7 +1402,7 @@
         public int|float|null $loadingtime = 3;
 
         public int|float $rangePenalty = 0.33;
-        public $fireControl = array(-1, 2, 3); // fighters, <mediums, <capitals
+        public array $fireControl = array(-1, 2, 3); // fighters, <mediums, <capitals
 
 
         function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
@@ -1436,7 +1436,7 @@
         public int|float $intercept = 1;
 
         public int|float $rangePenalty = 0.5;
-        public $fireControl = array(1, 2, 3); // fighters, <mediums, <capitals
+        public array $fireControl = array(1, 2, 3); // fighters, <mediums, <capitals
 
 
         function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
@@ -1465,7 +1465,7 @@
         public int|float $intercept = 1;
 
         public int|float $rangePenalty = 1;
-        public $fireControl = array(3, 2, 2); // fighters, <mediums, <capitals
+        public array $fireControl = array(3, 2, 2); // fighters, <mediums, <capitals
 
 
         function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
@@ -1497,7 +1497,7 @@
         public int $priority = 4;
 
         public int|float $rangePenalty = 2;
-        public $fireControl = array(3, 3, 3); // fighters, <mediums, <capitals
+        public array $fireControl = array(3, 3, 3); // fighters, <mediums, <capitals
 
 	    /*
         function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
@@ -1530,7 +1530,7 @@
         public int|float|null $loadingtime = 1;
   
         public int|float $rangePenalty = 2;
-        public $fireControl = array(6, null, null); // fighters, <mediums, <capitals 
+        public array $fireControl = array(6, null, null); // fighters, <mediums, <capitals 
         
         public string $damageType = "Standard"; 
         public string $weaponClass = "Particle";
@@ -1573,7 +1573,7 @@
         public int|float|null $loadingtime = 1;
   
         public int|float $rangePenalty = 2;
-        public $fireControl = array(4, null, null); // fighters, <mediums, <capitals 
+        public array $fireControl = array(4, null, null); // fighters, <mediums, <capitals 
         
         public string $damageType = "Standard"; 
         public string $weaponClass = "Particle";
@@ -1611,7 +1611,7 @@
         public $guns = 4;
         protected int $originalGuns = 4; //starting number of guns, before any GunLost crits; used to gate the "all guns lost = destroyed" check
         public int|float $rangePenalty = 2;
-        public $fireControl = array(6, 5, 4); // fighters, <mediums, <capitals
+        public array $fireControl = array(6, 5, 4); // fighters, <mediums, <capitals
 
         public array $firingModes = array(1=>'4Quad', 2=>'3Triple', 3=>'2Dual', 4=>'1Single', 5=>'Split');
 
@@ -1759,7 +1759,7 @@
         public string $weaponClass = "Particle"; 
         
         public int|float $rangePenalty = 0.33;
-        public $fireControl = array(-2, 1, 3); // fighters, <mediums, <capitals
+        public array $fireControl = array(-2, 1, 3); // fighters, <mediums, <capitals
         public int $priority = 6;
         
         function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
@@ -1796,7 +1796,7 @@ Nonetheless two copies of Particle Projector lines now exist in FV, in customNex
         public int $priority = 4;
 
         public int|float $rangePenalty = 1;
-        public $fireControl = array(1, 2, 2); // fighters, <mediums, <capitals
+        public array $fireControl = array(1, 2, 2); // fighters, <mediums, <capitals
 
         function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
             if ( $maxhealth == 0 ) $maxhealth = 6;
@@ -1826,7 +1826,7 @@ Nonetheless two copies of Particle Projector lines now exist in FV, in customNex
         public int|float|null $loadingtime = 3;
         
         public int|float $rangePenalty = 0.5;
-        public $fireControl = array(-1, 2, 3); // fighters, <mediums, <capitals
+        public array $fireControl = array(-1, 2, 3); // fighters, <mediums, <capitals
         public int $priority = 6;
         
         function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
@@ -1859,7 +1859,7 @@ Nonetheless two copies of Particle Projector lines now exist in FV, in customNex
         public int|float $intercept = 2;
         
         public int|float $rangePenalty = 2;
-        public $fireControl = array(3, 2, 2); // fighters, <mediums, <capitals
+        public array $fireControl = array(3, 2, 2); // fighters, <mediums, <capitals
         public int $priority = 4;
         
         function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
@@ -1889,7 +1889,7 @@ class PentagonArray extends Raking{
 	public int $priority = 6; //light Raking weapon, effectively
 	public int|float|null $loadingtime = 1;
 	public int|float $rangePenalty = 1; //-1 per hex
-	public $fireControl = array(3, 3, 3); // fighters, <mediums, capitals
+	public array $fireControl = array(3, 3, 3); // fighters, <mediums, capitals
 	public int|float $intercept = 5; //interception of -5
 		
 	public array $firingModes = array(1=>'Raking'); //Actually switch to Pulse against fighters!
@@ -2145,7 +2145,7 @@ class ParticleAccelerator extends Raking{
 		public $normalload = 2;
 		
         public int|float $rangePenalty = 0.5;
-        public $fireControl = array(2, 4, 4);
+        public array $fireControl = array(2, 4, 4);
 
         public string $damageType = "Raking";
 		public string $weaponClass = "Particle";
@@ -2242,7 +2242,7 @@ class BoltAccelerator extends Raking{
 		public $normalload = 3;
 		
         public int|float $rangePenalty = 0.33;
-        public $fireControl = array(1, 3, 5);
+        public array $fireControl = array(1, 3, 5);
 
         public string $damageType = "Standard";
 		public string $weaponClass = "Particle";
@@ -2459,7 +2459,7 @@ class LightParticleAccelerator extends LinkedWeapon{
         public int|float $intercept = 1;
 
         public int|float $rangePenalty = 2;
-        public $fireControl = array(2, 2, 1); // fighters, <mediums, <capitals
+        public array $fireControl = array(2, 2, 1); // fighters, <mediums, <capitals
 
 
         function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
@@ -2517,7 +2517,7 @@ class TelekineticCutter extends Raking{
     public $guns = 2;
     
     public int|float $rangePenalty = 0.33;
-    public $fireControl = array(4, 4, 4); // fighters, <mediums, <capitals
+    public array $fireControl = array(4, 4, 4); // fighters, <mediums, <capitals
 
     public string $damageType = "Raking"; 
     public string $weaponClass = "Particle";
@@ -2561,7 +2561,7 @@ class MinorThoughtPulsar extends LinkedWeapon{
 	public $guns = 2;
 
     public int|float $rangePenalty = 2; //-2/hex
-    public $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
+    public array $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
     public int $priority = 5; 
 
 	public $firingMode = 1;	
@@ -2873,7 +2873,7 @@ class MinorThoughtPulsar extends LinkedWeapon{
         public int $priority = 6;
 
         public int|float $rangePenalty = 0.33;
-        public $fireControl = array(2, 3, 5); // fighters, <mediums, <capitals
+        public array $fireControl = array(2, 3, 5); // fighters, <mediums, <capitals
 
         public array $firingModes = array( 1 => "Normal", 2=> "Split");
         public bool $canSplitShots = false; //Allows Firing Mode 2 to split shots.
@@ -2919,7 +2919,7 @@ class MinorThoughtPulsar extends LinkedWeapon{
         public int|float|null $loadingtime = 1;
 
         public int|float $rangePenalty = 0.5;
-        public $fireControl = array(2, 5, 5); // fighters, <mediums, <capitals
+        public array $fireControl = array(2, 5, 5); // fighters, <mediums, <capitals
 
         public string $damageType = "Standard"; 
         public string $weaponClass = "Particle"; 

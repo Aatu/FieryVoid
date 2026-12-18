@@ -19,7 +19,7 @@
         public int|float|null $loadingtime = 1;
   
         public int|float $rangePenalty = 2;
-        public $fireControl = array(null, null, null); // fighters, <mediums, <capitals 
+        public array $fireControl = array(null, null, null); // fighters, <mediums, <capitals 
         
         public $output = 3;
         
@@ -133,7 +133,7 @@
         
         public $output = 4;
         public int|float $intercept = 4;
-        public $fireControl = array(null, null, null);
+        public array $fireControl = array(null, null, null);
 
 	    public function beforeFiringOrderResolution(TacGamedata $gamedata): void{		
 		    parent::beforeFiringOrderResolution($gamedata);
@@ -199,7 +199,7 @@
   
         
         public int|float $rangePenalty = 3;
-        public $fireControl = array(8, null, null); // fighters, <mediums, <capitals 
+        public array $fireControl = array(8, null, null); // fighters, <mediums, <capitals 
 
         public string $damageType = "Standard";
         public string $weaponClass = "Particle";
@@ -255,7 +255,7 @@
         public int|float|null $loadingtime = 1;
 
         public int|float $rangePenalty = 6;
-        public $fireControl = array(null, null, null); // fighters, <mediums, <capitals 
+        public array $fireControl = array(null, null, null); // fighters, <mediums, <capitals 
 		protected bool $canShootMines = true; //marker to let weapons that normally can't shoot MCVs to shoot mines.   		
 
         public function setSystemDataWindow(int|float|null $turn): void{
@@ -293,7 +293,7 @@
         public int|float|null $loadingtime = 1;
   
         public int|float $rangePenalty = 2; //irrelevant
-        public $fireControl = array(null, null, null); // fighters, <mediums, <capitals 
+        public array $fireControl = array(null, null, null); // fighters, <mediums, <capitals 
         
         public $output = 0;
 	
@@ -418,7 +418,7 @@
 		public int $priority = 2; //important for AF fire only, but priority 2 stays 2
         
         public int|float $rangePenalty = 2;
-        public $fireControl = array(4, null, null); // fighters, <mediums, <capitals 
+        public array $fireControl = array(4, null, null); // fighters, <mediums, <capitals 
 
     public string $damageType = "Standard"; 
     public string $weaponClass = "Electromagnetic";
@@ -491,7 +491,7 @@
 		public bool $autoFireOnly = true; //this weapon cannot be fired by player
 
         public int|float $rangePenalty = 2; //irrelevant
-        public $fireControl = array(null, null, null); // fighters, <mediums, <capitals
+        public array $fireControl = array(null, null, null); // fighters, <mediums, <capitals
 
 		public $firingMode = 'Intercept'; //firing mode - just a name essentially
 		public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
@@ -584,7 +584,7 @@
 		public bool $autoFireOnly = true; //this weapon cannot be fired by player
 
         public int|float $rangePenalty = 2; //irrelevant
-        public $fireControl = array(null, null, null); // fighters, <mediums, <capitals
+        public array $fireControl = array(null, null, null); // fighters, <mediums, <capitals
 
 		public $firingMode = 'Intercept'; //firing mode - just a name essentially
 		public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
@@ -832,7 +832,7 @@ class HeavyInterceptorBattery extends InterceptorMkI{
         
         public $output = 4;
         public int|float $intercept = 4;
-        public $fireControl = array(null, null, null); 
+        public array $fireControl = array(null, null, null); 
 
 	    public function beforeFiringOrderResolution(TacGamedata $gamedata): void{		
 		    parent::beforeFiringOrderResolution($gamedata);

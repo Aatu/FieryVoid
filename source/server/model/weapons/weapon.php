@@ -63,7 +63,7 @@ class Weapon extends ShipSystem
     public array $rangeArray = array();
     public int $distanceRange = 0;
     public array $distanceRangeArray = array();
-    public $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
+    public array $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
     public array $fireControlArray = array();
     public bool $isModified = false; //generic "this system was changed mid-game, force it to serialize" flag (e.g. Gravitic Augmenter Mode 1 alters fireControl); each class decides WHAT to send in stripForJson.
 

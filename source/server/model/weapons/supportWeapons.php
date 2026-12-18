@@ -18,7 +18,7 @@ class AbbaiShieldProjector extends Weapon implements DefensiveSystem{
 	public bool $noLockPenalty = false;	        
 		
 	public int|float|null $loadingtime = 1;	
-    public $fireControl = array(0, 0, 0); //No fire control per se, but gets automatic +3 points.		
+    public array $fireControl = array(0, 0, 0); //No fire control per se, but gets automatic +3 points.		
 		
 	public string $animation = "bolt";
 	public array $animationColor = array(150, 150, 220);
@@ -31,7 +31,7 @@ class AbbaiShieldProjector extends Weapon implements DefensiveSystem{
 		
     //defensive system
     public ?int $startArc = 0;
-    public $endArc = 0;
+    public ?int $endArc = 0;
     public bool $defensiveSystem = true;
     public int|float|string|null $tohitPenalty = 0;
     public int|float|string|null $damagePenalty = 0;
@@ -235,7 +235,7 @@ class ShieldReinforcement extends Weapon{
 	public bool $noLockPenalty = false;	        
 		
 	public int|float|null $loadingtime = 1;	
-    public $fireControl = array(0, 0, 0); //No fire control per se, but gets automatic +3 points.		
+    public array $fireControl = array(0, 0, 0); //No fire control per se, but gets automatic +3 points.		
 		
 	public string $animation = "bolt";
 	public array $animationColor = array(204, 153, 255);
@@ -513,7 +513,7 @@ class ShadeModulator extends Weapon{
 	public bool $noLockPenalty = false;	        
 		
 	public int|float|null $loadingtime = 1;	
-    public $fireControl = array(0, 0, 0); //No fire control per se, but gets automatic +3 points.		
+    public array $fireControl = array(0, 0, 0); //No fire control per se, but gets automatic +3 points.		
 		
 	public string $animation = "bolt";
 	public array $animationArray = array(1 => "ball", 2=> "bolt", 3=> "ball", 4=> "bolt");		
@@ -1344,7 +1344,7 @@ class GraviticAugmenter extends Weapon  implements SpecialAbility{
 	public bool $noLockPenalty = false;   				
 	public array $noLockPenaltyArray = array(1=> false, 2=>false, 3=>true);        
 	public int|float|null $loadingtime = 1;	
-    public $fireControl = array(0, 5, 6); // fighters, <mediums, <capitals 	
+    public array $fireControl = array(0, 5, 6); // fighters, <mediums, <capitals 	
 		
 	public string $animation = "ball";
 	public array $animationArray = array(1 => "ball", 2=> "bolt", 3=> "bolt");		
@@ -1797,7 +1797,7 @@ class FlareGenerator extends Weapon implements DefensiveSystem {
 
     //360 degree arc - set at construction
     public ?int $startArc = 0;
-    public $endArc = 0;
+    public ?int $endArc = 0;
 
     public $firingMode = 1;
     public array $firingModes = array(
@@ -1811,7 +1811,7 @@ class FlareGenerator extends Weapon implements DefensiveSystem {
     public string $weaponClass = "Electromagnetic";
     public int $raking = 20;
     public int|float $rangePenalty = 0.25;
-    public $fireControl = array(4, 6, 7);
+    public array $fireControl = array(4, 6, 7);
     public int|float $intercept = 6;
 
     //Mode 1: non-ballistic EM weapon, fires in Firing phase (phase 3)

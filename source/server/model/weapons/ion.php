@@ -21,7 +21,7 @@ class IonBolt extends Weapon{
     public $shots = 1;
 
     public int|float $rangePenalty = 1;
-    public $fireControl = array(-4, 0, 0); // fighters, <mediums, <capitals 
+    public array $fireControl = array(-4, 0, 0); // fighters, <mediums, <capitals 
     public bool $exclusive = true;
     
     public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
@@ -59,7 +59,7 @@ class IonCannon extends Raking{
     public $shots = 1;
 
     public int|float $rangePenalty = 0.25;
-    public $fireControl = array(0, 2, 2); // fighters, <mediums, <capitals 
+    public array $fireControl = array(0, 2, 2); // fighters, <mediums, <capitals 
     
     public string $damageType = "Raking"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
     public string $weaponClass = "Ion"; //MANDATORY (first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!
@@ -96,7 +96,7 @@ class ImprovedIonCannon extends Raking{
     public $shots = 1;
 
     public int|float $rangePenalty = 0.25;
-    public $fireControl = array(0, 2, 2); // fighters, <mediums, <capitals 
+    public array $fireControl = array(0, 2, 2); // fighters, <mediums, <capitals 
 
     public string $damageType = "Raking"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
     public string $weaponClass = "Ion"; //MANDATORY (first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!
@@ -136,7 +136,7 @@ class ImprovedIonCannon extends Raking{
         public $shots = 2;
         public $defaultShots = 2;
         public int|float $rangePenalty = 2;
-        public $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
+        public array $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
         public bool $uninterceptable = true;//not-interceptable weapon - described as Ion+Laser originally
         public string $damageType = "Standard"; 
         public string $weaponClass = "Ion"; 
@@ -194,7 +194,7 @@ class ImprovedIonCannon extends Raking{
         public $shots = 2;
         public $defaultShots = 2;
         public int|float $rangePenalty = 2;
-        public $fireControl = array(-3, 0, 0); // fighters, <mediums, <capitals
+        public array $fireControl = array(-3, 0, 0); // fighters, <mediums, <capitals
 		public bool $exclusive = true; //exclusive weapon
         public bool $uninterceptable = true;//not-interceptable weapon - described as Ion+Laser originally
         public string $damageType = "Standard"; 
@@ -248,7 +248,7 @@ class ImprovedIonCannon extends Raking{
         public int $raking = 10;
         
         public int|float $rangePenalty = 0.5;
-        public $fireControl = array(-3, 2, 3); // fighters, <mediums, <capitals 
+        public array $fireControl = array(-3, 2, 3); // fighters, <mediums, <capitals 
         
         public string $damageType = "Raking"; 
         public string $weaponClass = "Ion"; 
@@ -302,7 +302,7 @@ class ImprovedIonCannon extends Raking{
         public string $damageType = "Standard"; 
         public string $weaponClass = "Ion"; 
         
-        public $fireControl = array(2, 2, 2); // fighters, <mediums, <capitals
+        public array $fireControl = array(2, 2, 2); // fighters, <mediums, <capitals
         function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
             //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ) $maxhealth = 4;

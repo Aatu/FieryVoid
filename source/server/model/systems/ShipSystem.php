@@ -4,7 +4,7 @@ class ShipSystem {
     public bool $jsClass = false;
     public bool $destroyed = false;
     public ?int $startArc = null;
-    public $endArc = null;
+    public ?int $endArc = null;
     public ?int $location = null; //0:primary, 1:front, 2:rear, 3:left, 4:right;
     public ?int $id = null;
     public $armour;

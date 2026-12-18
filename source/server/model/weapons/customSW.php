@@ -168,7 +168,7 @@ class SWFtrMissile extends MissileFB //generic class; this is AMMO for SWFtrProt
     	public string $weaponClass = "Ballistic"; 
 	
 	
-    function __construct(int|float $startArc, int|float $endArc, int|float $noOfLaunchers, int|float|array|null $fireControl = null){
+    function __construct(int|float $startArc, int|float $endArc, int|float $noOfLaunchers, ?array $fireControl = null){
 	//number of linked launchers affects price!
 		$this->cost = ceil($this->cost * ($noOfLaunchers+1) *0.5); //first missile at full price, further ones at 50%! - equals to adding one launcher and discounting them all at 50%
         parent::__construct($startArc, $endArc, $fireControl);
@@ -494,7 +494,7 @@ class SWFighterLaser extends SWDirectWeapon{
     public int $priority = 3;
     public int|float|null $loadingtime = 1;
     public int|float $rangePenalty = 2;
-    public $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
+    public array $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
 	protected $damagebonus = 0;   
     
 	function __construct(int $startArc, int $endArc, int $damagebonus, int $nrOfShots){
@@ -530,7 +530,7 @@ class SWFighterIon extends SWIon{
 
     public int|float|null $loadingtime = 1;
     public int|float $rangePenalty = 1.5; //poor FC, but good range compared to Lasers! Perhaps lower rate of fire, too - but that would not be noticeable on fighter weapons (maybe in damage)
-    public $fireControl = array(-3, -1, -1); // fighters, <mediums, <capitals
+    public array $fireControl = array(-3, -1, -1); // fighters, <mediums, <capitals
 
     public bool $exclusive = false; //can be always overridden in particular fighter!
     public bool $isLinked = true; //indicates that this is linked weapon
@@ -570,7 +570,7 @@ class SWFtrProtonTorpedoLauncher extends SWFtrBallisticLauncher //this is launch
     public $firingMode = 1;
     public int|float|array $maxAmount = 0;
     public int $priority = 5;
-    public $fireControl = array(-4, -1, 0); // fighters, <mediums, <capitals 
+    public array $fireControl = array(-4, -1, 0); // fighters, <mediums, <capitals 
 	
     function __construct(int $maxAmount, int $startArc, int $endArc, int $noOfShots){
 	//appropriate icon (number of barrels)...
@@ -624,7 +624,7 @@ class SWFtrConcMissileLauncher extends SWFtrBallisticLauncher //this is launcher
     public $firingMode = 1;
     public int|float|array $maxAmount = 0;
     public int $priority = 3; //that's really light missile
-    public $fireControl = array(2, 1, 0); // fighters, <mediums, <capitals 
+    public array $fireControl = array(2, 1, 0); // fighters, <mediums, <capitals 
         //public $animationExplosionScale = 0.15;
 	
     function __construct(int $maxAmount, int $startArc, int $endArc, int $noOfShots){
@@ -682,7 +682,7 @@ class SWLightLaser extends SWDirectWeapon{
     public int $priority = 3;
     public int|float|null $loadingtime = 1;
     public int|float $rangePenalty = 2;
-    public $fireControl = array(4, 2, 1); // fighters, <mediums, <capitals
+    public array $fireControl = array(4, 2, 1); // fighters, <mediums, <capitals
    
     
 	function __construct(int $armor, int $startArc, int $endArc, int $nrOfShots){ //armor, arc and number of weapon in common housing: structure and power data are calculated!
@@ -713,7 +713,7 @@ class SWMediumLaser extends SWDirectWeapon{
     public int $priority = 3;
     public int|float|null $loadingtime = 1;
     public int|float $rangePenalty = 1.5; // 3 per 2 hexes
-    public $fireControl = array(3, 3, 3); // fighters, <mediums, <capitals
+    public array $fireControl = array(3, 3, 3); // fighters, <mediums, <capitals
        
 	function __construct(int $armor, int $startArc, int $endArc, int $nrOfShots){ //armor, arc and number of weapon in common housing: structure and power data are calculated!
 		$this->intercept = floor($nrOfShots*0.9); //this gives distinctly worse interception than light laser
@@ -743,7 +743,7 @@ class SWHeavyLaser extends SWDirectWeapon{
     public int $priority = 4;
     public int|float|null $loadingtime = 2;
     public int|float $rangePenalty = 1; 
-    public $fireControl = array(1, 2, 3); // fighters, <mediums, <capitals
+    public array $fireControl = array(1, 2, 3); // fighters, <mediums, <capitals
     
 	function __construct(int $armor, int $startArc, int $endArc, int $nrOfShots){ //armor, arc and number of weapon in common housing: structure and power data are calculated!
 		$this->intercept = floor($nrOfShots*0.5); //this gives very poor interception, but still interception is possible
@@ -774,7 +774,7 @@ class SWMediumLaserAF extends SWDirectWeapon{
     public int $priority = 3;
     public int|float|null $loadingtime = 1;
     public int|float $rangePenalty = 1.5; // 3 per 2 hexes
-    public $fireControl = array(6, 2, 0); // fighters, <mediums, <capitals
+    public array $fireControl = array(6, 2, 0); // fighters, <mediums, <capitals
       
 	function __construct(int $armor, int $startArc, int $endArc, int $nrOfShots){ //armor, arc and number of weapon in common housing: structure and power data are calculated!
 		$this->intercept = floor($nrOfShots*1); //this gives distinctly worse interception than light laser
@@ -809,7 +809,7 @@ class SWLightTLaser extends SWDirectWeapon{
     //public $rangePenalty = 1; //21.07.2022: changed to -2/3hexes as per Wolfgang's request
 	public int|float $rangePenalty = 0.66;
     //public $fireControl = array(-1, 2, 3); // fighters, <mediums, <capitals
-	public $fireControl = array(-2, 2, 3); // AF FC cut down when range was increased
+	public array $fireControl = array(-2, 2, 3); // AF FC cut down when range was increased
 	public array $animationColor = array(245, 0, 0); //let's make it brighter than regular lasers :)
 	
 	
@@ -841,7 +841,7 @@ class SWMediumTLaser extends SWDirectWeapon{
     public int $priority = 4;
     public int|float|null $loadingtime = 2;
     public int|float $rangePenalty = 0.5;
-    public $fireControl = array(-3, 1, 3); // fighters, <mediums, <capitals
+    public array $fireControl = array(-3, 1, 3); // fighters, <mediums, <capitals
 	public array $animationColor = array(245, 0, 0); //let's make it brighter than regular lasers :)
 	
     
@@ -874,7 +874,7 @@ class SWHeavyTLaser extends SWDirectWeapon{
     public int $priority = 5;
     public int|float|null $loadingtime = 3;
     public int|float $rangePenalty = 0.33;
-    public $fireControl = array(-6, 0, 3); // fighters, <mediums, <capitals
+    public array $fireControl = array(-6, 0, 3); // fighters, <mediums, <capitals
 	public array $animationColor = array(245, 0, 0); //let's make it brighter than regular lasers :)   
     
 	function __construct(int $armor, int $startArc, int $endArc, int $nrOfShots){ //armor, arc and number of weapon in common housing: structure and power data are calculated!
@@ -907,7 +907,7 @@ class SWHeavyTLaserBattery extends SWDirectWeapon{
     public int $priority = 6;
     public int|float|null $loadingtime = 4;
     public int|float $rangePenalty = 0.25;
-    public $fireControl = array(-8, -1, 3); // fighters, <mediums, <capitals
+    public array $fireControl = array(-8, -1, 3); // fighters, <mediums, <capitals
 	public array $animationColor = array(245, 0, 0); //let's make it brighter than regular lasers :)   
     
 	function __construct(int $armor, int $startArc, int $endArc, int $nrOfShots){ //armor, arc and number of weapon in common housing: structure and power data are calculated!
@@ -939,7 +939,7 @@ class SWLightLaserE extends SWLightLaser{
     public int $priority = 3;
     public int|float|null $loadingtime = 1;
     public int|float $rangePenalty = 2;
-    public $fireControl = array(3, 2, 1); // fighters, <mediums, <capitals
+    public array $fireControl = array(3, 2, 1); // fighters, <mediums, <capitals
 
 	public function getDamage($fireOrder){ return  Dice::d(6)+1 +$this->damagebonus;   }
 	public function setMinDamage(): void{     $this->minDamage = 2+$this->damagebonus ;      }
@@ -954,7 +954,7 @@ class SWMediumLaserE extends SWMediumLaser{
     public int $priority = 3;
     public int|float|null $loadingtime = 1;
     public int|float $rangePenalty = 1.5; // 3 per 2 hexes
-    public $fireControl = array(2, 2, 2); // fighters, <mediums, <capitals
+    public array $fireControl = array(2, 2, 2); // fighters, <mediums, <capitals
 	
 	public function getDamage($fireOrder){ return  Dice::d(8)+2 +$this->damagebonus;   }
 	public function setMinDamage(): void{     $this->minDamage = 3 +$this->damagebonus ;      }
@@ -967,7 +967,7 @@ class SWHeavyLaserE extends SWHeavyLaser{
     public int $priority = 4;
     public int|float|null $loadingtime = 2;
     public int|float $rangePenalty = 1; 
-    public $fireControl = array(0, 2, 2); // fighters, <mediums, <capitals
+    public array $fireControl = array(0, 2, 2); // fighters, <mediums, <capitals
 
 	public function getDamage($fireOrder){ return  Dice::d(8)+3 +$this->damagebonus;   }
 	public function setMinDamage(): void{     $this->minDamage = 4 +$this->damagebonus ;      }
@@ -980,7 +980,7 @@ class SWLightTLaserE extends SWLightTLaser{
     public int $priority = 4;
     public int|float|null $loadingtime = 2;
     public int|float $rangePenalty = 1;
-    public $fireControl = array(-2, 2, 3); // fighters, <mediums, <capitals
+    public array $fireControl = array(-2, 2, 3); // fighters, <mediums, <capitals
 	
 	public function getDamage($fireOrder){ return  Dice::d(6)+5 +$this->damagebonus;   }
 	public function setMinDamage(): void{     $this->minDamage = 6+$this->damagebonus ;      }
@@ -993,7 +993,7 @@ class SWMediumTLaserE extends SWMediumTLaser{
     public int $priority = 4;
     public int|float|null $loadingtime = 3;
     public int|float $rangePenalty = 0.6;
-    public $fireControl = array(-4, 1, 3); // fighters, <mediums, <capitals    
+    public array $fireControl = array(-4, 1, 3); // fighters, <mediums, <capitals    
 	
 	public function getDamage($fireOrder): int|float{ return  Dice::d(8)+6 +$this->damagebonus;   }
 	public function setMinDamage(): void{     $this->minDamage = 7+$this->damagebonus ;      }
@@ -1006,7 +1006,7 @@ class SWHeavyTLaserE extends SWHeavyTLaser{
     public int $priority = 5;
     public int|float|null $loadingtime = 4;
     public int|float $rangePenalty = 0.4;
-    public $fireControl = array(-7, 0, 3); // fighters, <mediums, <capitals
+    public array $fireControl = array(-7, 0, 3); // fighters, <mediums, <capitals
    
 	public function getDamage($fireOrder){ return  Dice::d(6,2)+7 +$this->damagebonus;   }
 	public function setMinDamage(): void{     $this->minDamage = 9+$this->damagebonus ;      }
@@ -1026,7 +1026,7 @@ class SWLightIon extends SWIon{
     public int $priority = 10;
     public int|float|null $loadingtime = 2;
     public int|float $rangePenalty = 0.75; //-3/4 hexes
-    public $fireControl = array(-4, 1, 2); // fighters, <mediums, <capitals
+    public array $fireControl = array(-4, 1, 2); // fighters, <mediums, <capitals
    	
 	function __construct(int $armor, int $startArc, int $endArc, int $nrOfShots){ //armor, arc and number of weapon in common housing: structure and power data are calculated!
 		$this->intercept = 0;
@@ -1056,7 +1056,7 @@ class SWMediumIon extends SWIon{
     public int $priority = 10;
     public int|float|null $loadingtime = 3;
     public int|float $rangePenalty = 0.33; //-1/3 hexes
-    public $fireControl = array(-6, 0, 2); // fighters, <mediums, <capitals
+    public array $fireControl = array(-6, 0, 2); // fighters, <mediums, <capitals
        
 	function __construct(int $armor, int $startArc, int $endArc, int $nrOfShots){ //armor, arc and number of weapon in common housing: structure and power data are calculated!
 		$this->intercept = 0;
@@ -1087,7 +1087,7 @@ class SWHeavyIon extends SWIon{
     public int $priority = 10;
     public int|float|null $loadingtime = 4;
     public int|float $rangePenalty = 0.25; //-1/4 hexes!
-    public $fireControl = array(null, -1, 1); // fighters, <mediums, <capitals
+    public array $fireControl = array(null, -1, 1); // fighters, <mediums, <capitals
 	
 	function __construct(int $armor, int $startArc, int $endArc, int $nrOfShots){ //armor, arc and number of weapon in common housing: structure and power data are calculated!
 		$this->intercept = 0;
@@ -1117,7 +1117,7 @@ class SWCapitalConcussion extends SWBallisticWeapon{
 	public int $distanceRange = 24;
         public int|float|null $loadingtime = 3;
         
-        public $fireControl = array(-6, -1, 0); // fighters, <mediums, <capitals 
+        public array $fireControl = array(-6, -1, 0); // fighters, <mediums, <capitals 
 
 	function __construct(int $armor, int $startArc, int $endArc, int $nrOfShots){ //armor, arc and number of weapon in common housing: structure and power data are calculated!
 		//appropriate icon (number of barrels)...
@@ -1144,7 +1144,7 @@ class SWCapitalProton extends SWBallisticWeapon{
 	public int $distanceRange = 30;
         public int|float|null $loadingtime = 3;
         
-        public $fireControl = array(-8, 0, 1); // fighters, <mediums, <capitals 
+        public array $fireControl = array(-8, 0, 1); // fighters, <mediums, <capitals 
 
         public array $animationColor = array(150, 190, 230);
 	
@@ -1175,7 +1175,7 @@ class SWAntifighterConcussion extends SWBallisticWeapon{
         public int|float|null $loadingtime = 1;
 	public int $priority = 3;
 	
-        public $fireControl = array(2, 1, 0); // fighters, <mediums, <capitals 
+        public array $fireControl = array(2, 1, 0); // fighters, <mediums, <capitals 
 
 	function __construct(int $armor, int $startArc, int $endArc, int $nrOfShots){ //armor, arc and number of weapon in common housing: structure and power data are calculated!
 		//appropriate icon (number of barrels)...
@@ -1205,7 +1205,7 @@ class SWTractorBeam extends SWDirectWeapon{
     public int|float|null $loadingtime = 1;
     public int|float $rangePenalty = 1;
     public int|float $intercept = 0;
-    public $fireControl = array(null, 2, 4); // can't fire at fighters, incompatible with crit behavior!
+    public array $fireControl = array(null, 2, 4); // can't fire at fighters, incompatible with crit behavior!
    
 	//let's animate this as a very wide beam...
 	public string $animation = "laser";
@@ -1267,7 +1267,7 @@ class SWFighterASLaserR extends SWDirectWeapon{
     public int $priority = 6; //very large fighter weapon all right!
     public int|float|null $loadingtime = 3;
     public int|float $rangePenalty = 1.5;//-3 per 2 hexes
-    public $fireControl = array(-4, 0, 0); // fighters, <mediums, <capitals
+    public array $fireControl = array(-4, 0, 0); // fighters, <mediums, <capitals
     public int|float $intercept = 0;
 
 	protected $damagebonus = 0;
@@ -1307,7 +1307,7 @@ class SWFighterASLaser extends SWDirectWeapon{
     public int $priority = 6; //very large fighter weapon all right!
     public int|float|null $loadingtime = 2;
     public int|float $rangePenalty = 1.5;//-3 per 2 hexes
-    public $fireControl = array(-4, 0, 0); // fighters, <mediums, <capitals
+    public array $fireControl = array(-4, 0, 0); // fighters, <mediums, <capitals
     public int|float $intercept = 0;
 
 	protected $damagebonus = 0;

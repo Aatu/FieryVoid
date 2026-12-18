@@ -49,7 +49,7 @@
         public int|float|null $loadingtime = 2;
 		
         public int|float $rangePenalty = 0.5;
-        public $fireControl = array(-2, 3, 3); // fighters, <mediums, <capitals 
+        public array $fireControl = array(-2, 3, 3); // fighters, <mediums, <capitals 
 
         function __construct(int|float $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc)
         {
@@ -77,7 +77,7 @@
         public int|float|null $loadingtime = 4;
 
         public int|float $rangePenalty = 0.33;
-        public $fireControl = array(-3, 2, 2); // fighters, <mediums, <capitals
+        public array $fireControl = array(-3, 2, 2); // fighters, <mediums, <capitals
 
         function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc)
         {
@@ -105,7 +105,7 @@
         public int|float|null $loadingtime = 3;
 		
         public int|float $rangePenalty = 0.5;
-        public $fireControl = array(-3, 2, 2); // fighters, <mediums, <capitals
+        public array $fireControl = array(-3, 2, 2); // fighters, <mediums, <capitals
         
         function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc)
         {
@@ -135,7 +135,7 @@
         public int|float|null $loadingtime = 2;
 		
         public int|float $rangePenalty = 1.0;
-        public $fireControl = array(3, 2, 0); // fighters, <mediums, <capitals
+        public array $fireControl = array(3, 2, 0); // fighters, <mediums, <capitals
         
         function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc)
         {
@@ -166,7 +166,7 @@
         public int|float|null $loadingtime = 4;
 		
         public int|float $rangePenalty = 0.17;
-        public $fireControl = array(null, null, 2); // fighters, <mediums, <capitals 
+        public array $fireControl = array(null, null, 2); // fighters, <mediums, <capitals 
 
 	    public function setSystemDataWindow(int|float|null $turn): void{ 
 		parent::setSystemDataWindow($turn);
@@ -243,7 +243,7 @@
 	    
         public int|float|null $loadingtime = 2;        
         public int|float $rangePenalty = 1;
-        public $fireControl = array(-3, 1, 2); // fighters, <mediums, <capitals 
+        public array $fireControl = array(-3, 1, 2); // fighters, <mediums, <capitals 
 
         function __construct(int|float $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc)
         {
@@ -270,7 +270,7 @@
         public int|float|null $loadingtime = 3;
         
         public int|float $rangePenalty = 0.66;
-        public $fireControl = array(-2, 2, 3); // fighters, <mediums, <capitals 
+        public array $fireControl = array(-2, 2, 3); // fighters, <mediums, <capitals 
 
         function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc)
         {
@@ -303,7 +303,7 @@
         public int $priority = 5; //low damage, worth firing early!
         
         public int|float $rangePenalty = 2;
-        public $fireControl = array(4, 2, 0); // fighters, <mediums, <capitals 
+        public array $fireControl = array(4, 2, 0); // fighters, <mediums, <capitals 
 
         function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc)
         {
@@ -373,7 +373,7 @@
         public bool $ballisticIntercept = true;
 
         public int|float $rangePenalty = 2;
-        public $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
+        public array $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
         private $damagebonus = 0;
 	    
 	    public bool $noOverkill = true;	    
@@ -454,7 +454,7 @@
         public bool $ballisticIntercept = true;
 
         public int|float $rangePenalty = 2;
-        public $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
+        public array $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
         private $damagebonus = 0;
 	    
 	    public bool $noOverkill = true;	    
@@ -557,7 +557,7 @@ class GromeFlakCannon extends Weapon{
     //public $rangePenaltyArray = array(1=>2, 2=>0);
     public int|float $rangePenalty = 2;    
     //public $fireControlArray = array( 1=>array(4, null, null), 2=>array(0, 0, 0)); // fighters, <mediums, <capitals 
-    public $fireControl = array(4, null, null); // fighters, <mediums, <capitals 	
+    public array $fireControl = array(4, null, null); // fighters, <mediums, <capitals 	
 	//public $firingModes = array(1=>'Anti-Fighter', 2=>'Defensive');
 	public array $firingModes = array(1=>'Anti-Fighter');    
 	//public $damageTypeArray = array(1=>'Flash', 2=>'Standard');
@@ -771,7 +771,7 @@ class SlugCannon extends LinkedWeapon{
         public bool $ballisticIntercept = true;
 
         public int|float $rangePenalty = 2;
-        public $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
+        public array $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
         private $damagebonus = 0;
 	    
 	    public bool $noOverkill = true;
@@ -889,7 +889,7 @@ class UltraMatterCannon extends Matter{
         public int|float|null $loadingtime = 1;
         
         public int|float $rangePenalty = 0.33;
-        public $fireControl = array(0, 5, 5); // fighters, <mediums, <capitals 
+        public array $fireControl = array(0, 5, 5); // fighters, <mediums, <capitals 
 
         function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc)
         {
@@ -928,7 +928,7 @@ class UltraMatterCannon extends Matter{
         public string $weaponClass = "Matter"; //MANDATORY (first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!
                 
         public int|float $rangePenalty = 0.25; //-1/4 hexes
-        public $fireControl = array(null, 4, 6); // fighters, <mediums, <capitals 
+        public array $fireControl = array(null, 4, 6); // fighters, <mediums, <capitals 
     
         function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
             //maxhealth and power reqirement are fixed; left option to override with hand-written values
@@ -970,7 +970,7 @@ class UltraMatterCannon extends Matter{
         
 		public int|float $rangePenalty = 0; //no range penalty
 		public int|float $range = 0.1; //attacks units on same hex only; range = 0 is treated as unlimited
-        public $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
+        public array $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
 
 		public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
 		public string $weaponClass = "Matter"; //MANDATORY (first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!
@@ -1008,7 +1008,7 @@ class UltraMatterCannon extends Matter{
 
 		public int|float $rangePenalty = 0; //no range penalty
 		public int|float $range = 0.1; //attacks units on same hex only; range = 0 is treated as unlimited
-        public $fireControl = array(null, 0, 0); // fighters, <mediums, <capitals
+        public array $fireControl = array(null, 0, 0); // fighters, <mediums, <capitals
 
 		public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
 		public string $weaponClass = "Matter"; //MANDATORY (first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!
@@ -1144,7 +1144,7 @@ class MatterBolt extends Weapon {
 		
     public int|float $range = 0; // unlimited
     public int|float $rangePenalty = 1.0; // -1 per hex
-    public $fireControl = array(0, 0, 0);
+    public array $fireControl = array(0, 0, 0);
     public int|float $intercept = 2;
 
     public array $firingModes = array(1 => "Matter Bolt");

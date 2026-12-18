@@ -48,7 +48,7 @@
         public int|float $range = 50;
         public int|float|null $loadingtime = 2;
         
-        public $fireControl = array(-4, 1, 3); // fighters, <mediums, <capitals 
+        public array $fireControl = array(-4, 1, 3); // fighters, <mediums, <capitals 
         
         public string $animation = "torpedo";
         public array $animationColor = array(30, 170, 255);
@@ -86,7 +86,7 @@
         public $defaultShots = 1;
         public $normalload = 6;
         
-        public $fireControl = array(0, 3, 4); // fighters, <mediums, <capitals 
+        public array $fireControl = array(0, 3, 4); // fighters, <mediums, <capitals 
         
         public array $trailColor = array(141, 240, 255);
         public string $animation = "trail";
@@ -312,7 +312,7 @@
         public $defaultShots = 1;
         public $normalload = 9;
         public int|float $grouping = 15; //+1 per 15%        
-        public $fireControl = array(3, 4, 5); // fighters, <mediums, <capitals
+        public array $fireControl = array(3, 4, 5); // fighters, <mediums, <capitals
 
         public array $trailColor = array(141, 240, 255);
         public string $animation = "trail";
@@ -548,7 +548,7 @@
         public string $damageType = "Flash"; 
         
         
-        public $fireControl = array(null, 0, 2); // fighters, <mediums, <capitals 
+        public array $fireControl = array(null, 0, 2); // fighters, <mediums, <capitals 
         
         public string $animation = "torpedo";
         public array $animationColor = array(75, 230, 90);
@@ -608,7 +608,7 @@
         
 		public bool $hidetarget = true;
         
-        public $fireControl = array(-6, 3, 3); // fighters, <mediums, <capitals 
+        public array $fireControl = array(-6, 3, 3); // fighters, <mediums, <capitals 
 		public int|float $rangePenalty = 0.5; //-1/2 hexes - BUT ONLY AFTER 10 HEXES
         
         public string $animation = "torpedo";
@@ -683,7 +683,7 @@ class PsionicTorpedo extends Torpedo{ //Powerful Thirdspace weapon that detonate
         public string $weaponClass = "Psychic";
         public string $damageType = "Standard";     
                 
-        public $fireControl = array(null, 4, 5); // fighters, <mediums, <capitals 
+        public array $fireControl = array(null, 4, 5); // fighters, <mediums, <capitals 
         public int $priority = 1; //Flash! should strike first 
         
 		private static $alreadyAffected = array();         
@@ -885,7 +885,7 @@ class LimpetBoreTorpedo extends Torpedo{
         
         public int|float|null $loadingtime = 2; // 1/2 turns
         public int|float $rangePenalty = 0;
-        public $fireControl = array(null, 2, 4);
+        public array $fireControl = array(null, 2, 4);
 	    
 		public bool $noOverkill = true; //Matter weapon
 		public int $priority = 9; //Matter weapon
@@ -1087,7 +1087,7 @@ class LimpetBoreTorpedoBase extends LimpetBoreTorpedo{
 			1 => "Torpedo"
 		);		
         
-        public $fireControl = array(-6, 3, 3); // fighters, <mediums, <capitals 
+        public array $fireControl = array(-6, 3, 3); // fighters, <mediums, <capitals 
 		public int|float $rangePenalty = 0.5; //-1/2 hexes - BUT ONLY AFTER 10 HEXES
         
         public string $animation = "torpedo";

@@ -131,7 +131,7 @@
 		
         public int $priority = 2; //fire early due to potential Flash damage
         public int|float|null $loadingtime = 3;
-        public $fireControl = array(-6, 4, 4); // fighters, <=mediums, <=capitals 
+        public array $fireControl = array(-6, 4, 4); // fighters, <=mediums, <=capitals 
 		
         public int|float $rangePenalty = 1; //-1/hex
 		public int $rngNoPenalty = 0; //maximum range at which weapon suffers no penalty
@@ -184,7 +184,7 @@ class AntiprotonGun extends AntimatterWeapon{
 		public int $maxX = 10; //maximum value of X
 		public string $dmgEquation = 'X+12'; //to be able to automatically incorporate this into weapon description
 
-        public $fireControl = array(2, 3, 3); // fighters, <mediums, <capitals 
+        public array $fireControl = array(2, 3, 3); // fighters, <mediums, <capitals 
 		
 	
         
@@ -271,7 +271,7 @@ class AntiprotonGun extends AntimatterWeapon{
 		public int $maxX = 10; //maximum value of X
 		public string $dmgEquation = 'X+8'; //to be able to automatically incorporate this into weapon description
 
-        public $fireControl = array(4, 2, 2); // fighters, <mediums, <capitals 
+        public array $fireControl = array(4, 2, 2); // fighters, <mediums, <capitals 
 		
         
         function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
@@ -318,7 +318,7 @@ class AntiprotonGun extends AntimatterWeapon{
 		public int $maxX = 12; //maximum value of X
 		public string $dmgEquation = 'X+8'; //to be able to automatically incorporate this into weapon description
 
-        public $fireControl = array(-2, 2, 4); // fighters, <mediums, <capitals 
+        public array $fireControl = array(-2, 2, 4); // fighters, <mediums, <capitals 
 		
         
         function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
@@ -356,7 +356,7 @@ class AntiprotonGun extends AntimatterWeapon{
 		public $defaultShots = 2;
 
 		public int|float $rangePenalty = 2;
-		public $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
+		public array $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
 
 		public string $damageType = "Standard"; 
 		public string $weaponClass = "Antimatter"; 
@@ -394,7 +394,7 @@ class AntiprotonGun extends AntimatterWeapon{
 		public $shots = 1;		
             
         public int|float $rangePenalty = 2;
-        public $fireControl = array(0, 0, 0); // fighters, <=mediums, <=capitals 
+        public array $fireControl = array(0, 0, 0); // fighters, <=mediums, <=capitals 
 
 		public string $damageType = "Standard"; 
 		public string $weaponClass = "Antimatter"; 
@@ -426,7 +426,7 @@ class AntiprotonGun extends AntimatterWeapon{
 		public $shots = 1;		
             
         public int|float $rangePenalty = 2;
-        public $fireControl = array(0, 0, 0); // fighters, <=mediums, <=capitals 
+        public array $fireControl = array(0, 0, 0); // fighters, <=mediums, <=capitals 
 
 		public string $damageType = "Standard"; 
 		public string $weaponClass = "Antimatter"; 
@@ -780,7 +780,7 @@ class AntiprotonGun extends AntimatterWeapon{
 		public int $maxX = 25; //maximum value of X
 		public string $dmgEquation = '5X+10'; //to be able to automatically incorporate this into weapon description
 
-        public $fireControl = array(5, 5, 5); // fighters, <mediums, <capitals 
+        public array $fireControl = array(5, 5, 5); // fighters, <mediums, <capitals 
         
         function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
 			if ( $maxhealth == 0 ) $maxhealth = 20;
