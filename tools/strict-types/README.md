@@ -188,3 +188,11 @@ files (line numbers kept). Strict files that the evidence now contradicts are li
 - SITE_HINTS wildcards: `'*|*::method|prop#*'` matches every write of `prop` in every method of that name (any file or
   class) that has no exact entry (setAmmo, fire for `$ammunition`).
 - tools/strict-types/hand-candidates.md: the 40 places where one hand decision types the most.
+
+## Batch 27: hand typing
+
+- ST_SKIP takes `'*::method'` (every class's declaration of the method): a hand-typed family the apply runs must not
+  rewrite (getDamage, getDefensiveHitChangeMod / getDefensiveDamageMod, setAmmo). Hand types are still judged by
+  `--check` like any written type.
+- touchcheck.php skips the targets in tests/server/snapshot/touch/accepted.json (their made-up arguments are known not
+  to be what a real caller passes).

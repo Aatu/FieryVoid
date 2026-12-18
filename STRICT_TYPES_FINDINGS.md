@@ -686,3 +686,44 @@ Where the value comes from, as far as the callers show; not fixed. The int|strin
 - Counts: params 4,833 -> 4,676 untyped (82.8% -> 83.3% typed), returns 796 -> 793 (93.6% -> 93.6%), properties 722 -> 670
   (94.9% -> 95.2%). Returns stay under 95% (176 short): the tooling has run out of certain forms; the rest is hand work,
   listed in tools/strict-types/hand-candidates.md (40 places, e.g. `getDamage($fireOrder)` 721 params in one decision).
+
+## Batch 27: hand-typing trial (measured)
+
+- Method: read the code and the callers, write the type on every declaration of the family by script, put the family on
+  ST_SKIP (new wildcard key `'*::method'`: every class), re-apply to 0 for the knock-on, `--check` 0. Evidence
+  re-collected once at the start (/tmp/fvtypes27, same as batch 26). Minutes are wall clock incl. reading, apply runs and
+  fixing what the gates found; setup (collect, 6 min) and the final gates / smoke / write-up are not in them.
+
+  | # | decision | direct | knock-on | min | types / 10 min |
+  |---|----------|-------:|---------:|----:|---------------:|
+  | 1 | `getDamage(?FireOrder $fireOrder)`, all 721 declarations | 721 p | 20 p | 4 | 1,850 |
+  | 2 | `getDefensiveHitChangeMod` / `getDefensiveDamageMod` params: BaseShip, BaseShip, array\|OffsetCoordinate\|null, int\|float\|null, ShipSystem (the callers' declared types; Torpedo::applyPhasing passes an array $pos) | 230 p | 30 p | 6 | 433 |
+  | 3 | `setAmmo(int $firingMode, int $amount)`, 43 declarations | 84 p | 0 | 3 | 280 |
+  | 4 | `getSpecialAbilityValue(?array $args)` on the systems - REVERTED | 0 | 0 | 3 | 0 |
+  | 5 | the 26 never-ran `fire($gamedata, $fireOrder)` -> TacGamedata, FireOrder | 52 p | 11 p, 3 props | 3 | 220 |
+  | 6 | `getDamage` returns on the 101 untyped | 101 r | 0 | 9 | 112 |
+  | 7 | `stripForJson` / `stripForJsonDisguised` -> stdClass, 28 untyped | 28 r | 0 | 3 | 93 |
+  |   | total | 1,216 | 64 | 31 | 413 |
+
+- Counts: params 4,676 -> 3,528 untyped (83.3% -> 87.4% typed), returns 793 -> 664 (93.6% -> 94.6%; 47 short of 95%),
+  properties 670 -> 667 (95.2% -> 95.3%).
+- The curve falls off steeply: decision 1 alone is 58% of the batch; after the top two the rate is ~100-300 types / 10 min
+  and every remaining candidate family is 10-40 declarations. Knock-on is small (64 in all): the hand-typed members are
+  mostly leaves (overrides nobody else's inference waits on).
+- 4 reverted: the ShipSystem family's `$args` is ?array (its one caller, BaseShip::getSpecialAbilityValue, passes its own
+  ?array), but `--check` joins the string ability names of `$ship->getSpecialAbilityValue('Jammer', ...)` call sites
+  whose receiver it cannot resolve (by name, every class with the method), so the type is "contradicted". Needs a
+  certain receiver at ~12 call sites, or a check exemption; not worth it for 35 params.
+- 6: 86 of the 101 bodies `switch` on the firing mode with no default and can fall off the end (null; the callers treat
+  it as no damage). PHP refuses an implicit return in a function with a non-void return type, so the firing suite
+  failed (PsionicConcentrator modes 4/5 "4Split"/"2Split", MedGuidedMissileS mode 3 reach it). Fixed by an explicit
+  `return null;` on the closing brace's line (same value, line numbers kept) and `int|float|null` on those 86 and on
+  Weapon::getDamage above them; the other 15 are `int|float`. The two SW fighter ammo `: int|array` (written earlier)
+  are `int` (they return the int `$warheadDamage`). Dubious code, not changed: PsionicConcentrator's split modes and
+  MedGuidedMissileS's Electromagnetic mode roll no damage at all - probably a missing case.
+- 2: the touch test's made-up `$target` (an array) for 11 never-ran shields now throws a TypeError where the base
+  tree returned a number: listed in touch/accepted.json; touchcheck.php now skips accepted targets (1,871 of 1,892
+  checked).
+- Gates: five suites green, ai-driver 0 not ok, `php -l` clean, `--check` 0 (static rule 0), touchcheck 0, wire test no
+  new groups, static ship generation (to /tmp) 92 files, no warnings. Smoke 998000+48: 0 errors (39 active, 1 finished,
+  8 lobby).

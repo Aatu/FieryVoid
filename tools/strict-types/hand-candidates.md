@@ -1,4 +1,4 @@
-# Hand-typing candidates (after batch 26, 2026-12-18)
+# Hand-typing candidates (after batch 26, 2026-12-18; batch 27 did 1, 2, 17, 18, 20-22 - marked DONE)
 
 The 40 places where one hand decision would type the most of what the tooling cannot reach. Counts: declarations of the
 family left untyped (U) and of those, how many never ran (NR). "Family" = every override / redeclaration of the name.
@@ -6,9 +6,9 @@ How to apply a hand decision: a SITE_HINTS entry (assign.php) when a write site 
 root declaration by hand, put the method on ST_SKIP (apply.php) and let the apply runs carry it to the callers.
 
 ## Returns (by method family)
-1. `getDamage` return, U 101 / NR 29 - source/server/model/weapons/molecular.php:35 (FusionCannon). Overrides return dice
+1. DONE (batch 27) `getDamage` return, U 101 / NR 29 - source/server/model/weapons/molecular.php:35 (FusionCannon). Overrides return dice
    sums, `floor()`s and literals; the never-ran ones block the family's return plan. Decide `int|float` for the family.
-2. `stripForJson` return, U 27 / NR 22 - source/server/model/ships/ShipClasses.php:959 (BaseShip). Returns a stdClass
+2. DONE (batch 27) `stripForJson` return, U 27 / NR 22 - source/server/model/ships/ShipClasses.php:959 (BaseShip). Returns a stdClass
    built in place; overrides with no evidence. `stdClass` (or `object`) by hand.
 3. `rollPulses` return, U 13 / NR 12 - source/server/model/weapons/missile.php:1551 (AmmoMissileRackS). Dice results; never ran.
 4. `testCritical` return, U 10 / NR 7 - source/server/model/weapons/missile.php:131 (MissileLauncher). Returns `$crits`
@@ -32,16 +32,16 @@ root declaration by hand, put the method on ST_SKIP (apply.php) and let the appl
 16. `getOutputOnTurn` return, U 3 / NR 3 - source/server/model/systems/baseSystems.php:12568 (NexusLCVController).
 
 ## Parameters (by method family and position)
-17. `getDamage($fireOrder)`, U 721 / NR 188 - source/server/model/weapons/molecular.php:35. Always a FireOrder (some
+17. DONE (batch 27) `getDamage($fireOrder)`, U 721 / NR 188 - source/server/model/weapons/molecular.php:35. Always a FireOrder (some
     callers pass null in previews?): `?FireOrder` would type 721 params in one decision - the single largest win.
-18. `setAmmo($firingMode, $amount)`, U 42+42 / NR 38 - source/server/model/weapons/missile.php:120. Both int (DB int
+18. DONE (batch 27) `setAmmo($firingMode, $amount)`, U 42+42 / NR 38 - source/server/model/weapons/missile.php:120. Both int (DB int
     columns, JSON ints; batch 26 SITE_HINTS already rely on `$amount` int).
-19. `getSpecialAbilityValue($args)`, U 35 / NR 34 - source/server/model/weapons/gravitic.php:925. Always an array: `array`.
-20. `fire($gamedata, $fireOrder)`, U 26+26 / NR 26 - source/server/model/weapons/customEscalation.php:845 (EWHETLaser).
+19. TRIED, reverted (batch 27: --check joins string ability names from unresolved receivers) `getSpecialAbilityValue($args)`, U 35 / NR 34 - source/server/model/weapons/gravitic.php:925. Always an array: `array`.
+20. DONE (batch 27) `fire($gamedata, $fireOrder)`, U 26+26 / NR 26 - source/server/model/weapons/customEscalation.php:845 (EWHETLaser).
     The other `fire` overrides are `TacGamedata $gamedata, FireOrder $fireOrder` already; these 26 just never ran.
-21. `getDefensiveHitChangeMod($target, $shooter, $pos, $turn, $weapon)`, U 23x5 / NR 16 - source/server/model/weapons/defensive.php:50.
+21. DONE (batch 27) `getDefensiveHitChangeMod($target, $shooter, $pos, $turn, $weapon)`, U 23x5 / NR 16 - source/server/model/weapons/defensive.php:50.
     BaseShip, BaseShip, OffsetCoordinate|null, int, Weapon: 115 params.
-22. `getDefensiveDamageMod(...)` same five, U 23x5 / NR 17 - source/server/model/weapons/defensive.php:59. 115 params.
+22. DONE (batch 27) `getDefensiveDamageMod(...)` same five, U 23x5 / NR 17 - source/server/model/weapons/defensive.php:59. 115 params.
 23. `fireDefensively($gamedata, $interceptedWeapon)` `#1`, U 16 / NR 16 - source/server/model/weapons/gravitic.php:133. Weapon.
 24. `getPrice($unit)`, U 16 / NR 4 - source/server/model/weapons/ammoWeapons.php:437. BaseShip.
 25. `getExtraPulses($needed, $rolled)`, U 14+14 - source/server/model/weapons/missile.php:1537. int, int.
