@@ -84,6 +84,10 @@ const ST_SKIP = [
     'shield::getcapacityagainstshooter' => [1], // touch tests batch 21: TrekShieldProjection(Kelly) pass a null shooter; ?BaseShip by hand
     'movement::rowfield' => [0], // touch tests batch 21: MoveLock::sameOrder passes an array row (the body has an is_array branch); by hand
     'shipsystem::setdamages' => [0], 'dualweapon::setdamages' => [0], 'duoweapon::setdamages' => [0], // dead method, array of DamageEntry by hand
+    '*::getdamage' => [0], // hand batch 27: ?FireOrder on all 745 declarations (evidence FireOrder|null; pulse setMin/MaxDamage pass null)
+    '*::getdefensivehitchangemod' => [0, 1, 2, 3, 4], '*::getdefensivedamagemod' => [0, 1, 2, 3, 4], // hand batch 27: the callers'
+        // declared types (BaseShip::getHitChanceMod / getDamageMod: BaseShip, BaseShip, ?OffsetCoordinate, int|float|null, ShipSystem;
+        // Torpedo::applyPhasing passes an array|OffsetCoordinate $pos)
     'ammomagazine::$remainingammo' => true,
     'damageentry::$turn' => true, 'fireorder::$turn' => true, 'individualnote::$turn' => true, // batch 14: typed, ~200 int|string|null
                                                                                              // params reading ->turn read float
@@ -117,7 +121,7 @@ function stGroupSplit(string $src, Stmt\Property $p): ?array
 }
 function stSkipped(string $lc, string $mlc, ?int $param): bool
 {
-    $s = ST_SKIP["$lc::$mlc"] ?? null;
+    $s = ST_SKIP["$lc::$mlc"] ?? ST_SKIP["*::$mlc"] ?? null; // '*::method': every class (a hand-typed family)
     if ($s === null) return false;
     return $s === 'all' || ($param !== null && in_array($param, $s, true));
 }

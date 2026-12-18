@@ -32,7 +32,7 @@
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function getDamage($fireOrder){        return Dice::d(10)+9;   }
+        public function getDamage(?FireOrder $fireOrder){        return Dice::d(10)+9;   }
         public function setMinDamage(): void{     $this->minDamage = 10 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 19 ;      }
         
@@ -57,7 +57,7 @@
         public int|float $rangePenalty = 0.5;
         public array $fireControl = array(3, 3, 3); // fighters, <mediums, <capitals
 
-        public function getDamage($fireOrder): int|float{        return Dice::d(10, 2)+14;   }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(10, 2)+14;   }
         public function setMinDamage(): void{     $this->minDamage = 16 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 34 ;      }
     }
@@ -107,7 +107,7 @@
             parent::setSystemDataWindow($turn);
         }
 
-        public function getDamage($fireOrder): int|float{        return Dice::d(6)+$this->damagebonus;   }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(6)+$this->damagebonus;   }
         public function setMinDamage(): void{     $this->minDamage = 1+$this->damagebonus ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 6+$this->damagebonus ;      }
 
@@ -184,7 +184,7 @@
             }
         }       
 
-        public function getDamage($fireOrder): int|float{        return Dice::d(10, 2) + 30;   }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(10, 2) + 30;   }
         public function setMinDamage(): void{     $this->minDamage = 2+30;      }
         public function setMaxDamage(): void{     $this->maxDamage = 20+30;      }
     } //endof class MolecularDisruptor
@@ -267,7 +267,7 @@ class SuperHeavyMolecularDisruptor extends Raking
 		    }
 		}    
 
-        public function getDamage($fireOrder): int|float{        return Dice::d(10, 4) + 32;   }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(10, 4) + 32;   }
         public function setMinDamage(): void{     $this->minDamage = 4+32;      }
         public function setMaxDamage(): void{     $this->maxDamage = 40+32;      }
 	} //endof class SuperHeavyMolecularDisruptor
@@ -318,7 +318,7 @@ class SuperHeavyMolecularDisruptor extends Raking
             $this->data["Special"] .= "Can fire in Raking or Piercing modes.";
         }
 
-        public function getDamage($fireOrder): int|float{        return Dice::d(10, 4)+15;   }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(10, 4)+15;   }
         public function setMinDamage(): void{     $this->minDamage = 4+15;      }
         public function setMaxDamage(): void{     $this->maxDamage = 40+15;      }
     }//endof class MolecularPenetrator
@@ -355,7 +355,7 @@ class SuperHeavyMolecularDisruptor extends Raking
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function getDamage($fireOrder): int|float{        return Dice::d(10, 6)+30;   }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(10, 6)+30;   }
         public function setMinDamage(): void{     $this->minDamage = 6+30;      }
         public function setMaxDamage(): void{     $this->maxDamage = 60+30;      }
     }
@@ -401,7 +401,7 @@ class SuperHeavyMolecularDisruptor extends Raking
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function getDamage($fireOrder): int{        return 0;   }
+        public function getDamage(?FireOrder $fireOrder): int{        return 0;   }
         public function setMinDamage(): void{     $this->minDamage = 0;      }
         public function setMaxDamage(): void{     $this->maxDamage = 0;      }
 
@@ -514,7 +514,7 @@ class SuperHeavyMolecularDisruptor extends Raking
             return $armour;
         }
                         
-        public function getDamage($fireOrder): int|float{
+        public function getDamage(?FireOrder $fireOrder): int|float{
             $add = $this->getExtraDicebyBoostlevel($fireOrder->turn);
             $dmg = Dice::d(10, (5 + $add)) +10;
             return $dmg;
@@ -569,7 +569,7 @@ class SuperHeavyMolecularDisruptor extends Raking
             return $armour;
         }
                                 
-        public function getDamage($fireOrder): int|float{        return Dice::d(10, 4)+10;   }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(10, 4)+10;   }
         public function setMinDamage(): int{   return  $this->minDamage = 14 ;      }
         public function setMaxDamage(): int{   return  $this->maxDamage = 50 ;      }
          
@@ -602,7 +602,7 @@ class SuperHeavyMolecularDisruptor extends Raking
         public string $damageType = "Raking"; 
         public string $weaponClass = "Molecular"; 
                         
-        public function getDamage($fireOrder): int|float{        return Dice::d(10, 4)+8;   }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(10, 4)+8;   }
         public function setMinDamage(): int{   return  $this->minDamage = 12 ;      }
         public function setMaxDamage(): int{   return  $this->maxDamage = 48 ;      }
          
@@ -661,7 +661,7 @@ class SuperHeavyMolecularDisruptor extends Raking
             }
         }
         
-        public function getDamage($fireOrder): int|float{        return Dice::d(10, 2)+15;   }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(10, 2)+15;   }
         public function setMinDamage(): int{   return  $this->minDamage = 17 ;      }
         public function setMaxDamage(): int{   return  $this->maxDamage = 35 ;      }
     }
@@ -717,7 +717,7 @@ class SuperHeavyMolecularDisruptor extends Raking
             }
         }
         
-        public function getDamage($fireOrder): int|float{        return Dice::d(10, 2)+15;   }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(10, 2)+15;   }
         public function setMinDamage(): int{   return  $this->minDamage = 17 ;      }
         public function setMaxDamage(): int{   return  $this->maxDamage = 35 ;      }
     }//end of LightMolecularDisruptorShip
@@ -815,7 +815,7 @@ class SuperHeavyMolecularDisruptor extends Raking
 			$this->data["Special"] .= "<br>REMINDER: as an Accelerator weapon, it will not be used for interception unless specifically ordered to do so!"; 
         }
 
-        public function getDamage($fireOrder): int|float{        return Dice::d(6,2)+2;   }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(6,2)+2;   }
         public function setMinDamage(): void{     $this->minDamage = 4 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 14 ;      }
 
@@ -1103,7 +1103,7 @@ class SuperHeavyMolecularDisruptor extends Raking
 
     }//endof  getInterceptionMod
 
-	public function getDamage($fireOrder): int|float {
+	public function getDamage(?FireOrder $fireOrder): int|float {
         //Both numbers were parsed, clamped and stashed by beforeFiringOrderResolution.
         $damDice = isset($this->damageDice[$fireOrder->id]) ? $this->damageDice[$fireOrder->id] : 0;
 
@@ -1142,7 +1142,7 @@ class SuperHeavyMolecularDisruptor extends Raking
 			return $divider;
 		}
 		
-		public function getDamage($fireOrder) {
+		public function getDamage(?FireOrder $fireOrder) {
 			//$dmg = 0;
             $diceMod = 0;	
 			$loadedtime = $this->turnsloaded;
@@ -1494,7 +1494,7 @@ class SuperHeavyMolecularDisruptor extends Raking
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
                 
-        public function getDamage($fireOrder): int|float{        return Dice::d(10, 2)+2;   }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(10, 2)+2;   }
         public function setMinDamage(): void{     $this->minDamage = 4 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 22 ;      }    
     }//endof class MultiphasedCutterL

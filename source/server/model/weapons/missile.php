@@ -192,7 +192,7 @@ class SMissileRack extends MissileLauncher{
 
     public array $fireControl = array(3, 3, 3); // fighters, <mediums, <capitals 
     
-    public function getDamage($fireOrder): int
+    public function getDamage(?FireOrder $fireOrder): int
     {
         return 20;
     }
@@ -211,7 +211,7 @@ class RMissileRack extends MissileLauncher{
 
     public array $fireControl = array(3, 3, 3); // fighters, <mediums, <capitals 
     
-    public function getDamage($fireOrder): int
+    public function getDamage(?FireOrder $fireOrder): int
     {
         return 20;
     }
@@ -232,7 +232,7 @@ class SoMissileRack extends MissileLauncher
 
     public array $fireControl = array(2, 2, 2); // fighters, <mediums, <capitals 
     
-    public function getDamage($fireOrder): int
+    public function getDamage(?FireOrder $fireOrder): int
     {
         return 20;
     }
@@ -253,7 +253,7 @@ class LMissileRack extends MissileLauncher
 
     public array $fireControl = array(3, 3, 3); // fighters, <mediums, <capitals 
     
-    public function getDamage($fireOrder): int
+    public function getDamage(?FireOrder $fireOrder): int
     {
         return 20;
     }
@@ -277,7 +277,7 @@ class LHMissileRack extends MissileLauncher
     public array $fireControl = array(4, 4, 4); // fighters, <mediums, <capitals 
     
     
-    public function getDamage($fireOrder): int
+    public function getDamage(?FireOrder $fireOrder): int
     {
         return 20;
     }
@@ -302,7 +302,7 @@ class BMissileRack extends MissileLauncher {
     public array $fireControl = array(3, 3, 3); // fighters, <mediums, <capitals 
     
 
-    public function getDamage($fireOrder): int{
+    public function getDamage(?FireOrder $fireOrder): int{
         return 20;
     }
 
@@ -325,7 +325,7 @@ class AMissileRack extends MissileLauncher{
     public array $fireControl = array(10, 3, 3); // fighters, <mediums, <capitals 
 
     
-    public function getDamage($fireOrder): int
+    public function getDamage(?FireOrder $fireOrder): int
     {
         return 15;
     }
@@ -347,7 +347,7 @@ class BombRack extends MissileLauncher
 
     public array $fireControl = array(1, 2, 3); // fighters, <mediums, <capitals 
     
-    public function getDamage($fireOrder): int
+    public function getDamage(?FireOrder $fireOrder): int
     {
         return 20;
     }
@@ -445,7 +445,7 @@ class FighterMissileRack extends MissileLauncher
         parent::fire($gamedata, $fireOrder);
     }
     
-    public function getDamage($fireOrder): int|float{
+    public function getDamage(?FireOrder $fireOrder): int|float{
         $ammo = $this->missileArray[$fireOrder->firingMode];
         return $ammo->getDamage($fireOrder);
     }
@@ -642,7 +642,7 @@ class ReloadRack extends Weapon //ShipSystem
 		}
     }
 	
-	public function getDamage($fireOrder): int{ return 0; }
+	public function getDamage(?FireOrder $fireOrder): int{ return 0; }
 	public function setMinDamage(): void{ 
 		$this->minDamage = 0; 
 	}
@@ -814,7 +814,7 @@ class MultiMissileLauncher extends Weapon{
         }
 	
 	
-	public function getDamage($fireOrder){ 
+	public function getDamage(?FireOrder $fireOrder){ 
 		switch($this->firingMode){
 			case 2: //Long-Range
 				return 15; 
@@ -1017,7 +1017,7 @@ class MultiBombRack extends Weapon{
         }
 	
 	
-        public function getDamage($fireOrder){ 
+        public function getDamage(?FireOrder $fireOrder){ 
 		switch($this->firingMode){
 			case 1: //Basic missile
 				return 20; 
@@ -1439,7 +1439,7 @@ class AmmoMissileRackS extends Weapon{
 	}
 
 	//actually use getDamage() method of ammo!
-    public function getDamage($fireOrder): int|float
+    public function getDamage(?FireOrder $fireOrder): int|float
     {
 		$currAmmo = null;
         //find appropriate ammo
@@ -2516,7 +2516,7 @@ class AmmoMissileRackTriad extends AmmoMissileRackS {
         }
     }
 
-    public function getDamage($fireOrder): int|float {
+    public function getDamage(?FireOrder $fireOrder): int|float {
         if ($this->boostModeIndex !== null && $fireOrder->firingMode == $this->boostModeIndex) {
             return 20;
         }

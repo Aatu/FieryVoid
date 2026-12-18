@@ -68,7 +68,7 @@
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-        public function getDamage($fireOrder): int{        return 15;   }
+        public function getDamage(?FireOrder $fireOrder): int{        return 15;   }
         public function setMinDamage(): void{     $this->minDamage = 15; /*- $this->dp;*/      }
         public function setMaxDamage(): void{     $this->maxDamage = 15 ;/*- $this->dp;*/      }
     
@@ -286,7 +286,7 @@
             $this->shots = $this->turnsloaded;
         }        
         
-        public function getDamage($fireOrder): int|float{        return Dice::d(10,2);   }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(10,2);   }
         public function setMinDamage(): void{     $this->minDamage = 2;   }
         public function setMaxDamage(): void{     $this->maxDamage = 20;     }
     
@@ -509,7 +509,7 @@
 			$shield->criticals[] = $crit;
 		}
 
-        public function getDamage($fireOrder): int|float{        return Dice::d(10,2);   }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(10,2);   }
         public function setMinDamage(): void{     $this->minDamage = 2;   } 
         public function setMaxDamage(): void{     $this->maxDamage = 20;     }
     
@@ -587,7 +587,7 @@
 		}
         
         
-        public function getDamage($fireOrder): int|float{        return Dice::d(10, 3);   }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(10, 3);   }
         public function setMinDamage(): void{     $this->minDamage = 3;      }
         public function setMaxDamage(): void{     $this->maxDamage = 30;      } 
     
@@ -662,7 +662,7 @@
 			return $rangePenalty;
 		}
         
-        public function getDamage($fireOrder): int|float{        return Dice::d(10, 2)+10;    }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(10, 2)+10;    }
         public function setMinDamage(): void{     $this->minDamage = 12;      }
         public function setMaxDamage(): void{     $this->maxDamage = 30;      }
     
@@ -824,7 +824,7 @@ class PsionicTorpedo extends Torpedo{ //Powerful Thirdspace weapon that detonate
             return $boostLevel;
         }
         
-        public function getDamage($fireOrder): int|float{
+        public function getDamage(?FireOrder $fireOrder): int|float{
             $add = $this->getExtraDamagebyBoostlevel($fireOrder->turn);
             $dmg = Dice::d(10,1) + 12 + $add ;
             return $dmg;
@@ -1033,7 +1033,7 @@ class LimpetBoreTorpedo extends Torpedo{
 	}//endof onDamagedSystem() 	
 		
 		
-    public function getDamage($fireOrder): int{ //Damage is handled in criticalPhaseEffects() once Limpet Bore attaches.
+    public function getDamage(?FireOrder $fireOrder): int{ //Damage is handled in criticalPhaseEffects() once Limpet Bore attaches.
             return 0;
     }
     
@@ -1185,7 +1185,7 @@ class LimpetBoreTorpedoBase extends LimpetBoreTorpedo{
 		return $strippedSystem;
 	}
         
-        public function getDamage($fireOrder): int|float{        return Dice::d(10, 2)+10;    }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(10, 2)+10;    }
         public function setMinDamage(): void{     $this->minDamage = 12;      }
         public function setMaxDamage(): void{     $this->maxDamage = 30;      }
     

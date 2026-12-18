@@ -42,7 +42,7 @@
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-        public function getDamage($fireOrder): int|float{        return Dice::d(10, 2)+6;   }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(10, 2)+6;   }
         public function setMinDamage(): void{     $this->minDamage = 8 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 26 ;      }
     } //endof CWHeavyTurbolaser
@@ -90,7 +90,7 @@
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-        public function getDamage($fireOrder): int|float{        return Dice::d(10, 2)+6;   }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(10, 2)+6;   }
         public function setMinDamage(): void{     $this->minDamage = 8 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 26 ;      }
     } //endof CWTwinHeavyTurbolaser
@@ -137,7 +137,7 @@
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-        public function getDamage($fireOrder): int|float{        return Dice::d(10, 2)+6;   }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(10, 2)+6;   }
         public function setMinDamage(): void{     $this->minDamage = 8 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 26 ;      }
     } //endof CWQuadHeavyTurbolaser
@@ -184,7 +184,7 @@
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-        public function getDamage($fireOrder): int|float{        return Dice::d(10, 1)+6;   }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(10, 1)+6;   }
         public function setMinDamage(): void{     $this->minDamage = 7 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 16 ;      }
 
@@ -232,7 +232,7 @@
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-        public function getDamage($fireOrder): int|float{        return Dice::d(10, 1)+6;   }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(10, 1)+6;   }
         public function setMinDamage(): void{     $this->minDamage = 7 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 16 ;      }
 
@@ -281,7 +281,7 @@
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-        public function getDamage($fireOrder): int|float{        return Dice::d(10, 1)+6;   }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(10, 1)+6;   }
         public function setMinDamage(): void{     $this->minDamage = 7 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 16 ;      }
 
@@ -329,7 +329,7 @@
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-        public function getDamage($fireOrder): int|float{        return Dice::d(10, 1)+4;   }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(10, 1)+4;   }
         public function setMinDamage(): void{     $this->minDamage = 5 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 14 ;      }
 
@@ -377,7 +377,7 @@
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-        public function getDamage($fireOrder): int|float{        return Dice::d(10, 1)+4;   }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(10, 1)+4;   }
         public function setMinDamage(): void{     $this->minDamage = 5 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 14 ;      }
 
@@ -426,7 +426,7 @@
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-        public function getDamage($fireOrder): int|float{        return Dice::d(10, 1)+4;   }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(10, 1)+4;   }
         public function setMinDamage(): void{     $this->minDamage = 5 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 14 ;      }
 
@@ -474,7 +474,7 @@
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-        public function getDamage($fireOrder): int|float{        return Dice::d(10, 1)+2;   }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(10, 1)+2;   }
         public function setMinDamage(): void{     $this->minDamage = 3 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 12 ;      }
 
@@ -520,7 +520,7 @@ class CWConcussionMissile extends Torpedo{
 			$this->data["Special"] = 'Benefits from offensive EW.';			
         }
         
-        public function getDamage($fireOrder): int{        return 30;   }
+        public function getDamage(?FireOrder $fireOrder): int{        return 30;   }
         public function setMinDamage(): void{     $this->minDamage = 30;      }
         public function setMaxDamage(): void{     $this->maxDamage = 30;      }
 
@@ -566,7 +566,7 @@ class CWProtonTorpedo extends Torpedo{
 			$this->data["Special"] = 'Benefits from offensive EW.';			
         }
         
-        public function getDamage($fireOrder): int{        return 15;   }
+        public function getDamage(?FireOrder $fireOrder): int{        return 15;   }
         public function setMinDamage(): void{     $this->minDamage = 15;      }
         public function setMaxDamage(): void{     $this->maxDamage = 15;      }
 
@@ -664,7 +664,7 @@ class CWIonCannon extends Weapon{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 		
-    public function getDamage($fireOrder): int|float{        return Dice::d(10, 1)+6;   }
+    public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(10, 1)+6;   }
 	public function setMinDamage(): void{     $this->minDamage = 7;      }
 	public function setMaxDamage(): void{     $this->maxDamage = 16;      }
 
@@ -761,7 +761,7 @@ class CWHeavyIonCannon extends Weapon{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 		
-    public function getDamage($fireOrder): int|float{        return Dice::d(10, 2)+6;   }
+    public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(10, 2)+6;   }
 	public function setMinDamage(): void{     $this->minDamage = 8;      }
 	public function setMaxDamage(): void{     $this->maxDamage = 26;      }
 
@@ -795,14 +795,14 @@ class CWShield extends Shield implements DefensiveSystem{
 //		$this->damagePenalty = $this->getOutput();
 //    }
 	
-    public function getDefensiveHitChangeMod($target, $shooter, $pos, $turn, $weapon): int{ //no defensive hit chance change
+    public function getDefensiveHitChangeMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon): int{ //no defensive hit chance change
             return 0;
     }
-    private function checkIsFighterUnderShield($target, $shooter, $weapon): bool{ //no flying under SW shield
+    private function checkIsFighterUnderShield(BaseShip $target, BaseShip $shooter, ShipSystem $weapon): bool{ //no flying under SW shield
         return false;
     }
 	
-    public function getDefensiveDamageMod($target, $shooter, $pos, $turn, $weapon){
+    public function getDefensiveDamageMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon){
         if($this->isDestroyed($turn-1) || $this->isOfflineOnTurn()) return 0; //destroyed shield gives no protection
         $output = $this->output; //+ $this->getBoostLevel($turn);
 		//Ballistic, Matter, SWIon - passes through!
@@ -906,7 +906,7 @@ class CWShield extends Shield implements DefensiveSystem{
 			$this->data["Special"] = 'Laser. Uninterceptable. Able to intercept ballistics.';
         }
 
-        public function getDamage($fireOrder): int|float{        return Dice::d(6)+$this->damagebonus;   }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(6)+$this->damagebonus;   }
         public function setMinDamage(): void{     $this->minDamage = 1+$this->damagebonus ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 6+$this->damagebonus ;      }
 
@@ -969,7 +969,7 @@ class CWConcussionFtr extends MissileFB
         parent::__construct($startArc, $endArc, $fireControl);
     }
 
-    public function getDamage($fireOrder): int{        return 12;   }
+    public function getDamage(?FireOrder $fireOrder): int{        return 12;   }
     public function setMinDamage(): void{     $this->minDamage = 12;      }
     public function setMaxDamage(): void{     $this->maxDamage = 12;      }        
 	
@@ -1029,7 +1029,7 @@ class CWProtonFtr extends MissileFB
         parent::__construct($startArc, $endArc, $fireControl);
     }
 
-    public function getDamage($fireOrder): int{        return 10;   }
+    public function getDamage(?FireOrder $fireOrder): int{        return 10;   }
     public function setMinDamage(): void{     $this->minDamage = 10;      }
     public function setMaxDamage(): void{     $this->maxDamage = 10;      }        
 	

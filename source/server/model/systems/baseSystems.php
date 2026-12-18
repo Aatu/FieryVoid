@@ -958,8 +958,8 @@ interface SpecialAbility{
 
 interface DefensiveSystem{
     public function getDefensiveType();
-    public function getDefensiveHitChangeMod($target, $shooter, $pos, $turn, $weapon);
-    public function getDefensiveDamageMod($target, $shooter, $pos, $turn, $weapon);
+    public function getDefensiveHitChangeMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon);
+    public function getDefensiveDamageMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon);
 }
 
 class Shield extends ShipSystem implements DefensiveSystem{
@@ -1039,7 +1039,7 @@ class Shield extends ShipSystem implements DefensiveSystem{
         return CpdScanRegistry::applyToCapacity($capacity, $this->getUnit(), $shooter);
     }
     
-    public function getDefensiveHitChangeMod($target, $shooter, $pos, $turn, $weapon){
+    public function getDefensiveHitChangeMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon){
         if($this->isDestroyed($turn-1) || $this->isOfflineOnTurn($turn))
             return 0;
         
@@ -1051,7 +1051,7 @@ class Shield extends ShipSystem implements DefensiveSystem{
         return $output;
     }
     
-    public function getDefensiveDamageMod($target, $shooter, $pos, $turn, $weapon){
+    public function getDefensiveDamageMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon){
         if($this->isDestroyed($turn-1) || $this->isOfflineOnTurn())
             return 0;
         
@@ -17030,7 +17030,7 @@ class MindriderHangar extends ShipSystem{
 			return $this->active;			
 		}
 		
-		public function getDefensiveHitChangeMod($target, $shooter, $pos, $turn, $weapon){
+		public function getDefensiveHitChangeMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon){
 			if($this->isDestroyed($turn-1) || $this->isOfflineOnTurn($turn))
 				return 0;
 			$output = $this->output;			 
@@ -17048,7 +17048,7 @@ class MindriderHangar extends ShipSystem{
 			}       
 		}
 		
-		public function getDefensiveDamageMod($target, $shooter, $pos, $turn, $weapon){
+		public function getDefensiveDamageMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon){
 			if($this->isDestroyed($turn-1) || $this->isOfflineOnTurn() || $target instanceof FighterFlight)
 				return 0;		
 			
@@ -18361,7 +18361,7 @@ class AmmoMissileTemplate{
 	
     function __construct(){}
 	
-    public function getDamage($fireOrder) //actual function to be called, as with weapon!
+    public function getDamage(?FireOrder $fireOrder) //actual function to be called, as with weapon!
     {
         return 0;
     }		
@@ -18446,7 +18446,7 @@ class AmmoMissileB extends AmmoMissileTemplate{
 	
     function __construct(){}
 	
-    public function getDamage($fireOrder): int //actual function to be called, as with weapon!
+    public function getDamage(?FireOrder $fireOrder): int //actual function to be called, as with weapon!
     {
         return 20;
     }		
@@ -18478,7 +18478,7 @@ class AmmoMissileL extends AmmoMissileTemplate{
 	public bool $hidetarget = false;
 
 	
-    public function getDamage($fireOrder): int //actual function to be called, as with weapon!
+    public function getDamage(?FireOrder $fireOrder): int //actual function to be called, as with weapon!
     {
         return 15;
     }
@@ -18509,7 +18509,7 @@ class AmmoMissileH extends AmmoMissileTemplate{
     public bool $useOEW = false;
 	public bool $hidetarget = false;
 		
-    public function getDamage($fireOrder): int //actual function to be called, as with weapon!
+    public function getDamage(?FireOrder $fireOrder): int //actual function to be called, as with weapon!
     {
         return 30;
     }		
@@ -18540,7 +18540,7 @@ class AmmoMissileF extends AmmoMissileTemplate{
     public bool $useOEW = false;
 	public bool $hidetarget = false;
 		
-    public function getDamage($fireOrder): int //actual function to be called, as with weapon!
+    public function getDamage(?FireOrder $fireOrder): int //actual function to be called, as with weapon!
     {
         return 20;
     }		
@@ -18572,7 +18572,7 @@ class AmmoMissileA extends AmmoMissileTemplate{
     public bool $useOEW = false;
 	public bool $hidetarget = false;
 		
-    public function getDamage($fireOrder): int //actual function to be called, as with weapon!
+    public function getDamage(?FireOrder $fireOrder): int //actual function to be called, as with weapon!
     {
         return 15;
     }		
@@ -18603,7 +18603,7 @@ class AmmoMissileP extends AmmoMissileTemplate{
     public bool $useOEW = false;
 	public bool $hidetarget = false;
 		
-    public function getDamage($fireOrder): int //actual function to be called, as with weapon!
+    public function getDamage(?FireOrder $fireOrder): int //actual function to be called, as with weapon!
     {
         return 30;
     }		
@@ -18635,7 +18635,7 @@ class AmmoMissileD extends AmmoMissileTemplate{
 	public bool $useOEW = false;
 	public bool $hidetarget = false;
 		
-    public function getDamage($fireOrder): int //actual function to be called, as with weapon!
+    public function getDamage(?FireOrder $fireOrder): int //actual function to be called, as with weapon!
     {
         return 12;
     }	
@@ -18667,7 +18667,7 @@ class AmmoMissileC extends AmmoMissileTemplate{
 	
     function __construct(){}
 	
-    public function getDamage($fireOrder): int //actual function to be called, as with weapon!
+    public function getDamage(?FireOrder $fireOrder): int //actual function to be called, as with weapon!
     {
         return 0;
     }		
@@ -18740,7 +18740,7 @@ class AmmoMissileS extends AmmoMissileTemplate{
 	public bool $useOEW = false;
 	public bool $hidetarget = true;
  
-    public function getDamage($fireOrder): int //actual function to be called, as with weapon!
+    public function getDamage(?FireOrder $fireOrder): int //actual function to be called, as with weapon!
     {
         return 20;
     }	
@@ -18791,7 +18791,7 @@ class AmmoMissileHM extends AmmoMissileTemplate{
 	//reload), and the client's ballistic-icon launch position.
 	const REATTACK_CLASS = 'HomingMissile';
 
-    public function getDamage($fireOrder): int //actual function to be called, as with weapon!
+    public function getDamage(?FireOrder $fireOrder): int //actual function to be called, as with weapon!
     {
         return 20;
     }
@@ -19030,7 +19030,7 @@ class AmmoMissileI extends AmmoMissileTemplate{
 	public bool $ballisticIntercept = true; 
 
 		
-    public function getDamage($fireOrder): int //actual function to be called, as with weapon!
+    public function getDamage(?FireOrder $fireOrder): int //actual function to be called, as with weapon!
     {
         return 0;
     }		
@@ -19076,7 +19076,7 @@ class AmmoMissileJ extends AmmoMissileTemplate{
     
 	public static $alreadyJammed = array();     	
 
-    public function getDamage($fireOrder): int //actual function to be called, as with weapon!
+    public function getDamage(?FireOrder $fireOrder): int //actual function to be called, as with weapon!
     {
         return 0;
     }	
@@ -19167,7 +19167,7 @@ class AmmoMissileK extends AmmoMissileTemplate{
 		return $pulses;
 	}
 	
-    public function getDamage($fireOrder): int //actual function to be called, as with weapon!
+    public function getDamage(?FireOrder $fireOrder): int //actual function to be called, as with weapon!
     {
         return 10;
     }		
@@ -19210,7 +19210,7 @@ class AmmoMissileM extends AmmoMissileTemplate{
     
 	protected array $engagedFighters = array();  //Required to avoid mulitple M-Missiles creating fire orders for destroyed fighters and therefore reverting to a normal shot. 	
 
-    public function getDamage($fireOrder): int //actual function to be called, as with weapon!
+    public function getDamage(?FireOrder $fireOrder): int //actual function to be called, as with weapon!
     {
         return 10;
     }	
@@ -19326,7 +19326,7 @@ class AmmoMissileKK extends AmmoMissileTemplate{
 	public int|float $rangePenalty = 1;	//but only after 15 hexes
 	public bool $noLockPenalty = false;		
 	
-    public function getDamage($fireOrder): int //actual function to be called, as with weapon!
+    public function getDamage(?FireOrder $fireOrder): int //actual function to be called, as with weapon!
     {
         return 18;
     }		
@@ -19365,7 +19365,7 @@ class AmmoMissileX extends AmmoMissileTemplate{
 
 	public bool $specialHitChanceCalculation = true;
 	
-    public function getDamage($fireOrder): int //actual function to be called, as with weapon!
+    public function getDamage(?FireOrder $fireOrder): int //actual function to be called, as with weapon!
     {
         return 0;
     }		
@@ -19437,7 +19437,7 @@ class AmmoMissileZ extends AmmoMissileTemplate{
     public bool $ballistic = true;
     public bool $hextarget = true;    
     
-    public function getDamage($fireOrder): int //actual function to be called, as with weapon!
+    public function getDamage(?FireOrder $fireOrder): int //actual function to be called, as with weapon!
     {
         return 15;
     }	
@@ -19559,7 +19559,7 @@ class AmmoMissileFB extends AmmoMissileTemplate{
 	public int $priority = 5;
 	public int $priorityAF = 6;
 		
-    public function getDamage($fireOrder): int //actual function to be called, as with weapon!
+    public function getDamage(?FireOrder $fireOrder): int //actual function to be called, as with weapon!
     {
         return 10;
     }		
@@ -19587,7 +19587,7 @@ class AmmoMissileFL extends AmmoMissileTemplate{
 	public int $priority = 4;
 	public int $priorityAF = 7;
 		
-    public function getDamage($fireOrder): int //actual function to be called, as with weapon!
+    public function getDamage(?FireOrder $fireOrder): int //actual function to be called, as with weapon!
     {
         return 8;
     }		
@@ -19623,7 +19623,7 @@ class AmmoMissileFH extends AmmoMissileTemplate{
 	public int $priority = 6;
 	public int $priorityAF = 5;
 		
-    public function getDamage($fireOrder): int //actual function to be called, as with weapon!
+    public function getDamage(?FireOrder $fireOrder): int //actual function to be called, as with weapon!
     {
         return 15;
     }		
@@ -19658,7 +19658,7 @@ class AmmoMissileFY extends AmmoMissileTemplate{
 	public int $priority = 4;
 	public int $priorityAF = 8;
 		
-    public function getDamage($fireOrder): int //actual function to be called, as with weapon!
+    public function getDamage(?FireOrder $fireOrder): int //actual function to be called, as with weapon!
     {
         return 6;
     }
@@ -19684,7 +19684,7 @@ class AmmoMissileFD extends AmmoMissileTemplate{
 	public int $priority = 4;
 	public int $priorityAF = 10; //at the very end of queue - to drop out fighters that actually survived other impacts
 		
-    public function getDamage($fireOrder): int //actual function to be called, as with weapon!
+    public function getDamage(?FireOrder $fireOrder): int //actual function to be called, as with weapon!
     {
         return 6;
     }
@@ -19727,7 +19727,7 @@ class AmmoMissileFDum extends AmmoMissileTemplate{
 	public int $priority = 10;
 	public int $priorityAF = 10; //at the very end of queue - to drop out fighters that actually survived other impacts
 		
-    public function getDamage($fireOrder): int //actual function to be called, as with weapon!
+    public function getDamage(?FireOrder $fireOrder): int //actual function to be called, as with weapon!
     {
         return 0;
     }
@@ -19766,7 +19766,7 @@ class AmmoBLMineB extends AmmoMissileTemplate{
 	public int $mineRange = 3;
 	public int|float $animationExplosionScale = 0.25; //single hex explosion	
 
-    public function getDamage($fireOrder): int|float{        return Dice::d(10, 1)+16;   } 
+    public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(10, 1)+16;   } 
 		
 } //endof class AmmoBLMineB
 
@@ -19797,7 +19797,7 @@ class AmmoBLMineH extends AmmoMissileTemplate{
     public bool $hextarget = true; 
 	public int $mineRange = 2;
 
-    public function getDamage($fireOrder): int|float{        return Dice::d(10, 1)+24;   } 
+    public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(10, 1)+24;   } 
 	
 } //endof class AmmoBLMineH
 
@@ -19827,7 +19827,7 @@ class AmmoBLMineW extends AmmoMissileTemplate{
 	public int $mineRange = 5;	
 		public int|float $animationExplosionScale = 0.25; //single hex explosion
 
-    public function getDamage($fireOrder): int|float{        return Dice::d(10, 1)+12;   } 
+    public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(10, 1)+12;   } 
 
 } //endof class AmmoBLMineW
 
@@ -19856,7 +19856,7 @@ class AmmoBistifA extends AmmoMissileTemplate{
     public bool $hextarget = true; 
 	public int $mineRange = 4;	
 
-    public function getDamage($fireOrder): int{        return 12;   } 
+    public function getDamage(?FireOrder $fireOrder): int{        return 12;   } 
 
 } //endof class AmmoBistifA
 
@@ -19886,7 +19886,7 @@ class AmmoBistifB extends AmmoMissileTemplate{
     public bool $hextarget = true; 
 	public int $mineRange = 7;	
 
-    public function getDamage($fireOrder): int{        return 12;   } 
+    public function getDamage(?FireOrder $fireOrder): int{        return 12;   } 
 
 } //endof class AmmoBistifB
 
@@ -19917,7 +19917,7 @@ class AmmoVedasA extends AmmoMissileTemplate{
     public bool $hextarget = true; 
 	public int $mineRange = 4;	
 
-    public function getDamage($fireOrder): int{        return 12;   } 
+    public function getDamage(?FireOrder $fireOrder): int{        return 12;   } 
 
 } //endof class AmmoVedasA
 
@@ -19946,7 +19946,7 @@ class AmmoVedasB extends AmmoMissileTemplate{
     public bool $hextarget = true; 
 	public int $mineRange = 5;	
 
-    public function getDamage($fireOrder): int{        return 15;   } 
+    public function getDamage(?FireOrder $fireOrder): int{        return 15;   } 
 
 } //endof class AmmoVedasB
 
@@ -19975,7 +19975,7 @@ class AmmoVedasC extends AmmoMissileTemplate{
     public bool $hextarget = true; 
 	public int $mineRange = 6;	
 
-    public function getDamage($fireOrder): int{        return 18;   } 
+    public function getDamage(?FireOrder $fireOrder): int{        return 18;   } 
 
 } //endof class AmmoVedasA
 

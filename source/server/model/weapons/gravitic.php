@@ -130,7 +130,7 @@
 	    
 	/* applying cooldown when firing defensively, too
 	*/
-	public function fireDefensively(?TacGamedata $gamedata, $interceptedWeapon): void
+	public function fireDefensively(?TacGamedata $gamedata, ?FireOrder $interceptedWeapon): void
 	{
 		if ($this->firedDefensivelyAlready==0){ //in case of multiple interceptions during one turn - suffer backlash only once
 			$this->applyCooldown($gamedata);	
@@ -164,7 +164,7 @@
 		return 1 + $this->getBoostLevel($turn);            
 	}
 	
-	public function getDamage($fireOrder): int{        return 10;   }
+	public function getDamage(?FireOrder $fireOrder): int{        return 10;   }
 	public function setMinDamage(): void{     $this->minDamage = 10 ;      }
 	public function setMaxDamage(): void{     $this->maxDamage = 10 ;      }
 } //endof class GravitonPulsar
@@ -299,7 +299,7 @@ class GraviticBolt extends Gravitic
 	    
 	    /* applying cooldown when firing defensively, too
 	    */
-	    public function fireDefensively(?TacGamedata $gamedata, $interceptedWeapon): void
+	    public function fireDefensively(?TacGamedata $gamedata, ?FireOrder $interceptedWeapon): void
 	    {
 		if ($this->firedDefensivelyAlready==0){ //in case of multiple interceptions during one turn - suffer backlash only once
 			$this->applyCooldown($gamedata);	
@@ -313,7 +313,7 @@ class GraviticBolt extends Gravitic
                 $this->normalload = 1;
         }
         
-        public function getDamage($fireOrder): int{        return $this->getCurDamage($fireOrder->turn);   }
+        public function getDamage(?FireOrder $fireOrder): int{        return $this->getCurDamage($fireOrder->turn);   }
         public function setMinDamage(): void{  $this->minDamage = $this->curDamage ;      }
         public function setMaxDamage(): void{  $this->maxDamage = $this->curDamage ;      }
     }//endof GraviticBolt
@@ -346,7 +346,7 @@ class GraviticBolt extends Gravitic
             parent::setSystemDataWindow($turn);
         }
         
-        public function getDamage($fireOrder): int|float{   return Dice::d(10, 5)+12;   }
+        public function getDamage(?FireOrder $fireOrder): int|float{   return Dice::d(10, 5)+12;   }
         public function setMinDamage(): int{   return  $this->minDamage = 17 ;      }
         public function setMaxDamage(): int{   return  $this->maxDamage = 62 ;      }
     }
@@ -375,7 +375,7 @@ class GraviticBolt extends Gravitic
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-        public function getDamage($fireOrder): int|float{        return Dice::d(10)+6;;   }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(10)+6;;   }
         public function setMinDamage(): void{  $this->minDamage = 7 ;      }
         public function setMaxDamage(): void{  $this->maxDamage = 16 ;      }
     }
@@ -413,7 +413,7 @@ class GraviticBolt extends Gravitic
         }
         
 
-        public function getDamage($fireOrder): int{        return 7;   }
+        public function getDamage(?FireOrder $fireOrder): int{        return 7;   }
         public function setMinDamage(): void{     $this->minDamage = 7 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 7 ;      }
 
@@ -450,7 +450,7 @@ class GraviticBolt extends Gravitic
             parent::__construct(0, 1, 0, $startArc, $endArc);
         }        
 
-        public function getDamage($fireOrder): int{        return 5;   }
+        public function getDamage(?FireOrder $fireOrder): int{        return 5;   }
         public function setMinDamage(): void{     $this->minDamage = 5 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 5 ;      }
 
@@ -483,7 +483,7 @@ class GraviticBolt extends Gravitic
         }
         
         
-        public function getDamage($fireOrder): int|float{        return Dice::d(6, 5);   }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(6, 5);   }
         public function setMinDamage(): int{   return  $this->minDamage = 5 ;      }
         public function setMaxDamage(): int{   return  $this->maxDamage = 30 ;      }
     }
@@ -721,7 +721,7 @@ class GraviticLance extends Raking{
             return true;
         }
 	
-        public function getDamage($fireOrder){ 
+        public function getDamage(?FireOrder $fireOrder){ 
 		switch($this->firingMode){
 			case 1:
 				return Dice::d(10, 6)+24; //Lance
@@ -846,7 +846,7 @@ class GraviticCutter extends Raking
             return $boostLevel;
         }
 
-        public function getDamage($fireOrder): int|float{
+        public function getDamage(?FireOrder $fireOrder): int|float{
             if($this->getBoostLevel($fireOrder->turn)==0){
                 $this->raking = 6;
                 return (Dice::d(10, 2)+8);
@@ -1002,7 +1002,7 @@ class GraviticShifter extends Weapon implements SpecialAbility{
 		parent::onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder);        
     }    
 
-	public function getDamage($fireOrder): int{       return 0;   } //no actual damage
+	public function getDamage(?FireOrder $fireOrder): int{       return 0;   } //no actual damage
 	public function setMinDamage(): void{     $this->minDamage = 0 ;      }
 	public function setMaxDamage(): void{     $this->maxDamage = 0 ;      }
 
@@ -1192,7 +1192,7 @@ class GravityNet extends Weapon implements SpecialAbility{
         }
     }
 
-	public function getDamage($fireOrder): int{       return 0;   } //no actual damage
+	public function getDamage(?FireOrder $fireOrder): int{       return 0;   } //no actual damage
 	public function setMinDamage(): void{     $this->minDamage = 0 ;      }
 	public function setMaxDamage(): void{     $this->maxDamage = 0 ;      }
 
@@ -1861,7 +1861,7 @@ class HypergravitonBlaster extends Weapon {
             return $boostLevel;
         }
 	
-        public function getDamage($fireOrder){
+        public function getDamage(?FireOrder $fireOrder){
             $add = $this->getBoostLevel($fireOrder->turn);
 			switch($this->turnsloaded){
 				case 0:
@@ -2030,7 +2030,7 @@ class HypergravitonBeam extends Weapon {
             return $boostLevel;
         }
 	
-        public function getDamage($fireOrder): int|float{
+        public function getDamage(?FireOrder $fireOrder): int|float{
             $add = $this->getBoostLevel($fireOrder->turn);
 			$dmg = Dice::d(10, 4) + 20 + ($add * 5);
             return $dmg;
@@ -2169,7 +2169,7 @@ class MedAntigravityBeam extends Gravitic{
 			}
 		}
 	
-		public function getDamage($fireOrder){
+		public function getDamage(?FireOrder $fireOrder){
 			switch($this->firingMode){
 				case 1:
 					return Dice::d(10, 2)+4; //Medium Antigravity Beam
@@ -2298,7 +2298,7 @@ class AntigravityBeam extends Gravitic{
 			}
 		}
 	
-		public function getDamage($fireOrder){
+		public function getDamage(?FireOrder $fireOrder){
 			switch($this->firingMode){
 				case 1:
 					return Dice::d(10, 3)+6; //Antigravity Beam
@@ -2761,7 +2761,7 @@ class GraviticMine extends Weapon{
     }
 
 
-        public function getDamage($fireOrder){
+        public function getDamage(?FireOrder $fireOrder){
             if ($fireOrder->damageclass === 'graviticShear') {
                 $dmg = GraviticMineHandler::$shearDamageByTargetId[$fireOrder->targetid] ?? 0;
                 //Debug::log("GraviticMine getDamage: shear order target={$fireOrder->targetid} returning dmg={$dmg} (registry keys: " . implode(',', array_keys(GraviticMineHandler::$shearDamageByTargetId)) . ")");

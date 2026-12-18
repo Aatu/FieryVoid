@@ -47,7 +47,7 @@
      
         }
         
-        public function getDefensiveHitChangeMod($target, $shooter, $pos, $turn, $weapon){
+        public function getDefensiveHitChangeMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon){
             if($this->isDestroyed($turn-1) || $this->isOfflineOnTurn($turn))
                 return 0;
 
@@ -56,7 +56,7 @@
             return $output;
         }
 
-        public function getDefensiveDamageMod($target, $shooter, $pos, $turn, $weapon): int{
+        public function getDefensiveDamageMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon): int{
             return 0;
         }
 
@@ -111,7 +111,7 @@
 			if($mine) $this->onMine = true;	
         }
         
-        public function getDamage($fireOrder){        return Dice::d(10)+5;   }
+        public function getDamage(?FireOrder $fireOrder){        return Dice::d(10)+5;   }
         public function setMinDamage(): void{     $this->minDamage = 6 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 15 ;      } 
         
@@ -175,7 +175,7 @@
             $this->data["Special"] .= "<br>However, when boosted system loses its Intercept Rating (E-Web is unaffected).";  
 		}
 
-        public function getDamage($fireOrder): int|float{        return Dice::d(10)+3;   }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(10)+3;   }
         public function setMinDamage(): void{     $this->minDamage = 4 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 13 ;      }
     }
@@ -224,7 +224,7 @@
             $this->data["Special"] .= "Can fire offensively at Mines, but has -20% to hit.";			
         }
         
-        public function getDamage($fireOrder): int|float{        return Dice::d(10)+5;   }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(10)+5;   }
         public function setMinDamage(): void{     $this->minDamage = 6 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 15 ;      }        
 
@@ -267,7 +267,7 @@
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-        public function getDamage($fireOrder): int{        return 0;   }
+        public function getDamage(?FireOrder $fireOrder): int{        return 0;   }
         public function setMinDamage(): void{     $this->minDamage = 0;      }
         public function setMaxDamage(): void{     $this->maxDamage = 0;      }
     } //endof class SentinelPointDefense
@@ -338,7 +338,7 @@
             $this->intercept = $this->getInterceptRating($turn);
             $this->output = $this->getOutput();
         }
-        public function getDefensiveHitChangeMod($target, $shooter, $pos, $turn, $weapon): int|float{
+        public function getDefensiveHitChangeMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon): int|float{
             if ($this->isDestroyed($turn-1) || $this->isOfflineOnTurn($turn)) return 0;
             //now it affects everything, as per rules :)
             //if (!($shooter instanceof FighterFlight)) return 0;//affects fighters only!
@@ -346,7 +346,7 @@
             $output -= $this->outputMod;
             return $output;
         }
-        public function getDefensiveDamageMod($target, $shooter, $pos, $turn, $weapon): int{
+        public function getDefensiveDamageMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon): int{
             //no effect on actual damage
             return 0;
         }
@@ -385,7 +385,7 @@
         }
 	    
         
-        public function getDamage($fireOrder): int{        return 0;   }
+        public function getDamage(?FireOrder $fireOrder): int{        return 0;   }
         public function setMinDamage(): void{     $this->minDamage = 0 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 0 ;      }
         
@@ -435,7 +435,7 @@
             $this->data["Special"] .= "<br>Can be boosted to increase number of shots.";
         }
         
-        public function getDamage($fireOrder): int{        return 0;   }
+        public function getDamage(?FireOrder $fireOrder): int{        return 0;   }
         public function setMinDamage(): void{     $this->minDamage = 0;      }
         public function setMaxDamage(): void{     $this->maxDamage = 0;      }
 
@@ -561,7 +561,7 @@
 		Interdictor::$alreadyIntercepted[] = $interceptedWeapon;
 	}	    
 		
-        public function getDamage($fireOrder): int{        return 0;   }
+        public function getDamage(?FireOrder $fireOrder): int{        return 0;   }
         public function setMinDamage(): void{     $this->minDamage = 0 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 0 ;      }
 
@@ -660,7 +660,7 @@
 
         
 	//on weapon being ordered to intercept - note which shot (fireorder, actually) was intercepted!
-	public function fireDefensively(?TacGamedata $gamedata, $intercepted): void //Gamedata and a fireOrder passed.
+	public function fireDefensively(?TacGamedata $gamedata, ?FireOrder $intercepted): void //Gamedata and a fireOrder passed.
 	{
 		parent::fireDefensively($gamedata, $intercepted);
 		FtrInterdictor::$alreadyIntercepted[] = $intercepted;
@@ -682,7 +682,7 @@
 		}
 	}	    
 
-        public function getDamage($fireOrder): int{        return 0;   }
+        public function getDamage(?FireOrder $fireOrder): int{        return 0;   }
         public function setMinDamage(): void{     $this->minDamage = 0 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 0 ;      }
 
@@ -717,15 +717,15 @@ class FtrShield extends Shield implements DefensiveSystem{
 		$this->damagePenalty = $this->getOutput();
     }
 	
-    private function checkIsFighterUnderShield($target, $shooter, $weapon): bool{ //no flying under fighter shield
+    private function checkIsFighterUnderShield(BaseShip $target, BaseShip $shooter, ShipSystem $weapon): bool{ //no flying under fighter shield
         return false;
     }
 	
-    public function getDefensiveHitChangeMod($target, $shooter, $pos, $turn, $weapon){ 
+    public function getDefensiveHitChangeMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon){ 
             return $this->output;
     }
 	
-    public function getDefensiveDamageMod($target, $shooter, $pos, $turn, $weapon){
+    public function getDefensiveDamageMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon){
 	    return $this->output;
     }
 	
@@ -761,11 +761,11 @@ class FtrGravShield extends FtrShield{
     }
 
     //while open, the shield provides no defensive benefit
-    public function getDefensiveHitChangeMod($target, $shooter, $pos, $turn, $weapon){
+    public function getDefensiveHitChangeMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon){
         return $this->active ? 0 : $this->output;
     }
 
-    public function getDefensiveDamageMod($target, $shooter, $pos, $turn, $weapon){
+    public function getDefensiveDamageMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon){
         return $this->active ? 0 : $this->output;
     }
 
@@ -853,7 +853,7 @@ class HeavyInterceptorBattery extends InterceptorMkI{
             $this->data["Special"] .= "<br>However, when boosted system loses its Intercept Rating (E-Web is unaffected).";  
 		 }
 
-        public function getDamage($fireOrder): int|float{        return Dice::d(10, 2)+6;   }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(10, 2)+6;   }
         public function setMinDamage(): void{     $this->minDamage = 8 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 26 ;      }
    
@@ -923,13 +923,13 @@ class ThirdspaceShield extends Shield implements DefensiveSystem { //defensive v
 			}
 	    }
 
-	    public function getDefensiveHitChangeMod($target, $shooter, $pos, $turn, $weapon): int{ //no defensive hit chance change
+	    public function getDefensiveHitChangeMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon): int{ //no defensive hit chance change
 	            return 0;
 	    }
-		public function getDefensiveDamageMod($target, $shooter, $pos, $turn, $weapon): int{ //no shield-like damage reduction
+		public function getDefensiveDamageMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon): int{ //no shield-like damage reduction
 			return 0;
 		}
-	    private function checkIsFighterUnderShield($target, $shooter, $weapon): bool{ //no flying under shield
+	    private function checkIsFighterUnderShield(BaseShip $target, BaseShip $shooter, ShipSystem $weapon): bool{ //no flying under shield
 	        return false;
 	    }
 		
@@ -1247,12 +1247,12 @@ class ThoughtShield extends Shield implements DefensiveSystem {
 	    }
 
 		//ThoughtShield CAN be reinforced to act as a EM Shield as well, so we need to add some checks and not just return 0.
-	    public function getDefensiveHitChangeMod($target, $shooter, $pos, $turn, $weapon): int|float{ //no defensive hit chance change
+	    public function getDefensiveHitChangeMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon): int|float{ //no defensive hit chance change
 	        if ($this->checkIsFighterUnderShield($target, $shooter, $weapon)) return 0;
  
 	        return $this->defenceMod;
 	    }
-		public function getDefensiveDamageMod($target, $shooter, $pos, $turn, $weapon): int|float{ //normally 0; non-zero only while reinforced (EM-Shield layer)
+		public function getDefensiveDamageMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon): int|float{ //normally 0; non-zero only while reinforced (EM-Shield layer)
 	        if ($this->checkIsFighterUnderShield($target, $shooter, $weapon)) return 0;
 
 			//The SAME DamageReductionReduced crits that reduce the base pool also reduce the EM-Shield

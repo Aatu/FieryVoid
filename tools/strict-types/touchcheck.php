@@ -24,7 +24,11 @@ function ok(?ReflectionType $rt, string $k, bool $ret): bool {
     return false;
 }
 $bad = 0; $n = 0;
+// targets in touch/accepted.json: their made-up arguments are known not to be what a real caller passes (each with why)
+$acc = [];
+foreach (array_keys(json_decode(file_get_contents(__DIR__ . '/../../tests/server/snapshot/touch/accepted.json'), true)) as $k) $acc[substr($k, strrpos($k, ' ') + 1)] = true;
 foreach ($t as $id => $e) {
+    if (isset($acc[$id])) continue;
     if (!str_contains($id, '::')) { $f = $id; if (!function_exists($f)) continue; $r = new ReflectionFunction($f); }
     else { [$c, $m] = explode('::', $id, 2); if (!method_exists($c, $m)) continue; $r = new ReflectionMethod($c, $m); }
     $ps = $r->getParameters(); $n++;

@@ -138,7 +138,7 @@ class PlasmaStream extends Plasma{
 		$fireOrder->armorIgnored = array(); //clear armorIgnored array - next rake should be met with full armor value!
 	}
 	
-	public function getDamage($fireOrder): int|float{        return Dice::d(10,3)+4;   }
+	public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(10,3)+4;   }
 	public function setMinDamage(): void{     $this->minDamage = 7 ;      }
 	public function setMaxDamage(): void{     $this->maxDamage = 34 ;      }
 }//endof class PlasmaStream
@@ -159,7 +159,7 @@ class DualPlasmaStream extends PlasmaStream{
 	}
 	
 		
-	public function getDamage($fireOrder): int|float{        return Dice::d(10,6)+8;   }
+	public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(10,6)+8;   }
 	public function setMinDamage(): void{     $this->minDamage = 14;     }
 	public function setMaxDamage(): void{     $this->maxDamage = 68;      }
 	
@@ -225,7 +225,7 @@ class PlasmaStream extends Raking{
 		$fireOrder->armorIgnored = array(); //clear armorIgnored array - next rake should be met with full armor value!
 	}
 	
-	public function getDamage($fireOrder){        return Dice::d(10,3)+4;   }
+	public function getDamage(?FireOrder $fireOrder){        return Dice::d(10,3)+4;   }
 	public function setMinDamage(){     $this->minDamage = 7 ;      }
 	public function setMaxDamage(){     $this->maxDamage = 34 ;      }
 }//endof class PlasmaStream
@@ -275,7 +275,7 @@ class DualPlasmaStream extends Raking{
 		}
 	}
 		
-	public function getDamage($fireOrder){        return Dice::d(10,6)+8;   }
+	public function getDamage(?FireOrder $fireOrder){        return Dice::d(10,6)+8;   }
 	public function setMinDamage(){     $this->minDamage = 14;     }
 	public function setMaxDamage(){     $this->maxDamage = 68;      }
 	
@@ -396,7 +396,7 @@ class ShockCannon extends Weapon{
             parent::onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder);
 	}//endof function onDamagedSystem
 
-	public function getDamage($fireOrder): int|float{        return Dice::d(10)+4;   }
+	public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(10)+4;   }
 	public function setMinDamage(): void{     $this->minDamage = 5 /*- $this->dp*/;      }
 	public function setMaxDamage(): void{     $this->maxDamage = 14 /*- $this->dp*/;      }
 }//endof class ShockCannon
@@ -520,7 +520,7 @@ class BurstBeam extends Weapon{
 		}
 	}		
 		
-	public function getDamage($fireOrder): int{        return 0;   }
+	public function getDamage(?FireOrder $fireOrder): int{        return 0;   }
 	public function setMinDamage(): void{     $this->minDamage = 0;      }
 	public function setMaxDamage(): void{     $this->maxDamage = 0;      }
 }//endof class BurstBeam
@@ -640,7 +640,7 @@ class BurstPulseCannon extends Pulse {
 		}
 	}		
 	
-	public function getDamage($fireOrder): int{        return 0;   }
+	public function getDamage(?FireOrder $fireOrder): int{        return 0;   }
 	public function setMinDamage(): void{     $this->minDamage = 0;      }
 	public function setMaxDamage(): void{     $this->maxDamage = 0;      }
 }//endof class BurstPulseCannon
@@ -913,7 +913,7 @@ class ElectroPulseGun extends Weapon{
 		parent::onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder);
 	}
 
-	public function getDamage($fireOrder): int{        return 0;   }
+	public function getDamage(?FireOrder $fireOrder): int{        return 0;   }
 	public function setMinDamage(): void{     $this->minDamage = 0;      }
 	public function setMaxDamage(): void{     $this->maxDamage = 0;      }
 }//endof class ElectroPulseGun
@@ -1010,7 +1010,7 @@ class StunBeam extends Weapon{
 				}		
 	}//end of onDamagedSystem
 
-	public function getDamage($fireOrder): int{        return 0;   }
+	public function getDamage(?FireOrder $fireOrder): int{        return 0;   }
 	public function setMinDamage(): void{     $this->minDamage = 0;      }
 	public function setMaxDamage(): void{     $this->maxDamage = 0;      }
 }//endof class StunBeam
@@ -1109,7 +1109,7 @@ class CommDisruptor extends Weapon{
 		}
 	} //endof function onDamagedSystem
 
-	public function getDamage($fireOrder): int{ return  0;   }
+	public function getDamage(?FireOrder $fireOrder): int{ return  0;   }
 	public function setMinDamage(): void{   $this->minDamage =  0 ;      }
 	public function setMaxDamage(): void{   $this->maxDamage =  0 ;      }
 } //end of class CommDisruptor
@@ -1192,7 +1192,7 @@ class CommJammer extends Weapon{
 		}
 	} //endof function onDamagedSystem
 
-	public function getDamage($fireOrder): int{ return  0;   }
+	public function getDamage(?FireOrder $fireOrder): int{ return  0;   }
 	public function setMinDamage(): void{   $this->minDamage =  0 ;      }
 	public function setMaxDamage(): void{   $this->maxDamage =  0 ;      }
 } //end of class CommJammer
@@ -1285,7 +1285,7 @@ class SensorSpear extends Weapon{
 		}
 	} //endof function onDamagedSystem
 
-	public function getDamage($fireOrder): int{ return  0;   }
+	public function getDamage(?FireOrder $fireOrder): int{ return  0;   }
 	public function setMinDamage(): void{   $this->minDamage =  0 ;      }
 	public function setMaxDamage(): void{   $this->maxDamage =  0 ;      }
 } //end of class SensorSpear
@@ -1335,7 +1335,7 @@ class SensorSpike extends SensorSpear{
 		}
 	} //endof function onDamagedSystem
 
-	public function getDamage($fireOrder): int{ return  0;   }
+	public function getDamage(?FireOrder $fireOrder): int{ return  0;   }
 	public function setMinDamage(): void{   $this->minDamage =  0 ;      }
 	public function setMaxDamage(): void{   $this->maxDamage =  0 ;      }
 } //end of class SensorSpike
@@ -1417,7 +1417,7 @@ class EmBolter extends Weapon{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 	
-        public function getDamage($fireOrder): int{        return 21;   }
+        public function getDamage(?FireOrder $fireOrder): int{        return 21;   }
         public function setMinDamage(): void{     $this->minDamage = 21 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 21 ;      }
 } //endof class EmBolter
@@ -1736,13 +1736,13 @@ class SparkField extends Weapon implements DefensiveSystem{
 		$this->tohitPenalty = $this->getOutput();
 		$this->damagePenalty = 0;
 	}
-	public function getDefensiveHitChangeMod($target, $shooter, $pos, $turn, $weapon): int|float{
+	public function getDefensiveHitChangeMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon): int|float{
 		if($this->isDestroyed($turn-1) || $this->isOfflineOnTurn($turn)) return 0;
 	if(!$weapon->ballistic) return 0;//only ballistic weapons are affected!
 	$output = $this->getOutput();
 		return $output;
 	}
-	public function getDefensiveDamageMod($target, $shooter, $pos, $turn, $weapon){
+	public function getDefensiveDamageMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon){
 		return 0; //does not reduce damage
 	}
 	public function getDefensiveType(): string
@@ -1762,7 +1762,7 @@ class SparkField extends Weapon implements DefensiveSystem{
 	}    
 	
 	
-	public function getDamage($fireOrder): int|float{        
+	public function getDamage(?FireOrder $fireOrder): int|float{        
 		$damageRolled = Dice::d(6, 1)+1 + $this->damageMod; //damageMod is for Mine version, which is set at 1d6 and can't be boosted.
 		$boostlevel = $this->getBoostLevel($fireOrder->turn);
 		$damageRolled -= $boostlevel; //-1 per level of boost
@@ -1947,7 +1947,7 @@ class SurgeCannon extends Raking{
         }
 	
 	
-        public function getDamage($fireOrder){
+        public function getDamage(?FireOrder $fireOrder){
 		switch($this->firingMode){
 			case 1:
 				return Dice::d(10, 1)+1; //1 SC
@@ -2075,7 +2075,7 @@ class SurgeLaser extends Raking{
 	}
 	
 	
-	public function getDamage($fireOrder){
+	public function getDamage(?FireOrder $fireOrder){
 		switch($this->firingMode){
 			case 1:
 				return Dice::d(10, 1)+2; //rapid fire
@@ -2165,7 +2165,7 @@ class LtSurgeBlaster extends LinkedWeapon{
 		$system->critRollMod+=1; 
 	} //endof function onDamagedSystem
 	
-	public function getDamage($fireOrder): int|float{        return Dice::d(6,2)-1;   }
+	public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(6,2)-1;   }
 	public function setMinDamage(): void{     $this->minDamage = 1 ;      }
 	public function setMaxDamage(): void{     $this->maxDamage = 11 ;      }
 } //endof class LtSurgeBlaster
@@ -2236,7 +2236,7 @@ class EmPulsar extends Pulse{
 	 
 	/* applying cooldown when firing defensively, too
 	*/
-	public function fireDefensively(?TacGamedata $gamedata, $interceptedWeapon): void
+	public function fireDefensively(?TacGamedata $gamedata, ?FireOrder $interceptedWeapon): void
 	{
 		if ($this->firedDefensivelyAlready==0){ //in case of multiple interceptions during one turn - suffer backlash only once
 			$trgtTurn = $gamedata->turn;
@@ -2248,7 +2248,7 @@ class EmPulsar extends Pulse{
 		parent::fireDefensively($gamedata, $interceptedWeapon);
 	}
         
-        public function getDamage($fireOrder): int{        return 9;   }
+        public function getDamage(?FireOrder $fireOrder): int{        return 9;   }
     }//endof class EmPulsar
 
 
@@ -2351,7 +2351,7 @@ class ResonanceGenerator extends Weapon{
 		}
 	}//endof function beforeDamage
 		
-	public function getDamage($fireOrder): int|float{       return Dice::d(10,1);   }
+	public function getDamage(?FireOrder $fireOrder): int|float{       return Dice::d(10,1);   }
 	public function setMinDamage(): void{     $this->minDamage = 1 ;      }
 	public function setMaxDamage(): void{     $this->maxDamage = 10 ;      }
 } //endof class ResonanceGenerator
@@ -2424,7 +2424,7 @@ class SurgeBlaster extends Weapon{
 	
 	/* applying cooldown when firing defensively, too
 	*/
-	public function fireDefensively(?TacGamedata $gamedata, $interceptedWeapon): void
+	public function fireDefensively(?TacGamedata $gamedata, ?FireOrder $interceptedWeapon): void
 	{
 		if ($this->firedDefensivelyAlready==0){ //in case of multiple interceptions during one turn - suffer backlash only once
 			$trgtTurn = $gamedata->turn;
@@ -2449,7 +2449,7 @@ class SurgeBlaster extends Weapon{
 		parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
 	}
 	
-	public function getDamage($fireOrder): int|float{        return Dice::d(10,4);   }
+	public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(10,4);   }
 	public function setMinDamage(): void{     $this->minDamage = 4 ;      }
 	public function setMaxDamage(): void{     $this->maxDamage = 40 ;      }
 } //endof class SurgeBlaster
@@ -3492,7 +3492,7 @@ if($fireOrder->damageclass == 'MeteoroidCollision' || $fireOrder->damageclass ==
 		return $dmg;
 	}
 	
-	public function getDamage($fireOrder){ 
+	public function getDamage(?FireOrder $fireOrder){ 
 
 		$shooter = $this->unit;
 		$gd = $this->gamedata;
@@ -3664,7 +3664,7 @@ if($fireOrder->damageclass == 'MeteoroidCollision' || $fireOrder->damageclass ==
 	   A gun spent pays as an interception does - fireDefensively() draws an Interceptor round (only for a
 	   gun actually used, D8) and applies any backlash critical; Pre-Firing saves both. Returns the damage
 	   the defenders could block, which may exceed the meteor's. */
-	private function defendAgainstMeteor($target, $meteorOrder, $meteorDamage, ?TacGamedata $gamedata){
+	private function defendAgainstMeteor($target, ?FireOrder $meteorOrder, $meteorDamage, ?TacGamedata $gamedata){
 		if ($meteorDamage <= 0) return 0;
 		if (!preg_match('/brg:(\d+)/', $meteorOrder->notes, $m)) return 0; //no direction of motion recorded - nothing can be judged to cover it
 		$bearing = (int)$m[1];
@@ -3833,7 +3833,7 @@ class LtEMWaveDisruptor extends LinkedWeapon{
 		$this->data["Special"] = "No offensive mode.";
 	}
 	
-	public function getDamage($fireOrder): int{        return 0;   }
+	public function getDamage(?FireOrder $fireOrder): int{        return 0;   }
 	public function setMinDamage(): void{     $this->minDamage = 0 ;      }
 	public function setMaxDamage(): void{     $this->maxDamage = 0 ;      }
 } //endof class LtEMWaveDisruptor
@@ -3996,7 +3996,7 @@ class RadCannon extends Weapon{
 		} //other systems: no effect!
 	}//endof function onDamagedSystem
 			
-	public function getDamage($fireOrder){       return 0; /*no actual damage, just various effects*/  }
+	public function getDamage(?FireOrder $fireOrder){       return 0; /*no actual damage, just various effects*/  }
 	public function setMinDamage(): void{     $this->minDamage = 10 ; /*mark as 10 damage for display and interception purposes, it actually does as much on Structure...*/     }
 	public function setMaxDamage(): void{     $this->maxDamage = 10 ;      }
 } //endof class RadCannon
@@ -4177,7 +4177,7 @@ $fireOrder->updated = true;
 	}//endof function onDamagedSystem
 	
 	
-        public function getDamage($fireOrder){       return 0; /*no actual damage, just various effects*/  }
+        public function getDamage(?FireOrder $fireOrder){       return 0; /*no actual damage, just various effects*/  }
         public function setMinDamage(): void{     $this->minDamage = 0 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 0 ;      }
 	
@@ -4754,7 +4754,7 @@ class VortexDisruptor extends Weapon{
 	}
 
 
-	public function getDamage($fireOrder){       return 0; /*no actual damage, just disruption of vortex which is narrative only*/  }
+	public function getDamage(?FireOrder $fireOrder){       return 0; /*no actual damage, just disruption of vortex which is narrative only*/  }
 	public function setMinDamage(): void{     $this->minDamage = 0 ;      }
 	public function setMaxDamage(): void{     $this->maxDamage = 0 ;      }
 
@@ -4860,7 +4860,7 @@ class ShadowFighterBomb extends Weapon{
 		$this->data["Special"] .= "<br>Cannot be used when ship is Half-Phased.";
 	}
 
-	public function getDamage($fireOrder): int{ return 0; }
+	public function getDamage(?FireOrder $fireOrder): int{ return 0; }
 	public function setMinDamage(): void{ $this->minDamage = 0; }
 	public function setMaxDamage(): void{ $this->maxDamage = 0; }
 
@@ -5233,7 +5233,7 @@ class ParticleConcentrator extends Raking{
         }
 
 
-    public function getDamage($fireOrder){
+    public function getDamage(?FireOrder $fireOrder){
 		return Dice::d(10, 1+$this->firingMode)+15; //2d10+15 +1d10 per every additional weapon
 	}
 	public function setMinDamage(): void{    
@@ -5326,7 +5326,7 @@ class VorlonDischargeGun extends Weapon{
 		
 		
 
-	public function getDamage($fireOrder){
+	public function getDamage(?FireOrder $fireOrder){
 		switch($this->firingMode){
 			case 1:
 				return Dice::d(10, 2)+2; //2 Power
@@ -5392,7 +5392,7 @@ class VorlonDischargeGun extends Weapon{
 
 	/* drain power when firing defensively
 	*/
-	public function fireDefensively(?TacGamedata $gamedata, $interceptedWeapon): void
+	public function fireDefensively(?TacGamedata $gamedata, ?FireOrder $interceptedWeapon): void
 	{
 		$capacitor = $this->unit->getSystemByName("PowerCapacitor");
 		if($capacitor){ //else something is wrong - weapon is put on a ship without Power Capacitor!
@@ -5511,7 +5511,7 @@ class VorlonDischargePulsar extends Weapon{
 		$this->data["Special"] .= "<br>You must explicitly order this weapon to intercept.";		
 	}
 		
-	public function getDamage($fireOrder){
+	public function getDamage(?FireOrder $fireOrder){
 		switch($this->firingMode){
 			case 1:
 				return 12; //4 Power
@@ -5569,7 +5569,7 @@ class VorlonDischargePulsar extends Weapon{
 
 	/* drain power when firing defensively
 	*/
-	public function fireDefensively(?TacGamedata $gamedata, $interceptedWeapon): void
+	public function fireDefensively(?TacGamedata $gamedata, ?FireOrder $interceptedWeapon): void
 	{
 		$capacitor = $this->unit->getSystemByName("PowerCapacitor");
 		if($capacitor){ //else something is wrong - weapon is put on a ship without Power Capacitor!
@@ -5726,7 +5726,7 @@ class VorlonLightningCannon extends Weapon{
 		
 		
 
-	public function getDamage($fireOrder){
+	public function getDamage(?FireOrder $fireOrder){
 		switch($this->firingMode){
 			case 1:
 				return Dice::d(10, 1)+8; 
@@ -5892,7 +5892,7 @@ class VorlonLightningCannon extends Weapon{
 
 	/* drain power when firing defensively
 	*/
-	public function fireDefensively(?TacGamedata $gamedata, $interceptedWeapon): void
+	public function fireDefensively(?TacGamedata $gamedata, ?FireOrder $interceptedWeapon): void
 	{
 		$capacitor = $this->unit->getSystemByName("PowerCapacitor");
 		if($capacitor){ //else something is wrong - weapon is put on a ship without Power Capacitor!
@@ -6013,7 +6013,7 @@ class VorlonLightningGun extends Weapon{
 		$this->data["Special"] .= "<br>Must be ordered to intercept explicitly.";
 	}
 
-	public function getDamage($fireOrder){
+	public function getDamage(?FireOrder $fireOrder){
 		switch($this->firingMode){
 			case 1:
 				return Dice::d(5, 1)+8; 
@@ -6171,7 +6171,7 @@ class VorlonLightningGun extends Weapon{
 
 	/* drain power when firing defensively
 	*/
-	public function fireDefensively(?TacGamedata $gamedata, $interceptedWeapon): void
+	public function fireDefensively(?TacGamedata $gamedata, ?FireOrder $interceptedWeapon): void
 	{
 		$capacitor = $this->unit->getSystemByName("PowerCapacitor");
 		if($capacitor){ //else something is wrong - weapon is put on a ship without Power Capacitor!
@@ -6351,7 +6351,7 @@ class VorlonLightningGun2 extends Weapon{
 		$this->data["Special"] .= "<br>Must be ordered to intercept explicitly.";
 	}
 
-	public function getDamage($fireOrder){
+	public function getDamage(?FireOrder $fireOrder){
 		switch($this->firingMode){
 			case 1:
 				return Dice::d(5, 1)+8; 
@@ -6509,7 +6509,7 @@ class VorlonLightningGun2 extends Weapon{
 
 	/* drain power when firing defensively
 	*/
-	public function fireDefensively(?TacGamedata $gamedata, $interceptedWeapon): void
+	public function fireDefensively(?TacGamedata $gamedata, ?FireOrder $interceptedWeapon): void
 	{
 		$capacitor = $this->unit->getSystemByName("PowerCapacitor");
 		if($capacitor){ //else something is wrong - weapon is put on a ship without Power Capacitor!
@@ -6646,7 +6646,7 @@ class VorlonLightningGunSplit extends Weapon{
 		$this->data["Special"] .= "<br>Must be ordered to intercept explicitly, costing 1 Power each.";
 	}
 
-	public function getDamage($fireOrder){
+	public function getDamage(?FireOrder $fireOrder){
 		switch($this->firingMode){
 			case 1:
 				return Dice::d(5, 1)+8;
@@ -6851,7 +6851,7 @@ class VorlonLightningGunSplit extends Weapon{
 
 	/* drain power when firing defensively
 	*/
-	public function fireDefensively(?TacGamedata $gamedata, $interceptedWeapon): void
+	public function fireDefensively(?TacGamedata $gamedata, ?FireOrder $interceptedWeapon): void
 	{
 		$capacitor = $this->unit->getSystemByName("PowerCapacitor");
 		if($capacitor){ //else something is wrong - weapon is put on a ship without Power Capacitor!
@@ -6965,7 +6965,7 @@ class VorlonLightningGunSplit extends Weapon{
         }
 	
 	    
-        public function getDamage($fireOrder){
+        public function getDamage(?FireOrder $fireOrder){
 			switch($this->firingMode){
 				case 1:
 					return Dice::d(6, 1)+6; 
@@ -7091,7 +7091,7 @@ class VorlonDischargeCannon extends Weapon{
 		
 		
 
-	public function getDamage($fireOrder){
+	public function getDamage(?FireOrder $fireOrder){
 		switch($this->firingMode){
 			case 1:
 				return Dice::d(10, 4)+5; //5 Power
@@ -7157,7 +7157,7 @@ class VorlonDischargeCannon extends Weapon{
 
 	/* drain power when firing defensively
 	*/
-	public function fireDefensively(?TacGamedata $gamedata, $interceptedWeapon): void
+	public function fireDefensively(?TacGamedata $gamedata, ?FireOrder $interceptedWeapon): void
 	{
 		$capacitor = $this->unit->getSystemByName("PowerCapacitor");
 		if($capacitor){ //else something is wrong - weapon is put on a ship without Power Capacitor!
@@ -7448,7 +7448,7 @@ class PsychicField extends Weapon{ //Thirdspace weapons that operates similar to
 		parent::onConstructed($ship, $turn, $phase);
 	}
 
-	public function getDamage($fireOrder): int|float{        
+	public function getDamage(?FireOrder $fireOrder): int|float{        
 		$fieldDamage = 1;
 		$boostlevel = $this->getBoostLevel($fireOrder->turn);
 		$fieldDamage += $boostlevel; //-1 per level of boost	
@@ -7670,7 +7670,7 @@ class PsychicFieldHandler{
 			$system->critRollMod += $mod; 
 		} //endof function onDamagedSystem	               
                         
-        public function getDamage($fireOrder): int|float{
+        public function getDamage(?FireOrder $fireOrder): int|float{
             $add = $this->getExtraDicebyBoostlevel($fireOrder->turn);
             $dmg = Dice::d(10, (6 + $add)) + ($add *4) + 60;
             return $dmg;
@@ -7808,7 +7808,7 @@ class PsionicLance extends Raking{
 				$system->critRollMod += $mod; 
 			} //endof function onDamagedSystem	 
                        
-        public function getDamage($fireOrder): int|float{
+        public function getDamage(?FireOrder $fireOrder): int|float{
             $add = $this->getExtraDicebyBoostlevel($fireOrder->turn);
             $dmg = Dice::d(10, (3 + $add)) +35;
             return $dmg;
@@ -7941,7 +7941,7 @@ class PsionicConcentrator extends Weapon{
 	} //endof function onDamagedSystem	
 
 	
-    public function getDamage($fireOrder){
+    public function getDamage(?FireOrder $fireOrder){
 		switch($this->firingMode){
 			
 			case 1:
@@ -8142,7 +8142,7 @@ class PsionicConcentratorLight extends Weapon{
 	} //endof function onDamagedSystem	
 
 	
-    public function getDamage($fireOrder){ 	
+    public function getDamage(?FireOrder $fireOrder){ 	
 		switch($this->firingMode){
 		
 			case 1:
@@ -8263,7 +8263,7 @@ class ProximityLaserLauncher extends Weapon{
 		} //endof function fire	
 
      	
-		public function getDamage($fireOrder){       return 0;  }
+		public function getDamage(?FireOrder $fireOrder){       return 0;  }
 		public function setMinDamage(){     $this->minDamage = 0 ;      }
 		public function setMaxDamage(){     $this->maxDamage = 0 ;      }
 	
@@ -8421,7 +8421,7 @@ class ProximityLaserLauncher extends Weapon{
         }
 
         
-        public function getDamage($fireOrder){        return Dice::d(10, 3)+8;   }
+        public function getDamage(?FireOrder $fireOrder){        return Dice::d(10, 3)+8;   }
         public function setMinDamage(){     $this->minDamage = 11 ;      }
         public function setMaxDamage(){     $this->maxDamage = 38 ;      }    
     }
@@ -8597,7 +8597,7 @@ class ProximityLaserLauncher extends Weapon{
         }
 
         
-        public function getDamage($fireOrder): int|float{        return Dice::d(10, 3)+8;   }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(10, 3)+8;   }
         public function setMinDamage(): void{     $this->minDamage = 11 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 38 ;      }    
     }	
@@ -8726,7 +8726,7 @@ class GromeTargetingArray extends Weapon{
 		}//endof calculateHitBase
 			
 	        	
-		public function getDamage($fireOrder): int{       return 0;   } //no actual damage
+		public function getDamage(?FireOrder $fireOrder): int{       return 0;   } //no actual damage
 		public function setMinDamage(): void{     $this->minDamage = 0 ;      }
 		public function setMaxDamage(): void{     $this->maxDamage = 0 ;      }
 
@@ -8823,7 +8823,7 @@ class AegisSensorPod extends Weapon implements SpecialAbility{
 		}//endof calculateHitBase
 			
 	        	
-		public function getDamage($fireOrder): int{       return 0;   } //no actual damage
+		public function getDamage(?FireOrder $fireOrder): int{       return 0;   } //no actual damage
 		public function setMinDamage(): void{     $this->minDamage = 0 ;      }
 		public function setMaxDamage(): void{     $this->maxDamage = 0 ;      }
 
@@ -9184,7 +9184,7 @@ class PulsarMine extends Weapon{
 		$this->data["Special"] .= '<br>Cannot be manually targeted.';													
 	}	
 
-    public function getDamage($fireOrder): int{        return 8;   }
+    public function getDamage(?FireOrder $fireOrder): int{        return 8;   }
     public function setMinDamage(): void{     $this->minDamage = 8 ;      }
     public function setMaxDamage(): void{     $this->maxDamage = 8 ;      }
 	
@@ -10070,7 +10070,7 @@ class Marines extends Weapon implements SpecialAbility{
 	}//endof onDamagedSystem() 	
 	
 	
-	public function getDamage($fireOrder): int{ //Damage is handled in criticalPhaseEffects()
+	public function getDamage(?FireOrder $fireOrder): int{ //Damage is handled in criticalPhaseEffects()
 		return 0;
 	}
 
@@ -10485,7 +10485,7 @@ class GrapplingClaw extends Weapon implements SpecialAbility{
 		}
 	}	
 
-	public function getDamage($fireOrder): int{ //Damage is handled in criticalPhaseEffects()
+	public function getDamage(?FireOrder $fireOrder): int{ //Damage is handled in criticalPhaseEffects()
 		return 0;
 	}
 
@@ -10687,7 +10687,7 @@ class SecondSight extends Weapon{
 		$this->data["Special"] .= '<br>Initiative penalties ARE cumulative with other Second Sight weapons.';	
 	}	
 
-    public function getDamage($fireOrder): int{        return 0;   }
+    public function getDamage(?FireOrder $fireOrder): int{        return 0;   }
     public function setMinDamage(): void{     $this->minDamage = 0 ;      }
     public function setMaxDamage(): void{     $this->maxDamage = 0 ;      }
     
@@ -10918,7 +10918,7 @@ class ThoughtWave extends Plasma{
 		$this->data["Special"] .= '<br>Only successful attacks appear in the Combat Log.';
 	}	
 
-    public function getDamage($fireOrder): int{ return 0;   }//Initial shot doesn't actually do any damage.
+    public function getDamage(?FireOrder $fireOrder): int{ return 0;   }//Initial shot doesn't actually do any damage.
     public function setMinDamage(): void{     $this->minDamage = 0 ;      }
     public function setMaxDamage(): void{     $this->maxDamage = 0 ;      }
 
@@ -11140,7 +11140,7 @@ class PlanetCrackerBeam extends Weapon{
 		$this->data["Special"] .= '<br>Automatically destroys any unit in the four hexes directly in front of ship.';		
 	}	
 
-    public function getDamage($fireOrder): int{        return 10000;   }
+    public function getDamage(?FireOrder $fireOrder): int{        return 10000;   }
     public function setMinDamage(): void{     $this->minDamage = 10000 ;      }
     public function setMaxDamage(): void{     $this->maxDamage = 10000 ;      }
     
@@ -11194,7 +11194,7 @@ class NeutronBurst extends Weapon {
         $this->data["Special"] .= "<br>Shadow Association vessels: all effects apply even if the damage is fully absorbed.";
     }
 
-    public function getDamage($fireOrder): int|float{ return Dice::d(10, 4) + 8; }
+    public function getDamage(?FireOrder $fireOrder): int|float{ return Dice::d(10, 4) + 8; }
     public function setMinDamage(): void         { $this->minDamage = 12; }
     public function setMaxDamage(): void         { $this->maxDamage = 48; }
 
@@ -11428,7 +11428,7 @@ class SingularityMine extends AoE {
         $this->data["Special"] .= "<br>Two singularities with opposing spin directions cancel each other out.";
     }
 
-    public function getDamage($fireOrder): int  { return 0; }
+    public function getDamage(?FireOrder $fireOrder): int  { return 0; }
     public function setMinDamage(): void         { $this->minDamage = 0; }
     public function setMaxDamage(): void         { $this->maxDamage = 0; }
 
@@ -11611,7 +11611,7 @@ class SingularityRammingAttack extends RammingAttack {
         $this->autoFireOnly = true; //immobile terrain: its collisions only - it never rams an Enormous unit in its hex itself
     }
 
-public function getDamage($fireOrder): int {
+public function getDamage(?FireOrder $fireOrder): int {
     if ($fireOrder->damageclass === 'SingularityCollision') {
         return 1; // non-zero so Weapon::fire() calls beforeDamage
     }
@@ -12136,7 +12136,7 @@ class GravityWellRammingAttack extends RammingAttack {
         GravityWells::destroyOutright($target, $this, $fireOrder, $gamedata);
     }
 
-    public function getDamage($fireOrder): int|float{
+    public function getDamage(?FireOrder $fireOrder): int|float{
         if ($fireOrder->damageclass === GravityWells::COLLISION_CLASS) return 0; //beforeDamage destroys outright instead
         return parent::getDamage($fireOrder);
     }
@@ -12184,7 +12184,7 @@ class SpatialCutter extends Weapon {
         $this->data["Special"] .= "<br>Units without advanced armor take double waveform damage.";
     }
 
-    public function getDamage($fireOrder): int|float {
+    public function getDamage(?FireOrder $fireOrder): int|float {
         return Dice::d(10, 8) + 20;
     }
 
@@ -12485,7 +12485,7 @@ class AsteroidSalvo extends AoE {
         $this->data["Special"] .= "<br>No dust is laid where the scenario's Dust already covers the map.";
     }
 
-    public function getDamage($fireOrder): int { return 50; }
+    public function getDamage(?FireOrder $fireOrder): int { return 50; }
     public function setMinDamage(): void { $this->minDamage = 10; }
     public function setMaxDamage(): void { $this->maxDamage = 50; }
 
@@ -12924,7 +12924,7 @@ class HyperplasmaStream extends Plasma{
 		$fireOrder->armorIgnored = array(); //clear armorIgnored array - next rake should be met with full armor value!
 	}
 	
-	public function getDamage($fireOrder): int|float{        return Dice::d(10,8)+16;   }
+	public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(10,8)+16;   }
 	public function setMinDamage(): void{     $this->minDamage = 24 ;      }
 	public function setMaxDamage(): void{     $this->maxDamage = 96 ;      }
 
@@ -13441,7 +13441,7 @@ class LightningArray extends Weapon {
         return isset($this->combinedCount[$fireOrder->id]) ? $this->combinedCount[$fireOrder->id] : 0;
     }
 
-    public function getDamage($fireOrder): int|float{
+    public function getDamage(?FireOrder $fireOrder): int|float{
         $n = $this->getCombinedCount($fireOrder);
         if ($n < 1 || !isset($this->combinedDamageArray[$n])) return 0;
         $row = $this->combinedDamageArray[$n];
@@ -14430,7 +14430,7 @@ class SensorChargeTransceiver extends Weapon {
         return 0;
     }
 
-    public function getDamage($fireOrder): int|float{
+    public function getDamage(?FireOrder $fireOrder): int|float{
         return Dice::d(10, $this->damageDice);
     }
 
@@ -14615,7 +14615,7 @@ class SensorChargeTransceiver extends Weapon {
             parent::calculateHitBase($gamedata, $fireOrder);
         }
 
-        public function getDamage($fireOrder): int|float{        return Dice::d(6, 2);   }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(6, 2);   }
         public function setMinDamage(): void{     $this->minDamage = 2;      }
         public function setMaxDamage(): void{     $this->maxDamage = 12;      }
     } //endof LightChromaticPulsar
@@ -14807,7 +14807,7 @@ class MedLightningArrayFtr extends Weapon {
        changeFiringMode before fire() - only prepareFiring does, once per order - so by the time the
        dice are rolled $this->firingMode is whatever the LAST hit-chance pass left behind. One order
        per mount makes that harmless today; reading the order makes it harmless for good. */
-    public function getDamage($fireOrder){
+    public function getDamage(?FireOrder $fireOrder){
         $row = $this->getProfile($fireOrder ? $fireOrder->firingMode : $this->firingMode);
         return Dice::d(10, $row['dice']) + $row['add'];
     }

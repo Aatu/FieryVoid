@@ -46,7 +46,7 @@ class BSGHypergun extends Pulse{
 			$this->data["Special"] .= "<br>Ignores armor, does not overkill.";
 		}
 		
-        public function getDamage($fireOrder): int{ return 3; }
+        public function getDamage(?FireOrder $fireOrder): int{ return 3; }
         public function setMinDamage(): void{ $this->minDamage = 3 ; }
         public function setMaxDamage(): void{ $this->maxDamage = 3 ; }		
 		
@@ -88,7 +88,7 @@ class BSGLtKineticEnergyWeapon extends Pulse{
             parent::__construct(0, 1, 0, $startArc, $endArc);
         }
 		
-        public function getDamage($fireOrder): int|float{ return Dice::d(6, 1)+2; }
+        public function getDamage(?FireOrder $fireOrder): int|float{ return Dice::d(6, 1)+2; }
         public function setMinDamage(): void{ $this->minDamage = 3 ; }
         public function setMaxDamage(): void{ $this->maxDamage = 8 ; }		
 		
@@ -130,7 +130,7 @@ class BSGKineticEnergyWeapon extends Pulse{
             parent::__construct(0, 1, 0, $startArc, $endArc);
         }
 		
-        public function getDamage($fireOrder): int|float{ return Dice::d(6, 1)+3; }
+        public function getDamage(?FireOrder $fireOrder): int|float{ return Dice::d(6, 1)+3; }
         public function setMinDamage(): void{ $this->minDamage = 4 ; }
         public function setMaxDamage(): void{ $this->maxDamage = 9 ; }		
 		
@@ -169,7 +169,7 @@ class BSGHvyKineticEnergyWeapon extends Pulse{
             parent::__construct(0, 1, 0, $startArc, $endArc);
         }
 		
-        public function getDamage($fireOrder): int|float{ return Dice::d(6, 2)+4; }
+        public function getDamage(?FireOrder $fireOrder): int|float{ return Dice::d(6, 2)+4; }
         public function setMinDamage(): void{ $this->minDamage = 6 ; }
         public function setMaxDamage(): void{ $this->maxDamage = 16 ; }		
 		
@@ -219,7 +219,7 @@ class BSGMarineAssault extends Weapon{
             parent::__construct(0, 1, 0, $startArc, $endArc);
         }
 		
-        public function getDamage($fireOrder): int|float{ return Dice::d(6, 3)+2; }
+        public function getDamage(?FireOrder $fireOrder): int|float{ return Dice::d(6, 3)+2; }
         public function setMinDamage(): void{ $this->minDamage = 5 ; }
         public function setMaxDamage(): void{ $this->maxDamage = 20 ; }		
 		
@@ -267,7 +267,7 @@ class BSGCenturions extends Weapon{
             parent::__construct(0, 1, 0, $startArc, $endArc);
         }
 		
-        public function getDamage($fireOrder): int|float{ return Dice::d(6, 3)+2; }
+        public function getDamage(?FireOrder $fireOrder): int|float{ return Dice::d(6, 3)+2; }
         public function setMinDamage(): void{ $this->minDamage = 5 ; }
         public function setMaxDamage(): void{ $this->maxDamage = 20 ; }		
 		
@@ -333,7 +333,7 @@ class BSGCenturions extends Weapon{
 			return true;
 		}
 		
-        public function getDamage($fireOrder): int|float{        return Dice::d(6, 1)+6 ;   }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(6, 1)+6 ;   }
         public function setMinDamage(): void{     $this->minDamage = 7 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 12 ;      }
 		
@@ -388,7 +388,7 @@ class BSGCenturions extends Weapon{
                 parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 	    
-        public function getDamage($fireOrder): int{        return 8;   }
+        public function getDamage(?FireOrder $fireOrder): int{        return 8;   }
         public function setMinDamage(): void{     $this->minDamage = 8 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 8 ;      }
 		
@@ -441,7 +441,7 @@ class BSGCenturions extends Weapon{
                 parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 	    
-        public function getDamage($fireOrder): int{        return 5;   }
+        public function getDamage(?FireOrder $fireOrder): int{        return 5;   }
         public function setMinDamage(): void{     $this->minDamage = 5 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 5 ;      }
 		
@@ -486,7 +486,7 @@ class BSGCenturions extends Weapon{
      
         }
         
-        public function getDefensiveHitChangeMod($target, $shooter, $pos, $turn, $weapon){
+        public function getDefensiveHitChangeMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon){
             if($this->isDestroyed($turn-1) || $this->isOfflineOnTurn($turn))
                 return 0;
 
@@ -495,7 +495,7 @@ class BSGCenturions extends Weapon{
             return $output;
         }
 
-        public function getDefensiveDamageMod($target, $shooter, $pos, $turn, $weapon): int{
+        public function getDefensiveDamageMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon): int{
             return 0;
         }
 		
@@ -528,7 +528,7 @@ class BSGCenturions extends Weapon{
 			return true;
 		}
 
-        public function getDamage($fireOrder): int|float{        return Dice::d(10,1)+6;   }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(10,1)+6;   }
         public function setMinDamage(): void{     $this->minDamage = 7 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 16 ;      }
 		
@@ -687,7 +687,7 @@ mode and can still intercept for friendly units.*/
 			return true;
 		}
 
-        public function getDamage($fireOrder){ 
+        public function getDamage(?FireOrder $fireOrder){ 
 		switch($this->firingMode){
 			case 1:
 				return 0; //Manual intercept
@@ -796,7 +796,7 @@ class SensorSpearFtr extends Weapon{
 		}
 	} //endof function onDamagedSystem
 
-	public function getDamage($fireOrder): int{ return  0;   }
+	public function getDamage(?FireOrder $fireOrder): int{ return  0;   }
 	public function setMinDamage(): void{   $this->minDamage =  0 ;      }
 	public function setMaxDamage(): void{   $this->maxDamage =  0 ;      }
 	
@@ -874,7 +874,7 @@ class SensorSpikeFtr extends Weapon{
 		}
 	} //endof function onDamagedSystem
 
-	public function getDamage($fireOrder): int{ return  0;   }
+	public function getDamage(?FireOrder $fireOrder): int{ return  0;   }
 	public function setMinDamage(): void{   $this->minDamage =  0 ;      }
 	public function setMaxDamage(): void{   $this->maxDamage =  0 ;      }
 	
@@ -955,7 +955,7 @@ class CommJammerFtr extends Weapon{
 		}
 	} //endof function onDamagedSystem
 
-	public function getDamage($fireOrder): int{ return  0;   }
+	public function getDamage(?FireOrder $fireOrder): int{ return  0;   }
 	public function setMinDamage(): void{   $this->minDamage =  0 ;      }
 	public function setMaxDamage(): void{   $this->maxDamage =  0 ;      }
 	
@@ -1016,7 +1016,7 @@ class BSGMedScattergun extends Pulse{
 		return $pulses;
 	}	
 	
-	public function getDamage($fireOrder): int|float{        return Dice::d(6,2);   }
+	public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(6,2);   }
 	public function setMinDamage(): void{     $this->minDamage = 2 ;      }
 	public function setMaxDamage(): void{     $this->maxDamage = 12 ;      }
 } //end of class LightScattergun
@@ -1113,8 +1113,8 @@ class FlakBlast extends Weapon{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-//    	public function getDamage($fireOrder){        return Dice::d(6, 1)+2;   }
-    	public function getDamage($fireOrder): int{        return 12;   }
+//    	public function getDamage(?FireOrder $fireOrder){        return Dice::d(6, 1)+2;   }
+    	public function getDamage(?FireOrder $fireOrder): int{        return 12;   }
         public function setMinDamage(): void{     $this->minDamage = 12;      }
         public function setMaxDamage(): void{     $this->maxDamage = 12;      }
 }//endof FlakBlast
@@ -1191,7 +1191,7 @@ class BSGLtKineticEnergyWeaponVA extends Pulse{
 		if($damagebonus > 6) $this->priority++;
         }
 		
-        public function getDamage($fireOrder): int|float{ return Dice::d(6)+$this->damagebonus;  }
+        public function getDamage(?FireOrder $fireOrder): int|float{ return Dice::d(6)+$this->damagebonus;  }
         public function setMinDamage(): void{ $this->minDamage = 1+$this->damagebonus ; }
         public function setMaxDamage(): void{ $this->maxDamage = 6+$this->damagebonus ; }		
 			
@@ -1269,7 +1269,7 @@ class BSGHypergunVA extends Pulse{
 		if($damagebonus > 6) $this->priority++;
         }
 		
-        public function getDamage($fireOrder): int|float{ return 3+$this->damagebonus;  }
+        public function getDamage(?FireOrder $fireOrder): int|float{ return 3+$this->damagebonus;  }
         public function setMinDamage(): void{ $this->minDamage = 3+$this->damagebonus ; }
         public function setMaxDamage(): void{ $this->maxDamage = 3+$this->damagebonus ; }		
 		
@@ -1300,7 +1300,7 @@ class BSGHypergunVA extends Pulse{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
  
-        public function getDamage($fireOrder): int{        return 10;   }
+        public function getDamage(?FireOrder $fireOrder): int{        return 10;   }
         public function setMinDamage(): void{     $this->minDamage = 10;       }
         public function setMaxDamage(): void{     $this->maxDamage = 10 ;      }
 
@@ -1329,7 +1329,7 @@ class BSGHypergunVA extends Pulse{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-        public function getDamage($fireOrder): int{        return 15;   }
+        public function getDamage(?FireOrder $fireOrder): int{        return 15;   }
         public function setMinDamage(): void{     $this->minDamage = 15; /*- $this->dp;*/      }
         public function setMaxDamage(): void{     $this->maxDamage = 15 ;/*- $this->dp;*/      }
     
@@ -1358,7 +1358,7 @@ class BSGHypergunVA extends Pulse{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-        public function getDamage($fireOrder): int{        return 20;   }
+        public function getDamage(?FireOrder $fireOrder): int{        return 20;   }
         public function setMinDamage(): void{     $this->minDamage = 20; /*- $this->dp;*/      }
         public function setMaxDamage(): void{     $this->maxDamage = 20 ;/*- $this->dp;*/      }
     
@@ -1463,7 +1463,7 @@ class BSGHypergunVA extends Pulse{
 		}		
 	}
 
-		public function getDamage($fireOrder){
+		public function getDamage(?FireOrder $fireOrder){
         	switch($this->firingMode){ 
             	case 1:
                 	return 10;  //Standard
@@ -1633,7 +1633,7 @@ class BSGHypergunVA extends Pulse{
 		}		
 	}
 
-		public function getDamage($fireOrder){
+		public function getDamage(?FireOrder $fireOrder){
         	switch($this->firingMode){ 
             	case 1:
                 	return 15;  //Standard
@@ -1810,7 +1810,7 @@ class BSGHypergunVA extends Pulse{
 		}		
 	}
 
-		public function getDamage($fireOrder){
+		public function getDamage(?FireOrder $fireOrder){
         	switch($this->firingMode){ 
             	case 1:
                 	return 20;  //Standard
@@ -2020,7 +2020,7 @@ class BSGHypergunVA extends Pulse{
 
 
 
-        public function getDamage($fireOrder): int{        return 0;   }
+        public function getDamage(?FireOrder $fireOrder): int{        return 0;   }
         public function setMinDamage(): void{     $this->minDamage = 0;      }
         public function setMaxDamage(): void{     $this->maxDamage = 0;      }
     

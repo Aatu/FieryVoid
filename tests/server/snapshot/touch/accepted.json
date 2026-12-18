@@ -64,5 +64,71 @@
    "e": "TypeError: TrekShieldFtr::doProtect(): Argument #3 ($target) must be of type BaseShip, array given"
   },
   "why": "made-up $target array (no evidence; the base tree threw on it too); the callers (ShipSystem.php:1870, particle.php) pass the target ship"
+ },
+ "model/systems/baseSystems.php ShadingField::getDefensiveDamageMod": {
+  "entry": {
+   "e": "TypeError: ShadingField::getDefensiveDamageMod(): Argument #1 ($target) must be of type BaseShip, array given"
+  },
+  "why": "made-up $target array; every caller (BaseShip / FighterFlight getHitChanceMod / getDamageMod, Torpedo::applyPhasing) passes the target ship (hand batch 27)"
+ },
+ "model/systems/baseSystems.php ShadingField::getDefensiveHitChangeMod": {
+  "entry": {
+   "e": "TypeError: ShadingField::getDefensiveHitChangeMod(): Argument #1 ($target) must be of type BaseShip, array given"
+  },
+  "why": "made-up $target array; every caller (BaseShip / FighterFlight getHitChanceMod / getDamageMod, Torpedo::applyPhasing) passes the target ship (hand batch 27)"
+ },
+ "model/weapons/customNexus.php NexusWaterCaster::getDefensiveDamageMod": {
+  "entry": {
+   "e": "TypeError: NexusWaterCaster::getDefensiveDamageMod(): Argument #1 ($target) must be of type BaseShip, array given"
+  },
+  "why": "made-up $target array; every caller (BaseShip / FighterFlight getHitChanceMod / getDamageMod, Torpedo::applyPhasing) passes the target ship (hand batch 27)"
+ },
+ "model/weapons/customNexus.php NexusWaterCaster::getDefensiveHitChangeMod": {
+  "entry": {
+   "e": "TypeError: NexusWaterCaster::getDefensiveHitChangeMod(): Argument #1 ($target) must be of type BaseShip, array given"
+  },
+  "why": "made-up $target array; every caller (BaseShip / FighterFlight getHitChanceMod / getDamageMod, Torpedo::applyPhasing) passes the target ship (hand batch 27)"
+ },
+ "model/weapons/specialWeapons.php SparkField::getDefensiveDamageMod": {
+  "entry": {
+   "e": "TypeError: SparkField::getDefensiveDamageMod(): Argument #1 ($target) must be of type BaseShip, array given"
+  },
+  "why": "made-up $target array; every caller (BaseShip / FighterFlight getHitChanceMod / getDamageMod, Torpedo::applyPhasing) passes the target ship (hand batch 27)"
+ },
+ "model/weapons/supportWeapons.php AbbaiShieldProjector::getDefensiveDamageMod": {
+  "entry": {
+   "e": "TypeError: AbbaiShieldProjector::getDefensiveDamageMod(): Argument #1 ($target) must be of type BaseShip, array given"
+  },
+  "why": "made-up $target array; every caller (BaseShip / FighterFlight getHitChanceMod / getDamageMod, Torpedo::applyPhasing) passes the target ship (hand batch 27)"
+ },
+ "model/weapons/supportWeapons.php AbbaiShieldProjector::getDefensiveHitChangeMod": {
+  "entry": {
+   "e": "TypeError: AbbaiShieldProjector::getDefensiveHitChangeMod(): Argument #1 ($target) must be of type BaseShip, array given"
+  },
+  "why": "made-up $target array; every caller (BaseShip / FighterFlight getHitChanceMod / getDamageMod, Torpedo::applyPhasing) passes the target ship (hand batch 27)"
+ },
+ "model/weapons/supportWeapons.php FlareGenerator::getDefensiveDamageMod": {
+  "entry": {
+   "e": "TypeError: FlareGenerator::getDefensiveDamageMod(): Argument #1 ($target) must be of type BaseShip, array given"
+  },
+  "why": "made-up $target array; every caller (BaseShip / FighterFlight getHitChanceMod / getDamageMod, Torpedo::applyPhasing) passes the target ship (hand batch 27)"
+ },
+ "model/weapons/supportWeapons.php FlareGenerator::getDefensiveHitChangeMod": {
+  "entry": {
+   "e": "TypeError: FlareGenerator::getDefensiveHitChangeMod(): Argument #1 ($target) must be of type BaseShip, array given"
+  },
+  "why": "made-up $target array; every caller (BaseShip / FighterFlight getHitChanceMod / getDamageMod, Torpedo::applyPhasing) passes the target ship (hand batch 27)"
+ },
+ "model/weapons/supportWeapons.php TransverseDrive::getDefensiveDamageMod": {
+  "entry": {
+   "e": "TypeError: TransverseDrive::getDefensiveDamageMod(): Argument #1 ($target) must be of type BaseShip, array given"
+  },
+  "why": "made-up $target array; every caller (BaseShip / FighterFlight getHitChanceMod / getDamageMod, Torpedo::applyPhasing) passes the target ship (hand batch 27)"
+ },
+ "model/weapons/supportWeapons.php TransverseDrive::getDefensiveHitChangeMod": {
+  "entry": {
+   "e": "TypeError: TransverseDrive::getDefensiveHitChangeMod(): Argument #1 ($target) must be of type BaseShip, array given"
+  },
+  "why": "made-up $target array; every caller (BaseShip / FighterFlight getHitChanceMod / getDamageMod, Torpedo::applyPhasing) passes the target ship (hand batch 27)"
  }
 }

@@ -88,7 +88,7 @@ class EnergyPulsar extends Pulse{
             //$this->data["Pulses"] = 'D 2';
         }
         
-        public function getDamage($fireOrder): int{        return 10;   }
+        public function getDamage(?FireOrder $fireOrder): int{        return 10;   }
         //public function setMinDamage(){     $this->minDamage = 10 ;      }
         //public function setMaxDamage(){     $this->maxDamage = 10 ;      }
 }
@@ -120,7 +120,7 @@ class ScatterPulsar extends Pulse{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-        public function getDamage($fireOrder): int{        return 6;   }
+        public function getDamage(?FireOrder $fireOrder): int{        return 6;   }
     }
 	
 	
@@ -146,7 +146,7 @@ class ScatterPulsarFtr extends Pulse{
             parent::__construct(0, 1, 0, $startArc, $endArc);
         }
         
-        public function getDamage($fireOrder): int{        return 6;   }
+        public function getDamage(?FireOrder $fireOrder): int{        return 6;   }
 }
     
 
@@ -180,7 +180,7 @@ class QuadPulsar extends Pulse{
             //$this->data["Pulses"] = 'D 3';            
         }
 	
-        public function getDamage($fireOrder): int{        return 14;   }
+        public function getDamage(?FireOrder $fireOrder): int{        return 14;   }
     }
     
     
@@ -208,7 +208,7 @@ class QuadPulsar extends Pulse{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-        public function getDamage($fireOrder): int{        return 8;   }
+        public function getDamage(?FireOrder $fireOrder): int{        return 8;   }
     }
     
 
@@ -238,7 +238,7 @@ class QuadPulsar extends Pulse{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-        public function getDamage($fireOrder): int{        return 10;   }
+        public function getDamage(?FireOrder $fireOrder): int{        return 10;   }
     }
     
 
@@ -265,7 +265,7 @@ class QuadPulsar extends Pulse{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-        public function getDamage($fireOrder): int{        return 15;   }
+        public function getDamage(?FireOrder $fireOrder): int{        return 15;   }
     }
     
     
@@ -304,7 +304,7 @@ class QuadPulsar extends Pulse{
             parent::setSystemDataWindow($turn);
         }
 
-        public function getDamage($fireOrder): int|float{        return Dice::d(6,2)+6;   }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(6,2)+6;   }
         public function setMinDamage(): void{     $this->minDamage = 8 /*- $this->dp*/;      }
         public function setMaxDamage(): void{     $this->maxDamage = 18 /*- $this->dp*/;      }
 
@@ -392,7 +392,7 @@ class QuadPulsar extends Pulse{
             }
         }
 
-        public function getDamage($fireOrder): int{ return 10; }
+        public function getDamage(?FireOrder $fireOrder): int{ return 10; }
     }
 
 
@@ -447,7 +447,7 @@ class QuadPulsar extends Pulse{
             parent::setSystemDataWindow($turn);
         }
 
-        public function getDamage($fireOrder): int|float{        return Dice::d(6)+$this->damagebonus;   }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(6)+$this->damagebonus;   }
         public function setMinDamage(): void{     $this->minDamage = 1+$this->damagebonus /*- $this->dp*/;      }
         public function setMaxDamage(): void{     $this->maxDamage = 6+$this->damagebonus /*- $this->dp*/;      }
     }
@@ -509,7 +509,7 @@ class QuadPulsar extends Pulse{
 		parent::calculateHitBase($gamedata, $fireOrder);
 	}        
 
-        public function getDamage($fireOrder): int{
+        public function getDamage(?FireOrder $fireOrder): int{
             return 10 /*- $this->dp*/;
         }
  
@@ -626,7 +626,7 @@ class QuadPulsar extends Pulse{
 		$this->alreadyIntercepted[] = $interceptedWeapon;
 	}	    
 	    
-        public function getDamage($fireOrder){
+        public function getDamage(?FireOrder $fireOrder){
             return Dice::d(6,2)+1; //2d6+1
         }
  
@@ -697,7 +697,7 @@ class LightScattergun extends ScatterGun{
 		}
 	} //endof function beforeFiringOrderResolution
 	
-	public function getDamage($fireOrder): int|float{        return Dice::d(6,2);   }
+	public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(6,2);   }
 	public function setMinDamage(): void{     $this->minDamage = 2 ;      }
 	public function setMaxDamage(): void{     $this->maxDamage = 12 ;      }
 	
@@ -764,7 +764,7 @@ class LightScattergun extends ScatterGun{
 			parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 	    
-        public function getDamage($fireOrder): int{        return 3;   }
+        public function getDamage(?FireOrder $fireOrder): int{        return 3;   }
     }
 
     class MedBlastCannon extends BlastCannonFamily{
@@ -800,7 +800,7 @@ class LightScattergun extends ScatterGun{
                 parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 	    
-        public function getDamage($fireOrder): int{        return 5;   }
+        public function getDamage(?FireOrder $fireOrder): int{        return 5;   }
     }
 
     class HvyBlastCannon extends BlastCannonFamily{
@@ -836,7 +836,7 @@ class LightScattergun extends ScatterGun{
                 parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 	    
-        public function getDamage($fireOrder): int{        return 8;   }
+        public function getDamage(?FireOrder $fireOrder): int{        return 8;   }
     } //endof class HvyBlastCannon
 	
 	
@@ -908,7 +908,7 @@ class PulseAccelerator extends Pulse{
 		$this->data["Special"] .= '<br>3 turns: d3 base hits, max. 4 hits';			
 	}
 
-	public function getDamage($fireOrder): int{	 	return 12;	 }	
+	public function getDamage(?FireOrder $fireOrder): int{	 	return 12;	 }	
 } //End of class PulseAccelerator
 
 
@@ -954,7 +954,7 @@ class PulseAccelerator extends Pulse{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-        public function getDamage($fireOrder): int{ 
+        public function getDamage(?FireOrder $fireOrder): int{ 
 			return 13;   
 		}
 		
@@ -1018,7 +1018,7 @@ class PulseAccelerator extends Pulse{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-        public function getDamage($fireOrder): int{        return 18;   }
+        public function getDamage(?FireOrder $fireOrder): int{        return 18;   }
 		
     }//endof class PhasingPulseCannonH
 
@@ -1069,7 +1069,7 @@ class PulseAccelerator extends Pulse{
         }
 
         
-        public function getDamage($fireOrder): int|float{
+        public function getDamage(?FireOrder $fireOrder): int|float{
             return Dice::d(10,2); 
         }
  
@@ -1150,7 +1150,7 @@ class UltraPulseCannon extends Pulse{
 		return $pulses;
 	}
 	
-        public function getDamage($fireOrder){ 
+        public function getDamage(?FireOrder $fireOrder){ 
 		switch($this->firingMode){
 			case 1:
 				return 24; //Heavy Pulse
@@ -1250,7 +1250,7 @@ class VolleyLaser extends Pulse{
 		}
         
         
-        public function getDamage($fireOrder): int{        return 15;   }
+        public function getDamage(?FireOrder $fireOrder): int{        return 15;   }
 
 } //VolleyLaser
 
@@ -1451,7 +1451,7 @@ class ChromaticPulseDriver extends Pulse {
         return ((int)$this->firingMode === self::MODE_SCANNING);
     }
 
-    public function getDamage($fireOrder): int{
+    public function getDamage(?FireOrder $fireOrder): int{
         if ($this->isScanning($fireOrder)) return 0;  //a scan carries no energy at all
         $row = $this->getChargeRow();
         return $row['damage'];

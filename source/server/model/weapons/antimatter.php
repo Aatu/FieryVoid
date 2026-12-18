@@ -114,7 +114,7 @@
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-       	public function getDamage($fireOrder){
+       	public function getDamage(?FireOrder $fireOrder){
                 return $damage = 2 + 4*floor(($fireOrder->needed - $fireOrder->rolled)/5);
             }
 
@@ -156,7 +156,7 @@
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-       	public function getDamage($fireOrder): int|float{
+       	public function getDamage(?FireOrder $fireOrder): int|float{
 			$X = $this->getX($fireOrder);
 			$damage = 4*$X + 2;
 			return $damage ;
@@ -194,7 +194,7 @@ class AntiprotonGun extends AntimatterWeapon{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-       	public function getDamage($fireOrder): int|float{
+       	public function getDamage(?FireOrder $fireOrder): int|float{
                 $X = $this->getX($fireOrder);
 				$damage = $X + 12;
 				return $damage ;
@@ -242,7 +242,7 @@ class AntiprotonGun extends AntimatterWeapon{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-       	public function getDamage($fireOrder): int|float{
+       	public function getDamage(?FireOrder $fireOrder): int|float{
                 $X = $this->getX($fireOrder);
 				$damage = (2* $X) + 16;
 				return $damage ;
@@ -280,7 +280,7 @@ class AntiprotonGun extends AntimatterWeapon{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-       	public function getDamage($fireOrder): int|float{
+       	public function getDamage(?FireOrder $fireOrder): int|float{
                 $X = $this->getX($fireOrder);
 				$damage = $X + 8;
 				return $damage ;
@@ -327,7 +327,7 @@ class AntiprotonGun extends AntimatterWeapon{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-       	public function getDamage($fireOrder): int|float{
+       	public function getDamage(?FireOrder $fireOrder): int|float{
                 $X = $this->getX($fireOrder);
 				$damage = $X + 8;
 				return $damage ;
@@ -376,7 +376,7 @@ class AntiprotonGun extends AntimatterWeapon{
 			parent::__construct(0, 1, 0, $startArc, $endArc);
 		}
 
-		public function getDamage($fireOrder): int|float{        return Dice::d(6, 2) - 1;   }
+		public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(6, 2) - 1;   }
 		public function setMinDamage(): void{     $this->minDamage = 1 ;      }
 		public function setMaxDamage(): void{     $this->maxDamage = 11 ;      }
 
@@ -408,7 +408,7 @@ class AntiprotonGun extends AntimatterWeapon{
         }   
 
         
-        public function getDamage($fireOrder): int|float{        return (Dice::d(10, 1) + 4) * 2;   }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return (Dice::d(10, 1) + 4) * 2;   }
         public function setMinDamage(): void{     $this->minDamage = 10 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 28 ;      }
 
@@ -485,7 +485,7 @@ class AntiprotonGun extends AntimatterWeapon{
 			$shuttle->damage[] = $dmg;
 		}
         
-        public function getDamage($fireOrder): int|float{        return (Dice::d(10, 1) + 4) * 2;   }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return (Dice::d(10, 1) + 4) * 2;   }
         public function setMinDamage(): void{     $this->minDamage = 10 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 28 ;      }
 
@@ -585,7 +585,7 @@ class AntiprotonGun extends AntimatterWeapon{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-       	public function getDamage($fireOrder): int|float{
+       	public function getDamage(?FireOrder $fireOrder): int|float{
 			$damage = 0;
 	        $X = $this->getX($fireOrder);
 			if($this->firingMode ==1){
@@ -788,7 +788,7 @@ class AntiprotonGun extends AntimatterWeapon{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-       	public function getDamage($fireOrder): int|float{
+       	public function getDamage(?FireOrder $fireOrder): int|float{
                 $X = $this->getX($fireOrder);
 				$damage = (5* $X) + 10;
 				return $damage ;
@@ -838,7 +838,7 @@ class AntiprotonGun extends AntimatterWeapon{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-       	public function getDamage($fireOrder): int|float{
+       	public function getDamage(?FireOrder $fireOrder): int|float{
                 $X = $this->getX($fireOrder);
 				$damage = (4* $X) + 20;
 				return $damage ;

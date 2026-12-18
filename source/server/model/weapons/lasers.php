@@ -241,7 +241,7 @@
             return $strippedSystem;
         }    
 
-        public function getDamage($fireOrder): int|float{        return Dice::d(10, 4)+20;   }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(10, 4)+20;   }
         public function setMinDamage(): void{     $this->minDamage = 24 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 60 ;      }       
         
@@ -271,7 +271,7 @@
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-        public function getDamage($fireOrder): int|float{        return Dice::d(10, 3)+12;   }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(10, 3)+12;   }
         public function setMinDamage(): void{     $this->minDamage = 15 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 42 ;      }    
     }
@@ -299,7 +299,7 @@
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-        public function getDamage($fireOrder): int|float{        return Dice::d(10, 2)+7;   }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(10, 2)+7;   }
         public function setMinDamage(): void{     $this->minDamage = 9 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 27 ;      }
     }
@@ -375,7 +375,7 @@
 			$this->data["Special"] .= '<br>Can also fire in Piercing Mode.';			
 		}
         
-        public function getDamage($fireOrder): int|float{        return Dice::d(10, 4)+12;   }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(10, 4)+12;   }
         public function setMinDamage(): void{     $this->minDamage = 16 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 52 ;      }
         
@@ -402,7 +402,7 @@
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-        public function getDamage($fireOrder): int|float{        return Dice::d(10, 3)+4;   }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(10, 3)+4;   }
         public function setMinDamage(): void{     $this->minDamage = 7 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 34 ;      }
     }
@@ -431,7 +431,7 @@
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
 		}
 
-        public function getDamage($fireOrder): int|float{        return Dice::d(10, 5)+4;   }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(10, 5)+4;   }
         public function setMinDamage(): void{     $this->minDamage = 9 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 54 ;      }
 
@@ -457,7 +457,7 @@
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-        public function getDamage($fireOrder): int|float{        return Dice::d(10, 3)+10;   }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(10, 3)+10;   }
         public function setMinDamage(): void{     $this->minDamage = 13 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 40 ;      }
     }
@@ -673,7 +673,7 @@
             }    
 
 
-            public function getDamage($fireOrder): int|float{ return Dice::d(10, 4)+15; }
+            public function getDamage(?FireOrder $fireOrder): int|float{ return Dice::d(10, 4)+15; }
             public function setMinDamage(): void{ $this->minDamage = 19 ; }
             public function setMaxDamage(): void{ $this->maxDamage = 55 ; }
     }
@@ -893,7 +893,7 @@
             return $strippedSystem;
         }   
 
-        public function getDamage($fireOrder): int|float{ return Dice::d(10, 4)+18; }
+        public function getDamage(?FireOrder $fireOrder): int|float{ return Dice::d(10, 4)+18; }
         public function setMinDamage(): void{ $this->minDamage = 22 ; }
         public function setMaxDamage(): void{ $this->maxDamage = 58; }
     }
@@ -950,7 +950,7 @@
                 $this->data["Special"] .= '<br>If the first Sustained shot hits, next turn\'s shot hits the same target automatically, ignoring armour/shields already applied to the first.';
             }
 
-            public function getDamage($fireOrder): int|float{ return Dice::d(10, 8)+18; }
+            public function getDamage(?FireOrder $fireOrder): int|float{ return Dice::d(10, 8)+18; }
             public function setMinDamage(): void{ $this->minDamage = 26 ; }
             public function setMaxDamage(): void{ $this->maxDamage = 98 ; }
     }    
@@ -998,7 +998,7 @@
                 $this->data["Special"] .= '<br>If the first Sustained shot hits, next turn\'s shot hits the same target automatically, ignoring armour/shields already applied to the first.';
             }
 
-            public function getDamage($fireOrder): int|float{ return Dice::d(10, 4)+10; }
+            public function getDamage(?FireOrder $fireOrder): int|float{ return Dice::d(10, 4)+10; }
             public function setMinDamage(): void{ $this->minDamage = 14 ; }
             public function setMaxDamage(): void{ $this->maxDamage = 50 ; }
     }    
@@ -1036,7 +1036,7 @@
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function getDamage($fireOrder): int|float{ return Dice::d(10, 3)+6; }
+        public function getDamage(?FireOrder $fireOrder): int|float{ return Dice::d(10, 3)+6; }
         public function setMinDamage(): void{ $this->minDamage = 9 ; }
         public function setMaxDamage(): void{ $this->maxDamage = 36 ; }
         }
@@ -1070,7 +1070,7 @@
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function getDamage($fireOrder): int|float{ return Dice::d(10, 4)+10; }
+        public function getDamage(?FireOrder $fireOrder): int|float{ return Dice::d(10, 4)+10; }
         public function setMinDamage(): void{ $this->minDamage = 14 ; }
         public function setMaxDamage(): void{ $this->maxDamage = 50 ; }
     }
@@ -1099,7 +1099,7 @@
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function getDamage($fireOrder): int|float{ return Dice::d(10, 2)+8; }
+        public function getDamage(?FireOrder $fireOrder): int|float{ return Dice::d(10, 2)+8; }
         public function setMinDamage(): void{ $this->minDamage = 10 ; }
         public function setMaxDamage(): void{ $this->maxDamage = 28 ; }
     }
@@ -1149,7 +1149,7 @@ class CustomStrikeLaser extends Weapon{
 			$this->data["Special"] .= "Uninterceptable.";      
 		}
 
-        public function getDamage($fireOrder): int|float{ return Dice::d(10, 2)+8; }
+        public function getDamage(?FireOrder $fireOrder): int|float{ return Dice::d(10, 2)+8; }
         public function setMinDamage(): void{ $this->minDamage = 10 ; }
         public function setMaxDamage(): void{ $this->maxDamage = 28 ; }
 }//CustomStrikeLaser
@@ -1180,7 +1180,7 @@ class CustomStrikeLaser extends Weapon{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function getDamage($fireOrder): int|float{ return Dice::d(10, 4)+8; }
+        public function getDamage(?FireOrder $fireOrder): int|float{ return Dice::d(10, 4)+8; }
         public function setMinDamage(): void{ $this->minDamage = 12 ; }
         public function setMaxDamage(): void{ $this->maxDamage = 48 ; }
     }
@@ -1226,7 +1226,7 @@ class CustomStrikeLaser extends Weapon{
 			$this->data["Special"] .= '<br>Cannot penetrate to PRIMARY when hitting outer section.';
 		}
 
-        public function getDamage($fireOrder): int|float{ return Dice::d(10, 2)+14; }
+        public function getDamage(?FireOrder $fireOrder): int|float{ return Dice::d(10, 2)+14; }
         public function setMinDamage(): void{ $this->minDamage = 16 ; }
         public function setMaxDamage(): void{ $this->maxDamage = 34 ; }
 
@@ -1272,7 +1272,7 @@ class CustomStrikeLaser extends Weapon{
 			$this->data["Special"] .= '<br>Cannot penetrate to PRIMARY when hitting outer section.';
 		}
 
-        public function getDamage($fireOrder): int|float{ return Dice::d(10, 3)+14; }
+        public function getDamage(?FireOrder $fireOrder): int|float{ return Dice::d(10, 3)+14; }
         public function setMinDamage(): void{ $this->minDamage = 17 ; }
         public function setMaxDamage(): void{ $this->maxDamage = 44 ; }
 
@@ -1319,7 +1319,7 @@ class CustomStrikeLaser extends Weapon{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-        public function getDamage($fireOrder): int|float{
+        public function getDamage(?FireOrder $fireOrder): int|float{
 			return Dice::d(10, 3)+20;   
 		}
         public function setMinDamage(): void{     $this->minDamage = 23 ;      }
@@ -1364,7 +1364,7 @@ class CustomStrikeLaser extends Weapon{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-        public function getDamage($fireOrder): int|float{        return Dice::d(10, 4)+2;   }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(10, 4)+2;   }
         public function setMinDamage(): void{     $this->minDamage = 6 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 42 ;      }
     } //endof class LaserCutter
@@ -1409,7 +1409,7 @@ class LaserAccelerator extends Laser{
 			$this->data["Special"] .= "<br> - 1 per 4 turns: 4d10+16"; 
 		}
 	
-		public function getDamage($fireOrder){
+		public function getDamage(?FireOrder $fireOrder){
         	switch($this->turnsloaded){
             	case 0:
             	case 1: 
@@ -1530,7 +1530,7 @@ class LaserAccelerator extends Laser{
 			$system->forceCriticalRoll = true;
 		} //endof function onDamagedSystem
 
-        public function getDamage($fireOrder): int|float{ return Dice::d(10, 2)+2;   }
+        public function getDamage(?FireOrder $fireOrder): int|float{ return Dice::d(10, 2)+2;   }
         public function setMinDamage(): void{     $this->minDamage = 4 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 22 ;      }  
 		
@@ -1735,7 +1735,7 @@ class LaserAccelerator extends Laser{
             return $strippedSystem;
         }           
 
-        public function getDamage($fireOrder): int|float{        return Dice::d(10, 6)+40;   }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(10, 6)+40;   }
         public function setMinDamage(): void{     $this->minDamage = 46 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 100 ;      }
         
@@ -1774,7 +1774,7 @@ class LaserAccelerator extends Laser{
             parent::__construct(0, 1, 0, $startArc, $endArc);
         }
         
-        public function getDamage($fireOrder): int|float{        return Dice::d(6,2)+5;   }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(6,2)+5;   }
         public function setMinDamage(): void{     $this->minDamage = 7 /*- $this->dp*/;      }
         public function setMaxDamage(): void{     $this->maxDamage = 17 /*- $this->dp*/;      }
 
@@ -1808,7 +1808,7 @@ class LaserAccelerator extends Laser{
             parent::__construct(0, 1, 0, $startArc, $endArc);
         }
         
-        public function getDamage($fireOrder): int|float{        return Dice::d(6,2)+5;   }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(6,2)+5;   }
         public function setMinDamage(): void{     $this->minDamage = 10 /*- $this->dp*/;      }
         public function setMaxDamage(): void{     $this->maxDamage = 28 /*- $this->dp*/;      }
 
@@ -1829,7 +1829,7 @@ class UnreliableBattleLaser extends BattleLaser{
 		$this->data["Special"] .= "<br>10% chance of misfire and doing no damage."; 
 	}
 	
-	public function getDamage($fireOrder): int|float{
+	public function getDamage(?FireOrder $fireOrder): int|float{
 		$misfire2 = Dice::d(10,1);
 		if ($misfire2 == 1) {
 			$fireOrder->pubnotes .= "<br> Weapon misfire! No damage.";
@@ -1929,7 +1929,7 @@ class PhotonicPrismBeam extends Weapon {
 		$this->data["Special"] .= "<br>Modes 3-5 combine PPBs; every one of them must have the target in arc.";
 	}
 
-	public function getDamage($fireOrder) {
+	public function getDamage(?FireOrder $fireOrder) {
 		switch ($this->firingMode) {
 			case 1: return Dice::d(10, 4) + 15;
 			case 2: return Dice::d(10, 8) + 15;
@@ -2069,7 +2069,7 @@ class PhotonicPrismBeam extends Weapon {
             $this->data["Special"] .= "<br> Combined shot: 3d10+4 damage, -1/hex";
         }
 	    
-        public function getDamage($fireOrder){
+        public function getDamage(?FireOrder $fireOrder){
 			switch($this->firingMode){
 				case 1:
 					return Dice::d(10, 1)+4; 

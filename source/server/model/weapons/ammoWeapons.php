@@ -192,7 +192,7 @@ class AmmoDirectWeapon extends Weapon{
 	} 
 
 	//actually use getDamage() method of ammo!
-    public function getDamage($fireOrder): int|float
+    public function getDamage(?FireOrder $fireOrder): int|float
     {
 		$currAmmo = null;
         //find appropriate ammo
@@ -429,7 +429,7 @@ class AmmoTemplateDirectWeapons{
 	
     function __construct(){}
 	
-    public function getDamage($fireOrder) //actual function to be called, as with weapon!
+    public function getDamage(?FireOrder $fireOrder) //actual function to be called, as with weapon!
     {
         return 0;
     }		
@@ -483,7 +483,7 @@ class AmmoHShellBasic extends AmmoTemplateDirectWeapons{
 	
     function __construct(){}
 	
-    public function getDamage($fireOrder): int|float //actual function to be called, as with weapon!
+    public function getDamage(?FireOrder $fireOrder): int|float //actual function to be called, as with weapon!
     {
         return Dice::d(10, 5)+7; 
     }		
@@ -518,7 +518,7 @@ class AmmoMShellBasic extends AmmoTemplateDirectWeapons{
 	
     function __construct(){}
 	
-    public function getDamage($fireOrder): int|float //actual function to be called, as with weapon!
+    public function getDamage(?FireOrder $fireOrder): int|float //actual function to be called, as with weapon!
     {
         return Dice::d(10, 3)+3; 
     }		
@@ -553,7 +553,7 @@ class AmmoLShellBasic extends AmmoTemplateDirectWeapons{
 	
     function __construct(){}
 	
-    public function getDamage($fireOrder): int|float //actual function to be called, as with weapon!
+    public function getDamage(?FireOrder $fireOrder): int|float //actual function to be called, as with weapon!
     {
         return Dice::d(10, 1)+5; 
     }		
@@ -588,7 +588,7 @@ class AmmoHShellFlash extends AmmoTemplateDirectWeapons{
 	
     function __construct(){}
 	
-    public function getDamage($fireOrder): int|float //actual function to be called, as with weapon!
+    public function getDamage(?FireOrder $fireOrder): int|float //actual function to be called, as with weapon!
     {
         return Dice::d(10, 5)+7; 
     }		
@@ -623,7 +623,7 @@ class AmmoMShellFlash extends AmmoTemplateDirectWeapons{
 	
     function __construct(){}
 	
-    public function getDamage($fireOrder): int|float //actual function to be called, as with weapon!
+    public function getDamage(?FireOrder $fireOrder): int|float //actual function to be called, as with weapon!
     {
         return Dice::d(10, 3)+3; 
     }		
@@ -658,7 +658,7 @@ class AmmoLShellFlash extends AmmoTemplateDirectWeapons{
 	
     function __construct(){}
 	
-    public function getDamage($fireOrder): int|float //actual function to be called, as with weapon!
+    public function getDamage(?FireOrder $fireOrder): int|float //actual function to be called, as with weapon!
     {
         return Dice::d(10, 1)+5; 
     }		
@@ -697,7 +697,7 @@ class AmmoHShellScatter extends AmmoTemplateDirectWeapons{
 	
     function __construct(){}
 	
-    public function getDamage($fireOrder): int|float //actual function to be called, as with weapon!
+    public function getDamage(?FireOrder $fireOrder): int|float //actual function to be called, as with weapon!
     {
         return Dice::d(10, 5)+7; 
     }		
@@ -755,7 +755,7 @@ class AmmoMShellScatter extends AmmoTemplateDirectWeapons{
 	
     function __construct(){}
 	
-    public function getDamage($fireOrder): int|float //actual function to be called, as with weapon!
+    public function getDamage(?FireOrder $fireOrder): int|float //actual function to be called, as with weapon!
     {
         return Dice::d(10, 3)+3; 
     }		
@@ -813,7 +813,7 @@ class AmmoLShellScatter extends AmmoTemplateDirectWeapons{
 	
     function __construct(){}
 	
-    public function getDamage($fireOrder): int|float //actual function to be called, as with weapon!
+    public function getDamage(?FireOrder $fireOrder): int|float //actual function to be called, as with weapon!
     {
         return Dice::d(10, 1)+5; 
     }		
@@ -868,7 +868,7 @@ class AmmoHShellHeavy extends AmmoTemplateDirectWeapons{
 	
     function __construct(){}
 	
-    public function getDamage($fireOrder): int|float //actual function to be called, as with weapon!
+    public function getDamage(?FireOrder $fireOrder): int|float //actual function to be called, as with weapon!
     {
         return Dice::d(10, 5)+ 22; 
     }		
@@ -903,7 +903,7 @@ class AmmoMShellHeavy extends AmmoTemplateDirectWeapons{
 	
     function __construct(){}
 	
-    public function getDamage($fireOrder): int|float //actual function to be called, as with weapon!
+    public function getDamage(?FireOrder $fireOrder): int|float //actual function to be called, as with weapon!
     {
         return Dice::d(10, 3)+13; 
     }		
@@ -938,7 +938,7 @@ class AmmoLShellHeavy extends AmmoTemplateDirectWeapons{
 	
     function __construct(){}
 	
-    public function getDamage($fireOrder): int|float //actual function to be called, as with weapon!
+    public function getDamage(?FireOrder $fireOrder): int|float //actual function to be called, as with weapon!
     {
         return Dice::d(10, 1)+10; 
     }		
@@ -973,7 +973,7 @@ class AmmoHShellLRange extends AmmoTemplateDirectWeapons{
 	
     function __construct(){}
 	
-    public function getDamage($fireOrder): int|float //actual function to be called, as with weapon!
+    public function getDamage(?FireOrder $fireOrder): int|float //actual function to be called, as with weapon!
     {
         return Dice::d(10, 3)+3; 
     }		
@@ -1008,7 +1008,7 @@ class AmmoMShellLRange extends AmmoTemplateDirectWeapons{
 	
     function __construct(){}
 	
-    public function getDamage($fireOrder): int|float //actual function to be called, as with weapon!
+    public function getDamage(?FireOrder $fireOrder): int|float //actual function to be called, as with weapon!
     {
         return Dice::d(10, 1)+5; 
     }		
@@ -1043,7 +1043,7 @@ class AmmoHShellULRange extends AmmoTemplateDirectWeapons{
 	
     function __construct(){}
 	
-    public function getDamage($fireOrder): int|float //actual function to be called, as with weapon!
+    public function getDamage(?FireOrder $fireOrder): int|float //actual function to be called, as with weapon!
     {
         return Dice::d(10, 1)+5; 
     }		

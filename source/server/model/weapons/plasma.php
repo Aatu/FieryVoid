@@ -69,7 +69,7 @@ class Plasma extends Weapon{
 		$this->data["Special"] .= "<br> - 3 turns (full): 4d10+12"; 
 	}
 
-	public function getDamage($fireOrder){
+	public function getDamage(?FireOrder $fireOrder){
             switch($this->turnsloaded){
                 case 0:
                 case 1:
@@ -157,7 +157,7 @@ class MagGun extends Plasma{
 		parent::setSystemDataWindow($turn);
 	}
 		
-	public function getDamage($fireOrder): int|float{   
+	public function getDamage(?FireOrder $fireOrder): int|float{   
 		return Dice::d(10,8)+10;   
 	}
 	public function setMinDamage(): void{     $this->minDamage = 18;      }
@@ -191,7 +191,7 @@ class HeavyPlasma extends Plasma{
         }
 		
 		
-    	public function getDamage($fireOrder): int|float{        return Dice::d(10,4)+8;   }
+    	public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(10,4)+8;   }
         public function setMinDamage(): void{     $this->minDamage = 12 /*- $this->dp*/;      }
         public function setMaxDamage(): void{     $this->maxDamage = 48 /*- $this->dp*/;      }
 
@@ -222,7 +222,7 @@ class MediumPlasma extends Plasma{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 		
-    	public function getDamage($fireOrder): int|float{        return Dice::d(10,3)+4;   }
+    	public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(10,3)+4;   }
         public function setMinDamage(): void{     $this->minDamage = 7 /*- $this->dp*/;      }
         public function setMaxDamage(): void{     $this->maxDamage = 34 /*- $this->dp*/;      }
 }
@@ -252,7 +252,7 @@ class LightPlasma extends Plasma{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }		
 		
-    	public function getDamage($fireOrder): int|float{        return Dice::d(10,2)+2;   }
+    	public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(10,2)+2;   }
         public function setMinDamage(): void{     $this->minDamage = 4 /*- $this->dp*/;      }
         public function setMaxDamage(): void{     $this->maxDamage = 22 /*- $this->dp*/;      }
 }
@@ -283,7 +283,7 @@ class PlasmaTorch extends Plasma{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 		
-    	public function getDamage($fireOrder): int|float{        return Dice::d(10,2)+10;   }
+    	public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(10,2)+10;   }
         public function setMinDamage(): void{     $this->minDamage = 12 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 30 ;      }
 
@@ -374,7 +374,7 @@ class PairedPlasmaBlaster extends LinkedWeapon{
 		$this->data["Special"] .= "<br>Ignores half of armor."; //handled by standard routines for Plasma weapons now
 	}
 
-	public function getDamage($fireOrder): int|float{        return Dice::d(3)+2;   }
+	public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(3)+2;   }
 	public function setMinDamage(): void{     $this->minDamage = 3 ;      }
 	public function setMaxDamage(): void{     $this->maxDamage = 5 ;      }
 }
@@ -398,7 +398,7 @@ class PlasmaGun extends Plasma{
             parent::__construct(0, 1, 0, $startArc, $endArc);
         }   
         
-        public function getDamage($fireOrder): int|float{        return Dice::d(3)+6;   }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(3)+6;   }
         public function setMinDamage(): void{     $this->minDamage = 7 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 9 ;      }
 
@@ -454,7 +454,7 @@ class RogolonLtPlasmaGun extends LinkedWeapon{
         }
 
 
-        public function getDamage($fireOrder): int|float{        return Dice::d(3) +$this->damageBonus;   }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(3) +$this->damageBonus;   }
         public function setMinDamage(): void{     $this->minDamage = 1 +$this->damageBonus ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 3 +$this->damageBonus ;      }
     }
@@ -498,7 +498,7 @@ class RogolonLtPlasmaCannon extends LinkedWeapon{
         }
 
 
-        public function getDamage($fireOrder): int|float{        return Dice::d(10,2)+2;   }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(10,2)+2;   }
         public function setMinDamage(): void{     $this->minDamage = 4 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 22 ;      }
     }
@@ -547,7 +547,7 @@ class LightPlasmaAccelerator extends LinkedWeapon{
 		}
 		
 	
-		public function getDamage($fireOrder){
+		public function getDamage(?FireOrder $fireOrder){
         	switch($this->firingMode){ 
             	case 1:
                 	return Dice::d(6)+3;
@@ -644,7 +644,7 @@ class HeavyPlasmaBolter extends Plasma{
 			$this->data["Special"] .= "<br>Ignores half of armor.";
 	}
 			
-        public function getDamage($fireOrder): int{        return 22;   }
+        public function getDamage(?FireOrder $fireOrder): int{        return 22;   }
         public function setMinDamage(): void{     $this->minDamage = 22 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 22 ;      }
     
@@ -700,7 +700,7 @@ class MediumPlasmaBolter extends Plasma{
 			$this->data["Special"] .= "<br>Ignores half of armor.";
 	}
 			
-        public function getDamage($fireOrder): int{        return 16;   }
+        public function getDamage(?FireOrder $fireOrder): int{        return 16;   }
         public function setMinDamage(): void{     $this->minDamage = 16 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 16 ;      }
 }// End of class MediumPlasmaBolter
@@ -754,7 +754,7 @@ class LightPlasmaBolter extends Plasma{
 			$this->data["Special"] .= "<br>Ignores half of armor.";
 	}
 			
-        public function getDamage($fireOrder): int{        return 10;   }
+        public function getDamage(?FireOrder $fireOrder): int{        return 10;   }
         public function setMinDamage(): void{     $this->minDamage = 10 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 10 ;      }
 }// End of class LightPlasmaBolter
@@ -818,7 +818,7 @@ class LightPlasmaBolterFighter extends LinkedWeapon{
 			$this->data["Special"] .= "<br>Ignores half of armor.";
 	}
 			
-        public function getDamage($fireOrder): int{        return 7;   }
+        public function getDamage(?FireOrder $fireOrder): int{        return 7;   }
         public function setMinDamage(): void{     $this->minDamage = 7 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 7 ;      }
 
@@ -862,7 +862,7 @@ class DualPlasmaCannon extends Plasma{
 			$this->data["Special"] .= "<br>Ignores half of armor.";
         }
 	
-        public function getDamage($fireOrder){ 
+        public function getDamage(?FireOrder $fireOrder){ 
 		switch($this->firingMode){
 			case 1:
 				return Dice::d(10, 5)+8; //DualPlasma
@@ -917,7 +917,7 @@ class MegaPlasma extends Plasma{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 		
-    	public function getDamage($fireOrder): int|float{        return Dice::d(10,6)+12;   }
+    	public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(10,6)+12;   }
         public function setMinDamage(): void{     $this->minDamage = 18 /*- $this->dp*/;      }
         public function setMaxDamage(): void{     $this->maxDamage = 72 /*- $this->dp*/;      }
 
@@ -956,7 +956,7 @@ class PlasmaProjector extends Raking{
 			$this->data["Special"] .= "<br>Ignores half of armor.";
 	}
 			
-    public function getDamage($fireOrder): int|float{        return Dice::d(10,4)+5;   }
+    public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(10,4)+5;   }
 	public function setMinDamage(): void{     $this->minDamage = 9;      }
 	public function setMaxDamage(): void{     $this->maxDamage = 45;      }
 
@@ -1079,7 +1079,7 @@ class PlasmaBlast extends Weapon{
 
 
 	
-        public function getDamage($fireOrder): int{
+        public function getDamage(?FireOrder $fireOrder): int{
 //            return Dice::d(6, 1)+2; 
             return 5; 
         }
@@ -1118,7 +1118,7 @@ class Fuser extends Plasma{
 		}
 	
 		
-	public function getDamage($fireOrder): int|float{        return Dice::d(10,9)+20;   }
+	public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(10,9)+20;   }
         public function setMinDamage(): void{     $this->minDamage = 29;      }
         public function setMaxDamage(): void{     $this->maxDamage = 110;      }
 
@@ -1153,7 +1153,7 @@ class RangedFuser extends Plasma{
 		}
 	
 		
-	public function getDamage($fireOrder): int|float{        return Dice::d(10,6)+12;   }
+	public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(10,6)+12;   }
         public function setMinDamage(): void{     $this->minDamage = 18;      }
         public function setMaxDamage(): void{     $this->maxDamage = 72;      }
 
@@ -1237,7 +1237,7 @@ class PakmaraPlasmaWeb extends Weapon implements DefensiveSystem{
         return "Shield";
     }
     
-	public function getDefensiveHitChangeMod($target, $shooter, $pos, $turn, $weapon): int {
+	public function getDefensiveHitChangeMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon): int {
 	    // Variable initialization
 	    $output = 0;
 	    $targetpos = null;
@@ -1269,7 +1269,7 @@ class PakmaraPlasmaWeb extends Weapon implements DefensiveSystem{
 	} // End of getDefensiveHitChangeMod
 
 
-	public function getDefensiveDamageMod($target, $shooter, $pos, $turn, $weapon): int {
+	public function getDefensiveDamageMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon): int {
 
 	    // Variable initialization
 	    $output = 0;
@@ -1755,7 +1755,7 @@ class PakmaraPlasmaWeb extends Weapon implements DefensiveSystem{
 	}//endof individualNotesLoaded()
 
 
-		public function getDamage($fireOrder){
+		public function getDamage(?FireOrder $fireOrder){
         	switch($this->firingMode){ 
             	case 1:
                 	return 0; 
@@ -2122,7 +2122,7 @@ class HyperplasmaCutter extends Weapon{
 		}
 	}
 
-	public function getDamage($fireOrder): int|float{
+	public function getDamage(?FireOrder $fireOrder): int|float{
 		$dice = isset($this->damageDice[$fireOrder->id]) ? $this->damageDice[$fireOrder->id] : 1;
 		return Dice::d(10, $dice);
 	}
@@ -2356,7 +2356,7 @@ class HyperplasmaMatrix extends Weapon {
     // Damage = N * 2d6 + 12 where N = surviving fighters.
     // Uses damageDice captured in beforeFiringOrderResolution when available,
     // falls back to live count otherwise.
-    public function getDamage($fireOrder): int|float {
+    public function getDamage(?FireOrder $fireOrder): int|float {
         if (isset($this->damageDice[$fireOrder->id])) {
             return Dice::d(6, $this->damageDice[$fireOrder->id]) + 12;
         }
@@ -2525,7 +2525,7 @@ class PlasmaDriver extends Pulse{
 		$this->data["Special"] .= "<br>Ignores half of armor.";  
 		}
 
-        public function getDamage($fireOrder): int{        return 22;   }
+        public function getDamage(?FireOrder $fireOrder): int{        return 22;   }
 		
     }  // end of class PlasmaDriver
 
@@ -2569,7 +2569,7 @@ class FuserArray extends Plasma{
             $this->data["Special"] = "Can use 'Split' Firing Mode to target different enemy units.";
         }
 		
-	public function getDamage($fireOrder): int|float{        return Dice::d(10, 6)+26;   }
+	public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(10, 6)+26;   }
     public function setMinDamage(): void{     $this->minDamage = 32;      }
     public function setMaxDamage(): void{     $this->maxDamage = 86;      }
 

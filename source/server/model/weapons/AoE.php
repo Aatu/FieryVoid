@@ -199,7 +199,7 @@ public function calculateHit($gamedata, $fireOrder){
     }
 
     //getDamage in itself depends on actually hit ship - this function is meaningless here, really!
-    public function getDamage($fireOrder): int
+    public function getDamage(?FireOrder $fireOrder): int
     {
         return 10;
     }
@@ -257,7 +257,7 @@ class LightEnergyMine extends AoE{
     }
 
     //getDamage in itself depends on actually hit ship - this function is meaningless here, really!
-    public function getDamage($fireOrder): int
+    public function getDamage(?FireOrder $fireOrder): int
     {
         return 5;
     }
@@ -560,7 +560,7 @@ class CaptorMine extends Weapon{
 	}	
 
     //getDamage in itself depends on actually hit ship - this function is meaningless here, really!
-    public function getDamage($fireOrder): int|float
+    public function getDamage(?FireOrder $fireOrder): int|float
     {
         return Dice::d($this->diceType, $this->dice) + $this->damageBonus;
     }
@@ -1031,7 +1031,7 @@ class ProximityMine extends Weapon implements SpecialAbility{
 	}
 
   
-    public function getDamage($fireOrder): int|float
+    public function getDamage(?FireOrder $fireOrder): int|float
     {
         return Dice::d($this->diceType, $this->dice) + $this->damageBonus;
     }
@@ -1413,7 +1413,7 @@ class EnergyDrainingMine extends AoE {
     /* ------------------------------------------------------------------ display ------ */
 
     //No damage at all - the field is the effect. Both are read by setSystemDataWindow below.
-    public function getDamage($fireOrder): int { return 0; }
+    public function getDamage(?FireOrder $fireOrder): int { return 0; }
     public function setMinDamage(): void        { $this->minDamage = 0; }
     public function setMaxDamage(): void        { $this->maxDamage = 0; }
 

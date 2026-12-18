@@ -43,7 +43,7 @@ class Ammo extends Weapon implements JsonSerializable
         return $strippedSystem;
     }
     
-    public function getDamage($fireOrder)
+    public function getDamage(?FireOrder $fireOrder)
     {
         return $this->warheadDamage;
     }
@@ -115,7 +115,7 @@ class MissileB extends Ammo
     }
     */
 
-    public function getDamage($fireOrder): int
+    public function getDamage(?FireOrder $fireOrder): int
     {
         return $this->warheadDamage;
     }
@@ -147,7 +147,7 @@ class MissileFB extends Ammo
 
     
     
-    public function getDamage($fireOrder){        return 10;   }
+    public function getDamage(?FireOrder $fireOrder){        return 10;   }
     public function setMinDamage(): void{     $this->minDamage = 10;      }
     public function setMaxDamage(): void{     $this->maxDamage = 10;      }        
 }
@@ -167,7 +167,7 @@ class MissileFY extends MissileFB
         parent::__construct($startArc, $endArc, $fireControl);
     }
 
-    public function getDamage($fireOrder): int{  return 6;   }
+    public function getDamage(?FireOrder $fireOrder): int{  return 6;   }
     public function setMinDamage(): void{     $this->minDamage = 6;      }
     public function setMaxDamage(): void{     $this->maxDamage = 6;      }        
 }
@@ -192,7 +192,7 @@ class LightBallisticTorpedo extends MissileFB
         parent::__construct($startArc, $endArc, $fireControl);
     }
 
-    public function getDamage($fireOrder): int|float{        return Dice::d(6,2);   }
+    public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(6,2);   }
     public function setMinDamage(): void{     $this->minDamage = 2;      }
     public function setMaxDamage(): void{     $this->maxDamage = 12;      }        
 }
@@ -216,7 +216,7 @@ class LightIonTorpedo extends MissileFB
         parent::__construct($startArc, $endArc, $fireControl);
     }
 
-    public function getDamage($fireOrder): int{        return 10;   }
+    public function getDamage(?FireOrder $fireOrder): int{        return 10;   }
     public function setMinDamage(): void{     $this->minDamage = 10;      }
     public function setMaxDamage(): void{     $this->maxDamage = 10;      }        
 }
