@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class Kestrel extends MediumShip{
     /*Kestrel Corvette Leader is Rare variant of Kestrel Corvette*/
     /*present on Drazi Raider list as Throkan Corvette*/

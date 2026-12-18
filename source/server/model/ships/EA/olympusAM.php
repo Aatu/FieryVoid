@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class OlympusAM extends HeavyCombatVessel{
   //Olympus equipped with actual working Ammunition Magazine
     

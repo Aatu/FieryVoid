@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class FtrAnemone extends FighterFlight{
   /*non-canon, older Ipsha fighters from The Great Machine*/
     

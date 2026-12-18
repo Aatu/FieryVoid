@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class swMonCalMC30c extends HeavyCombatVesselLeftRight{
 	/*eggshell torpedo frigate*/
     

@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class Virtue1783 extends MediumShip{
     /*Orieni Virtue Strike Force Corvette, variant ISD 1783; source: Variants-6*/
     function __construct(int $id, int $userid, string $name,  int $slot){

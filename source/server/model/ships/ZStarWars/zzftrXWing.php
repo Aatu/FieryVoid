@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class zzftrxwing extends FighterFlight{
     /*StarWars X-Wing...*/
     function __construct(int $id, int $userid, string $name,  int $slot){

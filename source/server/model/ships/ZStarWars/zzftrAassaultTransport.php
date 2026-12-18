@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class zzftrAassaultTransport extends FighterFlight{
     /*StarWars Stormtrooper Transport...*/
     function __construct(int $id, int $userid, string $name,  int $slot){

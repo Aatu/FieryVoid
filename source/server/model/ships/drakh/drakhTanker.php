@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class DrakhTanker extends BaseShip{
     /*Drakh Tanker or Supply Transport (semi-civilian ship)*/
 	

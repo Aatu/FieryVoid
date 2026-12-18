@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class swNebulonBMedical extends HeavyCombatVessel{
 	/*NebulonB Medical Frigate*/
     

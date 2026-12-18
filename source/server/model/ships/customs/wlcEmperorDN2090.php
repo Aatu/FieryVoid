@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class wlcEmperorDN2090 extends BaseShip{
 /*Wolfgang Lackner's ongoing campaign*/
 /*Centauri Emperor Dreadnought, refit ISD 2090*/

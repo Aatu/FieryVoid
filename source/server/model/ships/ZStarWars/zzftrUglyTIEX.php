@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class zzftrUglyTIEX extends FighterFlight{
     /*StarWars X-Wing Cockpit and Tie Fighter Wings Ugly ...*/
     function __construct(int $id, int $userid, string $name,  int $slot){

@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class swVictory2SD extends BaseShip{
   /*StarWars Victory-II class Star Destroyer*/
     

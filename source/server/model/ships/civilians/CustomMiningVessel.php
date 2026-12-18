@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class CustomMiningVessel extends MediumShip{
     /*LCV, approximated as MCV*/
     function __construct(int $id, int $userid, string $name,  int $slot){

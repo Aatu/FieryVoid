@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class DrakhHeavyRaider extends LCV{
 	/*Drakh Heavy Raider LCV*/
 	/*no EW restrictions*/

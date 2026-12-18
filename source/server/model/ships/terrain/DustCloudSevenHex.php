@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 //A Dust Cloud at its largest: one hex and the six around it - the Huge = 1 disc, so no hexOffsets.
 //See DustCloudThreeHex.
 class DustCloudSevenHex extends DustField {

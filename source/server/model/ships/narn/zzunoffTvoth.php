@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class zzunoffTVoth extends BaseShip{
     	/*Narn T'Voth Command Cruiser, Showdowns-10 (unofficial)*/
 

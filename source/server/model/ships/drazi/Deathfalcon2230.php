@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 class Deathfalcon2230 extends BaseShipNoAft{
 

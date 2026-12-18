@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class ShipJumpsphere extends BaseShip{
   /*custom ship, providing Ipsha with jumpship other than the scout*/
     /*Ipsha general:

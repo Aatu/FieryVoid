@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /* RETIRED HULL - do not add to this class, and do not put the Chameleon Sensor Suite back on it.
 
    This is the original Dargan: an ordinary ELINT Strike Cruiser. The Chameleon version lives in

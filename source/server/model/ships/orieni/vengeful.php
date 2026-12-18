@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class Vengeful extends MediumShip{
 	/*Orieni Vengeful Laser Frigate, variant ISD 2007 (WoCR)*/
 	function __construct(int $id, int $userid, string $name,  int $slot){

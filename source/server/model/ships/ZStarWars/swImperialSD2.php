@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class swImperialSD2 extends BaseShip{
   /*StarWars Imperial II class Star Destroyer*/
     

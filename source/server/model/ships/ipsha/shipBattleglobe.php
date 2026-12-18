@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class ShipBattleglobe extends HeavyCombatVesselLeftRight{ //technically a Capital ship with HCV hull arrangement
     /*Ipsha general:
      - remember about EM hardening!

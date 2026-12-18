@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class wlcChlonasXerThariCA extends BaseShipNoFwd{
     /*Ch'Lonas Xer'Thari Strike Cruiser*/
     function __construct(int $id, int $userid, string $name,  int $slot){

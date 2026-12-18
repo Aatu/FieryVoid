@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class DuxRaider extends BaseShip{
 /*Raider Dux Jump Cruiser, from Variants-6*/
     

@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class zzunoffNaRal extends MediumShip{
 	/*Narn Na'Ral Minesweeper; source: Showdowns-10*/
     

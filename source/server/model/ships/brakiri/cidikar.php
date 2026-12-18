@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class cidikar extends BaseShip{
     /*Brakiri Cidikar Heavy Carrier, Ly-Nakir Industries - Ships of the Fleet*/
     function __construct(int $id, int $userid, string $name,  int $slot){

@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /* ============================ THE TWO WORDS, AND WHICH IS WHICH ============================
  *
  * ⭐⭐ NAMED FROM HYPERSPACE'S POINT OF VIEW, NOT THE BATTLE'S (user ruling 2026-08-29, Stage 9).

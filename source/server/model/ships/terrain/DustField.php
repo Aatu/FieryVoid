@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class DustField extends Terrain {
     public bool $isDustField = true;
     public string $terrainCollisionType = 'DustCollision';

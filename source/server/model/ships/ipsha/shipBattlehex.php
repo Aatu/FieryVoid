@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class ShipBattlehex extends HeavyCombatVesselLeftRight{ 
     /*Ipsha general:
      - remember about EM hardening!

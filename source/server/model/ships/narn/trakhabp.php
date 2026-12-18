@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class trakhabp extends FighterFlight{
     /*T'Rakh Narn Armed Breaching Pod*/
     

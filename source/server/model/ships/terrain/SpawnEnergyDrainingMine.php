@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /* WALKERS OF SIGMA-957 - THE ENERGY DRAINING MINE'S ORB (WALKERS_OF_SIGMA_PLAN.md 3.6, Stage 6).
  *
  * "They appear like chromatic pulse orbs, but are approximately four times the diameter ... they

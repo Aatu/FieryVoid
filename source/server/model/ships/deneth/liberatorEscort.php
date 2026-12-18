@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class LiberatorEscort extends LCV{
 	/*Deneth Liberator LCV, from Raiders-2*/ 
     function __construct(int $id, int $userid, string $name,  int $slot){

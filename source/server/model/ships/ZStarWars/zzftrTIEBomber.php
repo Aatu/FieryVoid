@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class zzftrTIEBomber extends FighterFlight{
     /*StarWars TIE Bomber... let's make it a Heavy fighter, it's very stocky...*/
     function __construct(int $id, int $userid, string $name,  int $slot){

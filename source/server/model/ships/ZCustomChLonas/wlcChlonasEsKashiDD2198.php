@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class wlcChlonasEsKashiDD2198 extends HeavyCombatVesselLeftRight{
     /*Ch'Lonas Es'Kashi destroyer, variant ISD 2198*/
     function __construct(int $id, int $userid, string $name,  int $slot){

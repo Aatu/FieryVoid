@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class LiberatorPulse extends LCV{
 	/*Deneth Liberator LCV, from Raiders-2*/ 
 

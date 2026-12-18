@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class ShipWarsphere extends BaseShip{
     /*Ipsha general:
      - remember about EM hardening!

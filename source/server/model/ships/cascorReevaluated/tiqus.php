@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class Tiqus extends FighterFlight{
 /*	
 Tiqus Attack fighter: CUSTOM Tiquincc variant for attack fighter role.

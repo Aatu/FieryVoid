@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class Vigilant1704HKAM extends BaseShip{
     /*Orieni Vigilant Combat Support Ship, variant ISD 1704 (WoCR)*/
     function __construct(int $id, int $userid, string $name,  int $slot){

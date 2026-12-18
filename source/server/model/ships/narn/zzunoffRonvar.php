@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class zzunoffRonvar extends HeavyCombatVessel{
 	/*Narn Ronvar Pulsar Destroyer, Showdowns-10 (unofficial)*/
     function __construct(int $id, int $userid, string $name,  int $slot){

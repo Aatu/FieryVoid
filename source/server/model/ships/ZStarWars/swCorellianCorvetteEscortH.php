@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class swCorellianCorvetteEscortH extends MediumShip{
 	/*anti-ship escort variant: additional turbolasers*/
     

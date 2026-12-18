@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class Watchtower extends SmallStarBaseFourSections{ 
 /*Base: outer side section arcs should only be 120° arcs*/
 	function __construct(int $id, int $userid, string $name,  int $slot){

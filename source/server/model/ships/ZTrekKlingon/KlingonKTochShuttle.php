@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class KlingonKTochShuttle extends FighterFlight{
     
     function __construct(int $id, int $userid, string $name,  int $slot){

@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class ShipBoltglobe extends HeavyCombatVesselLeftRight{ //technically a Capital ship with HCV hull arrangement
 	/*Variants-5; by fluff this ship has serious problems due to being overburdened and overpowered and overall unstable*/
     /*Ipsha general:

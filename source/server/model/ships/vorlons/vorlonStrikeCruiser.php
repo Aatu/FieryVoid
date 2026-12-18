@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class VorlonStrikeCruiser extends VorlonCapitalShip{
     //NOTE: Still in development
     function __construct(int $id, int $userid, string $name,  int $slot){

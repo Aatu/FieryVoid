@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class zzunoffTashkavaton extends BaseShip{
     /*unofficial - Tashkat with Grav Shifters replaced with Grav Cannons*/
     function __construct(int $id, int $userid, string $name,  int $slot){

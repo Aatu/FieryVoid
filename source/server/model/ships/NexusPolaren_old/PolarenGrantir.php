@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class PolarenGrantir extends MediumShipLeftRight{
 
     function __construct(int $id, int $userid, string $name,  int $slot){

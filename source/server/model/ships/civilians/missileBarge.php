@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class MissileBarge extends BaseShip{
     //I'm implimenting this one without a hit chart because we will need a subfunction to pass hits to primary for the cargo bay
     function __construct(int $id, int $userid, string $name,  int $slot){

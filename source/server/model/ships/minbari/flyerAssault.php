@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class FlyerAssault extends FighterFlight{
 	/*Minbari Assault Flyers*/
     

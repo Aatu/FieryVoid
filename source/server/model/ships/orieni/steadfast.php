@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class Steadfast extends MediumShip{
     /*Orieni Steadfast Escort Corvette, variant ISD 2007*/
     function __construct(int $id, int $userid, string $name,  int $slot){

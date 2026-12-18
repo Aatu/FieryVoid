@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class wlcChlonasForVoraScout extends BaseShipNoAft{
     /*Ch'Lonas For'Vora scout*/
 

@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class triadImp extends FighterFlight{
 
 	public bool $hyperplasmaMatrixImmune = false;

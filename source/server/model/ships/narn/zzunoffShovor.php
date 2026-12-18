@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class zzunoffShoVor extends MediumShip{
 	/*Narn Sho'Vor Escort Cutter; source: Showdowns-10*/
     

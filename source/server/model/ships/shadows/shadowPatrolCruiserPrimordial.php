@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class ShadowPatrolCruiserPrimordial extends MediumShip{
   /*Shadow Patrol Cruiser with Primordial and Additional Tendril upgrades*/
     

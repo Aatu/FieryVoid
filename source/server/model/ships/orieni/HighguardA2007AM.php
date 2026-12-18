@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class HighguardA2007AM extends OSAT
 {
 

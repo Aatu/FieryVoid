@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class HyperionIota extends BaseShip{
     /*ship designed by Richard Bax, brought to FV as a tournament prize*/
     function __construct(int $id, int $userid, string $name,  int $slot){

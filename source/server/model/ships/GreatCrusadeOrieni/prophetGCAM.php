@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class prophetGCAM extends BaseShip{
     /*Orieni Prophet Command Ship, Great Crusade*/
     function __construct(int $id, int $userid, string $name,  int $slot){

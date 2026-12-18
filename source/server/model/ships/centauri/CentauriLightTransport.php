@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class CentauriLightTransport extends LCV{
 	/*approximated as MCV, no EW restrictions*/
     function __construct(int $id, int $userid, string $name,  int $slot){

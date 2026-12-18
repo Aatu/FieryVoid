@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class zzftrUglyTYEWing extends FighterFlight{
     /*StarWars Tie Fighter Cockpit and Y-Wing Engine Ugly ...*/
 	/*some data match with Medium and some with Light fighter, that is intentional*/

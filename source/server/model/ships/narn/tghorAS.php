@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class tghorAS extends FighterFlight{
     /*T'Ghor Narn Assault Shuttle*/
     

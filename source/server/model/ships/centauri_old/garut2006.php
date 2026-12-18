@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class Garut2006 extends BaseShip{
 /*Wolfgang Lackner's ongoing campaign*/
 /*Centauri Garut Survey Ship, refit ISD 2006*/

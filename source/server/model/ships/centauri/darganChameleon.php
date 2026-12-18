@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /* The Dargan as it is meant to be flown: a Strike Cruiser whose ELINT array is a Chameleon Sensor
    Suite, able to disguise the ship as another Centauri vessel.
 

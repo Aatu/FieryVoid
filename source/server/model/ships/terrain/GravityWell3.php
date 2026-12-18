@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 //A strength 3 GRAVITY WELL - GravityWell (strength 1) is the base design, GRAVITY_WELL_PLAN.md R1.
 class GravityWell3 extends GravityWell{
 

@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class wlcChlonasTraVoraCL2169Rails extends BaseShipNoAft{
     /*Ch'Lonas Tra'Vora light cruiser, variant ISD 2169*/
 

@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class dewMineOoruleB extends Mine{
     
     function __construct(int $id, int $userid, string $name,  int $slot){

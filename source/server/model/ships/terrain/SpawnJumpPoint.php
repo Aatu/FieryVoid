@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /* JUMP_POINTS_PLAN.md STAGE 3 - THE VORTEX UNIT.
  *
  * A jump vortex projected into a hex by a ship's Jump Engine. It is spawned mid-game by

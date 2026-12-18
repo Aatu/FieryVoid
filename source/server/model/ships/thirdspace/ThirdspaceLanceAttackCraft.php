@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class ThirdspaceLanceAttackCraft extends LCV{ //Actually an LCV.
 
 	/*no EW restrictions*/

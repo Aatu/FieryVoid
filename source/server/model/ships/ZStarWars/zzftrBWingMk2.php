@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class zzftrbwingmk2 extends FighterFlight{
     /*StarWars B-Wing Mk2 (with autoblasters replacing lasers but also with heavy antiship laser*/
     function __construct(int $id, int $userid, string $name,  int $slot){

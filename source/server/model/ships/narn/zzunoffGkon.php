@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class zzunoffGkon extends BaseShip{
 	/*Narn G'Kon Cruiser, Showdowns-10 (unofficial)*/
     

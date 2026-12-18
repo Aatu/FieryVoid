@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class Brova1945 extends BaseShip{
     
     function __construct(int $id, int $userid, string $name,  int $slot){

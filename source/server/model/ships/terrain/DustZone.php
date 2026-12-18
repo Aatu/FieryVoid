@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /* The DUST ZONE's unit (DustZoneRule). The dust itself is the rule's hexes - the whole map, or one
    clump - and this unit exists only to own the DustCollision orders RammingAttack makes in Pre-Firing,
    because a fire order needs a shooter and a weapon. One per game, made by BuyingGamePhase::process

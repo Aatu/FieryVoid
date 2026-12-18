@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class HyachAlichiTal extends HeavyCombatVessel{
     public ?ShipSystem $HyachSpecialists = null;
     public bool $submarine = true;

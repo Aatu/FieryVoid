@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class swMonCalMC75 extends BaseShip{
   /*StarWars Mon Calamari MC75 Starcruiser*/
     

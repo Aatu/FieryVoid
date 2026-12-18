@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /* REINFORCEMENTS_PLAN.md STAGE 9 - THE INVISIBLE DOORWAY, FOR A DRIVE THAT DOES NOT TEAR ONE OPEN.
  *
  * A Shadow hull does not open a B5 vortex. It fades out - "boost the drive in Initial Orders,

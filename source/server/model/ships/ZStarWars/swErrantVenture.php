@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class swErrantVenture extends BaseShip{
   /*captured and downgraded StarWars Imperial I class Star Destroyer, unique*/
     

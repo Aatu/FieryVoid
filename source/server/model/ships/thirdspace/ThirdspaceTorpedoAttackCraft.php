@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class ThirdspaceTorpedoAttackCraft extends LCV{ //Actually an LCV.
 
 	/*no EW restrictions*/

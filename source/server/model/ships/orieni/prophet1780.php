@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class Prophet1780 extends BaseShip{
      /*Orieni Prophet Command Ship, variant ISD 1780 (WoCR)*/
     function __construct(int $id, int $userid, string $name,  int $slot){

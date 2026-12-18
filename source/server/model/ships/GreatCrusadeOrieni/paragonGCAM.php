@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class paragonGCAM extends BaseShip{
     /*Uniqe Paragon Strike Force Command Ship*/
     function __construct(int $id, int $userid, string $name,  int $slot){

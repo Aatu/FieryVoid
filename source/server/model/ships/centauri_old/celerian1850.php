@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class Celerian1850 extends BaseShip{
 /*Celerian Warcruiser, variant ISD 1850*/
     

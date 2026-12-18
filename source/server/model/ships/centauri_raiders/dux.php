@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class Dux extends BaseShip{
 /*Centauri Privateer Dux Jump Cruiser, from Variants-6*/
     

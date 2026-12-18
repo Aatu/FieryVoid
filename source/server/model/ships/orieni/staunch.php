@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class Staunch extends MediumShip{
     /*Orieni Staunch Strike Frigate, V6*/
     function __construct(int $id, int $userid, string $name,  int $slot){

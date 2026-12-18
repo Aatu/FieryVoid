@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class hkBlazingStarGC extends FighterFlight{
     /*Orieni Hunter-Killer - remotely controlled suicide fighter*/
     

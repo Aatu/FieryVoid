@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class zzftrSkipray extends FighterFlight{
     function __construct(int $id, int $userid, string $name,  int $slot){
         parent::__construct($id, $userid, $name,  $slot);

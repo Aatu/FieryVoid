@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /* Dust Clouds: a Dust Field spread over several hexes - three, five or seven, the most being one hex and
    the six around it. Create Game's random Dust mixes them in as the random Asteroids mix in their 2- and
    3-hex units (BuyingGamePhase::addDustAndMeteors); CREATE_GAME_GAMELOBBY_REDESIGN_PLAN.md §12.12.

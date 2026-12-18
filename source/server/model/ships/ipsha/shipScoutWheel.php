@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class ShipScoutWheel extends BaseShip{
 	/*Showdowns-7*/
     /*Ipsha general:

@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 //A Dust Cloud of five hexes: its centre and four of the six around it. See DustCloudThreeHex.
 class DustCloudFiveHex extends DustField {
 

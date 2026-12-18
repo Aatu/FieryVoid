@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class Navask2002 extends HeavyCombatVessel{
     
     function __construct(int $id, int $userid, string $name,  int $slot){

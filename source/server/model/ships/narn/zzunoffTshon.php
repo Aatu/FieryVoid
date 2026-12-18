@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class zzunoffTShon extends BaseShip{
     	/*Narn T'Shon Early Explorer, Showdowns-10 (unofficial)*/
 

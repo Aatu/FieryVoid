@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class HurrmissileOSAT2220AM extends OSAT
 {
 

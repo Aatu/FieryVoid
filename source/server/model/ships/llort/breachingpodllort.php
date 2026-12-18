@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class breachingpodllort extends FighterFlight{
     /*Leteerum Llort Assault Shuttle*/
     

@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class HermesOldFastAlpha extends HeavyCombatVessel{
 	//Richard Bax design - its presence explains A LOT of strange things about Hermes Priority Transport!
     

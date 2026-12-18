@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class DrakhMobileDefensePlatform extends MediumShip{
 	/*Drakh OSAT-equivalent*/
 	/*approximated as MCV, no EW restrictions*/

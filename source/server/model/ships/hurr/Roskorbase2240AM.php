@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class Roskorbase2240AM extends SmallStarBaseFourSections
 {
 

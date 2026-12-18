@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class MeteorSwarm extends Terrain {
     public bool $isMeteoroid = true;
     public string $terrainCollisionType = 'MeteoroidCollision';

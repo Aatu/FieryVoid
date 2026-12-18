@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 class ArtemisAlpha_early extends HeavyCombatVessel{
     

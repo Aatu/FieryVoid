@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class ShipRhombusEscort extends HeavyCombatVesselLeftRight{ 
 	/*unofficial ship - from The Great Machine*/
     /*Ipsha general:

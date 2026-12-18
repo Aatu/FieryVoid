@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class LegionAugustus extends LCV{
 	/*Raider Gunboat LCV variant, from Showdowns 3*/
     function __construct(int $id, int $userid, string $name,  int $slot){

@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class lakritAS extends FighterFlight{
     /*Centauri Larisi Assault Shuttles*/
     

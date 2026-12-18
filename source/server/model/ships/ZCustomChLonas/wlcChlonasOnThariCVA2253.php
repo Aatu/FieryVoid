@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class wlcChlonasOnThariCVA2253 extends BaseShipNoFwd{
     /*Ch'Lonas On'Thari Attack Carrier, 2253 refit*/
     function __construct(int $id, int $userid, string $name,  int $slot){

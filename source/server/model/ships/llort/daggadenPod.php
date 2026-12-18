@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class DaggadenPod extends LCV{
 	/*Llort Daggaden LCV*/
 	/*approximated as MCV, no EW restrictions*/

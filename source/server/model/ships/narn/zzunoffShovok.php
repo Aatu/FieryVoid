@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class zzunoffShovok extends MediumShip{
 	/*Narn Sho'Vok Attack Cutter; source: Showdowns-10*/
     

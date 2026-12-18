@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class zzunoffShovorbolt extends MediumShip{
 	/*Narn Sho'Vor Bolt Cutter; variant for Wolfgang's campaign*/
     

@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class BrixadiiPursuitFrigate2108 extends MediumShip{
     
     function __construct(int $id, int $userid, string $name,  int $slot){

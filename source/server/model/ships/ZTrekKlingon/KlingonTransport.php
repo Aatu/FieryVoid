@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class KlingonTransport extends LCV{
 
     function __construct(int $id, int $userid, string $name,  int $slot){

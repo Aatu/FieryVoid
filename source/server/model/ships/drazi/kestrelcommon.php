@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class KestrelCommon extends MediumShip{
 /*Kestrel Leader became Kestrel class, so this has to be differentiated somehow ;)*/
     

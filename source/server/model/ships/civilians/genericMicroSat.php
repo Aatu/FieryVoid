@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class genericMicroSat extends MicroSAT{
 	/*completely unofficial, my own take on how commercially available show-era MicroSAT might look like (its arguable that such units would be fielded by corporations with spaceborne assets)*/
     function __construct(int $id, int $userid, string $name,  int $slot){

@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class TakalaAS extends FighterFlight{
 	/*Brakiri Takala Assault Shuttles, Kabrik Police Ship*/
     

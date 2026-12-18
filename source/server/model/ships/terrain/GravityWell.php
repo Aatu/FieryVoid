@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /* A GRAVITY WELL - GRAVITY_WELL_PLAN.md. One hex of a gravity source (a black hole, a planet's edge): after
    movement every unit on the map is pulled towards it (GravityWells::resolvePull), and any unit that enters its
    hex is destroyed (GravityWellRammingAttack). Enormous, so it blocks line of sight like any Enormous unit.

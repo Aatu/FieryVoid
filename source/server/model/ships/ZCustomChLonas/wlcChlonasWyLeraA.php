@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class wlcChlonasWyLeraA extends OSAT{
     /*Ch'Lonas Wy'Lera A OSAT*/
     function __construct(int $id, int $userid, string $name,  int $slot){

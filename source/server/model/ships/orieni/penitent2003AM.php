@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class penitent2003AM extends SmallStarBaseFourSections{
 		function __construct(int $id, int $userid, string $name,  int $slot){
 		parent::__construct($id, $userid, $name,  $slot);

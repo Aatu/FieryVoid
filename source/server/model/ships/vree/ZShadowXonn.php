@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class ZShadowXonn extends VreeCapital{
   /*custom ship, put into FV as a prize for tournament winner (LordBolton/MrMordensGhost) */
 

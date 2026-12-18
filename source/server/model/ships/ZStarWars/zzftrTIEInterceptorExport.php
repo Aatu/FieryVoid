@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class zzftrTIEInterceptorExport extends FighterFlight{
     /*StarWars weakened TIE Interceptor...*/
     function __construct(int $id, int $userid, string $name,  int $slot){

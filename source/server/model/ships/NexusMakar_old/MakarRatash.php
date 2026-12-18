@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class MakarRatash extends MediumShip{
 
     function __construct(int $id, int $userid, string $name,  int $slot){

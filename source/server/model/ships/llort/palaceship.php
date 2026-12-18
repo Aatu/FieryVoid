@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class PalaceShip extends BaseShip{
 /*Wolfgang Lackner's ongoing campaign*/
 /*MiMaTau Palace Ship, refit ISD 2255*/

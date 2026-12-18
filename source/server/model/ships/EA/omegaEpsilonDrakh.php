@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /*
 Shadow Omega as rendered by Marcin Sawicki - assuming it was a conversion of standard Omega using technology received from Shadows, and that SHadows didn't give their very best to the EA.
 My Shadow Omega got:

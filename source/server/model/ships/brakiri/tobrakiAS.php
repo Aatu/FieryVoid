@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class TobrakiAS extends FighterFlight{
 	/*Brakiri Tobraki Assault Shuttles, Ships of the Fleet*/
     

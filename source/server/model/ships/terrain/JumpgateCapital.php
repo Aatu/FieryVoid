@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /* THE FIXED JUMP GATE - the official AoG unit, and the ONLY gate JUMP_GATES_PLAN.md covers.
  *
  * ⚠️ JumpgateNew (terrain) and the civilian Jumpgate also mount a JumpEngine and will turn up in

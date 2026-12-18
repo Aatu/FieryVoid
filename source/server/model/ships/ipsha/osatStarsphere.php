@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class OsatStarsphere extends OSAT{
 	/*Showdowns-7 unit*/
     /*Ipsha general:

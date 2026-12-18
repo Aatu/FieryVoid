@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class Devout2003 extends MediumShip{
     /*Orieni Devout Escort Frigate, variant ISD 2003; source: WoCR*/
     function __construct(int $id, int $userid, string $name,  int $slot){

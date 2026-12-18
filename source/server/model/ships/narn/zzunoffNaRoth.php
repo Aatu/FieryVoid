@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class zzunoffNaRoth extends MediumShip{
 	/*Narn Na'Roth Armored Lander; source: Showdowns-10*/
     

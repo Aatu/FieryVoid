@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class wlcChlonasMerTanCRV2230 extends MediumShip{
     /*Ch'Lonas Mer'Tan corvette, variant ISD 2230*/
     function __construct(int $id, int $userid, string $name,  int $slot){

@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class DalithornAssaultPinnace extends FighterFlight{
     
     function __construct(int $id, int $userid, string $name,  int $slot){

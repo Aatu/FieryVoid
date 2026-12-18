@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class QomYominTalRenHK extends FighterFlight{
     /*Makar Hunter-Killer - remotely controlled suicide fighter*/
     

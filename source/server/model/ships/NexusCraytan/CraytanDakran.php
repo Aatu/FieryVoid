@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class CraytanDakran extends BaseShip{
     
     function __construct(int $id, int $userid, string $name,  int $slot){
