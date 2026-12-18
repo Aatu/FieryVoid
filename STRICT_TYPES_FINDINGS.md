@@ -543,3 +543,40 @@ Where the value comes from, as far as the callers show; not fixed. The int|strin
   reads 1,488 declarations, unknown receiver + untyped call 956, unknown locals 696, fireControl's by-ref argument
   at Enhancements.php:4444 596). Next lever: evidence for never-run code (record games that reach it, or let the
   static rule infer an own method's return from its body when it has no evidence).
+
+## Batch 23: static return inference, hand-judged blocker sites
+
+- Re-collect (/tmp/fvtypes23): same evidence as batch 22 (9,714 functions, 11,763 properties, 64,885 write sites).
+- Lever 2, static return inference (README batch 23, StAssign::certainKinds): a method with no evidence gets a return
+  type when every `return` is certain from the code (literals, casts, comparisons, `new X`, `$this`, constants, typed
+  params the body never writes, typed `$this->prop`, `$this`/self/parent/own-function calls whose every runnable
+  implementation has a native return type, built-ins with a declared return type, and arithmetic / ternary / coalesce /
+  match over certain parts). Locals, array reads, other receivers: uncertain, untyped. Overrides by retPlan's rules as
+  before. 729 on the first run, then chains (a written type makes its callers certain) to 0; 757 return types net.
+  Mostly bool (262), int (150), int|float (105), array (68), string (42). check.php's "proven by code" uses the same
+  inference, so `--check --unevidenced` keeps them (740 of 748 unevidenced non-void types proven). Params untouched.
+- Lever 1, SITE_HINTS (assign.php, "file:line:prop" => recv / kinds / keep + why; apply.php warns on stale keys).
+  27 hints over 8 sites/groups:
+  - ShipClasses.php:1191 `$disguised->name`: recv null (the stdClass from stripForJson). Unblocked `$name` (863 decl.).
+  - BoostDecider.php:231, 11 props: keep (same-named copy from AIView::boosted(), a clone of the same weapon).
+  - Enhancements.php:4444 fireControl by-ref: keep (sysEnhBumpFireControl rewrites array elements in place).
+  - customTrek.php:3461/4945, supportWeapons.php:847 `$loadingtime`: kinds int|float|null (WeaponLoading's typed
+    property). The family became int|float|null; the strip + re-apply that followed widened getLoadingTime /
+    normalload (one round, then `--check` 0).
+  - AIView.php:1544 list() restore of range / rangeArray / hextarget / hextargetArray: keep.
+  - customNexus.php:3608-3610, 4296-4297, customBSG.php:39-40 (constructor `$nrOfShots`, int default, callers pass int
+    literals): int. baseSystems.php:17583 (`min(int, int|float)`): int|float.
+  Result: 2,111 properties typed (untyped declarations in the blocker report 3,599 -> 1,488).
+- Gates: five suites green, ai-driver 0 not ok, `php -l` clean, `--check` 0 (evidence and static rule), touchcheck 0
+  over 1,892 targets, static ship generation (to /tmp) 92 files, no warnings.
+- Smoke (48 games, 994000+): 0 typing errors. One game stuck on an original bug, not typing (the line is unchanged by
+  the conversion): NexusLightChargeCannon::getSystemArmourBase (customNexus.php:7894) returns the undefined `$armor`
+  for an EM-resistant target (an EnergyDrainingMine hit); should probably return the parent's armour. Left as is.
+- Counts: params 5,922 -> 5,922 (78.9%), returns 1,841 -> 1,084 (85.1% -> 91.2%), properties 3,861 -> 1,750
+  (72.6% -> 87.6%).
+- Next blockers (ST_BLOCKERS): `$fireControl` (596 decl.) is a real conflict, not a site: Ammo's constructor takes
+  int|float|array|null into the family (ammo.php:32), the batch-20 `$damage` pattern (a rename would fix it);
+  plasma.php:2100 `$guns` compound op on unknown (83); `$shots` firing.php:199 / gravitic.php:1611 (64);
+  AIView.php:3009 foreach target (63); `$defaultShots` int|float sites (customSW 130/206/330, pulse 29, gravitic 56:
+  the family would need int|float, 51); InterceptModel.php:177 (50). Params (78.9%) are the far lever left: 2,613
+  never-ran methods stay untyped by policy.
