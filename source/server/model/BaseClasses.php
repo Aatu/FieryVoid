@@ -9,7 +9,7 @@ class WeaponLoading
     public int|float|null $loadingtime = null;
     public ?int $firingmode = null;
     
-    public function __construct(int|float|string $loading, int|string|null $extrashots, int|string|null $loadedammo, int|float|string|null $overloading, int|float|string|null $loadingtime = 0, int|string|null $firingmode = 1)
+    public function __construct(int|float|string|null $loading, int|string|null $extrashots, int|string|null $loadedammo, int|float|string|null $overloading, int|float|string|null $loadingtime = 0, int|string|null $firingmode = 1)
     {
         $this->loading = (int)$loading;
         $this->extrashots = (int)$extrashots;
