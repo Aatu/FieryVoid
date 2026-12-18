@@ -4,7 +4,10 @@
 error_reporting(E_ALL);
 ini_set('display_errors', 'stderr');
 
-define('SNAPSHOT_ROOT', dirname(__DIR__, 3));
+/* The server code under test: this checkout, or (FV_SNAPSHOT_ROOT) another tree with the same source/ layout, e.g. the
+   pre-typing copy tools/strict-types/base.sh extracts, to record or cross-check snapshots against the original code.
+   The fixtures stay in this checkout's tests/. */
+define('SNAPSHOT_ROOT', getenv('FV_SNAPSHOT_ROOT') ?: dirname(__DIR__, 3));
 require_once SNAPSHOT_ROOT . '/source/autoload.php';
 require_once SNAPSHOT_ROOT . '/source/server/lib/AssetLoader.php';
 require_once SNAPSHOT_ROOT . '/source/server/varconfig.php';
