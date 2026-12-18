@@ -1074,7 +1074,7 @@ class PowerDecider
        not destroyed draws its need from it; a Plasma Battery's charge is already in the reactor's outputMod in Initial Orders
        (Reactor::effectCriticals). Negative = the deficit the page will not let a player commit. Not ported (no ready faction has
        them): the jump engines' abduction / vortex draws (Walkers, Vorlons) and the officers' reactor bonuses. */
-    public static function balance(BaseShip $ship, int $turn): int
+    public static function balance(BaseShip $ship, int $turn): int|float
     {
         if (!empty($ship->base)) {
             /* G3 (plan 10.10 "G3 - bases and OSATs"): getReactorPower's base branch - the page asks ship.base only. A reactor per

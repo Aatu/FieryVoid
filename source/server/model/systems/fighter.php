@@ -371,7 +371,7 @@ public function setSystemDataWindow(int $turn): void{
 		return $loc["armour"];
     }
 	
-	public function getArmourAdaptive(BaseShip $target, BaseShip $shooter, string $dmgClass, array|OffsetCoordinate|null $pos=null): int{ //gets adaptive part of armour
+	public function getArmourAdaptive(BaseShip $target, BaseShip $shooter, string $dmgClass, array|OffsetCoordinate|null $pos=null): int|string{ //gets adaptive part of armour
 		$armour = 0;
 		$AAController = $this->getAdaptiveArmorController(); //AA subsystem of fighter, not of fighter flight
 		if($AAController){

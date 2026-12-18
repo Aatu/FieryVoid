@@ -440,3 +440,24 @@ Where the value comes from, as far as the callers show; not fixed. The int|strin
   (DamageEntry::$damage carries `array` from it).
 - A re-apply wrote only the known $tohitPenalty / $damagePenalty oscillators (reverted). Counts unchanged: params
   5,924, returns 1,840, properties 3,893.
+
+## Batch 18: AI-vs-AI smoke test on the strict tree
+
+- tools/strict-types/smoke.php / smoke.sh: new games named `smoke-<run>-<n> A vs B` made through Manager::createGame,
+  takeSlot, the lobby buy (FleetComposer, else a random catalogue pick; officers / enhancements on odd games), every 3rd
+  game a CPU seat (autoComposeCpuSlot + AIDriver::run), rules rotated (nebula, gravity well, asteroids, EM storm, moons,
+  dust, terrain drift, simultaneous movement, desperate, friendly fire), levels easy / normal / hard, to Initial Orders
+  of turn 5-7. Every Throwable, error reply and Debug::error line is kept per game; `report` groups them.
+  `sh tools/strict-types/smoke.sh 0 48 16 /tmp/fvsmoke` (FV_SMOKE_SUBDIR for a worktree). Needs apc.enable_cli=1
+  (without APCu getTacGamedataJSON answers GENERATING and never advances).
+- ~240 games over 4 runs (games 990013-990224), all 88 catalogue factions. Typing bugs found (base tree untyped, so all ours):
+  DBManager.php mysqli::real_escape_string(int) on every fire-order insert (the tape's userland connection hid it from
+  every suite) -> DBManager.php coercive again; PlayerSlot $playerid / $playername null for an empty lobby slot (createGame
+  failed); BaseShip::$pointCostEnh2 float; DamageEntry $shields float; WeaponLoading $loading null; Mathlib::isInArc
+  float arcs; Officers $rolled float (laser, religious, surge, ion, graviton); TrekShieldProjection(+Kelly)::getUsedCapacity,
+  Hazards::board / chanceOn, EWDecider::fleetOffence, PowerDecider::balance float returns; Fighter::getArmourAdaptive
+  string return (as ShipSystem's); Dice::d(91.0) from ShipClasses hit charts -> d takes int|float, dice.php coercive.
+- Not typing (pre-existing): Manager's `catch(exception)` misses Error, so a TypeError skips the rollback and the player
+  submit lock (later submits: "Failed to get player lock"; in one process, "Unrecognized phase '4'" after a broken Firing).
+  array_diff(-1, [...]) at Manager.php:2635 when activeship is an array and the game's is an int (smoke input; fails on
+  the base tree too, an internal function's array parameter).
