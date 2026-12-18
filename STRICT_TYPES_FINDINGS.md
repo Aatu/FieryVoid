@@ -615,3 +615,4 @@ Where the value comes from, as far as the callers show; not fixed. The int|strin
   AIView.php:3009 63, weapon.php:3696 `$shots` 61, `$defaultShots` int|float 51) are still open. Params: 2,333 never-ran
   params have an uncertain argument at some site (locals, array reads, other receivers): widening certainKinds to
   locals with one certain assignment would be the next lever; 848 are constructors/magic (left by design).
+- Second smoke round (48 games, 995048+): 0 typing errors (8 stayed in the lobby, 39 active, 1 finished).
