@@ -141,7 +141,7 @@ class Manager{
             self::$dbManager->deleteGames($ids);
                 
             self::$dbManager->endTransaction(false);
-        }catch(exception $e) {
+        }catch(\Throwable $e) {
             if (self::$dbManager !== null) self::$dbManager->endTransaction(true);
             throw $e;
         }
@@ -443,7 +443,7 @@ class Manager{
             self::$dbManager->endTransaction(false);
             return $gameid;
         }
-        catch(exception $e) {
+        catch(\Throwable $e) {
             if (self::$dbManager !== null) self::$dbManager->endTransaction(true);
             throw $e;
         }
@@ -875,7 +875,7 @@ class Manager{
             }
             self::$dbManager->endTransaction(false);          
             return $gamedata;
-        }catch(exception $e) {
+        }catch(\Throwable $e) {
             if (self::$dbManager !== null) self::$dbManager->endTransaction(true);
             $logid = Debug::error($e);
             return json_encode([
@@ -1178,7 +1178,7 @@ class Manager{
                     'success' => true
                 ]);
 
-            } catch (Exception $e) {
+            } catch (\Throwable $e) {
                 if (self::$dbManager !== null) self::$dbManager->endTransaction(true);
                 $logid = Debug::error($e);
                 return json_encode([
@@ -1200,7 +1200,7 @@ class Manager{
             self::$dbManager->endTransaction(false);
             return $fleets;
 
-        } catch (Exception $e) {
+        } catch (\Throwable $e) {
             if (self::$dbManager !== null) self::$dbManager->endTransaction(true);
             $logid = Debug::error($e);
             return [];
@@ -1449,7 +1449,7 @@ class Manager{
                 Debug::error($e);
             }
 
-        } catch (Exception $e) {
+        } catch (\Throwable $e) {
             if (self::$dbManager !== null) self::$dbManager->endTransaction(true);
             Debug::error($e);
             return []; // safe fallback
@@ -2676,7 +2676,7 @@ class Manager{
             //Debug::log("SUBMITTING GAMEDATA - GAME: $gameid Time: " . ($endtime - $starttime) . " seconds.");
             return '{}';
 
-        }catch(exception $e) {
+        }catch(\Throwable $e) {
             if (self::$dbManager !== null) self::$dbManager->endTransaction(true);
             if (self::$dbManager !== null) self::$dbManager->releasePlayerSubmitLock($gameid, $userid);
             if (class_exists('DiscordNotifier')) DiscordNotifier::clear();   // rolled-back state must not ping
@@ -2870,7 +2870,7 @@ class Manager{
             self::$dbManager->endTransaction(false);
             self::$dbManager->releaseGameSubmitLock($gameid);
         }
-        catch(Exception $e)
+        catch(\Throwable $e)
         {
             if (self::$dbManager !== null) self::$dbManager->endTransaction(true);
             self::$dbManager->releaseGameSubmitLock($gameid);
@@ -2965,7 +2965,7 @@ class Manager{
             // by definition, and excluded as the triggering user.
             if (class_exists('DiscordNotifier')) DiscordNotifier::flush(self::$dbManager, $gamedata, $playerid);
         }
-        catch(Exception $e)
+        catch(\Throwable $e)
         {
             if (self::$dbManager !== null) self::$dbManager->endTransaction(true);
             if (self::$dbManager !== null) self::$dbManager->releaseGameSubmitLock($gameid);
