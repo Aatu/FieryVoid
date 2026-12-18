@@ -143,7 +143,7 @@ class LimpetBoreDecider
     }
 
     //The Limpet's chance once the target's interceptors have had their say, this turn's other launches at it counted (InterceptModel).
-    private static function landing(InterceptModel $model, array $launcher, BaseShip $enemy, array $shot, array $volley): int
+    private static function landing(InterceptModel $model, array $launcher, BaseShip $enemy, array $shot, array $volley): int|float
     {
         $entries = $volley;
         $entries[] = array('unit' => $launcher['unit'], 'weapon' => $launcher['weapon'], 'shot' => $shot, 'ballistic' => true);

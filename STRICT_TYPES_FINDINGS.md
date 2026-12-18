@@ -616,3 +616,38 @@ Where the value comes from, as far as the callers show; not fixed. The int|strin
   params have an uncertain argument at some site (locals, array reads, other receivers): widening certainKinds to
   locals with one certain assignment would be the next lever; 848 are constructors/magic (left by design).
 - Second smoke round (48 games, 995048+): 0 typing errors (8 stayed in the lobby, 39 active, 1 finished).
+
+## Batch 25: certain locals, anchored SITE_HINTS, the batch-23 blocker sites
+
+- Re-collect (/tmp/fvtypes25): same evidence as batch 24 (9,714 functions, 11,763 properties, 64,885 write sites).
+- Task 1, certain locals (README "Batch 25", StAssign::certainLocal): a local whose first top-level mention is a certain
+  plain assignment and whose every write is certain now counts as certain in certainKinds (return and parameter
+  inference). Apply runs to 0 (5 runs): 191 params (129, 51, 5, 4, 2) and 277 returns (261, 12, 3, 1). `--check` 0,
+  touchcheck 0 straight away.
+- Task 2, SITE_HINTS keyed by `file|Class::method|prop#n` (nth write of the property in the method) with an
+  informational `'line'`: a moved site still matches (noted), a key that matches nothing is listed as stale. The 29
+  batch-23/24 hints were converted by a run printing old key => new key (`ST_HINT_KEYS=1`); the same run with and
+  without the change wrote the same types.
+- Task 3, blocker sites (11 hints): HyperplasmaCutter `$guns++` after `= 0` (int); meteor defence `$fire->shots = $guns`
+  (FireOrder, int from the by-ref `max(1, (int)..)`) and HypergravitonBlaster's transfer order `max(1, $attempts)`
+  (FireOrder, int); Weapon::changeFiringMode `$shots = $shotsArray[$i]` (keep: `$shotsArray` is never written, the line
+  never runs); AIView::simulateGroup's list() restore (fireOrders, isCombined, alreadyConsidered, doNotIntercept) and
+  InterceptModel::allocate's hextarget / hextargetArray restore (keep: the values read from the same properties);
+  NexusFighterArray `$damagebonus` (int; no ship builds it).
+- `$defaultShots` and `$normalload` were a tool bug, not sites: the property evidence join skipped writes through
+  `$this` in a subclass that only inherits the property (evidence is keyed by the declaring class), so their int|float
+  kinds blocked the family instead of joining it. Fixed (`ST_NO_DECL_JOIN=1` for the old behaviour). Together with the
+  hints: 397 property declarations on the first run, then 11 returns; one strip + re-apply round (3 static failures:
+  ChromaticPulseDriver::getChargeLevel, MediumLightningArray::getDischargePool, 2 params) to `--check` 0.
+- Gates: five suites green, ai-driver 0 not ok, `php -l` clean, `--check` 0, touchcheck 0 over 1,892 targets, static
+  ship generation (to /tmp) 92 files, no warnings.
+- Smoke (48 games, 996000+): 1 typing error, older than this batch: LimpetBoreDecider::landing `int` (evidence) returned
+  `max(0, (int)chance - totalIntercept)`, a float (FireOrder::$totalIntercept is int|float). Now int|float by hand, on
+  ST_SKIP. Plus the known original NexusLightChargeCannon `$armor` bug (batch 23), which stalled one game. 7 games stayed
+  in the lobby, 41 active.
+- Counts: params 5,024 -> 4,833 untyped (82.1% -> 82.8% typed), returns 1,084 -> 796 (91.2% -> 93.6%), properties
+  1,139 -> 722 (91.9% -> 94.9%).
+- To 95%: properties 19 (`ShipSystem::$ammunition`, 45 declarations, blocked by locals of unknown kind at
+  firing.php:2923, weapon.php:3600 and the customNexus/customTrek constructors, would do it alone; `$firingMode` 128 is
+  5 kinds); returns 179; params 3,432 (2,130 never-ran params still have an uncertain argument at some site: array
+  reads and other receivers' properties / untyped calls; 848 constructors/magic by design; 391 named in strings).

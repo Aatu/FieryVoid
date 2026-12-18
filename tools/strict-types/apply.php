@@ -75,6 +75,7 @@ const ST_SKIP = [
     'baseship::dogethitsectionpos' => [0], // smoke batch 20: an AoE shot at a flight passes an OffsetCoordinate (Fighter::getArmourBase), never in the evidence; typed by hand
     'weaponloading::__construct' => [0], // smoke batch 19: getTurnsloaded() null in real games, never in the evidence; typed by hand (a strip leaves it untyped)
     'rammingattack::getterrainhexesat' => [2],
+    'limpetboredecider::landing' => 'all', // smoke batch 25: $row['order']->totalIntercept (int|float) subtracted from an int chance; int|float by hand
     'aiview::flag' => 'all', // smoke batch 24: returns any weapon property (a string flightExclusiveGroup); mixed by hand
     'shield::getcapacityagainstshooter' => [1], // touch tests batch 21: TrekShieldProjection(Kelly) pass a null shooter; ?BaseShip by hand
     'movement::rowfield' => [0], // touch tests batch 21: MoveLock::sameOrder passes an array row (the body has an is_array branch); by hand

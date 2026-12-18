@@ -159,3 +159,19 @@ files (line numbers kept). Strict files that the evidence now contradicts are li
 - Repeat the apply run until it writes 0 (a typed parameter makes its callees' arguments certain); then `--check`,
   strip + re-apply while it is not 0, and touchcheck. `ST_NO_PARAM_INFER=1` turns it off; `ST_PARAM_INFER_LIST=<file>`
   lists the inferred ones; the skip reasons are printed per run.
+
+## Batch 25: certain locals, anchored SITE_HINTS, the declaring-class join
+
+- StAssign::certainLocal (used by certainKinds, so by return and parameter inference): a local is certain when the
+  first top-level statement of the function that mentions it is a plain `$x = <certain, without $x>;` (defined on every
+  path to a later use) and every write is certain: `=`, compound ops over int/float, `.=`, `??=`, ++/--, element writes
+  on an array, a foreach value over a literal array, list() from a literal array; kinds unioned to a fixed point.
+  Uncertain: `=&` either way, foreach by reference or as key, by-reference arguments (own by-ref positions, built-ins
+  except the in-place array ones such as sort / array_push on an array), a closure's `use (&$x)`, `$$`, extract /
+  compact / get_defined_vars / parse_str, global / static / unset / catch, goto. `ST_NO_LOCALS=1` turns it off.
+- SITE_HINTS keys are `file|Class::method|prop#n` (`::fn` for functions, `{main}` at file level; n = the nth write
+  of that property in the method, source order), with an informational `'line'`; a moved site is noted, a key that
+  matches nothing is listed as stale. `ST_HINT_KEYS=1` prints every write site's key.
+- The property evidence join: a write through `$this` in a subclass that only inherits the property now joins the
+  declaring class's evidence (evidence is keyed by declaring class; before, such writes never joined and their kinds
+  blocked the family). `ST_NO_DECL_JOIN=1` turns it off.
