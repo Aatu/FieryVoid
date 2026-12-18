@@ -7,7 +7,7 @@
 		public int|float|null $maxhealth = null;
 		public ?int $powerReq = null;
 		public $output;
-		public $name;
+		public ?string $name = null;
 		public int|string|null $displayName = null;
 		public array $damage = array();
 		public int|float $outputMod = 0;

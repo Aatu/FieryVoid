@@ -1,7 +1,7 @@
 <?php declare(strict_types=1);
 
 class AmmoDirectWeapon extends Weapon{        
-	public $name = "AmmoDirectWeapon";
+	public ?string $name = "AmmoDirectWeapon";
 	public int|string|null $displayName = 'SOMEONE DID NOT OVERLOAD TEMPLATE WEAPON FULLY!'; //should never be shown ;)   
 			
 	public bool $checkAmmoMagazine = true;
@@ -36,7 +36,7 @@ class AmmoDirectWeapon extends Weapon{
     public bool $noOverkill = false; 
     protected array $noOverkillArray = array();	
 //Adding Pulse variables
-	public $maxpulses = 0;    
+	public int|float $maxpulses = 0;    
 	public array $maxpulsesArray = array();
     public int|float $grouping = 0;
     public array $groupingArray = array();		   		  
@@ -273,13 +273,13 @@ class AmmoDirectWeapon extends Weapon{
 
 
 class AmmoHeavyRailGun extends AmmoDirectWeapon{
-	public $name = "AmmoHeavyRailGun";
+	public ?string $name = "AmmoHeavyRailGun";
     public int|string|null $displayName = "Heavy Railgun";
     public ?string $iconPath = "HeavyRailgun.png";    
     public array $animationColor = array(250, 250, 190);
 	
     public int $priority = 9;
-    public $loadingtime = 4;
+    public int|float|null $loadingtime = 4;
 
     public int|float $rangePenalty = 0.33;
 	protected array $basicFC = array(-3, 2, 2); // fighters, <mediums, <capitals
@@ -316,13 +316,13 @@ class AmmoHeavyRailGun extends AmmoDirectWeapon{
 } //endof class AmmoHeavyRailGun
 
 class AmmoMediumRailGun extends AmmoDirectWeapon{
-	public $name = "AmmoMediumRailGun";
+	public ?string $name = "AmmoMediumRailGun";
     public int|string|null $displayName = "Medium Railgun";
     public ?string $iconPath = "Railgun.png";    
     public array $animationColor = array(250, 250, 190);
     	
     public int $priority = 9;
-    public $loadingtime = 3;
+    public int|float|null $loadingtime = 3;
 
     public int|float $rangePenalty = 0.5;
 	protected array $basicFC = array(-3, 2, 2); // fighters, <mediums, <capitals
@@ -358,13 +358,13 @@ class AmmoMediumRailGun extends AmmoDirectWeapon{
 } //endof class AmmoMediumRailGun
 
 class AmmoLightRailGun extends AmmoDirectWeapon{
-	public $name = "AmmoLightRailGun";
+	public ?string $name = "AmmoLightRailGun";
     public int|string|null $displayName = "Light Railgun";
     public ?string $iconPath = "LightRailgun.png";    
     public array $animationColor = array(250, 250, 190);	
     
     public int $priority = 5;
-    public $loadingtime = 2;
+    public int|float|null $loadingtime = 2;
 
     public int|float $rangePenalty = 1;
 	protected array $basicFC = array(3, 2, 0); // fighters, <mediums, <capitals
@@ -403,7 +403,7 @@ class AmmoLightRailGun extends AmmoDirectWeapon{
 //Ammunition Types for Direct Fire Weapons below
 //ammunition for AmmoMagazine - template; using template assures that all variables are filled even if a particular missile does not need them
 class AmmoTemplateDirectWeapons{	
-	public $name = 'AmmoTemplateDirectWeapons';
+	public string $name = 'AmmoTemplateDirectWeapons';
 	public ?string $displayName = 'SOMEONE DID NOT OVERLOAD TEMPLATE FULLY!'; //should never be shown ;)
 	public string $modeName = 'Template';
 	public int $size = 1; //how many store slots are required for a single round
@@ -462,7 +462,7 @@ class AmmoTemplateDirectWeapons{
 
 //Basic Ammo for Heavy Railgun
 class AmmoHShellBasic extends AmmoTemplateDirectWeapons{	
-	public $name = 'AmmoHShellBasic';
+	public string $name = 'AmmoHShellBasic';
 	public ?string $displayName = 'Basic Heavy Shell'; //should never be shown ;)
 	public string $modeName = 'Basic Heavy Shell';
 	public int $size = 1; //how many store slots are required for a single round
@@ -497,7 +497,7 @@ class AmmoHShellBasic extends AmmoTemplateDirectWeapons{
 
 //Basic Ammo for Medium Railgun
 class AmmoMShellBasic extends AmmoTemplateDirectWeapons{	
-	public $name = 'AmmoMShellBasic';
+	public string $name = 'AmmoMShellBasic';
 	public ?string $displayName = 'Basic Medium Shell'; //should never be shown ;)
 	public string $modeName = 'Basic Medium Shell';
 	public int $size = 1; //how many store slots are required for a single round
@@ -532,7 +532,7 @@ class AmmoMShellBasic extends AmmoTemplateDirectWeapons{
 
 //Basic Ammo for Light Railgun
 class AmmoLShellBasic extends AmmoTemplateDirectWeapons{	
-	public $name = 'AmmoLShellBasic';
+	public string $name = 'AmmoLShellBasic';
 	public ?string $displayName = 'Basic Light Shell'; //should never be shown ;)
 	public string $modeName = 'Basic Light Shell';
 	public int $size = 1; //how many store slots are required for a single round
@@ -567,7 +567,7 @@ class AmmoLShellBasic extends AmmoTemplateDirectWeapons{
 
 //Flash Ammo for Heavy Railgun
 class AmmoHShellFlash extends AmmoTemplateDirectWeapons{	
-	public $name = 'AmmoHShellFlash';
+	public string $name = 'AmmoHShellFlash';
 	public ?string $displayName = 'Flash Heavy Shell'; //should never be shown ;)
 	public string $modeName = 'Flash Heavy Flash Shell';
 	public int $size = 1; //how many store slots are required for a single round
@@ -602,7 +602,7 @@ class AmmoHShellFlash extends AmmoTemplateDirectWeapons{
 
 //Flash Ammo for Medium Railgun
 class AmmoMShellFlash extends AmmoTemplateDirectWeapons{	
-	public $name = 'AmmoMShellFlash';
+	public string $name = 'AmmoMShellFlash';
 	public ?string $displayName = 'Flash Medium Shell'; //should never be shown ;)
 	public string $modeName = 'Flash Medium Shell';
 	public int $size = 1; //how many store slots are required for a single round
@@ -637,7 +637,7 @@ class AmmoMShellFlash extends AmmoTemplateDirectWeapons{
 
 //Flash Ammo for Light Railgun
 class AmmoLShellFlash extends AmmoTemplateDirectWeapons{	
-	public $name = 'AmmoLShellFlash';
+	public string $name = 'AmmoLShellFlash';
 	public ?string $displayName = 'Flash Light Shell'; //should never be shown ;)
 	public string $modeName = 'Flash Light Shell';
 	public int $size = 1; //how many store slots are required for a single round
@@ -672,7 +672,7 @@ class AmmoLShellFlash extends AmmoTemplateDirectWeapons{
 
 //Scatter Ammo for Heavy Railgun
 class AmmoHShellScatter extends AmmoTemplateDirectWeapons{	
-	public $name = 'AmmoHShellScatter';
+	public string $name = 'AmmoHShellScatter';
 	public ?string $displayName = 'Scatter Heavy Shell'; //should never be shown ;)
 	public string $modeName = 'Scatter Heavy Shell';
 	public int $size = 1; //how many store slots are required for a single round
@@ -730,7 +730,7 @@ class AmmoHShellScatter extends AmmoTemplateDirectWeapons{
 
 //Scatter Ammo for Medium Railgun
 class AmmoMShellScatter extends AmmoTemplateDirectWeapons{	
-	public $name = 'AmmoMShellScatter';
+	public string $name = 'AmmoMShellScatter';
 	public ?string $displayName = 'Scatter Medium Shell'; //should never be shown ;)
 	public string $modeName = 'Scatter Medium Shell';
 	public int $size = 1; //how many store slots are required for a single round
@@ -788,7 +788,7 @@ class AmmoMShellScatter extends AmmoTemplateDirectWeapons{
 
 //Scatter Ammo for Light Railgun
 class AmmoLShellScatter extends AmmoTemplateDirectWeapons{	
-	public $name = 'AmmoLShellScatter';
+	public string $name = 'AmmoLShellScatter';
 	public ?string $displayName = 'Scatter Light Shell'; //should never be shown ;)
 	public string $modeName = 'Scatter Light Shell';
 	public int $size = 1; //how many store slots are required for a single round
@@ -847,7 +847,7 @@ class AmmoLShellScatter extends AmmoTemplateDirectWeapons{
 
 //Heavy Ammo for Heavy Railgun
 class AmmoHShellHeavy extends AmmoTemplateDirectWeapons{	
-	public $name = 'AmmoHShellHeavy';
+	public string $name = 'AmmoHShellHeavy';
 	public ?string $displayName = 'Heavy Heavy Shell'; //should never be shown ;)
 	public string $modeName = 'Heavy Heavy Shell';
 	public int $size = 1; //how many store slots are required for a single round
@@ -882,7 +882,7 @@ class AmmoHShellHeavy extends AmmoTemplateDirectWeapons{
 
 //Heavy Ammo for Medium Railgun
 class AmmoMShellHeavy extends AmmoTemplateDirectWeapons{	
-	public $name = 'AmmoMShellHeavy';
+	public string $name = 'AmmoMShellHeavy';
 	public ?string $displayName = 'Heavy Medium Shell'; //should never be shown ;)
 	public string $modeName = 'Heavy Medium Shell';
 	public int $size = 1; //how many store slots are required for a single round
@@ -917,7 +917,7 @@ class AmmoMShellHeavy extends AmmoTemplateDirectWeapons{
 
 //Heavy Ammo for Light Railgun
 class AmmoLShellHeavy extends AmmoTemplateDirectWeapons{	
-	public $name = 'AmmoLShellHeavy';
+	public string $name = 'AmmoLShellHeavy';
 	public ?string $displayName = 'Heavy Light Shell'; //should never be shown ;)
 	public string $modeName = 'Heavy Light Shell';
 	public int $size = 1; //how many store slots are required for a single round
@@ -952,7 +952,7 @@ class AmmoLShellHeavy extends AmmoTemplateDirectWeapons{
 
 //Long Range Ammo for Heavy Railgun
 class AmmoHShellLRange extends AmmoTemplateDirectWeapons{	
-	public $name = 'AmmoHShellLRange';
+	public string $name = 'AmmoHShellLRange';
 	public ?string $displayName = 'Long Range Heavy Shell'; //should never be shown ;)
 	public string $modeName = 'Long Range Heavy Shell';
 	public int $size = 1; //how many store slots are required for a single round
@@ -987,7 +987,7 @@ class AmmoHShellLRange extends AmmoTemplateDirectWeapons{
 
 //Long Range Ammo for Medium Railgun
 class AmmoMShellLRange extends AmmoTemplateDirectWeapons{	
-	public $name = 'AmmoMShellLRange';
+	public string $name = 'AmmoMShellLRange';
 	public ?string $displayName = 'Long Range Medium Shell'; //should never be shown ;)
 	public string $modeName = 'Long Range Medium Shell';
 	public int $size = 1; //how many store slots are required for a single round
@@ -1022,7 +1022,7 @@ class AmmoMShellLRange extends AmmoTemplateDirectWeapons{
 
 //Ultra Long Range Ammo for Heavy Railgun
 class AmmoHShellULRange extends AmmoTemplateDirectWeapons{	
-	public $name = 'AmmoHShellULRange';
+	public string $name = 'AmmoHShellULRange';
 	public ?string $displayName = 'Ultra Long Range Heavy Shell'; //should never be shown ;)
 	public string $modeName = 'Ultra Long Range Heavy Shell';
 	public int $size = 1; //how many store slots are required for a single round

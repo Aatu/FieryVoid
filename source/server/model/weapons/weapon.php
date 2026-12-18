@@ -7,7 +7,7 @@ class Weapon extends ShipSystem
     /*array should be either empty (attribute does not change) or filled for all firing modes*/
     public bool $weapon = true;
 
-    public $name = null;
+    public ?string $name = null;
     public int|string|null $displayName = "";
     public int $priority = 1; //array may be skipped, in which case this variable value will be used for all modes
     public array $priorityArray = array();
@@ -59,8 +59,8 @@ class Weapon extends ShipSystem
     private $dp = 0; //damage penalty - fraction of shot that gets wasted!
     private array $dpArray = array(); //array of damage penalties for all modes! - filled automatically
     private $rp = 0; //range penalty - number of crits ! effect is reflected on $range anyway, no need to hold an array
-    public $range = 0;
-    public $rangeArray = array();
+    public int|float $range = 0;
+    public array $rangeArray = array();
     public int $distanceRange = 0;
     public array $distanceRangeArray = array();
     public $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
@@ -68,7 +68,7 @@ class Weapon extends ShipSystem
     public bool $isModified = false; //generic "this system was changed mid-game, force it to serialize" flag (e.g. Gravitic Augmenter Mode 1 alters fireControl); each class decides WHAT to send in stripForJson.
 
 
-    public $loadingtime = 1;
+    public int|float|null $loadingtime = 1;
     public array $loadingtimeArray = array();
     //Hangar Ops: 0 = not reloadable while docked; >0 = base (starting) ammo
     //count, used as the reload cap (plus any EXT_AMMO bonus). Reloadable
@@ -88,7 +88,7 @@ class Weapon extends ShipSystem
     public bool $splitArcs = false;
     public bool $overloadable = false;
 
-    public int $normalload = 0;
+    public $normalload = 0;
     /* "This weapon deliberately opens the battle with LESS than getNormalLoad()" - set by the
        classes that override getStartLoading() to seed a partial charge, and read only by
        getStartLoadingForShip() below, which is what lets the Wanderer's copies ignore it (3.10e).
@@ -111,7 +111,7 @@ class Weapon extends ShipSystem
     public bool $canInterceptUninterceptable = false; //able to intercept shots that are normally uninterceptable, eg. Lasers
     public bool $noInterceptDegradation = false; //if true, this weapon will be intercepted without degradation!
 	public bool $doInterceptDegradation = false; //if true, this weapon will be intercepted with normal degradation, even if a ballistic
-    public $intercept = 0; //intercept rating
+    public int|float $intercept = 0; //intercept rating
     public bool $freeintercept = false;  //can intercept fire directed at other unit?
     public bool $freeinterceptspecial = false;  //has its own routine for handling decision whether it's capable of interception - for freeintercept only?
     public bool $hidetarget = false;
@@ -137,7 +137,7 @@ class Weapon extends ShipSystem
     public bool $canChangeShots = false;
     public bool $isPrimaryTargetable = true; //can this system be targeted by called shot if it's on PRIMARY?
 	public bool $isRammingAttack = false; //true means hit chance calculations are completely different, relying on speed
-	public $raking = 10;//size of rake (for Raking weapons only)
+	public int $raking = 10;//size of rake (for Raking weapons only)
 	public array $rakingArray = array();//size of rake (for multi-mode weapons with variable rake size)
 	public bool $noLockPenalty = true;
 	public array $noLockPenaltyArray = array();	
@@ -237,9 +237,10 @@ class Weapon extends ShipSystem
 	public bool $ignoreJinking = false;//weapon ignores jinking completely (at the moment Antimatter Shredder does so)
 	public array $ignoreJinkingArray = array();
 
-    public $minDamage, $maxDamage;
-    public $minDamageArray = array();
-    public $maxDamageArray = array();
+    public $minDamage;
+    public int|float|null $maxDamage = null;
+    public array $minDamageArray = array();
+    public array $maxDamageArray = array();
 
 	/*VARIABLE FIRING ARCS. These arrays carry one of TWO meanings, and $splitArcs is what says
 	which:
@@ -656,7 +657,7 @@ class Weapon extends ShipSystem
 		return $this->hideNotesFromEnemies;
 	}
 
-    public function getRange($fireOrder)
+    public function getRange($fireOrder): int|float
     {
         return $this->range;
     }
@@ -922,7 +923,7 @@ class Weapon extends ShipSystem
         return $this->normalload;
     }
 
-    public function getLoadingTime()
+    public function getLoadingTime(): int|float|null
     {
         return $this->loadingtime;
     }

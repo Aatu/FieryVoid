@@ -3,7 +3,7 @@
 //Only one ally targeting Weapon right now, but potential to grow!!!
 
 class AbbaiShieldProjector extends Weapon implements DefensiveSystem{        
-	public $name = "abbaiShieldProjector";
+	public ?string $name = "abbaiShieldProjector";
 	public int|string|null $displayName = "Shield Projector";
 	public ?string $iconPath = "shieldProjector.png";
 
@@ -17,7 +17,7 @@ class AbbaiShieldProjector extends Weapon implements DefensiveSystem{
     public bool $useOEW = false;	
 	public bool $noLockPenalty = false;	        
 		
-	public $loadingtime = 1;	
+	public int|float|null $loadingtime = 1;	
     public $fireControl = array(0, 0, 0); //No fire control per se, but gets automatic +3 points.		
 		
 	public string $animation = "bolt";
@@ -31,12 +31,12 @@ class AbbaiShieldProjector extends Weapon implements DefensiveSystem{
 		
     //defensive system
     public ?int $startArc = 0;
-    public ?int $endArc = 0;
+    public $endArc = 0;
     public bool $defensiveSystem = true;
     public int|float|string|null $tohitPenalty = 0;
     public int|float|string|null $damagePenalty = 0;
     public int|float $rangePenalty = 0;
-    public $range = 10; //Let it target double it's effective range.
+    public int|float $range = 10; //Let it target double it's effective range.
     public bool $canOffLine = true;    
 	
 	public bool $isPrimaryTargetable = true; //can this system be targeted by called shot if it's on PRIMARY?
@@ -220,7 +220,7 @@ class AbbaiShieldProjector extends Weapon implements DefensiveSystem{
 
 
 class ShieldReinforcement extends Weapon{
-	public $name = "ShieldReinforcement";
+	public ?string $name = "ShieldReinforcement";
 	public int|string|null $displayName = "Shield Reinforcement";
 	public ?string $iconPath = "ShieldReinforcement.png";
 
@@ -234,7 +234,7 @@ class ShieldReinforcement extends Weapon{
     public bool $useOEW = false;	
 	public bool $noLockPenalty = false;	        
 		
-	public $loadingtime = 1;	
+	public int|float|null $loadingtime = 1;	
     public $fireControl = array(0, 0, 0); //No fire control per se, but gets automatic +3 points.		
 		
 	public string $animation = "bolt";
@@ -251,7 +251,7 @@ class ShieldReinforcement extends Weapon{
     public ?int $maxBoostLevel = 20; //maximum boost allowed - just technical limitation, rules dont set any maximum; 20 seems close enough to "unlimited" :)		
  
     public int|float $rangePenalty = 0;
-    public $range = 20;
+    public int|float $range = 20;
     public bool $canOffLine = true;    
 	
 	public bool $isPrimaryTargetable = false; //can this system be targeted by called shot if it's on PRIMARY?
@@ -498,7 +498,7 @@ class ShieldReinforcement extends Weapon{
 
 
 class ShadeModulator extends Weapon{
-	public $name = "ShadeModulator";
+	public ?string $name = "ShadeModulator";
 	public int|string|null $displayName = "Shade Modulator";
 	public ?string $iconPath = "ShadeModulator.png";
 
@@ -512,7 +512,7 @@ class ShadeModulator extends Weapon{
     public bool $useOEW = false;	
 	public bool $noLockPenalty = false;	        
 		
-	public $loadingtime = 1;	
+	public int|float|null $loadingtime = 1;	
     public $fireControl = array(0, 0, 0); //No fire control per se, but gets automatic +3 points.		
 		
 	public string $animation = "bolt";
@@ -538,8 +538,8 @@ class ShadeModulator extends Weapon{
 		);
 
     public int|float $rangePenalty = 0;
-    public $range = 3;
-	public $rangeArray = array(1 => 3, 2=> 5, 3=> 15, 4=> 20);	
+    public int|float $range = 3;
+	public array $rangeArray = array(1 => 3, 2=> 5, 3=> 15, 4=> 20);	
     public bool $canOffLine = true;    
 	protected bool $autoHit = true;//To show 100% hit chance in front end.
 	public bool $autoFireOnly = true; //this weapon cannot manually fire by player at a target, just activated
@@ -760,7 +760,7 @@ class ShadeModulator extends Weapon{
 
 
 class TransverseDrive extends Weapon implements SpecialAbility, DefensiveSystem{
-    public $name = "TransverseDrive";
+    public ?string $name = "TransverseDrive";
     public int|string|null $displayName = "Transverse Drive";
 	public bool $noProjectile = true;	
 	public array $specialAbilities = array("PreFiring");
@@ -775,8 +775,8 @@ class TransverseDrive extends Weapon implements SpecialAbility, DefensiveSystem{
 	public int $priority = 1;
 	public int $factionAge = 3;//Ancient weapon, which sometimes has consequences!
 	
-	public $range = 3;
-	public $loadingtime = 2;
+	public int|float $range = 3;
+	public int|float|null $loadingtime = 2;
     public int|float $rangePenalty = 0;
 	
 	public string $animation = "blink";
@@ -1314,7 +1314,7 @@ class TransverseDrive extends Weapon implements SpecialAbility, DefensiveSystem{
 
 
 class GraviticAugmenter extends Weapon  implements SpecialAbility{
-	public $name = "GraviticAugmenter";
+	public ?string $name = "GraviticAugmenter";
 	public int|string|null $displayName = "Gravitic Augmenter";
 	public ?string $iconPath = "GraviticAugmenter.png";
 
@@ -1343,7 +1343,7 @@ class GraviticAugmenter extends Weapon  implements SpecialAbility{
     public array $useOEWArray = array(1=> false, 2=>false, 3=>true);
 	public bool $noLockPenalty = false;   				
 	public array $noLockPenaltyArray = array(1=> false, 2=>false, 3=>true);        
-	public $loadingtime = 1;	
+	public int|float|null $loadingtime = 1;	
     public $fireControl = array(0, 5, 6); // fighters, <mediums, <capitals 	
 		
 	public string $animation = "ball";
@@ -1368,7 +1368,7 @@ class GraviticAugmenter extends Weapon  implements SpecialAbility{
 
     public int|float $rangePenalty = 0;
     public array $rangePenaltyArray = array(1 => 0, 2=> 0, 3=> 0.5);		
-    public $range = 20;
+    public int|float $range = 20;
     public bool $canOffLine = true;    
 	protected bool $autoHit = true;//To show 100% hit chance in front end.
 	protected array $autoHitArray = array(1 => true, 2=> true, 3=> false); //Mode 3 is a real roll, not auto-hit.
@@ -1777,7 +1777,7 @@ class GraviticAugmenter extends Weapon  implements SpecialAbility{
 
 // GTS_Triad
 class FlareGenerator extends Weapon implements DefensiveSystem {
-    public $name = "FlareGenerator";
+    public ?string $name = "FlareGenerator";
     public int|string|null $displayName = "Flare Generator";
     public ?string $iconPath = "FlareGenerator.png";
 
@@ -1793,11 +1793,11 @@ class FlareGenerator extends Weapon implements DefensiveSystem {
     public bool $noProjectile = false;
     public array $noProjectileArray = array(1 => false, 2 => true);
 
-    public $loadingtime = 2;
+    public int|float|null $loadingtime = 2;
 
     //360 degree arc - set at construction
     public ?int $startArc = 0;
-    public ?int $endArc = 0;
+    public $endArc = 0;
 
     public $firingMode = 1;
     public array $firingModes = array(
@@ -1809,10 +1809,10 @@ class FlareGenerator extends Weapon implements DefensiveSystem {
     public string $damageType = "Raking";
     public array $damageTypeArray = array(1 => "Raking", 2 => "Flash");
     public string $weaponClass = "Electromagnetic";
-    public $raking = 20;
+    public int $raking = 20;
     public int|float $rangePenalty = 0.25;
     public $fireControl = array(4, 6, 7);
-    public $intercept = 6;
+    public int|float $intercept = 6;
 
     //Mode 1: non-ballistic EM weapon, fires in Firing phase (phase 3)
     //Mode 2: ballistic flare weapon, fires in Initial Orders (phase 1)

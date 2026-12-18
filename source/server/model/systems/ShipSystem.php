@@ -4,14 +4,14 @@ class ShipSystem {
     public bool $jsClass = false;
     public bool $destroyed = false;
     public ?int $startArc = null;
-    public ?int $endArc = null;
+    public $endArc = null;
     public ?int $location = null; //0:primary, 1:front, 2:rear, 3:left, 4:right;
     public ?int $id = null;
     public $armour;
     public int|float|null $maxhealth = null;
     public ?int $powerReq = null;
     public $output;
-    public $name;
+    public ?string $name = null;
     public int|string|null $displayName = null;
     private $parentFighter = null; // reference to parent fighter for flight-based weapons -- GTS
 	public $outputDisplay = ''; //if not empty - overrides default on-icon display text

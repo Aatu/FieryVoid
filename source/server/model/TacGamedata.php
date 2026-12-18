@@ -113,7 +113,7 @@ class TacGamedata {
     public int|float|null $turn = null;
     public ?int $phase = null;
     public int|array|null $activeship = null;
-    public $name;
+    public ?string $name = null;
     public ?string $status = null;
     public ?int $points = null;
     public ?string $background = null;

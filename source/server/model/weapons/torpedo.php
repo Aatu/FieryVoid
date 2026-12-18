@@ -43,10 +43,10 @@
     
     class IonTorpedo extends Torpedo{
     
-        public $name = "ionTorpedo";
+        public ?string $name = "ionTorpedo";
         public int|string|null $displayName = "Ion Torpedo";
-        public $range = 50;
-        public $loadingtime = 2;
+        public int|float $range = 50;
+        public int|float|null $loadingtime = 2;
         
         public $fireControl = array(-4, 1, 3); // fighters, <mediums, <capitals 
         
@@ -78,13 +78,13 @@
     
     class BallisticTorpedo extends Torpedo{
     
-        public $name = "ballisticTorpedo";
+        public ?string $name = "ballisticTorpedo";
         public int|string|null $displayName = "Ballistic Torpedo";
-        public $range = 25;
-        public $loadingtime = 1;
+        public int|float $range = 25;
+        public int|float|null $loadingtime = 1;
         public $shots = 6;
         public $defaultShots = 1;
-        public int $normalload = 6;
+        public $normalload = 6;
         
         public $fireControl = array(0, 3, 4); // fighters, <mediums, <capitals 
         
@@ -102,7 +102,7 @@
 		//are NOT saturated: they keep one torpedo per fighter (see fire() below).
         public string $damageType = 'Pulse';
         public int|float $grouping = 20; //+1 per 20%
-        public $maxpulses = 6; //upper bound (matches max held torpedoes); real per-order cap set in fire()
+        public int|float $maxpulses = 6; //upper bound (matches max held torpedoes); real per-order cap set in fire()
         public array $maxpulsesArray = array();
 
 		public bool $canSplitShots = true;
@@ -304,13 +304,13 @@
 //Kirishiac Torpedo that can split shots like Ballistic Torp
  class PhasedGraviticTorpedo extends BallisticTorpedo{
     
-        public $name = "phasedGraviticTorpedo";
+        public ?string $name = "phasedGraviticTorpedo";
         public int|string|null $displayName = "Phased Gravitic Torpedo";
-        public $range = 50;
-        public $loadingtime = 1;
+        public int|float $range = 50;
+        public int|float|null $loadingtime = 1;
         public $shots = 9;
         public $defaultShots = 1;
-        public int $normalload = 9;
+        public $normalload = 9;
         public int|float $grouping = 15; //+1 per 15%        
         public $fireControl = array(3, 4, 5); // fighters, <mediums, <capitals
 
@@ -323,7 +323,7 @@
 		//BallisticTorpedo. Unlike BallisticTorpedo, this launcher ALWAYS saturates - fighter flights get
 		//the same single-roll pulse volley as ships (see beforeFiringOrderResolution + fire() below).
 		//It also holds more torpedoes (9 vs 6).
-        public $maxpulses = 9; //upper bound (matches max held torpedoes); real per-order cap set in fire()
+        public int|float $maxpulses = 9; //upper bound (matches max held torpedoes); real per-order cap set in fire()
 
 		public bool $canSplitShots = true;
     	public int $calledShotMod = 0; //Cannot make called shots against ships anyway, but shouldn't get modifier when we specificy specific fighters
@@ -538,11 +538,11 @@
 
 
     class PlasmaWaveTorpedo extends Torpedo{
-        public $name = "PlasmaWaveTorpedo";
+        public ?string $name = "PlasmaWaveTorpedo";
         public int|string|null $displayName = "Plasma Wave";
         public ?string $iconPath = "plasmaWaveTorpedo.png";
-        public $range = 30;
-        public $loadingtime = 3;
+        public int|float $range = 30;
+        public int|float|null $loadingtime = 3;
         
         public string $weaponClass = "Plasma"; //deals Plasma, not Ballistic, damage. Should be Ballistic(Plasma), but I had to choose ;)
         public string $damageType = "Flash"; 
@@ -596,11 +596,11 @@
 
 
     class PacketTorpedo extends Torpedo{
-        public $name = "PacketTorpedo";
+        public ?string $name = "PacketTorpedo";
         public int|string|null $displayName = "Packet Torpedo";
         public ?string $iconPath = "packetTorpedo.png";
-        public $range = 50;  
-        public $loadingtime = 2;
+        public int|float $range = 50;  
+        public int|float|null $loadingtime = 2;
 		public bool $specialRangeCalculation = true; //to inform front end that it should use weapon-specific range penalty calculation - such a method should be present in .js!
         
         public string $weaponClass = "Ballistic"; 
@@ -671,14 +671,14 @@
 
 
 class PsionicTorpedo extends Torpedo{ //Powerful Thirdspace weapon that detonates and reduces armour of targets.  
-        public $name = "PsionicTorpedo";
+        public ?string $name = "PsionicTorpedo";
         public int|string|null $displayName = "Psionic Torpedo";
         public ?string $iconPath = "PsionicTorpedo.png";                
   	  	public string $animation = "torpedo";
         public array $animationColor = array(128, 0, 0);        
 
-        public $range = 50;
-        public $loadingtime = 2;
+        public int|float $range = 50;
+        public int|float|null $loadingtime = 2;
         
         public string $weaponClass = "Psychic";
         public string $damageType = "Standard";     
@@ -862,7 +862,7 @@ class PsionicTorpedo extends Torpedo{ //Powerful Thirdspace weapon that detonate
 
 
 class LimpetBoreTorpedo extends Torpedo{
-        public $name = "LimpetBoreTorpedo";
+        public ?string $name = "LimpetBoreTorpedo";
         public int|string|null $displayName = "Limpet Bore Torpedo";
 		    public ?string $iconPath = "LimpetBoreTorpedo.png";
         public string $animation = "trail";
@@ -875,7 +875,7 @@ class LimpetBoreTorpedo extends Torpedo{
 
         public bool $useOEW = true; 
         public bool $ballistic = true;
-        public $range = 30;
+        public int|float $range = 30;
         public int $distanceRange = 30;
         public $ammunition = 5; //limited number of shots
 
@@ -883,7 +883,7 @@ class LimpetBoreTorpedo extends Torpedo{
 
         public int $calledShotMod = 0; //instead of usual -8
         
-        public $loadingtime = 2; // 1/2 turns
+        public int|float|null $loadingtime = 2; // 1/2 turns
         public int|float $rangePenalty = 0;
         public $fireControl = array(null, 2, 4);
 	    
@@ -1055,31 +1055,31 @@ class LimpetBoreTorpedo extends Torpedo{
 
 
 class LimpetBoreTorpedoBase extends LimpetBoreTorpedo{
-        public $name = "LimpetBoreTorpedoBase";
+        public ?string $name = "LimpetBoreTorpedoBase";
         public int|string|null $displayName = "Limpet Bore Torpedo";
  
-        public $range = 60;
+        public int|float $range = 60;
         public int $distanceRange = 60;
         public $ammunition = 10; //limited number of shots.  Should be 15 with two reload phases every 5 shots, so we'll settle for just 10
         
-        public $loadingtime = 1; 
+        public int|float|null $loadingtime = 1; 
 	    		
 }//endof LimpetBoreBase
 
 
 	//Custom Updagrade Version of Packet Torpedo for Abraxas' campaign.
    	class FlexPacketTorpedo extends Torpedo{
-        public $name = "FlexPacketTorpedo";
+        public ?string $name = "FlexPacketTorpedo";
         public int|string|null $displayName = "Flexible Packet Torpedo";
         public ?string $iconPath = "flexPacketTorpedo.png";
-        public $range = 50;  
+        public int|float $range = 50;  
 		public bool $specialRangeCalculation = true; //to inform front end that it should use weapon-specific range penalty calculation
         
         public string $weaponClass = "Ballistic"; 
         public string $damageType = "Standard"; 
 
-		public $loadingtime = 1;
-		public int $normalload = 2;        
+		public int|float|null $loadingtime = 1;
+		public $normalload = 2;        
 		public bool $hidetarget = true;
 		
 		public $firingMode = 1;	

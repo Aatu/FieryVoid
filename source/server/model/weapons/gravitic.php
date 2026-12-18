@@ -21,7 +21,7 @@
 /*30.09.2020: I have looked at original wording of Pulsar, and it says cooldown. So NO +1 turn! */
     class GravitonPulsar extends Pulse
     {
-        public $name = "gravitonPulsar";
+        public ?string $name = "gravitonPulsar";
         public int|string|null $displayName = "Graviton Pulsar";
         public string $animation = "bolt";
         public array $animationColor = array(99, 255, 00);
@@ -29,13 +29,13 @@
         public int|bool $boostable = true;
         public $boostEfficiency = 2;
         public ?int $maxBoostLevel = 2;
-        public $loadingtime = 1;
-        public $maxpulses = 3;
+        public int|float|null $loadingtime = 1;
+        public int|float $maxpulses = 3;
         public int $priority = 4;
 		
         public int|float $rangePenalty = 1;
         public $fireControl = array(4, 2, 2); // fighters, <mediums, <capitals 
-        public $intercept = 1;
+        public int|float $intercept = 1;
 	    
         public int|float $grouping = 20;
 
@@ -72,7 +72,7 @@
             }            
         }
         
-        public function getLoadingTime(): int|float{
+        public function getLoadingTime(): int|float|null{
 			return $this->loadingtime;
         }
 
@@ -174,7 +174,7 @@
 /*30.09.2020: I have looked at original wording of Pulsar, and it says cooldown. So NO +1 turn! */
 class GraviticBolt extends Gravitic
     {
-        public $name = "graviticBolt";
+        public ?string $name = "graviticBolt";
         public int|string|null $displayName = "Gravitic Bolt";
         public string $animation = "bolt";
         public array $animationColor = array(99, 255, 00);
@@ -182,13 +182,13 @@ class GraviticBolt extends Gravitic
         public int|bool $boostable = true;
         public $boostEfficiency = 2;
         public ?int $maxBoostLevel = 2;
-        public $loadingtime = 1;
+        public int|float|null $loadingtime = 1;
         public $curDamage = 9;
         public int $priority = 4;
 		
         public int|float $rangePenalty = 1;
         public $fireControl = array(4, 2, 2); // fighters, <mediums, <capitals 
-        public $intercept = 1;
+        public int|float $intercept = 1;
         
 	public string $damageType = 'Standard'; 
     	public string $weaponClass = "Gravitic"; 
@@ -263,7 +263,7 @@ class GraviticBolt extends Gravitic
             return $this->loadingtime + $this->maxBoostLevel;
         }
         
-        public function getLoadingTime(): int|float{
+        public function getLoadingTime(): int|float|null{
 			return $this->loadingtime;
         }
 
@@ -321,7 +321,7 @@ class GraviticBolt extends Gravitic
 
 
     class GravitonBeam extends Raking{
-        public $name = "gravitonBeam";
+        public ?string $name = "gravitonBeam";
         public int|string|null $displayName = "Graviton Beam";
         public string $animation = "laser";
         public array $animationColor = array(99, 255, 00);
@@ -329,8 +329,8 @@ class GraviticBolt extends Gravitic
         //public $animationWidth2 = 0.4;
         public int $priority = 7;
         
-        public $loadingtime = 4;
-        public $raking = 10;
+        public int|float|null $loadingtime = 4;
+        public int $raking = 10;
         
         public int|float $rangePenalty = 0.25;
         public $fireControl = array(-5, 2, 3); // fighters, <mediums, <capitals 
@@ -355,12 +355,12 @@ class GraviticBolt extends Gravitic
 
     class GraviticCannon extends Gravitic
     {
-        public $name = "graviticCannon";
+        public ?string $name = "graviticCannon";
         public int|string|null $displayName = "Gravitic Cannon";
         public string $animation = "bolt";
         public array $animationColor = array(99, 255, 00);
 
-        public $loadingtime = 1;
+        public int|float|null $loadingtime = 1;
         public int $priority = 5;
 
 	public string $damageType = 'Standard'; 
@@ -368,7 +368,7 @@ class GraviticBolt extends Gravitic
 		
         public int|float $rangePenalty = 0.33;
         public $fireControl = array(-1, 2, 2); // fighters, <mediums, <capitals 
-        public $intercept = 1;
+        public int|float $intercept = 1;
         
         function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc)
         {
@@ -384,14 +384,14 @@ class GraviticBolt extends Gravitic
 
 /*fighter weapon*/
     class LightGraviticBolt extends LinkedWeapon{
-        public $name = "lightGraviticBolt";
+        public ?string $name = "lightGraviticBolt";
         public int|string|null $displayName = "Light Gravitic Bolt";
         public ?string $iconPath = "lightGraviticBolt.png";
         public string $animation = "bolt";
         public array $animationColor = array(99, 255, 00);
 
-        public $intercept = 2;
-        public $loadingtime = 1;
+        public int|float $intercept = 2;
+        public int|float|null $loadingtime = 1;
         public $shots = 2;
         public $defaultShots = 2;
 
@@ -422,14 +422,14 @@ class GraviticBolt extends Gravitic
 
 
     class UltraLightGraviticBolt extends LinkedWeapon{
-        public $name = "ultraLightGraviticBolt";
+        public ?string $name = "ultraLightGraviticBolt";
         public int|string|null $displayName = "Ultra Light Gravitic Bolt";
         public ?string $iconPath = "lightGraviticBolt.png";
         public string $animation = "bolt";
         public array $animationColor = array(99, 255, 00);
 	    
-        public $intercept = 2;
-        public $loadingtime = 1;
+        public int|float $intercept = 2;
+        public int|float|null $loadingtime = 1;
         public $shots = 2;
         public $defaultShots = 2;
 
@@ -459,15 +459,15 @@ class GraviticBolt extends Gravitic
 
 /*heavy fighter weapon*/
     class LightGravitonBeam extends Weapon{
-        public $name = "lightGravitonBeam";
+        public ?string $name = "lightGravitonBeam";
         public int|string|null $displayName = "Light Graviton Beam";
         public string $animation = "laser";
         public array $animationColor = array(99, 255, 00);
         //public $animationWidth = 1;
         //public $animationWidth2 = 0;
         
-        public $loadingtime = 3;
-        public $raking = 10;
+        public int|float|null $loadingtime = 3;
+        public int $raking = 10;
         public bool $exclusive = true;
         public int $priority = 8; //Raking weapon
         
@@ -491,7 +491,7 @@ class GraviticBolt extends Gravitic
 
 /*new approach to Gravitic Lance, using new mode mechanism...*/
 class GraviticLance extends Raking{
-        public $name = "GraviticLance";
+        public ?string $name = "GraviticLance";
         public int|string|null $displayName = "Gravitic Lance";
 	    public ?string $iconPath = "graviticLance.png";
 	
@@ -505,7 +505,7 @@ class GraviticLance extends Raking{
 	*/
 	
 	//actual weapons data
-	    public $raking = 10; 
+	    public int $raking = 10; 
         public array $priorityArray = array(1=>7, 2=>7, 3=>7);
         public array $gunsArray = array(1=>1, 2=>2, 3=>2); //one Lance, but two Beam shots!
 	    public array $uninterceptableArray = array(1=>false, 2=>false, 3=>false);
@@ -518,7 +518,7 @@ class GraviticLance extends Raking{
 	    public array $damageTypeArray = array(1=>'Raking', 2=>'Raking', 3=>'Raking'); //indicates that this weapon does damage in Pulse mode
     	public array $weaponClassArray = array(1=>'Gravitic', 2=>'Gravitic', 3=>'Gravitic'); //(first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!	
 	
-	    public $intercept = 0; 
+	    public int|float $intercept = 0; 
 	
         public bool $overloadable = false; //Not actually required and messes with stop overload button.
         public bool $alwaysoverloading = true;
@@ -768,7 +768,7 @@ class GraviticLance extends Raking{
 
 class GraviticCutter extends Raking
     {
-        public $name = "graviticCutter";
+        public ?string $name = "graviticCutter";
         public int|string|null $displayName = "Gravitic Cutter";
         public string $animation = "laser";
         public array $animationColor = array(99, 255, 00);	
@@ -776,12 +776,12 @@ class GraviticCutter extends Raking
         //public $animationWidth2 = 0.2;
         public int $priority = 8;
         
-        public $raking = 6;
+        public int $raking = 6;
 
         public int|bool $boostable = true;
         public $boostEfficiency = 5;
         public ?int $maxBoostLevel = 1;
-        public $loadingtime = 2;
+        public int|float|null $loadingtime = 2;
 		
         public int|float $rangePenalty = 0.5;
         public $fireControl = array(-4, 2, 4); // fighters, <mediums, <capitals 
@@ -878,7 +878,7 @@ class GraviticCutter extends Raking
 
 
 class GraviticShifter extends Weapon implements SpecialAbility{
-    public $name = "GraviticShifter";
+    public ?string $name = "GraviticShifter";
     public int|string|null $displayName = "Gravitic Shifter";
     public string $animation = "bolt";
     public array $animationColor = array(99, 255, 00);	
@@ -890,7 +890,7 @@ class GraviticShifter extends Weapon implements SpecialAbility{
 	public string $weaponClass = "Gravitic";
 	public bool $uninterceptable = true; //although I don't think a weapon exists that could intercept it...
 	public $doNotIntercept = true; //although I don't think a weapon exists that could intercept it...
-	public $loadingtime = 3;
+	public int|float|null $loadingtime = 3;
     public int|float $rangePenalty = 1;
     public bool $canTargetAll = true; //Allows weapon to target allies AND enemies, pass to Front End in strpForJson()
 	public array $firingModes = array(
@@ -1015,7 +1015,7 @@ class GraviticShifter extends Weapon implements SpecialAbility{
     } //endof GraviticShifter    
 
 class GravityNet extends Weapon implements SpecialAbility{
-    public $name = "GravityNet";
+    public ?string $name = "GravityNet";
     public int|string|null $displayName = "Gravity Net";
     public string $animation = "laser";
     public array $animationColor = array(102, 255, 00);	
@@ -1029,7 +1029,7 @@ class GravityNet extends Weapon implements SpecialAbility{
 	public string $weaponClass = "Gravitic";
 	public bool $uninterceptable = true; //although I don't think a weapon exists that could intercept it...
 	public $doNotIntercept = true; //although I don't think a weapon exists that could intercept it...
-	public $loadingtime = 2;
+	public int|float|null $loadingtime = 2;
     public int|float $rangePenalty = 1;
     public bool $canTargetAll = true; //Allows weapon to target allies AND enemies, pass to Front End in strpForJson()	
     public $fireControl = array(1, 2, 3); // fighters, <mediums, <capitals 
@@ -1280,7 +1280,7 @@ class GravityNetHandler{
 }
 
 class HypergravitonBlaster extends Weapon {
-        public $name = "HypergravitonBlaster";
+        public ?string $name = "HypergravitonBlaster";
         public int|string|null $displayName = "Hypergraviton Blaster";
         public ?string $iconPath = "HypergravitonBlaster.png";         
 
@@ -1291,14 +1291,14 @@ class HypergravitonBlaster extends Weapon {
 
         public int|bool $boostable = true;
         public $boostEfficiency = 0;//Weapon is boosted by Thrust, not power.  Handled in Front-End in getRemainingEngineThrust
-        public $loadingtime = 1;
-        public int $normalload = 2;
+        public int|float|null $loadingtime = 1;
+        public $normalload = 2;
         public int $priority = 7;
 		
         public int|float $rangePenalty = 0.25;
         public $fireControl = array(6, 6, 6); // fighters, <mediums, <capitals 
         
-		public $raking = 20;
+		public int $raking = 20;
 		public string $damageType = 'Raking'; 
     	public string $weaponClass = "Gravitic";
 		public array $firingModes = array(1=>"Raking");
@@ -1938,7 +1938,7 @@ class HypergravitonBlaster extends Weapon {
 
 
 class HypergravitonBeam extends Weapon {
-        public $name = "HypergravitonBeam";
+        public ?string $name = "HypergravitonBeam";
         public int|string|null $displayName = "Hypergraviton Beam";
         public ?string $iconPath = "HypergravitonBeam.png";
 
@@ -1949,13 +1949,13 @@ class HypergravitonBeam extends Weapon {
 
         public int|bool $boostable = true;
         public $boostEfficiency = 0;//Weapon is boosted by Thrust, not power.  Handled in Front-End in getRemainingEngineThrust
-        public $loadingtime = 1;
+        public int|float|null $loadingtime = 1;
         public int $priority = 6;
 
         public int|float $rangePenalty = 0.33;
         public $fireControl = array(3, 4, 5); // fighters, <mediums, <capitals
 
-		public $raking = 15;
+		public int $raking = 15;
 		public string $damageType = 'Raking';
     	public string $weaponClass = "Gravitic";
 
@@ -2082,7 +2082,7 @@ class HypergravitonBeam extends Weapon {
 
 
 class MedAntigravityBeam extends Gravitic{
-		public $name = "MedAntigravityBeam";
+		public ?string $name = "MedAntigravityBeam";
 //        public $displayName = "Medium Antigravity Beam";
         public ?string $iconPath = "MedAntigravityBeam.png";
         public string $animation = "laser";
@@ -2093,11 +2093,11 @@ class MedAntigravityBeam extends Gravitic{
 		private int|float|string|null $pairing = null;	//Which orbital is it paired with?
 		public ?ShipSystem $linkedOrbital = null; //set by KirishiacOrbital::addOrbitalWeapon - null on standalone mounts
 
-        public $intercept = 2;
+        public int|float $intercept = 2;
 		public int $priority = 5; 		
     	public array $gunsArray = array(1=>1, 2=>2); //one mount, but two Beam shots!
 		
-        public $loadingtime = 1;
+        public int|float|null $loadingtime = 1;
 		
         public array $rangePenaltyArray = array(1=>0.5, 2=>0.5);
         public array $fireControlArray = array( 1=>array(4, 3, 1), 2=>array(4, 3, 1) ); 
@@ -2211,7 +2211,7 @@ class MedAntigravityBeam extends Gravitic{
 
 
 class AntigravityBeam extends Gravitic{
-		public $name = "AntigravityBeam";
+		public ?string $name = "AntigravityBeam";
 //        public $displayName = "Antigravity Beam";
         public ?string $iconPath = "AntigravityBeam.png";
         public string $animation = "laser";
@@ -2222,11 +2222,11 @@ class AntigravityBeam extends Gravitic{
 		private int|float|string|null $pairing = null;	//Which orbital is it paired with?
 		public ?ShipSystem $linkedOrbital = null; //set by KirishiacOrbital::addOrbitalWeapon - null on standalone mounts (Mastership, Kingship)
 
-        public $intercept = 3;
+        public int|float $intercept = 3;
 		public int $priority = 5; 		
     	public array $gunsArray = array(1=>1, 2=>3); //one mount, but three Beam shots!
 		
-        public $loadingtime = 1;
+        public int|float|null $loadingtime = 1;
 		
         public array $rangePenaltyArray = array(1=>0.5, 2=>0.5);
         public array $fireControlArray = array( 1=>array(5, 3, 1), 2=>array(5, 3, 1) ); 
@@ -2336,7 +2336,7 @@ class AntigravityBeam extends Gravitic{
 
 
 class GraviticMine extends Weapon{
-	public $name = "GraviticMine";
+	public ?string $name = "GraviticMine";
 	public int|string|null $displayName = "Gravitic Mine";
 	public ?string $iconPath = "graviticMine.png";
 	
@@ -2351,8 +2351,8 @@ class GraviticMine extends Weapon{
 	public bool $uninterceptable = true;
 	public $doNotIntercept = true; //just in case
 	public int $priority = 1;
-	public $range = 40;
-	public $loadingtime = 2;
+	public int|float $range = 40;
+	public int|float|null $loadingtime = 2;
 	public string $animation = "ball";
     public array $animationColor = array(250, 251, 196);
 	public int|float $animationExplosionScale = 1;

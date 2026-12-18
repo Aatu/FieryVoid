@@ -12,16 +12,16 @@
     }
 
     class FusionCannon extends Molecular{
-        public $name = "fusionCannon";
+        public ?string $name = "fusionCannon";
         public int|string|null $displayName = "Fusion Cannon";
         public string $animation = "bolt";
         public array $animationColor =  array(175, 225, 175);
 
-        public $intercept = 2;
+        public int|float $intercept = 2;
         public int $priority = 6; //that's heavy hitting power
 
 
-        public $loadingtime = 1;
+        public int|float|null $loadingtime = 1;
 
 
         public int|float $rangePenalty = 1;
@@ -40,7 +40,7 @@
 
 
     class HeavyFusionCannon extends FusionCannon{
-        public $name = "heavyFusionCannon";
+        public ?string $name = "heavyFusionCannon";
         public int|string|null $displayName = "Heavy Fusion Cannon";
 	    
 	    /*
@@ -50,8 +50,8 @@
         public $animationWidth = 9;
         public $trailLength = 25;
 */
-        public $loadingtime = 2;
-        public $intercept = 1;
+        public int|float|null $loadingtime = 2;
+        public int|float $intercept = 1;
         public int $priority = 6;
 
         public int|float $rangePenalty = 0.5;
@@ -65,7 +65,7 @@
 
 
     class LightFusionCannon extends LinkedWeapon{
-        public $name = "lightfusionCannon";
+        public ?string $name = "lightfusionCannon";
         public int|string|null $displayName = "Light Fusion Cannon";
         public string $animation = "bolt";
 	public array $animationColor = array(175, 225, 175);//changing to the same as Fusion Cannon
@@ -77,8 +77,8 @@
         public $animationWidth = 2;
         public $trailLength = 10;
 */
-        public $intercept = 0;
-        public $loadingtime = 1;
+        public int|float $intercept = 0;
+        public int|float|null $loadingtime = 1;
 
         public int|float $rangePenalty = 2;
         public $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
@@ -117,7 +117,7 @@
     // mhhh... extended from Raking as that involves less code duplication
     class MolecularDisruptor extends Raking
     {
-        public $name = "molecularDisruptor";
+        public ?string $name = "molecularDisruptor";
         public int|string|null $displayName = "Molecular Disruptor";
         public string $animation = "laser"; //it's Raking weapon after all
         public array $animationColor = array(30, 170, 255);
@@ -131,8 +131,8 @@
         public int $priority = 7;
         public array $priorityArray = array(1=>7, 2=>2); //Piercing shots go early, to do damage while sections aren't detroyed yet!
 
-        public $intercept = 0;
-        public $loadingtime = 4;
+        public int|float $intercept = 0;
+        public int|float|null $loadingtime = 4;
 
         public array $firingModes = array(
             1 => "Raking",
@@ -193,7 +193,7 @@
 
 class SuperHeavyMolecularDisruptor extends Raking
     {
-        public $name = "superHeavyMolecularDisruptor";
+        public ?string $name = "superHeavyMolecularDisruptor";
         public int|string|null $displayName = "Super Heavy Molecular Disruptor";
         public string $animation = "laser"; //it's Raking weapon after all
         public array $animationColor = array(30, 170, 255);
@@ -207,8 +207,8 @@ class SuperHeavyMolecularDisruptor extends Raking
         public int $priority = 7;
         public array $priorityArray = array(1=>7, 2=>2); //Piercing shots go early, to do damage while sections aren't detroyed yet!
 
-        public $intercept = 0;
-        public $loadingtime = 6;
+        public int|float $intercept = 0;
+        public int|float|null $loadingtime = 6;
 
         public array $firingModes = array(
             1 => "Raking",
@@ -274,7 +274,7 @@ class SuperHeavyMolecularDisruptor extends Raking
 
 
    class MolecularPenetrator extends Raking{
-        public $name = "molecularPenetrator";
+        public ?string $name = "molecularPenetrator";
         public int|string|null $displayName = "Molecular Penetrator";
         public string $animation = "laser";
         public array $animationColor = array(100, 100, 255);
@@ -288,8 +288,8 @@ class SuperHeavyMolecularDisruptor extends Raking
         public int $priority = 7;
         public array $priorityArray = array(1=>7, 2=>2); //Piercing shots go early, to do damage while sections aren't detroyed yet!
 
-        public $intercept = 0;
-        public $loadingtime = 4;
+        public int|float $intercept = 0;
+        public int|float|null $loadingtime = 4;
 
         public array $firingModes = array(
             1 => "Raking",
@@ -326,7 +326,7 @@ class SuperHeavyMolecularDisruptor extends Raking
 
 
     class DestabilizerBeam extends Molecular{
-        public $name = "destabilizerBeam";
+        public ?string $name = "destabilizerBeam";
         public int|string|null $displayName = "Destabilizer Beam";
         public string $animation = "laser";
         public array $animationColor = array(100, 100, 255);
@@ -338,8 +338,8 @@ class SuperHeavyMolecularDisruptor extends Raking
 	*/
 	    
         public int $priority = 2; 
-        public $intercept = 0;
-        public $loadingtime = 4;
+        public int|float $intercept = 0;
+        public int|float|null $loadingtime = 4;
 
         public array $firingModes = array(
             1 => "Piercing"
@@ -363,7 +363,7 @@ class SuperHeavyMolecularDisruptor extends Raking
 
 
     class MolecularFlayer extends Molecular{
-        public $name = "molecularFlayer";
+        public ?string $name = "molecularFlayer";
         public int|string|null $displayName = "Molecular Flayer";
         public string $animation = "trail";
         public array $animationColor = array(0, 200, 200);
@@ -377,8 +377,8 @@ class SuperHeavyMolecularDisruptor extends Raking
 	*/
         public int $priority = 1;
 
-        public $intercept = 0;
-        public $loadingtime = 1;
+        public int|float $intercept = 0;
+        public int|float|null $loadingtime = 1;
 
         public array $firingModes = array(
             1 => "Flaying"
@@ -424,7 +424,7 @@ class SuperHeavyMolecularDisruptor extends Raking
 
 
     class FusionAgitator extends Raking{
-        public $name = "fusionAgitator";
+        public ?string $name = "fusionAgitator";
         public int|string|null $displayName = "Fusion Agitator";
         public string $animation = "laser";
         public array $animationColor = array(0, 200, 200);
@@ -435,9 +435,9 @@ class SuperHeavyMolecularDisruptor extends Raking
         public $animationWidth2 = 0.3;
         public $animationExplosionScale = 0.15;
 */
-        public $intercept = 0;
-        public $loadingtime = 3;
-        public $raking = 6;
+        public int|float $intercept = 0;
+        public int|float|null $loadingtime = 3;
+        public int $raking = 6;
         public $addedDice;
         public int $priority = 8; //damage dealing mode means it's not very effective as stripping systems, and should be fired late despite high damage potential
 
@@ -544,12 +544,12 @@ class SuperHeavyMolecularDisruptor extends Raking
    }
  
  	class EarlyFusionAgitator extends Raking{
- 		public $name = "earlyFusionAgitator";
+ 		public ?string $name = "earlyFusionAgitator";
         public int|string|null $displayName = "Early Fusion Agitator";
         public string $animation = "laser";        
-        public $intercept = 0;
-        public $loadingtime = 3;
-        public $raking = 6;
+        public int|float $intercept = 0;
+        public int|float|null $loadingtime = 3;
+        public int $raking = 6;
         public int $priority = 7; //damage dealing mode means it's not very effective as stripping systems, and should be fired late despite high damage potential
 
         public array $firingModes = array(
@@ -576,7 +576,7 @@ class SuperHeavyMolecularDisruptor extends Raking
    }//endof class EarlyFusionAgitator
 
   class FusionCutter extends Raking{ //Even earlier version of Fusion Agitator used by Yolu on OSATs
-        public $name = "fusionCutter";
+        public ?string $name = "fusionCutter";
         public int|string|null $displayName = "Fusion Cutter";
         public string $animation = "laser";
         public array $animationColor = array(0, 200, 200);
@@ -587,9 +587,9 @@ class SuperHeavyMolecularDisruptor extends Raking
         public $animationWidth2 = 0.3;
         public $animationExplosionScale = 0.15;
 */
-        public $intercept = 0;
-        public $loadingtime = 3;
-        public $raking = 6;
+        public int|float $intercept = 0;
+        public int|float|null $loadingtime = 3;
+        public int $raking = 6;
         public int $priority = 7; //damage dealing mode means it's not very effective as stripping systems, and should be fired late despite high damage potential
 
         public array $firingModes = array(
@@ -610,7 +610,7 @@ class SuperHeavyMolecularDisruptor extends Raking
 	      
         //Yolu heavy fighter weapon
     class LightMolecularDisruptor extends Raking{
-        public $name = "molecularDisruptor";
+        public ?string $name = "molecularDisruptor";
         public int|string|null $displayName = "Light Molecular Disruptor";
         public string $animation = "laser";
         public array $animationColor = array(30, 170, 255);
@@ -620,8 +620,8 @@ class SuperHeavyMolecularDisruptor extends Raking
         public $animationWidth = 5;
         public $trailLength = 12;
         */
-        public $loadingtime = 3;
-        public $raking = 10;
+        public int|float|null $loadingtime = 3;
+        public int $raking = 10;
         public bool $exclusive = true;
         public int $priority = 8;//fighter Raking weapon
         
@@ -668,7 +668,7 @@ class SuperHeavyMolecularDisruptor extends Raking
 
         //Yolu heavy fighter weapon
     class LightMolecularDisruptorShip extends Raking{
-        public $name = "molecularDisruptor";
+        public ?string $name = "molecularDisruptor";
         public int|string|null $displayName = "Light Molecular Disruptor";
         public string $animation = "laser";
         public array $animationColor = array(30, 170, 255);
@@ -678,8 +678,8 @@ class SuperHeavyMolecularDisruptor extends Raking
         public $animationWidth = 5;
         public $trailLength = 12;
         */
-        public $loadingtime = 3;
-        public $raking = 10;
+        public int|float|null $loadingtime = 3;
+        public int $raking = 10;
   //      public $exclusive = true;
         public int $priority = 8;//fighter Raking weapon
         
@@ -762,7 +762,7 @@ class SuperHeavyMolecularDisruptor extends Raking
 
 	/*fighter-sized Polarity Cannon - primary weapon of Shadow fighters*/
     class FtrPolarityCannon extends LinkedWeapon{
-        public $name = "FtrPolarityCannon";
+        public ?string $name = "FtrPolarityCannon";
 		public ?string $iconPath = "ftrPolarityCannon.png";
         public int|string|null $displayName = "Polarity Cannon";
         public string $animation = "trail";
@@ -776,9 +776,9 @@ class SuperHeavyMolecularDisruptor extends Raking
 	*/
 		public int $factionAge = 3;//Ancient weapon, which sometimes has consequences!
 
-        public $intercept = 1; //weapon can (..probably...) intercept at default rules... probably intended as a single shot of -2/-3 - but in FV these shots are separate, so that's a lot of separate -1s
-        public $loadingtime = 1;
-		public int $normalload = 2; //full power (one more shot) needs longer charge
+        public int|float $intercept = 1; //weapon can (..probably...) intercept at default rules... probably intended as a single shot of -2/-3 - but in FV these shots are separate, so that's a lot of separate -1s
+        public int|float|null $loadingtime = 1;
+		public $normalload = 2; //full power (one more shot) needs longer charge
 		public $guns = 2;//3 after a turn of charging
 
         public int|float $rangePenalty = 2; //-2/hex
@@ -832,7 +832,7 @@ class SuperHeavyMolecularDisruptor extends Raking
 
 	/*Molecular Slicer Beam - primary weapon of large Shadow ships. Light variety.*/
     class MolecularSlicerBeamL extends Raking{
-		public $name = "MolecularSlicerBeamL";
+		public ?string $name = "MolecularSlicerBeamL";
         public int|string|null $displayName = "Light Slicer Beam";
 		public ?string $iconPath = "MolecularSlicerBeamL.png";
 		
@@ -842,15 +842,15 @@ class SuperHeavyMolecularDisruptor extends Raking
 
 		public int $factionAge = 3;//Ancient weapon, which sometimes has consequences!
 		public array $firingModes = array(1 =>'Sweeping');
-        public $loadingtime = 1;
-		public int $normalload = 3;
+        public int|float|null $loadingtime = 1;
+		public $normalload = 3;
 		
         public int|float $rangePenalty = 0.33;//-1/3 hexes
         public $fireControl = array(2, 4, 6); // fighters, <=mediums, <=capitals 
 		public int $priority = 7;//heavy Raking weapon - with armor-ignoring 
 		public bool $uninterceptable = true;
-        public $intercept = 0; //Light Slicer can't actually intercept.
-		public $raking = 10;
+        public int|float $intercept = 0; //Light Slicer can't actually intercept.
+		public int $raking = 10;
         public string $damageType = "Raking"; 
         public string $weaponClass = "Molecular"; 	
         
@@ -1074,7 +1074,7 @@ class SuperHeavyMolecularDisruptor extends Raking
             
 		}  
 
-    public function getInterceptionMod($gamedata, $intercepted){
+    public function getInterceptionMod($gamedata, $intercepted): int|float{
         //Slicers can freely combine their self-intercepts into a single strong intercept or multiple small ones.
         //Therefore, two self-intercepts at -10 would always be -20 e.g. no degradation.
         //How many separate shots may be engaged is set by the self-intercept orders the
@@ -1235,7 +1235,7 @@ class SuperHeavyMolecularDisruptor extends Raking
 
 	/*Molecular Slicer Beam - primary weapon of large Shadow ships. Regular variety.*/
     class MolecularSlicerBeamM extends MolecularSlicerBeamL{
-		public $name = "MolecularSlicerBeamM";
+		public ?string $name = "MolecularSlicerBeamM";
         public int|string|null $displayName = "Slicer Beam";
 		public ?string $iconPath = "MolecularSlicerBeamM.png";		   
     	public int|float $animationExplosionScale = 0.25; //Manually set, as high-strength of Slicer makes split shots a little too large.
@@ -1244,8 +1244,8 @@ class SuperHeavyMolecularDisruptor extends Raking
         public $fireControl = array(4, 6, 8); // fighters, <=mediums, <=capitals 
 		public int $priority = 7;//heavy Raking weapon - with armor-ignoring 
 
-		public $raking = 15;
-        public $intercept = 2;        
+		public int $raking = 15;
+        public int|float $intercept = 2;        
         public string $damageType = "Raking"; 
         public string $weaponClass = "Molecular"; 
 
@@ -1309,7 +1309,7 @@ class SuperHeavyMolecularDisruptor extends Raking
 
 
     class MolecularSlicerBeamH extends MolecularSlicerBeamL{
-		public $name = "MolecularSlicerBeamH";
+		public ?string $name = "MolecularSlicerBeamH";
         public int|string|null $displayName = "Heavy Slicer Beam";
 		public ?string $iconPath = "MolecularSlicerBeamH.png";		   
     	public int|float $animationExplosionScale = 0.3; //Manually set, as high-strength of Slicer makes split shots a little too large.		
@@ -1321,8 +1321,8 @@ class SuperHeavyMolecularDisruptor extends Raking
 		public int $priority = 2;//primary mode being Piercing! otherwise heavy Raking weapon - with armor-ignoring 
 		public array $priorityArray = array(1=>2, 2=>3);        
 
-		public $raking = 15;
-        public $intercept = 2;
+		public int $raking = 15;
+        public int|float $intercept = 2;
         public string $damageType = "Piercing"; 
         public string $weaponClass = "Molecular"; 
         public array $startArcArray = array(); 
@@ -1469,7 +1469,7 @@ class SuperHeavyMolecularDisruptor extends Raking
 
     /*Shadow "export" light weapon*/
     class MultiphasedCutterL extends Weapon{        
-        public $name = "MultiphasedCutterL";
+        public ?string $name = "MultiphasedCutterL";
         public ?string $iconPath = "MultiphasedCutterL.png";
         public int|string|null $displayName = "Light Multiphased Cutter";
         public string $animation = "laser";
@@ -1478,8 +1478,8 @@ class SuperHeavyMolecularDisruptor extends Raking
         public int $priority = 5; //medium Standard, with average dmg of 13
 		public int $factionAge = 3;//Ancient weapon, which sometimes has consequences!
         
-        public $loadingtime = 1;
-        public $intercept = 2;
+        public int|float|null $loadingtime = 1;
+        public int|float $intercept = 2;
                 
         public int|float $rangePenalty = 0.5;//-1/2 hexes
         public $fireControl = array(6, 3, 3); // fighters, <mediums, <capitals 
@@ -1503,7 +1503,7 @@ class SuperHeavyMolecularDisruptor extends Raking
 
     /*Shadow Destroyer defensive weapon - essentially triple mount of Light Multiphased Cutters (way more power efficient)*/
     class MultiphasedCutter extends MultiphasedCutterL {        
-        public $name = "MultiphasedCutter";
+        public ?string $name = "MultiphasedCutter";
         public ?string $iconPath = "MultiphasedCutter.png";
         public int|string|null $displayName = "Multiphased Cutter";
         

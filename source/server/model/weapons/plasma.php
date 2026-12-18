@@ -32,7 +32,7 @@ class Plasma extends Weapon{
 
 
     class PlasmaAccelerator extends Plasma{
-		public $name = "plasmaAccelerator";
+		public ?string $name = "plasmaAccelerator";
         public int|string|null $displayName = "Plasma Accelerator";
 	    /*
         public $animation = "trail";
@@ -45,8 +45,8 @@ class Plasma extends Weapon{
 		*/
 		public int|float $rangeDamagePenalty = 1;
         
-        public $loadingtime = 1;
-		public int $normalload = 3;
+        public int|float|null $loadingtime = 1;
+		public $normalload = 3;
 		
         public int|float $rangePenalty = 1;
         public $fireControl = array(-4, 1, 3); // fighters, <=mediums, <=capitals 
@@ -126,7 +126,7 @@ class Plasma extends Weapon{
 
 	
 class MagGun extends Plasma{
-	public $name = "magGun";
+	public ?string $name = "magGun";
 	public int|string|null $displayName = "Mag Gun";
 	public string $animation = "bolt";
 	public array $animationColor = array(255, 105, 0);
@@ -139,7 +139,7 @@ class MagGun extends Plasma{
 	*/
 	public int $priority = 2;
 		        
-	public $loadingtime = 3;
+	public int|float|null $loadingtime = 3;
 			
 	public int|float $rangePenalty = 1;
 	public $fireControl = array(null, 2, 6); // fighters, <=mediums, <=capitals 
@@ -167,7 +167,7 @@ class MagGun extends Plasma{
 	
 	
 class HeavyPlasma extends Plasma{
-    	public $name = "heavyPlasma";
+    	public ?string $name = "heavyPlasma";
         public int|string|null $displayName = "Heavy Plasma Cannon";
 	/*
         public $animation = "trail";
@@ -180,7 +180,7 @@ class HeavyPlasma extends Plasma{
 	*/
     	public int|float $rangeDamagePenalty = 0.5;
     		        
-        public $loadingtime = 3;
+        public int|float|null $loadingtime = 3;
 			
         public int|float $rangePenalty = 0.66;
         public $fireControl = array(-5, 1, 3); // fighters, <=mediums, <=capitals 
@@ -199,7 +199,7 @@ class HeavyPlasma extends Plasma{
     
     
 class MediumPlasma extends Plasma{
-    	public $name = "mediumPlasma";
+    	public ?string $name = "mediumPlasma";
         public int|string|null $displayName = "Medium Plasma Cannon";
 	/*
         public $animation = "trail";
@@ -212,7 +212,7 @@ class MediumPlasma extends Plasma{
 	*/
     	public int|float $rangeDamagePenalty = 0.5;
 		        
-        public $loadingtime = 3;
+        public int|float|null $loadingtime = 3;
 			
         public int|float $rangePenalty = 1;
         public $fireControl = array(-5, 1, 3); // fighters, <=mediums, <=capitals 
@@ -230,7 +230,7 @@ class MediumPlasma extends Plasma{
 
 
 class LightPlasma extends Plasma{
-    	public $name = "lightPlasma";
+    	public ?string $name = "lightPlasma";
         public int|string|null $displayName = "Light Plasma Cannon";
 	/*
         public $animation = "trail";
@@ -243,7 +243,7 @@ class LightPlasma extends Plasma{
     	*/
 	public int|float $rangeDamagePenalty = 0.5;
 		        
-        public $loadingtime = 2;
+        public int|float|null $loadingtime = 2;
 			
         public int|float $rangePenalty = 1;
         public $fireControl = array(-5, 1, 3); // fighters, <=mediums, <=capitals 
@@ -260,7 +260,7 @@ class LightPlasma extends Plasma{
 
 class PlasmaTorch extends Plasma{
     	public ?string $iconPath = "plasmaTorch.png";
-	public $name = "PlasmaTorch";
+	public ?string $name = "PlasmaTorch";
         public int|string|null $displayName = "Plasma Torch";
 	/*
         public $animation = "trail";
@@ -273,7 +273,7 @@ class PlasmaTorch extends Plasma{
     	*/
 	public int|float $rangeDamagePenalty = 1;
 		        
-        public $loadingtime = 1;
+        public int|float|null $loadingtime = 1;
 			
         public int|float $rangePenalty = 2;
         public $fireControl = array(null, 0, 2); // fighters, <=mediums, <=capitals 
@@ -327,14 +327,14 @@ class PlasmaTorch extends Plasma{
 
 
 class PairedPlasmaBlaster extends LinkedWeapon{
-	public $name = "pairedPlasmaBlaster";
+	public ?string $name = "pairedPlasmaBlaster";
 	public int|string|null $displayName = "Plasma Blaster"; //it's not 'paired' in any way, except being usually mounted twin linked - like most fighter weapons...
     public array $animationColor = array(75, 250, 90); //...it's not inheriting from Plasma, so needs to have proper color declared
 
-	public $intercept = 2; //Default intercept for 2 paired fighter weapons
+	public int|float $intercept = 2; //Default intercept for 2 paired fighter weapons
 	public int $priority = 4; //eqivalent of d6+3, on account of armor piercing properties of Plasma
 
-	public $loadingtime = 1;
+	public int|float|null $loadingtime = 1;
 	public $shots = 2;
 	public $defaultShots = 2;
 
@@ -381,10 +381,10 @@ class PairedPlasmaBlaster extends LinkedWeapon{
 
 
 class PlasmaGun extends Plasma{
-    public $name = "plasmaGun";
+    public ?string $name = "plasmaGun";
     public int|string|null $displayName = "Plasma Gun";
 	public int|float $rangeDamagePenalty = 1;
-    public $loadingtime = 2;
+    public int|float|null $loadingtime = 2;
     public bool $exlusive = true;
 	public int $priority = 5;
     public int|float $rangePenalty = 1.5; //-3/2 hexes
@@ -408,10 +408,10 @@ class PlasmaGun extends Plasma{
 
 class RogolonLtPlasmaGun extends LinkedWeapon{
 	/*weapon of Rogolon fighters - very nasty!*/
-    public $name = "RogolonLtPlasmaGun";
+    public ?string $name = "RogolonLtPlasmaGun";
     public int|string|null $displayName = "Light Plasma Gun";
     public array $animationColor = array(75, 250, 90); //...it's not inheriting from Plasma, so needs to have proper color declared	
-    public $loadingtime = 1;
+    public int|float|null $loadingtime = 1;
     public $shots = 2;
     public $defaultShots = 2;
     public int|float $rangePenalty = 2;
@@ -419,7 +419,7 @@ class RogolonLtPlasmaGun extends LinkedWeapon{
     public int|float $rangeDamagePenalty = 1;
 	public int|float $damageBonus = 5;
 	public int $priority = 5;
-	public $intercept = 2; //Default intercept for 2 paired fighter weapons	
+	public int|float $intercept = 2; //Default intercept for 2 paired fighter weapons	
 
     	public string $damageType = "Standard"; 
     	public string $weaponClass = "Plasma"; 
@@ -462,13 +462,13 @@ class RogolonLtPlasmaGun extends LinkedWeapon{
 
 class RogolonLtPlasmaCannon extends LinkedWeapon{
 	/*dedicated anti-ship weapon of advanced Rogolon fighters - very nasty! (and custom, thankfully)*/
-    public $name = "RogolonLtPlasmaCannon";
+    public ?string $name = "RogolonLtPlasmaCannon";
     public int|string|null $displayName = "Light Plasma Cannon";
 	public ?string $iconPath = "mediumPlasma.png";
     public array $animationColor = array(75, 250, 90); //...it's not inheriting from Plasma, so needs to have proper color declared
 
-    public $intercept = 0; //no interception for this weapon!
-    public $loadingtime = 2;
+    public int|float $intercept = 0; //no interception for this weapon!
+    public int|float|null $loadingtime = 2;
     public $shots = 1;
     public $defaultShots = 1;
     public int|float $rangePenalty = 1;
@@ -506,17 +506,17 @@ class RogolonLtPlasmaCannon extends LinkedWeapon{
 
 
 class LightPlasmaAccelerator extends LinkedWeapon{		
-		public $name = "LightPlasmaAccelerator";
+		public ?string $name = "LightPlasmaAccelerator";
 		public int|string|null $displayName = "Light Plasma Accelerator";
 		public ?string $iconPath = "LightPlasmaAccelerator.png";
     public array $animationColor = array(75, 250, 90); //...it's not inheriting from Plasma, so needs to have proper color declared
 	
-        public $intercept = 2;
+        public int|float $intercept = 2;
 		public int $priority = 5;
         public array $priorityArray = array(1=>5, 2=>6); //even standard shot can deal high damage due to being Plasma; charged shot is devastating
         
-        public $loadingtime = 1;
-		public int $normalload = 2;
+        public int|float|null $loadingtime = 1;
+		public $normalload = 2;
         public array $loadingtimeArray = array(1=>1, 2=>2);
 		public $shots = 2;
 		public $defaultShots = 2;
@@ -597,7 +597,7 @@ class LightPlasmaAccelerator extends LinkedWeapon{
 
 
 class HeavyPlasmaBolter extends Plasma{
-	public $name = "heavyPlasmaBolter";
+	public ?string $name = "heavyPlasmaBolter";
 	public int|string|null $displayName = "Heavy Plasma Bolter";
 	public ?string $iconPath = "HeavyPlasmaBolter.png";
 
@@ -605,7 +605,7 @@ class HeavyPlasmaBolter extends Plasma{
 	
 	public int|float $rangeDamagePenalty = 0;
 	public int|float $rangeDamagePenaltyPBolter = 0.33;
-	public $loadingtime = 3;
+	public int|float|null $loadingtime = 3;
 	public int|float $rangePenalty = 0.33;
 	public $fireControl = array(-4, 2, 3);
 
@@ -653,7 +653,7 @@ class HeavyPlasmaBolter extends Plasma{
 
 
 class MediumPlasmaBolter extends Plasma{
-	public $name = "mediumPlasmaBolter";
+	public ?string $name = "mediumPlasmaBolter";
 	public int|string|null $displayName = "Medium Plasma Bolter";
 	public ?string $iconPath = "MediumPlasmaBolter.png";
 
@@ -661,7 +661,7 @@ class MediumPlasmaBolter extends Plasma{
 	
 	public int|float $rangeDamagePenalty = 0;
 	public int|float $rangeDamagePenaltyPBolter = 0.5;
-	public $loadingtime = 2;
+	public int|float|null $loadingtime = 2;
 	public int|float $rangePenalty = 0.5;
 	public $fireControl = array(-3, 2, 3);
 
@@ -707,7 +707,7 @@ class MediumPlasmaBolter extends Plasma{
 
 
 class LightPlasmaBolter extends Plasma{
-	public $name = "lightPlasmaBolter";
+	public ?string $name = "lightPlasmaBolter";
 	public int|string|null $displayName = "Light Plasma Bolter";
 	public ?string $iconPath = "LightPlasmaBolter.png";
 
@@ -715,7 +715,7 @@ class LightPlasmaBolter extends Plasma{
 	
 	public int|float $rangeDamagePenalty = 0;
 	public int|float $rangeDamagePenaltyPBolter = 1;
-	public $loadingtime = 1;
+	public int|float|null $loadingtime = 1;
 	public int|float $rangePenalty = 1;
 	public $fireControl = array(-2, 2, 3);
 
@@ -761,13 +761,13 @@ class LightPlasmaBolter extends Plasma{
 
 
 class LightPlasmaBolterFighter extends LinkedWeapon{
-	public $name = "LightPlasmaBolterFighter";
+	public ?string $name = "LightPlasmaBolterFighter";
 	public int|string|null $displayName = "Light Plasma Bolter";
 	public ?string $iconPath = "LightPlasmaBolterFighter.png";
     public array $animationColor = array(75, 250, 90); //needed as this doesn't inherit from Plasma...
 
-  	public $intercept = 0; //actually this weapon probably SHOULD have interception after all! I don't think so, no other plasma fighter weapon does!
-	public $loadingtime = 1;
+  	public int|float $intercept = 0; //actually this weapon probably SHOULD have interception after all! I don't think so, no other plasma fighter weapon does!
+	public int|float|null $loadingtime = 1;
 	public $shots = 2;
     public $defaultShots = 2;
     public int|float $rangePenalty = 2;
@@ -826,7 +826,7 @@ class LightPlasmaBolterFighter extends LinkedWeapon{
 
 
 class DualPlasmaCannon extends Plasma{
-        public $name = "DualPlasmaCannon";
+        public ?string $name = "DualPlasmaCannon";
         public int|string|null $displayName = "Dual Plasma Cannon";
 	    public ?string $iconPath = "dualplasmacannon.png";
 	
@@ -899,13 +899,13 @@ class DualPlasmaCannon extends Plasma{
 
 
 class MegaPlasma extends Plasma{
-    	public $name = "MegaPlasma";
+    	public ?string $name = "MegaPlasma";
         public int|string|null $displayName = "Mega Plasma Cannon";
 		public ?string $iconPath = "MegaPlasma.png";
 
     	public int|float $rangeDamagePenalty = 0.5;
 	        
-        public $loadingtime = 4;
+        public int|float|null $loadingtime = 4;
 			
         public int|float $rangePenalty = 0.50;
         public $fireControl = array(-5, 1, 3); // fighters, <=mediums, <=capitals 
@@ -925,7 +925,7 @@ class MegaPlasma extends Plasma{
 
 
 class PlasmaProjector extends Raking{
-	public $name = "PlasmaProjector";
+	public ?string $name = "PlasmaProjector";
 	public int|string|null $displayName = "Plasma Projector";
 	public ?string $iconPath = "PlasmaProjector.png";
 	public string $animation = "laser";
@@ -934,8 +934,8 @@ class PlasmaProjector extends Raking{
 	public int $priority = 6;
 
 	public int|float $rangeDamagePenalty = 0.25;
-	public $loadingtime = 3;
-	public $raking = 8;
+	public int|float|null $loadingtime = 3;
+	public int $raking = 8;
 	public int|float $rangePenalty = 0.5;
 	public $fireControl = array(null, 2, 3);
 
@@ -964,7 +964,7 @@ class PlasmaProjector extends Raking{
 
 
 class PlasmaBlast extends Weapon{
-        public $name = "PlasmaBlast";
+        public ?string $name = "PlasmaBlast";
         public int|string|null $displayName = "Plasma Blast";
 		public ?string $iconPath = "PlasmaWeb.png";
 		
@@ -985,8 +985,8 @@ class PlasmaBlast extends Weapon{
 	
         public bool $useOEW = false; //not important, really	    
         
-		public $range = 3;
-        public $loadingtime = 1; 
+		public int|float $range = 3;
+        public int|float|null $loadingtime = 1; 
         public int|float $rangePenalty = 0;
         public $fireControl = array(100, null, null); // fighters, <mediums, <capitals; just so the weapon is targetable
 //		public $intercept = 2; //intercept rating -2	    
@@ -1091,14 +1091,14 @@ class PlasmaBlast extends Weapon{
 
 
 class Fuser extends Plasma{	
-	public $name = "Fuser";
+	public ?string $name = "Fuser";
     public int|string|null $displayName = "Fuser";
 	public ?string $iconPath = "Fuser.png";    
 
     public int $priority = 2;
     public int|float $rangeDamagePenalty = 1;
 		        
-    public $loadingtime = 5;			
+    public int|float|null $loadingtime = 5;			
     public int|float $rangePenalty = 0.33;
     public $fireControl = array(null, 3, 5); // fighters, <=mediums, <=capitals 
 
@@ -1126,14 +1126,14 @@ class Fuser extends Plasma{
 
 
 class RangedFuser extends Plasma{	
-	public $name = "RangedFuser";
+	public ?string $name = "RangedFuser";
     public int|string|null $displayName = "Ranged Fuser";
 	public ?string $iconPath = "RangedFuser.png";     
 
     public int $priority = 2;
     public int|float $rangeDamagePenalty = 0.25;
 		        
-    public $loadingtime = 5;			
+    public int|float|null $loadingtime = 5;			
     public int|float $rangePenalty = 0.25;
     public $fireControl = array(null, 3, 5);
 
@@ -1162,7 +1162,7 @@ class RangedFuser extends Plasma{
 
 
 class PakmaraPlasmaWeb extends Weapon implements DefensiveSystem{        
-    public $name = "PakmaraPlasmaWeb";
+    public ?string $name = "PakmaraPlasmaWeb";
     public int|string|null $displayName = "Plasma Web";
 	public ?string $iconPath = "PlasmaWeb.png";
 
@@ -1192,14 +1192,14 @@ class PakmaraPlasmaWeb extends Weapon implements DefensiveSystem{
 	public bool $canInterceptUninterceptable = true; //able to intercept shots that are normally uninterceptable, eg. Lasers
     public bool $useOEW = false; //not important, really
         		
-    public $loadingtime = 1;
-    public $intercept = 0; 
+    public int|float|null $loadingtime = 1;
+    public int|float $intercept = 0; 
 
 	public int|float|string|null $tohitPenalty = 0;
 	public int|float|string|null $damagePenalty = 0;        
          		
-	public $range = 100;
-    public $rangeArray = array(1=>100, 2=>3); //range is essentially unlimited for Defensive, but limited for Offensive.
+	public int|float $range = 100;
+    public array $rangeArray = array(1=>100, 2=>3); //range is essentially unlimited for Defensive, but limited for Offensive.
 	public int|float $rangePenalty= 0;
 	public array $rangePenaltyArray = array(1=>0, 2=>0); //no range penalty in either mode                  
         
@@ -1806,7 +1806,7 @@ class PakmaraPlasmaWeb extends Weapon implements DefensiveSystem{
 
 
 class HyperplasmaCutter extends Weapon{
-	public $name = "HyperplasmaCutter";
+	public ?string $name = "HyperplasmaCutter";
 	public int|string|null $displayName = "Hyperplasma Cutter";
 	public ?string $iconPath = "HyperplasmaCutter.png";
 
@@ -1815,9 +1815,9 @@ class HyperplasmaCutter extends Weapon{
 	public string $animation = "laser";
 	public array $animationColor = array(200, 60, 220);
 
-	public $loadingtime = 1;
-	public int $normalload = 2;
-	public $raking = 15;
+	public int|float|null $loadingtime = 1;
+	public $normalload = 2;
+	public int $raking = 15;
 	public int|float $rangeDamagePenalty = 0.33;
 	public int|float $rangePenalty = 0.33;
 	public $fireControl = array(6, 6, 6);
@@ -1852,7 +1852,7 @@ class HyperplasmaCutter extends Weapon{
 		$this->maxDice = max(0, $this->originalMaxDice - $diceLost);
 	}
 
-	public $intercept = 1; // each die = 5% reduction
+	public int|float $intercept = 1; // each die = 5% reduction
 	public $overloadturns = 0;
 	public $overloadshots = 0;
 	public int $extraoverloadshots = 0;
@@ -2306,7 +2306,7 @@ class HyperplasmaCutter extends Weapon{
 
 class HyperplasmaMatrix extends Weapon {
 
-    public $name = "HyperplasmaMatrix";
+    public ?string $name = "HyperplasmaMatrix";
     public int|string|null $displayName = "Hyperplasma Matrix";
     public ?string $iconPath = "HyperplasmaCutter.png";
 
@@ -2316,10 +2316,10 @@ class HyperplasmaMatrix extends Weapon {
     public string $weaponClass = "Plasma";
     public array $firingModes = array(1 => "Flash");
 
-    public $raking       = 0;
+    public int $raking       = 0;
     public int|float $rangePenalty = 1; // -5% per hex
-    public $loadingtime  = 1;
-    public $intercept    = 2; // -10% per fighter defensive intercept
+    public int|float|null $loadingtime  = 1;
+    public int|float $intercept    = 2; // -10% per fighter defensive intercept
 
     public string $animation      = "laser";
     public array $animationColor = array(200, 60, 220);
@@ -2478,7 +2478,7 @@ class HyperplasmaMatrix extends Weapon {
 
 
 class PlasmaDriver extends Pulse{
-        public $name = "PlasmaDriver";
+        public ?string $name = "PlasmaDriver";
         public int|string|null $displayName = "Plasma Driver";
 		public ?string $iconPath = "PlasmaDriver.png";
 
@@ -2488,12 +2488,12 @@ class PlasmaDriver extends Pulse{
         public array $animationColor = array(75, 250, 90);
 
         public int|float $grouping = 15;
-        public $maxpulses = 5;
+        public int|float $maxpulses = 5;
         public int $priority = 6;
 		protected int $useDie = 3; //die used for base number of hits	
         
-        public $loadingtime = 1;
-        public $intercept = 2;
+        public int|float|null $loadingtime = 1;
+        public int|float $intercept = 2;
         
         public int|float $rangePenalty = 0.5;
     	public int|float $rangeDamagePenalty = 0.5;
@@ -2531,7 +2531,7 @@ class PlasmaDriver extends Pulse{
 
 
 class FuserArray extends Plasma{	
-	public $name = "FuserArray";
+	public ?string $name = "FuserArray";
     public int|string|null $displayName = "Fuser Array";
 	public ?string $iconPath = "FuserArray.png";    
 
@@ -2540,7 +2540,7 @@ class FuserArray extends Plasma{
 
 	public int $factionAge = 4;//Ancient weapon, which sometimes has consequences!
 		        
-    public $loadingtime = 1;			
+    public int|float|null $loadingtime = 1;			
     public $guns = 2;
     protected int $originalGuns = 2; //starting number of guns, before any GunLost crits; used to gate the "both guns lost = destroyed" check
 

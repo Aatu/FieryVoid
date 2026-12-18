@@ -124,13 +124,13 @@
 */
 
     class AntimatterConverter extends AntimatterWeapon{ 
-        public $name = "antimatterConverter";
+        public ?string $name = "antimatterConverter";
         public int|string|null $displayName = "Antimatter Converter";
         public string $animation = "bolt";
         public int|float $animationExplosionScale = 0.75;
 		
         public int $priority = 2; //fire early due to potential Flash damage
-        public $loadingtime = 3;
+        public int|float|null $loadingtime = 3;
         public $fireControl = array(-6, 4, 4); // fighters, <=mediums, <=capitals 
 		
         public int|float $rangePenalty = 1; //-1/hex
@@ -168,14 +168,14 @@
 
 
 class AntiprotonGun extends AntimatterWeapon{        
-        public $name = "AntiprotonGun";
+        public ?string $name = "AntiprotonGun";
         public int|string|null $displayName = "Antiproton Gun";
 		public ?string $iconPath = "AntiprotonGun.png";
         public int $priority = 6; //X+12 easily qualifies for heavy Standard weapon
         public int|float $animationExplosionScale = 0.4;
 
-        public $intercept = 2;
-        public $loadingtime = 1;
+        public int|float $intercept = 2;
+        public int|float|null $loadingtime = 1;
 		
 		public int|float $rangePenalty = 1; //-1/hex base penalty
 
@@ -207,7 +207,7 @@ class AntiprotonGun extends AntimatterWeapon{
 
 	
 	class AntimatterCannon extends AntimatterWeapon{        
-        public $name = "AntimatterCannon";
+        public ?string $name = "AntimatterCannon";
         public int|string|null $displayName = "Antimatter Cannon";
 		public ?string $iconPath = "AntimatterCannon.png";
         public string $animation = "laser";
@@ -216,10 +216,10 @@ class AntiprotonGun extends AntimatterWeapon{
 		
         public int $priority = 7; //that's heavy Raking hit!
 		public array $priorityArray = array(1=>7, 2=>2); //heavy Raking in primary mode, Piercing in alternate mode
-        public $raking = 10;
-        public $loadingtime = 3;
+        public int $raking = 10;
+        public int|float|null $loadingtime = 3;
 		public int|float $rangePenalty = 1; //-1/hex base penalty
-        public $intercept = 1;
+        public int|float $intercept = 1;
         
         public array $firingModes = array(
             1 => "Raking",
@@ -255,14 +255,14 @@ class AntiprotonGun extends AntimatterWeapon{
 	
 	
 	class AntiprotonDefender extends AntimatterWeapon{        
-        public $name = "AntiprotonDefender";
+        public ?string $name = "AntiprotonDefender";
         public int|string|null $displayName = "Antiproton Defender";
 		public ?string $iconPath = "AntiprotonDefender.png";
         public int $priority = 5; //that's Standard Medium hit!
         public int|float $animationExplosionScale = 0.3;
 
-        public $intercept = 3;
-        public $loadingtime = 1;
+        public int|float $intercept = 3;
+        public int|float|null $loadingtime = 1;
 		
 		public int|float $rangePenalty = 1; //-1/hex base penalty
 
@@ -293,7 +293,7 @@ class AntiprotonGun extends AntimatterWeapon{
 
 
 	class AntimatterTorpedo extends AntimatterWeapon{        
-        public $name = "AntimatterTorpedo";
+        public ?string $name = "AntimatterTorpedo";
         public int|string|null $displayName = "Antimatter Torpedo";
 		public ?string $iconPath = "AntimatterTorpedo.png";
         public string $animation = "torpedo";
@@ -309,7 +309,7 @@ class AntiprotonGun extends AntimatterWeapon{
         public bool $ballistic = true;
         public string $weaponClass = "Ballistic";         
 
-        public $loadingtime = 2;
+        public int|float|null $loadingtime = 2;
 		
 		public int|float $rangePenalty = 1; //-1/hex base penalty
 
@@ -339,7 +339,7 @@ class AntiprotonGun extends AntimatterWeapon{
 	} //end of class AntimatterTorpedo
 
 	class LightAntiprotonGun extends LinkedWeapon{  //deliberately NOT extending AntimatterWeapon class, uses regular calculations 
-		public $name = "LightAntiprotonGun";
+		public ?string $name = "LightAntiprotonGun";
 		public int|string|null $displayName = "Light Antiproton Gun";
 		public string $animation = "bolt";
         	public int|float $animationExplosionScale = 0.2;
@@ -351,7 +351,7 @@ class AntiprotonGun extends AntimatterWeapon{
 
 		public int $priority = 4;
 
-		public $loadingtime = 1;
+		public int|float|null $loadingtime = 1;
 		public $shots = 2;
 		public $defaultShots = 2;
 
@@ -385,11 +385,11 @@ class AntiprotonGun extends AntimatterWeapon{
 
 	class LtAntimatterCannon extends Weapon{  //deliberately NOT extending AntimatterWeapon class uses regular calculations 
 		public ?string $iconPath = "LightAntimatterCannon.png";
-        public $name = "LtAntimatterCannon";
+        public ?string $name = "LtAntimatterCannon";
         public int|string|null $displayName = "Light Antimatter Cannon";
         public string $animation = "bolt";
         public int|float $animationExplosionScale = 0.35; //this is borderline heavy weapon in its own right...               
-        public $loadingtime = 2;
+        public int|float|null $loadingtime = 2;
 		public int $priority = 6;
 		public $shots = 1;		
             
@@ -417,11 +417,11 @@ class AntiprotonGun extends AntimatterWeapon{
 
 	class LtAntimatterCannonUnreliable extends LtAntimatterCannon{  //deliberately NOT extending AntimatterWeapon class uses regular calculations 
 		public ?string $iconPath = "LightAntimatterCannon.png";
-        public $name = "LtAntimatterCannonUnreliable";
+        public ?string $name = "LtAntimatterCannonUnreliable";
         public int|string|null $displayName = "Light Antimatter Cannon (Unreliable)";
         public string $animation = "bolt";
         public int|float $animationExplosionScale = 0.35; //this is borderline heavy weapon in its own right...                
-        public $loadingtime = 2;
+        public int|float|null $loadingtime = 2;
 		public int $priority = 6;
 		public $shots = 1;		
             
@@ -493,7 +493,7 @@ class AntiprotonGun extends AntimatterWeapon{
 
 
 	class AntimatterShredder extends AntimatterWeapon{        
-        public $name = "AntimatterShredder";
+        public ?string $name = "AntimatterShredder";
         public int|string|null $displayName = "Antimatter Shredder";
 		public ?string $iconPath = "AntimatterShredder.png";
  	    public string $animation = "bolt";
@@ -510,10 +510,10 @@ class AntiprotonGun extends AntimatterWeapon{
 		
         public int $priority = 2; 
 		public array $priorityArray = array(1=>2, 2=>7, 3=>2); //Shredder affects every unit in range, while Piercing affects all sections in its path - both should be fired very early
-        public $raking = 10;
-        public $loadingtime = 3;
+        public int $raking = 10;
+        public int|float|null $loadingtime = 3;
 		public int|float $rangePenalty = 1; //-1/hex base penalty
-        public $intercept = 1;        
+        public int|float $intercept = 1;        
 		
 		public $firingMode = "Shredder";
         public array $firingModes = array(
@@ -549,8 +549,8 @@ class AntiprotonGun extends AntimatterWeapon{
 		protected array $fixedFireControlModes = array(1);
 		
 		
-		public $range = 10;
-        public $rangeArray = array(1=>10, 2=>0, 3=>0); //range is unlimited for AMCannon, but limited for Shredder
+		public int|float $range = 10;
+        public array $rangeArray = array(1=>10, 2=>0, 3=>0); //range is unlimited for AMCannon, but limited for Shredder
 		public $hextarget = true;
 		public $hextargetArray = array(1=>true, 2=>false, 3=>false);
 		
@@ -756,7 +756,7 @@ class AntiprotonGun extends AntimatterWeapon{
 	
 	
 	class AntimatterWave extends AntimatterWeapon{        
-        public $name = "AntimatterWave";
+        public ?string $name = "AntimatterWave";
         public int|string|null $displayName = "Antimatter Wave";
 		public ?string $iconPath = "AntimatterWave.png";
         public string $animation = "ball";
@@ -766,7 +766,7 @@ class AntiprotonGun extends AntimatterWeapon{
 		public int $factionAge = 4;//Ancient weapon, which sometimes has consequences!
 		
         public int $priority = 2; 
-        public $loadingtime = 1;
+        public int|float|null $loadingtime = 1;
 		public int|float $rangePenalty = 0.33; //-1/hex base penalty
         
         public array $firingModes = array(
@@ -801,7 +801,7 @@ class AntiprotonGun extends AntimatterWeapon{
 	
 	
 	class AntimatterSlicer extends AntimatterWeapon{        
-        public $name = "AntimatterSlicer";
+        public ?string $name = "AntimatterSlicer";
         public int|string|null $displayName = "Antimatter Slicer";
 		public ?string $iconPath = "AntimatterSlicer.png";
         public string $animation = "laser";
@@ -812,10 +812,10 @@ class AntiprotonGun extends AntimatterWeapon{
 		
         public int $priority = 8; //that's heavy Raking hit!
 		public array $priorityArray = array(1=>8, 2=>2); //heavy Raking in primary mode, Piercing in alternate mode
-        public $raking = 20;
-        public $loadingtime = 2;
+        public int $raking = 20;
+        public int|float|null $loadingtime = 2;
 		public int|float $rangePenalty = 1; //-1/hex base penalty
-        public $intercept = 3;
+        public int|float $intercept = 3;
         
         public array $firingModes = array(
             1 => "Raking",

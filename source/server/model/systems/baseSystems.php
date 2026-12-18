@@ -1,7 +1,7 @@
 <?php declare(strict_types=1);
 
 class Jammer extends ShipSystem implements SpecialAbility{    
-    public $name = "jammer";
+    public ?string $name = "jammer";
     public int|string|null $displayName = "Jammer";
     public array $specialAbilities = array("Jammer");
     public bool $primary = true;
@@ -60,7 +60,7 @@ class Jammer extends ShipSystem implements SpecialAbility{
 } //endof Jammer
 
 class Stealth extends ShipSystem implements SpecialAbility{    
-    public $name = "stealth";
+    public ?string $name = "stealth";
     public int|string|null $displayName = "Stealth systems";
     public array $specialAbilities = array("Jammer", "Stealth");
     public bool $primary = true;
@@ -472,7 +472,7 @@ class Stealth extends ShipSystem implements SpecialAbility{
 
 
 class MineStealth extends ShipSystem implements SpecialAbility{    
-    public $name = "mineStealth";
+    public ?string $name = "mineStealth";
     public int|string|null $displayName = "Stealth System";
 	public ?string $iconPath =  "stealth.png";
 	public bool $isTargetable = false; //cannot be targeted ever!	
@@ -908,7 +908,7 @@ class MineStealth extends ShipSystem implements SpecialAbility{
 
 
 class Fighterimprsensors extends ShipSystem implements SpecialAbility{    
-    public $name = "fighterimprsensors";
+    public ?string $name = "fighterimprsensors";
     public int|string|null $displayName = "Improved Sensors";
     public ?string $iconPath = "scannerTechnical.png";
     public array $specialAbilities = array("ImprovedSensors");
@@ -929,7 +929,7 @@ class Fighterimprsensors extends ShipSystem implements SpecialAbility{
 } //endof Improved Sensors
 
 class Fighteradvsensors extends ShipSystem implements SpecialAbility{    
-    public $name = "Fighteradvsensors";
+    public ?string $name = "Fighteradvsensors";
     public int|string|null $displayName = "Advanced Sensors";
     public ?string $iconPath = "scannerTechnical.png";
     public array $specialAbilities = array("AdvancedSensors");
@@ -963,17 +963,17 @@ interface DefensiveSystem{
 }
 
 class Shield extends ShipSystem implements DefensiveSystem{
-    public $name = "shield";
+    public ?string $name = "shield";
     public int|string|null $displayName = "Shield";
     public ?int $startArc = 0;
-    public ?int $endArc = 0;
+    public $endArc = 0;
     
     //defensive system
     public bool $defensiveSystem = true;
     public int|float|string|null $tohitPenalty = 0;
     public int|float|string|null $damagePenalty = 0;
     public int|float $rangePenalty = 0;
-    public $range = 5;
+    public int|float $range = 5;
 	
 	public bool $isPrimaryTargetable = true; //can this system be targeted by called shot if it's on PRIMARY?
     
@@ -1073,7 +1073,7 @@ class Shield extends ShipSystem implements DefensiveSystem{
 }
 
 class EMShield extends Shield implements DefensiveSystem{
-    public $name = "eMShield";
+    public ?string $name = "eMShield";
     public int|string|null $displayName = "EM Shield";
     public ?string $iconPath = "shield.png";
     public bool $canOffLine = true; //usually You don't want to, but Burst Beam can force it...
@@ -1158,14 +1158,14 @@ class EMShield extends Shield implements DefensiveSystem{
 
 // GTS_Triad
 class FlareShielding extends EMShield{
-	public $name = "FlareShielding";
+	public ?string $name = "FlareShielding";
     public int|string|null $displayName = "Flare Shielding";
     public ?string $iconPath = "FlareShielding.png";
 
 }
 
 class GraviticShield extends Shield implements DefensiveSystem{
-    public $name = "graviticShield";
+    public ?string $name = "graviticShield";
     public int|string|null $displayName = "Gravitic Shield";
     public ?string $iconPath = "shield.png";
     public bool $canOffLine = true;
@@ -1180,7 +1180,7 @@ class ShieldGenerator extends ShipSystem{
 	//Shield Generator repair priority is above average!
 	public int|float $repairPriority = 5;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
     
-    public $name = "shieldGenerator";
+    public ?string $name = "shieldGenerator";
     public int|string|null $displayName = "Shield Generator";
     public bool $primary = true;    
     public int|bool $boostable = true;
@@ -1193,7 +1193,7 @@ class ShieldGenerator extends ShipSystem{
 }
 
 class Reactor extends ShipSystem implements SpecialAbility {
-    public $name = "reactor";
+    public ?string $name = "reactor";
     public int|string|null $displayName = "Reactor";
     public bool $primary = true;
     public bool $fixedPower = false; //important for MagGrav reactors, but defined here!
@@ -1579,7 +1579,7 @@ On damage: will roll critical with half the effect of usual reactor and add that
 Official on damage: roll critical normally, it will only affect systems on the same section, maximum effect -10 (after cumulation)
 */
 class SubReactorUniversal extends ShipSystem{
-	public $name = "SubReactorUniversal";
+	public ?string $name = "SubReactorUniversal";
     public int|string|null $displayName = "Sub Reactor";
     public ?string $iconPath = "reactor.png";
     public bool $primary = true; //well, it's intended to be fitted on outer sections, but treated as core system
@@ -1700,7 +1700,7 @@ class SubReactorUniversal extends ShipSystem{
 
 
 class Engine extends ShipSystem implements SpecialAbility {
-    public $name = "engine";
+    public ?string $name = "engine";
     public int|string|null $displayName = "Engine";
     public ?int $thrustused = null;
     public bool $primary = true;
@@ -1991,7 +1991,7 @@ class Engine extends ShipSystem implements SpecialAbility {
 
 
 class MindriderEngine extends Engine implements SpecialAbility{
-    public $name = "engine";
+    public ?string $name = "engine";
 
 	public int|float $contraction = 0;
 	private $changeThisTurn = 0;
@@ -2130,7 +2130,7 @@ class MindriderEngine extends Engine implements SpecialAbility{
 
 
 class Scanner extends ShipSystem implements SpecialAbility{ //on its own Scanner does not implement anything in particular, but classes ovverriding it do!
-    public $name = "scanner";
+    public ?string $name = "scanner";
     public int|string|null $displayName = "Scanner";
     public bool $primary = true;
     public int|bool $boostable = true;
@@ -2385,7 +2385,7 @@ class Scanner extends ShipSystem implements SpecialAbility{ //on its own Scanner
 
 
 class ElintScanner extends Scanner implements SpecialAbility{
-    public $name = "elintScanner";
+    public ?string $name = "elintScanner";
     public int|string|null $displayName = "ELINT Scanner";
     public array $specialAbilities = array("ELINT");
     public ?string $iconPath = "elintArray.png";
@@ -2573,7 +2573,7 @@ class ElintScanner extends Scanner implements SpecialAbility{
    strip SOEW/SDEW/Blanket Protection/Disruption/Jamming from the ship with no error raised.
 */
 class ChameleonSensors extends ElintScanner implements SpecialAbility{
-    public $name = "chameleonSensors";
+    public ?string $name = "chameleonSensors";
     public int|string|null $displayName = "Chameleon Sensors";
     public array $specialAbilities = array("ELINT", "ChameleonSensors");
     public ?string $iconPath = "ChameleonSensors.png";
@@ -3321,7 +3321,7 @@ class ChameleonSensors extends ElintScanner implements SpecialAbility{
 
 /*SW Scanners have boostability reduced to +2*/
 class SWScanner extends Scanner {
-    public $name = "SWScanner";
+    public ?string $name = "SWScanner";
     public ?string $iconPath = "scanner.png";
 	
     function __construct(int $armour, int $maxhealth, int $powerReq, int $output ){
@@ -3347,7 +3347,7 @@ class SWScanner extends Scanner {
 
 /*Antiquated Scanners cannot be boosted*/
 class AntiquatedScanner extends Scanner {
-    public $name = "AntiquatedScanner";
+    public ?string $name = "AntiquatedScanner";
     public ?string $iconPath = "scanner.png";
 	
     function __construct(int $armour, int $maxhealth, int $powerReq, int $output ){
@@ -3417,7 +3417,7 @@ class AntiquatedScanner extends Scanner {
 
 
 class CnC extends ShipSystem implements SpecialAbility {
-    public $name = "cnC";
+    public ?string $name = "cnC";
     public int|string|null $displayName = "C&C";
     public bool $primary = true;
     private int|float $marines = 0;//Front end varibale to dispaly current marine count on ship.
@@ -3965,14 +3965,14 @@ class PakmaraCnC extends CnC{
 
 
 class SecondaryCnC extends ShipSystem{	
-    public $name = "SecondaryCnC";
+    public ?string $name = "SecondaryCnC";
     public int|string|null $displayName = "Secondary C&C";
     public bool $primary = true;
 	public ?string $iconPath = "CnCSecondary.png";
 	
 	//make it all-around by default - potentially saves work, and the system is only usable with TAG anyway
 	public ?int $startArc = 0;
-	public ?int $endArc = 360;
+	public $endArc = 360;
 	
 	public function setSystemDataWindow(int|float $turn): void{
 		parent::setSystemDataWindow($turn);     
@@ -4021,7 +4021,7 @@ class SecondaryCnC extends ShipSystem{
 }//endof class SecondaryCnC
 
 class FlagBridge extends CnC implements SpecialAbility {
-    public $name = "cnC";
+    public ?string $name = "cnC";
     public int|string|null $displayName = "C&C";
     
     public int $initiativeBonus = 1;
@@ -4029,7 +4029,7 @@ class FlagBridge extends CnC implements SpecialAbility {
 	public array $specialAbilities = array("FlagBridge");	
 	public int|bool|null $specialAbilityValue = 0;
 	
-    public $range = 60;
+    public int|float $range = 60;
     public bool $worksOnFighters = false;
     public bool $worksOnShips = true;
     public bool $worksOnAllies = true;
@@ -4183,7 +4183,7 @@ class FlagBridge extends CnC implements SpecialAbility {
 
 
 class CargoBay extends ShipSystem{
-    public $name = "cargoBay";
+    public ?string $name = "cargoBay";
     public int|string|null $displayName = "Cargo Bay";
     
 	//Cargo Bay is not important at all!
@@ -4196,7 +4196,7 @@ class CargoBay extends ShipSystem{
 
 
 class Quarters extends ShipSystem{
-    public $name = "Quarters";
+    public ?string $name = "Quarters";
     public int|string|null $displayName = "Quarters";
     
 	//Quarters is not important at all!
@@ -4208,7 +4208,7 @@ class Quarters extends ShipSystem{
 }
 
 class Magazine extends ShipSystem{
-    public $name = "Magazine";
+    public ?string $name = "Magazine";
     public int|string|null $displayName = "Magazine";
     
 	//Cargo Bay is not important at all!
@@ -4222,7 +4222,7 @@ class Magazine extends ShipSystem{
 
 
 class Thruster extends ShipSystem{
-    public $name = "thruster";
+    public ?string $name = "thruster";
     public int|string|null $displayName = "Thruster";
     public ?int $direction = null;
     public ?int $thrustused = null;
@@ -4413,7 +4413,7 @@ class MagGraviticThruster extends Thruster{
 
 class Hangar extends ShipSystem{
 
-    public $name = "hangar";
+    public ?string $name = "hangar";
     public int|string|null $displayName = "Hangar";
     public array $squadrons = Array();
     public bool $primary = false; //changed from true on 21.11 - let's not consider it a core system after all!
@@ -5559,7 +5559,7 @@ class Hangar extends ShipSystem{
 
 
 class Catapult extends Hangar{
-    public $name = "catapult";
+    public ?string $name = "catapult";
     public int|string|null $displayName = "Catapult";
     public bool $primary = false; //changed from true on 21.11 - let's not consider it a core system after all!
 
@@ -5615,7 +5615,7 @@ class Catapult extends Hangar{
  * Hangar::criticalPhaseEffects rail branch + HangarOps::onRailStructureDamage.
  */
 class FighterRail extends Hangar{
-    public $name           = "fighterRail";
+    public ?string $name           = "fighterRail";
     public int|string|null $displayName    = "Fighter Rail";
     public bool $primary        = false;
     public int|float $repairPriority = 1;   //like Catapult — tactically unimportant to repair
@@ -5797,7 +5797,7 @@ class ShadowHangar extends Hangar{
  * Hangar class.
  */
 class DockingCollar extends Hangar{
-    public $name = "dockingCollar";
+    public ?string $name = "dockingCollar";
     public int|string|null $displayName = "LCV Rail";
     public ?string $iconPath = "DockingCollar.png";	
 
@@ -6256,7 +6256,7 @@ class DockingBay extends Hangar{
    capital ship - kept deliberately, it is the click target for the declaration), the critical chart
    (below), and the static blueprints (regenerated). */
 class JumpEngine extends Weapon{
-    public $name = "jumpEngine";
+    public ?string $name = "jumpEngine";
     public int|string|null $displayName = "Jump Engine";
     public int $delay = 0;
     public bool $primary = true;
@@ -6302,7 +6302,7 @@ class JumpEngine extends Weapon{
        ⚠️ markLegacy() zeroes it and markGate() overwrites it with a SIGNAL range of 10; both run
        after the constructor, so a 5th argument passed alongside either is silently discarded.
        That is correct in both cases - neither kind of engine projects a vortex at all. */
-    public $range = 4;
+    public int|float $range = 4;
 
     /* STAGE 5 - the MAINTAIN declaration's firing mode. Named once because three places have to
        agree on where the six facings stop and Maintain begins: getVortexDeclaration (openings
@@ -6353,7 +6353,7 @@ class JumpEngine extends Weapon{
        class before an instance exists. A jump engine STARTS a scenario fully loaded, spends its
        whole charge opening a jump point, and recharges from the turn AFTER that jump point
        closes: see getVortexRechargeLoad, which is what actually answers the question. */
-    public $loadingtime = 1;
+    public int|float|null $loadingtime = 1;
     public $turnsloaded = 1;
 
     /* Weapon's chart (ReducedRange 14 / ReducedDamage 19) describes a gun, and neither penalty
@@ -11530,7 +11530,7 @@ class JumpEngine extends Weapon{
 
 
 class Structure extends ShipSystem{
-    public $name = "structure";
+    public ?string $name = "structure";
     public int|string|null $displayName = "Structure";
 	private int|float|bool $isIndestructible = false;
 
@@ -11646,7 +11646,7 @@ class Structure extends ShipSystem{
  *   effect NEXT turn; the Deployment-phase choice sets the scenario-start state immediately.
  *   No initiative or maneuvering restrictions apply in either direction. */
 class KirishiacOrbital extends ShipSystem{
-	public $name = "KirishiacOrbital";
+	public ?string $name = "KirishiacOrbital";
 //    public $displayName = "Orbital";
 	public bool $primary = false;
 	public int|float $repairPriority = 0; //DEPLOYED default: SelfRepair cannot reach a deployed orbital; docking makes it serviceable (priority 3, beam 6 - set on notes-load)
@@ -12158,7 +12158,7 @@ class KirishiacOrbital extends ShipSystem{
 boxes) and a flat defence profile of 7 (vs the standard orbital's 8).
 Client has a matching KirishiacOrbitalLight class (client factory keys off $name).*/
 class KirishiacOrbitalLight extends KirishiacOrbital{
-	public $name = "KirishiacOrbitalLight";
+	public ?string $name = "KirishiacOrbitalLight";
     public int|string|null $displayName = "Light Orbital";
 	public int $targetProfile = 7;
 	public bool $canRegenerate = false; //Light Orbitals can't regenerate when docked.	
@@ -12205,7 +12205,7 @@ structure merge, sub-chart and overkill rules, with these differences:
   self-repair bands strike those systems (overkill from them flows back into the ship normally);
   only orbital-structure results divert to the combined Structure block.*/
 class KirishiacHeavyOrbital extends KirishiacOrbital{
-	public $name = "KirishiacHeavyOrbital";
+	public ?string $name = "KirishiacHeavyOrbital";
 	public ?string $hitChartName = "Heavy Orbital"; //ship hit chart alias (displayName is 'Heavy Orbital C' etc.)
 	public int $targetProfile = 10;
 	public bool $canRegenerate = false;
@@ -12331,7 +12331,7 @@ class KirishiacHeavyOrbital extends KirishiacOrbital{
 generators, or two orbitals covering one bearing, never add up (A3) - but it needs no Shield
 Generator and keeps working while its orbital is docked (A1, A4).*/
 class KirishiacAdvGravShield extends GraviticShield{
-	public $name = "KirishiacAdvGravShield";
+	public ?string $name = "KirishiacAdvGravShield";
 	public int|string|null $displayName = "Adv. Gravitic Shield";
 	public ?string $iconPath = "shield.png";
 	public bool $canOffLine = false; //draws no power (R13) - nothing to switch off
@@ -12408,7 +12408,7 @@ says what the module is and whether it covers a unit.
 the ship's normal pool, and a Scanner subclass would also join stealth detection and the jump-exit
 sensor rating. Module points are a pool of their own.*/
 class KirishiacElintModule extends ShipSystem implements SpecialAbility{
-	public $name = "KirishiacElintModule";
+	public ?string $name = "KirishiacElintModule";
 	public int|string|null $displayName = "ELINT Sensor Module";
 	public ?string $iconPath = "elintArray.png";
 	public ?string $outputType = "ELINT";
@@ -12523,7 +12523,7 @@ class NexusLCVController extends ShipSystem {
     /* (Until 2026-11-23 a static $controllerList every controller joined when it was CONSTRUCTED, never emptied: it kept the ships of
        every game load of the process alive, and getIniBonus took the strongest controller of ANY load. Now the game asked about is
        searched - controllersOf. tests/ai/registryHarness.php E.) */
-    public $name = "NexusLCVController";
+    public ?string $name = "NexusLCVController";
     public int|string|null $displayName = "LCV Controller";
     public ?string $iconPath = "hkControlNode.png";
     public int|bool $boostable = true;
@@ -12590,7 +12590,7 @@ class NexusPolarenLCVController extends ShipSystem {
     /* (Until 2026-11-23 a static $controllerList every controller joined when it was CONSTRUCTED, never emptied: it kept the ships of
        every game load of the process alive, and getIniBonus took the strongest controller of ANY load. Now the game asked about is
        searched - controllersOf. tests/ai/registryHarness.php E.) */
-    public $name = "NexusPolarenLCVController";
+    public ?string $name = "NexusPolarenLCVController";
     public int|string|null $displayName = "Polaren LCV Controller";
     public ?string $iconPath = "hkControlNode.png";
     public int|bool $boostable = true;
@@ -12658,7 +12658,7 @@ class DrakhRaiderController extends ShipSystem {
     /* (Until 2026-11-23 a static $controllerList every controller joined when it was CONSTRUCTED, never emptied: it kept the ships of
        every game load of the process alive, and getIniBonus took the strongest controller of ANY load. Now the game asked about is
        searched - controllersOf. tests/ai/registryHarness.php E.) */
-    public $name = "drakhRaiderController";
+    public ?string $name = "drakhRaiderController";
     public int|string|null $displayName = "Raider Controller";
     public ?string $iconPath = "hkControlNode.png";
     public int|bool $boostable = true;
@@ -12730,7 +12730,7 @@ Also, instead of multitude of different penalties, there will be just Initiative
 Also, by rules HK link is vulnerable to ElInt activities - which is not modelled here.
 */
 class HkControlNode extends ShipSystem{
-    public $name = "hkControlNode";
+    public ?string $name = "hkControlNode";
     public int|string|null $displayName = "HK Control Node";
     public bool $primary = true;
     private static $fullIniPenalty = -50; //-10, times 5 d20->d100
@@ -12862,7 +12862,7 @@ class HkControlNode extends ShipSystem{
  */
 class HkControlNodeOrieni extends ShipSystem{
 	//Display properties mirror HkControlNode so it looks/behaves identically to the player.
-	public $name = "hkControlNode";
+	public ?string $name = "hkControlNode";
 	public int|string|null $displayName = "HK Control Node";
 	public bool $primary = true;
 
@@ -13119,7 +13119,7 @@ class HkControlNodeOrieni extends ShipSystem{
 
 
 class HyachComputer extends ShipSystem implements SpecialAbility{
-    public $name = "hyachComputer";
+    public ?string $name = "hyachComputer";
     public int|string|null $displayName = "Computer";
     public bool $primary = true; 
 	public bool $isPrimaryTargetable = false; //Check if inherited and remove?
@@ -13407,7 +13407,7 @@ public function onIndividualNotesLoaded(TacGamedata $gamedata): void
 
 //this system contains entirety of Specialists management
 class HyachSpecialists extends ShipSystem implements SpecialAbility{
-    public $name = "hyachSpecialists";
+    public ?string $name = "hyachSpecialists";
     public int|string|null $displayName = "Specialists";
     public bool $primary = true; 
 	public bool $isPrimaryTargetable = false;
@@ -13984,7 +13984,7 @@ class HyachSpecialists extends ShipSystem implements SpecialAbility{
 	 - any armor-affecting effects (Plasma Stream...) will work separately on Struct and Structure itself, leading to further discrepancies
 */
 class ConnectionStrut extends ShipSystem{
-    public $name = "connectionStrut";
+    public ?string $name = "connectionStrut";
     public int|string|null $displayName = "Connection Strut";
     public ?string $iconPath = "connectionStrut.png";
     
@@ -14053,7 +14053,7 @@ class ConnectionStrut extends ShipSystem{
 
 /*this system contains entirety of Adaptive Armor management*/
 class AdaptiveArmorController extends ShipSystem{
-    public $name = "adaptiveArmorController";
+    public ?string $name = "adaptiveArmorController";
     public int|string|null $displayName = "Adaptive Armor Controller";
     public bool $primary = true; 
 	public bool $isPrimaryTargetable = false;
@@ -14367,7 +14367,7 @@ class AdaptiveArmorController extends ShipSystem{
 
 
 class DiffuserTendril extends ShipSystem{
-    public $name = "DiffuserTendril";
+    public ?string $name = "DiffuserTendril";
     public int|string|null $displayName = "Diffuser Tendril";
     public bool $primary = true;
 	public bool $isPrimaryTargetable = false; //shouldn't be targetable at all, in fact!
@@ -14446,7 +14446,7 @@ class DiffuserTendril extends ShipSystem{
 
 //fighter systems don't get damaged - so fighter tendrils need to store damage by way of notes
 class DiffuserTendrilFtr extends DiffuserTendril{
-    public $name = "DiffuserTendrilFtr";
+    public ?string $name = "DiffuserTendrilFtr";
     public int|string|null $displayName = "Diffuser Tendril";
 	
 	private int|float $usedCapacityTotal=0;
@@ -14543,7 +14543,7 @@ class DiffuserTendrilFtr extends DiffuserTendril{
 
 /*Shadow damage absorbtion system; remember to add Tendrils - largest first!*/
 class EnergyDiffuser extends ShipSystem{
-    public $name = "EnergyDiffuser";
+    public ?string $name = "EnergyDiffuser";
     public int|string|null $displayName = "Energy Diffuser";
     public ?string $iconPath = "EnergyDiffuser.png";
     public bool $primary = true;
@@ -14781,7 +14781,7 @@ by 4.
 //self repair system - implemented as weapon for simplicity; does repair damage caused in current turn, too (but only earlier crits)
 //othrwise it's close to the original
 class SelfRepair extends ShipSystem{
-	public $name = "SelfRepair";
+	public ?string $name = "SelfRepair";
 	public int|string|null $displayName = "Self Repair";
 	public ?string $iconPath = "SelfRepair.png";
     public bool $primary = true;
@@ -15413,7 +15413,7 @@ class ThirdspaceSelfRepair extends SelfRepair{
 //BioThruster - it's NOT seen as thruster by game; used to calculate output of BioDrive engine 
 class BioThruster extends ShipSystem{
 	public ?string $iconPath = "thrusterOmni.png";
-    public $name = "BioThruster";
+    public ?string $name = "BioThruster";
     public int|string|null $displayName = "BioThruster";
     public bool $isPrimaryTargetable = true; //can this system be targeted by called shot if it's on PRIMARY?
 	//BioThrusters are fairly important!
@@ -15442,7 +15442,7 @@ class BioThruster extends ShipSystem{
 //remember to plug BioThrusters to the BioDrive at design stage!
 class BioDrive extends Engine{
 	public ?string $iconPath = "engineTechnical.png";
-    public $name = "engine";
+    public ?string $name = "engine";
     public int|string|null $displayName = "Engine";
     public bool $primary = true;
     public bool $isPrimaryTargetable = false;
@@ -15520,7 +15520,7 @@ class BioDrive extends Engine{
  - feels pain due to damage suffered by ship (temporary) and own wounds (permanent)
 */
 class ShadowPilot extends CnC{
-    public $name = "cnC";
+    public ?string $name = "cnC";
     public int|string|null $displayName = "C&C";
     public bool $primary = true;
 	public ?string $iconPath = "ShadowPilot.png";
@@ -15785,7 +15785,7 @@ as Bulkhead's activation is automatic, it will kick in when:
  - related Structure is under 34% (it's "use it or lose it" time)
 */
 class Bulkhead extends ShipSystem{
-    public $name = "Bulkhead";
+    public ?string $name = "Bulkhead";
     public int|string|null $displayName = "Bulkhead";
     public ?string $iconPath = "bulkhead.png";
 	public bool $isTargetable = false; //cannot be targeted by called shots
@@ -15907,7 +15907,7 @@ it should replace Reactor, in FV I think it would be better when Reactor just co
 actual power shenanigans are almost entirely in front end!
 */
 class PowerCapacitor extends ShipSystem{ 
-    public $name = "powerCapacitor";
+    public ?string $name = "powerCapacitor";
     public int|string|null $displayName = "Power Capacitor";
     public bool $primary = true; 
 	public bool $isPrimaryTargetable = false;
@@ -16254,7 +16254,7 @@ capacitor is completely emptied.
 
 
 class FtrPetals extends ShipSystem implements SpecialAbility{    
-		public $name = "FtrPetals";
+		public ?string $name = "FtrPetals";
 		public int|string|null $displayName = "Vorlon Petals";
 		public ?string $iconPath = "PowerCapacitor.png";
 		public array $specialAbilities = array("Petals");
@@ -16344,7 +16344,7 @@ class FtrPetals extends ShipSystem implements SpecialAbility{
 
 
 class StructureTechnical extends ShipSystem{
-    public $name = "StructureTechnical";
+    public ?string $name = "StructureTechnical";
     public int|string|null $displayName = "Structure Technical";
     public ?string $iconPath = "StructureTechnical.png";    
     
@@ -16372,7 +16372,7 @@ class StructureTechnical extends ShipSystem{
 
 
 class BSGHybrid extends ShipSystem {
-    public $name = "BSGHybrid";
+    public ?string $name = "BSGHybrid";
     public int|string|null $displayName = "Cylon Hybrid";
 	public ?string $iconPath = "ShadowPilot.png";
 
@@ -16387,7 +16387,7 @@ class BSGHybrid extends ShipSystem {
 
 
 class PlasmaBattery extends ShipSystem{ 
- 	public $name = "PlasmaBattery";
+ 	public ?string $name = "PlasmaBattery";
     public int|string|null $displayName = "Plasma Battery";
 //    public $primary = true; 
 	public bool $isPrimaryTargetable = true;
@@ -16545,7 +16545,7 @@ class PlasmaBattery extends ShipSystem{
 
 
 class ThirdspaceShieldGenerator extends ShipSystem{
-    public $name = "ThirdspaceShieldGenerator";
+    public ?string $name = "ThirdspaceShieldGenerator";
     public int|string|null $displayName = "Shield Generator";
     public bool $primary = true; //Check if inherited and remove?
 	public bool $isPrimaryTargetable = false; //Check if inherited and remove?
@@ -16722,7 +16722,7 @@ class ThirdspaceShieldGenerator extends ShipSystem{
 
 
 class ThoughtShieldGenerator extends ShipSystem{
-    public $name = "ThoughtShieldGenerator";
+    public ?string $name = "ThoughtShieldGenerator";
     public int|string|null $displayName = "Thought Shield";
     public bool $primary = true; //Check if inherited and remove?
 	public bool $isPrimaryTargetable = false; //Check if inherited and remove?
@@ -16787,7 +16787,7 @@ class ThoughtShieldGenerator extends ShipSystem{
 
 //Mindrider Hangar operates as way to keep track of how many Thought Projections Mindriders can have in play.
 class MindriderHangar extends ShipSystem{
-    public $name = "MindriderHangar";
+    public ?string $name = "MindriderHangar";
     public int|string|null $displayName = "Hangar";
     public bool $primary = true;
     public ?string $iconPath = "Mindriderhangar.png";
@@ -16988,7 +16988,7 @@ class MindriderHangar extends ShipSystem{
 
 	//Torvalus Shading Field - Can let them stealth but also works as a Jammer and EM Shield!
 	class ShadingField extends ShipSystem implements SpecialAbility, DefensiveSystem{    
-		public $name = "ShadingField";
+		public ?string $name = "ShadingField";
 		public int|string|null $displayName = "Shading Field";
 		public array $specialAbilities = array("Jammer", "Stealth");
 		public bool $primary = true;
@@ -16999,7 +16999,7 @@ class MindriderHangar extends ShipSystem{
 		public int|float|string|null $tohitPenalty = 0;
 		public int|float|string|null $damagePenalty = 0;
 		public int|float $rangePenalty = 0;
-		public $range = 5;
+		public int|float $range = 5;
 		protected bool $active = false; //To track in Front End whether system was ever activate this turn during Deployment/PreOrders.				
 		
 		function __construct(int $armour, int $maxhealth, int $powerReq, int $shieldFactor, int $startArc, int $endArc){
@@ -17329,7 +17329,7 @@ class MindriderHangar extends ShipSystem{
 
 //Early version of the Torvalus Shading Field, actually just a glorified EM Shield, with Jammer effect against Younger Races.
 class AlphaShadingField extends EMShield implements SpecialAbility, DefensiveSystem{
-    public $name = "AlphaShadingField";
+    public ?string $name = "AlphaShadingField";
     public int|string|null $displayName = "Alpha Shading Field";
     public ?string $iconPath = "ShadingField.png";
     public bool $canOffLine = true;
@@ -17371,7 +17371,7 @@ class AlphaShadingField extends EMShield implements SpecialAbility, DefensiveSys
 }	
 
 class MineControllerDEW extends ShipSystem{
-    public $name = "MineControllerDEW";
+    public ?string $name = "MineControllerDEW";
     public int|string|null $displayName = "Mine Controller";
 	public ?string $iconPath = "Computer.png";
     public ?string $outputType = "settings";	    
@@ -17870,7 +17870,7 @@ class MineControllerDEW extends ShipSystem{
 technical system, storing information about available (and used) consumable weapons (primarily ballistic ones)
 */
 class AmmoMagazine extends ShipSystem {
-    public $name = "ammoMagazine";
+    public ?string $name = "ammoMagazine";
     public int|string|null $displayName = "Ammunition Magazine";
     public ?string $iconPath = "AmmunitionMagazineTechnical.png";
     public bool $primary = true;
@@ -18313,7 +18313,7 @@ public function onIndividualNotesLoaded(TacGamedata $gamedata): void {
 
 //ammunition for AmmoMagazine - template; using template assures that all variables are filled even if a particular missile does not need them
 class AmmoMissileTemplate{	
-	public $name = 'AmmoMissileTemplate';
+	public string $name = 'AmmoMissileTemplate';
 	public ?string $displayName = 'SOMEONE DID NOT OVERLOAD TEMPLATE FULLY!'; //should never be shown ;)
 	public string $modeName = 'Template';
 	public int $size = 1; //how many store slots are required for a single round
@@ -18423,7 +18423,7 @@ class AmmoMissileTemplate{
 
 //ammunition for AmmoMagazine - Class B Missile (for official Missile Racks)
 class AmmoMissileB extends AmmoMissileTemplate{	
-	public $name = 'ammoMissileB';
+	public string $name = 'ammoMissileB';
 	public ?string $displayName = 'Basic Missile';
 	public string $modeName = 'Basic';
 	public int $size = 1; //how many store slots are required for a single round
@@ -18456,7 +18456,7 @@ class AmmoMissileB extends AmmoMissileTemplate{
 
 //ammunition for AmmoMagazine - Class L Missile (for official Missile Racks)
 class AmmoMissileL extends AmmoMissileTemplate{	
-	public $name = 'ammoMissileL';
+	public string $name = 'ammoMissileL';
 	public ?string $displayName = 'Long Range Missile';
 	public string $modeName = 'LongRange';
 	public int $size = 1; //how many store slots are required for a single round
@@ -18488,7 +18488,7 @@ class AmmoMissileL extends AmmoMissileTemplate{
 
 //ammunition for AmmoMagazine - Class H Missile (for official Missile Racks)
 class AmmoMissileH extends AmmoMissileTemplate{	
-	public $name = 'ammoMissileH';
+	public string $name = 'ammoMissileH';
 	public ?string $displayName = 'Heavy Missile';
 	public string $modeName = 'Heavy';
 	public int $size = 1; //how many store slots are required for a single round
@@ -18519,7 +18519,7 @@ class AmmoMissileH extends AmmoMissileTemplate{
 
 //ammunition for AmmoMagazine - Class F Missile (for official Missile Racks)
 class AmmoMissileF extends AmmoMissileTemplate{	
-	public $name = 'ammoMissileF';
+	public string $name = 'ammoMissileF';
 	public ?string $displayName = 'Flash Missile';
 	public string $modeName = 'Flash';
 	public int $size = 1; //how many store slots are required for a single round
@@ -18551,7 +18551,7 @@ class AmmoMissileF extends AmmoMissileTemplate{
 
 //ammunition for AmmoMagazine - Class A Missile (for official Missile Racks)
 class AmmoMissileA extends AmmoMissileTemplate{	
-	public $name = 'ammoMissileA';
+	public string $name = 'ammoMissileA';
 	public ?string $displayName = 'Antifighter Missile';
 	public string $modeName = 'Antifighter';
 	public int $size = 1; //how many store slots are required for a single round
@@ -18582,7 +18582,7 @@ class AmmoMissileA extends AmmoMissileTemplate{
 
 //ammunition for AmmoMagazine - Class P Missile (for official Missile Racks)
 class AmmoMissileP extends AmmoMissileTemplate{	
-	public $name = 'ammoMissileP';
+	public string $name = 'ammoMissileP';
 	public ?string $displayName = 'Piercing Missile';
 	public string $modeName = 'Piercing';
 	public int $size = 1; //how many store slots are required for a single round
@@ -18614,7 +18614,7 @@ class AmmoMissileP extends AmmoMissileTemplate{
 
 //ammunition for AmmoMagazine - Class D Missile (for official Missile Racks)
 class AmmoMissileD extends AmmoMissileTemplate{	
-	public $name = 'ammoMissileD';
+	public string $name = 'ammoMissileD';
 	public ?string $displayName = 'Light Missile';
 	public string $modeName = 'D-Light';
 	public int $size = 1; //how many store slots are required for a single round
@@ -18643,7 +18643,7 @@ class AmmoMissileD extends AmmoMissileTemplate{
 
 //ammunition for AmmoMagazine - Class C Missile (for official Missile Racks)
 class AmmoMissileC extends AmmoMissileTemplate{	
-	public $name = 'ammoMissileC';
+	public string $name = 'ammoMissileC';
 	public ?string $displayName = 'Chaff Missile';
 	public string $modeName = 'Chaff';
 	public int $size = 1; //how many store slots are required for a single round
@@ -18719,7 +18719,7 @@ class AmmoMissileC extends AmmoMissileTemplate{
 
 //ammunition for AmmoMagazine - Class S Missile (for official Missile Racks, Kor-Lyan only)
 class AmmoMissileS extends AmmoMissileTemplate{	
-	public $name = 'ammoMissileS';
+	public string $name = 'ammoMissileS';
 	public ?string $displayName = 'Stealth Missile';
 	public string $modeName = 'Stealth';
 	public int $size = 1; //how many store slots are required for a single round
@@ -18761,7 +18761,7 @@ class AmmoMissileS extends AmmoMissileTemplate{
   $totalIntercept is ACTIVE defensive fire only, never shields or energy webs. So "hit /
   shot down / clean miss" is read straight off the resolved order, exactly as the rules define it.*/
 class AmmoMissileHM extends AmmoMissileTemplate{
-	public $name = 'ammoMissileHM';
+	public string $name = 'ammoMissileHM';
 	public ?string $displayName = 'Homing Missile';
 	public string $modeName = 'Homing';
 	public int $size = 1; //how many store slots are required for a single round
@@ -19009,7 +19009,7 @@ class AmmoMissileHM extends AmmoMissileTemplate{
 
 //ammunition for AmmoMagazine - Class I Missile (for official Missile Racks)
 class AmmoMissileI extends AmmoMissileTemplate{	
-	public $name = 'ammoMissileI';
+	public string $name = 'ammoMissileI';
 	public ?string $displayName = 'Interceptor Missile';
 	public string $modeName = 'Interceptor';
 	public int $size = 1; //how many store slots are required for a single round
@@ -19045,7 +19045,7 @@ class AmmoMissileI extends AmmoMissileTemplate{
 
 //ammunition for AmmoMagazine - Class J Missile (for official Missile Racks)
 class AmmoMissileJ extends AmmoMissileTemplate{	
-	public $name = 'ammoMissileJ';
+	public string $name = 'ammoMissileJ';
 	public ?string $displayName = 'Jammer Missile';
 	public string $modeName = 'Jammer';
 	public int $size = 1; //how many store slots are required for a single round
@@ -19126,7 +19126,7 @@ class AmmoMissileJ extends AmmoMissileTemplate{
 
 //ammunition for AmmoMagazine - Class K Missile (for official Missile Racks)
 class AmmoMissileK extends AmmoMissileTemplate{	
-	public $name = 'ammoMissileK';
+	public string $name = 'ammoMissileK';
 	public ?string $displayName = 'Starburst Missile';
 	public string $modeName = 'K - Starburst';
 	public int $size = 2; //how many store slots are required for a single round
@@ -19183,7 +19183,7 @@ class AmmoMissileK extends AmmoMissileTemplate{
 
 //ammunition for AmmoMagazine - Class MK Missile (for official Missile Racks)
 class AmmoMissileM extends AmmoMissileTemplate{	
-	public $name = 'ammoMissileM';
+	public string $name = 'ammoMissileM';
 	public ?string $displayName = 'Multiwarhead Missile';
 	public string $modeName = 'Multiwarhead';
 	public int $size = 2; //how many store slots are required for a single round
@@ -19301,7 +19301,7 @@ class AmmoMissileM extends AmmoMissileTemplate{
 
 //ammunition for AmmoMagazine - Class KK Missile (for official Missile Racks). Used by Orieni only
 class AmmoMissileKK extends AmmoMissileTemplate{	
-	public $name = 'ammoMissileKK';
+	public string $name = 'ammoMissileKK';
 	public ?string $displayName = 'Kinetic Missile';
 	public string $modeName = 'Kinetic'; //Technically means both Starburst and Kinetic will show as 'K' in mode selection, but Orieni don't have access to Starburst missiles.
 	public int $size = 1; //how many store slots are required for a single round
@@ -19341,7 +19341,7 @@ class AmmoMissileKK extends AmmoMissileTemplate{
 
 //ammunition for AmmoMagazine - Class X Missile (for official Missile Racks).
 class AmmoMissileX extends AmmoMissileTemplate{	
-	public $name = 'AmmoMissileX';
+	public string $name = 'AmmoMissileX';
 	public ?string $displayName = 'HARM Missile';
 	public string $modeName = 'X - HARM'; //Use X in modeName so that it's not confused with Heavy.
 	public int $size = 1; //how many store slots are required for a single round
@@ -19412,7 +19412,7 @@ class AmmoMissileX extends AmmoMissileTemplate{
 
 //ammunition for AmmoMagazine - Class Z Antimine (for official Missile Racks)
 class AmmoMissileZ extends AmmoMissileTemplate{	
-	public $name = 'ammoMissileZ';
+	public string $name = 'ammoMissileZ';
 	public ?string $displayName = 'Antimine Missile';
 	public string $modeName = 'Z - Antimine';
 	public int $size = 1; //how many store slots are required for a single round
@@ -19540,7 +19540,7 @@ class AmmoMissileZ extends AmmoMissileTemplate{
 
 //ammunition for AmmoMagazine - Class FB Missile (Fighter Basic Missile)
 class AmmoMissileFB extends AmmoMissileTemplate{	
-	public $name = 'ammoMissileFB';
+	public string $name = 'ammoMissileFB';
 	//public $displayName = 'Fighter Basic Missile';
 	public ?string $displayName = 'Basic Missile'; //as we're in fighter context, adding 'Fighter' to name is unnecessary clutter
 	public string $modeName = 'Basic';
@@ -19568,7 +19568,7 @@ class AmmoMissileFB extends AmmoMissileTemplate{
 
 //ammunition for AmmoMagazine - Class FL Missile (Fighter Long Range)
 class AmmoMissileFL extends AmmoMissileTemplate{	
-	public $name = 'ammoMissileFL';
+	public string $name = 'ammoMissileFL';
 	//public $displayName = 'Fighter Long Range Missile';
 	public ?string $displayName = 'Long Range Missile'; //as we're in fighter context, adding 'Fighter' to name is unnecessary clutter
 	public string $modeName = 'LongRange';
@@ -19604,7 +19604,7 @@ class AmmoMissileFL extends AmmoMissileTemplate{
 //ammunition for AmmoMagazine - Class FH Missile (Fighter Heavy)
 //NOTE: up to 1 per fighter (2 for SHFs)
 class AmmoMissileFH extends AmmoMissileTemplate{	
-	public $name = 'ammoMissileFH';
+	public string $name = 'ammoMissileFH';
 	//public $displayName = 'Fighter Heavy Missile';
 	public ?string $displayName = 'Heavy Missile'; //as we're in fighter context, adding 'Fighter' to name is unnecessary clutter
 	public string $modeName = 'Heavy';
@@ -19640,7 +19640,7 @@ class AmmoMissileFH extends AmmoMissileTemplate{
 //ammunition for AmmoMagazine - Class FY Missile (Dogfight Missile)
 //NOTE: in tabletop it has snap fire option, which is not available in FV
 class AmmoMissileFY extends AmmoMissileTemplate{	
-	public $name = 'ammoMissileFY';
+	public string $name = 'ammoMissileFY';
 	public ?string $displayName = 'Dogfight Missile';
 	public string $modeName = 'Dogfight';
 	public int $size = 1; //how many store slots are required for a single round
@@ -19668,7 +19668,7 @@ class AmmoMissileFY extends AmmoMissileTemplate{
 //ammunition for AmmoMagazine - Class FD Missile (Dropout Missile)
 //NOTE: in tabletop it has snap fire option, which is not available in FV
 class AmmoMissileFD extends AmmoMissileTemplate{	
-	public $name = 'ammoMissileFD';
+	public string $name = 'ammoMissileFD';
 	public ?string $displayName = 'Dropout Missile';
 	public string $modeName = 'RDropout'; //R to differentiate from D - on mode change first letter is displayed!
 	public int $size = 1; //how many store slots are required for a single round
@@ -19711,7 +19711,7 @@ class AmmoMissileFD extends AmmoMissileTemplate{
 } //endof class AmmoMissileFD
 
 class AmmoMissileFDum extends AmmoMissileTemplate{	
-	public $name = 'AmmoMissileFDum';
+	public string $name = 'AmmoMissileFDum';
 	public ?string $displayName = 'Dummy Missile';
 	public string $modeName = 'XDummy'; //R to differentiate from D - on mode change first letter is displayed!
 	public int $size = 1; //how many store slots are required for a single round
@@ -19742,7 +19742,7 @@ class AmmoMissileFDum extends AmmoMissileTemplate{
 
 //ammunition for AmmoMagazine - Basic Mine for BallisticMineLauncher
 class AmmoBLMineB extends AmmoMissileTemplate{	
-	public $name = 'AmmoBLMineB';
+	public string $name = 'AmmoBLMineB';
 	public ?string $displayName = 'Basic Mine';
 	public string $modeName = 'Basic Mine';
 	public int $size = 1; //how many store slots are required for a single round
@@ -19773,7 +19773,7 @@ class AmmoBLMineB extends AmmoMissileTemplate{
 
 //ammunition for AmmoMagazine - Heavy Mine for BallisticMineLauncher
 class AmmoBLMineH extends AmmoMissileTemplate{	
-	public $name = 'AmmoBLMineH';
+	public string $name = 'AmmoBLMineH';
 	public ?string $displayName = 'Heavy Mine';
 	public string $modeName = 'Heavy Mine';
 	public int $size = 1; //how many store slots are required for a single round
@@ -19803,7 +19803,7 @@ class AmmoBLMineH extends AmmoMissileTemplate{
 
 //ammunition for AmmoMagazine - Basic Mine for BallisticMineLauncher
 class AmmoBLMineW extends AmmoMissileTemplate{	
-	public $name = 'AmmoBLMineW';
+	public string $name = 'AmmoBLMineW';
 	public ?string $displayName = 'Wide-Range Mine';
 	public string $modeName = 'Wide Mine';
 	public int $size = 1; //how many store slots are required for a single round
@@ -19833,7 +19833,7 @@ class AmmoBLMineW extends AmmoMissileTemplate{
 
 //ammunition for AmmoMagazine - Basic Mine for AbbaiMineLauncher
 class AmmoBistifA extends AmmoMissileTemplate{	
-	public $name = 'AmmoBistifA';
+	public string $name = 'AmmoBistifA';
 	public ?string $displayName = 'Basic Mine';
 	public string $modeName = 'Basic Mine';
 	public int $size = 1; //how many store slots are required for a single round
@@ -19862,7 +19862,7 @@ class AmmoBistifA extends AmmoMissileTemplate{
 
 //ammunition for AmmoMagazine - Wide-Ranged Mine for AbbaiMineLauncher
 class AmmoBistifB extends AmmoMissileTemplate{	
-	public $name = 'AmmoBistifB';
+	public string $name = 'AmmoBistifB';
 	public ?string $displayName = 'Wide-Ranged Mine';
 	public string $modeName = 'Wide Mine';
 	public int $size = 1; //how many store slots are required for a single round
@@ -19894,7 +19894,7 @@ class AmmoBistifB extends AmmoMissileTemplate{
 
 //ammunition for AmmoMagazine - Vedas-A Mine for ChoukaMineLauncher
 class AmmoVedasA extends AmmoMissileTemplate{	
-	public $name = 'AmmoVedasA';
+	public string $name = 'AmmoVedasA';
 	public ?string $displayName = 'Vedas-A';
 	public string $modeName = 'A-Vedas';
 	public int $size = 1; //how many store slots are required for a single round
@@ -19923,7 +19923,7 @@ class AmmoVedasA extends AmmoMissileTemplate{
 
 //ammunition for AmmoMagazine - Vedas-B Mine for ChoukaMineLauncher
 class AmmoVedasB extends AmmoMissileTemplate{	
-	public $name = 'AmmoVedasB';
+	public string $name = 'AmmoVedasB';
 	public ?string $displayName = 'Vedas-B';
 	public string $modeName = 'B-Vedas';
 	public int $size = 1; //how many store slots are required for a single round
@@ -19952,7 +19952,7 @@ class AmmoVedasB extends AmmoMissileTemplate{
 
 //ammunition for AmmoMagazine - Vedas-C Mine for ChoukaMineLauncher
 class AmmoVedasC extends AmmoMissileTemplate{	
-	public $name = 'AmmoVedasC';
+	public string $name = 'AmmoVedasC';
 	public ?string $displayName = 'Vedas-C';
 	public string $modeName = 'C-Vedas';
 	public int $size = 1; //how many store slots are required for a single round
@@ -19982,7 +19982,7 @@ class AmmoVedasC extends AmmoMissileTemplate{
 
 // GTS_Triad
 class StructureSelfRepair extends ShipSystem {
-    public $name = "StructureSelfRepair";
+    public ?string $name = "StructureSelfRepair";
     public int|string|null $displayName = "Structure Self Repair";
     public ?string $iconPath = "StructureSelfRepair.png";
     public bool $primary = true;
@@ -20278,7 +20278,7 @@ class StructureSelfRepair extends ShipSystem {
 
 
 class CoopStructureSelfRepair extends StructureSelfRepair {
-    public $name = "CoopStructureSelfRepair";
+    public ?string $name = "CoopStructureSelfRepair";
     public int|string|null $displayName = "Cooperative Structure Self Repair";
     public ?string $iconPath = "StructureSelfRepair.png";
 
@@ -20544,7 +20544,7 @@ interface EdfSource {
  *    floor 0. One crit class covers both stages, which keeps the Self Repair menu short.
  */
 class EnergyDrainingField extends ShipSystem implements SpecialAbility, EdfSource {
-    public $name = "EnergyDrainingField";
+    public ?string $name = "EnergyDrainingField";
     public int|string|null $displayName = "Energy Draining Field";
     public ?string $iconPath = "EnergyDrainingField.png";
     public bool $primary = true;
@@ -20807,7 +20807,7 @@ class EnergyDrainingField extends ShipSystem implements SpecialAbility, EdfSourc
  * switch the EDF uses.
  */
 class EnergyDrainingNet extends ShipSystem implements SpecialAbility, EdfSource {
-    public $name = "EnergyDrainingNet";
+    public ?string $name = "EnergyDrainingNet";
     public int|string|null $displayName = "Energy Draining Net";
     public ?string $iconPath = "EnergyDrainingNet.png";
     public bool $primary = true;
@@ -20952,12 +20952,12 @@ class EnergyDrainingNet extends ShipSystem implements SpecialAbility, EdfSource 
  * without a second class - and so a future enhancement has one number to move.
  */
 class EWDetector extends ShipSystem implements SpecialAbility {
-    public $name = "EWDetector";
+    public ?string $name = "EWDetector";
     public int|string|null $displayName = "Electronic Warfare Detector";
     public ?string $iconPath = "EWDetector.png";
     public bool $primary = true;
 
-    public $range = 20; //hexes; blueprint value, see the note above
+    public int|float $range = 20; //hexes; blueprint value, see the note above
 
     /* Parameters: ($armour, $maxhealth, $powerReq, $range).
        0 for maxhealth/powerReq/range takes the CONTROL SHEET values, exactly as every other Walker

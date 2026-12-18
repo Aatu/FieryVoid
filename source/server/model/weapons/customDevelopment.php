@@ -3,14 +3,14 @@
 
 
     class LaserArray extends Laser{
-        public $name = "LaserArray";
+        public ?string $name = "LaserArray";
         public int|string|null $displayName = "Laser Array";
         public string $animation = "bolt";
 		public ?string $iconPath = "quadArray.png";
 
-        public $intercept = 2;
+        public int|float $intercept = 2;
 
-        public $loadingtime = 1;
+        public int|float|null $loadingtime = 1;
         public $guns = 4;
         public int $priority = 4;
 
@@ -37,7 +37,7 @@
 */
 
 class SatyraShield extends Shield implements DefensiveSystem{
-    public $name = "SatyraShield";
+    public ?string $name = "SatyraShield";
     public int|string|null $displayName = "Satyra Armor";
     public ?string $iconPath = "satyraShieldTechnical.png";
     public int|bool $boostable = false; //$this->boostEfficiency and $this->maxBoostLevel in __construct() 
@@ -87,7 +87,7 @@ class SatyraShield extends Shield implements DefensiveSystem{
 class TestGun extends Weapon{
         public array $trailColor = array(30, 170, 255);
 
-        public $name = "TestGun";
+        public ?string $name = "TestGun";
         public int|string|null $displayName = "Test Gun";
 		public ?string $iconPath = "tacLaser.png";
 	    
@@ -97,9 +97,9 @@ class TestGun extends Weapon{
         public int $projectilespeed = 15;
         public int|float $animationWidth = 4;
         public int $trailLength = 10;
-        public $loadingtime = 1;
+        public int|float|null $loadingtime = 1;
         public int $priority = 5;
-        public $intercept = 2;
+        public int|float $intercept = 2;
 
         public int|float $rangePenalty = 0.25; //-1/4 hexes
         public $fireControl = array(3, 3, 3); // fighters, <mediums, <capitals
@@ -128,7 +128,7 @@ class TestGun extends Weapon{
 class TestGun2 extends Weapon{
         public array $trailColor = array(30, 170, 255);
 
-        public $name = "TestGun2";
+        public ?string $name = "TestGun2";
         public int|string|null $displayName = "Test Gun 2";
 		public ?string $iconPath = "EmPulsar.png";
 	    
@@ -138,9 +138,9 @@ class TestGun2 extends Weapon{
         public int $projectilespeed = 15;
         public int|float $animationWidth = 4;
         public int $trailLength = 10;
-        public $loadingtime = 1;
+        public int|float|null $loadingtime = 1;
         public int $priority = 5;
-        public $intercept = 2;
+        public int|float $intercept = 2;
 
         public int|float $rangePenalty = 0.25; //-1/4 hexes
         public $fireControl = array(3, 3, 3); // fighters, <mediums, <capitals
@@ -169,7 +169,7 @@ class TestGun2 extends Weapon{
 class PlasmaSiegeCannon extends Weapon {
 
 /*Heavy plasma projector and ranged fuser (must be speed zero) */
-	public $name = "PlasmaSiegeCannon";
+	public ?string $name = "PlasmaSiegeCannon";
 	public int|string|null $displayName = "Plasma Siege Cannon";
 	public ?string $iconPath = "HeavyPlasmaProjector.png";
 	
@@ -177,7 +177,7 @@ class PlasmaSiegeCannon extends Weapon {
 	public array $animationColorArray = array(1=>array(75, 250, 90), 2=>array(75, 250, 90));
 
 	//actual weapon data
-	public $raking = 8; //only useful for Raking mode
+	public int $raking = 8; //only useful for Raking mode
 	public array $priorityArray = array(1=>7, 2=>2);
 	public array $loadingtimeArray = array(1=>4, 2=>4);  //mode 1 should be the one with longest loading time
 	public array $rangePenaltyArray = array(1=>0.33, 2=>0.25);
@@ -273,7 +273,7 @@ class PlasmaSiegeCannon extends Weapon {
 
 
     class ImpHeavyLaser extends Laser{
-        public $name = "ImpHeavyLaser";
+        public ?string $name = "ImpHeavyLaser";
         public int|string|null $displayName = "Improved Heavy Laser";
 		public ?string $iconPath = "heavyLaser.png";
         public string $animation = "laser";
@@ -282,7 +282,7 @@ class PlasmaSiegeCannon extends Weapon {
         //public $animationWidth = 4;
         //public $animationWidth2 = 0.2;
 
-        public $loadingtime = 4;
+        public int|float|null $loadingtime = 4;
 
         // Set to make the weapon start already overloaded.
         public array $firingModes = array( 1 => "Sustained");
@@ -292,7 +292,7 @@ class PlasmaSiegeCannon extends Weapon {
         public $overloadshots = 2;
         public int $priority = 8;
 
-        public $raking = 10;
+        public int $raking = 10;
         
         public int|float $rangePenalty = 0.33;
         public $fireControl = array(-4, 2, 3); // fighters, <mediums, <capitals 
@@ -377,12 +377,12 @@ class DirectEMine extends Weapon{
 
     class DirectEMine extends Torpedo{
 
-        public $name = "DirectEMine";
+        public ?string $name = "DirectEMine";
         public int|string|null $displayName = "Direct Energy Mine";
 	    public ?string $iconPath = "energyMine.png";
 
-        public $range = 50;
-        public $loadingtime = 2;
+        public int|float $range = 50;
+        public int|float|null $loadingtime = 2;
         
         public $fireControl = array(-4, 1, 3); // fighters, <mediums, <capitals 
         
@@ -423,7 +423,7 @@ class DirectEMine extends Weapon{
 
 
 class AncientMatterGun extends Matter{
-    	public $name = "AncientMatterGun";
+    	public ?string $name = "AncientMatterGun";
         public int|string|null $displayName = "Ancient Matter Gun";
 		public ?string $iconPath = "HeavyRailgun.png";
 
@@ -432,7 +432,7 @@ class AncientMatterGun extends Matter{
     	public int|float $rangeDamagePenalty = 0;
         public string $damageType = "Standard"; 
 	        
-        public $loadingtime = 1;
+        public int|float|null $loadingtime = 1;
 			
         public int|float $rangePenalty = 0.50;
         public $fireControl = array(5, 5, 5); // fighters, <=mediums, <=capitals 
@@ -452,7 +452,7 @@ class AncientMatterGun extends Matter{
 
 
 class AncientPlasmaGun extends Plasma{
-    	public $name = "AncientPlasmaGun";
+    	public ?string $name = "AncientPlasmaGun";
         public int|string|null $displayName = "Ancient Plasma Gun";
 		public ?string $iconPath = "MegaPlasma.png";
 
@@ -461,7 +461,7 @@ class AncientPlasmaGun extends Plasma{
     	public int|float $rangeDamagePenalty = 0;
         public string $damageType = "Standard"; 
 	        
-        public $loadingtime = 1;
+        public int|float|null $loadingtime = 1;
 			
         public int|float $rangePenalty = 0.50;
         public $fireControl = array(5, 5, 5); // fighters, <=mediums, <=capitals 
@@ -482,7 +482,7 @@ class AncientPlasmaGun extends Plasma{
 
 
 class AncientParticleGun extends Particle{
-    	public $name = "AncientParticleGun";
+    	public ?string $name = "AncientParticleGun";
         public int|string|null $displayName = "Ancient Particle Gun";
 		public ?string $iconPath = "particleBlaster.png";
 
@@ -491,7 +491,7 @@ class AncientParticleGun extends Particle{
     	public int|float $rangeDamagePenalty = 0;
         public string $damageType = "Standard"; 
 	        
-        public $loadingtime = 1;
+        public int|float|null $loadingtime = 1;
 			
         public int|float $rangePenalty = 0.50;
         public $fireControl = array(5, 5, 5); // fighters, <=mediums, <=capitals 
@@ -511,7 +511,7 @@ class AncientParticleGun extends Particle{
 
 
 class AncientParticleCannon extends Particle{
-    	public $name = "AncientParticleCannon";
+    	public ?string $name = "AncientParticleCannon";
         public int|string|null $displayName = "Ancient Particle Cannon";
 		public ?string $iconPath = "particleCannon.png";
 
@@ -521,7 +521,7 @@ class AncientParticleCannon extends Particle{
     	public int|float $rangeDamagePenalty = 0;
         public string $damageType = "Raking"; 
 	        
-        public $loadingtime = 1;
+        public int|float|null $loadingtime = 1;
 			
         public int|float $rangePenalty = 0.50;
         public $fireControl = array(5, 5, 5); // fighters, <=mediums, <=capitals 
@@ -542,7 +542,7 @@ class AncientParticleCannon extends Particle{
 
 
 class AncientAntimatter extends Weapon{
-    	public $name = "AncientAntimatter";
+    	public ?string $name = "AncientAntimatter";
         public int|string|null $displayName = "Ancient Antimatter";
 		public ?string $iconPath = "antimatterConverter.png";
 
@@ -552,7 +552,7 @@ class AncientAntimatter extends Weapon{
 		public string $weaponClass = "Antimatter";
         public string $damageType = "Flash"; 
 	        
-        public $loadingtime = 1;
+        public int|float|null $loadingtime = 1;
 			
         public int|float $rangePenalty = 0.50;
         public $fireControl = array(5, 5, 5); // fighters, <=mediums, <=capitals 
@@ -574,12 +574,12 @@ class AncientAntimatter extends Weapon{
 
     class AncientIonTorpedo extends Torpedo{
     
-        public $name = "AncientIonTorpedo";
+        public ?string $name = "AncientIonTorpedo";
         public int|string|null $displayName = "Ancient Ion Torpedo";
 		public ?string $iconPath = "ionTorpedo.png";
 
-        public $range = 50;
-        public $loadingtime = 1;
+        public int|float $range = 50;
+        public int|float|null $loadingtime = 1;
         
         public $fireControl = array(-4, 1, 3); // fighters, <mediums, <capitals 
         
@@ -610,7 +610,7 @@ class AncientAntimatter extends Weapon{
 
 
 class AncientBurstBeam extends Weapon{
-	public $name = "AncientBurstBeam";
+	public ?string $name = "AncientBurstBeam";
 	public int|string|null $displayName = "Ancient Burst Beam";
 	public ?string $iconPath = "burstBeam.png";
 	
@@ -628,7 +628,7 @@ class AncientBurstBeam extends Weapon{
 	public bool $noOverkill = true;
 	public int $factionAge = 3;//Ancient weapon, which sometimes has consequences!
 		        
-	public $loadingtime = 1;
+	public int|float|null $loadingtime = 1;
 	public int $priority = 10; //as antiship weapon, going last
 	public array $priorityAFArray = array(1=>2); //as antifighter weapon, going very early
 			
@@ -739,7 +739,7 @@ class AncientBurstBeam extends Weapon{
 
     class AncientMolecularDisruptor extends Raking
     {
-        public $name = "AncientMolecularDisruptor";
+        public ?string $name = "AncientMolecularDisruptor";
         public int|string|null $displayName = "Ancient Molecular Disruptor";
 		public ?string $iconPath = "molecularDisruptor.png";
 
@@ -757,8 +757,8 @@ class AncientBurstBeam extends Weapon{
 
 		public int $factionAge = 3;//Ancient weapon, which sometimes has consequences!
 
-        public $intercept = 0;
-        public $loadingtime = 1;
+        public int|float $intercept = 0;
+        public int|float|null $loadingtime = 1;
 
         public array $firingModes = array(
             1 => "Raking",
@@ -820,7 +820,7 @@ class AncientBurstBeam extends Weapon{
 
 
 class AncientShockCannon extends Weapon{
-        public $name = "AncientShockCannon";
+        public ?string $name = "AncientShockCannon";
         public int|string|null $displayName = "Ancient Shock Cannon";
 		public ?string $iconPath = "shockCannon.png";
 	
@@ -840,7 +840,7 @@ class AncientShockCannon extends Weapon{
 
 		public int $factionAge = 3;//Ancient weapon, which sometimes has consequences!
 
-        public $loadingtime = 1;
+        public int|float|null $loadingtime = 1;
 
         public int|float $rangePenalty = 1;
         public $fireControl = array(3, 3, 3); // fighters, <=mediums, <=capitals
@@ -944,13 +944,13 @@ class AncientShockCannon extends Weapon{
 
 class AncientPlasmaArc extends PlasmaStream {
 
-	public $name = "AncientPlasmaArc";
+	public ?string $name = "AncientPlasmaArc";
 	public int|string|null $displayName = "Ancient Plasma Arc";
     public ?string $iconPath = "EWPlasmaArc.png";
 	
 	public string $animation = "laser";
 	public int $priority = 1; //early, due to armor reduction effect
-    public $loadingtime = 1;
+    public int|float|null $loadingtime = 1;
 		public int $factionAge = 3;//Ancient weapon, which sometimes has consequences!
 
     public array $priorityArray = array(1=>7, 2=>2); //Piercing shots go early, to do damage while sections aren't detroyed yet!
@@ -971,7 +971,7 @@ class AncientPlasmaArc extends PlasmaStream {
 
 
     class AncientParticleCutter extends Raking{
-        public $name = "AncientParticleCutter";
+        public ?string $name = "AncientParticleCutter";
         public int|string|null $displayName = "Ancient Particle Cutter";
 		public ?string $iconPath = "particleCutter.png";
 		public int $factionAge = 3;//Ancient weapon, which sometimes has consequences!
@@ -994,7 +994,7 @@ class AncientPlasmaArc extends PlasmaStream {
         public $overloadturns = 2;
         public int $extraoverloadshots = 2;
         public $overloadshots = 2;
-        public $loadingtime = 2;
+        public int|float|null $loadingtime = 2;
         public int $priority = 8;
 
         public int|float $rangePenalty = 0.5;
@@ -1192,7 +1192,7 @@ class AncientPlasmaArc extends PlasmaStream {
 
 /* The System primary weapon */
 class NeutronBlaster extends Weapon{
-	public $name = "NeutronBlaster";
+	public ?string $name = "NeutronBlaster";
 	public int|string|null $displayName = "Neutron Blaster";
 	public ?string $iconPath = "NeutronBlaster.png";
 	
@@ -1207,11 +1207,11 @@ class NeutronBlaster extends Weapon{
 	public $isCombined = false;
 	public $alreadyConsidered = false;
 	
-	public $loadingtime = 1;
-	public int $normalload = 3; //lets $turnsloaded climb as high as 3, so Mode 3's 3-turn cooldown can be checked
+	public int|float|null $loadingtime = 1;
+	public $normalload = 3; //lets $turnsloaded climb as high as 3, so Mode 3's 3-turn cooldown can be checked
 	
 	public bool $uninterceptable = true; //Neutron Blaster is uninterceptable
-	public $intercept = 3; //intercept rating -3
+	public int|float $intercept = 3; //intercept rating -3
 	public int $modeLetters = 1;
 	public array $modeLettersArray = array(
 		1 => 1,
@@ -1244,7 +1244,7 @@ class NeutronBlaster extends Weapon{
     public array $canSplitShotsArray = array(1=>false, 2=>true, 3=>true );          
 	
 	//rake size array
-	public $raking = 15;//more in higher modes
+	public int $raking = 15;//more in higher modes
 	public array $rakingArray = array( 1=>10, 2=>15, 3=>20 );
 	
 	function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc )
@@ -1426,7 +1426,7 @@ class NeutronBlaster extends Weapon{
 
 class NeutronBlasterFtr extends Weapon{ 
 
-		public $name = "NeutronBlasterFtr";
+		public ?string $name = "NeutronBlasterFtr";
 		public int|string|null $displayName = "Light Neutron Blaster";
 		public ?string $iconPath = "NeutronBlaster.png";
 	
@@ -1449,7 +1449,7 @@ class NeutronBlasterFtr extends Weapon{
 		public array $damageTypeArray = array(1=>'Standard', 2=>'Standard', 3=>'Standard'); //indicates that this weapon does damage in Pulse mode
 		public array $weaponClassArray = array(1=>'Electromagnetic', 2=>'Electromagnetic', 3=>'Electromagnetic'); //(first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!	
 	
-		public $intercept = 2; //technically only Pulse Cannon can intercept, but entire weapon is fired anyway - so it affects visuals only, and mode 1 should be the one with interception for technical reasons
+		public int|float $intercept = 2; //technically only Pulse Cannon can intercept, but entire weapon is fired anyway - so it affects visuals only, and mode 1 should be the one with interception for technical reasons
 	
         function __construct(int $startArc, int $endArc){
             parent::__construct(0, 1, 0, $startArc, $endArc);
@@ -1509,15 +1509,15 @@ class NeutronBlasterFtr extends Weapon{
 
 
 class NeutronBeam extends Laser{
-		public $name = "NeutronBeam";
+		public ?string $name = "NeutronBeam";
         public int|string|null $displayName = "Neutron Beam";
         public ?string $iconPath = "NeutronBlaster.png";
         public string $animation = "laser";
         public array $animationColor = array(98, 127, 82); 
         
-        public $loadingtime = 2;
-		public int $normalload = 3;
-		public $raking = 15;
+        public int|float|null $loadingtime = 2;
+		public $normalload = 3;
+		public int $raking = 15;
 		public int $priority = 8; //heavy Raking	
 
 		public int $factionAge = 3; //Ancient
@@ -1596,17 +1596,17 @@ class NeutronBeam extends Laser{
 
 
 class NeutronCannon extends Laser{
-    	public $name = "NeutronCannon";
+    	public ?string $name = "NeutronCannon";
         public int|string|null $displayName = "Neutron Cannon";
 		public ?string $iconPath = "NeutronCannon.png";
         public string $animation = "laser";
         public array $animationColor = array(98, 127, 82);
-		public $raking = 15;
+		public int $raking = 15;
         public int $priority = 8;		
 
 		public int $factionAge = 3; //Ancient
 
-        public $loadingtime = 3;
+        public int|float|null $loadingtime = 3;
 			
         public int|float $rangePenalty = 0.33;
         public $fireControl = array(-4, 2, 4); // fighters, <=mediums, <=capitals 
@@ -1631,17 +1631,17 @@ class NeutronCannon extends Laser{
 }  // endof NeutronCannon
 
 class HvyNeutronCannon extends Laser{
-    	public $name = "HvyNeutronCannon";
+    	public ?string $name = "HvyNeutronCannon";
         public int|string|null $displayName = "Heavy Neutron Cannon";
 		public ?string $iconPath = "NeutronCannon.png";
         public string $animation = "laser";
         public array $animationColor = array(98, 127, 82);
-		public $raking = 20;
+		public int $raking = 20;
         public int $priority = 8;		
 
 		public int $factionAge = 3; //Ancient
 
-        public $loadingtime = 3;
+        public int|float|null $loadingtime = 3;
 			
         public int|float $rangePenalty = 0.33;
         public $fireControl = array(-5, 2, 4); // fighters, <=mediums, <=capitals 
@@ -1666,7 +1666,7 @@ class HvyNeutronCannon extends Laser{
 }  // endof HvyNeutronCannon
 
 class PlasmaArray extends Plasma{
-    	public $name = "PlasmaArray";
+    	public ?string $name = "PlasmaArray";
         public int|string|null $displayName = "Plasma Array";
 		public ?string $iconPath = "EWHeavyPointPlasmaGun.png";
         public string $animation = "trail";
@@ -1682,9 +1682,9 @@ class PlasmaArray extends Plasma{
 
 		public int $factionAge = 3; //Ancient
 
-        public $intercept = 1;
+        public int|float $intercept = 1;
     		        
-        public $loadingtime = 1;
+        public int|float|null $loadingtime = 1;
 			
         public int|float $rangePenalty = 0.5;
         public $fireControl = array(6, 4, 3); // fighters, <=mediums, <=capitals 
@@ -1709,12 +1709,12 @@ class PlasmaArray extends Plasma{
 
 
     class FusionBomb extends Torpedo{
-        public $name = "FusionBomb";
+        public ?string $name = "FusionBomb";
         public int|string|null $displayName = "Fusion Bomb";
         public ?string $iconPath = "EWNuclearTorpedo.png";
-        public $range = 10;
+        public int|float $range = 10;
         public int $distanceRange = 20;
-        public $loadingtime = 3;
+        public int|float|null $loadingtime = 3;
 
 		public int $factionAge = 3; //Ancient
         
@@ -1764,12 +1764,12 @@ class PlasmaArray extends Plasma{
 
 
     class SeekerTorp extends Torpedo{
-        public $name = "SeekerTorp";
+        public ?string $name = "SeekerTorp";
         public int|string|null $displayName = "Seeker Torpedo";
         public ?string $iconPath = "TrekPhotonicTorpedo.png";
-        public $range = 50;
+        public int|float $range = 50;
         public int $distanceRange = 65;
-        public $loadingtime = 2;
+        public int|float|null $loadingtime = 2;
 
 		public int $factionAge = 3; //Ancient
         
@@ -1815,12 +1815,12 @@ class PlasmaArray extends Plasma{
     }//endof class Seeker
 	
 	    class HvySeekerTorp extends Torpedo{
-        public $name = "HvySeekerTorp";
+        public ?string $name = "HvySeekerTorp";
         public int|string|null $displayName = "Heavy Seeker Torpedo";
         public ?string $iconPath = "HvySeekerTorp.png";
-        public $range = 60;
+        public int|float $range = 60;
         public int $distanceRange = 75;
-        public $loadingtime = 2;
+        public int|float|null $loadingtime = 2;
 
 		public int $factionAge = 3; //Ancient
         
@@ -1868,7 +1868,7 @@ class PlasmaArray extends Plasma{
 
 
 class PlasmaBolt extends Plasma{
-    	public $name = "PlasmaBolt";
+    	public ?string $name = "PlasmaBolt";
         public int|string|null $displayName = "Plasma Bolt";
 		public ?string $iconPath = "PlasmaBolt.png";
         public string $animation = "trail";
@@ -1881,9 +1881,9 @@ class PlasmaBolt extends Plasma{
         public int $priority = 5;		
     	public int|float $rangeDamagePenalty = 1;
 
-        public $intercept = 1;
+        public int|float $intercept = 1;
     		        
-        public $loadingtime = 1;
+        public int|float|null $loadingtime = 1;
 			
         public int|float $rangePenalty = 1;
         public $fireControl = array(3, 3, 3); // fighters, <=mediums, <=capitals 
@@ -1907,7 +1907,7 @@ class PlasmaBolt extends Plasma{
 
 
 class LaserCannonLance extends Raking{
-        public $name = "LaserCannonLance";
+        public ?string $name = "LaserCannonLance";
         public int|string|null $displayName = "Laser Cannon Lance";
 	    public ?string $iconPath = "LaserCannonLance.png";
 	

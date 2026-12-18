@@ -36,7 +36,7 @@
 
     class MatterCannon extends Matter
     {
-        public $name = "matterCannon";
+        public ?string $name = "matterCannon";
         public int|string|null $displayName = "Matter Cannon";
 	    /*
         public $animation = "trail";
@@ -46,7 +46,7 @@
         public $animationExplosionScale = 0.20;
         */
 	    
-        public $loadingtime = 2;
+        public int|float|null $loadingtime = 2;
 		
         public int|float $rangePenalty = 0.5;
         public $fireControl = array(-2, 3, 3); // fighters, <mediums, <capitals 
@@ -64,7 +64,7 @@
 
     class HeavyRailGun extends Matter
     {
-        public $name = "heavyRailGun";
+        public ?string $name = "heavyRailGun";
         public int|string|null $displayName = "Heavy Railgun";
         public ?string $iconPath = "HeavyRailgun.png";
 	    /*
@@ -74,7 +74,7 @@
         public $animationWidth = 6;
         public $animationExplosionScale = 0.30;
 */
-        public $loadingtime = 4;
+        public int|float|null $loadingtime = 4;
 
         public int|float $rangePenalty = 0.33;
         public $fireControl = array(-3, 2, 2); // fighters, <mediums, <capitals
@@ -92,7 +92,7 @@
 
     class RailGun extends Matter
     {
-        public $name = "railGun";
+        public ?string $name = "railGun";
         public int|string|null $displayName = "Railgun";
         public ?string $iconPath = "Railgun.png";
 	    /*
@@ -102,7 +102,7 @@
         public $animationWidth = 5;
         public $animationExplosionScale = 0.25;
         */
-        public $loadingtime = 3;
+        public int|float|null $loadingtime = 3;
 		
         public int|float $rangePenalty = 0.5;
         public $fireControl = array(-3, 2, 2); // fighters, <mediums, <capitals
@@ -120,7 +120,7 @@
 
     class LightRailGun extends Matter
     {
-        public $name = "lightRailGun";
+        public ?string $name = "lightRailGun";
         public int|string|null $displayName = "Light Railgun";
         public ?string $iconPath = "LightRailgun.png";
 	    /*
@@ -132,7 +132,7 @@
 	*/
 	    
         public int $priority = 5;    //small enough damage that it's worth firing earlier - together with regular Medium weapons, I think    
-        public $loadingtime = 2;
+        public int|float|null $loadingtime = 2;
 		
         public int|float $rangePenalty = 1.0;
         public $fireControl = array(3, 2, 0); // fighters, <mediums, <capitals
@@ -151,7 +151,7 @@
 
     class MassDriver extends Matter
     {
-        public $name = "massDriver";
+        public ?string $name = "massDriver";
         public int|string|null $displayName = "Mass Driver";
 	    /*
         public $animation = "trail";
@@ -163,7 +163,7 @@
 		public bool $noInterceptDegradation = true;
         public bool $targetsImmobile = true;
         
-        public $loadingtime = 4;
+        public int|float|null $loadingtime = 4;
 		
         public int|float $rangePenalty = 0.17;
         public $fireControl = array(null, null, 2); // fighters, <mediums, <capitals 
@@ -230,7 +230,7 @@
 
     class GaussCannon extends MatterCannon
     {
-        public $name = "gaussCannon";
+        public ?string $name = "gaussCannon";
         public int|string|null $displayName = "Gauss Cannon";
 	    /*
         public $animation = "trail";
@@ -241,7 +241,7 @@
         public $trailLength = 8;
         */
 	    
-        public $loadingtime = 2;        
+        public int|float|null $loadingtime = 2;        
         public int|float $rangePenalty = 1;
         public $fireControl = array(-3, 1, 2); // fighters, <mediums, <capitals 
 
@@ -257,7 +257,7 @@
 
 
     class HeavyGaussCannon extends GaussCannon{
-        public $name = "heavyGaussCannon";
+        public ?string $name = "heavyGaussCannon";
         public int|string|null $displayName = "Heavy Gauss Cannon";
 	    /*
         public $animation = "trail";
@@ -267,7 +267,7 @@
         public $animationExplosionScale = 0.30;
         public $trailLength = 12;
         */
-        public $loadingtime = 3;
+        public int|float|null $loadingtime = 3;
         
         public int|float $rangePenalty = 0.66;
         public $fireControl = array(-2, 2, 3); // fighters, <mediums, <capitals 
@@ -284,7 +284,7 @@
 
 
     class RapidGatling extends Matter{
-        public $name = "rapidGatling";
+        public ?string $name = "rapidGatling";
         public int|string|null $displayName = "Rapid Gatling Railgun";
         public ?string $iconPath = "rapidGatling.png";
 	    /*
@@ -297,8 +297,8 @@
         public $animationExplosionScale = 0.15;
 	*/
         public $guns = 2;
-        public $intercept = 1;
-        public $loadingtime = 1;
+        public int|float $intercept = 1;
+        public int|float|null $loadingtime = 1;
         public bool $ballisticIntercept = true;
         public int $priority = 5; //low damage, worth firing early!
         
@@ -345,7 +345,7 @@
     
 	/*Orieni fighter weapon*/
     class PairedGatlingGun extends LinkedWeapon{
-        public $name = "pairedGatlingGun";
+        public ?string $name = "pairedGatlingGun";
         protected int $reloadable = 6;     //Hangar Ops: reloads 1/turn while docked, cap = starting ammo (+EXT_AMMO)
         public int|string|null $displayName = "Paired Gatling Guns";
         public string $animation = "trail";
@@ -360,7 +360,7 @@
         public $shots = 2;
         public $defaultShots = 2;
         public $ammunition = 6;        
-        public $loadingtime = 1;
+        public int|float|null $loadingtime = 1;
 	    
 		/* multi-mode ammo use tests 	
         public $firingModes = array(
@@ -369,7 +369,7 @@
         );
 		*/
 		
-        public $intercept = 2;
+        public int|float $intercept = 2;
         public bool $ballisticIntercept = true;
 
         public int|float $rangePenalty = 2;
@@ -438,7 +438,7 @@
 
 	/*Orieni assault shuttle weapon*/
     class LtGatlingGun extends LinkedWeapon{
-        public $name = "LtGatlingGun";
+        public ?string $name = "LtGatlingGun";
         protected int $reloadable = 6;     //Hangar Ops: reloads 1/turn while docked, cap = starting ammo (+EXT_AMMO)
         public int|string|null $displayName = "Light Gatling Gun";
         public ?string $iconPath = "LightGatlingGun.png";
@@ -448,9 +448,9 @@
         public $shots = 1;
         public $defaultShots = 1;
         public $ammunition = 6;        
-        public $loadingtime = 1;
+        public int|float|null $loadingtime = 1;
 		
-        public $intercept = 1;
+        public int|float $intercept = 1;
         public bool $ballisticIntercept = true;
 
         public int|float $rangePenalty = 2;
@@ -517,12 +517,12 @@
 
    class MatterGun extends PairedGatlingGun{
 	   /*Belt Alliance fighter weapon, with limited ammo - poorer cousin of Orieni fighter weapon*/
-        public $name = "MatterGun";
+        public ?string $name = "MatterGun";
         public int|string|null $displayName = "Matter Gun";  
 	    public ?string $iconPath = 'pairedGatlingGun.png';
         protected int $reloadable = 6;     //Hangar Ops: reloads 1/turn while docked, cap = starting ammo (+EXT_AMMO)	   
 		public int $priority = 3; //equivalent of d6+2, due to Matter properties
-        public $intercept = 0; //Specifically stated it can't intercept in rules
+        public int|float $intercept = 0; //Specifically stated it can't intercept in rules
 	  
         public function getDamage($fireOrder): int|float{ //d6-1, minimum 1
             $dmg = Dice::d(6, 1) -1;
@@ -536,7 +536,7 @@
 
 //New Version of Grome Flak Cannon which is more Tabletop Accurate - DK - April 2024
 class GromeFlakCannon extends Weapon{ 
-    public $name = "GromeFlakCannon";
+    public ?string $name = "GromeFlakCannon";
     public int|string|null $displayName = "Flak Cannon";
 	public  ?string $iconPath = "FlakCannon.png";
 
@@ -547,10 +547,10 @@ class GromeFlakCannon extends Weapon{
     public int $priority = 1;
 	//public $uninterceptableArray = array(1=>false, 2=>true);
 	//public $doNotInterceptArray = array(1=>false, 2=>true);
-    public $intercept = 3;
+    public int|float $intercept = 3;
     public bool $freeintercept = true; //can intercept fire directed at different unit
     public bool $freeinterceptspecial = true; //has own custom routine for deciding whether third party interception is legal
-    public $loadingtime = 1;
+    public int|float|null $loadingtime = 1;
 	public bool $canInterceptUninterceptable = true;
 
 	//public $rangeArray = array(1=>0, 2=>100); //let's put maximum range here, but generous one
@@ -749,7 +749,7 @@ class GromeFlakCannon extends Weapon{
 
 	/*Grome fighter weapon*/
 class SlugCannon extends LinkedWeapon{
-        public $name = "SlugCannon";
+        public ?string $name = "SlugCannon";
         protected int $reloadable = 6;     //Hangar Ops: reloads 1/turn while docked, cap = starting ammo (+EXT_AMMO)
         public int|string|null $displayName = "Slug Cannon";
         public string $animation = "trail";
@@ -765,9 +765,9 @@ class SlugCannon extends LinkedWeapon{
         public $ammunition = 6;
 	    public ?string $iconPath = 'pairedGatlingGun.png';
         
-        public $loadingtime = 1;
+        public int|float|null $loadingtime = 1;
 
-        public $intercept = 2; //"fighter mounted railgun" - and these don't generally intercept... more advanced Orieni designs can intercept ballistics, so let's allow that here too, as guidelines aren't clear...
+        public int|float $intercept = 2; //"fighter mounted railgun" - and these don't generally intercept... more advanced Orieni designs can intercept ballistics, so let's allow that here too, as guidelines aren't clear...
         public bool $ballisticIntercept = true;
 
         public int|float $rangePenalty = 2;
@@ -837,7 +837,7 @@ class SlugCannon extends LinkedWeapon{
 class SingleSlugCannon extends SlugCannon{
 	    public ?string $iconPath = 'GatlingGun.png';
 		public $shots = 1;
-		public $intercept = 1;
+		public int|float $intercept = 1;
         public $defaultShots = 1;
 } //endof class SingleSlugCannon
 
@@ -846,7 +846,7 @@ class SingleSlugCannon extends SlugCannon{
 
 class UnreliableMatterCannon extends MatterCannon{
 
-    public $name = "UnreliableMatterCannon";
+    public ?string $name = "UnreliableMatterCannon";
     public int|string|null $displayName = "Unreliable Matter Cannon";
     public ?string $iconPath = "matterCannon.png";
 
@@ -878,7 +878,7 @@ class UnreliableMatterCannon extends MatterCannon{
 
 class UltraMatterCannon extends Matter{
     /*Kirishiac Weapon*/
-        public $name = "UltraMatterCannon";
+        public ?string $name = "UltraMatterCannon";
         public int|string|null $displayName = "Ultra Matter Cannon";
 		public ?string $iconPath = "UltraMatterCannon.png";   
         public string $animation = "bolt";
@@ -886,7 +886,7 @@ class UltraMatterCannon extends Matter{
         public int $priority = 9;   
 
 		public int $factionAge = 3;//Ancient weapon, which sometimes has consequences!
-        public $loadingtime = 1;
+        public int|float|null $loadingtime = 1;
         
         public int|float $rangePenalty = 0.33;
         public $fireControl = array(0, 5, 5); // fighters, <mediums, <capitals 
@@ -910,14 +910,14 @@ class UltraMatterCannon extends Matter{
 
 
     class SniperCannon extends Matter{
-        public $name = "SniperCannon";
+        public ?string $name = "SniperCannon";
         public int|string|null $displayName = "Sniper Cannon";        
 	    public ?string $iconPath = "SniperCannon.png";
 		
         public string $animation = "torpedo";
         public array $animationColor = array(192, 192, 192);
         
-        public $loadingtime = 4;
+        public int|float|null $loadingtime = 4;
 
         public int $priority = 2; //Piercing shots go early, to do damage while sections aren't detroyed yet!
         
@@ -954,22 +954,22 @@ class UltraMatterCannon extends Matter{
 	class GlancingRam extends Matter{
 
         public array $trailColor = array(206, 206, 83);
-        public $name = "GlancingRam";
+        public ?string $name = "GlancingRam";
         public int|string|null $displayName = "Glancing Ram";
 		public ?string $iconPath = "GlancingRam.png";
 	    public string $animation = "ball";
 		
 		public int $factionAge = 3; //Ancient weapon, which sometimes has consequences!
-        public $loadingtime = 1;
+        public int|float|null $loadingtime = 1;
 		public $shots = 1;
         public int $priority = 1;
 
 		public $doNotIntercept = true; //unit hurls itself at the enemy - this cannot be intercepted!
 
-		public $intercept = 0; //cannot intercept
+		public int|float $intercept = 0; //cannot intercept
         
 		public int|float $rangePenalty = 0; //no range penalty
-		public $range = 0.1; //attacks units on same hex only; range = 0 is treated as unlimited
+		public int|float $range = 0.1; //attacks units on same hex only; range = 0 is treated as unlimited
         public $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
 
 		public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
@@ -990,24 +990,24 @@ class UltraMatterCannon extends Matter{
 	class WarriorRam extends Matter{
 
         public array $trailColor = array(206, 206, 83);
-        public $name = "WarriorRam";
+        public ?string $name = "WarriorRam";
         public int|string|null $displayName = "Warrior Ram";
 		public ?string $iconPath = "DirectRam.png";
 	    public string $animation = "ball";
         public int|float|null $lastCalculatedDamage = null;		
 		public int $factionAge = 3; //Ancient weapon, which sometimes has consequences!
-        public $loadingtime = 1;
+        public int|float|null $loadingtime = 1;
 		public $shots = 1;
         public int $priority = 1;
 
 		public $doNotIntercept = true; //unit hurls itself at the enemy - this cannot be intercepted!
 		public bool $exclusive = true;
 
-		public $intercept = 0; //cannot intercept
+		public int|float $intercept = 0; //cannot intercept
 		private ?TacGamedata $gamedata = null; //gamedata is needed in places normally unavailable - this variable will be filled before any calculations happen!
 
 		public int|float $rangePenalty = 0; //no range penalty
-		public $range = 0.1; //attacks units on same hex only; range = 0 is treated as unlimited
+		public int|float $range = 0.1; //attacks units on same hex only; range = 0 is treated as unlimited
         public $fireControl = array(null, 0, 0); // fighters, <mediums, <capitals
 
 		public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
@@ -1129,7 +1129,7 @@ public function setMaxDamage(): void {
 
 class MatterBolt extends Weapon {
 
-    public $name = "MatterBolt";
+    public ?string $name = "MatterBolt";
     public int|string|null $displayName = "Matter Bolt";
     public ?string $iconPath = "GatlingGun.png";
 
@@ -1138,14 +1138,14 @@ class MatterBolt extends Weapon {
     public string $damageType = "Standard";
     public string $weaponClass = "Matter";
     public $shots = 1;
-    public $loadingtime = 1;
-	public int $normalload = 2; // Done to trigger the manual defensive fire mode
+    public int|float|null $loadingtime = 1;
+	public $normalload = 2; // Done to trigger the manual defensive fire mode
     public bool $noOverkill = true;	    
 		
-    public $range = 0; // unlimited
+    public int|float $range = 0; // unlimited
     public int|float $rangePenalty = 1.0; // -1 per hex
     public $fireControl = array(0, 0, 0);
-    public $intercept = 2;
+    public int|float $intercept = 2;
 
     public array $firingModes = array(1 => "Matter Bolt");
 

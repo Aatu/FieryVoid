@@ -84,7 +84,7 @@ class FighterFlight extends BaseShip
     //following values from DB
     public ?int $id = null;
     public $userid;
-    public $name;
+    public ?string $name = null;
     protected $campaignX, $campaignY; //Not used as far as I can tell, just null entries in db.  
     public $rolled = false;
     public bool $rolling = false;

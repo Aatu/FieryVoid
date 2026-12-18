@@ -4,7 +4,7 @@
 
         public array $trailColor = array(30, 170, 255);
         
-        public $name = "interceptorMkI";
+        public ?string $name = "interceptorMkI";
         public int|string|null $displayName = "Interceptor I";
         public string $animation = "trail";
         public ?string $iconPath = "interceptor.png";
@@ -14,9 +14,9 @@
 
         public int|float $animationWidth = 1;
             
-        public $intercept = 3;
+        public int|float $intercept = 3;
              
-        public $loadingtime = 1;
+        public int|float|null $loadingtime = 1;
   
         public int|float $rangePenalty = 2;
         public $fireControl = array(null, null, null); // fighters, <mediums, <capitals 
@@ -128,11 +128,11 @@
 
 
     class InterceptorMkII extends InterceptorMkI{
-        public $name = "interceptorMkII";
+        public ?string $name = "interceptorMkII";
         public int|string|null $displayName = "Interceptor II";
         
         public $output = 4;
-        public $intercept = 4;
+        public int|float $intercept = 4;
         public $fireControl = array(null, null, null);
 
 	    public function beforeFiringOrderResolution(TacGamedata $gamedata): void{		
@@ -157,12 +157,12 @@
     
 
     class InterceptorPrototype extends InterceptorMkI{
-        public $name = "interceptorPrototype";
+        public ?string $name = "interceptorPrototype";
         public int|string|null $displayName = "Interceptor Prototype";
         public int $priority = 3;
         
         public $output = 2;
-        public $intercept = 2;
+        public int|float $intercept = 2;
                 
         public function setSystemDataWindow(int|float|null $turn): void{
             parent::setSystemDataWindow($turn);
@@ -185,17 +185,17 @@
     class GuardianArray extends Weapon{
         public array $trailColor = array(30, 170, 255);
         
-        public $name = "guardianArray";
+        public ?string $name = "guardianArray";
         public int|string|null $displayName = "Guardian Array";
         public string $animation = "bolt"; //originally Laser, but bolt seems more appropriate
         public array $animationColor = array(30, 170, 255);
         //public $animationExplosionScale = 0.15;
         public int $priority = 4;
             
-        public $intercept = 3;
+        public int|float $intercept = 3;
              
         public bool $freeintercept = true;
-        public $loadingtime = 1;
+        public int|float|null $loadingtime = 1;
   
         
         public int|float $rangePenalty = 3;
@@ -242,17 +242,17 @@
 
         public array $trailColor = array(30, 170, 255);
         
-        public $name = "sentinelPointDefense";
+        public ?string $name = "sentinelPointDefense";
         public int|string|null $displayName = "Sentinel Point Defense";
         public string $animation = "laser";
         public array $animationColor = array(30, 170, 255);
         public int|float $animationExplosionScale = 0.15; //irrelevant with no offensive mode...
 
             
-        public $intercept = 3;
+        public int|float $intercept = 3;
              
         public bool $freeintercept = true;
-        public $loadingtime = 1;
+        public int|float|null $loadingtime = 1;
 
         public int|float $rangePenalty = 6;
         public $fireControl = array(null, null, null); // fighters, <mediums, <capitals 
@@ -277,7 +277,7 @@
     class Particleimpeder extends Weapon implements DefensiveSystem{
         /*Abbai defensive system*/
         /*changed so it can be boosted for power, instead of EW; boost part affects fighters (only!) hit chance*/      
-        public $name = "Particleimpeder";
+        public ?string $name = "Particleimpeder";
         public int|string|null $displayName = "Particle Impeder";
         public ?string $iconPath = "particleImpeder.png";
 	    
@@ -288,9 +288,9 @@
 	    
         public int $priority = 1; //will never fire anyway except defensively, purely a defensive system
             
-        public $intercept = 3;
+        public int|float $intercept = 3;
              
-        public $loadingtime = 1;
+        public int|float|null $loadingtime = 1;
   
         public int|float $rangePenalty = 2; //irrelevant
         public $fireControl = array(null, null, null); // fighters, <mediums, <capitals 
@@ -402,7 +402,7 @@
 
     class EMWaveDisruptor extends Weapon{
         public array $trailColor = array(30, 170, 255);        
-        public $name = "eMWaveDisruptor";
+        public ?string $name = "eMWaveDisruptor";
         public int|string|null $displayName = "EM-Wave Disruptor";
         public string $animation = "laser";
         public array $animationColor = array(30, 170, 255);
@@ -411,8 +411,8 @@
         public int|float $animationWidth2 = 0;
         public int|bool $boostable = true; //no limit to number of boosts; +1 shot ber boost. Originally can combine 2 shots for -6 interception (and no further than that), in FV there are no special rules regarding this (eg. may use as many as desired but is affected by degradation as normal)
         public $boostEfficiency = 4;            
-        public $intercept = 3;
-        public $loadingtime = 1;
+        public int|float $intercept = 3;
+        public int|float|null $loadingtime = 1;
         public $guns = 2; //2 separate shots; can be boosted
 		public ?string $iconPath = "emWaveDisruptor.png";
 		public int $priority = 2; //important for AF fire only, but priority 2 stays 2
@@ -479,14 +479,14 @@
 
 
     class Interdictor extends Weapon{
-        public $name = "Interdictor";
+        public ?string $name = "Interdictor";
         public int|string|null $displayName = "Interdictor";
 		public ?string $iconPath = "Interdictor.png";
 
         public bool $freeintercept = true; //can intercept fire directed at different unit
         public bool $freeinterceptspecial = true; //has own custom routine for deciding whether third party interception is legal
 
-        public $loadingtime = 1;
+        public int|float|null $loadingtime = 1;
         public int $priority = 1; //will never fire anyway except defensively, purely a defensive system
 		public bool $autoFireOnly = true; //this weapon cannot be fired by player
 
@@ -497,7 +497,7 @@
 		public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
     	public string $weaponClass = "Particle"; //not important really
         
-        public $intercept = 4;
+        public int|float $intercept = 4;
 		protected static $alreadyIntercepted = array(); //Only one Interdictor can intercept any shot, including ballistics.
 
      	protected array $possibleCriticals = array( //different than usual B5Wars weapon
@@ -572,14 +572,14 @@
 
 /*fighter-mounted variant*/
     class FtrInterdictor extends Interdictor{
-        public $name = "FtrInterdictor";
+        public ?string $name = "FtrInterdictor";
         public int|string|null $displayName = "Light Interdictor";
 		public ?string $iconPath = "Interdictor.png";
 
         public bool $freeintercept = true; //can intercept fire directed at different unit
         public bool $freeinterceptspecial = true; //has own custom routine for deciding whether third party interception is legal
 
-        public $loadingtime = 1;
+        public int|float|null $loadingtime = 1;
         public int $priority = 1; //will never fire anyway except defensively, purely a defensive system
 		public bool $autoFireOnly = true; //this weapon cannot be fired by player
 
@@ -590,7 +590,7 @@
 		public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
     	public string $weaponClass = "Particle"; //not important really
         
-        public $intercept = 3;
+        public int|float $intercept = 3;
         
 		private array $flightIntercepted = array(); //To track when weapon intercept fighter direct fire and may be able to intercept more.
 
@@ -695,7 +695,7 @@
 	can't fly under fighter shield!
 */
 class FtrShield extends Shield implements DefensiveSystem{
-    public $name = "FtrShield";
+    public ?string $name = "FtrShield";
     public int|string|null $displayName = "Shield";
     public ?string $iconPath = "shield.png";
     public int|bool $boostable = false;
@@ -751,7 +751,7 @@ class FtrShield extends Shield implements DefensiveSystem{
 	Toggle persistence mirrors FtrPetals.
 */
 class FtrGravShield extends FtrShield{
-    public $name = "FtrGravShield";
+    public ?string $name = "FtrGravShield";
     public int|string|null $displayName = "Grav Shield";
     protected bool $active = false; //true = shield DROPPED/open (traded for thrust)
     protected bool $initializeOnLoad = true; //run initializationUpdate() on page load so tooltips/thrust update immediately
@@ -825,13 +825,13 @@ class FtrGravShield extends FtrShield{
 } //endof class  FtrGravShield
 
 class HeavyInterceptorBattery extends InterceptorMkI{
-        public $name = "HeavyInterceptorBattery";
+        public ?string $name = "HeavyInterceptorBattery";
         public int|string|null $displayName = "Heavy Interceptor Battery";
         public ?string $iconPath = "HeavyInterceptor.png";        
         public int $priority = 6; //that's heavy weapon damage output!
         
         public $output = 4;
-        public $intercept = 4;
+        public int|float $intercept = 4;
         public $fireControl = array(null, null, null); 
 
 	    public function beforeFiringOrderResolution(TacGamedata $gamedata): void{		
@@ -862,7 +862,7 @@ class HeavyInterceptorBattery extends InterceptorMkI{
 
 //Adding Thirdspace as unique systems to use different icon and allow modifictions from the Trek systems
 class ThirdspaceShield extends Shield implements DefensiveSystem { //defensive values of zero, but still formally there to display arcs!
-	    public $name = "ThirdspaceShield";
+	    public ?string $name = "ThirdspaceShield";
 	    public int|string|null $displayName = "Shield Projection";
 	    public bool $primary = true;
 		public bool $isPrimaryTargetable = false; //shouldn't be targetable at all, in fact!
@@ -1170,7 +1170,7 @@ class ThirdspaceShield extends Shield implements DefensiveSystem { //defensive v
 
 
 class ThoughtShield extends Shield implements DefensiveSystem {
-	    public $name = "ThoughtShield";
+	    public ?string $name = "ThoughtShield";
 	    public int|string|null $displayName = "Shield Projection";
 	    public bool $primary = true;
 		public bool $isPrimaryTargetable = false; //shouldn't be targetable at all, in fact!

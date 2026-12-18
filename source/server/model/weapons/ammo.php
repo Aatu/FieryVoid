@@ -20,7 +20,7 @@ class Ammo extends Weapon implements JsonSerializable
     public int|float $cost = 0;
     //public $surCharge = 0;
     public int $warheadDamage = 0; // is Warhead value
-    public $range = 0;
+    public int|float $range = 0;
     public int $distanceRange = 0;
     public int|float $hitChanceMod = 0;
     public int $priority = 4;
@@ -77,14 +77,14 @@ class Ammo extends Weapon implements JsonSerializable
 
 class MissileB extends Ammo
 {
-    public $name = "missileB";
+    public ?string $name = "missileB";
     public string $missileClass = "B";
     public int|string|null $displayName = "Basic Missile";
     public int|float $cost = 0;
     //public $surCharge = 0;
     public int $warheadDamage = 20;
     public $amount = 0;
-    public $range = 20;
+    public int|float $range = 20;
     public int $distanceRange = 60;
     public int|float $hitChanceMod = 3;
     //public $ballistic = true;
@@ -128,14 +128,14 @@ class MissileB extends Ammo
 
 class MissileFB extends Ammo
 {
-    public $name = "missileFB";
+    public ?string $name = "missileFB";
     public string $missileClass = "FB";
     public int|string|null $displayName = "Basic Fighter Missile";
     public int|float $cost = 8;
     //public $surCharge = 0;
     public int $warheadDamage = 10;
     //public $amount = 0;
-    public $range = 10;
+    public int|float $range = 10;
     public int $distanceRange = 30;
     public int|float $hitChanceMod = 3;
     //public $ballistic = true;
@@ -154,12 +154,12 @@ class MissileFB extends Ammo
 
 class MissileFY extends MissileFB
 {
-    public $name = "missileFY";
+    public ?string $name = "missileFY";
     public string $missileClass = "FY";
     public int|string|null $displayName = "Dogfight Missile";
     public int|float $cost = 2;
     public int $warheadDamage = 6;
-    public $range = 8;
+    public int|float $range = 8;
     public int $distanceRange = 16;
     public int $priority = 3;
     
@@ -176,14 +176,14 @@ class MissileFY extends MissileFB
 
 class LightBallisticTorpedo extends MissileFB
 {
-    public $name = "lightBallisticTorpedo";
+    public ?string $name = "lightBallisticTorpedo";
     public string $missileClass = "LBT";
     public int|string|null $displayName = "Light Ballistic Torpedo";
     public int|float $cost = 8;
     //public $surCharge = 0;
     public int $warheadDamage = 10;
     public $amount = 0;
-    public $range = 25;
+    public int|float $range = 25;
     public int $distanceRange = 25;
     public int|float $hitChanceMod = 0;
     public int $priority = 3;
@@ -200,14 +200,14 @@ class LightBallisticTorpedo extends MissileFB
 
 class LightIonTorpedo extends MissileFB
 {
-    public $name = "lightIonTorpedo";
+    public ?string $name = "lightIonTorpedo";
     public string $missileClass = "LIT";
     public int|string|null $displayName = "Light Ion Torpedo";
     public int|float $cost = 8;
     //public $surCharge = 0;
     public int $warheadDamage = 10;
     public $amount = 0;
-    public $range = 20;
+    public int|float $range = 20;
     public int $distanceRange = 20;
     public int|float $hitChanceMod = 0;
     public int $priority = 4;

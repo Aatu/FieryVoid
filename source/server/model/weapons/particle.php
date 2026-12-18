@@ -21,7 +21,7 @@
 
 
     class StdParticleBeam extends Particle{ 
-        public $name = "stdParticleBeam";
+        public ?string $name = "stdParticleBeam";
         public int|string|null $displayName = "Standard Particle Beam";
         public string $animation = "bolt";
 	    /*
@@ -32,8 +32,8 @@
         public $animationWidth = 3;
         public $trailLength = 10;
 */
-        public $intercept = 2;
-        public $loadingtime = 1;
+        public int|float $intercept = 2;
+        public int|float|null $loadingtime = 1;
 
         public int|float $rangePenalty = 1;
         public $fireControl = array(4, 4, 4); // fighters, <mediums, <capitals
@@ -53,7 +53,7 @@
 
 
     class QuadParticleBeam extends StdParticleBeam {
-        public $name = "quadParticleBeam";
+        public ?string $name = "quadParticleBeam";
         public int|string|null $displayName = "Quad Particle Beam";
 	   public  ?string $iconPath = "quadParticleBeam.png";
         public $guns = 4;
@@ -77,7 +77,7 @@
 
     class ParticleBlaster extends Particle{
 
-        public $name = "particleBlaster";
+        public ?string $name = "particleBlaster";
         public int|string|null $displayName = "Particle Blaster";
         public string $animation = "bolt";
 	    /*
@@ -90,7 +90,7 @@
 	*/
         public int $priority = 6;
 
-        public $loadingtime = 2;
+        public int|float|null $loadingtime = 2;
 
 
         public int|float $rangePenalty = 0.5;
@@ -111,7 +111,7 @@
 /*fighter-mounted variant*/
     class ParticleBlasterFtr extends Particle{
 
-        public $name = "particleBlasterFtr";
+        public ?string $name = "particleBlasterFtr";
         public int|string|null $displayName = "Particle Blaster";
         public ?string $iconPath = "particleBlaster.png";
         public string $animation = "bolt";
@@ -125,7 +125,7 @@
 	*/
         public int $priority = 6;
 
-        public $loadingtime = 3;
+        public int|float|null $loadingtime = 3;
 
         public int|float $rangePenalty = 1;
         public $fireControl = array(-4, 0, 0); // fighters, <mediums, <capitals
@@ -144,7 +144,7 @@
 
 
     class AdvParticleBeam extends Particle{
-        public $name = "advParticleBeam";
+        public ?string $name = "advParticleBeam";
         public int|string|null $displayName = "Advanced Particle Beam";
         public string $animation = "beam";
         public ?string $iconPath = "advParticleBeam.png";        
@@ -159,8 +159,8 @@
 	*/
         public int $priority = 5;
 
-        public $intercept = 2;
-        public $loadingtime = 1;
+        public int|float $intercept = 2;
+        public int|float|null $loadingtime = 1;
         public int|float $rangePenalty = 0.66;
         public $fireControl = array(5, 5, 5); // fighters, <mediums, <capitals
 
@@ -176,7 +176,7 @@
 
 
     class TwinArray extends Particle{
-        public $name = "twinArray";
+        public ?string $name = "twinArray";
         public int|string|null $displayName = "Twin Array";
         public string $animation = "bolt";
 	    /*
@@ -187,9 +187,9 @@
         public $animationWidth = 3;
         public $trailLength = 10;
 */
-        public $intercept = 2;
+        public int|float $intercept = 2;
 
-        public $loadingtime = 1;
+        public int|float|null $loadingtime = 1;
         public $guns = 2;
         protected int $originalGuns = 2; //starting number of guns, before any GunLost crits; used to gate the "both guns lost = destroyed" check
         public int $priority = 4;
@@ -267,13 +267,13 @@
     }
 
     class HeavyArray extends Particle{
-        public $name = "heavyArray";
+        public ?string $name = "heavyArray";
         public int|string|null $displayName = "Heavy Array";
         public string $animation = "bolt";
 
-        public $intercept = 2;
+        public int|float $intercept = 2;
 
-        public $loadingtime = 1;
+        public int|float|null $loadingtime = 1;
         public $guns = 2;
         protected int $originalGuns = 2; //starting number of guns, before any GunLost crits; used to gate the "both guns lost = destroyed" check
         public int $priority = 6;
@@ -343,16 +343,16 @@
 
 //half a Heavy Array ;)
     class HeavyParticleBeam extends Particle{
-        public $name = "HeavyParticleBeam";
+        public ?string $name = "HeavyParticleBeam";
         public int|string|null $displayName = "Heavy Particle Beam";
         public string $animation = "bolt";
         public ?string $iconPath = "HeavyParticleBeam.png";        
 
         public $guns = 1; //main difference - single mount
 
-        public $intercept = 2;
+        public int|float $intercept = 2;
 
-        public $loadingtime = 1;
+        public int|float|null $loadingtime = 1;
         public int $priority = 6;
 
         public int|float $rangePenalty = 1;
@@ -373,7 +373,7 @@
 
 
     class ParticleCannon extends Raking{
-        public $name = "particleCannon";
+        public ?string $name = "particleCannon";
         public int|string|null $displayName = "Particle Cannon";
 	    
 	public string $animation = "laser";
@@ -384,8 +384,8 @@
         public $animationWidth = 4;
         public $animationWidth2 = 0.3;
 */
-        public $intercept = 1;
-        public $loadingtime = 2;
+        public int|float $intercept = 1;
+        public int|float|null $loadingtime = 2;
         public int $priority = 8;
 
         public int|float $rangePenalty = 0.5;
@@ -413,7 +413,7 @@
 
     class LightParticleCannon extends Raking{
 
-        public $name = "lightParticleCannon";
+        public ?string $name = "lightParticleCannon";
         public int|string|null $displayName = "Light Particle Cannon";
 	public string $animation = "laser";
         public array $animationColor = array(255, 163, 26);
@@ -423,8 +423,8 @@
         public $animationWidth = 3;
         public $animationWidth2 = 0.3;
 */
-        public $intercept = 2;
-        public $loadingtime = 2;
+        public int|float $intercept = 2;
+        public int|float|null $loadingtime = 2;
         public int $priority = 8;
 
         public int|float $rangePenalty = 1;
@@ -451,7 +451,7 @@
 
     class HvyParticleCannon extends Raking{
 
-        public $name = "hvyParticleCannon";
+        public ?string $name = "hvyParticleCannon";
         public int|string|null $displayName = "Heavy Particle Cannon";
         public string $animation = "laser";
         public array $animationColor = array(255, 163, 26);
@@ -463,7 +463,7 @@
 	*/
         public int $priority = 7;
 
-        public $loadingtime = 6;
+        public int|float|null $loadingtime = 6;
 
         public int|float $rangePenalty = 0.33;
         public $fireControl = array(0, 4, 6); // fighters, <mediums, <capitals
@@ -488,7 +488,7 @@
 
 
     class ParticleCutter extends Raking{
-        public $name = "particleCutter";
+        public ?string $name = "particleCutter";
         public int|string|null $displayName = "Particle Cutter";
 	    
 	public string $animation = "laser";
@@ -509,7 +509,7 @@
         public $overloadturns = 2;
         public int $extraoverloadshots = 2;
         public $overloadshots = 2;
-        public $loadingtime = 2;
+        public int|float|null $loadingtime = 2;
         public int $priority = 8;
 
         public int|float $rangePenalty = 0.5;
@@ -709,17 +709,17 @@
 
 
     class ParticleRepeater extends Particle{
-        public $name = "particleRepeater";
+        public ?string $name = "particleRepeater";
         public int|string|null $displayName = "Particle Repeater";
 	    
         public string $animation = "bolt";
         public array $animationColor = array(255, 163, 26);
 
-        public $loadingtime = 1;
+        public int|float|null $loadingtime = 1;
         public int|bool $boostable = true;
         public $boostEfficiency = 1;
         public int $priority = 5;
-	    public $intercept = 1;
+	    public int|float $intercept = 1;
         public int|float $rangePenalty = 1;
         public $fireControl = array(4, 2, 2); // fighters, <mediums, <capitals
         public bool $canSplitShots = false; //Defaults false without Gunsights
@@ -948,17 +948,17 @@
     
 	
     class RepeaterGun extends Particle{
-        public $name = "repeaterGun";
+        public ?string $name = "repeaterGun";
         public int|string|null $displayName = "Repeater Gun";
 	    
         public string $animation = "bolt";
         public array $animationColor = array(255, 163, 26);
 	    
-        public $loadingtime = 1;
+        public int|float|null $loadingtime = 1;
         public int|bool $boostable = true;
         public $boostEfficiency = 2;
         public int $priority = 4;
-	public $intercept = 1;
+	public int|float $intercept = 1;
         public int|float $rangePenalty = 0.5; //-1/2 hexes
         public $fireControl = array(2, 2, 2); // fighters, <mediums, <capitals
         
@@ -1070,14 +1070,14 @@
 
 
     class PairedParticleGun extends LinkedWeapon{
-        public $name = "pairedParticleGun";
+        public ?string $name = "pairedParticleGun";
         public int|string|null $displayName = "Particle Gun"; //it's not 'paired' in any way, except being usually mounted twin linked - like most fighter weapons...
         public string $animation = "bolt";
         public array $animationColor = array(255, 163, 26);
 
-        public $intercept = 2;
+        public int|float $intercept = 2;
 
-        public $loadingtime = 1;
+        public int|float|null $loadingtime = 1;
         public $shots = 2;
         public $defaultShots = 2;
 	public int $priority = 3; //correct for d6+2 and lighter
@@ -1121,7 +1121,7 @@
 
 
     class SolarCannon extends Particle{
-        public $name = "solarCannon";
+        public ?string $name = "solarCannon";
         public int|string|null $displayName = "Solar Cannon";
 	    
         public string $animation = "bolt";
@@ -1135,7 +1135,7 @@
 	*/
         public int $priority = 6;
 
-        public $loadingtime = 3;
+        public int|float|null $loadingtime = 3;
 
         public int|float $rangePenalty = 0.5;
         public $fireControl = array(0, 3, 5); // fighters, <mediums, <capitals
@@ -1265,7 +1265,7 @@
 
 
     class LightParticleBlaster extends LinkedWeapon{
-        public $name = "lightParticleBlaster";
+        public ?string $name = "lightParticleBlaster";
         public int|string|null $displayName = "Light Particle Blaster";
         public string $animation = "bolt";
         public array $animationColor = array(230, 115, 0);
@@ -1276,9 +1276,9 @@
         public $animationWidth = 2;
         public $trailLength = 10;
 */
-        public $intercept = 2;
+        public int|float $intercept = 2;
 
-        public $loadingtime = 1;
+        public int|float|null $loadingtime = 1;
         public $shots = 2;
         public $defaultShots = 2;
 		public int $priority = 3;
@@ -1327,7 +1327,7 @@
 
 
     class LightParticleBeam extends LinkedWeapon{
-        public $name = "lightParticleBeam";
+        public ?string $name = "lightParticleBeam";
         public ?string $iconPath = "lightParticleBeam.png";
         public int|string|null $displayName = "Light Particle Beam";
         public string $animation = "bolt";
@@ -1341,9 +1341,9 @@
 	*/
 	    
         public int $priority = 3;
-        public $intercept = 2;
+        public int|float $intercept = 2;
 
-        public $loadingtime = 1;
+        public int|float|null $loadingtime = 1;
         public $shots = 2;
         public $defaultShots = 2;
 
@@ -1387,7 +1387,7 @@
 
 
     class HeavyBolter extends Particle{
-        public $name = "heavyBolter";
+        public ?string $name = "heavyBolter";
         public int|string|null $displayName = "Heavy Bolter";
         public string $animation = "bolt";
         public array $animationColor = array(204, 122, 0);
@@ -1399,7 +1399,7 @@
 	*/
 	    
         public int $priority = 6;
-        public $loadingtime = 3;
+        public int|float|null $loadingtime = 3;
 
         public int|float $rangePenalty = 0.33;
         public $fireControl = array(-1, 2, 3); // fighters, <mediums, <capitals
@@ -1419,7 +1419,7 @@
 
 
     class MediumBolter extends Particle{
-        public $name = "mediumBolter";
+        public ?string $name = "mediumBolter";
         public int|string|null $displayName = "Medium Bolter";
         public string $animation = "bolt";
         public array $animationColor = array(204, 122, 0);
@@ -1431,9 +1431,9 @@
 	*/
 
 	    public int $priority = 6;
-        public $loadingtime = 2;
+        public int|float|null $loadingtime = 2;
 
-        public $intercept = 1;
+        public int|float $intercept = 1;
 
         public int|float $rangePenalty = 0.5;
         public $fireControl = array(1, 2, 3); // fighters, <mediums, <capitals
@@ -1449,7 +1449,7 @@
     }
     
     class LightBolter extends Particle{
-        public $name = "lightBolter";
+        public ?string $name = "lightBolter";
         public int|string|null $displayName = "Light Bolter";
         public string $animation = "bolt";
         public array $animationColor = array(204, 122, 0);
@@ -1461,8 +1461,8 @@
 	*/
 	    
         public int $priority = 5;  
-        public $loadingtime = 1;
-        public $intercept = 1;
+        public int|float|null $loadingtime = 1;
+        public int|float $intercept = 1;
 
         public int|float $rangePenalty = 1;
         public $fireControl = array(3, 2, 2); // fighters, <mediums, <capitals
@@ -1479,7 +1479,7 @@
     
 
     class LightParticleBeamShip extends StdParticleBeam{
-        public $name = "lightParticleBeamShip";
+        public ?string $name = "lightParticleBeamShip";
         public int|string|null $displayName = "Light Particle Beam";
         public ?string $iconPath = "lightParticleBeamShip.png";
 	    /*inherited
@@ -1513,7 +1513,7 @@
 
         /*Belt Alliance version of Mk I Interceptor - identical to EA one, but without EWeb*/
     class BAInterceptorMkI extends Particle{
-        public $name = "BAInterceptorMkI";
+        public ?string $name = "BAInterceptorMkI";
         public int|string|null $displayName = "BA Interceptor I";
         public ?string $iconPath = "interceptor.png";
         
@@ -1526,8 +1526,8 @@
             */
 	    
         public int $priority = 4;	    
-        public $intercept = 3;
-        public $loadingtime = 1;
+        public int|float $intercept = 3;
+        public int|float|null $loadingtime = 1;
   
         public int|float $rangePenalty = 2;
         public $fireControl = array(6, null, null); // fighters, <mediums, <capitals 
@@ -1556,7 +1556,7 @@
 
         /*Belt Alliance version of Interceptor Prototype - identical to EA one, but without EWeb*/
     class BAInterceptorPrototype extends Particle{
-        public $name = "BAInterceptorPrototype";
+        public ?string $name = "BAInterceptorPrototype";
         public int|string|null $displayName = "BA Interceptor Prototype";
         public ?string $iconPath = "interceptor.png";
         
@@ -1569,8 +1569,8 @@
             */
 	    
         public int $priority = 3;	    
-        public $intercept = 2;
-        public $loadingtime = 1;
+        public int|float $intercept = 2;
+        public int|float|null $loadingtime = 1;
   
         public int|float $rangePenalty = 2;
         public $fireControl = array(4, null, null); // fighters, <mediums, <capitals 
@@ -1599,15 +1599,15 @@
 
         /*Abbai weapon - Twin Array on steroids and with overheating problems*/
     class QuadArray extends Particle{
-        public $name = "quadArray";
+        public ?string $name = "quadArray";
         public int|string|null $displayName = "Quad Array";
         public ?string $iconPath = "quadArray.png";
         public string $animation = "bolt";
 
-        public $intercept = 2;
+        public int|float $intercept = 2;
         public int $priority = 4;
 
-        public $loadingtime = 1;
+        public int|float|null $loadingtime = 1;
         public $guns = 4;
         protected int $originalGuns = 4; //starting number of guns, before any GunLost crits; used to gate the "all guns lost = destroyed" check
         public int|float $rangePenalty = 2;
@@ -1741,7 +1741,7 @@
 
     class ParticleHammer extends Particle{     
         
-        public $name = "particleHammer";
+        public ?string $name = "particleHammer";
         public int|string|null $displayName = "Particle Hammer";
         public ?string $iconPath = "ParticleHammer.png";
 
@@ -1753,7 +1753,7 @@
         public $projectilespeed = 12;
         public $animationWidth = 10;
         */
-        public $loadingtime = 4;
+        public int|float|null $loadingtime = 4;
 	    
         public string $damageType = "Standard"; 
         public string $weaponClass = "Particle"; 
@@ -1780,7 +1780,7 @@ EDIT: other weapons in the line do indeed exist, on Usuuth ships.
 Nonetheless two copies of Particle Projector lines now exist in FV, in customNexus and particle files. They should be have the same properties.
 */
     class ParticleProjector extends Particle{
-        public $name = "particleProjector";
+        public ?string $name = "particleProjector";
         public int|string|null $displayName = "Particle Projector";
         public string $animation = "beam";
         public array $animationColor = array(255, 163, 26);
@@ -1791,8 +1791,8 @@ Nonetheless two copies of Particle Projector lines now exist in FV, in customNex
         public $animationWidth = 4;
         public $trailLength = 10;
 */
-        public $intercept = 2;
-        public $loadingtime = 2;
+        public int|float $intercept = 2;
+        public int|float|null $loadingtime = 2;
         public int $priority = 4;
 
         public int|float $rangePenalty = 1;
@@ -1810,7 +1810,7 @@ Nonetheless two copies of Particle Projector lines now exist in FV, in customNex
     }
 
     class HvyParticleProjector extends Particle{        
-        public $name = "hvyParticleProjector";
+        public ?string $name = "hvyParticleProjector";
         public int|string|null $displayName = "Heavy Particle Projector";
         public ?string $iconPath = "HeavyParticleProjector.png";
         public string $animation = "beam";
@@ -1821,9 +1821,9 @@ Nonetheless two copies of Particle Projector lines now exist in FV, in customNex
         public $projectilespeed = 15;
         public $animationWidth = 4;
         */
-        public $intercept = 1;
+        public int|float $intercept = 1;
         
-        public $loadingtime = 3;
+        public int|float|null $loadingtime = 3;
         
         public int|float $rangePenalty = 0.5;
         public $fireControl = array(-1, 2, 3); // fighters, <mediums, <capitals
@@ -1843,7 +1843,7 @@ Nonetheless two copies of Particle Projector lines now exist in FV, in customNex
     
 	
     class LightParticleProjector extends Particle{        
-        public $name = "lightParticleProjector";
+        public ?string $name = "lightParticleProjector";
         public int|string|null $displayName = "Light Particle Projector";
         public ?string $iconPath = "LightParticleProjector.png";       
         public string $animation = "trail";
@@ -1855,8 +1855,8 @@ Nonetheless two copies of Particle Projector lines now exist in FV, in customNex
         public $animationWidth = 1;
         public $trailLength = 5;
         */
-        public $loadingtime = 1;
-        public $intercept = 2;
+        public int|float|null $loadingtime = 1;
+        public int|float $intercept = 2;
         
         public int|float $rangePenalty = 2;
         public $fireControl = array(3, 2, 2); // fighters, <mediums, <capitals
@@ -1877,7 +1877,7 @@ Nonetheless two copies of Particle Projector lines now exist in FV, in customNex
     
  //New version that switches to Pulse damage against fighters - DK Dec 25  
 class PentagonArray extends Raking{
-	public $name = "PentagonArray";
+	public ?string $name = "PentagonArray";
 	public int|string|null $displayName = "Pentagon Array";
 	public ?string $iconPath = "PentagonArray.png";
 	public string $animation = "bolt";
@@ -1887,10 +1887,10 @@ class PentagonArray extends Raking{
 
 	public array $rakes = array();
 	public int $priority = 6; //light Raking weapon, effectively
-	public $loadingtime = 1;
+	public int|float|null $loadingtime = 1;
 	public int|float $rangePenalty = 1; //-1 per hex
 	public $fireControl = array(3, 3, 3); // fighters, <mediums, capitals
-	public $intercept = 5; //interception of -5
+	public int|float $intercept = 5; //interception of -5
 		
 	public array $firingModes = array(1=>'Raking'); //Actually switch to Pulse against fighters!
 
@@ -1898,7 +1898,7 @@ class PentagonArray extends Raking{
 	public string $weaponClass = "Particle";
 
     public int|float $grouping = 0;
-    public $maxpulses = 5;
+    public int|float $maxpulses = 5;
     public int $rof = 1;
     private bool $targetedFighters = false; //tracks if fighters were targetd for damage roll.
     private array $fighterArmourIgnored = array(); //Tracks armour already dealt with when doing pulse damage to fighters
@@ -2127,7 +2127,7 @@ class PentagonArray extends Raking{
 	
 	
 class ParticleAccelerator extends Raking{
-		public $name = "ParticleAccelerator";
+		public ?string $name = "ParticleAccelerator";
         public int|string|null $displayName = "Particle Accelerator";
         public ?string $iconPath = "ParticleAccelerator.png";
 	
@@ -2138,11 +2138,11 @@ class ParticleAccelerator extends Raking{
 		public $animationWidth = 4;
 		public $animationWidth2 = 0.3;
         */
-        public $intercept = 2;
+        public int|float $intercept = 2;
 		public int $priority = 8; //light Raking		
 		
-        public $loadingtime = 1;
-		public int $normalload = 2;
+        public int|float|null $loadingtime = 1;
+		public $normalload = 2;
 		
         public int|float $rangePenalty = 0.5;
         public $fireControl = array(2, 4, 4);
@@ -2224,7 +2224,7 @@ class ParticleAccelerator extends Raking{
 
 //Custome weapon for Abraxas Gaim Campaign
 class BoltAccelerator extends Raking{
-		public $name = "BoltAccelerator";
+		public ?string $name = "BoltAccelerator";
         public int|string|null $displayName = "Bolt Accelerator";
         public ?string $iconPath = "BoltAccelerator.png";
 	
@@ -2235,11 +2235,11 @@ class BoltAccelerator extends Raking{
 		public $animationWidth = 4;
 		public $animationWidth2 = 0.3;
         */
-        public $intercept = 3;
+        public int|float $intercept = 3;
 		public int $priority = 8; //light Raking		
 		
-        public $loadingtime = 1;
-		public int $normalload = 3;
+        public int|float|null $loadingtime = 1;
+		public $normalload = 3;
 		
         public int|float $rangePenalty = 0.33;
         public $fireControl = array(1, 3, 5);
@@ -2348,7 +2348,7 @@ class BoltAccelerator extends Raking{
 	
 //Torata fighter weapon - with OPTIONAL ability of a powerful antiship shot if armed for two turns.	
 class LightParticleAccelerator extends LinkedWeapon{		
-		public $name = "LightParticleAccelerator";
+		public ?string $name = "LightParticleAccelerator";
 		public int|string|null $displayName = "Light Particle Accelerator";
 		public ?string $iconPath = "LightParticleAccelerator.png";
 		public string $animation = "trail";
@@ -2360,13 +2360,13 @@ class LightParticleAccelerator extends LinkedWeapon{
 		public $trailLengthArray = array(1=>10, 2=>15);
         */
 		
-        public $loadingtime = 1;
-		public int $normalload = 2;
+        public int|float|null $loadingtime = 1;
+		public $normalload = 2;
 		
         public array $loadingtimeArray = array(1=>1, 2=>2);
 		public $shots = 2;
 		public $defaultShots = 2;
-		public $intercept = 2;
+		public int|float $intercept = 2;
 		public $firingMode = 1;
 		public array $firingModes = array(1 =>'Standard', 2=>'Charged');
 		
@@ -2441,7 +2441,7 @@ class LightParticleAccelerator extends LinkedWeapon{
 
 
     class LightParticleBolt extends Particle{
-        public $name = "LightParticleBolt";
+        public ?string $name = "LightParticleBolt";
         public int|string|null $displayName = "Light Particle Bolt";
    		public ?string $iconPath = "LightParticleBolt.png";
         public string $animation = "trail";
@@ -2454,9 +2454,9 @@ class LightParticleAccelerator extends LinkedWeapon{
 	*/
         public int $priority = 5;
 
-        public $loadingtime = 1;
+        public int|float|null $loadingtime = 1;
 
-        public $intercept = 1;
+        public int|float $intercept = 1;
 
         public int|float $rangePenalty = 2;
         public $fireControl = array(2, 2, 1); // fighters, <mediums, <capitals
@@ -2476,7 +2476,7 @@ class LightParticleAccelerator extends LinkedWeapon{
 
 class UnreliableTwinArray extends TwinArray{
 
-    public $name = "UnreliableTwinArray";
+    public ?string $name = "UnreliableTwinArray";
     public int|string|null $displayName = "Unreliable Twin Array";
     public ?string $iconPath = "twinArray.png";
 
@@ -2504,15 +2504,15 @@ class UnreliableTwinArray extends TwinArray{
 	
 
 class TelekineticCutter extends Raking{
-    public $name = "TelekineticCutter";
+    public ?string $name = "TelekineticCutter";
     public int|string|null $displayName = "Telekinetic Cutter";
     public ?string $iconPath = "TelekineticCutter.png";
         	    
 	public string $animation = "laser";
     public array $animationColor = array(204, 102, 0);
 
-    public $intercept = 4;
-    public $loadingtime = 1;
+    public int|float $intercept = 4;
+    public int|float|null $loadingtime = 1;
     public int $priority = 6;
     public $guns = 2;
     
@@ -2544,7 +2544,7 @@ class TelekineticCutter extends Raking{
 
 
 class MinorThoughtPulsar extends LinkedWeapon{
-    public $name = "MinorThoughtPulsar";
+    public ?string $name = "MinorThoughtPulsar";
     public int|string|null $displayName = "Minor Thought Pulsar";
     public ?string $iconPath = "MinorThoughtPulsar.png";
 
@@ -2556,8 +2556,8 @@ class MinorThoughtPulsar extends LinkedWeapon{
         
 	public int $factionAge = 3;//Ancient weapon, which sometimes has consequences!
 
-    public $intercept = 1; //weapon can (..probably...) intercept at default rules... probably intended as a single shot of -2/-3 - but in FV these shots are separate, so that's a lot of separate -1s
-    public $loadingtime = 1;
+    public int|float $intercept = 1; //weapon can (..probably...) intercept at default rules... probably intended as a single shot of -2/-3 - but in FV these shots are separate, so that's a lot of separate -1s
+    public int|float|null $loadingtime = 1;
 	public $guns = 2;
 
     public int|float $rangePenalty = 2; //-2/hex
@@ -2859,16 +2859,16 @@ class MinorThoughtPulsar extends LinkedWeapon{
 	
 	      
     class AdvParticleBlastGun extends Particle{
-        public $name = "AdvParticleBlastGun";
+        public ?string $name = "AdvParticleBlastGun";
         public int|string|null $displayName = "Advanced Particle Blast Gun";
         public ?string $iconPath = "AdvPartBlastGun.png";
         public string $animation = "bolt";
 
 		public int $factionAge = 4;//Ancient weapon, which sometimes has consequences!
 
-        public $intercept = 4;
+        public int|float $intercept = 4;
 
-        public $loadingtime = 1;
+        public int|float|null $loadingtime = 1;
         public $guns = 2;
         public int $priority = 6;
 
@@ -2904,7 +2904,7 @@ class MinorThoughtPulsar extends LinkedWeapon{
 
 
     class SolarBlaster extends Particle{
-        public $name = "SolarBlaster";
+        public ?string $name = "SolarBlaster";
         public int|string|null $displayName = "Solar Blaster";
         public ?string $iconPath = "SolarBlaster.png";
 
@@ -2916,7 +2916,7 @@ class MinorThoughtPulsar extends LinkedWeapon{
 
         public int $priority = 6;
 
-        public $loadingtime = 1;
+        public int|float|null $loadingtime = 1;
 
         public int|float $rangePenalty = 0.5;
         public $fireControl = array(2, 5, 5); // fighters, <mediums, <capitals

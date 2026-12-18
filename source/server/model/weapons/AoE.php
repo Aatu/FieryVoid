@@ -122,7 +122,7 @@ public function calculateHit($gamedata, $fireOrder){
     } //endof function fire
 
 
-    public function AOEdamage(BaseShip $target, BaseShip $shooter, FireOrder $fireOrder, OffsetCoordinate $sourceHex, int $damage, TacGamedata $gamedata): void
+    public function AOEdamage(BaseShip $target, BaseShip $shooter, FireOrder $fireOrder, OffsetCoordinate $sourceHex, int|float $damage, TacGamedata $gamedata): void
     {
         if ($target->isDestroyed()) return; //no point allocating
         if ($target->mine) return; //Mines are not damaged by Proximity weapons.
@@ -154,10 +154,10 @@ public function calculateHit($gamedata, $fireOrder){
 
 
     class EnergyMine extends AoE{
-        public $name = "energyMine";
+        public ?string $name = "energyMine";
         public int|string|null $displayName = "Energy Mine";
-        public $range = 50;
-        public $loadingtime = 2;
+        public int|float $range = 50;
+        public int|float|null $loadingtime = 2;
         public bool $ballistic = true;
         public $hextarget = true;
         public bool $hidetarget = true;
@@ -221,11 +221,11 @@ public function calculateHit($gamedata, $fireOrder){
 
 /*non-canon weapon for Escalation Wars setting*/
 class LightEnergyMine extends AoE{
-        public $name = "LightEnergyMine";
+        public ?string $name = "LightEnergyMine";
         public int|string|null $displayName = "Light Energy Mine";
 		public ?string $iconPath = "EWLightEnergyMine.png";
-        public $range = 25;
-        public $loadingtime = 2;
+        public int|float $range = 25;
+        public int|float|null $loadingtime = 2;
         public bool $ballistic = true;
         public $hextarget = true;
         public bool $hidetarget = true;
@@ -277,14 +277,14 @@ class LightEnergyMine extends AoE{
 
 
 class CaptorMine extends Weapon{
-    public $name = "CaptorMine";
+    public ?string $name = "CaptorMine";
     public int|string|null $displayName = "Captor Mine";
 	public ?string $iconPath = "EWLightEnergyMine.png";
     public string $animation = "torpedo";
     public array $animationColor = array(141, 240, 255);
     public int|float $animationExplosionScale = 0.25;        
     public bool $isTargetable = false; //cannot be targeted ever!        
-    public $loadingtime = 1;
+    public int|float|null $loadingtime = 1;
     public bool $ballistic = false; //Will be marked true later, but this lets Command Control mines target.
     public bool $hidetarget = true;
     public bool $canOffLine = false;
@@ -296,7 +296,7 @@ class CaptorMine extends Weapon{
     public int $priorityAF = 5;
     public array $firingModes = array(1 => "Captor");
     public string $weaponClass = "Ballistic";
-    public $range = 0;
+    public int|float $range = 0;
     public int $distanceRange = 60; //So that shots don't cancel if target moves far away after triggering a mine.    
     private int $diceType = 1; //What type of dice are used.
     private int $dice = 1; //How many damage dice are there
@@ -586,7 +586,7 @@ class CaptorMine extends Weapon{
 } //endof class CaptorMine
 
 class ProximityMine extends Weapon implements SpecialAbility{
-    public $name = "ProximityMine";
+    public ?string $name = "ProximityMine";
     public int|string|null $displayName = "Proximity Mine";
 	public ?string $iconPath = "EWLightEnergyMine.png";
     public string $animation = "ball";
@@ -597,7 +597,7 @@ class ProximityMine extends Weapon implements SpecialAbility{
 	public int|bool|null $specialAbilityValue = true; //so it is actually recognized as special ability! 
     public $doNotIntercept = true;
     public bool $uninterceptable = true;             
-    public $loadingtime = 1;
+    public int|float|null $loadingtime = 1;
     public bool $preFires = false; //Will be marked true by Command Controller
     public $hextarget = false; //Actually yes.
     public bool $hidetarget = true;
@@ -609,7 +609,7 @@ class ProximityMine extends Weapon implements SpecialAbility{
     public int $priority = 6;
     public int $priorityAF = 5;
     public array $firingModes = array(1 => "Proximity");
-    public $range = 0;
+    public int|float $range = 0;
     public int $distanceRange = 10; //So that shots don't cancel if target moves far away after triggering a mine.    
     private int $diceType = 1; //What type of dice are used.
     private int $dice = 1; //How many damage dice are there
@@ -1089,27 +1089,27 @@ class ProximityMine extends Weapon implements SpecialAbility{
 */
 class EnergyDrainingMine extends AoE {
 
-    public $name        = "EnergyDrainingMine";
+    public ?string $name        = "EnergyDrainingMine";
     public int|string|null $displayName = "Energy Draining Mine";
     //⚠️ Case-sensitive on live (arch_dockingcollar_icon_case): img/systemicons/EnergyDrainingMine.png.
     public ?string $iconPath    = "EnergyDrainingMine.png";
 
     public int $factionAge  = 3;                  //Ancient - matters to several to-hit and EDF rules
     public string $weaponClass = "Electromagnetic";  //per the rules text
-    public $range       = 150;
+    public int|float $range       = 150;
 
     public bool $ballistic  = true;
     public $hextarget  = true;
     public bool $hidetarget = true;                //as EnergyMine: the aim point is not shown to the enemy
     public int $priority   = 1;                   //resolves with the rest of the mine family
-    public $intercept  = 0;                   //hextarget weapons are uninterceptable anyway
+    public int|float $intercept  = 0;                   //hextarget weapons are uninterceptable anyway
 
     /* STORAGE (BallisticTorpedo pattern). loadingtime 1 == "one held mine is a loaded weapon";
        normalload 3 == "may store mines up to a maximum of 3". The RELOAD CADENCE is a separate
        number - see $reloadInterval - because raising loadingtime would mean a crippled launcher
        needed two mines in store before it counted as loaded at all. */
-    public $loadingtime = 1;
-    public int $normalload  = 3;
+    public int|float|null $loadingtime = 1;
+    public $normalload  = 3;
     public $shots        = 3;                 //overwritten per instance in onConstructed()
     public $defaultShots = 1;                 //one mine per declared shot
     public $guns         = 1;

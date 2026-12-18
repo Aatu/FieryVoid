@@ -84,14 +84,14 @@ class WeaponEM  {
 
 
 class PlasmaStream extends Plasma{
-	public $name = "plasmaStream";
+	public ?string $name = "plasmaStream";
 	public int|string|null $displayName = "Plasma Stream";
 	
 	public string $animation = "laser";
 	public int $priority = 2; //early, due to armor reduction effect
 		        
-	public $raking = 5;
-	public $loadingtime = 2;
+	public int $raking = 5;
+	public int|float|null $loadingtime = 2;
 	public int|float $rangeDamagePenalty = 1;	
 	public int|float $rangePenalty = 1;
 	public $fireControl = array(-4, 2, 2); // fighters, <=mediums, <=capitals 
@@ -145,7 +145,7 @@ class PlasmaStream extends Plasma{
 
 
 class DualPlasmaStream extends PlasmaStream{
-	public $name = "DualPlasmaStream";
+	public ?string $name = "DualPlasmaStream";
 	public int|string|null $displayName = "Dual Plasma Stream";
 	public ?string $iconPath = "DualPlasmaStream.png"; 	
 	
@@ -284,7 +284,7 @@ class DualPlasmaStream extends Raking{
 
 
 class ShockCannon extends Weapon{
-        public $name = "shockCannon";
+        public ?string $name = "shockCannon";
         public int|string|null $displayName = "Shock Cannon";
 	
         public string $animation = "bolt"; //originally Laser, but Bolt seems more appropriate
@@ -302,7 +302,7 @@ class ShockCannon extends Weapon{
 		public int $priority = 4; //as antiship weapon, going early - actual damage is only to systems, and with armor ignoring it's worth dealing - but also as armor ignoring should let actual very light weapons go first
 		public array $priorityAFArray = array(1=>2); //as antifighter weapon, going very early - instant dropout
 
-        public $loadingtime = 1;
+        public int|float|null $loadingtime = 1;
 
         public int|float $rangePenalty = 1;
         public $fireControl = array(3, 3, 3); // fighters, <=mediums, <=capitals
@@ -404,7 +404,7 @@ class ShockCannon extends Weapon{
 
 
 class BurstBeam extends Weapon{
-	public $name = "burstBeam";
+	public ?string $name = "burstBeam";
 	public int|string|null $displayName = "Burst Beam";
 	
 	public string $animation = "bolt"; //originally Laser, but Bolt seems more appropriate
@@ -420,7 +420,7 @@ class BurstBeam extends Weapon{
 	*/
 	public bool $noOverkill = true;
 		        
-	public $loadingtime = 1;
+	public int|float|null $loadingtime = 1;
 	public int $priority = 10; //as antiship weapon, going last
 	public array $priorityAFArray = array(1=>2); //as antifighter weapon, going very early
 			
@@ -527,14 +527,14 @@ class BurstBeam extends Weapon{
 
 
 	class DualBurstBeam extends BurstBeam{
-		public $name = "dualBurstBeam";
+		public ?string $name = "dualBurstBeam";
 		public int|string|null $displayName = "Dual Burst Beam";
 		public $guns = 2;
 	}
 
 
 class BurstPulseCannon extends Pulse {
-	public $name = "burstPulseCannon";
+	public ?string $name = "burstPulseCannon";
         public int|string|null $displayName = "Burst Pulse Cannon";
 
         public string $animation = "bolt";
@@ -550,9 +550,9 @@ class BurstPulseCannon extends Pulse {
 	*/
         public int $rof = 4;
         public int|float $grouping = 25;
-        public $maxpulses = 6;
+        public int|float $maxpulses = 6;
 		        
-	public $loadingtime = 2;
+	public int|float|null $loadingtime = 2;
         public int $priority = 9; //late due to dropout/disable effect
         
 	    public string $damageType = "Pulse"; //(first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
@@ -648,7 +648,7 @@ class BurstPulseCannon extends Pulse {
 
 
 class MediumBurstBeam extends BurstBeam{
-	public $name = "mediumBurstBeam";
+	public ?string $name = "mediumBurstBeam";
 	public int|string|null $displayName = "Medium Burst Beam";
 
 	public int|float $animationExplosionScale = 0.4;
@@ -661,7 +661,7 @@ class MediumBurstBeam extends BurstBeam{
 	public $animationExplosionScale = 0.20;
 	public $trailLength = 40;
 */
-	public $loadingtime = 2;
+	public int|float|null $loadingtime = 2;
 	public int $priority = 9;
 
 	public int|float $rangePenalty = 0.5;
@@ -742,7 +742,7 @@ class MediumBurstBeam extends BurstBeam{
 
 
 class HeavyBurstBeam extends BurstBeam{
-	public $name = "heavyBurstBeam";
+	public ?string $name = "heavyBurstBeam";
 	public int|string|null $displayName = "Heavy Burst Beam";
 
 	public int|float $animationExplosionScale = 0.6;
@@ -755,7 +755,7 @@ class HeavyBurstBeam extends BurstBeam{
 	public $animationExplosionScale = 0.30;
 	public $trailLength = 50;
 */
-	public $loadingtime = 3;
+	public int|float|null $loadingtime = 3;
 	public int $priority = 9;
 
 	public int|float $rangePenalty = 0.33;
@@ -828,7 +828,7 @@ class HeavyBurstBeam extends BurstBeam{
 
     
 class TractorBeam extends ShipSystem{
-	public $name = "tractorBeam";
+	public ?string $name = "tractorBeam";
 	public int|string|null $displayName = "Tractor Beam";
 	
 	public function setSystemDataWindow(int|float $turn): void{
@@ -848,7 +848,7 @@ class TractorBeam extends ShipSystem{
 
 
 class ElectroPulseGun extends Weapon{
-	public $name = "electroPulseGun";
+	public ?string $name = "electroPulseGun";
 	public int|string|null $displayName = "Electro-Pulse Gun";
 	
 	public string $animation = "bolt"; //originally Laser, but Bolt seems more appropriate
@@ -864,7 +864,7 @@ class ElectroPulseGun extends Weapon{
 	*/
 	public int $priority = 1; //flat dropout
 
-	public $loadingtime = 2;
+	public int|float|null $loadingtime = 2;
 	public int|float $rangePenalty = 3;
 	public $fireControl = array(3, null, null); // fighters, <=mediums, <=capitals
 	public int $calledShotMod = 0; //can call shot at no penalty! (eg. pick off undamaged fighter)
@@ -921,7 +921,7 @@ class ElectroPulseGun extends Weapon{
 
 
 class StunBeam extends Weapon{
-	public $name = "StunBeam";
+	public ?string $name = "StunBeam";
 	public int|string|null $displayName = "Stun Beam";
 	public  ?string $iconPath = "stunBeam.png";
 	
@@ -937,7 +937,7 @@ class StunBeam extends Weapon{
 	public $trailLength = 30;
 	*/
 	
-	public $loadingtime = 2;
+	public int|float|null $loadingtime = 2;
 	public int $priority = 9; //as antiship weapon; as antifighter should go first...
 
 	public int|float $rangePenalty = 1;
@@ -1020,7 +1020,7 @@ class StunBeam extends Weapon{
 class CommDisruptor extends Weapon{
     /*Abbai weapon - does no damage, but limits target's Initiative and Sensors next turn
     */
-    public $name = "CommDisruptor";
+    public ?string $name = "CommDisruptor";
     public int|string|null $displayName = "Comm Disruptor";
 	public ?string $iconPath = "commDIsruptor.png";
 	
@@ -1036,9 +1036,9 @@ class CommDisruptor extends Weapon{
 	*/
 	
     public int $priority = 10; //let's fire last, order not all that important here!
-    public $loadingtime = 3;
+    public int|float|null $loadingtime = 3;
     public int|float $rangePenalty = 0.5; //-1/2 hexes
-    public $intercept = 0;
+    public int|float $intercept = 0;
     public $fireControl = array(-1, 2, 3);
 	
 	public string $damageType = "Standard"; //(first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
@@ -1119,14 +1119,14 @@ class CommDisruptor extends Weapon{
 class CommJammer extends Weapon{
     /*Abbai weapon - does no damage, but limits target's Initiative  next turn
     */
-    public $name = "CommJammer";
+    public ?string $name = "CommJammer";
     public int|string|null $displayName = "Comm Jammer";
 	public ?string $iconPath = "commJammer.png";
 	
     public int $priority = 10; //let's fire last, order not all that important here!
-    public $loadingtime = 3;
+    public int|float|null $loadingtime = 3;
     public int|float $rangePenalty = 1; //-1/hex
-    public $intercept = 0;
+    public int|float $intercept = 0;
     public $fireControl = array(0, 2, 2);
 	
 	public string $damageType = "Standard"; //(first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
@@ -1201,7 +1201,7 @@ class CommJammer extends Weapon{
 class ImpCommJammer extends CommJammer{
     /*Abbai weapon - does no damage, but limits target's Initiative and Sensors next turn
     */
-    public $name = "ImpCommJammer";
+    public ?string $name = "ImpCommJammer";
     public int|string|null $displayName = "Improved Comm Jammer";
 	public ?string $iconPath = "commJammer.png";
 	
@@ -1214,14 +1214,14 @@ class ImpCommJammer extends CommJammer{
 class SensorSpear extends Weapon{
     /*Abbai weapon - does no damage, but limits target's Sensors next turn
     */
-    public $name = "SensorSpear";
+    public ?string $name = "SensorSpear";
     public int|string|null $displayName = "Sensor Spear";
 	public ?string $iconPath = "sensorSpike.png";
 	
     public int $priority = 10; //let's fire last, order not all that important here!
-    public $loadingtime = 2;
+    public int|float|null $loadingtime = 2;
     public int|float $rangePenalty = 0.5; //-1/2 hexes
-    public $intercept = 0;
+    public int|float $intercept = 0;
     public $fireControl = array(-1, 1, 1);
 	
 	public string $damageType = "Standard"; //(first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
@@ -1294,7 +1294,7 @@ class SensorSpear extends Weapon{
 class SensorSpike extends SensorSpear{
     /*Abbai weapon - does no damage, but limits target's Sensors next turn
     */
-    public $name = "SensorSpike";
+    public ?string $name = "SensorSpike";
     public int|string|null $displayName = "Sensor Spike";
 	public ?string $iconPath = "sensorSpike.png";
 	
@@ -1345,7 +1345,7 @@ class SensorSpike extends SensorSpear{
 
 class EmBolter extends Weapon{
     /*EM Bolter - Ipsha weapon*/
-        public $name = "EmBolter";
+        public ?string $name = "EmBolter";
         public int|string|null $displayName = "EM Bolter";
 	public ?string $iconPath = "EMBolter.png";
 	
@@ -1358,7 +1358,7 @@ class EmBolter extends Weapon{
         */
 	public int $priority = 6;
       
-        public $loadingtime = 1;
+        public int|float|null $loadingtime = 1;
         
         public int|float $rangePenalty = 0.33; //-1/3 hexes
         public $fireControl = array(0, 3, 3); // fighters, <mediums, <capitals 
@@ -1527,7 +1527,7 @@ class SparkField extends Weapon implements DefensiveSystem{
     /*Spark Field - Ipsha weapon
     	with custom enhancement (Spark Curtain) - anti-ballistic EWeb :)
     */
-        public $name = "SparkField";
+        public ?string $name = "SparkField";
         public int|string|null $displayName = "Spark Field";
 		public ?string $iconPath = "SparkField.png";
 	
@@ -1553,7 +1553,7 @@ class SparkField extends Weapon implements DefensiveSystem{
       
         public int $priority = 2; //should attack very early
 	
-        public $loadingtime = 1;
+        public int|float|null $loadingtime = 1;
 	public bool $autoFireOnly = true; //this weapon cannot be fired by player
 	public $doNotIntercept = true; //this weapon is a field, "attacks" are just for technical reason
         
@@ -1793,7 +1793,7 @@ class SparkField extends Weapon implements DefensiveSystem{
 
 class SurgeCannon extends Raking{
     /*Surge Cannon - Ipsha weapon*/
-	public $name = "SurgeCannon";
+	public ?string $name = "SurgeCannon";
 	public int|string|null $displayName = "Surge Cannon";
 	public ?string $iconPath = "SurgeCannon.png";
 	
@@ -1806,8 +1806,8 @@ class SurgeCannon extends Raking{
 	public $animationExplosionScaleArray = array(1=>0.1, 2=>0.2, 3=>0.3, 4=>0.5, 5=>0.6);
 */
       
-        public $loadingtime = 1;
-	public $intercept = 2; //intercept rating -2
+        public int|float|null $loadingtime = 1;
+	public int|float $intercept = 2; //intercept rating -2
         
 	
 	
@@ -2013,7 +2013,7 @@ class SurgeCannon extends Raking{
 
 class SurgeLaser extends Raking{
     /*Surge Laser - Streib weapon*/
-	public $name = "SurgeLaser";
+	public ?string $name = "SurgeLaser";
 	public int|string|null $displayName = "Surge Laser";
 	public ?string $iconPath = "SurgeCannon.png";
 	
@@ -2026,8 +2026,8 @@ class SurgeLaser extends Raking{
 	public $animationExplosionScaleArray = array(1=>0.1, 2=>0.2);
       */
 	
-	public $loadingtime = 1;
-	public $intercept = 1; //intercept rating -1
+	public int|float|null $loadingtime = 1;
+	public int|float $intercept = 1; //intercept rating -1
         public bool $uninterceptable = true;
         
 	public int $priority = 3; //technically it's Raking weapon, but so light it's essentially light Standard
@@ -2115,7 +2115,7 @@ class SurgeLaser extends Raking{
 class LtSurgeBlaster extends LinkedWeapon{
    /*Ipsha fighter weapon*/
 	public array $trailColor = array(50, 50, 200);
-	public $name = "LtSurgeBlaster";
+	public ?string $name = "LtSurgeBlaster";
 	public int|string|null $displayName = "Light Surge Blaster";
 	public  ?string $iconPath = "lightParticleBeam.png";
 	
@@ -2128,8 +2128,8 @@ class LtSurgeBlaster extends LinkedWeapon{
 	public $trailLength = 10;
 	*/
 	
-	public $intercept = 2;
-	public $loadingtime = 1;
+	public int|float $intercept = 2;
+	public int|float|null $loadingtime = 1;
 	public $shots = 2;
 	public $defaultShots = 2;
 	public int|float $rangePenalty = 2;
@@ -2174,7 +2174,7 @@ class LtSurgeBlaster extends LinkedWeapon{
 
 class EmPulsar extends Pulse{
 	/*Ipsha weapon*/
-	public $name = "EmPulsar";
+	public ?string $name = "EmPulsar";
 	public int|string|null $displayName = "EM Pulsar";
 	public ?string $iconPath = "EmPulsar.png";
 	
@@ -2187,10 +2187,10 @@ class EmPulsar extends Pulse{
 	public $trailLength = 10;
 */
 	
-	public $loadingtime = 1;
+	public int|float|null $loadingtime = 1;
 	public int $priority = 3;
 
-	public $intercept = 2;
+	public int|float $intercept = 2;
 	public int|float $rangePenalty = 1; //-1/hex
 	public int|float $grouping = 25; //+1 pulse hit per 1 below target number on d20
 	public $fireControl = array(1, 2, 3); // fighters, <mediums, <capitals 
@@ -2255,7 +2255,7 @@ class EmPulsar extends Pulse{
 
 class ResonanceGenerator extends Weapon{
     /*Resonance Generator - Ipsha weapon*/
-	public $name = "ResonanceGenerator";
+	public ?string $name = "ResonanceGenerator";
 	public int|string|null $displayName = "Resonance Generator";
 	public ?string $iconPath = "ResonanceGenerator.png";
 	
@@ -2267,12 +2267,12 @@ class ResonanceGenerator extends Weapon{
 	public $animationWidth2 = 0.4;
 	public $animationExplosionScaleArray = array(1=>0.25);
       */
-	public $loadingtime = 1;
+	public int|float|null $loadingtime = 1;
 	
 	public int|float $rangePenalty = 1; //-1/hex
 	public $fireControl = array(null, 2, 2); // fighters, <mediums, <capitals 
 	
-	public $intercept = 0;
+	public int|float $intercept = 0;
 	public int $priority = 1;// as it attacks every section, should go first!
 	
 	public bool $noPrimaryHits = true; //outer section hit will NOT be able to roll PRIMARY result!
@@ -2360,7 +2360,7 @@ class ResonanceGenerator extends Weapon{
 
 class SurgeBlaster extends Weapon{
     /*Surge Blaster - Ipsha weapon*/
-	public $name = "SurgeBlaster";
+	public ?string $name = "SurgeBlaster";
 	public int|string|null $displayName = "Surge Blaster";
 	public ?string $iconPath = "SurgeBlaster.png";
 	
@@ -2373,8 +2373,8 @@ class SurgeBlaster extends Weapon{
 	*/
 	public int $priority = 6;
   
-	public $loadingtime = 1;
-	public $intercept = 1;
+	public int|float|null $loadingtime = 1;
+	public int|float $intercept = 1;
         
 	public int|float $rangePenalty = 0.5; //-1/2 hexes
 	public $fireControl = array(1, 2, 3); // fighters, <mediums, <capitals 
@@ -2457,7 +2457,7 @@ class SurgeBlaster extends Weapon{
 
 class RammingAttack extends Weapon{
     /*option to ram target will be implemented as an actual weapon*/
-	public $name = "RammingAttack";
+	public ?string $name = "RammingAttack";
 	public int|string|null $displayName = "Ramming Attack";
 	public ?string $iconPath = "RammingAttack.png";
 	public bool $isTargetable = false; //cannot be targeted ever!
@@ -2477,14 +2477,14 @@ class RammingAttack extends Weapon{
 	
 	public $doNotIntercept = true; //unit hurls itself at the enemy - this cannot be intercepted!
       
-	public $loadingtime = 1;
-	public $intercept = 0;
+	public int|float|null $loadingtime = 1;
+	public int|float $intercept = 0;
         
 	public int|float $rangePenalty = 0; //no range penalty... HKs will add it though!
-	public $range = 0.1; //attacks units on same hex only; range = 0 is treated as unlimited
+	public int|float $range = 0.1; //attacks units on same hex only; range = 0 is treated as unlimited
 	
 	public $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals 
-	public $raking = 10; //size of rake
+	public int $raking = 10; //size of rake
 	
 	public array $firingModes = array(
 		1 => "Ramming"
@@ -3796,7 +3796,7 @@ if($fireOrder->damageclass == 'MeteoroidCollision' || $fireOrder->damageclass ==
 /*LtEMWaveDisruptor - Streib fighter defensive weapon*/
 class LtEMWaveDisruptor extends LinkedWeapon{
 	public array $trailColor = array(50, 50, 200);
-	public $name = "LtEMWaveDisruptor";
+	public ?string $name = "LtEMWaveDisruptor";
 	public int|string|null $displayName = "Light EM Wave Disruptor";
 	
 	public string $animation = "bolt";
@@ -3808,8 +3808,8 @@ class LtEMWaveDisruptor extends LinkedWeapon{
 	public $animationWidth = 2;
 	public $trailLength = 10;
 	*/
-	public $intercept = 3; //very good interception
-	public $loadingtime = 1;
+	public int|float $intercept = 3; //very good interception
+	public int|float|null $loadingtime = 1;
 	public $shots = 2;
 	public $defaultShots = 2;
 	public int|float $rangePenalty = 2;
@@ -3843,7 +3843,7 @@ class LtEMWaveDisruptor extends LinkedWeapon{
 
 class RadCannon extends Weapon{
     /*Radiation Cannon - Cascor weapon (with LOTS of specials; essentially it's all special, with no base damage effect whatsover*/
-	public $name = "RadCannon";
+	public ?string $name = "RadCannon";
 	public int|string|null $displayName = "Rad Cannon";
 	public ?string $iconPath = "RadCannon.png";
 	
@@ -3856,13 +3856,13 @@ class RadCannon extends Weapon{
 	public $trailLength = 20;
   */
 	
-	public $loadingtime = 2;
+	public int|float|null $loadingtime = 2;
 	public bool $noOverkill = true; //does not overkill
         
 	public int|float $rangePenalty = 0.5; //-1/2hexes
 	public $fireControl = array(null, 2, 3); // fighters, <mediums, <capitals 
 	
-	public $intercept = 0;
+	public int|float $intercept = 0;
 	public int $priority = 2;// should go first/very early due to ignoring actual durability of system hit
 		
 	public array $firingModes = array(1=>'Irradiate'); //just a convenient name
@@ -4007,7 +4007,7 @@ class IonFieldGenerator extends Weapon{
 	/*Cascor weapon - area debuff, no direct damage
 	I don't like the official icon (looks like triple Ion Bolter really...) so will create a different one, more suggestive of ballistic nature
 	*/
-	public $name = "IonFieldGenerator";
+	public ?string $name = "IonFieldGenerator";
 	public int|string|null $displayName = "Ion Field Generator";
 	public ?string $iconPath = "ionFieldGenerator.png";
 	
@@ -4020,8 +4020,8 @@ class IonFieldGenerator extends Weapon{
 	public $doNotIntercept = true; //just in case
 	public int $priority = 1;
 	
-	public $range = 35;
-	public $loadingtime = 2;
+	public int|float $range = 35;
+	public int|float|null $loadingtime = 2;
 	
 
 	public string $animation = "ball";
@@ -4232,7 +4232,7 @@ $fireOrder->updated = true;
  * ===========================================================================================
  */
 class VortexDisruptor extends Weapon{
-	public $name = "VortexDisruptor";
+	public ?string $name = "VortexDisruptor";
 	public int|string|null $displayName = "Vortex Disruptor";
 	public ?string $iconPath = "VortexDisruptor.png";
 
@@ -4246,8 +4246,8 @@ class VortexDisruptor extends Weapon{
 	public int $priority = 1;
 	public int $factionAge = 3;//Ancient weapon, which sometimes has consequences!
 
-	public $range = 23;//no point firing at further target with base 24 to hit!
-	public $loadingtime = 3;
+	public int|float $range = 23;//no point firing at further target with base 24 to hit!
+	public int|float|null $loadingtime = 3;
     public int|float $rangePenalty = 1;//-1/hex
     public $fireControl = array(null, null, null); // fighters, <mediums, <capitals 	
 
@@ -4797,7 +4797,7 @@ class VortexDisruptor extends Weapon{
  * and persisted (ship row + 'Fighter Bomb launched' note); replay reads it back.
  */
 class ShadowFighterBomb extends Weapon{
-	public $name = "ShadowFighterBomb";
+	public ?string $name = "ShadowFighterBomb";
 	public int|string|null $displayName = "Fighter Bomb";
 	public ?string $iconPath = "FighterBomb.png"; //placeholder shadow-weapon icon until art exists
 
@@ -4815,8 +4815,8 @@ class ShadowFighterBomb extends Weapon{
 	public int $priority = 1;
 	public int $factionAge = 3;          //Ancient
 
-	public $range = 10;              //≤10 hexes (B5W example for the test hull)
-	public $loadingtime = 1;         //ready every turn (bay-limited, not charge-limited)
+	public int|float $range = 10;              //≤10 hexes (B5W example for the test hull)
+	public int|float|null $loadingtime = 1;         //ready every turn (bay-limited, not charge-limited)
 
 	public string $animation = "ball";
 	public array $animationColor = array(160, 60, 200);
@@ -4939,7 +4939,7 @@ class ShadowFighterBomb extends Weapon{
 
 class ParticleConcentrator extends Raking{
     /*Particle Concentrator - Gaim weapon*/
-	public $name = "ParticleConcentrator";
+	public ?string $name = "ParticleConcentrator";
 	public int|string|null $displayName = "Particle Concentrator";
 	public ?string $iconPath = "ParticleConcentrator.png";
 	
@@ -4953,8 +4953,8 @@ class ParticleConcentrator extends Raking{
         public $animationExplosionScale = 0.25;
 	public $animationExplosionScaleArray = array(1=>0.25, 2=>0.35, 3=>0.45, 4=>0.55, 5=>0.70, 6=>0.85);
       */
-        public $loadingtime = 2;
-	public $intercept = 1; //intercept rating -1     
+        public int|float|null $loadingtime = 2;
+	public int|float $intercept = 1; //intercept rating -1     
 	
         public int $priority = 8;
         public array $priorityArray = array(1=>8, 2=>7, 3=>7, 4=>7, 5=>7); //weakest mode is light Raking weapon, heavier ones are heavy raking weapons
@@ -5252,7 +5252,7 @@ class ParticleConcentrator extends Raking{
 
 /* Vorlon secondary weapon */
 class VorlonDischargeGun extends Weapon{
-	public $name = "VorlonDischargeGun";
+	public ?string $name = "VorlonDischargeGun";
 	public int|string|null $displayName = "Discharge Gun";
 	public ?string $iconPath = "VorlonDischargeGun.png";
 	
@@ -5265,14 +5265,14 @@ class VorlonDischargeGun extends Weapon{
 	public $animationExplosionScale = 0.25;
 	public $trailLength = 30;
 	*/
-	public $loadingtime = 1;
-	public int $normalload = 2;
+	public int|float|null $loadingtime = 1;
+	public $normalload = 2;
 		
 	//public $canChangeShots = true; //No Longer needed after Split Shots added. 
 	//public $shots = 4;
 	//public $defaultShots = 4; //can fire up to 4 shots (if power is available); LET'S DECLARE ALL 4 BY DEFAULT - chance of player wanting full power is higher than conserving energy (if he has energy shortages he'll be stopped by EoT check anyway)
 	//public $maxVariableShots = 4; //For front end to know how many shots weapon CAN fire where this can be changed after locking in.	
-	public $intercept = 2; //intercept rating -2
+	public int|float $intercept = 2; //intercept rating -2
 	
 	public int $priority = 8; //light Raking weapon - even highest damaging mode falls into this category (borderline)
 	
@@ -5451,23 +5451,23 @@ class VorlonDischargeGun extends Weapon{
 
 /* Vorlon secondary weapon */
 class VorlonDischargePulsar extends Weapon{
-	public $name = "VorlonDischargePulsar";
+	public ?string $name = "VorlonDischargePulsar";
 	public int|string|null $displayName = "Discharge Pulsar";
 	public ?string $iconPath = "VorlonDischargePulsar.png";
 	
 	public string $animation = "bolt";
 	public array $animationColor = array(175, 255, 225);
 	
-	public $loadingtime = 1;
-	public int $normalload = 2;
+	public int|float|null $loadingtime = 1;
+	public $normalload = 2;
 
 	protected int $useDie = 3; //die used for base number of hits
 		public array $groupingArray = array(1=>15, 2=>15);
-		public $maxpulses = 4;
+		public int|float $maxpulses = 4;
         public array $priorityArray = array(1=>5, 2=>5); 
 	public array $defaultShotsArray = array(1=>4, 2=>4); //for Pulse mode it should be equal to maxpulses
 		
-	public $intercept = 2; //intercept rating -2
+	public int|float $intercept = 2; //intercept rating -2
 	
 	public int $priority = 5; 
 	
@@ -5627,7 +5627,7 @@ class VorlonDischargePulsar extends Weapon{
 
 /* Vorlon primary weapon */
 class VorlonLightningCannon extends Weapon{
-	public $name = "VorlonLightningCannon";
+	public ?string $name = "VorlonLightningCannon";
 	public int|string|null $displayName = "Lightning Cannon";
 	//public $iconPath = "VorlonDischargeGun.png";
 	
@@ -5645,11 +5645,11 @@ class VorlonLightningCannon extends Weapon{
 	public $isCombined = false;
 	public $alreadyConsidered = false;
 	
-	public $loadingtime = 1;
-	public int $normalload = 2;
+	public int|float|null $loadingtime = 1;
+	public $normalload = 2;
 	
 	public bool $uninterceptable = true; //Lightning Cannon is uninterceptable
-	public $intercept = 4; //intercept rating -4
+	public int|float $intercept = 4; //intercept rating -4
 	public int $modeLetters = 1;
 	public array $modeLettersArray = array(
 		1 => 1,
@@ -5685,7 +5685,7 @@ class VorlonLightningCannon extends Weapon{
 	public string $weaponClass = "Electromagnetic"; //(first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!
 	
 	//rake size array
-	public $raking = 10;//more in higher modes
+	public int $raking = 10;//more in higher modes
 	public array $rakingArray = array( 1=>10, 2=>10, 3=>15, 4=>20, 5=>15, 6=>20 );
 	
 	
@@ -5921,7 +5921,7 @@ class VorlonLightningCannon extends Weapon{
 
 /* Vorlon primordial primary weapon */
 class VorlonLightningGun extends Weapon{
-	public $name = "VorlonLightningGun";
+	public ?string $name = "VorlonLightningGun";
 	public int|string|null $displayName = "Lightning Gun";
 	//the constructor rewrites displayName per instance ('Lightning Gun A'..'D' - the pairing letter),
 	//so a hit-chart entry naming the mount directly matched nothing. VorlonLightningCannon keeps its
@@ -5940,11 +5940,11 @@ class VorlonLightningGun extends Weapon{
 	private int|float|string|null $pairing = null;
 	private ?ShipSystem $mirror= null;
 	
-	public $loadingtime = 1;
-	public int $normalload = 2;
+	public int|float|null $loadingtime = 1;
+	public $normalload = 2;
 	
 	public bool $uninterceptable = true; //Lightning Cannon is uninterceptable
-	public $intercept = 4; //intercept rating -4
+	public int|float $intercept = 4; //intercept rating -4
 	
 	public $firingMode = 1;	
 	public array $firingModes = array(
@@ -5971,7 +5971,7 @@ class VorlonLightningGun extends Weapon{
 	public string $weaponClass = "Electromagnetic"; //(first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!
 	
 	//rake size array
-	public $raking = 10;//more in higher modes
+	public int $raking = 10;//more in higher modes
 	public array $rakingArray = array( 1=>10, 2=>10, 3=>15, 4=>20, 5=>15, 6=>20 );
 	
 	function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc, string $orientation, string $pairing ) //$orientation is 'L'eft or 'R'ight - regarding graphics
@@ -6261,7 +6261,7 @@ class VorlonLightningGun extends Weapon{
 
 /* Vorlon primordial primary weapon */
 class VorlonLightningGun2 extends Weapon{
-	public $name = "VorlonLightningGun2";
+	public ?string $name = "VorlonLightningGun2";
 	public int|string|null $displayName = "Mirror Lightning Gun";
 	
 	public string $animation = "laser";
@@ -6271,11 +6271,11 @@ class VorlonLightningGun2 extends Weapon{
 	public $isCombined = false;
 	public $alreadyConsidered = false;
 	
-	public $loadingtime = 1;
-	public int $normalload = 2;
+	public int|float|null $loadingtime = 1;
+	public $normalload = 2;
 	
 	public bool $uninterceptable = true; //Lightning Cannon is uninterceptable
-	public $intercept = 4; //intercept rating -4
+	public int|float $intercept = 4; //intercept rating -4
 
 	public int|float $repairPriority = 0; // As a mirrored system, this should never be repaired
 	
@@ -6312,7 +6312,7 @@ class VorlonLightningGun2 extends Weapon{
 	public string $weaponClass = "Electromagnetic"; //(first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!
 	
 	//rake size array
-	public $raking = 10;//more in higher modes
+	public int $raking = 10;//more in higher modes
 	public array $rakingArray = array( 1=>10, 2=>10, 3=>15, 4=>20, 5=>15, 6=>20 );
 	
 	function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc, string $orientation, string $pairing ) //$orientation is 'L'eft or 'R'ight - regarding graphics
@@ -6559,17 +6559,17 @@ class VorlonLightningGun2 extends Weapon{
    (isCombined / alreadyConsidered), which cannot work once one system holds two orders. It lives in
    $orderRoles on each gun, rebuilt every beforeFiringOrderResolution. */
 class VorlonLightningGunSplit extends Weapon{
-	public $name = "VorlonLightningGunSplit";
+	public ?string $name = "VorlonLightningGunSplit";
 	public int|string|null $displayName = "Lightning Gun";
 
 	public string $animation = "laser";
 	public array $animationColor = array(195, 235, 195);
 
-	public $loadingtime = 1;
-	public int $normalload = 2; //accelerator property only so that it must be explicitly ordered to intercept
+	public int|float|null $loadingtime = 1;
+	public $normalload = 2; //accelerator property only so that it must be explicitly ordered to intercept
 
 	public bool $uninterceptable = true; //Lightning Gun is uninterceptable
-	public $intercept = 4; //intercept rating -4
+	public int|float $intercept = 4; //intercept rating -4
 
 	//Two shots per turn, declared one at a time and each in its own mode - see the class comment.
 	public $guns = 2;
@@ -6602,7 +6602,7 @@ class VorlonLightningGunSplit extends Weapon{
 	public string $weaponClass = "Electromagnetic"; //(first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!
 
 	//rake size array
-	public $raking = 10;//more in higher modes
+	public int $raking = 10;//more in higher modes
 	public array $rakingArray = array( 1=>10, 2=>10, 3=>15, 4=>20, 5=>15, 6=>20 );
 
 	//What each of this gun's orders turned into this resolution - see the class comment.
@@ -6907,7 +6907,7 @@ class VorlonLightningGunSplit extends Weapon{
 
 /*Vorlon fighter weapon*/
     class VorlonLtDischargeGun extends Weapon{
-        public $name = "VorlonLtDischargeGun";
+        public ?string $name = "VorlonLtDischargeGun";
         public int|string|null $displayName = "Light Discharge Gun";
 	    public ?string $iconPath = "VorlonLtDischargeGun.png";
 	    
@@ -6920,8 +6920,8 @@ class VorlonLightningGunSplit extends Weapon{
         public $animationWidth = 2;
         public $trailLength = 10;
 	*/
-        public $intercept = 1; //not very good ant intercepting things... I am going with default as nothing is marged on control card (except default allows merging multiple shots for interception purposes, too)
-        public $loadingtime = 1;
+        public int|float $intercept = 1; //not very good ant intercepting things... I am going with default as nothing is marged on control card (except default allows merging multiple shots for interception purposes, too)
+        public int|float|null $loadingtime = 1;
         public $shots = 1;
 	    public $guns = 2;
         public $defaultShots = 1;
@@ -7014,7 +7014,7 @@ class VorlonLightningGunSplit extends Weapon{
 
 /* Vorlon not-quite-secondary weapon */
 class VorlonDischargeCannon extends Weapon{
-	public $name = "VorlonDischargeCannon";
+	public ?string $name = "VorlonDischargeCannon";
 	public int|string|null $displayName = "Discharge Cannon";
 	public ?string $iconPath = "VorlonDischargeCannon.png";
 	
@@ -7028,14 +7028,14 @@ class VorlonDischargeCannon extends Weapon{
 	public $trailLength = 30;
 	*/
 	
-	public $loadingtime = 1;
-	public int $normalload = 2;
+	public int|float|null $loadingtime = 1;
+	public $normalload = 2;
 		
 	//public $canChangeShots = true;
 	//public $shots = 4;
 	//public $defaultShots = 4; //can fire up to 4 shots (if power is available); LET'S DECLARE ALL 4 BY DEFAULT - chance of player wanting full power is higher than conserving energy (if he has energy shortages he'll be stopped by EoT check anyway)
 	//public $maxVariableShots = 4; //For front end to know how many shots weapon CAN fire where this can be changed after locking in.	
-	public $intercept = 2; //intercept rating -2
+	public int|float $intercept = 2; //intercept rating -2
 	
 	public int $priority = 8; //light Raking weapon in lightest mode - heavier modes are definitely heavy Raking
 	public array $priorityArray = array(1=>8, 2=>7, 3=>7);
@@ -7213,7 +7213,7 @@ class VorlonDischargeCannon extends Weapon{
 
 
 class PsychicField extends Weapon{ //Thirdspace weapons that operates similar to Spark Field.
-    public $name = "PsychicField";
+    public ?string $name = "PsychicField";
     public int|string|null $displayName = "Psychic Field";
 	public ?string $iconPath = "PsychicField.png";
 	
@@ -7231,11 +7231,11 @@ class PsychicField extends Weapon{ //Thirdspace weapons that operates similar to
       
     public int $priority = 2; //should attack very early
 	
-    public $loadingtime = 1;
+    public int|float|null $loadingtime = 1;
 	public bool $autoFireOnly = true; //this weapon cannot be fired by player
 	public $doNotIntercept = true; //this weapon is a field, "attacks" are just for technical reason
 
-	public $range = 4;        
+	public int|float $range = 4;        
     public int|float $rangePenalty = 0; //no range penalty, but range itself is limited
     public $fireControl = array(null, null, null); // fighters, <mediums, <capitals 
 	
@@ -7566,15 +7566,15 @@ class PsychicFieldHandler{
 
 
    class HeavyPsionicLance extends Raking{
-        public $name = "HeavyPsionicLance";
+        public ?string $name = "HeavyPsionicLance";
         public int|string|null $displayName = "Heavy Psionic Lance";
         public ?string $iconPath = "HeavyPsionicLance.png";        
         public string $animation = "laser";
         public array $animationColor = array(128, 0, 0);
 
-        public $intercept = 0;
-        public $loadingtime = 3;
-        public $raking = 20;
+        public int|float $intercept = 0;
+        public int|float|null $loadingtime = 3;
+        public int $raking = 20;
         public $addedDice;
         public int $priority = 7;
 
@@ -7708,15 +7708,15 @@ class PsychicFieldHandler{
    
 
 class PsionicLance extends Raking{
-        public $name = "PsionicLance";
+        public ?string $name = "PsionicLance";
         public int|string|null $displayName = "Psionic Lance";
         public ?string $iconPath = "PsionicLance.png";         
         public string $animation = "laser";
         public array $animationColor = array(128, 0, 0);
 
-        public $intercept = 0;
-        public $loadingtime = 2;
-        public $raking = 15;
+        public int|float $intercept = 0;
+        public int|float|null $loadingtime = 2;
+        public int $raking = 15;
         public $addedDice;
         public int $priority = 8;
 
@@ -7847,15 +7847,15 @@ class PsionicLance extends Raking{
 
 
 class PsionicConcentrator extends Weapon{
-	public $name = "PsionicConcentrator";
+	public ?string $name = "PsionicConcentrator";
 	public int|string|null $displayName = "Psionic Concentrator";
 	public ?string $iconPath = "PsionicConcentrator.png";
 	
 	public string $animation = "bolt";
     public array $animationColor = array(128, 0, 0);
 
-    public $loadingtime = 1;
-	public $intercept = 2; //intercept rating -1     
+    public int|float|null $loadingtime = 1;
+	public int|float $intercept = 2; //intercept rating -1     
 
     public $guns = 4;
     public array $gunsArray = array(1=>4, 2=>2, 3=>1, 4=>4, 5=>2);	
@@ -7997,15 +7997,15 @@ class PsionicConcentrator extends Weapon{
 
 //Lighter version of Psionic Concentrator used in ships with which can't field a full 4 shot system e.g. Attack Craft variants.
 class PsionicConcentratorLight extends Weapon{
-	public $name = "PsionicConcentratorLight";
+	public ?string $name = "PsionicConcentratorLight";
 	public int|string|null $displayName = "Light Psionic Concentrator";
 	public ?string $iconPath = "PsionicConcentratorLight.png";
 	
 	public string $animation = "bolt";
     public array $animationColor = array(128, 0, 0);
 
-    public $loadingtime = 1;
-	public $intercept = 2; //intercept rating -1     
+    public int|float|null $loadingtime = 1;
+	public int|float $intercept = 2; //intercept rating -1     
 	
 
     public int $priority = 4;
@@ -8428,7 +8428,7 @@ class ProximityLaserLauncher extends Weapon{
 */
 
    class ProximityLaserNew extends Weapon{        
-        public $name = "ProximityLaserNew";
+        public ?string $name = "ProximityLaserNew";
         public int|string|null $displayName = "Proximity Laser";
 		public ?string $iconPath = "ProximityLaser.png";        
         
@@ -8445,8 +8445,8 @@ class ProximityLaserLauncher extends Weapon{
         public $ammunition = 10; //limited number of shots	
         public bool $uninterceptable = true;        	
         
-        public $loadingtime = 3;
-        public $raking = 10; 
+        public int|float|null $loadingtime = 3;
+        public int $raking = 10; 
 		public bool $noLockPenalty = false;	        
               
         
@@ -8466,7 +8466,7 @@ class ProximityLaserLauncher extends Weapon{
 		public bool $canSplitShots = true; //Added 
 		public array $startArcArray = array(); 
 		public array $endArcArray = array();	
-		public $range = 30; 
+		public int|float $range = 30; 
 		
         //function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc, $pairing){
 		function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc, int $ammunition = 10){		
@@ -8603,7 +8603,7 @@ class ProximityLaserLauncher extends Weapon{
     }	
 
 class GromeTargetingArray extends Weapon{
-		public $name = "GromeTargetingArray";
+		public ?string $name = "GromeTargetingArray";
 		public int|string|null $displayName = "Targeting Array";
 		public ?string $iconPath = "TargetingArray.png";
 
@@ -8616,8 +8616,8 @@ class GromeTargetingArray extends Weapon{
 	    public bool $useOEW = false;	
 		public bool $noLockPenalty = false;	        
 		
-		public $range = 15;
-		public $loadingtime = 1;	
+		public int|float $range = 15;
+		public int|float|null $loadingtime = 1;	
         public $fireControl = array(null, 0, 0); //No fire control per se, but gets automatic +3 points.		
 		
 		public string $animation = "bolt";
@@ -8746,7 +8746,7 @@ class GromeTargetingArray extends Weapon{
 
 
 class AegisSensorPod extends Weapon implements SpecialAbility{
-		public $name = "AegisSensorPod";
+		public ?string $name = "AegisSensorPod";
 		public int|string|null $displayName = "Aegis Sensor Pod";
 		public ?string $iconPath = "AegisSensorPod.png";
 		
@@ -8761,9 +8761,9 @@ class AegisSensorPod extends Weapon implements SpecialAbility{
 		public int $priority = 1;
 	    public bool $useOEW = false;	
 		public bool $noLockPenalty = false;
-		public $range = 10;		        
+		public int|float $range = 10;		        
 		
-		public $loadingtime = 1;	
+		public int|float|null $loadingtime = 1;	
         public $fireControl = array(0, null, null); //No fire control per se, but gets automatic +3 points.		
 		
 		public string $animation = "bolt";
@@ -8958,14 +8958,14 @@ class TargetingArrayHandler{
 
 
 class PulsarMine extends Weapon{
-	public $name = "PulsarMine";
+	public ?string $name = "PulsarMine";
     public int|string|null $displayName = "Pulsar Mine";
     public ?string $iconPath = "PulsarMine.png";    
 	
-    public $range = 2;
+    public int|float $range = 2;
     public $firingMode = 1;
     public int $priorityAF = 1;
-    public $loadingtime = 1;
+    public int|float|null $loadingtime = 1;
 	public bool $autoFireOnly = true; //this weapon cannot be fired by player
 	public bool $preFires = true;
     public bool $useOEW = false;
@@ -9194,7 +9194,7 @@ class PulsarMine extends Weapon{
 
 
 class Marines extends Weapon implements SpecialAbility{
-	public $name = "Marines";
+	public ?string $name = "Marines";
 	public int|string|null $displayName = "Marines";
 	public ?string $iconPath = "Marines.png";
 	public string $animation = "trail";
@@ -9202,14 +9202,14 @@ class Marines extends Weapon implements SpecialAbility{
 	public int|float $animationWidth = 0.2;
   	public array $specialAbilities = array("Attaches");
 	public bool $useOEW = false; 
-	public $range = 0.1;
+	public int|float $range = 0.1;
 	public $ammunition = 2; //limited number of Marine contingents.
 
 	public bool $noPrimaryHits = true; //cannot hit PRIMARY from outer table, should never happen.
 
 	public int $calledShotMod = 0; //instead of usual -8
 	
-	public $loadingtime = 1;
+	public int|float|null $loadingtime = 1;
 	public int|float $rangePenalty = 0;
 	public $fireControl = array(null, 0, 0);
 	
@@ -10089,7 +10089,7 @@ class Marines extends Weapon implements SpecialAbility{
 
 
 class ExtraMarines extends Marines {
-	public $name = "ExtraMarines";
+	public ?string $name = "ExtraMarines";
 	public int|string|null $displayName = "Marines";
 	public ?string $iconPath = "Marines.png";
 	
@@ -10098,7 +10098,7 @@ class ExtraMarines extends Marines {
 
 
 class GrapplingClaw extends Weapon implements SpecialAbility{
-	public $name = "GrapplingClaw";
+	public ?string $name = "GrapplingClaw";
 	public int|string|null $displayName = "Grappling Claw";
 	public ?string $iconPath = "grapplingClaw.png";
 	public string $animation = "trail";
@@ -10106,13 +10106,13 @@ class GrapplingClaw extends Weapon implements SpecialAbility{
 	public int|float $animationWidth = 0.2;
   	public array $specialAbilities = array("Attaches");  
 	public bool $useOEW = false; 
-	public $range = 0.1;
+	public int|float $range = 0.1;
 
 	public bool $noPrimaryHits = true; //cannot hit PRIMARY from outer table, should never happen.
 
 	public int $calledShotMod = 0; //instead of usual -8
 	
-	public $loadingtime = 1;
+	public int|float|null $loadingtime = 1;
 	public int|float $rangePenalty = 0;
 	
 	public bool $noOverkill = true;
@@ -10531,14 +10531,14 @@ class GrapplingClaw extends Weapon implements SpecialAbility{
 
 
 class SecondSight extends Weapon{
-	public $name = "SecondSight";
+	public ?string $name = "SecondSight";
     public int|string|null $displayName = "Second Sight";
     public ?string $iconPath = "SecondSight.png";    
 	
-    public $range = 100;
+    public int|float $range = 100;
     public $firingMode = 1;
     public int $priorityAF = 1;
-    public $loadingtime = 2;
+    public int|float|null $loadingtime = 2;
 	public $hextarget = true;
     public bool $useOEW = false;
 	public bool $noLockPenalty = false;
@@ -10705,15 +10705,15 @@ class SecondSight extends Weapon{
 
 
 class ThoughtWave extends Plasma{
-	public $name = "ThoughtWave";
+	public ?string $name = "ThoughtWave";
     public int|string|null $displayName = "Thought Wave";
     public ?string $iconPath = "ThoughtWave.png";    
 
 	public bool $ballistic = true;	
-    public $range = 100;
+    public int|float $range = 100;
     public $firingMode = 1;
     public int $priority = 7;
-    public $loadingtime = 3;
+    public int|float|null $loadingtime = 3;
 	public $hextarget = true;
 	public bool $hidetarget  = true;	
     public bool $useOEW = false;
@@ -10934,14 +10934,14 @@ class ThoughtWave extends Plasma{
 
 
 class PlanetCrackerBeam extends Weapon{
-	public $name = "PlanetCrackerBeam";
+	public ?string $name = "PlanetCrackerBeam";
     public int|string|null $displayName = "Planet-Cracker Beam";
     public ?string $iconPath = "PlanetCrackerBeam.png";    
 	
-    public $range = 4;
+    public int|float $range = 4;
     public $firingMode = 1;
     public int $priorityAF = 1;
-    public $loadingtime = 1000;
+    public int|float|null $loadingtime = 1000;
 	//public $hextarget = true;
     public bool $useOEW = false;
 	public bool $noLockPenalty = false;
@@ -11157,7 +11157,7 @@ class PlanetCrackerBeam extends Weapon{
 
 
 class NeutronBurst extends Weapon {
-    public $name        = "NeutronBurst";
+    public ?string $name        = "NeutronBurst";
     public int|string|null $displayName = "Neutron Burst";
     public ?string $iconPath    = "NeutronBlaster.png";
     public string $animation      = "laser";
@@ -11166,7 +11166,7 @@ class NeutronBurst extends Weapon {
     public string $weaponClass = "Electromagnetic";
     public array $firingModes = array(1 => "Raking");
     public int|float $rangePenalty = 0.5;   // -5% per 2 hexes
-    public $loadingtime  = 1;
+    public int|float|null $loadingtime  = 1;
     public $fireControl  = array(2, 5, 5);
     public bool $uninterceptable = true;
 
@@ -11378,7 +11378,7 @@ class NeutronBurst extends Weapon {
 
 class SingularityMine extends AoE {
 
-    public $name        = "SingularityMine";
+    public ?string $name        = "SingularityMine";
     public int|string|null $displayName = "Singularity Mine";
     public ?string $iconPath    = "SingularityMine.png";
 
@@ -11399,8 +11399,8 @@ class SingularityMine extends AoE {
     public int $factionAge   = 4;
 //    public $preFires     = true;
 
-    public $range        = 120;
-    public $loadingtime  = 3;
+    public int|float $range        = 120;
+    public int|float|null $loadingtime  = 3;
     public int|float $rangePenalty = 0;
     public bool $uninterceptable = true;
     public $doNotIntercept  = true;
@@ -11597,7 +11597,7 @@ class SingularityMine extends AoE {
 
 class SingularityRammingAttack extends RammingAttack {
 
-    public $name        = "SingularityRammingAttack";
+    public ?string $name        = "SingularityRammingAttack";
     public int|string|null $displayName = "Singularity";
     public string $damageType  = "Standard";
     public string $weaponClass = "Gravitic";
@@ -11765,7 +11765,7 @@ public function calculateHitBase($gamedata, $fireOrder): void {
 
 class SingularityCore extends ShipSystem {
 
-    public $name        = "SingularityCore";
+    public ?string $name        = "SingularityCore";
     public int|string|null $displayName = "Singularity Core";
     public ?string $iconPath    = "SingularityIcon.png";
 
@@ -12052,7 +12052,7 @@ class spawnSingularity extends Terrain {
    ============================================================================= */
 class GravityWellRammingAttack extends RammingAttack {
 
-    public $name        = "GravityWellRammingAttack";
+    public ?string $name        = "GravityWellRammingAttack";
     public int|string|null $displayName = "Gravity Well";
     public string $damageType  = "Standard";
     public string $weaponClass = "Gravitic";
@@ -12145,23 +12145,23 @@ class GravityWellRammingAttack extends RammingAttack {
 
 class SpatialCutter extends Weapon {
 
-    public $name = "SpatialCutter";
+    public ?string $name = "SpatialCutter";
     public int|string|null $displayName = "Spatial Cutter";
     public ?string $iconPath = "SpatialCutter.png";
 
     public string $damageType = "Raking";
     public string $weaponClass = "Gravitic";
-    public $raking = 15;
+    public int $raking = 15;
 
-    public $range = 12;
+    public int|float $range = 12;
     public int|float $rangePenalty = 0.25;
     public $fireControl = array(-2, 3, 7);
-    public $intercept = 8;
+    public int|float $intercept = 8;
 
     public bool $uninterceptable = true;
     public bool $canInterceptUninterceptable = true;
 
-    public $loadingtime = 1;
+    public int|float|null $loadingtime = 1;
 
     public string $animation = "laser";
     public array $animationColor = array(100, 0, 200);
@@ -12434,7 +12434,7 @@ foreach ($this->systems as $system) {
 
 class AsteroidSalvo extends AoE {
 
-    public $name = "AsteroidSalvo";
+    public ?string $name = "AsteroidSalvo";
     public int|string|null $displayName = "Asteroid Salvo";
     public ?string $iconPath = "AsteroidSalvo.png";
 
@@ -12449,8 +12449,8 @@ class AsteroidSalvo extends AoE {
 
 	public int $factionAge = 4; //Primordial
 
-    public $range = 50;
-    public $loadingtime = 2;
+    public int|float $range = 50;
+    public int|float|null $loadingtime = 2;
     public int $priority = 1;
 
     public string $animation = "ball";
@@ -12672,7 +12672,7 @@ class AsteroidSalvo extends AoE {
     }
 
     //Override AOEdamage to use Matter damage class
-    public function AOEdamage(BaseShip $target, BaseShip $shooter, FireOrder $fireOrder, OffsetCoordinate $sourceHex, int $damage, TacGamedata $gamedata): void {
+    public function AOEdamage(BaseShip $target, BaseShip $shooter, FireOrder $fireOrder, OffsetCoordinate $sourceHex, int|float $damage, TacGamedata $gamedata): void {
         if ($target->isDestroyed()) return;
         if ($target->mine) return;
         $damage = $this->getDamageMod($damage, $shooter, $target, $sourceHex, $gamedata);
@@ -12867,7 +12867,7 @@ class spawnDustField extends Terrain {
 
 
 class HyperplasmaStream extends Plasma{
-	public $name = "HyperplasmaStream";
+	public ?string $name = "HyperplasmaStream";
 	public int|string|null $displayName = "Hyperplasma Stream";
 	public ?string $iconPath = "HyperplasmaStream.png";
 	
@@ -12876,8 +12876,8 @@ class HyperplasmaStream extends Plasma{
 
 	public int $factionAge = 4;//Primordial
 		        
-	public $raking = 20;
-	public $loadingtime = 2;
+	public int $raking = 20;
+	public int|float|null $loadingtime = 2;
 	public int|float $rangeDamagePenalty = 0.5;	
 	public int|float $rangePenalty = 0.33;
 	public $fireControl = array(0, 2, 5); // fighters, <=mediums, <=capitals 
@@ -13045,7 +13045,7 @@ class HyperplasmaStream extends Plasma{
  */
 class LightningArray extends Weapon {
 
-    public $name        = "LightningArray";
+    public ?string $name        = "LightningArray";
     public int|string|null $displayName = "Lightning Array";
     public ?string $iconPath    = "LightningArray.png";
 
@@ -13084,7 +13084,7 @@ class LightningArray extends Weapon {
        Transient - never persisted, never serialised, and meaningless on a loaded ship. */
     protected ?int $wideBeamRequested = null;
 
-    public $loadingtime  = 1;                //unconfirmed
+    public int|float|null $loadingtime  = 1;                //unconfirmed
     public int $priority     = 6;                //unconfirmed
     /* ⚠️ THESE TWO MUST EQUAL ROW 1 of the combined tables below. They are the weapon's profile for
        a SINGLE discharge, and they are what the "Fire control" and "Range penalty" tooltip lines
@@ -13093,7 +13093,7 @@ class LightningArray extends Weapon {
        than a visible bug. $rangePenalty is also the fallback whenever no fused count is live. */
     public int|float $rangePenalty = 0.33;             // -1 per 3 hexes = combinedRangePenaltyArray[1]
     public $fireControl  = array(8, 6, 4);   // fighters, <=mediums, <=capitals = combinedFireControlArray[1]
-    public $intercept    = 5;                //one discharge per engagement; see the class comment
+    public int|float $intercept    = 5;                //one discharge per engagement; see the class comment
 
     /* Split-shot plumbing. $canSplitShots stays true in BOTH firing modes and at every pool size:
        it is what routes a click through doMultipleFireOrders (client) so one click declares one
@@ -13700,12 +13700,12 @@ class LightningArray extends Weapon {
  */
 class MediumLightningArray extends LightningArray {
 
-    public $name        = "MediumLightningArray";
+    public ?string $name        = "MediumLightningArray";
     public int|string|null $displayName = "Medium Lightning Array";
     public ?string $iconPath    = "LightningArrayMed.png"; //case-sensitive on live - see LightningArray
 
-    public $loadingtime  = 1;               //one turn per discharge
-    public int $normalload   = 2;               
+    public int|float|null $loadingtime  = 1;               //one turn per discharge
+    public $normalload   = 2;               
     public int $priority     = 6;               
     //As on the parent, these two are row 1 of the tables below - the single-discharge profile.
     public int|float $rangePenalty = 0.33;            // = combinedRangePenaltyArray[1]
@@ -13718,7 +13718,7 @@ class MediumLightningArray extends LightningArray {
        in the lobby phase. */
     public $guns             = 1;
     public int $maxVariableShots = 2;
-	public $intercept = 4;
+	public int|float $intercept = 4;
 
     /* Lighter than the full Array at every charge level. Only TWO rows - its pool never exceeds 2. */
     protected array $combinedDamageArray = array(
@@ -13868,7 +13868,7 @@ class MediumLightningArray extends LightningArray {
  */
 class SensorChargeTransceiver extends Weapon {
 
-    public $name        = "SensorChargeTransceiver";
+    public ?string $name        = "SensorChargeTransceiver";
     public int|string|null $displayName = "Sensor Charge Transceiver";
     //⚠️ Case-sensitive on the live Linux box (arch_dockingcollar_icon_case).
     public ?string $iconPath    = "SensorChargeTransceiver.png";
@@ -13884,7 +13884,7 @@ class SensorChargeTransceiver extends Weapon {
        structure (similar to a matter weapon volley)." */
     public bool $noOverkill  = true;
 
-    public $loadingtime = 3;                 //"1 per 3 turns" - calculateLoading has the other rate
+    public int|float|null $loadingtime = 3;                 //"1 per 3 turns" - calculateLoading has the other rate
     public int $priority    = 6;
     public $fireControl = array(1, 2, 3);    //fighters, <=mediums, <=capitals
     /* "Range penalty: None." Implemented as a real override of calculateRangePenalty() rather than
@@ -13892,7 +13892,7 @@ class SensorChargeTransceiver extends Weapon {
     public int|float $rangePenalty = 0;
     /* 0 means UNLIMITED to weaponManager.targetHex and to isInDistanceRange. The charge's reach is
        its own hex budget, which has nothing to do with how far a target sits from the ship. */
-    public $range        = 0;
+    public int|float $range        = 0;
 
     public $hextarget     = true;
     public bool $canSplitShots = true;            //D2: routes each click through doMultipleHexFireOrders
@@ -13909,7 +13909,7 @@ class SensorChargeTransceiver extends Weapon {
        results in the loss of the charge" is folded into the not-recovered branch - class comment. */
     public bool $uninterceptable = true;
     public $doNotIntercept  = true;
-    public $intercept       = 0;
+    public int|float $intercept       = 0;
 
     public $guns         = 1;
     public $defaultShots = 1;
@@ -14551,14 +14551,14 @@ class SensorChargeTransceiver extends Weapon {
 }//endof class SensorChargeTransceiver
 
     class LightChromaticPulsar extends LinkedWeapon{
-        public $name = "LightChromaticPulsar";
+        public ?string $name = "LightChromaticPulsar";
         public int|string|null $displayName = "Light Chromatic Pulsar"; //it's not 'paired' in any way, except being usually mounted twin linked - like most fighter weapons...
         public string $animation = "bolt";
     	public array $animationColor = array(140, 210, 255); //pale electric blue
 
-        public $intercept = 2;
+        public int|float $intercept = 2;
 
-        public $loadingtime = 1;
+        public int|float|null $loadingtime = 1;
         public $shots = 2;
         public $defaultShots = 2;
 		public int $priority = 4; //correct for d6+2 and lighter
@@ -14707,7 +14707,7 @@ class SensorChargeTransceiver extends Weapon {
  */
 class MedLightningArrayFtr extends Weapon {
 
-    public $name        = "MedLightningArrayFtr";
+    public ?string $name        = "MedLightningArrayFtr";
     public int|string|null $displayName = "Medium Lightning Array";
     public ?string $iconPath    = "LightningArrayMed.png";
 
@@ -14731,11 +14731,11 @@ class MedLightningArrayFtr extends Weapon {
        missile ship's payload with it (Stage 11). A const is neither iterated nor serialised. */
     const CRAFT_REQUIRED = array(1 => 3, 2 => 6);
 
-    public $loadingtime = 4;  //D24: rate of fire 1 per 4 turns. The brief's "2 turns" was a slip (Q14).
+    public int|float|null $loadingtime = 4;  //D24: rate of fire 1 per 4 turns. The brief's "2 turns" was a slip (Q14).
     /* Matches the ship-mounted LightningArray family, whose own value is marked unconfirmed. It only
        orders simultaneous shots against each other, so a re-stat costs nothing but a re-record. */
     public int $priority    = 6;
-    public $intercept   = 0;  //the sheet gives this mount no intercept rating: it never intercepts
+    public int|float $intercept   = 0;  //the sheet gives this mount no intercept rating: it never intercepts
 
     /* WARNING: THESE TWO MUST EQUAL THE MODE_THREE ROW of the arrays below. They are what the generic
        "Fire control" and "Range penalty" tooltip lines report before a mode is picked, and

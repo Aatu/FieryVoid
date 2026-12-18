@@ -2,7 +2,7 @@
 
 class Pulse extends Weapon{        
         public int|float $grouping = 20;
-        public $maxpulses = 6;
+        public int|float $maxpulses = 6;
         public array $maxpulsesArray = array();
         public int $rof = 4;
         public int $priority = 5;
@@ -56,7 +56,7 @@ class Pulse extends Weapon{
 
 
 class EnergyPulsar extends Pulse{
-        public $name = "energyPulsar";
+        public ?string $name = "energyPulsar";
         public int|string|null $displayName = "Energy Pulsar";
 	/*
         public $animation = "trail";
@@ -67,16 +67,16 @@ class EnergyPulsar extends Pulse{
 	*/
         public int $rof = 2;
         public int|float $grouping = 25;
-        public $maxpulses = 3;
+        public int|float $maxpulses = 3;
         public int $priority = 4;
 	protected int $useDie = 2; //die used for base number of hits	
 
-        public $loadingtime = 2;
+        public int|float|null $loadingtime = 2;
         
         public int|float $rangePenalty = 1;
         public $fireControl = array(1, 3, 3); // fighters, <mediums, <capitals 
         
-        public $intercept = 1;
+        public int|float $intercept = 1;
 
 	
         function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
@@ -96,7 +96,7 @@ class EnergyPulsar extends Pulse{
 
 
 class ScatterPulsar extends Pulse{
-        public $name = "scatterPulsar";
+        public ?string $name = "scatterPulsar";
         public int|string|null $displayName = "Scatter Pulsar";
 	/*
         public $animation = "trail";
@@ -107,10 +107,10 @@ class ScatterPulsar extends Pulse{
         */
 	public int $rof = 3;
         public int|float $grouping = 25;
-        public $maxpulses = 6;
+        public int|float $maxpulses = 6;
         
-        public $loadingtime = 1;
-        public $intercept = 2;
+        public int|float|null $loadingtime = 1;
+        public int|float $intercept = 2;
         public int $priority = 3;
         
         public int|float $rangePenalty = 2;
@@ -125,16 +125,16 @@ class ScatterPulsar extends Pulse{
 	
 	
 class ScatterPulsarFtr extends Pulse{
-        public $name = "ScatterPulsarFtr";
+        public ?string $name = "ScatterPulsarFtr";
         public int|string|null $displayName = "Scatter Pulsar";
 		public ?string $iconPath = "scatterPulsar.png";
 
 		public int $rof = 3;
         public int|float $grouping = 25;
-        public $maxpulses = 6;
+        public int|float $maxpulses = 6;
         
-        public $loadingtime = 1;
-        public $intercept = 2;
+        public int|float|null $loadingtime = 1;
+        public int|float $intercept = 2;
         public int $priority = 3;
         
         public int|float $rangePenalty = 2;
@@ -151,7 +151,7 @@ class ScatterPulsarFtr extends Pulse{
     
 
 class QuadPulsar extends Pulse{
-        public $name = "quadPulsar";
+        public ?string $name = "quadPulsar";
         public int|string|null $displayName = "Quad Pulsar";
 	/*
         public $animation = "trail";
@@ -162,11 +162,11 @@ class QuadPulsar extends Pulse{
         */
 	public int $rof = 3;
         public int|float $grouping = 25;
-        public $maxpulses = 4;
+        public int|float $maxpulses = 4;
         public int $priority = 6;
 	protected int $useDie = 3; //die used for base number of hits	
         
-        public $loadingtime = 3;
+        public int|float|null $loadingtime = 3;
         
         public int|float $rangePenalty = 0.33;
         public $fireControl = array(-1, 3, 3); // fighters, <mediums, <capitals 
@@ -185,7 +185,7 @@ class QuadPulsar extends Pulse{
     
     
     class LightPulse extends Pulse{
-        public $name = "lightPulse";
+        public ?string $name = "lightPulse";
         public int|string|null $displayName = "Light Pulse Cannon";
 	    /*
         public $animation = "trail";
@@ -196,13 +196,13 @@ class QuadPulsar extends Pulse{
         public $trailLength = 10;
 */
 	    
-        public $loadingtime = 1;
+        public int|float|null $loadingtime = 1;
         public int $priority = 3;
         
         public int|float $rangePenalty = 2;
         public $fireControl = array(4, 3, 3); // fighters, <mediums, <capitals 
         
-        public $intercept = 2;
+        public int|float $intercept = 2;
 
         function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -213,7 +213,7 @@ class QuadPulsar extends Pulse{
     
 
     class MediumPulse extends Pulse{
-        public $name = "mediumPulse";
+        public ?string $name = "mediumPulse";
         public int|string|null $displayName = "Medium Pulse Cannon";
 	    /*
         public $animation = "trail";
@@ -224,13 +224,13 @@ class QuadPulsar extends Pulse{
         public $rof = 2;
         */
 	    
-        public $loadingtime = 2;
+        public int|float|null $loadingtime = 2;
         public int $priority = 4;
         
         public int|float $rangePenalty = 1;
         public $fireControl = array(1, 3, 4); // fighters, <mediums, <capitals 
         
-        public $intercept = 2;
+        public int|float $intercept = 2;
         
         
 
@@ -243,7 +243,7 @@ class QuadPulsar extends Pulse{
     
 
     class HeavyPulse extends Pulse{
-        public $name = "heavyPulse";
+        public ?string $name = "heavyPulse";
         public int|string|null $displayName = "Heavy Pulse Cannon";
 	    /*
         public $animation = "trail";
@@ -254,9 +254,9 @@ class QuadPulsar extends Pulse{
         public $rof = 2;
 	*/
         public int $priority = 6;
-        public $intercept = 1;
+        public int|float $intercept = 1;
         
-        public $loadingtime = 3;
+        public int|float|null $loadingtime = 3;
         
         public int|float $rangePenalty = 0.5;
         public $fireControl = array(-1, 3, 4); // fighters, <mediums, <capitals 
@@ -270,7 +270,7 @@ class QuadPulsar extends Pulse{
     
     
     class GatlingPulseCannon extends Weapon{  //this is NOT a Pulse weapon at all...
-        public $name = "gatlingPulseCannon";
+        public ?string $name = "gatlingPulseCannon";
         public int|string|null $displayName = "Gatling Pulse Cannon";
         //its animation: the old block below was commented out (2021, "weapon animation scaling") with nothing put back,
         //so the base Weapon's "none" and black (0,0,0) were drawn - a black bolt (2026-12-15)
@@ -286,9 +286,9 @@ class QuadPulsar extends Pulse{
         public $animationColor = array(190, 75, 20);
         */
 	    public int $rof = 1;
-        public $intercept = 2;
+        public int|float $intercept = 2;
         
-        public $loadingtime = 1;
+        public int|float|null $loadingtime = 1;
 	public int $priority = 6;//VERY large fighter weapon
         
         public int|float $rangePenalty = 2;
@@ -313,7 +313,7 @@ class QuadPulsar extends Pulse{
 
     class MolecularPulsar extends Pulse
     {
-        public $name = "molecularPulsar";
+        public ?string $name = "molecularPulsar";
         public int|string|null $displayName = "Molecular Pulsar";
         public ?string $iconPath = "mediumPulse.png";
 	    
@@ -328,13 +328,13 @@ class QuadPulsar extends Pulse{
         public $trailColor = array(110, 225, 110);
         public $rof = 2;
 	*/
-        public $maxpulses = 7;
+        public int|float $maxpulses = 7;
         public int|float $grouping = 15;
         public int $priority = 4;
-        public $intercept = 2;
+        public int|float $intercept = 2;
 
-        public $loadingtime = 1;
-    	public int $normalload = 2;
+        public int|float|null $loadingtime = 1;
+    	public $normalload = 2;
 
         public int|float $rangePenalty = 1;
         public $fireControl = array(2, 3, 4); // fighters, <mediums, <capitals
@@ -398,7 +398,7 @@ class QuadPulsar extends Pulse{
 
 
     class PairedLightBoltCannon extends LinkedWeapon{
-        public $name = "pairedLightBoltCannon";
+        public ?string $name = "pairedLightBoltCannon";
         public int|string|null $displayName = "Light Bolt Cannon";
         public string $animation = "trail";
         public array $animationColor = array(30, 170, 255);
@@ -410,9 +410,9 @@ class QuadPulsar extends Pulse{
 	*/
 		public int $priority = 3;
 
-        public $intercept = 2;
+        public int|float $intercept = 2;
 
-        public $loadingtime = 1;
+        public int|float|null $loadingtime = 1;
         public $shots = 2;
         public $defaultShots = 2;
 
@@ -456,7 +456,7 @@ class QuadPulsar extends Pulse{
 
     class PointPulsar extends Weapon //this is NOT a Pulse weapon, disregard Pulse-specific settings...
     {
-        public $name = "pointPulsar";
+        public ?string $name = "pointPulsar";
         public int|string|null $displayName = "Point Pulsar";
         public ?string $iconPath = "pointPulsar.png";
 	    
@@ -464,10 +464,10 @@ class QuadPulsar extends Pulse{
         public array $animationColor = array(190, 75, 20);
 
         public $guns = 3; //always 3, completely separate (not Pulse!) shots
-        public $maxpulses = 3;
+        public int|float $maxpulses = 3;
         public int|float $grouping = 0;
-        public $loadingtime = 2;
-        public int $normalload = 2;
+        public int|float|null $loadingtime = 2;
+        public $normalload = 2;
 		public array $firingModes = array(
 			1 => "Normal",
             2 => "Split"
@@ -476,7 +476,7 @@ class QuadPulsar extends Pulse{
         
         public int $calledShotMod = -4; //instead of usual -8
 	    
-        public $intercept = 2; //should be 3, but then intercept should be like a Pulse weapon - just once... call this a compromise!
+        public int|float $intercept = 2; //should be 3, but then intercept should be like a Pulse weapon - just once... call this a compromise!
 	    
         public int|float $rangePenalty = 0.5;
         public $fireControl = array(-4, 3, 5); // fighters, <mediums, <capitals
@@ -529,7 +529,7 @@ class QuadPulsar extends Pulse{
 */
     class ScatterGun extends Weapon //this is NOT a Pulse weapon, disregard Pulse-specific settings...
     {
-	public $name = "scatterGun";
+	public ?string $name = "scatterGun";
         public int|string|null $displayName = "Scattergun";
         public ?string $iconPath = "scatterGun.png";
 	    	    
@@ -546,11 +546,11 @@ class QuadPulsar extends Pulse{
 	*/
 		public $guns = 1; //multiplied to d6 at firing
 	     
-        public $loadingtime = 1;
-        public int $normalload = 1;	    
+        public int|float|null $loadingtime = 1;
+        public $normalload = 1;	    
         public int $priority = 3; //very light weapon
         	    
-        public $intercept = 2; //as it should be, but here they CAN combine vs same shot!
+        public int|float $intercept = 2; //as it should be, but here they CAN combine vs same shot!
 	    
 		public int|float $rangePenalty = 2;
         public $fireControl = array(5, 2, 0); // fighters, <mediums, <capitals
@@ -643,14 +643,14 @@ class QuadPulsar extends Pulse{
 
 //Markab fighter weapon - d3 shots (here treated as a single Pulse shot, no grouping bonus)
 class LightScattergun extends ScatterGun{
-	public $name = "LightScattergun";
+	public ?string $name = "LightScattergun";
 	public int|string|null $displayName = "Light Scattergun";
 	public  ?string $iconPath = "scatterGun.png";
    
 	public string $animation = "bolt";
 	public array $animationColor = array(190, 75, 20);
 	
-	public $intercept = 1;	
+	public int|float $intercept = 1;	
 	public int|float $rangePenalty = 2; //-2/hex	
 	public int $priority = 4;
     public $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
@@ -716,11 +716,11 @@ class LightScattergun extends ScatterGun{
         public $animationExplosionScale = 0.10;
 	*/
         public int $rof = 3; //used for threat estimation at interception
-	public $intercept = 1;
+	public int|float $intercept = 1;
 	    
         public int $priority = 3;	    
 	public int|float $grouping = 25; //+1/5
-        public $maxpulses = 4;
+        public int|float $maxpulses = 4;
 	protected int $useDie = 3; //die used for base number of hits
 	    
 	public bool $noOverkill = true;//Matter weapons do not overkill
@@ -733,7 +733,7 @@ class LightScattergun extends ScatterGun{
 
     class LtBlastCannon extends BlastCannonFamily{
 	/* Belt Alliance Light Blast Cannon - Matter Pulse weapon*/
-        public $name = "LtBlastCannon";
+        public ?string $name = "LtBlastCannon";
         public int|string|null $displayName = "Light Blast Cannon";
 	    public ?string $iconPath = 'LightBlastCannon.png';
 	    /*
@@ -745,10 +745,10 @@ class LightScattergun extends ScatterGun{
         public int $priority = 3;
 	    
         public int|float $grouping = 25; //+1/5
-        public $maxpulses = 4;
+        public int|float $maxpulses = 4;
 		protected int $useDie = 3; //die used for base number of hits
         
-        public $loadingtime = 1;
+        public int|float|null $loadingtime = 1;
         
         public int|float $rangePenalty = 1; //-1/hex
         public $fireControl = array(0, 1, 2); // fighters, <mediums, <capitals 
@@ -769,7 +769,7 @@ class LightScattergun extends ScatterGun{
 
     class MedBlastCannon extends BlastCannonFamily{
 	/* Belt Alliance Medium Blast Cannon - Matter Pulse weapon*/
-        public $name = "MedBlastCannon";
+        public ?string $name = "MedBlastCannon";
         public int|string|null $displayName = "Medium Blast Cannon";
 	    public ?string $iconPath = 'MediumBlastCannon.png';
 	    /*
@@ -781,10 +781,10 @@ class LightScattergun extends ScatterGun{
         public int $priority = 4;
 	    
         public int|float $grouping = 25; //+1/5
-        public $maxpulses = 5;
+        public int|float $maxpulses = 5;
 	protected int $useDie = 5; //die used for base number of hits
         
-        public $loadingtime = 2;
+        public int|float|null $loadingtime = 2;
         
         public int|float $rangePenalty = 0.5; //-1/2hex
         public $fireControl = array(0, 2, 3); // fighters, <mediums, <capitals 
@@ -805,7 +805,7 @@ class LightScattergun extends ScatterGun{
 
     class HvyBlastCannon extends BlastCannonFamily{
 	/* Belt Alliance Heavy Blast Cannon - Matter Pulse weapon*/
-        public $name = "HvyBlastCannon";
+        public ?string $name = "HvyBlastCannon";
         public int|string|null $displayName = "Heavy Blast Cannon";
 	    public ?string $iconPath = 'HeavyBlastCannon.png';
 	    /*
@@ -817,10 +817,10 @@ class LightScattergun extends ScatterGun{
 	    
         public int $priority = 5;
 		public int|float $grouping = 25; //+1/5
-        public $maxpulses = 6;
+        public int|float $maxpulses = 6;
 		protected int $useDie = 6; //die used for base number of hits
         
-        public $loadingtime = 3;
+        public int|float|null $loadingtime = 3;
         
         public int|float $rangePenalty = 0.33; //-1/3hex
         public $fireControl = array(0, 3, 4); // fighters, <mediums, <capitals 
@@ -843,7 +843,7 @@ class LightScattergun extends ScatterGun{
 
 /*Torata weapon*/
 class PulseAccelerator extends Pulse{
-	public $name = "PulseAccelerator";
+	public ?string $name = "PulseAccelerator";
 	public int|string|null $displayName = "Pulse Accelerator";
 	public ?string $iconPath = "PulseAccelerator.png";
 	
@@ -855,12 +855,12 @@ class PulseAccelerator extends Pulse{
 	public $animationExplosionScale = 0.20;
 	*/
 	public int $rof = 2;
-	public $maxpulses = 4;
+	public int|float $maxpulses = 4;
 	public int|float $grouping = 25;
 	public int $priority = 5; 
 
-	public $loadingtime = 1;
-	public int $normalload = 3;
+	public int|float|null $loadingtime = 1;
+	public $normalload = 3;
 
 	public int|float $rangePenalty = 0.33; //-1/3 hexes
 	public $fireControl = array(1, 3, 4);
@@ -916,7 +916,7 @@ class PulseAccelerator extends Pulse{
 		profile reduction interaction needs to be coded in .js, as well!
 	*/
     class PhasingPulseCannon extends Pulse{
-        public $name = "PhasingPulseCannon";
+        public ?string $name = "PhasingPulseCannon";
         public int|string|null $displayName = "Phasing Pulse Cannon";
         //public $rof = 3;
 		public int $factionAge = 3;//Ancient weapon, which sometimes has consequences!
@@ -934,18 +934,18 @@ class PulseAccelerator extends Pulse{
 		*/
 	    
         public int|float $grouping = 15; //+1 hit per 3 below target number
-        public $maxpulses = 6;
+        public int|float $maxpulses = 6;
 		public string $damageType = 'Pulse'; //indicates that this weapon does damage in Pulse mode
     	public string $weaponClass = "Molecular"; //(first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!	
 		protected int $useDie = 5; //die used for base number of hits
         
-        public $loadingtime = 2;
+        public int|float|null $loadingtime = 2;
         public int $priority = 5;
         
         public int|float $rangePenalty = 1; //-1/hex
         public $fireControl = array(2, 4, 6); // fighters, <mediums, <capitals 
         
-        public $intercept = 3;
+        public int|float $intercept = 3;
 
         function __construct(int|float $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc){
 			//maxhealth and power reqirement are fixed; left option to override with hand-written values
@@ -989,7 +989,7 @@ class PulseAccelerator extends Pulse{
     }//endof class PhasingPulseCannon
 	
 	class PhasingPulseCannonH extends PhasingPulseCannon{
-        public $name = "PhasingPulseCannonH";
+        public ?string $name = "PhasingPulseCannonH";
         public int|string|null $displayName = "Heavy Phasing Pulse Cannon";
         //public $rof = 3;
 		
@@ -1003,13 +1003,13 @@ class PulseAccelerator extends Pulse{
         //public $animationColor = array(216, 216, 216);	
         */
 	
-        public $loadingtime = 3;
+        public int|float|null $loadingtime = 3;
         public int $priority = 6;
         
         public int|float $rangePenalty = 0.5; //-1/2hexes
         public $fireControl = array(2, 4, 6); // fighters, <mediums, <capitals 
         
-        public $intercept = 2;
+        public int|float $intercept = 2;
 
         function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
 			//maxhealth and power reqirement are fixed; left option to override with hand-written values
@@ -1025,20 +1025,20 @@ class PulseAccelerator extends Pulse{
 
     class TriopticPulsar extends Pulse //this is NOT a Pulse weapon, disregard Pulse-specific settings...
     {
-        public $name = "TriopticPulsar";
+        public ?string $name = "TriopticPulsar";
         public int|string|null $displayName = "Trioptic Pulsar";
         public ?string $iconPath = "TriopticPulsar.png";
 	    
         public string $animation = "bolt";	    
 	 	public array $animationColor = array(204, 102, 0);
 
-        public $maxpulses = 3;
+        public int|float $maxpulses = 3;
         public int|float $grouping = 0;
-        public $loadingtime = 1;
-        public int $normalload = 1;
+        public int|float|null $loadingtime = 1;
+        public $normalload = 1;
 	    
         public int $priority = 4;    
-        public $intercept = 2; //should be 3, but then intercept should be like a Pulse weapon - just once... call this a compromise!
+        public int|float $intercept = 2; //should be 3, but then intercept should be like a Pulse weapon - just once... call this a compromise!
 	    
         public int|float $rangePenalty = 0.5;
         public $fireControl = array(4, 3, 2); // fighters, <mediums, <capitals
@@ -1085,7 +1085,7 @@ class PulseAccelerator extends Pulse{
 
 
 class UltraPulseCannon extends Pulse{        
-    public $name = "UltraPulseCannon";
+    public ?string $name = "UltraPulseCannon";
     public int|string|null $displayName = "Ultra Pulse Cannon";
     public ?string $iconPath = "UltraPulseCannon.png";
     public string $animation = "bolt";
@@ -1093,7 +1093,7 @@ class UltraPulseCannon extends Pulse{
     
     public int|float $grouping = 20;
     public array $groupingArray = array(1=>20, 2=>15, 3=>10);    
-    public $maxpulses = 6;
+    public int|float $maxpulses = 6;
     public array $maxpulsesArray = array(1=>6, 2=>9, 3=>12);	    
     public int $rof = 4;
 	public array $rofArray = array(1=>4, 2=>5, 3=>6);      
@@ -1101,9 +1101,9 @@ class UltraPulseCannon extends Pulse{
     public array $priorityArray = array(1=>7, 2=>6, 3=>4);    
 	public string $damageType = 'Pulse'; //indicates that this weapon does damage in Pulse mode
     public string $weaponClass = "Particle"; //(first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!
-	public $intercept = 6; //intercept rating -1
-    public $loadingtime = 1;
-    public int $normalload = 1;
+	public int|float $intercept = 6; //intercept rating -1
+    public int|float|null $loadingtime = 1;
+    public $normalload = 1;
     public int|float $rangePenalty = 0.25;    
     public array $rangePenaltyArray = array(1=>0.25, 2=>0.33, 3=>0.5);   	      
     	
@@ -1207,7 +1207,7 @@ class UltraPulseCannon extends Pulse{
 
 
 class VolleyLaser extends Pulse{
-        public $name = "VolleyLaser";
+        public ?string $name = "VolleyLaser";
         public int|string|null $displayName = "Volley Laser";
         public array $animationColor = array(255, 255, 0);
         public string $animation = "bolt"; 	
@@ -1216,13 +1216,13 @@ class VolleyLaser extends Pulse{
         public int $priority = 6;
 
         public int|float $grouping = 15;
-        public $maxpulses = 6;
+        public int|float $maxpulses = 6;
         protected int $useDie = 3; //die used for base number of hits
-        public $loadingtime = 1;
+        public int|float|null $loadingtime = 1;
         
         public int|float $rangePenalty = 0.5;
         public $fireControl = array(4, 5, 6); // fighters, <mediums, <capitals 
-        public $intercept = 3;        
+        public int|float $intercept = 3;        
 	    public string $weaponClass = "Laser"; 
    
         function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc)
@@ -1314,7 +1314,7 @@ class VolleyLaser extends Pulse{
  */
 class ChromaticPulseDriver extends Pulse {
 
-    public $name        = "ChromaticPulseDriver";
+    public ?string $name        = "ChromaticPulseDriver";
     public int|string|null $displayName = "Chromatic Pulse Driver";
     //PLACEHOLDER icon - an existing accelerator pulsar, so nothing 404s. Drop a real
     //ChromaticPulseDriver.png into img/systemicons/ and change this one line.
@@ -1343,8 +1343,8 @@ class ChromaticPulseDriver extends Pulse {
        shot, which is what a scan is. changeFiringMode() applies this per order. */
     public array $damageTypeArray = array(1 => "Pulse", 2 => "Standard");
 
-    public $loadingtime = 1;                 //may fire from one turn of charge...
-    public int $normalload  = 2;                 //...but keeps charging to a heavier profile
+    public int|float|null $loadingtime = 1;                 //may fire from one turn of charge...
+    public $normalload  = 2;                 //...but keeps charging to a heavier profile
     public int $priority    = 5;                 //UNCONFIRMED - the inherited Pulse default
 
     /* Identical on both charge rows of the control sheet - read the class comment before moving
@@ -1352,7 +1352,7 @@ class ChromaticPulseDriver extends Pulse {
     public int|float $grouping     = 15;
     public int|float $rangePenalty = 0.5;              // -1 per 2 hexes
     public $fireControl  = array(4, 4, 4);   // fighters, <=mediums, <=capitals
-    public $intercept    = 1;
+    public int|float $intercept    = 1;
 
     /* THE CONTROL SHEET, keyed by turns charged. 'useDie' is the die rolled for the base number of
        pulses, 'maxpulses' the ceiling on them, 'damage' the (fixed) damage each pulse does.

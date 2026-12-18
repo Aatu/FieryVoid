@@ -8,7 +8,7 @@
 	doubly effective vs Raking weapons (to simulate longer burst)
 */
 class SWRayShield extends Shield implements DefensiveSystem{
-    public $name = "swrayshield";
+    public ?string $name = "swrayshield";
     public int|string|null $displayName = "Ray Shield";
     public ?string $iconPath = "shield.png";
     public int|bool $boostable = true; //$this->boostEfficiency and $this->maxBoostLevel in __construct() 
@@ -90,7 +90,7 @@ class SWRayShield extends Shield implements DefensiveSystem{
 
 class SWFtrBallisticLauncher extends FighterMissileRack //this is generic launcher, which needs separate ammo
 {
-    public $loadingtime = 1;
+    public int|float|null $loadingtime = 1;
     public int|float $rangeMod = 0;
     public $firingMode = 1;
     public int|float|array $maxAmount = 0;
@@ -104,7 +104,7 @@ class SWFtrBallisticLauncher extends FighterMissileRack //this is generic launch
 	public bool $noPrimaryHits = true; //cannot hit PRIMARY from outer table
 	
 	protected int $useDie = 2; //die used for base number of hits
-	public $maxpulses = 0;
+	public int|float $maxpulses = 0;
 	
     
     public function setSystemDataWindow(int|float|null $turn): void{
@@ -317,7 +317,7 @@ class SWBallisticWeapon extends Torpedo{
     public string $damageType = "Pulse"; //and this should remain!
     public string $weaponClass = "Ballistic"; //and may be easily overridden
 	public bool $noPrimaryHits = true; //cannot hit PRIMARY from outer table
-	public $maxpulses = 0;  
+	public int|float $maxpulses = 0;  
 	
    
 	//animation for capital concussion missile - others need to change things
@@ -396,7 +396,7 @@ class SWBallisticWeapon extends Torpedo{
 /*base class for StarWars Ion weapons*/
 /*compared to SW Lasers: a bit better range, but poor FC and damage (and possible RoF as well)*/
 class SWIon extends SWDirectWeapon{
-    public $name = "swion";
+    public ?string $name = "swion";
     public int $priority = 10; //Ions usually fire last, to take advantage of induced criticals
  
     public string $weaponClass = "SWIon"; //weapon class
@@ -488,11 +488,11 @@ class SWIonHandler{
 
 class SWFighterLaser extends SWDirectWeapon{
     /*StarWars fighter weapon - a Particle weapon!*/
-    public $name = "SWFighterLaser";
+    public ?string $name = "SWFighterLaser";
     public int|string|null $displayName = "Fighter Laser";
 	
     public int $priority = 3;
-    public $loadingtime = 1;
+    public int|float|null $loadingtime = 1;
     public int|float $rangePenalty = 2;
     public $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
 	protected $damagebonus = 0;   
@@ -524,11 +524,11 @@ class SWFighterLaser extends SWDirectWeapon{
 
 class SWFighterIon extends SWIon{
     /*StarWars fighter Ion weapon*/
-    public $name = "SWFighterIon";
+    public ?string $name = "SWFighterIon";
     public int|string|null $displayName = "Fighter Ion Cannon";	  
 	  
 
-    public $loadingtime = 1;
+    public int|float|null $loadingtime = 1;
     public int|float $rangePenalty = 1.5; //poor FC, but good range compared to Lasers! Perhaps lower rate of fire, too - but that would not be noticeable on fighter weapons (maybe in damage)
     public $fireControl = array(-3, -1, -1); // fighters, <mediums, <capitals
 
@@ -561,11 +561,11 @@ class SWFighterIon extends SWIon{
 class SWFtrProtonTorpedoLauncher extends SWFtrBallisticLauncher //this is launcher, which needs separate ammo
 {
 	//proton torpedo launcher for fighters
-    public $name = "SWFtrProtonTorpedo";
+    public ?string $name = "SWFtrProtonTorpedo";
     public string $missileClass = "Torpedo";
     public int|string|null $displayName = "Fighter Proton Torpedo";
 
-    public $loadingtime = 1;
+    public int|float|null $loadingtime = 1;
     public int|float $rangeMod = 0;
     public $firingMode = 1;
     public int|float|array $maxAmount = 0;
@@ -590,13 +590,13 @@ class SWFtrProtonTorpedoLauncher extends SWFtrBallisticLauncher //this is launch
 
 class SWFtrProtonTorpedo extends SWFtrMissile //this is AMMO for SWFtrProtonTorpedoLauncher
 {
-    public $name = "SWFtrProtonTorpedo";
+    public ?string $name = "SWFtrProtonTorpedo";
     public string $missileClass = "FtrTorpedo";
     public int|string|null $displayName = "Fighter Proton Torpedo";
     public int|float $cost = 6;
     public int $warheadDamage = 11;
     public $amount = 0;
-    public $range = 8;
+    public int|float $range = 8;
     public int $distanceRange = 16;
     public int|float $hitChanceMod = 0;
     public int $priority = 2;
@@ -616,10 +616,10 @@ class SWFtrProtonTorpedo extends SWFtrMissile //this is AMMO for SWFtrProtonTorp
 
 class SWFtrConcMissileLauncher extends SWFtrBallisticLauncher //this is launcher, which needs separate ammo
 {
-    public $name = "SWFtrConcMissileLauncher";
+    public ?string $name = "SWFtrConcMissileLauncher";
     public string $missileClass = "FtrMissile";
     public int|string|null $displayName = "Fighter Concussion Missile";
-    public $loadingtime = 1;
+    public int|float|null $loadingtime = 1;
     public int|float $rangeMod = 0;
     public $firingMode = 1;
     public int|float|array $maxAmount = 0;
@@ -641,13 +641,13 @@ class SWFtrConcMissileLauncher extends SWFtrBallisticLauncher //this is launcher
 } //end of SWFtrConcMissileLauncher
 class SWFtrConcMissile extends SWFtrMissile //this is AMMO for SWFtrConcMissileLauncher
 {
-    public $name = "SWFtrConcMissile";
+    public ?string $name = "SWFtrConcMissile";
     public string $missileClass = "FtrMissile";
     public int|string|null $displayName = "Fighter Concussion Missile";
     public int|float $cost = 2;
     public int $warheadDamage = 6;
     public $amount = 0;
-    public $range = 6;
+    public int|float $range = 6;
     public int $distanceRange = 18;
     public int|float $hitChanceMod = 0;
     public int $priority = 2;
@@ -676,11 +676,11 @@ class SWLightLaser extends SWDirectWeapon{
     /*d6+2 damage as a single gun
       2 structure, 0.5 power usage as a single gun
     */
-    public $name = "SWLightLaser";
+    public ?string $name = "SWLightLaser";
     public int|string|null $displayName = "Light Laser";
 	
     public int $priority = 3;
-    public $loadingtime = 1;
+    public int|float|null $loadingtime = 1;
     public int|float $rangePenalty = 2;
     public $fireControl = array(4, 2, 1); // fighters, <mediums, <capitals
    
@@ -707,11 +707,11 @@ class SWLightLaser extends SWDirectWeapon{
 class SWMediumLaser extends SWDirectWeapon{
     /*StarWars standard ship-mounted laser - an universal (if still very light) weapon
     */
-    public $name = "SWMediumLaser";
+    public ?string $name = "SWMediumLaser";
     public int|string|null $displayName = "Medium Laser";
 	
     public int $priority = 3;
-    public $loadingtime = 1;
+    public int|float|null $loadingtime = 1;
     public int|float $rangePenalty = 1.5; // 3 per 2 hexes
     public $fireControl = array(3, 3, 3); // fighters, <mediums, <capitals
        
@@ -737,11 +737,11 @@ class SWMediumLaser extends SWDirectWeapon{
 class SWHeavyLaser extends SWDirectWeapon{
     /*StarWars heaviest ship-mounted laser - for heavier work turbolasers are preferred
     */
-    public $name = "SWHeavyLaser";
+    public ?string $name = "SWHeavyLaser";
     public int|string|null $displayName = "Heavy Laser";
 	
     public int $priority = 4;
-    public $loadingtime = 2;
+    public int|float|null $loadingtime = 2;
     public int|float $rangePenalty = 1; 
     public $fireControl = array(1, 2, 3); // fighters, <mediums, <capitals
     
@@ -768,11 +768,11 @@ class SWHeavyLaser extends SWDirectWeapon{
 class SWMediumLaserAF extends SWDirectWeapon{
     /*StarWars anti-fighter medium laser - for Lancer mainly
     */
-    public $name = "SWMediumLaserAF";
+    public ?string $name = "SWMediumLaserAF";
     public int|string|null $displayName = "AF Medium Laser";
 	
     public int $priority = 3;
-    public $loadingtime = 1;
+    public int|float|null $loadingtime = 1;
     public int|float $rangePenalty = 1.5; // 3 per 2 hexes
     public $fireControl = array(6, 2, 0); // fighters, <mediums, <capitals
       
@@ -801,11 +801,11 @@ class SWMediumLaserAF extends SWDirectWeapon{
 class SWLightTLaser extends SWDirectWeapon{
     /*StarWars lightest turbolaser - roughly comparable to heavy laser, but more dependable vs ships and longer ranged than lasers (but doing less raw damage)
     */
-    public $name = "SWLightTLaser";
+    public ?string $name = "SWLightTLaser";
     public int|string|null $displayName = "Light Turbolaser";
 	
     public int $priority = 4;
-    public $loadingtime = 2;
+    public int|float|null $loadingtime = 2;
     //public $rangePenalty = 1; //21.07.2022: changed to -2/3hexes as per Wolfgang's request
 	public int|float $rangePenalty = 0.66;
     //public $fireControl = array(-1, 2, 3); // fighters, <mediums, <capitals
@@ -835,11 +835,11 @@ class SWLightTLaser extends SWDirectWeapon{
 class SWMediumTLaser extends SWDirectWeapon{
     /*StarWars standard turbolaser - relaively good-ranged antiship weapon
     */
-    public $name = "SWMediumTLaser";
+    public ?string $name = "SWMediumTLaser";
     public int|string|null $displayName = "Medium Turbolaser";
 	
     public int $priority = 4;
-    public $loadingtime = 2;
+    public int|float|null $loadingtime = 2;
     public int|float $rangePenalty = 0.5;
     public $fireControl = array(-3, 1, 3); // fighters, <mediums, <capitals
 	public array $animationColor = array(245, 0, 0); //let's make it brighter than regular lasers :)
@@ -868,11 +868,11 @@ class SWMediumTLaser extends SWDirectWeapon{
 class SWHeavyTLaser extends SWDirectWeapon{
     /*StarWars heavy turbolaser - excellent if slow-firing andiship weapon
     */
-    public $name = "SWHeavyTLaser";
+    public ?string $name = "SWHeavyTLaser";
     public int|string|null $displayName = "Heavy Turbolaser";
 	
     public int $priority = 5;
-    public $loadingtime = 3;
+    public int|float|null $loadingtime = 3;
     public int|float $rangePenalty = 0.33;
     public $fireControl = array(-6, 0, 3); // fighters, <mediums, <capitals
 	public array $animationColor = array(245, 0, 0); //let's make it brighter than regular lasers :)   
@@ -901,11 +901,11 @@ class SWHeavyTLaser extends SWDirectWeapon{
 class SWHeavyTLaserBattery extends SWDirectWeapon{
     /*StarWars heavy turbolaser - excellent if slow-firing andiship weapon
     */
-    public $name = "SWHeavyTLaserBattery";
+    public ?string $name = "SWHeavyTLaserBattery";
     public int|string|null $displayName = "Heavy Turbolaser Battery";
 	
     public int $priority = 6;
-    public $loadingtime = 4;
+    public int|float|null $loadingtime = 4;
     public int|float $rangePenalty = 0.25;
     public $fireControl = array(-8, -1, 3); // fighters, <mediums, <capitals
 	public array $animationColor = array(245, 0, 0); //let's make it brighter than regular lasers :)   
@@ -933,11 +933,11 @@ class SWHeavyTLaserBattery extends SWDirectWeapon{
 
 
 class SWLightLaserE extends SWLightLaser{
-    public $name = "SWLightLaserE";
+    public ?string $name = "SWLightLaserE";
     public int|string|null $displayName = "Light Laser (Early)";
 	
     public int $priority = 3;
-    public $loadingtime = 1;
+    public int|float|null $loadingtime = 1;
     public int|float $rangePenalty = 2;
     public $fireControl = array(3, 2, 1); // fighters, <mediums, <capitals
 
@@ -948,11 +948,11 @@ class SWLightLaserE extends SWLightLaser{
 class SWMediumLaserE extends SWMediumLaser{
     /*StarWars standard ship-mounted laser - an universal (if still very light) weapon
     */
-    public $name = "SWMediumLaserE";
+    public ?string $name = "SWMediumLaserE";
     public int|string|null $displayName = "Medium Laser (Early)";
 	
     public int $priority = 3;
-    public $loadingtime = 1;
+    public int|float|null $loadingtime = 1;
     public int|float $rangePenalty = 1.5; // 3 per 2 hexes
     public $fireControl = array(2, 2, 2); // fighters, <mediums, <capitals
 	
@@ -961,11 +961,11 @@ class SWMediumLaserE extends SWMediumLaser{
 	public function setMaxDamage(): void{     $this->maxDamage = 10 +$this->damagebonus ;      }
 } //end of class SWMediumLaserE
 class SWHeavyLaserE extends SWHeavyLaser{
-    public $name = "SWHeavyLaserE";
+    public ?string $name = "SWHeavyLaserE";
     public int|string|null $displayName = "Heavy Laser (Early)";
 	
     public int $priority = 4;
-    public $loadingtime = 2;
+    public int|float|null $loadingtime = 2;
     public int|float $rangePenalty = 1; 
     public $fireControl = array(0, 2, 2); // fighters, <mediums, <capitals
 
@@ -974,11 +974,11 @@ class SWHeavyLaserE extends SWHeavyLaser{
 	public function setMaxDamage(): void{     $this->maxDamage = 11 +$this->damagebonus ;      }
 } //end of class SWHeavyLaserE
 class SWLightTLaserE extends SWLightTLaser{
-    public $name = "SWLightTLaserE";
+    public ?string $name = "SWLightTLaserE";
     public int|string|null $displayName = "Light Turbolaser (Early)";
 	
     public int $priority = 4;
-    public $loadingtime = 2;
+    public int|float|null $loadingtime = 2;
     public int|float $rangePenalty = 1;
     public $fireControl = array(-2, 2, 3); // fighters, <mediums, <capitals
 	
@@ -987,11 +987,11 @@ class SWLightTLaserE extends SWLightTLaser{
 	public function setMaxDamage(): void{     $this->maxDamage = 11+$this->damagebonus ;      }
 } //end of class SWLightTLaserE
 class SWMediumTLaserE extends SWMediumTLaser{
-    public $name = "SWMediumTLaserE";
+    public ?string $name = "SWMediumTLaserE";
     public int|string|null $displayName = "Medium Turbolaser (Early)";
 	
     public int $priority = 4;
-    public $loadingtime = 3;
+    public int|float|null $loadingtime = 3;
     public int|float $rangePenalty = 0.6;
     public $fireControl = array(-4, 1, 3); // fighters, <mediums, <capitals    
 	
@@ -1000,11 +1000,11 @@ class SWMediumTLaserE extends SWMediumTLaser{
 	public function setMaxDamage(): void{     $this->maxDamage = 14+$this->damagebonus ;      }
 } //end of class SWMediumTLaser
 class SWHeavyTLaserE extends SWHeavyTLaser{
-    public $name = "SWHeavyTLaserE";
+    public ?string $name = "SWHeavyTLaserE";
     public int|string|null $displayName = "Heavy Turbolaser (Early)";
 	
     public int $priority = 5;
-    public $loadingtime = 4;
+    public int|float|null $loadingtime = 4;
     public int|float $rangePenalty = 0.4;
     public $fireControl = array(-7, 0, 3); // fighters, <mediums, <capitals
    
@@ -1020,11 +1020,11 @@ class SWHeavyTLaserE extends SWHeavyTLaser{
 class SWLightIon extends SWIon{
     /*StarWars lightest shipborne ion cannon - equivalent of appropriate TURBOLaser (less damage and FC and RoF, more range)
     */
-    public $name = "SWLightIon";
+    public ?string $name = "SWLightIon";
     public int|string|null $displayName = "Light Ion Cannon";
 	
     public int $priority = 10;
-    public $loadingtime = 2;
+    public int|float|null $loadingtime = 2;
     public int|float $rangePenalty = 0.75; //-3/4 hexes
     public $fireControl = array(-4, 1, 2); // fighters, <mediums, <capitals
    	
@@ -1050,11 +1050,11 @@ class SWLightIon extends SWIon{
 class SWMediumIon extends SWIon{
     /*StarWars standard shipborne ion cannon - equivalent of appropriate TURBOLaser (less damage and FC and RoF, more range)
     */
-    public $name = "SWMediumIon";
+    public ?string $name = "SWMediumIon";
     public int|string|null $displayName = "Medium Ion Cannon";
 	
     public int $priority = 10;
-    public $loadingtime = 3;
+    public int|float|null $loadingtime = 3;
     public int|float $rangePenalty = 0.33; //-1/3 hexes
     public $fireControl = array(-6, 0, 2); // fighters, <mediums, <capitals
        
@@ -1081,11 +1081,11 @@ class SWMediumIon extends SWIon{
 class SWHeavyIon extends SWIon{
     /*StarWars heaviest shipborne ion cannon - equivalent of appropriate TURBOLaser (less damage and FC and RoF, more range)
     */
-    public $name = "SWHeavyIon";
+    public ?string $name = "SWHeavyIon";
     public int|string|null $displayName = "Heavy Ion Cannon";
 	
     public int $priority = 10;
-    public $loadingtime = 4;
+    public int|float|null $loadingtime = 4;
     public int|float $rangePenalty = 0.25; //-1/4 hexes!
     public $fireControl = array(null, -1, 1); // fighters, <mediums, <capitals
 	
@@ -1111,11 +1111,11 @@ class SWHeavyIon extends SWIon{
    can use EW, no seeking head
 */
 class SWCapitalConcussion extends SWBallisticWeapon{
-        public $name = "SWCapitalConcussion";
+        public ?string $name = "SWCapitalConcussion";
         public int|string|null $displayName = "Capital Concussion Missile";
-        public $range = 16;
+        public int|float $range = 16;
 	public int $distanceRange = 24;
-        public $loadingtime = 3;
+        public int|float|null $loadingtime = 3;
         
         public $fireControl = array(-6, -1, 0); // fighters, <mediums, <capitals 
 
@@ -1138,11 +1138,11 @@ class SWCapitalConcussion extends SWBallisticWeapon{
    can use EW, no seeking head
 */
 class SWCapitalProton extends SWBallisticWeapon{
-        public $name = "SWCapitalProton";
+        public ?string $name = "SWCapitalProton";
         public int|string|null $displayName = "Capital Proton Torpedo";
-        public $range = 20;
+        public int|float $range = 20;
 	public int $distanceRange = 30;
-        public $loadingtime = 3;
+        public int|float|null $loadingtime = 3;
         
         public $fireControl = array(-8, 0, 1); // fighters, <mediums, <capitals 
 
@@ -1168,11 +1168,11 @@ class SWCapitalProton extends SWBallisticWeapon{
    can use EW, no seeking head
 */
 class SWAntifighterConcussion extends SWBallisticWeapon{
-        public $name = "SWAntifighterConcussion";
+        public ?string $name = "SWAntifighterConcussion";
         public int|string|null $displayName = "Antifighter Missile";
-        public $range = 9; //better than fighter-launched version - assume shipborne sensors can hand-off to the missile at greater range
+        public int|float $range = 9; //better than fighter-launched version - assume shipborne sensors can hand-off to the missile at greater range
 	public int $distanceRange = 18;
-        public $loadingtime = 1;
+        public int|float|null $loadingtime = 1;
 	public int $priority = 3;
 	
         public $fireControl = array(2, 1, 0); // fighters, <mediums, <capitals 
@@ -1198,13 +1198,13 @@ class SWTractorBeam extends SWDirectWeapon{
     */
     /*weapon that does no damage, but limits targets' maneuvrability next turn ('target held by tractor beam')
     */
-    public $name = "SWTractorBeam";
+    public ?string $name = "SWTractorBeam";
     public int|string|null $displayName = "Tractor Beam";
 	
     public int $priority = 10; //let's fire last
-    public $loadingtime = 1;
+    public int|float|null $loadingtime = 1;
     public int|float $rangePenalty = 1;
-    public $intercept = 0;
+    public int|float $intercept = 0;
     public $fireControl = array(null, 2, 4); // can't fire at fighters, incompatible with crit behavior!
    
 	//let's animate this as a very wide beam...
@@ -1261,14 +1261,14 @@ class SWFighterASLaserR extends SWDirectWeapon{
     /*StarWars fighter weapon - a Particle weapon!
 		This is B-Wing Prototype's antiship weapon (Raking!)
 	*/
-    public $name = "SWFighterASLaserR";
+    public ?string $name = "SWFighterASLaserR";
     public int|string|null $displayName = "Antiship Laser Prototype";
 	
     public int $priority = 6; //very large fighter weapon all right!
-    public $loadingtime = 3;
+    public int|float|null $loadingtime = 3;
     public int|float $rangePenalty = 1.5;//-3 per 2 hexes
     public $fireControl = array(-4, 0, 0); // fighters, <mediums, <capitals
-    public $intercept = 0;
+    public int|float $intercept = 0;
 
 	protected $damagebonus = 0;
 	protected int|float $damagedice = 0;
@@ -1301,14 +1301,14 @@ class SWFighterASLaser extends SWDirectWeapon{
     /*StarWars fighter weapon - a Particle weapon!
 		This is B-Wing's antiship weapon
 	*/
-    public $name = "SWFighterASLaser";
+    public ?string $name = "SWFighterASLaser";
     public int|string|null $displayName = "Antiship Laser";
 	
     public int $priority = 6; //very large fighter weapon all right!
-    public $loadingtime = 2;
+    public int|float|null $loadingtime = 2;
     public int|float $rangePenalty = 1.5;//-3 per 2 hexes
     public $fireControl = array(-4, 0, 0); // fighters, <mediums, <capitals
-    public $intercept = 0;
+    public int|float $intercept = 0;
 
 	protected $damagebonus = 0;
 	protected int|float $damagedice = 0;

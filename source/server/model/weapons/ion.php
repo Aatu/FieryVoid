@@ -4,7 +4,7 @@
 class IonBolt extends Weapon{
     public array $trailColor = array(30, 170, 255);
 
-    public $name = "ionBolt";
+    public ?string $name = "ionBolt";
     public int|string|null $displayName = "Ion Bolt";
     public string $animation = "bolt";
     public array $animationColor = array(127, 0, 255);
@@ -17,7 +17,7 @@ class IonBolt extends Weapon{
 	
     public int $priority = 6; //very heavy fighter weapon... even if borderline!
 
-    public $loadingtime = 2;
+    public int|float|null $loadingtime = 2;
     public $shots = 1;
 
     public int|float $rangePenalty = 1;
@@ -40,7 +40,7 @@ class IonBolt extends Weapon{
 
 
 class IonCannon extends Raking{
-    public $name = "ionCannon";
+    public ?string $name = "ionCannon";
     public int|string|null $displayName = "Ion Cannon";
     //public $animation = "trail";
     public string $animation = "laser"; //more fitting for Raking, and faster at long range
@@ -54,8 +54,8 @@ class IonCannon extends Raking{
 	
     public int $priority = 8; //light Raking weapon
     
-    public $intercept = 1;
-    public $loadingtime = 2;
+    public int|float $intercept = 1;
+    public int|float|null $loadingtime = 2;
     public $shots = 1;
 
     public int|float $rangePenalty = 0.25;
@@ -79,7 +79,7 @@ class IonCannon extends Raking{
 
 //CUSTOM weapon
 class ImprovedIonCannon extends Raking{
-    public $name = "improvedIonCannon";
+    public ?string $name = "improvedIonCannon";
     public int|string|null $displayName = "Improved Ion Cannon";   
     public string $animation = "laser"; //more fitting for Raking, and faster at long range
     public array $animationColor = array(127, 0, 255);
@@ -89,10 +89,10 @@ class ImprovedIonCannon extends Raking{
     public $animationWidth2 = 0.3;
     */
 	
-    public $intercept = 1;
+    public int|float $intercept = 1;
     public int $priority = 8;
 
-    public $loadingtime = 2;
+    public int|float|null $loadingtime = 2;
     public $shots = 1;
 
     public int|float $rangePenalty = 0.25;
@@ -116,7 +116,7 @@ class ImprovedIonCannon extends Raking{
 
     /*Cascor fighter weapon*/
     class Ionizer extends LinkedWeapon{
-        public $name = "Ionizer";
+        public ?string $name = "Ionizer";
         public ?string $iconPath = "ionizer2.png";
         public int|string|null $displayName = "Ionizer";        
         
@@ -131,8 +131,8 @@ class ImprovedIonCannon extends Raking{
         */
 	    
         public int $priority = 3; //rather light weapons!
-        public $intercept = 0; //Lasers cannot intercept!
-        public $loadingtime = 1;
+        public int|float $intercept = 0; //Lasers cannot intercept!
+        public int|float|null $loadingtime = 1;
         public $shots = 2;
         public $defaultShots = 2;
         public int|float $rangePenalty = 2;
@@ -174,7 +174,7 @@ class ImprovedIonCannon extends Raking{
 
     /*CUSTOM Cascor fighter antiship weapon*/
     class IonizerHvy extends LinkedWeapon{
-        public $name = "IonizerHvy";
+        public ?string $name = "IonizerHvy";
         public ?string $iconPath = "ionizerHvy2.png";
         public int|string|null $displayName = "Heavy Ionizer";        
         
@@ -189,8 +189,8 @@ class ImprovedIonCannon extends Raking{
         */
 	    
         public int $priority = 5; //rather heavy weapons!
-        public $intercept = 0; //Lasers cannot intercept!
-        public $loadingtime = 2; //RoF 1/2turns
+        public int|float $intercept = 0; //Lasers cannot intercept!
+        public int|float|null $loadingtime = 2; //RoF 1/2turns
         public $shots = 2;
         public $defaultShots = 2;
         public int|float $rangePenalty = 2;
@@ -232,7 +232,7 @@ class ImprovedIonCannon extends Raking{
 
     /*Cascor weapon*/
     class IonicLaser extends Laser{        
-        public $name = "IonicLaser";
+        public ?string $name = "IonicLaser";
         public ?string $iconPath = "ionicLaser.png";
         public int|string|null $displayName = "Ionic Laser";
         public string $animation = "laser";
@@ -244,8 +244,8 @@ class ImprovedIonCannon extends Raking{
 	*/
 	
         public int $priority = 8; //light Raking
-        public $loadingtime = 2;
-        public $raking = 10;
+        public int|float|null $loadingtime = 2;
+        public int $raking = 10;
         
         public int|float $rangePenalty = 0.5;
         public $fireControl = array(-3, 2, 3); // fighters, <mediums, <capitals 
@@ -280,7 +280,7 @@ class ImprovedIonCannon extends Raking{
 
     /*Cascor weapon*/
     class DualIonBolter extends Weapon{
-        public $name = "DualIonBolter";
+        public ?string $name = "DualIonBolter";
         public int|string|null $displayName = "Dual Ion Bolter";
         public ?string $iconPath = "dualIonBolter.png";
         
@@ -294,8 +294,8 @@ class ImprovedIonCannon extends Raking{
         */
 	    
         public int $priority = 3; //damage output 8 is very light
-        public $loadingtime = 1;
-        public $intercept = 2;
+        public int|float|null $loadingtime = 1;
+        public int|float $intercept = 2;
         public int|float $rangePenalty = 1;
         public $guns = 2;
         

@@ -3,7 +3,7 @@
 
     class CWHeavyTurbolaser extends Weapon{
      
-        public $name = "CWHeavyTurbolaser";
+        public ?string $name = "CWHeavyTurbolaser";
         public int|string|null $displayName = "Heavy Turbolaser";  
 	    public ?string $iconPath = "HeavyParticleBeam.png";
 	    
@@ -15,8 +15,8 @@
 //        public $animationWidth2 = 0.3;
 		public int $trailLength = 18;
         public int $priority = 7;
-        public $loadingtime = 2;
-        public $intercept = 1;
+        public int|float|null $loadingtime = 2;
+        public int|float $intercept = 1;
         
         public int|float $rangePenalty = 0.5; //-1 / 2 hexes
         public $fireControl = array(-4, 2, 4); // fighters, <mediums, <capitals 
@@ -50,7 +50,7 @@
 
     class CWTwinHeavyTurbolaser extends Weapon{
      
-        public $name = "CWTwinHeavyTurbolaser";
+        public ?string $name = "CWTwinHeavyTurbolaser";
         public int|string|null $displayName = "Twin Heavy Turbolaser";  
 	    public ?string $iconPath = "heavyArray.png";
 	    
@@ -63,8 +63,8 @@
         public int $projectilespeed = 20;
 		public int $trailLength = 18;
         public int $priority = 7;
-        public $loadingtime = 1;
-        public $intercept = 1;
+        public int|float|null $loadingtime = 1;
+        public int|float $intercept = 1;
         
         public int|float $rangePenalty = 0.5; //-1 / 2 hexes
         public $fireControl = array(-4, 2, 4); // fighters, <mediums, <capitals 
@@ -98,7 +98,7 @@
 
     class CWQuadHeavyTurbolaser extends Weapon{
      
-        public $name = "CWQuadHeavyTurbolaser";
+        public ?string $name = "CWQuadHeavyTurbolaser";
         public int|string|null $displayName = "Quad Heavy Turbolaser";  
 	    public ?string $iconPath = "quadParticleBeam.png";
 	    
@@ -110,7 +110,7 @@
 //        public $animationWidth2 = 0.3;
 		public int $trailLength = 18;
         public int $priority = 7;
-        public $loadingtime = 1;
+        public int|float|null $loadingtime = 1;
 		public $guns = 2;
         
         public int|float $rangePenalty = 0.5; //-1 / 2 hexes
@@ -145,7 +145,7 @@
 
     class CWTurbolaser extends Weapon{
      
-        public $name = "CWTurbolaser";
+        public ?string $name = "CWTurbolaser";
         public int|string|null $displayName = "Turbolaser";  
 	    public ?string $iconPath = "stdParticleBeam.png";
 	    
@@ -157,8 +157,8 @@
 //        public $animationWidth2 = 0.3;
 		public int $trailLength = 18;
         public int $priority = 6;
-        public $loadingtime = 2;
-        public $intercept = 1;
+        public int|float|null $loadingtime = 2;
+        public int|float $intercept = 1;
         
         public int|float $rangePenalty = 0.66; //-2 / 3 hexes
         public $fireControl = array(-2, 2, 3); // fighters, <mediums, <capitals 
@@ -193,7 +193,7 @@
 
     class CWTwinTurbolaser extends Weapon{
      
-        public $name = "CWTwinTurbolaser";
+        public ?string $name = "CWTwinTurbolaser";
         public int|string|null $displayName = "Twin Turbolaser";  
 	    public ?string $iconPath = "twinArray.png";
 	    
@@ -205,8 +205,8 @@
 //        public $animationWidth2 = 0.3;
 		public int $trailLength = 18;
         public int $priority = 6;
-        public $loadingtime = 1;
-        public $intercept = 1;
+        public int|float|null $loadingtime = 1;
+        public int|float $intercept = 1;
         
         public int|float $rangePenalty = 0.66; //-2 / 3 hexes
         public $fireControl = array(-2, 2, 3); // fighters, <mediums, <capitals 
@@ -241,7 +241,7 @@
 
     class CWQuadTurbolaser extends Weapon{
      
-        public $name = "CWQuadTurbolaser";
+        public ?string $name = "CWQuadTurbolaser";
         public int|string|null $displayName = "Quad Turbolaser";  
 	    public ?string $iconPath = "starwars/clonewars/quad_turbolaser.png";
 	    
@@ -253,8 +253,8 @@
 //        public $animationWidth2 = 0.3;
 		public int $trailLength = 18;
         public int $priority = 6;
-        public $loadingtime = 1;
-        public $intercept = 1;
+        public int|float|null $loadingtime = 1;
+        public int|float $intercept = 1;
 		public $guns = 2;
 		
         public int|float $rangePenalty = 0.66; //-2 / 3 hexes
@@ -290,7 +290,7 @@
 
     class CWLaserCannon extends Weapon{
      
-        public $name = "CWLaserCannon";
+        public ?string $name = "CWLaserCannon";
         public int|string|null $displayName = "Laser Cannon";  
 	    public ?string $iconPath = "lightLaser.png";
 	    
@@ -302,8 +302,8 @@
 //        public $animationWidth2 = 0.3;
 		public int $trailLength = 18;
         public int $priority = 5;
-        public $loadingtime = 2;
-        public $intercept = 1;
+        public int|float|null $loadingtime = 2;
+        public int|float $intercept = 1;
         
         public int|float $rangePenalty = 1; //-1 / hex
         public $fireControl = array(0, 2, 2); // fighters, <mediums, <capitals 
@@ -338,7 +338,7 @@
 
     class CWTwinLaserCannon extends Weapon{
      
-        public $name = "CWTwinLaserCannon";
+        public ?string $name = "CWTwinLaserCannon";
         public int|string|null $displayName = "Twin Laser Cannon";  
 	    public ?string $iconPath = "EWTwinLaserCannon.png";
 	    
@@ -350,8 +350,8 @@
 //        public $animationWidth2 = 0.3;
 		public int $trailLength = 18;
         public int $priority = 6;
-        public $loadingtime = 1;
-        public $intercept = 1;
+        public int|float|null $loadingtime = 1;
+        public int|float $intercept = 1;
         
         public int|float $rangePenalty = 1; //-1 / hex
         public $fireControl = array(0, 2, 2); // fighters, <mediums, <capitals 
@@ -386,7 +386,7 @@
 
     class CWQuadLaserCannon extends Weapon{
      
-        public $name = "CWQuadLaserCannon";
+        public ?string $name = "CWQuadLaserCannon";
         public int|string|null $displayName = "Quad Laser Cannon";  
 	    public ?string $iconPath = "EWTwinLaserCannon.png";
 	    
@@ -398,8 +398,8 @@
 //        public $animationWidth2 = 0.3;
 		public int $trailLength = 18;
         public int $priority = 5;
-        public $loadingtime = 1;
-        public $intercept = 1;
+        public int|float|null $loadingtime = 1;
+        public int|float $intercept = 1;
 		public $guns = 2;
 		
         public int|float $rangePenalty = 1; //-1 / hex
@@ -435,7 +435,7 @@
 
     class CWPointDefenseLaser extends Weapon{
      
-        public $name = "CWPointDefenseLaser";
+        public ?string $name = "CWPointDefenseLaser";
         public int|string|null $displayName = "Point Defense Laser";  
 	    public ?string $iconPath = "NexusPointDefenseLaser.png";
 	    
@@ -447,8 +447,8 @@
 //        public $animationWidth2 = 0.3;
 		public int $trailLength = 18;
         public int $priority = 4;
-        public $loadingtime = 1;
-        public $intercept = 2;
+        public int|float|null $loadingtime = 1;
+        public int|float $intercept = 2;
         
         public int|float $rangePenalty = 2; //-2 / hex
         public $fireControl = array(4, null, null); // fighters, <mediums, <capitals 
@@ -482,7 +482,7 @@
 
 
 class CWConcussionMissile extends Torpedo{
-        public $name = "CWConcussionMissile";
+        public ?string $name = "CWConcussionMissile";
         public int|string|null $displayName = "Concussion Missile";
 		    public ?string $iconPath = "starwars/mjsCapConcussion1.png";
         public string $animation = "trail";
@@ -495,10 +495,10 @@ class CWConcussionMissile extends Torpedo{
 
         public bool $useOEW = false; //torpedo
         public bool $ballistic = true; //missile
-        public $range = 15;
+        public int|float $range = 15;
 		public $guns = 1;
         
-        public $loadingtime = 2; // 1 turn
+        public int|float|null $loadingtime = 2; // 1 turn
         public int|float $rangePenalty = 0;
         public $fireControl = array(null, 1, 3); // fighters, <mediums, <capitals; INCLUDES BOTH LAUNCHER AND MISSILE DATA!
 	    
@@ -528,7 +528,7 @@ class CWConcussionMissile extends Torpedo{
 
 
 class CWProtonTorpedo extends Torpedo{
-        public $name = "CWProtonTorpedo";
+        public ?string $name = "CWProtonTorpedo";
         public int|string|null $displayName = "Proton Torpedo";
 		    public ?string $iconPath = "starwars/mjsCapProton1.png";
         public string $animation = "trail";
@@ -541,10 +541,10 @@ class CWProtonTorpedo extends Torpedo{
 
         public bool $useOEW = true; //torpedo
         public bool $ballistic = true; //missile
-        public $range = 30;
+        public int|float $range = 30;
 		public $guns = 1;
         
-        public $loadingtime = 2; // 1 turn
+        public int|float|null $loadingtime = 2; // 1 turn
         public int|float $rangePenalty = 0;
         public $fireControl = array(null, 1, 3); // fighters, <mediums, <capitals; INCLUDES BOTH LAUNCHER AND MISSILE DATA!
 	    
@@ -574,7 +574,7 @@ class CWProtonTorpedo extends Torpedo{
 
 
 class CWIonCannon extends Weapon{
-	public $name = "CWIonCannon";
+	public ?string $name = "CWIonCannon";
 	public int|string|null $displayName = "Ion Cannon";
     public ?string $iconPath = "starwars/mjsIonMedium1.png";
 		
@@ -591,7 +591,7 @@ class CWIonCannon extends Weapon{
 	*/
 //	public $noOverkill = true;
 		        
-	public $loadingtime = 2;
+	public int|float|null $loadingtime = 2;
 	public int $priority = 10; //as antiship weapon, going last
 	public array $priorityAFArray = array(1=>3); //as antifighter weapon, going early
 			
@@ -672,7 +672,7 @@ class CWIonCannon extends Weapon{
 
 
 class CWHeavyIonCannon extends Weapon{
-	public $name = "CWHeavyIonCannon";
+	public ?string $name = "CWHeavyIonCannon";
 	public int|string|null $displayName = "Heavy Ion Cannon";
     public ?string $iconPath = "starwars/mjsIonHvy1.png";
 		
@@ -689,7 +689,7 @@ class CWHeavyIonCannon extends Weapon{
 	*/
 //	public $noOverkill = true;
 		        
-	public $loadingtime = 3;
+	public int|float|null $loadingtime = 3;
 	public int $priority = 10; //as antiship weapon, going last
 	public array $priorityAFArray = array(1=>3); //as antifighter weapon, going early
 			
@@ -769,7 +769,7 @@ class CWHeavyIonCannon extends Weapon{
 
 
 class CWShield extends Shield implements DefensiveSystem{
-    public $name = "CWShield";
+    public ?string $name = "CWShield";
     public int|string|null $displayName = "Shield";
     public ?string $iconPath = "shield.png";
 //    public $boostable = true; //$this->boostEfficiency and $this->maxBoostLevel in __construct() 
@@ -853,7 +853,7 @@ class CWShield extends Shield implements DefensiveSystem{
 
     class CWLaserCannonsFtr extends LinkedWeapon{
 
-        public $name = "CWLaserCannonsFtr";
+        public ?string $name = "CWLaserCannonsFtr";
         public ?string $iconPath = "EWLightLaserBeam.png";
         public int|string|null $displayName = "Laser Cannons";
 		
@@ -865,12 +865,12 @@ class CWShield extends Shield implements DefensiveSystem{
 //        public $animationWidth2 = 0.3;
 		public int $trailLength = 10;
         public bool $uninterceptable = true; // This is a laser        
-        public $intercept = 2;
+        public int|float $intercept = 2;
 		public bool $ballisticIntercept = true;
 		
         public int $priority = 3;
 
-        public $loadingtime = 1;
+        public int|float|null $loadingtime = 1;
         public $shots = 2;
         public $defaultShots = 2;
 
@@ -917,9 +917,9 @@ class CWShield extends Shield implements DefensiveSystem{
 
 class CWFighterTorpedoLauncher extends FighterMissileRack
 {
-    public $name = "NexusFighterTorpedoLauncher";
+    public ?string $name = "NexusFighterTorpedoLauncher";
     public int|string|null $displayName = "Fighter Torpedo Launcher";
-    public $loadingtime = 1;
+    public int|float|null $loadingtime = 1;
     public ?string $iconPath = "fighterTorpedo.png";
     public int|float $rangeMod = 0;
     public $firingMode = 1;
@@ -951,14 +951,14 @@ class CWFighterTorpedoLauncher extends FighterMissileRack
 
 class CWConcussionFtr extends MissileFB
 {
-    public $name = "CWConcussionFtr";
+    public ?string $name = "CWConcussionFtr";
     public string $missileClass = "FCM";
     public int|string|null $displayName = "Fighter Concussion Missile";
     public int|float $cost = 8;
     //public $surCharge = 0;
 	public int $warheadDamage = 12;
     public $amount = 0;
-    public $range = 6;
+    public int|float $range = 6;
     public int $distanceRange = 18;
     public int|float $hitChanceMod = 0;
     public int $priority = 3;
@@ -978,9 +978,9 @@ class CWConcussionFtr extends MissileFB
 
 class CWFighterProtonLauncher extends FighterMissileRack
 {
-    public $name = "NexusFighterTorpedoLauncher";
+    public ?string $name = "NexusFighterTorpedoLauncher";
     public int|string|null $displayName = "Fighter Torpedo Launcher";
-    public $loadingtime = 1;
+    public int|float|null $loadingtime = 1;
     public ?string $iconPath = "fighterTorpedo.png";
     public int|float $rangeMod = 0;
     public $firingMode = 1;
@@ -1011,14 +1011,14 @@ class CWFighterProtonLauncher extends FighterMissileRack
 
 class CWProtonFtr extends MissileFB
 {
-    public $name = "CWProtonFtr";
+    public ?string $name = "CWProtonFtr";
     public string $missileClass = "FPT";
     public int|string|null $displayName = "Fighter Proton Torpedo";
     public int|float $cost = 8;
     //public $surCharge = 0;
 	public int $warheadDamage = 10;
     public $amount = 0;
-    public $range = 10;
+    public int|float $range = 10;
     public int $distanceRange = 30;
     public int|float $hitChanceMod = 0;
     public int $priority = 3;

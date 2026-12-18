@@ -8,7 +8,7 @@
 
 class BSGHypergun extends Pulse{
 
-        public $name = "BSGHypergun";
+        public ?string $name = "BSGHypergun";
         public int|string|null $displayName = "Hypergun";
         public ?string $iconPath = "starwars/swFighter4.png"; 		
 		
@@ -22,10 +22,10 @@ class BSGHypergun extends Pulse{
 	protected int $useDie = 1; //die used for base number of hits
 //		public $rof = 3;
 		public int|float $grouping = 15;
-		public $maxpulses = 5;
+		public int|float $maxpulses = 5;
         
-        public $loadingtime = 1;
-        public $intercept = 2;
+        public int|float|null $loadingtime = 1;
+        public int|float $intercept = 2;
 		public bool $ballisticIntercept = true;
         public int $priority = 5; 
         
@@ -56,7 +56,7 @@ class BSGHypergun extends Pulse{
 
 class BSGLtKineticEnergyWeapon extends Pulse{
 
-        public $name = "BSGLtKineticEnergyWeapon";
+        public ?string $name = "BSGLtKineticEnergyWeapon";
         public int|string|null $displayName = "Light Kinetic Energy Weapon";
         public ?string $iconPath = "starwars/swFighter2.png"; 		
 		
@@ -70,10 +70,10 @@ class BSGLtKineticEnergyWeapon extends Pulse{
 	protected int $useDie = 2; //die used for base number of hits
 //		public $rof = 3;
 		public int|float $grouping = 25;
-		public $maxpulses = 2;
+		public int|float $maxpulses = 2;
         
-        public $loadingtime = 1;
-        public $intercept = 2;
+        public int|float|null $loadingtime = 1;
+        public int|float $intercept = 2;
 		public bool $ballisticIntercept = true;
         public int $priority = 3; 
         
@@ -98,7 +98,7 @@ class BSGLtKineticEnergyWeapon extends Pulse{
 
 class BSGKineticEnergyWeapon extends Pulse{
 
-        public $name = "BSGKineticEnergyWeapon";
+        public ?string $name = "BSGKineticEnergyWeapon";
         public int|string|null $displayName = "Kinetic Energy Weapon";
         public ?string $iconPath = "starwars/swFighter4.png"; 		
 		
@@ -112,10 +112,10 @@ class BSGKineticEnergyWeapon extends Pulse{
 	protected int $useDie = 2; //die used for base number of hits
 //		public $rof = 3;
 		public int|float $grouping = 15;
-		public $maxpulses = 4;
+		public int|float $maxpulses = 4;
         
-        public $loadingtime = 1;
-        public $intercept = 2;
+        public int|float|null $loadingtime = 1;
+        public int|float $intercept = 2;
 		public bool $ballisticIntercept = true;
         public int $priority = 3; 
         
@@ -139,7 +139,7 @@ class BSGKineticEnergyWeapon extends Pulse{
 
 class BSGHvyKineticEnergyWeapon extends Pulse{
 
-        public $name = "BSGHvyKineticEnergyWeapon";
+        public ?string $name = "BSGHvyKineticEnergyWeapon";
         public int|string|null $displayName = "Heavy Kinetic Energy Weapon";
         public ?string $iconPath = "gatlingPulseCannon.png"; 		
 		
@@ -153,9 +153,9 @@ class BSGHvyKineticEnergyWeapon extends Pulse{
 	protected int $useDie = 1; //die used for base number of hits
 //		public $rof = 3;
 		public int|float $grouping = 20;
-		public $maxpulses = 3;
+		public int|float $maxpulses = 3;
         
-        public $loadingtime = 2;
+        public int|float|null $loadingtime = 2;
         public int $priority = 4; 
         
         public int|float $rangePenalty = 1;
@@ -179,7 +179,7 @@ class BSGHvyKineticEnergyWeapon extends Pulse{
 
 class BSGMarineAssault extends Weapon{
 
-        public $name = "BSGMarineAssault";
+        public ?string $name = "BSGMarineAssault";
         public int|string|null $displayName = "Marine Assault";
         public ?string $iconPath = "BSGMarines.png"; 		
 		
@@ -193,7 +193,7 @@ class BSGMarineAssault extends Weapon{
         public bool $uninterceptable = true;
 		public bool $exclusive = true;
 
-        public $loadingtime = 2;
+        public int|float|null $loadingtime = 2;
         public int $priority = 2; 
 
 		public function setSystemDataWindow(int|float|null $turn): void{
@@ -207,7 +207,7 @@ class BSGMarineAssault extends Weapon{
         
         public int|float $rangePenalty = 0;
         public $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
-        public $range = 0.1;
+        public int|float $range = 0.1;
         public int $calledShotMod = 0; //instead of usual -8
         
         public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
@@ -227,7 +227,7 @@ class BSGMarineAssault extends Weapon{
 
 class BSGCenturions extends Weapon{
 
-        public $name = "BSGCenturions";
+        public ?string $name = "BSGCenturions";
         public int|string|null $displayName = "Centurions";
         public ?string $iconPath = "BSGCenturions.png"; 		
 		
@@ -241,7 +241,7 @@ class BSGCenturions extends Weapon{
         public bool $uninterceptable = true;
 		public bool $exclusive = true;
 
-        public $loadingtime = 2;
+        public int|float|null $loadingtime = 2;
         public int $priority = 2; 
 
 		public function setSystemDataWindow(int|float|null $turn): void{
@@ -255,7 +255,7 @@ class BSGCenturions extends Weapon{
         
         public int|float $rangePenalty = 0;
         public $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
-        public $range = 0.1;
+        public int|float $range = 0.1;
         public int $calledShotMod = 0; //instead of usual -8
         
         public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
@@ -276,7 +276,7 @@ class BSGCenturions extends Weapon{
 
  class BSGFlakBattery extends Weapon{ 
 
-        public $name = "BSGFlakBattery";
+        public ?string $name = "BSGFlakBattery";
         public int|string|null $displayName = "Flak Battery";
 	    public  ?string $iconPath = "FlakCannon.png";
 
@@ -290,11 +290,11 @@ class BSGCenturions extends Weapon{
 //        public $animationWidth = 10;
 //        public $trailLength = 10;
 
-        public $range = 5;
+        public int|float $range = 5;
         public bool $freeintercept = true; //can intercept fire directed at different unit
         public bool $freeinterceptspecial = true; //has own custom routine for deciding whether third party interception is legal
-        public $intercept = 3;
-        public $loadingtime = 1;
+        public int|float $intercept = 3;
+        public int|float|null $loadingtime = 1;
 
 		public bool $canInterceptUninterceptable = true;
 
@@ -347,7 +347,7 @@ class BSGCenturions extends Weapon{
 	/* Belt Alliance Medium Blast Cannon used as template. Stats are very similar.
 	Primary difference is that this cannot target fighters, is larger, and uses
 	more power.*/
-        public $name = "BSGMainBattery";
+        public ?string $name = "BSGMainBattery";
         public int|string|null $displayName = "Main Battery";
 	    public ?string $iconPath = 'NexusHeavyAssaultCannon.png';
 		public string $animation = "trail";
@@ -360,10 +360,10 @@ class BSGCenturions extends Weapon{
 
         public int $priority = 6;
 		public int|float $grouping = 25; //+1/5
-        public $maxpulses = 6;
+        public int|float $maxpulses = 6;
 		protected int $useDie = 6; //die used for base number of hits
         
-        public $loadingtime = 3;
+        public int|float|null $loadingtime = 3;
         
         public int|float $rangePenalty = 0.33; //-1/3hex
         public $fireControl = array(null, 3, 4); // fighters, <mediums, <capitals 
@@ -400,7 +400,7 @@ class BSGCenturions extends Weapon{
 	/* Belt Alliance Medium Blast Cannon used as template. Stats are very similar.
 	Primary difference is that this cannot target fighters, is larger, and uses
 	more power.*/
-        public $name = "BSGMedBattery";
+        public ?string $name = "BSGMedBattery";
         public int|string|null $displayName = "Battery";
 	    public ?string $iconPath = 'NexusAssaultCannon.png';
 		public string $animation = "trail";
@@ -413,10 +413,10 @@ class BSGCenturions extends Weapon{
 
         public int $priority = 6;
 		public int|float $grouping = 25; //+1/5
-        public $maxpulses = 5;
+        public int|float $maxpulses = 5;
 		protected int $useDie = 5; //die used for base number of hits
         
-        public $loadingtime = 2;
+        public int|float|null $loadingtime = 2;
         
         public int|float $rangePenalty = 0.5; //-1/3hex
         public $fireControl = array(null, 2, 3); // fighters, <mediums, <capitals 
@@ -453,7 +453,7 @@ class BSGCenturions extends Weapon{
  class FlakArray2 extends InterceptorMkI{ 
         public array $trailColor = array(30, 170, 255);
 
-        public $name = "FlakArray2";
+        public ?string $name = "FlakArray2";
         public int|string|null $displayName = "Flak Array";
         public string $animation = "trail";
         public array $animationColor = array(255, 250, 230);
@@ -464,10 +464,10 @@ class BSGCenturions extends Weapon{
 	    public  ?string $iconPath = "FlakArray.png";
 
 		public $guns = 2;
-        public $intercept = 3;
+        public int|float $intercept = 3;
         public bool $freeintercept = true; //can intercept fire directed at different unit
         public bool $freeinterceptspecial = true; //has own custom routine for deciding whether third party interception is legal
-        public $loadingtime = 1;
+        public int|float|null $loadingtime = 1;
 
         public $output = 3;
 		public bool $canInterceptUninterceptable = true;
@@ -553,7 +553,7 @@ mode and can still intercept for friendly units.*/
 2. Option to switch to offensive-mode. Unlike the Flak Cannon, this can target all units.
 3. If nothing is done, it will follow automated, friendly intercept routines.*/
 
-        public $name = "FlakArray";
+        public ?string $name = "FlakArray";
         public int|string|null $displayName = "Flak Array";
 	    public  ?string $iconPath = "FlakArray.png";
 
@@ -571,15 +571,15 @@ mode and can still intercept for friendly units.*/
 		public array $doNotInterceptArray = array(1=>true, 2=>false);
 
 		public $guns = 2;
-        public $intercept = 3;
+        public int|float $intercept = 3;
         public bool $freeintercept = true; //can intercept fire directed at different unit
         public bool $freeinterceptspecial = true; //has own custom routine for deciding whether third party interception is legal
-        public $loadingtime = 1;
+        public int|float|null $loadingtime = 1;
 
 //        public $output = 3;
 		public bool $canInterceptUninterceptable = true;
 
-		public $range = 100; //let's put maximum range here, but generous one
+		public int|float $range = 100; //let's put maximum range here, but generous one
 	
         public array $loadingtimeArray = array(1=>1, 2=>1); //mode 1 should be the one with longest loading time
         public array $rangePenaltyArray = array(1=>0, 2=>2);
@@ -730,13 +730,13 @@ mode and can still intercept for friendly units.*/
 class SensorSpearFtr extends Weapon{
     /*Modified Abbai weapon - does no damage, but limits target's Sensors next turn.
 	Note, the range has been halved to -1/hex. */
-    public $name = "SensorSpearFtr";
+    public ?string $name = "SensorSpearFtr";
     public int|string|null $displayName = "DRADIS Jammer";
 	
     public int $priority = 10; //let's fire last, order not all that important here!
-    public $loadingtime = 2;
+    public int|float|null $loadingtime = 2;
     public int|float $rangePenalty = 1; //-1/ hex
-    public $intercept = 0;
+    public int|float $intercept = 0;
     public $fireControl = array(0, 0, 0);
 	
 	public string $damageType = "Standard"; //(first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
@@ -808,13 +808,13 @@ class SensorSpearFtr extends Weapon{
 class SensorSpikeFtr extends Weapon{
     /*Modified Abbai weapon - does no damage, but limits target's Sensors next turn.
 	Note, the range has been halved to -1/hex. */
-    public $name = "SensorSpikeFtr";
+    public ?string $name = "SensorSpikeFtr";
     public int|string|null $displayName = "DRADIS Jammer";
 	
     public int $priority = 10; //let's fire last, order not all that important here!
-    public $loadingtime = 2;
+    public int|float|null $loadingtime = 2;
     public int|float $rangePenalty = 1; //-1/ hex
-    public $intercept = 0;
+    public int|float $intercept = 0;
     public $fireControl = array(0, 0, 0);
 	
 	public string $damageType = "Standard"; //(first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
@@ -886,13 +886,13 @@ class SensorSpikeFtr extends Weapon{
 class CommJammerFtr extends Weapon{
     /*Abbai weapon - does no damage, but limits target's Initiative  next turn
     */
-    public $name = "CommJammerFtr";
+    public ?string $name = "CommJammerFtr";
     public int|string|null $displayName = "Comm Jammer";
 	
     public int $priority = 10; //let's fire last, order not all that important here!
-    public $loadingtime = 3;
+    public int|float|null $loadingtime = 3;
     public int|float $rangePenalty = 1; //-1/hex
-    public $intercept = 0;
+    public int|float $intercept = 0;
     public $fireControl = array(0, 2, 2);
     public bool $exclusive = true;
 	
@@ -972,14 +972,14 @@ class BSGMedScattergun extends Pulse{
 	
 	//for Pulse mode
 	public int|float $grouping = 2500; //NO GROUPING BONUS
-	public $maxpulses = 2;	
+	public int|float $maxpulses = 2;	
 	protected int $useDie = 3; //die used for base number of hits
  
     public string $damageType = "Pulse"; 
     public string $weaponClass = "Particle";
    
 	//animation for fighter laser - bigger guns need to change size and speed attributes :)
-	public $name = "BSGMedScattergun";
+	public ?string $name = "BSGMedScattergun";
 	public int|string|null $displayName = "Medium Scattergun";
 	public string $animation = "trail";
 	public array $animationColor = array(30, 170, 255);
@@ -988,7 +988,7 @@ class BSGMedScattergun extends Pulse{
 	public int|float $animationWidth = 2;
 	public int $trailLength = 10;
 	
-	public $intercept = 2;
+	public int|float $intercept = 2;
 	
 	public int|float $rangePenalty = 2;
 	
@@ -1025,12 +1025,12 @@ class BSGMedScattergun extends Pulse{
 
 
 class FlakBlast extends Weapon{
-        public $name = "FlakBlast";
+        public ?string $name = "FlakBlast";
         public int|string|null $displayName = "Flak Blast";
 		public ?string $iconPath = "PlasmaWeb.png";
 		
-		public $range = 5;
-		public $loadingtime = 1;
+		public int|float $range = 5;
+		public int|float|null $loadingtime = 1;
 //		public $hextarget = true;
 		
 		public bool $flashDamage = true;
@@ -1123,7 +1123,7 @@ class FlakBlast extends Weapon{
 //fighter weapon with variable firing arc
 class BSGLtKineticEnergyWeaponVA extends Pulse{
 
-        public $name = "BSGLtKineticEnergyWeaponVA";
+        public ?string $name = "BSGLtKineticEnergyWeaponVA";
         public int|string|null $displayName = "Light Kinetic Energy Weapon";
         public ?string $iconPath = "starwars/swFighter2.png"; 		
 		
@@ -1138,10 +1138,10 @@ class BSGLtKineticEnergyWeaponVA extends Pulse{
 
 	protected int $useDie = 2; //die used for base number of hits
 		public int|float $grouping = 25;
-		public $maxpulses = 2;
+		public int|float $maxpulses = 2;
         
-        public $loadingtime = 1;
-        public $intercept = 2;
+        public int|float|null $loadingtime = 1;
+        public int|float $intercept = 2;
 		public bool $ballisticIntercept = true; //can intercept ballistic weapons only
         public int $priority = 3; 
 		private $damagebonus = 0; 
@@ -1202,7 +1202,7 @@ class BSGLtKineticEnergyWeaponVA extends Pulse{
 //fighter weapon with variable firing arc
 class BSGHypergunVA extends Pulse{
 
-        public $name = "BSGHypergunVA";
+        public ?string $name = "BSGHypergunVA";
         public int|string|null $displayName = "Hypergun";
         public ?string $iconPath = "starwars/swFighter4.png"; 		
 		
@@ -1217,10 +1217,10 @@ class BSGHypergunVA extends Pulse{
 
 	protected int $useDie = 2; //die used for base number of hits
 		public int|float $grouping = 15;
-		public $maxpulses = 5;
+		public int|float $maxpulses = 5;
         
-        public $loadingtime = 1;
-        public $intercept = 2;
+        public int|float|null $loadingtime = 1;
+        public int|float $intercept = 2;
 		public bool $ballisticIntercept = true; //can intercept ballistic weapons only
         public int $priority = 5; 
 		private $damagebonus = 0; 
@@ -1280,12 +1280,12 @@ class BSGHypergunVA extends Pulse{
 
     class LtGuidedMissile extends Torpedo{
     
-        public $name = "LtGuidedMissile";
+        public ?string $name = "LtGuidedMissile";
         public int|string|null $displayName = "Light Guided Missile";
         public ?string $iconPath = "NexusSmallEarlyRocket.png"; 		
 
-        public $range = 10;
-        public $loadingtime = 1;
+        public int|float $range = 10;
+        public int|float|null $loadingtime = 1;
         
         public $fireControl = array(3, 1, 0); // fighters, <mediums, <capitals 
         
@@ -1308,12 +1308,12 @@ class BSGHypergunVA extends Pulse{
 
     class MedGuidedMissile extends Torpedo{
     
-        public $name = "MedGuidedMissile";
+        public ?string $name = "MedGuidedMissile";
         public int|string|null $displayName = "Medium Guided Missile";
         public ?string $iconPath = "NexusEarlyRocket.png"; 		
 
-        public $range = 30;
-        public $loadingtime = 2;
+        public int|float $range = 30;
+        public int|float|null $loadingtime = 2;
         
         public $fireControl = array(1, 2, 2); // fighters, <mediums, <capitals 
         
@@ -1337,12 +1337,12 @@ class BSGHypergunVA extends Pulse{
 
     class HvyGuidedMissile extends Torpedo{
     
-        public $name = "HvyGuidedMissile";
+        public ?string $name = "HvyGuidedMissile";
         public int|string|null $displayName = "Heavy Guided Missile";
         public ?string $iconPath = "NexusLargeEarlyRocket.png"; 		
 
-        public $range = 50;
-        public $loadingtime = 3;
+        public int|float $range = 50;
+        public int|float|null $loadingtime = 3;
         
         public $fireControl = array(-4, 1, 3); // fighters, <mediums, <capitals 
         
@@ -1371,11 +1371,11 @@ class BSGHypergunVA extends Pulse{
 
     class LtGuidedMissileS extends Torpedo{
     
-        public $name = "LtGuidedMissileS";
+        public ?string $name = "LtGuidedMissileS";
         public int|string|null $displayName = "Special Light Guided Missile";
         public ?string $iconPath = "NexusSmallEarlyRocket.png"; 		
 
-        public $range = 10;
+        public int|float $range = 10;
         public array $loadingtimeArray = array(1=>1, 2=>1, 3=>1);
         
         public array $fireControlArray = array(1=>array(3, 1, 0), 2=>array(3, 1, 0), 3=>array(3, 1, 0)); // fighters, <mediums, <capitals
@@ -1513,11 +1513,11 @@ class BSGHypergunVA extends Pulse{
 
     class MedGuidedMissileS extends Torpedo{
     
-        public $name = "MedGuidedMissileS";
+        public ?string $name = "MedGuidedMissileS";
         public int|string|null $displayName = "Special Medium Guided Missile";
         public ?string $iconPath = "NexusEarlyRocket.png"; 		
 
-        public $range = 30;
+        public int|float $range = 30;
 //        public $loadingtime = 2;
         public array $loadingtimeArray = array(1=>2, 2=>2, 3=>2);
 //        public $loadingtimeArray = array(1=>2, 2=>2);
@@ -1685,11 +1685,11 @@ class BSGHypergunVA extends Pulse{
 
     class HvyGuidedMissileS extends Torpedo{
     
-        public $name = "HvyGuidedMissileS";
+        public ?string $name = "HvyGuidedMissileS";
         public int|string|null $displayName = "Special Heavy Guided Missile";
         public ?string $iconPath = "NexusLargeEarlyRocket.png"; 		
 
-        public $range = 50;
+        public int|float $range = 50;
         public array $loadingtimeArray = array(1=>3, 2=>3, 3=>3);
         
         public array $fireControlArray = array(1=>array(-4, 1, 3), 2=>array(-4, 1, 3), 3=>array(-4, 1, 3)); // fighters, <mediums, <capitals
@@ -1865,7 +1865,7 @@ class BSGHypergunVA extends Pulse{
 
     class EMMissile extends Torpedo{
 
-        public $name = "EMMissile";
+        public ?string $name = "EMMissile";
         public int|string|null $displayName = "EM Missile";
         public ?string $iconPath = "EWEMTorpedo.png";
 
@@ -1890,7 +1890,7 @@ class BSGHypergunVA extends Pulse{
         }
 
 		public array $loadingtimeArray = array(1=>1, 2=>1, 3=>1);
-		public $rangeArray = array(1=>30, 2=>30, 3=>30);
+		public array $rangeArray = array(1=>30, 2=>30, 3=>30);
 		public array $distanceRangeArray = array(1=>60, 2=>60, 3=>60);
 		public array $damageTypeArray = array(1=>'Standard', 2=>'Standard', 3=>'Standard');
 		public array $fireControlArray = array(1=>array(3, 3, 3), 2=>array(3, 3, 3), 3=>array(3, 3, 3));
