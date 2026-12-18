@@ -1034,7 +1034,7 @@ class Shield extends ShipSystem implements DefensiveSystem{
        sits on the per-shot damage path of every game in the database. Do NOT make it unconditional.
        ⚠️ Computed per shot and never stored: no DamageEntry, so the pool regenerates from its real
        remaining health and reads at full strength against every fleet that has not adapted. */
-    protected function getCapacityAgainstShooter(int|float $capacity, BaseShip $shooter): int|float{
+    protected function getCapacityAgainstShooter(int|float $capacity, ?BaseShip $shooter): int|float{
         if (!TacGamedata::$cpdAdaptationPresent) return $capacity;
         return CpdScanRegistry::applyToCapacity($capacity, $this->getUnit(), $shooter);
     }

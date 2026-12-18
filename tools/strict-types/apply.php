@@ -75,6 +75,9 @@ const ST_SKIP = [
     'baseship::dogethitsectionpos' => [0], // smoke batch 20: an AoE shot at a flight passes an OffsetCoordinate (Fighter::getArmourBase), never in the evidence; typed by hand
     'weaponloading::__construct' => [0], // smoke batch 19: getTurnsloaded() null in real games, never in the evidence; typed by hand (a strip leaves it untyped)
     'rammingattack::getterrainhexesat' => [2],
+    'shield::getcapacityagainstshooter' => [1], // touch tests batch 21: TrekShieldProjection(Kelly) pass a null shooter; ?BaseShip by hand
+    'movement::rowfield' => [0], // touch tests batch 21: MoveLock::sameOrder passes an array row (the body has an is_array branch); by hand
+    'shipsystem::setdamages' => [0], 'dualweapon::setdamages' => [0], 'duoweapon::setdamages' => [0], // dead method, array of DamageEntry by hand
     'ammomagazine::$remainingammo' => true,
     'damageentry::$turn' => true, 'fireorder::$turn' => true, 'individualnote::$turn' => true, // batch 14: typed, ~200 int|string|null
                                                                                              // params reading ->turn read float

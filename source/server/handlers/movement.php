@@ -334,7 +334,7 @@
         }
 
         /* One field of a row of any of the three shapes. */
-        public static function rowField(MovementOrder $move, string $field){
+        public static function rowField(MovementOrder|array $move, string $field){
             if (is_array($move)) return $move[$field] ?? null;
             if (is_object($move)) return $move->$field ?? null;
             return null;

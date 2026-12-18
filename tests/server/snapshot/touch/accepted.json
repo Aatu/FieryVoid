@@ -52,5 +52,11 @@
    "e": "TypeError: strpos(): Argument #1 ($haystack) must be of type string, int given"
   },
   "why": "made-up $noteValue 1; note values are strings (strict file: strpos(int) throws)"
+ },
+ "model/weapons/ammo.php LightBallisticTorpedo::getDamage": {
+  "entry": {
+   "game": "TypeError: LightBallisticTorpedo::__construct(): Argument #3 ($fireControl) must be of type array, int given"
+  },
+  "why": "made-up receiver: the test builds the torpedo with fireControl 1; the only real caller (missile.php:599) passes the launcher's fireControl array"
  }
 }

@@ -501,3 +501,16 @@ Where the value comes from, as far as the callers show; not fixed. The int|strin
 - Smoke round (48 games, 992000+): 1 typing error, not from the rename: BaseShip::doGetHitSectionPos($pos) `array` got an
   OffsetCoordinate (an AoE shot at a flight: AoE::AOEdamage -> Fighter::getArmourBase). Now `array|OffsetCoordinate`
   (as getBearingOnPos, which it passes it to) and on ST_SKIP. Second round (48 games, 992048+): 0 errors.
+
+## Batch 21 (touch tests merged)
+
+- Touch tests (tests/server/snapshot/touch.php) merged. Their snapshots were re-recorded from the current base tree
+  (c2eec12eb, which has the Ammo rename): with Ammo's int `$damage` gone, 14 Ammo targets that used to throw
+  ("foreach() argument must be of type array|object, int given") now run, on both trees.
+- Typing regressions the touch tests found, fixed by hand and put on ST_SKIP:
+  - `Shield::getCapacityAgainstShooter` `$shooter` is now `?BaseShip` (TrekShieldProjection and the Kelly variant pass their null default).
+  - `Movement::rowField` `$move` is now `MovementOrder|array` (MoveLock::sameOrder passes an array row; the body has an is_array branch).
+  - `setDamages(array $damages)` on ShipSystem, dualWeapon and duoWeapon: a dead method that blocked `ShipSystem::$damage`.
+- Accepted (made-up argument): LightBallisticTorpedo built with fireControl 1; the real caller passes an array.
+- Original bug, not changed: `dualWeapon::setDamages` and `duoWeapon::setDamages` pass the undefined `$damage`
+  instead of `$damages` to the sub-weapons. Nothing calls them.

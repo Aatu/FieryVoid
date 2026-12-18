@@ -1323,7 +1323,7 @@ public function setParentFighter(ShipSystem $fighter): void {
         $this->damage[] = $damage;
     }
     
-    public function setDamages($damages): void{
+    public function setDamages(array $damages): void{
         $this->damage = $damages;
     }
     
