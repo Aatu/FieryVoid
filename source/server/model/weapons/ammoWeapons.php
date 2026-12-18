@@ -441,12 +441,12 @@ class AmmoTemplateDirectWeapons{
 
     
     //Adding Pulse functions
-    protected function getPulses($turn)
+    protected function getPulses($turn): int
         {
             return 0;
         }//endof function getPulses
 	
-    protected function getExtraPulses($needed, $rolled)
+    protected function getExtraPulses($needed, $rolled): int|float
         {
             return 0;
         }//endof function getExtraPulses
@@ -488,7 +488,7 @@ class AmmoHShellBasic extends AmmoTemplateDirectWeapons{
         return Dice::d(10, 5)+7; 
     }		
 	
-	function getPrice($unit) //some ammo might have different price depending on unit being fitted!
+	function getPrice($unit): int //some ammo might have different price depending on unit being fitted!
 	{
 		return $this->enhancementPrice;
 	} 
@@ -523,7 +523,7 @@ class AmmoMShellBasic extends AmmoTemplateDirectWeapons{
         return Dice::d(10, 3)+3; 
     }		
 	
-	function getPrice($unit) //some ammo might have different price depending on unit being fitted!
+	function getPrice($unit): int //some ammo might have different price depending on unit being fitted!
 	{
 		return $this->enhancementPrice;
 	} 
@@ -558,7 +558,7 @@ class AmmoLShellBasic extends AmmoTemplateDirectWeapons{
         return Dice::d(10, 1)+5; 
     }		
 	
-	function getPrice($unit) //some ammo might have different price depending on unit being fitted!
+	function getPrice($unit): int //some ammo might have different price depending on unit being fitted!
 	{
 		return $this->enhancementPrice;
 	} 
@@ -588,7 +588,7 @@ class AmmoHShellFlash extends AmmoTemplateDirectWeapons{
 	
     function __construct(){}
 	
-    public function getDamage($fireOrder) //actual function to be called, as with weapon!
+    public function getDamage($fireOrder): int|float //actual function to be called, as with weapon!
     {
         return Dice::d(10, 5)+7; 
     }		
@@ -623,7 +623,7 @@ class AmmoMShellFlash extends AmmoTemplateDirectWeapons{
 	
     function __construct(){}
 	
-    public function getDamage($fireOrder) //actual function to be called, as with weapon!
+    public function getDamage($fireOrder): int|float //actual function to be called, as with weapon!
     {
         return Dice::d(10, 3)+3; 
     }		
@@ -658,7 +658,7 @@ class AmmoLShellFlash extends AmmoTemplateDirectWeapons{
 	
     function __construct(){}
 	
-    public function getDamage($fireOrder) //actual function to be called, as with weapon!
+    public function getDamage($fireOrder): int|float //actual function to be called, as with weapon!
     {
         return Dice::d(10, 1)+5; 
     }		
@@ -697,7 +697,7 @@ class AmmoHShellScatter extends AmmoTemplateDirectWeapons{
 	
     function __construct(){}
 	
-    public function getDamage($fireOrder) //actual function to be called, as with weapon!
+    public function getDamage($fireOrder): int|float //actual function to be called, as with weapon!
     {
         return Dice::d(10, 5)+7; 
     }		
@@ -708,12 +708,12 @@ class AmmoHShellScatter extends AmmoTemplateDirectWeapons{
 	} 
 	    
     //Adding Pulse functions
-    protected function getPulses($turn)
+    protected function getPulses($turn): int
     {
         return 1;
     }//endof function getPulses
 	
-    protected function getExtraPulses($needed, $rolled)
+    protected function getExtraPulses($needed, $rolled): int|float
     {
         return floor(($needed - $rolled) / ($this->grouping));
     }
@@ -755,7 +755,7 @@ class AmmoMShellScatter extends AmmoTemplateDirectWeapons{
 	
     function __construct(){}
 	
-    public function getDamage($fireOrder) //actual function to be called, as with weapon!
+    public function getDamage($fireOrder): int|float //actual function to be called, as with weapon!
     {
         return Dice::d(10, 3)+3; 
     }		
@@ -766,12 +766,12 @@ class AmmoMShellScatter extends AmmoTemplateDirectWeapons{
 	} 
 	    
     //Adding Pulse functions
-    protected function getPulses($turn)
+    protected function getPulses($turn): int
     {
         return 1;
     }//endof function getPulses
 	
-    protected function getExtraPulses($needed, $rolled)
+    protected function getExtraPulses($needed, $rolled): int|float
     {
         return floor(($needed - $rolled) / ($this->grouping));
     }
@@ -813,7 +813,7 @@ class AmmoLShellScatter extends AmmoTemplateDirectWeapons{
 	
     function __construct(){}
 	
-    public function getDamage($fireOrder) //actual function to be called, as with weapon!
+    public function getDamage($fireOrder): int|float //actual function to be called, as with weapon!
     {
         return Dice::d(10, 1)+5; 
     }		
@@ -824,12 +824,12 @@ class AmmoLShellScatter extends AmmoTemplateDirectWeapons{
 	} 
 	    
     //Adding Pulse functions
-    protected function getPulses($turn)
+    protected function getPulses($turn): int
     {
         return 1;
     }//endof function getPulses
 	
-    protected function getExtraPulses($needed, $rolled)
+    protected function getExtraPulses($needed, $rolled): int|float
     {
         return floor(($needed - $rolled) / ($this->grouping));
     }
@@ -868,7 +868,7 @@ class AmmoHShellHeavy extends AmmoTemplateDirectWeapons{
 	
     function __construct(){}
 	
-    public function getDamage($fireOrder) //actual function to be called, as with weapon!
+    public function getDamage($fireOrder): int|float //actual function to be called, as with weapon!
     {
         return Dice::d(10, 5)+ 22; 
     }		
@@ -903,7 +903,7 @@ class AmmoMShellHeavy extends AmmoTemplateDirectWeapons{
 	
     function __construct(){}
 	
-    public function getDamage($fireOrder) //actual function to be called, as with weapon!
+    public function getDamage($fireOrder): int|float //actual function to be called, as with weapon!
     {
         return Dice::d(10, 3)+13; 
     }		
@@ -938,7 +938,7 @@ class AmmoLShellHeavy extends AmmoTemplateDirectWeapons{
 	
     function __construct(){}
 	
-    public function getDamage($fireOrder) //actual function to be called, as with weapon!
+    public function getDamage($fireOrder): int|float //actual function to be called, as with weapon!
     {
         return Dice::d(10, 1)+10; 
     }		
@@ -973,7 +973,7 @@ class AmmoHShellLRange extends AmmoTemplateDirectWeapons{
 	
     function __construct(){}
 	
-    public function getDamage($fireOrder) //actual function to be called, as with weapon!
+    public function getDamage($fireOrder): int|float //actual function to be called, as with weapon!
     {
         return Dice::d(10, 3)+3; 
     }		
@@ -1008,7 +1008,7 @@ class AmmoMShellLRange extends AmmoTemplateDirectWeapons{
 	
     function __construct(){}
 	
-    public function getDamage($fireOrder) //actual function to be called, as with weapon!
+    public function getDamage($fireOrder): int|float //actual function to be called, as with weapon!
     {
         return Dice::d(10, 1)+5; 
     }		
@@ -1043,7 +1043,7 @@ class AmmoHShellULRange extends AmmoTemplateDirectWeapons{
 	
     function __construct(){}
 	
-    public function getDamage($fireOrder) //actual function to be called, as with weapon!
+    public function getDamage($fireOrder): int|float //actual function to be called, as with weapon!
     {
         return Dice::d(10, 1)+5; 
     }		

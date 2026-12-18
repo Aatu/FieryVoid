@@ -121,7 +121,7 @@ class FighterMissions
 	}
 
 	//What the flight had SELECTED before $turn - the yardstick for "is this pick a change?": array('m', 'k')
-	public static function selectedBefore($flight, $turn){
+	public static function selectedBefore($flight, $turn): array{
 		$e = self::latest($flight, $turn, true);
 		return ($e === null) ? array('m' => 'NONE', 'k' => 0) : array('m' => $e['m'], 'k' => $e['k']);
 	}
@@ -169,7 +169,7 @@ class FighterMissions
 	/* InitialOrdersGamePhase::process: what the POST asked for ($claim = array('m' => id, 'k' => key ship id), raw),
 	   checked against the RELOADED flight - the POST-side copy has no notes (arch_post_side_ship_reconstruction) - and
 	   written as one note when it is a real change. true = written. */
-	public static function saveClaim($flight, $claim, $gamedata){
+	public static function saveClaim($flight, $claim, $gamedata): bool{
 		if (!($flight instanceof FighterFlight) || !is_array($claim)) return false;
 		$turn = (int)$gamedata->turn;
 		if ($flight->userid != $gamedata->forPlayer) return false;
@@ -271,7 +271,7 @@ class FighterMissions
 
 	/* Defensive Intercept - the flight may intercept ballistics aimed at a friendly ship in its hex (Firing::
 	   isLegalIntercept). ⚠️ MIRROR PAIR with fighterMissions.isDefensiveIntercept, in canInterceptBallistic. */
-	public static function isDefensiveIntercept($flight, $turn){
+	public static function isDefensiveIntercept($flight, $turn): bool{
 		if (!TacGamedata::$fighterMissionsPresent || !($flight instanceof FighterFlight)) return false;
 		$state = self::missionOn($flight, $turn);
 		return $state['m'] === 'DEFINT';

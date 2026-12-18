@@ -59,10 +59,10 @@ class SatyraShield extends Shield implements DefensiveSystem{
 		$this->damagePenalty = $this->getOutput();
     }
 	
-    public function getDefensiveHitChangeMod($target, $shooter, $pos, $turn, $weapon){ //no defensive hit chance change
+    public function getDefensiveHitChangeMod($target, $shooter, $pos, $turn, $weapon): int{ //no defensive hit chance change
             return 0;
     }
-    private function checkIsFighterUnderShield($target, $shooter, $weapon){ //no flying under SW shield
+    private function checkIsFighterUnderShield($target, $shooter, $weapon): bool{ //no flying under SW shield
         return false;
     }
 	
@@ -118,7 +118,7 @@ class TestGun extends Weapon{
             $this->data["Special"] = "Laser";
         }
 
-        public function getDamage($fireOrder){ return 10;   }
+        public function getDamage($fireOrder): int{ return 10;   }
         public function setMinDamage(): void{     $this->minDamage = 10 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 10 ;      }
 }// endof TestGun
@@ -160,7 +160,7 @@ class TestGun2 extends Weapon{
             $this->data["Special"] = "Electromagnetic";
         }
 
-        public function getDamage($fireOrder){ return 10;   }
+        public function getDamage($fireOrder): int{ return 10;   }
         public function setMinDamage(): void{     $this->minDamage = 10 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 10 ;      }
 }// endof TestGun2
@@ -444,7 +444,7 @@ class AncientMatterGun extends Matter{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 		
-    	public function getDamage($fireOrder){        return 10;   }
+    	public function getDamage($fireOrder): int{        return 10;   }
         public function setMinDamage(): void{     $this->minDamage = 10 /*- $this->dp*/;      }
         public function setMaxDamage(): void{     $this->maxDamage = 10 /*- $this->dp*/;      }
 
@@ -473,7 +473,7 @@ class AncientPlasmaGun extends Plasma{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 		
-    	public function getDamage($fireOrder){        return 10;   }
+    	public function getDamage($fireOrder): int{        return 10;   }
         public function setMinDamage(): void{     $this->minDamage = 10 /*- $this->dp*/;      }
         public function setMaxDamage(): void{     $this->maxDamage = 10 /*- $this->dp*/;      }
 
@@ -503,7 +503,7 @@ class AncientParticleGun extends Particle{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 		
-    	public function getDamage($fireOrder){        return 10;   }
+    	public function getDamage($fireOrder): int{        return 10;   }
         public function setMinDamage(): void{     $this->minDamage = 10 /*- $this->dp*/;      }
         public function setMaxDamage(): void{     $this->maxDamage = 10 /*- $this->dp*/;      }
 
@@ -533,7 +533,7 @@ class AncientParticleCannon extends Particle{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 		
-    	public function getDamage($fireOrder){        return 30;   }
+    	public function getDamage($fireOrder): int{        return 30;   }
         public function setMinDamage(): void{     $this->minDamage = 30 /*- $this->dp*/;      }
         public function setMaxDamage(): void{     $this->maxDamage = 30 /*- $this->dp*/;      }
 
@@ -564,7 +564,7 @@ class AncientAntimatter extends Weapon{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 		
-    	public function getDamage($fireOrder){        return 40;   }
+    	public function getDamage($fireOrder): int{        return 40;   }
         public function setMinDamage(): void{     $this->minDamage = 40 /*- $this->dp*/;      }
         public function setMaxDamage(): void{     $this->maxDamage = 40 /*- $this->dp*/;      }
 
@@ -601,7 +601,7 @@ class AncientAntimatter extends Weapon{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-        public function getDamage($fireOrder){        return 10;   }
+        public function getDamage($fireOrder): int{        return 10;   }
         public function setMinDamage(): void{     $this->minDamage = 10; /*- $this->dp;*/      }
         public function setMaxDamage(): void{     $this->maxDamage = 10 ;/*- $this->dp;*/      }
     
@@ -729,7 +729,7 @@ class AncientBurstBeam extends Weapon{
 		parent::onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder);        
 	}		
 		
-	public function getDamage($fireOrder){        return 0;   }
+	public function getDamage($fireOrder): int{        return 0;   }
 	public function setMinDamage(): void{     $this->minDamage = 0;      }
 	public function setMaxDamage(): void{     $this->maxDamage = 0;      }
 }//endof class BurstBeam
@@ -812,7 +812,7 @@ class AncientBurstBeam extends Weapon{
             }
         }       
 
-        public function getDamage($fireOrder){        return 20;   }
+        public function getDamage($fireOrder): int{        return 20;   }
         public function setMinDamage(): void{     $this->minDamage = 20;      }
         public function setMaxDamage(): void{     $this->maxDamage = 20;      }
     } //endof class MolecularDisruptor
@@ -936,7 +936,7 @@ class AncientShockCannon extends Weapon{
             parent::onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder);
 	}//endof function onDamagedSystem
 
-	public function getDamage($fireOrder){        return 10;   }
+	public function getDamage($fireOrder): int{        return 10;   }
 	public function setMinDamage(): void{     $this->minDamage = 10 /*- $this->dp*/;      }
 	public function setMaxDamage(): void{     $this->maxDamage = 10 /*- $this->dp*/;      }
 }//endof class ShockCannon
@@ -1152,7 +1152,7 @@ class AncientPlasmaArc extends PlasmaStream {
         }//endof onIndividualNotesLoaded               
 
         //Called from core firing routines to check if any armour should be bypassed by a sustained shot.
-        public function getsustainedSystemsHit()
+        public function getsustainedSystemsHit(): ?array
         {
             if(!empty($this->sustainedSystemsHit) && is_array($this->sustainedSystemsHit)){
                 return $this->sustainedSystemsHit; 
@@ -1179,11 +1179,11 @@ class AncientPlasmaArc extends PlasmaStream {
 			return $strippedSystem;
 		}    
 
-        public function isOverloadingOnTurn($turn = null){
+        public function isOverloadingOnTurn($turn = null): bool{
             return true;
         }  
 
-        public function getDamage($fireOrder){ return 30 ;  }
+        public function getDamage($fireOrder): int{ return 30 ;  }
         public function setMinDamage(): void{     $this->minDamage = 30 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 30 ;      }
 

@@ -419,7 +419,7 @@ class ShipMover
 
     /* Let a thruster carry up to $points over its rating from now on (0 = never, the default), within
        the page's own ceiling of twice the rating. Returns the mover. */
-    public function allowOverthrust($points)
+    public function allowOverthrust($points): ShipMover
     {
         $this->overthrust = max(0, (int)$points);
         return $this;
@@ -901,7 +901,7 @@ class ShipMover
 
     /* For the harness: the plotted rows as this class holds them, each paid row with the thrusters
        it was paid through in the order the points were placed ('clicks'). */
-    public function plotted()
+    public function plotted(): array
     {
         return array_slice($this->rows, $this->loadedCount);
     }
@@ -2724,7 +2724,7 @@ class ShipMover
         return $verdict;
     }
 
-    private static function refusal(array $verdict, $index, $why)
+    private static function refusal(array $verdict, $index, $why): array
     {
         $verdict['refused'] = (int)$index;
         $verdict['reason'] = (string)$why;
@@ -2751,7 +2751,7 @@ class ShipMover
         }
     }
 
-    private static function sameGeometry(array $a, array $b)
+    private static function sameGeometry(array $a, array $b): bool
     {
         if ($a['type'] !== $b['type']) return false;
         foreach (array('q', 'r', 'speed', 'heading', 'facing') as $field) if ((int)$a[$field] !== (int)$b[$field]) return false;
@@ -3005,7 +3005,7 @@ class ShipMover
 
     /* doJink for a SHIP (canJink): a hull with a jinking limit, a level at a time up to it, its pivot cost a level (times the nebula's
        multiplier) through the thrust panel. */
-    private function shipJink()
+    private function shipJink(): bool
     {
         if ($this->flight || $this->hasJumpedOut() || $this->extendedForbids('jink')) return false;
         $limit = (int)($this->ship->jinkinglimit ?? 0);
@@ -3018,7 +3018,7 @@ class ShipMover
 
     /* canHalfPhase / doHalfPhase: a hull with halfPhaseThrust, once a turn, the thrust for it left, its phase drive ('jumpEngine')
        undamaged and powered, two undamaged BioThrusters; the whole cost through the main thrusters, nothing else changed. */
-    private function halfPhase()
+    private function halfPhase(): bool
     {
         $cost = (int)($this->ship->halfPhaseThrust ?? 0);
         if ($cost <= 0 || $this->hasJumpedOut() || $this->extendedForbids('halfPhase')) return false;
@@ -3036,7 +3036,7 @@ class ShipMover
 
     /* canTurnIntoPivot / doIntoPivotTurn: a ship out of alignment, its turn delay met, the turn's price in thrust, turning its heading
        onto its facing (or the reverse of it, flying backwards) - a turn row with value 'turnIntoPivot', priced as any turn. */
-    private function turnIntoPivot($right)
+    private function turnIntoPivot($right): bool
     {
         if ($this->flight || $this->hasJumpedOut() || $this->extendedForbids($right ? 'turnright' : 'turnleft')) return false;
         if ($this->maneuverBlocked) return false; //M1/M14 Task 7: isManeuverBlockedByAttachment
@@ -3057,7 +3057,7 @@ class ShipMover
 
     /* canEmergencyRoll / doEmergencyRoll: a ship (not an OSAT) that is pivoting and not gravitic, the roll rules (one a turn unless
        agile; a roll carried over may always be stopped), its roll cost - a roll row with value 'emergencyRoll'. */
-    private function emergencyRoll()
+    private function emergencyRoll(): bool
     {
         if ($this->flight || !empty($this->ship->osat) || $this->hasJumpedOut() || $this->extendedForbids('roll')) return false;
         if ($this->maneuverBlocked) return false; //M1/M14 Task 7: isManeuverBlockedByAttachment
@@ -3075,7 +3075,7 @@ class ShipMover
 
     /* canGraviticTurn / doGraviticTurn: a GRAVITIC FLIGHT out of alignment (or flying backwards) may turn with its facing kept off its
        heading - both step together (doNormalTurn(ship, right, true)); every other gate and the cost are an ordinary turn's (canTurn). */
-    private function graviticFlightTurn($right)
+    private function graviticFlightTurn($right): bool
     {
         if (!$this->flight || !$this->gravitic) return false;
         if ($this->maneuverBlocked) return false; //M1/M14 Task 7: isManeuverBlockedByAttachment
@@ -3085,7 +3085,7 @@ class ShipMover
 
     /* A jump-out row while judging: its vortex and entry are Movement::validateJumpOutSubmission's (it runs first); here only that
        nothing comes after it, it changes nothing, and it is not given while an owed extended turn waits. */
-    private function judgedJumpOut()
+    private function judgedJumpOut(): bool
     {
         if ($this->hasJumpedOut() || $this->extendedForbids(self::JUMP_OUT)) return false;
         $last = $this->rows[count($this->rows) - 1];

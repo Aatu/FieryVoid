@@ -178,7 +178,7 @@ class JumpDecider
     }
 
     //Has the ship a DEW row of this turn already (an EW decision made before this one)?
-    private static function hasDew($ship, $turn)
+    private static function hasDew($ship, $turn): bool
     {
         foreach ($ship->EW as $entry) {
             if ((int)$entry->turn === (int)$turn && $entry->type === 'DEW') return true;
@@ -229,7 +229,7 @@ class JumpDecider
 
     /* Where to declare: the plan of this turn ShipDecider scores best among those ending where a jump point may be declared from
        here (legalSite), entered through the hex side its mouth will face. array('hex', 'facing', 'rows'), or null when none can. */
-    private static function site(AIView $view, $ship, JumpEngine $engine, Hazards $hazards)
+    private static function site(AIView $view, $ship, JumpEngine $engine, Hazards $hazards): ?array
     {
         $mover = ShipMover::forShip($ship, $view->gamedata);
         if ($mover === null) return null;
@@ -266,7 +266,7 @@ class JumpDecider
     /* May $ship declare a jump point on $hex with its mouth facing $facing now? The page's tests (weaponManager.targetHex: the drive's
        range, line of sight; getVortexHexBlock) and the server's own (Firing::getVortexDeclarationBlock - the authority: no terrain, no
        Enormous unit, the drive charged, holding nothing, one declaration a ship), asked on a throwaway order. */
-    public static function legalSite(AIView $view, $ship, JumpEngine $engine, OffsetCoordinate $hex, $facing)
+    public static function legalSite(AIView $view, $ship, JumpEngine $engine, OffsetCoordinate $hex, $facing): bool
     {
         $from = $ship->getHexPos();
         if ($from->distanceTo($hex) > (int)$engine->range) return false;
@@ -282,7 +282,7 @@ class JumpDecider
     }
 
     //The damage class the page stamps on the declaration: the weapon's type, lower case ('jumppoint').
-    private static function damageClass(JumpEngine $engine)
+    private static function damageClass(JumpEngine $engine): string
     {
         return strtolower((string)$engine->weaponClass);
     }

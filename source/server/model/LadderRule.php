@@ -8,7 +8,7 @@ class LadderRule implements JsonSerializable {
         $this->isEnabled = $isEnabled;        
     }
 
-    public function getRuleName() {
+    public function getRuleName(): string {
         return 'ladder';
     }
 

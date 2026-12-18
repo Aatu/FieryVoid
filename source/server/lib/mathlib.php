@@ -208,7 +208,7 @@ class Mathlib{
         return array("x"=>$x, "y"=>$y);
     }
     
-    public static function getHexToDirection($d, $x, $y){
+    public static function getHexToDirection($d, $x, $y): array{
 
         throw new Exception("Update to offset cordinates");
         $pos = self::hexCoToPixel($x, $y);
@@ -532,7 +532,7 @@ private static $neighbours = [
        compass is shorter, and 0 for no change. A 60 degree turn is one manoeuvre, which is also
        what a slide costs, so this covers both of the things the rules call a manoeuvre.
        ⚠️ MIRROR PAIR with mathlib.getHexTurnCost in mathlib.js. */
-    public static function getHexTurnCost($fromBearing, $toBearing){
+    public static function getHexTurnCost($fromBearing, $toBearing): int{
         $steps = ((int)abs(((int)$fromBearing - (int)$toBearing) / 60)) % 6;
         return (int)min($steps, 6 - $steps);
     }
@@ -646,7 +646,7 @@ private static function bearingToDirectionIndex(int|float $bearing): int {
     */        
 
 
-    public static function rotateHex($q, $r, $facing) {
+    public static function rotateHex($q, $r, $facing): array {
         if ($facing == 0) return ["q" => $q, "r" => $r];
 
         // Convert Offset (Odd-R) to Cube

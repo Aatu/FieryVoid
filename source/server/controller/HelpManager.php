@@ -43,7 +43,7 @@ class HelpManager{
 	 * marker DBManager throws never survives to the client. Kept in step with the other
 	 * two managers so all three report a database outage identically.
 	 */
-	private static function asUnavailable(Throwable $e)
+	private static function asUnavailable(Throwable $e): Exception|Throwable
 	{
 		if ($e instanceof Exception && $e->getCode() === 300) {
 			return $e;

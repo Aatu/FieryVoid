@@ -65,7 +65,7 @@ class Posture
        The ruling: this is the second such turn (or later), it is behind on value, and it is turn 3 or later. A turn with no enemy in
        sight says nothing either way (a cloaked enemy is not a beaten one) - see run(). G3 (the user, 2026-12-11): "a CPU player with an
        undestroyed base should never surrender". */
-    public static function surrender(array $assessment, $turn, $run)
+    public static function surrender(array $assessment, $turn, $run): bool
     {
         if (!empty($assessment['base'])) return false;
         if (!empty($assessment['escorted'])) return false; //plan 10.17: a convoy whose escort is a teammate's - it holds while the escort fights
@@ -76,14 +76,14 @@ class Posture
     }
 
     /* The count after this turn: one more turn the side could not fight, or none - unchanged by a turn with no enemy in sight. */
-    public static function run(array $assessment, $run)
+    public static function run(array $assessment, $run): int
     {
         if ($assessment['seen'] == 0) return (int)$run;
         return $assessment['fight'] ? 0 : (int)$run + 1;
     }
 
     //One line for tac_ai_log.
-    public static function describe(array $assessment)
+    public static function describe(array $assessment): string
     {
         return sprintf('%d of %d units can damage an enemy; fleet value %.0f against %.0f', $assessment['able'], $assessment['units'], $assessment['own'], $assessment['enemy']);
     }
@@ -327,7 +327,7 @@ class Posture
 
     /* A ship's size class for ramQuarry: an Enormous unit above a capital ship, then shipSizeClass (capital 3, HCV 2, MCV 1) - and an LCV
        below an MCV: FV's LCVs are medium ships to the engine (class LCV extends MediumShip, shipSizeClass 1; hangarRequired 'LCVs'). */
-    public static function ramClass($ship)
+    public static function ramClass($ship): int
     {
         if (!empty($ship->Enormous)) return 4;
         if ($ship instanceof LCV || (string)($ship->hangarRequired ?? '') === 'LCVs') return 0;
@@ -388,7 +388,7 @@ class Posture
         return $ids;
     }
 
-    private static function hasFireOrder(array $systems)
+    private static function hasFireOrder(array $systems): bool
     {
         foreach ($systems as $system) {
             if (!empty($system['fireOrders'])) return true;

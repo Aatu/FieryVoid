@@ -33,7 +33,7 @@ class ElintModules{
 	//R10 - no single subject: any live module may pay, and the effect is arc-checked per unit where it is used
 	private static $subjectlessTypes = array('BDEW' => true, 'Detect Stealth' => true);
 
-	public static function isModuleOnlyType($type){
+	public static function isModuleOnlyType($type): bool{
 		return isset(self::$moduleOnlyTypes[$type]);
 	}
 
@@ -51,7 +51,7 @@ class ElintModules{
 	/* Does any live module of $ship cover $unit? (plan §8.3) The ship itself always counts - its own
 	   modules sit on it. Only meaningful for a ship that HAS modules; callers test getElintModules()
 	   first. */
-	public static function coversUnit($ship, $unit, $turn = null){
+	public static function coversUnit($ship, $unit, $turn = null): bool{
 		if ($unit === null) return false;
 		if ((int)$unit->id === (int)$ship->id) return true;
 		foreach (self::liveModules($ship, $turn) as $module){
@@ -62,7 +62,7 @@ class ElintModules{
 
 	/* The use-time gate for BDEW and Detect Stealth (D12, R10), in one place: does $elint's ELINT
 	   reach $unit? True for every ELINT ship without modules - their ELINT has no arc. */
-	public static function elintReaches($elint, $unit, $turn = null){
+	public static function elintReaches($elint, $unit, $turn = null): bool{
 		if (empty($elint->getElintModules())) return true;
 		return self::coversUnit($elint, $unit, $turn);
 	}
@@ -140,7 +140,7 @@ class ElintModules{
 	   ⚠️ MIRROR of ew.routeElintModuleRows - the client splits BDEW with it.
 	   ⚠️ EW-boosted systems (Particle Impeders) also count against N on the client; no Kirishiac hull
 	   carries one, so they are not modelled here. */
-	private static function route($ship, $gamedata){
+	private static function route($ship, $gamedata): array{
 		$turn = $gamedata->turn;
 		$modules = self::liveModules($ship, $turn);
 
@@ -224,7 +224,7 @@ class ElintModules{
 	/* Breadth-first from row $start over sinks: a sink with spare capacity ends the search; a full
 	   sink hands the search on to every row already drawing on it (which may move a point to
 	   another of ITS sinks). Returns array('moves' => [row, sink, +1/-1]..., 'free' => sink), or null. */
-	private static function findPath($start, $reach, $flow, $capacity, $used){
+	private static function findPath($start, $reach, $flow, $capacity, $used): ?array{
 		$parent = array(); //sink => array(previous sink or -1, the row that moves a point onto this sink)
 		$queue = array();
 		foreach ($reach[$start] as $sink){

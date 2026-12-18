@@ -400,7 +400,7 @@ class HangarOps {
 	 * craft cost more than one box each; the usual shuttle unitSize is 1 (one craft
 	 * per box). Falls back to the actual Fighter-subsystem count if flightSize is
 	 * unset, and floors at 1 so a present flight always costs at least one box. */
-	public static function armedShuttleBoxesForFlight($flight){
+	public static function armedShuttleBoxesForFlight($flight): int{
 		$craft = isset($flight->flightSize) ? (int)$flight->flightSize : 0;
 		if ($craft <= 0 && isset($flight->systems) && is_array($flight->systems)){
 			$craft = count($flight->systems);
@@ -1124,7 +1124,7 @@ class HangarOps {
 	/* True if a SPECIFIC fighter carries the ShadowFighterCutOff marker (severed
 	 * from its carrier — fights on, can never land). Cut-off is PER-FIGHTER: a flight
 	 * of N integrated fighters can have any number 0..N cut off independently. */
-	public static function isFighterCutOff($fighter){
+	public static function isFighterCutOff($fighter): bool{
 		if (!($fighter instanceof Fighter)) return false;
 		foreach ($fighter->criticals as $c){
 			if ($c->phpclass === 'ShadowFighterCutOff') return true;
@@ -1135,7 +1135,7 @@ class HangarOps {
 	/* True if a flight has ANY cut-off fighter. Used by the landing gate to reject a
 	 * flight that still holds a cut-off craft (its landable craft are handled per the
 	 * dialog; the conservative server gate blocks the whole order if any are cut off). */
-	public static function isCutOffIntegratedFlight($flight){
+	public static function isCutOffIntegratedFlight($flight): bool{
 		if (!($flight instanceof FighterFlight)) return false;
 		foreach ($flight->systems as $f){
 			if (self::isFighterCutOff($f)) return true;
@@ -1186,7 +1186,7 @@ class HangarOps {
 	 * flight docks WHOLE only (no partial) and reserves boxes for its full roster
 	 * so destroyed craft have room to regrow. Central predicate so the dock
 	 * validation, the entry sizing, and the regen sweep all agree. */
-	public static function isDockRegenFlight($flight){
+	public static function isDockRegenFlight($flight): bool{
 		return ($flight instanceof FighterFlight) && ((int)($flight->dockRegeneration ?? 0) > 0);
 	}
 
@@ -1418,7 +1418,7 @@ class HangarOps {
 	/* True if $ship mounts any FighterRail. Mirror of the client systems.js
 	 * shipHasRail() so the shuttle-pool math stays in lockstep across the
 	 * server/client divide. */
-	public static function shipHasRail($ship){
+	public static function shipHasRail($ship): bool{
 		foreach (self::collectRails($ship) as $r) return true;
 		return false;
 	}
@@ -1462,7 +1462,7 @@ class HangarOps {
 	}
 
 	/* True if $ship mounts any LCV rail. */
-	public static function shipHasLCVRail($ship){
+	public static function shipHasLCVRail($ship): bool{
 		foreach (self::collectLCVRails($ship) as $r) return true;
 		return false;
 	}
@@ -1505,7 +1505,7 @@ class HangarOps {
 	}
 
 	/* True if $lcv is an LCV-class craft (uses an LCV rail). */
-	public static function isLCVUnit($lcv){
+	public static function isLCVUnit($lcv): bool{
 		if (!$lcv) return false;
 		if ($lcv instanceof LCV) return true;
 		return isset($lcv->hangarRequired) && strtolower(trim((string)$lcv->hangarRequired)) === 'lcvs';
@@ -1541,7 +1541,7 @@ class HangarOps {
 	 * LCV (per design); we also compute a server backstop and require BOTH to be
 	 * >=1 so a stale/forged "plenty of thrust" client value can't override a
 	 * server reading of zero. */
-	public static function canLCVDock($rail, $carrier, $lcv, $clientThrustLeft, $gamedata, &$reason = null){
+	public static function canLCVDock($rail, $carrier, $lcv, $clientThrustLeft, $gamedata, &$reason = null): bool{
 		if (empty($rail->isLCVRail)) { $reason = 'not an LCV rail'; return false; }
 		if ($rail->isDestroyed())    { $reason = 'rail destroyed';  return false; }
 		if (self::lcvDockedOn($rail) !== null) { $reason = 'rail already occupied'; return false; }
@@ -1582,7 +1582,7 @@ class HangarOps {
 	 * re-derived from the lcvDocked note on reload), records the rail→LCV link,
 	 * applies landing-on-a-damaged-rail Structure damage, and charges the rail's
 	 * land budget + the carrier's hangar-op crit. Returns true on success. */
-	public static function performLCVDock($rail, $carrier, $lcv, $gamedata){
+	public static function performLCVDock($rail, $carrier, $lcv, $gamedata): bool{
 		$railDmg = max(0, (int)$rail->maxhealth - (int)$rail->getRemainingHealth());
 
 		$lcv->removed = true;
@@ -1612,7 +1612,7 @@ class HangarOps {
 	}
 
 	/* Can the LCV docked on $rail launch RIGHT NOW? */
-	public static function canLCVLaunch($rail, $carrier, $gamedata, &$reason = null){
+	public static function canLCVLaunch($rail, $carrier, $gamedata, &$reason = null): bool{
 		if (empty($rail->isLCVRail)) { $reason = 'not an LCV rail'; return false; }
 		if ($rail->isDestroyed())    { $reason = 'rail destroyed';  return false; }
 		if (self::lcvDockedOn($rail) === null) { $reason = 'rail empty'; return false; }
@@ -1833,7 +1833,7 @@ class HangarOps {
 	 * Replay-safe via the cleared-lcvDocked idempotency (see loadOrRollLCVFrag):
 	 * once the rail link is cleared + persisted, a scrub re-loads an empty rail
 	 * and never re-enters, so the 2d10 is never re-rolled. */
-	public static function onLCVRailDestroyed($rail, $carrier, $gamedata){
+	public static function onLCVRailDestroyed($rail, $carrier, $gamedata): bool{
 		if (empty($rail->isLCVRail)) return false;
 		if (!$rail->isDestroyed()) return false;
 		$lcvId = self::lcvDockedOn($rail);
@@ -1972,12 +1972,12 @@ class HangarOps {
 	}
 
 	/* Boxes one ship of this class costs - its unitSize, exactly as for a superheavy fighter (D18). */
-	public static function bayShipBoxes($ship){
+	public static function bayShipBoxes($ship): int{
 		return (int)ceil(self::boxesPerCraftForClass((string)$ship->phpclass));
 	}
 
 	/* May $bay take a ship of $phpclass at all? */
-	public static function bayDocksShipClass($bay, $phpclass, &$reason = null){
+	public static function bayDocksShipClass($bay, $phpclass, &$reason = null): bool{
 		if (empty($bay->isDockingBay) || !in_array($phpclass, $bay->dockableShipClasses, true)) {
 			$reason = 'not dockable in this bay'; return false;
 		}
@@ -1989,7 +1989,7 @@ class HangarOps {
 	 * is 24 boxes and the whole of the bay, and the rules give it two turns each way.
 	 * ⚠️ A CLASS QUESTION, NOT A SIZE ONE. It is deliberately not derived from box cost: a future
 	 * 24-box hull that docks in one turn would silently inherit the ride. */
-	public static function bayShipIsTwoTurn($phpclass){
+	public static function bayShipIsTwoTurn($phpclass): bool{
 		return in_array((string)$phpclass, DockingBay::TWO_TURN_SHIP_CLASSES, true);
 	}
 
@@ -2045,7 +2045,7 @@ class HangarOps {
 	 * side an undamaged hull picks, so the rule never changes answer for an unhurt Waymarker.
 	 * Falls back to the Primary section (0) if a hull somehow has neither - getStructureSystem's own
 	 * fallback, and the one location every hull is guaranteed to have. */
-	public static function leastDamagedFrontOrAft($ship){
+	public static function leastDamagedFrontOrAft($ship): int{
 		$front = $ship->getStructureSystem(1);
 		$aft   = $ship->getStructureSystem(2);
 		$fHp = ($front && !$front->isDestroyed()) ? (int)$front->getRemainingHealth() : -1;
@@ -2088,7 +2088,7 @@ class HangarOps {
 
 	/* May $docker dock into $bay RIGHT NOW? The LCV-rail conditions (canLCVDock) plus the box
 	 * arithmetic, the box-priced launch rate and the one-type-per-turn lock. */
-	public static function canBayShipDock($bay, $carrier, $docker, $clientThrustLeft, $gamedata, &$reason = null){
+	public static function canBayShipDock($bay, $carrier, $docker, $clientThrustLeft, $gamedata, &$reason = null): bool{
 		if (empty($bay->isDockingBay))                     { $reason = 'not a docking bay'; return false; }
 		if ($bay->isDestroyed())                           { $reason = 'bay destroyed'; return false; }
 		if ($docker instanceof FighterFlight)              { $reason = 'not a ship'; return false; }
@@ -2167,7 +2167,7 @@ class HangarOps {
 		$bay->pendingBayShipDockOrder = null;   //consumed (the type lock is latched separately)
 	}
 
-	public static function canBayShipLaunch($bay, $carrier, $shipId, $gamedata, &$reason = null){
+	public static function canBayShipLaunch($bay, $carrier, $shipId, $gamedata, &$reason = null): bool{
 		if ($bay->isDestroyed()) { $reason = 'bay destroyed'; return false; }
 		$idx = self::findBayShipEntry($bay, $shipId);
 		if ($idx === null) { $reason = 'not aboard'; return false; }
@@ -2188,7 +2188,7 @@ class HangarOps {
 
 	/* Resurrect a docked ship at the carrier's hex, heading, facing and speed - performLCVLaunch's
 	 * placement. See the section note for why it is not re-initialised. */
-	private static function resurrectAtCarrier($docker, $carrier, $gamedata){
+	private static function resurrectAtCarrier($docker, $carrier, $gamedata): bool{
 		$lastMove = $carrier->getLastMovement();
 		if (!$lastMove) return false;
 		$docker->removed = false;
@@ -2469,7 +2469,7 @@ class HangarOps {
 	/* A bay or carrier that dies mid-manoeuvre simply lets go. Deliberately NO fragment damage,
 	 * unlike a ship forced out of the bay itself (forceBayShipOut): this one was never inside - it
 	 * was clamped to the outside of the hull, and it is already on the board at the carrier's hex. */
-	public static function releaseAllBayShipAttachments($bay, $carrier, $gamedata, $why){
+	public static function releaseAllBayShipAttachments($bay, $carrier, $gamedata, $why): bool{
 		if (empty($bay->isDockingBay) || empty($bay->shipsAttaching)) return false;
 		foreach ($bay->shipsAttaching as $entry){
 			$docker = $gamedata->getShipById((int)($entry['shipId'] ?? 0));
@@ -3080,7 +3080,7 @@ class HangarOps {
 	 * MinesweepingShuttle (20), fighters at 1000 + pointCost so cheapest
 	 * fighters evict before expensive ones.
 	 */
-	public static function evictionPriorityFor($entry){
+	public static function evictionPriorityFor($entry): int{
 		$phpclass = $entry['phpclass'] ?? '';
 		if ($phpclass === '') return 0;
 		//if ($phpclass === 'MinesweepingShuttle') return 20;
@@ -3239,7 +3239,7 @@ class HangarOps {
 	 * reads "Regenerating — complete end of turn N" for five turns with nothing to
 	 * regenerate (2026-07-12 fix). Mechanically the stamp was harmless (the sweep
 	 * healed nothing); this is a display-truthfulness gate at the source. */
-	public static function flightNeedsRegeneration($flight){
+	public static function flightNeedsRegeneration($flight): bool{
 		if (!($flight instanceof FighterFlight)) return false;
 		if (!is_array($flight->systems)) return false;
 		foreach ($flight->systems as $f){
@@ -4131,7 +4131,7 @@ class HangarOps {
 	 * if not enough headroom. The mutation persists via the primary hangar's
 	 * generateIndividualNotes which writes a hangarOrdReserve note when the
 	 * counter changes — same change-detection pattern hangarUsage uses. */
-	public static function drawReload($carrier, $cost){
+	public static function drawReload($carrier, $cost): bool{
 		$cost = (int)$cost;
 		if ($cost <= 0) return true;
 		if (self::reloadPoolRemaining($carrier) < $cost) return false;
@@ -4194,7 +4194,7 @@ class HangarOps {
 	 * true on success (with the primary hangar's $marinePoolSpent
 	 * incremented), false if not enough headroom or no primary hangar
 	 * exists. Mirrors drawReload exactly. */
-	public static function drawMarineReload($carrier, $cost){
+	public static function drawMarineReload($carrier, $cost): bool{
 		$cost = (int)$cost;
 		if ($cost <= 0) return true;
 		if (self::marinePoolRemaining($carrier) < $cost) return false;
@@ -4545,7 +4545,7 @@ class HangarOps {
 	 * Distinct from bombFlightSizeCap: the cap (9) is the hard rules ceiling a MANUAL
 	 * override may reach, while the auto-split groups fighters into flights of 6 with a
 	 * trailing remainder (12 → 6+6, 15 → 6+6+3, 7 → 6+1, ≤6 → one flight). */
-	public static function bombAutoSplitChunk(){
+	public static function bombAutoSplitChunk(): int{
 		return 6;
 	}
 
@@ -4707,7 +4707,7 @@ class HangarOps {
 	 * detachment label, which is a minor cosmetic ambiguity but unlikely in
 	 * practice (a carrier almost never docks two distinct same-class flights).
 	 */
-	public static function splitFlightNameFor($hangar, $phpclass){
+	public static function splitFlightNameFor($hangar, $phpclass): ?string{
 		if (empty($hangar->hangarUsage)) return null;
 		foreach ($hangar->hangarUsage as $entry) {
 			if (($entry['phpclass'] ?? '') !== $phpclass) continue;
@@ -4832,7 +4832,7 @@ class HangarOps {
 	/* Find the first ANONYMOUS (no dockedFlightId) launchable stash entry of
 	 * $phpclass across $carrier's bays — auto-filled shuttles / orphans that
 	 * fresh-spawn on launch. Returns {hangar, entry, idx} or null. */
-	public static function findAnonymousStash($carrier, $phpclass){
+	public static function findAnonymousStash($carrier, $phpclass): ?array{
 		foreach (self::collectHangars($carrier) as $h){
 			if (!is_array($h->hangarUsage)) continue;
 			foreach ($h->hangarUsage as $idx => $entry){
@@ -5370,7 +5370,7 @@ class HangarOps {
 	 * RIGHT NOW. Used by Hangar::doIndividualNotesTransfer to validate before
 	 * queueing, and by criticalPhaseEffects before performing.
 	 */
-	public static function canLaunch($hangar, $carrier, $phpclass, $size, $gamedata, &$reason = null){
+	public static function canLaunch($hangar, $carrier, $phpclass, $size, $gamedata, &$reason = null): bool{
 		$size = (int)$size;
 		if ($size <= 0) { $reason = 'invalid size'; return false; }
 		//Stage S (S-f): a ShadowHangar (integrated-fighter bay) does NOT launch via
@@ -5424,7 +5424,7 @@ class HangarOps {
 	 * the flight's thrust window, hangar healthy, hangar has compatible free
 	 * boxes, output budget has headroom, and carrier didn't pivot/roll.
 	 */
-	public static function canShipReceive($hangar, $carrier, $flight, $count, $gamedata, &$reason = null){
+	public static function canShipReceive($hangar, $carrier, $flight, $count, $gamedata, &$reason = null): bool{
 		if (!$flight instanceof FighterFlight) { $reason = 'not a flight'; return false; }
 		if ($flight->removed || $flight->isDestroyed()) { $reason = 'flight already removed'; return false; }
 		//Stage S (S-d): a CUT-OFF integrated fighter has lost its structure tether and
@@ -5524,7 +5524,7 @@ class HangarOps {
 	 * it too, so the end-of-turn whole-flight dock re-checks the approach instead
 	 * of trusting the client's check when the order was made.
 	 */
-	private static function canApproachCarrier($carrier, $flight, $isCatapult, $gamedata, &$reason = null){
+	private static function canApproachCarrier($carrier, $flight, $isCatapult, $gamedata, &$reason = null): bool{
 		//Carrier may not land on a turn it pivoted or rolled
 		if (Movement::isPivoting($carrier, $gamedata->turn, $gamedata) || Movement::isRolling($carrier, $gamedata->turn, $gamedata)) {
 			$reason = 'carrier pivoting/rolling'; return false;
@@ -5611,7 +5611,7 @@ class HangarOps {
 		return (int)$hangar->getRemainingHealth();
 	}
 
-	public static function hangarAcceptsCategory($hangar, $category, $ship = null){
+	public static function hangarAcceptsCategory($hangar, $category, $ship = null): bool{
 		$hType = strtolower(trim((string)$hangar->hangarType));
 		$cat   = strtolower(trim((string)$category));
 		if ($hType === '' || $cat === '') return false;
@@ -5723,7 +5723,7 @@ class HangarOps {
 	 * (which is fighter-driven). Called alongside hangarAcceptsCategory at every
 	 * bay-eligibility scan and dock gate so the exclusivity is honoured uniformly.
 	 */
-	public static function hangarAcceptsFighterClass($hangar, $flight){
+	public static function hangarAcceptsFighterClass($hangar, $flight): bool{
 		if (!is_object($hangar)) return false;
 		$allowed = isset($hangar->allowedFighterClasses) ? $hangar->allowedFighterClasses : null;
 		if (!is_array($allowed) || empty($allowed)) return true;   //unrestricted bay
@@ -5738,7 +5738,7 @@ class HangarOps {
 	 * Reska-only aft bay, leaving the universal primary bay free for the medium
 	 * Koist that can ONLY use it. Distinct from hangarAcceptsFighterClass, which
 	 * returns true for unrestricted bays too. */
-	public static function bayReservesFighterClass($hangar, $flight){
+	public static function bayReservesFighterClass($hangar, $flight): bool{
 		if (!is_object($hangar)) return false;
 		$allowed = isset($hangar->allowedFighterClasses) ? $hangar->allowedFighterClasses : null;
 		if (!is_array($allowed) || empty($allowed)) return false;   //unrestricted — not a reservation
@@ -5760,7 +5760,7 @@ class HangarOps {
 	 * category is a reservation. Universal 'fighters'/'normal' bays reserve
 	 * nothing. This only affects ORDERING among bays that already accept the
 	 * flight; it never changes eligibility. */
-	public static function bayReservesFlight($hangar, $flight){
+	public static function bayReservesFlight($hangar, $flight): bool{
 		if (!is_object($hangar)) return false;
 		if (self::bayReservesFighterClass($hangar, $flight)) return true;   //phpclass allow-list reservation
 		//Exact hangarType category match. Skip universal types and structural
@@ -5786,7 +5786,7 @@ class HangarOps {
 	 * bays next, and a Docking Bay LAST (WALKERS_OF_SIGMA_PLAN.md 3.14b, user 2026-09-11) - its boxes
 	 * are the only ones a ship can use, so fighters leave them free while any other bay has room.
 	 * Ordering only, never eligibility. Client mirror: HangarShared.bayFillRank. */
-	public static function bayFillRank($hangar, $flight){
+	public static function bayFillRank($hangar, $flight): int{
 		if (self::bayReservesFlight($hangar, $flight)) return 0;
 		return !empty($hangar->isDockingBay) ? 2 : 1;
 	}
@@ -5837,7 +5837,7 @@ class HangarOps {
 	 * hard per-carrier cap from $ship->fighters[$category] (see categoryCapRemaining),
 	 * rather than borrowing free boxes from the bay's other categories.
 	 * Mirrors the size/shuttle-family exclusion in inferHangarType. */
-	public static function isCustomCombatCategory($category){
+	public static function isCustomCombatCategory($category): bool{
 		$cat = strtolower(trim((string)$category));
 		if ($cat === '') return false;
 		static $shared = array(
@@ -6562,7 +6562,7 @@ class HangarOps {
 	 * EVERY recovered craft is destroyed by the landing damage (caller flags the
 	 * stash entry cannotLaunch so the wreck can never relaunch).
 	 */
-	private static function applyCatapultLandingDamage($flight, $markedBoxes, $gamedata){
+	private static function applyCatapultLandingDamage($flight, $markedBoxes, $gamedata): bool{
 		if (!($flight instanceof FighterFlight) || $markedBoxes <= 0) return false;
 		$damagedAny   = false;
 		$allDestroyed = true;
@@ -7005,7 +7005,7 @@ class HangarOps {
 	 * tracked via the POST-side bays' hangarUsage (which the coalescer appends
 	 * to as it docks), so two big flights deploying into the same bays this pass
 	 * don't both think the bay is empty. */
-	public static function validateDeployBayOrders($carrier, $dbCarrier, $flight, $bayOrders, $gamedata, &$reason = null){
+	public static function validateDeployBayOrders($carrier, $dbCarrier, $flight, $bayOrders, $gamedata, &$reason = null): bool{
 		if (!($flight instanceof FighterFlight)) { $reason = 'not a flight'; return false; }
 		if ($flight->removed || $flight->isDestroyed()) { $reason = 'flight already removed'; return false; }
 		if ($carrier->isDestroyed() || $carrier->removed) { $reason = 'carrier not in play'; return false; }
@@ -8409,7 +8409,7 @@ class HangarOps {
 
 	/* Which docked craft a candidate is, for counting them in and out of the escape log: its
 	 * docked flight, or its class for an anonymous entry (no ship of its own to name). */
-	private static function escapeGroupKey($virtual){
+	private static function escapeGroupKey($virtual): string{
 		return ((int)$virtual['flightId'] > 0) ? 'f' . (int)$virtual['flightId'] : 'c' . $virtual['phpclass'];
 	}
 
@@ -8478,7 +8478,7 @@ class HangarOps {
 
 	/* "<flight> (n)" as the bay-loss log lists it: a bare shiplink, or the class name for an
 	 * anonymous entry (no ship of its own to name). */
-	private static function escapeLogPart($flight, $phpclass, $count, $carrier){
+	private static function escapeLogPart($flight, $phpclass, $count, $carrier): string{
 		$label = ($flight instanceof FighterFlight)
 			? '<span class="shiplink" data-id="' . (int)$flight->id . '">' . $flight->name . '</span>'
 			: self::flightNameFor($phpclass, $carrier);

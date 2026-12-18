@@ -98,7 +98,7 @@ class PollInstrument
      * FV_PI_TESTING is the seam the test harness defines to exercise the mechanics from the
      * command line. Never define it in application code.
      */
-    private static function usable()
+    private static function usable(): bool
     {
         return (PHP_SAPI !== 'cli' || defined('FV_PI_TESTING'))
             && function_exists('apcu_enabled')
@@ -360,7 +360,7 @@ class PollInstrument
         @file_put_contents($file, implode(',', $row) . PHP_EOL, FILE_APPEND | LOCK_EX);
     }
 
-    public static function csvHeader()
+    public static function csvHeader(): string
     {
         return 'hour_utc,requests,heavy,peak_all,peak_heavy,min_all,maxdur_ms,err5xx,'
              . 'workers,hist_all,hist_heavy,dur_all,dur_heavy' . PHP_EOL;
@@ -373,7 +373,7 @@ class PollInstrument
     }
 
     /** Live snapshot for pollStats.php. */
-    public static function snapshot()
+    public static function snapshot(): ?array
     {
         if (!self::usable()) return null;
 

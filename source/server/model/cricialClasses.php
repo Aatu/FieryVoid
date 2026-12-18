@@ -39,7 +39,7 @@ class Critical{
         $this->param = $param;
     }
 
-    public function getDescription(){
+    public function getDescription(): ?string{
         return $this->description;
     }
 }
@@ -239,7 +239,7 @@ class DamageReductionReduced extends Critical{
     function __construct($id, $shipid, $systemid, $phpclass, $turn, $turnend = 0, $forInfo = false, $param = null){
         parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend, $forInfo, $param);
     }
-    public function getDescription(){
+    public function getDescription(): string{
         return "Damage reduction reduced by " . (int)$this->param;
     }
 }

@@ -152,7 +152,7 @@ class FleetPrice
        repriceFleet) and the refits at the ship's pointCostSysEnh. No game, so nothing is judged here: Ready does that. Returns:
          units   by the same keys, unit()'s result each ('enh' holding the fleet-priced officers' kept prices too)
          total   the fleet as gamedata.fleetCost totals it, the minefield premium included */
-    public static function saved(array $ships)
+    public static function saved(array $ships): array
     {
         $units = array();
         foreach ($ships as $k => $ship) {
@@ -312,19 +312,19 @@ class FleetPrice
     }
 
     //officers.isBallisticPick: an AMMO_ row with a price on this hull, never Basic, never a two-slot round
-    private static function isBallisticPick($id, $price)
+    private static function isBallisticPick($id, $price): bool
     {
         return strpos($id, 'AMMO_') === 0 && $id !== 'AMMO_B' && !in_array($id, self::TWO_SLOT_ROUNDS, true) && $price > 0;
     }
 
     //officers.isQuartermasterPick: an AMMO_ row with a price on this hull, never Basic - any size
-    private static function isQuartermasterPick($id, $price)
+    private static function isQuartermasterPick($id, $price): bool
     {
         return strpos($id, 'AMMO_') === 0 && $id !== 'AMMO_B' && $price > 0;
     }
 
     //lobbyEnhancements.isOrdnance: a flight's ballistic ordnance rows
-    private static function isOrdnance($id)
+    private static function isOrdnance($id): bool
     {
         return strpos($id, 'AMMO_') === 0 || strpos($id, 'MINE_') === 0;
     }
@@ -422,7 +422,7 @@ class FleetPrice
         return ($word === '') ? '?' : $word;
     }
 
-    private static function points($n)
+    private static function points($n): string
     {
         return (floor($n) == $n) ? number_format($n) : number_format($n, 1);
     }

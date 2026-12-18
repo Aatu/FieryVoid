@@ -187,7 +187,7 @@ class MineSweep
         return self::loadContext($dbManager, $gameid, $turn, $playerid);
     }
 
-    private static function loadContext(DBManager $dbManager, $gameid, $turn, $playerid){
+    private static function loadContext(DBManager $dbManager, $gameid, $turn, $playerid): ?array{
         $gamedata = $dbManager->getTacGamedata($playerid, $gameid);
         if (!$gamedata || (int)$gamedata->turn !== (int)$turn || (int)$gamedata->phase !== 2) return null;
 
@@ -199,7 +199,7 @@ class MineSweep
        tested from each hex (MineStealth::canDetectAt - distance first, line of sight only in range),
        and the walk STOPS after the first hex with a find: the client interrupts the move there (D13).
        Returns [index into $hexes of that hex, or null; the mines found from it (context entries)]. */
-    public static function walk(array $context, array $unit, array $hexes, array $foundIds){
+    public static function walk(array $context, array $unit, array $hexes, array $foundIds): array{
         $candidates = array();
         foreach ($context['mines'] as $mine){
             if ($mine['team'] === $unit['team']) continue;
@@ -252,7 +252,7 @@ class MineSweep
 
     /* Does the committed path begin with the unit's final hexes, in order? $final is the list the
        sweep stored ([[q, r], ...], start hex excluded), $start the unit's authoritative start hex. */
-    public static function pathKeepsFinalHexes($final, OffsetCoordinate $start, $rows, $turn){
+    public static function pathKeepsFinalHexes($final, OffsetCoordinate $start, $rows, $turn): bool{
         $entered = Movement::getHexesEnteredFrom($start, $rows, $turn);
         array_shift($entered); //the start hex
 

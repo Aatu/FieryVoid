@@ -103,7 +103,7 @@ class AIView
 
     /* A draw from the standard normal distribution, fixed by the seat's seed, the turn and $key - the same question gets
        the same answer, so a game replays exactly (plan 5.8). The global generators are left alone. */
-    public function noise($key)
+    public function noise($key): int|float
     {
         $words = unpack('N2', hash('sha256', $this->seed . '|' . $this->turn . '|' . $key, true));
         $u1 = ($words[1] + 1) / 4294967297;
@@ -194,7 +194,7 @@ class AIView
 
     //weaponManager.isTargetInGrapplingClawBlindSpot (Weapon::isTargetInGrapplingClawBlindSpot): $target on the arc of a claw of $shooter
     //that holds a host (hostShipId), by its bearing from the shooter
-    public static function clawBlindSpot($shooter, $target)
+    public static function clawBlindSpot($shooter, $target): bool
     {
         if ($shooter instanceof FighterFlight || empty($shooter->attached)) return false;
         $bearing = null;
@@ -1164,7 +1164,7 @@ class AIView
     }
 
     //Why the last netShot() answered null: 'mode', 'unit', 'unloaded', 'ordered', 'target', 'fc', 'los', 'arc', 'range', 'edge' or 'chance'.
-    public function netWhy()
+    public function netWhy(): ?string
     {
         return $this->refusal;
     }
@@ -1174,7 +1174,7 @@ class AIView
        order), within the net's range (0 = any) - then GravityNet.validateTargetMoveHex: no further from the target than the net's Move
        Distance (netReach), the line from the target to it clear, and not itself a blocked hex. The page asks nothing of the map's edge
        or of other units there; the decider keeps to the map itself. */
-    public function netHex($unit, Weapon $net, $target, OffsetCoordinate $hex)
+    public function netHex($unit, Weapon $net, $target, OffsetCoordinate $hex): bool
     {
         if (!$this->onArcHex($unit, $net, $hex)) return false;
         $from = $unit->getHexPos();
@@ -1431,7 +1431,7 @@ class AIView
        Weapon::calculateHitBase) without its cache and without its legality tests, for a decider that has put a throwaway order on the
        board (a pod's - the shooter's getOEW reads it) and must see what that order changes. Null when it cannot be priced without a
        die. The weapon is left in $mode, as shot() leaves it. */
-    public function reprice($unit, Weapon $weapon, $target, $mode)
+    public function reprice($unit, Weapon $weapon, $target, $mode): ?array
     {
         if ((int)$weapon->firingMode !== (int)$mode) $weapon->changeFiringMode((int)$mode);
         return $this->price($unit, $weapon, $target, (int)$mode, $unit->getHexPos()->distanceTo($target->getHexPos()), $this->ballistics);
@@ -2090,7 +2090,7 @@ class AIView
     }
 
     //For the harnesses (G1): the pulses one shot of $weapon in its present state should land at $chance percent (expectedPulses).
-    public function pulsesAt(Weapon $weapon, $chance)
+    public function pulsesAt(Weapon $weapon, $chance): int|float
     {
         return $this->expectedPulses($weapon, $chance);
     }
@@ -3191,7 +3191,7 @@ class AIView
        array('bearing', 'target' => unit id or null for a hex)), as weaponManager.getLinkedFiringBlock lets a player? A weapon of no
        angular-spread link always may. A unit a mate aims at is always allowed (a hex never is - the page compares its bearing); any other
        aim must lie within the spread of every mate's, LINK_SPREAD_MARGIN inside it. */
-    public static function linkAllows(Weapon $weapon, $bearing, $targetId, array $aims)
+    public static function linkAllows(Weapon $weapon, $bearing, $targetId, array $aims): bool
     {
         if ($weapon->linkedFiringGroup === null || $weapon->linkedFiringSpread === null) return true;
         $spread = (float)$weapon->linkedFiringSpread;

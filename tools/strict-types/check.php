@@ -22,7 +22,8 @@ foreach ($files as $file => [$src, $tokens]) {
 }
 
 /** True when the code alone proves a written return type of Class::method: the body always ends in a return, and
-    every return's value is a literal, a cast, arithmetic, a comparison, `new X` or `$this` whose kind the type takes. */
+    every return's value is a literal, a cast, arithmetic, a comparison, `new X` or `$this` whose kind the type takes,
+    or statically certain by StAssign::certainKinds (batch 23). */
 function stProvenReturn(array $classes, string $class, string $method, string $type): bool
 {
     $c = $classes[strtolower($class)] ?? null;
@@ -35,6 +36,7 @@ function stProvenReturn(array $classes, string $class, string $method, string $t
         if ($r->expr instanceof PhpParser\Node\Expr\New_ && $r->expr->class instanceof PhpParser\Node\Name) $kinds = [$r->expr->class->toString()];
         elseif ($r->expr instanceof PhpParser\Node\Expr\Variable && $r->expr->name === 'this') $kinds = [$c['name']];
         else $kinds = exprKinds($r->expr);
+        if (!$kinds && isset($GLOBALS['static'])) $kinds = array_keys($GLOBALS['static']->certainKinds($r->expr, [strtolower($class), $m]) ?? []); // batch 23 inference
         if (!$kinds) return false;
         foreach ($kinds as $k) if (!stAccepts($classes, $type, $k)) return false;
     }

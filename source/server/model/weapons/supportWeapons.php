@@ -72,7 +72,7 @@ class AbbaiShieldProjector extends Weapon implements DefensiveSystem{
 			return $this->output;			
 		}
 
-    private function checkIsFighterUnderShield($target, $shooter, $weapon){
+    private function checkIsFighterUnderShield($target, $shooter, $weapon): bool{
 	if(!($shooter instanceof FighterFlight)) return false; //only fighters may fly under shield!
 	if($weapon && $weapon->ballistic) return false; //fighter missiles may NOT fly under shield
         $dis = mathlib::getDistanceOfShipInHex($target, $shooter);
@@ -82,7 +82,7 @@ class AbbaiShieldProjector extends Weapon implements DefensiveSystem{
         return false;
     }
     
-    public function getDefensiveType()
+    public function getDefensiveType(): string
     {
         return "Shield";
     }
@@ -848,7 +848,7 @@ class TransverseDrive extends Weapon implements SpecialAbility, DefensiveSystem{
         $this->firingMode = $loading->firingmode;
     }
 
-	public function getSpecialAbilityValue($args)
+	public function getSpecialAbilityValue($args): int|bool|null
     {
 		return $this->specialAbilityValue;
 	}
@@ -898,7 +898,7 @@ class TransverseDrive extends Weapon implements SpecialAbility, DefensiveSystem{
 		}	
 	}
 
-	public function getDefensiveDamageMod($target, $shooter, $pos, $turn, $weapon){
+	public function getDefensiveDamageMod($target, $shooter, $pos, $turn, $weapon): int{
 		return 0;
 	}
 
@@ -1299,7 +1299,7 @@ class TransverseDrive extends Weapon implements SpecialAbility, DefensiveSystem{
 	}//endof function criticalPhaseEffects
 
 
-	public function getDamage($fireOrder){       return 0;   } //no actual damage
+	public function getDamage($fireOrder): int{       return 0;   } //no actual damage
 	public function setMinDamage(): void{     $this->minDamage = 0 ;      }
 	public function setMaxDamage(): void{     $this->maxDamage = 0 ;      }
 
@@ -1415,14 +1415,14 @@ class GraviticAugmenter extends Weapon  implements SpecialAbility{
  		//$this->outputDisplay = $output;
     }
 
-	public function getSpecialAbilityValue($args){
+	public function getSpecialAbilityValue($args): int|bool|null{
 		return $this->specialAbilityValue;
 	}
 
 	/*paired-mount overkill: while the Orbital is deployed, excess damage passes into the
 	Orbital's structure; if the Orbital is already gone the excess is lost. Standalone
 	mounts behave normally. Mirrors AntigravityBeam::getOverkillDestination. */
-	public function getOverkillDestination($target){
+	public function getOverkillDestination($target): bool|ShipSystem|null{
 		if ($this->linkedOrbital === null) return null; //standalone mount - normal flow
 		if ($this->linkedOrbital->activeEffective) return null; //docked - Augmenter cannot be hit anyway
 		if ($this->linkedOrbital->isDestroyed() || ($this->linkedOrbital->getRemainingHealth() == 0)) return false; //orbital gone - overkill lost
@@ -1522,7 +1522,7 @@ class GraviticAugmenter extends Weapon  implements SpecialAbility{
 	 * true if in arc + range and not terrain/mine/destroyed/not-yet-deployed. The per-weapon
 	 * FC mod (+/-3 for matter, +/-6 for any ballistic) is applied in applyMatterModToSystems.
 	 * Shared by the server effect (doMatterEnhancement). */
-	private function isShipInMatterAugmentRange($gamedata, $otherShip, $ship){
+	private function isShipInMatterAugmentRange($gamedata, $otherShip, $ship): bool{
 		if($otherShip->isTerrain()) return false;
 		if($otherShip->mine) return false;
 		if($otherShip->isDestroyed()) return false;
@@ -1975,14 +1975,14 @@ class FlareGenerator extends Weapon implements DefensiveSystem {
 
     //--- DefensiveSystem interface ---
 
-    public function getDefensiveType() {
+    public function getDefensiveType(): string {
         return "Shield";
     }
 
     //Returns the EM shield hit change modifier based on current state.
     //Passive: strength 4 always (when powered and not destroyed).
     //Mode 2 turn: range-bracketed values based on shooter distance.
-    public function getDefensiveHitChangeMod($target, $shooter, $pos, $turn, $weapon) {
+    public function getDefensiveHitChangeMod($target, $shooter, $pos, $turn, $weapon): int {
         if ($this->isDestroyed($turn - 1) || $this->isOfflineOnTurn($turn)) return 0;
 
         $mode2Active = $this->mode2FiredThisTurn;
@@ -2007,7 +2007,7 @@ class FlareGenerator extends Weapon implements DefensiveSystem {
     }
 
     //Damage reduction mirrors hit change mod.
-    public function getDefensiveDamageMod($target, $shooter, $pos, $turn, $weapon) {
+    public function getDefensiveDamageMod($target, $shooter, $pos, $turn, $weapon): int {
         if ($this->isDestroyed($turn - 1) || $this->isOfflineOnTurn($turn)) return 0;
 
         $mode2Active = $this->mode2FiredThisTurn;

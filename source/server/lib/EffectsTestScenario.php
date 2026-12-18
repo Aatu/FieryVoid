@@ -259,7 +259,7 @@ class EffectsTestScenario
     }
 
     /** A shooter's direct-fire weapon not yet firing: [ship, weapon], or null. */
-    private static function killer(array $ships)
+    private static function killer(array $ships): ?array
     {
         foreach ($ships as $ship) {
             if ($ship->team !== self::LEFT) continue;
@@ -275,7 +275,7 @@ class EffectsTestScenario
      * The class to use for a need: the preferred one while it meets it, otherwise the first warship
      * class by name that does (every class built in turn: slow, only after the game changed), or null.
      */
-    private static function findClass(string $preferred, callable $need)
+    private static function findClass(string $preferred, callable $need): ?string
     {
         $ship = self::blueprint($preferred);
         if ($ship !== null && $need($ship)) return $preferred;

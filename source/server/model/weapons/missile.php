@@ -1067,7 +1067,7 @@ class MultiBombRack extends Weapon{
 		parent::setSystemDataWindow($turn);
         }
     
-    public function isInDistanceRange($shooter, $target, $fireOrder){
+    public function isInDistanceRange($shooter, $target, $fireOrder): bool{
         $movement = $shooter->getLastTurnMovement($fireOrder->turn);    
         if(mathlib::getDistanceHex($movement->position,  $target) > $this->distanceRange)
         {
@@ -1786,7 +1786,7 @@ class AmmoMissileRackS extends Weapon{
 	  that ALSO survives on the order: the target it is chasing, the hex it is coming from, and the
 	  mode it flies in. Used only to stop a note rebuilding an order that already exists.
 	  ⚠️ Every field off a DB-loaded order is a STRING - cast both sides.*/
-	protected function homingOrderMatchesState($fireOrder, $state)
+	protected function homingOrderMatchesState($fireOrder, $state): bool
 	{
 		return ((int)$fireOrder->targetid   === (int)$state['targetid']
 			&&  (int)$fireOrder->x          === (int)$state['q']

@@ -62,7 +62,7 @@ class HkShiningStar extends FighterFlight{
      * and rams it ('seek'). Jinks at its default level (2, fixed — no per-flight settings
      * UI); jinking costs thrust (1/level). AutomatedMovement falls back to drift if no
      * enemy is in play. */
-    public function getAutomatedMovementIntent($gamedata){
+    public function getAutomatedMovementIntent($gamedata): array{
         return array('type' => 'seek', 'jink' => 2);
     }
 

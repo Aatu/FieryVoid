@@ -534,7 +534,7 @@ class AIConfig
     );
 
     //Why a CPU player cannot field $unit for a system the AI does not use yet (CPU_MISSING_SYSTEMS), or null.
-    public static function missingSystemBlock($unit)
+    public static function missingSystemBlock($unit): ?string
     {
         $weapons = 0;   //weapons counted (not the Ramming Attack or the jump engine)
         $unused = 0;    //of them, on the list

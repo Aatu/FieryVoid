@@ -299,7 +299,7 @@ class FighterFlight extends BaseShip
         if (!isset($this->missileSightings[$kind][$team]) || (int)$turn < $this->missileSightings[$kind][$team]) $this->missileSightings[$kind][$team] = (int)$turn;
     }
 
-    public function getMissileSightings(){
+    public function getMissileSightings(): array{
         return $this->missileSightings;
     }
 
@@ -800,7 +800,7 @@ class FighterFlight extends BaseShip
         return null;
     }
 
-    public function getFireControlIndex()
+    public function getFireControlIndex(): int
     {
 		
         return 0;
@@ -1038,7 +1038,7 @@ class MineClass extends SuperHeavyFighter{
 	public $accelcost = 100; //not supposed to actually move anywhere, may move/pivot normally
     public int $jinkinglimit = 0; //they cannot jink
 
-    public function getFireControlIndex()
+    public function getFireControlIndex(): int
     {
         return 1;
     }

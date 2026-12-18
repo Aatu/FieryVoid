@@ -170,7 +170,7 @@ class GravityNetDecider
 
     /* The units a net might move: the enemies - and with $allies (Hard's 'netAllies') the friendly ones (friends()) - not mines, not
        Enormous; nearest to the nets first (a budget cut leaves the farthest unpriced). */
-    private static function targets(AIView $view, array $nets, $allies = false)
+    private static function targets(AIView $view, array $nets, $allies = false): array
     {
         $list = array();
         foreach (array_merge($view->enemies(), $allies ? self::friends($view) : array()) as $unit) {
@@ -185,7 +185,7 @@ class GravityNetDecider
 
     /* The friendly units on the board, as AIView::enemies() takes the hostile ones: the bot's own (myUnits) and its teammates' - units a
        player may click (no Huge terrain, isTargetableBy). (W10: GraviticShifterDecider's friendly targets too.) */
-    public static function friends(AIView $view)
+    public static function friends(AIView $view): array
     {
         $units = $view->myUnits();
         foreach ($view->gamedata->ships as $unit) {
@@ -197,7 +197,7 @@ class GravityNetDecider
     }
 
     //GravityNet::beforeDamage's size rule: the net's ship Enormous, or the unit no bigger than it (a flight always).
-    private static function moves($shooter, $target)
+    private static function moves($shooter, $target): bool
     {
         if (!empty($shooter->Enormous)) return true;
         if (!empty($target->Enormous)) return false;
@@ -205,7 +205,7 @@ class GravityNetDecider
     }
 
     //Every hex within $radius of $centre, nearest first (the order the budget cuts in), the centre itself left out.
-    private static function within(OffsetCoordinate $centre, $radius)
+    private static function within(OffsetCoordinate $centre, $radius): array
     {
         $hexes = array();
         for ($q = $centre->q - $radius; $q <= $centre->q + $radius; $q++) {
@@ -225,7 +225,7 @@ class GravityNetDecider
        enemy index => expected damage; a line of fire blocked = 0). With $allies also every enemy gun at every friendly unit ('incoming':
        enemy index => gun index => own index) and each friendly unit's health from each enemy's side ('health': enemy index => own index) -
        what netting a friend changes. (W10: GraviticShifterDecider prices on the same board.) */
-    public static function board(AIView $view, $allies = false)
+    public static function board(AIView $view, $allies = false): array
     {
         $own = array();
         foreach ($allies ? self::friends($view) : $view->myUnits() as $unit) {
@@ -416,7 +416,7 @@ class GravityNetDecider
         return $out;
     }
 
-    public static function describe(array $plan)
+    public static function describe(array $plan): string
     {
         $parts = array();
         foreach ($plan as $row) {

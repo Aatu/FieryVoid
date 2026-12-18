@@ -129,3 +129,17 @@ Per file: safe when no recorded call from it (types.json callerArgs), return in 
 coercion for the current native types, and the PHPStan JSON (a level 5 run with the declare already added) has no
 scalar argument error for a built-in in it. --add puts `declare(strict_types=1);` on the `<?php` line of the safe
 files (line numbers kept). Strict files that the evidence now contradicts are listed as STRICT WITH COERCION.
+
+## Batch 23: static return inference and hand-judged sites
+
+- A method with NO evidence (never ran) gets a return type when every `return` is statically certain
+  (StAssign::certainKinds: literals, casts, comparisons, `new X`, `$this`, constants, a typed parameter the body never
+  writes, a typed `$this->prop`, calls on `$this` / `self::` / `parent::` / own functions whose every runnable
+  implementation has a native return type, built-ins with a declared return type, and arithmetic / ternary / coalesce /
+  match over certain parts). Locals, array reads and other receivers are uncertain: the method stays untyped. The
+  override rules are retPlan's as before (every override below typed, by evidence or inference). Parameters are never
+  inferred. Repeat the apply run until it writes 0 (a written type makes its callers certain). `ST_NO_INFER=1` turns it
+  off; `ST_INFER_LIST=<file>` lists the inferred ones. `--check --unevidenced` counts them as proven by code.
+- `SITE_HINTS` (assign.php): hand-judged write sites, "file:line:prop" => receiver class (`recv`, null for a stdClass),
+  stored kinds (`kinds`) or `keep` (cannot change the kind), with a one-line `why`. A hint whose site moved is listed
+  by apply.php as stale.

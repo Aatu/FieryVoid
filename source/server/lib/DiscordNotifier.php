@@ -125,7 +125,7 @@ class DiscordNotifier
 
     // True when the player's client polled this game within the idle window —
     // the stamp is written at the top of gamedata.php, above the fast-poll exit.
-    private static function seenRecently($gameid, $playerid)
+    private static function seenRecently($gameid, $playerid): bool
     {
         global $database_name, $discord_notify_idle_secs;
         if (!function_exists('apcu_fetch')) return false;   // no APCu -> just ping
@@ -134,7 +134,7 @@ class DiscordNotifier
         return $t !== false && (time() - $t) < $window;
     }
 
-    private static function buildMessage($gamedata, $gameid, $forChannel)
+    private static function buildMessage($gamedata, $gameid, $forChannel): string
     {
         global $game_base_url;
         $phaseNames = array(-2 => 'Fleet selection', -1 => 'Deployment', 1 => 'Initial orders',
@@ -152,7 +152,7 @@ class DiscordNotifier
     // player.dm_channel_id) + send. Returns false on any failure incl. Discord
     // error 50007 "Cannot send messages to this user" (DMs from server members
     // disabled — the main, silent failure mode).
-    private static function sendDm($dbManager, $playerid, $row, $content)
+    private static function sendDm($dbManager, $playerid, $row, $content): bool
     {
         global $discord_bot_token;
         if (empty($discord_bot_token)) return false;
@@ -170,7 +170,7 @@ class DiscordNotifier
     // never fall back to a public channel, and the whole point is that only the
     // account that owns the ID can read it. No dm_channel_id caching (the ID isn't
     // bound yet). Returns true only if the DM was delivered.
-    public static function sendVerificationCode($discordId, $code)
+    public static function sendVerificationCode($discordId, $code): bool
     {
         $msg = "🔐 Your Fiery Void verification code is: **{$code}**\n"
              . "Enter it on the Notifications page to link this Discord account to your "
@@ -181,7 +181,7 @@ class DiscordNotifier
 
     // One-shot DM to a raw Discord ID (create channel + send, no caching).
     // Returns false on any failure, incl. 50007 when the user's DMs are closed.
-    private static function sendDmToId($discordId, $content)
+    private static function sendDmToId($discordId, $content): bool
     {
         global $discord_bot_token;
         if (empty($discord_bot_token) || empty($discordId)) return false;
@@ -192,7 +192,7 @@ class DiscordNotifier
 
     // Profile-page test. Returns 'dm', 'channel', or false so the page can tell
     // the player whether DMs work or their privacy settings block them.
-    public static function sendTestPing($dbManager, $playerid, $row)
+    public static function sendTestPing($dbManager, $playerid, $row): string|bool
     {
         $msg = "✅ Test ping from Fiery Void — you will be DM'd here when it's your turn.";
         if (self::sendDm($dbManager, $playerid, $row, $msg)) return 'dm';
@@ -210,7 +210,7 @@ class DiscordNotifier
         return self::httpPostJson('https://discord.com/api/v10/' . $route, $body, $discord_bot_token);
     }
 
-    private static function postWebhook($content)
+    private static function postWebhook($content): bool
     {
         global $discord_webhook_url;
         if (empty($discord_webhook_url)) return false;

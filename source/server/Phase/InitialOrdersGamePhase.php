@@ -499,7 +499,7 @@ public function advance(TacGamedata $gameData, DBManager $dbManager): void
      * dock (HangarOps::performDeployStartDockFromOrders) is, and a flight that fails there is simply
      * not placed and goes back to hyperspace. This only stops a berth being written that could
      * never be honoured. */
-    private static function legacyBerthFits($unit, $opener, array &$reserved)
+    private static function legacyBerthFits($unit, $opener, array &$reserved): bool
     {
         if (!($unit instanceof FighterFlight)){
             $boxes = HangarOps::bayShipBoxes($unit);
@@ -676,7 +676,7 @@ public function advance(TacGamedata $gameData, DBManager $dbManager): void
      * wanting a hangar of its own, and ARRIVING THROUGH THE SAME DOORWAY: either the doorway's opener
      * coming out of hyperspace (it booked itself - a gate or a ship holding its exit is on the board and
      * never books itself, so neither qualifies), or another rider accepted onto it in this pass. */
-    private static function canCarryRider($host, $unit, $door, array $berths, array $wantsHangar, TacGamedata $gameData)
+    private static function canCarryRider($host, $unit, $door, array $berths, array $wantsHangar, TacGamedata $gameData): bool
     {
         if (!$host || (int)$host->id === (int)$unit->id) return false;
         if ($host->userid != $gameData->forPlayer) return false;

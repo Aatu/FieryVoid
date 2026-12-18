@@ -8,7 +8,7 @@ class FleetTestRule implements JsonSerializable {
         $this->enabled = $enabled;        
     }
 
-    public function getRuleName() {
+    public function getRuleName(): string {
         return 'fleetTest';
     }
 

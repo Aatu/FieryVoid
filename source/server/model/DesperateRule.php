@@ -8,7 +8,7 @@ class DesperateRule implements JsonSerializable {
         $this->appliesToTeams = $appliesToTeams;        
     }
 
-    public function getRuleName() {
+    public function getRuleName(): string {
         return 'desperate';
     }
 

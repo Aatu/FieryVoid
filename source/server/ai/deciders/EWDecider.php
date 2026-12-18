@@ -1232,7 +1232,7 @@ class EWDecider
     }
 
     //G2: is there an enemy stealth unit the bot cannot see now (hideStealthShipMovement stands an undetected one off the map, at -10000)?
-    private static function unseenStealth(AIView $view)
+    private static function unseenStealth(AIView $view): bool
     {
         foreach ($view->gamedata->ships as $unit) {
             if ($unit->team == $view->team || empty($unit->trueStealth) || !empty($unit->mine) || $unit->isDestroyed()) continue;

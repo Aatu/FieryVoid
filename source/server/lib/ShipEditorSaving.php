@@ -37,7 +37,7 @@ class ShipEditorSaving
     }
 
     /** Is saving allowed for this request? */
-    public static function canSave($host = null)
+    public static function canSave($host = null): bool
     {
         if (!Features::enabled('shipEditorSave')) return false;
         if ($host === null) $host = isset($_SERVER['HTTP_HOST']) ? $_SERVER['HTTP_HOST'] : '';
@@ -52,7 +52,7 @@ class ShipEditorSaving
      * its scale, height, colours, spin and system positions (which are in the model's frame); what
      * else the entry holds is kept. Returns array(httpStatus, replyArray).
      */
-    public static function saveShip($publicDir, $input)
+    public static function saveShip($publicDir, $input): array
     {
         $phpclass = is_array($input) && isset($input['phpclass']) ? $input['phpclass'] : null;
         if (!is_string($phpclass) || !preg_match('/^[A-Za-z0-9_]{1,100}$/', $phpclass) || $phpclass === self::FACTIONS_ENTRY) {
@@ -211,7 +211,7 @@ class ShipEditorSaving
      * "_factions". Either not sent is kept; an empty one taken away (and the faction's entry, if nothing is left); the
      * other factions and every class are kept. Returns array(httpStatus, replyArray).
      */
-    public static function saveFaction($publicDir, $input)
+    public static function saveFaction($publicDir, $input): array
     {
         $faction = is_array($input) && isset($input['faction']) ? $input['faction'] : null;
         if (!is_string($faction) || $faction === '' || strlen($faction) > self::MAX_NAME || preg_match('/[\x00-\x1f\x7f]/', $faction)) {
@@ -302,7 +302,7 @@ class ShipEditorSaving
     );
 
     /** Checks an asteroid look: array(error or null, the look or null). null (or empty) is none: the code's defaults. */
-    private static function asteroids($given)
+    private static function asteroids($given): array
     {
         if ($given === null) return array(null, null);
         if (!is_array($given)) return array('Asteroids must be an object.', null);
@@ -327,7 +327,7 @@ class ShipEditorSaving
      * Checks launch settings { run, approach, ... } (any of LAUNCH_LIMITS' keys, each a number in its range):
      * array(error or null, the settings or null). null (or an empty object) is none.
      */
-    private static function launch($given)
+    private static function launch($given): array
     {
         if ($given === null) return array(null, null);
         if (!is_array($given)) return array('Launch must be an object of numbers.', null);
@@ -347,7 +347,7 @@ class ShipEditorSaving
      * Checks a spinning part { node, axis: "x" | "y" | "z", rpm }: array(error or null, the spin or null).
      * null (or nothing sent) is no spin.
      */
-    private static function spin($given)
+    private static function spin($given): array
     {
         if ($given === null) return array(null, null);
         if (!is_array($given)) return array('Spin must be { node, axis, rpm }.', null);
@@ -366,7 +366,7 @@ class ShipEditorSaving
      * Checks system positions { systemId: [x, y, z] } (model frame): array(error or null, the positions
      * keyed by id as text, in id order). null is none.
      */
-    private static function systems($given)
+    private static function systems($given): array
     {
         if ($given === null) return array(null, array());
         if (!is_array($given) || count($given) > self::MAX_SYSTEMS) {
@@ -396,7 +396,7 @@ class ShipEditorSaving
      * (client-ts/renderer/modelCamo.ts: a field left out takes the level under it): array(error or null, the fields
      * sorted by name, a material with none left out). null is none.
      */
-    private static function camo($given)
+    private static function camo($given): array
     {
         if ($given === null) return array(null, array());
         if (!is_array($given) || count($given) > self::MAX_MATERIALS) {
@@ -434,7 +434,7 @@ class ShipEditorSaving
      * field left out takes the level under it; an older class's null for a material: { show: false }): array(error or
      * null, the fields sorted by name, a material with none left out). null is none.
      */
-    private static function decal($given)
+    private static function decal($given): array
     {
         if ($given === null) return array(null, array());
         if (!is_array($given) || count($given) > self::MAX_MATERIALS) {
@@ -494,7 +494,7 @@ class ShipEditorSaving
     const TEXT_LIMITS = array('strokeWidth' => array(0, 0.5), 'spacing' => array(-0.2, 1), 'margin' => array(0, 0.45), 'opacity' => array(0, 1));
 
     /** Is it a free text as it may be: a string of at most TEXT_MAX characters, no control characters? */
-    public static function freeText($value)
+    public static function freeText($value): bool
     {
         return is_string($value) && mb_check_encoding($value, 'UTF-8') && mb_strlen($value, 'UTF-8') <= self::TEXT_MAX
             && !preg_match('/[\x00-\x1f\x7f]/', $value);
@@ -505,7 +505,7 @@ class ShipEditorSaving
      * text?, font?, bold?, italic?, colour?, stroke? (#rrggbb or null), strokeWidth?, align?, spacing?, margin?, mirror?,
      * flip? } }: array(error or null, the fields sorted by name, a material with none left out). null is none.
      */
-    private static function text($given)
+    private static function text($given): array
     {
         if ($given === null) return array(null, array());
         if (!is_array($given) || count($given) > self::MAX_MATERIALS) {
@@ -564,7 +564,7 @@ class ShipEditorSaving
         'layers' => array(0, 4), 'size' => array(0.1, 200), 'cover' => array(0, 1), 'softness' => array(0, 0.5), 'strength' => array(0, 1));
 
     /** Whether $value is a number in the pearl limit $limit. */
-    private static function pearlNumber($value, $limit)
+    private static function pearlNumber($value, $limit): bool
     {
         list($min, $max) = self::PEARL_LIMITS[$limit];
         return (is_int($value) || is_float($value)) && is_finite($value) && $value >= $min && $value <= $max;
@@ -576,7 +576,7 @@ class ShipEditorSaving
      * each optional (client-ts/renderer/modelPearl.ts PearlOverrides): array(error or null, the fields sorted by name;
      * none: an empty array). null is none.
      */
-    private static function pearl($given)
+    private static function pearl($given): array
     {
         if ($given === null) return array(null, array());
         if (!is_array($given) || count($given) > self::MAX_MATERIALS) {
@@ -658,7 +658,7 @@ class ShipEditorSaving
      * (client-ts/renderer/playerEditable.ts): array(error or null, the marks sorted by name; none: an empty array).
      * null is none.
      */
-    public static function player($given)
+    public static function player($given): array
     {
         if ($given === null) return array(null, array());
         if (!is_array($given)) return array('Player marks must be { materials: {...}, decal: {...} }.', null);
@@ -693,7 +693,7 @@ class ShipEditorSaving
     }
 
     /** Checks colours { name: "#rrggbb" }: array(error or null, the colours lower case, sorted by name). */
-    private static function materials($given)
+    private static function materials($given): array
     {
         if (!is_array($given) || count($given) > self::MAX_MATERIALS) {
             return array('Materials must be a list of at most ' . self::MAX_MATERIALS . ' colours.', null);
@@ -710,7 +710,7 @@ class ShipEditorSaving
         return array(null, $materials);
     }
 
-    private static function write($file, $data)
+    private static function write($file, $data): bool
     {
         $json = json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n";
         return @file_put_contents($file, $json, LOCK_EX) !== false;

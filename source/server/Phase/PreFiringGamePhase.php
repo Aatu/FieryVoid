@@ -42,7 +42,7 @@ class PreFiringGamePhase implements Phase
          
     }
 
-    public function process(TacGamedata $gameData, DBManager $dbManager, Array $ships)
+    public function process(TacGamedata $gameData, DBManager $dbManager, Array $ships): bool
     {
         foreach ($ships as $ship){
             if ($ship->userid != $gameData->forPlayer)

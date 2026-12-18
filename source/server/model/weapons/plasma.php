@@ -1079,7 +1079,7 @@ class PlasmaBlast extends Weapon{
 
 
 	
-        public function getDamage($fireOrder){
+        public function getDamage($fireOrder): int{
 //            return Dice::d(6, 1)+2; 
             return 5; 
         }
@@ -1358,7 +1358,7 @@ class PakmaraPlasmaWeb extends Weapon implements DefensiveSystem{
 	}//endof beforeFiringOrderResolution
 
 
-	private function convertOffsetCoordinateToArray($offsetCoordinate) {
+	private function convertOffsetCoordinateToArray($offsetCoordinate): array {
 	    return array((string)$offsetCoordinate->q, (string)$offsetCoordinate->r);
 	}
 
@@ -1927,7 +1927,7 @@ class HyperplasmaCutter extends Weapon{
 	   shot it stops the most expected damage on (Firing::getBestInterception), so leading with the biggest puts
 	   it on the most dangerous shot - whatever order the player entered the rows in, or in however many dialogs.
 	   Game 4455 turn 2 spent a 5 and a 3 while a 9 entered earlier sat unused. */
-	public function getOwnDefensiveDice($turn){
+	public function getOwnDefensiveDice($turn): array{
 		$manual = array();
 		$blocks = array();
 		foreach ($this->fireOrders as $order){
@@ -2278,7 +2278,7 @@ class HyperplasmaCutter extends Weapon{
 		$this->individualNotes = array();
 	}
 
-	public function getsustainedSystemsHit(){
+	public function getsustainedSystemsHit(): ?array{
 		if (!empty($this->sustainedSystemsHit)) return $this->sustainedSystemsHit;
 		return null;
 	}

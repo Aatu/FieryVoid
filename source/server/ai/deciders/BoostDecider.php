@@ -201,7 +201,7 @@ class BoostDecider
     }
 
     //The EM-Wave Disruptor's option: a level a shot past the ship's intercepting guns, worth its rating off each such shot (see the head).
-    private static function interceptOption($ship, Weapon $weapon, $limit, array $incoming, $turn)
+    private static function interceptOption($ship, Weapon $weapon, $limit, array $incoming, $turn): ?array
     {
         $capacity = 0;
         foreach ($ship->systems as $system) {
@@ -421,7 +421,7 @@ class BoostDecider
     }
 
     //The radius $field reaches at $level (SparkField::getAoE).
-    public static function sparkRadius(SparkField $field, $level)
+    public static function sparkRadius(SparkField $field, $level): int
     {
         return (int)$field->baseOutput + 2 * (int)$level;
     }

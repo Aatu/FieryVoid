@@ -137,7 +137,7 @@ class ShipSystem {
        $possibleCriticals stays PROTECTED - only the derived list is exposed, and only for
        the lobby's pre-battle crit picker (systemCriticals.php -> Manager::getSystemCriticals).
        Keys of the table are rolls, values are a class name or an array of them. */
-    public function getPossibleCriticalTypes(){
+    public function getPossibleCriticalTypes(): array{
         $out = array();
         foreach ($this->possibleCriticals as $value){
             foreach ((is_array($value) ? $value : array($value)) as $type){
@@ -172,7 +172,7 @@ class ShipSystem {
        PLUS $preBattleCriticals. Kept separate from getPossibleCriticalTypes(), which keeps
        meaning exactly "what this system's hit chart can roll" - the two questions are
        different and only one of them is a rules statement. */
-    public function getPreBattleCriticalTypes(){
+    public function getPreBattleCriticalTypes(): array{
         $out = array();
         foreach ($this->getPossibleCriticalTypes() as $type) $out[$type] = true;
         foreach ($this->preBattleCriticals as $type){
@@ -430,7 +430,7 @@ public function setParentFighter(ShipSystem $fighter): void {
 		return $toReturn;
 	}
 
-	public function checkforCalledShotBonus(){
+	public function checkforCalledShotBonus(): int{
 		return 0;
 	}
 
@@ -473,7 +473,7 @@ public function setParentFighter(ShipSystem $fighter): void {
 	destroyed: null = normal flow (section Structure), a system = redirect overkill there
 	(Antigravity Beam -> its Orbital), false = overkill is lost entirely (deployed Kirishiac
 	Orbital - excess damage dissipates into space rather than hitting the ship)*/
-	public function getOverkillDestination(BaseShip $target){
+	public function getOverkillDestination(BaseShip $target): bool|ShipSystem|null{
 		return null;
 	}
 
@@ -735,7 +735,7 @@ public function setParentFighter(ShipSystem $fighter): void {
 		return $systemDestroyed;
 	}
 
-	public function returnMarines($gamedata, $ship, $podInfo) {
+	public function returnMarines($gamedata, $ship, $podInfo): bool {
 		if (!$podInfo || !is_array($podInfo)) return false;
 
 		$shooterId = (int)$podInfo['id'];
@@ -778,7 +778,7 @@ public function setParentFighter(ShipSystem $fighter): void {
 		return false;
 	}
 
-	private function incrementMarineAmmo($pod, $gamedata) {
+	private function incrementMarineAmmo($pod, $gamedata): bool {
 		// If it is a fighter flight, the Marines system is on individual fighters
 		if ($pod instanceof FighterFlight) {
 			foreach ($pod->systems as $fighter) {
@@ -1257,7 +1257,7 @@ public function setParentFighter(ShipSystem $fighter): void {
 	public function onIndividualNotesLoaded(TacGamedata $gamedata){
 		$this->individualNotes = array();//delete notes, after reaction on their load they serve no further purpose
 	}
-		public function getIndividualNotes(){
+		public function getIndividualNotes(): array{
 		return $this->individualNotes;
 	}
 	

@@ -46,7 +46,7 @@ class BSGHypergun extends Pulse{
 			$this->data["Special"] .= "<br>Ignores armor, does not overkill.";
 		}
 		
-        public function getDamage($fireOrder){ return 3; }
+        public function getDamage($fireOrder): int{ return 3; }
         public function setMinDamage(): void{ $this->minDamage = 3 ; }
         public function setMaxDamage(): void{ $this->maxDamage = 3 ; }		
 		
@@ -317,7 +317,7 @@ class BSGCenturions extends Weapon{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-		public function canFreeInterceptShot($gamedata, $fireOrder, $shooter, $target, $interceptingShip, $firingWeapon){
+		public function canFreeInterceptShot($gamedata, $fireOrder, $shooter, $target, $interceptingShip, $firingWeapon): bool{
 			//target must be within 5 hexes
 			$distance = mathlib::getDistanceHex($interceptingShip, $target);
 			if ($distance > 5) return false;
@@ -495,7 +495,7 @@ class BSGCenturions extends Weapon{
             return $output;
         }
 
-        public function getDefensiveDamageMod($target, $shooter, $pos, $turn, $weapon){
+        public function getDefensiveDamageMod($target, $shooter, $pos, $turn, $weapon): int{
             return 0;
         }
 		
@@ -512,7 +512,7 @@ class BSGCenturions extends Weapon{
 			$this->data["Special"] .= "<br>May intercept for friendly units. Must have friendly and enemy unit in arc and have friendly unit within 5 hexes.";
 		}
 
-		public function canFreeInterceptShot($gamedata, $fireOrder, $shooter, $target, $interceptingShip, $firingWeapon){
+		public function canFreeInterceptShot($gamedata, $fireOrder, $shooter, $target, $interceptingShip, $firingWeapon): bool{
 			//target must be within 5 hexes
 			$distance = mathlib::getDistanceHex($interceptingShip, $target);
 			if ($distance > 5) return false;
@@ -528,7 +528,7 @@ class BSGCenturions extends Weapon{
 			return true;
 		}
 
-        public function getDamage($fireOrder){        return Dice::d(10,1)+6;   }
+        public function getDamage($fireOrder): int|float{        return Dice::d(10,1)+6;   }
         public function setMinDamage(): void{     $this->minDamage = 7 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 16 ;      }
 		
@@ -671,7 +671,7 @@ mode and can still intercept for friendly units.*/
 
 		} //endof function fire
 			
-		public function canFreeInterceptShot($gamedata, $fireOrder, $shooter, $target, $interceptingShip, $firingWeapon){
+		public function canFreeInterceptShot($gamedata, $fireOrder, $shooter, $target, $interceptingShip, $firingWeapon): bool{
 			//target must be within 5 hexes
 			$distance = mathlib::getDistanceHex($interceptingShip, $target);
 			if ($distance > 5) return false;
@@ -1114,7 +1114,7 @@ class FlakBlast extends Weapon{
         }
         
 //    	public function getDamage($fireOrder){        return Dice::d(6, 1)+2;   }
-    	public function getDamage($fireOrder){        return 12;   }
+    	public function getDamage($fireOrder): int{        return 12;   }
         public function setMinDamage(): void{     $this->minDamage = 12;      }
         public function setMaxDamage(): void{     $this->maxDamage = 12;      }
 }//endof FlakBlast
@@ -2020,7 +2020,7 @@ class BSGHypergunVA extends Pulse{
 
 
 
-        public function getDamage($fireOrder){        return 0;   }
+        public function getDamage($fireOrder): int{        return 0;   }
         public function setMinDamage(): void{     $this->minDamage = 0;      }
         public function setMaxDamage(): void{     $this->maxDamage = 0;      }
     

@@ -87,14 +87,14 @@ class CpdScanRegistry
     }
 
     /* Points team $teamId has accumulated against race $faction. 0 for everything unscanned. */
-    public static function get($teamId, $faction){
+    public static function get($teamId, $faction): int{
         if ($teamId === null || $faction === null) return 0;
         $teamId = (int)$teamId;
         if (!isset(self::$adaptation[$teamId][$faction])) return 0;
         return (int)self::$adaptation[$teamId][$faction];
     }
 
-    public static function isEmpty(){
+    public static function isEmpty(): bool{
         return empty(self::$adaptation);
     }
 
@@ -134,7 +134,7 @@ class CpdScanRegistry
      * $target is the unit being shot at; $shooter is whoever is shooting. Both may be null or
      * team-less (terrain, mines, unslotted units), in which case nothing happens.
      */
-    public static function applyToShieldBucket(array $affectingSystems, $target, $shooter){
+    public static function applyToShieldBucket(array $affectingSystems, $target, $shooter): array{
         if (empty(self::$adaptation)) return $affectingSystems;             //free for every ordinary game
         if (!isset($affectingSystems[self::SHIELD_TYPE])) return $affectingSystems;
         if ($affectingSystems[self::SHIELD_TYPE] <= 0) return $affectingSystems;

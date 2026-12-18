@@ -130,14 +130,14 @@ class Debug
         set_error_handler in global.php / Manager.php / ChatManager.php / HelpManager.php turned into an
         exception - nothing else in the codebase makes one) or an Error (TypeError, ArgumentCountError,
         DivisionByZeroError, ...). Asked AFTER isDatabaseError, so a mysqli warning keeps its own wording. */
-    public static function isInternalError($e)
+    public static function isInternalError($e): bool
     {
         return $e instanceof ErrorException || $e instanceof Error;
     }
 
     /** The ONE wording a player sees for a server error that is not a game rule (ERROR_DISCLOSURE_PLAN.md):
         global.php's exception handler and clientMessage() both use it. */
-    public static function serverErrorText($logid)
+    public static function serverErrorText($logid): string
     {
         return "A server error occurred (log id $logid).";
     }
@@ -159,7 +159,7 @@ class Debug
     }
 
     /** See clientMessage(). */
-    public static function isDatabaseError($e)
+    public static function isDatabaseError($e): bool
     {
         if ($e instanceof mysqli_sql_exception) {
             return true;

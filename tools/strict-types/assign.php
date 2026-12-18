@@ -52,8 +52,19 @@ function stAccepts(array $classes, string $type, string $kind): bool
     return false;
 }
 
+/* Hand-judged write sites (batch 23): "file:line:prop" => decision, read by StAssign::add() before the site is counted.
+   A site the tooling cannot place (a never-ran write of unknown kind or on an unknown receiver) blocks a whole property
+   family; a person reads the code and decides. Keys: 'recv' => own class lc or list of them (the receiver's class; null:
+   a stdClass or another non-own object, the write counts for no family), 'kinds' => list of kinds the write stores,
+   'keep' => true (the write cannot change the property's kind: a by-ref helper that only rewrites elements in place),
+   'why' => one line. A hint that no longer matches a site is listed by apply.php (stale: the line moved). */
+const SITE_HINTS = [
+];
+
 final class StAssign
 {
+    /** "file:line:prop" => true for every SITE_HINTS entry a write matched */
+    public static array $hintUsed = [];
     /** "lc::prop" or "*::prop" (any class) => list of [kinds|null, where] */
     public array $props = [];
     /** class lc => list of where: dynamic-name writes of unknown kind on that class family ('*' = unknown object) */
@@ -186,6 +197,13 @@ final class StAssign
 
     private function add(array $cls, ?string $name, ?array $kinds, string $where, string $cause = ''): void
     {
+        if ($name !== null && ($h = SITE_HINTS["$where:$name"] ?? null) !== null) { // a hand-judged site (batch 23)
+            self::$hintUsed["$where:$name"] = true;
+            if (!empty($h['keep'])) return;                     // the write keeps the property's kind
+            if (array_key_exists('recv', $h)) $cls = $h['recv'] === null ? [] : (array)$h['recv']; // null: not an own object
+            if (isset($h['kinds'])) $kinds = array_fill_keys($h['kinds'], 1);
+            if (!$cls) return;
+        }
         if ($name === null) {
             foreach ($cls as $c) $this->dynamic[$c][] = $where;
             return;
@@ -566,6 +584,139 @@ final class StAssign
             return $out;
         }
         return null;
+    }
+
+    /** Static return inference (batch 23): the kinds a `return` expression CERTAINLY falls within, from the code alone
+        (no evidence): literals, casts, comparisons, `new X`, `$this`, constants, a typed parameter the body never writes,
+        a typed `$this->prop` / `self::$prop`, calls to own methods and functions with a native return type (every
+        override that can run must have one) and built-ins with a declared return type; arithmetic, ternary, coalesce,
+        match and clone over parts that are themselves certain. Null when any part is uncertain (locals, array reads,
+        untyped calls, properties of other objects): the method stays untyped. */
+    public function certainKinds(?Expr $e, array $ctx, int $depth = 0): ?array
+    {
+        if ($e === null || $depth > 12) return null;
+        $k = fn($x) => $this->certainKinds($x, $ctx, $depth + 1);
+        [$class, $fn] = $ctx;
+        if ($e instanceof Scalar\Int_ || $e instanceof Scalar\Float_ || $e instanceof Scalar\String_ || $e instanceof Scalar\InterpolatedString
+            || $e instanceof Scalar\MagicConst || $e instanceof Expr\BinaryOp\Concat || $e instanceof Expr\Cast\String_ || $e instanceof Expr\Array_
+            || $e instanceof Expr\Cast\Array_ || $e instanceof Expr\Cast\Int_ || $e instanceof Expr\Cast\Double || $e instanceof Expr\Cast\Bool_
+            || $e instanceof Expr\BooleanNot || $e instanceof Expr\Isset_ || $e instanceof Expr\Empty_ || $e instanceof Expr\Instanceof_
+            || $e instanceof Expr\BinaryOp\Identical || $e instanceof Expr\BinaryOp\NotIdentical || $e instanceof Expr\BinaryOp\Equal
+            || $e instanceof Expr\BinaryOp\NotEqual || $e instanceof Expr\BinaryOp\Smaller || $e instanceof Expr\BinaryOp\SmallerOrEqual
+            || $e instanceof Expr\BinaryOp\Greater || $e instanceof Expr\BinaryOp\GreaterOrEqual || $e instanceof Expr\BinaryOp\BooleanAnd
+            || $e instanceof Expr\BinaryOp\BooleanOr || $e instanceof Expr\BinaryOp\LogicalAnd || $e instanceof Expr\BinaryOp\LogicalOr
+            || $e instanceof Expr\BinaryOp\LogicalXor || $e instanceof Expr\BinaryOp\Spaceship || $e instanceof Expr\BinaryOp\Mod
+            || $e instanceof Expr\BinaryOp\BitwiseAnd || $e instanceof Expr\BinaryOp\BitwiseOr || $e instanceof Expr\BinaryOp\BitwiseXor
+            || $e instanceof Expr\BinaryOp\ShiftLeft || $e instanceof Expr\BinaryOp\ShiftRight || $e instanceof Expr\BitwiseNot) {
+            return $this->kinds($e, $ctx, false, $depth); // forms whose kind is fixed (kinds() reads nothing else for them)
+        }
+        if ($e instanceof Expr\ConstFetch || $e instanceof Expr\ClassConstFetch) {
+            if ($e instanceof Expr\ClassConstFetch && !($e->class instanceof Node\Name && $e->name instanceof Node\Identifier)) return null;
+            $x = $this->kinds($e, $ctx, false, $depth); // a literal constant's value (other: unknown)
+            return $x === null || isset($x['other']) ? null : $x;
+        }
+        if ($e instanceof Expr\UnaryMinus || $e instanceof Expr\UnaryPlus) {
+            $x = $k($e->expr);
+            return $x === null ? null : self::arith('Minus', ['int' => 1], $x, true);
+        }
+        if ($e instanceof Expr\BinaryOp\Plus || $e instanceof Expr\BinaryOp\Minus || $e instanceof Expr\BinaryOp\Mul
+            || $e instanceof Expr\BinaryOp\Div || $e instanceof Expr\BinaryOp\Pow) {
+            $a = $k($e->left); $b = $a === null ? null : $k($e->right);
+            return $a === null || $b === null ? null : self::arith(get_class($e), $a, $b, true);
+        }
+        if ($e instanceof Expr\Ternary) return $this->union($e->if === null ? $k($e->cond) : $k($e->if), $k($e->else));
+        if ($e instanceof Expr\BinaryOp\Coalesce) {
+            $l = $k($e->left);
+            if ($l === null) return null;
+            unset($l['null']);
+            return $this->union($l, $k($e->right));
+        }
+        if ($e instanceof Expr\Match_) {
+            $out = [];
+            foreach ($e->arms as $arm) { $x = $k($arm->body); if ($x === null) return null; $out += $x; }
+            return $out ?: null;
+        }
+        if ($e instanceof Expr\Assign) return $k($e->expr);
+        if ($e instanceof Expr\Clone_) return $k($e->expr);
+        if ($e instanceof Expr\New_) {
+            if (!$e->class instanceof Node\Name) return null;
+            $cn = strtolower($e->class->toString());
+            if ($cn === 'self' || $cn === 'static') return $class !== null ? [$this->classes[$class]['name'] => 1] : null;
+            return $cn === 'parent' ? null : [$e->class->toString() => 1];
+        }
+        if ($e instanceof Expr\Variable) {
+            if ($e->name === 'this') return $class !== null ? [$this->classes[$class]['name'] => 1] : null;
+            if (!is_string($e->name) || $fn === null) return null;
+            foreach ($fn->params as $p) {
+                if (!$p->var instanceof Expr\Variable || $p->var->name !== $e->name) continue;
+                if ($p->type === null || $p->byRef || $p->variadic || $this->writesVar($fn, $e->name)) return null;
+                return $this->kindsOfType(self::typeText($p->type));
+            }
+            return null; // a local
+        }
+        if ($e instanceof Expr\PropertyFetch && $e->var instanceof Expr\Variable && $e->var->name === 'this' && $class !== null
+            && $e->name instanceof Node\Identifier) {
+            foreach (array_merge([$class], ancestors($this->classes, $class)) as $a) {
+                if (isset($this->typeOf["$a::\${$e->name}"])) return $this->kindsOfType($this->typeOf["$a::\${$e->name}"]);
+            }
+            return null;
+        }
+        if ($e instanceof Expr\FuncCall || $e instanceof Expr\MethodCall || $e instanceof Expr\StaticCall) {
+            if ($e instanceof Expr\MethodCall && !($e->var instanceof Expr\Variable && $e->var->name === 'this')) return null; // receiver: $this only
+            $targets = $this->resolve($e, $ctx);
+            if (!$targets) return null;
+            $out = [];
+            foreach ($targets as $t) {
+                if (!empty($t[4])) return null;
+                if ($t[0] === 'internal') {
+                    $rt = $t[1]->getReturnType();
+                    if ($rt === null || $t[1]->returnsReference()) return null;
+                    $x = $this->kindsOfType((string)$rt);
+                } else {
+                    $lc = $t[3] ?? null;
+                    $mlc = strtolower($t[1]->name->toString());
+                    if ($lc !== null) $x = isset($this->retOf["$lc::$mlc"]) ? $this->kindsOfType($this->retOf["$lc::$mlc"]) : null;
+                    else $x = $t[1]->returnType !== null ? $this->kindsOfType(self::typeText($t[1]->returnType)) : null;
+                    if ($x !== null && isset($x['null']) && $t[1]->returnType !== null && in_array(strtolower(self::typeText($t[1]->returnType)), ['void', 'never'], true)) $x = ['null' => 1];
+                }
+                if ($x === null) return null;
+                $out += $x;
+            }
+            return $out ?: null;
+        }
+        return null;
+    }
+
+    /** True when the function body writes the variable (assignment, ++/--, foreach / list target, by-reference use,
+        global / static, unset) or uses variable variables, compact/extract: then a typed parameter's kind is not certain. */
+    private function writesVar(Node\FunctionLike $fn, string $name): bool
+    {
+        $hit = false;
+        $isVar = fn($v) => $v instanceof Expr\Variable && ($v->name === $name || !is_string($v->name));
+        $walk = function ($n) use (&$walk, &$hit, $isVar, $name) {
+            if ($hit) return;
+            if (is_array($n)) { foreach ($n as $x) $walk($x); return; }
+            if (!$n instanceof Node) return;
+            if ($n instanceof Node\FunctionLike && !$n instanceof Expr\ArrowFunction) { // closures: only a by-ref use
+                if ($n instanceof Expr\Closure) foreach ($n->uses as $u) if ($u->var->name === $name && $u->byRef) $hit = true;
+                return;
+            }
+            if (($n instanceof Expr\Assign || $n instanceof Expr\AssignOp || $n instanceof Expr\AssignRef || $n instanceof Expr\PreInc
+                 || $n instanceof Expr\PostInc || $n instanceof Expr\PreDec || $n instanceof Expr\PostDec) && $isVar($n->var)) $hit = true;
+            if ($n instanceof Expr\AssignRef && $isVar($n->expr)) $hit = true;
+            if ($n instanceof Node\Stmt\Foreach_ && ($isVar($n->valueVar) || $isVar($n->keyVar) || $n->byRef)) $hit = true;
+            if (($n instanceof Expr\List_ || $n instanceof Expr\Array_) ) foreach ($n->items as $it) if ($it && $isVar($it->value) && $it->byRef) $hit = true;
+            if ($n instanceof Expr\Assign && ($n->var instanceof Expr\List_ || $n->var instanceof Expr\Array_)) {
+                $f = function ($l) use (&$f, $isVar, &$hit) { foreach ($l->items as $it) { if ($it === null) continue; if ($isVar($it->value)) $hit = true; elseif ($it->value instanceof Expr\List_ || $it->value instanceof Expr\Array_) $f($it->value); } };
+                $f($n->var);
+            }
+            if ($n instanceof Node\Stmt\Global_ || $n instanceof Node\Stmt\Static_ || $n instanceof Node\Stmt\Unset_) foreach ($n->vars as $v) if ($isVar($v instanceof Node\StaticVar ? $v->var : $v)) $hit = true;
+            if ($n instanceof Expr\FuncCall && $n->name instanceof Node\Name && in_array(strtolower($n->name->toString()), ['extract', 'compact', 'get_defined_vars', 'parse_str'], true)) $hit = true;
+            if ($n instanceof Expr\Variable && !is_string($n->name)) $hit = true;
+            foreach ($n->getSubNodeNames() as $s) $walk($n->$s);
+        };
+        $walk($fn->getStmts() ?? []);
+        return $hit || $this->passedByRef($fn, $name, false);
     }
 
     /** Element kinds of an array expression, from the sampled element evidence (types.json propElems, returnElems):

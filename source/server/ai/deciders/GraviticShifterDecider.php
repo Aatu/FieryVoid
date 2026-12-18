@@ -118,7 +118,7 @@ class GraviticShifterDecider
 
     /* The units a shifter might turn: the enemies - and with $allies (Hard's 'shiftAllies') the friendly ones (GravityNetDecider::friends)
        - not mines, not Enormous; nearest to the shifters first (a budget cut leaves the farthest unpriced). */
-    private static function targets(AIView $view, array $shifters, $allies = false)
+    private static function targets(AIView $view, array $shifters, $allies = false): array
     {
         $list = array();
         foreach (array_merge($view->enemies(), $allies ? GravityNetDecider::friends($view) : array()) as $unit) {
@@ -161,7 +161,7 @@ class GraviticShifterDecider
     }
 
     //One line about a plan, for tac_ai_log.
-    public static function describe(array $plan)
+    public static function describe(array $plan): string
     {
         $parts = array();
         foreach ($plan as $row) {

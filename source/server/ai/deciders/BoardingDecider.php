@@ -56,7 +56,7 @@ class BoardingDecider
     }
 
     //A ship its crew has lost (ShipDisabled on the C&C, in force this turn): nothing left to board.
-    public static function captured($unit, $turn)
+    public static function captured($unit, $turn): bool
     {
         $cnc = $unit->getSystemByName('CnC');
         if (!$cnc) return false;
@@ -90,7 +90,7 @@ class BoardingDecider
     // ------------------------------------------------------------------ the value
 
     //Is a capture critical's party the bot's team's (its param, as Marines writes it: id, userid, team)?
-    private static function ours(AIView $view, $param)
+    private static function ours(AIView $view, $param): bool
     {
         if (is_array($param) && isset($param['team'])) return (int)$param['team'] === (int)$view->team;
         if (is_object($param) && isset($param->team)) return (int)$param->team === (int)$view->team;
@@ -100,7 +100,7 @@ class BoardingDecider
     /* The team's marines on and bound for $target, $skip's left out: array('aboard' => capture parties fighting (CaptureShip /
        CaptureShipElite on its C&C, not ended), 'pending' => marines left in the team's units attached to it and in the ledger's claims on
        it (a claim noted as Sabotage left out), 'perTurn' => their deliveries a turn - a boarder with marines each). */
-    public static function committed(AIView $view, $target, $skip = null)
+    public static function committed(AIView $view, $target, $skip = null): array
     {
         $aboard = 0;
         $cnc = $target->getSystemByName('CnC');

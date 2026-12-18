@@ -199,7 +199,7 @@ public function calculateHit($gamedata, $fireOrder){
     }
 
     //getDamage in itself depends on actually hit ship - this function is meaningless here, really!
-    public function getDamage($fireOrder)
+    public function getDamage($fireOrder): int
     {
         return 10;
     }
@@ -257,7 +257,7 @@ class LightEnergyMine extends AoE{
     }
 
     //getDamage in itself depends on actually hit ship - this function is meaningless here, really!
-    public function getDamage($fireOrder)
+    public function getDamage($fireOrder): int
     {
         return 5;
     }
@@ -637,7 +637,7 @@ class ProximityMine extends Weapon implements SpecialAbility{
         parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
     }
 
-	public function getSpecialAbilityValue($args)
+	public function getSpecialAbilityValue($args): int|bool|null
     {
 		return $this->specialAbilityValue;
 	}
@@ -944,7 +944,7 @@ class ProximityMine extends Weapon implements SpecialAbility{
 	}	
 
     //Called during movementPhase->advance() when mine has command controller enhancement.  Checks for ships in range and triggers PreFiring phase to manually target.
-	public function checkForPreFiringTargets($mine, $gamedata){
+	public function checkForPreFiringTargets($mine, $gamedata): bool{
 		
         if ($mine->getTurnDeployed($gamedata) > $gamedata->turn) return false; // Not deployed yet
         if($mine->isDestroyed()) return false;
@@ -1175,7 +1175,7 @@ class EnergyDrainingMine extends AoE {
     /* "The weapon begins battles loaded with 1 mine." Weapon::getStartLoading seeds the first slot
        with getNormalLoad() (3 here); seeding 1 instead is the whole of that rule - onConstructed
        writes whatever this returns straight into tac_systemdata. */
-    public function getStartLoading(){
+    public function getStartLoading(): WeaponLoading{
         return new WeaponLoading(1, 0, 0, 0, $this->getLoadingTime(), $this->firingMode);
     }
 
@@ -1203,7 +1203,7 @@ class EnergyDrainingMine extends AoE {
      * `loadingtime <= turnsloaded || loadingtime <= overloadturns`, so a counter sitting at 1 would
      * make an EMPTY launcher read as loaded on the client. The turn number needs no storage, cannot
      * drift across the double gamedata load, and replays identically. */
-    public function reloadsOnTurn($turn){
+    public function reloadsOnTurn($turn): bool{
         if ($turn <= 1) return false;
         $interval = $this->getReloadInterval();
         return ($interval <= 1) || (($turn % $interval) == 0);
@@ -1413,7 +1413,7 @@ class EnergyDrainingMine extends AoE {
     /* ------------------------------------------------------------------ display ------ */
 
     //No damage at all - the field is the effect. Both are read by setSystemDataWindow below.
-    public function getDamage($fireOrder) { return 0; }
+    public function getDamage($fireOrder): int { return 0; }
     public function setMinDamage(): void        { $this->minDamage = 0; }
     public function setMaxDamage(): void        { $this->maxDamage = 0; }
 

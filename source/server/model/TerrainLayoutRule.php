@@ -58,11 +58,11 @@ class TerrainLayoutRule implements JsonSerializable {
         }
     }
 
-    public function getRuleName() {
+    public function getRuleName(): string {
         return 'terrainLayout';
     }
 
-    public function isEmpty() {
+    public function isEmpty(): bool {
         return count($this->units) === 0;
     }
 

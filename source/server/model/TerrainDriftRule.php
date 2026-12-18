@@ -24,16 +24,16 @@ class TerrainDriftRule implements JsonSerializable {
         }
     }
 
-    public function getRuleName() {
+    public function getRuleName(): string {
         return 'terrainDrift';
     }
 
     //Do units of this kind ('asteroids' / 'meteors') drift in this game?
-    public function drifts($kind) {
+    public function drifts($kind): bool {
         return isset($this->kinds[$kind]);
     }
 
-    public function isEmpty() {
+    public function isEmpty(): bool {
         return empty($this->kinds);
     }
 

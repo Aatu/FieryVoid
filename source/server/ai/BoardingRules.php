@@ -25,7 +25,7 @@ class BoardingRules
     }
 
     //a hull a boarder may attach to at all, by the page's and the server's opening tests (not a fighter, a mine or terrain)
-    public static function boardable($target)
+    public static function boardable($target): bool
     {
         if ($target instanceof FighterFlight || !empty($target->mine) || $target instanceof Mine || $target instanceof Terrain) return false;
         return (int)$target->shipSizeClass !== 5;
@@ -193,7 +193,7 @@ class BoardingRules
     }
 
     //weaponManager.getAttachBlockedReason for one section
-    private static function pageBlockedReason($target, $shooter, $section, array $occ)
+    private static function pageBlockedReason($target, $shooter, $section, array $occ): ?string
     {
         $here = isset($occ['sections'][$section]) ? $occ['sections'][$section] : array('pods' => 0, 'claws' => 0, 'units' => 0);
         $isClaw = !($shooter instanceof FighterFlight);
@@ -239,7 +239,7 @@ class BoardingRules
 
     /* weaponManager.calculateBoardingAction: the page's attach chance, 0-100 (the order's 'chance'; a click below 1 makes no order).
        Not the server's to-hit (Marines / GrapplingClaw::calculateHitBase) - the page's is what a player sees and what decides the click. */
-    public static function chance($shooter, $target, Weapon $weapon, TacGamedata $g)
+    public static function chance($shooter, $target, Weapon $weapon, TacGamedata $g): int
     {
         if (!self::boardable($target)) return 0;
         $attach = self::pageAttach($target, $shooter, $g);
@@ -277,7 +277,7 @@ class BoardingRules
        systems of the section it holds (its location's call flag) or primary-targetable ones; any other calls through the section arc that
        faces it (the compass heading, rolled arcs mirrored) or, for a Primary / MCV system, the system's own arc. Plus what the click needs:
        a system still standing, never a subsystem (the page calls one through its parent; the bot never names one). */
-    public static function callable($target, $system, $shooter)
+    public static function callable($target, $system, $shooter): bool
     {
         if (!$shooter || !($system instanceof ShipSystem) || $system->isDestroyed()) return false;
         if (isset($system->parentId) && (int)$system->parentId > 0) return false;
@@ -323,7 +323,7 @@ class BoardingRules
     // ------------------------------------------------------------------ the odds
 
     //the defenders a capture party must beat (BaseShip::howManyMarines) - asked of the bot's masked view of the unit
-    public static function defenders($target)
+    public static function defenders($target): int
     {
         return (int)$target->howManyMarines();
     }

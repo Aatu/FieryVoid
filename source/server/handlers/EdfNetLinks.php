@@ -376,7 +376,7 @@ class EdfNetLinks
        with no links at all, and a single pass would keep it and hand a one-Net "area" to the hull.
        Degrees are recounted against the SURVIVORS on every pass, which is what makes a long tail
        unravel to nothing rather than one link shorter. */
-    private static function closedCore(array $group, array $links)
+    private static function closedCore(array $group, array $links): array
     {
         $inCore = array();
         foreach ($group as $index) $inCore[$index] = true;
@@ -494,7 +494,7 @@ class EdfNetLinks
     /* Lexicographic over two SORTED hex lists, numerically per coordinate. Numerically rather
        than on a joined string, because a string compare puts "-10,0" before "-2,0" and the
        tie-break would then depend on where on the map the fleet happens to be. */
-    private static function compareHexes(array $a, array $b)
+    private static function compareHexes(array $a, array $b): int
     {
         $shared = min(count($a), count($b));
         for ($i = 0; $i < $shared; $i++) {

@@ -1026,7 +1026,7 @@ class TrekPhotonTorp extends Torpedo{
 			$this->data["Special"] .= 'Benefits from offensive EW.';			
         }
         
-        public function getDamage($fireOrder){ 		
+        public function getDamage($fireOrder): int|float{ 		
 		return Dice::d(6, 3)+6;   
 	}
 
@@ -1075,7 +1075,7 @@ class HvyPlasmaProjector extends Raking{
 			$this->data["Special"] .= "<br>Ignores half of armor.";
 	}
 			
-    public function getDamage($fireOrder){        return Dice::d(10,5)+10;   }
+    public function getDamage($fireOrder): int|float{        return Dice::d(10,5)+10;   }
 	public function setMinDamage(): void{     $this->minDamage = 15;      }
 	public function setMaxDamage(): void{     $this->maxDamage = 60;      }
 
@@ -1160,13 +1160,13 @@ public bool $canOffLine = true;
     public function setCritical($critical, $turn = 0): void{ //do nothing, shield projection should not receive any criticals
     }
 	
-    public function getDefensiveHitChangeMod($target, $shooter, $pos, $turn, $weapon){ //no defensive hit chance change
+    public function getDefensiveHitChangeMod($target, $shooter, $pos, $turn, $weapon): int{ //no defensive hit chance change
             return 0;
     }
-	public function getDefensiveDamageMod($target, $shooter, $pos, $turn, $weapon){ //no shield-like damage reduction
+	public function getDefensiveDamageMod($target, $shooter, $pos, $turn, $weapon): int{ //no shield-like damage reduction
 		return 0;
 	}
-    private function checkIsFighterUnderShield($target, $shooter, $weapon){ //no flying under shield
+    private function checkIsFighterUnderShield($target, $shooter, $weapon): bool{ //no flying under shield
         return false;
     }
 	
@@ -1345,13 +1345,13 @@ class TrekShieldProjector  extends Shield implements DefensiveSystem { //defensi
 	}
 	
 	
-    public function getDefensiveHitChangeMod($target, $shooter, $pos, $turn, $weapon){ //no defensive hit chance change
+    public function getDefensiveHitChangeMod($target, $shooter, $pos, $turn, $weapon): int{ //no defensive hit chance change
             return 0;
     }
-	public function getDefensiveDamageMod($target, $shooter, $pos, $turn, $weapon){ //no shield-like damage reduction
+	public function getDefensiveDamageMod($target, $shooter, $pos, $turn, $weapon): int{ //no shield-like damage reduction
 		return 0;
 	}
-    private function checkIsFighterUnderShield($target, $shooter){ //no flying under shield
+    private function checkIsFighterUnderShield($target, $shooter): bool{ //no flying under shield
         return false;
     }
 
@@ -2143,7 +2143,7 @@ class CloakingDevice extends ShipSystem implements SpecialAbility{
 		$this->data["Special"] .= "<br>All other units use their sensor rating. Fighters get half their offensive bonus.";
 	}
 			
-	public function getSpecialAbilityValue($args){
+	public function getSpecialAbilityValue($args): int|bool|null{
 		return $this->specialAbilityValue;
 	}
 
@@ -3334,7 +3334,7 @@ public function calculateHitBase($gamedata, $fireOrder): void
 		}			
 	}//endof onDamagedSystem() 		
 	
-	public function getDamage($fireOrder){ //Damage is handled in criticalPhaseEffects()
+	public function getDamage($fireOrder): int{ //Damage is handled in criticalPhaseEffects()
 		return 0;
 	}
 
@@ -3462,7 +3462,7 @@ class MicroJumpSystem extends Weapon implements SpecialAbility{
         $this->firingMode = $loading->firingmode;
     }
 
-	public function getSpecialAbilityValue($args)
+	public function getSpecialAbilityValue($args): int|bool|null
     {
 		return $this->specialAbilityValue;
 	}
@@ -3766,7 +3766,7 @@ class MicroJumpSystem extends Weapon implements SpecialAbility{
 		$this->data["Special"] .= "<br>There is a 3 turn cooldown before another jump can be initiated.";
 	}
 
-	public function getDamage($fireOrder){       return 0;   } //no actual damage
+	public function getDamage($fireOrder): int{       return 0;   } //no actual damage
 	public function setMinDamage(): void{     $this->minDamage = 0 ;      }
 	public function setMaxDamage(): void{     $this->maxDamage = 0 ;      }
 
@@ -3803,13 +3803,13 @@ public $name = "TrekShieldProjection";
     public function setCritical($critical, $turn = 0): void{ //do nothing, shield projection should not receive any criticals
     }
 	
-    public function getDefensiveHitChangeMod($target, $shooter, $pos, $turn, $weapon){ //no defensive hit chance change
+    public function getDefensiveHitChangeMod($target, $shooter, $pos, $turn, $weapon): int{ //no defensive hit chance change
             return 0;
     }
-	public function getDefensiveDamageMod($target, $shooter, $pos, $turn, $weapon){ //no shield-like damage reduction
+	public function getDefensiveDamageMod($target, $shooter, $pos, $turn, $weapon): int{ //no shield-like damage reduction
 		return 0;
 	}
-    private function checkIsFighterUnderShield($target, $shooter, $weapon){ //no flying under shield
+    private function checkIsFighterUnderShield($target, $shooter, $weapon): bool{ //no flying under shield
         return false;
     }
 	
@@ -4320,7 +4320,7 @@ class TrekPhaserKellyType7 extends TrekPhaserBase{
         }
 		
 		//No forcedOfflineCrit after firing Sustained.
-		public function hasSustainedCooldown()
+		public function hasSustainedCooldown(): bool
 		{
 			return false;    
 		}       		
@@ -4534,7 +4534,7 @@ class TrekPhotonTorpKelly extends TrekPhotonTorp{
 			$this->data["Special"] .= 'Benefits from offensive EW.';			
         }
         
-    public function getDamage($fireOrder){ 		
+    public function getDamage($fireOrder): int{ 		
 		//return Dice::d(6, 3)+6; 
 		return 20;  
 	}
@@ -4946,7 +4946,7 @@ class MicroJumpSystemKelly extends Weapon implements SpecialAbility{
         $this->firingMode = $loading->firingmode;
     }
 
-	public function getSpecialAbilityValue($args)
+	public function getSpecialAbilityValue($args): int|bool|null
     {
 		return $this->specialAbilityValue;
 	}
@@ -5250,7 +5250,7 @@ class MicroJumpSystemKelly extends Weapon implements SpecialAbility{
 		$this->data["Special"] .= "<br>There is a 3 turn cooldown before another jump can be initiated.";
 	}
 
-	public function getDamage($fireOrder){       return 0;   } //no actual damage
+	public function getDamage($fireOrder): int{       return 0;   } //no actual damage
 	public function setMinDamage(): void{     $this->minDamage = 0 ;      }
 	public function setMaxDamage(): void{     $this->maxDamage = 0 ;      }
 

@@ -69,7 +69,7 @@ class AIBenchmark
     }
 
     //What the host is: PHP and its SAPI, the limits a request runs under, and the memory this process holds (PHP's peak, and VmRSS).
-    public static function host()
+    public static function host(): array
     {
         $rss = null;
         $status = @file_get_contents('/proc/self/status');

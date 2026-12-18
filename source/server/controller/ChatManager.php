@@ -23,7 +23,7 @@ class ChatManager{
      */
     private static $dbUnavailable = null;
 
-    private static function getCachePrefix() {
+    private static function getCachePrefix(): string {
         global $database_name;
         // Use a safe fallback if for some reason db name is missing, though strictly it should be there.
         return ($database_name ?? 'default') . '_';
@@ -58,7 +58,7 @@ class ChatManager{
      * rather than passed through. This class is the one that matters for it: chatdata.php
      * is what the player has open when the database goes away.
      */
-    private static function asUnavailable(Throwable $e)
+    private static function asUnavailable(Throwable $e): Exception|Throwable
     {
         if ($e instanceof Exception && $e->getCode() === 300) {
             return $e;

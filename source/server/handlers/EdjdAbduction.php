@@ -285,7 +285,7 @@ class EdjdAbduction
        intact (its own boxes and its section, this turn) and powered, and the unit is not jumping out -
        a Walker drive's boost IS its jump, and it cannot pour the same power into two things. Shared with
        JumpEngine::rollAbductionJumpFailure, which is what defines "active" for the detonation roll. */
-    public static function isDriveWorking($ship, $engine, $gamedata)
+    public static function isDriveWorking($ship, $engine, $gamedata): bool
     {
         $turn = (int)$gamedata->turn;
         if (!$ship || $ship instanceof FighterFlight) return false;
@@ -302,7 +302,7 @@ class EdjdAbduction
     /* Why a declaration is CANCELLED, or null: its drive was destroyed (its own boxes, or its section this
        turn) or is offline. A whole ship destroyed is not reported here - its wreck says enough - and a unit
        jumping out is simply not working (isDriveWorking), the client having withdrawn the order already. */
-    private static function getCancellationReason($ship, $engine, $gamedata)
+    private static function getCancellationReason($ship, $engine, $gamedata): ?string
     {
         $turn = (int)$gamedata->turn;
         if (!$ship || $ship->isDestroyed()) return null;
@@ -320,7 +320,7 @@ class EdjdAbduction
        on terrain) and which is a real price, since a Walker's EW is a real budget. The field condition
        is where terrain actually differs, and the difference lives in isInConnectedField: a multi-hex
        unit needs its WHOLE footprint covered, not its centre hex. */
-    private static function getConditionBlock($ship, $target, $gamedata)
+    private static function getConditionBlock($ship, $target, $gamedata): ?string
     {
         if (!self::isInConnectedField($ship, $target, $gamedata)){
             //"end its movement" is meaningless for a rock, and a moon fails this on ONE uncovered hex.
@@ -355,7 +355,7 @@ class EdjdAbduction
        the same answer as before for every single-hex target (the old early exit was an optimisation, not
        a rule) and the whole of the multi-hex rule for terrain. A footprint hex inside a DISCONNECTED field
        of the same team is still a miss: only popped hexes count, and only reachable hexes are popped. */
-    public static function isInConnectedField($ship, $target, $gamedata)
+    public static function isInConnectedField($ship, $target, $gamedata): bool
     {
         $hexes   = $gamedata->edfHexes;
         $sources = $gamedata->edfSources;
@@ -508,7 +508,7 @@ class EdjdAbduction
        legal, otherwise a reason for the log - the order is then rejected and the rest of the submission
        stands. The two CONDITIONS are deliberately not judged here: they are about where the target ENDS
        its movement and the EW standing then, neither of which exists yet. */
-    public static function getDeclarationBlock($fire, $weapon, $shooter, $gamedata, $fireOrders)
+    public static function getDeclarationBlock($fire, $weapon, $shooter, $gamedata, $fireOrders): ?string
     {
         if (!$weapon->canJoinAbduction()) return "only a Walker ship's jump drive can take part in an abduction";
         if ($fire->type !== 'ballistic') return "an abduction is declared in Initial Orders";
@@ -560,7 +560,7 @@ class EdjdAbduction
     /* D64 - does a chain against $targetId stand as of LAST turn, anchored by a drive on $team? That is
        "the target has been successfully targeted by a friendly EDJD", which is what lets a supporting
        drive join. The anchors are "shipId:systemId" keys, and only an EDJD can be one. */
-    public static function isHeldByTeam($targetId, $team, $gamedata)
+    public static function isHeldByTeam($targetId, $team, $gamedata): bool
     {
         $chains = self::getChains($gamedata, (int)$gamedata->turn - 1);
         if (!isset($chains[(int)$targetId])) return false;
@@ -628,12 +628,12 @@ class EdjdAbduction
     }
 
     //A bare shiplink span - combatLog.colourShipLinksInNotes paints it in the READER's colours.
-    private static function link($unit)
+    private static function link($unit): string
     {
         return '<span class="shiplink" data-id="' . (int)$unit->id . '">' . $unit->name . '</span>';
     }
 
-    private static function formatHalves($halves)
+    private static function formatHalves($halves): string
     {
         $halves = (int)$halves;
         return ($halves % 2 === 0) ? (string)($halves / 2) : (intdiv($halves, 2) . '.5');

@@ -922,7 +922,7 @@ class GraviticShifter extends Weapon implements SpecialAbility{
     }
 	
 
-	public function getSpecialAbilityValue($args)
+	public function getSpecialAbilityValue($args): int|bool|null
     {
 		return $this->specialAbilityValue;
 	}
@@ -1060,7 +1060,7 @@ class GravityNet extends Weapon implements SpecialAbility{
 		//(no longer registered with GravityNetHandler: it finds the nets of the game being resolved - see GravityNetHandler::netsOf)
     }
 
-	public function getSpecialAbilityValue($args)
+	public function getSpecialAbilityValue($args): int|bool|null
     {
 		return $this->specialAbilityValue;
 	}
@@ -1192,7 +1192,7 @@ class GravityNet extends Weapon implements SpecialAbility{
         }
     }
 
-	public function getDamage($fireOrder){       return 0;   } //no actual damage
+	public function getDamage($fireOrder): int{       return 0;   } //no actual damage
 	public function setMinDamage(): void{     $this->minDamage = 0 ;      }
 	public function setMaxDamage(): void{     $this->maxDamage = 0 ;      }
 
@@ -1329,7 +1329,7 @@ class HypergravitonBlaster extends Weapon {
 		/*paired-weapon overkill (Kirishiac Citadel Heavy Orbitals) - as HypergravitonBeam: while the
 		orbital is deployed, excess damage passes into it; if the orbital is already gone the excess is
 		lost. Docked, overkill follows the normal ship flow. Standalone mounts behave normally.*/
-		public function getOverkillDestination($target){
+		public function getOverkillDestination($target): bool|ShipSystem|null{
 			if ($this->linkedOrbital === null) return null; //standalone mount - normal flow
 			if ($this->linkedOrbital->activeEffective) return null; //docked - overkill returns to the ship (combined Structure)
 			if ($this->linkedOrbital->isDestroyed() || ($this->linkedOrbital->getRemainingHealth() == 0)) return false; //orbital gone - overkill lost
@@ -1393,7 +1393,7 @@ class HypergravitonBlaster extends Weapon {
         /* Returns true if THIS Blaster may transfer this turn: true if no Blaster on the ship has
          * claimed yet, or if this same weapon already holds the claim (so a multi-hop chain by the
          * same weapon keeps working). False if a DIFFERENT Blaster on the ship already transferred. */
-        protected function claimTransferForTurn($shooter, $gamedata)
+        protected function claimTransferForTurn($shooter, $gamedata): bool
         {
             $key = $shooter->id . '|' . $gamedata->turn;
             if (!isset(self::$transferClaimedByShipTurn[$key])) {
@@ -1638,7 +1638,7 @@ class HypergravitonBlaster extends Weapon {
          * reporting a structure-transfer opportunity (used to dump leftover damage when no
          * transfer is possible).
          */
-        protected function rakeOneVictim($shooter, $victim, $order, $gamedata, &$damageRemaining, $rakeSize, $noTransfer = false)
+        protected function rakeOneVictim($shooter, $victim, $order, $gamedata, &$damageRemaining, $rakeSize, $noTransfer = false): string
         {
             if ($victim instanceof FighterFlight) {
                 //A flight reached as a transfer hop is never the volley's opening shot.
@@ -1725,7 +1725,7 @@ class HypergravitonBlaster extends Weapon {
 
         /* Returns the transferOnStructure flag for a given ship id from the parsed queue
          * (false if the ship isn't in the queue). */
-        protected function getTransferFlagForShip($shipid)
+        protected function getTransferFlagForShip($shipid): bool
         {
             foreach ($this->transferQueue as $entry) {
                 if ($entry['shipid'] == $shipid) {
@@ -1764,7 +1764,7 @@ class HypergravitonBlaster extends Weapon {
 
         /* A transfer hop is legal only if the candidate is within 1 hex of the previous
          * recipient AND in the weapon's firing arc (relative to the shooter). */
-        protected function isLegalTransferTarget($shooter, $fromVictim, $candidate)
+        protected function isLegalTransferTarget($shooter, $fromVictim, $candidate): bool
         {
             //Within one hex of the previous recipient.
             if (mathlib::getDistanceHex($fromVictim, $candidate) > 1) {
@@ -1984,7 +1984,7 @@ class HypergravitonBeam extends Weapon {
 		the beam is still hittable (docked sub-chart) but the orbital is part of the hull, so
 		overkill follows the normal ship flow (section = combined Structure). Standalone mounts
 		(Conqueror) behave normally.*/
-		public function getOverkillDestination($target){
+		public function getOverkillDestination($target): bool|ShipSystem|null{
 			if ($this->linkedOrbital === null) return null; //standalone mount - normal flow
 			if ($this->linkedOrbital->activeEffective) return null; //docked - overkill returns to the ship (combined Structure)
 			if ($this->linkedOrbital->isDestroyed() || ($this->linkedOrbital->getRemainingHealth() == 0)) return false; //orbital gone - overkill lost
@@ -2122,7 +2122,7 @@ class MedAntigravityBeam extends Gravitic{
 		/*paired-beam overkill: while the Orbital is deployed, excess damage passes into the
 		Orbital's structure; if the Orbital is already gone the excess is lost. Standalone
 		mounts behave normally.*/
-		public function getOverkillDestination($target){
+		public function getOverkillDestination($target): bool|ShipSystem|null{
 			if ($this->linkedOrbital === null) return null; //standalone mount - normal flow
 			if ($this->linkedOrbital->activeEffective) return null; //docked - beam cannot be hit anyway
 			if ($this->linkedOrbital->isDestroyed() || ($this->linkedOrbital->getRemainingHealth() == 0)) return false; //orbital gone - overkill lost
@@ -2202,7 +2202,7 @@ class MedAntigravityBeam extends Gravitic{
 			}
 		}
 
-	public function getPairing(){ //getter for pairing, allows to get attached/paired systems/weps
+	public function getPairing(): int|float|string|null{ //getter for pairing, allows to get attached/paired systems/weps
 				return $this->pairing;
 		}
 		
@@ -2251,7 +2251,7 @@ class AntigravityBeam extends Gravitic{
 		/*paired-beam overkill: while the Orbital is deployed, excess damage passes into the
 		Orbital's structure; if the Orbital is already gone the excess is lost. Standalone
 		mounts (Mastership, Kingship) behave normally.*/
-		public function getOverkillDestination($target){
+		public function getOverkillDestination($target): bool|ShipSystem|null{
 			if ($this->linkedOrbital === null) return null; //standalone mount - normal flow
 			if ($this->linkedOrbital->activeEffective) return null; //docked - beam cannot be hit anyway
 			if ($this->linkedOrbital->isDestroyed() || ($this->linkedOrbital->getRemainingHealth() == 0)) return false; //orbital gone - overkill lost
@@ -2570,7 +2570,7 @@ class GraviticMine extends Weapon{
     }
 
 
-    private function isImmuneTarget($unit, $gamedata){
+    private function isImmuneTarget($unit, $gamedata): bool{
         if ($unit instanceof Terrain) return true;
         if ($unit instanceof Mine) return true;        
         if ($unit->base && $unit->Enormous) return true; // fixed bases throw off the field     
@@ -2580,7 +2580,7 @@ class GraviticMine extends Weapon{
         return false;
     }
 
-    private function isImmovableHex(OffsetCoordinate $hex, $gamedata){
+    private function isImmovableHex(OffsetCoordinate $hex, $gamedata): bool{
         $here = $gamedata->getShipsInDistance($hex, 0);
         foreach ($here as $ship) {
             if ($ship instanceof Terrain) return true;
@@ -2725,7 +2725,7 @@ class GraviticMine extends Weapon{
         GraviticMineHandler::$alreadyShearedTargetIds[$unit->id] = true;
     }
 
-    private function computeRelativeBearing(OffsetCoordinate $unitPos, OffsetCoordinate $sourceHex, $unit, $facing){
+    private function computeRelativeBearing(OffsetCoordinate $unitPos, OffsetCoordinate $sourceHex, $unit, $facing): int|float{
         $oPos = Mathlib::hexCoToPixel($unitPos);
         $tPos = Mathlib::hexCoToPixel($sourceHex);
         $compassHeading = Mathlib::getCompassHeadingOfPoint($oPos, $tPos);
@@ -2751,7 +2751,7 @@ class GraviticMine extends Weapon{
        zone test (pairwise corridors and closed-area fill), and the geometry was never
        about mines. The convex hull, point-in-polygon, per-angle touch tolerance and
        point-to-segment helpers went with it, unchanged. See WALKERS_OF_SIGMA_PLAN.md 2.3. */
-    private function isUnitInShearingZone(OffsetCoordinate $unitPos, array $minePositions){
+    private function isUnitInShearingZone(OffsetCoordinate $unitPos, array $minePositions): bool{
         return HexZone::containsUnit($unitPos, $minePositions);
     }
 

@@ -810,7 +810,7 @@ class TacGamedata {
         return null;
     }
     
-    public function othersDone($userid){
+    public function othersDone($userid): bool{
     
         foreach ($this->slots as $player){
             if ($player->id == $userid)
@@ -2394,7 +2394,7 @@ private function setWaiting(): void {
         });
     }
 
-    public function getOpponentActiveShips() {
+    public function getOpponentActiveShips(): array {
         $forPlayer = $this->forPlayer;
         return array_filter($this->getActiveships(), function($ship) use ($forPlayer) {
             return $ship->userid != $forPlayer;
@@ -2871,7 +2871,7 @@ if ($ship->Enormous && !($ship instanceof spawnMeteoroid) && !($ship instanceof 
       Deliberately "any", not "all": a slot can legitimately hold units with no deploy move of
       their own (a flight queued for a hangar deploy-start dock writes no movement), so requiring
       every ship to be placed would keep re-granting the phase for ever.*/
-    public function slotHasPlacedShips($slotid) {
+    public function slotHasPlacedShips($slotid): bool {
         foreach ($this->ships as $ship) {
             if ($ship->slot != $slotid) continue;
             if ($ship->userid == -5) continue; //generated terrain is never player-placed
@@ -2902,7 +2902,7 @@ if ($ship->Enormous && !($ship instanceof spawnMeteoroid) && !($ship instanceof 
 
        isDestroyed() is asked because pre-battle damage can in principle kill a unit before it ever
        leaves hyperspace, and a phase granted for a wreck is a phase the player cannot finish. */
-    public function hasReinforcementsArriving($playerid, $turn) {
+    public function hasReinforcementsArriving($playerid, $turn): bool {
         foreach ($this->ships as $ship) {
             if ($ship->userid != $playerid) continue;
             if (!$ship->reinforcement) continue;

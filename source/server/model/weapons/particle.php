@@ -404,7 +404,7 @@
             parent::setSystemDataWindow($turn);
         }
 
-        public function getDamage($fireOrder){ return Dice::d(10, 2)+15;   }
+        public function getDamage($fireOrder): int|float{ return Dice::d(10, 2)+15;   }
         public function setMinDamage(): void{     $this->minDamage = 17 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 35 ;      }
     }
@@ -935,7 +935,7 @@
             }
             return $boostLevel;
         }
-        protected function getMaxShots($turn){
+        protected function getMaxShots($turn): int|float{
             return 1 + $this->getBoostLevel($turn);
         }
         public function getInterceptRating(int|float|null $turn): int|float{
@@ -1057,7 +1057,7 @@
             }
             return $boostLevel;
         }
-        protected function getMaxShots($turn){
+        protected function getMaxShots($turn): int|float{
             return 1 + $this->getBoostLevel($turn);
         }
         public function getInterceptRating(int|float|null $turn): int|float{

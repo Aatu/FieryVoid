@@ -125,7 +125,7 @@ class HkJamming
         self::logResult($flight, $desc, $rawRoll, $modified, $totalJam, $gamedata);
     }
 
-    private static function resultDescription($iniPenalties, $uncontrolled, $dropouts)
+    private static function resultDescription($iniPenalties, $uncontrolled, $dropouts): string
     {
         $parts = array();
         if ($iniPenalties > 0) $parts[] = (-5 * $iniPenalties) . " Initiative next turn";

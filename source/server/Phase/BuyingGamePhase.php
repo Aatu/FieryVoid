@@ -317,7 +317,7 @@ class BuyingGamePhase implements Phase
         return $hexes;
     }
 
-    private function isMoon($ship)
+    private function isMoon($ship): bool
     {
         return ($ship instanceof moonSmallNew) || ($ship instanceof moonNew) || ($ship instanceof moonLarge);
     }
@@ -504,7 +504,7 @@ public function addMoons($gameData, $dbManager, $smallCount, $mediumCount, $larg
         }
     }
 
-    private function isDustOrMeteors($ship)
+    private function isDustOrMeteors($ship): bool
     {
         return ($ship instanceof DustField) || ($ship instanceof MeteorSwarm);
     }

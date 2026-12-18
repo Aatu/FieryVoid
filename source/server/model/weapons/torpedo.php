@@ -375,7 +375,7 @@
 		the launcher is still hittable (docked sub-chart) but the orbital is part of the hull, so
 		overkill follows the normal ship flow (section = combined Structure). Standalone mounts
 		behave normally. Mirrors HypergravitonBeam::getOverkillDestination.*/
-		public function getOverkillDestination($target){
+		public function getOverkillDestination($target): bool|ShipSystem|null{
 			if ($this->linkedOrbital === null) return null; //standalone mount - normal flow
 			if ($this->linkedOrbital->activeEffective) return null; //docked - overkill returns to the ship (combined Structure)
 			if ($this->linkedOrbital->isDestroyed() || ($this->linkedOrbital->getRemainingHealth() == 0)) return false; //orbital gone - overkill lost
@@ -1185,7 +1185,7 @@ class LimpetBoreTorpedoBase extends LimpetBoreTorpedo{
 		return $strippedSystem;
 	}
         
-        public function getDamage($fireOrder){        return Dice::d(10, 2)+10;    }
+        public function getDamage($fireOrder): int|float{        return Dice::d(10, 2)+10;    }
         public function setMinDamage(): void{     $this->minDamage = 12;      }
         public function setMaxDamage(): void{     $this->maxDamage = 30;      }
     

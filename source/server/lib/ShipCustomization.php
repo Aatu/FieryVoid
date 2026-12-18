@@ -75,7 +75,7 @@ class ShipCustomization
      * nothing set: an empty array). null is none. { materials: { name: "#rrggbb" }, decal: { name: { symbol: 0..1023,
      * colour: "#rrggbb", clear: bool } } }, each only where ships.json lets a player set it.
      */
-    public static function validate($phpclass, $faction, $given)
+    public static function validate($phpclass, $faction, $given): array
     {
         if ($given === null) return array(null, array());
         if (!is_array($given)) return array('A customization must be { materials: {...}, decal: {...} }.', null);

@@ -137,7 +137,7 @@
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-        public function getDamage($fireOrder){        return Dice::d(10, 2)+6;   }
+        public function getDamage($fireOrder): int|float{        return Dice::d(10, 2)+6;   }
         public function setMinDamage(): void{     $this->minDamage = 8 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 26 ;      }
     } //endof CWQuadHeavyTurbolaser
@@ -664,7 +664,7 @@ class CWIonCannon extends Weapon{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 		
-    public function getDamage($fireOrder){        return Dice::d(10, 1)+6;   }
+    public function getDamage($fireOrder): int|float{        return Dice::d(10, 1)+6;   }
 	public function setMinDamage(): void{     $this->minDamage = 7;      }
 	public function setMaxDamage(): void{     $this->maxDamage = 16;      }
 
@@ -795,10 +795,10 @@ class CWShield extends Shield implements DefensiveSystem{
 //		$this->damagePenalty = $this->getOutput();
 //    }
 	
-    public function getDefensiveHitChangeMod($target, $shooter, $pos, $turn, $weapon){ //no defensive hit chance change
+    public function getDefensiveHitChangeMod($target, $shooter, $pos, $turn, $weapon): int{ //no defensive hit chance change
             return 0;
     }
-    private function checkIsFighterUnderShield($target, $shooter, $weapon){ //no flying under SW shield
+    private function checkIsFighterUnderShield($target, $shooter, $weapon): bool{ //no flying under SW shield
         return false;
     }
 	

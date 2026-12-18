@@ -2762,7 +2762,7 @@ $newFireOrder->notes = "loc:" . ($orderLocation ?: 1);
 		}
 	}	
 
-    public function getSkinDancingResult($shooter, $target, $gamedata) {
+    public function getSkinDancingResult($shooter, $target, $gamedata): string {
 		if($this->designedToRam) return 'Invalid'; //Do full automatic ramming for these units e.g. HKs		
 		if(!empty($shooter->skinDancing)) return 'Success'; //Already skindancing.
 		//if($target->hasSpecialAbility("Attaches") && !$shooter instanceof Terrain) return 'Aborted';; //Assume that attachable ships are trying to attach so treat as aborted skindance, but not to Terrain.		
@@ -4556,7 +4556,7 @@ class VortexDisruptor extends Weapon{
 	}
 
 	/* Did $unit leave the battle through THIS jump point on THIS turn? */
-	protected static function hasLeftThroughVortex($unit, $vortex, $gamedata)
+	protected static function hasLeftThroughVortex($unit, $vortex, $gamedata): bool
 	{
 		$order = Movement::getJumpOutOrder($unit->movement, $gamedata->turn);
 		if (!$order) return false;
@@ -4626,7 +4626,7 @@ class VortexDisruptor extends Weapon{
 	 *      caught riding somebody else's doorway.
 	 * Everything else goes on to rollAncientEscape exactly as before, which answers false at once for
 	 * anything under factionAge 3. */
-	protected static function isImmuneToDisruption($unit)
+	protected static function isImmuneToDisruption($unit): bool
 	{
 		if (!$unit) return false;
 
@@ -4661,7 +4661,7 @@ class VortexDisruptor extends Weapon{
 	 * ⚠️ DISTANCE IS ZERO FOR AN ARRIVING REINFORCEMENT, and that is a real answer rather than
 	 * a missing one: it is in hyperspace, it has no hex, and it moved no distance to reach the
 	 * doorway. Its escape rides on the shot's margin alone. */
-	protected static function rollAncientEscape($unit, $fireOrder, $distance)
+	protected static function rollAncientEscape($unit, $fireOrder, $distance): bool
 	{
 		if (!$unit || (int)$unit->factionAge < self::ANCIENT_FACTION_AGE) return false;
 
@@ -4680,7 +4680,7 @@ class VortexDisruptor extends Weapon{
 	 * rows and nothing else, so the last row BEFORE this turn is always present for a unit that has
 	 * been on the board - and the fallback (this turn's first row) covers one that arrived during
 	 * it. */
-	protected static function getApproachDistance($unit, OffsetCoordinate $vortexPos, $gamedata)
+	protected static function getApproachDistance($unit, OffsetCoordinate $vortexPos, $gamedata): int
 	{
 		if (!$unit || !is_array($unit->movement) || empty($unit->movement)) return 0;
 
@@ -4860,7 +4860,7 @@ class ShadowFighterBomb extends Weapon{
 		$this->data["Special"] .= "<br>Cannot be used when ship is Half-Phased.";
 	}
 
-	public function getDamage($fireOrder){ return 0; }
+	public function getDamage($fireOrder): int{ return 0; }
 	public function setMinDamage(): void{ $this->minDamage = 0; }
 	public function setMaxDamage(): void{ $this->maxDamage = 0; }
 
@@ -5215,7 +5215,7 @@ class ParticleConcentrator extends Raking{
 	}
 
 	//A range term in PERCENT points of need: this weapon's range penalty over $distance hexes (d20 points) times $multiplier, x5 (goalToPercent's scale, unrounded).
-	private function rangeTermPercent($distance, $multiplier){
+	private function rangeTermPercent($distance, $multiplier): int|float{
 		return round($this->calculateRangePenalty($distance) * $multiplier * 5, 6);
 	}
 
@@ -8795,7 +8795,7 @@ class AegisSensorPod extends Weapon implements SpecialAbility{
 			16=>array("OutputReduced3") //System only exists on Aegis Cruiser and always has Output of 3.  So this works to make it cease to function.
 	    );
 
-		public function getSpecialAbilityValue($args)
+		public function getSpecialAbilityValue($args): int|bool|null
 	    {
 			return $this->specialAbilityValue;
 		}
@@ -8810,7 +8810,7 @@ class AegisSensorPod extends Weapon implements SpecialAbility{
 			
 		}	
 
-		public function checkforCalledShotBonus(){
+		public function checkforCalledShotBonus(): int{
 			return $this->calledShotBonus;
 		}
 		
@@ -9045,7 +9045,7 @@ class PulsarMine extends Weapon{
 	}
 	
 
-	private function checkTargetConditions($previousBearing, $shipPosition, $targetPostion, $shipfacing, $gamedata){
+	private function checkTargetConditions($previousBearing, $shipPosition, $targetPostion, $shipfacing, $gamedata): bool{
 		
 		$distance =	mathlib::getDistanceHex($shipPosition, $targetPostion);//Compare starting positions.						
 		$targetBearing = 0;
@@ -9240,7 +9240,7 @@ class Marines extends Weapon implements SpecialAbility{
 		$this->eliteMarines = $elite;
 	}    
 	
-	public function getSpecialAbilityValue($args){
+	public function getSpecialAbilityValue($args): int|bool|null{
 		return $this->specialAbilityValue;
 	}
 
@@ -9417,7 +9417,7 @@ class Marines extends Weapon implements SpecialAbility{
 	//non-base capital hull, and Primary (0) is never a valid partner. Bases and Enormous
 	//units skip this test entirely (isAttachBlocked branch C) precisely because their
 	//locations - 1/41/42/2/32/31 on a six-section starbase - never match these pairs.
-	public static function isOppositeSection($a, $b){
+	public static function isOppositeSection($a, $b): bool{
 		$a = (int)$a;
 		$b = (int)$b;
 		if ($a == 0 || $b == 0) return false;
@@ -10145,7 +10145,7 @@ class GrapplingClaw extends Weapon implements SpecialAbility{
 		$this->eliteMarines = $elite;	       
 	}
 
-	public function getSpecialAbilityValue($args){
+	public function getSpecialAbilityValue($args): int|bool|null{
 		return $this->specialAbilityValue;
 	}
 
@@ -10687,7 +10687,7 @@ class SecondSight extends Weapon{
 		$this->data["Special"] .= '<br>Initiative penalties ARE cumulative with other Second Sight weapons.';	
 	}	
 
-    public function getDamage($fireOrder){        return 0;   }
+    public function getDamage($fireOrder): int{        return 0;   }
     public function setMinDamage(): void{     $this->minDamage = 0 ;      }
     public function setMaxDamage(): void{     $this->maxDamage = 0 ;      }
     
@@ -10918,7 +10918,7 @@ class ThoughtWave extends Plasma{
 		$this->data["Special"] .= '<br>Only successful attacks appear in the Combat Log.';
 	}	
 
-    public function getDamage($fireOrder){ return 0;   }//Initial shot doesn't actually do any damage.
+    public function getDamage($fireOrder): int{ return 0;   }//Initial shot doesn't actually do any damage.
     public function setMinDamage(): void{     $this->minDamage = 0 ;      }
     public function setMaxDamage(): void{     $this->maxDamage = 0 ;      }
 
@@ -11428,7 +11428,7 @@ class SingularityMine extends AoE {
         $this->data["Special"] .= "<br>Two singularities with opposing spin directions cancel each other out.";
     }
 
-    public function getDamage($fireOrder)  { return 0; }
+    public function getDamage($fireOrder): int  { return 0; }
     public function setMinDamage(): void         { $this->minDamage = 0; }
     public function setMaxDamage(): void         { $this->maxDamage = 0; }
 
@@ -11611,7 +11611,7 @@ class SingularityRammingAttack extends RammingAttack {
         $this->autoFireOnly = true; //immobile terrain: its collisions only - it never rams an Enormous unit in its hex itself
     }
 
-public function getDamage($fireOrder) {
+public function getDamage($fireOrder): int {
     if ($fireOrder->damageclass === 'SingularityCollision') {
         return 1; // non-zero so Weapon::fire() calls beforeDamage
     }
@@ -11786,7 +11786,7 @@ class SingularityCore extends ShipSystem {
         $this->edfDampened = true;
     }
 
-    public function getSpawnTurn() {
+    public function getSpawnTurn(): int {
         $ship = $this->getUnit();
         if (!$ship) return 0;
         return spawnSingularity::decodeSpawnTurnFromName($ship->name);
@@ -12016,7 +12016,7 @@ class spawnSingularity extends Terrain {
         );
     }
 
-    public static function decodeSpawnTurnFromName($name) {
+    public static function decodeSpawnTurnFromName($name): int {
         if (preg_match('/^SG(\d+)(CW|CCW)$/', $name, $m)) {
             return (int)$m[1];
         }
@@ -12339,7 +12339,7 @@ class SpatialCutter extends Weapon {
 		return HexZone::line($start, $end);
     }
 
-    public static function getWaveformDamage($ship) {
+    public static function getWaveformDamage($ship): int {
         $move  = $ship->getLastMovement();
         $speed = $move ? $move->speed : 0;
         if ($speed <= 0) return 0;
@@ -12485,7 +12485,7 @@ class AsteroidSalvo extends AoE {
         $this->data["Special"] .= "<br>No dust is laid where the scenario's Dust already covers the map.";
     }
 
-    public function getDamage($fireOrder) { return 50; }
+    public function getDamage($fireOrder): int { return 50; }
     public function setMinDamage(): void { $this->minDamage = 10; }
     public function setMaxDamage(): void { $this->maxDamage = 50; }
 
@@ -12809,7 +12809,7 @@ class spawnMeteoroid extends Terrain {
         return $hits;
     }
 
-    public static function getMeteorDamage($speed) {
+    public static function getMeteorDamage($speed): int|float {
         return Dice::d(6) + floor($speed / 2);
     }
 }
@@ -13284,7 +13284,7 @@ class LightningArray extends Weapon {
        loading state instead.
        ⚠️ OFFENSIVE orders only. Interception is a single discharge and never a wide beam
        (getInterceptOrderMode), so defending must not cost the array the following turn as well. */
-    protected function firedWideBeamOnTurn($turn){
+    protected function firedWideBeamOnTurn($turn): bool{
         if (!$this->isWideBeamShot()) return false;
         foreach ($this->fireOrders as $order){
             if ($order->type != "normal") continue;
@@ -13766,7 +13766,7 @@ class MediumLightningArray extends LightningArray {
        - it has no ship to ask - so it must keep answering the restricted value. */
     protected bool $seedsBelowFullCharge = true;
 
-    public function getStartLoading(){
+    public function getStartLoading(): WeaponLoading{
         $overloadTurns = $this->overloadturns;
         if ($overloadTurns === 0 && $this->overloadable) $overloadTurns = 1;
 
@@ -13982,14 +13982,14 @@ class SensorChargeTransceiver extends Weapon {
        gates in firing.php make, reused here because NOTHING on the server refuses an offensive
        order from an unloaded weapon - the client's isLoaded is the only gate on that path, and a
        three-turn recharge that only the client enforced would not be a recharge. */
-    protected function isReadyToFire(){
+    protected function isReadyToFire(): bool{
         return $this->getTurnsloaded() >= $this->getLoadingTime();
     }
 
     /* Can this transceiver RECEIVE a charge? Deliberately weaker than isReadyToFire(): receiving is
        not firing, so a transceiver still recharging - or one that has already sent its own charge
        this turn - is a perfectly good destination. Only a wrecked one is not. */
-    public function canReceiveCharge($turn){
+    public function canReceiveCharge($turn): bool{
         return !$this->isDestroyed($turn);
     }
 
@@ -14031,7 +14031,7 @@ class SensorChargeTransceiver extends Weapon {
        ⚠️ Deliberately a SEPARATE match rather than one regex with an optional group: a waypoint
        with no choice is the ordinary case, and readWaypointIndex must keep answering for the
        courses declared before this token existed. */
-    public static function readWaypointTarget($order){
+    public static function readWaypointTarget($order): ?int{
         if (empty($order->notes)) return null;
         if (!preg_match('/SCT\|w:\d+\|t:(\d+)/', $order->notes, $matches)) return null;
         return (int)$matches[1];
@@ -14174,7 +14174,7 @@ class SensorChargeTransceiver extends Weapon {
        and it never has to assume that a hex direction and a compass heading are the same number.
        ⚠️ MIRROR PAIR with SensorChargeTransceiver.prototype.isLaunchBearingOnArc in special.js,
        which asks weaponManager.isPosOnWeaponArc the identical question about the identical hex. */
-    protected function isLaunchBearingOnArc($shooter, $bearing){
+    protected function isLaunchBearingOnArc($shooter, $bearing): bool{
         //A mount with no arc at all, or a full circle (isInArc's own start == end case).
         if (!is_int($this->startArc) || !is_int($this->endArc)) return true;
 
@@ -14187,7 +14187,7 @@ class SensorChargeTransceiver extends Weapon {
     /* The friendly ship standing on $hex with a transceiver able to take the charge, or null.
        Same TEAM rather than same player: "any other ship in the fleet" is a fleet question, and FV
        treats a team as one fleet everywhere else a friendly is asked for. */
-    protected static function findReceiver($gamedata, $shooter, OffsetCoordinate $hex, $turn){
+    protected static function findReceiver($gamedata, $shooter, OffsetCoordinate $hex, $turn): ?array{
         $wanted = self::hexKey($hex);
 
         foreach ($gamedata->ships as $ship){
@@ -14207,7 +14207,7 @@ class SensorChargeTransceiver extends Weapon {
         return null;
     }
 
-    protected static function hexKey($hex){
+    protected static function hexKey($hex): string{
         return ((int)$hex->q) . ',' . ((int)$hex->r);
     }
 
@@ -14410,7 +14410,7 @@ class SensorChargeTransceiver extends Weapon {
     /* A ship name in the combat log is drawn in the READER's team colours and the server has no
        idea who is reading - so it goes out with no colour of its own, and
        combatLog.colourShipLinksInNotes() fills it in per viewer on the way to the DOM. */
-    protected static function shipLink($ship){
+    protected static function shipLink($ship): string{
         return '<span class="shiplink" data-id="' . (int)$ship->id . '">' . $ship->name . '</span>';
     }
 
@@ -14426,11 +14426,11 @@ class SensorChargeTransceiver extends Weapon {
        degradation on the chance to hit." A real override rather than a delta on ->needed: the
        parent derives the no-lock and the jammer modifiers from this same method, and in the
        doubleRangeIfNoLock branch calls it again at two modified distances. */
-    public function calculateRangePenalty($distance){
+    public function calculateRangePenalty($distance): int{
         return 0;
     }
 
-    public function getDamage($fireOrder){
+    public function getDamage($fireOrder): int|float{
         return Dice::d(10, $this->damageDice);
     }
 

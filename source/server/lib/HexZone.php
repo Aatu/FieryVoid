@@ -106,7 +106,7 @@ class HexZone
        Zones
        --------------------------------------------------------------------- */
 
-    public static function containsUnit(OffsetCoordinate $unitPos, array $minePositions){
+    public static function containsUnit(OffsetCoordinate $unitPos, array $minePositions): bool{
         $count = count($minePositions);
         if ($count < 2) return false;
 
@@ -182,7 +182,7 @@ class HexZone
         return max(abs($ny), abs($nx * $s + $ny * 0.5), abs($nx * $s - $ny * 0.5));
     }
 
-    public static function pointToSegmentDistance($p, $a, $b){
+    public static function pointToSegmentDistance($p, $a, $b): int|float{
         $abx = $b['x'] - $a['x'];
         $aby = $b['y'] - $a['y'];
         $lenSq = $abx * $abx + $aby * $aby;

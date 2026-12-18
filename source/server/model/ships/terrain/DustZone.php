@@ -26,7 +26,7 @@ class DustZone extends DustField {
     }
 
     //Where it stands: well off any map, so it is never in a hex anything can enter or aim at.
-    public static function getParkingHex() {
+    public static function getParkingHex(): OffsetCoordinate {
         return new OffsetCoordinate(0, -500);
     }
 }

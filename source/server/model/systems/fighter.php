@@ -99,7 +99,7 @@
 		   static blueprint. */
 		private int|float|string|null $preJumpValue = 0;
 
-		public function getCVBeforeJump(){
+		public function getCVBeforeJump(): int|float|string|null{
 			return $this->preJumpValue;
 		}
 
@@ -128,12 +128,12 @@
 		}
 
 		//a flight's FRONT hit section (FighterFlight::getLocations) - where the prow is
-		public static function isProwSection($loc){
+		public static function isProwSection($loc): bool{
 			return is_array($loc) && $loc["min"] == 330 && $loc["max"] == 30;
 		}
 
 		//"the fighter must be the one doing the ramming, or else be rammed through its forward section"
-		public static function isRammedHeadOn($flight, $rammer){
+		public static function isRammedHeadOn($flight, $rammer): bool{
 			return ($flight instanceof FighterFlight) && ($rammer !== null) && self::isProwSection($flight->doGetHitSection($rammer));
 		}
 
@@ -345,7 +345,7 @@ public function setSystemDataWindow(int|float $turn): void{
 			return false;
 		}
 		
-		public function isOverloadingOnTurn($turn = null){
+		public function isOverloadingOnTurn($turn = null): bool{
 			return false;
 		}
 		

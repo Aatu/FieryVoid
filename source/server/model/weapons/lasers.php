@@ -211,7 +211,7 @@
         }//endof onIndividualNotesLoaded               
 
         //Called from core firing routines to check if any armour should be bypassed by a sustained shot.
-        public function getsustainedSystemsHit()
+        public function getsustainedSystemsHit(): ?array
         {
             if(!empty($this->sustainedSystemsHit) && is_array($this->sustainedSystemsHit)){
                 return $this->sustainedSystemsHit; 
@@ -431,7 +431,7 @@
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
 		}
 
-        public function getDamage($fireOrder){        return Dice::d(10, 5)+4;   }
+        public function getDamage($fireOrder): int|float{        return Dice::d(10, 5)+4;   }
         public function setMinDamage(): void{     $this->minDamage = 9 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 54 ;      }
 
@@ -642,7 +642,7 @@
             }//endof onIndividualNotesLoaded               
 
             //Called from core firing routines to check if any armour should be bypassed by a sustained shot.
-            public function getsustainedSystemsHit()
+            public function getsustainedSystemsHit(): ?array
             {
                 if(!empty($this->sustainedSystemsHit) && is_array($this->sustainedSystemsHit)){
                     return $this->sustainedSystemsHit; 
@@ -863,7 +863,7 @@
         }//endof onIndividualNotesLoaded               
 
         //Called from core firing routines to check if any armour should be bypassed by a sustained shot.
-        public function getsustainedSystemsHit()
+        public function getsustainedSystemsHit(): ?array
         {
             if(!empty($this->sustainedSystemsHit) && is_array($this->sustainedSystemsHit)){
                 return $this->sustainedSystemsHit; 
@@ -1705,7 +1705,7 @@ class LaserAccelerator extends Laser{
         }//endof onIndividualNotesLoaded               
 
         //Called from core firing routines to check if any armour should be bypassed by a sustained shot.
-        public function getsustainedSystemsHit()
+        public function getsustainedSystemsHit(): ?array
         {
             if(!empty($this->sustainedSystemsHit) && is_array($this->sustainedSystemsHit)){
                 return $this->sustainedSystemsHit; 

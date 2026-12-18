@@ -56,7 +56,7 @@
             return $output;
         }
 
-        public function getDefensiveDamageMod($target, $shooter, $pos, $turn, $weapon){
+        public function getDefensiveDamageMod($target, $shooter, $pos, $turn, $weapon): int{
             return 0;
         }
 
@@ -224,7 +224,7 @@
             $this->data["Special"] .= "Can fire offensively at Mines, but has -20% to hit.";			
         }
         
-        public function getDamage($fireOrder){        return Dice::d(10)+5;   }
+        public function getDamage($fireOrder): int|float{        return Dice::d(10)+5;   }
         public function setMinDamage(): void{     $this->minDamage = 6 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 15 ;      }        
 
@@ -267,7 +267,7 @@
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-        public function getDamage($fireOrder){        return 0;   }
+        public function getDamage($fireOrder): int{        return 0;   }
         public function setMinDamage(): void{     $this->minDamage = 0;      }
         public function setMaxDamage(): void{     $this->maxDamage = 0;      }
     } //endof class SentinelPointDefense
@@ -380,7 +380,7 @@
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc, $this->output);
         }
    
-        private function checkIsFighterUnderShield($target, $shooter, $weapon){ //no flying under Impeder
+        private function checkIsFighterUnderShield($target, $shooter, $weapon): bool{ //no flying under Impeder
             return false;
         }
 	    
@@ -472,7 +472,7 @@
 		parent::onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder);		
 	}		
 
-        public function getBonusCharges($turn){
+        public function getBonusCharges($turn): int|float{
             return $this->getBoostLevel($turn);
         }
     } //endof class EMWaveDisruptor
@@ -518,7 +518,7 @@
 //			InterdictorHandler::addInterdictor($this);//so all Interdictors are accessible together, and firing orders can be uniformly created
         }
 
-		public function canFreeInterceptShot($gamedata, $fireOrder, $shooter, $target, $interceptingShip, $firingWeapon){
+		public function canFreeInterceptShot($gamedata, $fireOrder, $shooter, $target, $interceptingShip, $firingWeapon): bool{
 			//target must be within 5 hexes
 			$distance = mathlib::getDistanceHex($interceptingShip, $target);
 			if ($distance > 5) return false;
@@ -561,7 +561,7 @@
 		Interdictor::$alreadyIntercepted[] = $interceptedWeapon;
 	}	    
 		
-        public function getDamage($fireOrder){        return 0;   }
+        public function getDamage($fireOrder): int{        return 0;   }
         public function setMinDamage(): void{     $this->minDamage = 0 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 0 ;      }
 
@@ -608,7 +608,7 @@
             $this->data["Special"] .= "<br>Note - Automated intercept routines will often prioritise ship or missile fire, so aim Interdictor carefully to make full use of it against enemy fighter fire.";            
         }
 
-		public function canFreeInterceptShot($gamedata, $fireOrder, $shooter, $target, $interceptingShip, $firingWeapon){
+		public function canFreeInterceptShot($gamedata, $fireOrder, $shooter, $target, $interceptingShip, $firingWeapon): bool{
 			//target must be within 3 hexes
 			$distance = mathlib::getDistanceHex($interceptingShip, $target);
 			if ($distance > 3) return false;
@@ -682,7 +682,7 @@
 		}
 	}	    
 
-        public function getDamage($fireOrder){        return 0;   }
+        public function getDamage($fireOrder): int{        return 0;   }
         public function setMinDamage(): void{     $this->minDamage = 0 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 0 ;      }
 
@@ -717,7 +717,7 @@ class FtrShield extends Shield implements DefensiveSystem{
 		$this->damagePenalty = $this->getOutput();
     }
 	
-    private function checkIsFighterUnderShield($target, $shooter, $weapon){ //no flying under fighter shield
+    private function checkIsFighterUnderShield($target, $shooter, $weapon): bool{ //no flying under fighter shield
         return false;
     }
 	
@@ -756,7 +756,7 @@ class FtrGravShield extends FtrShield{
     protected bool $active = false; //true = shield DROPPED/open (traded for thrust)
     protected bool $initializeOnLoad = true; //run initializationUpdate() on page load so tooltips/thrust update immediately
 
-    public function isActive(){
+    public function isActive(): bool{
         return $this->active;
     }
 
@@ -853,7 +853,7 @@ class HeavyInterceptorBattery extends InterceptorMkI{
             $this->data["Special"] .= "<br>However, when boosted system loses its Intercept Rating (E-Web is unaffected).";  
 		 }
 
-        public function getDamage($fireOrder){        return Dice::d(10, 2)+6;   }
+        public function getDamage($fireOrder): int|float{        return Dice::d(10, 2)+6;   }
         public function setMinDamage(): void{     $this->minDamage = 8 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 26 ;      }
    
@@ -929,7 +929,7 @@ class ThirdspaceShield extends Shield implements DefensiveSystem { //defensive v
 		public function getDefensiveDamageMod($target, $shooter, $pos, $turn, $weapon): int{ //no shield-like damage reduction
 			return 0;
 		}
-	    private function checkIsFighterUnderShield($target, $shooter, $weapon){ //no flying under shield
+	    private function checkIsFighterUnderShield($target, $shooter, $weapon): bool{ //no flying under shield
 	        return false;
 	    }
 		
@@ -951,7 +951,7 @@ class ThirdspaceShield extends Shield implements DefensiveSystem { //defensive v
 			return $this->getRemainingHealth();
 		}
 		
-		public function getUsedCapacity(){
+		public function getUsedCapacity(): int|float{
 			return $this->getTotalDamage();
 		}
 
@@ -1288,7 +1288,7 @@ class ThoughtShield extends Shield implements DefensiveSystem {
 			return $this->getRemainingHealth();
 		}
 		
-		public function getUsedCapacity(){
+		public function getUsedCapacity(): int|float{
 			return $this->getTotalDamage();
 		}
 

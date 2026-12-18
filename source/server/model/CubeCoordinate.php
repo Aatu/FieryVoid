@@ -91,7 +91,7 @@ class CubeCoordinate
         return new CubeCoordinate($this->x - $cube->x, $this->y - $cube->y, $this->z - $cube->z);
     }
 
-    public function scale($scale)
+    public function scale($scale): CubeCoordinate
     {
         return new CubeCoordinate($this->x * $scale, $this->x * $scale, $this->x * $scale);
     }

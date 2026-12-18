@@ -1127,7 +1127,7 @@ class FireDecider
     }
 
     //Are $members' units all more than 1 hex from every unit of the groups of their class planned at the same target in the same mode ($slot)?
-    private static function isolated(array $members, array $taken, $slot)
+    private static function isolated(array $members, array $taken, $slot): bool
     {
         if (!isset($taken[$slot])) return true;
         foreach ($members as $member) {
@@ -1290,7 +1290,7 @@ class FireDecider
     /* A Shredder's attacks on $target as ONE volley entry (W8): its attack shot (AIView::shredderShot) with the die of how many the engine
        makes (AIView::shredderDie) - volleyValue rolls it. At a flight each attack is CALLED at a craft (prepareShredderOrders):
        'calledCraft' gives InterceptModel's orders a called id (getBestInterception weighs a called shot 1.1). Null for no chance. */
-    private static function shredEntry(AIView $view, array $gun, $target)
+    private static function shredEntry(AIView $view, array $gun, $target): ?array
     {
         $shot = $view->shredderShot($gun['unit'], $gun['weapon'], $target);
         if ($shot === null) return null;
@@ -1906,7 +1906,7 @@ class FireDecider
     }
 
     //Take the first order of $open that $weapon could intercept off the list (by reference); false when there is none.
-    private static function cover(AIView $view, Weapon $weapon, array &$open)
+    private static function cover(AIView $view, Weapon $weapon, array &$open): bool
     {
         foreach ($open as $key => $order) {
             if (!Firing::isLegalIntercept($view->gamedata, $weapon, $order)) continue;
@@ -1950,7 +1950,7 @@ class FireDecider
 
     /* Can a shot of this weapon, in its current mode, be intercepted at all (Firing::isLegalIntercept's first tests)? Public since
        stage T7: Hard's Interceptor boost keeps Interceptors for the enemy ships' interceptable fire (PowerDecider::interceptors). */
-    public static function interceptable(Weapon $weapon)
+    public static function interceptable(Weapon $weapon): bool
     {
         return !$weapon->doNotIntercept && !$weapon->uninterceptable && !$weapon->hextarget;
     }

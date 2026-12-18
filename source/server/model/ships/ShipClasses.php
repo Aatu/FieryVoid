@@ -2032,7 +2032,7 @@ class BaseShip {
 	}
 
 	//Stage 37: the Lucky Captain's armed Firing-phase feats (OffLuck notes, or one armed in this request)
-	public function getLuckyArms(){
+	public function getLuckyArms(): array{
 		return $this->luckyArms;
 	}
 
@@ -2169,7 +2169,7 @@ class BaseShip {
 
 	/*Is this ship actually projecting a simulacrum right now? A Chameleon ship left on the default "None"
 	  disguise is an ordinary ELINT ship and must stay on the common path - hence the disguise-class test.*/
-	public function isChameleonDisguised()
+	public function isChameleonDisguised(): bool
 	{
 		if (empty($this->chameleonDisguiseClass)) return false;
 		return $this->hasChameleonSensors();
@@ -2177,7 +2177,7 @@ class BaseShip {
 
 	/*The Chameleon suite itself, or null. Uses the special-ability index rather than a system scan,
 	  so it costs a hash lookup on the ships that have one and nothing at all on the ships that don't.*/
-	public function getChameleonSensors()
+	public function getChameleonSensors(): ?ShipSystem
 	{
 		if (!$this->hasChameleonSensors()) return null;
 		return $this->getSpecialAbilitySystem("ChameleonSensors");
@@ -2364,7 +2364,7 @@ class BaseShip {
 		return $map;
 	}
 
-	private function chameleonWeaponTierMatches($tier, $real, $fake)
+	private function chameleonWeaponTierMatches($tier, $real, $fake): bool
 	{
 		if ($tier == 3) return ($real->location === $fake->location);
 		if (get_class($real) !== get_class($fake)) return false;
@@ -2954,7 +2954,7 @@ class BaseShip {
          * richer automated behaviour (future CPU ships; eventually Strategy-A seeking
          * HKs) override this to return e.g. ['type'=>'seek','targetSize'=>..,'jink'=>2].
          * Only consulted when AutomatedMovement::isUnderAutomatedControl() is true. */
-        public function getAutomatedMovementIntent($gamedata){
+        public function getAutomatedMovementIntent($gamedata): array{
             return array('type' => 'drift', 'jink' => 0);
         }
         
@@ -3710,7 +3710,7 @@ public function getAllEWExceptDEW(int|float|null $turn): int{
      * $removed check (Stage 7), so this is just `!isDestroyed($turn)` — kept as a positive
      * predicate for readability where "is this ship on the board?" is the question being asked.
      */
-    public function isOnBoard($turn = false){
+    public function isOnBoard($turn = false): bool{
         return !$this->isDestroyed($turn);
     }
 
@@ -3784,7 +3784,7 @@ public function getAllEWExceptDEW(int|float|null $turn): int{
 		);
 	}
 
-	public function getArrivalOrderClaim(){
+	public function getArrivalOrderClaim(): ?array{
 		return $this->arrivalOrderClaim;
 	}
 
@@ -3921,7 +3921,7 @@ public function getAllEWExceptDEW(int|float|null $turn): int{
          - the shooter lacks Advanced Sensors, which ignore it on a target of factionAge < 3 - the same
            test the BDEW/SDEW waiver uses (D10). Coated ships are all factionAge < 3 (D11).
        ⚠️ MIRROR PAIR with weaponManager.getProfileCoatingReduction (JS). */
-    public function getProfileCoatingReduction($shooter, $launchPos = null){
+    public function getProfileCoatingReduction($shooter, $launchPos = null): int{
         if ($this->profileCoating === null) return 0;
         if ($shooter === null) return 0;
         if ($this->factionAge < 3 && $shooter->hasSpecialAbility("AdvancedSensors")) return 0;
@@ -4828,7 +4828,7 @@ public function getAllEWExceptDEW(int|float|null $turn): int{
 		return $dmg;
 	} //endof function getRammingFactor      
 
-    public function isSkinDancer(){
+    public function isSkinDancer(): bool{
         return $this->skinDancer;
     }    
 

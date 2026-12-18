@@ -270,7 +270,7 @@
 			return $memo[$key];
 		}
 
-		public static function isLegalDisguise($faction, $phpclass, $excludePhpclass = null){
+		public static function isLegalDisguise($faction, $phpclass, $excludePhpclass = null): bool{
 			return self::getDisguiseLabel($faction, $phpclass, $excludePhpclass) !== null;
 		}
 

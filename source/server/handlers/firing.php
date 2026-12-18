@@ -211,7 +211,7 @@ class Firing
     /* The rules themselves (plan §1.1): null when the declaration is legal, else a short reason for the
      * log. The normal intercept identification - isValidInterceptor / validateManualIntercept - minus the
      * consent rule, because the declaration IS the consent. $guns is filled in on success. */
-    private static function getMeteorDefenceBlock($fire, $shooter, $weapon, $gamedata, $fireOrders, &$guns)
+    private static function getMeteorDefenceBlock($fire, $shooter, $weapon, $gamedata, $fireOrders, &$guns): ?string
     {
         if (!$shooter) return "shooterid does not resolve to a unit";
         if ($shooter->userid != $gamedata->forPlayer) return "unit does not belong to the submitting player";
@@ -274,7 +274,7 @@ class Firing
     /* D7 - Meteor Defence exists only while there is something to defend against: a Meteor Swarm, or
        the Triad's spawned meteoroids. Both carry $isMeteoroid, which is what makes a unit collide as a
        swarm in RammingAttack::beforePreFiringOrderResolution. */
-    public static function isMeteorSwarmPresent($gamedata)
+    public static function isMeteorSwarmPresent($gamedata): bool
     {
         foreach ($gamedata->ships as $ship) {
             if (!empty($ship->isMeteoroid) && !$ship->isDestroyed()) return true;
@@ -703,7 +703,7 @@ class Firing
      *
      * ⚠️ NOTHING HERE REVEALS THE SIGNALLER. See JumpEngine::hasVortexDeclaration - a gate claim
      * sits on the GATE's engine, so a hidden unit that signals stays hidden. */
-    private static function getGateSignalBlock($fire, $weapon, $gate, $gamedata, $fireOrders)
+    private static function getGateSignalBlock($fire, $weapon, $gate, $gamedata, $fireOrders): ?string
     {
         if ($gate->isDestroyed($gamedata->turn)) return "the jump gate is destroyed";
         if ($weapon->isDestroyed($gamedata->turn)) return "the gate's Jump Engine is destroyed";
@@ -1681,7 +1681,7 @@ class Firing
     }
 
 
-    public static function compareIntercepts($a, $b)
+    public static function compareIntercepts($a, $b): int
     {
         if (sizeof($a->intercepts) > sizeof($b->intercepts)) {
             return -1;

@@ -22,7 +22,7 @@ class CustomERLightPBeam extends Particle{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function getDamage($fireOrder){        return Dice::d(10)+4;   }
+        public function getDamage($fireOrder): int|float{        return Dice::d(10)+4;   }
         public function setMinDamage(): void{     $this->minDamage = 5 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 14 ;      }
 
@@ -856,10 +856,10 @@ class AbsorbtionShield extends Shield implements DefensiveSystem{
 		$this->damagePenalty = $this->getOutput();
     }
 	
-    public function getDefensiveHitChangeMod($target, $shooter, $pos, $turn, $weapon){ //no defensive hit chance change
+    public function getDefensiveHitChangeMod($target, $shooter, $pos, $turn, $weapon): int{ //no defensive hit chance change
             return 0;
     }
-    private function checkIsFighterUnderShield($target, $shooter, $weapon){ //no flying under absorbtion shield
+    private function checkIsFighterUnderShield($target, $shooter, $weapon): bool{ //no flying under absorbtion shield
         return false;
     }
 	
@@ -2123,11 +2123,11 @@ class GromeLgtRailgun extends Weapon{
 	}
 
 	//necessary for Pulse mode
-        protected function getPulses($turn)
+        protected function getPulses($turn): int
         {
             return 1;
         }
-        protected function getExtraPulses($needed, $rolled)
+        protected function getExtraPulses($needed, $rolled): int|float
         {
             return floor(($needed - $rolled) / ($this->grouping));
         }
@@ -2265,11 +2265,11 @@ class GromeMedRailgun extends Weapon{
 	}
 
 	//necessary for Pulse mode
-        protected function getPulses($turn)
+        protected function getPulses($turn): int
         {
             return 1;
         }
-        protected function getExtraPulses($needed, $rolled)
+        protected function getExtraPulses($needed, $rolled): int|float
         {
             return floor(($needed - $rolled) / ($this->grouping));
         }
@@ -2419,11 +2419,11 @@ class GromeHvyRailgun extends Weapon{
 	}
 
 	//necessary for Pulse mode
-        protected function getPulses($turn)
+        protected function getPulses($turn): int
         {
             return 1;
         }
-        protected function getExtraPulses($needed, $rolled)
+        protected function getExtraPulses($needed, $rolled): int|float
         {
             return floor(($needed - $rolled) / ($this->grouping));
         }
@@ -2983,7 +2983,7 @@ class GromeHvyRailgun extends Weapon{
                 parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-        public function getDamage($fireOrder){        return 5;   }
+        public function getDamage($fireOrder): int{        return 5;   }
         public function setMinDamage(): void{     $this->minDamage = 5 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 5 ;      }
     } //TestLaser
@@ -3273,7 +3273,7 @@ class OrieniFlakArray extends Weapon{
 			}
 	} //endof function fire
 			
-	public function canFreeInterceptShot($gamedata, $fireOrder, $shooter, $target, $interceptingShip, $firingWeapon){
+	public function canFreeInterceptShot($gamedata, $fireOrder, $shooter, $target, $interceptingShip, $firingWeapon): bool{
 			$distance = mathlib::getDistanceHex($interceptingShip, $target);
 			if ($distance > 5) return false;//target must be within 5 hexes			
 			if ($firingWeapon->uninterceptable) return false; //Cannot free intercept lasers etc.  Only matters for first shot.
@@ -3553,7 +3553,7 @@ class HvyGraviticBolt extends Gravitic
             $this->data["Special"] .= "Can intercept ballistic weapons only.";
         }
 	    
-        public function getDamage($fireOrder){        return Dice::d(6, 1)+1;   }
+        public function getDamage($fireOrder): int|float{        return Dice::d(6, 1)+1;   }
         public function setMinDamage(): void{     $this->minDamage = 2 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 7 ;      }
     }
@@ -3570,7 +3570,7 @@ class HvyGraviticBolt extends Gravitic
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
 		}
 
-        public function getDamage($fireOrder){ return Dice::d(10, 2)+10;   }
+        public function getDamage($fireOrder): int|float{ return Dice::d(10, 2)+10;   }
         public function setMinDamage(): void{     $this->minDamage = 12 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 30 ;      }
     }
@@ -3591,7 +3591,7 @@ class HvyGraviticBolt extends Gravitic
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
 		}
 
-        public function getDamage($fireOrder){        return Dice::d(10)+2;   }
+        public function getDamage($fireOrder): int|float{        return Dice::d(10)+2;   }
         public function setMinDamage(): void{     $this->minDamage = 3 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 12 ;      }
     }
@@ -3612,7 +3612,7 @@ class HvyGraviticBolt extends Gravitic
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
 		}
 
-        public function getDamage($fireOrder){        return Dice::d(10)+5;   }
+        public function getDamage($fireOrder): int|float{        return Dice::d(10)+5;   }
         public function setMinDamage(): void{     $this->minDamage = 6 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 11 ;      }
     }
@@ -3682,7 +3682,7 @@ class HvyGraviticBolt extends Gravitic
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function getDamage($fireOrder){        return Dice::d(10)+7;   }
+        public function getDamage($fireOrder): int|float{        return Dice::d(10)+7;   }
         public function setMinDamage(): void{     $this->minDamage = 8 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 17 ;      }
         
@@ -3719,7 +3719,7 @@ class HvyGraviticBolt extends Gravitic
             $this->data["Special"] .= "Can intercept ballistic weapons only.";
         }
 	    
-        public function getDamage($fireOrder){        return 4;   }
+        public function getDamage($fireOrder): int{        return 4;   }
         public function setMinDamage(): void{     $this->minDamage = 4 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 4 ;      }
     }
@@ -3752,7 +3752,7 @@ class HvyGraviticBolt extends Gravitic
 			}
         }
 	    
-        public function getDamage($fireOrder){        return Dice::d(10)+3;   }
+        public function getDamage($fireOrder): int|float{        return Dice::d(10)+3;   }
         public function setMinDamage(): void{     $this->minDamage = 4 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 13 ;      }
 		

@@ -153,7 +153,7 @@ class HangarDecider
     }
 
     //HangarOps::validateDeployBayOrders: the two must arrive on the same turn (both are placing now - placingNow).
-    private static function sameArrival($flight, $carrier, TacGamedata $gamedata)
+    private static function sameArrival($flight, $carrier, TacGamedata $gamedata): bool
     {
         return $flight->getTurnDeployed($gamedata) == $carrier->getTurnDeployed($gamedata);
     }
@@ -162,7 +162,7 @@ class HangarDecider
        category of this carrier)? array('hangar' => the bay the order goes on, 'boxes' => hangar id => boxes taken, 'rate' => the
        launch rate of the bays that take the flight's category, 'capLeft' => category room left after it) or null. One bay that holds
        it whole when there is one (the biggest such); else the bays together, biggest first, as the server's re-home lays it out. */
-    private static function fit($carrier, $flight, array $reserved, array $catUsed, $turn)
+    private static function fit($carrier, $flight, array $reserved, array $catUsed, $turn): ?array
     {
         $n = $flight->countActiveCraft($turn);
         if ($n <= 0) return null;
@@ -384,7 +384,7 @@ class HangarDecider
        whileDocked)? A gun that reloads by itself (Weapon::$reloadable - the gatlings) below that cap plus the flight's EXT_AMMO; an old
        missile rack (FighterMissileRack) below its maxAmount, or a magazine below a load the flight bought (AmmoMagazine), while the
        carrier's Ordnance Reserve (HANG_ORD) pays for the round. Every live craft. */
-    public static function reloadDue($flight, $carrier)
+    public static function reloadDue($flight, $carrier): bool
     {
         return count(self::stillReloading($flight, $carrier)) > 0;
     }
@@ -478,7 +478,7 @@ class HangarDecider
     }
 
     //One line for tac_ai_log about the last dockPlan(), or null when nothing had to start docked.
-    public static function describeDocks()
+    public static function describeDocks(): ?string
     {
         $l = self::$last;
         if ($l['docked'] == 0 && $l['onMap'] == 0) return null;

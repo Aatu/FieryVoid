@@ -55,11 +55,11 @@ class DustZoneRule implements JsonSerializable {
         return $this->coverage === 0 && count($this->spans) === 0;
     }
 
-    public function getDustCoverage() {
+    public function getDustCoverage(): int {
         return $this->coverage;
     }
 
-    public function isDustEverywhere() {
+    public function isDustEverywhere(): bool {
         return $this->coverage === 100;
     }
 
@@ -93,7 +93,7 @@ class DustZoneRule implements JsonSerializable {
 
     /* "100x40" (or "-1x-1", an open map) -> ['width', 'height'], as BuyingGamePhase::getGamespace reads
        it: an open map counts as 60 x 40, where the random terrain is placed too. */
-    public static function parseDustGamespace($gamespace) {
+    public static function parseDustGamespace($gamespace): array {
         $width = -1;
         $height = -1;
         sscanf((string)$gamespace, "%dx%d", $width, $height);
@@ -170,7 +170,7 @@ class DustZoneRule implements JsonSerializable {
     }
 
     //The six hexes round (q, r): an odd row sits half a hex left of an even one (Mathlib::getNeighbouringHexes).
-    private static function getDustNeighbours($q, $r) {
+    private static function getDustNeighbours($q, $r): array {
         $side = ($r & 1) ? $q - 1 : $q; //the left one of the two neighbours above, and of the two below
         return array(
             array($q + 1, $r), array($q - 1, $r),

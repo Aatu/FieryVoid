@@ -523,7 +523,7 @@
 		   floor(x + 1/4) - i.e. (quarters + 1) intdiv 4. Worked through:
 		     1 -> 4q -> 1      4 -> 16q -> 4      5 -> 18q -> 4      8 -> 24q -> 6
 		     9 -> 25q -> 6    10 -> 26q -> 6     11 -> 27q -> 7     12 -> 28q -> 7   */
-		public static function savedEwAllowanceFromDetectors($count){
+		public static function savedEwAllowanceFromDetectors($count): int{
 			$count = (int)$count;
 			if ($count <= 0) return 0;
 

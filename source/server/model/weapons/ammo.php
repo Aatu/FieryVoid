@@ -115,7 +115,7 @@ class MissileB extends Ammo
     }
     */
 
-    public function getDamage($fireOrder)
+    public function getDamage($fireOrder): int
     {
         return $this->warheadDamage;
     }
@@ -192,7 +192,7 @@ class LightBallisticTorpedo extends MissileFB
         parent::__construct($startArc, $endArc, $fireControl);
     }
 
-    public function getDamage($fireOrder){        return Dice::d(6,2);   }
+    public function getDamage($fireOrder): int|float{        return Dice::d(6,2);   }
     public function setMinDamage(): void{     $this->minDamage = 2;      }
     public function setMaxDamage(): void{     $this->maxDamage = 12;      }        
 }

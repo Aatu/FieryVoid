@@ -25,7 +25,7 @@ class DustAndMeteorsRule implements JsonSerializable {
         $this->meteors = max(0, min(self::$maxMeteors, (int)$meteors));
     }
 
-    public function getRuleName() {
+    public function getRuleName(): string {
         return 'dustAndMeteors';
     }
 

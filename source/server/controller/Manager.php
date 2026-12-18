@@ -86,7 +86,7 @@ class Manager{
      * A fixed string is also one less piece of database detail on the wire. The original
      * is kept as the previous exception, and Debug::error logs the whole chain.
      */
-    private static function asUnavailable(Throwable $e)
+    private static function asUnavailable(Throwable $e): Exception|Throwable
     {
         if ($e instanceof Exception && $e->getCode() === 300) {
             return $e;
@@ -523,7 +523,7 @@ class Manager{
     }
 
     //The submitted password -> the hash stored for a private game, or null for a public one.
-    public static function hashGamePassword($raw){
+    public static function hashGamePassword($raw): ?string{
         $password = self::normaliseGamePassword($raw);
         return ($password === '') ? null : password_hash($password, PASSWORD_DEFAULT);
     }
@@ -531,7 +531,7 @@ class Manager{
     /* The game as far as its lobby's door is concerned, or null when there is no such game:
        array('name', 'status', 'private', 'member', 'locked') - `locked` = private, and this player
        neither holds a slot in it nor has entered its password this session. */
-    public static function getGameAccess($userid, $gameid){
+    public static function getGameAccess($userid, $gameid): ?array{
         if (!is_numeric($userid) || !is_numeric($gameid)) return null;
         self::initDBManager();
         $row = self::$dbManager->getGameAccess((int)$gameid, (int)$userid);
@@ -547,12 +547,12 @@ class Manager{
         );
     }
 
-    public static function isGameLocked($userid, $gameid){
+    public static function isGameLocked($userid, $gameid): bool{
         $access = self::getGameAccess($userid, $gameid);
         return $access !== null && $access['locked'];
     }
 
-    public static function isGameUnlocked($gameid){
+    public static function isGameUnlocked($gameid): bool{
         return !empty($_SESSION['unlockedGames'][(int)$gameid]);
     }
 
@@ -567,7 +567,7 @@ class Manager{
 
     /* A password typed into gamelobby.php's form: 'ok' (right, or the game is not private),
        'wrong', or 'throttled' - too many wrong ones lately, and this one was not even checked. */
-    public static function checkGamePassword($userid, $gameid, $raw){
+    public static function checkGamePassword($userid, $gameid, $raw): string{
         if (!is_numeric($userid) || !is_numeric($gameid)) return 'wrong';
         self::initDBManager();
         $row = self::$dbManager->getGameAccess((int)$gameid, (int)$userid);
@@ -627,7 +627,7 @@ class Manager{
     	return ShipLoader::getAllFactions();
     }
     
-    public static function canCreateGame($userid){
+    public static function canCreateGame($userid): bool{
         return true;
     }
     //Usernames are rendered into HTML by the legacy lobby and chat code, which
@@ -640,7 +640,7 @@ class Manager{
 
     //Returns null when the name is acceptable, otherwise a message for the player.
     //reg.php prints the message as raw HTML, so it is pre-encoded here.
-    public static function validateUsername($username) {
+    public static function validateUsername($username): ?string {
         if ($username !== trim($username))
             return "Username cannot start or end with a space.";
 
@@ -1835,7 +1835,7 @@ class Manager{
        waiting? Reads only the slots saveOrders has already loaded. A NULL `waiting` (the
        column defaults to TRUE and nothing writes NULL) is treated as waiting, so a slot this
        cannot read refuses the save rather than allowing it. */
-    private static function holdsMovementActivation($game, $userid) {
+    private static function holdsMovementActivation($game, $userid): bool {
         foreach ($game->getSlotsByPlayerId($userid) as $slot) {
             if ($slot->waiting !== null && !$slot->waiting) return true;
         }
@@ -2000,7 +2000,7 @@ class Manager{
     }
 
     /* The sweep proper, inside the transaction and the player's lock. Returns the reply as an array. */
-    private static function sweepPath($gameid, $userid, $turn, $shipid, $known, $rows) {
+    private static function sweepPath($gameid, $userid, $turn, $shipid, $known, $rows): array {
         $context = MineSweep::getContext(self::$dbManager, $gameid, $turn, $userid);
         if ($context === null)
             return array("error" => "The game has moved on since this move was plotted.", "stale" => true);

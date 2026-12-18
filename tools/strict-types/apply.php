@@ -352,6 +352,7 @@ for ($pass = 0; $pass < 2; $pass++) { // the second pass infers with the joined 
 $before = [$fev, $pev];
 $static = null; // the previous pass's object freed first: two alive at once doubled the peak memory
 $static = new StAssign($classes, $children, $fev, $asts);
+if ($pass === 0) foreach (array_diff_key(SITE_HINTS, StAssign::$hintUsed) as $k => $_) fwrite(STDERR, "SITE_HINTS: no write matches $k (stale?)\n");
 if (getenv('ST_MEM')) fwrite(STDERR, sprintf("pass %d: %d MB, %d sure ids, %d sure entries, %d by name, %d prop ids\n", $pass, memory_get_usage(true) >> 20, count($static->sure), array_sum(array_map('count', $static->sure)), array_sum(array_map('count', $static->sureStar)), count($static->props)));
 if (getenv('ST_MEM') && $pass === 0) { $c = array_map('count', $static->sure); arsort($c); foreach (array_slice($c, 0, 8, true) as $i => $n) fwrite(STDERR, "  $n $i\n"); $ws = []; foreach ($static->sure as $l) foreach ($l as [, $w]) $ws[$w] = ($ws[$w] ?? 0) + 1; arsort($ws); foreach (array_slice($ws, 0, 8, true) as $i => $n) fwrite(STDERR, "  $n $i\n"); }
 /* What the code shows for sure joins the evidence where there is evidence already (never creates it): a `return
@@ -420,7 +421,8 @@ $declOf = fn(string $lc, string $mlc) => $decl["$lc::$mlc"] ?? null;
 /* Return type of a declaration: [type, kinds] or false. Typed only when every override below it is typed too
    (each with the union of its own subtree, so a child is never wider than its parent). */
 $retMemo = [];
-$retPlan = function (string $id) use (&$retPlan, &$retMemo, $decl, $declOf, $classes, $children, $isTarget) {
+$inferred = []; // ids whose return type came from static inference (batch 23), not evidence
+$retPlan = function (string $id) use (&$retPlan, &$retMemo, &$inferred, $decl, $declOf, $classes, $children, $isTarget, $static) {
     if (array_key_exists($id, $retMemo)) return $retMemo[$id] === false ? false : $retMemo[$id][0];
     $retMemo[$id] = false; // no cycles in a class tree, but be safe
     $d = $decl[$id];
@@ -448,7 +450,20 @@ $retPlan = function (string $id) use (&$retPlan, &$retMemo, $decl, $declOf, $cla
         $retMemo[$id] = ['void', []];
         return 'void';
     }
-    if ($voids || !$d['retOk'] || empty($d['ev']['return'])) return false;
+    if ($voids || !$d['retOk']) return false;
+    if ($d['ev'] === null && !getenv('ST_NO_INFER')) { // never ran (batch 23): typed only when every return is statically certain
+        foreach (stOwnReturns($d['node']) as $r) {
+            $x = $static->certainKinds($r->expr, [$lc, $d['node']]);
+            if ($x === null) return false;
+            $kinds += $x;
+        }
+        $type = typeFor($classes, $kinds);
+        if ($type === null) return false;
+        $inferred[$id] = $type;
+        $retMemo[$id] = [$type, $kinds];
+        return $type;
+    }
+    if (empty($d['ev']['return'])) return false;
     foreach ($d['ev']['return'] as $k => $c) $kinds[$k] = 1;
     foreach (stOwnReturns($d['node']) as $r) { // returns on paths the tests did not take (return null; return -array_sum(..); ...)
         foreach (exprKinds($r->expr) as $lk) $kinds[$lk] = 1;
@@ -723,5 +738,6 @@ if ($bf = getenv('ST_BLOCKERS')) { // the blocker report: what keeps untyped pro
     file_put_contents($bf, implode("\n", $o) . "\n");
 }
 if (getenv("ST_DUMP")) { foreach ($static->dynamic as $c => $w) echo "dynamic-name writes on $c: ", implode(" ", array_unique($w)), "\n"; } // ST_DUMP=1: where the dynamic-name rule bites
+if ($inferred) { fwrite(STDERR, count($inferred) . " return types inferred from the code (no evidence)\n"); if ($fl = getenv('ST_INFER_LIST')) file_put_contents($fl, implode("\n", array_map(fn($k, $v) => "$k: $v", array_keys($inferred), $inferred)) . "\n"); }
 printf("%d of %d methods in the targets were called by the tests; typed %d params, %d returns, %d void, %d properties%s\n",
     $withEv, $members, $stats['params'], $stats['returns'], $stats['void'], $stats['props'], $dry ? ' (dry run)' : '');

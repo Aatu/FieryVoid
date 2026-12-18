@@ -535,7 +535,7 @@
          * by crossing that side INBOUND, so it has to be travelling in the opposite direction:
          * D = (F + 3) % 6. Direction 0 is EAST and increases clockwise (CubeCoordinate::NEIGHBOURS
          * and the client's Offset.neighbours both agree). */
-        public static function getVortexEntryDirection($vortex){
+        public static function getVortexEntryDirection($vortex): ?int{
             $move = $vortex->getLastMovement();
             if (!$move) return null;
 
@@ -913,7 +913,7 @@
         /* Did anything happen to the ship's thrust between the begin and now that could make
            completion physically impossible? A thruster or engine destroyed, or any critical on
            one, from the begin turn onwards. Feeds the cancellation tripwire only. */
-        private static function hasThrustChangedSince($ship, $beginTurn){
+        private static function hasThrustChangedSince($ship, $beginTurn): bool{
             foreach ($ship->systems as $system){
                 if (!($system instanceof Thruster) && !($system instanceof Engine)) continue;
 
@@ -928,7 +928,7 @@
         }
 
         /* Engine Shorted this turn: doStuckEngine writes a PRETURN speedchange (D9). */
-        private static function hasEngineShortedThisTurn($movement, $turn){
+        private static function hasEngineShortedThisTurn($movement, $turn): bool{
             if (!is_array($movement)) return false;
 
             foreach ($movement as $move){
@@ -1309,7 +1309,7 @@
 
 		/* Did the flight order an Expert Evader's Evade this turn - the Firing phase's 'evade' row (client movement.js
 		   doEvade). Officers::applyEvader and evaderDamageReduction ask it. */
-		public static function hasEvaded($ship, $turn){
+		public static function hasEvaded($ship, $turn): bool{
 			if (!$ship || !is_array($ship->movement)) return false;
 			foreach ($ship->movement as $move){
 				if ($move->type == "evade" && $move->turn == $turn) return true;
@@ -1326,7 +1326,7 @@
 		}
 
 		//Did the ship make an Expert Anticipator's turn this turn - validateMovement's once-a-turn
-		public static function hasAnticipated($ship, $turn){
+		public static function hasAnticipated($ship, $turn): bool{
 			if (!$ship || !is_array($ship->movement)) return false;
 			foreach ($ship->movement as $move){
 				if ($move->turn == $turn && self::isAnticipatedTurn($move)) return true;
@@ -1404,7 +1404,7 @@
 		   is 1, three to one side 3 (180 degrees), four to one side 4. Every flight is agile, so each combat pivot
 		   row is one 60-degree step in the direction it names (client doPivot). The Expert Coordinator's "full 180"
 		   (Officers::waivesCombatPivotPenalty). ⚠️ MIRROR PAIR with shipManager.movement.getCombatPivotRotation. */
-		public static function getCombatPivotRotation($ship, $turn){
+		public static function getCombatPivotRotation($ship, $turn): int|float{
 			$net = 0;
 			foreach ($ship->movement as $move){
 				if ($move->value != "combatpivot" || $move->turn != $turn) continue;

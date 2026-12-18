@@ -295,7 +295,7 @@ class AIFallback
     }
 
     //An "off" row for this turn, also written onto the loaded system (PowerDecider's way) so that what is read next sees it off.
-    private static function switchOff($ship, $system, $turn)
+    private static function switchOff($ship, $system, $turn): array
     {
         $system->power[] = new PowerManagementEntry(-1, $ship->id, $system->id, 1, $turn, 0);
         return AIOrderBuilder::power($ship->id, $system->id, $turn, 1);

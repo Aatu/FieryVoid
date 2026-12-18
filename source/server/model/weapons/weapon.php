@@ -226,7 +226,7 @@ class Weapon extends ShipSystem
 	/* Should a shot at an attached pod skip the automatic hit on its host? $hextarget is an
 	   implicit opt-out on top of the explicit flag: the shooter aimed at a HEX and never at
 	   the pod, so spilling onto the host is conceptually wrong for every such weapon. */
-	public function doesSkipAttachedHostHit(){
+	public function doesSkipAttachedHostHit(): bool{
 		return ($this->skipsAttachedHostHit || $this->hextarget);
 	}
 		
@@ -318,7 +318,7 @@ class Weapon extends ShipSystem
     only arcs this weapon has - any per-mode/split entry in $startArcArray is a leftover of the
     mount's original arcs and must be ignored (see Firing::isLegalIntercept). A method rather than a
     public property on purpose: methods aren't serialised into the static ship blueprint.*/
-    public function isArcRestricted(){
+    public function isArcRestricted(): bool{
         return $this->arcRestricted || $this->ramProw;
     }
 
@@ -632,7 +632,7 @@ class Weapon extends ShipSystem
 	}
 
 	//when intercepting shot directed at another ship - can the weapon do it? (called if $freeintercept == true && $freeinterceptspecial == true)
-	public function canFreeInterceptShot($gd, $fire, $shooter, $target, $interceptingShip, $firingweapon)
+	public function canFreeInterceptShot($gd, $fire, $shooter, $target, $interceptingShip, $firingweapon): bool
 	{
 		return false;
 	}
@@ -1253,7 +1253,7 @@ class Weapon extends ShipSystem
      * iterated nor serialised. */
     const FULLY_CHARGED_HULL_CLASSES = array('Wanderer');
 
-    public static function hullStartsFullyCharged($ship)
+    public static function hullStartsFullyCharged($ship): bool
     {
         if (!$ship || !isset($ship->phpclass)) return false;
         return in_array($ship->phpclass, self::FULLY_CHARGED_HULL_CLASSES, true);
@@ -1265,7 +1265,7 @@ class Weapon extends ShipSystem
         return new WeaponLoading($this->getNormalLoad(), $this->overloadshots, 0, $this->overloadturns, $this->getLoadingTime(), $this->firingMode);
     }
 */
-public function getStartLoading()
+public function getStartLoading(): WeaponLoading
 {
     return $this->getFullStartLoading();
 }
@@ -1585,7 +1585,7 @@ public function getFullStartLoading(): WeaponLoading
 
     /* The two weapon classes the field is "especially disruptive" to, and only for young and
        middleborn races - an advanced race's plasma is not affected. */
-    protected function isEdfDisruptedClass($shooter)
+    protected function isEdfDisruptedClass($shooter): bool
     {
         if (!$shooter || !isset($shooter->factionAge) || $shooter->factionAge >= 3) return false;
         return ($this->weaponClass == 'Plasma' || $this->weaponClass == 'Antimatter');
@@ -1605,7 +1605,7 @@ public function getFullStartLoading(): WeaponLoading
        separate pass (Firing::fireWeapons -> getDamageMod) with no access to that method's
        locals, and a ballistic's damage is scored from the hex it flew in from, which is the
        $pos the caller already resolved. */
-    protected function getEdfDamageRangeBonus($shooter, $target, $sourcePos, $gamedata)
+    protected function getEdfDamageRangeBonus($shooter, $target, $sourcePos, $gamedata): int
     {
         if (!TacGamedata::$edfPresent) return 0;
         if ($this->weaponClass != 'Plasma') return 0;
@@ -1686,7 +1686,7 @@ public function getFullStartLoading(): WeaponLoading
         return -self::TAIL_GUN_PENALTY;
     }
 
-    protected function craftFiresOtherWeapon($flight, $turn){
+    protected function craftFiresOtherWeapon($flight, $turn): bool{
         $craft = $flight->getFighterBySystem($this->id);
         if ($craft === null) return false;
         foreach ($craft->systems as $system){
@@ -3279,7 +3279,7 @@ public function getFullStartLoading(): WeaponLoading
     }//endof function damage
 
 
-    public function isInLaunchRange($shooter, $target, $fireOrder)
+    public function isInLaunchRange($shooter, $target, $fireOrder): bool
     {
         // gameData and fireOrder is needed to check if target has jammers
         return true;
@@ -3766,7 +3766,7 @@ full Advanced Armor effects (by rules) for reference:
         return null;    
     }     
 
-    public function hasSustainedCooldown()
+    public function hasSustainedCooldown(): bool
     {
         return true;    
     }         

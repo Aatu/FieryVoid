@@ -2237,7 +2237,7 @@ class Enhancements{
 	   the key: reword one and that result's existing rows stop resolving (no penalty; the stored
 	   label still shows). Result 5's number depends on the hull's size, which cannot change between
 	   the roll and a load. Keep labels within 50 characters (enhname is text(50)). */
-	public static function lowCrewTrainingLabel($ship, $roll){
+	public static function lowCrewTrainingLabel($ship, $roll): string{
 		switch($roll){
 			case 1: return 'Low Training: -1 Sensors';
 			case 2: return 'Low Training: -1 Thrust';
@@ -2250,12 +2250,12 @@ class Enhancements{
 	}
 
 	//Result 5: -4 power, or -2 for medium ships or smaller (shipSizeClass 0 Light, 1 Medium).
-	private static function lowCrewTrainingPowerLoss($ship){
+	private static function lowCrewTrainingPowerLoss($ship): int{
 		return ($ship->shipSizeClass <= 1) ? 2 : 4;
 	}
 
 	//The d6 itself - returns the label BuyingGamePhase::process stores as the row's enhname.
-	public static function rollLowCrewTraining($ship){
+	public static function rollLowCrewTraining($ship): string{
 		return self::lowCrewTrainingLabel($ship, Dice::d(6));
 	}
 
@@ -4051,7 +4051,7 @@ class Enhancements{
 	   the lobby - so the lobby and the game agree. */
 	const SYS_ENH_SUMMARY_PREFIX = 'System Enhancements (';
 
-	public static function systemEnhancementSummaryLine($count){
+	public static function systemEnhancementSummaryLine($count): string{
 		return self::SYS_ENH_SUMMARY_PREFIX . $count . ')';
 	}
 
@@ -4459,7 +4459,7 @@ class Enhancements{
 	}
 
 	//a stored row is applied without re-checking eligibility (setSystemEnhancements), so a non-weapon is possible here
-	private static function sysEnhFixedFireControl($system, $mode){
+	private static function sysEnhFixedFireControl($system, $mode): bool{
 		return ($system instanceof Weapon) && $system->hasFixedFireControl($mode);
 	}
 
@@ -4654,7 +4654,7 @@ class Enhancements{
 	   ELINT module refuses an orbital whose weapon has already been swapped; a generator row on one
 	   only ever adds the SECOND generator. A row of a lower rank can reach here only from a stale
 	   list, and the higher rank has already won (mountSystemEnhancementSystems). */
-	private static function sysEnhOrbitalMountIsOriginal($orbital){
+	private static function sysEnhOrbitalMountIsOriginal($orbital): bool{
 		$old = $orbital->getOrbitalWeapon();
 		if($old === null) return false;
 		return !($old instanceof KirishiacAdvGravShield) && !($old instanceof KirishiacElintModule);
@@ -4665,7 +4665,7 @@ class Enhancements{
 	   the weapon's place; the second is APPENDED (D5) - the next free id, rebuilt identically on every
 	   load because the rows are mounted in ascending orbital id. Never a third, never on a Light
 	   orbital (A7 - eligibility already keeps SYS_AGS2 off one). */
-	private static function sysEnhMountAGS($ship, $orbital, $count){
+	private static function sysEnhMountAGS($ship, $orbital, $count): bool{
 		$rating = max(1, (int)$count);
 		if(self::sysEnhOrbitalMountIsOriginal($orbital)){
 			$old = $orbital->getOrbitalWeapon();
@@ -4683,7 +4683,7 @@ class Enhancements{
 		return true;
 	}
 
-	private static function sysEnhMountELINT($ship, $orbital, $count){
+	private static function sysEnhMountELINT($ship, $orbital, $count): bool{
 		if(!self::sysEnhOrbitalMountIsOriginal($orbital)) return false;
 		$old = $orbital->getOrbitalWeapon();
 		if(!($old instanceof GraviticAugmenter)) return false;
@@ -4743,12 +4743,12 @@ class Enhancements{
 		}
 	}
 
-	private static function systemEnhancementGroupRank($enhID){
+	private static function systemEnhancementGroupRank($enhID): int{
 		return isset(self::$systemEnhancementRegistry[$enhID]['groupRank'])
 			? (int)self::$systemEnhancementRegistry[$enhID]['groupRank'] : 0;
 	}
 
-	private static function systemEnhancementGroup($enhID){
+	private static function systemEnhancementGroup($enhID): string{
 		return isset(self::$systemEnhancementRegistry[$enhID]['group'])
 			? (string)self::$systemEnhancementRegistry[$enhID]['group'] : '';
 	}

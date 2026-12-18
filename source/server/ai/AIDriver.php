@@ -106,7 +106,7 @@ class AIDriver
     /* Is a bot of this game still waiting to play, left over from a run that ran out of time?
        gamedata.php asks before its fast-poll exit: that exit answers "nothing new" without ever
        reaching Manager, and a waiting human's polls are what the unfinished run resumes on. */
-    public static function isPending($gameid)
+    public static function isPending($gameid): bool
     {
         if (!Features::reachable(AIConfig::FLAG)) return false;
         if (!function_exists('apcu_fetch')) return false;
@@ -122,13 +122,13 @@ class AIDriver
         else apcu_delete(self::pendingKey($gameid));
     }
 
-    private static function pendingKey($gameid)
+    private static function pendingKey($gameid): string
     {
         return Manager::getCachePrefix() . 'game_' . (int)$gameid . '_ai_pending';
     }
 
     //Where the game stands: a change in any of these means there may be something new to do.
-    private static function pointOf(array $game)
+    private static function pointOf(array $game): string
     {
         return $game['status'] . ':' . $game['turn'] . ':' . $game['phase'] . ':' . $game['activeshipRaw'];
     }

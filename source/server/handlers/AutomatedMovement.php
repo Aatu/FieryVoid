@@ -43,7 +43,7 @@ class AutomatedMovement
     /* A remoteControl flight is Uncontrolled this turn if its sample fighter carries an
      * Uncontrolled crit in effect now. The crit is a oneturn crit placed on turn T
      * (effect T+1); hasCritical's oneturn handling matches it on the effect turn. */
-    private static function isUncontrolled($flight, $gamedata)
+    private static function isUncontrolled($flight, $gamedata): bool
     {
         if (!($flight instanceof FighterFlight)) return false;
         $sample = $flight->getSampleFighter();
@@ -366,7 +366,7 @@ class AutomatedMovement
     }
 
     //Thrust a jink level costs: 1, or 2 in a nebula unless the unit is an Ancient's (NEBULA_PLAN.md #3).
-    private static function jinkCost($ship)
+    private static function jinkCost($ship): int
     {
         return TacGamedata::$nebulaPresent ? Nebula::jinkCostMultiplier($ship) : 1;
     }
@@ -544,7 +544,7 @@ class AutomatedMovement
     /* True when $pos is a terrain / Enormous-unit hex (in $gamedata->blockedHexes).
      * blockedHexes entries are OffsetCoordinate objects (see TacGamedata::setBlockedHexes,
      * populated in onConstructed → available during the movement advance). */
-    private static function isHexBlocked($pos, $gamedata)
+    private static function isHexBlocked($pos, $gamedata): bool
     {
         if (empty($gamedata->blockedHexes)) return false;
         $q = ($pos instanceof OffsetCoordinate) ? $pos->q : $pos['q'];
@@ -559,7 +559,7 @@ class AutomatedMovement
 
     /* Shortest rotation side from $heading to $desired: +1 (right/CW) or -1 (left/CCW).
      * Returns +1 for an exact opposite (arbitrary but consistent). */
-    private static function turnSideToward($heading, $desired)
+    private static function turnSideToward($heading, $desired): int
     {
         $diff = (($desired - $heading) % 6 + 6) % 6; // 0..5 steps clockwise
         return ($diff <= 3) ? 1 : -1;
@@ -658,7 +658,7 @@ class AutomatedMovement
         return $order;
     }
 
-    private static function moveOrder($pos, $speed, $heading, $facing, $gamedata, $iniative)
+    private static function moveOrder($pos, $speed, $heading, $facing, $gamedata, $iniative): MovementOrder
     {
         return new MovementOrder(null, 'move', $pos, 0, 0, $speed, $heading, $facing, false, $gamedata->turn, 0, $iniative);
     }

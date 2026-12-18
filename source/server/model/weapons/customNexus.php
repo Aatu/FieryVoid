@@ -589,7 +589,7 @@ class NexusLargeRocket extends Weapon{
 			$this->data["Special"] = '<br>Benefits from offensive EW.';			
         }
 
-        public function getDamage($fireOrder){ 
+        public function getDamage($fireOrder): int|float{ 
 			return Dice::d(10, 2)+10;   
 		}
 
@@ -655,7 +655,7 @@ class NexusStandardRocket extends Weapon{
 			$this->data["Special"] = '<br>Benefits from offensive EW.';			
         }
 
-        public function getDamage($fireOrder){ 
+        public function getDamage($fireOrder): int|float{ 
 			return Dice::d(10, 1)+6;   
 		}
 
@@ -721,7 +721,7 @@ class NexusMiniRocket extends Weapon{
 			$this->data["Special"] = '<br>Benefits from offensive EW.';			
         }
 
-        public function getDamage($fireOrder){ 
+        public function getDamage($fireOrder): int|float{ 
 			return Dice::d(6, 1)+5;   
 		}
 
@@ -785,7 +785,7 @@ class NexusPlasmaBombRack extends Plasma{
             $this->data["Ammunition"] = $this->ammunition;
         }
 
-        public function getDamage($fireOrder){ 
+        public function getDamage($fireOrder): int{ 
 			return 12;   
 		}
 
@@ -1192,7 +1192,7 @@ class NexusSmallEarlyRocket extends Weapon{
 			$this->data["Special"] = '<br>Benefits from offensive EW.';			
         }
 
-        public function getDamage($fireOrder){ 
+        public function getDamage($fireOrder): int|float{ 
 			return Dice::d(6, 1)+3;   
 		}
 
@@ -1261,7 +1261,7 @@ class NexusEarlyRocket extends Weapon{
 			$this->data["Special"] = '<br>Benefits from offensive EW.';			
         }
 
-        public function getDamage($fireOrder){ 
+        public function getDamage($fireOrder): int|float{ 
 			return Dice::d(10, 1)+5;   
 		}
 
@@ -1329,7 +1329,7 @@ class NexusLargeEarlyRocket extends Weapon{
 			$this->data["Special"] = '<br>Benefits from offensive EW.';			
         }
 
-        public function getDamage($fireOrder){ 
+        public function getDamage($fireOrder): int|float{ 
 			return Dice::d(10, 2)+6;   
 		}
 
@@ -2257,7 +2257,7 @@ class NexusChaffLauncherOrig extends Weapon{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function getDamage($fireOrder){ return Dice::d(6, 1)+2;   }
+        public function getDamage($fireOrder): int|float{ return Dice::d(6, 1)+2;   }
         public function setMinDamage(): void{     $this->minDamage = 3 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 8 ;      }
     }
@@ -2292,7 +2292,7 @@ class NexusChaffLauncherOrig extends Weapon{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function getDamage($fireOrder){ return Dice::d(10, 2)+8;   }
+        public function getDamage($fireOrder): int|float{ return Dice::d(10, 2)+8;   }
         public function setMinDamage(): void{     $this->minDamage = 10 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 28 ;      }
     }
@@ -2322,7 +2322,7 @@ class NexusChaffLauncherOrig extends Weapon{
             parent::__construct(0, 1, 0, $startArc, $endArc);
         }
 
-        public function getDamage($fireOrder){ return Dice::d(10, 1)+4;   }
+        public function getDamage($fireOrder): int|float{ return Dice::d(10, 1)+4;   }
         public function setMinDamage(): void{     $this->minDamage = 5 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 14 ;      }
     }//endof NexusParticleProjectorFtr
@@ -2360,7 +2360,7 @@ class NexusChaffLauncherOrig extends Weapon{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function getDamage($fireOrder){ return Dice::d(10, 2)+6;   }
+        public function getDamage($fireOrder): int|float{ return Dice::d(10, 2)+6;   }
         public function setMinDamage(): void{     $this->minDamage = 8 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 26 ;      }
     }// endof NexusParticleAgitator 
@@ -2396,7 +2396,7 @@ class NexusChaffLauncherOrig extends Weapon{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function getDamage($fireOrder){ return Dice::d(10, 1)+4;   }
+        public function getDamage($fireOrder): int|float{ return Dice::d(10, 1)+4;   }
         public function setMinDamage(): void{     $this->minDamage = 5 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 14 ;      }
 	}// endof NexusProjectorArray
@@ -2432,7 +2432,7 @@ class NexusChaffLauncherOrig extends Weapon{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function getDamage($fireOrder){ return Dice::d(6, 1)+3;   }
+        public function getDamage($fireOrder): int|float{ return Dice::d(6, 1)+3;   }
         public function setMinDamage(): void{     $this->minDamage = 4 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 9 ;      }
 	}// endof NexusLightProjectorArray
@@ -2670,7 +2670,7 @@ class NexusShatterGunFtr extends Weapon{
         {
             return Dice::d(2);
         }
-        protected function getExtraPulses($needed, $rolled)
+        protected function getExtraPulses($needed, $rolled): int|float
         {
             return floor(($needed - $rolled) / ($this->grouping));
         }
@@ -2885,7 +2885,7 @@ class NexusShatterGunFtr extends Weapon{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function getDamage($fireOrder){ return Dice::d(6, 1)+3;   }
+        public function getDamage($fireOrder): int|float{ return Dice::d(6, 1)+3;   }
         public function setMinDamage(): void{     $this->minDamage = 4 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 9 ;      }
 	}// endof NexusRCIDS
@@ -3496,7 +3496,7 @@ class NexusDualParticleBeam extends Particle{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function getDamage($fireOrder){ return Dice::d(10, 1)+6;   }
+        public function getDamage($fireOrder): int|float{ return Dice::d(10, 1)+6;   }
         public function setMinDamage(): void{     $this->minDamage = 7 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 16 ;      }
 }// endof NexusDualParticleBeam
@@ -3530,7 +3530,7 @@ class NexusTwinParticleBeam extends Particle{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function getDamage($fireOrder){ return Dice::d(10, 1)+4;   }
+        public function getDamage($fireOrder): int|float{ return Dice::d(10, 1)+4;   }
         public function setMinDamage(): void{     $this->minDamage = 5 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 14 ;      }
 }// endof NexusTwinParticleBeam
@@ -3564,7 +3564,7 @@ class NexusLightParticleArray extends Particle{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function getDamage($fireOrder){ return Dice::d(3, 2)+1;   }
+        public function getDamage($fireOrder): int|float{ return Dice::d(3, 2)+1;   }
         public function setMinDamage(): void{     $this->minDamage = 3 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 7 ;      }
 }// endof NexusLightParticleArray
@@ -3701,7 +3701,7 @@ class NexusParticleArray extends Particle{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function getDamage($fireOrder){ return Dice::d(3, 2)+3;   }
+        public function getDamage($fireOrder): int|float{ return Dice::d(3, 2)+3;   }
         public function setMinDamage(): void{     $this->minDamage = 5 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 9 ;      }
 }// endof NexusLightParticleArray
@@ -3734,7 +3734,7 @@ class NexusHeavyParticleArray extends Particle{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function getDamage($fireOrder){ return Dice::d(3, 2)+7;   }
+        public function getDamage($fireOrder): int|float{ return Dice::d(3, 2)+7;   }
         public function setMinDamage(): void{     $this->minDamage = 9 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 13 ;      }
 }// endof NexusHeavyPartcleArray
@@ -3768,7 +3768,7 @@ class NexusGatlingParticleArray extends Particle{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function getDamage($fireOrder){ return Dice::d(3, 2)+5;   }
+        public function getDamage($fireOrder): int|float{ return Dice::d(3, 2)+5;   }
         public function setMinDamage(): void{     $this->minDamage = 7 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 11 ;      }
 }// endof NexusGatlingParticleArray
@@ -3802,7 +3802,7 @@ class NexusParticleBolt extends Particle{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function getDamage($fireOrder){ return Dice::d(10, 1)+2;   }
+        public function getDamage($fireOrder): int|float{ return Dice::d(10, 1)+2;   }
         public function setMinDamage(): void{     $this->minDamage = 3 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 12 ;      }
 }// endof NexusParticleBolt
@@ -3836,7 +3836,7 @@ class NexusTwinBolt extends Particle{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function getDamage($fireOrder){ return Dice::d(10, 1)+4;   }
+        public function getDamage($fireOrder): int|float{ return Dice::d(10, 1)+4;   }
         public function setMinDamage(): void{     $this->minDamage = 5 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 14 ;      }
 }// endof NexusTwinBolt
@@ -4106,7 +4106,7 @@ class NexusMinigunFtr extends Weapon{
         {
             return Dice::d(3);
         }
-        protected function getExtraPulses($needed, $rolled)
+        protected function getExtraPulses($needed, $rolled): int|float
         {
             return floor(($needed - $rolled) / ($this->grouping));
         }
@@ -4146,7 +4146,7 @@ class NexusAutocannonDefender extends Particle{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 		
-        public function getDamage($fireOrder){ return Dice::d(6, 2)+1; }
+        public function getDamage($fireOrder): int|float{ return Dice::d(6, 2)+1; }
         public function setMinDamage(): void{ $this->minDamage = 3 ; }
         public function setMaxDamage(): void{ $this->maxDamage = 13 ; }		
 		
@@ -4189,7 +4189,7 @@ class NexusAutocannonDefender extends Particle{
 			$this->data["Special"] .= "<br>Can intercept laser weapons.";
 		}
 		
-		public function canFreeInterceptShot($gamedata, $fireOrder, $shooter, $target, $interceptingShip, $firingWeapon){
+		public function canFreeInterceptShot($gamedata, $fireOrder, $shooter, $target, $interceptingShip, $firingWeapon): bool{
 			//target must be within 3 hexes
 			$distance = mathlib::getDistanceHex($interceptingShip, $target);
 			if ($distance > 3) return false;
@@ -4245,7 +4245,7 @@ class NexusAutocannonDefender extends Particle{
 			$this->data["Special"] = "May intercept for friendly units. Must have friendly and enemy unit in arc and have friendly unit within 3 hexes.";
 		}
 		
-		public function canFreeInterceptShot($gamedata, $fireOrder, $shooter, $target, $interceptingShip, $firingWeapon){
+		public function canFreeInterceptShot($gamedata, $fireOrder, $shooter, $target, $interceptingShip, $firingWeapon): bool{
 			//target must be within 3 hexes
 			$distance = mathlib::getDistanceHex($interceptingShip, $target);
 			if ($distance > 3) return false;
@@ -4261,7 +4261,7 @@ class NexusAutocannonDefender extends Particle{
 			return true;
 		}
 
-        public function getDamage($fireOrder){        return Dice::d(3,2)+5;   }
+        public function getDamage($fireOrder): int|float{        return Dice::d(3,2)+5;   }
         public function setMinDamage(): void{     $this->minDamage = 8 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 12 ;      }
     }	//endof class NexusInterceptorArray
@@ -4298,7 +4298,7 @@ class NexusMauler extends Particle{
             parent::__construct(0, 1, 0, $startArc, $endArc);
         }
 		
-        public function getDamage($fireOrder){ return Dice::d(6, 2)+6; }
+        public function getDamage($fireOrder): int|float{ return Dice::d(6, 2)+6; }
         public function setMinDamage(): void{ $this->minDamage = 8 ; }
         public function setMaxDamage(): void{ $this->maxDamage = 18 ; }		
 		
@@ -4418,7 +4418,7 @@ class NexusSpiker extends Matter{
             $this->data["Ammunition"] = $this->ammunition;	
 		}
 		
-        public function getDamage($fireOrder){ return 8; }
+        public function getDamage($fireOrder): int{ return 8; }
 		
         public function setAmmo($firingMode, $amount): void{
             $this->ammunition = $amount;
@@ -4723,7 +4723,7 @@ class NexusFletchletteGun extends Pulse{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 		
-        public function getDamage($fireOrder){ return Dice::d(6, 1)+3; }
+        public function getDamage($fireOrder): int|float{ return Dice::d(6, 1)+3; }
         public function setMinDamage(): void{ $this->minDamage = 4 ; }
         public function setMaxDamage(): void{ $this->maxDamage = 9 ; }		
 		
@@ -4759,7 +4759,7 @@ class NexusHeavyFletchletteGun extends Pulse{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 		
-        public function getDamage($fireOrder){ return Dice::d(6, 1)+6; }
+        public function getDamage($fireOrder): int|float{ return Dice::d(6, 1)+6; }
         public function setMinDamage(): void{ $this->minDamage = 7 ; }
         public function setMaxDamage(): void{ $this->maxDamage = 12 ; }		
 		
@@ -4824,7 +4824,7 @@ class NexusImpactor extends Matter{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function getDamage($fireOrder){        return Dice::d(10, 1)+3;   }
+        public function getDamage($fireOrder): int|float{        return Dice::d(10, 1)+3;   }
         public function setMinDamage(): void{     $this->minDamage = 4 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 13 ;      }
 		
@@ -4856,7 +4856,7 @@ class NexusLightMatterGun extends Matter{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 		
-        public function getDamage($fireOrder){ return Dice::d(6, 1)+0; }
+        public function getDamage($fireOrder): int|float{ return Dice::d(6, 1)+0; }
         public function setMinDamage(): void{ $this->minDamage = 1 ; }
         public function setMaxDamage(): void{ $this->maxDamage = 6 ; }		
 		
@@ -4888,7 +4888,7 @@ class NexusMatterGun extends Matter{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 		
-        public function getDamage($fireOrder){ return Dice::d(6, 1)+8; }
+        public function getDamage($fireOrder): int|float{ return Dice::d(6, 1)+8; }
         public function setMinDamage(): void{ $this->minDamage = 9 ; }
         public function setMaxDamage(): void{ $this->maxDamage = 17 ; }		
 		
@@ -5820,7 +5820,7 @@ class NexusHeavyAssaultCannonBattery extends Weapon{
 		$system->forceCriticalRoll = true;
 	} //endof function onDamagedSystem
 
-        public function getDamage($fireOrder){ return Dice::d(10, 1)+1;   }
+        public function getDamage($fireOrder): int|float{ return Dice::d(10, 1)+1;   }
         public function setMinDamage(): void{     $this->minDamage = 2 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 11 ;      }  
 		
@@ -5864,7 +5864,7 @@ class NexusHeavyAssaultCannonBattery extends Weapon{
 			$this->data["Special"] = 'Uninterceptable and can intercept.'; 
 		}
 
-        public function getDamage($fireOrder){ return Dice::d(10, 1)+0; }
+        public function getDamage($fireOrder): int|float{ return Dice::d(10, 1)+0; }
         public function setMinDamage(): void{ $this->minDamage = 1 ; }
         public function setMaxDamage(): void{ $this->maxDamage = 10 ; }
 
@@ -5904,7 +5904,7 @@ class NexusHeavyAssaultCannonBattery extends Weapon{
 			$this->data["Special"] = 'Uninterceptable.'; 
 		}
 
-        public function getDamage($fireOrder){ return Dice::d(6, 2)+4; }
+        public function getDamage($fireOrder): int|float{ return Dice::d(6, 2)+4; }
         public function setMinDamage(): void{ $this->minDamage = 6 ; }
         public function setMaxDamage(): void{ $this->maxDamage = 16 ; }
 
@@ -5945,7 +5945,7 @@ class NexusHeavyAssaultCannonBattery extends Weapon{
 			$this->data["Special"] = 'Uninterceptable.'; 
 		}
 
-        public function getDamage($fireOrder){ return Dice::d(6, 1)+6; }
+        public function getDamage($fireOrder): int|float{ return Dice::d(6, 1)+6; }
         public function setMinDamage(): void{ $this->minDamage = 7 ; }
         public function setMaxDamage(): void{ $this->maxDamage = 13 ; }
 
@@ -6062,7 +6062,7 @@ class NexusHeavyAssaultCannonBattery extends Weapon{
 			$this->data["Special"] = 'Uninterceptable.'; 
 		}
 
-        public function getDamage($fireOrder){ return Dice::d(6, 2)+12; }
+        public function getDamage($fireOrder): int|float{ return Dice::d(6, 2)+12; }
         public function setMinDamage(): void{ $this->minDamage = 14 ; }
         public function setMaxDamage(): void{ $this->maxDamage = 24 ; }
 
@@ -6093,7 +6093,7 @@ class NexusHeavyAssaultCannonBattery extends Weapon{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 		
-        public function getDamage($fireOrder){ return Dice::d(10, 2)+3; }
+        public function getDamage($fireOrder): int|float{ return Dice::d(10, 2)+3; }
         public function setMinDamage(): void{ $this->minDamage = 5 ; }
         public function setMaxDamage(): void{ $this->maxDamage = 23 ; }
     } // endof NexusLightChemicalLaser
@@ -6210,7 +6210,7 @@ class NexusHeavyAssaultCannonBattery extends Weapon{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 		
-        public function getDamage($fireOrder){ return Dice::d(10, 4)+6; }
+        public function getDamage($fireOrder): int|float{ return Dice::d(10, 4)+6; }
         public function setMinDamage(): void{ $this->minDamage = 10 ; }
         public function setMaxDamage(): void{ $this->maxDamage = 46 ; }
     } // endof NexusHeavyChemicalLaser
@@ -6323,7 +6323,7 @@ class NexusHeavyAssaultCannonBattery extends Weapon{
 			$this->data["Special"] = 'Uninterceptable and can intercept.'; 
 		}
 
-        public function getDamage($fireOrder){ return Dice::d(10, 1)+1; }
+        public function getDamage($fireOrder): int|float{ return Dice::d(10, 1)+1; }
         public function setMinDamage(): void{ $this->minDamage = 2 ; }
         public function setMaxDamage(): void{ $this->maxDamage = 11 ; }
 
@@ -6363,7 +6363,7 @@ class NexusHeavyAssaultCannonBattery extends Weapon{
 			$this->data["Special"] = 'Uninterceptable and can intercept.'; 
 		}
 
-        public function getDamage($fireOrder){ return Dice::d(10, 1)+1; }
+        public function getDamage($fireOrder): int|float{ return Dice::d(10, 1)+1; }
         public function setMinDamage(): void{ $this->minDamage = 2 ; }
         public function setMaxDamage(): void{ $this->maxDamage = 11 ; }
 
@@ -6403,7 +6403,7 @@ class NexusHeavyAssaultCannonBattery extends Weapon{
 			$this->data["Special"] = "Uninterceptable. May intercept for friendly units. Must have friendly and enemy unit in arc and have friendly unit within 3 hexes.";
 		}
 		
-		public function canFreeInterceptShot($gamedata, $fireOrder, $shooter, $target, $interceptingShip, $firingWeapon){
+		public function canFreeInterceptShot($gamedata, $fireOrder, $shooter, $target, $interceptingShip, $firingWeapon): bool{
 			//target must be within 3 hexes
 			$distance = mathlib::getDistanceHex($interceptingShip, $target);
 			if ($distance > 3) return false;
@@ -6419,7 +6419,7 @@ class NexusHeavyAssaultCannonBattery extends Weapon{
 			return true;
 		}
 
-        public function getDamage($fireOrder){        return Dice::d(10, 1)+3;   }
+        public function getDamage($fireOrder): int|float{        return Dice::d(10, 1)+3;   }
         public function setMinDamage(): void{     $this->minDamage = 4 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 13 ;      }
     }	//endof class NexusLargeDefenseLaser
@@ -6659,7 +6659,7 @@ class NexusLightPlasmaGun extends Plasma{
         }
 		
 		
-    	public function getDamage($fireOrder){        return Dice::d(6, 1)+6;   }
+    	public function getDamage($fireOrder): int|float{        return Dice::d(6, 1)+6;   }
         public function setMinDamage(): void{     $this->minDamage = 7 /*- $this->dp*/;      }
         public function setMaxDamage(): void{     $this->maxDamage = 12 /*- $this->dp*/;      }
 
@@ -6697,7 +6697,7 @@ class NexusMediumPlasmaGun extends Plasma{
         }
 		
 		
-    	public function getDamage($fireOrder){        return Dice::d(10, 2)+2;   }
+    	public function getDamage($fireOrder): int|float{        return Dice::d(10, 2)+2;   }
         public function setMinDamage(): void{     $this->minDamage = 4 /*- $this->dp*/;      }
         public function setMaxDamage(): void{     $this->maxDamage = 22 /*- $this->dp*/;      }
 
@@ -6736,7 +6736,7 @@ class NexusHeavyPlasmaGun extends Plasma{
         }
 		
 		
-    	public function getDamage($fireOrder){        return Dice::d(10,3)+4;   }
+    	public function getDamage($fireOrder): int|float{        return Dice::d(10,3)+4;   }
         public function setMinDamage(): void{     $this->minDamage = 7 /*- $this->dp*/;      }
         public function setMaxDamage(): void{     $this->maxDamage = 34 /*- $this->dp*/;      }
 
@@ -7111,7 +7111,7 @@ class NexusHeavyChargedPlasmaGun extends Plasma{
 		}
         
         
-        public function getDamage($fireOrder){        return Dice::d(10, 2);   }
+        public function getDamage($fireOrder): int|float{        return Dice::d(10, 2);   }
         public function setMinDamage(): void{     $this->minDamage = 2;      }
         public function setMaxDamage(): void{     $this->maxDamage = 20;      }
     
@@ -7166,7 +7166,7 @@ class NexusHeavyChargedPlasmaGun extends Plasma{
 		}
         
         
-        public function getDamage($fireOrder){        return Dice::d(10, 2);   }
+        public function getDamage($fireOrder): int|float{        return Dice::d(10, 2);   }
         public function setMinDamage(): void{     $this->minDamage = 2;      }
         public function setMaxDamage(): void{     $this->maxDamage = 20;      }
     
@@ -7501,7 +7501,7 @@ class NexusIonBeam extends Raking{
         parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
     }
 
-    public function getDamage($fireOrder){        return Dice::d(10, 2)+5;  }
+    public function getDamage($fireOrder): int|float{        return Dice::d(10, 2)+5;  }
     public function setMinDamage(): void{     $this->minDamage = 7 ;      }
     public function setMaxDamage(): void{     $this->maxDamage = 25 ;      }
 
@@ -7973,7 +7973,7 @@ class NexusLightBurstBeam extends Weapon{
 		$system->critRollMod+=3; //+3 to all critical/dropout rolls on system hit this turn
 	} //endof function onDamagedSystem
 
-        public function getDamage($fireOrder){ return Dice::d(10, 1)+4;   }
+        public function getDamage($fireOrder): int|float{ return Dice::d(10, 1)+4;   }
         public function setMinDamage(): void{     $this->minDamage = 5 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 14 ;      } 
 		
@@ -8152,7 +8152,7 @@ class NexusHeavySwarmTorpedo extends Pulse{
         }
 
 	
-        public function getDamage($fireOrder){        return 12;   }
+        public function getDamage($fireOrder): int{        return 12;   }
     }  // endof NexusHeavySwarmTorpedo
 
 
@@ -8187,7 +8187,7 @@ class NexusDefensePulsar extends Pulse{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 		
-        public function getDamage($fireOrder){ return 6; }
+        public function getDamage($fireOrder): int{ return 6; }
         public function setMinDamage(): void{ $this->minDamage = 6 ; }
         public function setMaxDamage(): void{ $this->maxDamage = 6 ; }		
 		
@@ -8265,7 +8265,7 @@ class NexusWaterCaster extends Weapon implements DefensiveSystem{
 
 //Defensive system functions
 
-public function getDefensiveType()
+public function getDefensiveType(): string
     {
         return "Shield";
     }
@@ -9495,7 +9495,7 @@ class AmmoMag extends Weapon {
 		}
     }
 
-	public function getDamage($fireOrder){ return 0; }
+	public function getDamage($fireOrder): int{ return 0; }
 	public function setMinDamage(): void{ 
 		$this->minDamage = 0; 
 	}
@@ -9597,7 +9597,7 @@ class NexusTestBlaster extends Weapon{
             return Dice::d($this->useDie) + $this->fixedBonusPulses;
         }
 	
-        protected function getExtraPulses($needed, $rolled)
+        protected function getExtraPulses($needed, $rolled): int|float
         {
             return floor(($needed - $rolled) / ($this->grouping));
         }
@@ -9674,7 +9674,7 @@ class Enveloper extends Weapon{
 		}
 	}
 	
-	public function isTargetAmbiguous($gamedata, $fireOrder){//targat always ambiguous - just so enveloping weapon is not used to decide target section!
+	public function isTargetAmbiguous($gamedata, $fireOrder): bool{//targat always ambiguous - just so enveloping weapon is not used to decide target section!
 		return true;
 	}
 	
@@ -9690,7 +9690,7 @@ class Enveloper extends Weapon{
 		}
 	}//endof function beforeDamage
 		
-	public function getDamage($fireOrder){       return 10;   }
+	public function getDamage($fireOrder): int{       return 10;   }
 	public function setMinDamage(): void{     $this->minDamage = 10 ;      }
 	public function setMaxDamage(): void{     $this->maxDamage = 10 ;      }
 	
@@ -9896,7 +9896,7 @@ class MultiDefenseLauncher extends Weapon {
 		parent::setSystemDataWindow($turn);
         }
 
-    public function isInDistanceRange($shooter, $target, $fireOrder){
+    public function isInDistanceRange($shooter, $target, $fireOrder): bool{
         $movement = $shooter->getLastTurnMovement($fireOrder->turn);    
         if(mathlib::getDistanceHex($movement->position,  $target) > $this->distanceRange)
         {
@@ -9990,7 +9990,7 @@ class TestGun1 extends Weapon{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function getDamage($fireOrder){ return 5;   }
+        public function getDamage($fireOrder): int{ return 5;   }
         public function setMinDamage(): void{     $this->minDamage = 5 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 5 ;      }
 		

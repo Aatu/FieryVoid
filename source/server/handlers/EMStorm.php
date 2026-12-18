@@ -334,7 +334,7 @@ class EMStorm
     }
 
     //⚠️ 0..359 only: isInArc(360, 0, 180) is false (arch_server_bearing_360).
-    private static function arcCovers($system, $bearing){
+    private static function arcCovers($system, $bearing): bool{
         return mathlib::isInArc($bearing, $system->startArc, $system->endArc);
     }
 

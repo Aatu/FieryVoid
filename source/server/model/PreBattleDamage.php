@@ -287,7 +287,7 @@ class PreBattleDamage
      * apply during turn 1 rather than expiring before it, and the client's summariser uses
      * the same rule to decide what the "save temporary critical effects" checkbox covers.
      */
-    public static function isTransientCriticalType($type)
+    public static function isTransientCriticalType($type): bool
     {
         $probe = self::critProbe($type);
         if ($probe === null) return false;
@@ -296,7 +296,7 @@ class PreBattleDamage
     }
 
     /** The turn a critical of this class should be stamped at. */
-    public static function criticalTurn($type)
+    public static function criticalTurn($type): int
     {
         return self::isTransientCriticalType($type) ? self::TRANSIENT_TURN : self::TURN;
     }
@@ -306,13 +306,13 @@ class PreBattleDamage
      * and the crits of that class on one system collapse to a single summed row)?
      * See $paramCriticals.
      */
-    public static function isParamCriticalType($type)
+    public static function isParamCriticalType($type): bool
     {
         return is_string($type) && in_array($type, self::$paramCriticals, true);
     }
 
     /** {critClass => true} for the param-carrying classes, for the client's editor. */
-    public static function paramCriticalTypes()
+    public static function paramCriticalTypes(): array
     {
         return array_fill_keys(self::$paramCriticals, true);
     }
@@ -321,7 +321,7 @@ class PreBattleDamage
      * How many of this critical one damage target may carry. See $critLimits.
      * MAX_CRIT_COUNT for anything not named there.
      */
-    public static function criticalLimit($type)
+    public static function criticalLimit($type): int
     {
         if (is_string($type) && isset(self::$critLimits[$type])) {
             return (int)self::$critLimits[$type];
@@ -487,7 +487,7 @@ class PreBattleDamage
      * @param array $critRows   [[kind, ref, type, amount, param], …] (param may be absent
      *                          on rows written before tac_saved_crit.param existed)
      */
-    public static function sanitiseSavedRows($ship, $damageRows, $critRows)
+    public static function sanitiseSavedRows($ship, $damageRows, $critRows): array
     {
         $raw = array('sys' => array(), 'ftr' => array(), 'mne' => array());
 
@@ -539,7 +539,7 @@ class PreBattleDamage
         'SubReactorUniversal',
     );
 
-    public static function isIndestructible($system)
+    public static function isIndestructible($system): bool
     {
         return $system && in_array($system->name, self::$indestructibleSystems, true);
     }
@@ -605,7 +605,7 @@ class PreBattleDamage
         return $out ? $out : null;
     }
 
-    private static function isIntish($key)
+    private static function isIntish($key): bool
     {
         return is_int($key) || (is_string($key) && preg_match('/^\d+$/', $key));
     }
@@ -679,7 +679,7 @@ class PreBattleDamage
         return $has;
     }
 
-    public static function isEmpty($payload)
+    public static function isEmpty($payload): bool
     {
         if (!is_array($payload)) return true;
         foreach (array_keys(self::BUCKETS) as $bucket) {

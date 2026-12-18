@@ -76,7 +76,7 @@ class NonCombatant
     }
 
     //Has the bot's team no escort on the board?
-    public static function alone(AIView $view)
+    public static function alone(AIView $view): bool
     {
         return count(self::escorts($view)) == 0;
     }

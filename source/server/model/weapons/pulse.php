@@ -1412,7 +1412,7 @@ class ChromaticPulseDriver extends Pulse {
        answering the restricted value. */
     protected bool $seedsBelowFullCharge = true;
 
-    public function getStartLoading(){
+    public function getStartLoading(): WeaponLoading{
         $overloadTurns = $this->overloadturns;
         if ($overloadTurns === 0 && $this->overloadable) $overloadTurns = 1;
 

@@ -15,7 +15,7 @@
 class AISeats
 {
     //May $playerid create or change CPU seats on this server?
-    public static function allowedFor($playerid)
+    public static function allowedFor($playerid): bool
     {
         return Features::enabledFor(AIConfig::FLAG, $playerid);
     }
@@ -62,7 +62,7 @@ class AISeats
     }
 
     //Empty a CPU seat again: the bot's fleet goes with it, exactly as a human's does on leaving.
-    public static function unseat($gameid, $slot)
+    public static function unseat($gameid, $slot): bool
     {
         if (!Features::reachable(AIConfig::FLAG)) throw new Exception("CPU opponents are not available.");
 
@@ -151,7 +151,7 @@ class AISeats
         if (function_exists('apcu_delete')) apcu_delete(self::cacheKey($gameid));
     }
 
-    private static function cacheKey($gameid)
+    private static function cacheKey($gameid): string
     {
         return Manager::getCachePrefix() . 'game_' . (int)$gameid . '_hascpu';
     }

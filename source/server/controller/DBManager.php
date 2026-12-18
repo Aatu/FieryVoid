@@ -142,7 +142,7 @@ class DBManager
         }
     }
 
-    private function found($sql)
+    private function found($sql): bool
     {
         $result = $this->query($sql);
 
@@ -2744,7 +2744,7 @@ class DBManager
         return max((int)$playerCount, (int)$slots - $doubledUp);
     }
 
-    private function describeGameRules($rulesJson, $gamespace) {
+    private function describeGameRules($rulesJson, $gamespace): array {
         $r = json_decode((string)$rulesJson, true);
         if (!is_array($r)) $r = array();
 
@@ -3011,7 +3011,7 @@ class DBManager
     */        
     /* tac_game.scenario as stored (JSON text) and tac_game.in_service_date, each null when unset,
        as array('scenario' => ..., 'inServiceDate' => ...). See Manager::getGameScenario. */
-    public function getGameScenario($gameid)
+    public function getGameScenario($gameid): array
     {
         $scenario = null;
         $inServiceDate = null;
@@ -4624,7 +4624,7 @@ class DBManager
     ============================== END LEGACY AUTH ============================== */
 
 
-    public function registerPlayer($username, $password)
+    public function registerPlayer($username, $password): bool
     {
         $username = htmlspecialchars($username);
         $username = $this->DBEscape($username);
@@ -4676,7 +4676,7 @@ class DBManager
     }
 
 
-    public function changePassword($username, $passwordold, $passwordnew) //change password for a given account
+    public function changePassword($username, $passwordold, $passwordnew): bool //change password for a given account
     {
         $row = $this->getPlayerAuthRow($username);
         if (!$row || !$this->verifyPlayerPassword($passwordold, $row['hash'])) {
@@ -4689,7 +4689,7 @@ class DBManager
     }
 
 
-    public function authenticatePlayer($username, $password)
+    public function authenticatePlayer($username, $password): string|array
     {
         try {
             $row = $this->getPlayerAuthRow($username);
@@ -4731,7 +4731,7 @@ class DBManager
 
 
     //Emulates MySQL/MariaDB PASSWORD() — the pre-2026 storage format ('*' + 40 hex chars).
-    private function legacyMysqlPassword($password)
+    private function legacyMysqlPassword($password): string
     {
         return '*' . strtoupper(sha1(sha1($password, true)));
     }
@@ -4743,7 +4743,7 @@ class DBManager
     //change hashed htmlspecialchars($pass), login checked the raw string), so all three
     //variants are accepted — this also rescues accounts whose special-character
     //passwords could never match at login.
-    private function verifyPlayerPassword($password, $storedHash)
+    private function verifyPlayerPassword($password, $storedHash): bool
     {
         if (password_verify($password, $storedHash))
             return true;
@@ -5839,7 +5839,7 @@ public function setLastTimeChatChecked($userid, $gameid): void
         return $maxId;
     }
 
-    public function getHelpMessage($gamehelpmessagelocation)
+    public function getHelpMessage($gamehelpmessagelocation): array
     {
         $message = "";
         $helpimg = "";
@@ -5893,7 +5893,7 @@ public function setLastTimeChatChecked($userid, $gameid): void
 
     //UTILS
 
-    public function chekcIfTableExists($name, $close = true)
+    public function chekcIfTableExists($name, $close = true): bool
     {
         $sql = "show tables like '$name'";
 
@@ -5954,7 +5954,7 @@ public function setLastTimeChatChecked($userid, $gameid): void
         $this->update($sql);
     }
 
-    public function isLadderPlayer($playerid)
+    public function isLadderPlayer($playerid): bool
     {
         $playerid = (int)$playerid;
         $sql = "SELECT playerid FROM tac_ladder_rankings WHERE playerid = $playerid";
@@ -5980,7 +5980,7 @@ public function setLastTimeChatChecked($userid, $gameid): void
         }
     }
 
-    public function getLadderHistory($playerid)
+    public function getLadderHistory($playerid): array
     {
         // Ordered by when the match FINISHED, not when it was created. lg.recorded_at is
         // stamped as registerLadderResult() writes the result, whereas g.id is creation
@@ -5997,7 +5997,7 @@ public function setLastTimeChatChecked($userid, $gameid): void
         return $this->query($sql);
     }
 
-    public function getLadderStandings()
+    public function getLadderStandings(): array
     {
         // Every player in tac_ladder_rankings appears in standings; wins/losses
         // are counted directly from tac_ladder_games (no tac_game dependency),
@@ -6065,7 +6065,7 @@ public function setLastTimeChatChecked($userid, $gameid): void
     }
 
     //Does this player hold any slot of the game?
-    public function holdsSlot($gameid, $playerid)
+    public function holdsSlot($gameid, $playerid): bool
     {
         $rows = $this->query("SELECT COUNT(*) AS n FROM tac_playeringame WHERE gameid = " . (int)$gameid . " AND playerid = " . (int)$playerid);
         return ($rows && count($rows) > 0 && (int)$rows[0]->n > 0);
@@ -6082,7 +6082,7 @@ public function setLastTimeChatChecked($userid, $gameid): void
     }
 
     //The game's own row, light: no ships, no slots. Null when there is no such game.
-    public function getGameRowLight($gameid)
+    public function getGameRowLight($gameid): ?array
     {
         $rows = $this->query("SELECT id, turn, phase, activeship, status, creator, rules FROM tac_game WHERE id = " . (int)$gameid);
         if (!$rows || count($rows) == 0) return null;
@@ -6120,7 +6120,7 @@ public function setLastTimeChatChecked($userid, $gameid): void
        A named lock rather than a row: it belongs to this CONNECTION, so a request that dies
        mid-run releases it by dying. The database name is part of the lock's name because named
        locks are server-wide and the live and test databases share one server. */
-    public function aiTryLock($gameid)
+    public function aiTryLock($gameid): bool
     {
         $rows = $this->query("SELECT GET_LOCK(CONCAT('fv_ai_', DATABASE(), '_', " . (int)$gameid . "), 0) AS got");
         return ($rows && count($rows) > 0 && (int)$rows[0]->got === 1);
@@ -6186,7 +6186,7 @@ public function setLastTimeChatChecked($userid, $gameid): void
     }
 
     //The log lines of a game, oldest first, optionally of one kind only.
-    public function getAiLog($gameid, $kind = null)
+    public function getAiLog($gameid, $kind = null): array
     {
         $sql = "SELECT playerid, turn, phase, kind, message FROM tac_ai_log WHERE gameid = " . (int)$gameid;
         if ($kind !== null) $sql .= " AND kind = '" . $this->DBEscape($kind) . "'";

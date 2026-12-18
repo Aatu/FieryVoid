@@ -1805,7 +1805,7 @@ class ShipDecider
     /* Would $mine, on $ship where it stands now, attack a craft on $hex? PulsarMine::checkTargetConditions: within the mine's range (2),
        in its arc - the bearing taken as dead ahead (0) when the craft shares the ship's hex - and a clear line. (Public for
        tests/ai/gravityNetHarness.php, which holds it to the engine's own attacks.) */
-    public static function pulsarReaches(AIView $view, $ship, Weapon $mine, OffsetCoordinate $hex)
+    public static function pulsarReaches(AIView $view, $ship, Weapon $mine, OffsetCoordinate $hex): bool
     {
         $from = $ship->getHexPos();
         $distance = $from->distanceTo($hex);
@@ -1838,7 +1838,7 @@ class ShipDecider
        expected damage at the enemy, 'danger' => the enemy's at the ship, its exposure and weight in) - their net for the ship in
        value: the ship's fire times what a point of the enemy is worth, less its losses times its own worth and the danger weight.
        The enemy flies on unless closing is strictly worse for the ship. */
-    private static function worseReply(array $straight, array $reply, $worthEnemy, $worthShip, $dangerWeight)
+    private static function worseReply(array $straight, array $reply, $worthEnemy, $worthShip, $dangerWeight): bool
     {
         $net = function (array $option) use ($worthEnemy, $worthShip, $dangerWeight) {
             return $option['offence'] * $worthEnemy - $dangerWeight * $option['danger'] * $worthShip;

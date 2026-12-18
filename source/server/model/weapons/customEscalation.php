@@ -114,7 +114,7 @@ class EWParticleLance extends Raking{
         }
 
 
-        public function getDamage($fireOrder){ return Dice::d(10, 2)+0;   }
+        public function getDamage($fireOrder): int|float{ return Dice::d(10, 2)+0;   }
         public function setMinDamage(): void{     $this->minDamage = 2 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 20 ;      }
     }  //endof EWParticleGun
@@ -155,7 +155,7 @@ class EWParticleLance extends Raking{
         }
 
 
-        public function getDamage($fireOrder){ return Dice::d(10, 1)+1;   }
+        public function getDamage($fireOrder): int|float{ return Dice::d(10, 1)+1;   }
         public function setMinDamage(): void{     $this->minDamage = 2 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 11 ;      }
     }  //endof EWLightParticleGun
@@ -848,7 +848,7 @@ class EWHeavyGatlingLaser extends Pulse{
             Manager::updateAmmoInfo($fireOrder->shooterid, $this->id, $gamedata->id, $this->firingMode, $this->ammunition, $gamedata->turn);
         }
  
-        public function getDamage($fireOrder){        return Dice::d(10, 3)+10;   }
+        public function getDamage($fireOrder): int|float{        return Dice::d(10, 3)+10;   }
         public function setMinDamage(): void{     $this->minDamage = 13 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 40 ;      }
 		
@@ -1802,7 +1802,7 @@ class EWGraviticTractingRod extends Weapon implements SpecialAbility {
 
     protected array $possibleCriticals = array(14 => "ReducedRange");
 
-	public function getSpecialAbilityValue($args)
+	public function getSpecialAbilityValue($args): int|bool|null
     {
 		return $this->specialAbilityValue;
 	}
@@ -1941,7 +1941,7 @@ class EWGraviticTractingRod extends Weapon implements SpecialAbility {
         }
     }
 
-	public function getDamage($fireOrder){       return 0;   } //no actual damage
+	public function getDamage($fireOrder): int{       return 0;   } //no actual damage
 	public function setMinDamage(): void{     $this->minDamage = 0 ;      }
 	public function setMaxDamage(): void{     $this->maxDamage = 0 ;      }
 
@@ -2482,7 +2482,7 @@ class EWFlakBattery extends Weapon {
         }
     }
 
-    public function getDamage($fireOrder) {
+    public function getDamage($fireOrder): int|float {
         return Dice::d(6, 1);
     }
 
