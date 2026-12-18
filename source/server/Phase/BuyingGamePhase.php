@@ -714,14 +714,14 @@ public function addMoons($gameData, $dbManager, $smallCount, $mediumCount, $larg
                             $mineToSave->systems = $clonedSystems;
 
                             $id = $dbManager->submitShip($gameData->id, $mineToSave, $gameData->forPlayer);
-                            $mineToSave->id = $id; // Set the newly generated DB ID so it doesn't collide
+                            $mineToSave->id = (int)$id; // Set the newly generated DB ID so it doesn't collide
                             $savedShip = $mineToSave;
                         } else {
                             //Non-mine bulks (OSATs) submit the same object once per copy, so
                             //the name is set on it each pass, before submitShip reads it.
                             if ($copyName !== null) $ship->name = $copyName;
                             $id = $dbManager->submitShip($gameData->id, $ship, $gameData->forPlayer);
-                            $ship->id = $id;
+                            $ship->id = (int)$id; //int as BaseShip::$id holds it (submitShip answers a numeric string; Manager::insertSingleShip casts the same)
                             $savedShip = $ship;
                         }
 
