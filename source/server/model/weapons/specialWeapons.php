@@ -85,7 +85,7 @@ class WeaponEM  {
 
 class PlasmaStream extends Plasma{
 	public $name = "plasmaStream";
-	public $displayName = "Plasma Stream";
+	public int|string|null $displayName = "Plasma Stream";
 	
 	public string $animation = "laser";
 	public $priority = 2; //early, due to armor reduction effect
@@ -146,7 +146,7 @@ class PlasmaStream extends Plasma{
 
 class DualPlasmaStream extends PlasmaStream{
 	public $name = "DualPlasmaStream";
-	public $displayName = "Dual Plasma Stream";
+	public int|string|null $displayName = "Dual Plasma Stream";
 	public $iconPath = "DualPlasmaStream.png"; 	
 	
 	//only properties differing form single Plasma Stream
@@ -285,7 +285,7 @@ class DualPlasmaStream extends Raking{
 
 class ShockCannon extends Weapon{
         public $name = "shockCannon";
-        public $displayName = "Shock Cannon";
+        public int|string|null $displayName = "Shock Cannon";
 	
         public string $animation = "bolt"; //originally Laser, but Bolt seems more appropriate
         public array $animationColor = array(175, 225, 175);
@@ -405,7 +405,7 @@ class ShockCannon extends Weapon{
 
 class BurstBeam extends Weapon{
 	public $name = "burstBeam";
-	public $displayName = "Burst Beam";
+	public int|string|null $displayName = "Burst Beam";
 	
 	public string $animation = "bolt"; //originally Laser, but Bolt seems more appropriate
 	public array $animationColor = array(158, 240, 255);
@@ -528,14 +528,14 @@ class BurstBeam extends Weapon{
 
 	class DualBurstBeam extends BurstBeam{
 		public $name = "dualBurstBeam";
-		public $displayName = "Dual Burst Beam";
+		public int|string|null $displayName = "Dual Burst Beam";
 		public $guns = 2;
 	}
 
 
 class BurstPulseCannon extends Pulse {
 	public $name = "burstPulseCannon";
-        public $displayName = "Burst Pulse Cannon";
+        public int|string|null $displayName = "Burst Pulse Cannon";
 
         public string $animation = "bolt";
         public array $animationColor = array(158, 240, 255);
@@ -649,7 +649,7 @@ class BurstPulseCannon extends Pulse {
 
 class MediumBurstBeam extends BurstBeam{
 	public $name = "mediumBurstBeam";
-	public $displayName = "Medium Burst Beam";
+	public int|string|null $displayName = "Medium Burst Beam";
 
 	public int|float $animationExplosionScale = 0.4;
 	/*
@@ -743,7 +743,7 @@ class MediumBurstBeam extends BurstBeam{
 
 class HeavyBurstBeam extends BurstBeam{
 	public $name = "heavyBurstBeam";
-	public $displayName = "Heavy Burst Beam";
+	public int|string|null $displayName = "Heavy Burst Beam";
 
 	public int|float $animationExplosionScale = 0.6;
 	/*
@@ -829,7 +829,7 @@ class HeavyBurstBeam extends BurstBeam{
     
 class TractorBeam extends ShipSystem{
 	public $name = "tractorBeam";
-	public $displayName = "Tractor Beam";
+	public int|string|null $displayName = "Tractor Beam";
 	
 	public function setSystemDataWindow(int|string|null $turn): void{
 		  parent::setSystemDataWindow($turn); 
@@ -849,7 +849,7 @@ class TractorBeam extends ShipSystem{
 
 class ElectroPulseGun extends Weapon{
 	public $name = "electroPulseGun";
-	public $displayName = "Electro-Pulse Gun";
+	public int|string|null $displayName = "Electro-Pulse Gun";
 	
 	public string $animation = "bolt"; //originally Laser, but Bolt seems more appropriate
 	public array $animationColor = array(158, 240, 255);
@@ -922,7 +922,7 @@ class ElectroPulseGun extends Weapon{
 
 class StunBeam extends Weapon{
 	public $name = "StunBeam";
-	public $displayName = "Stun Beam";
+	public int|string|null $displayName = "Stun Beam";
 	public  $iconPath = "stunBeam.png";
 	
 	public string $animation = "bolt"; //originally laser, but bolt seems more appropriate
@@ -1021,7 +1021,7 @@ class CommDisruptor extends Weapon{
     /*Abbai weapon - does no damage, but limits target's Initiative and Sensors next turn
     */
     public $name = "CommDisruptor";
-    public $displayName = "Comm Disruptor";
+    public int|string|null $displayName = "Comm Disruptor";
 	public $iconPath = "commDIsruptor.png";
 	
 	//let's animate this as a very wide beam...
@@ -1120,7 +1120,7 @@ class CommJammer extends Weapon{
     /*Abbai weapon - does no damage, but limits target's Initiative  next turn
     */
     public $name = "CommJammer";
-    public $displayName = "Comm Jammer";
+    public int|string|null $displayName = "Comm Jammer";
 	public $iconPath = "commJammer.png";
 	
     public $priority = 10; //let's fire last, order not all that important here!
@@ -1202,7 +1202,7 @@ class ImpCommJammer extends CommJammer{
     /*Abbai weapon - does no damage, but limits target's Initiative and Sensors next turn
     */
     public $name = "ImpCommJammer";
-    public $displayName = "Improved Comm Jammer";
+    public int|string|null $displayName = "Improved Comm Jammer";
 	public $iconPath = "commJammer.png";
 	
     public int|float $rangePenalty = 0.5; //-1/2 hexes
@@ -1215,7 +1215,7 @@ class SensorSpear extends Weapon{
     /*Abbai weapon - does no damage, but limits target's Sensors next turn
     */
     public $name = "SensorSpear";
-    public $displayName = "Sensor Spear";
+    public int|string|null $displayName = "Sensor Spear";
 	public $iconPath = "sensorSpike.png";
 	
     public $priority = 10; //let's fire last, order not all that important here!
@@ -1295,7 +1295,7 @@ class SensorSpike extends SensorSpear{
     /*Abbai weapon - does no damage, but limits target's Sensors next turn
     */
     public $name = "SensorSpike";
-    public $displayName = "Sensor Spike";
+    public int|string|null $displayName = "Sensor Spike";
 	public $iconPath = "sensorSpike.png";
 	
 
@@ -1346,7 +1346,7 @@ class SensorSpike extends SensorSpear{
 class EmBolter extends Weapon{
     /*EM Bolter - Ipsha weapon*/
         public $name = "EmBolter";
-        public $displayName = "EM Bolter";
+        public int|string|null $displayName = "EM Bolter";
 	public $iconPath = "EMBolter.png";
 	
         public string $animation = "bolt";
@@ -1528,7 +1528,7 @@ class SparkField extends Weapon implements DefensiveSystem{
     	with custom enhancement (Spark Curtain) - anti-ballistic EWeb :)
     */
         public $name = "SparkField";
-        public $displayName = "Spark Field";
+        public int|string|null $displayName = "Spark Field";
 		public $iconPath = "SparkField.png";
 	
 	//let's make animation more or less invisible, and effect very large
@@ -1613,7 +1613,7 @@ class SparkField extends Weapon implements DefensiveSystem{
 	
 	
 	
-	public function getAoE(int|string $turn): int{
+	public function getAoE(int|string|null $turn): int{
 		$boostlevel = $this->getBoostLevel($turn);
 		$aoe = $this->baseOutput +(2*$boostlevel);
 		return $aoe;
@@ -1731,7 +1731,7 @@ class SparkField extends Weapon implements DefensiveSystem{
 	}
 	
 
-	public function onConstructed(int|string|BaseShip $ship, int|string $turn, int|TacGamedata $phase): void{
+	public function onConstructed(int|string|BaseShip|null $ship, int|string|null $turn, int|TacGamedata $phase): void{
 		parent::onConstructed($ship, $turn, $phase);
 		$this->tohitPenalty = $this->getOutput();
 		$this->damagePenalty = 0;
@@ -1794,7 +1794,7 @@ class SparkField extends Weapon implements DefensiveSystem{
 class SurgeCannon extends Raking{
     /*Surge Cannon - Ipsha weapon*/
 	public $name = "SurgeCannon";
-	public $displayName = "Surge Cannon";
+	public int|string|null $displayName = "Surge Cannon";
 	public $iconPath = "SurgeCannon.png";
 	
 	public string $animation = "laser";
@@ -2014,7 +2014,7 @@ class SurgeCannon extends Raking{
 class SurgeLaser extends Raking{
     /*Surge Laser - Streib weapon*/
 	public $name = "SurgeLaser";
-	public $displayName = "Surge Laser";
+	public int|string|null $displayName = "Surge Laser";
 	public $iconPath = "SurgeCannon.png";
 	
 	public string $animation = "laser";
@@ -2116,7 +2116,7 @@ class LtSurgeBlaster extends LinkedWeapon{
    /*Ipsha fighter weapon*/
 	public array $trailColor = array(50, 50, 200);
 	public $name = "LtSurgeBlaster";
-	public $displayName = "Light Surge Blaster";
+	public int|string|null $displayName = "Light Surge Blaster";
 	public  $iconPath = "lightParticleBeam.png";
 	
 	public string $animation = "bolt";
@@ -2175,7 +2175,7 @@ class LtSurgeBlaster extends LinkedWeapon{
 class EmPulsar extends Pulse{
 	/*Ipsha weapon*/
 	public $name = "EmPulsar";
-	public $displayName = "EM Pulsar";
+	public int|string|null $displayName = "EM Pulsar";
 	public $iconPath = "EmPulsar.png";
 	
 	public array $animationColor = array(100, 100, 255);
@@ -2256,7 +2256,7 @@ class EmPulsar extends Pulse{
 class ResonanceGenerator extends Weapon{
     /*Resonance Generator - Ipsha weapon*/
 	public $name = "ResonanceGenerator";
-	public $displayName = "Resonance Generator";
+	public int|string|null $displayName = "Resonance Generator";
 	public $iconPath = "ResonanceGenerator.png";
 	
 	public string $animation = "laser"; //described as beam in nature, standard damage is resonance effect and not direct
@@ -2361,7 +2361,7 @@ class ResonanceGenerator extends Weapon{
 class SurgeBlaster extends Weapon{
     /*Surge Blaster - Ipsha weapon*/
 	public $name = "SurgeBlaster";
-	public $displayName = "Surge Blaster";
+	public int|string|null $displayName = "Surge Blaster";
 	public $iconPath = "SurgeBlaster.png";
 	
 	public string $animation = "bolt";
@@ -2458,7 +2458,7 @@ class SurgeBlaster extends Weapon{
 class RammingAttack extends Weapon{
     /*option to ram target will be implemented as an actual weapon*/
 	public $name = "RammingAttack";
-	public $displayName = "Ramming Attack";
+	public int|string|null $displayName = "Ramming Attack";
 	public $iconPath = "RammingAttack.png";
 	public bool $isTargetable = false; //cannot be targeted ever!
 	protected bool $doCountForCombatValue = false; //don't count when estimating remaining combat value - this is an ability rather than actual system
@@ -3797,7 +3797,7 @@ if($fireOrder->damageclass == 'MeteoroidCollision' || $fireOrder->damageclass ==
 class LtEMWaveDisruptor extends LinkedWeapon{
 	public array $trailColor = array(50, 50, 200);
 	public $name = "LtEMWaveDisruptor";
-	public $displayName = "Light EM Wave Disruptor";
+	public int|string|null $displayName = "Light EM Wave Disruptor";
 	
 	public string $animation = "bolt";
 	public array $animationColor =  array(145, 145, 245);
@@ -3844,7 +3844,7 @@ class LtEMWaveDisruptor extends LinkedWeapon{
 class RadCannon extends Weapon{
     /*Radiation Cannon - Cascor weapon (with LOTS of specials; essentially it's all special, with no base damage effect whatsover*/
 	public $name = "RadCannon";
-	public $displayName = "Rad Cannon";
+	public int|string|null $displayName = "Rad Cannon";
 	public $iconPath = "RadCannon.png";
 	
 	public string $animation = "bolt";//behaves like a bolt
@@ -4008,7 +4008,7 @@ class IonFieldGenerator extends Weapon{
 	I don't like the official icon (looks like triple Ion Bolter really...) so will create a different one, more suggestive of ballistic nature
 	*/
 	public $name = "IonFieldGenerator";
-	public $displayName = "Ion Field Generator";
+	public int|string|null $displayName = "Ion Field Generator";
 	public $iconPath = "ionFieldGenerator.png";
 	
 	public string $damageType = "Standard"; //irrelevant, really
@@ -4233,7 +4233,7 @@ $fireOrder->updated = true;
  */
 class VortexDisruptor extends Weapon{
 	public $name = "VortexDisruptor";
-	public $displayName = "Vortex Disruptor";
+	public int|string|null $displayName = "Vortex Disruptor";
 	public $iconPath = "VortexDisruptor.png";
 
 	public string $damageType = "Standard"; //irrelevant, really
@@ -4798,7 +4798,7 @@ class VortexDisruptor extends Weapon{
  */
 class ShadowFighterBomb extends Weapon{
 	public $name = "ShadowFighterBomb";
-	public $displayName = "Fighter Bomb";
+	public int|string|null $displayName = "Fighter Bomb";
 	public $iconPath = "FighterBomb.png"; //placeholder shadow-weapon icon until art exists
 
 	// Auto-discovered by game.php to preload the flight blueprint into staticShips
@@ -4940,7 +4940,7 @@ class ShadowFighterBomb extends Weapon{
 class ParticleConcentrator extends Raking{
     /*Particle Concentrator - Gaim weapon*/
 	public $name = "ParticleConcentrator";
-	public $displayName = "Particle Concentrator";
+	public int|string|null $displayName = "Particle Concentrator";
 	public $iconPath = "ParticleConcentrator.png";
 	
 	public string $animation = "laser";
@@ -5253,7 +5253,7 @@ class ParticleConcentrator extends Raking{
 /* Vorlon secondary weapon */
 class VorlonDischargeGun extends Weapon{
 	public $name = "VorlonDischargeGun";
-	public $displayName = "Discharge Gun";
+	public int|string|null $displayName = "Discharge Gun";
 	public $iconPath = "VorlonDischargeGun.png";
 	
 	public string $animation = "bolt";
@@ -5452,7 +5452,7 @@ class VorlonDischargeGun extends Weapon{
 /* Vorlon secondary weapon */
 class VorlonDischargePulsar extends Weapon{
 	public $name = "VorlonDischargePulsar";
-	public $displayName = "Discharge Pulsar";
+	public int|string|null $displayName = "Discharge Pulsar";
 	public $iconPath = "VorlonDischargePulsar.png";
 	
 	public string $animation = "bolt";
@@ -5628,7 +5628,7 @@ class VorlonDischargePulsar extends Weapon{
 /* Vorlon primary weapon */
 class VorlonLightningCannon extends Weapon{
 	public $name = "VorlonLightningCannon";
-	public $displayName = "Lightning Cannon";
+	public int|string|null $displayName = "Lightning Cannon";
 	//public $iconPath = "VorlonDischargeGun.png";
 	
 	public string $animation = "laser";
@@ -5922,7 +5922,7 @@ class VorlonLightningCannon extends Weapon{
 /* Vorlon primordial primary weapon */
 class VorlonLightningGun extends Weapon{
 	public $name = "VorlonLightningGun";
-	public $displayName = "Lightning Gun";
+	public int|string|null $displayName = "Lightning Gun";
 	//the constructor rewrites displayName per instance ('Lightning Gun A'..'D' - the pairing letter),
 	//so a hit-chart entry naming the mount directly matched nothing. VorlonLightningCannon keeps its
 	//plain displayName, which is why the Dreadnought's "31:Lightning Cannon" works and the Strike
@@ -6222,7 +6222,7 @@ class VorlonLightningGun extends Weapon{
 	    } //endof function criticalPhaseEffects	
 
 		//Now, apply the primary gun's critical to the matching mirror gun
-		public function setCritical(Critical $critical, int|string $turn=0): void{ //Critical already known and passed to this funciton
+		public function setCritical(Critical $critical, int|string|null $turn=0): void{ //Critical already known and passed to this funciton
 			$this->criticals[] = $critical; //Set original critical to Lightning Gun itself
 			$mirror = $this->mirror; //Find the appropriate mirror gun
 			//Get the other variables you need
@@ -6262,7 +6262,7 @@ class VorlonLightningGun extends Weapon{
 /* Vorlon primordial primary weapon */
 class VorlonLightningGun2 extends Weapon{
 	public $name = "VorlonLightningGun2";
-	public $displayName = "Mirror Lightning Gun";
+	public int|string|null $displayName = "Mirror Lightning Gun";
 	
 	public string $animation = "laser";
 	public array $animationColor = array(195, 235, 195);
@@ -6560,7 +6560,7 @@ class VorlonLightningGun2 extends Weapon{
    $orderRoles on each gun, rebuilt every beforeFiringOrderResolution. */
 class VorlonLightningGunSplit extends Weapon{
 	public $name = "VorlonLightningGunSplit";
-	public $displayName = "Lightning Gun";
+	public int|string|null $displayName = "Lightning Gun";
 
 	public string $animation = "laser";
 	public array $animationColor = array(195, 235, 195);
@@ -6908,7 +6908,7 @@ class VorlonLightningGunSplit extends Weapon{
 /*Vorlon fighter weapon*/
     class VorlonLtDischargeGun extends Weapon{
         public $name = "VorlonLtDischargeGun";
-        public $displayName = "Light Discharge Gun";
+        public int|string|null $displayName = "Light Discharge Gun";
 	    public $iconPath = "VorlonLtDischargeGun.png";
 	    
         public string $animation = "bolt";
@@ -7015,7 +7015,7 @@ class VorlonLightningGunSplit extends Weapon{
 /* Vorlon not-quite-secondary weapon */
 class VorlonDischargeCannon extends Weapon{
 	public $name = "VorlonDischargeCannon";
-	public $displayName = "Discharge Cannon";
+	public int|string|null $displayName = "Discharge Cannon";
 	public $iconPath = "VorlonDischargeCannon.png";
 	
 	public string $animation = "bolt";
@@ -7214,7 +7214,7 @@ class VorlonDischargeCannon extends Weapon{
 
 class PsychicField extends Weapon{ //Thirdspace weapons that operates similar to Spark Field.
     public $name = "PsychicField";
-    public $displayName = "Psychic Field";
+    public int|string|null $displayName = "Psychic Field";
 	public $iconPath = "PsychicField.png";
 	
 	//let's make animation more or less invisible, and effect very large
@@ -7251,7 +7251,7 @@ class PsychicField extends Weapon{ //Thirdspace weapons that operates similar to
     protected bool $ewBoosted = true;	
 	
 	protected array $targetList = array(); //weapon will hit units on this list rather than target from firing order; filled by PsychicField handler!
-	private $alreadyEngaged = array();
+	private array $alreadyEngaged = array();
 	
 	
  	protected array $possibleCriticals = array(
@@ -7285,7 +7285,7 @@ class PsychicField extends Weapon{ //Thirdspace weapons that operates similar to
 	
 	
 	
-	public function getAoE(int|string $turn): int{
+	public function getAoE(int|string|null $turn): int{
 		$boostlevel = $this->getBoostLevel($turn);
 		$aoe = $this->range + $boostlevel;
 		return $aoe;
@@ -7444,7 +7444,7 @@ class PsychicField extends Weapon{ //Thirdspace weapons that operates similar to
 	}
 	
 
-	public function onConstructed(int|string|BaseShip $ship, int|string $turn, int|TacGamedata $phase): void{
+	public function onConstructed(int|string|BaseShip|null $ship, int|string|null $turn, int|TacGamedata $phase): void{
 		parent::onConstructed($ship, $turn, $phase);
 	}
 
@@ -7567,7 +7567,7 @@ class PsychicFieldHandler{
 
    class HeavyPsionicLance extends Raking{
         public $name = "HeavyPsionicLance";
-        public $displayName = "Heavy Psionic Lance";
+        public int|string|null $displayName = "Heavy Psionic Lance";
         public $iconPath = "HeavyPsionicLance.png";        
         public string $animation = "laser";
         public array $animationColor = array(128, 0, 0);
@@ -7709,7 +7709,7 @@ class PsychicFieldHandler{
 
 class PsionicLance extends Raking{
         public $name = "PsionicLance";
-        public $displayName = "Psionic Lance";
+        public int|string|null $displayName = "Psionic Lance";
         public $iconPath = "PsionicLance.png";         
         public string $animation = "laser";
         public array $animationColor = array(128, 0, 0);
@@ -7848,7 +7848,7 @@ class PsionicLance extends Raking{
 
 class PsionicConcentrator extends Weapon{
 	public $name = "PsionicConcentrator";
-	public $displayName = "Psionic Concentrator";
+	public int|string|null $displayName = "Psionic Concentrator";
 	public $iconPath = "PsionicConcentrator.png";
 	
 	public string $animation = "bolt";
@@ -7998,7 +7998,7 @@ class PsionicConcentrator extends Weapon{
 //Lighter version of Psionic Concentrator used in ships with which can't field a full 4 shot system e.g. Attack Craft variants.
 class PsionicConcentratorLight extends Weapon{
 	public $name = "PsionicConcentratorLight";
-	public $displayName = "Light Psionic Concentrator";
+	public int|string|null $displayName = "Light Psionic Concentrator";
 	public $iconPath = "PsionicConcentratorLight.png";
 	
 	public string $animation = "bolt";
@@ -8429,7 +8429,7 @@ class ProximityLaserLauncher extends Weapon{
 
    class ProximityLaserNew extends Weapon{        
         public $name = "ProximityLaserNew";
-        public $displayName = "Proximity Laser";
+        public int|string|null $displayName = "Proximity Laser";
 		public $iconPath = "ProximityLaser.png";        
         
         public string $animation = "laser";
@@ -8604,7 +8604,7 @@ class ProximityLaserLauncher extends Weapon{
 
 class GromeTargetingArray extends Weapon{
 		public $name = "GromeTargetingArray";
-		public $displayName = "Targeting Array";
+		public int|string|null $displayName = "Targeting Array";
 		public $iconPath = "TargetingArray.png";
 
 		public string $damageType = "Raking"; //To prevent called shots"
@@ -8747,7 +8747,7 @@ class GromeTargetingArray extends Weapon{
 
 class AegisSensorPod extends Weapon implements SpecialAbility{
 		public $name = "AegisSensorPod";
-		public $displayName = "Aegis Sensor Pod";
+		public int|string|null $displayName = "Aegis Sensor Pod";
 		public $iconPath = "AegisSensorPod.png";
 		
 		public string $damageType = "Raking"; //irrelevant, really
@@ -8959,7 +8959,7 @@ class TargetingArrayHandler{
 
 class PulsarMine extends Weapon{
 	public $name = "PulsarMine";
-    public $displayName = "Pulsar Mine";
+    public int|string|null $displayName = "Pulsar Mine";
     public $iconPath = "PulsarMine.png";    
 	
     public $range = 2;
@@ -8984,7 +8984,7 @@ class PulsarMine extends Weapon{
 	public array $animationColor = array(245, 90, 90);
 	public int|float $animationExplosionScale = 0.15; //single hex explosion
 
-	private $alreadyEngaged = array(); //units that were already engaged by this Pulsar Mine this turn	 
+	private array $alreadyEngaged = array(); //units that were already engaged by this Pulsar Mine this turn	 
 
 	
 	function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc){
@@ -9195,7 +9195,7 @@ class PulsarMine extends Weapon{
 
 class Marines extends Weapon implements SpecialAbility{
 	public $name = "Marines";
-	public $displayName = "Marines";
+	public int|string|null $displayName = "Marines";
 	public $iconPath = "Marines.png";
 	public string $animation = "trail";
 	public array $animationColor = array(50, 50, 50);
@@ -10090,7 +10090,7 @@ class Marines extends Weapon implements SpecialAbility{
 
 class ExtraMarines extends Marines {
 	public $name = "ExtraMarines";
-	public $displayName = "Marines";
+	public int|string|null $displayName = "Marines";
 	public $iconPath = "Marines.png";
 	
 	public $ammunition = 3; //limited number of Marine contingents.
@@ -10099,7 +10099,7 @@ class ExtraMarines extends Marines {
 
 class GrapplingClaw extends Weapon implements SpecialAbility{
 	public $name = "GrapplingClaw";
-	public $displayName = "Grappling Claw";
+	public int|string|null $displayName = "Grappling Claw";
 	public $iconPath = "grapplingClaw.png";
 	public string $animation = "trail";
 	public array $animationColor = array(50, 50, 50);
@@ -10532,7 +10532,7 @@ class GrapplingClaw extends Weapon implements SpecialAbility{
 
 class SecondSight extends Weapon{
 	public $name = "SecondSight";
-    public $displayName = "Second Sight";
+    public int|string|null $displayName = "Second Sight";
     public $iconPath = "SecondSight.png";    
 	
     public $range = 100;
@@ -10706,7 +10706,7 @@ class SecondSight extends Weapon{
 
 class ThoughtWave extends Plasma{
 	public $name = "ThoughtWave";
-    public $displayName = "Thought Wave";
+    public int|string|null $displayName = "Thought Wave";
     public $iconPath = "ThoughtWave.png";    
 
 	public bool $ballistic = true;	
@@ -10935,7 +10935,7 @@ class ThoughtWave extends Plasma{
 
 class PlanetCrackerBeam extends Weapon{
 	public $name = "PlanetCrackerBeam";
-    public $displayName = "Planet-Cracker Beam";
+    public int|string|null $displayName = "Planet-Cracker Beam";
     public $iconPath = "PlanetCrackerBeam.png";    
 	
     public $range = 4;
@@ -11158,7 +11158,7 @@ class PlanetCrackerBeam extends Weapon{
 
 class NeutronBurst extends Weapon {
     public $name        = "NeutronBurst";
-    public $displayName = "Neutron Burst";
+    public int|string|null $displayName = "Neutron Burst";
     public $iconPath    = "NeutronBlaster.png";
     public string $animation      = "laser";
     public array $animationColor = array(180, 255, 180);
@@ -11379,7 +11379,7 @@ class NeutronBurst extends Weapon {
 class SingularityMine extends AoE {
 
     public $name        = "SingularityMine";
-    public $displayName = "Singularity Mine";
+    public int|string|null $displayName = "Singularity Mine";
     public $iconPath    = "SingularityMine.png";
 
     public string $animation              = "ball";
@@ -11598,7 +11598,7 @@ class SingularityMine extends AoE {
 class SingularityRammingAttack extends RammingAttack {
 
     public $name        = "SingularityRammingAttack";
-    public $displayName = "Singularity";
+    public int|string|null $displayName = "Singularity";
     public string $damageType  = "Standard";
     public string $weaponClass = "Gravitic";
     public int $factionAge  = 4;
@@ -11766,7 +11766,7 @@ public function calculateHitBase($gamedata, $fireOrder): void {
 class SingularityCore extends ShipSystem {
 
     public $name        = "SingularityCore";
-    public $displayName = "Singularity Core";
+    public int|string|null $displayName = "Singularity Core";
     public $iconPath    = "SingularityIcon.png";
 
     private static $processedThisTurn = array();
@@ -12053,7 +12053,7 @@ class spawnSingularity extends Terrain {
 class GravityWellRammingAttack extends RammingAttack {
 
     public $name        = "GravityWellRammingAttack";
-    public $displayName = "Gravity Well";
+    public int|string|null $displayName = "Gravity Well";
     public string $damageType  = "Standard";
     public string $weaponClass = "Gravitic";
 
@@ -12146,7 +12146,7 @@ class GravityWellRammingAttack extends RammingAttack {
 class SpatialCutter extends Weapon {
 
     public $name = "SpatialCutter";
-    public $displayName = "Spatial Cutter";
+    public int|string|null $displayName = "Spatial Cutter";
     public $iconPath = "SpatialCutter.png";
 
     public string $damageType = "Raking";
@@ -12435,7 +12435,7 @@ foreach ($this->systems as $system) {
 class AsteroidSalvo extends AoE {
 
     public $name = "AsteroidSalvo";
-    public $displayName = "Asteroid Salvo";
+    public int|string|null $displayName = "Asteroid Salvo";
     public $iconPath = "AsteroidSalvo.png";
 
 //    public $damageType = "Standard";
@@ -12868,7 +12868,7 @@ class spawnDustField extends Terrain {
 
 class HyperplasmaStream extends Plasma{
 	public $name = "HyperplasmaStream";
-	public $displayName = "Hyperplasma Stream";
+	public int|string|null $displayName = "Hyperplasma Stream";
 	public $iconPath = "HyperplasmaStream.png";
 	
 	public string $animation = "laser";
@@ -13046,7 +13046,7 @@ class HyperplasmaStream extends Plasma{
 class LightningArray extends Weapon {
 
     public $name        = "LightningArray";
-    public $displayName = "Lightning Array";
+    public int|string|null $displayName = "Lightning Array";
     public $iconPath    = "LightningArray.png";
 
     public string $animation      = "bolt";
@@ -13701,7 +13701,7 @@ class LightningArray extends Weapon {
 class MediumLightningArray extends LightningArray {
 
     public $name        = "MediumLightningArray";
-    public $displayName = "Medium Lightning Array";
+    public int|string|null $displayName = "Medium Lightning Array";
     public $iconPath    = "LightningArrayMed.png"; //case-sensitive on live - see LightningArray
 
     public $loadingtime  = 1;               //one turn per discharge
@@ -13869,7 +13869,7 @@ class MediumLightningArray extends LightningArray {
 class SensorChargeTransceiver extends Weapon {
 
     public $name        = "SensorChargeTransceiver";
-    public $displayName = "Sensor Charge Transceiver";
+    public int|string|null $displayName = "Sensor Charge Transceiver";
     //⚠️ Case-sensitive on the live Linux box (arch_dockingcollar_icon_case).
     public $iconPath    = "SensorChargeTransceiver.png";
 
@@ -14552,7 +14552,7 @@ class SensorChargeTransceiver extends Weapon {
 
     class LightChromaticPulsar extends LinkedWeapon{
         public $name = "LightChromaticPulsar";
-        public $displayName = "Light Chromatic Pulsar"; //it's not 'paired' in any way, except being usually mounted twin linked - like most fighter weapons...
+        public int|string|null $displayName = "Light Chromatic Pulsar"; //it's not 'paired' in any way, except being usually mounted twin linked - like most fighter weapons...
         public string $animation = "bolt";
     	public array $animationColor = array(140, 210, 255); //pale electric blue
 
@@ -14708,7 +14708,7 @@ class SensorChargeTransceiver extends Weapon {
 class MedLightningArrayFtr extends Weapon {
 
     public $name        = "MedLightningArrayFtr";
-    public $displayName = "Medium Lightning Array";
+    public int|string|null $displayName = "Medium Lightning Array";
     public $iconPath    = "LightningArrayMed.png";
 
     public string $animation      = "bolt";

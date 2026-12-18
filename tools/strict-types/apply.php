@@ -71,6 +71,33 @@ const ST_SKIP = [
     'rammingattack::getterrainhexesat' => [2],
     'ammomagazine::$remainingammo' => true,
 ];
+function stItem(Stmt\Property $p, string $name): Node\PropertyItem
+{
+    foreach ($p->props as $it) if ($it->name->toString() === $name) return $it;
+    throw new LogicException("no $name");
+}
+/* A grouped declaration (`public $a, $b = 1;`) with a typed member is split into one declaration per line (a type
+   covers the whole statement; behaviour-preserving); members not typed stay as they were. [start, modifiers text,
+   indent], or null when it cannot be split simply (a comment between the members, an attribute, not alone on its line):
+   then its family stays untyped. */
+function stGroupSplit(string $src, Stmt\Property $p): ?array
+{
+    $items = $p->props;
+    if ($p->attrGroups) return null;
+    for ($i = 1; $i < count($items); $i++) {
+        $gap = substr($src, $items[$i - 1]->getEndFilePos() + 1, $items[$i]->getStartFilePos() - $items[$i - 1]->getEndFilePos() - 1);
+        if (!preg_match('/^\s*,\s*$/', $gap)) return null;
+    }
+    $start = $p->getStartFilePos();
+    if ($p->getDocComment() !== null) $start = max($start, $p->getDocComment()->getEndFilePos() + 1);
+    while ($start < strlen($src) && ctype_space($src[$start])) $start++;
+    $mods = substr($src, $start, $items[0]->getStartFilePos() - $start);
+    if (!preg_match('/^(?:(?:public|protected|private|var|readonly)\s+)+$/i', $mods)) return null;
+    $ls = strrpos(substr($src, 0, $start), "\n");
+    $indent = substr($src, $ls === false ? 0 : $ls + 1, $start - ($ls === false ? 0 : $ls + 1));
+    if (trim($indent) !== '') return null;
+    return [$start, $mods, $indent];
+}
 function stSkipped(string $lc, string $mlc, ?int $param): bool
 {
     $s = ST_SKIP["$lc::$mlc"] ?? null;
@@ -293,13 +320,13 @@ $wev = $db['writes'] ?? []; // write-site evidence: "source/server/..php:line" =
    static rule or its write-site evidence: so its literal default is its evidence, when its family has runtime evidence. */
 foreach ($classes as $lc => $c) {
     foreach ($c['props'] as $name => $p) {
-        if ($p->isStatic() || count($p->props) !== 1 || isset($pev[$c['name'] . '::$' . $name])) continue;
-        $dk = defaultKind($p->props[0]->default);
+        if ($p->isStatic() || isset($pev[$c['name'] . '::$' . $name])) continue;
+        $dk = defaultKind(stItem($p, $name)->default);
         if ($dk === false) continue;
         $anc = ancestors($classes, $lc);
         $root = $anc ? end($anc) : $lc;
         foreach (array_merge([$root], descendants($children, $root)) as $a) {
-            if (isset($classes[$a]['props'][$name]) && !empty($pev[$classes[$a]['name'] . '::$' . $name])) {
+            if (isset($classes[$a]['props'][$name]) && !$classes[$a]['props'][$name]->isStatic() && !empty($pev[$classes[$a]['name'] . '::$' . $name])) {
                 $pev[$c['name'] . '::$' . $name] = [$dk ?? 'null' => 0];
                 break;
             }
@@ -463,6 +490,7 @@ $paramPlan = function (string $id, int $i) use (&$paramPlan, &$paramMemo, $decl,
 };
 
 $edits = []; // file => [[pos, len, text]]
+$groups = []; // grouped declarations with typed members: spl id => [file, node, [name => type]]
 $stats = ['params' => 0, 'returns' => 0, 'void' => 0, 'props' => 0];
 $report = []; $blockers = []; // "root::$prop" => [[site|null, cause], ...] (ST_BLOCKERS)
 $noReturnType = ['__construct', '__destruct', '__clone'];
@@ -558,25 +586,28 @@ foreach ($decl as $id => $d) {
 foreach ($classes as $lc => $c) {
     if (!$isTarget($c['file'])) continue;
     foreach ($c['props'] as $name => $p) {
-        if ($p->type !== null || $p->isStatic() || count($p->props) !== 1) continue;
+        if ($p->type !== null || $p->isStatic()) continue; // static properties: no evidence (the recorder reads objects)
         if ($lc === 'dbmanager') continue; // the snapshot tests set $connection by reflection (a TapeConnection)
         $family = [];
         $anc = ancestors($classes, $lc);
         $root = $anc ? end($anc) : $lc; // the whole hierarchy: siblings' redeclarations must match the parent's type too
         foreach (array_merge([$root], descendants($children, $root)) as $a) {
-            if (isset($classes[$a]['props'][$name])) $family[$a] = $classes[$a]['props'][$name];
+            // a static declaration is another property: PHP forbids redeclaring static as non-static along an
+            // inheritance line, so a static one can only sit in another branch and need not match
+            if (isset($classes[$a]['props'][$name]) && !$classes[$a]['props'][$name]->isStatic()) $family[$a] = $classes[$a]['props'][$name];
         }
         foreach ($family as $a => $_) if (isset(ST_SKIP[$a . '::$' . strtolower($name)])) continue 2; // an oscillator (ST_SKIP)
         $kinds = []; $ok = true;
         $famId = "$root::\$$name";
         foreach ($family as $a => $fp) {
             $ev = $pev[$classes[$a]['name'] . '::$' . $name] ?? null;
-            if ($ev === null || !$isTarget($classes[$a]['file']) || $fp->type !== null || $fp->isStatic() || count($fp->props) !== 1) {
+            $badGroup = count($fp->props) > 1 && stGroupSplit($files[$classes[$a]['file']][0], $fp) === null;
+            if ($ev === null || !$isTarget($classes[$a]['file']) || $fp->type !== null || $badGroup) {
                 $ok = false;
-                $blockers[$famId] ??= [[null, $ev === null ? 'no evidence (' . $classes[$a]['name'] . ')' : ($fp->type !== null ? 'redeclaration typed already' : 'not in targets / static / grouped')]];
+                $blockers[$famId] ??= [[null, $ev === null ? 'no evidence (' . $classes[$a]['name'] . ')' : ($fp->type !== null ? 'redeclaration typed already' : ($badGroup ? 'grouped, not splittable' : 'not in targets'))]];
                 break;
             }
-            $dk = defaultKind($fp->props[0]->default);
+            $dk = defaultKind(stItem($fp, $name)->default);
             if ($dk === false) { $ok = false; $blockers[$famId] ??= [[null, 'non-literal default']]; break; }
             $kinds[$dk ?? 'null'] = 1;
             foreach ($ev as $k => $n) $kinds[$k] = 1;
@@ -589,12 +620,27 @@ foreach ($classes as $lc => $c) {
             $report[] = "untyped {$c['name']}::\$$name ($t): static: " . implode('; ', array_slice($sp, 0, 3));
             continue;
         }
-        $item = $p->props[0];
-        $edits[$c['file']][] = [$item->getStartFilePos(), 0, $t . ' '];
-        if ($item->default === null) $edits[$c['file']][] = [$item->getEndFilePos() + 1, 0, ' = null'];
+        $item = stItem($p, $name);
+        if (count($p->props) > 1) $groups[spl_object_id($p)] = [$c['file'], $p, ($groups[spl_object_id($p)][2] ?? []) + [$name => $t]];
+        else {
+            $edits[$c['file']][] = [$item->getStartFilePos(), 0, $t . ' '];
+            if ($item->default === null) $edits[$c['file']][] = [$item->getEndFilePos() + 1, 0, ' = null'];
+        }
         $stats['props']++;
         $report[] = "prop   {$c['name']}::\$$name: $t";
     }
+}
+
+foreach ($groups as [$file, $p, $types]) {
+    [$start, $mods, $indent] = stGroupSplit($files[$file][0], $p);
+    $src = $files[$file][0];
+    $lines = [];
+    foreach ($p->props as $it) {
+        $n = $it->name->toString();
+        $text = substr($src, $it->getStartFilePos(), $it->getEndFilePos() + 1 - $it->getStartFilePos());
+        $lines[] = isset($types[$n]) ? $mods . $types[$n] . ' ' . $text . ($it->default === null ? ' = null' : '') . ';' : $mods . $text . ';';
+    }
+    $edits[$file][] = [$start, $p->getEndFilePos() + 1 - $start, implode("\n" . $indent, $lines)];
 }
 
 /* ---- evidence coverage of the targets ---- */

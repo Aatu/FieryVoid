@@ -6,7 +6,7 @@
 
     class NexusRAMLauncher extends Torpedo{
         public $name = "NexusRAMLauncher";
-        public $displayName = "RAM Launcher";
+        public int|string|null $displayName = "RAM Launcher";
         public $iconPath = "NexusRAMLauncher.png";
         public $range = 50;  
         public $loadingtime = 2;
@@ -59,7 +59,7 @@
 
 class NexusKineticBoxLauncher extends Weapon{
         public $name = "nexusKineticBoxLauncher";
-        public $displayName = "Kinetic Box Launcher";
+        public int|string|null $displayName = "Kinetic Box Launcher";
 		    public $iconPath = "NexusKineticBoxLauncher.png";
         public string $animation = "trail";
         public array $trailColor = array(141, 240, 255);
@@ -130,7 +130,7 @@ class NexusKineticBoxLauncher extends Weapon{
 
 class NexusRangedKineticBoxLauncher extends Weapon{
         public $name = "NexusRangedKineticBoxLauncher";
-        public $displayName = "Ranged Kinetic Box Launcher";
+        public int|string|null $displayName = "Ranged Kinetic Box Launcher";
 		    public $iconPath = "NexusKineticBoxLauncher.png";
         public string $animation = "trail";
         public array $trailColor = array(141, 240, 255);
@@ -200,7 +200,7 @@ class NexusRangedKineticBoxLauncher extends Weapon{
 
 class NexusAdvKineticBoxLauncher extends Weapon{
         public $name = "NexusAdvKineticBoxLauncher";
-        public $displayName = "Advanced Kinetic Box Launcher";
+        public int|string|null $displayName = "Advanced Kinetic Box Launcher";
 		    public $iconPath = "NexusAdvKineticBoxLauncher.png";
         public string $animation = "trail";
         public array $trailColor = array(11, 224, 255);
@@ -271,7 +271,7 @@ class NexusAdvKineticBoxLauncher extends Weapon{
 
 class NexusAntifighterLauncher extends Weapon{
         public $name = "NexusAntifighterLauncher";
-        public $displayName = "Anti-fighter Launcher";
+        public int|string|null $displayName = "Anti-fighter Launcher";
 	    public $iconPath = "NexusDefenderMissile.png";
         public string $animation = "trail";
         public array $trailColor = array(11, 224, 255);
@@ -339,7 +339,7 @@ class NexusAntifighterLauncher extends Weapon{
 
 class NexusLaserMissile extends Laser{
         public $name = "NexusLaserMissile";
-        public $displayName = "Laser Missile";
+        public int|string|null $displayName = "Laser Missile";
 		    public $iconPath = "NexusLaserMissile2.png";
         public array $animationArray = array(1=>'laser', 2=>'laser');
         public array $trailColor = array(141, 240, 255);
@@ -442,7 +442,7 @@ class NexusLaserMissile extends Laser{
 
 class NexusHeavyLaserMissile extends Laser{
         public $name = "NexusHeavyLaserMissile";
-        public $displayName = "Heavy Laser Missile";
+        public int|string|null $displayName = "Heavy Laser Missile";
 		    public $iconPath = "NexusHeavyLaserMissile2.png";
         public array $animationArray = array(1=>'laser', 2=>'laser');
         public array $trailColor = array(141, 240, 255);
@@ -543,7 +543,7 @@ class NexusHeavyLaserMissile extends Laser{
 
 class NexusLargeRocket extends Weapon{
         public $name = "NexusLargeRocket";
-        public $displayName = "Large Rocket Launcher";
+        public int|string|null $displayName = "Large Rocket Launcher";
 		    public $iconPath = "NexusLargeRocket.png";
         public string $animation = "trail";
         public array $trailColor = array(11, 224, 255);
@@ -609,7 +609,7 @@ class NexusLargeRocket extends Weapon{
 
 class NexusStandardRocket extends Weapon{
         public $name = "NexusStandardRocket";
-        public $displayName = "Standard Rocket Launcher";
+        public int|string|null $displayName = "Standard Rocket Launcher";
 		    public $iconPath = "NexusStandardRocket.png";
         public string $animation = "trail";
         public array $trailColor = array(11, 224, 255);
@@ -675,7 +675,7 @@ class NexusStandardRocket extends Weapon{
 
 class NexusMiniRocket extends Weapon{
         public $name = "NexusMiniRocket";
-        public $displayName = "Mini Rocket Launcher";
+        public int|string|null $displayName = "Mini Rocket Launcher";
 		    public $iconPath = "NexusMiniRocket.png";
         public string $animation = "trail";
         public array $trailColor = array(11, 224, 255);
@@ -741,7 +741,7 @@ class NexusMiniRocket extends Weapon{
 
 class NexusPlasmaBombRack extends Plasma{
         public $name = "NexusPlasmaBombRack";
-        public $displayName = "Plasma Bomb Rack";
+        public int|string|null $displayName = "Plasma Bomb Rack";
 		    public $iconPath = "NexusPlasmaBomb.png";
         public string $animation = "trail";
         public array $trailColor = array(11, 224, 255);
@@ -807,7 +807,7 @@ class NexusPlasmaBombRack extends Plasma{
 class NexusFighterTorpedoLauncher extends FighterMissileRack
 {
     public $name = "NexusFighterTorpedoLauncher";
-    public $displayName = "Fighter Torpedo Launcher";
+    public int|string|null $displayName = "Fighter Torpedo Launcher";
     public $loadingtime = 1;
     public $iconPath = "fighterTorpedo.png";
     public int|float $rangeMod = 0;
@@ -842,7 +842,7 @@ class NexusLtPlasmaTorpedo extends MissileFB
 {
     public $name = "NexusLtPlasmaTorpedo";
     public string $missileClass = "LPT";
-    public $displayName = "Light Plasma Torpedo";
+    public int|string|null $displayName = "Light Plasma Torpedo";
     public int|float $cost = 8;
     //public $surCharge = 0;
 	public $damage = 10;
@@ -873,7 +873,7 @@ class NexusLtPlasmaTorpedo extends MissileFB
 
 class NexusDartInterceptor extends Weapon{
         public $name = "NexusDartInterceptor";
-        public $displayName = "Dart Interceptor";
+        public int|string|null $displayName = "Dart Interceptor";
 		    public $iconPath = "NexusDartInterceptor.png";
         public string $animation = "trail";
         public array $trailColor = array(11, 224, 255);
@@ -941,7 +941,7 @@ class NexusDartInterceptor extends Weapon{
 
 class NexusStableDart extends Weapon{
         public $name = "NexusStableDart";
-        public $displayName = "Dart Interceptor";
+        public int|string|null $displayName = "Dart Interceptor";
 		    public $iconPath = "NexusDartInterceptor.png";
         public string $animation = "trail";
         public array $trailColor = array(11, 224, 255);
@@ -1008,7 +1008,7 @@ class NexusStableDart extends Weapon{
 
 class NexusStreakInterceptor extends Weapon{
         public $name = "NexusStreakInterceptor";
-        public $displayName = "Streak Interceptor";
+        public int|string|null $displayName = "Streak Interceptor";
 		    public $iconPath = "NexusStreakInterceptor.png";
         public string $animation = "trail";
         public array $trailColor = array(11, 224, 255);
@@ -1076,7 +1076,7 @@ class NexusStreakInterceptor extends Weapon{
 
 class NexusStableStreak extends Weapon{
         public $name = "NexusStableStreak";
-        public $displayName = "Streak Interceptor";
+        public int|string|null $displayName = "Streak Interceptor";
 		    public $iconPath = "NexusStreakInterceptor.png";
         public string $animation = "trail";
         public array $trailColor = array(11, 224, 255);
@@ -1145,7 +1145,7 @@ class NexusStableStreak extends Weapon{
 
 class NexusSmallEarlyRocket extends Weapon{
         public $name = "NexusSmallEarlyRocket";
-        public $displayName = "Small Early Rocket";
+        public int|string|null $displayName = "Small Early Rocket";
 		    public $iconPath = "NexusSmallEarlyRocket.png";
         public string $animation = "trail";
         public array $trailColor = array(11, 224, 255);
@@ -1214,7 +1214,7 @@ class NexusSmallEarlyRocket extends Weapon{
 
 class NexusEarlyRocket extends Weapon{
         public $name = "NexusEarlyRocket";
-        public $displayName = "Early Rocket";
+        public int|string|null $displayName = "Early Rocket";
 		    public $iconPath = "NexusEarlyRocket.png";
         public string $animation = "trail";
         public array $trailColor = array(11, 224, 255);
@@ -1282,7 +1282,7 @@ class NexusEarlyRocket extends Weapon{
 
 class NexusLargeEarlyRocket extends Weapon{
         public $name = "NexusLargeEarlyRocket";
-        public $displayName = "Large Early Rocket";
+        public int|string|null $displayName = "Large Early Rocket";
 		    public $iconPath = "NexusLargeEarlyRocket.png";
         public string $animation = "trail";
         public array $trailColor = array(11, 224, 255);
@@ -1353,7 +1353,7 @@ class NexusLargeEarlyRocket extends Weapon{
 
 class NexusPlasmaCharge extends Weapon {
         public $name = "NexusPlasmaCharge";
-        public $displayName = "Plasma Charge";
+        public int|string|null $displayName = "Plasma Charge";
         public $iconPath = "NexusPlasmaCharge.png";         
 
         public string $animation = "torpedo";
@@ -1580,7 +1580,7 @@ class NexusPlasmaCharge extends Weapon {
 
 class NexusPlasmaChargeThrust extends Weapon {
         public $name = "NexusPlasmaChargeThrust";
-        public $displayName = "Plasma Charge";
+        public int|string|null $displayName = "Plasma Charge";
         public $iconPath = "NexusPlasmaCharge.png";         
 
         public string $animation = "torpedo";
@@ -1746,7 +1746,7 @@ class NexusPlasmaChargeThrust extends Weapon {
 
 class NexusHeavyPlasmaCharge extends Torpedo{
         public $name = "NexusHeavyPlasmaCharge";
-        public $displayName = "Heavy Plasma Charge";
+        public int|string|null $displayName = "Heavy Plasma Charge";
 		public $iconPath = "NexusHeavyPlasmaCharge.png";
         public $loadingtime = 2; // 2 turn
 	public bool $specialRangeCalculation = true; //to inform front end that it should use weapon-specific range penalty calculation - such a method should be present in .js!
@@ -1852,7 +1852,7 @@ class NexusHeavyPlasmaCharge extends Torpedo{
 
 class NexusBoltTorpedo extends Weapon{
         public $name = "NexusBoltTorpedo";
-        public $displayName = "Bolt Torpedo";
+        public int|string|null $displayName = "Bolt Torpedo";
 		    public $iconPath = "NexusBoltTorpedo.png";
         public string $animation = "trail";
         public array $trailColor = array(11, 224, 255);
@@ -1902,7 +1902,7 @@ class NexusBoltTorpedo extends Weapon{
 
 class NexusRangedBoltTorpedo extends Weapon{
         public $name = "NexusRangedBoltTorpedo";
-        public $displayName = "Ranged Bolt Torpedo";
+        public int|string|null $displayName = "Ranged Bolt Torpedo";
 		    public $iconPath = "NexusBoltTorpedo.png";
         public string $animation = "trail";
         public array $trailColor = array(11, 224, 255);
@@ -1961,7 +1961,7 @@ ballistic fire launched from that hex at the Chaff-launching ship, even if the l
 */
 class NexusChaffLauncher extends Weapon{
         public $name = "NexusChaffLauncher";
-        public $displayName = "Chaff Launcher";
+        public int|string|null $displayName = "Chaff Launcher";
 		public $iconPath = "NexusChaffLauncher.png";
 	
     public string $animation = "ball";
@@ -2111,7 +2111,7 @@ If weapon is left to its own devices it will simply provide a single interceptio
 */
 class NexusChaffLauncherOrig extends Weapon{
         public $name = "nexusChaffLauncher";
-        public $displayName = "Chaff Launcher";
+        public int|string|null $displayName = "Chaff Launcher";
 		public $iconPath = "NexusChaffLauncher.png";
 	
         public array $trailColor = array(192,192,192);
@@ -2233,7 +2233,7 @@ class NexusChaffLauncherOrig extends Weapon{
         public array $trailColor = array(30, 170, 255);
 
         public $name = "nexusParticleProjectorLight";
-        public $displayName = "Light Particle Projector";
+        public int|string|null $displayName = "Light Particle Projector";
 	public $iconPath = "NexusParticleProjectorLight.png";
 	    
         public string $animation = "beam";
@@ -2268,7 +2268,7 @@ class NexusChaffLauncherOrig extends Weapon{
         public array $trailColor = array(30, 170, 255);
 
         public $name = "nexusParticleProjectorHeavy";
-        public $displayName = "Heavy Particle Projector";
+        public int|string|null $displayName = "Heavy Particle Projector";
 		public $iconPath = "NexusParticleProjectorHeavy.png";
 	
 		public string $animation = "beam";
@@ -2302,7 +2302,7 @@ class NexusChaffLauncherOrig extends Weapon{
         public array $trailColor = array(30, 170, 255);
 
         public $name = "nexusParticleProjectorFtr";
-        public $displayName = "Particle Projector";
+        public int|string|null $displayName = "Particle Projector";
         public string $animation = "beam";
         public array $animationColor = array(205, 200, 200);
         public int|float $animationExplosionScale = 0.25;
@@ -2332,7 +2332,7 @@ class NexusChaffLauncherOrig extends Weapon{
         public array $trailColor = array(30, 170, 255);
 
         public $name = "nexusParticleAgitator";
-        public $displayName = "Particle Agitator";
+        public int|string|null $displayName = "Particle Agitator";
 		public $iconPath = "NexusParticleAgitator.png";
 	    
         public string $animation = "beam";
@@ -2372,7 +2372,7 @@ class NexusChaffLauncherOrig extends Weapon{
         public array $trailColor = array(30, 170, 255);
 
         public $name = "NexusProjectorArray";
-        public $displayName = "Projector Array";
+        public int|string|null $displayName = "Projector Array";
 		public $iconPath = "NexusProjectorArray.png";
 	    
         public string $animation = "beam";
@@ -2407,7 +2407,7 @@ class NexusChaffLauncherOrig extends Weapon{
         public array $trailColor = array(30, 170, 255);
 
         public $name = "NexusLightProjectorArray";
-        public $displayName = "Light Projector Array";
+        public int|string|null $displayName = "Light Projector Array";
 		public $iconPath = "NexusLightProjectorArray.png";
 	    
         public string $animation = "beam";
@@ -2441,7 +2441,7 @@ class NexusChaffLauncherOrig extends Weapon{
 class NexusShatterGun extends Weapon{
 
         public $name = "NexusShatterGun";
-        public $displayName = "Shatter Gun";
+        public int|string|null $displayName = "Shatter Gun";
         public $iconPath = "NexusShattergun.png"; 		
 		
         public array $animationArray = array(1=>'trail', 2=>'trail');
@@ -2552,7 +2552,7 @@ class NexusShatterGun extends Weapon{
 class NexusShatterGunFtr extends Weapon{
 
         public $name = "NexusShatterGunFtr";
-        public $displayName = "Light Shatter Gun";
+        public int|string|null $displayName = "Light Shatter Gun";
         public $iconPath = "NexusShattergun.png"; 		
 		
         public array $animationArray = array(1=>'trail', 2=>'trail');
@@ -2688,7 +2688,7 @@ class NexusShatterGunFtr extends Weapon{
 //        public $trailColor = array(30, 170, 255);
 
         public $name = "NexusLightGasGun";
-        public $displayName = "Light Gas Gun";
+        public int|string|null $displayName = "Light Gas Gun";
 		public $iconPath = "NexusLightGasGun.png";
 	    
         public string $animation = "trail";
@@ -2722,7 +2722,7 @@ class NexusShatterGunFtr extends Weapon{
 //        public $trailColor = array(30, 170, 255);
 
         public $name = "NexusLightGasGunFtr";
-        public $displayName = "Fighter Gas Gun";
+        public int|string|null $displayName = "Fighter Gas Gun";
 		public $iconPath = "NexusLightGasGun.png";
 	    
         public string $animation = "trail";
@@ -2790,7 +2790,7 @@ class NexusShatterGunFtr extends Weapon{
         public array $trailColor = array(30, 170, 255);
 
         public $name = "NexusGasGun";
-        public $displayName = "Gas Gun";
+        public int|string|null $displayName = "Gas Gun";
 		public $iconPath = "NexusGasGun.png";
 	    
         public string $animation = "trail";
@@ -2860,7 +2860,7 @@ class NexusShatterGunFtr extends Weapon{
         public array $trailColor = array(206, 206, 83);
 
         public $name = "NexusRCIDS";
-        public $displayName = "Rapid Close-In Defense System";
+        public int|string|null $displayName = "Rapid Close-In Defense System";
 		public $iconPath = "NexusRCIDS.png";
 	    
         public string $animation = "trail";
@@ -2939,7 +2939,7 @@ class NexusShatterGunFtr extends Weapon{
     class NexusCIDS extends Weapon //this is NOT a Pulse weapon, disregard Pulse-specific settings...
     {
 	public $name = "NexusCIDS";
-        public $displayName = "Close-In Defense System";
+        public int|string|null $displayName = "Close-In Defense System";
         public $iconPath = "NexusRCIDS.png";
         public string $animation = "trail";
         public int $trailLength = 35;
@@ -2965,7 +2965,7 @@ class NexusShatterGunFtr extends Weapon{
 	    
 	    //temporary private variables
 	    private bool $multiplied = false;
-	    private $alreadyIntercepted = array();
+	    private array $alreadyIntercepted = array();
 	    
         function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc)
         {
@@ -3057,7 +3057,7 @@ class NexusShatterGunFtr extends Weapon{
     class NexusACIDS extends Weapon //this is NOT a Pulse weapon, disregard Pulse-specific settings...
     {
 	public $name = "NexusACIDS";
-        public $displayName = "Advanced Close-In Defense System";
+        public int|string|null $displayName = "Advanced Close-In Defense System";
         public $iconPath = "NexusACIDS.png";
         public string $animation = "trail";
         public int $trailLength = 35;
@@ -3083,7 +3083,7 @@ class NexusShatterGunFtr extends Weapon{
 	    
 	    //temporary private variables
 	    private bool $multiplied = false;
-	    private $alreadyIntercepted = array();
+	    private array $alreadyIntercepted = array();
 	    
         function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc)
         {
@@ -3194,7 +3194,7 @@ class NexusAutocannon extends Matter{
         public array $trailColor = array(206, 206, 83);
 
         public $name = "NexusAutocannon";
-        public $displayName = "Autocannon";
+        public int|string|null $displayName = "Autocannon";
 		public $iconPath = "NexusAutocannon.png";
 	    
         public string $animation = "trail";
@@ -3229,7 +3229,7 @@ class NexusAutocannonFtr extends Matter{
         public array $trailColor = array(206, 206, 83);
 
         public $name = "NexusAutocannonFtr";
-        public $displayName = "Light Autocannon";
+        public int|string|null $displayName = "Light Autocannon";
 		public $iconPath = "NexusAutocannon.png";
 	    
         public string $animation = "trail";
@@ -3299,7 +3299,7 @@ class NexusAutogun extends Matter{
         public array $trailColor = array(206, 206, 83);
 
         public $name = "NexusAutogun";
-        public $displayName = "Autogun";
+        public int|string|null $displayName = "Autogun";
 		public $iconPath = "NexusAutocannon.png";
 	    
         public string $animation = "trail";
@@ -3372,7 +3372,7 @@ class NexusHeavySentryGun extends Matter{
         public array $trailColor = array(206, 206, 83);
 
         public $name = "NexusHeavySentryGun";
-        public $displayName = "Heavy Sentry Gun";
+        public int|string|null $displayName = "Heavy Sentry Gun";
 		public $iconPath = "NexusHeavySentryGun.png";
 	    
         public string $animation = "trail";
@@ -3405,7 +3405,7 @@ class NexusMedSentryGun extends Matter{
         public array $trailColor = array(206, 206, 83);
 
         public $name = "NexusMedSentryGun";
-        public $displayName = "Medium Sentry Gun";
+        public int|string|null $displayName = "Medium Sentry Gun";
 		public $iconPath = "NexusMedSentryGun.png";
 	    
         public string $animation = "trail";
@@ -3439,7 +3439,7 @@ class NexusLightSentryGun extends Matter{
         public array $trailColor = array(206, 206, 83);
 
         public $name = "NexusLightSentryGun";
-        public $displayName = "Light Sentry Gun";
+        public int|string|null $displayName = "Light Sentry Gun";
 		public $iconPath = "NexusLightSentryGun.png";
 	    
         public string $animation = "trail";
@@ -3472,7 +3472,7 @@ class NexusDualParticleBeam extends Particle{
         public array $trailColor = array(30, 170, 255);
 
         public $name = "NexusDualParticleBeam";
-        public $displayName = "Dual Particle Beam";
+        public int|string|null $displayName = "Dual Particle Beam";
 		public $iconPath = "NexusDualParticleBeam.png";
 	    
         public string $animation = "trail";
@@ -3506,7 +3506,7 @@ class NexusTwinParticleBeam extends Particle{
         public array $trailColor = array(30, 170, 255);
 
         public $name = "NexusTwinParticleBeam";
-        public $displayName = "Twin Particle Beam";
+        public int|string|null $displayName = "Twin Particle Beam";
 		public $iconPath = "NexusTwinParticleBeam.png";
 	    
         public string $animation = "trail";
@@ -3540,7 +3540,7 @@ class NexusLightParticleArray extends Particle{
         public array $trailColor = array(30, 170, 255);
 
         public $name = "NexusLightParticleArray";
-        public $displayName = "Light Particle Array";
+        public int|string|null $displayName = "Light Particle Array";
 		public $iconPath = "NexusLightParticleArray.png";
 	    
         public string $animation = "trail";
@@ -3578,7 +3578,7 @@ class NexusLightParticleArray extends Particle{
         public array $trailColor = array(30, 170, 255);
 
         public $name = "NexusFighterArray";
-        public $displayName = "Fighter Array";
+        public int|string|null $displayName = "Fighter Array";
 		public $iconPath = "NexusLightParticleArray.png";
 		
         public string $animation = "trail";
@@ -3677,7 +3677,7 @@ class NexusParticleArray extends Particle{
         public array $trailColor = array(30, 170, 255);
 
         public $name = "NexusParticleArray";
-        public $displayName = "Particle Array";
+        public int|string|null $displayName = "Particle Array";
 		public $iconPath = "NexusParticleArray.png";
 	    
         public string $animation = "beam";
@@ -3711,7 +3711,7 @@ class NexusHeavyParticleArray extends Particle{
         public array $trailColor = array(30, 170, 255);
 
         public $name = "NexusHeavyParticleArray";
-        public $displayName = "Heavy Particle Array";
+        public int|string|null $displayName = "Heavy Particle Array";
 		public $iconPath = "NexusHeavyParticleArray.png";
 	    
         public string $animation = "bolt";
@@ -3744,7 +3744,7 @@ class NexusGatlingParticleArray extends Particle{
         public array $trailColor = array(30, 170, 255);
 
         public $name = "NexusGatlingParticleArray";
-        public $displayName = "Gatling Particle Array";
+        public int|string|null $displayName = "Gatling Particle Array";
 		public $iconPath = "NexusGatlingParticleArray.png";
 	    
         public string $animation = "bolt";
@@ -3779,7 +3779,7 @@ class NexusParticleBolt extends Particle{
         public array $trailColor = array(30, 170, 255);
 
         public $name = "NexusParticleBolt";
-        public $displayName = "Particle Bolt";
+        public int|string|null $displayName = "Particle Bolt";
 		public $iconPath = "NexusParticleBolt.png";
 	    
         public string $animation = "bolt";
@@ -3812,7 +3812,7 @@ class NexusTwinBolt extends Particle{
         public array $trailColor = array(30, 170, 255);
 
         public $name = "NexusTwinBolt";
-        public $displayName = "Twin Bolt";
+        public int|string|null $displayName = "Twin Bolt";
 		public $iconPath = "NexusTwinBolt.png";
 	    
         public string $animation = "bolt";
@@ -3846,7 +3846,7 @@ class NexusImprovedParticleBeam extends Particle{
         public array $trailColor = array(30, 170, 255);
 
         public $name = "NexusImprovedParticleBeam";
-        public $displayName = "Improved Particle Beam";
+        public int|string|null $displayName = "Improved Particle Beam";
 		public $iconPath = "NexusImprovedParticleBeam.png";
 	    
         public string $animation = "beam";
@@ -3878,7 +3878,7 @@ class NexusImprovedParticleBeam extends Particle{
 class NexusMinigun extends Weapon{
 
         public $name = "NexusMinigun";
-        public $displayName = "Minigun";
+        public int|string|null $displayName = "Minigun";
         public $iconPath = "NexusMinigun.png"; 		
 		
         public array $animationArray = array(1=>'trail', 2=>'trail');
@@ -3988,7 +3988,7 @@ class NexusMinigun extends Weapon{
 class NexusMinigunFtr extends Weapon{
 
         public $name = "NexusMinigunFtr";
-        public $displayName = "Light Minigun";
+        public int|string|null $displayName = "Light Minigun";
         public $iconPath = "NexusMinigun.png"; 		
 		
         public array $animationArray = array(1=>'trail', 2=>'trail');
@@ -4123,7 +4123,7 @@ class NexusMinigunFtr extends Weapon{
 class NexusAutocannonDefender extends Particle{
 
         public $name = "NexusAutocannonDefender";
-        public $displayName = "Autocannon Defender";
+        public int|string|null $displayName = "Autocannon Defender";
         public $iconPath = "NexusAutocannonDefender.png"; 		
         public string $animation = "trail";
         public int $trailLength = 12;
@@ -4157,7 +4157,7 @@ class NexusAutocannonDefender extends Particle{
         public array $trailColor = array(30, 170, 255);
 
         public $name = "NexusProtector";
-        public $displayName = "Protector";
+        public int|string|null $displayName = "Protector";
         public string $animation = "beam";
         public array $animationColor = array(255, 250, 230);
         public int|float $animationExplosionScale = 0.1;
@@ -4215,7 +4215,7 @@ class NexusAutocannonDefender extends Particle{
         public array $trailColor = array(30, 170, 255);
 
         public $name = "NexusInterceptorArray";
-        public $displayName = "Interceptor Array";
+        public int|string|null $displayName = "Interceptor Array";
         public string $animation = "beam";
         public array $animationColor = array(255, 250, 230);
         public int|float $animationExplosionScale = 0.1;
@@ -4271,7 +4271,7 @@ class NexusAutocannonDefender extends Particle{
 class NexusMauler extends Particle{
 
         public $name = "NexusMauler";
-        public $displayName = "Mauler";
+        public int|string|null $displayName = "Mauler";
         public $iconPath = "NexusMauler.png"; 	
 
 
@@ -4310,7 +4310,7 @@ class NexusMauler extends Particle{
         public array $trailColor = array(30, 170, 255);
 
         public $name = "NexusParticleGrid";
-        public $displayName = "Particle Grid";
+        public int|string|null $displayName = "Particle Grid";
 		public $iconPath = "NexusParticleGrid.png";
 	    
         public string $animation = "beam";
@@ -4344,7 +4344,7 @@ class NexusMauler extends Particle{
 
     class NexusParticleBolter extends Particle{
         public $name = "NexusParticleBolter";
-        public $displayName = "Particle Bolter";
+        public int|string|null $displayName = "Particle Bolter";
 		public $iconPath = "NexusParticleBolter.png";
 	    
         public string $animation = "bolt";
@@ -4383,7 +4383,7 @@ class NexusSpiker extends Matter{
         public array $trailColor = array(30, 170, 255);
 
         public $name = "NexusSpiker";
-        public $displayName = "Spiker";
+        public int|string|null $displayName = "Spiker";
 		public $iconPath = "NexusSpiker.png";
 	    
         public string $animation = "trail";
@@ -4437,7 +4437,7 @@ class NexusSpiker extends Matter{
     class NexusUltralightRailgun extends Matter
     {
         public $name = "NexusUltralightRailgun";
-        public $displayName = "Ultralight Railgun";
+        public int|string|null $displayName = "Ultralight Railgun";
         public string $animation = "trail";
         public $iconPath = "NexusUltralightRailgun.png";
         public array $animationColor = array(250, 250, 190);
@@ -4468,7 +4468,7 @@ class NexusHeavyCoilgun extends Matter{
         public array $trailColor = array(226, 26, 20);
 
         public $name = "NexusHeavyCoilgun";
-        public $displayName = "Heavy Coilgun";
+        public int|string|null $displayName = "Heavy Coilgun";
 		public $iconPath = "NexusCoilgun.png";
 	    
         public string $animation = "trail";
@@ -4504,7 +4504,7 @@ class NexusCoilgun extends Matter{
         public array $trailColor = array(226, 26, 20);
 
         public $name = "NexusCoilgun";
-        public $displayName = "Coilgun";
+        public int|string|null $displayName = "Coilgun";
 		public $iconPath = "NexusCoilgun.png";
 	    
         public string $animation = "trail";
@@ -4537,7 +4537,7 @@ class NexusLightCoilgun extends Matter{
         public array $trailColor = array(226, 26, 20);
 
         public $name = "NexusLightCoilgun";
-        public $displayName = "Light Coilgun";
+        public int|string|null $displayName = "Light Coilgun";
 		public $iconPath = "NexusLightCoilgun.png";
 	    
         public string $animation = "trail";
@@ -4572,7 +4572,7 @@ class NexusDualSlugCannon extends Matter{
         public array $trailColor = array(11, 152, 155);
 
         public $name = "NexusDualSlugCannon";
-        public $displayName = "Dual Slug Cannon";
+        public int|string|null $displayName = "Dual Slug Cannon";
 		public $iconPath = "NexusDualSlugCannon.png";
 	    
         public string $animation = "trail";
@@ -4634,7 +4634,7 @@ class NexusMicroCannon extends Matter{
         public array $trailColor = array(11, 152, 155);
 
         public $name = "NexusMicroCannon";
-        public $displayName = "Micro Cannon";
+        public int|string|null $displayName = "Micro Cannon";
 		public $iconPath = "NexusMicroCannon.png";
 	    
         public string $animation = "trail";
@@ -4696,7 +4696,7 @@ class NexusMicroCannon extends Matter{
 class NexusFletchletteGun extends Pulse{
 
         public $name = "NexusFletchletteGun";
-        public $displayName = "Fletchlette Gun";
+        public int|string|null $displayName = "Fletchlette Gun";
         public $iconPath = "NexusFletchletteGun.png"; 		
         public string $animation = "trail";
         public int $trailLength = 12;
@@ -4733,7 +4733,7 @@ class NexusFletchletteGun extends Pulse{
 class NexusHeavyFletchletteGun extends Pulse{
 
         public $name = "NexusHeavyFletchletteGun";
-        public $displayName = "Heavy Fletchlette Gun";
+        public int|string|null $displayName = "Heavy Fletchlette Gun";
         public $iconPath = "NexusHeavyFletchletteGun.png"; 		
         public string $animation = "trail";
         public int $trailLength = 12;
@@ -4770,7 +4770,7 @@ class NexusImpactor extends Matter{
         public array $trailColor = array(226, 26, 20);
 
         public $name = "NexusImpactor";
-        public $displayName = "Impactor";
+        public int|string|null $displayName = "Impactor";
 		public $iconPath = "NexusImpactor.png";
 	    
         public string $animation = "trail";
@@ -4803,7 +4803,7 @@ class NexusImpactor extends Matter{
     class NexusLightGaussCannon extends MatterCannon
     {
         public $name = "NexusLightGaussCannon";
-        public $displayName = "Light Gauss Cannon";
+        public int|string|null $displayName = "Light Gauss Cannon";
 		public $iconPath = "NexusLightGaussCannon.png";
         public string $animation = "trail";
         public array $animationColor = array(250, 250, 190);
@@ -4834,7 +4834,7 @@ class NexusImpactor extends Matter{
 class NexusLightMatterGun extends Matter{
 
         public $name = "NexusLightMatterGun";
-        public $displayName = "Light Matter Gun";
+        public int|string|null $displayName = "Light Matter Gun";
         public $iconPath = "NexusLightMatterGun.png"; 		
         public string $animation = "trail";
         public int $trailLength = 12;
@@ -4866,7 +4866,7 @@ class NexusLightMatterGun extends Matter{
 class NexusMatterGun extends Matter{
 
         public $name = "NexusMatterGun";
-        public $displayName = "Matter Gun";
+        public int|string|null $displayName = "Matter Gun";
         public $iconPath = "NexusMatterGun.png"; 		
         public string $animation = "trail";
         public int $trailLength = 12;
@@ -4900,7 +4900,7 @@ class NexusMatterGun extends Matter{
 	/*custom Orieni fighter weapon*/
     class LightGatlingGun extends LinkedWeapon{
         public $name = "LightGatlingGun";
-        public $displayName = "Light Gatling Guns";
+        public int|string|null $displayName = "Light Gatling Guns";
 	    public $iconPath = 'pairedGatlingGun.png';
         public string $animation = "trail";
         public array $animationColor = array(250, 250, 190);
@@ -4997,7 +4997,7 @@ class NexusMatterGun extends Matter{
         public array $trailColor = array(190, 75, 20);
 
         public $name = "NexusLightAssaultCannon";
-        public $displayName = "Light Assault Cannon";
+        public int|string|null $displayName = "Light Assault Cannon";
 		public $iconPath = "NexusLightAssaultCannon.png";
 	    
         public string $animation = "trail";
@@ -5048,7 +5048,7 @@ class NexusMatterGun extends Matter{
         public array $trailColor = array(190, 75, 20);
 
         public $name = "NexusDefenseGun";
-        public $displayName = "Defense Gun";
+        public int|string|null $displayName = "Defense Gun";
 		public $iconPath = "NexusDefenseGun.png";
 	    
         public string $animation = "trail";
@@ -5175,7 +5175,7 @@ class NexusMatterGun extends Matter{
 class NexusLightAssaultCannonBattery extends Weapon{ 
 /*Dual mode weapon based off the EA Heavy Laser-Pulse Array code*/	
         public $name = "NexusLightAssaultCannonBattery";
-        public $displayName = "Light Assault Cannon Battery";
+        public int|string|null $displayName = "Light Assault Cannon Battery";
 	    public $iconPath = "NexusLightAssaultCannonBattery.png";
 	
 	//Unlike EA Heavy Laser-Pulse Array, the Light Assault Cannon is just
@@ -5265,7 +5265,7 @@ class NexusLightAssaultCannonBattery extends Weapon{
         public array $trailColor = array(190, 75, 20);
 
         public $name = "NexusAssaultCannon";
-        public $displayName = "Assault Cannon";
+        public int|string|null $displayName = "Assault Cannon";
 		public $iconPath = "NexusAssaultCannon.png";
 	    
         public string $animation = "trail";
@@ -5394,7 +5394,7 @@ class NexusLightAssaultCannonBattery extends Weapon{
 	class NexusAssaultCannonBattery extends NexusAssaultCannon {
 
         public $name = "NexusAssaultCannonBattery";
-        public $displayName = "Assault Cannon Battery";
+        public int|string|null $displayName = "Assault Cannon Battery";
 		public $iconPath = "NexusAssaultCannonBattery.png";
 
         public $loadingtime = 2;
@@ -5415,7 +5415,7 @@ class NexusLightAssaultCannonBattery extends Weapon{
         public array $trailColor = array(190, 75, 20);
 
         public $name = "NexusMedAssaultCannon";
-        public $displayName = "Medium Assault Cannon";
+        public int|string|null $displayName = "Medium Assault Cannon";
 		public $iconPath = "NexusMedAssaultCannon.png";
 	    
         public string $animation = "trail";
@@ -5460,7 +5460,7 @@ class NexusLightAssaultCannonBattery extends Weapon{
 class NexusHeavyAssaultCannon extends Weapon{ 
 /*Dual mode weapon based off the EA Heavy Laser-Pulse Array code*/	
         public $name = "NexusHeavyAssaultCannon";
-        public $displayName = "Heavy Assault Cannon";
+        public int|string|null $displayName = "Heavy Assault Cannon";
 	    public $iconPath = "NexusHeavyAssaultCannon.png";
 	
 	//Unlike EA Heavy Laser-Pulse Array, the Assault Cannon is just
@@ -5548,7 +5548,7 @@ class NexusHeavyAssaultCannon extends Weapon{
 class NexusHeavyAssaultCannonBattery extends Weapon{ 
 /*Dual mode weapon based off the EA Heavy Laser-Pulse Array code*/	
         public $name = "NexusHeavyAssaultCannonBattery";
-        public $displayName = "Heavy Assault Cannon Battery";
+        public int|string|null $displayName = "Heavy Assault Cannon Battery";
 	    public $iconPath = "NexusHeavyAssaultCannonBattery.png";
 	
 	//Unlike EA Heavy Laser-Pulse Array, the Assault Cannon is just
@@ -5647,7 +5647,7 @@ class NexusHeavyAssaultCannonBattery extends Weapon{
 
         public $name = "NexusSmallXrayLaser";
         public $iconPath = "EWLightLaserBeam.png";
-        public $displayName = "Small X-Ray Laser";
+        public int|string|null $displayName = "Small X-Ray Laser";
         public string $animation = "bolt";
         public array $animationColor = array(0, 150, 255);
         public $priority = 3;
@@ -5704,7 +5704,7 @@ class NexusHeavyAssaultCannonBattery extends Weapon{
         public array $trailColor = array(140, 210, 255);
 
         public $name = "NexusHeavyMaser";
-        public $displayName = "Heavy Maser";
+        public int|string|null $displayName = "Heavy Maser";
 		public $iconPath = "HeavyMaser.png";
 		
         public string $animation = "laser";
@@ -5769,7 +5769,7 @@ class NexusHeavyAssaultCannonBattery extends Weapon{
         public array $trailColor = array(140, 210, 255);
 
         public $name = "NexusLightMaser";
-        public $displayName = "Light Maser";
+        public int|string|null $displayName = "Light Maser";
 		public $iconPath = "LightMaser.png";
 		
         public string $animation = "laser";
@@ -5832,7 +5832,7 @@ class NexusHeavyAssaultCannonBattery extends Weapon{
 
     class NexusPointDefenseLaser extends Weapon{
         public $name = "NexusPointDefenseLaser";
-        public $displayName = "Point Defense Laser";
+        public int|string|null $displayName = "Point Defense Laser";
         public $iconPath = "NexusPointDefenseLaser.png"; 
         public array $animationColor = array(255, 30, 30);
         public string $animation = "bolt"; //a bolt, not beam
@@ -5873,7 +5873,7 @@ class NexusHeavyAssaultCannonBattery extends Weapon{
 
     class NexusTwinXRayLaser extends Weapon{
         public $name = "NexusTwinXRayLaser";
-        public $displayName = "Twin X-Ray Laser";
+        public int|string|null $displayName = "Twin X-Ray Laser";
         public $iconPath = "NexusTwinXRayLaser.png"; 
         public array $animationColor = array(0, 150, 255);
         public string $animation = "bolt"; //a bolt, not beam
@@ -5913,7 +5913,7 @@ class NexusHeavyAssaultCannonBattery extends Weapon{
 
     class NexusDualXRayLaser extends Weapon{
         public $name = "NexusDualXRayLaser";
-        public $displayName = "Dual X-Ray Laser";
+        public int|string|null $displayName = "Dual X-Ray Laser";
         public $iconPath = "NexusDualXRayLaser.png"; 
         public array $animationColor = array(0, 150, 255);
         public string $animation = "bolt"; //a bolt, not beam
@@ -5954,7 +5954,7 @@ class NexusHeavyAssaultCannonBattery extends Weapon{
 
     class NexusLightXRayLaser extends Weapon{
         public $name = "NexusLightXRayLaser";
-        public $displayName = "Light X-Ray Laser";
+        public int|string|null $displayName = "Light X-Ray Laser";
         public $iconPath = "NexusLightXRayLaser.png"; 
         public array $animationColor = array(0, 150, 255);
         public string $animation = "bolt"; //a bolt, not beam
@@ -5993,7 +5993,7 @@ class NexusHeavyAssaultCannonBattery extends Weapon{
 	
     class NexusXRayLaser extends Weapon{
         public $name = "NexusXRayLaser";
-        public $displayName = "X-Ray Laser";
+        public int|string|null $displayName = "X-Ray Laser";
         public $iconPath = "NexusXRayLaser.png"; 
         public array $animationColor = array(0, 150, 255);
         public string $animation = "bolt"; //a bolt, not beam
@@ -6032,7 +6032,7 @@ class NexusHeavyAssaultCannonBattery extends Weapon{
 
     class NexusHeavyXRayLaser extends Weapon{
         public $name = "NexusHeavyXRayLaser";
-        public $displayName = "Heavy X-Ray Laser";
+        public int|string|null $displayName = "Heavy X-Ray Laser";
         public $iconPath = "NexusHeavyXRayLaser.png"; 
         public array $animationColor = array(0, 150, 255);
         public string $animation = "bolt"; //a bolt, not beam
@@ -6072,7 +6072,7 @@ class NexusHeavyAssaultCannonBattery extends Weapon{
 
     class NexusLightChemicalLaser extends Laser{
         public $name = "NexusLightChemicalLaser";
-        public $displayName = "Light Chemical Laser";
+        public int|string|null $displayName = "Light Chemical Laser";
         public $iconPath = "NexusLightChemicalLaser.png"; 		
         public string $animation = "laser";
         public array $animationColor = array(220, 60, 120);
@@ -6101,7 +6101,7 @@ class NexusHeavyAssaultCannonBattery extends Weapon{
 	
 	class NexusMediumChemicalLaser extends Laser{
         public $name = "NexusMediumChemicalLaser";
-        public $displayName = "Medium Chemical Laser";
+        public int|string|null $displayName = "Medium Chemical Laser";
         public $iconPath = "NexusMediumChemicalLaser.png"; 		
         public string $animation = "laser";
         public array $animationColor = array(220, 60, 120);
@@ -6132,7 +6132,7 @@ class NexusHeavyAssaultCannonBattery extends Weapon{
 //fighter mounted variant//
 	class NexusMedChemicalLaserFtr extends Laser{
         public $name = "NexusMedChemicalLaserFtr";
-        public $displayName = "Medium Chemical Laser";
+        public int|string|null $displayName = "Medium Chemical Laser";
         public $iconPath = "NexusMediumChemicalLaser.png"; 		
         public string $animation = "laser";
         public array $animationColor = array(220, 60, 120);
@@ -6189,7 +6189,7 @@ class NexusHeavyAssaultCannonBattery extends Weapon{
 
     class NexusHeavyChemicalLaser extends Laser{
         public $name = "NexusHeavyChemicalLaser";
-        public $displayName = "Heavy Chemical Laser";
+        public int|string|null $displayName = "Heavy Chemical Laser";
         public $iconPath = "NexusHeavyChemicalLaser.png"; 		
         public string $animation = "laser";
         public array $animationColor = array(220, 60, 120);
@@ -6219,7 +6219,7 @@ class NexusHeavyAssaultCannonBattery extends Weapon{
     class NexusLightLaserCutter extends Laser{
      
         public $name = "NexusLightLaserCutter";
-        public $displayName = "Light Laser Cutter";  
+        public int|string|null $displayName = "Light Laser Cutter";  
 	    public $iconPath = "NexusLightLaserCutter.png";
 	    
         public string $animation = "laser";
@@ -6256,7 +6256,7 @@ class NexusHeavyAssaultCannonBattery extends Weapon{
     class NexusHeavyLaserCutter extends Laser{
      
         public $name = "NexusHeavyLaserCutter";
-        public $displayName = "Heavy Laser Cutter";  
+        public int|string|null $displayName = "Heavy Laser Cutter";  
 	    public $iconPath = "NexusHeavyLaserCutter.png";
 	    
         public string $animation = "laser";
@@ -6293,7 +6293,7 @@ class NexusHeavyAssaultCannonBattery extends Weapon{
 
     class NexusInterceptLaser extends Weapon{
         public $name = "NexusInterceptLaser";
-        public $displayName = "Intercept Laser";
+        public int|string|null $displayName = "Intercept Laser";
         public $iconPath = "NexusInterceptLaser.png"; 
         public array $animationColor = array(255, 30, 30);
         public string $animation = "bolt"; //a bolt, not beam
@@ -6332,7 +6332,7 @@ class NexusHeavyAssaultCannonBattery extends Weapon{
 
     class NexusDualInterceptLaser extends Weapon{
         public $name = "NexusDualInterceptLaser";
-        public $displayName = "Dual Intercept Laser";
+        public int|string|null $displayName = "Dual Intercept Laser";
         public $iconPath = "NexusDualInterceptLaser.png"; 
         public array $animationColor = array(255, 30, 30);
         public string $animation = "bolt"; //a bolt, not beam
@@ -6372,7 +6372,7 @@ class NexusHeavyAssaultCannonBattery extends Weapon{
 
     class NexusLargeDefenseLaser extends Laser{ 
         public $name = "NexusLargeDefenseLaser";
-        public $displayName = "Large Defense Laser";
+        public int|string|null $displayName = "Large Defense Laser";
         public string $animation = "laser";
         public int|float $animationExplosionScale = 0.1;
         public array $animationColor = array(255, 58, 31);
@@ -6431,7 +6431,7 @@ class NexusHeavyAssaultCannonBattery extends Weapon{
     class NexusLaserSpear extends LaserLance{
 
         public $name = "NexusLaserSpear";
-        public $displayName = "Laser Spear";
+        public int|string|null $displayName = "Laser Spear";
 	    public $iconPath = "NexusLaserSpear.png";
         public string $animation = "laser";
         public array $animationColor = array(64, 123, 168);
@@ -6470,7 +6470,7 @@ class NexusHeavyAssaultCannonBattery extends Weapon{
     class NexusHeavyLaserSpear extends LaserLance{
 
         public $name = "NexusHeavyLaserSpear";
-        public $displayName = "Heavy Laser Spear";
+        public int|string|null $displayName = "Heavy Laser Spear";
 	    public $iconPath = "NexusHeavyLaserSpear.png";
         public string $animation = "laser";
         public array $animationColor = array(64, 123, 168);
@@ -6510,7 +6510,7 @@ class NexusHeavyAssaultCannonBattery extends Weapon{
     class NexusIndustrialLaser extends Laser{
      
         public $name = "NexusIndustrialLaser";
-        public $displayName = "Industrial Laser";  
+        public int|string|null $displayName = "Industrial Laser";  
 	    public $iconPath = "NexusIndustrialLaser.png";
 	    
         public string $animation = "laser";
@@ -6548,7 +6548,7 @@ class NexusHeavyAssaultCannonBattery extends Weapon{
     class NexusLightIndustrialLaser extends Laser{
      
         public $name = "NexusLightIndustrialLaser";
-        public $displayName = "Light Industrial Laser";  
+        public int|string|null $displayName = "Light Industrial Laser";  
 	    public $iconPath = "NexusLightIndustrialLaser.png";
 	    
         public string $animation = "laser";
@@ -6594,7 +6594,7 @@ class NexusHeavyAssaultCannonBattery extends Weapon{
 
 class NexusLightMagGun extends Plasma{
 	public $name = "NexusLightMagGun";
-	public $displayName = "Light Mag Gun";
+	public int|string|null $displayName = "Light Mag Gun";
 	public string $animation = "bolt";
 	public array $animationColor = array(255, 105, 0);
 
@@ -6630,7 +6630,7 @@ class NexusLightMagGun extends Plasma{
 
 class NexusLightPlasmaGun extends Plasma{
     	public $name = "NexusLightPlasmaGun";
-        public $displayName = "Light Plasma Gun";
+        public int|string|null $displayName = "Light Plasma Gun";
 		public $iconPath = "NexusLightPlasmaaGun.png";
         public string $animation = "trail";
         public array $animationColor = array(75, 250, 90);
@@ -6668,7 +6668,7 @@ class NexusLightPlasmaGun extends Plasma{
 
 class NexusMediumPlasmaGun extends Plasma{
     	public $name = "NexusMediumPlasmaGun";
-        public $displayName = "Medium Plasma Gun";
+        public int|string|null $displayName = "Medium Plasma Gun";
 		public $iconPath = "NexusLightPlasmaaGun.png";
         public string $animation = "trail";
         public array $animationColor = array(75, 250, 90);
@@ -6707,7 +6707,7 @@ class NexusMediumPlasmaGun extends Plasma{
 
 class NexusHeavyPlasmaGun extends Plasma{
     	public $name = "NexusHeavyPlasmaGun";
-        public $displayName = "Heavy Plasma Gun";
+        public int|string|null $displayName = "Heavy Plasma Gun";
 		public $iconPath = "NexusHeavyPlasmaaGun.png";
         public string $animation = "trail";
         public array $animationColor = array(75, 250, 90);
@@ -6747,7 +6747,7 @@ class NexusHeavyPlasmaGun extends Plasma{
 
 class NexusChargedPlasmaGun extends Plasma{
     	public $name = "NexusChargedPlasmaGun";
-        public $displayName = "Charged Plasma Gun";
+        public int|string|null $displayName = "Charged Plasma Gun";
 		public $iconPath = "NexusChargedPlasmaGun.png";
 		
     	public array $trailColor = array(75, 250, 90);
@@ -6908,7 +6908,7 @@ class NexusChargedPlasmaGun extends Plasma{
 
 class NexusHeavyChargedPlasmaGun extends Plasma{
     	public $name = "NexusHeavyChargedPlasmaGun";
-        public $displayName = "Heavy Charged Plasma Gun";
+        public int|string|null $displayName = "Heavy Charged Plasma Gun";
 		public $iconPath = "NexusHeavyChargedPlasmaGun.png";
 		
     	public array $trailColor = array(75, 250, 90);
@@ -7068,7 +7068,7 @@ class NexusHeavyChargedPlasmaGun extends Plasma{
 
     class NexusEarlyPlasmaWave extends Torpedo{
         public $name = "NexusEarlyPlasmaWave";
-        public $displayName = "Early Plasma Wave";
+        public int|string|null $displayName = "Early Plasma Wave";
         public $iconPath = "plasmaWaveTorpedo.png";
         public $range = 20;
         public $loadingtime = 3;
@@ -7123,7 +7123,7 @@ class NexusHeavyChargedPlasmaGun extends Plasma{
     class NexusRangedEarlyPlasmaWave extends Torpedo{
 		// for bases and OSATs
         public $name = "NexusRangedEarlyPlasmaWave";
-        public $displayName = "Ranged Early Plasma Wave";
+        public int|string|null $displayName = "Ranged Early Plasma Wave";
         public $iconPath = "plasmaWaveTorpedo.png";
         public $range = 40;
         public $loadingtime = 3;
@@ -7176,7 +7176,7 @@ class NexusHeavyChargedPlasmaGun extends Plasma{
 
     class NexusRangedPlasmaWave extends Torpedo{
         public $name = "NexusRangedPlasmaWave";
-        public $displayName = "Ranged Plasma Wave";
+        public int|string|null $displayName = "Ranged Plasma Wave";
         public $iconPath = "plasmaWaveTorpedo.png";
         public $range = 60;
         public $loadingtime = 3;
@@ -7228,7 +7228,7 @@ class NexusHeavyChargedPlasmaGun extends Plasma{
 
 class NexusHeavyEnhPlasma extends Plasma{
 	public $name = "NexusHeavyEnhPlasma";
-	public $displayName = "Heavy Enhanced Plasma";
+	public int|string|null $displayName = "Heavy Enhanced Plasma";
 	public $iconPath = "NexusHeavyEnhPlasma.png";
 	public $priority = 6;
 	
@@ -7285,7 +7285,7 @@ class NexusHeavyEnhPlasma extends Plasma{
 
 class NexusMedEnhPlasma extends Plasma{
 	public $name = "NexusMedEnhPlasma";
-	public $displayName = "Medium Enhanced Plasma";
+	public int|string|null $displayName = "Medium Enhanced Plasma";
 	public $iconPath = "NexusMediumEnhPlasma.png";
 	public $priority = 5;
 	
@@ -7342,7 +7342,7 @@ class NexusMedEnhPlasma extends Plasma{
 
 class NexusLightEnhPlasma extends Plasma{
 	public $name = "NexusLightEnhPlasma";
-	public $displayName = "Light Enhanced Plasma";
+	public int|string|null $displayName = "Light Enhanced Plasma";
 	public $iconPath = "NexusLightEnhPlasma.png";
 	public $priority = 4;
 	
@@ -7398,7 +7398,7 @@ class NexusLightEnhPlasma extends Plasma{
 
 class NexusLtEnhPlasmaFtr extends LinkedWeapon{
 	public $name = "NexusLtEnhPlasmaFtr";
-	public $displayName = "Light Enhanced Plasma";
+	public int|string|null $displayName = "Light Enhanced Plasma";
 	public $iconPath = "lightPlasmalinked.png";
     public array $animationColor = array(75, 250, 90); //needed as this doesn't inherit from Plasma...
 
@@ -7472,7 +7472,7 @@ class NexusIonBeam extends Raking{
     public array $trailColor = array(30, 170, 255);
 
     public $name = "NexusIonBeam";
-    public $displayName = "Ion Beam";
+    public int|string|null $displayName = "Ion Beam";
     //public $animation = "trail";
 	public $iconPath = "NexusIonBeam.png";
     public string $animation = "laser"; //more fitting for Raking, and faster at long range
@@ -7511,7 +7511,7 @@ class NexusIonBeam extends Raking{
 
     class NexusIonGun extends Weapon{
         public $name = "NexusIonGun";
-        public $displayName = "Ion Gun";
+        public int|string|null $displayName = "Ion Gun";
         public $iconPath = "NexusIonGun.png";
         
         public string $animation = "trail";
@@ -7546,7 +7546,7 @@ class NexusIonBeam extends Raking{
 
     class NexusTwinIonGun extends Weapon{
         public $name = "NexusTwinIonGun";
-        public $displayName = "Twin Ion Gun";
+        public int|string|null $displayName = "Twin Ion Gun";
         public $iconPath = "dualIonBolter.png";
         
         public string $animation = "trail";
@@ -7586,7 +7586,7 @@ class NexusIonBeam extends Raking{
 
 class NexusLightIonGun extends LinkedWeapon {
         public $name = "NexusLightIonGun";
-        public $displayName = "Light Ion Gun";
+        public int|string|null $displayName = "Light Ion Gun";
 		public array $animationColor = array(127, 0, 255); 
 	
         public $intercept = 2; 
@@ -7630,7 +7630,7 @@ class NexusLightIonGun extends LinkedWeapon {
 
     class NexusIonBolter extends Weapon{
         public $name = "NexusIonBolter";
-        public $displayName = "Ion Bolter";
+        public int|string|null $displayName = "Ion Bolter";
         public $iconPath = "NexusIonBolter.png";
         
         public string $animation = "trail";
@@ -7672,7 +7672,7 @@ class NexusLightIonGun extends LinkedWeapon {
 
 class NexusLightIonBolter extends LinkedWeapon {
         public $name = "NexusLightIonBolter";
-        public $displayName = "Light Ion Bolter";
+        public int|string|null $displayName = "Light Ion Bolter";
 		public array $animationColor = array(127, 0, 255); 
 	
         public $intercept = 2; 
@@ -7725,7 +7725,7 @@ class NexusLightIonBolter extends LinkedWeapon {
 
 class NexusLightBurstBeam extends Weapon{
 	public $name = "NexusLightBurstBeam";
-	public $displayName = "Light Burst Beam";
+	public int|string|null $displayName = "Light Burst Beam";
 	public $iconPath = "NexusLightBurstBeam.png";	
 	public string $animation = "laser";
 	public array $animationColor = array(158, 240, 255);
@@ -7851,7 +7851,7 @@ class NexusLightBurstBeam extends Weapon{
         public array $trailColor = array(30, 170, 255);
 
         public $name = "NexusLightChargeCannon";
-        public $displayName = "Light Charge Cannon";
+        public int|string|null $displayName = "Light Charge Cannon";
 		public $iconPath = "NexusLightChargeCannon.png";
 		public string $animation = "bolt";
         public array $animationColor = array(255, 250, 230);
@@ -7918,7 +7918,7 @@ class NexusLightBurstBeam extends Weapon{
         public array $trailColor = array(30, 170, 255);
 
         public $name = "NexusChargeCannon";
-        public $displayName = "Charge Cannon";
+        public int|string|null $displayName = "Charge Cannon";
 		public $iconPath = "NexusChargeCannon.png";
 		public string $animation = "bolt";
         public array $animationColor = array(255, 250, 230);
@@ -7996,7 +7996,7 @@ class NexusLightBurstBeam extends Weapon{
 class NexusSwarmTorpedo extends Pulse{
 
         public $name = "NexusSwarmTorpedo";
-        public $displayName = "Swarm Torpedo";
+        public int|string|null $displayName = "Swarm Torpedo";
 		public $iconPath = "NexusSwarmTorpedo.png";
         public bool $useOEW = true; //torpedo
         public bool $ballistic = true; //missile
@@ -8051,7 +8051,7 @@ class NexusSwarmTorpedo extends Pulse{
 class NexusRangedSwarmTorpedo extends Pulse{
 
         public $name = "NexusRangedSwarmTorpedo";
-        public $displayName = "Ranged Swarm Torpedo";
+        public int|string|null $displayName = "Ranged Swarm Torpedo";
 		public $iconPath = "NexusSwarmTorpedo.png";
         public bool $useOEW = true; //torpedo
         public bool $ballistic = true; //missile
@@ -8106,7 +8106,7 @@ class NexusRangedSwarmTorpedo extends Pulse{
 class NexusHeavySwarmTorpedo extends Pulse{
 
         public $name = "NexusHeavySwarmTorpedo";
-        public $displayName = "Heavy Swarm Torpedo";
+        public int|string|null $displayName = "Heavy Swarm Torpedo";
 		public $iconPath = "NexusHeavySwarmTorpedo.png";
         public bool $useOEW = true; //torpedo
         public bool $ballistic = true; //missile
@@ -8160,7 +8160,7 @@ class NexusHeavySwarmTorpedo extends Pulse{
 class NexusDefensePulsar extends Pulse{
 
         public $name = "NexusDefensePulsar";
-        public $displayName = "Defense Pulsar";
+        public int|string|null $displayName = "Defense Pulsar";
 		public $iconPath = "NexusDefensePulsar.png";
 		
         public string $animation = "trail";
@@ -8201,7 +8201,7 @@ class NexusDefensePulsar extends Pulse{
 
 class NexusWaterCaster extends Weapon implements DefensiveSystem{        
         public $name = "NexusWaterCaster";
-        public $displayName = "Water Caster";
+        public int|string|null $displayName = "Water Caster";
 		public $iconPath = "NexusWaterCaster.png";
  	    public string $animation = "ball";
         public int|float $animationExplosionScale = 0.5;
@@ -8499,7 +8499,7 @@ public function getDefensiveDamageMod($target, $shooter, $pos, $turn, $weapon){
 class NexusLightRadCannon extends Weapon{
     /*Radiation Cannon - Cascor weapon (with LOTS of specials; essentially it's all special, with no base damage effect whatsover*/
 	public $name = "NexusLightRadCannon";
-	public $displayName = "Light Rad Cannon";
+	public int|string|null $displayName = "Light Rad Cannon";
 	public $iconPath = "LightRadCannon.png";
 	
 	public string $animation = "bolt";//behaves like a bolt
@@ -8658,7 +8658,7 @@ class NexusLightRadCannon extends Weapon{
 //        public $trailColor = array(30, 170, 255);
 
         public $name = "LightParticleBeamFtr";
-        public $displayName = "Light Particle Beam";
+        public int|string|null $displayName = "Light Particle Beam";
 		public $iconPath = "lightParticleBeamShip.png";
 	    
         public string $animation = "beam";
@@ -8692,7 +8692,7 @@ class NexusLightRadCannon extends Weapon{
 //        public $trailColor = array(30, 170, 255);
 
         public $name = "HvyParticleGunFtr";
-        public $displayName = "Heavy Particle Gun";
+        public int|string|null $displayName = "Heavy Particle Gun";
 		public $iconPath = "lightParticleBeamShip.png";
 	    
         public string $animation = "beam";
@@ -8727,7 +8727,7 @@ class NexusLightRadCannon extends Weapon{
 //        public $trailColor = array(30, 170, 255);
 
         public $name = "NexusParticleGridFtr";
-        public $displayName = "Particle Grid";
+        public int|string|null $displayName = "Particle Grid";
 		public $iconPath = "NexusParticleGrid.png";
 	    
         public string $animation = "beam";
@@ -8761,7 +8761,7 @@ class NexusLightRadCannon extends Weapon{
 //        public $trailColor = array(30, 170, 255);
 
         public $name = "StdParticleBeamFtr";
-        public $displayName = "Standard Particle Beam";
+        public int|string|null $displayName = "Standard Particle Beam";
 		public $iconPath = "stdParticleBeam.png";
 	    
         public string $animation = "bolt";
@@ -8795,7 +8795,7 @@ class NexusLightRadCannon extends Weapon{
 //        public $trailColor = array(30, 170, 255);
 
         public $name = "TwinArrayFtr";
-        public $displayName = "Twin Array";
+        public int|string|null $displayName = "Twin Array";
 		public $iconPath = "twinArray.png";
 	    
         public string $animation = "bolt";
@@ -8840,7 +8840,7 @@ class NexusLightRadCannon extends Weapon{
 //        public $trailColor = array(30, 170, 255);
 
         public $name = "NexusLightDefenseGun";
-        public $displayName = "Light Defense Gun";
+        public int|string|null $displayName = "Light Defense Gun";
 		public $iconPath = "NexusLightDefenseGunSingle.png";
 	    
         public string $animation = "trail";
@@ -8912,7 +8912,7 @@ class NexusLightRadCannon extends Weapon{
 /*fighter-mounted variant*/
 class LtPlasmaCannonFtr extends LinkedWeapon{
 		public $name = "LtPlasmaCannonFtr";
-		public $displayName = "Light Plasma Cannon";
+		public int|string|null $displayName = "Light Plasma Cannon";
 		public $iconPath = "lightPlasma.png";
 		public array $animationColor = array(75, 250, 90); //...it's not inheriting from Plasma, so needs to have proper color declared
 
@@ -8950,7 +8950,7 @@ class LtPlasmaCannonFtr extends LinkedWeapon{
 class MedPlasmaCannonFtr extends LinkedWeapon{
 	/*dedicated anti-ship weapon for mines*/
         public $name = "MedPlasmaCannonFtr";
-        public $displayName = "Medium Plasma Cannon";
+        public int|string|null $displayName = "Medium Plasma Cannon";
 	public $iconPath = "mediumPlasma.png";
     public array $animationColor = array(75, 250, 90); //...it's not inheriting from Plasma, so needs to have proper color declared
 	/*
@@ -9005,7 +9005,7 @@ class MatterCannonFtr extends Matter {
     /*NOT done as linked weapon!*/
     /*limited ammo*/
         public $name = "MatterCannonFtr";
-        public $displayName = "Matter Cannon";
+        public int|string|null $displayName = "Matter Cannon";
 		public $iconPath = "matterCannon.png";
         public string $animation = "bolt";
         public array $animationColor = array(250, 250, 190);
@@ -9038,7 +9038,7 @@ class MCFtr8 extends MatterCannonFtr {
 class BattleLaserFtr extends BattleLaser {
 	
 	public $name = "BattleLaserFtr";
-	public $displayName = "Battle Laser";
+	public int|string|null $displayName = "Battle Laser";
 	public $iconPath = "battleLaser.png";
     public string $animation = "laser";
     public array $animationColor = array(255, 58, 31);
@@ -9064,7 +9064,7 @@ class BattleLaserFtr extends BattleLaser {
         public array $trailColor = array(30, 170, 255);
 
         public $name = "GatlingGunFtr";
-        public $displayName = "Gatling Gun"; //it's not 'paired' in any way, except being usually mounted twin linked - like most fighter weapons...
+        public int|string|null $displayName = "Gatling Gun"; //it's not 'paired' in any way, except being usually mounted twin linked - like most fighter weapons...
         public $iconPath = "pairedParticleGun.png";
         public string $animation = "trail";
         public array $animationColor = array(30, 170, 255);
@@ -9154,7 +9154,7 @@ class BattleLaserFtr extends BattleLaser {
 
     class NexusRailgunAccelerator extends Matter{
 		public $name = "NexusRailgunAccelerator";
-        public $displayName = "Railgun Accelerator";
+        public int|string|null $displayName = "Railgun Accelerator";
 		public $iconPath = "NexusRGAccelerator.png";
         
         public $loadingtime = 1;
@@ -9243,7 +9243,7 @@ class BattleLaserFtr extends BattleLaser {
 
 class NexusSandCaster extends Weapon{ 
     public $name = "NexusSandCaster";
-    public $displayName = "Sand Caster";
+    public int|string|null $displayName = "Sand Caster";
 	public  $iconPath = "FlakCannon.png";
 
 	public string $animation = "bolt";
@@ -9466,7 +9466,7 @@ class NexusSandCaster extends Weapon{
 class AmmoMag extends Weapon {
 
     public $name = "AmmoMag";
-    public $displayName = "Ammo Magazine";
+    public int|string|null $displayName = "Ammo Magazine";
     public $iconPath = "AmmoMagazine.png";
 
     public $fireControl = array(null, null, null); // this is a weapon in name only, it cannot actually fire!
@@ -9551,7 +9551,7 @@ class NexusTestBlaster extends Weapon{
         public array $trailColor = array(30, 170, 255);
 
         public $name = "NexusTestBlaster";
-        public $displayName = "Test Blaster";
+        public int|string|null $displayName = "Test Blaster";
 		public $iconPath = "NexusParticleBolt.png";
 	    
         public string $animation = "bolt";
@@ -9625,7 +9625,7 @@ class Enveloper extends Weapon{
     /*Testing the creation of an enveloping weapon that does not damage the primary section.*/
 	/*Using the Ipsha Resonance Generator as the template*/
 	public $name = "Enveloper";
-	public $displayName = "Enveloper";
+	public int|string|null $displayName = "Enveloper";
 	public $iconPath = "ResonanceGenerator.png";
 	
 	public string $animation = "laser"; //described as beam in nature, standard damage is resonance effect and not direct
@@ -9701,7 +9701,7 @@ class Enveloper extends Weapon{
 
 class MultiDefenseLauncher extends Weapon {
 	public $name = "MultiDefenseLauncher";
-    public $displayName = "ToBeSetInConstructor";
+    public int|string|null $displayName = "ToBeSetInConstructor";
     public bool $useOEW = false;
     public bool $ballistic = true;
     public string $animation = "trail";
@@ -9964,7 +9964,7 @@ class TestGun1 extends Weapon{
         public array $trailColor = array(30, 170, 255);
 
         public $name = "NexusImprovedParticleBeam";
-        public $displayName = "Improved Particle Beam";
+        public int|string|null $displayName = "Improved Particle Beam";
 		public $iconPath = "NexusImprovedParticleBeam.png";
 	    
         public string $animation = "beam";

@@ -184,7 +184,7 @@ class MissileLauncher extends Weapon{
 
 class SMissileRack extends MissileLauncher{
     public $name = "sMissileRack";
-    public $displayName = "Class-S Missile Rack";
+    public int|string|null $displayName = "Class-S Missile Rack";
     public $range = 20;
     public int $distanceRange = 60;
     public $loadingtime = 2;
@@ -203,7 +203,7 @@ class SMissileRack extends MissileLauncher{
 
 class RMissileRack extends MissileLauncher{
     public $name = "rMissileRack";
-    public $displayName = "Class-R Missile Rack";
+    public int|string|null $displayName = "Class-R Missile Rack";
     public $range = 20;
     public int $distanceRange = 60;
     public $loadingtime = 1;
@@ -224,7 +224,7 @@ class RMissileRack extends MissileLauncher{
 class SoMissileRack extends MissileLauncher
 {
     public $name = "soMissileRack";
-    public $displayName = "Class-SO Missile Rack";
+    public int|string|null $displayName = "Class-SO Missile Rack";
     public $range = 20;
     public int $distanceRange = 60;
     public $loadingtime = 2;
@@ -243,7 +243,7 @@ class SoMissileRack extends MissileLauncher
 class LMissileRack extends MissileLauncher
 {
     public $name = "lMissileRack";
-    public $displayName = "Class-L Missile Rack";
+    public int|string|null $displayName = "Class-L Missile Rack";
     public $range = 30;
     public int $distanceRange = 70;
     public $loadingtime = 2;
@@ -265,7 +265,7 @@ class LMissileRack extends MissileLauncher
 class LHMissileRack extends MissileLauncher
 {
     public $name = "lHMissileRack";
-    public $displayName = "Class-LH Missile Rack";
+    public int|string|null $displayName = "Class-LH Missile Rack";
     public $range = 30;
     public int $distanceRange = 70;
     public $loadingtime = 1;
@@ -289,7 +289,7 @@ class LHMissileRack extends MissileLauncher
 class BMissileRack extends MissileLauncher {
 
     public $name = "bMissileRack";
-    public $displayName = "Class-B Missile Rack";
+    public int|string|null $displayName = "Class-B Missile Rack";
     public $range = 20;
     public int $distanceRange = 60;
     public $loadingtime = 1;
@@ -313,7 +313,7 @@ class BMissileRack extends MissileLauncher {
 
 class AMissileRack extends MissileLauncher{
     public $name = "aMissileRack";
-    public $displayName = "Class-A Missile Rack";
+    public int|string|null $displayName = "Class-A Missile Rack";
     public $range = 15;
 	public int|float $rangeMod = -5;
     public int $distanceRange = 45;
@@ -337,7 +337,7 @@ class AMissileRack extends MissileLauncher{
 class BombRack extends MissileLauncher
 {
     public $name = "BombRack";
-    public $displayName = "Bomb Rack";
+    public int|string|null $displayName = "Bomb Rack";
     public $range = 20;
     public int $distanceRange = 60;
     public $loadingtime = 2;
@@ -360,7 +360,7 @@ class BombRack extends MissileLauncher
 class FighterMissileRack extends MissileLauncher
 {
     public $name = "FighterMissileRack";
-    public $displayName = "Fighter Missile Rack";
+    public int|string|null $displayName = "Fighter Missile Rack";
     public $loadingtime = 1;
     public $iconPath = "fighterMissile.png";
     public int|float $rangeMod = 0;
@@ -466,7 +466,7 @@ class FighterMissileRack extends MissileLauncher
     }    
     
     /*here: copy missile data to launcher itself!*/
-    public function changeFiringMode(int|string $newMode): void{ //change parameters with mode change
+    public function changeFiringMode(int|string|null $newMode): void{ //change parameters with mode change
         parent::changeFiringMode($newMode);
         if(isset($this->missileArray[$newMode])){  //it might not be set in the beginning!
             $ammo = $this->missileArray[$newMode];
@@ -575,7 +575,7 @@ class FighterMissileRack extends MissileLauncher
 class FighterTorpedoLauncher extends FighterMissileRack
 {
     public $name = "FighterTorpedoLauncher";
-    public $displayName = "Fighter Torpedo Launcher";
+    public int|string|null $displayName = "Fighter Torpedo Launcher";
     public $loadingtime = 1;
     public $iconPath = "fighterTorpedo.png";
     public int|float $rangeMod = 0;
@@ -612,7 +612,7 @@ class FighterTorpedoLauncher extends FighterMissileRack
 class ReloadRack extends Weapon //ShipSystem
 {
     public $name = "ReloadRack";
-    public $displayName = "Reload Rack";
+    public int|string|null $displayName = "Reload Rack";
     public $iconPath = "missileReload.png";
 	
     public $fireControl = array(null, null, null); // this is a weapon in name only, it cannot actually fire!
@@ -698,7 +698,7 @@ skip -L but double that when mounted on a base, dues to Stable rule... so class-
 */
 class MultiMissileLauncher extends Weapon{
 	public $name = "multiMissileLauncher";
-        public $displayName = "ToBeSetInConstructor";
+        public int|string|null $displayName = "ToBeSetInConstructor";
     public bool $useOEW = false;
     public bool $ballistic = true;
     public string $animation = "trail";
@@ -950,7 +950,7 @@ pricing proposal: standard launchers + 25/launcher, long range +10, rapid fire d
 */
 class MultiBombRack extends Weapon{
 	public $name = "multiBombRack";
-        public $displayName = "Bomb Rack";
+        public int|string|null $displayName = "Bomb Rack";
     public bool $useOEW = false;
     public bool $ballistic = true;
     public string $animation = "trail";
@@ -1129,7 +1129,7 @@ class MultiBombRack extends Weapon{
 */
 class AmmoMissileRackS extends Weapon{
 	public $name = "ammoMissileRackS";
-        public $displayName = "Class-S Missile Rack";
+        public int|string|null $displayName = "Class-S Missile Rack";
     public $iconPath = "missile1.png";    
 		
 	public bool $checkAmmoMagazine = true;
@@ -2112,7 +2112,7 @@ class AmmoMissileRackS extends Weapon{
 */
 class AmmoMissileRackL extends AmmoMissileRackS{
 	public $name = "ammoMissileRackL";
-        public $displayName = "Class-L Missile Rack";
+        public int|string|null $displayName = "Class-L Missile Rack";
     public $iconPath = "missile1.png";    
 	
     public $range = 30;
@@ -2145,7 +2145,7 @@ class AmmoMissileRackL extends AmmoMissileRackS{
 */
 class AmmoMissileRackLH extends AmmoMissileRackS{
 	public $name = "ammoMissileRackLH";
-        public $displayName = "Class-LH Missile Rack";
+        public int|string|null $displayName = "Class-LH Missile Rack";
     public $iconPath = "missile2.png";    
 	
     public $range = 30;
@@ -2177,7 +2177,7 @@ class AmmoMissileRackLH extends AmmoMissileRackS{
 */
 class AmmoMissileRackB extends AmmoMissileRackS{
 	public $name = "ammoMissileRackB";
-        public $displayName = "Class-B Missile Rack";
+        public int|string|null $displayName = "Class-B Missile Rack";
     public $iconPath = "missile3.png";    
 	
     public $range = 30;
@@ -2209,7 +2209,7 @@ class AmmoMissileRackB extends AmmoMissileRackS{
 */
 class AmmoMissileRackR extends AmmoMissileRackS{
 	public $name = "ammoMissileRackR";
-        public $displayName = "Class-R Missile Rack";
+        public int|string|null $displayName = "Class-R Missile Rack";
     public $iconPath = "missile2.png";    
 	
     public $range = 20;
@@ -2242,7 +2242,7 @@ class AmmoMissileRackR extends AmmoMissileRackS{
 */
 class AmmoMissileRackSO extends AmmoMissileRackS{
 	public $name = "ammoMissileRackSO";
-        public $displayName = "Class-SO Missile Rack";
+        public int|string|null $displayName = "Class-SO Missile Rack";
     public $iconPath = "missile1.png";    
 	
     public $range = 20;
@@ -2273,7 +2273,7 @@ class AmmoMissileRackSO extends AmmoMissileRackS{
 */
 class AmmoMissileRackO extends AmmoMissileRackS{
 	public $name = "ammoMissileRackO";
-        public $displayName = "Class-O Missile Rack";
+        public int|string|null $displayName = "Class-O Missile Rack";
     public $iconPath = "missile1.png";    
 	
     public $range = 20;
@@ -2306,7 +2306,7 @@ class AmmoMissileRackO extends AmmoMissileRackS{
 */
 class AmmoMissileRackA extends AmmoMissileRackS{
 	public $name = "ammoMissileRackA";
-        public $displayName = "Class-A Missile Rack";
+        public int|string|null $displayName = "Class-A Missile Rack";
     public $iconPath = "missile2.png";    
 	
     public $range = 20; //antifighter missile itself will reduce it - this way the same missile fits all racks
@@ -2343,7 +2343,7 @@ class AmmoMissileRackA extends AmmoMissileRackS{
 //Class-D Missile Rack - holds 20 missiles (only carries Interceptor (I - default), chaff (C), and anti-fighter (A) missiles)
 class AmmoMissileRackD extends AmmoMissileRackS{
 	public $name = "AmmoMissileRackD";
-    public $displayName = "Class-D Missile Rack";
+    public int|string|null $displayName = "Class-D Missile Rack";
     public $iconPath = "ClassDMissileRack.png";    
 
     public $range = 20; //antifighter missile itself will reduce it - this way the same missile fits all racks
@@ -2403,7 +2403,7 @@ class AmmoMissileRackD extends AmmoMissileRackS{
 */
 class AmmoMissileRackG extends AmmoMissileRackS{
 	public $name = "ammoMissileRackG";
-    public $displayName = "Guided Missile Rack";
+    public int|string|null $displayName = "Guided Missile Rack";
     public $iconPath = "missile1.png";    
 
     public $range = 25;
@@ -2435,7 +2435,7 @@ class AmmoMissileRackG extends AmmoMissileRackS{
 
 class AmmoMissileRackTriad extends AmmoMissileRackS {
     public $name = "AmmoMissileRackTriad";
-    public $displayName = "Triad Missile Rack";
+    public int|string|null $displayName = "Triad Missile Rack";
     public $iconPath = "TriadMissileRack.png";
 
 	public int $factionAge = 3;//Ancient weapon, which sometimes has consequences!
@@ -2505,7 +2505,7 @@ class AmmoMissileRackTriad extends AmmoMissileRackS {
         $this->powerReqArray[$nextMode]                   = 6; // for display purposes only
     }
 
-    public function changeFiringMode(int|string $newMode): void {
+    public function changeFiringMode(int|string|null $newMode): void {
         parent::changeFiringMode($newMode);
         if ($this->boostModeIndex !== null && $newMode == $this->boostModeIndex) {
             $this->powerReq = 6;
@@ -2575,7 +2575,7 @@ class AmmoMissileRackTriad extends AmmoMissileRackS {
 */
 class AmmoBombRack extends AmmoMissileRackS{
 	public $name = "ammoBombRack";
-        public $displayName = "Bomb Rack";
+        public int|string|null $displayName = "Bomb Rack";
     public $iconPath = "bombRack.png";    
 	
     public $range = 20;
@@ -2616,7 +2616,7 @@ class AmmoBombRack extends AmmoMissileRackS{
 */
 class AmmoFighterRack extends AmmoMissileRackS{
 	public $name = "ammoFighterRack";
-        public $displayName = "Missile";
+        public int|string|null $displayName = "Missile";
     public $iconPath = "fighterMissile.png";
 	
     public $range = 10;
@@ -2655,7 +2655,7 @@ class AmmoFighterRack extends AmmoMissileRackS{
 
 class AmmoMissileRackF extends AmmoMissileRackS {
 		public $name = "AmmoMissileRackF";
-        public $displayName = "Class-F Missile Rack";
+        public int|string|null $displayName = "Class-F Missile Rack";
         public $iconPath = "ClassFMissileRack.png";
 
 	    public $range = 35;
@@ -2878,7 +2878,7 @@ class AmmoMissileRackF extends AmmoMissileRackS {
 
 class BallisticMineLauncher extends AmmoMissileRackS{
 	public $name = "BallisticMineLauncher";
-    public $displayName = "Ballistic Mine Launcher";
+    public int|string|null $displayName = "Ballistic Mine Launcher";
     public $iconPath = "BallisticMineLauncher.png";
 
     // Ship classes that this weapon can dynamically spawn mid-game.
@@ -3262,7 +3262,7 @@ class BallisticMineLauncher extends AmmoMissileRackS{
 
 class AbbaiMineLauncher extends BallisticMineLauncher{
 	public $name = "AbbaiMineLauncher";
-    public $displayName = "Mine Launcher";
+    public int|string|null $displayName = "Mine Launcher";
     public $iconPath = "AbbaiMineLauncher.png";
 
     // Overrides parent — Abbai launcher spawns its own mine types.

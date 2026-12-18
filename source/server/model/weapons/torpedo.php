@@ -44,7 +44,7 @@
     class IonTorpedo extends Torpedo{
     
         public $name = "ionTorpedo";
-        public $displayName = "Ion Torpedo";
+        public int|string|null $displayName = "Ion Torpedo";
         public $range = 50;
         public $loadingtime = 2;
         
@@ -79,7 +79,7 @@
     class BallisticTorpedo extends Torpedo{
     
         public $name = "ballisticTorpedo";
-        public $displayName = "Ballistic Torpedo";
+        public int|string|null $displayName = "Ballistic Torpedo";
         public $range = 25;
         public $loadingtime = 1;
         public $shots = 6;
@@ -281,7 +281,7 @@
 		}
 	
 	        
-        public function onConstructed(int|string|BaseShip $ship, int|string $turn, int|TacGamedata $phase): void{
+        public function onConstructed(int|string|BaseShip|null $ship, int|string|null $turn, int|TacGamedata $phase): void{
             parent::onConstructed($ship, $turn, $phase);
             $this->shots = $this->turnsloaded;
         }        
@@ -305,7 +305,7 @@
  class PhasedGraviticTorpedo extends BallisticTorpedo{
     
         public $name = "phasedGraviticTorpedo";
-        public $displayName = "Phased Gravitic Torpedo";
+        public int|string|null $displayName = "Phased Gravitic Torpedo";
         public $range = 50;
         public $loadingtime = 1;
         public $shots = 9;
@@ -539,7 +539,7 @@
 
     class PlasmaWaveTorpedo extends Torpedo{
         public $name = "PlasmaWaveTorpedo";
-        public $displayName = "Plasma Wave";
+        public int|string|null $displayName = "Plasma Wave";
         public $iconPath = "plasmaWaveTorpedo.png";
         public $range = 30;
         public $loadingtime = 3;
@@ -597,7 +597,7 @@
 
     class PacketTorpedo extends Torpedo{
         public $name = "PacketTorpedo";
-        public $displayName = "Packet Torpedo";
+        public int|string|null $displayName = "Packet Torpedo";
         public $iconPath = "packetTorpedo.png";
         public $range = 50;  
         public $loadingtime = 2;
@@ -672,7 +672,7 @@
 
 class PsionicTorpedo extends Torpedo{ //Powerful Thirdspace weapon that detonates and reduces armour of targets.  
         public $name = "PsionicTorpedo";
-        public $displayName = "Psionic Torpedo";
+        public int|string|null $displayName = "Psionic Torpedo";
         public $iconPath = "PsionicTorpedo.png";                
   	  	public string $animation = "torpedo";
         public array $animationColor = array(128, 0, 0);        
@@ -863,7 +863,7 @@ class PsionicTorpedo extends Torpedo{ //Powerful Thirdspace weapon that detonate
 
 class LimpetBoreTorpedo extends Torpedo{
         public $name = "LimpetBoreTorpedo";
-        public $displayName = "Limpet Bore Torpedo";
+        public int|string|null $displayName = "Limpet Bore Torpedo";
 		    public $iconPath = "LimpetBoreTorpedo.png";
         public string $animation = "trail";
         public array $trailColor = array(141, 240, 255);
@@ -1056,7 +1056,7 @@ class LimpetBoreTorpedo extends Torpedo{
 
 class LimpetBoreTorpedoBase extends LimpetBoreTorpedo{
         public $name = "LimpetBoreTorpedoBase";
-        public $displayName = "Limpet Bore Torpedo";
+        public int|string|null $displayName = "Limpet Bore Torpedo";
  
         public $range = 60;
         public int $distanceRange = 60;
@@ -1070,7 +1070,7 @@ class LimpetBoreTorpedoBase extends LimpetBoreTorpedo{
 	//Custom Updagrade Version of Packet Torpedo for Abraxas' campaign.
    	class FlexPacketTorpedo extends Torpedo{
         public $name = "FlexPacketTorpedo";
-        public $displayName = "Flexible Packet Torpedo";
+        public int|string|null $displayName = "Flexible Packet Torpedo";
         public $iconPath = "flexPacketTorpedo.png";
         public $range = 50;  
 		public bool $specialRangeCalculation = true; //to inform front end that it should use weapon-specific range penalty calculation

@@ -13,7 +13,7 @@
 
     class FusionCannon extends Molecular{
         public $name = "fusionCannon";
-        public $displayName = "Fusion Cannon";
+        public int|string|null $displayName = "Fusion Cannon";
         public string $animation = "bolt";
         public array $animationColor =  array(175, 225, 175);
 
@@ -41,7 +41,7 @@
 
     class HeavyFusionCannon extends FusionCannon{
         public $name = "heavyFusionCannon";
-        public $displayName = "Heavy Fusion Cannon";
+        public int|string|null $displayName = "Heavy Fusion Cannon";
 	    
 	    /*
         public $animation = "beam";
@@ -66,7 +66,7 @@
 
     class LightFusionCannon extends LinkedWeapon{
         public $name = "lightfusionCannon";
-        public $displayName = "Light Fusion Cannon";
+        public int|string|null $displayName = "Light Fusion Cannon";
         public string $animation = "bolt";
 	public array $animationColor = array(175, 225, 175);//changing to the same as Fusion Cannon
 	    /*
@@ -118,7 +118,7 @@
     class MolecularDisruptor extends Raking
     {
         public $name = "molecularDisruptor";
-        public $displayName = "Molecular Disruptor";
+        public int|string|null $displayName = "Molecular Disruptor";
         public string $animation = "laser"; //it's Raking weapon after all
         public array $animationColor = array(30, 170, 255);
 	    /*
@@ -194,7 +194,7 @@
 class SuperHeavyMolecularDisruptor extends Raking
     {
         public $name = "superHeavyMolecularDisruptor";
-        public $displayName = "Super Heavy Molecular Disruptor";
+        public int|string|null $displayName = "Super Heavy Molecular Disruptor";
         public string $animation = "laser"; //it's Raking weapon after all
         public array $animationColor = array(30, 170, 255);
 	    /*
@@ -275,7 +275,7 @@ class SuperHeavyMolecularDisruptor extends Raking
 
    class MolecularPenetrator extends Raking{
         public $name = "molecularPenetrator";
-        public $displayName = "Molecular Penetrator";
+        public int|string|null $displayName = "Molecular Penetrator";
         public string $animation = "laser";
         public array $animationColor = array(100, 100, 255);
 	    /*
@@ -327,7 +327,7 @@ class SuperHeavyMolecularDisruptor extends Raking
 
     class DestabilizerBeam extends Molecular{
         public $name = "destabilizerBeam";
-        public $displayName = "Destabilizer Beam";
+        public int|string|null $displayName = "Destabilizer Beam";
         public string $animation = "laser";
         public array $animationColor = array(100, 100, 255);
 	    /*
@@ -364,7 +364,7 @@ class SuperHeavyMolecularDisruptor extends Raking
 
     class MolecularFlayer extends Molecular{
         public $name = "molecularFlayer";
-        public $displayName = "Molecular Flayer";
+        public int|string|null $displayName = "Molecular Flayer";
         public string $animation = "trail";
         public array $animationColor = array(0, 200, 200);
         public int|float $animationExplosionScale = 0.7; //needed, as weapon does no damage
@@ -425,7 +425,7 @@ class SuperHeavyMolecularDisruptor extends Raking
 
     class FusionAgitator extends Raking{
         public $name = "fusionAgitator";
-        public $displayName = "Fusion Agitator";
+        public int|string|null $displayName = "Fusion Agitator";
         public string $animation = "laser";
         public array $animationColor = array(0, 200, 200);
         public int|float $animationExplosionScale = 0.35; //make it thin, despite high damage potential!
@@ -545,7 +545,7 @@ class SuperHeavyMolecularDisruptor extends Raking
  
  	class EarlyFusionAgitator extends Raking{
  		public $name = "earlyFusionAgitator";
-        public $displayName = "Early Fusion Agitator";
+        public int|string|null $displayName = "Early Fusion Agitator";
         public string $animation = "laser";        
         public $intercept = 0;
         public $loadingtime = 3;
@@ -577,7 +577,7 @@ class SuperHeavyMolecularDisruptor extends Raking
 
   class FusionCutter extends Raking{ //Even earlier version of Fusion Agitator used by Yolu on OSATs
         public $name = "fusionCutter";
-        public $displayName = "Fusion Cutter";
+        public int|string|null $displayName = "Fusion Cutter";
         public string $animation = "laser";
         public array $animationColor = array(0, 200, 200);
         public int|float $animationExplosionScale = 0.35; //make it thin, despite high damage potential!
@@ -611,7 +611,7 @@ class SuperHeavyMolecularDisruptor extends Raking
         //Yolu heavy fighter weapon
     class LightMolecularDisruptor extends Raking{
         public $name = "molecularDisruptor";
-        public $displayName = "Light Molecular Disruptor";
+        public int|string|null $displayName = "Light Molecular Disruptor";
         public string $animation = "laser";
         public array $animationColor = array(30, 170, 255);
 	    /*
@@ -669,7 +669,7 @@ class SuperHeavyMolecularDisruptor extends Raking
         //Yolu heavy fighter weapon
     class LightMolecularDisruptorShip extends Raking{
         public $name = "molecularDisruptor";
-        public $displayName = "Light Molecular Disruptor";
+        public int|string|null $displayName = "Light Molecular Disruptor";
         public string $animation = "laser";
         public array $animationColor = array(30, 170, 255);
 	    /*
@@ -764,7 +764,7 @@ class SuperHeavyMolecularDisruptor extends Raking
     class FtrPolarityCannon extends LinkedWeapon{
         public $name = "FtrPolarityCannon";
 		public $iconPath = "ftrPolarityCannon.png";
-        public $displayName = "Polarity Cannon";
+        public int|string|null $displayName = "Polarity Cannon";
         public string $animation = "trail";
         public array $animationColor = array(45, 180, 255);
 	    /*
@@ -833,7 +833,7 @@ class SuperHeavyMolecularDisruptor extends Raking
 	/*Molecular Slicer Beam - primary weapon of large Shadow ships. Light variety.*/
     class MolecularSlicerBeamL extends Raking{
 		public $name = "MolecularSlicerBeamL";
-        public $displayName = "Light Slicer Beam";
+        public int|string|null $displayName = "Light Slicer Beam";
 		public $iconPath = "MolecularSlicerBeamL.png";
 		
         public string $animation = "laser";
@@ -1236,7 +1236,7 @@ class SuperHeavyMolecularDisruptor extends Raking
 	/*Molecular Slicer Beam - primary weapon of large Shadow ships. Regular variety.*/
     class MolecularSlicerBeamM extends MolecularSlicerBeamL{
 		public $name = "MolecularSlicerBeamM";
-        public $displayName = "Slicer Beam";
+        public int|string|null $displayName = "Slicer Beam";
 		public $iconPath = "MolecularSlicerBeamM.png";		   
     	public int|float $animationExplosionScale = 0.25; //Manually set, as high-strength of Slicer makes split shots a little too large.
 		public array $firingModes = array(1 =>'Sweeping');		
@@ -1310,7 +1310,7 @@ class SuperHeavyMolecularDisruptor extends Raking
 
     class MolecularSlicerBeamH extends MolecularSlicerBeamL{
 		public $name = "MolecularSlicerBeamH";
-        public $displayName = "Heavy Slicer Beam";
+        public int|string|null $displayName = "Heavy Slicer Beam";
 		public $iconPath = "MolecularSlicerBeamH.png";		   
     	public int|float $animationExplosionScale = 0.3; //Manually set, as high-strength of Slicer makes split shots a little too large.		
         public array $firingModes = array(1=>'Piercing', 2 =>'Raking');        
@@ -1356,7 +1356,7 @@ class SuperHeavyMolecularDisruptor extends Raking
         }
 		
 		//if charged for 3 turns and mode is Piercing - set doOverkill; otherwise unset it
-		public function changeFiringMode(int|string $newMode): void{
+		public function changeFiringMode(int|string|null $newMode): void{
 			parent::changeFiringMode($newMode); 
 			if (($this->turnsloaded >=3) && $this->firingMode ==1){                
 				$this->doOverkill=true;
@@ -1471,7 +1471,7 @@ class SuperHeavyMolecularDisruptor extends Raking
     class MultiphasedCutterL extends Weapon{        
         public $name = "MultiphasedCutterL";
         public $iconPath = "MultiphasedCutterL.png";
-        public $displayName = "Light Multiphased Cutter";
+        public int|string|null $displayName = "Light Multiphased Cutter";
         public string $animation = "laser";
         public array $animationColor = array(9, 0, 255); //animate as a dark blue beam, like from Shadow Omega light weapons fire in the show
 
@@ -1505,7 +1505,7 @@ class SuperHeavyMolecularDisruptor extends Raking
     class MultiphasedCutter extends MultiphasedCutterL {        
         public $name = "MultiphasedCutter";
         public $iconPath = "MultiphasedCutter.png";
-        public $displayName = "Multiphased Cutter";
+        public int|string|null $displayName = "Multiphased Cutter";
         
         public $guns = 3; 
         public $canSplitShots = false; //Allows Firing Mode 2 to split shots.

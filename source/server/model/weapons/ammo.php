@@ -66,7 +66,7 @@ class MissileB extends Ammo
 {
     public $name = "missileB";
     public string $missileClass = "B";
-    public $displayName = "Basic Missile";
+    public int|string|null $displayName = "Basic Missile";
     public int|float $cost = 0;
     //public $surCharge = 0;
     public $damage = 20;
@@ -117,7 +117,7 @@ class MissileFB extends Ammo
 {
     public $name = "missileFB";
     public string $missileClass = "FB";
-    public $displayName = "Basic Fighter Missile";
+    public int|string|null $displayName = "Basic Fighter Missile";
     public int|float $cost = 8;
     //public $surCharge = 0;
     public $damage = 10;
@@ -143,7 +143,7 @@ class MissileFY extends MissileFB
 {
     public $name = "missileFY";
     public string $missileClass = "FY";
-    public $displayName = "Dogfight Missile";
+    public int|string|null $displayName = "Dogfight Missile";
     public int|float $cost = 2;
     public $damage = 6;
     public $range = 8;
@@ -165,7 +165,7 @@ class LightBallisticTorpedo extends MissileFB
 {
     public $name = "lightBallisticTorpedo";
     public string $missileClass = "LBT";
-    public $displayName = "Light Ballistic Torpedo";
+    public int|string|null $displayName = "Light Ballistic Torpedo";
     public int|float $cost = 8;
     //public $surCharge = 0;
     public $damage = 10;
@@ -189,7 +189,7 @@ class LightIonTorpedo extends MissileFB
 {
     public $name = "lightIonTorpedo";
     public string $missileClass = "LIT";
-    public $displayName = "Light Ion Torpedo";
+    public int|string|null $displayName = "Light Ion Torpedo";
     public int|float $cost = 8;
     //public $surCharge = 0;
     public $damage = 10;

@@ -155,7 +155,7 @@ public function calculateHit($gamedata, $fireOrder){
 
     class EnergyMine extends AoE{
         public $name = "energyMine";
-        public $displayName = "Energy Mine";
+        public int|string|null $displayName = "Energy Mine";
         public $range = 50;
         public $loadingtime = 2;
         public bool $ballistic = true;
@@ -222,7 +222,7 @@ public function calculateHit($gamedata, $fireOrder){
 /*non-canon weapon for Escalation Wars setting*/
 class LightEnergyMine extends AoE{
         public $name = "LightEnergyMine";
-        public $displayName = "Light Energy Mine";
+        public int|string|null $displayName = "Light Energy Mine";
 		public $iconPath = "EWLightEnergyMine.png";
         public $range = 25;
         public $loadingtime = 2;
@@ -278,7 +278,7 @@ class LightEnergyMine extends AoE{
 
 class CaptorMine extends Weapon{
     public $name = "CaptorMine";
-    public $displayName = "Captor Mine";
+    public int|string|null $displayName = "Captor Mine";
 	public $iconPath = "EWLightEnergyMine.png";
     public string $animation = "torpedo";
     public array $animationColor = array(141, 240, 255);
@@ -530,7 +530,7 @@ class CaptorMine extends Weapon{
 	}//end of checkForValidTargets    
 
 
-	private function checkTargetConditions(OffsetCoordinate $minePosition, OffsetCoordinate $targetPostion, TacGamedata $gamedata, BaseShip $mine, BaseShip $target): bool{
+	private function checkTargetConditions(OffsetCoordinate $minePosition, ?OffsetCoordinate $targetPostion, TacGamedata $gamedata, BaseShip $mine, BaseShip $target): bool{
 		
 		$distance =	mathlib::getDistanceHex($minePosition, $targetPostion);//Compare starting positions.						
         $effectiveRange = $this->range; //Start with max range.
@@ -587,7 +587,7 @@ class CaptorMine extends Weapon{
 
 class ProximityMine extends Weapon implements SpecialAbility{
     public $name = "ProximityMine";
-    public $displayName = "Proximity Mine";
+    public int|string|null $displayName = "Proximity Mine";
 	public $iconPath = "EWLightEnergyMine.png";
     public string $animation = "ball";
     public array $animationColor = array(141, 240, 255);
@@ -927,7 +927,7 @@ class ProximityMine extends Weapon implements SpecialAbility{
     
 
 
-	private function checkTargetConditions(OffsetCoordinate $minePosition, OffsetCoordinate $targetPostion, TacGamedata $gamedata, BaseShip $mine, BaseShip $target): bool{
+	private function checkTargetConditions(OffsetCoordinate $minePosition, ?OffsetCoordinate $targetPostion, TacGamedata $gamedata, BaseShip $mine, BaseShip $target): bool{
 		
 		$distance =	mathlib::getDistanceHex($minePosition, $targetPostion);//Compare starting positions.						
         $effectiveRange = $this->range; 
@@ -1090,7 +1090,7 @@ class ProximityMine extends Weapon implements SpecialAbility{
 class EnergyDrainingMine extends AoE {
 
     public $name        = "EnergyDrainingMine";
-    public $displayName = "Energy Draining Mine";
+    public int|string|null $displayName = "Energy Draining Mine";
     //⚠️ Case-sensitive on live (arch_dockingcollar_icon_case): img/systemicons/EnergyDrainingMine.png.
     public $iconPath    = "EnergyDrainingMine.png";
 
@@ -1167,7 +1167,7 @@ class EnergyDrainingMine extends AoE {
 
     /* ------------------------------------------------------------------ storage ------ */
 
-    public function onConstructed(int|string|BaseShip $ship, int|string $turn, int|TacGamedata $phase): void{
+    public function onConstructed(int|string|BaseShip|null $ship, int|string|null $turn, int|TacGamedata $phase): void{
         parent::onConstructed($ship, $turn, $phase);
         $this->shots = $this->turnsloaded; //mines held, not shots per gun
     }

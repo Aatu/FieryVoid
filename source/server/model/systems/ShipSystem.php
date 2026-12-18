@@ -3,9 +3,16 @@
 class ShipSystem {
     public bool $jsClass = false;
     public bool $destroyed = false;
-    public $startArc, $endArc;
+    public $startArc = null;
+    public $endArc = null;
     public $location = null; //0:primary, 1:front, 2:rear, 3:left, 4:right;
-    public $id, $armour, $maxhealth, $powerReq, $output, $name, $displayName;
+    public $id;
+    public $armour;
+    public $maxhealth;
+    public $powerReq;
+    public $output;
+    public $name;
+    public int|string|null $displayName = null;
     private $parentFighter = null; // reference to parent fighter for flight-based weapons -- GTS
 	public $outputDisplay = ''; //if not empty - overrides default on-icon display text
     public ?string $outputType = null;
@@ -494,7 +501,7 @@ public function setParentFighter(ShipSystem $fighter): void {
 	}		
 	*/
 
-    public function onConstructed(int|string|BaseShip $ship, int|string $turn, int|TacGamedata $phase): void{
+    public function onConstructed(int|string|BaseShip|null $ship, int|string|null $turn, int|TacGamedata $phase): void{
         if($ship->getAdvancedArmor()==true){
             $this->advancedArmor = true;
         }
@@ -1307,7 +1314,7 @@ public function setParentFighter(ShipSystem $fighter): void {
     {
     }
 	
-    public function beforeTurn(BaseShip $ship, int|string $turn, int $phase){
+    public function beforeTurn(BaseShip $ship, int|string|null $turn, ?int $phase): void{
         $this->setSystemDataWindow($turn);
     }
     
@@ -1327,7 +1334,7 @@ public function setParentFighter(ShipSystem $fighter): void {
         $this->power[] = $power;
     }
     
-    public function getFireOrders(int|string $turn = -1): array{
+    public function getFireOrders(int|string|null $turn = -1): array{
 	if($turn<1){
         	return $this->fireOrders;
 	}else{ //indicated a particular turn
@@ -1353,7 +1360,7 @@ public function setParentFighter(ShipSystem $fighter): void {
         $this->id = $id;
     }
     
-    public function setCritical(Critical $critical, int|string $turn = 0){ //turn no longer relevant
+    public function setCritical(Critical $critical, int|string|null $turn = 0): void{ //turn no longer relevant
 		/* obsolete now that Criticals are considered with turn restriction
         if ($critical->param){            
             $currentTurn = TacGamedata::$currentTurn;
@@ -1671,7 +1678,7 @@ public function setParentFighter(ShipSystem $fighter): void {
     }
 
     
-    public function isDamagedOnTurn(int|string $turn): bool{
+    public function isDamagedOnTurn(int|string|null $turn): bool{
 		if($this->forceCriticalRoll) return true; //allow forced crit roll        
         foreach ($this->damage as $damage){
             if ($damage->turn == $turn || $damage->turn == -1){
@@ -1682,7 +1689,7 @@ public function setParentFighter(ShipSystem $fighter): void {
         return false;    
     }
 	
-	public function damageReceivedOnTurn(int|string $turn): int|float{
+	public function damageReceivedOnTurn(int|string|null $turn): int|float{
 		$damageReceived = 0;
         foreach ($this->damage as $damage){
             if ($damage->turn == $turn || $damage->turn == -1){

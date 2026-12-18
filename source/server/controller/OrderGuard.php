@@ -368,7 +368,7 @@ class OrderGuard
     }
 
     //A client-supplied word (an EW type) made safe for one log line
-    private static function word(string $text): string
+    private static function word(int|string|null $text): string
     {
         return substr(preg_replace('/[^A-Za-z0-9 _-]/', '', (string)$text), 0, 24);
     }

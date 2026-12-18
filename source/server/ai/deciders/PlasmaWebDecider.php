@@ -319,7 +319,7 @@ class PlasmaWebDecider
 
     /* The plan as the entries' systems: unit id => weapon id => array('id', 'fireOrders') - an order a gun, as weaponManager.targetHex
        builds it ('normal', no unit, the hex in x / y). */
-    public static function systems(array $plan, int|string $turn): array
+    public static function systems(array $plan, int|string|null $turn): array
     {
         $out = array();
         foreach ($plan as $p) {

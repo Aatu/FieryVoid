@@ -7,7 +7,11 @@ class SystemData
     private static $currentTurn = null;
     private static $currentGameId = null;
 
-    public $systemid, $subsystem, $shipid, $gameid, $turn;
+    public ?int $systemid = null;
+    public ?int $subsystem = null;
+    public ?int $shipid = null;
+    public int|string|null $gameid = null;
+    public int|string|null $turn = null;
     public $data = Array();
 
     public function __construct(int $systemid, int $subsystem, ?int $shipid, int|string $gameid, int|string $turn)

@@ -57,7 +57,7 @@ class Pulse extends Weapon{
 
 class EnergyPulsar extends Pulse{
         public $name = "energyPulsar";
-        public $displayName = "Energy Pulsar";
+        public int|string|null $displayName = "Energy Pulsar";
 	/*
         public $animation = "trail";
         public $trailLength = 12;
@@ -97,7 +97,7 @@ class EnergyPulsar extends Pulse{
 
 class ScatterPulsar extends Pulse{
         public $name = "scatterPulsar";
-        public $displayName = "Scatter Pulsar";
+        public int|string|null $displayName = "Scatter Pulsar";
 	/*
         public $animation = "trail";
         public $trailLength = 12;
@@ -126,7 +126,7 @@ class ScatterPulsar extends Pulse{
 	
 class ScatterPulsarFtr extends Pulse{
         public $name = "ScatterPulsarFtr";
-        public $displayName = "Scatter Pulsar";
+        public int|string|null $displayName = "Scatter Pulsar";
 		public $iconPath = "scatterPulsar.png";
 
 		public int $rof = 3;
@@ -152,7 +152,7 @@ class ScatterPulsarFtr extends Pulse{
 
 class QuadPulsar extends Pulse{
         public $name = "quadPulsar";
-        public $displayName = "Quad Pulsar";
+        public int|string|null $displayName = "Quad Pulsar";
 	/*
         public $animation = "trail";
         public $trailLength = 20;
@@ -186,7 +186,7 @@ class QuadPulsar extends Pulse{
     
     class LightPulse extends Pulse{
         public $name = "lightPulse";
-        public $displayName = "Light Pulse Cannon";
+        public int|string|null $displayName = "Light Pulse Cannon";
 	    /*
         public $animation = "trail";
         public $animationWidth = 3;
@@ -214,7 +214,7 @@ class QuadPulsar extends Pulse{
 
     class MediumPulse extends Pulse{
         public $name = "mediumPulse";
-        public $displayName = "Medium Pulse Cannon";
+        public int|string|null $displayName = "Medium Pulse Cannon";
 	    /*
         public $animation = "trail";
         public $trailLength = 15;
@@ -244,7 +244,7 @@ class QuadPulsar extends Pulse{
 
     class HeavyPulse extends Pulse{
         public $name = "heavyPulse";
-        public $displayName = "Heavy Pulse Cannon";
+        public int|string|null $displayName = "Heavy Pulse Cannon";
 	    /*
         public $animation = "trail";
         public $trailLength = 20;
@@ -271,7 +271,7 @@ class QuadPulsar extends Pulse{
     
     class GatlingPulseCannon extends Weapon{  //this is NOT a Pulse weapon at all...
         public $name = "gatlingPulseCannon";
-        public $displayName = "Gatling Pulse Cannon";
+        public int|string|null $displayName = "Gatling Pulse Cannon";
         //its animation: the old block below was commented out (2021, "weapon animation scaling") with nothing put back,
         //so the base Weapon's "none" and black (0,0,0) were drawn - a black bolt (2026-12-15)
         public string $animation = "bolt";
@@ -314,7 +314,7 @@ class QuadPulsar extends Pulse{
     class MolecularPulsar extends Pulse
     {
         public $name = "molecularPulsar";
-        public $displayName = "Molecular Pulsar";
+        public int|string|null $displayName = "Molecular Pulsar";
         public $iconPath = "mediumPulse.png";
 	    
         public array $animationColor =  array(175, 225, 175); //closer to Neutron Laser than Particle-based Pulse family
@@ -399,7 +399,7 @@ class QuadPulsar extends Pulse{
 
     class PairedLightBoltCannon extends LinkedWeapon{
         public $name = "pairedLightBoltCannon";
-        public $displayName = "Light Bolt Cannon";
+        public int|string|null $displayName = "Light Bolt Cannon";
         public string $animation = "trail";
         public array $animationColor = array(30, 170, 255);
 	    /*
@@ -457,7 +457,7 @@ class QuadPulsar extends Pulse{
     class PointPulsar extends Weapon //this is NOT a Pulse weapon, disregard Pulse-specific settings...
     {
         public $name = "pointPulsar";
-        public $displayName = "Point Pulsar";
+        public int|string|null $displayName = "Point Pulsar";
         public $iconPath = "pointPulsar.png";
 	    
         public string $animation = "bolt";	    
@@ -530,7 +530,7 @@ class QuadPulsar extends Pulse{
     class ScatterGun extends Weapon //this is NOT a Pulse weapon, disregard Pulse-specific settings...
     {
 	public $name = "scatterGun";
-        public $displayName = "Scattergun";
+        public int|string|null $displayName = "Scattergun";
         public $iconPath = "scatterGun.png";
 	    	    
         public string $animation = "bolt";	    
@@ -560,7 +560,7 @@ class QuadPulsar extends Pulse{
 	    
 	    //temporary private variables
 	    private bool $multiplied = false;
-	    private $alreadyIntercepted = array();
+	    private array $alreadyIntercepted = array();
 	    
         function __construct(int|array $armour, int|float $maxhealth, int|float $powerReq, int $startArc, int $endArc)
         {
@@ -644,7 +644,7 @@ class QuadPulsar extends Pulse{
 //Markab fighter weapon - d3 shots (here treated as a single Pulse shot, no grouping bonus)
 class LightScattergun extends ScatterGun{
 	public $name = "LightScattergun";
-	public $displayName = "Light Scattergun";
+	public int|string|null $displayName = "Light Scattergun";
 	public  $iconPath = "scatterGun.png";
    
 	public string $animation = "bolt";
@@ -656,7 +656,7 @@ class LightScattergun extends ScatterGun{
     public $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
 	//temporary private variables
 	private bool $multiplied = false;
-	private $alreadyIntercepted = array();
+	private array $alreadyIntercepted = array();
 	
 	function __construct(int|array $startArc, int|float $endArc){//more than a single emplacement not supported!
 		$this->defaultShots = 1;
@@ -734,7 +734,7 @@ class LightScattergun extends ScatterGun{
     class LtBlastCannon extends BlastCannonFamily{
 	/* Belt Alliance Light Blast Cannon - Matter Pulse weapon*/
         public $name = "LtBlastCannon";
-        public $displayName = "Light Blast Cannon";
+        public int|string|null $displayName = "Light Blast Cannon";
 	    public $iconPath = 'LightBlastCannon.png';
 	    /*
         public $trailLength = 20;
@@ -770,7 +770,7 @@ class LightScattergun extends ScatterGun{
     class MedBlastCannon extends BlastCannonFamily{
 	/* Belt Alliance Medium Blast Cannon - Matter Pulse weapon*/
         public $name = "MedBlastCannon";
-        public $displayName = "Medium Blast Cannon";
+        public int|string|null $displayName = "Medium Blast Cannon";
 	    public $iconPath = 'MediumBlastCannon.png';
 	    /*
         public $trailLength = 20;
@@ -806,7 +806,7 @@ class LightScattergun extends ScatterGun{
     class HvyBlastCannon extends BlastCannonFamily{
 	/* Belt Alliance Heavy Blast Cannon - Matter Pulse weapon*/
         public $name = "HvyBlastCannon";
-        public $displayName = "Heavy Blast Cannon";
+        public int|string|null $displayName = "Heavy Blast Cannon";
 	    public $iconPath = 'HeavyBlastCannon.png';
 	    /*
         public $trailLength = 20;
@@ -844,7 +844,7 @@ class LightScattergun extends ScatterGun{
 /*Torata weapon*/
 class PulseAccelerator extends Pulse{
 	public $name = "PulseAccelerator";
-	public $displayName = "Pulse Accelerator";
+	public int|string|null $displayName = "Pulse Accelerator";
 	public $iconPath = "PulseAccelerator.png";
 	
 	/*
@@ -917,7 +917,7 @@ class PulseAccelerator extends Pulse{
 	*/
     class PhasingPulseCannon extends Pulse{
         public $name = "PhasingPulseCannon";
-        public $displayName = "Phasing Pulse Cannon";
+        public int|string|null $displayName = "Phasing Pulse Cannon";
         //public $rof = 3;
 		public int $factionAge = 3;//Ancient weapon, which sometimes has consequences!
 		
@@ -990,7 +990,7 @@ class PulseAccelerator extends Pulse{
 	
 	class PhasingPulseCannonH extends PhasingPulseCannon{
         public $name = "PhasingPulseCannonH";
-        public $displayName = "Heavy Phasing Pulse Cannon";
+        public int|string|null $displayName = "Heavy Phasing Pulse Cannon";
         //public $rof = 3;
 		
 		/*
@@ -1026,7 +1026,7 @@ class PulseAccelerator extends Pulse{
     class TriopticPulsar extends Pulse //this is NOT a Pulse weapon, disregard Pulse-specific settings...
     {
         public $name = "TriopticPulsar";
-        public $displayName = "Trioptic Pulsar";
+        public int|string|null $displayName = "Trioptic Pulsar";
         public $iconPath = "TriopticPulsar.png";
 	    
         public string $animation = "bolt";	    
@@ -1086,7 +1086,7 @@ class PulseAccelerator extends Pulse{
 
 class UltraPulseCannon extends Pulse{        
     public $name = "UltraPulseCannon";
-    public $displayName = "Ultra Pulse Cannon";
+    public int|string|null $displayName = "Ultra Pulse Cannon";
     public $iconPath = "UltraPulseCannon.png";
     public string $animation = "bolt";
     public array $animationColor = array(204, 102, 0);
@@ -1208,7 +1208,7 @@ class UltraPulseCannon extends Pulse{
 
 class VolleyLaser extends Pulse{
         public $name = "VolleyLaser";
-        public $displayName = "Volley Laser";
+        public int|string|null $displayName = "Volley Laser";
         public array $animationColor = array(255, 255, 0);
         public string $animation = "bolt"; 	
 	
@@ -1315,7 +1315,7 @@ class VolleyLaser extends Pulse{
 class ChromaticPulseDriver extends Pulse {
 
     public $name        = "ChromaticPulseDriver";
-    public $displayName = "Chromatic Pulse Driver";
+    public int|string|null $displayName = "Chromatic Pulse Driver";
     //PLACEHOLDER icon - an existing accelerator pulsar, so nothing 404s. Drop a real
     //ChromaticPulseDriver.png into img/systemicons/ and change this one line.
     //⚠️ The filename is case-sensitive on live even though it is not on Windows.

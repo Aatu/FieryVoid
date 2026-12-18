@@ -68,7 +68,7 @@
 		}		
 		
 		//changing of Antimatter-specific attributes
-		public function changeFiringMode(int|string $newMode): void
+		public function changeFiringMode(int|string|null $newMode): void
 		{ //change parameters with mode change
 			parent::changeFiringMode($newMode);
 			$i = $this->firingMode;
@@ -125,7 +125,7 @@
 
     class AntimatterConverter extends AntimatterWeapon{ 
         public $name = "antimatterConverter";
-        public $displayName = "Antimatter Converter";
+        public int|string|null $displayName = "Antimatter Converter";
         public string $animation = "bolt";
         public int|float $animationExplosionScale = 0.75;
 		
@@ -169,7 +169,7 @@
 
 class AntiprotonGun extends AntimatterWeapon{        
         public $name = "AntiprotonGun";
-        public $displayName = "Antiproton Gun";
+        public int|string|null $displayName = "Antiproton Gun";
 		public $iconPath = "AntiprotonGun.png";
         public $priority = 6; //X+12 easily qualifies for heavy Standard weapon
         public int|float $animationExplosionScale = 0.4;
@@ -208,7 +208,7 @@ class AntiprotonGun extends AntimatterWeapon{
 	
 	class AntimatterCannon extends AntimatterWeapon{        
         public $name = "AntimatterCannon";
-        public $displayName = "Antimatter Cannon";
+        public int|string|null $displayName = "Antimatter Cannon";
 		public $iconPath = "AntimatterCannon.png";
         public string $animation = "laser";
         public int|float $animationExplosionScale = 0.5;
@@ -256,7 +256,7 @@ class AntiprotonGun extends AntimatterWeapon{
 	
 	class AntiprotonDefender extends AntimatterWeapon{        
         public $name = "AntiprotonDefender";
-        public $displayName = "Antiproton Defender";
+        public int|string|null $displayName = "Antiproton Defender";
 		public $iconPath = "AntiprotonDefender.png";
         public $priority = 5; //that's Standard Medium hit!
         public int|float $animationExplosionScale = 0.3;
@@ -294,7 +294,7 @@ class AntiprotonGun extends AntimatterWeapon{
 
 	class AntimatterTorpedo extends AntimatterWeapon{        
         public $name = "AntimatterTorpedo";
-        public $displayName = "Antimatter Torpedo";
+        public int|string|null $displayName = "Antimatter Torpedo";
 		public $iconPath = "AntimatterTorpedo.png";
         public string $animation = "torpedo";
         public int|float $animationExplosionScale = 0.3;
@@ -340,7 +340,7 @@ class AntiprotonGun extends AntimatterWeapon{
 
 	class LightAntiprotonGun extends LinkedWeapon{  //deliberately NOT extending AntimatterWeapon class, uses regular calculations 
 		public $name = "LightAntiprotonGun";
-		public $displayName = "Light Antiproton Gun";
+		public int|string|null $displayName = "Light Antiproton Gun";
 		public string $animation = "bolt";
         	public int|float $animationExplosionScale = 0.2;
 		//public $animationColor = array(0, 184, 230);
@@ -386,7 +386,7 @@ class AntiprotonGun extends AntimatterWeapon{
 	class LtAntimatterCannon extends Weapon{  //deliberately NOT extending AntimatterWeapon class uses regular calculations 
 		public $iconPath = "LightAntimatterCannon.png";
         public $name = "LtAntimatterCannon";
-        public $displayName = "Light Antimatter Cannon";
+        public int|string|null $displayName = "Light Antimatter Cannon";
         public string $animation = "bolt";
         public int|float $animationExplosionScale = 0.35; //this is borderline heavy weapon in its own right...               
         public $loadingtime = 2;
@@ -418,7 +418,7 @@ class AntiprotonGun extends AntimatterWeapon{
 	class LtAntimatterCannonUnreliable extends LtAntimatterCannon{  //deliberately NOT extending AntimatterWeapon class uses regular calculations 
 		public $iconPath = "LightAntimatterCannon.png";
         public $name = "LtAntimatterCannonUnreliable";
-        public $displayName = "Light Antimatter Cannon (Unreliable)";
+        public int|string|null $displayName = "Light Antimatter Cannon (Unreliable)";
         public string $animation = "bolt";
         public int|float $animationExplosionScale = 0.35; //this is borderline heavy weapon in its own right...                
         public $loadingtime = 2;
@@ -494,7 +494,7 @@ class AntiprotonGun extends AntimatterWeapon{
 
 	class AntimatterShredder extends AntimatterWeapon{        
         public $name = "AntimatterShredder";
-        public $displayName = "Antimatter Shredder";
+        public int|string|null $displayName = "Antimatter Shredder";
 		public $iconPath = "AntimatterShredder.png";
  	    public string $animation = "bolt";
         public array $animationArray = array(1=>"bolt", 2=>"laser", 3=>"laser");
@@ -757,7 +757,7 @@ class AntiprotonGun extends AntimatterWeapon{
 	
 	class AntimatterWave extends AntimatterWeapon{        
         public $name = "AntimatterWave";
-        public $displayName = "Antimatter Wave";
+        public int|string|null $displayName = "Antimatter Wave";
 		public $iconPath = "AntimatterWave.png";
         public string $animation = "ball";
         public int|float $animationExplosionScale = 0.9;
@@ -802,7 +802,7 @@ class AntiprotonGun extends AntimatterWeapon{
 	
 	class AntimatterSlicer extends AntimatterWeapon{        
         public $name = "AntimatterSlicer";
-        public $displayName = "Antimatter Slicer";
+        public int|string|null $displayName = "Antimatter Slicer";
 		public $iconPath = "AntimatterSlicer.png";
         public string $animation = "laser";
         public int|float $animationExplosionScale = 0.5;

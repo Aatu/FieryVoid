@@ -5,7 +5,7 @@
 /*output is not recharge time (like for B5 warp drives), but rather impulse rating (eg. how much thrust is derived from this system...)*/
 class TrekWarpDrive extends JumpEngine{
     //public $name = "TrekWarpDrive";
-    public $displayName = "Nacelle";
+    public int|string|null $displayName = "Nacelle";
     public $iconPath = "WarpDrive.png";
     public bool $primary = true;
     
@@ -61,7 +61,7 @@ class TrekImpulseDrive extends Engine{
 	//public $iconPath = "engineTechnical.png";
 	public $iconPath = "engine.png";
     public $name = "engine";
-    public $displayName = "Engine";
+    public int|string|null $displayName = "Engine";
     public bool $primary = true;
     public bool $isPrimaryTargetable = false;
     //public $boostable = false;//CAN boost!
@@ -152,7 +152,7 @@ class TrekDisruptorBase extends Weapon { //centralize armor interactions and col
 
 class TrekLtPhaseCannon extends TrekPhaserBase{
 		public $name = "TrekLtPhaseCannon";
-        public $displayName = "Light Phase Cannon";
+        public int|string|null $displayName = "Light Phase Cannon";
         public $iconPath = "TrekLightPhaseCannon.png";
         //public $animationExplosionScale = 0.2;
 
@@ -195,7 +195,7 @@ class TrekLtPhaseCannon extends TrekPhaserBase{
 
 class TrekPhaseCannon extends TrekPhaserBase{
 		public $name = "TrekPhaseCannon";
-        public $displayName = "Phase Cannon";
+        public int|string|null $displayName = "Phase Cannon";
         public $iconPath = "TrekPhaseCannon.png";
         //public $animationExplosionScale = 0.3;
 
@@ -215,7 +215,7 @@ class TrekPhaseCannon extends TrekPhaserBase{
 		public string $weaponClass = "Particle";
 		public array $firingModes = array( 1 => "Raking");
 
-	 	public function getInterceptRating(int|string $turn): int{
+	 	public function getInterceptRating(int|string|null $turn): int{
 			return 2;
 		}
 
@@ -286,7 +286,7 @@ class TrekPhaseCannon extends TrekPhaserBase{
 
 class TrekHvyPhaseCannon extends TrekPhaserBase{
 		public $name = "TrekHvyPhaseCannon";
-        public $displayName = "Heavy Phase Cannon";
+        public int|string|null $displayName = "Heavy Phase Cannon";
         public $iconPath = "TrekHeavyPhaseCannon.png";
         //public $animationExplosionScale = 0.35;
 
@@ -373,7 +373,7 @@ class TrekHvyPhaseCannon extends TrekPhaserBase{
 //Pulse weapon based on Light Phase Cannon
 class TrekPhasedPulseCannon extends Pulse{ //NOT TrekPhaserBase!
 		public $name = "TrekPhasedPulseCannon";
-        public $displayName = "Phased Pulse Cannon";
+        public int|string|null $displayName = "Phased Pulse Cannon";
         public $iconPath = "TrekPulsePhaseCannon.png";
         //public $animationExplosionScale = 0.2;		
         public array $animationColor = array(225, 0, 0);	
@@ -408,7 +408,7 @@ class TrekPhasedPulseCannon extends Pulse{ //NOT TrekPhaserBase!
 //Pulse weapon based on Light Phase Cannon
 class TrekPhasedPulseAccelerator extends Pulse{ //NOT TrekPhaserBase!
 		public $name = "TrekPhasedPulseAccelerator";
-        public $displayName = "Phased Pulse Accelerator";
+        public int|string|null $displayName = "Phased Pulse Accelerator";
         public $iconPath = "TrekPulsePhaseAccel.png";
         //public $animationExplosionScale = 0.2;		
         public array $animationColor = array(225, 0, 0);	
@@ -463,7 +463,7 @@ class TrekPhasedPulseAccelerator extends Pulse{ //NOT TrekPhaserBase!
 
 class TrekPhaser extends TrekPhaserBase{
 		public $name = "TrekPhaser";
-        public $displayName = "Phaser";
+        public int|string|null $displayName = "Phaser";
         public $iconPath = "TrekPhaserM.png"; 
         //public $animationExplosionScale = 0.3;
 
@@ -483,7 +483,7 @@ class TrekPhaser extends TrekPhaserBase{
 		public string $weaponClass = "Particle";
 		public array $firingModes = array( 1 => "Raking");
 
-	 	public function getInterceptRating(int|string $turn): int{
+	 	public function getInterceptRating(int|string|null $turn): int{
 			return 2;
 		}
 
@@ -556,7 +556,7 @@ class TrekPhaser extends TrekPhaserBase{
 
 class TrekPhaserLance extends TrekPhaserBase{
 		public $name = "TrekPhaserLance";
-        public $displayName = "Phaser Lance";
+        public int|string|null $displayName = "Phaser Lance";
         public $iconPath = "TrekPhaserLanceM.png"; 
         public string $animation = "laser";
         //public $animationExplosionScale = 0.4;
@@ -586,7 +586,7 @@ class TrekPhaserLance extends TrekPhaserBase{
 		
 		
 
-	 	public function getInterceptRating(int|string $turn): int{
+	 	public function getInterceptRating(int|string|null $turn): int{
 			return 2;
 		}
 
@@ -646,7 +646,7 @@ class TrekPhaserLance extends TrekPhaserBase{
 
 class TrekLightPhaser extends TrekPhaserBase{
 		public $name = "TrekLightPhaser";
-        public $displayName = "Light Phaser";
+        public int|string|null $displayName = "Light Phaser";
         public $iconPath = "TrekPhaserL.png"; 
         //public $animationExplosionScale = 0.3;
 
@@ -680,7 +680,7 @@ class TrekLightPhaser extends TrekPhaserBase{
 
 class TrekLightPhaserLance extends TrekPhaserBase{
 		public $name = "TrekLightPhaserLance";
-        public $displayName = "Light Phaser Lance";
+        public int|string|null $displayName = "Light Phaser Lance";
         public $iconPath = "TrekPhaserLanceL.png";
         public string $animation = "laser";
         //public $animationExplosionScale = 0.4;
@@ -707,7 +707,7 @@ class TrekLightPhaserLance extends TrekPhaserBase{
 		public array $firingModes = array( 1 => "Lance", 2=> "Dual Phasers");
 		public $firingMode = 1;
 
-	 	public function getInterceptRating(int|string $turn): int{
+	 	public function getInterceptRating(int|string|null $turn): int{
 			return 2;
 		}
 
@@ -769,7 +769,7 @@ class TrekLightPhaserLance extends TrekPhaserBase{
     class TrekPlasmaBurst extends Plasma{
 
         public $name = "TrekPlasmaBurst";
-        public $displayName = "Plasma Burst";
+        public int|string|null $displayName = "Plasma Burst";
         public string $animation = "trail";
         //public $animationColor = array(75, 250, 90);
         //public $animationExplosionScale = 0.15;
@@ -878,7 +878,7 @@ class TrekLightPhaserLance extends TrekPhaserBase{
 
 class TrekSpatialTorp extends Torpedo{
         public $name = "TrekSpatialTorp";
-        public $displayName = "Spatial Torpedo";
+        public int|string|null $displayName = "Spatial Torpedo";
 		    public $iconPath = "EWRocketLauncher.png";
 			
         public string $animation = "bolt";
@@ -932,7 +932,7 @@ class TrekSpatialTorp extends Torpedo{
 
 class TrekPhotonicTorp extends Torpedo{
         public $name = "TrekPhotonicTorp";
-        public $displayName = "Photonic Torpedo";
+        public int|string|null $displayName = "Photonic Torpedo";
 		    public $iconPath = "TrekPhotonicTorpedo.png";
 		
         public string $animation = "torpedo";
@@ -987,7 +987,7 @@ class TrekPhotonicTorp extends Torpedo{
 
 class TrekPhotonTorp extends Torpedo{
         public $name = "TrekPhotonTorp";
-        public $displayName = "Photon Torpedo";
+        public int|string|null $displayName = "Photon Torpedo";
 		    public $iconPath = "TrekPhotonicTorpedo.png";
 			
 			public string $animation = "torpedo";
@@ -1039,7 +1039,7 @@ class TrekPhotonTorp extends Torpedo{
 
 class HvyPlasmaProjector extends Raking{
 	public $name = "HvyPlasmaProjector";
-	public $displayName = "Heavy Plasma Projector";
+	public int|string|null $displayName = "Heavy Plasma Projector";
 	public $iconPath = "HeavyPlasmaProjector.png";
 	public string $animation = "laser";
 	public array $animationColor = array(75, 250, 90);
@@ -1084,7 +1084,7 @@ class HvyPlasmaProjector extends Raking{
 
 class LtPlasmaProjector extends Raking{
 	public $name = "LtPlasmaProjector";
-	public $displayName = "Light Plasma Projector";
+	public int|string|null $displayName = "Light Plasma Projector";
 	public $iconPath = "LightPlasmaProjector.png";
 	public string $animation = "laser";
 	public array $animationColor = array(75, 250, 90);
@@ -1133,7 +1133,7 @@ class LtPlasmaProjector extends Raking{
 //class TrekShieldProjection extends ShipSystem{
 class TrekShieldProjection extends Shield implements DefensiveSystem { //defensive values of zero, but still formally there to display arcs!
     public $name = "TrekShieldProjection";
-    public $displayName = "Shield Projection";
+    public int|string|null $displayName = "Shield Projection";
     public bool $primary = true;
 	public bool $isPrimaryTargetable = false; //shouldn't be targetable at all, in fact!
 	public bool $isTargetable = false; //cannot be targeted ever!
@@ -1322,7 +1322,7 @@ public bool $canOffLine = true;
 //class TrekShieldProjector extends ShipSystem{
 class TrekShieldProjector  extends Shield implements DefensiveSystem { //defensive values of zero, but still formally there to display arcs!
     public $name = "TrekShieldProjector";
-    public $displayName = "Shield Projector";
+    public int|string|null $displayName = "Shield Projector";
 	public bool $isPrimaryTargetable = true; //projector can be targeted even on PRIMARY, like a weapon!
     public $iconPath = "TrekShieldProjectorF.png"; //overridden anyway - to indicate proper direction
     public int|bool $boostable = true; //$this->boostEfficiency and $this->maxBoostLevel in __construct()  
@@ -1385,7 +1385,7 @@ class TrekShieldProjector  extends Shield implements DefensiveSystem { //defensi
 //fighter systems don't get damaged - so fighter tendrils need to store damage by way of notes
 class TrekShieldFtr extends ShipSystem{
     public $name = "TrekShieldFtr";
-    public $displayName = "Shield Projection";
+    public int|string|null $displayName = "Shield Projection";
 	public $iconPath = "TrekShieldProjectionF.png";
 	
 	private int $recharge = 0; //recharge rate
@@ -1582,7 +1582,7 @@ class TrekShieldFtr extends ShipSystem{
 
     class TrekFtrPhaser extends LinkedWeapon{
         public $name = "TrekFtrPhaser";
-        public $displayName = "Phaser"; 
+        public int|string|null $displayName = "Phaser"; 
         public string $animation = "bolt";
         public array $animationColor = array(225, 0, 0);
         public $intercept = 2;
@@ -1643,7 +1643,7 @@ class TrekShieldFtr extends ShipSystem{
 /*super-heavy fighter weapon*/
  class TrekFtrPhaseCannon extends Raking{
         public $name = "TrekFtrPhaseCannon";
-        public $displayName = "Phaser"; 
+        public int|string|null $displayName = "Phaser"; 
         public string $animation = "laser";
         public array $animationColor = array(225, 0, 0);
         public $iconPath = "TrekLightPhaseCannon.png";
@@ -1730,7 +1730,7 @@ class TrekShieldFtr extends ShipSystem{
 class TrekFtrPhotonTorpedo extends FighterMissileRack
 {
     public $name = "TrekFtrPhotonTorpedo";
-    public $displayName = "Light Photon Torpedo";
+    public int|string|null $displayName = "Light Photon Torpedo";
     public $loadingtime = 1;
     public $iconPath = "TrekPhotonicTorpedo.png";
     public int|float $rangeMod = 0;
@@ -1765,7 +1765,7 @@ class TrekFtrPhotonTorpedoAmmo extends MissileFB
 {
     public $name = "TrekFtrPhotonTorpedoAmmo";
     public string $missileClass = "PhotonTorpedo";
-    public $displayName = "Light Photon Torpedo";
+    public int|string|null $displayName = "Light Photon Torpedo";
     public int|float $cost = 6;//definitely worse than basic fighter missile - but packing about the same puch (less reliable though, with much less distance range (fighters will often be able to evade, possibly agile MCVs as well - and with less FC)
     //public $damage = 10;
     public $amount = 0;
@@ -1905,7 +1905,7 @@ class TrekFighterDisablerBase extends TrekIon{
 class TrekEarlyFighterDisabler extends TrekFighterDisablerBase{
     /*StarTrek fighter Ion weapon*/
     public $name = "TrekEarlyFighterDisabler";
-    public $displayName = "Early Compact Disabler";	  
+    public int|string|null $displayName = "Early Compact Disabler";	  
 	  
     public $loadingtime = 2; //1/2 turns
     public int|float $rangePenalty = 3; //-3/hex - very short range
@@ -1941,7 +1941,7 @@ class TrekEarlyFighterDisabler extends TrekFighterDisablerBase{
 class TrekFighterDisabler extends TrekFighterDisablerBase{
     /*StarTrek fighter Ion weapon*/
     public $name = "TrekFighterDisabler";
-    public $displayName = "Compact Disabler";	  
+    public int|string|null $displayName = "Compact Disabler";	  
 	  
     public $loadingtime = 2; //1/2 turns
     public int|float $rangePenalty = 2; //-2/hex 
@@ -1985,7 +1985,7 @@ class TrekShipDisablerBase extends TrekIon{
 class TrekLightDisabler extends TrekShipDisablerBase{
     //StarTrek lightest shipborne ion cannon 
     public $name = "TrekLightDisabler";
-    public $displayName = "Light Disabler";
+    public int|string|null $displayName = "Light Disabler";
 	
     public $loadingtime = 1; //1/turn
     public int|float $rangePenalty = 2; //-2/hex
@@ -2042,7 +2042,7 @@ class TrekLightDisabler extends TrekShipDisablerBase{
 class TrekMediumDisabler extends TrekShipDisablerBase{
     //StarTrek shipborne ion cannon 
     public $name = "TrekMediumDisabler";
-    public $displayName = "Disabler";
+    public int|string|null $displayName = "Disabler";
 	
     public $loadingtime = 2; //1/2 turns
     public int|float $rangePenalty = 1; //-1/hex
@@ -2099,7 +2099,7 @@ class TrekMediumDisabler extends TrekShipDisablerBase{
 //Trek Cloaking Device
 class CloakingDevice extends ShipSystem implements SpecialAbility{    
 	public $name = "CloakingDevice";
-	public $displayName = "Cloaking Device";
+	public int|string|null $displayName = "Cloaking Device";
 	public $iconPath = "CloakingDevice.png";
 	public array $specialAbilities = array("Cloaking");
 	public bool $primary = true;
@@ -2112,7 +2112,7 @@ class CloakingDevice extends ShipSystem implements SpecialAbility{
 		parent::__construct($armour, $maxhealth, $powerReq, $output);
 	}	
 
-	public function onConstructed(int|string|BaseShip $ship, int|string $turn, int|TacGamedata $phase): void{
+	public function onConstructed(int|string|BaseShip|null $ship, int|string|null $turn, int|TacGamedata $phase): void{
 		parent::onConstructed($ship, $turn, $phase);
 	}
 
@@ -2399,7 +2399,7 @@ class CloakingDevice extends ShipSystem implements SpecialAbility{
 
 class TrekEarlyDisruptor extends Pulse{
         public $name = "TrekEarlyDisruptor";
-        public $displayName = "Early Disruptor";
+        public int|string|null $displayName = "Early Disruptor";
 	    public $iconPath = 'TrekEarlyDisruptor.png';
 
         public string $animation = "bolt";
@@ -2442,7 +2442,7 @@ class TrekEarlyDisruptor extends Pulse{
 
 class TrekLightDisruptorArray extends Weapon{
 		public $name = "TrekLightDisruptorArray";
-        public $displayName = "Light Disruptor Array";
+        public int|string|null $displayName = "Light Disruptor Array";
         public $iconPath = "TrekDisruptorArray.png"; 
         public string $animation = "laser";
         public array $animationColor = array(142, 252, 13);
@@ -2467,7 +2467,7 @@ class TrekLightDisruptorArray extends Weapon{
 		public array $firingModes = array( 1 => "Multiple", 2=> "Combined");
 		public $firingMode = 1;
 
-	 	public function getInterceptRating(int|string $turn): int{
+	 	public function getInterceptRating(int|string|null $turn): int{
 			return 2;
 		}
 
@@ -2527,7 +2527,7 @@ class TrekLightDisruptorArray extends Weapon{
 
 class TrekLightDisruptor extends Pulse{
         public $name = "TrekLightDisruptor";
-        public $displayName = "Light Disruptor";
+        public int|string|null $displayName = "Light Disruptor";
 	    public $iconPath = 'TrekLtDisruptor.png';
 
         public string $animation = "bolt";
@@ -2594,7 +2594,7 @@ class TrekLightDisruptor extends Pulse{
 
 class TrekEarlyLightDisruptor extends Pulse{
         public $name = "TrekEarlyLightDisruptor";
-        public $displayName = "Early Light Disruptor";
+        public int|string|null $displayName = "Early Light Disruptor";
 	    public $iconPath = 'TrekLtDisruptor.png';
 
         public string $animation = "bolt";
@@ -2645,7 +2645,7 @@ class TrekEarlyLightDisruptor extends Pulse{
 
 class TrekMedDisruptor extends Pulse{
         public $name = "TrekMedDisruptor";
-        public $displayName = "Medium Disruptor";
+        public int|string|null $displayName = "Medium Disruptor";
 	    public $iconPath = 'TrekMedDisruptor.png';
 
         public string $animation = "bolt";
@@ -2742,7 +2742,7 @@ class TrekMedDisruptor extends Pulse{
 
 class TrekEarlyMedDisruptor extends Pulse{
         public $name = "TrekEarlyMedDisruptor";
-        public $displayName = "Early Medium Disruptor";
+        public int|string|null $displayName = "Early Medium Disruptor";
 	    public $iconPath = 'TrekMedDisruptor.png';
 
         public string $animation = "bolt";
@@ -2816,7 +2816,7 @@ class TrekEarlyMedDisruptor extends Pulse{
 	
 class TrekDisruptorCannon extends TrekDisruptorBase {
 		public $name = "TrekDisruptorCannon";
-        public $displayName = "Disruptor Cannon";
+        public int|string|null $displayName = "Disruptor Cannon";
         public $iconPath = "TrekDisruptorCannon.png";
         public string $animation = "laser";
         public array $animationColor = array(142, 252, 13);
@@ -2892,7 +2892,7 @@ class TrekDisruptorCannon extends TrekDisruptorBase {
 
     class TrekKlingonLauncher extends Torpedo{
         public $name = "TrekKlingonLauncher";
-        public $displayName = "Klingon Launcher";
+        public int|string|null $displayName = "Klingon Launcher";
         public $iconPath = "TrekKlingonLauncher.png";
         public $range = 25;  
 		public int $distanceRange = 40;
@@ -2987,7 +2987,7 @@ class TrekDisruptorCannon extends TrekDisruptorBase {
 
 class CombatTransporter extends Weapon{
 	public $name = "CombatTransporter";
-	public $displayName = "Combat Transporter";
+	public int|string|null $displayName = "Combat Transporter";
 	public $iconPath = "TrekCombatTransporter.png";
 	public string $animation = "trail";
 	public array $animationColor = array(50, 50, 50);
@@ -3354,7 +3354,7 @@ public function calculateHitBase($gamedata, $fireOrder): void
 //class MicroJumpSystem extends Weapon implements SpecialAbility, DefensiveSystem{
 class MicroJumpSystem extends Weapon implements SpecialAbility{	
     public $name = "MicroJumpSystem";
-    public $displayName = "Warp Drive";
+    public int|string|null $displayName = "Warp Drive";
 	public bool $noProjectile = true;	
 	public array $specialAbilities = array("PreFiring");
 	public int|bool|null $specialAbilityValue = true; //so it is actually recognized as special ability!  		
@@ -3398,7 +3398,7 @@ class MicroJumpSystem extends Weapon implements SpecialAbility{
 		$this->baseLoadingTime = $loading;       
     }
 
-	public function onConstructed(int|string|BaseShip $ship, int|string $turn, int|TacGamedata $phase): void{
+	public function onConstructed(int|string|BaseShip|null $ship, int|string|null $turn, int|TacGamedata $phase): void{
 		parent::onConstructed($ship, $turn, $phase);
 
 		foreach($ship->systems as $system){
@@ -3784,7 +3784,7 @@ class MicroJumpSystem extends Weapon implements SpecialAbility{
 
 class TrekShieldProjectionKelly extends TrekShieldProjection{
 public $name = "TrekShieldProjection";
-    public $displayName = "Shield Projection";
+    public int|string|null $displayName = "Shield Projection";
     public bool $primary = true;
 	public bool $isPrimaryTargetable = false; //shouldn't be targetable at all, in fact!
 	public bool $isTargetable = false; //cannot be targeted ever!
@@ -3941,7 +3941,7 @@ public $name = "TrekShieldProjection";
 //New version of Phaser so it can be adjusteted in KellyTrek without affecting existing Trek units
 class TrekPhaserKelly extends TrekPhaserBase{
 		public $name = "TrekPhaserKelly";
-        public $displayName = "Type 6 Phaser";
+        public int|string|null $displayName = "Type 6 Phaser";
         public $iconPath = "TrekPhaserM.png"; 
         public $raking = 10;
         
@@ -3979,7 +3979,7 @@ class TrekPhaserKelly extends TrekPhaserBase{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-	 	public function getInterceptRating(int|string $turn): int{
+	 	public function getInterceptRating(int|string|null $turn): int{
 			return 2;
 		}
 
@@ -4117,7 +4117,7 @@ class TrekPhaserKelly extends TrekPhaserBase{
 
 class TrekPhaserKellyType7 extends TrekPhaserBase{
 		public $name = "TrekPhaserKellyType7";
-        public $displayName = "Type 7 Phaser";
+        public int|string|null $displayName = "Type 7 Phaser";
         public $iconPath = "TrekPhaserH.png"; 
         public $raking = 10;
         
@@ -4423,7 +4423,7 @@ class TrekPhaserKellyType7 extends TrekPhaserBase{
 
 class TrekPhaserKellyType4 extends LinkedWeapon{		
 		public $name = "TrekPhaserKellyType4";
-		public $displayName = "Type 4 Phaser";
+		public int|string|null $displayName = "Type 4 Phaser";
 		public $iconPath = "TrekFtrPhaser2.png";
 		public string $animation = "trail";
 		public array $trailColor = array(255, 163, 26);	
@@ -4508,7 +4508,7 @@ class TrekPhaserKellyType4 extends LinkedWeapon{
 //New version of Photon Torp so it can be adjusteted in KellyTrek without affecting existing Trek units
 class TrekPhotonTorpKelly extends TrekPhotonTorp{
         public $name = "TrekPhotonTorpKelly";
-        public $displayName = "Photon Torpedo";
+        public int|string|null $displayName = "Photon Torpedo";
 		public $iconPath = "TrekPhotonicTorpedo.png";
         public $range = 40;
 		public int $distanceRange = 60;
@@ -4547,7 +4547,7 @@ class TrekPhotonTorpKelly extends TrekPhotonTorp{
 class TrekPhotonTorpMultiKelly extends Torpedo{
     
         public $name = "TrekPhotonTorpMultiKelly";
-        public $displayName = "Photon Launcher";
+        public int|string|null $displayName = "Photon Launcher";
 		public $iconPath = "TrekPhotonicTorpedo.png";
         public $range = 20;
 		public int $distanceRange = 40;
@@ -4752,7 +4752,7 @@ class TrekPhotonTorpMultiKelly extends Torpedo{
 		}
 	
 	        
-        public function onConstructed(int|string|BaseShip $ship, int|string $turn, int|TacGamedata $phase): void{
+        public function onConstructed(int|string|BaseShip|null $ship, int|string|null $turn, int|TacGamedata $phase): void{
             parent::onConstructed($ship, $turn, $phase);
             $this->shots = $this->turnsloaded;
         }        
@@ -4776,7 +4776,7 @@ class TrekPhotonTorpMultiKelly extends Torpedo{
 	//public $iconPath = "engineTechnical.png";
 	public $iconPath = "engine.png";
     public $name = "engine";
-    public $displayName = "Impulse Drive";
+    public int|string|null $displayName = "Impulse Drive";
     public bool $primary = true;
     public bool $isPrimaryTargetable = false;
     //public $boostable = false;//CAN boost!
@@ -4838,7 +4838,7 @@ class TrekPhotonTorpMultiKelly extends Torpedo{
 //class MicroJumpSystem extends Weapon implements SpecialAbility, DefensiveSystem{
 class MicroJumpSystemKelly extends Weapon implements SpecialAbility{	
     public $name = "MicroJumpSystemKelly";
-    public $displayName = "Warp Drive";
+    public int|string|null $displayName = "Warp Drive";
 	public bool $noProjectile = true;	
 	public array $specialAbilities = array("PreFiring");
 	public int|bool|null $specialAbilityValue = true; //so it is actually recognized as special ability!  		
@@ -4882,7 +4882,7 @@ class MicroJumpSystemKelly extends Weapon implements SpecialAbility{
 		$this->baseLoadingTime = $loading;       
     }
 
-	public function onConstructed(int|string|BaseShip $ship, int|string $turn, int|TacGamedata $phase): void{
+	public function onConstructed(int|string|BaseShip|null $ship, int|string|null $turn, int|TacGamedata $phase): void{
 		parent::onConstructed($ship, $turn, $phase);
 
 		foreach($ship->systems as $system){
@@ -5267,7 +5267,7 @@ class MicroJumpSystemKelly extends Weapon implements SpecialAbility{
 
 class NacelleKelly extends JumpEngine{
     //public $name = "TrekWarpDrive";
-    public $displayName = "Nacelle";
+    public int|string|null $displayName = "Nacelle";
     public $iconPath = "WarpDrive.png";
     public bool $primary = true;
 	public int|float $repairPriority = 7;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired

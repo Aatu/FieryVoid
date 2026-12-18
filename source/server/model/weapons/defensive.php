@@ -5,7 +5,7 @@
         public array $trailColor = array(30, 170, 255);
         
         public $name = "interceptorMkI";
-        public $displayName = "Interceptor I";
+        public int|string|null $displayName = "Interceptor I";
         public string $animation = "trail";
         public $iconPath = "interceptor.png";
         public array $animationColor = array(30, 170, 255);
@@ -40,7 +40,7 @@
             return "Interceptor";
         }
         
-        public function onConstructed(int|string|BaseShip $ship, int|string $turn, int|TacGamedata $phase): void{
+        public function onConstructed(int|string|BaseShip|null $ship, int|string|null $turn, int|TacGamedata $phase): void{
             parent::onConstructed($ship, $turn, $phase);
             $this->tohitPenalty = $this->getOutput();
             $this->damagePenalty = 0;
@@ -129,7 +129,7 @@
 
     class InterceptorMkII extends InterceptorMkI{
         public $name = "interceptorMkII";
-        public $displayName = "Interceptor II";
+        public int|string|null $displayName = "Interceptor II";
         
         public $output = 4;
         public $intercept = 4;
@@ -158,7 +158,7 @@
 
     class InterceptorPrototype extends InterceptorMkI{
         public $name = "interceptorPrototype";
-        public $displayName = "Interceptor Prototype";
+        public int|string|null $displayName = "Interceptor Prototype";
         public $priority = 3;
         
         public $output = 2;
@@ -186,7 +186,7 @@
         public array $trailColor = array(30, 170, 255);
         
         public $name = "guardianArray";
-        public $displayName = "Guardian Array";
+        public int|string|null $displayName = "Guardian Array";
         public string $animation = "bolt"; //originally Laser, but bolt seems more appropriate
         public array $animationColor = array(30, 170, 255);
         //public $animationExplosionScale = 0.15;
@@ -243,7 +243,7 @@
         public array $trailColor = array(30, 170, 255);
         
         public $name = "sentinelPointDefense";
-        public $displayName = "Sentinel Point Defense";
+        public int|string|null $displayName = "Sentinel Point Defense";
         public string $animation = "laser";
         public array $animationColor = array(30, 170, 255);
         public int|float $animationExplosionScale = 0.15; //irrelevant with no offensive mode...
@@ -278,7 +278,7 @@
         /*Abbai defensive system*/
         /*changed so it can be boosted for power, instead of EW; boost part affects fighters (only!) hit chance*/      
         public $name = "Particleimpeder";
-        public $displayName = "Particle Impeder";
+        public int|string|null $displayName = "Particle Impeder";
         public $iconPath = "particleImpeder.png";
 	    
         public string $animation = "laser";
@@ -326,12 +326,12 @@
             return $boostLevel;
         }
 	            
-        public function getInterceptRating(int|string $turn): int{
+        public function getInterceptRating(int|string|null $turn): int{
             $ir = 3 + $this->getBoostLevel($turn);
             return $ir;
         }
 	    
-        public function onConstructed(int|string|BaseShip $ship, int|string $turn, int|TacGamedata $phase): void{
+        public function onConstructed(int|string|BaseShip|null $ship, int|string|null $turn, int|TacGamedata $phase): void{
             parent::onConstructed($ship, $turn, $phase);
             $this->tohitPenalty = $this->getOutput();
             $this->damagePenalty = 0;
@@ -403,7 +403,7 @@
     class EMWaveDisruptor extends Weapon{
         public array $trailColor = array(30, 170, 255);        
         public $name = "eMWaveDisruptor";
-        public $displayName = "EM-Wave Disruptor";
+        public int|string|null $displayName = "EM-Wave Disruptor";
         public string $animation = "laser";
         public array $animationColor = array(30, 170, 255);
         public int|float $animationExplosionScale = 0.15;
@@ -480,7 +480,7 @@
 
     class Interdictor extends Weapon{
         public $name = "Interdictor";
-        public $displayName = "Interdictor";
+        public int|string|null $displayName = "Interdictor";
 		public $iconPath = "Interdictor.png";
 
         public bool $freeintercept = true; //can intercept fire directed at different unit
@@ -573,7 +573,7 @@
 /*fighter-mounted variant*/
     class FtrInterdictor extends Interdictor{
         public $name = "FtrInterdictor";
-        public $displayName = "Light Interdictor";
+        public int|string|null $displayName = "Light Interdictor";
 		public $iconPath = "Interdictor.png";
 
         public bool $freeintercept = true; //can intercept fire directed at different unit
@@ -696,7 +696,7 @@
 */
 class FtrShield extends Shield implements DefensiveSystem{
     public $name = "FtrShield";
-    public $displayName = "Shield";
+    public int|string|null $displayName = "Shield";
     public $iconPath = "shield.png";
     public int|bool $boostable = false;
     public int|float|string $baseOutput = 0; //base output, before boost
@@ -711,7 +711,7 @@ class FtrShield extends Shield implements DefensiveSystem{
 		$this->baseOutput = $shieldFactor;
     }
 	
-    public function onConstructed(int|string|BaseShip $ship, int|string $turn, int|TacGamedata $phase): void{
+    public function onConstructed(int|string|BaseShip|null $ship, int|string|null $turn, int|TacGamedata $phase): void{
         	parent::onConstructed($ship, $turn, $phase);
 		$this->tohitPenalty = $this->getOutput();
 		$this->damagePenalty = $this->getOutput();
@@ -752,7 +752,7 @@ class FtrShield extends Shield implements DefensiveSystem{
 */
 class FtrGravShield extends FtrShield{
     public $name = "FtrGravShield";
-    public $displayName = "Grav Shield";
+    public int|string|null $displayName = "Grav Shield";
     protected bool $active = false; //true = shield DROPPED/open (traded for thrust)
     protected bool $initializeOnLoad = true; //run initializationUpdate() on page load so tooltips/thrust update immediately
 
@@ -826,7 +826,7 @@ class FtrGravShield extends FtrShield{
 
 class HeavyInterceptorBattery extends InterceptorMkI{
         public $name = "HeavyInterceptorBattery";
-        public $displayName = "Heavy Interceptor Battery";
+        public int|string|null $displayName = "Heavy Interceptor Battery";
         public $iconPath = "HeavyInterceptor.png";        
         public $priority = 6; //that's heavy weapon damage output!
         
@@ -863,7 +863,7 @@ class HeavyInterceptorBattery extends InterceptorMkI{
 //Adding Thirdspace as unique systems to use different icon and allow modifictions from the Trek systems
 class ThirdspaceShield extends Shield implements DefensiveSystem { //defensive values of zero, but still formally there to display arcs!
 	    public $name = "ThirdspaceShield";
-	    public $displayName = "Shield Projection";
+	    public int|string|null $displayName = "Shield Projection";
 	    public bool $primary = true;
 		public bool $isPrimaryTargetable = false; //shouldn't be targetable at all, in fact!
 		public bool $isTargetable = false; //cannot be targeted ever!
@@ -907,7 +907,7 @@ class ThirdspaceShield extends Shield implements DefensiveSystem { //defensive v
 			return max(0, $this->blueprintRating - $this->getRatingReduction($turn));
 		}
 
-        public function onConstructed(int|string|BaseShip $ship, int|string $turn, int|TacGamedata $phase): void{
+        public function onConstructed(int|string|BaseShip|null $ship, int|string|null $turn, int|TacGamedata $phase): void{
             parent::onConstructed($ship, $turn, $phase);
 			//Apply the phasing reduction to the effective rating ONLY (not maxhealth - the permanent turn-1
 			//SetShield! entry is pinned to the original maxhealth; see the ThoughtShield note). Idempotent.
@@ -955,7 +955,7 @@ class ThirdspaceShield extends Shield implements DefensiveSystem { //defensive v
 			return $this->getTotalDamage();
 		}
 
-		public function setShields(BaseShip $ship,int|string $turn, int $phase, int $value): void{
+		public function setShields(BaseShip $ship,int|string|null $turn, ?int $phase, int $value): void{
 			$damageEntry = new DamageEntry(-1, $ship->id, -1, $turn, $this->id, $value, 0, 0, -1, false, false, "SetShield!", "ThirdspaceShield");
 			if($phase == 4) $damageEntry->updated = true; //Don't duplicate a damage save in PreFiring phase.
 			$this->damage[] = $damageEntry;
@@ -1171,7 +1171,7 @@ class ThirdspaceShield extends Shield implements DefensiveSystem { //defensive v
 
 class ThoughtShield extends Shield implements DefensiveSystem {
 	    public $name = "ThoughtShield";
-	    public $displayName = "Shield Projection";
+	    public int|string|null $displayName = "Shield Projection";
 	    public bool $primary = true;
 		public bool $isPrimaryTargetable = false; //shouldn't be targetable at all, in fact!
 		public bool $isTargetable = false; //cannot be targeted ever!
@@ -1221,7 +1221,7 @@ class ThoughtShield extends Shield implements DefensiveSystem {
 			return max(0, $this->blueprintRating - $this->getRatingReduction($turn));
 		}
 
-        public function onConstructed(int|string|BaseShip $ship, int|string $turn, int|TacGamedata $phase): void{
+        public function onConstructed(int|string|BaseShip|null $ship, int|string|null $turn, int|TacGamedata $phase): void{
             parent::onConstructed($ship, $turn, $phase);
 
 			//Apply the phasing reduction to the effective absorption/regen rating ONLY. Idempotent:
@@ -1305,7 +1305,7 @@ class ThoughtShield extends Shield implements DefensiveSystem {
 			$this->damage[] = $damageEntry;
 		}
 
-		public function setShields(BaseShip $ship,int|string $turn, int $phase, int $adjustment): void{//On Turn 1, reduce shields to their correct starting amount.
+		public function setShields(BaseShip $ship,int|string|null $turn, ?int $phase, int $adjustment): void{//On Turn 1, reduce shields to their correct starting amount.
 			//For Mind's Eye, need to adjust on Turn 1 if Contraction is used to change shields.
 			$mindriderEngine = $ship->getSystemByName("MindriderEngine");			    
 			if($mindriderEngine) $adjustment -= $mindriderEngine->contraction;		

@@ -9,7 +9,7 @@
 */
 class SWRayShield extends Shield implements DefensiveSystem{
     public $name = "swrayshield";
-    public $displayName = "Ray Shield";
+    public int|string|null $displayName = "Ray Shield";
     public $iconPath = "shield.png";
     public int|bool $boostable = true; //$this->boostEfficiency and $this->maxBoostLevel in __construct() 
     public int|float|string $baseOutput = 0; //base output, before boost
@@ -28,7 +28,7 @@ class SWRayShield extends Shield implements DefensiveSystem{
 	$this->maxBoostLevel = min(2,$shieldFactor); //maximum of +2 effect, costs $powerReq each - but can't more than double shield!
     }
 	
-    public function onConstructed(int|string|BaseShip $ship, int|string $turn, int|TacGamedata $phase): void{
+    public function onConstructed(int|string|BaseShip|null $ship, int|string|null $turn, int|TacGamedata $phase): void{
         parent::onConstructed($ship, $turn, $phase);
 		$this->tohitPenalty = 0;
 		$this->damagePenalty = $this->getOutput();
@@ -296,7 +296,7 @@ class SWDirectWeapon extends Pulse{
 	//public function setMinDamage(){     $this->minDamage = 1+$this->damagebonus ;      }
 	//public function setMaxDamage(){     $this->maxDamage = 6+$this->damagebonus ;      }
 	
-	public function changeFiringMode(int|string $newMode): void{ //do modify elements not present in usual weapons
+	public function changeFiringMode(int|string|null $newMode): void{ //do modify elements not present in usual weapons
 		parent::changeFiringMode($newMode);
 		if(isset($this->damagebonusArray[$newMode])) $this->damagebonus = $this->damagebonusArray[$newMode];
 	}
@@ -489,7 +489,7 @@ class SWIonHandler{
 class SWFighterLaser extends SWDirectWeapon{
     /*StarWars fighter weapon - a Particle weapon!*/
     public $name = "SWFighterLaser";
-    public $displayName = "Fighter Laser";
+    public int|string|null $displayName = "Fighter Laser";
 	
     public $priority = 3;
     public $loadingtime = 1;
@@ -525,7 +525,7 @@ class SWFighterLaser extends SWDirectWeapon{
 class SWFighterIon extends SWIon{
     /*StarWars fighter Ion weapon*/
     public $name = "SWFighterIon";
-    public $displayName = "Fighter Ion Cannon";	  
+    public int|string|null $displayName = "Fighter Ion Cannon";	  
 	  
 
     public $loadingtime = 1;
@@ -563,7 +563,7 @@ class SWFtrProtonTorpedoLauncher extends SWFtrBallisticLauncher //this is launch
 	//proton torpedo launcher for fighters
     public $name = "SWFtrProtonTorpedo";
     public string $missileClass = "Torpedo";
-    public $displayName = "Fighter Proton Torpedo";
+    public int|string|null $displayName = "Fighter Proton Torpedo";
 
     public $loadingtime = 1;
     public int|float $rangeMod = 0;
@@ -592,7 +592,7 @@ class SWFtrProtonTorpedo extends SWFtrMissile //this is AMMO for SWFtrProtonTorp
 {
     public $name = "SWFtrProtonTorpedo";
     public string $missileClass = "FtrTorpedo";
-    public $displayName = "Fighter Proton Torpedo";
+    public int|string|null $displayName = "Fighter Proton Torpedo";
     public int|float $cost = 6;
     public $damage = 11;
     public $amount = 0;
@@ -618,7 +618,7 @@ class SWFtrConcMissileLauncher extends SWFtrBallisticLauncher //this is launcher
 {
     public $name = "SWFtrConcMissileLauncher";
     public string $missileClass = "FtrMissile";
-    public $displayName = "Fighter Concussion Missile";
+    public int|string|null $displayName = "Fighter Concussion Missile";
     public $loadingtime = 1;
     public int|float $rangeMod = 0;
     public $firingMode = 1;
@@ -643,7 +643,7 @@ class SWFtrConcMissile extends SWFtrMissile //this is AMMO for SWFtrConcMissileL
 {
     public $name = "SWFtrConcMissile";
     public string $missileClass = "FtrMissile";
-    public $displayName = "Fighter Concussion Missile";
+    public int|string|null $displayName = "Fighter Concussion Missile";
     public int|float $cost = 2;
     public $damage = 6;
     public $amount = 0;
@@ -677,7 +677,7 @@ class SWLightLaser extends SWDirectWeapon{
       2 structure, 0.5 power usage as a single gun
     */
     public $name = "SWLightLaser";
-    public $displayName = "Light Laser";
+    public int|string|null $displayName = "Light Laser";
 	
     public $priority = 3;
     public $loadingtime = 1;
@@ -708,7 +708,7 @@ class SWMediumLaser extends SWDirectWeapon{
     /*StarWars standard ship-mounted laser - an universal (if still very light) weapon
     */
     public $name = "SWMediumLaser";
-    public $displayName = "Medium Laser";
+    public int|string|null $displayName = "Medium Laser";
 	
     public $priority = 3;
     public $loadingtime = 1;
@@ -738,7 +738,7 @@ class SWHeavyLaser extends SWDirectWeapon{
     /*StarWars heaviest ship-mounted laser - for heavier work turbolasers are preferred
     */
     public $name = "SWHeavyLaser";
-    public $displayName = "Heavy Laser";
+    public int|string|null $displayName = "Heavy Laser";
 	
     public $priority = 4;
     public $loadingtime = 2;
@@ -769,7 +769,7 @@ class SWMediumLaserAF extends SWDirectWeapon{
     /*StarWars anti-fighter medium laser - for Lancer mainly
     */
     public $name = "SWMediumLaserAF";
-    public $displayName = "AF Medium Laser";
+    public int|string|null $displayName = "AF Medium Laser";
 	
     public $priority = 3;
     public $loadingtime = 1;
@@ -802,7 +802,7 @@ class SWLightTLaser extends SWDirectWeapon{
     /*StarWars lightest turbolaser - roughly comparable to heavy laser, but more dependable vs ships and longer ranged than lasers (but doing less raw damage)
     */
     public $name = "SWLightTLaser";
-    public $displayName = "Light Turbolaser";
+    public int|string|null $displayName = "Light Turbolaser";
 	
     public $priority = 4;
     public $loadingtime = 2;
@@ -836,7 +836,7 @@ class SWMediumTLaser extends SWDirectWeapon{
     /*StarWars standard turbolaser - relaively good-ranged antiship weapon
     */
     public $name = "SWMediumTLaser";
-    public $displayName = "Medium Turbolaser";
+    public int|string|null $displayName = "Medium Turbolaser";
 	
     public $priority = 4;
     public $loadingtime = 2;
@@ -869,7 +869,7 @@ class SWHeavyTLaser extends SWDirectWeapon{
     /*StarWars heavy turbolaser - excellent if slow-firing andiship weapon
     */
     public $name = "SWHeavyTLaser";
-    public $displayName = "Heavy Turbolaser";
+    public int|string|null $displayName = "Heavy Turbolaser";
 	
     public $priority = 5;
     public $loadingtime = 3;
@@ -902,7 +902,7 @@ class SWHeavyTLaserBattery extends SWDirectWeapon{
     /*StarWars heavy turbolaser - excellent if slow-firing andiship weapon
     */
     public $name = "SWHeavyTLaserBattery";
-    public $displayName = "Heavy Turbolaser Battery";
+    public int|string|null $displayName = "Heavy Turbolaser Battery";
 	
     public $priority = 6;
     public $loadingtime = 4;
@@ -934,7 +934,7 @@ class SWHeavyTLaserBattery extends SWDirectWeapon{
 
 class SWLightLaserE extends SWLightLaser{
     public $name = "SWLightLaserE";
-    public $displayName = "Light Laser (Early)";
+    public int|string|null $displayName = "Light Laser (Early)";
 	
     public $priority = 3;
     public $loadingtime = 1;
@@ -949,7 +949,7 @@ class SWMediumLaserE extends SWMediumLaser{
     /*StarWars standard ship-mounted laser - an universal (if still very light) weapon
     */
     public $name = "SWMediumLaserE";
-    public $displayName = "Medium Laser (Early)";
+    public int|string|null $displayName = "Medium Laser (Early)";
 	
     public $priority = 3;
     public $loadingtime = 1;
@@ -962,7 +962,7 @@ class SWMediumLaserE extends SWMediumLaser{
 } //end of class SWMediumLaserE
 class SWHeavyLaserE extends SWHeavyLaser{
     public $name = "SWHeavyLaserE";
-    public $displayName = "Heavy Laser (Early)";
+    public int|string|null $displayName = "Heavy Laser (Early)";
 	
     public $priority = 4;
     public $loadingtime = 2;
@@ -975,7 +975,7 @@ class SWHeavyLaserE extends SWHeavyLaser{
 } //end of class SWHeavyLaserE
 class SWLightTLaserE extends SWLightTLaser{
     public $name = "SWLightTLaserE";
-    public $displayName = "Light Turbolaser (Early)";
+    public int|string|null $displayName = "Light Turbolaser (Early)";
 	
     public $priority = 4;
     public $loadingtime = 2;
@@ -988,7 +988,7 @@ class SWLightTLaserE extends SWLightTLaser{
 } //end of class SWLightTLaserE
 class SWMediumTLaserE extends SWMediumTLaser{
     public $name = "SWMediumTLaserE";
-    public $displayName = "Medium Turbolaser (Early)";
+    public int|string|null $displayName = "Medium Turbolaser (Early)";
 	
     public $priority = 4;
     public $loadingtime = 3;
@@ -1001,7 +1001,7 @@ class SWMediumTLaserE extends SWMediumTLaser{
 } //end of class SWMediumTLaser
 class SWHeavyTLaserE extends SWHeavyTLaser{
     public $name = "SWHeavyTLaserE";
-    public $displayName = "Heavy Turbolaser (Early)";
+    public int|string|null $displayName = "Heavy Turbolaser (Early)";
 	
     public $priority = 5;
     public $loadingtime = 4;
@@ -1021,7 +1021,7 @@ class SWLightIon extends SWIon{
     /*StarWars lightest shipborne ion cannon - equivalent of appropriate TURBOLaser (less damage and FC and RoF, more range)
     */
     public $name = "SWLightIon";
-    public $displayName = "Light Ion Cannon";
+    public int|string|null $displayName = "Light Ion Cannon";
 	
     public $priority = 10;
     public $loadingtime = 2;
@@ -1051,7 +1051,7 @@ class SWMediumIon extends SWIon{
     /*StarWars standard shipborne ion cannon - equivalent of appropriate TURBOLaser (less damage and FC and RoF, more range)
     */
     public $name = "SWMediumIon";
-    public $displayName = "Medium Ion Cannon";
+    public int|string|null $displayName = "Medium Ion Cannon";
 	
     public $priority = 10;
     public $loadingtime = 3;
@@ -1082,7 +1082,7 @@ class SWHeavyIon extends SWIon{
     /*StarWars heaviest shipborne ion cannon - equivalent of appropriate TURBOLaser (less damage and FC and RoF, more range)
     */
     public $name = "SWHeavyIon";
-    public $displayName = "Heavy Ion Cannon";
+    public int|string|null $displayName = "Heavy Ion Cannon";
 	
     public $priority = 10;
     public $loadingtime = 4;
@@ -1112,7 +1112,7 @@ class SWHeavyIon extends SWIon{
 */
 class SWCapitalConcussion extends SWBallisticWeapon{
         public $name = "SWCapitalConcussion";
-        public $displayName = "Capital Concussion Missile";
+        public int|string|null $displayName = "Capital Concussion Missile";
         public $range = 16;
 	public int $distanceRange = 24;
         public $loadingtime = 3;
@@ -1139,7 +1139,7 @@ class SWCapitalConcussion extends SWBallisticWeapon{
 */
 class SWCapitalProton extends SWBallisticWeapon{
         public $name = "SWCapitalProton";
-        public $displayName = "Capital Proton Torpedo";
+        public int|string|null $displayName = "Capital Proton Torpedo";
         public $range = 20;
 	public int $distanceRange = 30;
         public $loadingtime = 3;
@@ -1169,7 +1169,7 @@ class SWCapitalProton extends SWBallisticWeapon{
 */
 class SWAntifighterConcussion extends SWBallisticWeapon{
         public $name = "SWAntifighterConcussion";
-        public $displayName = "Antifighter Missile";
+        public int|string|null $displayName = "Antifighter Missile";
         public $range = 9; //better than fighter-launched version - assume shipborne sensors can hand-off to the missile at greater range
 	public int $distanceRange = 18;
         public $loadingtime = 1;
@@ -1199,7 +1199,7 @@ class SWTractorBeam extends SWDirectWeapon{
     /*weapon that does no damage, but limits targets' maneuvrability next turn ('target held by tractor beam')
     */
     public $name = "SWTractorBeam";
-    public $displayName = "Tractor Beam";
+    public int|string|null $displayName = "Tractor Beam";
 	
     public $priority = 10; //let's fire last
     public $loadingtime = 1;
@@ -1262,7 +1262,7 @@ class SWFighterASLaserR extends SWDirectWeapon{
 		This is B-Wing Prototype's antiship weapon (Raking!)
 	*/
     public $name = "SWFighterASLaserR";
-    public $displayName = "Antiship Laser Prototype";
+    public int|string|null $displayName = "Antiship Laser Prototype";
 	
     public $priority = 6; //very large fighter weapon all right!
     public $loadingtime = 3;
@@ -1302,7 +1302,7 @@ class SWFighterASLaser extends SWDirectWeapon{
 		This is B-Wing's antiship weapon
 	*/
     public $name = "SWFighterASLaser";
-    public $displayName = "Antiship Laser";
+    public int|string|null $displayName = "Antiship Laser";
 	
     public $priority = 6; //very large fighter weapon all right!
     public $loadingtime = 2;

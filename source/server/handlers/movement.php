@@ -326,7 +326,7 @@
 
         /* A row's position as a fresh OffsetCoordinate, or null when it has none. Unlike
            `new OffsetCoordinate($p)`, safe for a plain object as well as an array. */
-        public static function toOffset(OffsetCoordinate $position): ?OffsetCoordinate{
+        public static function toOffset(?OffsetCoordinate $position): ?OffsetCoordinate{
             if ($position instanceof OffsetCoordinate) return new OffsetCoordinate($position->q, $position->r);
             if (is_array($position) && isset($position['q'], $position['r'])) return new OffsetCoordinate((int)$position['q'], (int)$position['r']);
             if (is_object($position) && isset($position->q, $position->r)) return new OffsetCoordinate((int)$position->q, (int)$position->r);
@@ -366,7 +366,7 @@
          *   (the start hex alone would test a breaching pod where its host STARTED, where the old
          *   end-of-move check tested it where the host ended). The line follows the row's heading
          *   when that reaches it, and is the straight hex line otherwise. */
-        public static function getHexesEnteredFrom(OffsetCoordinate $start, array $rows, int|string $turn): array{
+        public static function getHexesEnteredFrom(OffsetCoordinate $start, array $rows, int|string|null $turn): array{
             if (!($start instanceof OffsetCoordinate)) return array();
 
             $hexes = array($start);
@@ -494,7 +494,7 @@
          */
 
         /* This turn's jump-out order in $movement, or null. */
-        public static function getJumpOutOrder(array $movement, int|string $turn){
+        public static function getJumpOutOrder(array $movement, int|string|null $turn){
             if (!is_array($movement)) return null;
 
             foreach ($movement as $move){
@@ -1135,7 +1135,7 @@
         }
 
 
-        public static function isPivoting(BaseShip $ship, int|string $turn, ?TacGamedata $gamedata = null): int{
+        public static function isPivoting(BaseShip $ship, int|string|null $turn, ?TacGamedata $gamedata = null): int{
 			if ($ship->agile || $ship instanceof FighterFlight)
 				return 0;
 
@@ -1269,7 +1269,7 @@
             return $rolling;
         }
         		
-        public static function isHalfPhased(BaseShip $ship, int|string $turn): bool{
+        public static function isHalfPhased(BaseShip $ship, int|string|null $turn): bool{
             foreach ($ship->movement as $move){
                 if ($move->turn != $turn) continue;
                 if ($move->type == "halfPhase" ) return true;

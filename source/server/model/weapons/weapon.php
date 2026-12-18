@@ -8,7 +8,7 @@ class Weapon extends ShipSystem
     public bool $weapon = true;
 
     public $name = null;
-    public $displayName = "";
+    public int|string|null $displayName = "";
     public $priority = 1; //array may be skipped, in which case this variable value will be used for all modes
     public array $priorityArray = array();
     public int $priorityAF = 0; //array must be set explicitly - otherwise it will be generated, ignoring this variable! 
@@ -990,7 +990,7 @@ class Weapon extends ShipSystem
         return false;
     }
 	
-    public function firedOffensivelyOnTurn(int|string $turn): bool
+    public function firedOffensivelyOnTurn(int|string|null $turn): bool
     {
         //if ($this instanceof DualWeapon && isset($this->turnsFired[$turn])) return true;
         foreach ($this->fireOrders as $fire) {
@@ -1005,7 +1005,7 @@ class Weapon extends ShipSystem
     /* This weapon's Meteor Defence declaration for $turn, or null (METEOR_DEFENCE_PLAN.md). A declared
        weapon is committed for the WHOLE turn, whether or not a meteor ever arrives (D1): it may not fire
        or intercept, and firedOnTurn() already counts the declaration, so it also loses its charge (D4). */
-    public function getMeteorDefenceOrder(int|string $turn)
+    public function getMeteorDefenceOrder(int|string|null $turn)
     {
         foreach ($this->fireOrders as $fire) {
             if ($fire->type === 'meteorDefence' && $fire->turn == $turn) return $fire;
@@ -1479,7 +1479,7 @@ public function getFullStartLoading(): WeaponLoading
 	} //endof function getLoadingBeforeCurrentShot
 	*/
 	
-    public function beforeTurn(BaseShip $ship, int|string $turn, int $phase): void
+    public function beforeTurn(BaseShip $ship, int|string|null $turn, ?int $phase): void
     {
         parent::beforeTurn($ship, $turn, $phase);
     }
@@ -2587,7 +2587,7 @@ public function getFullStartLoading(): WeaponLoading
     */
 
 
-    public function getInterceptRating(int|string $turn)
+    public function getInterceptRating(int|string|null $turn)
     {
         return $this->intercept;
     }
@@ -3655,7 +3655,7 @@ full Advanced Armor effects (by rules) for reference:
     /*allow changing of basic parameters for different firing modes...
         called in method fire()
     */
-    public function changeFiringMode(int|string $newMode): void
+    public function changeFiringMode(int|string|null $newMode): void
     { //change parameters with mode change
         //to display correctly in GUI, shipSystem.js changeFiringMode function also needs to be redefined
         $this->firingMode = $newMode;

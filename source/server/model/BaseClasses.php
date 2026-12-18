@@ -2,9 +2,14 @@
 
 class WeaponLoading
 {
-    public $loading, $extrashots, $loadedammo, $overloading, $loadingtime, $firingmode;
+    public $loading;
+    public ?int $extrashots = null;
+    public ?int $loadedammo = null;
+    public ?int $overloading = null;
+    public int|float|null $loadingtime = null;
+    public ?int $firingmode = null;
     
-    public function __construct(int|string $loading, int|string $extrashots, int|string $loadedammo, int|string $overloading, int|float|string $loadingtime = 0, int|string $firingmode = 1)
+    public function __construct(int|string $loading, int|string|null $extrashots, int|string $loadedammo, int|string|null $overloading, int|float|string|null $loadingtime = 0, int|string|null $firingmode = 1)
     {
         $this->loading = (int)$loading;
         $this->extrashots = (int)$extrashots;
@@ -50,9 +55,22 @@ class PlayerSlot{
 */
 
 class PlayerSlot {
-    public $slot, $team, $lastturn, $lastphase, $name, $points;
-    public $depx, $depy, $deptype, $depwidth, $depheight, $depavailable;
-    public $playerid, $playername, $waiting, $surrendered; // ✅ include $waiting, surrendered
+    public $slot;
+    public $team;
+    public ?int $lastturn = null;
+    public ?int $lastphase = null;
+    public $name;
+    public $points;
+    public $depx;
+    public $depy;
+    public ?string $deptype = null;
+    public $depwidth;
+    public $depheight;
+    public $depavailable;
+    public ?int $playerid = null;
+    public ?string $playername = null;
+    public int|bool|null $waiting = null;
+    public $surrendered; // ✅ include $waiting, surrendered
 
     /*Chameleon Sensor Suite - how much this slot's fleet value, as THIS viewer computes it from the
       rows they can see, overstates what the fleet actually cost. Non-zero only when a disguised ship
@@ -74,7 +92,7 @@ class PlayerSlot {
       $fleetValueAdjust above is: the fields then ship on EVERY slot of EVERY game, so their
       presence says nothing. A field that appeared only on a slot holding reinforcements would be a
       louder tell than the numbers it exists to blur.*/
-    public int $reinforcementCount = 0;
+    public $reinforcementCount = 0;
     public int|float $reinforcementPoints = 0;
 
     /*The same COUNT and POINT TOTAL for a DELAYED DEPLOYMENT slot (depavailable > turn) whose units
@@ -159,7 +177,16 @@ class PlayerSlotFromJSON extends PlayerSlot{
 
 class MovementOrder{
 
-    public $id, $type, $position, $xOffset, $yOffset, $facing, $heading, $speed, $value, $at_initiative;
+    public $id;
+    public ?string $type = null;
+    public ?OffsetCoordinate $position = null;
+    public ?int $xOffset = null;
+    public ?int $yOffset = null;
+    public $facing;
+    public $heading;
+    public ?int $speed = null;
+    public $value;
+    public ?int $at_initiative = null;
     public bool $animating = false;
     public bool $animated = true;
     public int $animationtics = 0;
@@ -171,7 +198,7 @@ class MovementOrder{
     public bool $forced = false;
     
     
-    function __construct(?int $id, string $type, OffsetCoordinate $position, int $xOffset, int $yOffset, int|float $speed, $heading, $facing, int|bool $pre, int|string|null $turn, int|float|string $value, int $at_initiative){
+    function __construct(?int $id, string $type, OffsetCoordinate $position, int $xOffset, int $yOffset, int|float|null $speed, $heading, $facing, int|bool $pre, int|string|null $turn, int|float|string $value, int $at_initiative){
         $this->id = (int)$id;
         $this->position = $position;
         $this->type = $type;
@@ -239,7 +266,16 @@ class MovementOrder{
 
 class DamageEntry{
 
-    public $id, $shipid, $gameid, $turn, $systemid, $damage, $armour, $shields, $fireorderid, $destroyed;
+    public $id;
+    public ?int $shipid = null;
+    public int|string|null $gameid = null;
+    public int|string|null $turn = null;
+    public ?int $systemid = null;
+    public $damage = null;
+    public $armour;
+    public ?int $shields = null;
+    public ?int $fireorderid = null;
+    public int|bool|null $destroyed = null;
     public $pubnotes = "";
     public $updated = false;
     
@@ -272,7 +308,12 @@ class DamageEntry{
 
 class EWentry{
     
-    public $id, $shipid, $turn, $type, $amount, $targetid;
+    public $id;
+    public ?int $shipid = null;
+    public ?int $turn = null;
+    public ?string $type = null;
+    public $amount;
+    public $targetid;
     
     function __construct(int $id, ?int $shipid, ?int $turn, string $type, int $amount, int $targetid){
          $this->id = $id;
@@ -286,7 +327,22 @@ class EWentry{
 
 
 class FireOrder{    
-    public $id, $type, $shooterid, $targetid, $calledid, $weaponid, $turn, $firingMode, $needed, $rolled, $shots, $shotshit, $intercepted, $x, $y, $damageclass;
+    public $id;
+    public ?string $type = null;
+    public ?int $shooterid = null;
+    public $targetid;
+    public $calledid;
+    public $weaponid;
+    public int|string|null $turn = null;
+    public $firingMode;
+    public $needed;
+    public $rolled;
+    public $shots;
+    public $shotshit;
+    public int|float|null $intercepted = null;
+    public $x;
+    public $y;
+    public ?string $damageclass = null;
     public $notes = "";
     public $pubnotes = "";
     public $updated = false;
@@ -370,7 +426,12 @@ class FireOrder{
 
 class PowerManagementEntry{
     
-    public $id, $shipid, $systemid, $type, $turn, $amount;
+    public $id;
+    public ?int $shipid = null;
+    public ?int $systemid = null;
+    public int|string|null $type = null;
+    public ?int $turn = null;
+    public $amount;
     public $updated = false;
     
     //types: 1:offline 2:boost, 3:overload
@@ -389,7 +450,15 @@ class PowerManagementEntry{
 
 
 class Ballistic{
-    public $fireOrderId, $position, $id, $facing, $targetposition, $targetid, $shooterid, $weaponid, $shots;
+    public ?int $fireOrderId = null;
+    public ?array $position = null;
+    public $id;
+    public $facing;
+    public ?array $targetposition = null;
+    public $targetid;
+    public ?int $shooterid = null;
+    public $weaponid;
+    public $shots;
         
     function __construct(int $id, int $fireid, array $position, $facing, ?array $targetpos, int $targetid, int $shooterid, int $weaponid, int $shots){
         $this->id = (int)$id;
@@ -410,18 +479,17 @@ class Ballistic{
 /* additional non-standard information a particular system might need
 */
 class IndividualNote{
-	public $id,
-		$gameid,
-		$turn,
-		$phase,
-		$shipid,
-		$systemid,
-		$notekey,
-		$notekey_human,
-		$notevalue
-	;
+	public $id;
+	public int|string|null $gameid = null;
+	public int|string|null $turn = null;
+	public ?int $phase = null;
+	public ?int $shipid = null;
+	public ?int $systemid = null;
+	public int|string|null $notekey = null;
+	public int|string|null $notekey_human = null;
+	public int|float|string|null $notevalue = null;
     
-    function __construct(int $id, int|string|null $gameid, int|string $turn, int $phase, ?int $shipid, ?int $systemid, int|string|null $notekey, int|string $notekey_human, int|float|string|null $notevalue){
+    function __construct(int $id, int|string|null $gameid, int|string|null $turn, ?int $phase, ?int $shipid, ?int $systemid, int|string|null $notekey, int|string $notekey_human, int|float|string|null $notevalue){
         $this->id = $id;
         $this->gameid = $gameid;
         $this->turn = $turn;

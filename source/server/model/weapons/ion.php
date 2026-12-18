@@ -5,7 +5,7 @@ class IonBolt extends Weapon{
     public array $trailColor = array(30, 170, 255);
 
     public $name = "ionBolt";
-    public $displayName = "Ion Bolt";
+    public int|string|null $displayName = "Ion Bolt";
     public string $animation = "bolt";
     public array $animationColor = array(127, 0, 255);
 	/*
@@ -41,7 +41,7 @@ class IonBolt extends Weapon{
 
 class IonCannon extends Raking{
     public $name = "ionCannon";
-    public $displayName = "Ion Cannon";
+    public int|string|null $displayName = "Ion Cannon";
     //public $animation = "trail";
     public string $animation = "laser"; //more fitting for Raking, and faster at long range
     public array $animationColor = array(127, 0, 255);
@@ -80,7 +80,7 @@ class IonCannon extends Raking{
 //CUSTOM weapon
 class ImprovedIonCannon extends Raking{
     public $name = "improvedIonCannon";
-    public $displayName = "Improved Ion Cannon";   
+    public int|string|null $displayName = "Improved Ion Cannon";   
     public string $animation = "laser"; //more fitting for Raking, and faster at long range
     public array $animationColor = array(127, 0, 255);
 	/*
@@ -118,7 +118,7 @@ class ImprovedIonCannon extends Raking{
     class Ionizer extends LinkedWeapon{
         public $name = "Ionizer";
         public $iconPath = "ionizer2.png";
-        public $displayName = "Ionizer";        
+        public int|string|null $displayName = "Ionizer";        
         
         //public $animation = "laser"; //deals Standard damage, but that's due to beam having short duration - it's a laser beam in nature; 
 	    //most such weapons do use Bolt animation, but her it serves to make them stand out!
@@ -176,7 +176,7 @@ class ImprovedIonCannon extends Raking{
     class IonizerHvy extends LinkedWeapon{
         public $name = "IonizerHvy";
         public $iconPath = "ionizerHvy2.png";
-        public $displayName = "Heavy Ionizer";        
+        public int|string|null $displayName = "Heavy Ionizer";        
         
         //public $animation = "laser"; //deals Standard damage, but that's due to beam having short duration - it's a laser beam in nature; 
 	    //most such weapons do use Bolt animation, but her it serves to make them stand out!
@@ -234,7 +234,7 @@ class ImprovedIonCannon extends Raking{
     class IonicLaser extends Laser{        
         public $name = "IonicLaser";
         public $iconPath = "ionicLaser.png";
-        public $displayName = "Ionic Laser";
+        public int|string|null $displayName = "Ionic Laser";
         public string $animation = "laser";
         public array $animationColor = array(160, 0, 255);
 	    /*
@@ -281,7 +281,7 @@ class ImprovedIonCannon extends Raking{
     /*Cascor weapon*/
     class DualIonBolter extends Weapon{
         public $name = "DualIonBolter";
-        public $displayName = "Dual Ion Bolter";
+        public int|string|null $displayName = "Dual Ion Bolter";
         public $iconPath = "dualIonBolter.png";
         
         public string $animation = "trail";

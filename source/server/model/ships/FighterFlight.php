@@ -5,12 +5,13 @@ class FighterFlight extends BaseShip
 {
     public int $shipSizeClass = -1; //0:Light, 1:Medium, 2:Heavy, 3:Capital, 4:Enormous
     public $imagePath = "img/ships/null.png";
-    public $iconPath, $shipClass;
+    public $iconPath;
+    public ?string $shipClass = null;
     public array $systems = array();
     public bool $agile = true;
     public $turncost;
     public ?int $turndelay = null; 
-    public $turndelaycost = 0;
+    public int|float|null $turndelaycost = 0;
     public $accelcost = 1;
     public $rollcost = 1;
     public $pivotcost = 1;
@@ -290,7 +291,7 @@ class FighterFlight extends BaseShip
     }
 
     //one MslSeen note (takeMissileNote), or a sighting written in this request: the earliest turn wins
-    public function recordMissileSighting(string $kind, int $team, int|string $turn): void{
+    public function recordMissileSighting(string $kind, int $team, int|string|null $turn): void{
         $kind = (string)$kind;
         $team = (int)$team;
         if (!isset($this->missileSightings[$kind][$team]) || (int)$turn < $this->missileSightings[$kind][$team]) $this->missileSightings[$kind][$team] = (int)$turn;
@@ -741,7 +742,7 @@ class FighterFlight extends BaseShip
 
     }
 
-    public function getOEW(BaseShip $target, int|string $turn): int
+    public function getOEW(BaseShip $target, int|string|null $turn): int
     {
 
         foreach ($this->EW as $EW) {
@@ -804,7 +805,7 @@ class FighterFlight extends BaseShip
 
     }
 
-    public function isDestroyed(int|string|bool $turn = false): bool
+    public function isDestroyed(int|string|bool|null $turn = false): bool
     {
         //Hangar Ops Stage 7: a docked flight is "removed" — treat it as
         //destroyed for filtering purposes (target lists, fleet iteration,

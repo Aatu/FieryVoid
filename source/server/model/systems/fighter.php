@@ -2,7 +2,13 @@
 	class Fighter extends ShipSystem{
 		public ?int $flightid = null;
 		public $location = 0;
-		public $id, $armour, $maxhealth, $powerReq, $output, $name, $displayName;
+		public $id;
+		public $armour;
+		public $maxhealth;
+		public $powerReq;
+		public $output;
+		public $name;
+		public int|string|null $displayName = null;
 		public $damage = array();
 		public int|float $outputMod = 0;
 		public int|bool $boostable = false;
@@ -245,14 +251,14 @@
          * but distinct so the flight window can render DOCKED separately
          * from DISENGAGED, and the replay audit trail isn't ambiguous.
          */
-        public function isDocked(int|string|bool $turn){
+        public function isDocked(int|string|bool|null $turn){
             if ($this->hasCritical("DockedFighter", $turn))
 				return true;
         }
 
         /* Hangar Ops Stage 21.7: left this (docked) flight via a partial launch —
          * now on its own "- Split" row. Gone from this flight, like docked/disengaged. */
-        public function isSplitLaunched(int|string|bool $turn){
+        public function isSplitLaunched(int|string|bool|null $turn){
             if ($this->hasCritical("SplitLaunchedFighter", $turn))
 				return true;
         }
@@ -290,7 +296,7 @@ public function setSystemDataWindow(int|string|null $turn): void{
     }
 }
 		
-		public function onConstructed(int|string|BaseShip $ship, int|string $turn, int|TacGamedata $phase): void{
+		public function onConstructed(int|string|BaseShip|null $ship, int|string|null $turn, int|TacGamedata $phase): void{
 			parent::onConstructed($ship, $turn, $phase);	
 			foreach ($this->systems as $system){
 				$system->onConstructed($ship, $turn, $phase);

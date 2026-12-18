@@ -886,7 +886,7 @@ class Manager{
         }
     }
     
-    public static function updateAmmoInfo(int $shipid, int $systemid, int|string|null $gameid, int|string $firingmode, int|float|string $ammoAmount, int|string $turn): void{		
+    public static function updateAmmoInfo(int $shipid, int $systemid, int|string|null $gameid, int|string|null $firingmode, int|float|string $ammoAmount, int|string|null $turn): void{		
 		//as there is no separate ammo tracks - assume always first mode is used for ammo tracking purposes
         //self::$dbManager->submitAmmo($shipid, $systemid, $gameid, $firingmode, $ammoAmount, $turn);
 		self::$dbManager->submitAmmo($shipid, $systemid, $gameid, 1, $ammoAmount, $turn);

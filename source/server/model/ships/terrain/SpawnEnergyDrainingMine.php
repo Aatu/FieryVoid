@@ -132,7 +132,7 @@ class SpawnEnergyDrainingMine extends Terrain{
      * ⚠️ THIS RUNS BEFORE TacGamedata::setEdfHexes(), and has to. onConstructed() is called from
      * the per-ship loop in TacGamedata::onConstructed(); the EDF map is built after that loop.
      */
-    public function onConstructed(int|string|BaseShip $turn, int $phase, TacGamedata $gamedata): void
+    public function onConstructed(int|string|BaseShip|null $turn, ?int $phase, TacGamedata $gamedata): void
     {
         parent::onConstructed($turn, $phase, $gamedata);
 

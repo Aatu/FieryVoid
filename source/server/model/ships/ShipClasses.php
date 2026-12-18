@@ -4,7 +4,8 @@ class BaseShip {
     public int $shipSizeClass = 3; //0:Light, 1:Medium, 2:Heavy, 3:Capital, 4:Enormous
     public bool $Enormous = false; //size class 4 is NOT implemented!!! for semi-Enormous unit, set this variable to True
     public int $Huge = 0; //For massive terrain units, denotes how many hexes radius they have from centre hex.
-    public $imagePath, $shipClass;
+    public $imagePath;
+    public ?string $shipClass = null;
     public array $systems = array();
     //getStructureSystem's table (TACTICAL_AI_PLAN.md stage T8): int location => the hull's first Structure there, built from this many
     //systems (rebuilt when the count changes); null = a location that is not a plain int, so it walks the systems as it always did
@@ -24,7 +25,11 @@ class BaseShip {
     public string $variantOf = ''; //variant of what? - MUST be the same as $shipClass of base unit, or this unit will not be displayed on fleet selection screen!
     public int $limited = 0;
     public bool $agile = false;
-    public $turncost, $turndelaycost, $accelcost, $rollcost, $pivotcost;
+    public $turncost;
+    public int|float|null $turndelaycost = null;
+    public $accelcost;
+    public $rollcost;
+    public $pivotcost;
     public int|float $currentturndelay = 0;
     public $iniative = "N/A";
     public $unmodifiedIniative = null;
@@ -339,7 +344,7 @@ class BaseShip {
 		public $enhancementOptions = array(); //ID,readableName,numberTaken,limit,price,priceStep
 		public array $enhancementOptionsEnabled = array(); //enabled non-standard options - just IDs
 		public array $enhancementOptionsDisabled = array(); //disabled standard options - jsut IDs
-		public string $enhancementTooltip = ""; //to be displayed with ship name / class
+		public $enhancementTooltip = ""; //to be displayed with ship name / class
 
 		/* PER-SYSTEM enhancements (WEAPON_ENHANCEMENTS_PLAN.md §3.1). A SEPARATE array from
 		   enhancementOptions on purpose (D2): confirm.js renders one buy-dialog row per
@@ -1841,7 +1846,7 @@ class BaseShip {
 
 
 
-    public function onConstructed(int|string|BaseShip $turn, int $phase, TacGamedata $gamedata): void
+    public function onConstructed(int|string|BaseShip|null $turn, ?int $phase, TacGamedata $gamedata): void
     {	    
 		//OFFICERS_PLAN.md D2 - officers' posts are picked BEFORE any enhancement moves an output
 		Officers::pickPosts($this);
@@ -1982,7 +1987,7 @@ class BaseShip {
 
 	//one OffUsed note (Stage 10), or an ability spent in this request: the officer at $post on $turn spent $ability
 	//- naming $unit, a War Leader's wrath or center of glory (Stage 34)
-	public function recordOfficerUse(string $officerId, ?int $post, string $ability, int|string $turn, ?int $unit = null): void{
+	public function recordOfficerUse(string $officerId, ?int $post, string $ability, int|string|null $turn, ?int $unit = null): void{
 		$use = array('id' => (string)$officerId, 'post' => (int)$post, 'ability' => (string)$ability, 'turn' => (int)$turn);
 		if ($unit !== null) $use['unit'] = (int)$unit;
 		$this->officerUses[] = $use;
@@ -2951,7 +2956,7 @@ class BaseShip {
             return array('type' => 'drift', 'jink' => 0);
         }
         
-        public function getSpeed(): int{
+        public function getSpeed(): ?int{
             $m = $this->getLastMovement();
             if ($m == null)
                 return 0;
@@ -3382,7 +3387,7 @@ class BaseShip {
         return $dragged ? $movedPos : $pos;
     }
 
-    public function getEWbyType(string $type, int|string $turn, ?BaseShip $target = null): int{
+    public function getEWbyType(string $type, int|string|null $turn, ?BaseShip $target = null): int{
         foreach ($this->EW as $EW)
         {
             if ($EW->turn != $turn)
@@ -3420,7 +3425,7 @@ class BaseShip {
         return 0;
     }
 
-    public function getOEW(BaseShip $target, int|string $turn): int|float|string{
+    public function getOEW(BaseShip $target, int|string|null $turn): int{
 	$totalAmount = 0;
         if ($target instanceof FighterFlight){
             foreach ($this->EW as $EW){
@@ -3507,7 +3512,7 @@ class BaseShip {
     return $amount;
 }
 
-public function getAllEWExceptDEW(int|string $turn): int{
+public function getAllEWExceptDEW(int|string|null $turn): int{
     $amount = 0;
     foreach ($this->EW as $EW){
         if ($EW->turn != $turn) continue;
@@ -3655,7 +3660,7 @@ public function getAllEWExceptDEW(int|string $turn): int{
     }
 
 
-    public function isDestroyed(int|string|bool $turn = false): bool{
+    public function isDestroyed(int|string|bool|null $turn = false): bool{
         //Hangar Ops Stage 7: a docked flight has $removed=true; treat as
         //destroyed for filtering purposes so the 379+ isDestroyed callsites
         //(target lists, fleet iteration, hex occupancy, weapon scans like
@@ -5187,7 +5192,7 @@ class StarBase extends BaseShip{
     }
 
 
-    public function isDestroyed(int|string|bool $turn = false): bool{
+    public function isDestroyed(int|string|bool|null $turn = false): bool{
         //Hangar Ops Stage 7: see BaseShip::isDestroyed for rationale — bases
         //don't dock, so this branch is essentially dead, but stays consistent
         //with the parent contract in case a future base-class carrier appears.

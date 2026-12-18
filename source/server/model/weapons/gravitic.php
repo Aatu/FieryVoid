@@ -22,7 +22,7 @@
     class GravitonPulsar extends Pulse
     {
         public $name = "gravitonPulsar";
-        public $displayName = "Graviton Pulsar";
+        public int|string|null $displayName = "Graviton Pulsar";
         public string $animation = "bolt";
         public array $animationColor = array(99, 255, 00);
 	    
@@ -142,7 +142,7 @@
 		return $this->loadingtime + $this->maxBoostLevel;
 	}
 	
-	private function getBoostLevel(int|string $turn): int{
+	private function getBoostLevel(int|string|null $turn): int{
 		$boostLevel = 0;
 		foreach ($this->power as $i){
 				if ($i->turn != $turn)
@@ -160,7 +160,7 @@
 		return 3 + $this->getBoostLevel($turn);
 	}
 
-	public function getInterceptRating(int|string $turn): int|float{
+	public function getInterceptRating(int|string|null $turn): int|float{
 		return 1 + $this->getBoostLevel($turn);            
 	}
 	
@@ -175,7 +175,7 @@
 class GraviticBolt extends Gravitic
     {
         public $name = "graviticBolt";
-        public $displayName = "Gravitic Bolt";
+        public int|string|null $displayName = "Gravitic Bolt";
         public string $animation = "bolt";
         public array $animationColor = array(99, 255, 00);
 
@@ -224,7 +224,7 @@ class GraviticBolt extends Gravitic
             parent::setSystemDataWindow($turn);
         }
 
-        private function getBoostLevel(int|string $turn): int{
+        private function getBoostLevel(int|string|null $turn): int{
             $boostLevel = 0;
             foreach ($this->power as $i){
                     if ($i->turn != $turn)
@@ -255,7 +255,7 @@ class GraviticBolt extends Gravitic
             return $dam;
         }
 
-        public function getInterceptRating(int|string $turn): int|float{
+        public function getInterceptRating(int|string|null $turn): int|float{
             return 1 + $this->getBoostLevel($turn);            
         }
         
@@ -322,7 +322,7 @@ class GraviticBolt extends Gravitic
 
     class GravitonBeam extends Raking{
         public $name = "gravitonBeam";
-        public $displayName = "Graviton Beam";
+        public int|string|null $displayName = "Graviton Beam";
         public string $animation = "laser";
         public array $animationColor = array(99, 255, 00);
         //public $animationWidth = 4;
@@ -356,7 +356,7 @@ class GraviticBolt extends Gravitic
     class GraviticCannon extends Gravitic
     {
         public $name = "graviticCannon";
-        public $displayName = "Gravitic Cannon";
+        public int|string|null $displayName = "Gravitic Cannon";
         public string $animation = "bolt";
         public array $animationColor = array(99, 255, 00);
 
@@ -385,7 +385,7 @@ class GraviticBolt extends Gravitic
 /*fighter weapon*/
     class LightGraviticBolt extends LinkedWeapon{
         public $name = "lightGraviticBolt";
-        public $displayName = "Light Gravitic Bolt";
+        public int|string|null $displayName = "Light Gravitic Bolt";
         public $iconPath = "lightGraviticBolt.png";
         public string $animation = "bolt";
         public array $animationColor = array(99, 255, 00);
@@ -423,7 +423,7 @@ class GraviticBolt extends Gravitic
 
     class UltraLightGraviticBolt extends LinkedWeapon{
         public $name = "ultraLightGraviticBolt";
-        public $displayName = "Ultra Light Gravitic Bolt";
+        public int|string|null $displayName = "Ultra Light Gravitic Bolt";
         public $iconPath = "lightGraviticBolt.png";
         public string $animation = "bolt";
         public array $animationColor = array(99, 255, 00);
@@ -460,7 +460,7 @@ class GraviticBolt extends Gravitic
 /*heavy fighter weapon*/
     class LightGravitonBeam extends Weapon{
         public $name = "lightGravitonBeam";
-        public $displayName = "Light Graviton Beam";
+        public int|string|null $displayName = "Light Graviton Beam";
         public string $animation = "laser";
         public array $animationColor = array(99, 255, 00);
         //public $animationWidth = 1;
@@ -492,7 +492,7 @@ class GraviticBolt extends Gravitic
 /*new approach to Gravitic Lance, using new mode mechanism...*/
 class GraviticLance extends Raking{
         public $name = "GraviticLance";
-        public $displayName = "Gravitic Lance";
+        public int|string|null $displayName = "Gravitic Lance";
 	    public $iconPath = "graviticLance.png";
 	
 	//visual display - will it be enough to ensure correct animations?...
@@ -769,7 +769,7 @@ class GraviticLance extends Raking{
 class GraviticCutter extends Raking
     {
         public $name = "graviticCutter";
-        public $displayName = "Gravitic Cutter";
+        public int|string|null $displayName = "Gravitic Cutter";
         public string $animation = "laser";
         public array $animationColor = array(99, 255, 00);	
         //public $animationWidth = 2;
@@ -879,7 +879,7 @@ class GraviticCutter extends Raking
 
 class GraviticShifter extends Weapon implements SpecialAbility{
     public $name = "GraviticShifter";
-    public $displayName = "Gravitic Shifter";
+    public int|string|null $displayName = "Gravitic Shifter";
     public string $animation = "bolt";
     public array $animationColor = array(99, 255, 00);	
     public int|float $animationExplosionScale = 0.3; //single hex explosion
@@ -1016,7 +1016,7 @@ class GraviticShifter extends Weapon implements SpecialAbility{
 
 class GravityNet extends Weapon implements SpecialAbility{
     public $name = "GravityNet";
-    public $displayName = "Gravity Net";
+    public int|string|null $displayName = "Gravity Net";
     public string $animation = "laser";
     public array $animationColor = array(102, 255, 00);	
     public int|float $animationExplosionScale = 1.0; //single hex explosion
@@ -1281,7 +1281,7 @@ class GravityNetHandler{
 
 class HypergravitonBlaster extends Weapon {
         public $name = "HypergravitonBlaster";
-        public $displayName = "Hypergraviton Blaster";
+        public int|string|null $displayName = "Hypergraviton Blaster";
         public $iconPath = "HypergravitonBlaster.png";         
 
         public string $animation = "laser";
@@ -1939,7 +1939,7 @@ class HypergravitonBlaster extends Weapon {
 
 class HypergravitonBeam extends Weapon {
         public $name = "HypergravitonBeam";
-        public $displayName = "Hypergraviton Beam";
+        public int|string|null $displayName = "Hypergraviton Beam";
         public $iconPath = "HypergravitonBeam.png";
 
         public string $animation = "laser";
@@ -2337,7 +2337,7 @@ class AntigravityBeam extends Gravitic{
 
 class GraviticMine extends Weapon{
 	public $name = "GraviticMine";
-	public $displayName = "Gravitic Mine";
+	public int|string|null $displayName = "Gravitic Mine";
 	public $iconPath = "graviticMine.png";
 	
 	public string $damageType = "Flash"; //But no collateral damage

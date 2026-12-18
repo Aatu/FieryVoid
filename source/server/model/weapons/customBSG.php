@@ -9,7 +9,7 @@
 class BSGHypergun extends Pulse{
 
         public $name = "BSGHypergun";
-        public $displayName = "Hypergun";
+        public int|string|null $displayName = "Hypergun";
         public $iconPath = "starwars/swFighter4.png"; 		
 		
         public string $animation = "trail";
@@ -57,7 +57,7 @@ class BSGHypergun extends Pulse{
 class BSGLtKineticEnergyWeapon extends Pulse{
 
         public $name = "BSGLtKineticEnergyWeapon";
-        public $displayName = "Light Kinetic Energy Weapon";
+        public int|string|null $displayName = "Light Kinetic Energy Weapon";
         public $iconPath = "starwars/swFighter2.png"; 		
 		
         public string $animation = "trail";
@@ -99,7 +99,7 @@ class BSGLtKineticEnergyWeapon extends Pulse{
 class BSGKineticEnergyWeapon extends Pulse{
 
         public $name = "BSGKineticEnergyWeapon";
-        public $displayName = "Kinetic Energy Weapon";
+        public int|string|null $displayName = "Kinetic Energy Weapon";
         public $iconPath = "starwars/swFighter4.png"; 		
 		
         public string $animation = "trail";
@@ -140,7 +140,7 @@ class BSGKineticEnergyWeapon extends Pulse{
 class BSGHvyKineticEnergyWeapon extends Pulse{
 
         public $name = "BSGHvyKineticEnergyWeapon";
-        public $displayName = "Heavy Kinetic Energy Weapon";
+        public int|string|null $displayName = "Heavy Kinetic Energy Weapon";
         public $iconPath = "gatlingPulseCannon.png"; 		
 		
         public string $animation = "trail";
@@ -180,7 +180,7 @@ class BSGHvyKineticEnergyWeapon extends Pulse{
 class BSGMarineAssault extends Weapon{
 
         public $name = "BSGMarineAssault";
-        public $displayName = "Marine Assault";
+        public int|string|null $displayName = "Marine Assault";
         public $iconPath = "BSGMarines.png"; 		
 		
         public string $animation = "trail";
@@ -228,7 +228,7 @@ class BSGMarineAssault extends Weapon{
 class BSGCenturions extends Weapon{
 
         public $name = "BSGCenturions";
-        public $displayName = "Centurions";
+        public int|string|null $displayName = "Centurions";
         public $iconPath = "BSGCenturions.png"; 		
 		
         public string $animation = "trail";
@@ -277,7 +277,7 @@ class BSGCenturions extends Weapon{
  class BSGFlakBattery extends Weapon{ 
 
         public $name = "BSGFlakBattery";
-        public $displayName = "Flak Battery";
+        public int|string|null $displayName = "Flak Battery";
 	    public  $iconPath = "FlakCannon.png";
 
 //        public $trailColor = array(245, 245, 44);
@@ -348,7 +348,7 @@ class BSGCenturions extends Weapon{
 	Primary difference is that this cannot target fighters, is larger, and uses
 	more power.*/
         public $name = "BSGMainBattery";
-        public $displayName = "Main Battery";
+        public int|string|null $displayName = "Main Battery";
 	    public $iconPath = 'NexusHeavyAssaultCannon.png';
 		public string $animation = "trail";
 		public array $animationColor = array(245, 245, 44);
@@ -401,7 +401,7 @@ class BSGCenturions extends Weapon{
 	Primary difference is that this cannot target fighters, is larger, and uses
 	more power.*/
         public $name = "BSGMedBattery";
-        public $displayName = "Battery";
+        public int|string|null $displayName = "Battery";
 	    public $iconPath = 'NexusAssaultCannon.png';
 		public string $animation = "trail";
 		public array $animationColor = array(245, 245, 44);
@@ -454,7 +454,7 @@ class BSGCenturions extends Weapon{
         public array $trailColor = array(30, 170, 255);
 
         public $name = "FlakArray2";
-        public $displayName = "Flak Array";
+        public int|string|null $displayName = "Flak Array";
         public string $animation = "trail";
         public array $animationColor = array(255, 250, 230);
         public int|float $animationExplosionScale = 0.1;
@@ -554,7 +554,7 @@ mode and can still intercept for friendly units.*/
 3. If nothing is done, it will follow automated, friendly intercept routines.*/
 
         public $name = "FlakArray";
-        public $displayName = "Flak Array";
+        public int|string|null $displayName = "Flak Array";
 	    public  $iconPath = "FlakArray.png";
 
 		public array $animationArray = array(1=>'trail', 2=>'trail');
@@ -731,7 +731,7 @@ class SensorSpearFtr extends Weapon{
     /*Modified Abbai weapon - does no damage, but limits target's Sensors next turn.
 	Note, the range has been halved to -1/hex. */
     public $name = "SensorSpearFtr";
-    public $displayName = "DRADIS Jammer";
+    public int|string|null $displayName = "DRADIS Jammer";
 	
     public $priority = 10; //let's fire last, order not all that important here!
     public $loadingtime = 2;
@@ -809,7 +809,7 @@ class SensorSpikeFtr extends Weapon{
     /*Modified Abbai weapon - does no damage, but limits target's Sensors next turn.
 	Note, the range has been halved to -1/hex. */
     public $name = "SensorSpikeFtr";
-    public $displayName = "DRADIS Jammer";
+    public int|string|null $displayName = "DRADIS Jammer";
 	
     public $priority = 10; //let's fire last, order not all that important here!
     public $loadingtime = 2;
@@ -887,7 +887,7 @@ class CommJammerFtr extends Weapon{
     /*Abbai weapon - does no damage, but limits target's Initiative  next turn
     */
     public $name = "CommJammerFtr";
-    public $displayName = "Comm Jammer";
+    public int|string|null $displayName = "Comm Jammer";
 	
     public $priority = 10; //let's fire last, order not all that important here!
     public $loadingtime = 3;
@@ -980,7 +980,7 @@ class BSGMedScattergun extends Pulse{
    
 	//animation for fighter laser - bigger guns need to change size and speed attributes :)
 	public $name = "BSGMedScattergun";
-	public $displayName = "Medium Scattergun";
+	public int|string|null $displayName = "Medium Scattergun";
 	public string $animation = "trail";
 	public array $animationColor = array(30, 170, 255);
 	public int|float $animationExplosionScale = 0.10;
@@ -1026,7 +1026,7 @@ class BSGMedScattergun extends Pulse{
 
 class FlakBlast extends Weapon{
         public $name = "FlakBlast";
-        public $displayName = "Flak Blast";
+        public int|string|null $displayName = "Flak Blast";
 		public $iconPath = "PlasmaWeb.png";
 		
 		public $range = 5;
@@ -1124,7 +1124,7 @@ class FlakBlast extends Weapon{
 class BSGLtKineticEnergyWeaponVA extends Pulse{
 
         public $name = "BSGLtKineticEnergyWeaponVA";
-        public $displayName = "Light Kinetic Energy Weapon";
+        public int|string|null $displayName = "Light Kinetic Energy Weapon";
         public $iconPath = "starwars/swFighter2.png"; 		
 		
         public string $animation = "trail";
@@ -1203,7 +1203,7 @@ class BSGLtKineticEnergyWeaponVA extends Pulse{
 class BSGHypergunVA extends Pulse{
 
         public $name = "BSGHypergunVA";
-        public $displayName = "Hypergun";
+        public int|string|null $displayName = "Hypergun";
         public $iconPath = "starwars/swFighter4.png"; 		
 		
         public string $animation = "trail";
@@ -1281,7 +1281,7 @@ class BSGHypergunVA extends Pulse{
     class LtGuidedMissile extends Torpedo{
     
         public $name = "LtGuidedMissile";
-        public $displayName = "Light Guided Missile";
+        public int|string|null $displayName = "Light Guided Missile";
         public $iconPath = "NexusSmallEarlyRocket.png"; 		
 
         public $range = 10;
@@ -1309,7 +1309,7 @@ class BSGHypergunVA extends Pulse{
     class MedGuidedMissile extends Torpedo{
     
         public $name = "MedGuidedMissile";
-        public $displayName = "Medium Guided Missile";
+        public int|string|null $displayName = "Medium Guided Missile";
         public $iconPath = "NexusEarlyRocket.png"; 		
 
         public $range = 30;
@@ -1338,7 +1338,7 @@ class BSGHypergunVA extends Pulse{
     class HvyGuidedMissile extends Torpedo{
     
         public $name = "HvyGuidedMissile";
-        public $displayName = "Heavy Guided Missile";
+        public int|string|null $displayName = "Heavy Guided Missile";
         public $iconPath = "NexusLargeEarlyRocket.png"; 		
 
         public $range = 50;
@@ -1372,7 +1372,7 @@ class BSGHypergunVA extends Pulse{
     class LtGuidedMissileS extends Torpedo{
     
         public $name = "LtGuidedMissileS";
-        public $displayName = "Special Light Guided Missile";
+        public int|string|null $displayName = "Special Light Guided Missile";
         public $iconPath = "NexusSmallEarlyRocket.png"; 		
 
         public $range = 10;
@@ -1514,7 +1514,7 @@ class BSGHypergunVA extends Pulse{
     class MedGuidedMissileS extends Torpedo{
     
         public $name = "MedGuidedMissileS";
-        public $displayName = "Special Medium Guided Missile";
+        public int|string|null $displayName = "Special Medium Guided Missile";
         public $iconPath = "NexusEarlyRocket.png"; 		
 
         public $range = 30;
@@ -1686,7 +1686,7 @@ class BSGHypergunVA extends Pulse{
     class HvyGuidedMissileS extends Torpedo{
     
         public $name = "HvyGuidedMissileS";
-        public $displayName = "Special Heavy Guided Missile";
+        public int|string|null $displayName = "Special Heavy Guided Missile";
         public $iconPath = "NexusLargeEarlyRocket.png"; 		
 
         public $range = 50;
@@ -1866,7 +1866,7 @@ class BSGHypergunVA extends Pulse{
     class EMMissile extends Torpedo{
 
         public $name = "EMMissile";
-        public $displayName = "EM Missile";
+        public int|string|null $displayName = "EM Missile";
         public $iconPath = "EWEMTorpedo.png";
 
 		public array $animationArray = array(1=>'trail', 2=>'trail');

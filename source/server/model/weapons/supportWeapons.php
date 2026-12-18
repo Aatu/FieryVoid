@@ -4,7 +4,7 @@
 
 class AbbaiShieldProjector extends Weapon implements DefensiveSystem{        
 	public $name = "abbaiShieldProjector";
-	public $displayName = "Shield Projector";
+	public int|string|null $displayName = "Shield Projector";
 	public $iconPath = "shieldProjector.png";
 
 	public string $damageType = "Raking"; //To prevent called shots
@@ -221,7 +221,7 @@ class AbbaiShieldProjector extends Weapon implements DefensiveSystem{
 
 class ShieldReinforcement extends Weapon{
 	public $name = "ShieldReinforcement";
-	public $displayName = "Shield Reinforcement";
+	public int|string|null $displayName = "Shield Reinforcement";
 	public $iconPath = "ShieldReinforcement.png";
 
 	public string $damageType = "Raking"; //To prevent called shots
@@ -499,7 +499,7 @@ class ShieldReinforcement extends Weapon{
 
 class ShadeModulator extends Weapon{
 	public $name = "ShadeModulator";
-	public $displayName = "Shade Modulator";
+	public int|string|null $displayName = "Shade Modulator";
 	public $iconPath = "ShadeModulator.png";
 
 	public string $damageType = "Raking"; //To prevent called shots
@@ -761,7 +761,7 @@ class ShadeModulator extends Weapon{
 
 class TransverseDrive extends Weapon implements SpecialAbility, DefensiveSystem{
     public $name = "TransverseDrive";
-    public $displayName = "Transverse Drive";
+    public int|string|null $displayName = "Transverse Drive";
 	public bool $noProjectile = true;	
 	public array $specialAbilities = array("PreFiring");
 	public int|bool|null $specialAbilityValue = true; //so it is actually recognized as special ability!  		
@@ -794,7 +794,7 @@ class TransverseDrive extends Weapon implements SpecialAbility, DefensiveSystem{
 	private int $baseLoadingTime = 2; //Can be altered by a IncreasedRecharge1 critical, so we need to remember it's base value.
     public bool $ignoresLoS = true;
 
-	public function onConstructed(int|string|BaseShip $ship, int|string $turn, int|TacGamedata $phase): void{
+	public function onConstructed(int|string|BaseShip|null $ship, int|string|null $turn, int|TacGamedata $phase): void{
 		parent::onConstructed($ship, $turn, $phase);
 	}
 
@@ -1315,7 +1315,7 @@ class TransverseDrive extends Weapon implements SpecialAbility, DefensiveSystem{
 
 class GraviticAugmenter extends Weapon  implements SpecialAbility{
 	public $name = "GraviticAugmenter";
-	public $displayName = "Gravitic Augmenter";
+	public int|string|null $displayName = "Gravitic Augmenter";
 	public $iconPath = "GraviticAugmenter.png";
 
 	private int|float|string|null $pairing = null;	//Which orbital is it paired with? (Mastership Augmenter orbitals)
@@ -1778,7 +1778,7 @@ class GraviticAugmenter extends Weapon  implements SpecialAbility{
 // GTS_Triad
 class FlareGenerator extends Weapon implements DefensiveSystem {
     public $name = "FlareGenerator";
-    public $displayName = "Flare Generator";
+    public int|string|null $displayName = "Flare Generator";
     public $iconPath = "FlareGenerator.png";
 
     public int $factionAge = 4;

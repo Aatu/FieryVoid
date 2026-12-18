@@ -8,7 +8,7 @@
 
 class PhaseFactory
 {
-    public static function get(int $phase) {
+    public static function get(?int $phase) {
         switch($phase) {
             case -2:
                 return new BuyingGamePhase();

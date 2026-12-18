@@ -5,7 +5,7 @@
 
 class EWParticleLance extends Raking{
         public $name = "EWParticleLance";
-        public $displayName = "Particle Lance";
+        public int|string|null $displayName = "Particle Lance";
 	    public $iconPath = "EWParticleLance.png";
 	
 	public array $animationArray = array(1=>'laser', 2=>'laser');
@@ -83,7 +83,7 @@ class EWParticleLance extends Raking{
         public array $trailColor = array(30, 170, 255);
 
         public $name = "EWParticleGun";
-        public $displayName = "Particle Gun";
+        public int|string|null $displayName = "Particle Gun";
 		public string $animation = "bolt";
         public array $animationColor = array(255, 250, 230);
         public int|float $animationExplosionScale = 0.15;
@@ -124,7 +124,7 @@ class EWParticleLance extends Raking{
         public array $trailColor = array(30, 170, 255);
 
         public $name = "EWLightParticleGun";
-        public $displayName = "Light Particle Gun";
+        public int|string|null $displayName = "Light Particle Gun";
 		public string $animation = "bolt";
         public array $animationColor = array(255, 250, 230);
         public int|float $animationExplosionScale = 0.10;
@@ -165,7 +165,7 @@ class EWParticleLance extends Raking{
         public array $trailColor = array(30, 170, 255);
 
         public $name = "EWParticleMaul";
-        public $displayName = "Particle Maul";
+        public int|string|null $displayName = "Particle Maul";
 	    public $iconPath = "EWParticleMaul.png";		
 		public string $animation = "bolt";
         public array $animationColor = array(255, 250, 230);
@@ -206,7 +206,7 @@ class EWParticleLance extends Raking{
         public array $trailColor = array(30, 170, 255);
 
         public $name = "EWGatlingParticleBeam";
-        public $displayName = "Gatling Particle Beam";
+        public int|string|null $displayName = "Gatling Particle Beam";
 	    public $iconPath = "EWGatlingParticleBeam.png";		
 		public string $animation = "beam";
         public array $animationColor = array(255, 250, 230);
@@ -255,7 +255,7 @@ class EWParticleLance extends Raking{
 class EWGatlingLaser extends Pulse{
 
         public $name = "EWGatlingLaser";
-        public $displayName = "Gatling Laser";
+        public int|string|null $displayName = "Gatling Laser";
 		public $iconPath = "EWGatlingLaser.png"; 
         public string $animation = "bolt";
         public int $trailLength = 12;
@@ -300,7 +300,7 @@ class EWGatlingLaser extends Pulse{
 class EWHeavyGatlingLaser extends Pulse{
 
         public $name = "EWHeavyGatlingLaser";
-        public $displayName = "Heavy Gatling Laser";
+        public int|string|null $displayName = "Heavy Gatling Laser";
 		public $iconPath = "EWHeavyGatlingLaser.png"; 
         public string $animation = "bolt";
         public int $trailLength = 12;
@@ -346,7 +346,7 @@ class EWHeavyGatlingLaser extends Pulse{
 
         public $name = "EWLightLaserBeam";
         public $iconPath = "EWLightLaserBeam.png";
-        public $displayName = "Light Laser Beam";
+        public int|string|null $displayName = "Light Laser Beam";
         public string $animation = "laser";
         public array $animationColor = array(220, 100, 30);
 //        public $animationExplosionScale = 0.1;
@@ -407,7 +407,7 @@ class EWHeavyGatlingLaser extends Pulse{
 
         public $name = "EWLaserBoltFtr";
         public $iconPath = "EWLightLaserBeam.png";
-        public $displayName = "Ultralight Laser Bolt";
+        public int|string|null $displayName = "Ultralight Laser Bolt";
 		
         public string $animation = "trail";
         public array $animationColor = array(220, 60, 120);
@@ -469,7 +469,7 @@ class EWHeavyGatlingLaser extends Pulse{
     class EWTwinLaserCannon extends Laser{
      
         public $name = "EWTwinLaserCannon";
-        public $displayName = "Twin Laser Cannon";  
+        public int|string|null $displayName = "Twin Laser Cannon";  
 	    public $iconPath = "EWTwinLaserCannon.png";
 	    
         public string $animation = "laser";
@@ -507,7 +507,7 @@ class EWHeavyGatlingLaser extends Pulse{
     class EWProtoMedLaser extends Laser{
      
         public $name = "EWProtoMedLaser";
-        public $displayName = "Proto Medium Laser";  
+        public int|string|null $displayName = "Proto Medium Laser";  
 	    public $iconPath = "mediumLaser.png";
 	    
         public string $animation = "laser";
@@ -546,7 +546,7 @@ class EWHeavyGatlingLaser extends Pulse{
     class EWRoyalLaser extends Laser{
 
         public $name = "EWRoyalLaser";
-        public $displayName = "Royal Laser";
+        public int|string|null $displayName = "Royal Laser";
 	    public $iconPath = "EWRoyalLaser.png";
 
         public string $animation = "laser";
@@ -586,7 +586,7 @@ class EWHeavyGatlingLaser extends Pulse{
     class EWSovereignLaser extends Laser{
 
         public $name = "EWSovereignLaser";
-        public $displayName = "Sovereign Laser";
+        public int|string|null $displayName = "Sovereign Laser";
 	    public $iconPath = "EWSovereignLaser.png";
 
         public string $animation = "laser";
@@ -626,7 +626,7 @@ class EWHeavyGatlingLaser extends Pulse{
     class EWLaserBolt extends Weapon{
      
         public $name = "EWLaserBolt";
-        public $displayName = "Laser Bolt";  
+        public int|string|null $displayName = "Laser Bolt";  
 	    public $iconPath = "EWLaserBolt.png";
 	    
         public string $animation = "trail";
@@ -672,7 +672,7 @@ class EWHeavyGatlingLaser extends Pulse{
     class EWDualLaserBolt extends Weapon{
      
         public $name = "EWDualLaserBolt";
-        public $displayName = "Dual Laser Bolt";  
+        public int|string|null $displayName = "Dual Laser Bolt";  
 	    public $iconPath = "EWDualLaserBolt.png";
 	    
         public string $animation = "trail";
@@ -718,7 +718,7 @@ class EWHeavyGatlingLaser extends Pulse{
 
     class EWDefenseLaser extends Weapon{
         public $name = "EWDefenseLaser";
-        public $displayName = "Defense Laser";
+        public int|string|null $displayName = "Defense Laser";
         public $iconPath = "EWDefenseLaser.png"; 
         public array $animationColor = array(255, 30, 30);
         public string $animation = "bolt"; //a bolt, not beam
@@ -759,7 +759,7 @@ class EWHeavyGatlingLaser extends Pulse{
 
     class EWDefenseLaser2 extends EWDefenseLaser{
         public $name = "EWDefenseLaser2";
-        public $displayName = "Defense Laser II";
+        public int|string|null $displayName = "Defense Laser II";
         public $iconPath = "EWDefenseLaser.png"; 
         public array $animationColor = array(255, 30, 30);
         public string $animation = "bolt"; //a bolt, not beam
@@ -801,7 +801,7 @@ class EWHeavyGatlingLaser extends Pulse{
     class EWHETLaser extends Laser{
      
         public $name = "EWHETLaser";
-        public $displayName = "HET Laser";  
+        public int|string|null $displayName = "HET Laser";  
 	    public $iconPath = "EWHETLaser.png";
 	    
         public string $animation = "laser";
@@ -867,7 +867,7 @@ class EWHeavyGatlingLaser extends Pulse{
 
         public $name = "EWPlasmaGun";
         public $iconPath = "EWPlasmaGun.png";
-        public $displayName = "Plasma Gun";
+        public int|string|null $displayName = "Plasma Gun";
         public string $animation = "trail";
         public array $animationColor = array(75, 250, 90);
         public int|float $animationExplosionScale = 0.10;
@@ -927,7 +927,7 @@ class EWHeavyGatlingLaser extends Pulse{
 
         public $name = "EWUltralightPlasmaGun";
         public $iconPath = "EWUltralightPlasmaGun.png";
-        public $displayName = "Ultralight Plasma Gun";
+        public int|string|null $displayName = "Ultralight Plasma Gun";
         public string $animation = "trail";
         public array $animationColor = array(75, 250, 90);
         public int|float $animationExplosionScale = 0.10;
@@ -981,7 +981,7 @@ class EWHeavyGatlingLaser extends Pulse{
 
 class EWPointPlasmaGun extends Plasma{
     	public $name = "EWPointPlasmaGun";
-        public $displayName = "Point Plasma Gun";
+        public int|string|null $displayName = "Point Plasma Gun";
 		public $iconPath = "EWPointPlasmaGun.png";
         public string $animation = "trail";
         public array $animationColor = array(75, 250, 90);
@@ -1023,7 +1023,7 @@ class EWPointPlasmaGun extends Plasma{
 
 class EWHeavyPointPlasmaGun extends Plasma{
     	public $name = "EWHeavyPointPlasmaGun";
-        public $displayName = "Heavy Point Plasma Gun";
+        public int|string|null $displayName = "Heavy Point Plasma Gun";
 		public $iconPath = "EWHeavyPointPlasmaGun.png";
         public string $animation = "trail";
         public array $animationColor = array(75, 250, 90);
@@ -1066,7 +1066,7 @@ class EWHeavyPointPlasmaGun extends Plasma{
 
 class EWHeavyPlasmaGun extends Plasma{
     	public $name = "EWHeavyPlasmaGun";
-        public $displayName = "Heavy Plasma Gun";
+        public int|string|null $displayName = "Heavy Plasma Gun";
 		public $iconPath = "EWHeavyPlasmaGun.png";
         public string $animation = "trail";
         public array $animationColor = array(75, 250, 90);
@@ -1107,7 +1107,7 @@ class EWHeavyPlasmaGun extends Plasma{
 
 class EWPlasmaMine extends Plasma{
         public $name = "EWPlasmaMine";
-        public $displayName = "Plasma Mine";
+        public int|string|null $displayName = "Plasma Mine";
 		    public $iconPath = "EWPlasmaMine.png";
         public string $animation = "trail";
         public array $trailColor = array(11, 224, 255);
@@ -1154,7 +1154,7 @@ class EWPlasmaMine extends Plasma{
 class EWPlasmaArc extends PlasmaStream {
 
 	public $name = "EWPlasmaArc";
-	public $displayName = "Plasma Arc";
+	public int|string|null $displayName = "Plasma Arc";
     public $iconPath = "EWPlasmaArc.png";
 	
 	public string $animation = "laser";
@@ -1187,7 +1187,7 @@ class EWPlasmaArc extends PlasmaStream {
 class EWOMissileRack extends MissileLauncher
 {
     public $name = "EWOMissileRack";
-    public $displayName = "Class-O Missile Rack";
+    public int|string|null $displayName = "Class-O Missile Rack";
     public $range = 20;
     public int $distanceRange = 60;
     public $loadingtime = 3;
@@ -1206,7 +1206,7 @@ class EWOMissileRack extends MissileLauncher
 
 class EWRocketLauncher extends Torpedo{
         public $name = "EWRocketLauncher";
-        public $displayName = "Rocket Launcher";
+        public int|string|null $displayName = "Rocket Launcher";
 		    public $iconPath = "EWRocketLauncher.png";
         public string $animation = "trail";
         public array $trailColor = array(11, 224, 255);
@@ -1256,7 +1256,7 @@ class EWRocketLauncher extends Torpedo{
 
 class EWRangedRocketLauncher extends Torpedo{
         public $name = "EWRangedRocketLauncher";
-        public $displayName = "Ranged Rocket Launcher";
+        public int|string|null $displayName = "Ranged Rocket Launcher";
 		    public $iconPath = "EWRocketLauncher.png";
         public string $animation = "trail";
         public array $trailColor = array(11, 224, 255);
@@ -1305,7 +1305,7 @@ class EWRangedRocketLauncher extends Torpedo{
 
 class EWDualRocketLauncher extends Torpedo{
         public $name = "EWDualRocketLauncher";
-        public $displayName = "Dual Rocket Launcher";
+        public int|string|null $displayName = "Dual Rocket Launcher";
 		    public $iconPath = "EWDualRocketLauncher.png";
         public string $animation = "trail";
         public array $trailColor = array(11, 224, 255);
@@ -1354,7 +1354,7 @@ class EWDualRocketLauncher extends Torpedo{
 
 class EWRangedDualRocketLauncher extends Torpedo{
         public $name = "EWRangedDualRocketLauncher";
-        public $displayName = "Ranged Dual Rocket Launcher";
+        public int|string|null $displayName = "Ranged Dual Rocket Launcher";
 		    public $iconPath = "EWDualRocketLauncher.png";
         public string $animation = "trail";
         public array $trailColor = array(11, 224, 255);
@@ -1402,7 +1402,7 @@ class EWRangedDualRocketLauncher extends Torpedo{
 
 class EWHeavyRocketLauncher extends Torpedo{
         public $name = "EWHeavyRocketLauncher";
-        public $displayName = "Heavy Rocket Launcher";
+        public int|string|null $displayName = "Heavy Rocket Launcher";
 		    public $iconPath = "EWHeavyRocketLauncher.png";
         public string $animation = "trail";
         public array $trailColor = array(11, 224, 255);
@@ -1451,7 +1451,7 @@ class EWHeavyRocketLauncher extends Torpedo{
 
 class EWRangedHeavyRocketLauncher extends EWHeavyRocketLauncher {
         public $name = "EWRangedHeavyRocketLauncher";
-        public $displayName = "Ranged Heavy Rocket Launcher";
+        public int|string|null $displayName = "Ranged Heavy Rocket Launcher";
 	    public $iconPath = "EWHeavyRocketLauncher.png";
 
         public $range = 50;
@@ -1462,7 +1462,7 @@ class EWRangedHeavyRocketLauncher extends EWHeavyRocketLauncher {
 
 class EWRangedDualHeavyRocketLauncher extends Torpedo{
         public $name = "EWRangedDualHeavyRocketLauncher";
-        public $displayName = "Ranged Dual Heavy Rocket Launcher";
+        public int|string|null $displayName = "Ranged Dual Heavy Rocket Launcher";
 		    public $iconPath = "EWRangedDualHeavyRocketLauncher.png";
         public string $animation = "trail";
         public array $trailColor = array(11, 224, 255);
@@ -1511,7 +1511,7 @@ class EWRangedDualHeavyRocketLauncher extends Torpedo{
 class EWFighterTorpedoLauncher extends FighterMissileRack
 {
     public $name = "EWFighterTorpedoLauncher";
-    public $displayName = "Fighter Torpedo Launcher";
+    public int|string|null $displayName = "Fighter Torpedo Launcher";
     public $loadingtime = 1;
     public $iconPath = "fighterTorpedo.png";
     public int|float $rangeMod = 0;
@@ -1545,7 +1545,7 @@ class EWLightPlasmaMine extends MissileFB
 {
     public $name = "EWLightPlasmaMine";
     public string $missileClass = "LPM";
-    public $displayName = "Light Plasma Mine";
+    public int|string|null $displayName = "Light Plasma Mine";
     public int|float $cost = 8;
     //public $surCharge = 0;
 	public $damage = 10;
@@ -1575,7 +1575,7 @@ class EWLightPlasmaMine extends MissileFB
 
     class EWNuclearTorpedo extends Torpedo{
         public $name = "EWNuclearTorpedo";
-        public $displayName = "Nuclear Torpedo";
+        public int|string|null $displayName = "Nuclear Torpedo";
         public $iconPath = "EWNuclearTorpedo.png";
         public $range = 25;
         public $loadingtime = 4;
@@ -1626,7 +1626,7 @@ class EWLightPlasmaMine extends MissileFB
 
     class EWNuclearMine extends Torpedo{
         public $name = "EWNuclearMine";
-        public $displayName = "Nuclear Mine";
+        public int|string|null $displayName = "Nuclear Mine";
         public $iconPath = "EWNuclearTorpedo.png";
         public $range = 1;
         public $loadingtime = 4;
@@ -1698,7 +1698,7 @@ class EWLightPlasmaMine extends MissileFB
     class EWRangedNuclearTorpedo extends EWNuclearTorpedo{
 
         public $name = "EWRangedNuclearTorpedo";
-        public $displayName = "Ranged Nuclear Torpedo";
+        public int|string|null $displayName = "Ranged Nuclear Torpedo";
         public $range = 60;
 
     }//endof class EWRangedNuclearTorpedo
@@ -1707,7 +1707,7 @@ class EWLightPlasmaMine extends MissileFB
 class EWPulseTorpedo extends Pulse{
 
         public $name = "EWPulseTorpedo";
-        public $displayName = "Pulse Torpedo";
+        public int|string|null $displayName = "Pulse Torpedo";
 		public $iconPath = "EWPulseTorpedo.png";
         public bool $useOEW = true; //torpedo
         public bool $ballistic = true; //missile
@@ -1770,7 +1770,7 @@ class EWPulseTorpedo extends Pulse{
 class EWGraviticTractingRod extends Weapon implements SpecialAbility {
 
     public $name = "EWGraviticTractingRod";
-    public $displayName = "Gravitic Tracting Rod";
+    public int|string|null $displayName = "Gravitic Tracting Rod";
 	public $iconPath = "EWGraviticTractingRod.png";
     public string $animation = "laser";
     public array $animationColor = array(102, 255, 00);	
@@ -2038,7 +2038,7 @@ class TractingRodHandler {
 
     class EWEMTorpedo extends Torpedo{
         public $name = "EWEMTorpedo";
-        public $displayName = "EM Torpedo";
+        public int|string|null $displayName = "EM Torpedo";
         public $iconPath = "EWEMTorpedo.png";
         public $loadingtime = 3;
 		public bool $specialRangeCalculation = true; //to inform front end that it should use weapon-specific range penalty calculation - such a method should be present in .js!
@@ -2128,7 +2128,7 @@ class TractingRodHandler {
 
     class EWElectronPolarizer extends Weapon{
         public $name = "EWElectronPolarizer";
-        public $displayName = "Electron Polarizer";
+        public int|string|null $displayName = "Electron Polarizer";
         public $iconPath = "EWElectronPolarizer.png";
         public $loadingtime = 4;
         
@@ -2191,7 +2191,7 @@ class TractingRodHandler {
     class EWLightGaussCannon extends MatterCannon
     {
         public $name = "EWLightGaussCannon";
-        public $displayName = "Light Gauss Cannon";
+        public int|string|null $displayName = "Light Gauss Cannon";
         public $iconPath = "EWLightGaussCannon.png"; 		
         public string $animation = "trail";
         public array $animationColor = array(250, 250, 190);
@@ -2223,7 +2223,7 @@ class TractingRodHandler {
     class EWEarlyRailgun extends MatterCannon
     {
         public $name = "EWEarlyRailgun";
-        public $displayName = "Early Railgun";
+        public int|string|null $displayName = "Early Railgun";
         public $iconPath = "EWEarlyRailgun.png"; 		
         public string $animation = "trail";
         public array $animationColor = array(250, 250, 190);
@@ -2260,7 +2260,7 @@ class TractingRodHandler {
 
 class ChoukaMineLauncher extends BallisticMineLauncher{
 	public $name = "ChoukaMineLauncher";
-    public $displayName = "Mine Launcher";
+    public int|string|null $displayName = "Mine Launcher";
     public $iconPath = "BallisticMineLauncher.png";
 
     // Overrides parent — Chouka launcher spawns its own mine types.
@@ -2379,7 +2379,7 @@ class ChoukaMineLauncher extends BallisticMineLauncher{
 
 class EWFlakBattery extends Weapon {        
     public $name = "EWFlakBattery";
-    public $displayName = "Flak Battery";
+    public int|string|null $displayName = "Flak Battery";
     public $iconPath = "EWFlakBattery.png";
     public string $animation = "ball";
     public array $animationColor = array(75, 250, 90);    	
@@ -2521,7 +2521,7 @@ class EWFlakBattery extends Weapon {
     class EWEMLaser extends Laser{        
         public $name = "EWEMLaser";
         public $iconPath = "EWEMLaser.png";
-        public $displayName = "EM Laser";
+        public int|string|null $displayName = "EM Laser";
         public string $animation = "laser";
         public array $animationColor = array(160, 0, 255);
 	
@@ -2568,7 +2568,7 @@ class EWFlakBattery extends Weapon {
     class EWHvyEMLaser extends Laser{        
         public $name = "EWHvyEMLaser";
         public $iconPath = "EWHvyEMLaser.png";
-        public $displayName = "Heavy EM Laser";
+        public int|string|null $displayName = "Heavy EM Laser";
         public string $animation = "laser";
         public array $animationColor = array(160, 0, 255);
 	
