@@ -34,7 +34,7 @@ class PlasmaWebDecider
 
     /* The plan: a list of array('unit', 'weapon', 'hex', 'mode', 'shot' (AIView::webShot's answer), 'value', 'kind' => 'defensive' |
        'antifighter'). $view: the Fire phase. */
-    public static function plan(AIView $view)
+    public static function plan(AIView $view): array
     {
         self::$last = array('defensive' => 0, 'antifighter' => 0);
         if ($view->ballistics || (int)$view->gamedata->phase !== 3) return array();
@@ -125,7 +125,7 @@ class PlasmaWebDecider
 
     /* Where the enemy's fire at $ship comes from this turn: hex key => array('hex', 'units' => the enemy units standing there,
        'launches' => array(shooter, weapon, order) - the enemy's ballistics at $ship launched from it). */
-    public static function sources(AIView $view, $ship, array $enemies)
+    public static function sources(AIView $view, BaseShip $ship, array $enemies): array
     {
         $sources = array();
         $at = function (OffsetCoordinate $hex) use (&$sources) {
@@ -158,7 +158,7 @@ class PlasmaWebDecider
     /* The damage a Defensive web's order at the source's hex saves $ship this turn: each enemy gun there that can reach it (loaded - a
        gun on its way back from a shot fires nothing), priced by the engine without the order and with it, by the share of the gun's fire
        expected at $ship (share()); and each ballistic at $ship launched from the hex, in full. Remembered per ship, web arc and hex. */
-    public static function saved(AIView $view, $ship, Weapon $web, array $source, array &$cache)
+    public static function saved(AIView $view, BaseShip $ship, Weapon $web, array $source, array &$cache): int|float
     {
         $key = (int)$ship->id . '|' . AIView::arcKey($web) . '|' . $source['hex']->q . ',' . $source['hex']->r;
         if (isset($cache['saved'][$key])) return $cache['saved'][$key];
@@ -199,7 +199,7 @@ class PlasmaWebDecider
 
     /* How much of $gun's fire is expected at $ship (the user's ruling): all of it when the gun's unit holds an OEW lock on $ship this turn
        (the enemy's EW of the turn is on every screen in the Fire phase); else an even share over the bot's units the gun can reach. */
-    public static function share(AIView $view, $enemy, Weapon $gun, $ship, array &$cache)
+    public static function share(AIView $view, BaseShip $enemy, Weapon $gun, BaseShip $ship, array &$cache): int|float
     {
         foreach ($enemy->EW as $entry) {
             if ((int)$entry->turn === (int)$view->turn && $entry->type === 'OEW' && (int)$entry->targetid === (int)$ship->id && (int)$entry->amount > 0) return 1.0;
@@ -235,7 +235,7 @@ class PlasmaWebDecider
     }
 
     //What one box of $unit is worth to the bot (FireDecider's measure, as AoEDecider::harm counts it).
-    private static function worth(AIView $view, $unit)
+    private static function worth(AIView $view, BaseShip $unit): int|float
     {
         return $view->value($unit) / max(1, $view->healthLeft($unit));
     }
@@ -287,7 +287,7 @@ class PlasmaWebDecider
     }
 
     //Every hex an enemy flight stands in: key => hex.
-    private static function flightHexes(AIView $view, array $enemies)
+    private static function flightHexes(AIView $view, array $enemies): array
     {
         $hexes = array();
         foreach ($enemies as $enemy) {
@@ -299,7 +299,7 @@ class PlasmaWebDecider
     }
 
     //The page's battery figure for $ship's Anti-Fighter webs: what its Plasma Batteries still stand hold (shipManager.systems.getOutput).
-    public static function charge($ship)
+    public static function charge(BaseShip $ship): int
     {
         $charge = 0;
         foreach ($ship->systems as $system) {
@@ -309,7 +309,7 @@ class PlasmaWebDecider
     }
 
     //Is the web boosted this turn (an Anti-Fighter web that draws no battery: shipManager.power.getBoost)?
-    public static function boosted(Weapon $web, $turn)
+    public static function boosted(Weapon $web, int $turn): bool
     {
         foreach ($web->power as $power) {
             if ((int)$power->turn === (int)$turn && (int)$power->type === 2 && (int)$power->amount > 0) return true;
@@ -319,7 +319,7 @@ class PlasmaWebDecider
 
     /* The plan as the entries' systems: unit id => weapon id => array('id', 'fireOrders') - an order a gun, as weaponManager.targetHex
        builds it ('normal', no unit, the hex in x / y). */
-    public static function systems(array $plan, $turn)
+    public static function systems(array $plan, string $turn): array
     {
         $out = array();
         foreach ($plan as $p) {
@@ -332,7 +332,7 @@ class PlasmaWebDecider
     }
 
     //One line for tac_ai_log, or '' when no web fired.
-    public static function describe()
+    public static function describe(): string
     {
         if (self::$last['defensive'] + self::$last['antifighter'] == 0) return '';
         return 'Plasma Webs: ' . self::$last['defensive'] . ' defensive, ' . self::$last['antifighter'] . ' anti-fighter';

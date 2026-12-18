@@ -114,7 +114,7 @@ class AIDriver
         return apcu_fetch(self::pendingKey($gameid)) !== false;
     }
 
-    private static function setPending($gameid, $pending)
+    private static function setPending($gameid, $pending): void
     {
         if (!function_exists('apcu_store')) return;
 
@@ -164,7 +164,7 @@ class AIDriver
     /* Manager::advanceGameState, as the human path calls it after a submit. It catches an
        Exception itself and rethrows; an Error would leave its transaction open and the game's
        submit lock held, so both are closed here before the failure is passed up. */
-    private static function advance($db, $playerid, $gameid)
+    private static function advance($db, $playerid, $gameid): void
     {
         try {
             Manager::advanceGameState($playerid, $gameid);

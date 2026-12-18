@@ -37,7 +37,7 @@ class TargetingArrayDecider
        'orders', 'shots', 'damageclass', 'damage' (the planned damage it should add), 'score', 'targeting' => array('points' => the d20 points
        an array adds to its own ship's shots there) or array('oew' => a pod's output)). $plan: the guns' plan (FireDecider::plan, before
        them). */
-    public static function plan(AIView $view, array $plan)
+    public static function plan(AIView $view, array $plan): array
     {
         self::$last = array('arrays' => 0, 'fired' => 0, 'targets' => 0, 'gain' => 0.0, 'pods' => 0, 'podsFired' => 0, 'flights' => 0, 'podGain' => 0.0);
         if ($view->ballistics) return array();
@@ -59,7 +59,7 @@ class TargetingArrayDecider
 
     // ------------------------------------------------------------------ the Grome Targeting Arrays
 
-    private static function arrays(AIView $view, array $plan, array $arrays)
+    private static function arrays(AIView $view, array $plan, array $arrays): array
     {
         if (count($arrays) == 0) return array();
 
@@ -186,7 +186,7 @@ class TargetingArrayDecider
        same at every level.
        Its OutputReduced3 critical ("so this works to make it cease to function") switches it off: getOEW reads getOutput() (it read the
        raw $output until the user's fix of 2026-12-06), and so does podOutput - a pod at 0 is never fired. */
-    private static function pods(AIView $view, array $plan, array $pods)
+    private static function pods(AIView $view, array $plan, array $pods): array
     {
         if (count($pods) == 0) return array();
 
@@ -286,13 +286,13 @@ class TargetingArrayDecider
     }
 
     //A weapon this decider aims (no gun of the plan, and nothing it helps): a Targeting Array, an Aegis Sensor Pod.
-    public static function isTargeter($weapon)
+    public static function isTargeter(ShipSystem $weapon): bool
     {
         return $weapon instanceof GromeTargetingArray || $weapon instanceof AegisSensorPod;
     }
 
     //For tac_ai_log ('' when the bot has neither).
-    public static function describe()
+    public static function describe(): string
     {
         $l = self::$last;
         $parts = array();

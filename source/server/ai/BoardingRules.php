@@ -19,7 +19,7 @@
    exact over AIConfig::BOARD_HORIZON_TURNS turns. */
 class BoardingRules
 {
-    public static function isBoarder($weapon)
+    public static function isBoarder(ShipSystem $weapon): bool
     {
         return $weapon instanceof Marines || $weapon instanceof GrapplingClaw;
     }

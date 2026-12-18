@@ -25,7 +25,7 @@ class Posture
 
     /* The side's assessment, on the bot's masked view. Mines are not counted either way: they fire by themselves and decide
        nothing. */
-    public static function assess(AIView $view)
+    public static function assess(AIView $view): array
     {
         $enemies = array();
         $enemyValue = 0;
@@ -91,7 +91,7 @@ class Posture
     /* Can $unit damage any of $enemies this turn - "no usable weapon, or nothing can get within reach"? See the header.
        $turns (stage T9, M2 - the user's ruling of 2026-11-24): the reach over that many turns, both flying their hardest each turn - JumpDecider's
        "cannot get back into the fight" asks AIConfig::JUMP_REACH_TURNS; surrender, the last stand and the rest ask this turn's. */
-    public static function canFight(AIView $view, $unit, array $enemies, $turns = 1)
+    public static function canFight(AIView $view, BaseShip $unit, array $enemies, int $turns = 1): bool
     {
         if ($unit->isDestroyed()) return false;
         if (!($unit instanceof FighterFlight) && $unit->isDisabled()) return false;
@@ -128,7 +128,7 @@ class Posture
     /* Stage T9, M2: a flight DESIGNED to ram (the Hunter-Killers - its rams are its only weapons) can fight while a live craft still
        carries its Ramming Attack and an enemy could be in its hex this turn, both closing as hard as they can (the reach above). An
        Uncontrolled one counts too: the server flies it at the enemy and rams for it. */
-    private static function canRam($unit, array $enemies, $turns = 1)
+    private static function canRam(BaseShip $unit, array $enemies, int $turns = 1): bool
     {
         if (!($unit instanceof FighterFlight)) return false;
         $rams = false;
@@ -150,7 +150,7 @@ class Posture
        (BoardingDecider::boarders) - can fight while an enemy SHIP it may board could be in its hex this turn, both closing as hard as they
        can (canRam's reach). The ship as BoardingDecider::quarries takes it, less this turn's who-moved-first test of a claw ship (a reach over
        turns): boardable (no flight, mine or terrain), not destroyed or captured, no Advanced Armour; a claw ship's no factionAge > 2. */
-    private static function canBoard(AIView $view, $unit, array $enemies, $turns = 1)
+    private static function canBoard(AIView $view, BaseShip $unit, array $enemies, int $turns = 1): bool
     {
         if (count(BoardingDecider::boarders($view, $unit)) == 0) return false;
         $claw = !($unit instanceof FighterFlight);
@@ -174,7 +174,7 @@ class Posture
     /* The weapons of $unit that could still do damage some turn: not destroyed (nor their craft), not forced off by the game
        (a gun the bot itself switches off for a power deficit is still a gun), with ammunition left; no jump engine, ram, support
        or effect-only weapon, nor one the bot never fires (a hex-targeted one). */
-    public static function usableGuns(AIView $view, $unit)
+    public static function usableGuns(AIView $view, BaseShip $unit): array
     {
         $turn = $view->turn;
         $guns = array();
@@ -211,7 +211,7 @@ class Posture
        25% - and only at a target it can reach this turn" (the target is ShipDecider's and FireDecider's to find). The Desperate rule is
        honour-based - nothing in the engine stops a ram - so this is the bot keeping it. A SHIP only (a ship cannot ram a fighter, and a
        flight's ram is not built); not a base, OSAT, mine or terrain, whose ram is there "for technical purposes" (autoFireOnly). */
-    public static function rammer(AIView $view, $unit)
+    public static function rammer(AIView $view, BaseShip $unit)
     {
         if ($unit instanceof FighterFlight || !empty($unit->base) || !empty($unit->smallBase) || !empty($unit->osat) || !empty($unit->mine)) return null;
         if ($unit->isTerrain() || $unit->isDestroyed() || $unit->isDisabled()) return null;
@@ -242,7 +242,7 @@ class Posture
     }
 
     //Does the game's Desperate rule cover $team? Its value is one team, or -1 for every team (Create Game's Desperate Rules box).
-    public static function desperate(TacGamedata $gamedata, $team)
+    public static function desperate(TacGamedata $gamedata, int $team): bool
     {
         $rule = $gamedata->rules->getRuleByName('desperate');
         if ($rule === null) return false;
@@ -275,7 +275,7 @@ class Posture
        unit, and for a flight the server flies this turn (Uncontrolled - AutomatedMovement plots its seek and declares its rams, and
        Firing::validateFireOrders refuses a player's). Each craft rams with its own Ramming Attack, one order each, as the page orders a
        flight's ram. */
-    public static function flightRams(AIView $view, $unit)
+    public static function flightRams(AIView $view, BaseShip $unit): array
     {
         if (!($unit instanceof FighterFlight) || $unit->isDestroyed()) return array();
         if (!empty($unit->remoteControl) && AutomatedMovement::isUnderAutomatedControl($unit, $view->gamedata)) return array();
@@ -359,7 +359,7 @@ class Posture
        flight and by FireDecider: once a view (a WeakMap - a view's object id is reused once it is gone). */
     private static $stands = null;
 
-    public static function lastStand(AIView $view)
+    public static function lastStand(AIView $view): bool
     {
         if (self::$stands === null) self::$stands = new WeakMap();
         if (isset(self::$stands[$view])) return self::$stands[$view];
@@ -422,7 +422,7 @@ class Posture
     }
 
     //Could $launcher launch at $target from $distance (fire control for its size, the launch range - none is any)?
-    private static function launchable(Weapon $launcher, $target, $distance)
+    private static function launchable(Weapon $launcher, BaseShip $target, int|float $distance): bool
     {
         $fc = $launcher->fireControl;
         $index = ($target instanceof FighterFlight) ? 0 : (($target->shipSizeClass < 2) ? 1 : 2);

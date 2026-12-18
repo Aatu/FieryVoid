@@ -68,7 +68,7 @@ class PowerDecider
     /* The bot's power rows for this turn: ship id => list of AIOrderBuilder::power rows. Every row
        is also written onto the loaded system, so that what is decided next (the scanner's output,
        which guns count) sees the ship as the server will. */
-    public static function plan(TacGamedata $gamedata, $botId)
+    public static function plan(TacGamedata $gamedata, int $botId): array
     {
         $turn = (int)$gamedata->turn;
         $plan = array();
@@ -114,7 +114,7 @@ class PowerDecider
        before the view is masked and cannot ask where the enemy is. For every ship plan() switched systems off for (self::$shed),
        those rows are taken back and the deficit is paid again in sheddable()'s order with reaches(): the loaded guns that can reach
        no enemy this turn go first. Run before anything else reads the power (Posture, JumpDecider, boost, EW). */
-    public static function replan(AIView $view, array $plan)
+    public static function replan(AIView $view, array $plan): array
     {
         if (!$view->skill('powerReach') || count(self::$shed) == 0) return $plan;
         $turn = $view->turn;
@@ -174,7 +174,7 @@ class PowerDecider
        this turn (idle(), as Hard's boosts are paid; a field the deficit switched off must also pay for itself again) - is taken; with none,
        the field is switched OFF (a Spark Curtain's field - output above 0, an anti-ballistic shield - is left on) and the power it frees
        switches back on what the deficit switched off, the last first, while it pays. */
-    public static function sparkFields(AIView $view, array $plan)
+    public static function sparkFields(AIView $view, array $plan): array
     {
         self::$last['sparkOff'] = 0;
         self::$last['sparkLevels'] = 0;
@@ -275,7 +275,7 @@ class PowerDecider
 
     /* W11: switch back on what the deficit switched off on $ship (self::$shed - plan(), replan()), the last first, each that the balance
        can now pay for. */
-    private static function giveBack($ship, $turn, array &$rows)
+    private static function giveBack(BaseShip $ship, int $turn, array &$rows): void
     {
         $id = (int)$ship->id;
         if (empty(self::$shed[$id])) return;
@@ -313,7 +313,7 @@ class PowerDecider
        Only an ordinary Scanner / ELINT Scanner (every EW system of the ship one of those) and an ordinary Engine are boosted:
        their price and limit are the page's (boostPrice, boostLimit); anything else is left alone (P4). Not modelled: arcs
        (a facing changes in Movement - the same guess EWDecider makes), so a gun out of arc but in range stays on. */
-    public static function boost(AIView $view, array $plan)
+    public static function boost(AIView $view, array $plan): array
     {
         if (!$view->skill('powerBoost')) return $plan;
         $turn = $view->turn;
@@ -452,7 +452,7 @@ class PowerDecider
        ship's anti-fighter guns as they will be. Only on a ship whose power this class answers for (understands(), principle P4 -
        the boost costs no power, so no budget). Runs after boost(): before it, an Interceptor's boost row would make boost()'s
        understands() refuse the ship; here the scanner and engine boosts boost() just bought are the bot's own and do not count. */
-    public static function interceptors(AIView $view, array $plan)
+    public static function interceptors(AIView $view, array $plan): array
     {
         self::$last['interceptors'] = 0;
         if (!$view->skill('interceptorBoost')) return $plan;
@@ -519,7 +519,7 @@ class PowerDecider
        phase (Firing::fireWeapons, Reactor::isOverloading). The Crusader of 7845 had lost its retro and side thrusters, was carried
        off the board on turn 7 and came back. Every reactor of the ship, as the page would do it; a flight has none. Names the
        ships in self::$last['overload']. */
-    public static function overloadOffMap(AIView $view, array $plan)
+    public static function overloadOffMap(AIView $view, array $plan): array
     {
         self::$last['overload'] = array();
         $turn = $view->turn;
@@ -545,7 +545,7 @@ class PowerDecider
        rating times the enemy fire that can reach it from inside its arc this turn). Run after boost(), which may have bought Hard
        generator levels first, and after every deficit decision (plan, replan, JumpDecider::keepOn), which may have switched the
        generator itself off. Ships not on the board yet are left, as plan() leaves them. */
-    public static function shields(AIView $view, array $plan)
+    public static function shields(AIView $view, array $plan): array
     {
         self::$last['shields'] = 0;
         $turn = $view->turn;
@@ -566,7 +566,7 @@ class PowerDecider
     }
 
     //The shields the page counts against the generator (by name), neither destroyed nor switched off this turn.
-    public static function activeShields($ship, $turn)
+    public static function activeShields(BaseShip $ship, int|string $turn): array
     {
         $list = array();
         foreach ($ship->systems as $system) {
@@ -578,7 +578,7 @@ class PowerDecider
 
     /* ship.js checkShieldGenerator's capacity: output + boost of the shield generator - the LAST one that is neither destroyed nor
        off (the page's loop overwrites); 0 without one. The page reads the raw output, as sent (a critical's outputMod is not in it). */
-    public static function shieldCapacity($ship, $turn)
+    public static function shieldCapacity(BaseShip $ship, int|string $turn): int
     {
         $capacity = 0;
         foreach ($ship->systems as $system) {
@@ -791,7 +791,7 @@ class PowerDecider
        lock (this turn's EW is not set yet, and it is spread): a deficit must switch something off either way, and the best case
        gave 6197's White Star Molecular Pulsars 14 damage each 19 hexes out with all 10 of its points on one Bin'Tak (0.4 without).
        It adds 'plain' (weapon id => true: every plain gun asked) and 'damage' (weapon id => its best expected damage at an enemy). */
-    public static function reaches(AIView $view, $ship, array $enemies, $likely = false)
+    public static function reaches(AIView $view, BaseShip $ship, array $enemies, bool $likely = false): array
     {
         $turn = $view->turn;
         $result = array('guns' => array(), 'shots' => 0, 'fight' => false);
@@ -1001,7 +1001,7 @@ class PowerDecider
     /* The most hexes a unit could cover this turn: its speed and all the acceleration its thrust buys (an Engine's output, a
        flight's free thrust, over the unit's acceleration cost). A unit that does not move by thrust covers none.
        (Public since stage T6b: Posture's "can it still fight" asks the same reach.) */
-    public static function maxMove($unit)
+    public static function maxMove(BaseShip $unit): int|float
     {
         if (!empty($unit->base) || !empty($unit->smallBase) || !empty($unit->osat) || !empty($unit->mine) || $unit->isTerrain()) return 0;
         $last = $unit->getLastMovement();
@@ -1020,14 +1020,14 @@ class PowerDecider
     /* Run $work with $ship standing $steps hexes nearer $target (never past it) - a movement row of this turn on top of its
        list, taken off again whatever happens. (Public since stage T6b, for Posture.) */
     //(2026-11-26) The speed a unit has now (its last movement row's), 0 for one that never moves.
-    public static function speedNow($unit)
+    public static function speedNow(BaseShip $unit): int
     {
         if (!empty($unit->base) || !empty($unit->smallBase) || !empty($unit->osat) || !empty($unit->mine) || $unit->isTerrain()) return 0;
         $last = $unit->getLastMovement();
         return $last ? max(0, (int)$last->speed) : 0;
     }
 
-    public static function nearer($ship, $target, $steps, $turn, callable $work)
+    public static function nearer(BaseShip $ship, BaseShip $target, int $steps, int $turn, callable $work)
     {
         $last = $ship->getLastMovement();
         $position = $ship->getHexPos();
@@ -1052,7 +1052,7 @@ class PowerDecider
        taken as the bot's own. Without it a row the bot wrote itself this turn (self::$own - sparkFields(), boost()) still never counts
        against the ship: only a boost or an overload it did not write does (a bot's load carries no power row of the turn it is deciding).
        W11 (2026-11-28): a Mag-Gravitic reactor (fixed power) and a Plasma Battery are no longer refused - balance() ports both. */
-    public static function understands($ship, $turn, $ownBoosts = false)
+    public static function understands(BaseShip $ship, int|string $turn, bool $ownBoosts = false): bool
     {
         $reactor = self::reactor($ship);
         if (!$reactor || $reactor->isDestroyed()) return false;
@@ -1074,7 +1074,7 @@ class PowerDecider
        not destroyed draws its need from it; a Plasma Battery's charge is already in the reactor's outputMod in Initial Orders
        (Reactor::effectCriticals). Negative = the deficit the page will not let a player commit. Not ported (no ready faction has
        them): the jump engines' abduction / vortex draws (Walkers, Vorlons) and the officers' reactor bonuses. */
-    public static function balance($ship, $turn)
+    public static function balance(BaseShip $ship, int|string $turn): int
     {
         if (!empty($ship->base)) {
             /* G3 (plan 10.10 "G3 - bases and OSATs"): getReactorPower's base branch - the page asks ship.base only. A reactor per
@@ -1149,7 +1149,7 @@ class PowerDecider
     }
 
     //W11: a power row of the bot's own on $system - written onto the system, remembered as the bot's (understands()), and returned as posted.
-    private static function ownRow($ship, $system, $type, $turn, $amount)
+    private static function ownRow(BaseShip $ship, ShipSystem $system, int $type, int $turn, int $amount): array
     {
         $row = new PowerManagementEntry(-1, $ship->id, $system->id, $type, $turn, $amount);
         $system->power[] = $row;
@@ -1165,7 +1165,7 @@ class PowerDecider
        its batteries at its first commit - no Anti-Fighter Plasma Web could draw on them (PlasmaWebDecider). PowerDecider makes no other
        decision on such a ship (understands()), so its balance is the page's as the ship is loaded - the rows plan() switched off
        included. battery id => charge; empty for a ship with none, a base (the page balances one its own way) or no reactor. */
-    public static function batteries($ship, $turn)
+    public static function batteries(BaseShip $ship, string $turn): array
     {
         if (!empty($ship->base) || !empty($ship->smallBase) || $ship instanceof FighterFlight) return array();
         $batteries = array();
@@ -1237,7 +1237,7 @@ class PowerDecider
        it" - an Engine draws no power, so it is never on the list). Until then a jump engine went first whatever its state, and a Jammer with the other systems, before any gun.
        (A gun switched off does not load: "still loading" first kept 6197's White Star Neutron Laser - fired on turn 1, so loading
        on turn 2 - off for the rest of the game, its pulsars on far out of reach. With the reach known, the pulsars go first there.) */
-    public static function sheddable($ship, $turn, ?array $reach = null)
+    public static function sheddable(BaseShip $ship, int $turn, ?array $reach = null): array
     {
         $list = array();
         foreach ($ship->systems as $system) {
@@ -1293,19 +1293,19 @@ class PowerDecider
     }
 
     //shipManager.power.isOfflineOnTurn: forced off by a critical, or carrying an "off" row this turn.
-    public static function isOff($system, $turn)
+    public static function isOff(ShipSystem $system, int|string $turn): bool
     {
         return self::forcedOff($system, $turn) || self::hasRow($system, $turn, 1);
     }
 
     //Forced off by the game (a ForcedOffline critical) - not by a player's own row. Public since stage T6b (Posture).
-    public static function forcedOff($system, $turn)
+    public static function forcedOff(ShipSystem $system, int|string $turn): bool
     {
         return self::crits($system, 'ForcedOfflineOneTurn', $turn) > 0 || self::crits($system, 'ForcedOfflineForTurns', $turn) > 0;
     }
 
     //shipManager.criticals.countCriticalOnTurn, on the criticals the page is sent.
-    public static function crits($system, $name, $turn)
+    public static function crits(ShipSystem $system, string $name, int|string $turn): int
     {
         $count = 0;
         foreach ($system->criticals as $critical) {
@@ -1314,7 +1314,7 @@ class PowerDecider
         return $count;
     }
 
-    private static function hasRow($system, $turn, $type)
+    private static function hasRow(ShipSystem $system, int|string $turn, int $type): bool
     {
         foreach ($system->power as $power) {
             if ((int)$power->turn === (int)$turn && (int)$power->type === $type) return true;
@@ -1322,7 +1322,7 @@ class PowerDecider
         return false;
     }
 
-    private static function switchOff($ship, $system, $turn)
+    private static function switchOff(BaseShip $ship, ShipSystem $system, int $turn): array
     {
         return self::ownRow($ship, $system, 1, $turn, 0);
     }
@@ -1352,7 +1352,7 @@ class PowerDecider
     }
 
     //shipManager.systems.getSystemByName(ship, "reactor"): the first one.
-    private static function reactor($ship)
+    private static function reactor(BaseShip $ship): ?ShipSystem
     {
         foreach ($ship->systems as $system) {
             if ($system->name === 'reactor') return $system;

@@ -935,21 +935,21 @@ class AIConfig
     const FLIGHT_LEASH = 11;
 
     //A seat's level (DBManager::getCpuSeats row): one SKILLS knows - a harness may seat 'legacy' - else the default.
-    public static function seatLevel(array $seat)
+    public static function seatLevel(array $seat): string
     {
         $level = isset($seat['cpu']['level']) ? $seat['cpu']['level'] : null;
         return (is_string($level) && isset(self::SKILLS[$level])) ? $level : self::DEFAULT_LEVEL;
     }
 
     //A seat's seed, which every random choice of its bot is drawn from (plan 5.8: a game is reproducible).
-    public static function seatSeed(array $seat)
+    public static function seatSeed(array $seat): int
     {
         return isset($seat['cpu']['seed']) ? (int)$seat['cpu']['seed'] : 0;
     }
 
     /* The CPU seconds this process has used (user + system) - the clock of a decision's budget (MOVE_DECISION_SECONDS, stage
        T5f-8): the same work however busy the machine is. Wall time where the platform has no getrusage(). */
-    public static function cpuSeconds()
+    public static function cpuSeconds(): int|float
     {
         $usage = function_exists('getrusage') ? getrusage() : false;
         if (!is_array($usage) || !isset($usage['ru_utime.tv_sec'])) return microtime(true);

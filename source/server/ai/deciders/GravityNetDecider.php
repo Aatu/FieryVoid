@@ -272,7 +272,7 @@ class GravityNetDecider
     }
 
     //A gun of a kind (class, mode, arc, criticals) - counted, as ShipDecider counts them: alike guns are priced once.
-    private static function addKind(array &$guns, Weapon $weapon)
+    private static function addKind(array &$guns, Weapon $weapon): void
     {
         $key = get_class($weapon) . '|' . $weapon->firingMode . '|' . AIView::arcKey($weapon) . '|' . count($weapon->criticals);
         if (!isset($guns[$key])) $guns[$key] = array('weapon' => $weapon, 'count' => 0);

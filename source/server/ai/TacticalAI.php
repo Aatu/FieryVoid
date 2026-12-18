@@ -203,7 +203,7 @@ class TacticalAI
        Power is decided on the bot's own ships, which no mask touches. EW is decided on the MASKED
        load (principle P2); the one thing taken from before the mask is the enemy's EW of LAST
        turn, which every player was shown then (EWDecider::remembered). */
-    public static function initialOrders(TacGamedata $gamedata, $botId, array $seat)
+    public static function initialOrders(TacGamedata $gamedata, int $botId, array $seat): array
     {
         $remembered = EWDecider::remembered($gamedata, $botId);
         $power = PowerDecider::plan($gamedata, $botId);
@@ -339,7 +339,7 @@ class TacticalAI
     /* Does this bot owe the current phase a submission? The same tests the game itself applies to
        a human: in Movement, holding the activation; in every other phase, a slot that has not
        caught up with the game (TacGamedata::hasAlreadySubmitted). A surrendered seat owes nothing. */
-    public static function owes(TacGamedata $gamedata, $botId)
+    public static function owes(TacGamedata $gamedata, int $botId)
     {
         if ($gamedata->status !== 'ACTIVE') return false;
 

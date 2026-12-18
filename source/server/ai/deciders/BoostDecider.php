@@ -223,7 +223,7 @@ class BoostDecider
 
     /* The live weapon as the server will load it boosted (W11): the figures its setSystemDataWindow sets, copied from its boosted copy - so
        what is decided next this phase (EW) sees the boosted gun. Public properties only. */
-    public static function refresh(AIView $view, Weapon $weapon)
+    public static function refresh(AIView $view, Weapon $weapon): void
     {
         $copy = $view->boosted($weapon, AIView::boostLevel($weapon, $view->turn));
         $public = get_object_vars($weapon);
@@ -286,7 +286,7 @@ class BoostDecider
     // ------------------------------------------------------------------ the Spark Field (every level - PowerDecider::sparkFields)
 
     //$ship's Spark Fields a decision is made for: whole and not forced off by the game (the deficit's own "off" rows do not count).
-    public static function sparkFields($ship, $turn)
+    public static function sparkFields(BaseShip $ship, int $turn): array
     {
         $list = array();
         foreach ($ship->systems as $system) {
@@ -406,7 +406,7 @@ class BoostDecider
 
     /* replan(): what each of $ship's Spark Fields should do this turn UNBOOSTED, in boxes on the enemy (field id => boxes) - 0 when no enemy
        is likely in its radius. The deficit's order (PowerDecider::sheddable) reads it as it reads a gun's damage. */
-    public static function sparkReach(AIView $view, $ship)
+    public static function sparkReach(AIView $view, BaseShip $ship): array
     {
         $fields = self::sparkFields($ship, $view->turn);
         if (count($fields) == 0) return array();

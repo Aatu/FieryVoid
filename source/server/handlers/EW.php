@@ -278,7 +278,7 @@
     /* $ballistic (Stage 20 of OFFICERS_PLAN.md): the blanket against a ballistic weapon, which an Expert ELINT Officer's ELINT
        divides by 3, not 4 (Officers::ballisticBlanket) - Weapon::calculateHitBase passes its own flag; anything else asks for the
        ordinary blanket. ⚠️ MIRROR PAIR with ew.getSupportedBDEW (JS). */
-    public static function getBlanketDEW(TacGamedata $gamedata, BaseShip $target, bool $ballistic = false): int
+    public static function getBlanketDEW(TacGamedata $gamedata, BaseShip $target, bool $ballistic = false): int|float
         {
             $FDEW = 0;
             $officers = $ballistic && TacGamedata::$officersPresent;
@@ -378,7 +378,7 @@
             }
         }
 
-        public static function getSupportedDEW(TacGamedata $gamedata, BaseShip $ship): int
+        public static function getSupportedDEW(TacGamedata $gamedata, BaseShip $ship): int|float
         {
             $amount = 0;
             foreach ($gamedata->ships as $elint)

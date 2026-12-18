@@ -264,7 +264,7 @@ class FleetComposer
 
     /* Stage T9, M2: Hunter-Killer flights (the cheapest two, one drawn from the seed) until the carriers' HK space is at least half
        full, never past it, while the points allow; best effort - the checker asks for no minimum. */
-    private static function fillHunterKillers(array &$units, array $hks, $points, callable $rng, array $baseline)
+    private static function fillHunterKillers(array &$units, array $hks, $points, callable $rng, array $baseline): void
     {
         for ($guard = 0; $guard < 40 && self::hkShort($units); $guard++) {
             $left = $points - self::spent($units);

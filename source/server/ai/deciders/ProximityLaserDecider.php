@@ -29,7 +29,7 @@ class ProximityLaserDecider
 
     /* The plan: a list of array('unit', 'weapon', 'target', 'hex' (the Targeter's), 'targeter' (AIView::laserHex's answer), 'shot'
        (AIView::laserShot's at the guessed end), 'score'). $view: Initial Orders. */
-    public static function plan(AIView $view)
+    public static function plan(AIView $view): array
     {
         self::$last = array('lasers' => 0, 'targets' => 0);
         if (!$view->ballistics) return array();
@@ -129,7 +129,7 @@ class ProximityLaserDecider
        make them: the Targeter (ballistic, no unit, the hex in x / y, the note 'split' - doMultipleHexFireOrders), then the laser shot at
        the ship (one shot, damage class 'Laser', the note 'Split' - doMultipleFireOrders). The server reads the first as the hex to fire
        from (ProximityLaserNew::calculateHitBase: "First fire order is always hex target"). */
-    public static function systems(array $plan, $turn)
+    public static function systems(array $plan, string $turn): array
     {
         $out = array();
         foreach ($plan as $p) {

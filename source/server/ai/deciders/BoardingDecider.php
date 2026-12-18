@@ -32,7 +32,7 @@ class BoardingDecider
     private static $ledger = null; //WeakMap: TacGamedata => array('turn', 'phase', 'targets' => target id => unit id => claim)
     private static $fireCache = null; //WeakMap: AIView => target id => system id => fire
 
-    public static function reset()
+    public static function reset(): void
     {
         self::$ledger = null;
         self::$fireCache = null;
@@ -42,7 +42,7 @@ class BoardingDecider
     // ------------------------------------------------------------------ who boards whom
 
     //A unit's boarding mounts with marines left: array('weapon', 'fighter') - Marines on live craft, a Grappling Claw not destroyed.
-    public static function boarders(AIView $view, $unit)
+    public static function boarders(AIView $view, BaseShip $unit): array
     {
         $list = array();
         foreach ($view->mounts($unit) as $mount) {
@@ -207,7 +207,7 @@ class BoardingDecider
        target; an Enormous target only at 100% with a free section; pod missions at a target capped at Marines::getMissionCap (the bot's
        earlier ones this turn counted). Rows: FireDecider's ('damage' 0, 'score' the mission's worth) + 'calledid' and 'boarding'
        ('attaching' | 'delivering'). $state: FireDecider's per-target state (its 'value' is used when there). */
-    public static function fireRows(AIView $view, array $state = array())
+    public static function fireRows(AIView $view, array $state = array()): array
     {
         self::$last = array('rows' => 0, 'attaching' => 0, 'delivering' => 0);
         if ((int)$view->gamedata->phase !== 3 || $view->ballistics) return array();
@@ -307,7 +307,7 @@ class BoardingDecider
        and the fire of $targets' guns priced, where the units really stand. Neither may be FIRST asked from a place being judged - the seed
        would read the judged unit's own plan row as a move into a quarry's hex and claim it, and the fire would be cached as priced from
        there (Task 5 - FlightDecider::context). */
-    public static function prime(AIView $view, array $targets)
+    public static function prime(AIView $view, array $targets): void
     {
         self::book($view);
         foreach ($targets as $target) self::fires($view, $target);
@@ -323,7 +323,7 @@ class BoardingDecider
     /* $unit claims $target this turn: boarding at raw location $section (null: attached already, or a tie), $contingents marines,
        $perTurn deliveries a turn, mission $mode (null: not chosen yet - counted as Capture), $missions pod orders filed. A unit holds one
        claim: a new one replaces it, wherever it was. */
-    public static function note(AIView $view, $unit, $target, $section, $contingents, $perTurn = 1, $mode = null, $missions = 0)
+    public static function note(AIView $view, $unit, $target, $section, $contingents, $perTurn = 1, $mode = null, $missions = 0): void
     {
         self::book($view);
         $g = $view->gamedata;
@@ -360,7 +360,7 @@ class BoardingDecider
 
     /* The claims a new gamedata shows: the bot's boarding orders filed this turn (an earlier slice), and its units with marines that have
        moved this turn into a quarry's hex, unattached (the most valuable quarry there). */
-    private static function seed(AIView $view)
+    private static function seed(AIView $view): void
     {
         $g = $view->gamedata;
         foreach ($view->myUnits() as $unit) {

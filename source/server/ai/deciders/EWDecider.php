@@ -73,7 +73,7 @@ class EWDecider
     /* The enemy's EW rows of LAST turn: unit id => list of array(type, amount, targetid). Ask it
        BEFORE the load is masked. Only the turn before this one is read - rows that were on every
        player's screen - never this turn's, which an enemy who committed first already has. */
-    public static function remembered(TacGamedata $gamedata, $botId)
+    public static function remembered(TacGamedata $gamedata, int $botId): array
     {
         $team = $gamedata->getPlayerTeam();
         $before = (int)$gamedata->turn - 1;
@@ -91,7 +91,7 @@ class EWDecider
     }
 
     //Whom the page lets a ship lock on to: a targetable enemy that is not riding a docking bay.
-    public static function lockable(AIView $view)
+    public static function lockable(AIView $view): array
     {
         $enemies = array();
         foreach ($view->enemies() as $enemy) {
@@ -105,7 +105,7 @@ class EWDecider
        weigh (plan(): every one the page lets a ship lock on to). The CCEW rule's measure (the user, 2026-11-19), and since stage T7 the
        trigger of Hard's Interceptor boost too (PowerDecider::interceptors - the user's ruling of 2026-11-21: "the measure the CCEW
        rule uses"). */
-    public static function fighterHeavy(AIView $view, array $enemies)
+    public static function fighterHeavy(AIView $view, array $enemies): bool
     {
         $flightValue = 0;
         $enemyValue = 0;
@@ -119,7 +119,7 @@ class EWDecider
 
     /* The bot's EW rows for this turn: ship id => list of AIOrderBuilder::ew rows, DEW last, as
        the page posts them. $view is the bot's MASKED load. */
-    public static function plan(AIView $view, array $remembered = array())
+    public static function plan(AIView $view, array $remembered = array()): array
     {
         $gamedata = $view->gamedata;
         $turn = $view->turn;
@@ -230,7 +230,7 @@ class EWDecider
     /* One ship's split: array('points', 'DEW', 'CCEW', 'OEW' => target id => amount) - and for an ELINT (G2) 'BDEW', 'SDEW' / 'SOEW' /
        'DIST' / 'JAM' => unit id => amount, 'DS' (Detect Stealth). $units: the bot's units on the board (where flying straight on takes
        them); $here: where this ship stands now; $fighterHeavy: see plan(); $elint: elintContext() for an ELINT ship, else null. */
-    private static function allocate(AIView $view, $ship, array $enemies, array $units, OffsetCoordinate $here, $fighterHeavy, $elint = null)
+    private static function allocate(AIView $view, BaseShip $ship, array $enemies, array $units, OffsetCoordinate $here, bool $fighterHeavy, ?array $elint = null): array
     {
         $turn = $view->turn;
         $points = self::points($ship, $turn);
@@ -558,7 +558,7 @@ class EWDecider
        enemy (or into CCEW) at once, listed after the single points so that a tie goes to the single point. $enemies: those that
        may take OEW. $ccewRoom: how many more CCEW points may go up (0: none). $caps: enemy id => the most OEW it may hold (a soft
        lock, EW_SOFT_LOCK; half the points at medium range); empty where the ship has no choice (an LCV). */
-    private static function moves(array $alloc, array $enemies, $ccewRoom, array $caps = array(), $step = 1)
+    private static function moves(array $alloc, array $enemies, int $ccewRoom, array $caps = array(), int $step = 1): array
     {
         $list = array();
         for ($points = 1; $points <= max(1, (int)$step); $points++) {
@@ -582,7 +582,7 @@ class EWDecider
 
     /* (2026-11-26) Is most of $ship's fire - EW_MISSILE_SHARE or more, each weapon by its average damage, shots and guns a turn of
        its loading - in weapons that use no OEW (Weapon::$useOEW false: every missile)? */
-    public static function missileShip(AIView $view, $ship)
+    public static function missileShip(AIView $view, BaseShip $ship): bool
     {
         $all = 0.0;
         $missiles = 0.0;
@@ -605,7 +605,7 @@ class EWDecider
        sum (EW::getDistruptionEW: each ELINT in range and in sight, DIST / 3, shared over the ship's lock rows). On turn 3 the
        Va'Kar's remembered DIST 3 on each Omega ate a lone first point whole, so that point gained nothing and the point-at-a-time
        search never reached the lock behind it - both Omegas, heavy guns ready, stayed on DEW. */
-    private static function lockStep(AIView $view, $ship, array $base)
+    private static function lockStep(AIView $view, BaseShip $ship, array $base): int
     {
         $ship->EW = array_merge($base, array(new EWentry(-1, $ship->id, $view->turn, 'OEW', 1, -1)));
         $disruption = EW::getDistruptionEW($view->gamedata, $ship);
@@ -615,7 +615,7 @@ class EWDecider
 
     /* (Stage T9) Does $ship's jammer deny every enemy that could shoot at it a lock - the engine's own test (Jammer::
        getSpecialAbilityValue: on, not in a nebula, the shooter of another faction, no Advanced Sensors)? Mines left to Hazards. */
-    private static function jammed($ship, array $enemies)
+    private static function jammed(BaseShip $ship, array $enemies): bool
     {
         $any = false;
         foreach ($enemies as $enemy) {
@@ -630,7 +630,7 @@ class EWDecider
        (mines left to Hazards) could reach $ship this turn at all, with both closing as fast as they can and the enemy's every EW
        point locked on - the reach test of Hard's power management (PowerDecider::reaches), not the threats DEW is priced against,
        which stand the enemy still and leave ballistics out. */
-    private static function unthreatened(AIView $view, $ship, array $enemies)
+    private static function unthreatened(AIView $view, BaseShip $ship, array $enemies): bool
     {
         $armed = array();
         foreach ($enemies as $enemy) {
@@ -651,7 +651,7 @@ class EWDecider
     }
 
     //Could a loaded gun of $ship do anything to $enemy with a point locked on it? Arcs not asked, as score() does not.
-    private static function reaches(AIView $view, $ship, array $guns, $enemy, array $base)
+    private static function reaches(AIView $view, BaseShip $ship, array $guns, BaseShip $enemy, array $base): bool
     {
         $ship->EW = array_merge($base, array(new EWentry(-1, $ship->id, $view->turn, 'OEW', 1, $enemy->id)));
         $reach = false;
@@ -666,7 +666,7 @@ class EWDecider
     }
 
     //What a split is worth to the ship: expected damage dealt less expected damage taken.
-    private static function score(array &$state, array $alloc)
+    private static function score(array &$state, array $alloc): int|float
     {
         $view = $state['view'];
         $ship = $state['ship'];
@@ -810,7 +810,7 @@ class EWDecider
        ships.js getSpecialAbilitySystem; a Jealous ELINT array only when designated) and the engine's (BaseShip::isElint, which its ELINT
        sums ask); points to spend; not a docking rider, an LCV (the page's own rule for it) or a unit refused by unitBlock; and no Kirishiac
        ELINT modules (their two pools stay on DEW, as before). */
-    private static function elintShip(AIView $view, $ship)
+    private static function elintShip(AIView $view, BaseShip $ship): bool
     {
         if (!$ship->isElint() || !empty($ship->getElintModules()) || $ship->hasSpecialAbility('LCVSensors')) return false;
         if ($view->unitBlock($ship) !== null || HangarOps::bayCarrierAttachedTo($ship, $view->gamedata) !== null) return false;
@@ -833,7 +833,7 @@ class EWDecider
          'dist'     (Hard) enemy SHIPS within 30, not mines, by the Advanced Sensors rule (the ELINT has them, or the target has not)
          'jam'      (Hard) enemy remoteControl flights within 30, by the same rule
        $ships: the bot's ships planned this turn; $now: unit id => where the bot's units stand now. */
-    private static function elintContext(AIView $view, $ship, array $enemies, array $mine, array $now, array $ships)
+    private static function elintContext(AIView $view, BaseShip $ship, array $enemies, array $mine, array $now, array $ships): array
     {
         $from = isset($now[(int)$ship->id]) ? $now[(int)$ship->id] : $ship->getHexPos();
         $at = function ($unit) use ($now) {
@@ -878,7 +878,7 @@ class EWDecider
        allies who also plan to target that specific enemy"): array(enemy id, list of friend ids) - each enemy SHIP the ELINT may lock
        (not within close range, where its lock stays soft; none at all for a turtling missile ship) with one or two of the SOEW friends
        that hold OEW on it in their own rows (stood on them). */
-    private static function packages(array $state, array $lockable, array $close, $turtle)
+    private static function packages(array $state, array $lockable, array $close, bool $turtle): array
     {
         $out = array();
         if ($turtle) return $out;
@@ -908,7 +908,7 @@ class EWDecider
        onto one enemy at once, its gain counted per point, so it is taken only when it pays better than the single points beside it.
        $ccewLimit: the most CCEW (null: none). G2 - $mode 'blanket' / 'support' adds an ELINT's moves (elintMoves); a blanket point keeps
        only the page's floor ($pageMinDew). Returns array(split, score). */
-    private static function climb(array &$state, array $alloc, $current, array $lockable, array $caps, $step, $minDew, $ccewLimit, $mode = null, $pageMinDew = 0)
+    private static function climb(array &$state, array $alloc, int|float $current, array $lockable, array $caps, int $step, int $minDew, ?int $ccewLimit, ?string $mode = null, int $pageMinDew = 0): array
     {
         $floor = ($mode === 'blanket') ? min($minDew, $pageMinDew) : $minDew;
         while ($alloc['DEW'] > $floor) {
@@ -949,7 +949,7 @@ class EWDecider
          blanket  BDEW +1, down to the page's own floor
          support  SDEW +1 on ONE friend (the user: "more efficient on a single valuable target"); the SOEW package while no SOEW stands,
                   then SOEW on one more friend up to EW_SOEW_FRIENDS; at Hard DIST + a step on an enemy ship and JAM +1 on an HK flight */
-    private static function elintMoves(array $state, array $alloc, $mode, $minDew, $pageMinDew)
+    private static function elintMoves(array $state, array $alloc, string $mode, int $minDew, int $pageMinDew): array
     {
         $e = $state['elint'];
         $list = array();
@@ -1017,7 +1017,7 @@ class EWDecider
     }
 
     //G2: a split's ELINT rows as array(type, amount, target id) - BDEW, SOEW, SDEW, DIST, JAM, Detect Stealth; none on a plain split
-    private static function elintRows(array $alloc)
+    private static function elintRows(array $alloc): array
     {
         $rows = array();
         if (!isset($alloc['BDEW'])) return $rows;
@@ -1030,7 +1030,7 @@ class EWDecider
     }
 
     //G2: the DIST part of a split as a cache key
-    private static function distKey(array $alloc)
+    private static function distKey(array $alloc): string
     {
         if (empty($alloc['DIST'])) return '';
         $dist = $alloc['DIST'];
@@ -1041,7 +1041,7 @@ class EWDecider
     }
 
     //G2: $unit's rows of earlier turns ($kept) and the rows just decided for it (AIOrderBuilder::ew shape), stood on it
-    private static function stand($unit, array $kept, array $rows)
+    private static function stand(BaseShip $unit, array $kept, array $rows): void
     {
         $unit->EW = $kept;
         foreach ($rows as $row) $unit->EW[] = new EWentry(-1, $unit->id, $row['turn'], $row['type'], $row['amount'], $row['targetid']);
@@ -1051,7 +1051,7 @@ class EWDecider
        draw among the bot's units, as the ELINT's own threats are counted; the units at their decided DEW (stood on them). One answer per
        unit and gun is kept, keyed by what of the split can change it: the blanket (within its reach), SDEW on that unit, and DIST on the
        gun's ship - on every enemy when the enemy has an ELINT of its own (DIST on it cuts the SOEW it gives). */
-    private static function fleetDefence(array &$state, array $alloc)
+    private static function fleetDefence(array &$state, array $alloc): int|float
     {
         $view = $state['view'];
         $e = &$state['elint'];
@@ -1108,7 +1108,7 @@ class EWDecider
     /* G2: what SOEW adds to the friends it supports - each one's loaded guns, each at the enemy it does most to (an enemy that moves after
        the friend counting EW_MOVES_AFTER_WEIGHT, as the ship's own), with the support standing less without it (this ELINT's rows off).
        The engine gives SOEW only to a friend holding its own lock, so a friend's OEW is what it decided. $rows: the split standing. */
-    private static function fleetOffence(array &$state, array $alloc, $locks, array $rows)
+    private static function fleetOffence(array &$state, array $alloc, int $locks, array $rows): int
     {
         if (empty($alloc['SOEW'])) return 0;
         $view = $state['view'];
@@ -1169,7 +1169,7 @@ class EWDecider
     /* G2 (Hard): what JAM should take off the enemy's Hunter-Killers (HkJamming: d20 + 1 for each point past the first, in the Critical
        phase after this turn's fire - 19+ Control Lost next turn, 21 one craft drops out, 22+ two): for each jammed flight, the chance of
        Control Lost x its ram threat next turn, plus the craft expected to drop out x one craft's threat. */
-    private static function jamWorth(array &$state, array $alloc)
+    private static function jamWorth(array &$state, array $alloc): int
     {
         if (empty($alloc['JAM'])) return 0;
         $worth = 0;
@@ -1243,7 +1243,7 @@ class EWDecider
     }
 
     //G2: an ELINT's functions, for the Initial Orders log line ('' when it used none)
-    private static function elintText(AIView $view, $ship, array $alloc)
+    private static function elintText(AIView $view, BaseShip $ship, array $alloc): string
     {
         $parts = array();
         $name = function ($id) use ($view) {
@@ -1266,7 +1266,7 @@ class EWDecider
        OSAT with a disabled C&C sensorless, the page does not; "sensors down" the server counts too since
        2026-11-16), nothing on the server holds a commit to its own figure, and the row a
        player's page writes is the page's. */
-    public static function points($ship, $turn)
+    public static function points(BaseShip $ship, int|string $turn): int
     {
         if (empty($ship->osat) && empty($ship->base)) {
             foreach ($ship->systems as $system) {
@@ -1295,13 +1295,13 @@ class EWDecider
     }
 
     //A unit one turn straight on from where it stands, as a movement row - or null for one that will not move.
-    private static function ahead($unit, $turn)
+    private static function ahead(BaseShip $unit, int $turn): ?MovementOrder
     {
         return AIView::straightOn($unit, $turn);
     }
 
     //shipManager.systems.getSystemByName: the first system of that name.
-    private static function firstNamed($ship, $name)
+    private static function firstNamed(BaseShip $ship, string $name): ?ShipSystem
     {
         foreach ($ship->systems as $system) {
             if ($system->name === $name) return $system;

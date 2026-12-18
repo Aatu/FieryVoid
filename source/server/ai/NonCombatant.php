@@ -22,14 +22,14 @@ class NonCombatant
     private static $escorts = null; //WeakMap: AIView => the escorts (escorts())
 
     //Clears the per-view caches.
-    public static function reset()
+    public static function reset(): void
     {
         self::$active = null;
         self::$escorts = null;
     }
 
     //Is $unit (a ship, or a blueprint) a non-combatant: no flight, isCombatUnit false?
-    public static function is($unit)
+    public static function is(BaseShip $unit): bool
     {
         if ($unit instanceof FighterFlight || !empty($unit->flight)) return false;
         return isset($unit->isCombatUnit) && !$unit->isCombatUnit;
@@ -53,7 +53,7 @@ class NonCombatant
     }
 
     //The one test the deciders ask: is $unit a non-combatant the posture applies to?
-    public static function of(AIView $view, $unit)
+    public static function of(AIView $view, BaseShip $unit): bool
     {
         return self::is($unit) && self::active($view);
     }

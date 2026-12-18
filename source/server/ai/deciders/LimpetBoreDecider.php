@@ -39,7 +39,7 @@ class LimpetBoreDecider
     /* The plan: a list of array('unit', 'weapon', 'target', 'system' (the gun called), 'shot' (AIView::limpetShot), 'chance' (after
        interception), 'fire', 'kill', 'score', 'facing'). $view: Initial Orders. $ballistics: BallisticDecider::plan's rows this turn - the
        launches whose interception the Limpets share. */
-    public static function plan(AIView $view, array $ballistics = array())
+    public static function plan(AIView $view, array $ballistics = array()): array
     {
         self::$last = array('limpets' => 0, 'targets' => 0, 'calls' => array());
         if (!$view->ballistics) return array();
@@ -232,7 +232,7 @@ class LimpetBoreDecider
 
     /* The plan as the entries' systems: unit id => weapon id => array('id', 'fireOrders') - the page's one order (targetShip's plain
        loop, the system clicked): 'ballistic', at the ship, calledid the gun, the weapon's mode and shots, its damage class. */
-    public static function systems(array $plan, $turn)
+    public static function systems(array $plan, string $turn): array
     {
         $out = array();
         foreach ($plan as $p) {

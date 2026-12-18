@@ -33,20 +33,20 @@
 class Hazards
 {
     //"q,r" => true for every hex never to be entered: terrain and Enormous units, as the game lists them (TacGamedata::setBlockedHexes).
-    public $blocked = array();
+    public array $blocked = array();
     //array(width, height) of the map (hexesOffMap reads it), or null for a map with no edge.
-    public $bounds = null;
+    public ?array $bounds = null;
     //(2026-11-26) the scenario's map-border rule: mapRule()
-    public $rule = null;
+    public ?string $rule = null;
 
     /** @var AIView */
-    private $view;
-    private $blockedList = array();  //the same hexes as OffsetCoordinates, for the mines' line of sight
-    private $fields = array();       //drifting fields: array('kind', 'unit', 'hex', 'now' => keys, 'overrun' => "q,r" => chance, 'possible' => "q,r" => chance)
-    private $driftingNow = array();  //"q,r" => true: a drifting ASTEROID stands there now (blocked this turn, maybe not next)
-    private $swarmsNow = array();    //"q,r" => true: a meteor swarm stands there now, drifting or not
-    private $staticSwarms = array(); //"q,r" => true: ...one that will still be there next turn
-    private $mines = array();        //the mines the bot can see that would attack its units
+    private ?AIView $view = null;
+    private array $blockedList = array();  //the same hexes as OffsetCoordinates, for the mines' line of sight
+    private array $fields = array();       //drifting fields: array('kind', 'unit', 'hex', 'now' => keys, 'overrun' => "q,r" => chance, 'possible' => "q,r" => chance)
+    private array $driftingNow = array();  //"q,r" => true: a drifting ASTEROID stands there now (blocked this turn, maybe not next)
+    private array $swarmsNow = array();    //"q,r" => true: a meteor swarm stands there now, drifting or not
+    private array $staticSwarms = array(); //"q,r" => true: ...one that will still be there next turn
+    private array $mines = array();        //the mines the bot can see that would attack its units
 
     public function __construct(AIView $view)
     {
@@ -86,7 +86,7 @@ class Hazards
     /* Every term the board charges $unit for one plan. The caller has stood $unit at the plan's end; $start is the
        hex it began the turn in, $plan as ShipMover gives it (path, position, heading, speed), $worth what a point of
        damage to the unit is worth. array('board', 'drift', 'meteors', 'mines', 'total'). */
-    public function judge($unit, OffsetCoordinate $start, array $plan, $worth)
+    public function judge(BaseShip $unit, OffsetCoordinate $start, array $plan, int|float $worth): array
     {
         $path = $plan['path'];
         $end = $plan['position'];
@@ -113,7 +113,7 @@ class Hazards
 
     /* The fixed costs (stage T1b's MoveDecider::hazard): a blocked hex entered, ending off the map, and the straight
        continuation - into a blocked hex (a drifting asteroid by the chance it is there) or off the map. 0 = clear. */
-    public function board(array $path, OffsetCoordinate $end, array $continuation)
+    public function board(array $path, OffsetCoordinate $end, array $continuation): int
     {
         $score = 0;
         $outside = 0; //(2026-11-26) 'Cannot leave map at all': the hexes of the move off the map
@@ -139,7 +139,7 @@ class Hazards
     }
 
     //Next turn's straight continuation: the hexes $speed steps on along $heading.
-    public static function continuation(OffsetCoordinate $end, $heading, $speed)
+    public static function continuation(OffsetCoordinate $end, int $heading, int $speed): array
     {
         $hexes = array();
         $ahead = $end;
@@ -154,7 +154,7 @@ class Hazards
 
     /* A drifting field: where it stands, the hexes its drift at the start of next turn would newly cover (each
        direction 25%), and every hex it may stand in next turn with the chance of it. */
-    private function addField($unit, $kind, OffsetCoordinate $hex, $heading, $facing, array $footprint)
+    private function addField($unit, $kind, OffsetCoordinate $hex, $heading, $facing, array $footprint): void
     {
         $now = array();
         foreach ($footprint as $h) $now[$h->q . ',' . $h->r] = true;
@@ -199,7 +199,7 @@ class Hazards
     }
 
     //The chance that a drifting field of $kind stands on one of $hexes next turn: per field, the chances of the hexes it may take there.
-    private function chanceOn(array $hexes, $kind)
+    private function chanceOn(array $hexes, string $kind): int
     {
         if (count($this->fields) == 0) return 0;
         $keys = array();
@@ -218,7 +218,7 @@ class Hazards
     }
 
     //1 when any of $hexes is in $set, else 0.
-    private function staticOn(array $hexes, array $set)
+    private function staticOn(array $hexes, array $set): int
     {
         foreach ($hexes as $hex) {
             if (isset($set[$hex->q . ',' . $hex->r])) return 1;
@@ -240,7 +240,7 @@ class Hazards
         20 => array(1, 2, 2, 2, 3),
     );
 
-    public static function meteorHits($unit, $speed)
+    public static function meteorHits(BaseShip $unit, int $speed): int|float
     {
         if ($unit instanceof FighterFlight) $column = 0;
         else if ((int)$unit->shipSizeClass == 2) $column = 2;
@@ -269,7 +269,7 @@ class Hazards
     /* A mine this viewer can see, if it would attack the bot's units: an enemy's, or its own side's without IFF. What
        it reads per kind of unit (AoE.php): a Proximity mine its range and the kinds it was set to attack, a Captor mine
        the ranges set per kind (its full range where none was set), a DEW mine its controller's ranges and its guns. */
-    private function addMine($mine)
+    private function addMine(BaseShip $mine): void
     {
         $view = $this->view;
         if (!$view->onBoard($mine)) return; //not detected: not on this viewer's board
@@ -318,7 +318,7 @@ class Hazards
     }
 
     //How far $mine reaches for $unit: its range for that kind of unit, halved (down) against a Jammer. Null: it never attacks one.
-    private function mineRange(array $mine, $unit)
+    private function mineRange(array $mine, BaseShip $unit): ?int
     {
         $index = ($unit instanceof FighterFlight) ? 0 : (int)$unit->getFireControlIndex();
         if (!isset($mine['ranges'][$index])) return null;
@@ -330,7 +330,7 @@ class Hazards
         return $range;
     }
 
-    private function inMineRange(array $mine, OffsetCoordinate $hex, $range)
+    private function inMineRange(array $mine, OffsetCoordinate $hex, int $range): bool
     {
         if ($mine['hex']->distanceTo($hex) > $range) return false;
         return count($this->blockedList) == 0 || !Mathlib::isLoSBlocked($mine['hex'], $hex, $this->blockedList);
@@ -339,7 +339,7 @@ class Hazards
     /* The damage expected from the mines this plan brings $unit within range of. A mine the unit STARTS within range of
        attacks whatever it does - unless it is one that keeps firing, which a plan that ends out of its range leaves behind
        next turn. */
-    private function mineCost($unit, OffsetCoordinate $start, array $path, OffsetCoordinate $end)
+    private function mineCost(BaseShip $unit, OffsetCoordinate $start, array $path, OffsetCoordinate $end): int|float
     {
         $damage = 0;
         foreach ($this->mines as $mine) {
@@ -363,7 +363,7 @@ class Hazards
     // ------------------------------------------------------------------ the map
 
     //Terrain and Enormous units, as the game itself lists them (TacGamedata::setBlockedHexes).
-    public static function blockedKeys(TacGamedata $gamedata)
+    public static function blockedKeys(TacGamedata $gamedata): array
     {
         $keys = array();
         foreach ($gamedata->blockedHexes ?: array() as $hex) {
@@ -374,7 +374,7 @@ class Hazards
     }
 
     //Half the map's width and height in hexes (the bounds terrain is laid out within), or null for an unlimited map.
-    public static function mapBounds(TacGamedata $gamedata)
+    public static function mapBounds(TacGamedata $gamedata): ?array
     {
         $width = 0;
         $height = 0;
@@ -390,7 +390,7 @@ class Hazards
        draws past the right edge (that row's last hex is 20).
        $clearly: count only a hex whose centre is PAST the edge - not one cut in half by it (lostOffMap: a unit is blown up only
        where no player would call it on the board). */
-    public static function hexesOffMap(OffsetCoordinate $hex, $bounds, $clearly = false)
+    public static function hexesOffMap(OffsetCoordinate $hex, array $bounds, bool $clearly = false): int
     {
         if ($bounds === null) return 0;
         list($width, $height) = $bounds;
@@ -415,7 +415,7 @@ class Hazards
        "MAP BORDERS: ..." - scenarioCard.js), or null when the description states none: 'end' - "Can't end movement outside map"
        (a unit that does is lost); 'leave' - "Cannot leave map at all" (not even in passing). The bot keeps to the board on any
        map with an edge; the rule says what the board costs and when a unit off it is lost (PowerDecider::overloadOffMap). */
-    public static function mapRule(TacGamedata $gamedata)
+    public static function mapRule(TacGamedata $gamedata): ?string
     {
         if (self::mapBounds($gamedata) === null) return null;
         //(TacGamedata's constructor turns the description's line breaks into <br>: the line ends at the first '<' or line break)
@@ -427,7 +427,7 @@ class Hazards
     }
 
     //Is $unit off the map, where the scenario says a unit off it is lost (mapRule)? Clearly off: its hex's centre past the edge.
-    public static function lostOffMap($unit, TacGamedata $gamedata)
+    public static function lostOffMap(BaseShip $unit, TacGamedata $gamedata): bool
     {
         if (self::mapRule($gamedata) === null) return false;
         $last = $unit->getLastMovement();
@@ -436,7 +436,7 @@ class Hazards
     }
 
     //For the decision line: what is on the board that the bot steers around.
-    public function describe()
+    public function describe(): string
     {
         $parts = array();
         if (count($this->fields) > 0) $parts[] = count($this->fields) . ' drifting fields';

@@ -15,7 +15,7 @@ class AIOrderBuilder
 {
     /* The order-less entry for one of the bot's units: what a browser sends for a unit it gave no
        orders. $ship is the bot's own unit as loaded from the database. */
-    public static function entry($ship)
+    public static function entry(BaseShip $ship): array
     {
         $entry = array(
             'phpclass' => $ship->phpclass,
@@ -39,7 +39,7 @@ class AIOrderBuilder
     }
 
     //One movement row, in the shape movement.js posts it.
-    public static function move($type, OffsetCoordinate $position, $speed, $heading, $facing, $turn, $atInitiative, $value = 0)
+    public static function move(string $type, OffsetCoordinate $position, int $speed, int $heading, int $facing, int|string $turn, int $atInitiative, int|string $value = 0): array
     {
         return array(
             'id' => -1,
@@ -61,7 +61,7 @@ class AIOrderBuilder
     }
 
     //One EW row. $targetid -1 = no target (DEW), as ew.js posts it.
-    public static function ew($shipid, $turn, $type, $amount, $targetid = -1)
+    public static function ew(int $shipid, int|string $turn, string $type, int $amount, int $targetid = -1): array
     {
         return array(
             'shipid' => (int)$shipid,
@@ -74,7 +74,7 @@ class AIOrderBuilder
 
     /* One power row, in the shape power.js writes it. $type: 1 = switched off, 2 = boost,
        3 = overload. It goes on its system's entry: $entry['systems'][$systemid]['power'][]. */
-    public static function power($shipid, $systemid, $turn, $type, $amount = 0)
+    public static function power(int $shipid, int $systemid, int $turn, int $type, int $amount = 0): array
     {
         return array(
             'id' => null,
@@ -89,7 +89,7 @@ class AIOrderBuilder
     /* One fire order, in the shape weaponManager.targetShip builds it. A weapon with several guns
        posts one of these per gun. The page sends the strings "null" for the hex of a shot aimed
        at a unit, and so does this. */
-    public static function fire($shooterid, $targetid, $weaponid, $turn, $firingMode, $shots, $damageclass, $type = 'normal', $notes = null, $calledid = -1)
+    public static function fire(int $shooterid, int $targetid, int $weaponid, string $turn, int $firingMode, int $shots, string $damageclass, string $type = 'normal', ?string $notes = null, int $calledid = -1): array
     {
         //$notes: what the page writes on the order beside the rest - 'Split' on a split-shot weapon's split orders (stage T9, E1), else none
         //$calledid (M1/M14): the system a called shot names - a Sabotage party's target - else -1
@@ -122,7 +122,7 @@ class AIOrderBuilder
     }
 
     //The entries -> the ship array a Phase::process() takes.
-    public static function build(array $entries)
+    public static function build(array $entries): array
     {
         return ShipPayload::buildShips($entries);
     }
@@ -130,7 +130,7 @@ class AIOrderBuilder
     /* A unit's place in the initiative order, as the client stamps it on each movement row
        (shipManager.getIniativeOrder): 1 for the lowest initiative on the board, units of equal
        initiative sharing a number. 0 when the unit is not in the order at all. */
-    public static function initiativeOrder($ship, TacGamedata $gamedata)
+    public static function initiativeOrder(BaseShip $ship, TacGamedata $gamedata): int
     {
         $units = array();
         foreach ($gamedata->ships as $unit) {

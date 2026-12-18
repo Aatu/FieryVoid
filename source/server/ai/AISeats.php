@@ -88,7 +88,7 @@ class AISeats
     /* Create Game (plan section 8.1): seat a bot in every slot of the posted list marked `cpu`.
        Slot 1 is the creator's own and is never one. A slot that cannot be seated - a ladder game,
        no bot left - is logged and simply stays open for a human: a game is never refused over it. */
-    public static function seatMarkedSlots($creatorId, $gameid, $slots)
+    public static function seatMarkedSlots($creatorId, $gameid, $slots): void
     {
         if (!self::allowedFor($creatorId) || !is_array($slots)) return;
 
@@ -106,7 +106,7 @@ class AISeats
     /* A slot has just been left in lobby game $gameid. The bots go too when nobody is left who
        could commit their fleets: the creator holds no slot any more, or no human does. Their
        slots become ordinary open ones. Never throws - a player must always be able to leave. */
-    public static function releaseAbandoned($gameid)
+    public static function releaseAbandoned($gameid): void
     {
         if (!Features::reachable(AIConfig::FLAG)) return;
 
@@ -146,7 +146,7 @@ class AISeats
         return $has;
     }
 
-    private static function forget($gameid)
+    private static function forget($gameid): void
     {
         if (function_exists('apcu_delete')) apcu_delete(self::cacheKey($gameid));
     }

@@ -64,7 +64,7 @@ class FireDecider
     public static $lastSummary = '';
 
     //The bot's Firing entries, one per unit it owns. $seat is its DBManager::getCpuSeats row.
-    public static function orders(TacGamedata $gamedata, $botId, array $seat)
+    public static function orders(TacGamedata $gamedata, int $botId, array $seat): array
     {
         $gamedata->prepareForPlayer(); //the mask a human in this seat plays behind; also fills what the page reads
 
@@ -106,7 +106,7 @@ class FireDecider
     }
 
     //A plan as the entries AIOrderBuilder describes: every unit of the bot, with its fire orders.
-    public static function entries(AIView $view, array $plan)
+    public static function entries(AIView $view, array $plan): array
     {
         $gamedata = $view->gamedata;
         $entries = array();
@@ -176,7 +176,7 @@ class FireDecider
     /* The plan: a list of array('unit', 'weapon', 'fighter', 'target', 'mode', 'chance', 'orders',
        'shots', 'damageclass', 'damage', 'score'). One row per weapon that fires - or, for a weapon Hard splits (stage T9), one per
        target it sends guns to, each marked 'split'. */
-    public static function plan(AIView $view)
+    public static function plan(AIView $view): array
     {
         $enemies = $view->enemies();
         $plan = array();
@@ -663,7 +663,7 @@ class FireDecider
        than it has left (AmmoMagazine.doVerifyAmmoUsage). The ledger is that count, per magazine: the shells of each kind and the room
        (remainingAmmo, in sizes), as the page reads them. The E2 ruling ("Just fire freely until empty for now") holds: no shell is kept
        back, and each gun fires the shell its shot is best in (modeRank) while any is left. */
-    private static function openShells(array &$shells, AmmoMagazine $magazine)
+    private static function openShells(array &$shells, AmmoMagazine $magazine): void
     {
         $key = spl_object_id($magazine);
         if (isset($shells[$key])) return;
@@ -697,7 +697,7 @@ class FireDecider
        best shot left at that target in a shell still there - its other modes, the same tests as when the options were made (the gun's
        floor, the edge rule, modeRank) - or loses that target; the floor holdSlow set (the weapon's loading time: a shell changes no
        reload) carries over. What a changed shot adds to its target's volley is judged again. */
-    private static function reshell(AIView $view, array &$guns, array $shells, AmmoMagazine $magazine, array &$added, $skip)
+    private static function reshell(AIView $view, array &$guns, array $shells, AmmoMagazine $magazine, array &$added, $skip): void
     {
         foreach (array_keys($guns) as $index) {
             if ($index === $skip || $guns[$index]['magazine'] !== $magazine) continue;
@@ -761,7 +761,7 @@ class FireDecider
        Plan 10.15: a unit's slow guns join it under FIRE_PACE_CHANCE only as far as its pace still allows ($pace, $paceSpent - plan()'s),
        the most damaging first, after its members at the line or over it have taken their share. */
     private static function jointVolley(AIView $view, InterceptModel $model, array &$guns, array &$volleys, array &$state, array &$added, array &$plan,
-        array &$shells, array $swallowed, array &$free, $maxThreat, array $pace = array(), array &$paceSpent = array())
+        array &$shells, array $swallowed, array &$free, int|float $maxThreat, array $pace = array(), array &$paceSpent = array()): int
     {
         $byTarget = array(); //target id => gun index => its shot there
         foreach (array_keys($swallowed) as $index) {
@@ -890,13 +890,13 @@ class FireDecider
     /* Stage T9 (E9, exclusive weapons - the Sitara's Ion Bolt, the Phalan's Plasma Gun): do two guns exclude each other? On one craft (or
        one ship) a weapon marked exclusive cannot fire beside another weapon of the same kind - direct fire or ballistic - with an order
        (weaponManager.checkConflictingFireOrder). Two pieces of one split weapon never do. */
-    public static function conflicts(array $a, array $b)
+    public static function conflicts(array $a, array $b): bool
     {
         return $a['unit'] === $b['unit'] && self::excludes($a['weapon'], $a['fighter'], $b['weapon'], $b['fighter']);
     }
 
     //The same, for two weapons of one unit: each with the craft carrying it (null on a ship).
-    private static function excludes(Weapon $a, $fighterA, Weapon $b, $fighterB)
+    private static function excludes(Weapon $a, ?ShipSystem $fighterA, Weapon $b, ?ShipSystem $fighterB): bool
     {
         if ($a === $b || $fighterA !== $fighterB) return false;
         if (!$a->exclusive && !$b->exclusive) return false;
@@ -904,7 +904,7 @@ class FireDecider
     }
 
     //The guns $picked now rules out (conflicts): off the list.
-    private static function dropConflicts(array &$guns, array $picked)
+    private static function dropConflicts(array &$guns, array $picked): void
     {
         foreach ($guns as $index => $gun) {
             if (self::conflicts($picked, $gun)) unset($guns[$index]);
@@ -915,7 +915,7 @@ class FireDecider
        the larger gun is recharging". An exclusive weapon is therefore offered no FLIGHT while its craft has another gun it could fire this
        turn instead ($mounts: the unit's usable weapons, AIView::weapons); with none (the Sitara carries the Ion Bolt alone, or the paired
        guns are lost) it takes a flight as any gun does. While it reloads it is not in $mounts, and the paired guns take every target. */
-    private static function shipsOnly(array $mount, array $mounts)
+    private static function shipsOnly(array $mount, array $mounts): bool
     {
         if (!$mount['weapon']->exclusive) return false;
         foreach ($mounts as $other) {
@@ -934,7 +934,7 @@ class FireDecider
        loading time and the pulse premium are the mode's: a Medium Bolt-Pulse Array's Bolt shot at a ship asks 25%, its Pulse shot 35%
        (fireHarness, AthenaAM #3) - and the weapon is left in the mode it was in. Empties those options (by reference); returns how many
        guns lost a flight shot. */
-    private static function shipsFirst(AIView $view, array &$guns)
+    private static function shipsFirst(AIView $view, array &$guns): int
     {
         if (!$view->skill('shipsFirst')) return 0;
         $gamedata = $view->gamedata;
@@ -964,7 +964,7 @@ class FireDecider
     /* What a plan is worth (stage T9 - Hard's split against the whole weapons): each target's planned damage (its volley, interception
        counted: the rows' 'damage') up to FIRE_OVERKILL times what it has left, as score() counts it, times what a point of it is worth
        and the target's threat weight. Rams are left out (their 'damage' is a value, and both plans hold the same rams). */
-    public static function planWorth(AIView $view, array $plan)
+    public static function planWorth(AIView $view, array $plan): int|float
     {
         $dealt = array();
         foreach ($plan as $shot) {
@@ -1175,7 +1175,7 @@ class FireDecider
     }
 
     //What a shot adds to its target's volley, interception counted.
-    private static function adds(InterceptModel $model, AIView $view, array $volley, $targetId, array $gun, array $shot)
+    private static function adds(InterceptModel $model, AIView $view, array $volley, int $targetId, array $gun, array $shot): int|float
     {
         $entries = $volley['entries'];
         $entries[] = array('unit' => $gun['unit'], 'weapon' => $gun['weapon'], 'shot' => $shot, 'ballistic' => false);
@@ -1186,7 +1186,7 @@ class FireDecider
        for that many attack orders, each count valued with the target's interceptors given out over the whole volley, weighed by its
        probability. A unit is engaged by one Shredder at most, so a volley holds one such entry at most; any further one is expanded the
        same way. */
-    public static function volleyValue(InterceptModel $model, $target, array $entries)
+    public static function volleyValue(InterceptModel $model, BaseShip $target, array $entries): int|float
     {
         foreach ($entries as $i => $entry) {
             if (!isset($entry['die'])) continue;
@@ -1208,7 +1208,7 @@ class FireDecider
        AIView::shredderEngages - the engine's): every hex within 1 of an enemy within its reach (no other hex reaches one). A list of
        array('hex', 'order' => shredderHex's answer, 'units' => the ids of every unit the engine would attack there, friend or foe,
        'bearing' => its aim's compass bearing for the turret link - AIView::aimBearing). The weapon is left in the mode it was in. */
-    private static function shredderHexes(AIView $view, $unit, Weapon $weapon, array $enemies)
+    private static function shredderHexes(AIView $view, BaseShip $unit, Weapon $weapon, array $enemies): array
     {
         if (empty($weapon->hextargetArray[1])) return array();
         $reach = AIView::shredderReach($weapon);
@@ -1248,7 +1248,7 @@ class FireDecider
        do - the single-target case); with none, a Cannon shot only while no enemy should be inside its reach next turn (both a turn
        straight on - AIView::ahead; no arc, no line asked: a player turns to bring his Shredder to bear). Empties those options (by
        reference) - a gun left with nothing goes; returns how many Shredders hold their Cannon modes. */
-    private static function holdClosing(AIView $view, array &$guns, array $enemies)
+    private static function holdClosing(AIView $view, array &$guns, array $enemies): int
     {
         $waiting = array();
         $held = 0;
@@ -1325,7 +1325,7 @@ class FireDecider
     }
 
     //A weapon's angular-spread turret link (W8): its unit, its craft and its group - null for a weapon in none (AIView::linkAllows).
-    private static function linkKey($unit, Weapon $weapon, $fighter)
+    private static function linkKey(BaseShip $unit, Weapon $weapon, ?ShipSystem $fighter): ?string
     {
         if ($weapon->linkedFiringGroup === null || $weapon->linkedFiringSpread === null) return null;
         return (int)$unit->id . ':' . ($fighter !== null ? (int)$fighter->id : 0) . ':' . $weapon->linkedFiringGroup;
@@ -1334,7 +1334,7 @@ class FireDecider
     /* W8 - TURRET LINKS: $picked's weapon has been given $aim (array('bearing', 'target' => unit id or null for a hex)); the other weapons of
        its turret (linkKey) keep only the options the page would still let them take (AIView::linkAllows against every aim of the turret -
        $aims, by reference). A weapon left with nothing goes (by reference). */
-    private static function pruneLinks(AIView $view, array &$guns, array $picked, array $aim, array &$aims)
+    private static function pruneLinks(AIView $view, array &$guns, array $picked, array $aim, array &$aims): void
     {
         $key = self::linkKey($picked['unit'], $picked['weapon'], $picked['fighter']);
         if ($key === null) return;
@@ -1355,7 +1355,7 @@ class FireDecider
     /* The bot's own missiles arriving this turn - its ballistic orders of Initial Orders, at a unit
        it may shoot at - as volley entries by target: what each should do where its target now
        stands, priced from its launch hex (AIView::launched). */
-    private static function ownMissiles(AIView $view, array $state)
+    private static function ownMissiles(AIView $view, array $state): array
     {
         $volleys = array();
         foreach ($view->myUnits() as $unit) {
@@ -1387,7 +1387,7 @@ class FireDecider
        slow weapon whose target is drawing away - nothing better is coming. $pulsePremium: the level's skill (stage T5f - Easy
        fires slow pulse weapons at the plain floors). $load (G1): the turns of loading the shot spends, when that is not the weapon's
        loading time - an accelerator's charge (holdCharge marks it): a Plasma Accelerator charged three turns spends three. */
-    public static function minimumChance(Weapon $weapon, $parting = false, $pulsePremium = true, $load = null)
+    public static function minimumChance(Weapon $weapon, bool $parting = false, bool $pulsePremium = true, ?int $load = null): int|float
     {
         $load = ($load !== null) ? (int)$load : (int)$weapon->getLoadingTime();
         if ($load <= 1) return AIConfig::FIRE_MIN_CHANCE;
@@ -1409,7 +1409,7 @@ class FireDecider
     /* A PACED gun (plan 10.15 - the user's notes on game 6515, 2026-12-10: "only slow guns"): a SHIP's direct-fire gun that needs more than
        a turn to load in every mode - "a one-turn gun loses nothing by firing". Left to their own rules: accelerators (holdCharge - a charge
        is its own pace), sustained sequences (W2), combining weapons (W3), the Shredder (W8) and the Targeting Arrays (W6). */
-    public static function paced(AIView $view, $unit, Weapon $weapon)
+    public static function paced(AIView $view, BaseShip $unit, Weapon $weapon): bool
     {
         if ($unit instanceof FighterFlight || !$view->plainGun($weapon) || AIView::leastLoad($weapon) <= 1) return false;
         return !AIView::accelerator($weapon) && !AIView::sustained($weapon) && AIView::combines($weapon) === null
@@ -1418,7 +1418,7 @@ class FireDecider
 
     /* $unit's paced guns this turn: array('battery' => how many it fights with - loaded now or reloading, 'ready' => turns until loaded
        (0 = now, 1 = next turn, 2 = the turn after) => how many). A gun lost, switched off or of a kind the bot never fires is no part of it. */
-    public static function paceCounts(AIView $view, $unit)
+    public static function paceCounts(AIView $view, BaseShip $unit): array
     {
         $counts = array('battery' => 0, 'ready' => array(0 => 0, 1 => 0, 2 => 0));
         if ($unit instanceof FighterFlight) return $counts;
@@ -1438,13 +1438,13 @@ class FireDecider
     /* How many of a unit's paced guns may fire this turn when some shot is under FIRE_PACE_CHANCE (the user: "fire some ... keep some for
        next turn(s)"; ruled: half): as many as leave half its battery (rounded down) loaded next turn - the guns kept, and those reloaded by
        then. All four of a Sunhawk's Blasters loaded: 2. Two loaded, the other two back next turn: both - the 2-2-2 cadence. A lone gun: 1. */
-    public static function paceBudget(array $counts)
+    public static function paceBudget(array $counts): int
     {
         return max(0, $counts['ready'][0] + $counts['ready'][1] - intdiv($counts['battery'], 2));
     }
 
     //How many more of $gun's unit's paced guns may fire under the line; a weapon already planned (another piece of Hard's split) is not counted again.
-    private static function paceRoom(array $pace, array $spent, array $gun)
+    private static function paceRoom(array $pace, array $spent, array $gun): int|float
     {
         $id = (int)$gun['unit']->id;
         if (!isset($pace[$id])) return PHP_INT_MAX;
@@ -1454,14 +1454,14 @@ class FireDecider
     }
 
     //Does the pace turn this shot away: a paced gun's shot under the line (never a last shot - nothing comes after it) with no room left?
-    private static function pacedOut(array $pace, array $spent, array $gun, array $shot)
+    private static function pacedOut(array $pace, array $spent, array $gun, array $shot): bool
     {
         return !empty($gun['paced']) && $shot['chance'] < AIConfig::FIRE_PACE_CHANCE && empty($shot['lastShot']) && self::paceRoom($pace, $spent, $gun) <= 0;
     }
 
     /* A HEAVY gun (user, 2026-11-19 - "concentrate a fleet's heavy firepower to try and take down an enemy ship"): one
        that takes more than a turn to load, or does FIRE_HEAVY_DAMAGE a shot in its current mode. */
-    public static function isHeavy(Weapon $weapon)
+    public static function isHeavy(Weapon $weapon): bool
     {
         if ((int)$weapon->getLoadingTime() > 1) return true;
         return ($weapon->minDamage + $weapon->maxDamage) / 2 >= AIConfig::FIRE_HEAVY_DAMAGE;
@@ -1485,7 +1485,7 @@ class FireDecider
        G1 (2026-11-27): "slow" is per SHOT - the turns of loading it spends (spends()): an accelerator's charge, as holdCharge marked
        it, so a Plasma Accelerator fired at its full three turns waits for a 34% shot like any 3-turn gun, while one cycling at a
        one-turn charge fires as a one-turn gun. A last shot (holdCharge) is never held: there is no next turn for it. */
-    private static function holdSlow(AIView $view, array &$guns)
+    private static function holdSlow(AIView $view, array &$guns): int
     {
         $slow = array();
         foreach ($guns as $index => $gun) {
@@ -1550,7 +1550,7 @@ class FireDecider
        sequence (W2 - AIView::startsSequence; the user, 2026-11-27: "Count follow-up"), its damage and its follow-up's over the turns the
        sequence holds the weapon, one more than the mode's loading time: a Gravitic Lance's two Lance shots in five turns against its
        Beams' volley in four. */
-    private static function modeRank(Weapon $weapon, array $shot)
+    private static function modeRank(Weapon $weapon, array $shot): int|float
     {
         if (!isset($shot['followUp'])) return $shot['damage'];
         $load = max(1, (int)$weapon->getLoadingTime());
@@ -1560,13 +1560,13 @@ class FireDecider
     /* Put $weapon in $shot's mode (the user, 2026-12-10: "Yes definitely fix this"): a weapon's loading time and damage type are its MODE's,
        so spends() and minimumChance() read the mode it is in - asked for a shot in another mode (a Medium Bolt-Pulse Array left in Bolt by
        the pricing of its other target) they gave its Pulse shot Bolt's floors. Every floor of a shot is asked after this. */
-    private static function inShotMode(Weapon $weapon, array $shot)
+    private static function inShotMode(Weapon $weapon, array $shot): void
     {
         if (isset($shot['mode']) && (int)$weapon->firingMode !== (int)$shot['mode']) $weapon->changeFiringMode((int)$shot['mode']);
     }
 
     //The turns of loading a shot spends (holdSlow, minimumChance): its weapon's loading time - an accelerator's charge where holdCharge marked it (G1).
-    private static function spends(Weapon $weapon, array $shot)
+    private static function spends(Weapon $weapon, array $shot): int
     {
         return isset($shot['load']) ? max(1, (int)$shot['load']) : (int)$weapon->getLoadingTime();
     }
@@ -1600,7 +1600,7 @@ class FireDecider
        min(charge, cycling charge): holdSlow and the floors hold a Plasma Accelerator fired at full to a 3-turn gun's 34%) and a last
        shot 'lastShot' (holdSlow leaves it alone). Units of a last stand (Posture::$mustShoot) fire every gun, as before. Empties the
        options of the accelerators that charge (by reference); returns how many charge. */
-    private static function holdCharge(AIView $view, array &$guns, $lastStand)
+    private static function holdCharge(AIView $view, array &$guns, bool $lastStand): int
     {
         $timing = $view->skill('chargeTiming');
         if ($timing === 'none') return 0;
@@ -1710,7 +1710,7 @@ class FireDecider
        weapon loses its EXTRA pulses to interception first, so against an interceptor-armed ship (an EA one) a Molecular Pulsar's
        charged shot keeps less than its 1-turn one a turn, and it fires on the move (game test, 2026-11-27: at 4 hexes from an Omega
        2.4 a turn kept against 2.1). 0 where it has no shot at that charge. */
-    private static function afterInterception(AIView $view, InterceptModel $model, $unit, Weapon $weapon, $target, $charge)
+    private static function afterInterception(AIView $view, InterceptModel $model, BaseShip $unit, Weapon $weapon, BaseShip $target, int $charge): int|float
     {
         $shot = $view->chargeShot($unit, $weapon, $target, $charge);
         if ($shot === null) return 0;
@@ -1722,7 +1722,7 @@ class FireDecider
        would leave nothing of ANY charge (the lone-shot worst case: every interceptor on this one shot), the raw charge ladder
        (chargeValue, interceptors not counted) says how far it charges - "none has a shot" made a Plasma Accelerator a one-turn gun
        (test game 4037: a full charge fired at 5%, a one-turn charge for 0.1 damage; the user's ruling: hold until 2-3 turns of charge). */
-    public static function cycleFor(AIView $view, InterceptModel $model, $unit, Weapon $weapon, $target)
+    public static function cycleFor(AIView $view, InterceptModel $model, BaseShip $unit, Weapon $weapon, BaseShip $target): int
     {
         $least = AIView::leastLoad($weapon);
         $full = max($least, (int)$weapon->getNormalLoad());
@@ -1737,7 +1737,7 @@ class FireDecider
     /* The charge an accelerator CYCLES at against a target (holdCharge, G1): of its $ladder (charge => what the shot should do, the
        target's interceptors counted), the lowest whose damage per turn of charging (the shot / the charge) is at least
        AIConfig::FIRE_SUSTAINED_SHARE of the best charge's - the lowest when none has a shot. */
-    public static function cycleCharge(array $ladder)
+    public static function cycleCharge(array $ladder): int
     {
         $best = 0;
         foreach ($ladder as $charge => $value) $best = max($best, $value / max(1, $charge));
@@ -1831,7 +1831,7 @@ class FireDecider
        FIRE_OVERKILL times the target's remaining health counts for nothing. A heavy gun is drawn to a
        target already booked far more than a light one (FIRE_FOCUS_HEAVY): the fleet's heavy fire goes
        in together, to take a ship down. $focusShare: the level's (stage T5f - Easy has no focus-fire bonus at all). */
-    public static function score(array $shot, array $target, $maxThreat, $heavy = false, $focusShare = 1.0)
+    public static function score(array $shot, array $target, int|float $maxThreat, bool $heavy = false, int|float $focusShare = 1.0): int|float
     {
         $room = $target['health'] * AIConfig::FIRE_OVERKILL - $target['booked'];
         $useful = min($shot['damage'], max(0, $room));
@@ -1847,7 +1847,7 @@ class FireDecider
     /* The intercept rating the server would use this gun with if it is left alone - 0 when it
        would not: no rating, or a weapon that takes more than a turn to load (that needs a
        selfIntercept order, which the bot does not give). */
-    private static function interceptRating(Weapon $weapon)
+    private static function interceptRating(Weapon $weapon): int
     {
         if ($weapon->intercept <= 0) return 0;
         if (max($weapon->getLoadingTime(), $weapon->normalload) > 1) return 0;
@@ -1865,7 +1865,7 @@ class FireDecider
        Interceptors before any of its Particle Beams), then the guns under the bar, best intercept rating first, each one only
        for an order it could really stop: a shot from inside its arc (the server's own test, Firing::isLegalIntercept - a port
        battery cannot help against fire from starboard). */
-    private static function holdBack(AIView $view, $unit, array &$unitGuns)
+    private static function holdBack(AIView $view, BaseShip $unit, array &$unitGuns): int
     {
         $idle = array();       //interceptors with no offensive shot: they intercept whatever is decided here
         $candidates = array();

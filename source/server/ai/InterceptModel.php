@@ -36,11 +36,11 @@
 class InterceptModel
 {
     /** @var AIView */
-    private $view;
-    private $pools = array();    //unit id => its interceptors
-    private $legal = array();    //"interceptor:shooter:weapon:mode:type:target" => bool
-    private $weights = array();  //"shooter:weapon:mode:location:target" => getBestInterception's estimate
-    private $listed = array();   //unit id => its place in the game's list of units
+    private ?AIView $view = null;
+    private array $pools = array();    //unit id => its interceptors
+    private array $legal = array();    //"interceptor:shooter:weapon:mode:type:target" => bool
+    private array $weights = array();  //"shooter:weapon:mode:location:target" => getBestInterception's estimate
+    private array $listed = array();   //unit id => its place in the game's list of units
 
     public function __construct(AIView $view)
     {
@@ -50,7 +50,7 @@ class InterceptModel
 
     /* One unit's interceptors, in the order the server tries them (Firing::compareInterceptAbility,
        a stable sort over the unit's systems as listed). */
-    public function pool($unit)
+    public function pool(BaseShip $unit): array
     {
         $id = (int)$unit->id;
         if (isset($this->pools[$id])) return $this->pools[$id];
@@ -92,7 +92,7 @@ class InterceptModel
     /* What a volley at one unit should do once that unit's interceptors have had their say.
        $entries: list of array('unit' => the shooter, 'weapon', 'shot' => an AIView shot,
        'ballistic' => bool); one weapon at most once. Each weapon is left in its shot's mode. */
-    public function value($target, array $entries)
+    public function value(BaseShip $target, array $entries): int|float
     {
         $orders = $this->orders($target, $entries);
         $this->allocate($this->pool($target), array_column($orders, 'order'));
@@ -104,7 +104,7 @@ class InterceptModel
 
     /* The throwaway orders of a volley - one per gun - in the order the server lists them: unit by
        unit as the game lists its units, within a unit system by system (getAllFireOrders). */
-    public function orders($target, array $entries)
+    public function orders(BaseShip $target, array $entries): array
     {
         usort($entries, function ($a, $b) {
             $ua = $this->listed[(int)$a['unit']->id];
@@ -146,7 +146,7 @@ class InterceptModel
        addToInterceptionTotal itself is not called: its fireDefensively could spend an interceptor
        missile or charge a weapon, in a game that is only being imagined. Fills each order's
        totalIntercept and numInterceptors. */
-    public function allocate(array $pool, array $orders)
+    public function allocate(array $pool, array $orders): void
     {
         $gamedata = $this->view->gamedata;
         $incoming = array();
@@ -181,7 +181,7 @@ class InterceptModel
     }
 
     //allocate()'s loop: each gun of each interceptor to the incoming order where it stops the most.
-    private function allocateGuns($gamedata, array $pool, array $incoming)
+    private function allocateGuns(TacGamedata $gamedata, array $pool, array $incoming): void
     {
         foreach ($pool as $interceptor) {
             for ($gun = 0; $gun < $interceptor->guns; $gun++) {
@@ -210,7 +210,7 @@ class InterceptModel
     }
 
     //Firing::isLegalIntercept, asked once per interceptor and kind of shot.
-    private function legal(Weapon $interceptor, FireOrder $order)
+    private function legal(Weapon $interceptor, FireOrder $order): bool
     {
         $key = spl_object_id($interceptor) . ':' . $order->shooterid . ':' . $order->weaponid . ':' . $order->firingMode . ':' . $order->type . ':' . $order->targetid;
         if (!isset($this->legal[$key])) $this->legal[$key] = (bool)Firing::isLegalIntercept($this->view->gamedata, $interceptor, $order);
@@ -220,7 +220,7 @@ class InterceptModel
     /* getBestInterception's estimate of what a shot would do - the figure an interceptor is given to
        the shot with the most of (ported: a shot's real damage is not the point here, the server's
        estimate of it is). The firing weapon is in the order's mode. */
-    private function weight(FireOrder $order)
+    private function weight(FireOrder $order): int|float
     {
         $key = $order->shooterid . ':' . $order->weaponid . ':' . $order->firingMode . ':' . $order->chosenLocation . ':' . $order->targetid;
         if (isset($this->weights[$key])) return $this->weights[$key];
