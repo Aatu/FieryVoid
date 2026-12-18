@@ -107,3 +107,33 @@ Progress is counted by `php scripts/untyped-count.php` (add `--files` for a per-
   observed ones, not just literals.
 - SystemData: now typed from evidence (`$systemid`, `$subsystem`, `$shipid` int; `$gameid`, `$turn` int|string). The
   batch 1 worry (coercion changing the SQL tape) does not apply: int|string keeps the value as it is.
+
+## Batch 4: lib, controller, handlers (one commit each, applier only, nothing dropped)
+
+- lib: 84 params, 42 returns, 22 void. controller: 197 params, 33 returns, 119 void. handlers: 279 params,
+  99 returns, 65 void. No suite, `php -l` or static generation failure, so nothing was dropped; `--check` after each
+  re-collect: 0 contradicted. Most `void` there comes from the code shape alone (no `return expr;` in the method
+  or any override), not from evidence: 326 written types in all have no evidence yet.
+
+## int|string members (numeric strings next to ints), for an (int) at the source before Phase B
+
+Where the value comes from, as far as the callers show; not fixed. The int|string type keeps each value as it is.
+- `$turn` (the large group): TacGamedata::$turn and fire / movement order turns come from DB rows as numeric
+  strings when a game is loaded; ints come from arithmetic (`$turn - 1`), the phase code and in-memory games
+  (firing.php). Members: BaseShip / FighterFlight getDEW, getOEW, getOEWTargetNum, getEWbyType, getDamageMod,
+  getHitChanceMod, checkIsValidAffectingSystem, getSystemProtectingFromDamage, getDisguisedDEWFor, onConstructed,
+  getLastTurnMovement, isDestroyed (int|string|bool), getAllFireOrders, isHitSectionAmbiguous(Pos),
+  getHitSection(Pos); Movement isPivoting, hasPivoted, hasTurned, hasRolled, isRolling, isHalfPhased, getJinking,
+  getCombatPivots, getAmountChanneled; Firing isJumpingUnarmed; DBManager updatePlayerSlotPhase;
+  SystemData __construct `$turn`, initSystemData `$currentTurn`. Source to cast: where TacGamedata and the orders
+  are built from rows (DBManager getTacGamedata / getTacGame and the order loaders).
+- `$gameid`: request parameters (`$_GET` / `$_POST['gameid']`, strings) and DB rows vs ints from created games:
+  DBManager insertMovement, getTacGamedata, getTacGame, getSlotsInGame, submitSingleFireorder; Manager
+  insertSingleMovement; SystemData __construct, initSystemData `$currentGameId`. Source: the entry scripts in
+  source/public (gamedata.php etc.) and the DB row readers. Note DBManager updatePlayerSlotPhase and
+  DiscordNotifier recordWaiting saw only strings for `$gameid` (typed `string`).
+- DiscordNotifier recordWaiting `$playerid`: DB slot rows (strings) vs the session user id (int).
+- BaseShip::$spawned: -1 default, the spawn turn from the DB row as a string.
+- Not DB leaks (sentinels or faction data, need a decision rather than a cast): `$iniative` ("N/A" until
+  initiative is rolled), `$isd` (faction files write in-service dates both as ints and as strings),
+  getSystemsByNameLoc `$location` (Officers::sideReach passes '1').
