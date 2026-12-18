@@ -404,7 +404,7 @@
             return 0; //Matter ignores armor!
         }
 
-        public function setAmmo($firingMode, $amount): void{
+        public function setAmmo(int $firingMode, int $amount): void{
             $this->ammunition = $amount;
         }
 
@@ -484,7 +484,7 @@
             return 0; //Matter ignores armor!
         }
 
-        public function setAmmo($firingMode, $amount): void{
+        public function setAmmo(int $firingMode, int $amount): void{
             $this->ammunition = $amount;
         }
 
@@ -804,7 +804,7 @@ class SlugCannon extends LinkedWeapon{
         }
 	*/
 
-        public function setAmmo($firingMode, $amount): void{
+        public function setAmmo(int $firingMode, int $amount): void{
             $this->ammunition = $amount;
         }
 

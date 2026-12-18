@@ -641,7 +641,7 @@ mode and can still intercept for friendly units.*/
 		}//endof function calculateHitBase
 
 	   
-		public function fire($gamedata, $fireOrder): void { 
+		public function fire(TacGamedata $gamedata, FireOrder $fireOrder): void { 
 
 			switch($this->firingMode){
 				case 1:
@@ -1061,7 +1061,7 @@ class FlakBlast extends Weapon{
         $fireOrder->updated = true;
     } 
 
-	public function fire($gamedata, $fireOrder): void{
+	public function fire(TacGamedata $gamedata, FireOrder $fireOrder): void{
         $this->changeFiringMode($fireOrder->firingMode);//changing firing mode may cause other changes, too!
         $shooter = $gamedata->getShipById($fireOrder->shooterid); //so we know which ship is firing, this is useful
 
@@ -1089,7 +1089,7 @@ class FlakBlast extends Weapon{
 	
 	//and now actual damage dealing - and we already know fighter is hit (fire()) doesn't pass anything else)
 	//source hex will be taken from firing unit, damage will be individually rolled for each fighter hit
-	 public function AOEdamage($target, $shooter, $fireOrder, $gamedata): void
+	 public function AOEdamage($target, ?BaseShip $shooter, FireOrder $fireOrder, TacGamedata $gamedata): void
     {
         if ($target->isDestroyed()) return; //no point allocating
             foreach ($target->systems as $fighter) {

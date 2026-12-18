@@ -320,7 +320,7 @@ class BaseShip {
     public $userid;
     public ?string $name = null;
     protected $campaignX, $campaignY; //Not used as far as I can tell, just null entries in db.    
-    public $rolled = false;
+    public bool $rolled = false;
     public bool $rolling = false;
 	protected bool $EMHardened = false; //EM Hardening (Ipsha have it) - some weapons would check for this value!
 	

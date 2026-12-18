@@ -113,7 +113,7 @@ class NexusKineticBoxLauncher extends Weapon{
             $dmg = 8;
             return $dmg;
        }
-        public function setAmmo($firingMode, $amount): void{
+        public function setAmmo(int $firingMode, int $amount): void{
             $this->ammunition = $amount;
         }
        public function fire(TacGamedata $gamedata, FireOrder $fireOrder): void{ //note ammo usage
@@ -183,7 +183,7 @@ class NexusRangedKineticBoxLauncher extends Weapon{
             $dmg = 8;
             return $dmg;
        }
-        public function setAmmo($firingMode, $amount): void{
+        public function setAmmo(int $firingMode, int $amount): void{
             $this->ammunition = $amount;
         }
        public function fire(TacGamedata $gamedata, FireOrder $fireOrder): void{ //note ammo usage
@@ -254,10 +254,10 @@ class NexusAdvKineticBoxLauncher extends Weapon{
             $dmg = 10;
             return $dmg;
        }
-        public function setAmmo($firingMode, $amount): void{
+        public function setAmmo(int $firingMode, int $amount): void{
             $this->ammunition = $amount;
         }
-       public function fire($gamedata, $fireOrder): void{ //note ammo usage
+       public function fire(TacGamedata $gamedata, FireOrder $fireOrder): void{ //note ammo usage
             parent::fire($gamedata, $fireOrder);
             $this->ammunition--;
             Manager::updateAmmoInfo($fireOrder->shooterid, $this->id, $gamedata->id, $this->firingMode, $this->ammunition, $gamedata->turn);
@@ -316,7 +316,7 @@ class NexusAntifighterLauncher extends Weapon{
             $this->data["Ammunition"] = $this->ammunition;
         }
         
-        public function setAmmo($firingMode, $amount): void{
+        public function setAmmo(int $firingMode, int $amount): void{
             $this->ammunition = $amount;
         }
        public function fire(TacGamedata $gamedata, FireOrder $fireOrder): void{ //note ammo usage
@@ -391,7 +391,7 @@ class NexusLaserMissile extends Laser{
             $this->data["Ammunition"] = $this->ammunition;
         }
         
-        public function setAmmo($firingMode, $amount): void{
+        public function setAmmo(int $firingMode, int $amount): void{
             $this->ammunition = $amount;
         }
        public function fire(TacGamedata $gamedata, FireOrder $fireOrder): void{ //note ammo usage
@@ -494,7 +494,7 @@ class NexusHeavyLaserMissile extends Laser{
             $this->data["Ammunition"] = $this->ammunition;
         }
         
-        public function setAmmo($firingMode, $amount): void{
+        public function setAmmo(int $firingMode, int $amount): void{
             $this->ammunition = $amount;
         }
        public function fire(TacGamedata $gamedata, FireOrder $fireOrder): void{ //note ammo usage
@@ -593,10 +593,10 @@ class NexusLargeRocket extends Weapon{
 			return Dice::d(10, 2)+10;   
 		}
 
-        public function setAmmo($firingMode, $amount): void{
+        public function setAmmo(int $firingMode, int $amount): void{
             $this->ammunition = $amount;
         }
-       public function fire($gamedata, $fireOrder): void{ //note ammo usage
+       public function fire(TacGamedata $gamedata, FireOrder $fireOrder): void{ //note ammo usage
             parent::fire($gamedata, $fireOrder);
             $this->ammunition--;
             Manager::updateAmmoInfo($fireOrder->shooterid, $this->id, $gamedata->id, $this->firingMode, $this->ammunition, $gamedata->turn);
@@ -659,10 +659,10 @@ class NexusStandardRocket extends Weapon{
 			return Dice::d(10, 1)+6;   
 		}
 
-        public function setAmmo($firingMode, $amount): void{
+        public function setAmmo(int $firingMode, int $amount): void{
             $this->ammunition = $amount;
         }
-       public function fire($gamedata, $fireOrder): void{ //note ammo usage
+       public function fire(TacGamedata $gamedata, FireOrder $fireOrder): void{ //note ammo usage
             parent::fire($gamedata, $fireOrder);
             $this->ammunition--;
             Manager::updateAmmoInfo($fireOrder->shooterid, $this->id, $gamedata->id, $this->firingMode, $this->ammunition, $gamedata->turn);
@@ -725,10 +725,10 @@ class NexusMiniRocket extends Weapon{
 			return Dice::d(6, 1)+5;   
 		}
 
-        public function setAmmo($firingMode, $amount): void{
+        public function setAmmo(int $firingMode, int $amount): void{
             $this->ammunition = $amount;
         }
-       public function fire($gamedata, $fireOrder): void{ //note ammo usage
+       public function fire(TacGamedata $gamedata, FireOrder $fireOrder): void{ //note ammo usage
             parent::fire($gamedata, $fireOrder);
             $this->ammunition--;
             Manager::updateAmmoInfo($fireOrder->shooterid, $this->id, $gamedata->id, $this->firingMode, $this->ammunition, $gamedata->turn);
@@ -789,10 +789,10 @@ class NexusPlasmaBombRack extends Plasma{
 			return 12;   
 		}
 
-        public function setAmmo($firingMode, $amount): void{
+        public function setAmmo(int $firingMode, int $amount): void{
             $this->ammunition = $amount;
         }
-       public function fire($gamedata, $fireOrder): void{ //note ammo usage
+       public function fire(TacGamedata $gamedata, FireOrder $fireOrder): void{ //note ammo usage
             parent::fire($gamedata, $fireOrder);
             $this->ammunition--;
             Manager::updateAmmoInfo($fireOrder->shooterid, $this->id, $gamedata->id, $this->firingMode, $this->ammunition, $gamedata->turn);
@@ -924,7 +924,7 @@ class NexusDartInterceptor extends Weapon{
 			return 8;   
 		}
 
-        public function setAmmo($firingMode, $amount): void{
+        public function setAmmo(int $firingMode, int $amount): void{
             $this->ammunition = $amount;
         }
        public function fire(TacGamedata $gamedata, FireOrder $fireOrder): void{ //note ammo usage
@@ -992,7 +992,7 @@ class NexusStableDart extends Weapon{
 			return 8;   
 		}
 
-        public function setAmmo($firingMode, $amount): void{
+        public function setAmmo(int $firingMode, int $amount): void{
             $this->ammunition = $amount;
         }
        public function fire(TacGamedata $gamedata, FireOrder $fireOrder): void{ //note ammo usage
@@ -1059,7 +1059,7 @@ class NexusStreakInterceptor extends Weapon{
 			return 10;   
 		}
 
-        public function setAmmo($firingMode, $amount): void{
+        public function setAmmo(int $firingMode, int $amount): void{
             $this->ammunition = $amount;
         }
         public function fire(TacGamedata $gamedata, FireOrder $fireOrder): void{ //note ammo usage
@@ -1127,7 +1127,7 @@ class NexusStableStreak extends Weapon{
 			return 10;   
 		}
 
-        public function setAmmo($firingMode, $amount): void{
+        public function setAmmo(int $firingMode, int $amount): void{
             $this->ammunition = $amount;
         }
         public function fire(TacGamedata $gamedata, FireOrder $fireOrder): void{ //note ammo usage
@@ -1196,10 +1196,10 @@ class NexusSmallEarlyRocket extends Weapon{
 			return Dice::d(6, 1)+3;   
 		}
 
-        public function setAmmo($firingMode, $amount): void{
+        public function setAmmo(int $firingMode, int $amount): void{
             $this->ammunition = $amount;
         }
-       public function fire($gamedata, $fireOrder): void{ //note ammo usage
+       public function fire(TacGamedata $gamedata, FireOrder $fireOrder): void{ //note ammo usage
             parent::fire($gamedata, $fireOrder);
             $this->ammunition--;
             Manager::updateAmmoInfo($fireOrder->shooterid, $this->id, $gamedata->id, $this->firingMode, $this->ammunition, $gamedata->turn);
@@ -1265,10 +1265,10 @@ class NexusEarlyRocket extends Weapon{
 			return Dice::d(10, 1)+5;   
 		}
 
-        public function setAmmo($firingMode, $amount): void{
+        public function setAmmo(int $firingMode, int $amount): void{
             $this->ammunition = $amount;
         }
-       public function fire($gamedata, $fireOrder): void{ //note ammo usage
+       public function fire(TacGamedata $gamedata, FireOrder $fireOrder): void{ //note ammo usage
             parent::fire($gamedata, $fireOrder);
             $this->ammunition--;
             Manager::updateAmmoInfo($fireOrder->shooterid, $this->id, $gamedata->id, $this->firingMode, $this->ammunition, $gamedata->turn);
@@ -1333,10 +1333,10 @@ class NexusLargeEarlyRocket extends Weapon{
 			return Dice::d(10, 2)+6;   
 		}
 
-        public function setAmmo($firingMode, $amount): void{
+        public function setAmmo(int $firingMode, int $amount): void{
             $this->ammunition = $amount;
         }
-       public function fire($gamedata, $fireOrder): void{ //note ammo usage
+       public function fire(TacGamedata $gamedata, FireOrder $fireOrder): void{ //note ammo usage
             parent::fire($gamedata, $fireOrder);
             $this->ammunition--;
             Manager::updateAmmoInfo($fireOrder->shooterid, $this->id, $gamedata->id, $this->firingMode, $this->ammunition, $gamedata->turn);
@@ -1685,7 +1685,7 @@ class NexusPlasmaChargeThrust extends Weapon {
 		}
 	}	
 	    
-        public function fire($gamedata, $fireOrder): void{
+        public function fire(TacGamedata $gamedata, FireOrder $fireOrder): void{
 		$currBoostlevel = $this->getBoostLevel($gamedata->turn);
             $this->setTimes();
                         
@@ -1796,7 +1796,7 @@ class NexusHeavyPlasmaCharge extends Torpedo{
 // Variable damage reduction with range from the Descari Plasma Bolter
 
 	//skip first 10 hexes when calculating the damage modifier
-	protected function getDamageMod($damage, ?BaseShip $shooter, $target, OffsetCoordinate|ShipSystem|null $pos, $gamedata)
+	protected function getDamageMod($damage, ?BaseShip $shooter, int|float|BaseShip|null $target, OffsetCoordinate|ShipSystem|null $pos, $gamedata)
 	{
 		parent::getDamageMod($damage, $shooter, $target, $pos, $gamedata);
 					if ($pos != null) {
@@ -2195,7 +2195,7 @@ class NexusChaffLauncherOrig extends Weapon{
 	}//endof function calculateHitBase
 	   
 	
-	public function fire($gamedata, $fireOrder): void
+	public function fire(TacGamedata $gamedata, FireOrder $fireOrder): void
 	{ //sadly here it really has to be completely redefined... or at least I see no option to avoid this
 		$this->changeFiringMode($fireOrder->firingMode);//changing firing mode may cause other changes, too!
 		$shooter = $gamedata->getShipById($fireOrder->shooterid);
@@ -2596,7 +2596,7 @@ class NexusShatterGunFtr extends Weapon{
             $this->data["Ammunition"] = $this->ammunition;
 		}
 		
-        public function setAmmo($firingMode, $amount): void{
+        public function setAmmo(int $firingMode, int $amount): void{
             $this->ammunition = $amount;
         }
 
@@ -2752,7 +2752,7 @@ class NexusShatterGunFtr extends Weapon{
             $this->data["Ammunition"] = $this->ammunition;
         }
 
-        public function setAmmo($firingMode, $amount): void{
+        public function setAmmo(int $firingMode, int $amount): void{
             $this->ammunition = $amount;
         }
 
@@ -3259,7 +3259,7 @@ class NexusAutocannonFtr extends Matter{
             $this->data["Ammunition"] = $this->ammunition;
         }
 
-        public function setAmmo($firingMode, $amount): void{
+        public function setAmmo(int $firingMode, int $amount): void{
             $this->ammunition = $amount;
         }
 
@@ -3337,7 +3337,7 @@ class NexusAutogun extends Matter{
             return $strippedSystem;
         }        
 
-        public function setAmmo($firingMode, $amount): void{
+        public function setAmmo(int $firingMode, int $amount): void{
             $this->ammunition = $amount;
         }
 
@@ -4032,7 +4032,7 @@ class NexusMinigunFtr extends Weapon{
             $this->data["Ammunition"] = $this->ammunition;
 		}
 		
-        public function setAmmo($firingMode, $amount): void{
+        public function setAmmo(int $firingMode, int $amount): void{
             $this->ammunition = $amount;
         }
 
@@ -4420,10 +4420,10 @@ class NexusSpiker extends Matter{
 		
         public function getDamage(?FireOrder $fireOrder): int{ return 8; }
 		
-        public function setAmmo($firingMode, $amount): void{
+        public function setAmmo(int $firingMode, int $amount): void{
             $this->ammunition = $amount;
         }
-       public function fire($gamedata, $fireOrder): void{ //note ammo usage
+       public function fire(TacGamedata $gamedata, FireOrder $fireOrder): void{ //note ammo usage
             parent::fire($gamedata, $fireOrder);
             $this->ammunition--;
             Manager::updateAmmoInfo($fireOrder->shooterid, $this->id, $gamedata->id, $this->firingMode, $this->ammunition, $gamedata->turn);
@@ -4615,10 +4615,10 @@ class NexusDualSlugCannon extends Matter{
             return $dmg;
        }
 
-        public function setAmmo($firingMode, $amount): void{
+        public function setAmmo(int $firingMode, int $amount): void{
             $this->ammunition = $amount;
         }
-       public function fire($gamedata, $fireOrder): void{ //note ammo usage
+       public function fire(TacGamedata $gamedata, FireOrder $fireOrder): void{ //note ammo usage
             parent::fire($gamedata, $fireOrder);
             $this->ammunition--;
             Manager::updateAmmoInfo($fireOrder->shooterid, $this->id, $gamedata->id, $this->firingMode, $this->ammunition, $gamedata->turn);
@@ -4677,10 +4677,10 @@ class NexusMicroCannon extends Matter{
             return $dmg;
        }
 
-        public function setAmmo($firingMode, $amount): void{
+        public function setAmmo(int $firingMode, int $amount): void{
             $this->ammunition = $amount;
         }
-       public function fire($gamedata, $fireOrder): void{ //note ammo usage
+       public function fire(TacGamedata $gamedata, FireOrder $fireOrder): void{ //note ammo usage
             parent::fire($gamedata, $fireOrder);
             $this->ammunition--;
             Manager::updateAmmoInfo($fireOrder->shooterid, $this->id, $gamedata->id, $this->firingMode, $this->ammunition, $gamedata->turn);
@@ -4958,12 +4958,12 @@ class NexusMatterGun extends Matter{
 
 
 
-        public function setAmmo($firingMode, $amount): void{
+        public function setAmmo(int $firingMode, int $amount): void{
             $this->ammunition = $amount;
         }
 
 
-       public function fire($gamedata, $fireOrder): void{ //note ammo usage
+       public function fire(TacGamedata $gamedata, FireOrder $fireOrder): void{ //note ammo usage
         	//debug::log("fire function");
             parent::fire($gamedata, $fireOrder);
             $this->ammunition--;
@@ -6160,7 +6160,7 @@ class NexusHeavyAssaultCannonBattery extends Weapon{
             $this->data["Ammunition"] = $this->ammunition;
 		}
 
-        public function setAmmo($firingMode, $amount): void{
+        public function setAmmo(int $firingMode, int $amount): void{
             $this->ammunition = $amount;
         }
 
@@ -6846,7 +6846,7 @@ class NexusChargedPlasmaGun extends Plasma{
 // Variable damage reduction with range from the Descari Plasma Bolter
 
 	//skip first 10 hexes when calculating the damage modifier
-	protected function getDamageMod($damage, ?BaseShip $shooter, $target, OffsetCoordinate|ShipSystem|null $pos, $gamedata)
+	protected function getDamageMod($damage, ?BaseShip $shooter, int|float|BaseShip|null $target, OffsetCoordinate|ShipSystem|null $pos, $gamedata)
 	{
 		parent::getDamageMod($damage, $shooter, $target, $pos, $gamedata);
 					if ($pos != null) {
@@ -6874,7 +6874,7 @@ class NexusChargedPlasmaGun extends Plasma{
             return $dmg;
         }
 
-		public function fire($gamedata, $fireOrder): void{
+		public function fire(TacGamedata $gamedata, FireOrder $fireOrder): void{
 			parent::fire($gamedata, $fireOrder);
 			$this->applyCooldown($gamedata);
 		}
@@ -7007,7 +7007,7 @@ class NexusHeavyChargedPlasmaGun extends Plasma{
 // Variable damage reduction with range from the Descari Plasma Bolter
 
 	//skip first 10 hexes when calculating the damage modifier
-	protected function getDamageMod($damage, ?BaseShip $shooter, $target, OffsetCoordinate|ShipSystem|null $pos, $gamedata)
+	protected function getDamageMod($damage, ?BaseShip $shooter, int|float|BaseShip|null $target, OffsetCoordinate|ShipSystem|null $pos, $gamedata)
 	{
 		parent::getDamageMod($damage, $shooter, $target, $pos, $gamedata);
 					if ($pos != null) {
@@ -7035,7 +7035,7 @@ class NexusHeavyChargedPlasmaGun extends Plasma{
             return $dmg;
         }
 
-		public function fire($gamedata, $fireOrder): void{
+		public function fire(TacGamedata $gamedata, FireOrder $fireOrder): void{
 			parent::fire($gamedata, $fireOrder);
 			$this->applyCooldown($gamedata);
 		}
@@ -8880,7 +8880,7 @@ class NexusLightRadCannon extends Weapon{
             $this->data["Ammunition"] = $this->ammunition;
         }
 
-        public function setAmmo($firingMode, $amount): void{
+        public function setAmmo(int $firingMode, int $amount): void{
             $this->ammunition = $amount;
         }
 
@@ -9123,7 +9123,7 @@ class BattleLaserFtr extends BattleLaser {
             $this->data["Ammunition"] = $this->ammunition;
         }
 
-        public function setAmmo($firingMode, $amount): void{
+        public function setAmmo(int $firingMode, int $amount): void{
             $this->ammunition = $amount;
         }
 

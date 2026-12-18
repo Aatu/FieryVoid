@@ -3364,7 +3364,7 @@ $newFireOrder->notes = "loc:" . ($orderLocation ?: 1);
 	}//endof getTerrainReturnHitLocation()
 
 
-//	public function fire($gamedata, $fireOrder){
+//	public function fire(TacGamedata $gamedata, FireOrder $fireOrder){
 		// If hit, firing unit itself suffers damage, too (based on ramming factor of target)!
 //		$this->gamedata = $gamedata;			
 	public function fire(TacGamedata $gamedata, FireOrder $fireOrder): void{
@@ -8248,7 +8248,7 @@ class ProximityLaserLauncher extends Weapon{
 			$fireOrder->updated = true;
 		}
 		
-	    public function fire($gamedata, $fireOrder)
+	    public function fire(TacGamedata $gamedata, FireOrder $fireOrder)
 	    { 
 	        $this->changeFiringMode($fireOrder->firingMode);//changing firing mode may cause other changes, too!
 	        $shooter = $gamedata->getShipById($fireOrder->shooterid);        
@@ -8357,7 +8357,7 @@ class ProximityLaserLauncher extends Weapon{
         }
 
 
-        public function setAmmo($firingMode, $amount){
+        public function setAmmo(int $firingMode, int $amount){
             $this->ammunition = $amount;
         }
 
@@ -8389,7 +8389,7 @@ class ProximityLaserLauncher extends Weapon{
 		}//endof calculateHitBase()
 
 		
-       public function fire($gamedata, $fireOrder){ //note ammo usage
+       public function fire(TacGamedata $gamedata, FireOrder $fireOrder){ //note ammo usage
             parent::fire($gamedata, $fireOrder);
             $this->ammunition--;
             Manager::updateAmmoInfo($fireOrder->shooterid, $this->id, $gamedata->id, $this->firingMode, $this->ammunition, $gamedata->turn);
@@ -8537,7 +8537,7 @@ class ProximityLaserLauncher extends Weapon{
         }
 		*/
 
-        public function setAmmo($firingMode, $amount): void{
+        public function setAmmo(int $firingMode, int $amount): void{
             $this->ammunition = $amount;
         }
 
@@ -9262,7 +9262,7 @@ class Marines extends Weapon implements SpecialAbility{
 	}
 	
 
-	public function setAmmo($firingMode, $amount): void{
+	public function setAmmo(int $firingMode, int $amount): void{
 		$this->ammunition = $amount;
 	}
 

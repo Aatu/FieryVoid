@@ -916,7 +916,7 @@ class LimpetBoreTorpedo extends Torpedo{
         }
         
 
-        public function setAmmo($firingMode, $amount): void{
+        public function setAmmo(int $firingMode, int $amount): void{
             $this->ammunition = $amount;
         }
         

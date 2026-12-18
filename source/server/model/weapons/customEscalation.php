@@ -839,10 +839,10 @@ class EWHeavyGatlingLaser extends Pulse{
             $this->data["Ammunition"] = $this->ammunition;
         }
 
-        public function setAmmo($firingMode, $amount): void{
+        public function setAmmo(int $firingMode, int $amount): void{
             $this->ammunition = $amount;
         }
-       public function fire($gamedata, $fireOrder): void{ //note ammo usage
+       public function fire(TacGamedata $gamedata, FireOrder $fireOrder): void{ //note ammo usage
             parent::fire($gamedata, $fireOrder);
             $this->ammunition--;
             Manager::updateAmmoInfo($fireOrder->shooterid, $this->id, $gamedata->id, $this->firingMode, $this->ammunition, $gamedata->turn);
@@ -1677,7 +1677,7 @@ class EWLightPlasmaMine extends MissileFB
             return $strippedSystem;
         }
 
-        public function setAmmo($firingMode, $amount): void{
+        public function setAmmo(int $firingMode, int $amount): void{
             $this->ammunition = $amount;
         }
         

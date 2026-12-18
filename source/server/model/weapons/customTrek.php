@@ -3055,7 +3055,7 @@ class CombatTransporter extends Weapon{
 	    $this->data["Ammunition"] = $this->ammunition;					
 	}
 
-       public function setAmmo($firingMode, $amount): void{
+       public function setAmmo(int $firingMode, int $amount): void{
             $this->ammunition = $amount;
         }
 
@@ -3171,7 +3171,7 @@ public function calculateHitBase($gamedata, $fireOrder): void
 	}//endof calculateHitBase
 */
 
-       public function fire($gamedata, $fireOrder): void{ //note ammo usage
+       public function fire(TacGamedata $gamedata, FireOrder $fireOrder): void{ //note ammo usage
             parent::fire($gamedata, $fireOrder);
 
 			if($fireOrder->rolled <= $fireOrder->needed){//Only reduce ammo if Marines successfully boarded enemy ship.

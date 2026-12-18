@@ -19108,7 +19108,7 @@ class AmmoMissileJ extends AmmoMissileTemplate{
 			$fireOrder->updated = true;			
 		}              
 
-    public function fire($gamedata, $fireOrder): void
+    public function fire(TacGamedata $gamedata, FireOrder $fireOrder): void
     {
 		    $shooter = $gamedata->getShipById($fireOrder->shooterid);        
 	        $rolled = Dice::d(100);
@@ -19256,7 +19256,7 @@ class AmmoMissileM extends AmmoMissileTemplate{
 			}
 	}//endof function beforeFiringOrderResolution   
 
-     public function fire($gamedata, $fireOrder): void 	//For Multiwarhead missiles
+     public function fire(TacGamedata $gamedata, FireOrder $fireOrder): void 	//For Multiwarhead missiles
     {
 
 	$validTarget = true; //unless we find a reason it's not
@@ -19504,7 +19504,7 @@ class AmmoMissileZ extends AmmoMissileTemplate{
 	}// end of function calculateHitBase  
 
 
-     public function fire($gamedata, $fireOrder): void 	//For Multiwarhead missiles
+     public function fire(TacGamedata $gamedata, FireOrder $fireOrder): void 	//For Multiwarhead missiles
     {
 
 		if($fireOrder->targetid == -1){

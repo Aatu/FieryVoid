@@ -54,7 +54,7 @@ class DualWeapon extends Weapon{
     
     // Never called if all is well
 /* should not be needed - base weapon is never actually fired for dual weapon!
-    public function fire($gamedata, $fireOrder){
+    public function fire(TacGamedata $gamedata, FireOrder $fireOrder){
         $firingMode = $fireOrder->firingMode;
         $this->weapons[$firingMode]->fire($gamedata, $fireOrder);
     }

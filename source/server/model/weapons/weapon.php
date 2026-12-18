@@ -3595,7 +3595,7 @@ full Advanced Armor effects (by rules) for reference:
     }
 
 	/*allow limited ammo */
-	public function setAmmo($firingMode, $amount){
+	public function setAmmo(int $firingMode, int $amount){
 		if (isset($this->ammunition)){
 			$this->ammunition = $amount;
 		}

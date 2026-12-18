@@ -88,6 +88,9 @@ const ST_SKIP = [
     '*::getdefensivehitchangemod' => [0, 1, 2, 3, 4], '*::getdefensivedamagemod' => [0, 1, 2, 3, 4], // hand batch 27: the callers'
         // declared types (BaseShip::getHitChanceMod / getDamageMod: BaseShip, BaseShip, ?OffsetCoordinate, int|float|null, ShipSystem;
         // Torpedo::applyPhasing passes an array|OffsetCoordinate $pos)
+    '*::setammo' => [0, 1], // hand batch 27: int, int (DB int columns via prepared statements, JSON ints; $amount is stored in the int $ammunition)
+    // hand batch 27: the 26 never-ran Weapon / AmmoMissileTemplate fire($gamedata, $fireOrder) overrides take TacGamedata, FireOrder
+    // like the 96 typed ones (Weapon::fire is reached only from the firing phase with the game and the order)
     'ammomagazine::$remainingammo' => true,
     'damageentry::$turn' => true, 'fireorder::$turn' => true, 'individualnote::$turn' => true, // batch 14: typed, ~200 int|string|null
                                                                                              // params reading ->turn read float

@@ -1030,7 +1030,7 @@ class PlasmaBlast extends Weapon{
 	}//endof function calculateHitBase
 	   
 	
-	public function fire($gamedata, $fireOrder): void
+	public function fire(TacGamedata $gamedata, FireOrder $fireOrder): void
 	{ //sadly here it really has to be completely redefined... or at least I see no option to avoid this
 		$this->changeFiringMode($fireOrder->firingMode);//changing firing mode may cause other changes, too!
 		$shooter = $gamedata->getShipById($fireOrder->shooterid);
@@ -1060,7 +1060,7 @@ class PlasmaBlast extends Weapon{
 
 //and now actual damage dealing - and we already know fighter is hit (fire()) doesn't pass anything else)
 //source hex will be taken from firing unit, damage will be individually rolled for each fighter hit
- public function AOEdamage($target, $shooter, $fireOrder, $gamedata): void
+ public function AOEdamage($target, ?BaseShip $shooter, FireOrder $fireOrder, TacGamedata $gamedata): void
     {
         if ($target->isDestroyed()) return; //no point allocating
             foreach ($target->systems as $fighter) {

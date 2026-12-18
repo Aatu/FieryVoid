@@ -89,7 +89,7 @@ class CustomLightMatterCannonF extends Matter {
             $strippedSystem->ammunition = $this->ammunition;           
             return $strippedSystem;
         }
-        public function setAmmo($firingMode, $amount): void{
+        public function setAmmo(int $firingMode, int $amount): void{
             $this->ammunition = $amount;
         }
         public function fire(TacGamedata $gamedata, FireOrder $fireOrder): void{ //note ammo usage
@@ -1966,7 +1966,7 @@ class CustomLightSMissileRack extends Weapon{
             $dmg = 12;
             return $dmg;
        }
-        public function setAmmo($firingMode, $amount): void{
+        public function setAmmo(int $firingMode, int $amount): void{
             $this->ammunition = $amount;
         }
        public function fire(TacGamedata $gamedata, FireOrder $fireOrder): void{ //note ammo usage
@@ -2767,7 +2767,7 @@ class GromeHvyRailgun extends Weapon{
 	}
 
 
-    public function fire($gamedata, $fireOrder): void
+    public function fire(TacGamedata $gamedata, FireOrder $fireOrder): void
     { 
     
     	switch($this->firingMode){
@@ -2821,7 +2821,7 @@ class GromeHvyRailgun extends Weapon{
     } //endof function fire	
 	
 
-	public function AOEdamage($target, $shooter, $fireOrder, $sourceHex, int $damage, $gamedata): void
+	public function AOEdamage($target, $shooter, FireOrder $fireOrder, $sourceHex, int $damage, $gamedata): void
 	{						
 		if ($target instanceOf FighterFlight) {
 			$firstFighter = $target->getSampleFighter(); //place effect on the first fighter, even if it's already destroyed - entire flight will be affected!
@@ -2832,7 +2832,7 @@ class GromeHvyRailgun extends Weapon{
 		}	
 	}		
 
-	public function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder): void{ 
+	public function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, FireOrder $fireOrder): void{ 
 
 		switch($this->firingMode){
 				
@@ -3487,7 +3487,7 @@ class HvyGraviticBolt extends Gravitic
 		}
 	}	
 	    
-        public function fire($gamedata, $fireOrder): void{
+        public function fire(TacGamedata $gamedata, FireOrder $fireOrder): void{
 		$currBoostlevel = $this->getBoostLevel($gamedata->turn);
             $this->setTimes();
                         

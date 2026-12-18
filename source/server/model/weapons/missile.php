@@ -117,7 +117,7 @@ class MissileLauncher extends Weapon{
     }
     
     
-    public function setAmmo($firingMode, $amount): void{
+    public function setAmmo(int $firingMode, int $amount): void{
         if(count($this->missileArray) > 0){
             $this->missileArray[$firingMode]->amount = $amount;
         }
