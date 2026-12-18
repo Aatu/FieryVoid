@@ -2,9 +2,9 @@
 
 class GameRules implements JsonSerializable{
 
-    private $rules = [];
+    private array $rules = [];
 
-    function __construct($rules) {
+    function __construct(string|array $rules) {
         
         $movementRules = $this->getSimultaneousMovementRules($rules);
         if ($movementRules !== null) {
@@ -77,7 +77,7 @@ class GameRules implements JsonSerializable{
         }
     }
 
-    private function getSimultaneousMovementRules($rules) {
+    private function getSimultaneousMovementRules(string|array $rules): ?SimultaneousMovementRule {
         if (isset($rules['initiativeCategories'])) {
             return new SimultaneousMovementRule((int)$rules['initiativeCategories']);
         }
@@ -85,7 +85,7 @@ class GameRules implements JsonSerializable{
         return null;
     }
 
-    private function getDesperateRules($rules) {
+    private function getDesperateRules(string|array $rules) {
         if (isset($rules['desperate'])) {
             return new DesperateRule((int)$rules['desperate']);
         }
@@ -93,7 +93,7 @@ class GameRules implements JsonSerializable{
         return null;
     }
 
-    private function getFriendlyFireRules($rules) {
+    private function getFriendlyFireRules(string|array $rules) {
         if (isset($rules['friendlyFire'])) {
             return new FriendlyFireRule();
         }
@@ -101,7 +101,7 @@ class GameRules implements JsonSerializable{
     }    
 
     //Never beside a Nebula: "minefields will not appear in that terrain" (KS 9.9) - see NebulaRule.
-    private function getAllowMinesRules($rules) {
+    private function getAllowMinesRules(string|array $rules): ?AllowMinesRule {
         if (isset($rules['allowMines']) && empty($rules['nebula'])) {
             return new AllowMinesRule();
         }
@@ -109,7 +109,7 @@ class GameRules implements JsonSerializable{
     }
 
     //The Nebula (NebulaRule): the whole map, so it is only on or off.
-    private function getNebulaRules($rules) {
+    private function getNebulaRules(string|array $rules) {
         if (!empty($rules['nebula'])) {
             return new NebulaRule();
         }
@@ -117,7 +117,7 @@ class GameRules implements JsonSerializable{
     }
 
     //The Electromagnetic Storm (EMStormRule, EM_STORM_PLAN.md): the whole map, so it is only on or off. Combines with anything.
-    private function getEMStormRules($rules) {
+    private function getEMStormRules(string|array $rules) {
         if (!empty($rules['emStorm'])) {
             return new EMStormRule();
         }
@@ -125,14 +125,14 @@ class GameRules implements JsonSerializable{
     }
 
     //One Gravity Well (GravityWellRule, GRAVITY_WELL_PLAN.md): absent unless its strength is 1..3.
-    private function getGravityWellRules($rules) {
+    private function getGravityWellRules(string|array $rules): ?GravityWellRule {
         if (!isset($rules['gravityWell'])) return null;
         $rule = new GravityWellRule($rules['gravityWell']);
         return $rule->isEmpty() ? null : $rule;
     }
 
     //Drifting asteroids / meteor swarms (TerrainDriftRule): absent unless at least one of the two kinds drifts.
-    private function getTerrainDriftRules($rules) {
+    private function getTerrainDriftRules(string|array $rules) {
         if (!isset($rules['terrainDrift'])) return null;
         $rule = new TerrainDriftRule($rules['terrainDrift']);
         return $rule->isEmpty() ? null : $rule;
@@ -160,14 +160,14 @@ class GameRules implements JsonSerializable{
        ⚠️ !empty, not isset, on fleetTest alone - it mirrors the client's `fleetTest === 1` test
        rather than getFleetTestRules' looser isset, so a hypothetical `fleetTest: 0` cannot turn
        reinforcements on in an ordinary game. */
-    private function getAllowReinforcementsRules($rules) {
+    private function getAllowReinforcementsRules(string|array $rules): ?AllowReinforcementsRule {
         if (isset($rules['allowReinforcements']) || !empty($rules['fleetTest'])) {
             return new AllowReinforcementsRule();
         }
         return null;
     }
 
-    private function getAsteroidsRules($rules) {
+    private function getAsteroidsRules(string|array $rules): ?AsteroidsRule {
         if (isset($rules['asteroids'])) {
             return new AsteroidsRule((int)$rules['asteroids']);
         }
@@ -175,14 +175,14 @@ class GameRules implements JsonSerializable{
         return null;
     }
 
-    private function getFleetTestRules($rules) {
+    private function getFleetTestRules(string|array $rules) {
         if (isset($rules['fleetTest'])) {
             return new FleetTestRule((int)$rules['fleetTest']);
         }
         return null;
     }
 
-    private function getLadderRules($rules) {
+    private function getLadderRules(string|array $rules) {
         if (isset($rules['ladder'])) {
             return new LadderRule((bool)$rules['ladder']);
         }
@@ -198,7 +198,7 @@ class GameRules implements JsonSerializable{
     }  
 */
 
-private function getMoonsRules($rules) {
+private function getMoonsRules(string|array $rules): ?MoonsRule {
     if (!isset($rules['moons'])) {
         return null;
     }
@@ -225,7 +225,7 @@ private function getMoonsRules($rules) {
 
     //Absent unless at least one count is above zero, so "no dust, no meteors" leaves the rules
     //blob exactly as it was before this rule existed.
-    private function getDustAndMeteorsRules($rules) {
+    private function getDustAndMeteorsRules(string|array $rules) {
         if (!isset($rules['dustAndMeteors'])) return null;
 
         $d = $rules['dustAndMeteors'];
@@ -240,7 +240,7 @@ private function getMoonsRules($rules) {
     }
 
     //The Dust Zone (DustZoneRule). Absent unless it covers something.
-    private function getDustZoneRules($rules) {
+    private function getDustZoneRules(string|array $rules): ?DustZoneRule {
         if (!isset($rules['dustZone'])) return null;
 
         $d = $rules['dustZone'];
@@ -255,7 +255,7 @@ private function getMoonsRules($rules) {
        A map template's dust hexes stop being Dust Field units and join the Dust Zone (user, 2026-11-05),
        so a game has one kind of dust and the client draws it as one mesh - and the 50% / 25% clump is
        grown on this map. Whatever hexes the client posted are replaced. */
-    public function finaliseDustZone($gamespace) {
+    public function finaliseDustZone($gamespace): void {
         $space = DustZoneRule::parseDustGamespace($gamespace);
 
         $layoutHexes = array();
@@ -276,14 +276,14 @@ private function getMoonsRules($rules) {
         if ($zone->isEmpty()) $this->removeRuleByName('dustZone');
     }
 
-    private function removeRuleByName($name) {
+    private function removeRuleByName($name): void {
         $this->rules = array_values(array_filter($this->rules, function ($rule) use ($name) {
             return $rule->getRuleName() != $name;
         }));
     }
 
     //A map template's pre-placed terrain. Absent unless at least one unit survives the checks.
-    private function getTerrainLayoutRules($rules) {
+    private function getTerrainLayoutRules(string|array $rules) {
         if (!isset($rules['terrainLayout'])) return null;
 
         $t = $rules['terrainLayout'];
@@ -305,7 +305,7 @@ private function getMoonsRules($rules) {
     }
 	
 	/*just information whether rule exists!*/
-	public function hasRuleName($name){
+	public function hasRuleName(string $name): bool{
         foreach ($this->rules as $rule) {
             if ($rule->getRuleName() == $name) {
                 return true;
@@ -314,7 +314,7 @@ private function getMoonsRules($rules) {
         return false;
 	}
 
-    public function getRuleByName($name) {
+    public function getRuleByName(string $name) {
         foreach ($this->rules as $rule) {
             if ($rule->getRuleName() == $name) {
                 return $rule; // Return the correct rule instance
@@ -324,7 +324,7 @@ private function getMoonsRules($rules) {
     }
     
 	/*information whether _method_ exists!*/
-    public function hasRule($name) {
+    public function hasRule(string $name): bool {
         foreach ($this->rules as $rule) {
             if (method_exists($rule, $name)) {
                 return true;
@@ -333,7 +333,7 @@ private function getMoonsRules($rules) {
         return false;
     }
 
-    public function callRule($name, $args) {
+    public function callRule(string $name, array|TacGamedata $args): bool|array|null {
         
         if (!is_array($args)) {
             $args = [$args];
@@ -348,7 +348,7 @@ private function getMoonsRules($rules) {
         return call_user_func_array(array($ruleObject, $name), $args);
     }
 
-    private function getRule($name) {
+    private function getRule(string $name): ?SimultaneousMovementRule {
         foreach ($this->rules as $rule) {
             if (method_exists($rule, $name)) {
                 return $rule;

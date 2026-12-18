@@ -2,7 +2,7 @@
 
 class AllowMinesRule implements JsonSerializable {
 
-    public function getRuleName() {
+    public function getRuleName(): string {
         return 'allowMines';
     }
 

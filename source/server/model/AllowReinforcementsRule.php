@@ -6,7 +6,7 @@
    AllowMinesRule, which this mirrors file for file. */
 class AllowReinforcementsRule implements JsonSerializable {
 
-    public function getRuleName() {
+    public function getRuleName(): string {
         return 'allowReinforcements';
     }
 

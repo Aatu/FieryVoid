@@ -13,18 +13,18 @@ class GravityWellRule implements JsonSerializable {
     //strength => the unit class carrying it (GRAVITY_WELL_PLAN.md R1: one class per strength)
     public static $classes = array(1 => 'GravityWell', 2 => 'GravityWell2', 3 => 'GravityWell3');
 
-    private $strength = 0;
+    private int $strength = 0;
 
-    function __construct($strength) {
+    function __construct(int $strength) {
         $strength = (int)$strength;
         $this->strength = isset(self::$classes[$strength]) ? $strength : 0;
     }
 
-    public function getRuleName() {
+    public function getRuleName(): string {
         return 'gravityWell';
     }
 
-    public function isEmpty() {
+    public function isEmpty(): bool {
         return $this->strength === 0;
     }
 

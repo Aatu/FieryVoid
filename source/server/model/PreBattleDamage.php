@@ -801,7 +801,7 @@ class PreBattleDamage
      * one sample fighter, so ordinals beyond 1 have nothing to land on. The client
      * renders flights from the payload itself against its synthetic fighter rows.
      */
-    public static function applyToShip($ship, $clean)
+    public static function applyToShip($ship, $clean): void
     {
         if (!$ship || empty($clean['sys'])) return;
 

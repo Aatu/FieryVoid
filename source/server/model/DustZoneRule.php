@@ -26,11 +26,11 @@ class DustZoneRule implements JsonSerializable {
     public static $coverages = array(100, 50, 25);
     public static $maxSpans = 4000;
 
-    private $coverage = 0;
-    private $spans = array();
+    private int $coverage = 0;
+    private array $spans = array();
     private $hexSet = null; //"q,r" => true, built from $spans on first ask
 
-    function __construct($coverage, $spans = null) {
+    function __construct(int $coverage, $spans = null) {
         $coverage = (int)$coverage;
         $this->coverage = in_array($coverage, self::$coverages, true) ? $coverage : 0;
         if ($this->coverage === 100 || !is_array($spans)) return;
@@ -47,11 +47,11 @@ class DustZoneRule implements JsonSerializable {
         }
     }
 
-    public function getRuleName() {
+    public function getRuleName(): string {
         return 'dustZone';
     }
 
-    public function isEmpty() {
+    public function isEmpty(): bool {
         return $this->coverage === 0 && count($this->spans) === 0;
     }
 
@@ -63,7 +63,7 @@ class DustZoneRule implements JsonSerializable {
         return $this->coverage === 100;
     }
 
-    public function isDustHex($q, $r) {
+    public function isDustHex(int $q, int $r): bool {
         if ($this->coverage === 100) return true;
 
         if ($this->hexSet === null) {
@@ -77,7 +77,7 @@ class DustZoneRule implements JsonSerializable {
 
     /* Creation only (GameRules::finaliseDustZone). Grows the 50% / 25% clump on this map and adds the
        map template's dust hexes ($extraHexes, [[q, r], ...]) to it. Full coverage needs no hexes. */
-    public function generateDustHexes($gamespace, $extraHexes = array()) {
+    public function generateDustHexes($gamespace, $extraHexes = array()): void {
         $this->hexSet = null;
         $this->spans = array();
         if ($this->coverage === 100) return;

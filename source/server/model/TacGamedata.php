@@ -107,19 +107,19 @@ class TacGamedata {
       order's weapon, so hideLaidMineLaunches walks this short list - empty in nearly every game -
       instead of every system of every ship. Private: stripForJson builds its own object, so it never
       reaches a payload.*/
-    private $mineLaunchOrders = array();
+    private array $mineLaunchOrders = array();
 
     public $id, $turn, $phase, $activeship, $name, $status, $points, $background, $creator, $gamespace, $description;
-    public $ships = array();
-    public $slots = array();
-    public $waiting = false;
-    public $changed = false;
-    public $getDistanceHex = false;
-    public $forPlayer;
-    public $ballistics = array();
-    public $waitingForThisPlayer = false;
-    public $rules;
-    public $blockedHexes;
+    public array $ships = array();
+    public array $slots = array();
+    public bool $waiting = false;
+    public bool $changed = false;
+    public bool $getDistanceHex = false;
+    public ?int $forPlayer = null;
+    public array $ballistics = array();
+    public bool $waitingForThisPlayer = false;
+    public ?GameRules $rules = null;
+    public ?array $blockedHexes = null;
     /* Walkers of Sigma-957 (WALKERS_OF_SIGMA_PLAN.md 3.4). Chromatic Pulse Driver shield
        adaptation, as { <teamId>: { <faction>: <points> } }, so the client's hit-chance preview
        agrees with the dice. Built in onConstructed() from CpdScanRegistry - which the ship load
@@ -153,7 +153,7 @@ class TacGamedata {
        ⚠️ A new gamedata-LEVEL field reaches the client ONLY if gamedata.js parseServerData()
        copies it BY NAME. Publishing it here is half the job; see arch_gamedata_named_key_copy,
        and section 3.4's record of the day the whole CPD client half was dead for that reason. */
-    public $edfHexes = null;
+    public ?array $edfHexes = null;
     /* Walkers of Sigma-957 (Stage 4c): WHICH unit projects the field over each hex - "q,r" =>
        array(shipId => team). The twin of $edfHexes above, built in the same loop, and the ONLY
        thing that can answer "who is draining this ship" once $edfHexes has collapsed its own
@@ -163,7 +163,7 @@ class TacGamedata {
        tells a viewer that SOME enemy field covers a hex, which is all the targeting penalty
        needs, while this names the hull - and a Walker sitting outside anybody's scanner range
        would be announced by its own field's footprint. EdfExposure is the only reader. */
-    public $edfSources = null;
+    public ?array $edfSources = null;
     /* Walkers of Sigma-957 (Stage 7): the hexes an Energy Draining NET contributes - its own hex
        plus every corridor and fill hex EdfNetLinks produced - as a flat list of {q, r}.
 
@@ -187,7 +187,7 @@ class TacGamedata {
        belongs in the same place, beside setEdfHexes()' isReinforcement() test.
        ⚠️ NULL, never array() (plan trap 9), and it needs its own named copy in gamedata.js
        parseServerData() like every other gamedata-level key (arch_gamedata_named_key_copy). */
-    public $edfNetHexes = null;
+    public ?array $edfNetHexes = null;
     /* Walkers of Sigma-957 (WALKERS_OF_SIGMA_PLAN.md 3.18, Stage 20) - Extra-Dimensional Jump Drive
        abductions, as { costs: { <unitId>: <power-turns> }, chains: { <targetId>: { total, cost, since } } }
        where `total` is in HALF power-turns. Built by EdjdAbduction::publish in onConstructed, and only
@@ -198,17 +198,17 @@ class TacGamedata {
        one masking judgement in `costs`.
        ⚠️ NULL, never array() (plan trap 9), and it needs its own named copy in gamedata.js
        parseServerData() like every other gamedata-level key (arch_gamedata_named_key_copy). */
-    public $abductions = null;
+    public ?array $abductions = null;
     /* Stage 20 - a Walker hull drive is in this game at all (hasAbductionCapableDrive). The gate
        Firing::fireWeapons asks before it touches EdjdAbduction, so no other game autoloads it. Server
        only: stripForJson builds its object by hand and never names this. */
-    public $abductionCapable = false;
-    public $isStealthPresent = false;
+    public bool $abductionCapable = false;
+    public bool $isStealthPresent = false;
 
-    public $areMinesPresent = false; //Marks that ENEMY mines are present.
+    public bool $areMinesPresent = false; //Marks that ENEMY mines are present.
     
     
-    function __construct($id, $turn, $phase, $activeship, $forPlayer, $name, $status, $points, $background, $creator, $description='', $gamespace = null, $rules = null){
+    function __construct(int|string $id, int|string $turn, int|string $phase, int|array $activeship, int $forPlayer, string $name, string $status, int|string $points, string $background, int|string $creator, string $description='', ?string $gamespace = null, string|array|null $rules = null){
         $this->setId($id);
         $this->setTurn($turn);
         $this->setPhase($phase);
@@ -230,7 +230,7 @@ class TacGamedata {
         self::$emStormPresent = $this->rules->hasRuleName('emStorm'); //likewise
     }
    
-    public function setPhase($phase)
+    public function setPhase(int|string $phase): void
     {
         self::$currentPhase = (int) $phase;
         $this->phase = (int) $phase;
@@ -246,31 +246,31 @@ class TacGamedata {
         }
     }
 
-    public function setTurn($turn)
+    public function setTurn(int|string $turn): void
     {
         self::$currentTurn = $turn;
         $this->turn = $turn;
     }
     
-    public function setActiveship($activeship)
+    public function setActiveship(int|array $activeship): void
     {
         $this->activeship = $activeship;
     }
     
-    public function setId($id)
+    public function setId(int|string $id): void
     {
         self::$currentGameID = $id;
         $this->id = $id;
     }
    
-    public function doSortShips()
+    public function doSortShips(): void
     {
         usort($this->ships, function ($a, $b) {
             return $this->sortShips($a, $b); // Call the instance method within the closure
         });
     }
    
-    public function stripForJson() {
+    public function stripForJson(): stdClass {
         $strippedGamedata = new stdClass();
 
         /* ⭐⭐ REINFORCEMENTS STAGE 9 - THE ARRIVAL INITIATIVE PENALTY, ATTACHED HERE AND NOWHERE
@@ -352,7 +352,7 @@ class TacGamedata {
         return $strippedGamedata;
     }
 
-    public function onConstructed(){
+    public function onConstructed(): void{
         self::$currentForPlayerTeam = $this->getPlayerTeam(); //viewer context (slots are loaded by now) - teammates see each other's hidden orders
         self::$currentGameFinished = $this->isGameOver(); //post-mortem discloses private logistics (ammo loads, hangar contents)
         $this->setChameleonTeamList();
@@ -482,7 +482,7 @@ class TacGamedata {
 
     /* Stage 20 - is there a Walker hull drive in this game? Ancient units only get the system walk, so
        every other ship in every other game costs two property reads. */
-    private function hasAbductionCapableDrive()
+    private function hasAbductionCapableDrive(): bool
     {
         foreach ($this->ships as $ship){
             if ($ship instanceof FighterFlight) continue;
@@ -505,7 +505,7 @@ class TacGamedata {
       answered "still projecting" on the first load of every request. Idempotent, and cheap enough
       (one pass over the slots) that markUnavailableSetMarkers keeps calling it rather than relying
       on the earlier call, since it is the one place that documents the whole marker set.*/
-    private function setChameleonTeamList()
+    private function setChameleonTeamList(): void
     {
         self::$chameleonAllTeams = array();
         foreach ($this->slots as $slot){
@@ -514,7 +514,7 @@ class TacGamedata {
         }
     }
 
-    public function markUnavailableSetMarkers()
+    public function markUnavailableSetMarkers(): void
     {
         self::$chameleonPresent = false; //before the phase guard: the static outlives a single load
         self::$chameleonSuitePresent = false;
@@ -573,11 +573,11 @@ class TacGamedata {
       Same pairing DiscordNotifier already uses to decide a game is over.
       NOT to be confused with isFinished() below, which asks a different question entirely - whether
       two hostile ships can still fight - and is a game-STATE test, not a status one.*/
-    public function isGameOver(){
+    public function isGameOver(): bool{
         return ($this->status === "FINISHED" || $this->status === "SURRENDERED");
     }
 
-    public function isFinished(){
+    public function isFinished(): bool{
         foreach ($this->slots as $slot)
         {
             //still ships coming in
@@ -626,12 +626,12 @@ class TacGamedata {
    
     }   
     
-    public function setShips($ships){
+    public function setShips(array $ships): void{
     
         $this->ships = $ships;
     }
     
-    public static function sortShips($a, $b){	    
+    public static function sortShips(BaseShip $a, BaseShip $b){	    
         if ($a->iniative > $b->iniative) return 1;
 
         if ($a->iniative < $b->iniative) return -1;
@@ -676,7 +676,7 @@ class TacGamedata {
     }
     
     
-    public function getNewFireOrders(){
+    public function getNewFireOrders(): array{
         $list = array();
         
         foreach ($this->ships as $ship){
@@ -691,7 +691,7 @@ class TacGamedata {
     
     }
     
-    public function getUpdatedFireOrders(){
+    public function getUpdatedFireOrders(): array{
         $list = array();
         
         foreach ($this->ships as $ship){
@@ -706,7 +706,7 @@ class TacGamedata {
     
     }
     
-    public function getUpdatedCriticals(){
+    public function getUpdatedCriticals(): array{
         $list = array();
         
         foreach ($this->ships as $ship){
@@ -732,7 +732,7 @@ class TacGamedata {
     
     }
     
-    public function getNewDamages(){
+    public function getNewDamages(): array{
         $list = array();
 
         foreach ($this->ships as $ship){
@@ -783,12 +783,12 @@ class TacGamedata {
 
 
 
-    public function addDamageEntry($damage){
+    public function addDamageEntry($damage): void{
         $ship = $this->getShipById($damage->shipid);
         $ship->addDamageEntry($damage);    
     }
     
-    public function getFirstShip(){
+    public function getFirstShip(): ?BaseShip{
         //isDestroyed() also covers Hangar Ops $removed flights — see BaseShip::isDestroyed
         foreach ($this->ships as $ship){
             if ($ship->isDestroyed()) continue;
@@ -817,7 +817,7 @@ class TacGamedata {
     
     
     
-    public function hasAlreadySubmitted($userid, $slotid = null){
+    public function hasAlreadySubmitted(int $userid, $slotid = null): bool{
         $slots = $this->getSlotsByPlayerId($userid, $slotid);
         
         foreach ($slots as $slot)
@@ -831,7 +831,7 @@ class TacGamedata {
     
     }
     
-    public function getSlotsByPlayerId($id, $slotid = null)
+    public function getSlotsByPlayerId(int $id, $slotid = null): array
     {
         $slots = array();
         foreach ($this->slots as $slot){
@@ -845,7 +845,7 @@ class TacGamedata {
         
     }
 
-	public function getSlotById($id) {
+	public function getSlotById(int $id): ?PlayerSlot {
         
 		foreach ($this->slots as $slot) {
 			if ($slot->slot == $id) return $slot;
@@ -854,12 +854,12 @@ class TacGamedata {
 		return null;
 	}    
     
-    private function setForPlayer($player){
+    private function setForPlayer(int $player): void{
         $this->forPlayer = $player;
         self::$currentForPlayer = $player;
     }
     
-    public function getActiveships() {
+    public function getActiveships(): array {
         if (is_array($this->activeship)) {
             $ships = [];
     
@@ -882,7 +882,7 @@ class TacGamedata {
     }
     
     //New check at end fo firing phase to see f we run Deployment Phase next turn as a Pre-Turn ORders phase for systems like Shading Field
-    public function checkDeploymentPhaseForPlayer($playerId){
+    public function checkDeploymentPhaseForPlayer(int $playerId): bool{
         foreach($this->ships as $ship){
             if(!$ship->canPreOrder) continue; //Can't pre-Order, filters out irreleveant ships and Terrain            
             if ($ship->userid != $playerId) continue; //Not players ship
@@ -916,13 +916,13 @@ class TacGamedata {
         return false;
     }
 
-    private $shipsById = array();
+    private array $shipsById = array();
 
     /**
      * @param $id
      * @return BaseShip|null
      */
-    public function getShipById($id){
+    public function getShipById(int $id): ?BaseShip{
         
         if (isset($this->shipsById[$id]))
             return $this->shipsById[$id];
@@ -937,7 +937,7 @@ class TacGamedata {
         return null;
     }
     
-    public function getShipsInDistance($pos, $dis = 0){
+    public function getShipsInDistance(BaseShip|OffsetCoordinate $pos, int $dis = 0): array{
 
         if ($pos instanceof BaseShip) {
             $pos = $pos->getHexPos();
@@ -1084,7 +1084,7 @@ class TacGamedata {
 
 
 
-    public function prepareForPlayer($all = false){
+    public function prepareForPlayer(bool $all = false): TacGamedata{
         $this->setWaiting();
         $this->calculateTurndelays();
         if (!$all) {
@@ -1139,7 +1139,7 @@ class TacGamedata {
         return $this;
     }
     
-    private function setPreTurnTasks(){
+    private function setPreTurnTasks(): void{
         foreach ($this->ships as $ship){
             foreach ($ship->systems as $system){
                 $system->beforeTurn($ship, $this->turn, $this->phase);
@@ -1171,7 +1171,7 @@ class TacGamedata {
       Behind the per-load $chameleonPresent gate, so a game without a disguised ship pays one
       boolean. isChameleonDisguisedFrom() carries every way a deception can end, including the
       own-team check, so there is no policy in here at all.*/
-    private function applyChameleonDisguise(){
+    private function applyChameleonDisguise(): void{
         if (!self::$chameleonPresent) return;
 
         //D15: once the game is over there is nothing left to protect and a post-mortem that still
@@ -1218,7 +1218,7 @@ class TacGamedata {
 
       Not gated on $chameleonPresent for the reset - the zeroing has to be unconditional or a slot
       could carry an adjustment from whatever the object held before. Only the sweep is gated.*/
-    private function setChameleonFleetValueAdjust(){
+    private function setChameleonFleetValueAdjust(): void{
         foreach ($this->slots as $slot) $slot->fleetValueAdjust = 0;
 
         if (!self::$chameleonPresent) return;
@@ -1274,7 +1274,7 @@ class TacGamedata {
       Runs from prepareForPlayer(), not deleteHiddenData(), for the same reason applyChameleonDisguise
       does: deleteHiddenData is skipped when $all is true, which is how a PAST turn is served, and
       replaying back over a disguised turn must not undress the ship.*/
-    private function maskChameleonFireOrders(){
+    private function maskChameleonFireOrders(): void{
         if (!self::$chameleonPresent) return;
 
         $disguisedIds = array();
@@ -1293,7 +1293,7 @@ class TacGamedata {
         }
     }
 
-    private function maskChameleonFireOrdersOn($unit, $disguisedIds){
+    private function maskChameleonFireOrdersOn($unit, $disguisedIds): void{
         foreach ($unit->systems as $system){
             foreach ($system->fireOrders as $fire){
                 $fire->chameleonFake = null; //transient resolution state, never serialised
@@ -1383,7 +1383,7 @@ class TacGamedata {
        slot's deployment-box centre when the game is created - so it simply sits where every other
        not-yet-placed enemy ship sits during Deployment and reveals nothing by reappearing. Runs
        from deleteHiddenData, so the history/replay path ($all) keeps the real docked state. */
-    private function hideDeploymentDocks(){
+    private function hideDeploymentDocks(): void{
         $dockedIds = array();
 
         foreach ($this->ships as $ship){
@@ -1458,7 +1458,7 @@ class TacGamedata {
        hideActiveShipMovement strips the order while its initiative bracket is still moving - is
        already gone from $carrier->movement by the time we look, so the flag inherits that masking
        for free rather than restating it. */
-    private function markJumpedDockedFlights(){
+    private function markJumpedDockedFlights(): void{
         foreach ($this->ships as $carrier){
             if ($carrier instanceof FighterFlight) continue;   //flights carry nothing themselves
 
@@ -1495,7 +1495,7 @@ class TacGamedata {
        hasJumpedToHyperspace MUST be paired with isDestroyed: JumpEngine::hasJumped only distinguishes
        "jumped" from "damage-killed" among units already out of play, so on a healthy hull with a jump
        engine it returns true on its own. The client twin of this pairing is in fleetList.js. */
-    private function hasLeftThroughVortex($ship){
+    private function hasLeftThroughVortex(BaseShip $ship): bool{
         /* ⚠️ ORDER MATTERS, AND THE REMOVAL IS THE AUTHORITY ONCE THERE IS ONE. The jump-out ORDER
            was the first test here until the Vortex Disruptor shipped (2026-08-29), and it has to
            give way to it: a unit killed by a collapsing jump point still carries the order it flew
@@ -1541,7 +1541,7 @@ class TacGamedata {
      * hyperspace now was readable in full from any earlier turn's replay. (applyChameleonDisguise,
      * which this comment used to cite as the precedent for skipping, deliberately runs on replays.)
      */
-    private function hideHyperspaceReinforcements($republish = true){
+    private function hideHyperspaceReinforcements(bool $republish = true): void{
 
         //Post-mortem discloses everything, exactly as ShipSystem's private-logistics masks do.
         //⚠️ NOT self::$chameleonDisclosed, which is FINISHED only and misses SURRENDERED - the
@@ -1656,7 +1656,7 @@ class TacGamedata {
        (alwaysDeploysTurnOne), and a reinforcement's arrival is decided by the jump point it rides,
        never by its slot - one that has already come through a jump point is on the board even if
        its slot's turn is still ahead. */
-    private function isAwaitingDelayedSlot($ship){
+    private function isAwaitingDelayedSlot(BaseShip $ship): bool{
         if ($ship->reinforcement) return false;
         if ($ship->alwaysDeploysTurnOne()) return false;
         $slot = $this->getSlotById($ship->slot);
@@ -1677,7 +1677,7 @@ class TacGamedata {
          - no docked or destroyed unit, no mid-game spawn, and nothing without a deploy row - a
            flight queued for a deploy-start dock goes into a bay, not onto the board.
        Each hex ONCE: a duplicate would tell the viewer how many units share it. */
-    private function republishJumpPointHexes($ship){
+    private function republishJumpPointHexes($ship): void{
         if ((int)$this->phase === -1) return;
         $slot = $this->getSlotById($ship->slot);
         if ($slot === null || (int)$slot->depavailable !== (int)$this->turn + 1) return;
@@ -1718,7 +1718,7 @@ class TacGamedata {
      * the player aimed. That is the point: both sides get to see it and react to it for the whole
      * of the formation turn. Nothing here had to change for it; the timing did.
      */
-    private function republishFormingExits($ship)
+    private function republishFormingExits(BaseShip $ship): void
     {
         if ((int)$this->phase === 1) return;   //secret while Initial Orders are open
         if (!isset($this->slots[$ship->slot])) return;
@@ -1754,7 +1754,7 @@ class TacGamedata {
         }
     }
 
-    private function deleteHiddenData(){
+    private function deleteHiddenData(): void{
 
         //REINFORCEMENTS_PLAN.md §3.6 - FIRST, so every mask below walks the shortened list.
         $this->hideHyperspaceReinforcements();
@@ -1846,7 +1846,7 @@ class TacGamedata {
         $this->hideStealthShipMovement(); //Send empty arrays if current player's team can't see the ship.
     }
 
-    private function hideSystemFireOrders($ship){
+    private function hideSystemFireOrders(BaseShip|ShipSystem $ship): void{
         $playerTeam = $this->getPlayerTeam();
         // Fighter objects (individual fighters within a FighterFlight) have no userid/team; look up the parent flight
         if ($ship instanceof Fighter) {
@@ -2046,7 +2046,7 @@ class TacGamedata {
         }
     }
 
-    private function hideActiveShipMovement() {
+    private function hideActiveShipMovement(): void {
         $activeShips = $this->getActiveships();
         if (count($activeShips) === 0) {
             return;
@@ -2145,7 +2145,7 @@ class TacGamedata {
     already rotated (facing feeds arcs and hit modifiers), so strip enemy pivot rows declared this
     turn while the Firing phase is still open. Once firing resolves the turn advances and the rows
     are public history - the next-turn replay animates them normally.*/
-    private function hideEnemyCombatPivots() {
+    private function hideEnemyCombatPivots(): void {
         $playerTeam = $this->getPlayerTeam();
 
         foreach ($this->ships as $ship) {
@@ -2184,7 +2184,7 @@ class TacGamedata {
        BallisticIconContainer), so the client already draws nothing for what this blanks; "null" is the
        hidetarget convention every reader already accepts. Owner and teammates keep the real hex.
        Walks only $mineLaunchOrders, gathered by onConstructed's existing fire-order loop. */
-    private function hideLaidMineLaunches() {
+    private function hideLaidMineLaunches(): void {
         if (empty($this->mineLaunchOrders)) return; //no mine launcher fired in the loaded turn
 
         $playerTeam = $this->getPlayerTeam();
@@ -2208,7 +2208,7 @@ class TacGamedata {
     }
 
     //$minesOnly: the replay of a past turn masks mines and nothing else - see prepareForPlayer.
-    private function hideStealthShipMovement($minesOnly = false) {
+    private function hideStealthShipMovement(bool $minesOnly = false): void {
         $playerTeam = $this->getPlayerTeam();
 
         foreach ($this->ships as $ship) {
@@ -2280,7 +2280,7 @@ class TacGamedata {
         }
     }
     
-    private function calculateTurndelays(){
+    private function calculateTurndelays(): void{
     
         foreach ($this->ships as $ship){
             $ship->currentturndelay = Movement::getTurnDelay($ship);
@@ -2315,7 +2315,7 @@ class TacGamedata {
 */
 
 // This helped when a player controlled multiple slots.
-private function setWaiting() {
+private function setWaiting(): void {
     $slots = $this->getSlotsByPlayerId($this->forPlayer);
 
     if (empty($slots)) {
@@ -2352,7 +2352,7 @@ private function setWaiting() {
 }
 
 
-    private function getIsWaitingForThisPlayer(){
+    private function getIsWaitingForThisPlayer(): bool{
         $slots = $this->getSlotsByPlayerId($this->forPlayer);
 
         if (count($this->getMyActiveShips()) > 0) {
@@ -2377,7 +2377,7 @@ private function setWaiting() {
         return false;
     }
 
-    public function getMyActiveShips() {
+    public function getMyActiveShips(): array {
         $forPlayer = $this->forPlayer;
         return array_filter($this->getActiveships(), function($ship) use ($forPlayer) {
             return $ship->userid == $forPlayer;
@@ -2408,7 +2408,7 @@ private function setWaiting() {
     */
 
 	/*check whether indicated ship belongs to this game - as it may happen that it does not!*/
-	public function shipBelongs($shipToCheck){
+	public function shipBelongs(BaseShip $shipToCheck){
 		foreach($this->ships as $shp){
 			if ($shp===$shipToCheck){ //yes!
 				return true;
@@ -2453,7 +2453,7 @@ private function setWaiting() {
     } //endof function getBlockedHexes
 
 
-    public function setBlockedHexes() {
+    public function setBlockedHexes(): void {
         $blockedHexes = [];
 
         try {
@@ -2531,7 +2531,7 @@ if ($ship->Enormous && !($ship instanceof spawnMeteoroid) && !($ship instanceof 
      * ⚠️ The result is NULL, never array(), when nothing projects: an empty PHP array encodes as
      * JSON `[]` and the client indexes this like an object (plan trap 9).
      */
-    public function setEdfHexes() {
+    public function setEdfHexes(): void {
         $this->edfHexes = null;
         $this->edfSources = null;
         $this->edfNetHexes = null;
@@ -2661,7 +2661,7 @@ if ($ship->Enormous && !($ship instanceof spawnMeteoroid) && !($ship instanceof 
        $edfSources records the same hex the other way round - shipId => team - so the drain
        resolver can name the hull doing the draining. Two flat maps rather than one nested one
        because only the first is published. */
-    private static function addEdfHex(&$edfHexes, &$edfSources, $q, $r, $team, $shipId){
+    private static function addEdfHex(&$edfHexes, &$edfSources, int $q, int $r, int $team, int $shipId): void{
         $key = $q . ',' . $r;
         if (!isset($edfHexes[$key])) $edfHexes[$key] = array('teams' => array());
         $edfHexes[$key]['teams'][$team] = 1;
@@ -2700,7 +2700,7 @@ if ($ship->Enormous && !($ship instanceof spawnMeteoroid) && !($ship instanceof 
      * Criticals::setCriticals is gated on that static, so a game whose ONLY field is a probe that
      * just landed would otherwise never resolve one.
      */
-    public function registerEdfField($pos, $radius, $team, $sourceShipId)
+    public function registerEdfField(OffsetCoordinate $pos, int $radius, int $team, int $sourceShipId): void
     {
         if (!$pos || $team === null) return;
 
@@ -2729,7 +2729,7 @@ if ($ship->Enormous && !($ship instanceof spawnMeteoroid) && !($ship instanceof 
        victim's own fleet, which is the case EdfExposure::resolve already skips).
        ⚠️ Deliberately answers with ONE ship even where three fields overlap: "additional fields
        do not provide cumulative modifiers", so the drain has exactly one author. */
-    public function getEdfSourceShip($pos, $victim){
+    public function getEdfSourceShip(OffsetCoordinate $pos, BaseShip $victim): ?BaseShip{
         if (empty($this->edfSources) || !$pos) return null;
 
         $key = $pos->q . ',' . $pos->r;
@@ -2768,7 +2768,7 @@ if ($ship->Enormous && !($ship instanceof spawnMeteoroid) && !($ship instanceof 
      * ⚠️ Gated by the caller on self::$edfPresent. The empty test here is a second line of
      * defence, not the gate.
      */
-    public function getEdfPenaltyHexes($fromPos, $toPos, $shooterTeam) {
+    public function getEdfPenaltyHexes(OffsetCoordinate $fromPos, OffsetCoordinate $toPos, int $shooterTeam): int {
         if (empty($this->edfHexes)) return 0;
         if ($fromPos === null || $toPos === null) return 0;
 
@@ -2797,7 +2797,7 @@ if ($ship->Enormous && !($ship instanceof spawnMeteoroid) && !($ship instanceof 
          - proximity weapons landing in a field hex lose their blast radius.
        The rules stress that both apply to advanced-race weapons as well, i.e. no exemptions.
        Callers gate on TacGamedata::$edfPresent; the empty test here is a second line of defence. */
-    public function isHexInEdfField($pos) {
+    public function isHexInEdfField(OffsetCoordinate $pos): bool {
         if (empty($this->edfHexes)) return false;
         if ($pos === null) return false;
         return isset($this->edfHexes[$pos->q . ',' . $pos->r]);
@@ -2823,7 +2823,7 @@ if ($ship->Enormous && !($ship instanceof spawnMeteoroid) && !($ship instanceof 
     } //endof function enormousHexes    
            
 
-    public function getMinTurnDeployedSlot($slotid, $depavailable) {
+    public function getMinTurnDeployedSlot(int $slotid, int $depavailable): int {
         //Check for any bases/OSATs/Terrain, these will mean players still needs to Deploy even if slot->depavailable is set for a higher turn.        
         foreach ($this->ships as $ship) {
             if ($ship->slot != $slotid) {
@@ -2922,7 +2922,7 @@ if ($ship->Enormous && !($ship instanceof spawnMeteoroid) && !($ship instanceof 
        Cheapest tests first - it runs in FireGamePhase's slot loop every turn - and getSystemByName, never
        getHyachSpecialists(), which reads a property only Hyach hulls declare. Asked of $servergamedata, whose
        arrival turns stampExitManifests has just written. */
-    public function hasArrivingSpecialistChoices($slotid, $turn) {
+    public function hasArrivingSpecialistChoices(int $slotid, int $turn): bool {
         foreach ($this->ships as $ship) {
             if ($ship->slot != $slotid) continue;
             if (!$ship->reinforcement) continue;
