@@ -1,7 +1,7 @@
 <?php
 class HyperionIota extends BaseShip{
     /*ship designed by Richard Bax, brought to FV as a tournament prize*/
-    function __construct($id, $userid, $name,  $slot){
+    function __construct(int $id, int $userid, string $name,  int $slot){
         parent::__construct($id, $userid, $name,  $slot);
         
 	$this->pointCost = 725;

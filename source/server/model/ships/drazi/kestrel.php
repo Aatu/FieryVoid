@@ -2,7 +2,7 @@
 class Kestrel extends MediumShip{
     /*Kestrel Corvette Leader is Rare variant of Kestrel Corvette*/
     /*present on Drazi Raider list as Throkan Corvette*/
-    function __construct($id, $userid, $name,  $slot){
+    function __construct(int $id, int $userid, string $name,  int $slot){
         parent::__construct($id, $userid, $name,  $slot);
         
 		$this->pointCost = 390;

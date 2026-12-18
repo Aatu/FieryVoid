@@ -2,7 +2,7 @@
 class LiberatorPlasma extends LCV{
 	/*Deneth Liberator LCV, from Raiders-2*/ 
 
-    function __construct($id, $userid, $name,  $slot){
+    function __construct(int $id, int $userid, string $name,  int $slot){
         parent::__construct($id, $userid, $name,  $slot);
         
 	$this->pointCost = 195;

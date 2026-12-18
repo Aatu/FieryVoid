@@ -2,7 +2,7 @@
 class HermesOldFastAlpha extends HeavyCombatVessel{
 	//Richard Bax design - its presence explains A LOT of strange things about Hermes Priority Transport!
     
-    function __construct($id, $userid, $name,  $slot){
+    function __construct(int $id, int $userid, string $name,  int $slot){
         parent::__construct($id, $userid, $name,  $slot);
         
         $this->pointCost = 340;
