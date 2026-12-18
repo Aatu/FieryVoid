@@ -500,4 +500,4 @@ Where the value comes from, as far as the callers show; not fixed. The int|strin
   and `$output` (Enhancements.php:3185) unchanged.
 - Smoke round (48 games, 992000+): 1 typing error, not from the rename: BaseShip::doGetHitSectionPos($pos) `array` got an
   OffsetCoordinate (an AoE shot at a flight: AoE::AOEdamage -> Fighter::getArmourBase). Now `array|OffsetCoordinate`
-  (as getBearingOnPos, which it passes it to) and on ST_SKIP.
+  (as getBearingOnPos, which it passes it to) and on ST_SKIP. Second round (48 games, 992048+): 0 errors.
