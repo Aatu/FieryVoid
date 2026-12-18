@@ -18,9 +18,14 @@
  *     void when no declaration in the subtree returns a value;
  *   - properties: every redeclaration in the hierarchy gets the same type; all must be observed and edited in the
  *     same run; a declaration without a default gets `= null` and a nullable type (same value as before);
- *   - by-reference and variadic parameters, defaults that are not literals, and members already typed are left alone.
+ *   - by-reference and variadic parameters, defaults that are not literals, and members already typed are left alone;
+ *   - policy (2026-12-18): no non-void type is written without runtime evidence for that declaration (a wrong
+ *     return or class type still throws in coercive mode on an untested path). void is the one exception: it is
+ *     decided from the code across the whole override subtree. --check --unevidenced lists written non-void types
+ *     with no evidence; with --strip they are removed (with their family), except returns the code alone proves
+ *     (every return a literal, cast, arithmetic, comparison, `new X` or `$this` the type takes).
  *
- *   php apply.php <repo root> <types.json> --check [--strip] <file or dir> ...
+ *   php apply.php <repo root> <types.json> --check [--unevidenced] [--strip] <file or dir> ...
  *
  * Checks the native types the conversion wrote (those not in tools/strict-types/base, see base.sh) against the
  * evidence: a type contradicts it when an observed kind is not literally one of its members (a numeric string for
@@ -38,12 +43,13 @@ use PhpParser\Node\Stmt;
 $args = array_slice($argv, 1);
 $repo = realpath(array_shift($args));
 $db = json_decode(file_get_contents(array_shift($args)), true);
-$dry = false; $reportFile = null; $targets = []; $check = false; $strip = false;
+$dry = false; $reportFile = null; $targets = []; $check = false; $strip = false; $unevidenced = false;
 for ($i = 0; $i < count($args); $i++) {
     if ($args[$i] === '--dry') $dry = true;
     elseif ($args[$i] === '--report') $reportFile = $args[++$i];
     elseif ($args[$i] === '--check') $check = true;
     elseif ($args[$i] === '--strip') $strip = true;
+    elseif ($args[$i] === '--unevidenced') $unevidenced = true;
     else {
         $t = realpath($args[$i]);
         if ($t === false) { fwrite(STDERR, "no such file or directory: {$args[$i]}\n"); exit(2); } // false would match every file

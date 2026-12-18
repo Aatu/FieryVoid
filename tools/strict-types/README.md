@@ -36,11 +36,17 @@ of the hierarchy, with a default (a missing one becomes an explicit `= null`); d
 ## Check the types already written
 
     docker exec -w /usr/src/current fieryvoid-php-1 php -d memory_limit=-1 tools/strict-types/apply.php . /tmp/fvtypes/types.json \
-        --check [--strip] source/server
+        --check [--unevidenced] [--strip] source/server
 
 Lists every type the conversion wrote that fresh evidence contradicts (an observed kind not literally in the type).
 `--strip` removes those, with all conversion-written types of the same method or property across its class hierarchy;
 then a normal apply run on the files writes them again from the evidence. Do this after every re-collect.
+
+Policy: no written non-void type without evidence. `--check --unevidenced` also lists the conversion-written
+non-void types with no evidence (void is decided from the code over the override subtree and stays); with `--strip`
+they are removed with their method's or property's family, except return types the code alone proves (every
+`return` a literal, cast, arithmetic, comparison, `new X` or `$this` that the type takes). Re-apply afterwards.
+The applier itself never writes a non-void type without evidence for that declaration.
 
 Then: `php -l` the files, run the three suites, the static ship generation, and commit only when all are green. A
 TypeError there means the evidence missed a path: record a game that reaches it, or leave the member untyped.

@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 class SystemData
 {
-    private static array $allData = Array();
+    private static $allData = Array();
     private static $currentTurn = null;
     private static $currentGameId = null;
 

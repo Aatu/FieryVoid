@@ -48,6 +48,28 @@ foreach ($files as $file => [$src, $tokens]) {
     }
 }
 
+/** True when the code alone proves a written return type of Class::method: the body always ends in a return, and
+    every return's value is a literal, a cast, arithmetic, a comparison, `new X` or `$this` whose kind the type takes. */
+function stProvenReturn(array $classes, string $class, string $method, string $type): bool
+{
+    $c = $classes[strtolower($class)] ?? null;
+    $m = $c['methods'][strtolower($method)][0] ?? null;
+    if ($m === null || $m->stmts === null) return false;
+    $rets = stOwnReturns($m, $hasYield);
+    if ($hasYield || !$rets || !terminates($m->stmts)) return false;
+    foreach ($rets as $r) {
+        if ($r->expr === null) return false;
+        if ($r->expr instanceof PhpParser\Node\Expr\New_ && $r->expr->class instanceof PhpParser\Node\Name) $kinds = [$r->expr->class->toString()];
+        elseif ($r->expr instanceof PhpParser\Node\Expr\Variable && $r->expr->name === 'this') $kinds = [$c['name']];
+        else $kinds = exprKinds($r->expr);
+        if (!$kinds) return false;
+        foreach ($kinds as $k) if (!stAccepts($classes, $type, $k)) return false;
+    }
+    return true;
+}
+
+$unev = $unevidenced ?? false;
+$unevLines = []; $proven = []; $unevByFile = [];
 $bad = [];        // "lc::mlc" or "lc::$prop" => true
 $lines = []; $judged = 0; $noEv = 0;
 foreach ($written as $file => $ids) {
@@ -64,7 +86,16 @@ foreach ($written as $file => $ids) {
             $what = ($mm[3] === 'r' ? 'return ' : 'param  ') . $id;
             $fam = strtolower($mm[1]) . '::' . strtolower($mm[2]);
         }
-        if (!$kinds) { $noEv++; continue; }
+        if (!$kinds) {
+            $noEv++;
+            $bare = trim(ltrim(trim($type), ':'));
+            if ($unev && $bare !== 'void') {
+                $proof = $mm[3] === 'r' && !str_contains($id, '::$') ? stProvenReturn($classes, $mm[1], $mm[2], $type) : false;
+                if ($proof) { $proven[] = sprintf("%-70s %-28s proven by code", "return $id", $bare); }
+                else { $unevLines[] = sprintf("%-70s %s", $what, $bare); $bad[$fam] = true; $unevByFile[substr($file, strlen($repo) + 1)] = ($unevByFile[substr($file, strlen($repo) + 1)] ?? 0) + 1; }
+            }
+            continue;
+        }
         $judged++;
         $wrong = array_values(array_filter(array_keys($kinds), fn($k) => !stAccepts($classes, $type, $k)));
         if (!$wrong) continue;
@@ -74,6 +105,17 @@ foreach ($written as $file => $ids) {
 }
 sort($lines);
 echo implode("\n", $lines), ($lines ? "\n" : '');
+if ($unev) {
+    sort($unevLines); sort($proven);
+    echo "-- non-void types without evidence (removed with --strip, with their method's or property's family):\n";
+    echo implode("\n", $unevLines), ($unevLines ? "\n" : '');
+    echo "-- non-void types without evidence that the code proves (kept unless their family is stripped):\n";
+    echo implode("\n", $proven), ($proven ? "\n" : '');
+    ksort($unevByFile);
+    echo "-- by file:\n";
+    foreach ($unevByFile as $f => $n) echo "  $n  $f\n";
+    printf("%d non-void types without evidence, %d of them proven by code\n", count($unevLines) + count($proven), count($proven));
+}
 printf("%d conversion-written types in the targets checked against evidence, %d contradicted, %d without evidence\n",
     $judged, count($lines), $noEv);
 if (!$strip || !$bad) return;

@@ -69,7 +69,7 @@ class CubeCoordinate
         }
     }
 
-    public function getNeighbours(): array {
+    public function getNeighbours(){
         $neighbours = [];
         foreach (self::NEIGHBOURS as $neighbor) { //(a cube's neighbours do not depend on row parity - one table)
             $neighbours[] = $this->add(new CubeCoordinate($neighbor));
@@ -91,7 +91,7 @@ class CubeCoordinate
         return new CubeCoordinate($this->x - $cube->x, $this->y - $cube->y, $this->z - $cube->z);
     }
 
-    public function scale(int|float $scale): CubeCoordinate
+    public function scale($scale)
     {
         return new CubeCoordinate($this->x * $scale, $this->x * $scale, $this->x * $scale);
     }
@@ -112,7 +112,7 @@ class CubeCoordinate
             $this->z === $cube->z;
     }
 
-    public function getFacing(CubeCoordinate $cube): int
+    public function getFacing(CubeCoordinate $cube)
     {
         $delta = $cube->subtract($this);
 

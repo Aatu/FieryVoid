@@ -115,6 +115,26 @@ Progress is counted by `php scripts/untyped-count.php` (add `--files` for a per-
   re-collect: 0 contradicted. Most `void` there comes from the code shape alone (no `return expr;` in the method
   or any override), not from evidence: 326 written types in all have no evidence yet.
 
+## Batch 5: red flight tests fixed; no written non-void type without evidence
+
+- The fighter-flight firing pass (6bb200909) showed `EdfExposure::accumulate($system)` receiving null (Lightning
+  Array and Medium Lightning Array at a flight: the flight has no Engine/CnC/... to look up). Re-collected,
+  `--check --strip` and re-applied: `?ShipSystem`. Also `getBlanketDEW` `$turn` int|string and
+  `getSystemProtectingFromDamage` `$damageWasDealt` int|bool.
+- Policy (user, 2026-12-18): a written non-void type without runtime evidence is removed unless the code alone
+  proves it; void (decided from the code over the override subtree) stays. `apply.php --check --unevidenced
+  --strip` does it. 34 such types were left (the batch 1 docblock returns had mostly been re-derived from evidence
+  by batch 3); 11 are proven by the code (all returns literal / comparison / `new X`) and stay. Removed 23, plus 1
+  proven return (CubeCoordinate::scale, stripped with its family since its parameter had no evidence):
+  - ShipClasses.php 18: returns of buildChameleonPhantom, calculateCombatValueOld, chameleonWeaponTierMatches,
+    getChameleonArmingMirror, getChameleonBlueprint, getChameleonMaskedName, getChameleonSensors, getChameleonSheet,
+    getChameleonWeaponMap, getHitSystemByDice, getHitSystemPos, getLuckyArms, getProfileCoatingReduction,
+    getUndamagedSameSystem, isChameleonDisguised, isTargetableBy, stripForJsonDisguised, StarBase::getMainReactor.
+  - CubeCoordinate.php 3 (+1): scale `$scale` (and its proven return), getFacing, getNeighbours.
+  - OffsetCoordinate.php 1: getNeighbours. SystemData.php 1: static `$allData` (statics are not recorded).
+  - Kept as proven: chameleonArcCovers, claimSystemEnhancementMount, getCrewQuality, getProfileCoatingFacing,
+    isBulkBought, isDestroyedByDamage, isHull, replaceEnhancementSystem, CubeCoordinate equals, subtract.
+
 ## int|string members (numeric strings next to ints), for an (int) at the source before Phase B
 
 Where the value comes from, as far as the callers show; not fixed. The int|string type keeps each value as it is.

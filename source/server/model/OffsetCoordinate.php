@@ -46,7 +46,7 @@ class OffsetCoordinate
         
     }
 
-    public function getNeighbours(): array {
+    public function getNeighbours(){
         $neighbours = [];
         foreach (self::NEIGHBOURS[$this->r & 1] as $neighbor) {
             $neighbours[] = $this->add(new OffsetCoordinate($neighbor));

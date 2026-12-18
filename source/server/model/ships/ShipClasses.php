@@ -817,7 +817,7 @@ class BaseShip {
 	  -- no Sensors: cut value in half (this means offensive fire is mostly ineffective (except point blank and ballistics), and ship is very easy target)
 	  -- no C&C: reduce value to 0 (cannot contribute to current game at all)
 	*/
-	public function calculateCombatValueOld(): int|float {
+	public function calculateCombatValueOld(){
 				$effectiveValue = 100;
 		
 		//destroyed ship gets no value
@@ -1157,7 +1157,7 @@ class BaseShip {
 	  The one thing neither sheet states for itself is weapon arming - see
 	  armChameleonSimulacrumWeapons(), which is D11 brought forward because a sheet nobody has
 	  calculated loading for reads as literally null rather than as a plausible default.*/
-	public function stripForJsonDisguised(): stdClass {
+	public function stripForJsonDisguised(){
 		$blueprint = $this->getChameleonBlueprint();
 		if ($blueprint === null){
 			//Unresolvable simulacrum: tell the truth rather than invent something. Clearing the
@@ -1345,7 +1345,7 @@ class BaseShip {
 	  wrote, including their numbering: "Dargan Strike Cruiser #2" -> "Demos Heavy Warship #2", while
 	  "Lord Kiro's Revenge" is passed through untouched. shipClass is tried before phpclass because
 	  it is the longer, more specific string and consumes the shorter one.*/
-	private function getChameleonMaskedName($blueprint): string{
+	private function getChameleonMaskedName($blueprint){
 		$name = $this->name;
 		if ($name === null || $name === '') return $name;
 
@@ -1454,7 +1454,7 @@ class BaseShip {
 	  shot. Smaller than the two tells already accepted (D13 initiative, D3c no phantom criticals).
 
 	  Returns simulacrum weapon id => the real Weapon object it mirrors, same-class matches only.*/
-	private function getChameleonArmingMirror(): array
+	private function getChameleonArmingMirror()
 	{
 		$mirror = array();
 		$map = $this->getChameleonWeaponMap();
@@ -2025,7 +2025,7 @@ class BaseShip {
 	}
 
 	//Stage 37: the Lucky Captain's armed Firing-phase feats (OffLuck notes, or one armed in this request)
-	public function getLuckyArms(): array{
+	public function getLuckyArms(){
 		return $this->luckyArms;
 	}
 
@@ -2162,7 +2162,7 @@ class BaseShip {
 
 	/*Is this ship actually projecting a simulacrum right now? A Chameleon ship left on the default "None"
 	  disguise is an ordinary ELINT ship and must stay on the common path - hence the disguise-class test.*/
-	public function isChameleonDisguised(): bool
+	public function isChameleonDisguised()
 	{
 		if (empty($this->chameleonDisguiseClass)) return false;
 		return $this->hasChameleonSensors();
@@ -2170,7 +2170,7 @@ class BaseShip {
 
 	/*The Chameleon suite itself, or null. Uses the special-ability index rather than a system scan,
 	  so it costs a hash lookup on the ships that have one and nothing at all on the ships that don't.*/
-	public function getChameleonSensors(): ?ShipSystem
+	public function getChameleonSensors()
 	{
 		if (!$this->hasChameleonSensors()) return null;
 		return $this->getSpecialAbilitySystem("ChameleonSensors");
@@ -2180,7 +2180,7 @@ class BaseShip {
 	  Every plausibility threshold reads from THIS rather than from a live copy: the limits a player
 	  plans around must not wander as the deception accumulates mirrored damage.
 	  Returns null when there is no disguise or the stored class no longer resolves.*/
-	public function getChameleonBlueprint(): ?BaseShip
+	public function getChameleonBlueprint()
 	{
 		if (empty($this->chameleonDisguiseClass)) return null;
 		if ($this->chameleonBlueprint !== null) return $this->chameleonBlueprint;
@@ -2209,7 +2209,7 @@ class BaseShip {
 
 	  Returns null - meaning "no phantom, fall back to the pristine blueprint" - for a ship with no
 	  disguise or an unresolvable one.*/
-	public function buildChameleonPhantom(): ?BaseShip
+	public function buildChameleonPhantom()
 	{
 		if (empty($this->chameleonDisguiseClass)) return null;
 		if ($this->chameleonPhantom !== null) return $this->chameleonPhantom;
@@ -2277,7 +2277,7 @@ class BaseShip {
 	  One accessor so every masking site agrees about which object is "the simulacrum" - the fallback
 	  matters on any load that never reached DBManager::getChameleonPhantoms (POST-side rebuilds),
 	  where serving a pristine hull is safe and serving nothing is not.*/
-	public function getChameleonSheet(): ?BaseShip
+	public function getChameleonSheet()
 	{
 		if ($this->chameleonPhantom !== null) return $this->chameleonPhantom;
 		return $this->getChameleonBlueprint();
@@ -2305,7 +2305,7 @@ class BaseShip {
 	  BECAUSE the classes match and their loading curves are therefore identical.
 
 	  Keyed and valued by system id, not by object, so it survives the clone that stripForJson makes.*/
-	public function getChameleonWeaponMap(): array
+	public function getChameleonWeaponMap()
 	{
 		if ($this->chameleonWeaponMap !== null) return $this->chameleonWeaponMap;
 
@@ -2357,7 +2357,7 @@ class BaseShip {
 		return $map;
 	}
 
-	private function chameleonWeaponTierMatches($tier, $real, $fake): bool
+	private function chameleonWeaponTierMatches($tier, $real, $fake)
 	{
 		if ($tier == 3) return ($real->location === $fake->location);
 		if (get_class($real) !== get_class($fake)) return false;
@@ -3650,7 +3650,7 @@ public function getAllEWExceptDEW($turn){
      * (the tooltip line and the click), which is all a wasted shot needs; nothing on the server
      * refuses such a fire order yet - see plan 3.17/Stage 18, where a real rule depends on it.
      */
-    public function isTargetableBy($shooter = null, $turn = false): bool{
+    public function isTargetableBy($shooter = null, $turn = false){
         return empty($this->unTargetable);
     }
 
@@ -3914,7 +3914,7 @@ public function getAllEWExceptDEW($turn){
          - the shooter lacks Advanced Sensors, which ignore it on a target of factionAge < 3 - the same
            test the BDEW/SDEW waiver uses (D10). Coated ships are all factionAge < 3 (D11).
        ⚠️ MIRROR PAIR with weaponManager.getProfileCoatingReduction (JS). */
-    public function getProfileCoatingReduction($shooter, $launchPos = null): int{
+    public function getProfileCoatingReduction($shooter, $launchPos = null){
         if ($this->profileCoating === null) return 0;
         if ($shooter === null) return 0;
         if ($this->factionAge < 3 && $shooter->hasSpecialAbility("AdvancedSensors")) return 0;
@@ -4285,7 +4285,7 @@ public function getAllEWExceptDEW($turn){
 
 
 
-    public function getHitSystemPos($pos, $shooter, $fireOrder, $weapon, $gamedata, $location = null): ?ShipSystem{
+    public function getHitSystemPos($pos, $shooter, $fireOrder, $weapon, $gamedata, $location = null){
         /*find target section (based on indicated position) before finding location*/
         if($location==null){
             $location = $this->getHitSectionPos($pos, $fireOrder->turn);
@@ -4519,7 +4519,7 @@ public function getAllEWExceptDEW($turn){
     } //end of function getHitSystemByTable
 
 
-    public function getHitSystemByDice( $shooter, $fire, $weapon, $location, $sourceOverride = null): ?ShipSystem{
+    public function getHitSystemByDice( $shooter, $fire, $weapon, $location, $sourceOverride = null){
         /*same as by table, but prepare table out of available systems...*/
         /*$sourceOverride (pixel coords) forces synthetic source - used by Piercing 3rd-part to filter exit-side systems*/
         $system = null;
@@ -4759,7 +4759,7 @@ public function getAllEWExceptDEW($turn){
             return $orders;
         }
         
-        protected function getUndamagedSameSystem($system, $location): ?ShipSystem{
+        protected function getUndamagedSameSystem($system, $location){
             foreach ($this->systems as $sys){
                 // check if there is another system of the same class on this location.
                 if($sys->location == $location && get_class($system) == get_class($sys) && !$sys->isDestroyed()){
@@ -5204,7 +5204,7 @@ class StarBase extends BaseShip{
         return false;
     }
 
-    public function getMainReactor(): ?Reactor{
+    public function getMainReactor(){
         foreach ($this->systems as $system){
             if ($system instanceof Reactor && $system->location == 0){
                 return $system;
