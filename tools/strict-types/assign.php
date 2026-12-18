@@ -104,6 +104,20 @@ const SITE_HINTS = [
     'source/server/ai/InterceptModel.php|InterceptModel::allocate|hextarget#2' => ['line' => 177, 'keep' => true, 'why' => "restores the value \$unHexed read from the same property of the same weapon (line 169)"],
     'source/server/ai/InterceptModel.php|InterceptModel::allocate|hextargetArray#2' => ['line' => 178, 'keep' => true, 'why' => "restores the value \$unHexed read from the same property of the same weapon (line 169)"],
     'source/server/model/weapons/customNexus.php|NexusFighterArray::__construct|damagebonus#1' => ['line' => 3607, 'kinds' => ['int'], 'why' => "no ship builds NexusFighterArray; its siblings' callers pass int literals for the damage bonus"],
+    // batch 26
+    '*|*::setAmmo|ammunition#*' => ['kinds' => ['int'], 'why' => "setAmmo's \$amount: the tac_ammo amount column (int-cast) or the fighter ammo payload (JSON ints); int at every override that ran (1,236 calls)"],
+    'source/server/handlers/firing.php|Firing::fire|ammunition#1' => ['line' => 2923, 'keep' => true, 'why' => "restores \$savedAmmo, read from the same weapon's \$ammunition at line 2908 (null: not restored)"],
+    'source/server/model/systems/HangarOps.php|HangarOps::copyFighterStateToTarget|ammunition#1' => ['line' => 7401, 'keep' => true, 'why' => "copies \$ammunition between two weapons of the family (both isset)"],
+    'source/server/model/systems/ShipSystem.php|ShipSystem::incrementMarineAmmo|ammunition#1' => ['line' => 788, 'keep' => true, 'why' => "++ on a Marines system's int \$ammunition"],
+    'source/server/model/systems/ShipSystem.php|ShipSystem::incrementMarineAmmo|ammunition#2' => ['line' => 799, 'keep' => true, 'why' => "++ on a Marines system's int \$ammunition"],
+    'source/server/model/ships/Enhancements.php|Enhancements::setEnhancementsFighter|ammunition#1' => ['line' => 2414, 'kinds' => ['int'], 'why' => "+= \$enhCount, an enhancementOptions count (index 2): 0 or the tac_enhancements amount (int-cast DB column), ints only"],
+    'source/server/model/ships/Enhancements.php|Enhancements::setEnhancementsFighter|ammunition#2' => ['line' => 2422, 'kinds' => ['int'], 'why' => "+= \$enhCount, an enhancementOptions count (index 2): 0 or the tac_enhancements amount (int-cast DB column), ints only"],
+    'source/server/model/ships/Enhancements.php|Enhancements::setEnhancementsFighter|ammunition#3' => ['line' => 2427, 'kinds' => ['int'], 'why' => "+= \$enhCount, an enhancementOptions count (index 2): 0 or the tac_enhancements amount (int-cast DB column), ints only"],
+    'source/server/model/ships/Enhancements.php|Enhancements::setEnhancementsShip|ammunition#1' => ['line' => 2769, 'kinds' => ['int'], 'why' => "+= \$enhCount, an enhancementOptions count (index 2): 0 or the tac_enhancements amount (int-cast DB column), ints only"],
+    'source/server/model/ships/Enhancements.php|Enhancements::setEnhancementsShip|ammunition#2' => ['line' => 2774, 'kinds' => ['int'], 'why' => "+= \$enhCount, an enhancementOptions count (index 2): 0 or the tac_enhancements amount (int-cast DB column), ints only"],
+    '*|*::fire|ammunition#*' => ['kinds' => ['int'], 'why' => "the fire() overrides: `\$this->ammunition--` on the int count, then `-= \$enhCount`, an enhancementOptions count (int)"],
+    'source/server/model/weapons/specialWeapons.php|GrapplingClaw::exchangeMarines|ammunition#1' => ['line' => 10475, 'recv' => 'grapplingclaw', 'kinds' => ['int'], 'why' => "\$claw is a ship system named GrapplingClaw; += \$currAmmo, this claw's own int \$ammunition"],
+    'source/server/model/weapons/customTrek.php|CombatTransporter::__construct|ammunition#1' => ['line' => 3035, 'kinds' => ['int'], 'why' => "no ship builds CombatTransporter (the commented-out callers pass int literals)"],
 ];
 
 final class StAssign
@@ -268,6 +282,8 @@ final class StAssign
             $hk = "$a#" . ($this->anchorCount[$a] = ($this->anchorCount[$a] ?? 0) + 1);
             if (getenv('ST_HINT_KEYS')) fwrite(STDERR, "ST_HINT_KEY $where:$name => $hk\n");
         }
+        if ($hk !== null && !isset(SITE_HINTS[$hk]) && ($mp = strrpos($this->anchorFn, '::')) !== false
+            && isset(SITE_HINTS[$wk = '*|*::' . substr($this->anchorFn, $mp + 2) . "|$name#*"])) $hk = $wk; // batch 26: every write of the property in every method of that name
         if ($hk !== null && ($h = SITE_HINTS[$hk] ?? null) !== null) { // a hand-judged site (batch 23)
             if (!isset(self::$hintUsed[$hk]) && isset($h['line']) && $h['line'] !== (int)substr($where, strrpos($where, ':') + 1)) fwrite(STDERR, "SITE_HINTS: $hk moved from line {$h['line']} to $where (the hint still applies; update 'line')\n");
             self::$hintUsed[$hk] = true;
@@ -331,13 +347,29 @@ final class StAssign
         $this->add($cls, $name, $k, $where, 'compound op on unknown');
     }
 
+    /** The evidence of a property on an object of class $c (lc). Batch 26: a class no run instantiated (ShipSystem,
+        Weapon) has none, but the object is one of its subclasses: the evidence of every redeclaration below (each must
+        have some). `ST_NO_CUR_DESC=1` turns that off. */
+    private function propEv(string $c, string $name): ?array
+    {
+        $ev = $GLOBALS['pev'][$this->classes[$c]['name'] . '::$' . $name] ?? null;
+        if ($ev !== null || getenv('ST_NO_CUR_DESC')) return $ev;
+        foreach (descendants($this->children, $c) as $d) {
+            if (!isset($this->classes[$d]['props'][$name])) continue;
+            $dev = $GLOBALS['pev'][$this->classes[$d]['name'] . '::$' . $name] ?? null;
+            if ($dev === null) return null;
+            $ev = ($ev ?? []) + $dev;
+        }
+        return $ev;
+    }
+
     private function currentKinds(array $cls, ?string $name): ?array
     {
         if ($name === null) return null;
         $out = [];
         foreach ($cls as $c) {
             if ($c === '*') return null; // the conversion's own type would be judged by itself: use the evidence instead
-            $ev = $GLOBALS['pev'][$this->classes[$c]['name'] . '::$' . $name] ?? null;
+            $ev = $this->propEv($c, $name);
             if ($ev === null) return null;
             $out += $ev;
         }
@@ -594,7 +626,11 @@ final class StAssign
         if ($e instanceof Expr\Variable) {
             if ($e->name === 'this') return $class !== null ? [$this->classes[$class]['name'] => 1] : null;
             if (!is_string($e->name) || $fn === null) return null;
-            return $this->varKinds($e->name, $ctx, $sure, $depth);
+            $vk = $this->varKinds($e->name, $ctx, $sure, $depth);
+            if ($vk === null && !$sure && !getenv('ST_NO_LOCALS') && !$this->isParam($fn, $e->name)) { // batch 26: a certain local
+                $vk = $this->certainLocal($e->name, $ctx, $depth);
+            }
+            return $vk;
         }
         if (($e instanceof Expr\PropertyFetch || $e instanceof Expr\NullsafePropertyFetch) && $e->name instanceof Node\Identifier) {
             $out = [];
@@ -603,7 +639,7 @@ final class StAssign
                 $t = null;
                 foreach (array_merge([$c], ancestors($this->classes, $c)) as $a) if (isset($this->typeOf["$a::\${$e->name}"])) { $t = $this->typeOf["$a::\${$e->name}"]; break; }
                 if ($t === null) { // untyped: its evidence (the static kinds joined, see apply.php)
-                    $ev = $GLOBALS['pev'][$this->classes[$c]['name'] . '::$' . $e->name] ?? null;
+                    $ev = $this->propEv($c, $e->name->toString());
                     if ($ev === null) return null;
                     $out += $ev;
                     continue;
@@ -797,6 +833,45 @@ final class StAssign
             }
             return null;
         }
+        if (getenv('ST_NO_RECV') === false && ($e instanceof Expr\PropertyFetch || $e instanceof Expr\NullsafePropertyFetch)
+            && $e->name instanceof Node\Identifier) { // batch 26: a typed property of a certain own-class receiver
+            $recv = $this->certainRecv($e->var, $ctx, $depth, $e instanceof Expr\NullsafePropertyFetch);
+            if ($recv === null) return null;
+            $out = [];
+            foreach ($recv as $lc) {
+                $t = null;
+                foreach (array_merge([$lc], ancestors($this->classes, $lc)) as $a) if (isset($this->typeOf["$a::\${$e->name}"])) { $t = $this->typeOf["$a::\${$e->name}"]; break; }
+                $x = $t === null ? null : $this->kindsOfType($t);
+                if ($x === null) return null;
+                $out += $x;
+            }
+            if ($e instanceof Expr\NullsafePropertyFetch) $out['null'] = 1;
+            return $out ?: null;
+        }
+        if (getenv('ST_NO_RECV') === false && ($e instanceof Expr\MethodCall || $e instanceof Expr\NullsafeMethodCall)
+            && !($e->var instanceof Expr\Variable && $e->var->name === 'this') && $e->name instanceof Node\Identifier && !$e->isFirstClassCallable()) {
+            // batch 26: a call on a certain own-class receiver: the implementation found upwards and every override below
+            $recv = $this->certainRecv($e->var, $ctx, $depth, $e instanceof Expr\NullsafeMethodCall);
+            if ($recv === null) return null;
+            $mlc = strtolower($e->name->toString());
+            $out = [];
+            foreach ($recv as $lc) {
+                $impl = [];
+                foreach (array_merge([$lc], ancestors($this->classes, $lc)) as $a) if (isset($this->classes[$a]['methods'][$mlc])) { $impl[] = $a; break; }
+                if (!$impl) return null; // __call or not an own method
+                foreach (descendants($this->children, $lc) as $d) if (isset($this->classes[$d]['methods'][$mlc])) $impl[] = $d;
+                foreach ($impl as $a) {
+                    if (!isset($this->retOf["$a::$mlc"])) return null;
+                    $x = $this->kindsOfType($this->retOf["$a::$mlc"]);
+                    $rt = $this->classes[$a]['methods'][$mlc][0]->returnType;
+                    if ($x !== null && $rt !== null && in_array(strtolower(self::typeText($rt)), ['void', 'never'], true)) $x = ['null' => 1];
+                    if ($x === null) return null;
+                    $out += $x;
+                }
+            }
+            if ($e instanceof Expr\NullsafeMethodCall) $out['null'] = 1;
+            return $out ?: null;
+        }
         if ($e instanceof Expr\FuncCall || $e instanceof Expr\MethodCall || $e instanceof Expr\StaticCall) {
             if ($e instanceof Expr\MethodCall && !($e->var instanceof Expr\Variable && $e->var->name === 'this')) return null; // receiver: $this only
             $targets = $this->resolve($e, $ctx);
@@ -833,6 +908,28 @@ final class StAssign
     private array $localMemo = [];
     private const ARRAY_INPLACE = ['sort', 'rsort', 'usort', 'uasort', 'uksort', 'ksort', 'krsort', 'asort', 'arsort', 'natsort',
         'natcasesort', 'shuffle', 'array_push', 'array_pop', 'array_shift', 'array_unshift', 'array_splice', 'array_multisort', 'array_walk'];
+
+    /** Batch 26: the own classes (lc) a receiver expression certainly is one of (or a subclass of), or null: every kind
+        certainKinds gives must be an own class; a possible null only through `?->`. */
+    private function certainRecv(Expr $v, array $ctx, int $depth, bool $nullsafe): ?array
+    {
+        $k = $this->certainKinds($v, $ctx, $depth + 1);
+        if ($k === null) return null;
+        $out = [];
+        foreach (array_keys($k) as $kk) {
+            if ($kk === 'null' && $nullsafe) continue;
+            $l = strtolower(ltrim((string)$kk, '\\'));
+            if (!isset($this->classes[$l])) return null;
+            $out[] = $l;
+        }
+        return $out ?: null;
+    }
+
+    private function isParam($fn, string $name): bool
+    {
+        foreach ($fn->getParams() as $p) if ($p->var instanceof Expr\Variable && $p->var->name === $name) return true;
+        return false;
+    }
 
     private function certainLocal(string $name, array $ctx, int $depth): ?array
     {

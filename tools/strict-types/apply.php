@@ -75,6 +75,7 @@ const ST_SKIP = [
     'baseship::dogethitsectionpos' => [0], // smoke batch 20: an AoE shot at a flight passes an OffsetCoordinate (Fighter::getArmourBase), never in the evidence; typed by hand
     'weaponloading::__construct' => [0], // smoke batch 19: getTurnsloaded() null in real games, never in the evidence; typed by hand (a strip leaves it untyped)
     'rammingattack::getterrainhexesat' => [2],
+    'nebula::offensivebonus' => 'all', // batch 26: \$ob int|float (an offensive bonus may be halved), `return \$ob` for <= 0; int|float -> int|float by hand
     'limpetboredecider::landing' => 'all', // smoke batch 25: $row['order']->totalIntercept (int|float) subtracted from an int chance; int|float by hand
     'aiview::flag' => 'all', // smoke batch 24: returns any weapon property (a string flightExclusiveGroup); mixed by hand
     'shield::getcapacityagainstshooter' => [1], // touch tests batch 21: TrekShieldProjection(Kelly) pass a null shooter; ?BaseShip by hand

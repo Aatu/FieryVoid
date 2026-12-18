@@ -3025,7 +3025,7 @@ class CombatTransporter extends Weapon{
 	public $eliteMarines = false;
 //	public $isBoardingAction = true;//For front end to recalculate hit chance.	
 		
-	public $ammunition = 5; //limited number of Marine contingents.
+	public int $ammunition = 5; //limited number of Marine contingents.
 
 		function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc, $ammunition, $elite) 
 		{

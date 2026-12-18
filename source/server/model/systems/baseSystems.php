@@ -5883,7 +5883,7 @@ class DockingBay extends Hangar{
     public $pendingBayShipLaunchOrder = null; //latest bayShipLaunchOrder note for this turn
     //Transient, resolution-only: the ship phpclass that has used the bay this turn (type lock).
     public ?string $shipTypeThisTurn = null;
-    public $shipsMovedThisTurn = 0;   //transient: ships launched + recovered in this resolution pass
+    public int $shipsMovedThisTurn = 0;   //transient: ships launched + recovered in this resolution pass
     /*Stage 17 (3.15): transient once-per-resolution guard for HangarOps::runDockedShipsSelfRepair,
     which has two callers - this bay and the carrier's own Self Repair - and must run exactly once,
     before the carrier's queue is built. Not persisted and not serialised; fresh false each load.*/
@@ -14678,7 +14678,7 @@ by 4.
 	//function estimating how good this Diffuser is at stopping damage;
 	//in case of diffuser, its effectiveness equals largest shot it can stop, with tiebreaker equal to remaining total capacity
 	//this is for recognizing it as system capable of affecting damage resolution and choosing best one if multiple Diffusers can protect
-	public function doesProtectFromDamage(int|float $expectedDmg, ?ShipSystem $systemProtected = null, int|bool $damageWasDealt = false, int $inflictingShots = 1, bool $isUnderShield = false, ?BaseShip $shooter = null): int|float {
+	public function doesProtectFromDamage(int|float $expectedDmg, ?ShipSystem $systemProtected = null, int|bool $damageWasDealt = false, int|float $inflictingShots = 1, bool $isUnderShield = false, ?BaseShip $shooter = null): int|float {
 		$remainingCapacity = 0;
 		$totalCapacity = 0;
 		$largestCapacity = 0;
@@ -15823,7 +15823,7 @@ class Bulkhead extends ShipSystem{
 	
 	
 	//function estimating how good this Bulkhead is at stopping damage;
-	public function doesProtectFromDamage(int|float $expectedDmg, ?ShipSystem $systemProtected = null, int|bool $damageWasDealt = false, int $inflictingShots = 1, bool $isUnderShield = false, ?BaseShip $shooter = null): int|float {
+	public function doesProtectFromDamage(int|float $expectedDmg, ?ShipSystem $systemProtected = null, int|bool $damageWasDealt = false, int|float $inflictingShots = 1, bool $isUnderShield = false, ?BaseShip $shooter = null): int|float {
 		//first do check whether this system can be protected! (same location or appropriate structure location)
 		if ($systemProtected) {
 			//is it on the same section?

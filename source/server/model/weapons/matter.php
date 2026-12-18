@@ -359,7 +359,7 @@
 	    
         public int|float|null $shots = 2;
         public int|float $defaultShots = 2;
-        public $ammunition = 6;        
+        public int $ammunition = 6;        
         public int|float|null $loadingtime = 1;
 	    
 		/* multi-mode ammo use tests 	
@@ -447,7 +447,7 @@
 	    
         public int|float|null $shots = 1;
         public int|float $defaultShots = 1;
-        public $ammunition = 6;        
+        public int $ammunition = 6;        
         public int|float|null $loadingtime = 1;
 		
         public int|float $intercept = 1;
@@ -762,7 +762,7 @@ class SlugCannon extends LinkedWeapon{
 	*/
         public int|float|null $shots = 2;
         public int|float $defaultShots = 2;
-        public $ammunition = 6;
+        public int $ammunition = 6;
 	    public ?string $iconPath = 'pairedGatlingGun.png';
         
         public int|float|null $loadingtime = 1;

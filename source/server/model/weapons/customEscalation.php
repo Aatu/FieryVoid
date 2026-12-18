@@ -809,7 +809,7 @@ class EWHeavyGatlingLaser extends Pulse{
         public int $priority = 8;
         public int|float|null $loadingtime = 4;
 
-        public $ammunition = 6; //limited number of shots
+        public int $ammunition = 6; //limited number of shots
         
         public int $raking = 10;
         
@@ -1630,7 +1630,7 @@ class EWLightPlasmaMine extends MissileFB
         public ?string $iconPath = "EWNuclearTorpedo.png";
         public int|float $range = 1;
         public int|float|null $loadingtime = 4;
-        public $ammunition = 2;
+        public int $ammunition = 2;
         public bool $uninterceptable = true;        
         
         public string $weaponClass = "Plasma"; //deals Plasma, not Ballistic, damage. Should be Ballistic(Plasma), but I had to choose ;)

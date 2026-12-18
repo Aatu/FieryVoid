@@ -427,7 +427,7 @@ class BaseShip {
 			return $this->getAdaptiveArmorController();
 		}
 	
-		public function getHyachSpecialists(): HyachSpecialists{
+		public function getHyachSpecialists(): ?ShipSystem{
 			return $this->HyachSpecialists;    
 		}
 

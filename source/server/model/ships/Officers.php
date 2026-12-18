@@ -2744,7 +2744,7 @@ class Officers{
 	}
 
 	//a mode missing from weaponClassArray keeps the weapon's own class, as changeFiringMode leaves it
-	private static function isMatterMode(ShipSystem $weapon, int $mode): bool{
+	private static function isMatterMode(ShipSystem $weapon, int|string|null $mode): bool{
 		$class = isset($weapon->weaponClassArray[$mode]) ? $weapon->weaponClassArray[$mode] : $weapon->weaponClass;
 		return $class === 'Matter';
 	}

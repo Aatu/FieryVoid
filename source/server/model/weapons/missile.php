@@ -110,7 +110,7 @@ class MissileLauncher extends Weapon{
         parent::setSystemDataWindow($turn);
     }
     
-    public function getWeaponHitChanceMod(int|float|null $turn): int
+    public function getWeaponHitChanceMod(int|float|null $turn): int|float
     {
         $ammo = $this->missileArray[$this->firingMode];
         return $ammo->hitChanceMod;

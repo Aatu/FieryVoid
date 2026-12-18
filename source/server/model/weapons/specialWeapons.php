@@ -8442,7 +8442,7 @@ class ProximityLaserLauncher extends Weapon{
 		public bool $hextarget = true; //Added
 		public bool $hidetarget = true;
 		public bool $ballistic = true;
-        public $ammunition = 10; //limited number of shots	
+        public int $ammunition = 10; //limited number of shots	
         public bool $uninterceptable = true;        	
         
         public int|float|null $loadingtime = 3;
@@ -9203,7 +9203,7 @@ class Marines extends Weapon implements SpecialAbility{
   	public array $specialAbilities = array("Attaches");
 	public bool $useOEW = false; 
 	public int|float $range = 0.1;
-	public $ammunition = 2; //limited number of Marine contingents.
+	public int $ammunition = 2; //limited number of Marine contingents.
 
 	public bool $noPrimaryHits = true; //cannot hit PRIMARY from outer table, should never happen.
 
@@ -10093,7 +10093,7 @@ class ExtraMarines extends Marines {
 	public int|string|null $displayName = "Marines";
 	public ?string $iconPath = "Marines.png";
 	
-	public $ammunition = 3; //limited number of Marine contingents.
+	public int $ammunition = 3; //limited number of Marine contingents.
 }
 
 
@@ -10133,7 +10133,7 @@ class GrapplingClaw extends Weapon implements SpecialAbility{
 	public $eliteMarines = false;
 	public bool $isBoardingAction = true;//For front end to recalculate hit chance.	
 		
-	public $ammunition = 0; //limited number of Marine contingents.
+	public int $ammunition = 0; //limited number of Marine contingents.
 	public int|float|string|null $hostShipId = -1; //Tracks if claw is attached to a ship.	
 	
 	function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc, int $ammunition, bool $elite)

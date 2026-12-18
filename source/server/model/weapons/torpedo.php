@@ -877,7 +877,7 @@ class LimpetBoreTorpedo extends Torpedo{
         public bool $ballistic = true;
         public int|float $range = 30;
         public int $distanceRange = 30;
-        public $ammunition = 5; //limited number of shots
+        public int $ammunition = 5; //limited number of shots
 
 		public bool $noPrimaryHits = true; //cannot hit PRIMARY from outer table
 
@@ -1060,7 +1060,7 @@ class LimpetBoreTorpedoBase extends LimpetBoreTorpedo{
  
         public int|float $range = 60;
         public int $distanceRange = 60;
-        public $ammunition = 10; //limited number of shots.  Should be 15 with two reload phases every 5 shots, so we'll settle for just 10
+        public int $ammunition = 10; //limited number of shots.  Should be 15 with two reload phases every 5 shots, so we'll settle for just 10
         
         public int|float|null $loadingtime = 1; 
 	    		

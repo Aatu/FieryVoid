@@ -73,7 +73,7 @@ class NexusKineticBoxLauncher extends Weapon{
         public bool $ballistic = true; //missile
         public int|float $range = 15;
         public int $distanceRange = 30;
-        public $ammunition = 4; //limited number of shots
+        public int $ammunition = 4; //limited number of shots
 	    
         
         public int|float|null $loadingtime = 2; // 1/2 turns
@@ -144,7 +144,7 @@ class NexusRangedKineticBoxLauncher extends Weapon{
         public bool $ballistic = true; //missile
         public int|float $range = 45;
         public int $distanceRange = 60;
-        public $ammunition = 10; //limited number of shots
+        public int $ammunition = 10; //limited number of shots
         
         public int|float|null $loadingtime = 2; // 1/2 turns
         public int|float $rangePenalty = 0;
@@ -214,7 +214,7 @@ class NexusAdvKineticBoxLauncher extends Weapon{
         public bool $ballistic = true; //missile
         public int|float $range = 15;
         public int $distanceRange = 30;
-        public $ammunition = 5; //limited number of shots
+        public int $ammunition = 5; //limited number of shots
 	    
         
         public int|float|null $loadingtime = 2; // 1/2 turns
@@ -285,7 +285,7 @@ class NexusAntifighterLauncher extends Weapon{
         public bool $ballistic = true; //missile
         public int|float $range = 8;
         public int $distanceRange = 24;
-        public $ammunition = 8; //limited number of shots
+        public int $ammunition = 8; //limited number of shots
         
         public int|float|null $loadingtime = 1; 
         public int|float $rangePenalty = 0;
@@ -355,7 +355,7 @@ class NexusLaserMissile extends Laser{
         public bool $ballistic = true; //missile
         public array $rangeArray = array(1=>20, 2=>10);
         public array $distanceRangeArray = array(1=>30, 2=>15);
-        public $ammunition = 20; //limited number of shots
+        public int $ammunition = 20; //limited number of shots
 	    
         public array $loadingtimeArray = array(1=>2, 2=>2); // 1/2 turns
         public array $rangePenaltyArray = array(1=>0, 2=>0);
@@ -458,7 +458,7 @@ class NexusHeavyLaserMissile extends Laser{
         public bool $ballistic = true; //missile
         public array $rangeArray = array(1=>50, 2=>20);
         public array $distanceRangeArray = array(1=>60, 2=>30);
-        public $ammunition = 30; //limited number of shots
+        public int $ammunition = 30; //limited number of shots
 	    
         public array $loadingtimeArray = array(1=>2, 2=>2); // 1/2 turns
         public array $rangePenaltyArray = array(1=>0, 2=>0);
@@ -557,7 +557,7 @@ class NexusLargeRocket extends Weapon{
         public bool $ballistic = true; //missile
         public int|float $range = 20;
         public int $distanceRange = 30;
-        public $ammunition = 10; //limited number of shots
+        public int $ammunition = 10; //limited number of shots
         
         public int|float|null $loadingtime = 3; // 1 turn
         public int|float $rangePenalty = 0;
@@ -623,7 +623,7 @@ class NexusStandardRocket extends Weapon{
         public bool $ballistic = true; //missile
         public int|float $range = 15;
         public int $distanceRange = 25;
-        public $ammunition = 15; //limited number of shots
+        public int $ammunition = 15; //limited number of shots
         
         public int|float|null $loadingtime = 2; // 1 turn
         public int|float $rangePenalty = 0;
@@ -689,7 +689,7 @@ class NexusMiniRocket extends Weapon{
         public bool $ballistic = true; //missile
         public int|float $range = 10;
         public int $distanceRange = 20;
-        public $ammunition = 15; //limited number of shots
+        public int $ammunition = 15; //limited number of shots
         
         public int|float|null $loadingtime = 1; // 1 turn
         public int|float $rangePenalty = 0;
@@ -754,7 +754,7 @@ class NexusPlasmaBombRack extends Plasma{
         public bool $ballistic = true; //missile
         public int|float $range = 15;
         public int $distanceRange = 25;
-        public $ammunition = 8; //limited number of shots
+        public int $ammunition = 8; //limited number of shots
         
         public int|float|null $loadingtime = 2; // 1 turn
         public int|float $rangePenalty = 0;
@@ -888,7 +888,7 @@ class NexusDartInterceptor extends Weapon{
         public bool $ballistic = true; //missile
         public int|float $range = 8;
         public int $distanceRange = 24;
-        public $ammunition = 20; //limited number of shots
+        public int $ammunition = 20; //limited number of shots
         
         public int|float|null $loadingtime = 1; // 1 turn
         public int|float $rangePenalty = 0;
@@ -956,7 +956,7 @@ class NexusStableDart extends Weapon{
         public bool $ballistic = true; //missile
         public int|float $range = 24;
         public int $distanceRange = 24;
-        public $ammunition = 20; //limited number of shots
+        public int $ammunition = 20; //limited number of shots
         
         public int|float|null $loadingtime = 1; // 1 turn
         public int|float $rangePenalty = 0;
@@ -1023,7 +1023,7 @@ class NexusStreakInterceptor extends Weapon{
         public bool $ballistic = true; //missile
         public int|float $range = 10;
         public int $distanceRange = 30;
-        public $ammunition = 20; //limited number of shots
+        public int $ammunition = 20; //limited number of shots
         
         public int|float|null $loadingtime = 1; // 1 turn
         public int|float $rangePenalty = 0;
@@ -1091,7 +1091,7 @@ class NexusStableStreak extends Weapon{
         public bool $ballistic = true; //missile
         public int|float $range = 30;
         public int $distanceRange = 30;
-        public $ammunition = 20; //limited number of shots
+        public int $ammunition = 20; //limited number of shots
         
         public int|float|null $loadingtime = 1; // 1 turn
         public int|float $rangePenalty = 0;
@@ -1159,7 +1159,7 @@ class NexusSmallEarlyRocket extends Weapon{
         public bool $ballistic = true; //missile
         public int|float $range = 10;
         public int $distanceRange = 20;
-        public $ammunition = 15; //limited number of shots
+        public int $ammunition = 15; //limited number of shots
         
         public int|float|null $loadingtime = 1; 
         public int|float $rangePenalty = 1;
@@ -1228,7 +1228,7 @@ class NexusEarlyRocket extends Weapon{
         public bool $ballistic = true; //missile
         public int|float $range = 15;
         public int $distanceRange = 25;
-        public $ammunition = 10; //limited number of shots
+        public int $ammunition = 10; //limited number of shots
         
         public int|float|null $loadingtime = 2; // 1 turn
         public int|float $rangePenalty = 0.5;
@@ -1296,7 +1296,7 @@ class NexusLargeEarlyRocket extends Weapon{
         public bool $ballistic = true; //missile
         public int|float $range = 20;
         public int $distanceRange = 35;
-        public $ammunition = 8; //limited number of shots
+        public int $ammunition = 8; //limited number of shots
         
         public int|float|null $loadingtime = 3; // 1 turn
         public int|float $rangePenalty = 0.33;
@@ -2561,7 +2561,7 @@ class NexusShatterGunFtr extends Weapon{
         public int|float $animationWidth = 4;
         public int $projectilespeed = 18;
         public int|float $animationExplosionScale = 0.10;
-        public $ammunition = 12;
+        public int $ammunition = 12;
 
 	protected int $useDie = 2; //die used for base number of hits
 //		public $rof = 3;
@@ -2734,7 +2734,7 @@ class NexusShatterGunFtr extends Weapon{
 
         public int|float|null $loadingtime = 2;
         public int $priority = 8;
-        public $ammunition = 6;
+        public int $ammunition = 6;
 
         public int|float $rangePenalty = 1.5 ; // -3/2 hexes
         public array $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
@@ -3241,7 +3241,7 @@ class NexusAutocannonFtr extends Matter{
         public int|float|null $loadingtime = 2;
 		public int|float $guns = 1;
         public int $priority = 8;
-        public $ammunition = 6;
+        public int $ammunition = 6;
 
         public int|float $rangePenalty = 1.5; //
         public array $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
@@ -3311,7 +3311,7 @@ class NexusAutogun extends Matter{
         public int|float|null $loadingtime = 1;
 		public int|float $guns = 1;
         public int $priority = 5;
-        public $ammunition = 6;
+        public int $ammunition = 6;
         public int|float $intercept = 1; 
 
 //        public $intercept = 2;
@@ -3997,7 +3997,7 @@ class NexusMinigunFtr extends Weapon{
         public int|float $animationWidth = 4;
         public int $projectilespeed = 18;
         public int|float $animationExplosionScale = 0.10;
-        public $ammunition = 12;
+        public int $ammunition = 12;
 
 	protected int $useDie = 3; //die used for base number of hits
 //		public $rof = 3;
@@ -4395,7 +4395,7 @@ class NexusSpiker extends Matter{
         public int|float|null $loadingtime = 2;
         public int $priority = 8;
 		
-        public $ammunition = 10; //limited number of shots				
+        public int $ammunition = 10; //limited number of shots				
  
         public int|float $rangePenalty = 0.5; 
         public array $fireControl = array(-4, 3, 0); // fighters, <mediums, <capitals
@@ -4585,7 +4585,7 @@ class NexusDualSlugCannon extends Matter{
 		public int|float $guns = 2;
         public int $priority = 6;
 
-        public $ammunition = 40; //limited number of shots
+        public int $ammunition = 40; //limited number of shots
 
         public int|float $rangePenalty = 2; //-2 /hexes
         public array $fireControl = array(2, 4, 0); // fighters, <mediums, <capitals
@@ -4647,7 +4647,7 @@ class NexusMicroCannon extends Matter{
 		public int|float $guns = 2;
         public int $priority = 6;
 
-        public $ammunition = 40; //limited number of shots
+        public int $ammunition = 40; //limited number of shots
 
         public int|float $rangePenalty = 3; //-2 /hexes
         public array $fireControl = array(2, 4, 0); // fighters, <mediums, <capitals
@@ -4910,7 +4910,7 @@ class NexusMatterGun extends Matter{
         public int|float $animationExplosionScale = 0.15;
         public int|float|null $shots = 2;
         public int|float $defaultShots = 2;
-        public $ammunition = 6;
+        public int $ammunition = 6;
 	    
         
         public int|float|null $loadingtime = 1;
@@ -6138,7 +6138,7 @@ class NexusHeavyAssaultCannonBattery extends Weapon{
         public array $animationColor = array(220, 60, 120);
 //        public $animationWidth = 5;
 //        public $animationWidth2 = 0.5;
-        public $ammunition = 6;
+        public int $ammunition = 6;
         public int $priority = 8;
 
         public int|float|null $loadingtime = 3;
@@ -8849,7 +8849,7 @@ class NexusLightRadCannon extends Weapon{
         public int $projectilespeed = 12;
         public int|float $animationWidth = 3;
         public int $trailLength = 8;
-        public $ammunition = 6;
+        public int $ammunition = 6;
 
         public int|float $intercept = 1;
         public int|float|null $loadingtime = 1;
@@ -9074,7 +9074,7 @@ class BattleLaserFtr extends BattleLaser {
         public int $trailLength = 10;
         public int|float $intercept = 2;
         public bool $ballisticIntercept = true;
-        public $ammunition = 6;
+        public int $ammunition = 6;
 		
         public int|float|null $loadingtime = 1;
         public int|float|null $shots = 2;

@@ -355,7 +355,7 @@ class FireOrder{
     public int|float $totalIntercept = 0; //total interception assigned
     public $numInterceptors = 0; //number of intercepting weapons assigned
     public $resolutionOrder = -1; //actual order in which shot was resolved
-	public $priority = 0; //fire order priority, temporary only during fire resolution
+	public int $priority = 0; //fire order priority, temporary only during fire resolution
 	/*Chameleon Sensor Suite (D9): the called-shot id AS THE SHOOTER AIMED IT, i.e. a system id on
 	  the simulacrum, kept when Firing::withdrawChameleonCalledShots() clears calledid so the call
 	  cannot land on an arbitrary system of the REAL hull (which rolls the hit on its own chart

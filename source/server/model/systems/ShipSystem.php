@@ -1795,7 +1795,7 @@ public function setParentFighter(ShipSystem $fighter): void {
 	   override stays valid; getSystemProtectingFromDamage() and the three fighter-flight damage
 	   estimators pass it. Anything that needs the shooter here must tolerate null - the value is
 	   advisory (it only ranks candidate protectors), and doProtect() has always had the real one. */
-	public function doesProtectFromDamage(int|float $expectedDmg, ?ShipSystem $systemProtected = null, int|bool $damageWasDealt = false, int $inflictingShots = 1, bool $isUnderShield = false, ?BaseShip $shooter = null){ //hook - systems that can affect damage dealing will return positive value; strongest one will be chosen to interact
+	public function doesProtectFromDamage(int|float $expectedDmg, ?ShipSystem $systemProtected = null, int|bool $damageWasDealt = false, int|float $inflictingShots = 1, bool $isUnderShield = false, ?BaseShip $shooter = null){ //hook - systems that can affect damage dealing will return positive value; strongest one will be chosen to interact
 		return 0;
 	}
 	public function doProtect(TacGamedata $gamedata, FireOrder $fireOrder, BaseShip $target, $shooter, ShipSystem $weapon, $systemProtected, $effectiveDamage,$effectiveArmor){ //hook for actual effect of protection - return modified values of damage and armor that should be used in further calculations

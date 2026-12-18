@@ -26,7 +26,7 @@ class FighterFlight extends BaseShip
     public int|float $pointCost = 0;
     public ?string $faction = null;
     public bool $flight = true;
-    public $hasNavigator = false;
+    public bool $hasNavigator = false;
     public bool $superheavy = false;
     public $flightSize = 1;
     public int $maxFlightSize = 0; //maximum size of flight; for single fighter that should be 1 (set in SUperHeavyFighter class)
@@ -38,7 +38,8 @@ class FighterFlight extends BaseShip
 	//superheavy (implemented as flight): 3
     protected ?ShipSystem $flightLeader = null;
 
-    public $offensivebonus, $freethrust;
+    public int|float|null $offensivebonus = null;
+    public int|float|null $freethrust = null;
     public int $jinkinglimit = 0;
 	public string $hangarRequired = 'fighters'; //if left 'fighters', will be classified based on Ini; fleet check only
 	public bool $noHangarRequired = false; //For Fleet Checker only    
@@ -52,7 +53,7 @@ class FighterFlight extends BaseShip
 		//regrown, all damage healed) - Kirishiac Warrior projectiles (5). 0 = no regeneration. Launching before the
 		//dwell completes forfeits the regeneration entirely. See HangarOps::applyDockedRegeneration.
 	public bool $deploysInHangar = false; //Some fighters like HK's MUST deploy in Hangars
-    public $minesweeper = false;
+    public bool $minesweeper = false;
 	/* WALKERS OF SIGMA-957 (WALKERS_OF_SIGMA_PLAN.md 3.11, Stage 12) - MAPMAKER ELECTRONIC WARFARE.
 	   "Can use up to 3 OEW or DEW per turn, like a ship. Mapmakers are the only fighter unit that
 	   need this, so we should make sure it has a simple gate to prevent unnecessary work for all

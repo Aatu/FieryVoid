@@ -69,7 +69,7 @@ class CustomLightMatterCannonF extends Matter {
         public int $priority = 9; //Matter weapon
         
         public int|float|null $loadingtime = 3;
-        public $ammunition = 6; //limited ammo!
+        public int $ammunition = 6; //limited ammo!
         public bool $exclusive = false; //this is not an exclusive weapon!
         
         public int|float $rangePenalty = 1;
@@ -1936,7 +1936,7 @@ class CustomLightSMissileRack extends Weapon{
         public bool $ballistic = true; //missile
         public int|float $range = 15;
         public int $distanceRange = 45;
-        public $ammunition = 20; //limited number of shots	    
+        public int $ammunition = 20; //limited number of shots	    
         
         public int|float|null $loadingtime = 2; // 1/2 turns
         public int|float $rangePenalty = 0;
@@ -1992,7 +1992,7 @@ class CustomLightSoMissileRack extends CustomLightSMissileRack{
         public int|string|null $displayName = "Light SO-Missile Rack";
         public int|float|null $loadingtime = 2; // 1/3 turns
         public array $fireControl = array(5, 5, 5); // fighters, <mediums, <capitals; INCLUDES BOTH LAUNCHER AND MISSILE DATA!
-        public $ammunition = 12; //limited number of shots	    
+        public int $ammunition = 12; //limited number of shots	    
 }//endof CustomLightSoMissileRack
 
 
@@ -2001,7 +2001,7 @@ class CustomLightOMissileRack extends CustomLightSMissileRack{
         public int|string|null $displayName = "Light O-Missile Rack";
         public int|float|null $loadingtime = 3; // 1/3 turns
         public array $fireControl = array(4, 4, 4); // fighters, <mediums, <capitals; INCLUDES BOTH LAUNCHER AND MISSILE DATA!
-        public $ammunition = 8; //limited number of shots	    
+        public int $ammunition = 8; //limited number of shots	    
 }//endof CustomLightOMissileRack
 
 

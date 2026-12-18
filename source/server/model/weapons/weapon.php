@@ -330,7 +330,7 @@ class Weapon extends ShipSystem
     }
 
     //may nothing raise this firing mode's fire control ($fixedFireControlModes)? ⚠️ MIRROR PAIR with the client's fixedFireControlModes readers
-    public function hasFixedFireControl(int $mode): bool{
+    public function hasFixedFireControl(int|string|null $mode): bool{
         return in_array((int)$mode, $this->fixedFireControlModes, true);
     }
 

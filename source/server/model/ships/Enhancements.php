@@ -4331,7 +4331,7 @@ class Enhancements{
 	   16x9 / 12x12), so every mode is 144, not 24x12. $mode null = the mount's current fields.
 	   changeFiringMode copies damageTypeArray / maxpulsesArray over the live fields only where an
 	   entry exists, so a missing entry falls back to the live field the same way. */
-	private static function sysEnhVolleyDamage(ShipSystem $system, int|float $damage, ?int $mode): int|float{
+	private static function sysEnhVolleyDamage(ShipSystem $system, int|float|null $damage, ?int $mode): int|float{
 		$type = ($mode !== null && isset($system->damageTypeArray[$mode]))
 			? $system->damageTypeArray[$mode]
 			: (isset($system->damageType) ? $system->damageType : '');
